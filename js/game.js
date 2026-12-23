@@ -779,7 +779,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (key === 'codrv' && race && race.player) codrvInit();   // (the co-driver switched during a race: off, the captions, the voice; from the next call on)
     if (key === 'weather' && demo) { demo.setRain(demoRain()); if (!race) Render.setStorm(S.weather === 'storm'); }   // (a race keeps its weather; the next one gets the new setting)
     if (key === 'season' || key === 'tod') Render.setAtmos({ season: S.season, tod: S.tod });   // (the season and the time of day: at once, also on the title demo)
-    if (key === 'season' && track && Render.worldStale) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one)
+    if (key === 'season' && track && Render.worldStale && !ldOn) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one)
     if ((key === 'weather' || key === 'mode' || key === 'length' || key === 'pkGhost' || key === 'pkRoad') && screen === 'track' && !menuOn) buildTrackScreen();   // (a time trial's records in the rain are its own, and a race's: the cards show them)
     if (key === 'control' && v === 'tilt') enableTilt(false);
   }
@@ -1980,17 +1980,23 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = sc.onerror = () => { sc.onload = sc.onerror = null; ok(); }; document.head.appendChild(sc);   // (its two handlers dropped once it ran: the listeners do not grow with each region, tests/browser/memory3)
     }))).then(() => { pmGot[k] = true; })))).then(() => { Core.prometAdd(); if (Render.prometBodies) Render.prometBodies(); });
   }
-  const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
+  const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb, (e) => { cb(); throw e; }); else cb(); };   // cb at once when the track's region has nothing (left) to load; also when the loading fails (the race goes on without its vehicles)
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
+  // one loading at a time: a request during it (another track and Start, a second Enter) waits in ldNext, the last one only, and goes on once the
+  // running one is over or has failed; what the running one was for (its cb) is then dropped, as the later request has set the race up anew
+  let ldOn = false, ldNext = null, ldBad = false;   // (a loading runs, its data and its traffic vehicles too; the waiting request [id, cb]; the last world was not built to the end)
+  function ldFree() { ldOn = ldBusy = ldWait = false; const n = ldNext; ldNext = null; if (n) ensureTrack(n[0], n[1]); return !!n; }   // (true: the waiting request took over)
   function ensureTrack(id, cb0) {
-    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
-    if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
+    if (ldOn) { ldNext = [id, cb0]; return; }
+    const cb = () => { ldWait = true; prometThen(track.def, () => { if (ldFree()) return; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+    if (track && track.def.id === id && !Render.worldStale && !ldBad) { ldOn = true; cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('ld-msg').textContent = msg;
     $('loading').classList.remove('off');
+    ldOn = true;
     if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
-      NaloziPodatke.nalozi(id).then(() => ensureTrack(id, cb), () => { $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
+      NaloziPodatke.nalozi(id).then(() => { if (!ldFree()) ensureTrack(id, cb0); }, () => { if (ldFree()) return; $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
       return;
     }
     // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
@@ -2007,8 +2013,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     let k = 0; loadMs = 0; ldBusy = true;
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (as nvStart: a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
-      ldBusy = false; cb();   // (the loading screen off once the traffic vehicles are in too)
+      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBad = true; ldFree(); throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      ldBusy = ldBad = false; cb();   // (the loading screen off once the traffic vehicles are in too)
     };
     setTimeout(next, 40);
   }

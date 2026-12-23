@@ -4919,7 +4919,7 @@ const Render = (function () {
   // (matrixAutoUpdate) marks its subtree only when its matrix has changed. three.js marks it every frame: the scene, the world's root and
   // its groups stand still at the origin, and each frame all their thousands of objects were multiplied again (hakone: ~6600 a frame, of
   // which ~2000 moved). An object with its own updateMatrixWorld (a camera, a merged car's details) keeps it.
-  const _wmE = new Float32Array(16), _wmU = THREE.Object3D.prototype.updateMatrixWorld;
+  const _wmE = new Float64Array(16), _wmU = THREE.Object3D.prototype.updateMatrixWorld;
   function worldMats(o, force) {
     if (o.matrixAutoUpdate) {
       const e = o.matrix.elements; for (let i = 0; i < 16; i++) _wmE[i] = e[i];
