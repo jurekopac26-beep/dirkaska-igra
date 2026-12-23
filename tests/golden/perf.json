@@ -455,11 +455,11 @@
   "jsMs": 0.66
  },
  "trebevic": {
-  "calls": 156,
-  "maxCalls": 199,
-  "kverts": 359,
-  "maxKverts": 413,
-  "jsMs": 1.16
+  "calls": 160,
+  "maxCalls": 202,
+  "kverts": 372,
+  "maxKverts": 426,
+  "jsMs": 1.3
  },
  "chamarel": {
   "calls": 172,
