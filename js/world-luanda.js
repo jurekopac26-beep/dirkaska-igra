@@ -75,8 +75,14 @@
     // what keeps the trees and the blocks off (the buildings, the fortress, the crowds, the start), hashed circles
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } return e; };
-    const excluded = (x, z, own) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!(own && e.sc) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
-    const inSR = (x, z, m, brezK) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; m = m || 0; for (const e of Lc) if (e.sc && !(brezK && e.nk) && (x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + m) * (e.r + m)) return true; return false; };
+    const excluded = (x, z, own) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!(own && e.sc) && e.vz !== 1 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    /* two views of the circles since the bridge (23. 12. 2026): the bridge moved the other carriageway's last rows and two houses by it, and the roadside
+       patches, which draw their random numbers in a row, were shuffled from there on to the lap's end (2760-4300 m). e.vz = 2: a circle that is there only
+       since the bridge; e.vz = 1: one as it was before it, no longer there. The added houses and the roadside ground are DECIDED on the view from before
+       the bridge (excludedS), everything else on what is there (excluded); what was decided so and now falls on the bridge's way is drawn aside */
+    const excludedS = (x, z, own, noDol) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!(own && e.sc) && e.vz !== 2 && !(noDol && e.dol) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    const samoNov = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (e.vz === 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    const inSR = (x, z, m, brezK, star) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; m = m || 0; for (const e of Lc) if (e.sc && !(brezK && e.nk) && e.vz !== (star ? 2 : 1) && (x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + m) * (e.r + m)) return true; return false; };
 
     // ---- the fortress on the hill (LD.marks 'castle'): its outline, centre and reach; the ground inside it (and 12 m round) as the heights are,
     //      without the far terrain's noise, so that the model (built on the same heights) stands on it ----
@@ -256,7 +262,7 @@
           if (seaD(x, z) > -hw - 1.5 || inFort(x, z, hw + 1)) break;
           add.push({ i: e.i, k, x, z, hw, n, s: e.s + (konec ? u : -u), mo, U: mo ? mo.u0 + u : 0 });
         }
-        if (mo && add.length) for (const r of Rn) { r.mo = mo; r.U = mo.u0 - Math.abs(r.s - e.s); }   // (U: metres along the bridge from its end by the lap, below 0 before it)
+        if (mo && add.length) for (const r of Rn) { r.mo = mo; r.U = mo.u0 - Math.abs(r.s - e.s); r.x0 = r.x; r.z0 = r.z; }   // (U: metres along the bridge from its end by the lap, below 0 before it)
         if (konec) Rn.push(...add); else Rn.unshift(...add.reverse());
         // (where the run, moved out from OSM's line, goes over into it: the corner there is the game's, not OSM's; evened out over 7 steps to each side, less and less, no nearer to the barrier)
         const j = konec ? Rn.length - add.length : add.length;
@@ -264,7 +270,7 @@
           if (d1.i < 0 || d1.dd >= Math.min(r.hw + NG, d0.i < 0 ? 1e9 : d0.dd)) { r.x = x; r.z = z; } }
       }
     }
-    const nasK = [];
+    const nasK = [];   // (nasKs, further on: the same without the bridge's rows)
     for (const Rn of NAS) {
       Rn.forEach((r, k) => { const a = Rn[Math.max(0, k - 1)], b = Rn[Math.min(Rn.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; r.nx = -(b.z - a.z) / l; r.nz = (b.x - a.x) / l;
         const sg = !r.k && r.nx * T.nx[r.i] + r.nz * T.nz[r.i] < 0 ? -1 : 1; r.nx *= sg; r.nz *= sg; });
@@ -272,7 +278,9 @@
         const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw, vh = r.k ? -9 : vergeAt(r.i, -1, d); return Math.max(y, vh > -9 ? T.hy[r.i] + vh : -1e9) + 0.1; });
       // (past the lap over 4 m to a side instead of 12: on the falling ground there the wider window lifted the road up to 1.9 m over the ground model)
       const okno = Rn.map((r) => (r.k ? Math.max(1, 3 - (r.k >> 1)) : 3)), mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - okno[k]), k + okno[k] + 1)));
-      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - okno[k]), k + okno[k] + 1); r.y = Math.max(need[k], w.reduce((a, b) => a + b, 0) / w.length); const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); } nNas++; });
+      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - okno[k]), k + okno[k] + 1); r.y = Math.max(need[k], w.reduce((a, b) => a + b, 0) / w.length); const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); }
+        if (r.mo && (r.k || r.x0 !== r.x || r.z0 !== r.z)) { e.vz = 2; if (!r.k) { const g = exclPush(r.x0, r.z0, r.hw + 1.8); g.sc = 1; g.vz = 1; } }   // (the two views: above, at excludedS)
+        nNas++; });
       const mo = (Rn.find(r => r.mo) || {}).mo, ob = mo ? Rn.filter(r => r.U >= mo.pod[0][0] - 4 && r.U <= mo.pod[mo.pod.length - 1][0] + 4) : [];
       if (ob.length) {   // (level over the ways under it, up to it from the lap's side over a length that keeps to MOST.naklon, down again past the last of them)
         const U1 = mo.pod[0][0] - 4, U2 = mo.pod[mo.pod.length - 1][0] + 4, Yc = Math.max(...ob.map(r => r.y)) + MOST.svetla + MOST.deb, Ua = U1 - 1.5 * (Yc - ob.reduce((a, r) => (r.U < a.U ? r : a)).y) / MOST.naklon;
@@ -389,7 +397,7 @@
 
     /* ---- the spectators' context ---- */
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
-    let nBld = 0, nFill = 0, nBrez = 0, nStone = 0, nPost = 0, nDolF = 0;
+    let nBld = 0, nFill = 0, nBrez = 0, nStone = 0, nPost = 0, nDolF = 0, nMostF = 0;
     const dolS = [], brvS = [], BRV_Y = 6.2, BRV_W = 2.6;   // (the footbridge's deck above the ground and its width: estimates, not in OSM)
 
     /* ---- the fortress on the hill: the simple one (one mesh) until the model of assets/landmarks/luanda.glb has loaded (World.znamenitost):
@@ -450,7 +458,7 @@
     // (a house whose footprint touches one of OSM's lawns or parks is left out: the user's decision, 22. 12. 2026; its place is held until the others are
     // set, so that those stay where they were)
     {
-      const Lt = NRC * 32, brez = [];
+      const Lt = NRC * 32, brez = [], nasKs = nasK.filter(r => !r.mo);
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -459,7 +467,7 @@
           const x = xx + (crH(xx, zz, 41) - 0.5) * 6, z = zz + (crH(xx, zz, 42) - 0.5) * 6, rd = nrDist(x, z);
           if (rd < 15 || rd > 55 || nrLCf(x, z, 3) < 0.5) continue;
           const Lb = 9 + crH(x, z, 43) * 7, Wb = 8 + crH(x, z, 44) * 6;
-          if (rd < 0.6 * Math.hypot(Lb, Wb) + 9 || excluded(x, z, 1) || seaD(x, z) > -8 || inFort(x, z, 18)) continue;
+          if (rd < 0.6 * Math.hypot(Lb, Wb) + 9 || excludedS(x, z, 1) || seaD(x, z) > -8 || inFort(x, z, 18)) continue;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni < 0 || ndd < 4) continue;
           // (none on the ground that was false water until 23. 12. 2026: OSM has no houses there, and the count stays as decided)
           const ns = dS(ni * ds), lv = (x - T.px[ni]) * T.nx[ni] + (z - T.pz[ni]) * T.nz[ni] < 0;
@@ -468,17 +476,24 @@
           let lo = 1e9, hi = -1e9; for (const [a, b] of [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]]) { const h = nrGround(x + ca * a - sa * b, z + sa * a + ca * b); lo = Math.min(lo, h); hi = Math.max(hi, h); }
           if (hi - lo > 4) continue;
           let sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b, 0, true)) || parkW(x, z) > 0.5;
+          const sr0 = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b, 0, true, true)) || parkW(x, z) > 0.5;   // (as before the bridge)
           let zel = false; for (let u = -2; u <= 2 && !zel; u++) for (let v = -2; v <= 2 && !zel; v++) { const a = u / 4 * Lb, b = v / 4 * Wb, k = zelK(x + ca * a - sa * b, z + sa * a + ca * b); zel = k === 1 || k === 2; }
           const fl = 2 + Math.floor(crH(x, z, 45) * 4);
           // (a house on the other carriageway's way on past the lap (nasK) is not left out, it moves back until 1 m clear of it, 10 m at the most: the count stays as decided)
-          let hx = x, hz = z; if (!sr && !zel) for (let q = 0; ; q++) {
-            let m = 1, mr = null; for (const r of nasK) { const dx = r.x - hx, dz = r.z - hz, g = Math.hypot(Math.max(0, Math.abs(dx * ca + dz * sa) - Lb / 2), Math.max(0, Math.abs(dz * ca - dx * sa) - Wb / 2)) - r.hw; if (g < m) { m = g; mr = r; } }
-            if (!mr) break; if (q === 20) { sr = true; break; } const l = Math.hypot(hx - mr.x, hz - mr.z) || 1; hx += (hx - mr.x) / l * 0.5; hz += (hz - mr.z) / l * 0.5;
-          }
+          // (decided as before the bridge, on the rows without it: hx0, hz0; then where it stands now, moved off the bridge's way too)
+          const umik = (rows) => { let hx = x, hz = z, s = false; for (let q = 0; ; q++) {
+            let m = 1, mr = null; for (const r of rows) { const dx = r.x - hx, dz = r.z - hz, g = Math.hypot(Math.max(0, Math.abs(dx * ca + dz * sa) - Lb / 2), Math.max(0, Math.abs(dz * ca - dx * sa) - Wb / 2)) - r.hw; if (g < m) { m = g; mr = r; } }
+            if (!mr) break; if (q === 20) { s = true; break; } const l = Math.hypot(hx - mr.x, hz - mr.z) || 1; hx += (hx - mr.x) / l * 0.5; hz += (hz - mr.z) / l * 0.5;
+          } return [hx, hz, s]; };
+          let hx = x, hz = z, hx0 = x, hz0 = z; const nov = excluded(x, z, 1);   // (nov: a house moved off the bridge's way stands there now)
+          if (!sr0 && !zel) { const o = umik(nasKs); hx0 = o[0]; hz0 = o[1]; }
+          if (!sr && !zel) { const u = umik(nasK); hx = u[0]; hz = u[1]; sr = u[2]; }
           // (a house where one of the two long office buildings stands gives way to it: drawn aside as on a side road, so that R runs on as before)
           let dl = false; if (DOL.length) for (let u = -2; u <= 2 && !dl; u++) for (let v = -2; v <= 2 && !dl; v++) dl = dolIn(hx + ca * u / 4 * Lb - sa * v / 4 * Wb, hz + sa * u / 4 * Lb + ca * v / 4 * Wb, 1.5);
-          house(sr || zel || dl ? off : scen.get(hx, hz), hx, hz, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
-          const ex = exclPush(hx, hz, Math.max(Lb, Wb) / 2 + 2);
+          house(sr || zel || dl || nov ? off : scen.get(hx, hz), hx, hz, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
+          const er = Math.max(Lb, Wb) / 2 + 2, isti = hx === hx0 && hz === hz0 && !nov, ex = exclPush(isti ? hx : hx0, isti ? hz : hz0, er);
+          if (!isti) { ex.vz = 1; if (!nov) exclPush(hx, hz, er).vz = 2; }
+          if (nov) { nMostF++; continue; }
           if (zel && !sr) { brez.push(ex); continue; }
           if (dl && !sr) { nDolF++; continue; }   // (its circle stays, so that the trees and the roadside ground round it are decided as before)
           if (!sr) nFill++; CR.block(hx, hz, Lb, Wb, ang);
@@ -721,11 +736,11 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     // (the roadside ground is decided as before the square and the long buildings were drawn, with the same random numbers, so that no tuft moves
     // elsewhere; what would land on the paving or in a building is drawn aside)
-    const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
-    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && e.vz !== 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) || samoNov(x, z) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
