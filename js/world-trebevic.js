@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { TAU, box, caGround, clamp, rng, vary } = API;
+  const { TAU, box, caGround, clamp, ico, rng, vary } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
 
@@ -75,6 +75,55 @@
     for (let k = 0; k + 3 < pts.length; k += 2) {
       const ax = pts[k], az = pts[k + 1], bx = pts[k + 2], bz = pts[k + 3], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / st)), hd = Math.atan2(bz - az, bx - ax);
       for (let q = 0; q < n; q++) { const t = (q + 0.5) / n; f(ax + (bx - ax) * t, az + (bz - az) * t, hd, L / n); }
+    }
+  }
+
+  /* ---- a natural cliff along a line: bare limestone in uneven beds that step back towards the crest, split by upright joints, the crest and some of the
+     ledges grown over with grass, a few fallen blocks at the foot and low bushes on top. The heights are not in the sources (OpenStreetMap has the
+     line only): a guess, 1.5-5 m over the slope. Scenery only: nothing of it is a barrier, and all of it stays CRAG_OFF from the road's centre ---- */
+  const CRAG_OFF = 10;
+  // the section across the cliff: [the way out to the road's side (of its half width), the height (of its own), what the face up to the next point is]
+  const CRAG = [[1, 0, 'rock'], [0.93, 0.36, 'ledge'], [0.64, 0.42, 'rock'], [0.56, 0.74, 'ledge'], [0.27, 0.8, 'rock'], [0.12, 1, 'top'], [-0.5, 0.95, 'rock'], [-0.78, 0.45, 'rock'], [-1, 0, '']];
+  function crag(pts, scen, st) {
+    const R = rng(LOOK.seed + 97 + Math.round(pts[0])), cum = [0];   // (its own numbers: nothing else of the build moves)
+    for (let k = 2; k < pts.length; k += 2) cum.push(cum[cum.length - 1] + Math.hypot(pts[k] - pts[k - 2], pts[k + 1] - pts[k - 1]));
+    const len = cum[cum.length - 1];
+    const at = (s) => { s = clamp(s, 0, len); let k = 0; while (k < cum.length - 2 && s > cum[k + 1]) k++; const t = (s - cum[k]) / (cum[k + 1] - cum[k]);
+      return [pts[2 * k] + (pts[2 * k + 2] - pts[2 * k]) * t, pts[2 * k + 1] + (pts[2 * k + 3] - pts[2 * k + 1]) * t]; };
+    const mix = (a, b, t) => a.map((v, q) => v + (b[q] - v) * t), dim = (c, k) => c.map(v => Math.min(1, v * k));
+    const grey = [0.6, 0.59, 0.55], pale = [0.68, 0.66, 0.6], warm = [0.64, 0.57, 0.46], turf = [0.15, 0.29, 0.1], turfDry = [0.27, 0.35, 0.15];
+    // which side of the line the road is on, from the line's piece nearest to it
+    let sg = 1, near = 1e9; for (let s = 2; s < len; s += 4) { const [x, z] = at(s), d = roadDist(x, z); if (d < near) { near = d; const [x0, z0] = at(s - 1.5), [x1, z1] = at(s + 1.5), l = Math.hypot(x1 - x0, z1 - z0) || 1;
+      sg = roadDist(x - (z1 - z0) / l * 3, z + (x1 - x0) / l * 3) < d ? 1 : -1; } }
+    for (let s0 = R() * 4; s0 < len - 5;) {   // the outcrops one after another, a gap of grass between them
+      const L = Math.min(len - s0, 9 + R() * 24), H = 2 + R() * 2.6, W = 1.7 + R() * 0.9, ph = R() * TAU, dip = (R() - 0.5) * 0.05, tone = mix(grey, warm, R() * 0.5), beds = [0, 1, 2, 3].map(() => 0.88 + R() * 0.24);
+      const S = [];   // its stations along the line: [s, 1 in a joint]
+      for (let s = 0, j = 3 + R() * 4; s < L;) { S.push([s, 0]); s += 1.1 + R() * 1.3; if (s > j && s < L - 2) { S.push([s, 0], [s + 0.28, 1], [s + 0.56, 0]); s += 1.2 + R(); j = s + 3 + R() * 6; } }
+      S.push([L, 0]);
+      let prev = null; const step = CRAG.map(() => 0);
+      for (const [u, joint] of S) {
+        const [x, z] = at(s0 + u), [x0, z0] = at(s0 + u - 3), [x1, z1] = at(s0 + u + 3), l = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / l * sg, nz = (x1 - x0) / l * sg, d = roadDist(x, z);
+        const wob = 0.8 * Math.sin(u * 0.33 + ph) + 0.4 * Math.sin(u * 0.9 + 2 * ph), cx = x + nx * wob, cz = z + nz * wob;
+        const end = Math.min(1, Math.min(u, L - u) / 3.5), h = H * Math.sqrt(end) * (0.82 + 0.2 * Math.sin(u * 0.41 + ph * 3) + (R() - 0.5) * 0.22) * (joint ? 0.72 : 1), w = W * (0.45 + 0.55 * end) * (joint ? 0.72 : 1), y0 = caGround(cx, cz);
+        const V = CRAG.map(([o, f], k) => {
+          step[k] = step[k] * 0.5 + (R() - 0.5) * 0.34; const out = (o + step[k] * 0.6) * w, px = cx + nx * out, pz = cz + nz * out, g = caGround(px, pz);
+          return [px, f ? Math.max(g - 0.35, y0 - 0.25 + h * (f + step[k] * 0.16) + dip * (u - L / 2)) : g - 0.6, pz]; });
+        // how much grass grows at this station on the lower ledge, the upper one and the crest (little in a joint)
+        const me = { V, cx, cz, joint, soil: vary(mix(turf, turfDry, R()), R, 0.12), grass: [0.1, 0.15, 0.62].map((a, q) => a + 0.55 * Math.sin(u * (0.5 + q * 0.13) + ph * (q + 2)) + (R() - 0.5) * 0.5 - (joint ? 0.3 : 0)) };
+        const ok = d < 60 && V.every(p => roadDist(p[0], p[2]) > CRAG_OFF);
+        if (prev && ok) { const g = scen.get(x, z), inn = [(cx + prev.cx) / 2, y0 - 1, (cz + prev.cz) / 2], dark = joint || prev.joint ? 0.62 : 1, wash = 0.88 + R() * 0.22;
+          for (let k = 0; k + 1 < CRAG.length; k++) {
+            const what = CRAG[k][2], c = dim(vary(what === 'rock' ? tone : mix(tone, pale, 0.6), R, 0.07), wash * beds[k >> 1] * (what === 'rock' ? dark : 1));
+            const lo = what === 'rock' && k < 6 ? dim(c, 0.82) : c;   // (each bed darker at its foot, under the ledge's edge the light)
+            const on = (col, m) => what === 'rock' ? col : mix(col, m.soil, clamp(m.grass[k >> 1], 0, 1));   // (the grass on the ledges and the crest, its edge fading into the stone)
+            g.quadO(prev.V[k], V[k], V[k + 1], prev.V[k + 1], c, inn, null, k < 5 ? [on(lo, prev), on(lo, me), on(c, me), on(c, prev)] : k === 5 ? [on(c, prev), on(c, me), on(c, me), on(c, prev)] : [c, c, lo, lo]); } }
+        if (ok && !joint && end === 1) {
+          if (R() < 0.16) { const r = 0.45 + R() * 0.5, o = -0.2 * w; ico(scen.get(x, z), cx + nx * o, y0 + h * 0.95 + r * 0.25, cz + nz * o, r, 0.75, vary([0.16, 0.32, 0.12], R, 0.12), R, 0.25); }   // a low bush on the crest
+          else if (R() < 0.18) { const r = 0.3 + R() * 0.5, o = w + 0.5 + R() * 1.4, px = cx + nx * o, pz = cz + nz * o;   // a fallen block at the foot
+            if (roadDist(px, pz) > CRAG_OFF + 1) ico(scen.get(x, z), px, caGround(px, pz) + r * 0.2, pz, r, 0.7, vary(tone, R, 0.1), R, 0.35); } }
+        prev = ok ? me : null;
+      }
+      st.cliffs++; s0 += L + 1 + R() * 5;
     }
   }
 
@@ -151,13 +200,9 @@
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
         gbox(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
-    // the cliffs of Pitine stijene: grey limestone outcrops along OpenStreetMap's lines, set into the slope, within ~60 m of the road and
-    // not on its verge (9 m from its centre)
-    for (const pts of CLIFFS) walk(pts, 6, (x, z, hd, len) => {
-      const d = roadDist(x, z); if (d < 9 || d > 60 || R() < 0.2) return;
-      const g = scen.get(x, z), gy = G(x, z), h = 1.5 + R() * 3.5;
-      gbox(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
-    });
+    // the cliffs of Pitine stijene: outcrops of bedded grey limestone along OpenStreetMap's lines, set into the slope, within ~60 m of the road and
+    // not on its verge
+    for (const pts of CLIFFS) crag(pts, scen, st);
     if (World.ext.trebevicDan) World.ext.trebevicDan({ scen, excluded, out, roadDist, marks });   // the race day beside the road (js/world-trebevic-dan.js)
     out.trebevic = st;   // (what was built: the tests)
   };
