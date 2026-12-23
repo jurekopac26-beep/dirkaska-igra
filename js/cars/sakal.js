@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // quarters and the bonnet, the sun strip along the windscreen's top, the calipers
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { sx: [-0.92, 0.92], z: [0.34, 0.5], x: [[-2.18, -1.88], [-0.94, 0.06], [0.94, 2.04]], fit: true },
-      nalepke: { side: [[-0.36, 0.06], [0.44, 0.76], [-2.18, -1.86]], y: [0.46, 0.7], hood: { x: [1.0, 1.66], z: [0.34, 0.6] } },
+      nalepke: { lift: 0.0045, num: [0.063, 0.437, 0.455, 0.745], side: [[-0.36, 0.06], [0.44, 0.76], [-2.18, -1.86]], y: [0.46, 0.7], hood: { x: [1.0, 1.66], z: [0.34, 0.6] } },
       soncni_pas: { x: [0.12, 0.24] },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // under the bonnet: the filter ahead of the turbo beside the head, on the right rail; the turbo on the manifold, its bigger intercooler
