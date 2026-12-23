@@ -31,30 +31,30 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 ## Popis po odsekih 200 m (23. 12. 2026)
 
-Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Hiše iz karte do 60 m stojijo na svojem mestu, razen hišice na ~1811 m in hiš tik ob cesti v mestu (glej »Druga faza«).
+Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Hiše iz karte stojijo na svojem mestu, razen hišice na ~1811 m in 49 hiš ob cesti med startom in ciljem, ki jih igra izpusti (tudi zunaj mesta; štetje po odsekih v »Druga faza«).
 
 | m | levo po virih | desno po virih | v igri | razlika |
 |---|---|---|---|---|
 | 0–200 | – | – | rob in črte ceste, teren in trava po rabi tal, podzemni kabel ni viden | brez razlike |
 | 200–400 | gozd ob ~236–350 m, 10 m od ceste | – | gozd 1. serpentine na svojem mestu | vrste in lege dreves so približek |
 | 400–600 | – | – | terase, trava, grmičevje | brez razlike |
-| 600–800 | – | cesta ER101 iz vasi (~728 m), krožišče vasi Santa (679–717 m) | priključek ceste, greda krožišča | robnikov krožišča ni: skozi njegov del gre cesta igre |
-| 800–1000 | 1 hiša, gozd ob ~930–982 m (19 m) | 1 hiša | obe hiši, gozd | brez razlike |
+| 600–800 | 1 hiša (~790 m) | cesta ER101 iz vasi (~728 m), krožišče vasi Santa (679–717 m) | priključek ceste, greda krožišča | robnikov krožišča ni: skozi njegov del gre cesta igre; hiša je izpuščena |
+| 800–1000 | 1 hiša, gozd ob ~930–982 m (19 m) | 1 hiša | leva hiša, gozd | desna hiša (~930 m) je izpuščena: preblizu roba trka |
 | 1000–1200 | 3 hiše | – | vse tri hiše | brez razlike |
 | 1200–1400 | – | tlakovana pešpot do ceste, ~1280–1330 m | pešpot (novo) | širina 1,6 m je naša |
-| 1400–1600 | 3 hiše | – | vse tri hiše | brez razlike |
+| 1400–1600 | 3 hiše | – | nobene hiše | vse tri hiše (~1470–1520 m) so izpuščene: preblizu roba trka |
 | 1600–1800 | gozd od ~1756 m | pločnik, parkirišče ob cesti 1628–1728 m z dovozom, 4 koši, razgledišče 1684 m, kapelica 1722 m, pot, gozd od ~1718 m | vse našteto; parkirišče, dovoz in pot so novi | črt parkirnih mest karta nima, v igri jih ni |
 | 1800–2000 | bazen ob ~1832 m (55 m), nizek gozd | transformatorska hišica ~1811 m, lesen drog 1846 m | bazen (nov), drog, gozd | hišica izpuščena: stala bi v prostoru ceste |
 | 2000–2200 | 2 hiši, makadamska pot ~2114 m (39 m), nizek gozd | – | hiši, pot (nova), gozd | brez razlike |
 | 2200–2400 | nizek gozd, žice čez cesto 2304–2328 m | nizek gozd | gozd, žice | višina žic je naša |
-| 2400–2600 | 10 hiš, jeklen drog 2592 m, razgledišče 2598 m, stanovanjska ulica od ~2592 m | nizek gozd, žice | hiše, drog, razgledišče, ulica (nova) | brez razlike |
+| 2400–2600 | 10 hiš, jeklen drog 2592 m, razgledišče 2598 m, stanovanjska ulica od ~2592 m | nizek gozd, žice | hiše, drog, razgledišče, ulica (nova) | 2 hiši (~2586 in 2588 m levo) sta izpuščeni |
 | 2600–2800 | 1 hiša, parkirišče za 3 avte ~2694 m, razgledišče 2696 m | nizek gozd | hiša, razgledišče, parkirišče (novo) | obris parkirišča je naš (karta ima točko) |
 | 2800–3000 | nizek gozd | nizek gozd | gozd | brez razlike |
 | 3000–3200 | 1 hiša, stanovanjska ulica 3128–3186 m, dve ozki ulici | nizek gozd | hiša, ulice (nove) | brez razlike |
-| 3200–3400 | 19 hiš, ozka ulica 3208–3370 m (5 m od ceste), dovoz, pot s stopnicami, pločnik 3338–3370 m, tlakovani ulici, tlakovana pešpot | 4 hiše, gozd do ~3396 m | hiše, ulice, dovoz, pločnik in poti (novo) | stopnice so narisane kot pot |
-| 3400–3600 | 9 hiš, občinska stavba 3578 m, pločnik od 3562 m, trg 3590–3604 m, tlakovan prostor, vzdolžno parkiranje 3588 m, zebra 3572 m | 7 hiš, potok v prepustu 3522–3594 m, ulica 3518–3552 m, parkirišče 3568–3634 m z dovozom | vse razen tlaka trga; parkirišče in ulice so novi | trg, tlakovan prostor in stopnice so izklopljeni po odločitvi uporabnika 23. 11. 2026 (`SQUARE_B`) |
-| 3600–3800 | 7 hiš, polnilnica 3602 m, postajališče s klopjo in košem 3628 m, pločniki 3608–3764 m, zebra 3646 m, ulice | 32 hiš, pločnik 3602–3646 m, betonske pešpoti, vzdolžno parkiranje 3696 m, ulica 3702–3732 m | hiše, postajališče, pločniki, zebra; polnilnica, pešpoti in ulice so nove | pas za parkiranje ni ločen od ceste (širina ceste ostane) |
-| 3800–3990 | pločnik 3824–3999 m, palme, gredi, zid | – | pločnik (nov), palme, gredi, zid, krožišče | zebra 1,4 m od cilja je izpuščena (pod ciljno črto) |
+| 3200–3400 | 19 hiš, ozka ulica 3208–3370 m (5 m od ceste), dovoz, pot s stopnicami, pločnik 3338–3370 m, tlakovani ulici, tlakovana pešpot | 4 hiše, gozd do ~3396 m | hiše, ulice, dovoz, pločnik in poti (novo) | stopnice so narisane kot pot; izpuščenih je 6 hiš |
+| 3400–3600 | 9 hiš, občinska stavba 3578 m, pločnik od 3562 m, trg 3590–3604 m, tlakovan prostor, vzdolžno parkiranje 3588 m, zebra 3572 m | 7 hiš, potok v prepustu 3522–3594 m, ulica 3518–3552 m, parkirišče 3568–3634 m z dovozom | vse razen tlaka trga; parkirišče in ulice so novi | trg, tlakovan prostor in stopnice so izklopljeni po odločitvi uporabnika 23. 11. 2026 (`SQUARE_B`); izpuščene so 4 hiše, med njimi velika stavba ~3586 m levo |
+| 3600–3800 | 7 hiš, polnilnica 3602 m, postajališče s klopjo in košem 3628 m, pločniki 3608–3764 m, zebra 3646 m, ulice | 32 hiš, pločnik 3602–3646 m, betonske pešpoti, vzdolžno parkiranje 3696 m, ulica 3702–3732 m | hiše, postajališče, pločniki, zebra; polnilnica, pešpoti in ulice so nove | pas za parkiranje ni ločen od ceste (širina ceste ostane); izpuščenih je 16 hiš |
+| 3800–3990 | hiše, pločnik 3824–3999 m, palme, gredi, zid | hiše | pločnik (nov), palme, gredi, zid, krožišče | zebra 1,4 m od cilja je izpuščena (pod ciljno črto); izpuščenih je 16 hiš |
 
 **Ocene** (1–5, po dveh krogih pogleda s kamero za avtom):
 
@@ -76,15 +76,38 @@ Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.we
 Cela proga prevožena v pogledu za avtom (42 slik, 0–4100 m) in primerjana z OpenStreetMap (izvoz 23. 12. 2026) in višinami. Koda se ni spremenila: rob trka, krivulja proge in fizika so zato enaki.
 
 - **Ujema se**: obrisi stavb v `def.bld` z obrisi na karti (do 60 m od osi: igra 168, karta 170–182, odvisno od roba pasu; število »100« v prejšnjem popisu je bilo napačno); vseh 27 dreves in 3 palme z vozlišči `natural=tree` (odmik do 1,5 m); zebre, pločniki, koši, razgledišča, kapelica, postajališči po metrih. Sumljiva mesta na slikah (1200, 1500, 1900, 2000 m) so zidovi teras, balvani in sence, ne napake.
-- **Razlika, hiše tik ob cesti**: skupni graditelj (`js/world-prelaz.js`) izpusti hišo, če je vogal ali središče manj kot 1,2 m od roba ceste igre; cesta igre je 9,5 m, prava ožja. Po izračunu iz obrisov (najmanjša razdalja do osi) to zadene približno 15 hiš: ~3337 L, 3372 D, 3584 L (velika stavba 25 × 22 m), 3619–3690 D (sedem hiš ulične fronte), 3697 L, 3722 D, 3849 in 3856 D, 3976 L, 3991 D; za ciljem 4037 D, pred startom transformatorski stolp (w1583398654, ~157 m pred startno črto, levo). V igri je zato desno na 3600–3720 m ob cesti trava namesto vrste hiš. Število je izračun, ne štetje v igri.
+- **Razlika, hiše ob cesti** (popravljeno po neodvisnem pregledu; prešteto v igri): skupni graditelj (`js/world-prelaz.js`) izpusti hišo, če je njeno središče ali vogal manj kot 1,2 m za **robom trka**. Ta je tu 8,1–16,3 m od osi, rob asfalta pa 4,75 m. Zato manjka **57 hiš, 49 med startom in ciljem** (ena stoji tik za ciljno črto; pregled jo šteje zraven, zato 50). Samo 8 od 57 bi stalo na asfaltu igre, druge so v pasu med asfaltom in robom trka.
 
-**Vprašanje 1: hiše tik ob cesti v mestu** (slike zdaj/potem na veji `slike/portomoniz-faza-2`: `docs/slike/portomoniz/faza-2/umik-{3355,3640,3680,3830}m.webp`)
+Hiše do 60 m od osi (po središčih, vse / izpuščene; kjer se število razlikuje od popisa zgoraj, velja to štetje):
 
-- A (priporočeno): vklopiti umik (stikalo videza, ki ga že uporabljata Gudauri in Llogara): hiša se od ceste odmakne po 2,5 m, največ 10 m, in stoji. Ulična fronta se vrne, lega je približek do 10 m. Ena vrstica v `js/world-portomoniz.js`, brez sprememb trkov.
-- B: pustiti, kot je (hiše izpuščene, lege ostalih točne).
-- C: umakniti samo vrsto 3619–3690 m desno, ostale pustiti.
+| m | levo | desno |
+|---|---|---|
+| 600–800 | 1 / 1 | 1 / 0 |
+| 800–1000 | 1 / 0 | 1 / 1 |
+| 1400–1600 | 3 / 3 | – |
+| 2400–2600 | 10 / 2 | – |
+| 3200–3400 | 18 / 4 | 4 / 2 |
+| 3400–3600 | 7 / 2 | 5 / 2 |
+| 3600–3800 | 13 / 4 | 36 / 12 |
+| 3800–4000 | 5 / 2 | 21 / 15 |
 
-Pri A na 3680 m levo zraste velika hiša tik ob robu asfalta in na 3355 m desno druga hiša ob obstoječi; pred vklopom je treba preveriti prekrivanje s pločniki in parkiriščem ter število klicev risanja.
+V drugih odsekih ne manjka nobena. Zadnji odsek sega 9 m čez cilj in šteje tudi hišo za črto. Najbolj se pozna desno: na 3616–3692 m manjka vseh 8 hiš ulične vrste, na 3776–3914 m pa 16 hiš.
+
+**Vprašanje 1: hiše ob cesti** (slike zdaj/možnost 1 na veji `slike/portomoniz-faza-2`: `docs/slike/portomoniz/faza-2/umik-{3355,3640,3680,3830}m.webp`)
+
+| | 1: umik do 10 m | 2: kot zdaj | 3: umik samo brez prekrivanj |
+|---|---|---|---|
+| vrne se od 57 hiš | 35 | 0 | 24 |
+| med startom in ciljem od 49 | 30 | 0 | 20 |
+| 3616–3692 m desno od 8 | 2 | 0 | 0 |
+| 3776–3914 m desno od 16 | 11 | 0 | 9 |
+| pari hiš, ki segajo druga v drugo (nad 0,2 m, do 70 m od osi) | 10 | 2 | 2 |
+
+- 1: hiša se od ceste odmakne po 2,5 m, največ 10 m (stikalo videza `hotels`, ki ga uporabljata Gudauri in Medeu). Prekrivanja ne preverja: 8 od 35 vrnjenih hiš sega v drugo hišo, 3 dodatne pa na ulico, pot ali parkirišče. Ulična vrsta 3616–3692 m se ne vrne (2 od 8), velika stavba ~3586 m levo tudi ne.
+- 2: hiše ostanejo izpuščene, lege drugih so točne.
+- **3 (priporočeno)**: enak umik, vendar se vrne samo hiša, ki ne sega v drugo hišo, ulico, pot, pločnik, parkirišče ali znamenitost. Podobno že dela Llogara (`housesBack` v `js/world-llogara.js`). Potrebna je manjša koda samo za to progo, ne ena vrstica.
+
+Prvotno priporočilo (umik za vse) ne velja več: doda 8 prekrivanj, ulične vrste pa ne vrne. Pri možnosti 3 trava desno na 3616–3692 m ostane; tam je 6 od 8 hiš tudi po umiku 10 m preblizu roba trka, drugi dve pa segata na ulico, parkirišče ali v sosednjo hišo. Vrnjene hiše so 2,5–10 m od prave lege in vsaj 5 m od asfalta. Pred izvedbo možnosti 1 ali 3 je treba preveriti še število klicev risanja.
 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
