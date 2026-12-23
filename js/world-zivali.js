@@ -774,9 +774,17 @@
 
   /* ---------------- the build: World.life(o) at the end of every world's build ---------------- */
   const LIVE_R = 150;   // (a live one farther than this from the camera is hidden: one draw call less)
+  // the menu's group 'circuit' (js/menu.js, gr): not a test track, a rally, a descent against the clock or an open road
+  const circuit = (d) => !!d && !d.test && !d.pending && !(d.rally || d.descent && d.timeTrial) && !d.open;
+  // a circuit without animals: one that says so itself (def.noAnimals, js/tracks/<id>.js) or, where World.noAnimals.all is given, one it takes
+  World.noAnimals = (d) => circuit(d) && (!!d.noAnimals || !!(World.noAnimals.all && World.noAnimals.all(d)));
   World.life = function (o) {
     const A = World.api, T = A.T, def = T && T.def; if (!def || def.test || !o || !o.root) return null;
     const Z = ZIV[def.id]; if (!Z || (Z.nizka === false && World.api.LOD.tier === 0)) return null;
+    // a circuit has no animals (the user's choice of 24. 11. 2026: »dirkališča brez živali«): the scenes' and the animals' glades are cut
+    // and their draws taken as ever (the crowns stay off the road, the rest where it was), but only the things stand in the others; the road and
+    // rally tracks keep their animals. A frozen track (pending) stays as it was
+    const noAnim = World.noAnimals(def);
     const LOD = A.LOD, R = A.rng(1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000), gH = o.groundH;
     if (typeof gH !== 'function') return null;
     const W = World.woods(o), G = occGrid(o, gH, T), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
@@ -802,6 +810,7 @@
         }
       }
       if (!a) a = { mode: 'graze', x0: x, z0: z, rad: 0.35 + R() * 0.4, ang0: R() * TAU, per: 9 + R() * 7, ph: R() * 60, stride: Math.max(0.45, len * 0.7) };
+      if (noAnim) return true;   // (its way cut from the trees, its draws taken; no animal)
       a.gz = t.graze; a.rig = t.rig; a.hop = t.hop;
       const m = new THREE.Mesh(t.geo, liveMat(t)); m.scale.setScalar(k); m.castShadow = false; m.receiveShadow = true; m.name = 'life';   // (no hard shadow: its soft one)
       const sm = A.ownRnd(() => { if (!softLive) { softLive = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); softLive.userData.soft = true; }
@@ -828,10 +837,10 @@
       return sp * Math.sqrt(crew.length);
     }
     function stand(g, kk, sc, x, h, z, yaw, graze, hf) {   // one of a herd or alone: baked into its chunk upright, the chunk's shader moves it (graze: as it was, the random draw kept)
-      const r = tplRig(kk), t = r && r.herd; if (!t) return null; const k = sc * 1.15;
+      const r = tplRig(kk), t = r && r.herd; if (!t) return null; const k = sc * 1.15; if (noAnim) { R(); return null; }
       const e = herdPut(g, hf || gH, kk, t, x, h - 0.02, z, yaw, k, 0.9 + R() * 0.16); count(kk); return e;
     }
-    const tally = (crew) => { stats.sizes[crew.length === 1 ? 'one' : crew.length === 2 ? 'pair' : 'herd']++; };
+    const tally = (crew) => { if (noAnim) return; stats.groups++; stats.sizes[crew.length === 1 ? 'one' : crew.length === 2 ? 'pair' : 'herd']++; };
 
     // 1) the track's scenes (sixteen tracks, two on two of them), first: the glades keep away from them. A scene with its place (m, side, b: where
     // it really is) there; the others where the search finds a flat open spot, 200 m or more from the scene before
@@ -863,7 +872,7 @@
         if (Sc.pond) { const po = Sc.pond === true ? { a: -2.5, b: 1.5, r: 2.6 } : Sc.pond, [px, pz] = P(po.a, po.b), pg = new A.GB(); pond(pg, gH, px, pz, po.r, R, po.mud);   // (its own mesh, drawn over the ground: NIZKA's ground covered it in places)
           A.ownRnd(() => { const pm = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
             pm.receiveShadow = true; pm.matrixAutoUpdate = false; pm.updateMatrix(); pm.name = 'life'; grp.add(pm); }); }
-        if (Sc.thing) { const t = tpl(Sc.thing), [px, pz] = P(2.5, 3.5), ph = gH(px, pz); if (t && Number.isFinite(ph)) { put(g, t, px, ph - 0.05, pz, toRoad + (R() - 0.5) * 0.4, 1); stats.things++; } }
+        if (Sc.thing) { const t = tpl(Sc.thing), [px, pz] = P(2.5, 3.5), ph = gH(px, pz); if (t && Number.isFinite(ph)) { const yw = toRoad + (R() - 0.5) * 0.4; if (!noAnim) { put(g, t, px, ph - 0.05, pz, yw, 1); stats.things++; } } }
         let up = 0;   // (how high the perched ones sit above the thing's foot: the tests)
         for (const th of Sc.things || []) { const t = tpl(th.t), [px, pz] = P(th.a, th.b), ph = hf(px, pz), yw = toRoad + (th.ry || 0); if (!t || !Number.isFinite(ph)) continue;
           put(g, t, px, ph - 0.05, pz, yw, 1); stats.things++;
@@ -879,9 +888,10 @@
           }
         }
         if (Sc.n) { const crew = company(Sc.kind, R, 'herd', Sc.n), [hx, hz] = Sc.at ? P(Sc.at[0], Sc.at[1]) : [x, z]; tally(crew);
-          herdAt(g, crew, hx, hz, along + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 0.6, Sc.live || 0, Sc.tight || 0.6, hf); stats.groups++; }   // (the scene's herd keeps together)
-        if (Sc.with) { const w = company(Sc.with[0], R, Sc.with[1], Sc.with[2]), [wx, wz] = P(...(Sc.withAt || [-7.5, 3])); tally(w); herdAt(g, w, wx, wz, toRoad + (R() - 0.5) * 1.2, 0, Sc.withAt ? Sc.tight || 0.6 : 0.6, hf); stats.groups++; }
-        placed.push([x, z, 13]); const sc = { kind: Sc.kind, m: Math.round(i * T.ds - (T.startS || 0)), side, x, z, y: +hf(x, z).toFixed(2), g: +gH(x, z).toFixed(2), up }; if (!stats.scene) stats.scene = sc; stats.scenes.push(sc); done.push(sc.m);   // (y: its herd's foot, g: the ground there, up: its perched ones)
+          herdAt(g, crew, hx, hz, along + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 0.6, Sc.live || 0, Sc.tight || 0.6, hf); }   // (the scene's herd keeps together)
+        if (Sc.with) { const w = company(Sc.with[0], R, Sc.with[1], Sc.with[2]), [wx, wz] = P(...(Sc.withAt || [-7.5, 3])); tally(w); herdAt(g, w, wx, wz, toRoad + (R() - 0.5) * 1.2, 0, Sc.withAt ? Sc.tight || 0.6 : 0.6, hf); }
+        placed.push([x, z, 13]); done.push(Math.round(i * T.ds - (T.startS || 0))); if (noAnim) continue;
+        const sc = { kind: Sc.kind, m: Math.round(i * T.ds - (T.startS || 0)), side, x, z, y: +hf(x, z).toFixed(2), g: +gH(x, z).toFixed(2), up }; if (!stats.scene) stats.scene = sc; stats.scenes.push(sc);   // (y: its herd's foot, g: the ground there, up: its perched ones)
         stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, b, Sc.kind]);
       }
     }
@@ -893,7 +903,8 @@
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
-      const wantThing = Z.t.length && R() < 0.34, kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
+      const wantThing = Z.t.length && R() < 0.34;
+      const kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
       if (!kind) continue;   // (a null in the track's list: that share of the spots stays empty; Buriram, without its buffalo)
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
@@ -916,9 +927,8 @@
         tally(crew);
         const walkYaw = Math.atan2(T.tx[i], T.tz[i]) + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 1.0;   // (one alone walks more or less along the road: the chase camera sees it go)
         if (!(alone && R() < 0.6 && goLive(crew[0][0], crew[0][1], x, z, walkYaw))) herdAt(g, crew, x, z, yaw, 0);   // (three in five of those alone walk or graze; the others stand)
-        stats.groups++;
       }
-      placed.push([x, z, rr]); stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
+      placed.push([x, z, rr]); if (wantThing || !noAnim) stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
       break;
     }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), U = { value: 0 }, HM = A.ownRnd(() => herdMats(U)); let herds = 0;   // (ownRnd: the herds' materials do not take the race's random draws)
@@ -935,4 +945,6 @@
   World.woods = (o) => o.woods || (o.woods = woods(o));   // (the woods once per world: World.life's glades cut from it, and the forest of the ambient sounds, js/sfx-okolje.js)
   World.woodsGen = function* (o, late) { if (!o.woods) { const W = yield* woodsGen(o, late); if (!o.woods) o.woods = W; } return o.woods; };   // (the same, in slices)
   World.lifeSoc = SOC; World.lifeScenes = SCENE;
+  // every circuit (the user's choice of 24. 11. 2026: »dirkališča brez živali«); Hiva and Spa say it themselves, in their own change (PR #2077)
+  World.noAnimals.all = (d) => d.id !== 'hiva' && d.id !== 'spa';
 })();

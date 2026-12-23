@@ -50,7 +50,16 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
-  function buildLivorno(scene, tex, opts) {
+  /* Realizem G (docs/realizem/paket-g.md, docs/proge/livorno.md): the band 8-60 m from the road as tools/proga-podatki.py `cover` measured it
+     (ESA WorldCover 2021, 5 m cells, 382 sections of 50 m; the frame of tools/livorno/livorno.json, whose def.lc's forest lies on WorldCover's
+     trees with a correlation of 0.95 by section and side, its settlement on the built-up 0.93, no shift). Shrubs 3.0 %, bare 1.7 %, water 2.6 %
+     and crops 0.1 % besides these three. Only the hue of the plants moves (World.rastje.MOC); the builder draws no tree more. */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.livorno) {
+    World.rastje.MERITVE.livorno = { podnebje: 'Csa', lat: 43.51202, lon: 10.3188882, delez: { drevesa: 0.554, trava: 0.104, pozidano: 0.268 },
+      barva: { drevesa: 0x3a4236, trava: 0x545548, pozidano: 0x675c52 }, drevesa: ['pinija', 'primorski bor', 'crnika', 'cipresa', 'makija'] };
+  }
+
+  function* buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
@@ -58,6 +67,7 @@
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
+    yield;
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -70,7 +80,7 @@
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
 
     // ---- the coast: the signed distance to OSM's coastline (+ on the sea: the land lies on the left of each line), the sea's floor under the shore ----
-    const CO = [], CH = 48, chash = new Map(), ck = (i, j) => (i + 32768) * 65536 + (j + 32768);
+    const CO = [], CH = 48, chash = new Map(), ck = (i, j) => (i + 32768) * 65536 + (j + 32768);   // (a number for a cell's key, not a string: seaD is asked for every vertex and plant, the start on a phone waited for it; the same cells, the same answer)
     for (const fl of LD.coast) { for (let k = 0; k + 3 < fl.length; k += 2) CO.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3]]); }
     CO.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = ck(i, j); let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
@@ -80,15 +90,20 @@
     const CW = Math.max(0, cj1 - cj0 + 1), CC = new Array(Math.max(0, (ci1 - ci0 + 1) * CW)).fill(null); for (const [k, Lc] of chash) CC[(Math.floor(k / 65536) - 32768 - ci0) * CW + k % 65536 - 32768 - cj0] = Lc;
     const cell = (i, j) => i < ci0 || i > ci1 || j < cj0 || j > cj1 ? null : CC[(i - ci0) * CW + j - cj0];
     const CF = new Float64Array(CO.length * 5); CO.forEach(([ax, az, bx, bz], n) => { const vx = bx - ax, vz = bz - az; CF.set([ax, az, vx, vz, vx * vx + vz * vz || 1], n * 5); });
+    // seaD's last answers by the point (a table of 8192: the ground, its colour and the plants ask for the same points, Livorno 6 calls in 10 again); the same point, the same answer
+    const SDM = 8191, sdX = new Float64Array(SDM + 1).fill(NaN), sdZ = new Float64Array(SDM + 1), sdV = new Float64Array(SDM + 1);
     const seaD = (x, z) => {   // (a piece farther than the best one so far is passed over on its squared distance, without Math.hypot: the result is the same, docs/nalaganje-telefon.md)
+      const m = ((x * 16) ^ (z * 16 * 31)) & SDM; if (sdX[m] === x && sdZ[m] === z) return sdV[m];
       let bd = 1e9, bd2 = Infinity, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
       for (let r = 0; r <= 3 && bd > r * CH - CH; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
         if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = cell(i, j); if (!Lc) continue;
         for (let q = 0; q < Lc.length; q++) { const o = Lc[q] * 5, ax = CF[o], az = CF[o + 1], vx = CF[o + 2], vz = CF[o + 3], u = ((x - ax) * vx + (z - az) * vz) / CF[o + 4], t = u < 0 ? 0 : u > 1 ? 1 : u, dx = x - ax - vx * t, dz = z - az - vz * t;
           if (dx * dx + dz * dz > bd2) continue; const d = Math.hypot(dx, dz);
           if (d < bd) { bd = d; bd2 = d * d * (1 + 1e-9); bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
-      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights: past a piece's end the line's own side is unreliable)
-      return bd * bs; };
+      let v;
+      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; v = (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights: past a piece's end the line's own side is unreliable)
+      else v = bd * bs;
+      sdX[m] = x; sdZ[m] = z; sdV[m] = v; return v; };
     // the road on its bridges (over the coves and the streams): the ground under them as the land is, not raised to the road
     const BR = (LD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });   // (a quick test before nrNear)
@@ -106,7 +121,8 @@
     out.groundH = groundH; out.camFloor = (x, z) => Math.max(groundH(x, z), SEA);
     // the ground's colours (the dry Tuscan coast): straw and olive in patches, the macchia, the woods' dark canopy farther out and the needles
     // under the trees near the road, the dust of the towns, the sandstone rocks by the sea and on the steep banks, the sand of the beaches
-    P.colFn = (x, z, ny, dd, cov, o) => {
+    let VG = null;
+    P.colFn = (x, z, ny, dd, cov, o, plants) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       let r = 0.84 + (m - 0.5) * 0.22, g = 0.86 + (m - 0.5) * 0.14 + (q - 0.5) * 0.08, b = 0.52 + (q - 0.5) * 0.08;
       const gr = sstep(0.55, 0.85, P.n2(x, z)) * 0.5; r -= gr * 0.18; g -= gr * 0.02; b -= gr * 0.06;   // (greener patches)
@@ -114,6 +130,8 @@
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
       r = lerp(r, 0.34 + m * 0.06, can * 0.92); g = lerp(g, 0.45 + m * 0.05, can * 0.92); b = lerp(b, 0.27, can * 0.92);
       r = lerp(r, 0.6, cv * 0.85); g = lerp(g, 0.53, cv * 0.85); b = lerp(b, 0.4, cv * 0.85);
+      if (plants) { o[0] = r; o[1] = g; o[2] = b; return o; }
+      if (VG) { r *= VG[0]; g *= VG[1]; b *= VG[2]; }   // (Realizem G: the measured hue on the plants' colours, not on the towns, rocks and sand)
       const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.95 * k, se * 0.6); g = lerp(g, 0.92 * k, se * 0.6); b = lerp(b, 0.84 * k, se * 0.6);
       const rk = Math.max(sstep(-40, -6, sd) * (h > 1.5 ? 1 : 0.35), sstep(0.9, 0.66, ny) * 0.95);
       r = lerp(r, 0.8 + q * 0.08, rk); g = lerp(g, 0.68 + q * 0.06, rk); b = lerp(b, 0.54 + q * 0.04, rk);
@@ -122,6 +140,11 @@
       o[0] = r; o[1] = g; o[2] = b; if (OK) OK.tla(x, z, o); return o; };   // (OSM's beaches, rocks and quarry: js/world-livorno-okolica.js)
     let OK = null;
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(lvGroundTex()), vertexColors: true });
+    // Realizem G: the ground's multiplier from the plants' colours on the open land (the grass picture's base tone 196 / 192 / 182), before any
+    // tile asks for a colour; the leaves' below, before the trees go in
+    const Lg = NRC * 32, PL = [0, 0, 0];
+    VG = World.rastje ? World.rastje.tla(def, { lc: nrLC, dist: nrDist, gcol: (x, z) => P.colFn(x, z, 1, 99, 0, PL, true).slice(), avg: [196, 192, 182],
+      x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * Lg, z1: G.z0 + G.ntz * Lg }) : null;
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -178,6 +201,7 @@
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
       addM(gr, aMat); addM(gl, lMat);
     }
+    yield;
     {   // the chequered line on the bridge over the Rio Ardenza
       const gq = new GB(true), i = T.startIdx, w = T.wAt(i), uM = Math.round(w * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];
       const a = atSf(sStart - 0.8, -w), b = atSf(sStart - 0.8, w), c = atSf(sStart + 0.8, w), d = atSf(sStart + 0.8, -w);
@@ -251,6 +275,7 @@
           const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; acc += 2; } }
       addM(gf, fMat);
     }
+    yield;
 
     /* ---- scenery chunks (vertex coloured, 128 m) and the spectators ---- */
     const scen = new Chunks(128);
@@ -272,6 +297,8 @@
         for (let k = 0; k < n; k++) { const t = (k + 0.5) / n - 0.5, ax = alongX ? lx + t * len : lx, az = alongX ? lz : lz + t * len;
           box(g, x + c * ax - s * az, y, z + s * ax + c * az, 0.7, 0.8, 0.7, ang, col, null, true); } }
     };
+    // the car parks and the unpaved service roads of the map (def.okolica; js/world-stavbe.js okolica); the houses and the paths are the next lines'
+    const PK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard }) : null;
     // the surroundings from OpenStreetMap (js/world-livorno-okolica.js): the houses with their real outlines and windows, paths, streams, the ground
     if (World.ext.livornoOkolica) OK = World.ext.livornoOkolica({ root, out, scen, matV, exclPush, CR, LD, T, BLD, krogi: SC ? SC.krogi : [], vergeAt, sea: seaD, ROOF, WALL, SHUT });
     for (let bi = 0; bi < LD.bld.length; bi++) {
@@ -307,6 +334,7 @@
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       }
     }
+    yield;
     // the sanctuary on the hill above Montenero (445 m from the road: one simple building for the view, no details)
     for (const m of marks) if (m.kind === 'sanctuary' && m.pts.length > 2) {
       let cx = 0, cz = 0; for (const [x, z] of m.pts) { cx += x; cz += z; } cx /= m.pts.length; cz /= m.pts.length;
@@ -380,6 +408,7 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+    yield;
 
     if (OK) OK.poti();
 
@@ -417,7 +446,7 @@
           const p = park ? 0.3 : cl === 1 ? 0.86 : cl === 2 ? 0.5 : cl === 3 ? 0.07 : 0.025;
           if (h1 > p) continue;
           const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3) continue;
-          if (excluded(x, z) || seaD(x, z) > -2) continue;
+          if (excluded(x, z) || seaD(x, z) > -2 || (PK && PK.on(x, z, 1.5))) continue;   // (not on a service road or a car park)
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           const coastal = seaD(x, z) > -450 || nrGround(x, z) < 70;
           let sp;
@@ -438,7 +467,10 @@
         plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]);
       }
     }
+    const LT = World.rastje ? World.rastje.listje(def, TK) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const t of TK) t.addTo(root, true);
+    if (VG || LT) out.rastje = { moc: World.rastje.MOC, tla: VG, drevesa: LT };
+    yield;
 
     /* ---- the stone walls and hedges of OSM by the road (within 30 m): a low wall or a hedge along each line ---- */
     for (const [k, fl] of LD.walls) {
@@ -479,6 +511,7 @@
         if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, sea.material, WO);   // (only a band with a shore in it: reaching 2 m in under the land; no ring of foam round a speck of rock)
       }
     }
+    yield;
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the hills and the town, a little lower so its edge hides under the near tiles ---- */
     {
@@ -498,7 +531,7 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
@@ -545,9 +578,12 @@
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    if (PK) PK.addTo(sceneryGroup, tex);   // (the asphalt and the gravel, a material each)
     crowdFinish(CR, root, out);
+    yield;
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
+    if (PK) out.stats.parkirisca = PK.stats;
     return out;
   }
 

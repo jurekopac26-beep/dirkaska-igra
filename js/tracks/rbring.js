@@ -79,7 +79,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
-    pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md)
+    pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md); its front stays at the garages
+    pitPad: [-235, 140],         // the level ground of the pit complex: as before at the start, on to the moved pit building's end
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front, line]: Start-Ziel (covered, the wing over
     // it), Steiermark (Turn 1), the hill stand (from Turn 1 up the hill), T3, Nord (Turn 4, covered), the stand in the infield, T9 and T10
     // (covered); orange: full of Dutch fans (START · ZIEL ends short of the helicopter's crossing at 170 m)
@@ -96,7 +97,16 @@ var TRACK_DEFS = TRACK_DEFS || [];
       [0, 0, -1, 24, 0, 1, 0, '', 55.8, [-400.2, -389.3, -325.3, -294.6]],
       [3714, 3773, -1, 21, 0, 1, 0, 'T9', 52.7, [449.5, -312, 448, -305.3, 446.6, -292, 445.2, -281.6, 444.5, -270.9, 446.9, -255.5]],
       [3780, 3876, -1, 14, 1, 1, 0, 'T10', 33.5, [448.5, -243.6, 444, -230.6, 446.9, -187, 453.3, -104]]],
-    wing: [-60, -1],             // the wing on the stand (a 90 m racing car rear wing) on top of Start-Ziel: [metres from the start line of its middle, side]
+    // in front of the stands, from OpenStreetMap (the service roads, the walls and the grass between the stands and the road; docs/realizem/paket-s.md):
+    // [from, to, bands] by the stand's middle (World.people standAround), the bands from the stand's front out, [kind, width]: 0 pavers, 1 grass,
+    // 2 a tarmac service lane, 3 concrete, null what is left to the barrier. Start-Ziel: hard ground from the stand to the wall, the service
+    // road 3.3 m off the wall; Steiermark: the road along the wall; the hill stand: grass only; T10, T9 and Nord: the
+    // service road 3-17 m in front of them, grass on both sides. T3 and the infield stand (no lane in the map there): the plain strip, standApron
+    standWalk: [[-100, 60, [[0, null], [2, 3.6], [3, 0.5]]], [290, 330, [[2, null]]], [400, 860, []], [3800, 3870, [[1, 1.4], [2, 3.5]]],
+      [3730, 3765, [[1, 3.3], [2, 3.5]]], [2080, 2095, [[1, 8.5], [2, 5]]]],
+    pitDrain: true,   // (World.buildRbring: the pit apron's channel drain and slab joints)
+    standApron: 6,               // the paved walkway in front of the stands (World.people): at most 6 m wide, the grass on to the barrier where a stand stands far back
+    wing: [-60, -1, 4.1],        // the wing on the stand (a 90 m racing car rear wing) on top of Start-Ziel: [metres from the start line of its middle, side, moved out (m): with the stand]
     ga: [[1370, 1900, -1], [900, 1180, 1], [2600, 2860, 1]],   // spectators on the grass: [from, to, side] (the hill between Turns 3 and 4 and the infield)
     turns: [[-314.9, 81.6], [-642.6, -470.3], [-837.7, -689], [-36.3, -619.2], [-158.5, -489.7], [-461.8, -494.1], [-328, -230.7], [-234.9, -309.6], [357.8, -336], [417.5, -148.9]],   // the apexes of Turns 1-10 (their number boards)
     // 2024: gravel strips 2.5 m wide just past the kerbs at the exits of Turns 9 and 10 against running wide (Core: gravel there), a blue

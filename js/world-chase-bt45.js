@@ -72,7 +72,7 @@
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
     const badP = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     const prof = (i, sd) => { const bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
-      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)]; };
+      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, T.robDno == null ? -0.4 : T.robDno)]; };
     const hAt = (i, sd, o) => { const Q = prof(i, sd); let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1];
       return T.hy[i] + bankY(i, sd * o) + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
@@ -142,7 +142,7 @@
     const [st, badP] = v, { nrGround, nrLC, nrNear } = API, skipLC = (c) => c === 3;
     const lawn = (dE) => 1 - clamp((dE - 14) / 10, 0, 1);   // (the watered lawn by the track: green to ~14 m past the road's edge, straw from ~24 m, as the look's colMod)
     // past the fences to ~24 m: the lawn's greener and yellowed patches, at its end the straw coming in; a few tufts where it is dry
-    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.0, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
+    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.8, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
       put: (soft, gT, x, y, z, o, R, c, dE) => { const u = R(), l = lawn(dE);
         if (R() < l) { const Pp = u < 0.42 ? P2(R, TZ.grassD, 0.9, 1.3) : u < 0.78 ? P2(R, TZ.grass, 0.9, 1.3) : P2(R, TZ.dry, 0.8, 1.0);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'trata'; }
@@ -160,5 +160,5 @@
 
   const L = API.rbLook || {};
   if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
-  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soil7; tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
+  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soilK(5); tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
 })();

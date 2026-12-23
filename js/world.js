@@ -277,14 +277,22 @@ const World = (function () {
   // camera sees it, a car's outline, not a brick), its top falling to the front (the bonnet) and a little to the rear (the boot), the paint's
   // top lighter than its sides (the sky in it); on its wheels with grey rims, a glasshouse with a sloped windscreen and rear window (the
   // windscreen and the rear window lighter, the sky in them; the side windows dark), bumpers, head- and tail-lights, and its shadow on the
-  // ground; some with a black roof, roof rails, a sunroof. Its shape by kind (0 saloon, 1 hatchback, 2 estate, 3 SUV, 4 van, 5 pick-up with its
+  // ground; some with roof rails, a sunroof (the frozen tracks: some with a black roof too). Its shape by kind (0 saloon, 1 hatchback, 2 estate, 3 SUV, 4 van, 5 pick-up with its
   // open bed), else by the place's hash (no draws from a world's random stream). Front +x along rot, as box(); on the ground at (x, y, z).
   const PC_GLASS = [0.13, 0.16, 0.21], PC_SCREEN = [0.38, 0.46, 0.55], PC_REAR = [0.27, 0.33, 0.41], PC_TYRE = [0.08, 0.08, 0.09], PC_RIM = [0.6, 0.61, 0.64], PC_DARK = [0.17, 0.18, 0.2],
     PC_LAMP = [0.95, 0.92, 0.8], PC_TAIL = [0.72, 0.08, 0.06], PC_SHADOW = [0.11, 0.11, 0.115], PC_BLACK = [0.1, 0.1, 0.11], PC_PLATE = [0.86, 0.87, 0.84];
   // lite: the car parks' instanced car (hundreds in view, one shape, a colour each): the same body and glasshouse, the wheels' outer faces, no
   // rims, bumpers, lights or shadow (~170 vertices, not ~330); what is not paint has its colour given negative (-c - 0.002), which the car
   // parks' material (carParkMat) keeps, not tinted by the instance's colour
+  let PC_STARO = false;   // (a frozen track's world: its cars as they were, with their black roofs and dark paints; set by build)
+  // a paint darker than about a third grey, lighter in its own hue (black: graphite): brighter first, then the rest of the way towards white
+  function pcPaint(c) {
+    const lum = (v) => 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2], l0 = lum(c); if (l0 >= 0.3) return c;
+    const f = Math.max(1, Math.min(0.35 / Math.max(l0, 0.01), 0.7 / Math.max(c[0], c[1], c[2], 0.01))), b = c.map((v) => v * f), t = Math.max(0, (0.35 - lum(b)) / (1 - lum(b)));
+    return b.map((v) => v + (1 - v) * t);
+  }
   function parkedCar(g, x, y, z, rot, col, kind, lite) {
+    if (!lite && !PC_STARO) col = pcPaint(col);
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
     const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6, hv = crH(x, z, 78), own = (cc) => lite ? [-cc[0] - 0.002, -cc[1] - 0.002, -cc[2] - 0.002] : cc;
     const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hx = L / 2, hw = W / 2, yb = k >= 3 ? 0.36 : 0.3, yt = k >= 3 ? 0.98 : 0.8;
@@ -328,8 +336,8 @@ const World = (function () {
       for (const sd of [1, -1]) { const px = sd * (hx + 0.066); g.quadO(P(px, yb - 0.12, -0.26), P(px, yb - 0.12, 0.26), P(px, yb - 0.01, 0.26), P(px, yb - 0.01, -0.26), PC_PLATE, P(0, yb - 0.06, 0)); }   // (the number plates: blank)
     }
     if (k === 5) { for (const sd of [1, -1]) box(g, ...P(-hx + 1.4, 0, sd * (hw - 0.05)).map((v, i) => i === 1 ? y + yt : v), 2.6, 0.3, 0.1, rot, side, top, true); box(g, ...P(-hx + 0.06, 0, 0).map((v, i) => i === 1 ? y + yt : v), 0.1, 0.3, W - 0.2, rot, side, top, true); }   // (the pick-up's bed: its walls)
-    // the glasshouse: the windscreen and the rear window lighter than the side windows; the roof in the paint, or black
-    const wb = hw - 0.07, wt = hw - 0.22, y1 = yt + h, ins = P((gb[0] + gb[1]) / 2, yt + h * 0.4, 0), roof = !lite && hv < 0.22 ? PC_BLACK : top;
+    // the glasshouse: the windscreen and the rear window lighter than the side windows; the roof in the paint
+    const wb = hw - 0.07, wt = hw - 0.22, y1 = yt + h, ins = P((gb[0] + gb[1]) / 2, yt + h * 0.4, 0), roof = PC_STARO && !lite && hv < 0.22 ? PC_BLACK : top;
     const Bq = [P(gb[0], yt, -wb), P(gb[1], yt, -wb), P(gb[1], yt, wb), P(gb[0], yt, wb)], Tq = [P(gt[0], y1, -wt), P(gt[1], y1, -wt), P(gt[1], y1, wt), P(gt[0], y1, wt)];
     const gl = [PC_GLASS, PC_SCREEN, PC_GLASS, PC_REAR], dim = (cc, k) => own([cc[0] * k, cc[1] * k, cc[2] * k]);   // (the side, the windscreen, the side, the rear window: lighter towards the top)
     for (let e = 0; e < 4; e++) { const f = (e + 1) % 4, lo2 = dim(gl[e], e % 2 ? 0.7 : 0.85), hi2 = dim(gl[e], e % 2 ? 1.15 : 1.05); g.quadO(Bq[e], Bq[f], Tq[f], Tq[e], lo2, ins, null, [lo2, lo2, hi2, hi2]); }
@@ -540,8 +548,8 @@ const World = (function () {
     for (let k = 0; k < n; k++) { const a = k / n * TAU + 0.3, c = Math.cos(a), s = Math.sin(a); bot.push(b.v(x + c * r, y0, z + s * r, c, 0, s, lo)); if (top) top.push(b.v(x + c * r2, y0 + h, z + s * r2, c, 0, s, col)); }
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; if (top) { b.t(bot[k], bot[j], top[j], inn); b.t(bot[k], top[j], top[k], inn); } else b.t(bot[k], bot[j], tip, inn); }
   }
-  function rock(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit, flat) {   // chunky boulder (33 faces): 7-sided, bulging middle, chamfered flat top (cy = centre height)
-    const c = Math.cos(rot), s = Math.sin(rot), yb = cy - 0.4 * ry, yt = cy + (flat == null ? 0.6 : flat) * ry, ym = yb + (yt - yb) * 0.52, n = 7;
+  function rock(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit, flat, sides) {   // chunky boulder (33 faces): 7-sided (or `sides`), bulging middle, chamfered flat top (cy = centre height)
+    const c = Math.cos(rot), s = Math.sin(rot), yb = cy - 0.4 * ry, yt = cy + (flat == null ? 0.6 : flat) * ry, ym = yb + (yt - yb) * 0.52, n = sides || 7;
     const ring = (y, f) => { const out = []; for (let k = 0; k < n; k++) { const a = (k + (r_() - 0.5) * 0.5) / n * Math.PI * 2, kk = f * (1 + (r_() - 0.5) * jit), lx = Math.cos(a) * rx * kk, lz = Math.sin(a) * rz * kk; out.push([cx + lx * c - lz * s, y + (r_() - 0.5) * jit * ry * 0.3, cz + lx * s + lz * c]); } return out; };
     const B = ring(yb, 0.86), M = ring(ym, 1.0), U = ring(yt, 0.6), inn = [cx, (yb + yt) / 2, cz], sh = (k) => [col[0] * k, col[1] * k, col[2] * k];
     if (ROCK_SMOOTH) {   // rounded, smooth-shaded boulders (as in the reference): normals of the enclosing ellipsoid, darker at the foot
@@ -608,21 +616,21 @@ const World = (function () {
   let T = null;
   let CROWDS = [];   // the spectator crowds (crowdCtx) of the world being built
   let hash = null, HC = 32;
-  function buildHash() {
-    hash = new Map();
-    for (let i = 0; i < T.N; i++) {
-      const k = Math.floor(T.px[i] / HC) + ',' + Math.floor(T.pz[i] / HC);
-      let a = hash.get(k); if (!a) { a = []; hash.set(k, a); } a.push(i);
-    }
+  function buildHash() {   // the samples in HC cells over the track's box (a flat array, cells by number: no string keys in the hot loop)
+    let c0 = 1e9, c1 = -1e9, r0 = 1e9, r1 = -1e9;
+    for (let i = 0; i < T.N; i++) { const a = Math.floor(T.px[i] / HC), b = Math.floor(T.pz[i] / HC); if (a < c0) c0 = a; if (a > c1) c1 = a; if (b < r0) r0 = b; if (b > r1) r1 = b; }
+    const nc = c1 - c0 + 1, nr = r1 - r0 + 1, cells = new Array(nc * nr);
+    for (let i = 0; i < T.N; i++) { const k = (Math.floor(T.pz[i] / HC) - r0) * nc + Math.floor(T.px[i] / HC) - c0; (cells[k] || (cells[k] = [])).push(i); }
+    hash = { c0, r0, nc, nr, cells, get: (k) => { const [a, b] = k.split(',').map(Number); return a >= c0 && a <= c1 && b >= r0 && b <= r1 ? cells[(b - r0) * nc + a - c0] : undefined; } };   // (get: a cell by its 'x,z', for the builders that ask so: Newcastle)
   }
   const _nr = { i: -1, dist: 999, lat: 0, bar: 0 };
   function nearest(x, z) {
-    const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
+    const H = hash, cx = Math.floor(x / HC) - H.c0, cz = Math.floor(z / HC) - H.r0, C = H.cells, px = T.px, pz = T.pz;
     let bi = -1, bd = 1e18;
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-      const arr = hash.get((cx + a) + ',' + (cz + b)); if (!arr) continue;
-      for (const i of arr) { const dx = x - T.px[i], dz = z - T.pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
-    }
+    for (let a = -2; a <= 2; a++) { const ca = cx + a; if (ca < 0 || ca >= H.nc) continue;
+      for (let b = -2; b <= 2; b++) { const cb = cz + b; if (cb < 0 || cb >= H.nr) continue;
+        const arr = C[cb * H.nc + ca]; if (!arr) continue;
+        for (let q = 0; q < arr.length; q++) { const i = arr[q], dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } } } }
     _nr.i = bi;
     if (bi < 0) { _nr.dist = 999; _nr.lat = 999; _nr.bar = 0; return _nr; }
     _nr.dist = Math.sqrt(bd);
@@ -1076,6 +1084,8 @@ const World = (function () {
       x /= scale; z /= scale; const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
       const I = (a, b) => g[(((b % P) + P) % P) * P + (((a % P) + P) % P)];
       const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+      if ((xi | 0) === xi && (zi | 0) === zi) { const a0 = xi & 63, a1 = (xi + 1) & 63, b0 = (zi & 63) * P, b1 = ((zi + 1) & 63) * P;   // (whole numbers: & 63 is the same cell as the modulo, without it; P = 64)
+        return lerp(lerp(g[b0 + a0], g[b0 + a1], u), lerp(g[b1 + a0], g[b1 + a1], u), v); }
       return lerp(lerp(I(xi, zi), I(xi + 1, zi), u), lerp(I(xi, zi + 1), I(xi + 1, zi + 1), u), v);
     };
   }
@@ -1442,15 +1452,16 @@ const World = (function () {
   }
 
   /* ---------------- BUILD ---------------- */
-  function build(scene, track, tex, opts) {
+  function* buildG(scene, track, tex, opts) {   // (a generator: it pauses (yield) between its heavy pieces, so a build can run over several frames, World.begin/step; build() runs it whole)
     LOD = makeLOD(opts.tier); THIN.n = 0;   // the graphics detail tier for this build (every builder below consults the shared LOD)
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
+    PC_STARO = !!(track.def && (track.def.test || track.def.pending));
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
-    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); const o = EXT[THEME](scene, tex, opts, extAPI()); if (F) F.done(o); return finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
+    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);
     mtnN = valueNoise2(83, 130); mtnN2 = valueNoise2(91, 55); mtnPeak = valueNoise2(97, 220);
@@ -3617,7 +3628,35 @@ const World = (function () {
       : new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, transparent: false }), false);
     addTex(texCrowd, THEME === 'monaco' ? crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 0.5, 0.25, 0.25) : crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), CSX ? 10 / 12 : 1, 0.14, 0.13), false);   // (Monaco's stands: a tile a 6 m, a tier a quarter; the CS circuits' a 10 m)
     crowdFinish(CR, root, out);   // the instanced spectators and their ground strips
-    return finish(out, tex);
+    yield; return yield* finish(out, tex);
+  }
+  // a build in steps (Render.buildWorldSteps: the frames between them drawn, the longest one at a race's start shorter): World.begin starts it, World.step
+  // runs it to its next pause (false once it is done), then World.build with the same scene and track (through every file's wrapper of it) takes its
+  // world, the same one bit for bit, as one whole build makes it
+  // World.afterBuild(fn): fn once the world built in steps has had its first frame with a camera (after every wrapper of World.update, a microtask later),
+  // at once when none is under way (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build: after what the first frame
+  // adds too, js/world-dolina-bt.js)
+  let PEND = null, WAIT = null, FRESH = null;   // (FRESH: the world built in steps, not drawn yet)
+  function drain(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  // a builder of World.ext may be a generator too (pauses between its heavy pieces, as buildG's): isGen tells its result; extThen(r, f): f on the world it builds,
+  // a generator again when it is one (a wrapper of such a builder: js/world-realizem1.js); drain: its world at once (a builder that builds with another's)
+  function isGen(r) { return !!r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function' && !r.isObject3D; }
+  function extThen(r, f) { return isGen(r) ? (function* () { return f(yield* r); })() : f(r); }
+  function afterBuild(fn) { if (PEND || FRESH) (WAIT = WAIT || []).push(fn); else fn(); }
+  function flush() { const w = WAIT; WAIT = null; FRESH = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
+  function build(scene, track, tex, opts) {
+    const P = PEND; PEND = null;
+    try {
+      if (P && P.scene === scene && P.track === track) { const out = P.done ? P.value : drain(P.g); FRESH = out; return out; }
+      return drain(buildG(scene, track, tex, opts));
+    } finally { if (!FRESH) flush(); }
+  }
+  function begin(scene, track, tex, opts) { flush(); PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }
+  function step() {
+    const P = PEND; if (!P || P.done) return false;
+    let r; try { r = P.g.next(); } catch (e) { PEND = null; flush(); throw e; }
+    if (r.done) { P.done = true; P.value = r.value; return false; }
+    return true;
   }
 
   // the TV helicopter: a light single-engine type in white with a blue livery (+x forward, y up, 11.4 m nose to tail); the main and the tail rotor
@@ -4067,12 +4106,13 @@ const World = (function () {
      stand, a tyre stack or a trunk, the ground darker, fading out over a metre or so (less by a low one): a decal strip along the foot of
      every upright face of the world's meshes that stands on the ground (found from their triangles, once), on the ground's own height,
      in 256 m chunks (culled). Drawn black over the ground, fading into the fog with it ---- */
-  let aoTexC = null;
-  function aoTex() {   // across the strip: dark at the foot, fading out (the strip's far side clear)
-    if (aoTexC) return aoTexC;
+  const aoTexC = [null, null];
+  function aoTex(frozen) {   // across the strip: dark at the foot, fading out (the strip's far side clear); frozen: a frozen track's, as it was (the user's choice of 22. 12. 2026)
+    const q = frozen ? 1 : 0; if (aoTexC[q]) return aoTexC[q];
     const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), img = x.createImageData(4, 64);
     for (let j = 0; j < 64; j++) { const t = j / 63, a = Math.round(255 * Math.pow(1 - t, 1.5)); for (let i = 0; i < 4; i++) { const o = (j * 4 + i) * 4; img.data[o + 3] = a; } }
-    x.putImageData(img, 0, 0); aoTexC = new THREE.CanvasTexture(c); aoTexC.wrapS = aoTexC.wrapT = THREE.ClampToEdgeWrapping; return aoTexC;
+    x.putImageData(img, 0, 0); const t = aoTexC[q] = new THREE.CanvasTexture(c); t.flipY = !!frozen;   // the canvas's row 0 (the dark one) is v 0, the strip's foot at the wall (flipped, as on the frozen tracks, the dark band lies a metre out from the wall and the foot is clear)
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
   }
   function aoWorld(o, tex) {
     const gh0 = o.groundH; if (!gh0) return;
@@ -4113,7 +4153,7 @@ const World = (function () {
       }
     });
     if (!cells.size) return;
-    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, map: aoTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
+    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, map: aoTex(!!(T.def && (T.def.test || T.def.pending))), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor = vec4( vec3( 0.0 ), gl_FragColor.a * ( 1.0 - fogFactor ) );\n#endif'); };
     mat.customProgramCacheKey = () => 'aoFoot';
     for (const c of cells.values()) {
@@ -4399,8 +4439,8 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4578,13 +4618,18 @@ const World = (function () {
     const P = NR, D = P.D, gx = clamp((x - D.x0) / D.cell, 0, D.nx - 1.001), gz = clamp((z - D.z0) / D.cell, 0, D.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = D.nx, a = P.dem;
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
+  // the last nrNear's answer: asked again for the same point (often, e.g. Livorno: 4 in 10 calls) it is written back as it was computed
+  const NRM = { x: NaN, z: NaN, P: null, T: null, i: -1, d: 0, dd: 0, lat: 0, h: 0, hn: 0 };
   function nrNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier
-    const P = NR, cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N;
+    const P = NR, M = NRM;
+    if (x === M.x && z === M.z && P === M.P && T === M.T) { NRN.i = M.i; NRN.d = M.d; NRN.dd = M.dd; NRN.lat = M.lat; if (M.i >= 0) { NRN.h = M.h; NRN.hn = M.hn; } return NRN; }
+    const cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N, R2 = (65 + ds) * (65 + ds);   // (R2: past it from the sample, d >= 64 for sure: d >= its distance - ds)
     let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const Lc = P.cells[b * P.ncx + a]; if (!Lc) continue;
       for (let q = 0; q < Lc.length; q++) {
-        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > R2) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
         if (d >= 64) continue;
         const dd = Math.max(0, d - (lat > 0 ? T.br[i] : T.bl[i])), k = 1 / (dd + 1.5), wq = k * k * k * k * (d < 48 ? 1 : sstep(64, 48, d));
         ws += wq; hs += wq * (T.hy[i] + nrBankY(i, lat));
@@ -4592,10 +4637,10 @@ const World = (function () {
         if (dd < bdd) bdd = dd;
       }
     }
-    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl;
+    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl; M.x = x; M.z = z; M.P = P; M.T = T; M.i = bi; M.d = bd; M.dd = bdd; M.lat = bl;
     if (bi < 0) return NRN;
     NRN.h = hs / ws;
-    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl);   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
+    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl); M.h = NRN.h; M.hn = NRN.hn;   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
     return NRN;
   }
   function nrBankY(i, o) { const b = T.bank ? T.bank[i] : 0; return b > 0 ? -b * clamp(o * T.bankSide[i], -T.w, T.w + 6) : 0; }   // banked corner: height offset at lateral offset o (as Track.bankAt)
@@ -5151,7 +5196,7 @@ const World = (function () {
     x.fillStyle = '#f2f2ee'; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#d8262a' : '#f2f2ee'; x.beginPath(); x.moveTo(250 - k * 31, 140 + k * 18.5); x.lineTo(250 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - k * 31, 140 + k * 18.5); x.fill(); }
     x.fillStyle = '#1c5fd6'; x.fillRect(262, 196, 84, 34); x.fillStyle = '#f2f2ee'; x.fillRect(262, 206, 84, 8); x.fillStyle = '#111'; x.fillRect(266, 226, 16, 10); x.fillRect(326, 226, 16, 10);   // the leader
     x.fillStyle = 'rgba(10,12,18,.82)'; x.fillRect(12, 12, 150, 132);
-    const rows = [['1', 'KOVAČ', '#e8e8ee'], ['2', 'HAYASHI', '#1c5fd6'], ['3', 'ROSSI', '#f2c230'], ['4', 'NOVAK', '#2fa84f']];
+    const rows = [['1', '7', '#e8e8ee'], ['2', '3', '#1c5fd6'], ['3', '11', '#f2c230'], ['4', '5', '#2fa84f']];   // (the place, the car's colour and its number, as on the start's screen: no names)
     x.font = 'bold 22px Arial, sans-serif'; x.textBaseline = 'middle';
     rows.forEach(([p, nm, col], k) => { const yy = 32 + k * 30; x.fillStyle = '#fff'; x.fillText(p, 22, yy); x.fillStyle = col; x.fillRect(42, yy - 10, 5, 20); x.fillStyle = '#fff'; x.fillText(nm, 54, yy); });
     x.fillStyle = '#d8262a'; x.fillRect(420, 14, 80, 32); x.fillStyle = '#fff'; x.font = 'bold 22px Arial, sans-serif'; x.fillText('LIVE', 432, 31);
@@ -5242,8 +5287,9 @@ const World = (function () {
      bindings at each build (SYNC, before the builders run); each such file adds what this file uses of it (API.<name>) ---- */
   const SYNC = [];
   const API = {
+    isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
-    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable,
+    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable, pcPaint,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
@@ -5262,6 +5308,7 @@ const World = (function () {
 
   function update(out, t, car, cam, rp, race) {   // (race: the cars and the traffic, for a world of its own file (d.ext))
     if (!out) return;
+    if (cam && out === FRESH) flush();
     const d = out.dyn, tw = rp ? rp.t : t;   // (a replay, rp: the spectators on its timeline, back, paused or slower as it goes (js/game.js replayFrame); the rest on the clock)
     if (d.fade && cam) {   // Styria circuit: the wing fades out while the camera is inside it (the high kino / iso views over Start-Ziel)
       const f = d.fade, p = cam.position, P = f.poly; let inside = p.y < f.yTop, sg = 0;
@@ -5335,6 +5382,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 

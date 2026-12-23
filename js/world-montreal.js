@@ -115,6 +115,15 @@
   }
   const mtKind = (x, z) => { const G = MG, i = Math.round((x - G.x0) / G.c), j = Math.round((z - G.z0) / G.c); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? 3 : G.wet[j * G.nx + i] ? 3 : G.kind[j * G.nx + i]; };
 
+  /* Realizem G (docs/realizem/paket-g.md, docs/proge/montreal.md): the band 8-60 m from the road as tools/proga-podatki.py `cover` measured it
+     (ESA WorldCover 2021, 5 m cells, 87 sections of 50 m; the frame of tools/montreal/montreal.json, whose WorldCover in D.lc lies on the
+     measured trees with a correlation of 0.98 by section and side, the built-up 0.94, the water 0.99, no shift). Water 22.0 %, bare 2.9 % and
+     crops 0.2 % besides these three. Only the hue of the plants moves (World.rastje.MOC); the builder draws no tree more. */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.montreal) {
+    World.rastje.MERITVE.montreal = { podnebje: 'Dfb', lat: 45.50178, lon: -73.52325, delez: { drevesa: 0.352, trava: 0.101, pozidano: 0.296 },
+      barva: { drevesa: 0x4b4d44, trava: 0x5c5a53, pozidano: 0x65625d }, drevesa: ['javor', 'lipa', 'topol', 'vrba'] };
+  }
+
   function buildMontreal(scene, tex, opts) {
     const T = K.T, D = MTL_DATA, def = T.def, N = T.N, w = T.w, ds = T.ds, L = T.len, sStart = T.startS, R = rng(4361);
     const root = new THREE.Group(); scene.add(root);
@@ -180,6 +189,12 @@
   function mtGroundMesh(C) {
     const G = MG, mat = new THREE.MeshLambertMaterial({ map: C.tex.grass, vertexColors: true }), grp = new THREE.Group(); C.root.add(grp); C.out.ground = grp;
     const S = 64;   // cells per chunk side (256 m)
+    // Realizem G: the measured hue on the plants' colours (the grass, the trees' ground, the gardens and pitches; not the built-up land, car
+    // parks, plazas, sand, banks and water), asked from the game's own colours of the open land before any chunk is made
+    const PLANT = [1, 1, 0, 0, 0, 0, 1, 1, 0], cell = (x, z) => Math.max(0, Math.min(G.nx - 1, Math.round((x - G.x0) / G.c))) + Math.max(0, Math.min(G.nz - 1, Math.round((z - G.z0) / G.c))) * G.nx;
+    const VG = World.rastje ? World.rastje.tla(C.def, { lc: (x, z) => { const k = cell(x, z); return G.wet[k] ? 3 : G.kind[k]; }, dist: (x, z) => G.dT[cell(x, z)],
+      gcol: (x, z) => KCOL[G.kind[cell(x, z)]].slice(), avg: (C.tex.grass && C.tex.grass.avgCol || [0.35, 0.53, 0.23]).map(v => v * 255), x0: G.x0, z0: G.z0, x1: G.x1, z1: G.z1 }) : null;
+    C.rastjeTla = VG;
     for (let cj = 0; cj < G.nz - 1; cj += S) for (let ci = 0; ci < G.nx - 1; ci += S) {
       const ni = Math.min(S, G.nx - 1 - ci), nj = Math.min(S, G.nz - 1 - cj);
       const P = [], Cl = [], U = [], I = [];
@@ -192,6 +207,7 @@
           const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
           const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
         } else if (kd === 1) { const lit = sstep(0.55, 0.95, n1) * 0.45; col = [lerp(col[0], 0.6, lit), lerp(col[1], 0.52, lit), lerp(col[2], 0.38, lit)]; }   // (under the maples: leaf litter in the shade)
+        if (VG && PLANT[kd]) col = col.map((v, q) => v * VG[q]);
         const sd = G.SD[k]; if (sd < 5) { const t = sstep(5, 0.5, sd); col = [lerp(col[0], 0.72, t), lerp(col[1], 0.69, t), lerp(col[2], 0.6, t)]; }   // (the banks: stony, rip-rap)
         if (h < WL) { const t = sstep(WL, WL - 2, h); col = [lerp(col[0], 0.42, t), lerp(col[1], 0.42, t), lerp(col[2], 0.36, t)]; }
         P.push(x, h, z); Cl.push(col[0], col[1], col[2]); U.push(x / 14, -z / 14);
@@ -287,7 +303,7 @@
           if (kb) { const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], vv = ii * ds / 2, sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], vv])); if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk; } else pk[si] = -1;
           // the verge from the kerb (or the edge) to the barrier: grass, paved in the run-offs (the barrier far out) and the junctions' mouths
-          const paved = (side > 0 ? T.gravR : T.gravL)[i] && !(jMouth[si][i] > 0.01), gc = [0.72, 0.78, 0.62], ys = -0.02;
+          const paved = (side > 0 ? T.gravR : T.gravL)[i] && !(jMouth[si][i] > 0.01), gc = C.rastjeTla ? [0.72, 0.78, 0.62].map((v, q) => v * C.rastjeTla[q]) : [0.72, 0.78, 0.62], ys = -0.02;
           if (!kb) { const vp = [Pt(i, side * w, 0.022), Pt(i, side * (w + 0.7), -0.02)], vc = [gc, gc], op = side > 0 ? vp : vp.slice().reverse();   // (a narrow grass edge along the asphalt; the ground mesh beyond)
             const rv = gv.row(op, vc, op.map(p => [p[0] / 14, -p[2] / 14])); if (pv[si] >= 0) gv.link(pv[si], rv, 0, 1); pv[si] = rv; } else pv[si] = -1;
           if (paved) { const pc = [1.02, 1.02, 1.04], q0 = Pt(i, side * (e0 + 0.05), 0.026), q1 = Pt(i, side * Math.max(e0 + 0.3, bar - 0.3), 0.026), qq = side > 0 ? [q0, q1] : [q1, q0];
@@ -357,14 +373,14 @@
         if (!gc.empty) (C.wallLo || (C.wallLo = [])).push({ m: mr, f: mr.geometry, c: gc.geometry(), pts });
       }
     }
-    // the game's own adverts on the concrete walls (tex.sponsors: 4 m boards), where the wall runs straight along the road
+    // the places round the track on the concrete walls (Tex.krajiTex: 4 m boards), where the wall runs straight along the road
     { const sb = new K.Chunks(192, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
         const j = (i + 2) % N, bar = side > 0 ? T.br : T.bl; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || Math.abs(bar[i] - bar[j]) > 0.3 || C.jm[side2(side)][i] > 0 || (i >> 1) % 5 > 2) continue;
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, o = (ii) => side * (bar[ii] + 0.32);
         const A = Pt(i, o(i), 0.32), B = Pt(j, o(j), 0.32), Cq = Pt(j, o(j), 1.0), Dq = Pt(i, o(i), 1.0), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
         sb.get(A[0], A[2]).quadO(A, B, Cq, Dq, W1, Pt(i, side * (bar[i] + 2), 0.6), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
-      sb.addTo(C.root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true); }
+      sb.addTo(C.root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true); }
     // catch fences on the walls (and taller behind the tyre walls)
     const fg = new K.Chunks(192, true);
     for (const side of [-1, 1]) {
@@ -533,6 +549,22 @@
       for (let m = 1; m < rowsP.length - 1; m += 3) { const r = rowsP[m], p = atSf(r.s, side * (r.o1 + 0.3)); mtFlag(scen.get(p[0], p[1]), p[0], p[1], r.top + 3.2, T.hd[T.idx(r.s)], ((m / 3) | 0) % 2); }
       for (const r of rowsP) { const p = atSf(r.s, side * (r.prof[0][0] + rows * dep * 0.5)); exclPush(p[0], p[1], rows * dep / 2 + 5); CR.exclAdd(p[0], p[1], rows * dep / 2 + 3); }
     }
+    // the bleachers on their real outlines (def.bleachers; docs/realizem/paket-s.md, S2): steel rows rising from the front, the side towards the
+    // road, up to 20 rows (the rest of a deeper outline a flat deck behind them), a rail along the back; no one on them (CLAUDE.md: few fans).
+    // The front is kept 3 m beyond the road's edge
+    for (const [bx, bz, L, W0, ang] of def.bleachers || []) {
+      const c = Math.cos(ang), s = Math.sin(ang), P = (u, v) => [bx + u * c - v * s, bz + u * s + v * c];
+      let v0 = -W0 / 2; for (let k = 0; k < 3; k++) { let m = 1e9; for (let u = -L / 2; u <= L / 2 + 0.01; u += L / 12) { const p = P(u, v0); m = Math.min(m, near(p[0], p[1])); } if (m >= 3) break; v0 += 3 - m; }
+      const W = W0 / 2 - v0, rows = Math.min(20, Math.floor(W / 0.95)), dep = 0.95, rise = 0.62, g = scen.get(bx, bz);
+      let y0 = 1e9; for (const [u, v] of [[-L / 2, v0], [L / 2, v0], [-L / 2, W0 / 2], [L / 2, W0 / 2], [0, 0]]) { const p = P(u, v); y0 = Math.min(y0, Math.max(-0.3, mtGround(p[0], p[1]))); }
+      for (let k = 0; k < rows; k++) { const v = v0 + (k + 0.5) * dep, p = P(0, v), h = 0.55 + k * rise;
+        box(g, p[0], y0 - 0.3, p[1], L, h + 0.3, dep, ang, k % 2 ? [0.45, 0.47, 0.5] : [0.4, 0.42, 0.46], k % 2 ? [0.62, 0.64, 0.67] : [0.56, 0.58, 0.62], true); }
+      const top = 0.55 + (rows - 1) * rise, vb = v0 + rows * dep;
+      if (W0 / 2 - vb > 0.5) { const p = P(0, (vb + W0 / 2) / 2); box(g, p[0], y0 - 0.3, p[1], L, top + 0.3, W0 / 2 - vb, ang, [0.42, 0.44, 0.48], [0.5, 0.52, 0.55], true); }
+      { const p = P(0, Math.min(W0 / 2, vb + 0.4) - 0.1); box(g, p[0], y0 + top, p[1], L, 1.1, 0.12, ang, [0.6, 0.62, 0.66]); }   // (the rail along the back)
+      const vm = (v0 + W0 / 2) / 2, rr = Math.hypot(W / 2, W / 4) + 1.5, nc = Math.max(1, Math.ceil(L / (W / 2)));   // (the clearing: circles along it)
+      for (let k = 0; k <= nc; k++) { const p = P(-L / 2 + L * k / nc, vm); exclPush(p[0], p[1], rr + 1); CR.exclAdd(p[0], p[1], rr); }
+    }
     if (!crowdG.empty) addM(crowdG, K.crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     // fans on the grass
     for (const [a, b, side] of def.ga || []) K.crowdRun(CR, sStart + a, sStart + b, side, { rows: 3, dens: 0.55, first: 1.6, gap: 0.9, clump: 0.6, sit: 0.3, flag: 0.08, below: 1.2, above: 2, label: 'ga' });
@@ -639,10 +671,33 @@
   const BDEF = [6, 12, 10, 5.5, 8, 14, 7.5];
   function mtBuildings(C) {
     const { D, root, scen, exclPush, near } = C, glass = [0.26, 0.34, 0.42], roofC = [0.5, 0.5, 0.5];
+    // the small plain buildings (under 1500 m², near enough rectangles on the map, without a name: the houses, the sheds, the club houses)
+    // by the builder of houses (js/world-stavbe.js: Canada's kit, flat roofs on most; docs/realizem/paket-s.md, S2), on their outlines'
+    // smallest rectangles, as tall as the map says; the pavilions, the halls and the odd shapes stay on their own outlines below
+    const gH = (x, z) => Math.max(mtGround(x, z), -0.3), list = [], put = [];
+    for (const [kd, h0, mh, name, ring] of D.bld) {
+      if (name || ring.length < 4 || mh) continue;
+      const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+      if (area >= 1500) continue;
+      let bx = null;   // (the smallest rectangle round the outline: along one of its edges)
+      for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], an = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(an), s = Math.sin(an);
+        let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of ring) { const u = p[0] * c + p[1] * s, v = -p[0] * s + p[1] * c; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+        const A = (u1 - u0) * (v1 - v0); if (!bx || A < bx.A) { const um = (u0 + u1) / 2, vm = (v0 + v1) / 2; bx = { A, x: um * c - vm * s, z: um * s + vm * c, L: u1 - u0, W: v1 - v0, ang: an }; } }
+      if (!bx || area < 0.8 * bx.A || bx.L < 2 || bx.W < 2) continue;
+      if (near(bx.x, bx.z).d < 1) continue;
+      const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(bx.x), Math.round(bx.z)));
+      put.push(ring); list.push([bx.x, bx.z, bx.L, bx.W, bx.ang, H, 0]);
+    }
+    const HS = World.stavbe && list.length ? World.stavbe.setup({ Chunks: K.Chunks, list, T: C.T, near: (x, z) => { const n = near(x, z); return { i: n.i, dd: n.d }; }, gH }) : null;
+    const byHS = new Set();
+    if (HS) list.forEach((b, i) => { const [x, z, L, W, ang, H] = b, sm = H < 3.6 || L * W < 40, fl = H > 9 || L * W > 600;
+      HS.put({ x, z, L, W, ang, y0: gH(x, z), hh: H, fl: Math.max(1, Math.round(H / 3.3)), type: sm ? 'small' : fl ? 'flats' : 'house', id: i });
+      byHS.add(put[i]); });
     for (const [kd, h0, mh, name, ring] of D.bld) {
       if (name === 'Paddocks' || name === 'Biosphère' || ring.length < 3) continue;
       let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;
       if (near(cx, cz).d < 1) continue;
+      if (byHS.has(ring)) { let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1); if (C.CR) C.CR.exclAdd(cx, cz, r); continue; }   // (the builder's: its clearing as before)
       const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
       const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(cx), Math.round(cz))), y0 = Math.max(mtGround(cx, cz), -0.3) + (mh || 0) - 0.2, y1 = y0 + 0.2 + H;
       const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 195, cz + 405) < 30;   // (only the casino's main body)
@@ -673,6 +728,7 @@
       box(mid.get(x, z), x, y0 - 0.5, z, Lx, h + 0.5, Wz, -a, col, [0.42, 0.42, 0.44]);
     }
     mid.addTo(root, C.matV, true, true);
+    if (HS) { HS.addTo(root); C.out.stats = Object.assign(C.out.stats || {}, { stavbe: HS.stats }); }   // (the builder's houses: one material, the façade atlas)
   }
   function mtDome(C, cx, cz) {   // the dome: a 2x-subdivided icosahedron's edges as struts (the bottom quarter in the ground), an inner building
     const g = new GB(), R0 = 38, yc = 62 - R0 - 0.3, V = [], F = [], st = [0.78, 0.8, 0.84];
@@ -720,8 +776,10 @@
       const tone = 0.85 + 0.3 * R(), col = [tone * (0.95 + 0.1 * R()), tone, tone * (0.9 + 0.1 * R())];
       IC[sp].add(x, mtGround(x, z) - 0.1, z, R() * TAU, sp === 1 ? h * 0.9 : h, h, col); n++;
     }
+    const LT = World.rastje ? World.rastje.listje(C.def, IC) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const ic of IC) ic.addTo(root, true);
     C.out.treeN = n;
+    if (C.rastjeTla || LT) C.out.rastje = { moc: World.rastje.MOC, tla: C.rastjeTla, drevesa: LT };
   }
 
   /* ---- the junctions (def.junctions): the side road's leg from the circuit's edge out past its fence (the barrier opens into its mouth up to

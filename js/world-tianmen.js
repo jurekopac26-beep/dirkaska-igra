@@ -6,6 +6,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js, 0.85 with no shift, the best within 60 m; its built-up land, under 20 cells, has no colour and takes Rio do
+     Rastro's concrete, which no ground of its uses) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.tianmen) {
+    World.rastje.MERITVE.tianmen = { podnebje: 'Cfa', lat: 29.06208, lon: 110.480365, delez: { drevesa: 0.847, trava: 0.139, pozidano: 0.002 },
+      barva: { drevesa: 0x374539, trava: 0x566255, pozidano: 0x5a574c }, drevesa: ['listavec', 'bor', 'bambus'] };
+  }
   const API = World.api;
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caH, caProps, caTileOn, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable,
@@ -214,13 +220,14 @@
     return n;
   }
   function tmFarLod(root, pk, out) {
-    if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
-    const L = [];
+    if (API.LOD.tier !== 0) return 0;
+    const L = [], lt = out.rastje && out.rastje.drevesa;   // (lt: the measured hue's multiplier; the lighter shape's leaves take it too, World.rastje.listje: the green vertices)
     pk.slice(0, 4).forEach((t, kind) => {
       const pos = t.base.attributes.position; let lg = null;
       for (const m of root.children) {
         if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
-        if (!lg) lg = API.ownRnd(() => tmPlantGeo(kind, true));
+        if (!lg) { lg = API.ownRnd(() => tmPlantGeo(kind, true)); const ca = lt && lg.attributes.color;
+          if (ca) for (let k = 0, a = ca.array; k < a.length; k += ca.itemSize) if (a[k + 1] > a[k]) { a[k] *= lt[0]; a[k + 1] *= lt[1]; a[k + 2] *= lt[2]; } }
         if (Object.keys(lg.attributes).sort().join() !== Object.keys(m.geometry.attributes).sort().join()) return;
         const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
         for (const k in g.attributes) lo.setAttribute(k, lg.attributes[k]);

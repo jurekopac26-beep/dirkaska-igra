@@ -21,7 +21,7 @@
      sides (forestry compartments of mature, young and felled spruce and of beech; birches along the edges of the woods), a top-category
      circuit's run-offs (asphalt where the barriers stand far out, gravel in a few corners: def.runoffTarmac, def.gravelStrips), red and
      white kerbs, mown stripes on the verges, concrete walls, tyre walls and catch fences, slate-roofed houses, grandstands with coloured
-     seats; the pits, the support pits behind their wall, the Eau Rouge brook, the TV towers, the big screens, the sponsors' boards and the
+     seats; the pits, the support pits behind their wall, the Eau Rouge brook, the TV towers, the big screens, the boards with the places and the
      marshals in orange. */
   function spaGrassTex(aniso) {   // the Ardennes pasture under the vertex colours (256 px = 14 m, tileable): a fresh, cool green grazed short, clover, daisies, a few buttercups
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4501);
@@ -55,7 +55,7 @@
     return b.geometry();
   }
   let spaATex = null;
-  function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners, the game's sponsors (boards on the rails)
+  function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners, the places round the track (boards on the rails)
     if (spaATex) spaATex.dispose();
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
     const cell = (k, bg, fg, txt, px, stripe) => { const cx = (k % 4) * 256, cy = Math.floor(k / 4) * 64; x.fillStyle = bg; x.fillRect(cx, cy, 256, 64); if (stripe) { x.fillStyle = stripe; x.fillRect(cx, cy + 56, 256, 8); x.fillRect(cx, cy, 256, 4); }
@@ -66,7 +66,7 @@
     const B = 20 + names.length;
     cell(B, '#16181c', '#fff', 'SPA · ARDENNES', 28);   // (the place, not the circuit's name: CLAUDE.md, legal safety)
     cell(B + 1, '#c8261f', '#fff', 'EAU ROUGE', 38); cell(B + 2, '#f2c21a', '#111', 'BELGIQUE · BELGIË', 28); cell(B + 3, '#123f86', '#fff', 'DÉPART · ARRIVÉE', 28);
-    const SP = (typeof Tex !== 'undefined' && Tex.SPONSORS) || [['HITROLET', '#101418', '#ffd23f']];
+    const SP = Tex.krajiOf(T.def);
     for (let k = 0; k < 8; k++) { const [txt, bg, fg] = SP[k % SP.length]; cell(40 + k, bg, fg, txt, 40, 'rgba(255,255,255,.14)'); }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (spaATex = t);
   }
@@ -329,15 +329,15 @@
     }
     const nPosts = posts.addTo(root, true);
     spaProps(out, (i) => t13(i));   // knockable tyre stacks at the exits and apexes
-    // advertising on the concrete walls (the game's own brands, tex.sponsors: 4 m boards, the text read from the road)
+    // advertising on the concrete walls (the places round the track, Tex.krajiTex: 4 m boards, the text read from the road)
     { const sb = new Chunks(128, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
         const j = (i + 2) % N; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || kindAt((i + 1) % N, side) !== 1) continue;
-        if (usta(i, side) || usta(j, side) || usta((i + 1) % N, side)) { n++; continue; }   // (no board across an access road's mouth; the boards elsewhere keep their brands)
+        if (usta(i, side) || usta(j, side) || usta((i + 1) % N, side)) { n++; continue; }   // (no board across an access road's mouth; the boards elsewhere keep their names)
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, bar = side > 0 ? T.br : T.bl, o = (ii) => side * (bar[ii] + 0.1);
         const A = Pt(i, o(i), 0.14), B = Pt(j, o(j), 0.14), C = Pt(j, o(j), 0.96), D = Pt(i, o(i), 0.96), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
         sb.get(A[0], A[2]).quadO(A, B, C, D, W1, Pt(i, side * (bar[i] + 2), 0.5), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
-      sb.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true); }
+      sb.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true); }
 
     /* ---- scenery helpers (vertex coloured, 128 m chunks) ---- */
     const scen = new Chunks(128), ban = new GB(true), crowdG = new GB(true);
@@ -387,7 +387,7 @@
       out.dyn.lights = lights;
       board(x - T.tx[i] * 0.6, gy + 6.45, z - T.tz[i] * 0.6, T.tx[i], T.tz[i], span * 2 - 2, 1.2, BAN);
       exclPush(x, z, span + 6);
-      for (let d = -300; d < 210; d += 14) {   // flag poles behind the wall on the grandstand side: the Belgian flag, the circuit's, the sponsors'
+      for (let d = -300; d < 210; d += 14) {   // flag poles behind the wall on the grandstand side: the Belgian flag, the circuit's, plain ones
         const [px, pz, ii] = onSide(sAt(d), -1, 2.2), py = nrGround(px, pz), gg = scen.get(px, pz), k = Math.floor(crH(d, 3, 57) * 4); CR.avoid(px, pz, 0.45);
         if (k < 2) flagPole(gg, px, py, pz, T.hd[ii], BE);
         else { cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [k === 2 ? [0.07, 0.18, 0.42] : fans[Math.floor(crH(d, 4, 57) * fans.length)]], 1.2, 0.8); }
@@ -558,7 +558,7 @@
     for (const z of T.drs || []) { const s = sAt(z.act), side = roomSide(s); if (side > 0 && def.pit && T.pitAt(s)) continue; signPost(s, side, 1.4, 3, 2.4, 1.0, 1.6); }   // DRS boards where each zone opens
 
     /* ---- the TV cameras (on a scaffold tower on the outside of the famous corners: the cameraman at his camera under a sunshade), big video
-       screens across the track from the grandstands, the game's own sponsors on boards along the rails of the straights, and the marshals in
+       screens across the track from the grandstands, the places' names on boards along the rails of the straights, and the marshals in
        orange at their posts, a flag in hand (both of them figures of the instanced crowd: filming, waving a flag) ---- */
     {
       const free = (x, z, r) => !excluded(x, z) && !naCesti(x, z, r) && nrSlope(x, z) < 0.45 && nrNear(x, z).dd > r;   // (clear of other scenery, not on a steep bank, not near another leg)
@@ -597,7 +597,7 @@
         exclPush(x, z, 6); CR.avoid(x, z, 4);
       }
       if (!scrG.empty) { const m = addM(scrG, new THREE.MeshBasicMaterial({ map: scrTex, color: 0xe6e6e6 })); if (m) m.castShadow = false; }
-      for (const [a, b, sides] of [[300, 900, [-1]], [1430, 2140, [-1, 1]], [5200, 5640, [-1, 1]], [6250, 6560, [-1, 1]]]) {   // sponsors over the rails along the straights
+      for (const [a, b, sides] of [[300, 900, [-1]], [1430, 2140, [-1, 1]], [5200, 5640, [-1, 1]], [6250, 6560, [-1, 1]]]) {   // the places' boards over the rails along the straights
         for (const side of sides) for (let dd = a, k = 0; dd < b; dd += 14, k++) {
           const s = sAt(dd), i = T.idx(s); if (kindAt(i, side) !== 0) continue;
           if (SC) { let u = false; for (let d = -3; d <= 3 && !u; d++) u = usta((((i + d) % N) + N) % N, side); if (u) continue; }   // (none across an access road's mouth)
@@ -655,7 +655,7 @@
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
     if (World.ext.spaDan) out.dan = World.ext.spaDan({ scen, CR, naCesti, SC, sAt, nameD, roomSide, inBrook, posts: postsAt, exclPush, def });   // the race day beside the circuit: js/world-spa-dan.js
-    // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand; a sponsor banner on them now and then
+    // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand; a banner on them now and then
     const fenceC = new Chunks(256, true), spC = new Chunks(256, true);
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across an access road's mouth)
     for (const side of [-1, 1]) {
@@ -666,7 +666,7 @@
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         const q0 = Q(i, 0.9); fenceC.get(q0[0], q0[2]).quadO(q0, Q(j, 0.9), Q(j, 4.2), Q(i, 4.2), W1, ins, [[u0, 0], [u1, 0], [u1, 1.3], [u0, 1.3]]);
         const j2 = (i + 2) % N;
-        if (i % 13 === 0 && fc[j2] && fc[i] !== 2) {   // a sponsor banner on the chain link, 4 m long (tex.sponsors), read from the road
+        if (i % 13 === 0 && fc[j2] && fc[i] !== 2) {   // a banner on the chain link, 4 m long (Tex.krajiTex), read from the road
           const k = Math.floor(crH(i, side, 51) * 8), su = (k % 2) / 2, sv = 1 - Math.floor(k / 2) / 4, pull = (p, ii) => [p[0] - T.nx[ii] * side * 0.06, p[1], p[2] - T.nz[ii] * side * 0.06];
           const a = pull(Q(i, 2.2), i), b = pull(Q(j2, 2.2), j2);
           spC.get(a[0], a[2]).quadO(a, b, pull(Q(j2, 3.15), j2), pull(Q(i, 3.15), i), W1, ins, side > 0 ? [[su + 0.5, sv - 0.25], [su, sv - 0.25], [su, sv], [su + 0.5, sv]] : [[su, sv - 0.25], [su + 0.5, sv - 0.25], [su + 0.5, sv], [su, sv]]);
@@ -809,7 +809,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
-    fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true);
+    fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;

@@ -542,8 +542,10 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
 
-## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+## Odločitve 23. 12. 2026
 
+- **O-23-1 Bolj resnične višine ceste na treh progah (#2058): potrjene vse tri** (izbira A, stran Odločitve, `visine_2058_2312`). Pikes Peak, asfalt in makadam (`pikes`, `pikesg`): prvi kilometer skoraj raven, sredina bolj strma, 4,3 km po štartu 48 m više kot prej, nato kratek spust; cilj ostane pri 440 m. Kanaba: zadnjih 1,25 km do 21 m niže. Vožnja se zato na teh treh progah spremeni; pravila fizike ostanejo enaka. Golden za te tri proge posodobi Združevanje.
+## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
 - **O-23-4 Fizika vožnje.** Nastavitev »Fizika vožnje: Klasična / Nova«. »Klasična« se ne spreminja nikoli, izboljšave gredo samo v »Nova«. Za »Nova« je izbrana možnost C: zavore po masi, prenos teže, pravi oprijem, svoji časi medalj in tekmeci.
 - **O-23-5 Izlet na travo ali pesek.** Slabši oprijem po izletu samo v »Nova«, moč »malce«. Sledi gum po izletu: možnost C (močne), v obeh fizikah samo videz.
 - **O-23-6 Trki: možnost C** (ograje po materialu, novi trki, spletni trki; doskok po skoku samo v »Nova«). Stoječ ali razbit avto: eno pravilo za vse načine (AIF iz #1932).
