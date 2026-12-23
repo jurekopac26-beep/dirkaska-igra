@@ -4,7 +4,7 @@
 // people, the circuit's owners or sponsors in the game's text); the heights from the Austrian terrain model (the top of the hill at Turn 3
 // ~64 m over the start line, the climb from Turn 1 up to ~12 %, nowhere down steeper than ~9 %, the main straight the lowest); the pits on
 // the right of the main straight; the three DRS zones of the race (detection 160 m before Turn 1, 40 m before Turn 3, 120 m before Turn 10);
-// the 2024 gravel strips (2.5 m) past the kerbs at the exits of Turns 9 and 10; the TV sectors (1.4 km and 3 km); the seven grandstands.
+// the 2024 gravel strips (2.5 m) past the kerbs at the exits of Turns 9 and 10; the TV sectors (1.4 km and 3 km); the grandstands (OpenStreetMap's outlines).
 // A whole race on autopilot (21 AI + the player, 2 laps) in the dry and in the rain: every car finishes, no car leaves the road (never past
 // its kerb), none stuck and none put back (no rescue); DRS opens only from the 2nd lap and only in its zones; the sectors are timed.
 // The barriers (def.wide: moved onto the real circuit's walls, OpenStreetMap; tools/rbring/ograde.mjs): 9-36 m from the road's middle, no
@@ -86,7 +86,7 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
 
 // 5. the race's own: the three DRS zones (detection 160 m before Turn 1, open from 102 m after it to 60 m before Turn 3; 40 m before Turn 3,
 // open 100 m after it to before Turn 4; 120 m before Turn 10, open 106 m after it along the main straight to before Turn 1); the 2024 gravel
-// strips (2.5 m, past the left kerbs at the exits of Turns 9 and 10); the TV sectors at 1.4 km and 3 km; the seven grandstands
+// strips (2.5 m, past the left kerbs at the exits of Turns 9 and 10); the TV sectors at 1.4 km and 3 km; the grandstands
 {
   const Z = T.drs || [], near1 = (a, b) => Math.abs(((a - b) % T.len + T.len * 1.5) % T.len - T.len / 2) < 3;
   const want = [[0, -160, 102, 2], [2, -40, 100, 3], [9, -120, 106, 0]];
@@ -99,9 +99,25 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
   check('gravel strips: 2.5 m wide, on the left past the exits of Turns 9 and 10, nowhere else', !!G && wd === 2.5 && s9 > 20 && s10 > 20 && all === cells(0, apex[8] - 20, apex[9] + 90),
     G ? `Turn 9 ${s9} cells, Turn 10 ${s10}, all ${all}, ${wd} m` : 'none');
   check('sectors: the TV sectors at 0, 1.4 km and 3 km', (T.sectors || []).join() === '0,1400,3000');
-  check('grandstands: Start-Ziel (covered, the wing on it), Steiermark, Berg (13 sections, orange), T3 (orange), Nord (covered), T9, T10 (covered)',
-    def.stands.map(s => s[7]).join() === 'START · ZIEL,STEIERMARK,BERG,T3,NORD,T9,T10' && def.stands.filter(s => s[4]).map(s => s[7]).join() === 'START · ZIEL,NORD,T10'
-      && def.stands.filter(s => s[6]).map(s => s[7]).join() === 'BERG,T3' && def.stands[2][5] === 13 && Array.isArray(def.wing));
+  // the grandstands on OpenStreetMap's outlines (docs/proge/rbring.md, 23. 12. 2026: the hill in four blocks, the new middle stand in the infield
+  // without a name): [name, rows, roof, sections, orange, its front edge's nearest and farthest from the road's middle, where along the lap]
+  const ST = [['START · ZIEL', 17, 1, 1, 0, 18, 21, -243, 176], ['STEIERMARK', 11, 0, 1, 0, 18, 56, 278, 333], ['', 24, 0, 1, 1, 42, 47, 413, 456], ['BERG', 24, 0, 5, 1, 24, 32, 456, 607],
+    ['', 21, 0, 1, 1, 27, 27, 607, 648], ['BERG', 20, 0, 6, 1, 32, 51, 658, 846], ['T3', 24, 0, 1, 1, 77, 84, 1276, 1337], ['NORD', 24, 1, 1, 0, 113, 124, 2077, 2102],
+    ['', 24, 0, 1, 0, 56, 83, 2739, 3005], ['T9', 21, 0, 1, 0, 53, 71, 3714, 3773], ['T10', 14, 1, 1, 0, 30, 55, 3780, 3878]];
+  const S = def.stands, hill = S.filter(s => s[0] >= 413 && s[1] <= 845);
+  check('grandstands: Start-Ziel (covered, the wing on it), Steiermark, Berg (four blocks, 13 sections, orange, 413-845 m), T3 (orange), Nord (covered), the middle one, T9, T10 (covered)',
+    S.length === ST.length && ST.every(([nm, rows, roof, sec, or], k) => S[k][2] === -1 && S[k][3] === rows && S[k][4] === roof && S[k][5] === sec && S[k][6] === or && S[k][7] === nm)
+      && S.map(s => s[7]).filter((v, k, A) => v && A.indexOf(v) === k).join() === 'START · ZIEL,STEIERMARK,BERG,T3,NORD,T9,T10'
+      && hill.length === 4 && hill.reduce((t, s) => t + s[5], 0) === 13 && hill[0][0] === 413 && hill[3][1] === 845 && Array.isArray(def.wing), S.map(s => `${s[7] || '-'} ${s[5]}`).join(', '));
+  const wrong = [], seen = ST.map(([nm, , , , , lo, hi, from, to], k) => {   // (every 2 m of the front edge: on the left, past the barrier, as far from the road and where along it as the outline is)
+    const L = S[k] && S[k][9]; if (!L || L.length < 4 || L.length % 2) { wrong.push(`${k} ${nm}: no front edge`); return ''; }
+    let o0 = 1e9, o1 = 0, out = 1e9, along = 0;
+    for (let j = 0; j + 3 < L.length; j += 2) { const l = Math.hypot(L[j + 2] - L[j], L[j + 3] - L[j + 1]);
+      for (let e = 0; e <= l; e += 2) { const q = near(L[j] + (L[j + 2] - L[j]) * e / l, L[j + 1] + (L[j + 3] - L[j + 1]) * e / l), lat = (L[j] + (L[j + 2] - L[j]) * e / l - T.px[q.i]) * T.nx[q.i] + (L[j + 1] + (L[j + 3] - L[j + 1]) * e / l - T.pz[q.i]) * T.nz[q.i];
+        o0 = Math.min(o0, q.off); o1 = Math.max(o1, q.off); out = Math.min(out, lat < 0 ? q.off - T.bl[q.i] : -1); if (![q.d, q.d - T.len].some(d => d > from - 8 && d < to + 8)) along++; } }
+    if (Math.abs(o0 - lo) > 1 || Math.abs(o1 - hi) > 1 || out < 4 || along) wrong.push(`${k} ${nm}: ${o0.toFixed(1)}-${o1.toFixed(1)} m, ${out.toFixed(1)} m past the barrier, ${along} points elsewhere`);
+    return `${nm || '-'} ${Math.round(o0)}-${Math.round(o1)}`; });
+  check('grandstands: each front edge on its outline (OpenStreetMap): on the left, at least 4 m past the barrier, at its distance from the road and its place on the lap', !wrong.length, wrong.length ? wrong.join('; ') : seen.join(', ') + ' m');
 }
 
 // 6. a whole race on autopilot: 21 AI and the player, 2 laps, in the dry and in the rain; every car to the finish; nobody put back (no rescue
