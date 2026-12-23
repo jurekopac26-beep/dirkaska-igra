@@ -80,6 +80,18 @@ check('stop: back to the track before (jezero), the drive off', S.stop() === 'je
 S.drop();
 check('drop: the hidden track out of Core.TRACKS again', !C.TRACKS.some(d => d.id === 'sola'));
 
+// 4b. a recording of the drive opened (js/game.js rrpOpen): the hidden track there while it is open, its ground, but no drive (no part's made)
+{ let made = 0; S.add({ id: 'x-made', made() { made++; } });
+  check('posnetek: another track is not the school\'s, nothing changes', S.posnetek('jezero', 'bled') === null && S.stop() === null && !C.TRACKS.some(d => d.id === 'sola'));
+  const d = S.posnetek('sola', 'jezero'); S.drop();
+  check('posnetek: the hidden track in Core.TRACKS while the recording is open (drop leaves it), no drive on', d && d.id === 'sola' && C.TRACKS.some(x => x.id === 'sola') && !S.cur);
+  T.free = T.ground2 = T.surf2 = null; S.made({ track: T, player: {} });
+  check('posnetek: made() lays the ground only, no part starts, over() never', !!T.free && T.ground2(0, 0) === 0 && T.surf2(T.px[400], T.pz[400], 0) === 0 && made === 0 && !S.cur && !S.over());
+  S.posnetek('sola', 'sola');
+  check('posnetek closed: back to the track before it (never to the school\'s own), the hidden track out', S.stop() === 'jezero' && S.stop() === null && (S.drop(), !C.TRACKS.some(x => x.id === 'sola')));
+  S.posnetek('sola', 'jezero'); S.go('sola');
+  check('the drive begun over an open recording: the drive on, still back to the track before; no recording opened over a drive', !!S.cur && S.posnetek('sola', 'bled') === null && S.stop() === 'jezero'); S.drop(); }
+
 // 5. the hooks for the later parts: world, replaces, props, ground, bank, frame, info
 global.THREE = { Group: class { constructor() { this.children = []; this.name = ''; } add(c) { this.children.push(c); } } };
 const inBox = (x, z) => Math.abs(x - T.px[700]) < 5 && Math.abs(z - T.pz[700]) < 5, seen = [];

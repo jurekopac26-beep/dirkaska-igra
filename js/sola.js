@@ -67,7 +67,7 @@
 (function (g) {
   const DEF = g.SOLA_DEF;
   const parts = [], byId = {};
-  let B = null, cur = null, back = null, mask = null;
+  let B = null, cur = null, back = null, mask = null, rp = false;   // (rp: a recording of the drive is open, not the drive)
   const ctx = { race: null, track: null, def: DEF, zone: null, t: 0, parts: byId, state: {} };
   const tr = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -206,21 +206,30 @@
       if (!Core.TRACKS.some((d) => d.id === DEF.id)) Core.TRACKS.push(DEF);
       if (!cur && prevId && prevId !== DEF.id) back = prevId;
       cur = { track: null, race: null, done: false, t: 0 };
-      B.start(DEF.id);
+      rp = false; B.start(DEF.id);
       return true;
     },
     opts() { const o = {}; each('opts', o); return o; },
+    // a recording of the drive opened (js/game.js rrpOpen: Zadnji posnetki, Odpri posnetek): the hidden track into Core.TRACKS while it is
+    // open; prevId: the track to load back after it. The track's def, or null when id is another track. No drive: no tasks, no HUD
+    posnetek(id, prevId) {
+      if (!DEF || id !== DEF.id || cur || typeof Core === 'undefined') return null;
+      if (!Core.TRACKS.some((d) => d.id === DEF.id)) Core.TRACKS.push(DEF);
+      if (prevId && prevId !== DEF.id) back = prevId;
+      rp = true; return DEF;
+    },
     made(race) {
-      if (!cur || !race || !race.track || race.track.def.id !== DEF.id) return;
-      const T = race.track; cur.track = T; cur.race = race; cur.done = false; cur.t = 0; mask = null; bodies = [];
-      Object.assign(ctx, { race, track: T, zone: DEF.zones[0], t: 0 });
-      const M = api.mask;
+      if (!(cur || rp) || !race || !race.track || race.track.def.id !== DEF.id) return;
+      const T = race.track; mask = null; bodies = [];
+      if (cur) { cur.track = T; cur.race = race; cur.done = false; cur.t = 0; Object.assign(ctx, { race, track: T, zone: DEF.zones[0], t: 0 }); }
+      const M = mask = buildMask(T);
       T.free = [M.bb[0], M.bb[1], M.bb[2], M.bb[3]];   // (the map's edge: the path's box and 20 m round it)
       const gp = parts.some((p) => typeof p.ground === 'function'), bp = parts.some((p) => typeof p.bank === 'function');
       T.ground2 = gp ? (x, z) => ground(x, z) : () => 0;   // (flat unless a part has ground())
       T.bank2 = bp ? bank : (x, z, out) => { out.sl = 0; out.nx = 0; out.nz = 0; return out; };   // (level unless a part has bank())
       T.surf2 = surf;
       T.wall2 = wall;
+      if (!cur) return;   // (a recording: the ground and its surface only)
       each('made', race, ctx);
       for (const p of parts) if (Array.isArray(p.bodies)) bodies = bodies.concat(p.bodies);   // (after every part's made(): it may fill its list)
     },
@@ -242,15 +251,15 @@
       setTimeout(() => { if (cur && cur.done && B) B.act('to-title'); }, 2600);
       return true;
     },
-    stop() {   // (to-title) → the track to load back for the title, or null when the drive was not on
-      if (!cur) return null;
+    stop() {   // (to-title) → the track to load back for the title, or null when neither the drive nor its recording was on
+      if (!cur && !rp) return null;
       each('stop', ctx);
-      const b = back; cur = null; back = null; mask = null; bodies = []; frames = []; uncount();
+      const b = back; cur = null; rp = false; back = null; mask = null; bodies = []; frames = []; uncount();
       Object.assign(ctx, { race: null, track: null, zone: null, t: 0 });
       return b || (typeof Core !== 'undefined' && Core.TRACKS.find((d) => !d.hidden && !d.test && !d.pending) || {}).id || null;
     },
     drop() {   // the hidden track out of Core.TRACKS again (once the title's track is loaded back)
-      if (typeof Core === 'undefined' || cur) return;
+      if (typeof Core === 'undefined' || cur || rp) return;
       const i = Core.TRACKS.findIndex((d) => d.id === DEF.id); if (i >= 0) Core.TRACKS.splice(i, 1);
     },
   };

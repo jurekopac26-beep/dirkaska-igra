@@ -62,6 +62,53 @@ try {
     T.check(id + ': starts after the drive and runs 4 s on finite ground', r.id === id && !n && ['intro', 'lights', 'racing'].includes(r.phase), JSON.stringify(r));
   }
 
+  // 6. an unfinished drive kept (Da) opens later from Zadnji posnetki: its replay on the hidden track (js/game.js rrpOpen, Sola.posnetek);
+  //    Končaj: the title; opened again at once, before the title's track is loaded back; closed: Jezero back, sola out of Core.TRACKS
+  const quiet = () => page.waitForFunction(() => window.__game.screen === 'title' && !Core.TRACKS.some(d => d.id === 'sola') && document.getElementById('loading').classList.contains('off'), null, { timeout: 120000 });
+  const openFirst = async () => {
+    await page.waitForFunction(() => document.querySelectorAll('#nk-pz .nk-pzi').length === 1, null, { timeout: 15000, polling: 100 });
+    await page.evaluate(() => { window.__r0 = window.__game.race; });
+    await page.click('#nk-pz .nk-pzi .nk-item');
+    await page.waitForFunction(() => window.__game.replay && window.__game.race && window.__game.race !== window.__r0 && window.__game.race.track.def.id === 'sola', null, { timeout: 120000 });
+    await page.waitForTimeout(700);
+    return page.evaluate(() => { const g = window.__game, t = g.race.track; return { n: g.recSum().n, sum: g.recSum().h, cars: g.race.cars.length, on: Core.TRACKS.some(d => d.id === 'sola'), cur: !!Sola.cur, hud: !!document.getElementById('sola-hud'),
+      body: document.body.classList.contains('sola-voz'), panel: !document.getElementById('replay-ui').classList.contains('off'), flat: t.ground2(t.px[100], t.pz[100]), load: document.getElementById('loading').classList.contains('off'), toast: document.getElementById('toast').textContent }; }); };
+  const plays = (o, r) => o.n === r.n && o.sum === r.h && o.on && !o.cur && !o.hud && !o.body && o.panel && o.flat === 0 && o.load && !/ni bilo mogoče/.test(o.toast);
+  await act('to-title');
+  if (await page.$('#nk-vpr [data-v="ne"]')) await page.click('#nk-vpr [data-v="ne"]');
+  await act('sola-go');
+  await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola' && window.__game.phase === 'racing', null, { timeout: 120000 });
+  await simulate(page, 8);
+  await page.evaluate(() => window.__game.pause());
+  const kept = await page.evaluate(() => window.__game.recSum());
+  await page.click('#s-pause [data-act="to-title"]');
+  await page.click('#nk-vpr [data-v="da"]');
+  await quiet();
+  await page.evaluate(async () => { await Napake.pz.cakaj(); Napake.zadnji(); });
+  const p1 = await openFirst();
+  if (process.env.SOLA_SHOT) await page.screenshot({ path: process.env.SOLA_SHOT });
+  T.check('an unfinished drive kept (Da) opens from Zadnji posnetki: the replay of the same samples on the track sola, no tasks and no HUD of the drive', kept && kept.n >= 40 && plays(p1, kept), JSON.stringify({ kept, p1 }));
+  const title = await page.evaluate(() => { document.querySelector('[data-act="rp-exit"]').click(); return window.__game.screen; });
+  const p2 = await openFirst();
+  T.check('Končaj: the title; opened again at once: the replay again', title === 'title' && plays(p2, kept), JSON.stringify({ title, p2 }));
+  await page.evaluate(() => Napake.zadnji());   // (the list over the replay: the same recording once more)
+  const p3 = await openFirst();
+  T.check('opened from its own replay: the replay again', plays(p3, kept), JSON.stringify(p3));
+  await page.evaluate(() => document.querySelector('[data-act="rp-exit"]').click());
+  await quiet();
+  await startTrack(page, 'jezero');
+  const bj = await page.evaluate(() => ({ id: window.__game.race.track.def.id, on: Core.TRACKS.some(d => d.id === 'sola'), cur: !!Sola.cur }));
+  T.check('the replay closed: sola out of Core.TRACKS, a race on Jezero starts', bj.id === 'jezero' && !bj.on && !bj.cur, JSON.stringify(bj));
+  await act('to-title');
+  // (the recording opened in the middle of another drive through the school: that drive is left, Jezero is still the track to go back to)
+  await act('sola-go');
+  await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola', null, { timeout: 120000 });
+  await page.evaluate(() => { window.__game.pause(); Napake.zadnji(); });
+  const p4 = await openFirst();
+  await page.evaluate(() => document.querySelector('[data-act="rp-exit"]').click());
+  await quiet();
+  T.check('opened over another drive through the school: the replay, then the title with sola out again', plays(p4, kept), JSON.stringify(p4));
+
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
