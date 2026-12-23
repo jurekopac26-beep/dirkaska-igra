@@ -3,7 +3,8 @@
    the passes (js/world-prelaz.js, PL_LOOK.izoard; its hooks pre and extra wrapped). Places from OpenStreetMap (ODbL 1.0, read 22. 11. 2026);
    all generic: no names, letters or signs on the plates and the board. At the col: the rack the bicycles hang on
    by the saddle, the walkers' guideposts and the board, the wooden benches and the picnic tables in the larch wood, the small mast on the slope, and the
-   asphalt paths with their two flights of steps up to the col's obelisk (read 21. 12. 2026).
+   asphalt paths with their two flights of steps up to the col's obelisk (read 21. 12. 2026); the second, small stone memorial (no inscription),
+   the motorcycles' bay and the e-bikes' charging post by the refuge (no brand; read 23. 12. 2026).
    Graphics only, into the scenery's chunks (no new draw calls); the driving, physics and def.hills untouched. The game's road and its barriers
    are wider than the real road: what OpenStreetMap puts inside them is moved out past the barrier (docs/proge/izoard.md, Približki).
    ========================================================================= */
@@ -29,9 +30,12 @@
     ['post', 996.4, 1926.7],    // n11212859690 information=guidepost
     ['board', 994.7, 1926.7],   // n12326896488 information=board
     ['bench', 990.3, 1958.7],   // n13898731598 amenity=bench, backrest=no, material=wood
+    ['stone', 981.6, 1910.8],   // n13118832737 historic=memorial, memorial=obelisk (its size is not mapped: drawn ~2 m high; no inscription)
+    ['moto', 1004.2, 1905.7],   // n13898768932 amenity=motorcycle_parking (a node: the bay's size is not mapped, drawn 5 x 2.2 m)
+    ['charge', 854.9, 1534.0],  // n7118933862 amenity=charging_station, bicycle=yes, motorcar=no
   ];
-  const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2 };   // past the barrier (m)
-  const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6 };    // the trees and the houses kept off (m)
+  const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2, stone: 1.6, moto: 3.0, charge: 1.0 };   // past the barrier (m)
+  const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6, stone: 1.8, moto: 3.0, charge: 1.2 };    // the trees and the houses kept off (m)
 
   // the paths to the obelisk (surface=asphalt) and the two flights of steps (step_count=8, handrail=no, up towards the obelisk; paving stones);
   // the widths are not in the map: 1.5 m. The game's ground (Copernicus DEM, ~30 m) rises only ~0.2 m over a flight: the treads follow it, low
@@ -46,6 +50,7 @@
 
   const WOOD = [0.56, 0.43, 0.29], WOOD_T = [0.63, 0.5, 0.34], WOOD_D = [0.42, 0.32, 0.22], PLATE = [0.74, 0.63, 0.45], PANEL = [0.8, 0.77, 0.68];
   const STEEL = [0.62, 0.64, 0.67], MAST = [0.7, 0.71, 0.72], ANT = [0.86, 0.86, 0.84], TYRE = [0.17, 0.17, 0.18], SADDLE = [0.22, 0.22, 0.23];
+  const ROCK = [[0.68, 0.65, 0.6], [0.6, 0.57, 0.52]], LINE = [0.93, 0.93, 0.9];
   const FRAMES = [[0.82, 0.2, 0.16], [0.9, 0.9, 0.88], [0.22, 0.46, 0.8]];
 
   const near = (x, z) => { const n = vrNear(x, z); if (n.i < 0) return null; return { i: n.i, lat: n.lat, sd: n.lat >= 0 ? 1 : -1 }; };
@@ -60,7 +65,7 @@
       const n = near(x0, z0); if (!n) continue;
       const i = n.i, lim = bar(i, n.sd) + CLEAR[k]; let x = x0, z = z0;
       if (Math.abs(n.lat) < lim) { const d = n.sd * lim - n.lat; x += T.nx[i] * d; z += T.nz[i] * d; }
-      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' ? [-2.6, 0, 2.6] : [0];
+      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' || k === 'moto' ? [-2.6, 0, 2.6] : [0];
       const hit = (px, pz) => foot.some((u) => hitB(blds, px + Math.cos(a) * u, pz + Math.sin(a) * u, 0.5));
       if (hit(x, z)) {   // (clear of a house: along the road first, up to 12 m, else farther out)
         let ok = false;
@@ -108,7 +113,7 @@
   }
 
   function lay({ scen }, list) {
-    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, bikes: 0 };
+    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, stone: 0, moto: 0, charge: 0, bikes: 0 };
     for (const p of list) {
       const { k, x, z, a, sd } = p, c = Math.cos(a), s = Math.sin(a), g = scen.get(x, z), y = caGround(x, z) - 0.04;
       const at = (u, v) => [x + c * u - s * v, z + s * u + c * v];   // (u along the road, v across it: +v the side of OpenStreetMap's +lat)
@@ -138,6 +143,19 @@
         for (const u of [-2.4, 0, 2.4]) { const [px, pz] = at(u, 0); box(g, px, caGround(px, pz) - 0.04, pz, 0.06, yb - caGround(px, pz) + 0.04, 0.06, a, STEEL, STEEL); }
         const [ax, az] = at(-2.55, 0), [bx, bz] = at(2.55, 0); ouRod(g, [ax, yb, az], [bx, yb, bz], 0.03, STEEL, 4);
         if (BIKES_B) [-1.6, -0.25, 1.25].forEach((u, j) => { bike(g, at, u, sd, y, FRAMES[j]); st.bikes++; });
+      } else if (k === 'stone') {   // a step, a pedestal and a short tapering shaft of pale stone, no inscription
+        box(g, x, y - 0.3, z, 1.3, 0.48, 1.3, a, ROCK[1], ROCK[0]);
+        box(g, x, y + 0.18, z, 0.72, 0.5, 0.72, a, ROCK[0], ROCK[0]);
+        cyl(g, x, y + 0.68, z, 0.36, 1.35, 4, ROCK[0], ROCK[0], 0.2);
+      } else if (k === 'moto') {   // a strip of asphalt on the ground, five short lines across it
+        const q = (u, v, h) => { const [px, pz] = at(u, v); return [px, caGround(px, pz) + h, pz]; };
+        for (let j = 0; j < 5; j++) g.quadUp(q(j - 2.5, -1.1, 0.05), q(j - 2.5, 1.1, 0.05), q(j - 1.5, 1.1, 0.05), q(j - 1.5, -1.1, 0.05), [ASPH, ASPH, ASPH, ASPH]);
+        for (let j = 0; j < 6; j++) { const u = j - 2.5 + (j ? j > 4 ? -0.05 : 0 : 0.05); g.quadUp(q(u - 0.05, -1.1, 0.065), q(u - 0.05, 1.1, 0.065), q(u + 0.05, 1.1, 0.065), q(u + 0.05, -1.1, 0.065), [LINE, LINE, LINE, LINE]); }
+      } else if (k === 'charge') {   // a grey post with a small box of sockets and a little roof, no brand
+        box(g, x, y, z, 0.16, 1.5, 0.16, a, STEEL, STEEL);
+        box(g, x, y + 0.75, z, 0.62, 0.62, 0.3, a, ANT, STEEL);
+        for (const u of [-0.16, 0.16]) for (const v of [-0.155, 0.155]) { const [lx, lz] = at(u, v); box(g, lx, y + 0.95, lz, 0.16, 0.2, 0.02, a, SADDLE, SADDLE); }
+        box(g, x, y + 1.5, z, 0.9, 0.05, 0.6, a, STEEL, STEEL);
       }
     }
     return st;

@@ -133,11 +133,11 @@
   "jsMs": 1.59
  },
  "izoard": {
-  "calls": 169,
-  "maxCalls": 213,
-  "kverts": 406,
-  "maxKverts": 521,
-  "jsMs": 0.99
+  "calls": 180,
+  "maxCalls": 249,
+  "kverts": 434,
+  "maxKverts": 550,
+  "jsMs": 1.26
  },
  "pembrey": {
   "calls": 224,
