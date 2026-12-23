@@ -90,6 +90,6 @@ Ostaja odprto (samo risanje, majhno): kratek osamljen kos zidu s travnato vrzelj
 
 **Vprašanja za uporabnika** (nič od tega ni spremenjeno):
 1. **Najstrmejše brežine** (1060, 1110, 1112 m; `vprasanje-brezina-a-b.webp`, desno poskusna slika): **A** trava kot zdaj, po odločitvi 23. 12. (priporočeno); **B** skala, kjer je brežina strmejša od ~55–60°.
-2. **Gozd** pri 2000–2500 in 3000–3500 m (`vprasanje-gozd-3250.webp`, zdaj): BD TOPO ima tam gozd, ESA WorldCover, po katerem je igra, grmičje ali odprt svet. **A** ostane; **B** več dreves po BD TOPO.
+2. **Gozd** pri 2000–2500 in 3000–3500 m (`vprasanje-drevje-3250.webp`, zdaj): BD TOPO ima tam gozd, ESA WorldCover, po katerem je igra, grmičje ali odprt svet. **A** ostane; **B** več dreves po BD TOPO.
 3. **Stavbe pri prelazu** brez vira (4871, 4883, 4901, 4923 m; `vprasanje-stavbe-4870.webp`): **A** odstranijo se, ker velja »vse kot v resnici, samo po virih« (priporočeno); **B** ostanejo.
 4. **Serpentina 1040–1200 m** je v igri širša kot v resnici (`vprasanje-os-1040-1200.webp`, modro igra, rdeče BD TOPO): **A** ostane (priporočeno: popravek osi spremeni vožnjo, medalje in posnetke); **B** os po BD TOPO v ločenem PR.
