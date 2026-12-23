@@ -141,12 +141,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.591, 1.2, sd * 0.78, 0.12, 0.44, B, { dir: '-x', part: tp }); }
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-2.594, 1.2, sd * 0.78, 0.08, 0.38, { host: sd < 0 ? 'tailL' : 'tailR' }); });
-        K.part('bumperR', () => K.box(-2.64, 0.44, 0, 0.12, 0.16, 1.8, 0, DK, null, true), { hinge: [[-2.6, 0.44, -0.85], [-2.6, 0.44, 0.85]] });
+        K.part('bumperR', () => { K.box(-2.64, 0.44, 0, 0.12, 0.16, 1.8, 0, DK, null, true);
+          for (const z of [-0.42, 0.42]) K.box(-2.555, 0.545, z, 0.1, 0.05, 0.065, 0, DK, null, true); }, {   // (its two brackets, from the frame's rails)
+          hinge: [[-2.6, 0.44, -0.85], [-2.6, 0.44, 0.85]] });
         K.part('tailgate', () => {
           K.rect(-2.593, 1.62, 0, 1.2, 0.42, G, { dir: '-x' });
           const ladder = () => {
             for (const sd of [-1, 1]) K.bar([-2.65, 0.75, sd * 0.32], [-2.65, 1.98, sd * 0.32], 0.02, T, { n: 4 });
             for (const y of [0.9, 1.15, 1.4, 1.65, 1.9]) K.bar([-2.65, y, -0.32], [-2.65, y, 0.32], 0.016, T, { n: 4 });
+            for (const sd of [-1, 1]) for (const y of [0.95, 1.86]) K.bar([-2.65, y, sd * 0.32], [-2.585, y, sd * 0.32], 0.016, T, { n: 4 });   // (its four brackets on the tailgate)
           };
           K.deli('prtljaznik', () => K.deli('zaluzije', ladder), (n) => { if (n) K.deli('zaluzije', () => {}); });   // (the garage's lid or louvres stand in the ladder's room: without it)
         }, { hinge: [[-2.59, 0.72, -0.86], [-2.59, 1.85, -0.86]] });
@@ -246,7 +249,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const d of [-1, 1]) fc([[x + d * 0.045, 0.555, -0.385], [x + d * 0.045, 0.555, 0.385], [x + d * 0.045, 0.615, 0.385], [x + d * 0.045, 0.615, -0.385]], [d, 0, 0], FR, o); }
           dn(1.94, 2.35, 0.43, 0.535, -0.38, 0.38, ALU); for (const s of [-1, 1]) fc([[1.94, 0.43, s * 0.38], [2.35, 0.535, s * 0.38], [1.94, 0.54, s * 0.38]], [0, 0, s], ALU, o); fc([[1.94, 0.43, -0.38], [1.94, 0.43, 0.38], [1.94, 0.54, 0.38], [1.94, 0.54, -0.38]], [-1, 0, 0], FR, o);   // the skid plate
           K.bar([1.5, 0.45, -0.74], [1.5, 0.45, 0.74], 0.062, AX, { n: 6 });                                                     // the front axle (the rear one is the shell's)
-          K.bar([1.74, 0.4, -0.7], [1.74, 0.4, 0.7], 0.018, ST, { n: 4 }); for (const s of [-1, 1]) K.bar([1.75, 0.4, s * 0.69], [1.5, 0.44, s * 0.69], 0.022, ST, { n: 4 });   // the track rod, its arms to the axle
+          K.bar([1.67, 0.4, -0.53], [1.67, 0.4, 0.53], 0.018, ST, { n: 4 }); for (const s of [-1, 1]) K.bar([1.68, 0.4, s * 0.52], [1.5, 0.44, s * 0.68], 0.022, ST, { n: 4 });   // the track rod, its arms to the axle (inboard: clear of the tyres at full lock)
           for (const [x, d] of [[1.5, 1], [-1.6, -1]]) { K.cyl([x - d * 0.09, 0.45, 0.18], [x + d * 0.11, 0.45, 0.18], 0.13, AX, { n: 8, r2: 0.09 });   // the differential: its housing, its pinion's nose
             K.bar([x - d * 0.24, 0.47, 0.18], [x - d * 0.09, 0.45, 0.18], 0.045, AX, { n: 6, r2: 0.08 }); }
           bx(1.4, 0.53, 0, 0.44, 0.09, 0.26, EB); bx(1.78, 0.45, 0, 0.24, 0.17, 0.26, EB);                                     // the sump over the axle, its deep end ahead of it

@@ -186,9 +186,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      bonnet ----
         // (the legs and the front struts, which show under the shell and at the windscreen's edge, in the outer block; the hoop's top and the two
         // rails under the roof in the inner one: behind the opaque glass they show only once a part is off or a pane broken)
-        K.cage([[[-0.22, 1.34, -0.86], [-0.22, 2.78, -0.8]], [[-0.22, 1.34, 0.86], [-0.22, 2.78, 0.8]], [[0.95, 2.2, -0.88], [0.4, 2.78, -0.82]], [[0.95, 2.2, 0.88], [0.4, 2.78, 0.82]]],
+        K.cage([[[-0.22, 1.34, -0.86], [-0.22, 2.78, -0.8]], [[-0.22, 1.34, 0.86], [-0.22, 2.78, 0.8]], [[0.95, 2.2, -0.88], [0.28, 2.76, -0.8]], [[0.95, 2.2, 0.88], [0.28, 2.76, 0.8]]],
         0.035, CHS, { n: 5, inner: false, noCrush: true, noDent: true, part: 'body' });
-        K.cage([[[-0.22, 2.78, -0.8], [-0.22, 2.78, 0.8]], [[-0.22, 2.78, -0.8], [0.4, 2.78, -0.82]], [[-0.22, 2.78, 0.8], [0.4, 2.78, 0.82]]],
+        K.cage([[[-0.22, 2.78, -0.8], [-0.22, 2.78, 0.8]], [[-0.22, 2.78, -0.8], [0.28, 2.76, -0.8]], [[-0.22, 2.78, 0.8], [0.28, 2.76, 0.8]]],
         0.035, CHS, { n: 5, noCrush: true, noDent: true, part: 'body' });
         K.inner(() => K.part('body', () => { for (const [x, z, d] of [[0.09, 0, 'x'], [-0.33, 0, '-x'], [-0.12, 0.21, 'z'], [-0.12, -0.21, '-z']]) K.rect(x, 1.605, z, 0.42, 0.55, D, { dir: d });   // (the seat's stand: its four sides)
           K.box(0.9, 1.9, 0, 0.28, 0.26, 1.9, 0, SEAT); }));

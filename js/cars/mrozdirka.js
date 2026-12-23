@@ -141,14 +141,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(2.88, 0.62, 0, 0.18, 0.2, 1.96, 0, DK);
           K.deli('maska', () => K.grille(2.97, 0.66, 0, 1.0, 0.1, { slats: 2 }));
           K.box(2.84, 0.46, 0, 0.3, 0.04, 1.2, 0, ST);
+          for (const z of [-0.45, 0.45]) K.box(2.86, 0.49, z, 0.12, 0.14, 0.06, 0, DK);   // (its two brackets up to the bumper)
         }, { hinge: [[2.8, 0.66, -0.9], [2.8, 0.66, 0.9]] });
-        // the roof rails
-        for (const sd of [-1, 1]) K.bar([-0.6, 1.94, sd * 0.78], [0.4, 1.96, sd * 0.78], 0.025, DK, { n: 5 });
+        // the roof rails, each on its two feet
+        for (const sd of [-1, 1]) { K.bar([-0.6, 1.94, sd * 0.78], [0.4, 1.96, sd * 0.78], 0.025, DK, { n: 5 });
+          for (const [x, y] of [[-0.53, 1.88], [0.33, 1.9]]) K.box(x, y, sd * 0.78, 0.09, 0.05, 0.036, 0, DK); }
         // the bed: the liner along its walls, its floor and ends (closes the floor's seam), the rails along its sides, two crates strapped in it
         for (const sd of [-1, 1]) K.box(-1.86, 0.62, sd * 0.97, 2.1, 0.58, 0.05, 0, DK, null, false, { part: 'body' });
         K.box(-1.86, 0.6, 0, 2.1, 0.04, 1.9, 0, DK, null, false, { part: 'body' });   // (the liner's floor and its two ends: the bed graphite inside, never black)
         for (const ex of [-2.9, -0.82]) K.box(ex, 0.62, 0, 0.05, 0.58, 1.9, 0, DK, null, false, { part: 'body' });
-        for (const sd of [-1, 1]) K.bar([-2.85, 1.34, sd * 0.98], [-0.85, 1.36, sd * 0.98], 0.02, ST, { n: 5 });
+        for (const sd of [-1, 1]) { K.bar([-2.85, 1.34, sd * 0.98], [-0.85, 1.36, sd * 0.98], 0.02, ST, { n: 5 });
+          for (const x of [-2.75, -1.85, -0.95]) K.box(x, 1.16, sd * 0.982, 0.05, 0.18, 0.028, 0, ST, null, false, { part: 'body' }); }   // (the rails' posts, on the liner's top edge)
         K.box(-1.35, 0.64, -0.4, 0.6, 0.45, 0.6, 0, WOOD, null, false, { part: 'body' });
         K.box(-2.4, 0.64, 0.35, 0.55, 0.35, 0.55, 0, WOOD, null, false, { part: 'body' });
         // the tail: the light bar across the tailgate, the lamps on the bed's corners (each a part of its own, in its graphite surround), the
@@ -176,14 +179,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
           K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, op); };
         // the front wheel houses: an arch over the tyre and its inner wall, y PY at its feet; up: as seen from the bay, else from the wheel
-        const PY = 0.594, WZ = 0.56, WO = (y) => y > 0.7 ? 0.99 : 0.955, AR = 0.495, a0 = Math.asin((PY - 0.43) / AR);
+        const PY = 0.594, WZ = 0.51, WO = (y) => y > 0.7 ? 0.99 : 0.955, AR = 0.495, a0 = Math.asin((PY - 0.43) / AR);
         const arc = []; for (let i = 0; i <= 5; i++) { const a = a0 + (Math.PI - 2 * a0) * i / 5; arc.push([1.85 + AR * Math.cos(a), 0.43 + AR * Math.sin(a)]); }
         const house = (up, col, op) => { for (const sd of [-1, 1]) {
           for (let i = 0; i < 5; i++) { const [p, q] = [arc[i], arc[i + 1]], mx = (p[0] + q[0]) / 2 - 1.85, my = (p[1] + q[1]) / 2 - 0.43, k = up ? 1 : -1;
             fc([[p[0], p[1], sd * WZ], [q[0], q[1], sd * WZ], [q[0], q[1], sd * WO(q[1])], [p[0], p[1], sd * WO(p[1])]], col, [k * mx, k * my, 0], op); }
           fc(arc.map(([x, y]) => [x, y, sd * WZ]), col, [0, 0, up ? -sd : sd], op); } };
         house(true, GR, IN);
-        fc([[1.66, 0.6, -0.94], [2.8, 0.622, -0.9], [2.8, 0.622, 0.9], [1.66, 0.6, 0.94]], HO, [0, 1, 0], IN);   // the bay's floor
+        const fx = arc[0][0], fy = 0.6 + (fx - 1.66) * 0.0193;   // the bay's floor: between the wheel houses, its whole width ahead of them (clear of the tyres)
+        fc([[1.66, 0.6, -WZ], [fx, fy, -WZ], [fx, fy, WZ], [1.66, 0.6, WZ]], HO, [0, 1, 0], IN);
+        fc([[fx, fy, -0.93], [2.8, 0.622, -0.9], [2.8, 0.622, 0.9], [fx, fy, 0.93]], HO, [0, 1, 0], IN);
         K.engine(2.0, 0.64, 0, { l: 0.5, w: 0.62, h: 0.3, col: AL2, cover: STL });
         K.cyl([2.0, 0.77, -0.3], [2.0, 0.77, -0.4], 0.12, AL, o({ n: hi ? 10 : 6, capA: null, capB: AL2 }));
         bx(1.98, 0.65, 0.36, 0.36, 0.24, 0.1, AL, AL2);
