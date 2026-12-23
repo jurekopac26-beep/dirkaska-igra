@@ -979,6 +979,7 @@
   World.woods = (o) => o.woods || (o.woods = woods(o));   // (the woods once per world: World.life's glades cut from it, and the forest of the ambient sounds, js/sfx-okolje.js)
   World.woodsGen = function* (o, late) { if (!o.woods) { const W = yield* woodsGen(o, late); if (!o.woods) o.woods = W; } return o.woods; };   // (the same, in slices)
   World.lifeSoc = SOC; World.lifeScenes = SCENE;
-  // every circuit (the user's choice of 24. 11. 2026: »dirkališča brez živali«); Hiva and Spa say it themselves, in their own change (PR #2077)
-  World.noAnimals.all = (d) => d.id !== 'hiva' && d.id !== 'spa';
+  // every circuit (the user's choice of 24. 11. 2026: »dirkališča brez živali«); Hiva and Spa say it themselves, in their own change (PR #2077);
+  // but a mountain road that only closes into a loop keeps its animals (def.withAnimals: Hakone, the user's choice of 23. 12. 2026)
+  World.noAnimals.all = (d) => !d.withAnimals && d.id !== 'hiva' && d.id !== 'spa';
 })();
