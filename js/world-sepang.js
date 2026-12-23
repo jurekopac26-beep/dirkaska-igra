@@ -339,7 +339,7 @@
     [-648, 200.5, -640.5, 254.5, -633, 252.5, -628.5, 269.5, -637, 271.5, -634.5, 285, -612.5, 326.5, -576, 368, -544, 392, -516, 408.5, -479.5, 419.5, -419, 419, -396, 414.5, -341, 390.5, -283.5, 360, -247.5, 359, -229.5, 374.5, -209.5, 357, -198, 330, -218, 313.5, -257, 305.5, -284, 321, -319, 352, -371.5, 380, -422.5, 396.5, -459, 398, -492.5, 392, -535, 372, -562.5, 348, -602, 296.5, -617.5, 254, -618.5, 233, -611.5, 198.5]];
   function spBanks({ scen, exclPush, excluded, CR }, st) {
     const T = API.T, def = T.def, L = T.len, R = rng(9161), crAt = API.crAt;
-    const CON = [0.66, 0.66, 0.64], CONT = [0.8, 0.8, 0.77], RAIL = [0.7, 0.72, 0.74], SAIL = [0.96, 0.96, 0.94], POST = [0.62, 0.63, 0.65];
+    const CON = [0.66, 0.66, 0.64], CONT = [0.8, 0.8, 0.77], RAIL = [0.7, 0.72, 0.74], SAIL = [0.96, 0.96, 0.94], POST = [0.62, 0.63, 0.65], GRS = [0.28, 0.35, 0.17];   // (GRS: the grass, multiplied by the terrain's colour; measured against the lawn beside it)
     const dOf = (s) => (((s - T.startS) % L) + L) % L;
     const inP = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 2; a < P.length; b = a, a += 2) if ((P[a + 1] > z) !== (P[b + 1] > z) && x < (P[b] - P[a]) * (z - P[a + 1]) / (P[b + 1] - P[a + 1]) + P[a]) c = !c; return c; };
     const busy = (d, side, h) => (def.stands || []).some(q => q[2] === side && [0, L, -L].some(e => d + e + h > q[0] - 20 && d + e - h < q[1] + 20));
@@ -373,6 +373,22 @@
         g.quadO(a0, c0, c1, a1, SAIL, [mid[0], mid[1] - 5, mid[2]]); g.quadO(a0, c0, c1, a1, [0.84, 0.84, 0.82], [mid[0], mid[1] + 5, mid[2]]);
         for (const p of [a0, c0, a1, c1]) { const g0 = nrGround(p[0], p[2]) - 0.1; box(scen.get(p[0], p[2]), p[0], g0, p[2], 0.1, p[1] - g0, 0.1, 0, POST, null, true); }
         B.sails++;
+      }
+      // the grass bank round the front and the two ends (OSM has only grass there, no concrete: no bare walls where the ground falls along the stand):
+      // from just under the steps' edge down to the ground at 1:1.5, steeper where there is no room (at least 1 m clear of the barrier; at least 1.2 m: the service roads keep 1.5 m clear)
+      const rim = [], grass = (x, z) => API.nrGCol(x, z).map((v, i) => v * GRS[i]);
+      const toe = (m, k, a, f) => {   // the edge at frame m under the step edge k, the bank falling away along the track (a: -1, 0, 1) and towards the barrier (f: 0, 1)
+        const Q = S[m], [x, z] = Q.P(Q.f0 + k * dep), yc = y[Math.max(0, k - 1)] - 0.08, E = S[a < 0 ? 1 : n - 1].P(S[a < 0 ? 1 : n - 1].f0 + k * dep), [fx, fz] = Q.P(Q.f0 + k * dep - 1);
+        const el = Math.hypot(x - E[0], z - E[1]), h = Math.hypot(a, f), dx = ((a ? (x - E[0]) / el : 0) + f * (fx - x)) / h, dz = ((a ? (z - E[1]) / el : 0) + f * (fz - z)) / h, lim = f ? (fr - 1) * h : 9;
+        let t = 1.2; for (let u = 1.2; u <= lim && !excluded(x + dx * u, z + dz * u); u += 0.25) { t = u; if (nrGround(x + dx * u, z + dz * u) >= yc - u / 1.5) break; }
+        const tx = x + dx * t, tz = z + dz * t; rim.push([[x, yc, z], [tx, nrGround(tx, tz) - 0.06, tz], grass(x, z), grass(tx, tz)]);
+      };
+      for (let k = rows; k >= 0; k--) toe(0, k, -1, 0);
+      toe(0, 0, -1, 1); for (let m = 0; m <= n; m++) toe(m, 0, 0, 1); toe(n, 0, 1, 1);
+      for (let k = 0; k <= rows; k++) toe(n, k, 1, 0);
+      for (let i = 1; i < rim.length; i++) {
+        const [a, b, ca, cb] = rim[i - 1], [d, c, cd, cc] = rim[i], inn = [(a[0] + d[0]) / 2, Math.min(b[1], c[1]) - 4, (a[2] + d[2]) / 2], g = scen.get(a[0], a[2]);
+        if (a[0] === d[0] && a[2] === d[2]) g.triO(a, b, c, ca, inn); else g.quadO(a, b, c, d, ca, inn, null, [ca, cb, cc, cd]);
       }
       for (const s of S) { const [x, z] = s.P(s.f0 + rows * dep / 2); exclPush(x, z, rows * dep / 2 + 6); CR.avoid(x, z, rows * dep / 2 + 0.5); }
       B.stands++; return true;
