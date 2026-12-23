@@ -239,11 +239,57 @@
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'batangas link'; root.add(m);
   }
 
+  // The dry spell on the plateau (the grass mixed: green, with brown, dried patches): btDry tints a ground colour c at (x, z) by f (0..1: how
+  // much of it shows there); used by LK.colMod (the land), LK.verge (the mown verge inside the barriers) and the run-offs' patches of grass
+  let BT_P = null;   // (the builder's noise: API.NR, kept by LK.colMod at the start of each build)
+  function btDryF(x, z) { const P = BT_P; return Math.max(sstep(0.5, 0.58, P.n3(x * 1.4 + 260, z * 1.4 - 410)), 0.8 * sstep(0.56, 0.63, P.n4(x * 0.7 - 75, z * 0.7 + 190))); }
+  function btDry(x, z, c, f) {
+    const d = btDryF(x, z) * f; if (d <= 0) return c;
+    const L = (c[0] + c[1] + c[2]) / 3, v = 0.94 + 0.12 * BT_P.n4(x * 1.5 + 15, z * 1.5 - 620);
+    c[0] = lerp(c[0], L * 1.72 * v, d); c[1] = lerp(c[1], L * 0.98 * v, d); c[2] = lerp(c[2], L * 0.64 * v, d); return c;   // (the grass picture under it is green: the red up, the blue down)
+  }
+
+  // The run-offs: brown earth with patches of dry grass, no painted names (LK.gravel: the builder lays them in one plain colour on the sand
+  // picture, two points across, and paints nothing on them). Its quads are cut here across into cells of ~3 m, on the same surface (each
+  // edge by its own length: the neighbours' edges agree, no seams), and coloured point by point: the earth in lighter and darker patches,
+  // darker and bare along the kerb where the cars run wide, the grass in dry, straw-coloured patches (a few still green) further out
+  const BT_RO_CELL = 3.2, BT_RO_MAX = 7;
+  function btEarthCol(x, z, wd) {   // (wd: metres from the kerb)
+    const P = BT_P, a = P.n4(x * 0.9 + 40, z * 0.9 - 90), b = P.n3(x * 1.3 - 330, z * 1.3 + 70), k = (0.86 + 0.2 * a + 0.12 * (b - 0.5)) * lerp(0.86, 1, sstep(0.3, 2.4, wd));
+    const c = [0.64 * k, 0.47 * k, 0.37 * k];
+    const g = Math.max(sstep(0.53, 0.6, P.n4(x * 1.2 + 500, z * 1.2 + 20)), 0.7 * sstep(0.6, 0.67, P.n2(x * 1.5 - 140, z * 1.5 + 610))) * lerp(0.25, 1, sstep(0.8, 5, wd));
+    if (g > 0) { const gr = sstep(0.7, 0.85, P.n3(x * 2 + 222, z * 2 - 333)), v = 0.92 + 0.16 * a;   // (dry grass: straw; where it holds water still green)
+      c[0] = lerp(c[0], lerp(0.9, 0.52, gr) * v, g); c[1] = lerp(c[1], lerp(0.8, 0.64, gr) * v, g); c[2] = lerp(c[2], lerp(0.55, 0.36, gr) * v, g); }
+    return c;
+  }
+  function btRunoff(o, st) {
+    const { root, tex } = o, uv = (p) => [p[0] / 8, -p[2] / 8], eq = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 1e-6;
+    const cut = (p, q) => { const n = Math.max(1, Math.min(BT_RO_MAX, Math.ceil(Math.hypot(q[0] - p[0], q[2] - p[2]) / BT_RO_CELL))), r = [];
+      for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(p[0], q[0], t), z = lerp(p[2], q[2], t); r.push({ p: [x, lerp(p[1], q[1], t), z], c: btEarthCol(x, z, Math.hypot(x - p[0], z - p[2])), t }); } return r; };
+    for (const m of root.children) {
+      if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand) continue;
+      const g0 = m.geometry, A = g0.attributes.position, n = A.count; if (g0.index || n % 6) continue;
+      const V = (k) => [A.getX(k), A.getY(k), A.getZ(k)], gb = new GB(true);
+      const tri = (e, f, h) => { const ux = f.p[0] - e.p[0], uz = f.p[2] - e.p[2], vx = h.p[0] - e.p[0], vz = h.p[2] - e.p[2];   // (wound to face up)
+        if (uz * vx - ux * vz < 0) gb.tri(e.p, h.p, f.p, e.c, h.c, f.c, uv(e.p), uv(h.p), uv(f.p)); else gb.tri(e.p, f.p, h.p, e.c, f.c, h.c, uv(e.p), uv(f.p), uv(h.p)); };
+      for (let q = 0; q < n; q += 6) {   // (the builder's quad a b c d: a, d by the kerb, b, c by the barrier; two triangles, a b c and a c d, either may be turned over)
+        const a = V(q), v1 = V(q + 1), v2 = V(q + 2), v4 = V(q + 4), v5 = V(q + 5), c1 = eq(v1, v4) || eq(v1, v5), c = c1 ? v1 : v2, b = c1 ? v2 : v1, d = eq(v4, c) ? v5 : v4;
+        const E = cut(a, b), F = cut(d, c); let i = 0, j = 0;
+        while (i < E.length - 1 || j < F.length - 1) {   // (the strip between the two edges: the next point on the edge that is behind)
+          if (j >= F.length - 1 || (i < E.length - 1 && E[i + 1].t <= F[j + 1].t)) { tri(E[i], E[i + 1], F[j]); i++; } else { tri(E[i], F[j + 1], F[j]); j++; }
+        }
+        st.runoff++;
+      }
+      m.geometry = gb.geometry(); g0.dispose(); m.name = 'batangas run-off'; st.runoffV += gb.P.length / 3;
+    }
+  }
+
   // LK.extra: the service roads, the links, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
   // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
   // the cars drove through them) stands straight behind the barrier
   function btExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, far: 0, runoff: 0, runoffV: 0 };
+    btRunoff(o, st);   // (first: the dirt tracks below are on the sand picture too)
     btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st);
     btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st);
     btLink(o, st);
@@ -265,14 +311,17 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
+    batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
       pitBox: [-175, 30, 1], mow: 0.7,   // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
       pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [3, 5, 9, 12], recov: [0, 7, 12], photo: [0, 2, 7, 10, 12], jets: [PH[0], [0.97, 0.97, 0.97], PH[1]],   // (TV towers at the big corners, not at the second parts of the double corners)
-      colMod: (P) => {   // the plateau of Batangas in the wet tropics: the grass lush green, darker and lighter in patches, the sugar cane's yellow-green in the open fields away from the track, the red-brown earth bare in a few patches; the circuit's lawns by the track evenly green
+      // (the mown verge inside the barriers: dried in patches as the land, its stripes kept; the row's last point is half the land's colour already)
+      verge: (cols, pr, nb, i, side) => { const T = API.T; for (let k = 0; k <= nb + 1; k++) { const o = side * pr[k][0]; cols[k] = btDry(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, cols[k].slice(), k > nb ? 0.45 : 0.9); } },
+      colMod: (P) => {   // the plateau of Batangas in a dry spell: the grass mixed, green with brown, dried patches (by the track too), darker and lighter in patches, the sugar cane's yellow-green in the open fields away from the track, the red-brown earth bare in a few patches
+        BT_P = P;
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
@@ -282,6 +331,7 @@
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, cane * 0.8); c[1] = lerp(c[1], lerp(1.35, 1.45, q) * v, cane * 0.8); c[2] = lerp(c[2], lerp(0.7, 0.85, q) * v, cane * 0.8); }
           const red = sstep(0.72, 0.86, P.n1(x * 1.3 + 40, z * 1.3 - 510)) * fm * far * 0.6;   // (the red-brown earth bare in a few patches)
           if (red > 0) { c[0] = lerp(c[0], 1.7 * v, red); c[1] = lerp(c[1], 1.0 * v, red); c[2] = lerp(c[2], 0.85 * v, red); }
+          btDry(x, z, c, 0.9 * (1 - cane));
           if (sc > 0) { const t = sc * 0.4; c[0] = lerp(c[0], 0.9 * v, t); c[1] = lerp(c[1], 1.1 * v, t); c[2] = lerp(c[2], 0.75 * v, t); }
           if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.7 * v, t); c[1] = lerp(c[1], 1.22 * v, t); c[2] = lerp(c[2], 2.2 * v, t); }
         };
