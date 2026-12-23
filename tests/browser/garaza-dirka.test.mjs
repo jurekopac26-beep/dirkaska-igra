@@ -103,8 +103,8 @@ try {
   T.check('the game alone, the garage never opened: the heir has it all, no old id left, the rented car its heir', isOld(g6.g.ris) && g6.g.ris.deli.vzmeti === 16 && !('vortex' in g6.g) && g6.rent.id === 'merjasec' && g6.cars.includes('ris'), JSON.stringify(g6));
   await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'ris'); });
   await startTrack(page, 'jezero');
-  const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, dents: P.dents.length }; });
-  T.check('its race: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.dents >= 1, JSON.stringify(r6));
+  const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, w: Core.wreckOf(P) }; });   // (not P.dents: used up as they are drawn)
+  T.check('its race: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));
   // no retired car: the career as it was, to the letter
   const plain = career(['kaze', 'ris'], { ris: own, kaze: old() }, { rent: { id: 'merjasec' } });
   T.check('a career with no retired car: passed through unchanged', await page.evaluate((c) => { const s = JSON.stringify(c); Core.heirGarage(c); return JSON.stringify(c) === s; }, plain));
