@@ -44,7 +44,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // a bar, on the roof's front edge, in a pod on the blade under the lamps)
       aero: { xf: 1.49, xr: -1.48, w: 0.49, yf: 0.25, yr: 0.26, sill: [-0.54, 0.68], ws: 0.645, ys: 0.2, exh: [-0.16, 0.042], archIn: 0 },
       hauba: { x0: 0.66, x1: 1.43, w: 0.46, bulge: 0.55, rel: true, cells: 4 },
-      zmigavci: { front: { x: 1.493, y: 0.47, z: 0.43, w: 0.075, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.72, y: 0.62, z: 0.647 },
+      zmigavci: { front: { x: 1.493, y: 0.47, z: 0.43, w: 0.075, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.72, y: 0.62, z: 0.647, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.5205, y: 0.33, z: 0.36, part: 'bumperR' } },
       relijske_luci: { bumper: [1.49, 0.44, 0.13], nose: [1.49, 0.52], intake: [1.554, 0.385, 0.5, 0.05], roof: [0.225, 0.5], pod: [1.5, 0.36, 0.5, 0.46],
         foot: 0.36, part: 'bumperF' },
