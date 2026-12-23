@@ -13,6 +13,19 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
 
+## Odgovori na karticah: trava, tribune, zid boksov (23. 12. 2026)
+
+Trije odgovori uporabnika na karticah (#1627). Vožnja, črta, širina ceste in črta trka so nespremenjene; spremeni se samo videz (`zvCards` v `js/world-zandvoort.js`).
+
+- **Prod brez vira → košena trava s progami** (odgovor 2): pet izletnih con, ki jih OSM nima kot prod ali pesek, je zdaj košena trava v 3 m širokih svetlih in temnih pasovih, v barvi roba ob progi: desno 758–944 m, desno 1.200–1.316 m, levo 1.370–1.468 m, desno 3.104–3.262 m, levo 3.645–3.918 m. Pri 3.645 m trava v 16 m preide v prod, ki ga OSM ima.
+- **Tribune brez vira ostanejo kot začasne tribune za dan dirke** (odgovor 1): levo 330–420 m, desno 790–860 m, levo 3.710–3.790 m. OSM jih nima; geometrija se ne spremeni.
+- **Zid boksov podaljšan do prvega ovinka** (odgovor 1): desno od izvoza iz boksov (~306 m) do 388 m (do tja ga ima OSM) betonski zid z žično mrežo na stebrih. Zid stoji na mestu sedanje ograje: njegovo lice je 6 cm za črto trka, črta trka (`T.br`) je ista. Med 255 in ~306 m je ustje izvoza iz boksov, tam ograje ni.
+- **Ostane enako pod kolesi:** na petih travnatih pasovih jedro še vedno računa prod (oprijem, prah), ker je to v skupni kodi (`js/core.js`); sprememba potrebuje odločitev.
+- **Meritev** (telefon, nizke podrobnosti): prej 200 klicev risanja in 399 tisoč oglišč, potem 201 in 401 tisoč (meja 300 in 900 tisoč).
+- **Ocena odsekov** (1–5): 255–388 m zid boksov 4; 758–944 m 4; 1.200–1.316 m 4; 1.370–1.468 m 4; 3.104–3.262 m 4; 3.645–3.918 m 4. Tribune 330–420 m, 790–860 m in 3.710–3.790 m 3: videz je enak stalni tribuni, cevnega odra za začasno tribuno še ni (potrebuje izbiro videza).
+- **Še odprto (neznano ali potrebuje odločitev):** pravi obrisi proda po OSM in robniki (skupna koda); videz treh podhodov (neznano); gumeni zidovi iz popisa (prejšnji pregled OSM je našel samo dva odseka, treba preveriti); hišice sodnikov pri 1.043 m, 2.020 m, 2.248 m in 4.105 m; beli zid pri 1.305 m na kraku stare proge.
+- **Slike zdaj in potem:** 360 m: [prej](../slike/zandvoort-kartice/pred-360m.webp), [potem](../slike/zandvoort-kartice/po-360m.webp); 850 m: [prej](../slike/zandvoort-kartice/pred-850m.webp), [potem](../slike/zandvoort-kartice/po-850m.webp); 1.260 m: [prej](../slike/zandvoort-kartice/pred-1260m.webp), [potem](../slike/zandvoort-kartice/po-1260m.webp); 3.760 m: [prej](../slike/zandvoort-kartice/pred-3760m.webp), [potem](../slike/zandvoort-kartice/po-3760m.webp).
+
 ## Stavbe, tribuna in gumeni zid po OSM (22. 12. 2026)
 
 Primerjava proge z OpenStreetMap (glavni API, 22. 12. 2026). Vožnja, črta, širina ceste in ograje so nespremenjene; spremeni se samo videz.

@@ -246,12 +246,70 @@
 
   // LK.extra: the ponds, the dunes' grass and bushes, the buildings by the circuit (OSM outlines as boxes: red-brown brick, white render, grey
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
+  /* ---- the user's answers on the cards (#1627, 23. 12. 2026), the look only: the driving, the barriers' line and the surface under the
+     wheels stay Core's ----
+     ZV_MOWN: the builder's sand run-offs that no source has as gravel (OSM has no gravel, sand or run-off outline there): mown grass in
+       stripes along the track over the builder's sand, from the kerb (or the edge) to just before the barrier: [from m, to m, side];
+     ZV_PITWALL: the concrete wall of the pits with its mesh fence carried on along the inside of the first corner (OSM: the wall to
+       388 m), on the barrier's own line (Core's T.br as it is: the rail that stands there is inside it), where the builder has a rail. */
+  const ZV_MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]];
+  const ZV_PITWALL = [255, 388, 1];
+  function zvCards({ root, tex, scen, out }, st) {
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, bankY = T.bank && API.nrBankY ? API.nrBankY : () => 0;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + bankY(i, o), T.pz[i] + T.nz[i] * o];
+    const kerb = (i, side) => !!(T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70));   // (the builder's rule: the inside of every bend, the outside of the tighter ones)
+    // the mown grass: 3 m bands, light and dark in turn (the verge's own colours and picture), 1.7 cm over the builder's sand
+    const g = new GB(true), VG = [0.9, 0.99, 0.86], MOW = 0.7, VD = [VG[0] * (1 - 0.22 * MOW), VG[1] * (1 - 0.15 * MOW), VG[2] * (1 - 0.18 * MOW)], Y = 0.045, FADE = 8, uv = (p) => [p[0] / 14, -p[2] / 14];
+    for (const [a, b, side] of ZV_MOWN) {
+      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, i0 = Math.round(a / ds), i1 = Math.round(b / ds), cut = !!flag[(i0 - 1 + N) % N];   // (cut: the sand goes on before it, the grass comes in aslant over FADE samples)
+      const edge = (k) => { const i = ((k % N) + N) % N, f = flag[i] ? 1 : 0, inn = w + (kerb(i, side) ? T.curbW : 0.05), o = inn + 0.1 + (bar[i] - 0.7 - inn - 0.1) * f + 0.06 * f;
+        return [cut ? o + (inn - o) * clamp((k - i0) / FADE, 0, 1) : inn, o, i]; };
+      for (let k = i0; k < i1; k++) {
+        const [nA, oA, i] = edge(k), [nB, oB, j] = edge(k + 1); if (!flag[i] && !flag[j]) continue;
+        for (let m = 0; m < 9; m++) {
+          const e0 = m ? w + 1.2 + m * 3 : 0, e1 = m < 8 ? w + 1.2 + (m + 1) * 3 : 99, a0 = clamp(e0, nA, oA), a1 = clamp(e1, nA, oA), b0 = clamp(e0, nB, oB), b1 = clamp(e1, nB, oB);
+          if (a1 - a0 < 0.01 && b1 - b0 < 0.01) continue;
+          const c = m % 2 ? VD : VG, P = [Pt(i, side * a0, Y), Pt(i, side * a1, Y), Pt(j, side * b1, Y), Pt(j, side * b0, Y)];
+          g.quadUp(P[0], P[1], P[2], P[3], [c, c, c, c], P.map(uv)); st.mown++;
+        }
+      }
+    }
+    if (!g.empty) { const gt = API.nrGrassTex ? API.nrGrassTex(tex.grass.anisotropy) : tex.grass; if (gt !== tex.grass && out.ownTex) out.ownTex.push(gt);   // (the verge's own grass picture: the builder's is its own, not handed on)
+      const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: gt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      m.name = 'zv-mown'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    // the pits' wall carried on: a concrete wall round the rail (its face 6 cm behind the barrier's line), the mesh fence on posts behind it
+    const [wa, wb, ws] = ZV_PITWALL, bar = ws > 0 ? T.br : T.bl, bk0 = out.barKind, on = new Uint8Array(N), fg = new GB(true);
+    const CONC = [0.76, 0.76, 0.74], CONCD = [0.62, 0.62, 0.6], TOP = [0.88, 0.88, 0.86], H = 1.1, F0 = 0.06, F1 = 0.5;
+    if (bk0) for (let k = Math.round(wa / ds); k <= Math.round(wb / ds); k++) { const i = ((k % N) + N) % N; if (bk0(i, ws) === 0) on[i] = 1; }
+    let acc = 0;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N; if (!on[i]) continue;
+      if (!on[(i - 1 + N) % N] || !on[j]) {   // an end: closed
+        const e = (f, y) => Pt(i, ws * (bar[i] + f), y), n = on[j] ? j : (i - 1 + N) % N;
+        scen.get(T.px[i], T.pz[i]).quadO(e(F0, -0.4), e(F1, -0.4), e(F1, H), e(F0, H), CONCD, Pt(n, ws * (bar[n] + 0.28), 0.3)); }
+      if (!on[j]) continue;
+      const o = (ii, e) => ws * (bar[ii] + e), ins = Pt(i, o(i, 0.28), 0.3), gb = scen.get(ins[0], ins[2]);
+      gb.quadO(Pt(i, o(i, F0), -0.4), Pt(j, o(j, F0), -0.4), Pt(j, o(j, F0), H), Pt(i, o(i, F0), H), CONC, ins);   // the face to the road
+      gb.quadO(Pt(i, o(i, F1), -0.4), Pt(j, o(j, F1), -0.4), Pt(j, o(j, F1), H), Pt(i, o(i, F1), H), CONCD, ins);   // its back
+      gb.quadO(Pt(i, o(i, F0), H), Pt(j, o(j, F0), H), Pt(j, o(j, F1), H), Pt(i, o(i, F1), H), TOP, ins);   // its top
+      const Q = (ii, y) => Pt(ii, o(ii, 0.55), y), u0 = acc / 2.5, u1 = (acc + ds) / 2.5, fi = Q(i, 1); fi[0] += T.nx[i] * ws * 3; fi[2] += T.nz[i] * ws * 3;
+      fg.quadO(Q(i, 1.0), Q(j, 1.0), Q(j, 4.2), Q(i, 4.2), [1, 1, 1], fi, [[u0, 0], [u1, 0], [u1, 1.3], [u0, 1.3]]);
+      if (i % 3 === 0 || !on[(i - 1 + N) % N]) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 4.45, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
+      acc += ds; st.pitWall += ds;
+    }
+    if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }));
+      m.name = 'zv-pitwall-fence'; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    if (bk0 && st.pitWall) out.barKind = (i, side) => (side === ws && on[i] ? 1 : bk0(i, side));   // (Render: a knock breaks grit off it as off a concrete wall)
+    st.pitWall = Math.round(st.pitWall);
+  }
+
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0, mown: 0, pitWall: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
     tu.addTo(root, false);
+    zvCards(o, st);   // (before the bins are made anew: the wall's parts are in them)
     zvRebin(o.scen);
     const b6 = sk.bld || [], WALL = [[0.56, 0.28, 0.2], [0.92, 0.91, 0.87], [0.48, 0.24, 0.18], [0.72, 0.73, 0.74]], ROOF = [[0.18, 0.18, 0.2], [0.62, 0.3, 0.16], [0.36, 0.37, 0.4]];
     for (let k = 0; k < b6.length; k += 6) {
