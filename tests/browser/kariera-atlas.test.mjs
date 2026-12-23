@@ -48,7 +48,7 @@ try {
   const ST = ['club', 'national', 'elite', 'atlascup'];
 
   // 1.–3. a new career
-  await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: U }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } });
+  await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: U }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } });
   const a = await open();
   T.check('a new career: the map opens (MenuAtlas, not the old valley)', a.ok !== false && a.atlas, JSON.stringify({ ok: a.ok, atlas: a.atlas, err: a.err }));
   T.check('a picture drawn (frames, draw calls, vertices)', a.R && a.R.frames >= 1 && a.R.calls >= 1 && a.R.verts > 1000, JSON.stringify(a.R));
@@ -103,7 +103,7 @@ try {
 
   // 3. the stars of stage 2's threshold (three stage 1 events won: 3 ★ each)
   const ids = await page.evaluate(() => window.__game.kariera().atlas.stopnje[0].dogodki.filter(e => e.vrsta !== 'razred').slice(0, 3).map(e => e.id));
-  await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: U }, pot: { stopnja: 1, pokali: Object.fromEntries(ids.map(id => [id, 1])), cilji: {}, prve: [], km: {} } });
+  await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: U }, pot: { stopnja: 1, pokali: Object.fromEntries(ids.map(id => [id, 1])), cilji: {}, prve: [], km: {} } });
   const b = await open();
   T.check('9 ★: CLUB open (its stars, no lock), NATIONAL, ELITE, ATLAS CUP still locked', b.atlas && !capOf(b, 'club').lk && /★ \d+\/\d+/.test(capOf(b, 'club').sub) && ST.slice(1).every(id => capOf(b, id).lk),
     ST.map(id => id + ':' + capOf(b, id).lk + ':' + capOf(b, id).sub).join(' | '));
