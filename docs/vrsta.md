@@ -37,7 +37,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravki `main` in vožnje | biketraveler | `popravek*/…` | #1394 | Ready (22. 12.). |
 | Popravki `main` in vožnje | jure.kopac26 | `popravek*/…` | #1342, #2064, #2087, #2109, #2113 | Ready 0, osnutkov 5 (22. 12.). |
 | Popravki `main` in vožnje | partyslo | `popravek*/…` | #1786, #2072, #2100, #2107, #2114 | Ready 1, osnutkov 4 (22. 12.). |
-| Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2115, #2116, #2117, #2118, #2119, #2120, #2121, #2122, #2124, #2129, #2132, #2133, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156 | Ready 1, osnutkov 19 (22. 12.). |
+| Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2115, #2116, #2117, #2118, #2119, #2120, #2121, #2122, #2124, #2129, #2132, #2133, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156, #2189 (Bâlea, po #2121) | Ready 1, osnutkov 20 (23. 12.). |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2123, #2126, #2127, #2128, #2130, #2131, #2137, #2141, #2143, #2144, #2145, #2149 | Ready 1, osnutkov 11 (22. 12.). |
 | Sosnová: podvojene table razdalj 300/200/100 (popis #1627) | jure.kopac26 | `popravek/skupne-table-2312` | #2154 | Osnutek (23. 12.): čaka pregled in golden. |
 | Kildare, Irska: odgovori 23. 12. in drugi krog po popisu (vsebuje #1433) | partyslo | `dodelava/kildare-odgovori` | #2125 | Osnutek (23. 12.): v popravku po pregledu. |
