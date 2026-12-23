@@ -14,10 +14,14 @@
       štela. Zdaj: nad naklonom K.s0 se normala zvezno zasuka v pravo normalo lomljenke (cela pri K.s1); pod K.s0 natanko kot doslej.
 
    Številke: odziv (odboj, drgnjenje, zmečkanje) je jedrov (KC.wall, wallR), tu ni nobene nove. K.s0 in K.s1 sta OCENA (nagib 19 in 35
-   stopinj glede na cesto: položni prehodi robov, ki jih tekmeci vozijo ob ograji, ostanejo prečni). */
+   stopinj glede na cesto: položni prehodi robov, ki jih tekmeci vozijo ob ograji, ostanejo prečni).
+   K.glob: B velja samo za ZAČETEK dotika. Poševni odriv pride do črte le znotraj enega odseka lomljenke (Track.ds); vogal, ki je že
+   več kot K.glob globoko (avto postavljen v ograjo, nezveznost poizvedbe na notranji strani ostrega ovinka), bi vzdolž proge odrinilo v
+   sosednji odsek, kjer črta teče drugje (Kildare, desno 496 do 500 m v obratni smeri: skok 3,3 m je zrasel na 5,3 m). Tak vogal ostane pri
+   prečnem odrivu kot doslej. 1 m je več, kot vogal v enem koraku zapelje v ograjo (0,37 m pri 160 km/h, 0,81 m pri 350 km/h). */
 var TRKI_CELO = (function () {
   'use strict';
-  var K = { s0: 0.35, s1: 0.7, doseg: 9 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta)
+  var K = { s0: 0.35, s1: 0.7, doseg: 9, glob: 1 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta; glob: do koliko m globoko je dotik še začetek dotika)
   var NOS = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   function sstep(a, b, x) { var t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
@@ -72,6 +76,7 @@ var TRKI_CELO = (function () {
   function strmina(c, trk, k, q, wx, wz, pen, nx, nz, out) {
     var rt = q.d > 0; if (Math.abs((rt ? q.d - q.br : -q.bl - q.d) - pen) > 1e-9) return 0;   // (meja tega vogala je črta ograje sama, ne boksi ali kaj drugega)
     var sg = rt ? -1 : 1; if (nx !== sg * q.nx || nz !== sg * q.nz) return 0;
+    if (pen > K.glob) return 0;   // (avto je že globoko v ograji: to ni začetek dotika, poševni odriv tam ne velja)
     var B = rt ? trk.br : trk.bl, a = q.a, b = (a + 1) % trk.N; if (!B || trk.open && b === 0) return 0;
     var kk = (B[b] - B[a]) / trk.ds, ke = kk * sstep(K.s0, K.s1, Math.abs(kk)); if (!ke) return 0;
     var l = Math.sqrt(1 + ke * ke);
