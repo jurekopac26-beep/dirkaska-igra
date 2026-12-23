@@ -60,8 +60,8 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Medeu, Kazahstan | `medeu` | odprta cesta | 5,0 km | 400 | 55 % | 2 | +297 m |
 | Marrakesh, Maroko | `marrakesh` | krog | 3,0 km | 392 | 64 % | 1 | 10 m razpona |
 | Livorno, Italija | `livorno` | krog | 19,1 km | 372 | 61 % | 9 | 285 m razpona |
+| Vaoala, Samoa | `vaoala` | odprta cesta | 3,3 km | 368 | 49 % | 0 | +286 m |
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
-| Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
 | Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |

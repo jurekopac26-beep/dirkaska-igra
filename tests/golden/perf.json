@@ -441,11 +441,11 @@
   "jsMs": 1.43
  },
  "vaoala": {
-  "calls": 148,
-  "maxCalls": 156,
-  "kverts": 359,
-  "maxKverts": 491,
-  "jsMs": 1.06
+  "calls": 142,
+  "maxCalls": 147,
+  "kverts": 324,
+  "maxKverts": 460,
+  "jsMs": 1.69
  },
  "krasnahorka": {
   "calls": 128,
