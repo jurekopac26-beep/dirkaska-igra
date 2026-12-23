@@ -17,9 +17,10 @@
 // missing file is printed). When nothing is left: git add, git commit --no-edit (the merge commit; after a merge without conflicts the
 // stamps' change goes into it too).
 // Generated files are made again instead of merged by hand: README »Zasluge« (from docs/zasluge/*.md by tools/zasluge.mjs, after every
-// merge; a README.md conflict inside »Zasluge« is no conflict, and a line an older branch still put into README »Zasluge« goes into
-// docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same line: both kept; the same key changed
-// differently on both sides stays a conflict; a track's texts are in js/lang/<id>.js), the stamps by stamp.js as above.
+// merge; a README.md conflict inside »Zasluge« is no conflict, only the frozen tracks' block in it is merged as text; a line an older
+// branch still put into README »Zasluge« goes into docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same
+// line: both kept; the same key changed differently on both sides stays a conflict; a track's texts are in js/lang/<id>.js), the
+// stamps by stamp.js as above.
 // What is left is listed (file, line of each hunk) and the merge stays open: resolve it, then node tools/stamp.js --strip and --check,
 // git add, git commit --no-edit. Exit code: 0 merged (or already up to date), 1 conflicts left, 2 an error (e.g. uncommitted changes).
 import { spawnSync } from 'node:child_process';
@@ -312,22 +313,34 @@ if (unmerged0.some(f => PAGES.includes(f))) {
   resolved.push(...unmerged0.filter(f => PAGES.includes(f) && !still.includes(f)));
 }
 // README.md with docs/zasluge: the three sides without »Zasluge« merged again (git merge-file), then as any text; »Zasluge« is made
-// again after the merge (zasluge()), so a conflict there is none
-function readmeText() {
-  const side = (n) => { const t = show(':' + n, 'README.md') || ''; const i = zasCut(t); return i < 0 ? t : t.slice(0, i); };
+// again after the merge (zasluge()), so a conflict there is none. The frozen tracks' block of »Zasluge« is only in README.md (not in
+// docs/zasluge), so it is merged the same way by itself and put back; a side without the block (a branch from before it, or one that
+// lost it) takes the other side's: a credit never goes away silently
+function mergeText(o, b, t) {
   const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'spoji-'));
-  const f = (n) => { const p = path.join(tmp, n); fs.writeFileSync(p, side({ o: 2, b: 1, t: 3 }[n])); return p; };
-  const r = spawnSync('git', ['merge-file', '-p', '--diff3', '-L', 'HEAD', '-L', 'osnova', '-L', ref, f('o'), f('b'), f('t')], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  const f = (n, s) => { const p = path.join(tmp, n); fs.writeFileSync(p, s); return p; };
+  const r = spawnSync('git', ['merge-file', '-p', '--diff3', '-L', 'HEAD', '-L', 'osnova', '-L', ref, f('o', o), f('b', b), f('t', t)], { encoding: 'utf8', maxBuffer: 256 << 20 });
   fs.rmSync(tmp, { recursive: true, force: true });
-  return r.status < 0 || r.status == null ? null : r.stdout;
+  return r.status < 0 || r.status == null || r.status > 127 ? null : r.stdout;
+}
+function readmeMerge() {
+  const [b, o, t] = [1, 2, 3].map(n => show(':' + n, 'README.md') || '');
+  const above = (s) => { const i = zasCut(s); return i < 0 ? s : s.slice(0, i); };
+  const pre = mergeText(above(o), above(b), above(t));
+  const [fb, fo, ft] = [b, o, t].map(s => (ZAS.frozen ? ZAS.frozen(s) : ''));
+  const block = fo && ft ? mergeText(fo, fb, ft) : fo || ft;
+  if (pre === null || block === null) return null;
+  const r = resolveFile('README.md', pre), z = resolveFile('README.md', block);
+  const head = r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n' + (block ? '\n' : '');
+  const k = head.split('\n').length - 1;
+  return { text: head + z.text, left: [...r.left, ...z.left.map(l => l + k)] };
 }
 const order = (list) => list.filter(f => f !== 'README.md').concat(list.filter(f => f === 'README.md'));   // README after docs/zasluge
 for (const file of order(conflicts())) {
   if (file === 'README.md' && zasOn() && fs.existsSync(path.join(ROOT, file))) {
-    const pre = readmeText();
-    if (pre !== null) {
-      const r = resolveFile(file, pre), full = path.join(ROOT, file);
-      fs.writeFileSync(full, r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n');
+    const r = readmeMerge();
+    if (r !== null) {
+      fs.writeFileSync(path.join(ROOT, file), r.text);
       if (r.left.length) leftovers.push({ file, lines: r.left });
       else if (leftovers.some(l => l.file.startsWith('docs/zasluge/'))) leftovers.push({ file, why: 'po rešitvi docs/zasluge poženi node tools/zasluge.mjs' });
       else { git(['add', '--', file]); resolved.push(file); }
@@ -375,6 +388,7 @@ console.log(`Spoj ${ref} je odprt.` + (resolved.length ? ` Samodejno rešeno: ${
 console.log('Ostalo za ročno rešitev:');
 const plural = (k, one, two, few, many) => (k % 100 === 1 ? one : k % 100 === 2 ? two : k % 100 === 3 || k % 100 === 4 ? few : many);
 const GENERATED = [
+  [/^tests\/golden\/(sim|races|world)\.json$/, 'main ima golden po progah: node tools/golden-pretvori.js prenese spremembe veje v tests/golden/proge/'],
   [/^tests\/golden\//, 'referenco ustvari znova z orodji (npm run golden:update ali ožje)'],
   [/^js\/menu-data\.js$/, 'podatke menija ustvari znova z orodji, ki jih izdelajo (imenovana v komentarjih datoteke)'],
   [/^js\/routes\.js$/, 'ustvari znova z routes.py'],

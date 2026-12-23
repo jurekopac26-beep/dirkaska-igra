@@ -10,8 +10,8 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { TAU, box, caGround, clamp, cone, cyl, gable, ico, lerp, ouRod, rng, rpHash, vary, vrDist, vrFar, vrNear } = API;
-  let LOD, T;   // (World's, for the build under way)
+  const { TAU, box, caGround, clamp, cone, cyl, gable, ico, lerp, ouRod, rng, rpHash, sstep, vary, vrDist, vrFar, vrNear } = API;
+  let LOD, T, TEX = null;   // (World's, for the build under way; TEX: its textures, the water's)
   API.sync.push(() => { ({ LOD, T } = API); });
 
   /* ---- the look: the Ile Alatau in late summer: the Tian Shan spruce in dark columns on the shady slopes, meadows going gold on the sunny ones
@@ -28,10 +28,58 @@
     fans: [[0.12, 0.42, 0.72], [0.98, 0.82, 0.14], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.88, 0.88, 0.86], [0.7, 0.71, 0.72], [0.14, 0.14, 0.16], [0.18, 0.2, 0.3], [0.56, 0.12, 0.1], [0.4, 0.42, 0.44]],
     roofs: [[0.24, 0.42, 0.34], [0.55, 0.18, 0.14], [0.3, 0.33, 0.36], [0.2, 0.36, 0.52]],
-    sheep: 0, portal: 0,
+    sheep: 0, portal: 0, hotels: true,   // (hotels: a house the road would cut set back from it, not left out)
     // (the far slopes: the spruce forest up to ~2,600 m, the dwarf juniper above it, bare granite from ~3,000 m, the snow from ~3,500 m)
     far: { lo: [0.38, 0.45, 0.26], hi: [0.52, 0.5, 0.48], dw: [0.18, 0.28, 0.16], snow: 3500, tree: [2750, 2500], fc: [0.1, 0.18, 0.11], dwb: [2400, 2650, 3100, 2850], rk: [2900, 3300] },
   };
+
+  /* ---- the woods: which trees OpenStreetMap maps where (natural=wood with its leaf_type, natural=scrub; ODbL 1.0, 12/2026), on the land cover's
+     grid (def.lc: 16 m cells) out to 300 m from the road: 0 no type mapped, 1 conifers, 2 broadleaved, 3 mixed, 4 scrub; run-length coded, a
+     character value * 8 + length - 1 (7: more characters follow, each up to 63). The heights after the canopy height map (Meta/WRI: a median
+     of 5-8 m, the tallest tenth 7-18 m; the bank above the road at 600-800 m a median of 3 m), not the shared builder's 10-22 m.
+     LOOK.tree draws no random numbers of its own, so nothing else moves ---- */
+  const WOOD = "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";
+  let wood = null, nT = null;
+  const woodAt = (x, z) => { const L = T.def.lc, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : wood[j * L.nx + i]; };
+  function woodRead() {
+    const L = T.def.lc, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; wood = new Uint8Array(L.nx * L.nz);
+    for (let p = 0, k = 0; p < WOOD.length;) { const v = A.indexOf(WOOD[p++]); let n = (v & 7) + 1; if ((v & 7) === 7) { let e; do { e = A.indexOf(WOOD[p++]); n += e; } while (e === 63); } wood.fill(v >> 3, k, k + n); k += n; }
+  }
+  function leafGeo() {   // a broadleaved tree of the valley, height 1 (the species are not mapped): a slim trunk under a rounded crown of three clumps, its lowest down to a third
+    const b = new API.AB(), R = rng(4733), col = [0.19, 0.31, 0.13];
+    API.aTrunk(b, 0, -0.03, 0, 0.03, 0.5, 5, [0.42, 0.37, 0.31]);
+    for (const [x, y, z, r, sy] of [[0.02, 0.74, 0, 0.25, 1.0], [0.13, 0.53, 0.08, 0.22, 0.95], [-0.13, 0.5, -0.07, 0.22, 0.95]]) API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.15);
+    return b.geometry();
+  }
+  LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0 }; return [leafGeo()]; };
+  LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    if (inWater(x, z)) return null;   // (nothing grows in the water: WATER)
+    if (sp !== 0) return [sp, hgt, wid, col];
+    const w = woodAt(x, z), n = vrNear(x, z), s = n.i >= 0 ? n.i * T.ds : -1, u = r3 / 0.7, low = s > 600 && s < 800 && n.lat > 0 ? 0.5 : 1;   // (u: the forest's trees have r3 < 0.7)
+    if (w === 4) { nT.scrub++; const h = 1.8 + r4 * 2.4; return [own, h, h * (0.95 + r2 * 0.3), [0.8 + r2 * 0.16, 0.86 + u * 0.14, 0.8]]; }
+    if (w === 2 || (w === 3 && u < 0.5)) { nT.leaf++; const h = (4 + 6 * Math.pow(r4, 1.4)) * low; return [own, h, h * (0.85 + r2 * 0.25), [0.88 + r2 * 0.24, 0.92 + r4 * 0.14, 0.84 + u * 0.16]]; }
+    nT.spruce++; const h = (6 + 8 * Math.pow(r4, 1.6)) * low; return [0, h, h * (0.3 + r2 * 0.08), col];
+  };
+
+  /* ---- the green areas of the square and the junctions (OpenStreetMap: landuse=grass, natural=grassland): their outlines x,z,x,z... (game metres).
+     Only what lies outside the road's room is drawn (LOOK.extra): nothing on the asphalt ---- */
+  const GREEN = [
+    [86.8,77, 86.7,89.4, 85.6,99.8, 82.7,107, 79.6,111, 87.6,110.5, 96,113.4, 102.2,118.5, 100.2,111.3, 97.4,101.5, 95.6,94.5, 91.8,85.5],
+    [20.3,150.8, 61.9,108.5, 63.4,109.5, 22.1,152.2],
+    [72.7,71.6, 68.6,90, 67.5,104.8, 71.8,96.4, 74.5,86.9, 75.1,77.7],
+    [-161.7,-109.5, -162.8,-96.4, -165,-88.7, -170.6,-78, -159.2,-83.7, -145.3,-84.3, -133,-83.9],
+    [-140,-75.4, -158.3,-72.9, -169,-66.9, -175.2,-58.4, -169.2,-50.4, -158.8,-49.9, -162.6,-63.3, -151,-71.9, -139.7,-73.1],
+    [85,151.3, 74.1,148.3, 73.1,147.6, 68.1,144.1, 65.3,139.1, 62,144.3, 50.4,162.5, 51.6,165.7, 73.7,156.6],
+    [74.6,124.1, 71.3,130.6, 72.3,136.4, 76,142, 78.6,143.3, 79.7,139.6, 76.3,136, 74.7,132, 75.6,126.2],
+    [83.4,141, 88.9,139.9, 94.1,136.7, 94.8,130.5, 93.8,126.3, 91.1,122.8, 84.9,121.3, 80.7,121.6, 80.2,119.6, 86,118.8, 93.5,121.7, 98.9,127.8, 98.8,133.5, 97.6,138.1, 93.5,143.1, 89.4,143.8, 83.5,144.3],
+    [123.7,-7.8, 142.5,-14.2, 147.4,-18.7, 147.5,-25, 137.6,-38, 129.3,-43.7, 130.1,-30.6],
+    [458.8,1986.9, 430.3,1973, 444.2,1985.4],
+  ];
+
+  /* the running water by the road: [the line in def.streams (OpenStreetMap), half its width]: the Kishi Almaty by the square 8.5 m (its weirs there are mapped 17-23 m
+     wide); above the dam, and the side streams, no width is mapped: 4 m and 2 m are estimates. Left out: the culverts and tunnels (3, 8, 9, 19, 22), the intermittent stream (21, 24) */
+  const WATER = [[25, 8.5], [26, 8.5], [18, 8.5], [20, 8.5], [5, 2], [15, 2], [6, 1.5], [16, 1.5], [1, 1], [2, 1], [7, 1], [12, 1]];
+  const inWater = (x, z) => WATER.some(([k, hw]) => { const q = T.def.streams[k].p; for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], t = clamp(((x - q[j]) * dx + (z - q[j + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - q[j] - dx * t, z - q[j + 1] - dz * t) < hw + 0.8) return true; } return false; });
 
   /* ---- the ice rink: OpenStreetMap's parts of it (building:part, the way they are drawn in 3D): [height, min_height (m above the square in
      front of it), wall colour, top colour (RINK_COL), the outline x0,z0,x1,z1... (game metres), its holes]; the ice at 12 m (the deck round
@@ -97,6 +145,7 @@
   const ringOf = (a) => { const r = []; for (let i = 0; i + 1 < a.length; i += 2) r.push([a[i], a[i + 1]]); return r; };
   const area = (R) => { let s = 0; for (let i = 0, j = R.length - 1; i < R.length; j = i++) s += R[j][0] * R[i][1] - R[i][0] * R[j][1]; return s / 2; };
   const inPoly = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, zi] = R[i], [xj, zj] = R[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  let houses = [];   // (the shared builder's buildings, LOOK.pre: their plaster, LOOK.extra)
   const own = [], mon = [];   // (the build under way: the buildings of OWN found in def.bld, with what they are; the monuments where they stand)
 
   /* the outline R (a ring of [x, z]) as walls from y0 to y1, coloured from cb at the foot to ct at the top; win: bands of dark windows
@@ -124,12 +173,14 @@
      its room and the landmarks' (no trees, rocks or people there), and out of the generic buildings the ones drawn here ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
     const yB = ALT_B - P.D.base; own.length = 0;
+    houses = blds;
+    for (const b of blds) if (!(b.h > 0) && b.kind !== 1) b.h = 6;   // (no height mapped: two storeys, not the shared builder's three to six by chance)
     // (out of the map's buildings, the ones drawn here; one the shared rule left out for standing within the road's room (its barrier: the bus
     // stop's shelters, a pavilion on the dam's crest) moved out just beyond it, along the road's normal)
     const B = T.def.bld || [], near = (x, z) => { const n = vrNear(x, z); return n.i >= 0 ? n : null; };
     for (const o of OWN) {
       const q = B.find(b => Math.abs(b[0] - o[0]) < 1.5 && Math.abs(b[1] - o[1]) < 1.5); if (!q) continue;
-      const k = blds.findIndex(b => Math.abs(b.x - o[0]) < 1.5 && Math.abs(b.z - o[1]) < 1.5); if (k >= 0) blds.splice(k, 1);
+      const k = blds.findIndex(b => b.ang === q[4] && b.kind === q[6] && Math.hypot(b.x - o[0], b.z - o[1]) < 11); if (k >= 0) blds.splice(k, 1);   // (up to 10 m from its place: L.hotels)
       const b = { x: q[0], z: q[1], L: Math.min(q[2], 34), W: Math.min(q[3], 20), ang: q[4], h: q[5], kind: q[6], what: o[2] };
       if (b.what !== 'stadium') for (let it = 0; it < 3; it++) {
         const c = Math.cos(b.ang), s = Math.sin(b.ang); let need = 0, nn = null;
@@ -272,9 +323,40 @@
         }
       }
     }
+    // the houses' plaster light and neutral: the shared builder's ochre, peach and timber ones (blue to red under 0.8; its red roofs are under 0.42) made off-white
+    st.plaster = 0; for (const b of houses) { if (b.kind === 1) continue; const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), PV = g.P, CV = g.C;
+      for (let k = 0; k < PV.length; k += 3) { const dx = PV[k] - b.x, dz = PV[k + 2] - b.z; if (Math.abs(c * dx + s * dz) > b.L / 2 + 0.01 || Math.abs(c * dz - s * dx) > b.W / 2 + 0.01) continue;
+        const q = CV[k + 2] / CV[k]; if (!(q > 0.42 && q < 0.8)) continue; const v = (0.3 * CV[k] + 0.6 * CV[k + 1] + 0.1 * CV[k + 2]) * (q < 0.58 ? 1.95 : 1.18); CV[k] = v * 1.02; CV[k + 1] = v; CV[k + 2] = v * 0.93; st.plaster++; } }
+    // the green areas: each outline in triangles, split until their sides are under 3 m, on the ground; a triangle within the road's room left out
+    { st.green = 0; const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); }, M = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], Y = (p) => [p[0], caGround(p[0], p[1]) + 0.045, p[1]];
+      const split = (a, b, c) => { const ab = Math.hypot(a[0] - b[0], a[1] - b[1]), bc = Math.hypot(b[0] - c[0], b[1] - c[1]), ca = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.max(ab, bc, ca);
+        if (m > 3) { if (m === ab) { const p = M(a, b); split(a, p, c); split(p, b, c); } else if (m === bc) { const p = M(b, c); split(a, b, p); split(a, p, c); } else { const p = M(c, a); split(a, b, p); split(p, b, c); } return; }
+        if ([a, b, c].some((p) => past(p[0], p[1]) < 1.95)) return; const C = [a, b, c].map((p) => { const w = 0.9 + 0.2 * rpHash(Math.round(p[0] * 2), Math.round(p[1] * 2)); return [0.31 * w, 0.41 * w, 0.2 * w]; });
+        G3((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3).triUp(Y(a), Y(b), Y(c), C); st.green++; };
+      const G3 = (x, z) => scen.get(x, z);
+      for (const Q of GREEN) { const V = []; for (let j = 0; j < Q.length; j += 2) V.push(new THREE.Vector2(Q[j], Q[j + 1])); for (const f of THREE.ShapeUtils.triangulateShape(V, [])) split(...f.map((k) => [V[k].x, V[k].y])); } }
+    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room and within 260 m of it; the
+    // ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
+    if (T.def.streams && TEX && TEX.water) { const pos = [], col = [], uv = [], idx = []; st.water = 0;   // (the colours take the blue out of the lakes' texture: a grey-blue mountain stream)
+      const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); };
+      for (const [k, hw] of WATER) { const q = T.def.streams[k].p, pts = [], m = Math.max(2, Math.ceil(hw / 1.5)); let prev = -1;
+        for (let j = 0; j + 3 < q.length; j += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / 3)); for (let i = j ? 1 : 0; i <= n; i++) pts.push([q[j] + (q[j + 2] - q[j]) * i / n, q[j + 1] + (q[j + 3] - q[j + 1]) * i / n]); }
+        const rows = pts.map(([x, z], i) => { if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
+          const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
+          for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95) return null;
+          return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1)]; });   // (its last: whiter where it falls steeply)
+        const cut = (i) => { let d = 5; for (let j = 0; j < 5; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length && !rows[i + j])) { d = j; break; } return 0.12 + 0.88 * sstep(0, 5, d); };   // (narrowing out where it goes under the road)
+        rows.forEach((r, i) => { if (!r) { prev = -1; return; } const [x, z, nx, nz, f] = r, h = hw * cut(i), v0 = pos.length / 3;
+          for (let u = -m; u <= m; u++) { const ex = x + nx * h * u / m, ez = z + nz * h * u / m, w = Math.abs(u) === m ? 0.8 : 1; pos.push(ex, G(ex, ez) + 0.12, ez); col.push((0.75 + 0.5 * f) * w, (0.42 + 0.3 * f) * w, (0.34 + 0.22 * f) * w); uv.push(ex / 14, -ez / 14); }
+          if (prev >= 0) { for (let u = 0; u < 2 * m; u++) idx.push(prev + u, v0 + u + 1, prev + u + 1, prev + u, v0 + u, v0 + u + 1); st.water += 3; }
+          prev = v0; }); }
+      if (idx.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+        const w = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+        w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
+    st.trees = nT;
     if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; on: decision C)
     out.medeu = st;   // (what was built: the tests)
   };
 
-  World.ext.medeu = (scene, tex, opts) => API.buildPrelaz(scene, tex, opts, LOOK);
+  World.ext.medeu = (scene, tex, opts) => { TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
 })();
