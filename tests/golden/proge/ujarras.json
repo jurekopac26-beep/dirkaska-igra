@@ -1,39 +1,39 @@
 {
  "sim": {
   "ujarras/race/cs": {
-   "digest": "3aa2d7b1c55001475b2279f9",
-   "lead": 2085.8,
+   "digest": "a94a016f037b70fc02c12c93",
+   "lead": 2085.7,
    "car0": [
-    -1178.25,
-    -153.33
+    -1183.62,
+    -153.92
    ],
    "cover": {
-    "dmg": 0.07,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/demo/cs": {
-   "digest": "18c4ba3d427276cb24cadeae",
-   "lead": 2276.9,
+   "digest": "a4a3335e959dc73da5382060",
+   "lead": 2274.8,
    "car0": [
-    -1450.2,
-    -262.37
+    -1449.53,
+    -260.36
    ],
    "cover": {
     "dmg": 0,
-    "loose": 2,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/upg/cs": {
-   "digest": "5d1a3f150a83225b81580dff",
-   "lead": 2246.1,
+   "digest": "acfd9b83da47e21140ab493c",
+   "lead": 2242.7,
    "car0": [
-    -1268.83,
-    -130.33
+    -1154.8,
+    -179.83
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "ujarras/crash/cs": {
-   "digest": "135e760f80b6c8f56308239c",
-   "lead": 2088.2,
+   "digest": "fa5249e93bb212a2d7fd1323",
+   "lead": 2084.5,
    "car0": [
-    -1187.65,
-    -140.41
+    -1174.47,
+    -158.68
    ],
    "cover": {
-    "dmg": 0.42,
+    "dmg": 0.54,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/formula/cs": {
-   "digest": "29b23d1b3b1d9c75b3e7515e",
-   "lead": 2542.6,
+   "digest": "7b7e69bf69299e2b31577137",
+   "lead": 2541.3,
    "car0": [
-    -1469.84,
-    -340.86
+    -1460.74,
+    -287.27
    ],
    "cover": {
-    "dmg": 0.53,
-    "loose": 6,
+    "dmg": 1,
+    "loose": 9,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/lm/cs": {
-   "digest": "3e98b600cd42336446517742",
-   "lead": 2438.3,
+   "digest": "3ae8fabff57924c6fed351a2",
+   "lead": 2496.2,
    "car0": [
-    -1455.77,
-    -280.92
+    -1446.86,
+    -253.35
    ],
    "cover": {
-    "dmg": 0.38,
-    "loose": 5,
+    "dmg": 0.34,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/car/cs": {
-   "digest": "a7c29cd96641cd959202ceef",
-   "lead": 2078.7,
+   "digest": "e1878c60d231abb00e931cda",
+   "lead": 2077.7,
    "car0": [
-    -1021.11,
-    -177.53
+    -986.4,
+    -163.21
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,80 +103,80 @@
   "ujarras/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 95.71,
+   "winner": 95.65,
    "spins": 0,
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "5b8fa34880470cf1e58db42e"
+   "digest": "dce0a09b27e7c0b1fb7364af"
   },
   "ujarras/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 113.96,
+   "winner": 113.57,
    "spins": 0,
-   "walls": 7,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "9fbb30be0abd8aae6ca891dd"
+   "digest": "eb59ff428c909783a46a5864"
   },
   "ujarras/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 81.78,
+   "winner": 81.65,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "6485c50088e4bfea1f4ebd8b"
+   "digest": "9da214d2c620f156bd993dce"
   },
   "ujarras/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 83.12,
+   "winner": 83.83,
    "spins": 0,
-   "walls": 9,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "acb51ceeeb8377858466f2e1"
+   "digest": "f01a060dfaf4b2b5efcce6ab"
   },
   "ujarras/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 95.68,
-   "spins": 1,
-   "walls": 5,
+   "winner": 95.88,
+   "spins": 0,
+   "walls": 8,
    "rescues": 0,
    "nan": false,
-   "digest": "9b0f1f8b3b92c904bb214178"
+   "digest": "ec1cc984367a2849bbf79b82"
   }
  },
  "world": {
   "ujarras": {
-   "meshes": 719,
-   "verts": 1003457,
-   "instances": 9086,
+   "meshes": 762,
+   "verts": 1101175,
+   "instances": 8857,
    "props": 175,
-   "crowd": 74,
-   "world": "6d6597c4",
+   "crowd": 75,
+   "world": "af74e6b1",
    "propsHash": "f9fd6866",
-   "floor": "68e8710c/7728",
+   "floor": "9252c807/7728",
    "groups": {
-    "-:MeshLambertMaterial": "a234a056",
-    "-:MeshPhongMaterial": "c9d8f29",
+    "-:MeshLambertMaterial": "d72a6434",
+    "-:MeshPhongMaterial": "cf692931",
     "-:MeshBasicMaterial": "a21117e0",
     "irFar:MeshLambertMaterial": "948b90ab",
-    "rob:MeshLambertMaterial": "eb6670b4",
-    "roadside-ways:MeshLambertMaterial": "ff93f358",
+    "rob:MeshLambertMaterial": "ab640e71",
+    "roadside-ways:MeshLambertMaterial": "8ad7514d",
     "ujarras-zeleznica:MeshLambertMaterial": "c31ae118",
-    "crowd:MeshLambertMaterial": "50aa5068",
-    "flags:MeshLambertMaterial": "2d417dc9",
-    "ao:MeshBasicMaterial": "42d90a84",
-    "tyremarks:MeshBasicMaterial": "ca710e57",
-    "roadwear:MeshLambertMaterial": "402b984d",
-    "life:MeshLambertMaterial": "f6608339",
-    "lifeShadow:MeshBasicMaterial": "b3187f6",
-    "life:MeshBasicMaterial": "ff3076e2"
+    "crowd:MeshLambertMaterial": "bbb8ad0e",
+    "flags:MeshLambertMaterial": "9ea4ff0c",
+    "ao:MeshBasicMaterial": "ed3552bf",
+    "tyremarks:MeshBasicMaterial": "6b955693",
+    "roadwear:MeshLambertMaterial": "ebe7d7a5",
+    "life:MeshLambertMaterial": "1b50d47e",
+    "lifeShadow:MeshBasicMaterial": "fb5a0e31",
+    "life:MeshBasicMaterial": "e6a7eb89"
    }
   }
  }
