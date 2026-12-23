@@ -63,11 +63,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [1.962, 0.6, 0.12], r: [-1.962, 0.36, 0.3], tube: [1.82, null], partF: 'body', partR: 'body' },
       // (js/deli/streha.js) the louvres over the small rear window; on the roof between the cage's tubes (behind the front hoop, ahead of
       // the cross tube: back), a sunroof and a scoop no wider than the room between them (wr); the aerials beside them on the right: the
-      // rod, the stub behind the rally lamps' bar, the whip; the fins on the roof's middle ahead of the cross tube
+      // rod, the stub behind the rally lamps' bar, the whip; the fins beside the start number ahead of the cross tube
       zaluzije: { x0: -1.17, y0: 1.12, x1: -0.91, y1: 1.305, w: 0.16, part: 'body' },
       streha: { x0: -0.74, x1: 0.45, xf: 0.4, xr: -0.45, back: -0.74, wr: 0.28, part: 'body' },
       stresna_zajemalka: { x: 0.4, z: 0, back: -0.74, wr: 0.25, part: 'body' },
-      antena: { x: -0.3, z: 0.29, fin: [-0.7, 0], front: [0.18, 0.29], whip: 0.1, part: 'body' },
+      antena: { x: -0.3, z: 0.29, fin: [-0.7, -0.27], side: true, front: [0.18, 0.29], whip: 0.1, part: 'body' },
       // (js/deli/bok.js) the mirrors at the windscreen's foot, on the doors' front top corners: the place and the size of the paint-coloured
       // ones js/avti-realizem.js adds to this car (K.mirror(0.72, 1.03, +-0.71), 0.11 x 0.085 x 0.15; the look itself draws none); no parts
       // of their own: each in its door, it goes with it; the arm in to the cowl, z0); the doors inside their shut lines (the glass from the B-pillar to the A-pillar; the light

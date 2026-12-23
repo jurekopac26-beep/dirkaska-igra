@@ -70,10 +70,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 
       // (js/deli/streha.js) no sunroof and no roof scoop: the roof is short (0.56 m between the windscreen and the fastback's glass; the
       // windows are up to 0.6 m long, the sliding ones slide back onto the glass, the longest scoops are a metre long); the aerials on
-      // the roof (the rod by its right edge, the fins and the pucks on its middle, ahead of the louvres' blade; the stub and the whip
+      // the roof (the rod by its right edge, the fins and the pucks beside the start number, ahead of the louvres' blade; the stub and the whip
       // behind the rally lamps' bar), the louvres on the fastback's glass (its lower part, short of the roof's edge: their blade clear of
       // the whips), in the tailgate's part
-      antena: { x: -0.98, z: 0.6, fin: [-1.04, 0], front: [-0.66, 0.5], whip: -0.62 },
+      antena: { x: -0.98, z: 0.6, fin: [-1.04, -0.3], side: true, front: [-0.66, 0.5], whip: -0.62 },
       zaluzije: { x0: -1.76, y0: 0.9985, x1: -1.2, y1: 1.2266, w: 0.57, part: 'trunk' },
 
       // (js/deli/bok.js) the mirrors (the stock one's housing; the garage's 4 cm on, on a foot on the black sail), the doors (inside

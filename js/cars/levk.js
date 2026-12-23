@@ -57,9 +57,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       prtljaznik: { x: [-1.88, -0.93], w: 0.56, part: 'trunk' },
       vlecne_kljuke: { f: [1.871, 0.24, 0.36], r: [-1.952, 0.33, 0.2] },
       lovilci_blata: { x: [0.78, -1.685], z: [0.6, 0.8], y: [0.34, 0.09], sill: [-0.92, 0.75, 0.22, 0.82], part: 'body' },
-      // (js/deli/streha.js) the aerials on the boot lid (the rod on its right rear corner, the fins mid-deck ahead of a wing, the stub
+      // (js/deli/streha.js) the aerials on the boot lid (the rod on its right rear corner, the fins beside the start number ahead of a wing, the stub
       // and the whip behind the right hoop, outside the lid's edge: the whip's tip short of a wing)
-      antena: { x: -1.62, z: 0.6, fin: [-1.4, 0], front: [-1.02, 0.63], whip: -1.0, part: 'trunk' },
+      antena: { x: -1.62, z: 0.6, fin: [-1.4, -0.28], side: true, front: [-1.02, 0.63], whip: -1.0, part: 'trunk' },
       // (js/deli/bok.js) the stock mirrors on the sails, the doors inside their shut lines (their tops at the belt: the windows down, no
       // glass), the handles
       ogledala: { x: 0.8, y: 1.0, z: 0.875, w: 0.1, h: 0.1, d: 0.15, z0: 0.72 },

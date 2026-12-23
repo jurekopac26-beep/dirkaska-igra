@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the body); the louvres over the rear glass (its foot and top, a centimetre off it)
       streha: { x0: -1.12, x1: 0.18, xf: 0.14, xr: -0.98 },
       stresna_zajemalka: { x: 0.09, z: 0 },
-      antena: { x: -0.9, z: 0.36, fin: [-1.05, 0], front: [0.05, 0.45], whip: -0.35, part: 'body' },
+      antena: { x: -0.9, z: 0.36, fin: [-0.95, -0.29], side: true, front: [0.05, 0.45], whip: -0.35, part: 'body' },
       zaluzije: { x0: -1.772, y0: 1.02, x1: -1.45, y1: 1.37, w: 0.5 },
       // (js/deli/bok.js) the stock mirrors (their arms from 0.79), the doors inside their shut lines, the handles, the door glass from the
       // B-pillar's frame to the A-pillar's line (its top at the windscreen's: the glass ahead of it twists between two far sections)

@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/streha.js) the long roof between the windscreen's top and the rear glass, the louvres on that glass
       streha: { x0: -1.17, x1: 0.14, xf: 0.12, xr: -1.1 },
       stresna_zajemalka: { x: 0.1, z: 0, back: -1.12 },
-      antena: { x: -1.05, z: 0.45, fin: [-1.08, 0], front: [0.05, 0.48], whip: -0.5 },
+      antena: { x: -1.05, z: 0.45, fin: [-1.08, -0.31], side: true, front: [0.05, 0.48], whip: -0.5 },
       zaluzije: { x0: -1.9, y0: 1.037, x1: -1.25, y1: 1.3376, w: 0.58, part: 'body' },
       // (js/deli/bok.js) the mirrors, the front doors (up to the black B-pillar), the brakes, the nuts
       ogledala: { x: 0.82, y: 1.0, z: 1.0, w: 0.11, h: 0.085, d: 0.15 },

@@ -51,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/streha.js) the short flat roof between the windscreen's top and the fastback's glass, the louvres on that glass
       streha: { x0: -0.82, x1: 0.13, xf: 0.13, xr: -0.8, back: -0.85, wr: 0.55 },
       stresna_zajemalka: { x: 0.09, z: 0, back: -0.79 },
-      antena: { x: -0.75, z: 0.5, fin: [-0.72, 0], front: [0.05, 0.48], whip: -0.35 },
+      antena: { x: -0.75, z: 0.5, fin: [-0.72, -0.34], side: true, front: [0.05, 0.48], whip: -0.35 },
       zaluzije: { x0: -1.76, y0: 0.9925, x1: -1.0, y1: 1.1825, w: 0.55, part: 'body' },
       // (js/deli/bok.js) the mirrors, the doors (as drawn, hinged behind the gills), the calipers, the nuts
       ogledala: { x: 0.7, y: 0.92, z: 0.99, w: 0.11, h: 0.085, d: 0.15 },

@@ -55,7 +55,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [0.66, -1.93], z: [0.62, 0.86], y: [0.34, 0.08], sill: [-1.1, 0.6, 0.37, 0.905], part: 'body' },
       // (js/deli/streha.js) the short roof between the windscreen's top and the tailgate's glass; the louvres on that glass
       streha: { x0: -1.12, x1: 0.05, xf: 0.03, xr: -0.98 }, stresna_zajemalka: { x: 0.0, z: 0, back: -1.16 },
-      antena: { x: -0.9, z: 0.4, fin: [-1.06, 0], front: [-0.06, 0.46], whip: -0.4, part: 'body' },
+      antena: { x: -0.9, z: 0.4, fin: [-1.06, -0.36], side: true, front: [-0.06, 0.46], whip: -0.4, part: 'body' },
       zaluzije: { x0: -1.72, y0: 1.148, x1: -1.26, y1: 1.304, w: 0.56, part: 'trunk' },
       // (js/deli/bok.js) the mirrors, the doors (inside their shut lines), the brakes, the nuts (five: the rims' five spokes)
       ogledala: { x: 0.62, y: 0.95, z: 0.91, w: 0.11, h: 0.085, d: 0.14, fwd: 0.08, up: 0.02, z0: 0.86 },

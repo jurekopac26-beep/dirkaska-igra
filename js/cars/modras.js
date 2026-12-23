@@ -69,11 +69,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [0.96, -1.66], z: [0.62, 0.9], y: [0.33, 0.07], sill: [-0.84, 0.94, 0.15, 0.88], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
 
       // (js/deli/streha.js) the sunroof and the scoop on the short roof (between the rear window's top and the windscreen's), the aerials on
-      // it (the rod by its right edge, the fins at its rear middle, the stub and the whip behind the rally lamps' bar), the louvres on the
+      // it (the rod by its right edge, the fins beside the start number, the stub and the whip behind the rally lamps' bar), the louvres on the
       // glass engine cover (between its frames), in the cover's part
       streha: { x0: -0.62, x1: -0.22, xf: -0.25, xr: -0.52, back: -0.64, part: 'body' },
       stresna_zajemalka: { x: -0.16, z: 0, back: -0.64, part: 'body' },
-      antena: { x: -0.45, z: 0.45, fin: [-0.62, 0], front: [-0.27, 0.45], whip: -0.4, part: 'body' },
+      antena: { x: -0.45, z: 0.45, fin: [-0.62, -0.28], side: true, front: [-0.27, 0.45], whip: -0.4, part: 'body' },
       zaluzije: { x0: -1.72, y0: 0.975, x1: -0.84, y1: 0.975, w: 0.5, part: 'trunk' },
 
       // (js/deli/bok.js) the mirrors (the stock ones' places), the doors (inside their shut lines, the sill to the belt; the handle; the glass
