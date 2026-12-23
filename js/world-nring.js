@@ -56,6 +56,23 @@
       for (let d = a; d <= b; d += 4) { const i = T.idx(sAt(d)); for (const o of [0, 46]) { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } }
       P.pad = (x, z, h) => { if (x < x0 || x > x1 || z < z0 || z > z1) return h; const n = nrNear(x, z); if (n.i < 0 || n.lat <= 0) return h; const d = dZ(n.i); if (d < a || d > b) return h;
         const e = bxRob(d) + 11.5, k = sstep(e + 14, e, n.lat) * sstep(a, a + 20, d) * sstep(b, b - 20, d); return lerp(h, n.hn - 0.3, k); }; }
+    /* the closed roads that leave the lap through an opening in the guardrail (def.odcepi: Track.stubs; asphalt that ends at a rail of its own): the ground
+       levelled under them (P.pad, a terrain cell past their edge, then back to the land), nothing growing on them (naKraku) */
+    const KR = def.odcepi ? (T.stubs || []).map(S => { const F = {}, y = [], n = Math.ceil(S.L); for (let t = 0; t <= n; t++) { const p = T.stubPt(S.k, t, F); y.push(T.yAt(T.queryLook(p.x, p.z, T.stubHint(S.k, t), {}))); }
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let t = 0; t <= n; t++) { const p = T.stubPt(S.k, t, F); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      return { S, y, x0, x1, z0, z1 }; }) : [];
+    const kDist = (K, x, z) => {   // metres past the edge of road K's rail line at (x, z) (below 0 on it), its level there in kDist.y; 1e9 far away
+      if (x < K.x0 - 30 || x > K.x1 + 30 || z < K.z0 - 30 || z > K.z1 + 30) return 1e9;
+      const S = K.S, F = {}; let bd = 1e9, bt = 0; for (let t = 0; t < K.y.length; t += 1) { const p = T.stubPt(S.k, t, F), e = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z); if (e < bd) { bd = e; bt = t; } }
+      kDist.y = K.y[bt]; const p = T.stubPt(S.k, bt, F), u = (x - p.x) * -p.tz + (z - p.z) * p.tx; return Math.sqrt(bd) - T.stubHw(S, bt, u >= 0 ? 1 : -1) - S.lim; };
+    const kLat = (S, x, z) => {   // the road beside closed road S at (x, z): [station, metres to its side] (Track.query holds to the mouth out there)
+      let bd = 1e9, b = S.i0; for (let i = S.i0 - 60; i <= S.i0 + 60; i++) { const e = (x - T.px[i]) * (x - T.px[i]) + (z - T.pz[i]) * (z - T.pz[i]); if (e < bd) { bd = e; b = i; } }
+      const dx = x - T.px[b], dz = z - T.pz[b]; return [b + clamp((dx * T.tx[b] + dz * T.tz[b]) / ds, -0.5, 0.5), S.side * (dx * T.nx[b] + dz * T.nz[b])]; };
+    const naKraku = (x, z, m) => { for (const K of KR) { const e = kDist(K, x, z); if (e < m) return true; if (e < 30) { const [f, o] = kLat(K.S, x, z), i = Math.round(f), si = K.S.side > 0 ? 1 : 0; if (T.gap[si][i] && o > 0 && o < (si ? T.br : T.bl)[i] && e < 6) return true; } } return false; };
+    if (KR.length) { const p0 = P.pad; P.pad = (x, z, h) => { if (p0) h = p0(x, z, h);
+      for (const K of KR) { const e = kDist(K, x, z); if (e > 20) continue; const y = kDist.y, n = nrNear(x, z), si = n.lat > 0 ? T.br : T.bl; if (n.i >= 0 && n.lat * K.S.side <= 0) continue;
+        h = lerp(h, y - 0.3, sstep(20, 7, e) * (n.i < 0 ? 1 : sstep(si[n.i] - 1, si[n.i] + 4, Math.abs(n.lat)))); }
+      return h; }; }
     const nameD = (n) => { const f = T.names.find(q => q.n === n); return f ? f.d : null; };
 
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
@@ -79,6 +96,7 @@
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (bowl(i) && side === T.bankSide[i]) continue; if (inside || Math.abs(k) > 1 / 55) kerb[side > 0 ? 1 : 0][i] = 1; } }
+    for (const { S } of KR) { const si = S.side > 0 ? 1 : 0, K = kerb[si]; for (let i = S.i0 - 60; i < S.i0 + 60; i++) if (T.gap[si][i] && !K[i] && K[i + 1]) { K[i + 1] = K[i + 2] = 0; i += 2; } }   // (a kerb that begins in a closed road's mouth: past the corner of its asphalt)
     const CH = 128, offs = (i) => { const h = T.wAt(i); return [-h, -h * 2 / 3, -h / 3, 0, h / 3, h * 2 / 3, h]; }, tileL = 8;   // (the road's width changes along the lap: def.widths, T.wAt)
     // asphalt tone: resurfaced sections of 120-260 m (seams across the road), the rubbered racing line, darker still in the braking zones of the slower corners
     const secT = new Float32Array(N), brk = new Float32Array(N);
@@ -86,7 +104,8 @@
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
     const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.8 - (0.15 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > T.wAt(i) * 0.92) k -= 0.03;
       return [k, k, k * 1.02]; };
-    const vergeRow = (i, side) => { const w = T.wAt(i);   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
+    const SB = KR.length ? API.stubGeo({ gCol: nrGCol, paveC: [0.74, 0.74, 0.755], shC: [0.96, 1.0, 0.9], line: 'none' }) : null;   // (the closed roads' own strips: js/world-vrsic.js)
+    const vergeRow = (i, side) => { const w = T.wAt(i), ms = SB && API.stubVerge(SB, i, side, w, side > 0 ? T.br[i] : T.bl[i]); if (ms) return ms;   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
       const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i] + nrBankY(i, side * w), lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
@@ -100,7 +119,7 @@
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.8 * secT[i] - 0.03, drzava: 'Nemčija' }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
-    const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (on a side road or within m of its edge + 1.8 m)
+    const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return naKraku(x, z, m + 1.2); };   // (on a side road or within m of its edge + 1.8 m)
     if (SC) { out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; }
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = new RB(), gk = new RB(true);
@@ -114,7 +133,7 @@
         for (const side of [-1, 1]) {
           const si = side > 0 ? 1 : 0;
           if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
-            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], v = ii * ds / 2;
+            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, T.gap && T.gap[si][i] ? 0.075 : 0.03]], v = ii * ds / 2;   // (level with a closed road's asphalt in its mouth)
             const sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], v]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;
@@ -156,9 +175,27 @@
       return gr.row(p, c);
     };
     yield;
+    // the rail along both sides of a closed road and across its end (on its own barrier line, Track.stubHw + lim), and where it meets the road's rail: that one ends there (krR)
+    const krR = [], krTek = (run, side) => {   // a run of the road's rail, cut at the closed roads' mouths
+      let L = [run]; for (const [a, b, sd] of krR) if (sd === side) { const o = []; for (const r of L) { if (r[r.length - 1] <= a || r[0] >= b) { o.push(r); continue; }
+        const p = r.filter(f => f < a - 0.05), q = r.filter(f => f > b + 0.05); if (p.length) { p.push(a); p.z0 = r.z0; p.z1 = true; o.push(p); } if (q.length) { q.unshift(b); q.z0 = true; q.z1 = r.z1; o.push(q); } } L = o; }
+      return L; };
+    for (const { S } of KR) { const gk = new RB(), F = {}, Q = {}, C = [];
+      for (const sg of [-1, 1]) { const A = []; let hit = null;
+        const at = (t) => { const p = T.stubPt(S.k, t, F), u = sg * (T.stubHw(S, t, sg) + S.lim + 0.12), x = p.x - p.tz * u, z = p.z + p.tx * u, q = T.queryLook(x, z, T.stubHint(S.k, t), Q), [f, o] = kLat(S, x, z); return { x, z, y: T.yAt(q), nx: -p.tz * sg, nz: p.tx * sg, e: o - barF(f, S.side) - 0.12, f }; };
+        for (let t = 0; t <= S.L - 0.5; t += 0.25) { const P0 = at(t); if (P0.e < 0) { A.length = 0; continue; } if (!A.length) { hit = P0; const pt = PtF(P0.f, S.side * (barF(P0.f, S.side) + 0.12), 0); P0.x = pt[0]; P0.y = pt[1]; P0.z = pt[2]; A.push(P0); } else if (Math.abs(t * 0.5 - Math.round(t * 0.5)) < 1e-6) A.push(P0); }
+        A.push(at(S.L - 0.5)); C.push(A); A.hit = hit; }
+      const fa = Math.min(C[0].hit.f, C[1].hit.f), fb = Math.max(C[0].hit.f, C[1].hit.f); krR.push([fa, fb, S.side]);
+      const E = T.stubPt(S.k, S.L - 0.5, {}), row = (p, nx, nz) => gk.row([[0, 0.32], [0, 0.6], [0, 0.66], [0, 0.95], [0.3, 0.95]].map(([o, h]) => [p.x + nx * o, p.y + h, p.z + nz * o]), [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]]);
+      const run = (L, n) => { let pv = -1; L.forEach((p, k) => { const [nx, nz] = n(p), r = row(p, nx, nz); if (pv >= 0) gk.link(pv, r, 0, 4); pv = r; if (k % 2 === 0 || k === L.length - 1) posts.add(p.x + nx * 0.12, p.y - 0.35, p.z + nz * 0.12, Math.atan2(nx, nz), 1, 1.25); }); };
+      for (const A of C) run(A, (p) => [p.nx, p.nz]);
+      const a = C[0][C[0].length - 1], b = C[1][C[1].length - 1], M = []; for (let k = 0; k <= 4; k++) M.push({ x: lerp(a.x, b.x, k / 4), y: lerp(a.y, b.y, k / 4), z: lerp(a.z, b.z, k / 4) }); run(M, () => [E.tx, E.tz]);
+      addM(gk, rMat, true);
+    }
+    out.odcepi = krR.map(r => r.slice());   // (read by the tests)
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB();
-      for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + CH, N))) {   // (open at the side roads' mouths)
+      for (const side of [-1, 1]) for (const run0 of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + CH, N))) for (const run of krTek(run0, side)) {   // (open at the side roads' mouths)
         let prev = -1, pk = -1; const nR = run.length;
         for (let q = 0; q < nR; q++) {
           const ii = run[q], i = Math.round(ii) % N, k = kind(i), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
@@ -171,8 +208,10 @@
     }
     { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kind(i) ? 1 : 0; out.barKind = (i) => bk[i]; }   // (Render: 0 armco, 1 concrete, the wall and the parapets: a wall strike breaks grit off the concrete only; the same on both sides)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
+    if (KR.length) { const bk1 = out.barKind; out.barKind = (i, side) => (T.gap && T.gap[side > 0 ? 1 : 0][i] ? -1 : bk1(i, side)); }
     const nPosts = posts.addTo(root, true);
     nringProps(out, t13, onBridge, inKar);   // knockable tyre walls and roadside posts
+    if (KR.length) for (let k = out.props.length - 1; k >= 0; k--) if (naKraku(out.props[k].x, out.props[k].z, 0.6)) { out.props.splice(k, 1); out.propStats.posts--; }   // (none in the closed roads' mouths)
 
     /* ---- the banked bowls (Karussell, Kleines Karussell): the inner half of the road in concrete slabs, laid on the road's own quads (the same
        columns and rows, so it cannot cut through), a dirty gutter at the inner edge ---- */
@@ -518,7 +557,7 @@
       for (const sd of [-1, 1]) run(200, T.len - 250, sd, { rows: 2, dens: 0.06, clump: 0.95, strip: false, label: 'NR groups' });
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
-    const dan = World.ext.nringDan ? World.ext.nringDan({ scen, CR, gy: nrGround, near: nrNear, slope: nrSlope, excluded, exclPush, posts: mPosts, ustja: SC && SC.ustja, FANS, sAt, roomSide }) : { n: 0 };   // the race day (its own builder; the trees keep off it)
+    const dan = World.ext.nringDan ? World.ext.nringDan({ scen, CR, gy: nrGround, near: nrNear, slope: nrSlope, excluded, exclPush, posts: mPosts, ustja: SC && SC.ustja.filter(u => { const i = Math.round((u[0] + u[1]) / 2 / ds) % N, b = (u[2] > 0 ? T.br : T.bl)[i] + 8.5, p = Pt(i, u[2] * b, 0); return !naKraku(p[0], p[2], 3); }), FANS, sAt, roomSide }) : { n: 0 };   // the race day (its own builder; the trees keep off it)
     // the car parks' outlines from OpenStreetMap (drawn below, before the forest): the farm fence, the trees and the roadside plants keep off them
     const parks = (def.parkirisca || []).map(([kind, q]) => { const p = []; for (let k = 0; k < q.length; k += 2) p.push([q[k], q[k + 1]]);
       const X = p.map(e => e[0]), Z = p.map(e => e[1]); return { kind, p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
@@ -539,7 +578,7 @@
         const h = w / 2 / Math.max(0.6, tx * a[0] + tz * a[1]); A.push([c[k][0] - tz * h, c[k][1] + tx * h]); B.push([c[k][0] + tz * h, c[k][1] - tx * h]); }
       const p = A.concat(B.slice().reverse()), X = p.map(e => e[0]), Z = p.map(e => e[1]); ceste.push({ w, c, u, A, B, p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
     }
-    const naPark = (x, z, m) => { for (const K of parks) if (inPark(K, x, z, m)) return true; for (const K of ceste) if (inPark(K, x, z, m)) return true; return false; };
+    const naPark = (x, z, m) => { for (const K of parks) if (inPark(K, x, z, m)) return true; for (const K of ceste) if (inPark(K, x, z, m)) return true; return naKraku(x, z, m + 0.8); };
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
     for (const side of [-1, 1]) { let pv = null;
       for (let d = 17930; d < 19560; d += 4) {
@@ -589,6 +628,29 @@
         if (d >= BX.zid) { const p = Pt(i, o1 + 0.25, 0); if (pz) { const x = (p[0] + pz[0]) / 2, z = (p[2] + pz[2]) / 2; box(scen.get(x, z), x, Math.min(p[1], pz[1]) - 0.4, z, Math.hypot(p[0] - pz[0], p[2] - pz[2]) + 0.03, 1.45, 0.4, Math.atan2(p[2] - pz[2], p[0] - pz[0]), [0.72, 0.72, 0.7], [0.8, 0.8, 0.78], true); } pz = p; }
       }
       addM(ga, aMat); addM(gl, lMat);
+    }
+
+    /* ---- the closed roads' asphalt (def.odcepi): the strip with its rounded corners (stubGeo), the gap between it and the road's own edge (narrower there than T.w)
+       filled, mown grass from its edge past the rail and down to the land ---- */
+    if (KR.length) { const ga = new GB(true), gs = new GB(true), gl = new GB(), gf = new RB(true), gt = new RB(true); SB.emit(0, N, ga, gs, gl, null);
+      for (const { S } of KR) { const si = S.side > 0 ? 1 : 0; let pv = -1;
+        for (let i = S.i0 - 80; i <= S.i0 + 80; i++) { const w = T.wAt(i), b = Pt(i, S.side * (T.w + 0.35), 0); if ((kerb[si][i] && kerb[si][i - 1] && kerb[si][i + 1]) || kDist(KR[S.k], b[0], b[2]) + S.lim > 0.1) { pv = -1; continue; } const o = [w - 0.04, (w + T.w) / 2, T.w + 0.1]; if (S.side < 0) o.reverse();
+          const c = [0.72, 0.72, 0.735], r = gf.row(o.map((q, k) => Pt(i, S.side * q, 0.022 + 0.034 * (S.side > 0 ? k : 2 - k) / 2)), [c, c, c], o.map(q => [(q + T.w) / 8, i * ds / 8])); if (pv >= 0) gf.link(pv, r, 0, 2); pv = r; }
+        for (const sg of [-1, 1]) { const n = sg > 0 ? 1 : 0; let pu = -1;   // under both edges past the corners: no slit between the strip and its corners' fans
+          for (let t = Math.max(0, S.te - 6), e = Math.min(S.L, S.tv[n] + S.lt[n] + 2); t <= e; t += 0.5) { const p = T.stubPt(S.k, t, {}), h = T.stubHw(S, t, sg), R = [], c = [0.74, 0.74, 0.755];
+            for (let k = 0; k <= 6; k++) { const u = sg * lerp(S.hw - 0.6, h - 0.02, k / 6); let x = p.x - p.tz * u, z = p.z + p.tx * u; const [f, o] = kLat(S, x, z), i = Math.round(f), g = T.w + 0.05 - o; if (g > 0) { x += T.nx[i] * S.side * g; z += T.nz[i] * S.side * g; }
+              R.push([x, T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), {})) + 0.047, z]); }
+            if (sg < 0) R.reverse(); const r = gf.row(R, R.map(() => c), R.map(q => [q[0] / 8, -q[2] / 8])); if (pu >= 0) gf.link(pu, r, 0, 6); pu = r; } }
+        const F = {}, Q = {}, vg = [0.96, 1.0, 0.9], pr = [[0.55, 0.03], [1.5, 0], [2.9, -0.12], [5.5, -0.3]];   // [metres past the asphalt's edge, height over its surface]
+        const line = (x, z, nx, nz, y) => pr.map(([o, h], k) => { const X = x + nx * o, Z = z + nz * o; return [X, k < 2 ? y + h : Math.max(y + h, nrGround(X, Z) + (k === 3 ? 0.02 : 0.06)), Z]; });
+        const put = (R3, pvr, flip) => { const p = flip ? R3.slice().reverse() : R3, cc = R3.map((q, k) => (k < 2 ? vg : nrGCol(q[0], q[2]))), r = gt.row(p, flip ? cc.reverse() : cc, p.map(q => [q[0] / 14, -q[2] / 14])); if (pvr >= 0) gt.link(pvr, r, 0, 3); return r; };
+        for (const sg of [-1, 1]) { let pq = -1;
+          for (let t = 0; t <= S.L + 0.5; t += t + 1 > S.L + 0.5 && t < S.L + 0.5 ? S.L + 0.5 - t : 1) { const p = T.stubPt(S.k, t, F), h = T.stubHw(S, t, sg), nx = -p.tz * sg, nz = p.tx * sg, x = p.x + nx * h, z = p.z + nz * h, e = x + nx * 0.5, g = z + nz * 0.5, [f, o] = kLat(S, e, g);
+            if (o < barF(f, S.side) - 0.2) { pq = -1; continue; }   // (inside the road's own rail its verge is drawn)
+            pq = put(line(x, z, nx, nz, T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q))), pq, sg < 0); } }
+        { const p = T.stubPt(S.k, S.L - 0.38, {}); let pq = -1; for (let k = 0; k <= 4; k++) { const u = lerp(-S.hw - 1.5, S.hw + 1.5, k / 4), x = p.x - p.tz * u, z = p.z + p.tx * u; pq = put(line(x - p.tx * 0.5, z - p.tz * 0.5, p.tx, p.tz, Math.max(...[-0.9, -0.4, 0.1, 0.5].map(a => { const X = p.x + p.tx * (a + 0.38) - p.tz * clamp(u, -S.hw, S.hw), Z = p.z + p.tz * (a + 0.38) + p.tx * clamp(u, -S.hw, S.hw); return T.yAt(T.queryLook(X, Z, T.stubHint(S.k, S.L), {})); })) + 0.09), pq, true); } }
+      }
+      addM(ga, aMat); addM(gf, aMat); addM(gs, gMat); addM(gl, lMat); addM(gt, gMat);
     }
 
     /* ---- car parks and single things by the track, from OpenStreetMap (def.parkirisca, def.predmeti: tools/proga/nring-predmeti.py): asphalt or gravel laid
@@ -793,7 +855,7 @@
     }
     yield;
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     if (HS) HS.addTo(sceneryGroup);   // (the builder's houses: one material, the façade atlas)
