@@ -115,9 +115,47 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
-  await page.goto(address, { timeout: NAV_MS });   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
-  await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
+  const opening = watchOpening(page, errors);
+  await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
+  await opening.step('window.__game', () => page.waitForFunction(() => window.__game, null, { timeout: 180000 }));
+  opening.stop();
   return { ctx, page, errors };
+}
+
+// what an opening waits for, said when it fails (docs/nestabilni-testi.md 20: »Timeout 180000ms exceeded« and an empty log alone do not tell
+// a missing file from a failed start or a page busy with its first frame). Kept on Node's side, as a busy page cannot answer: how far the
+// load came, the requests still on their way, the errors and the moment the game set window.__game (told by the page's console.debug: the
+// first frame after it can hold the page, and with it the wait, for long). From the page itself, when it answers in 10 s: the loading
+// screen's message (a start that failed is said there) and whether it draws frames
+const GAME_SET = '[openGame] __game set';
+function watchOpening(page, errors) {
+  const t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s', on = [], seen = {}, open = new Map(); let n = 0;
+  const listen = (ev, f) => { page.on(ev, f); on.push([ev, f]); };
+  listen('domcontentloaded', () => { seen.dom = at(); }); listen('load', () => { seen.load = at(); });
+  listen('console', m => { if (m.text() === GAME_SET) seen.game = at(); });
+  listen('request', r => { n++; open.set(r, at()); }); listen('requestfinished', r => open.delete(r)); listen('requestfailed', r => open.delete(r));
+  // (a setter that becomes an ordinary property with the first value, so the game and the tests see window.__game as without it)
+  const ready = page.addInitScript((said) => Object.defineProperty(window, '__game', { configurable: true, enumerable: false, get: () => undefined,
+    set: (v) => { Object.defineProperty(window, '__game', { configurable: true, enumerable: true, writable: true, value: v }); console.debug(said); } }), GAME_SET);
+  const inPage = () => Promise.race([
+    page.evaluate(() => new Promise((res) => {
+      const ld = document.getElementById('loading'), msg = document.getElementById('ld-msg'), t = performance.now();
+      const st = { readyState: document.readyState, visible: document.visibilityState, game: !!window.__game, loading: ld && msg && !ld.classList.contains('off') ? msg.textContent : '', frame: 'none in 1 s' };
+      requestAnimationFrame(() => { st.frame = 'after ' + Math.round(performance.now() - t) + ' ms'; }); setTimeout(() => res(st), 1000);
+    })),
+    new Promise((res) => setTimeout(() => res('no answer in 10 s: the page is busy (a long script or the drawing)'), 10000))]).catch((e) => 'cannot be asked: ' + String(e.message || e).split('\n')[0]);
+  const stop = () => { for (const [ev, f] of on) page.off(ev, f); };
+  const step = async (what, wait) => {
+    try { await ready; return await wait(); } catch (e) {
+      const when = at(), left = [...open].map(([r, s]) => r.url() + ' (since ' + s + ')'), state = await inPage(); stop();
+      throw new Error(`openGame: waited for ${what}, given up at ${when}: ${String(e.message || e).split('\n')[0]}
+  the document: ${seen.dom || 'not parsed'}, load: ${seen.load || 'not yet'}, window.__game set by the game: ${seen.game || 'never'}
+  the requests: ${n}, on their way: ${left.length ? left.slice(0, 8).join(', ') + (left.length > 8 ? ' and ' + (left.length - 8) + ' more' : '') : 'none'}
+  the page: ${typeof state === 'string' ? state : JSON.stringify(state)}
+  the errors: ${errors.length ? errors.slice(0, 8).join(' | ') : 'none'}`, { cause: e });
+    }
+  };
+  return { step, stop };
 }
 
 // start a race on a track through the menus (like a player would); resolves once the race runs on that track. mode: a way to drive
