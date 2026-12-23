@@ -70,8 +70,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: [-140, -20],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.tuzla.pitBox)
     walls: [[-390, 120, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[-265, 135, 1, 8]],   // the main grandstand back behind a wide verge on the right of the main straight
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand along the main straight, the roofed stand outside Turn 1, the bleachers outside Turns 5-6, Turn 8, Turn 9, by the kink, outside Turn 12 and after Turn 14
-    stands: [[-265, 135, 1, 14, 1, 4, 0, "TUZLA"], [160, 300, 1, 10, 1, 2, 0, "AKFIRAT"], [1370, 1450, 1, 7, 0, 2, 0, "ANADOLU"], [2225, 2310, 1, 8, 0, 2, 0, "İSTANBUL"], [3200, 3285, 1, 7, 0, 2, 0, "MARMARA"], [3850, 3905, -1, 6, 0, 1, 0, "KOCAELİ"], [4545, 4625, 1, 8, 0, 2, 0, "TÜRKİYE"], [4975, 5045, 1, 7, 0, 2, 0, "ORHANLI"]],
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)], each where OSM has it
+    // (23. 12.: w316361269, the roof w316361271, the bleachers w1505764618, …616, …626, …623, …622, …621; the builder runs a stand along the
+    // track and 0.95 m deep per row, so the real ones' angle and their 21-24 m depth are not kept): the main grandstand along the main straight, the roofed stand outside Turn 1, the bleachers outside Turns 5-6, Turn 8, Turn 9, by the kink, outside Turn 12 and after Turn 14
+    stands: [[-262, 132, 1, 14, 1, 4, 0, "TUZLA", 32.5], [152, 232, 1, 10, 1, 2, 0, "AKFIRAT"], [1377, 1401, 1, 14, 0, 1, 0, "ANADOLU", 79], [2258, 2284, 1, 14, 0, 1, 0, "İSTANBUL", 76], [3160, 3238, 1, 14, 0, 2, 0, "MARMARA", 45], [3840, 3882, -1, 14, 0, 1, 0, "KOCAELİ", 40], [4490, 4610, 1, 16, 0, 3, 0, "TÜRKİYE", 31], [4972, 5070, 1, 14, 0, 2, 0, "ORHANLI", 45]],
     zaslon: { d: -269, side: 1, off: 25.1 },   // the big screen (js/world-zaslon.js) by the grandstand on the right, turned towards the cars coming (node tools/zaslon-mesto.mjs tuzla)
     drs: [[10, -130, 130, 12], [14, -230, 60, 1]],   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the back straight from Turn 10 to Turn 12, the main straight from Turn 14 to Turn 1
     sectors: [1550, 3330],   // the three sectors of the timing screens: Turns 1-6, Turns 7-9 with the long left, the back straight and the last chicane
