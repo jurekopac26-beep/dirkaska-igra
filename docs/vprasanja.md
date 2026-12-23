@@ -499,3 +499,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `sacalobra-visine` (23. 12. 2026, po PR #2228, jure.kopac26) — **odločeno 23. 12.: B**
+
+Cesta na 1950–4100 m niže po višinskem modelu Copernicus GLO-30 (A: ostane). Izvedeno, vožnja je drugačna. V vprašanju navedenih 17 m je bilo narobe izmerjenih, pravih je 8,7 m (podrobnosti: `docs/proge/sacalobra.md`, »Višine po modelu«).

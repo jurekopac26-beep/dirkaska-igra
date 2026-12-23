@@ -5,12 +5,12 @@
 Cesta Ma-2141 proti morju v Sa Calobri na Mallorci (gorovje Serra de Tramuntana), njenih ~5 km v pravem merilu, **navzdol** (`def.descent`). Proga se začne tik pod prelazom Coll dels Reis (679 m, 39,8317° S, 2,8164° V), 55 m za startom zapelje čez kamniti most v **»kravatnem vozlu«** (Nus de sa Corbata), naredi zanko in gre ~200 m za startom pod mostom, čez katerega je pravkar pripeljala. Nato se spusti po dvanajstih serpentinah med sivimi apnenčastimi stenami, mimo izvira Font de sa Mata, čez suho strugo Torrent d'Es Racó, ob starih suhozidnih terasah in skozi skalna vrata med dvema pečinama do cilja 337 m nad dolino Sa Calobre (39,8345° S, 2,8068° V): 4,92 km in 342 m spusta (povprečno 7,0 %). Za ciljem cesta pelje še ~190 m navzdol, kjer avti po cilju zapeljejo na svoja mesta. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Bâlei in Izoardu):
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 90: za ciljem je premalo ceste, `maxRivals`), start tik pod prelazom, en spust do cilja. Pod mestom so prevoženi kilometri in nadmorska višina, po cilju vsak avto zapelje na svoje mesto ob cesti. Kvalifikacij ni (odprta cesta).
-- **Kronometer** (spust proti uri): sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:57, srebrna 3:05, bronasta 3:19, v dežju 3:11 / 3:21 / 3:36; zlato je čas relijskega avta na avtopilotu, kot na Bâlei).
+- **Kronometer** (spust proti uri): sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:57, srebrna 3:05, bronasta 3:19, v dežju 3:30 / 3:40 / 3:57; zlato je čas relijskega avta na avtopilotu, kot na Bâlei).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, po kateri poleti vozijo turisti proti zalivu: veliko avtomobilov (mnogo izposojenih), turistični avtobusi in kombiji, motoristi, tovornjakov skoraj ni; v obe smeri zelo veliko kolesarjev v skupinah. Kolesarji navzdol so na tej progi hitri kot avti, navzgor počasni (`def.descent`, `Traffic._dn`).
 - **Policija**: beg pred policijo navzdol (pregon se začne že na štartu, pobegneš čez cilj). Patrulje imajo ob bokih generičen napis POLICÍA (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Mimo serpentin v …«.
 - **Kravatni vozel**: cesta se v zanki vrne pod samo sabo; most je kamnit lok z vencem, svodom in oporniki (proga ima dve ravni, ki ju igra najde iz višin: `Track._findCrossings`; ob mostu ima cesta na obeh ravneh zidce na obeh straneh). Ko pelje avto pod mostom, se vozišče mostu in njegov zidec pobledita (kot pri predorih, `dyn.tunnel`), da kamera za avtom vidi avto.
-- **Serpentine**: igra jih šteje od zgoraj (Serpentina 1–12; zanka vozla ni šteta). Pred vsako serpentino stoji opozorilni trikotnik z zavito puščico (brez številke serpentine), na zunanji strani so španske table z belimi puščicami na modrem. Pod uro se izpišejo z višino (Serpentina 1 · 622 m … Serpentina 12 · 435 m), še Nus de sa Corbata, Font de sa Mata, Torrent d'Es Racó, Skalna vrata in cilj (Nad Sa Calobro · 337 m); komentator ima na tej progi svoje stavke ob startu, ob cilju, ob pobegu in v vsaki serpentini.
-- **Oblika in višine**: sredinska črta je iz OpenStreetMap (prek Overture Maps; zglajena, kraka serpentin vsaj 13 m narazen, najožja serpentina ima polmer ~6,5 m). OpenStreetMap nima podatka o širini ceste; v igri je cesta široka 9 m (prava je široka ~5–6 m), da je prostora za 22 avtov. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, monotono navzdol, glajenje): naklon je na krakih med serpentinami največ 12 % (v povprečju 6,8 %), serpentine so položnejše (5,7 %); v vozlu je med voziščem mostu in cesto pod njim vsaj 7,5 m višine.
+- **Serpentine**: igra jih šteje od zgoraj (Serpentina 1–12; zanka vozla ni šteta). Pred vsako serpentino stoji opozorilni trikotnik z zavito puščico (brez številke serpentine), na zunanji strani so španske table z belimi puščicami na modrem. Pod uro se izpišejo z višino (Serpentina 1 · 622 m … Serpentina 12 · 426 m), še Nus de sa Corbata, Font de sa Mata, Torrent d'Es Racó, Skalna vrata in cilj (Nad Sa Calobro · 337 m); komentator ima na tej progi svoje stavke ob startu, ob cilju, ob pobegu in v vsaki serpentini.
+- **Oblika in višine**: sredinska črta je iz OpenStreetMap (prek Overture Maps; zglajena, kraka serpentin vsaj 13 m narazen, najožja serpentina ima polmer ~6,5 m). OpenStreetMap nima podatka o širini ceste; v igri je cesta široka 9 m (prava je široka ~5–6 m), da je prostora za 22 avtov. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, monotono navzdol, glajenje): naklon je na krakih med serpentinami največ 12 % (v povprečju 6,8 %), serpentine so položnejše (5,6 %); od 23. 12. 2026 cesta na 1950–4100 m sledi modelu (»Višine po modelu«); v vozlu je med voziščem mostu in cesto pod njim vsaj 7,5 m višine.
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.sacalobra`; teren s pomožnimi funkcijami Vršiča in Los Caracoles):
 
@@ -27,7 +27,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Približki**: drevesa, grmovje, rastline, skale in gledalci so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Most je generičen kamniti lok (pravi most v vozlu je kamnit lok iste vrste, mere so iz višin ceste). Stavbe so generične.
 - **Pravno**: cesta je znana s kolesarskih dirk in priprav kolesarjev; v igri in opisih ni nobene omembe dirk, kolesarjev, ekip ali oseb, ne imen lokala in kioskov ob vozlu. Samo zemljepisna imena (Sa Calobra, Coll dels Reis, Nus de sa Corbata, Font de sa Mata, Torrent d'Es Racó, Els Castellots, Replà de sa Neu, Serra de Tramuntana, Mallorca) in številka ceste (Ma-2141).
 
-Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py sacalobra --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py sacalobra --zapisi`; prepiše tudi `SACALOBRA_H`, zato je treba po njem višine na 1950–4100 m znova prilagoditi, glej »Višine po modelu«; nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js sacalobra`): pregrada do 3 m od roba asfalta na 59 % dolžine (levo 31 %, desno 34 %, obe 6 %; povprečno 6,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
 
@@ -68,9 +68,9 @@ Popis po odsekih 200 m, levo in desno do 60 m (issue #1627, komentar 7974529423)
 Najdeno, a nespremenjeno:
 - Bela sredinska črta: OpenStreetMap ima na odseku 62–214 m `lane_markings=no`, drugod podatka ni. Stikalo `noCentre` je v drugi zbirni veji; ko pride na `main`, ga tu uporabi.
 - Konec zidu pri 636 m desno ima vidno režo. Skale pri 1360 in 2590 m desno so videti kot ravne prizme.
-- Višine 1950–4100 m so 14–26 m nad modelom Copernicus GLO-30, ki strma pobočja zgladi: domneva, za popravek je potreben natančnejši španski model.
+- Višine 1950–4100 m so nad modelom Copernicus GLO-30 (tu je pisalo 14–26 m; napačno odčitano). Popravljeno isti dan, glej »Višine po modelu«.
 
-Ocena 1–5 (lastna, brez neodvisnega pregleda): cesta 3 (sredinska črta, zgoraj), obcestje 4 (prej 3), stavbe 5, rastje 4, teren 3 (prej 2; višine, zgoraj).
+Ocena 1–5 (lastna, brez neodvisnega pregleda): cesta 3 (sredinska črta, zgoraj), obcestje 4 (prej 3), stavbe 5, rastje 4, teren 3 (prej 2; višine, zgoraj; stanje pred »Višine po modelu«).
 
 ## Druga faza 23. 12. 2026 (bolj podobno resnici)
 
@@ -85,8 +85,21 @@ Popravljene napake v risanju:
 Primerjava z OSM: nič dokazano manjkajočega. Od 12 znakov za nevaren ovinek (`hazard=curve`) jih igra pokrije s trikotnikom pred vsako serpentino; položaj posameznega znaka ni bil primerjan.
 
 Najdeno, a nespremenjeno:
-- **Višine (vprašanje za uporabnika):** cesta v igri je na 1950–4100 m v povprečju 17 m nad GLO-30 (največ 28 m pri ~3310 m), na 0–1950 m 6 m, na 4100–5000 m 8 m; graf `visine-glo30.webp`. Model strma pobočja zgladi, zato to ni dokaz napake. **A:** pusti, dokler ni natančnejšega javnega španskega modela (priporočeno). **B:** spusti cesto proti GLO-30; spremeni vožnjo (klanci) in golden.
+- **Višine (odločeno 23. 12. 2026: B, glej »Višine po modelu«; številke v tej točki in graf so prevelike):** cesta v igri je na 1950–4100 m v povprečju 17 m nad GLO-30 (največ 28 m pri ~3310 m), na 0–1950 m 6 m, na 4100–5000 m 8 m; graf `visine-glo30.webp`. Model strma pobočja zgladi, zato to ni dokaz napake. **A:** pusti, dokler ni natančnejšega javnega španskega modela (priporočeno). **B:** spusti cesto proti GLO-30; spremeni vožnjo (klanci) in golden.
 - Domneve brez vira: zobat rob terena ob koncih zidov (mreža 5 m; 836 in 1590 m levo), reža ~1,5 m v terenu pred zidom pri 636 m desno, skale kot ravne prizme (600 m levo, 1360 in 2590 m desno), grmi skozi zidec pri 3600 m desno.
 - Natančnejši španski model višin (IGN, ICGC, IDEIB) iz okolja ni dosegljiv (omrežje).
 
 Obremenitev (šest vzorcev, telefon, pred → po): klici največ 301 → 301, oglišča največ 867,8k → 867,9k; v posameznem vzorcu največ +1 klic in +2,2k oglišč.
+
+## Višine po modelu (odločitev uporabnika 23. 12. 2026: B)
+
+Cesta na 1950–4100 m je spuščena na višinski model Copernicus GLO-30. **Vožnja je drugačna** (klanci); tloris, dolžina (4,92 km), širina in fizika so isti.
+
+- **Koliko niže:** v povprečju 8,7 m, največ 10,5 m. Vprašanje je navajalo 17 m (največ 28 m), a je bil model pri tisti meritvi in v grafu `visine-glo30.webp` odčitan zamaknjeno za pol celice. Pravilno odčitan je bil 8,7 m pod cesto (največ ~13,6 m). Zdaj je cesta v povprečju na modelu, posamezno največ 7,0 m od njega: model je na strmini hrapav, cesta pa mora biti gladka.
+- **Profil** (`SACALOBRA_H`): prilagoditev po najmanjših kvadratih, ves čas navzdol; prehod v stari profil na 1650–1950 in 4100–4450 m. Največji naklon 12,0 %, serpentine povprečno 5,6 %, kraki 6,8 %. Višine serpentin v `curves` so popravljene (npr. Serpentina 12: 426 m).
+- **Hribi brez zidcev** (`def.hills`, `tools/sacalobra-hribi.mjs`): znova izračunani, 23 odsekov, levo 884 m, desno 692 m.
+- **Hrib pri 2856–2936 m levo je zdaj razdeljen** na 2860–2902 in 2914–2940 m, vmes stoji ~12 m zidca, ker so tam tla tik pod pragom. Preizkus zato zapelje v hrib pri 2878 m namesto pri 2890 m, na sredino novega hriba; meje preizkusa so iste. Znana lastnost, ki je bila že prej: kdor zapelje v hrib manj kot ~12 m pred njegovim koncem, trči v zidec (do 28 g pri 30 m/s in 60°).
+- **Rekordi** se štejejo na novo (`recId: 'sacalobra2'`). Avtopilot 175,0 s na suhem in 207,7 s v dežju, zato medalje držijo.
+- **Obremenitev** (telefon, šest vzorcev, pred → po): klici največ 301 → 301, oglišča največ 867,9k → 861,6k.
+- **Slike pred/po:** [3310 m](../slike/sacalobra-realizem-2312/visine-3310m-pred-po.webp), [4000 m](../slike/sacalobra-realizem-2312/visine-4000m-pred-po.webp). Naključna razporeditev skal in grmov se je zaradi novega terena spremenila.
+- **Golden**: posnetki vožnje se ujemajo (vozijo samo prvih ~1,6 km, pred spremembo višin); prstni odtis sveta (`world.test.mjs`) se ne (z referenco se ni ujemal že pred to spremembo), posodobi ga `golden.yml`.
