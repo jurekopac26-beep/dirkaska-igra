@@ -19,11 +19,11 @@ Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slo
 
 - **Soteska**: suha poletna trava slamnate barve, grmičevje in skupine listavcev na policah in ob potokih, sipari pod skalnimi stenami, skale in balvani (raba tal iz ESA WorldCover 2021 in OpenStreetMap, barve po rabi tal in naklonu).
 - **Cesta**: asfalt s črtkano belo sredinsko črto, nizki kamniti parapeti, kjer teren pada (rdeči in beli okoli serpentin), podporni zidovi pod zgornjimi kraki serpentin.
-- **Ob cesti**: ruševine nad sotesko (generično svetišče, ~80 m nad cesto), kavarna ob cesti, informacijska tabla (lega iz OpenStreetMap; generično, brez imen), redke hiše; nekaj gledalcev pri skalnem mostu.
+- **Ob cesti**: ruševine nad sotesko (nizki podrti zidovi po tlorisu OSM), kavarna ob cesti, informacijska tabla (lega iz OpenStreetMap; generično, brez imen), redke hiše; nekaj gledalcev pri skalnem mostu.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~12 km naokoli (Copernicus DEM, mreža 300 m).
 - **Dirka**: portali z napisi v armenščini in angleščini (ՄԵԿՆԱՐԿ · START, ԱՎԱՐՏ · FINISH, ՏԱԹԵՎ · TATEV, ՈՐՈՏԱՆԻ ԿԻՐՃ · Հ-46), table krajev in opozorila (Tatev, Halidzor, Goris, Devil's Bridge, Vorotan, nevarni ovinki, vozi počasi, Հ-46); samo zemljepisna imena in splošne besede.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
-- **Približki**: drevesa, grmičevje in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; svetišče, kavarna in hiše so generični. Topli izvir in skalni most nimata svojih modelov (samo imeni v HUD in tabli).
+- **Približki**: drevesa, grmičevje in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; ruševine, kavarna in hiše so generični. Topli izvir in skalni most nimata svojih modelov (samo imeni v HUD in tabli).
 
 Podatke proge pripravita `tools/proga-podatki.py` (nastavitve v `tools/tatev/config.json`) in `tools/kratke/build.py` (`python3 -I tools/kratke/build.py tatev --osm <surovi OSM>`). Vire glej v `README.md` pod »Zasluge«. Test: `node tests/tatev.test.js`.
 
@@ -73,3 +73,13 @@ Merilo zahteva 15 poimenovanih krajev; prva 2 km (spust s planote) nista imela n
 | Melišča | 6836 | 14–16 m, levo | dve `natural=scree` (way 819731995, 819731996) |
 
 Angleška imena v `js/lang.js`; prelet dobi še Melišče (1071), da ni 2 km praznine. Test `tatev.test.js` zdaj zahteva vsaj 15 imen.
+
+## Dodelava 21. 12. 2026 (biketraveler): lega predmetov, odcepi, drobni predmeti
+
+- **Napaka v legi**: `tools/tatev/extra.json` je bil zapisan že od štartne črte, `build.py` pa je izhodišče odštel še enkrat, zato so bili hiše, poti, gozd, polja, daljnovodi, tabla in kavarna ~200 m od prave lege. Datoteka je na novo iz OSM v pravem okviru; `build.py` zdaj primerja hiše z `tatev.json` in se ob drugem okviru ustavi (`frame_check`).
+- **Odcepi** (`stranske`, `tools/cesta/izvoz.py`): 14 krakov, vsi kolovozi razen neuvrščene ceste pri 2745 m.
+- **Ruševine** (`def.bld`, vrsta 3): `building=ruins` in ruševine Cakuta kot nizki podrti zidovi brez strehe; višina zidov (0,5–2,5 m) je ocena. Cakuta nima več kapelice z rdečimi stebri.
+- **Drevoredi** (`natural=tree_row`, trije): drevo na ~7 m; razmik je ocena. **Grmičevje** (`natural=scrub`) v rabi tal.
+- **Pri Hudičevem mostu in ob cesti**: parkirišče po obrisu OSM (2554 m, desno; podlaga v OSM ni zapisana, zato pesek brez črt), ograja nad sotesko (2235 m), stranišče (2505 m), kažipot brez napisa (2448 m), pitnik (4376 m).
+- Zmogljivost (telefon, NIZKA): 171 klicev na sliko, največ 210 (prej 170 / 208), 386 tisoč oglišč, največ 457 (prej 371 / 456).
+- Vir: svež izvleček OpenStreetMap (ODbL, api.openstreetmap.org), 21. 12. 2026.
