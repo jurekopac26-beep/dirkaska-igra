@@ -310,6 +310,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const M = Core.MODELS[S.car]; if (M && M.retired) { const H = Core.heirOf(M); S.car = H.retired ? RALLY : Core.MODELS.indexOf(H); mig = true; }
     delete S.carId; S.carV = 3; if (mig) save();
   }
+  // a depot race's note (career.depo) not of a race in this page: the game was closed or loaded again in it, or on its results. At the start
+  // the rent from before it and the player's car back, saved, so only once; else (the career read again after the garage: the note is another
+  // tab's, its race still on) only out of this tab's career, the saved one left to that tab
+  function depoZapis(start) {
+    if (!career || career.depo === undefined) return;
+    Shramba.depoNajem(career); const d = career.depo; delete career.depo;
+    if (!start) return;
+    if (d && Core.MODELS[S.car].id === heirId(d.avto)) {   // (another car chosen since: it stays)
+      let k = Core.MODELS.findIndex(m => m.id === heirId(d.prej));
+      if (k < 0 || !owned(Core.MODELS[k].id)) k = owned(Core.MODELS[S.car].id) ? S.car : Core.MODELS.findIndex(m => m.id === career.cars[0]);
+      S.car = k; save();
+    }
+    careerSave();
+  }
+  depoZapis(true);
   // Vibracija: Izklop / Osnovno / Vse (0, 1, 2: Input's level) since vibV 2; stored before it as Izklop / Vklop (0, 1), and Vklop played
   // every pattern: Vse now (an old saved setting or an imported profile, once; never in DEF, or a stored one without it would pass as new)
   if (S.vibV !== 2) { S.vibrate = +S.vibrate ? 2 : 0; S.vibV = 2; save(); }
@@ -393,7 +408,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // and now, the rewards, the stage before and now; null when shown or a new one started
   let kIzid = null;
   // a TRUCK DEPOT race of the Atlas (js/kariera-mesta.js, #1573): its id, track, the stage's pace (diff) and the player's car before (S.car),
-  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed)
+  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed).
+  // What it gives back is in the career too (career.depo, Shramba.depoNajem), for a page closed or loaded again in the middle: depoZapis
   let kDepo = null;
   const depoNow = () => !!kDepo && !!race && !!track && kDepo.track === track.def.id && !race.champ;
   // a round as kept: every driver at most once (a big vehicle's field races fewer than its 19 rivals, an older championship 12), the player in it
@@ -943,7 +959,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     garOn = false; garF.classList.add('off'); garF.setAttribute('aria-hidden', 'true'); try { window.focus(); } catch (_) { }
     Sfx.resume();   // (back from the garage, its own sound: the game's ready again)
     if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
-    careerLoad(); last = performance.now();
+    careerLoad(); if (!kDepo) depoZapis(false); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
   };
   // (on the menus, after the screen's first picture, the device idle: loaded then, its scene built when not yet; not in a race)
@@ -1888,9 +1904,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerAfter() {
     const P = race && race.player; if (!inCareer() || !P || (mp && mp.race)) return;
     const id = P.m.id;
-    if (rentId() === id) {   // (the depot's own lent truck: the garage's rent from before it, not used yet, back at once; its object is only in this career and only till now)
-      const prej = kDepo && kDepo.lent === career.rent ? kDepo.rent : null;
-      if (prej) career.rent = prej; else delete career.rent;
+    if (rentId() === id) {   // (the depot's own lent truck: the garage's rent from before it, not used yet, back at once)
+      if (!Shramba.depoNajem(career)) delete career.rent;
       careerSave(); return;
     }
     if (!career.cars.includes(id) || race.chal || school) return;
@@ -7485,9 +7500,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in careerAfter or depoBack; lent: the truck's own)
-    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; kDepo.lent = career.rent; careerSave(); }
-    S.car = T; save();
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car };
+    career.depo = { avto: Core.MODELS[T].id, prej: Core.MODELS[S.car].id };   // (the garage's rent, if any, kept in it and given back in careerAfter, depoBack or depoZapis)
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.depo.lent = 1; if (isObj(career.rent) && typeof career.rent.id === 'string') career.depo.najem = career.rent.id; career.rent = { id: Core.MODELS[T].id }; }
+    careerSave(); S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false;
     const d = kDepo; ensureTrack(x.tracks[0], startRace, () => { if (kDepo === d) depoBack(); }); return true;   // (the track did not load, or another race was asked first: the truck back; a newer depot race keeps its own)
@@ -7495,9 +7511,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the player's own car back (the race over or left); the lent truck's rent ended
   function depoBack() {
     if (!kDepo) return;
-    const k = kDepo.car, prej = kDepo.rent; kDepo = null;
-    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id && career.rent !== prej) { if (prej) career.rent = prej; else delete career.rent; careerSave(); }
+    const k = kDepo.car; kDepo = null;
     if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
+    if (career && career.depo !== undefined) { Shramba.depoNajem(career); delete career.depo; careerSave(); }   // (a new career begun meanwhile has none)
   }
   /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single
      race of stage 2). The race filmed: the loaded track, the player's car (its model and colour) and 7 rivals, all on the autopilot
