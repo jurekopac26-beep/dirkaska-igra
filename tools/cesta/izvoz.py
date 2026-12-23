@@ -53,7 +53,9 @@ UNPAVED = {'unpaved', 'gravel', 'fine_gravel', 'compacted', 'dirt', 'earth', 'gr
 # line): the data say only what is drawn (the builder's limit for a mouth was 22 m until 24. 11. 2026 and is 30 m since, decision
 # e-stranske-sirina 3: the entries were measured at 22 m; at 30 m Porto Moniz 693 m right, Spa 2519 m left and Sepang 1496 m left came back,
 # Seoul's two are measured again after #1019; a house of the map needs no
-# entry since, decision 5: a road stops 1 m before the first house its drawn strip would touch, HOUSE_GAP); predmeti=False: a track
+# entry since, decision 5: a road stops 1 m before the first house its drawn strip would touch, HOUSE_GAP); sirina: a side road's width by hand
+# ([m after the start line, m]: an estimate, where the road at the track's scale would not pass a house of the map; Gudauri 2981 m: 10.0 m,
+# the track's own width, instead of 11.2 m, card 312 of 23. 12. 2026); predmeti=False: a track
 # outside the 15 of the packages gets the side roads only (no street lamps, no bus stops: docs/realizem.md)
 PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal': dict(kinds={'raceway'}),
          # Spa: the service road at the corner after the long straight (2519 m, left) meets the circuit behind an asphalt run-off wider
@@ -73,7 +75,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # right, would run into the house at 844 m (moved off the game's wider road), and the street at 3493 m, right, runs along a slope
          # that tilts more and more: from ~30 m on the strip, level across, would stand 1.5-4 m over it and end in a wall, so it stops at
          # 44 m and sinks into the ground there (potoni: end 2)
-         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)]),
+         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)], sirina=[(2981, 10.0)]),
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
@@ -456,6 +458,7 @@ def main():
                 if any(circ(s0, b) < 24 for b in br) or any(a - 24 < sa < b + 24 for a, b in C.get('brez', [])): drop('bridge'); continue   # no junction on or under a bridge, nor in a gallery
                 if any(a - 30 <= s0 <= b + 30 for a, b in bank): drop('bank'); continue  # nor in a banked corner
                 cls = SIDE_CLASS[hw]; w, ow = side_width(cls, tg, kk_)
+                w = next((w1 for m, w1 in cfg.get('sirina', []) if abs(sa - m) < 4), w)   # the width by hand (PROGE): an estimate, where the scaled road would not pass a house of the map
                 Wk = walk(P); N_ = [near(p) for p in Wk]; left = False; ret = None
                 for k2, (d, sm) in enumerate(N_):   # away from the lap (its own width clear of the edge), then back at it
                     if not left: left = d > hw0 + 6 + w / 2
