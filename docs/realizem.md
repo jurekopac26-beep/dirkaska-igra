@@ -82,7 +82,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 En postopek velja za predelavo 15 prog in za vse nove proge. Je nov korak v `tools/proga-podatki.py`, nastavitve so v `tools/<id>/config.json`, zato je vsak korak ponovljiv.
 
 **Koraki postopka:**
-1. **Podatki.** Iz Overture Maps (javna shramba S3) pridejo ceste, stavbe, ograje in zidovi, infrastruktura (svetilke, postajališča, mostovi) in pokrovnost tal. Stavbe z virom Google (Google Open Buildings) se izločijo. Zraven pridejo ESA WorldCover (10 m) in barve tal iz Sentinel-2.
+1. **Podatki.** Iz Overture Maps (javna shramba S3) pridejo ceste, stavbe, ograje in zidovi, infrastruktura (svetilke, postajališča, mostovi) in pokrovnost tal. Stavbe iz drugih zbirk (Google Open Buildings, Microsoft …), ki so že v igri, ostanejo z navedenim virom (O-23-1); `tools/proga/proga.py` pri novem zajemu še vedno vzame samo stavbe iz OSM. Zraven pridejo ESA WorldCover (10 m) in barve tal iz Sentinel-2.
 2. **Poravnava.** Podatki se premaknejo in zasučejo na progo v igri: po cestah, pri dirkališčih po stavbah. Premik se zapiše v `config.json`.
 3. **Stavbe v pasu 60 m.**
    - Pravi tlorisi, poenostavljeni.
@@ -105,6 +105,21 @@ En postopek velja za predelavo 15 prog in za vse nove proge. Je nov korak v `too
 9. **Obremenitev in slike.** `perf.test.mjs` dovoli do ~300 klicev risanja in ~900 tisoč oglišč. Druge proge ne smejo zrasti. Slike pred in po se posnamejo s kamere za avtom.
 
 **Nove proge.** Seja nove proge požene isti korak pri pripravi podatkov, kar doda ~0,75 seje na progo (s stranskimi cestami in črtami). Proge, ki se šele začnejo (A12–A19, Koli …), imajo stranske ceste in črte od začetka. Postopek bo nared ~17. 11. pri dveh računih oziroma ~23. 11. pri enem. Proge, ki se začnejo prej, se zgradijo po starem in gredo med predelave (vsaka +~1 seja).
+
+## Podrobna posodobitev (23. 12.)
+
+Po odločitvi uporabnika (O-23-3) so proge posodobljene bolj podrobno, čim bolj podobno pravim. Velja za vse nezamrznjene proge. Meje ene ure ni; ena proga = ena seja = en PR. Če zmanjka konteksta, nova seja nadaljuje na isti veji.
+
+1. **Popis** po odsekih 200 m, levo in desno do 60 m: kaj je tam po virih, kaj je v igri, kje je odstopanje. Zapis v `docs/proge/<id>.md`.
+2. **Cesta:** vrsta in barva asfalta, robne in sredinske črte, bankine, jarki, robniki, križišča, stranske ceste.
+3. **Ob cesti:** prave ograje in zidovi, smerniki, svetilke, drogovi, mostovi, predori, oporni zidovi.
+4. **Stavbe:** pravi tlorisi, višine, strehe in barve; tik ob cesti tudi okna po nadstropjih, balkoni in napušči.
+5. **Rastje in tla:** vrste, gostota in višina dreves po podatkih, polja, skale, voda, barva tal po državi.
+6. **Teren:** brežine, useki, nasipi in pečine iz javnega višinskega modela; nič ne lebdi in ni zakopano.
+7. **Preverjanje:** vsak odsek pred in po s kamero za avtom, nato drugi krog za največja preostala odstopanja. Ocene 1–5 za cesto, predmete, stavbe in rastje. Končano je, ko je vsaka **vsaj 4** ali je zapisano, zakaj viri tega ne omogočajo.
+8. **Neodvisen pregled** druge seje, šele nato golden.
+
+**Viri:** javni viri z licenco, navedeni v »Zaslugah« (O-23-2); nikoli Google Maps, Earth ali Street View. Česar v virih ni, se ne izmišlja, ampak zapiše kot neznano. **Meje ostanejo:** vožnja, os in širina ceste nespremenjene, omejitve izrisa, brez znamk in osebnih imen, brez zamrznjenih prog.
 
 ## Paketi
 
@@ -247,7 +262,7 @@ V vrsti so pred novimi progami (vrstice v »Načrtovano«, `docs/vrsta.md`), E p
 
 ## Viri
 
-- **Overture Maps** (izdaja 2026-10-21.0, javna shramba S3): stavbe, ceste, ograje, infrastruktura, pokrovnost tal. Stavbe iz vira Google (Google Open Buildings) so izločene.
+- **Overture Maps** (izdaja 2026-10-21.0, javna shramba S3): stavbe, ceste, ograje, infrastruktura, pokrovnost tal. Stavbe iz Google Open Buildings in drugih zbirk, ki so že v igri, ostanejo z navedenim virom (O-23-1, `docs/viri-prog.md`).
 - **OpenStreetMap** (ODbL 1.0), tudi prek Overture. Izpeljani podatki v datotekah prog so prav tako pod ODbL 1.0.
 - **ESA WorldCover 10 m** (CC BY 4.0) in **Sentinel-2** (Copernicus).
 - **Copernicus DEM** in Terrain Tiles za poravnavo podatkov na proge.
