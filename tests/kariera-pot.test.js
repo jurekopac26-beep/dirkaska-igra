@@ -100,13 +100,13 @@ function pravilo(Q, tracks, cats) {
     }
   }
   // the class cups: one a class (its index: its own tracks), up to RAZRED_N of the pool (rally and off-road: the roads; racing cars and
-  // trucks: the circuits; the rest: both; shorter than DOLGA, no Legends, no time trials), the goals; the stage by the class's order (no
+  // trucks: the circuits; the rest: both; shorter than DOLGA, no Legends, no time trials, no ice track), the goals; the stage by the class's order (no
   // prices given: RAZRED_RED, then the id), as many in each stage
   const cs = cats || [], red = (id) => { const i = K.RAZRED_RED.indexOf(id); return i < 0 ? K.RAZRED_RED.length : i; };
   const rank = cs.map(c => c.id).sort((a, b) => red(a) - red(b) || (a < b ? -1 : 1));
   if (Q.razredi.length !== cs.length) err.push('class cups: ' + Q.razredi.length + ' for ' + cs.length);
   Q.razredi.forEach((r, i) => {
-    const c = cs[i] || {}, pool = T.filter(d => K.vrsta(d) !== 'tt' && L.get(d.id) < K.DOLGA && !leg(d.id)
+    const c = cs[i] || {}, pool = T.filter(d => K.vrsta(d) !== 'tt' && !d.ice && L.get(d.id) < K.DOLGA && !leg(d.id)
       && (['reli', 'teren'].includes(c.id) ? K.vrsta(d) === 'cesta' : ['dirkalni', 'tovornjaki'].includes(c.id) ? K.vrsta(d) === 'krog' : true));
     if (r.id !== 'r-' + c.id || r.cat !== c.id || r.stopnja !== 1 + Math.floor(rank.indexOf(c.id) * S.length / cs.length) || r.vrsta !== 'razred' || r.kind !== 'razred' || r.diff !== 1 || r.name !== 'Pokal razreda · ' + c.name || !/^Class Cup · ./.test(r.en.name)) err.push(r.id + ': its fields');
     if (r.tracks.length !== Math.min(K.RAZRED_N, pool.length) || new Set(r.tracks).size !== r.tracks.length || !r.tracks.every(id => pool.some(d => d.id === id))) err.push(r.id + ': tracks ' + r.tracks);
