@@ -76,7 +76,7 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
   - Pri 25 m/s (90 km/h) in klicu 2 s: 105 m.
   - Pri 50 m/s (180 km/h) in klicu 2,5 s: 210 m.
 - **Zaporedje**: klici gredo po vrsti in se ne prekrivajo. Naslednji pride ~0,2 s po koncu prejšnjega, če je avto že na njegovi razdalji; v serpentinah sovoznik bere vnaprej, kot pravi sovoznik.
-- **Izpuščeni klici**: klic, ki ga avto prevozi (več kot 10 m čez prvo opombo, npr. po reševanju ali zavrtenju), se izpusti. Pod 5 m/s sovoznik počaka.
+- **Izpuščeni klici**: klic, ki ga avto prevozi (več kot 10 m čez prvo opombo, npr. po reševanju ali zavrtenju), se izpusti. Pod 5 m/s sovoznik počaka; prvi klic prebere že med lučmi za štart, če je prva opomba v dosegu klica (pregled vožnje 7, O-1-29).
 - **Drugi glasovi**:
   - Komentator utihne, ko je klic blizu (kot zdaj).
   - Policijski radio ima prednost: sovoznik takrat molči, napis pa dela.
