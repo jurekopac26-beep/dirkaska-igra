@@ -42,6 +42,18 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Ne spreminjaj tukaj:** oznake na cesti (dvojna rumena) ureja odprti PR #1008 (partyslo) v `js/world-portobelo.js` in `js/world-cesta.js`; ta dodelava jih ne spreminja.
 - **Viri raziskave:** © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI Canopy Height (CC BY 4.0); World Bank Climate Knowledge Portal (Panama); EGU General Assembly 2012, povzetek EGU2012-7968 (CC BY 3.0); PanamaLex (formacija Ocú); UNESCO WHC 135 (javni opis).
 
+## Izbire uporabnika na kratki progi (23. 12., noč)
+
+Dolžina proge ostane 2,57 km (vprašanje o podaljšavi ni odgovorjeno); izbire videza iz PR #1684 in dodelave istega dne so prenesene brez spremembe osi, višin, cilja in medalj.
+
+- **Hiše:** samo iz OSM (155), dodatnih, ki jih v OSM ni, ni več; vsako nadstropje ima posamezna okna, na steni proti cesti so vrata. Zapis »Hiše ostanejo, kot so bile« (spodaj, 21. 12.) za okna in dodatne hiše ne velja več. Razporeditev oken je približek.
+- **Ograja:** jeklena odbojna ograja na stebričkih na isti črti kot prej betonska. **Rob trka se premakne** na 17 kratkih odsekih (`walls`, 1612–2506 m): ograja je tam bliže cesti, da stojijo za njo še hiše iz OSM, nikjer bliže kot 3,0 m od roba asfalta. Trije odseki dolge proge (2954, 3508, 3753 m) so izpuščeni.
+- **Jasa pod trdnjavo:** trata z nizkim grmovjem; vrsta grmovja je v virih neznana.
+- **Morje in potoki:** izmišljenih zelenih otočkov v zalivu ni več; vzhodno od starega mesta je po OSM kopno; dodan potok pri ~2605 m. Reke Cascajal ne rišemo.
+- **Stranske ceste:** 10, širine po merilu 1,38 iz `tools/cesta/izvoz.py`.
+- **Dan dirke** (`js/world-portobelo-dan.js`, možnost C): zaprte stranske ceste, redarji, trak, ob startu in cilju šotori in vozila; vse za ograjo, brez trkov, napisov in znamk.
+- **Ročno urejeno:** `walls` v `js/tracks/portobelo.js` je enak kot v `tools/portobelo/build.py`; `build.py track` odstrani blok `stranske`, ki ga nato doda `tools/cesta/izvoz.py`.
+
 ## Dodelava 21. 12. (manjkajoče iz OSM)
 
 - **Hiše ostanejo, kot so bile** (odločitev uporabnika 21. 12.: možnost C, samo dodano iz OSM; nov videz z ločenimi okni, hodniki in pločevino ni sprejet).
