@@ -1413,19 +1413,31 @@
        stone walls, hedges, dark fences, railings of posts and rails; OSM's height where it has one ---- */
     let nBarr = 0;
     { const SB = ZD.street && ZD.street.barr, BW = SB ? SB.map(b => [b[0], b[1], b.slice(2)]) : ZD.walls.map(([k, fl]) => [k, 0, fl]), WR = SB ? 150 : 40, RL = [0.3, 0.32, 0.32];
+      // the pieces [ax, az, bx, bz] of the line a-b at least 0.8 m behind the race's barriers (tried every ~0.5 m; the whole line where none
+      // of it is nearer, nothing where its middle is)
+      const behindBar = (a, b) => {
+        const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz); if (len < 0.6) return [];
+        if (nrDist(a[0] + dx / 2, a[1] + dz / 2) > len / 2 + 30) return [[a[0], a[1], b[0], b[1]]];
+        const nm = nrNear(a[0] + dx / 2, a[1] + dz / 2); if (nm.i >= 0 && nm.dd < 0.8) return [];
+        const m = Math.ceil(len * 2), R = []; let t0 = -1;
+        for (let t = 0; t <= m + 1; t++) { let ok = false; if (t <= m) { const nn = nrNear(a[0] + dx * t / m, a[1] + dz * t / m); ok = nn.i < 0 || nn.dd >= 0.8; }
+          if (ok) { if (t0 < 0) t0 = t; } else if (t0 >= 0) { if (t - 1 > t0) R.push([a[0] + dx * t0 / m, a[1] + dz * t0 / m, a[0] + dx * (t - 1) / m, a[1] + dz * (t - 1) / m]); t0 = -1; } }
+        return R; };
       for (const [k, h0, fl] of BW) {
         if (k === 4) continue;
         const pts = flat2(fl); let drew = false;
         for (let q = 0; q + 1 < pts.length; q++) {
-          const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-          const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || nrDist(mx, mz) > WR || inDeck(nn) || isWater(mx, mz) || onSideSt(mx, mz)) continue;
-          const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = (k === 5 ? scenN : scen).get(mx, mz); drew = true;
-          if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, (h0 || 1.2) + 0.2, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
-          else if (k === 3) box(g, mx, y, mz, len + 0.1, h0 || 1.1, 0.08, ang, [0.24, 0.26, 0.26], null, true);
-          else if (k === 5) { const h = h0 || 1.0, c = Math.cos(ang), s_ = Math.sin(ang), n = Math.max(1, Math.round(len / 2));   // (a railing: its top rail and posts every ~2 m)
-            box(g, mx, y + h - 0.05, mz, len + 0.05, 0.05, 0.05, ang, RL, RL, true);
-            for (let p = 0; p < n; p++) { const t = (p + 0.5) / n - 0.5; box(g, mx + c * t * len, y - 0.05, mz + s_ * t * len, 0.05, h, 0.05, ang, RL, RL, true); } }
-          else box(g, mx, y - 0.4, mz, len + 0.2, (h0 || 1.0) + 0.4, 0.45, ang, [0.7, 0.67, 0.6], [0.78, 0.76, 0.72], true);
+          for (const [ax, az, bx, bz] of behindBar(pts[q], pts[q + 1])) {
+            const len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
+            const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nrDist(mx, mz) > WR || inDeck(nn) || isWater(mx, mz) || onSideSt(mx, mz)) continue;
+            const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = (k === 5 ? scenN : scen).get(mx, mz); drew = true;
+            if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, (h0 || 1.2) + 0.2, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
+            else if (k === 3) box(g, mx, y, mz, len + 0.1, h0 || 1.1, 0.08, ang, [0.24, 0.26, 0.26], null, true);
+            else if (k === 5) { const h = h0 || 1.0, c = Math.cos(ang), s_ = Math.sin(ang), n = Math.max(1, Math.round(len / 2));   // (a railing: its top rail and posts every ~2 m)
+              box(g, mx, y + h - 0.05, mz, len + 0.05, 0.05, 0.05, ang, RL, RL, true);
+              for (let p = 0; p < n; p++) { const t = (p + 0.5) / n - 0.5; box(g, mx + c * t * len, y - 0.05, mz + s_ * t * len, 0.05, h, 0.05, ang, RL, RL, true); } }
+            else box(g, mx, y - 0.4, mz, len + 0.2, (h0 || 1.0) + 0.4, 0.45, ang, [0.7, 0.67, 0.6], [0.78, 0.76, 0.72], true);
+          }
         }
         if (drew) nBarr++;
       }

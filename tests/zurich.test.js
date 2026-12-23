@@ -78,7 +78,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
   const front = new Map();
   scene.traverse(m => {
-    if (!m.isMesh || m.isInstancedMesh) return;
+    if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: every circuit's, hung over the barrier)
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
     const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
     for (let t = 0; t + 2 < n; t += 3) {
@@ -95,17 +95,17 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
         }
         continue;
       }
-      const lo = Math.min(A[1], B[1], D[1]), hi = Math.max(A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.3 || hi - lo < 1.5) continue;
+      const lo = Math.min(A[1], B[1], D[1]), hi = Math.max(A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.3 || hi - lo < 0.9) continue;   // (from 0.9 m: OSM's low walls, fences and railings too)
       for (const [P, Q] of [[A, B], [B, D], [D, A]]) { const c = Math.max(1, Math.ceil(Math.hypot(P[0] - Q[0], P[2] - Q[2])));
         for (let q = 0; q <= c; q++) { const x = P[0] + (Q[0] - P[0]) * q / c, z = P[2] + (Q[2] - P[2]) * q / c, i = near(x, z); if (i < 0) continue;
           const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i];
-          if (Math.abs(lat) >= bar - 0.05 || lo - W.hy[i] > 4 || hi < W.hy[i]) continue;   // (overhead: the wires, the gantries; below the road: the bridges' own sides)
+          if (Math.abs(lat) >= bar - 0.1 || lo - W.hy[i] > 4 || hi < W.hy[i]) continue;   // (overhead: the wires, the gantries; below the road: the bridges' own sides)
           const k = Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left'), v = front.get(k); if (!v || v[0] > Math.abs(lat)) front.set(k, [Math.abs(lat), bar]); } }
     }
   });
   const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
   check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
-  check('the world: no wall stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
+  check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
 }
 
