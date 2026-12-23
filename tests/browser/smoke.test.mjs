@@ -193,7 +193,7 @@ try {
     T.check('title demo in the rain with the setting, dry again without it; the next race dry (slicks with their dry grip, birds, cloud shadows, tyre marks)', d.demo === 1 && d.drawn && d2.demo === 0 && !d2.drawn && r2.rain === 0 && r2.wet && !r2.drawn && r2.birds && r2.clouds > 0.1 && r2.marks > 5 && errors.length === e0, JSON.stringify({ d, d2, r2 }));
   }
 
-  // 6. a Pikes Peak time trial to the finish: the record is stored under 'pikes@cs'
+  // 6. a Pikes Peak time trial to the finish: the record is stored under 'pikes2@cs'
   if (DVA) {
     await startTrack(page, 'pikes', 'tt');   // (Pikes Peak's time trial: the way tapped on its card, the race the other)
     const r = await page.evaluate(async () => {
@@ -201,7 +201,7 @@ try {
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
       await new Promise(r => setTimeout(r, 800));
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}');
-      return { phase: g.phase, t: g.race.player.finishTime, pikes: rec.tracks && rec.tracks['pikes@cs'] };
+      return { phase: g.phase, t: g.race.player.finishTime, pikes: rec.tracks && rec.tracks['pikes2@cs'] };
     });
     T.check('Pikes Peak run finishes, record saved for cs', r.phase === 'done' && r.pikes && r.pikes.bestTime > 0, `time ${r.t && r.t.toFixed(2)} s, record ${r.pikes && r.pikes.bestTime}`);
   }

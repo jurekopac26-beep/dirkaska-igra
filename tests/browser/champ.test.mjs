@@ -86,8 +86,8 @@ try {
 
   // 7. the last round of a series: one round already driven (the player 2nd), the second one (Toskana) to the finish
   await page.evaluate(() => {
-    const K = Core.champKeys(12), ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
-    localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'jezero', order: ord(2) }] }));
+    const K = Core.champKeys(12), old = (n) => Core.DRIVER_OLD[Core.DRIVER_NAMES.indexOf(n)] || n, ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
+    localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'jezero', order: ord(2).map(old).slice(0, -1), dnf: [old(K[12])] }] }));   // (kept with the drivers' names before the nicknames)
   });
   await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);

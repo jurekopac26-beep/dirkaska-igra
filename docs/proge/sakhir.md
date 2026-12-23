@@ -33,6 +33,10 @@ Samo videz, vse lege iz OSM (ODbL); črta ograj, trki in vožnja so enaki.
 - **Ocene (vira ni):** OSM nima višin teh predmetov in drugega javnega vira nismo našli. Svetilke 8 m, zidovi, ograje in vrata 2 m (kot drugod v igri); barve in oblika svetilk so prav tako ocena.
 - **Obremenitev (telefon, NIZKA):** 190 klicev risanja (največ 209), 365 tisoč oglišč (največ 433 tisoč).
 
+## Table razdalj ob asfaltnih conah (23. 12. 2026)
+
+Tabli 300 m (1.782 m) in 100 m (2.452 m) stojita tik ob stezi, 1,9 in 3,4 m od asfalta, in ne pri ograji (O-23-17); avto ju lahko zbije.
+
 ## Popis po 200 m in popravki (23. 12. 2026, B316)
 
 Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: #1627, komentar 7974646459. Številke so metri od črte, L levo, D desno.

@@ -64,6 +64,10 @@ Popis na #1627; samo videz (`js/world-quezaltepeque.js`).
 - **Ni dodano, ker podatek ne zadošča**: parkirišča so v OSM samo točke brez obsega (n1543738870, n1543738889, n1543738954, n1700981325); vrata v OSM so ob progi pri 58, 188 in ~2410 m, 27–33 m od osi, ne pri metrih iz popisa; portala podvoza (w141016353) s kamere za avtom pri 2640 in 2680 m nista prepoznavna.
 - **V skupni kodi** (`js/world-rbring.js`, `js/world-realizem13.js`; druga seja): lebdeče in potopljene ograje, stebri mreže, zelena črta izletne cone, nazobčana mrežna ograja 1636–1730 m.
 
+## Tabla razdalje ob asfaltni coni (23. 12. 2026)
+
+Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17); avto jo lahko zbije.
+
 ## Asfaltna izletna cona brez zaplat trave (23. 12. 2026)
 
 - **Napaka v risanju (tudi na `main`):** kjer teče ob izletni coni višji sosednji krak (do ~10 m višje), so trikotniki terena (mreža 8 m) in travnata bankina segli čez asfalt cone in del ograje, do 4,3 m nad asfaltom: 7 mest (1194–1222, 1892–1898 in 1930–1944 m levo; 1618–1620, 1638–1646, 1670–1686 in 1730–1744 m desno), skupaj ~1370 m².
