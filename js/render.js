@@ -11489,7 +11489,7 @@ const Render = (function () {
   }
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null;
-    return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.scrU.value) : 0, strgi: v.xtSc ? v.xtSc.a.map(r3) : null,
+    return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.map(r3) : null,   // (scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
       udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), xOn: !!v.xOn,
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }

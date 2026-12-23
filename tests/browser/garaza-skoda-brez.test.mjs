@@ -1,6 +1,6 @@
 // The race's damage and dirt in the garage with the career off (Matej 5. 12. 2026, garaza-dirka-0512): the player's own car comes home from a
 // race as the race left it, the career on or not, and stays so until Popravi / the wash / the service:
-//  1. a race on Jezero with the career off (pico, the player's own): its state at the finish kept (tdgp-career skoda.pico, the cond worn),
+//  1. a race on Jezero with the career off (levs, the player's own): its state at the finish kept (tdgp-career skoda.levs, the cond worn),
 //     the career still off
 //  2. the garage (its real profile, the career's, off): the car with its damage, Popravi offered, the dirt exactly as the race left it
 //  3. Popravi: the damage gone, kept so
@@ -15,14 +15,22 @@ const VI = `(v) => ({ a: Array.from(v.body.geometry.attributes.position.array), 
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: 'pico', carV: 3, color: 2 }, { width: 640, height: 360 });
+  // (realizem=0: without js/avti-realizem.js, the reflectors and the plate only the game adds: the garage's page does not load it, and the two
+  // bodies are compared vertex by vertex; alone, rivals: 0: a rival running into the car put back on the road wrecked it now and then)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0 }, { width: 640, height: 360 });
   // 1. the race
   await startTrack(page, 'jezero');
-  // (a real crash: the car turned at the barrier three times, the knocks the core's own, drawn frame by frame as in play; then to the line)
+  // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does: left at the barrier it is wrecked by
+  // the next knocks, and a torn wheel ends the race with no results; the knocks the core's own, drawn frame by frame as in play; then to the line.
+  // At 14 m/s, 50 km/h: one knock at full speed can tear a wheel off too.
+  // In the second half of the last lap: a damaged car on the autopilot has only a little way left to the line.)
   const kn = await page.evaluate(async () => { const g = window.__game; g.pause(); const P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
-    const step = async (sec, auto) => { for (let t = 0; t < sec; t += 0.25) { g.sim(0.25, auto); await raf(); } };
-    for (let n = 0; n < 3; n++) { await step(5, true); P.h += (n % 2 ? -1 : 1) * 0.7; await step(2.5, false); if (P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
-    await step(1, true); return { dmg: P.dmg, lost: Object.keys(P.lost || {}).length, n: Render.stanjeOf(P).udarci.length }; });
+    for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= g.race.laps && P.q.s > g.race.track.len * 0.5); k++) { g.sim(1, true); if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P); }
+    await raf();
+    const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0;
+    const step = async (sec, auto) => { for (let t = 0, k = 1; t < sec && (auto || !hit()); t += 0.05, k++) { g.sim(0.05, auto); if (k % 5 === 0 || (!auto && P.dmg > 0.2)) await raf(); } };   // (short steps: in a quarter of a second at the barrier the car can be wrecked)
+    for (let n = 0; n < 6 && !hit(); n++) { await step(n ? 3 : 1, true); const f = Math.min(1, 14 / P.speed); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7; await step(1.5, false); if (hit() || P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
+    await step(1, true); return { lap: P.lap, s: Math.round(P.q.s), dmg: P.dmg, lost: Object.keys(P.lost || {}).length, n: Render.stanjeOf(P).udarci.length }; });
   T.check('the race: a real crash (the barrier), the car damaged, its knocks kept', kn.dmg > 0.2 && kn.n > 0, JSON.stringify(kn));
   await driveToResults(page, { max: 300 });
   await page.waitForTimeout(800);
@@ -31,21 +39,21 @@ try {
     return Object.assign(eval(VI)(v), { cakajo: n1 - n0, rahel: L1[n1 - 1].amt }); }, VI);
   T.check('the finish: a knock of the last step, not drawn yet, is in the state too', cilj.cakajo === 2 || kn.n >= 95, String(cilj.cakajo));
   T.check('the lightest touch (it dents 3.5 cm too) kept as a knock, not rounded to none', cilj.rahel > 0 || kn.n >= 95, String(cilj.rahel));
-  const r = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), g = k && k.garage && k.garage.cars && k.garage.cars.pico;
-    return { on: k && k.on, sk: k && k.skoda && k.skoda.pico, cond: g && g.cond }; });
+  const r = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), g = k && k.garage && k.garage.cars && k.garage.cars.levs;
+    return { on: k && k.on, sk: k && k.skoda && k.skoda.levs, cond: g && g.cond }; });
   T.check('the race with the career off: the car\'s state at the finish kept, the career still off', r.on === false && r.sk && r.sk.dmg > 0 && r.sk.dirka, JSON.stringify({ on: r.on, dmg: r.sk && r.sk.dmg }));
   T.check('the race with the career off: the car worn (its cond), so the wash is offered', r.cond && r.cond.clean < 0.98 && r.cond.body < 1, JSON.stringify(r.cond));
 
   // 2. the garage
   await page.evaluate(() => { let a = null; try { a = JSON.parse(localStorage.getItem('apex-garage')); } catch (e) { /* none */ }   // (the guide seen)
-    localStorage.setItem('apex-garage', JSON.stringify(Object.assign(a || { v: 2, g: 1, mode: 'game', car: 'pico', lang: 'sl', sound: false, demo: false, flag: '' }, { guide: 1 }))); });
-  await page.goto(srv.base + '/garaza.html?car=pico');
+    localStorage.setItem('apex-garage', JSON.stringify(Object.assign(a || { v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, demo: false, flag: '' }, { guide: 1 }))); });
+  await page.goto(srv.base + '/garaza.html?car=levs');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.waitForFunction(() => { const c = __garage.G.cur; return c && c.gd && c.gd.stanje; }, null, { timeout: 60000 }).catch(() => {});
   const st = () => page.evaluate(() => { const c = __garage.G.cur, k = JSON.parse(localStorage.getItem('tdgp-career') || '{}');
-    return { id: c.M.id, mode: __garage.S.mode, stanje: c.gd && c.gd.stanje, dirt: c.v.dirtU && c.v.dirtU.value, pop: !document.getElementById('g-popravi').hidden, sk: k.skoda && k.skoda.pico, on: k.on }; });
+    return { id: c.M.id, mode: __garage.S.mode, stanje: c.gd && c.gd.stanje, dirt: c.v.dirtU && c.v.dirtU.value, pop: !document.getElementById('g-popravi').hidden, sk: k.skoda && k.skoda.levs, on: k.on }; });
   const g = await st();
-  T.check('the garage with the career off: the race\'s damage on the car, Popravi offered', g.id === 'pico' && g.mode === 'game' && g.stanje && g.pop, JSON.stringify({ id: g.id, mode: g.mode, stanje: g.stanje, pop: g.pop }));
+  T.check('the garage with the career off: the race\'s damage on the car, Popravi offered', g.id === 'levs' && g.mode === 'game' && g.stanje && g.pop, JSON.stringify({ id: g.id, mode: g.mode, stanje: g.stanje, pop: g.pop }));
   T.check('the garage: the dirt exactly the race\'s (not washed since the race)', g.sk && g.sk.dirka && g.dirt === Math.max(0, Math.min(1, +g.sk.dirka.k || 0)), JSON.stringify([g.dirt, g.sk && g.sk.dirka && g.sk.dirka.k]));
   // exactly the finish's car (#382, 22. 12.): the same body (the knocks replayed), lamps, glass, wheels, parts, scratches and dirt; again after the garage opened anew
   const same = async () => { const G = await page.evaluate(VI => { const c = __garage.G.cur; return Object.assign(eval(VI)(c.v), { st: GarazaOsnova.stanje(c.spec.skoda), ctx: typeof GarazaOsnova.stanje }); }, VI);
@@ -66,7 +74,7 @@ try {
 
   // 3. Popravi
   await page.click('#g-popravi');
-  const ok = await page.waitForFunction(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda, s = k && k.pico; return document.getElementById('g-popravi').hidden && (!s || !(s.dmg > 0.005)); }, null, { timeout: 90000 }).then(() => true, () => false);
+  const ok = await page.waitForFunction(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda, s = k && k.levs; return document.getElementById('g-popravi').hidden && (!s || !(s.dmg > 0.005)); }, null, { timeout: 90000 }).then(() => true, () => false);
   const z = await st();
   T.check('Popravi: the damage gone, kept so, the career still off', ok && z.on === false, JSON.stringify({ sk: z.sk, on: z.on }));
   await page.waitForFunction(() => GarazaOsnova.prazen(__garage.G.cur.spec.skoda), null, { timeout: 150000 }).catch(() => {});   // (the car itself at the service's end, its animation over)
@@ -74,7 +82,7 @@ try {
   T.check('Popravi: the car whole again (lamps, glass; the state for a car\'s file: cel)', cel.st.cel === true && !cel.st.deli.length && !cel.char && !cel.luc.some(Boolean) && !cel.okna.some(Boolean), JSON.stringify(cel).slice(0, 300));
   // 4. the damage on that one car only: the same model built whole after a damaged one is whole (22. 12.: the knocks went into the model's shared body); one car of each kind of body
   const vsi = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, out = {}, pos = () => Array.from(G.cur.v.body.geometry.attributes.position.array);
-    for (const id of ['pico', 'formula', 'kolibri', 'titan']) { const M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2;
+    for (const id of ['levs', 'formula', 'kolibri', 'titan']) { const M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2;
       const dirka = { k: 0.7, blato: 0.5, scr: 0.6, udarci: [{ lx: L * 0.8, lz: -W * 0.6, amt: 0.3 }, { lx: 0.1, lz: W, amt: 0.25 }], lost: [], luc: [1, 0, 0, 1], okna: [1, 0, 1, 0], wl: 0, roof: 0.3, dmg: 0.6, dz: [0.3, 0.3, 0.3, 0.3], cd: [0.3, 0.3, 0.3, 0.3] };
       const show = (skoda) => { G.show(Object.assign({}, s0, { M, deli: null, wreck: null, cond: { clean: 1, body: 1, engine: 1 }, skoda })); return pos(); }, raz = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.005) n++; return n; };
       const cel = show(null), sk = show({ dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka }), v = G.cur.v, vid = v.lightBroken[0] && v.lightBroken[3] && v.winBroken[0] && v.winBroken[2] && v.dirtU.value === 0.7 && v.scrU.value === 0.6;
