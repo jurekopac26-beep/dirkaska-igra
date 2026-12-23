@@ -5,6 +5,50 @@
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
+  // The garage's layers on a car without a loft: K.mainDecal, K.decal and K.topY of this build, over the skins' own rings (8 points: the
+  // sides' faces 0-1-2 and 4-5-6, the top's 2-3-4). A layer's polygon is cut at each face and laid on its plane, lifted along its normal.
+  // Up the sides v runs about each skin's own middle line (v 0.4 on it): a band follows the falling pods and the cover over them.
+  function skinLayer(K, R) {
+    const MID = 0.4, pods = [-1, 1].map(s => R.podRings(s)), lerp = (a, b, t) => a + (b - a) * t;
+    const span = (S, x) => { const A = S[0][0][0] > S[S.length - 1][0][0] ? S.slice().reverse() : S; let i = 0; while (i < A.length - 2 && x > A[i + 1][0][0]) i++;
+      return [A[i], A[i + 1], Math.max(0, Math.min(1, (x - A[i][0][0]) / (A[i + 1][0][0] - A[i][0][0])))]; };
+    const topSkin = (x) => x >= 1.5 ? R.NOSE : x > -0.355 ? R.TUB : R.COVER;
+    const at = (x, i, c) => { const [a, b, t] = span(topSkin(x), x); return lerp(a[i][c], b[i][c], t); };   // (a ring's point at x)
+    const topY = (x, z) => lerp(at(x, 3, 1), at(x, 4, 1), Math.min(1, Math.abs(z) / at(x, 4, 2)));
+    const prop = (x, key) => key === 'yt' ? at(x, 3, 1) : key === 'ybelt' ? at(x, 4, 1) : key === 'cr' ? 0 : at(x, 4, 2) - (key === 'w' ? 0.012 : 0);   // (w: the mirrors' feet, 12 mm out from it, on the edge)
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const clip = (P, U) => { const sg = Math.sign((U[1][0] - U[0][0]) * (U[2][1] - U[0][1]) - (U[1][1] - U[0][1]) * (U[2][0] - U[0][0]));   // (P cut to the convex U)
+      for (let i = 0; i < U.length && P.length; i++) { const a = U[i], b = U[(i + 1) % U.length], f = (p) => sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])), out = [];
+        for (let j = 0; j < P.length; j++) { const p = P[j], q = P[(j + 1) % P.length], fp = f(p), fq = f(q); if (fp >= 0) out.push(p); if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)]); } }
+        P = out; } return P; };
+    const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+    // one flat face of a skin: V its corners, U the same in the layer's plane, out its outside
+    const lay = (poly, V, U, out, col, lift, part) => { const pc = clip(poly, U); if (pc.length < 3 || area(pc) < 2e-6) return;
+      const e1 = sub(V[1], V[0]), e2 = sub(V[2], V[0]), n0 = cross(e1, e2), k = (dot(n0, out) < 0 ? -1 : 1) / Math.hypot(...n0), n = n0.map(q => q * k);
+      const ux = U[1][0] - U[0][0], uy = U[1][1] - U[0][1], vx = U[2][0] - U[0][0], vy = U[2][1] - U[0][1], det = ux * vy - uy * vx;
+      const Q = pc.map(([p, q]) => { const dx = p - U[0][0], dy = q - U[0][1], a = (dx * vy - dy * vx) / det, b = (ux * dy - uy * dx) / det; return [0, 1, 2].map(i => V[0][i] + e1[i] * a + e2[i] * b + n[i] * lift); });
+      let m = [0, 0, 0]; for (let i = 1; i < Q.length - 1; i++) { const c = cross(sub(Q[i], Q[0]), sub(Q[i + 1], Q[0])); m = m.map((q, j) => q + c[j]); }
+      K.face(dot(m, n) < 0 ? Q.reverse() : Q, col, { part }); };
+    // a face of four corners: whole when it is flat to 1.5 mm, else in the two triangles the skin draws
+    const quad = (poly, V, toU, out, col, lift, part) => { const n = cross(sub(V[1], V[0]), sub(V[2], V[0])), off = Math.abs(dot(n, sub(V[3], V[0]))) / Math.hypot(...n);
+      for (const T of off < 0.0015 ? [V] : [[V[0], V[1], V[2]], [V[0], V[2], V[3]]]) lay(poly, T, T.map(toU), out, col, lift, part); };
+    const each = (S, e, fn) => { for (let k = 0; k < S.length - 1; k++) { const A = S[k], B = S[k + 1]; fn([A[e], B[e], B[e + 1], A[e + 1]], A, B); } };
+    const LD = { prop, topY,
+      side(poly, col, sides, lift) {
+        for (const sd of sides || [-1, 1]) for (const [S, part] of [[R.NOSE, 'nose'], [R.TUB, 'body'], [pods[sd < 0 ? 0 : 1], sd < 0 ? 'podL' : 'podR'], [R.COVER, 'body']])
+          for (const e of sd < 0 ? [0, 1] : [4, 5]) each(S, e, (V, A, B) => {
+            if (S === R.TUB && A[0][0] < 0.7) return;   // (the tub beside the pods: hidden)
+            const up = S === R.COVER ? 0.1 : 0, mid = (x) => lerp(A[1][1], B[1][1], (x - A[0][0]) / (B[0][0] - A[0][0])) + up;   // (the cover's line over the pods)
+            const P = S === R.TUB ? half(poly, 0.66, 1) : S === R.COVER ? half(poly, -0.66, -1) : S === R.NOSE ? poly : half(half(poly, -0.62, 1), 0.6, -1);
+            if (P.length >= 3) quad(P, V, (p) => [p[0], p[1] - mid(p[0]) + MID], [0, 0, sd], col, lift, part); }); },
+      top(poly, col, lift) { for (const [S, part] of [[R.NOSE, 'nose'], [R.TUB, 'body'], [R.COVER, 'body']]) for (const e of [2, 3]) each(S, e, (V) => {
+        const P = S === R.TUB ? half(poly, 0.44, 1) : poly;   // (the tub's top ahead of the cockpit; it and the nose in the second colour: the stripes there in the paint)
+        if (P.length >= 3) quad(P, V, (p) => [p[0], p[2]], [0, 1, 0], S !== R.COVER && col === K.strp ? K.paint : col, lift, part); }); },
+    };
+    const half = (P, x, d) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = d * (a[0] - x), fb = d * (b[0] - x); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) out.push([x, lerp(a[1], b[1], fa / (fa - fb))]); } return out; };
+    K.mainDecal = () => LD; K.decal = () => LD; K.topY = topY;
+    K.body = Object.assign({}, K.body, { secs: [-1.95, -1.3, -0.7, -0.36, 0.35, 0.9, 1.5, 2.0, 2.5, 2.8].map(x => [x]) });
+  }
   VEHICLE_DEFS.push({
     id: 'hudournik', name: 'HUDOURNIK 26', cat: 'dirkalni', ord: 8, drive: 'MR',
     desc: 'Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje.',
@@ -25,11 +69,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         podR: { z: 3, th: 0.55, m: 5, r: 0.35, h: 0.14, lx: -0.15, lz: 0.6, f: 0.35 },
       },
     },
-    // where the garage's parts go (js/deli.js): as on the kart, the wheels' and the paint's only (no loft: every panel an explicit part)
+    // where the garage's parts go (js/deli.js): no loft here: the layers, the mirrors' feet and the aerial find
+    // the tub, the nose, the cover and the pods through build's own decal layer (skinLayer). None for a formula car: lamps, indicators,
+    // a grille, a bonnet, doors, a boot lid, a roof and glass, mud flaps, a second front lip, a fuel cap, towing straps, a tailpipe in sight
     mounts: {
+      krilo: { x: -2.42, w: 0.45, part: 'wing', top: [[-2.46, 0.47, 0.864, 0.05], [-2.12, 0.47, 0.824, 0.05]], front: -2.14 },   // (on the main plane, in place of the flap)
       platisca: {},
+      ogledala: { x: 0.2, y: 0.705, z: 0.45, w: 0.06, h: 0.05, d: 0.13, z0: 0.27 },
+      antena: { x: 1.2, z: 0.1, fin: [0.98, -0.1], front: [1.3, 0.08], whip: 1.2 },   // (on the tub's top ahead of the cockpit)
       zavore: { s: 1 }, matice: { k: 1, r: 0.2, lock: true },
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.1, 0.22], a: [70, 125] }, dim_gum: { w: 0.41 },
+      crte: { z: [0.05, 0.13], x: [[-1.9, -0.4], [0.74, 1.97], [2.13, 2.75]], fit: true, dy: -0.26, slash: 0.75, sx: [-1.5, 1.45] },
+      nalepke: { side: [[-0.5, 0.36], [0.76, 1.44], [-1.28, -0.72]], y: [0.29, 0.51], hood: { x: [1.02, 1.46], z: [0.03, 0.13] } },   // (y: about the skins' own middle line)
+      filter_zraka: { x: -0.82, y: 0.46, z: 0 }, akumulator: { x: -0.47, y: 0.21, z: 0 }, cip: { x: -0.58, y: 0.24, z: 0.41 },
+      turbo: { x: -1.18, y: 0.25, z: 0.1, twin: [-0.15, -0.01], ic: [-0.61, 0.235, 0] },
+      vzmeti: { in: 0.7, top: 0.48, seat: [0.24, 0.24] }, amortizerji: { in: 0.7, top: 0.5 }, stabilizatorji: { in: 0.42, floor: [0.16, 0.14] },   // (the springs and the dampers inboard, in the nose and under the cover, as on a formula)
     },
     // the look: no loft: the tub, the engine cover, the floor, the halo, the suspension and the driver in 'body'; the nose with the front
     // wing ('nose'), the rear wing with its beam wing ('wing'), the side pods ('podL' / 'podR')
@@ -55,13 +109,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.wingPlank(x0, y, x0 - c, y + p, th, -zi, zi, col);
           for (const sd of [-1, 1]) K.plate([[x0, y, sd * zi], [x0 - c, y + p, sd * zi], [x0 - c, y + p + dy, sd * zo], [x0, y + dy, sd * zo]], th, col);
         };
+        const TUB = [ring(1.5, 0.2, 0.54, 0.19, 0.16), ring(0.9, 0.12, 0.6, 0.27, 0.23), ring(0.35, 0.1, 0.63, 0.34, 0.29), ring(-0.35, 0.1, 0.65, 0.38, 0.33)], COVER = [ring(-0.36, 0.12, 0.97, 0.15, 0.34), ring(-0.7, 0.12, 0.86, 0.22, 0.34), ring(-1.3, 0.14, 0.6, 0.17, 0.22), ring(-1.95, 0.2, 0.42, 0.08, 0.1)],
+          NOSE = [ring(1.5, 0.205, 0.535, 0.185, 0.155), ring(2.0, 0.17, 0.45, 0.15, 0.12), ring(2.5, 0.12, 0.33, 0.11, 0.09), ring(2.8, 0.09, 0.2, 0.06, 0.05)];
+        const podRings = (s) => { const pr = (x, yb, yt, zi, zo, k) => { const zc = (zi + zo) / 2, hw = (zo - zi) / 2; return ring(x, yb, yt, hw, hw * k, s * zc); };
+          return [pr(0.62, 0.36, 0.64, 0.3, 0.56, 0.6), pr(0.4, 0.22, 0.66, 0.3, 0.71, 0.28), pr(-0.6, 0.1, 0.42, 0.28, 0.6, 0.35), pr(-1.3, 0.1, 0.27, 0.22, 0.36, 0.6)]; };
+        skinLayer(K, { TUB, COVER, NOSE, podRings });
         // ---- the tub (the survival cell); the cockpit's rim; the slim engine cover with the airbox over the head and a low fin; the
         //      floor with its edge wings, the plank, the big diffuser: 'body' ----
         K.part('body', () => {
-          K.skin([ring(1.5, 0.2, 0.54, 0.19, 0.16), ring(0.9, 0.12, 0.6, 0.27, 0.23), ring(0.35, 0.1, 0.63, 0.34, 0.29), ring(-0.35, 0.1, 0.65, 0.38, 0.33)],
+          K.skin(TUB,
             (k, e) => low(k, e) ? CF : top(k, e) ? S : P, CF, CF);
           K.face([[0.42, 0.638, -0.19], [0.42, 0.638, 0.19], [-0.4, 0.658, 0.23], [-0.4, 0.658, -0.23]].reverse(), DK);   // (the cockpit's opening)
-          K.skin([ring(-0.36, 0.12, 0.97, 0.15, 0.34), ring(-0.7, 0.12, 0.86, 0.22, 0.34), ring(-1.3, 0.14, 0.6, 0.17, 0.22), ring(-1.95, 0.2, 0.42, 0.08, 0.1)],
+          K.skin(COVER,
             (k, e) => low(k, e) ? CF : top(k, e) ? P : K.shade(P, 0.86), DK, CF);   // (the airbox's mouth over the head: dark)
           K.box(0.05, 0.03, 0, 2.7, 0.035, 1.58, 0, CF);                                   // the floor, out to the tyres
           K.box(0.05, 0.015, 0, 2.6, 0.015, 0.3, 0, [0.5, 0.42, 0.3]);                     // the plank under it
@@ -69,7 +128,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.face([[-1.25, 0.065, -0.6], [-1.25, 0.065, 0.6], [-2.25, 0.4, 0.6], [-2.25, 0.4, -0.6]], DK);   // the diffuser's roof
           for (const z of [-0.6, 0.6]) K.endplate([[-1.25, 0.05], [-2.28, 0.05], [-2.28, 0.42], [-1.25, 0.08]], z, 0.01, CF);
           K.box(-2.3, 0.26, 0, 0.03, 0.06, 0.1, 0, [1, 0.12, 0.08]);                      // the rain light
-          for (const sd of [-1, 1]) { bar([0.15, 0.6, sd * 0.3], [0.2, 0.7, sd * 0.42], 0.01, CF); K.box(0.2, 0.68, sd * 0.45, 0.06, 0.05, 0.13, 0, P); }   // the mirrors
+          K.deli('ogledala', () => { for (const sd of [-1, 1]) { bar([0.15, 0.6, sd * 0.3], [0.2, 0.7, sd * 0.42], 0.01, CF); K.box(0.2, 0.68, sd * 0.45, 0.06, 0.05, 0.13, 0, P); } });   // the mirrors
           // the wheel-wake winglets over the front tyres (on the brake ducts)
           for (const sd of [-1, 1]) K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.17), sd * (K.hw + 0.02), CF);
         });
@@ -94,7 +153,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the long, low nose, its tip on the front wing; the wing: four elements, low by the nose and climbing outboard, the
         //      curved endplates: 'nose' ----
         K.part('nose', () => {
-          K.skin([ring(1.5, 0.205, 0.535, 0.185, 0.155), ring(2.0, 0.17, 0.45, 0.15, 0.12), ring(2.5, 0.12, 0.33, 0.11, 0.09), ring(2.8, 0.09, 0.2, 0.06, 0.05)],
+          K.skin(NOSE,
             (k, e) => low(k, e) ? CF : top(k, e) ? S : P, CF, P);
           bent(2.86, 0.4, 0.06, 0.02, 0.022, 0.3, 0.98, 0.0, CF);      // the main plane, across the whole span
           bent(2.5, 0.2, 0.1, 0.05, 0.016, 0.16, 0.98, 0.06, CF);
@@ -105,8 +164,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { hinge: [[1.5, 0.3, -0.2], [1.5, 0.3, 0.2]] });
         // ---- the side pods: a narrow, high intake, the deep undercut under it, the top falling steeply to the floor (the downwash ramp) ----
         for (const s of [-1, 1]) K.part(s < 0 ? 'podL' : 'podR', () => {
-          const pr = (x, yb, yt, zi, zo, k) => { const zc = (zi + zo) / 2, hw = (zo - zi) / 2; return ring(x, yb, yt, hw, hw * k, s * zc); };
-          K.skin([pr(0.62, 0.36, 0.64, 0.3, 0.56, 0.6), pr(0.4, 0.22, 0.66, 0.3, 0.71, 0.28), pr(-0.6, 0.1, 0.42, 0.28, 0.6, 0.35), pr(-1.3, 0.1, 0.27, 0.22, 0.36, 0.6)],
+          K.skin(podRings(s),
             (k, e) => (s < 0 ? e === 6 || e === 7 || e === 0 : e === 5 || e === 6 || e === 7) ? UND : top(k, e) ? P : K.shade(P, 0.88), DK, UND);   // (the intake's mouth dark)
           K.number(-0.25, 0.46, s * 0.705, 0.12, { dir: s < 0 ? '-z' : 'z', bg: WH });
         });
@@ -114,7 +172,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      pylon; the beam wing low over the diffuser: 'wing' ----
         K.part('wing', () => {
           bent(-2.12, 0.34, 0.86, 0.04, 0.03, 0.2, 0.47, -0.05, P);
-          bent(-2.42, 0.22, 0.93, 0.1, 0.018, 0.2, 0.47, -0.05, S);
+          K.deli('krilo', () => bent(-2.42, 0.22, 0.93, 0.1, 0.018, 0.2, 0.47, -0.05, S));
           for (const sd of [-1, 1]) {
             K.plate([[-2.1, 0.81, sd * 0.47], [-2.66, 0.98, sd * 0.47], [-2.66, 0.8, sd * 0.53], [-2.1, 0.66, sd * 0.53]], 0.016, P);   // the tips rolling down
             K.endplate([[-2.12, 0.5], [-2.62, 0.5], [-2.68, 0.66], [-2.62, 0.8], [-2.1, 0.66]], sd * 0.535, 0.012, CF);
@@ -199,7 +257,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([0.72, 0.2, -0.1], [0.72, 0.2, 0.1], 0.045, RED, { n: 6, capA: AL, capB: AL });
 
           // -- under the engine cover: the energy store behind the tub, the airbox's duct down to the plenum
-          box6(-0.52, -0.38, 0.21, 0.44, -0.16, 0.16, GOLD, 'ufblr', K.shade(GOLD, 0.85));
+          K.deli('akumulator', () => box6(-0.52, -0.38, 0.21, 0.44, -0.16, 0.16, GOLD, 'ufblr', K.shade(GOLD, 0.85)));
           loft(-0.38, [[0.66, -0.1], [0.66, 0.1], [0.84, 0.055], [0.84, -0.055]], -0.72, [[0.56, -0.09], [0.56, 0.09], [0.72, 0.09], [0.72, -0.09]], [0.3, 0.3, 0.33]);
           // the V6: the crankcase, the two banks with their coil packs, the plenum over the valley and its runners, the motor in the valley
           box6(-1.08, -0.52, 0.19, 0.3, -0.11, 0.11, ALD, 'lrdf');
@@ -220,10 +278,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) K.bar([-0.58, 0.455, s * 0.1], [-1.02, 0.455, s * 0.1], 0.01, GOLD, { n: 3 });   // (the fuel rail)
           }
           const pl = [[0.47, -0.085], [0.47, 0.085], [0.535, 0.085], [0.575, 0.04], [0.575, -0.04], [0.535, -0.085]];
-          loft(-0.6, pl, -1.0, pl, i => i === 3 ? [0.34, 0.34, 0.38] : [0.28, 0.28, 0.31], { capA: [0.28, 0.28, 0.31], capB: [0.28, 0.28, 0.31] });
+          K.deli('filter_zraka', () => loft(-0.6, pl, -1.0, pl, i => i === 3 ? [0.34, 0.34, 0.38] : [0.28, 0.28, 0.31], { capA: [0.28, 0.28, 0.31], capB: [0.28, 0.28, 0.31] }));
           K.cyl([-0.6, 0.39, 0], [-1.06, 0.39, 0], 0.05, AL, { n: 6, capB: null });
           // the turbo behind the engine, its tail pipe down the cover's tail; the gearbox casing under it
-          K.cyl([-1.1, 0.39, 0], [-1.27, 0.39, 0], 0.085, AL, { n: 8, capA: null, capB: ALD });
+          K.deli('turbo', () => K.cyl([-1.1, 0.39, 0], [-1.27, 0.39, 0], 0.085, AL, { n: 8, capA: null, capB: ALD }));
           K.bar([-1.27, 0.39, 0], [-1.38, 0.385, 0], 0.062, EXH, { n: 6, r2: 0.045 });
           K.bar([-1.38, 0.385, 0], [-1.93, 0.335, 0], 0.045, EXH, { n: 6, r2: 0.04 });
           loft(-1.08, [[0.18, -0.1], [0.18, 0.1], [0.3, 0.1], [0.3, -0.1]], -1.75, [[0.245, -0.06], [0.245, 0.06], [0.3, 0.06], [0.3, -0.06]], i => i === 2 ? AL : ALD, { capB: ALD });
@@ -247,7 +305,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([0.15, 0.328, s * 0.45], [0.2, 0.4, s * 0.36], 0.02, HOSE, { n: 4 });
             K.bar([0.5, 0.5, s * 0.325], [0.5, 0.5, s * 0.6], 0.028, LN, { n: 5, r2: 0.016 });
             K.bar([0.34, 0.48, s * 0.325], [0.34, 0.45, s * 0.64], 0.022, LN, { n: 5, r2: 0.016 });
-            box6(-0.68, -0.48, 0.2, 0.29, s < 0 ? -0.5 : 0.37, s < 0 ? -0.37 : 0.5, ALD, 'ufblr', AL);
+            { const unit = () => box6(-0.68, -0.48, 0.2, 0.29, s < 0 ? -0.5 : 0.37, s < 0 ? -0.37 : 0.5, ALD, 'ufblr', AL); if (s > 0) K.deli('cip', unit); else unit(); }
             K.bar([-0.48, 0.25, s * 0.42], [-0.3, 0.33, s * 0.37], 0.012, ORA, { n: 3 });
           }
 
@@ -286,7 +344,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[-1.25, 0.069, -0.6], [-1.25, 0.069, 0.6], [-2.25, 0.404, 0.6], [-2.25, 0.404, -0.6]], [0.2, 0.2, 0.22], [0, 1, 0]);
           for (const z of [-0.42, -0.2, 0.2, 0.42]) two([[-1.27, 0.062, z], [-2.24, 0.39, z], [-2.24, 0.09, z], [-1.27, 0.035, z]], [0.22, 0.22, 0.24]);
         }, { inner: true, sub: 'dno', noCrush: true });
-        for (const id of ['celjusti', 'dim_gum']) K.deli(id, () => {});   // (the garage's calipers, the tyre smoke: none stock)
+        K.part('body', () => { for (const id of ['crte', 'nalepke', 'antena']) K.deli(id, () => {}); });
+        for (const id of ['celjusti', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (none stock)
       },
     },
   });
