@@ -68,4 +68,36 @@
       }
     }
   };
+
+  /* The flat roof's walled edge (card mombasa-2312, »hiše 3«): four low walls round the roof, in the house's colour, a paler coping on top. */
+  World.ext.mombasaStresniRob = function (g, box, bx, bz, Lb, Wb, ang, y, wc) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), c = wc.map(v => v * 0.93), top = wc.map(v => Math.min(1, v * 1.04)), t = 0.28, h = 0.95;
+    for (const q of [-1, 1]) {
+      const b = q * (Wb - t) / 2, a = q * (Lb - t) / 2;
+      box(g, bx - sa * b, y, bz + ca * b, Lb, h, t, ang, c, top, true);
+      box(g, bx + ca * a, y, bz + sa * a, t, h, Wb - 2 * t, ang, c, top, true);
+    }
+  };
+
+  /* The balconies and the door on the face to the road (card mombasa-2312, »hiše 3«): on the floors above the ground, in the windows' own
+     bays (a bay keeps its balcony up the whole house), a slab and a walled front; at the ground a wooden door in the middle bay.
+     front: 0 a house of OSM, 1 a house of the street front (its door is its own), 2 an old-town house (its door and wooden balcony too). */
+  World.ext.mombasaBalkoni = function (g, box, bx, bz, Lb, Wb, ang, y0, hh, wc, dx, dz, front) {
+    const { crH } = A, ca = Math.cos(ang), sa = Math.sin(ang), fl = Math.round(hh / 3.1);
+    const da = dx * ca + dz * sa, db = -dx * sa + dz * ca, alongL = Math.abs(db) * Lb >= Math.abs(da) * Wb;   // (the face the road sees most of)
+    const D = alongL ? Lb : Wb, H = (alongL ? Wb : Lb) / 2, q = (alongL ? db : da) < 0 ? -1 : 1, hd = alongL ? ang : ang + Math.PI / 2;
+    const P = (u, o) => (alongL ? [bx + u * ca - q * (H + o) * sa, bz + u * sa + q * (H + o) * ca] : [bx + q * (H + o) * ca - u * sa, bz + q * (H + o) * sa + u * ca]);
+    const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(2.3, s * 0.78), slab = [0.8, 0.78, 0.74], rail = wc.map(v => Math.min(1, v * 1.06));
+    if (!front) { const [x, z] = P(-D / 2 + (Math.floor(n / 2) + 0.5) * s, 0.05), wd = [0.44, 0.31, 0.21]; box(g, x, y0 - 0.2, z, 1.2, 2.5, 0.14, hd, wd, null, true); }
+    if (front === 2 || fl < 2) return;
+    for (let k = 0; k < n; k++) {
+      if (crH(bx + k * 7.3, bz, 71) > 0.55) continue;
+      const u = -D / 2 + (k + 0.5) * s, [sx, sz] = P(u, 0.45), [rx, rz] = P(u, 0.86);
+      for (let f = 2; f <= fl; f++) {
+        const y = y0 + (f - 1) * 3.1 + 0.85;   // (0.2 m under the window's sill)
+        box(g, sx, y - 0.14, sz, w, 0.14, 0.9, hd, slab, slab, true);
+        box(g, rx, y, rz, w, 0.9, 0.08, hd, rail, rail, true);
+      }
+    }
+  };
 })();

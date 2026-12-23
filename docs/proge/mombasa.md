@@ -33,3 +33,10 @@ Samo videz: sredinska črta, širine, ograje, podlage in fizika so iste (`tests/
 - **Pločniki in robniki (približek):** v mestnem delu do d = 1350 m (`js/world-mombasa-mesto.js`): meter prahu ob asfaltu, nizek betonski robnik, za njim tlak vse do ograje, odprt pri stranskih cestah in krožiščih (tam ostane pesek). Samo videz: podlaga za avte je ista kot prej. OSM tu pločnikov nima vrisanih; širina, tlak in robnik so ocena.
 - **Okna hiš (približek):** posamezna okna (1,2 × 1,3 m na ~3,5 m, po nadstropjih) namesto temnih pasov okoli cele hiše; obrisi in višine hiš so nespremenjeni.
 - **Odločitev o pločniku (21. 12. 2026): B**, tlak do ograje (`docs/slike/dodelava/mombasa-plocnik.webp`; A je bil pas 2,2 m ob cesti, C samo pesek kot prej).
+
+## Hiše in tla po odgovorih uporabnika (23. 12., kartica `mombasa-2312`)
+
+- **Hiše 3:** hiše z ravno streho imajo obzidan rob strehe (štirje nizki zidci v barvi hiše), na strani proti cesti balkone v oseh oken od prvega nadstropja navzgor (plošča in zidana ograja) in hiše iz OSM lesena vrata. Hiše starega mesta obdržijo svoj leseni balkon. Koda: `js/world-mombasa-mesto.js` (`mombasaStresniRob`, `mombasaBalkoni`), klic v `js/world-mombasa.js` (`house`). Videz balkonov in vrat OSM ne opisuje: je izbira uporabnika, ne podatek iz vira.
+- **Tla 3:** večinoma trava, rdeča zemlja samo v zaplatah; mestni prah je le še sled (`P.colFn` v `js/world-mombasa.js`). Raba tal ostaja po ESA WorldCover 2021.
+- **Meritev** (`PERF_ONLY=mombasa node tests/browser/perf.test.mjs`): prej 155 klicev (največ 236), 326 tisoč oglišč (največ 402); potem 155 (236), 339 tisoč (417). Os, širina, trki in vožnja so enaki.
+- **Ostane odprto** (popis, #1627): 29 izpuščenih stavb iz OSM ob ograji, dela poslopja 345–398 D, nasprotni vozišči, tekstura ribnikov, kotanja 270–510 m.
