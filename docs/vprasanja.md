@@ -175,10 +175,29 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `seoul-dan-dirke`
+
+Seul, dan dirke (UKAZ 15.55, PR #1686, `js/world-seoul-dan.js`): stranske ulice zaprte ~2,5 m za lovilno ograjo z vrsto rdeče-belih vodnih ovir, stožci z belimi pasovi in rumenim trakom, ob zapori policist v rumeno-zelenem jopiču; ob startu in cilju beli šotori 3 × 3 m, nekaj modrih, prenosna stranišča, bela ambulanta z rdeče-oranžnim pasom in svetel kombi; redarji v oranžnem na ~220 m; ljudi malo. Vse za ograjo, nič ne trči, brez napisov in znakov; obremenitev največ 144 → 145 klicev, 806,7 → 810,3 tisoč oglišč. Slike: `docs/slike/seoul-dan-dirke/` (480 m: zapora pri stranski ulici; 2955 m: cilj; `-a`, `-b`, `-c`).
+
+Odločeno 22. 12. 2026: **A** (najbližje virom), privzeto A; nadomešča odločitev 9. 12. 2026, 17.35 (»C (polno)«, na tej kartici B). B in C ostaneta za slike (`?seouldan=B`).
+
+1. **A: zapore, beli šotori 3 × 3 m, ambulanta, redarji (najbližje virom) — izbrano, privzeto.**
+2. B: gosteje ob startu in cilju (večji beli piramidni šotori, zastavice brez napisov, več ljudi).
+3. C: samo zapore stranskih ulic in redarji.
+
+### `dd-mapileng`
+
+Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `docs/proge/mapileng-dan-dirke.md`): avtomobilske dirke na prelazu javno ni (čezenj tečejo le cestni teki), zato je zapora narejena tako, kot jo za teke v Vietnamu naredi prometna policija (bel avto z modrimi črtami in beli motorji, policisti v rumenem, plastične ovire z vodo in stožci, rdeče-bel trak, redarji v jopičih z gasilnikom, reševalno vozilo na startu, pri spomeniku in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/mapileng-dan-dirke/A-0.webp`, `A-960.webp`, `B-0.webp`, `B-960.webp`, `C-0.webp`, `C-960.webp`. Kaj naj bo?
+
+1. B srednje: zapore, trak, redar na vsaki serpentini, nadstreški na startu in cilju, policijski motorji.
+2. A skromno: samo zapore, redarske točke in reševalna vozila.
+3. **C polno (odločeno 11. 12.; privzeto v kodi):** B in še stranišča, več nadstreškov, parkirani motorji domačinov in majhne skupine gledalcev pri spomeniku in razglediščih.
+4. Ne, brez dneva dirke.
+
+Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
-
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
-
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
 2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.
 3. C · praznik: B + senčniki s hrano in gledalci na treh serpentinah.
@@ -202,8 +221,8 @@ Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 t
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
 
-1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
-2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
+1. **Poln (odločeno 14. 12. na strani Odločitve; privzeto v kodi):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. Zmerno (B, 9. 12., nadomeščeno 14. 12.): samo reševalci, zapore in redarji.
 3. Brez (kot prej).
 ### `dd-kanaba`
 
@@ -448,6 +467,14 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
 
+## eljem-dan-dirke
+
+9. 12. 2026, jure.kopac26 (UKAZ 15.55, PR #1679, veja `podaljsava/eljem`). Kaj je ob cesti na dan dirke na progi El Jem? Slike (kamera za avtom): `docs/slike/eljem-dan-dirke/<A|B|C>-505.webp` (ovinek ob stranski ulici), `-778.webp` (glavno križišče), `-4500.webp` (cilj).
+- **A · po virih (priporočeno):** kupi gum na zunanji strani ostrih ovinkov, trak na kolih, stožci, redarji, rdeče zastave na drogovih, garda, policija, rešilec civilne zaščite; brez šotorov in ograj, gledalci samo graditeljevi.
+- **B · hitrostna preizkušnja:** trak, stožci, redarji, avti garde in redarjev, rešilec z ekipo (start, polovica, cilj); brez gum, zastav in policije.
+- **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
+- **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
+
 ## dodelava-hiva
 
 7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.
@@ -455,3 +482,21 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+
+### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
+
+1. Miza ostane premaknjena (TTD 1,4); roke, most in komora gredo k avtu.
+2. Klik na gume: vsa 4 kolesa (platišče in guma) se zapeljejo 15 cm bočno navzven in se osvetlijo; vrnejo se ob drugem kliku na gume ali ob izbiri drugega dela. Spojler in luči se ob kliku samo osvetlijo.
+3. Loputa sušilnika se premakne skupaj z avtom: ok.
+
+### `garaza-d` (15. 12. 2026, PR #1766, biketraveler) — **odločeno 15. 12.**
+
+**Izbira uporabnika:** šipe **A** (kot zdaj, 4×4); mašina **B** (vedno kratka, ≈ 2 s); predali **5** (predal izbranega dela zasveti); ikoni **A** (polni, kot zdaj); drugi dotik luči **A** (luč ugasne, meni se zapre). Izvedba: #1766.
+
+Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je narejena (pred/po: `docs/slike/garaza/sipa-kolibri-pred.webp`, `-po.webp`).
+
+1. **Šipe** (`sipe-*.webp`): **A** kot zdaj, 4 zavihki × 4 folije (16); **B** samo 3 stopnje (50, 20, 5 %), brez zavihkov (priporočeno: najpreprosteje); **C** 2 zavihka (folije, zrcalne) × 3.
+2. **Mašina ob »Kupi«** (`masina-*.webp`): **A** polna menjava z obročem in rokama (≈ 6 s); **B** kratka: obroč, del zasveti (≈ 2 s); **C** prvič pri delu A, nato B, dotik preskoči (priporočeno).
+3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
+4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
+5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
