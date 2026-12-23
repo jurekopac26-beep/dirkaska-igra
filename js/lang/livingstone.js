@@ -7,7 +7,6 @@
     'Nad sotesko': 'Above the Gorge',
     'Stari most': 'Old Bridge',
     'Drugi breg': 'Far Bank',
-    'Zadnji kilometer': 'Last Kilometre',
     'Na drugi breg': 'To the far bank',
   };
   (g.LangProge = g.LangProge || {})['livingstone'] = t;
