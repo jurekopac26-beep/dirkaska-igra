@@ -535,7 +535,7 @@
         const oi = Out(i), oj = Out(j), a = Pt(i, side * In(i), 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * In(j), 0.028);
         rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
         const g = (k, out) => { const c0 = o[k] + 1.55, h = 0.65 * f[k]; return [Math.min(out, c0 - h), Math.min(out, c0 + h)]; }, [i0, i1] = g(i, oi), [j0, j1] = g(j, oj);
-        if (i1 > i0 || j1 > j0) gb.get(a[0], a[2]).quadUp(Pt(i, side * i0, 0.034), Pt(i, side * i1, 0.034), Pt(j, side * j1, 0.034), Pt(j, side * j0, 0.034), [grn, grn, grn, grn]);
+        if (i1 > i0 || j1 > j0) gb.get(a[0], a[2]).quadUp(Pt(i, side * i0, 0.053), Pt(i, side * i1, 0.053), Pt(j, side * j1, 0.053), Pt(j, side * j0, 0.053), [grn, grn, grn, grn]);
       }
     };
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)

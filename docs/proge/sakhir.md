@@ -33,6 +33,40 @@ Samo videz, vse lege iz OSM (ODbL); črta ograj, trki in vožnja so enaki.
 - **Ocene (vira ni):** OSM nima višin teh predmetov in drugega javnega vira nismo našli. Svetilke 8 m, zidovi, ograje in vrata 2 m (kot drugod v igri); barve in oblika svetilk so prav tako ocena.
 - **Obremenitev (telefon, NIZKA):** 190 klicev risanja (največ 209), 365 tisoč oglišč (največ 433 tisoč).
 
+## Popis po 200 m in popravki (23. 12. 2026, B316)
+
+Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: #2098, komentar 7974646459. Številke so metri od črte, L levo, D desno.
+
+| Najdba | Popravljeno |
+|---|---|
+| 1. Pretrgani in potopljeni zidovi (3000 L, 400 D) | zid stoji na tleh, sklenjen; senca ob vznožju je mehka in prav obrnjena |
+| 2. Odrezane servisne ceste | konec zbledi v pesek; kjer se dotakne druge narisane ceste, se prelije v njeno barvo |
+| 3. Pesek kot kamnite plošče (ves krog) | droben pesek z mehkimi lisami prahu in grušča |
+| 4. Manjkajoče stavbe | 87 tlorisov iz OSM (`sk.bld`) |
+| 5. Stavbe brez oken | okna in vrata; nadstrešnice so odprte |
+| 7. Tribuni 464–534 L in 738–812 L v tleh | prva vrsta stoji na terenu |
+| 8. Kamele na asfaltu in v padoku | samo v pesku |
+| 9. Nazobčan zelen pas in rob asfalta, osamljeni kosi mreže in zidu | gladek neprekinjen pas in rob, osamljenih kosov ni |
+
+**Ocene ob drugem krogu** (kamera za avtom, vseh 27 mest po 200 m; ocenila ista seja, ki je popravljala):
+
+| | cesta | obcestje | stavbe | rastje | teren |
+|---|---|---|---|---|---|
+| prej | 4 | 2 | 2 | 3 | 3 |
+| potem | 4 | 4 | 4 | 4 | 4 |
+
+Dež in noč sta pregledana samo na izbranih mestih (noč pri 700, 2400 in 3600 m). Slike, levo prej, desno potem, pri 400, 1000, 3000 in 3200 m: `docs/slike/realizem/sakhir-b316.webp`.
+
+**Vprašanje za uporabnika (najdba 6):** v OSM je pri 1350–1410 m L in 1440–1470 m L prod (w881756727, w881756726), v igri je asfalt. Prod bi spremenil podlago in s tem vožnjo, zato ni spremenjeno. Ali ga dodamo?
+
+**Ostane:**
+- Najdba 10: pri 3400–4200 m je cesta 5–13 m nižja od modela GLO-30. Model je površinski (šteje tudi nasipe in tribune), zato brez boljšega vira ni spremenjeno.
+- Lege oken in vrat ter višine stavb brez podatka v OSM so ocena.
+
+**Prejšnja veja** `realizem-popravek/sakhir` (86c400d21) je v celoti vsebovana, prenesti ni bilo treba nič. **Vira:** OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30; zasluge so že v `README.md`.
+
+**Obremenitev (telefon, NIZKA):** 181 klicev risanja (največ 203), 365 tisoč oglišč (največ 422 tisoč).
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).

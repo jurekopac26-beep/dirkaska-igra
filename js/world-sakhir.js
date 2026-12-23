@@ -140,8 +140,9 @@
   // the strip's over the asphalt's); straight from the look's colMod: the ground's cached vertex colours (nrGCol) wait for the trees' shade
   const skTla = (x, z) => { const c = [0, 0, 0]; API.NR.colMod(x, z, c); if (c[1] > c[0]) { c[0] *= 0.8; c[1] *= 0.72; c[2] *= 0.9; } return [c[0] * skAvg[0] / 0.4, c[1] * skAvg[1] / 0.41, c[2] * skAvg[2] / 0.43]; };
   // the distance from (x, z) to the nearest other strip's edge (own: the strip's own points, left out)
-  const skDrugi = (L, own, x, z, o) => { let d = 1e9; for (const w of L) { if (w.p === own) continue; for (let q = 0; q + 1 < w.p.length; q++) {
-    const [ax, az] = w.p[q], [bx, bz] = w.p[q + 1], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), e = Math.hypot(ax + ex * t - x, az + ez * t - z) - w.HW; if (e < d) { d = e; if (o) o.col = w.col; } } } return d; };
+  const skDrugi = (L, own, x, z, o) => { let d = 1e9; for (const w of L) { if (w.p === own) continue; const P = w.pts || w.p; for (let q = 0; q + 1 < P.length; q++) {
+    if (w.why && (w.why[q] === 1 || w.why[q + 1] === 1)) continue;   // (not where it is itself left out at the barriers)
+    const [ax, az] = P[q], [bx, bz] = P[q + 1], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), e = Math.hypot(ax + ex * t - x, az + ez * t - z) - w.HW; if (e < d) { d = e; if (o) o.col = w.col; } } } return d; };
   function skWays({ root, exclPush, CR, naCesti }, ways, tex, st) {
     const na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     const rbs = new Map(), rbAt = (x, z) => { const k = Math.floor(x / SK_WAY) + ',' + Math.floor(z / SK_WAY); let rb = rbs.get(k); if (!rb) rbs.set(k, rb = new RB(true)); return rb; };
@@ -151,15 +152,21 @@
       if (n > 1) L.push({ p, HW, gap, col });
     }
     const past = (x, z) => { const q = nrNear(x, z); return q.i < 0 ? 1e9 : q.dd; };   // (metres past the barrier)
-    for (const { p, HW, gap, col } of L) {
+    for (const w of L) {   // (first which points of every way are drawn: an end meets only what is there)
+      const { p, HW, gap } = w;
       const n = p.length, pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       const M = pts.length, on = naCesti ? pts.map(na) : null, al = [0]; for (let q = 1; q < M; q++) al.push(al[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
       // why a point is left out: 1 the barriers (the service roads not inside the run-offs' barriers), 2 the side road drawn there already (one step over its end, no gap), 0 kept
       const why = pts.map(([x, z], q) => { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < gap + (gap > 3 ? HW : 0) || (gap > 3 && skLat(x, z, nn.i) < HW + 0.5))) return 1;
         return on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(M - 1, q + 1)] ? 2 : 0; });
+      w.pts = pts; w.why = why; w.al = al; w.on = on;
+    }
+    for (const { p, HW, gap, col, pts, why, al, on } of L) {
+      const M = pts.length;
       for (let q0 = 0; q0 < M; q0++) {
         if (why[q0]) continue; let q1 = q0; while (q1 + 1 < M && !why[q1 + 1]) q1++;   // (a run: q0 .. q1)
+        if (q1 === q0) continue;   // (one point alone: no strip)
         // its ends: into another strip or a side road as they are; a wide one at the barriers to them on both edges; the others fade into the sand, asphalt at a gravel way (or gravel at an asphalt one) into its colour
         const oc = [null, null], end = (q, w, j) => { const o = {}; if (w !== 2 && skDrugi(L, p, pts[q][0], pts[q][1], o) < 2 && o.col !== col) { oc[j] = o.col; return 1; } return end0(q, w); }, end0 = (q, w) => (w === 2 || skDrugi(L, p, pts[q][0], pts[q][1]) < 2 || (on && on[q]) ? 0 : w === 1 && gap < 3 ? 2 : 1), e0 = end(q0, q0 ? why[q0 - 1] : 0, 0), e1 = end(q1, q1 + 1 < M ? why[q1 + 1] : 0, 1), len = al[q1] - al[q0], fd = Math.min(SK_FADE, len / 2);
         let prev = -1, prb = null, pRow = null;
