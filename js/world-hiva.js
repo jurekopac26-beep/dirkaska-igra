@@ -375,7 +375,9 @@
           for (let w = 0; w < nw; w++) {
             const t = (w + 0.5) * l / nw; if (f === 0 && Math.abs(t - tDoor) < 1.7) continue;
             if (crH(bx + k * 7.1 + w, bz + f * 3.3, 16) < (f === 0 ? 0.35 : 0.2)) continue;   // (blank stretches: the old houses turn their backs to the street)
-            WINI.add(p[0] + ux * t, ys, p[1] + uz * t, rot, 1, 1, fr); nWin++;
+            const wx = p[0] + ux * t, wz = p[1] + uz * t;
+            if (Math.max(nrGround(wx, wz), nrGround(wx - ux * 0.56, wz - uz * 0.56), nrGround(wx + ux * 0.56, wz + uz * 0.56)) > ys - 0.08) continue;   // (on a slope: none whose sill the ground reaches)
+            WINI.add(wx, ys, wz, rot, 1, 1, fr); nWin++;
           }
         }
       }
