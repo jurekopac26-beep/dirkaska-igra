@@ -82,10 +82,32 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Meritev:** 156 klicev risanja (največ 236), 352 tisoč oglišč na sliko, enako kot prej.
 - **Posnetki:** veja `slike/mombasa-faza-2` (`stavbi-900m-primerjava.png`: nova stavba levo zgoraj; drobne razlike ob robu ceste so drugačen razpored madežev na pesku, ker se z dvema stavbama premakne naključno zaporedje).
 
-### Vprašanja (slike na veji `slike/mombasa-faza-2`)
+### Vprašanja (slike na veji `slike/mombasa-faza-2`) – odgovorjeno 23. 12. 2026, glej »Tretja faza«
 
 1. **Koleno betonske ograje na notranji strani ostrih ovinkov** (`koleno-1000m-d.png`, `koleno-1300m-l.png`): pri 1005–1011 m D (do 1,1 m), 251–253 m L (0,7 m) in 1297–1299 m L (0,3 m) gre rob trka (`T.bl`/`T.br`) za kratek kos nazaj in ograja, ki ga riše natančno, ima koleno. Možnosti: **A** pusti (ograja = rob trka); **B** zgladi rob trka na teh treh mestih za največ 1,1 m, ograja mu sledi (sprememba roba trka, zato potrebuje »ok«); **C** zgladi samo sliko ograje (vidna ograja bi bila do 1,1 m stran od roba trka). **Priporočilo: B.** Možnost C je bila preizkušena in umaknjena: isti postopek bi pri 962–984 m L zravnal namerno nišo roba trka (ograja 8,8 m stran od roba).
 2. **Novi stavbi onkraj 60 m** (poti 1584897899 in 1584897900, 64 in 68 m L pri 925–940 m): pravilo zajema je 60 m. **A** pusti (priporočeno, s proge se skoraj ne vidita); **B** dodaj kot izjemo.
 3. **Siva pot pod drevesom pri 2400 m L** (`pot-2400m-l.jpg`): kratek siv pas v travi se konča ~10 m pred ograjo. Vira zanj nisem preveril. **A** pusti (priporočeno, dokler vir ni preverjen); **B** naslednja seja preveri v OSM in ga podaljša ali odstrani.
 
 - **Ostane odprto iz prve faze:** stavbi `LD.bld` 78 in 79; črte in promet na nasprotnem vozišču; popis navaja, da je cesta pri 1335–1365 in 1650–1875 m 3–6 m pod GLO-30 (model s krošnjami; profil je del fizike in ostane).
+
+## Tretja faza: odgovori uporabnika (23. 12. 2026)
+
+- **Koleno ograje (izbira: zgladi, rob trka se premakne).** `wide` v `js/tracks/mombasa.js` (predloga v `tools/mombasa/build.py`) premakne 33 od 1819 vzorcev roba; os, širine ceste, višine, niša pri 962–984 m L in vsi drugi vzorci so enaki (primerjava `T.bl`/`T.br`/osi pred in po). Koordinate so +0,3 m, ker `T.idx` zaokroži navzdol.
+
+| Mesto | Vzorci | Največji premik | Primer (razdalja od osi) | Izid |
+|---|---|---|---|---|
+| 251 m L | 238–262 m | 0,69 m | 244 m: 16,17 → 16,86 m; 258 m: 17,37 → 16,72 m | gladek lok, koleno odpravljeno |
+| 1005 m D | 984–1012 m | 1,10 m | 1004 m: 12,34 → 11,24 m; 996 m: 14,04 → 13,04 m | rob ne teče več nazaj, vidna stopnica ostane |
+| 1297 m L | 1284–1292 m | 0,23 m | 1284 m: 9,49 → 9,26 m; 1292 m: 8,79 → 8,99 m | skoraj kot prej, oster vogal ostane |
+
+- **Zakaj ostanek:** znotraj potrjenih mej (1,1 in 0,3 m) kolena pri 1005 m D in 1297 m L ni mogoče povsem odpraviti (preverjeno z iskanjem najboljših premikov v oknih ±20 in ±50 m). Gladek lok bi po oceni potreboval ~1,5–1,6 m pri 1005 m D in ~0,5–0,9 m pri 1297 m L.
+- **Stavbi 1584897899 in 1584897900 (izbira: ne dodamo):** brez spremembe.
+- **Siva pot pri 2400 m L (izbira: preveri in podaljšaj ali odstrani):** v OSM je pot 458295170 čez golf igrišče; stranska cesta pri 2501 m L je bila odrezana pri 64 m in zdaj teče do svojega konca v zemljevidu (202 m; `podaljsaj` v `tools/cesta/izvoz.py`). Rob trka in os sta v vseh 1819 vzorcih enaka.
+- **Stranski učinek (samo videz):** naključno zaporedje se premakne, zato so madeži na tleh, grmi in balkoni ene hiše levo pri 232–240 m drugačni.
+- **Posnetki pred/po:** veja `slike/mombasa-faza-3`.
+- **Golden:** osvežiti je treba samo eno dirko, `mombasa/cs` v `tests/golden/proge/mombasa.json` (zmagovalni čas enak, 86,88 s; spremeni jo premik roba trka, pred njim je bila enaka). Druge štiri dirke, sedem voženj v `golden.test.js` in dirke na 77 drugih progah so enake. Do osvežitve je `races.test.js` pri tej dirki rdeč.
+- **Meritev:** 156 klicev risanja (največ 235), 352 tisoč oglišč na sliko (največ 421 tisoč); prej 156, 236 in 352 tisoč.
+
+### Vprašanje
+
+1. Ali sme rob trka pri 1005 m D do ~1,6 m in pri 1297 m L do ~0,9 m, da ostanka kolena ni več? **A** da; **B** pusti, kot je zdaj.
