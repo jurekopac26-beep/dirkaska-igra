@@ -570,6 +570,12 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Senca pod šopi trave: brez.
 - **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
+- **Meni, štiri vprašanja iz #2243** (veja `popravek/meni-odgovori-2312`):
+  - Escape zapre posnetek: enako kot Končaj, v »Posnetek do sem« kot Nazaj v dirko, pri uvodu kot Preskoči. V foto načinu Escape najprej zapre foto, nato posnetek; med risanjem oznake in ob odprtem oknu orodja za napake posnetka ne zapre.
+  - Rezultati, telefon ležeče: okvir z najboljšim trenutkom je nižji (z 78 na 50 px, manjša slika), v tabeli je vidna ena vrstica več. Pokonci in na namizju enako. Slika: `docs/slike/meni-2312/odgovori-rezultati.webp`.
+  - Trak pri progi: Medium ostane med črtami z manjšimi črkami (13,5 px na zaslonih do 429 px širine), enako »65 %« in ime dirke. Širši zasloni in namizje enako. Slika: `docs/slike/meni-2312/odgovori-trak.webp`.
+  - Dvojni naslov »Controls« ostane.
+- **Garaža, višina vrat** (veja `popravek/garaza-vrata-390-2312`): zavesa vrat je dvignjena s 3,47 na 3,90 m, da gre visoko krilo pod njo. Običajni pogled v garažo je skoraj enak, vožnja je enaka. Sliki: `docs/slike/garaza-visina-vrat/prej-potem-vrata.webp` in `prej-potem-obicajno.webp`.
 - **O-23-14 Table, ki jih avto podre.** Na 21 nezamrznjenih dirkališčih stojijo table znotraj ograje, ob cesti, da jih voznik lahko zbije (uporabnik, 23. 12. 2026: »Te table naj bodo znotraj ograje ob cesti da jih voznik lahko zbije«). Vir navedka: `docs/igra.md` (»Znotraj ograje«), commit 5be2376e5; seznam prog: `BB.loose` v `js/core.js`. Zamrznjene proge ostanejo, kot so.
 - **O-23-15 Zadnji odgovori za nočni golden** (uporabnik, 23. 12. 2026 zvečer, stran Odločitve).
   - Portobelo: daljša proga (3,88 km, zlata 1:30, novi rekordi `portobelo2`); ostanejo ograja bliže, hiše iz OSM in dan dirke C.
