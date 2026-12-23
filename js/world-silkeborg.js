@@ -142,11 +142,12 @@
         for (let k = 0; k < S; k++) { const k1 = (k + 1) % S; g.quadO(A[k], A[k1], Bq[k1], Bq[k], c0, [x, y - 4 * r, z], null, [c0, c0, c1, c1]); } }
       exclPush(x, z, r + 2); CR.avoid(x, z, r + 1); st.mounds++;
     }
+    const CLAD = [0.4, 0.42, 0.44];   // (the 43 x 18 m hall on the right at 2080-2123 m: darker grey cladding, so it stands out less; the user's choice, 23. 12. 2026; an estimate, there is no source for its colour)
     const b6 = sk.bld || [], WALL = [[0.8, 0.78, 0.74], [0.76, 0.72, 0.64], [0.56, 0.33, 0.27], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.34, 0.35, 0.37], [0.44, 0.24, 0.19]];   // (quiet tones: nothing brighter than the road's own white lines)
     for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a flat or low roof
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
+      const wc = h > 6 ? (L > 40 ? CLAD : WALL[3]) : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -204,7 +205,9 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true,   // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
+    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true,
+      padBar: [[495, 530, -1], [1890, 1925, -1], [2015, 2105, -1]],   // (low movable barriers on the asphalt of the other layouts where it crosses the barrier line on the left (the user's choice, 23. 12. 2026): only the picture, the crash edge as before; js/world-rbring.js)
+      // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
       pitGap: [40], noTower: true, pitTower: 0,   // (two pit buildings 10 m apart, as in OSM (the gap about 37-43 m past the line), in step with the boxes every 10 m: no garage at 40-50 m; no race control tower on the map: the name on the first one's roof edge)
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit buildings on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
       woods: SK_WOODS, extra: skExtra,
