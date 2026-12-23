@@ -7,20 +7,25 @@
 //   - the two squares (ways 668708897 and 668708898: place=square), paved slabs: the one beside the pitch and the one toward the bay, left of
 //     the road;
 //   - the four streams that cross the road (waterway=stream; ways 1348398295 and 1348398312 · 1348398305 · 604025447 · 604027997), their open
-//     stretches from 0.8 m behind the barriers to 60 m from the road: a narrow ribbon of water between two low banks, on the ground as it is.
+//     stretches from 0.8 m behind the barriers to 60 m from the road: a narrow ribbon of water between two low banks, on the ground as it is;
+//   - (21. 12.) the car park on the bay's side of the first bend (way 668843829: amenity=parking, parking=surface), of dirt as the service road
+//     through it (way 668843826: surface=dirt); the concrete steps to the view point as far as the fort's wall (way 113896860:
+//     surface=concrete, no handrail); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
+//     are mapped as absent) and the net of the volleyball pitch.
 // Kept open (two hooks in js/world-portobelo.js, World.api.pbFree and World.api.pbOpen): the track's world fills the built-up land cover with
 //   houses of its own and plants trees by the land cover; neither stands on the pitch, on the squares, on the volleyball pitch (way 668708899)
 //   or in a stream's bed any more, and no house of its own in the park (way 1396647624: leisure=park) or over a stream. The buildings that
 //   OpenStreetMap maps are not touched.
-// Not drawn again (the world has them): the buildings, the fort, the coast and the sea, the trees by the land cover, the road's two bridges.
+// Not drawn again (the world has them): the buildings, the fort, the coast and the sea, the trees by the land cover, the road's two bridges, the pier.
 // Not drawn at all, said in the pull request: the culverts and the two short stretches of stream beside them (ways 1348398314, 1348398320:
-//   inside the barrier line or within 4 m of it), the old stone bridge and its cobbled approaches (inside the barrier line), the two benches
-//   (at the barrier line, behind the wall), the pier (it starts 50 m from the road), the fitness station (no equipment mapped), the car park
-//   and the volleyball pitch (no surface mapped), the grass pitch (beyond 60 m), the side roads and paths (#779), the information board,
-//   the names.
+//   inside the barrier line or within 4 m of it), the old stone bridge and its cobbled approaches, the park's two benches and the
+//   information board (all inside the barrier line or at it), the cobbled bridge of the street by the bay (way 670927184: behind a house, at the
+//   game's shore), the fitness station (no equipment mapped), the volleyball pitch's surface (none
+//   mapped), the lawns (the ground is green there already), the grass pitch (beyond 60 m), the side roads and paths (#779), the names.
 // Assumed and said so in the pull request: the streams' width (1.6 m of water, less between houses that stand closer; no width is mapped), the
 //   first stream's last 4 m (OpenStreetMap's stream ends at its coastline, the game's shore lies 2 m farther), the goals (3 m by 2 m, from sport=soccer
-//   on a pitch of 32 m by 15 m; no goal is mapped), the squares' paving (no surface is mapped); the slabs follow the game's ground.
+//   on a pitch of 32 m by 15 m; no goal is mapped), the squares' paving (no surface is mapped); the slabs follow the game's ground;
+//   the width of the steps (1.6 m), the size and the colour of the stop's plate, the height of the net.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
@@ -43,6 +48,10 @@
     [[2099.81, -565.55], [2098.74, -570.89], [2095.16, -579.29], [2090.28, -586.94], [2087.46, -591.77], [2084.64, -597.89], [2084.39, -602.97], [2086.44, -608.58], [2084.43, -615.56],
       [2085.74, -619.66], [2083.01, -626.94], [2087.45, -650.63], [2087.09, -670.82], [2090.05, -679.99], [2089.24, -698.72]]   // way 604027997 (the fourth, under the second bridge)
   ];
+  const CARPARK = [[148.8, -182.2], [160.2, -192.9], [173.6, -201.5], [187.1, -207.7], [200.8, -212.1], [211.3, -210.6], [218.0, -204.9], [220.4, -198.8], [217.5, -193.6], [198.8, -178.6],
+    [187.0, -167.3], [178.4, -161.1], [172.4, -158.2], [166.2, -158.0], [159.9, -161.3], [153.7, -164.1], [149.7, -169.1], [148.1, -175.4]];   // way 668843829
+  const STEPS = [[1382.2, -645.2], [1419.2, -646.8], [1470.2, -648.8], [1483.4, -653.7], [1487.2, -645.3], [1495.7, -651.8]];   // way 113896860
+  const STOP = [1893.0, -697.4];   // node 5373764526
   const HW = 0.8, CREST = 0.95, FOOT = 1.7;   // a stream across: half the water, the banks' crests and their feet in the ground (m from its line)
 
   const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -76,10 +85,14 @@
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [x, z] = bil(P, (2.2 + (lu - 4.4) * i / nu) / lu, (2.2 + (lv - 4.4) * j / nv) / lv); FREE.push([x, z, 4]); }
   }
   for (const L of LINES) for (let k = 0; k < L.length; k += 2) FREE.push([L[k][0], L[k][1], 2.6]);
+  for (let x = 150; x <= 220; x += 5) for (let z = -211; z <= -158; z += 5) if (inPoly(CARPARK, x, z)) FREE.push([x, z, 3.4]);
+  for (const p of every(STEPS, 2.5)) FREE.push([p[0], p[1], 2]);
+  FREE.push([STOP[0], STOP[1], 1.6]);
   A.pbFree = () => FREE;
-  A.pbOpen = (x, z) => [PITCH, SQ1, SQ2, PARK, VOLLEY].some((P) => areaD(P, x, z) < 8) || LINES.some((L) => lineD(L, x, z) < 6.5);
+  A.pbOpen = (x, z) => [PITCH, SQ1, SQ2, PARK, VOLLEY, CARPARK].some((P) => areaD(P, x, z) < 8) || lineD(STEPS, x, z) < 7 || LINES.some((L) => lineD(L, x, z) < 6.5);
 
   const CONCRETE = [0.66, 0.65, 0.62], CONCRETE_EDGE = [0.5, 0.49, 0.47], PAVING = [0.63, 0.59, 0.53], PAVING_EDGE = [0.48, 0.45, 0.4], GOAL = [0.92, 0.92, 0.88];
+  const DIRT = [0.52, 0.44, 0.33], STEEL = [0.62, 0.63, 0.63], PLATE = [0.82, 0.82, 0.78];
   const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33];
 
   function add(out) {
@@ -152,6 +165,34 @@
         }
         k = e;
       }
+    }
+    const R2 = rng(15508);   // (its own draws: the slabs and the streams above keep theirs)
+
+    // the car park: cells of 2 m on the ground, the corners outside its outline drawn in to the nearest point of it, worn paler in the middle
+    {
+      const near = (x, z) => { let d = 1e9, q = null; for (let i = 0, j = CARPARK.length - 1; i < CARPARK.length; j = i++) { const a = CARPARK[j], b = CARPARK[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), p = [a[0] + dx * t, a[1] + dz * t], e = Math.hypot(x - p[0], z - p[1]); if (e < d) { d = e; q = p; } } return [q, d]; };
+      const V = new Map(), at = (i, j) => { const key = i * 1000 + j; let v = V.get(key); if (!v) { const x0 = 146 + i * 2, z0 = -214 + j * 2, ins = inPoly(CARPARK, x0, z0), [q, d] = near(x0, z0), x = ins ? x0 : q[0], z = ins ? z0 : q[1], y = nrGround(x, z); v = { ins, ok: clear(x, z) && y > 0.1, p: [x, y + (ins && d > 0.6 ? 0.07 : 0.02), z], c: vary(DIRT, R2, 0.08).map(w => w * (ins && d > 4 ? 1.08 : 0.94)) }; V.set(key, v); } return v; };
+      for (let i = 0; i < 38; i++) for (let j = 0; j < 29; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (!q.some(v => v.ins) || !q.every(v => v.ok)) continue; ch.get(q[0].p[0], q[0].p[2]).quadUp(q[0].p, q[1].p, q[2].p, q[3].p, q.map(v => v.c)); }
+    }
+
+    // the steps: a tread of concrete every 0.9 m along the line, each level across, its front down to the one below
+    {
+      const P = every(STEPS, 0.9), mk = typeof PB_DATA !== 'undefined' && (PB_DATA.marks || []).find(m => m[1] === 'castle' && m[4].length > 7), fort = mk ? mk[4].reduce((o, v, k, f) => (k % 2 || k + 1 >= f.length ? o : [...o, [v, f[k + 1]]]), []) : null;   // (the fort's outline: the steps end at its wall)
+      for (let k = 0; k + 1 < P.length; k++) {
+        const a = P[k], b = P[k + 1], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (!clear(x, z) || nrDist(x, z) > 60 || bldD(x, z) < 1 || (fort && (inPoly(fort, x, z) || areaD(fort, x, z) < 1))) continue;
+        const y = Math.max(nrGround(a[0], a[1]), nrGround(b[0], b[1]), nrGround(x, z)); box(ch.get(x, z), x, y - 0.35, z, 0.92, 0.42, 1.6, Math.atan2(b[1] - a[1], b[0] - a[0]), CONCRETE_EDGE, vary(CONCRETE, R2, 0.06), true);
+      }
+    }
+
+    // the bus stop: a pole with a blank plate, its face along the road
+    {
+      const [x, z] = STOP, y = nrGround(x, z), rot = Math.atan2(nrDist(x, z + 0.5) - nrDist(x, z - 0.5), nrDist(x + 0.5, z) - nrDist(x - 0.5, z)), g = ch.get(x, z);
+      if (clear(x, z)) { box(g, x, y - 0.1, z, 0.08, 2.6, 0.08, rot, STEEL, null, true); box(g, x, y + 2.0, z, 0.5, 0.5, 0.05, rot, [0.24, 0.42, 0.66]); }
+    }
+    {   // the volleyball net across the middle of its pitch
+      const p = bil(VOLLEY, 0.5, 0.08), q = bil(VOLLEY, 0.5, 0.92), y = Math.max(nrGround(p[0], p[1]), nrGround(q[0], q[1])), rot = Math.atan2(q[1] - p[1], q[0] - p[0]), g = ch.get(p[0], p[1]);
+      if (clear(p[0], p[1]) && clear(q[0], q[1])) { for (const e of [p, q]) box(g, e[0], nrGround(e[0], e[1]) - 0.1, e[1], 0.1, y - nrGround(e[0], e[1]) + 2.55, 0.1, rot, STEEL, null, true);
+        for (const h of [1.5, 1.83, 2.16, 2.4]) box(g, (p[0] + q[0]) / 2, y + h, (p[1] + q[1]) / 2, len(p, q), h > 2.3 ? 0.07 : 0.025, 0.03, rot, PLATE); }
     }
     ch.addTo(out.root, out.matV, false, true);
   }
