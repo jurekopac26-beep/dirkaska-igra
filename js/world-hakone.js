@@ -126,8 +126,9 @@
   /* ---- how high the ground may stand at (x, z) for the road beside it: a grid vertex up to 7.1 m past a barrier (a 5 m cell's diagonal) shares a
      triangle with the verge inside it, so the railway's bench or an upper leg's levelling there would spill over the verge and bury the
      guardrail. 0.3 m under the road at the barrier, 3.7 m over it 7.1 m out; the bed or the upper leg then stands on a wall. leg 0: every
-     stretch but the hairpins (17.78-19.95 km, a fix of their own); leg 1: only HK_LEGS' stretches and sides, where an upper leg runs right above ---- */
-  const HK_LEGS = [[4040, 4190, -1], [7514, 7536, 1], [16670, 16702, -1]];   // [from, to (m past the start line), side]
+     stretch but the hairpins (no railway there); leg 1: only HK_LEGS' stretches and sides, where an upper leg runs right above (the hairpins'
+     whole stretch, 17.78-19.95 km, both sides: vrH holds a vertex under the nearest leg only) ---- */
+  const HK_LEGS = [[4040, 4190, -1], [7514, 7536, 1], [16670, 16702, -1], [17780, 19950, -1], [17780, 19950, 1]];   // [from, to (m past the start line), side]
   function hkLimit(x, z, leg) {
     const P = API.VR, H = API.VRHC, cx = Math.floor(x / H) - P.cx0, cz = Math.floor(z / H) - P.cz0; let e = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
