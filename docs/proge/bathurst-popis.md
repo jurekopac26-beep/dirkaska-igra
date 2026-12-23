@@ -133,7 +133,7 @@ Vir vseh leg: © OpenStreetMap contributors, ODbL 1.0 (natančnost približno 1 
 
 **Širina 1700–3820 m:** med zidovoma je 14,0 m, kot je bilo (odločitev uporabnika 23. 12. 2026: zidova čez vrh ostaneta; vmes sta bila na tej veji 12 m narazen), tudi prehod na obeh koncih je enak kot prej (20 m). V OSM je mediana 12,1 m (175 meritev, srednja polovica 11,2–14,1 m). Ker os ceste ostane, sta zidova v igri simetrična; v OSM je cesta ponekod bližje enemu od njiju.
 
-**Pesek** (obstoječa podlaga igre, oznaka 3): poleg štirih con še 5130–5440 m levo (do prvega ovinka šikane) in ob uvozu v bokse 5898–6004 m levo; ob cesti ostane pas asfalta. Coni 2846–3040 m desno in 5716–5892 m levo sta spet trava (»Popravki po pregledu«). Uvoz v bokse je prevozen. Vzpon 318–830 m levo je do zidu trava (`noGravel`).
+**Pesek** (obstoječa podlaga igre, oznaka 3): poleg štirih con še 5130–5440 m levo (do prvega ovinka šikane) in ob uvozu v bokse 5898–6004 m levo; ob cesti ostane pas asfalta. Cona 2846–3040 m desno je spet trava (»Popravki po pregledu«); cona 5716–5892 m levo je bila po pregledu prav tako trava, zdaj pa je tam spet pesek po obrisu OSM (odgovori uporabnika 23. 12., [bathurst.md](bathurst.md)), skupaj sedem con. Uvoz v bokse je prevozen. Vzpon 318–830 m levo je do zidu trava (`noGravel`).
 
 | Izmerjeno | Prej | Zdaj |
 |---|---|---|
