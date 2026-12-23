@@ -24,6 +24,8 @@ const FLEET = [
   'browser/rezervna-kolesa.test.mjs',
   'browser/zrcalni.test.mjs',
   'cisterna.test.js',
+  'deli-2.test.js',
+  'deli-3.test.js',
   'deli-barve.test.js',
   'deli-pregled.test.js',
   'deli.test.js',
