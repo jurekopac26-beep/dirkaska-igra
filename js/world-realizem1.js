@@ -324,6 +324,10 @@
     // the road's samples hashed (12 m cells), for the legs below: a slope comes down onto a lower leg, it does not go through it
     const HC = 12, hash = new Map(), hk = (a, b) => (a + 4096) * 8192 + (b + 4096);
     for (let j = 0; j < N; j++) { const k = hk(Math.floor(T.px[j] / HC), Math.floor(T.pz[j] / HC)); let L = hash.get(k); if (!L) hash.set(k, L = []); L.push(j); }
+    // (def.brezPolice: [from, to, d], metres after the start line; off without it: beside those samples no level fill where the ground lies more than
+    // d under the leg's level: the slope goes on down to the ground, as the land does, not a flat shelf out over the drop, ~3200 m on Tianmen)
+    const nf = def.brezPolice, noFill = (i, j, x, z, yA) => { if (!nf) return false; const s = i * ds - T.startS; if (s < nf[0] || s > nf[1]) return false;
+      const y = T.hy[j] - 0.05 - nf[2]; return yA < y || gH(x, z) < y; };
     // a lower leg beside the point (x, z) at the height yA: { j, lat, cut: true } in its corridor (its barrier + 2 m) above it; { j, lat, cut: false }
     // within 10 m of that, the point down at its level (the pit between two legs, the terrain there at a third one's level, is filled up to it)
     const lowLeg = (i, x, z, yA, o) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC); let best = null;
@@ -332,7 +336,7 @@
           const dx = x - T.px[j], dz = z - T.pz[j], al = dx * T.tx[j] + dz * T.tz[j]; if (Math.abs(al) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j], lim = (lt > 0 ? T.br[j] : T.bl[j]) + 2;
           if (Math.abs(lt) < lim && yA > T.hy[j] - 0.3) return { j, lat: lt, cut: true };
-          if (Math.abs(lt) < lim + 10 && yA <= T.hy[j] - 0.05 && (!best || T.hy[j] > T.hy[best.j])) best = { j, lat: lt, cut: false }; } }
+          if (Math.abs(lt) < lim + 10 && yA <= T.hy[j] - 0.05 && (!best || T.hy[j] > T.hy[best.j]) && !noFill(i, j, x, z, yA)) best = { j, lat: lt, cut: false }; } }
       return best; };
     const latTo = (j, x, z) => (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j];
     // the slope from the wall's foot (oW, yW) down at m (vertical to horizontal): to where it meets the ground (land 0); or onto a leg below, a cut
