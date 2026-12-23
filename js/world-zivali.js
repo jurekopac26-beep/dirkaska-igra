@@ -771,7 +771,8 @@
     sani: { kind: 'eland', n: 8, with: ['baboon', 'herd', 5], live: 1 },   // (elands, a troop of baboons)
     beartooth: { kind: 'bison', n: 10, live: 2 },   // (a herd of bison)
     rio: { kind: 'capybara', n: 8, with: ['caiman', 'herd', 2], pond: true },   // (capybaras and caimans at the water)
-    eljem: [{ kind: 'camel', n: 1, m: 3730, side: -1, b: 19 }, { kind: 'camel', n: 3, m: 4210, side: -1, b: 16 }],   // (the camels on the plain, where they stood before its olive groves were thinned out to their real density)
+    eljem: [{ kind: 'camel', n: 1, m: 3730, side: -1, b: 19 }, { kind: 'camel', n: 3, m: 4210, side: -1, b: 16 },   // (the camels on the plain, where they stood before its olive groves were thinned out to their real density)
+      { kind: 'stork', n: 2, m: 2960, side: 1, b: 6 }, { kind: 'donkey', n: 3, m: 3350, side: 1, b: 9 }, { kind: 'stork', n: 3, m: 3960, side: 1, b: 6 }, { kind: 'donkey', n: 2, m: 4480, side: -1, b: 9 }],   // (the storks back beside the road, the donkeys added: the user, 23. 12. 2026)
     // six more (the user, 3. 11. 2026: »6 slik različnih živali z različnimi elementi«; the black bear with her cubs at Uncompahgre went when the
     // US tracks but Pikes Peak became test tracks, the user, 5. 11. 2026), each with things of its own: things [{ t: the thing, a, b
     // (from the spot: along the road, away from it), ry (its turn from facing the road), on: animals perched on it [kind, its x, y, z, scale,

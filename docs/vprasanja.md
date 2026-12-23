@@ -578,6 +578,10 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
 - **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 
+## eljem-realizem
+
+23. 12. 2026, jure.kopac26 (nad #2198, veja `dodelava/eljem-odgovori-2312`). **Odločeno 23. 12. 2026:** trg, vrt in park **B, tlak in zelenje po obrisih OSM**; rastje: oljke in palme ostanejo, drevesa **redkejša**; živali **A, nazaj ob cesto** (štorklje, dodani osli). Vožnja pri teh treh enaka. Višina ceste (`eljem-visina-23-12`) **A, popravi po javnem modelu višin** (izjema »spremeni vožnjo« samo za El Jem; nov `recId` `eljem3`). Izvedeno: `docs/proge/eljem.md`, »Odgovori 23. 12.«.
+
 ## balea-realizem
 
 23. 12. 2026, jure.kopac26 (nad #2189, veja `dodelava/balea-odgovori-2312`). **Odločeno 23. 12. 2026:** krpe z ravnim robom ob mostovih **B, popravi**; raztegnjen vzorec na strmih brežinah **B, popravi**; potok **ostane, kot je**. Vožnja enaka. Izvedeno: `docs/proge/balea.md`, »Odgovori 23. 12.«.
@@ -609,6 +613,17 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `buriram-servisne-ceste` (23. 12. 2026, PR #2188, jure.kopac26) — **odločeno 23. 12.: A in A**
+
+1. **Ustja servisnih cest** (~800, 900 in 960 D, 1400 D, 3380 in 3409 D, 4009 m): **A**, v asfaltu kot cesta (prej svetla kot makadam). Slika `docs/slike/realizem/buriram-ustja-pred-po.webp`.
+2. **Slepe servisne ceste** (1700–4180 m): **A**, podaljšane do ograje, z zaprtimi vrati. Slika `docs/slike/realizem/buriram-vrata-pred-po.webp`.
+
+Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
+
+### `buriram-barve-23-12` (23. 12. 2026, jure.kopac26) — **odločeno 23. 12.: A**
+
+Bolj naravne barve: ribnik levo (~2280–2860 m) moten in zelenkasto siv, trava bolj umirjena. Slika `docs/slike/realizem/buriram-barve-pred-po.webp`. Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
 
 ### `chapman-brezina` (23. 12. 2026, PR #2121, jure.kopac26) — **odločeno 23. 12.: B**
 Desni rob pri Chapmanu: **A** odprt pogled na morje brez brežine; **B** brežina nazaj, avto lahko zapelje nanjo, morje je tam zakrito. Izvedeno na veji `dodelava/chapman-odgovori-2312`; vožnja je enaka kot na `main`.
@@ -711,3 +726,10 @@ Mã Pí Lèng, tri vprašanja iz opisa PR #2202:
 3. Drugo ustje obračališča pri 1400 m levo: A brez; **B dodati po OSM (izbrano)**. V OSM se ta krak konča ~20 m pred glavno cesto, zato je narisan brez ustja na progo.
 
 Slike pred/po: `docs/slike/mapileng/odgovori-napis-824m-primerjava.webp`, `odgovori-1395m-primerjava.webp`, `odgovori-1410m-primerjava.webp`; podrobnosti `docs/proge/mapileng.md`.
+
+### `ella-hise-strmina` (23. 12. 2026, jure.kopac26)
+
+Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 1500 m in 3450 m desno). Prej je breg prebil strehe. OSM ima samo tlorise, višine tal ne.
+
+1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
+   **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
