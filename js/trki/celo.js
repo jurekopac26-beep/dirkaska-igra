@@ -12,6 +12,9 @@
    B) strm začetek zidu ali ograje iz robov proge (def.walls, zožitve): črta ograje je lomljenka med vzorci (Track.ds). Kjer se cesti bliža
       strmo, je njena prava normala obrnjena nazaj; s prečno normalo je avto ob njej zdrsnil vstran brez udarca, ker hitrost vzdolž ceste ni
       štela. Zdaj: nad naklonom K.s0 se normala zvezno zasuka v pravo normalo lomljenke (cela pri K.s1); pod K.s0 natanko kot doslej.
+      Prava normala velja za UDAREC (vogal gre v črto hitreje od K.v1). Avto, ki na strmi črti sloni (pod K.v0), dobi prečni odriv kot
+      doslej in se ob njej s plinom počasi izvleče (Bathurst, desno v obratni smeri: s pravo normalo je z mesta obtičal pri 0,2 do 2 km/h);
+      ko ob črti pospeši, mu normala spet jemlje hitrost, zato ob strmem delu ostane pri nekaj km/h.
 
    Številke: odziv (odboj, drgnjenje, zmečkanje) je jedrov (KC.wall, wallR), tu ni nobene nove. K.s0 in K.s1 sta OCENA (nagib 19 in 35
    stopinj glede na cesto: položni prehodi robov, ki jih tekmeci vozijo ob ograji, ostanejo prečni).
@@ -24,7 +27,8 @@
    (Pregled #2169: toga prečna meja 1 m je pri 200 km/h in več zavrnila del prvih dotikov, Montreal levo 2778 in 2724 m.) */
 var TRKI_CELO = (function () {
   'use strict';
-  var K = { s0: 0.35, s1: 0.7, doseg: 9, glob: 1 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta; glob: do koliko m poti vzdolž ceste za črto je dotik še začetek dotika)
+  var K = { s0: 0.35, s1: 0.7, doseg: 9, glob: 1, v0: 0.5, v1: 1.5 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta; glob: do koliko m poti vzdolž ceste za črto je dotik še začetek dotika;
+  // v0, v1: hitrost vogala v strmo črto v m/s, pod v0 avto na njej sloni (prečni odriv kot doslej), nad v1 je udarec (prava normala črte), v1 kot wall.v0 jedra, v0 OCENA)
   var NOS = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   function sstep(a, b, x) { var t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
@@ -81,6 +85,10 @@ var TRKI_CELO = (function () {
     var sg = rt ? -1 : 1; if (nx !== sg * q.nx || nz !== sg * q.nz) return 0;
     var B = rt ? trk.br : trk.bl, a = q.a, b = (a + 1) % trk.N; if (!B || trk.open && b === 0) return 0;
     var kk = (B[b] - B[a]) / trk.ds, ke = kk * sstep(K.s0, K.s1, Math.abs(kk)); if (!ke) return 0;
+    // (avto, ki na strmi črti sloni (vogal gre vanjo počasneje od v0), se ob njej izvleče kot ob vsaki ograji: s pravo normalo ga je ob plinu
+    // zagozdilo pri 0,3 do 2 km/h, ker gume bočno držijo, normala pa mu jemlje pot naprej; med v0 in v1 se normala zvezno zasuka v pravo)
+    var l0 = Math.sqrt(1 + ke * ke), u = -((c.vx - c.w * wz) * (sg * q.nx + ke * q.tx) + (c.vz + c.w * wx) * (sg * q.nz + ke * q.tz)) / l0;
+    ke *= sstep(K.v0, K.v1, u); if (!ke) return 0;
     if (pen > K.glob * Math.max(1, Math.abs(kk))) return 0;   // (avto je že globoko v ograji: to ni začetek dotika, poševni odriv tam ne velja; ob strmi črti meja raste z naklonom)
     var l = Math.sqrt(1 + ke * ke);
     out[0] = (sg * q.nx + ke * q.tx) / l; out[1] = (sg * q.nz + ke * q.tz) / l; out[2] = pen * l / (1 + kk * ke);   // (po tej normali natanko do črte)
