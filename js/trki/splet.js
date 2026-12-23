@@ -2,6 +2,8 @@
    Jedro (seja c10): kdo o dotiku odloča, zapora do ločitve, prijateljev avto za izračun premaknjen na »zdaj«, vrsti udarcev (oddani, prejeti).
    Sporočilo (seja c11): zapis udarca za splet, preverjanje in omejitev prejetih vrednosti, ponovitve do potrditve (poslji, sprejmi, potrjen,
    kopija). Pošilja in prejema js/game.js (netFrame, onNet 'hit' in 'hok'); tu ni ne omrežja ne ure: čas (ms skupne ure) poda klicatelj.
+   Po pregledu c11 (PR #2167): staro stanje prijateljevega avta (netPlace ga ustavi) računa z zadnjo znano hitrostjo, zapora drži do
+   potrditve udarca, hitrost približevanja iz sporočila je omejena z znano hitrostjo med avtoma.
    Naložena je pred js/core.js (index.html), zato jo vidi jedro v brskalniku in v testih (tests/lib/core.js naloži vse skripte strani do jedra).
    Velja samo v načinu trkov »Realistična« (Core krOn) in za stikalom KR_NET v jedru; drugje je trk s prijateljevim avtom natanko tak kot prej.
 
@@ -32,30 +34,63 @@ var TRKI_SPLET = (function () {
   // ROB_M: točka udarca največ toliko metrov zunaj polovice diagonale lastnega avta (pogleda telefonov se razlikujeta za zamik krat hitrost).
   // DOSEG_M, DOSEG_S: prijateljev avto je ob prejemu največ toliko metrov več od dosega škatel in še toliko sekund vožnje obeh avtov stran.
   // K_MAX: največja zaporedna številka udarca (nad njo je sporočilo pokvarjeno; ena dirka jih da nekaj sto).
+  // VN_REZ_K, VN_REZ: hitrost približevanja iz sporočila je največ toliko krat znana hitrost med avtoma (največja v zadnjih VN_OKNO_S
+  // sekundah, z vrtenjem obeh) in še toliko m/s (rezerva: stanje prijateljevega avta je zaokroženo in za zamik staro, avta medtem zavirata
+  // ali pospešujeta, do približno 10 m/s2 krat 0,2 s). VN_OKNO_S: nad STAR_MS, da okno zajame hitrost ob odločitvi tudi pri ponovljeni pošiljki.
   const STAR_MS = 1000, PONOVI_MS = 300, VN_MAX = 200, P_NA_MV = 3, ROB_M = 1.5, DOSEG_M = 10, DOSEG_S = 0.5, K_MAX = 1e6, GRID_MAX = 99, VIDENI_N = 8;
+  const VN_REZ_K = 1.25, VN_REZ = 2, VN_OKNO_S = 1.5, VN_PREDAL_S = 0.25, VN_PREDALOV = Math.round(VN_OKNO_S / VN_PREDAL_S);
   const zamiki = new WeakMap();   // prijateljev avto -> koliko sekund v preteklosti je postavljen (netPlace: 0,1 s, veliko polje 0,2 s)
-  const zapore = new WeakMap();   // prijateljev avto -> WeakMap(lastni avto -> { z: zapora, t: ura ob udarcu, c: ura ob začetku čakanja, d: ura zadnjega dotika })
+  const znane = new WeakMap();    // prijateljev avto -> { vx, vz, w, s }: zadnja znana hitrost in starost stanja (s), ko ga netPlace zaradi starega stanja ustavi
+  // prijateljev avto -> WeakMap(lastni avto -> { z: zapora, t: ura ob udarcu, c: ura ob začetku čakanja, d: ura zadnjega dotika,
+  //   u: udarec, ki čaka na potrditev (poslji), o: ura potrditve ali izteka čakanja (0: ni je), v: znana hitrost med avtoma po predalih, vi: predal })
+  const zapore = new WeakMap();
+  const pari = new WeakMap();     // oddani udarec -> zapis para (zapora čaka na njegovo potrditev)
   const dirke = new WeakMap();    // dirka -> { ura, k, ven, noter, zadnji }
   const prosto = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] };   // (trk brez dirke: orodja, ki kličejo carCollide sama)
   let zdajS = prosto;   // (stanje dirke, ki je zadnja stopila: korak)
-  const _p = { x: 0, z: 0, h: 0 }, _s = { dec: false, cak: 0, tch: 0, hit: null };
+  const _p = { x: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, zn: false }, _s = { dec: false, cak: 0, tch: 0, hit: null };
 
   function stanje(dirka) { if (!dirka) return prosto; let s = dirke.get(dirka); if (!s) { s = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] }; dirke.set(dirka, s); } return s; }
   // začetek koraka dirke: ura zapor teče, trki tega koraka gredo v vrsto te dirke; vrne prejete udarce (jedro jih vzame in izprazni)
   function korak(dirka, dt) { const s = stanje(dirka); s.ura += dt; zdajS = s; return s.noter; }
-  // koliko v preteklosti je postavljen prijateljev avto (s); nastavi, kdor ga postavlja (c11: netPlace)
-  function zamik(avto, s) { if (s === undefined) return zamiki.get(avto) || 0; zamiki.set(avto, Number.isFinite(s) && s > 0 ? Math.min(s, NAPREJ_S) : 0); return avto; }
+  // koliko v preteklosti je postavljen prijateljev avto (s); nastavi, kdor ga postavlja (c11: netPlace). staro, starMs: zadnje prejeto stanje
+  // (vx, vz, w) in njegova starost v ms, kadar je netPlace avto zaradi starega stanja ustavil (hitrost 0); sicer brez (znana je hitrost avta)
+  function zamik(avto, s, staro, starMs) {
+    if (s === undefined) return zamiki.get(avto) || 0;
+    zamiki.set(avto, Number.isFinite(s) && s > 0 ? Math.min(s, NAPREJ_S) : 0);
+    if (staro && [staro.vx, staro.vz, staro.w, starMs].every(Number.isFinite)) znane.set(avto, { vx: staro.vx, vz: staro.vz, w: staro.w, s: starMs / 1000 }); else znane.delete(avto);
+    return avto;
+  }
+  // zadnja znana hitrost prijateljevega avta, če ga je netPlace ustavil in stanje ni starejše od STAR_MS (potem stoji tudi za trk); sicer null
+  function znana(tuji) { const z = znane.get(tuji); return z && z.s * 1000 <= STAR_MS ? z : null; }
+  // znana hitrost med avtoma (m/s): razlika hitrosti sredin in vrtenje obeh na polovici diagonale (točka dotika je največ tam)
+  function medHitrost(lastni, tuji) {
+    const z = znana(tuji) || tuji, rl = lastni.m ? Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 : 0, rt = tuji.m ? Math.hypot(tuji.m.len, tuji.m.wid) * 0.5 : 0;
+    const v = Math.hypot((lastni.vx || 0) - (z.vx || 0), (lastni.vz || 0) - (z.vz || 0)) + Math.abs(lastni.w || 0) * rl + Math.abs(z.w || 0) * rt;
+    return Number.isFinite(v) ? v : 0;
+  }
   // odloča telefon, čigar avto ima nižjo startno številko
   function odloca(lastni, tuji) { return (lastni.grid || 0) < (tuji.grid || 0); }
-  function par(lastni, tuji) { let m = zapore.get(tuji); if (!m) { m = new WeakMap(); zapore.set(tuji, m); } let p = m.get(lastni); if (!p) { p = { z: 0, t: 0, c: 0, d: 0 }; m.set(lastni, p); } return p; }
+  function par(lastni, tuji) { let m = zapore.get(tuji); if (!m) { m = new WeakMap(); zapore.set(tuji, m); } let p = m.get(lastni); if (!p) { p = { z: 0, t: 0, c: 0, d: 0, u: null, o: 0, v: null, vi: -1 }; m.set(lastni, p); } return p; }
+  // zapora drži, dokler udarec čaka na potrditev drugega telefona (največ STAR_MS, poslji) in po potrditvi še zamik prijateljevega avta in
+  // LOCI_S (toliko traja, da njegovo stanje z novo hitrostjo pride in se pokaže). Prej je zapora potekla po ZAPORA_S, pri zakasnitvi 300 ms
+  // pred odgovorom, in odločevalec je s staro hitrostjo prijateljevega avta udaril znova (pregled c11). Udarec, ki ga nihče ne pošlje
+  // (oddaj: testi jedra, orodja), ne čaka: velja ZAPORA_S kot prej
+  function drzi(p, tuji, ura) { return !!p.u || (p.o > 0 && ura - p.o < (zamiki.get(tuji) || 0) + LOCI_S); }
+  function potrdi(s, u) { const p = pari.get(u); if (p && p.u === u) { p.u = null; p.o = s.ura || 1e-9; } }
   // pred izračunom: prijateljev avto na »zdaj« (po svoji hitrosti in vrtenju za svoj zamik; samo za izračun, riše se, kjer ga postavi netPlace),
   // in ali ta telefon ta korak odloča (nižja številka in brez zapore) oziroma čaka na udarec drugega (cak: globina, ki jo pusti).
   // Vrne zapis za kCollide (dec, cak; kCollide vpiše tch: 1 dotik, 2 dotik s čakanjem, in hit)
   function pred(lastni, tuji) {
-    const t = zamiki.get(tuji) || 0, p = par(lastni, tuji);
-    _p.x = tuji.x; _p.z = tuji.z; _p.h = tuji.h;
+    const t = zamiki.get(tuji) || 0, p = par(lastni, tuji), zn = znana(tuji), ura = zdajS.ura;
+    _p.x = tuji.x; _p.z = tuji.z; _p.h = tuji.h; _p.zn = !!zn;
+    if (zn) { _p.vx = tuji.vx; _p.vz = tuji.vz; _p.w = tuji.w; tuji.vx = zn.vx; tuji.vz = zn.vz; tuji.w = zn.w; }   // (staro stanje: za izračun vozi z zadnjo znano hitrostjo, ne stoji; po: nazaj)
     if (t > 0) { tuji.x += tuji.vx * t; tuji.z += tuji.vz * t; tuji.h += (tuji.w || 0) * t; }
-    if (p.z && zdajS.ura - p.t >= ZAPORA_S) p.z = 0;
+    { const i = Math.floor(ura / VN_PREDAL_S), v = medHitrost(lastni, tuji);   // (znana hitrost med avtoma za mejo vn v beri: največja po predalih časa)
+      if (!p.v) p.v = new Array(VN_PREDALOV).fill(0);
+      if (i !== p.vi) { if (i - p.vi >= VN_PREDALOV || i < p.vi) p.v.fill(0); else for (let j = p.vi + 1; j <= i; j++) p.v[j % VN_PREDALOV] = 0; p.vi = i; }
+      if (v > p.v[i % VN_PREDALOV]) p.v[i % VN_PREDALOV] = v; }
+    if (p.z && ura - p.t >= ZAPORA_S && !drzi(p, tuji, ura)) p.z = 0;
     const odl = odloca(lastni, tuji);
     _s.dec = odl && !p.z; _s.cak = !odl && !p.z && (!p.c || zdajS.ura - p.c < CAKA_S) ? CAKA_M : 0; _s.tch = 0; _s.hit = null;
     return _s;
@@ -63,13 +98,14 @@ var TRKI_SPLET = (function () {
   // po izračunu: prijateljev avto nazaj, kjer je bil; škatli ločeni (LOCI_S): zapora in čakanje mineta; udarec: zapora in delež drugega v vrsto »ven«
   function po(lastni, tuji, S) {
     tuji.x = _p.x; tuji.z = _p.z; tuji.h = _p.h;
+    if (_p.zn) { tuji.vx = _p.vx; tuji.vz = _p.vz; tuji.w = _p.w; _p.zn = false; }
     const p = par(lastni, tuji);
-    if (!S.tch) { if (!p.d || zdajS.ura - p.d >= (zamiki.get(tuji) || 0) + LOCI_S) { p.z = 0; p.c = 0; p.d = 0; } return; }
+    if (!S.tch) { if (!p.d || zdajS.ura - p.d >= (zamiki.get(tuji) || 0) + LOCI_S) { if (!drzi(p, tuji, zdajS.ura)) p.z = 0; p.c = 0; p.d = 0; } return; }
     p.d = zdajS.ura || 1e-9;
     if (S.tch === 2 && !p.c) p.c = zdajS.ura || 1e-9;
     if (!S.hit) return;
-    p.z = 1; p.t = zdajS.ura;
-    const u = S.hit; u.k = ++zdajS.k; u.od = lastni.grid || 0; u.za = tuji.grid || 0; u.id = tuji.netOf ? tuji.netOf.id : null;
+    p.z = 1; p.t = zdajS.ura; p.u = null; p.o = 0;
+    const u = S.hit; u.k = ++zdajS.k; u.od = lastni.grid || 0; u.za = tuji.grid || 0; u.id = tuji.netOf ? tuji.netOf.id : null; pari.set(u, p);
     zdajS.ven.push(u); if (zdajS.ven.length > VRSTA_N) zdajS.ven.shift();
   }
   // udarec za drugi avto (kCollide, telefon, ki odloča): sunek P (N s, v svetu) v točki r od njegove sredine »zdaj«, hitrost približevanja vn
@@ -100,16 +136,20 @@ var TRKI_SPLET = (function () {
   // udarec čaka na potrditev (potrjen) največ STAR_MS, potem odpade (prejemnik ga tako star ne bi več vzel)
   function poslji(dirka, zdaj) {
     const s = stanje(dirka), out = [];
-    for (const u of s.ven.splice(0, s.ven.length)) if (u.id != null) s.caka.push({ u, at: zdaj, t: -Infinity });
+    for (const u of s.ven.splice(0, s.ven.length)) if (u.id != null) { s.caka.push({ u, at: zdaj, t: -Infinity }); const p = pari.get(u); if (p && p.z && !p.u && !p.o) p.u = u; }   // (zapora para čaka na potrditev: drzi)
     if (!s.caka.length) return out;
-    s.caka = s.caka.filter(c => zdaj - c.at <= STAR_MS && zdaj >= c.at); if (s.caka.length > VRSTA_N) s.caka.splice(0, s.caka.length - VRSTA_N);
+    const prej = s.caka;
+    s.caka = prej.filter(c => zdaj - c.at <= STAR_MS && zdaj >= c.at); if (s.caka.length > VRSTA_N) s.caka.splice(0, s.caka.length - VRSTA_N);
+    if (s.caka.length < prej.length) for (const c of prej) if (!s.caka.includes(c)) potrdi(s, c.u);   // (čakanja je konec brez potrditve: zapora mine kot po potrditvi)
     for (const c of s.caka) if (zdaj - c.t >= PONOVI_MS) { c.t = zdaj; out.push(zapis(c.u, c.at)); }
     return out;
   }
   // potrditev (sporočilo 'hok' igralca id): udarec s tem ključem ne čaka več. Vrne, ali je kaj čakalo
   function potrjen(dirka, m, id) {
     const s = stanje(dirka), n = s.caka.length; if (!m || !n) return false;
-    s.caka = s.caka.filter(c => !(c.u.k === m.k && c.u.od === m.od && c.u.za === m.za && (id == null || c.u.id === id)));
+    const je = (c) => c.u.k === m.k && c.u.od === m.od && c.u.za === m.za && (id == null || c.u.id === id);
+    for (const c of s.caka) if (je(c)) potrdi(s, c.u);
+    s.caka = s.caka.filter(c => !je(c));
     return s.caka.length < n;
   }
   // prejeto sporočilo 'hit' ali 'hok', kot ga gostitelj poda naprej: samo znana polja, samo števila; pokvarjeno: null
@@ -120,14 +160,17 @@ var TRKI_SPLET = (function () {
     return { t: 'hit', k: m.k, od: m.od, za: m.za, px: m.px, pz: m.pz, rx: m.rx, rz: m.rz, vn: m.vn, km: Number.isFinite(m.km) ? m.km : 0, at: m.at };
   }
   // prejeto sporočilo 'hit' -> udarec za vrsto »noter«, vrednosti preverjene in omejene; lastni: avto tega telefona, tuji: avto pošiljatelja
-  // (kdo je pošiljatelj, ve povezava, ne sporočilo). Vrne null, če se sporočilo ne da brati ali ni za ta par; { star: true }, če je prestaro
+  // (kdo je pošiljatelj, ve povezava, ne sporočilo). Vrne null, če se sporočilo ne da brati ali ni za ta par; { star: true }, če je prestaro.
+  // Hitrost približevanja vn iz sporočila je omejena z znano hitrostjo med avtoma (zdaj in največja v zadnjih VN_OKNO_S, ki jo beleži pred;
+  // VN_REZ_K, VN_REZ), z njo pa tudi sunek (P_NA_MV): ponarejeno sporočilo z nemogočo hitrostjo avta ne izstreli (pregled c11)
   function beri(m, zdaj, lastni, tuji) {
     const c = kopija(m); if (!c || c.t !== 'hit' || !lastni || !tuji || !lastni.m || !tuji.m) return null;
     if (c.od !== (tuji.grid || 0) || c.za !== (lastni.grid || 0) || !(c.od < c.za)) return null;   // (odloča nižja številka: udarec pride samo od nje)
     const st = zdaj - c.at; if (!(Math.abs(st) <= STAR_MS)) return { star: true };
-    const v = (a) => Math.hypot(a.vx || 0, a.vz || 0), doseg = (Math.hypot(lastni.m.len, lastni.m.wid) + Math.hypot(tuji.m.len, tuji.m.wid)) * 0.5;
-    if (Math.hypot(tuji.x - lastni.x, tuji.z - lastni.z) > doseg + DOSEG_M + (v(lastni) + v(tuji)) * (Math.max(0, st) / 1000 + (zamiki.get(tuji) || 0) + DOSEG_S)) return { star: true };
-    const vn = Math.min(c.vn, VN_MAX), masa = lastni.m.mass + (lastni.fuelKg || 0), pMax = P_NA_MV * masa * vn, rMax = Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 + ROB_M;
+    const zn = znana(tuji) || tuji, v = (a) => Math.hypot(a.vx || 0, a.vz || 0), doseg = (Math.hypot(lastni.m.len, lastni.m.wid) + Math.hypot(tuji.m.len, tuji.m.wid)) * 0.5;
+    if (Math.hypot(tuji.x - lastni.x, tuji.z - lastni.z) > doseg + DOSEG_M + (v(lastni) + v(zn)) * (Math.max(0, st) / 1000 + (zamiki.get(tuji) || 0) + DOSEG_S)) return { star: true };
+    let vMed = medHitrost(lastni, tuji); { const p = par(lastni, tuji); if (p.v && Math.floor(zdajS.ura / VN_PREDAL_S) - p.vi < VN_PREDALOV && zdajS.ura >= p.vi * VN_PREDAL_S) vMed = Math.max(vMed, ...p.v); }
+    const vn = Math.min(c.vn, VN_MAX, VN_REZ_K * vMed + VN_REZ), masa = lastni.m.mass + (lastni.fuelKg || 0), pMax = P_NA_MV * masa * vn, rMax = Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 + ROB_M;
     const P = Math.hypot(c.px, c.pz), r = Math.hypot(c.rx, c.rz), fp = P > pMax ? pMax / P : 1, fr = r > rMax ? rMax / r : 1;
     if (![P, r, fp, fr].every(Number.isFinite)) return null;   // (števila tako velika, da se ne dajo meriti)
     return { k: c.k, od: c.od, za: c.za, id: null, Px: c.px * fp, Pz: c.pz * fp, rx: c.rx * fr, rz: c.rz * fr, vn, kMin: c.km > 0 ? Math.min(1, c.km) : 0 };
@@ -138,6 +181,6 @@ var TRKI_SPLET = (function () {
     const u = beri(m, zdaj, lastni, tuji); if (!u) return 0;
     return !u.star && prejmi(dirka, u) ? 1 : 2;
   }
-  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, P_NA_MV, ROB_M, DOSEG_M, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
+  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, VN_REZ_K, VN_REZ, P_NA_MV, ROB_M, DOSEG_M, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
     zapis, poslji, potrjen, kopija, beri, sprejmi };
 })();

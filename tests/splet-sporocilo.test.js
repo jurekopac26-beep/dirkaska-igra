@@ -3,6 +3,8 @@
 // postavlja netPlace iz js/game.js (izrezan kot besedilo, nespremenjen) iz stanj, ki pridejo po navidezni žici z zakasnitvijo in izgubo.
 // Preverja: udarec se vzame največ enkrat; izgubljeno, podvojeno, zakasnjeno ali pokvarjeno sporočilo in telefon, ki sporočil ne pozna,
 // dirke ne pokvarijo; vrednosti iz sporočila so omejene; Simulacija po spletu ostane do zadnje števke enaka.
+// Po pregledu c11 (PR #2167): en dotik da natanko en udarec prave velikosti tudi pri zakasnitvi 300 in 400 ms in izgubi 10 % (staro stanje
+// prijateljevega avta, zapora do potrditve); ponarejena hitrost približevanja v sporočilu je omejena z znano hitrostjo med avtoma.
 //   node tests/splet-sporocilo.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -85,31 +87,37 @@ const ZADAJ = { a: [0, 1, 100], b: [8, 1, 80] }, SPREDAJ = { b: [0, 1, 100], a: 
 const prosto = tek({ cv: 6, sc: PROSTO, lat: 50 });   // (brez dotika: kaj avta izgubita s kotaljenjem)
 check('brez dotika: nobenega sporočila o trku', prosto.A.poslal + prosto.B.poslal === 0 && prosto.cela, `${prosto.a.toFixed(1)} / ${prosto.b.toFixed(1)} km/h`);
 
-// 1. zakasnitev 50, 150, 300 ms v eno smer, brez izgube: en udarec, drugi telefon ga vzame enkrat, oba dobita svoj delež
-for (const lat of [50, 150, 300]) {
+// 1. zakasnitev 50, 150, 300, 400 ms v eno smer, brez izgube: natanko en udarec, drugi telefon ga vzame enkrat, oba dobita svoj delež
+// (brez spleta -11,7 / +11,7 km/h; meja 6 do 16 km/h za vsak avto). Pri 300 ms je odgovor drugega telefona na poti 0,6 s (zapora mora
+// držati do potrditve, sicer drugi udarec), pri 400 ms je prijateljevo stanje starejše od 350 ms (netPlace ga ustavi: brez zadnje znane
+// hitrosti en sam prevelik udarec, kot v stoječ avto, ali nobenega)
+const DV_MIN = 6, DV_MAX = 16;
+for (const lat of [50, 150, 300, 400]) {
   for (const [ime, sc] of [['odloča zadnji', ZADAJ], ['odloča sprednji', SPREDAJ]]) {
     const m = tek({ cv: 6, sc, lat }), hi = sc.a[2] === 100 ? 'a' : 'b', lo = hi === 'a' ? 'b' : 'a', dh = m[hi] - prosto.a, dl = m[lo] - prosto.b;
     check(`Realistična, ${lat} ms, od zadaj 100 v 80 km/h (${ime}): vsak udarec vzet natanko enkrat, oba avta svoj delež`,
-      m.A.odlocil >= 1 && m.B.odlocil === 0 && m.B.sprejel === m.A.odlocil && m.A.potrdil === m.A.odlocil && m.caka === 0 && m.cela && dh < -6 && dl > 6 && Math.abs(dh + dl) < 4 && m.A.P.dmg > 0 && m.B.P.dmg > 0,
+      m.A.odlocil === 1 && m.B.odlocil === 0 && m.B.sprejel === 1 && m.A.potrdil === 1 && m.caka === 0 && m.cela && dh < -DV_MIN && dh > -DV_MAX && dl > DV_MIN && dl < DV_MAX && Math.abs(dh + dl) < 4 && m.A.P.dmg > 0 && m.B.P.dmg > 0,
       `zadnji ${dh.toFixed(1)} km/h, sprednji +${dl.toFixed(1)} km/h (proti kotaljenju; brez spleta -11,7 / +11,7); udarcev ${m.A.odlocil}, vzetih ${m.B.sprejel}, dvojnikov ${m.B.dvojnik}, poslanih ${m.A.poslal}`);
   }
   const m = tek({ cv: 6, sc: CELNO, lat });
   check(`Realistična, ${lat} ms, čelno 60 + 60 km/h: vsak udarec vzet natanko enkrat, oba skoraj ustavljena`,
-    m.A.odlocil >= 1 && m.B.sprejel === m.A.odlocil && m.caka === 0 && m.cela && Math.abs(m.a) < 15 && Math.abs(m.b) < 15,
+    m.A.odlocil === 1 && m.B.sprejel === 1 && m.caka === 0 && m.cela && Math.abs(m.a) < 15 && Math.abs(m.b) < 15,
     `${m.a.toFixed(1)} / ${m.b.toFixed(1)} km/h; udarcev ${m.A.odlocil}, vzetih ${m.B.sprejel}, dvojnikov ${m.B.dvojnik}`);
 }
 
-// 2. izguba 10 % vseh sporočil (stanja, udarci, potrditve), več semen: nikoli vzet dvakrat, dirka teče; izgubljen udarec pride s ponovitvijo
+// 2. izguba 10 % vseh sporočil (stanja, udarci, potrditve), 20 semen na zakasnitev: vsak dotik natanko en udarec, vzet natanko enkrat
+// (izgubljen pride s ponovitvijo), vsak avto svoj delež v mejah 6 do 16 km/h. Pred popravki po pregledu je šlo tu skozi do 5 udarcev na
+// dotik in do +-45 km/h (meji »nad 40« in »pod 140 km/h«)
 for (const lat of [50, 150, 300]) {
-  let odl = 0, vzel = 0, dvoj = 0, izg = 0, vse = 0, ok = true, najDh = 0, najDl = 0;
-  for (let seme = 1; seme <= 12; seme++) {
-    const m = tek({ cv: 6, sc: seme % 2 ? ZADAJ : SPREDAJ, lat, izguba: 0.1, seme: seme * 101 }), hi = seme % 2 ? 'a' : 'b', lo = seme % 2 ? 'b' : 'a';
+  let odl = 0, vzel = 0, dvoj = 0, izg = 0, vse = 0, slabi = 0, najDh = 0, najDl = 0, najN = 0;
+  for (let seme = 1; seme <= 20; seme++) {
+    const m = tek({ cv: 6, sc: seme % 2 ? ZADAJ : SPREDAJ, lat, izguba: 0.1, seme: seme * 101 }), hi = seme % 2 ? 'a' : 'b', lo = seme % 2 ? 'b' : 'a', dh = m[hi] - prosto.a, dl = m[lo] - prosto.b;
     odl += m.A.odlocil; vzel += m.B.sprejel; dvoj += m.B.dvojnik; izg += m.stat.izgubljeno; vse += m.stat.poslano;
-    najDh = Math.min(najDh, m[hi] - prosto.a); najDl = Math.max(najDl, m[lo] - prosto.b);
-    if (!(m.cela && m.B.sprejel <= m.A.odlocil && m.B.odlocil === 0 && m.A.odlocil >= 1 && m.caka === 0 && m[hi] > 40 && m[lo] < 140)) ok = false;
+    najDh = Math.min(najDh, dh); najDl = Math.max(najDl, dl); najN = Math.max(najN, m.A.odlocil);
+    if (!(m.cela && m.A.odlocil === 1 && m.B.sprejel === 1 && m.B.odlocil === 0 && m.caka === 0 && dh < -DV_MIN && dh > -DV_MAX && dl > DV_MIN && dl < DV_MAX)) slabi++;
   }
-  check(`Realistična, ${lat} ms, izguba 10 % (12 tekov): noben udarec vzet dvakrat, dirka teče, hitrosti v mejah`, ok && vzel >= odl - 1 && izg > vse * 0.05,
-    `udarcev ${odl}, vzetih ${vzel}, dvojnikov zavrnjenih ${dvoj}; izgubljenih sporočil ${izg} od ${vse}; največ zadnji ${najDh.toFixed(1)}, sprednji +${najDl.toFixed(1)} km/h`);
+  check(`Realistična, ${lat} ms, izguba 10 % (20 tekov): vsak dotik natanko en udarec, vzet enkrat, vsak avto svoj delež (${DV_MIN} do ${DV_MAX} km/h)`, slabi === 0 && izg > vse * 0.05,
+    `tekov zunaj meja ${slabi}; udarcev ${odl} (največ ${najN} na dotik), vzetih ${vzel}, dvojnikov zavrnjenih ${dvoj}; izgubljenih sporočil ${izg} od ${vse}; največ zadnji ${najDh.toFixed(1)}, sprednji +${najDl.toFixed(1)} km/h`);
 }
 
 // 3. izbrane izgube: prvi dve pošiljki udarca, vse potrditve, vse pošiljke udarca
@@ -150,7 +158,7 @@ for (const [ime, sc] of [['od zadaj', ZADAJ], ['čelno', CELNO]]) {
   check('prestaro sporočilo, sporočilo iz prihodnosti in udarec avta, ki je daleč stran: potrjeno, ne vzeto', stari.every(x => x === 2) && dalec === 2 && TS.korak(r, 0).length === 0, `${stari.join('')}${dalec}`);
   // preveliki sunek, točka daleč zunaj avta, varovalo nad 1, hitrost nad mejo: omejeno
   const u = TS.beri(dober({ px: ch * 1e9, pz: sh * 1e9, rx: -ch * 500, rz: sh * 800, km: 40, vn: 10 }), 1000, P, F), u2 = TS.beri(dober({ vn: 1e6, km: -3 }), 1000, P, F);
-  check('preveliki sunek, točka zunaj avta, varovalo nad 1, hitrost nad mejo: omejeno', u && Math.abs(Math.hypot(u.Px, u.Pz) - TS.P_NA_MV * masa * 10) < 1e-6 && Math.hypot(u.rx, u.rz) <= Math.hypot(P.m.len, P.m.wid) * 0.5 + TS.ROB_M + 1e-9 && u.kMin === 1 && u2 && u2.vn === TS.VN_MAX && u2.kMin === 0 && Math.hypot(u2.Px, u2.Pz) === 3000,
+  check('preveliki sunek, točka zunaj avta, varovalo nad 1, hitrost nad mejo: omejeno', u && Math.abs(Math.hypot(u.Px, u.Pz) - TS.P_NA_MV * masa * 10) < 1e-6 && Math.hypot(u.rx, u.rz) <= Math.hypot(P.m.len, P.m.wid) * 0.5 + TS.ROB_M + 1e-9 && u.kMin === 1 && u2 && Math.abs(u2.vn - (TS.VN_REZ_K * 20 + TS.VN_REZ)) < 0.5 && u2.kMin === 0 && Math.hypot(u2.Px, u2.Pz) === 3000,   // (hitrost nad mejo: do znane hitrosti med avtoma, 20 m/s, z rezervo)
     u ? `sunek ${Math.hypot(u.Px, u.Pz).toFixed(0)} N s (meja ${(TS.P_NA_MV * masa * 10).toFixed(0)}), točka ${Math.hypot(u.rx, u.rz).toFixed(2)} m od sredine` : 'ni prebrano');
   const v0 = Math.hypot(P.vx, P.vz), prvic = TS.sprejmi(r, dober({ px: ch * 1e9, pz: sh * 1e9, vn: 10 }), 1000, P, F), drugic = TS.sprejmi(r, dober({ px: ch * 1e9, pz: sh * 1e9, vn: 10 }), 1010, P, F), starejsi = TS.sprejmi(r, dober({ k: 1 }), 1020, P, F);
   r.step(DT); const dv = Math.hypot(P.vx, P.vz) - v0;
@@ -169,6 +177,49 @@ for (const [ime, sc] of [['od zadaj', ZADAJ], ['čelno', CELNO]]) {
     pravi = TS.potrjen(r, JSON.parse(JSON.stringify({ k: s1[0] && s1[0].k, od: 1, za: 2 })), 'p2'), s4 = TS.poslji(r, 5000 + 2 * TS.PONOVI_MS);
   check('pošiljatelj: udarec enkrat, ponovitev po PONOVI_MS, potrditev tujega igralca ali drugega ključa ne šteje, prava ustavi', s1.length === 1 && s1[0].t === 'hit' && s1[0].to === 'p2' && s1[0].at === 5000 && s2.length === 0 && !tuj && !drugK && s3.length === 1 && s3[0].k === s1[0].k && s3[0].at === 5000 && pravi && s4.length === 0,
     s1[0] ? `k ${s1[0].k}, za ${s1[0].to}, ${Math.hypot(s1[0].px, s1[0].pz).toFixed(0)} N s pri ${s1[0].vn.toFixed(1)} m/s` : 'ni udarca');
+  // ponarejena hitrost približevanja (pregled c11): avta 14 m narazen, oba 72 km/h v isto smer (med njima 0 m/s). Sporočilo z vn 5, 30,
+  // 200 m/s in ogromnim sunkom: hitrost avta se spremeni največ za P_NA_MV krat rezervo (prej +54, +324, +2145 km/h)
+  { const meja = TS.P_NA_MV * (TS.VN_REZ_K * 0.2 + TS.VN_REZ), izidi = [];
+    for (const vn of [5, 30, 200]) {
+      const q = mk(), A = q.player, G = q.remote, c = Math.cos(A.h), d = Math.sin(A.h);
+      G.x = A.x - c * 14; G.z = A.z - d * 14; G.h = A.h; G.vx = A.vx = c * 20; G.vz = A.vz = d * 20; G.w = A.w = 0;
+      const v0 = Math.hypot(A.vx, A.vz), ok = TS.sprejmi(q, dober({ px: c * 1e9, pz: d * 1e9, vn }), 1000, A, G); q.step(DT);
+      izidi.push({ vn, ok, dv: Math.hypot(A.vx, A.vz) - v0, cela: cela(A) });
+    }
+    check('ponarejena hitrost približevanja (avta 14 m narazen, oba 72 km/h; vn 5, 30, 200 m/s): omejena z znano hitrostjo med avtoma', izidi.every(x => x.ok === 1 && x.cela && x.dv <= meja + 0.3),
+      izidi.map(x => `vn ${x.vn}: +${(x.dv * 3.6).toFixed(1)} km/h`).join(', ') + ` (meja +${(meja * 3.6).toFixed(1)} km/h)`); }
+  // ... prava hitrost gre skozi neomejena, tudi ko ponovljena pošiljka pride po udarcu (znana hitrost med avtoma je medtem padla: okno)
+  { const q = mk(), A = q.player, G = q.remote; q.step(DT);   // (pred: 20 m/s med avtoma zabeleženo)
+    A.vx = G.vx; A.vz = G.vz; for (let k = 0; k < 0.6 / DT; k++) { G.x = A.x - Math.cos(A.h) * 4.4; G.z = A.z - Math.sin(A.h) * 4.4; q.step(DT); }
+    const u = TS.beri(dober({ vn: 18 }), 1000, A, G); G.x -= 30; for (let k = 0; k < 2 / DT; k++) q.step(DT);
+    G.x = A.x - Math.cos(A.h) * 4.4; G.z = A.z - Math.sin(A.h) * 4.4; const u2 = TS.beri(dober({ vn: 18 }), 1000, A, G);
+    check('prava hitrost približevanja (18 od znanih 20 m/s) ostane, tudi 0,6 s po udarcu; po 2 s brez dotika velja sedanja', u && u.vn === 18 && u2 && u2.vn < 18, u && u2 && !u.star && !u2.star ? `takoj ${u.vn.toFixed(1)} m/s, po 2 s ${u2.vn.toFixed(1)} m/s` : 'ni prebrano'); }
+  // staro stanje prijateljevega avta (pregled c11): netPlace ga ustavi, za trk pa vozi z zadnjo znano hitrostjo, dokler stanje ni starejše
+  // od STAR_MS. Oba 72 km/h, prijateljev tik spredaj: z znano hitrostjo ni udarca, s stanjem nad STAR_MS je udarec kot v stoječ avto
+  { const izid = (starMs) => { const q = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3, remote: [{ id: 'p2', model: C.MODELS[0], num: 2, name: 'X', grid: 2 }] });
+      q.start(); const A = q.player, G = q.remote, c = Math.cos(A.h), d = Math.sin(A.h), gap = A.circles[2] - G.circles[0] + A.rad + G.rad - 0.25;
+      G.x = A.x + c * gap; G.z = A.z + d * gap; G.h = A.h; G.vx = G.vz = G.w = 0; A.vx = c * 20; A.vz = d * 20;
+      TS.zamik(G, 0, { vx: c * 20, vz: d * 20, w: 0 }, starMs); q.step(DT);
+      return { n: TS.oddaj(q).length, stoji: G.vx === 0 && G.vz === 0 }; };
+    const a = izid(400), b = izid(TS.STAR_MS + 200);
+    check('staro stanje prijateljevega avta (400 ms): za trk zadnja znana hitrost (ni udarca v »stoječ« avto), avto ostane ustavljen; nad STAR_MS stoji tudi za trk', a.n === 0 && a.stoji && b.n === 1 && b.stoji, `udarcev pri 400 ms ${a.n}, pri ${TS.STAR_MS + 200} ms ${b.n}`); }
+  // zapora do potrditve (pregled c11): avta se ves čas dotikata in približujeta. Brez potrditve noben nov udarec do STAR_MS (prej po
+  // ZAPORA_S 0,5 s); po potrditvi nov šele po zamiku prijateljevega avta in LOCI_S; udarec brez pošiljanja (oddaj) kot prej po ZAPORA_S
+  { const tek2 = (posilja, potrdiPri) => { const q = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3, remote: [{ id: 'p2', model: C.MODELS[0], num: 2, name: 'X', grid: 2 }] });
+      q.start(); const A = q.player, G = q.remote, x0 = A.x, z0 = A.z, h0 = A.h, c = Math.cos(h0), d = Math.sin(h0), gap = A.circles[2] - G.circles[0] + A.rad + G.rad - 0.25, casi = []; let cakal = null;
+      TS.zamik(G, 0.1);
+      for (let k = 0; k < 2.6 / DT; k++) {
+        A.x = A.px = x0; A.z = A.pz = z0; A.h = A.ph = h0; A.w = 0; A.vx = c * 12; A.vz = d * 12; G.x = x0 + c * gap; G.z = z0 + d * gap; G.h = h0; G.vx = G.vz = G.w = 0;
+        q.step(DT); const ms = Math.round(5000 + k * DT * 1000);
+        if (!posilja) { if (TS.oddaj(q).length) casi.push(ms - 5000); continue; }
+        for (const h of TS.poslji(q, ms)) if (h.at === ms) { casi.push(ms - 5000); cakal = h; }
+        if (potrdiPri != null && cakal && ms - cakal.at >= potrdiPri) { TS.potrjen(q, { k: cakal.k, od: 1, za: 2 }, 'p2'); cakal = null; }
+      }
+      return casi; };
+    const brez = tek2(true, null), s = tek2(true, 600), star = tek2(false);
+    const okBrez = brez.length >= 2 && brez[1] - brez[0] >= TS.STAR_MS, okS = s.length >= 2 && s[1] - s[0] >= 600 + (0.1 + TS.LOCI_S) * 1000 - 20 && s[1] - s[0] < TS.STAR_MS, okStar = star.length >= 2 && Math.abs(star[1] - star[0] - TS.ZAPORA_S * 1000) < 30;
+    check('zapora do potrditve: brez potrditve nov udarec šele po STAR_MS, s potrditvijo po 600 ms šele po zamiku in LOCI_S; brez pošiljanja kot prej po ZAPORA_S', okBrez && okS && okStar,
+      `udarci (ms) brez potrditve ${brez.join(' ')}; potrditev po 600 ms: ${s.join(' ')}; brez pošiljanja: ${star.join(' ')}`); }
   C.setTest({});
 }
 

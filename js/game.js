@@ -6701,7 +6701,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (c.tl) Core.tlPose(c, b && b.tl != null && a.tl != null ? L('tl') : n.tl, track, b && b.tl2 != null && a.tl2 != null ? L('tl2') : n.tl2);   // (its semi-trailer at its angle, on the road; never simulated here: the AI and the traffic see its tractor)
     if (!b && t - a.k > lag + 150) { c.vx = c.vz = c.vy = c.w = c.vl = c.latR = c.spin = c.slipF = c.inThr = 0; c.lock = 0; c.rpm = c.m.idle; }   // (no word from it for a while: it stands, also for a bump)
     const z = B[B.length - 1]; c.dist = z.di; c.lap = z.lp;
-    if (Core.TRKI_SPLET) Core.TRKI_SPLET.zamik(c, (now - (b ? a.k + (b.k - a.k) * k : a.k + ex * 1000)) / 1000);   // (how far in the past it stands: a knock with it reckons it on to now)
+    if (Core.TRKI_SPLET) Core.TRKI_SPLET.zamik(c, (now - (b ? a.k + (b.k - a.k) * k : a.k + ex * 1000)) / 1000, !b && t - a.k > lag + 150 ? a : null, now - a.k);   // (how far in the past it stands: a knock with it reckons it on to now; stopped above for an old state: its last known speed, for the knock only)
   }
   // my finish on the shared clock, right after the step that crossed the line: the race is at the clock's time now less what
   // still waits in acc, and the line was crossed race.time - finishTime before that. The race's own order follows that clock too
