@@ -457,9 +457,9 @@
  "trebevic": {
   "calls": 160,
   "maxCalls": 202,
-  "kverts": 372,
-  "maxKverts": 426,
-  "jsMs": 1.3
+  "kverts": 370,
+  "maxKverts": 424,
+  "jsMs": 1
  },
  "chamarel": {
   "calls": 172,
