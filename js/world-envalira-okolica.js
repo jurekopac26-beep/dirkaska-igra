@@ -31,9 +31,14 @@
         back[i] = Math.max(0.8, b); }
       for (let n = 0; n < 2; n++) for (let i = 0; i < N; i++) back[i] = Math.min(back[i], (back[(i + N - 1) % N] + back[i] + back[(i + 1) % N]) / 3 + 0.05);
       // the cross-section at sample i: six points (position, normal) from the toe on the ice side to the toe behind
-      const sect = (i) => { const b = bar[i], h = hi[i], y0 = T.hy[i], bo = b + back[i], top = y0 + 1.1 + h;
+      // (where the ground by the barrier line stands above the road, 182 to 206 m on the right, the whole section rides up on it and its toe
+      // reaches 0.5 m before the line, on the ground: the face stays over the ground and over the wall's contact shadow there, which showed
+      // as a grey slab under the mound. Elsewhere the section is as it was)
+      const gAt = (i, o) => gy(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o);
+      const sect = (i) => { const b = bar[i], h = hi[i], up = Math.max(0, Math.max(gAt(i, b - 0.35), gAt(i, b)) - T.hy[i] + 0.04), y0 = T.hy[i] + up, bo = b + back[i], top = y0 + 1.1 + h;
+        const to = 0.35 + 0.15 * Math.min(1, up / 0.03), ty = (up > 0 ? Math.max(T.hy[i], gAt(i, b - to) + 0.04) : T.hy[i]) + 0.03;
         const bx = T.px[i] + T.nx[i] * side * bo, bz = T.pz[i] + T.nz[i] * side * bo, by = Math.min(gy(bx, bz), top - 0.6) - 0.06, mo = b + 0.62 + (back[i] - 0.62) * 0.5;
-        const q = [[b - 0.35, y0 + 0.03], [b - 0.1, y0 + 0.62], [b + 0.1, y0 + 1.04 + h * 0.5], [b + 0.62, top], [mo, (top + by) / 2 + 0.14], [bo, by]];
+        const q = [[b - to, ty], [b - 0.1, y0 + 0.62], [b + 0.1, y0 + 1.04 + h * 0.5], [b + 0.62, top], [mo, (top + by) / 2 + 0.14], [bo, by]];
         return q.map(([o, y], k) => { const a = q[Math.max(0, k - 1)], c = q[Math.min(5, k + 1)]; let no = -(c[1] - a[1]), ny = c[0] - a[0]; const l = Math.hypot(no, ny) || 1; no /= l; ny /= l;
           return { p: [T.px[i] + T.nx[i] * side * o, y, T.pz[i] + T.nz[i] * side * o], n: [T.nx[i] * side * no, ny, T.nz[i] * side * no] }; }); };
       let A = sect(0);
