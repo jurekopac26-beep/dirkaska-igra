@@ -19,9 +19,9 @@
    go into the builder's instanced crowd as staff (shown on every device, see crowdLayer in js/world.js). Own random stream.
    Options (docs/vprasanja.md, Odločitve; World.ext.ujarrasDan.moznost, or ?dan=A in the address):
    'A' what the sources name: the closures, the marshal posts, the rescue vehicles, the cones, the start and the finish;
-   'B' (default, closest to the sources) A + the spectators' places in green tape and the forbidden outsides of the two big bends in red
+   'B' (closest to the sources) A + the spectators' places in green tape and the forbidden outsides of the two big bends in red
        and white, a few people at the lookout, canopies at the start and the finish, a plain light pick-up at four closures, drums;
-   'C' B + what is usual at such a race but has no source for this road: steel crowd fences at the start and the finish (for the tape),
+   'C' (default, the user's choice, 23. 12. 2026) B + what is usual at such a race but has no source for this road: steel crowd fences at the start and the finish (for the tape),
        tyres round the outside of the tight bends, umbrellas and fire extinguishers at the posts, a first aid canopy and a recovery pick-up
        at the lookout, two portable cabins at the start. */
 (function () {
@@ -34,7 +34,7 @@
     if (!T || T.def.id !== 'ujarras') return;
     // ?dan=A in the address (tools/shot.mjs --q dan=A) shows another option for the decision's pictures
     const q = typeof location !== 'undefined' && /[?&]dan=([ABC])\b/.exec(location.search || ''), want = q ? q[1] : dan.moznost;
-    const M = want === 'A' || want === 'C' ? want : 'B', B = M !== 'A', C = M === 'C';
+    const M = want === 'A' || want === 'B' ? want : 'C', B = M !== 'A', C = M === 'C';
     const R = rng(22401), { scen, excluded, CR } = ctx, gy = API.vrGround, near = (x, z) => API.vrNear(x, z).dd, slope = API.vrSlope;
     const sStart = T.startS, sFin = T.finishS, sMax = (T.N - 3) * T.ds, PI = Math.PI;
     const WHITE = [0.93, 0.93, 0.9], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7], POLE = [0.5, 0.5, 0.52], RED = [0.84, 0.1, 0.08];
@@ -226,6 +226,6 @@
     }
     ctx.out.ujarrasDan = dan.last = { moznost: M, obj: nObj, staff: nStaff, fans: nFan, zapore: nClosed, postaje: nPost };   // (read by the tools)
   };
-  dan.moznost = 'B';
+  dan.moznost = 'C';
   World.ext.ujarrasDan = dan;
 })();
