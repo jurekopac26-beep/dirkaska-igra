@@ -508,6 +508,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+11. LEV R ima dvignjeno mejo notranjega bloka: 1660 / Visoki 2190 trikotnikov (odločitev uporabnika; samo ta avto, drugi 1400 / 1750), glej `js/cars/lev.js:118`.
 
 ## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše, tudi iz prvega sklopa)
 

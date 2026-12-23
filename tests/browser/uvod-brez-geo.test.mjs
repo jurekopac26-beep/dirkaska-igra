@@ -19,8 +19,11 @@ const intro = async (last) => {
   await click('[data-act="mode:trial"]'); await click('[data-act="race-single"]');
   await page.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.intro video'), null, { timeout: 120000 });
   // (the globe is under way once its journey is there; 20 s without it: it did not start)
-  const began = await page.waitForFunction(() => window.__ixDebug && __ixDebug.J && __ixDebug.J.total > 0, null, { timeout: 20000 }).then(() => true, () => false);
-  const st = await page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot; return { globe: !!r.querySelector('.intro .jglobe'), map: !!r.querySelector('.intro .ixmap'), video: window.__ixDebug && __ixDebug.v.currentTime }; });
+  // (what the intro shows is read in the page, in the same step as the journey is seen: on a loaded machine the globe can have handed over
+  // to the video by the time a second question from here arrives)
+  const look = `(() => { const r = document.getElementById('menu-host').shadowRoot; return { globe: !!r.querySelector('.intro .jglobe'), map: !!r.querySelector('.intro .ixmap'), video: window.__ixDebug && __ixDebug.v.currentTime }; })()`;
+  const seen = await page.waitForFunction(`window.__ixDebug && __ixDebug.J && __ixDebug.J.total > 0 && ${look}`, null, { timeout: 20000 }).then((h) => h.jsonValue(), () => null);
+  const began = !!seen, st = seen || await page.evaluate(look);
   return { ctx, page, errors, began, st };
 };
 try {
