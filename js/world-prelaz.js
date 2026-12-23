@@ -55,6 +55,7 @@
       sat: 0.5, satV: 1.35, snowLine: 2700, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.62, 0.6, 0.57], [0.68, 0.66, 0.61], [0.55, 0.54, 0.52], [0.7, 0.62, 0.5], [0.61, 0.57, 0.51], [0.66, 0.64, 0.6]],   // (the limestone and the dolomite: pale grey, a little ochre)
       centre: [0.95, 0.95, 0.92], dash: [3, 10], solidNear: 40,   // (the French centre line: 3 m dashes, 10 m gaps; solid through the hairpins)
+      noCentre: 4906, cycle: [[-160, 2392, 1, 1.5, 0.25, 3, 1.33], [2392, 3554, -1, 1.5, 0.25, 3, 1.33], [3554, 3572, 1, 1.5, 0.25, 3, 1.33]],   // (OpenStreetMap, D902, as mapped on 21. 12. 2026: lane_markings=no as far as the col, cycleway:right=lane up to the second bridge, but cycleway:left=lane between the two bridges, the user's choice; the lane's line T3 5u, IISR part 7; its width is not mapped)
       chev: ['#1f4f9e', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.55, 0.51],
       fans: [[0.12, 0.26, 0.62], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.85, 0.85, 0.83], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.24, 0.46], [0.62, 0.14, 0.12], [0.74, 0.72, 0.66]],
@@ -778,7 +779,11 @@
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           if (!SR && lines) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
           if (lines > 1) { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
-            if (solid(sm) || ph < L.dash[0]) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+            if (!(L.noCentre && sm < sStart + L.noCentre) && (solid(sm) || ph < L.dash[0])) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+          for (const [a, b, sd, off, wd, on, gap] of L.cycle || []) {   // (the cycle lane's broken line: [from, to (m after the start line), side, m from the edge line, its width, dash, gap])
+            const m0 = Math.max(i * T.ds, sStart + a), m1 = Math.min(j * T.ds, sStart + b), q = on + gap, oc = sd * (w - 0.45 - off), oa = oc - wd / 2, ob = oc + wd / 2;
+            for (let k = Math.floor(m0 / q); k * q < m1; k++) { const f0 = Math.max(m0, k * q) / T.ds, f1 = Math.min(m1, k * q + on) / T.ds;
+              if (f1 - f0 > 1e-3) gl.quadUp(PtF(f0, oa, 0.036), PtF(f0, ob, 0.036), PtF(f1, ob, 0.036), PtF(f1, oa, 0.036), [wht, wht, wht, wht]); } }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);

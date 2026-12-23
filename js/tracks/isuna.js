@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Hiše ob cesti", "d": 3330, "say": ["Houses right on the roadside to the left, mind the edge!", "The last houses on the left, almost touching the road!", "Through the houses at the roadside, the white chorten just ahead!"]},
       {"n": "Čorten", "d": 3640, "say": ["The white chorten on the left, right by the road!", "Past the chorten on the left, white and gold!", "The chorten at the roadside, into Isuna!"]},
       {"n": "Isuna", "d": 3700, "say": ["Through Isuna, the village road turning off on the left!", "Into the heart of Isuna, houses either side!", "The village of Isuna, the temple up on the slope to the left!"]},
-      {"n": "Most čez potok", "d": 3870, "say": ["Over the little bridge across the stream!", "A stream under the road, a lane off to the right!", "Across the stream, the finish getting close!"]},
+      {"n": "Most čez potok", "d": 3870, "say": ["Over the little bridge across the stream!", "A stream under the road, a lane off to the left!", "Across the stream, the finish getting close!"]},
       {"n": "Zadnje hiše", "d": 3940, "say": ["Houses and little shops right at the roadside!", "The last houses of the valley road, keep it tidy!", "Past the roadside shops, the finish ahead!"]},
       {"n": "Pred mostom", "d": 4010, "say": ["The finish right before the bridge over the river!", "Nearly there, the road bridge across the Paro Chhu just past the line!", "The river bridge ahead, the finish before it!"]},
     ],
