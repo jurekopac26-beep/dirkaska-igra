@@ -31,6 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {cs:[86,90,97],wet:{cs:[98,103,111]},winter:{cs:[96,100,108],wet:{cs:[116,122,131]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
+    oneWay: true,   // (the whole course is one-way in OSM, oneway=yes on every way of its line: every vehicle goes the race's way, on two lanes, the slower one on the right)
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#ffffff' }, escTo: 'Do konca zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [

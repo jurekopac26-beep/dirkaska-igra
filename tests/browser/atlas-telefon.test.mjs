@@ -32,7 +32,7 @@ try {
     A = await openGame(browser, srv.base + '/index.html', Object.assign({ track: 'jezero', car: 0 }, SET), PHONE, { menu: true, touch: true, context: CTX });
     const page = A.page;
     await page.waitForFunction(() => window.__game && window.Menu && Menu.ready, null, { timeout: 120000 });
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
     await page.reload();
     await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 });
     map = await page.evaluate(async () => {

@@ -153,27 +153,46 @@ def scenery():
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
     # the service roads round the circuit (OSM highway=service within 120 m, not the one in its tunnel under the back straight): [n, x0, z0, x1, z1, ...];
     # the dirt tracks (highway=track, compacted) as trk
-    svc = []; trk = []
+    # and the surroundings from OSM farther out (tools/aguascalientes/okolica.py): the whole access road (its pieces in the extract dropped)
+    OK = json.load(open(os.path.join(HERE, 'okolica.json'))); svc = []; trk = []
+    for q in OK['svc']: svc += [len(q) // 2] + mv(q)
+    long = np.array(road_points([mv(q) for q in OK['svc']]))
     for r in J['roads']:
         if r[3] == 2: continue
         q = mv(r[-1])
+        if r[0] == 'service' and all(np.hypot(long[:, 0] - x, long[:, 1] - z).min() < 3 for x, z in zip(q[::2], q[1::2])): continue
         if r[0] == 'service': svc += [len(q) // 2] + q
         elif r[0] == 'track': trk += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, trk=trk, ind=industry(svc))
+    # the public roads [half the width, [x, z, ...]], the one hall with an outline in OSM, the pond [its level, x, z, ...]: 0.4 m over its bed
+    # in the elevation model (flat there), so the ground's own slope makes the shore
+    ceste = [[hw, mv(q)] for hw, q in OK['ceste']]
+    hala = [round(OK['hala'][0] - OX, 1), round(OK['hala'][1] - OZ, 1)] + OK['hala'][2:] + [9.0]   # (its height not in OSM: as the other large ones above)
+    rb = mv(OK['ribnik']); X, Z = np.meshgrid(np.arange(min(rb[::2]), max(rb[::2]), 4), np.arange(min(rb[1::2]), max(rb[1::2]), 4)); ins = np.zeros(X.shape, bool)
+    for k in range(0, len(rb), 2):
+        (xa, za), (xb, zb) = rb[k:k + 2], (rb + rb)[k + 2:k + 4]
+        ins ^= ((za > Z) != (zb > Z)) & (X < xa + (Z - za) * (xb - xa) / (zb - za if zb != za else 1))
+    ribnik = [round(float((sample(gd, ad2, X, Z, True) - H0)[ins].min()) + 0.4, 1)] + rb
+    return D, LC, dict(bld=bld, svc=svc, trk=trk, ceste=ceste, ribnik=ribnik, ind=hala + industry(road_points([q for _, q in ceste] + list(svc_iter(svc))), hala))
+
+
+def road_points(ways):   # every 4 m along the ways
+    out = []
+    for q in ways:
+        for k in range(0, len(q) - 2, 2):
+            n = max(1, math.ceil(math.dist(q[k:k + 2], q[k + 2:k + 4]) / 4)); out += [(q[k] + (q[k + 2] - q[k]) * t / n, q[k + 1] + (q[k + 3] - q[k + 1]) * t / n) for t in range(n + 1)]
+    return out
 
 
 # ---- the industrial estates north and east of the circuit: OSM's landuse=industrial where ESA WorldCover (10 m) has it built up. OSM has
-# no building outlines there, so the halls are an approximation: low halls on a grid along the estates' blocks (the eastern estate's long
+# one building outline there (the large hall in the north, okolica.py); the other halls are an approximation: low halls on a grid along the estates' blocks (the eastern estate's long
 # axis, ~53 deg from east towards south; the northern one's is square to it), each one only where its whole footprint is built-up
-# industrial land, 70-330 m from the track and at least 12 m from a service road: [x, z, length, width, angle (deg), height] ----
-def industry(svc, ang=53.0, pu=44.0, pv=32.0):
+# industrial land, 70-330 m from the track and at least 12 m from a road, none on the real one: [x, z, length, width, angle (deg), height] ----
+def industry(roads, hala, ang=53.0, pu=44.0, pv=32.0):
     g1, a1 = grid('lc'); g2, a2 = grid('lu')
     m = ndimage.binary_opening((a1 == 50) & (a2 == 2), iterations=1)
     lab, n = ndimage.label(m); sz = ndimage.sum(m, lab, range(1, n + 1)); m = np.isin(lab, 1 + np.nonzero(sz >= 100)[0])
     inside = lambda x, z: bool(m[int((z - g1['z0']) // g1['cell']), int((x - g1['x0']) // g1['cell'])]) if 0 <= (z - g1['z0']) / g1['cell'] < m.shape[0] and 0 <= (x - g1['x0']) / g1['cell'] < m.shape[1] else False
-    roads = []; i = 0
-    while i < len(svc): k = svc[i]; roads += [svc[i + 1 + 2 * j: i + 3 + 2 * j] for j in range(k)]; i += 1 + 2 * k
-    roads = np.array(roads) if roads else np.zeros((0, 2))
+    roads = np.array(roads)
     ys, xs = np.nonzero(m); X = g1['x0'] + (xs + 0.5) * g1['cell']; Z = g1['z0'] + (ys + 0.5) * g1['cell']
     a = math.radians(ang); ux, uz, vx, vz = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
     U = X * ux + Z * uz; V = X * vx + Z * vz; rng = np.random.default_rng(1859); out = []
@@ -186,7 +205,8 @@ def industry(svc, ang=53.0, pu=44.0, pv=32.0):
             if not all(inside(x + ux * su * (l / 2 + 2) + vx * sv * (w / 2 + 2), z + uz * su * (l / 2 + 2) + vz * sv * (w / 2 + 2)) for su in (-1, 0, 1) for sv in (-1, 0, 1)): continue
             dl = np.hypot(P[:, 0] - x, P[:, 1] - z).min()
             if dl < 70 + l / 2 or dl > 330 - l / 2: continue   # (the world's ground reaches surely 330 m from the track: none past it)
-            if len(roads) and np.hypot(roads[:, 0] - x, roads[:, 1] - z).min() < 12 + l / 2: continue
+            if np.hypot(x - hala[0], z - hala[1]) < math.hypot(hala[2], hala[3]) / 2 + l / 2: continue
+            if np.hypot(roads[:, 0] - x, roads[:, 1] - z).min() < 12 + l / 2: continue
             out += [round(float(x), 1), round(float(z), 1), round(float(l), 1), round(float(w), 1), ang, round(float(h), 1)]
     return out
 
