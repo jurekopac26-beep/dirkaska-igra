@@ -252,11 +252,11 @@
   "jsMs": 1.45
  },
  "lombok": {
-  "calls": 206,
+  "calls": 204,
   "maxCalls": 230,
-  "kverts": 466,
-  "maxKverts": 577,
-  "jsMs": 1.93
+  "kverts": 463,
+  "maxKverts": 574,
+  "jsMs": 1.69
  },
  "buriram": {
   "calls": 190,
