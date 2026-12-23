@@ -1,6 +1,7 @@
 /* Trki C (#1627, načrt 23. 12. 2026): trk dveh telefonov na spletu.
    Jedro (seja c10): kdo o dotiku odloča, zapora do ločitve, prijateljev avto za izračun premaknjen na »zdaj«, vrsti udarcev (oddani, prejeti).
-   Spletnega sporočila tu ni: oddane udarce iz vrste pošlje in prejete vanjo vstavi seja c11 (js/game.js: netFrame, onNet 'hit').
+   Sporočilo (seja c11): zapis udarca za splet, preverjanje in omejitev prejetih vrednosti, ponovitve do potrditve (poslji, sprejmi, potrjen,
+   kopija). Pošilja in prejema js/game.js (netFrame, onNet 'hit' in 'hok'); tu ni ne omrežja ne ure: čas (ms skupne ure) poda klicatelj.
    Naložena je pred js/core.js (index.html), zato jo vidi jedro v brskalniku in v testih (tests/lib/core.js naloži vse skripte strani do jedra).
    Velja samo v načinu trkov »Realistična« (Core krOn) in za stikalom KR_NET v jedru; drugje je trk s prijateljevim avtom natanko tak kot prej.
 
@@ -23,14 +24,23 @@ var TRKI_SPLET = (function () {
   // oziroma do prejetega udarca (oboje ocena). Brez tega se s samim razmikom drži tik pred dotikom, kot ga vidi drugi telefon (pogleda se
   // razlikujeta za napako zamika krat hitrost, pri 100 km/h in 20 ms dobrega pol metra), in udarca ni nikoli.
   const ZAPORA_S = 0.5, LOCI_S = 0.1, NAPREJ_S = 0.25, VRSTA_N = 32, CAKA_M = 0.6, CAKA_S = 0.3;
+  // Sporočilo o udarcu (c11), vse ocene:
+  // STAR_MS: udarec, starejši od toliko ms skupne ure (ali toliko iz prihodnosti: ura telefona narobe), se ne vzame več: avta sta že drugje.
+  // PONOVI_MS: nepotrjen udarec se pošlje znova po toliko ms (nad potjo tja in nazaj pri zakasnitvi 150 ms), dokler ni star STAR_MS.
+  // VN_MAX: največja hitrost približevanja (m/s; dva avta nasproti, vsak 360 km/h). P_NA_MV: sunek največ toliko krat masa lastnega avta
+  // krat hitrost približevanja (trk dveh teles da največ (1 + e) m vn po normali, s trenjem do korena iz 2 več; nad tem je napaka ali goljufija).
+  // ROB_M: točka udarca največ toliko metrov zunaj polovice diagonale lastnega avta (pogleda telefonov se razlikujeta za zamik krat hitrost).
+  // DOSEG_M, DOSEG_S: prijateljev avto je ob prejemu največ toliko metrov več od dosega škatel in še toliko sekund vožnje obeh avtov stran.
+  // K_MAX: največja zaporedna številka udarca (nad njo je sporočilo pokvarjeno; ena dirka jih da nekaj sto).
+  const STAR_MS = 1000, PONOVI_MS = 300, VN_MAX = 200, P_NA_MV = 3, ROB_M = 1.5, DOSEG_M = 10, DOSEG_S = 0.5, K_MAX = 1e6, GRID_MAX = 99, VIDENI_N = 8;
   const zamiki = new WeakMap();   // prijateljev avto -> koliko sekund v preteklosti je postavljen (netPlace: 0,1 s, veliko polje 0,2 s)
   const zapore = new WeakMap();   // prijateljev avto -> WeakMap(lastni avto -> { z: zapora, t: ura ob udarcu, c: ura ob začetku čakanja, d: ura zadnjega dotika })
   const dirke = new WeakMap();    // dirka -> { ura, k, ven, noter, zadnji }
-  const prosto = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map() };   // (trk brez dirke: orodja, ki kličejo carCollide sama)
+  const prosto = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] };   // (trk brez dirke: orodja, ki kličejo carCollide sama)
   let zdajS = prosto;   // (stanje dirke, ki je zadnja stopila: korak)
   const _p = { x: 0, z: 0, h: 0 }, _s = { dec: false, cak: 0, tch: 0, hit: null };
 
-  function stanje(dirka) { if (!dirka) return prosto; let s = dirke.get(dirka); if (!s) { s = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map() }; dirke.set(dirka, s); } return s; }
+  function stanje(dirka) { if (!dirka) return prosto; let s = dirke.get(dirka); if (!s) { s = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] }; dirke.set(dirka, s); } return s; }
   // začetek koraka dirke: ura zapor teče, trki tega koraka gredo v vrsto te dirke; vrne prejete udarce (jedro jih vzame in izprazni)
   function korak(dirka, dt) { const s = stanje(dirka); s.ura += dt; zdajS = s; return s.noter; }
   // koliko v preteklosti je postavljen prijateljev avto (s); nastavi, kdor ga postavlja (c11: netPlace)
@@ -66,11 +76,13 @@ var TRKI_SPLET = (function () {
   // (m/s), kMin (varovalo energije, kTurnR: najmanjši delež zasuka v vrtenje; 0 = brez)
   function udarec(S, Px, Pz, rx, rz, vn, kMin) { S.hit = { k: 0, od: 0, za: 0, id: null, Px, Pz, rx, rz, vn, kMin: kMin > 0 ? kMin : 0 }; }
   function velja(u) { return !!u && [u.k, u.od, u.za, u.Px, u.Pz, u.rx, u.rz, u.vn].every(Number.isFinite) && u.vn > 0 && u.k > 0; }
-  // prejeti udarec (c11: iz sporočila) v vrsto »noter«; dvojnik ali starejši od zadnjega istega para se zavrže. Vrne, ali je sprejet
+  // prejeti udarec (c11: iz sporočila) v vrsto »noter«; dvojnik se zavrže: par si zapomni zadnjih VIDENI_N številk udarcev (ponovljena pošiljka
+  // starejšega udarca lahko pride za novejšim in se še vzame, enkrat), starejši od vseh zapomnjenih se zavrže. Vrne, ali je sprejet
   function prejmi(dirka, u) {
     const s = stanje(dirka); if (!velja(u)) return false;
-    const kl = u.od + ':' + u.za, z = s.zadnji.get(kl) || 0; if (u.k <= z) return false;
-    s.zadnji.set(kl, u.k);
+    const kl = u.od + ':' + u.za; let z = s.zadnji.get(kl); if (!z) s.zadnji.set(kl, z = []);
+    if (z.includes(u.k) || (z.length >= VIDENI_N && u.k < Math.min(...z))) return false;
+    z.push(u.k); if (z.length > VIDENI_N) z.splice(z.indexOf(Math.min(...z)), 1);
     s.noter.push({ k: u.k, od: u.od, za: u.za, id: u.id == null ? null : u.id, Px: u.Px, Pz: u.Pz, rx: u.rx, rz: u.rz, vn: u.vn, kMin: u.kMin > 0 ? +u.kMin : 0 });
     if (s.noter.length > VRSTA_N) s.noter.shift();
     return true;
@@ -79,5 +91,53 @@ var TRKI_SPLET = (function () {
   function vzet(lastni, tuji) { const p = par(lastni, tuji); p.z = 1; p.t = zdajS.ura; }
   // oddani udarci dirke (c11 jih pošlje): vrne jih in vrsto izprazni
   function oddaj(dirka) { const s = stanje(dirka); return s.ven.splice(0, s.ven.length); }
-  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja };
+
+  // ---- sporočilo o udarcu (c11) ----
+  const cel = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+  // udarec kot spletno sporočilo: komu (to: igralec, čigar avto ga vzame), ključ (k, od, za), sunek, točka, hitrost, varovalo, čas odločitve
+  function zapis(u, at) { return { t: 'hit', to: u.id, k: u.k, od: u.od, za: u.za, px: u.Px, pz: u.Pz, rx: u.rx, rz: u.rz, vn: u.vn, km: u.kMin > 0 ? u.kMin : 0, at: Math.round(at) }; }
+  // oddani udarci dirke kot sporočila za ta trenutek (zdaj: ms skupne ure): novi iz vrste »ven« in nepotrjeni, ki jim je potekel PONOVI_MS;
+  // udarec čaka na potrditev (potrjen) največ STAR_MS, potem odpade (prejemnik ga tako star ne bi več vzel)
+  function poslji(dirka, zdaj) {
+    const s = stanje(dirka), out = [];
+    for (const u of s.ven.splice(0, s.ven.length)) if (u.id != null) s.caka.push({ u, at: zdaj, t: -Infinity });
+    if (!s.caka.length) return out;
+    s.caka = s.caka.filter(c => zdaj - c.at <= STAR_MS && zdaj >= c.at); if (s.caka.length > VRSTA_N) s.caka.splice(0, s.caka.length - VRSTA_N);
+    for (const c of s.caka) if (zdaj - c.t >= PONOVI_MS) { c.t = zdaj; out.push(zapis(c.u, c.at)); }
+    return out;
+  }
+  // potrditev (sporočilo 'hok' igralca id): udarec s tem ključem ne čaka več. Vrne, ali je kaj čakalo
+  function potrjen(dirka, m, id) {
+    const s = stanje(dirka), n = s.caka.length; if (!m || !n) return false;
+    s.caka = s.caka.filter(c => !(c.u.k === m.k && c.u.od === m.od && c.u.za === m.za && (id == null || c.u.id === id)));
+    return s.caka.length < n;
+  }
+  // prejeto sporočilo 'hit' ali 'hok', kot ga gostitelj poda naprej: samo znana polja, samo števila; pokvarjeno: null
+  function kopija(m) {
+    if (!m || (m.t !== 'hit' && m.t !== 'hok') || !cel(m.k, K_MAX) || m.k < 1 || !cel(m.od, GRID_MAX) || !cel(m.za, GRID_MAX) || !(m.od < m.za)) return null;   // (odloča nižja številka: od < za)
+    if (m.t === 'hok') return { t: 'hok', k: m.k, od: m.od, za: m.za };
+    if (![m.px, m.pz, m.rx, m.rz, m.vn, m.at].every(Number.isFinite) || !(m.vn > 0)) return null;
+    return { t: 'hit', k: m.k, od: m.od, za: m.za, px: m.px, pz: m.pz, rx: m.rx, rz: m.rz, vn: m.vn, km: Number.isFinite(m.km) ? m.km : 0, at: m.at };
+  }
+  // prejeto sporočilo 'hit' -> udarec za vrsto »noter«, vrednosti preverjene in omejene; lastni: avto tega telefona, tuji: avto pošiljatelja
+  // (kdo je pošiljatelj, ve povezava, ne sporočilo). Vrne null, če se sporočilo ne da brati ali ni za ta par; { star: true }, če je prestaro
+  function beri(m, zdaj, lastni, tuji) {
+    const c = kopija(m); if (!c || c.t !== 'hit' || !lastni || !tuji || !lastni.m || !tuji.m) return null;
+    if (c.od !== (tuji.grid || 0) || c.za !== (lastni.grid || 0) || !(c.od < c.za)) return null;   // (odloča nižja številka: udarec pride samo od nje)
+    const st = zdaj - c.at; if (!(Math.abs(st) <= STAR_MS)) return { star: true };
+    const v = (a) => Math.hypot(a.vx || 0, a.vz || 0), doseg = (Math.hypot(lastni.m.len, lastni.m.wid) + Math.hypot(tuji.m.len, tuji.m.wid)) * 0.5;
+    if (Math.hypot(tuji.x - lastni.x, tuji.z - lastni.z) > doseg + DOSEG_M + (v(lastni) + v(tuji)) * (Math.max(0, st) / 1000 + (zamiki.get(tuji) || 0) + DOSEG_S)) return { star: true };
+    const vn = Math.min(c.vn, VN_MAX), masa = lastni.m.mass + (lastni.fuelKg || 0), pMax = P_NA_MV * masa * vn, rMax = Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 + ROB_M;
+    const P = Math.hypot(c.px, c.pz), r = Math.hypot(c.rx, c.rz), fp = P > pMax ? pMax / P : 1, fr = r > rMax ? rMax / r : 1;
+    if (![P, r, fp, fr].every(Number.isFinite)) return null;   // (števila tako velika, da se ne dajo meriti)
+    return { k: c.k, od: c.od, za: c.za, id: null, Px: c.px * fp, Pz: c.pz * fp, rx: c.rx * fr, rz: c.rz * fr, vn, kMin: c.km > 0 ? Math.min(1, c.km) : 0 };
+  }
+  // prejeto sporočilo 'hit' v vrsto »noter«. Vrne 0: ni za brati (brez potrditve), 1: sprejeto, 2: dvojnik ali prestaro (potrdi se, da ga
+  // pošiljatelj ne ponavlja, vzame se ne)
+  function sprejmi(dirka, m, zdaj, lastni, tuji) {
+    const u = beri(m, zdaj, lastni, tuji); if (!u) return 0;
+    return !u.star && prejmi(dirka, u) ? 1 : 2;
+  }
+  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, P_NA_MV, ROB_M, DOSEG_M, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
+    zapis, poslji, potrjen, kopija, beri, sprejmi };
 })();
