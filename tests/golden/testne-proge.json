@@ -653,7 +653,7 @@
   "tests/palomar.test.js": "448b35d505743928",
   "tests/rio.test.js": "5947f05f9b74a65f",
   "tests/riverside.test.js": "031019726ee3365a",
-  "tests/sani.test.js": "f30d9fbc96feb017",
+  "tests/sani.test.js": "a5d67114747eb5b4",
   "tests/sogeri.test.js": "59018b74e85bca87",
   "tests/toronto.test.js": "721b6a6a588d95c4",
   "tests/townsville.test.js": "46346645a47694a8",
@@ -976,6 +976,11 @@
    "datum": "2026-12-22",
    "proga": "troisrivieres",
    "razlog": "uporabnik 22. 12. 2026 na strani Odločitve računa partyslo: »Dovolim popravek samo teh dveh testov: Medvode druga izbrana dirka, Trois-Rivières rešitev obtičalega avta na progo, kot jo naredi igra. Progi in meje v testih ostanejo enake.« (trki-zamrznjena-testa-1932-2212) in »Popravek testa Trois-Rivières gre v #1932.« (trki-zapis-dovoljenja-1932-2212); spremenjen je samo tests/troisrivieres.test.js, proga, igra in meje ostanejo enake"
+  },
+  {
+   "datum": "2026-12-23",
+   "proga": "sani",
+   "razlog": "uporabnik 23. 12. 2026 na strani Odločitve (sani-pico-23-12): »A · Dovoli samo to«; Sani: velja samo za popravek testa tests/sani.test.js (16323e8b)"
   }
  ]
 }
