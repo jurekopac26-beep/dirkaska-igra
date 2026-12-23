@@ -107,6 +107,14 @@ CFG = {
     'kildare': dict(kind='real', start='Kildare', country='Ireland', region='Kildare', l1='leinster'),
     'killar': dict(kind='real', start='Killar', country='India', region='Himachal Pradesh', l1='pangi'),
     'krasnahorka': dict(kind='real', start='Krásnohorské Podhradie', finish='Krásna Hôrka', country='Slovakia', region='Košice', l1='slovakia'),
+    # (croatiadata, kamere serija 3b, 9. 12.)
+    'medeu': dict(kind='real', start='Medeu', country='Kazakhstan', region='Almaty', l1='almaty'),
+    'silkeborg': dict(kind='real', start='Silkeborg', country='Denmark', region='Central Denmark', l1='jutland'),
+    'tapini': dict(kind='real', start='Tapini', country='Papua New Guinea', region='Central', l1='owenstanley'),
+    'tatev': dict(kind='real', start='Tatev', country='Armenia', region='Syunik', l1='syunik'),
+    'trebevic': dict(kind='real', start='Trebević', country='Bosnia and Herzegovina', region='Sarajevo', l1='bosnia'),
+    'tuzla': dict(kind='real', start='Tuzla', country='Turkey', region='Istanbul', l1='marmara'),
+    'zandvoort': dict(kind='real', start='Zandvoort', country='Netherlands', region='North Holland', l1='benelux'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
 L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 7.4, 700), 'japan': (34.9, 136.6, 800), 'colorado': (38.9, -105.1, 800), 'finland': (61.8, 24.9, 800),
@@ -123,7 +131,9 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'lombok': (-8.8, 116.3, 300), 'angola': (-8.9, 13.3, 500), 'qatar': (25.3, 51.3, 300), 'hagiang': (23.1, 105.2, 500), 'kenyacoast': (-4.0, 39.6, 400),
       'tanzania': (-3.2, 35.6, 500), 'wales': (51.8, -4.2, 400), 'panama': (9.4, -79.7, 400), 'madeira': (32.8, -17.0, 200), 'salvador': (13.8, -89.2, 400),
       'mauritius': (-20.3, 57.6, 300), 'pyrenees': (42.5, 1.7, 300), 'khorezm': (41.4, 60.4, 300), 'madagascar': (-22.6, 45.4, 400), 'skane': (56.0, 13.1, 300),
-      'leinster': (53.25, -6.74, 300), 'pangi': (33.1, 76.4, 400), 'slovakia': (48.6, 20.5, 400)}
+      'leinster': (53.25, -6.74, 300), 'pangi': (33.1, 76.4, 400), 'slovakia': (48.6, 20.5, 400),
+      'almaty': (43.3, 77.0, 300), 'jutland': (56.2, 9.6, 300), 'owenstanley': (-8.5, 147.2, 300), 'syunik': (39.4, 46.2, 300),
+      'bosnia': (43.9, 18.3, 300), 'marmara': (40.95, 29.2, 300)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)

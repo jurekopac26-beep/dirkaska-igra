@@ -12,6 +12,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Svalvogar, Iceland', desc: 'The gravel road round a peninsula between two fjords in north-west Iceland: 486 m along a ledge in the slope above the sea, the drop to the sea on the right with no barrier, rock on the left, bumps and holes in the gravel. Only the tanker, against the clock: get it to the finish.' },
     say: 'Svalvogar',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     aiVmax: 11, dropCare: 0.5, wideLine: true,   // (the autopilot: no faster than 40 km/h, half the grip in a bend over a drop, wide through the tight bends: core speedProfile, _buildRacingLine)
+    trailerMass: 16000,   // (kg: the tank part full, so the rig gets up the climb in the rain; full it weighs 30 t: core roadModel, docs/proge-cisterna.md)
     runoff: 0.06, inner: 1.0, side: 1.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,   // (the rock a metre past the edge on one side, the brink on the other: def.drops)
     // the road's relief (core buildRelief; the user's wish of 9. 11. 2026: not flat, every country's road its own way): an Icelandic gravel road
     // (malarvegur) of crushed basalt, graded once a year: a high crown for the rain, the washboard the traffic shakes into it, potholes full of
@@ -21,7 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       holes: { n: 10, r: [0.25, 0.55], h: [0.06, 0.13], wet: 0.65 }, stones: { n: 30, r: [0.06, 0.16], h: [0.04, 0.09] }, windrows: { h: 0.1, at: 0.55, w: 0.22, cover: 0.85, g: 0.78 },
       tilt: { side: 'drop', base: 0.008, amp: 0.022, l: 45 }, ai: { v: 11, k: 26, min: 5 } },
     // medal times of the time trial (s), dry and in the rain: the tanker on the autopilot x 1.02 (gold), 1.15 (silver), 1.40 (bronze) (tools/nova-proga.mjs --medalje)
-    medals: {cs:[65,73,89],wet:{cs:[118,133,162]},winter:{cs:[92,103,126],wet:{cs:[132,149,182]}}},
+    medals: {cs:[57,65,79],wet:{cs:[72,81,98]},winter:{cs:[74,84,102],wet:{cs:[85,96,117]}}},
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xc4ccd2, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     names: [],

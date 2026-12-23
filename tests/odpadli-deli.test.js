@@ -189,8 +189,8 @@ const ALL = Object.keys(CELL).reduce((a, k) => a.concat(CELL[k]), []);
 }
 // ---- a race in which no part comes off; pieces nobody touches ----
 {
-  const ref = JSON.parse(fs.readFileSync(path.join(HR, 'golden', 'sim.json'), 'utf8'))['spa/race/cs'], r = SIM.runScenario(C, 'spa', 'race', 'cs');
-  check('a race in which no part comes off (Spa, 13 cars, 60 s) is the reference\'s to the last digit (tests/golden/sim.json spa/race/cs)', !!ref && r.cover.loose === 0 && r.digest === ref.digest, `${r.digest}, parts shed ${r.cover.loose}`);
+  const ref = require('./lib/golden.js').beri('sim')['spa/race/cs'], r = SIM.runScenario(C, 'spa', 'race', 'cs');
+  check('a race in which no part comes off (Spa, 13 cars, 60 s) is the reference\'s to the last digit (tests/golden/proge/spa.json, sim, spa/race/cs)', !!ref && r.cover.loose === 0 && r.digest === ref.digest, `${r.digest}, parts shed ${r.cover.loose}`);
   const quiet = (pieces) => { const orig = Math.random; try { Math.random = SIM.seeded(7);
     const T = road('spa'), race = new C.Race(T, { numAI: 5, playerGrid: 3, laps: 2, playerModel: MD, assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' }); race.start();
     if (pieces) { const D = donor(T, (race.player.q.i + (T.N >> 1)) % T.N, 200 / KMH), rnd = SIM.seeded(SEED); for (let k = 0; k < 2; k++) for (const p of ['hood', 'bumperF', 'doorL', 'wheelFL', 'wheelRL', 'mirrorL']) race.spawnDebris(D, p, rnd); }
@@ -718,7 +718,7 @@ function ownRun(parts, kmh, inp, off, K) {
   // (d.on: a car over it; d.by: a car that knocked it, there only the car it left, for its 2 s), and every car is where Vklop has it to the
   // last digit (its place, speed, heading and turning after every step, its whole state every second) until the step a car first touches
   // a piece there
-  const ref = JSON.parse(fs.readFileSync(path.join(HR, 'golden', 'sim.json'), 'utf8'))['spa/race/cs'], r = izklop(() => SIM.runScenario(C, 'spa', 'race', 'cs'));
+  const ref = require('./lib/golden.js').beri('sim')['spa/race/cs'], r = izklop(() => SIM.runScenario(C, 'spa', 'race', 'cs'));
   const crash = (set, secs) => { const orig = Math.random; try { Math.random = SIM.seeded(7);
     const S = SIM.SETUPS[set], race = SIM.makeRace(C, 'spa', (C2, tt, t) => S.opts(C2, tt, 'cs', t)), L = [], born = {}; let lying = 0, most = 0, kt = 0, touched = 0;
     for (let k = 1; k <= secs * 120; k++) { SIM.stepRace(C, race, k, S.drive);
@@ -730,7 +730,7 @@ function ownRun(parts, kmh, inp, off, K) {
     return { shed: race.debrisId || 0, lying, most, kt, touched, L, left: race.debris.length };
   } finally { Math.random = orig; } };
   const R = [['formula', 30], ['car', 45]].map(([set, secs]) => { const on = crash(set, secs), off = izklop(() => crash(set, secs)); return { set, on, off, kd: firstDiff(on.L, off.L) }; });
-  check('Odpadli deli, Izklop in a race: a race in which no part comes off (Spa, 13 cars, 60 s) is the reference\'s to the last digit (tests/golden/sim.json spa/race/cs); in races with a crash (Spa, 13 cars: the formula\'s, 30 s; the newer road car\'s, 45 s) parts come off, none lies on the list at a step\'s end, no car is ever over one or knocks one, and every car is where Vklop has it to the last digit until the step a car first touches a piece there',
+  check('Odpadli deli, Izklop in a race: a race in which no part comes off (Spa, 13 cars, 60 s) is the reference\'s to the last digit (tests/golden/proge/spa.json, sim, spa/race/cs); in races with a crash (Spa, 13 cars: the formula\'s, 30 s; the newer road car\'s, 45 s) parts come off, none lies on the list at a step\'s end, no car is ever over one or knocks one, and every car is where Vklop has it to the last digit until the step a car first touches a piece there',
     !!ref && r.cover.loose === 0 && r.digest === ref.digest && R.every(x => x.off.shed > 0 && x.off.lying === 0 && x.off.touched === 0 && x.on.shed > 0 && x.on.lying > 0 && (x.on.kt ? x.kd === 0 || x.kd >= x.on.kt : x.kd === 0)) && R.some(x => x.on.kt > 0 && x.kd >= x.on.kt),
     `${r.digest}; ` + R.map(x => `${x.set}: Izklop ${x.off.shed} parts off, at most ${x.off.most} on the list at once, ${x.off.left} left, lying at a step's end ${x.off.lying}, touched ${x.off.touched}; Vklop ${x.on.shed} parts off, ${x.on.lying} lying, a car first at a piece at step ${x.on.kt || '-'}, the two runs differ from step ${x.kd || '-'}`).join('; '));
 }

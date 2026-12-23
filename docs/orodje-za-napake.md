@@ -113,10 +113,12 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
 **Besedilo za pogovor** (Kopiraj besedilo; isto besedilo je tudi spodaj na sliki):
 
 ```
-RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina>
+RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina> zvok=<vklop ali izklopljen>,<stanje>,<vzorčenje>Hz,ura=<čas>s×<hitrost>,jakost=<vse>/<dirka>/<pod govorom>,vrh=<najglasneje>/<zadnji>,obnovljen=<n>[/<vzrok>][,napaka=<zadnja>],sfx=<žig js/sfx.js>
 #1 00:18.2 K1 s=412m modra »Tekmeci vozijo v koloni preveč skupaj« v_krogu=[tekmec#3, tekmec#5]
 #2 00:41.327 K2 s=1284m rdeča »Sledi gum sredi ravnine« v_krogu=[sledi_gum, cesta:412-431]
 ```
+
+`zvok` je tudi v glavi posnetka (`.rrp`, polje `zvok`) in v izpisu `tools/posnetek.mjs`: stanje zvoka dirke ob shranjevanju; `sfx` je žig, ki ga je stran zahtevala.
 
 `s` je razdalja od štarta po progi (`T.idx` / `T.ds` v `Core`), `v_krogu` doda sklop 10. Zapis beležke (sklop 20) je od 4. 11. 2026 zapis svoje barve, z `v_krogu` (prazen, če te barve ni kroga): `#1 00:18.2 K1 s=412m rdeča »Ves zaslon utripa / Predlog: manj megle« v_krogu=[]` (vrstice zapisa so združene z » / «). Trenutki, shranjeni prej, imajo še vrstico `beležka »…«` pred barvami.
 

@@ -1,5 +1,6 @@
 # Opis pull requesta (tools/opis-pr.js, odločitev uporabnika O-2-20; predloga .github/pull_request_template.md, docs/lastniki.md):
-# pull request, ki ni osnutek, ima v opisu vrstici »Lastnik: <račun> …« in »Predaja«, sicer je posel rdeč (osnutek samo opozorilo);
+# pull request, ki ni osnutek, ima v opisu vrstici »Lastnik: <račun> …« in »Predaja«, sicer je posel rdeč; na osnutku ne teče
+# (odločitev uporabnika 22. 12. 2026: manj čakanja v vrsti), preveri ga ob »Ready for review«;
 # iz vrstice Lastnik doda oznako v-delu:<račun> in odstrani druge oznake v-delu: (neznan račun: opozorilo, oznak ne spremeni).
 # Hiter posel (pod 1 min), ločen od kroga testov (tests.yml); kaj popraviti, piše v dnevniku in opombah posla.
 name: Opis PR
@@ -18,6 +19,7 @@ concurrency:
 jobs:
   opis:
     name: Opis PR (Lastnik, Predaja)
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
