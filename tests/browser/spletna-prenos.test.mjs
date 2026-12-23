@@ -5,6 +5,8 @@
 // - the two phones have loaded different tracks: still the same version of the game, the friend gets into the room
 // - the friend's track, then the host's, does not load: both are back in the room at once (not after the host's 45 s), the host told why;
 //   with the network back the next start races
+// - the friend's track comes late: the host has moved on to another one: that race starts on both and the late file builds no world
+//   under it
 //   node tests/browser/spletna-prenos.test.mjs
 import net from 'node:net';
 import { createRequire } from 'node:module';
@@ -69,6 +71,25 @@ try {
   await pick(ids[0]); await act(a, 'net-go');
   const go = await Promise.all([a, b].map(p => until(p, () => { const g = window.__game; return g.race && g.net && g.net.race ? g.race.track.def.id : null; }, null, 120000)));
   T.check('the network back: the next start races on both phones', go.every(id => id === ids[0]), go.join(' / '));
+
+  // 5. the friend's file of another track held back until the host gives up (45 s); the next race, on the track both have, runs when it comes
+  const late = await a.evaluate((skip) => [...document.getElementById('on-track').options].map(o => o.value).find(id => !Core.trackLoaded(id) && !skip.includes(id)), ids);
+  const room = (p) => until(p, () => { const n = window.__game.net; return n && !n.setup && !n.race && !window.__game.race && n.players.length === 2 && n.players.every(q => q.in); });
+  for (const p of [a, b]) await act(p, 'net-room');
+  await room(a); await room(b);
+  await b.evaluate(() => { const f = Render.buildWorld; window.__built = []; Render.buildWorld = function (t) { window.__built.push(t.def.id); return f.apply(this, arguments); }; });
+  let release; const held = new Promise(ok => { release = ok; });
+  await b.route(file(late), async (r) => { await held; await r.continue(); });
+  await pick(late); await act(a, 'net-go');
+  await until(b, () => window.__game.net.setup); await until(b, () => !window.__game.net.setup, null, 90000);
+  await a.waitForFunction(() => document.getElementById('loading').classList.contains('off'), null, { timeout: 120000 });
+  await pick(ids[0]); await act(a, 'net-go');
+  const on = await Promise.all([a, b].map(p => until(p, () => { const g = window.__game; return g.race && g.net && g.net.race ? g.race.track.def.id : null; }, null, 120000)));
+  T.check('a file still on its way: the next race starts on both phones all the same', on.every(id => id === ids[0]), on.join(' / '));
+  release();
+  await until(b, (id) => Core.trackLoaded(id), late); await b.waitForTimeout(8000);   // (its world's files too, and the build a dropped request must not make)
+  const end = await b.evaluate(() => ({ built: window.__built, race: window.__game.race && window.__game.race.track.def.id, loading: !document.getElementById('loading').classList.contains('off') }));
+  T.check('the late file builds no world under the race', !end.built.length && end.race === ids[0] && !end.loading, late + ' ' + JSON.stringify(end));
   // (the cut requests and nothing else)
   const other = A.errors.concat(B.errors).filter(e => !/ERR_INTERNET_DISCONNECTED/.test(e));
   T.check('no page errors but the cut downloads', !other.length, other.slice(0, 5).join(' | '));

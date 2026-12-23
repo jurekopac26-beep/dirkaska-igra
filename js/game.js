@@ -781,7 +781,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (key === 'codrv' && race && race.player) codrvInit();   // (the co-driver switched during a race: off, the captions, the voice; from the next call on)
     if (key === 'weather' && demo) { demo.setRain(demoRain()); if (!race) Render.setStorm(S.weather === 'storm'); }   // (a race keeps its weather; the next one gets the new setting)
     if (key === 'season' || key === 'tod') Render.setAtmos({ season: S.season, tod: S.tod });   // (the season and the time of day: at once, also on the title demo)
-    if (key === 'season' && track && Render.worldStale) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one)
+    if (key === 'season' && track && Render.worldStale && !ldFiles) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one; not while another track loads: that one is built in it)
     if ((key === 'weather' || key === 'mode' || key === 'length' || key === 'pkGhost' || key === 'pkRoad') && screen === 'track' && !menuOn) buildTrackScreen();   // (a time trial's records in the rain are its own, and a race's: the cards show them)
     if (key === 'control' && v === 'tilt') enableTilt(false);
   }
@@ -2008,14 +2008,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
-  function ensureTrack(id, cb0, fail) {   // (fail: its files could not be loaded, the player already told so)
-    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+  // only the last request counts: a newer one drops the one still loading (its fail called at once, its callback never; its files, when they
+  // come, build no world and leave the newer one's loading screen alone): tests/browser/spletna-prenos
+  let ldNo = 0, ldDrop = null, ldFiles = false;   // (the last request's number; what tells its caller it is dropped; its world not built yet)
+  function ensureTrack(id, cb0, fail) {   // (fail: its files could not be loaded, the player already told so, or a newer request came)
+    const no = ++ldNo, old = () => no !== ldNo, drop = ldDrop;
+    ldDrop = fail || null; ldFiles = ldWait = false;
+    if (drop) drop();
+    const cb = () => { ldWait = true; prometThen(track.def, () => { if (old()) return; ldWait = false; ldDrop = null; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
-    $('loading').classList.remove('off');
+    $('loading').classList.remove('off'); ldFiles = true;
     const go = () => setTimeout(() => {
-      const t0 = performance.now();
+      if (old()) return;
+      const t0 = performance.now(); ldFiles = false;
       track = getTrack(id);
       Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
       applyDetailDist();   // the new world's far-vegetation cull distance for this tier
@@ -2025,13 +2032,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       loadMs = performance.now() - t0;
       cb();   // (the loading screen off once the traffic vehicles are in too)
     }, 40);
-    // its file first (a lazy track, js/tracks/glave.js), then its world's files (World.need, step 5)
-    (Core.trackLoaded(id) ? Promise.resolve() : Core.loadTrack(id)).then(() => needWorld(id)).then(() => needData(id)).then(go, () => { $('loading').classList.add('off'); trackErr(); if (fail) fail(); });
+    trackFiles(id).then(go, () => { if (old()) return; ldDrop = null; ldFiles = false; $('loading').classList.add('off'); trackErr(); if (fail) fail(); });
   }
   // the track's world files, loaded only when a track needs them (docs/hitro-nalaganje.md step 5: World.need; the eager ones are there)
   // the track's scenery data still in <link rel="x-lazy-script" data-tema> (js/data/<theme>.js that a file loaded at start needs, js/nalozi-podatke.js)
   function needData(id) { return typeof NaloziPodatke === 'undefined' || NaloziPodatke.nalozeno(id) ? Promise.resolve() : NaloziPodatke.nalozi(id); }
   function needWorld(id) { const d = Core.TRACKS.find(x => x.id === id); return World.need ? World.need(d ? d.theme : '') : Promise.resolve(); }
+  // all a track needs before it is built: its file first (a lazy track, js/tracks/glave.js), then its world's (World.need), then its data
+  const trackFiles = (id) => (Core.trackLoaded(id) ? Promise.resolve() : Core.loadTrack(id)).then(() => needWorld(id)).then(() => needData(id));
   let loadMs = 0;   // (tests: how long the last track took to load)
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
@@ -7757,7 +7765,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null; pkF.fresh = true;
     repro = { seed: q.seed || 1, R: null };   // (the test mode for the visit: repeatable races)
-    ensureTrack(S.track, () => { newRace(); pkFlySkip(); if (q.t > 0) quickRun(q.t); else quick.done = true; });
+    ensureTrack(S.track, () => { newRace(); pkFlySkip(); if (q.t > 0) quickRun(q.t); else quick.done = true; }, () => { quick.done = true; });
   }
   // the quick entry's tekmeci=<n>: a race on its track with n rivals, as the menu's Opponents for the visit (newRace's pick: at most what the
   // track takes, rivMax; more than the game's own 21 from the flying start; the Nordschleife's 100 cars against 22 or 1 on the same road);
@@ -7793,19 +7801,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!q || !q.track || /[#&](izziv|duh)=/.test(location.hash)) return null;
     return owned(q.car && owned(q.car) ? q.car : Core.MODELS[S.car].id) ? q.track : null;
   }
-  function boot(loaded) {
+  function boot(first) {   // (first: the track whose world is built, its files loaded; without it: they are loaded, then boot again)
     if (typeof THREE === 'undefined') { $('ld-msg').textContent = tr('Knjižnice za 3D grafiko ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); return; }
-    // the first track's file first, when it is a lazy one (js/tracks/glave.js); offline without it: the default track, Jezero (in the page)
-    const want = quickTrack() || S.track;
-    // then its world's files (World.need, docs/hitro-nalaganje.md step 5); a world that did not come: the build says so (the error at start-up)
-    if (loaded !== true) {
-      (Core.trackLoaded(want) ? Promise.resolve() : Core.loadTrack(want).catch(() => { if (!Core.trackLoaded(S.track)) S.track = Core.TRACK_DEF.id; }))
-        .then(() => { const qt = quickTrack(); return needWorld(qt && Core.trackLoaded(qt) ? qt : S.track); }).then(() => boot(true), () => boot(true));
+    // the first track's files first (the track's own, its world's, its scenery data: trackFiles). One that does not come (offline, no copy
+    // here): the title's track in place of a quick entry's, then the default track, Jezero (in the page): tests/browser/svet-nalaganje
+    if (typeof first !== 'string') {
+      const get = (ids) => trackFiles(ids[0]).then(() => ids[0], () => ids.length > 1 ? get(ids.slice(1)) : ids[0]);
+      get([...new Set([quickTrack() || S.track, S.track, Core.TRACK_DEF.id])]).then(id => { if (id !== quickTrack()) S.track = id; boot(id); });
       return;
     }
     try {
-      const qt = quickTrack();
-      track = getTrack(qt && Core.trackLoaded(qt) ? qt : S.track);
+      const qt = first === quickTrack();   // (the quick entry's race, not the title's track in its place)
+      track = getTrack(first);
       Render.init($('gl'));
       try { document.fonts.load('800 italic 20px ApexMenu'); } catch (e) { }   // (the HUD's face before the first race: its rows and clock laid out in it from the first frame)
       initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
@@ -7871,9 +7878,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message);
     }
   }
-  window.addEventListener('load', () => setTimeout(() => {   // (the first track's scenery data first, when it has its own: js/nalozi-podatke.js)
-    if (typeof NaloziPodatke === 'undefined' || typeof Core === 'undefined' || NaloziPodatke.nalozeno(S.track)) { boot(); return; }
-    NaloziPodatke.nalozi(S.track).then(boot, () => { $('ld-msg').textContent = tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'); });
-  }, 30));
+  window.addEventListener('load', () => setTimeout(() => boot(), 30));
 })();
 

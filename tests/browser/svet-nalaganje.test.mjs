@@ -38,6 +38,27 @@ try {
     T.check(other + ': po World.need zgrajen', ok2);
     await ctx.close();
   }
+  // ob zagonu ne pride datoteka: sveta (data-svet), podatkov okolice (data-tema), sveta proge hitrega vstopa. Igra se vseeno odpre: naslov na
+  // Jezeru, hitri vstop na progi iz nastavitev, brez »Napaka pri zagonu«; z omrežjem se ista proga nato naloži
+  const wid = 'spa', did = 'hiva', wf = M.tracks[wid].lazy[0];
+  for (const [ime, set, q, file, home] of [['svet proge ' + wid, wid, '', wf, 'jezero'], ['podatki proge ' + did, did, '', 'js/data/hiva.js', 'jezero'], ['hitri vstop na ' + wid, did, '?proga=' + wid, wf, did]]) {
+    const cut = (u) => u.pathname.endsWith('/' + file);
+    const ctx = await browser.newContext({ viewport: { width: 480, height: 270 }, serviceWorkers: 'block' }), page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.route(cut, r => r.abort('internetdisconnected'));
+    await page.addInitScript((t) => { for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-defaults-v6', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1'); localStorage.setItem('tdgp-menu', 'old'); localStorage.setItem('tdgp-prvi', '1'); localStorage.setItem('tdgp-settings', JSON.stringify({ quality: 'normal', shadows: 0, sound: 0, comm: 0, track: t })); }, set);
+    await page.goto(srv.base + '/index.html' + q, { timeout: 180000 });
+    await page.waitForFunction(() => (window.__game && document.getElementById('loading').classList.contains('off')) || /Napaka|ni bilo mogoče/.test(document.getElementById('ld-msg').textContent), null, { timeout: 180000 });
+    const r = await page.evaluate(() => { const g = window.__game; return { ok: !!g, screen: g && g.screen, demo: g && g.demo && g.demo.track.def.id, race: !!(g && g.race), msg: document.getElementById('ld-msg').textContent }; });
+    T.check('ob zagonu ni datoteke (' + ime + '): naslov na progi ' + home, r.ok && r.screen === 'title' && r.demo === home && !r.race && !/Napaka/.test(r.msg), JSON.stringify(r));
+    T.check('ob zagonu ni datoteke (' + ime + '): brez napak kode', !errs.length, errs.slice(0, 2).join('; '));
+    if (r.ok && q) {   // (omrežje spet tu: isti hitri vstop pelje na svojo progo)
+      await page.unroute(cut); await page.reload({ timeout: 180000 });
+      const id = await page.waitForFunction(() => window.__game && window.__game.race && window.__game.race.track.def.id, null, { timeout: 180000 }).then(h => h.jsonValue(), () => '');
+      T.check('omrežje spet tu: hitri vstop na ' + wid, id === wid, id);
+    }
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   await srv.close();
