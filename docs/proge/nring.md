@@ -60,6 +60,40 @@ Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava 
 - **Prelet** (`fly`): ni dodan. Prelet se v igri začne samo na progah na čas (`timeTrial`, `js/game.js`), tu pa je dirka s 100 avti in letečim startom.
 - **Komentator** (`comm`) ostane v #1267 (biketraveler).
 
+## Po odgovorih uporabnika (partyslo, 23. 12. 2026)
+
+Popis po 200 m (#2098) in tri odločitve; os, širina, trki in vožnja so enaki. Vir: OpenStreetMap (ODbL), poravnava z `tools/cesta/osm.py` (mediana 5,3 m).
+- **Mreže 2 (strogo po zemljevidu, odstranjene vse)**: lovilnih mrež, stebrov in praznih pasov na njih ni več nikjer, tudi pred gledalci in na ravnini T13 ne (`js/world-nring.js`). Kjer jih OSM ima, jih še ni (spodaj).
+- **Ruševina 1 (zidovi brez strehe)**: stavba pri ~1,99 km L je bila cela hiša 32 × 14 m, 14 m vstran. Zdaj je na mestu iz OSM (glavno krilo 32,7 × 8,2 m) kot nova vrsta `bld` 3: štirje zunanji zidovi in en prečni, kosi 2,3–5,6 m, nekaj podrtih na 0,9 m, brez strehe. Prizidek ~4 × 5 m in ograja okoli ruševine nista narisana.
+- **Ravnina 1 (obe javni cesti, betonska ograja, podvoz, brez vozil)**: `javne` v `js/tracks/nring.js` izvozi `tools/proga/nring-ceste.py` iz OSM za 17,78–20,70 km, do 90 m od osi: 35 odsekov cest (širina iz `width`, sicer po pasovih ali razredu: 7,5 / 6,5 / 6 m, poti 4 m), betonska ograja ob levi cesti 17,84–18,56 km (26 točk, 0,81 m), 4 drogovi 19,75–20,37 km. Ceste ležijo na terenu; drevje, lesena ograja in parkirišča se jim umaknejo. **Podvoz** pri 18,72 km (cesta pod progo, v OSM predor) je nov most proge v `brO`: na 32 m je ob progi zid mostu namesto jeklene ograje (črta trka enaka), javni cesti gresta čez izkop po svojih mostovih z betonskim robom.
+- **Neznano, zato ni narisano**: talne oznake javnih cest, videz betonske ograje in drogov (OSM da samo lego), žice med drogovi. Izkop podvoza je širok ±95 m (skupni graditelj mostov); v resnici ga ob javnih cestah ne poznamo.
+- **Meritev** (`PERF_ONLY=nring node tests/browser/perf.test.mjs`): prej 176 klicev, 384 tisoč oglišč; potem 176 klicev, 381 tisoč oglišč (meja 300 / 900 tisoč). Nič novega na asfaltu ali bankini proge.
+- **Ocene odsekov po slikah za avtom** (1–5): start 0,1 km 3 (boksi in tribune po OSM še manjkajo); ruševina 1,96 km 4; betonski ovinek 11,98 km 4 (gledalci brez mreže pred seboj); ravnina 17,9–18,7 km 4; podvoz 18,72 km 3 (izkop preširok, rob neznan); 19,1–20,1 km 4.
+- **Slike prej/potem** (za avtom, ista mesta, dva kroga popravkov; v repozitoriju jih ni): `node tools/shot.mjs nring --m 100,1960,11980,17940,18200,18716,19080,19500,20100 --lezece --velika`, stanje prej z `--pred <ref>`. Drugi krog: plošča mostov javnih cest je pod asfaltom (prej je svetel beton gledal skozi), lesena ograja ne teče več skozi izkop podvoza.
+- **Ostane iz popisa** (ni v teh treh izbirah ali zahteva novo izbiro videza): lovilne mreže, kjer jih OSM ima (L 2,30–2,74, 11,30–11,97, 12,12–12,44, 13,07–13,94, 14,03–14,49, 15,16–15,33, 15,50–15,94, 16,03–16,59, 16,69–16,87 km; D 0,20–1,48, 6,11–6,38, 7,12–7,90, 16,97–17,29 km); zid L 7,87–8,17 km; boksi ob startu (druga naloga); pet asfaltnih izhodov D (6,07–6,11, 6,77–6,80, 7,81–7,86, 8,06–8,11, 8,47–8,49 km); javne ceste drugod (npr. 1,8–2,0 km); gozd L ob ravnini in pri Karussellu; vodni zbiralniki, poti in drobni predmeti; ograja na D strani ravnine ostane lesena.
+
+### Ostanek popisa (partyslo, 23. 12. 2026, veja `dodelava/nring-odgovori`)
+
+Samo `js/tracks/nring.js`, `js/world-nring.js`, `tools/proga/nring-ceste.py`; os, širina, črta trka in vožnja enaki, nič na asfaltu. Vir: OpenStreetMap (ODbL). Mrež ne vračamo (odločitev »mreže 2«).
+- **Zid L 7,87–8,17 km** (`barrier=wall`, 2 kosa, 21 točk): `javne` vrsta 3, riše ga `js/world-nring.js` za jekleno ograjo. Kjer je v OSM bližje od črte trka igre (8,03–8,17 km), stoji 0,8 m za njo. Neznano, zato privzeto: višina 1,5 m, siv omet, kapa.
+- **Javne ceste drugod** (do 60 m od osi, brez mostov nad progo): L 0,39–0,76 km, D 1,82–1,88 km, L 1,92–1,95 km (pod mostom proge 1,91 km), L 15,20–15,34 km; 7 odsekov, drevje nad njimi umaknjeno.
+- **Trije asfaltni izhodi D** (kratki kraki `highway=raceway` iz osi): 6,07, 7,81, 8,06 km; asfaltni pas 5 m (širina privzeta) od 0,6 m za ograjo navzven. Ograja ostane zaprta (odprtina bi spremenila črto trka). 6,77 km: krak se v OSM konča ~2 m za ograjo igre, ni kaj narisati; 8,47 km: v OSM na D ni poti (neznano).
+- **Podvoz 18,72 km** (pregled slik 18,70 in 18,74 km): rob in ograja proge tečeta čez most brez prekinitve, javna cesta gre pod njim; izkop še vedno preširok (skupni graditelj mostov, ni v datotekah te proge).
+- **Meritev**: prej 176 klicev, 381 tisoč oglišč; potem 176 klicev, 383 tisoč oglišč (telefon, meja 205 / 409 tisoč).
+- **Ocene** (za avtom, 1–5): zid 7,88–8,14 km 4 (višina in barva privzeti); ceste 0,45–0,64 km 4, 1,86–1,93 km 4, 15,26 km 4; izhodi 6,06 in 8,05 km 3, 7,80 km 3 (pas za zaprto ograjo je komaj viden); podvoz 18,72 km 3 (izkop).
+- **Slike prej/potem** (v repozitoriju jih ni): `node tools/shot.mjs nring --m 7880,8000,8080,450,640,1860,1930,15260,6060,7800,8050,18700 --lezece --velika --pred 0c3f4f5`.
+- **Odprto**: boksi (v OSM vzporedna steza 7–9 m, 8–18 m od osi, prekriva črto trka igre 9–11 m; startni zid L −29…154 m prav tako: brez premika črte trka se ne da, potrebna odločitev); odprtine v ograji pri izhodih (črta trka); gozd ob progi po virih (`tools/proga/nring-rastje.py`: L ob ravnini, 11,8–12,4 km L, 16,8–17,0 km L, 0–0,2 km D); ograja in prizidek ruševine 1,99 km (prizidek ~4 × 5 m); javne ceste na drugih odsekih; drugi krog ogleda slik.
+
+### Najdbe pregleda (partyslo, 23. 12. 2026, isti PR)
+
+`js/world-nring.js`, `js/tracks/nring.js`, `js/world.js` (samo neobvezni obseg izkopa pri mostu; brez njega enako kot prej, druge proge nespremenjene). Os, širina, črta trka in vožnja enaki. Vir: OpenStreetMap (ODbL).
+- **Table in zid L 8,09–8,15 km**: zid je šel skozi tablo »EX-MÜHLE« (8,085 km) in štiri puščične table (8,11–8,15 km). Tabla, ki bi jo narisani zid sekal, zdaj stoji 0,45 m za zidom in s spodnjim robom nad njim (1,8 m); zid ostane cel.
+- **Pasovi izhodov D**: kos pasu, ki bi segel pred ograjo, je odrezan 0,6 m za njo (štirje kosi: 6,09, 7,83, 8,07 in 8,08 km; pri zadnjem je bil vogal 2,1 m pred ograjo). Druge javne ceste so nedotaknjene.
+- **Podvoz 18,72 km**: v OSM teče cesta pod progo v treh predorih (pod severno javno cesto 39–26 m od osi, pod progo 17…−11 m, pod južno −19…−40 m), severno od 39 m se v zanki vzpne na javno cesto, južno od −40 m zavije proti zahodu. Izkop je zato raven samo do portalov (39 m severno, 40 m južno od osi) in je pri 78 m severno oziroma 87 m južno spet na terenu (prej ±95 m); zapis `brO: [x, z, f1, r1, f0, r0]`. **Neznano**: prečni prerez (dno 12 m, nagib brežin) je privzeti iz skupnega graditelja; ali so ob cesti brežine ali oporni zidovi, viri ne povedo, zato ni spremenjen (potrebna odločitev videza).
+- **Slike prej/potem** (v repozitoriju jih ni): `node tools/shot.mjs nring --m 8000,8080,8130,18680,18720 --lezece --velika --pred cb96130`. Razlika: 8,08 km 0,5 %, 8,13 km 0,4 %, 18,68 km 0,2 %, 18,72 km pod 0,1 % (za avtom se obseg izkopa komaj vidi).
+- **Ocene** (za avtom, 1–5): zid in table 8,08–8,14 km 4; izhod 8,06 km 3 (pas za zaprto ograjo); podvoz 18,72 km 3 (prerez neznan).
+- **Ni narejeno, ostane odprto**: gozd ob progi po virih, ograja in prizidek ruševine 1,99 km, izhoda 6,77 in 8,47 km (v OSM ni kaj narisati), odprtine v ograji in boksi (črta trka).
+
 ## Dan dirke
 
 Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/world-nring.js` pred gozdom), po zgledu Pikes Peaka (#1702). Javnih slik z licenco z dneva dirke ali zapore nismo našli, zato po opisih: pri vsaki redarski postaji redar v oranžnem kombinezonu z zastavo (drugi v kočici, neviden: meja 600 ljudi ob progi v `tests/browser/ljudje.test.mjs`), gasilni aparat; vozila za vleko in reševanje čakajo za ograjami (javni opisi: ~960 redarjev v 17 odsekih, ekipa za vleko z vlečnimi vozili); dovozi zaprti; ob velikih taborih premične gradbene ograje, prenosna stranišča.
