@@ -3,7 +3,7 @@
 // banked corners (the banked left after the pits, the banked last corner onto the straight), the road tilted up to the outside of each;
 // the heights (the dunes: the highest after the crest, the lowest by the chicane); the pits on the right of the main straight past the start
 // line; the run-offs (wider than 3 m past the asphalt along most of the lap); the scenery data (terrain, land cover, the ponds in the dune
-// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre wall); a whole AI race in the dry and in the rain.
+// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre walls); the mown verges that are grass to the tyres; a whole AI race in the dry and in the rain.
 //   node tests/zandvoort.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -81,6 +81,19 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
+  // the mown verges (def.mown, five strips no source has as gravel): grass to the tyres (Track.surface 2) from past the kerb to the barrier
+  // on every sample of each, as the stripes drawn there; the gravel flags as they were (the world builders read them); the gravel that OSM
+  // has stays gravel (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
+  const surf = (i, o) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {})), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
+  let notGrass = 0, flagged = 0, seen = 0;
+  for (const [a, b, sd] of M) for (let d = a; d <= b; d += T.ds) { const i = T.idx(T.startS + d), bar = sd > 0 ? T.br[i] : T.bl[i], in0 = T.w + T.curbW + 0.3; on[sd > 0 ? 1 : 0][i] = 1; seen++; flagged += (sd > 0 ? T.gravR : T.gravL)[i];
+    for (const o of [in0, (in0 + bar) / 2, bar - 0.5]) if (surf(i, sd * o) !== 2) notGrass++; }
+  let kept = 0, lost = 0, osm = 0, osmN = 0;
+  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const g = surf(i, sd * (T.w + T.curbW + 1)) === 3; if (g) kept++; else lost++;
+    const d = dS(i * T.ds); if (sd < 0 && d >= 3485 && d < 3645) { osmN++; if (g) osm++; } }
+  check('the mown verges: five strips (3 right, 2 left), grass to the tyres on every sample from the kerb to the barrier, the gravel flags still set along them; the other gravel traps gravel as before, the left at 3485-3645 m (OSM) whole',
+    M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && flagged / seen > 0.8 && lost === 0 && kept > 600 && osmN > 70 && osm === osmN,
+    `${seen} samples, ${notGrass} not grass, ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3645 m left ${osm}/${osmN}`);
 }
 // 6. the scenery data (tools/zandvoort/build.py): terrain and land cover round the track, the grandstands (named after the town, the
 // province, the region and the country), the sand (OSM), the buildings; the ponds in the dune valleys (OSM natural=water, the mask on 5 m
@@ -98,7 +111,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === 'ZANDVOORT,NOORD-HOLLAND,KENNEMERLAND,NEDERLAND' && sk.sand.length >= 5 && sk.bld.length / 6 >= 4,
     `${sk.sand.length} sand outlines, ${sk.bld.length / 6} buildings`);
   check('the ponds: the mask whole (its runs fill its cells), 8 or more ponds, each at least 3 m past the barriers', k === M.length && ponds >= 8 && clear >= 3, `${ponds} ponds, nearest ${clear.toFixed(1)} m past the barriers`);
-  // the big buildings on their OSM outlines (js/world-zandvoort-stavbe.js), the tyre wall (OSM barrier=tyres), the main stand's own place
+  // the big buildings on their OSM outlines (js/world-zandvoort-stavbe.js), the main stand's own place, the tyre walls
   const B = def.stavbe || [], SB = def.stands[0], ty = def.tyres || []; let out = 1e9; const areas = [];
   for (const b of B) { let ar = 0; const m = (b.length - 1) / 2, X = (i) => b[1 + 2 * (i % m)], Z = (i) => b[2 + 2 * (i % m)];
     for (let i = 0; i < m; i++) { ar += X(i) * Z(i + 1) - X(i + 1) * Z(i);
@@ -106,8 +119,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     areas.push(Math.round(Math.abs(ar / 2))); }
   check('the big buildings: 4 outlines from OSM (the largest over 1,400 m²), 4 to 9 m high, every wall at least 2 m past the barriers',
     B.length === 4 && Math.max(...areas) > 1400 && B.every(b => b.length % 2 === 1 && b.length >= 9 && b[0] >= 4 && b[0] <= 9) && out >= 2, `${areas.join(', ')} m², nearest wall ${out.toFixed(1)} m past the barriers`);
-  check('the main stand from 45 m before the line to 32 m after it (OSM), its front behind the barrier; one tyre wall on the left outside the chicane, 40 to 70 m long',
-    SB[0] === -45 && SB[1] === 32 && SB[8] > T.bl[T.idx(T.startS)] && ty.length === 1 && ty[0][2] === -1 && ty[0][0] > 3200 && ty[0][1] < 3350 && ty[0][1] - ty[0][0] >= 40 && ty[0][1] - ty[0][0] <= 70, JSON.stringify([SB.slice(0, 2), ty]));
+  check('the main stand from 45 m before the line to 32 m after it (OSM), its front behind the barrier', SB[0] === -45 && SB[1] === 32 && SB[8] > T.bl[T.idx(T.startS)], JSON.stringify(SB.slice(0, 2)));
+  // the tyre walls (OSM barrier=tyres and guard_rail with material=tyres; tools/zandvoort/build.py lists the ways): 11 stretches, 7 on the
+  // left and 4 on the right, each 30 to 240 m, none over another on its side, none along the pit lane; the one outside the chicane among them
+  const tl = ty.map(t => t[1] - t[0]), side = (sd) => ty.filter(t => t[2] === sd).sort((p, q) => p[0] - q[0]), apart = (L) => L.every((t, i) => !i || t[0] > L[i - 1][1]);
+  check('the tyre walls: 11 stretches from OSM (7 left, 4 right), each 30 to 240 m, 1.3 to 1.5 km in all, apart on each side, none along the pit lane, the left of the chicane (3261-3315 m) among them',
+    ty.length === 11 && side(-1).length === 7 && side(1).length === 4 && tl.every(l => l >= 30 && l <= 240) && tl.reduce((p, q) => p + q, 0) > 1300 && tl.reduce((p, q) => p + q, 0) < 1500
+      && apart(side(-1)) && apart(side(1)) && ty.every(t => t[0] > 0 && t[1] < T.len && !(t[2] === 1 && (t[0] < def.pit[2] || t[1] > T.len + def.pit[1])))
+      && ty.some(t => t[2] === -1 && t[0] <= 3261 && t[1] >= 3315), `${tl.reduce((p, q) => p + q, 0)} m: ${JSON.stringify(ty)}`);
 }
 // 6b. the big buildings stand on the ground: the world's own builder (js/world-zandvoort-stavbe.js) on the world's own ground (the page's
 // scripts in Node; the circuit's build stopped as soon as its ground is ready, LK.pad: nothing is drawn). Every wall's foot, read from the

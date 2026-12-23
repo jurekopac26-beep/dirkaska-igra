@@ -77,8 +77,17 @@ WALLS = [[-240, 255, 1, 2.5]]
 # OSM outline (way 52473180: 45 m before the line to 32 m after it, its front 17.1 m from the centre line: the 9th number)
 STANDS = [[-45, 32, -1, 10, 1, 4, 1, 'ZANDVOORT', 17.1], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
 SECTORS = [1450, 2900]
-# tyre walls (OSM barrier=tyres, ways 1318852316 and 1318852317: the only two): [from, to, side], the look of the barrier only
-TYRES = [[3261, 3315, -1]]
+# tyre walls: [from, to, side], the look of the barrier only (on the barrier's own line; the collisions are the barrier's as before). OSM (read
+# 23 Dec 2026) has the tyres two ways: barrier=tyres (ways 1318852316 and 1318852317, outside the chicane, 3261-3315 m left) and the outlines of
+# the tyre-faced rails, barrier=guard_rail with material=tyres (19 ways), each projected on the centre line here and joined where they touch:
+#   left:  352-489 (1317829269, 1317829271, 1317829272, 1317829273), 714-795 (1317829276), 1646-1876 (1318443034, 1318443035),
+#          2049-2151 (1318502050), 2263-2370 (1318753752, 1318753754), 3210-3315 (1318852312 and the two above), 3499-3673 (1318983051, 1318983057)
+#   right: 782-927 (1318064311, 1318064312, 1318339544), 2500-2645 (1318796959), 3207-3241 (1318852315), 3595-3676 (1318983056)
+TYRES = [[352, 489, -1], [714, 795, -1], [1646, 1876, -1], [2049, 2151, -1], [2263, 2370, -1], [3210, 3315, -1], [3499, 3673, -1],
+         [782, 927, 1], [2500, 2645, 1], [3207, 3241, 1], [3595, 3676, 1]]
+# mown grass: [from, to, side], the wide verges that no source has as gravel (OSM has no gravel, sand or run-off outline there): grass to the
+# tyres (Core's def.mown, Track.surface) and mown in stripes to the eye (js/world-zandvoort.js, zvCards). Left at 3485-3645 m stays gravel (OSM)
+MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]]
 # the big buildings on their real outlines (zandvoort.json, bldOutline: [index in bld, [x, z, ...]]; js/world-zandvoort-stavbe.js draws them; the
 # pit building (0) and the main stand (1) are the builder's); the height by the same rule as the boxes: 7.5 m over 500 m2, 5.5 m over 100 m2 (OSM has none)
 def outlines():
@@ -248,7 +257,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.zandvoort.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
-    tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres): the look of the barrier outside the chicane, on the same line
+    tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres and guard_rail with material=tyres): the look of the barrier, on the same line
+    mown: %(mown)s,   // mown grass [from, to, side]: wide verges that are grass and not gravel (no source has gravel there): grass grip, mown stripes
     stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
@@ -261,7 +271,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), zvh=zvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
+           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), mown=json.dumps(MOWN), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zandvoort.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

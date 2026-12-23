@@ -248,11 +248,10 @@
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
   /* ---- the user's answers on the cards (#1627, 23. 12. 2026), the look only: the driving, the barriers' line and the surface under the
      wheels stay Core's ----
-     ZV_MOWN: the builder's sand run-offs that no source has as gravel (OSM has no gravel, sand or run-off outline there): mown grass in
+     def.mown (js/tracks/zandvoort.js, the same strips are grass to the tyres: Core's Track.surface): the builder's sand run-offs that no source has as gravel (OSM has no gravel, sand or run-off outline there): mown grass in
        stripes along the track over the builder's sand, from the kerb (or the edge) to just before the barrier: [from m, to m, side];
      ZV_PITWALL: the concrete wall of the pits with its mesh fence carried on along the inside of the first corner (OSM: the wall to
        388 m), on the barrier's own line (Core's T.br as it is: the rail that stands there is inside it), where the builder has a rail. */
-  const ZV_MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]];
   const ZV_PITWALL = [255, 388, 1];
   function zvCards({ root, tex, scen, out }, st) {
     const T = API.T, N = T.N, ds = T.ds, w = T.w, bankY = T.bank && API.nrBankY ? API.nrBankY : () => 0;
@@ -260,7 +259,7 @@
     const kerb = (i, side) => !!(T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70));   // (the builder's rule: the inside of every bend, the outside of the tighter ones)
     // the mown grass: 3 m bands, light and dark in turn (the verge's own colours and picture), 1.7 cm over the builder's sand
     const g = new GB(true), VG = [0.9, 0.99, 0.86], MOW = 0.7, VD = [VG[0] * (1 - 0.22 * MOW), VG[1] * (1 - 0.15 * MOW), VG[2] * (1 - 0.18 * MOW)], Y = 0.045, FADE = 8, uv = (p) => [p[0] / 14, -p[2] / 14];
-    for (const [a, b, side] of ZV_MOWN) {
+    for (const [a, b, side] of T.def.mown || []) {
       const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, i0 = Math.round(a / ds), i1 = Math.round(b / ds), cut = !!flag[(i0 - 1 + N) % N];   // (cut: the sand goes on before it, the grass comes in aslant over FADE samples)
       const edge = (k) => { const i = ((k % N) + N) % N, f = flag[i] ? 1 : 0, inn = w + (kerb(i, side) ? T.curbW : 0.05), o = inn + 0.1 + (bar[i] - 0.7 - inn - 0.1) * f + 0.06 * f;
         return [cut ? o + (inn - o) * clamp((k - i0) / FADE, 0, 1) : inn, o, i]; };
@@ -324,7 +323,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, noVid: true,
+    zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, tyresMap: true, noVid: true,
       pitBox: [0, 186, 1], mow: 0.7,   // (the pit building on the right of the straight; fainter mowing stripes)
       woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2,   // (ck: chunks twice as big: from the dunes much of the circuit is in view)
       flags: { stand: [{ nl: 0.45, or: 0.45, tm: 0.1 }, { nl: 0.5, or: 0.3, tm: 0.1, rb: 0.1 }], ga: { nl: 0.4, or: 0.5, tm: 0.1 }, camp: { nl: 0.5, or: 0.5 }, pole: 'nl', podium: 'nl' },   // (FL.nl, FL.or: the builder's own)
