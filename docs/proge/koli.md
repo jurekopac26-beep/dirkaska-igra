@@ -101,5 +101,25 @@ Pri 3700 m je na sliki »potem« vidna oranžna mreža za gledalce iz dneva dirk
 **Odprto** (zunaj datotek proge ali brez podatkov):
 - gostota in višina gozda graditelja **za** pasom ostaneta enotni za vso progo (`js/world-gore.js`, skupna koda): npr. 1000–1200 m desno je dreves preveč, 1200–1400 m so previsoka;
 - krajevne table (408, 465, 527, 1276 m) in znaki pri prehodih: znake in robnike dela #1537 (`grafika/obcestje-b2`), da se ne podvaja; prehod na starem izhodišču [912.7, 586.0] je v `js/world-obcestje-b.js` (pravilno [913.2, 2272.3], 3566 m);
-- drogovi (209, 320, 1675, 1677, 1841, 2310, 2313 m), transformatorja (1246, 2893 m), vod pri 2905 m: koordinat OSM za te predmete ni v podatkih proge; izpuščene stavbe odloča skupni graditelj;
+- drogovi in vod: glej »Druga faza« spodaj (drogovi narisani; transformatorji, vmesni drogovi in izpuščene stavbe so vprašanja);
 - nova vrednost goldna `perf` za Koli (zdaj največ 805 tisoč oglišč in 276 klicev; meja testa 788 tisoč, proračun 900 tisoč in 300): vpiše Združevanje.
+
+## Druga faza: bližje resničnosti (23. 12. 2026)
+
+Proga prevožena v pogledu za avtom na 40 mestih (0–3900 m, vsakih 100 m) in primerjana z OSM (prenos 23. 12. 2026) in višinami. Stavbe, steze, prehodi, postajališča, vlečnice in skale se ujemajo z zemljevidom; lukenj, lebdenja in dreves na cesti ni.
+
+**Popravljeno** (samo `js/world-koli.js`):
+- **Leseni drogovi nadzemnega voda** (`power=pole`, 8 kosov do 60 m od osi): 322 m L, 210 m L, pred štartom L, 1678 m D, 1676 m L, 1842 m D, 2312 m D, 2315 m D. Višina (9 m) in en kabel sta predpostavka, zemljevid ju ne da.
+- **Žica** (`power=minor_line`) samo tam, kjer sta oba konca kartirana drogova blizu ceste: 210–322 m (ob levem robu), 1676–1678 m (**čez cesto, 8,0 m nad voziščem**, brez trka) in 2312–2315 m.
+- Sedem smrek pasu, ki so stale v vodu med 210 in 322 m (vrhovi do 8 m nad žico), se ne nariše; drugim smrekam pasu oblika ostane (naključno zaporedje se ne premakne).
+
+**Meritve**: `js/tracks/koli.js` nespremenjen (krivulja, rob trka in fizika enaki); test Koli 14/14; `perf` Koli največ 276 klicev in 805 tisoč oglišč (prej 276 in 805 tisoč). Pari zdaj/potem (`tools/shot.mjs --pred e5ddf97`): 170 m 2,43 % (drog, grmički ob njem), 285 m 1,57 % (žica, smreke pod njo), 1655 m 0,25 %, 1805 m 0,04 %, 2275 m 0,04 %, 3000 m 0 %.
+
+**Poskušeno in opuščeno**: poseka pod žico z izključitvijo gozda (premakne podrast graditelja in grmičke pasu po vsej progi, 1,2–12 % razlike daleč od voda). Morebitna drevesa graditelja pod žico pri 1677 m zato ostanejo (na sliki `vod-1655m.jpg` žice ne zakrivajo).
+
+**Vprašanja** (slike na veji `slike/koli-faza-2`, mapa `slike/koli-faza-2/`):
+1. **Izpuščene stavbe OSM** (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L) in **spodnja postaja vzpenjače** (3554 D; tir je, stavbe ni): riše jih skupni `js/world-gore.js`. Slike `stavbe-345m.png`, `postaja-3545m.png`. Možnosti: a) pustiti; b) ločena naloga v skupnem graditelju. **Priporočilo: b**, najprej postaja vzpenjače (vidna s ceste, 10 m od roba).
+2. **Vmesni drogovi in žica na dolgih razponih** (364 m pred štartom do 210 m, 173 m in 469 m med 1678 in 2312 m, 478 m do 2895 m): zemljevid ima vod, vmesnih drogov pa ne. Slike `vod-285m.jpg`, `vod-1655m.jpg`, `razpon-1805m.jpg`. Možnosti: a) samo kartirani drogovi (zdaj); b) vmesni drogovi na ~50 m po črti voda (domneva). **Priporočilo: a** (b ni po viru).
+3. **Transformatorji** (`power=transformer`: 2895 m D 15,5 m od osi, 1247 m D 51 m): zemljevid ne da oblike. Slika `transformator-2885m.png`. Možnosti: a) brez; b) transformator na dveh drogovih pri 2895 m (običajna oblika, a domneva). **Priporočilo: a**, dokler ni vira za obliko.
+4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga.
+5. **Znak »stop«** (`highway=stop`, 499 m D, 2,9 m od osi): znake dela #1537; samo vpisano, da se ne podvaja.

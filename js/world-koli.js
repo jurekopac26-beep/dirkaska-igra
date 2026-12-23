@@ -150,6 +150,13 @@
     // (nodes 6270986172, 801072184, 6270986173)
     stops: [[157.4, 1892.9], [214, 1975.6], [924.5, 2303.3], [-293.3, 750.3], [-262.3, 822.4], [-171.2, 1341.3], [-152.7, 1383.3]],
     tap: [1035.3, 2249.9],   // (man_made=water_tap, amenity=drinking_water, node 14077985736: past the finish, 11 m from the road)
+    // the poles of the overhead lines by the road (power=pole, material=wood where tagged; the map of 23. 12. 2026): by the lower road, at
+    // the Jerontie turning and below the upper car park (the ways 397382511, 397349120 and 397349119); the map gives no height and no number
+    // of wires: 9 m and one cable
+    poles: [[-256.3, 195.2], [-153.7, 146.2], [122.6, -90.6], [-179.2, 1445.3], [-128.8, 1432.9], [-106.4, 1602], [167.3, 1982.5], [165.5, 1999.6]],
+    // the line (power=minor_line) only where both ends are mapped poles near the road (ways 397382511, 397349120, 397349119); the second span
+    // crosses the road
+    wires: [[0, 1], [3, 4], [6, 7]],
     wall: [[998.9, 2192.6], [1004.3, 2204.7], [1010.1, 2202], [1011.2, 2201.5], [1017.1, 2214.1]],   // (barrier=retaining_wall)
     // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road; the two that leave the village beside the road
     // from Merilänranta (9. 12. 2026, ways 331144740, 330700998: their first metres)
@@ -188,7 +195,7 @@
   }
 
   const STEEL = [0.6, 0.62, 0.65], STEEL2 = [0.48, 0.5, 0.53], CONC = [0.62, 0.62, 0.6], CONC2 = [0.52, 0.52, 0.5], GROOVE = [0.76, 0.81, 0.9], LANE = [0.86, 0.9, 0.96];
-  const WOOD = [0.42, 0.3, 0.2], BOARD = [0.86, 0.87, 0.83], SIGN = [0.08, 0.32, 0.66], WHITE = [0.95, 0.95, 0.93], TAP = [0.3, 0.38, 0.34];
+  const WOOD = [0.42, 0.3, 0.2], BOARD = [0.86, 0.87, 0.83], SIGN = [0.08, 0.32, 0.66], WHITE = [0.95, 0.95, 0.93], TAP = [0.3, 0.38, 0.34], POLE = [0.36, 0.29, 0.22], WIRE = [0.2, 0.2, 0.22];
 
   // the lattice mast: three legs closing from a 4.5 m triangle at its foot to 1 m at its top, a horizontal and an X of bracing on each face every
   // 5 m, a small platform near the top with a few panel antennas
@@ -297,6 +304,27 @@
     const lines = [[[-0.65, 1.2], [-0.2, 1.55], [0.3, 1.4], [0.6, 1.8]], [[-0.6, 1.8], [-0.1, 1.3], [0.55, 1.15]], [[-0.5, 1.1], [0, 1.85]]], cols = [[0.2, 0.36, 0.7], [0.72, 0.18, 0.15], [0.2, 0.5, 0.25]];
     lines.forEach((ln, j) => { for (let k = 0; k + 1 < ln.length; k++) A.ouRod(g, P(ln[k][0], ln[k][1]), P(ln[k + 1][0], ln[k + 1][1]), 0.02, cols[j], 3); });
     return 1;
+  }
+
+  // the poles of the overhead line: a round wooden pole (9 m, the map has no height), a short steel bracket at the top and the snow on it; the
+  // cable between two mapped poles hangs in a shallow bow (four pieces). Looks only: nothing to hit (the nearest stands 7.8 m from the road)
+  function poles(scen, A) {
+    const top = [], H = 9; let n = 0;
+    for (const [x, z] of OSM.poles) {
+      const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd > 60) { top.push(null); continue; }
+      const y = A.vrGround(x, z), g = scen.get(x, z);
+      A.cyl(g, x, y - 0.5, z, 0.13, H + 0.5, 6, POLE, POLE, 0.09);
+      A.box(g, x, y + H - 0.35, z, 0.5, 0.06, 0.06, A.T.hd[nr.i] + Math.PI / 2, STEEL2, SNOWC);
+      A.cone(g, x, y + H, z, 0.11, 0.12, 6, SNOWC, SNOWC, 0);
+      top.push([x, y + H - 0.3, z]); n++;
+    }
+    for (const [i, j] of OSM.wires) {
+      const a = top[i], b = top[j]; if (!a || !b) continue;
+      const L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = Math.min(2.2, L * L / 5500), N = 4;
+      let p = a;
+      for (let k = 1; k <= N; k++) { const t = k / N, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; A.ouRod(scen.get(p[0], p[2]), p, q, 0.03, WIRE, 3); p = q; }
+    }
+    return n;
   }
 
   // the bus stops: a grey steel pole by the roadside with the square blue sign at the top, a white bus pictogram on both faces (no text, no
@@ -469,6 +497,12 @@
     // the OSM places: the trees kept off them
     const line = (pl, r) => { for (const p of along(pl, 3)) push(p[0], p[1], r); };
     push(OSM.mast[0], OSM.mast[1], 6); for (const b of OSM.board) push(b[0], b[1], 3); push(OSM.bikes[0], OSM.bikes[1], 6);
+    // the poles of the overhead line: the forest's trees kept off them, by a keep-out that ends at the barrier (the snowy strip inside it is
+    // drawn in one random sequence: a keep-out there would move its every shrub further on). No keep-out under the cable: it would move the
+    // builder's undergrowth all along the road; the belt's spruces under the cable are marked in P.belt below (wireOff) and not drawn
+    for (const q of OSM.poles) { const o = roadOff(q[0], q[1]); if (o > 0.3) push(q[0], q[1], Math.min(2, o)); }
+    const cable = OSM.wires.map(([i, j]) => [OSM.poles[i][0], OSM.poles[i][1], OSM.poles[j][0], OSM.poles[j][1]]);
+    const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3);
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
     // the bare quartzite the map has beside the upper road (natural=bare_rock): its outcrops on a jittered grid inside each polygon, 5-60 m out;
@@ -505,7 +539,7 @@
         const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = Math.max(4, hs * (0.62 + RB() * 0.6) * (d < 4 ? 0.8 : 1));
         if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1) || onPark(x, z)) continue;
         // (between the legs of the last hairpin the canopy height model has 7-12 m of trees and none taller: no 17 m spruce over the second leg)
-        P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
+        P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h, wireOff(x, z)]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
       }
     }
     return P;
@@ -525,13 +559,15 @@
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff),
-      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
-    for (const [x, z, h] of P.belt || []) beltSpruce(scen.get(x, z), x, gH(x, z), z, h, RT, A);
-    out.koli.pasDreves = (P.belt || []).length; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
+    // (a spruce under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
+    const NONE = new Proxy({}, { get: () => () => {} }); let cut = 0;
+    for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cut++; }
+    out.koli.pasDreves = (P.belt || []).length - cut; out.koli.podVodom = cut; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
