@@ -621,7 +621,7 @@ const World = (function () {
     for (let i = 0; i < T.N; i++) { const a = Math.floor(T.px[i] / HC), b = Math.floor(T.pz[i] / HC); if (a < c0) c0 = a; if (a > c1) c1 = a; if (b < r0) r0 = b; if (b > r1) r1 = b; }
     const nc = c1 - c0 + 1, nr = r1 - r0 + 1, cells = new Array(nc * nr);
     for (let i = 0; i < T.N; i++) { const k = (Math.floor(T.pz[i] / HC) - r0) * nc + Math.floor(T.px[i] / HC) - c0; (cells[k] || (cells[k] = [])).push(i); }
-    hash = { c0, r0, nc, nr, cells };
+    hash = { c0, r0, nc, nr, cells, get: (k) => { const [a, b] = k.split(',').map(Number); return a >= c0 && a <= c1 && b >= r0 && b <= r1 ? cells[(b - r0) * nc + a - c0] : undefined; } };   // (get: a cell by its 'x,z', for the builders that ask so: Newcastle)
   }
   const _nr = { i: -1, dist: 999, lat: 0, bar: 0 };
   function nearest(x, z) {
