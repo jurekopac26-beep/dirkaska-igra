@@ -477,6 +477,14 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
 
+## Odločitve 19. 12. 2026 (uporabnik, 14.06; nadomeščajo starejše)
+
+Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z odločitvami 22. 12., zato ju tu ni.
+
+- **O-19-1** Združevanje: v paket gredo najprej PR, ki ne spreminjajo istih datotek; prekrivajoči gredo v naslednje okno. Spor samo v ustvarjenih datotekah se reši z vnovičnim ustvarjanjem (`tools/spoji-main.mjs`, `tools/stamp.js`), ne z ročnim spajanjem. Preklican pregled se enkrat znova zažene.
+- **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom).
+- **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
+
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
@@ -489,3 +497,36 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+
+## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše, tudi iz prvega sklopa)
+
+1. Pripravljene PR brez skupnih datotek združujemo v paketih po 5–10 z enim krogom testov.
+2. V testih je hkrati največ 10 PR vseh računov, drugi čakajo kot osnutki; vrstni red določa Združevanje.
+3. Golden se deli na vzporedne dele po progah (velja šele, ko je #2078 na `main`).
+4. Ko se en golden konča, takoj začne naslednji; največ 2 hkrati (nadomešča »sveženj 5.00 in 17.00«, UKAZ 1.45).
+5. Seznam testov v `tests/run.js` se sestavi sam iz map (velja šele, ko je #2073 na `main`).
+6. Ena seja pregleda odprte PR vseh računov in zapre dokazano podvojene ali že vključene; veje ostanejo.
+7. Minas, FSR in trki M2/M3 gredo na konec vrste.
+8. »Zaščite« preverjajo končno spremembo in sporočilo združitve namesto starih commitov (že velja, #2075).
+9. Vprašanja za uporabnika dvakrat na dan v enem paketu s slikami.
+
+## Odločitve 22. 12. 2026, tretji sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **O-22-1 Meja odprtih PR je 300.** Nad 300 odprtimi novih ne odpiramo. Nadomešča mejo 100; največ 15 na račun in zapiranje zastarelih ostaneta.
+- **O-22-2 Proge posodablja partyslo.** partyslo posodablja vse nezamrznjene proge; ena proga = ena seja = en PR. biketraveler in jure.kopac26 ne začenjata novih nalog na progah, dokončata samo začete.
+- **O-22-3 Deset pravil za do 30 sej** (meja porabe iz O-6-1 in O-6-3 ostane):
+  1. En skupni seznam nalog na #382, vedno vsaj 40 potrjenih.
+  2. Kar je na seznamu, je potrjeno in se začne brez vprašanja.
+  3. Število sej se preverja vsakih 10 minut na vseh računih.
+  4. Sveža koordinacijska seja na partyslo in biketraveler.
+  5. Ena naloga = ena seja, največ eno uro.
+  6. Seja sama vzame naslednjo nalogo in jo prej označi na #382.
+  7. Dovoljenja so v začetnem navodilu seje.
+  8. Končane seje se takoj arhivirajo.
+  9. Neodvisen pregled vsakega PR je stalno delo.
+  10. jure.kopac26 dopolni seznam, ko ima račun manj kot 10 prostih nalog.
+
+  Nadomešča »največ 4 teme na račun« (O-2-17; že prej nadomeščeno z O-6-1).
+- **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
+- **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
+- **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
