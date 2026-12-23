@@ -684,3 +684,12 @@ Veja `dodelava/katu-odgovori-2312` (nad #2205), slika `docs/slike/katu-odgovori-
 
 1. **Parapet**: izbrano **B**, siv betonski robni zidec brez prog; lega, višina in rob trka enaki.
 2. **Brežina desno pri 2180 in 4180 m**: izbrano **B**, skale (do 26 na mesto, samo videz).
+
+### `pembrey-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odgovori-2312.webp`.
+
+1. **Steber v travi desno pri ~608 m**: izbrano **B**, odstranjen.
+2. **Šopi trave in drevesa**: izbrano **B**, preoblikovani samo na Pembreyju; največ 850 tisoč oglišč (prej 778), klici risanja enaki.
+3. **Izletni trikotnik desno pri 170–185 m** (`pembrey-pesek`): izbrano **B**, pesek namesto trave, rdeči avto prestavljen; zunaj dosega avtov (razen konice, širine 0,7 m), vožnja enaka. Slika `docs/slike/pembrey-pesek-2312.webp`.
+4. **Robnik pri 1071–1088 m** (`pembrey-robnik`): izbrano **A**, brez robnika, kot zdaj.
