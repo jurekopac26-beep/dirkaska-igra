@@ -11,6 +11,7 @@
 // 4. the tracks whose boards all stand inside the barriers (Core BB.loose; user, 23 Dec 2026): none over a barrier, the smaller plate (1.4 x
 // 1.05 m) on a narrow verge; a scenery builder's own board (Track.looseBoard) between the kerb and the barrier too, none on the other tracks;
 // the smaller board (Buriram) and a builder's own (Silkeborg) knocked over; a field of rivals racing two minutes knocks none by itself
+// 5. the commentator's lines for a knocked board: its own (propBoard) for the big plate and the smaller one
 //   node tests/boards.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -133,6 +134,13 @@ for (const id of ['spa', 'buriram', 'sakhir', 'tuzla']) {
   const hit = new Set(); for (let s = 0; s < 90 * 120; s++) { r.step(DT); if (s % 12 === 0) r.props.forEach((b, k) => { if (!b.sleep) hit.add(k); }); }
   Math.random = orig;
   check(`${id}: 12 rivals racing for 90 s knock over none of the boards by themselves`, !hit.size, `${hit.size} of ${all.length}`);
+}
+// 5. the key of the commentator's lines as js/game.js picks it from the knocked prop's kind (its own expression, read from the source)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'game.js'), 'utf8'), m = /const k = P\.propKnock, key = (k === [^;]+);/.exec(src);
+  const key = m ? new Function('k', 'return ' + m[1]) : () => 'not found in js/game.js';
+  const got = ['bboard', 'bboards'].map(key);
+  check("a braking board knocked over, the big plate or the smaller one: the commentator's lines for a board", got.every(k => k === 'propBoard') && key('bench') === 'propStreet', got.join(', '));
 }
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
