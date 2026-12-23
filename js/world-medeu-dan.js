@@ -51,9 +51,34 @@
     // its own leg the nearest (not the other leg of a hairpin), off the bridge, no landmark or furniture of the builder's, none of ours,
     // on ground near the road's height (not down the gorge, not up the cutting)
     const nearDD = (x, z) => { const n = vrNear(x, z); return n.i >= 0 ? n.dd : 99; };
-    // the side road that runs along the course below the shelters (OSM 255190130, 3.5 m wide; drawn by js/world-medeu-obcestje.js): nothing on it
-    const WAY = [265.7, 938.2, 282.5, 939.1, 322.3, 944.9, 341.3, 946.1, 350.2, 949.9, 360.3, 951.4, 374.2, 951.5, 387.1, 950.5, 405.2, 953.3, 421.1, 951.2, 435.8, 948.5, 467.1, 950.1, 523.9, 949.9, 546.6, 944.2];
-    const offWay = (x, z, r) => { for (let j = 2; j < WAY.length; j += 2) { const ax = WAY[j - 2], az = WAY[j - 1], dx = WAY[j] - ax, dz = WAY[j + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1.75 + r) return false; } return true; };
+    // every street, service road and drive beside the course ([OSM way, width in dm, x, z, ...]: the rows of kind 0 and 1 of WAYS in
+    // js/world-medeu-obcestje.js, which draws them; the two lists to be kept the same): nothing of the race day stands on them
+    const WAYS = [
+      [192592873, 50, 43.6, 20.5, 53.8, 16.6, 110.6, -1.3], [1241972814, 60, 79.7, 53.4, 90.1, 64.9, 102, 80.9, 132.2, 127.6], [1241972814, 60, 247.5, 924.9, 267.2, 914.5, 325.1, 896.5],
+      [1241972808, 50, 410.3, 1958.1, 439.8, 1984.2, 463.5, 1997.5, 494.5, 2010.9, 540.5, 2024.8], [536650842, 35, -196, -80.6, -181, -109.2, -181.5, -115.1, -182.5, -117.7],
+      [1317807535, 35, -137.1, -80, -134.4, -75.2, -135.8, -70.8, -148.4, -62.6, -146.8, -56.9, -130.3, -52.8, -117.1, -60.9], [1466381109, 35, -186.6, -65.1, -178.4, -47.8, -180, -38.9],
+      [771898161, 35, -117.1, -60.9, -109.2, -46.3, -95.1, -22.8, -82.5, -7.6, -48.9, 2.8, -26.9, 14.4, -8.5, 19.5], [1504085549, 35, -0.1, -0, 2.8, -7.6],
+      [1207908169, 50, 55.2, 51.3, 61.9, 67.8, 63.4, 77.1, 61.5, 86.8, 46, 101.1, 28.8, 101.9, 22, 110.2, 17.5, 117.1, 11.5, 123.7, 8.6, 125.3, 6, 124.9, -0.6, 121.7, -38.2, 98.7, -41, 94.3, -40.3, 91.5],
+      [171513660, 35, 72.8, 45.8, 65.9, 49.2, 61.4, 51.1, 55.2, 51.3, 48.9, 49.1, 28.6, 35.3, 3.9, 22.3, -8.5, 19.5, -35.1, 18.3, -91.5, 21.5],
+      [771898163, 35, 90.1, 64.9, 94, 79.8, 102.3, 105.4, 109.2, 121.1, 112.1, 123.7, 115.9, 124.2, 119.2, 123.1, 121.6, 121.2, 122.7, 118.3, 122.3, 112.6],
+      [171504569, 35, 71.1, 114.4, 84.2, 114.8, 90.5, 115.9, 93.7, 117.5, 98.3, 121.6, 101.7, 129.3, 101.8, 135.1, 99.3, 141.8, 93.8, 147.3], [1207938438, 50, 46, 101.1, 20.2, 132.1], [1207938439, 50, 28.8, 101.9, 8, 99.1],
+      [1414575687, 35, 68.6, 133, 69.6, 138.2, 72.6, 142.9, 77.6, 146.3, 85.2, 148, 93.8, 147.3], [1207938437, 50, 17.5, 117.1, 2, 107.3],
+      [171504572, 35, 21.9, 167.6, 29.5, 169.6, 38.9, 169.5, 46.3, 168.6, 77.9, 158.7, 89, 151.3, 93.8, 147.3], [472284859, 35, 256, 844.9, 261.5, 844.7],
+      [255190130, 35, 265.7, 938.2, 282.5, 939.1, 322.3, 944.9, 341.3, 946.1, 350.2, 949.9, 360.3, 951.4, 374.2, 951.5, 387.1, 950.5, 405.2, 953.3, 421.1, 951.2, 435.8, 948.5, 467.1, 950.1, 523.9, 949.9, 546.6, 944.2],
+      [171513662, 35, 241.5, 1047.4, 233.1, 1051.6, 223.4, 1054.7, 210.5, 1061.5, 200.6, 1066.1, 194.4, 1070.5, 187.8, 1080.9, 183.8, 1091.1, 181.9, 1099.1, 181.9, 1131, 180.9, 1144.6, 176.7, 1160.8, 166.1, 1184, 161.2, 1190.8, 144.8, 1203.5, 116.4, 1220.5, 105.4, 1231.1, 68.4, 1273.6, 65, 1283.4, 66.6, 1300.6, 69.2, 1306.7],
+      [472284862, 35, 22.5, 1366.9, 40.6, 1371.8, 55.9, 1376.7, 59.8, 1388.3, 58.5, 1411.1], [171513662, 35, 138, 1465.5, 133.5, 1461.6, 124.1, 1433.8, 101, 1367.9, 98.3, 1362.6],
+      [171513662, 35, 83.9, 1592.2, 121.8, 1556.6, 140.8, 1535.3],
+    ];
+    // the footways and paths that meet the course at the closure and the hairpins (kinds 2 and 3 there): no barrier and no bale on them
+    const PATHS = [
+      [1414575678, 20, 53.8, 16.6, 19.7, 0.6, -48.1, -32.3, -72.5, -51.5, -167.1, -130.9], [1076461595, 12, -557.4, 223.7, -565.9, 208.2, -578.5, 207.3, -607.3, 206.3, -614.2, 202.3],
+      [1076461594, 12, 247.5, 924.9, 236.9, 933, 235.2, 939.2, 237, 951.2, 229.5, 963.8, 210, 971.9], [1421538736, 30, 640.2, 1035, 653.9, 1042.7, 671.2, 1043.4, 700.2, 1040.7],
+      [1076461594, 12, 153.4, 1050.5, 134.4, 1039.1, 134.4, 1036.9, 136.4, 1034.6, 142, 1034.6, 148.2, 1032.6, 152.3, 1028, 164.5, 1012.9, 175.3, 996.2, 185.2, 984.4, 186, 984],
+      [1058264012, 12, 107.9, 1622.8, 92.1, 1634.7, 80.2, 1641.5, 76.9, 1638.6, 75.1, 1629.9, 77.7, 1622.3, 87.4, 1608.5],
+    ];
+    const offRows = (rows, x, z, r) => { for (const w of rows) { const lim = w[1] / 20 + r; for (let j = 4; j + 1 < w.length; j += 2) { const ax = w[j - 2], az = w[j - 1], dx = w[j] - ax, dz = w[j + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) < lim) return false; } } return true; };
+    const offWay = (x, z, r) => offRows(WAYS, x, z, r), offPath = (x, z, r) => offRows(PATHS, x, z, r);
     const offBridge = (s) => sBridge == null || Math.abs(s - sBridge) > 30;
     const clear = (p, r) => offBridge(p.s) && nearDD(p.x, p.z) >= Math.min(p.ex - 0.6, p.ex * 0.8) && !excluded(p.x, p.z) && !taken(p.x, p.z, r) && offWay(p.x, p.z, r) && Math.abs(p.y - p.hy) < 2.2;
     const free = (p, r, maxRough) => clear(p, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.8 : maxRough);
@@ -136,7 +161,9 @@
 
     // the closure below the rink: red-and-white barriers across the road's first metres beyond the barrier line, the police car beside them
     {
-      for (const side of [-1, 1]) for (let k = 0; k < 3; k++) { const p = pt(6, side, 0.5 + k * 1.95); if (clear(p, 0.4)) { claim(p, 0.9); plastic({ ...p, rot: p.rot + PI / 2 }, k + (side > 0 ? 1 : 0)); } }
+      const row = (s) => [-1, 1].flatMap(side => [0, 1, 2].map(k => ({ side, k, p: pt(s, side, 0.5 + k * 1.95) }))).filter(q => clear(q.p, 0.4) && offWay(q.p.x, q.p.z, 1.05) && offPath(q.p.x, q.p.z, 1.05));
+      let best = row(6); for (let s = 8; s <= 30 && best.length < 6; s += 2) { const q = row(s); if (q.length > best.length) best = q; }   // (the first place where the most of them stand clear of the drives and footways)
+      for (const { side, k, p } of best) { if (clear(p, 0.4)) { claim(p, 0.9); plastic({ ...p, rot: p.rot + PI / 2 }, k + (side > 0 ? 1 : 0)); } }
       const sd = leveller(10, 40, 4), p = spot(12, 46, sd, [3.5, 5], 2.6, 1.0); if (p) police(p, p.rot + PI);
     }
 
@@ -157,7 +184,7 @@
     for (const c of tight) {
       const o = -c.dir, s0 = c.i0 * T.ds - 8, s1 = (c.i1 < c.i0 ? c.i1 + T.px.length : c.i1) * T.ds + 8;
       const mid = (s0 + s1) / 2, half = Math.min((s1 - s0) / 2, c.angle > 2.0 ? 10 : 6);   // bales only round the apex, where a car runs wide
-      for (let s = mid - half; s <= mid + half; s += 1.15) { const p = pt(s, o, 1.6); if (!clear(p, 0.5)) continue; claim(p, 0.45); bale(p, false); if (c.angle > 2.0 && R() < 0.7) bale(p, true); }
+      for (let s = mid - half; s <= mid + half; s += 1.15) { const p = pt(s, o, 1.6); if (!clear(p, 0.5) || !offPath(p.x, p.z, 0.55)) continue; claim(p, 0.45); bale(p, false); if (c.angle > 2.0 && R() < 0.7) bale(p, true); }
       if (M >= 2) for (let k = 0; k < 3; k++) { const p = pt(s1 + 2 + k * 0.7, o, 2.6 + (k % 2) * 0.66); if (clear(p, 0.35)) { claim(p, 0.35); tyres(p, 4 + (k % 2)); } }
       const m = spot(s0 - 30, s0 - 12, o, [3.2, 4.2], 0.6, 0.8); if (m) marshal(m);
     }
