@@ -25,6 +25,10 @@
     [1281978714, 0, -2746.0, -1091.9, -2752.4, -1102.6, -2758.4, -1112.7, -2765.0, -1122.8, -2766.2, -1134.6, -2769.7, -1146.5, -2778.1, -1154.8],   // path, unpaved
     [1284644179, 1, -2675.7, -939.7, -2656.9, -929.4, -2650.9, -898.6, -2741.7, -842.8],   // highway=unclassified, surface=unpaved
     [1281978710, 0, -2479.4, -993.8, -2473.0, -975.7, -2469.4, -963.8, -2466.4, -952.0, -2461.7, -940.7, -2454.5, -929.4, -2444.9, -921.1]];   // path, unpaved
+  // (the user's choice of 23. 12. 2026, card kanaba-kolovoz-f2-2312: the village's unpaved road is drawn on to the asphalt, across the road's room; a look
+  // only: the barrier's line, the limit of the driving and def.sideRoads as they were. Whether the real one joins the asphalt there is not on the map's
+  // drawing of it other than as a shared node of the two ways)
+  const TO_ROAD = new Set([841185883]);
   const WIDTH = [1.5, 3.5, 5], REACH = 60, TAPER = 6;   // (m) the widths by the kind; how far out along the way; the narrowing at its end
   // the earth: the paths worn darker and redder, the roads' murram paler (the gravel of the road's own shoulder, PL_LOOK.kanaba.shoulder, between)
   const SURF = [[0.5, 0.3, 0.2], [0.58, 0.39, 0.28], [0.6, 0.41, 0.3]];
@@ -212,7 +216,7 @@
   }
 
   function lay({ scen, P }) {
-    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0, city: 0, cityAt: null };
+    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], joined: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0, city: 0, cityAt: null };
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
     const pads = (P && P.pads) || [], need = railNeed(pads);
     const inPad = (x, z) => { for (const p of pads) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
@@ -229,7 +233,8 @@
       const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
       let rows = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cx = -(b[1] - a[1]) / L, cz = (b[0] - a[0]) / L, R = [];
         for (let m = 0; m <= M; m++) { const o = -p[2] + 2 * p[2] * m / M, x = p[0] + cx * o, z = p[1] + cz * o, h = hAt(x, z, lift); R.push([x, h.y, z, h.b, h.hid]); } return R; });
-      if (railed(rows)) { st.cut.push(pa.id); let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); }
+      if (TO_ROAD.has(pa.id)) st.joined.push(pa.id);
+      else if (railed(rows)) { st.cut.push(pa.id); let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); }
       if (rows.length < 2) return;
       st.ways++; st.ids.push(pa.id); const c0n = st.cells;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], q = 0.93 + 0.1 * rpHash(j >> 2, 410 + k), col = [c0[0] * q, c0[1] * q, c0[2] * q];
