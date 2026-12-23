@@ -708,7 +708,7 @@ try {
   // mouth it meets the paint's material); no paint at a mouth (Palau's and Fiji's rows in CRTE hold the main road's lines only, El Salvador
   // has none); the track's model as a track built alone has it; no errors
   for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 0], ['quezaltepeque', 'Quezaltepeque', 0, 2],
-    ['rbring', 'Štajerska', 0, 9], ['hiva', 'Hiva', 0.3, 17]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
+    ['rbring', 'Štajerska', 0, 9], ['hiva', 'Hiva', 0.3, 20]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
     await startTrack(page, id);
     const sx = await page.evaluate(([id, rob]) => {
       const W = Render.world, T = window.__game.race.track, F = new Core.Track(Core.TRACKS.find(d => d.id === id));

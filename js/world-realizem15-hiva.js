@@ -64,7 +64,7 @@
   const SHELTERS = [[202, 278.6], [125.4, 253.1], [53.6, 229.1], [-37, 181.6], [-7.2, 85.8]];
   const BENCHES = [[73.8, -70], [83.8, -93.9], [86, -106.2]];
   // the surface along the road (metres from the first station of the track): 1 paving stones, 2 unpaved (way 790667343); elsewhere asphalt
-  const SURF = [[71, 236, 1], [422, 573, 2]];
+  const SURF = [[71, 236, 1], [391, 541, 2]];
   A.hvSurf = (s) => { for (const [a, b, k] of SURF) if (s >= a && s < b) return k; return 0; };
   // the footways and the paths as far as 60 m from the road, as lines: 0 surface=paving_stones, 1 no surface tag, 2 surface=ground
   const WAYS = [[
@@ -124,7 +124,7 @@
     [347.5, -481.2, 353.7, -478.3, 360.5, -477.8, 398.6, -480.6, 403.4, -484.1],
     [92.5, -230.4, 96.3, -228.6, 204, -457.9, 203.1, -460.9, 200.7, -460.9]].map(pts);
   // the overhead line of the trolleybus (trolley_wire=yes): over the road (ways 184642783, 184642770) and the branch (185255185)
-  const WIRE = [570, 1125], BRANCH = [431.2, -495.2, 436.1, -506.4, 461.4, -581.6];
+  const WIRE = [541, 1089], BRANCH = [431.2, -495.2, 436.1, -506.4, 461.4, -581.6];
   const STOPS = [[379, -489.1], [402.1, -479.7], [656.5, -372.5]];   // (nodes 9560512776, 1286108982, 5351294025: no shelter)
   const PLAY = [-30.5, 159.5], MEMORIAL = [220.9, -529.5];   // (nodes 11945330690, 9569246471)
   const LIFT = 0.04;   // (the patches over the ground: under the verges, +0.06, and under the side roads of Realizem E, +0.07)

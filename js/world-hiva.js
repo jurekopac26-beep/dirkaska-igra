@@ -34,7 +34,7 @@
     const bark = [0.5, 0.44, 0.36];
     if (kind === 0) {
       cyl(g, 0, -0.02, 0, 0.022, 0.2, 4, bark, null, 0.018);
-      ico(g, 0, 0.58, 0, 0.13, 0.46, [0.3, 0.42, 0.2], R, 0.18);
+      ico(g, 0, 0.58, 0, 0.09, 0.46 / 0.09, [0.35, 0.48, 0.23], R, 0.18);   // (ico's sy is a share of the radius: the crown reaches from 0.12 to 1.04)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
       ico(g, 0, 0.64, 0, 0.42, 0.72, [0.32, 0.42, 0.2], R, 0.22);
@@ -199,11 +199,23 @@
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    // On the inside of a bend tighter than the barrier's distance its line folds back over itself in a loop (~216, ~542 and ~2778 m, right):
+    // the stations of the loop are left out, so the drawn barrier goes straight on where the line crosses itself. The invisible barrier is
+    // the nearest station's (Core), so it never ran along the loop
+    const zanka = [new Uint8Array(N), new Uint8Array(N)];
+    for (const si of [0, 1]) {
+      const sd = si ? 1 : -1, q = (i) => { const p = Pt(((i % N) + N) % N, sd * (barF(i, sd) + 0.1), 0); return [p[0], p[2]]; }, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      for (let i = 0; i < N; i++) {
+        const a = q(i), b = q(i + 1);
+        for (let j = i + 20; j > i + 1; j--) { const c = q(j), d = q(j + 1); if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) { for (let k = i + 1; k <= j; k++) zanka[si][k % N] = 1; i = j; break; } }
+      }
+    }
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -1;
         for (const f of run) {
+          if (zanka[side > 0 ? 1 : 0][((Math.floor(f) % N) + N) % N]) continue;
           const k = kindAt(((Math.floor(f) % N) + N) % N);
           if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
@@ -451,7 +463,8 @@
           else if (cl === 2) sp = hs < 0.6 ? 3 : hs < 0.85 ? 1 : 0;
           else if (cl === 3) sp = hs < 0.4 ? 0 : hs < 0.85 ? 1 : 2;
           else sp = hs < 0.5 ? 0 : hs < 0.8 ? 1 : 3;
-          const hgt = sp === 0 ? 14 + hq * 8 : sp === 1 ? 6 + hq * 4 : sp === 2 ? 8 + hq * 4 : 1.3 + hq * 1.6;
+          const hgt = sp === 0 ? (14 + hq * 8) * (ni >= 0 && ndd < 14 ? 0.5 : 1) :   // (a young poplar by the road: a grown one would hide it from the camera)
+             sp === 1 ? 6 + hq * 4 : sp === 2 ? 8 + hq * 4 : 1.3 + hq * 1.6;
           const wid = sp === 0 ? hgt * (0.9 + hs * 0.2) : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.1 + hs * 0.2) : hgt * 1.2;
           if (ni >= 0 && ndd < 3 + (sp === 0 ? 1 : wid * 0.3) && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
@@ -514,11 +527,28 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext && World.ext.hivaRob ? World.ext.hivaRob({ scen, excluded, root, matV }) : null;   // (the roadside ground from the camera behind the car: js/world-chase-bt6.js)
+    // the roadside ground from the camera behind the car (js/world-chase-bt6.js, -bt42.js, -bt74.js); its patches of soil (fans round a middle,
+    // the rim's colour made from the middle's) melt into the ground here: the rim takes the colour of the ground it lies on, the middle
+    // only a part of its own, so no angular yellow or white shapes stand on the loess. tlaBarva: the drawn ground's colour, its texture's mean included
+    const tlaBarva = (x, z) => {
+      const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = [0.75, 0.695, 0.6]; let c = gc;
+      if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(0.9, gc[0], t), lerp(0.82, gc[1], t), lerp(0.68, gc[2], t)]; }
+      return [c[0] * TX[0], c[1] * TX[1], c[2] * TX[2]]; };
+    const mehki = new Set(), mehka = (g) => {
+      if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaBarva(a[0], a[2]); return triO.call(this, a, b, c, [lerp(t[0], col[0], 0.45), lerp(t[1], col[1], 0.45), lerp(t[2], col[2], 0.45)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+      return g; };
+    let rob = null;
+    if (World.ext && World.ext.hivaRob) {
+      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+      try { rob = World.ext.hivaRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
+    }
+    G.col = G.cov = P.edge = null;   // (build only)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob };   // (read by the tests)

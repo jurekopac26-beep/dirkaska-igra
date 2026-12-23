@@ -110,6 +110,34 @@
       for (let q = 0; q < 3; q++) c[q] += (col[q] - c[q]) * k * 0.8; }
   };
 
+  /* ---- the patches of soil, grass and grit the roadside files lay by the road (js/world-chase-bt8.js, -bt38.js: fans round a middle, the rim's
+     colour made from the middle's) melt into the ground: the rim takes the colour of the ground it lies on, the middle only a part of its
+     own, so no sharp angular shapes stand on the grass. The ground's colours are kept while it is built (LOOK.gcol sees every vertex,
+     within 60 m of the road; its colours stay as they are) ---- */
+  let TLA = null, wrapped = null;
+  const gcol0 = LOOK.gcol, tk = (x, z) => (Math.floor(x / 2) + 32768) * 65536 + Math.floor(z / 2) + 32768;
+  LOOK.gcol = (x, z, A, c, dd) => { gcol0(x, z, A, c, dd); if (TLA && dd < 60) TLA.set(tk(x, z), [x, z, c[0], c[1], c[2]]); };
+  const gritMean = () => {   // (the grit's picture over the ground's colours, its mean; the patches carry none)
+    try { const im = API.vrGritTex().image, d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; let m = 0; for (let o = 0; o < d.length; o += 4) m += d[o]; return m / (d.length / 4) / 255 || 1; } catch (_) { return 1; } };
+  const tlaBarva = (x, z, m) => {   // the drawn ground's colour at (x, z), from the kept vertices about it (null: none near)
+    let w = 0, r = 0, g = 0, b = 0;
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const q = TLA.get(tk(x + i * 2, z + j * 2)); if (!q) continue;
+      const k = 1 / ((q[0] - x) ** 2 + (q[1] - z) ** 2 + 0.3) ** 2; w += k; r += q[2] * k; g += q[3] * k; b += q[4] * k; }
+    return w ? [r / w * m, g / w * m, b / w * m] : null; };
+  const mehkeZaplate = (extra) => function (k) {
+    const map = TLA; if (!map || !map.size || !k.scen) return extra.call(this, k);
+    const m = gritMean(), seen = new Set(), Ch = API.Chunks, S0 = k.scen, near = (c, t, f) => [t[0] + (c[0] - t[0]) * f, t[1] + (c[1] - t[1]) * f, t[2] + (c[2] - t[2]) * f];
+    const mehka = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6) {
+          const t = tlaBarva(a[0], a[2], m), u = tlaBarva(b[0], b[2], m), v = tlaBarva(c[0], c[2], m); if (t && u && v) return triO.call(this, a, b, c, near(col, t, 0.45), inn, u, v, ...uv); }
+        return triO.call(this, a, b, c, col, inn, cb, cc, ...uv); };
+      return g; };
+    API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+    k.scen = { __proto__: S0, get: (x, z) => mehka(S0.get(x, z)) };
+    try { return extra.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
+  };
+
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
      scale them (wid across, hgt up) and tint them ---- */
   function tube(b, a, e, ra, rb, n, col) {   // a slim tube from a to b (n sides, 2n vertices), darker at a: a palm's trunk, a limb, a banana's stem
@@ -167,6 +195,7 @@
 
   /* ---- before the terrain: out of the shared builder's buildings the houses drawn here (all of them), their cells ---- */
   LOOK.pre = ({ P, blds }) => {
+    TLA = new Map(); if (LOOK.extra !== wrapped) LOOK.extra = wrapped = mehkeZaplate(LOOK.extra);   // (outside every file's own chain on LOOK.extra)
     PP = P; own = blds.splice(0, blds.length); hc = new Set();
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
     st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0 };
