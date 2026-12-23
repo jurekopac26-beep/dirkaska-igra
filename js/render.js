@@ -3764,7 +3764,8 @@ const Render = (function () {
   function resize() {
     if (!renderer) return;
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(basePR * dynScale * saverK);
+    upLive = upRace && upOn();
+    renderer.setPixelRatio(upLive ? basePR : basePR * dynScale * saverK);   // (upLive: the canvas at basePR, the race drawn below it and stretched by EASU, upOn)
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     if (showCam) { showCam.aspect = w / h; showCam.updateProjectionMatrix(); }
@@ -4850,7 +4851,36 @@ const Render = (function () {
       'void main(){ vec3 s = texture2D(tD, vUv).rgb * 0.227 + (texture2D(tD, vUv + uDir * 1.385).rgb + texture2D(tD, vUv - uDir * 1.385).rgb) * 0.316 + (texture2D(tD, vUv + uDir * 3.231).rgb + texture2D(tD, vUv - uDir * 3.231).rgb) * 0.07; gl_FragColor = vec4(s, 1.0); }';
     const blur = [0, 1, 2, 3].map(() => new THREE.ShaderMaterial({ ...opt, uniforms: { tD: { value: null }, uDir: { value: new THREE.Vector2() } }, vertexShader: vs, fragmentShader: blurFs }));   // (one a pass: its own uniforms)
     mat.uniforms.tB.value = bA.texture;
-    post = { rt, mat, sc, quad, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), focus: 0.45, bloom: 0, bl: { a: bA, b: bB, bright, blur, w: 1, h: 1 } };
+    // the upscaler (upOn): lo, the post pass's picture as drawn; EASU of AMD FidelityFX Super Resolution 1, ported from ffx_fsr1.h
+    // (© 2021 Advanced Micro Devices, Inc., MIT: docs/licence/FidelityFX-FSR1.txt, README »Zasluge«): the 12 texels
+    // round the output pixel, the edge's direction and length from their luma (Set), a Lanczos-like lobe turned and stretched along that
+    // edge (Tap), the result held within the four nearest texels (no ringing)
+    const lo = new THREE.WebGLRenderTarget(4, 4, bOpt); lo.texture.generateMipmaps = false;
+    const easu = new THREE.ShaderMaterial({ ...opt, uniforms: { tD: { value: lo.texture }, uIn: { value: new THREE.Vector2(4, 4) }, uOut: { value: new THREE.Vector2(4, 4) } }, vertexShader: vs, fragmentShader: [
+      'precision highp float; uniform sampler2D tD; uniform vec2 uIn; uniform vec2 uOut; varying vec2 vUv;',
+      'vec3 T(vec2 fp, vec2 o){ return texture2D(tD, (fp + o + 0.5) / uIn).rgb; }',
+      'float L(vec3 c){ return c.b * 0.5 + (c.r * 0.5 + c.g); }',
+      'void Set(inout vec2 dir, inout float len, float w, float lA, float lB, float lC, float lD, float lE){',
+      '  float lenX = max(abs(lD - lC), abs(lC - lB)); float dirX = lD - lB; dir.x += dirX * w; lenX = clamp(abs(dirX) / max(lenX, 1e-6), 0.0, 1.0); lenX *= lenX; len += lenX * w;',
+      '  float lenY = max(abs(lE - lC), abs(lC - lA)); float dirY = lE - lA; dir.y += dirY * w; lenY = clamp(abs(dirY) / max(lenY, 1e-6), 0.0, 1.0); lenY *= lenY; len += lenY * w; }',
+      'void Tap(inout vec3 aC, inout float aW, vec2 off, vec2 dir, vec2 len, float lob, float clp, vec3 c){',
+      '  vec2 v = vec2(dot(off, dir), dot(off, vec2(-dir.y, dir.x))); v *= len; float d2 = min(dot(v, v), clp); float wB = 0.4 * d2 - 1.0; float wA = lob * d2 - 1.0; wB *= wB; wA *= wA; wB = 1.5625 * wB - 0.5625; float w = wB * wA; aC += c * w; aW += w; }',
+      'void main(){',
+      '  vec2 ip = gl_FragCoord.xy - 0.5; vec2 sc = uIn / uOut; vec2 pp = ip * sc + (0.5 * sc - 0.5); vec2 fp = floor(pp); pp -= fp;',
+      '  vec3 bC = T(fp, vec2(0.0, -1.0)), cC = T(fp, vec2(1.0, -1.0)), eC = T(fp, vec2(-1.0, 0.0)), fC = T(fp, vec2(0.0, 0.0)), gC = T(fp, vec2(1.0, 0.0)), hC = T(fp, vec2(2.0, 0.0));',
+      '  vec3 iC = T(fp, vec2(-1.0, 1.0)), jC = T(fp, vec2(0.0, 1.0)), kC = T(fp, vec2(1.0, 1.0)), lC = T(fp, vec2(2.0, 1.0)), nC = T(fp, vec2(0.0, 2.0)), oC = T(fp, vec2(1.0, 2.0));',
+      '  float bL = L(bC), cL = L(cC), eL = L(eC), fL = L(fC), gL = L(gC), hL = L(hC), iL = L(iC), jL = L(jC), kL = L(kC), lL = L(lC), nL = L(nC), oL = L(oC);',
+      '  vec2 dir = vec2(0.0); float len = 0.0;',
+      '  Set(dir, len, (1.0 - pp.x) * (1.0 - pp.y), bL, eL, fL, gL, jL); Set(dir, len, pp.x * (1.0 - pp.y), cL, fL, gL, hL, kL); Set(dir, len, (1.0 - pp.x) * pp.y, fL, iL, jL, kL, nL); Set(dir, len, pp.x * pp.y, gL, jL, kL, lL, oL);',
+      '  vec2 dir2 = dir * dir; float dirR = dir2.x + dir2.y; bool zro = dirR < 1.0 / 32768.0; dirR = zro ? 1.0 : inversesqrt(dirR); if (zro) dir.x = 1.0; dir *= vec2(dirR);',
+      '  len = len * 0.5; len *= len; float stretch = dot(dir, dir) / max(abs(dir.x), abs(dir.y)); vec2 len2 = vec2(1.0 + (stretch - 1.0) * len, 1.0 - 0.5 * len); float lob = 0.5 + ((1.0 / 4.0 - 0.04) - 0.5) * len; float clp = 1.0 / lob;',
+      '  vec3 mn4 = min(min(fC, gC), min(jC, kC)), mx4 = max(max(fC, gC), max(jC, kC)); vec3 aC = vec3(0.0); float aW = 0.0;',
+      '  Tap(aC, aW, vec2(0.0, -1.0) - pp, dir, len2, lob, clp, bC); Tap(aC, aW, vec2(1.0, -1.0) - pp, dir, len2, lob, clp, cC); Tap(aC, aW, vec2(-1.0, 1.0) - pp, dir, len2, lob, clp, iC); Tap(aC, aW, vec2(0.0, 1.0) - pp, dir, len2, lob, clp, jC);',
+      '  Tap(aC, aW, vec2(0.0, 0.0) - pp, dir, len2, lob, clp, fC); Tap(aC, aW, vec2(-1.0, 0.0) - pp, dir, len2, lob, clp, eC); Tap(aC, aW, vec2(1.0, 1.0) - pp, dir, len2, lob, clp, kC); Tap(aC, aW, vec2(2.0, 1.0) - pp, dir, len2, lob, clp, lC);',
+      '  Tap(aC, aW, vec2(2.0, 0.0) - pp, dir, len2, lob, clp, hC); Tap(aC, aW, vec2(1.0, 0.0) - pp, dir, len2, lob, clp, gC); Tap(aC, aW, vec2(1.0, 2.0) - pp, dir, len2, lob, clp, oC); Tap(aC, aW, vec2(0.0, 2.0) - pp, dir, len2, lob, clp, nC);',
+      '  gl_FragColor = vec4(min(mx4, max(mn4, aC / aW)), 1.0); }'].join('\n') });
+    post = { rt, mat, sc, quad, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), focus: 0.45, bloom: 0, bl: { a: bA, b: bB, bright, blur, w: 1, h: 1 }, up: { lo, mat: easu, live: false } };
+    quad.material = easu; renderer.setRenderTarget(lo); renderer.render(sc, post.cam); renderer.setRenderTarget(null); quad.material = mat;   // (EASU's program built now, not in the frame the resolution first drops)
   }
   function bloomPass() {
     const B = post.bl, q = post.quad, pass = (m, to) => { q.material = m; renderer.setRenderTarget(to); renderer.render(post.sc, post.cam); };
@@ -4859,7 +4889,10 @@ const Render = (function () {
     q.material = post.mat;
   }
   function sizePost() {
-    if (!post) return; renderer.getDrawingBufferSize(_v2); post.rt.setSize(_v2.x, _v2.y); post.mat.uniforms.uRes.value.set(_v2.x, _v2.y);
+    if (!post) return; renderer.getDrawingBufferSize(_v2);
+    { const P = post.up, E = P.mat.uniforms; P.live = upLive && !snapping;   // (the upscaler: the race's targets at the drawn size, EASU from them to the canvas)
+      if (P.live) { E.uOut.value.copy(_v2); _v2.set(upPx(_v2.x), upPx(_v2.y)); P.lo.setSize(_v2.x, _v2.y); E.uIn.value.copy(_v2); } else P.lo.setSize(4, 4); }
+    post.rt.setSize(_v2.x, _v2.y); post.mat.uniforms.uRes.value.set(_v2.x, _v2.y);
     const B = post.bl; B.w = Math.max(1, Math.floor(_v2.x / 4)); B.h = Math.max(1, Math.floor(_v2.y / 4)); B.a.setSize(B.w, B.h); B.b.setSize(B.w, B.h); B.bright.uniforms.uPx.value.set(1 / _v2.x, 1 / _v2.y);
   }
   function postOn() { return !!post && settings.quality === 'high' && settings.post !== false; }
@@ -4878,9 +4911,22 @@ const Render = (function () {
     const r = casR();
     return r < 0.99 ? CAS.k * (0.5 + 0.5 * clamp((1 - r) / (1 - CAS.full), 0, 1)) : 0;
   }
+  // upscaling (EASU of AMD FidelityFX Super Resolution 1, initPost; the user, 22. 12. 2026, Odločitve dlss5_nadomestek: »A · ostrejše
+  // povečevanje slike (FSR1)«): while the adaptive resolution (game.js adaptive) draws the race below basePR, the canvas stays at basePR
+  // and the picture as drawn (the post pass with its CAS, into post.up.lo) is stretched to it by EASU, along each edge's direction, in
+  // place of the browser's bilinear stretch of a smaller canvas: one more draw call, the drawn pixels the same as before. Only on Visoka
+  // (the post pass); not under the battery saver (its lower resolution is the saving asked for), not in a still (snapshot) and not in the
+  // showroom (upOff). upLive: the canvas is at basePR for it now; upRace: the last picture drawn was the race's (frame), so a menu keeps the smaller canvas.
+  // ?fsr=0 in the address: off, as before (to compare on a phone)
+  const UP = { on: true }; try { if (/[?&]fsr=0\b/.test(location.search)) UP.on = false; } catch (_) { /* no location */ }
+  let upLive = false, upRace = false;
+  function upOn() { return UP.on && postOn() && saverK === 1 && dynScale < 0.99; }
+  function upOff() { upRace = false; if (upLive) resize(); }
+  const upPx = (n) => Math.max(2, Math.round(n * dynScale));
+  function drawH() { const h = renderer.domElement.height; return upLive && !snapping ? upPx(h) : h; }   // (the height the scene is drawn at: the points' sizes, also js/world-pikes.js)
 
   function updatePointScale() {
-    const hpx = renderer.domElement.height;
+    const hpx = drawH();
     const ps = hpx / (2 * Math.tan(camera.fov * Math.PI / 360));
     particles.mat.uniforms.uScale.value = ps; if (sparkP) sparkP.mat.uniforms.uScale.value = ps; if (glows) glows.mat.uniforms.uScale.value = ps;
   }
@@ -11211,6 +11257,7 @@ const Render = (function () {
     if (back) { glows.end(); streaks.end(); }
   }
   function frame(dt, alpha, target, mode, opt) {
+    if (!snapping) { upRace = true; const u = upOn(); if (u !== upLive || (u && renderer.getPixelRatio() !== basePR)) resize(); }   // (the upscaler on or off: the canvas's size with it, before anything of this frame)
     time += dt;
     const cdt = opt && opt.rdt != null ? opt.rdt : dt;   // (the replay: the recording's own step, dt × its speed, 0 while it stands: the pit crew and the film camera on that clock)
     if (crackWarm && crackWarm.parent && crackWarm.userData.drawn) scene.remove(crackWarm);   // (the crack decals' shader compiled: attachRace)
@@ -11281,9 +11328,11 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
+      const up = post.up.live ? post.up : null;   // (the upscaler, upOn)
       renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
-      renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
+      renderer.setRenderTarget(up ? up.lo : null); renderer.render(post.sc, post.cam);
+      if (up) { post.quad.material = up.mat; renderer.setRenderTarget(null); renderer.render(post.sc, post.cam); post.quad.material = post.mat; }
     } else { casDrawn = 0; renderer.render(scene, camera); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
@@ -11292,8 +11341,9 @@ const Render = (function () {
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)
   function snapshot(target, mode, maxSide) {
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight), pr = Math.max(basePR * dynScale, Math.min(2.5, (maxSide || 1920) / Math.max(w, h)));
+    snapping = true;   // (no sharpening and no upscaling in a still: casK, upOn; before the sizes, sizePost)
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false); sizePost(); updatePointScale();
-    snapping = true; try { frame(0, 1, target, mode, { noFx: true }); } finally { snapping = false; }   // (no sharpening in a still: casK)
+    try { frame(0, 1, target, mode, { noFx: true }); } finally { snapping = false; }
     const src = renderer.domElement, out = document.createElement('canvas'); out.width = src.width; out.height = src.height;
     out.getContext('2d').drawImage(src, 0, 0);
     resize();
@@ -11367,7 +11417,7 @@ const Render = (function () {
     if (showCar) showTurn(showAngle);
     if (showCar && showCar.dl && showCar.dl.step) showCar.dl.step(dt, null, time, 0, false);
     showCamSet();
-    cgSet(true); renderer.render(showScene, showCam);
+    upOff(); cgSet(true); renderer.render(showScene, showCam);
   }
   // (the fleet test) where the showroom car shows on the screen over a whole turn: the points of its meshes as drawn (not the shadow blob) turned
   // in 10 degree steps, projected with the showroom's camera for this window, in CSS pixels { x0, x1, y0, y1, w, h }
@@ -11445,7 +11495,7 @@ const Render = (function () {
       showCam.position.set(2.2 * k * 0.8, 3.1 * k * 0.8 + dy, 10.5 * k * 0.8); showCam.lookAt(0, 0.55 * k + dy, 0);
     }
     const tl0 = o.brake && car.tail ? car.tail.material : null; if (tl0) car.tail.material = matTailOn;   // (o.brake: the tail lamps lit, as when braking)
-    cgSet(true); renderer.render(showScene, showCam); if (tl0) car.tail.material = tl0;
+    upOff(); cgSet(true); renderer.render(showScene, showCam); if (tl0) car.tail.material = tl0;
     const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d'); x.drawImage(renderer.domElement, 0, 0, W, H);
     const pr = (px, py, pz) => { const p = new THREE.Vector3(px, py, pz).project(showCam); return [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]; };
     if (o.mark) out.marks = o.mark.map(q => pr(q[0], q[1], q[2]));   // (o.mark: points (car frame) whose pixels the caller wants)
@@ -11484,7 +11534,7 @@ const Render = (function () {
     showTurn(rotY || 0);
     const f = showCam.fov; if (fov) { showCam.fov = fov; showCam.updateProjectionMatrix(); }
     showCam.position.set(px, py, pz); showCam.lookAt(tx, ty, tz);
-    cgSet(true); renderer.render(showScene, showCam);
+    upOff(); cgSet(true); renderer.render(showScene, showCam);
     if (fov) { showCam.fov = f; showCam.updateProjectionMatrix(); }
   }
   function info() { return renderer ? renderer.info : null; }
@@ -11511,10 +11561,11 @@ const Render = (function () {
   }
   function wetFx() { return { streaks: streaks.n, splashes: splash.mesh.visible ? splash.T.filter(t => time - t < 0.45).length : 0, puddles: pud && pud.visible ? +pud.material.uniforms.uK.value.toFixed(3) : 0, water: wetW, pitDrops: pitSp }; }   // (tests)
   function pitWet() { const T = curTrack; if (!T || !T.def.pit || !world || !world.pitBoxes || !world.pitBoxes.length) return null; const pos = [], uv = [], pw = [], idx = []; pitPuddles(T, pos, uv, pw, idx); return { pos, pw, idx, ap: pitLook(T).ap, asph: !!pitLook(T).asph }; }   // (tests: the pits' wet parts of this world)
+  function upInfo(o) { if (o) Object.assign(UP, o); const P = post && post.up; return { on: UP.on, want: upOn(), live: !!(P && P.live), lo: P ? [P.lo.width, P.lo.height] : null, canvas: [renderer.domElement.width, renderer.domElement.height], base: basePR }; }   // (tests; o: { on } to compare with and without)
   function casInfo(o) { if (o) Object.assign(CAS, o); return { k: postOn() ? casK() : 0, drawn: casDrawn, r: +casR().toFixed(3), post: postOn(), base: CAS.k, full: CAS.full }; }   // (tests; o: CAS's own weight for a picture, tools/ostrenje-slike.mjs)
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, dirtOf, prometBodies, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, dirtOf, prometBodies, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, upInfo, drawH, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio() * (upLive ? dynScale : 1); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
