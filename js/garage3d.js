@@ -7496,6 +7496,12 @@ const Garage3D = (function () {
     col: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 }, order: ['hauba', 'filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti'], hull: {} };
   function bayKind(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return k && BAY.lay[k] ? k : 'small'; }
   function baySpots(cv) { return BAY.lay[bayKind(cv)] || BAY.spots; }
+  // (a bonnet hinged at the nose (its free edge by the cabin): the bay's things and the parts' places laid out from the cabin to the
+  // nose all the same (u: 0 by the cabin, 1 at the nose), so the radiator and its fans stand at the nose as in a real car, not by the
+  // cabin. One entry a car, each on a line of its own)
+  const BAY_NOSE = {};
+  BAY_NOSE.jastreb = true;   // (JASTREB 6: the long bonnet tilts forward, the radiator behind the oval mouth)
+  function bayEnds(cv, L) { return cv && cv.M && BAY_NOSE[cv.M.id] && L.hx > L.fx ? [L.fx, L.hx] : [L.hx, L.fx]; }
   // (a part's outline: its shapes once more, a little bigger, their back faces only in the part's colour, unlit)
   function bayHull(q, el) { const m = BAY.hull[el] || (BAY.hull[el] = new THREE.MeshBasicMaterial({ color: BAY.col[el] || 0xffffff, side: THREE.BackSide, toneMapped: false, fog: false }));
     // (N20, the user 15. 12. late: »debel neonski svetleč obris«: the hull thick, round it a wider one added to the picture, its glow)
@@ -7522,9 +7528,9 @@ const Garage3D = (function () {
   }
   // (the bay's own things, one mesh, its corners coloured: u along from the hinge to the free edge, w across in halves of the width,
   // y up from the bay's floor; sizes in metres)
-  function bayDecor(L, kind) {
+  function bayDecor(L, kind, ends) {
     const D = BAY.dec[kind] || BAY.dec.small, P = [], N = [], C = [], col = new THREE.Color(), m4 = new THREE.Matrix4(), eu = new THREE.Euler(), qn = new THREE.Quaternion(), one = new V3(1, 1, 1), up = new V3(0, 1, 0);
-    const len = Math.abs(L.fx - L.hx), zm = L.z, y0 = L.yb, hc = Math.max(0.07, Math.min(0.2, L.ye - L.yb - 0.05)), X = (u) => L.hx + (L.fx - L.hx) * u;
+    const len = Math.abs(L.fx - L.hx), zm = L.z, y0 = L.yb, hc = Math.max(0.07, Math.min(0.2, L.ye - L.yb - 0.05)), [xa, xb] = ends || [L.hx, L.fx], X = (u) => xa + (xb - xa) * u;
     const raw = (g, c) => { const q = g.index ? g.toNonIndexed() : g; q.applyMatrix4(m4); col.setHex(c); const p = q.attributes.position.array, n = q.attributes.normal.array;
       for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); C.push(col.r, col.g, col.b); } g.dispose(); if (q !== g) q.dispose(); };
     const at = (x, y, z, ry) => m4.compose(new V3(x, y, z), qn.setFromEuler(eu.set(0, ry || 0, 0)), one);
@@ -7608,10 +7614,10 @@ const Garage3D = (function () {
   }
   function bayBuild(cv, L) {
     bayDrop(); const b = cv.v.body; if (!L || !L.loc || !b.parent) return;
-    const g = new THREE.Group(), kind = bayKind(cv); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
-    for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
+    const g = new THREE.Group(), kind = bayKind(cv), ends = bayEnds(cv, L); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
+    for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = ends[0] + (ends[1] - ends[0]) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
       q.o.scale.setScalar(k); q.o.position.set(x, L.yb + (el === 'vzmeti' ? 0.014 : 0) + q.hs.y * k, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); bayMerge(q.o); g.add(q.o); }
-    g.add(bayDecor(L, kind));
+    g.add(bayDecor(L, kind, ends));
     b.parent.add(g); BAY.g = g; if (DIM.on && DIM.only) dimSet(true);
   }
   function bayDrop() { if (!BAY.g) return; if (BAY.g.parent) BAY.g.parent.remove(BAY.g); disposeTree(BAY.g); BAY.g = null; }
