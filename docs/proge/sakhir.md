@@ -57,7 +57,7 @@ Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: 
 
 Dež in noč sta pregledana samo na izbranih mestih (noč pri 700, 2400 in 3600 m). Slike, levo prej, desno potem, pri 400, 1000, 3000 in 3200 m: `docs/slike/realizem/sakhir-b316.webp`.
 
-**Vprašanje za uporabnika (najdba 6):** v OSM je pri 1350–1410 m L in 1440–1470 m L prod (w881756727, w881756726), v igri je asfalt. Prod bi spremenil podlago in s tem vožnjo, zato ni spremenjeno. Ali ga dodamo?
+**Odločeno 23. 12. 2026 (`sakhir-prod` B, prod po zemljevidu; najdba 6):** v izteku na zunanji strani ovinka 4 je narisan prod po obrisu iz OSM (w881756724, `natural=shingle`): levo pri 1385–1439 m, od približno 14 m od osi do 0,7 m pred ograjo (`def.sk.prod`, `skProd` v `js/world-sakhir.js`; podatki `tools/sakhir/sakhir.json`). **Samo videz:** iztek se vozi kot prej (asfalt, `runoffTarmac`); os, širina in oprijem so nespremenjeni, kar preverja `tests/sakhir.test.js`. Prej zapisani oznaki (w881756727, w881756726) sta bili napačni: ta dva nasipa sta 93–300 m od te postavitve. Drugega kosa (1440–1470 m L) znotraj ograje v OSM ni; tam je za ograjo pesek (w1487574426), ki je že puščava.
 
 **Ostane:**
 - Najdba 10 (cesta 5–13 m pod modelom GLO-30 pri 3400–4200 m) ne drži: glej B379 spodaj.
@@ -81,7 +81,9 @@ Samo videz; os, širina ceste, ograje, trki, podlaga in fizika so enaki. Ves kro
 - Črta proge: povprečno 1,3 m od OSM, največ 9,2 m.
 - Višine: na 54 mestih je razlika do GLO-30 največ 1,2 m, razen na ciljni ravnini (do 3,2 m pri 5300–100 m), kjer model šteje tribuni in stavbo boksov. Pri 3400–4200 m je največ 0,7 m, zato najdba 10 iz B316 odpade. (Višine v igri so narejene iz istega modela: primerjava pokaže samo, da pri izdelavi ni nastala napaka.)
 
-**Odprto:** prod levo pri 1350–1410 in 1440–1470 m (najdba 6 iz B316) čaka na uporabnika. Novih vprašanj ni.
+**Odprto (vprašanji `sakhir-prod-oprijem` v `docs/vprasanja.md`):** 1. ali naj se prod pri ovinku 4 tudi vozi kot prod (sprememba oprijema v izteku); 2. v OSM je desno pri 2410–2441 m, 18–44 m od osi, pesek (w1359423141, `natural=sand`) znotraj ograje, v igri je asfalt.
+
+Prod, levo prej, desno potem (1390 m): `docs/slike/realizem/sakhir-prod.webp`. Noč in dež pregledana pri 1390 m. Obremenitev s prodom (telefon, NIZKA): 181 klicev risanja (največ 202), 368 tisoč oglišč (največ 429 tisoč); v mejah `tests/golden/perf.json`.
 
 Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-b379.webp` (2300, 3000, 3400 in 4300 m). Ploščadi s kamere za avtom ni videti, zato je preverjena s posebnim pogledom: `sakhir-b379-ploscadi.webp`. Noč in dež sta pregledana pri 3000 in 4300 m.
 

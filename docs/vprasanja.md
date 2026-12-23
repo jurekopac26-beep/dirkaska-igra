@@ -500,3 +500,12 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `sakhir-prod` (odgovorjeno 23. 12. 2026 ob 17.50: B, prod po zemljevidu; veja `dodelava/sakhir-odgovori-2312`)
+
+Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1385–1439 m; OSM w881756724). Samo videz, vožnja je nespremenjena. Slika: `docs/slike/realizem/sakhir-prod.webp`.
+
+### `sakhir-prod-oprijem` (23. 12. 2026, biketraveler)
+
+1. **Prod pri ovinku 4, vožnja:** zdaj je prod samo narisan, iztek se vozi kot asfalt. **A** ostane samo videz (priporočeno; fizika vožnje se ne spreminja); **B** prod se vozi kot prod (manj oprijema v tem kosu izteka; spremeni vožnjo in čase umetne pameti ob izletu).
+2. **Pesek desno pri 2410–2441 m** (OSM w1359423141, 18–44 m od osi, znotraj ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
