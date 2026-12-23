@@ -735,6 +735,7 @@
       box(scen.get(cx, cz), cx + tx * 0.06, cy - 0.02, cz + tz * 0.06, 0.08, H + 0.04, W + 0.04, Math.atan2(tz, tx), [0.3, 0.31, 0.33], null, true);
     };
     const signPost = (s, side, extra, cellK, Wd, H, y0) => {   // a board on two posts beside the track, facing the traffic
+      if (LK.tabelMimo) for (let k = 0; k < 4 && naCesti(...onSide(s, side, extra).slice(0, 2), 0.5); k++) s -= 5;   // (opt-in: a braking board that would stand in a side road's mouth, a little before it)
       const [x, z, i] = onSide(s, side, extra), y = nrGround(x, z), g = scen.get(x, z), nx = T.nx[i], nz = T.nz[i];
       for (const o of [-Wd / 2 + 0.2, Wd / 2 - 0.2]) box(g, x + nx * o + T.tx[i] * 0.16, y - 0.3, z + nz * o + T.tz[i] * 0.16, 0.1, y0 + H + 0.3, 0.1, T.hd[i], [0.55, 0.56, 0.58]);
       board(x, y + y0, z, T.tx[i], T.tz[i], Wd, H, cellK); exclPush(x, z, 3);
@@ -856,9 +857,9 @@
         B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
         const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez);
       }
-      { const qm = (q0 + q1) / 2 + 20, s = sAt(qm), f0 = bw(s) + F, i = T.idx(s);   // race control: a glazed tower over the middle, its name to the straight
-        B(s, f0 + 5, 8.2, 12, 9, 10, [0.86, 0.87, 0.88], WH); B(s, f0 + 0.6, 12, 12.1, 4.4, 1.2, GLS); B(s, f0 + 5, 17.2, 13, 0.5, 11, WH); glass(s, f0 - 0.02, 6, 12, 16.4);
-        const [bx, bz] = atSf(s, sd * (f0 - 0.1)); board(bx, hyS(s) + 9.2, bz, sd * T.nx[i], sd * T.nz[i], 11, 1.7, AT.rbr); }
+      { const qm = LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20, s = sAt(qm), f0 = bw(s) + F, i = T.idx(s);   // race control: a glazed tower over the middle, its name to the straight
+        if (!LK.noTower) { B(s, f0 + 5, 8.2, 12, 9, 10, [0.86, 0.87, 0.88], WH); B(s, f0 + 0.6, 12, 12.1, 4.4, 1.2, GLS); B(s, f0 + 5, 17.2, 13, 0.5, 11, WH); glass(s, f0 - 0.02, 6, 12, 16.4); }
+        const [bx, bz] = atSf(s, sd * (f0 - 0.1)); board(bx, hyS(s) + (LK.noTower ? 8.3 : 9.2), bz, sd * T.nx[i], sd * T.nz[i], 11, 1.7, AT.rbr); }
       }
       addM(gq, aMat); addM(gl, lMat); addM(fac, new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }));
     }
@@ -1445,7 +1446,7 @@
           if (rd > LOD.radius(70) && ((Math.floor(xx / 6.2) + Math.floor(zz / 6.2)) & 1)) continue;   // farther out every other spot, bigger trees
           const cl = nrLC(x, z), far = rd > 70;
           const p = WD ? WD.p[cl] : RIO ? RIO_TP[cl] : AU ? (cl === 1 ? (LK.trees === 'bt' ? 0.42 : 0.55) : cl === 2 ? 0.2 : 0.022) : cl === 1 ? 0.9 : cl === 2 ? 0.003 : cl === 3 ? 0.012 : 0.012;   // (Styria: class 2 is farmland; Bathurst: open eucalypt woods, lone gums in the paddocks)
-          if (r1 > p) continue;
+          if (r1 > p || (WD && rd < WD.near)) continue;   // (WD.near: no random trees so near the lap, the world's own list (WD.at) instead: Buriram's, by the canopy height)
           if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3.5) continue; if (nn.i >= 0 && nn.dd < 8 && r2 < 0.4) continue; }
           if (excluded(x, z) || (P.pad(x, z, 0) !== 0 && !(LK.padTrees && LK.padTrees(x, z))) || (RIO && (rioWet(x, z, 3) || rioPylon(x, z)))) continue;   // (not on the level pit complex either, nor in the lagoon; LK.padTrees: trees on a world's own pad: Lombok's stream swales)
           const y = nrGround(x, z); let sp, hgt, wid;
@@ -1461,6 +1462,11 @@
           (far ? tf : tk)[sp].add(x, y - 0.1, z, rot, wid, hgt, [ca, cv, cb]);
           nrShade(x, z, wid * CR0[sp], 1); nTrees++;
         }
+      }
+      if (WD && WD.at) for (const [x, z, sp, hgt, wid] of WD.at(R)) {   // (a world's own trees at their places)
+        if (excluded(x, z) || naCesti(x, z, 0)) continue;
+        const cv = 0.86 + R() * 0.28; (nrDist(x, z) > 70 ? tf : tk)[sp].add(x, nrGround(x, z) - 0.1, z, R() * TAU, wid, hgt, [cv * (0.95 + R() * 0.1), cv, cv * (0.95 + R() * 0.1)]);
+        nrShade(x, z, wid * CR0[sp], 1); nTrees++;
       }
     }
     for (const t of tk) t.addTo(root, true);

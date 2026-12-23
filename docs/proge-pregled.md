@@ -26,7 +26,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Kotor, Črna gora | `kotor` | odprta cesta | 5,0 km | 899 | 31 % | 13 | +253 m |
 | Irishtown, Jamajka | `irishtown` | odprta cesta | 4,2 km | 883 | 23 % | 4 | +116 m |
 | Trebević, Bosna in Hercegovina | `trebevic` | odprta cesta | 4,3 km | 823 | 36 % | 6 | +301 m |
-| Llogara, Albanija | `llogara` | odprta cesta | 4,0 km | 818 | 34 % | 7 | +11 m |
 | Ella, Šrilanka | `ella` | odprta cesta | 3,9 km | 796 | 22 % | 4 | +311 m |
 | Atitlán, Gvatemala | `atitlan` | odprta cesta | 1,0 km | 781 | 29 % | 2 | −79 m |
 | Phou Hin Boun, Laos | `hinboun` | odprta cesta | 4,8 km | 730 | 35 % | 3 | −69 m |
@@ -37,6 +36,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
 | Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
+| Llogara, Albanija | `llogara` | odprta cesta | 7,5 km | 656 | 44 % | 11 | +330 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
@@ -51,9 +51,9 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
 | Pärnu, Estonija | `parnu` | krog | 3,2 km | 524 | 46 % | 2 | ravno |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
+| Seul, Južna Koreja | `seoul` | odprta cesta | 3,0 km | 513 | 43 % | 0 | −40 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
-| Seul, Južna Koreja | `seoul` | odprta cesta | 2,5 km | 501 | 44 % | 0 | −77 m |
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
 | Cromwell, Nova Zelandija | `cromwell` | krog | 4,1 km | 484 | 49 % | 4 | ravno |
 | Krásna Hôrka, Slovaška | `krasnahorka` | odprta cesta | 3,4 km | 466 | 55 % | 3 | −155 m |
@@ -76,7 +76,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Yahuarcocha, Ekvador | `yahuarcocha` | krog | 3,6 km | 355 | 53 % | 2 | 21 m razpona |
 | Musandam, Oman | `musandam` | odprta cesta | 3,9 km | 350 | 41 % | 0 | +179 m |
 | Mogyoród, Madžarska | `mogyorod` | krog | 4,4 km | 338 | 65 % | 4 | 35 m razpona |
-| El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
 | Ujarrás, Kostarika | `ujarras` | odprta cesta | 2,5 km | 318 | 64 % | 0 | +169 m |
 | Giza, Egipt | `giza` | odprta cesta | 9,9 km | 312 | 75 % | 0 | −0 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
@@ -103,6 +102,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Darvaz, Tadžikistan | `darvaz` | odprta cesta | 3,9 km | 174 | 71 % | 0 | +2 m |
 | Viñales, Kuba | `vinales` | odprta cesta | 1,3 km | 137 | 83 % | 0 | −16 m |
+| El Jem, Tunizija | `eljem` | odprta cesta | 4,5 km | 136 | 88 % | 0 | −16 m |
 | Atimpoku, Gana | `atimpoku` | odprta cesta | 4,0 km | 126 | 81 % | 0 | −9 m |
 | Luanda, Angola | `luanda` | odprta cesta | 4,3 km | 105 | 88 % | 0 | −0 m |
 | Livingstone, Zambija | `livingstone` | odprta cesta | 4,4 km | 75 | 89 % | 0 | +6 m |
