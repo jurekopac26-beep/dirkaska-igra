@@ -86,7 +86,16 @@
   function zvPad(pad0) {
     const T = API.T, NRN = API.NRN, pd = T.def.pit, sd = pd && pd[0] < 0 ? -1 : 1;
     return (x, z, h) => {   // (NRN: the nearest road sample of the point being built, its offset and its distance past the barriers: js/world.js nrH)
-      h = pad0(x, z, h);
+      const h0 = h; h = pad0(x, z, h);
+      // the banked corners (def.bank): the pit complex's level ground (the builder's pad, 11.5-125 m right of the straight) reaches the left
+      // behind the paddock (790-828 m), and there it stood up to 1.3 m over the inner half of the tilted road and its kerb. By a banked
+      // stretch the road's own ground wins: inside the barriers as World built it (under the banked surface), behind them back to the level
+      // ground over 16 m; only ever lower (the outside of the bank keeps the paddock's level). Drawn ground only: the cars ride Track's surface
+      // ... and where the bank twists in and out (22 + 6 m each end) the 8 m ground mesh can't follow the twisted road: it showed through the
+      // kerb's outer edge at the second banking's entry (3650-3654 m, 0.14 m). The ground inside the barriers a little lower there
+      if (T.bank && NRN.i >= 0) { const i = NRN.i, N = T.N, bk = T.bank[i], dd = NRN.dd;
+        if (bk > 0 && h > h0 && dd < 16) h = lerp(h, lerp(h0, h, sstep(0, 16, dd)), sstep(0, 0.03, bk));
+        if (dd < 3) { const tw = Math.abs(T.bank[(i + 1) % N] - T.bank[(i + N - 1) % N]) / (2 * T.ds); if (tw > 0) h -= Math.min(0.35, 24 * tw) * sstep(3, 1, dd); } }
       if (pd && NRN.i >= 0) {
         const s = NRN.i * T.ds, p = T.pitAt(s), q = NRN.lat * sd;
         if (p && q > 0) { const f = sstep(p.o + 14, p.o + 4, q); if (f > 0) h = lerp(h, T.elevAt(API.wrapS(s)).y - 0.14, f); }
