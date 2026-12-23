@@ -50,3 +50,15 @@ Odprta vprašanja (pregled 23. 12. 2026):
 - 35 stavb je iz Google Open Buildings in 49 iz Microsoft ML Buildings: navedba v »Zaslugah« še ni urejena.
 - Temne navpične stene in zobci na strmih brežinah (~1800, 2400–2600, 4200, 8600, 9200 m) so del naloge o pobočjih (#2102).
 - Veja `dodelava/caracoles-dan-dirke` (85a7a659) v tej ni vsebovana; je starejša in bi razveljavila poznejše delo, zato ni spojena.
+
+Drugi krog po celi progi (23. 12. 2026, kamera za avtom, slike na 200 m; ocene 1–5):
+
+| odsek | cesta | obcestje | teren | opomba |
+|---|---|---|---|---|
+| 0–1600 m | 4 | 4 | 4 | krpe tal z mehkim robom |
+| 1600–2800 m | 4 | 4 | 3 | rebraste sive stene in zobci na brežinah (#2102) |
+| 2800–6800 m | 4 | 4 | 4 | pri 3000 in 4400 m je konec peska zasilne cone še koničast in seže čez ograjo (obris OpenStreetMap); skala pri 4600 m je od blizu oglata |
+| 6800–9200 m | 4 | 4 | 3 | rebraste stene pri 7200, 8000, 8600 in 9200 m (#2102) |
+| 9200–10.840 m | 4 | 4 | 4 | beton, opornika in brežina nasipa; skala pri 9600 m je od blizu oglata |
+
+Stavbe in rastje ostajajo pri oceni 3 iz popisa: izpuščene hiše so naloga #2119, za rastje popis ni imel dokazane najdbe z virom.

@@ -298,7 +298,7 @@
     const roundP = (p) => { const O = [], n = p.length; for (let k = 0; k < n; k++) { const a = p[(k + n - 1) % n], b = p[k], c = p[(k + 1) % n], l0 = Math.hypot(a[0] - b[0], a[1] - b[1]), l1 = Math.hypot(c[0] - b[0], c[1] - b[1]);
         const cs = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (l0 * l1 || 1); if (cs > 0.86 || l0 < 0.5 || l1 < 0.5) { O.push(b); continue; }
         const d = Math.min(9, l0 * 0.42, l1 * 0.42), A = [b[0] + (a[0] - b[0]) * d / l0, b[1] + (a[1] - b[1]) * d / l0], C = [b[0] + (c[0] - b[0]) * d / l1, b[1] + (c[1] - b[1]) * d / l1];
-        for (const t of [0, 0.25, 0.5, 0.75, 1]) { const u = 1 - t; O.push([u * u * A[0] + 2 * u * t * b[0] + t * t * C[0], u * u * A[1] + 2 * u * t * b[1] + t * t * C[1]]); } } return O; };
+        for (const t of d < 6 ? [0, 0.5, 1] : [0, 0.33, 0.67, 1]) { const u = 1 - t; O.push([u * u * A[0] + 2 * u * t * b[0] + t * t * C[0], u * u * A[1] + 2 * u * t * b[1] + t * t * C[1]]); } } return O; };
     const areas = (def.escape || []).map(p => ({ p: roundP(p), esc: true })).concat(accPoly ? [{ p: accPoly, esc: false }] : []);
     for (const A of areas) { const xs = A.p.map(q => q[0]), zs = A.p.map(q => q[1]); A.x0 = Math.min(...xs); A.x1 = Math.max(...xs); A.z0 = Math.min(...zs); A.z1 = Math.max(...zs);
       for (let x = A.x0; x <= A.x1; x += 3) for (let z = A.z0; z <= A.z1; z += 3) if (inPoly(A.p, x, z)) exclPush(x, z, 2.6).soft = true; }
