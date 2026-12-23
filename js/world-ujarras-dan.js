@@ -58,7 +58,9 @@
     const mine = [];   // own footprints: [x, z, r]
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
     const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
-    const stub = (x, z, m) => !!(API.vrStubAt && API.vrStubAt(x, z, m));
+    // Vía 416 (OSM way 374904051), drawn by world-ujarras-obcestje.js, leaves the road before the grid: nothing of the day stands on it
+    const v416 = (x, z, m) => z > 0 && z < 134 && Math.abs(x - 73.7 - (z - 15.1) * 0.1227) < 3.4 + m;
+    const stub = (x, z, m) => v416(x, z, m) || !!(API.vrStubAt && API.vrStubAt(x, z, m));
     // free ground for a thing of radius r: off every leg of the road by dd, off the side roads, no landmark nor crowd, none of ours, level enough
     const free = (p, r, dd, maxRough) => near(p.x, p.z) >= dd && !excluded(p.x, p.z) && !stub(p.x, p.z, r + 0.5) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.7 : maxRough);
     const ok = (p, dd) => near(p.x, p.z) >= dd && !excluded(p.x, p.z) && !stub(p.x, p.z, 0.3);

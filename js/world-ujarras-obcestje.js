@@ -13,6 +13,8 @@
      it (unclassified, surface=unpaved: 6 m of gravel), its first 80 m.
      w698803165 (primary, route 10, lanes=2, asphalt): its arm east of the junction at the finish, 200 m of it, as wide as the track (6.6 m),
      and w679616954 (primary_link, one-way, asphalt), the slip road; the track itself takes route 10 west there (23. 12. 2026).
+     w326466776 (Calle El Rincón), its first 245 m, straight on where the road turns off by the railway; w374904051 (route 416, tertiary,
+     lanes=2), its first 190 m, off the road 73 m behind the start line (23. 12. 2026).
    Where a way meets the road it stops at the asphalt's edge; its free ends and where it is not drawn further fade into the ground.
    Not drawn: the track w1182074214 (over 330 m from the road), the park w705644685 (OSM tags nothing of its ground).
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
@@ -28,6 +30,8 @@
   const CHIRAL = [0, 3, -840.4, -263.9, -859.2, -273.6];   // w159754479 past side road 3
   const ARM = [2, -1, -2178.9, -972.0, -2162.1, -965.2, -2148.4, -962.9, -2138.4, -962.7, -2125.6, -964.9, -2110.6, -971.2, -2095.9, -982.0, -2058.2, -1015.7, -2007.1, -1066.3];   // w698803165: route 10's other arm at the finish
   const LINK = [0, -1, -2159.0, -939.8, -2157.9, -949.9, -2156.5, -955.5, -2152.9, -960.2, -2148.4, -962.9];   // w679616954: the slip road between the two
+  const RINCON = [0, -1, -1710.6, -642.1, -1793.7, -581.6, -1836.0, -554.9, -1878.1, -535.4, -1938.1, -531.7];   // w326466776: Calle El Rincón, straight on where the road turns off by the railway
+  const V416 = [2, -1, 72.1, 1.0, 73.7, 15.1, 88.3, 134.1, 89.1, 190.1];   // w374904051: route 416, off the road behind the start
   const WAYS = [
     [0, 4, -1076.0, -278.3, -1120.3, -282.7, -1132.4, -278.9, -1160.3, -265.1, -1179.1, -254.8, -1201.1, -254.5, -1224.6, -259.8, -1244.9, -264.2, -1259.9, -273.0, -1280.2, -291.2,
       -1300.8, -308.9, -1321.3, -321.2, -1338.4, -328.0, -1353.4, -335.0, -1364.8, -344.7, -1375.4, -361.2, -1397.7, -424.4, -1410.1, -449.3, -1418.6, -461.4, -1429.5, -469.3,
@@ -38,10 +42,10 @@
     [0, -1, -844.7, 46.7, -872.2, 52.0, -889.1, 47.6, -927.2, 26.5, -979.6, -5.3, -998.0, -19.1, -1018.1, -39.7, -1031.2, -54.9, -1041.6, -60.7, -1055.5, -62.2,
       -1123.2, -55.4, -1168.7, -50.1, -1216.4, -46.0, -1236.6, -45.4, -1259.9, -48.6],   // w564087207
     [1, -1, -1259.9, -48.6, -1287.0, -39.7, -1307.5, -34.2, -1335.1, -22.3],   // w1182074216
-    ARM, LINK ];
+    ARM, LINK, RINCON, V416 ];
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map
   const WK = [[3.0, 0.45, [0.8, 0.8, 0.81], 1], [3.0, 0.45, [0.58, 0.53, 0.44], 0], [3.3, 0.45, [0.8, 0.8, 0.81], 1]];
-  const FLARE = 9;   // ARM and LINK leave the road at a slant: the asphalt's outer corner tapers back to the road's edge over so many metres
+  const FLARE = 9;   // ARM, LINK and RINCON leave the road at a slant: the asphalt's outer corner tapers back to the road's edge over so many metres
   const T0 = 86, FADE = 8, TILE = 400;
   const CO = World.ujarrasObcestje = { chiral: 'a', keepOut, extra, stats: null };
   const ways = () => CO.chiral === 'b' ? WAYS.filter((W) => W !== CHIRAL) : WAYS;
@@ -112,15 +116,22 @@
     closure(ctx, st);
   }
 
-  // route 10's other arm is drawn, not driven: the road's barrier runs on across it, so red and white boards stand along it there (as the
-  // closed ends of the drivable side roads have them)
+  // route 10's other arm, Calle El Rincón and route 416 are drawn, not driven: the road's barrier runs on across them, so red and white
+  // boards stand along it there (as the closed ends of the drivable side roads have them)
   function closure(ctx, st) {
-    const T = API.T, on = (x, z) => [ARM, LINK].some((W) => { for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < WK[W[0]][0] + 0.2) return true; return false; });
-    const n0 = { ...vrNear(LINK[2], LINK[3]) }, n1 = vrNear(ARM[2], ARM[3]);   // (vrNear answers in one shared object)
-    if (n0.i < 0 || n1.i < 0) return;
-    let last = null; st.boards = 0;
-    for (let i = n0.i - 6; i <= n1.i + 12; i++) {
-      const o = T.br[i] + 0.7, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; if (!on(x, z) || (last && Math.hypot(x - last[0], z - last[1]) < 2.5)) continue;
+    st.boards = 0;
+    boards(ctx, st, [LINK, ARM], 1, -6, 12);
+    boards(ctx, st, [RINCON], -1, -8, 12);
+    boards(ctx, st, [V416], -1, -8, 8);
+  }
+  // the boards across the ways WS on a side of the road (1 right, -1 left), from a samples off the first one's start to b off the last one's
+  function boards(ctx, st, WS, side, a, b) {
+    const T = API.T, on = (x, z) => WS.some((W) => { for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < WK[W[0]][0] + 0.2) return true; return false; });
+    const i0 = vrNear(WS[0][2], WS[0][3]).i, E = WS[WS.length - 1], i1 = vrNear(E[2], E[3]).i;
+    if (i0 < 0 || i1 < 0) return;
+    let last = null;
+    for (let i = Math.max(1, i0 + a); i <= i1 + b; i++) {
+      const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.7), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; if (!on(x, z) || (last && Math.hypot(x - last[0], z - last[1]) < 2.5)) continue;
       last = [x, z]; st.boards++;
       const g = ctx.scen.get(x, z), rot = Math.atan2(T.pz[i] - T.pz[i - 1], T.px[i] - T.px[i - 1]), tx = Math.cos(rot), tz = Math.sin(rot), y = vrGround(x, z);
       for (const e of [-0.8, 0.8]) box(g, x + tx * e, y - 0.3, z + tz * e, 0.08, 1.35, 0.4, rot, [0.5, 0.5, 0.52]);
@@ -228,7 +239,7 @@
         st.wayM += Math.hypot(r1.x - r0.x, r1.z - r0.z); drawn = true;
       }
       if (drawn) st.ways++;
-      if (W === ARM || W === LINK) { const k = rows.findIndex((v) => v); if (k >= 0 && rows[k + 4]) flare(rows[k], rows[k + 1], rows[k + 4], col); }
+      if (W === ARM || W === LINK || W === RINCON) { const k = rows.findIndex((v) => v); if (k >= 0 && rows[k + 4]) flare(rows[k], rows[k + 1], rows[k + 4], col); }
     }
     const mats = {};
     const mat = (asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o');

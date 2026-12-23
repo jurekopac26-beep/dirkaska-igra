@@ -301,9 +301,9 @@
   const near = (p, x, z, r) => Math.hypot(x - p[0], z - p[1]) < r;
   World.ext.ujarras = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 2020, snow: 'none',
-    ground: { grass: [0.38, 0.52, 0.24], forest: [0.24, 0.32, 0.16], shrub: [0.34, 0.42, 0.2], built: [0.54, 0.52, 0.48], rock: [0.52, 0.48, 0.42], dry: [0.56, 0.52, 0.34] },
+    ground: { grass: [0.38, 0.52, 0.24], forest: [0.24, 0.32, 0.16], shrub: [0.34, 0.42, 0.2], built: [0.54, 0.52, 0.48], rock: [0.52, 0.48, 0.42], dry: [0.56, 0.52, 0.34], woodSteep: 0.9 },   // (woodSteep, trees.steep: ESA WorldCover has forest on 94-100 % of the steep slope right of the road at 200-500 m, no bare ground)
     road: { line: 'yellow' },
-    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18] },   // (the coffee country's shade trees and the forest on the valley's slopes)
+    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18], steep: 2.6 },   // (the coffee country's shade trees and the forest on the valley's slopes)
     skiers: 0, nets: false, snowbanks: false, lifts: false, poles: null,
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#1d5c3a', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     animals: [{ kind: 'parrot', n: 6 }],

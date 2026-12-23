@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police.
   TRACK_DEFS.push({
-    id: 'ujarras', name: 'Ujarrás, Kostarika', theme: 'ujarras', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.3,
+    id: 'ujarras', name: 'Ujarrás, Kostarika', theme: 'ujarras', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.3, mouths: 'round',
     desc: 'Ujarrás (Kostarika): zavit vzpon po cesti 224 skozi tropski gozd nad dolino Orosi, 3,5 km in 290 m navkreber od vznožja klanca iz doline Ujarrás. Na polovici proge greš tik mimo razgledišča s teraso, belo balustrado in nadstreškom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Ujarrás, Costa Rica', desc: 'Ujarrás (Costa Rica): a twisting climb on Route 224 through the tropical forest above the Orosi valley, 3.5 km and 290 m up from the foot of the climb out of the Ujarrás valley. Halfway up you pass right by a lookout with a terrace, a white balustrade and a shelter. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Ujarrás',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
