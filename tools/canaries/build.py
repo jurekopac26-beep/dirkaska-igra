@@ -31,6 +31,27 @@ def surface(t):
     if h == 'track': return 2
     return 1 if h == 'service' else 0   # (drives without a tag: concrete, as the island's steep drives are; an assumption)
 
+def walk(pts, u):
+    """the point u metres along pts and the index of the next one"""
+    for k in range(1, len(pts)):
+        l = dist(pts[k - 1], pts[k])
+        if u <= l and l > 0: return tuple(pts[k - 1][c] + (pts[k][c] - pts[k - 1][c]) * u / l for c in (0, 1)), k
+        u -= l
+    return tuple(pts[-1]), len(pts)
+def along(pts, near, away=25.0):
+    """a lane beside the road: the strip up to `away` m from its centre line, its corners rounded (the kerb's kinks are tighter than the
+    lane is wide), and the way cut so that its ribbon begins MOUTH m on, 6 m before the strip's end; None: it never gets that far"""
+    k = next((k for k in range(1, len(pts)) if near(pts[k])[0] >= away), None)
+    if k is None: return None
+    cut = [tuple(p) for p in pts[:k + 1]]; n = round(sum(dist(a, b) for a, b in zip(cut, cut[1:])))
+    head = [walk(cut, i * sum(dist(a, b) for a, b in zip(cut, cut[1:])) / n)[0] for i in range(n)] + [cut[-1]]
+    for _ in range(2):   # (each point the mean of its neighbours up to 3 m either way, the two ends stay)
+        head = [tuple(sum(q[c] for q in head[i - w:i + w + 1]) / (2 * w + 1) for c in (0, 1)) for i in range(n + 1) for w in [min(3, i, n - i)]]
+    head = head[:-1:2] + [head[-1]]
+    L = sum(dist(a, b) for a, b in zip(head, head[1:]))
+    if L < MOUTH + 6: return None
+    p, j = walk(head, L - MOUTH - 6)
+    return head, [p] + head[j:] + [tuple(p) for p in pts[k + 1:]]
 def flat(xz): return [round(float(v), 1) for p in xz for v in p]
 def dist(a, b): return math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -91,7 +112,10 @@ def main():
                             l = dist(pts[k - 1], pts[k])
                             if L + l >= MOUTH + 6: u = (MOUTH + 6 - L) / l; head.append(tuple(pts[k - 1][c] + (pts[k][c] - pts[k - 1][c]) * u for c in (0, 1))); L = MOUTH + 6; break
                             head.append(pts[k]); L += l
-                        # (a lane that runs on beside the coast road, inside its rail, has no mouth: its ribbon begins at the verge)
+                        # (a lane that runs on beside the coast road, inside its rail: its mouth's strip goes on through the gap in the rail,
+                        # the ribbon takes over behind it; one that never leaves has no mouth, its ribbon begins at the verge)
+                        ob = along(pts, near) if near(head[-1])[0] < 20 else None
+                        if ob: head, pts = ob
                         if near(head[-1])[0] < 20: e0 = 1
                         else: rows.append([round(s), int(sd), 1 if sf < 2 and t['highway'] in ('residential', 'unclassified') else 0, wd, 0, 1, flat(head), TONE[sf]])
                     out['ways'].append([sf, wd, e0, e1] + flat(pts))

@@ -751,10 +751,16 @@
     const vergeAt = (i, side, d) => { const pr = vp[side > 0 ? 1 : 0][i];   // (the drawn top: the verge, or the terrain's tile where it lies above the ditch, open in a mouth's gap)
       for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) { const o = side * d; return Math.max(lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)), caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]); }
       return -9; };
+    const vergeTop = (x, z) => { const q = vrNear(x, z), i = q.i, lt = q.lat, g = caGround(x, z); if (i < 0) return g;   // (the drawn top at a point of the map, between two samples' profiles as the band is drawn: the edge files' tufts stand on it, js/world-chase-bt24.js)
+      const f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = clamp(i + (f < 0 ? -1 : 1), 0, N - 1), u = clamp(Math.abs(f), 0, 1), d = Math.abs(lt), A = vp[lt > 0 ? 1 : 0][i], B = vp[lt > 0 ? 1 : 0][j];
+      for (let k = 1; k < A.length; k++) { const o1 = lerp(A[k][0], B[k][0], u); if (d > o1) continue; const o0 = lerp(A[k - 1][0], B[k - 1][0], u);
+        return Math.max(g, lerp(T.hy[i], T.hy[j], u) + lerp(lerp(A[k - 1][1], B[k - 1][1], u), lerp(A[k][1], B[k][1], u), clamp((d - o0) / (o1 - o0 || 1), 0, 1))); }
+      return g; };
     const edgeTone = (i) => { let sd = 1; for (const u of SR.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const o = sd * w, d = o - T.rl[i]; return (0.8 - 0.12 * Math.exp(-d * d / 5.5)) * (0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };   // (the asphalt's tone at its edge on the mouth's side: shade below)
     const drzava = ((c) => World.cesta && World.cesta.CRTE && World.cesta.CRTE[c] ? c : null)(String(def.name || '').split(',').pop().trim());   // (the country in the track's name, if World.cesta's CRTE knows its lines)
     const SR = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava: drzava || undefined, barva: drzava ? undefined : false }) : null;
-    const naSR = (x, z) => (!!SR || !!L.scRoom) && excluded(x, z, 2), off = SR || L.scRoom || L.noCrag ? new GB() : null; let nStb = 0, nStop = 0;   // (what stands in a side road's circle is still drawn, into off, never shown: the random sequence behind it stays; L.scRoom: a look's own side roads, Llogara's; L.noCrag: where none of the crags' blocks may reach, Porto Moniz')
+    const naSR = (x, z) => (!!SR || !!L.scRoom) && excluded(x, z, 2), off = SR || L.scRoom || L.noCrag ? new GB() : null, noR = (x, z) => !!L.noRockLC && L.noRockLC.includes(vrLC(x, z)); const offR = L.noRockLC ? out.root.userData.brezSkal = new GB() : null, noRg = (x, z, g) => { if (!noR(x, z)) return null; (g || scen.get(x, z)).skala = 1; return offR; };   // (offR: the rocks left out, L.noRockLC; never drawn, World.life still keeps its herds and glades off their places, so the woods round them stay)
+    let nStb = 0, nStop = 0;   // (what stands in a side road's circle is still drawn, into off, never shown: the random sequence behind it stays; L.scRoom: a look's own side roads, Llogara's; L.noCrag: where none of the crags' blocks may reach, Porto Moniz'; L.noRockLC: the land cover on which a look has no rocks, Canaries' grass and forest: noR, drawn into off too; noRg marks the chunk the rock would have filled: skala, the look plants by it as before)
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SR.n; lMat.userData.crte = 1; }
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     const hairS = (def.curves || []).map(([d]) => sStart + d);
@@ -892,6 +898,7 @@
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
+    if (offR) scen.brezSkal = offR;
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = L.fans;
     const CR = crowdCtx({ gH: caGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: inLake, shirts: fans }), crSoft = new Set();
@@ -1121,7 +1128,7 @@
           if (!(nd[i] && nd[i + 1])) continue; if (zanka && (vZanki[side > 0 ? 1 : 0][i] || vZanki[side > 0 ? 1 : 0][i + 1])) continue; const g = scen.get(T.px[i], T.pz[i]);   // W-beam: a front and a back face, a steel post every 4 m
           const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
-          if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }
+          if (i % 2 === 0) { const f = L.railDown ? Math.min(-0.35, vergeAt(i, side, bar[i] + 0.26) - 0.15) : -0.35, p = Q(i, f, 0.14); box(g, p[0], p[1], p[2], 0.12, 0.78 - f, 0.12, T.hd[i], postC, null, true); }   // (L.railDown, Canaries: the post down into the drawn ground, the ditch behind the barrier too)
         }
         // (L.vergeSoft: the rail before a loop and the one after it, each at its own road's height, run on to the corner where they meet: the line the cars are held at)
         if (zanka) for (const [p, q, x, z, yp, yq] of vogal[side > 0 ? 1 : 0]) for (const [i, y] of [[p, yp], [q, yq]]) { if (!nd[i]) continue; const a = Q(i, 0.45), d = Q(i, 0.8), l = Math.hypot(a[0] - x, a[2] - z); if (l < 0.05 || l > 6) continue;
@@ -1397,7 +1404,7 @@
           const ny = 1 / Math.sqrt(1 + sl * sl); if (plSnow(x, z, y0 + base, ny, 0, 0) > 0.35) continue;
           if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.45 + r3 * 0.5, 0.25 + r4 * 0.3, [0.92 + r2 * 0.16, 0.95 + r3 * 0.1, 0.9 + r4 * 0.16]);
           else if (kind === 1) pk[1].add(x, y0 - 0.06, z, r2 * TAU, 0.4 + r3 * 0.6, 0.25 + r4 * 0.25, flowerC[Math.floor(r4 * flowerC.length)]);
-          else { const q = rc[Math.floor(r2 * rc.length)], k = (0.85 + r3 * 0.3) / 0.62; pk[kind].add(x, y0 - (kind === 2 ? 0.15 : 0.04), z, r4 * TAU, kind === 2 ? 0.6 + r3 * 1.8 : 0.8 + r3, kind === 2 ? 0.45 + r4 * 1.2 : 0.8 + r4, [q[0] * k, q[1] * k, q[2] * k]); }
+          else if (kind === 3 || !noR(x, z)) { const q = rc[Math.floor(r2 * rc.length)], k = (0.85 + r3 * 0.3) / 0.62; pk[kind].add(x, y0 - (kind === 2 ? 0.15 : 0.04), z, r4 * TAU, kind === 2 ? 0.6 + r3 * 1.8 : 0.8 + r3, kind === 2 ? 0.45 + r4 * 1.2 : 0.8 + r4, [q[0] * k, q[1] * k, q[2] * k]); }
           if (++nPlants >= maxT) break grid;
         }
       }
@@ -1420,7 +1427,7 @@
         if (RV() > 0.32) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
-        rock(naSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
+        rock(naSR(x, z) ? off : noRg(x, z) || scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
@@ -1428,7 +1435,7 @@
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qs = L.blend ? Math.min(1.2, caSlope(qx, qz)) : 0, qy = caGround(qx, qz) - r0 * 0.5 * qs; if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * Math.max(0.4 + RV() * 0.3, qs), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
+          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * Math.max(0.4 + RV() * 0.3, qs), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles
@@ -1473,7 +1480,9 @@
       sh.addTo(root, true);
     }
 
+    API.vergeTop = vergeTop;   // (for L.extra and the edge files chained after it only)
     if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    API.vergeTop = null;
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
