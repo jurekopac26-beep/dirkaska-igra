@@ -147,7 +147,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) K.rect(2.463, 1.82, sd * 0.68, 0.72, 0.32, D, { host: sd < 0 ? 'headL' : 'headR' });
         K.deli('zarometi', () => { for (const sd of [-1, 1]) for (const z of [0.5, 0.86]) K.headLamp(2.47, 1.82, sd * z, 0.12, { host: sd < 0 ? 'headL' : 'headR' }); });
         // (the bumper's ends slant in downwards: clear of the steered tyres)
-        K.part('bumperF', () => { const A = 2.445, E = 2.54, T = 1.54, ring = (s) => [[A, 1.3, 0.94 * s], [E, 1.3, 0.94 * s], [E, T, 1.13 * s], [A, T, 1.13 * s]], R = ring(1), Q = ring(-1);
+        K.part('bumperF', () => { const A = 2.445, E = 2.54, T = 1.54, ring = (s) => [[A, 1.3, 0.73 * s], [E, 1.3, 0.73 * s], [E, T, 1.13 * s], [A, T, 1.13 * s]], R = ring(1), Q = ring(-1);
             for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.face([Q[i], Q[j], R[j], R[i]], CH); } K.face([R[0], R[1], R[2], R[3]], CH); K.face([Q[3], Q[2], Q[1], Q[0]], CH); }, { hinge: [[2.45, 1.4, -1.0], [2.45, 1.4, 1.0]] });
         K.part('bumperR', () => K.box(-2.515, 1.3, 0, 0.08, 0.24, 2.26, 0, CH), { hinge: [[-2.48, 1.4, -1.0], [-2.48, 1.4, 1.0]] });
         K.part('hood', () => K.deli('hauba', () => { stripes(1.05, 2.46); K.part('body', () => {

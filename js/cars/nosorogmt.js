@@ -131,7 +131,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(2.463, 1.84, sd * 0.78, 0.44, 0.26, B, { host: hp }); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.47, 1.84, sd * 0.78, 0.1, { shape: 'rect', w: 0.38, h: 0.2, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         K.part('bumperF', () => {
-          { const A = 2.45, E = 2.52, T = 1.56, ring = (s) => [[A, 1.3, 0.94 * s], [E, 1.3, 0.94 * s], [E, T, 1.13 * s], [A, T, 1.13 * s]], R = ring(1), Q = ring(-1);
+          { const A = 2.45, E = 2.52, T = 1.56, ring = (s) => [[A, 1.3, 0.74 * s], [E, 1.3, 0.74 * s], [E, T, 1.13 * s], [A, T, 1.13 * s]], R = ring(1), Q = ring(-1);
             for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.face([Q[i], Q[j], R[j], R[i]], CH); } K.face([R[0], R[1], R[2], R[3]], CH); K.face([Q[3], Q[2], Q[1], Q[0]], CH); }   // (its ends slant in downwards: clear of the steered tyres);
           for (const sd of [-1, 1]) { K.bar([2.52, 1.56, sd * 0.62], [2.6, 2.0, sd * 0.55], 0.045, CH, { n: 5 }); K.bar([2.52, 1.4, sd * 0.3], [2.6, 2.0, sd * 0.3], 0.04, CH, { n: 5 }); }
           K.bar([2.6, 2.0, -0.55], [2.6, 2.0, 0.55], 0.045, CH, { n: 5 });
