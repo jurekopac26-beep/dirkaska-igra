@@ -299,7 +299,7 @@
     cps.forEach((a, k) => { const y = 256 + k * 128; x.fillStyle = '#8a3b16'; x.fillRect(0, y, 1024, 128); x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillRect(0, y + 6, 1024, 5); x.fillRect(0, y + 117, 1024, 5);
       txt('CP' + (k + 1), 300, y + 68, 96, '#fff', 300); txt(a, 700, y + 68, 88, '#ffd23a', 520); });
     x.fillStyle = '#1f4f8c'; x.fillRect(0, 768, 1024, 128); x.strokeStyle = '#f2f4f6'; x.lineWidth = 8; x.strokeRect(8, 776, 1008, 112);   // the pass sign: a blue board, white letters
-    txt('ПЕРЕВАЛ КАТУ-ЯРЫК', 512, 812, 60, '#f2f4f6', 900); txt('KATU-JARYK · 1.206 m', 512, 862, 42, '#f2f4f6', 900);
+    txt('ПЕРЕВАЛ КАТУ-ЯРЫК', 512, 812, 60, '#f2f4f6', 900); txt('KATU-JARYK · 1.209 m', 512, 862, 42, '#f2f4f6', 900);
     x.fillStyle = '#c8461a'; x.fillRect(0, 896, 1024, 128); x.fillStyle = '#f4efe2'; x.fillRect(0, 900, 1024, 8); x.fillStyle = '#1f4f8c'; x.fillRect(0, 1012, 1024, 8);
     txt('SPUST KATU-JARYK', 512, 962, 80, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ktATex = t);
@@ -550,8 +550,9 @@
     const SB = stubGeo({ gCol: ktGCol, gravC: [0.9, 0.84, 0.76], shC: [0.66, 0.6, 0.48], line: 'none' });   // the side roads: the tracks and the camps' roads (their surfaces in the road's chunks below)
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], ex = (o) => { const q = side * o; return ktHx(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; };
       const ms = stubVerge(SB, i, side, w + 0.6, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
+      const oM = T.k[i] * side > 0 ? Math.max(w + 0.6, 1 / Math.abs(T.k[i]) - 0.15) : 1e9;   // (inside a hairpin no farther than the bend's centre: past it the cross-sections lie over the other leg's verge)
       return [[w + 0.6, -0.03], [Math.max(w + 1.2, bar - 0.7), clamp(ex(Math.max(w + 1.2, bar - 0.7)) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)],
-        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]]; };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
+        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
       const tileL = 7, grav = [1.03, 0.97, 0.9];
@@ -579,7 +580,9 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gv.quadUp(Pt(i, side * w, 0.01), Pt(i, side * qi[0][0], qi[0][1]), Pt(j, side * qj[0][0], qj[0][1]), Pt(j, side * w, 0.01), [shC, shC, shC, shC], [wuv(Pt(i, side * w, 0)), wuv(Pt(i, side * qi[0][0], 0)), wuv(Pt(j, side * qj[0][0], 0)), wuv(Pt(j, side * w, 0))]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
+              if (T.k[i] * side > 1 / 20) for (let n = gv.N.length - 18; n < gv.N.length; n += 3) {   // the inside of a hairpin: thin, twisted slivers round the bend's centre, lit as one slope and not each on its own
+                const x = gv.N[n] * 0.2, y = gv.N[n + 1] * 0.2 + 0.8, z = gv.N[n + 2] * 0.2, l = Math.hypot(x, y, z); gv.N[n] = x / l; gv.N[n + 1] = y / l; gv.N[n + 2] = z / l; } }
           }
         }
         SB.emit(c0, c0 + 60, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
@@ -804,7 +807,7 @@
     out.stubStats = stubProps({ scen, out, root, gH: ktGround, loc: { closed: 'ПРОЕЗД ЗАКРЫТ', gate: 'ЗАКРЫТО' }, posts: 'none' });
     let nRail = 0;
     {
-      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
+      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], tip = [new Uint8Array(N), new Uint8Array(N)];   // (tip: the inside of a hairpin, see below)
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];   // a drop: 2.4 m within 8 m of the barrier, or a fall-off farther out
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
@@ -818,15 +821,25 @@
         stubRails(nd, side);   // (open across the side roads' mouths)
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        // on the inside of a hairpin the barrier line shrinks to a point round the bend's centre: the parapet ends on both legs and a bank of the slope's
+        // own earth stands between them (only what is drawn: the barrier itself, need and the posts stay as they are)
+        const tp = tip[side > 0 ? 1 : 0];
+        for (let i = 0; i < N - 1; i++) { const a = Q(i, 0, 0.35), b = Q(i + 1, 0, 0.35); if (nd[i] && nd[i + 1] && (b[0] - a[0]) * T.tx[i] + (b[2] - a[2]) * T.tz[i] < 0.3 * T.ds) tp[i] = 1; }
+        for (let i = 0; i < N;) { if (!tp[i]) { i++; continue; } let j = i, cx = 0, cz = 0; while (j < N - 1 && tp[j]) j++;
+          for (let k = i; k <= j; k++) { const o = side * (bar[k] + 1.2) / (j - i + 1); cx += T.px[k] / (j - i + 1) + T.nx[k] * o; cz += T.pz[k] / (j - i + 1) + T.nz[k] * o; }
+          const g = scen.get(cx, cz), yT = (T.hy[i] + T.hy[j]) / 2 + 0.9, top = [cx, yT, cz], low = [cx, yT - 6, cz], cT = ktCol(cx, cz, yT, 0.9, 2).slice();
+          for (let k = i; k < j; k++) { const a = Q(k, -0.35, -0.1), b = Q(k + 1, -0.35, -0.1), c = ktCol(a[0], a[2], a[1], 0.7, 1).slice(); g.triO(a, b, top, c, low, c, cT); }
+          i = j; }
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
+          if (tp[i]) continue;
           if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, a black stripe every third sample
             const col = Math.floor(i / 1.5) % 3 === 0 ? black : white, a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
             g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], inn); g.quadO(d, c, c2, d2, [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04], inn);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) && !tip[side > 0 ? 1 : 0][i] ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
       const kp = katuProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);

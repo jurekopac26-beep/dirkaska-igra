@@ -77,10 +77,10 @@
   function peBushGeo() {
     const s0 = new THREE.IcosahedronGeometry(0.5, 1), s = s0.index ? s0.toNonIndexed() : s0, p = s.attributes.position, R = rng(6023), V = new Map(), P = [], C = [];
     const at = (k) => { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), key = [x, y, z].map((v) => Math.round(v * 100)).join();   // (one corner, one push: no gaps between the faces)
-      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.4, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
+      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.1, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
     for (let k = 0; k < p.count; k += 3) {
-      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.31)) continue;   // (the underside: in the ground)
-      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + f.q[1] * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
+      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.01)) continue;   // (the underside: in the ground)
+      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + (f.q[1] + 0.3) * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
