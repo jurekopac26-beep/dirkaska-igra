@@ -7317,9 +7317,13 @@ const Garage3D = (function () {
   // is drawn while it is up. set(th): open th radians (0: shut, all as it was); bay: the turbo's place in the bay (world); lid(P): a point
   // of the bonnet (body frame) where it is now. null: no such bonnet (the turbo goes on through the closed one, a case, as before)
   // (lidName: the range that opens as the bonnet: the hood, or the engine cover of a car that marks its own bay behind (U.ownBay, js/render.js))
-  const lidName = (U) => U && U.ownBay && U.ranges && !U.ranges.hood ? 'cover' : 'hood';
+  // (K88, BIZON: its V8 is modelled whole in the body's inner block behind the seats, under the rear clamshell (js/cars/bizon.js); the
+  // clamshell ('cover', hinged at the tail) opens as its bonnet and the bay's floor is taken from the whole inner block under it)
+  const LID_COVER = { bizon: 1 };
+  const lidCover = (U, cv) => !!(U && U.ranges && !U.ranges.hood && U.ranges.cover && cv && cv.M && LID_COVER[cv.M.id]);
+  const lidName = (U, cv) => U && U.ranges && !U.ranges.hood && (U.ownBay || lidCover(U, cv)) ? 'cover' : 'hood';
   function bonnet(cv) {
-    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, nm = lidName(U), R = U && U.ranges && U.ranges[nm];
+    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, nm = lidName(U, cv), R = U && U.ranges && U.ranges[nm];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || !U.engN || G.index || !G.attributes.normal || typeof Core === 'undefined' || !Core.partsOf) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = Core.partsOf(cv.M), VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
     const rs = [R.o, R.i]; for (const n in U.ranges) if (PT[n] && PT[n].on === nm && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o, Q.i); }
@@ -7342,7 +7346,7 @@ const Garage3D = (function () {
     // (its edges along the car: the hinge's and the free one; the bay's floor (its engine's top) under the bonnet's middle, a little to
     // the near side, from the bay's own block (none there: under the bonnet's lowest point))
     const hx = (A[0] + B[0]) / 2, fx = Math.abs(x0 - hx) > Math.abs(x1 - hx) ? x0 : x1, xc = hx + (fx - hx) * 0.55, zc = 0.12;
-    let yb = -1e9; for (let i = U.outerN; i < U.outerN + U.engN; i++) { const px = pa[i * 3], pz = pa[i * 3 + 2]; if (Math.abs(px - xc) < 0.25 && Math.abs(pz - zc) < 0.25 && pa[i * 3 + 1] > yb && pa[i * 3 + 1] < ye - 0.05) yb = pa[i * 3 + 1]; }
+    let yb = -1e9; for (let i = U.outerN, ie = lidCover(U, cv) ? U.N : U.outerN + U.engN; i < ie; i++) { const px = pa[i * 3], pz = pa[i * 3 + 2]; if (Math.abs(px - xc) < 0.25 && Math.abs(pz - zc) < 0.25 && pa[i * 3 + 1] > yb && pa[i * 3 + 1] < ye - 0.05) yb = pa[i * 3 + 1]; }
     if (yb < -1e8) yb = y0 - 0.15;
     b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), Ua = new V3(u[0], u[1], u[2]), Av = new V3(A[0], A[1], A[2]);
     const lidM = (th) => Mb.clone().multiply(new THREE.Matrix4().makeTranslation(A[0], A[1], A[2])).multiply(new THREE.Matrix4().makeRotationAxis(Ua, th)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2])).multiply(Mi);
@@ -7381,7 +7385,7 @@ const Garage3D = (function () {
     const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !U.kit || !U.ranges || G.index) return null;
     const inR = (R) => R && ((vi >= R.o[0] && vi < R.o[1]) || (R.i && vi >= R.i[0] && vi < R.i[1]));
     for (const n in OPEN_KEY) if (inR(U.ranges[n])) return [OPEN_KEY[n], n];
-    if (lidName(U) === 'cover' && inR(U.ranges.cover)) return ['car:hood', 'hood'];
+    if (lidName(U, cv) === 'cover' && inR(U.ranges.cover)) return ['car:hood', 'hood'];
     for (const n in U.ranges) { const e = rangeEl(n); if (e && inR(U.ranges[n])) return ['car:el', e]; }   // (a part the shop sells: its element)
     return null;
   }
@@ -7401,7 +7405,7 @@ const Garage3D = (function () {
   // (a car without a kit's panel there (no range of it: KOLIBRI, OSA, SOKOL): the part by where on its body the tap is (the body's frame, its front +x): the
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   function partGuess(cv, P) {
-    const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
+    const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U, cv) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
     const g = partZone(b, G, P); return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
   function partZone(b, G, P) {
@@ -7509,7 +7513,7 @@ const Garage3D = (function () {
   function bayMarks() {
     const cv = cur, HQ = opnHood(); if (!BAY.g || !cv || !HQ || HQ.k < 0.5 || !renderer) return [];
     const r = renderer.domElement.getBoundingClientRect(), out = [], P = new V3(), pr = (el, i) => { P.project(camera); out.push({ el, i, n: BAY.order.indexOf(el) + 1, col: '#' + (BAY.col[el] || 0xffffff).toString(16).padStart(6, '0'), x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }); };
-    const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges.hood, rr = R && R.o, pa = G.attributes.position;
+    const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges[lidName(G.userData, cv)], rr = R && R.o, pa = G.attributes.position;
     if (rr && rr[1] > rr[0]) { const c = new V3(), v = new V3(); let n = 0; for (let i = rr[0]; i < rr[1]; i += 3) { c.add(v.fromBufferAttribute(pa, i)); n++; } b.updateMatrixWorld(); P.copy(c.multiplyScalar(1 / n)).applyMatrix4(b.matrixWorld); pr('hauba', 0); }
     BAY.g.updateMatrixWorld(true); BAY.g.children.forEach((c, i) => { if (!c.userData.bayEl) return; P.setFromMatrixPosition(c.matrixWorld); pr(c.userData.bayEl, i + 1); });
     return out;

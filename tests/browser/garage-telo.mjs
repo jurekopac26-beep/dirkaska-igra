@@ -751,6 +751,13 @@ try {
         o.name = (Garage3D.opened || {}).name; Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; });
       T.check('HUDOURNIK 26: its engine cover opens in the garage as the bonnet does (the power unit under it) and shuts', hu.own && hu.cover && !hu.hood && hu.eng > 100 && hu.open === true && hu.name === 'hood' && hu.shut, JSON.stringify(hu));
     }
+    // (K88, BIZON 70: no bonnet, the V8 behind the seats in the body's inner block: its rear clamshell opens in the bonnet's place)
+    {
+      const bz = await page.evaluate(() => { const s0 = Garage3D.cur.spec, on = (id) => { Garage3D.show({ M: Core.MODELS.find(m => m.id === id), color: 0xd81f2a, stripe: true, upg: {}, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.5); };
+        on('bizon'); const U = Garage3D.cur.v.body.geometry.userData, o = { own: !!U.ownBay, cover: !!U.ranges.cover, hood: !!U.ranges.hood, open: Garage3D.openPart('hood') }; __garage.advance(1.2);
+        o.name = (Garage3D.opened || {}).name; o.cam = Garage3D.bayCam(true); Garage3D.bayCam(false); Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; });
+      T.check('BIZON 70: its rear clamshell opens in the garage as the bonnet does (the V8 under it) and shuts', !bz.own && bz.cover && !bz.hood && bz.open === true && bz.name === 'hood' && bz.cam === true && bz.shut, JSON.stringify(bz));
+    }
   }
 
   // (part 4 begins with the car the sections before it leave: the rally car)
