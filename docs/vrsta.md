@@ -50,6 +50,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
 | Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | #1731 | v delu 9. 12. |
+| Garaža: prevzem od jure.kopac26 (potrjeni del kode, spojler sp3 kamera za avtom; zbirna veja brez MROŽ E in SOVA 55) | biketraveler | `garaza/koda-potrjeni-del`, `zbirna/garaza-12-06` | #1766, #1583 | v delu 22. 12.: veja je na svežem `main`, povezani testi lokalno. Do Ready: »Zaščite« (stara sporočila commitov), vizualne odločitve uporabnika (slike `docs/slike/garaza/odprto/`), seznam v opisu PR. |
 | Seul: popravek vožnje (spoj z main) | biketraveler | `popravek-voznje/seoul` | #1337 | v delu 14. 12. (tema 2): spoj z main po #1731, popravek preverjen; golden prek golden.yml |
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
