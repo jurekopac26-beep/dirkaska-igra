@@ -1197,6 +1197,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     showScreen('results');
     Napake.konec();   // (Orodje za napake: the moments kept, to share or save)
   }
+  // Esc: out of the replay, as Končaj, Nazaj v dirko and Preskoči (the user 23. 12. 2026); not while a mark is drawn or a window of Orodje
+  // za napake is open. The key ends here: back in the race's count it would be the pause too (js/input.js)
+  function replayKey(e) {
+    if (e.code !== 'Escape' || !replay || photo || screen !== 'none' || Napake.on || document.querySelector('.nk-dlg, .nk-big')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) replayEnd();
+  }
   /* Posnetek do sem (the pause's button, the key I while racing; never online, where the race goes on): the race stands on the pause and
      its replay so far is watched. The replay poses the race's own cars (rpPose), so each car's own fields are kept first (where it is on
      the track and its wheels as copies) with the safety car's state, and put back at Nazaj v dirko; then 3 · 2 · 1 and the race goes on
@@ -7642,7 +7648,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) pd.addEventListener(t, (e) => { e.preventDefault(); photoPtr(e); }, o);
       pd.addEventListener('wheel', (e) => { e.preventDefault(); if (photo) { photo.dist = Core.clamp(photo.dist * Math.exp(e.deltaY * 0.0012), 2.5, 60); photoPose(); } }, o);
       pd.addEventListener('touchstart', (e) => e.preventDefault(), o); pd.addEventListener('touchmove', (e) => e.preventDefault(), o);
-      window.addEventListener('keydown', photoKey); }
+      window.addEventListener('keydown', replayKey); window.addEventListener('keydown', photoKey); }   // (replayKey first: Esc out of the photos goes back to their replay, not out of it too)
     $('btn-rescue').addEventListener('click', (e) => { e.preventDefault(); if (race && phase === 'racing') { race.rescue(race.player); pitFree(race.player, false); race.player.locked = false; $('btn-rescue').classList.add('off'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Input.buzzOff(); Sfx.suspend(); stSave(); } else { checkUpdate(); Sfx.resume(); } });   // (shown again: the sound back, the race's stays silent while paused)   // (the motor off also where pause does nothing: the results)
     window.addEventListener('pagehide', () => { if (mp) Net.close(true); });   // (closing the game: the friend hears it at once, not only when the connection times out)
