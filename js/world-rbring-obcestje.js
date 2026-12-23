@@ -382,22 +382,45 @@
         if (r[5] && k + 4 >= Q.length && (u - 1) * Math.sqrt(l2) > -2.5) continue;
         if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < m) return true; }
       return false; });
+    // A row that ends on its way well over the ground (the builder lays it level across: the lane by the grandstand, 1246 m, on a slope of
+    // 1 in 2, ends 1.6 m over the ground at its lower edge) hands over at its own height: the strip begins on the row's end line (the way's own
+    // point there), level across 2 cm under it, not under the row's last 2.5 m (0.1 m under a row, the strip's depth offset shows it through),
+    // and comes down to the ground over RAMP m (the open step was 1.1 m at the row's middle), with a grass shoulder under the raised edge,
+    // as the builder's rows have (World.cesta's bankina: to 3 m out, into the ground). An end within 0.25 m of the ground stays as it was
+    const RAMP = 12, ramps = (def.stranske || []).filter(r => r[5]).map(r => { const Q = r[6], n = Q.length, ex = Q[n - 2], ez = Q[n - 1], l = Math.hypot(ex - Q[n - 4], ez - Q[n - 3]) || 1, tx = (ex - Q[n - 4]) / l, tz = (ez - Q[n - 3]) / l, hr = Math.max(1.2, r[3] / 2);
+      let h = -1e9; for (const e of [-1, -0.5, 0, 0.5, 1]) h = Math.max(h, nrGround(ex - tz * e * hr, ez + tx * e * hr) + 0.07);   // (the row's last row, as World.cesta.stranske lays it)
+      const over = (s) => { s = Math.max(-hr, Math.min(hr, s)); return Math.max(0, h - 0.12 - nrGround(ex - tz * s, ez + tx * s)); };
+      return { ex, ez, tx, tz, over, d: [over(0.2 - hr), over(hr - 0.2)] }; }).filter(e => Math.max(e.d[0], e.d[1]) >= 0.25);
+    const onWay = (W, x, z) => { for (let q = 1; q + 3 < W.length; q += 2) { const dx = W[q + 2] - W[q], dz = W[q + 3] - W[q + 1], t = Math.max(0, Math.min(1, ((x - W[q]) * dx + (z - W[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - W[q] - t * dx, z - W[q + 1] - t * dz) < 0.5) return true; } return false; };
+    const rama = new RB(true), nrGCol = A.nrGCol, sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     // (a road that comes to an underpass goes down into the dark: its last 12 m darken to black at the opening, js/world-rbring-kraj.js's PODVOZI)
     const tema = (x, z) => { let d = 1e9; for (const q of LK.podvozi || []) d = Math.min(d, Math.hypot(x - q[0], z - q[1])); return d >= 12 ? 1 : 0.04 + 0.96 * Math.pow(d / 12, 1.4); };
     for (const W of WAYS) {
-      const [hw, mt, col0] = WK[W[0]], U = 3, P = along(W, 2.5); let prev = null, al = 0;
+      const [hw, mt, col0] = WK[W[0]], U = 3, P = along(W, 2.5), up = ramps.filter(e => onWay(W, e.ex, e.ez)), sh = [-1, -1]; let prev = null, al = 0;
       for (let k = 0; k < P.length; k += 2) {
         const x = P[k], z = P[k + 1]; if (k) al += Math.hypot(x - P[k - 2], z - P[k - 1]);
-        if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z) || laid(x, z, hw + 0.6)) { prev = null; continue; }
-        const a = Math.max(0, k - 2), b = Math.min(P.length - 2, k + 2), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z) || laid(x, z, hw + 0.6)) { prev = null; sh[0] = sh[1] = -1; continue; }
+        const a = Math.max(0, k - 2), b = Math.min(P.length - 2, k + 2), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], dl = Math.hypot(dx, dz) || 1; let nx = -dz / dl, nz = dx / dl;
+        if (up.some(e => { const u = (x - e.ex) * e.tx + (z - e.ez) * e.tz; return u < -0.05 && u > -3 && Math.abs((z - e.ez) * e.tx - (x - e.ex) * e.tz) < hw + 0.6; })) { prev = null; sh[0] = sh[1] = -1; continue; }
+        for (const e of up) if (Math.hypot(x - e.ex, z - e.ez) < 0.05) { const sg = Math.sign(-e.tz * nx + e.tx * nz) || 1; nx = -e.tz * sg; nz = e.tx * sg; }   // (square to the row's end)
         const tk = tema(x, z), col = tk < 1 ? col0.map(v => v * tk) : col0;
         // a wall, tyre wall or fence of this file nearer than the strip's half width takes that edge in: OSM has them 1-2 m from a
         // service road's line and the strip is 3.8 m wide, so they stood up to 0.9 m inside the asphalt (the wall stays, it is the source's)
         const fe = [-hw, hw];
         for (let q = 0; q < wsegs.length; q += 5) { const ax = wsegs[q], az = wsegs[q + 1], ex = wsegs[q + 2] - ax, ez = wsegs[q + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), qx = ax + t * ex - x, qz = az + t * ez - z, d = Math.max(0.6, Math.hypot(qx, qz) - wsegs[q + 4] - 0.05);
           if (d < hw) { if (qx * nx + qz * nz < 0) fe[0] = Math.max(fe[0], -d); else fe[1] = Math.min(fe[1], d); } }
-        const cur = { p: fe.map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[fe[0] / U, al / U], [fe[1] / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
+        // (the hand-over from a row that ends over the ground: how far from its end, which side of its line, how high there)
+        const lf = [0, 0], big = [false, false];
+        for (const e of up) { const d = Math.hypot(x - e.ex, z - e.ez), w = 1 - sstep(0, RAMP, d);
+          if (d < RAMP + 2.5) fe.forEach((f, q) => { const s = (z + nz * f - e.ez) * e.tx - (x + nx * f - e.ex) * e.tz; if (e.d[s < 0 ? 0 : 1] >= 0.25) big[q] = true; lf[q] = Math.max(lf[q], w * e.over(s)); }); }
+        const cur = { p: fe.map((f, q) => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1 + lf[q], z + nz * f]), uv: [[fe[0] / U, al / U], [fe[1] / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
         cur.i = cur.rb.row(cur.p, [col, col], cur.uv);
+        for (let q = 0; q < 2; q++) {   // (the shoulder: from the raised edge out and down into the ground; its last row where the strip is back on the ground)
+          if (!big[q]) { sh[q] = -1; continue; }
+          const e = cur.p[q], sg = q ? 1 : -1, wd = Math.min(3, 0.5 + 1.5 * lf[q]), ox = e[0] + nx * sg * wd, oz = e[2] + nz * sg * wd, I = [e[0], e[1] - 0.004, e[2]], O = [ox, nrGround(ox, oz) - 0.12, oz];
+          const pts = q ? [I, O] : [O, I], r = rama.row(pts, pts.map(p => nrGCol(p[0], p[2])), pts.map(p => [p[0] / 14, -p[2] / 14]));
+          if (sh[q] >= 0) rama.link(sh[q], r, 0, 1); sh[q] = r;
+        }
         if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, [prev.col, prev.col], prev.uv); cur.rb.link(r, cur.i, 0, 1); st.wayM += al - prev.al; } else st.ways++;
         prev = cur; exclPush(x, z, hw + 1);
         if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4);
@@ -426,6 +449,10 @@
       if (rb.empty) continue;
       const mat = mats[mt] || (mats[mt] = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, MAT[mt][1])));
       const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rbring-' + MAT[mt][0]; root.add(m); st.meshes++;
+    }
+    if (!rama.empty) {   // (the shoulders in the ground's grass: its picture and its colours)
+      const gt = A.nrGrassTex(tex.grass.anisotropy); out.ownTex.push(gt);
+      const m = new THREE.Mesh(rama.geometry(), new THREE.MeshLambertMaterial({ map: gt, vertexColors: true })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rbring-rama'; root.add(m); st.meshes++;
     }
     st.wayM = Math.round(st.wayM); st.wallM = Math.round(st.wallM);
     return st;
