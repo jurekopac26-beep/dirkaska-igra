@@ -18,7 +18,7 @@ try {
   // drivers, the tracks and the places; and Slovenian words
   const slovene = (extra) => page.evaluate((extra) => {
     const names = new Set(['Vršič', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
-    for (let k = 0; k < 20; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) names.add(w);
+    for (let k = 0; k < 21; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) names.add(w);
     for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (the names of the vehicles stay as they are: MIŠKA, JEŽEK E ...)
     const parts = [...document.querySelectorAll('.screen.show')].map(e => e.innerText);
     if (extra) for (const id of extra) { const e = document.getElementById(id); if (e) parts.push(e.innerText); }
@@ -26,7 +26,7 @@ try {
     const words = text.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
     const sl = new Set(['je', 'za', 'se', 'pri', 'od', 'ki', 'ni', 'ga', 'tvoj', 'tvoja', 'tvoje', 'proga', 'progo', 'dirka', 'dirko', 'krog', 'kroga', 'krogi', 'krogov', 'mesto', 'nazaj', 'naprej', 'vklop', 'izklop', 'nastavitve',
       'prvenstvo', 'kariera', 'lestvica', 'avto', 'voznik', 'gume', 'dež', 'suho', 'zavora', 'plin', 'kamera', 'začni', 'izberi', 'ponovi', 'glavni', 'meni', 'naj', 'čas', 'rekord', 'točke', 'zmaga', 'cilj']);
-    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))];
+    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || (sl.has(w.toLowerCase()) && !names.has(w))))];
   }, extra || null);
 
   // 1. the title
