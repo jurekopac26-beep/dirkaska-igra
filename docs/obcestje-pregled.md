@@ -21,7 +21,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | chapman | A (»nič«) | **da** (okvir) | ob M6 3 P, 5 Z, 1 R (preveriti, ali na odseku proge) | E |
 | caracoles | A (»nič«) | **da** (okvir) | 1 znak ob Ruti 60 | E |
 | portobelo | C | **da** | pločnik (`sidewalk=left`) na w624771832 ob progi | F |
-| kanaba | B3 | **da** | samo tabla kraja (`city_limit`), modul je ne riše | F |
+| kanaba | B3 | **da** | tabla kraja (`city_limit`) narisana 23. 12. (d ≈ 2486, brez napisa) | – |
 | pikes | C | ni preverljivo | pomanjšana trasa, ne leži na cesti v OSM | F |
 | pikesg | C | ni preverljivo | kot pikes | F |
 | hiva | B | da | 6 P, 2 Z, 6 R; v B | — (B) |
@@ -39,7 +39,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 ## Predlog skupin po 4
 
 - **E (podatki v OSM, PR pravi »nič« ali proge ni v PR):** bathurst, llogara, chapman, caracoles. Ugotovitve A (#1531: »OSM nima prehodov ali znakov«) se za bathurst, chapman in caracoles ne ujemajo s tem pregledom; llogara ni v nobenem PR.
-- **F (najprej odločitev, nato koda):** portobelo (pločnik iz OSM, C ga ne riše), kanaba (tabla kraja: risati ali ne), pikes in pikesg (pomanjšana trasa brez prileganja na OSM: obcestje ostane, kot je, ali se doda po gradniku prelaza).
+- **F (najprej odločitev, nato koda):** portobelo (pločnik iz OSM, C ga ne riše), pikes in pikesg (pomanjšana trasa brez prileganja na OSM: obcestje ostane, kot je, ali se doda po gradniku prelaza).
 - Ostale proge brez podatkov v OSM ostanejo brez obcestja, dokler ni drugega vira.
 - Odprto zaradi #862: ali eljem, koror, luanda in savusavu štejejo za proge z obcestjem prek paketa E (stranske ceste); ta pregled jih po definiciji šteje med proge brez.
 
