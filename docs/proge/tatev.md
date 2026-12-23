@@ -130,7 +130,7 @@ Veja `dodelava/tatev-faza-2` nad `dodelava/tatev-odgovori`. Vsa proga s kamero z
 
 **Vprašanja za uporabnika** (poleg že odprtih: okna hiš, redkejši gozd 2000–2600 m, odprta pregrada ob dovozu):
 
-1. **Konci stranskih poti**: vseh 14 je po skupnem pravilu (`tools/cesta/izvoz.py`) dolgih 64 m in se konča s temnim odrezanim robom, v OSM pa gredo naprej. Najbolj se vidi pri 1200, 1600 in 2060 m. Podaljšamo kolovoze po OSM ali samo omehčamo konec? Oboje je sprememba skupnega dela za vse proge. Slika `tatev-1200m-vprasanje.webp`.
+1. **Konci stranskih poti** (delno rešeno, B492, 23. 12. 2026): po skupnem pravilu (`tools/cesta/izvoz.py`) so dolge največ 64 m in se končajo s temnim odrezanim robom. Štiri so zdaj podaljšane po OSM, samo v podatkih proge: kolovoza 1141 D in 1290 D se srečata v skupnem vozlišču (poti `238821181`, `783063410`), iz njega gre tretji kolovoz nazaj na cesto pri 2075 D (`783063409`); 1661 L gre 895 m do konca poti v OSM (`151257238`). Slike `tatev-1200m-stranska-pred.webp` in `-po.webp`, `tatev-1600m-stranska-pred.webp` in `-po.webp`. **Pozor:** `izvoz.py --vpisi` jih spet odreže. Odprto ostaja za drugih 10 krakov (npr. 1141 L, 1290 L, 1450 L): podaljšamo po OSM ali samo omehčamo konec? Prejšnja slika: `tatev-1200m-vprasanje.webp`.
 2. **Drevored 2707–2733 D** (OSM `way 783230314`): stoji med glavno in stransko cesto, v igri pa je tam vozna bankina, tik za ograjo pa stranska cesta. Od petih dreves v podatkih se izriše eno. Ostane tako ali pregrado tam primaknemo k cesti (to spremeni vožnjo)? Slika `tatev-2700m-vprasanje.webp`.
 
 - Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215; 424 tisoč oglišč, največ 486 (enako kot prej).
