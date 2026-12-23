@@ -506,3 +506,4 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 1500 m in 3450 m desno). Prej je breg prebil strehe. OSM ima samo tlorise, višine tal ne.
 
 1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
+   **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
