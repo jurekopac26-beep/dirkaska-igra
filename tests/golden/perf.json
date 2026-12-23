@@ -182,11 +182,11 @@
   "jsMs": 0.85
  },
  "santoantao": {
-  "calls": 158,
-  "maxCalls": 187,
-  "kverts": 442,
-  "maxKverts": 594,
-  "jsMs": 1.05
+  "calls": 165,
+  "maxCalls": 196,
+  "kverts": 482,
+  "maxKverts": 650,
+  "jsMs": 1.12
  },
  "gudauri": {
   "calls": 170,
@@ -393,10 +393,10 @@
  },
  "aguascalientes": {
   "calls": 204,
-  "maxCalls": 225,
-  "kverts": 475,
-  "maxKverts": 629,
-  "jsMs": 1.19
+  "maxCalls": 224,
+  "kverts": 517,
+  "maxKverts": 660,
+  "jsMs": 1.33
  },
  "koli": {
   "calls": 177,
