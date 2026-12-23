@@ -1,21 +1,21 @@
 {
  "sim": {
   "koror/race/cs": {
-   "digest": "150483bc371bda67c7354162",
-   "lead": 2479.8,
+   "digest": "5fb2091f439e26979b543091",
+   "lead": 2481.4,
    "car0": [
-    -1148.08,
-    1670.68
+    -1147.8,
+    1674.14
    ],
    "cover": {
     "dmg": 0,
-    "loose": 1,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/demo/cs": {
-   "digest": "9f9c2d3bfa95312a0c0fe891",
+   "digest": "83f4be1ddcabd94a15efb68a",
    "lead": 2578.1,
    "car0": [
     -1058.56,
@@ -29,7 +29,7 @@
    }
   },
   "koror/upg/cs": {
-   "digest": "fadfde84cab04f4b702738f9",
+   "digest": "6cf45b75eaf9621500c7866d",
    "lead": 2599.7,
    "car0": [
     -1049.41,
@@ -43,39 +43,39 @@
    }
   },
   "koror/crash/cs": {
-   "digest": "6b2e464f54822e73dd089827",
-   "lead": 2464.9,
+   "digest": "94ead1593164dcf9af3bdd77",
+   "lead": 2460.1,
    "car0": [
-    -1131.36,
-    1612.1
+    -1106.02,
+    1585.2
    ],
    "cover": {
-    "dmg": 0.41,
+    "dmg": 0.59,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/formula/cs": {
-   "digest": "91f11300b1754067a38e5fe2",
-   "lead": 2764.8,
+   "digest": "ae94b70d25a9b799b58d07d0",
+   "lead": 2764.2,
    "car0": [
-    -1064.93,
-    1789.82
+    -1066.9,
+    1794.42
    ],
    "cover": {
-    "dmg": 0.76,
-    "loose": 2,
+    "dmg": 0.67,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/lm/cs": {
-   "digest": "385b85394c21550bdfed143b",
-   "lead": 2731.9,
+   "digest": "8464825d1511c9ffe65959c4",
+   "lead": 2731.2,
    "car0": [
-    -1045.47,
-    1759.97
+    -1052.94,
+    1766.69
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "koror/car/cs": {
-   "digest": "0109513878be3f49f7640191",
-   "lead": 2462.2,
+   "digest": "381b1ae7fb82bd56b7f520ee",
+   "lead": 2457.6,
    "car0": [
-    -1126.03,
-    1603.01
+    -1098.89,
+    1579.43
    ],
    "cover": {
-    "dmg": 0.55,
-    "loose": 4,
+    "dmg": 0.73,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "koror/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 94.44,
+   "winner": 94.41,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3685523db013bbe3f89dc9bc"
+   "digest": "05004fa759c9787c97069802"
   },
   "koror/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 110.2,
+   "winner": 110.34,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "128f670109f2d351dd9ce08e"
+   "digest": "d5a6b0d46f68e4818c277670"
   },
   "koror/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 80.42,
-   "spins": 1,
-   "walls": 1,
+   "winner": 80.74,
+   "spins": 0,
+   "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "892706ce1bda525a848e11e1"
+   "digest": "995177c19897327e3692ab1d"
   },
   "koror/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 81.1,
+   "winner": 81.19,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3dc256063838dc00dac0a891"
+   "digest": "c010ef47d402635d514ee183"
   },
   "koror/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 94.42,
+   "winner": 94.43,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "d68aa9616e0550f15f636a73"
+   "digest": "a787ff03cdbbadd488f148d0"
   }
  },
  "world": {
