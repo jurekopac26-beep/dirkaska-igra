@@ -596,10 +596,11 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       UPDATE ? `${keys.length} entries written` : bad.length || gone.length ? `${bad.length} changed or without a reference, ${gone.length} not run: ${bad.concat(gone).slice(0, 6).join(', ')} (after a wanted change of a version: node tests/trki.test.js --update; npm run golden:update does not write this reference)` : `${keys.length} entries; Realistična differs from Simulacija in ${own.length} of ${mine.length} (as Simulacija: ${asSim.join(', ') || 'none'})`);
   }
 
-  // -- the exemptions (Core krOn): a car in the run from the police (c.ck) and a car in the pit lane (c.inPit)
-  // keep Simulacija's rules in Realistična at each of the places that ask: the knock (kTake), the slide a knock leaves (stepCS), the barrier
+  // -- the exemption (Core krOn): a car in the run from the police (c.ck)
+  // keeps Simulacija's rules in Realistična at each of the places that ask: the knock (kTake), the slide a knock leaves (stepCS), the barrier
   // (wallCollide), the things by the road (propCarHit) and a loose part (debrisHit). Beside each scene the same one without the mark, which does differ.
-  // A truck with its semi-trailer (c.tl) is no longer one of them (Core KR_TL, trki/c5-prikolica): Realistična's rules at all of the places, the slide
+  // A car in the pit lane (c.inPit) is no longer one (Core KR_PIT, trki/c7-boksi: Realistična's rules wherever it is touched, and the pit road's walls
+  // damage it; outside Realistična the lane as ever). A truck with its semi-trailer (c.tl) is no longer one of them (Core KR_TL, trki/c5-prikolica): Realistična's rules at all of the places, the slide
   // only after a touch of the rig (Core krSl: without one the tractor's push across is the trailer's pull, scrubbed as ever)
   // the slide a knock leaves, made by hand as kTake leaves it: 8 m/s across at 100 km/h, no inputs
   const slide = (tx, id, pre) => test(tx, () => { const c = HC.mkCar(id || 'rally', { v: 100 }), L = []; c.vz += 8; c.cSx = 0; c.cSz = 8; c.cSr = 8; if (pre) pre(c);
@@ -642,9 +643,11 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.inPit = true; return r; }, 2, { drive: () => {} });
     const pw = two(tx => wall(tx, 30, 120, 1, 2, { pre: inPit })), pp = two(tx => prop(tx, 'bale', 120, 0, 1.2, { pre: inPit })), ps = two(tx => slide(tx, 'rally', inPit)), pd = hood({ pre: inPit });
     const pk = two(tx => knock(HC, tx, tb(), 1, { lines: true, pre: (A, B) => inPit(B) })), po = knock(HC, OLD, tb(), 1, { lines: true, pre: (A, B) => inPit(B) });
-    ok('Realistična, exempt: a car in the pit lane keeps Simulacija\'s rules: in a real pit lane (Spa, 30 deg into the lane\'s wall at 55 km/h, in the lane at every step) the whole state after every step is the same in cv 6 as in cv 1; a car with the lane\'s mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves is the same after every step; a knock on it is the old knock (Stara\'s) in both',
-      base && pl.pit === Math.round(2 / DT) && pl.hw > 3 && !pl.diff && eqL(lines(pw)) && pw[0].first > 0 && eqL(lines(pp)) && pp[0].first > 0 && eqL(lines(pd)) && pd[0].first > 0 && eqL(ps) && eqL(lines(pk)) && pk[0].hits > 0 && same(pk[1].L, po.L),
-      `the lane: in it for ${pl.pit} steps, its wall first at step ${pl.wallAt} (the hardest ${f(pl.hw, 1)} m/s), ${pl.diff ? `cv 6 differs at step ${pl.diff}: ${pl.fld}` : 'no difference'}; the barrier at step ${pw[0].first}, the bale ${f(pp[0].loss, 2)} / ${f(pp[1].loss, 2)} %, the bonnet ${f(pd[0].loss, 2)} / ${f(pd[1].loss, 2)} %; the knock: ${pk[0].hits} touches, the car hit turned ${f(pk[1].turn, 1)} deg (without the mark ${f(knR.turn, 1)}, Simulacija ${f(knS.turn, 1)})`);
+    const np = (l) => l.replace(/inPit=\w+;/, '');   // (the state's line without the mark itself)
+    ok('Realistična, the pit lane (KR_PIT, no longer exempt; the change is meant, trki/c7-boksi): in a real pit lane (Spa, 30 deg into the lane\'s wall at 55 km/h, in the lane at every step) the whole state is the same in cv 6 as in cv 1 up to the step of the first touch of its wall and differs from that step; the wall damages the car in cv 6 and not in cv 1 (the pit road without damage as ever outside Realistična); a car with the lane\'s mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves differs from cv 1 as one without the mark; a knock on it is Realistična\'s in cv 6 (its share as without the mark) and the old knock (Stara\'s) in cv 1',
+      base && pl.pit === Math.round(2 / DT) && pl.hw > 3 && pl.wallAt > 0 && pl.diff === pl.wallAt && pl.P[0].dmg === 0 && pl.P[1].dmg > 0 && !eqL(lines(pw)) && pw[0].first > 0 && !eqL(lines(pp)) && pp[0].first > 0 && !eqL(lines(pd)) && pd[0].first > 0 && !eqL(ps)
+        && pk[0].hits > 0 && same(pk[0].L, po.L) && !same(pk[1].L, po.L) && np(pk[1].first.lb) === np(knR.first.lb) && np(pk[0].first.lb) !== np(knR.first.lb),
+      `the lane: in it for ${pl.pit} steps, its wall first at step ${pl.wallAt} (the hardest ${f(pl.hw, 1)} m/s), cv 6 differs from step ${pl.diff}${pl.diff ? ': ' + pl.fld : ''}, damage ${f(pl.P[0].dmg * 100, 1)} / ${f(pl.P[1].dmg * 100, 1)} %; the barrier at step ${pw[0].first}, the bale ${f(pp[0].loss, 2)} / ${f(pp[1].loss, 2)} %, the bonnet ${f(pd[0].loss, 2)} / ${f(pd[1].loss, 2)} %; the knock: ${pk[0].hits} touches, the car hit turned ${f(pk[0].turn, 1)} / ${f(pk[1].turn, 1)} deg (without the mark ${f(knS.turn, 1)} / ${f(knR.turn, 1)})`);
   }
 
   // -- the online race: with a friend's car in the race the game gives the core no choice (js/game.js testOf(net): {}), so the knocks are
