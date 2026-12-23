@@ -548,8 +548,9 @@
        edge instead: the mouth widens along the road); the plants, the rocks and the signs kept off the whole lane, the parapets and the posts
        open where it leaves the road (laneM: the mouths, below). One mesh, drawn over the ground (polygonOffset). In the same mesh the paved
        areas (def.plazas [x, z, ...]: a polygon, OpenStreetMap's highway=pedestrian area): cut along the terrain's own triangles (halved), so
-       they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is) ---- */
-    const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => [k[0], k[1], k[2] - 1.8 + VRC * 1.42]) : []; let nLane = 0, nPlaza = 0;
+       they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is: 5.4 m past
+       their edge, not the cell's diagonal: the terraces beside the way to the memorial stay, no step reaches the strip: 1340 points measured) ---- */
+    const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => [k[0], k[1], k[2] - 1.8 + 5.4]) : []; let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
       const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
       const vAtQ = (q, o) => { for (let k = 0; k + 1 < q.length; k++) if (o <= q[k + 1][0]) { const t = clamp((o - q[k][0]) / Math.max(1e-3, q[k + 1][0] - q[k][0]), 0, 1); return q[k][1] + (q[k + 1][1] - q[k][1]) * t; } return q[q.length - 1][1]; };

@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — the valley below the edge, from the camera behind the car (chase), on the real mountain roads where the view goes over the
-   edge: Killar, Tianmen, Katu-Yaryk, Santo Antão, Sa Calobra, Ella, Llogara. The near world ends in the fog some 230 m from the camera,
+   edge: Killar, Tianmen, Katu-Yaryk, Santo Antão, Sa Calobra, Ella, Llogara, Mã Pí Lèng. The near world ends in the fog some 230 m from the camera,
    and the far views (API.irFar) leave out everything within 800 m of the road, so the slope under the road and the valley's floor were a
    blank in the fog's colour. Here one more mesh a track: the track's own terrain (the world's groundH over def.dem, so the same real
    elevation model the road is laid on) on a coarse grid, drawn the way the far views are (its nodes on the camera's lines of sight just
@@ -19,7 +19,7 @@
   const lineD = (L, o, x, z) => { let m = 1e18; for (let k = o; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], bx = L[k + 2] - ax, bz = L[k + 3] - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1), dx = x - ax - bx * t, dz = z - az - bz * t, d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
 
   /* the land's colours where the track has no far view to take them from: (A: the height above the sea, sl: the slope, q: noise -0.5..0.5,
-     x, z, def) -> [r, g, b]; hz: the haze's [floor, rise] with the distance; bel (only Killar): the haze's [most, from, to], m from the
+     x, z, def) -> [r, g, b]; hz: the haze's [floor, rise] with the distance; bel (Killar, Mã Pí Lèng): the haze's [most, from, to], m from the
      far plane: the slope 170-440 m away keeps its own colour, else it stood white in front of the clearer land behind it */
   const LAND = {
     // Killar (Pangi, the Chenab's gorge): dry olive and straw slopes, grey-brown schist and scree on the steep faces, the silty river below
@@ -39,8 +39,10 @@
       c = mix3(c, [0.6 + q * 0.06, 0.54 + q * 0.05, 0.44], sstep(0.6, 1.1, sl) * 0.75);
       const R = def.river; if (R && R.polys) for (const P of R.polys) if (inPoly(P, x, z)) { c = [0.33, 0.47, 0.46]; break; }
       return c; } },
+    // Mã Pí Lèng (the Nho Quế's canyon): the colours are its far view's own; only the haze (bel), as Killar's
+    mapileng: { bel: [0.4, -90, 40] },
   };
-  const IDS = ['killar', 'tianmen', 'katu', 'santoantao', 'sacalobra', 'ella', 'llogara', 'cusco'];
+  const IDS = ['killar', 'tianmen', 'katu', 'santoantao', 'sacalobra', 'ella', 'llogara', 'cusco', 'mapileng'];
 
   function material() {   // (the far views' own material and program: API.irFar)
     const U = { uHz: { value: new THREE.Color(0xc8d6e2) } }, m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
