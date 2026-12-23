@@ -4359,7 +4359,7 @@ const World = (function () {
   function yardWorld(o, tex) {
     const Y = T.def.yard; if (!Y || T.def.test) return;
     const gH = o.groundH || groundH, ya = new Chunks(128, true), yf = new Chunks(256, true), ys = new Chunks(256), W1 = [1, 1, 1];
-    const ROADC = [[0.9, 0.9, 0.92], [1.16, 1.14, 1.1]], conc = [0.8, 0.8, 0.78], concT = [0.9, 0.9, 0.88], steel = [0.78, 0.8, 0.83], postC = [0.55, 0.56, 0.6];
+    const ROADC = [[0.9, 0.9, 0.92], [1.16, 1.14, 1.1]], conc = [0.8, 0.8, 0.78], concT = [0.9, 0.9, 0.88], steel = [0.78, 0.8, 0.83], postC = [0.55, 0.56, 0.6], fenceC = [0.33, 0.36, 0.37];   // (fenceC: a fence's posts, darker than the pale mesh they stand at)
     const uv8 = (p) => [p[0] / 8, -p[2] / 8];
     for (const row of Y) {
       const kind = row[0], q = [];
@@ -4383,7 +4383,8 @@ const World = (function () {
           const n = nearest(cx, cz), sd = n.i >= 0 && n.lat > 0 ? 1 : -1, i = Math.max(0, n.i);
           const ins = [cx + T.nx[i] * sd * 3, y0 + 1, cz + T.nz[i] * sd * 3], u0 = acc / 2.5, u1 = (acc + l) / 2.5;
           yf.get(ax, az).quadO([ax, ga + 0.05, az], [bx, gb + 0.05, bz], [bx, gb + 2.05, bz], [ax, ga + 2.05, az], W1, ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
-          box(ys.get(ax, az), ax, ga - 0.2, az, 0.07, 2.3, 0.07, ang, postC);
+          box(ys.get(ax, az), ax, ga - 0.2, az, 0.13, 2.3, 0.13, ang, fenceC);
+          if (m + 2 === q.length && Math.hypot(bx - q[0][0], bz - q[0][1]) > 0.2) box(ys.get(bx, bz), bx, gb - 0.2, bz, 0.13, 2.3, 0.13, ang, fenceC);   // (and at the fence's end)
         } else if (kind === 3) box(ys.get(cx, cz), cx, y0 - 0.3, cz, l + 0.05, Math.max(ga, gb) - y0 + 1.3, 0.3, ang, conc, concT);   // a concrete wall
         else {   // a guard rail on posts
           box(ys.get(cx, cz), cx, (ga + gb) / 2 + 0.42, cz, l + 0.05, 0.32, 0.06, ang, steel);
