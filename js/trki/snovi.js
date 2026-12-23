@@ -23,7 +23,8 @@
      na delež hitrosti, ki ostane: izmerjeno 71 % pri 20° in 63 % pri 25°), e1 0,12 (OCENA: trak se vrne), face 0,10, cr1 1,0 (upogib),
      sk 0,8 (OCENA: ograja se vda, pojemek manjši kot ob betonu). Izhodni kot ostane okoli 1° (pod razponom): večji odboj ga ne poveča,
      poslabša pa udarec pri 45° in 90°; odprto.
-   - bale kot gume, les kot jeklo (OGRAJE_DATA.kot): OCENA, dokler ni odgovora na kartico trki-c-bale-2312 (priporočena možnost). */
+   - bale kot gume, les kot jeklo (OGRAJE_DATA.kot): OCENA (virov ni); tako je potrdil uporabnik 23. 12. 2026
+     (kartica trki-c-bale, #1627). */
 var TRKI_SNOVI = (function () {
   var KOT = [0, 1, 2, 2, 0];   // (kot katera snov se odzove: bale kot gume, les kot jeklo; velja OGRAJE_DATA.kot, če je naložen)
   var TABELA = {
