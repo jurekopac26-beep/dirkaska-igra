@@ -84,20 +84,20 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
   // the mown verges (def.mown, five strips no source has as gravel): grass to the tyres of the 'nova' physics (Track.surface(q, true) 2)
   // from past the kerb to the barrier on every sample of each, as the stripes drawn there; to the 'cs' physics (Track.surface(q)) what the
-  // same track without the fields mown and traps gives at every point (T0: gravel where flagged), as before; the gravel flags as they were (the world builders read them); the gravel
-  // that OSM has stays gravel in both (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
-  const surf = (i, o, nova) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), nova), T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null })), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
+  // same track without the fields mown, traps and kerbs gives at every point (T0: gravel where flagged), as before; the gravel flags as they were (the world builders read them); the gravel
+  // that OSM has stays gravel to the nova physics (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
+  const surf = (i, o, nova) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), nova), T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null, kerbs: null })), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
   let notGrass = 0, flagged = 0, seen = 0, csOther = 0, csGravel = 0;
   for (const [a, b, sd] of M) for (let d = a; d <= b; d += T.ds) { const i = T.idx(T.startS + d), bar = sd > 0 ? T.br[i] : T.bl[i], in0 = T.w + T.curbW + 0.3; on[sd > 0 ? 1 : 0][i] = 1; seen++; flagged += (sd > 0 ? T.gravR : T.gravL)[i];
     for (const o of [in0, (in0 + bar) / 2, bar - 0.5]) { if (surf(i, sd * o, true) !== 2) notGrass++; const cs = surf(i, sd * o); if (cs === 3) csGravel++; const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; if (cs !== T0.surface(T0.query(x, z, i, {})) || cs !== T0.surface(T0.query(x, z, i, {}), true)) csOther++; } }
   let kept = 0, lost = 0, osm = 0, osmN = 0;
-  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const h = sd > 0 ? 1 : 0, o = (Math.max(T.trI[h][i], T.w + (T.curb[i] ? T.curbW : 0)) + T.trO[h][i]) / 2, g = surf(i, sd * o, true) === 3 && surf(i, sd * o) === 3; if (g) kept++; else lost++;
+  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const h = sd > 0 ? 1 : 0, o = (Math.max(T.trI[h][i], T.w + (T.curb[i] ? T.curbW : 0)) + T.trO[h][i]) / 2, g = surf(i, sd * o, true) === 3; if (g) kept++; else lost++;
     const d = dS(i * T.ds); if (sd < 0 && d >= 3485 && d < 3636) { osmN++; if (g) osm++; } }
-  check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel in both, the left at 3485-3636 m (OSM) whole',
+  check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel to the nova physics, the left at 3485-3636 m (OSM) whole',
     M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && csOther === 0 && csGravel > 1000 && flagged / seen > 0.8 && lost === 0 && kept > 500 && osmN > 70 && osm === osmN,
     `${seen} samples, nova ${notGrass} not grass, cs ${csGravel} gravel points (${csOther} not as without the field), ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3636 m left ${osm}/${osmN}`);
   // the gravel on the outlines of OSM (def.traps, eight of them): Core's edges per sample (trI, trO) are those of the data, cut 0.7 m before the
-  // barrier; at every 0.5 m from the kerb to the barrier gravel inside them and grass outside, in both physics; both ends come to a point (no
+  // barrier; at every 0.5 m from the kerb to the barrier gravel inside them and grass outside to the 'nova' physics; both ends come to a point (no
   // step from the kerb to the barrier: the width there under half the trap's widest); the barrier's line is that of the track without the field
   const TP = def.traps || []; let bad = 0, pts = 0, area = 0, blunt = 0, barD = 0;
   for (let i = 0; i < T.N; i++) { if (T.bl[i] !== T0.bl[i] || T.br[i] !== T0.br[i]) barD++;
@@ -108,29 +108,40 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       if (P) { if (d < P[0][0] + 2 || d > P[P.length - 1][0] - 2) continue; const at = (x) => { const k = Math.max(1, P.findIndex(p => p[0] >= x)), u = P[k - 1], v = P[k], t = (x - u[0]) / (v[0] - u[0]); return [u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t]; },
           a = at(d - T.ds / 2), b = at(d + T.ds / 2); A = (a[0] + b[0]) / 2; B = Math.min((a[1] + b[1]) / 2, cut); sl = Math.abs(a[1] - b[1]) / 2; }   // (Core: straight between its samples)
       for (let o = T.w + T.curbW + 0.05; o < Math.min(bar, cut + 0.7); o += 0.5) { if (P && (Math.abs(o - A) < 1 || Math.abs(o - B) < 1 + sl || B - A < 1)) continue;   // (1 m: the outline bends between the samples; sl: a steep end, a point far out on a bend lies nearer one of the two)
-        const x = (T.px[i] + T.px[j]) / 2 + T.nx[i] * sd * o, z = (T.pz[i] + T.pz[j]) / 2 + T.nz[i] * sd * o, q = T.query(x, z, i, {}), g = T.surface(q); if (g === 0 || g === 4) continue;   // (the pit road)
-        const want = P && o >= A && o <= B ? 3 : 2; pts++; if (g !== want || T.surface(q, true) !== want) bad++; } } }
+        const x = (T.px[i] + T.px[j]) / 2 + T.nx[i] * sd * o, z = (T.pz[i] + T.pz[j]) / 2 + T.nz[i] * sd * o, q = T.query(x, z, i, {}), g = T.surface(q, true); if (g === 0 || g === 4) continue;   // (the pit road)
+        const want = P && o >= A && o <= B ? 3 : 2; pts++; if (g !== want) bad++; } } }
   for (const [sd, P] of TP) { const W = P.map(p => { const i = T.idx(T.startS + p[0]); return Math.max(0, Math.min(p[2], (sd > 0 ? T.br[i] : T.bl[i]) - 0.7) - p[1]); }), mx = Math.max(...W); if (W[0] > mx / 2 || W[W.length - 1] > mx / 2) blunt++; }
-  check('the gravel traps on their OSM outlines: eight, 7 left and 1 right, gravel inside the outline and grass between it and the kerb and behind it in both physics, both ends tapering, none past the barrier, the barrier as without the field',
+  check('the gravel traps on their OSM outlines: eight, 7 left and 1 right, gravel inside the outline and grass between it and the kerb and behind it to the nova physics, both ends tapering, none past the barrier, the barrier as without the field',
     TP.length === 8 && TP.filter(t => t[0] > 0).length === 1 && bad === 0 && blunt === 0 && barD === 0 && area > 8000 && area < 20000, `${TP.length} traps, ${Math.round(area)} m2, ${bad} of ${pts} points wrong, ${blunt} blunt ends, ${barD} barrier samples moved`);
-  // the kerbs where OSM has them (def.kerbs): kerb under the tyres on every sample of a stretch, on its own side only, none anywhere else, in both
-  // physics; the barrier's line, the gravel flags, the pit lane's ends and the braking boards those of the track without the field
+  // the kerbs where OSM has them (def.kerbs): kerb under the tyres on every sample of a stretch, on its own side only, none anywhere else, to the
+  // 'nova' physics; the barrier's line, the gravel flags, the pit lane's ends and the braking boards those of the track without the field
   const K = def.kerbs || [], TK = new C.Track(Object.assign({}, def, { kerbs: null })), J = JSON.stringify, mid = (i, o, nova) => { const j = (i + 1) % T.N; return T.surface(T.query((T.px[i] + T.px[j]) / 2 + T.nx[i] * o, (T.pz[i] + T.pz[j]) / 2 + T.nz[i] * o, i, {}), nova); };   // (mid: halfway to the next sample, on the segment that is sample i's)
   let kBad = 0, kN = [0, 0], one = 0, moved = 0;
   for (let i = 0; i < T.N; i++) { if (T.bl[i] !== TK.bl[i] || T.br[i] !== TK.br[i] || T.gravL[i] !== TK.gravL[i] || T.gravR[i] !== TK.gravR[i]) moved++;
     const d = dS(i * T.ds), S = [-1, 1].map(sd => K.some(([a, b, s]) => s === sd && d >= a - 0.01 && d <= b + 0.01)); if (S[0] !== S[1]) one++;
-    for (const h of [0, 1]) { if (S[h]) kN[h]++; for (const o of [0.1, 0.75, 1.4]) for (const nova of [false, true]) { const g = mid(i, (h ? 1 : -1) * (T.w + o), nova); if (g !== 0 && g !== 4 && (g === 1) !== S[h]) kBad++; if (S[h] && g !== 1) kBad++; } } }
+    for (const h of [0, 1]) { if (S[h]) kN[h]++; for (const o of [0.1, 0.75, 1.4]) { const g = mid(i, (h ? 1 : -1) * (T.w + o), true); if (g !== 0 && g !== 4 && (g === 1) !== S[h]) kBad++; if (S[h] && g !== 1) kBad++; } } }
   const BD = T.brakeBoards().flatMap((z, m) => z.boards.filter((b, n) => J(b) !== J(TK.brakeBoards()[m].boards[n])));
-  check('the kerbs where OSM has them: 27 stretches, 16 left and 11 right, kerb on their own side only and nowhere else in both physics; the barrier, the gravel flags, the pit lane\'s ends and the braking boards as without the field, but the 300 board by the left kerb at 2782-2806 m, which stands behind the barrier',
+  check('the kerbs where OSM has them: 27 stretches, 16 left and 11 right, kerb on their own side only and nowhere else to the nova physics; the barrier, the gravel flags, the pit lane\'s ends and the braking boards as without the field, but the 300 board by the left kerb at 2782-2806 m, which stands behind the barrier',
     K.length === 27 && K.filter(k => k[2] < 0).length === 16 && kBad === 0 && one > 400 && moved === 0 && J(T.pitJ()) === J(TK.pitJ()) && T.brakeBoards().length === TK.brakeBoards().length && BD.length === 1 && BD[0].side === -1 && Math.abs(dS(BD[0].s) - 2790) < 3 && BD[0].kind === 1,
     `${kN[0] * 2} m left, ${kN[1] * 2} m right, ${kBad} points wrong, ${moved} samples moved`);
+  // the classic physics keeps the track it had: def.mown, def.traps and def.kerbs are the 'nova' physics' alone. Every 0.5 m from barrier to barrier
+  // on every sample Track.surface(q) is that of the track without the three fields (T0); the world's builder ('look') sees the traps and kerbs of
+  // 'nova' and gravel on the flagged mown strips; and a race of 13 cars, 30 s, every car's whole state after every step the same on both tracks
+  let cN = 0, cBad = 0, cNova = 0, lBad = 0;
+  for (let i = 0; i < T.N; i++) for (let o = -Math.floor(T.bl[i] * 2) / 2; o <= T.br[i]; o += 0.5) { const q = T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), cs = T.surface(q), nv = T.surface(q, true), h = o > 0 ? 1 : 0;
+    cN++; if (cs !== T0.surface(q)) cBad++; if (cs !== nv) cNova++; if (T.surface(q, 'look') !== (nv === 2 && on[h][q.a] && (h ? T.gravR : T.gravL)[q.a] ? 3 : nv)) lBad++; }
+  const run = (trk, phys) => { const orig = Math.random; Math.random = seeded(5); try { const race = new C.Race(trk, { numAI: 12, playerGrid: 13, laps: 1, playerModel: C.MODELS.find(m => m.id === 'sokol'), assist: 2, seed: 5, difficulty: 1, damage: 2, phys, demo: true }), hash = crypto.createHash('sha256'); race.start();
+    for (let k = 0; k < 30 / DT; k++) { race.step(DT); for (const c of race.cars) hash.update(stateLine(c) + '\n'); } return hash.digest('hex'); } finally { Math.random = orig; } };
+  const rc = run(new C.Track(def), 'cs') === run(new C.Track(Object.assign({}, def, { mown: null, traps: null, kerbs: null })), 'cs');
+  check('the classic physics has the track without the fields mown, traps and kerbs: the ground at every 0.5 m between the barriers and 30 s of a race of 13 cars to the last digit; the nova physics not; the builder sees the ground as drawn',
+    cN > 100000 && cBad === 0 && cNova > 10000 && lBad === 0 && rc, `${cN} points, ${cBad} changed in cs, ${cNova} other in nova, ${lBad} not as drawn, the race ${rc ? 'the same' : 'CHANGED'}`);
 }
 // 5b. the loose parts on the mown verges (Core stepDebris): the ground under a part is the one the race's cars have. Bonnets and wheels thrown onto
 // the middle of each strip (30 m/s along the road; the player's car parked half a lap away), every part's whole state after every step: 'nova'
 // to the last digit as on grass (as if the track answered every part what it answers a nova car), further than on gravel; 'cs' to the last digit as on the
-// track without the field; on the gravel OSM has (the left at 3560 m) both physics the same
+// track without the fields; on the gravel OSM has (the left at 3560 m) both physics the same
 {
-  const T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null })), TG = new C.Track(def); TG.surface = (q) => T.surface(q, true);   // (TG: grass on the strips to whoever asks)
+  const T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null, kerbs: null })), TG = new C.Track(def); TG.surface = (q) => T.surface(q, true);   // (TG: grass on the strips to whoever asks)
   const MD = C.MODELS.find(m => m.id === 'sokol');
   const throwOn = (trk, phys, d, sd) => { const orig = Math.random; Math.random = seeded(5); try {
     const race = new C.Race(trk, { numAI: 0, playerGrid: 1, laps: 9, playerModel: MD, assist: 2, seed: 5, difficulty: 1, damage: 2, phys }); race.start();
@@ -210,6 +221,28 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
         if (!(a >= foot)) { foot = a; where = `${x.toFixed(1)}, ${z.toFixed(1)}`; } if (!(b >= edge)) edge = b; } } }
   check('the big buildings stand on the ground: every wall\'s foot at least 0.3 m under the ground all along it, the plinth\'s edge over the ground', ready && st.buildings === 4 && walls >= 16 && foot >= 0.3 && edge > 0,
     `${walls} walls, the shallowest foot ${foot.toFixed(2)} m under the ground (at ${where}), the plinth's edge at least ${edge.toFixed(2)} m over it`);
+  // 6c. the three jets before the start (48 m up, over the chase camera's frame) cast no shadow: until 23. 12. 2026 three sharp shadows with nothing above them ran over the pit entry (~4100 m)
+  const X = W.World.ext, rb = X.rbring, jets = [0, 1, 2].map(() => ({ castShadow: true })); let w;
+  X.rbring = () => ({ air: { jets } }); try { w = X.zandvoort(); } finally { X.rbring = rb; }
+  check('the three jets before the start cast no shadow', w.air.jets === jets && jets.every(j => j.castShadow === false));
+  // 6d. three of the builder's marshals' huts moved clear of the barriers (LK.postMv; until 23. 12. 2026 at 3080 m the hut touched the barrier where it bends back,
+  // at 3440 m it stood at the pond, then across the service road), clear of the ways (WAYS in js/world-zandvoort-obcestje.js) and the ponds too, the finish gantry's right leg on the pit wall (LK.gantryPit); both switches this track's only
+  const mv = LK.postMv || {}, seg = [], ways = [], wet = []; let gap = 1e9, road = 1e9, pond = 1e9;
+  const far = (x, z, [ax, az, bx, bz]) => { const ux = bx - ax, uz = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(x - ax - ux * f, z - az - uz * f); };
+  { const S = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort-obcestje.js'), 'utf8'), arr = (k) => { const a = S.indexOf(`const ${k} = [`) + 9 + k.length; return JSON.parse(S.slice(a, S.indexOf(']];', a) + 2)); };
+    const WK = arr('WK'); for (const Q of arr('WAYS')) for (let q = 1; q + 3 < Q.length; q += 2) ways.push([Q[q], Q[q + 1], Q[q + 2], Q[q + 3], WK[Q[0]][0]]);
+    const P = def.sk.pond, D = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';   // (the wet cells: their corners)
+    for (let p = 0, k = 0; p < P.rle.length;) { const v = D.indexOf(P.rle[p++]); let r = (v & 31) + 1; if ((v & 31) === 31) { let e; do { e = D.indexOf(P.rle[p++]); r += e; } while (e === 63); }
+      if (v >> 5) for (let c = k; c < k + r; c++) wet.push([P.x0 + c % P.nx * P.cell, P.z0 + Math.floor(c / P.nx) * P.cell]); k += r; } }
+  for (const B of [T.br, T.bl]) { const sd = B === T.br ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * B[i], T.pz[i] + T.nz[i] * sd * B[i]]; for (let i = 0; i < T.N; i++) seg.push([...P(i), ...P((i + 1) % T.N)]); }
+  for (const [d, side] of [[2720, 1], [3080, 1], [3440, -1]]) { const m = mv[d] || [0, 2.4], i = T.idx(T.startS + d + m[0]), o = (side > 0 ? T.br : T.bl)[i] + m[1];
+    for (const [a, b] of [[-1.2, -1.1], [1.2, -1.1], [1.2, 1.1], [-1.2, 1.1], [1.8, 0], [-2.4, -0.2]]) {   // (the hut's corners, its flag, its light panel)
+      const x = T.px[i] + T.tx[i] * a + T.nx[i] * side * (o + b), z = T.pz[i] + T.tz[i] * a + T.nz[i] * side * (o + b), q = near(x, z); let c = 1e9; for (const s of seg) c = Math.min(c, far(x, z, s));
+      for (const w of ways) road = Math.min(road, far(x, z, w) - w[4]);
+      for (const [wx, wz] of wet) pond = Math.min(pond, Math.hypot(Math.max(wx - x, 0, x - wx - def.sk.pond.cell), Math.max(wz - z, 0, z - wz - def.sk.pond.cell)));
+      gap = Math.min(gap, Math.abs(q.lat) > (q.lat > 0 ? T.br : T.bl)[q.i] ? c : -c); } }
+  const only = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && /\b(postMv: \{ \d|gantryPit: true)/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
+  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall; the switches Zandvoort\'s only', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
