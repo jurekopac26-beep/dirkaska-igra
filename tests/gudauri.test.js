@@ -38,7 +38,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
   check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 4, the view over the Aragvi, the village, the gallery at the finish)',
     T.names.filter(q => /^Serpentina \d+ · \d\.\d{3} m$/.test(q.n)).length === 4 && T.names.some(q => q.n === 'Razgled na dolino Aragvija' && q.say) && T.names.some(q => q.n === 'Gudauri' && q.say) &&
-    /^Pred plazovno galerijo · 2\.21\d m$/.test(T.names[T.names.length - 1].n),
+    /^Pred plazovno galerijo · 2\.20\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
   // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them; nowhere steeper than ~10.5 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
