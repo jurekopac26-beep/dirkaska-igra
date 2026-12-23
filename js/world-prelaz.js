@@ -703,6 +703,11 @@
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+    // L.vergeSoft: where a bend is tighter than its verge is wide the barrier's line loops over itself: the samples whose barrier point lies on the verge
+    // of the road a little before or after (at about its height or under it). Their rail, wall and ditch would stand in the grass inside the bend: not drawn
+    const zanka = L.vergeSoft ? [-1, 1].map(side => { const bar = side > 0 ? T.br : T.bl, a = new Uint8Array(N); for (let i = 0; i < N; i++) { const o = side * (bar[i] + 0.12), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+      for (let m = Math.max(0, i - 40); m <= Math.min(N - 1, i + 40) && !a[i]; m++) { const dx = x - T.px[m], dz = z - T.pz[m], q = (dx * T.nx[m] + dz * T.nz[m]) * side; if (q > 0 && q < bar[m] - 0.35 && Math.abs(dx * T.tx[m] + dz * T.tz[m]) < T.ds * 0.6 && T.hy[m] - T.hy[i] > -1.5) a[i] = 1; } }
+      for (let i = 1, l = -9; i < N; i++) if (a[i]) { if (i - l > 1 && i - l < 6) a.fill(1, l, i); l = i; } return a; }) : null;
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
@@ -727,7 +732,7 @@
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (kn[si][i] && k === 0) { const q = 0.92 + 0.1 * rpHash(i >> 1, 45 + si); return [0.6 * q, 0.58 * q, 0.54 * q]; }   // (the bridge's paved verge)
-          const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
+          const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 2 || k === 1 && !L.vergeSoft)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
           if (k === 4) return plGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return plCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar), 0).slice(); })); } return a; });
       // the retaining walls (between the legs and wherever the ground drops away under the barrier): one mesh of masonry for the whole road, the
@@ -758,12 +763,13 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+            const zk = zanka && zanka[si][i] && zanka[si][j];
+            for (let k = 0; k < 4; k++) { if (zk && k > 1) break; const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
-              if (L.embank && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
+              if ((L.embank || L.vergeSoft) && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep; L.vergeSoft, Trebević: that alone, and the grass right up to a wall's coping)
             const bi = bk[si][i], bj = bk[si][j];
-            if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
+            if ((bi || bj) && !zk) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
             if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
               const bOf = (b, k, ob) => { if (b) return b.bank || [b.p[1], b.p[1]]; const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42, d = o - ob.p[0][0]; return [[ob.bank[0][0] + d, ob.bank[0][1]], [ob.bank[1][0] + d, ob.bank[1][1]]]; };
               // three rows down the bank (its top, a ledge of rock or a clump of scrub a little out from the straight line, its toe), in patches
@@ -1047,7 +1053,7 @@
           continue;
         }
         for (let i = 0; i < N - 1; i++) {
-          if (!(nd[i] && nd[i + 1])) continue; const g = scen.get(T.px[i], T.pz[i]);   // W-beam: a front and a back face, a steel post every 4 m
+          if (!(nd[i] && nd[i + 1])) continue; if (zanka && (zanka[side > 0 ? 1 : 0][i] || zanka[side > 0 ? 1 : 0][i + 1])) continue; const g = scen.get(T.px[i], T.pz[i]);   // W-beam: a front and a back face, a steel post every 4 m
           const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
           if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }
