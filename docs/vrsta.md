@@ -40,6 +40,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2115, #2116, #2117, #2118, #2119, #2120, #2121, #2122, #2124, #2129, #2132, #2133, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156 | Ready 1, osnutkov 19 (22. 12.). |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2123, #2126, #2127, #2128, #2130, #2131, #2137, #2141, #2143, #2144, #2145, #2149 | Ready 1, osnutkov 11 (22. 12.). |
 | Sosnová: podvojene table razdalj 300/200/100 (popis #1627) | jure.kopac26 | `popravek/skupne-table-2312` | #2154 | Osnutek (23. 12.): čaka pregled in golden. |
+| Sepang, Buriram, Pembrey, Río Hondo: podvojene table razdalj (po #2154) | jure.kopac26 | `popravek/table-enkrat-jure-2312` | (v pripravi) | Osnutek (23. 12.): čaka #2154, pregled in golden. |
 | Kildare, Irska: odgovori 23. 12. in drugi krog po popisu (vsebuje #1433) | partyslo | `dodelava/kildare-odgovori` | #2125 | Osnutek (23. 12.): v popravku po pregledu. |
 | Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
