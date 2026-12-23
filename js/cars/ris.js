@@ -68,7 +68,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/barve.js) the paint, the stripes and the stickers (bonnet, roof, the sides beside the start number), the sun strip, the filler
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.29, 0.47], x: [[-2.14, -1.83], [-1.0, 0.15], [0.96, 2.2]] },
-      nalepke: { lift: 0.0045, num: [-1.15, -0.75, 0.465, 0.775], side: [[-0.29, 0.62], [1.76, 1.96], [-2.05, -1.84]], y: [0.46, 0.67], hood: { x: [1.1, 1.69], z: [0.31, 0.6] }, roof: { x: [-0.98, 0.1] } },
+      nalepke: { lift: 0.0045, num: [-0.8, -0.4, 0.465, 0.775], side: [[-0.29, 0.62], [1.76, 1.96], [-2.05, -1.84]], y: [0.46, 0.67], hood: { x: [1.1, 1.69], z: [0.31, 0.6] }, roof: { x: [-0.98, 0.1] } },
       soncni_pas: { x: [0.2, 0.32] }, zamasek: { x: -1.3, y: 0.86, z: 0.976, r: 0.04 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (js/deli/skriti.js) the air filter and the turbo before the engine, the battery at the bulkhead, the chip on the cam cover, the springs at the wheels
@@ -115,7 +115,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         DC.side([[-1.75, 0.36], [-0.2, 0.36], [0.5, 0.86], [-1.75, 0.86]], B, null, 0.008);
         DC.side([[-0.2, 0.36], [-0.08, 0.36], [0.62, 0.86], [0.5, 0.86]], WH, null, 0.009);
         for (const sd of [-1, 1]) {
-          K.number(-0.95, 0.62, sd * 0.97, 0.3, { dir: sd < 0 ? '-z' : 'z' });
+          K.number(-0.6, 0.62, sd * 0.995, 0.3, { dir: sd < 0 ? '-z' : 'z' });
         }
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.62, 0.82, sd * 0.975, 0.13, 0.025, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (the garage's doors with their own handles: mounts.vrata)
         // the roof scoop (the air for the turbo; the garage's scoop or its roof in its place: mounts.stresna_zajemalka, streha), the bonnet's
