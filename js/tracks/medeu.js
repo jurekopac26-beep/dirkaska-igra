@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xbfcfe0, sun: 0xfff2dc, sunI: 1.22, sky: 0xa8c6ee, gnd: 0x44523a, hemiI: 0.6, tint: [1.0, 1.0, 0.98], sat: 1.07, sunOff: [-88, 82, 44], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Medeu: a clear late-summer afternoon in the Trans-Ili Alatau, the sun from the west-south-west over the spruce slopes
     say: 'Medeu',
+    cloudTh: 0.16,   // (a cloud over the gorge darkens a little less than the default 0.2: the clear dry air of the Trans-Ili Alatau)
     zivali: { a: ['horse', 'horseG', 'roe', 'ibex', 'fox', 'magpie'], t: ['picnic', 'signPost', 'logPile', 'fallenTree'], open: true },   // (the horses of the herders on the meadows, roe deer, ibex up on the crags)
     id: 'medeu', name: 'Medeu, Kazahstan', theme: 'medeu', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Bâlea's
@@ -42,11 +43,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Medeu · 1.682 m", "d": 221.0, "say": ["Past the great open-air ice rink of Medeu, its stands right by the road!", "The rink of Medeu on the left, and the climb begins!"]},
+      {"n": "Gobe", "d": 355.0, "say": ["Past the mushroom shelters on the slope!", "The little mushroom roofs by the road, and up we go!"]},
       {"n": "Serpentina 1 · 1.736 m", "d": 836.0, "say": ["Hairpin one, and up through the spruce forest!", "Into the first hairpin, the dam is high above you!"]},
+      {"n": "Narodni park Ile-Alatau", "d": 1539.0, "say": ["Into the national park of the Ile-Alatau!", "The national park begins here, spruce all the way up!"]},
       {"n": "Razgledišče · 1.871 m", "d": 2176.0, "say": ["Past the viewpoint, the whole valley falling away to the city!", "The viewing shelters on the left, nearly up to the dam!"]},
+      {"n": "Čelo jezu · 1.889 m", "d": 2330.0, "say": ["Across the face of the dam, its crest just above on the right!", "Up the dam's face, the parapet on the skyline above you!"]},
       {"n": "Serpentina 2 · 1.898 m", "d": 2453.0, "say": ["Hairpin two, and up onto the dam!", "The last hairpin, onto the crest of the dam!"]},
       {"n": "Jez Medeu", "d": 2650.0, "say": ["Along the crest of the Medeu dam, the valley a long way down on the right!", "On top of the dam! The gondola passes right overhead!"]},
+      {"n": "Pod gondolo", "d": 2779.0, "say": ["Under the gondola, its cabins swinging high over the road!", "The gondola cable right overhead, off the end of the dam!"]},
+      {"n": "Prelivi jezu", "d": 3039.0, "say": ["Past the spillways of the dam, the concrete chutes for the mudflows!", "The dam's spillways on the right, built to take a mudflow!"]},
       {"n": "Za jezom · 1.896 m", "d": 3300.0, "say": ["Over the dam and down into the basin behind it!", "Down behind the dam, the gorge ahead!"]},
+      {"n": "Potok Tasbulak", "d": 3619.0, "say": ["Over the Tasbulak stream!", "The Tasbulak runs down to the road, the gorge narrows!"]},
+      {"n": "Brv Žumbakžol", "d": 4249.0, "say": ["The wooden boardwalk along the river, just below the road!", "Past the boardwalk by the river, Gorelnik is next!"]},
       {"n": "Soteska Gorelnik", "d": 4536.0, "say": ["The Gorelnik gorge opens on the right!", "Past the gorge of Gorelnik, the river roaring below!"]},
       {"n": "Most čez Kiši Almati", "d": 4756.0, "say": ["Over the bridge across the Kishi Almaty!", "Across the river, and the last climb up the gorge!"]},
       {"n": "Soteska Kiši Almati · 1.966 m", "d": 4990.0, "say": ["Up the gorge of the Kishi Almaty to the line!", "The line in the gorge, nearly two thousand metres up!"]},
