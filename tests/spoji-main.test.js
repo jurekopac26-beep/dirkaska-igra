@@ -8,7 +8,8 @@
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
 // docs/zasluge after the merge, an older branch's README »Zasluge« line moved into docs/zasluge, and the frozen tracks' block of README
 // »Zasluge« kept (merged three-way) when README.md conflicts, and put back when one side has lost it and README.md does not conflict
-// (only a warning when that side also deleted tracks).
+// (only a warning when that side also deleted tracks). A .md where both sides added sections, tables, rows, lists or code at the same
+// place keeps its separator rows, blank lines and order, and a table or section both added is there once.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -357,6 +358,44 @@ try {
   r = tool('hbrez');
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   assert.strictEqual(git('rev-parse', 'HEAD'), git('rev-parse', 'hbrez'));
+
+  // 4l. .md files where both sides added lines at the same place: the structure stays (separator rows, blank lines, each side's order),
+  // what both added is there once, a table or section both have is not doubled. [name, base, ours, theirs, merged]
+  const T = (h, ...rows) => `| ${h} | b |\n|---|---|\n` + rows.map(x => `| ${x} | x |\n`).join('');
+  const MD = [
+    ['odseka', '# N\n\nuvod\n', `# N\n\nuvod\n\n## V\n\nbesedilo v\n\n${T('c', 3)}`, `# N\n\nuvod\n\n## M\n\nbesedilo m\n\n${T('a', 1)}`,
+      `# N\n\nuvod\n\n## V\n\nbesedilo v\n\n${T('c', 3)}\n## M\n\nbesedilo m\n\n${T('a', 1)}`],
+    ['vmes', '# N\n\nuvod\n\n## Konec\n\nz\n', `# N\n\nuvod\n\n## V\n\n${T('a', 3)}\n## Konec\n\nz\n`, `# N\n\nuvod\n\n## M\n\n${T('a', 1)}\n## Konec\n\nz\n`,
+      `# N\n\nuvod\n\n## V\n\n${T('a', 3)}\n## M\n\n${T('a', 1)}\n## Konec\n\nz\n`],   // (the same header in two sections: two tables)
+    ['vrstici', `# N\n\n${T('a', 1)}\nkonec\n`, `# N\n\n${T('a', 1, 2)}\nkonec\n`, `# N\n\n${T('a', 1, 3)}\nkonec\n`, `# N\n\n${T('a', 1, 2, 3)}\nkonec\n`],
+    ['ista-tabela', '# N\n\nuvod\n', `# N\n\nuvod\n\n## T\n\n${T('a', 1, 2)}`, `# N\n\nuvod\n\n## T\n\n${T('a', 1, 3)}`, `# N\n\nuvod\n\n## T\n\n${T('a', 1, 2, 3)}`],
+    ['nova-tabela', '# N\n\nuvod\n', `# N\n\nuvod\n\n${T('a', 2)}`, `# N\n\nuvod\n\n${T('a', 3)}`, `# N\n\nuvod\n\n${T('a', 2, 3)}`],
+    ['druga-tabela', '# N\n\nuvod\n', `# N\n\nuvod\n\n${T('a', 2)}`, `# N\n\nuvod\n\n${T('c', 3)}`, `# N\n\nuvod\n\n${T('a', 2)}\n${T('c', 3)}`],
+    ['vrstica-in-odsek', `# N\n\n${T('a', 1)}`, `# N\n\n${T('a', 1, 2)}\n## V\n\nv\n`, `# N\n\n${T('a', 1, 3)}`, `# N\n\n${T('a', 1, 2, 3)}\n## V\n\nv\n`],
+    ['odsek-in-vrstica', `# N\n\n${T('a', 1)}`, `# N\n\n${T('a', 1)}\n## V\n\nv\n`, `# N\n\n${T('a', 1, 3)}`, `# N\n\n${T('a', 1, 3)}\n## V\n\nv\n`],
+    ['odstavki', '# N\n\nuvod\n', '# N\n\nuvod\n\nv1\n\nskupno\n\nv2\n', '# N\n\nuvod\n\nm1\n\nskupno\n\nm2\n', '# N\n\nuvod\n\nv1\n\nm1\n\nskupno\n\nv2\n\nm2\n'],
+    ['prazna-osnova', '# N\n\nstaro\n\n## Konec\n', '# N\n\n## V\n\nv\n\nv2\n\n## Konec\n', '# N\n\n## M\n\nm\n\nm2\n\n## Konec\n', null],
+    ['seznam', '# N\n\n- a\n', '# N\n\n- a\n- v\n  - v1\n- s\n', '# N\n\n- a\n- m\n  - m1\n- s\n', '# N\n\n- a\n- v\n  - v1\n- m\n  - m1\n- s\n'],
+    ['uvoda', '# N\n\nuvod\n', '# N\n\nuvod\n\nV:\n\n- 1\n- 2\n', '# N\n\nuvod\n\nM:\n\n- 1\n- 3\n', '# N\n\nuvod\n\nV:\n\n- 1\n- 2\n\nM:\n\n- 1\n- 3\n'],
+    ['koda', '# N\n\nuvod\n', '# N\n\nuvod\n\n```\n# v\n\nend\n```\n', '# N\n\nuvod\n\n```\n# m\n\nend\n```\n', '# N\n\nuvod\n\n```\n# v\n\nend\n```\n\n```\n# m\n\nend\n```\n'],
+    ['v-kodi', '```\nx\n```\n', '```\nx\nif v\n  a\nend\n```\n', '```\nx\nif m\n  a\nend\n```\n', '```\nx\nif v\n  a\nend\nif m\n  a\nend\n```\n'],
+    ['pododsek', '## A\n\na\n', '## A\n\na\n\n## B\n\nb\n', '## A\n\na\n\n### A1\n\na1\n', '## A\n\na\n\n### A1\n\na1\n\n## B\n\nb\n'],
+  ];
+  git('checkout', '-q', '-f', '-b', 'm0', 'main');
+  for (const [n, b] of MD) write(`docs/md/${n}.md`, b);
+  commit('m0', '--strip');
+  for (const [name, k] of [['mv', 2], ['mm', 3]]) {
+    git('checkout', '-q', '-b', name, 'm0');
+    for (const c of MD) write(`docs/md/${c[0]}.md`, c[k]);
+    commit(name, '--strip');
+  }
+  git('checkout', '-q', 'mv');
+  r = tool('mm');
+  const left = MD.filter(c => c[4] === null).map(c => `docs/md/${c[0]}.md`);
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), left, r.stdout);   // (the same line taken out for different ones: a real conflict)
+  for (const [n, , , , want] of MD) if (want !== null) assert.strictEqual(read(`docs/md/${n}.md`), want, n);
+  git('merge', '--abort');
 
   // 5. a fast-forward: main's commits stay as they are
   git('checkout', '-q', 'ff');
