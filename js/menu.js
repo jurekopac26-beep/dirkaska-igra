@@ -576,7 +576,7 @@
   const runDur = (id) => { const F = RT[id].fly; return F ? F.frames.length / F.fps : runGo(RT[id].len); };
   // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
   // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
-  function runFresh(id) { run.id = id; runSet(0, true); }
+  function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
     const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
@@ -617,6 +617,7 @@
     if (!box || !t || !kind(box)) { run.id = ''; runSet(0, false); return; }   // (a model of the land, or the corner's camera 3: nothing runs on it)
     prev = prev.filter(b => kind(b) && (b.dataset.route || b.dataset.map) === t.id);   // (this track's views)
     if (entering || run.id !== t.id || !prev.length) { runFresh(t.id); return; }
+    run.fresh = false;
     const pend = prev.find(b => b.classList.contains('pend')), cur = prev.filter(b => b !== pend).pop();
     if (pend && key(pend) === key(box)) { box.replaceWith(pend); if (cur) { cur.classList.add('away'); pend.before(cur); } return; }   // (asked for again while still on its way)
     if (cur && key(cur) === key(box)) { box.replaceWith(cur); cur.classList.remove('away'); return; }   // the same view: kept as it is
@@ -680,13 +681,15 @@
   // the flyovers of the two neighbours (left and right, no more) loading while the camera 2 shows: the next track's video then plays at once
   // (flyLabels puts the loaded one in the stage's place); not on a connection that asks to save data
   const PRE = new Map();   // (track → its video loading, not in the page)
-  function flyPreload() {
+  // the stage's own video first: the neighbours start only once it plays (own: it does), so on a phone's slow connection they do not take
+  // its share; one that is loading already goes on
+  function flyPreload(own) {
     const L = TRACKS(), n = L.length, want = [], C = navigator.connection;
     if (screen === 'track' && cam === 2 && n > 1 && !(C && C.saveData)) for (const k of [1, -1]) {
       const u = L[((trackIdx + k) % n + n) % n]; if (u && RT[u.id] && RT[u.id].fly && want.indexOf(u.id) < 0) want.push(u.id);
     }
     for (const [id, v] of PRE) if (want.indexOf(id) < 0) { PRE.delete(id); v.removeAttribute('src'); try { v.load(); } catch (_) { /* nothing to stop */ } }
-    for (const id of want) if (!PRE.has(id)) {
+    if (own) for (const id of want) if (!PRE.has(id)) {
       const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
       for (const a of ['muted', 'loop', 'playsinline']) v.setAttribute(a, '');
       v.setAttribute('preload', 'auto'); v.src = flySrc({ id }); PRE.set(id, v);
@@ -697,7 +700,7 @@
     const box = $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.route), v0 = box && $('video', box);
     // (the neighbour's video loaded beforehand takes the new one's place, as it is: the same file, its poster)
     if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.route); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
-    flyPreload();
+    flyPreload(!!(box && $('video', box).__live));
     if (!box) return;
     const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
@@ -710,6 +713,10 @@
       // (a video the stage has dropped meanwhile, or one a race or another screen stopped while it loaded, stays paused; under the quick list
       // or the Earth it waits for the screen to wake)
       const play = () => { if (!v.isConnected || v.__stop) return; if (rested) { v.__due = 1; return; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+      // (a new run: played at once from its first frame, without waiting for its data: a phone that loads only a video's head until it is
+      // played would otherwise wait for good, and a seek into what is not loaded yet starts the loading again. The run's clock waits with it)
+      const fresh = !!run.fresh && run.id === id;
+      if (fresh) runSet(0, false);
       const start = () => {
         if (!v.isConnected) return;
         const s = Math.max(0, runNow()) % runDur(id);
@@ -721,12 +728,21 @@
       // (the run went on by the clock while the video loaded: playing at last, the video is set once to the run's moment, then is its clock)
       v.addEventListener('playing', () => {
         if (!v.isConnected) { v.pause(); return; }
-        if (!v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
-        v.__live = 1; reveal(box);
+        if (!fresh && !v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
+        v.__live = 1; reveal(box); flyPreload(true);
       });
       const fail = () => { if (!v.__live && box.classList.contains('pend')) reveal(box); };   // (no video, or none yet: its poster after all)
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
-      if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
+      // (a play the browser refused or broke off, a seek that never ended: tried again until it plays; an error of the file: loaded once more)
+      let tries = 0, again = false;
+      const kick = setInterval(() => {
+        if (!v.isConnected || v.__stop || v.__live || ++tries > 40) { clearInterval(kick); return; }
+        if (rested || document.hidden) return;
+        if (v.error) { if (!again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); } return; }
+        if (v.paused && (fresh || tries > 3)) play();
+      }, 500);
+      if (fresh) { try { if (v.currentTime > 0) v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }
+      else if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
     }
     const ring = !!F.loop && !R.open;
     // over the flyover only the start's grey-white chequered flag, no name, no box and no finish (Matej's choice 6. 12. 2026 on the card meni-chapman-0612)
