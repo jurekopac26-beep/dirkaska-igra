@@ -464,6 +464,10 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
 - **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 
+## balea-realizem
+
+23. 12. 2026, jure.kopac26 (nad #2189, veja `dodelava/balea-odgovori-2312`). **Odločeno 23. 12. 2026:** krpe z ravnim robom ob mostovih **B, popravi**; raztegnjen vzorec na strmih brežinah **B, popravi**; potok **ostane, kot je**. Vožnja enaka. Izvedeno: `docs/proge/balea.md`, »Odgovori 23. 12.«.
+
 ## dodelava-hiva
 
 7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.
