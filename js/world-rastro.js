@@ -506,6 +506,7 @@
 
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
+    out.tableDrogovi = [];
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
       if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
@@ -518,7 +519,11 @@
         const cy = caGround(cx, cz), g = scen.get(cx, cz), fx = T.px[ci] - cx, fz = T.pz[ci] - cz, fl = Math.hypot(fx, fz) || 1, tx = -T.tx[ci] * 0.75 + fx / fl * 0.25, tz = -T.tz[ci] * 0.75 + fz / fl * 0.25, tl = Math.hypot(tx, tz);
         // (behind the 1 m wall the whole board stands above its top: the user's choice rastro-puscice-za-zidom 1, 23. 12. 2026; for the look only)
         const by = zid[out_ > 0 ? 1 : 0][ci] ? Math.max(cy + 0.75, T.hy[ci] + 1.15) : cy + 0.75;
-        box(g, cx, cy - 0.2, cz, 0.08, by - cy + 0.75, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
+        // (where the wall holds the road up, the ground lies 8 to 40 m below: the post starts beside the wall and two steel arms hold it to the wall's outer face)
+        const naZidu = !!zid[out_ > 0 ? 1 : 0][ci] && cy < T.hy[ci] - 1, foot = naZidu ? T.hy[ci] + 0.3 : cy - 0.2, steel = [0.6, 0.61, 0.63];
+        box(g, cx, foot, cz, 0.08, by + 0.55 - foot, 0.08, T.hd[ci], steel);
+        if (naZidu) { const [ax, az] = onSide(sStart + d + o, out_, 0.47); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ci] + h, az, 0.06, 0.06, 0.46, T.hd[ci], steel); }
+        out.tableDrogovi.push({ d: d + o, side: out_, zid: naZidu, drog: +(by + 0.55 - foot).toFixed(2), noga: +(foot - (naZidu ? T.hy[ci] : cy)).toFixed(2), tabla: +(by - T.hy[ci]).toFixed(2) });   // (the tests: the post's length, its foot over the road or the ground)
         bannerQ(cx, by, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
     });
     { const nm = (n) => T.names.find(q => q.n.startsWith(n));
