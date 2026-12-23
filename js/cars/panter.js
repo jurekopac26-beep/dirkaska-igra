@@ -56,7 +56,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // bumper's face over the plate, at the roof's front edge, a pod over the nose
       aero: { xf: 2.131, xr: -2.115, w: 0.6, yf: 0.23, yr: 0.24, sill: [-0.48, 0.86], ws: 0.78, ys: 0.17, lipF: [1.99, 0.14, 0.16, 0.09, 1.38], exh: [-0.42, 0.045] },
       hauba: { x0: 0.75, x1: 1.98, w: 0.34, rel: true, cells: 3 },
-      zmigavci: { front: { x: 2.131, y: 0.385, z: 0.47, w: 0.17, h: 0.06, part: 'bumperF' }, side: { x: 0.78, y: 0.55, z: 0.8, parts: ['fenderL', 'fenderR'] },
+      zmigavci: { front: { x: 2.131, y: 0.385, z: 0.47, w: 0.17, h: 0.06, part: 'bumperF' }, side: { x: 0.78, y: 0.55, z: 0.8, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.116, y: 0.39, z: 0.45, part: 'bumperR' }, mirror: { x: 0.5955, y: 0.87, z: 0.87, w: 0.1, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.126, 0.34, 0.305], nose: [2.04, 0.66], intake: [2.131, 0.4, 0.95, 0.05], roof: [0.04, 0.6], pod: [2.085, 0.51, 0.75, 0.58], foot: 0.51, part: 'bumperF' },
 
