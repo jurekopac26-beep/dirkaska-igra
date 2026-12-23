@@ -211,10 +211,10 @@
  },
  "ella": {
   "calls": 178,
-  "maxCalls": 218,
-  "kverts": 432,
-  "maxKverts": 591,
-  "jsMs": 1.74
+  "maxCalls": 219,
+  "kverts": 423,
+  "maxKverts": 573,
+  "jsMs": 1.43
  },
  "llogara": {
   "calls": 178,
@@ -329,18 +329,18 @@
   "jsMs": 1.08
  },
  "mombasa": {
-  "calls": 155,
+  "calls": 156,
   "maxCalls": 236,
-  "kverts": 326,
-  "maxKverts": 402,
+  "kverts": 352,
+  "maxKverts": 419,
   "jsMs": 0.69
  },
  "isalo": {
-  "calls": 127,
+  "calls": 126,
   "maxCalls": 142,
-  "kverts": 423,
-  "maxKverts": 508,
-  "jsMs": 0.68
+  "kverts": 409,
+  "maxKverts": 480,
+  "jsMs": 0.87
  },
  "portobelo": {
   "calls": 125,
