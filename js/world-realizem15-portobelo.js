@@ -6,7 +6,8 @@
 //     the ground, with a goal frame at each end;
 //   - the two squares (ways 668708897 and 668708898: place=square), paved slabs: the one beside the pitch and the one toward the bay, left of
 //     the road;
-//   - the four streams that cross the road (waterway=stream; ways 1348398295 and 1348398312 · 1348398305 · 604025447 · 604027997), their open
+//   - the six streams that cross the road (waterway=stream; ways 1348398295 and 1348398312 · 1348398305 · 604025447 · 604027997 · (23. 12.)
+//     1348398308 and 1348398316 at 2605 m of the race · 1554289311 and 1554289312 some 80 m past the finish), their open
 //     stretches from 0.8 m behind the barriers to 60 m from the road: a narrow ribbon of water between two low banks, on the ground as it is;
 //   - (21. 12.) the car park on the bay's side of the first bend (way 668843829: amenity=parking, parking=surface), of dirt as the service road
 //     through it (way 668843826: surface=dirt); the concrete steps to the view point as far as the fort's wall (way 113896860:
@@ -17,7 +18,7 @@
 //   or in a stream's bed any more, and no house of its own in the park (way 1396647624: leisure=park) or over a stream. The buildings that
 //   OpenStreetMap maps are not touched.
 // Not drawn again (the world has them): the buildings, the fort, the coast and the sea, the trees by the land cover, the road's two bridges, the pier.
-// Not drawn at all, said in the pull request: the culverts and the two short stretches of stream beside them (ways 1348398314, 1348398320:
+// Not drawn at all, said in the pull request: the culverts (also ways 1348398317, 1554289313) and the two short stretches of stream beside them (ways 1348398314, 1348398320:
 //   inside the barrier line or within 4 m of it), the old stone bridge and its cobbled approaches, the park's two benches and the
 //   information board (all inside the barrier line or at it), the cobbled bridge of the street by the bay (way 670927184: behind a house, at the
 //   game's shore), the fitness station (no equipment mapped), the volleyball pitch's surface (none
@@ -46,7 +47,12 @@
     [[1874.02, -608.75], [1871.84, -623.06], [1869.43, -631.11], [1865.92, -637.98], [1861.30, -649.44], [1854.40, -657.45], [1852.29, -665.54], [1851.07, -671.54], [1844.63, -683.18],
       [1840.23, -723.75], [1835.54, -747.29], [1832.61, -764.50]],                                    // way 604025447 (the third, under the road's first bridge)
     [[2099.81, -565.55], [2098.74, -570.89], [2095.16, -579.29], [2090.28, -586.94], [2087.46, -591.77], [2084.64, -597.89], [2084.39, -602.97], [2086.44, -608.58], [2084.43, -615.56],
-      [2085.74, -619.66], [2083.01, -626.94], [2087.45, -650.63], [2087.09, -670.82], [2090.05, -679.99], [2089.24, -698.72]]   // way 604027997 (the fourth, under the second bridge)
+      [2085.74, -619.66], [2083.01, -626.94], [2087.45, -650.63], [2087.09, -670.82], [2090.05, -679.99], [2089.24, -698.72]],  // way 604027997 (the fourth, under the second bridge)
+    [[2438.15, -625.36], [2435.99, -687.15]],                      // way 1348398308 (the fifth, above the road; under it the culvert, way 1348398317)
+    [[2435.71, -695.13], [2434.70, -723.99], [2450.39, -741.79], [2453.45, -757.03]],                 // way 1348398316 (the same, below the road)
+    [[3599.68, -461.26], [3601.36, -462.34], [3629.42, -492.30], [3636.54, -511.06]],                 // way 1554289311 (the sixth, past the finish, above the road; culvert: way 1554289313)
+    [[3639.44, -518.68], [3644.78, -532.74], [3663.10, -542.65], [3664.31, -557.35], [3646.15, -564.90], [3638.38, -572.28], [3637.70, -586.35], [3631.63, -594.77],
+      [3632.00, -599.02]]                                           // way 1554289312 (the same, below the road)
   ];
   const CARPARK = [[148.8, -182.2], [160.2, -192.9], [173.6, -201.5], [187.1, -207.7], [200.8, -212.1], [211.3, -210.6], [218.0, -204.9], [220.4, -198.8], [217.5, -193.6], [198.8, -178.6],
     [187.0, -167.3], [178.4, -161.1], [172.4, -158.2], [166.2, -158.0], [159.9, -161.3], [153.7, -164.1], [149.7, -169.1], [148.1, -175.4]];   // way 668843829

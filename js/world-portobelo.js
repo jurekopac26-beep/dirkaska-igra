@@ -123,7 +123,9 @@
       // the low land the height model puts at 0-0.6 m, OSM's shore says it is land: the middle of the old town, and the meadows, the wetland and the
       // mangroves east of the bay (the side of OSM's line; where it is too far to be found, land)
       if (jedro(x, z) && bd < 1e8 || vzhod(x, z)) return bd > 1e8 ? -200 : bd * bs;
-      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights)
+      // (away from the line its side by the heights; but up to 90 m out on the line's sea side it is the sea whatever the heights say: the height
+      // model has bumps of 0.6-3 m some 25-45 m off the shore that OSM has no islet for, and they stood in the bay as green islets)
+      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6 || (bs > 0 && bd <= 90); return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }
       return bd * bs; };
     P.pad = (x, z, h) => {
       const sd = seaD(x, z);

@@ -29,7 +29,7 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Stavbe ob cesti:** 203 obrisi OSM do 60 m; nizke pisane hiše z valovito pločevino, v središču zidane kolonialne stavbe.
 - **Zanimivosti do 60 m (OSM, odmik od ceste, L = zaliv, D = pobočje, metri dirke):**
   - trdnjava Santiago de la Gloria (w670927188, leto 1630), D, 42–56 m, ~1630 m (že modelirana);
-  - spodnja baterija ob vodi (`city_wall`), L, ~1450–1510 m (že kot zid);
+  - spodnja baterija (`city_wall`, w945302751 in w945302752), D, ~1580–1650 m dirke, 7–18 m od osi (že kot zid; popravljeno 23. 12.: prej zapisano »L, ~1450–1510 m«, to so bile koordinate x, ne metri dirke);
   - pomol (w670927178), L, 50 m, ~1550 m; razgledišče, D, 59 m, ~1630 m;
   - kraljeva carinarnica (w670927177, dve nadstropji, tloris 58 × 36 m; zgrajena 1630–34 kot hiša za kraljevo zlato), L, 41–55 m, ~1910 m;
   - osrednji trg in park, 22–24 m, ~1920 m;
@@ -65,6 +65,30 @@ Izbire uporabnika s strani Odločitve (hiše 3, jasa 2, ograja 3) in odločitev 
 - **Odprto (ni v dovoljenih datotekah ali zahteva novo izbiro videza):** potok pri ~2605 m (w1348398308 desno, w1348398316 levo, prepust w1348398317) manjka v `js/world-realizem15-portobelo.js`; napis »STOP« na stranskih cestah bi bil v Panami »ALTO« (`js/world-cesta.js`, skupna koda); 30 dodatnih hiš, ki jih v OSM ni; pločniki; zakopani kosi okolice.
 - **Ročno urejeno:** `js/tracks/portobelo.js` ima `walls` in napoved vpisana ročno (enako kot v `tools/portobelo/build.py`), ker vnovična izdelava z `build.py track` odstrani blok `stranske` (stranske ceste doda `tools/cesta/izvoz.py`).
 - **Viri:** nespremenjeni (© OpenStreetMap contributors, ODbL 1.0; Copernicus DEM GLO-30; ESA WorldCover 2021, CC BY 4.0; Meta / WRI Canopy Height, CC BY 4.0); novega vira ni.
+
+## Druga faza (23. 12., bližje resničnosti)
+
+Vožnja cele proge v pogledu za avtom (40 slik, vsakih 100 m) in primerjava s svežim prenosom OSM (23. 12. 2026) ter višinami. Slike so na veji `slike/portobelo-faza-2` (`docs/slike/portobelo-faza-2/`).
+
+**Popravljeno (dokazano z virom ali očitna napaka):**
+- **Zeleni otočki v zalivu** (očitna napaka; `otoki-prej-potem.webp`): 5 otočkov 25–47 m od obale, ki jih v OSM ni (obala w862898929): pri ~800 m (144 in 72 m²), ~1100 m (675 m², videti kot zelen pas v morju), ~1200 m (81 m²) in pri startu (63 m²), visoki do 3 m. Vzrok: dlje kot 25 m od obalne črte je o morju odločal samo višinski model, ta pa ima tam grbine nad 0,6 m. Zdaj je do 90 m na morski strani obale OSM vedno morje (`seaD` v `js/world-portobelo.js`). Meritev na mreži 3 m (±200 m od ceste): 115 celic kopno → morje, vse na teh petih mestih; nobene morje → kopno.
+- **Potok pri ~2605 m** (`potok-2600-prej-potem.webp`): w1348398308 (desno) in w1348398316 (levo), pod cesto prepust w1348398317. **Potok ~80 m za ciljem** (~3966 m): w1554289311 (desno), w1554289312 (levo), prepust w1554289313. Oba narisana kot drugi štirje (`STREAMS` v `js/world-realizem15-portobelo.js`: struga za ograjo, brez dreves in lastnih hiš v njej). Zaradi struge odpade 9 dreves in ena dodatna hiša (2609 m levo, 47 m od osi); dodatnih hiš je zdaj 29.
+- **Popis:** lega `city_wall` zgoraj popravljena (desno, 1580–1650 m).
+
+**Pregled po odsekih (kar ni popravljeno):**
+- **−120–700 m:** gozd desno (OSM `natural=wood` w1134601715 do ~3020 m), obala levo: ujema se. **12 zakopanih kosov** (−82…−44 m in 274–322 m levo, do 1,8 m pod tlemi) v tej fazi niso raziskani (verjetno skupno obcestje, `js/world-chase-bt43.js` in `js/world-chase-bt23.js`); na slikah vožnje se ne vidijo, ostane odprto.
+- **1400–1650 m:** trdnjava, jasa, pomol: po odgovorih uporabnika, nespremenjeno.
+- **1760–2040 m, pločniki:** v OSM cesta proge nima oznake pločnika; oznake so na stranskih ulicah: w338713002 (1760–1790 m L, beton), w1437021093 (1790–1800 m L), w624771832 (1805–1885 m L, neklesan tlak), w338713122 (~1905 m L), w557131801 (2030–2040 m L). Stranske ceste riše skupna koda (`World.cesta.stranske`, `js/world-cesta.js`), ki pločnikov ne pozna: samo opisano. Ocena »pločniki manjkajo« zgoraj torej velja za stranske ulice, ne za progo.
+- **~2000 m, napis »STOP«** na stranski cesti: v Panami je »ALTO«; napis je v skupni `js/world-cesta.js`: samo opisano (predlog: besedilo napisa po državi proge).
+- **2270–2345 m, zid w744925773:** narisan (`LD.walls`); v svežem OSM ima še en krak (do x 2168,8, z −705,1), ki ga v podatkih proge ni (podatki so generirani z `tools/portobelo/build.py`; ob naslednji izdelavi).
+- **~3000 m, okna hiš** so ob robu slike videti poševna: perspektiva kamere, ni napaka.
+- **3215 m:** vrata n11704491474 (desno, 14 m): OSM ne pove vrste, ne rišemo.
+
+**Vprašanja za uporabnika:**
+1. **Dodatne hiše, ki jih v OSM ni (29; `hise-karta.webp`, `hise-2080.webp`, `hise-2340.webp`).** Stojijo med 1670 in 2725 m, 19–58 m od osi (rdeči okvirji na karti; sivo so hiše OSM), 4 še ob startni ravnini pred startom. Možnosti: **A (priporočeno)** odstrani dodatne hiše tam, kjer je v 30 m vsaj ena hiša OSM (mesto je v OSM dobro vrisano; ostanejo samo tiste na praznih mestih); B odstrani vse; C pusti vse (izbira C z 22. 12.).
+2. **Travnik ali drevesa pri 2640–2770 m desno (`travnik-2700.webp`).** OSM ima tam travnik (w1009016783; enako levo w1009002737 pri 2735–2935 m in w1009015672 pri 2935–3120 m), igra po višinah krošenj riše posamezna drevesa. Možnosti: **A (priporočeno)** pusti (višine krošenj so izmerjene, travnik v OSM je grobo vrisan); B na travnikih OSM dreves ne riši.
+
+**Meritve:** rob trka in krivulja nespremenjena (`js/tracks/portobelo.js` nedotaknjen; zgoščena vrednost `T.px`, `T.pz`, `T.hy`, `T.hd`, `T.bl`, `T.br` in normal prej in potem enaka, 16 624 vrednosti); fizika nedotaknjena. Risanje (telefon 844×390): prej 131 klicev (največ 145) in 346 tisoč oglišč (največ 423 tisoč), potem 131 (največ 143) in 345 tisoč (največ 422 tisoč); meji 300 in 900 tisoč. `npm run test:related`: 33 od 33. **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30; novega vira ni.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
