@@ -441,7 +441,7 @@
   World.ext.kagerod = (scene, tex, opts) => {
     KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
     kgSeason(API.rbLook.kagerod, KGS === 'winter');
-    const out = World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
       // the side roads' strips (def.stranske) are gravel here: the gravel's own picture, not the asphalt's (in winter packed snow: render.js seasonWorld)
       let sm = null;
@@ -452,5 +452,6 @@
       kgFoot(out);
     }
     return out;
+    });
   };
 })();
