@@ -22,10 +22,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Realizem | partyslo | `realizem/*` | #1582, #2101, #2102 | Ready 1, osnutkov 2 (22. 12.). |
 | Realizem | croatiadata | `realizem/*` | #783 | Osnutek (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Grafika | biketraveler | `grafika/*` | #1125, #1529, #1537, #1768, #1784, #1903, #2027 | Ready 2, osnutkov 5 (22. 12.). |
-| Grafika | jure.kopac26 | `grafika/*` | #1930 | Osnutek (22. 12.). |
+| Grafika | jure.kopac26 | `grafika/*` | #1930, #2253, #2254 | Ready 0, osnutkov 3 (22. 12.). |
 | Grafika | partyslo | `grafika/*` | #1511 | Ready (22. 12.). |
 | Pravila, dokumenti, testi in CI | biketraveler | razne | #1386, #1739, #1782 | Ready 0, osnutkov 3 (22. 12.). |
-| Pravila, dokumenti, testi in CI | jure.kopac26 | razne | #1754, #2103, #2105, #2108, #2158 | Ready 1, osnutkov 4 (22. 12.). |
+| Pravila, dokumenti, testi in CI | jure.kopac26 | razne | #1754, #2103, #2108, #2158 | Ready 0, osnutkov 4 (22. 12.). |
 | Pravila, dokumenti, testi in CI | partyslo | razne | #1275, #1779 | Ready 0, osnutkov 2 (22. 12.). |
 | Pravila, dokumenti, testi in CI | ni oznake | razne | #1628 | Ready (22. 12.). |
 | Optimizacija, telefon in gneča | partyslo | razne | #1319, #1422, #1433, #1435, #1877 | Ready 0, osnutkov 5 (22. 12.). |
@@ -37,7 +37,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravki `main` in vožnje | biketraveler | `popravek*/…` | #1394 | Ready (23. 12.). |
 | Popravki `main` in vožnje | jure.kopac26 | `popravek*/…` | #1342, #2064, #2087, #2109, #2113, #2159 | Ready 0, osnutkov 6 (22. 12.). |
 | Popravki `main` in vožnje | partyslo | `popravek*/…` | #2072, #2100, #2107, #2114, #2161, #2164 | Ready 0, osnutkov 6 (22. 12.). |
-| Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2116, #2117, #2118, #2119, #2120, #2121, #2122, #2129, #2132, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156, #2160, #2163, #2194, #2234, #2251 | Ready 1, osnutkov 21 (22. 12.). #2163 vsebuje #2117 in #2190, #2120 vsebuje #2077. |
+| Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2117, #2118, #2119, #2120, #2121, #2122, #2129, #2132, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156, #2160, #2163, #2194, #2234, #2251 | Ready 0, osnutkov 21 (22. 12.). #2163 vsebuje #2117 in #2190, #2120 vsebuje #2077. |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2127, #2130, #2131, #2137, #2143, #2144, #2145, #2149, #2236 | Ready 1, osnutkov 8 (22. 12.). |
 | Druga faza prog po popisu (#1627): bliže resničnosti | jure.kopac26 | `proge/*-realizem-2312` | #2188, #2189, #2190, #2191, #2192, #2193, #2195, #2196, #2197, #2198, #2199, #2200, #2201, #2202, #2204, #2205, #2207, #2220, #2221, #2224, #2226, #2228, #2230, #2233 | Osnutki (23. 12.), vsak po svoji bazni veji. |
 | Podvojene table razdalj 300/200/100 (`tableEnkrat`, popis #1627) | jure.kopac26 | `popravek/skupne-table-2312`, `popravek/table-enkrat-jure-2312` | #2154, #2170 | Osnutka (23. 12.): čakata golden; #2170 po #2154. |
@@ -48,8 +48,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Orodje `spoji-main`: blok zamrznjenih prog v `README.md`, tabele v `.md` | jure.kopac26 | `popravek/orodji-spoj-pravni`, `popravek/spoji-main-union-2312` | #2225, #2249 | Osnutka (23. 12.); #2249 po #2225. |
 | Meni (pregled), čakanje na stanje v testih, svoj tok za živali | jure.kopac26 | `popravek/meni-pregled-2312`, `testi/cakanje-na-stanje-2312`, `popravek/zivali-svoj-tok-2312` | #2243, #2244 | Osnutka (23. 12.); veja za živali še brez PR. |
 | Ponoči: svetlobni krogi tribun in snop žarometov | partyslo | `popravek/svetlobni-krogi`, `popravek/snop-zarometov` | #2245, #2248 | Osnutka (23. 12.). |
-| Popravek `main`: HUDOURNIK 26 po cilju odprtih cest (po #2068) | biketraveler | `popravek/hudournik-cilj-odprte` | #2247 | Ready (23. 12.). |
-| `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312c` | #2241 | Ready (23. 12.). |
+| `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312d` | — | Osnutek (23. 12.). |
 | Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
@@ -69,7 +68,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki: poškodbe vozil v prometu | partyslo | `trki/promet-*` | #1931, #1932, #1933, #1934, #1935 | Ready 0, osnutkov 5 (22. 12.). |
 | Trki C: izboljšave trkov (#1627): ogrodje, podatki o snovi, prikolica, beg, drsenje ob ograji | partyslo | `trki/c0-*`, `c1-*`, `c4-*`, `c5-*`, `c6-*` | #2148, #2151, #2153, #2157, #2171 | Osnutki (23. 12.), veriga nad #2148. |
 | Trki C2: odziv ograje po snovi (jeklo, beton, gume) | partyslo | `trki/c2-snov-odziv` | #2166 | Osnutek (23. 12.) na #2153; čaka pregled in c1. |
-| Trki C3: čelni trk v začetek zidu | partyslo | `trki/c3-celo-zidu` | #2169 | Osnutek (23. 12.); čaka #2153. |
+| Trki C3: čelni trk v začetek zidu | partyslo | `trki/c3-celo-zidu` | #2169, #2252 | Osnutka (23. 12.); čaka #2153. |
 | Trki C7: Realistična v boksih (`KR_PIT`) | partyslo | `trki/c7-boksi` | #2162 | Osnutek (23. 12.); čaka #2151 in odgovor na kartico `trki-c-boksi-2312`. |
 | Trki C10: jedro za delitev udarca po spletu | partyslo | `trki/c10-splet-jedro` | #2155 | Osnutek (23. 12.), v igri še izklopljeno; čaka #2148 in c11. |
 | Trki C11: sporočilo o trku med telefonoma po spletu | partyslo | `trki/c11-splet-sporocilo` | #2167 | Osnutek (23. 12.) na #2155; čaka c10 in kartico `trki-c-splet-2312`. |
@@ -90,7 +89,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Podvozje in pogled od spodaj (en PR na avto) | jure.kopac26 | `podvozje/*` | #1976, #2021, #2074, #2076, #2082 | Ready 0, osnutkov 5 (22. 12.). |
 | Podvozje in pogled od spodaj (en PR na avto) | partyslo | `podvozje/*` | #2031, #2032, #2033, #2038, #2042, #2043 | Ready 0, osnutkov 6 (22. 12.). |
 | Podvozje in pogled od spodaj (en PR na avto) | jure.kopac26, partyslo (dve oznaki, nejasno) | `podvozje/*` | #2011 | Osnutek (22. 12.). |
-| Golden svežnji 22. 12. in zbirni realizem (izvirni PR so do goldna osnutki) | jure.kopac26 | `zbirna/golden-2212-*`, `zbirna/realizem-2212` | #2056, #2058, #2060, #2077 | Osnutki 3; golden gre po vrsti na Združevanju. |
+| Golden svežnji 22. 12. in zbirni realizem (izvirni PR so do goldna osnutki) | jure.kopac26 | `zbirna/golden-2212-*`, `zbirna/realizem-2212` | #2058, #2060, #2077 | Osnutki 3; golden gre po vrsti na Združevanju. |
 | Sveženj P1 (proge): #1661, #1791, #1837, #1840, #1841, #1843, #1849 | biketraveler | `zbirna/svezenj-p1-proge` | #2062 | Osnutek 22. 12.; prevzeto od partyslo; čaka golden in Združevanje; izvirni PR odprti do združitve. |
 | Sveženj P2 (skupna koda): #1647, #1660, #1878 | partyslo | `zbirna/svezenj-p2-skupna-koda` | #2063 | Osnutek 22. 12.; čaka golden; #1660 na `main` pred #1877. |
 | Zamrznjena proga Harju, Finska | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (22. 12.). |
@@ -135,13 +134,13 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 61 | 25 | 36 |
-| jure.kopac26 | 32 | 10 | 22 |
-| partyslo | 126 | 7 | 119 |
+| biketraveler | 60 | 24 | 36 |
+| jure.kopac26 | 28 | 6 | 22 |
+| partyslo | 127 | 7 | 120 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 80 | 1 | 79 |
+| — (brez oznake) | 82 | 1 | 81 |
 
-Skupaj 302 odprtih (44 Ready, 258 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 300 odprtih (39 Ready, 261 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
