@@ -81,6 +81,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       introPolice: ['Welcome to {track}! The police want a word with you, and they are right behind. Get round the lap without getting caught!', 'The police are after you in Hakone! Twenty-seven kilometres of mountain road to lose them!'],
       escaped: ['You made it round! The police will have to wait for another day!', 'Escaped! Over the mountains and away!', 'Down the old Tokaido and gone! The police never stood a chance!'],
     },
+    // the barrier at Sokokura, 7.49-7.56 km right, close to the road's edge as the real guardrail: two legs of the road run 34 m apart there with
+    // the railway's two tracks between them (10 and 14 m from the lower one, OSM), and only so they lie whole behind the barrier
+    walls: [[7494, 7558, 1, 3.5, 24]],
     dem: HK.dem, lc: HK.lc,
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
