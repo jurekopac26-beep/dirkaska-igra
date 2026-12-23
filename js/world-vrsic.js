@@ -423,7 +423,8 @@
   }
   function stubGeo(K) {
     const w = T.w, N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];
-    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yAt = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q));   // (the surface there, as the cars drive on it)
+    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yOn = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q)),   // (the surface there, as the cars drive on it)
+      yAt = !T.def.stubRep ? yOn : (x, z, S, t) => { const y = yOn(x, z, S, t); if (t <= S.L) return y; const g = vrGround(x, z) + 0.15; return Math.abs(y - g) < 0.5 ? y : g; };   // (def.stubRep, Isuna: past its drivable end the lookup can stray to the main road's height; then the ground levelled under it, vrStubH)
     // the corners, and where the mouth crosses the road's edge: from one arc's end to the other's (mouthE), the verge at its surface there and where the barrier is open (mouthV)
     const cor = list.map(S => [stubCorner(S, 0), stubCorner(S, 1)]);
     const mouthE = [new Uint8Array(N), new Uint8Array(N)], mouthV = [new Uint8Array(N), new Uint8Array(N)];
