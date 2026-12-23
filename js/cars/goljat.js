@@ -238,12 +238,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([X, 0.84, -0.74], [X, 0.84, 0.74], 0.08, D, { n: 5, capA: null, capB: null });     // the axle (its ends in the wheels: their inner faces at 0.69)
             K.cyl([X - 0.2, 0.84, 0.12], [X + 0.2, 0.84, 0.12], 0.22, [0.3, 0.3, 0.32], { n: 4 });  // the differential
             for (const sd of [-1, 1]) {
-              bar([X + dir * 0.1, 0.7, sd * 0.42], [X + dir * 0.95, 0.98, sd * 0.48], 0.04);
-              K.inner(() => bar([X + dir * 0.1, 1.02, sd * 0.2], [X + dir * 0.85, 1.12, sd * 0.28], 0.035));   // (the upper link: behind the axle and the tyre from every side)
+              bar([X + dir * 0.04, 0.78, sd * 0.41], [X + dir * 0.95, 1.02, sd * 0.465], 0.04);
+              K.inner(() => bar([X + dir * 0.04, 0.94, sd * 0.2], [X + dir * 0.85, 1.12, sd * 0.28], 0.035));   // (the upper link: behind the axle and the tyre from every side)
             }
           }
           K.box(0.6, 0.93, 0, 0.7, 0.29, 0.4, 0, D);                                             // the gearbox (over the front shaft), the transfer case (both shafts start in it)
-          K.box(-0.02, 0.82, 0.12, 0.34, 0.36, 0.3, 0, D);
+          K.box(0.04, 0.82, 0.12, 0.46, 0.36, 0.3, 0, D);
           bar([0.0, 0.87, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);
           // the shocks: the chrome body from the axle to the top mount, the spring (the stripe colour, rs its radius) where it shows: the
           // front ones' low (0.90..1.28: under the bumper, between the tyres), the rear ones' high (in the bed, standing over its rails)
@@ -259,13 +259,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      shell: nothing of it is drawn or counted while the truck is whole and on its wheels; no paint or dirt on it; the outer shell
         //      stays triangle for triangle). A 4x4 on a tube chassis: the cab's floor sheet, a dark closing panel under the
         //      engine bay; the engine's skid plate between the rails, its lip up to the front cross tube; the fuel cell on two flat cross bars
-        //      behind the cab, under the bed's front; the middle cross tubes and the four-links' upper links (the inner
+        //      behind the cab, under the bed's front; the middle cross tubes (the inner
         //      block's, a hair thicker here: from below they show); a cover on each differential, a brake disc with its caliper on each
         //      pinion (it brakes on the drive line), the brake line along the left rail with a hose to each caliper; a tie rod on each
         //      axle (it steers both). No exhaust under it: the open headers go up through the front fenders.
         //      Visoki: the floor's ribs, the skid plate's slots, the cell's straps, the fuel line along the right rail, the
-        //      shafts' slip joints, the steering rams on the tie rods, the axles' limit straps, the gearbox's pan (196 triangles, Visoki 296; with the
-        //      dearest hidden part of the garage the inner block, with the cab's inside and the engine bay, is 1610, Visoki 1984: within + 300 of the stock 1398 / 1748, look.budget 1400 / 1750) ----
+        //      shafts' slip joints, the steering rams on the tie rods, the axles' limit straps, the gearbox's pan (188 triangles, Visoki 288; with the
+        //      dearest hidden part of the garage the inner block, with the cab's inside and the engine bay, is 1602, Visoki 1976: within + 300 of the stock 1390 / 1740, look.budget 1400 / 1750) ----
         K.part('body', () => {
           const PAN = [0.15, 0.15, 0.16], RIB = [0.21, 0.21, 0.22], ST = [0.5, 0.5, 0.53], LN = [0.6, 0.61, 0.64], RED = [0.72, 0.1, 0.08], YEL = [0.85, 0.68, 0.1], FU = [0.24, 0.34, 0.6];
           const down = (x0, x1, z0, z1, y, col) => K.face([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col);   // (a flat piece facing the road)
@@ -280,11 +280,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const x of [0.82, -0.22]) bar([x, 1.08, -0.5], [x, 1.08, 0.5], 0.053);            // the middle cross tubes
           for (const X of [K.fx, K.rx]) {
             const dir = X > 0 ? -1 : 1, px = X + dir * 0.31;
-            for (const sd of [-1, 1]) { const a = [X + dir * 0.1, 1.02, sd * 0.2]; bar(a, mix(a, [X + dir * 0.85, 1.12, sd * 0.28], 0.9), 0.038); }   // the upper links (their chassis ends behind the tyres)
             K.cyl([X - dir * 0.2, 0.84, 0.12], [X - dir * 0.27, 0.84, 0.12], 0.15, ALU, { n: 5, r2: 0.1, capA: null });   // the differential's cover
             K.cyl([px - 0.012, 0.846, 0.12], [px + 0.012, 0.846, 0.12], 0.15, ST, { n: 5 });       // the pinion brake: its disc, its caliper
             K.box(px, 0.79, -0.02, 0.07, 0.11, 0.08, 0, RED);
-            bar([X - dir * 0.32, 0.8, -0.66], [X - dir * 0.32, 0.8, 0.66], 0.022, ST, 3);          // the tie rod
+            bar([X - dir * 0.32, 0.8, -0.34], [X - dir * 0.32, 0.8, 0.34], 0.022, ST, 3);          // the tie rod: short, its arms slanting out to the axle's ends (clear of the tyres at full lock, 0.6 rad)
+            for (const sd of [-1, 1]) bar([X - dir * 0.32, 0.8, sd * 0.33], [X, 0.84, sd * 0.54], 0.024, ST, 3);
             bar([X + dir * 0.27, 1.038, -0.468], [px, 0.9, -0.05], 0.009, B, 3);                     // the brake hose
           }
           bar([K.fx - 0.27, 1.038, -0.468], [K.rx + 0.27, 1.038, -0.468], 0.009, LN, 3);           // the brake line, under the left rail's inner edge
@@ -387,7 +387,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      and its leads, the headers' primaries out under the side trays to the pipes through the fenders, the radiator (its tanks, cap,
         //      shroud, both hoses, the overflow tank), the firewall's brake servo, its fluid and the washer's bottles, the fuse box, the
         //      battery on the left tray and the crankcase's breather filter on the right one (the garage's battery and filter in their places).
-        //      Cut to the inner block's budget beside the cab's inside and the underside (1398 of 1400, Visoki 1748 of 1750): the leads, the
+        //      Cut to the inner block's budget beside the cab's inside and the underside (1390 of 1400, Visoki 1740 of 1750): the leads, the
         //      lower hose, the oil filter, the fuse box, the brake fluid, the earth cable and the fine lines only on Visoki
         { const o = { inner: true, part: 'body' }, oo = (x) => Object.assign(x, o), od = (d) => Object.assign({ dir: d }, o);
           const IRON = [0.24, 0.26, 0.3], RED = [0.62, 0.1, 0.08], ST = [0.4, 0.41, 0.43], RUB = [0.1, 0.1, 0.11], CORE = [0.42, 0.44, 0.47], FIN = [0.12, 0.12, 0.13], TANK = [0.17, 0.17, 0.17],
