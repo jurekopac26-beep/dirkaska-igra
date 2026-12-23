@@ -758,6 +758,13 @@ try {
       sx.posts === sx.np && sx.posts >= sx.n * 2 && sx.posts <= sx.n * 27 && sx.rows === sx.n && sx.lone === 0 && sx.gMin >= 1 && sx.gMax <= 2.2 && sx.none === 0 && sx.off <= 0.03 && sx.road >= 1 &&
       (!rob || (sx.whole === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
+  // the kerbs of the roadside details (js/world-obcestje-c.js) keep out of the side roads' mouths, the wall's opening and the edge line's (cestaRez)
+  await startTrack(page, 'luanda');
+  const kr = await page.evaluate(() => { const T = window.__game.race.track, Z = World.obcestje.zadnje, R = Render.world.cestaRez, q = { rows: 0, open: 0, over: 0 };
+    if (!Z || !R) return null; for (const r of R) for (const v of r) if (v & 2) q.open++;
+    for (let i = 0; i < T.N; i++) Z.dodaj({ I: [], link() {}, row(p) { const sd = (p[1][0] - T.px[i]) * T.nx[i] + (p[1][2] - T.pz[i]) * T.nz[i] > 0 ? 1 : 0; q.rows++; if (R[sd][i] & 3) q.over++; return 0; } }, i, i);
+    return q; });
+  T.check('Luanda: kerbs along the road, none across a side road\'s mouth', !!kr && kr.rows > 3000 && kr.open > 100 && kr.over === 0, JSON.stringify(kr));
   T.check('no errors on the tracks of group 762b', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));

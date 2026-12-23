@@ -49,9 +49,9 @@
     const lc = NASELJE[id] === 'vse' ? (low ? () => 0 : () => 1) : NASELJE[id] === 'lc' && L ? lcNaselje(L) : () => 0;
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const brez = (i) => { const d = ((i * T.ds - T.startS) % T.len + T.len) % T.len; return d < 15 || d > T.len - 15; };   // (the start line)
-    // (Luanda's side roads' mouths, World.cesta.stranske's openings: its builder's barKind -1, 1 everywhere else; on the group's other tracks -1
-    // is only »no barrier here«, not a mouth)
-    const rez = id === 'luanda' && T.def.stranske && w.barKind ? [-1, 1].map(sd => Uint8Array.from({ length: T.N }, (_, i) => (w.barKind(i, sd) === -1 ? 1 : 0))) : null;
+    // (the side roads' mouths, World.cesta.stranske's openings as the builder hands them out: the wall's (bit 1) and the edge line's (bit 2),
+    // which on a slanted road lie metres apart; the side road's asphalt lies in both, so no kerb and no sign in either. A track without: null)
+    const rez = w.cestaRez ? w.cestaRez.map(r => r.map(v => (v & 3 ? 1 : 0))) : null;
     const G = OB.gradi(T, { id, Pt, lc, onRoad: sOf, brez, rez }), gr = new World.api.RB();
     G.dodaj(gr, 0, T.def.open ? T.N - 1 : T.N);   // (an open road: no kerb from its end back to its start)
     if (ZEBRE[id] && World.cesta && World.cesta.precne) {   // the stripes: 4.5 cm over the asphalt (as Porto Moniz's), between the samples by a straight line
