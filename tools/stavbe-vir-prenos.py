@@ -2,7 +2,8 @@
 # The buildings of Overture Maps (public bucket on AWS, no key) in the boxes of tools/stavbe-vir.mjs --okviri, each with its source.
 #   python3 tools/stavbe-vir-prenos.py okviri.json [--izdaja 2026-12-16.0] [--v <dir>]      needs pyarrow and shapely
 # -> tools/proga/raw/stavbe-vir/<id>.json (raw/ is not in git): { izdaja, stavbe: [{ vir, ring, h }] }. The buildings of Google Open Buildings
-# serve only to know the track's own ones to delete: of them just the smallest rectangle is kept, no footprint, height or id. Do not commit it.
+# serve only to know which of the track's own come from there (they stay, credited: O-23-1): of them just the smallest rectangle is kept, no
+# footprint, height or id. Do not commit it.
 # The bucket holds only the last two releases (python3 ... --izdaje lists them).
 import argparse, json, math, os
 from collections import Counter
