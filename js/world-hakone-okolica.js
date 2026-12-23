@@ -36,16 +36,33 @@
     const D = window.HK_OKOLICA; if (!D) return;
     plants();
     const { T, chunkFor, keep, blocked, bar, onBr, out } = W, { box, cyl, cone, ico, rng, clamp, vrNear, vrGround, vrDist, vrWater, VRC, TAU } = API;
-    const R = rng(5117), st = out.okolica = { parks: 0, bays: 0, river: 0, streams: 0, steps: 0, paths: 0, graves: 0, things: 0, skipped: 0 };
+    const R = rng(5117), st = out.okolica = { parks: 0, bays: 0, river: 0, streams: 0, steps: 0, paths: 0, graves: 0, things: 0, skipped: 0, at: [] };
     // the terrain mesh's own grid (js/world-vrsic.js vrPrep: the road's box and 460 m round it, VRC cells, each split along u + v = 1)
     let X0 = 1e9, Z0 = 1e9; for (let i = 0; i < T.N; i++) { X0 = Math.min(X0, T.px[i]); Z0 = Math.min(Z0, T.pz[i]); } X0 -= 460; Z0 -= 460;
     const GAP = 0.3;                                   // nothing comes nearer to the barrier than this (m)
     const inLake = (x, z) => vrWater(x, z).e > 0;
-    // a point inside the barrier moves straight out to `m` metres behind it (null: more than `far` metres to move)
+    // a point inside the barrier moves straight out to `m` metres behind it (null: more than `far` metres to move). vrNear's dd is 0 everywhere
+    // between the barriers, so the way out is the barrier's distance from the axis less the point's own; looked at again where it got to (a bend's
+    // inside, a hairpin's other leg)
     const outside = (x, z, m, far) => {
-      const q = vrNear(x, z); if (q.i < 0 || q.dd >= m) return [x, z];
-      const d = m - q.dd; if (d > far) return null;
-      const s = q.lat < 0 ? -1 : 1; return [x + T.nx[q.i] * s * d, z + T.nz[q.i] * s * d];
+      let px = x, pz = z;
+      for (let k = 0; k < 6; k++) {
+        const q = vrNear(px, pz), i = q.i; if (i < 0 || q.dd >= m - 0.02) return [px, pz];
+        const s = q.lat < 0 ? -1 : 1, d = Math.max(0.05, (s > 0 ? T.br[i] : T.bl[i]) + m - Math.abs(q.lat));
+        px += T.nx[i] * s * d; pz += T.nz[i] * s * d; if (Math.hypot(px - x, pz - z) > far) return null;
+      }
+      return null;
+    };
+    // a small thing stands where the map has it, but off the asphalt: a point nearer than `m` metres to the road's edge moves straight out to there
+    // (not behind the barrier, which is up to 16 m from the axis here: the things are drawn only, as before, no car hits them)
+    const beside = (x, z, m) => {
+      let px = x, pz = z;
+      for (let k = 0; k < 6; k++) {
+        const q = vrNear(px, pz), i = q.i; if (i < 0) return [px, pz];
+        const s = q.lat < 0 ? -1 : 1, e = T.wAt(i) + (T.walk ? T.walk[s > 0 ? 1 : 0][i] : 0) + m; if (q.d >= e - 0.02) return [px, pz];
+        const d = Math.max(0.05, e - Math.abs(q.lat)); px += T.nx[i] * s * d; pz += T.nz[i] * s * d;
+      }
+      return null;
     };
     // the part of a convex polygon where a·x + b·z <= c
     const clip = (P, a, b, c) => {
@@ -116,23 +133,24 @@
     for (const kind of Object.keys(MAKE)) {
       const P = D.pts[kind] || [];
       for (let k = 0; k + 1 < P.length; k += 2) {
-        const p = outside(P[k] / 10, P[k + 1] / 10, kind === 'gazebo' ? 3 : 1.1, 12);
+        const p = beside(P[k] / 10, P[k + 1] / 10, kind === 'gazebo' ? 3 : 1.1);
         if (!p || blocked(p[0], p[1], 0.7) || inLake(p[0], p[1])) { st.skipped++; continue; }
         const q = vrNear(p[0], p[1]), i = q.i; if (i < 0 || onBr[i]) { st.skipped++; continue; }
         const a = Math.atan2(T.tz[i], T.tx[i]);
-        MAKE[kind](chunkFor(p[0], p[1]), p[0], vrGround(p[0], p[1]), p[1], a, Math.cos(a), Math.sin(a)); keep(p[0], p[1], kind === 'gazebo' ? 3.4 : 1.6); st.things++;
+        MAKE[kind](chunkFor(p[0], p[1]), p[0], vrGround(p[0], p[1]), p[1], a, Math.cos(a), Math.sin(a)); keep(p[0], p[1], kind === 'gazebo' ? 3.4 : 1.6); st.things++; st.at.push([kind, p[0], p[1]]);
       }
     }
     // traffic signals: the horizontal three-light head of Japan on an arm, for both directions, each on its own left side of the road
     for (let k = 0, P = D.pts.signal || []; k + 1 < P.length; k += 2) {
       const q = vrNear(P[k] / 10, P[k + 1] / 10), i = q.i; if (i < 0 || q.d > 12 || onBr[i]) { st.skipped++; continue; }
-      for (const dir of [1, -1]) {
-        const tx = T.tx[i] * dir, tz = T.tz[i] * dir, sn = tz * T.nx[i] - tx * T.nz[i] < 0 ? -1 : 1, p = outside(T.px[i] + T.nx[i] * sn * 2 + tx * 7, T.pz[i] + T.nz[i] * sn * 2 + tz * 7, 0.7, 30);
+      for (const dir of [1, -1]) {   // (7 m on along the axis, not along the tangent: in a tight bend that crosses the road)
+        const j = clamp(i + dir * Math.round(7 / T.ds), 0, T.N - 1), tx = T.tx[j] * dir, tz = T.tz[j] * dir, sn = tz * T.nx[j] - tx * T.nz[j] < 0 ? -1 : 1, p = beside(T.px[j] + T.nx[j] * sn * 2, T.pz[j] + T.nz[j] * sn * 2, 0.7);
         if (!p || blocked(p[0], p[1], 0.4)) { st.skipped++; continue; }
-        const g = chunkFor(p[0], p[1]), y = Math.max(vrGround(p[0], p[1]), T.hy[i] - 0.5), ix = -T.nx[i] * sn, iz = -T.nz[i] * sn, a = Math.atan2(iz, ix), yh = T.hy[i] + 5.4, hx = p[0] + ix * 3, hz = p[1] + iz * 3;
+        const g = chunkFor(p[0], p[1]), y = Math.max(vrGround(p[0], p[1]), T.hy[j] - 0.5), ix = -T.nx[j] * sn, iz = -T.nz[j] * sn, a = Math.atan2(iz, ix), yh = T.hy[j] + 5.4;
+        const arm = Math.max(1, T.wAt(j) / 2 + 0.7), hx = p[0] + ix * arm, hz = p[1] + iz * arm;   // (the head over the middle of its own half of the road)
         cyl(g, p[0], y - 0.6, p[1], 0.11, yh + 0.6 - y + 0.3, 8, GREY); bar(g, [p[0], yh + 0.1, p[1]], [hx, yh + 0.1, hz], 0.05, GREY); box(g, hx, yh - 0.25, hz, 1.25, 0.42, 0.24, a, CREAM);
         [[0.4, [0.75, 0.16, 0.12]], [0, [0.78, 0.6, 0.16]], [-0.4, [0.2, 0.75, 0.62]]].forEach(([o, c]) => box(g, hx + ix * o - tx * 0.13, yh - 0.19, hz + iz * o - tz * 0.13, 0.28, 0.28, 0.05, a, c));
-        keep(p[0], p[1], 1.5); st.things++;
+        keep(p[0], p[1], 1.5); st.things++; st.at.push(['signal', p[0], p[1], hx, hz]);
       }
     }
 
