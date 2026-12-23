@@ -567,7 +567,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, znak, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
+      R.push({ razred, znak, asf: razred || c[8], hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -597,12 +597,12 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       }
     };
     // the strips (buckets of 256 samples by the mouth): the main road's tone at the mouth, then the road's own (a driveway or a track is
-    // pale gravel), a fading end takes the ground's colour
+    // pale gravel; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
     const asfalt = (RBc, barva) => {
       const B = new Map();
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
-        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.razred ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec ? 0 : sstep(r.D - 6, r.D - 0.5, d);
           const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]); return mix3(v, [gc[0] * 1.2, gc[1] * 1.2, gc[2] * 1.2], fd); });

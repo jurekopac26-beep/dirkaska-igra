@@ -141,5 +141,21 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// 9. no double drawing: the ways of js/world-realizem15-kanaba.js lie neither on js/world-kanaba-obcestje.js's nor on def.sideRoads
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+  const arr = (s, name) => { const a = s.indexOf(`  const ${name} = [`); return new Function(s.slice(a, s.search(new RegExp('\\n  const (WIDTH|COL) '))) + `\n; return ${name};`)(); };
+  const pairs = (a, k, st) => { const p = []; for (let i = k; i + 1 < a.length; i += st) p.push([a[i], a[i + 1]]); return p; };
+  const mine = arr(rd('world-realizem15-kanaba.js'), 'ROADS').map(r => r[2]);
+  const other = arr(rd('world-kanaba-obcestje.js'), 'WAYS').map(w => pairs(w, 2, 2)).concat(def.sideRoads.map(r => pairs(r.find(Array.isArray), 0, 3)));
+  const off = (x, z) => { let b = 1e9; for (const p of other) for (let i = 0; i + 1 < p.length; i++) { const [ax, az] = p[i], dx = p[i + 1][0] - ax, dz = p[i + 1][1] - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return b; };
+  let dup = 0;
+  for (const p of mine) { let on = 0, all = 0;
+    for (let i = 0; i + 1 < p.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1])));   // every metre along
+      for (let t = 0; t <= n; t++) { all++; if (off(p[i][0] + (p[i + 1][0] - p[i][0]) * t / n, p[i][1] + (p[i + 1][1] - p[i][1]) * t / n) < 2) on++; } }
+    if (on / all > 0.5) dup++; }
+  check('ways: none drawn twice (Realizem 15, the roadside, the side roads)', mine.length > 0 && other.length === 9 && !dup, `${mine.length} by Realizem 15, ${other.length} elsewhere, ${dup} twice`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
