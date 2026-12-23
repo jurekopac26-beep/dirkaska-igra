@@ -64,8 +64,8 @@ try {
   T.check(`${N} races on ${N} tracks, each to the results`, races.length === N && new Set(pick).size === N, pick.join(', '));
   T.check('a phone: touch, coarse pointer, its pixel ratio', await page.evaluate(() => matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0 && devicePixelRatio > 2), '');
   // (DOM nodes vary with the last track's screen, a few hundred up on one and down again on the next (silkeborg, envalira): the lowest
-  // of the last 3 races, which a leak raises)
-  const w = races[0], z = Object.assign({}, races[races.length - 1], { nodes: Math.min(...races.slice(-3).map(r => r.nodes)) }), what = { geometries: 'GPU geometries', textures: 'textures', programs: 'shader programs', heapMB: 'JavaScript memory (MB)', listeners: 'event listeners', nodes: 'DOM nodes' };
+  // of the last 3 races, which a leak raises; the event listeners alike: 147 -> 331 once, after a track whose screen holds many)
+  const w = races[0], z = Object.assign({}, races[races.length - 1], { nodes: Math.min(...races.slice(-3).map(r => r.nodes)), listeners: Math.min(...races.slice(-3).map(r => r.listeners)) }), what = { geometries: 'GPU geometries', textures: 'textures', programs: 'shader programs', heapMB: 'JavaScript memory (MB)', listeners: 'event listeners', nodes: 'DOM nodes' };
   for (const k in MORE) T.check(`${what[k]} do not grow after the 1st race (more than ${MORE[k]})`, z[k] <= w[k] + MORE[k], `${+w[k].toFixed(1)} -> ${+z[k].toFixed(1)}`);
   const steps = races.slice(1).map((r, k) => r.heapMB - races[k].heapMB), lim = (k) => k < 2 ? WARM : STEP, over = steps.map((d, k) => d - lim(k)), at = over.indexOf(Math.max(...over)) + 1, big = steps[at - 1];
   T.check(`no race adds more than ${STEP} MB of JavaScript memory (${WARM} MB for the 2nd and 3rd; a world kept alive after its race)`, over[at - 1] <= 0, `most ${+big.toFixed(1)} MB, race ${at + 1} (${pick[at]})`);
