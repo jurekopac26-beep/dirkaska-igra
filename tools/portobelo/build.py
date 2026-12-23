@@ -101,6 +101,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    // the guard rail pulled in before 20 houses of OSM that stand nearer the road than the curves' run-off (23. 12.: »ograja bliže, +20 hiš«):
+    // [from, to (metres after the start line), side (-1 left, 1 right), metres past the asphalt's edge]: the house's nearest point less 1.45 m,
+    // never under 3 m; the widest first, so that where two ease into each other the nearer one holds (Core eases each over 20 m)
+    walls: [[1826, 1838, 1, 10.2], [1990, 2006, -1, 9.8], [1612, 1628, -1, 8.85], [1644, 1658, -1, 8.75], [1628, 1646, -1, 8.25], [1672, 1686, -1, 8], [2370, 2384, -1, 5.85], [1816, 1850, -1, 5.75], [1946, 1964, -1, 5.2], [1786, 1806, -1, 4.75],
+      [2438, 2458, -1, 4.35], [1888, 1900, -1, 4.15], [3508, 3522, 1, 3.65], [2084, 2104, -1, 3.55], [2462, 2476, -1, 3.55], [3753, 3771, -1, 3.55], [2222, 2244, 1, 3.35], [2338, 2360, -1, 3.25], [2954, 2972, -1, 3.05], [2488, 2506, 1, 3]],
     elev: PB_H.map((h, i) => [i / (PB_H.length - 1), h / 10]),
     widths: %(widths)s,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
