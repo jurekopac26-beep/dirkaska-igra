@@ -16,7 +16,7 @@
   const {
     Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caCar, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable, ico, lerp, ouCutMat, ouRod,
     pkGroundMat, propFloorTable, puff, rng, roadsideProps, rock, rpHash, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vary, vrDist,
-    vrFar, vrGH, vrGritTex, vrGround, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
+    vrFar, vrGH, vrGritTex, vrGround, vrGroundRail, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
   } = API;
   let T, LOD;   // (World's, for the build under way)
   API.sync.push(() => { ({ T, LOD } = API); });
@@ -648,7 +648,7 @@
       const need = [new Uint8Array(N), new Uint8Array(N)], poleSpots = [], postSpots = [], lampSpots = [];
       if (S.rails) { for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
         for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
-          for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d); if (vrGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } } }
+          for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d); if (vrGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } } }
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.56, 0.57, 0.6];
       const nearPad = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
       for (const side of [-1, 1]) {
