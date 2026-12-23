@@ -212,6 +212,16 @@ Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrje
 
 Cusco, Peru, barva črt na cesti: odločitev B, bele črte. Izvedeno: robni črti beli, sredinska črta ostane rumena; lega in širina črt enaki (`docs/proge/cusco.md`, »Odgovori 23. 12. 2026«, slike `docs/slike/cusco-odgovori-2312/`).
 
+### `sacalobra-dan-dirke`
+
+Sa Calobra, dan dirke (`js/world-sacalobra-dan.js`, PR #1638, `index.html?…&dan=a|b|c`). Elementi so po pravilih (FIA, dodatek I) in navodilih za redarje. Na obeh koncih je cesta zaprta z znakom prepovedi in jeklenimi ograjami. Na drogovih so kontrolni znaki po 70 cm: rumen pomeni začetek cone, rdeč kontrolo, bež konec cone. Kjer gledalci ne smejo stati, je rdeč trak. Redarji nosijo oranžne jopiče, vozilo organizatorja ima rumeno luč. Vse stoji za zidci in nič ne trči; gledalcev ni več, napisov ni. V resnici se vozi navzgor, v igri navzdol, zato so elementi postavljeni na začetek in cilj igre. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k. Slike so v `docs/slike/sacalobra-dan-dirke/`. Kaj naj bo?
+
+1. Redar in trak pri vsakem drugem ozkem ovinku (`a`, priporočeno).
+2. **Pri vsakem ovinku, trak tudi na notranji strani (`b`).**
+3. Samo zapore in kontrolni znaki, v ovinkih nič (`c`).
+
+Odgovor 14. 12. ob 20.36: **2** (`b`, zdaj privzeto). Obremenitev na svežem `main`: oglišča 855,3k (brez) → 859,0k (`b`), klici 291.
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
