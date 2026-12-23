@@ -76,11 +76,10 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   zeleni vsi 8 delov. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj. Posel Koda (korak »Golden v PR«) opozori
   (`::warning::` in povzetek), če pull request spreminja `tests/golden/`; golden v PR ne gre (`docs/varcevanje.md`, točka 5).
 - **Samo en avto** (22. 12. 2026, uporabnik: pull request enega avta ali ene proge preveri samo ta avto ali to progo): če so spremenjene samo lastne
-  datoteke avtov (`js/cars/<id>.js`) in dokumenti, Hitri krog požene iste povezane teste, `deli`, `fleet` in `browser/garage` pa samo s temi avti
+  datoteke avtov (`js/cars/<id>.js`, z njim njegove slike v `assets/cars/` in testi z njegovim imenom) in dokumenti, Hitri krog požene iste povezane teste, `deli` in `fleet` pa samo s temi avti
   (`AVTI=<id,id>`, `tests/lib/avti.js`; nastavi ga `tests/run.js --related`, tudi lokalno; neznan avto je napaka). `fleet` preveri še vozila, v katerih
-  polju avto dirka; `garage` ob tem izpusti splošne razdelke garaže (kamera, meniji, predali, barvanje, zasloni igre), razen če spremenjeni avto
-  nastopa v njih (`V_GARAZI`): 26 preverb v 47 s namesto 112 v ~10 min. Vse avte in razdelke preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
-  krog (zgoraj).
+  polju avto dirka; `browser/garage` do `garage-5` tečejo celi (nova garaža, #1766). Vse avte preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
+  krog (zgoraj). Slika ali video v `docs/` (23. 12. 2026) testov ne izbere več po besedah v svojem imenu (`…-meni-…png` je prej pognala teste menija).
 - **Čas kratkega kroga** (meritve 9. 11. 2026 z eno progo, Bâlea, preračunano na stroj srednje hitrosti; `PROGA_SECS`, delež na progo
   iz `SECS` s 43 pravimi progami): z eno progo smoke 526 s (z vsemi progami 1684 s), memory 548 s (3661), perf 111 s (2034), gfx 71 s
   (950), world 39 s (970). Brskalniški testi nove proge (datoteka proge, `index.html`, prevodi, reference, poti) so v 3 delih po ~16–17
@@ -150,7 +149,7 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 
 - **11 delov**: ~56 min, en stroj več na krog; več kot 11 ni boljše (memory ~56 min je meja). Odloči koordinacija.
 - **Več testov hkrati v enem poslu**: en test porabi ~3,2 od 4 jeder (programski WebGL, SwiftShader); hitreje ne bi bilo, nestabilnost bi rasla.
-- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Enako gfx in world (`gfx2`, `world2`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
+- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
 - **Predpomnilnik Playwrighta**: ~5 s na posel, ne odtehta zapletov.
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja

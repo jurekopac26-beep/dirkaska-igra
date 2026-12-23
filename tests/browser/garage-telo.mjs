@@ -11,10 +11,10 @@
 // every car of the game's fleet with all its parts (the lift's pads); the wide vehicles' way in and out; the garage opened from the
 // game's car screen and its back and Izberi progo buttons. The animations run on a clock the test steps itself (software WebGL is
 // slow). Zero page errors allowed.
-//   node tests/browser/garage.test.mjs, garage-2.test.mjs, garage-3.test.mjs (the flow in three parts: GitHub's fast round runs each in its 30 minutes)
+//   node tests/browser/garage.test.mjs, garage-2.test.mjs … garage-5.test.mjs (the flow in five parts: GitHub's fast round runs each in some 10 minutes)
 import { serve, launch, checker } from './lib.mjs';
 
-// DEL: which part of the flow runs (1: sections 0-3, 2: 4 and 4b, 3: 5 to the end; section 0 and the checks of the page in each)
+// DEL: which part of the flow runs (1: sections 0-3, 2: 4 and 4b, 3: 5-7, 4: 8 to 9b, 5: #382 and after; section 0 and the checks of the page in each)
 export async function garage(DEL) {
 const T = checker(DEL === 1 ? 'garage' : 'garage-' + DEL);
 const srv = await serve();
@@ -360,7 +360,7 @@ try {
   // the turbo blue, the new parts seen through on the car (the engine's level would change); another tab, a dearer turbo bought: paid,
   // the engine's level up, its show; ↺ SERIJSKO back to the stock one (free); the tyres on offer; the aero kits' menu (RACE locked till
   // SPORT is fitted); a tap on nothing closes the menu (its marks gone); the cabinet's three cars (a maquette tapped: its car in)
-  // (parts 2 and 3: the veteran's profile as section 3 left it: money for any car, cars with parts)
+  // (parts 2 to 5: the veteran's profile as section 3 left it: money for any car, cars with parts)
   if (DEL > 1) { await page.evaluate(() => document.querySelector('#g-modes [data-mode="vet"]').click()); await run(); }
   if (DEL === 2) {
     await page.evaluate(() => __garage.pickCar('muscle')); await run();
@@ -731,9 +731,12 @@ try {
     T.check('the lift\'s pads planned on every car with all its parts (clear of the tyres, in the arms\' reach, on the underside); the electric car up on the lift: its light\'s pool and shadow on the floor', !pl.length && ev.lift >= 0.5 && ev.pool < 0.02 && ev.blob < 0.02, JSON.stringify({ pl, ev }));
   }
 
+  // (part 4 begins with the car the sections before it leave: the rally car)
+  if (DEL === 4) { await page.evaluate(() => __garage.pickCar('rally')); await run(); }
+
   // 8. the buttons of the cars before and after the one shown: their pictures (in their colours, half a metre further back), their
   // names to the ear; tapped: that car drives in
-  if (DEL === 3) {
+  if (DEL === 4) {
     const b = await page.evaluate(async () => {
       const O = __garage.ORDER, i = O.indexOf(__garage.S.car); return { imgs: [...document.querySelectorAll('.g-cb .th img')].map(m => /^data:image\/png/.test(m.src)), prev: document.getElementById('g-prev').getAttribute('aria-label'), next: document.getElementById('g-next').getAttribute('aria-label'),
         want: [Core.MODELS.find(m => m.id === O[(i - 1 + O.length) % O.length]).name, Core.MODELS.find(m => m.id === O[(i + 1) % O.length]).name, O[(i + 1) % O.length]] }; });
@@ -748,7 +751,7 @@ try {
   // 8a. (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«) ten quick taps on the next car's button: while they come, no
   // car's picture drawn (Garage3D.swapping: the buttons' and screens' pictures wait); settled: one car on the table (the others driven
   // out and freed), no error; five on, five back (the same car again): no more geometries or textures than after the first ten
-  if (DEL === 3) {
+  if (DEL === 4) {
     const R = await page.evaluate(async () => {
       const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] }, car0 = __garage.S.car;
       const settle = async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await tick(); } while ((Garage3D.busy || Garage3D.swapping || D.gone.length > 0) && t < 120);
@@ -767,7 +770,7 @@ try {
   // 8a2. (#1766, 17. 12.: »Skrij neprikazljive«) a kit car is offered only the parts it draws (its mounts ∩ DELI.has): the OSA no tyres'
   // and no exhaust's menu (a tap on the shelf: a word, no menu), its rims' menu; the KOLIBRI (every mount) all 28; a car without a kit
   // (RALLY) all; the service on every car
-  if (DEL === 3) {
+  if (DEL === 4) {
     const R = await page.evaluate(async () => {
       const g = __garage, car0 = g.S.car, EL = Object.keys(GarageShop.EL), out = {};
       for (const id of ['osa', 'kolibri', 'rally']) out[id] = EL.filter(el => !g.shows(el, id));
@@ -784,7 +787,7 @@ try {
   // clock stepped a frame at a time (nothing drawn), every vertex of every car on the turntable (in its own frame, moved as it is)
   // clear of the regal's boxes (nothing else stands on the floor round the lane now: no stand steps aside); every car on the table's
   // middle after
-  if (DEL === 3) {
+  if (DEL === 4) {
     const R = await page.evaluate(async (ids) => {
       const V = THREE.Vector3, rest = new WeakMap(), out = { hits: {}, straight: {}, frames: 0, ways: {} }, D = Garage3D._dbg;
       const restOf = (root) => { let r = rest.get(root); if (r) return r; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M = new THREE.Matrix4(), v = new V(), P = [], bb = new THREE.Box3();
@@ -814,7 +817,7 @@ try {
 
   // 8b-2. N31: the cars that left drive on along the road outside, flat out at their own top speed, round the bend to the right,
   // the faster past the slower; with quick swaps ten or more at once, inside the drawing budget
-  if (DEL === 3) {
+  if (DEL === 4) {
     const R = await page.evaluate(async () => { const G = Garage3D, D = G._dbg, O = __garage.ORDER, zR = (x) => 0.011 * Math.pow(Math.max(x - 36, 0), 2), px = (g) => { const sl = 0.022 * Math.max(g.x - 36, 0); return g.x - g.o * sl / Math.hypot(1, sl); };   // (x: along the road's axis; the car itself stands o to its side)
       __garage.closeMenu(); D.goneKeep = true; const last = __garage.S.car;
       const out = { max: 0, calls: 0, tris: 0, off: 0, close: 99, over: 0, pass: 0, bend: 0, left: 0, tops: {}, err: [] }, ord = {};
@@ -841,7 +844,7 @@ try {
   // 8b-3. N28, N29 (16. 12.): under the car on the lift (the Kolibri): the wheels with the parts' thick glowing outline (two meshes for
   // the four, in the wheels' colour); a part tapped there (the exhaust, the light under the car: shown on the car at once, the car built
   // anew): its menu open, the camera still under the car
-  if (DEL === 3) {
+  if (DEL === 4) {
     const step = (n) => page.evaluate(async (n) => { for (let f = 0; f < n; f++) { Garage3D.frame(1 / 30, true); if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); if (f > 10 && !Garage3D.busy && n > 300) break; } }, n);
     const st = () => page.evaluate(() => ({ under: Garage3D.under, busy: Garage3D.busy, cy: +Garage3D.camera.position.y.toFixed(2) }));
     const was = await page.evaluate(() => { const c = __garage.S.cars.kolibri = __garage.S.cars.kolibri || {}, w = { car: __garage.S.car, own: c.own }; __garage.closeMenu(); c.own = true; if (w.car !== 'kolibri') __garage.pickCar('kolibri'); return w; });
@@ -864,7 +867,7 @@ try {
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the whole garage between
   // the page's buttons: the regal under the buttons at the top, the car whole, the maquettes, the SERVICE button, the colour circles and
   // the plan chest's drawers over the cars' buttons (their names in them, whole)
-  if (DEL === 3) {
+  if (DEL === 4) {
     const R = [];
     for (const [w, h] of [[640, 360], [915, 412]]) {
       await viewport(w, h, 600);
@@ -898,7 +901,7 @@ try {
 
   // 8d. no zoom (the user's wish, #1766, 19. 12.; it replaces 30. 10.): the mouse's wheel up and down, two fingers apart: the camera's
   // distance stays (the zoom 1), and no tap
-  if (DEL === 3) {
+  if (DEL === 4) {
     const z = await page.evaluate(() => { const c = document.getElementById('g-gl'), D = Garage3D._dbg, w = (dy) => c.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true }));
       for (let i = 0; i < 20; i++) w(-300); const near = D.zoom; for (let i = 0; i < 40; i++) w(300); const far = D.zoom;
       const pe = (t, id, x) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: 400, bubbles: true, isPrimary: id === 11 }));
@@ -912,7 +915,7 @@ try {
   // 9. from the game (index.html): its car screen, the TITAN in green chosen, a tap on the car: the garage opens with that car in that
   // colour (the profile kept: the same credits; its own MOCKUP bar); its back button: the game's car screen again on the same car (the
   // address plain again; the garage in the page: a frame over the game, opened without loading the second time)
-  if (DEL === 3) {
+  if (DEL === 4) {
     const before = await page.evaluate(() => ({ money: __garage.S.money }));
     await page.goto(srv.base + '/index.html');
     await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
@@ -943,7 +946,7 @@ try {
   }
   // the garage's Izberi progo: grey on a car not the player's (the TITAN: buy or rent it first, answer 3 of 2. 11.); on the player's
   // car the game again, on its track screen with that car
-  if (DEL === 3) {
+  if (DEL === 4) {
     const t0 = Date.now();
     await page.evaluate(() => { __game.onAction('car-garage'); });
     const fr = page.frame({ url: /garaza\.html\?vgrajena=1/ });
@@ -958,7 +961,7 @@ try {
     T.check(`the garage's Izberi progo on the player's car (${g0.mine}): the game's track screen with it (the address plain again)`, t.screen === 'track' && t.car === g0.mine && t.url === '', JSON.stringify(t));
   }
   // #382 A1–A7 (the spec checked in the browser 15. 12.): a tap lights only its part, its menu; the user's »Kupi« short (D, mašina B)
-  if (DEL === 3) {
+  if (DEL === 5) {
     // (the game with the garage's frame left first: its own drawing in the background took the runner's two cores, this part then stood for over 20 min)
     await page.goto('about:blank');
     const pa = await ctx.newPage(); const errA = []; pa.on('pageerror', e => errA.push(e.message));
