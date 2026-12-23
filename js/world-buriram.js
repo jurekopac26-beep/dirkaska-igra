@@ -71,11 +71,22 @@
       let h = sp === 0 ? 11 + r2 * 8 : sp === 1 ? 9 + r2 * 8 : 1.6 + r2 * 2; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.95 + r3 * 0.15 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
+    // along the lap (90 m of its centre line: tools/buriram/build.py, CROWN_D) no random trees: one where the canopy height says a tree, as high
+    // as it says (def.sk.crowns: [x, z, height, ...], its 10 m cells: 3 m either way), mostly rain trees; a sugar palm among those of 9 m and more
+    near: 90, at(R) {
+      const C = (API.T.def.sk || {}).crowns || [], out = [];
+      for (let k = 0; k < C.length; k += 3) {
+        const h = C[k + 2] * (0.95 + R() * 0.1), sp = h >= 9 && R() < 0.3 ? 0 : 1;
+        out.push([C[k] + (R() - 0.5) * 6, C[k + 1] + (R() - 0.5) * 6, sp, h, h * (sp === 0 ? 1 : 1.05 + R() * 0.3)]);
+      }
+      return out;
+    },
   };
 
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
-  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
-  // run-offs are the builder's), the trees and the people off them
+  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; up to 0.5 m from the barriers, not inside them (the
+  // run-offs are the builder's), the trees and the people off them. Along the flag poles (RB_LOOK's poles, 1.4 m past the barrier) its edge
+  // keeps 2 m off the barrier (3.5 m of the road left at the narrowest); a gap round the legs of the big screen (def.zaslon, js/world-zaslon.js)
   // the bends rounded (each corner of OSM's line a short curve, up to 7 m back along both its sides, the line inside by 2.5 m at a right angle)
   // and the edges worn: half a metre each side lighter and dusty, unevenly so
   const brSmooth = (p) => {
@@ -91,6 +102,9 @@
   const brH = (x, z, j) => { let h = Math.imul(Math.round(x * 4) + j * 7919, 374761393) + Math.imul(Math.round(z * 4), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const T = API.T, L = T.len, PL = API.rbLook.buriram.poles, zs = T.def.zaslon, zi = zs ? T.idx((((T.startS || 0) + zs.d) % L + L) % L) : -1;
+    const zx = zs ? T.px[zi] + T.nx[zi] * zs.side * zs.off : 0, zz = zs ? T.pz[zi] + T.nz[zi] * zs.side * zs.off : 0;
+    const byPoles = (i) => { let d = i * T.ds - (T.startS || 0); if (d > L / 2) d -= L; else if (d < -L / 2) d += L; return d > PL[0] - 4 && d < PL[1] + 4; };
     for (let k = 0; k < S.length;) {
       const p0 = []; for (let q = 0; q < S[k]; q++) p0.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + S[k] * 2;
       const p = brSmooth(p0), n = p.length;
@@ -100,12 +114,20 @@
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.5 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0.5 - HW, HW - 0.5, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const wear = (j) => { const w = 0.35 + 0.5 * brH(x, z, j); return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
-        const r = rb.row(row, [wear(0), col, col, wear(1)], [0, 0.125, HW / 2 - 0.125, HW / 2].map(u => [u, along / 4]));
-        if (prev >= 0) for (let j = 0; j < 3; j++) rb.link(prev, r, j, j + 1); prev = r;
+        const nx = -dz / dl, nz = dx / dl, ed = [-HW, HW];
+        if (nn.i >= 0 && nn.dd < HW + 2 && byPoles(nn.i)) {   // (the edge towards the lap, drawn in)
+          const c = nx * T.nx[nn.i] * PL[2] + nz * T.nz[nn.i] * PL[2], lat = ((x - T.px[nn.i]) * T.nx[nn.i] + (z - T.pz[nn.i]) * T.nz[nn.i]) * PL[2];
+          if (lat > 0 && Math.abs(c) > 0.8) ed[c > 0 ? 0 : 1] = -Math.sign(c) * (nn.dd - 2);
+        }
+        const row = [ed[0], ed[0] + 0.5, ed[1] - 0.5, ed[1]].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        if (zs && Math.hypot(x - zx, z - zz) < 6) prev = -1;
+        else {
+          const wear = (j) => { const w = 0.35 + 0.5 * brH(x, z, j); return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
+          const r = rb.row(row, [wear(0), col, col, wear(1)], [ed[0], ed[0] + 0.5, ed[1] - 0.5, ed[1]].map(o => [(o + HW) / 4, along / 4]));
+          if (prev >= 0) for (let j = 0; j < 3; j++) rb.link(prev, r, j, j + 1); prev = r;
+        }
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) { CR.avoid(x, z, HW + 0.5); st.way.push(x, z); } }
         st.road += 4;
       }
@@ -275,6 +297,16 @@
     return c.map((v, k) => lerp(v, [0.8, 0.85, 0.88][k], f));
   };
 
+  // LK.build (before the builder's marshal posts): the service roads' places right behind the barriers, laid later (brWays in LK.extra), so
+  // that a marshal post (a hut 2.4 m past the barrier) keeps off the road: the same steps of 4 m and the same circles as there
+  function brBuild({ exclPush, nrNear }) {
+    const S = (API.T.def.sk || {}).svc || [];
+    for (let k = 0; k < S.length; k += 1 + S[k] * 2) for (let q = 0; q + 1 < S[k]; q++) {
+      const ax = S[k + 1 + q * 2], az = S[k + 2 + q * 2], bx = S[k + 3 + q * 2], bz = S[k + 4 + q * 2], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4));
+      for (let t = 0; t < m; t++) { const x = lerp(ax, bx, t / m), z = lerp(az, bz, t / m), nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 6) exclPush(x, z, 4); }
+    }
+  }
+
   // LK.extra: the service roads, the pond and the wetlands, the main grandstand, the building behind the pits (an OSM outline as a box:
   // white render, a grey roof), the horizon; before the crowds and the trees, which keep clear of them
   function brExtra(o) {
@@ -292,14 +324,6 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
-    }
-    // the walls round the infield's grounds (OSM barrier=wall, def.sk.walls): plastered, 2.2 m (OSM gives no height), a box a segment
-    const wl = sk.walls || [], WCOL = [0.9, 0.88, 0.82], WTOP = [0.78, 0.76, 0.72]; st.walls = 0;
-    for (let k = 0; k < wl.length; k += 1 + 2 * wl[k]) {
-      for (let j = 0; j + 1 < wl[k]; j++) {
-        const x0 = wl[k + 1 + 2 * j], z0 = wl[k + 2 + 2 * j], x1 = wl[k + 3 + 2 * j], z1 = wl[k + 4 + 2 * j], L = Math.hypot(x1 - x0, z1 - z0), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-        box(scen.get(x, z), x, Math.min(nrGround(x0, z0), nrGround(x1, z1)) - 0.3, z, L + 0.2, 2.5, 0.25, Math.atan2(z1 - z0, x1 - x0), WCOL, WTOP, true); st.walls++;
-      }
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)
@@ -319,8 +343,8 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     buriram: { ban: BR_BAN, at: BR_AT, nums: 12, numC: ['#a51931', '#fff', '#fff'], shirts: BR_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.92], gravel: false, noVid: true,
-      pitBox: [-160, 120, -1], mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
-      woods: BR_WOODS, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      pitBox: [-160, 50, -1], pitTower: 0, mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
+      woods: BR_WOODS, build: brBuild, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ th: 0.8, tm: 0.2 }, { th: 0.7, tm: 0.15, rb: 0.15 }], ga: { th: 0.8, tm: 0.2 }, camp: { th: 0.85, tm: 0.15 }, pole: 'th', podium: 'th' },
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.22], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.3, 0.22], barnEnd: [0.52, 0.42, 0.32] },
