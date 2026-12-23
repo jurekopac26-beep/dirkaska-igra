@@ -38,6 +38,9 @@ const RUN = (pot) => {
   for (let k = 0; k < 40000; k++) { if (!P.inPit && !Tk.pitAt(P.q.s) && !P.pitWant) P.pitWant = true; if (P.pitWant && Tk.pitAt(P.q.s + 60) && !Tk.pitAt(P.q.s)) break; g.sim(0.05, true); }
   P.dmg = Math.max(P.dmg, 0.4);
   const cam0 = new THREE.PerspectiveCamera(), v = new THREE.Vector3(), W = innerWidth, H = innerHeight, gas = document.getElementById('c-gas'), pb = document.getElementById('btn-pause'), rect0 = JSON.stringify(gas.getBoundingClientRect());
+  // (a point's place along the lane, by the normal turning between the track's samples: the query's own rests on a sample on the outside of a tight bend (Buriram, 26 m out) and jumps to the next)
+  const laneS = (x, z, s) => { const N = Tk.N, e = (u) => { const f = (((u % Tk.len) + Tk.len) % Tk.len) / Tk.ds, a = Math.floor(f) % N, b = (a + 1) % N, w = f - Math.floor(f), m = (A) => A[a] + (A[b] - A[a]) * w; return (x - m(Tk.px)) * m(Tk.nz) - (z - m(Tk.pz)) * m(Tk.nx); };
+    let lo = s - Tk.ds, hi = s + Tk.ds; const a = e(lo); if (!(a * e(hi) < 0)) return s; for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2; if (e(m) * a > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
   let tA = null, ok = false, n = 0, rect1 = null; const L = []; Render.scene.visible = false;
   for (let k = 0; k < 7200; k++) {
     if (tA == null && !P.inPit) g.sim(1 / 60, true); else g.sim(1 / 60, false, 0, 0);   // (into the lane on the computer's driving; then no gas: the autopilot)
@@ -46,10 +49,12 @@ const RUN = (pot) => {
     if (k % 3) continue;
     Render.frame(0.05, 1, P, 'chase', {}); C.updateMatrixWorld();
     const i = P.q.i, fx = Tk.tx[i], fz = Tk.tz[i], nx = Tk.nx[i] * sm, nz = Tk.nz[i] * sm, y = P.y || 0, dx = C.position.x - P.x, dz = C.position.z - P.z;
-    const q = Tk.query(C.position.x, C.position.z, i, {}), pc = Tk.pitAt(q.s), d = Render.pitCamInfo, o = { t: tA != null ? +(g.race.time - tA).toFixed(3) : -1, st: P.pitState || (P.inPit ? 'lane' : '-'), done: !!P.pitDone, ap: !!P.pitAP, panel: g.pitStop.on,
-      x: P.inPit ? +Tk.boxX(P.q.s, Tk.def.pit[3]).toFixed(2) : null, al: +(dx * fx + dz * fz).toFixed(3), als: +((((q.s - P.q.s) % Tk.len) + Tk.len * 1.5) % Tk.len - Tk.len / 2).toFixed(3), gar: +(dx * nx + dz * nz).toFixed(3), h: +(C.position.y - y).toFixed(3), w: +Render.pitCam.toFixed(4),
+    const q = Tk.query(C.position.x, C.position.z, i, {}), qS = laneS(C.position.x, C.position.z, q.s), pS = laneS(P.x, P.z, P.q.s), pc = Tk.pitAt(qS), d = Render.pitCamInfo, o = { t: tA != null ? +(g.race.time - tA).toFixed(3) : -1, st: P.pitState || (P.inPit ? 'lane' : '-'), done: !!P.pitDone, ap: !!P.pitAP, panel: g.pitStop.on,
+      x: P.inPit ? +Tk.boxX(P.q.s, Tk.def.pit[3]).toFixed(2) : null, al: +(dx * fx + dz * fz).toFixed(3), als: +((((qS - pS) % Tk.len) + Tk.len * 1.5) % Tk.len - Tk.len / 2).toFixed(3), gar: +(dx * nx + dz * nz).toFixed(3), h: +(C.position.y - y).toFixed(3), w: +Render.pitCam.toFixed(4),
       wallM: pc && !pc.gap ? +(q.d * pc.sd - Math.max(pc.wall, pc.inner)).toFixed(3) : null, op: +getComputedStyle(gas).opacity, opP: +getComputedStyle(pb).opacity + (getComputedStyle(pb).display === 'none' ? -9 : 0),
       p: [C.position.x, C.position.y, C.position.z], cx: P.x, cz: P.z };
+    // (garH: gar about the car's own heading: where the lane runs at an angle to the circuit (Buriram) the car heads out across the circuit's frame, and the side view turns with it (psi))
+    { const hx = -Math.sin(P.h), hz = Math.cos(P.h), sg = hx * nx + hz * nz < 0 ? -1 : 1; o.garH = +((dx * hx + dz * hz) * sg).toFixed(3); }
     { const e = C.matrixWorld.elements, vx = -e[8], vz = -e[10], vl = Math.hypot(vx, vz) || 1, sp = Math.hypot(P.vx || 0, P.vz || 0);   // (the view across the ground against the car's heading; hv: the heading against its way, a check of the heading's sense)
       o.vd = +((vx * Math.cos(P.h) + vz * Math.sin(P.h)) / vl).toFixed(4); o.vdir = [vx / vl, vz / vl]; o.hv = sp > 1 ? +(((P.vx || 0) * Math.cos(P.h) + (P.vz || 0) * Math.sin(P.h)) / sp).toFixed(3) : null; }
     if (P.inPit && !P.pitDone && P.pitState !== 'repair' && o.x != null && o.x >= -25 && o.x < -0.3) {   // P2B: the car's corners and its box (its centre, the car's length either side of it, 0.5 m up) in the picture; the crew at their places
@@ -88,10 +93,10 @@ function common(L, lbl) {
   // (its place as pitCine puts it, low: 2 m behind the car (a; in a narrow lane further: 8 m from it, within 35 cm) as far out as max(the rail's limit, 9.6 m) allows, its angle behind the
   // car's side phi turned on round the car by as much as the car heads out towards the pit wall (psi), its offset within 3 cm of that; measured from the picture's camera
   // where the lane bends (Trois-Rivières) along the lane within a metre or a fifth of how far behind it is, never nearer the rail than 1.2 m,
-  // at most 0.8 m further than its place; no rail
+  // at most 0.8 m further than its place ; never less than 1 m out (pitCine's lat); no rail
   // where the lane meets the circuit)
-  const sideBad = (r) => { const L = r.low; if (!L) return true; const Gw = Math.min(L.outD, -L.lim), rr = Math.hypot(L.a, Gw);
-    return !(L.a > 1.99 && Math.abs(rr - Math.max(8, Math.hypot(2, Gw))) < 0.35 && L.beta === 0 && L.po === 0 && Math.abs(L.phi - Math.atan2(L.a, Gw) - L.psi) < 0.02 && Math.abs(L.off - Math.max(L.lim, -rr * Math.cos(L.phi))) < 0.03 && L.outD === 9.6 && L.along < -0.8 && Math.abs(r.als - L.along) < Math.max(1, 0.2 * -L.along) && r.h > 2.7 && r.h < 2.9 && r.gar < 0 && (r.wallM == null || (r.wallM >= 1.18 && (r.wallM < 2 + Gw - rr * Math.cos(L.phi) || Math.abs(r.gar) > 9.3))) && Math.abs(r.ndc[0]) < 0.5 && Math.abs(r.ndc[1]) < 0.8); };
+  const sideBad = (r) => { const L = r.low; if (!L) return true; const Gw = Math.max(1, Math.min(L.outD, -L.lim)), rr = Math.hypot(L.a, Gw);
+    return !(L.a > 1.99 && Math.abs(rr - Math.max(8, Math.hypot(2, Gw))) < 0.35 && L.beta === 0 && L.po === 0 && Math.abs(L.phi - Math.atan2(L.a, Gw) - L.psi) < 0.02 && Math.abs(L.off - Math.max(L.lim, -rr * Math.cos(L.phi))) < 0.03 && L.outD === 9.6 && L.along < -0.8 && Math.abs(r.als - L.along) < Math.max(1, 0.2 * -L.along) && r.h > 2.7 && r.h < 2.9 && r.garH < 0 && (r.wallM == null || (r.wallM >= 1.18 && (r.wallM < 2 + Gw - rr * Math.cos(L.phi) || Math.abs(r.gar) > 9.3))) && Math.abs(r.ndc[0]) < 0.5 && Math.abs(r.ndc[1]) < 0.8); };
   const sideOk = side.length > 3 && !side.some(sideBad);
   T.check(`${lbl}: from the side on the way to the box (2B): ~2 m behind the car (in a narrow lane further, 8 m from it), 2.8 m up, towards the pit wall as far as its rail less 1.2 m allows (at most 9.6 m out), looking sideways-forward at the car in the middle of the picture`, sideOk,
     JSON.stringify({ n: side.length, first: side[0] && { als: side[0].als, gar: side[0].gar, h: side[0].h, wallM: side[0].wallM, ndc: side[0].ndc, vd: side[0].vd }, bad: side.find(sideBad) }));

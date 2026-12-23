@@ -1,21 +1,21 @@
 {
  "sim": {
   "riohondo/race/cs": {
-   "digest": "2e3b7d71d845452c59d7d966",
-   "lead": 2442.5,
+   "digest": "472779c73c92505906817681",
+   "lead": 2443.5,
    "car0": [
-    770.76,
-    -822.44
+    779.26,
+    -832.96
    ],
    "cover": {
-    "dmg": 0.02,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "riohondo/demo/cs": {
-   "digest": "1ada7728106ea9b4abb28e40",
+   "digest": "95b3e5dda8f22fca2f086712",
    "lead": 2603.7,
    "car0": [
     726.27,
@@ -29,7 +29,7 @@
    }
   },
   "riohondo/upg/cs": {
-   "digest": "b20b1f2769fe47b16635c185",
+   "digest": "8dbef642d6d3347b2010eb44",
    "lead": 2610.4,
    "car0": [
     728.21,
@@ -43,25 +43,25 @@
    }
   },
   "riohondo/crash/cs": {
-   "digest": "78831ab2a888b1d7913b26ba",
-   "lead": 7556.5,
+   "digest": "06753ce3aec116dd1d4b22cf",
+   "lead": 7558.7,
    "car0": [
-    539.76,
-    -802.73
+    566.89,
+    -821.75
    ],
    "cover": {
-    "dmg": 0.65,
+    "dmg": 0.63,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "riohondo/formula/cs": {
-   "digest": "4f7750b710d806d0998b6f40",
+   "digest": "08bcc2bdf62da4a579f618e8",
    "lead": 9374.6,
    "car0": [
-    678.2,
-    -331.66
+    697.41,
+    -305.76
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "riohondo/lm/cs": {
-   "digest": "d5b9bc7063055981a12072e3",
+   "digest": "a6d6016fd606af7f4cefc8d0",
    "lead": 9285.1,
    "car0": [
-    671.15,
-    -341.27
+    662.45,
+    -352.76
    ],
    "cover": {
     "dmg": 0.75,
@@ -85,14 +85,14 @@
    }
   },
   "riohondo/car/cs": {
-   "digest": "c2891de15c776f59a2a37815",
+   "digest": "52f5e2ff18dd564e0f542718",
    "lead": 7928,
    "car0": [
-    681.77,
-    -902.38
+    622.25,
+    -860.53
    ],
    "cover": {
-    "dmg": 0.65,
+    "dmg": 0.6,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
@@ -103,12 +103,12 @@
   "riohondo/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 222.06,
+   "winner": 223.29,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "67644ff89dc12a784f6034c4"
+   "digest": "a668b18077c24afe0dec95a6"
   },
   "riohondo/cs/rain": {
    "finished": 13,
@@ -118,37 +118,37 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "250e7d7fcc3cf0f1e994dd92"
+   "digest": "bfda3893630bea5d280fa4f1"
   },
   "riohondo/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 190.13,
+   "winner": 190.49,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ffe322aec387e9e41fb8a2b3"
+   "digest": "26c99c315119e6b301fb8692"
   },
   "riohondo/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 192.03,
+   "winner": 193.08,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c6d5fd4b0c11466d5501ce0c"
+   "digest": "177b1c05f6c2de1c3f52af92"
   },
   "riohondo/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 226.52,
+   "winner": 229.08,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0c600fa158104764a5d226ce"
+   "digest": "d5bf7cae5a2d791bdfc9d966"
   }
  },
  "world": {

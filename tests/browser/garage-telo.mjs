@@ -744,6 +744,13 @@ try {
       Garage3D._dbg.raise(0.55); __garage.advance(0.1); const cv = Garage3D.cur, w = new THREE.Vector3(), b = new THREE.Vector3(); cv.parts.motor.userData.pool.getWorldPosition(w); cv.v.blob.getWorldPosition(b);
       const o = { lift: Garage3D.info.lift, pool: +w.y.toFixed(3), blob: +b.y.toFixed(3) }; Garage3D.show(cv.spec); __garage.advance(0.1); return o; });
     T.check('the lift\'s pads planned on every car with all its parts (clear of the tyres, in the arms\' reach, on the underside); the electric car up on the lift: its light\'s pool and shadow on the floor', !pl.length && ev.lift >= 0.5 && ev.pool < 0.02 && ev.blob < 0.02, JSON.stringify({ pl, ev }));
+    // (HUDOURNIK 26: an engine bay of its own, no bonnet: its engine cover opens in the bonnet's place, K.part's bay)
+    {
+      const hu = await page.evaluate(() => { const s0 = Garage3D.cur.spec, on = (id) => { Garage3D.show({ M: Core.MODELS.find(m => m.id === id), color: 0xd81f2a, stripe: true, upg: {}, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.5); };
+        on('hudournik'); const U = Garage3D.cur.v.body.geometry.userData, o = { own: U.ownBay, eng: U.engN / 3, cover: !!U.ranges.cover, hood: !!U.ranges.hood, open: Garage3D.openPart('hood') }; __garage.advance(1.2);
+        o.name = (Garage3D.opened || {}).name; Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; });
+      T.check('HUDOURNIK 26: its engine cover opens in the garage as the bonnet does (the power unit under it) and shuts', hu.own && hu.cover && !hu.hood && hu.eng > 100 && hu.open === true && hu.name === 'hood' && hu.shut, JSON.stringify(hu));
+    }
   }
 
   // (part 4 begins with the car the sections before it leave: the rally car)
@@ -765,7 +772,10 @@ try {
 
   // 8a. (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«) ten quick taps on the next car's button: while they come, no
   // car's picture drawn (Garage3D.swapping: the buttons' and screens' pictures wait); settled: one car on the table (the others driven
-  // out and freed), no error; five on, five back (the same car again): no more geometries or textures than after the first ten
+  // out and freed), no error; five on, five back (the same car again), then the same ten taps once more: no more geometries or textures
+  // than after the first time. (The two compared walks go past the same cars: a model shown for the first time stays in Render's shared
+  // cache (its body, tail, wheels) for good, no leak; the first five on are five new cars since this part no longer comes after section 7,
+  // which shows every car (#2105): measured 23. 12. 2026: 166 -> 178, all of it the shared ones, the cars' own 112-113 all along)
   if (DEL === 4 && VSE) {
     const R = await page.evaluate(async () => {
       const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] }, car0 = __garage.S.car;
@@ -774,11 +784,11 @@ try {
         out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); };
       const taps = async (seq) => { for (const b of seq) { document.getElementById(b).click(); out.swapping = out.swapping && Garage3D.swapping; __garage.advance(0.1); await tick(); } };
       await taps(Array(10).fill('g-next')); await settle();
-      await taps([...Array(5).fill('g-next'), ...Array(5).fill('g-prev')]); await settle();
+      for (let k = 0; k < 2; k++) { await taps([...Array(5).fill('g-next'), ...Array(5).fill('g-prev')]); await settle(); }
       __garage.pickCar(car0); await tick(); await settle(); out.cars.pop(); out.gone.pop(); out.mem.pop(); out.t.pop();   // (the car before: the next checks as they were)
       return out; });
-    const [a, b] = R.mem;
-    T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others out and freed; ten more: no more geometries or textures',
+    const [, a, b] = R.mem;
+    T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others out and freed; the same ten again: no more geometries or textures',
       R.swapping && R.cars.every(n => n === 1) && R.gone.every(n => n === 0) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
   }
 

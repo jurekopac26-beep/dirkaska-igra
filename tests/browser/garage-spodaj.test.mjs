@@ -81,7 +81,9 @@ try {
   // plain plate nor the garage's bottom; the same ways out
   await pick('kolibri');
   {
-    const k0 = await st(), out = {};
+    // (the home view first: the camera and the car's box at rest, two equal readings half a second of the scene apart)
+    let k0 = await st(); const out = {};
+    for (let i = 0; i < 40; i++) { await page.evaluate(() => { __garage.advance(0.5); }); await run(); const k = await st(), same = near(k.rig, k0.rig) && k.lift < 0.001; k0 = k; if (same) break; }
     const homeK = (s) => !s.under && !s.inner && s.lift < 0.001 && s.on === 'false' && !s.cls && near(s.rig, k0.rig) && s.cam[1] > 1;
     const seenK = (s) => s.under && s.inner === true && s.in && s.up > 0.5 && s.lift > 1 && s.on === 'true' && s.cls;
     await page.click('#g-pod'); await run(); const u = await st();
@@ -134,7 +136,8 @@ try {
 
   // 4. every vehicle seen from below: its own bottom, or the garage's (js/garaza-dno.js) in the plate's place while it is up: within the
   // car's outline, nothing of it lower than 12 cm under the car's lowest edge, its cost bounded; on the floor again the plate (a
-  // vehicle of the schematic view would have its own, not measured here: there is none now, the KOLIBRI among those with their own)
+  // vehicle of the schematic view would have its own, not measured here: there is none now, the KOLIBRI among those with their own;
+  // nor a low flat car on the garage's bottom: they all have their own by now)
   {
     const o = await page.evaluate(async () => { const D = Garage3D._dbg, was = Garage3D.cur.spec, out = { bad: [], own: 0, dno: 0, n18: [], tris: 0, kinds: {} };
       for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur; D.ownIn(cv); if (cv.ownUb == null) { out.n18.push(M.id); continue; } D.raise(1.2);
@@ -144,7 +147,7 @@ try {
           if (!(b.min.x > K.rear - 0.15 && b.max.x < K.front + 0.02 && b.max.z <= w + 0.01 && b.min.z >= -w - 0.01 && b.min.y > low - 0.12)) out.bad.push([M.id, [b.min.x - K.rear, b.max.x - K.front, b.max.z - w, b.min.y - low].map(v => +v.toFixed(3))]); }
         D.raise(0); if (!cv.ownUb && (cv.dno.visible || !cv.under.visible)) out.bad.push([M.id, 'floor']); await new Promise(r => setTimeout(r, 0)); }
       Garage3D.show(was); __garage.advance(0.1); return out; });
-    T.check(`every vehicle has a bottom to see from below: ${o.own} their own, ${o.dno} the garage's (at most ${o.tris} triangles, within the car's outline), drawn only while the car is up; none left to the schematic view (${o.n18.length})`, !o.bad.length && !o.n18.length && o.own + o.dno > 50 && o.tris > 5000 && o.tris < 32000 && Object.keys(o.kinds).length === 4, JSON.stringify(o));
+    T.check(`every vehicle has a bottom to see from below: ${o.own} their own, ${o.dno} the garage's (at most ${o.tris} triangles, within the car's outline), drawn only while the car is up; none left to the schematic view (${o.n18.length})`, !o.bad.length && !o.n18.length && o.own + o.dno > 50 && o.tris > 5000 && o.tris < 32000 && ['floor', 'ev', 'frame'].every(k => o.kinds[k]), JSON.stringify(o));
   }
   T.check('no page errors (the garage)', !errors.length, errors.slice(0, 5).join(' | '));
 
