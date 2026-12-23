@@ -1,8 +1,8 @@
 /* =========================================================================
-   WORLD — realizem 13: the fences and walls OpenStreetMap has round seven more real circuits on the shared builder (js/world-rbring.js)
+   WORLD — realizem 13: the fences and walls OpenStreetMap has round six more real circuits on the shared builder (js/world-rbring.js)
    outside the 15 tracks of the packages (docs/realizem.md) and the game did not draw: Silkeborg's metal wall, Sosnová's noise barrier and
    the fence along its lap, Pembrey's fences, Zandvoort's fences that stand outside the game's barriers, the fences past the barriers of
-   Sakhir, Sepang and Quezaltepeque and the walls Sakhir and Quezaltepeque have behind their first line. (Kågeröd: the one thing OSM has
+   Sakhir and Quezaltepeque (Sepang's: js/world-sepang.js) and the walls Sakhir and Quezaltepeque have behind their first line. (Kågeröd: the one thing OSM has
    more is the fence round its grounds, whose course its own note calls uncertain: not drawn. Kildare, Aguascalientes, Río Hondo: OSM has
    no fence or wall within 60 m of their laps. Biķernieki: most of its fences follow the track where the game's barriers stand and the
    rest are short spurs: not drawn. The wall, tyre wall or guard rail OSM has nearest the road is a circuit's own protective line, which
@@ -189,18 +189,6 @@
     [3.6, 707.6, 29.8, 692.9],   // w1487598823: 30 m, s 4724-4730 L
     [-80.9, 541, -66.8, 501.1, -78.7, 500.1],   // w1360978571: 54 m, s 4852-4892 L
   ] };
-  // Sepang: its walls in OSM are its tyre walls (material=tyres) and the pit wall, the circuit's own protective lines: not drawn. Drawn: the
-  // fences past the game's barriers, 30 m or more
-  const SP13 = { fence: [
-    [-389.1, -436.7, -336.9, -434.9],   // w144510772: 52 m, s 1294-1338 L
-    [-237.6, -451.8, -237, -449.7, -291.8, -439.3, -320.3, -436.8, -336.9, -437.8],   // w144510779: 103 m, s 1344-1440 L
-    [-195.8, -463, -215.4, -457.5, -237.9, -453.3, -237.6, -451.8],   // w144510780: 45 m, s 1440-1482 L
-    [-31.1, -321.5, -29.5, -362.3, -27.7, -383, -25.1, -400.3, -21.1, -417.3],   // w144510777: 97 m, s 1672-1762 L
-    [127.7, -189.4, 114.8, -183.8, 105.5, -180.9, 93.3, -178.2, 79.4, -176.6, 68.4, -176.1, 60.9, -177.2, 52.3, -179.8, 40.9, -184.1, 22.7, -193.2],   // w144510770: 110 m, s 1924-2048 L
-    [344, -128.6, 344, -140.4, 342, -156, 339.5, -170.6, 338.7, -173.1],   // w144533527: 45 m, s 2312-2348 R
-    [309.8, -75.8, 258.4, -56.2],   // w144367516: 55 m, s 5214-5262 R
-    [300.1, -80.2, 281.1, -74.9, 262.7, -68.4],   // w144367522: 39 m, s 5222-5258 R
-  ] };
   // Quezaltepeque: the walls behind the fence at the venue's southern edge (barrier=wall; no height, no material: concrete 2 m, as Sakhir's),
   // 30 m or more, and the fences past the game's barriers, 30 m or more
   const QZ13 = { wall: [
@@ -225,6 +213,5 @@
   chain('pembrey', (K) => { fences(K, PE13.fence); });
   chain('zandvoort', (K) => { fences(K, ZA13.fence); });
   chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); fences(K, SK13.fence); });
-  chain('sepang', (K) => { fences(K, SP13.fence); });
   chain('quezaltepeque', (K) => { for (const f of QZ13.wall) wall(K, f, 2, CONC); fences(K, QZ13.fence); });
 })();
