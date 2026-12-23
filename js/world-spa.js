@@ -25,8 +25,8 @@
      OpenStreetMap land cover def.lc), in the Ardennes' own look: fresh grazed pastures, spruce planted in straight rows on the steep valley
      sides (forestry compartments of mature, young and felled spruce and of beech; birches along the edges of the woods), a top-category
      circuit's run-offs (asphalt where the barriers stand far out, gravel in a few corners: def.runoffTarmac, def.gravelStrips), red and
-     white kerbs, mown stripes on the verges, concrete walls, tyre walls and catch fences, slate-roofed houses, grandstands with coloured
-     seats; the pits, the support pits behind their wall, the Eau Rouge brook, the TV towers, the big screens, the sponsors' boards and the
+     white kerbs, verges in one mown green (no source for stripes), concrete walls, tyre walls and catch fences, slate-roofed houses, grandstands with coloured
+     seats; the pits, the support pits behind their wall, the Eau Rouge brook, the TV towers, the big screens and the
      marshals in orange. */
   function spaGrassTex(aniso) {   // the Ardennes pasture under the vertex colours (256 px = 14 m, tileable): a fresh, cool green grazed short, clover, daisies, a few buttercups
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4501);
@@ -60,7 +60,7 @@
     return b.geometry();
   }
   let spaATex = null;
-  function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners, the game's sponsors (boards on the rails)
+  function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners
     if (spaATex) spaATex.dispose();
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
     const cell = (k, bg, fg, txt, px, stripe) => { const cx = (k % 4) * 256, cy = Math.floor(k / 4) * 64; x.fillStyle = bg; x.fillRect(cx, cy, 256, 64); if (stripe) { x.fillStyle = stripe; x.fillRect(cx, cy + 56, 256, 8); x.fillRect(cx, cy, 256, 4); }
@@ -71,8 +71,6 @@
     const B = 20 + names.length;
     cell(B, '#16181c', '#fff', 'SPA · ARDENNES', 28);   // (the place, not the circuit's name: CLAUDE.md, legal safety)
     cell(B + 1, '#c8261f', '#fff', 'EAU ROUGE', 38); cell(B + 2, '#f2c21a', '#111', 'BELGIQUE · BELGIË', 28); cell(B + 3, '#123f86', '#fff', 'DÉPART · ARRIVÉE', 28);
-    const SP = (typeof Tex !== 'undefined' && Tex.SPONSORS) || [['HITROLET', '#101418', '#ffd23f']];
-    for (let k = 0; k < 8; k++) { const [txt, bg, fg] = SP[k % SP.length]; cell(40 + k, bg, fg, txt, 40, 'rgba(255,255,255,.14)'); }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (spaATex = t);
   }
   // the verge's cross-section beyond the road edge ([offset, height above the road]), lifted onto the ground where it rises: the verges, the
@@ -149,7 +147,7 @@
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
       const st = sstep(0.86, 0.62, ny) * 0.85; r = lerp(r, 1.1, st); g = lerp(g, 0.8, st); b = lerp(b, 0.86, st);   // earth and slate on the steep banks
-      if (dd < 5) { const t = sstep(5, 0.5, dd), sp = Math.sin(dd * 1.96) > 0 ? 1.04 : 0.95; r = lerp(r, 0.97 * sp, t); g = lerp(g, 1.08 * sp, t); b = lerp(b, 0.95 * sp, t); }   // mown right behind the barriers, in light and dark stripes along the track
+      if (dd < 5) { const t = sstep(5, 0.5, dd); r = lerp(r, 0.97, t); g = lerp(g, 1.08, t); b = lerp(b, 0.95, t); }   // mown right behind the barriers
       o[0] = r; o[1] = g; o[2] = b; return o;
     };
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
@@ -363,15 +361,6 @@
     }
     const nPosts = posts.addTo(root, true);
     spaProps(out, (i) => t13(i));   // knockable tyre stacks at the exits and apexes
-    // advertising on the concrete walls (the game's own brands, tex.sponsors: 4 m boards, the text read from the road)
-    { const sb = new Chunks(128, true);
-      for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
-        const j = (i + 2) % N; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || kindAt((i + 1) % N, side) !== 1) continue;
-        if (usta(i, side) || usta(j, side) || usta((i + 1) % N, side)) { n++; continue; }   // (no board across an access road's mouth; the boards elsewhere keep their brands)
-        const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, bar = side > 0 ? T.br : T.bl, o = (ii) => side * (bar[ii] + 0.1);
-        const A = Pt(i, o(i), 0.14), B = Pt(j, o(j), 0.14), C = Pt(j, o(j), 0.96), D = Pt(i, o(i), 0.96), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
-        sb.get(A[0], A[2]).quadO(A, B, C, D, W1, Pt(i, side * (bar[i] + 2), 0.5), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
-      sb.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true); }
 
     /* ---- scenery helpers (vertex coloured, 128 m chunks) ---- */
     const scen = new Chunks(128), ban = new GB(true), crowdG = new GB(true);
@@ -408,19 +397,6 @@
       const A = [cx - ux * hw, cy, cz - uz * hw], B = [cx + ux * hw, cy, cz + uz * hw], C = [B[0], cy + H, B[2]], D = [A[0], cy + H, A[2]];
       ban.quadO(A, B, C, D, W1, [cx + tx, cy + H / 2, cz + tz], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
       box(scen.get(cx, cz), cx + tx * 0.06, cy - 0.02, cz + tz * 0.06, 0.08, H + 0.04, Wd + 0.04, Math.atan2(tz, tx), [0.3, 0.31, 0.33], null, true);
-    };
-    const railBoard = (i, side, Wd, H, cellK) => {   // a sponsor's board Wd m long on the rail around station i, read from the road, along the rail as it runs (its bends and its slope): in one piece on a straight rail, bent into more where it curves
-      const [u0, v0, u1, v1] = nrAUV(cellK), at = (f, o, y) => PtF(f, side * (barF(f, side) + 0.35 + o), 0.78 + y);
-      const walk = (dir) => { let f = i, d = 0, p = at(f, 0, 0); while (d < Wd / 2) { const q = at(f + dir * 0.25, 0, 0), e = Math.hypot(q[0] - p[0], q[2] - p[2]); if (d + e >= Wd / 2) return f + dir * 0.25 * (Wd / 2 - d) / e; d += e; f += dir * 0.25; p = q; } return f; };
-      const fa = walk(side), fb = walk(-side), st = (q) => fa + (fb - fa) * q;   // (the text's left edge: ahead on the right of the road, behind on its left)
-      const off = (n) => { let m = 0; for (let k = 0; k < n; k++) { const a = at(st(k / n), 0, 0), b = at(st((k + 1) / n), 0, 0); for (const t of [0.25, 0.5, 0.75]) { const p = at(st((k + t) / n), 0, 0); m = Math.max(m, Math.hypot(...p.map((v, c) => v - lerp(a[c], b[c], t)))); } } return m; };
-      let n = 1; while (n < 6 && off(n) > 0.06) n++;   // (the rail nowhere more than 6 cm off the board)
-      const dk = [0.3, 0.31, 0.33], mid = at(i, 0, 0), g = scen.get(mid[0], mid[2]);
-      for (let k = 0; k < n; k++) { const f0 = st(k / n), f1 = st((k + 1) / n), ua = lerp(u0, u1, k / n), ub = lerp(u0, u1, (k + 1) / n), fm = (f0 + f1) / 2;
-        const A = at(f0, 0, 0), B = at(f1, 0, 0), C = at(f1, 0, H), D = at(f0, 0, H), A2 = at(f0, 0.1, -0.02), B2 = at(f1, 0.1, -0.02), C2 = at(f1, 0.1, H + 0.02), D2 = at(f0, 0.1, H + 0.02), inn = at(fm, 0.05, H / 2);
-        ban.quadO(A, B, C, D, W1, inn, [[ua, v0], [ub, v0], [ub, v1], [ua, v1]]);
-        g.quadO(A2, B2, C2, D2, dk, inn); g.quadO(D, C, C2, D2, dk, inn);   // (its dark back and top)
-        if (k === 0) g.quadO(A, D, D2, A2, dk, inn); if (k === n - 1) g.quadO(B, C, C2, B2, dk, inn); }
     };
     const signPost = (s, side, extra, cellK, Wd, H, y0) => {   // a board on two posts beside the track, facing the traffic
       const [x, z, i] = onSide(s, side, extra), y = nrGround(x, z), g = scen.get(x, z), nx = T.nx[i], nz = T.nz[i];
@@ -690,7 +666,7 @@
     for (const z of T.drs || []) { const s = sAt(z.act), side = roomSide(s); if (side > 0 && def.pit && T.pitAt(s)) continue; signPost(s, side, 1.4, 3, 2.4, 1.0, 1.6); }   // DRS boards where each zone opens
 
     /* ---- the TV cameras (on a scaffold tower on the outside of the famous corners: the cameraman at his camera under a sunshade), big video
-       screens across the track from the grandstands, the game's own sponsors on boards along the rails of the straights, and the marshals in
+       screens across the track from the grandstands (no advertising boards along the rails: no source for them), and the marshals in
        orange at their posts, a flag in hand (both of them figures of the instanced crowd: filming, waving a flag) ---- */
     {
       const free = (x, z, r) => !excluded(x, z) && !naCesti(x, z, r) && nrSlope(x, z) < 0.45 && nrNear(x, z).dd > r;   // (clear of other scenery, not on a steep bank, not near another leg)
@@ -729,13 +705,6 @@
         exclPush(x, z, 6); CR.avoid(x, z, 4);
       }
       if (!scrG.empty) { const m = addM(scrG, new THREE.MeshBasicMaterial({ map: scrTex, color: 0xe6e6e6 })); if (m) m.castShadow = false; }
-      for (const [a, b, sides] of [[300, 900, [-1]], [1430, 2140, [-1, 1]], [5200, 5640, [-1, 1]], [6250, 6560, [-1, 1]]]) {   // sponsors over the rails along the straights
-        for (const side of sides) for (let dd = a, k = 0; dd < b; dd += 14, k++) {
-          const s = sAt(dd), i = T.idx(s); if (kindAt(i, side) !== 0) continue;
-          if (SC) { let u = false; for (let d = -3; d <= 3 && !u; d++) u = usta((((i + d) % N) + N) % N, side); if (u) continue; }   // (none across an access road's mouth)
-          railBoard(i, side, 9.6, 0.82, 40 + ((k + (side > 0 ? 3 : 0) + Math.floor(a / 7)) % 8));
-        }
-      }
       for (const [px, pz] of def.posts || []) {   // the marshals at their posts: two in orange, one with a flag
         const i0 = T.nearestIdx(px, pz), lat = (px - T.px[i0]) * T.nx[i0] + (pz - T.pz[i0]) * T.nz[i0], side = lat > 0 ? 1 : -1, mv = postMv.get(px + ',' + pz), i = mv == null ? i0 : mv;   // (beside a post moved out of an access road's way)
         const [x, z] = onSide(i * ds, side, 1.1), fx = -T.nx[i] * side, fz = -T.nz[i] * side, y = nrGround(x, z);
@@ -792,8 +761,8 @@
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
     if (World.ext.spaDan) out.dan = World.ext.spaDan({ scen, CR, naCesti, SC, sAt, nameD, roomSide, inBrook, posts: postsAt, exclPush, def });   // the race day beside the circuit: js/world-spa-dan.js
-    // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand; a sponsor banner on them now and then
-    const fenceC = new Chunks(256, true), spC = new Chunks(256, true);
+    // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand
+    const fenceC = new Chunks(256, true);
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across an access road's mouth)
     for (const side of [-1, 1]) {
       const fc = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
@@ -802,12 +771,6 @@
         const e = fc[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y, T.pz[ii] + T.nz[ii] * o]; };
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         const q0 = Q(i, 0.9); fenceC.get(q0[0], q0[2]).quadO(q0, Q(j, 0.9), Q(j, 4.2), Q(i, 4.2), W1, ins, [[u0, 0], [u1, 0], [u1, 1.3], [u0, 1.3]]);
-        const j2 = (i + 2) % N;
-        if (i % 13 === 0 && fc[j2] && fc[i] !== 2) {   // a sponsor banner on the chain link, 4 m long (tex.sponsors), read from the road
-          const k = Math.floor(crH(i, side, 51) * 8), su = (k % 2) / 2, sv = 1 - Math.floor(k / 2) / 4, pull = (p, ii) => [p[0] - T.nx[ii] * side * 0.06, p[1], p[2] - T.nz[ii] * side * 0.06];
-          const a = pull(Q(i, 2.2), i), b = pull(Q(j2, 2.2), j2);
-          spC.get(a[0], a[2]).quadO(a, b, pull(Q(j2, 3.15), j2), pull(Q(i, 3.15), i), W1, ins, side > 0 ? [[su + 0.5, sv - 0.25], [su, sv - 0.25], [su, sv], [su + 0.5, sv]] : [[su, sv - 0.25], [su + 0.5, sv - 0.25], [su + 0.5, sv], [su, sv]]);
-        }
         if (i % 3 === 0) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 4.45, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
         acc += ds;
       }
@@ -889,47 +852,27 @@
     for (const t of tk) t.addTo(root, true);
     for (const t of tf) t.addTo(root, false);
 
-    /* ---- terrain tiles and the grass verges out past the barriers (256 m chunks), coloured now; mown in stripes along the track (as at the
-       Štajerska and Suzuka): MOW_W m bands on the verge inside the barrier, light and dark in turn from 1.2 m past the edge, and MOW_B dark
-       bands on the open lawns out past the barrier from 3.5 m behind it (the terrain's own colour and grass, fading out 20-36 m out, 5 cm over
-       the ground): not in the woods, the scrub or by the villages, under the stands and buildings, by the brook, where another leg of the track
-       is nearer, where the inside of a bend would fold them, nor on the pit lane's side ---- */
+    /* ---- terrain tiles and the grass verges inside the barriers (256 m chunks), coloured now; the verge in one mown green (the map and the
+       sources have no mower's bands, so none are drawn) ---- */
     let nTiles = 0, nStb = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vA = [0.93, 1.1, 0.9], vB = [0.82, 0.97, 0.8], MOW_D = vB.map((v, k) => 1 - v / vA[k]);   // the mower's stripes: light, dark (and how much darker)
+      const vM = [0.875, 1.035, 0.85];   // the mown verge
       const PH = World.rastje && World.rastje.aktivna(def) ? World.rastje.prehod : null;   // (js/world-rastje.js)
-      const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5, bandC = (b) => (b % 2 ? vA : vB), PD = def.pit, pitSd = PD ? Math.sign(PD[0]) : 0;
-      const own = (x, z, i) => { const n = nrNear(x, z), d = Math.abs(n.i - i); return n.i >= 0 && Math.min(d, N - d) < 30; };
-      const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || (OK && OK.on(x, z, 0)) || naCesti(x, z, 0.5) || inBrook(x, z, 4) || !own(x, z, i)) return null;
-        const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * (1 - nrLCf(x, z, 3)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])), c = nrGCol(x, z);
-        return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
       for (let c0 = 0; c0 < N; c0 += CH) {
-        const gv = new RB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
+        const gv = new RB(true), pv = [-1, -1], pw = [null, null];
         for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
           const i = ii % N;
           for (const side of [-1, 1]) {
-            const si = side2(side), bar = side > 0 ? T.br[i] : T.bl[i], fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9;
-            const pit = side === pitSd && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25));
-            for (let b = 0; b < MOW_B; b++) {   // the lawns out past the barrier
-              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null;
-              if (!B) { pm[si][b] = -1; continue; }
-              const q = side > 0 ? [A, B] : [B, A], r = gv.row(q.map(e => e.p), q.map(e => e.c), q.map(e => [e.p[0] / 14, -e.p[2] / 14]));
-              if (pm[si][b] >= 0) gv.link(pm[si][b], r, 0, 1); pm[si][b] = r;
-            }
-            // the verge inside the barrier: its cross-section with the bands' edges on it (each edge twice: a sharp change of colour)
-            const vr = spaVerge(i, side), [o1, h1] = vr[1], [o2, h2] = vr[2], band = [], bc = [];
-            for (let b = 1; b <= MOW_N; b++) { const o = Math.min(o1 + b * MOW_W, o2), h = h1 + (h2 - h1) * (o - o1) / Math.max(1e-6, o2 - o1); band.push([o, h], [o, h]); bc.push(bandC(b), bandC(b + 1)); }
-            const bo = Math.max(1, Math.min(MOW_N + 1, Math.ceil((o2 - o1) / MOW_W - 1e-6)));   // (the band the verge ends in)
-            const pr = [vr[0], vr[1], ...band, vr[2], vr[3], vr[4]], pts = pr.map(([o, h]) => Pt(i, side * o, h)), nL = pr.length;
-            const g3 = nrGCol(pts[nL - 2][0], pts[nL - 2][2]), g4 = nrGCol(pts[nL - 1][0], pts[nL - 1][2]), vg = bandC(bo);
-            let cols = [vA, bandC(1), ...bc, vg, [lerp(vg[0], g3[0], 0.5), lerp(vg[1], g3[1], 0.5), lerp(vg[2], g3[2], 0.5)], g4];
+            const si = side2(side), pr = spaVerge(i, side), pts = pr.map(([o, h]) => Pt(i, side * o, h)), nL = pr.length;   // the verge inside the barrier: its cross-section
+            const g3 = nrGCol(pts[nL - 2][0], pts[nL - 2][2]), g4 = nrGCol(pts[nL - 1][0], pts[nL - 1][2]);
+            let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], 0.5)), g4];
             if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : PH(c, g4, (pr[k][0] - oa) / ow)); }   // (Realizem G0: the soft step to the slope)
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };   // rows run left -> right
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));   // (the terrain tiles' grass scale: no seam)
             const ow = side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse(), qw = pw[si];
-            if (pv[si] >= 0) for (let k = 0; k < nL - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not the bands of no width)
+            if (pv[si] >= 0) for (let k = 0; k < nL - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not a strip of no width)
             pv[si] = rv; pw[si] = ow;
           }
         }
@@ -952,7 +895,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
-    fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true);
+    fenceC.addTo(root, fMat, false, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;

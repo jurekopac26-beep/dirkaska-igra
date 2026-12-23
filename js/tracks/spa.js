@@ -30,6 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // on the map): [from, to, side (-1 left, 1 right), width, metres from the kerb's outer edge to where it begins (none: 0)]
     // (at Blanchimont the barrier on the outside moves back 12 m for its gravel: [from, to, side, metres])
     runoffTarmac: true,
+    noTufts: true,   // no clumps of grass along the verge inside the barriers: no source for them (js/world.js verge)
     wide: [[5640, 5760, 1, 12]],
     gravelStrips: [[280, 285, -1, 6.5, 8], [285, 310, -1, 10.5, 3], [310, 315, -1, 9.5, 1.5], [315, 320, -1, 8.5, 1], [320, 325, -1, 7, 1],
       [325, 335, -1, 4.5, 1], [335, 460, -1, 3], [990, 1110, -1, 24], [2245, 2345, 1, 3], [2350, 2360, 1, 6], [2360, 2365, 1, 8],

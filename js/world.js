@@ -3997,6 +3997,7 @@ const World = (function () {
     return mat;
   }
   function verge(o) {
+    if (T.def.noTufts) return;   // (a track whose sources show no such clumps: Spa)
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
     const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
