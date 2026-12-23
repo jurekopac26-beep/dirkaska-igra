@@ -265,6 +265,22 @@ const Core = (function () {
         const m = this.gmown = [new Uint8Array(N), new Uint8Array(N)];
         for (const [a, b, side] of def.mown) for (let d = a; d <= b; d += ds / 2) m[side > 0 ? 1 : 0][this.idx(this.startS + d)] = 1;
       }
+      // gravel traps on their real outlines (def.traps = [[side, [[d, inner, outer], ...]], ...], d in metres after the start line, side -1 left /
+      // 1 right, inner and outer in metres from the centre line; closed circuits): trI / trO [left, right] hold the edges per sample, cut 0.7 m
+      // before the barrier (0, 0: no trap). The gravel is there only (see surface), grass before and past it; gravL / gravR say where a trap
+      // is, but for def.mown, whose strips keep the flags they had. The barrier's line is not touched; without the field nothing changes
+      this.trI = this.trO = this.gravW = null;
+      if (def.traps && !open) {
+        this.gravW = [this.gravL.slice(), this.gravR.slice()];   // (the flags as without the field: what stands by them, the knockable props and the builder's fences, stays put)
+        const I = this.trI = [new Float32Array(N), new Float32Array(N)], O = this.trO = [new Float32Array(N), new Float32Array(N)];
+        for (const [side, P] of def.traps) { const h = side > 0 ? 1 : 0, bar = h ? this.br : this.bl;
+          for (let i = 0, k; i < N; i++) { const d = ((i * ds - this.startS) % this.len + this.len) % this.len;
+            if (d < P[0][0] || d > P[P.length - 1][0]) continue;
+            for (k = 1; k < P.length - 1 && P[k][0] < d; k++);
+            const a = P[k - 1], b = P[k], t = (d - a[0]) / (b[0] - a[0]), n = lerp(a[1], b[1], t), o = Math.min(lerp(a[2], b[2], t), bar[i] - 0.7);
+            if (o - n > 0.5) { I[h][i] = n; O[h][i] = o; } } }
+        for (let h = 0; h < 2; h++) { const g = h ? this.gravR : this.gravL; for (let i = 0; i < N; i++) if (!(this.gmown && this.gmown[h][i])) g[i] = O[h][i] > 0 ? 1 : 0; }
+      }
       // DRS zones (def.drs = [[turn, detection, activation, next turn], ...], metres relative to the turns of def.turns, or to a corner of
       // def.names by its label; closed circuits): { det, act, end } in metres after the start line, the zone closing 60 m before the next turn
       // (see Race._drs)
@@ -1872,6 +1888,13 @@ const Core = (function () {
     // (def.setts), 8 cobbles in the rain; 9 a roundabout's island of dense tall grass (def.rings isl 'tall': grass, slower; Car.ws and so the rest of the
     // game, the sound, the marks, the dirt, the commentary, the network, see it as grass, 2); a road of several kinds (_buildSections): the width, the road's
     // surface and the verge's at the query's sample. A side road (q.k >= 0, past the road's own asphalt): asphalt, or makadam on a forest road, the gravel of the verge past its edge
+    // def.traps: is the point ad metres from the centre line on side h (0 left, 1 right), between the samples i and i + 1 at t, in a gravel trap: its
+    // edges run straight from sample to sample, at an end to a point (as js/world-rbring.js draws them)
+    _inTrap(h, i, t, ad) {
+      const I = this.trI[h], O = this.trO[h], j = (i + 1) % this.N, a = O[i] > 0, b = O[j] > 0; if (!a && !b) return false;
+      const m = a ? (I[i] + O[i]) / 2 : (I[j] + O[j]) / 2;
+      return ad >= lerp(a ? I[i] : m, b ? I[j] : m, t) && ad <= lerp(a ? O[i] : m, b ? O[j] : m, t);
+    }
     surface(q, nova) {   // (nova: asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass, see below)
       if (this._tall) for (const R of this._tall) { const dx = q.x - R.x, dz = q.z - R.z; if (dx * dx + dz * dz < R.ie * R.ie) return 9; }
       const wa = this.wa, d = q.d, ad = Math.abs(d), w = wa ? lerp(wa[q.a], wa[this.open ? Math.min(this.N - 1, q.a + 1) : (q.a + 1) % this.N], q.t) : this.w;
@@ -1894,6 +1917,7 @@ const Core = (function () {
       const i = q.a;
       if (this.curb[i] && ad <= w + this.curbW) return 1;
       if (this.gstrip) { const g = this.gstrip[d > 0 ? 1 : 0][i]; if (g > 0 && ad <= w + this.curbW + g) return 3; }
+      if (this.trI && !(this.gmown && this.gmown[d > 0 ? 1 : 0][i])) return this._inTrap(d > 0 ? 1 : 0, i, q.t, ad) ? 3 : 2;   // (def.traps: gravel on the traps' own outlines, grass elsewhere)
       const grav = (d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
       return grav ? (this.def.runoffTarmac ? 4 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;

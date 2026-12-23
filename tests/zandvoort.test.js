@@ -84,25 +84,42 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
   // the mown verges (def.mown, five strips no source has as gravel): grass to the tyres of the 'nova' physics (Track.surface(q, true) 2)
   // from past the kerb to the barrier on every sample of each, as the stripes drawn there; to the 'cs' physics (Track.surface(q)) what the
-  // same track without the field gives at every point (T0: gravel where flagged), as before; the gravel flags as they were (the world builders read them); the gravel
+  // same track without the fields mown and traps gives at every point (T0: gravel where flagged), as before; the gravel flags as they were (the world builders read them); the gravel
   // that OSM has stays gravel in both (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
-  const surf = (i, o, nova) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), nova), T0 = new C.Track(Object.assign({}, def, { mown: null })), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
+  const surf = (i, o, nova) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), nova), T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null })), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
   let notGrass = 0, flagged = 0, seen = 0, csOther = 0, csGravel = 0;
   for (const [a, b, sd] of M) for (let d = a; d <= b; d += T.ds) { const i = T.idx(T.startS + d), bar = sd > 0 ? T.br[i] : T.bl[i], in0 = T.w + T.curbW + 0.3; on[sd > 0 ? 1 : 0][i] = 1; seen++; flagged += (sd > 0 ? T.gravR : T.gravL)[i];
     for (const o of [in0, (in0 + bar) / 2, bar - 0.5]) { if (surf(i, sd * o, true) !== 2) notGrass++; const cs = surf(i, sd * o); if (cs === 3) csGravel++; const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; if (cs !== T0.surface(T0.query(x, z, i, {})) || cs !== T0.surface(T0.query(x, z, i, {}), true)) csOther++; } }
   let kept = 0, lost = 0, osm = 0, osmN = 0;
-  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const g = surf(i, sd * (T.w + T.curbW + 1), true) === 3 && surf(i, sd * (T.w + T.curbW + 1)) === 3; if (g) kept++; else lost++;
-    const d = dS(i * T.ds); if (sd < 0 && d >= 3485 && d < 3645) { osmN++; if (g) osm++; } }
-  check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel in both, the left at 3485-3645 m (OSM) whole',
-    M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && csOther === 0 && csGravel > 1000 && flagged / seen > 0.8 && lost === 0 && kept > 600 && osmN > 70 && osm === osmN,
-    `${seen} samples, nova ${notGrass} not grass, cs ${csGravel} gravel points (${csOther} not as without the field), ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3645 m left ${osm}/${osmN}`);
+  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const h = sd > 0 ? 1 : 0, o = (Math.max(T.trI[h][i], T.w + (T.curb[i] ? T.curbW : 0)) + T.trO[h][i]) / 2, g = surf(i, sd * o, true) === 3 && surf(i, sd * o) === 3; if (g) kept++; else lost++;
+    const d = dS(i * T.ds); if (sd < 0 && d >= 3485 && d < 3636) { osmN++; if (g) osm++; } }
+  check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel in both, the left at 3485-3636 m (OSM) whole',
+    M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && csOther === 0 && csGravel > 1000 && flagged / seen > 0.8 && lost === 0 && kept > 500 && osmN > 70 && osm === osmN,
+    `${seen} samples, nova ${notGrass} not grass, cs ${csGravel} gravel points (${csOther} not as without the field), ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3636 m left ${osm}/${osmN}`);
+  // the gravel on the outlines of OSM (def.traps, eight of them): Core's edges per sample (trI, trO) are those of the data, cut 0.7 m before the
+  // barrier; at every 0.5 m from the kerb to the barrier gravel inside them and grass outside, in both physics; both ends come to a point (no
+  // step from the kerb to the barrier: the width there under half the trap's widest); the barrier's line is that of the track without the field
+  const TP = def.traps || []; let bad = 0, pts = 0, area = 0, blunt = 0, barD = 0;
+  for (let i = 0; i < T.N; i++) { if (T.bl[i] !== T0.bl[i] || T.br[i] !== T0.br[i]) barD++;
+    for (const sd of [-1, 1]) { const h = sd > 0 ? 1 : 0; if (on[h][i]) continue; const bar = sd > 0 ? T.br[i] : T.bl[i], e = T.w + (T.curb[i] ? T.curbW : 0), a = T.trI[h][i], b = T.trO[h][i];
+      if (b > bar - 0.69) bad++; area += Math.max(0, b - Math.max(a, e)) * T.ds;
+      if (on[h][(i + 1) % T.N]) continue; const d = dS((i + 0.5) * T.ds), j = (i + 1) % T.N, cut = Math.min(bar, sd > 0 ? T.br[j] : T.bl[j]) - 0.7;   // (halfway to the next sample; the edges read from the data anew)
+      const P = (TP.find(t => t[0] === sd && d >= t[1][0][0] - 2 && d <= t[1][t[1].length - 1][0] + 2) || [])[1]; let A = 0, B = 0, sl = 0;
+      if (P) { if (d < P[0][0] + 2 || d > P[P.length - 1][0] - 2) continue; const at = (x) => { const k = Math.max(1, P.findIndex(p => p[0] >= x)), u = P[k - 1], v = P[k], t = (x - u[0]) / (v[0] - u[0]); return [u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t]; },
+          a = at(d - T.ds / 2), b = at(d + T.ds / 2); A = (a[0] + b[0]) / 2; B = Math.min((a[1] + b[1]) / 2, cut); sl = Math.abs(a[1] - b[1]) / 2; }   // (Core: straight between its samples)
+      for (let o = T.w + T.curbW + 0.05; o < Math.min(bar, cut + 0.7); o += 0.5) { if (P && (Math.abs(o - A) < 1 || Math.abs(o - B) < 1 + sl || B - A < 1)) continue;   // (1 m: the outline bends between the samples; sl: a steep end, a point far out on a bend lies nearer one of the two)
+        const x = (T.px[i] + T.px[j]) / 2 + T.nx[i] * sd * o, z = (T.pz[i] + T.pz[j]) / 2 + T.nz[i] * sd * o, q = T.query(x, z, i, {}), g = T.surface(q); if (g === 0 || g === 4) continue;   // (the pit road)
+        const want = P && o >= A && o <= B ? 3 : 2; pts++; if (g !== want || T.surface(q, true) !== want) bad++; } } }
+  for (const [sd, P] of TP) { const W = P.map(p => { const i = T.idx(T.startS + p[0]); return Math.max(0, Math.min(p[2], (sd > 0 ? T.br[i] : T.bl[i]) - 0.7) - p[1]); }), mx = Math.max(...W); if (W[0] > mx / 2 || W[W.length - 1] > mx / 2) blunt++; }
+  check('the gravel traps on their OSM outlines: eight, 7 left and 1 right, gravel inside the outline and grass between it and the kerb and behind it in both physics, both ends tapering, none past the barrier, the barrier as without the field',
+    TP.length === 8 && TP.filter(t => t[0] > 0).length === 1 && bad === 0 && blunt === 0 && barD === 0 && area > 8000 && area < 20000, `${TP.length} traps, ${Math.round(area)} m2, ${bad} of ${pts} points wrong, ${blunt} blunt ends, ${barD} barrier samples moved`);
 }
 // 5b. the loose parts on the mown verges (Core stepDebris): the ground under a part is the one the race's cars have. Bonnets and wheels thrown onto
 // the middle of each strip (30 m/s along the road; the player's car parked half a lap away), every part's whole state after every step: 'nova'
 // to the last digit as on grass (as if the track answered every part what it answers a nova car), further than on gravel; 'cs' to the last digit as on the
 // track without the field; on the gravel OSM has (the left at 3560 m) both physics the same
 {
-  const T0 = new C.Track(Object.assign({}, def, { mown: null })), TG = new C.Track(def); TG.surface = (q) => T.surface(q, true);   // (TG: grass on the strips to whoever asks)
+  const T0 = new C.Track(Object.assign({}, def, { mown: null, traps: null })), TG = new C.Track(def); TG.surface = (q) => T.surface(q, true);   // (TG: grass on the strips to whoever asks)
   const MD = C.MODELS.find(m => m.id === 'sokol');
   const throwOn = (trk, phys, d, sd) => { const orig = Math.random; Math.random = seeded(5); try {
     const race = new C.Race(trk, { numAI: 0, playerGrid: 1, laps: 9, playerModel: MD, assist: 2, seed: 5, difficulty: 1, damage: 2, phys }); race.start();
