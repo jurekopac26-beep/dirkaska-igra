@@ -168,3 +168,14 @@ Veja `dodelava/kanaba-odgovori-2312` nad `dodelava/kanaba-faza-3`, brez PR. Izve
 - Slika: `docs/slike/kanaba/odgovori-2312-pred-po.webp`.
 - **Kolovoz 2400 D (pripomba B550, OSM w841185883)**: stopničastega konca ob asfaltu ni več; trak kolovoza ima počez 10 polj namesto 4 (po 0,5 m), zato se oblika bankine ne kaže več skozenj. Slika (zgoraj po, spodaj pred): `docs/slike/kanaba/odgovori-2312-kolovoz-po-pred.webp`.
 - **Pripombe pregleda B550, nespremenjeno**: stebrički pri 4700 D se vidijo samo z `?dan=0` (v igri je privzet dan dirke C) in so ocena brez vira; kolovoz gre še vedno tik ob nadstrešku hiše (lega po OSM); testa za stebričke in kolovoz ni. Potreben je golden Kanaba (svet, perf).
+
+### Kaj se je ob progi premaknilo (K55, 23. 12. 2026)
+
+Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvetja in kamnov ob Kanabi na osnovi veje (`e9adf4e`) in na njeni glavi (`019a6e9`), primerjane ena z drugo. Razdalje so metri dirke najbližje točke osi.
+
+- **Skalne gmote na pobočjih** (473 prej, 483 zdaj): premešane po **vsej progi**, nobena ni na istem mestu kot prej.
+- **Skalni bloki ob vznožju vsekov** (319 prej, 320 zdaj): prvih 263, do ~4250 m, je bitno enakih; od ~4300 m do cilja je 56 prejšnjih zamenjalo 57 drugih.
+- **Trava, cvetje, balvani in kamni ob cesti** (26 501 prej, 26 382 zdaj): spremenjeni samo med ~4264 m in ~4652 m, to je tam, kjer so tla drugačna (zid pri 4300–4345, nasip 4500–4650). 234 jih stoji na istem mestu na drugi višini, 171 šopov trave in cvetja je odpadlo, 52 je novih (od tega 19 kamnov). Zunaj tega odseka, tudi od 4652 m do cilja, je vse bitno enako.
+- **Vzrok**: bloki in gmote jemljejo števila iz enega naključnega niza (`js/world-prelaz.js:1356`, `RV`), blok, ki ga strmina tal izloči ali sprejme, pa porabi drugo število števil. Ko so se tla pri ~4300 m spremenila, se je niz zamaknil: za vse bloke od tam naprej in za vse gmote, ker se te rišejo za bloki. Trava in kamni imajo svoja niza s stalno porabo, zato se pri njih pozna samo sprememba tal.
+- **Na cesti ni nič**: najbližja skala je 15,6 m od osi (prej 11,5 m), nobena bližje kot 8 m; cesta je široka 9 m.
+- Posledica za golden: slike Kanabe se spremenijo po vsej progi, ne samo na mestih 2, 3 in 4.
