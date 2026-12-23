@@ -26,7 +26,7 @@
     seed: 1, snow: 'all',   // 'all': a ski resort in the season (snow everywhere, the roads ploughed), 'none', or a number: snow above that altitude
     ground: { grass: [0.42, 0.52, 0.26], forest: [0.3, 0.32, 0.2], shrub: [0.36, 0.4, 0.22], built: [0.5, 0.5, 0.46], rock: [0.56, 0.55, 0.52], dry: [0.62, 0.56, 0.38] },
     road: { line: 'white', centre: 'dash', double: true, edge: true, shoulder: [0.66, 0.66, 0.65], gravel: [0.62, 0.56, 0.46], paveC: [0.8, 0.8, 0.82] },
-    tileR: 190, tileR2: 290, snowbanks: true, rails: true, poles: { col: [0.95, 0.4, 0.08], band: [0.09, 0.09, 0.1], every: 15, h: 3.4 }, posts: true,
+    tileR: 190, tileR2: 290, fine: null, snowbanks: true, rails: true, poles: { col: [0.95, 0.4, 0.08], band: [0.09, 0.09, 0.1], every: 15, h: 3.4 }, posts: true,
     trees: { kinds: ['gum'], forest: 0.34, open: 0.03, near: 2.4, h: [6, 12], stags: 0, young: 0 }, rocks: true, nets: true, skiers: 50, lifts: true,
     bld: { walls: [[0.52, 0.36, 0.22], [0.66, 0.5, 0.32], [0.86, 0.84, 0.78], [0.42, 0.46, 0.4], [0.62, 0.32, 0.22], [0.72, 0.7, 0.64], [0.3, 0.38, 0.34]],
       roofs: [[0.22, 0.32, 0.26], [0.5, 0.18, 0.14], [0.3, 0.32, 0.34], [0.62, 0.64, 0.66], [0.16, 0.2, 0.26]] },
@@ -294,7 +294,7 @@
     if (SN) { out.ownSeason = true; out.season = 'winter'; }   // (a ski resort in the season: as built in every season, the render's winter adds the falling snow)
     vrPrep(); vrStubs();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
-    ZN = def.zones || [];
+    ZN = S.fine ? (def.zones || []).concat(S.fine) : def.zones || [];   // (style.fine [[x, z, r], …]: full tiles there too, away from the road, e.g. along Krásna Hôrka's main road)
     const isRun = (x, z) => vrLC(x, z) === 6;   // (a ski run: land cover class 6)
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind]), clear of the road and the side roads
     const blds = [];
@@ -308,6 +308,7 @@
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
       if (blds.some(b => Math.hypot(b.x - x, b.z - z) < Math.max(b.L, b.W) / 2 + r * 0.6)) continue;
       const pad = { x, z, r: Math.max(6, Math.min(r, 22)), b: 12, h: T.hy[i] - 0.25, i }; P.pads.push(pad); pulls.push(pad); }
+    if (typeof S.pads === 'function') for (const p of S.pads()) P.pads.push(p);   // (style.pads: level ground {x, z, r, b, h} under the track's own buildings, e.g. Krásna Hôrka's castle)
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (the trees and the buildings between the camera and the car fade out)
     const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
@@ -545,7 +546,9 @@
           if (vrNear(x, z).dd < 4 || vrStubAt(x, z, 2)) continue; const rx = 1.4 + RH() * 1.2, ry = 0.9 + RH() * 0.7, y = Math.max(vrGround(x, z), p.h);
           const rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; rock(naSR(x, z) ? off : scen.get(x, z), x, y + ry * 0.25, z, rx, ry, rx * (0.7 + RH() * 0.4), RH() * TAU, [0.9, 0.91, 0.95], RH, 0.3); API.ROCK_SMOOTH = rs; exclPush(x, z, rx + 1); } }
       const RC = rng(S.seed * 7 + 3 + p.i), hh = T.hd[p.i], c = Math.cos(hh), sn = Math.sin(hh), n = Math.min(10, Math.floor(p.r / 2.4));
-      for (let k = 0; k < n; k++) { if (RC() < 0.35) continue; const a = (k % 5 - 2) * 5, b = (k < 5 ? -1 : 1) * 3.2, px = p.x - sn * b + c * a, pz = p.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || excluded(px, pz, 1) && Math.hypot(px - p.x, pz - p.z) > p.r) continue; parked(carSR(px, pz, hh + PI / 2) ? off : scen.get(px, pz), px, vrGround(px, pz), pz, hh + PI / 2 + (RC() < 0.5 ? 0 : PI), RC); }
+      for (let k = 0; k < n; k++) { if (RC() < 0.35) continue; const a = (k % 5 - 2) * 5, b = (k < 5 ? -1 : 1) * 3.2, px = p.x - sn * b + c * a, pz = p.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || excluded(px, pz, 1) && Math.hypot(px - p.x, pz - p.z) > p.r) continue;
+        const q = S.pullCar ? S.pullCar(px, pz, hh + PI / 2) : [px, pz, hh + PI / 2];   // (style.pullCar: a car moved onto the track's own plot, e.g. Krásna Hôrka's P2)
+        parked(carSR(q[0], q[1], q[2]) ? off : scen.get(q[0], q[1]), q[0], vrGround(q[0], q[1]), q[1], q[2] + (RC() < 0.5 ? 0 : PI), RC); }
     }
 
     const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), tmp = [0, 0, 0, 0];
