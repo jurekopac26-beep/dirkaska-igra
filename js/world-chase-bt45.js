@@ -22,7 +22,8 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, BT = API.chaseBt, { vary, rng } = API;
   if (!BT || !BT.soil || !BT.softScen || !BT.tuft || !BT.mix3 || !BT.chain || !rng || !vary) return;
-  const { soil: soil7, tuft, softScen, mix3, chain } = BT;
+  const { soil: soil7, tuft: tuft0, softScen, mix3, chain } = BT;
+  let tuft = tuft0;   // (Tuzla's »zaplate 1« draws none: see the chain at the end)
   const TAU = Math.PI * 2;
   /* (as the sixth group's soil, with k corners: Lusail's patches with five, its busiest place being near CLAUDE.md's vertex budget) */
   const soilK = (k) => (scen, gH, gx, gz, rr, col, R, lift) => {
@@ -155,10 +156,17 @@
         const u = R(), k = 1 + 0.5 * Math.min(1, (o - 16) / 39);
         const Pp = c === 2 ? P2(R, TZ.maq, 1.4 * k, 1.2 * k) : u < 0.35 ? P2(R, TZ.pale, 1.6 * k, 1.6 * k) : u < 0.7 ? P2(R, TZ.brown, 1.6 * k, 1.6 * k) : u < 0.88 ? P2(R, TZ.gold, 1.6 * k, 1.6 * k) : P2(R, TZ.earth, 1.2 * k, 1.0 * k);
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
+    if (tuft !== tuft0) { st.sopi = 0; delete breg.bregSopi; }   // (»zaplate 1«: none drawn)
     if (ctx.out) { ctx.out.robBt45 = st; ctx.out.bregBt45 = breg; ctx.out.pasBt45 = pas; }
   };
 
   const L = API.rbLook || {};
   if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
-  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soilK(5); tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
+  /* Tuzla's look says zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): its patches seven tenths the size and
+     with the sixth group's soft edge (fadeSoil: the same random draws as soil), its tufts not drawn (their one draw still taken), so
+     every place stays where it was. Lusail and a Tuzla without the flag: as before */
+  if (L.tuzla) chain(L.tuzla, (ctx) => { const tla = L.tuzla.zaplate === 1 && BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root) : null;
+    try { soil = tla ? (scen, gH, gx, gz, rr, col, R, lift) => { if (L.tuzla.tlak && L.tuzla.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(gH, gx, gz, rr * 0.7, col, R, lift); } : soilK(5);   // (none on the paving before a stand: its eight draws still taken)
+      if (tla) tuft = (g, x, y, z, w, h, col, R) => { R(); };
+      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; } });
 })();

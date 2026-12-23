@@ -71,7 +71,7 @@
     for (const [key, e] of [['stands', 24], ['ga', 10], ['walls', 20]]) for (const [a, b, sd] of def[key] || []) for (let d = a - e; d <= b + e; d += T.ds) F[si(sd)][T.idx(sAt(d))] = 1;
     for (const c of T.corners || []) {
       if (c.sev < 3) continue;
-      const i1 = c.i1 < c.i0 ? c.i1 + N : c.i1, k2 = si(-c.dir), gr = k2 ? T.gravR : T.gravL;
+      const i1 = c.i1 < c.i0 ? c.i1 + N : c.i1, k2 = si(-c.dir), gr = T.gravW ? T.gravW[k2] : k2 ? T.gravR : T.gravL;   // (gravW: the flags without def.traps, Core)
       for (let k = c.i0 - 10; k <= i1 + 14; k++) { const ii = ((k % N) + N) % N; if (gr && gr[ii]) F[k2][ii] = 1; }
     }
     for (let i = 0; i < N; i++) { const d = dS(i * T.ds); if (d > -420 && d < 280) F[0][i] = F[1][i] = 1; }

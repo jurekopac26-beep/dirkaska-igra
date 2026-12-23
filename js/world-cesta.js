@@ -417,7 +417,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       for (const [a, b] of d.bridges || []) span(S0 + a - 3, S0 + b + 3, 0);
       if (d.loopBridge) span(S0 + d.loopBridge[0] - 1, S0 + d.loopBridge[1] + 1, 0);
       for (const [a, b] of d.galleries || []) span(S0 + a - 2, S0 + b + 2, 0);
-      for (const [a, b, sd] of o.cestaRob || []) span(a, b, sd || 0);
+      for (const [a, b, sd] of (o.cestaRob || []).concat(o.cestaCelo || [])) span(a, b, sd || 0);   // (cestaCelo: spans that are no mouth, a passing place beside the lane)
       if (T.stubs && T.stubs.length && World.api && World.api.stubGeo) { const M = World.api.stubGeo({}).mouthE; for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (M[si][i]) { clean[si][i] = 1; if (i > 0) clean[si][i - 1] = 1; if (i < N - 1) clean[si][i + 1] = 1; } }
       const on = [new Uint8Array(N), new Uint8Array(N)]; let n1 = 0;   // (per side and sample: the edge broken there; profil() eases it in and out)
       for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (has[si][i] && !clean[si][i]) { on[si][i] = 1; n1++; }
@@ -789,6 +789,12 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     for (const e of [-1.7, 1.7]) box(g, x - s * e, y, z + c * e, 0.08, 2.3, 1.3, u, [0.6, 0.7, 0.78], null, true);
     box(g, x - c * 0.62, y, z - s * 0.62, 3.4, 2.3, 0.06, u, [0.55, 0.68, 0.76], null, true);
   }
+  function vrata(g, x, y, z, a, w) {   // (a closed field gate w metres wide along the way a: two posts, a tube leaf of five rails and a brace, nothing written on it)
+    const box = World.api.box, W = w || 4, c = Math.cos(a), s = Math.sin(a), at = (u) => [x + c * u, z + s * u];
+    for (const u of [-W / 2 - 0.1, W / 2 + 0.1]) { const [px, pz] = at(u); box(g, px, y - 0.4, pz, 0.16, 1.8, 0.16, a, SIVA2, null, true); }
+    for (const h of [0.2, 0.42, 0.66, 0.92, 1.2]) box(g, x, y + h, z, W - 0.1, 0.05, 0.05, a, SIVA, null, true);
+    for (const u of [-W / 2 + 0.08, 0, W / 2 - 0.08]) { const [px, pz] = at(u); box(g, px, y + 0.2, pz, 0.06, 1.05, 0.06, a, SIVA, null, true); }
+  }
 
-  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, CRTE, PROGE, BELA, RUMENA };
+  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
 })();

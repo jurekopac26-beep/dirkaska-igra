@@ -208,6 +208,12 @@ Odločeno 22. 12. 2026: **A** (najbližje virom), privzeto A; nadomešča odloč
 1. **A: zapore, beli šotori 3 × 3 m, ambulanta, redarji (najbližje virom) — izbrano, privzeto.**
 2. B: gosteje ob startu in cilju (večji beli piramidni šotori, zastavice brez napisov, več ljudi).
 3. C: samo zapore stranskih ulic in redarji.
+### `portobelo-dan-dirke`
+Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev (C, 23. 12.): največ 144 klicev, 406 tisoč oglišč. Kaj naj bo?
+1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (25 oseb).
+2. **B · služba in mesto (priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (47 oseb).
+3. **C · več ljudi (odločeno 23. 12.; privzeto v kodi)**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (79 oseb).
+Odločeno: C (23. 12., zapis na #1627).
 ### `dd-mapileng`
 
 Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `docs/proge/mapileng-dan-dirke.md`): avtomobilske dirke na prelazu javno ni (čezenj tečejo le cestni teki), zato je zapora narejena tako, kot jo za teke v Vietnamu naredi prometna policija (bel avto z modrimi črtami in beli motorji, policisti v rumenem, plastične ovire z vodo in stožci, rdeče-bel trak, redarji v jopičih z gasilnikom, reševalno vozilo na startu, pri spomeniku in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/mapileng-dan-dirke/A-0.webp`, `A-960.webp`, `B-0.webp`, `B-960.webp`, `C-0.webp`, `C-960.webp`. Kaj naj bo?
@@ -466,6 +472,26 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
+
+### `koli-podaljsava` (9. 12. 2026, PR #1683, odgovorjeno: možnost 2)
+
+- Seja »Podaljšava koli« (`session_01Ck3D3RSFThmWoH9XFiwuw7`, jure.kopac26), po odločitvi Mateja 9. 12. (proge pod 1:30 na ~1:30).
+- Vprašanje: Koli zdaj vozi vso cesto Ylä-Kolintie (5040) od križišča s cesto 504 do vasi Ylä-Koli: 2,0 → 3,27 km, zlata 53 → 75 s. Za ciljem je le ~60 m dovozne poti, zato ~1:30 po isti cesti ni mogoče. Ali naj start seže še na cesto 504 (Kolintie, proti Merilänranti)?
+- Možnosti:
+  1. ostane 3,27 km in 75 s (priporočeno; samo prava pot ceste 5040)
+  2. start še ~0,7 km po cesti 504 pred križiščem (okoli 3,9 km, zlata ~85 s; ravnejši odsek ob polju, nova seja)
+- **Odgovor** (Matej, 9. 12.): možnost 2, zlata ~1:30. Narejeno v #1683: start ~0,7 km po cesti 504 (Merilänrannantie) skozi vas Koli, 3,93 km med črtama, zlata 90 s.
+
+### `dd-koli` (9. 12. 2026, PR #1683, odgovorjeno: C)
+
+- Dan dirke na Koliju (`js/world-koli-dan.js`, opis `docs/proge/koli-dan-dirke.md`, slike `docs/slike/koli-dan-dirke/`).
+- Možnosti: **A** skromno (zapori, policija, eno reševalno vozilo, redarji na štartu, cilju in lasnicah); **B** po virih (A, radijske točke, trak in mreža na lasnicah, merilci časa, drugo reševalno vozilo; priporočeno, privzeto); **C** polno (B, vozila uradnih oseb, redar na vsakem ostrem ovinku, nekaj ljudi več).
+- **Odgovor** (uporabnik, 14. 12., potrjeno 22. 12.): C.
+
+### `koli-1683` (21. 12. 2026, PR #1683, odgovorjeno: A)
+
+- Dodelavi dneva dirke: V1 zaščitna mreža z ljudmi na »Serpentini 2« za ciljem; V2 zapornica s 68 m na 186 m pred štart.
+- **Odgovor** (uporabnik, 22. 12.): A, obe dodelavi. Narejeno v #1683.
 
 ## eljem-dan-dirke
 

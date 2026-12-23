@@ -6281,8 +6281,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (cev.wall > 6 && cool('crash', 8)) Comm.say('crash', null, 2);
     else if (cev.car > 5 && cool('contact', 18)) Comm.say('contact', null, 1);
     cev.wall = 0; cev.car = 0;
-    // off the road (grass, gravel, city paving)
-    let off = 0; for (let k = 0; k < 4; k++) { const sf = P.ws[k]; if (sf === 2 || sf === 3 || sf === 4) off++; }
+    // off the road (grass, gravel, city paving; def.runoffEarth's earth run-off areas, 5: a makadam road elsewhere is the road itself)
+    let off = 0; for (let k = 0; k < 4; k++) { const sf = P.ws[k]; if (sf === 2 || sf === 3 || sf === 4 || (sf === 5 && race.track.def.runoffEarth)) off++; }
     if (off >= 3 && P.speed > 8 && !P.air) cs.offT += dt; else cs.offT = 0;
     if (cs.offT > 0.8 && cool('off', 22)) { Comm.say('offtrack', null, 1); cs.offT = 0; }
     if (P.wrongT > 1.1 && !race.nv && cool('wrong', 10)) Comm.say('wrong', null, 3);   // (NEW VERSION · TEST 1: free driving, no wrong way)

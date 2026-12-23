@@ -54,7 +54,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Tapini, Papua Nova Gvineja | `tapini` | kronometer | 1,0 km | 444 | 40 % | 0 | −91 m |
 | Savusavu, Fidži | `savusavu` | odprta cesta | 2,5 km | 431 | 50 % | 0 | +7 m |
 | Batangas, Filipini | `batangas` | krog | 3,6 km | 422 | 50 % | 2 | ravno |
-| Koli, Finska | `koli` | odprta cesta | 2,0 km | 407 | 59 % | 2 | +147 m |
 | Ghoufi, Alžirija | `ghoufi` | odprta cesta | 0,6 km | 406 | 35 % | 0 | +17 m |
 | Chapman's Peak, Južna Afrika | `chapman` | odprta cesta | 4,7 km | 405 | 49 % | 1 | +119 m |
 | Medeu, Kazahstan | `medeu` | odprta cesta | 5,0 km | 400 | 55 % | 2 | +297 m |
@@ -75,10 +74,12 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
 | Lusail, Katar | `lusail` | krog | 5,4 km | 275 | 68 % | 3 | ravno |
+| Koli, Finska | `koli` | odprta cesta | 3,9 km | 271 | 72 % | 2 | +177 m |
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
 | Koror, Palau | `koror` | odprta cesta | 3,8 km | 234 | 70 % | 0 | +58 m |
+| Portobelo, Panama | `portobelo` | odprta cesta | 3,9 km | 232 | 65 % | 0 | +6 m |
 | Nürburg, Nemčija | `nring` | krog | 20,7 km | 230 | 67 % | 1 | 291 m razpona |
 | Spa, Belgija | `spa` | krog | 7,0 km | 230 | 73 % | 2 | 102 m razpona |
 | Biķernieki, Latvija | `bikernieki` | krog | 3,7 km | 228 | 68 % | 0 | 21 m razpona |
@@ -86,7 +87,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Štajerska, Avstrija | `rbring` | krog | 4,3 km | 213 | 75 % | 0 | 64 m razpona |
 | Bathurst, Avstralija | `bathurst` | krog | 6,2 km | 208 | 73 % | 0 | 172 m razpona |
 | Isuna, Butan | `isuna` | odprta cesta | 4,1 km | 198 | 64 % | 0 | +39 m |
-| Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 4,5 km | 136 | 88 % | 0 | −16 m |
 | Luanda, Angola | `luanda` | odprta cesta | 4,3 km | 105 | 88 % | 0 | −0 m |

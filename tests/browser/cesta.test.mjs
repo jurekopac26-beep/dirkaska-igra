@@ -328,6 +328,11 @@ try {
   T.check('Rio do Rastro: OpenStreetMap\'s junctions for the look on an open road (every road of the data: a strip through an opening in the guardrail, the mouths 3 to 40 m wide, a row of orange posts across each, none within 2 m of the asphalt; the white edge line open at every mouth; street lamps, no more than the data\'s); the track\'s model as a track built alone has it',
     rq.n >= 1 && rq.n === rq.osm && rq.mouths === rq.n && rq.wMin >= 3 && rq.wMax <= 40 && rq.strips >= 1 && rq.stripV > rq.n * 20 && rq.stripV <= 4000 && rq.far === 0 && rq.open === rq.n &&
     rq.posts >= rq.n * 2 && rq.posts <= rq.n * 27 && rq.rows === rq.n && rq.road >= 2 && rq.stat[0] === rq.n && rq.stat[1] === rq.posts && rq.lamps[0] >= 1 && rq.lamps[0] <= rq.lamps[1] && rq.model, JSON.stringify(rq));
+  // the chevrons at the hairpins: no post longer than 3 m (where a retaining wall holds the road up, the ground lies 8 to 40 m below and the
+  // post is held by the wall, its foot at the wall, not on that ground), every other post stands in the ground
+  const rt = await page.evaluate(() => Render.world.tableDrogovi);
+  T.check('Rio do Rastro: the chevrons\' posts are at most 3 m long, those over a drop held by the wall (foot below its top), the others in the ground',
+    rt.length >= 40 && rt.every(q => q.drog > 1 && q.drog <= 3 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 : q.noga < 0)) && rt.filter(q => q.zid).length >= 6, JSON.stringify(rt.filter(q => q.zid || q.drog > 3)));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's

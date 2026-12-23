@@ -29,6 +29,11 @@
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
       else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
+    quad(a, b, c, d, ca, cb, cc, cd) {   // (a strip's piece in the same mesh: four corners in turn, each with its colour and opacity [r, g, b, a]; turned to face up. Silkeborg's worn edge, js/world-chase-bt69.js)
+      const key = Math.floor(a[0] / 256) + ',' + Math.floor(a[2] / 256); let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const v0 = B.pos.length / 3, up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0;
+      for (const [p, k] of [[a, ca], [b, cb], [c, cc], [d, cd]]) { B.pos.push(p[0], p[1], p[2]); B.col.push(k[0], k[1], k[2], k[3]); }
+      if (up) B.idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else B.idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); },
     done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
@@ -157,19 +162,22 @@
   if (LT) chain(LT, ({ scen, excluded, root, matV }, r) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!P || !nrGround) return;
     const soft = root && matV ? softScen(root, matV) : scen;
+    // the look's zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): the bare earth seven tenths the size and with a soft edge (fadeSoil), no tufts and no cushions (their draws still taken, so the places stay)
+    const tla = LT.zaplate === 1 && root ? fadeSoil(root) : null;
     const gold = [0.8, 0.66, 0.36], pale = [0.86, 0.78, 0.52], brown = [0.62, 0.48, 0.3], earth = [0.6, 0.47, 0.33], maq = [0.26, 0.3, 0.17]; let n = 0, m = 0, b = 0;
     const ok = (x, z) => { const c = nrLC(x, z); return c === 0 ? 0.7 : c === 2 ? 0.8 : 0; };
     walk(rbEnv(excluded), 9539, 5, 44, 16, ok, (gx, gz, k, R, free) => {
       const q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), mq = nrLC(gx, gz) === 2;
-      if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { soil(scen, nrGround, gx, gz, 1.2 + R() * 1.7, vary(earth, R, 0.025), R); m++; }
+      if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { const rr = 1.2 + R() * 1.7, col = vary(earth, R, 0.025); if (!tla) soil(scen, nrGround, gx, gz, rr, col, R); else if (LT.tlak && LT.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(nrGround, gx, gz, rr * 0.7, col, R); m++; }   // (none on the paving before a stand: its eight draws still taken)
       for (let q = 0, cnt = 3 + Math.floor(R() * 3); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 6.5, z = gz + (R() - 0.5) * 6.5, h = R(), a = R(), c = nrLC(x, z);
         if ((c !== 0 && c !== 2) || !free(x, z, 15)) { R(); continue; }
+        if (tla) { R(); R(); continue; }   // (vary's draw and the turn's)
         if (mq && a < 0.4) { cushion(soft.get(x, z), x, nrGround(x, z), z, 0.9 + h * 1.0, 0.45 + h * 0.5, vary(maq, R, 0.025), R); b++; }
         else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.5 + h * 0.62, 0.34 + h * 0.46, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
       }
     });
-    if (soft.done) soft.done();
+    if (soft.done) soft.done(); if (tla) tla.done();
     if (r) r.robBt = { sopi: n, grmi: b, prst: m };
   });
 

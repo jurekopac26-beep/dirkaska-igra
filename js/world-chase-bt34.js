@@ -52,7 +52,9 @@
     const R = rng(34101), soft = softScen(root, matV), step = 6.0;
     for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) {
       if (pit(i, sd)) continue;
-      const bar = sd > 0 ? T.br[i] : T.bl[i], trap = !!(sd > 0 ? T.gravR : T.gravL)[i], e0 = w + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - (trap ? 1.0 : 0.45);
+      const bar = sd > 0 ? T.br[i] : T.bl[i], h = sd > 0 ? 1 : 0, trap = !!(h ? T.gravR : T.gravL)[i],
+        out = !!T.trI && T.trO[h][i] > 0,   // (def.traps: the raked sand only inside the trap's own outline)
+        e0 = Math.max(w + ((T.kerbLR ? T.kerbLR[h] : T.curb || [])[i] ? cw : 0.05), out ? T.trI[h][i] : 0) + 0.5, e1 = out ? T.trO[h][i] - 0.5 : bar - (trap ? 1.0 : 0.45);
       const du = dune(i, sd, bar), g = hV(i);
       const own = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && gap(q.i, i) * ds < 12 && q.dd <= 0 && Math.abs(q.lat) > e0 - 0.3 && Math.abs(q.lat) < bar - 0.3 && q.lat * sd > 0 && !excluded(x, z); };
       // the strip between the kerb and the rail: on a trap the raked sand, elsewhere the mown grass

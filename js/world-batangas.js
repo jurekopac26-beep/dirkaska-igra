@@ -69,6 +69,7 @@
     return i < 0 || j < 0 || i >= c.nx || j >= c.nz ? 0 : btCh.a[j * c.nx + i];
   };
   const BT_WOODS = {
+    skip: (x, z) => late.some(([a, b, r]) => (x - a) * (x - a) + (z - b) * (z - b) < r * r), done() { for (const e of late) lateExcl(...e); },
     n: 3, geo: (k) => btTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
@@ -82,32 +83,180 @@
       if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
+    // the trees close behind the barriers by the 10 m canopy map (BT_NEAR), each at its own place, up to 2 m off the cell's middle: a
+    // palm only where the canopy is 9 m or more, the height the map's (x 0.85-1.15); the builder leaves out those on a pad or a road
+    at() {
+      const f = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); }, out = [];
+      for (let k = 0; k < BT_NEAR.length; k += 3) {
+        const x = BT_NEAR[k], z = BT_NEAR[k + 1], ch = BT_NEAR[k + 2], sp = ch >= 9 && f(x, z) < 0.5 ? 0 : 1, h = Math.max(sp === 0 ? 9 : 5, ch * (0.85 + f(z, x) * 0.3));
+        out.push([x + (f(x, z + 1) - 0.5) * 4, z + (f(x + 1, z) - 0.5) * 4, sp, h, h * (sp === 0 ? 0.42 + f(x, -z) * 0.12 : 1.05 + f(-x, z) * 0.3)]);
+      }
+      return out;
+    },
   };
+  // (x, z, canopy height in m: every canopy cell of 5 m or more up to 16 m behind a barrier where the builder's own scatter left no tree
+  // within 6 m, 86 of them, most on the left at 2,300-2,900 m of the lap; tools/batangas/ob-ograji.py lists them from tools/batangas/chm.png.
+  // Of them 25 stand: the builder leaves out 21 by a stand, a board or a hut, and the thinning of tall trees near the road (IChunks) 40)
+  const BT_NEAR = [-35,45,6,-145,86,5,-165,105,6,-295,105,5,-305,115,15,-368,94,5,-365,85,11,-365,75,11,-305,105,14,-347,63,7,-335,55,7,-335,45,6,-328,52,9,-325,45,12,-315,45,12,-275,5,9,-304,-2,6,-305,5,16,-365,45,6,-375,46,8,-375,55,8,-385,55,8,-394,57,8,-395,65,9,-405,65,8,-415,65,8,-426,60,6,-425,65,9,-435,65,7,-445,55,9,-447,47,7,-455,45,12,-456,35,10,-445,-75,5,-436,-69,5,-425,-75,5,-395,-85,5,-395,-76,5,-285,-75,10,-275,-75,9,-275,-85,12,-265,-85,12,-265,-95,14,-257,-88,5,-255,-95,14,-258,-104,13,-265,-115,6,-275,-125,5,-266,-125,11,-266,-135,13,-259,-156,10,-265,-165,5,-255,-165,7,-255,-175,5,-249,-177,7,-255,-185,5,-245,-185,6,-245,-195,6,-237,-197,8,-235,-205,7,-228,-208,9,-225,-215,8,-225,-225,8,-217,-218,7,-215,-225,8,-205,-225,9,-197,-228,9,-175,-245,6,-155,-255,5,-145,-265,6,-145,-275,10,-145,-285,7,-135,-285,7,-135,-295,7,-126,-296,9,-75,-345,8,-65,-345,13,-55,-345,7,-55,-355,7,-25,-355,7,15,-358,7,145,-305,5,165,-275,5,235,-185,7,245,-185,13,245,-175,15];
 
   // the service roads round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide (and compacted
   // earth 3.5 m wide) on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
   // it; not inside the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
-  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st) {
-    const rb = new RB(true);
+  // past the barrier (m): nrNear's dd is the least over the samples around it, 0 still behind a barrier that runs outwards; this one is the nearest sample's
+  const btOver = (n) => { const T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]); };
+  // the ground as drawn behind a barrier: the land, or the verge's strip out to 3.2 m past it (rbVerge, js/world-rbring.js) where that lies higher
+  const btTop = (x, z) => { const n = nrNear(x, z), dd = btOver(n), hn = n.hn, g = nrGround(x, z); return dd > 5 ? g : Math.max(g + 0.06, lerp(hn - (dd < 0.8 ? 0.13 : lerp(0.16, 0.4, Math.min(1, (dd - 0.8) / 2.4))), g, sstep(3.2, 5, dd))); };
+  // the way that OSM leads over the lap at 580 m: drawn up to the right barrier (on the left there is no land between the barriers and no way on the
+  // map); [x, z, r]: within r of (x, z) a way goes on to 0.4 m behind the barrier instead of ending 4 m + its half width before it
+  const WAY_ON = [[-213, -8, 22]];
+  const wayOn = (x, z) => WAY_ON.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {
+    const rb = new RB(true); if (more) more(rb);
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
-      const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
-      pts.push(p[n - 1]);
+      const pts = []; let nb = 0; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) { const x = lerp(ax, bx, t / m), z = lerp(az, bz, t / m), on = wayOn(x, z) ? 5 : 1; for (let u = 0; u < on; u++) pts.push([lerp(ax, bx, (t + u / on) / m), lerp(az, bz, (t + u / on) / m), u ? 1 : nb++]); } }   // (five times as close where it runs up to a barrier)
+      pts.push([...p[n - 1], nb]);   // ([x, z, the number of its place every 4 m])
       let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        const [x, z, k4] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nx = -dz / dl, nz = dx / dl, on = wayOn(x, z), nn = nrNear(x, z), by = nn.i >= 0 && nn.dd < 4 + HW;
+        if (!by && k4 % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        if ((!on && by) || inTrench(x, z)) { prev = -1; continue; }
+        if (on) {   // (up to the barrier: the part of the row behind it, on the verge's strip where that is the ground)
+          const w = btLinkRow(x, z, nx, nz, HW, (a, b) => btOver(nrNear(a, b)) > 0.4); if (!w) { prev = -1; continue; }
+          const os = [w[0], (w[0] + w[1]) / 2, w[1]], r = rb.row(os.map(o => [x + nx * o, btTop(x + nx * o, z + nz * o) + 0.13, z + nz * o]), [col, col, col], os.map(o => [(o + HW) / 4, along / 4]));
+          if (prev >= 0) rb.link(prev, r, 0, 2); prev = r; st.wayOn++;
+          if (q % 5 === 0) { late.push([x, z, HW + 1.5]); CR.avoid(x, z, HW + 0.5); }
+          continue;
+        }
+        const row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + (inYard(px, pz) ? 0.28 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
-        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st.road += 4;
       }
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+  }
+
+  // The approaches to the underpass at 3.26 km (OSM: a service way under the lap, layer -1), on both sides outside the barriers: the road sinks between
+  // concrete walls to a dark portal. OSM gives the line and the tunnel, no levels: the depth D at the portal, the walls and the road's 5 m width are an
+  // estimate, as is the line pushed up to 4 m outwards where OSM's runs closer to a barrier than its half width and a wall. p: the middle, from
+  // the level road to the portal. The land's own height (nrGround) stays: btCut cuts the trench out of the drawn ground only (LK.after)
+  const TRENCH = [
+    { D: 3.6, p: [268.3, -135.9, 262, -143.4, 255.6, -151, 249.3, -158.5, 243.9, -166.7, 238.4, -175, 234.5, -180.1, 230.2, -185, 225.5, -189.7, 220.6, -193.8, 215.8, -197.9, 211.5, -200, 208.1, -201.9, 205.2, -203.4] },
+    { D: 3.6, p: [157.5, -121.9, 157.4, -138, 158.5, -153.6, 160.9, -166.4, 162.4, -177.2, 166.5, -182, 172.1, -186.6] },
+  ];
+  const TR_W = 2.5, TR_C = 0.35, TR_H = 0.3;   // (half the road, the walls' thickness, their height over the ground)
+  let trMid = [], trCut = [], late = [], lateExcl = null;   // (the middles of the trenches, their outlines as convex quads: of this build; late: [x, z, r] where the woods
+  // keep clear of the trenches and the yard, looked at after a tree's random draws, so that the trees elsewhere stay where they were: BT_WOODS' skip and
+  // done; lateExcl: the builder's exclPush)
+  const inTrench = (x, z) => trMid.some((c) => Math.hypot(x - c[0], z - c[1]) < 5);
+  function btTrench({ scen, CR }, rb, st) {
+    const WL = [0.7, 0.69, 0.66], CP = [0.8, 0.79, 0.76], DK = [0.05, 0.05, 0.06], col = [0.9, 0.9, 0.92];
+    for (const { p, D } of TRENCH) {
+      const all = btLinkPts(p), pts = all.filter((c, q) => q % 2 === 0 || q === all.length - 1), n = pts.length, R = []; let along = 0, len = 0, prev = -1;
+      for (let q = 1; q < n; q++) len += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
+      for (let q = 0; q < n; q++) {
+        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+        const d = D * sstep(4, len - 2, along), at = (o, y) => [x + nx * o, y, z + nz * o], g = (o) => btTop(x + nx * o, z + nz * o), yc = g(0), k = sstep(0, 0.8, d);
+        const road = [-TR_W, 0, TR_W].map(o => at(o, lerp(g(o), yc, k) - d + 0.08)), r = rb.row(road, [col, col, col], road.map((e, j) => [j * TR_W / 4, along / 4]));
+        if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        R.push({ x, z, d, at, road, g, dir: [dx / dl, dz / dl], top: [-1, 1].map(sd => Math.max(g(sd * TR_W), g(sd * (TR_W + TR_C))) + Math.min(TR_H, d)) });
+        trMid.push([x, z]); late.push([x, z, TR_W + 2.2]); CR.avoid(x, z, TR_W + 1.2); st.road += 4;
+      }
+      for (let q = 0; q + 1 < n; q++) {
+        const a = R[q], b = R[q + 1], gb = scen.get(a.x, a.z), W = TR_W + TR_C, mid = [a.x, a.road[1][1] + 1, a.z]; if (b.d < 0.02) continue;
+        trCut.push([a.at(-W + 0.1, 0), a.at(W - 0.1, 0), b.at(W - 0.1, 0), b.at(-W + 0.1, 0)].map(e => [e[0], e[2]]));
+        [-1, 1].forEach((sd, j) => {
+          const ya = a.top[j], yb = b.top[j], out = a.at(sd * 40, ya), i0 = a.road[j * 2][1] - 0.15, i1 = b.road[j * 2][1] - 0.15;
+          gb.quadO(a.at(sd * TR_W, i0), b.at(sd * TR_W, i1), b.at(sd * TR_W, yb), a.at(sd * TR_W, ya), WL, out);   // the wall by the road, its coping, its face to the land
+          gb.quadO(a.at(sd * TR_W, ya), b.at(sd * TR_W, yb), b.at(sd * W, yb), a.at(sd * W, ya), CP, [a.x, ya - 50, a.z]);
+          gb.quadO(a.at(sd * W, ya - TR_H - 0.5), b.at(sd * W, yb - TR_H - 0.5), b.at(sd * W, yb), a.at(sd * W, ya), WL, mid);
+        });
+      }
+      const e = R[n - 1], gb = scen.get(e.x, e.z), W = TR_W + TR_C, y0 = e.road[1][1] - 0.15, y1 = Math.max(...e.top) + 0.35, yo = Math.min(y0 + 3.15, y1 - 0.6);   // the portal: the head wall, the dark mouth under it
+      const f = (o, y, b) => [e.x + e.dir[0] * b - e.dir[1] * o, y, e.z + e.dir[1] * b + e.dir[0] * o], behind = f(0, y0, 40), fore = f(0, y0, -40);
+      gb.quadO(f(-W, y0, 0.02), f(W, y0, 0.02), f(W, y1, 0.02), f(-W, y1, 0.02), WL, behind);
+      gb.quadO(f(-TR_W + 0.3, y0, 0), f(TR_W - 0.3, y0, 0), f(TR_W - 0.3, yo, 0), f(-TR_W + 0.3, yo, 0), DK, behind);
+      gb.quadO(f(-W, y1, 0.02), f(W, y1, 0.02), f(W, y1, 0.4), f(-W, y1, 0.4), CP, f(0, -99, 0));
+      gb.quadO(f(-W, y1 - 1.6, 0.4), f(W, y1 - 1.6, 0.4), f(W, y1, 0.4), f(-W, y1, 0.4), WL, fore);
+      for (const sd of [-1, 1]) gb.quadO(f(sd * W, y1 - 1.6, 0.02), f(sd * W, y1 - 1.6, 0.4), f(sd * W, y1, 0.4), f(sd * W, y1, 0.02), WL, f(0, y1, 0.2));
+      st.trench++;
+    }
+  }
+  // cuts the quads (convex, [x, z] corners) out of a drawn ground mesh: each triangle over one is split by the quad's edges, the parts outside it stay
+  // (their heights, normals and colours between its corners'), the part inside goes
+  function btCutGeo(g, quads) {
+    const ix = g.getIndex(), P = g.attributes.position, at = Object.values(g.attributes); if (!ix) return 0;
+    const I = ix.array, out = [], add = at.map(() => []); let n = P.count, cut = 0;
+    const val = (p) => at.map((A) => { const v = []; for (let c = 0; c < A.itemSize; c++) v.push(A.array[p * A.itemSize + c]); return v; }), ip = at.indexOf(P);
+    const mix = (a, b, t) => a.map((v, k) => v.map((e, c) => lerp(e, b[k][c], t)));
+    const split = (poly, q) => {   // the parts of a polygon outside a quad
+      const res = []; let ar = 0; for (let k = 0; k < 4; k++) { const [a, b] = q[k], [c, d] = q[(k + 1) % 4]; ar += a * d - c * b; }
+      for (let k = 0; k < 4 && poly.length; k++) {
+        const [ax, az] = q[k], [bx, bz] = q[(k + 1) % 4], sd = (v) => ((bx - ax) * (v[ip][2] - az) - (bz - az) * (v[ip][0] - ax)) * Math.sign(ar), o = [], inn = [];
+        for (let j = 0; j < poly.length; j++) { const u = poly[j], v = poly[(j + 1) % poly.length], a = sd(u), b = sd(v); (a >= 0 ? inn : o).push(u); if ((a >= 0) !== (b >= 0)) { const m = mix(u, v, a / (a - b)); o.push(m); inn.push(m); } }
+        if (o.length > 2) res.push(o); poly = inn;
+      }
+      return poly.length > 2 ? res : null;   // (nothing inside: the polygon stays whole)
+    };
+    for (let k = 0; k < I.length; k += 3) {
+      const t = [I[k], I[k + 1], I[k + 2]], xs = t.map(p => P.getX(p)), zs = t.map(p => P.getZ(p)), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      let ps = null;
+      for (const q of quads) {
+        if (q.x1 <= x0 || q.x0 >= x1 || q.z1 <= z0 || q.z0 >= z1) continue;
+        const nx = []; let hit = false; for (const pl of ps || [t.map(val)]) { const r = split(pl, q.c); if (r) { hit = true; nx.push(...r); } else nx.push(pl); }
+        if (hit) ps = nx;
+      }
+      if (!ps) { out.push(...t); continue; }
+      cut++;
+      for (const pl of ps) { const b = n; for (const v of pl) { v.forEach((e, j) => add[j].push(...e)); n++; } for (let j = 1; j + 1 < pl.length; j++) out.push(b, b + j, b + j + 1); }
+    }
+    if (!cut) return 0;
+    Object.keys(g.attributes).forEach((name, j) => { const A = at[j], a = new Float32Array(A.array.length + add[j].length); a.set(A.array); a.set(add[j], A.array.length); g.setAttribute(name, new THREE.BufferAttribute(a, A.itemSize)); });
+    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); return cut;
+  }
+  function btCut({ root, grp, gMat }) {
+    const quads = trCut.map(c => ({ c, x0: Math.min(...c.map(e => e[0])), x1: Math.max(...c.map(e => e[0])), z0: Math.min(...c.map(e => e[1])), z1: Math.max(...c.map(e => e[1])) }));
+    if (!quads.length) return;
+    const x0 = Math.min(...quads.map(q => q.x0)), x1 = Math.max(...quads.map(q => q.x1)), z0 = Math.min(...quads.map(q => q.z0)), z1 = Math.max(...quads.map(q => q.z1));
+    for (const m of [...grp.children, ...root.children]) {
+      if (!m.isMesh || m.material !== gMat || m.geometry.attributes.position.isInterleavedBufferAttribute) continue;
+      m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+      if (b.max.x > x0 && b.min.x < x1 && b.max.z > z0 && b.min.z < z1) btCutGeo(m.geometry, quads);
+    }
+  }
+  Object.assign(API, { btCutGeo, btTrenches: () => ({ mid: trMid, cut: trCut }) });   // (for tests/batangas.test.js)
+
+  // the light ground behind the pit buildings (the satellite pictures: a bright yard; its material is not known, the colour is an estimate): from the
+  // garages' front, seen in the gaps between the four buildings, to 24 m behind it, in the dirt tracks' mesh
+  const YD = [17.6, 20.5, 23.5, 27, 31, 36, 41.5], YH = [0.65, 0.3, 0.18, 0.18, 0.18, 0.18, 0.18];   // (from the pits' barrier; over the ground: the drawn one swells to 0.6 m by the garages' pad)
+  let yard = [];   // (its rows every 3 m: [the lap's sample, its width's end], of this build)
+  function btYardRows() {
+    const T = API.T; yard = [];
+    for (let q = -184; q <= 44; q += 3) {
+      const s = T.startS + q, i = T.idx(((s % T.len) + T.len) % T.len), at = (o) => nrNear(T.px[i] + T.nx[i] * (T.br[i] + o), T.pz[i] + T.nz[i] * (T.br[i] + o));
+      let w = YD[6]; while (w > 21 && btOver(at(w)) < 2.5) w -= 0.1;   // (the lap runs back behind the pits at 1.4-1.6 km: the yard ends 2.5 m before its barrier)
+      yard.push([i, w]);
+    }
+    const W = (f, a) => a.map((e, n) => f(a.slice(Math.max(0, n - 2), n + 3)));   // (a smooth edge, nowhere wider than measured: the mean of the least of the neighbours)
+    const w = W(a => a.reduce((p, e) => p + e, 0) / a.length, W(a => Math.min(...a), yard.map(e => e[1])));
+    yard.forEach((e, n) => { e[1] = w[n] > 21 ? w[n] : 0; });
+  }
+  const inYard = (x, z) => yard.some(([i, w]) => { const T = API.T, dx = x - T.px[i], dz = z - T.pz[i], l = dx * T.nx[i] + dz * T.nz[i] - T.br[i]; return Math.abs(dx * T.tx[i] + dz * T.tz[i]) < 2 && l > YD[0] && l < w; });
+  function btYard(rb) {
+    const T = API.T; let prev = -1;
+    yard.forEach(([i, w], n) => {
+      if (!w) { prev = -1; return; }
+      const row = YD.map((e, k) => { const l = T.br[i] + YD[0] + (e - YD[0]) * (w - YD[0]) / (YD[6] - YD[0]), x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return [x, btTop(x, z) + YH[k], z]; });
+      const cs = row.map((e, k) => { const v = 0.94 + 0.12 * BT_P.n4(e[0] * 1.3 + 70, e[2] * 1.3 - 30), ed = k === 6 || !n || n === yard.length - 1 ? 0.86 : 1; return [0.96 * v * ed, 0.93 * v * ed, 0.85 * v * ed]; });
+      const r = rb.row(row, cs, row.map(e => [e[0] / 8, -e[2] / 8])); if (prev >= 0) rb.link(prev, r, 0, 6); prev = r;
+      const m = row[3]; late.push([m[0], m[2], 13]);
+    });
   }
 
   // the horizon (def.far, Riverside's rsFar): the plateau's fields and groves, the wooded hills and the mountains of Batangas, in the humid
@@ -191,37 +340,116 @@
   }
   API.btHouse = btHouse;   // (js/world-batangas-obcestje.js: the houses farther out)
 
-  // the short link across the strip between the leg to the second corner's double and the run beside it (OSM highway=raceway w306992337, 36 m):
-  // the asphalt drawn from one road's edge to the other's under the closed barriers (the barriers and the driving unchanged; 5 m wide: assumed)
-  const LINK = [[-110, -185.8], [-108, -176.7], [-102.2, -170], [-94.2, -166.4], [-82.6, -165]];
-  function btLink({ root, exclPush, CR, tex }, st) {
-    const T = API.T, rb = new RB(true), HW = 2.5, col = [0.86, 0.86, 0.88], pts = []; let prev = -1, along = 0;
-    for (let q = 0; q + 1 < LINK.length; q++) for (let t = 0; t < 8; t++) pts.push([lerp(LINK[q][0], LINK[q + 1][0], t / 8), lerp(LINK[q][1], LINK[q + 1][1], t / 8)]);
-    pts.push(LINK[LINK.length - 1]);
-    for (let q = 0; q < pts.length; q++) {
-      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-      if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-      if (Math.abs(nrNear(x, z).lat) < T.w + 0.4) { prev = -1; continue; }   // (not over the road and its white line)
-      const row = [-HW, 0, HW].map(o => { const px = x - dz / dl * o, pz = z + dx / dl * o, n = nrNear(px, pz), dd = n.dd, hn = n.hn; return [px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]; });
-      const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
-      if (prev >= 0) { rb.link(prev, r, 0, 2); st.link++; } prev = r;
-      if (q % 3 === 0) { exclPush(x, z, HW + 1); CR.avoid(x, z, HW + 0.5); }
+  // the circuit's other asphalt inside the lap (OSM highway=raceway), [x, z, ...] along its middle, HW half its width (OSM has no width: assumed):
+  // the short link across the strip between the leg to the second corner's double and the run beside it (w306992337, 36 m, 5 m wide); the
+  // shorter layout (w113961777, 193 m from junction to junction), leaving the lap to the right at 1.99 km and back on it at 2.81 km without the
+  // western legs (as wide as the lap). Drawn from one road's edge to the other's under the closed barriers (the barriers and the driving unchanged)
+  const LINKS = [
+    { HW: 2.5, p: [-110, -185.8, -108, -176.7, -102.2, -170, -94.2, -166.4, -82.6, -165] },
+    { HW: 6, p: [-110, -185.9, -149.1, -145.8, -163.5, -133, -182.2, -126.8, -192.2, -131.2, -198.6, -140.4, -201.1, -153.7, -196.9, -169.1, -172.5, -209] },
+  ];
+  // the middle of a link every ~2 m, its corners rounded like the lap's own line (tools/batangas/build.py: sigma 5 m, here 12 passes over the 2 m points; the ends kept)
+  function btLinkPts(p) {
+    let pts = []; const n = p.length / 2;
+    for (let q = 0; q + 1 < n; q++) { const ax = p[q * 2], az = p[q * 2 + 1], bx = p[q * 2 + 2], bz = p[q * 2 + 3], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
+    pts.push([p[n * 2 - 2], p[n * 2 - 1]]);
+    for (let k = 0; k < 12; k++) pts = pts.map((c, q) => q === 0 || q === pts.length - 1 ? c : [0, 1].map(j => (pts[q - 1][j] + 2 * c[j] + pts[q + 1][j]) / 4));
+    return pts;
+  }
+  // the part of a row across a link, o in [-HW, HW], that is off the lap's road: past its white line and its kerb. free(x, z): is it?
+  function btLinkRow(x, z, nx, nz, HW, free) {
+    const K = Math.ceil(HW * 4), ok = []; for (let k = -K; k <= K; k++) { const o = k / K * HW; ok.push(free(x + nx * o, z + nz * o) ? o : null); }
+    let a = 0, b = -1; for (let k = 0, s = -1; k <= ok.length; k++) { if (k < ok.length && ok[k] !== null) { if (s < 0) s = k; } else { if (s >= 0 && k - 1 - s > b - a) { a = s; b = k - 1; } s = -1; } }
+    return b - a < 1 ? null : [ok[a], ok[b]];
+  }
+  // the height: the road's up to the barrier, down onto the land within 1.2 m behind it. Behind the barrier of the nearest sample (over): nrNear's dd is
+  // the least over the samples around, 0 still 2 m behind a barrier that runs outwards, and the asphalt hung 0.3 m over the photographers' feet there.
+  // Points across every 0.6 m at most, so that the fall stays at the barrier; the circles in out.cestaKrogi: verge() plants no grass clumps on it
+  function btLink({ root, exclPush, CR, tex, out }, st) {
+    const T = API.T, ck = out.cestaKrogi || (out.cestaKrogi = []), over = (n) => n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]), rb = new RB(true), col = [0.86, 0.86, 0.88], free = (x, z) => {   // (the kerbs: js/world-rbring.js, inside of every bend and outside in the tighter ones)
+      const n = nrNear(x, z), k = n.i >= 0 ? T.k[n.i] : 0, kerb = n.i >= 0 && T.curb[n.i] && (n.lat * k > 0 || Math.abs(k) > 1 / 70);
+      return n.i < 0 || Math.abs(n.lat) >= T.w + (kerb ? T.curbW : 0) + 0.05;
+    };
+    for (const { HW, p } of LINKS) {
+      const pts = btLinkPts(p), M = Math.ceil(HW * 2 / 0.6); let prev = -1, along = 0;
+      for (let q = 0; q < pts.length; q++) {
+        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+        const w = btLinkRow(x, z, nx, nz, HW, free); if (!w) { prev = -1; continue; }
+        const row = [], uv = []; for (let k = 0; k <= M; k++) { const o = lerp(w[0], w[1], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = over(n), hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]); }
+        const r = rb.row(row, row.map(() => col), uv);
+        if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r;
+        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]);   // (verge() takes 1.2 off)
+        if (q % 3 === 0) { exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
+      }
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'batangas link'; root.add(m);
   }
 
-  // LK.extra: the service roads, the link, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
+  // The dry spell on the plateau (the grass mixed: green, with brown, dried patches): btDry tints a ground colour c at (x, z) by f (0..1: how
+  // much of it shows there); used by LK.colMod (the land), LK.verge (the mown verge inside the barriers) and the run-offs' patches of grass
+  let BT_P = null;   // (the builder's noise: API.NR, kept by LK.colMod at the start of each build)
+  function btDryF(x, z) { const P = BT_P; return Math.max(sstep(0.5, 0.58, P.n3(x * 1.4 + 260, z * 1.4 - 410)), 0.8 * sstep(0.56, 0.63, P.n4(x * 0.7 - 75, z * 0.7 + 190))); }
+  function btDry(x, z, c, f) {
+    const d = btDryF(x, z) * f; if (d <= 0) return c;
+    const L = (c[0] + c[1] + c[2]) / 3, v = 0.94 + 0.12 * BT_P.n4(x * 1.5 + 15, z * 1.5 - 620);
+    c[0] = lerp(c[0], L * 1.72 * v, d); c[1] = lerp(c[1], L * 0.98 * v, d); c[2] = lerp(c[2], L * 0.64 * v, d); return c;   // (the grass picture under it is green: the red up, the blue down)
+  }
+
+  // The run-offs: brown earth with patches of dry grass, no painted names (LK.gravel: the builder lays them in one plain colour on the sand
+  // picture, two points across, and paints nothing on them). Its quads are cut here across into cells of ~3 m, on the same surface (each
+  // edge by its own length: the neighbours' edges agree, no seams), and coloured point by point: the earth in lighter and darker patches,
+  // darker and bare along the kerb where the cars run wide, the grass in dry, straw-coloured patches (a few still green) further out
+  const BT_RO_CELL = 3.2, BT_RO_MAX = 7;
+  function btEarthCol(x, z, wd) {   // (wd: metres from the kerb)
+    const P = BT_P, a = P.n4(x * 0.9 + 40, z * 0.9 - 90), b = P.n3(x * 1.3 - 330, z * 1.3 + 70), k = (0.86 + 0.2 * a + 0.12 * (b - 0.5)) * lerp(0.86, 1, sstep(0.3, 2.4, wd));
+    const c = [0.64 * k, 0.47 * k, 0.37 * k];
+    const g = Math.max(sstep(0.53, 0.6, P.n4(x * 1.2 + 500, z * 1.2 + 20)), 0.7 * sstep(0.6, 0.67, P.n2(x * 1.5 - 140, z * 1.5 + 610))) * lerp(0.25, 1, sstep(0.8, 5, wd));
+    if (g > 0) { const gr = sstep(0.7, 0.85, P.n3(x * 2 + 222, z * 2 - 333)), v = 0.92 + 0.16 * a;   // (dry grass: straw; where it holds water still green)
+      c[0] = lerp(c[0], lerp(0.9, 0.52, gr) * v, g); c[1] = lerp(c[1], lerp(0.8, 0.64, gr) * v, g); c[2] = lerp(c[2], lerp(0.55, 0.36, gr) * v, g); }
+    if (x > -25 && x < 75 && z > -235 && z < -190) {   // the lighter strip on the left at 868-928 m (Sentinel-2, 10 m: gravel or bare earth, not known; its edge and its colour are an estimate)
+      const T = API.T, n = nrNear(x, z), s = n.i * T.ds, f = n.i >= 0 && n.lat < 0 ? sstep(856, 872, s + (b - 0.5) * 12) * sstep(940, 924, s + (a - 0.5) * 12) * sstep(1.2, 4.5, wd + (b - 0.5) * 3) : 0;
+      if (f > 0) { const v = 0.94 + 0.14 * a; c[0] = lerp(c[0], 1.02 * v, f); c[1] = lerp(c[1], 0.92 * v, f); c[2] = lerp(c[2], 0.76 * v, f); }
+    }
+    return c;
+  }
+  function btRunoff(o, st) {
+    const { root, tex } = o, uv = (p) => [p[0] / 8, -p[2] / 8], eq = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 1e-6;
+    const cut = (p, q) => { const n = Math.max(1, Math.min(BT_RO_MAX, Math.ceil(Math.hypot(q[0] - p[0], q[2] - p[2]) / BT_RO_CELL))), r = [];
+      for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(p[0], q[0], t), z = lerp(p[2], q[2], t); r.push({ p: [x, lerp(p[1], q[1], t), z], c: btEarthCol(x, z, Math.hypot(x - p[0], z - p[2])), t }); } return r; };
+    for (const m of root.children) {
+      if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand) continue;
+      const g0 = m.geometry, A = g0.attributes.position, n = A.count; if (g0.index || n % 6) continue;
+      const V = (k) => [A.getX(k), A.getY(k), A.getZ(k)], gb = new GB(true);
+      const tri = (e, f, h) => { const ux = f.p[0] - e.p[0], uz = f.p[2] - e.p[2], vx = h.p[0] - e.p[0], vz = h.p[2] - e.p[2];   // (wound to face up)
+        if (uz * vx - ux * vz < 0) gb.tri(e.p, h.p, f.p, e.c, h.c, f.c, uv(e.p), uv(h.p), uv(f.p)); else gb.tri(e.p, f.p, h.p, e.c, f.c, h.c, uv(e.p), uv(f.p), uv(h.p)); };
+      for (let q = 0; q < n; q += 6) {   // (the builder's quad a b c d: a, d by the kerb, b, c by the barrier; two triangles, a b c and a c d, either may be turned over)
+        const a = V(q), v1 = V(q + 1), v2 = V(q + 2), v4 = V(q + 4), v5 = V(q + 5), c1 = eq(v1, v4) || eq(v1, v5), c = c1 ? v1 : v2, b = c1 ? v2 : v1, d = eq(v4, c) ? v5 : v4;
+        const E = cut(a, b), F = cut(d, c); let i = 0, j = 0;
+        while (i < E.length - 1 || j < F.length - 1) {   // (the strip between the two edges: the next point on the edge that is behind)
+          if (j >= F.length - 1 || (i < E.length - 1 && E[i + 1].t <= F[j + 1].t)) { tri(E[i], E[i + 1], F[j]); i++; } else { tri(E[i], F[j + 1], F[j]); j++; }
+        }
+        st.runoff++;
+      }
+      m.geometry = gb.geometry(); g0.dispose(); m.name = 'batangas run-off'; st.runoffV += gb.P.length / 3;
+    }
+  }
+
+  // LK.extra: the service roads, the links, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
   // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
   // the cars drove through them) stands straight behind the barrier
   function btExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, far: 0 };
-    btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st);
-    btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st);
+    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, wayOn: 0, trench: 0, far: 0, runoff: 0, runoffV: 0 };
+    btRunoff(o, st);   // (first: the dirt tracks below are on the sand picture too)
+    trMid = []; trCut = []; late = []; lateExcl = exclPush; btYardRows();
+    btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st, (rb) => btTrench(o, rb, st));
+    btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb));
     btLink(o, st);
     const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
+      if (b6[k] === 62.9 && b6[k + 1] === -60.2) continue;   // (the third of the pit buildings: a garage of the complex, LK.pitGaps)
       let [x, z, L, W, deg, h] = b6.slice(k, k + 6); const rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), need = Math.hypot(L, W) / 2 + 0.8;
       let n = nrNear(x, z), face = 0;
       if (n.i >= 0) {
@@ -238,14 +466,18 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
-      pitBox: [-175, 30, 1], mow: 0.7,   // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
+    batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
+      pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.7,   // (four buildings by OSM's outlines: 70, 10 and 80 m of garages, the small one apart: btExtra)
+        // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
       pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [3, 5, 9, 12], recov: [0, 7, 12], photo: [0, 2, 7, 10, 12], jets: [PH[0], [0.97, 0.97, 0.97], PH[1]],   // (TV towers at the big corners, not at the second parts of the double corners)
-      colMod: (P) => {   // the plateau of Batangas in the wet tropics: the grass lush green, darker and lighter in patches, the sugar cane's yellow-green in the open fields away from the track, the red-brown earth bare in a few patches; the circuit's lawns by the track evenly green
+      // (the mown verge inside the barriers: dried in patches as the land, its stripes kept; the row's last point is half the land's colour already)
+      verge: (cols, pr, nb, i, side) => { const T = API.T; for (let k = 0; k <= nb + 1; k++) { const o = side * pr[k][0]; cols[k] = btDry(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, cols[k].slice(), k > nb ? 0.45 : 0.9); } },
+      colMod: (P) => {   // the plateau of Batangas in a dry spell: the grass mixed, green with brown, dried patches (by the track too), darker and lighter in patches, the sugar cane's yellow-green in the open fields away from the track, the red-brown earth bare in a few patches
+        BT_P = P;
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
@@ -255,6 +487,7 @@
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, cane * 0.8); c[1] = lerp(c[1], lerp(1.35, 1.45, q) * v, cane * 0.8); c[2] = lerp(c[2], lerp(0.7, 0.85, q) * v, cane * 0.8); }
           const red = sstep(0.72, 0.86, P.n1(x * 1.3 + 40, z * 1.3 - 510)) * fm * far * 0.6;   // (the red-brown earth bare in a few patches)
           if (red > 0) { c[0] = lerp(c[0], 1.7 * v, red); c[1] = lerp(c[1], 1.0 * v, red); c[2] = lerp(c[2], 0.85 * v, red); }
+          btDry(x, z, c, 0.9 * (1 - cane));
           if (sc > 0) { const t = sc * 0.4; c[0] = lerp(c[0], 0.9 * v, t); c[1] = lerp(c[1], 1.1 * v, t); c[2] = lerp(c[2], 0.75 * v, t); }
           if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.7 * v, t); c[1] = lerp(c[1], 1.22 * v, t); c[2] = lerp(c[2], 2.2 * v, t); }
         };

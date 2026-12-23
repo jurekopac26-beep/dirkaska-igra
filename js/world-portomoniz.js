@@ -100,6 +100,34 @@
       mapped.push([x, z]); exclPush(x, z, 2.2); }
   };
 
+  // The houses the shared builder left out (a corner under 1.2 m past the road's barrier; the game's road is wider than the real one): moved
+  // straight back from the road in steps of 2.5 m, up to 10 m, and set down only where they reach into nothing: no other house, side road,
+  // landmark, mapped tree, nor what the roadside's file lays (room: its circles [x, z, r]; called at the end of its LK.pre). The barrier
+  // and the road stay as they are (the user's choice, 23. 12. 2026: hise-zamik 3). Kept at the end of HOUSES: the others' colours do not change
+  const BACK = { list: [], left: 0 };
+  LOOK.back = BACK;
+  LOOK.housesBack = function (P, exclPush, room) {
+    BACK.list = []; BACK.left = 0;
+    const cor = (b, m) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), l = b.L / 2 + m, w = b.W / 2 + m; return [[0, 0], [-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [b.x + c * u - s * v, b.z + s * u + c * v]); };
+    const gap = (a, b) => {   // (two rectangles: the widest gap over their four axes; under 0 they overlap by that much)
+      const A = cor(a, 0), B = cor(b, 0); let g = -1e9;
+      for (const t of [a.ang, a.ang + Math.PI / 2, b.ang, b.ang + Math.PI / 2]) { const c = Math.cos(t), s = Math.sin(t), pa = A.map(p => p[0] * c + p[1] * s), pb = B.map(p => p[0] * c + p[1] * s);
+        g = Math.max(g, Math.min(...pa) - Math.max(...pb), Math.min(...pb) - Math.max(...pa)); } return g; };
+    const reach = (b, x, z, r) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z, u = Math.max(0, Math.abs(dx * c + dz * s) - b.L / 2), v = Math.max(0, Math.abs(dz * c - dx * s) - b.W / 2); return u * u + v * v < r * r; };
+    const things = [...room, ...P.pads.map(p => [p.x, p.z, p.r]), ...mapped.map(([x, z]) => [x, z, 1]), ...marks.map(([k, x, z]) => [x, z, k === 'light' ? 7 : 1.5])];
+    const onRoad = (b) => { for (let i = 0; i < T.N; i++) if (reach(b, T.px[i], T.pz[i], T.def.halfWidth + 5)) return true; return false; };   // (at least 5 m from the asphalt)
+    const onStub = (b) => { for (let u = -b.L / 2; u <= b.L / 2 + 0.01; u += b.L / Math.ceil(b.L)) for (let v = -b.W / 2; v <= b.W / 2 + 0.01; v += b.W / Math.ceil(b.W)) {
+      const c = Math.cos(b.ang), s = Math.sin(b.ang); if (API.vrStubAt(b.x + c * u - s * v, b.z + s * u + c * v, 0.3)) return true; } return false; };
+    for (const [x0, z0, L0, W0, ang, h, kind] of T.def.bld || []) {
+      if (L0 < 2 || W0 < 2) continue; const b = { x: x0, z: z0, L: L0, W: W0, ang, h, kind };   // (the test on the map's footprint, as the builder's; drawn up to 34 x 20 m)
+      const hit = () => { for (const [x, z] of cor(b, 0)) { const n = vrNear(x, z); if (n.i >= 0 && n.dd < 1.2) return n; } return null; };
+      let n = hit(); if (!n || HOUSES.some(o => Math.hypot(o.x - x0, o.z - z0) < 0.5)) continue;   // (it stands already)
+      b.L = Math.min(L0, 34); b.W = Math.min(W0, 20); let k = 0;
+      for (; n && k < 4; k++) { const i = n.i, sd = (b.x - T.px[i]) * T.nx[i] + (b.z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; b.x += T.nx[i] * sd * 2.5; b.z += T.nz[i] * sd * 2.5; n = hit(); }
+      if (n || API.vrDist(b.x, b.z) >= 430 || onRoad(b) || HOUSES.some(o => gap(b, o) < 0) || things.some(([x, z, r]) => reach(b, x, z, r)) || onStub(b)) { BACK.left++; continue; }
+      b.back = k * 2.5; HOUSES.push(b); BACK.list.push(b); exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5); }
+  };
+
   /* ---- the plants and the lighthouse's islet in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit
      height 1, the instances scale and tint them ---- */
   function eucGeo() {   // the eucalyptus: a tall pale trunk, bare to half its height, under a loose crown of grey-green clumps (~110 faces)
