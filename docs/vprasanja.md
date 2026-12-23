@@ -500,7 +500,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
 
-### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26)
+### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26) — **odločeno 23. 12.: B**
 
 Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike/popis-2312/savusavu-obala-A-B.webp` (podrobnosti: `docs/proge/savusavu.md`, »Druga faza 23. 12. 2026«).
 
