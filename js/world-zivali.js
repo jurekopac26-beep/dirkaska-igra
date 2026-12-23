@@ -680,11 +680,14 @@
   /* ---------------- what stands on the ground (the occupancy grid, 4 m cells): the merged scenery's buildings, cars, stands, fences ..., so
      no herd grazes in a car park nor a scene stands in a paddock. A mesh whose vertices lie on the ground (the terrain, the road) is left
      out, and so is the road's edge (its barriers, posts and signs: within 2 m beyond the barrier) ---------------- */
-  function occGrid(o, gH, T) {
+  function occGrid(o, gH, T, wide) {   // (wide: G.roof too, the cells under a wide triangle 1.5-20 m up: a stand's deck, a hall's roof, whose corners alone leave the cells between them empty)
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { const x = T.px[i], z = T.pz[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     x0 -= 160; z0 -= 160; x1 += 160; z1 += 160;
-    const C = 4, nx = Math.ceil((x1 - x0) / C), nz = Math.ceil((z1 - z0) / C), top = new Float32Array(nx * nz).fill(-1e9), v = new THREE.Vector3();
+    const C = 4, nx = Math.ceil((x1 - x0) / C), nz = Math.ceil((z1 - z0) / C), top = new Float32Array(nx * nz).fill(-1e9), roof = wide ? new Uint8Array(nx * nz) : null, v = new THREE.Vector3();
+    const by = wide ? new Uint8Array(nx * nz) : null;   // (the cells within reach of the glades, up to 40 m beyond the barrier: only there is the roof worked out)
+    if (by) for (let i = 0; i < T.N; i++) { const q = Math.ceil((Math.max(T.br[i], T.bl[i]) + 40) / C), a = Math.floor((T.px[i] - x0) / C), b = Math.floor((T.pz[i] - z0) / C);
+      for (let j = Math.max(0, b - q); j <= Math.min(nz - 1, b + q); j++) by.fill(1, j * nx + Math.max(0, a - q), j * nx + Math.min(nx - 1, a + q) + 1); }
     o.root.updateMatrixWorld(true);
     const m4 = new THREE.Matrix4(), w4 = new THREE.Matrix4();
     o.root.traverse(m => {   // (the spectators too: no herd among them)
@@ -717,11 +720,21 @@
         const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Zw = e[2] * x + e[6] * y + e[10] * z + e[14];
         const cx = Math.floor((X - x0) / C), cz = Math.floor((Zw - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue;
         const id = cz * nx + cx; if (Y > top[id]) top[id] = Y; }
+      if (!roof) return;
+      const I = m.geometry.index ? m.geometry.index.array : null, nt = I ? I.length : n, X = (q) => (e[0] * A[q] + e[4] * A[q + 1] + e[8] * A[q + 2] + e[12] - x0) / C, Z = (q) => (e[2] * A[q] + e[6] * A[q + 1] + e[10] * A[q + 2] + e[14] - z0) / C, Y = (q) => e[1] * A[q] + e[5] * A[q + 1] + e[9] * A[q + 2] + e[13];
+      for (let t = 0; t + 2 < nt; t += 3) {
+        const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3, ax = X(a), bx = X(b), cx = X(c), az = Z(a), bz = Z(b), cz = Z(c);
+        const u0 = Math.min(ax, bx, cx), u1 = Math.max(ax, bx, cx), w0 = Math.min(az, bz, cz), w1 = Math.max(az, bz, cz); if ((u1 - u0 < 1 && w1 - w0 < 1) || u1 - u0 > 100 || w1 - w0 > 100) continue;
+        const ar = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(ar) < 1e-6) continue;
+        for (let j = Math.max(0, Math.floor(w0)); j <= Math.min(nz - 1, w1); j++) for (let i = Math.max(0, Math.floor(u0)); i <= Math.min(nx - 1, u1); i++) { const px = i + 0.5, pz = j + 0.5; if (!by[j * nx + i] || roof[j * nx + i]) continue;
+          const f = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / ar, g = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / ar; if (f < 0 || g < 0 || f + g > 1) continue;
+          const up = f * Y(a) + g * Y(b) + (1 - f - g) * Y(c) - gH(x0 + px * C, z0 + pz * C); if (up > 1.5 && up < 20) roof[j * nx + i] = 1; }
+      }
     });
     const bs = o.root.userData.brezSkal; if (bs) {   // (the rocks a pass leaves out, L.noRockLC in js/world-prelaz.js: their cells as if they stood)
       for (let q = 0; q < bs.P.length; q += 3) { const cx = Math.floor((bs.P[q] - x0) / C), cz = Math.floor((bs.P[q + 2] - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue; const id = cz * nx + cx; if (bs.P[q + 1] > top[id]) top[id] = bs.P[q + 1]; }
       delete o.root.userData.brezSkal; }
-    return { x0, z0, C, nx, nz, top };
+    return { x0, z0, C, nx, nz, top, roof };
   }
   function occupied(G, gH, cl, x, z, r) {   // the cells within r with something standing over the ground (0.5 m), not the road's edge
     let n = 0; const C = G.C;
@@ -730,6 +743,12 @@
       const cx = G.x0 + (a + 0.5) * C, cz = G.z0 + (b + 0.5) * C; if ((cx - x) ** 2 + (cz - z) ** 2 > (r + C * 0.6) ** 2) continue;
       const h = gH(cx, cz); if (Number.isFinite(h) && t > h + 0.5 && cl(cx, cz) > 2) n++; }
     return n;
+  }
+
+  function under(G, x, z, r) {   // is something wide overhead within r (G.roof)
+    const C = G.C; if (!G.roof) return false;
+    for (let a = Math.max(0, Math.floor((x - r - G.x0) / C)); a <= Math.min(G.nx - 1, Math.floor((x + r - G.x0) / C)); a++) for (let b = Math.max(0, Math.floor((z - r - G.z0) / C)); b <= Math.min(G.nz - 1, Math.floor((z + r - G.z0) / C)); b++) if (G.roof[b * G.nx + a]) return true;
+    return false;
   }
 
   /* ---------------- the seventeen scenes (the user: »12 prizorov različnih živali na različnih progah«, later six more, less the bear at Uncompahgre): on each of these tracks one larger
@@ -777,6 +796,13 @@
   }
 
   /* ---------------- the build: World.life(o) at the end of every world's build ---------------- */
+  const ONE_RUN = { trebevic: 1 };   // (one run of draws for all the steps, as it was: the user chose its 78 animals where they stand; so do the frozen tracks, pending: true)
+  // which run of draws a track's glades take (absent: 0): chosen so that its number of animals stays within ten of what it was before each step had its own
+  const GLADE_RUN = {
+    aguascalientes: 22, balea: 7, bathurst: 23, bikernieki: 4, buriram: 21, canaries: 7, caracoles: 18, chamarel: 10, ella: 4, hakone: 23, isalo: 17, izoard: 11, kagerod: 11,
+    kanaba: 7, kildare: 7, killar: 10, koror: 23, krasnahorka: 18, llogara: 20, lombok: 3, mapileng: 17, nring: 3, pembrey: 21, portomoniz: 12, quezaltepeque: 10, rastro: 20, rbring: 20, riohondo: 4,
+    sakhir: 18, santoantao: 10, savusavu: 16, seoul: 21, sosnova: 19, spa: 16, tianmen: 12, tuzla: 11, ujarras: 17, vaoala: 23, zandvoort: 3,
+  };
   const LIVE_R = 150;   // (a live one farther than this from the camera is hidden: one draw call less)
   // the menu's group 'circuit' (js/menu.js, gr): not a test track, a rally, a descent against the clock or an open road
   const circuit = (d) => !!d && !d.test && !d.pending && !(d.rally || d.descent && d.timeTrial) && !d.open;
@@ -789,9 +815,10 @@
     // and their draws taken as ever (the crowns stay off the road, the rest where it was), but only the things stand in the others; the road and
     // rally tracks keep their animals. A frozen track (pending) stays as it was
     const noAnim = World.noAnimals(def);
-    const LOD = A.LOD, seed = 1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000, gH = o.groundH; let R = A.rng(seed);
+    const LOD = A.LOD, SEED = 1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000, gH = o.groundH;
+    let Q = A.rng(SEED); const R = () => Q();   // (the scenes' draws; each step of the glades below then takes its own: a new building moves only the animals round it, not all the way on)
     if (typeof gH !== 'function') return null;
-    const W = World.woods(o), G = occGrid(o, gH, T), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
+    const W = World.woods(o), one = def.pending || ONE_RUN[def.id] || Z.tok, G = occGrid(o, gH, T, !one), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
     const stats = { trees: W.n, things: 0, groups: 0, animals: 0, live: 0, fly: 0, kinds: {}, sizes: { one: 0, pair: 0, herd: 0 }, at: [], scene: null, scenes: [] }, fly = [];   // (fly: the bird that flies off, apart from the live ones: no soft shadow of its own)
     const grp = new THREE.Group(); grp.name = 'life'; o.root.add(grp);
     const slope = (x, z, r) => { const h0 = gH(x, z), d = Math.max(Math.abs(gH(x + r, z) - h0), Math.abs(gH(x - r, z) - h0), Math.abs(gH(x, z + r) - h0), Math.abs(gH(x, z - r) - h0)); return Number.isFinite(d) ? d / r : 9; };
@@ -902,11 +929,10 @@
 
     // 2) the glades along the road: a thing of the place, or animals as their kind keeps company (alone ones walk or graze)
     const step = (Z.city ? 100 : 36) / LOD.dens / (Z.gost || 1);   // (a try every ~36 m of road: a spot every ~50-80 m, most of them one animal or two; the lower tiers fewer)
-    let nStep = 0;
-    // Z.tok (def.zivali.tok): the steps along the road from a generator of their own and each step's tries from one seeded by the step's number,
-    // so a change by the road (a side road, a wider verge) moves only the glades next to it, not every glade after it. A track without it: as before
-    const RS = Z.tok ? A.rng(seed + 7919) : R;
-    for (let s = L0 + RS() * step; s < L1; s += step * (0.7 + RS() * 0.6), nStep++) { if (Z.tok) R = A.rng(seed + 104729 + nStep * 31); for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
+    // Z.tok (def.zivali.tok, Tatev): the same idea with its own seeds, the glades where they were chosen
+    const SG = SEED + 1000003 * (GLADE_RUN[def.id] || 0), RS = Z.tok ? A.rng(SEED + 7919) : one ? R : A.rng(SG + 1); let nStep = 0;   // (RS: where the steps are, the same whatever stands along the road)
+    for (let s = L0 + RS() * step; s < L1; s += step * (0.7 + RS() * 0.6), nStep++) for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
+      if (!tr && Z.tok) Q = A.rng(SEED + 104729 + nStep * 31); else if (!tr && !one) Q = A.rng(SG + 7919 * (nStep + 1));
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
@@ -919,7 +945,7 @@
       if (o.lifeAvoid && o.lifeAvoid(x, z, rr)) continue;   // (a world's own flat ways, which the cells' heights do not show: Buriram's service roads)
       const h = gH(x, z); if (!Number.isFinite(h) || slope(x, z, rr * 0.7) > (wantThing ? 0.32 : 0.55) || !free(x, z, rr)) continue;
       if (Z.dry && def.sea && h < (def.sea.y || 0) + 0.4) continue;   // (Z.dry: none in the sea, def.sea; Koror's lagoon: the hens and the tanks on land)
-      if (occupied(G, gH, cl, x, z, rr) > 1) continue;   // (nothing built there)
+      if (occupied(G, gH, cl, x, z, rr) > 1 || under(G, x, z, rr)) continue;   // (nothing built there)
       const N = near(W, x, z, 9);
       const forest = N.cnt >= 2 && N.dmin < 5.5, open = N.cnt === 0 && near(W, x, z, 22).cnt === 0;
       if (!forest && !(open && Z.open && !wantThing && cl(x, z) > 14)) continue;   // (in the woods; out in the open only where the track's country has open land)
@@ -937,7 +963,7 @@
       }
       placed.push([x, z, rr]); if (wantThing || !noAnim) stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
       break;
-    } }
+    }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), U = { value: 0 }, HM = A.ownRnd(() => herdMats(U)); let herds = 0;   // (ownRnd: the herds' materials do not take the race's random draws)
     for (const [key, g] of chunks.map) { if (g.empty) continue; const m = new THREE.Mesh(herdGeo(g), g.zv ? HM.m : mat); if (g.zv) { m.customDepthMaterial = HM.d; herds++; }
       m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'life'; grp.add(m);
