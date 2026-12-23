@@ -76,6 +76,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
+  // the wide run-offs are brown earth and drive as earth (surface 5, as a dirt road; the user's choice of 23. 12. 2026: the grip as it looks,
+  // only in these zones, def.runoffEarth); the grass beside them stays grass (2), the road asphalt (0); no other track has the field
+  const sf = (i, off) => { const x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off; return T.surface(T.query(x, z, i, {})); };
+  let earth = 0, zone = 0, other = 0, road = 0;
+  for (let i = 0; i < T.N; i++) { if (sf(i, 0) !== 0) road++; for (const sd of [-1, 1]) { const s = sf(i, sd * (T.w + T.curbW + 3)); if (sd > 0 ? T.gravR[i] : T.gravL[i]) { zone++; if (s === 5) earth++; } else if (s !== 2 && s !== 0) other++; } }
+  check('run-offs: the wide zones drive as earth (surface 5) and only they; the grass beside them grass, the road asphalt; the field on this track only',
+    def.runoffEarth === true && zone > 800 && earth === zone && other === 0 && road === 0 && C.TRACKS.every(d => d.id === 'batangas' || !('runoffEarth' in d)),
+    `${earth} of ${zone} samples in the zones earth, ${other} outside them neither grass nor asphalt`);
 }
 // 5. the scenery data (tools/batangas/build.py): terrain and land cover round the track, the hills on the horizon, the five grandstands
 // (named after the places round it: the main one roofed) behind the barrier (9 m or more from the centre line), the buildings and the
