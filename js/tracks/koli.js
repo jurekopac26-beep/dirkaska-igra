@@ -8,6 +8,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the traffic and a run from the police.
   TRACK_DEFS.push({
     id: 'koli', name: 'Koli, Finska', theme: 'koli', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.6,
+    recId: 'koli2',   // (the road made longer from the village of Koli, 3.9 km: its records and ghost apart from the old 1.97 km road's)
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line is short, 105 m to the hairpin at Ylä-Koli; a bigger field's parking would stand car on car (the game's own 21 fit)
     desc: 'Koli (Finska): od vasi Koli po cesti Merilänrannantie, čez prehode za pešce in smučino, nato po cesti Ylä-Kolintie od križišča pod Kolijem, pozimi mimo zasneženih polj Suopelta in skozi gozd do vasi Ylä-Koli pod vrhom Kolija nad jezerom Pielinen. 3,9 km, 177 m vzpona in tri lasnice. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Koli, Finland', desc: 'Koli (Finland): from the village of Koli along the Merilänrannantie road, over the zebra crossings and the ski track, then the Ylä-Kolintie road from the junction under Koli, in winter past the snowy fields of Suopelto and through the forest up to the village of Ylä-Koli under the summit of Koli above Lake Pielinen. 3.9 km, a 177 m climb and three hairpins. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
