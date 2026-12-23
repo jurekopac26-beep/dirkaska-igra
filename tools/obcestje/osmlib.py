@@ -14,7 +14,8 @@ def load(tid):
     LAT0=find(J,'lat0'); LON0=find(J,'lon0')
     A,F=6378137.0,1/298.257223563; E2=F*(2-F); S0=sin(rad(LAT0)); W0=1-E2*S0*S0
     MR,NR,C0=A*(1-E2)/W0**1.5,A/sqrt(W0),cos(rad(LAT0))
-    xz=lambda lat,lon:(rad(lon-LON0)*NR*C0,-rad(lat-LAT0)*MR)
+    OX,OZ=(J['line'][96],J['line'][97]) if tid=='riohondo' else (0,0)   # riohondo: tools/riohondo/build.py premakne krog na ciljno crto (K0 = 48)
+    xz=lambda lat,lon:(rad(lon-LON0)*NR*C0-OX,-rad(lat-LAT0)*MR-OZ)
     src=open(f'{REPO}/js/tracks/{tid}.js').read()
     P=json.loads(re.search(r'points: (\[\[.*?\]\])',src).group(1))
     root=ET.parse(OSMD+tid+'.osm').getroot()
