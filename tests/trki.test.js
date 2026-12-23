@@ -1041,7 +1041,10 @@ for (const tid of ['spa', 'bathurst']) {
     ok('Realistična, the start: 13 cars from the grid (Rastro, Vaoala, Kotor) up to the first touch: no rival takes a car still pulling away for a standing one, the whole state of every car the same to the bit as a Core without AIF', okAll, rows.join('; ')); }
   // the whole field behind it: 10 s into the race a car is stood across the road 400 m before the leader and held (tools/trki/pocez.js skoda). With
   // AIF the rivals do not drive into it one after another: under half the damage. They get past it slower than those that knocked it out of the way:
-  // on Hiva all of them by 100 s. On Tianmen (the wall on both sides) a rival can stay at the held car: as many as without AIF at most
+  // on Hiva all of them by 100 s. On Tianmen (the wall on both sides) a rival can stay at the held car: as many as without AIF at most. This is
+  // milder on Tianmen than the check of aiHazard before it (every one past by 55 s, but the damage only no more than without): with AIF a rival
+  // stops 4-8 m short, then has no speed left to steer round, and rescue puts it back on the same spot. main's own core does it as well (seed 72,
+  // 100 s: 10 of 12 past there, 11 here; without AIF 9 and 10). Once that is mended (a decision of its own): every one past on Tianmen too
   if (B) { const rows = []; let okAll = true;
     for (const [tid, sd, all] of [['hiva', 72, true], ['tianmen', 72, false]]) {
       const go = (K) => { const r = mk(K, tid, sd, { seed: sd - 68 }), P = r.player, riv = r.cars.filter(c => c !== P); let at0 = null, pd = 0, d0 = null;
