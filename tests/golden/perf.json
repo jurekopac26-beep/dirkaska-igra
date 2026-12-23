@@ -71,10 +71,10 @@
  },
  "chapman": {
   "calls": 164,
-  "maxCalls": 207,
+  "maxCalls": 208,
   "kverts": 515,
   "maxKverts": 587,
-  "jsMs": 1.34
+  "jsMs": 1.22
  },
  "tianmen": {
   "calls": 192,
@@ -105,11 +105,11 @@
   "jsMs": 2.55
  },
  "balea": {
-  "calls": 161,
-  "maxCalls": 171,
-  "kverts": 413,
-  "maxKverts": 483,
-  "jsMs": 1.06
+  "calls": 173,
+  "maxCalls": 184,
+  "kverts": 468,
+  "maxKverts": 541,
+  "jsMs": 1.41
  },
  "silkeborg": {
   "calls": 238,
@@ -214,7 +214,7 @@
   "maxCalls": 218,
   "kverts": 432,
   "maxKverts": 591,
-  "jsMs": 2
+  "jsMs": 1.74
  },
  "llogara": {
   "calls": 179,
@@ -259,11 +259,11 @@
   "jsMs": 1.3
  },
  "buriram": {
-  "calls": 194,
-  "maxCalls": 244,
-  "kverts": 373,
-  "maxKverts": 487,
-  "jsMs": 0.71
+  "calls": 191,
+  "maxCalls": 240,
+  "kverts": 378,
+  "maxKverts": 496,
+  "jsMs": 1.17
  },
  "sakhir": {
   "calls": 189,
@@ -287,11 +287,11 @@
   "jsMs": 0.94
  },
  "hakone": {
-  "calls": 204,
-  "maxCalls": 229,
-  "kverts": 345,
-  "maxKverts": 403,
-  "jsMs": 3.37
+  "calls": 203,
+  "maxCalls": 228,
+  "kverts": 367,
+  "maxKverts": 418,
+  "jsMs": 3.6
  },
  "killar": {
   "calls": 152,
