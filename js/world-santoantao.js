@@ -384,7 +384,7 @@
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = caTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(saTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const m = new THREE.Mesh(saTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; grp.add(m);   // (noAO: a steep piece of the slope is no wall, aoWorld laid 61 dark planks on them)
       }
     }
 
@@ -430,6 +430,7 @@
             a[j] = { p: [[o, up ? Math.min(-0.5, g - 0.1) : -0.08], [o + b.p[1][0] - b.p[0][0], -H - 0.6]], end: true }; } }
         return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const fuv = (q, p) => [q * T.ds / 10, p[1] / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks)
       const vn = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(g, 1); return [-T.tx[i] * g / l, 1 / l, -T.tz[i] * g / l]; };   // (the verge's normal: the road's grade)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true);
@@ -442,13 +443,13 @@
             if (!bi !== !bj) { if (bi) { qi = vProf(i, side, true); ci = vCol(i, side, qi, false); } else { qj = vProf(j, side, true); cj = vCol(j, side, qj, false); } }   // (a wall's end: both sections in the same shape, a coping joined to a slope was a twisted sheet with a hole behind)
             gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the kerb: the same stones, bigger)
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(i, a), fuv(i, b), fuv(j, c), fuv(j, d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
               const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
-              gw.quadO(A, B, C, D, null, Pt(i, 0, -xi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
+              gw.quadO(A, B, C, D, null, Pt(i, 0, -xi.p[1][1] * 0.2 - 1), [fuv(i, A), fuv(j, B), fuv(j, C), fuv(i, D)], [wc2, wc2, dk, dk]);
               if (bi && bj) { const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33];
               gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; } }
           }

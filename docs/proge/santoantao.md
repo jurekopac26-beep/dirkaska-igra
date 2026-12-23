@@ -95,6 +95,25 @@ Ponoči ter v dežju (pokončno) sta pogledani samo mesti 1260 in 4720 m, brez n
 
 Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): 23. 12. 2026 izmerjeno v povprečju 165 klicev risanja in 482 tisoč oglišč, največ 196 klicev in 650 tisoč oglišč (pred dodelavo bankine 158 in 442 tisoč, največ 187 in 594 tisoč); po popravku koncev podpornih zidov 166 in 482 tisoč, največ 196 in 652 tisoč. Po izbirah 1 B, 2 B, 3 B 158 in 473 tisoč v povprečju (`tests/browser/perf.test.mjs`, v meji).
 
+## Tretja faza (23. 12. 2026)
+
+Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).
+
+![Prej in potem pri 1300, 3200 in 4700 m](../slike/santoantao/faza3-2312.webp)
+
+1. **Teren je bil zamaknjen za 10 m proti zahodu in severu** (pol celice mreže): `tools/santoantao/build.py` je računal višine v sredini celic, igra pa jih bere v ogliščih. Vir: Copernicus DEM GLO-30, primerjava v 662 točkah ob cesti: standardni odklon razlike prej 12,0 m, zdaj 1,6 m, zamik 0. Popravljena sta izhodišče `dem` v `js/tracks/santoantao.js` in orodje.
+   - Posledica: narisani zid stoji tam, kjer teren ob cesti res pada. Nov je levo pri 455–461, 1295–1325, 2443–2469, 2955, 3139–3259, 3321–3361, 3763–3811, 3943–3971 in 4027–4057 m; ni ga več levo pri 4387–4413 ter desno pri 943–945 in 4645–4683 m. Trki so enaki. Skale in grmičevje so drugje razporejeni.
+2. **Podporni zidovi**: kamen je bil po višini raztegnjen v navpične črte (kot deske); zdaj je enako velik v obe smeri (1290–1350, 1650–1660, 4650–4750 m).
+3. **Temni pasovi na pobočjih**: samodejna senca ob vznožju predmetov se je risala tudi po strmih delih terena (61 pasov, zdaj 0).
+
+Pogledano in ni napaka: tabla in terasi razgledišč stojijo na tleh; v OSM (prenos 23. 12. 2026) do 150 m ni stavb, do 300 m ne vpisanih zidov.
+
+**Odprto vprašanje, konec zidu pri ~3640 m levo** (tik pred 4. serpentino): zid na podpornem zidu se obrne sam vase in se s kavljem pogrezne v bankino. Črta za trke je tam enaka, zato ni popravljeno brez odločitve. A: ostane. B: sklenjen zid z enakomernim lokom kot pri izbiri 1 B (črta za trke se tam premakne).
+
+![Konec zidu pri 3640 m](../slike/santoantao/vprasanje-3640-2312.webp)
+
+Ni preverjeno: ostala proga ponoči in v dežju; migotanje med vožnjo; stopničasti obrisi daljnega terena (~2300–3250 m). Obremenitev telefona: 146 klicev in 463 tisoč oglišč v povprečju, največ 161 in 603 tisoč (`tests/browser/perf.test.mjs`, v meji).
+
 Podatke proge pripravijo orodja `tools/proga-podatki.py` (nastavitve v `tools/santoantao/config.json`), `tools/santoantao/build.py` (`python3 -I tools/santoantao/build.py`: podatkovni blok in višine `SANTOANTAO_H` v `js/tracks/santoantao.js`; `--png` načrt in profil) in za drevesa ob cesti `tools/santoantao/krosnje.py` (`python3 -I tools/santoantao/krosnje.py`: `krosnje.png` in blok krošenj `ch` v `js/tracks/santoantao.js`; `--zapisi` samo blok). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 23. 12. 2026: `node tools/izletna-cona.js santoantao`): pregrada do 3 m od roba asfalta na 24 % dolžine (levo 9 %, desno 15 %, obe 0 %; povprečno 7,5 m od roba), manj kot polovica: izletna cona je.
