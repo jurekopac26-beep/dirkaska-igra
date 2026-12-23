@@ -91,4 +91,17 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zg
 - **Golden**: vseh 7 scenarijev proge se namerno spremeni; reference še niso osvežene.
 - **Gneča (`gneca-killar`, 61 avtov)**: test je rdeč (201 klicev, meja 193; dim 53 zaslonov, meja 5,4), a meri štiri trenutke naključne dirke. Z drugimi semeni je prav tako rdeč na stari cesti (do 204 klicev). Dim na petih semenih, 14–30 s: prej povprečno 6,5 zaslona in največ 53, zdaj 6,4 in največ 78; čez mejo 38 % in 34 % časa. Proračun 300 klicev in 900 tisoč oglišč drži.
 
-Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+Opaženo, ni popravljeno: kamni tik čez rob, ki so viseli nad tlemi (popravljeno v tretji fazi, spodaj); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+
+### Tretja faza (24. 12. 2026)
+
+Prevožena vsa proga v obe smeri s kamero za avtom (posnetek vsakih 50 m), dež in noč na izbranih mestih. Popravljene so samo napake v risanju; os, višine in širina ceste, trki, `def.floor`, `def.rock` in vožnja so nespremenjeni. Novega vira ni.
+
+- **Lebdeče obcestje**: šopi, kamni in zaplate tik čez rob so stali na splošnem, ravnem profilu bankine, ki se na tej progi do 3,3 m čez ograjo že spusti po steni. Zdaj stojijo na bankini, kot je res narisana (`rob` v `js/world-killar.js`, `gP` v `js/world-chase-bt50.js` in `js/world-chase-bt81.js`; druge proge brez te možnosti ostanejo enake). Meritev do 3,3 m za ograjo (3736 predmetov, enako prej in potem): več kot 1 m nad tlemi prej 21, zdaj 0; več kot 0,3 m prej 32, zdaj 9. Na pogled je razlika majhna. Slika (levo prej, desno zdaj; 506 in 1276 m): `docs/slike/killar/faza3-obcestje-pred-po.webp`.
+- **Stopnice v dolini** (2100–2600 m, levo zgoraj): grebeni na robu okvira višinskega modela so se na zadnjih 260 m v celoti prelili v nebo in bili videti kot zamegljene stopnice. Na 260–90 m od roba se zdaj prelijejo največ do polovice, na zadnjih 90 m pa do konca (`rob` v `LAND.killar`, `js/world-dolina-bt.js`). Stopnice so ožje, niso pa povsem odpravljene: za to bi bil potreben večji okvir višin. Slika (2100 in 2250 m): `docs/slike/killar/faza3-dolina-pred-po.webp`.
+- **Preverjeno, brez napake**: stebrički stojijo na narisanem robu, predmetov na vozišču ni, zadnji del (3500 m do cilja) je brez vidnih napak. Od 1334 skal ena lebdi 0,31 m (2519 m, 27 m od ograje; ni popravljeno).
+
+Vprašanja za uporabnika (slika: `docs/slike/killar/faza3-dez-noc.webp`; zgoraj dež 2450 m nazaj in 3000 m, spodaj noč 2150 in 200 m):
+
+1. **Dež: bel rob bližnjega pobočja in dreves pred temnejšo dolino.** Megla je v dežju polna pri ~164 m (suho 231 m), dolina za njo pa dobi največ 40 % meglice. Poskus z 90 % meglice na dolini je skoraj enak, zato to ni rešitev. A pusti (priporočeno); B v dežju za Killar redkejša bližnja megla (polna dlje od ceste; spremeni vidljivost, ne vožnje; še ni preizkušeno).
+2. **Noč: snop žarometov ponekod skoraj ves izgine v cesto** (2150, 2350 m) ali ga odreže rob vozišča (200 m). Vzrok ni dokazan (morda nagib avta na posnetku, ki je postavljen, ne odpeljan). A pusti; B posebna naloga za žaromete, ker je koda skupna vsem progam.

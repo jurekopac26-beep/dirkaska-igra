@@ -110,6 +110,9 @@
       return null; };
     const gV = (x, z) => { const q = near(x, z), g = gH(x, z); if (q.i < 0) return g; const h = prof(q.i, Math.abs(q.lat), q.lat < 0 ? -1 : 1);
       return h == null ? g : Math.max(T.hy[q.i] + h, g + 0.06) - 0.02; };
+    // (where the plants, stones and patches stand: on the verge as it is drawn (o.rob: js/world-killar.js's own profile), not on the general one above, which stays
+    // level out to 3 m past the barrier: on a drop they hung up to 2.3 m over its face; gV still decides which of them there are)
+    const gP = !o.rob ? gV : (x, z) => { const q = near(x, z), g = gH(x, z); if (q.i < 0) return g; const h = o.rob(q.i, q.lat); return (h == null ? g : Math.max(T.hy[q.i] + h, g)) - 0.02; };
     const own = (x, z, i, d) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < d; };
     const step = Math.max(1, Math.round(2.5 / T.ds));
     for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
@@ -117,18 +120,18 @@
       if (R() < 0.55) {   // the worn edge: the gravel's grit and the dust spread just past it
         const o2 = w + 0.05 + R() * Math.min(0.7, Math.max(0.2, bar - w - 0.4)), [x, z] = at(T, i, sd, o2, (R() - 0.5) * 2), y = gV(x, z);
         if (own(x, z, i, 8) && !bad(x, z) && y > hy - 0.6 && y < hy + 0.6) {
-          const r = R(); bare(soft, gV, x, z, 0.3 + R() * 0.45, r < 0.6 ? C3(R, KL.grit, KL.grit2) : C3(R, KL.dust, KL.grit2), R, 0.02); st.rob++; }
+          const r = R(); bare(soft, gP, x, z, 0.3 + R() * 0.45, r < 0.6 ? C3(R, KL.grit, KL.grit2) : C3(R, KL.dust, KL.grit2), R, 0.02); st.rob++; }
       }
       const [ux, uz] = at(T, i, sd, Math.max(bar, w + 3) + 6, 0); if (!(gH(ux, uz) > hy + 0.3)) continue;   // the rest on the uphill side only
       if (R() < 0.45) for (let k = 0, n = 1 + Math.floor(R() * 3); k < n; k++) {   // the slate's fallen stones at the foot of the cut
         const o2 = Math.max(bar, w + 0.6) + 0.2 + Math.pow(R(), 1.4) * 4, [x, z] = at(T, i, sd, o2, (R() - 0.5) * 2.5);
         if (!own(x, z, i, 8) || bad(x, z) || slope(x, z) > 1.4) continue;
-        const s = R(); cushion(soft.get(x, z), x, gV(x, z), z, 0.14 + s * 0.24, 0.08 + s * 0.12, C3(R, KL.slate, KL.slate2, 1), R); st.kamni++;
+        const s = R(); cushion(soft.get(x, z), x, gP(x, z), z, 0.14 + s * 0.24, 0.08 + s * 0.12, C3(R, KL.slate, KL.slate2, 1), R); st.kamni++;
       }
       if (R() < 0.08) {   // a scree tongue down the slope to the road
         const o2 = Math.max(bar, w + 1) + 2 + R() * 5, [x, z] = at(T, i, sd, o2, (R() - 0.5) * 2);
         if (own(x, z, i, 10) && !bad(x, z) && slope(x, z) < 1.6) { const len = 3 + R() * 4, wid = 0.9 + R() * 1, c = C3(R, KL.scree, KL.slate2, 0.95);
-          if (o.tla) { o.tla.add(gV, x, z, 1, c, R, 0.05, T.nx[i] * sd, T.nz[i] * sd, len, wid); R(); R(); } else streak(soft, gV, x, z, T.nx[i] * sd, T.nz[i] * sd, len, wid, c, R, 0.05); st.melisca++; }
+          if (o.tla) { o.tla.add(gP, x, z, 1, c, R, 0.05, T.nx[i] * sd, T.nz[i] * sd, len, wid); R(); R(); } else streak(soft, gP, x, z, T.nx[i] * sd, T.nz[i] * sd, len, wid, c, R, 0.05); st.melisca++; }
       }
     }
     // out to ~60 m where the ground is not below the road: a sparse band of straw and slate patches with straw tufts, thinning with distance
