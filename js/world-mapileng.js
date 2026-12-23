@@ -534,8 +534,8 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw2, lMat);
     }
 
-    /* ---- the village's lanes and drives (def.lanes [width, dirt, x, z, ...]: OpenStreetMap's, from the road out): a strip of concrete (dirt:
-       of earth) on the ground every ~1.5 m from the asphalt's edge out to 70 m beyond the barrier: on the verge as it lies, over the ditch a
+    /* ---- the village's lanes and drives (def.lanes [width, dirt, x, z, ...]: OpenStreetMap's, from the road out): a strip of concrete (dirt 1:
+       of earth; 2: the pale gravel of the side roads, def.stranske, its last 8 m fading into the ground) on the ground every ~1.5 m from the asphalt's edge out to 70 m beyond the barrier: on the verge as it lies, over the ditch a
        slab from the verge's end to the ground beyond it, then on the ground (an edge that would lie on the asphalt drawn at the shoulder's
        edge instead: the mouth widens along the road); the plants, the rocks and the signs kept off the whole lane, the parapets and the posts
        open where it leaves the road (laneM: the mouths, below). One mesh, drawn over the ground (polygonOffset). In the same mesh the paved
@@ -543,7 +543,7 @@
        they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is) ---- */
     const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => [k[0], k[1], k[2] - 1.8 + VRC * 1.42]) : []; let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
-      const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, RL = rng(LK.seed + 80);
+      const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
       const vAtQ = (q, o) => { for (let k = 0; k + 1 < q.length; k++) if (o <= q[k + 1][0]) { const t = clamp((o - q[k][0]) / Math.max(1e-3, q[k + 1][0] - q[k][0]), 0, 1); return q[k][1] + (q[k + 1][1] - q[k][1]) * t; } return q[q.length - 1][1]; };
       const edgeAt = (x, z, snap) => {   // [x, y, z, on the road?, i, side] of one edge of the lane (snap: drawn at the asphalt's edge)
         const n = vrNear(x, z), i = n.i, dd = n.dd; if (i < 0) return [x, caGround(x, z) + 0.05, z, false, -1, 0, 1e9];
@@ -554,7 +554,7 @@
         const t = clamp((o - e1) / Math.max(0.1, e4 - e1), 0, 1), slab = o > e1 ? q[1][1] + (q[4][1] - q[1][1]) * t : -1e9;
         return [x, hy + Math.max(slab, vAtQ(q, o)) + 0.05, z, false, i, side, dd]; };
       for (const Ln of def.lanes || []) {
-        const hw = Ln[0] / 2, c0 = Ln[1] ? dirtC : con, P0 = []; for (let k = 2; k + 1 < Ln.length; k += 2) P0.push([Ln[k], Ln[k + 1]]); if (P0.length < 2) continue;
+        const hw = Ln[0] / 2, c0 = Ln[1] === 2 ? grav : Ln[1] ? dirtC : con, P0 = []; for (let k = 2; k + 1 < Ln.length; k += 2) P0.push([Ln[k], Ln[k + 1]]); if (P0.length < 2) continue;
         const S = []; for (let k = 0; k + 1 < P0.length; k++) { const [ax, az] = P0[k], [bx, bz] = P0[k + 1], d = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(d / 1.5)); for (let q = 0; q < m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
         S.push(P0[P0.length - 1]);
         for (let k = 0; k < S.length; k += 2) exclPush(S[k][0], S[k][1], hw + 0.7);
@@ -567,6 +567,7 @@
           { const n = vrNear(x, z), i = n.i; if (i >= 0) { const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], si = lat > 0 ? 1 : 0;   // (across the parapets' line: a mouth)
             if (Math.abs(lat) < (si ? T.br[i] : T.bl[i]) + 2.5) laneM.push([si, i, hw]); } }
           const q = 0.93 + 0.1 * RL(), col = [c0[0] * q, c0[1] * q, c0[2] * q], one = !prev && A[3] !== Bq[3]; if (one) { if (A[3]) Bq = edgeAt(x - px, z - pz, true); else A = edgeAt(x + px, z + pz, true); }   // (the mouth: both its edges begin at the asphalt)
+          if (Ln[1] === 2) { const f = sstep(8, 0.5, (S.length - 1 - k) * 1.5), gc = krGCol(x, z); for (let c = 0; c < 3; c++) col[c] += (gc[c] - col[c]) * f; }
           const cur = [A, Bq, col];
           if (prev) { const [pA, pB, pc] = prev; gL.quadUp([pA[0], pA[1], pA[2]], [pB[0], pB[1], pB[2]], [Bq[0], Bq[1], Bq[2]], [A[0], A[1], A[2]], [pc, pc, col, col], [[pA[0] / 4, -pA[2] / 4], [pB[0] / 4, -pB[2] / 4], [Bq[0] / 4, -Bq[2] / 4], [A[0] / 4, -A[2] / 4]]); nLane++; }
           prev = cur;

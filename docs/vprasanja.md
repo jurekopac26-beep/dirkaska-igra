@@ -500,3 +500,13 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `mapileng-odgovori` (23. 12. 2026, PR #2202, jure.kopac26) — **odgovorjeno in izvedeno 23. 12.**
+
+Mã Pí Lèng, tri vprašanja iz opisa PR #2202:
+
+1. Stena pri 620–660 m desno in goli ploskvi pri 500 m levo in 800 m desno: **A kot zdaj (izbrano)**; B kamnita tekstura.
+2. Napis prelaza: A 1.256 m (vrh modelirane ceste); **B 1.254 m po OSM (izbrano)**.
+3. Drugo ustje obračališča pri 1400 m levo: A brez; **B dodati po OSM (izbrano)**. V OSM se ta krak konča ~20 m pred glavno cesto, zato je narisan brez ustja na progo.
+
+Slike pred/po: `docs/slike/mapileng/odgovori-napis-824m-primerjava.webp`, `odgovori-1395m-primerjava.webp`, `odgovori-1410m-primerjava.webp`; podrobnosti `docs/proge/mapileng.md`.

@@ -176,7 +176,7 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (Hairpin 1 · 1,210 m .. Hairpin 3 · 1,243 m, Monument: the word Spomenik as Llogara has it; the plateau, the terraces, the canyon, the cliff path, the two viewpoints), the escape\'s goal',
-    en.join(' | ') === 'Đồng Văn Plateau · 1,184 m | Stone Terraces | Hairpin 1 · 1,210 m | Hairpin 2 · 1,216 m | Nho Quế Canyon | Hairpin 3 · 1,243 m | Monument | Cliff Path · 1,256 m | Viewpoint · 1,232 m | Nho Quế Viewpoint · 1,135 m' &&
+    en.join(' | ') === 'Đồng Văn Plateau · 1,184 m | Stone Terraces | Hairpin 1 · 1,210 m | Hairpin 2 · 1,216 m | Nho Quế Canyon | Hairpin 3 · 1,243 m | Monument | Cliff Path · 1,254 m | Viewpoint · 1,232 m | Nho Quế Viewpoint · 1,135 m' &&
     T.names.every(q => q.say && q.say.length) && ctx.Lang.place(def.escTo) === 'To the Mã Pí Lèng pass', en.join(' | '));
   const F = def.fly || [], fd = F.map(f => f[0]).filter(d => d >= 0), fen = F.map(f => ctx.Lang.tr(f[1]));
   check('flyover: the start, three places of names[] in order along the road (their captions in English from the dictionary), the finish',
@@ -202,9 +202,16 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
 {
   const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push(sOf([a[k], a[k + 1]])); return o; };
   const L = (def.lanes || []).map(l => pairs(l, 2)), Z = (def.plazas || []).map(z => pairs(z, 0));
-  check('the lane to the hamlet under the start (def.lanes): one, 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
-    L.length === 1 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
+  check('the lane to the hamlet under the start (def.lanes): 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
+    L.length === 2 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
     L.map(l => `${l[0].s.toFixed(0)} m, d ${l.map(q => q.d.toFixed(0)).join(' ')}`).join('; '));
+  // the turnaround's second arm (way 905645173): from the side road at ~1424 m on the left, ending short of the main road, past its barrier
+  const tk = (def.stranske || []).find(r => r[0] > 1400 && r[1] < 0), arm = (def.lanes || [])[1] || [0, 0];
+  check('the short second arm of the turnaround (def.lanes): 3.5 m, from a point of the side road at ~1424 m on the left, 30-36 m long, no mouth on the main road (OpenStreetMap joins it to nothing there)',
+    !!tk && arm[0] === tk[3] && arm[1] === 2 && tk[6].some((x, k) => k % 2 === 0 && x === arm[2] && tk[6][k + 1] === arm[3]) &&
+    Math.abs(Math.hypot(arm[8] - arm[6], arm[9] - arm[7]) + Math.hypot(arm[6] - arm[4], arm[7] - arm[5]) + Math.hypot(arm[4] - arm[2], arm[5] - arm[3]) - 33) < 3 &&
+    L[1].every(q => q.d < 0 && -q.d > T.bl[T.idx(T.startS + q.s)] + arm[0] / 2),
+    (L[1] || []).map(q => `${q.s.toFixed(0)}/${q.d.toFixed(1)} (${T.bl[T.idx(T.startS + q.s)].toFixed(1)})`).join(' '));
   check('the paved area by the memorial (def.plazas): one, from the asphalt out to at most 60 m, at 820-900 m, on one side of the road',
     Z.length === 1 && Math.min(...Z[0].map(q => Math.abs(q.d))) < 7 && Z[0].every(q => Math.abs(q.d) <= 60 && q.s > 800 && q.s < 920) && Math.min(...Z[0].map(q => q.s)) < 900,
     Z.map(z => z.map(q => `${q.s.toFixed(0)}/${q.d.toFixed(0)}`).join(' ')).join('; '));
