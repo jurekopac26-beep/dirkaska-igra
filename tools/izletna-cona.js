@@ -7,7 +7,8 @@
 const { loadCore } = require('../tests/lib/core.js');
 const MEJA = 3;
 // Obstoječe izjeme izletne cone (odločitev O-2-1, 2. 12. 2026): na `main` so, ostanejo nespremenjene; orodje jih ne šteje kot napako.
-const IZJEME = ['envalira', 'tapini', 'mapileng', 'sacalobra', 'tianmen'];
+// Rio do Rastro: izjema po odločitvi uporabnika 14. 12. 2026 (»rastro-izletna«, izbira 1; docs/odlocitve.md).
+const IZJEME = ['envalira', 'tapini', 'mapileng', 'sacalobra', 'tianmen', 'rastro'];
 function meri(C, id) {
   const def = C.TRACKS.find(d => d.id === id); if (!def) return null;
   const T = new C.Track(def), N = T.bl.length; let any = 0, both = 0, l = 0, r = 0, sum = 0;
