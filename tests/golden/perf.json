@@ -350,11 +350,11 @@
   "jsMs": 0.51
  },
  "eljem": {
-  "calls": 112,
-  "maxCalls": 127,
-  "kverts": 243,
-  "maxKverts": 370,
-  "jsMs": 0.44
+  "calls": 141,
+  "maxCalls": 181,
+  "kverts": 271,
+  "maxKverts": 393,
+  "jsMs": 0.64
  },
  "isuna": {
   "calls": 143,
