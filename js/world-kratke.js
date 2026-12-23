@@ -28,9 +28,11 @@
     const lines = (T.def.power || []).map((p, pi) => {
       const S = SP[pi]; if (!S) return null;
       const [H, b0, hs, len] = S, TW = []; for (let k = 1; k + 1 < p.length; k += 2) TW.push([p[k], p[k + 1]]);
-      return { S, TW: TW.map(([x, z]) => { const at = (x, z) => x > G.x0 + 3 * VRC && z > G.z0 + 3 * VRC && x < x1 && z < z1 && vrDist(x, z) < 650;
-        if (!at(x, z)) return null; if (vrNear(x, z).dd >= gap && !c.excluded(x, z)) return [x, z];
-        for (let q = 1; q < 24; q++) for (let k = 0; k < 24; k++) { const X = x + Math.cos(k * TAU / 24) * q, Z = z + Math.sin(k * TAU / 24) * q; if (vrNear(X, Z).dd >= gap && !c.excluded(X, Z)) return [X, Z]; }
+      return { S, TW: TW.map(([x, z], t) => { const A = TW[Math.max(0, t - 1)], B = TW[Math.min(TW.length - 1, t + 1)], d = Math.atan2(B[1] - A[1], B[0] - A[0]), ux = Math.cos(d), uz = Math.sin(d), e = b0 + 0.57;
+        const free = (x, z) => vrNear(x, z).dd >= gap && !c.excluded(x, z) && C4.every(([a, b]) => vrNear(x + (ux * a - uz * b) * e, z + (uz * a + ux * b) * e).dd >= 0.3);   // (its middle and the four footings, their outer corners too, beyond the barrier)
+        const at = (x, z) => x > G.x0 + 3 * VRC && z > G.z0 + 3 * VRC && x < x1 && z < z1 && vrDist(x, z) < 650;
+        if (!at(x, z)) return null; if (free(x, z)) return [x, z];
+        for (let q = 1; q < 24; q++) for (let k = 0; k < 24; k++) { const X = x + Math.cos(k * TAU / 24) * q, Z = z + Math.sin(k * TAU / 24) * q; if (free(X, Z)) return [X, Z]; }
         return null; }) };
     });
     for (const L of lines) { if (!L) continue; const [H, b0, hs, len] = L.S, TW = L.TW, bw = b0 * 0.32, H0 = hs[0] - 1.4, half = (h) => h <= H0 ? lerp(b0, bw, h / H0) : lerp(bw, bw * 0.6, (h - H0) / (H - H0));
@@ -105,6 +107,7 @@
       // the verge by a drop in the ground's own colours out to the wall, the concrete only in the wall's narrow crown (as the road's low walls
       // are; the whole verge was painted as coping: ~1.3 km of pale slabs), the walls' texture laid along the road and up the face
       vergeSoil: true,
+      footSoil: true,   // (the shelf at the foot of a wall and the verge's outer edge in the terrain's own colour: they cross the 5 m grid, in a brown of their own they showed as torn teeth)
       rowOut: true,   // (the map's tree rows by the road, nearer to it than the drawn verge is wide: moved out to just behind it, not dropped)
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
@@ -1052,7 +1055,7 @@
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (bk[si][i] && !(LK.vergeSoil && k < 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           const wl = vp[si][i][2][1] < -2.6; if (wl && ((k === 1 && !LK.vergeSoil) || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
-          if (k === 4) return krGCol(x, z);
+          if (k === 4 || (LK.footSoil && k === 3)) return krGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return krCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const fuvA = (q, p) => [q * T.ds / 5, p[1] / 5];   // (a wall's face, LK.vergeSoil: metres along the road and up the face)
@@ -1094,8 +1097,8 @@
                 for (let k = 1; k < lv.length; k++) { const pi1 = ptI(lv[k]), pj1 = ptJ(lv[k]), ci1 = col(pi1), cj1 = col(pj1);
                   gw.quadO(pi0, pj0, pj1, pi1, null, inn, [fuv(pi0), fuv(pj0), fuv(pj1), fuv(pi1)], [ci0, cj0, cj1, ci1]); pi0 = pi1; pj0 = pj1; ci0 = ci1; cj0 = cj1; }
               } else gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), LK.vergeSoil ? [fuvA(i, A), fuvA(j, B), fuvA(j, C), fuvA(i, D)] : [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
-              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33];
-              gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33], gc = (p) => LK.footSoil ? krGCol(p[0], p[2]) : sc;
+              gw.quadUp(D, C, F, E, [gc(D), gc(C), gc(F), gc(E)], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);

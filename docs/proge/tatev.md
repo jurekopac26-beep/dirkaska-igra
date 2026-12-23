@@ -90,7 +90,7 @@ Veja `dodelava/tatev-odgovori` nad `realizem-popravek/tatev` (#1838). Os, širin
 
 - **Svetle plošče ob cesti** (~1,27 km): pas med asfaltom in ograjo ima barvo tal, krona zidu je samo ozek rob ob ograji.
 - **Daljnovoda** (`def.power`): stebri in žice stojijo po OSM. Trije stebri tik ob cesti (4 D, 3966 D, 4221 D) so prestavljeni za pregrado; oblika in višina stebrov po napetosti sta približek.
-- **Hudičev most, 2400–2700 m**: reka teče po zglajeni strugi s prodnatim bregom in štirimi skalami iz OSM; ustji jame iz nizkih kamnov namesto lebdečih balvanov; parkirišče ima gladek rob in stebričke; dovoz z asfaltom po OSM (samo videz, pregrada ostane).
+- **Hudičev most, 2400–2700 m**: reka teče po zglajeni strugi s prodnatim bregom in štirimi skalami iz OSM; ustji jame iz nizkih kamnov namesto lebdečih balvanov; parkirišče ima gladek rob (stebričkov ni ne v kodi ne v OSM); dovoz z asfaltom po OSM (samo videz, pregrada ostane).
 - **Melišča** (`def.scree`, OSM `natural=scree`): 1071 D, 6119–6160 L in 6814–6853 L imajo golo podlago in drobno kamenje namesto trave in gozda.
 - **Raba tal**: brez »pozidanega« od lastnega asfalta (92 celic do 24 m od osi) in brez dreves na 159 celicah po 16 m, kjer jih nimata ne OSM ne WorldCover. Vzrok drugih: `tools/proga-podatki.py` nesklenjen obroč gozda zapre z ravno črto; orodje je skupno in ni spremenjeno, popravek je v `extra.json` (`clear`).
 - **Drevoreda** pri 5256–5404 L in 5286–5344 D sta spet vrsti: drevesa preblizu ceste stojijo tik za pregrado (približek).
@@ -113,3 +113,25 @@ Veja `dodelava/tatev-odgovori` nad `realizem-popravek/tatev` (#1838). Os, širin
 | 6800–7200 | 4 | |
 
 - Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215 (prej 171 / 210), 424 tisoč oglišč, največ 486 (prej 386 / 457). Druga proga istega graditelja (Mapileng) je enaka referenci.
+
+## Druga faza, 23. 12. 2026 (partyslo, B369)
+
+Veja `dodelava/tatev-faza-2` nad `dodelava/tatev-odgovori`. Vsa proga s kamero za avtom na vsakih 100 m (72 mest), primerjana z OSM in javnim višinskim modelom. Os, širina, višine ceste in fizika so enake.
+
+**Popravljeno** (slike `docs/slike/realizem/tatev-<m>m-pred|po.webp`):
+
+- **Raztrgana rjava tla ob vznožju zidov in med kraki serpentin** (500, 2900–3500, 3900, 4300–4600, 5400, 5800, 6100, 6400 m): polica ob zidu je imela stalno rjavo barvo, zunanji rob bankine pa svojo, zato se je na 5-metrski mreži terena videla kot zobci. Zdaj imata barvo tal (`footSoil`, vklopi jo samo `KR.tatev`). Slike 500, 2900, 3200, 4500, 5400, 6100.
+- **Podstavki stebrov daljnovoda** (`krPower`, uporablja ga samo Tatev): prosto mesto se išče za vse štiri podstavke, ne samo za sredino. Najbližji vogal je pri 4 D 0,85 m (prej 0,00) in pri 3966 D 0,44 m (prej 0,02) za ograjo; steber pri 4221 D je že stal prosto. Sliki 0 in 4200.
+
+**Preverjeno, brez popravka:**
+
+- Os ceste proti OSM: povprečno 0,5 m, največ 2,6 m (445 točk). Skale 2516 D in 2587 D ter vrsti dreves 5323 L in 5350 D so v podatkih na mestih iz OSM.
+- Višina ceste proti Terrain Tiles (72 mest, stalni odmik −1,4 m izločen): povprečno 3,8 m. Edino mesto nad 12 m je 2600 m (+14 m), konica serpentine pod steno v soteski, kjer groba mreža modela stene ne loči; višine ceste niso spremenjene.
+
+**Vprašanja za uporabnika** (poleg že odprtih: okna hiš, redkejši gozd 2000–2600 m, odprta pregrada ob dovozu):
+
+1. **Konci stranskih poti**: vseh 14 je po skupnem pravilu (`tools/cesta/izvoz.py`) dolgih 64 m in se konča s temnim odrezanim robom, v OSM pa gredo naprej. Najbolj se vidi pri 1200, 1600 in 2060 m. Podaljšamo kolovoze po OSM ali samo omehčamo konec? Oboje je sprememba skupnega dela za vse proge. Slika `tatev-1200m-vprasanje.webp`.
+2. **Drevored 2707–2733 D** (OSM `way 783230314`): stoji med glavno in stransko cesto, v igri pa je tam vozna bankina, tik za ograjo pa stranska cesta. Od petih dreves v podatkih se izriše eno. Ostane tako ali pregrado tam primaknemo k cesti (to spremeni vožnjo)? Slika `tatev-2700m-vprasanje.webp`.
+
+- Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215; 424 tisoč oglišč, največ 486 (enako kot prej).
+- Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026; Terrain Tiles (AWS Open Data), samo za primerjavo višin.
