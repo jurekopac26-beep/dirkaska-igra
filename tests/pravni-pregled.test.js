@@ -18,26 +18,26 @@ const ROOT = path.resolve(__dirname, '..');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
-// ---------- commiti ----------
+// ---------- commiti (samo opozorila) ----------
 const SEJA = 'Claude-Session: https://claude.ai/code/session_01AbCdEfGhIjKlMnOpQrStUv';
 const c = (message, o = {}) => T.preveriCommit({ sha: 'abcdef1234567890', message, avtor: 'Claude', login: 'claude', starsi: 1, ...o });
 const dober = 'Nova proga: Primer, Slovenija\n\nOpis spremembe.\n\n' + T.PODPIS + '\n' + SEJA;
-check('pravilen commit: brez napak', c(dober).length === 0, c(dober).join(' | '));
+check('pravilen commit: brez opozoril', c(dober).length === 0, c(dober).join(' | '));
 check('ključ podpisa z malimi črkami (stiskanje na GitHubu) je dovoljen', c(dober.replace('Co-Authored-By', 'Co-authored-by')).length === 0);
 const zModelom = c(dober.replace(T.PODPIS, 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'));
-check('ime modela v podpisu: napaka, podpis manjka', zModelom.some(e => /ime modela »Opus 5\.5«/.test(e)) && zModelom.some(e => /manjka podpis/.test(e)), zModelom.join(' | '));
-for (const m of ['claude-sonnet-5-5', 'Haiku', 'FABLE 5.2', 'claude-opus-5']) check(`ime modela »${m}« v besedilu: napaka`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
-for (const m of ['opus 5.5', 'claude-haiku', 'OPUS']) check(`ime modela »${m}« v besedilu: napaka`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
+check('ime modela v podpisu: opozorilo, podpis manjka', zModelom.some(e => /ime modela »Opus 5\.5«/.test(e)) && zModelom.some(e => /manjka podpis/.test(e)), zModelom.join(' | '));
+for (const m of ['claude-sonnet-5-5', 'Haiku', 'FABLE 5.2', 'claude-opus-5']) check(`ime modela »${m}« v besedilu: opozorilo`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
+for (const m of ['opus 5.5', 'claude-haiku', 'OPUS']) check(`ime modela »${m}« v besedilu: opozorilo`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
 check('zvočni zapis opus in angleške besede z malo začetnico niso ime modela', c(dober.replace('Opis spremembe.', 'Zvok: ogg/opus, codec=opus; a fable, a haiku, a sonnet.')).length === 0);
-check('besede, ki imena modela samo vsebujejo (fabled, haikus, opuscule), niso napaka', c(dober.replace('Opis spremembe.', 'A fabled road, haikus, opuscule.')).length === 0);
+check('besede, ki imena modela samo vsebujejo (fabled, haikus, opuscule), niso opozorilo', c(dober.replace('Opis spremembe.', 'A fabled road, haikus, opuscule.')).length === 0);
 const zEmailom = c(dober.replace('Opis spremembe.', 'Poročal ana.primer@example.com.'));
-check('poln email: napaka, v sporočilu napake skrit', zEmailom.some(e => /email »a…@example\.com«/.test(e)) && !zEmailom.join('').includes('ana.primer@'), zEmailom.join(' | '));
-check('drug soavtor: napaka', c(dober + '\nCo-Authored-By: Nekdo <x@users.noreply.github.com>').some(e => /ni dovoljen|email/.test(e)));
-check('brez podpisa: napaka', c('Popravek\n\n' + SEJA).some(e => /manjka podpis/.test(e)));
-check('združitev in bot brez podpisa: brez napak', c('Merge remote-tracking branch origin/main', { starsi: 2 }).length === 0 &&
+check('poln email: opozorilo, v njem skrit', zEmailom.some(e => /email »a…@example\.com«/.test(e)) && !zEmailom.join('').includes('ana.primer@'), zEmailom.join(' | '));
+check('drug soavtor: opozorilo', c(dober + '\nCo-Authored-By: Nekdo <x@users.noreply.github.com>').some(e => /ni dovoljen|email/.test(e)));
+check('brez podpisa: opozorilo', c('Popravek\n\n' + SEJA).some(e => /manjka podpis/.test(e)));
+check('združitev in bot brez podpisa: brez opozoril', c('Merge remote-tracking branch origin/main', { starsi: 2 }).length === 0 &&
   c('golden: osvežitev (Actions)', { avtor: 'github-actions[bot]', login: 'github-actions[bot]' }).length === 0);
-check('commit uporabnika (ne Claude) brez podpisa: brez napak', c('Update CLAUDE.md', { avtor: 'Matej', login: 'x' }).length === 0);
-check('napaka pove, kako popraviti', /git commit --amend/.test(c('x\n\n' + SEJA)[0] || ''));
+check('commit uporabnika (ne Claude) brez podpisa: brez opozoril', c('Update CLAUDE.md', { avtor: 'Matej', login: 'x' }).length === 0);
+check('opozorilo ne svetuje prepisa zgodovine, ampak prazno besedilo squasha', /squash/.test(c('x\n\n' + SEJA)[0] || '') && !/force|rebase|amend/.test(c('x\n\n' + SEJA)[0]));
 
 // ---------- izrazi v vrsticah ----------
 const z = (s) => T.zadetki(s).map(([x]) => x.w);
@@ -79,6 +79,16 @@ check('osebe v diffu: popravek vrstice, ki ime že ima, ni napaka; testi se ne p
   check('polno ime v datoteki proge ostane napaka', ena(P, '// vas Ivo Izmisljeni').some(x => !x.opozorilo) && ena(P, '// ulica Ana Bea Cvet').some(x => !x.opozorilo));
   for (const pot of ['js/game.js', 'README.md', 'docs/igra.md']) check(`zunaj datotek prog ostane napaka: ${pot}`, napaka(pot, 'vas Krajnik')); }
 check('binarna datoteka se ne preverja', nap('diff --git a/a.webp b/a.webp\nBinary files a/a.webp and b/a.webp differ\n').length === 0);
+// glava datoteke je samo pred prvim @@: vsebina »++ …« in »-- …« je v diffu »+++ …« in »--- …«
+{ const o = nap(diff('docs/x.md', '@@ -0,0 +1,2 @@\n+++ /dev/null\n+Ferrari\n'));
+  check('dodana vrstica »++ /dev/null« datoteke ne skrije', o.length === 1 && o[0].pot === 'docs/x.md' && o[0].vrstica === 2, JSON.stringify(o)); }
+{ const o = nap(diff('docs/x.md', '@@ -0,0 +1,3 @@\n+++ b/tests/x.test.js\n+++ Ferrari\n+Porsche\n'));
+  check('dodana vrstica »++ nekaj« ne zamenja poti, se pregleda in šteje', o.length === 2 && o.every(x => x.pot === 'docs/x.md') && o.map(x => x.vrstica).join() === '2,3', JSON.stringify(o)); }
+{ const d = diff('docs/x.md', '@@ -5 +5 @@\n--- Ferrari je bil\n+-- Ferrari je bila\n'), [r] = T.razcleni(d);
+  check('odstranjena vrstica »-- …« šteje med odstranjene (popravek vrstice ni napaka), dodana med dodane', nap(d).length === 0 &&
+    r.odstranjene.join() === '-- Ferrari je bil' && r.dodane.join() === '5,-- Ferrari je bila', JSON.stringify(r)); }
+{ const d = T.razcleni(diff('docs/x.md', '@@ -0,0 +1 @@\n+++ /dev/null\n') + diff('docs/y.md', '@@ -0,0 +1 @@\n+Ferrari\n') + 'diff --git a/z.md b/z.md\n--- a/z.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Ferrari\n');
+  check('glava naslednje datoteke se spet upošteva, izbrisana datoteka izpade', d.map(x => x.pot).join() === 'docs/x.md,docs/y.md', JSON.stringify(d)); }
 check('patch z vrsticami konteksta šteje vrstice prav', (nap(diff('docs/y.md', '@@ -1,2 +1,3 @@\n a\n b\n+Porsche\n'))[0] || {}).vrstica === 3);
 
 // ---------- osebe v README »Zasluge«: opozorilo ----------
@@ -93,7 +103,7 @@ const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' });
 git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Claude'); git('config', 'user.email', 'noreply@anthropic.com');
 fs.writeFileSync(path.join(dir, 'a.md'), 'Ferrari je bil tu.\n'); git('add', '.'); git('commit', '-q', '-m', 'osnova');
 const base = git('rev-parse', 'HEAD').trim();
-const run = () => spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-pregled.js'), '--base', base], { cwd: dir, encoding: 'utf8' });
+const run = (...a) => spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-pregled.js'), '--base', base, ...a], { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
 fs.writeFileSync(path.join(dir, 'a.md'), 'Ferrari je bila tu.\nNova vrstica.\n'); git('commit', '-q', '-am', 'Popravek\n\n' + T.PODPIS + '\n' + SEJA);
 let r = run();
 check('čista sprememba: izhod 0', r.status === 0, (r.stdout + r.stderr).trim().split('\n').pop());
@@ -101,7 +111,7 @@ fs.mkdirSync(path.join(dir, 'docs', 'proge'), { recursive: true });
 fs.writeFileSync(path.join(dir, 'docs', 'proge', 'x.md'), 'naselje Krajnik\n'); git('add', '.'); git('commit', '-q', '-m', 'Kraj\n\n' + T.PODPIS + '\n' + SEJA);
 { const p = T.pregled({ base, cwd: dir });
   check('celoten pregled: kraj gre med opozorila, ne med napake', p.napake.length === 0 && p.opozorila.length === 1 && p.commitov === 2, JSON.stringify(p)); }
-// plitev klon: commiti, ki so prišli z združitvijo main, se ne pripišejo veji (tu brez podpisa, torej bi bili napaka)
+// plitev klon: commiti, ki so prišli z združitvijo main, se ne pripišejo veji (tu brez podpisa, torej bi bili opozorilo)
 { const osnova = git('rev-parse', 'HEAD~1').trim(); git('checkout', '-q', '-b', 'veja'); git('checkout', '-q', 'main'); fs.writeFileSync(path.join(dir, 'm.md'), 'main\n'); git('add', '.'); git('commit', '-q', '-m', 'brez podpisa');
   git('checkout', '-q', 'veja'); git('commit', '-q', '--allow-empty', '-m', 'Veja\n\n' + T.PODPIS + '\n' + SEJA); git('merge', '-q', '--no-ff', '-m', 'Merge main', 'main');
   const kl = fs.mkdtempSync(path.join(os.tmpdir(), 'pravni-plitev-'));
@@ -109,11 +119,15 @@ fs.writeFileSync(path.join(dir, 'docs', 'proge', 'x.md'), 'naselje Krajnik\n'); 
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-pregled.js'), '--base', osnova], { cwd: kl, encoding: 'utf8' });
   const poln = T.pregled({ base: osnova, cwd: dir });
   check('plitev klon: samo commiti veje in obvestilo; poln klon pregleda vse', /Plitev klon/.test(r.stdout) && !/manjka podpis/.test(r.stdout) && r.status === 0 &&
-    poln.napake.some(x => /manjka podpis/.test(x.sporocilo)), (r.stdout + r.stderr).slice(0, 300));
+    poln.napake.length === 0 && poln.opozorila.some(x => /manjka podpis/.test(x.sporocilo)), (r.stdout + r.stderr).slice(0, 300));
   fs.rmSync(kl, { recursive: true, force: true }); git('checkout', '-q', 'main'); git('reset', '-q', '--hard', 'HEAD~1'); }
-fs.writeFileSync(path.join(dir, 'b.md'), 'Na cilju Monster Energy.\n'); git('add', '.'); git('commit', '-q', '-m', 'Dodano\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>');
+git('commit', '-q', '--allow-empty', '-m', 'Dodano\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>');
+r = run('--github');
+check('ime modela v sporočilu commita: opozorilo brez poti, izhod 0', r.status === 0 && /^OPOZORILO commit .*ime modela »Sonnet 5\.5«/m.test(r.stdout) &&
+  /^::warning title=Pravna vsebina::commit /m.test(r.stdout) && !/NAPAKA|undefined/.test(r.stdout), JSON.stringify(r.stdout.slice(0, 600)));
+fs.writeFileSync(path.join(dir, 'b.md'), '++ /dev/null\nNa cilju Monster Energy.\n'); git('add', '.'); git('commit', '-q', '-m', 'Izraz\n\n' + T.PODPIS + '\n' + SEJA);
 r = run();
-check('napačna sprememba in commit: izhod 1, obe napaki v slovenščini', r.status === 1 && /b\.md:1: prepovedan izraz »Monster Energy«/.test(r.stdout) && /ime modela »Sonnet 5\.5«/.test(r.stdout), r.stdout.slice(0, 300));
+check('prepovedan izraz za vrstico »++ /dev/null«: izhod 1, napaka v slovenščini', r.status === 1 && /b\.md:2: prepovedan izraz »Monster Energy«/.test(r.stdout), JSON.stringify(r.stdout.slice(0, 600)));
 fs.rmSync(dir, { recursive: true, force: true });
 
 // ---------- posel v CI ----------

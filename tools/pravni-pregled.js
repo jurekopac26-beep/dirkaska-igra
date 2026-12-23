@@ -1,7 +1,8 @@
 // Pravni pregled pull requesta (CLAUDE.md, »Pravna varnost« in »Postopek«; posel »Pravna vsebina« v .github/workflows/tests.yml):
 //  1. sporočila NOVIH commitov pull requesta (ne zgodovina main): brez imen modelov (Opus, Sonnet, Haiku, Fable, claude-opus-… z
 //     različicami) in brez polnih emailov razen noreply@anthropic.com; commit avtorja »Claude« (razen združitev) nosi podpis
-//     »Co-Authored-By: Claude <noreply@anthropic.com>«, vsak drug Co-Authored-By je napaka;
+//     »Co-Authored-By: Claude <noreply@anthropic.com>«, drugega Co-Authored-By ni. Vse to je OPOZORILO, ne napaka (odločitev 22. 12.,
+//     kot tools/ci-zascite.js): starih commitov ne prepisujemo, v squash gre samo naslov pull requesta;
 //  2. dodane vrstice diffa: brez znamk avtov, podjetij in sponzorjev ter prireditev s seznama tests/lib/prepovedana-imena.js (skupine
 //     znamke, podjetja, prireditve; z velikimi in malimi črkami kot v seznamu; izjeme v izjemeSprememb). Šteje samo, kar sprememba doda:
 //     izraz, ki ga datoteka v odstranjenih vrsticah izgubi vsaj tolikokrat, kot ga v dodanih dobi (popravek vrstice), ni napaka;
@@ -76,22 +77,23 @@ function kotKraj(vrstica, h) {
 const osebeVrstice = (vrstica, pot = '') => zadetkiOseb(vrstica, pot).map(h => [h, KRAJI_POTI.some(re => re.test(pot)) && kotKraj(vrstica, h)]);
 
 // ---------- commiti ----------
+// vrne opozorila (ne napak)
 const prva = (m) => (m.split('\n')[0] || '').slice(0, 70);
 function preveriCommit(c) {
-  const napake = [], msg = c.message.replace(/\r\n/g, '\n'), kratko = c.sha.slice(0, 7);
+  const opozorila = [], msg = c.message.replace(/\r\n/g, '\n'), kratko = c.sha.slice(0, 7);
   const kje = `commit ${kratko} (»${prva(msg)}«)`;
-  const popravi = 'Popravi sporočilo (zadnji commit: git commit --amend; starejši: git rebase s »reword«) in potisni z git push --force-with-lease.';
+  const popravi = 'Zgodovine ne prepisuj: v squash naj gre samo naslov pull requesta, besedilo prazno (docs/krog-testov.md, »Sporočilo squasha«); naslednji commit napiši prav.';
   const vrstice = msg.split('\n');
-  for (const v of vrstice) { const m = imeModela(v); if (m) { napake.push(`${kje}: ime modela »${m}« v vrstici »${v.trim().slice(0, 80)}«. Sporočila commitov so brez imen modelov. ${popravi}`); break; } }
+  for (const v of vrstice) { const m = imeModela(v); if (m) { opozorila.push(`${kje}: ime modela »${m}« v vrstici »${v.trim().slice(0, 80)}«. Sporočila commitov so brez imen modelov. ${popravi}`); break; } }
   for (const e of new Set(msg.match(EMAIL) || [])) if (e.toLowerCase() !== DOVOLJEN_EMAIL)
-    napake.push(`${kje}: email »${e.replace(/^(.).*@/, '$1…@')}« v sporočilu. Edini dovoljeni email je ${DOVOLJEN_EMAIL} (v podpisu). ${popravi}`);
+    opozorila.push(`${kje}: email »${e.replace(/^(.).*@/, '$1…@')}« v sporočilu. Edini dovoljeni email je ${DOVOLJEN_EMAIL} (v podpisu). ${popravi}`);
   // (ključ podpisa brez razlike med velikimi in malimi črkami, kot pri git: GitHub ga ob stiskanju zapiše kot »Co-authored-by«)
   const coa = vrstice.filter(v => /^\s*co-authored-by\s*:/i.test(v)).map(v => v.trim().replace(/^co-authored-by\s*:\s*/i, 'Co-Authored-By: '));
-  for (const v of coa) if (v !== PODPIS && !imeModela(v)) napake.push(`${kje}: podpis »${v.slice(0, 80)}« ni dovoljen; edini je »${PODPIS}«. ${popravi}`);
+  for (const v of coa) if (v !== PODPIS && !imeModela(v)) opozorila.push(`${kje}: podpis »${v.slice(0, 80)}« ni dovoljen; edini je »${PODPIS}«. ${popravi}`);
   const zdruzitev = c.starsi > 1, bot = /\[bot\]$/i.test(c.login || '') || /^github-actions/i.test(c.avtor || '');
   if (!zdruzitev && !bot && c.avtor === 'Claude' && !coa.includes(PODPIS))
-    napake.push(`${kje}: manjka podpis »${PODPIS}« (zadnja vrstica sporočila, pred »Claude-Session: …«). ${popravi}`);
-  return napake;
+    opozorila.push(`${kje}: manjka podpis »${PODPIS}« (zadnja vrstica sporočila, pred »Claude-Session: …«). ${popravi}`);
+  return opozorila;
 }
 // commiti iz gh api (tabela ali JSON po vrsticah) ali iz git log
 function commitiIzDatoteke(f) {
@@ -110,16 +112,20 @@ function commitiIzGita(base, head, cwd) {
 }
 
 // ---------- spremembe ----------
-// diff (--unified=0) po datotekah: dodane vrstice s številkami v novi različici in odstranjene vrstice
+// diff (--unified=0) po datotekah: dodane vrstice s številkami v novi različici in odstranjene vrstice. Glava datoteke (+++, ---, Binary files)
+// je samo pred prvim @@: za njim je »+++ x« dodana vrstica »++ x« in »--- x« odstranjena vrstica »-- x«
 function razcleni(diff) {
-  const dat = []; let cur = null, nova = 0;
+  const dat = []; let cur = null, nova = 0, glava = false;
   for (const l of diff.split('\n')) {
-    if (l.startsWith('diff --git ')) { cur = { pot: null, dodane: [], odstranjene: [], binarna: false }; dat.push(cur); continue; }
+    if (l.startsWith('diff --git ')) { cur = { pot: null, dodane: [], odstranjene: [], binarna: false }; dat.push(cur); glava = true; continue; }
     if (!cur) continue;
-    if (l.startsWith('+++ ')) { cur.pot = l === '+++ /dev/null' ? null : l.slice(4).replace(/^b\//, ''); continue; }
-    if (l.startsWith('--- ')) { if (!cur.pot && l !== '--- /dev/null') cur.stara = l.slice(4).replace(/^a\//, ''); continue; }
-    if (l.startsWith('Binary files ')) { cur.binarna = true; continue; }
-    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/); if (h) { nova = +h[1]; continue; }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/); if (h) { nova = +h[1]; glava = false; continue; }
+    if (glava) {
+      if (l.startsWith('+++ ')) cur.pot = l === '+++ /dev/null' ? null : l.slice(4).replace(/^b\//, '');
+      else if (l.startsWith('--- ')) { if (l !== '--- /dev/null') cur.stara = l.slice(4).replace(/^a\//, ''); }
+      else if (l.startsWith('Binary files ')) cur.binarna = true;
+      continue;
+    }
     if (l.startsWith('+')) cur.dodane.push([nova++, l.slice(1)]);
     else if (l.startsWith('-')) cur.odstranjene.push(l.slice(1));
     else if (l.startsWith(' ')) nova++;   // (vrstica konteksta: diff z več kot --unified=0, npr. »patch« iz GitHuba)
@@ -178,7 +184,7 @@ function pregled({ base, head = 'HEAD', commiti, cwd = process.cwd() }) {
   const dat = razcleni(diff);
   const napake = [], opozorila = [];
   const seznam = commiti ? commitiIzDatoteke(commiti) : commitiIzGita(base, head, cwd);
-  for (const c of seznam) for (const s of preveriCommit(c)) napake.push({ sporocilo: s });
+  for (const c of seznam) for (const s of preveriCommit(c)) opozorila.push({ sporocilo: s });
   for (const d of dat) for (const n of preveriDatoteko(d)) (n.opozorilo ? opozorila : napake).push(n);
   opozorila.push(...opozorilaOseb(dat, (f) => { try { return git(['show', head + ':' + f]); } catch { return null; } }));
   return { napake, opozorila, commitov: seznam.length, datotek: dat.length };
@@ -191,7 +197,7 @@ if (require.main === module) {
   const r = pregled({ base, head: arg('--head') || 'HEAD', commiti: arg('--commiti') });
   const ghEsc = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
   for (const n of r.napake) { console.log('NAPAKA ' + n.sporocilo); if (gh) console.log(`::error title=Pravna vsebina${n.pot ? `,file=${n.pot},line=${n.vrstica}` : ''}::${ghEsc(n.sporocilo)}`); }
-  for (const o of r.opozorila) { console.log('OPOZORILO ' + o.sporocilo); if (gh) console.log(`::warning title=Pravna vsebina,file=${o.pot},line=${o.vrstica}::${ghEsc(o.sporocilo)}`); }
+  for (const o of r.opozorila) { console.log('OPOZORILO ' + o.sporocilo); if (gh) console.log(`::warning title=Pravna vsebina${o.pot ? `,file=${o.pot},line=${o.vrstica}` : ''}::${ghEsc(o.sporocilo)}`); }
   const povzetek = `Pravni pregled: ${r.commitov} commitov, ${r.datotek} datotek; ${r.napake.length} napak, ${r.opozorila.length} opozoril.`;
   console.log(povzetek);
   if (gh && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### ' + povzetek + '\n\n' +
