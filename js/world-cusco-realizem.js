@@ -65,6 +65,7 @@
     [854.9, -1371.7, 878.7, -1374.4, 901.9, -1365.1, 910.1, -1330.1, 904.8, -1302.2, 887.4, -1279.9, 865.3, -1260.6, 835.2, -1243.6, 801.8, -1224.0],   // w1039912207
     [771.6, -1223.4, 688.8, -1169.1] ];   // w1039912208
   const ROWOUT = [2367, 2529, 1, 1.5];   // w1039912209: metres after the start (from, to), side (right), metres past the barrier line (estimate)
+  const ROWIN = 0.7;   // inside the hairpin (2367-2423 m): a tree stands only where it is this far past both arms' barrier lines (the most there is: ~0.8 m)
   const WALLS = [
     [993.2, -1350.4, 1001.3, -1356.6, 1007.8, -1363.1, 1014.2, -1374.3],   // w1184905354
     [986.6, -1351.9, 996.6, -1358.1, 1004.9, -1366.2, 1008.1, -1374.3, 1010.0, -1384.4, 1009.6, -1396.2, 1024.1, -1410.7] ];   // w1184905355
@@ -123,10 +124,15 @@
       points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 7 + 4 * h3, wid = hgt * (0.85 + 0.25 * h1), n = vrNear(x, z);
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
-    { const T = API.T, [m0, m1, side, out] = ROWOUT; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
+    { const T = API.T, [m0, m1, side, out] = ROWOUT, put = []; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
       for (let m = m0; m <= m1; m += 8) { const i = T.idx(T.startS + m), q = ++k + 900, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + out + h1 * 0.5),
-        x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, hgt = 7 + 4 * h3, wid = hgt * 0.6, n = vrNear(x, z);
-        if ((n.i >= 0 && n.dd < 1) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
+        hgt = 7 + 4 * h3, wid = hgt * 0.6; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = vrNear(x, z);
+        if (n.i >= 0 && n.dd < 1) {   // inside the hairpin at 2394 m the road's two arms leave a strip under 1 m wide past both barrier lines: the place on this normal farthest past them, one tree to 6 m
+          let b = -1, bo = 0; for (let e = side * ((side > 0 ? T.br[i] : T.bl[i]) - 1), q = 0; q <= 40; q++, e += side * 0.1) { const d = dd(T.px[i] + T.nx[i] * e, T.pz[i] + T.nz[i] * e); if (d > b) { b = d; bo = e; } }
+          x = T.px[i] + T.nx[i] * bo; z = T.pz[i] + T.nz[i] * bo; n = vrNear(x, z);
+          if (b < ROWIN || put.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) { st.rowsOut++; continue; } }
+        if (ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
+        put.push([x, z]);
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
     geo.dispose();
   }

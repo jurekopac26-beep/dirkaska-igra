@@ -186,6 +186,10 @@ Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `d
 
 Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
 
+### `cusco-crte` (23. 12. 2026, odgovorjeno 23. 12. 2026: B, izvedeno na `dodelava/cusco-odgovori-2312`)
+
+Cusco, Peru, barva črt na cesti: odločitev B, bele črte. Izvedeno: robni črti beli, sredinska črta ostane rumena; lega in širina črt enaki (`docs/proge/cusco.md`, »Odgovori 23. 12. 2026«, slike `docs/slike/cusco-odgovori-2312/`).
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?

@@ -7,7 +7,7 @@ Ovinkasta cesta iz Cusca v hrib nad mestom, mimo inkovskih zidov Sacsayhuamána 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici). Za ciljem je 158 m ceste, da vsi avtomobili zapeljejo vsak na svoje mesto ob cesti. Medalje kronometra: zlata 86 s, srebrna 90 s, bronasta 97 s (v dežju 105 / 110 / 118 s; pozimi 101 / 106 / 114 s, v snegu 125 / 132 / 141 s); pred podaljšanjem zlata 27 s.
 - **Znamenitost**: trije cikcakasti terasni zidovi Sacsayhuamána iz velikih nepravilnih kamnov, zloženih brez malte (potek iz OpenStreetMap, višina 4–6 m, zidovi rahlo nagnjeni nazaj). Najbližji je 30 m od ceste pri 10 % dirke (test proge to preverja), druga dva 50–70 m. Ob zidovih ni dreves, da se vidijo iz kamere za avtom (ležeče na treh mestih ob robu slike, pokonci slabše). Pod uro se izpiše »Sacsayhuamán«, nato serpentine z višino.
 - **3D model znamenitosti** (odločitev 7. 12. 2026): `assets/landmarks/cusco.glb` in `cusco-far.glb` iz Blenderja (`tools/znamenitost/cusco.py`, tla `tools/znamenitost/cusco-tla.mjs`). V modelu so trije terasni zidovi in nizki temelji razvalin na hribu: 26 poti `historic=ruins` iz OpenStreetMap do 100 m od ceste, visoki 0,8–1,4 m, ker OSM višine ne podaja. Okrogli temelj na vrhu (w480267375, polmer 12,1 m iz OSM) ima tri koncentrične kroge. Uvoz ga je prej vzel za hišo, zato je odstranjen iz `bld`. Bližnja raven ima 19 tisoč oglišč, daljna od 700 m 4 tisoč. Kamni so v modelu za 30 % večji kot v nadomestnih zidovih, temelji pa so gladki, da proga ostane v telefonskem proračunu (vrh 546 tisoč oglišč na sličico, meja 550 tisoč).
-- **Cesta**: cesta nad Cuscom mimo Sacsayhuamána; v igri široka 7,6 m, rumena sredinska črta, brez robnikov.
+- **Cesta**: cesta nad Cuscom mimo Sacsayhuamána; v igri široka 7,6 m, rumena sredinska črta, beli robni črti (odločitev 23. 12. 2026), brez robnikov.
 - **Obcestje** (`js/world-cusco-obcestje.js`, po OpenStreetMap): žive meje, stranska cesta iz krpanega asfalta, betonske poti, steze iz uhojene in gole zemlje, servisna pot in nizke razvaline obzidja s presledki. Poti se ustavijo na robu asfalta na nizkem nasipu čez jarek, drugi konci zbledijo v tla. Žive meje so samo onkraj voznega obcestja (do ~15 m od sredine ceste; brez trkov bi avto peljal skoznje), zato večinoma od cilja naprej. Privzeto (ni v OSM): meje strižene 1,3 × 1 m (možnost b: proste 2,2 × 1,5 m), razvaline do 1,2 m. Vožnja, fizika in hribi se ne spremenijo.
 - **Daljni pogled in dolina** (dodelava 7. 12. 2026): kotlina Cusca okoli ~16 km iz Copernicus GLO-30 (mreža 200 m, `def.farDem`, 3.240–4.420 m): dno kotline v barvi opečnatih streh mesta, pobočja z evkaliptusi in travo, višje rjava puna, na strmih stenah skala; dolina pod cesto iz `js/world-dolina-bt.js` se nanj spoji.
 - **Zanimivosti** (OpenStreetMap, do 60 m od ceste, z vrsticami komentatorja): evkaliptov gozd (19 m), zidovi Sacsayhuamána (30–51 m), vsek v pobočju, meja arheološkega parka, parkirišče ob cesti; na podaljšku gole skale (38 m), gozdiček (7 m) in igrišča za odbojko ob cesti (3–5 m); vseh sedem serpentin. Razvaline trdnjave na vrhu (Muyuqmarka) so 113–135 m od ceste, zato niso med zanimivostmi; razgledišča so 69–127 m od ceste.
@@ -53,7 +53,7 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 ## Tretja faza (23. 12. 2026): odgovora uporabnika
 
 - **Bankina (kartica 300, izbira 2)**: ob asfaltu je siva utrjena bankina, rjavega pasu ni več (kot pri progi Tianmen). Spremenjena je samo barva 0,6 m širokega pasu (`road.shoulder` v `js/world-cusco.js`); širina 0,6 m je ocena, vira zanjo ni. Rob trka in naklon ceste sta nespremenjena (geometrija ista, zato meritev pred/po ni potrebna).
-- **Drevored (kartica 301, izbira 2)**: drevored w1039912209 (OSM, 2367–2529 m desno) je narisan tik za črto ograje, 1,5–2 m za njo (**ocena**, dlje od ceste kot v OSM), drevo na 8 m (domneva, kot pri drugih drevoredih), do 21 dreves. Trkov nimajo; stojijo za ograjo, zunaj vozne površine.
+- **Drevored (kartica 301, izbira 2)**: drevored w1039912209 (OSM, 2367–2529 m desno) je narisan tik za črto ograje, 1,5–2 m za njo (**ocena**, dlje od ceste kot v OSM), drevo na 8 m (domneva, kot pri drugih drevoredih), 14 dreves od 21 mest (glej »Odgovori 23. 12.«). Trkov nimajo; stojijo za ograjo, zunaj vozne površine.
 - Klici risanja: brez novih (drevesa so v kosih okolice); oglišča: do 21 dreves več.
 - Potreben golden: `cusco` (osveži `golden.yml`).
 
@@ -61,3 +61,15 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 |---|---|---|
 | bankina, 1340 m | ![pred](../slike/cusco-faza-3/1340m-pred.webp) | ![po](../slike/cusco-faza-3/1340m-po.webp) |
 | drevored, 2450 m | ![pred](../slike/cusco-faza-3/2450m-pred.webp) | ![po](../slike/cusco-faza-3/2450m-po.webp) |
+
+## Odgovori 23. 12. 2026 (`dodelava/cusco-odgovori-2312`)
+
+- **Črte (`cusco-crte`, izbira B: bele črte)**: robni črti sta beli, sredinska črta ostane rumena (`road.edgeC: 'white'` v `js/world-cusco.js`; stikalo v `js/world-gore.js`, druge proge ga nimajo in so enake). Lega in širina črt sta enaki, spremenjena je samo barva.
+- **Drevored w1039912209 (pripomba pregleda B549)**: od 21 mest (na 8 m, 2367–2529 m desno) jih je bilo narisanih 13; osem mest med 2367 in 2423 m je v notranjosti serpentine pri 2394 m, kjer se črti ograje obeh krakov ceste skoraj stikata: za obema je največ ~0,8 m prostora, 1,5 m ga ni nikjer. Tam zdaj stoji **eno** drevo, na mestu, ki je najdlje za obema črtama (0,7–0,8 m, manj kot 1,5 m iz odločitve); drugih sedem ne gre za ograjo in niso narisana. Skupaj 14 dreves; test proge zdaj preverja število.
+- Vožnja, os, širina in ograje so enake. Klici risanja: brez novih; oglišča: eno drevo več.
+- Potreben golden: `cusco` (osveži `golden.yml`).
+
+| | pred | po |
+|---|---|---|
+| črte, 1340 m | ![pred](../slike/cusco-odgovori-2312/1340m-pred.webp) | ![po](../slike/cusco-odgovori-2312/1340m-po.webp) |
+| serpentina, 2380 m | ![pred](../slike/cusco-odgovori-2312/2380m-pred.webp) | ![po](../slike/cusco-odgovori-2312/2380m-po.webp) |
