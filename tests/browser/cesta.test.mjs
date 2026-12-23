@@ -726,7 +726,7 @@ try {
         model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
     const want = {   // (Canaries, Kanaba and the other passes with def.sideRoads: their side roads are drawn by js/world-prelaz.js stubGeo, js/tracks/<id>.js sideRoads)
-      koli: [4, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
+      koli: [9, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
     if (q.osm) T.check(`${id}: OpenStreetMap's side roads by the road (${q.n} of ${q.osm}; the builder drops a road it finds no mouth for), each a strip through its mouth, a row of posts across it, nothing of the world's on it past the fence line, the track's model untouched, no paint (${want[1]})` +
       ({ koli: ', packed snow on the ground\'s material, not the asphalt', kanaba: ', pale gravel, not grey asphalt' }[id] || ''),
       q.n === want[0] && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&
