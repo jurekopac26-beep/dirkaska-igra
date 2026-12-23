@@ -9,6 +9,10 @@
    Po tretjem pregledu c11: meja prejetega udarca izhaja iz hitrosti približevanja v smeri njegovega sunka (prej iz velikosti razlike hitrosti,
    ki približevanja ne loči od oddaljevanja: prejeti udarci so mejo naslednjih dvigovali). Vzet udarec lastni avto pospeši v smeri sunka, zato
    mejo v tej smeri samo zniža. Skupna meja sunkov vseh nasprotnikov na avto v oknu; lega prijateljevega avta, ki ni število, udarec zavrne.
+   Po četrtem pregledu c11: hitrost in vrtenje prijateljevega avta za mejo udarca prideta iz spremembe njegove lege in smeri med koraki dirke
+   (prej iz poslanega stanja: stanje z lažno hitrostjo je mejo dvignilo do 452 km/h na udarec, znova in znova), največ do največje hitrosti
+   njegovega avta. Meja ne raste več iz sunkov drugega nasprotnika (prej samo istega: dva v zmenku, eden naprej, drugi nazaj). Vsota sprememb
+   hitrosti v oknu ZAPORA_S in v KNJIGA_S ima absolutno zgornjo mejo, izpeljano iz izmerjenih poštenih trkov pri 200 km/h (DV_K, V_CELNI).
    Naložena je pred js/core.js (index.html), zato jo vidi jedro v brskalniku in v testih (tests/lib/core.js naloži vse skripte strani do jedra).
    Velja samo v načinu trkov »Realistična« (Core krOn) in za stikalom KR_NET v jedru; drugje je trk s prijateljevim avtom natanko tak kot prej.
 
@@ -56,20 +60,39 @@ var TRKI_SPLET = (function () {
   // nasprotnikov na en avto v oknu ZAPORA_S je največ toliko krat največja A tega okna (izmerjeno pri poštenih: do 1,07).
   // KNJIGA_S: prejeti udarci avta se hranijo toliko sekund (hitrost in vrtenje, ki so ju dali, se pri meji naslednjih ne štejeta še toliko časa).
   const V_NAJ = VN_MAX / 2, V_NAJ_K = 1.15, W_NAJ = 10, SUNKI_N = 4, P_VSOTA = 1.5, SKUPNO_K = 1.5, KNJIGA_S = 6;
+  // Hitrost iz lege in absolutna meja (četrti pregled c11), vse OCENA:
+  // OSNOVE: hitrost prijateljevega avta je sprememba njegove lege na teh osnovah (s) nazaj od zadnjega koraka; za mejo šteje tista od treh, ki
+  // da v smeri sunka najmanj (lega, ki skače sem in tja, na vseh treh hkrati ne kaže približevanja), vsaka največ vNaj. Osnova, ki je zvezna
+  // zgodovina ne doseže (začetek, prekinitev, skok lege), ne šteje; če ne doseže nobene (manj kot 0,1 s zvezne lege), približevanja ni (avto za
+  // mejo vozi kot lastni ali stoji, kar da manj): do takrat velja samo rezerva VN_REZ. Sicer bi lega, ki skoči pred lastni avto, ali udarec pred
+  // prvim korakom štela kot nalet lastnega avta v stoječega. Posledica: pošten trk v prvih 0,1 s po skoku lege je okrnjen na rezervo (varna stran).
+  // Vrtenje enako iz spremembe smeri (najmanjše od doseženih, do W_NAJ).
+  // LEGE_N: toliko zadnjih korakov lege se hrani (0,4 s pri 120 korakih na sekundo je 48). SKOK_M: premik v enem koraku za toliko metrov čez
+  // največjo hitrost je skok (netPlace po izpadu, ponarejena lega): zgodovina se začne znova.
+  // DV_K, V_CELNI: vsota sprememb hitrosti lastnega avta iz prejetih udarcev v oknu ZAPORA_S je največ DV_K krat delež mase nasprotnika
+  // (njegova masa deljeno s skupno) krat hitrost približevanja, ta pa največ V_CELNI (m/s; čelni trk 200 proti 200 km/h) in največ vsota največjih
+  // hitrosti obeh avtov. Izmerjeno pri poštenih trkih (tests/splet-sporocilo.test.js, čelno 200 proti 200 km/h in nalet 200 km/h v stoječega,
+  // 11 parov avtov od 165 do 7000 kg, zakasnitev 0 do 150 ms): sprememba hitrosti prejemnika je 0,98 do 1,03 krat delež mase krat hitrost
+  // približevanja (enaka avta 202 km/h, 7000 proti 165 kg 391 km/h, 7000 proti 1240 kg 341 km/h), poševni udarci v prejšnjih pregledih do 1,33.
+  // DV_K 1,5 je nad tem z rezervo; trk z več kot 400 km/h približevanja je okrnjen na to mejo.
+  // KNJIGA_K: v KNJIGA_S največ toliko takih meja (dva največja poštena trka v šestih sekundah).
+  const OSNOVE = [0.1, 0.2, 0.4], LEGE_N = 128, SKOK_M = 2, DV_K = 1.5, V_CELNI = 2 * 200 / 3.6, KNJIGA_K = 2;
   const zamiki = new WeakMap();   // prijateljev avto -> koliko sekund v preteklosti je postavljen (netPlace: 0,1 s, veliko polje 0,2 s)
-  const znane = new WeakMap();    // prijateljev avto -> { vx, vz, w, s }: zadnja znana hitrost in starost stanja (s), ko ga netPlace zaradi starega stanja ustavi
+  const znane = new WeakMap();    // prijateljev avto -> { vx, vz, w, s }: zadnja znana hitrost in starost stanja (s), ko ga netPlace zaradi starega stanja ustavi (samo za izračun odločevalca v pred; za mejo prejetega udarca ne šteje)
+  // prijateljev avto -> { t, x, z, h: zadnjih LEGE_N korakov (ura dirke, lega, odvita smer), n: število vpisanih, od: ura, od katere je zgodovina zvezna, kot: zadnja smer }
+  const lege = new WeakMap();
   // prijateljev avto -> WeakMap(lastni avto -> { z: zapora, t: ura ob udarcu, c: ura ob začetku čakanja, d: ura zadnjega dotika,
   //   u: udarec, ki čaka na potrditev (poslji), o: ura potrditve ali izteka čakanja (0: ni je),
-  //   h: znana hitrost med avtoma po predalih [{ i: predal, t: ura vzorca, x, z: hitrost lastnega manj prijateljevega avta, r: dodatek vrtenja, v: velikost }] })
+  //   h: znani hitrosti avtov po predalih [{ i: predal, t: ura vzorca, lx, lz: hitrost lastnega avta, tx, tz: hitrost prijateljevega iz lege na treh osnovah, r: dodatek vrtenja, v: velikost }] })
   const zapore = new WeakMap();
   // lastni avto -> prejeti udarci vseh nasprotnikov zadnjih KNJIGA_S [{ t: ura dirke ob sprejemu, p: zapis para, P: sunek, A: dovoljena vsota
-  //   para ob sprejemu, dx, dz: sprememba hitrosti lastnega avta, dw: največja sprememba njegovega vrtenja }]
+  //   para ob sprejemu, C: absolutna meja okna za ta par (sunek), dx, dz: sprememba hitrosti lastnega avta, dw: največja sprememba njegovega vrtenja }]
   const knjige = new WeakMap();
   const pari = new WeakMap();     // oddani udarec -> zapis para (zapora čaka na njegovo potrditev)
   const dirke = new WeakMap();    // dirka -> { ura, k, ven, noter, zadnji }
   const prosto = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] };   // (trk brez dirke: orodja, ki kličejo carCollide sama)
   let zdajS = prosto;   // (stanje dirke, ki je zadnja stopila: korak)
-  const _p = { x: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, zn: false }, _s = { dec: false, cak: 0, tch: 0, hit: null }, _m = { x: 0, z: 0, r: 0 };
+  const _p = { x: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, zn: false }, _s = { dec: false, cak: 0, tch: 0, hit: null }, _m = { lx: 0, lz: 0, tx: new Float64Array(3), tz: new Float64Array(3), n: 0, w: 0, r: 0, v: 0 };
   let _vM = 0;   // (meja hitrosti zadnjega udarca, ki ga je prebral beri; za sprejmi)
 
   function stanje(dirka) { if (!dirka) return prosto; let s = dirke.get(dirka); if (!s) { s = { ura: 0, k: 0, ven: [], noter: [], zadnji: new Map(), caka: [] }; dirke.set(dirka, s); } return s; }
@@ -90,31 +113,70 @@ var TRKI_SPLET = (function () {
     const m = c && c.m, g = m && m.gears, v = g && g.length ? m.redline * Math.PI / 30 / (g[g.length - 1] * m.final) * m.rw * V_NAJ_K : NaN;
     return v > 0 && v < V_NAJ ? v : V_NAJ;
   }
-  // znana hitrost med avtoma zdaj, v o: x, z (m/s): hitrost lastnega avta manj hitrost prijateljevega; r (m/s): dodatek vrtenja obeh na polovici
-  // diagonale (točka dotika je največ tam). Hitrost in vrtenje prijateljevega avta prideta iz njegovega stanja (pošilja ga njegov telefon), zato
-  // štejeta največ do vNaj in W_NAJ: stanje z nemogočo hitrostjo meje udarca ne dvigne čez to. Vrtenje lastnega avta šteje brez tistega, kar
-  // so mu ga dali prejeti udarci zadnjih KNJIGA_S (odmaknjen sunek avto zavrti; to ni vrtenje, s katerim bi se avta srečala)
+  // lega prijateljevega avta ta korak dirke v zgodovino (pred: enkrat na korak, preden je avto premaknjen na »zdaj«). Lega, ki ni število,
+  // prekinitev korakov ali skok: zgodovina se začne znova
+  function vzorec(tuji, ura) {
+    let L = lege.get(tuji); if (!L) lege.set(tuji, L = { t: new Float64Array(LEGE_N), x: new Float64Array(LEGE_N), z: new Float64Array(LEGE_N), h: new Float64Array(LEGE_N), n: 0, od: ura, kot: 0 });
+    if (!Number.isFinite(tuji.x + tuji.z + tuji.h)) { L.n = 0; return; }
+    let hc = 0;
+    if (L.n) { const j = (L.n - 1) % LEGE_N, dt = ura - L.t[j];
+      if (dt === 0) return;
+      if (!(dt > 0)) { L.n = 0; L.od = ura; }
+      else { if (!(dt <= OSNOVE[0]) || !(Math.hypot(tuji.x - L.x[j], tuji.z - L.z[j]) <= vNaj(tuji) * dt + SKOK_M)) L.od = ura;
+        let dh = (tuji.h - L.kot) % (2 * Math.PI); if (dh > Math.PI) dh -= 2 * Math.PI; else if (dh < -Math.PI) dh += 2 * Math.PI; hc = L.h[j] + dh; } }
+    else L.od = ura;
+    const i = L.n % LEGE_N; L.t[i] = ura; L.x[i] = tuji.x; L.z[i] = tuji.z; L.h[i] = hc; L.kot = tuji.h; L.n++;
+  }
+  // hitrost (o.tx, o.tz: m/s na OSNOVAH; o.n: koliko osnov zvezna zgodovina doseže) in vrtenje (o.w: rad/s, najmanjše od doseženih)
+  // prijateljevega avta iz zgodovine njegove lege; nobena osnova dosežena ali zadnji vzorec prestar: o.n 0 (približevanja ni). Vsaka hitrost največ vNaj, vrtenje največ W_NAJ
+  function izLege(tuji, ura, o) {
+    const L = lege.get(tuji); o.tx[0] = o.tx[1] = o.tx[2] = o.tz[0] = o.tz[1] = o.tz[2] = 0; o.n = 0; o.w = 0;
+    if (!L || !L.n) return o;
+    const z = (L.n - 1) % LEGE_N, t1 = L.t[z], m = Math.min(L.n, LEGE_N), vm = vNaj(tuji);
+    if (!(ura - t1 >= 0 && ura - t1 <= OSNOVE[0])) return o;
+    let j = 0, w = W_NAJ;
+    for (let k = 1; k < m && j < 3; k++) { const i = (L.n - 1 - k) % LEGE_N, T = t1 - L.t[i];
+      if (L.t[i] < L.od) break;
+      if (T >= OSNOVE[j] - 1e-6) { let x = (L.x[z] - L.x[i]) / T, y = (L.z[z] - L.z[i]) / T; const v = Math.hypot(x, y), wj = Math.abs(L.h[z] - L.h[i]) / T;
+        if (v > vm) { x *= vm / v; y *= vm / v; }
+        o.tx[j] = x; o.tz[j] = y; if (wj < w) w = wj; j++; k--; } }   // (k--: isti vzorec lahko doseže tudi naslednjo osnovo, kadar so koraki dolgi)
+    o.n = j; o.w = j ? w : 0;
+    return o;
+  }
+  // znani hitrosti avtov zdaj, v o: lx, lz (m/s): hitrost lastnega avta; tx, tz: hitrost prijateljevega na treh osnovah (izLege); r (m/s): dodatek
+  // vrtenja obeh na polovici diagonale (točka dotika je največ tam); v: največja velikost razlike hitrosti z dodatkom (za izbiro vzorca predala).
+  // Hitrost in vrtenje prijateljevega avta prideta iz spremembe njegove lege in smeri med koraki dirke, ne iz hitrosti, ki jo pošilja njegov
+  // telefon: stanje z nemogočo hitrostjo meje udarca ne dvigne, šteje samo, kolikor se avto v resnici premakne, in največ do vNaj in W_NAJ.
+  // Vrtenje lastnega avta šteje brez tistega, kar so mu ga dali prejeti udarci zadnjih KNJIGA_S (odmaknjen sunek avto zavrti; to ni vrtenje,
+  // s katerim bi se avta srečala)
   function medStanje(lastni, tuji, ura, o) {
-    const z = znana(tuji) || tuji, rl = lastni.m ? Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 : 0, rt = tuji.m ? Math.hypot(tuji.m.len, tuji.m.wid) * 0.5 : 0;
-    let tx = z.vx || 0, tz = z.vz || 0; { const vt = Math.hypot(tx, tz), vm = vNaj(tuji); if (vt > vm) { tx *= vm / vt; tz *= vm / vt; } }
+    const rl = lastni.m ? Math.hypot(lastni.m.len, lastni.m.wid) * 0.5 : 0, rt = tuji.m ? Math.hypot(tuji.m.len, tuji.m.wid) * 0.5 : 0;
     let wl = Math.abs(lastni.w || 0); const k = knjige.get(lastni); if (k) for (const e of k) if (e.t < ura && ura - e.t < KNJIGA_S) wl -= e.dw;   // (e.t < ura: že vzeti)
-    o.x = (lastni.vx || 0) - tx; o.z = (lastni.vz || 0) - tz; o.r = (wl > 0 ? wl : 0) * rl + Math.min(Math.abs(z.w || 0), W_NAJ) * rt;
+    izLege(tuji, ura, o);
+    o.lx = lastni.vx || 0; o.lz = lastni.vz || 0; o.r = (wl > 0 ? wl : 0) * rl + o.w * rt;
+    o.v = 0; for (let j = 0; j < o.n; j++) o.v = Math.max(o.v, Math.hypot(o.lx - o.tx[j], o.lz - o.tz[j]));   // (brez dosežene osnove: razlike hitrosti ni)
+    o.v += o.r;
     return o;
   }
   // znana hitrost približevanja avtov v smeri sunka na lastni avto (px, pz: enotska smer; m/s, pod 0: oddaljujeta se): največja prek stanja zdaj
-  // in vzorcev zadnjih VN_OKNO_S (pred). Prejeti udarci (knjiga) je ne smejo dvigniti, zato se vsakemu vzorcu odšteje, kar so mu prinesli:
+  // in vzorcev zadnjih VN_OKNO_S (pred); v vsakem šteje tista dosežena osnova hitrosti prijateljevega avta, ki da najmanj (nobena: približevanja ni). Prejeti udarci (knjiga) je ne
+  // smejo dvigniti, zato se vsakemu vzorcu odšteje, kar so mu prinesli:
   // a) udarci vseh nasprotnikov, ki jih vzorec še ne vsebuje (sprejeti ob uri vzorca ali pozneje: udarec se vzame na začetku naslednjega koraka
   //    dirke, vzorec nastane za tem), kolikor so v smeri sunka: vzet udarec lastni avto pospeši v smeri sunka, približevanje v tej smeri je manjše;
-  // b) udarci istega nasprotnika, ki jih vzorec že vsebuje, kolikor so smeri sunka nasprotni: hitrost, ki jo je avtu dal prejšnji udarec, ni
-  //    hitrost, s katero bi se avta srečala (izmenični udarci naprej in nazaj bi sicer drug drugemu dvigovali mejo). To odštevanje približevanja
-  //    ne spravi pod 0: pošten drugi dotik po odboju ostane pri rezervi VN_REZ in dodatku vrtenja
+  // b) udarci vseh nasprotnikov, ki jih vzorec že vsebuje, kolikor so smeri sunka nasprotni: hitrost, ki jo je avtu dal prejšnji udarec, ni
+  //    hitrost, s katero bi se avta srečala (izmenični udarci naprej in nazaj, tudi dveh nasprotnikov v zmenku, bi sicer drug drugemu dvigovali
+  //    mejo; prej samo udarci istega nasprotnika). To odštevanje približevanja ne spravi pod 0: pošten drugi dotik po odboju ostane pri rezervi
+  //    VN_REZ in dodatku vrtenja. Posledica: v verižnem trku treh avtov je udarec tretjega okrnjen za sunek drugega (varna stran)
   function priblizevanje(lastni, tuji, p, ura, px, pz) {
-    const k = knjige.get(lastni), en = (x, z, r, t) => { let a = 0, b = 0;
-      if (k) for (const e of k) if (e.t <= ura) { const q = e.dx * px + e.dz * pz; if (e.t >= t) { if (q > 0) a += q; } else if (e.p === p && q < 0) b -= q; }
-      const l = -(x * px + z * pz) - a; return (l > 0 ? Math.max(0, l - b) : l) + r; };
+    const k = knjige.get(lastni), en = (s, t) => { let a = 0, b = 0;
+      if (k) for (const e of k) if (e.t <= ura) { const q = e.dx * px + e.dz * pz; if (e.t >= t) { if (q > 0) a += q; } else if (q < 0) b -= q; }
+      const lp = s.lx * px + s.lz * pz; let y = Math.min(0, lp);   // (nobena osnova dosežena: prijateljev avto vozi kot lastni ali stoji, kar da manj)
+      if (s.n) { y = s.tx[0] * px + s.tz[0] * pz; for (let j = 1; j < s.n; j++) y = Math.min(y, s.tx[j] * px + s.tz[j] * pz); }   // (osnova, ki je zgodovina ne doseže, ne šteje)
+      const l = y - lp - a;
+      return (l > 0 ? Math.max(0, l - b) : l) + s.r; };
     medStanje(lastni, tuji, ura, _m);
-    let c = en(_m.x, _m.z, _m.r, ura); if (!Number.isFinite(c)) c = -Infinity;
-    if (p.h) for (const s of p.h) if (s && ura >= s.t && ura - s.t < VN_OKNO_S) { const cs = en(s.x, s.z, s.r, s.t); if (cs > c) c = cs; }
+    let c = en(_m, ura); if (!Number.isFinite(c)) c = -Infinity;
+    if (p.h) for (const s of p.h) if (s && ura >= s.t && ura - s.t < VN_OKNO_S) { const cs = en(s, s.t); if (cs > c) c = cs; }
     return c > -Infinity ? c : 0;
   }
   // odloča telefon, čigar avto ima nižjo startno številko
@@ -131,13 +193,14 @@ var TRKI_SPLET = (function () {
   // Vrne zapis za kCollide (dec, cak; kCollide vpiše tch: 1 dotik, 2 dotik s čakanjem, in hit)
   function pred(lastni, tuji) {
     const t = zamiki.get(tuji) || 0, p = par(lastni, tuji), zn = znana(tuji), ura = zdajS.ura;
+    vzorec(tuji, ura);
     _p.x = tuji.x; _p.z = tuji.z; _p.h = tuji.h; _p.zn = !!zn;
     if (zn) { _p.vx = tuji.vx; _p.vz = tuji.vz; _p.w = tuji.w; tuji.vx = zn.vx; tuji.vz = zn.vz; tuji.w = zn.w; }   // (staro stanje: za izračun vozi z zadnjo znano hitrostjo, ne stoji; po: nazaj)
     if (t > 0) { tuji.x += tuji.vx * t; tuji.z += tuji.vz * t; tuji.h += (tuji.w || 0) * t; }
-    { const i = Math.floor(ura / VN_PREDAL_S), o = medStanje(lastni, tuji, ura, _m), v = Math.hypot(o.x, o.z) + o.r;   // (znana hitrost med avtoma za mejo v beri: vzorec na predal časa)
+    { const i = Math.floor(ura / VN_PREDAL_S), o = medStanje(lastni, tuji, ura, _m), v = o.v;   // (znani hitrosti avtov za mejo v beri: vzorec na predal časa)
       if (Number.isFinite(v)) { if (!p.h) p.h = new Array(VN_PREDALOV).fill(null);
-        let b = p.h[i % VN_PREDALOV]; if (!b) b = p.h[i % VN_PREDALOV] = { i: -1, t: 0, x: 0, z: 0, r: 0, v: 0 };
-        if (b.i !== i || v > b.v) { b.i = i; b.t = ura; b.x = o.x; b.z = o.z; b.r = o.r; b.v = v; } } }
+        let b = p.h[i % VN_PREDALOV]; if (!b) b = p.h[i % VN_PREDALOV] = { i: -1, t: 0, lx: 0, lz: 0, tx: new Float64Array(3), tz: new Float64Array(3), n: 0, r: 0, v: 0 };
+        if (b.i !== i || v > b.v) { b.i = i; b.t = ura; b.lx = o.lx; b.lz = o.lz; b.tx.set(o.tx); b.tz.set(o.tz); b.n = o.n; b.r = o.r; b.v = v; } } }
     if (p.z && ura - p.t >= ZAPORA_S && !drzi(p, tuji, ura)) p.z = 0;
     const odl = odloca(lastni, tuji);
     _s.dec = odl && !p.z; _s.cak = !odl && !p.z && (!p.c || zdajS.ura - p.c < CAKA_S) ? CAKA_M : 0; _s.tch = 0; _s.hit = null;
@@ -244,17 +307,19 @@ var TRKI_SPLET = (function () {
     const s = stanje(dirka), ura = s.ura, u = beri(m, zdaj, lastni, tuji, ura); if (!u) return 0;
     if (u.star) return 2;
     const p = par(lastni, tuji), P = Math.hypot(u.Px, u.Pz), masa = lastni.m.mass + (lastni.fuelKg || 0), mt = tuji.m.mass + (tuji.fuelKg || 0), A = P_VSOTA * masa * mt / (masa + mt) * _vM;
+    const C = DV_K * masa * mt / (masa + mt) * Math.min(V_CELNI, vNaj(lastni) + vNaj(tuji));   // (absolutna meja okna za ta par, kot sunek)
     let k = knjige.get(lastni); if (!k) knjige.set(lastni, k = []);
     for (let i = k.length - 1; i >= 0; i--) if (!(ura >= k[i].t && ura - k[i].t < KNJIGA_S)) k.splice(i, 1);
-    let vp = 0, n = 0, vs = 0, An = A, Ap = 0; for (const e of k) if (ura - e.t < ZAPORA_S) { vs += e.P; if (e.A > An) An = e.A; if (e.p === p) { vp += e.P; n++; if (e.A > Ap) Ap = e.A; } }
-    const ost = Math.min(A + Ap - vp, SKUPNO_K * An - vs);
+    let vp = 0, n = 0, vs = 0, An = A, Ap = 0, Cn = C, v6 = 0, C6 = C;
+    for (const e of k) { v6 += e.P; if (e.C > C6) C6 = e.C; if (ura - e.t < ZAPORA_S) { vs += e.P; if (e.A > An) An = e.A; if (e.C > Cn) Cn = e.C; if (e.p === p) { vp += e.P; n++; if (e.A > Ap) Ap = e.A; } } }
+    const ost = Math.min(A + Ap - vp, SKUPNO_K * An - vs, Cn - vs, KNJIGA_K * C6 - v6);
     if (!(ost > 0) || n >= SUNKI_N) return 2;
     const f = P > ost ? ost / P : 1; u.Px *= f; u.Pz *= f;
     if (!prejmi(dirka, u)) return 2;
     const I = lastni.I * masa / lastni.m.mass, dw = Math.abs(u.rx * u.Pz - u.rz * u.Px) / I;   // (kot jedro, kNetTake in kTake: največ toliko se avto zavrti)
-    k.push({ t: ura, p, P: P * f, A, dx: u.Px / masa, dz: u.Pz / masa, dw: Number.isFinite(dw) ? dw : Infinity });
+    k.push({ t: ura, p, P: P * f, A, C, dx: u.Px / masa, dz: u.Pz / masa, dw: Number.isFinite(dw) ? dw : Infinity });
     return 1;
   }
-  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, VN_REZ_K, VN_REZ, P_NA_MV, ROB_M, DOSEG_M, V_NAJ, V_NAJ_K, W_NAJ, SUNKI_N, P_VSOTA, SKUPNO_K, vNaj, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
+  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, VN_REZ_K, VN_REZ, P_NA_MV, ROB_M, DOSEG_M, V_NAJ, V_NAJ_K, W_NAJ, SUNKI_N, P_VSOTA, SKUPNO_K, KNJIGA_S, KNJIGA_K, DV_K, V_CELNI, OSNOVE, SKOK_M, vNaj, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
     zapis, poslji, potrjen, kopija, beri, sprejmi };
 })();
