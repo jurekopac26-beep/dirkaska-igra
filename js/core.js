@@ -2510,7 +2510,7 @@ const Core = (function () {
                        // that a hard side knock into the rear part (100 km/h, 8 m/s across, the car that knocked lifting off) turns the car 30-40
                        // deg and it is straight again 0.5-0.7 s after the touch (docs/nova-fizika-meritve.md, 3: "Močan trk v skupino")
                        // (the rally car; a heavier one hit by it stays at 13-18 deg: muscle, ev, truck). A knock by the traffic (_hitVehR) counts too: from
-                       // behind, off the middle, at 100 km/h the car turns ~42 deg instead of ~23
+                       // behind, off the middle, at 100 km/h the car turns ~42 deg (before: 23-26)
     kick: 4,           // a cs attitude kick from the traffic, debris or the police (csKc, rad) becomes this much yaw rate (rad/s per rad)
     aiSpr: 0.6, aiPush: 0.02, aiFolM: 1.5,   // the rivals (the reference video: a tight field, ~10 passes a minute among 12, a train ~1.33 car lengths
                        // rear to rear): their spread of pace this share of cs's (DIFF: the slowest to the fastest skill; the fastest as in cs); right
