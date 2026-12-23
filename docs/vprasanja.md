@@ -489,3 +489,10 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `buriram-servisne-ceste` (23. 12. 2026, PR #2188, jure.kopac26) — **odločeno 23. 12.: A in A**
+
+1. **Ustja servisnih cest** (~800, 900 in 960 D, 1400 D, 3380 in 3409 D, 4009 m): **A**, v asfaltu kot cesta (prej svetla kot makadam). Slika `docs/slike/realizem/buriram-ustja-pred-po.webp`.
+2. **Slepe servisne ceste** (1700–4180 m): **A**, podaljšane do ograje, z zaprtimi vrati. Slika `docs/slike/realizem/buriram-vrata-pred-po.webp`.
+
+Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
