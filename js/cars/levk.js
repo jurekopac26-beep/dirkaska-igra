@@ -45,7 +45,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.87, xr: -1.95, w: 0.42, yf: 0.14, yr: 0.27, sill: [-0.955, 0.78], ws: 0.83, ys: 0.22, exh: [-0.48, 0.035] },
       hauba: { x0: 0.965, x1: 1.65, w: 0.58, bulge: 0.58 },
       maska: { x: 1.873, y0: 0.6, lean: 0, yc: 0.597, w: 0.52, h: 0.07 },
-      zmigavci: { front: { x: 1.9015, y: 0.49, z: 0.3, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.83, y: 0.66, z: 0.862, host: 'body' },
+      zmigavci: { front: { x: 1.9015, y: 0.49, z: 0.3, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.83, y: 0.66, z: 0.862, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.954, y: 0.46, z: 0.36, part: 'bumperR' }, mirror: { x: 0.8505, y: 0.97, z: 0.875, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.871, 0.3, 0.25], nose: [1.873, 0.6], intake: [1.871, 0.305, 0.8, 0.2], roof: [0.4, 0.53, 1.302], pod: [1.873, 0.44, 0.66, 0.5], part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room on the face, where the stock lenses' lit parts are (upright: the face leans in 1.5 cm, so
@@ -223,7 +223,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //   (the garage's fuel cap, handles, repeaters, stripes, decals, sun strip and calipers: K.deli, mounts.zamasek, vrata, zmigavci, crte, nalepke, soncni_pas, celjusti)
         K.deli('zamasek', () => F([0, 1, 2, 3, 4, 5].map(i => [-1.27 + Math.cos(i * Math.PI / 3) * 0.045, 0.8 + Math.sin(i * Math.PI / 3) * 0.045, pr(-1.27, 'w') + 0.007]), D, [0, 0, 1]));   // (the fuel filler's flap, right)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.5, 0.86, sd * (pr(-0.5, 'w') + 0.008), 0.15, 0.028, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });
-        K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(0.83, 0.66, sd * (pr(0.83, 'w') + 0.007), 0.055, 0.022, AMBER, { dir: sd < 0 ? '-z' : 'z' }); });
+        K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(0.83, 0.66, sd * (pr(0.83, 'w') + 0.007), 0.055, 0.022, AMBER, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'fenderL' : 'fenderR' }); });
         for (const id of ['crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
 
         // ---- the bumpers' thick black strips: round the nose under the lamps (from the front arches) and round the tail over the bumper

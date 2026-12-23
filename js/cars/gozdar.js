@@ -174,10 +174,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the nose: a black band across the fascia, the grille in it between the rectangular lamps ----
         K.part('body', () => {
           K.rect(2.302, 0.9, 0, 1.96, 0.26, B);
-          K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(2.302, 0.74, sd * 0.84, 0.18, 0.05, K.rgb(0xff9a1e)); });   // (the indicators under the lamps; the garage's: mounts.zmigavci)
           K.deli('maska', () => K.grille(2.306, 0.9, 0, 1.1, 0.22, { slats: 3, slatCol: [0.3, 0.3, 0.32], frame: FR, frameH: 0.02 }));   // (the garage's grille in its place: mounts.maska)
           K.deli('relijske_luci', () => {});   // (none stock: the garage's on the tube bumper, its hoop, the valance, the roof: mounts.relijske_luci)
         });
+        // (the indicators under the lamps; the garage's: mounts.zmigavci, its repeaters on the fenders: not inside the body's K.part, they would stay without them)
+        K.deli('zmigavci', () => K.part('body', () => { for (const sd of [-1, 1]) K.rect(2.302, 0.74, sd * 0.84, 0.18, 0.05, K.rgb(0xff9a1e)); }));
         // (each lamp a part of its own: headL, headR; the garage's in their place: K.deli, mounts.zarometi)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.31, 0.91, sd * 0.78, 0.07, { shape: 'rect', w: 0.3, h: 0.13, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         // ---- the tube bumper in front of the fascia (a low bar round the corners, a hoop over it in front of the grille), its skid plate, the
