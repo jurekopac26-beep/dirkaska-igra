@@ -247,7 +247,8 @@
     for (let k = 0; k < b7.length; k += 7) {
       const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      if (kind === 4) {   // a row of garages: grey render, a flat roof with a lip, a door every 3.6 m on the side to the circuit
+      if (API.rbLook.sosnova.bld && API.rbLook.sosnova.bld(g, x, z)) { /* its real outline and measured height: js/world-sosnova-stavbe.js */ }
+      else if (kind === 4) {   // a row of garages: grey render, a flat roof with a lip, a door every 3.6 m on the side to the circuit
         box(g, x, y - 0.4, z, L, h + 0.4, W, rot, [0.78, 0.78, 0.75], [0.42, 0.42, 0.43], true);
         box(g, x, y + h, z, L + 0.3, 0.22, W + 0.5, rot, [0.6, 0.6, 0.6], [0.36, 0.36, 0.37]);
         const q = nrNear(x, z), sd = q.i >= 0 && ((T.px[q.i] - x) * -s + (T.pz[q.i] - z) * c) > 0 ? 1 : -1, nd = Math.max(1, Math.floor(L / 3.6));   // (the side towards the road)

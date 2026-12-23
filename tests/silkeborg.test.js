@@ -75,6 +75,19 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       && sk.mounds.length === 3 && mounds.every(m => m.h >= 2 && m.h <= 3) && !!byCorner && sk.bld.length / 6 >= 8 && sk.fence.length >= 8,
     `${sk.sand.length} sand outlines, mounds ${mounds.map(m => Math.round(m.off) + ' m off at ' + Math.round(m.d) + ' m').join(', ')}, ${sk.bld.length / 6} buildings, ${sk.fence.length} fences`);
 }
+// 5b. off the lap (tools/silkeborg/okolica.py, OpenStreetMap): the circuit's asphalt inside it (pads) with both ends of its short cuts at the lap,
+// the dirt tracks and paths and the fences within the 62 m strip, none of them through a building or a mound; the gate on the side road
+{
+  const sk = def.sk, pts = (p) => { const o = []; for (let k = 2; k < p.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]) / 2)); for (let q = 0; q <= n; q++) o.push([p[k - 2] + (p[k] - p[k - 2]) * q / n, p[k - 1] + (p[k + 1] - p[k - 1]) * q / n]); } return o; };
+  const inBld = (x, z, m) => { for (let k = 0; k < sk.bld.length; k += 6) { const [bx, bz, L, W, deg] = sk.bld.slice(k, k + 5), c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), u = (x - bx) * c + (z - bz) * s, v = -(x - bx) * s + (z - bz) * c; if (Math.abs(u) < L / 2 + m && Math.abs(v) < W / 2 + m) return true; } return false; };
+  const hit = [...sk.pads, ...sk.poti].filter(([, hw, p]) => pts(p).some(([x, z]) => inBld(x, z, hw - 0.5) || sk.mounds.some(([mx, mz, r]) => Math.hypot(x - mx, z - mz) < r)));
+  const far = (l) => Math.max(...l.map(p => Math.max(...pts(p).map(([x, z]) => near(x, z).off)))), len = (l) => l.reduce((a, p) => { for (let k = 2; k < p.length; k += 2) a += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); return a; }, 0);
+  const own = sk.pads.filter(q => !q[0]).map(q => q[2]), ends = own.filter(p => near(p[0], p[1]).off < 3 || near(p[p.length - 2], p[p.length - 1]).off < 3).length;
+  const L = [len(own), len(sk.poti.map(q => q[2])), len(sk.fence)], [gx, gz] = sk.vrata[0];
+  check('off the lap: over 1.2 km of the circuit\'s own asphalt inside it (at least 8 of its pieces join the lap), over 1 km of dirt tracks and paths and 2 km of fences within 63 m of the road, none through a building or a mound; the gate on the side road',
+    L[0] > 1200 && ends >= 8 && L[1] > 1000 && L[2] > 2000 && far(sk.poti.map(q => q[2])) < 63 && far(sk.fence) < 63 && !hit.length && sk.vrata.length === 1 && def.stranske.length > 0 && near(gx, gz).off < 40,
+    `asphalt ${Math.round(L[0])} m (${ends} pieces join), dirt ${Math.round(L[1])} m, fences ${Math.round(L[2])} m, through buildings or mounds: ${hit.length}`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);

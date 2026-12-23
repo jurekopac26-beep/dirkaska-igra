@@ -1,7 +1,7 @@
 // The game's update on a phone that has it saved (sw.js, the service worker), popravek/zvok-main-3: right after a publish the server can answer
 // the new address of a script (its new stamp) with the old file for a moment. The service worker kept that old file under the new stamp for good:
 // js/sfx.js from before the sound's repair, so no sound in any race, while the page said it was the newest. Now the contents are compared with the stamp:
-// a wrong copy is never kept, and one kept earlier (by the old sw.js) is found and replaced. The page also asks for a newer sw.js at every visit (js/game.js).
+// a wrong copy is never kept, and one kept earlier (by the old sw.js) is found and replaced, once the right file has arrived (without internet it stays in use). The page also asks for a newer sw.js at every visit (js/game.js).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -54,7 +54,14 @@ try {
   await page.evaluate(async ({ u, text }) => {
     for (const k of await caches.keys()) { const c = await caches.open(k), a = new URL(u, location.href).href; if (await c.match(a)) await c.put(a, new Response(text, { headers: { 'Content-Type': 'text/javascript' } })); }
   }, { u: v2, text: code + '\nwindow.__sfxV = 1;\n' });
-  const bad = await saved(v2); g = await visit();
+  const bad = await saved(v2);
+  // the wrong copy is all there is while the network gives no right one: it is used and kept (it was deleted first, and the game was left without the file)
+  srv.setOffline(true); g = await visit();
+  T.check('a wrong kept copy, without internet: still used, not removed', bad === 1 && g.src === v2 && g.v === 1 && await saved(v2) === 1, `runs ${g.v}, kept ${await saved(v2)}`);
+  srv.setOffline(false); srv.setFail((req) => /\/js\/sfx\.js/.test(req.url) && 503); g = await visit();
+  T.check('a wrong kept copy, the server without the file (503): still used, not removed', g.v === 1 && await saved(v2) === 1, `runs ${g.v}, kept ${await saved(v2)}`);
+  srv.setFail(null); errors.length = 0;   // (the browser's own words about the 503 and the lost connection)
+  g = await visit();
   T.check('an old file already kept under the new stamp: found at the next visit, the right one runs', bad === 1 && g.v === 2, `kept ${bad}, runs ${g.v}`);
   T.check('and is saved in its place', await until(v2, 2) === 2, String(await saved(v2)));
 
