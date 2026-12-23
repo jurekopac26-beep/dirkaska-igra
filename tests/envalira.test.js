@@ -1,9 +1,10 @@
 // Envalira, Andora: the ice circuit under the Port d'Envalira (0.73 km, ~2,370 m; docs/proge/envalira.md, data tools/envalira/).
 // The layout at its real length (the user's exception from 1-5 km), on ice (def.ice: the Ice category in the menu, the grip of ice in every
 // season and weather, docs/dez-sneg.md); its corners by plain descriptions in their order round the lap; nearly flat; the buildings by it;
-// a whole AI race to the finish on the ice, much slower than the same lap on dry tarmac, and the rain not counting on it.
+// a whole AI race to the finish on the ice, much slower than the same lap on dry tarmac, and the rain not counting on it; the banks of ploughed snow.
 //   node tests/envalira.test.js
 'use strict';
+const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
@@ -65,6 +66,22 @@ const race = (rain, ice) => {
   check('race on ice: 9 cars, 2 laps, all to the finish, no rescue', ice.fin === 9 && ice.cars === 9 && !ice.resc, `${ice.fin}/${ice.cars}, winner ${ice.win && ice.win.toFixed(2)} s, ${ice.resc} rescues`);
   check('race on ice: the winner at least 30 % slower than on the same layout in the dry', ice.win / dry.win > 1.3, `ice ${ice.win && ice.win.toFixed(2)} s, dry tarmac ${dry.win && dry.win.toFixed(2)} s (${((ice.win / dry.win - 1) * 100).toFixed(0)} % slower)`);
   check('race on ice in the rain: all to the finish, no rescue, within 5 % of the dry ice (the rain does not count on ice)', wet.fin === 9 && !wet.resc && Math.abs(wet.win / ice.win - 1) < 0.05, `${wet.win && wet.win.toFixed(2)} s (${((wet.win / ice.win - 1) * 100).toFixed(1)} %)`);
+}
+
+// 6. the banks of ploughed snow (js/world-envalira-okolica.js), built here without a browser on a stand-in for the scenery's chunks: a mound
+//    on both sides all round, no broken number, off the ice, the crest at the height docs/proge/envalira.md gives, the page loads the module
+{
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), World = { api: { rng: C.rng }, ext: {} };
+  new Function('World', read('js/world-envalira-okolica.js'))(World);
+  let quads = 0, broken = 0, ice = 1e9, lo = 1e9, hi = -1e9;
+  const g = { quadON(...a) { quads++;
+    if (!a.flat().every(Number.isFinite)) broken++;
+    if (quads % 5 === 1) { const [x, , z] = a[0], q = near(x, z); ice = Math.min(ice, q.off - T.wAt(q.i)); }   // (the toe on the ice side)
+    if (quads % 5 === 4) { const [x, y, z] = a[0], h = y - T.hy[near(x, z).i]; lo = Math.min(lo, h); hi = Math.max(hi, h); } } };   // (the crest)
+  const st = World.ext.envaliraOkolica({ scen: { get: () => g }, excluded: () => false, gy: (x, z) => T.hy[near(x, z).i], ringD: (x, z) => near(x, z).off, T });
+  check('banks: a mound of snow on both sides all round, whole numbers, its toe over 1 m off the ice, the crest 1.1-1.7 m high, loaded by index.html after js/world-envalira.js',
+    st.mound === 2 * T.N && quads === 10 * T.N && !broken && ice > 1 && lo > 1.05 && hi < 1.8 && /js\/world-envalira\.js"[\s\S]*js\/world-envalira-okolica\.js"/.test(read('index.html')),
+    `${st.mound} pieces, toe ${ice.toFixed(2)} m off the ice, crest ${lo.toFixed(2)}-${hi.toFixed(2)} m, ${broken} broken`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

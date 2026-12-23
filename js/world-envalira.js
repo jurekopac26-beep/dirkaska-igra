@@ -204,6 +204,8 @@
           box(g, x + c * 3.0, y, z + s * 3.0, 0.3, 1.1, 4.4, rot, C.yellow, C.yellow, true); keep(x, z, 4.5); st.cat = 1; } } }
     // the race day beside it (js/world-envalira-dan.js): fences and people behind the banks, marshals, recovery, the paddock
     if (World.ext.envaliraDan) st.dan = World.ext.envaliraDan({ scen, CR, excluded, keep, gy, ringD, out, foot, inDem, mx, mz, T, parks: (sk.park || []).map((p) => pairs(p)) });
+    // closer to the place (js/world-envalira-okolica.js): the banks as mounds of ploughed snow over the builder's wall
+    if (World.ext.envaliraOkolica) st.okolica = World.ext.envaliraOkolica({ scen, excluded, gy, ringD, T });
     return st;
   }
 
