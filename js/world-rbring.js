@@ -1540,6 +1540,9 @@
 
     const vUstju = (i, side) => { if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
     rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
+    for (const [m, side] of LK.brezStebrov || []) {   // (LK.brezStebrov: [metres after the start, side] of single verge posts a world leaves out; the others stay where they were)
+      let kP = -1, dP = 15; out.props.forEach((p, k) => { if (p.kind !== 'post') return; const q = nrNear(p.x, p.z), e = Math.abs(dS(q.i * ds) - m); if (q.i >= 0 && q.lat * side > 0 && e < dP) { dP = e; kP = k; } });
+      if (kP >= 0) { out.props.splice(kP, 1); out.propStats.posts--; } }
     const danSt = THEME === 'rbring' && !PER && World.ext.rbringDan ? World.ext.rbringDan({ def, ds, scen, CR, onSide, nrGround, nrNear, nrSlope, excluded, exclPush, posts: mPosts, PSD, PD }) : null;   // (Styria only: the race day, js/world-rbring-dan.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);

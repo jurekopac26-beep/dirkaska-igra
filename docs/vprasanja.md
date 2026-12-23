@@ -500,3 +500,10 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `pembrey-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odgovori-2312.webp`.
+
+1. **Steber v travi desno pri ~608 m**: izbrano **B**, odstranjen.
+2. **Šopi trave in drevesa**: izbrano **B**, preoblikovani samo na Pembreyju; največ 850 tisoč oglišč (prej 778), klici risanja enaki.

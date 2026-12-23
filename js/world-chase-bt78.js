@@ -49,7 +49,7 @@
         const P = C.pick(R, oo - bar, s, c), h = R(); if (!P) continue;
         if (P.k === 'p') { (C.soil || soil)(soft, gT, x, z, P.r, P.col, R, 0.05); st.zaplate++; }
         else if (P.k === 'g') { cushion(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.5), P.h * (0.8 + h * 0.5), P.col, R); st.grmi++; }
-        else { tuft(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.4), P.h * (0.8 + h * 0.5), P.col, R, 5); st.sopi++; }
+        else { (C.sop || tuft)(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.4), P.h * (0.8 + h * 0.5), P.col, R, 5); st.sopi++; }
       }
     }
     return st;
@@ -109,7 +109,7 @@
     silage: [[0.47, 0.53, 0.27], [0.5, 0.55, 0.29]], coast: [[0.44, 0.53, 0.26], [0.66, 0.63, 0.4]], rush: [[0.3, 0.42, 0.19], [0.36, 0.46, 0.22]],
     needle: [[0.46, 0.35, 0.22], [0.5, 0.38, 0.24]],
   };
-  const PBF = { loop: true, step: 4, n: 3, from: 10, reach: 60, pw: 1.4, drop: 3, rise: 6, maxSl: 1.1, skipLC: (c) => c === 3,
+  const PBF = { sop: API.peSop, loop: true, step: 4, n: 3, from: 10, reach: 60, pw: 1.4, drop: 3, rise: 6, maxSl: 1.1, skipLC: (c) => c === 3,
     keep: (d) => d < 30 ? 0.75 : 0.55,
     pick: (R, d, s, c) => { const r = R(), w = d < 30 ? 1 : 1.4;
       if (c === 1) return r < 0.75 ? { k: 'p', r: (1.2 + R() * 1.4) * w, col: C3(R, PB.needle[0], PB.needle[1]) }   // (under the pines)
