@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Brežina pred ograjo pri zloženih krakih serpentin, korak 1: zastavica `prostDoOgraje` (Tianmen, Rastro; #1627) | partyslo | `popravek/brezina-pred-ograjo` | #2164 | osnutek 23. 12.: povezani testi zeleni, slike pred/po pregledane; golden za tianmen in rastro prek `golden.yml` |
 | `spoji-main` ob sporu v `README.md` izbriše zasluge zamrznjenih prog | jure.kopac26 | `popravek/spoji-zasluge` | #2083 | osnutek 22. 12.: popravljeno, test v `tests/spoji-main.test.js`; na `main` zaradi napake ne manjka nobena zasluga |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | Golden: preverba seznama prog in osvežitev v 3 vzporednih delih (uporabnik 22. 12.) | jure.kopac26 | `testi/golden-seznam` | #2078 | v delu 22. 12.; prvi pravi zagon naredi Združevanje |
