@@ -172,8 +172,11 @@ Nov modul `js/garage-anim-deli.js` (`GarageAnimDeli`), priklop v `js/garage3d.js
 - Meje: v meniju na `main` teh delov še ni (`EL` v `js/garage.js`), predstave tečejo prek `Garage3D.fitPart`; avto brez kompleta (`M.kit`) nosi siv zaboj; zatemnitev nima mreže (odtenek stekla riše `js/render.js`, ko ga bo).
 - Test: `tests/browser/garage-anim-deli.test.mjs`.
 - Slike (Kolibri): `docs/slike/garaza-animacije-deli-trdi-1.webp`, `-trdi-2.webp`, `-folije.webp`.
+
 ## Pogled od spodaj (22. 12. 2026, veja `garaza/pogled-spodaj`)
+
 Odločitev uporabnika 22. 12.: gumb v garaži (`#g-pod`, 44 × 44 px, desno zgoraj pod kovanci) dvigne avto na dvigalo in kamero spusti pod avto, pogled navzgor na dno; nazaj isti gumb, gumb nazaj, Escape ali telefonov Nazaj (garaža ostane odprta, zapre jo šele naslednji). Samo garaža; kamera v dirki ostane `chase`.
+
 - Združeno z novo garažo (#1766): KOLIBRI ima njen shematski pogled N18 (`UND`, `undOk`, `Garage3D.lift()`; kamera naravnost navzgor, oznake delov), vsa druga vozila navadni pogled iz te veje (`SPV`). Gumb, tap na dvigalo, gumb nazaj, Escape in telefonov Nazaj delujejo pri obeh enako; stran pozna en sam vhod, `Garage3D.below(on)`.
 - Klik na dvigalo (uporabnik 22. 12., popoldne): tap na dvigalo (`liftRay` v `pick`) pokaže avto od spodaj; tap na dvigalo v pogledu ga spusti. Gumb ostane.
 - Vsak avto ima dno: brez svojega dobi skupno dno garaže (`js/garaza-dno.js`, `GarageDno.build`), zgrajeno ob prvem dvigu iz pogona, koles, izpuha in oblike avta: pločevinasta tla (`floor`), ravna plošča z difuzorjem (`flat`), baterija (`ev`) ali lestvičasti okvir (`frame`). Do ~30 tisoč trikotnikov, samo v garaži in samo, ko je avto dvignjen (`dnoOf`, `plateOf`); v dirki ga ni. Ko se na `main` združi `podvozje/<id>`, ga zamenja lastno dno avta. Skupno dno je tipsko, ne po virih posameznega avta.
