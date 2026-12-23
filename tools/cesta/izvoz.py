@@ -118,7 +118,11 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
          # group 756b (17. 11. 2026): Portobelo: a drive at the finish's white wall and catch fence (2491 m, left)
-         'luanda': dict(predmeti=False), 'mombasa': dict(predmeti=False), 'portobelo': dict(predmeti=False, izpusti=[(2491, -1)]),
+         'luanda': dict(predmeti=False),
+         # Mombasa 2501 m left: the way across the golf course runs beside the road to its end in the map (OSM way 458295170), not cut at 64 m
+         # in the open lawn, where the bend before it (2400 m) shows its end (23. 12. 2026)
+         'mombasa': dict(predmeti=False, podaljsaj=[(2501, -1, 260.0)]),
+         'portobelo': dict(predmeti=False, izpusti=[(2491, -1)]),
          # group 762a (17. 11. 2026): Aguascalientes (a circuit), Canaries, Kanaba and Koli (open roads): the side roads only; Canaries
          # (24. 11. 2026, cut at the houses, no longer by hand): 3476 m left, a service way that passes an OSM house's corner 1.83 m from its
          # centre line (4.8 m wide with the road scale 1.38), stops 1 m before it (48 m); 2604 m left (a street 7.6 m wide) and 2793 m left
@@ -445,8 +449,9 @@ def main():
                 P0 = np.asarray([xz(r) for r in carry(br_)]); Rl, tl = local(tree, D, Qt, qtree, P0[0]); P1 = P0 @ Rl.T + tl
                 d, kk = tree.query(P1[0])
                 if d > FAR: drop('far'); continue                                        # on the way's continuation beyond the game's line
-                sh = D[kk] - P1[0]; resid.append(float(d)); P = clip([p for p in P1 + sh], 64.0)
-                d0, s0 = near(P[0]); hw0 = hw_at(s0); sa = after(s0)
+                sh = D[kk] - P1[0]; resid.append(float(d)); d0, s0 = near(D[kk]); hw0 = hw_at(s0); sa = after(s0)
+                q0 = P1[min(len(P1) - 1, 1)] - P1[0]; o0 = 1 if float(Nr[kk] @ q0) > 0 else -1
+                P = clip([p for p in P1 + sh], next((m1 for m, sd, m1 in cfg.get('podaljsaj', []) if sd == o0 and abs(sa - m) < 4), 64.0))   # (longer by hand: PROGE)
                 if op and (s0 < 40 or s0 > L - 40): drop('end'); continue                # the road's own continuation beyond the game's line
                 if sa < cfg['start'][0] or sa > L - cfg['start'][1]: drop('start'); continue   # the start: the wall, the fence and the crowd
                 if op and C.get('cilj') and sa > C['cilj'] - cfg['cilj']: drop('finish'); continue   # an open road's finish: the gantry, the crowd, the run-off
