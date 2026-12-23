@@ -4097,14 +4097,14 @@ const Garage3D = (function () {
   function wingIn(hex, u) { if (WC.on && WC.hex === hex) WC.u = Math.max(WC.u, u); }
   // the ring under the ceiling and its arms: hidden while nothing plays (the shelves up behind them free), out for a part's show
   function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; if (CH.glass) CH.glass.visible = CH.frame.visible = on; shadowDirty = 2; }   // (B11: the ring, the arms with their bridge and the chamber only while the machine works)
-  function buildFixtures() {
-    const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl);
+  function* buildFixturesG() {
+    yield; const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl);
     const geo = withGloss(g.geometry(), gls); geo.attributes.color.setUsage(THREE.DynamicDrawUsage); const m = FX.rails = new THREE.Mesh(geo, fxMat()); m.receiveShadow = true; scene.add(mainOnly(m));
     // (the hatch in the floor its own mesh: the ring above goes with the shows, the hatch stays)
-    const h = new World.GB(), hls = [], hl = (k) => hls.push([h.P.length / 3, k]); buildHatch(h, hl);
+    yield; const h = new World.GB(), hls = [], hl = (k) => hls.push([h.P.length / 3, k]); buildHatch(h, hl);
     const hm = FX.hatch = new THREE.Mesh(withGloss(h.geometry(), hls), fxMat()); hm.receiveShadow = true; scene.add(mainOnly(hm));
-    buildChamber(); buildDryer(); buildArms(); buildFront(); ringShow(false);
-    if (RGL.on) { buildRegal(); WALLS.back.keep = (x, y, z) => !rglClear(x, y, z); }
+    yield; buildChamber(); buildDryer(); yield; buildArms(); yield; buildFront(); ringShow(false);
+    yield; if (RGL.on) { buildRegal(); WALLS.back.keep = (x, y, z) => !rglClear(x, y, z); }
   }
   // (after the pieces are finished: the regal's mesh (the car's colour), the obstacles round the car; the arms posed)
   function finishFixtures() {
@@ -9270,7 +9270,10 @@ const Garage3D = (function () {
   }
 
   /* ---------------- set-up, size, the frame ---------------- */
-  function init(canvas) {
+  // (in steps, a yield between them: the game's frame builds the scene in the device's idle time, a step at a time, the game's picture
+  // behind its menus not frozen by one long step, prijava 16. 12. 2026; init: all the steps at once, as ever)
+  function init(canvas) { for (const _ of initG(canvas)); }
+  function* initG(canvas) {
     // the post pass (unless ?gfx=low), HDR where half-float targets can be drawn to: the luminous things over 1, the daylight brighter
     POST.on = !(typeof location !== 'undefined' && /[?&]gfx=low\b/.test(location.search));
     // (with it the room is drawn into a target with MSAA of its own and the canvas gets one quad: its context made here without MSAA,
@@ -9289,8 +9292,9 @@ const Garage3D = (function () {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // (drawn only when something moves: frame())
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1420);
     camera = new THREE.PerspectiveCamera(HOME.fov, 1.6, 0.25, 700); camera.layers.enable(NOREFL);
-    makeTextures(); makeLightTextures();
-    buildLights(); buildFloor(); buildRoom(); buildTurntable(); buildFixtures(); buildDecor(); finishFixtures(); buildOutside(); buildPost();
+    yield; makeTextures(); yield; makeLightTextures();
+    yield; buildLights(); buildFloor(); yield; buildRoom(); yield; buildTurntable(); yield* buildFixturesG(); yield; buildDecor(); yield; finishFixtures(); yield; buildOutside(); yield; buildPost();
+    yield 1;   // (1: from here on steps on the graphics card, shaders made, not to be cut smaller: js/garage.js startSoon)
     // the room in the cars' paint and glass: a cube map of it, made once from where a car's middle is (HDR: half-float, the lamps
     // just over 1 in it while it is made: brighter, the paint's highlights would glow and the glass go white; the cube's depth is 16-bit:
     // near 0.5)
@@ -9309,6 +9313,7 @@ const Garage3D = (function () {
     cc.update(renderer, scene); REF.k.value = rk; lampMat.color.copy(lc); scene.remove(cc);
     for (const o of hid) o.visible = true; for (const [m, c] of dim) m.color.copy(c);
     env = cubeRT.texture; ENVU.value = env;
+    yield 1;
     for (const m of decorEnv) { m.envMap = env; m.needsUpdate = true; }
     makePartMats();
     puffs = new Puffs(1400, false); sparks = new Puffs(900, true); scene.add(puffs.pts, sparks.pts); buildSvc(); buildFlames();
@@ -9595,7 +9600,7 @@ const Garage3D = (function () {
     load(q.rain);
   }
   return {
-    init, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
+    init, initG, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
     partsPreview, get previewing() { return !!PP.real; }, get pvLit() { return { n: PVL.over.length, t: PVL.t, a: PVL.mat ? +PVL.mat.opacity.toFixed(3) : 0 }; },
     fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
