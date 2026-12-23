@@ -255,7 +255,7 @@
   const base = LK.extra;
   LK.extra = function (o) {
     const st = base ? base.call(this, o) : null; let mine = null;
-    if (A.THEME === 'rbring') { try { mine = lay(o); mine.lots = moveLots(o); } catch (e) { console.error('rbring-obcestje:', e); } }
+    if (A.THEME === 'rbring') { try { mine = lay(o); mine.lots = moveLots(o); lifeOff(o.out); } catch (e) { console.error('rbring-obcestje:', e); } }
     if (mine) { const r = st || {}; r.obcestje = mine; return r; }
     return st;
   };
@@ -267,7 +267,7 @@
   LK.build = function (o) {
     if (base0) base0.call(this, o);
     if (A.THEME !== 'rbring') return;
-    lotT = o.T; lotDist = roadsNear(); refused = []; nLot = 0;
+    lotT = o.T; lotDist = roadsNear(LOT); refused = []; nLot = 0;
     const { def, T, exclPush, nrNear } = o, { out0, stand, pits } = places(def, T, nrNear), free = (x, z) => out0(x, z) >= 12 && !stand(x, z, 8) && !pits(x, z), E = 3.2;
     for (const W of GRAVEL) {
       const Q = W.slice(1); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
@@ -282,13 +282,13 @@
   // this file, on the nearest free place up to 24 m away; with none it is left out. The other camps stay in their cells: the builder takes no new ones
   // for those refused (MAXL: its own limit, nCars). The food stalls behind the spectators are no camps: they stay
   const LOT = 7.8, CLEAR = 2.5, MAXL = 220; let lotT = null, lotDist = null, refused = [], nLot = 0;   // (LOT: half a cell with all that stands on it)
-  const roadsNear = () => {   // how far the square of a cell at (x, z), aligned with the main straight, is from the nearest road's edge; from 24 m on: 24
+  const roadsNear = (half) => {   // how far a square (half a side; 0: a point) at (x, z), aligned with the main straight, is from the nearest road's edge; from 24 m on: 24
     const H = new Map(), hd = lotT.hd[lotT.idx(lotT.startS)], c = Math.cos(hd), s = Math.sin(hd);
     for (const W of WAYS.concat(CESTE)) { const P = along(W, 1), hw = WK[W[0]][0];
       for (let k = 0; k < P.length; k += 2) { const key = Math.floor(P[k] / 24) + ',' + Math.floor(P[k + 1] / 24); let L = H.get(key); if (!L) H.set(key, L = []); L.push(P[k], P[k + 1], hw); } }
     return (x, z) => { const i = Math.floor(x / 24), j = Math.floor(z / 24); let m = 24;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = H.get((i + a) + ',' + (j + b)) || [];
-        for (let k = 0; k < L.length; k += 3) { const dx = L[k] - x, dz = L[k + 1] - z; m = Math.min(m, Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - LOT), Math.max(0, Math.abs(dz * c - dx * s) - LOT)) - L[k + 2]); } }
+        for (let k = 0; k < L.length; k += 3) { const dx = L[k] - x, dz = L[k + 1] - z; m = Math.min(m, Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - half), Math.max(0, Math.abs(dz * c - dx * s) - half)) - L[k + 2]); } }
       return m; };
   };
   const lotOk0 = LK.lotOk;
@@ -299,6 +299,12 @@
     if (lotDist(x, z) >= CLEAR) { nLot++; return true; }
     refused.push([x, z]); return false;
   };
+  // the things in the woods (js/world-zivali.js: deer feeders, hunting stands) keep off the same roads with all their room: flat on the
+  // ground, its cells do not show them (a feeder stood on the service road at 3731 m)
+  function lifeOff(out) {
+    const near = roadsNear(0), was = out.lifeAvoid;
+    out.lifeAvoid = (x, z, r) => !!(was && was(x, z, r)) || near(x, z) < r;
+  }
   function moveLots(o) {
     const { scen, excluded, exclPush, out } = o, { campLot, crH, nrDist, nrGround, nrSlope } = A, lots = out.lots || (out.lots = []), a0 = lotT.hd[lotT.idx(lotT.startS)], r = { refused: refused.length, moved: 0 };
     for (const [x0, z0] of refused) {
