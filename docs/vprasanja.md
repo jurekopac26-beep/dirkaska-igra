@@ -701,3 +701,13 @@ Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odg
 ### `killar-realizem` (23. 12. 2026, PR #2221, jure.kopac26) — odgovorjeno 23. 12. 2026
 
 Odgovor (veja `dodelava/killar-odgovori-2312`; podrobnosti `docs/proge/killar.md`): **1B** cesta na 1850–3650 m nižje po modelu višin (spremeni vožnjo, `recId: 'killar2'`); **2B** mehkejše zaplate; **3B** oster vzorec na strmini; strmina v barvi drugih skal.
+
+### `mapileng-odgovori` (23. 12. 2026, PR #2202, jure.kopac26) — **odgovorjeno in izvedeno 23. 12.**
+
+Mã Pí Lèng, tri vprašanja iz opisa PR #2202:
+
+1. Stena pri 620–660 m desno in goli ploskvi pri 500 m levo in 800 m desno: **A kot zdaj (izbrano)**; B kamnita tekstura.
+2. Napis prelaza: A 1.256 m (vrh modelirane ceste); **B 1.254 m po OSM (izbrano)**.
+3. Drugo ustje obračališča pri 1400 m levo: A brez; **B dodati po OSM (izbrano)**. V OSM se ta krak konča ~20 m pred glavno cesto, zato je narisan brez ustja na progo.
+
+Slike pred/po: `docs/slike/mapileng/odgovori-napis-824m-primerjava.webp`, `odgovori-1395m-primerjava.webp`, `odgovori-1410m-primerjava.webp`; podrobnosti `docs/proge/mapileng.md`.

@@ -4139,7 +4139,7 @@ const World = (function () {
       if ((x1 - x0) * (z3 - z0) - (z1 - z0) * (x3 - x0) < 0) c.I.push(n, n + 1, n + 2, n, n + 2, n + 3); else c.I.push(n, n + 2, n + 1, n, n + 3, n + 2);   // (facing up)
     };
     o.root.traverse(m => {
-      if (!m.isMesh || m.isInstancedMesh || !m.visible || m.name === 'roadwear' || m.name === 'crowds' || (m.geometry && m.geometry.attributes.aSway)) return;   // (not the woods: under the crowns it hardly shows)
+      if (!m.isMesh || m.isInstancedMesh || !m.visible || m.name === 'roadwear' || m.name === 'crowds' || m.userData.noAO || (m.geometry && m.geometry.attributes.aSway)) return;   // (not the woods: under the crowns it hardly shows)
       const mat = m.material, P = m.geometry && m.geometry.attributes.position;
       if (!mat || Array.isArray(mat) || mat.transparent || mat.alphaTest > 0 || !mat.depthWrite || mat.isShaderMaterial || mat.map === tex.water || !P || P.itemSize !== 3) return;
       const A = P.array, I = m.geometry.index ? m.geometry.index.array : null, nt = I ? I.length / 3 : P.count / 3, M = m.matrixWorld.elements;
