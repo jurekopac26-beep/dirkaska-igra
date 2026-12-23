@@ -30,6 +30,9 @@ check('track: 12 m between the walls over the top of the hill (1700-3800 m), wid
   check('track: the walls of the lower part within 1 m of OpenStreetMap', d[1] < 1, `largest difference ${d[1].toFixed(2)} m (${d[0]} m)`);
   let trava = 0, n0 = 0; for (let m = 340; m <= 820; m += 10) { const i = T.idx(T.startS + m); if (T.bl[i] < 12) continue; n0++; if (T.surface(T.query(T.px[i] - T.nx[i] * 10, T.pz[i] - T.nz[i] * 10, i, {})) === 2) trava++; }
   check('track: grass (2), no run-off, before the far walls of the climb on the left', n0 > 30 && trava === n0, `${trava} of ${n0} places`);
+  // (OpenStreetMap has sand there, not confirmed for the game: docs/proge/bathurst-popis.md, »Odprte odločitve«)
+  const vrh = [[2900, 1], [2950, 1], [3000, 1], [5730, -1], [5800, -1], [5870, -1]].map(([m, sd]) => { const i = T.idx(T.startS + m); return T.surface(T.query(T.px[i] + T.nx[i] * sd * 9, T.pz[i] + T.nz[i] * sd * 9, i, {})); });
+  check('track: grass (2), no sand, on the top of the hill and before the last corner', vrh.every(k => k === 2), vrh.join(' '));
 }
 
 // 2. the pit lane on the left of the main straight
@@ -37,20 +40,28 @@ const p0 = T.pitAt(T.startS + 0), pIn = T.pitAt(T.startS - 214), pOut = T.pitAt(
 check('pit lane: on the left (sd -1), behind the left wall along the straight, open to the road where it leaves and joins',
   p0 && p0.sd === -1 && !p0.gap && Math.abs(p0.o - 15) < 0.01 && Math.abs(p0.br - T.bl[T.idx(T.startS)]) < 0.01 && pIn && pIn.gap && pOut && pOut.gap && !T.pitAt(T.startS + 300) && !T.pitAt(T.startS - 300),
   `centre ${p0 && p0.o.toFixed(1)} m, wall ${p0 && p0.wall.toFixed(1)} m`);
+// the way in keeps to the lane's own line (def.pitWall), not to the wall that stands up to 32 m out behind the sand beside it: straight out from the road's edge
+{
+  let ok = true, o = 0; for (let d = -215; d <= -150; d += 1) { const p = T.pitAt(T.startS + d); if (p.wall > 9.8 || p.o < o - 1e-6 || p.o > 15.001) ok = false; o = p.o; }
+  check('pit lane: the way in widens evenly from the road to the lane, the pit wall within 9.8 m of the centre line', ok);
+}
 
 // 3. the player crashes and is sent in for repairs on the autopilot (golden's crash set-up): in the lane on the left, stopped in the
 // player's box, repaired, out again
 {
   const S = SETUPS.crash, r = makeRace(C, 'bathurst', S.opts), P = r.player, N = Math.round(S.seconds(T) / DT);
-  let inPit = false, sideOk = true, stopD = null, repaired = false;
+  let inPit = false, sideOk = true, stopD = null, repaired = false, vD = null, gD = null;
   for (let k = 0; k < N; k++) {
     stepRace(C, r, k, S.drive);
+    if (P.pitG && gD == null && dS(P.q.s) < 0) gD = dS(P.q.s);
+    if (P.inPit && vD == null && dS(P.q.s) < 0) vD = dS(P.q.s);
     if (P.inPit) { inPit = true; if (P.q.d > -8) sideOk = false; }
     if (P.pitState === 'repair' && stopD == null) stopD = dS(P.q.s);
     if (P.pitState === 'done') repaired = true;
   }
   check('pit stop: the player drives into the lane on the left (always left of the road), stops at its box (~-60 m) and is repaired', inPit && sideOk && stopD != null && Math.abs(stopD - def.pit[3]) < 4 && repaired,
     `in the lane ${inPit}, always left ${sideOk}, stopped at ${stopD == null ? '-' : stopD.toFixed(1)} m, repaired ${repaired}`);
+  check('pit stop: a ghost from the way in (-215 m), in the pits from ~-205 m', gD != null && Math.abs(gD + 215) < 1.5 && vD != null && Math.abs(vD + 205) < 3, `ghost ${gD == null ? '-' : gD.toFixed(1)} m, in the pits ${vD == null ? '-' : vD.toFixed(1)} m`);
 }
 
 // 4. a whole race with fuel (each AI car in once, the lane on the left), every car at the finish
@@ -88,13 +99,13 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
       T.query(x, z, P.q.i, q); const s = q.d > 0 ? 1 : -1, bar = (s > 0 ? T.br : T.bl)[q.a], o = q.deep ? 9 : Math.abs(q.d) - bar; ven = Math.max(ven, Math.min(Math.max(0, o), q.k >= 0 ? Math.max(0, T.stubPen(q, 0, [])) : 9)); }
       skok = Math.max(skok, Math.abs(P.y - T.yAt(P.q))); };
     // sand: across each zone's middle, straight in from the road's edge at 25 m/s, braking; then back to the road under its own power
-    const Z = [[290, 1], [2950, 1], [5250, -1], [5400, 1], [5510, -1], [5800, -1], [5922, -1], [5985, -1], [5985, 1]], rs = [];
+    const Z = [[290, 1], [5250, -1], [5400, 1], [5510, -1], [5922, -1], [5985, -1], [5985, 1]], rs = [];
     for (const [m, sd] of Z) { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0], mid = (G[2 * i] + G[2 * i + 1]) / 2, a = T.query(T.px[i] + T.nx[i] * sd * mid, T.pz[i] + T.nz[i] * sd * mid, i, {});
       const kod = T.surface(a), rob = T.surface(T.query(T.px[i] + T.nx[i] * sd * (T.w + T.curbW + 0.15), T.pz[i] + T.nz[i] * sd * (T.w + T.curbW + 0.15), i, {}));
       put(a.d * T.nx[i] + T.px[i], a.d * T.nz[i] + T.pz[i], T.hd[i] + sd * 0.5, 2, i); let t = 0; ven = skok = 0;   // (standing almost still in the middle of the sand, turned away from the road)
       while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const j = P.q.i, la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), V() < 12 ? 0.8 : 0, 0); watch(); t += DT; }
-      rs.push({ m, kod, rob, t, ven, ok: kod === 3 && (rob !== 3 || m === 2950) && t < 25 }); }
-    check('sand: gravel (3) in Turn 1, over the top, on the way to the chicane, in it (both sides), before the last corner, at the pit entry and in the last corner, not beside the kerb (over the top it reaches the road, as in OpenStreetMap); from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
+      rs.push({ m, kod, rob, t, ven, ok: kod === 3 && rob !== 3 && t < 25 }); }
+    check('sand: gravel (3) in Turn 1, on the way into the chicane, in it (both sides), at the pit entry and in the last corner, not beside the kerb; from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
     // passages: in from the road, to the gate, and in reverse back out to the road
     const rp = [], S0 = T.stubs, pt = {};
     for (const S of S0) { T.stubPt(S.k, S.te - 2, pt); put(pt.x, pt.z, Math.atan2(pt.tz, pt.tx), 5, S.i0); ven = skok = 0; let t = 0, far = 0, on = 0, n = 0;

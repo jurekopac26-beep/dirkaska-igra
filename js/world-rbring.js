@@ -527,6 +527,7 @@
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
     {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
+      const mou = def.pitWall && T.pitJ ? T.pitJ() : null, mouS = mou ? (def.pit[0] < 0 ? -1 : 1) : 0, inMouth = (i) => { let d = i * T.ds - T.startS; d = ((d % T.len) + T.len) % T.len; if (d > T.len / 2) d -= T.len; return d > mou.a - 6 && d < mou.b; };   // (def.pitWall: the way in runs through the run-off, Bathurst: no green band across the lane)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) {
@@ -538,7 +539,7 @@
             const n = Math.max(1, Math.ceil(Math.max(outI - inI, outJ - inJ) / LK.roCuts)); for (let k = 0; k < n; k++) { const P = [Pt(i, side * lerp(inI, outI, k / n), 0.028), Pt(i, side * lerp(inI, outI, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, k / n), 0.028)];
               rc.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], [roC, roC, roC, roC], P.map(uvp)); }
           } else rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
-          if (fi && fj && !LK.gravel) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
+          if (fi && fj && !LK.gravel && !(side === mouS && inMouth(i))) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (inI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (inJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }

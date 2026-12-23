@@ -43,18 +43,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
       // the last corner: behind the sand on both sides (inside the bend likewise; its left closes on the pit lane's way in, def.pit)
       ...zid(-1, 5690, 10, [9.5, 17, 26.3, 26.7, 29.2, 30.2, 30.3, 30.4, 30.5, 32, 33.8, 32.8, 31.8, 30.8, 29.9, 29.6, 29.5, 29.4, 29.3, 29.3, 29.6, 35.1, 36, 28, 20.5, 20, 19, 23, 24.5, 30, 32, 16, 10.3, 9.5]),
       ...zid(1, 5860, 10, [9.5, 9.6, 9.6, 9.7, 9.7, 9.8, 10, 10.6, 18.3, 31.3, 31.3, 27, 21.9, 18.9, 16.3, 14.4, 12.9, 11, 9.5])],
-    noGravel: [[318, 830, -1]],   // the start of the climb: grass up to the walls, however far they are
+    // grass up to the walls, however far they are: the start of the climb; the top of the hill and before the last corner, where OpenStreetMap
+    // has sand that is not confirmed for the game (docs/proge/bathurst-popis.md, »Odprte odločitve«)
+    noGravel: [[318, 830, -1], [2840, 3046, 1], [5690, 5894, -1]],
     // run-off on the outside of Turn 1 and the chicane (asphalt: runoffTarmac)
     wide: [[230, 300, 1, 9], [5434, 5520, 1, 12]],
-    // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): all
-    // eight: Turn 1, the top of the hill, the chicane (left before it, right, left after it), before the last corner and on both sides of it. The rest of the run-off stays asphalt (docs/proge/bathurst.md)
+    // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): Turn 1,
+    // the chicane (left on the way into its first bend, right, left after it), the pit entry and the last corner. The rest of the run-off
+    // stays asphalt or grass (docs/proge/bathurst.md)
     sand: [
       [258, 316, 1, [-278.1, 23, -281.9, -0.5, -281.7, -11.4, -276.8, -39.6, -273.1, -38.1, -266.1, -32.7, -266, -28, -267.9, -12.1, -273.8, 23.4, -278.1, 23]],
-      [2846, 3040, 1, [-776, 1825.4, -767.6, 1832.9, -843.4, 1853.5, -868.6, 1854.6, -894.9, 1845.5, -923.1, 1829.4, -932.5, 1822.4, -942.4, 1814.2, -952.6, 1803.2, -948.5, 1799.4, -945, 1798.9, -922, 1812.8, -907.4, 1819.5, -898.8, 1821.8, -776, 1825.4]],
       [5130, 5440, -1, [126.1, 809.5, 137.7, 739.9, 163.6, 566.8, 213.8, 576.8, 220, 583.1, 230, 597, 228.6, 615.9, 130, 810.2, 126.1, 809.5]],
       [5380, 5420, 1, [266.3, 579.7, 256.7, 570.6, 240.2, 537.6, 228.1, 507.4, 222.6, 482.3, 222.4, 469.1, 303, 442.4, 312.7, 444.1, 317.3, 452.3, 315.5, 463, 285.5, 530.2, 274.2, 561.2, 266.3, 579.7]],
       [5466, 5660, -1, [160.2, 545.1, 150.9, 480.8, 156, 463, 175.1, 347.6, 174.7, 331.3, 196.7, 335.9, 171.2, 489.3, 170.1, 521.5, 166.6, 545.8, 160.2, 545.1]],
-      [5716, 5892, -1, [190.2, 273.7, 188, 266.4, 188.3, 254.3, 191.8, 232.7, 198, 220.4, 197.2, 199.2, 209.6, 136.1, 213.3, 106.1, 221.1, 106.6, 210.1, 217.8, 199.2, 275.8, 190.2, 273.7]],
       [5898, 6004, -1, [234.7, 64.3, 234.9, 73.9, 231.4, 90, 227.2, 90, 213.9, 81.3, 211.5, 76.7, 207.8, 67.3, 205.3, 65.5, 189.5, 58.1, 187.2, 50.7, 207.9, 55.7, 227.5, 61.2, 234.7, 64.3]],
       [5946, 6016, 1, [286.1, -8.8, 293, -1.6, 257.3, 25.3, 249.6, 28.8, 240.8, 29.5, 179.4, 21.6, 179.8, 16.9, 201.1, 16.3, 221.4, 13.6, 244.7, 8, 268.2, -0.1, 286.1, -8.8]]],
     // the openings in the walls of the climb for the driveways that OpenStreetMap has there (rows as def.sideRoads, js/core.js _buildStubs:
@@ -108,7 +109,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: [[-255.5, -21.4], [-448.8, 1056.6], [-800.0, 948.2], [-900.4, 973.4], [-830.9, 1120.4], [-855.3, 1262.6], [-954.4, 1786.9], [-627.3, 1828.3], [-569.5, 1857.4], [-502.2, 1856.1], [-453.6, 1908.8], [-399.8, 1918.9], [-316.8, 1990.5], [-248.5, 2023.6], [-170.1, 2126.5], [242.0, 594.1], [183.6, 501.0], [244.7, 56.9]],   // the apexes of Turns 1-18 (their number boards)
     // the pit lane on the left of the main straight (the inside, as on the real circuit): [centre offset towards it, from, to, the player's
     // box, entry length] (metres from the start line); in past the exit of the last corner, out before Turn 1; 13 crews' boxes
-    pit: [-15, -215, 230, -60], pitRow: [-125, -5],
+    pit: [-15, -215, 230, -60], pitRow: [-125, -5], pitWall: 9.5, crewShadow: 75,   // (pitWall: the way in is measured from the pit wall's own line, not from the wall behind the sand beside it: Core.Track.pitAt; crewShadow: the pit crews cast shadows within that many metres, js/render.js updateCrew)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: along the main straight across from the pit lane
     stands: [[-205, 182, 1, 12, 1, 3, 0, 'GRANDSTAND']],
     ga: [[215, 340, 1], [620, 1000, 1], [2650, 3050, 1], [4580, 4900, -1], [5240, 5480, 1]],   // spectators on the grass: [from, to, side] (Turn 1, the climb, the top of the hill, the long straight, the chicane)

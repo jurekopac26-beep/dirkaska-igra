@@ -9,7 +9,7 @@
    Everything lies past the game's own barriers (nrNear: dd), within 62 m of the centre line and off the build's excluded places, in the
    builder's scenery chunks (no draw calls of its own). Loaded after the houses (js/world-realizem14.js) and the boardwalk, before the
    grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers (Turn 1,
-   the top of the hill, the last bends and the pit entry) it is the track's own (def.sand, js/world-rbring.js); elsewhere the game's asphalt or grass stays.
+   the chicane, the last corner and the pit entry) it is the track's own (def.sand, js/world-rbring.js); elsewhere the game's asphalt or grass stays.
    The driveways that open onto the climb are driven (def.prehodi: Core's stubs, js/tracks/bathurst.js): their surface is drawn here from the
    same figures, with the ends of the concrete walls, a post-and-rail fence along both sides and a closed gate where the way ends (assumed).
    ========================================================================= */
