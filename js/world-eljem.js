@@ -278,8 +278,10 @@
         const pane = (t, ya, yb, ww, col) => { const cx = bx + f.nx * off - f.nz * t, cz = bz + f.nz * off + f.nx * t, ex = -f.nz * ww / 2, ez = f.nx * ww / 2; g.quadO([cx - ex, ya, cz - ez], [cx + ex, ya, cz + ez], [cx + ex, yb, cz + ez], [cx - ex, yb, cz - ez], col, inn); };
         for (let k = 0; k < n; k++) { const t = (k + 0.5) * step - f.len / 2;
           for (let q = 0; q < nf; q++) {
-            if (q === 0 && f === fd && k === mid) { const yd = Math.max(y0, Math.min(y0 + 0.9, nrGround(bx + f.nx * off - f.nz * t, bz + f.nz * off + f.nx * t))); pane(t, yd - 0.1, yd + 2.1, Math.min(1.2, f.len * 0.5), dCol); }
-            else pane(t, y0 + q * 3.1 + 1.1, y0 + q * 3.1 + 2.3, w, wCol);
+            const gy = q ? -1e9 : nrGround(bx + f.nx * off - f.nz * t, bz + f.nz * off + f.nx * t);
+            // (the door's foot 0.6 m under the ground, as the walls' own: a face that ends at the ground gets a dark strip of contact shade before it, js/world.js aoWorld)
+            if (q === 0 && f === fd && k === mid) { const yd = Math.max(y0, Math.min(y0 + 0.9, gy)); pane(t, Math.min(yd, gy) - 0.6, yd + 2.1, Math.min(1.2, f.len * 0.5), dCol); }
+            else if (y0 + 1.1 - gy > 0.4) pane(t, y0 + q * 3.1 + 1.1, y0 + q * 3.1 + 2.3, w, wCol);
           } }
       }
     };

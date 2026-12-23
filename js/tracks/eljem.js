@@ -21,6 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.15,   // the clouds darken the ground less (world.js CLOUD_TH): mostly a clear, dry sky
     zivali: { a: ['donkey', 'camel', 'stork'], t: ['palmHut'], city: true },
     id: 'eljem', name: 'El Jem, Tunizija', theme: 'eljem', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    recId: 'eljem2',   // (the 4.52 km road since 9. 12. 2026: its records and ghost apart from the old 1.49 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.2,
     desc: "Mestna in podeželska proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja (148 × 122 m, okoli 35.000 sedežev), okoli njegove vzhodne strani tik ob obokih, čez trg, na sever skozi belo mestece mimo parka na njegovem severnem robu in naprej po regionalni cesti RR93 med polji tunizijskega Sahela, rahlo navzdol do cilja. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
