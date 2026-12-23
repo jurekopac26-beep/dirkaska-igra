@@ -67,7 +67,7 @@ const SECS = {
   'browser/kolibri-hud.test.mjs': 155, 'browser/slip.test.mjs': 97, 'browser/flags.test.mjs': 94, 'browser/newver.test.mjs': 91,
   'browser/nvschool.test.mjs': 91, 'browser/vnos.test.mjs': 90, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
   'browser/carcull.test.mjs': 80, 'browser/napake-slika.test.mjs': 74, 'browser/faults.test.mjs': 73, 'browser/atmos.test.mjs': 71,
-  'browser/career.test.mjs': 71, 'browser/hlvid.test.mjs': 70, 'browser/voices.test.mjs': 69, 'browser/rio.test.mjs': 68,
+  'browser/career.test.mjs': 71, 'browser/hot-kariera.test.mjs': 71, 'browser/hlvid.test.mjs': 70, 'browser/voices.test.mjs': 69, 'browser/rio.test.mjs': 68,
   'browser/camtilt.test.mjs': 67, 'browser/forecast.test.mjs': 62, 'browser/napake-seznami.test.mjs': 62, 'browser/napake.test.mjs': 61,
   'browser/nvfair.test.mjs': 61, 'browser/tyrebands.test.mjs': 61, 'browser/camshake.test.mjs': 58, 'browser/repro.test.mjs': 58, 'browser/vnos.test.mjs': 90,
   'browser/wear.test.mjs': 57, 'browser/lang.test.mjs': 55, 'browser/quick.test.mjs': 54, 'browser/boards.test.mjs': 52,

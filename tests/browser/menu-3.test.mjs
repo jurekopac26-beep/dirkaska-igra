@@ -16,7 +16,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check(`${w}x${h}: the main menu fits the screen, every button inside its panel`, title.top >= -0.5 && title.bottom <= title.h + 0.5 && title.over === 0, JSON.stringify(title));
     await modes(page);   // (the modes' window: behind NEUPORABNO since 14. 12. 2026)
     const md8 = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const c = [...root.querySelectorAll(".t-sub .mode")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, h: innerHeight, cut: c.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length, n: c.length };');
-    T.check(`${w}x${h}: the eight modes fit their panel`, md8.top >= -0.5 && md8.bottom <= md8.h + 0.5 && md8.cut === 0 && md8.n === 8, JSON.stringify(md8));
+    T.check(`${w}x${h}: the nine modes fit their panel`, md8.top >= -0.5 && md8.bottom <= md8.h + 0.5 && md8.cut === 0 && md8.n === 9, JSON.stringify(md8));
     await click(page, 'mode:race'); await page.click('.thead [data-act="back"]');
     await nuPick(page, 'vrsic');   // (Vršič, a test track since 6. 11. 2026: behind NEUPORABNO, the longest hidden track, its list's last)
     await click(page, 'cam:2');   // (the flyover)

@@ -317,12 +317,8 @@ svg { display: block; }
 .tsmall { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; background: linear-gradient(180deg, rgba(95, 102, 116, .94), rgba(55, 61, 73, .94)); border: 1.5px solid rgba(255, 255, 255, .35);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 #1d2129; font: 800 italic 15px/1 var(--f-ui); }
 .tsmall svg { width: 20px; height: 20px; }
-/* NEUPORABNO (js/menu.js nuSheet: what does not go into version 1.0): grey as the small buttons, the grid's width upright (where MISSIONS
-   was), on a low screen (on its side) one cell of the grid, its line under the name hidden (no row more) */
-.tsmall.t-nu { grid-column: 1 / -1; }
+/* Hot lap (in version 1.0, js/zabava/hot.js) and NEUPORABNO (js/menu.js nuSheet: what is not): a cell of the grid each */
 .tsmall.t-nu svg { width: 21px; height: 21px; }
-.tsmall.t-nu small { font: 600 12px/1 var(--f-ui); color: #d7dde8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-@media (max-height: 420px) { .tsmall.t-nu { grid-column: auto; } .tsmall.t-nu small { display: none; } }
 .tsmall:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 0 #1d2129; }
 .mbtn.buy { min-height: 58px; }
 .mbtn.buy small { text-wrap: balance; }
@@ -700,6 +696,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .t-sub.many .mode .tx { padding: 6px 0; gap: 3px; }
 .t-sub.many .mode .tx b { font-size: 18px; }
 .t-sub.many .mode .tx small { font-size: 11.5px; }
+@media (max-height: 700px) and (orientation: portrait) { .t-sub.many { gap: 6px; } .t-sub.many .mode { min-height: 52px; } }   /* (nine modes, Hot lap too: the panel inside a 360 x 640 screen, tests/browser/menu.test.mjs) */
 @media (orientation: landscape) { .t-sub.many { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); } .t-sub.many .mode { min-height: 0; max-height: none; grid-template-columns: minmax(0, 1fr); padding-left: 16px; } .t-sub.many .mode .im { display: none; } .t-sub.many .mode .tx small { display: none; } }
 .m-elim::before { background: linear-gradient(180deg, #ffd34d 0 50%, #d63030 50% 100%); }
 .m-pursuit::before { background: linear-gradient(180deg, #2f6bff 0 50%, #ff3b3b 50% 100%); }
@@ -1055,6 +1052,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .t-menu .tile .tx small { font-size: clamp(10.5px, 3vh, 12.5px); }
   .t-menu .tile .tx { gap: clamp(2px, .8vh, 5px); }
   .t-menu .tsmall { height: clamp(36px, 9vh, 48px); }
+  .t-row:has(> :nth-child(5)) { gap: 4px 10px; }   /* (with Install: three rows, no scroll) */
+  .t-row:has(> :nth-child(5)) .tsmall { height: clamp(32px, 7.7vh, 48px); }
   .t-menu .tlink { padding: 4px 16px; }
   .scrim { background: linear-gradient(90deg, rgba(5, 8, 13, .55) 0%, rgba(5, 8, 13, 0) 30%, rgba(5, 8, 13, 0) 50%, rgba(5, 8, 13, .5) 100%); }
   .title-panel.sub { justify-content: flex-start; }

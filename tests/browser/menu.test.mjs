@@ -1,5 +1,5 @@
 // The new menu (js/menu.js, css/menu.css, in a shadow root over the game): the title (Single race, Multiplayer, Career, Settings,
-// Leaderboard, Credits), the eight modes (Elimination, Pursuit and Drag race: Zabava; Endless traffic), the tracks of every mode in one list that goes round (the real ones from the shortest to the
+// Leaderboard, Credits), the nine modes (Elimination, Pursuit, Drag race and Hot lap: Zabava; Endless traffic), the tracks of every mode in one list that goes round (the real ones from the shortest to the
 // longest, then the test tracks; each with its pictures in the stage's three cameras: 1 the map from above, 2 the flyover with the height
 // graph, 3 the corner's video, else the model of the land), the track step's head, row of numbers, road sign and neighbours
 // (docs/meni-izbira-proge.md), the quick list (the flag: countries by continent, a country's tracks, a track's card, the search and the
@@ -25,6 +25,12 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ready(o.page);
     const g = await ev(o.page, first);
     T.check('a fresh player (no track saved): the game\'s own track is the first real one of Circuit race, the one on the title', g.real && g.race && g.game === g.id, JSON.stringify(g));
+    // (Hot lap on the title, in 1.0 as an exception: a tap straight to its circuits, not behind NEUPORABNO; the user, 22. 12. 2026)
+    await click(o.page, 'hot');
+    const hl = await ev(o.page, 'const d = Menu.debug(), T = d.list.map(id => Core.TRACKS.find(x => x.id === id)); return { screen: d.screen, mode: d.mode, nu: d.nu, n: d.list.length, bad: T.filter(x => !x || x.test || x.pending || x.open || x.timeTrial).map(x => x && x.id) };');
+    await o.page.click('.thead [data-act="back"]');
+    const hb = await o.page.evaluate(() => { const d = Menu.debug(); return d.screen + '/' + d.titleSub; });
+    T.check('the title\'s Hot lap: straight to its tracks, real circuits only, not behind NEUPORABNO; back: the title', hl.screen === 'track' && hl.mode === 'hot' && !hl.nu && hl.n > 0 && !hl.bad.length && hb === 'title/null', JSON.stringify([hl, hb]));
     await o.ctx.close();
   }
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
@@ -32,7 +38,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open();
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
-    T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
+    T.check('the title: Single race, Multiplayer, Career; Hot lap, NEUPORABNO, Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.join().startsWith('Hot lap,NEUPORABNO,') && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
     {   // Full screen: not in the row of small buttons any more but the blue icon in the top right corner, a tap on and a tap off (the user, 14. 12. 2026)
       const corner = 'const b = root.querySelector(".fs-corner"); if (!b) return null; const q = b.getBoundingClientRect(), hit = root.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), fs: !!document.fullscreenElement, top: Math.round(q.top), right: Math.round(innerWidth - q.right), w: Math.round(q.width), hit: !!hit && hit.closest(".fs-corner") === b, bg: getComputedStyle(b).backgroundImage };';
       await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'scr-in').map(a => a.finished.catch(() => 0))));   // (the screen's entry, scr-in: +8 px from below until it ends)
@@ -49,7 +55,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
     await modes(page);
     const m = await ev(page, 'return [...root.querySelectorAll(".t-sub .mode b")].map(e => e.textContent);');
-    T.check('Single race: the eight modes (Elimination, Pursuit and Drag race: Zabava, docs/zabava.md; Endless traffic: docs/neskoncna-voznja.md; Drag race: docs/drag-dirka.md)', JSON.stringify(m) === '["Circuit race","Police chase","Time trial","Traffic duel","Elimination","Pursuit","Endless traffic","Drag race"]', JSON.stringify(m));
+    T.check('Single race: the nine modes (Elimination, Pursuit, Drag race and Hot lap: Zabava, docs/zabava.md; Endless traffic: docs/neskoncna-voznja.md; Drag race: docs/drag-dirka.md; Hot lap: docs/igra.md)', JSON.stringify(m) === '["Circuit race","Police chase","Time trial","Traffic duel","Elimination","Pursuit","Endless traffic","Drag race","Hot lap"]', JSON.stringify(m));
     // Endless traffic: its four tracks (Core.EN.tracks: Bathurst and three open roads with normal traffic), the clock at the start (the game's level, Srednja: 12 s) in the row's last cell (the new menu's row: flag, best, length, climb, then this)
     await click(page, 'mode:endless');
     const en = await page.evaluate(() => { const root = document.getElementById('menu-host').shadowRoot, c = root.querySelector('.trow > div:last-child'); return { list: Menu.debug().list, cell: c ? [c.querySelector('small').textContent, c.querySelector('b').textContent] : null }; });
