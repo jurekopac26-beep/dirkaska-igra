@@ -49,3 +49,7 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0); glej `README.md`, »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js isuna`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,5 m od roba): izletna cona je.
+
+## Živali po #2102 (23. 12., K71)
+
+- **Živali: 6 (`Render.world.lifeStats`, VISOKA; `main` 4, zbirka pred popravkom 0).** Vzrok padca: #2102 (`vrBlend`) ima pravi teren že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest. Meja naklona, teren in drugi predmeti niso spremenjeni. Proga ima v `zivali` več poskusov (`gost: 4`) in svoj tok naključnih števil (`tok: 1`): živali stojijo na drugih, položnejših mestih. Predmetov 3 (`main` 6, prej 2); delež predmetov ni spremenjen. Oglišča živali in predmetov: 8 466 (`main` 10 056). Število je odvisno od semena: ob spremembi terena ali rastja ob cesti ga je treba izmeriti znova. Golden ni osvežen (samo `golden.yml`).
