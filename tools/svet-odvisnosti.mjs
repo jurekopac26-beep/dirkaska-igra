@@ -3,11 +3,13 @@
 // (imena, ki jih datoteka vzame iz World.api ob nalaganju, `const { … } = API`, ali ob gradnji, `API.<ime>`, in datoteka, ki jih tja
 // postavi: `Object.assign(API, { … })`, `Object.defineProperties(API, { … })`), in katere so lahko lene: graditelji, ki jih rabijo
 // samo prave proge (ne testne, ne proge na odločanju, ne zamrznjene, CLAUDE.md »Testne proge«) in jih ne rabi nobena datoteka ob zagonu.
+// Lena ne sme biti datoteka, ki ji na strani sledi datoteka z isto kljuko, naložena pred njo (orderFaults: vrstni red ovijanja).
 //   node tools/svet-odvisnosti.mjs            izpis: lene datoteke, ob zagonu, odvisnosti vsake prave proge
 //   node tools/svet-odvisnosti.mjs --json     isto kot JSON (manifest, ki ga bere test)
 //   node tools/svet-odvisnosti.mjs --write    zapiše lene povezave v index.html (--check: samo preveri)
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,6 +122,58 @@ export function tracks() {
   return out;
 }
 
+// VRSTNI RED ob nalaganju: datoteke ob progi ovijejo kljuke sveta že, ko se naložijo (PL_LOOK.izoard.extra, World.ext.<tema> …), zato mora
+// ovijanje teči v vrstnem redu index.html. Skripte strani do zadnje datoteke sveta požene v Node (brez DOM) in za vsako lastnost predmeta World
+// (in vsega, kar visi na njem: World.api, World.ext, API.PL_LOOK.<id> …) zapiše, katera datoteka jo ob nalaganju bere in katera zapiše.
+// Vrne Map: pot lastnosti → { datoteka: { r, w } }, samo lastnosti, ki jih kdo zapiše in jih rabita vsaj dve datoteki
+const traces = new Map();
+export function hookTrace(html) {
+  const worlds = new Set(worldFiles(html));
+  const srcs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="(js\/[^"?#]+\.js)[^"]*"/g)].map(m => m[1]);
+  const at = srcs.indexOf('js/world.js'), key = srcs.join();
+  if (traces.has(key)) return traces.get(key);
+  const ctx = vm.createContext({ console, setTimeout, performance }); ctx.window = ctx.self = ctx;
+  const run = (f, src = rd(f)) => vm.runInContext(src, ctx, { filename: f });
+  srcs.slice(0, at).forEach(f => run(f));
+  const ws = rd('js/world.js'), wv = ws.replace(/^(?:const|let) World =/m, 'var World =');
+  if (wv === ws && !/^var World =/m.test(ws)) throw new Error('js/world.js: ni »const World =«');
+  run('js/world.js', wv);
+  const log = new Map(), raw = new Map(), seen = new WeakMap(); let cur = '';
+  const put = (p, op) => { if (!log.has(p)) log.set(p, {}); const l = log.get(p); (l[cur] = l[cur] || { r: false, w: false })[op] = true; };
+  // (samo navadni predmeti: funkcije, seznami in predmeti three.js ostanejo, kot so)
+  const plain = (o) => { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; const q = Object.getPrototypeOf(o); return !q || (q.constructor && q.constructor.name === 'Object'); };
+  const wrap = (o, p) => {
+    if (!plain(o) || raw.has(o)) return o;
+    if (seen.has(o)) return seen.get(o);   // (isti predmet po drugi poti: prva pot)
+    const q = new Proxy(o, {
+      get(t, k) { if (typeof k === 'symbol') return t[k]; put(p + '.' + k, 'r'); const d = Object.getOwnPropertyDescriptor(t, k), v = t[k]; return d && !d.configurable && !d.writable && !d.get ? v : wrap(v, p + '.' + k); },
+      set(t, k, v) { if (raw.has(v)) v = raw.get(v); put(p + '.' + String(k), k in t && t[k] === v ? 'r' : 'w'); t[k] = v; return true; },   // (World.ext = World.ext || {}: nič novega)
+      defineProperty(t, k, d) { put(p + '.' + String(k), 'w'); return Reflect.defineProperty(t, k, d); },
+      deleteProperty(t, k) { put(p + '.' + String(k), 'w'); return delete t[k]; },
+      has(t, k) { put(p + '.' + String(k), 'r'); return k in t; },
+      ownKeys(t) { for (const k of Object.keys(t)) put(p + '.' + k, 'r'); return Reflect.ownKeys(t); },
+    });
+    raw.set(q, o); seen.set(o, q); return q;
+  };
+  ctx.World = wrap(ctx.World, 'World');
+  for (const f of srcs.slice(at + 1)) if (worlds.has(f) || /^js\/data\//.test(f)) { cur = f; run(f); }
+  const out = new Map([...log].filter(([, l]) => Object.keys(l).length > 1 && Object.values(l).some(x => x.w)));
+  traces.set(key, out); return out;
+}
+
+// napake vrstnega reda, če so lene datoteke lazy (datoteka → teme): lena a in za njo na strani b rabita isto lastnost (vsaj ena jo zapiše), b pa se
+// naloži pred a: ob zagonu, ali pri drugi temi brez a. Primer: world-izoard.js lena, world-izoard-dan.js ob zagonu
+export function orderFaults(html, lazy) {
+  const files = worldFiles(html), pos = new Map(files.map((f, i) => [f, i])), out = [];
+  for (const [prop, l] of hookTrace(html)) {
+    const fs_ = Object.keys(l).sort((a, b) => pos.get(a) - pos.get(b));
+    fs_.forEach((a, i) => { if (lazy[a]) for (const b of fs_.slice(i + 1)) {
+      if ((l[a].w || l[b].w) && !(lazy[b] && lazy[b].every(t => lazy[a].includes(t)))) out.push({ prop, a, b });
+    } });
+  }
+  return out;
+}
+
 export function manifest(html) {
   const A = analyse(html), T = tracks();
   const order = (s) => A.files.filter(f => s.has(f));
@@ -134,13 +188,20 @@ export function manifest(html) {
   const used = new Set(Object.values(need).flat());
   for (const f of A.files) if (!used.has(f)) eager.add(f);
   // datoteke, ki jih rabi datoteka ob zagonu, so tudi ob zagonu (ob nalaganju ali gradnji) — do konca
-  let grew = true;
-  while (grew) { grew = false; for (const f of [...eager]) for (const d of A.deps[f]) if (!eager.has(d)) { eager.add(d); grew = true; } }
-  const lazy = A.files.filter(f => !eager.has(f));
-  const real = {}, svet = {};
-  for (const [id, t] of Object.entries(T)) if (!t.frozen) {
-    real[id] = { theme: t.theme, files: need[id], lazy: need[id].filter(f => lazy.includes(f)) };
-    for (const f of real[id].lazy) (svet[f] = svet[f] || new Set()).add(t.theme);
+  const grow = () => { let grew = true; while (grew) { grew = false; for (const f of [...eager]) for (const d of A.deps[f]) if (!eager.has(d)) { eager.add(d); grew = true; } } };
+  let lazy, real, svet, themes;
+  for (;;) {
+    grow();
+    lazy = A.files.filter(f => !eager.has(f));
+    real = {}; svet = {}; themes = {};
+    for (const [id, t] of Object.entries(T)) if (!t.frozen) {
+      real[id] = { theme: t.theme, files: need[id], lazy: need[id].filter(f => lazy.includes(f)) };
+      for (const f of real[id].lazy) (svet[f] = svet[f] || new Set()).add(t.theme);
+    }
+    for (const f of lazy) themes[f] = [...(svet[f] || [])].sort();
+    // (lena, ki bi stekla za datoteko, ki ji na strani sledi in ovije isto kljuko: ob zagonu)
+    const bad = orderFaults(html, themes); if (!bad.length) break;
+    bad.forEach(x => eager.add(x.a));
   }
   // lena datoteka rabi samo datoteke ob zagonu in lene pred seboj, ki se naložijo za iste teme (World.need jih naloži po vrsti)
   const problems = [];
@@ -149,7 +210,6 @@ export function manifest(html) {
     // js/world-killar-obcestje.js; dovolj je, da se naloži za iste teme, World.need počaka obe)
     for (const th of svet[f] || []) if (!(svet[d] && svet[d].has(th))) problems.push(f + ' (' + th + ') rabi ' + d + ', ki se za ' + th + ' ne naloži');
   }
-  const themes = {}; for (const f of lazy) themes[f] = [...(svet[f] || [])].sort();
   return { lazy, eager: A.files.filter(f => eager.has(f)), themes, tracks: real, problems };
 }
 

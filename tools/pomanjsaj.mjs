@@ -11,6 +11,8 @@
 // comments out but licence comments (/*! … */, @license) kept. js/vendor/ is minified already and left as it is.
 // The last bytes of a minified file name the stamp of the file as written (/*v=<8 hex>*/): sw.js checks a file against the stamp of its
 // address before it keeps it (fits), and the contents no longer give that stamp; a file left as written has no such mark, its contents do.
+// A tree whose own sw.js does not know that mark (a preview, beta/<n>/, of a pull request from before it) is left as written: its worker
+// would find every minified file wrong, fetch it twice on every visit and never save the game (docs/hitro-nalaganje.md, »Stari sw.js«).
 // A file esbuild cannot read is left as written (and named in the log): the site still goes out.
 //   node tools/pomanjsaj.mjs <tree> [<tree> …]     (e.g. _site and each _site/beta/<n>/: every .js under <tree>/js and <tree>/sw.js)
 import fs from 'node:fs';
@@ -30,7 +32,11 @@ function files(dir, root, out) {
   return out;
 }
 
+// does the tree's service worker read the mark (sw.js fits); a tree without a worker: nothing to disturb
+const knows = (root) => { const p = path.join(root, 'sw.js'); return !fs.existsSync(p) || fs.readFileSync(p, 'utf8').includes('/\\/\\*v=('); };
+
 export function minifyTree(root) {
+  if (!knows(root)) return { n: 0, before: 0, after: 0, bad: [], old: true };
   const list = (fs.existsSync(path.join(root, 'js')) ? files(path.join(root, 'js'), root, []) : [])
     .concat(fs.existsSync(path.join(root, 'sw.js')) ? ['sw.js'] : []).filter(r => !SKIP(r));
   let before = 0, after = 0;
@@ -59,6 +65,7 @@ if (import.meta.url === 'file://' + path.resolve(process.argv[1] || '')) {
   for (const t of trees) {
     if (!fs.existsSync(path.join(t, 'index.html'))) continue;
     const r = minifyTree(t);
+    if (r.old) { console.log(`${t}: left as written, its sw.js does not know minified files`); continue; }
     console.log(`${t}: ${r.n} JS files, ${mb(r.before)} → ${mb(r.after)}` + (r.bad.length ? `; left as written: ${r.bad.join('; ')}` : ''));
   }
 }

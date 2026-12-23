@@ -139,6 +139,13 @@ try {
   {
     const C = copy('min', false), min = minifyTree(C.dir), old = path.join(C.dir, 'js', 'tracks', 'montreal.js');
     T.check('the published copy minified', C.ok && min.after < min.before * 0.9 && min.bad.length < 5, `${min.n} files, ${min.before} → ${min.after} B, as written: ${min.bad.join('; ')}`);
+    // (a tree with a worker from before the minified files, a preview of an older pull request: left as written)
+    const D = path.join(tmp, 'star'); fs.mkdirSync(path.join(D, 'js'), { recursive: true });
+    fs.writeFileSync(path.join(D, 'js', 'a.js'), 'var a = 1;   // a\n');
+    fs.writeFileSync(path.join(D, 'sw.js'), fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').split('\n').filter(l => !l.includes('const end = ')).join('\n'));
+    const star = minifyTree(D), kept = fs.readFileSync(path.join(D, 'js', 'a.js'), 'utf8');
+    fs.copyFileSync(path.join(ROOT, 'sw.js'), path.join(D, 'sw.js')); const nov = minifyTree(D);
+    T.check('a tree whose sw.js does not know minified files left as written, one that does minified', star.old && kept === 'var a = 1;   // a\n' && !nov.old && nov.n === 2, JSON.stringify([star, nov]));
     fs.writeFileSync(old, fs.readFileSync(old, 'utf8').replace(/\/\*v=[0-9a-f]{8}\*\/$/, '/*v=deadbeef*/'));
     const srv = await serve(C.root), home = srv.base + '/dirkaska-igra/';
     try {
