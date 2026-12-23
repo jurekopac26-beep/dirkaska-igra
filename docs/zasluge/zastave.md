@@ -15,3 +15,4 @@
 - Zastava Jamajke v meniju (`assets/flags/jamaica.svg`): državni simbol, narisan po uradnem opisu (1962), brez avtorskih pravic.
 - Zastava Mavricija v meniju (`assets/flags/mauritius.svg`): državni simbol, narisan po uradnem opisu (1968), brez avtorskih pravic.
 - Zastava Egipta v meniju (`assets/flags/egypt.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Venezuele (`assets/flags/venezuela.svg`): narisana za igro po javni državni zastavi.

@@ -1,9 +1,9 @@
 /* =========================================================================
-   WORLD — the roadside ground from the camera behind the car (chase), the eleventh group of the real tracks: the four short tracks on
-   the shared mountain-road builder (js/world-gore.js) Ghoufi, Isuna, Ujarrás and Cusco. Each track's S.extra calls World.ext.goreRob
+   WORLD — the roadside ground from the camera behind the car (chase), the eleventh group of the real tracks: the short tracks on
+   the shared mountain-road builder (js/world-gore.js) Ghoufi, Isuna, Ujarrás, Cusco and El Castaño. Each track's S.extra calls World.ext.goreRob
    (ctx, id) as its last line, so the build's excluded places (the landmarks, S.clear, keepOut, the villages' plots) are all in. What is
    added goes into meshes of its own (the sixth group's softScen: 256 m chunks that cast no shadow and that the animals' and the people's
-   tests of a free place leave out), so only these four tracks change. Nothing here is driven on: all of it is behind the barrier line;
+   tests of a free place leave out), so only these tracks change. Nothing here is driven on: all of it is behind the barrier line;
    the terrain, the road, the barriers and the trees stay as they are. What stands where follows each docs/proge/<id>.md and the land
    cover (ESA WorldCover classes: 0 grass, 1 forest, 2 shrub, 3 built, 4 bare rock, 5 water).
    ========================================================================= */
@@ -87,6 +87,25 @@
       far: { ok: (c, sl, x, z, w) => (c === 0 || c === 2 || c === 4) && sl < 0.9 ? 0.45 * (1 - w * 0.7) : 0, n: [2, 4],
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.5 + h * 0.3, 0.7 + h * 0.4, vary(S.c.ichu, R, 0.03), R, 5); S.st.ichu++; } },
       col: { ichu: [0.7, 0.64, 0.4], ichu2: [0.58, 0.57, 0.33], agave: [0.46, 0.56, 0.54], leaf: [0.38, 0.33, 0.25] } },
+    /* El Castaño: docs/proge/elcastano.md: »tropski gozd Obalnega gorovja«, 986-1606 m up the south side of the Cordillera de la Costa:
+       the evergreen forest between the dry valley and the cloud forest of the pass, whose ground layer is ferns, herbs and mosses. The
+       verge's uncut grass in dense tufts at the barrier's foot; at the forest's edge and under it ferns and broad-leaved undergrowth in
+       low clumps on the wet brown leaf litter; farther in the big ferns in loose groups, with young palms and tree ferns among them
+       (both of the understorey of this forest). Nothing in the beds of the Río Madre Vieja and its streams (river) or on the bridges. */
+    elcastano: { seed: 11501, st: ['trava', 'praprot', 'listje', 'palma'], river: true,
+      edge: { ok: (c, sl) => (c === 0 || c === 2 || c === 1) && sl < 0.9 ? 0.85 : 0, n: [3, 4],
+        put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.5 + h * 0.45, vary(mix3(S.c.gr, S.c.gr2, R()), R, 0.03), R, 5); S.st.trava++; } },
+      mid: { ok: (c, sl, x, z, w) => (c === 3 || c === 4 || c === 5 || sl > 1.1) ? 0 : w > 0.25 || c === 1 ? 0.9 : 0.45, n: [4, 6], litter: 0.45, lit: 'leaf', lr: [1.1, 2.0], ln: 'listje', wood: true, litW: true,
+        put: (S, x, y, z, h, R, w) => { if (w > 0.25 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.65 + h * 0.65, 0.5 + h * 0.5, vary(R() < 0.65 ? S.c.fern : S.c.under, R, 0.03), R); S.st.praprot++; }
+          else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.55 + h * 0.45, vary(S.c.gr, R, 0.03), R, 5); S.st.trava++; } } },
+      far: { ok: (c, sl, x, z, w) => (c === 0 || c === 1 || c === 2) && sl < 1.0 ? 0.4 + 0.4 * w : 0, n: [2, 4],
+        put: (S, x, y, z, h, R, w) => { const g = S.g(x, z), r = R();
+          if (r < 0.22) { const sh = 1.5 + h * 1.5, col = vary(mix3(S.c.fern, S.c.fern2, R()), R, 0.03);   // (a tree fern: a thin dark stem and its flat wide crown of fronds)
+            tuft(g, x, y, z, 0.2 + h * 0.08, sh + 0.3, S.c.stem, R, 5); cushion(g, x, y + sh - 0.15, z, 1.7 + h * 0.9, 0.55 + h * 0.3, col, R); S.st.palma++; }
+          else if (r < 0.36) { const sh = 1.2 + h * 1.6, col = vary(S.c.palm, R, 0.03);   // (a young palm: a thin stem, a wide crown and its upright heart)
+            tuft(g, x, y, z, 0.16 + h * 0.06, sh + 0.3, S.c.stem, R, 5); cushion(g, x, y + sh - 0.1, z, 1.5 + h * 0.7, 0.4 + h * 0.2, col, R); tuft(g, x, y + sh + 0.1, z, 0.5 + h * 0.2, 0.9 + h * 0.5, col, R, 6); S.st.palma++; }
+          else { cushion(g, x, y, z, 1.0 + h * 0.8, 0.7 + h * 0.6, vary(mix3(S.c.fern, S.c.fern2, R()), R, 0.03), R); S.st.praprot++; } } },
+      col: { gr: [0.34, 0.54, 0.18], gr2: [0.44, 0.58, 0.22], fern: [0.22, 0.43, 0.14], fern2: [0.29, 0.48, 0.16], under: [0.17, 0.37, 0.14], leaf: [0.3, 0.24, 0.15], palm: [0.2, 0.42, 0.16], stem: [0.3, 0.24, 0.17] } },
   };
 
   /* o (optional, for the later groups' tracks on Vršič's corridor with a ground of their own): o.gH, o.slope (the ground and its slope;
