@@ -15,12 +15,13 @@ STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']
 # ---- past the finish (from 7300 m on): the road itself round its hairpin (OSM way 43699619, highway=unclassified), not the short cut over the footworn
 # tracks inside it (OSM ways 1223169563, 1223169562) that the route's shortest path took: there the road lay over itself, 7 m higher ----
 RUNOUT = [(-3438.1, 2547.0), (-3426.3, 2563.6), (-3414.4, 2577.8), (-3409.0, 2594.4), (-3418.8, 2595.7), (-3440.0, 2589.4), (-3453.4, 2583.5), (-3476.2, 2577.7), (-3489.8, 2576.7)]
+TAIL = 0.9776   # the points here this much closer: the game's line keeps its length (the heights and widths are given as shares of it), so the race stays exactly as it was
 def runout():
     k0 = int(round(7300 / STEP)); P = np.vstack([LINE[k0 - 12:k0 + 2], np.array(RUNOUT)])   # (LINE[k0 + 1]: 7305 m, the last point both share)
     d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); q = np.arange(0, d[-1], 1.0)
     F = np.stack([ndimage.gaussian_filter1d(np.interp(q, d, P[:, c]), 3.0, mode='nearest') for c in (0, 1)], 1)   # (the corners rounded as tools/proga-podatki.py: sigma 3 m)
     d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(F, axis=0).T))]); a = 10; n = NP - (k0 - 12 + a)   # the points up to 7290 m stay as they are
-    at = STEP * a + STEP * np.arange(n)
+    at = STEP * a + STEP * TAIL * np.arange(n)
     LINE[NP - n:] = np.stack([np.interp(at, d, F[:, c]) for c in (0, 1)], 1)
     g, h = grid('dem'); v = sample(g, h, LINE[:, 0], LINE[:, 1], True); w = np.clip((np.arange(NP) - k0) / 14.0, 0, 1)   # its heights: the ground model along it
     e = ndimage.gaussian_filter1d(H * (1 - w) + v * w, 4, mode='nearest'); H[k0:] = (H + (e - H) * np.clip(w * 4, 0, 1))[k0:]
@@ -55,14 +56,14 @@ NAMES = [
     ('Vzpon proti Ramelau', 5200, ['Up the mountain road towards Ramelau!', 'Climbing again, the stones loose under the wheels!']),
     ('Pod Ramelau', 6800, ['Under Ramelau, the highest mountain of the island!', 'The last steep bends below the mountain!']),
 ]
-EN_NAMES = {'Greben nad vasjo': 'Ridge above the Village', 'Serpentine nad dolino': 'Hairpins above the Valley', 'Brod': 'The Ford',
+EN_NAMES = {'Greben nad vasjo': 'Ridge above the Village', 'Serpentine nad dolino': 'Hairpins above the Valley', 'Brod': 'Stream Crossing',
             'Hatubuilico': 'Hatubuilico', 'Vzpon proti Ramelau': 'The Climb to Ramelau', 'Pod Ramelau': 'Below Ramelau'}
 
 DESC = ('Strma ozka cesta iz zemlje in kamenja v gorah Vzhodnega Timorja: z grebena na 2.100 m po serpentinah med evkalipti navzdol do brodu na dnu doline '
         '(1.875 m), skozi vas Hatubuilico s cerkvijo in hišami s pločevinastimi strehami, mimo pokopališča in nato strmo navzgor proti vratom pod Ramelau, '
         'najvišjo goro otoka, do 2.230 m. Vozi se po levi. Svetli gozd evkaliptov, trava, rdeča zemlja, bivoli, konji, prašiči in koze. '
         'Dirka s tekmeci, vožnja na čas, dvoboj v prometu ali beg pred policijo.')
-DESC_EN = ('A steep, narrow road of earth and stone in the mountains of Timor-Leste: from the ridge at 2,100 m down the hairpins through the eucalyptus to the ford '
+DESC_EN = ('A steep, narrow road of earth and stone in the mountains of Timor-Leste: from the ridge at 2,100 m down the hairpins through the eucalyptus to the stream crossing '
            'at the bottom of the valley (1,875 m), through the village of Hatubuilico with its church and tin-roofed houses, past the cemetery and then '
            'steeply up towards the gate below Ramelau, the highest mountain of the island, to 2,230 m. Drive on the left. Open eucalyptus woods, grass, red earth, '
            'buffalo, horses, pigs and goats. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
@@ -83,7 +84,7 @@ def build_track():
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Hatubuilico, Vzhodni Timor: the steep earth-and-stone road through the village of Hatubuilico below Ramelau in the mountains of Timor-Leste
-  // (docs/proge/hatubuilico.md): from the ridge above the village (~2100 m) down the hairpins through the eucalyptus to the ford at the bottom of
+  // (docs/proge/hatubuilico.md): from the ridge above the village (~2100 m) down the hairpins through the eucalyptus to the stream crossing at the bottom of
   // the valley (~1875 m), through Hatubuilico (the church, the houses, the cemetery), then up to the gate below Ramelau (~2230 m): %(km)s km of
   // racing. Where the slope falls away from the road: a guardrail or an earth berm keeps every car on it (falling over the edge is Killar's alone).
   // They drive on the left in Timor-Leste: def.leftHand. One card, four ways to drive it (def.modes). Only geographic names.
@@ -121,10 +122,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     // the commentator's own lines on this road
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, a steep road of earth and stone in the mountains of Timor, and you start {grid}.", "Here we are on the ridge above Hatubuilico. Down to the ford, up to Ramelau, and you line up {grid}."],
-      goPass: ["And away they go down the ridge!", "And they're off! Down into the valley!", "The race is on! Next stop, the ford!"],
+      introPass: ["Welcome to {track}! {cars} cars, a steep road of earth and stone in the mountains of Timor, and you start {grid}.", "Here we are on the ridge above Hatubuilico. Down to the stream crossing, up to Ramelau, and you line up {grid}."],
+      goPass: ["And away they go down the ridge!", "And they're off! Down into the valley!", "The race is on! Next stop, the stream crossing!"],
       introPassTT: ["Welcome to {track}! Just you, the stones and the clock.", "Here we are on the ridge. {cps} checkpoints down the valley and up to Ramelau."],
-      goPassTT: ["Green light! The clock is running!", "Go! Down the hairpins to the ford!"],
+      goPassTT: ["Green light! The clock is running!", "Go! Down the hairpins to the stream crossing!"],
       introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the gate below Ramelau wins!", "Here we are above Hatubuilico. A duel with {rival} past the pick-ups and the motorbikes. Keep left!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the mountain without getting caught!", "Here we are on the ridge, and the lights are already flashing. Do not stop!"],
       escaped: ["You made it to the mountain! The police will have to wait for another day!", "Escaped! Through the village and away up the mountain!"],
