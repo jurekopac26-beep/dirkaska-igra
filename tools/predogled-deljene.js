@@ -65,17 +65,15 @@ function waiting() {
     '<body style="margin:0;padding:32px 24px;font:17px/1.5 system-ui,sans-serif;background:#161b23;color:#e8ecf2"><b>Predogled se pripravlja …</b>' +
     '<p>Prvič traja minuto ali dve.</p><progress id="p-bar" style="width:100%;height:12px"></progress><p id="p-text" role="status">Začenjam prenos …</p>' +
     '<button id="p-again" hidden style="font:inherit;padding:12px 20px">Poskusi znova</button></body>';
-  var TRIES = 3, STILL = 60;   // (tries in a row that bring no new file; seconds without a new file)
+  var TRIES = 3, STILL = 60;   // (tries in a row that bring no new file; seconds since the last new file)
   var bar = document.getElementById('p-bar'), text = document.getElementById('p-text'), btn = document.getElementById('p-again');
   var turn = 0, runs = 0, tries = 0, best = 0, still = 0, on = false, asked = false, worker = null, want = null;
   // (what sw.js has saved: its cache's name; the page's own address goes in last, when everything it links is in)
   function saved() { return caches.open('apex-racing ' + scope).then(function (s) { return s.keys(); }).then(function (l) { return l.map(function (r) { return r.url; }); }); }
   function page() { return fetch('./', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('page ' + r.status); return r.text(); }); }
-  function count(html) {   // (the files the page links, as sw.js saves them)
-    var all = {};
-    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script[src],link[href]:not([rel="x-lazy-script"])').forEach(function (e) {
-      var u = new URL(e.getAttribute('src') || e.getAttribute('href'), scope).href; if (u.indexOf(scope) === 0) all[u] = 1;
-    });
+  function count(html) {   // (the files the page links, as sw.js saves them, by its own reading of the text: linked(); those in a <template> or loaded late too)
+    var all = {}, re = /<(?:script|link)\b[^>]*?\s(?:src|href)\s*=\s*["']?([^"'\s>]+)/gi, t = html.replace(/<!--[\s\S]*?-->/g, ''), m;
+    while ((m = re.exec(t))) if (!/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(m[1])) all[new URL(m[1], scope).href] = 1;
     want = all; bar.max = Object.keys(all).length || 1;
   }
   function go() {
@@ -125,7 +123,8 @@ function waiting() {
     saved().then(function (l) {
       if (my !== turn) return;
       var n = want ? l.filter(function (u) { return want[u]; }).length : l.length;
-      if (n > best) { best = n; still = 0; tries = 0; }
+      // (every file saved counts, also one not in want: the time is from the last progress)
+      if (l.length > best) { best = l.length; still = 0; tries = 0; asked = false; }
       if (want) bar.value = n;
       if (n) text.textContent = (want ? 'Prenašam ' + n + ' od ' + bar.max + ' datotek' : 'Prenesenih datotek: ' + n) + (still > 15 ? '. Čakam na povezavo …' : '');
     }).catch(function () { });
