@@ -214,7 +214,7 @@
     for (const [x, z] of along(WALL, 3)) push(x, z, 2);
     for (const [x, z] of along(STREAM, 3)) push(x, z, STREAM_W / 2 + 0.8);
     for (const L of PARKS) for (const [x, z] of along(L, 4)) push(x, z, 3);
-    for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
+    for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || 2 * World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
   }
   function river(ctx, tex) {
     const { root, out, P } = ctx, A = World.api, gH = A.vrGround, n = RL.length, TL = A.VRC * A.VRT;
@@ -243,7 +243,7 @@
       Q0 = Q; }
     // RN 31 and its links: ribbons on the terrain, in the bed's mesh, the outer metre fading into the ground
     let nRN = 0;
-    const wid = (w) => w || A.T.w, onRN = (u, v, own) => RN.some(([w, L]) => L !== own && nearLine(L, u, v) < wid(w) / 2);
+    const wid = (w) => w || 2 * A.T.w, onRN = (u, v, own) => RN.some(([w, L]) => L !== own && nearLine(L, u, v) < wid(w) / 2);
     for (const [w, L] of RN) { let R0 = null; const h = wid(w) / 2;
       for (const [x, z, tx, tz] of along(L, 2.5)) {
         if (!full(x, z) || !offRoad(x, z, h + 2)) { R0 = null; continue; }
