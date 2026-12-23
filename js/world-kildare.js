@@ -210,6 +210,27 @@
     return c.map((v, k) => lerp(v, [0.72, 0.77, 0.83][k], f));
   };
 
+  // the patches along the gravel, half of them (the user's answer of 23. 12. 2026, card »lise«, option 2): the stones thrown onto the verge,
+  // the mud and the clover that a later pack lays between the gravel's edge and the barriers (js/world-chase-bt56.js, which asks the
+  // extra's `excluded` for every one). They are assumed, not from a source (docs/proge/kildare.md), so every other one is left out: by
+  // the place alone (its half-metre cell, so the same ones in every build), here in the circuit's own world, the shared pack untouched.
+  // Only on the lap's gravel sections (T.sf 5) between the road's edge and the barrier; everywhere else the builder's answer as it was.
+  // (The builder keeps its own `excluded` for the crowds and the trees: only the packs chained on LK.extra after this one see this.)
+  // Called from the circuit's outermost own wrap of the extra (js/world-kildare-meje.js) with the builder's own object: a wrap between
+  // (js/world-realizem15.js) hands kdExtra a copy, which the later packs never see.
+  World.ext.kildareLise = kdLise;
+  function kdLise(o) {
+    const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
+    o.excluded = (x, z, ...r) => {
+      if (ex0(x, z, ...r)) return true;
+      const q = nrNear(x, z); if (!q || q.i < 0 || T.sf[q.i] !== 5) return false;
+      const a = Math.abs(q.lat); if (!(a >= T.w) || a > (q.lat > 0 ? T.br[q.i] : T.bl[q.i])) return false;
+      const h = Math.sin(Math.floor(x * 2) * 127.1 + Math.floor(z * 2) * 311.7) * 43758.5453;
+      return h - Math.floor(h) < 0.5;
+    };
+    return 0.5;
+  }
+
   // LK.extra: the buildings, the footbridge, the other raceways, the power lines, the horizon; before the crowds and the trees, which keep
   // clear of them
   function kdExtra(o) {
