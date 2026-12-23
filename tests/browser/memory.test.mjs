@@ -10,6 +10,7 @@
 //   node tests/browser/memory4.test.mjs           the rest of the first half (MEM_DEL=4), without the crash and the wrecks
 //   node tests/browser/memory2.test.mjs           the other half of the tracks (MEM_DEL=2; the same rounds, the same measurements): each
 //                                                 part within GitHub's time limit, over 2 h with every track in one (tests/run.js SECS)
+//   MEM_PROG=8 (tests/run.js, GitHub's quick round)    only 8 tracks of the part, spread evenly over it
 //   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the second has none)
 import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
 
@@ -20,7 +21,8 @@ const srv = await serve();
 const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
-  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => DEL === '2' ? i % 2 === 1 : i % 2 === 0 && (i % 10 < 4) === (DEL !== '4'));   // (this part's: 2 the odd ones, 1 two of every five even ones, 4 the other three)
+  const all = await trackIds(page), del = DEL === 'vse' || PROGE ? all : all.filter((_, i) => DEL === '2' ? i % 2 === 1 : i % 2 === 0 && (i % 10 < 4) === (DEL !== '4'));   // (this part's: 2 the odd ones, 1 two of every five even ones, 4 the other three)
+  const MP = PROGE ? 0 : +process.env.MEM_PROG || 0, ids = MP > 0 && MP < del.length ? Array.from({ length: MP }, (_, i) => del[Math.floor(i * del.length / MP)]) : del;
   const measure = async () => {
     await startTrack(page, 'jezero'); await simulate(page, 2);
     return page.evaluate(async () => {
@@ -39,12 +41,17 @@ try {
   // renderer swaps in a fresh car while the panels still lie on the track; the next race start frees them.
   // How hard the car hits depends on the traffic around it (the random numbers drawn on the tracks before, the real-time
   // frames in between): when no panel came off, the car is put back on the road and sent into the barrier again (at most 3 more times)
+  // The knocks of the ramming count in full (P.dmgK 1, the core's own switch, as in the run from the police): since #1932 a car takes
+  // ~100 knocks (Core's HITS), so a few seconds of it do ~10 % damage and no panel comes off; without a loose panel there is nothing
+  // here to leak. The durability itself: the core's tests. Off again before the drive to the pits
   const crashAndRepair = async () => {
     await startTrack(page, 'gozd');
     return page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
       for (let i = 0; i < 40 && g.race.time < 6; i++) g.sim(0.5, true);
+      P.dmgK = 1;
       for (let k = 0; k < 4 && (k === 0 || !g.race.debris.length); k++) { if (k) { g.race.rescue(P); g.sim(4, true); } g.sim(2.5, false, -1); await raf(); await raf(); }
+      P.dmgK = 0;
       let dmg = P.dmg, loose = g.race.debris.length;
       for (let i = 0; i < 180 && !P.repairN; i++) {
         if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P);
@@ -59,21 +66,25 @@ try {
   // stand on Bakreni gozd, three times over each: Core.wreckCar (the kit's parts' copies, its pieces thrown and drawn, the wheels off, the
   // body sagged; the fire, the soot, the cracked panes, the stock panels' own charred copies of their materials), Race.repairCar (the car
   // built afresh while its pieces lie on the road); RAKETA's third wreck pushes the first one's pieces out (the cap of 40): freed with
-  // nothing a car still draws; the next race the rest
+  // nothing a car still draws; the next race the rest. Its broken panes: since #1932 a kit car's are cut out of the body, what
+  // is left of them drawn in a mesh and a picture of its own (Render's XC.pane, v.xtO; holes: the wrecks with one); one of the 11's keep
+  // the crack decals (cracks: v.crack). clean: the repairs after which the car has neither
   const kitWreck = async (id) => {
     const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
     await startTrack(page, 'gozd');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
-      g.sim(1, true); let pieces = 0, dead = 0, fire = 0, cracks = 0, sooted = 0;
+      g.sim(1, true); let pieces = 0, dead = 0, fire = 0, cracks = 0, sooted = 0, holes = 0, clean = 0;
       for (let k = 0; k < 3; k++) {
         Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; g.sim(0.5, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});   // (out and parked where it stands: only then on fire, render.js stood)
         const v = Render.viewOf(P); fire += v.fire ? 1 : 0; cracks += v.crack.filter(Boolean).length; sooted += v.charU && v.charU.value.w > 0 ? 1 : 0;
         pieces += g.race.debris.filter(d => d.car === P.id && d.mesh && d.mesh.isObject3D).length;
+        holes += v.xtCut && v.xtO && v.xtO.mesh.visible && v.xtO.g.drawRange.count > 0 ? 1 : 0;
         g.race.repairCar(P); g.sim(0.25, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});
+        const w = Render.viewOf(P); clean += w !== v && !w.xtCut && !w.xtO && !w.crack.some(Boolean) ? 1 : 0;
       }
       dead = 3 * Object.keys(Core.partsOf(P.m)).length - g.race.debris.length; g.resume(); await raf();
-      return { pieces, dead, fire, cracks, sooted, kit: !!Render.viewOf(P).kit };
+      return { pieces, dead, fire, cracks, sooted, holes, clean, kit: !!Render.viewOf(P).kit };
     });
     await page.evaluate((s) => { window.__game.S.car = s; }, S0);
     return r;
@@ -105,8 +116,8 @@ try {
   if (rounds[rounds.length - 1].textures > w.textures) { const y = rounds[rounds.length - 1].textures; await round(rounds.length); more = ` (one round more: ${y} -> ${rounds[rounds.length - 1].textures})`; }
   const z = rounds[rounds.length - 1];
   if (!DRUGI) T.check('the crash-and-repair part really ran (damage, loose panels still on the track at the pit repair)', crash && crash.dmg > 0 && crash.looseAtRepair > 0 && crash.repaired === 1, JSON.stringify(crash));
-  if (!DRUGI) T.check('the kit wreck-and-repair part really ran (RAKETA wrecked three times: its pieces drawn, the cap pushed the first ones out; burning, sooted, its panes cracked)', kit && kit.kit && kit.pieces >= 40 && kit.dead > 0 && kit.fire === 3 && kit.sooted === 3 && kit.cracks > 0, JSON.stringify(kit));
-  if (!DRUGI) T.check('one of the 11\'s wreck-and-repair part really ran (KAZE RS wrecked three times: its stock panels off as pieces, burning, sooted)', old && !old.kit && old.pieces > 0 && old.fire === 3 && old.sooted === 3, JSON.stringify(old));
+  if (!DRUGI) T.check('the kit wreck-and-repair part really ran (RAKETA wrecked three times: its pieces drawn, the cap pushed the first ones out; burning, sooted, its panes broken, whole again after each repair)', kit && kit.kit && kit.pieces >= 40 && kit.dead > 0 && kit.fire === 3 && kit.sooted === 3 && kit.holes === 3 && kit.clean === 3, JSON.stringify(kit));
+  if (!DRUGI) T.check('one of the 11\'s wreck-and-repair part really ran (KAZE RS wrecked three times: its stock panels off as pieces, burning, sooted, its panes cracked, whole again after each repair)', old && !old.kit && old.pieces > 0 && old.fire === 3 && old.sooted === 3 && old.cracks > 0 && old.clean === 3, JSON.stringify(old));
   T.check('GPU geometries do not grow after the warm-up round', z.geometries <= w.geometries + 2, `${w.geometries} -> ${z.geometries}`);
   T.check('textures do not grow', z.textures <= w.textures || (more && z.textures <= rounds[rounds.length - 2].textures), `${w.textures} -> ${z.textures}${more}`);
   T.check('shader programs do not grow', z.programs <= w.programs + 1, `${w.programs} -> ${z.programs}`);

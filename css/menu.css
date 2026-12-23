@@ -1490,7 +1490,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .dsh.d0 i.on { background: #ffd23f; } .dsh.d1 i.on { background: #ffad5c; } .dsh.d2 i.on { background: #ff7a1a; } .dsh.d3 i.on { background: #ff3b3b; }
 .dsh.m i { background: rgba(255, 255, 255, .26); } .dsh.m i.on { background: #45e07a; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-@media (max-width: 380px) { .trow .flag img, .trow .flag .nf { width: 50px; height: 34px; } .trow .flag { padding: 0 6px 0 2px; } .trow :is(.best, .rate, .dif, .md) b.tm, .trow :is(.dif, .md) b { font-size: 13.5px; } .trow :is(.best, .rate) small { font-size: 10.5px; } .dsh i { width: 7px; } }
+@media (max-width: 429px) { .trow :is(.best, .rate, .dif, .md) b.tm, .trow :is(.dif, .md) b { font-size: 13.5px; } }   /* (Medium between the cells' dividers, 65 % as big; the user, 23. 12. 2026: from 381 to 429 px it ran onto them) */
+@media (max-width: 380px) { .trow .flag img, .trow .flag .nf { width: 50px; height: 34px; } .trow .flag { padding: 0 6px 0 2px; } .trow :is(.best, .rate) small { font-size: 10.5px; } .dsh i { width: 7px; } }
 @media (orientation: landscape) {
   #s-track .trow .flag img, #s-track .trow .flag .nf { width: max(40px, calc(60 * var(--u))); height: max(27px, calc(40 * var(--u))); max-width: none; }
   #s-track .trow :is(.best, .rate, .dif, .md) b.tm, #s-track .trow :is(.dif, .md) b { font-size: max(10px, calc(14.5 * var(--u))); }

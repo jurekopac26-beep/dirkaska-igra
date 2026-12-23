@@ -94,7 +94,8 @@
     const ex = ctx.excluded || (() => false), look = ctx.out.ujarras && ctx.out.ujarras.lookout;
     const bad = (x, z) => ex(x, z) || (!!look && Math.hypot(x - look.x, z - look.z) < 16);
     const wet = API.vrWater ? (x, z) => { const q = API.vrWater(x, z); return q && q.e > -4; } : () => false;
-    const sw = 0.6, rY = (x, z) => { const q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, o = Math.abs(q.lat), y = T.hy[q.i];
+    const RQ = {};
+    const sw = 0.6, rY = (x, z) => { const q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, o = Math.abs(q.lat), y = T._hyAt ? T._hyAt(T.queryLook(x, z, q.i, RQ).s) : T.hy[q.i];   // (the road's height at that very place: the nearest sample's is up to 0.24 m off on this climb, the streaks floated or lay under the asphalt)
       return o < w ? y + 0.02 : o < w + sw ? y + 0.012 - 0.032 * (o - w) / sw : Math.max(gT(x, z), y - 0.02); };
     const m = { root: ctx.root, matV: ctx.out.matV }, E = { near, gT, rY, lc: API.vrLC, bad, wet, slope: API.vrSlope };
     ctx.out.robBt75 = edge(m, E, 75101, { step: 3.5, seg: 3, rim: 0.5, grit: 0.6, sh: 0.7, worn: UJ.worn, stone: UJ.stone });

@@ -1,4 +1,4 @@
-// Ujarrás: js/world-ujarras-zeleznica.js (the old railway's level crossing, the cemetery, Calle El Rincón) lies where OpenStreetMap has it on
+// Ujarrás: js/world-ujarras-zeleznica.js (the old railway's level crossing, the cemetery) lies where OpenStreetMap has it on
 // the track, and its answers (World.ujarrasPrehod.moznost) keep the ground free only for what they draw. No browser: the file on a stub World.
 //   node tests/ujarras-zeleznica.test.js
 'use strict';
@@ -16,7 +16,7 @@ const load = (search) => {
 const A = load(''), B = load('?prehod=2'), D = load('?prehod=3');
 check('options: 1 by default, 2 and 3 from the address; the world of the track is wrapped', A.W.ujarrasPrehod.moznost === 1 && B.W.ujarrasPrehod.moznost === 2 && D.W.ujarrasPrehod.moznost === 3
   && typeof A.W.ext.ujarras === 'function' && A.W.ext.ujarras !== A.inner);
-check('kept free: the most with the cemetery, less with the crossing alone, the street always', A.P.length > B.P.length && B.P.length > D.P.length && D.P.length > 20, `${A.P.length} > ${B.P.length} > ${D.P.length} points`);
+check('kept free: the most with the cemetery, less with the crossing alone, nothing with neither', A.P.length > B.P.length && B.P.length > 0 && D.P.length === 0, `${A.P.length} > ${B.P.length} > ${D.P.length} points`);
 // what option 2 adds to option 3 is the railway: once across the road, away from it on both sides
 const rail = B.P.slice(D.P.length).map(p => { const n = near(p[0], p[1]); return { d: n.d, s: (n.i - T.startIdx) / (T.finishIdx - T.startIdx) * T.raceLen, side: Math.sign((p[0] - T.px[n.i]) * T.nx[n.i] + (p[1] - T.pz[n.i]) * T.nz[n.i]) }; });
 const c = rail.reduce((a, r) => r.d < a.d ? r : a);
