@@ -65,16 +65,31 @@ module.exports = {
     'ffec15c1ff9b51058930aa775eb75cf03c63ad9e06e1bd9eb070a190a7f9104a',
   ] },
   // Pregled sprememb pull requesta (tools/pravni-pregled.js, posel »Pravna vsebina«): dodane vrstice diffa se primerjajo s skupinami
-  // znamke, podjetja in prireditve, Z VELIKIMI IN MALIMI ČRKAMI kot zgoraj (»ford« = brod, »man_made« ni tovornjak); osebe se
+  // znamke, podjetja in prireditve. Nedvoumna znamka ali podjetje je zadetek v kakršnih koli črkah, z naglasi, sklanjano in s podčrtajem
+  // (»ferrari«, »Ferrarijem«, »moj_ferrari«); izrazi iz natanko in prireditve samo Z VELIKIMI IN MALIMI ČRKAMI kot zgoraj (»ford« = brod,
+  // »man_made« ni tovornjak); navadne besede na začetku stavka so samo opozorilo (»Seat height«); osebe se
   // primerjajo z zgoščenim seznamom (n-grami z veliko začetnico). To ni skupina imen.
   fold, besede, zgosti, ngrami,
   izjemeSprememb: {
     // izrazi, ki se v spremembah ne preverjajo (F1 so oznake prometnih znakov in imena spremenljivk)
     izrazi: list('F1'),
+    // izrazi, ki so tudi navadna beseda, kraj, enota ali del imen v kodi in orodjih (»ford«, »jeep road«, »google-services«): zadetek samo
+    // zapisani kot v seznamu (enobesedna znamka tudi samo z velikimi črkami)
+    natanko: list('Honda|Jeep|KFC|Tesla|Ford|Seat|Smart|Jaguar|Lotus|Kia|Mustang|Corvette|Defender|Caterpillar|Hummer|Tatra|Lada|Yugo|Dodge|Genesis|Mack|MAN|DAF|Robinson|' +
+      'Continental|Shell|Mobil|Gulf|Martini|Google|Apple|Microsoft|Amazon|Facebook|Netflix|Youtube|Twitter|Instagram|Tiktok|Sony|Nintendo|Playstation|Xbox|Steam|' +
+      'Spotify|Disney|Hertz|Fairmont|Hilton|Ritz|Spar|Mercator|Hofer|Subway|Ebay'),
+    // od teh z veliko začetnico tudi sklanjani (»Fordom«, »Seatov«); drugi ne (»Tatre« so gore, »Mobile« in »Spare« angleški besedi)
+    sklanjani: list('Honda|Tesla|Ford|Seat|Smart|Jaguar|Lotus|Kia|Mustang|Corvette|Hummer|Yugo|Dodge|Jeep|Shell'),
+    // navadne angleške besede: na začetku stavka ali niza, kadar sledi mala začetnica ali konec (»Seat height«, »Smart choice«), so samo
+    // opozorilo; sredi stavka, pred drugo besedo z veliko začetnico in kot vrednost ključa name, brand … ostanejo napaka
+    navadne: list('Seat|Smart|Shell|Steam|Dodge|Defender|Subway|Continental'),
+    // »Seat« ob teh besedah z veliko začetnico je sedež (»Front Seat«, »Seat Belt«)
+    obSedezu: list('Front|Rear|Back|Driver|Drivers|Passenger|Child|Bucket|Racing|Height|Belt|Belts|Cushion|Cover|Rail|Rails|Position|Frame'),
     // dovoljene zveze: pravila, ki prepovedujejo vir (Google Maps, »nikoli Google«), obvezne navedbe licenc in virov podatkov (Copernicus DEM: © Airbus, tudi
     // na koncu prelomljene vrstice), časopis kot vir raziskave vremena, zemljepisna imena (zalivi, razvodje)
     zveze: list('nikoli Google|brez Google|brez virov Google|never Google|Google Maps|Google Earth|Google Play|Google Open Buildings|Street View|Microsoft ML Buildings|Microsoft building footprints|' +
-      "Microsoft's|Airbus Defence and Space|© Airbus|DLR/Airbus|Web Mercator|Gulf Times|Gulf of|the Gulf|Persian Gulf|Arabian Gulf|Continental Divide"),
+      "Microsoft's|Airbus Defence and Space|© Airbus|DLR/Airbus|Web Mercator|Gulf Times|Gulf of|the Gulf|Persian Gulf|Arabian Gulf|Continental Divide|" +
+      "Río Hondo|Rio Hondo"),
     // osebe (zgoščene vrednosti s seznama osebe), ki so v teh poteh zemljepisno ime: [zgoščena vrednost, pot]
     osebe: [
       ['d4bcc50a3a1d419185fca94e10e86e192c56844ceb8a10d80b7b4c02d650d49d', /ouninpohja/],   // križišče na progi Ouninpohja (Finska)

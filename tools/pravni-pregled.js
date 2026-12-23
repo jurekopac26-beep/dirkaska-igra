@@ -4,7 +4,9 @@
 //     »Co-Authored-By: Claude <noreply@anthropic.com>«, drugega Co-Authored-By ni. Vse to je OPOZORILO, ne napaka (odločitev 22. 12.,
 //     kot tools/ci-zascite.js): starih commitov ne prepisujemo, v squash gre samo naslov pull requesta;
 //  2. dodane vrstice diffa: brez znamk avtov, podjetij in sponzorjev ter prireditev s seznama tests/lib/prepovedana-imena.js (skupine
-//     znamke, podjetja, prireditve; z velikimi in malimi črkami kot v seznamu; izjeme v izjemeSprememb). Šteje samo, kar sprememba doda:
+//     znamke, podjetja, prireditve; nedvoumne znamke in podjetja v kakršnih koli črkah, sklanjane in s podčrtajem, drugo z velikimi in
+//     malimi črkami kot v seznamu; navadna beseda na začetku stavka, »Seat height«, je OPOZORILO; izjeme v izjemeSprememb) in brez
+//     polnih emailov (tudi v testih in pravilih; dovoljeni noreply@anthropic.com in zgledi example.com). Šteje samo, kar sprememba doda:
 //     izraz, ki ga datoteka v odstranjenih vrsticah izgubi vsaj tolikokrat, kot ga v dodanih dobi (popravek vrstice), ni napaka;
 //  3. osebe: dodane vrstice diffa tudi brez imen resničnih oseb s seznama osebe, ki je samo zgoščen (sha256 n-gramov 1–3 besed z
 //     veliko začetnico, pravilo v tests/lib/prepovedana-imena.js); sporočilo imena ne izpiše (samo datoteka, vrstica, začetek zgoščene
@@ -30,18 +32,64 @@ const DOVOLJEN_EMAIL = 'noreply@anthropic.com';
 const MODEL = /(?<![a-z0-9])(claude-)?(opus|sonnet|haiku|fable)([-. ]?\d+(\.\d+)*)?(?![a-z0-9])/gi;
 const imeModela = (s) => { for (const m of s.matchAll(MODEL)) if (m[1] || m[3] || /^\p{Lu}/u.test(m[2])) return m[0]; return null; };
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
+// email v datoteki: domena se konča s črkami (»paket@1.2.3« ni email) in ne s končnico datoteke (»ikona@2x.png«); dovoljeni so podpis,
+// očitni zgledi (example.com, .example, .invalid, .test: RFC 2606) in naslov SSH git@github.com; knjižnice v js/vendor nosijo svojo licenco
+const EMAIL_DAT = /[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}(?![\w-])/gi;
+const KONCNICE = /\.(png|jpe?g|webp|gif|svg|ico|m?js|cjs|ts|json|css|html?|md|txt|map|py|sh|ya?ml|glb|webm|mp[34]|ogg|zip|t?gz)$/i;
+const ZGLED = /[@.](example\.(com|org|net)|example|invalid|test|localhost)$/i;
+const emaili = (s, pot = '') => /^js\/vendor\//.test(pot) ? [] : (s.match(EMAIL_DAT) || []).map(e => e.toLowerCase())
+  .filter(e => e !== DOVOLJEN_EMAIL && e !== 'git@github.com' && !ZGLED.test(e) && !KONCNICE.test(e));
+const skrij = (e) => e.replace(/^(.).*@/, '$1…@');
 const SKUPINE = ['znamke', 'podjetja', 'prireditve'];
 const IZJ = W.izjemeSprememb;
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// izraz kot cela beseda (črke vseh pisav), ne del imena v kodi: pred njim ni . _ $ ` in za njim ni _ ( ali .črka (MAN.t, `MAN`, Ford_x)
-const IZRAZI = [];
-for (const g of SKUPINE) for (const w of W[g]) if (!IZJ.izrazi.includes(w))
-  IZRAZI.push({ g, w, re: new RegExp('(?<![\\p{L}\\p{N}._$`])' + esc(w).replace(/\s+/g, '\\s+') + '(?![\\p{L}\\p{N}_(]|\\.\\p{L})', 'gu') });
+// slovenske končnice besede (pregled ni jezikoslovec: raje oblika preveč); ozko: brez -e, -i in -s, ki so pri navadnih besedah tuja beseda
+function oblike(w, ozko = false) {
+  const J = ['ja', 'ju', 'jem', 'jev', 'jema', 'jeva', 'jevo', 'jeve', 'jevi', 'jevega', 'jevem', 'jevim', 'jevih'].concat(ozko ? [] : ['ji', 'je', 'jih', 'ji', 's']);
+  const C = ['a', 'u', 'om', 'em', 'ov', 'ev', 'oma', 'ema', 'ih', 'ova', 'ovo', 'ove', 'ovi', 'ovega', 'ovem', 'ovim', 'ovih', 'eva', 'evo', 'eve', 'evi'].concat(ozko ? [] : ['e', 'i', 's']);
+  const A = ['e', 'i', 'o', 'ah', 'am', 'ama', 'ami', 'in', 'ina', 'ino', 'ine', 'inega', 'inem', 'inim'], brez = w.slice(0, -1), z = w.slice(-1).toLowerCase();
+  const s = (k, t) => t.map(x => k + x);
+  if (z === 'a') return [w, ...s(brez, A)];
+  if (z === 'e' || z === 'o') return [w, ...s(w, J), ...s(brez, C.filter(x => x !== 'e' && x !== 's'))];
+  if (/[iuy]/.test(z)) return [w, ...s(w, J)];
+  return [w, ...s(w, C), ...(/\p{Lu}$/u.test(w) ? s(w, J) : [])];
+}
+// 1. izraz, zapisan kot v seznamu (izjemeSprememb.natanko in prireditve), cela beseda (črke vseh pisav), ne del imena v kodi: pred njim ni
+//    . _ $ ` in za njim ni _ ( ali .črka (MAN.t, `MAN`, Ford_x)
+// 2. nedvoumna znamka ali podjetje (vse drugo): v besedilu brez naglasov in velikih črk katera koli oblika, meja je vsak znak, ki ni črka
+//    (ferrari_x, »ferrari-rdeča«); kratice do 4 črk tudi ne ob števki, + ali / (naključje v zapisu base64)
+const IZRAZI = [], NATANKO = new Set(IZJ.natanko), NAVADNE = new Set(IZJ.navadne), OBLIKE = new Map();
+for (const g of SKUPINE) for (const w of W[g]) if (!IZJ.izrazi.includes(w)) {
+  if (g !== 'prireditve' && !NATANKO.has(w)) { for (const o of oblike(w)) { const k = W.fold(o).replace(/[\s-]+/g, ' '); if (!OBLIKE.has(k)) OBLIKE.set(k, { g, w }); } continue; }
+  const obl = IZJ.sklanjani.includes(w) ? oblike(w, true).filter(o => o !== 'Hondo') : [w];   // (Río Hondo je kraj, tudi čez prelom vrstice)
+  if (g === 'znamke' && !NAVADNE.has(w) && !w.includes(' ')) obl.push(w.toUpperCase());
+  IZRAZI.push({ g, w, re: new RegExp('(?<![\\p{L}\\p{N}._$`])(?:' + obl.map(o => esc(o).replace(/\s+/g, '\\s+')).join('|') + ')(?![\\p{L}\\p{N}_(]|\\.\\p{L})', 'gu') });
+}
+const izbira = (f) => [...OBLIKE.keys()].filter(f).sort((a, b) => b.length - a.length).map(k => esc(k).replace(/ /g, '[\\s_-]+')).join('|');
+const NEDVOUMNI = [new RegExp('(?<!\\p{L})(?:' + izbira(k => k.length > 4) + ')(?!\\p{L})', 'gu'), new RegExp('(?<![\\p{L}\\p{N}+/=])(?:' + izbira(k => k.length <= 4) + ')(?![\\p{L}\\p{N}+/=])', 'gu')];
 const ZVEZE = IZJ.zveze.map(z => new RegExp(esc(z).replace(/\s+/g, '\\s+'), 'gi'));
-// vrstica brez naslovov URL in dovoljenih zvez (te izraze smejo vsebovati)
-const ocisti = (s) => { s = s.replace(/\b(https?|ftp):\/\/\S+|\bwww\.\S+/gi, ' '); for (const z of ZVEZE) s = s.replace(z, ' '); return s; };
-const zadetki = (vrstica) => { const s = ocisti(vrstica), out = []; for (const x of IZRAZI) { x.re.lastIndex = 0; const n = (s.match(x.re) || []).length; if (n) out.push([x, n]); } return out; };
+// vrstica brez naslovov URL (tudi brez https://), dolgih nizov base64 in dovoljenih zvez (te izraze smejo vsebovati)
+const ocisti = (s) => { s = s.replace(/\b(https?|ftp):\/\/\S+|\bwww\.\S+|\b(?:[\w-]+\.)+(?:com|org|net|gov|edu|de|si)\b(?:\/\S*)?|[A-Za-z0-9+/]{80,}={0,2}/gi, ' ');
+  for (const z of ZVEZE) s = s.replace(z, ' '); return s; };
+// navadna beseda (»Seat height«, »'Smart choice'«, »Front Seat«) in ne znamka: glej izjemeSprememb.navadne
+const OB_SEDEZU = IZJ.obSedezu.join('|'), PRED_SEDEZEM = new RegExp(`(?:^|[^\\p{L}])(?:${OB_SEDEZU})(?:['’]s)?\\s+$`, 'u'), ZA_SEDEZEM = new RegExp(`^\\s+(?:${OB_SEDEZU})(?!\\p{L})`, 'u');
+function navadna(w, s, od, do_) {
+  if (!NAVADNE.has(w) || s.slice(od, do_) !== w) return false;
+  const pred = s.slice(0, od), za = s.slice(do_);
+  if (/(?:^|[^\p{L}])(?:name|ime|brand|make|znamka|model)["']?\s*[:=]\s*["'`]$/iu.test(pred)) return false;
+  if (w === 'Seat' && (PRED_SEDEZEM.test(pred) || ZA_SEDEZEM.test(za))) return true;
+  return /(?:^|[.!?:;"'`»«„“”(\[{*#/>|–—]|(?:^|\s)-)\s*$/u.test(pred) && /^(?:\s+\p{Ll}|\s+\d{1,2}(?!\d)|\s*(?:$|["'`»«“”.,;:!?)\]]))/u.test(za);
+}
+// zadetki vrstice: [izraz { g, w }, število, ali je tu navadna beseda (samo opozorilo)]
+function zadetki(vrstica) {
+  const s = ocisti(vrstica), out = [];
+  for (const x of IZRAZI) { let n = 0, nav = 0; for (const m of s.matchAll(x.re)) if (navadna(x.w, s, m.index, m.index + m[0].length)) nav++; else n++;
+    if (n) out.push([x, n, false]); if (nav) out.push([x, nav, true]); }
+  const f = W.fold(s), st = new Map();
+  for (const re of NEDVOUMNI) for (const m of f.matchAll(re)) { const x = OBLIKE.get(m[0].replace(/[\s_-]+/g, ' ')); if (!st.has(x.w)) st.set(x.w, [x, 0, false]); st.get(x.w)[1]++; }
+  return [...out, ...st.values()];
+}
 const izpuscena = (f) => IZJ.poti.some(re => re.test(f));
 // osebe: zgoščeni n-grami z veliko začetnico, ki so na seznamu (brez izjem za to pot); ključ je zgoščena vrednost
 const OSEBE = new Set(W.osebe.sha256);
@@ -86,7 +134,7 @@ function preveriCommit(c) {
   const vrstice = msg.split('\n');
   for (const v of vrstice) { const m = imeModela(v); if (m) { opozorila.push(`${kje}: ime modela »${m}« v vrstici »${v.trim().slice(0, 80)}«. Sporočila commitov so brez imen modelov. ${popravi}`); break; } }
   for (const e of new Set(msg.match(EMAIL) || [])) if (e.toLowerCase() !== DOVOLJEN_EMAIL)
-    opozorila.push(`${kje}: email »${e.replace(/^(.).*@/, '$1…@')}« v sporočilu. Edini dovoljeni email je ${DOVOLJEN_EMAIL} (v podpisu). ${popravi}`);
+    opozorila.push(`${kje}: email »${skrij(e)}« v sporočilu. Edini dovoljeni email je ${DOVOLJEN_EMAIL} (v podpisu). ${popravi}`);
   // (ključ podpisa brez razlike med velikimi in malimi črkami, kot pri git: GitHub ga ob stiskanju zapiše kot »Co-authored-by«)
   const coa = vrstice.filter(v => /^\s*co-authored-by\s*:/i.test(v)).map(v => v.trim().replace(/^co-authored-by\s*:\s*/i, 'Co-Authored-By: '));
   for (const v of coa) if (v !== PODPIS && !imeModela(v)) opozorila.push(`${kje}: podpis »${v.slice(0, 80)}« ni dovoljen; edini je »${PODPIS}«. ${popravi}`);
@@ -134,11 +182,20 @@ function razcleni(diff) {
 }
 function preveriDatoteko(d) {
   const napake = [];
-  if (d.binarna || izpuscena(d.pot)) return napake;
-  const dodano = new Map(), odstranjeno = new Map();
-  for (const l of d.odstranjene) for (const [x, n] of zadetki(l)) odstranjeno.set(x.w, (odstranjeno.get(x.w) || 0) + n);
+  if (d.binarna) return napake;
+  // emaili: v vseh datotekah, tudi v testih in pravilih; naslov, ki ga je datoteka že imela, ni napaka
+  const emOd = new Map(), emDo = new Map();
+  for (const l of d.odstranjene) for (const e of emaili(l, d.pot)) emOd.set(e, (emOd.get(e) || 0) + 1);
+  for (const [st, l] of d.dodane) for (const e of emaili(l, d.pot)) { if (!emDo.has(e)) emDo.set(e, []); emDo.get(e).push(st); }
+  for (const [e, vr] of emDo) if (vr.length > (emOd.get(e) || 0)) for (const st of [...new Set(vr)].slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
+    `${d.pot}:${st}: poln email »${skrij(e)}«. Emailov ne pišemo v repozitorij (CLAUDE.md, »Tabla in račun«). Popravi: odstrani ga ali napiši ime računa; ` +
+    `za zgled uporabi domeno example.com. Dovoljen je samo ${DOVOLJEN_EMAIL}.` });
+  if (izpuscena(d.pot)) return napake;
+  // (ključ: izraz in ali je navadna beseda, da popravek »Seat height« v »avto Seat« ostane napaka)
+  const dodano = new Map(), odstranjeno = new Map(), kljuc = (x, nav) => x.w + (nav ? '~' : '');
+  for (const l of d.odstranjene) for (const [x, n, nav] of zadetki(l)) odstranjeno.set(kljuc(x, nav), (odstranjeno.get(kljuc(x, nav)) || 0) + n);
   const kje = new Map();
-  for (const [st, l] of d.dodane) for (const [x, n] of zadetki(l)) { dodano.set(x.w, (dodano.get(x.w) || 0) + n); if (!kje.has(x.w)) kje.set(x.w, []); kje.get(x.w).push([st, l, x.g]); }
+  for (const [st, l] of d.dodane) for (const [x, n, nav] of zadetki(l)) { const k = kljuc(x, nav); dodano.set(k, (dodano.get(k) || 0) + n); if (!kje.has(k)) kje.set(k, []); kje.get(k).push([st, l, x, nav]); }
   const osOd = new Map(), osDo = new Map(), kraj = new Map();   // (kraj: vrstice, kjer je zadetek zapisan kot kraj)
   for (const l of d.odstranjene) for (const h of zadetkiOseb(l, d.pot)) osOd.set(h, (osOd.get(h) || 0) + 1);
   for (const [st, l] of d.dodane) for (const [h, k] of osebeVrstice(l, d.pot)) { if (!osDo.has(h)) { osDo.set(h, []); kraj.set(h, new Set()); } osDo.get(h).push(st); if (k) kraj.get(h).add(st); }
@@ -153,10 +210,13 @@ function preveriDatoteko(d) {
       `imen resničnih oseb. Popravi: preimenuj (npr. opisno ime ovinka, »izmišljen voznik«); če je to v tej datoteki res zemljepisno ime, ` +
       `dodaj [zgoščena vrednost, pot] v izjemeSprememb.osebe v tests/lib/prepovedana-imena.js.` });
   }
-  for (const [w, n] of dodano) {
-    if (n <= (odstranjeno.get(w) || 0)) continue;
-    for (const [st, l, g] of kje.get(w).slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
-      `${d.pot}:${st}: prepovedan izraz »${w}« (${g}) v »${l.trim().slice(0, 90)}«. CLAUDE.md, »Pravna varnost«: samo zemljepisna imena, brez znamk, ` +
+  // (izpis vrstice brez emailov: dnevnik posla je javen)
+  const izpis = (l) => l.trim().replace(EMAIL_DAT, skrij).slice(0, 90);
+  for (const [k, n] of dodano) {
+    if (n <= (odstranjeno.get(k) || 0)) continue;
+    for (const [st, l, { w, g }, nav] of kje.get(k).slice(0, 5)) napake.push(nav ? { opozorilo: true, pot: d.pot, vrstica: st, sporocilo:
+      `${d.pot}:${st}: »${w}« v »${izpis(l)}« je tu verjetno navadna beseda; če je mišljena znamka ali podjetje, preimenuj v opisno ime.` } : { pot: d.pot, vrstica: st, sporocilo:
+      `${d.pot}:${st}: prepovedan izraz »${w}« (${g}) v »${izpis(l)}«. CLAUDE.md, »Pravna varnost«: samo zemljepisna imena, brez znamk, ` +
       `podjetij, sponzorjev in prireditev. Popravi: preimenuj v opisno ime (npr. »tovarniški avto«, »gorska dirka«); če je to res zemljepisno ime ` +
       `ali obvezna navedba licence, dodaj zvezo v izjemeSprememb v tests/lib/prepovedana-imena.js.` });
   }
@@ -204,4 +264,4 @@ if (require.main === module) {
     [...r.napake.map(n => '- **napaka** ' + n.sporocilo), ...r.opozorila.map(o => '- opozorilo ' + o.sporocilo)].join('\n') + '\n');
   process.exit(r.napake.length ? 1 : 0);
 }
-module.exports = { zadetkiOseb, osebeVrstice, imeModela, preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, pregled, PODPIS };
+module.exports = { zadetkiOseb, osebeVrstice, imeModela, preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, emaili, pregled, PODPIS };

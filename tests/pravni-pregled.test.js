@@ -32,7 +32,7 @@ check('zvočni zapis opus in angleške besede z malo začetnico niso ime modela'
 check('besede, ki imena modela samo vsebujejo (fabled, haikus, opuscule), niso opozorilo', c(dober.replace('Opis spremembe.', 'A fabled road, haikus, opuscule.')).length === 0);
 const zEmailom = c(dober.replace('Opis spremembe.', 'Poročal ana.primer@example.com.'));
 check('poln email: opozorilo, v njem skrit', zEmailom.some(e => /email »a…@example\.com«/.test(e)) && !zEmailom.join('').includes('ana.primer@'), zEmailom.join(' | '));
-check('drug soavtor: opozorilo', c(dober + '\nCo-Authored-By: Nekdo <x@users.noreply.github.com>').some(e => /ni dovoljen|email/.test(e)));
+check('drug soavtor: opozorilo', c(dober + '\nCo-Authored-By: Nekdo <x@example.com>').some(e => /ni dovoljen|email/.test(e)));
 check('brez podpisa: opozorilo', c('Popravek\n\n' + SEJA).some(e => /manjka podpis/.test(e)));
 check('združitev in bot brez podpisa: brez opozoril', c('Merge remote-tracking branch origin/main', { starsi: 2 }).length === 0 &&
   c('golden: osvežitev (Actions)', { avtor: 'github-actions[bot]', login: 'github-actions[bot]' }).length === 0);
@@ -90,6 +90,31 @@ check('binarna datoteka se ne preverja', nap('diff --git a/a.webp b/a.webp\nBina
 { const d = T.razcleni(diff('docs/x.md', '@@ -0,0 +1 @@\n+++ /dev/null\n') + diff('docs/y.md', '@@ -0,0 +1 @@\n+Ferrari\n') + 'diff --git a/z.md b/z.md\n--- a/z.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Ferrari\n');
   check('glava naslednje datoteke se spet upošteva, izbrisana datoteka izpade', d.map(x => x.pot).join() === 'docs/x.md,docs/y.md', JSON.stringify(d)); }
 check('patch z vrsticami konteksta šteje vrstice prav', (nap(diff('docs/y.md', '@@ -1,2 +1,3 @@\n a\n b\n+Porsche\n'))[0] || {}).vrstica === 3);
+
+// ---------- velikost črk, sklanjanje, podčrtaj ----------
+for (const [s, w] of [['avto kot ferrari', 'Ferrari'], ['FERRARI', 'Ferrari'], ['s Ferrarijem', 'Ferrari'], ['moj_ferrari_x', 'Ferrari'], ['Ferrari_rdec', 'Ferrari'], ['ferrari-rdeča', 'Ferrari'],
+  ['s porschejem', 'Porsche'], ['Toyote in toyoto', 'Toyota'], ['v BMW-ju', 'BMW'], ['bmwja', 'BMW'], ['red_bull', 'Red Bull'], ['aston-martin', 'Aston Martin'], ['s Fordom', 'Ford'], ['avto FORD', 'Ford']])
+  check(`»${s}«: zadetek ${w}`, z(s).includes(w), z(s).join());
+for (const s of ['audio, Audio, AUDIO', 'mobile, Mobile, Spare', 'jeep road, two jeeps', 'google-services.json', 'const kfc = 1', 'SEAT_H = 1', 'Río Hondo', 'Rio', 'apples, steamed, shells', 'gore Tatre', 'fiatal'])
+  check(`»${s}« ni zadetek`, z(s).length === 0, z(s).join());
+check('naključje v zapisu base64 ni zadetek', z('"' + 'Ab3+BMW/kTm9'.repeat(12) + '"').length === 0 && z('x+BMW/y').length === 0, z('x+BMW/y').join());
+
+// ---------- navadne besede na začetku stavka: samo opozorilo ----------
+const vse = (telo, pot = 'js/a.js') => T.razcleni(diff(pot, telo)).flatMap(d => T.preveriDatoteko(d));
+for (const s of ['Seat height is 1.2 m', '// Smart choice of line', 'Shell script', "say: 'Steam rises'", 'the Front Seat', 'Vir. Seat 2 je prazen']) {
+  const r = vse('@@ -0,0 +1 @@\n+' + s + '\n'); check(`»${s}«: opozorilo, ne napaka`, r.length === 1 && r[0].opozorilo === true, JSON.stringify(r)); }
+for (const s of ['avto Seat iz leta 1990', 'Seat Ibiza', "name: 'Seat'", "{ brand: 'Smart' }", 'Sponzor Shell ob progi', 's Seatom']) {
+  const r = vse('@@ -0,0 +1 @@\n+' + s + '\n'); check(`»${s}«: napaka`, r.length === 1 && !r[0].opozorilo, JSON.stringify(r)); }
+check('navadna beseda, popravljena v znamko, je napaka', vse('@@ -1 +1 @@\n-Seat height\n+avto Seat\n').some(x => !x.opozorilo));
+
+// ---------- emaili v datotekah ----------
+const AFNA = '@', NASLOV = 'ana.primer' + AFNA + 'posta.si';   // sestavljen, da pregled te datoteke ne javi
+for (const pot of ['js/a.js', 'README.md', 'tests/x.test.js', 'CLAUDE.md']) { const r = nap(diff(pot, `@@ -0,0 +4 @@\n+Piši na ${NASLOV}.\n`));
+  check(`poln email v ${pot}: napaka z vrstico, naslov skrit`, r.length === 1 && r[0].vrstica === 4 && /email »a…@posta\.si«/.test(r[0].sporocilo) && !r[0].sporocilo.includes(NASLOV), JSON.stringify(r)); }
+check('email ob prepovedanem izrazu je skrit tudi v izpisu vrstice', !JSON.stringify(vse(`@@ -0,0 +1 @@\n+Ferrari ${NASLOV}\n`)).includes(NASLOV));
+check('dovoljeni emaili in podobni zapisi', T.emaili(['noreply@anthropic.com', 'ana@example.com', 'ana@posta.example.org', 'x@y.invalid', 'git@github.com:a/b.git', 'three@0.160.0', 'ikona@2x.png', 'user@host', '@media', 'a @ b.si'].join(' ')).length === 0);
+check('skoraj dovoljen naslov ni dovoljen', T.emaili(['noreply#anthropic.com.si', 'ana#mojexample.com', 'x.noreply#anthropic.com'].map(x => x.replace('#', AFNA)).join(' ')).length === 3);
+check('premaknjena vrstica z emailom ni napaka, dodatna je', nap(diff('js/a.js', `@@ -1 +1 @@\n-a ${NASLOV}\n+b ${NASLOV}\n`)).length === 0 && nap(diff('js/a.js', `@@ -1 +1,2 @@\n-a ${NASLOV}\n+b ${NASLOV}\n+c ${NASLOV}\n`)).length > 0);
 
 // ---------- osebe v README »Zasluge«: opozorilo ----------
 const readme = '# Igra\n\n## Zasluge\n\n- vir A\n- Pisava © The Roboto Project Authors\n- Fotografija © Ana Primer\n- Senčilo © Primer Graphics Devices, Inc.\n\n## Drugo\n';
