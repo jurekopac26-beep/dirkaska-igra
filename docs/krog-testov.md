@@ -70,17 +70,25 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   »Igra v brskalniku« je zelen, ko so zeleni vsi deli kroga, ki je tekel. Uspel kratek krog shrani artefakt `kratek-<odtis>`: krog iste
   kode ga upošteva samo, ko je tudi sam vrste `proge` (krog na `main` po združitvi takega pull requesta odpade); `koda-<odtis>` (celoten
   nabor) velja za vsako vrsto.
-- **Hitri krog** (O-8-8, 8. 12. 2026; posel »Hitri krog (k/8)«): pull request in potisk na `main` vrste `vse` poženeta samo povezane teste spremenjenih
-  datotek (`node tests/run.js --related --quiet --files <datoteke> --shard k/8`), celoten nabor ponoči in ob ročnem zagonu. Od 9. 12. na 4 delih, od 11. 12. na 8 delih (#1738: 4 deli presežejo 30 min;
-  matrika, deli po času testov `SECS`, `fail-fast: false`, `timeout-minutes: 45`); del brez testov konča zelen. »Igra v brskalniku« je zelen, ko so
-  zeleni vsi 8 delov. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj. Posel Koda (korak »Golden v PR«) opozori
+- **Hitri krog** (O-8-8, 8. 12. 2026; posel »Hitri krog (k/n)«): pull request in potisk na `main` vrste `vse` poženeta samo povezane teste spremenjenih
+  datotek (`node tests/run.js --related --quiet --files <datoteke> --shard k/n`), celoten nabor ponoči in ob ročnem zagonu. Od 9. 12. na 4 delih, od 11. 12. na 8 delih (#1738: 4 deli presežejo 30 min;
+  matrika, deli po času testov `SECS`, `fail-fast: false`, `timeout-minutes: 60`); od 22. 12. ima pull request 1–8 delov, kot jih rabi, od 23. 12. pull request in potisk
+  12 delov, kadar je najdaljši od osmih po `SECS` nad 30 min in pri dvanajstih vsaj 5 min krajši (korak »Deli Hitrega kroga«); del brez testov konča zelen. »Igra v brskalniku« je zelen, ko so
+  zeleni vsi deli. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj (vhod `proge` mora našteti vse spremenjene proge, sicer se ustavi: `tools/golden-seznam.js`). Posel Koda (korak »Golden v PR«) opozori
   (`::warning::` in povzetek), če pull request spreminja `tests/golden/`; golden v PR ne gre (`docs/varcevanje.md`, točka 5).
+- **Golden po delih** (22. 12. 2026, uporabnik): ena osvežitev se razdeli na do **3** vzporedne dele po progah (`golden-deli.yml`, `tools/golden-deli.js`;
+  do 2 progi in kratki seznami manj), združitev preveri vnose in naredi en commit. `trki.json` ni po progah: pri vseh progah (ali s »trki« v vhodu `proge`) ga zapiše natanko en del. Zakaj 3: GitHub nam hkrati izvaja **največ 20 poslov** (izmerjeno iz
+  začetkov in koncev 815 poslov 21. in 22. 12. 2026, `gh api repos/…/actions/runs/<id>/jobs`: 20 večkrat doseženih, nikoli več; dneva nista zajeta v
+  celoti). Dve osvežitvi × 3 dele = 6 poslov, testom ostane 14 (Hitri krog jih rabi 8 in nekaj kratkih); s 4 deli bi jih 12. Prej 71–172 min (7 zagonov),
+  po delih ocena ~25–60 min in čakanje na prost stroj (ocena, še ne izmerjeno).
+- **Odmrznitev prek `golden.yml`** (22. 12. 2026, uporabnik: »Vpis prek golden.yml«, Zürich): vhoda `odmrzni` (en id) in `razlog` (odločitev z datumom),
+  samo skupaj in samo na izrecno prošnjo uporabnika za to progo (razlog jo mora imenovati, veja jo mora spreminjati, sicer se zagon ustavi), dodata v isti commit vpis v `tests/golden/testne-proge.json`; združitev se ustavi, če se
+  spremeni katera druga zamrznjena proga. Brez njiju datoteka ostane enaka.
 - **Samo en avto** (22. 12. 2026, uporabnik: pull request enega avta ali ene proge preveri samo ta avto ali to progo): če so spremenjene samo lastne
-  datoteke avtov (`js/cars/<id>.js`) in dokumenti, Hitri krog požene iste povezane teste, `deli`, `fleet` in `browser/garage` pa samo s temi avti
+  datoteke avtov (`js/cars/<id>.js`, z njim njegove slike v `assets/cars/` in testi z njegovim imenom) in dokumenti, Hitri krog požene iste povezane teste, `deli` in `fleet` pa samo s temi avti
   (`AVTI=<id,id>`, `tests/lib/avti.js`; nastavi ga `tests/run.js --related`, tudi lokalno; neznan avto je napaka). `fleet` preveri še vozila, v katerih
-  polju avto dirka; `garage` ob tem izpusti splošne razdelke garaže (kamera, meniji, predali, barvanje, zasloni igre), razen če spremenjeni avto
-  nastopa v njih (`V_GARAZI`): 26 preverb v 47 s namesto 112 v ~10 min. Vse avte in razdelke preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
-  krog (zgoraj).
+  polju avto dirka; `browser/garage` do `garage-5` samo servis, dele in dvigalko teh avtov (celoten potek dela samo za avto, na katerem ta del preverja garažo: `V_GARAZI`); ob spremembi skupne kode garaže teče garaža cela. Vse avte preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
+  krog (zgoraj). Slika ali video v `docs/` (23. 12. 2026) testov ne izbere več po besedah v svojem imenu (`…-meni-…png` je prej pognala teste menija).
 - **Čas kratkega kroga** (meritve 9. 11. 2026 z eno progo, Bâlea, preračunano na stroj srednje hitrosti; `PROGA_SECS`, delež na progo
   iz `SECS` s 43 pravimi progami): z eno progo smoke 526 s (z vsemi progami 1684 s), memory 548 s (3661), perf 111 s (2034), gfx 71 s
   (950), world 39 s (970). Brskalniški testi nove proge (datoteka proge, `index.html`, prevodi, reference, poti) so v 3 delih po ~16–17
@@ -150,9 +158,14 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 
 - **11 delov**: ~56 min, en stroj več na krog; več kot 11 ni boljše (memory ~56 min je meja). Odloči koordinacija.
 - **Več testov hkrati v enem poslu**: en test porabi ~3,2 od 4 jeder (programski WebGL, SwiftShader); hitreje ne bi bilo, nestabilnost bi rasla.
-- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Enako gfx in world (`gfx2`, `world2`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
+- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`, vozni park v treh, `fleet` do `fleet-3`, vsako tretje vozilo, `tests/lib/fleet-deli.js`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
 - **Predpomnilnik Playwrighta**: ~5 s na posel, ne odtehta zapletov.
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja
   z zadnjim uspešnim krogom, ne s prejšnjim commitom.
-- **Zaščite pull requesta** (9. 12. 2026, Matej): posel `Zaščite` v `tests.yml` (`tools/ci-zascite.js`, test `tests/ci-zascite.test.js`; tečejo tudi osnutki) zavrne PR, katerega commit spremeni `tests/golden/**`, pa ga ni napisal `golden.yml` (avtor github-actions[bot], zadeva »golden: osvežitev (Actions)«; O-1-32), in commit s sporočilom z imenom modela (CLAUDE.md). `posnetki.yml` teče samo na PR z oznako `posnetki` (in ročno na veji, primerja z `main`).
+- **Zaščite pull requesta** (9. 12. 2026, Matej; pravilo od 22. 12. 2026, potrdil uporabnik): posel `Zaščite` v `tests.yml` (`tools/ci-zascite.js`, test `tests/ci-zascite.test.js`; na osnutku ne teče) preveri, kar s squashem pride na `main`, ne vsakega starega commita veje.
+  - **Imena modelov**: napaka samo v naslovu in opisu PR; v sporočilih commitov opozorilo. Naslov, popravljen po zagonu, preveri šele nov zagon (potisk ali osnutek in spet »Ready for review«), ne »Re-run«.
+  - **`tests/golden/**`**: glava proti `main` po ključih (`perf.json`, `proge/<id>.json`, `testne-proge.json`; druge datoteke cele). Spremenjena vrednost mora biti zadnja, ki jo je na veji zapisal commit `golden.yml` (avtor github-actions[bot], zadeva »golden: osvežitev (Actions)«; O-1-32), ali z `main`. Ročna vrednost pade tudi v spojitvenem commitu (prej se ti niso šteli); ročna, ki jo je poznejša osvežitev prepisala ali jo je veja vrnila, ne. Dovoljena sta izbris ključev proge, ki jo PR izbriše (`js/tracks/<id>.js`), in preselitev iz stare oblike v `proge/<id>.json` z enakimi vrednostmi (#1848). Edina izjema (uporabnik 23. 12. 2026): zapis dovoljenja in odtis `tests/troisrivieres.test.js` iz #1932, natanko ta vrednost (`IZJEMA` v skripti). Spojitev, ki obdrži starejšo vrednost z `main`, je samo opozorilo.
+  - **Česa ne ustavi** (enako kot prej): kdor lahko potiska, lahko ponaredi avtorja in zadevo commita ali v svojem PR spremeni skripto. Varuje pred pomotami, ne pred namerno prevaro; spremembo `tools/ci-zascite.js` ali posla v `tests.yml` zato pregleda človek ali koordinacija.
+  - `posnetki.yml` teče samo na PR z oznako `posnetki` (in ročno na veji, primerja z `main`).
+- **Sporočilo squasha** (predlog, 22. 12. 2026): vedno **naslov PR in prazno besedilo**. Repozitorij privzeto v besedilo squasha zapiše sporočila vseh commitov, pri PR z enim commitom pa vzame za naslov naslov commita, zato bi stara imena modelov prišla na `main`. Združevanje naj pošlje oboje samo: `gh api -X PUT repos/<lastnik>/<repo>/pulls/<n>/merge -f merge_method=squash -f commit_title="<naslov PR> (#<n>)" -f commit_message=""`. Trajna rešitev, ki velja tudi za `auto_merge` in gumb na strani: nastavitev repozitorija »Default commit message« za squash na »Pull request title« (odloči uporabnik; ni spremenjeno).

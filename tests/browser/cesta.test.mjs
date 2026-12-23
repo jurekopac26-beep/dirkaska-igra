@@ -124,8 +124,8 @@ try {
   // def.postaje, no W.postaja: decision e-obcestje pending, docs/vprasanja.md), and the map has no road beside this one that a car could take
   const tS = await page.evaluate(() => { const W = Render.world, T = window.__game.race.track;
     return { osm: ((T.def.obcestje || {}).stop || []).length, own: (T.def.postaje || []).length, postaja: !!W.postaja, obc: W.stats.side || 0, side: (T.def.stranske || []).length, mouths: (W.cestaRob || []).filter(u => u[2] !== 0).length }; });
-  T.check('Tianmen: OpenStreetMap\'s bus stop drawn once, by the roadside of main (def.obcestje), none of this package; no side roads (the map has none)',
-    tS.osm === 1 && tS.own === 0 && !tS.postaja && tS.obc >= 1 && tS.side === 0 && tS.mouths === 0, JSON.stringify(tS));
+  T.check('Tianmen: OpenStreetMap\'s bus stop drawn once, at this package\'s row (def.postaje replaces the roadside\'s stop: decision e-obcestje, 7. 12. 2026); no side roads (the map has none)',
+    tS.osm === 1 && tS.own === 1 && !tS.postaja && tS.obc >= 1 && tS.side === 0 && tS.mouths === 0, JSON.stringify(tS));
 
   await startTrack(page, 'livorno');
   const liv = await look(page);
@@ -397,6 +397,12 @@ try {
         posts: n, stats: W.stats.stebricki, rows: rows.size, lone, gMin: +gMin.toFixed(2), gMax: +gMax.toFixed(2), bar: +bar.toFixed(2), road: +road.toFixed(2), none, fl: +fl.toFixed(3), sk: +sk.toFixed(3),
         open: !!T.open, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
+    if (id === 'gudauri') {   // (the map's benches, wood and scrub: js/world-gudauri-obcestje.js)
+      const v = await page.evaluate(() => { const L = World.api.PL_LOOK.gudauri, f = (x, z) => [0, 1, 2, 3, 4, 7].map(c => L.vegLC(x, z, c)).join(''), r = Render.world.gudauriRoadside || {};
+        return { wood: f(-800, -600), scrub: f(-960, -2100), above: f(-1250, -2400), out: f(-400, -600), bench: (r.at || {}).bench, stuck: r.stuck }; });
+      T.check('Gudauri: the trees in the map\'s wood, the shrubs in its scrub (the measured trees, the built ground, the rock and the scree kept), the benches on the map\'s points',
+        v.wood === '111347' && v.scrub === '212347' && v.above === '212347' && v.out === '012347' && !!v.bench && v.bench.join() === '0,0' && !v.stuck.includes('bench'), JSON.stringify(v));
+    }
     if (!q.osm) { noRoads(id, q, q.posts); continue; }   // (Gudauri: js/world-gudauri-obcestje.js)
     T.check(`${id}: OpenStreetMap's side roads for the look (a strip through each mouth 3 to 40 m wide, a row of posts across each, 1 to 2.2 m apart, standing on the surface drawn under them or set into it by at most 25 cm, every post behind the barriers of each leg of the road near it or reaching them by at most its radius, at least ${q.open ? '1.5' : '2'} m from the asphalt; no lines of ${q.drzava}'s own: no paint), the track's model as a track built alone has it`,
       q.n >= 1 && q.n >= q.osm * 0.8 && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&
@@ -701,14 +707,13 @@ try {
 
   // the side roads of OpenStreetMap for the look on the tracks of group 762b (docs/realizem/paket-e.md »762b«): Koror and Savusavu (open
   // roads, js/world-prelaz.js) and Quezaltepeque (a circuit, js/world-rbring.js; its rows are tracks of the venue): every row of the track's
-  // data built (as many as js/tracks/ holds today, 1, 0 and 2: the others main's roadside draws, js/world-koror-obcestje.js and
-  // js/world-savusavu-obcestje.js), a strip through an opening at each mouth, a row of orange posts across it
+  // data built (as many as js/tracks/ holds today, 1, 12 and 2), a strip through an opening at each mouth, a row of orange posts across it
   // on the fence line (evenly, two or more, on the surface drawn under it, off the road's asphalt); on the passes the white edge line broken
   // across each mouth (a ray down at the line's place in the mouth's middle meets no paint) and whole beside it (12 m before or after the
   // mouth it meets the paint's material); no paint at a mouth (Palau's and Fiji's rows in CRTE hold the main road's lines only, El Salvador
   // has none); the track's model as a track built alone has it; no errors
-  for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 0], ['quezaltepeque', 'Quezaltepeque', 0, 2],
-    ['rbring', 'Štajerska', 0, 9], ['hiva', 'Hiva', 0.3, 17]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
+  for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 12], ['quezaltepeque', 'Quezaltepeque', 0, 2],
+    ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 17]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
     await startTrack(page, id);
     const sx = await page.evaluate(([id, rob]) => {
       const W = Render.world, T = window.__game.race.track, F = new Core.Track(Core.TRACKS.find(d => d.id === id));
@@ -758,6 +763,13 @@ try {
       sx.posts === sx.np && sx.posts >= sx.n * 2 && sx.posts <= sx.n * 27 && sx.rows === sx.n && sx.lone === 0 && sx.gMin >= 1 && sx.gMax <= 2.2 && sx.none === 0 && sx.off <= 0.03 && sx.road >= 1 &&
       (!rob || (sx.whole === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
+  // the kerbs of the roadside details (js/world-obcestje-c.js) keep out of the side roads' mouths, the wall's opening and the edge line's (cestaRez)
+  await startTrack(page, 'luanda');
+  const kr = await page.evaluate(() => { const T = window.__game.race.track, Z = World.obcestje.zadnje, R = Render.world.cestaRez, q = { rows: 0, open: 0, over: 0 };
+    if (!Z || !R) return null; for (const r of R) for (const v of r) if (v & 2) q.open++;
+    for (let i = 0; i < T.N; i++) Z.dodaj({ I: [], link() {}, row(p) { const sd = (p[1][0] - T.px[i]) * T.nx[i] + (p[1][2] - T.pz[i]) * T.nz[i] > 0 ? 1 : 0; q.rows++; if (R[sd][i] & 3) q.over++; return 0; } }, i, i);
+    return q; });
+  T.check('Luanda: kerbs along the road, none across a side road\'s mouth', !!kr && kr.rows > 3000 && kr.open > 100 && kr.over === 0, JSON.stringify(kr));
   T.check('no errors on the tracks of group 762b', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));

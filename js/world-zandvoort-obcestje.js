@@ -111,6 +111,7 @@
 
     // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; cut where they run inside the barriers;
     // a stretch goes into the tile of the row it ends at (the row before it copied there when the tile changes)
+    const naE = (World.cesta && World.cesta.obStranski && World.cesta.obStranski(A.T)) || (() => false);   // (the side roads of package Realizem E, def.stranske, replace these ways where they lie: e-obcestje, 7. 12. 2026)
     for (const W of WAYS) {
       const [hw, mt, col] = WK[W[0]], U = mt ? 4 : 3, pts = [];
       for (let q = 1; q + 3 < W.length; q += 2) {
@@ -121,7 +122,7 @@
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
         if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, hw + 1.2)) { prev = null; continue; }
+        if (!past(x, z, hw + 1.2) || naE(x, z)) { prev = null; continue; }
         const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
         const nx = -dz / dl, nz = dx / dl, row = [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]);
         const cols = [col, col], uvs = [[-hw / U, along / U], [hw / U, along / U]], rb = rbAt(mt, x, z);
