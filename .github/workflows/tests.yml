@@ -42,8 +42,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): tests/golden/** spremeni samo commit, ki ga napiše golden.yml (O-1-32),
-  # in sporočila commitov pull requesta nimajo imen modelov (CLAUDE.md). Samo commiti PR (osnova..glava); na osnutku ne teče, kot vsi drugi posli
+  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): kar pride s squashem na main. Vrednosti v tests/golden/** zapiše samo
+  # golden.yml (O-1-32), naslov in opis nimata imen modelov (CLAUDE.md); stari commiti veje so samo opozorilo. Na osnutku ne teče, kot vsi drugi posli
   # (odločitev uporabnika 22. 12. 2026: posel osnutka zasede strežnik v vrsti); preveri ob »Ready for review« in ob vsakem potisku po njem.
   zascite:
     name: Zaščite
@@ -55,11 +55,13 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-          filter: blob:none   # (commiti in drevesa; vsebine datotek ne rabi)
+          filter: blob:none   # (commiti in drevesa; vsebine datotek golden, ki jih rabi, prinese skripta)
       - run: node tools/ci-zascite.js "$OSNOVA" "$GLAVA"
         env:
-          OSNOVA: ${{ github.event.pull_request.base.sha }}
+          OSNOVA: origin/${{ github.event.pull_request.base.ref }}   # (main zdaj; base.sha je lahko starejši od main, ki je že spojen v vejo)
           GLAVA: ${{ github.event.pull_request.head.sha }}
+          PR_NASLOV: ${{ github.event.pull_request.title }}   # (besedilo iz pull requesta samo v env, nikoli v ukaz)
+          PR_OPIS: ${{ github.event.pull_request.body }}
 
   # razvrstitev spremembe (vrsta: dokumenti, proge ali vse; ob napaki vse) in prstni odtis kode: ali je ista koda že prestala svoj krog
   # (artefakt iz teka tega repozitorija, ne iz forka; ob napaki pri iskanju tečejo vsi posli njene vrste)

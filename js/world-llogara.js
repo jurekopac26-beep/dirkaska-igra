@@ -232,7 +232,8 @@
           if (excluded(x, z, 1) || caSlope(x, z) > 0.95) continue;
           const hgt = (c === 1 ? 13 + r2 * 9 : 8 + r2 * 8), wid = hgt * (0.55 + r3 * 0.2), ro = RP() * TAU;
           if (excluded(x, z, 2)) continue;   // (a side road's room: left out only after the draw, so the pines past it stay where they were)
-          tp.add(x, G(x, z) - 0.2, z, ro, wid, hgt, [0.88 + r3 * 0.22, 0.92 + r2 * 0.16, 0.9 + r * 0.14]); st.pines++;
+          const tint = [0.88 + r3 * 0.22, 0.92 + r2 * 0.16, 0.9 + r * 0.14]; st.pines++;
+          if (!(LOOK.flag && LOOK.flag(x, z, c, wid, hgt, tint, r3))) tp.add(x, G(x, z) - 0.2, z, ro, wid, hgt, tint);   // (a lone one at the open top: bent by the wind, js/world-llogara-obcestje.js)
         }
       }
       tp.addTo(root, true);
