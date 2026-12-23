@@ -3,7 +3,7 @@
 // banked corners (the banked left after the pits, the banked last corner onto the straight), the road tilted up to the outside of each;
 // the heights (the dunes: the highest after the crest, the lowest by the chicane); the pits on the right of the main straight past the start
 // line; the run-offs (wider than 3 m past the asphalt along most of the lap); the scenery data (terrain, land cover, the ponds in the dune
-// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre walls); the mown verges that are grass to the tyres; a whole AI race in the dry and in the rain.
+// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre walls); the mown verges that are grass to the tyres of the nova physics; a whole AI race in the dry and in the rain.
 //   node tests/zandvoort.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -81,19 +81,20 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
-  // the mown verges (def.mown, five strips no source has as gravel): grass to the tyres (Track.surface 2) from past the kerb to the barrier
-  // on every sample of each, as the stripes drawn there; the gravel flags as they were (the world builders read them); the gravel that OSM
-  // has stays gravel (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
-  const surf = (i, o) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {})), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
-  let notGrass = 0, flagged = 0, seen = 0;
+  // the mown verges (def.mown, five strips no source has as gravel): grass to the tyres of the 'nova' physics (Track.surface(q, true) 2)
+  // from past the kerb to the barrier on every sample of each, as the stripes drawn there; to the 'cs' physics (Track.surface(q)) what the
+  // same track without the field gives at every point (T0: gravel where flagged), as before; the gravel flags as they were (the world builders read them); the gravel
+  // that OSM has stays gravel in both (the left at 3485-3645 m, surface 3), and so does every other gravel trap of the lap
+  const surf = (i, o, nova) => T.surface(T.query(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, {}), nova), T0 = new C.Track(Object.assign({}, def, { mown: null })), M = def.mown || [], on = [new Uint8Array(T.N), new Uint8Array(T.N)];
+  let notGrass = 0, flagged = 0, seen = 0, csOther = 0, csGravel = 0;
   for (const [a, b, sd] of M) for (let d = a; d <= b; d += T.ds) { const i = T.idx(T.startS + d), bar = sd > 0 ? T.br[i] : T.bl[i], in0 = T.w + T.curbW + 0.3; on[sd > 0 ? 1 : 0][i] = 1; seen++; flagged += (sd > 0 ? T.gravR : T.gravL)[i];
-    for (const o of [in0, (in0 + bar) / 2, bar - 0.5]) if (surf(i, sd * o) !== 2) notGrass++; }
+    for (const o of [in0, (in0 + bar) / 2, bar - 0.5]) { if (surf(i, sd * o, true) !== 2) notGrass++; const cs = surf(i, sd * o); if (cs === 3) csGravel++; const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; if (cs !== T0.surface(T0.query(x, z, i, {})) || cs !== T0.surface(T0.query(x, z, i, {}), true)) csOther++; } }
   let kept = 0, lost = 0, osm = 0, osmN = 0;
-  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const g = surf(i, sd * (T.w + T.curbW + 1)) === 3; if (g) kept++; else lost++;
+  for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) { if (!(sd > 0 ? T.gravR : T.gravL)[i] || on[sd > 0 ? 1 : 0][i]) continue; const g = surf(i, sd * (T.w + T.curbW + 1), true) === 3 && surf(i, sd * (T.w + T.curbW + 1)) === 3; if (g) kept++; else lost++;
     const d = dS(i * T.ds); if (sd < 0 && d >= 3485 && d < 3645) { osmN++; if (g) osm++; } }
-  check('the mown verges: five strips (3 right, 2 left), grass to the tyres on every sample from the kerb to the barrier, the gravel flags still set along them; the other gravel traps gravel as before, the left at 3485-3645 m (OSM) whole',
-    M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && flagged / seen > 0.8 && lost === 0 && kept > 600 && osmN > 70 && osm === osmN,
-    `${seen} samples, ${notGrass} not grass, ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3645 m left ${osm}/${osmN}`);
+  check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel in both, the left at 3485-3645 m (OSM) whole',
+    M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && csOther === 0 && csGravel > 1000 && flagged / seen > 0.8 && lost === 0 && kept > 600 && osmN > 70 && osm === osmN,
+    `${seen} samples, nova ${notGrass} not grass, cs ${csGravel} gravel points (${csOther} not as without the field), ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3645 m left ${osm}/${osmN}`);
 }
 // 6. the scenery data (tools/zandvoort/build.py): terrain and land cover round the track, the grandstands (named after the town, the
 // province, the region and the country), the sand (OSM), the buildings; the ponds in the dune valleys (OSM natural=water, the mask on 5 m
