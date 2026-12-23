@@ -196,5 +196,6 @@
   "ownFar": false
  },
  "portomoniz": {"sea": true},
- "lombok": {"sea": true}
+ "lombok": {"sea": true},
+ "isalo": {"plant": false}
 }
