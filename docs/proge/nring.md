@@ -105,7 +105,7 @@ Cela proga prevožena v pogledu za avtom na 100 m (207 slik) in primerjana z OSM
 - Nove stavbe (od `NR_BLD0` naprej) žrebajo iz svojega toka in drevesa odrivajo po žrebih gozda, da gozd in starejše stavbe ostanejo, kot so.
 - `docs`: 6 mostov proge čez ceste (prej napačno 5).
 
-**Znano, ni rešeno**: ko je v prizoru nova geometrija stavb, se na oddaljenih odsekih zamenja ~1000 od ~34 500 bližnjih dreves (v kosu enako število, druga mesta; daljna drevesa, stebrički, gledalci in rob trka enaki). Izključeno: skupni tok žrebov, izključitve gozda, tloris gledalcev, `T.onBuilding`, nov kos scenerije, imena mrež. Vzrok je v skupni kodi (te ne spreminjam); slike `8100-` in `16000-primerjava.jpg`. Za pregled pred `main`.
+**Znano, ni rešeno**: ko je v prizoru nova geometrija stavb, se na oddaljenih odsekih zamenja ~1000 od ~34 500 bližnjih dreves (v kosu enako število, druga mesta; daljna drevesa, stebrički, gledalci in rob trka enaki). Izključeno: skupni tok žrebov, izključitve gozda, tloris gledalcev, `T.onBuilding`, nov kos scenerije, imena mrež. Vzrok je bil takrat pripisan skupni kodi; slike `8100-` in `16000-primerjava.jpg`. **Stanje v #2263** (prebrano v `js/world-nring.js`): stavbe od `NR_BLD0` = 136 naprej žrebajo iz svojega toka (`rng(9450)`), drevesa odrivajo šele po žrebih gozda (`nrLate` v `plant()`); zamenjava dreves po tem **ni bila znova izmerjena**.
 
 **Vprašanja (vsako s sliko; priporočeno je prvo; odgovori in izvedba: »Tretja faza«):**
 1. **Boksi in startni zid** (`0.jpg`, `300.jpg`): (a) pusti, kot je; (b) črto trka premakni po OSM (spremeni vožnjo ob boksih).
@@ -147,9 +147,9 @@ Odgovori uporabnika na vprašanja 1–10 druge faze (#1627), veja `dodelava/nrin
 - Kraki so v OSM slepi (37,1, 47,4 in 51,7 m), zato jih na koncu zapira ograja; širina 5 m je **ocena**. Odcepijo se nazaj (~145° na smer vožnje): vanje se pride z obračanjem.
 - Preverjeno: vožnja do konca in ven brez trka, skok višine do 0,024 m; 84 poševnih zaletov ob ustjih brez izleta za ograjo. Tekmeci: 6 semen po 100 avtov, vsi na cilju, noben v krak.
 
-**Meritev** (`PERF_ONLY=nring`): 178 klicev (meja 211), 385 tisoč oglišč (meja 411).
+**Meritev** (`PERF_ONLY=nring`): ob tretji fazi 178 klicev, 385 tisoč oglišč; v #2263 (`daa59955`) mediana 171 klicev in 382 tisoč oglišč, največ 189 in 402 tisoč (referenca največ 205 in 409 tisoč, meja testa 230 in 470 tisoč). Test nring 16/16.
 
-**Znano, ostane**: zamenjava ~1000 bližnjih dreves ob novi geometriji (skupna koda, gl. drugo fazo); robnik ob odprtini se začne ~4 m pozneje; makadamska pot 8,07 km ostane zaprta s stebrički; hiša je 6,1 m od konca kraka 7,81 km.
+**Znano, ostane**: zamenjava ~1000 bližnjih dreves ob novi geometriji (skupna koda, gl. drugo fazo); robnik, ki bi se začel v ustju odprtine, se začne dva vzorca osi pozneje (`js/world-nring.js`, zanka po `KR`), pri izhodu 8,1 km po pregledu #2263 že na asfaltu izhoda; makadamska pot 8,07 km ostane zaprta s stebrički; hiša je 6,1 m od konca kraka 7,81 km.
 
 **Golden**: potreben slikovni za `nring` (`golden.yml`, samo Združevanje); tu ni osvežen. Dirke `races --only=nring` se ujemajo z referenco.
 
