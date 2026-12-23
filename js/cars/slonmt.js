@@ -74,7 +74,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       akumulator: { x: 1.6, y: 1.89, z: -0.87 },
       turbo: { x: 2.27, y: 1.8, z: -0.45, ic: [2.305, 1.68, -0.45] },
       cip: { x: 1.085, y: 1.87, z: 0.3 },
-      vzmeti: { in: 0.63, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 }, dim_gum: {},
+      vzmeti: { in: 0.71, top: 1.75, seat: [0.88, 0.92] }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 }, dim_gum: {},
     },
     // the look (KIT API v1; look units = metres): one loft from the boot's face to the nose (the boot deck, the fastback's rear window,
     // the short roof, the raked windscreen, the long bonnet); under it GOLJAT's tube chassis, the cage, the driver

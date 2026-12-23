@@ -61,7 +61,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { side: [[-0.9, 0.18], [0.24, 0.95]], y: [1.4, 1.95], hood: { x: [1.68, 2.36], z: [0.3, 0.72] }, roof: { x: [-2.3, 0.45] } },
       // under the bonnet and in the chassis (the bigger intercooler ahead of the radiator, behind the grille: clear of the fan)
       filter_zraka: { x: 1.76, y: 1.952, z: 0.46 }, akumulator: { x: 1.9, y: 1.98, z: -0.68 }, turbo: { x: 2.22, y: 1.8, z: -0.5, twin: [-0.01, 0.08], ic: [2.42, 1.75, -0.3] }, cip: { x: 1.7, y: 1.98, z: -0.62 },
-      vzmeti: { in: 0.63, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 }, dim_gum: {},
+      vzmeti: { in: 0.71, top: 1.75, seat: [0.88, 0.92] }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 }, dim_gum: {},
     },
     // the look (KIT API v1; look units = metres): one loft from the rear hatch to the nose, the box under the flat roof (glass all round),
     // the bonnet, the square nose; under it GOLJAT's tube chassis (rails, axles, links, four coil-overs a side), the cage, the driver

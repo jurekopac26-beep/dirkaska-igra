@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the wheels, and under the bonnet and the body (js/deli/skriti.js)
       zavore: { s: 1 }, matice: { k: 8, r: 0.24 }, celjusti: { r: [0.15, 0.28], a: [70, 125] },
       filter_zraka: { x: 1.65, y: 1.933, z: 0 }, akumulator: { x: 1.72, y: 1.78, z: -0.8 }, turbo: { x: 2.262, y: 1.8, z: -0.5 }, cip: { x: 0.98, y: 2.0, z: 0.3 },
-      vzmeti: { in: 0.63, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 },
+      vzmeti: { in: 0.71, top: 1.75, seat: [0.88, 0.92] }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 },
     },
     // the look (KIT API v1; look units = metres): one loft from the rear hatch to the nose, the box under the flat roof (glass all round),
     // the bonnet, the square nose; under it GOLJAT's tube chassis (rails, axles, links, four coil-overs a side), the cage, the driver
