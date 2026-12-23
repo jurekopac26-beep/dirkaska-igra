@@ -7,7 +7,7 @@
      full-cover overalls;
    - the ambulance as the health board's regulation paints it: yellow, green rectangles along the sides, the red-orange band front and
      rear; the medic in green (the colour of healthcare at a Swedish incident site);
-   - the teams' corner on the grass as the meetings' notices ask: each team's van, open trailer and canopy, the race car on a tarpaulin,
+   - the teams' corner, on the lower paddock's asphalt (on the grass where there is none): each team's van, open trailer and canopy, the race car on a tarpaulin,
      an extinguisher at the way in to each place; a red and yellow road screen and cones at the corner's way in;
    - small groups of spectators with folding chairs behind red and white tape on the hill.
    No lettering, no emblems, no names. Everything is static scenery in the builder's chunks (no new material, no new draw call) and
@@ -27,6 +27,7 @@
   L.extra = function (ctx) {
     const r = (base ? base.call(this, ctx) : null) || {};
     try { r.danDirke = dan(ctx, opt()); } catch (e) { console.error('kagerod-dan:', e); }
+    if (L.padKeep) L.padKeep();   // (the lower paddock, once the teams stand on it: js/world-kagerod-obcestje.js)
     return r;
   };
 
@@ -57,6 +58,7 @@
     // free ground for a thing of radius r: behind every leg's barrier by dd, off what the build keeps clear, off the side roads, none of ours, level enough
     const free = (p, r, dd, maxRough) => { const q = nrNear(p.x, p.z); return !(q.i >= 0 && q.dd < dd) && !excluded(p.x, p.z) && !(naCesti && naCesti(p.x, p.z, r)) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= maxRough; };
     const claim = (p, r, cr) => { mine.push([p.x, p.z, r]); exclPush(p.x, p.z, r + 0.5); if (cr !== 0) CR.avoid(p.x, p.z, cr || r); return p; };
+    const onPad = (p) => (L.onPad ? L.onPad(p.x, p.z) : -1);   // (how far inside the lower paddock's asphalt: js/world-kagerod-obcestje.js)
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const face = (fx, fz) => Math.atan2(fz, fx);
 
@@ -99,7 +101,7 @@
       for (const u of [-0.72, 0.72]) box(g, p.x + c * u, y, p.z + s * u, 0.05, 0.75 + p.y - y, 0.05, ang, POLE, null, true);
       for (let k = 0; k < 8; k++) box(g, p.x + c * (-0.7 + k * 0.2), p.y + 0.72, p.z + s * (-0.7 + k * 0.2), 0.2, 0.26, 0.04, ang, k % 2 ? XY : XR, null, true);
       st.zapore++; };
-    const tarp = (p, rot) => { const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => { const x = p.x + c * u - s * v, z = p.z + s * u + c * v; return [x, gy(x, z) + 0.06, z]; };   // a tarpaulin under the race car, laid on the ground
+    const tarp = (p, rot) => { const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => { const x = p.x + c * u - s * v, z = p.z + s * u + c * v; return [x, gy(x, z) + (onPad(p) > 0 ? 0.13 : 0.06), z]; };   // a tarpaulin under the race car, laid on the ground
       for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { const u0 = -2.5 + a * 1.25, v0 = -1.3 + b * 1.3; g.quadO(P(u0, v0), P(u0 + 1.25, v0), P(u0 + 1.25, v0 + 1.3), P(u0, v0 + 1.3), TARP, [p.x, p.y - 3, p.z]); }
       st.ponjave++; };
     const tent = (p, col) => { const g = G(p.x, p.z); cone(g, p.x, lowY(p, 1.2) - 0.02, p.z, 1.55, 1.3, 4, col, lite(col, 1.15), p.rot + PI / 4); st.sotori++; };   // a small tent beside a team's place
@@ -136,12 +138,12 @@
     }
     if (moz === 'a') return st;
 
-    /* ---- the club teams' corner on the grass: vans, open trailers, canopies, the crews; cones at the way in ---- */
+    /* ---- the club teams' corner on the lower paddock: vans, open trailers, canopies, the crews; cones at the way in ---- */
     { const cand = [];
       for (let d = 0; d < N; d += 6) for (const side of [-1, 1]) for (const ex of [9, 16, 23]) { const q = pt(sAt(d), side, ex);
-        if (pitSide(q.s, side) || (lc && lc(q.x, q.z) !== 0) || slope(q.x, q.z) > 0.1 || !free(q, 5, 7, 0.6)) continue; cand.push([d, side, ex]); }
-      let best = null, bn = 0;   // the 90 m window on one side with the most room
-      for (const [d0, s0] of cand) { let n = 0; for (const [d, side] of cand) if (side === s0 && d >= d0 && d < d0 + 90) n++; if (n > bn) { bn = n; best = [d0, s0]; } }
+        if (pitSide(q.s, side) || (lc && lc(q.x, q.z) !== 0 && onPad(q) < 5) || slope(q.x, q.z) > 0.1 || !free(q, 5, 7, 0.6)) continue; cand.push([d, side, ex]); }
+      let best = null, bn = 0;   // the 90 m window on one side with the most room, on the lower paddock's asphalt before the grass
+      for (const [d0, s0] of cand) { let n = 0; for (const [d, side, ex] of cand) if (side === s0 && d >= d0 && d < d0 + 90) n += onPad(pt(sAt(d), side, ex)) > 5 ? 3 : 1; if (n > bn) { bn = n; best = [d0, s0]; } }
       if (best && bn >= 6) {
         const [d0, side] = best, units = moz === 'c' ? 8 : 6; st.depo = d0;
         for (const [d, sd, ex] of cand) { if (st.ekipe >= units) break; if (sd !== side || d < d0 || d >= d0 + 90) continue;

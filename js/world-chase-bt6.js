@@ -16,23 +16,44 @@
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const tuft = (g, x, y, z, w, h, col, R, n) => cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
   const cushion = (g, x, y, z, w, h, col, R) => cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], R() * TAU);   // a low wide shrub
-  const soil = (scen, gH, gx, gz, rr, col, R, lift) => {   // bare ground: a low irregular patch lying on the terrain
-    const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
+  const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
+    const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
+    const h = API.chaseBt && API.chaseBt.mehka; if (h) return h(ctr, P, col);   // (a world with soft-edged patches of its own: js/world-cusco.js, only while it is built)
+    for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
+  /* the same patch on steep, creased ground (Katu): between its corners the flat faces hung over the ground's creases, so where one would
+     hang more than 0.15 m over it the whole patch is smaller (down to a quarter); the same random draws */
+  const soilFit = (scen, gH, gx, gz, rr, col, R, lift) => {
+    const k = 7, a0 = R() * TAU, y0 = gH(gx, gz), C = []; for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6); C.push([Math.cos(a) * r, Math.sin(a) * r * 0.75]); }
+    let f = 1; for (const t of [1, 0.75, 0.55, 0.4, 0.25]) { f = t; const Y = C.map(c => gH(gx + c[0] * t, gz + c[1] * t)); let m = 0;
+      for (let q = 0; q < k && m < 0.15; q++) { const c = C[q], d = C[(q + 1) % k], y = Y[q], z = Y[(q + 1) % k];
+        for (const [u, v] of [[0.5, 0], [0.8, 0], [0.5, 0.5], [0.33, 0.33]]) m = Math.max(m, y0 + (y - y0) * u + (z - y0) * v - gH(gx + (c[0] * u + d[0] * v) * t, gz + (c[1] * u + d[1] * v) * t)); }
+      if (m < 0.15) break; }
+    const rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, y0 + up + 0.02, gz], P = C.map(c => { const x = gx + c[0] * f, z = gz + c[1] * f; return [x, gH(x, z) + up, z]; });
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
-     o (C.fade itself, if an object: Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
-  const fadeSoil = (root, o) => { const ch = new Map(), { ro, skip } = o || {}; return {
-    add(gH, gx, gz, rr, col, R, lift) {
-      if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q < 8; q++) R(); return; }
-      const k = 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / 256) + ',' + Math.floor(gz / 256), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+     (o: a number over 1 is the meshes' size, m, else an object, C.fade itself, with cell; add's n: the corners, as soilK's of js/world-chase-bt45.js)
+     (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
+  /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
+     ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
+  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
+    add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
+      if (O) col = mix3(O.tone(gx, gz), col, O.mix);
+      const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
+      const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
-      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
+      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = O && len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = O && len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
       else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
-    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    quad(a, b, c, d, ca, cb, cc, cd) {   // (a strip's piece in the same mesh: four corners in turn, each with its colour and opacity [r, g, b, a]; turned to face up. Silkeborg's worn edge, js/world-chase-bt69.js)
+      const key = Math.floor(a[0] / 256) + ',' + Math.floor(a[2] / 256); let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const v0 = B.pos.length / 3, up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0;
+      for (const [p, k] of [[a, ca], [b, cb], [c, cc], [d, cd]]) { B.pos.push(p[0], p[1], p[2]); B.col.push(k[0], k[1], k[2], k[3]); }
+      if (up) B.idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else B.idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); },
+    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = O ? O.mat : new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
+        if (O) { const n = B.pos.length / 3, uv = new Float32Array(n * 2); for (let q = 0; q < n; q++) { uv[q * 2] = B.pos[q * 3] / 10; uv[q * 2 + 1] = -B.pos[q * 3 + 2] / 10; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(n), 1)); }
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; if (ro) m.renderOrder = ro; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
       root.add(grp); } }; };
   /* a disc of radius r at (x, z) reaches a side road's asphalt (its mouth's rounded corners too) */
@@ -64,8 +85,13 @@
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
      tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
+  const softScen = (root, matV, hide) => { const ch = new API.Chunks(256), none = hide ? new API.Chunks(256) : null; return { get: (x, z) => none && hide(x, z) ? none.get(x, z) : ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
+  /* hide(x, z), a pass's late circles (js/world-prelaz.js excluded, own 4; Gudauri's late path and lamps): what would be put at such a
+     place is drawn with all its numbers and not shown, so the rest stays where it stood before the circles were added. hid: a builder's
+     ctx with the late circles out of its test of a free place and its sinks hiding what lands in one (null: no such circles' test) */
+  const hidScen = (scen, hide) => { const none = new API.Chunks(256); return { get: (x, z) => hide(x, z) ? none.get(x, z) : scen.get(x, z) }; };
+  const hid = (ctx) => { const ex = ctx.excluded, hide = (x, z) => ex(x, z, 4); return Object.assign({}, ctx, { excluded: (x, z) => ex(x, z, 3), hide, scen: hidScen(ctx.scen, hide) }); };
   const chain = (L, fn) => { const base = L.extra; L.extra = function (ctx) { const r = base ? base.call(this, ctx) : null; try { fn(ctx, r); } catch (e) { console.error('chase-bt6:', e); } return r; }; };
   /* the side roads (World.cesta.stranske, def.stranske: ctx.naCesti, the circles that keep the trees off a side road's strip): every edge
      file chained after this one (this file and js/world-chase-bt7.js … on, each L.extra wrapping the one before) reads ctx.excluded when
@@ -76,21 +102,21 @@
 
   /* ---- the passes: the karst by the road. The slope's way (the contour) from the ground itself, so the ribs lie along the hillside ---- */
   const karst = (ctx, seed, C) => {
-    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
+    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
     const ok = (x, z) => { const c = vrLC(x, z), sl = caSlope(x, z); if (c === 3 || c === 5 || c === 6 || sl > C.maxSl) return 0; return C.share(c, x, z); };
     walk(env, seed, C.step, C.reach, 1.8, ok, (gx, gz, k, R, free) => {
       const c = vrLC(gx, gz), sl = caSlope(gx, gz), e = 1.2, dx = caGround(gx + e, gz) - caGround(gx - e, gz), dz = caGround(gx, gz + e) - caGround(gx, gz - e), dl = Math.hypot(dx, dz);
       let ax = dl > 0.02 ? -dz / dl : Math.cos(R() * TAU), az = dl > 0.02 ? dx / dl : Math.sin(R() * TAU);   // (along the contour)
-      const rocky = c === 4 || c === 7 ? (C.scree == null ? 1 : C.scree) : c === 1 ? C.wood : C.rocky, ra = R(), rb = R(), rk = C.ribLen || 1;   // (C.scree, C.ribLen: the later groups' own measure)
+      const rocky = c === 4 || c === 7 ? (C.scree == null ? 1 : C.scree) : c === 1 ? C.wood : C.rocky, ra = R(), rb = R(), rk = C.ribLen || 1;   // (C.scree, C.ribLen: the later groups' own measure; C.noRib: the land cover on which no rib comes out, the random sequence stays)
       if (ra < rocky) {   // the ribs: two to four in a row, one behind the other up the slope
         const cnt = 2 + Math.floor(R() * 4), cx = -az, cz = ax;
         for (let q = 0; q < cnt; q++) {
           const u = (R() - 0.5) * 3.2, v = (q - (cnt - 1) / 2) * (1.6 + R() * 1.1), x = gx + ax * u + cx * v, z = gz + az * u + cz * v, len = (2.5 + R() * 4) * rk, w = (1.3 + R() * 1.6) * rk, h = 0.28 + R() * 0.42, t = R();
           if (!free(x, z, 2.2 + len * 0.5)) continue;
           const wob = (R() - 0.5) * 0.5, c0 = Math.cos(wob), s0 = Math.sin(wob);
-          rib(scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
+          rib(C.noRib && C.noRib.includes(vrLC(x, z)) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
       }
       if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { const rr = 1.5 + R() * 2, cl = vary(C.bare, R, 0.025); if (tla) tla.add(caGround, gx, gz, rr, cl, R, 0.09); else soil(scen, caGround, gx, gz, rr, cl, R, 0.09); st.plosce++; }   // the bare ground
       if (c === 1 && !C.woodTufts) return;
@@ -161,19 +187,22 @@
   if (LT) chain(LT, ({ scen, excluded, root, matV }, r) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!P || !nrGround) return;
     const soft = root && matV ? softScen(root, matV) : scen;
+    // the look's zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): the bare earth seven tenths the size and with a soft edge (fadeSoil), no tufts and no cushions (their draws still taken, so the places stay)
+    const tla = LT.zaplate === 1 && root ? fadeSoil(root) : null;
     const gold = [0.8, 0.66, 0.36], pale = [0.86, 0.78, 0.52], brown = [0.62, 0.48, 0.3], earth = [0.6, 0.47, 0.33], maq = [0.26, 0.3, 0.17]; let n = 0, m = 0, b = 0;
     const ok = (x, z) => { const c = nrLC(x, z); return c === 0 ? 0.7 : c === 2 ? 0.8 : 0; };
     walk(rbEnv(excluded), 9539, 5, 44, 16, ok, (gx, gz, k, R, free) => {
       const q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), mq = nrLC(gx, gz) === 2;
-      if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { soil(scen, nrGround, gx, gz, 1.2 + R() * 1.7, vary(earth, R, 0.025), R); m++; }
-      for (let q = 0, cnt = 4 + Math.floor(R() * 4); q < cnt; q++) {
+      if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { const rr = 1.2 + R() * 1.7, col = vary(earth, R, 0.025); if (!tla) soil(scen, nrGround, gx, gz, rr, col, R); else if (LT.tlak && LT.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(nrGround, gx, gz, rr * 0.7, col, R); m++; }   // (none on the paving before a stand: its eight draws still taken)
+      for (let q = 0, cnt = 3 + Math.floor(R() * 3); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 6.5, z = gz + (R() - 0.5) * 6.5, h = R(), a = R(), c = nrLC(x, z);
         if ((c !== 0 && c !== 2) || !free(x, z, 15)) { R(); continue; }
+        if (tla) { R(); R(); continue; }   // (vary's draw and the turn's)
         if (mq && a < 0.4) { cushion(soft.get(x, z), x, nrGround(x, z), z, 0.9 + h * 1.0, 0.45 + h * 0.5, vary(maq, R, 0.025), R); b++; }
-        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.45 + h * 0.55, 0.32 + h * 0.44, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
+        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.5 + h * 0.62, 0.34 + h * 0.46, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
       }
     });
-    if (soft.done) soft.done();
+    if (soft.done) soft.done(); if (tla) tla.done();
     if (r) r.robBt = { sopi: n, grmi: b, prst: m };
   });
 
@@ -198,5 +227,5 @@
     if (soft.done) soft.done();
     return { sopi: n, prst: m };
   };
-  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, onSide, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
+  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, soilFit, fadeSoil, onSide, softScen, hid, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
 })();

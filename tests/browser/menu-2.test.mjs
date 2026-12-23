@@ -13,7 +13,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     Esc; the pad's B) a layer down, the cross closes it. NEUPORABNO's sheet (the title's button): the hidden tracks, a test track's
   //     card, Race!
   {
-    const recs = { 'spa@cs': { bestLap: 140.21, bestPos: 1 }, 'livorno@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
+    const recs = { 'spa2@cs': { bestLap: 140.21, bestPos: 1 }, 'livorno@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     const miss = []; page.on('response', (r) => { if (r.status() === 404) miss.push(new URL(r.url()).pathname); });
     await ready(page);
@@ -175,7 +175,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     head's globe too, which turns to the next track's country)
 
   {
-    const recs = { 'spa@cs': { bestLap: 140.21, bestPos: 1 }, 'livorno@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
+    const recs = { 'spa2@cs': { bestLap: 140.21, bestPos: 1 }, 'livorno@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     await ready(page);
     await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });   // (as in the quick list above: Toskana a real track of Italy here, beside Livorno)

@@ -11,7 +11,7 @@ import { serve, launch, openGame, startTrack, trackIds, najmanj, checker } from 
 
 const T = checker('graphics: car glint, water, worn tarmac');
 const WATER = ['jezero', 'monaco', 'toskana', 'suzuka', 'ouninpohja', 'katu', 'rio', 'montreal', 'livorno', 'bikernieki', 'london', 'zandvoort', 'lombok', 'buriram', 'sakhir', 'riohondo', 'zurich', 'luanda', 'mombasa', 'portobelo'];   // (with a shore band; Biķernieki: the lake Linezers and the ponds in the forest; Livorno: the Ligurian Sea; Zürich: the lake along its quay; London: the Thames; Zandvoort: the ponds in the dunes; Luanda: its bay; Mombasa: the Likoni channel and the ocean; Montréal: the St. Lawrence; Pikes Peak: its reservoir only; Katu-Jaryk: the Chulyshman; Lombok: the Indian Ocean; Buriram: the pond inside turns 4–6; Sakhir: the three ponds in the infield; Termas de Río Hondo: the reservoir behind the dam)
-const NO_WEAR = ['ouninpohja', 'pikes', 'pikesg', 'katu', 'killar', 'tapini'];   // (pikesg: Pikes Peak on its historic gravel road; Killar: a gravel road; Tapini: gravel and earth, docs/proge/tapini.md)
+const NO_WEAR = ['ouninpohja', 'pikes', 'pikesg', 'katu', 'killar', 'tapini', 'ngorongoro'];   // (Ngorongoro: a road of setts, roadWear: 0; pikesg: Pikes Peak on its historic gravel road; Killar: a gravel road; Tapini: gravel and earth, docs/proge/tapini.md)
 const DEL = process.env.GFX_DEL || '1', DELOV = 6, PROGE = !!(process.env.PROGE || '').trim();
 if (DEL !== 'vse' && !(+DEL >= 1 && +DEL <= DELOV)) throw new Error('GFX_DEL: 1-' + DELOV + ' or vse, not ' + DEL);   // (no such part: no track would be checked)
 const PRVI = DEL === '1' || DEL === 'vse';

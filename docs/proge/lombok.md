@@ -21,6 +21,7 @@ Dirkališče ob plažah južne obale otoka Lombok pri Kuti, v pravi postavitvi i
   - Naša postavitev, ne iz virov: natančna mesta in število redarjev, šotorov, vozil in skupin ter barve; oranžna oblačila redarjev so iz povzetka iskanja, brez preverjenega članka.
 - **Viri:** © OpenStreetMap (ODbL 1.0; svež izvoz 23. 12. 2026), Copernicus DEM GLO-30, Sentinel-2 (sedem posnetkov, september in oktober 2024–2026), ESA WorldCover 2021, višina krošenj Meta in WRI; za dan dirke javna novinarska poročila (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/lombok/config.json`) in `tools/lombok/build.py`.
 - **Test:** `tests/lombok.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 16. ovinek, ravna obalna ravnica in ciljna ravnina, boksi, izletne cone, tribune, morje in obzorje, servisne ceste in poti, potoki in mostovi, imena, dirka v suhem in v dežju).
+- **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-lombok.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostanejo 4 od 6 tabel skupnega graditelja (2 za ovinek 3.885 m sta stali pred ovinkom 3.687 m oziroma v njem). Ostala scena, rob trka in vožnja so enaki.
 
 ## Popis po odsekih 200 m (23. 12. 2026)
 
@@ -61,3 +62,35 @@ Metri od ciljne črte v smeri vožnje, oddaljenosti od osi ceste; pregledano do 
 | Rastje in tla | 2 | 4 | tla po Sentinel-2 (10 m), višine krošenj po podatkih; vrst dreves viri nimajo |
 
 Kamera za avtom, levo prej (`main`), desno zdaj: [0–1400 m](../slike/lombok/odseki-1.webp), [1600–2800 m](../slike/lombok/odseki-2.webp), [3000–4200 m](../slike/lombok/odseki-3.webp).
+
+## Druga faza (23. 12. 2026)
+
+Vožnja v pogledu za avtom na 43 mestih (vsakih 100 m) in primerjava s svežim izpisom OSM (vse značilnosti do 75 m od osi; os igre se od OSM razlikuje do 2,5 m) ter s podatki igre (`def.sk`): vseh 18 tribun, stavbe, servisne ceste, kolovozi, potoki s prepusti in parkirišča do 60 m so na mestih iz OSM; manjkajo samo namerno izpuščeni deli (podvoza, ceste in parkirni pasovi nad 60 m, vrata na 63–67 m). Lukenj, lebdečih predmetov in dreves na dirkalni cesti ni.
+
+**Popravljeno (prekrivanje, dokazano s servisnimi cestami iz OSM):**
+- živali jas so stale na servisnih cestah (bivol pri 144 m levo 2,8 m od osi ceste, čaplja pri ~3840 m desno 1,4 m, bivol pri ~3997 m levo 5,1 m): Lombok ima zdaj svoj `lifeAvoid` (servisne ceste, kolovozi, parkirišča), kot Buriram;
+- drevesa, grmi in šopi trave na servisnih cestah in kolovozih (npr. drevo pri 3123 m levo in pri 2687 m levo; šopov na narisani cesti po meritvi 23. 12.: 110 → 0): izključitveni krogi so bili vsakih 8 m in so puščali vrzeli, zdaj so vsake 4 m. Ker je seme isto, izid pa drug, je približno polovica dreves in grmov za ograjo na drugih mestih (število in vrste enaki do ~10 %).
+
+**Nadaljnje delo (samo zapisano, koda ni spremenjena):** med koncem narisane ceste in ograjo, kjer ima OSM cesto, igra pa travo, je še 42 šopov več kot 0,5 m znotraj pasu ceste (prej 87). Postavlja jih `lbVeg` v `js/world-lombok.js` (ne skupna koda), ker `lbWays` tam ne doda izključitvenih krogov. Levo: 2138, 2625, 2887–2933 in 3157 m; desno: 100, 740, 768, 1096, 1108, 1166, 1186–1198, 1224, 1594–1620, 2082–2084 in 2599–2605 m. Če se asfalt podaljša do ograje (vprašanje 2, a), jih je treba umakniti.
+
+Meritve: odtisi `px, pz, nx, nz, bl, br, hy, k` (2145 točk) so pred spremembo in po njej enaki, dolžina 4290,92 m; na startu 269 klicev risanja (prej 272). Slike zdaj/potem in slike k vprašanjem: veja `slike/lombok-faza-2`, mapa `slike/lombok-faza-2/`.
+
+**Vprašanja (odloči uporabnik):**
+1. **Bivoli na sivem pasu** (`bivoli-420.png`, `bivoli-545.png`): po popravku so vse tri skupine (438, 524 in 566 m levo) na golem sivem pasu za ograjo (Sentinel-2: asfalt ali prod). a) pusti; **b) živali samo na travi in suhi travi (priporočeno; lahko jih ob progi ostane manj ali nič)**; c) brez živali ob progi.
+2. **Servisne ceste, ki v OSM prečkajo progo** (pri ~1792, 2096 in 2628 m; pri 3164 m pot pride samo z leve in se konča na osi, proge ne prečka; `cesta-2600.png`): narisane so do ~6,5–9 m pred ograjo in se tam končajo (izmerjeno 23. 12.). **a) podaljšaj asfalt do ograje, brez vrat, ker jih OSM tam nima (priporočeno)**; b) pusti.
+3. **Čaplje**: po popravku naključno ni nobene (prej 2 od 5 skupin). a) pusti izid semena (priporočeno skupaj z 1b, ker se mesta tako ali tako znova izberejo); b) določi vsaj eno skupino čapelj ob potokih.
+
+Ni preverjeno v tej fazi: lega temeljev stavb na hribu (1,97–2,56 km) glede na tla, palme med stojnicami dirkalnega dne pri ~800 m. Pas ob obzorju čaka #2100, table 300/200/100 dela #2173. Napaka v skupni kodi (samo opis): `js/world-zivali.js` brez kljuke `lifeAvoid` ne ve za ravne ceste sveta, zato jo mora imeti vsaka proga s servisnimi cestami.
+
+## Tretja faza (23. 12. 2026)
+
+Odgovori uporabnika na vprašanja druge faze (#1627): 1 → c (brez živali ob progi), 2 → a (asfalt do ograje), 3 → b (vsaj ena skupina čapelj ob potokih).
+
+- **Živali:** bivolov (438, 524 in 566 m levo) in naključnih skupin ni več. Ostaneta dve skupini čapelj ob odprtih potokih iz OSM: 7 pri 2641 m desno (9 m za ograjo, 0,2 m od potoka) in 5 pri 768 m desno (14 m za ograjo, 1,3 m od potoka). Potoka sta iz OSM, število in lega čapelj sta ocena. Prizora sta v podatkih proge (`zivali.prizori`); skupna `js/world-zivali.js` ju samo prebere, za druge proge se nič ne spremeni.
+- **Servisne ceste:** asfalt sega do ograje in se tam konča; konec je obrezan vzdolž črte ograje, 0,2–0,6 m za njo. Znotraj ograje asfalta ni. Vrat ni, ker jih OSM nima. Mreža cest ima 14.583 oglišč (prej 10.707), klic risanja je isti.
+- **Šopi trave:** podaljški imajo izključitvene kroge, zato na asfaltu ni nobenega šopa (izmerjeno; prej 42 v pasu ceste); drevesa in grme odmikajo isti krogi, preverjeno na slikah. Seme rastja je isto, izid pa drug: del rastja in lis trave je na drugih mestih.
+- **Ograja in vožnja:** odtisa `px, pz, nx, nz, bl, br, hy, k` (2145 točk) pred spremembo in po njej sta enaka, dolžina 4290,92 m.
+- **Meritev** (`perf.test.mjs`, telefon, prej → zdaj): klicev risanja na sliko 204 → 203, največ 230 → 227; oglišč 463 → 473 tisoč, največ 574 → 580 tisoč.
+- **Golden:** potreben je `tests/golden/proge/lombok.json` (svet: živali, rastje, mreža cest); `perf.json` ostane v mejah. V tej fazi ni pognan in ne osvežen.
+
+Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Suho dno potokov (`LB_STR`) čaka na izbiro uporabnika.

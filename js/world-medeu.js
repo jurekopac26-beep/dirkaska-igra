@@ -19,16 +19,17 @@
      with wild apple, hawthorn and juniper scrub, grey granite with a pink cast in crags and boulder fields, snow only on the high ridges far
      up the valley; Kazakhstan's road markings (white, the centre line dashed 3 m / 9 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.medeu = {
-    seed: 4730, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
+    seed: 4730, bkSmooth: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.55, 0.52, 0.5], [0.6, 0.55, 0.52], [0.48, 0.47, 0.46], [0.64, 0.6, 0.57], [0.52, 0.48, 0.46], [0.45, 0.45, 0.43]],   // (the granite: grey, a little pink, lichened)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
-    chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.5, 0.47],
+    shoulder: [0.52, 0.5, 0.47],
     fans: [[0.12, 0.42, 0.72], [0.98, 0.82, 0.14], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.88, 0.88, 0.86], [0.72, 0.74, 0.76], [0.1, 0.45, 0.86], [0.95, 0.5, 0.1], [0.88, 0.16, 0.14], [0.96, 0.8, 0.12]],   // (the parked cars: light, saturated colours only; no black or dark ones)
     roofs: [[0.24, 0.42, 0.34], [0.55, 0.18, 0.14], [0.3, 0.33, 0.36], [0.2, 0.36, 0.52]],
+    mostovi: [[4691, 4753]],   // (the bridge over the Kishi Almaty: its deck and the bed under it below, BED)
     sheep: 0, portal: 0, hotels: true,   // (hotels: a house the road would cut set back from it, not left out)
     // (the far slopes: the spruce forest up to ~2,600 m, the dwarf juniper above it, bare granite from ~3,000 m, the snow from ~3,500 m)
     far: { lo: [0.38, 0.45, 0.26], hi: [0.52, 0.5, 0.48], dw: [0.18, 0.28, 0.16], snow: 3500, tree: [2750, 2500], fc: [0.1, 0.18, 0.11], dwb: [2400, 2650, 3100, 2850], rk: [2900, 3300] },
@@ -81,6 +82,41 @@
      wide); above the dam, and the side streams, no width is mapped: 4 m and 2 m are estimates. Left out: the culverts and tunnels (3, 8, 9, 19, 22), the intermittent stream (21, 24) */
   const WATER = [[25, 8.5], [26, 8.5], [18, 8.5], [20, 8.5], [5, 2], [15, 2], [6, 1.5], [16, 1.5], [1, 1], [2, 1], [7, 1], [12, 1]];
   const inWater = (x, z) => WATER.some(([k, hw]) => { const q = T.def.streams[k].p; for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], t = clamp(((x - q[j]) * dx + (z - q[j + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - q[j] - dx * t, z - q[j + 1] - dz * t) < hw + 0.8) return true; } return false; });
+
+  /* ---- the road's bridge over the Kishi Almaty (LOOK.mostovi, metres after the start line; OpenStreetMap way 227761244, bridge=yes, ODbL 1.0: its
+     length and place; the deck, the piers and the depth of the bed are ours). The stream's bed is dug under it for the look: the road, its width
+     and the barrier's line come from the track's data and stay as they are ---- */
+  let BED = null;   // (the stream's line about the bridge: the points, the distance along it, the crossing, the bed's height there)
+  function bedOf([a, b]) {
+    const p5 = T.def.streams[5].p, q = p5.slice(-16).concat(T.def.streams[15].p.slice(2, 16)), pts = [], cum = [], i0 = T.idx(T.startS + a), i1 = T.idx(T.startS + b); let L = 0;
+    for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 2));
+      for (let k = j ? 1 : 0; k <= n; k++) { pts.push([q[j] + dx * k / n, q[j + 1] + dz * k / n]); cum.push(L + l * k / n); } L += l; }
+    let best = 1e9, ic = i0, u0 = 0; for (let i = i0; i <= i1; i++) pts.forEach(([x, z], k) => { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < best) { best = d; ic = i; u0 = cum[k]; } });
+    const keep = pts.map((_, k) => Math.abs(cum[k] - u0) < 60), P2 = pts.filter((_, k) => keep[k]), xs = P2.map((c) => c[0]), zs = P2.map((c) => c[1]), im = (i0 + i1) >> 1;
+    return { pts: P2, cum: cum.filter((_, k) => keep[k]), u0, y: T.hy[ic] - 4.6, i0, i1, cx: T.px[im], cz: T.pz[im], tx: T.tx[im], tz: T.tz[im], half: (i1 - i0) * T.ds / 2,
+      x0: Math.min(...xs) - 40, x1: Math.max(...xs) + 40, z0: Math.min(...zs) - 40, z1: Math.max(...zs) + 40 };
+  }
+  function bedFix(x, z, h, dd) {   // (only ever lowers the ground: a flat gravel bed, a gentle bank, then a steep one up to the abutments; back to the land's own bed 48 m up and down the stream)
+    const B = BED; if (!B || x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return h;
+    const p = B.pts; let r2 = 1e18, bu = 0;
+    for (let k = 0; k + 1 < p.length; k++) { const ax = p[k][0], az = p[k][1], ex = p[k + 1][0] - ax, ez = p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d2 = (ax + ex * t - x) ** 2 + (az + ez * t - z) ** 2;
+      if (d2 < r2) { r2 = d2; bu = B.cum[k] + (B.cum[k + 1] - B.cum[k]) * t; } }
+    const r = Math.sqrt(r2), au = Math.abs(bu - B.u0), al = Math.abs((x - B.cx) * B.tx + (z - B.cz) * B.tz), k = dd < 12 && al > B.half - 2 ? sstep(4, 12, dd) : 1; if (r > 40 || k <= 0) return h;
+    const own = B.y - (bu - B.u0) * 0.078, bed = own + (h - own) * sstep(22, 48, au), tg = bed + Math.max(0, r - 2) * 0.18 + Math.max(0, r - 15) * 0.5;
+    return tg < h ? h + (tg - h) * k : h;
+  }
+  const naMostu = (x, z) => { const n = vrNear(x, z); return !!BED && n.i > BED.i0 && n.i < BED.i1; };
+  function deck(scen, st) {   // a reinforced concrete slab: the edge beams along both sides from the paved verge's edge (js/world-prelaz.js: the steel rail on the barrier line), its underside, the abutments, two piers in the banks
+    const DK = [0.7, 0.69, 0.66], SOF = [0.5, 0.5, 0.48], AB = [0.62, 0.61, 0.58], E = 0.42, Y0 = -0.08, Y1 = -1.2, lo = BED.i0, hi = BED.i1;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    for (let i = lo; i < hi; i++) { const j = i + 1, g = scen.get(T.px[i], T.pz[i]), oL = -(T.bl[i] + E), oR = T.br[i] + E, pL = -(T.bl[j] + E), pR = T.br[j] + E;
+      for (const [oi, oj] of [[oL, pL], [oR, pR]]) g.quadO(Pt(i, oi, Y0), Pt(j, oj, Y0), Pt(j, oj, Y1), Pt(i, oi, Y1), DK, Pt(i, 0, -0.6));
+      g.quadO(Pt(i, oL, Y1), Pt(j, pL, Y1), Pt(j, pR, Y1), Pt(i, oR, Y1), SOF, Pt(i, 0, 0)); }
+    const wall = (i, w, f) => { const c = Pt(i, (T.br[i] - T.bl[i]) / 2, 0), W = (T.bl[i] + T.br[i] + 2 * E - 0.2) * f, top = T.hy[i] + Y1 - 0.02;
+      let yg = 1e9; for (const o of [-T.bl[i], 0, T.br[i]]) { const q = Pt(i, o, 0); yg = Math.min(yg, caGround(q[0], q[2])); } if (top - yg < 0.4) return 0;
+      box(scen.get(c[0], c[2]), c[0], yg - 0.6, c[2], w, top - yg + 0.6, W, Math.atan2(T.tz[i], T.tx[i]), AB, null, true); return 1; };
+    st.abutments = wall(lo, 1.2, 1) + wall(hi, 1.2, 1); st.piers = [1, 2].reduce((n, k) => n + wall(Math.round(lo + (hi - lo) * k / 3), 1.0, 0.8), 0);
+  }
 
   /* ---- the ice rink: OpenStreetMap's parts of it (building:part, the way they are drawn in 3D): [height, min_height (m above the square in
      front of it), wall colour, top colour (RINK_COL), the outline x0,z0,x1,z1... (game metres), its holes]; the ice at 12 m (the deck round
@@ -239,6 +275,10 @@
       P.pads.push({ x: x + tx / l * k, z: z + tz / l * k, r: k + 1, b: 5, h }); exclPush(x, z, 4);
     }
     for (const [x0, z0, x1, z1, L] of pieces(DAM_N, 6)) exclPush((x0 + x1) / 2 - (z1 - z0) / L * 4, (z0 + z1) / 2 + (x1 - x0) / L * 4, 6);   // (nor on the edge of the face below it)
+    // the stream's bed under the bridge; the terrain's grid is filled lazily and the shared builder has read some of it already: the cells about the bed are read again
+    BED = bedOf(LOOK.mostovi[0]); const D = BED, was = P.hfix, g = P.G, C = API.VRC; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix;
+    for (let j = Math.max(0, Math.floor((D.z0 - g.z0) / C)); j <= Math.min(g.nz - 1, Math.ceil((D.z1 - g.z0) / C)); j++)
+      for (let i = Math.max(0, Math.floor((D.x0 - g.x0) / C)); i <= Math.min(g.nx - 1, Math.ceil((D.x1 - g.x0) / C)); i++) g.h[j * g.nx + i] = NaN;
   };
 
   /* ---- the landmarks, after the rest of the pass is built ---- */
@@ -497,15 +537,16 @@
         G3((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3).triUp(Y(a), Y(b), Y(c), C); st.green++; };
       const G3 = (x, z) => scen.get(x, z);
       for (const Q of GREEN) { const V = []; for (let j = 0; j < Q.length; j += 2) V.push(new THREE.Vector2(Q[j], Q[j + 1])); for (const f of THREE.ShapeUtils.triangulateShape(V, [])) split(...f.map((k) => [V[k].x, V[k].y])); } }
-    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room and within 260 m of it; the
-    // ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
+    deck(scen, st);
+    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room (or under the bridge, the bed dug
+    // there: BED) and within 260 m of it; elsewhere the ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
     if (T.def.streams && TEX && TEX.water) { const pos = [], col = [], uv = [], idx = []; st.water = 0;   // (the colours take the blue out of the lakes' texture: a grey-blue mountain stream)
       const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); };
       for (const [k, hw] of WATER) { const q = T.def.streams[k].p, pts = [], m = Math.max(2, Math.ceil(hw / 1.5)); let prev = -1;
         for (let j = 0; j + 3 < q.length; j += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / 3)); for (let i = j ? 1 : 0; i <= n; i++) pts.push([q[j] + (q[j + 2] - q[j]) * i / n, q[j + 1] + (q[j + 3] - q[j + 1]) * i / n]); }
         const rows = pts.map(([x, z], i) => { if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
           const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
-          for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95) return null;
+          for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95 && !naMostu(x, z)) return null;
           return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1)]; });   // (its last: whiter where it falls steeply)
         const cut = (i) => { let d = 5; for (let j = 0; j < 5; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length && !rows[i + j])) { d = j; break; } return 0.12 + 0.88 * sstep(0, 5, d); };   // (narrowing out where it goes under the road)
         rows.forEach((r, i) => { if (!r) { prev = -1; return; } const [x, z, nx, nz, f] = r, h = hw * cut(i), v0 = pos.length / 3;

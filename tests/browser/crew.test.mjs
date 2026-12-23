@@ -30,6 +30,12 @@ try {
       const g = window.__game; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none';
       const race = g.race, P = race.player, Tk = race.track, bd = Tk.def.pit[3], out = { id: Tk.def.id, bad: [] };
       for (let k = 0; k < 400 && g.phase !== 'racing'; k++) g.sim(0.1, true);   // (the lights out)
+      // how high the world stands over the asphalt where the cars stop, in every crew's box and in the player's (from 2.2 m up straight down, over a car's outline)
+      { const meshes = [], rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), o0 = Tk.bayDim().o; Render.world.root.traverseVisible(o => { if (o.isMesh) meshes.push(o); }); out.over = []; out.boxes = 0; out.gap = 0;
+        for (const b of [bd, ...Tk.crewBoxes().filter(b => Math.abs(b - bd) > 1)]) { let up = -9;
+          for (const u of [-2, 0, 2]) for (const v of [-0.8, 0.8]) { const s = Tk.startS + b + u, p = Tk.pitAt(s), sw = ((s % Tk.len) + Tk.len) % Tk.len, i = Tk.idx(sw); if (!p) { out.gap++; continue; } const d = p.sd * (p.lout + o0 + v), y = Tk.elevAt(sw).y;
+            rc.set(new THREE.Vector3(Tk.px[i] + Tk.nx[i] * d, y + 2.2, Tk.pz[i] + Tk.nz[i] * d), dn); const h = rc.intersectObjects(meshes, false)[0]; if (h) up = Math.max(up, h.point.y - y); else out.gap++; }
+          out.boxes++; out.over.push([b, +up.toFixed(2)]); } }
       const c = Render.crew; if (!c || !c.roles || c.P !== P) return Object.assign(out, { bad: ['no player\'s crew'] });
       // the car in the middle of the lane 75 m before its box, at 20 m/s along it (the race's distance moves on by 3 m a step at most; the race
       // makes it a ghost of the pit road itself, its box with it: Core's wall lets it onto the apron there)
@@ -86,6 +92,8 @@ try {
   T.check('nobody in the car\'s way as it comes in (0.2 m round its body)', ok(c5), fail(c5) || `at least ${Math.min(...res.map(r => r.clr))} m clear`);
   T.check('the pit stop\'s camera has them all in sight as they wait (pulled back behind the car, or swinging to its side)', ok(c6), fail(c6) || res.map(r => r.seen).join(', '));
   T.check('where they waited is where the car stopped (Core\'s Track.bayPose: within 1.5 m and 4°, as Core parks it straight)', ok(c7), fail(c7) || `at most ${Math.max(...res.map(r => r.jump))} m, ${Math.max(...res.map(r => r.dh))}°`);
+  const hi = (r) => (r.over || []).filter(o => !(o[1] < 0.25)), c8 = (r) => r.boxes >= 13 && !hi(r).length;
+  T.check('no crew\'s box and not the player\'s car in concrete: nothing of the world more than 0.25 m over the asphalt where they stop, in all 13 boxes', ok(c8), res.filter(r => !c8(r)).map(r => `${r.id} (${r.boxes} boxes): ${hi(r).map(o => `${o[0]} m: ${o[1]}`).join(', ')}`).join('; ') || `at most ${Math.max(...res.map(r => Math.max(...r.over.map(o => o[1]))))} m`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

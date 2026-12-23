@@ -45,7 +45,7 @@
   const RAZRED_RED = ['dirkalni', 'mali', 'sportni', 'teren', 'elektricni', 'klasika', 'posebni', 'super', 'reli', 'tovornjaki'];
   // a track's stage by its length (km of a lap; a road: from the start to the finish): up to the first bound stage 1, … ; from DOLGA on
   // the long tracks' cup in stage 4. Fitted to the plan's table (19. 11.)
-  const MEJE = { krog: [2.6, 4.7], cesta: [2.2, 3.7] }, DOLGA = 8;
+  const MEJE = { krog: [2.6, 4.7], cesta: [2.85, 3.7] }, DOLGA = 8;
   const NAJVEC = 6;                                     // races in a cup at most (stage 4's long tracks and time trials): more make another cup
   // the championships of stages 1–3 (Matej 5. 12. in 9. 12., 11. 12.: exactly 5/6/7 races): floor(n / size) cups of a kind and stage of exactly
   // that many (by length), the tracks left over (the longest) single races of the stage; fewer tracks than the size: one cup of them all

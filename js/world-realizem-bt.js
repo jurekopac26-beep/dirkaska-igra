@@ -65,7 +65,7 @@
         const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, k = R(), a = R();
         if (nrLC(x, z) !== 0 || !rbClear(excluded, x, z, 2.4) || asf(x, z)) { R(); continue; }
         const isRush = wet > dry && a < 0.3 + 0.6 * wet, col = isRush ? rush : mix3(mid, pale, Math.min(1, dry * (0.6 + a * 0.6) + a * 0.2));
-        tuft(scen.get(x, z), x, nrGround(x, z), z, isRush ? 0.45 + k * 0.3 : 0.5 + k * 0.55, isRush ? 0.6 + k * 0.4 : 0.32 + k * 0.34, vary(col, R, 0.03), R); n++; }
+        (API.peSop || tuft)(scen.get(x, z), x, nrGround(x, z), z, isRush ? 0.45 + k * 0.3 : 0.5 + k * 0.55, isRush ? 0.6 + k * 0.4 : 0.32 + k * 0.34, vary(col, R, 0.03), R); n++; }
     }
     API.ROCK_SMOOTH = smooth0; st.sopi = n;
   });
@@ -86,7 +86,7 @@
         for (let q = 0, cnt = 3 + Math.floor(R() * 5); q < cnt; q++) {
           const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, w = 0.3 + Math.pow(R(), 2) * 0.8;
           if (qzLava(x, z) < 0.5 || !rbClear(excluded, x, z, 2.2 + w)) { R(); R(); continue; }
-          rock(scen.get(x, z), x, nrGround(x, z) + w * 0.18, z, w * 1.4, w * 0.7, w, R() * TAU, vary(lava[Math.floor(R() * lava.length)], R, 0.03), R, 0.34, 0.35); m++; }
+          rock(scen.get(x, z), x, nrGround(x, z) + w * 0.18, z, w * 1.4, w * 0.7, w, R() * TAU, vary(lava[Math.floor(R() * lava.length)], R, 0.03), R, 0.34, 0.35, w < 0.55 ? 5 : 7); m++; }   // (the small stones 5-sided)
         continue; }
       if (c !== 0) continue;
       const dry = sstep(0.5, 0.75, P.n3(gx * 0.35 + 90, gz * 0.35 - 40)) * sstep(6, 18, o);   // (as the look's colMod: the dry grass away from the track)
@@ -239,7 +239,7 @@
      loose bands of low clumps, the lawn's own greens; the mown strips, the run-offs and the service roads stay as they are. */
   const rbLush = (id, seed, cols) => chainRb(id, (L, ctx, st) => {
     const P = API.NR, { nrGround, nrLC } = API, { scen } = ctx; if (!T || !P || !nrGround) return; let n = 0;
-    const H = id === 'buriram' && World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null, cs = D ? cols.map(c => D.tint(c)) : cols;   // (Buriram's dry season, js/world-realizem9.js: the tall grass yellowed too)
+    const H = id === 'buriram' && World.buriramHooks, D = H && typeof H.grass === 'function' ? H.grass() : null, cs = D ? cols.map(c => D.tint(c)) : cols;   // (Buriram's dry season, js/world-realizem9.js: the tall grass yellowed too; else js/world-buriram.js's calmer grass)
     rbWalk(ctx, seed, 3.5, 7, 25, (gx, gz, R, clear) => {
       if (nrLC(gx, gz) !== 0) return;
       const k = sstep(0.5, 0.72, P.n1(gx * 0.9 + 310, gz * 0.9 - 150)); if (!(k > 0.1) || R() > 0.25 + 0.7 * k) return;
