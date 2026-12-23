@@ -82,12 +82,12 @@ Nobena od teh poti nima višine ali podlage. Nižja stran pečine in opornega zi
 ## Dodelava po popisu na 200 m (23. 12. 2026)
 | Najdba | Stanje |
 |---|---|
-| P1: 209 oranžnih snežnih drogov | odstranjeni (`poles: null`) |
+| P1: 193 oranžnih snežnih drogov | odstranjeni (`poles: null`) |
 | P2: teren se za ograjo splošči | rešuje #2102 (skupni prehod terena za vse proge); tu ni podvojeno, ker bi se popravek seštel. Poskus z obema spremembama skupaj: pečini, zid in parkirišči stojijo pravilno, pobočje za ograjo je strmo |
-| P3: 651 skalnih kvadrov | odstranjeni; stena sta pečini OSM 1130863921 in 1130863922. Kos pečine, krajši od 16 m, se ne nariše |
+| P3: 651 skalnih kvadrov | odstranjeni; stena sta pečini OSM 1130863921 in 1130863922. Kos pečine, krajši od 16 m, se ne nariše; pečini 1130863922 manjka ~75 m najbližje cesti (1306–1375 m): padec terena premajhen ([ghoufi.md](ghoufi.md)) |
 | P4: oporni zid, parkirišči | narisana (OSM); podlaga prod je domneva |
 | P5: hiše | nespremenjene (125), čaka odločitev `d12-ghoufi-hise` |
-| P6: struga | široka 60 m (OSM `width=60`) |
+| P6: struga | največ širina OSM (`width=60`), kjer je dno terena ožje, je ožja: v igri 29–59 m, povprečno 43 m; palm 92 (prej 110) |
 | P7: suhi potok 1130916934 | narisan od ~110 m poti do struge, najbliže 29 m od ceste; širina 3 m je domneva |
 | P7: priključki na RN 31 (457453460, 457453461, 457453462, 457453464) | niso narisani: so 200–260 m za ciljem, v vožnji jih kamera ne pokaže. Opis »slepa zanka« je popravljen |
 | P8: barva tal | odprto vprašanje: vira za odtenek ni |

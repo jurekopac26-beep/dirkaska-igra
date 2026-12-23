@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       { n: 'Balcon de Ghoufi', d: 615, say: ['The Balcon de Ghoufi, the viewpoint over the canyon!', 'Past the viewpoint, the whole canyon below!'] },
       { n: 'Rob kanjona', d: 1135, say: ['Along the rock rim of the canyon!', 'The canyon rim right there, keep it on the road!'] },
       { n: 'Počivališče', d: 1225, say: ['Past the lay-by on the rim!', 'The lay-by flashes past, no stopping today!'] },
-      { n: 'Pečina', d: 1380, say: ['The cliff drops away right beside the road!', 'Rock and air beside the tarmac here!'] },
+      { n: 'Pečina', d: 1380, say: ['Round the bend on the rim of the canyon!', 'Along the canyon rim here, hold your line!'] },
       { n: 'Zadnje počivališče', d: 1960, say: ['Past the last lay-by, the road runs on along the rim!', 'The last lay-by, eight hundred metres to the finish!'] },
     ],
     // the flight over the road before the race (js/render.js def.fly: metres after the start line, -1 the finish)
