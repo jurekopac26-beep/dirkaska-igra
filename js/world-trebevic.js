@@ -104,10 +104,11 @@
       for (const [u, joint] of S) {
         const [x, z] = at(s0 + u), [x0, z0] = at(s0 + u - 3), [x1, z1] = at(s0 + u + 3), l = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / l * sg, nz = (x1 - x0) / l * sg, d = roadDist(x, z);
         const wob = 0.8 * Math.sin(u * 0.33 + ph) + 0.4 * Math.sin(u * 0.9 + 2 * ph), cx = x + nx * wob, cz = z + nz * wob;
-        const end = Math.min(1, Math.min(u, L - u) / 3.5), h = H * Math.sqrt(end) * (0.82 + 0.2 * Math.sin(u * 0.41 + ph * 3) + (R() - 0.5) * 0.22) * (joint ? 0.72 : 1), w = W * (0.45 + 0.55 * end) * (joint ? 0.72 : 1), y0 = caGround(cx, cz);
+        const gap = Math.hypot(cx - 1164.3, cz - 1049.4), end = clamp(Math.min(u, L - u, gap - 9) / 3.5, 0, 1),   // (the crag dips into the ground round the roe's glade at 3619 m: the 78 animals stay where they are)
+          h = H * Math.sqrt(end) * (0.82 + 0.2 * Math.sin(u * 0.41 + ph * 3) + (R() - 0.5) * 0.22) * (joint ? 0.72 : 1), w = W * (0.45 + 0.55 * end) * (joint ? 0.72 : 1), y0 = caGround(cx, cz);
         const V = CRAG.map(([o, f], k) => {
           step[k] = step[k] * 0.5 + (R() - 0.5) * 0.34; const out = (o + step[k] * 0.6) * w, px = cx + nx * out, pz = cz + nz * out, g = caGround(px, pz);
-          return [px, f ? Math.max(g - 0.35, y0 - 0.25 + h * (f + step[k] * 0.16) + dip * (u - L / 2)) : g - 0.6, pz]; });
+          return [px, f && end ? Math.max(g - 0.35, y0 - 0.25 + h * (f + step[k] * 0.16) + dip * (u - L / 2)) : g - 0.6, pz]; });
         // how much grass grows at this station on the lower ledge, the upper one and the crest (little in a joint)
         const me = { V, cx, cz, joint, soil: vary(mix(turf, turfDry, R()), R, 0.12), grass: [0.1, 0.15, 0.62].map((a, q) => a + 0.55 * Math.sin(u * (0.5 + q * 0.13) + ph * (q + 2)) + (R() - 0.5) * 0.5 - (joint ? 0.3 : 0)) };
         const ok = d < 60 && V.every(p => roadDist(p[0], p[2]) > CRAG_OFF);
