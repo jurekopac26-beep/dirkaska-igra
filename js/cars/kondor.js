@@ -26,7 +26,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: -1.0, lz: -0.74, y: 0.8 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: -1.0, lz: 0.74, y: 0.8 },
       },
-      over: { trunk: { lx: -0.86, y: 0.96 }, mirrorL: { lx: 0.3 }, mirrorR: { lx: 0.3 },
+      over: { trunk: { lx: -0.86, y: 0.96 }, mirrorL: { lx: 0.3, on: 'doorL' }, mirrorR: { lx: 0.3, on: 'doorR' },   // (the mirrors: on the doors, they go with them)
         quarterL: { lx: -0.494, lz: -0.94, y: 0.67, h: 0.12 }, quarterR: { lx: -0.494, lz: 0.94, y: 0.68, h: 0.12 } } },   // (the boot lid: the short deck behind the rear glass)
     mounts: {
       krilo: { x: -2.3, w: 0.84, part: 'trunk', front: -1.93 },
@@ -85,6 +85,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [2.38, 0.86, 0.23, 0.57, 0.72, 0.62, 0.02, 'b', 0.07]],       // the nose's face: the lamps, the grille
         eye: { x: -0.5, y: 1.0 },
       },
+      hi: true,   // (Nastavitve · Detajli avtov: Visoki: the engine bay's and the underside's small parts; the shell the same)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the cabin, the engine bay and the underside: the inner block over a car's 800, trimmed to the board's 1400 / 1750; drawn only once a door opens, a pane breaks or a part is off)
       wheels: { style: 'deep', w: 0.27, wR: 0.31, rim: [0.78, 0.79, 0.8], gap: 0.03 },
       build(K) {
