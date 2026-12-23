@@ -13,7 +13,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 - Realizem (`docs/realizem.md`): za vse nezamrznjene proge (4. 12.); odtrgano kolo = konec dirke; **vse kot v resnici**, samo po virih. Grafika in meni: 2–3 možnosti s slikami, en »ok«; grafika in fizika pred `main`: slike zdaj in potem. **Fizika vožnje se ne spreminja** (samo trki; izjemi: »Dež in sneg«, #605). MRAVLJA: meja 1750 trikotnikov; Trebević: 78 živali ob progi (O-22-6).
 
 ## Pravna varnost
-- Samo zemljepisna imena; brez logotipov, podjetij, lokalov, sponzorjev, prireditev, znamk avtov; **nikoli imen resničnih oseb**. Samo OSM in javni višinski modeli; **nikoli Google Maps, Earth, Street View**. Vir z licenco: `README.md`, »Zasluge«.
+- Samo zemljepisna imena; brez logotipov, podjetij, lokalov, sponzorjev, prireditev, znamk avtov; **nikoli imen resničnih oseb**. OSM in javni viri z licenco (višine, raba tal, Sentinel-2, krošnje, LiDAR, Overture, TUMFTM); obstoječe stavbe iz drugih zbirk ostanejo (O-23-1, O-23-2); **nikoli Google Maps, Earth, Street View**. Vir z licenco: `README.md`, »Zasluge«.
 
 ## Postopek
 - **`docs/vrsta.md` je edini vir lastništva**: ena tema = ena vrstica (račun, veja, PR, stanje); seja vrstico zasede, preden začne (nalogo s seznama na #382 označi tam, O-22-3); pred zagonom še `list_sessions` in odprti PR.

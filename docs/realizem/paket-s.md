@@ -9,7 +9,7 @@ Del `docs/realizem.md` (razdeljen po paketih 11. 11. 2026, ukrep 5 »Manj sklopo
   - Okna in vrata so tekstura v atlasu, ne geometrija. Balkoni in napušč so samo pri stavbah tik ob cesti.
   - Znamenitosti so po pravni oceni države.
 - **Koraki:**
-  - S0: orodje (Overture brez virov Google, strehe, ravni podrobnosti) in atlas fasad.
+  - S0: orodje (Overture; stavbe iz drugih zbirk, ki so že v igri, ostanejo, O-23-1; strehe, ravni podrobnosti) in atlas fasad.
   - S1: Nürburg, Livorno, Spa (Suzuka je od 9. 11. 2026 testna; odločitev uporabnika 10. 11., tabla #382, 6764251106).
   - S2: Medvode (po #494), Montréal, Štajerska. Bâlea in Los Caracoles imata malo stavb in gresta zraven brez svoje seje.
 - **Telefon:** cilj je +0 klicev risanja (atlas, skupne mreže) in največ ~150 tisoč oglišč na progo.

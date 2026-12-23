@@ -529,3 +529,9 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
+
+## Odločitve 23. 12. 2026 (po odločitvi uporabnika)
+
+- **O-23-1 Stavbe, ki niso iz OSM, ostanejo.** Velja za stavbe iz Google Open Buildings, Microsoft ML Buildings, zbirke Zenodo 8174931 in IGN España (prek Overture). Vir se navede v »Zaslugah«. To je izjema od pravila »samo OSM«. Števila po progah: `docs/viri-prog.md`.
+- **O-23-2 Dovoljeni so javni viri z licenco**, navedeni v »Zaslugah«: ESA WorldCover, Sentinel-2, višine dreves (Meta/WRI in ETH), javni LiDAR, Overture in TUMFTM. Google Maps, Earth in Street View ostanejo prepovedani.
+- **O-23-3 Proge se posodabljajo bolj podrobno**, čim bolj podobno pravim, in zanje se vzame več časa. Postopek: `docs/realizem.md`, »Podrobna posodobitev (23. 12.)«. Za posodobitve prog meja ene ure na nalogo (O-22-3, točka 5) ne velja; ena proga ostane ena seja in en PR.

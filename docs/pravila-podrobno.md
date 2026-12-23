@@ -36,7 +36,7 @@ Citati, datumi in zgodovina so v `docs/odlocitve.md` (razdelki kot tu); podrobno
 
 ## Pravna varnost
 - Samo zemljepisna imena; brez logotipov, imen podjetij, lokalov, sponzorjev, prireditev in znamk avtomobilov; table in napisi generični ali izmišljeni. **Nikoli imen resničnih oseb** (navijači, table, ovinki, komentar); ovinek po osebi, podjetju ali lokalu dobi opisno ime.
-- Podatki samo iz OpenStreetMap in javnih višinskih modelov (SRTM, Copernicus DEM, USGS 3DEP …); **nikoli Google Maps, Earth ali Street View**.
+- Podatki iz OpenStreetMap, javnih višinskih modelov (SRTM, Copernicus DEM, USGS 3DEP …) in drugih javnih virov z licenco (odločitvi O-23-1 in O-23-2, `docs/odlocitve.md`); **nikoli Google Maps, Earth ali Street View**.
 - Vsak vir z licenco gre v `docs/zasluge/<id>.md` (OSM in izpeljano: ODbL 1.0); razdelek »Zasluge« v `README.md` sestavi `node tools/zasluge.mjs`.
 
 ## Meni (`js/menu.js`, `css/menu.css`)
