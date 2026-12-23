@@ -94,7 +94,9 @@
   /* ---------------- terrain tiles: 100 m, full within S.tileR of the road (or in a zone: the lifts' stations and lower towers), coarse to S.tileR2;
      merged four to a mesh (fewer draw calls) ---------------- */
   let ZN = [];
-  function tileOn(ti, tj) {
+  const RIVT = new Set();   // (the tiles a river with water runs through, of the build under way)
+  function tileOn(ti, tj) { const on = tileBy(ti, tj); return on === 2 && RIVT.has(tj * API.VR.G.ntx + ti) ? 1 : on; }   // (a river's tile fine: a bed 12 m wide is lost in the coarse 10 m cells)
+  function tileBy(ti, tj) {   // a tile by its distance from the road: fine (with the forest), coarse, or none
     const G = API.VR.G, L = VRC * VRT, x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = vrDist(x, z);
     let dz = 1e9; for (const [zx, zz, r] of ZN) dz = Math.min(dz, Math.hypot(x - zx, z - zz) - r);
     return d < S.tileR || dz < 60 ? 1 : d < S.tileR2 || dz < 150 ? 2 : 0;
@@ -299,10 +301,12 @@
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind]), clear of the road and the side roads
     const blds = [];
     for (const b of def.bld || []) { const [x, z, L, W, ang, hgt, kind] = b; if (L < 2.5 || W < 2.5) continue;
+      if (S.excl && S.excl.some((e) => Math.hypot(x - e[0], z - e[1]) < e[2])) continue;   // (none in the track's own circles: its landmark stands there)
       if (S.bldOmit && S.bldOmit(x, z)) continue;   // (style.bldOmit: the ones the track draws itself, e.g. Krásna Hôrka's castle and chapel)
       const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
       for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz); if ((n.i >= 0 && n.dd < 1.5) || vrStubAt(px, pz, 0.8)) ok = false; }
-      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind }); }
+      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind, own: !!(S.ownBld && S.ownBld(x, z, L, W)) }); }   // (own: the track's S.extra draws it itself, only its collision block here)
+    if (S.pads) for (const p of S.pads(T)) P.pads.push(p);   // (the track's own levelled plots {x, z, r, b, h}: a castle's hilltop the surface model has its roofs in)
     // the car parks (def.pulls [x, z, radius, distance]): a level plot at the road's height
     const pulls = [];
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
@@ -317,6 +321,7 @@
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const p of pulls) exclPush(p.x, p.z, p.r + 2);
     stubExcl(exclPush);
+    for (const [x, z, r] of [...(S.clear || []), ...(S.excl || [])]) exclPush(x, z, r);   // (S.clear, S.excl: circles the track's own things keep free of the trees)
     if (typeof S.keepOut === 'function') S.keepOut(exclPush);   // (the track's own things that S.extra draws later, kept clear of the trees: Koli, Cusco, Ghoufi, the obcestje files; the spoj of #1011 had lost it)
 
     /* ---- terrain tiles (four to a mesh), the lakes (ice in a snowy world) ---- */
@@ -324,10 +329,13 @@
     const tMat = pkGroundMat();
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      // the rivers with water (def.riverBeds); Longyearbyen is a frozen test track: its bed stays without the water, as it was frozen
+      const rivers = def.id === 'longyearbyen' ? [] : P.rivers, tileAt = (x, z) => [Math.floor((x - G.x0) / (VRC * VRT)), Math.floor((z - G.z0) / (VRC * VRT))];
+      RIVT.clear(); for (const R of rivers) for (const [x, z] of R.pts) for (const [a, b] of [[0, 0], [-12, 0], [12, 0], [0, -12], [0, 12]]) { const [ti, tj] = tileAt(x + a, z + b); RIVT.add(tj * G.ntx + ti); }
       for (let tj = 0; tj < G.ntz; tj += 2) for (let ti = 0; ti < G.ntx; ti += 2) {
         const pos = [], nor = [], col = [], uv = [], stp = [], idx = []; let nv = 0;
         for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const i = ti + a, j = tj + b; if (i >= G.ntx || j >= G.ntz) continue; const on = tileOn(i, j); if (!on) continue;
-          if (on === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
+          if (tileBy(i, j) === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
         if (!nv) continue;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -348,7 +356,17 @@
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
         exclPush(L.cx, L.cz, Math.max(L.x1 - L.x0, L.z1 - L.z0) / 2 + 6);
       }
-      if (P.lakes.length && !SN) out.dyn.water = tex.water;
+      for (const R of rivers) {   // a ribbon of water down the bed, only where the ground is drawn: level from bank to bank, its edges 4 m into the banks or, where the land falls away, down into it (never in the air)
+        const g = new GB(true), hw = R.w / 2, O = [-hw - 4, -hw, -hw * 0.5, 0, hw * 0.5, hw, hw + 4], n = R.pts.length, uv = (q) => [q[0] / 14, -q[2] / 14];
+        const col = O.map(o => [0, 1, 2].map(k => lerp(shal[k], deep[k], sstep(1, 8, hw - Math.abs(o)))));
+        const row = (k) => { const p = R.pts[k], q = R.pts[Math.min(n - 1, k + 1)], r = R.pts[Math.max(0, k - 1)], tx = q[0] - r[0], tz = q[1] - r[1], l = Math.hypot(tx, tz) || 1;
+          return O.map(o => { const x = p[0] - tz / l * o, z = p[1] + tx / l * o; const y = vrGround(x, z), h = R.h[k]; return [x, Math.abs(o) < hw ? (y < h + 0.6 ? Math.max(h, y + 0.12) : h) : Math.min(h, y - (Math.abs(o) > hw ? 0.4 : -0.1)), z]; }); };   // (a shoal just out of the water, where the road's slope meets the bed: the water over it, unbroken)
+        for (let k = 1, A = row(0); k < n; k++) { const B = row(k);
+          if (tileOn(...tileAt(R.pts[k][0], R.pts[k][1]))) for (let m = 0; m + 1 < O.length; m++) g.quadUp(A[m], A[m + 1], B[m + 1], B[m], [col[m], col[m + 1], col[m + 1], col[m]], [uv(A[m]), uv(A[m + 1]), uv(B[m + 1]), uv(B[m])]);
+          A = B; }
+        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.name = 'river'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+      }
+      if ((P.lakes.length || rivers.length) && !SN) out.dyn.water = tex.water;
     }
 
     /* ---- the road: asphalt with its lines (S.road: white or yellow, a broken centre line, the double unbroken one through the sharper bends, the
@@ -497,6 +515,7 @@
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = vrGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       const roofOf = () => (SN ? vary(roofSnow, RB, 0.03) : vary(S.bld.roofs[Math.floor(RB() * S.bld.roofs.length)], RB, 0.1));
       for (const b of blds) {
+        if (b.own) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); continue; }
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b);
         if (b.kind === 2) { const col = vary([0.6, 0.62, 0.6], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 4.2, b.W, b.ang, col, null, true); gable(g, b.x, hi + 3.9, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.18, b.ang, roofOf(), col); }
         else if (b.kind === 3) { const wd = vary([0.5, 0.36, 0.22], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 2.5, b.W, b.ang, wd, null, true); gable(g, b.x, hi + 2.2, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.45, b.ang, roofOf(), wd); }
