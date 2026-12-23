@@ -230,7 +230,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      and hangers, the heat shields, the guard's slots, the collector tank's hatch, the air jacks' feet. Nothing under 0.115 (the
         //      diffuser's fins), nothing over the cabin's floor but in the tunnel ----
         { const CFL = [0.085, 0.085, 0.095], CFL2 = [0.115, 0.115, 0.125], PLK = [0.33, 0.23, 0.14], STL = [0.22, 0.22, 0.235], AL = [0.48, 0.49, 0.51], AL2 = [0.36, 0.37, 0.39], EXH = [0.42, 0.39, 0.35], EXH2 = [0.5, 0.48, 0.45], RUB = [0.05, 0.05, 0.055];
-          const hi = K.hi, XF = K.arches[0].x, XR = K.arches[1].x, HF = K.hw - 0.3, HR = K.hw - 0.33, WZ = 0.62;   // (HF, HR: the tyres' inner faces, front and rear; WZ: the floor's half width between the wheels)
+          const hi = K.hi, XF = K.arches[0].x, XR = K.arches[1].x, HF = K.hw - 0.15, HR = K.hw - 0.165, WZ = 0.62;   // (HF, HR: the tyres' inner faces, front and rear; WZ: the floor's half width between the wheels)
           const FL = [[1.96, 0.155], [1.7, 0.155], [0.88, 0.148], [0.1, 0.136], [-0.98, 0.131], [-1.58, 0.13], [-1.862, 0.121]];   // (the floor's height along the car: just over the shell's foot)
           const fy = (x) => { for (let i = 1; i < FL.length; i++) if (x >= FL[i][0]) { const [a, b] = [FL[i - 1], FL[i]]; return b[1] + (a[1] - b[1]) * Math.min(1, (x - b[0]) / (a[0] - b[0])); } return FL[FL.length - 1][1]; };
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -264,8 +264,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const s of [-1, 1]) {
               // the half shafts, the lower wishbones, the uprights' feet
               rod([XR, 0.185, s * 0.09], [XR, 0.186, s * HR], 0.0145, STL);
-              blade([R1 - 0.03, 0.165, s * 0.24], [XR + 0.03, 0.162, s * HR], 0.018); blade([R0 + 0.03, 0.165, s * 0.24], [XR - 0.03, 0.162, s * HR], 0.018);
-              blade([F0 + 0.03, 0.18, s * 0.22], [XF - 0.01, 0.17, s * HF], 0.018); blade([F1 - 0.03, 0.18, s * 0.22], [XF + 0.01, 0.17, s * HF], 0.018);
+              blade([R1 - 0.03, 0.165, s * 0.24], [XR + 0.03, 0.176, s * HR], 0.018); blade([R0 + 0.03, 0.165, s * 0.24], [XR - 0.03, 0.176, s * HR], 0.018);
+              blade([F0 + 0.03, 0.18, s * 0.22], [XF - 0.01, 0.23, s * HF], 0.018); blade([F1 - 0.03, 0.18, s * 0.22], [XF + 0.01, 0.23, s * HF], 0.018);
               // the exhaust: the pipe from the engine bay down into its recess, the flat silencer, under the axle, up over the diffuser to the tip (the garage's options' way: the garage's pipes lie round it)
               part([0.09, 0.143, s * EZ], [-0.4, 0.143, s * EZ], 0.021, 0.021, 4, 1, EXH);
               tub(-0.86, -0.42, s * EZ, 0.045, 0.121, EY, 0.012, EXH2, EXH);
@@ -280,9 +280,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               pan(1.78, 1.9, -0.34, 0.34, RUB, 0.002);   // the radiator's outlet
               for (const z of [-0.6, 0, 0.6]) pan(1.72, 1.93, z - 0.045, z + 0.045, PLK, 0.004);   // the skid blocks
               for (const s of [-1, 1]) {
-                rod([XF + 0.13, 0.198, s * 0.36], [XF + 0.1, 0.19, s * HF], 0.01);
-                rod([XF - 0.14, 0.168, s * 0.5], [XF - 0.03, 0.166, s * 0.6], 0.011, STL); rod([XR + 0.155, 0.158, s * 0.5], [XR + 0.05, 0.156, s * 0.58], 0.01, STL);
-                at(XR - 0.05, XR + 0.05, 0.156, 0.156, s * (HR - 0.03), s * HR, AL2); at(XF - 0.05, XF + 0.05, 0.164, 0.164, s * (HF - 0.03), s * HF, AL2);   // the uprights
+                rod([XF + 0.13, 0.198, s * 0.36], [XF + 0.02, 0.245, s * HF], 0.01);
+                rod([XF - 0.14, 0.168, s * 0.5], [XF - 0.05, 0.214, s * 0.56], 0.011, STL); rod([XR + 0.155, 0.158, s * 0.5], [XR + 0.03, 0.17, s * 0.68], 0.01, STL);
+                at(XR - 0.05, XR + 0.05, 0.17, 0.17, s * (HR - 0.03), s * HR, AL2); at(XF - 0.05, XF + 0.05, 0.224, 0.224, s * (HF - 0.03), s * HF, AL2);   // the uprights
                 for (const x of [-0.76, -0.52]) at(x - 0.012, x + 0.012, 0.1195, 0.1195, s * EZ - 0.05, s * EZ + 0.05, STL);   // the silencer's straps
                 for (const x of [-0.2, -1.05]) at(x - 0.014, x + 0.014, 0.1205, 0.1205, s * EZ - 0.022, s * EZ + 0.022, STL);   // the pipe's hangers
                 at(R0 + 0.02, R1 - 0.02, 0.22, 0.22, s * E0, s * E1, AL);   // the heat shield over the pipe in the rear bay
