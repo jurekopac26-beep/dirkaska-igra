@@ -19,6 +19,7 @@
    Drawn too: the raceway's own links across the infield that this layout leaves out
      (OSM highway=raceway, ways 30857652, 30857653, 318068134), only their asphalt and only outside the barriers (cut along
      them, so it runs up to the barrier as if on under it): the barriers, the run-offs and the road are as they were. Width: the lap's own (11 m, assumed: no width in OSM).
+   Drawn too: the two retaining walls between the I/9's roadways (OSM barrier=retaining_wall; the height from the terrain, not in OSM).
    Not drawn again: the noise barrier and the fence (#844), the streams, the power lines and the buildings (js/world-sosnova.js); a road inside the barriers.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-22; metres, origin = the junction where the route
    starts, x east, z south (tools/sosnova/sosnova.json's lat0/lon0); the lines simplified to 0.25 m.
@@ -62,6 +63,9 @@
     [0,2,-331,190.5,-320.2,117.7],
     [0,2,-348.5,4.3,-350.3,25.3,-352.6,88]
   ];
+  // the retaining walls between the I/9's two roadways (OSM barrier=retaining_wall, ways 759353585 and 1082928039): x, z, ...; the western
+  // roadway lies higher. OSM has no height: the top is the higher ground just west of the wall, the foot the ground east of it
+  const RETAIN = [[-318, 48, -312.2, -21.2, -312.6, -33.8], [-316, -22, -315.9, -28.7]];
   // each class: its lane's width and its paved edge each side, as the main road's are made (ČSN 73 6101: the I/9 as S 9.5, 3.5 m lanes, a
   // 0.25 m guiding strip and a 0.5 m paved shoulder; the 00913 as S 6.5, 2.75 m lanes and a 0.25 m strip), its width with no lanes tag (the
   // 00913: 2 lanes; the others assumed), its colour over the asphalt's picture (the I/9 of 2011 darker and even, the small roads paler)
@@ -73,7 +77,7 @@
   // a road's width: its lanes × its class's lane width and the two paved edges; with no lanes tag, its class's width
   const wide = (W) => { const [lw, e, w0] = CL[W[0]]; return W[0] === 1 && W[1] === 1 && BRANCH ? BRANCH : W[1] ? W[1] * lw + 2 * e : w0; };
   const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
-  const PK = [1.02, 1.02, 1.04], POLE = [0.62, 0.64, 0.66], PLATE = [0.94, 0.94, 0.92];
+  const PK = [1.02, 1.02, 1.04], POLE = [0.62, 0.64, 0.66], PLATE = [0.94, 0.94, 0.92], WALL_C = [0.62, 0.61, 0.58], WALL_T = [0.7, 0.69, 0.66];
   // smooth patches (value noise on a 9 m lattice, from the place alone: the same every time, no draw from the world's random numbers)
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const patch = (x, z) => {
@@ -107,7 +111,7 @@
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, links: 0, linkA: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, links: 0, linkA: 0, walls: 0, wallH: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
@@ -265,6 +269,27 @@
         }
         exclPush(cx, cz, 3); st.parkCells++;
       }
+    }
+
+    // the retaining walls: plain concrete 0.4 m thick (assumed), every ~4 m a section from the ground up to the higher side's ground (0.1 m over it)
+    for (const W of RETAIN) {
+      const R = [], put = (x, z, nx, nz) => {
+        const g = (o) => nrGround(x + nx * o, z + nz * o), lo = Math.min(g(0), g(1)) - 0.3, hi = Math.max(g(0), g(-2), g(-4)) + 0.1, q = (o, y) => [x + nx * o, y, z + nz * o];
+        R.push([q(0.2, lo), q(0.2, hi), q(-0.2, hi), q(-0.2, lo), q(0, (lo + hi) / 2)]); st.wallH = Math.max(st.wallH, Math.round((hi - lo - 0.3) * 100) / 100);
+        exclPush(x, z, 1.5); CR.avoid(x, z, 1);
+      };
+      for (let q = 0; q + 3 < W.length; q += 2) {
+        const dx = W[q + 2] - W[q], dz = W[q + 3] - W[q + 1], L = Math.hypot(dx, dz), m = Math.ceil(L / 4), nx = -dz / L, nz = dx / L;
+        const sg = nx < 0 ? -1 : 1;   // (the normal to the east, the lower side)
+        for (let t = q ? 1 : 0; t <= m; t++) put(W[q] + dx * t / m, W[q + 1] + dz * t / m, nx * sg, nz * sg);
+      }
+      for (let k = 0; k + 1 < R.length; k++) {
+        const a = R[k], b = R[k + 1], inn = a[4].map((v, i) => (v + b[4][i]) / 2), g = scen.get(inn[0], inn[2]);
+        for (const e of [0, 1, 2]) g.quadO(a[e], b[e], b[e + 1], a[e + 1], e === 1 ? WALL_T : WALL_C, inn);
+        if (!k) g.quadO(a[0], a[1], a[2], a[3], WALL_C, inn);
+        if (k + 2 === R.length) g.quadO(b[0], b[1], b[2], b[3], WALL_C, inn);
+      }
+      st.walls++;
     }
 
     // the bus stops: a grey pole with a blank plate across the nearest road (no text, no shelter, no bench: as in OSM)

@@ -489,3 +489,13 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+## sosnova-realizem
+
+Sosnová, popis na #1627 (23. 12. 2026, PR @PR@, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Točke 2–5 slonijo na ortofotu ČÚZK, katerega licence nismo potrdili, zato v igri ni nič spremenjeno.
+
+1. **Ortofoto ČÚZK kot vir:** **A** seja poišče pisne pogoje; če dovolijo rabo z navedbo, ga vpiše v zasluge in po njem popravi točke, kjer izbereš B (priporočeno); **B** ga ne uporabljamo, točke 2–5 ostanejo, kot so.
+2. **Pesek v ovinkih** (`vprasanje-pesek-100m.webp`; spremeni vožnjo): **A** ostane v skoraj vseh ovinkih; **B** samo levo pri 505–610, 718–755, 918–985 in 1.548–1.590 m, drugod trava (priporočeno, če je 1 A).
+3. **Desno ob startu, 1.620–1.690 in 0–100 m** (`vprasanje-tribuna-1680m.webp`; asfalt spremeni vožnjo): **A** trava in tribuna ostaneta; **B** širok asfalt (12–20 m), tribuna drugam; njeno pravo mesto (morda levo, 5–35 m) ni dokazano.
+4. **Povezave dirkališča čez notranjost** (`vprasanje-povezava-1200m.webp`: kos asfalta desno se konča v travi): **A** ostanejo samo kosi iz OSM zunaj pregrad (odločitev 21. 12.); **B** dorišemo manjkajoče po ortofotu, samo videz (priporočeno, če je 1 A).
+5. **Stavbe in ograje** (`vprasanje-stavbe-1600m.webp`): **A** ostane; **B** bele strehe treh hal levo pri 1.590–1.690 m, pregrade iz gum levo pri 1.060–1.210 in 1.500–1.600 m, rumena oziroma rumeno-modra ograja levo pri 610–810 m (priporočeno, če je 1 A).
