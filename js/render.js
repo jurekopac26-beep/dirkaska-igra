@@ -3390,7 +3390,13 @@ const Render = (function () {
     { const sm = renderer.shadowMap, r0 = sm.render, show = (on) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }
+        // (def.viewCull, Trebević: the plant chunks that cast their own shadows, cullByDistance: one out of the view is drawn into the shadow
+        // map while one of its boxes is in the sun's shadow box, one in the view only then too; after the pass each as the view left it)
+        if (on) { if (world && world.cull && viewCullOn()) { sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum();
+            for (const c of world.cull) { const m = c.m, u = m.userData; if (!m.castShadow || !u.vb || u.ov === 2 || !(m.visible || u.ov)) continue;
+              if (boxesIn(m, fr) !== m.visible) { m.visible = !m.visible; shFlip.push(m); } } } }
+        else if (shFlip.length) { for (const m of shFlip) m.visible = !m.visible; shFlip.length = 0; } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
       sm.render = function (...a) { show(true); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
@@ -4921,12 +4927,20 @@ const Render = (function () {
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
     }
-    if (detailDist === Infinity || !world || !world.cull) return;
-    const cx = camera.position.x, cz = camera.position.z;
+    const vc = viewCullOn();
+    if ((detailDist === Infinity && !vc) || !world || !world.cull) return;
+    const cx = camera.position.x, cz = camera.position.z, ff = vc && scene.fog ? scene.fog.far + 20 : Infinity;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
+      if (m.visible && m.userData.vb && vc && Math.sqrt(dx * dx + dz * dz) - c.r > ff) { m.visible = false; m.userData.ov = 2; offView.push(m); }   // (def.viewCull: wholly past the haze's end, as far as the camera draws)
+      else if (m.visible && m.userData.vb && (vc || !m.castShadow) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
+  // def.viewCull (Trebević, 23. 12. 2026: 1.8 million vertices a frame on VISOKA, nearly all of them the forest's plant chunks, more than half
+  // of those in chunks three.js drew for their bounding sphere with not a plant in the picture): the view test of the lower tiers on every
+  // tier and for the chunks that cast their own shadows too (the shadow map's pass shows those in the sun's shadow box, init), and no chunk
+  // drawn wholly past the haze's end. What the camera sees and the shadows that fall in the shadow box are as before
+  const shFlip = [];
+  function viewCullOn() { return !!(curTrack && curTrack.def && curTrack.def.viewCull) && !dbg.noViewCull; }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
   // (unviewCull), so between frames everything is as the distance alone left it
