@@ -6,7 +6,8 @@
 // Also: a real conflict in a page (left marked, without stamps, exit 1), a merge without conflicts that brings a stamp (taken off into
 // the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2). The
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
-// docs/zasluge after the merge, and an older branch's README »Zasluge« line moved into docs/zasluge.
+// docs/zasluge after the merge, an older branch's README »Zasluge« line moved into docs/zasluge, and the frozen tracks' block of README
+// »Zasluge« kept (merged three-way) when README.md conflicts.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -30,6 +31,7 @@ const stamps = () => read('index.html').match(/\?v=/g) || [];
 const parents = () => git('rev-list', '--parents', '-n', '1', 'HEAD').split(' ').length - 1;
 const conflicted = () => git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
 
+(async () => {
 try {
   git('init', '-q');
   git('config', 'commit.gpgsign', 'false');
@@ -215,6 +217,75 @@ try {
   assert.match(read('README.md'), /\n- a\n- b\n- c \(js\/tracks\/t1\.js\)\n$/);
   assert.strictEqual(zas(true).status, 0);
 
+  // 4g. the frozen tracks' block of README »Zasluge« (its lines are only there, not in docs/zasluge) stays when README.md conflicts: the
+  // same line above changed on both sides (a table row each side added after it, so the tool resolves it), another line of the block
+  // changed on each side, one added and one taken out
+  const { FROZEN_BEGIN, FROZEN_END } = await import(require('url').pathToFileURL(ZAS).href);
+  const block = (...l) => [FROZEN_BEGIN, ...l, FROZEN_END].join('\n') + '\n';
+  const table = (...rows) => '# Igra\n\n| a |\n|---|\n' + rows.map(x => `| ${x} |\n`).join('') + '\n## Zasluge\n\n';
+  git('checkout', '-q', '-b', 'f0', 'main');
+  write('docs/zasluge/splosno.md', '- a\n');
+  write('README.md', table('1') + block('- f1', '- f2', '- f3', '- f4', '- f5'));
+  zas(); commit('f0', '--strip');
+  assert.ok(read('README.md').endsWith(block('- f1', '- f2', '- f3', '- f4', '- f5')));
+  git('checkout', '-q', '-b', 'f1', 'f0');
+  write('README.md', table('1', '2') + block('- f1', '- f2', '- f3', '- f4', '- f5'));
+  zas(); commit('f1', '--strip');
+  git('checkout', '-q', '-b', 'f2', 'f0');
+  write('README.md', table('1', '3') + block('- f1', '- f2', '- f3', '- f4', '- f5'));
+  zas(); commit('f2', '--strip');
+  git('checkout', '-q', '-b', 'f1a', 'f1');
+  r = tool('f2');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /samodejno rešeni spori: README\.md/);
+  assert.ok(read('README.md').startsWith(table('1', '2', '3')), read('README.md'));
+  assert.ok(read('README.md').endsWith('\n- a\n' + block('- f1', '- f2', '- f3', '- f4', '- f5')), 'zasluge zamrznjenih prog ostanejo:\n' + read('README.md'));
+  assert.strictEqual(zas(true).status, 0);
+
+  // 4h. both sides changed the block: f1 changed and f6 added here, f3 taken out and f5 changed there: all four kept
+  git('checkout', '-q', '-b', 'f3', 'f1');
+  write('README.md', table('1', '2') + block('- f1 (nova)', '- f2', '- f3', '- f4', '- f5', '- f6'));
+  zas(); commit('f3', '--strip');
+  git('checkout', '-q', '-b', 'f4', 'f2');
+  write('README.md', table('1', '3') + block('- f1', '- f2', '- f4', '- f5 (nova)'));
+  zas(); commit('f4', '--strip');
+  git('checkout', '-q', 'f3');
+  r = tool('f4');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.ok(read('README.md').endsWith('\n- a\n' + block('- f1 (nova)', '- f2', '- f4', '- f5 (nova)', '- f6')), read('README.md'));
+
+  // 4i. the same line of the block changed differently: a real conflict, left marked inside the block with both lines
+  git('checkout', '-q', '-b', 'f5', 'f1');
+  write('README.md', table('1', '2') + block('- f1', '- f2 (tu)', '- f3', '- f4', '- f5'));
+  zas(); commit('f5', '--strip');
+  git('checkout', '-q', '-b', 'f6', 'f2');
+  write('README.md', table('1', '3') + block('- f1', '- f2 (tam)', '- f3', '- f4', '- f5'));
+  zas(); commit('f6', '--strip');
+  git('checkout', '-q', 'f5');
+  r = tool('f6');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), ['README.md']);
+  assert.match(read('README.md'), /začetek[^\n]*\n- f1\n<<<<<<<[^\n]*\n- f2 \(tu\)\n[^]*\n- f2 \(tam\)\n>>>>>>>[^\n]*\n- f3\n- f4\n- f5\n<!-- zamrznjene-proge: konec -->\n$/);
+  git('merge', '--abort');
+
+  // 4j. a branch from before the block (its README »Zasluge« without the marks) merges main that has it: main's block stays
+  git('checkout', '-q', '-b', 'g0', 'main');
+  write('README.md', table('1') + '- a\n- f1\n- f2\n');
+  commit('g0', '--strip');
+  git('checkout', '-q', '-b', 'gnov', 'g0');
+  write('docs/zasluge/splosno.md', '- a\n');
+  write('README.md', table('1', '3') + block('- f1', '- f2'));
+  zas(); commit('gnov', '--strip');
+  git('checkout', '-q', '-b', 'gstar', 'g0');
+  write('README.md', table('1', '2') + '- a\n- f1\n- f2\n');
+  commit('gstar', '--strip');
+  r = tool('gnov');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.ok(read('README.md').startsWith(table('1', '2', '3')), read('README.md'));
+  assert.ok(read('README.md').endsWith('\n- a\n' + block('- f1', '- f2')), read('README.md'));
+  assert.strictEqual(read('docs/zasluge/splosno.md'), '- a\n');
+  assert.strictEqual(zas(true).status, 0);
+
   // 5. a fast-forward: main's commits stay as they are
   git('checkout', '-q', 'ff');
   r = tool('main');
@@ -230,3 +301,4 @@ try {
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
+})().catch(e => { console.error(e); process.exit(1); });
