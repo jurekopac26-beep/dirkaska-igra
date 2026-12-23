@@ -268,6 +268,11 @@
   const P2 = [[-919.2, 1002.5], [-959.6, 1096.3], [-971.6, 1097.7], [-931.9, 999.9]];
   const P2O = [[-919.2, 1002.5], [-959.6, 1096.3], [-962.4, 1095.1], [-969, 1098.7], [-971.6, 1097.7], [-940.4, 1024.6], [-942.1, 1023.8], [-931.9, 999.9], [-927.4, 1001.8], [-922, 1001]];
   const HUT = [-928.6, 993.05, 6.7, 4.4, 1.17];
+  // the building at 3150 m (way 71833360, def.bld's first): its size and angle are OSM's, its place is NOT the real one: the game's road is twice as
+  // wide as the real one and the builder leaves it out, so it stands 13.9 m further from the road (the user's choice, 23. 12. 2026), past the
+  // barrier line. OSM has no height: two storeys, the windows, the door and the colours are assumed. The circle keeps the trees off it (as the
+  // builder's own for a building) and holds only while they are planted, so that nothing else's draw moves
+  const STAVBA = [-1144.5, 1323, 15, 11.9, 0.555]; let stExcl = null;
   // two traffic signs (OSM traffic_sign nodes 3105381468, SK:B1 with SK:E12, and 356429786, IP5; no inscriptions). Both nodes lie on the road's middle: the
   // first stands where the way with the limits begins for the traffic coming the other way (1214398630), so on its right, our left, its back to us; the second assumed the same
   const NOVEH = [-797.3, 786.8], BLUE = [-791.2, 826.5];
@@ -321,6 +326,7 @@
         if (s >= S0 + AH) A.VR.pads.push({ x, z, r: hw + 1.5, b: 7, h: G(s - AH) }); }); }
     for (const [x, z] of SURVEY) excl(x, z, 1.5);
     danExcl = excl(...DANCAR);
+    stExcl = excl(STAVBA[0], STAVBA[1], Math.hypot(STAVBA[2], STAVBA[3]) / 2 + 3.2);
     excl(ADIT[0], ADIT[1], 4); excl(HUT[0], HUT[1], 6);
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
   }
@@ -457,6 +463,26 @@
       ctx.CR.block(x - fx * 1.6, z - fz * 1.6, 5, 5, a); } }
   }
 
+  // the building at 3150 m: plastered walls on a stone base down to the slope's lowest corner, a tiled gable roof as the village's below the
+  // castle; the windows in two rows, the door in the long wall towards the road (blank: no sign on it)
+  function stavba(ctx) {
+    const A = World.api, { box, gable } = A, T = A.T, gH = ctx.out.groundH, [x, z, L, W, a] = STAVBA, c = Math.cos(a), s = Math.sin(a), g = ctx.scen.get(x, z);
+    const at = (u, v) => [x + c * u - s * v, z + s * u + c * v]; let lo = 1e9, hi = -1e9;
+    for (let p = -4; p <= 4; p++) for (let q = -4; q <= 4; q++) { const y = gH(...at(p / 8 * L, q / 8 * W)); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const y0 = hi + 0.25, H = 5.6, wall = [0.91, 0.86, 0.74], st = [0.6, 0.58, 0.54], glass = [0.2, 0.23, 0.27], fr = [0.95, 0.94, 0.91];
+    box(g, x, lo - 0.4, z, L + 0.06, y0 - lo + 0.4, W + 0.06, a, st, st, true);
+    box(g, x, y0 - 0.4, z, L, H + 0.4, W, a, wall, wall, true);   // (sunk into the base and up into the roof: no sun through the joints)
+    gable(g, x, y0 + H - 0.25, z, L + 0.2, W + 0.8, 4.2, a, [0.5, 0.27, 0.21], wall);
+    // a pane on a wall: the wall's outward direction (du, dv), t along it, y from the floor, half its width, its height
+    const pane = (du, dv, t, y, hw, h, e, col) => { const o = (du ? L : W) / 2 + e, P = (k, yy) => { const [px, pz] = at(du ? du * o : t + k * hw, dv ? dv * o : t + k * hw); return [px, y0 + yy, pz]; };
+      g.quadO(P(-1, y), P(1, y), P(1, y + h), P(-1, y + h), col, [x, y0 + y + h / 2, z]); };
+    const n = A.vrNear(x, z), door = n.i >= 0 && (T.px[n.i] - x) * -s + (T.pz[n.i] - z) * c < 0 ? -1 : 1;   // (the long wall nearer the road)
+    for (const [du, dv, ts] of [[0, 1, [-5.6, -2.8, 0, 2.8, 5.6]], [0, -1, [-5.6, -2.8, 0, 2.8, 5.6]], [1, 0, [-3.6, 0, 3.6]], [-1, 0, [-3.6, 0, 3.6]]]) for (const t of ts) for (const y of [0.95, 3.75]) {
+      if (dv === door && t === 0 && y < 1) { pane(du, dv, t, 0, 0.62, 2.25, 0.03, fr); pane(du, dv, t, 0, 0.5, 2.12, 0.05, [0.36, 0.25, 0.17]); const [px, pz] = at(0, dv * (W / 2 + 0.6)); box(g, px, lo - 0.4, pz, 1.8, y0 - lo + 0.4, 1.2, a, st, st, true); continue; }
+      pane(du, dv, t, y, 0.62, 1.35, 0.03, fr); pane(du, dv, t, y + 0.1, 0.52, 1.15, 0.05, glass); }
+    ctx.CR.block(x, z, L + 1, W + 1, a);
+  }
+
   World.ext.krasnahorka = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     // the castle's limestone in the verges and on the unpaved roads (the texture is brown: the colours only turn it pale); no snow poles: the road is
@@ -475,6 +501,6 @@
     keepOut, pullCar,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (danExcl) danExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();
