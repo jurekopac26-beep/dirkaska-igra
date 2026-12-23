@@ -2655,6 +2655,10 @@ const Core = (function () {
   const KR_CK = false;    // (the run from the police, c.ck: trki/c6-beg)
   const KR_TL = false;    // (a truck with its semi-trailer, c.tl: trki/c5-prikolica)
   const KR_PIT = false;   // (the pit lane, c.inPit: trki/c7-boksi)
+  // (Realistična with a friend online, trki/c10-splet-jedro: one phone decides a touch for both cars, js/trki/splet.js; false: a friend's car exactly as
+  // before, each phone its own knock. Asked only where Realistična is in use (krOn of both cars); online the version is the default one until
+  // js/game.js testOf says otherwise, trki/c11)
+  const KR_NET = true;
   const krOn = (c) => KR && (KR_CK || !c.ck) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
   function kvMake() {
     const id = TX.cv != null && KV_IDS[TX.cv] ? KV_IDS[TX.cv] : KV_DEF; if (id === 'old') return null;
@@ -4870,7 +4874,8 @@ const Core = (function () {
      tyres do (kTake; Realistična: of the turn more where the two would else leave the knock with more energy than they came with, kTurnR). A
      friend's car online is not moved here (its own phone moves it): the local car takes the whole separation and only its own share of the push.
      Damage, sparks (the knock, or two flanks grinding past each other), the scrape marks: carKnockFx */
-  function kCollide(a, b, K) {
+  function kCollide(a, b, K, S) {
+    if (S === undefined && KR_NET && !a.net !== !b.net && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;   // (the two boxes' reach)
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
@@ -4879,13 +4884,20 @@ const Core = (function () {
     const o = rboxHit(a, b);
     if (!o) {   // (the round corners apart, the cars' bodies, as drawn, still into each other at a corner: only pushed apart, softly; no knock)
       const q = obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid), c = q ? (q.pen - RB_SLOP) * RB_PUSH : 0; if (c <= 0) return 0;
-      if (b.net) { a.x += q.nx * c; a.z += q.nz * c; } else if (!a.net) { a.x += q.nx * c * ia / tot; a.z += q.nz * c * ia / tot; }
-      if (a.net) { b.x -= q.nx * c; b.z -= q.nz * c; } else if (!b.net) { b.x -= q.nx * c * ib / tot; b.z -= q.nz * c * ib / tot; }
+      if (S) S.tch = 1;
+      if (b.net && !S) { a.x += q.nx * c; a.z += q.nz * c; } else if (!a.net) { a.x += q.nx * c * ia / tot; a.z += q.nz * c * ia / tot; }   // (S, kNet: its own share of the way apart, the friend's phone takes the other)
+      if (a.net && !S) { b.x -= q.nx * c; b.z -= q.nz * c; } else if (!b.net) { b.x -= q.nx * c * ib / tot; b.z -= q.nz * c * ib / tot; }
       return 0; }
     const nx = o.nx, nz = o.nz, px = o.px, pz = o.pz, pen = o.pen, q = obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid);
-    const corr = Math.max(0, pen - RB_SLOP) * RB_PUSH + Math.max(0, pen - RB_DEEP) + (q ? Math.max(0, q.pen - pen - RB_SLOP) * RB_PUSH : 0);   // (and the bodies, as drawn, into each other further at a corner than the round corners say: that too, softly)
-    if (b.net) { a.x += nx * corr; a.z += nz * corr; } else if (!a.net) { a.x += nx * corr * ia / tot; a.z += nz * corr * ia / tot; }
-    if (a.net) { b.x -= nx * corr; b.z -= nz * corr; } else if (!b.net) { b.x -= nx * corr * ib / tot; b.z -= nz * corr * ib / tot; }
+    let pe = pen;
+    if (S && S.cak) {   // (kNet, the phone that does not decide, the two closing: the boxes left that far into each other until the other phone's push comes, or it would hold its car just short of the touch as the other phone sees it; TRKI_SPLET CAKA_M)
+      const ax = px - a.x, az = pz - a.z, bx = px - b.x, bz = pz - b.z;
+      if (((a.vx - a.w * az) - (b.vx - b.w * bz)) * nx + ((a.vz + a.w * ax) - (b.vz + b.w * bx)) * nz < 0) { pe = pen - S.cak; S.tch = 2; }
+    }
+    const corr = Math.max(0, pe - RB_SLOP) * RB_PUSH + Math.max(0, pe - RB_DEEP) + (q ? Math.max(0, q.pen - pen - RB_SLOP) * RB_PUSH : 0);   // (and the bodies, as drawn, into each other further at a corner than the round corners say: that too, softly)
+    if (b.net && !S) { a.x += nx * corr; a.z += nz * corr; } else if (!a.net) { a.x += nx * corr * ia / tot; a.z += nz * corr * ia / tot; }
+    if (a.net && !S) { b.x -= nx * corr; b.z -= nz * corr; } else if (!b.net) { b.x -= nx * corr * ib / tot; b.z -= nz * corr * ib / tot; }
+    if (S) { if (!S.tch) S.tch = 1; if (!S.dec) return 0; }   // (kNet: the other phone decides this touch, or this one has and they have not parted since: only the way apart)
     const rax = px - a.x, raz = pz - a.z, rbx = px - b.x, rbz = pz - b.z;
     const vrx = (a.vx - a.w * raz) - (b.vx - b.w * rbz), vrz = (a.vz + a.w * rax) - (b.vz + b.w * rbx), vn = -(vrx * nx + vrz * nz);   // (vn: how fast they close)
     if (vn <= 0) return 0;
@@ -4895,7 +4907,7 @@ const Core = (function () {
     const tx = -nz, tz = nx, vt = vrx * tx + vrz * tz, rta = rax * tz - raz * tx, rtb = rbx * tz - rbz * tx, mu = K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, vn));
     const Jt = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -mu * J, mu * J), Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz;
     let ka, kb;
-    if (KR && !a.net && !b.net) {   // (Realistična: the two cars never leave the knock with more energy than they came with, kTurnR)
+    if (KR && (S || (!a.net && !b.net))) {   // (Realistična: the two cars never leave the knock with more energy than they came with, kTurnR; S, kNet: the friend's car too, its share goes to its phone)
       const dax = Px / ma, daz = Pz / ma, dbx = -Px / mb, dbz = -Pz / mb, dwa = (rax * Pz - raz * Px) / Ia * K.yaw * (a.isPlayer ? K.yawP : 1), dwb = (rbz * Px - rbx * Pz) / Ib * K.yaw * (b.isPlayer ? K.yawP : 1);
       const ta = kTurnR(a, dax, daz, dwa, K, b), tb = kTurnR(b, dbx, dbz, dwb, K, a);
       const dE = ma * (dax * (a.vx + 0.5 * dax) + daz * (a.vz + 0.5 * daz)) + mb * (dbx * (b.vx + 0.5 * dbx) + dbz * (b.vz + 0.5 * dbz)) + Ia * ta * (a.w + 0.5 * ta) + Ib * tb * (b.w + 0.5 * tb);
@@ -4907,9 +4919,29 @@ const Core = (function () {
     }
     if (!a.net) kTake(a, Px, Pz, rax, raz, ma, Ia, K, b, ka);
     if (!b.net) kTake(b, -Px, -Pz, rbx, rbz, mb, Ib, K, a, kb);
+    if (S) { if (a.net) TRKI_SPLET.udarec(S, Px, Pz, rax, raz, vn, ka); else TRKI_SPLET.udarec(S, -Px, -Pz, rbx, rbz, vn, kb); }   // (kNet: the friend's car's share, to its phone)
     const imp = carKnockFx(a, b, vn, J, rna, rnb, Ia, Ib, false, px, pz), fx = Math.max(vn, Math.abs(vt) * 0.5 * sstep(20, 200, J));   // (two flanks grinding past each other throw sparks too, pressed hard enough)
     a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
     return imp;
+  }
+  // Realistična with a friend's car online (KR_NET; js/trki/splet.js, docs/trki-realizem.md odstopanje 8): one of the two is this phone's car, the
+  // other the friend's (c.net: placed from its states, a moment in the past). The friend's car is moved on to now for the reckoning only (pred, back
+  // in po); the phone of the car with the lower grid number decides the touch: one push a touch (no other until the boxes part), its own share
+  // taken here, the friend's into the queue for its phone (TRKI_SPLET.oddaj); the other phone only moves its car apart and takes its share from
+  // the push it receives (kNetTake). Each phone moves its own car by its share of the way apart
+  function kNet(a, b, K) {
+    const L = a.net ? b : a, N = a.net ? a : b, S = TRKI_SPLET.pred(L, N);
+    try { return kCollide(a, b, K, S); } finally { TRKI_SPLET.po(L, N, S); }
+  }
+  // a push received from the friend's phone (u: TRKI_SPLET.prejmi; taken at the start of the race's step): this phone's car u.za takes its share
+  // (kTake, with the guard's kMin) and the knock's consequences (carKnockFx: damage, a puncture, the sparks), the friend's car u.od none
+  function kNetTake(race, u) {
+    let c = null, o = null; for (const x of race.cars) { if (!x.net && x.grid === u.za) c = x; else if (x.net && x.grid === u.od) o = x; }
+    if (!c || !o || !KC || c.inPit || !krOn(c)) return false;
+    const f = c.isPlayer && !o.isPlayer ? KC.pm : 1, m = (c.m.mass + (c.fuelKg || 0)) * f, I = c.I * m / c.m.mass;
+    kTake(c, u.Px, u.Pz, u.rx, u.rz, m, I, KC, o, u.kMin > 0 ? u.kMin : undefined); TRKI_SPLET.vzet(c, o);
+    carKnockFx(c, o, u.vn, 0, 0, 0, I, I, false, c.x + u.rx, c.z + u.rz);
+    return true;
   }
   // a car's share of a knock (kCollide): the push P at r from its middle, its weight m and turning mass I. The new physics: its speed and yaw rate
   // as they come, its tyres do the rest. The classic car (a drift law, not free tyres): the push along its heading goes to its speed at once; across
@@ -8725,6 +8757,7 @@ const Core = (function () {
 
     step(dt) { const R0 = RAND; RAND = this.rnd; try { this._step(dt); } finally { RAND = R0; } }   // (its random events from its own numbers: rand)
     _step(dt) {
+      if (KR_NET && KR && this.remotes.length) { const Q = TRKI_SPLET.korak(this, dt); if (Q.length) { for (const u of Q) kNetTake(this, u); Q.length = 0; } }   // (Realistična with a friend online: the pushes its phone decided, js/trki/splet.js)
       const T = this.track, cars = this.cars;
       if (this.wst && this.wst.on) this._weather(dt);
       T.inRain = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0;   // (the puddles; the track is shared with the title screen's race: the weather of the race being stepped)
@@ -10208,7 +10241,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };

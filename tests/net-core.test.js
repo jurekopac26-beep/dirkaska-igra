@@ -170,5 +170,84 @@ check('finish: my time on the shared clock replaces the local one, the order fol
       u ? `pulled over for it: ${!none}; standing 35 m ahead: gap ${u.gap.toFixed(1)} m, ${u.acc.toFixed(1)} m/s2` : 'no vehicle'); }
 }
 
+// Trki C, c10 (js/trki/splet.js, docs/trki-realizem.md odstopanje 8): Realistična with a friend's car online. The phone of the car with the
+// lower grid number decides a touch: one push a touch, its own share taken at once, the friend's into the queue for its phone; the other
+// phone takes its share from the push it receives. Simulacija (checks 3 above): as before, nothing in the queue
+{
+  const TS = C.TRKI_SPLET, kmh = (c) => Math.hypot(c.vx, c.vz) * 3.6;
+  const one = (cv, me, it) => { C.setTest(cv ? { cv } : {});
+    const r = new C.Race(T, { numAI: 0, playerGrid: me, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3, remote: [{ id: 'p' + it, model: C.MODELS[0], num: it, name: 'X', grid: it }] });
+    r.start(); const P = r.player, F = r.remote, gap = P.circles[2] - F.circles[0] + P.rad + F.rad - 0.25;   // (the friend's car standing right in front, the bumpers 25 cm into each other, as in 3)
+    F.x = P.x + Math.cos(P.h) * gap; F.z = P.z + Math.sin(P.h) * gap; F.h = P.h; F.vx = F.vz = 0; P.vx = Math.cos(P.h) * 12; P.vz = Math.sin(P.h) * 12;
+    return r; };
+  const along = (c) => c.vx * Math.cos(c.h) + c.vz * Math.sin(c.h);
+  // the phone that decides (its car grid 1, the friend's 2)
+  let r = one(6, 1, 2), P = r.player, F = r.remote; const fx = F.x, fz = F.z;
+  r.step(DT);
+  const out = TS.oddaj(r), u = out[0], v1 = along(P);
+  check('Realistična online, the phone with the lower number: one push, its own share taken, the friend\'s share in the queue (the friend\'s car not moved)',
+    out.length === 1 && u.od === 1 && u.za === 2 && u.id === 'p2' && u.vn > 11 && u.Px * Math.cos(P.h) + u.Pz * Math.sin(P.h) > 0 && v1 < 9 && v1 > 3 && F.x === fx && F.z === fz && F.vx === 0 && F.vz === 0 && F.dmg === 0 && P.dmg > 0,
+    u ? `push ${Math.hypot(u.Px, u.Pz).toFixed(0)} N s at ${u.vn.toFixed(1)} m/s for grid ${u.za}, own car 12.0 -> ${v1.toFixed(2)} m/s` : `${out.length} pushes`);
+  let more = 0; for (let k = 0; k < 0.2 / DT; k++) { r.step(DT); more += TS.oddaj(r).length; }
+  check('... and no other push while the two touch (the friend\'s car still standing in its states)', more === 0 && along(P) > 2 && TS.oddaj(r).length === 0, `${more} more in 0.2 s, own car at ${along(P).toFixed(2)} m/s`);
+  for (let k = 0; k < (TS.ZAPORA_S + 0.1) / DT; k++) { F.x = fx + 50; r.step(DT); }   // (the friend's car away: the boxes part)
+  F.x = P.x + Math.cos(P.h) * 4.2; F.z = P.z + Math.sin(P.h) * 4.2; F.h = P.h; P.vx = Math.cos(P.h) * 12; P.vz = Math.sin(P.h) * 12; r.step(DT);
+  check('... parted and into each other again: a new push', TS.oddaj(r).length === 1);
+  // the other phone (its car grid 2, the friend's 1): only the way apart, its share from the push received
+  r = one(6, 2, 1); P = r.player; F = r.remote;
+  r.step(DT);
+  const v2 = along(P);
+  check('Realistična online, the other phone: no push of its own, its car not knocked', TS.oddaj(r).length === 0 && v2 > 11.8 && P.dmg === 0, `own car 12.0 -> ${v2.toFixed(2)} m/s`);
+  const h = { k: 1, od: 1, za: 2, id: 'p2', Px: -Math.cos(P.h) * 4000, Pz: -Math.sin(P.h) * 4000, rx: Math.cos(P.h) * 2, rz: Math.sin(P.h) * 2, vn: 12, kMin: 0 };
+  const ok1 = TS.prejmi(r, h), ok2 = TS.prejmi(r, h), ok3 = TS.prejmi(r, Object.assign({}, h, { k: 2, Px: NaN })), ok4 = TS.prejmi(r, Object.assign({}, h, { k: 0 }));
+  r.step(DT);
+  const v3 = along(P), want = v2 - 4000 / (P.m.mass + (P.fuelKg || 0));
+  check('... the push received: taken once at the next step (the same again and a broken one thrown away)', ok1 && !ok2 && !ok3 && !ok4 && Math.abs(v3 - want) < 0.3 && P.dmg > 0,
+    `own car ${v2.toFixed(2)} -> ${v3.toFixed(2)} m/s (4000 N s on ${(P.m.mass + (P.fuelKg || 0)).toFixed(0)} kg: ${want.toFixed(2)}), damage ${P.dmg.toFixed(3)}`);
+  // Simulacija: nothing of this (checks 3 above are its picture)
+  r = one(0, 1, 2); r.step(DT);
+  check('Simulacija online: as before, no push in the queue', TS.oddaj(r).length === 0 && along(r.player) < 11);
+
+  // two phones, each with its own car, the friend's from its states 0.1 s late (TRKI_SPLET.zamik, as netPlace), the pushes 0.05 s on the way.
+  // From behind 100 into 80 km/h (the one that decides behind, then ahead) and head on 60 + 60
+  const keys = ['x', 'z', 'y', 'h', 'vx', 'vz', 'vy', 'w', 'vl', 'dist'];
+  const snap = (c) => { const o = {}; for (const k of keys) o[k] = c[k]; return o; };
+  const set = (c, o, back) => { for (const k of keys) c[k] = o[k]; c.x -= c.vx * back; c.z -= c.vz * back; c.px = c.x; c.pz = c.z; c.py = c.y; c.ph = c.h; };
+  const two = (cv, sc, lagS) => { C.setTest(cv ? { cv } : {});
+    const phone = (me, it) => new C.Race(T, { numAI: 0, playerGrid: me, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3, remote: [{ id: 'p' + it, model: C.MODELS[0], num: it, name: 'X', grid: it }] });
+    const A = phone(1, 2), B = phone(2, 1); A.start(); B.start();
+    for (let k = 0; k < 8 / DT && (A.player.locked || B.player.locked); k++) { A.step(DT); B.step(DT); }
+    const i0 = T.idx(60), put = (c, s, dir, sp) => { const i = T.idx(60 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
+    put(A.player, sc.a[0], sc.a[1], sc.a[2] / 3.6); put(B.player, sc.b[0], sc.b[1], sc.b[2] / 3.6);
+    const D = Math.round(lagS / DT), E = Math.round(0.05 / DT), bufA = [], bufB = [], qAB = [], qBA = [];
+    TS.zamik(A.remote, lagS); TS.zamik(B.remote, lagS);
+    let first = null, nA = 0, nB = 0;
+    for (let k = 0; k < 1.2 / DT; k++) {
+      bufA.push(snap(A.player)); bufB.push(snap(B.player));
+      const j = Math.max(0, bufA.length - 1 - D), back = Math.max(0, D - bufA.length + 1) * DT;   // (before the first states are that old: the car back along its speed)
+      set(A.remote, bufB[j], back); set(B.remote, bufA[j], back);
+      while (qAB.length && qAB[0][0] <= k) TS.prejmi(B, qAB.shift()[1]); while (qBA.length && qBA[0][0] <= k) TS.prejmi(A, qBA.shift()[1]);
+      for (const c of [A.player, B.player]) { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; }
+      const va = kmh(A.player), vb = kmh(B.player);
+      A.step(DT); B.step(DT);
+      for (const u of TS.oddaj(A)) { nA++; qAB.push([k + E, u]); } for (const u of TS.oddaj(B)) { nB++; qBA.push([k + E, u]); }
+      if (first == null && (Math.abs(kmh(A.player) - va) > 0.5 || Math.abs(kmh(B.player) - vb) > 0.5)) first = Math.hypot(A.player.x - B.player.x, A.player.z - B.player.z);
+    }
+    const al = (c) => (c.vx * T.tx[i0] + c.vz * T.tz[i0]) * 3.6;
+    return { a: al(A.player), b: al(B.player), first, nA, nB, da: A.player.dmg, db: B.player.dmg }; };
+  const free = two(6, { a: [0, 1, 100], b: [60, 1, 80] }, 0.1);   // (no touch: what the two lose rolling for 1.2 s)
+  for (const [name, sc] of [['the one that decides behind', { a: [0, 1, 100], b: [8, 1, 80] }], ['the one that decides ahead', { b: [0, 1, 100], a: [8, 1, 80] }]]) {
+    const m = two(6, sc, 0.1), hi = sc.a[2] === 100 ? 'a' : 'b', lo = hi === 'a' ? 'b' : 'a', dh = m[hi] - free.a, dl = m[lo] - free.b;   // (free: a the one at 100, b the one at 80)
+    check(`Realistična, two phones, from behind 100 into 80 km/h (${name}): one push, both take their share`,
+      m.nA === 1 && m.nB === 0 && dh < -8 && dh > -15 && dl > 8 && dl < 15 && Math.abs(dh + dl) < 3 && m.first < 4.7 && m.da > 0 && m.db > 0,
+      `the one behind ${dh.toFixed(1)} km/h, the one ahead +${dl.toFixed(1)} km/h (against rolling free; docs: -11.7 / +11.7), first touch at ${m.first == null ? '-' : m.first.toFixed(2)} m, pushes ${m.nA} + ${m.nB}`);
+  }
+  { const m = two(6, { a: [0, 1, 60], b: [16, -1, 60] }, 0.1), s = two(0, { a: [0, 1, 60], b: [16, -1, 60] }, 0.1);
+    check('Realistična, two phones, head on 60 + 60 km/h: one push, both all but stopped (Simulacija: thrown back as fast as they came)',
+      m.nA === 1 && m.nB === 0 && Math.abs(m.a) < 8 && Math.abs(m.b) < 8 && m.first < 4.7 && s.nA + s.nB === 0 && Math.abs(s.a) > 30,
+      `Realistična ${m.a.toFixed(1)} / ${m.b.toFixed(1)} km/h, first touch at ${m.first == null ? '-' : m.first.toFixed(2)} m; Simulacija ${s.a.toFixed(1)} / ${s.b.toFixed(1)} km/h at ${s.first == null ? '-' : s.first.toFixed(2)} m`); }
+  C.setTest({});
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
