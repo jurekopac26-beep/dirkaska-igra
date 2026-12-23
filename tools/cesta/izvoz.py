@@ -71,7 +71,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # barrier's line more than 22 m on; at 30 m (24. 11. 2026) Furka's is still not drawn, and without the entries the exporter now
          # drops Gudauri's two by itself (the entries stay)
          'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1)]),
-         'ella': dict(predmeti=False),
+         # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
+         # leave a sliver of grass between them
+         'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right)
          'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
@@ -106,7 +108,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # out with it (measured again after #1019)
          'sakhir': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1680, 1), (1816, 1), (4727, -1)]),
          'sepang': dict(kinds={'raceway'}, predmeti=False),
-         'santoantao': dict(predmeti=False), 'seoul': dict(predmeti=False, izpusti=[(979, 1), (2398, -1)]),
+         'santoantao': dict(predmeti=False), 'seoul': dict(predmeti=False, izpusti=[(1485, 1), (2899, -1)]),
          # group 569f (17. 11. 2026): circuits from pull requests, fitted to their own line (raceway), side roads only; Silkeborg 1781 m
          # left and Zandvoort 2325 m and 2339 m left: service ways that cross a run-off (the apron to the barrier 26-28 m out, T.gravL), as
          # Sakhir's (the one at 2325 m comes in with the real widths of 23. 11. 2026, #1025)
@@ -474,6 +476,8 @@ def main():
                 if any(sd == (1 if o > 0 else -1) and circ(sa, m if op else m % L) < OWN for m, sd in C.get('ima', [])): drop('own'); continue   # the track's own side road is there
                 if any(sd == (1 if o > 0 else -1) and abs(sa - m) < 4 for m, sd in cfg.get('izpusti', [])): drop('hand'); continue   # left out by hand (PROGE)
                 if on_roadside(RST, Wk[:cut]): drop('roadside'); continue                # the track's roadside (obcestje) draws it already
+                kr = [m1 for m, sd, m1 in cfg.get('krajsaj', []) if sd == (1 if o > 0 else -1) and abs(sa - m) < 4]
+                if kr: cut = min(cut, kr[0] + 1)                                          # cut short by hand (PROGE)
                 tk = Tn[k0]; q = Wk[min(cut - 1, 12)] - Wk[0]; sn = abs(float(tk[0] * q[1] - tk[1] * q[0])) / max(1e-9, float(np.hypot(q[0], q[1])))
                 cand.append(dict(s=s0, sa=sa, side=1 if o > 0 else -1, cls=cls, razred=0 if tg.get('surface') in UNPAVED else cls, w=w, ow=int(ow), P=P, W=Wk, N=N_, hw0=hw0, cut=cut, end=0, hs=hs, mouth=w / max(0.45, sn),
                                  tags=' '.join('%s=%s' % (a, tg[a]) for a in ('highway', 'service', 'access', 'surface') if a in tg)))
