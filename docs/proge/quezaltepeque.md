@@ -55,3 +55,11 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/
 - **Fizika, trasa, ograje nespremenjene;** spremeni se samo višina tal pokrajine (golden sveta osveži `golden.yml`). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč).
 - **Stranski učinek:** svet ima 423 kosov namesto 432 (571 tisoč oglišč namesto 575 tisoč): nekaj živali in drobne opreme, ki je stala na nasipu ali se razporeja po tleh, odpade ali se premakne; tribune, hišica redarjev in stavba boksov ostanejo. Preverjeno: brskalniški testi sveta (razen pričakovane razlike golden), grafike, ceste, realizma in obremenitve ter povezani testi.
 - **Slike** (levo prej, desno zdaj, 1015 m in 1030 m): `docs/slike/quezaltepeque/krak-boksi-pred-po.webp`.
+
+## Popravki iz popisa (23. 12. 2026)
+
+Popis na #1627; samo videz (`js/world-quezaltepeque.js`).
+
+- **Grma na boksih** (2996 in 3006 m): na uvozu v bokse in njegovi zunanji črti ni več rastja (`qzPit`); vse drugo rastje ostane, kjer je bilo. Slika (levo prej, desno zdaj, 2980 m): `docs/slike/quezaltepeque/grma-boksi-pred-po.webp`.
+- **Ni dodano, ker podatek ne zadošča**: parkirišča so v OSM samo točke brez obsega (n1543738870, n1543738889, n1543738954, n1700981325); vrata v OSM so ob progi pri 58, 188 in ~2410 m, 27–33 m od osi, ne pri metrih iz popisa; portala podvoza (w141016353) s kamere za avtom pri 2640 in 2680 m nista prepoznavna.
+- **V skupni kodi** (`js/world-rbring.js`, `js/world-realizem13.js`; druga seja): lebdeče in potopljene ograje, stebri mreže, zaplate trave, zelena črta izletne cone, nazobčana mrežna ograja 1636–1730 m.

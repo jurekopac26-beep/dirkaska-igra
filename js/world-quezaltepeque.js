@@ -105,10 +105,17 @@
   // 8–60 m from the road). The builder puts it on the whole ground material, so the lava and the houses' pale ground, which are no plants,
   // are divided by it beforehand and come out as they were (tools/quezaltepeque/izvoz.mjs prints the builder's and warns if they part).
   const QZ_TLA = [1.113, 0.967, 1.293];
+  // is (x, z) on the pit lane or its outer line (7 m wide round Core.Track.pitAt's centre, and a bush's half width)? The builder keeps the
+  // woods off the circuit's own barriers only
+  const qzPit = (x, z) => {
+    const T = API.T, n = API.nrNear(x, z); if (n.i < 0) return false;
+    const p = T.pitAt(n.i * T.ds); return !!p && Math.abs((x - T.px[n.i]) * T.nx[n.i] + (z - T.pz[n.i]) * T.nz[n.i] - p.o) < 5.2;
+  };
   const QZ_WOODS = {
     n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
+      if (x != null && qzPit(x, z)) return [2, 0.02, 0.02];   // (none on the pit lane: a speck under the ground, so the rest of the woods stay where they were)
       if (x != null && qzLava(x, z) > 0.5) return [2, 0.7 + r2 * 1.1, 1.3 + r3 * 0.6];   // (on the lava: low bushes only)
       const sp = cl === 1 ? (r < 0.65 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.5 ? 0 : 1) : r < 0.25 ? 0 : r < 0.6 ? 1 : 2;
       let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;

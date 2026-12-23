@@ -45,3 +45,14 @@ Okolica (svoj graditelj `js/world-killar.js`, kopija graditelja Uncompahgra s sv
 - **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 9 kosov) na cesti Kishtwar–Killar in v vasi nima prehodov, znakov stop ali »daj prednost«, robnikov ne prometnih znakov; vira za smernike in puščice ni. Obcestje ostane, kot je.
 - **Start in cilj**: start z lučmi v vasi (merilna hišica, gledalci, molilne zastavice ob cesti), portali kontrolnih točk z višino, cilj z rjavo tablo KILLAR · PANGI VALLEY in višino. Ime prireditve na transparentu je izmišljeno.
 - **Meni**: slika proge (maketa terena, `assets/tracks/killar.webp` in `killar-rain.webp`), zastava Indije, kraj na globusu (start, poravnan na višinski model) in video zavoja (kamera 3: lasnica čez most nad Hangrung Nalo, `assets/maps/corner-killar.webm`). Zemljevida od zgoraj in preleta še ni.
+
+## Popravki iz popisa (23. 12. 2026)
+
+Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste, trki in vožnja nespremenjeni.
+
+- **Potoki**: voda in bregovi po istih višinah in skupnih normalah, struga do 4,5 m premaknjena v najnižja tla ob črti iz OSM; prej raztrgana v temne trikotnike (3950–4200 m).
+- **Bela pega na tleh** (~3950 in ~4200 m): vzrok so posamezne celice razreda »sneg« v ESA WorldCover (napaka razvrstitve); na tej progi se ne upoštevajo.
+- **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
+- **Kamni ob robu** (1798, 1800, 2284 m): 0,7–1,6 m zunaj roba ceste, ne več na njem.
+- **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
+- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah, svetlo pobočje pri 2550 m.
