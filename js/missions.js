@@ -85,9 +85,11 @@ const Missions = (function () {
   /* ---------------- the game's hooks ---------------- */
   function init(bridge) { G = bridge; if (typeof document !== 'undefined') quick(); }
   // a mission from its id: the track loaded, the race made (newRace asks opts, then begin)
+  let startNo = 0;   // (the last mission asked)
   function start(id) {
     const d = byId(id); if (!d || !G) return false;
-    cur = d; closeList(); G.start(d.track);
+    const no = ++startNo; cur = d; closeList();
+    G.start(d.track, () => { if (no === startNo) cur = run ? run.def : null; });   // (its track did not load, or another race was asked first: the next race is not this mission's)
     return true;
   }
   // the race's options over the game's own (newRace): alone, one run, dry, no lights' flying start ...; the mission's vehicle

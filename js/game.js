@@ -3378,8 +3378,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null;
     S.track = PRVI_TRACK; save(); refreshSegs();
-    prvi = { race: true };
-    ensureTrack(PRVI_TRACK, () => newRace());
+    const p = prvi = { race: true };
+    ensureTrack(PRVI_TRACK, () => newRace(), () => { if (prvi === p) prvi = null; });   // (not loaded: the next race is not the first one's, prviOpts)
   }
   function prviSkip() { prviDone(); if (race) toTitle(); else showScreen('title'); }
   // the results of the first race: what comes next
@@ -7414,7 +7414,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
     S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
-    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
+    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false;
+    const d = kDepo; ensureTrack(x.tracks[0], startRace, () => { if (kDepo === d) depoBack(); }); return true;   // (the track did not load, or another race was asked first: the truck back; a newer depot race keeps its own)
   }
   // the player's own car back (the race over or left); the lent truck's rent ended
   function depoBack() {
@@ -7641,7 +7642,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let MS = typeof Missions !== 'undefined' ? Missions : { opts: () => null, made() {}, begin() {}, step() {}, over: () => false, stop() {}, init() {} };
   const ZB = typeof Zabava !== 'undefined' ? Zabava : { init() {}, modes: () => [], opts: () => null, made() {}, begin() {}, hold: () => false, step() {}, over: () => null, cls: () => '', rows: () => [], outWord: () => '', noPodium: () => false, finish: () => false, net() {}, room() {}, netSetup() {}, netRes: () => null, resBase() {}, resPay: () => '', resEnd() {}, stop() {} };   // (Zabava: the novelties, js/zabava.js)
   const MisBridge = {
-    start(id) { nv = null; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null; ensureTrack(id, () => newRace()); },
+    start(id, fail) { nv = null; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null; ensureTrack(id, () => newRace(), fail); },
     act: (a) => onAction(a), fmt: (t) => fmt(t, true), msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms) => toast(t, ms), click: () => { Sfx.resume(); Sfx.click(); },
     get phase() { return phase; },
   };
