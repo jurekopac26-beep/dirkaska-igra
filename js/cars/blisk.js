@@ -24,7 +24,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the boat tail's deck behind the cockpit, in the tail (it goes with
-    // it); the rims on its wheels (the tyres its own). 19 of the 38 (docs/deli.md, Klasika): no lamps, indicators or tail lamps (a Grand
+    // it); the rims on its wheels (the tyres its own). 19 of the 38 (docs/deli/blisk.md): no lamps, indicators or tail lamps (a Grand
     // Prix car: none), no bumpers (no aero kit, rally lamps or tow points), open wheels (no mud flaps), no roof, doors, mirrors, boot lid or
     // windows (the aero screen a hand high: no tint, no sun strip), no aerial, no fuel cap on a side (its filler on the tail's deck), its
     // own exhaust along the body, no air filter (the bay full: the straight eight and its blower, 15 cm beside the block each side)
