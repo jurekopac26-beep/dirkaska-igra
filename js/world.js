@@ -4067,13 +4067,13 @@ const World = (function () {
      stand, a tyre stack or a trunk, the ground darker, fading out over a metre or so (less by a low one): a decal strip along the foot of
      every upright face of the world's meshes that stands on the ground (found from their triangles, once), on the ground's own height,
      in 256 m chunks (culled). Drawn black over the ground, fading into the fog with it ---- */
-  let aoTexC = null;
-  function aoTex() {   // across the strip: dark at the foot, fading out (the strip's far side clear)
-    if (aoTexC) return aoTexC;
+  const aoTexC = [null, null];
+  function aoTex(frozen) {   // across the strip: dark at the foot, fading out (the strip's far side clear); frozen: a frozen track's, as it was (the user's choice of 22. 12. 2026)
+    const q = frozen ? 1 : 0; if (aoTexC[q]) return aoTexC[q];
     const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), img = x.createImageData(4, 64);
     for (let j = 0; j < 64; j++) { const t = j / 63, a = Math.round(255 * Math.pow(1 - t, 1.5)); for (let i = 0; i < 4; i++) { const o = (j * 4 + i) * 4; img.data[o + 3] = a; } }
-    x.putImageData(img, 0, 0); aoTexC = new THREE.CanvasTexture(c); aoTexC.flipY = false;   // the canvas's row 0 (the dark one) is v 0, the strip's foot at the wall (flipped, the dark band lay a metre out from the wall and the foot was clear)
-    aoTexC.wrapS = aoTexC.wrapT = THREE.ClampToEdgeWrapping; return aoTexC;
+    x.putImageData(img, 0, 0); const t = aoTexC[q] = new THREE.CanvasTexture(c); t.flipY = !!frozen;   // the canvas's row 0 (the dark one) is v 0, the strip's foot at the wall (flipped, as on the frozen tracks, the dark band lies a metre out from the wall and the foot is clear)
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
   }
   function aoWorld(o, tex) {
     const gh0 = o.groundH; if (!gh0) return;
@@ -4114,7 +4114,7 @@ const World = (function () {
       }
     });
     if (!cells.size) return;
-    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, map: aoTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
+    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, map: aoTex(!!(T.def && (T.def.test || T.def.pending))), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor = vec4( vec3( 0.0 ), gl_FragColor.a * ( 1.0 - fogFactor ) );\n#endif'); };
     mat.customProgramCacheKey = () => 'aoFoot';
     for (const c of cells.values()) {
