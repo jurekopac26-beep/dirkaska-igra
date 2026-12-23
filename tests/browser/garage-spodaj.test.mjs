@@ -50,8 +50,8 @@ try {
     o.anew = Object.values(o.els).some(m => m && m.car !== car0); o.ok = o.anew && o.pipe.every(k => k === 'auspuh') && Object.values(o.els).every(m => m && m.el === m.want && m.dom && m.under && m.bot && m.shut && m.shut.bot && !m.shut.el && !m.shut.dom && m.shut.under) && !!o.empty && !o.empty.el && o.empty.under && o.drag.d > 0.05 && !o.drag.el && o.drag.under; return o; };
   const ELS = [['auspuh', 'auspuh'], ['zavore', 'zavore'], ['celjusti', 'celjusti'], ['vzmeti', 'vzmeti'], ['amortizerji', 'amortizerji'], ['stabilizatorji', 'stabilizatorji'], ['car:wheel', 'gume']];
 
-  // 1. a vehicle of the plain view (the LISICA): the button, the camera, a tap on the car, the lift tapped, every way out
-  await pick('lisica');
+  // 1. a vehicle of the plain view, its bottom the garage's (the KAZE; the LISICA has one of its own): the button, the camera, a tap on the car, the lift tapped, every way out
+  await pick('kaze');
   {
     const s0 = await st(), out = {};
     const home = (s) => !s.under && !s.inner && s.lift < 0.001 && s.on === 'false' && !s.cls && near(s.rig, s0.rig) && s.cam[1] > 1;
@@ -59,7 +59,7 @@ try {
     await page.click('#g-pod'); await run(); const u = await st();
     T.check('the view from below: its button at least 40 x 40 px, on top; pressed, the car up on the lift, the camera under it (within its length, over the floor), looking up at its bottom', s0.w >= 40 && s0.h >= 40 && s0.top && s0.name === 'Pogled od spodaj' && home(s0) && seen(u), JSON.stringify({ s0, u }));
     const empty = await podAt('pod'); await page.evaluate(a => __garage.onTap(a.x, a.y), empty); await run(); out.tap = await st();
-    const tp = await taps(ELS, [0.2, 0.2, 0.09]);
+    const tp = await taps(ELS, [0.1, 0.32, 0.1]);
     T.check('from below, the garage\'s bottom: a tap on the exhaust, a brake, a caliper, a spring, a damper, the anti-roll bar, a tyre opens its own menu, the view stays; a tap beside them shuts it, one more does nothing; a drag turns the view, no menu', tp.ok, JSON.stringify(tp));
     await page.click('#g-pod'); await run(); out.button = await st();
     // (the lift itself tapped: the same view; the lift again: down)
@@ -103,7 +103,7 @@ try {
   }
 
   // 3. a car whose model has no bottom of its own keeps the plain plate (ownBottom false), one with it does not: every vehicle whose
-  // file (the P206's: the LEV's, the CISTERNA's: the TITAN's, the retired VORTEX's: its heir's, the RIS G's, drawn for it) speaks of no underside but those modelled closed below and the two open
+  // file (the P206's: the LEV's, the CISTERNA's: the TITAN's, a retired one's: its heir's, drawn for it) speaks of no underside but those modelled closed below and the two open
   // ones (closed); and boxes over the plate: a roof alone, a floor 0.3 and 0.85 m over it (0.85: a lorry's own floor, in a low car its
   // inside); a floor in the inner block only (past the draw range): found, the draw range left as it was
   {
@@ -117,7 +117,7 @@ try {
         const body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), bodyG = new THREE.Group(); bodyG.add(body); bodyG.updateMatrixWorld(true);
         return [D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG, body } }), g.drawRange.count]; };
       for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur, own = D.ownBottom(cv);
-        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan', vortex: 'ris' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
+        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan' }[M.id] || M.heir] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
         if (M.id === 'pico') out.box = { lowRoof: box(cv, 1.1), lowIn: box(cv, 1.1, 0.85), lowFloor: box(cv, 1.1, 0.3), tallRoof: box(cv, 2.5), tallFloor: box(cv, 2.5, 0.85), inner: inBox(cv, 0.3), innerIn: inBox(cv, 0.85) }; await new Promise(r => setTimeout(r, 0)); }
       const go = async (on) => { Garage3D.below(on); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } };
       const of = (id) => Core.MODELS.find(m => m.id === id);
