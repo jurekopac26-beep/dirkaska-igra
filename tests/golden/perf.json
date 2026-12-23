@@ -63,11 +63,11 @@
   "jsMs": 0.52
  },
  "bathurst": {
-  "calls": 176,
+  "calls": 178,
   "maxCalls": 255,
-  "kverts": 486,
-  "maxKverts": 539,
-  "jsMs": 1
+  "kverts": 494,
+  "maxKverts": 559,
+  "jsMs": 1.73
  },
  "chapman": {
   "calls": 164,
