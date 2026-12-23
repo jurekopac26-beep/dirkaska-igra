@@ -182,11 +182,30 @@
     return [lerp(c[0], 0.6 + q * 0.08, town), lerp(c[1], 0.38 + q * 0.05, town), lerp(c[2], 0.27, town)];
   }
 
+  /* the roadside's bare and dry patches (js/world-chase-bt6.js's soil, called by every edge file goreRob runs) with soft edges: the same
+     places, sizes and random numbers, but see-through towards the rim and on the ground's grit, not flat polygons with sharp edges */
+  function mehkeKrpe(ctx) {
+    const B = API.chaseBt, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, map = new Map(), TILE = 256;
+    if (!B || !ctx.root) return () => {};
+    B.mehka = (ctr, P, col) => {
+      const key = Math.floor(ctr[0] / TILE) + ',' + Math.floor(ctr[2] / TILE); let g = map.get(key); if (!g) map.set(key, g = new API.GB(true, true));
+      const m = (col[0] + col[1] + col[2]) / 3, c = [0, 1, 2].map((k) => lerp(col[k], m * [1.04, 1.0, 0.82][k], 0.3) * 0.92), C = [c[0], c[1], c[2], 0.72], E = [c[0], c[1], c[2], 0], uv = (p) => [p[0] / 3, p[2] / 3];
+      const O = P.map((p) => { const x = ctr[0] + (p[0] - ctr[0]) * 1.25, z = ctr[2] + (p[2] - ctr[2]) * 1.25; return [x, vrGround(x, z) + p[1] - vrGround(p[0], p[2]), z]; });
+      for (let q = 0; q < O.length; q++) { const a = O[q], b = O[(q + 1) % O.length]; g.triUp(ctr, a, b, [C, E, E], [uv(ctr), uv(a), uv(b)]); }
+    };
+    return () => {
+      B.mehka = null;
+      const mat = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grp = new THREE.Group();
+      for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; grp.add(m); }
+      if (grp.children.length) ctx.root.add(grp); World.ext.cuscoKrpe = grp.children.length;
+    };
+  }
+
   World.ext.cusco = (scene, tex, opts) => { const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
-    road: { line: 'yellow' },
+    road: { line: 'yellow', mouthFine: true },   // (mouthFine: the side roads' mouths in small triangles, js/world-vrsic.js stubGeo)
     trees: { kinds: ['gum'], forest: 0.14 },
-    skiers: 0, nets: false, snowbanks: false,
+    skiers: 0, nets: false, snowbanks: false, rocksIn: true,
     animals: [],
     keepOut,
     extra: (ctx) => {
@@ -196,7 +215,7 @@
       const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
       ctx.out.landmarkFallback = fm;
       if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
-      if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco');
+      const krpe = mehkeKrpe(ctx); try { if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco'); } finally { krpe(); }
       if (World.ext.cuscoDan) World.ext.cuscoDan(ctx);   // the race day beside the road (js/world-cusco-dan.js)
     },
   });
