@@ -186,7 +186,7 @@
   "maxCalls": 198,
   "kverts": 523,
   "maxKverts": 719,
-  "jsMs": 1.28
+  "jsMs": 1.82
  },
  "ngorongoro": {
   "calls": 146,
@@ -256,7 +256,7 @@
   "maxCalls": 240,
   "kverts": 378,
   "maxKverts": 496,
-  "jsMs": 1.17
+  "jsMs": 1.02
  },
  "sakhir": {
   "calls": 189,
@@ -462,11 +462,11 @@
   "jsMs": 1.09
  },
  "tatev": {
-  "calls": 170,
-  "maxCalls": 208,
-  "kverts": 371,
-  "maxKverts": 456,
-  "jsMs": 1
+  "calls": 171,
+  "maxCalls": 210,
+  "kverts": 386,
+  "maxKverts": 457,
+  "jsMs": 1.27
  },
  "envalira": {
   "calls": 142,
