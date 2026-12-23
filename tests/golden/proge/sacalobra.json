@@ -154,21 +154,21 @@
  "world": {
   "sacalobra": {
    "meshes": 1838,
-   "verts": 1261074,
-   "instances": 37011,
+   "verts": 1262642,
+   "instances": 37004,
    "props": 10,
    "crowd": 283,
-   "world": "ca3d211d",
+   "world": "2daf3d03",
    "propsHash": "dbd5015f",
    "floor": "510e9528/10556",
    "groups": {
-    "-:MeshLambertMaterial": "cbab0cac",
+    "-:MeshLambertMaterial": "ae205dad",
     "-:MeshPhongMaterial": "af2e2690",
     "-:MeshBasicMaterial": "4f1c46cb",
     "rob:MeshLambertMaterial": "b53a6135",
     "irFar:MeshLambertMaterial": "e555884",
     "crowd:MeshLambertMaterial": "bf2198b0",
-    "ao:MeshBasicMaterial": "f1dfbe31",
+    "ao:MeshBasicMaterial": "af46eb64",
     "tyremarks:MeshBasicMaterial": "87b6bdf9",
     "roadwear:MeshLambertMaterial": "ed2ef62c",
     "dolina:MeshLambertMaterial": "e7c9565c"

@@ -668,7 +668,7 @@
     'tvoj': 'yours', 'NAMESTI': 'FIT', '✓ imaš': '✓ owned', 'serijski del': 'stock part',
     'PRESKOČI ›': 'SKIP ›', 'PREJ': 'BEFORE', 'Garaža': 'Garage', 'POTEM': 'AFTER',
     // e1 and f1 (#1068): two cars side by side, the car for the track
-    'Avti': 'Cars', 'Kamioni': 'Trucks', 
+    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Pogled od spodaj': 'View from below',
     'vsa štiri kolesa': 'all four wheels', 'spredaj': 'front', 'zadaj, motor spredaj': 'rear, engine in front', 'zadaj, motor v sredini': 'rear, mid engine',
     'zadaj, motor zadaj': 'rear, rear engine',
 
