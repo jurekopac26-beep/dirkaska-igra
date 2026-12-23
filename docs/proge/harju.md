@@ -2,7 +2,7 @@
 
 [← Vse proge](../../README.md#proge) · proga `harju` (`js/tracks/harju.js`)
 
-Mestna hitrostna preizkušnja na grebenu Harju sredi Jyväskyläja. Na njej so tekmovali že leta 1951, danes pa odpira finski reli v četrtek zvečer (in se ponovi v petek). Proga je v pravem merilu in po pravih ulicah (OpenStreetMap), višine so iz satelitskega višinskega modela ArcticDEM (2 m), iz katerega so odstranjena drevesa in stavbe. Postavitev je iz let 2025 in 2026 (uradno 2,58 km), prerisana z zemljevida preizkušnje na rally-maps.com na ulice in poti iz OpenStreetMap. Od zastavice za start do zastavice za cilj meri ~2,47 km (narisana črta na zemljevidu meri ~2,5 km, vodnik za gledalce 2025 pa je navajal 2,50 km):
+Mestna hitrostna preizkušnja na grebenu Harju sredi Jyväskyläja. Na njej so tekmovali že leta 1951, danes pa odpira finski reli v četrtek zvečer (in se ponovi v petek). Proga je v pravem merilu in po pravih ulicah (OpenStreetMap), višine so iz satelitskega višinskega modela ArcticDEM (2 m), iz katerega so odstranjena drevesa in stavbe. Postavitev je iz let 2025 in 2026 (uradno 2,58 km) in sledi ulicam in potem iz OpenStreetMap. Od zastavice za start do zastavice za cilj meri ~2,47 km (narisana črta meri ~2,5 km):
 
 - start na jugovzhodnem vozišču Yliopistonkatu in znani pospešek navzdol do prve lasnice v levo: obrat okoli konca sredinskega otoka pri križišču (vozišči sta tam 14 m narazen), med voziščema so betonski bloki,
 - vzpon nazaj po drugem vozišču Yliopistonkatu mimo vznožja stopnic na pobočju, polnih gledalcev,
@@ -10,10 +10,10 @@ Mestna hitrostna preizkušnja na grebenu Harju sredi Jyväskyläja. Na njej so t
 - vodni stolp Vesilinna na vrhu: rdeča opeka, 34 m, zgrajen 1953; spodaj naravoslovni muzej, zgoraj kavarna in restavracija za velikimi okni, na strehi razgledna ploščad z gledalci,
 - oster levi zavoj pri stolpu in strm spust po zahodnem kraku Ihantolantie ob stadionu Harju,
 - pri severozahodnem vogalu stadiona zaviranje in oster desni zavoj na makadam, nato levo-desno,
-- nov tehnični del pri gimnaziji Lyseon lukio: po kolesarski poti proti severu, levo in z lasnico v desno okoli otoka obračališča, po servisni cesti do lasnice v levo okoli konca parkirnega otoka pri Keski-Suomen talo in po drugem pasu nazaj,
+- nov tehnični del: po kolesarski poti proti severu, levo in z lasnico v desno okoli otoka obračališča, po servisni cesti do lasnice v levo okoli konca parkirnega otoka na severnem koncu in po drugem pasu nazaj,
 - čez na kolesarsko pot in na Pitkäkatu med lesenimi hišami z dvema šikanama iz bal, mimo starega bora,
 - po makadamskih kolesarskih poteh skozi park in po servisni cesti do Löylykatu,
-- ostro levo na Oikokatu pri šoli Normaalikoulu (Norssi), po tlakovcih ob šolskem dvorišču do letečega cilja na Norssin kulma, STOP pa na Voionmaankatu.
+- ostro levo na Oikokatu, po tlakovcih ob šolskem dvorišču do letečega cilja na vogalu Oikokatu, STOP pa na Voionmaankatu.
 
 Potek se ujema z opisom gledaliških mest iz vodnika 2025: po spustu zaviranje in oster desni zavoj na makadam, levo-desno, nato pospešek proti novemu delu z več tehničnimi odseki. Start in cilj sta tam, kjer sta zastavici na zemljevidu, šikani na Pitkäkatu tam, kjer ju kaže zemljevid. Ograje, bale in šikana na vzponu (opisana v vodniku 2025) so naša ocena.
 

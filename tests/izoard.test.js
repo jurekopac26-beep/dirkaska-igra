@@ -146,7 +146,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 9. the dodelava (#1248): the flyover before the lights (def.fly: six stops up the road in order, each hairpin's caption at its own hairpin, the
 // ravine's at its sign), the tree line over the larches (def.flyTL: ~2250 m, where the marmots' whistles start too: js/sfx-izoard.js), the chamois
 // on the open slopes (def.zivali), the scree by the road under the col and the needles of the Casse Déserte (js/world-izoard.js: its data read as text,
-// the meshes themselves the browser's: tests/golden/world.json)
+// the meshes themselves the browser's: tests/golden/proge/izoard.json)
 {
   const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const fly = def.fly || [], at = (s) => (s < 0 ? T.finishS - T.startS : s), hp = (c) => { const m = /^Serpentina (\d+)$/.exec(c); return m ? def.curves[+m[1] - 1] : null; };
@@ -165,6 +165,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     SC.length > 300 && SC.every(c => c[2] >= 1 && c[2] <= 3) && q.every(o => Math.abs(o.d) < 75 && o.s - T.startS > 3500) && NE.length >= 40 && NE.every(n => n.length === 4 && n[2] >= 5 && n[2] <= 20)
       && /js\/world-izoard\.js/.test(rd('index.html')) && /js\/sfx-izoard\.js/.test(rd('index.html')),
     `${SC.length} cells from ${Math.round(Math.min(...q.map(o => o.s - T.startS)))} m, farthest ${Math.max(...q.map(o => Math.abs(o.d))).toFixed(0)} m; ${NE.length} needles`);
+  // the markings as OpenStreetMap has them (docs/proge/izoard.md, »Talne črte in poti na prelazu«); the furniture drawn by one file only
+  const pl = rd('js/world-prelaz.js'), look = pl.slice(pl.indexOf('\n    izoard: {'), pl.indexOf('\n    izoard: {') + 4000), cyc = [...(/cycle: \[(\[.*?\])\],/.exec(look) || ['', ''])[1].matchAll(/\[(-?\d+), (\d+), (-?1),/g)].map(m => m.slice(1, 4).join(' ')).join(', '), nc = /noCentre: (\d+)/.exec(look);
+  const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
+  check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
+    nc && +nc[1] === 4906 && cyc === '-160 2392 1, 2392 3554 -1, 3554 3572 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

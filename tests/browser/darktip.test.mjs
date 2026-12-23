@@ -120,10 +120,11 @@ try {
     const r = await page.evaluate(() => {
       const j = [...document.querySelectorAll('[data-sdj]')], c = j.find((e) => /\u{1FA99}/u.test(e.textContent));
       return { on: !!(window.Sence && Sence.on), attr: document.documentElement.hasAttribute('data-sence'), rules: window.Sence ? Sence.stats.rules : 0, sdj: j.length,
-        coin: c ? getComputedStyle(c).webkitTextFillColor : null, coins: /\u{1FA99}/u.test(document.body.textContent) };
+        coin: c ? getComputedStyle(c).webkitTextFillColor : null, coins: /\u{1FA99}/u.test(document.body.textContent),
+        texts: window.Sence ? Sence.stats.texts : 0, tx: document.querySelectorAll('canvas[data-sdtx]').length };   // (dark text: a canvas of its own)
     });
-    T.check(`garaza.html, ${name}: ${yes ? "drawn by js/sence.js, the coins of the turbo parts' prices in black spans" : 'left as it is'}; no errors`,
-      (yes ? r.on && r.attr && r.rules > 0 && r.coins && r.coin === 'rgb(0, 0, 0)' : !r.on && !r.attr && r.sdj === 0) && !errors.length, JSON.stringify({ r, errors }));
+    T.check(`garaza.html, ${name}: ${yes ? "drawn by js/sence.js, the coins of the turbo parts' prices in black spans, the dark texts in canvases of their own" : 'left as it is'}; no errors`,
+      (yes ? r.on && r.attr && r.rules > 0 && r.coins && r.coin === 'rgb(0, 0, 0)' && r.texts > 0 && r.tx > 0 : !r.on && !r.attr && r.sdj === 0 && r.tx === 0) && !errors.length, JSON.stringify({ r, errors }));
     await ctx.close();
   }
 } finally {

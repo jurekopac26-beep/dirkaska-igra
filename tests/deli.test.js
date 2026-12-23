@@ -15,12 +15,15 @@
 //    stock part ids (the wing's range in 'spoiler', the lamps' in 'headL' / 'headR'); Render.deliMesh: the part alone where it sits, a
 //    vehicle without a mount: null and its body the stock one; a car's own lamp shape (mounts.zarometi.shape: PANTER's triangles,
 //    JASTREB's lamps the noses of their glass domes): every option within it, its lens bulging
+//  - the vehicles in three parts (over every car and option it took more than 35 min on GitHub): every third one here, the others in
+//    deli-2.test.js and deli-3.test.js (DELI_KOS=2/3, 3/3; DELI_KOS=1/1: all of them in one)
 //   node tests/deli.test.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { loadCore, ROOT } = require('./lib/core.js');
+const { samoAvti } = require('./lib/avti.js');
 
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -102,8 +105,9 @@ const X = loadRender(), R = X.Render;
 const I0 = R.kitInfo('kolibri');
 check('stock KOLIBRI: built ok, within its budgets (outer 1400; its cabin\'s inner block 1400; Visoki 2400 / 1750)', I0.status === 'ok' && I0.deli === '' && I0.tris.outer <= 1400 && I0.tris.inner <= I0.budget.inner && I0.budget.inner === 1400 &&
   I0.hi.status === 'ok' && I0.hi.tris.outer <= 2400 && I0.hi.tris.inner <= I0.hi.budget.inner && I0.hi.budget.inner === 1750, `${I0.tris.outer}/${I0.tris.inner}, Visoki ${I0.hi.tris.outer}/${I0.hi.tris.inner}`);
-// every vehicle with mounts (KOLIBRI; the trial's PANTER, JASTREB, TITAN): each element it has a mount for, all 16 options
-const MOUNTED = C.MODELS.filter(m => m.kit && m.def.mounts), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
+// every vehicle with mounts (KOLIBRI; the trial's PANTER, JASTREB, TITAN): each element it has a mount for, all 16 options  (AVTI: only the changed cars)
+const [KOS, KOSOV] = (process.env.DELI_KOS || '1/3').split('/').map(Number);
+const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)).filter((m, i) => i % KOSOV === KOS - 1), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];   // (js/deli/skriti.js: drawn in the inner block, under the bonnet and in the arches)
 for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   for (const id of Object.keys(mo).filter(id => D.has(id))) for (let k = 1; k <= 16; k++) {   // (every element drawn that it has a mount for: sklop 2's too)
@@ -158,7 +162,7 @@ for (const M of MOUNTED.filter(m => m.def.mounts.zarometi && m.def.mounts.zarome
   const u0 = Math.min(...S.map(q => q[0])), u1 = Math.max(...S.map(q => q[0])), v0 = Math.min(...S.map(q => q[1])), v1 = Math.max(...S.map(q => q[1])), mg = (z.ringW || 0.008) + 0.012;
   for (let k = 1; k <= 16; k++) { const b = box(R.deliMesh(M, 'zarometi', k, null, true)), zr = [b[2], b[5]].map(Math.abs).sort((p, q) => p - q);   // (the right lamp: |z| of the box's far side)
     if (b[4] > z.yc + v1 + mg || b[1] < z.yc + v0 - mg || zr[1] > z.zc + u1 + mg || b[3] < z.x + 0.006 + 0.004 + z.bulge * 0.8) shapeBad.push(`${M.id} ${k}: y ${b[1].toFixed(3)}..${b[4].toFixed(3)} z ${zr[1].toFixed(3)} x ${b[3].toFixed(3)}`); } }
-check('a car\'s own lamp shape: every option within it, its lens bulging (PANTER, JASTREB)', !shapeBad.length && MOUNTED.some(m => m.id === 'panter'), shapeBad.slice(0, 3).join(', ') || 'all');
+check('a car\'s own lamp shape: every option within it, its lens bulging (PANTER, JASTREB)', !shapeBad.length && C.MODELS.some(m => m.id === 'panter' && m.kit && m.def.mounts.zarometi.shape), shapeBad.slice(0, 3).join(', ') || 'all');
 console.warn = warn;
 
 console.log(`\n${bad ? 'FAIL' : 'OK'}: ${n - bad}/${n} checks (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

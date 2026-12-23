@@ -1,0 +1,179 @@
+{
+ "sim": {
+  "krasnahorka/race/cs": {
+   "digest": "59563919eec518720b422070",
+   "lead": 2053.2,
+   "car0": [
+    -680.13,
+    333.89
+   ],
+   "cover": {
+    "dmg": 0.01,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/demo/cs": {
+   "digest": "902cc0d3db194a317f1280f7",
+   "lead": 2240.4,
+   "car0": [
+    -754.21,
+    616.47
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/upg/cs": {
+   "digest": "fd460ea355bd1534cc3ce144",
+   "lead": 2210.1,
+   "car0": [
+    -730.61,
+    527.51
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/crash/cs": {
+   "digest": "71a38271bfe2297bbf9d017e",
+   "lead": 2039.4,
+   "car0": [
+    -627.06,
+    328.29
+   ],
+   "cover": {
+    "dmg": 0.79,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/formula/cs": {
+   "digest": "c4717af472cc3169d59525fc",
+   "lead": 2488.5,
+   "car0": [
+    -740.71,
+    563.86
+   ],
+   "cover": {
+    "dmg": 0.43,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/lm/cs": {
+   "digest": "b80f016ac20ff551bd1fd7f7",
+   "lead": 2453.5,
+   "car0": [
+    -741.28,
+    567.54
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 6,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "krasnahorka/car/cs": {
+   "digest": "2f73ca34add4e2434032ed51",
+   "lead": 2045.7,
+   "car0": [
+    -645.21,
+    327.55
+   ],
+   "cover": {
+    "dmg": 0.73,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "krasnahorka/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 95.68,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3988bac131e6b69446f8c965"
+  },
+  "krasnahorka/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 112.24,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "886fbe67d72011eaec99d142"
+  },
+  "krasnahorka/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 84.39,
+   "spins": 0,
+   "walls": 1,
+   "rescues": 0,
+   "nan": false,
+   "digest": "0e238a31a473f9ee94bcb038"
+  },
+  "krasnahorka/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 85.38,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "925e14341d7e611efcaaa582"
+  },
+  "krasnahorka/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 96.06,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "a8df715831a683678345ec03"
+  }
+ },
+ "world": {
+  "krasnahorka": {
+   "meshes": 503,
+   "verts": 490564,
+   "instances": 3926,
+   "props": 166,
+   "crowd": 100,
+   "world": "7e25158f",
+   "propsHash": "a4c00588",
+   "floor": "4011899b/7364",
+   "groups": {
+    "-:MeshLambertMaterial": "ba501dbb",
+    "-:MeshPhongMaterial": "bad9563f",
+    "-:MeshBasicMaterial": "53339fdc",
+    "crowd:MeshLambertMaterial": "b83be8e4",
+    "flags:MeshLambertMaterial": "303dbfda",
+    "ao:MeshBasicMaterial": "65c1250b",
+    "tyremarks:MeshBasicMaterial": "394556b2",
+    "roadwear:MeshLambertMaterial": "c1369259",
+    "life:MeshLambertMaterial": "f6c383a3",
+    "lifeShadow:MeshBasicMaterial": "82130dbd",
+    "life:MeshBasicMaterial": "3832c2e"
+   }
+  }
+ }
+}

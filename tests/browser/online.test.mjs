@@ -50,7 +50,7 @@ try {
   const room = async (p) => p.evaluate(() => ({ players: document.getElementById('on-players').textContent, status: document.getElementById('on-status').textContent, go: !document.getElementById('on-go').classList.contains('off') && !document.getElementById('on-go').disabled }));
   const rA = await room(A.page), rB = await room(B.page);
   T.check('room: the host has a 4-character code, the friend joins with it (typed in small letters)', /^[A-Z2-9]{4}$/.test(code), code);
-  T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · PICO TURBO/.test(rA.players) && /Bor \(ti\) · PICO TURBO/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
+  T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · LEV S/.test(rA.players) && /Bor \(ti\) · LEV S/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
   T.check('room: only the host can start', rA.go && !rB.go, `host ${rA.go}, friend ${rB.go}`);
   await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
   const pick = await until(B.page, () => { const n = window.__game.net; return n.track === 'jezero' && n.laps === 1 ? { track: n.track, laps: n.laps, shown: document.getElementById('on-track').value } : null; });
@@ -85,7 +85,7 @@ try {
     `host +${oA.late.toFixed(0)} ms (the frame before at ${oA.before == null ? '-' : oA.before.toFixed(0)} ms, a frame ${oA.frame == null ? '-' : oA.frame.toFixed(0)} ms), friend +${oB.late.toFixed(0)} ms (${oB.before == null ? '-' : oB.before.toFixed(0)} ms, ${oB.frame == null ? '-' : oB.frame.toFixed(0)} ms)`);
   const cars = (p) => p.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, me: r.player.num, it: r.remote.num, model: r.remote.m.id, grid: [r.player.grid, r.remote.grid] }; });
   const cA = await cars(A.page), cB = await cars(B.page);
-  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'pico' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
+  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'levs' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
     `host ${JSON.stringify(cA)}, friend ${JSON.stringify(cB)}`);
   // each sees the other's car where the other really is: the host's last frame showed the friend's car as it was 100 ms
   // earlier; after allowing for that and for the time between the two phones' last frames, within 12 m (a car standing still
@@ -144,14 +144,19 @@ try {
   T.check('second race: the sides of the front row change', gA.join() === '2,1' && gB.join() === '1,2', `host ${gA}, friend ${gB}`);
   const wx = await Promise.all([A.page, B.page].map(p => p.evaluate(() => ({ rain: window.__game.race.rain, wet: window.__game.race.player.wet, own: window.__game.S.weather }))));
   T.check("second race: the host's weather (rain) on both phones", wx.every(w => w.rain === 1 && w.wet < 1) && wx[1].own === 'dry', JSON.stringify(wx));
+  // (each phone moves its own car up the road: the friend sees the host's car there once the host's first position has come over the
+  // network, a moment after the race began on the friend's phone (on GitHub once still on the grid, 0 m: 16. 12.))
+  // (on both: until the other car is ~150 m off, or gone from this phone (parked at 1e5: carGone), then why it went in the output)
+  await Promise.all([A.page, B.page].map(p => until(p, () => { const r = window.__game.race; if (!r || !r.remote) return false; const g = r.player.police ? r.remote.dist - r.player.dist : r.player.dist - r.remote.dist;
+    return Math.abs(g - 150) < 10 || r.remote.x === 1e5; }, null, 20000).catch(() => {})));
   const tf = await Promise.all([A.page, B.page].map(p => p.evaluate(() => { const r = window.__game.race, b = window.Zabava.list.find(f => f.id === 'beg');
     return { track: r.track.def.id, n: r.tf ? r.tf.veh.length : 0, sig: r.tf ? r.tf.veh.map(v => v.id + ':' + v.kind + ':' + v.dir + ':' + v.v0.toFixed(4) + ':' + v.col.toFixed(4)).join(' ') : '', pol: !!r.pol, me: !!r.player.police, it: !!r.remote.police,
-      mode: r.zbMode, mine: b.st && b.st.mine, gap: r.player.police ? r.remote.dist - r.player.dist : r.player.dist - r.remote.dist }; })));
+      mode: r.zbMode, mine: b.st && b.st.mine, gap: r.player.police ? r.remote.dist - r.player.dist : r.player.dist - r.remote.dist, gone: r.remote.x === 1e5 ? document.getElementById('toast').textContent + ' @' + (+r.time || 0).toFixed(1) + ' s' : '' }; })));
   T.check('second race, the pursuit: the same traffic on both phones (the host\'s seed), the friend in the patrol car on both, no police of the game',
     tf.every(x => x.track === 'rastro' && x.n > 5 && !x.pol) && tf[0].sig === tf[1].sig && !tf[0].me && tf[0].it && tf[1].me && !tf[1].it,
     tf.map(x => `${x.track}: ${x.n} vehicles, patrol me ${x.me} / friend ${x.it}, game police ${x.pol}`).join(' | ') + ` | the same vehicles: ${tf[0].sig === tf[1].sig}`);
   T.check('second race, the pursuit (zbMode beg) on both: the host runs, the friend drives the patrol, the host\'s car ~150 m up the road on both', tf.every(x => x.mode === 'beg') && tf[0].mine === 'run' && tf[1].mine === 'pol' && tf.every(x => Math.abs(x.gap - 150) < 10),
-    tf.map(x => `${x.mode} ${x.mine} ${x.gap.toFixed(1)} m`).join(' | '));
+    tf.map(x => `${x.mode} ${x.mine} ${x.gap.toFixed(1)} m${x.gone ? ' (the other car gone: ' + x.gone + ')' : ''}`).join(' | '));
   await B.page.evaluate(() => { const g = window.__game; window.__hold = setInterval(() => { const r = g.race; if (!r || !r.remote || g.phase !== 'racing') return;
     const o = r.remote, P = r.player; P.place(o.x - Math.cos(o.h) * 8, o.z - Math.sin(o.h) * 8, o.h); P.y = P.py = o.y; P.vx = P.vz = P.vy = P.w = 0; P.q = r.track.query(P.x, P.z, -1, P.q); }, 40); });
   const caught = await Promise.all([A.page, B.page].map(p => until(p, () => { const t = document.getElementById('res-title').textContent;
@@ -238,7 +243,9 @@ try {
   await wait(500);
   await tap(E); await wait(500); await tap(F);
   const [tE, tF] = [await paired(E, 'Fani'), await paired(F, 'Eva')];
-  T.check('quick match: a dead waiting place is skipped, the two still meet', tE === 'host' && tF === 'guest', `${tE} / ${tF}`);
+  // (both wait 6 s on the dead place, 0.5 s apart; which one then takes the next place first is up to how busy each page is: either may host
+  // (GitHub and here, 20. 12.: guest / host), but they meet each other)
+  T.check('quick match: a dead waiting place is skipped, the two still meet', [tE, tF].sort().join() === 'guest,host', `${tE} / ${tF}`);
   await leave(E); await leave(F);
   try { dead.terminate(); } catch (_) { } await wait(1500);
   // a full room starts its race by itself (here a room of three: Počakaj prijatelja takes up to 22)

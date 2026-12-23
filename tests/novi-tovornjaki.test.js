@@ -10,6 +10,8 @@
 // each rig alone on the flat test plane, braked hard in a bend: folded, never past its stop (a long trailer's fold grows little), straight on
 // it comes back in line.
 //   node tests/novi-tovornjaki.test.js
+// @run fleet
+// @run 15 s
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const S = require('./lib/sim.js');

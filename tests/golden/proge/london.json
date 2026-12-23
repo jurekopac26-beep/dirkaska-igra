@@ -1,0 +1,175 @@
+{
+ "sim": {
+  "london/race/cs": {
+   "digest": "418c7fc80c8f786876edd301",
+   "lead": 2315.4,
+   "car0": [
+    -66.39,
+    -439.65
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/demo/cs": {
+   "digest": "7764ebb3a56cf09a39a5957b",
+   "lead": 2407,
+   "car0": [
+    59.71,
+    -410.39
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/upg/cs": {
+   "digest": "0af177f4a7b6e3dfc16d7bef",
+   "lead": 2401,
+   "car0": [
+    53.05,
+    -412.34
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/crash/cs": {
+   "digest": "fd51c5845f22c72296fed5a4",
+   "lead": 2300.1,
+   "car0": [
+    -77.83,
+    -416.86
+   ],
+   "cover": {
+    "dmg": 0.32,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/formula/cs": {
+   "digest": "94054454d1119a345ab6920d",
+   "lead": 2656.1,
+   "car0": [
+    141.68,
+    -387.08
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/lm/cs": {
+   "digest": "8625884c0e04c72476e2e539",
+   "lead": 2641.9,
+   "car0": [
+    207.44,
+    -368.02
+   ],
+   "cover": {
+    "dmg": 0.49,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "london/car/cs": {
+   "digest": "b2a9a988ffc3391b862bffec",
+   "lead": 2294.8,
+   "car0": [
+    -37.19,
+    -236.28
+   ],
+   "cover": {
+    "dmg": 0.4,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "london/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 92.34,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "cc96354960caa3dd7299146c"
+  },
+  "london/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 106.78,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "a33b4504024bd2e597a4ac76"
+  },
+  "london/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 79.7,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "d180040f0fc2f68cf8e14551"
+  },
+  "london/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 79.94,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "fad0bae201f3b717f8ba5c6a"
+  },
+  "london/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 93.25,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "87fcdd48e8e1e697aa09f569"
+  }
+ },
+ "world": {
+  "london": {
+   "meshes": 204,
+   "verts": 269579,
+   "instances": 142,
+   "props": 0,
+   "crowd": 14,
+   "world": "f9ad33d",
+   "propsHash": "811c9dc5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "e779a79b",
+    "-:MeshPhongMaterial": "e2af48fe",
+    "crowd:MeshLambertMaterial": "f9d54b85",
+    "ao:MeshBasicMaterial": "66c7a3f2",
+    "tyremarks:MeshBasicMaterial": "cb8f2bc1",
+    "roadwear:MeshLambertMaterial": "5f3968e8",
+    "brakeBoards:MeshLambertMaterial": "93c129ef"
+   }
+  }
+ }
+}

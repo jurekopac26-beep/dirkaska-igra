@@ -1,0 +1,192 @@
+{
+ "sim": {
+  "zandvoort/race/cs": {
+   "digest": "0df6eb2cb85b41596df806c6",
+   "lead": 2269,
+   "car0": [
+    513.02,
+    303.88
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "zandvoort/demo/cs": {
+   "digest": "2c80233a941ba8f2c8bddf7c",
+   "lead": 2400.4,
+   "car0": [
+    618.03,
+    217.89
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "zandvoort/upg/cs": {
+   "digest": "d74363166bff03952c732bdc",
+   "lead": 2386.1,
+   "car0": [
+    603.56,
+    222.1
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "zandvoort/crash/cs": {
+   "digest": "14f07dcd25b68f7c878c33fb",
+   "lead": 6365.4,
+   "car0": [
+    46.46,
+    90.34
+   ],
+   "cover": {
+    "dmg": 0.58,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "zandvoort/formula/cs": {
+   "digest": "90d6d95699b9ffd5d0c0e18f",
+   "lead": 7792.8,
+   "car0": [
+    592.75,
+    225.18
+   ],
+   "cover": {
+    "dmg": 0.72,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "zandvoort/lm/cs": {
+   "digest": "82cd00b1bb76cb2714c72b95",
+   "lead": 7714.5,
+   "car0": [
+    504.12,
+    284.98
+   ],
+   "cover": {
+    "dmg": 0.93,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "zandvoort/car/cs": {
+   "digest": "17c936129de1ceb10b3747ca",
+   "lead": 6717.5,
+   "car0": [
+    215.13,
+    61.06
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 4,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "zandvoort/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 208.11,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "8bf3d2eb0b42ea54ec96e257"
+  },
+  "zandvoort/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 250.31,
+   "spins": 1,
+   "walls": 1,
+   "rescues": 0,
+   "nan": false,
+   "digest": "9510d3427b610bde3d8a4927"
+  },
+  "zandvoort/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 179.22,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "a6e847acdd00743b12b03153"
+  },
+  "zandvoort/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 180.88,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "28b88f03a672cc119a0456f9"
+  },
+  "zandvoort/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 212.95,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3c61e6bc326585fa9ac0b5fa"
+  }
+ },
+ "world": {
+  "zandvoort": {
+   "meshes": 586,
+   "verts": 780784,
+   "instances": 6421,
+   "props": 57,
+   "crowd": 47,
+   "world": "8f912aa1",
+   "propsHash": "52c05ac2",
+   "floor": "86ea5334/8512",
+   "groups": {
+    "-:MeshLambertMaterial": "14228e75",
+    "-:MeshBasicMaterial": "41bfff9d",
+    "osmFences:MeshLambertMaterial": "2c22bc4a",
+    "roadside-asphalt:MeshLambertMaterial": "c4caf505",
+    "roadside-sand:MeshLambertMaterial": "1ee0f42f",
+    "roadside-grass:MeshLambertMaterial": "5d8ee446",
+    "ponds:MeshPhongMaterial": "bc6ba07d",
+    "pondShores:MeshPhongMaterial": "ae4f2c13",
+    "rob:MeshLambertMaterial": "9aac0bf4",
+    "crowd:MeshLambertMaterial": "46767769",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "aacfbfc4",
+    "ao:MeshBasicMaterial": "57e9cf8a",
+    "roadwear:MeshLambertMaterial": "1192240",
+    "worn:MeshLambertMaterial": "dd1a0f38",
+    "brakeBoards:MeshLambertMaterial": "e98578dc",
+    "life:MeshLambertMaterial": "cb4466e2",
+    "lifeShadow:MeshBasicMaterial": "7dfe2d75",
+    "life:MeshBasicMaterial": "ef1e403f",
+    "people:MeshLambertMaterial": "1abc2ea8",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "1e13758a",
+    "zaslon-okvir:MeshLambertMaterial": "1b8df575",
+    "zaslon-slika:MeshBasicMaterial": "a36ef847"
+   }
+  }
+ }
+}

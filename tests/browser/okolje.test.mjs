@@ -161,6 +161,7 @@ try {
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
+  T.check('Ngorongoro: its own herds by the road (js/world-ngorongoro.js ngLife): the gnus, the zebras, the buffalo, the crowned cranes', cnt('ngorongoro', 'gnuji') >= 2 && cnt('ngorongoro', 'zebre') >= 2 && has('ngorongoro', 'bivoli') && has('ngorongoro', 'žerjavi'), JSON.stringify(Z.ngorongoro && Z.ngorongoro.rows.filter(r => /gnuji|zebre|bivoli|žerjavi/.test(r[2]))));
   T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('Gudauri: the flocks on the pasture bleat (js/world-prelaz.js o.flocks), the wind on the pass stronger at the top', cnt('gudauri', 'ovce') >= 2 && has('gudauri', 'veter') && Z.gudauri.windHi > Z.gudauri.windLo, sets + ' ' + JSON.stringify(Z.gudauri && [Z.gudauri.windLo, Z.gudauri.windHi]));
@@ -250,7 +251,7 @@ try {
     });
     T.check('the load: at most 0.05 ms a frame at 60 frames a second (SfxOkolje.step, up to 600 frames of the race), at most 25 nodes', ld.calls >= 100 && ld.per60 <= 0.05 && ld.nodes <= 25, JSON.stringify(ld));
     // (the sound's own thread: a new race at Medvode, the car left on the grid, its engine idling, the rivals gone after 12 s; the sounds by
-    // the road off and on in turn, 4 s each, four times, the birds ten times as often (the most it plays); a CPU tick is 10 ms)
+    // the road off and on in turn, 5 s each, six times, the birds ten times as often (the most it plays); a CPU tick is 10 ms)
     await startTrack(page, 'medvode');
     await page.evaluate(() => { window.__game.autoDrive = false; SfxOkolje.opts.birdP = 10; });
     await wait(12000);
@@ -260,10 +261,13 @@ try {
       const amb = (v) => page.evaluate((v) => document.querySelector('.seg[data-set="amb"] button[data-v="' + v + '"]').click(), v);
       const span = async (on) => {
         await amb(on ? 1 : 0); if (on) { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.evaluate(() => SfxOkolje.prep()); }
-        await wait(1500); const a = cpu(th); await wait(4000); const t = cpu(th) - a, L = await page.evaluate(() => SfxOkolje.levels());
+        await wait(1500); const a = cpu(th); await wait(5000); const t = cpu(th) - a, L = await page.evaluate(() => SfxOkolje.levels());
         return [t, L.nodes, Object.keys(L.beds).length];
       };
-      const on = [], off = []; for (let k = 0; k < 4; k++) { off.push(await span(false)); on.push(await span(true)); }
+      // (six pairs, the order swapped every other pair so a slow drift of the machine's load (other tests in parallel) falls on both
+      // alike; the sums of all of them: one tick is 10 ms, a single span only some 50)
+      const on = [], off = []; for (let k = 0; k < 6; k++) { let a, b; if (k % 2) { b = await span(true); a = await span(false); } else { a = await span(false); b = await span(true); } off.push(a); on.push(b); }
+      await amb(1); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.evaluate(() => SfxOkolje.prep());   // (the sounds on again for what follows)
       const sum = (x) => x.reduce((p, q) => p + q[0], 0), more = sum(on) / Math.max(1, sum(off)) - 1;
       T.check('the load on the sound\'s own thread: the sounds by the road at most 15 % more (off and on in turn, birds, beds)', more <= 0.15 && on.every(x => x[1] > 3), JSON.stringify({ more: +more.toFixed(3), on, off }));
     }

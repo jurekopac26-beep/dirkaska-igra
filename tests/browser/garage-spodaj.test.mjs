@@ -1,0 +1,146 @@
+// The garage's view from below (»Pogled od spodaj«, garaza.html): its button under the coins; a vehicle the schematic view (N18:
+// the KOLIBRI) does not know goes up on the lift, the camera under it, looking up at its bottom; the same button, the lift tapped,
+// the back button, Escape and the phone's Back take it down again; lying down; another car chosen. The KOLIBRI: the same button and
+// ways out, its own schematic view. Which vehicles have a bottom of their own (measured), the garage's bottom (js/garaza-dno.js)
+// under every other; from the game's car screen the phone's Back first leaves the view. The animations run on a clock the test
+// steps itself. Zero page errors allowed.
+//   node tests/browser/garage-spodaj.test.mjs
+import { serve, launch, checker } from './lib.mjs';
+
+const T = checker('garage-spodaj');
+const srv = await serve();
+const browser = await launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
+  await page.goto(srv.base + '/garaza.html');
+  await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { const el = document.getElementById('g-guide'); for (let i = 0; i < 8 && el.classList.contains('on'); i++) el.querySelector('[data-guide]').click(); __garage.hold = true; });
+  // (the animations to their end: the clock stepped half a second at a time while a show plays or waits)
+  const run = (on = page) => on.evaluate(async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await new Promise(r => setTimeout(r, 0)); } while (Garage3D.busy && t < 200); return t; });
+  const viewport = async (w, h, ms) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(ms); await page.evaluate(() => { __garage.advance(0.1); }); };
+  const pick = async (id) => { await page.evaluate((id) => { if (__garage.S.car !== id) __garage.pickCar(id); }, id); await run(); await page.waitForFunction((id) => Garage3D.info && Garage3D.info.car === id && !Garage3D.swapping, id, { timeout: 60000 }); await run(); };
+  // (where the camera is by the car: in the turntable's own space, the car's box is measured there)
+  const st = (on = page) => on.evaluate(() => { const c = Garage3D.camera, d = c.getWorldDirection(new THREE.Vector3()), k = Garage3D._dbg.carBox(), r = Garage3D._dbg.rig, B = document.getElementById('g-pod'), q = B.getBoundingClientRect();
+    const e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), p = Garage3D.cur.root.parent.worldToLocal(c.position.clone()), g = Garage3D.cur.v.body.geometry;
+    return { car: Garage3D.info.car, under: Garage3D.under, inner: g.userData.N ? g.drawRange.count === g.userData.N : null, lift: +Garage3D.info.lift.toFixed(3), w: q.width, h: q.height, top: B === e || B.contains(e), on: B.getAttribute('aria-pressed'), cls: B.classList.contains('on'), name: B.getAttribute('aria-label'),
+      cam: p.toArray().map(v => +v.toFixed(3)), up: +d.y.toFixed(3), in: p.x > k.x0 && p.x < k.x1 && Math.abs(p.z) < k.hw + 1.2 && p.y < k.bot - 0.7 && p.y > 0.1, rig: [r.pitch, r.dist, r.tx, r.ty, r.tz, r.fov], menu: !!__garage.menu }; });
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-3);
+  // (a point of the picture where a tap is the lift's)
+  const liftAt = () => page.evaluate(() => { const G = Garage3D, cv = G.renderer.domElement.getBoundingClientRect(), l = []; for (let y = 6; y < cv.height; y += 20) for (let x = 6; x < cv.width; x += 20) { const h = G.pick(x, y); if (h && h.kind === 'lift') l.push({ x, y }); } return l.length ? Object.assign({ n: l.length }, l[l.length >> 1]) : null; });
+
+  // 1. a vehicle of the plain view (the LISICA): the button, the camera, a tap on the car, the lift tapped, every way out
+  await pick('lisica');
+  {
+    const s0 = await st(), out = {};
+    const home = (s) => !s.under && !s.inner && s.lift < 0.001 && s.on === 'false' && !s.cls && near(s.rig, s0.rig) && s.cam[1] > 1;
+    const seen = (s) => s.under && s.inner !== false && s.in && s.up > 0.5 && s.lift > 1 && s.on === 'true' && s.cls;
+    await page.click('#g-pod'); await run(); const u = await st();
+    T.check('the view from below: its button at least 40 x 40 px, on top; pressed, the car up on the lift, the camera under it (within its length, over the floor), looking up at its bottom', s0.w >= 40 && s0.h >= 40 && s0.top && s0.name === 'Pogled od spodaj' && home(s0) && seen(u), JSON.stringify({ s0, u }));
+    const onCar = await page.evaluate(() => { const b = Garage3D.box('car'), x = b.x + b.w / 2, y = b.y + b.h / 2, h = Garage3D.pick(x, y); __garage.onTap(x, y); return h ? h.kind : null; }); await run(); out.tap = await st(); out.tap.kind = onCar;
+    await page.click('#g-pod'); await run(); out.button = await st();
+    // (the lift itself tapped: the same view; the lift again: down)
+    const lt = { down: await liftAt() };
+    if (lt.down) { await page.evaluate(a => __garage.onTap(a.x, a.y), lt.down); await run(); lt.in = await st(); lt.up = await liftAt();
+      if (lt.up) { await page.evaluate(a => __garage.onTap(a.x, a.y), lt.up); await run(); } lt.out = await st(); }
+    if (lt.out && lt.out.under) { await page.evaluate(() => { Garage3D.below(false); }); await run(); }
+    T.check('the lift tapped: the car up, seen from below; the lift tapped again: down, the camera where it was', !!lt.down && !!lt.up && seen(lt.in) && home(lt.out), JSON.stringify(lt));
+    const leave = async (k, f) => { await page.click('#g-pod'); await run(); out['in_' + k] = seen(await st()); await f(); await page.waitForFunction(() => !Garage3D.under, null, { timeout: 30000 }); await run(); out[k] = await st(); };
+    await leave('back', () => page.click('.g-foot .g-btn-back')); await leave('escape', () => page.keyboard.press('Escape')); await leave('phone', () => page.evaluate(() => { history.back(); }));
+    T.check('the view from below: a tap under the car opens no menu; left by the same button, the back button, Escape and the phone\'s Back: the car down, the camera where it was, the garage still there', out.tap.under && !out.tap.menu && home(out.button) && out.in_back && home(out.back) && out.in_escape && home(out.escape) && out.in_phone && home(out.phone) && /garaza\.html/.test(page.url()), JSON.stringify(out));
+    await viewport(915, 412, 100); await page.click('#g-pod'); await run(); const w = await st(); await viewport(412, 915, 100); await page.evaluate(() => { __garage.advance(0.1); }); const t = await st();
+    await page.evaluate(() => { __garage.pickCar('raketa'); }); await run(); await page.waitForFunction(() => Garage3D.info.car === 'raketa' && !Garage3D.swapping, null, { timeout: 60000 }); await run(); const v = await st();
+    T.check('the view from below lying down too, aimed again when the phone is turned; another car chosen: first out of it, then the swap', seen(w) && w.top && w.w >= 40 && seen(t) && v.car === 'raketa' && !v.under && v.lift < 0.001 && v.on === 'false' && v.cam[1] > 1, JSON.stringify({ w, t, v }));
+  }
+
+  // 2. the KOLIBRI: the same button, its own schematic view (N18: straight up from under it, its parts' tags), the same ways out; the
+  // plain view's light, plate and inner block left alone
+  await pick('kolibri');
+  {
+    const k0 = await st(), out = {};
+    const seenK = (s) => s.under && s.lift > 1 && s.on === 'true' && s.cls && s.inner === false, homeK = (s) => !s.under && s.lift < 0.001 && s.on === 'false' && !s.cls && s.inner === false;
+    await page.click('#g-pod'); await run(); const u = await st(), marks = await page.evaluate(() => { const m = Garage3D.underMarks(); return m ? m.length : 0; });
+    await page.click('#g-pod'); await run(); out.button = await st();
+    const leave = async (k, f) => { await page.click('#g-pod'); await run(); out['in_' + k] = seenK(await st()); await f(); await page.waitForFunction(() => !Garage3D.under, null, { timeout: 30000 }); await run(); out[k] = await st(); };
+    await leave('back', () => page.click('.g-foot .g-btn-back')); await leave('escape', () => page.keyboard.press('Escape')); await leave('phone', () => page.evaluate(() => { history.back(); }));
+    T.check('the KOLIBRI: the same button, its schematic view (the car up, its parts\' tags), left by the button, the back button, Escape and the phone\'s Back; the garage still there', homeK(k0) && seenK(u) && marks > 0 && homeK(out.button) && out.in_back && homeK(out.back) && out.in_escape && homeK(out.escape) && out.in_phone && homeK(out.phone) && /garaza\.html/.test(page.url()),
+      JSON.stringify({ k0, u, marks, out }));
+  }
+
+  // 3. a car whose model has no bottom of its own keeps the plain plate (ownBottom false), one with it does not: every vehicle whose
+  // file (the P206's: the LEV's, the CISTERNA's: the TITAN's, the retired VORTEX's: its heir's, the RIS G's, drawn for it) speaks of no underside but those modelled closed below and the two open
+  // ones (closed); and boxes over the plate: a roof alone, a floor 0.3 and 0.85 m over it (0.85: a lorry's own floor, in a low car its
+  // inside); a floor in the inner block only (past the draw range): found, the draw range left as it was
+  {
+    const o = await page.evaluate(async () => { const D = Garage3D._dbg, was = Garage3D.cur.spec, closed = ['formula', 'srsen', 'lm', 'kolibri', 'kozorog', 'skobec', 'strelica', 'mravlja', 'lev', 'zlatica', 'mrmot'], out = { bad: [], plain: 0, own: 0, box: {} };
+      const text = {}; await Promise.all(Core.MODELS.map(async M => { text[M.id] = M.def ? await (await fetch('js/cars/' + M.id + '.js')).text() : ''; }));
+      const box = (cv, top, floor) => { const g = new THREE.Group(), P = new THREE.Box3().setFromObject(cv.under), w = P.max.x - P.min.x, d = P.max.z - P.min.z, m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+        for (const y of [top, floor]) if (y) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), m); q.position.set((P.min.x + P.max.x) / 2, P.min.y + y, (P.min.z + P.max.z) / 2); g.add(q); } g.updateMatrixWorld(true); return D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG: g } }); };
+      const inBox = (cv, floor) => { const P = new THREE.Box3().setFromObject(cv.under), w = P.max.x - P.min.x, d = P.max.z - P.min.z, pos = [];
+        for (const y of [1.1, floor]) { const q = new THREE.BoxGeometry(w, 0.02, d).toNonIndexed(); q.translate((P.min.x + P.max.x) / 2, P.min.y + y, (P.min.z + P.max.z) / 2); pos.push(...q.attributes.position.array); }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.userData = { N: 72, outerN: 36 }; g.setDrawRange(0, 36);
+        const body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), bodyG = new THREE.Group(); bodyG.add(body); bodyG.updateMatrixWorld(true);
+        return [D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG, body } }), g.drawRange.count]; };
+      for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur, own = D.ownBottom(cv);
+        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan', vortex: 'ris' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
+        if (M.id === 'pico') out.box = { lowRoof: box(cv, 1.1), lowIn: box(cv, 1.1, 0.85), lowFloor: box(cv, 1.1, 0.3), tallRoof: box(cv, 2.5), tallFloor: box(cv, 2.5, 0.85), inner: inBox(cv, 0.3), innerIn: inBox(cv, 0.85) }; await new Promise(r => setTimeout(r, 0)); }
+      const go = async (on) => { Garage3D.below(on); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } };
+      const of = (id) => Core.MODELS.find(m => m.id === id);
+      // (the inner block drawn in the view only, the plate away there: a bottom in the inner block (the LEV), one in the shell (the LM, no inner block: its plate away on the floor too))
+      out.range = []; for (const id of ['lev', 'lm']) { Garage3D.show(Object.assign({}, was, { M: of(id) })); const g = Garage3D.cur.v.body.geometry, U = g.userData, n = () => g.drawRange.count === U.N ? 'N' : g.drawRange.count === U.outerN ? 'outer' : '?';
+        out.range.push(n()); await go(true); out.range.push(n(), Garage3D.cur.under.visible, Garage3D.ownBottom); await go(false); out.range.push(n(), Garage3D.cur.under.visible); }
+      // (a vehicle's own word, look.ownBottom, before the measure)
+      const word = (M, w) => { const L = M.def.look, h = 'ownBottom' in L, o = L.ownBottom; Garage3D.show(Object.assign({}, was, { M })); L.ownBottom = w; const r = D.ownBottom(Garage3D.cur); if (h) L.ownBottom = o; else delete L.ownBottom; return r; };
+      out.word = [word(of('kolibri'), false), word(of('vidra'), true)];
+      Garage3D.show(was); __garage.advance(0.1); return out; });
+    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not; a floor in the undrawn inner block counts, drawn in the view only; look.ownBottom goes before the measure`,
+      !o.bad.length && o.own === 11 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor && o.box.inner.join() === 'true,36' && o.box.innerIn.join() === 'false,36' && o.range.join() === 'outer,N,false,true,outer,true,?,?,false,true,?,false' && o.word.join() === 'false,true', JSON.stringify(o));
+  }
+
+  // 4. every vehicle seen from below: its own bottom, or the garage's (js/garaza-dno.js) in the plate's place while it is up: within the
+  // car's outline, nothing of it lower than 12 cm under the car's lowest edge, its cost bounded; on the floor again the plate (the
+  // schematic view's vehicles have theirs: not measured here)
+  {
+    const o = await page.evaluate(async () => { const D = Garage3D._dbg, was = Garage3D.cur.spec, out = { bad: [], own: 0, dno: 0, n18: [], tris: 0, kinds: {} };
+      for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur; D.ownIn(cv); if (cv.ownUb == null) { out.n18.push(M.id); continue; } D.raise(1.2);
+        if (cv.ownUb) { out.own++; if (cv.dno) out.bad.push([M.id, 'both']); }
+        else { const g = cv.dno && cv.dno.geometry, a = g && g.attributes.position; if (!a || !cv.dno.visible || cv.under.visible) { out.bad.push([M.id, 'none']); continue; }
+          g.computeBoundingBox(); const b = g.boundingBox, K = cv.kit, w = Math.max(K.hw, ...cv.wheels.map(q => Math.abs(q.z) + q.wd / 2)), low = Math.min(K.bottom, ...cv.wheels.map(q => q.y - q.r * 0.6)); out.dno++; out.tris = Math.max(out.tris, a.count / 3); const k = GarageDno.kind(M); out.kinds[k] = (out.kinds[k] || 0) + 1;
+          if (!(b.min.x > K.rear - 0.15 && b.max.x < K.front + 0.02 && b.max.z <= w + 0.01 && b.min.z >= -w - 0.01 && b.min.y > low - 0.12)) out.bad.push([M.id, [b.min.x - K.rear, b.max.x - K.front, b.max.z - w, b.min.y - low].map(v => +v.toFixed(3))]); }
+        D.raise(0); if (!cv.ownUb && (cv.dno.visible || !cv.under.visible)) out.bad.push([M.id, 'floor']); await new Promise(r => setTimeout(r, 0)); }
+      Garage3D.show(was); __garage.advance(0.1); return out; });
+    T.check(`every vehicle has a bottom to see from below: ${o.own} their own, ${o.dno} the garage's (at most ${o.tris} triangles, within the car's outline), drawn only while the car is up; the schematic view's own: ${o.n18.join()}`, !o.bad.length && o.n18.join() === 'kolibri' && o.own + o.dno > 50 && o.tris > 5000 && o.tris < 32000 && Object.keys(o.kinds).length === 4, JSON.stringify(o));
+  }
+  T.check('no page errors (the garage)', !errors.length, errors.slice(0, 5).join(' | '));
+
+  // 5. from the game (index.html): the garage over its car screen on the TITAN; the phone's Back from the view from below only leaves
+  // the view, the next one closes the garage
+  {
+    await page.goto(srv.base + '/index.html');
+    await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
+    await page.evaluate(() => __game.onAction('to-car')); await page.waitForTimeout(400);
+    await page.click('#car-cats [data-cat="tovornjaki"]'); await page.waitForTimeout(200);
+    await page.click('#car-strip [data-car="' + await page.evaluate(() => Core.MODELS.findIndex(m => m.id === 'titan')) + '"]'); await page.waitForTimeout(300);
+    await page.evaluate(() => { __game.onAction('car-garage'); });
+    const fr = await (await page.waitForSelector('#garaza', { state: 'attached', timeout: 60000 })).contentFrame();
+    await fr.waitForFunction(() => window.__garage && Garage3D.ready && window.__garageEmbed && __garageEmbed.shown && __garage.S.car === 'titan', null, { timeout: 180000 });
+    await fr.evaluate(() => { const el = document.getElementById('g-guide'); for (let i = 0; i < 8 && el.classList.contains('on'); i++) el.querySelector('[data-guide]').click(); __garage.hold = true; }); await run(fr);
+    await fr.evaluate(() => { __garage.onAct('under'); }); await run(fr);
+    const on = await fr.evaluate(() => Garage3D.under && Garage3D.info.lift > 1);
+    await page.evaluate(() => { history.back(); }); await fr.waitForFunction(() => !Garage3D.under, null, { timeout: 30000 }); await run(fr); await page.waitForTimeout(200);
+    const s1 = await page.evaluate(() => ({ off: document.getElementById('garaza').classList.contains('off'), screen: __game.screen })), l1 = await fr.evaluate(() => Garage3D.info.lift);
+    await page.evaluate(() => { history.back(); });
+    const shut = await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off') && __game.screen === 'car', null, { timeout: 60000 }).then(() => true, () => false);
+    T.check('the phone\'s Back in the garage over the game: from below only back to the garage (still open, the car down), the next one the game\'s car screen', on && !s1.off && l1 < 0.001 && shut, JSON.stringify({ on, s1, l1, shut }));
+    await page.waitForTimeout(300);
+  }
+  T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+} finally {
+  await browser.close(); await srv.close();
+}
+T.done();
