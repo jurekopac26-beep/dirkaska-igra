@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { Chunks, IChunks, RB, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
+  const { Chunks, IChunks, RB, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrFar, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village, the municipality, the villages and the ridge round the circuit, the river, the region, the
   // country), the grandstands' names (def.stands) and the start line's
   const KG_BAN = [['KÅGERÖD', '#005293', '#fff', '#fecb00'], ['SKÅNE', '#c8102e', '#fff', '#fecb00'], ['START · MÅL', '#16181c', '#fff', '#fecb00'], ['SVERIGE', '#005293', '#fecb00', '#fecb00'],
@@ -42,7 +42,7 @@
   };
 
   // the Vege å's bed (LK.pad: the builder's ground round the circuit, before it is built): the terrain lowered along the river's course
-  // (def.sk.river), 1.5 m under it, easing out 11 m from it; not inside the barriers (the run-offs, the culverts under the road), fully only
+  // (def.sk.river), 1.1 m under the scan's own (its water's surface, on 12 m cells), easing out 11 m from it; not inside the barriers (the run-offs, the culverts under the road), fully only
   // 5 m past them. kgRiv: the course's segments in a 16 m hash, the distance to the nearest
   let kgRiv = null;
   function kgRivDist(x, z) {
@@ -60,6 +60,10 @@
         const key = i + ',' + j; let L = kgRiv.get(key); if (!L) kgRiv.set(key, L = []); L.push(ax, az, bx, bz); } }
     const T = API.T, NRN = API.NRN, pd = T.def.pit, sd = pd && pd[0] < 0 ? -1 : 1;
     return (x, z, h) => {   // (NRN: the nearest road sample of the point being built, its offset and its distance past the barriers: js/world.js nrH)
+      // the land by the road as the laser scan has it (def.dem: tools/kagerod/visine.py): the builder eases it in over 60 m past the barriers,
+      // which flattens the river's bank by the straight and the slope down to the lower paddock; here over 22 m, its gentle rise right behind them kept
+      if (h !== 0 && NRN.i >= 0 && NRN.dd > 2 && NRN.dd < 60) {   // (h 0: the trees ask whether the ground is levelled here)
+        const dd = NRN.dd, hn = NRN.hn; h = lerp(lerp(hn, NRN.h, sstep(0, 6, dd)) - 0.3, nrFar(x, z), sstep(2, 22, dd)); if (dd < 6) h = Math.min(h, hn - 0.3 + 0.12 * dd * dd); }
       h = pad0(x, z, h);
       if (pd && NRN.i >= 0) {   // the ground under the pit lane level with it all along (the builder levels it by the pit building), easing out 10 m past it, by the garages past their apron
         const s = NRN.i * T.ds, p = T.pitAt(s), q = NRN.lat * sd;
@@ -67,7 +71,7 @@
       }
       if (!kgRiv.size) return h;
       const d = kgRivDist(x, z); if (d >= 11) return h;
-      return h - 1.9 * sstep(1, 5, NRN.dd) * sstep(11, 4, d);   // (the river bed: not inside the barriers)
+      return h - 1.1 * sstep(1, 5, NRN.dd) * sstep(11, 4, d);   // (the river bed: not inside the barriers)
     };
   }
 
@@ -77,7 +81,7 @@
     const m = brookMat(U), ob = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { ob(sh, r); const f = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
       f('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.55) * fr * 0.25'); f('edge * smoothstep(0.7, 0.92, n1) * 0.5', 'edge * smoothstep(0.7, 0.92, n1) * 0.08');
-      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.13 + 0.004 * n1)'); };
+      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.055 + 0.004 * n1)'); };
     m.customProgramCacheKey = () => 'brook5kg';
     return m;
   }
