@@ -45,7 +45,7 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 // on 27. 11. 2026, each part under 15 min: its share of the 1374 s by the parts' own times on a cloud session, 342, 312 and 344 s; 322 checks as before)
 if (!SUITES.browser.includes('browser/seoul-okolica.test.mjs')) SUITES.browser.push('browser/seoul-okolica.test.mjs');   // (Seoul's wall, shelters and pavements; until the suites come from the folders)
 const SECS = {
-  'browser/memory.test.mjs': 3365, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
+  'browser/memory.test.mjs': 1660, 'browser/memory4.test.mjs': 1705, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
   'browser/smoke.test.mjs': 1348, 'browser/crash.test.mjs': 1343, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
   'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
@@ -96,7 +96,7 @@ const SECS = {
 // the short round's shares: with one track (Bâlea) measured on 9. 11. 2026, a track's share from SECS (5. 11., 43 real tracks then), on a
 // machine of middle speed (docs/krog-testov.md)
 const PO_PROGAH = ['golden.test.js', 'races.test.js', 'serpentine.test.js', 'lestvica.test.js', 'browser/smoke.test.mjs', 'browser/world.test.mjs', 'browser/perf.test.mjs', 'browser/gfx.test.mjs', 'browser/memory.test.mjs'];
-const PROGA_SECS = { 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
+const PROGA_SECS = { 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
 let nProg = 0;   // (--kratek: how many tracks)
 // The node and fleet suites' long tests (over 3 min): s on GitHub (the jobs »Fizika, AI in dirke« and »Vozila«, 19. 11. 2026, 68 real
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
@@ -123,6 +123,8 @@ const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHU
 const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
 // tests that run alone, nothing beside them (2. 12. 2026, CI · hitrejši testi): perf counts draw calls and times the frame, memory and
 // memory2 the heap and the shader programs; another test beside them would only make them slower and their numbers less sure
+// (memory4, 22. 12. 2026, #1790, is not here: it counts in its own browser after garbage collection, no times; a fourth share kept for one
+// test alone made the others longer than 15 % over the mean, shards.test.js)
 // okolje, prvi and redflag too (8. 12. 2026, rdeči brskalniški testi: krog 47091640754 two at once, the same tests green alone on main
 // 5. 12.): okolje counts the race's frames in 30 s (92, at least 100), prvi waits for the game at most 180 s, redflag's autopilot under load
 // telefon and sovoznik too (12. 12. 2026, Stabilnost CI, docs/nestabilni-testi.md 14: red in 14 and 7 rounds from 11. 12. 16.32 UTC, the
@@ -451,7 +453,7 @@ const SLOW = +process.env.TEST_SLOW || 4;
 // cancelled the job and the hung test's last lines were never said; under it the runner stops it and says them)
 const MEJA = +process.env.TEST_MEJA_MIN > 0 ? +process.env.TEST_MEJA_MIN * 60000 : Infinity;
 const LIMIT_OF = (f) => Math.min(MEJA, LIMIT_OF0(f));
-const LIMIT_OF0 = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet(-\d)?\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
+const LIMIT_OF0 = (f) => Math.round(Math.max((/memory[24]?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet(-\d)?\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 // (quiet: the heartbeat also says the last line a running test wrote, so a job cancelled from outside still shows where its test stood)
 const zadnja = (out) => { if (!out || !out.length) return ''; const l = Buffer.concat(out.slice(-8)).toString('utf8').split('\n').map(x => x.trim()).filter(Boolean).pop(); return l ? ` (zadnja: ${l.slice(0, 160)})` : ''; };

@@ -5,21 +5,22 @@
 // Every measurement is taken in the same state, so it does not depend on what happened to be on screen before: a fresh
 // race on jezero at the start lights (no contacts yet), the game paused, and one frame drawn with frustum culling off (and every
 // car in the scene: Render's carCull off), so every visible object is on the GPU; then garbage collection.
-//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) the first half of the tracks (every other one from the
-//                                                 first) with the crash, the wrecks and the car menu
+//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) two of every five tracks of the first half (the half:
+//                                                 every other one from the first) with the crash, the wrecks and the car menu
+//   node tests/browser/memory4.test.mjs           the rest of the first half (MEM_DEL=4), without the crash and the wrecks
 //   node tests/browser/memory2.test.mjs           the other half of the tracks (MEM_DEL=2; the same rounds, the same measurements): each
 //                                                 part within GitHub's time limit, over 2 h with every track in one (tests/run.js SECS)
 //   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the second has none)
 import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
 
 const T = checker('memory');
-const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL === '2';
-if (DRUGI && PROGE) { T.check('the second half: PROGE\'s tracks all checked in the first part (memory.test.mjs)', true, ''); T.done(); process.exit(0); }
+const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL === '2' || DEL === '4';   // (DRUGI: a part without the crash and the wrecks)
+if (DRUGI && PROGE) { T.check('part ' + DEL + ': PROGE\'s tracks all checked in the first part (memory.test.mjs)', true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
-  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
+  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => DEL === '2' ? i % 2 === 1 : i % 2 === 0 && (i % 10 < 4) === (DEL !== '4'));   // (this part's: 2 the odd ones, 1 two of every five even ones, 4 the other three)
   const measure = async () => {
     await startTrack(page, 'jezero'); await simulate(page, 2);
     return page.evaluate(async () => {
@@ -66,7 +67,7 @@ try {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
       g.sim(1, true); let pieces = 0, dead = 0, fire = 0, cracks = 0, sooted = 0;
       for (let k = 0; k < 3; k++) {
-        Core.wreckCar(P); g.sim(0.5, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});
+        Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; g.sim(0.5, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});   // (out and parked where it stands: only then on fire, render.js stood)
         const v = Render.viewOf(P); fire += v.fire ? 1 : 0; cracks += v.crack.filter(Boolean).length; sooted += v.charU && v.charU.value.w > 0 ? 1 : 0;
         pieces += g.race.debris.filter(d => d.car === P.id && d.mesh && d.mesh.isObject3D).length;
         g.race.repairCar(P); g.sim(0.25, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});

@@ -924,12 +924,13 @@ const Render = (function () {
                place, its piece the model's own wheel; the body sags onto that corner by 0.6 rw, turning about the diagonal through the two
                corners next to it, no point of the shell left on it lower than 1 cm over the road (a low splitter, a skirt, a long
                overhang's corner keeps it up: the sag is scaled back) (the lamps' glow and the cockpit's eye stay with the car); its hub
-               sparks while the car moves (and can set it on fire: fire); the marshals' refit (c.wreck.fix) puts them back; a pit repair
+               sparks while the car moves (and can set it on fire once it is out and stands: fire); the marshals' refit (c.wreck.fix) puts them back; a pit repair
                undoes it all bit by bit (repairStep), then builds the car afresh
        fire    (every vehicle: engineFx; the renderer decides, fireScan, and tells game.js's commentator and sfx's crackle: Render.burning)
-               only once the car is wrecked and barely drives: a wheel off, its hub dragging on the road in sparks (faster than 2 m/s, on the
-               ground) for 1.5 s (sooner the faster it drags) with dmg >= 0.6, which lights it on that corner's side of the engine; or a
-               total wreck, dmg >= 0.99 (Core.wreckCar). Damage off: never. 20 s of
+               never while the car still drives (the user's, 19. 12. 2026): only once it is out of the race for good (c.wreck.dnf) and
+               stands, and then if its hub dragged on the road in sparks (a wheel off, faster than 2 m/s, on the ground) for 1.5 s (sooner
+               the faster it dragged) with dmg >= 0.6, which lights it on that corner's side of the engine; or it is a total wreck,
+               dmg >= 0.99 (Core.wreckCar). Damage off: never. 20 s of
                race time of flames out of the shell over body.engine (the bonnet, the cover, a cab's top; the bared engine), black smoke
                over them, a glow, then heavy black smoke thinning out over the next 40 s; soot spreads from the engine over the whole body
                (dirtyCarMat's char; the wheels, bare hubs and the 11's panels and under-parts with it; a piece already on the road keeps the
@@ -10158,16 +10159,21 @@ const Render = (function () {
 
   /* ---------------- the engine: its smoke, its fire, the char (stage B2: every vehicle, render only, from the core's state) ----------------
      - smoke: a damaged engine (dmg > 0.45) smokes from over its seat (fireSeat: the body's engine, at the vehicle's own height; fireSpot:
-       where it comes out of the body), grey turning black, black once wrecked (dmg 0.96)
-     - fire: only a car wrecked and barely driving catches fire (damage on; the renderer decides, fireScan, every frame for every view,
-       drawn or not, and tells the others: Render.burning, game.js's commentator and sfx's crackle):
+       where it comes out of the body): a wisp at first (SMOKE_THIN: a quarter of its puffs to dmg 0.6, all of them at 1), light grey
+       to dmg 0.7, mid grey at 1; black only once the car is out of the race (c.wreck.dnf) from dmg 0.93 (the user's, 19. 12. 2026: a
+       car that still drives wears down more slowly to the eye, it never looks burnt)
+     - fire: NEVER while the car still drives (the user's, 19. 12. 2026): only a car out of the race for good and standing (stood:
+       c.wreck.dnf and c.wreck.stop, retired and parked: its own retirement, the wheel rule's game over, a rival's; a patrol car out of the chase, c.pol.mode 'out', or a total wreck where it waits: Core's police takes that one out the moment it would chase; on the ground, slower than FIRE_STOOD_V, 0.5 m/s)
+       catches fire (damage on; the renderer decides, fireScan, every frame for every view, drawn or not, and tells the others:
+       Render.burning, game.js's commentator and sfx's crackle). Once alight it burns on (pushed by another car too). Standing so:
          (a) its hub's sparks: a kit car with a wheel off (v.wheelOff), on the ground (not c.air), moving faster than FIRE_HUB_V (2) m/s,
-             gathers ignition, dt x clamp(speed / 12, 0.3, 1.5) a second (dt: the race's time since the last frame, at most 0.25 s; a
-             replay's and a paused frame's none): at FIRE_IGN (1.5) with dmg >= FIRE_HUB_DMG (0.6) it catches fire, its seat FIRE_SIDE
-             (15 %) of the car's width over to the dragging corner's side (F.side);
-         (b) a total wreck: dmg >= FIRE_WRECK (0.99) (Core.wreckCar), at once;
+             gathered ignition while it drove, dt x clamp(speed / 12, 0.3, 1.5) a second (dt: the race's time since the last frame, at
+             most 0.25 s; a replay's and a paused frame's none; F.hub: the corner that dragged): with FIRE_IGN (1.5) gathered and dmg >=
+             FIRE_HUB_DMG (0.6) it catches fire, its seat FIRE_SIDE (15 %) of the car's width over to the dragging corner's side (F.side);
+         (b) a total wreck: dmg >= FIRE_WRECK (0.99) (Core.wreckCar);
          (c) the wheel rule's car (c.wreck.rule) neither way: only when its rule lights it (Core wheelRule: rule.fn, rule.burn; the user's,
-             9. 11. 2026: a wheel off and the game is over; a total wreck, Core.wreckCar, with a wheel gone too): the whole car at once
+             9. 11. 2026: a wheel off and the game is over; a total wreck, Core.wreckCar, with a wheel gone too), and it has stopped
+             (the rule retires it there): the whole car at once
              (F.lvl 2: flames out of three spots along it, ruleSpots, from 30 % to all of them over FIRE_SPREAD s, its soot from the
              corner that lost its wheel over the car in 6 s; a hard hit's, two wheels or more at once, from the middle in 8 s).
        Its record (fireMem, the car's: a view built afresh takes it over): the ignition gathered, t0 the race's time it caught fire; a
@@ -10179,13 +10185,16 @@ const Render = (function () {
        nothing is emitted (and in a replay, dt > 0, no glow either); a hidden car (a test's, a tool's picture) no glow. The car the cockpit
        camera sits in: its smoke faint, no glow (the driver still sees out). Burnt a while (the char's spread w >= 0.6, some 8 s): the
        panes' crack decals gone (the glass burnt out of the frames, black with the rest) and every lamp out (lampsBurnt)
-     - char: v.charU (dirtyCarMat's uChar: xyz the seat, w its spread, 7 w metres: 0.3 at dmg 1 before any fire (from dmg 0.8), over the
-       fire's first 18 s to 1: all of the car): soot over the body, its pieces on the road too (they share its material); the 11's
+     - char: v.charU (dirtyCarMat's uChar: xyz the seat, w its spread, 7 w metres: none before a fire (a car that drives is never
+       sooted), 0.3 as it catches fire, over the fire's first 18 s to 1: all of the car): soot over the body, its pieces on the road too (they share its material); the 11's
        separate panels darken with it (charParts)
      The renderer's own random numbers (rRnd), but the 11's damage smoke: Math.random, as it always drew it (the same draws, emitted or not:
      the browser tests' races run as before) */
   const FIRE_T = 20, FIRE_EMIT = 6, FIRE_SMOKE = 60, SOOT = new THREE.Color(0.06, 0.055, 0.05), _fsv = new THREE.Vector3();   // (FIRE_SMOKE: how long the black smoke goes on after it, thinning out)
   const FIRE_IGN = 1.5, FIRE_HUB_V = 2, FIRE_HUB_DMG = 0.6, FIRE_WRECK = 0.99, FIRE_SIDE = 0.15;   // (when a car catches fire: see above)
+  // out of the race for good and standing: only then may a car catch fire (never while it still drives)
+  const FIRE_STOOD_V = 0.5, stood = (c) => !!((c.wreck && c.wreck.dnf && c.wreck.stop) || (c.pol && (c.pol.mode === 'out' || c.dmg >= FIRE_WRECK))) && !c.air && Math.abs(c.speed) < FIRE_STOOD_V;   // (wreck.stop: parked for good; a retired car on its way to the run-off, Core's retireControl, still drives)
+  const SMOKE_THIN = 0.25;   // (the damaged engine's smoke: that share of its puffs up to dmg 0.6, all of them at 1)
   // the wheel rule's car (Core wheelRule: c.wreck.rule): only its rule sets it on fire, each time the rule counts one more (rule.fn) while it
   // says it burns (rule.burn 2: the whole car's, F.lvl 2); never from its hub's sparks nor at 99 % (the user's: it never burns before a
   // wheel is off). FIRE_SPREAD: s for the whole car's flames to grow from 30 % to all of them
@@ -10256,17 +10265,17 @@ const Render = (function () {
     return F;
   }
   // on fire (Render.burning: game.js's commentator, sfx's crackle): from the moment it caught fire until a repair builds it afresh; a total
-  // wreck at once (before a frame of it is drawn); damage off never
+  // wreck out of the race and standing at once (before a frame of it is drawn); a car that still drives never; damage off never
   function burning(c) {
     if (!c || !(c.dmgMode > 0)) return false;
-    if (c.dmg >= FIRE_WRECK && !ruleOf(c)) return true;
+    if (c.dmg >= FIRE_WRECK && !ruleOf(c) && stood(c)) return true;
     const F = fireRec(c, false); return !!(F && F.t0 != null && !F.done);
   }
   // (fireScan) a car catching fire: its record once it is on fire, else null. d: the race's time since the last scan
   function fireCatch(v, c, now, d) {
-    let F = fireRec(c, false); const Q = ruleOf(c);
-    if (Q) {   // (the rule's car: a fire of its own each time the rule lights one, the whole car's from the corner that lost its wheel)
-      if (Q.burn && (Q.fn || 0) > (F ? F.fn || 0 : 0)) { const W = c.wreck; F = F || fireRec(c, true);
+    let F = fireRec(c, false); const Q = ruleOf(c), st = stood(c);
+    if (Q) {   // (the rule's car: a fire of its own each time the rule lights one, the whole car's from the corner that lost its wheel; once it stands)
+      if (st && Q.burn && (Q.fn || 0) > (F ? F.fn || 0 : 0)) { const W = c.wreck; F = F || fireRec(c, true);
         Object.assign(F, { fn: Q.fn, t0: now, r: 0, rule: 1, lvl: 2, hk: W.nL === 1 ? [0, 1, 2, 3].find(j => W.wl & (1 << j)) ?? -1 : -1, done: false, burst: 0, side: 0 }); }
       return F && F.t0 != null ? F : null;
     }
@@ -10275,9 +10284,10 @@ const Render = (function () {
     if (off && d > 0 && !c.air && c.speed > FIRE_HUB_V) for (let j = 0; j < 4 && k < 0; j++) if (off[j]) k = j;
     if (k >= 0) {   // (a hub dragging in sparks, emitFx's)
       F = F || fireRec(c, true);
-      if (F.at !== now) { F.at = now; F.ign += d * clamp(c.speed / 12, 0.3, 1.5); }   // (once a scan, however many views)
-      if (F.ign >= FIRE_IGN && c.dmg >= FIRE_HUB_DMG) { F.t0 = now; F.side = k % 2 ? 1 : -1; return F; }
+      if (F.at !== now) { F.at = now; F.ign += d * clamp(c.speed / 12, 0.3, 1.5); F.hub = k; }   // (once a scan, however many views)
     }
+    if (!st) return null;   // (it still drives, or stands in the race: no fire)
+    if (F && F.ign >= FIRE_IGN && c.dmg >= FIRE_HUB_DMG) { F.t0 = now; F.side = F.hub % 2 ? 1 : -1; return F; }
     if (c.dmg >= FIRE_WRECK) { F = F || fireRec(c, true); F.t0 = now; return F; }
     return null;
   }
@@ -10298,11 +10308,11 @@ const Render = (function () {
   function engineFx(v, c, dt, x, y, z, h, opt, now) {
     const M = c.m, F = v.fire, live = !(opt && opt.noFx) && !dbg.noSmoke, S0 = v.seat || (v.seat = fireSeat(v)), ch = Math.cos(h), sh = Math.sin(h);
     const S = F && F.rule ? ruleSeat(v, F, S0) : F && F.side ? v.seatF || (v.seatF = [S0[0], S0[1], F.side * FIRE_SIDE * M.wid]) : S0;   // (a hub's fire: on its side of the engine; the wheel rule's: ruleSeat)
-    // the char: from dmg 0.8 (0.3 at 1) round the seat; a fire spreads it over the car in 18 s. In the box (rk: the repair's bodywork, in
+    // the char: none without a fire (a car that drives is never sooted); a fire spreads it over the car in 18 s. In the box (rk: the repair's bodywork, in
     // its steps: charParts not every frame) the soot cleaned off, the smoke thinning out, a fire put out
     const rk = v.rep ? v.rep.kb : 0, e = F ? Math.max(0, now - F.t0) : 0;
     const fc = !F ? 0 : !F.rule ? 0.3 + 0.7 * Math.min(1, e / 18) : F.hk >= 0 ? 0.14 + 0.86 * Core.sstep(0, 6, e) : 0.3 + 0.7 * Core.sstep(0, 8, e);   // (the wheel rule's: from the corner that lost its wheel over the car in 6 s, from the middle in 8)
-    const cw = Math.max(0.3 * Core.sstep(0.8, 1, c.dmg || 0), fc) * (1 - rk);
+    const cw = fc * (1 - rk);
     if (v.charU && (v.charU.value.w !== cw || v.charU.value.x !== S[0] || v.charU.value.z !== S[2])) { v.charU.value.set(S[0], S[1], S[2], cw); charParts(v, cw); }
     if (!F && !(c.dmg > 0.45)) return;
     // where the smoke and the flames come out, in the world (with the body's roll, pitch and sag: after updateParts)
@@ -10313,11 +10323,13 @@ const Render = (function () {
     // the damaged engine's smoke (the 11's: their draws of Math.random as ever; a car on fire: the fire's smoke instead, below)
     if (c.dmg > 0.45 && !(opt && opt.noFx) && !dbg.noSmoke) {
       v.smokeAcc += (c.dmg - 0.4) * (10 + 16 * (c.inThr || 0)) * dt;
-      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.5, 0.95, c.dmg), wk = Core.sstep(0.93, 0.98, c.dmg), gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
+      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.7, 1, c.dmg), wk = c.wreck && c.wreck.dnf ? Core.sstep(0.93, 0.98, c.dmg) : 0, gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
+      const thin = SMOKE_THIN + (1 - SMOKE_THIN) * Core.sstep(0.6, 1, c.dmg);   // (a wisp at first: that share of the puffs, counted, no draw of its own)
       const ks = v.kit ? clamp(M.wid / 1.8, 0.6, 1.4) : 1;   // (a kit vehicle's puffs by its size: a kart's small, a truck's big; the 11's as ever)
       while (v.smokeAcc >= 1) {
         v.smokeAcc -= 1;
         const r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd(), r6 = rnd(), r7 = rnd(); if (F || r7 < rk) continue;   // (thinned out by the repair: the same draws as ever)
+        if ((v.smokeTh = (v.smokeTh || 0) + thin) < 1) continue; v.smokeTh -= 1;
         particles.emit(sx + (r1 - 0.5) * 0.5, sy + 0.25, sz + (r2 - 0.5) * 0.5, c.vx * 0.35 + (r3 - 0.5) * 0.6, 0.9 + r4 * 0.6, c.vz * 0.35 + (r5 - 0.5) * 0.6, 1.7 + r6 * 0.9, 0.7 * ks, (3.8 + r7 * 1.6) * ks, gc, gc, gc * 1.02, 0.52 + dark * 0.2, -0.3, 0.9, y);
       }
     }
