@@ -13,7 +13,7 @@ try {
   const r = await page.evaluate(() => {
     const W = Render.world, T = World.api.T;
     // the castle's three level plots [x, z, radius, height] in the track's metres (the style's pads)
-    const pads = [[-1430, 1357.4, 38, -139.22], [-1382, 1369.4, 12, -140.22], [-1374, 1338.4, 10, -140.72]].map(([x, z, R, h]) => {
+    const pads = [[-1430, 1357.4, 38, -137.33], [-1382, 1369.4, 12, -138.33], [-1374, 1338.4, 10, -138.83]].map(([x, z, R, h]) => {
       let off = 0; for (let a = 0; a < 6.28; a += 0.4) for (let q = 0; q < 1; q += 0.2) off = Math.max(off, Math.abs(W.groundH(x + Math.cos(a) * R * q, z + Math.sin(a) * R * q) - h));
       return +off.toFixed(2);
     });

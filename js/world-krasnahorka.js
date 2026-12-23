@@ -12,8 +12,8 @@
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
   // the castle's literals below are in the frame of the first, short import (its start by the castle); the road now starts 3.4 km away on II/549
-  // (22. 11. 2026), so castle() draws in the old frame and shifts every point by D (the new origin, DEM base 623.84 m instead of 452.12 m)
-  const DX = -918.0, DY = -171.72, DZ = 1033.4;
+  // (22. 11. 2026), so castle() draws in the old frame and shifts every point by D (the new origin, DEM base 621.95 m instead of 452.12 m)
+  const DX = -918.0, DY = -169.83, DZ = 1033.4;
   const CX = -516, CZ = 331;   // (the castle's middle, in the old frame)
   // the castle's outer wall (OSM way 112611305, in the track's metres: x east, z south)
   const RING = [[-565.5, 299.4], [-563.9, 298.3], [-562.5, 297.8], [-560.9, 297.7], [-559.5, 298], [-558.2, 298.7], [-556.7, 300.1], [-535.6, 297.3], [-488.5, 295.6],

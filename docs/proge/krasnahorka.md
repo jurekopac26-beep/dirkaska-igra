@@ -2,7 +2,7 @@
 
 [← Vse proge](../../README.md#proge) · proga `krasnahorka` (`js/tracks/krasnahorka.js`, svet `js/world-krasnahorka.js` na podatkovnem graditelju `js/world-gore.js`)
 
-Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nato dovozna cesta na grajski hrib: ~3,4 km od starta do cilja, najprej ovinki navzdol (624 m → dolina), na koncu vzpon do gradu, odprta cesta. Proga z znamenitostjo (`docs/proge-po-drzavah.md`, »Kratke proge z znamenitostjo«; odločitev 15. 11. 2026; podaljšana na 3–4 km 22. 11. 2026).
+Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nato dovozna cesta na grajski hrib: ~3,4 km od starta do cilja, najprej ovinki navzdol (622 m → dolina), na koncu vzpon do gradu, odprta cesta. Proga z znamenitostjo (`docs/proge-po-drzavah.md`, »Kratke proge z znamenitostjo«; odločitev 15. 11. 2026; podaljšana na 3–4 km 22. 11. 2026).
 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
 - **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel, kot pred požarom 2012** (strehe, stolpi), samo od zunaj; brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
@@ -44,6 +44,14 @@ Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpo
 - **nova cesta h gradu v gradnji** pri s ≈ 3311 (pot 1486339347, 5 m, makadam; preverjeno v OSM 10. 7. 2026: trasa izkopana, brez asfalta) in servisna cesta ob grajskem parkirišču (1537314273).
 
 Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti 1537314273 (v OSM nima `surface`), širina cest 4,4 in 3,5 m, višina in videz stavbe. Vozlišči znakov ležita na osi ceste, zato je stran sklep: omejitve veljajo za pot 1214398630, ki se za promet proti startu začne tik pred prvim znakom, torej znak stoji na njegovi desni (naši levi) in nam kaže hrbet; za drugi znak je privzeto enako. Poraba (`tools/obremenitev.mjs`, 6 mest, največ): 138 → 139 klicev, 266 → 450 tisoč oglišč (gozd).
+
+**Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
+
+| Višine, prej | Višine, potem |
+|---|---|
+| ![Start, prej](../slike/realizem/krasnahorka-visine-0m-pred.webp) | ![Start, potem](../slike/realizem/krasnahorka-visine-0m-po.webp) |
+| ![512 m, prej](../slike/realizem/krasnahorka-visine-512m-pred.webp) | ![512 m, potem](../slike/realizem/krasnahorka-visine-512m-po.webp) |
+| ![1474 m, prej](../slike/realizem/krasnahorka-visine-1474m-pred.webp) | ![1474 m, potem](../slike/realizem/krasnahorka-visine-1474m-po.webp) |
 
 **Teren pod gradom** (21. 12. 2026): `js/world-gore.js` ni bral `pads` iz sloga proge, zato je bil grad do 18 m globoko v hribu (višinski model ima v sebi tudi stavbo). Zdaj stoji na treh ravnih ploščadih, vozišče je nespremenjeno; test `tests/browser/krasnahorka.test.mjs`. S kamero za avtom se do cilja razlika skoraj ne vidi (največ 1,5 % slike, pri s 3318), zato je slika iz proste kamere: `docs/slike/realizem/krasnahorka-grad-teren.webp`.
 
