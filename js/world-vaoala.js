@@ -102,15 +102,14 @@
     const A = [p[0], p[1]], B = [p[2], p[3]], D = [p[6], p[7]], ux = B[0] - A[0], uz = B[1] - A[1], vx = D[0] - A[0], vz = D[1] - A[1];
     const nu = Math.max(1, Math.round(Math.hypot(ux, uz) / 4)), nv = Math.max(1, Math.round(Math.hypot(vx, vz) / 3)), H = 2.6;
     const P = (i, j) => [A[0] + ux * i / nu + vx * j / nv, A[1] + uz * i / nu + vz * j / nv];
-    let y0 = Infinity; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const [x, z] = P(i, j); y0 = Math.min(y0, caGround(x, z)); }
-    const top = y0 + H; let n = 0;
+    const top = (x, z) => caGround(x, z) + H; let n = 0;   // (the roof follows the slope, 2.6 m above the ground at each post: a flat one at the lowest corner's height sank into the rising ground)
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
       const [ax, az] = P(i, j), [bx, bz] = P(i + 1, j), [cx, cz] = P(i + 1, j + 1), [dx, dz] = P(i, j + 1), mx = (ax + cx) / 2, mz = (az + cz) / 2;
       if (!clear(mx, mz, 1.2)) continue; const g = get(mx, mz); if (!g) continue; n++;
-      quad2(g, [ax, top, az], [bx, top, bz], [cx, top, cz], [dx, top, dz], (i + j) % 2 ? CLOTH : CLOTH2);
-      const side = (x0, z0, x1, z1) => quad2(g, [x0, caGround(x0, z0) + 0.4, z0], [x1, caGround(x1, z1) + 0.4, z1], [x1, top, z1], [x0, top, z0], CLOTH);
+      quad2(g, [ax, top(ax, az), az], [bx, top(bx, bz), bz], [cx, top(cx, cz), cz], [dx, top(dx, dz), dz], (i + j) % 2 ? CLOTH : CLOTH2);
+      const side = (x0, z0, x1, z1) => quad2(g, [x0, caGround(x0, z0) + 0.4, z0], [x1, caGround(x1, z1) + 0.4, z1], [x1, top(x1, z1), z1], [x0, top(x0, z0), z0], CLOTH);
       if (j === 0) side(ax, az, bx, bz); if (j === nv - 1) side(dx, dz, cx, cz); if (i === 0) side(ax, az, dx, dz); if (i === nu - 1) side(bx, bz, cx, cz);
-      for (const [x, z] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]]) if (clear(x, z, 0.6)) { const y = caGround(x, z); cyl(g, x, y - 0.2, z, 0.05, top - y + 0.2, 4, POST); }
+      for (const [x, z] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]]) if (clear(x, z, 0.6)) { const y = caGround(x, z); cyl(g, x, y - 0.2, z, 0.05, H + 0.2, 4, POST); }
     }
     return n;
   }
@@ -215,7 +214,8 @@
     for (const p of SHADE) st.shade += shadeHouse(chunk, p, clearOf);
     SHOPS.forEach(([bx, bz], q) => {   // the stall on the shop's road side, its long side along the road
       const n = vrNear(bx, bz), i = n.i, side = n.lat > 0 ? 1 : -1; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
-      const [x, z] = onSide(i * T.ds, side, 1.4); if (!clearOf(x, z, 0.9)) return; const g = chunk(x, z); if (!g) return;
+      const [x, z] = onSide(i * T.ds, side, 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
+      const g = chunk(x, z); if (!g) return;
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);
     for (const r of ROWS) for (let j = 0; j + 3 < r.length; j += 2) {
