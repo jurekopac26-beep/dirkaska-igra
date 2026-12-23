@@ -112,6 +112,11 @@ STANDS = []
 # the pit wall (Core: def.walls [from, to, side, metres past the road's edge, ease], data s): right of the finish straight, the pit lane
 # behind it (OSM: its middle 11 m from ours; js/world-kildare.js draws it), to where the lane comes in after the line
 WALLS = [[-200, 8, 1, 1.2, 20]]
+# ... its start over 48 m (popis #1627, tretja faza; 20 m before), its end over 20 m as before. An ease holds for both ends of one entry, so the wall
+# is written in two that overlap: the second from 128.1 m on, a whole number (64) of the lap's samples, as Core steps each from its own start:
+# the barrier after the line stays exactly where it was
+WALL_EASE, WALL_CUT = 48, (128.1, 140)
+def two(a, b, side, off, e): return [[a, round(a + WALL_CUT[1], 1), side, off, WALL_EASE], [round(a + WALL_CUT[0], 1), b, side, off, e]]
 # ... and the barriers on the insides of the tight bends ([from, to, side, metres past the edge, ease], game s: metres after the start line):
 # pulled in so that none folds back on itself (Core's barrier on the inside of a bend tighter than its offset; as js/tracks/sosnova.js)
 IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
@@ -348,7 +353,7 @@ def build_track():
     turns = '[' + ','.join('[%s,%s]' % tuple(f1(v) for v in at(sn(s))) for s in TURNS) + ']'
     surf = [[sn(a), sn(b), 'makadam'] for a, b in GRAVEL]
     stands = [[sn(st[0]), sn(st[1])] + st[2:] for st in STANDS]
-    walls = [[round(sm(sn(w[0])), 1), round(sm(sn(w[1])), 1)] + w[2:] for w in WALLS] + IN_WALLS
+    walls = [p for w in WALLS for p in two(round(sm(sn(w[0])), 1), round(sm(sn(w[1])), 1), *w[2:])] + IN_WALLS
     D, LC, SK = scenery(); FAR = far_rings()
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     src = '''/* Track definition 'kildare'. index.html loads the track files before js/core.js, in the order of the track menu. */

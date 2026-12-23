@@ -72,7 +72,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // start line to past it; the run-offs grass (def.noGravel), the barriers more than 3 m past the asphalt along more than 80 % of the lap
 // (both sides); nowhere the barrier folds back on itself (def.walls on the insides of the five tight bends)
 {
-  const pw = def.walls.find(w => w[2] === 1 && w[3] === 1.2);
+  const pws = def.walls.filter(w => w[2] === 1 && w[3] === 1.2), pw = pws.length && [Math.min(...pws.map(w => w[0])), Math.max(...pws.map(w => w[1]))];   // (in two pieces, each with its own ease)
   let wallOk = !!pw; if (pw) for (let d = pw[0] + 2; d <= pw[1] - 2; d += T.ds) if (Math.abs(T.br[T.idx(T.startS + d)] - T.w - 1.2) > 0.05) wallOk = false;
   check('pits: none (no def.pit, a rallycross race has no stops); the pit wall on the right of the finish straight 1.2 m past the road\'s edge, from 200 m and more before the line to past it',
     !def.pit && !!pw && pw[0] <= -200 && pw[1] > 0 && wallOk, pw ? `${pw[0]} .. ${pw[1]} m` : 'no pit wall');
