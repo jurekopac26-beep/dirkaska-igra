@@ -2658,7 +2658,7 @@ const Core = (function () {
   // (Realistična with a friend online, trki/c10-splet-jedro: one phone decides a touch for both cars, js/trki/splet.js; false: a friend's car exactly as
   // before, each phone its own knock. Asked only where Realistična is in use (krOn of both cars); online the version is the default one until
   // js/game.js testOf says otherwise, trki/c11)
-  const KR_NET = true;
+  const KR_NET = typeof TRKI_SPLET !== 'undefined';   // (a page that loads the core without js/trki/splet.js, maketa-delov: off)
   const krOn = (c) => KR && (KR_CK || !c.ck) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
   function kvMake() {
     const id = TX.cv != null && KV_IDS[TX.cv] ? KV_IDS[TX.cv] : KV_DEF; if (id === 'old') return null;
@@ -10241,7 +10241,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
