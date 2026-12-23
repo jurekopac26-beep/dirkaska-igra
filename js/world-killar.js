@@ -98,7 +98,8 @@
     R += (f - 0.5) * 0.1; G += (f - 0.5) * 0.095; B += (f - 0.5) * 0.09;
     const st = sstep(0.8, 0.5, ny);   // the steep faces: rock in bands along the height, streaked with rust down the fall line
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 5.5 + P.c2(x * 0.4, z * 0.4) * 7), k = 0.78 + 0.24 * band, sk = sstep(0.55, 0.85, P.n3(x * 2.4 + z * 0.3, A * 0.05)) * 0.5;
-      R = lerp(R, 0.38 * k + rust * 0.12 + red * 0.08 + sk * 0.14, st); G = lerp(G, 0.37 * k + rust * 0.03 + sk * 0.05, st); B = lerp(B, 0.37 * k, st); }
+      if (UNK) { R = lerp(R, 0.47 * k + rust * 0.1 + red * 0.06 + sk * 0.09, st); G = lerp(G, 0.41 * k + rust * 0.03 + sk * 0.045, st); B = lerp(B, 0.375 * k + rust * 0.01 + sk * 0.03, st); }   // (Killar: the grey-brown of the rocks by the road; the user's decision of 23. 12. 2026)
+      else { R = lerp(R, 0.38 * k + rust * 0.12 + red * 0.08 + sk * 0.14, st); G = lerp(G, 0.37 * k + rust * 0.03 + sk * 0.05, st); B = lerp(B, 0.37 * k, st); } }
     const veg = 1 - st * 0.8;
     const mg = Math.min(1, gr + ro * 0.5 * sstep(24, 4, dd)) * veg * (0.75 + 0.25 * P.n2(x * 1.7, z * 1.7));   // meadows (and the grassy verges in WorldCover's bare strip along the road itself)
     if (au) { R = lerp(R, 0.6 + (m - 0.5) * 0.12, mg); G = lerp(G, 0.52 + (q - 0.5) * 0.08, mg); B = lerp(B, 0.33, mg); }
@@ -118,6 +119,26 @@
       const nx = -(unGH(ii + 1, jj) - unGH(ii - 1, jj)) / (2 * VRC), nz = -(unGH(ii, jj + 1) - unGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = unCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, nz / l, G.dd[jj * G.nx + ii], nx / l);
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
+  }
+  /* Killar (the user's decision of 23. 12. 2026): on the steep faces the ground's grit was projected at 22 x 6 m, a quarter faded and without its
+     relief, so it read as a smear beside the sharp ground: here the same 10 m grit, its second copy and its relief as on the flat ground, from the side */
+  function unSharp(m) {
+    const f0 = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      f0(sh, r); const s = sh.fragmentShader, mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(s)[1];
+      sh.fragmentShader = s.replace(/    float pkR = [^\n]*\n    pkG = [^\n]*/, [
+        '    pkWx = smoothstep( 0.35, 0.65, pkWx ); vec2 pkSa = vec2( vUv.x, vPkY * 0.1 ), pkSb = vec2( vUv.y + 0.5, vPkY * 0.1 );',
+        '    float pkR = mix( texture2D( map, pkSa ).r * mix( 1.0, texture2D( map, pkSa * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean.toFixed(3) + ', 0.55 ), texture2D( map, pkSb ).r * mix( 1.0, texture2D( map, pkSb * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean.toFixed(3) + ', 0.55 ), pkWx );',
+        '    pkG = mix( pkG, pkR, pkSt );'].join('\n'))
+        .replace(/(    pkE = [^\n]*)/, ['$1',
+        '    if ( pkSt > 0.01 ) {',
+        '      vec3 pkM = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float pkWy = smoothstep( 0.35, 0.65, abs( pkM.x ) / ( abs( pkM.x ) + abs( pkM.z ) + 1e-4 ) );',
+        '      vec2 pkA = vec2( vUv.x, vPkY * 0.1 ), pkB = vec2( vUv.y + 0.5, vPkY * 0.1 ), pkDa = normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.008, pkDb = normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.008;',
+        '      pkE += mix( texture2D( map, pkA ).g - texture2D( map, pkA + pkDa ).g, texture2D( map, pkB ).g - texture2D( map, pkB + pkDb ).g, pkWy ) * 1.6 * pkSt * ( 1.0 - pkSc ) * ( 1.0 - 0.85 * pkW );',
+        '    }'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'pkGround2-killar';
+    return m;
   }
   function unTileOn(ti, tj) {   // 0: none, 1: full tile (5 m cells), 2: coarse outer ring (10 m cells, in the haze)
     const G = API.VR.G, L = VRC * VRT, d = vrDist(G.x0 + (ti + 0.5) * L, G.z0 + (tj + 0.5) * L);
@@ -151,7 +172,7 @@
       let nx = -(unGH(i + st, j) - unGH(i - st, j)) / (2 * VRC * st), nz = -(unGH(i, j + st) - unGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h - ((sink && sink.get(j * G.nx + i)) || 0); pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const gk = clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1), c = unCol(x, z, h, ny, nz, G.dd[gk], nx), dk = 1 - 0.4 * sstep(3, 45, unDeep(gk));   // (down in the gorge, below the road: in its shade, a bluer haze)
-      col[k * 3] = c[0] * dk; col[k * 3 + 1] = c[1] * dk; col[k * 3 + 2] = c[2] * (0.08 + 0.92 * dk) + 0.04 * (1 - dk);
+      col[k * 3] = c[0] * dk; col[k * 3 + 1] = c[1] * dk; col[k * 3 + 2] = UNK ? c[2] * dk : c[2] * (0.08 + 0.92 * dk) + 0.04 * (1 - dk);
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
@@ -446,7 +467,7 @@
 
     /* ---- terrain tiles, the reservoir below the start ---- */
     let nFar = 0;
-    const tMat = pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
+    const tMat = UNK ? unSharp(pkGroundMat()) : pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
     {
       const G = P.G, grp = new THREE.Group(), sink = UNK && T.bankAt ? unSink(T, T.w) : null; root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1328,7 +1349,10 @@
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
     const onDeck = (x, z) => { const n = vrNear(x, z), i = n.i; if (i < 0 || !(onBr[Math.max(0, i - 1)] || onBr[Math.min(N - 1, i + 1)])) return false;   // (the bridge's bare concrete deck and 2 m past its edges: no grit, stones or grass on it)
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
+      mat: Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) }) : null;
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     return out;

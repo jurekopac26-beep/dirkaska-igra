@@ -22,15 +22,19 @@
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws */
-  const fadeSoil = (root) => { const ch = new Map(); return {
-    add(gH, gx, gz, rr, col, R, lift) {
+  /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
+     ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az) */
+  const fadeSoil = (root, O) => { const ch = new Map(); return {
+    add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
+      if (O) col = mix3(O.tone(gx, gz), col, O.mix);
       const k = 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / 256) + ',' + Math.floor(gz / 256), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
-      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
+      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
       else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
-    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = O ? O.mat : new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
+        if (O) { const n = B.pos.length / 3, uv = new Float32Array(n * 2); for (let q = 0; q < n; q++) { uv[q * 2] = B.pos[q * 3] / 10; uv[q * 2 + 1] = -B.pos[q * 3 + 2] / 10; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(n), 1)); }
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
       root.add(grp); } }; };
   /* a rib of limestone: a low sharp ridge of rock out of the ground (six faces), `len` long along (ax, az), `w` wide, `h` high, its crest

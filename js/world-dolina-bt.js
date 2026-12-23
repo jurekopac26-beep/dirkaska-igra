@@ -23,10 +23,10 @@
      far plane: the slope 170-440 m away keeps its own colour, else it stood white in front of the clearer land behind it */
   const LAND = {
     // Killar (Pangi, the Chenab's gorge): dry olive and straw slopes, grey-brown schist and scree on the steep faces, the silty river below
-    killar: { hz: [0.3, 0.5], bel: [0.55, -90, 40], col(A, sl, q, x, z, def) {
+    killar: { hz: [0.3, 0.5], bel: [0.4, -90, 40], col(A, sl, q, x, z, def) {
       let c = mix3([0.4, 0.39, 0.25], [0.5, 0.45, 0.3], clamp(0.5 + q * 1.6, 0, 1));
       c = mix3(c, [0.27, 0.33, 0.19], sstep(2260, 2120, A) * 0.6);   // (greener towards the river: the fields and trees of the valley's floor)
-      c = mix3(c, [0.43 + q * 0.06, 0.39 + q * 0.05, 0.34], sstep(0.55, 1.05, sl));
+      c = mix3(c, [0.42 + q * 0.06, 0.362 + q * 0.05, 0.31], sstep(0.45, 0.85, sl));   // (the rocks by the road, as js/world-killar.js's unCol; the user's decision of 23. 12. 2026)
       const R = def.creeks && def.creeks[1]; if (R && lineD(R, 1, x, z) < 34) c = [0.44, 0.52, 0.5];   // (the Chenab: grey-green with silt)
       return c; } },
     // Tianmen: dense subtropical forest, the limestone walls grey (the colours of the world's own far mountains)

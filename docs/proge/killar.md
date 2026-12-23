@@ -81,4 +81,11 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zg
 3. **Razpotegnjena tekstura na strmini pod cesto** (2100 m levo): A pusti; B tekstura po strmini za Killar.
 4. **Svetlo sivo pobočje pod cesto** (2500 in 2600 m levo): rešeno 23. 12. 2026 (B543), bila je napaka v risanju, ne barva skale. Groba mreža doline (`js/world-dolina-bt.js`) je pobočju 170–440 m od kamere dala skoraj polno barvo meglice, zemlji za njim pa manj, zato je bližnje pobočje stalo belo pred jasnejšim ozadjem. Barve tal na tem mestu so 0,18–0,43 (ne sneg, ne svetla skala). Zdaj ima Killar svojo mejo (`bel`): bližnje pobočje dobi največ 55 % meglice. Isto se je videlo še pri 1400, 2800, 3100, 3700 in 4300 m; popravljeno skupaj, druge proge enake. Slika pred in potem (2500 in 2800 m): `docs/slike/killar/brezina-pred-po.webp`.
 
+**Odgovori uporabnika 23. 12. 2026** (slike levo prej, desno zdaj: `docs/slike/killar/odgovori-videz-pred-po.webp`; 1900, 2300, 2600 m):
+
+- **Zaplate (2B)**: isti kraji in velikosti, rob se prelije v tla, barva je bliže tlom pod njimi, zrno je zrno tal (`fadeSoil` v `js/world-chase-bt6.js` z možnostmi samo za Killar).
+- **Vzorec na strmini (3B)**: na strmini je zrno enako veliko kot drugje in se ne razteza (`unSharp` v `js/world-killar.js`).
+- **Barva strmine**: enaka skalam ob cesti (topla rjava, brez sivo-vijolične); tudi strma pobočja doline (`LAND.killar` v `js/world-dolina-bt.js`), ki dobijo največ 40 % meglice (prej 55 %).
+- Druge proge so brez teh možnosti in ostanejo enake.
+
 Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
