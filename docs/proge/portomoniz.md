@@ -117,7 +117,7 @@ Uporabnik je izbral možnost 3 (`hise-zamik`): hiše, ki jih skupni graditelj iz
 - **Vrne se 24 od 57 hiš**, med startom in ciljem 20 od 49; desno na 3776–3914 m 9 od 16, na 3616–3692 m nobena od 8 (tam ostane trava). Vrnjene hiše se ne prekrivajo z nobeno hišo.
 - **Rob trka se ni spremenil**: vseh 27 številskih nizov proge (rob levo in desno, os, višine) je pred spremembo in po njej enakih.
 - **Stranska sprememba**: okoli vrnjenih hiš ni rastlin, zato se je nekaj bližnjih rastlin, kamnov in vinogradov premaknilo (na primer ~3755 in ~3830 m levo). Hiša na 3356 m desno ima na strmini visok podstavek.
-- **Zmogljivost** (šest mest po progi, največ): 273 klicev in 848 tisoč oglišč; prej 272 in 843 tisoč. Mest v vasi (3640–3830 m) meritev ne zajame posebej.
+- **Zmogljivost** (šest mest po progi, največ): 272 klicev in 843 tisoč oglišč; prej 273 in 848 tisoč. Mest v vasi (3640–3830 m) meritev ne zajame posebej.
 - Slike pred/po: veja `slike/portomoniz-faza-3`, `docs/slike/portomoniz/faza-3/odmik-{3355,3640,3755,3830}m.webp`.
 
 Hiše, ki še manjkajo (iste skupine kot v preglednici druge faze, prej / zdaj):
