@@ -1292,6 +1292,14 @@ const Core = (function () {
       if (this.def.roadSurface === 'makadam' || this.def.noGravel) { gl.fill(0); gr.fill(0); } // rally stage: grass/forest verge, no gravel traps
       if (this.def.gravelAt) { gl.fill(0); gr.fill(0); for (const [a, b, sd] of this.def.gravelAt) for (let s = a; s < b; s += this.ds) (sd > 0 ? gr : gl)[((Math.round(s / this.ds) % N) + N) % N] = 1; }   // (the run-offs where the map has them, [from, to, side] in metres: Pembrey, raceway=run-off in OSM)
       this.gravL = gl; this.gravR = gr;
+      // (Trki C1, #1627) what stands on each barrier line, a sample and a side: the world's own answer (world.barKind) kept as data, js/data/ograje.js
+      // (made by tools/trki/barkind.mjs): -1 nothing, 0 a steel rail, 1 a concrete or stone wall, 2 a tyre wall, 3 straw bales, 4 a timber fence.
+      // ogl / ogr (left / right, as bl / br): null on a track with no entry (every frozen one) and on one measured with another count of samples:
+      // concrete all the way, the one material there was (Track.snov). Only kept: nothing reads it yet (the answer by material: trki/c2-snov-odziv)
+      this.ogl = this.ogr = null;
+      const OG = typeof OGRAJE_DATA !== 'undefined' && OGRAJE_DATA.proge, og = OG && Object.prototype.hasOwnProperty.call(OG, this.def.id) ? OG[this.def.id] : null;
+      if (og && og.n === N && Array.isArray(og.o)) { const l = this.ogl = new Int8Array(N).fill(1), r = this.ogr = new Int8Array(N).fill(1);
+        for (const o of og.o) (o[2] > 0 ? r : l).fill(o[3], Math.max(0, o[0]), Math.min(N, o[1] + 1)); }
     }
 
     _buildRacingLine() {
@@ -1819,6 +1827,11 @@ const Core = (function () {
       if (sq && Math.abs(out.d) > this.wAt(out.a) - 1 && !zq) this._stubQ(x, z, out.a, out, true, pk, pj);   // off the asphalt: perhaps in a side road
       return out;
     }
+    // (Trki C1, #1627) what the barrier is made of where a query's result q meets it (side > 0: the right one, q.d > 0's and br's; else the left):
+    // 0 a steel rail, 1 a concrete or stone wall, 2 a tyre wall, 3 straw bales, 4 a timber fence (js/data/ograje.js: the nearer of the result's two
+    // samples). 1, the material every barrier had so far, on a track with no data, in a side road (q.k >= 0: its own walls) and where nothing stands
+    // on the line (-1: the physics' wall is there all the same). Not asked by query itself: only a touch needs it (wallCollide, trki/c2-snov-odziv)
+    snov(q, side) { const o = side > 0 ? this.ogr : this.ogl; if (!o || q.k >= 0) return 1; const v = o[q.t < 0.5 ? q.a : (q.a + 1) % this.N]; return v < 0 ? 1 : v; }
     // is (x, z) inside a roundabout's zone (its free ground round the island, out to zr)
     inZone(x, z) { for (const R of this.rings || []) { const dx = x - R.x, dz = z - R.z; if (R.zr > 0 && dx * dx + dz * dz < R.zr * R.zr) return true; } return false; }
     // Track.query without the side roads: the road's own projection from the nearest of the 21 samples round hint (the whole road when that is
