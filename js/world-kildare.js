@@ -31,9 +31,11 @@
   // (the ash, sycamore and oak of the hedgerows: js/world.js's beech), 1 Sitka spruce (js/world-harju.js's spruce); 2-3 the plainer ones far
   // from the road. The woods broadleaf, the spruce planted in blocks of their own (the noise); lone broadleaves in the hedgerows on the open
   // land and by the buildings. (Two kinds, not three: a draw call less each in every chunk)
+  // p, the chance of a tree on a spot of each land cover: none on the open ground (0): the sources have no single trees (OSM has no
+  // natural=tree here, the land cover only the woods), and the lone ones by the lap at 120, 450, 630 and 770 m stood on nothing
   const KD_WOODS = {
     n: 2, geo: (k) => (k % 2 === 0 ? API.nrTreeGeo(k >= 2 ? 3 : 1) : API.hjTreeGeo(0, k >= 2)),
-    cr: [0.33, 0.26], p: [0.012, 0.9, 0.006, 0.02],
+    cr: [0.33, 0.26], p: [0, 0.9, 0.006, 0.02],
     pick(cl, R, far, x, z) {
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 260, z * 0.6 - 410); sp = blk < 0.3 && r > 0.1 ? 1 : 0; h = sp === 0 ? 13 + r2 * 8 : 15 + r2 * 7; }
