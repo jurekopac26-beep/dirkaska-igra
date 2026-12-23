@@ -19,7 +19,8 @@
    Drawn too: the raceway's own links across the infield that this layout leaves out
      (OSM highway=raceway, ways 30857652, 30857653, 318068134), only their asphalt and only outside the barriers (cut along
      them, so it runs up to the barrier as if on under it): the barriers, the run-offs and the road are as they were. Width: the lap's own (11 m, assumed: no width in OSM).
-   Drawn too: the two retaining walls between the I/9's roadways (OSM barrier=retaining_wall; the height from the terrain, not in OSM).
+   Drawn too: the two retaining walls between the I/9's middle road (2 lanes, two-way) and its eastern roadway (2 lanes, one-way)
+     (OSM barrier=retaining_wall; the height from the terrain, not in OSM).
    Not drawn again: the noise barrier and the fence (#844), the streams, the power lines and the buildings (js/world-sosnova.js); a road inside the barriers.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-22; metres, origin = the junction where the route
    starts, x east, z south (tools/sosnova/sosnova.json's lat0/lon0); the lines simplified to 0.25 m.
@@ -63,8 +64,9 @@
     [0,2,-331,190.5,-320.2,117.7],
     [0,2,-348.5,4.3,-350.3,25.3,-352.6,88]
   ];
-  // the retaining walls between the I/9's two roadways (OSM barrier=retaining_wall, ways 759353585 and 1082928039): x, z, ...; the western
-  // roadway lies higher. OSM has no height: the top is the higher ground just west of the wall, the foot the ground east of it
+  // the retaining walls between the I/9's middle road (2 lanes, two-way) and its eastern roadway (2 lanes, one-way) (OSM
+  // barrier=retaining_wall, ways 759353585 and 1082928039): x, z, ...; the middle road lies higher. OSM has no height: the top is
+  // the higher ground just west of the wall, the foot the ground east of it
   const RETAIN = [[-318, 48, -312.2, -21.2, -312.6, -33.8], [-316, -22, -315.9, -28.7]];
   // each class: its lane's width and its paved edge each side, as the main road's are made (ČSN 73 6101: the I/9 as S 9.5, 3.5 m lanes, a
   // 0.25 m guiding strip and a 0.5 m paved shoulder; the 00913 as S 6.5, 2.75 m lanes and a 0.25 m strip), its width with no lanes tag (the
