@@ -288,7 +288,8 @@
   /* ---------------- which life where: the species and the things of each track's country and region ----------------
      a: the animals (each in the company its kind keeps: SOC), t: the things in the woods, open: animals also out on open ground
      (deserts, pastures above the tree line: away from the road and from anything built), city: only the woods of a park, fewer of them,
-     nizka: false: none at NIZKA (a track already at the phone budget's edge), gost: the glades' density (default 1; less where the vertex budget is tight) */
+     nizka: false: none at NIZKA (a track already at the phone budget's edge), gost: the glades' density (default 1; less where the vertex budget is tight),
+     stvari: the share of the glades with a thing of the place instead of animals (default 0.34) */
   /* how each species keeps company (the user: »živali niso vse vedno v skupini, lahko sta po 2 moški in ženska, 3-10 odvisno katere živali«):
      one: the share alone, pair: the share of a male and a female (M, F: their kinds where they look apart), herd: [min, max] the size of a herd
      (the rest of the time), led by lead (default the male), the others rest (one kind or a choice); yp of them young: y (a kind of its own,
@@ -936,8 +937,7 @@
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
-      const wantThing = Z.t.length && R() < 0.34;
-      const kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
+      const wantThing = Z.t.length && R() < (Z.stvari != null ? Z.stvari : 0.34), kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
       if (!kind) continue;   // (a null in the track's list: that share of the spots stays empty; Buriram, without its buffalo)
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);

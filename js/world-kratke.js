@@ -953,9 +953,9 @@
       const clearOf = (b) => { let m = 1e9; for (const [px, pz] of bPts(b)) m = Math.min(m, vrNear(px, pz).dd); return m; };   // (the least distance beyond a barrier under it)
       const apart = (a, b) => { for (const t of [a.ang, a.ang + PI / 2, b.ang, b.ang + PI / 2]) { const ux = Math.cos(t), uz = Math.sin(t), pa = bPts(a).map(([px, pz]) => px * ux + pz * uz), pb = bPts(b).map(([px, pz]) => px * ux + pz * uz);
         if (Math.max(...pa) <= Math.min(...pb) + 0.05 || Math.max(...pb) <= Math.min(...pa) + 0.05) return true; } return false; };   // (an axis between the two footprints)
-      for (const [x, z, L0, W0, ang, h0, kind] of def.bld || []) {
+      for (const [x, z, L0, W0, ang, h0, kind, what] of def.bld || []) {   // (what 'obris': OpenStreetMap's outline of a site, tagged as a building, with its buildings mapped inside it: kept in the list, so the houses after it keep their random numbers, but not drawn)
         const ti = Math.floor((x - G.x0) / Lt), tj = Math.floor((z - G.z0) / Lt); if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz || !caTileOn(ti, tj)) continue;
-        B.push({ x, z, L: Math.min(Math.max(4, L0), 34), W: Math.min(Math.max(3.5, W0), 20), ang, h0, kind: kind | 0 }); }
+        B.push({ x, z, L: Math.min(Math.max(4, L0), 34), W: Math.min(Math.max(3.5, W0), 20), ang, h0, kind: kind | 0, site: what === 'obris' }); }
       for (const b of B) {
         if (clearOf(b) >= 0.8) continue;
         const n = vrNear(b.x, b.z), i = n.i; if (i < 0) { b.out = true; continue; }
@@ -1182,9 +1182,10 @@
        mesh) ---- */
     let nBld = 0;
     {
-      const RB = rng(LK.seed + 20), gh = new GB(), HS = LK.house;
+      const RB = rng(LK.seed + 20), ghAll = new GB(), ghNone = new GB(), HS = LK.house;
       for (const b of B) {
         if (b.out) continue;
+        const gh = b.site ? ghNone : ghAll;   // (a site's outline: its random numbers drawn as a house's, its shape thrown away)
         let lo = 1e9, hi = -1e9; for (const [px, pz] of bPts(b)) { const h = caGround(px, pz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const { x, z, L, W, ang, h0, kind } = b, tmpl = kind === 1, hall = kind === 2;
         if (kind === 3) {   // a ruin: the footprint's broken walls of grey stone, each piece on its own ground, no roof, a doorway, fallen stones (its own random numbers: the houses' unchanged)
@@ -1212,7 +1213,7 @@
         else box(gh, x, hi + H, z, L + 0.3, 0.22, W + 0.3, ang, HS.flat, HS.flat);
         CR.block(x, z, L + 1, W + 1, ang); nBld++;
       }
-      addM(gh, lMat);
+      addM(ghAll, lMat);
     }
 
     /* ---- the start: gantry with the start lights, the timing hut, the road closed behind it ---- */
@@ -1554,7 +1555,8 @@
         }
       }
       const kb = KN.indexOf('broad');
-      if (kb >= 0) for (let [x, z, row] of def.trees || []) { if (row && LK.rowOut) { const v = vrNear(x, z), sd = (x - T.px[v.i]) * T.nx[v.i] + (z - T.pz[v.i]) * T.nz[v.i] < 0 ? -1 : 1; if (v.dd < 1.5) { x += sd * T.nx[v.i] * (1.5 - v.dd); z += sd * T.nz[v.i] * (1.5 - v.dd); } } if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95], row === 2); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road; 2: and planted whatever the thinning by the road, IChunks.add)
+      if (kb >= 0) for (let [x, z, row] of def.trees || []) { if (row && LK.rowOut) { const v = vrNear(x, z), sd = (x - T.px[v.i]) * T.nx[v.i] + (z - T.pz[v.i]) * T.nz[v.i] < 0 ? -1 : 1; if (v.dd < 1.5) { x += sd * T.nx[v.i] * (1.5 - v.dd); z += sd * T.nz[v.i] * (1.5 - v.dd); } } if (row === 2) { const v = vrNear(x, z), i = v.i, lat = v.lat, need = (lat > 0 ? T.br[i] : T.bl[i]) + 1.5 - Math.abs(lat); if (v.dd < 1.5 && need > 0) { x += (lat < 0 ? -1 : 1) * T.nx[i] * need; z += (lat < 0 ? -1 : 1) * T.nz[i] * need; } }   // (2: one that stood inside the barrier line is moved out to 1.5 m behind it too; the push above measures from the barrier outwards only)
+      if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95], row === 2); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road; 2: and planted whatever the thinning by the road, IChunks.add)
     }
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
 

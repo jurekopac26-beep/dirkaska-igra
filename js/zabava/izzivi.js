@@ -46,7 +46,7 @@
     // 4. the famous jump of a road (def.jumpRec: its record length)
     if (T.def.jumpRec && T.def.jumpRec.m > 0) out.push({ k: 'skok', d: 0, want: T.def.jumpRec.m });
     // 5. the golden posts: up to three side roads open for 25 m or more, a post 6 m short of each one's rail
-    const st = (T.stubs || []).filter(S => S.L >= 25 && S.n > 3).slice(0, 3);
+    const st = (T.def.prehodi ? [] : T.stubs || []).filter(S => S.L >= 25 && S.n > 3).slice(0, 3);   // (not a circuit's driveways, def.prehodi: Bathurst's openings in the walls are no side roads)
     st.forEach((S, k) => { const D = S.Lend / (S.n - 1), j = Math.max(0, Math.min(S.n - 1, Math.floor((S.L - 6) / D))); out.push({ k: 'smernik', id: k, x: S.x[j], z: S.z[j], y: S.Y ? S.Y[j] : 0 }); });
     return out;
   }

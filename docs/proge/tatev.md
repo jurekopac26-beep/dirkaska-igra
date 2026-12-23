@@ -9,7 +9,7 @@
 Cesta H-46 v soteski reke Vorotan (pokrajina Sjunik, jug Armenije), v pravem merilu, ~7,2 km: od vzhodnega roba soteske nad Halidzorjem (1215 m, 39,396° S, 46,266° V) se s tremi serpentinami spusti po pobočju na dno soteske, kjer gre čez naravni skalni most nad reko (Hudičev most, 1013 m, najnižja točka), pelje mimo toplega izvira ob reki in se po serpentinah zahodnega pobočja vzpne proti Tatevu (cilj na 1440 m); skupaj 19 ostrih ovinkov. Najbolj ovinkast kos ceste v soteski; padca čez rob ni (pravilo: samo Killarney).
 
 - **Dirka**: tekmeci (v meniju *Opponents*), leteči start kot na vseh odprtih cestah, ena vožnja do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti; največ 70 tekmecev (za ciljem je ~260 m ozke ceste).
-- **Kronometer**: sam proti uri, dve kontrolni točki z vmesnimi časi in višino, lestvica, duh in medalje (zlata 3:50, srebrna 4:01, bronasta 4:19, v dežju 4:33 / 4:47 / 5:08; zlato je čas relijskega avta na avtopilotu × 1,01).
+- **Kronometer**: sam proti uri, tri kontrolne točke (CP1 1800 m, CP2 3600 m, CP3 ~5380 m) z vmesnimi časi in višino, lestvica, duh in medalje (zlata 3:50, srebrna 4:01, bronasta 4:19, v dežju 4:33 / 4:47 / 5:08; zlato je čas relijskega avta na avtopilotu × 1,01).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti: največ avtomobilov, kombiji, avtobusi in tovornjaki, nekaj motoristov in kolesarjev; v obe smeri.
 - **Policija**: beg pred policijo, v rezultatih pobega piše »Do Tateva v …«.
 - **Imena v HUD** (po vrsti, 16): Grapi, Melišče, Gozd, Ruševine Cakuta, Jama pod mostom, Hudičev most · 1.016 m, Reka Vorotan, Topli izvir, Serpentina 3 · 1.042 m, Serpentina 7 · 1.135 m, Grapa, Studenec, Drevored, Serpentina 13 · 1.296 m, Zadnja serpentina · 1.379 m, Melišča. Serpentine na pravi cesti niso oštevilčene; igra jih šteje od dna soteske (Hudičev most) navzgor po vrsti ovinkov v `curves` (2616 je prva, 6482 zadnja, 16.). V angleščini prek `js/lang.js`.
@@ -183,5 +183,14 @@ Ista veja. Os, širina, višine, rob trka in fizika vožnje enaki; parkirani avt
 - Zmogljivost (844 × 390, šest mest kroga): NIZKA 175 klicev na sliko, največ 215; 426 tisoč oglišč, največ 482. VISOKA 226, največ 287; 612 tisoč, največ 708. Pod mejo ~300 / ~900 tisoč.
 - Slike pred/po (kamera za avtom): veja `slike/tatev-k56`.
 - Potreben golden kot zgoraj (samo `golden.yml`).
+
+### Popravek po pregledu v igri, 23. 12. 2026 (biketraveler, K65)
+
+Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vožnje enaki.
+
+- **Drevored 5228–5404 m**: vseh 38 dreves obeh vrst (26 levo, 12 desno; `natural=tree_row` iz OSM) ima v `def.trees` oznako `2`, kot pet dreves pri 2700 m (306): posadijo se ne glede na redčenje dreves ob cesti. Drevo z oznako `2`, ki je v podatkih znotraj črte pregrade, se premakne na 1,5 m za pregrado (`js/world-kratke.js`; prej ga je premik pustil manj kot 1 m za njo in je izpadlo: 8 dreves levo pri 5284–5334 m). Pet dreves pri 2700 m je na istih mestih kot prej.
+- **Izriše se 32 od 38** (VISOKA; prej ~5): desno vseh 12 (5272–5350 m, 9,5–10,7 m od osi), levo 20 (5228–5354 m in 5390 m, 8,3–10,6 m od osi: 1,5 m za pregrado). **Ne izriše se 6 dreves levo**: štiri pri 5362–5382 m stojijo v izključenem območju portala CP3 (~5380 m), dve pri 5396 in 5404 m sta manj kot 1 m za pregrado ob razširitvi pred serpentino 13.
+- **Vmesni časi**: opis zgoraj je imel dve kontrolni točki, v igri in v `cps` so tri; popravljen je opis.
+- Potreben golden (samo `golden.yml`): drevored je na posnetkih okoli 5230–5400 m.
 
 **Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
