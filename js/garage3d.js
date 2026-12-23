@@ -6527,11 +6527,13 @@ const Garage3D = (function () {
   // along its face); the parts on it (their entry's on), the start number on it and the motor level's vents and scoop go with it, the bay
   // is drawn while it is up. set(th): open th radians (0: shut, all as it was); bay: the turbo's place in the bay (world); lid(P): a point
   // of the bonnet (body frame) where it is now. null: no such bonnet (the turbo goes on through the closed one, a case, as before)
+  // (lidName: the range that opens as the bonnet: the hood, or the engine cover of a car that marks its own bay behind (U.ownBay, js/render.js))
+  const lidName = (U) => U && U.ownBay && U.ranges && !U.ranges.hood ? 'cover' : 'hood';
   function bonnet(cv) {
-    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges.hood;
+    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, nm = lidName(U), R = U && U.ranges && U.ranges[nm];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || !U.engN || G.index || !G.attributes.normal || typeof Core === 'undefined' || !Core.partsOf) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = Core.partsOf(cv.M), VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
-    const rs = [R.o, R.i]; for (const n in U.ranges) if (PT[n] && PT[n].on === 'hood' && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o, Q.i); }
+    const rs = [R.o, R.i]; for (const n in U.ranges) if (PT[n] && PT[n].on === nm && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o, Q.i); }
     // (the bonnet's own as the car was built: kept on its geometry (one the showroom keeps is shared by its cars), put back on each set)
     let C = U.__lid; if (!C) { C = U.__lid = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: G.drawRange.count }; }
     const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } };
@@ -6556,7 +6558,7 @@ const Garage3D = (function () {
     b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), Ua = new V3(u[0], u[1], u[2]), Av = new V3(A[0], A[1], A[2]);
     const lidM = (th) => Mb.clone().multiply(new THREE.Matrix4().makeTranslation(A[0], A[1], A[2])).multiply(new THREE.Matrix4().makeRotationAxis(Ua, th)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2])).multiply(Mi);
     const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
-    const dec = v.dec && E && E.body && E.body.decalPart === 'hood' ? v.dec : null; if (dec && !C.dec) C.dec = [dec.position.clone(), dec.quaternion.clone()];
+    const dec = v.dec && E && E.body && E.body.decalPart === nm ? v.dec : null; if (dec && !C.dec) C.dec = [dec.position.clone(), dec.quaternion.clone()];
     // (the prop's two ends (the bodyG frame, the bonnet shut): its foot at the bay's edge by the free edge on the far side, its top under
     // the bonnet's face there (the bonnet's point nearest above it, a little under its face))
     const zm = Math.max(Math.abs(z0), Math.abs(z1)), xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm; let yt = -1e9, dq = 1e9, yq = ye;
@@ -6590,6 +6592,7 @@ const Garage3D = (function () {
     const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !U.kit || !U.ranges || G.index) return null;
     const inR = (R) => R && ((vi >= R.o[0] && vi < R.o[1]) || (R.i && vi >= R.i[0] && vi < R.i[1]));
     for (const n in OPEN_KEY) if (inR(U.ranges[n])) return [OPEN_KEY[n], n];
+    if (lidName(U) === 'cover' && inR(U.ranges.cover)) return ['car:hood', 'hood'];
     for (const n in U.ranges) { const e = rangeEl(n); if (e && inR(U.ranges[n])) return ['car:el', e]; }   // (a part the shop sells: its element)
     return null;
   }
@@ -6609,7 +6612,7 @@ const Garage3D = (function () {
   // (a car without a kit's panel there (no range of it: KOLIBRI, OSA, SOKOL): the part by where on its body the tap is (the body's frame, its front +x): the
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   function partGuess(cv, P) {
-    const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
+    const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
     const g = partZone(b, G, P); return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
   function partZone(b, G, P) {
