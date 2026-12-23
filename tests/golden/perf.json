@@ -210,11 +210,11 @@
   "jsMs": 1.44
  },
  "ella": {
-  "calls": 178,
-  "maxCalls": 219,
-  "kverts": 423,
-  "maxKverts": 573,
-  "jsMs": 1.43
+  "calls": 180,
+  "maxCalls": 229,
+  "kverts": 433,
+  "maxKverts": 594,
+  "jsMs": 2.12
  },
  "llogara": {
   "calls": 176,
@@ -259,11 +259,11 @@
   "jsMs": 1.93
  },
  "buriram": {
-  "calls": 185,
-  "maxCalls": 239,
-  "kverts": 392,
-  "maxKverts": 498,
-  "jsMs": 1.78
+  "calls": 186,
+  "maxCalls": 240,
+  "kverts": 399,
+  "maxKverts": 500,
+  "jsMs": 1.66
  },
  "sakhir": {
   "calls": 186,
@@ -350,11 +350,11 @@
   "jsMs": 0.6
  },
  "eljem": {
-  "calls": 139,
-  "maxCalls": 162,
-  "kverts": 263,
-  "maxKverts": 398,
-  "jsMs": 0.78
+  "calls": 133,
+  "maxCalls": 150,
+  "kverts": 256,
+  "maxKverts": 393,
+  "jsMs": 1.12
  },
  "isuna": {
   "calls": 143,
