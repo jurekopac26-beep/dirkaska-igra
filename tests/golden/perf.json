@@ -371,11 +371,11 @@
   "jsMs": 0.62
  },
  "mapileng": {
-  "calls": 144,
-  "maxCalls": 172,
-  "kverts": 484,
-  "maxKverts": 576,
-  "jsMs": 0.89
+  "calls": 132,
+  "maxCalls": 145,
+  "kverts": 457,
+  "maxKverts": 504,
+  "jsMs": 1.29
  },
  "batangas": {
   "calls": 234,
