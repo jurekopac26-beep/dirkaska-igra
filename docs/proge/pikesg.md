@@ -50,7 +50,7 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 
 ## Predmeti makadama na terenu (B299, 23. 12. 2026)
 
-Popis po 200 m: issue #2098 (komentar 7974747015). Popravljeno je samo, kar velja za makadam (`js/world-pikes.js`, `pkHistoric`, in dve vrstici z `K.mk`); `pikes` je enaka.
+Popis po 200 m: issue #1627 (komentar 7974747015). Popravljeno je samo, kar velja za makadam (`js/world-pikes.js`, `pkHistoric`, in dve vrstici z `K.mk`); `pikes` je enaka.
 
 | Kaj | Prej | Potem |
 |---|---|---|

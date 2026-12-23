@@ -16,7 +16,7 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 
 ## Popis po odsekih 200 m in ocene (23. 12. 2026)
 
-Popis levo in desno do 60 m po OSM, Copernicus DEM GLO-30, ESA WorldCover in karti višin krošenj: komentar 7974746780 na #2098. Dirka v igri meri 6117,6 m, v resnici 19.990 m (1 m igre ≈ 3,27 m ceste). **Preslikava**: predmeti po skupnih krajih (Halfway, Glen Cove, Devil's Playground, Boulder Park), popis, teren in gozd po deležu poti; zato je predmet v igri lahko do ~280 m drugje kot v popisu. Enotna preslikava še ni potrjena.
+Popis levo in desno do 60 m po OSM, Copernicus DEM GLO-30, ESA WorldCover in karti višin krošenj: komentar 7974746780 na #1627. Dirka v igri meri 6117,6 m, v resnici 19.990 m (1 m igre ≈ 3,27 m ceste). **Preslikava**: predmeti po skupnih krajih (Halfway, Glen Cove, Devil's Playground, Boulder Park), popis, teren in gozd po deležu poti; zato je predmet v igri lahko do ~280 m drugje kot v popisu. Enotna preslikava še ni potrjena.
 
 Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih (neodvisnega pregleda še ni). »Cesta« so asfalt, črte in ustja, ne os in širina. Kjer sta dve številki, je prva pred popravki 23. 12. Stavbe stojijo samo pri Halfway, Glen Cove, Devil's Playground in na vrhu ter so štete med predmete.
 
