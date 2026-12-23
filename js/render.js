@@ -10160,10 +10160,10 @@ const Render = (function () {
   /* ---------------- the engine: its smoke, its fire, the char (stage B2: every vehicle, render only, from the core's state) ----------------
      - smoke: a damaged engine (dmg > 0.45) smokes from over its seat (fireSeat: the body's engine, at the vehicle's own height; fireSpot:
        where it comes out of the body): a wisp at first (SMOKE_THIN: a quarter of its puffs to dmg 0.6, all of them at 1), light grey
-       to dmg 0.7, mid grey at 1; black only once the car is out of the race (c.wreck.dnf) from dmg 0.93 (the user's, 19. 12. 2026: a
+       to dmg 0.7, mid grey at 1; black only once the car is out of the race (c.wreck.dnf; a wreck of the traffic, c.tfv.wreck) from dmg 0.93 (the user's, 19. 12. 2026: a
        car that still drives wears down more slowly to the eye, it never looks burnt)
      - fire: NEVER while the car still drives (the user's, 19. 12. 2026): only a car out of the race for good and standing (stood:
-       c.wreck.dnf and c.wreck.stop, retired and parked: its own retirement, the wheel rule's game over, a rival's; a patrol car out of the chase, c.pol.mode 'out', or a total wreck where it waits: Core's police takes that one out the moment it would chase; on the ground, slower than FIRE_STOOD_V, 0.5 m/s)
+       c.wreck.dnf and c.wreck.stop, retired and parked: its own retirement, the wheel rule's game over, a rival's; a patrol car out of the chase, c.pol.mode 'out', or a total wreck where it waits: Core's police takes that one out the moment it would chase; a wreck of the traffic, c.tfv.wreck, that has slid to a stop, c.tfv.st 2: it never drives again; on the ground, slower than FIRE_STOOD_V, 0.5 m/s)
        catches fire (damage on; the renderer decides, fireScan, every frame for every view, drawn or not, and tells the others:
        Render.burning, game.js's commentator and sfx's crackle). Once alight it burns on (pushed by another car too). Standing so:
          (a) its hub's sparks: a kit car with a wheel off (v.wheelOff), on the ground (not c.air), moving faster than FIRE_HUB_V (2) m/s,
@@ -10193,7 +10193,7 @@ const Render = (function () {
   const FIRE_T = 20, FIRE_EMIT = 6, FIRE_SMOKE = 60, SOOT = new THREE.Color(0.06, 0.055, 0.05), _fsv = new THREE.Vector3();   // (FIRE_SMOKE: how long the black smoke goes on after it, thinning out)
   const FIRE_IGN = 1.5, FIRE_HUB_V = 2, FIRE_HUB_DMG = 0.6, FIRE_WRECK = 0.99, FIRE_SIDE = 0.15;   // (when a car catches fire: see above)
   // out of the race for good and standing: only then may a car catch fire (never while it still drives)
-  const FIRE_STOOD_V = 0.5, stood = (c) => !!((c.wreck && c.wreck.dnf && c.wreck.stop) || (c.pol && (c.pol.mode === 'out' || c.dmg >= FIRE_WRECK))) && !c.air && Math.abs(c.speed) < FIRE_STOOD_V;   // (wreck.stop: parked for good; a retired car on its way to the run-off, Core's retireControl, still drives)
+  const FIRE_STOOD_V = 0.5, stood = (c) => !!((c.wreck && c.wreck.dnf && c.wreck.stop) || (c.pol && (c.pol.mode === 'out' || c.dmg >= FIRE_WRECK)) || (c.tfv && c.tfv.wreck && c.tfv.st === 2)) && !c.air && Math.abs(c.speed) < FIRE_STOOD_V;   // (wreck.stop: parked for good; a retired car on its way to the run-off, Core's retireControl, still drives)
   const SMOKE_THIN = 0.25;   // (the damaged engine's smoke: that share of its puffs up to dmg 0.6, all of them at 1)
   // the wheel rule's car (Core wheelRule: c.wreck.rule): only its rule sets it on fire, each time the rule counts one more (rule.fn) while it
   // says it burns (rule.burn 2: the whole car's, F.lvl 2); never from its hub's sparks nor at 99 % (the user's: it never burns before a
@@ -10323,7 +10323,7 @@ const Render = (function () {
     // the damaged engine's smoke (the 11's: their draws of Math.random as ever; a car on fire: the fire's smoke instead, below)
     if (c.dmg > 0.45 && !(opt && opt.noFx) && !dbg.noSmoke) {
       v.smokeAcc += (c.dmg - 0.4) * (10 + 16 * (c.inThr || 0)) * dt;
-      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.7, 1, c.dmg), wk = c.wreck && c.wreck.dnf ? Core.sstep(0.93, 0.98, c.dmg) : 0, gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
+      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.7, 1, c.dmg), wk = (c.wreck && c.wreck.dnf) || (c.tfv && c.tfv.wreck) ? Core.sstep(0.93, 0.98, c.dmg) : 0, gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
       const thin = SMOKE_THIN + (1 - SMOKE_THIN) * Core.sstep(0.6, 1, c.dmg);   // (a wisp at first: that share of the puffs, counted, no draw of its own)
       const ks = v.kit ? clamp(M.wid / 1.8, 0.6, 1.4) : 1;   // (a kit vehicle's puffs by its size: a kart's small, a truck's big; the 11's as ever)
       while (v.smokeAcc >= 1) {
