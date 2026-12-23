@@ -758,6 +758,17 @@
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    // on the inside of a sharp bend the samples' points crowd together, each at its own height of the falling road: drawn as they are, the quads between
+    // them stand up in a fan of dark creases. calm: a value along the line at offset off(i), averaged over the samples whose points lie closer than the
+    // road's step (elsewhere only the sample's own)
+    const calm = (side, off, val, same) => { const r = T.ds * 0.95, px = [], pz = [], a = []; for (let i = 0; i < N; i++) { const o = side * off(i); px.push(T.px[i] + T.nx[i] * o); pz.push(T.pz[i] + T.nz[i] * o); }
+      for (let i = 0; i < N; i++) { let q = 1, v = val(i); for (let j = Math.max(0, i - 16); j <= Math.min(N - 1, i + 16); j++) { if (j === i || (same && !same(i, j))) continue; const u = 1 - Math.hypot(px[j] - px[i], pz[j] - pz[i]) / r; if (u > 0) { q += u; v += u * val(j); } } a.push(v / q); } return a; };
+    const vd = [-1, 1].map((side, si) => { const p = vp[si], same = (i, j) => (p[i][2][1] < -2.6) === (p[j][2][1] < -2.6);   // (the verge as drawn: vp with the heights calmed; ngProps and the side roads keep vp)
+      const ys = [0, 1, 2, 3, 4].map(k => (k ? calm(side, (i) => p[i][k][0], (i) => T.hy[i] + p[i][k][1], same) : null)); return p.map((q, i) => q.map(([o, y], k) => [o, k ? ys[k][i] - T.hy[i] : y])); });
+    const vn = [-1, 1].map((side, si) => { const a = [];   // (and its flat's normals, smooth along the road: flat-shaded, the narrow triangles of the fan are streaks)
+      for (let i = 0; i < N; i++) { const q = vd[si][i], e = Pt(i, side * q[0][0], q[0][1]), m = Pt(i, side * q[1][0], q[1][1]), p = Pt(Math.max(0, i - 2), side * (w + sw), 0), f = Pt(Math.min(N - 1, i + 2), side * (w + sw), 0);
+        const ux = f[0] - p[0], uy = f[1] - p[1], uz = f[2] - p[2], vx = m[0] - e[0], vy = m[1] - e[1], vz = m[2] - e[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) * (n[1] < 0 ? -1 : 1) || 1; a.push(n.map(c => c / l)); }
+      return a.map((_, i) => { const t = [0, 0, 0]; for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) for (let c = 0; c < 3; c++) t[c] += a[j][c]; const l = Math.hypot(...t) || 1; return t.map(c => c / l); }); });
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
@@ -778,11 +789,12 @@
             if (set) gr.quadUp(a, b, cc, d, [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]);
             else gm.quadUp(a, b, cc, d, [mur(i, o0), mur(i, o1), mur(j, o1), mur(j, o0)], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vd[si][i], qj = vd[si][j];
             if (set) gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the edge: the same stones, bigger)
             else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, m0, m1, m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
+              else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
@@ -846,7 +858,7 @@
     };
     const row = (k) => [1 - (k + 1) / 8, 1 - k / 8];   // atlas row k (0 = top) -> [v0, v1]
     const board = (k) => { const v1 = 1 - (4 + Math.floor(k / 2)) / 8; return [v1 - 1 / 8, v1, (k % 2) * 0.5, (k % 2) * 0.5 + 0.5]; };   // a place board of the second atlas: [v0, v1, u0, u1]
-    const signAt = (s, side, k, o) => { const [bx, bz, bi] = onSide(s, side, o || 1.4); if (excluded(bx, bz)) return;   // a place board on a post, facing the cars
+    const signAt = (s, side, k, o) => { const [bx, bz, bi] = onSide(s, side, o || 2.4); if (excluded(bx, bz)) return;   // a place board on a post, facing the cars (3.2 m wide, all of it behind the wall)
       const by = caGround(bx, bz), [v0, v1, u0, u1] = board(k); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, v0, v1, u0, u1, ban2); exclPush(bx, bz, 2); };
     const warnAt = (s, side) => { const [bx, bz, bi] = onSide(s, side, 1.2); if (excluded(bx, bz)) return;   // the animals' warning: a triangle on a post
       const by = caGround(bx, bz); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.09, 2.3, 0.09, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.35, bz, -T.tx[bi], -T.tz[bi], 0.95, 0.95, 1 - 4 / 8, 1 - 3 / 8, 2 / 8, 3 / 8, ban2); exclPush(bx, bz, 1.6); };
@@ -929,10 +941,11 @@
         for (let t = 0.3; t < L; t += 0.6) { const x = ax + Math.cos(an) * t, z = az + Math.sin(an) * t; if (!(vrNear(x, z).dd > 0.6)) continue;
           box(scen.get(x, z), x, caGround(x, z) - 0.42, z, 0.56, 0.5, 1.5, -an, [0.5, 0.48, 0.44], [0.66, 0.64, 0.6]); } }
       for (const [gx, gz] of def.gates || []) {
-        const n = vrNear(gx, gz); if (n.i < 0) continue; const i = n.i, side = 1, bar = T.br[i], px = T.px[i] + T.nx[i] * (bar + 0.6), pz = T.pz[i] + T.nz[i] * (bar + 0.6), py = caGround(px, pz), g = scen.get(px, pz);
+        const n = vrNear(gx, gz); if (n.i < 0) continue; const i = n.i, side = 1, bar = T.br[i], px = T.px[i] + T.nx[i] * (bar + 1), pz = T.pz[i] + T.nz[i] * (bar + 1), py = caGround(px, pz), g = scen.get(px, pz);
         box(g, px, py - 0.2, pz, 0.4, 1.2, 0.4, T.hd[i], [0.86, 0.85, 0.8]);   // (the post with the boom's pivot)
-        for (let k = 0; k < 6; k++) { const f = (k + 0.5) / 6, L = 7.6, ang = 1.25, u = -f * L * Math.cos(ang), y = py + 1.0 + f * L * Math.sin(ang), bx = px - T.nx[i] * side * u * 0 + T.tx[i] * u, bz = pz + T.tz[i] * u;
-          box(g, bx, y - 0.08, bz, L / 6 * 0.98, 0.16, 0.16, T.hd[i] + PI / 2, k % 2 ? [0.86, 0.14, 0.12] : [0.95, 0.95, 0.93]); }   // (the boom, raised: red and white bands)
+        const L = 7.6, cu = -Math.cos(1.25) * side, su = Math.sin(1.25), bp = (l, e, f) => { const u = l * cu - e * su * side, y = l * su - e * Math.cos(1.25); return [px + T.nx[i] * u + T.tx[i] * f, py + 0.9 + y, pz + T.nz[i] * u + T.tz[i] * f]; };
+        for (let k = 0; k < 6; k++) { const l0 = L * k / 6, l1 = L * (k + 1) / 6, col = k % 2 ? [0.86, 0.14, 0.12] : [0.95, 0.95, 0.93], h = 0.08, inn = bp((l0 + l1) / 2, 0, 0);
+          for (const [e0, f0, e1, f1] of [[-h, -h, h, -h], [h, -h, h, h], [h, h, -h, h], [-h, h, -h, -h]]) g.quadO(bp(l0, e0, f0), bp(l1, e0, f0), bp(l1, e1, f1), bp(l0, e1, f1), col, inn); }   // (the boom, raised, leaning over the verge: one pole, red and white bands)
         exclPush(px, pz, 3); CR.avoid(px, pz, 1.2);
         for (let k = 0; k < 2; k++) { const [qx, qz] = onSide(i * T.ds + 6 + k * 3, -1, 1.6 + k); person(qx, qz, Math.atan2(T.nx[i], -T.nz[i]) + PI, { col: [0.36, 0.4, 0.26], staff: true }); }   // (two rangers in olive green)
         signAt(i * T.ds - 30, 1, 1);   // SENETO
@@ -988,17 +1001,18 @@
         for (let i = iS0; i <= iS1; i++) if (nd[i]) { const o = side * (bar[i] + 0.4); if (srGap(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < 1.2) nd[i] = 0; }   // (no wall across a side road)
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         nRail += nd.reduce((a, b) => a + b, 0);
-        const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        const hw = calm(side, (i) => bar[i] + 0.4, (i) => T.hy[i]), Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, hw[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
-            const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, 0.55), d = Q(i, 0.55);
+            const a = Q(i, -0.6), b = Q(i + 1, -0.6), c = Q(i + 1, 0.55), d = Q(i, 0.55);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
             // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
             const m0 = Q(i, 0.14), m1 = Q(i + 1, 0.14), e0 = Q(i, 0.44), e1 = Q(i + 1, 0.44), sh = (k) => { const h = 0.8 + 0.42 * rpHash(i * 3 + k, 89 + si), w = (rpHash(i * 3 + k, 97) - 0.5) * 0.05; return [stone[0] * h + w, stone[1] * h, stone[2] * h - w]; };
             g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, tc === white ? white : [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
             g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
+            if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (the wall's ends closed)
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2) { const o1 = side * (bar[i] + 0.42), o2 = side * (w + 1.4);   // (none on a side road)
             if (srGap(T.px[i] + T.nx[i] * o1, T.pz[i] + T.nz[i] * o1) > 1.2 && srGap(T.px[i] + T.nx[i] * o2, T.pz[i] + T.nz[i] * o2) > 1.2) mkPosts.push([i, side]); }
         }
