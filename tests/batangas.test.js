@@ -195,6 +195,39 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let leg = 0, str = 9; if (pad) { for (let s = 1390; s <= 1620; s += 5) for (const o of [-6, 0, 6]) leg = Math.max(leg, at(s, o)); for (let s = -170; s <= 30; s += 10) str = Math.min(str, at(s, 20)); }
   check('the pit complex\'s level ground: not over the road at 1.39-1.62 km, whole beside the straight', !!pad && /\bpad: btPad\b/.test(src) && leg === 0 && Math.abs(str - 1.7) < 1e-9, `${leg} m over the road, ${str} m beside the straight`);
 }
+// 5a2. the third phase (the user's answers, #1627; js/world-batangas.js run here on the track itself): the trenches to the underpass wholly
+// outside the barriers (their outer walls 0.2 m behind the nearest one at least), btCutGeo takes just their area out of a drawn ground mesh
+// and keeps the heights; the light yard behind the pits past every barrier, also the one of the leg behind it; the garages in three groups (LK.pitGaps)
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-batangas.js'), 'utf8');
+  const lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); return i < 0 || j < 0 ? '' : src.slice(i, j); };
+  const pts = cut('  function btLinkPts(', '\n  }\n') + '\n  }\n', tr = cut('  const TRENCH = [', '  function btCutGeo('), geo = cut('  function btCutGeo(', '  function btCut(');
+  const over = (n) => Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]);
+  const rb = { row() { return 0; }, link() {} }, st = { road: 0, trench: 0 }, cr = { scen: { get: () => ({ quadO() {} }) }, exclPush() {}, CR: { avoid() {} } };
+  const { q, m } = new Function('lerp', 'sstep', 'btTop', 'a', 'rb', 'st', `${pts}${tr}; btTrench(a, rb, st); return { q: trCut, m: trMid };`)(lerp, sstep, () => 0, cr, rb, st);
+  let least = 99, wall = 99; for (const [x, z] of m) least = Math.min(least, over(near(x, z)));
+  for (const c of q) for (const [x, z] of c) wall = Math.min(wall, over(near(x, z)));
+  check('the underpass: two trenches, their whole outline outside the barriers', st.trench === 2 && q.length > 20 && least > 2.5 && wall > 0.2, `${st.trench} trenches, ${q.length} pieces, the middle ${least.toFixed(2)} m and the edge ${wall.toFixed(2)} m behind the nearest barrier`);
+
+  class BA { constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; this.count = array.length / itemSize; } getX(k) { return this.array[k * 3]; } getZ(k) { return this.array[k * 3 + 2]; } }
+  const btCutGeo = new Function('THREE', 'lerp', `${geo}; return btCutGeo;`)({ BufferAttribute: BA }, lerp);
+  const mesh = () => { const P = [], I = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) P.push(i * 8, i * 0.8 + j * 0.4, j * 8); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const p = j * 5 + i; I.push(p, p + 5, p + 1, p + 1, p + 5, p + 6); }
+    const g = { attributes: { position: new BA(new Float32Array(P), 3) }, ix: new BA(new Uint16Array(I), 1), getIndex() { return this.ix; }, setIndex(a) { this.ix = a; }, setAttribute(k, a) { this.attributes[k] = a; } }; return g; };
+  const area = (g) => { const p = g.attributes.position.array, I = g.ix.array; let a = 0; for (let k = 0; k < I.length; k += 3) { const [u, v, w] = [I[k] * 3, I[k + 1] * 3, I[k + 2] * 3]; a += Math.abs((p[v] - p[u]) * (p[w + 2] - p[u + 2]) - (p[w] - p[u]) * (p[v + 2] - p[u + 2])) / 2; } return a; };
+  const box4 = (c) => ({ c, x0: Math.min(...c.map(e => e[0])), x1: Math.max(...c.map(e => e[0])), z0: Math.min(...c.map(e => e[1])), z1: Math.max(...c.map(e => e[1])) });
+  const g = mesh(), n = btCutGeo(g, [box4([[5, 6], [19, 6], [19, 11], [5, 11]]), box4([[19, 6], [25, 12], [22, 15], [19, 11]])]), P = g.attributes.position.array;
+  let off = 0; for (let k = 0; k < P.length; k += 3) off = Math.max(off, Math.abs(P[k + 1] - P[k] * 0.1 - P[k + 2] * 0.05));
+  const want = 1024 - 14 * 5 - 25.5, h = mesh(), none = btCutGeo(h, [box4([[50, 50], [60, 50], [60, 60], [50, 60]])]);
+  check('btCutGeo: just the two quads\' area gone from the drawn ground, the rest at its heights; a mesh clear of them untouched', n > 0 && Math.abs(area(g) - want) < 0.01 && off < 1e-4 && none === 0 && area(h) === 1024, `${n} triangles cut, ${area(g).toFixed(2)} of ${want} m² left, ${off.toExponential(1)} m off`);
+
+  const nrNear = (x, z) => near(x, z), yd = cut('  const YD = [', '  function btYard(');
+  const yard = new Function('API', 'nrNear', 'btOver', `${yd}; btYardRows(); return yard;`)({ T }, nrNear, over);
+  let ye = 99, wide = 0; for (const [i, w] of yard) { if (!w) continue; wide++; for (const o of [17.6, (17.6 + w) / 2, w]) { const l = T.br[i] + o; ye = Math.min(ye, over(near(T.px[i] + T.nx[i] * l, T.pz[i] + T.nz[i] * l))); } }
+  check('the yard behind the pits: at least 2 m behind every barrier, also the one of the leg behind it', wide > 60 && ye > 2, `${wide} rows, ${ye.toFixed(2)} m`);
+  const gaps = /pitGaps: (\[\[[^;]*?\]\]), pitTower/.exec(src), G = gaps ? JSON.parse(gaps[1]) : [];
+  check('the garages in three groups between two gaps (OSM; the fourth building behind them)', G.length === 2 && G.every(([a, b]) => a < b && a > -175 && b < 30) && G[0][1] < G[1][0] && /LK\.pitGaps/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'world-rbring.js'), 'utf8')), JSON.stringify(G));
+}
 // 5b. the sounds by the road (js/sfx-okolje.js): its climate by the place (GEO has not Batangas: PLACE), the latitude of OSM's start node
 // (tools/batangas/config.json) and the altitude of the road's lowest point (the line's 103.4 m and BT_H): the tropics, the crickets and the
 // cicadas (without it 45° and 300 m: hardly any)

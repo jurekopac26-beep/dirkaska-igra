@@ -825,7 +825,7 @@
         if (((q / 2) | 0) % 2 === 0) strip(gl, s0, s1, pi.o - 3.36, pi.o - 3.18, pj.o - 3.36, pj.o - 3.18, 0.04, wl);
       } else for (let q = q0; q < q1; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); strip(gl, s0, s1, bw(s0) + 7.8, bw(s0) + 8, bw(s1) + 7.8, bw(s1) + 8, 0.04, wl); }   // (no pits: the lane's line only)
       if (PD) pitJunction(gq, gl, hyS);   // the deceleration and acceleration lanes, the gores (in the lane's meshes)
-      const [pq0, pq1] = def.pitRow || [q0, q1], crew = new Map();
+      const [pq0, pq1] = def.pitRow || [q0, q1], crew = new Map(), noGar = (q) => (LK.pitGaps || []).some(([a, b]) => q > a && q < b);   // (LK.pitGaps: [from, to] m from the start line without garages, between separate pit buildings, Batangas)
       if (PD) for (let q = pq0; q <= pq1 && nBoxes < 13; q += 10) {   // the crews' boxes (a box every 10 m: q .. q + 10 m after the start line)
         const s0 = sAt(q), i = T.idx(s0), p = T.pitAt(s0); if (!p || p.t < 0.999) continue;
         const k = nBoxes++, nx = sd * T.nx[i], nz = sd * T.nz[i], tx = T.tx[i], tz = T.tz[i], base = p.o + 3.5, mine = PD[3] != null && Math.abs(q + 5 - PD[3]) < 1, oc = atSf(s0 + 5, 0), tc = TC[k % TC.length];
@@ -833,7 +833,7 @@
         if (mine) { const sb = sAt(q + 5), cx = T.px[i] + nx * (base + 4.2) + tx * 5, cz = T.pz[i] + nz * (base + 4.2) + tz * 5, bp = T.bayPose(PD[3]);   // (the car stops in its box on the apron, parked straight in front of the garage: Core's BAY; turned to the lane's side, sd)
           out.pitBox = { s: sb, x: cx, z: cz, hd: T.hd[i], tx, tz, nx, nz, lane: p.o, wallO: p.wall, apron0: base, garage0: base + 9, stop: atSf(sb, sd * bp.o), stopO: bp.o, stopA: sd * bp.a }; }
         { const im = T.idx(s0 + 5); (out.pitBoxes = out.pitBoxes || []).push({ k, s: s0 + 5, ox: oc[0], oz: oc[1], tx: T.tx[im], tz: T.tz[im], nx: sd * T.nx[im], nz: sd * T.nz[im], hd: T.hd[im], base, lane: p.o, wall: p.wall, team: tc, mine, y: hyS(s0 + 5) }); }   // (its frame at its middle, where the garage's door is: Quezaltepeque's lane on a bend)
-        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; }   // (its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
+        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : noGar(q + 5) ? { band: [f0 - 0.06, 0.25, 0.85, 4.7] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; }   // (its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
         crew.set(q, tc);
       }
       T.pitStands = null;   // (no team stands on the pit wall here)
@@ -847,6 +847,7 @@
       } else {
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
+        if (noGar(q + 5)) { if (tc) { B(s, f0 + 0.1, -0.3, 9.4, 1.3, 0.25, WT); B(s, f0 - 0.02, 0.25, 9.4, 0.6, 0.06, tc); } continue; }   // (no building: a low wall behind the crew's box, the team's band on it)
         B(s, f0 + 9, -2.5, 10, 6.5, 0.3, WH);                                                     // back wall
         for (const e of [-4.9, 4.9]) B(sAt(q + 5 + e), f0 + 4.5, -2.5, 0.25, 6.5, 9, WH);           // side walls
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling
@@ -1457,17 +1458,19 @@
             hgt = sp === 0 ? (13 + R() * 7) * (far ? 1.1 : 1) : (10 + R() * 5) * (far ? 1.15 : 1); wid = hgt * (sp === 0 ? 0.82 : 0.95 + R() * 0.25); }
           if (sp === 3) { const b = RIO_BLOOM[Math.floor(R() * RIO_BLOOM.length)], k = 0.92 + R() * 0.12; fl.add(x, y - 0.1, z, R() * TAU, wid, hgt, [b[0] * k, b[1] * k, b[2] * k]); nrShade(x, z, wid * 0.42, 1); nTrees++; nBloom++; continue; }   // (Rio: in bloom)
           const cv = 0.86 + R() * 0.28, rot = R() * TAU, ca = cv * (0.95 + R() * 0.1), cb = cv * (0.95 + R() * 0.1);   // (the same draws as before: the woods stay where they were)
-          if (naCesti(x, z, 0)) continue;   // (none on a side road)
+          if (naCesti(x, z, 0) || (WD && WD.skip && WD.skip(x, z))) continue;   // (none on a side road, nor where a world's own woods leave one out after the draws: WD.skip)
           (far ? tf : tk)[sp].add(x, y - 0.1, z, rot, wid, hgt, [ca, cv, cb]);
           nrShade(x, z, wid * CR0[sp], 1); nTrees++;
         }
       }
       if (WD && WD.at) for (const [x, z, sp, hgt, wid] of WD.at(R)) {   // (a world's own trees at their places)
         if (excluded(x, z) || naCesti(x, z, 0)) continue;
+        if (WD.skip && WD.skip(x, z)) { for (let k = 0; k < 4; k++) R(); continue; }
         const cv = 0.86 + R() * 0.28; (nrDist(x, z) > 70 ? tf : tk)[sp].add(x, nrGround(x, z) - 0.1, z, R() * TAU, wid, hgt, [cv * (0.95 + R() * 0.1), cv, cv * (0.95 + R() * 0.1)]);
         nrShade(x, z, wid * CR0[sp], 1); nTrees++;
       }
     }
+    if (WD && WD.done) WD.done();   // (the ground such a world keeps clear from here on)
     for (const t of tk) t.addTo(root, true);
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
@@ -1529,6 +1532,7 @@
         addM(gb, gMat);
       }
       if (SC) { const sMat = aMat.clone(); for (const g of SC.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb = SC.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki; }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
+      if (LK.after) LK.after({ root, grp, gMat });   // (a world's own cuts in the drawn ground: Batangas' sunken approaches)
       G.col = G.cov = P.edge = null;   // (build only)
     }
 

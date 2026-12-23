@@ -69,6 +69,7 @@
     return i < 0 || j < 0 || i >= c.nx || j >= c.nz ? 0 : btCh.a[j * c.nx + i];
   };
   const BT_WOODS = {
+    skip: (x, z) => late.some(([a, b, r]) => (x - a) * (x - a) + (z - b) * (z - b) < r * r), done() { for (const e of late) lateExcl(...e); },
     n: 3, geo: (k) => btTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
@@ -101,27 +102,161 @@
   // the service roads round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide (and compacted
   // earth 3.5 m wide) on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
   // it; not inside the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
-  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st) {
-    const rb = new RB(true);
+  // past the barrier (m): nrNear's dd is the least over the samples around it, 0 still behind a barrier that runs outwards; this one is the nearest sample's
+  const btOver = (n) => { const T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]); };
+  // the ground as drawn behind a barrier: the land, or the verge's strip out to 3.2 m past it (rbVerge, js/world-rbring.js) where that lies higher
+  const btTop = (x, z) => { const n = nrNear(x, z), dd = btOver(n), hn = n.hn, g = nrGround(x, z); return dd > 5 ? g : Math.max(g + 0.06, lerp(hn - (dd < 0.8 ? 0.13 : lerp(0.16, 0.4, Math.min(1, (dd - 0.8) / 2.4))), g, sstep(3.2, 5, dd))); };
+  // the way that OSM leads over the lap at 580 m: drawn up to the right barrier (on the left there is no land between the barriers and no way on the
+  // map); [x, z, r]: within r of (x, z) a way goes on to 0.4 m behind the barrier instead of ending 4 m + its half width before it
+  const WAY_ON = [[-213, -8, 22]];
+  const wayOn = (x, z) => WAY_ON.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {
+    const rb = new RB(true); if (more) more(rb);
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
-      const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
-      pts.push(p[n - 1]);
+      const pts = []; let nb = 0; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) { const x = lerp(ax, bx, t / m), z = lerp(az, bz, t / m), on = wayOn(x, z) ? 5 : 1; for (let u = 0; u < on; u++) pts.push([lerp(ax, bx, (t + u / on) / m), lerp(az, bz, (t + u / on) / m), u ? 1 : nb++]); } }   // (five times as close where it runs up to a barrier)
+      pts.push([...p[n - 1], nb]);   // ([x, z, the number of its place every 4 m])
       let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        const [x, z, k4] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nx = -dz / dl, nz = dx / dl, on = wayOn(x, z), nn = nrNear(x, z), by = nn.i >= 0 && nn.dd < 4 + HW;
+        if (!by && k4 % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        if ((!on && by) || inTrench(x, z)) { prev = -1; continue; }
+        if (on) {   // (up to the barrier: the part of the row behind it, on the verge's strip where that is the ground)
+          const w = btLinkRow(x, z, nx, nz, HW, (a, b) => btOver(nrNear(a, b)) > 0.4); if (!w) { prev = -1; continue; }
+          const os = [w[0], (w[0] + w[1]) / 2, w[1]], r = rb.row(os.map(o => [x + nx * o, btTop(x + nx * o, z + nz * o) + 0.13, z + nz * o]), [col, col, col], os.map(o => [(o + HW) / 4, along / 4]));
+          if (prev >= 0) rb.link(prev, r, 0, 2); prev = r; st.wayOn++;
+          if (q % 5 === 0) { late.push([x, z, HW + 1.5]); CR.avoid(x, z, HW + 0.5); }
+          continue;
+        }
+        const row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + (inYard(px, pz) ? 0.28 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
-        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st.road += 4;
       }
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+  }
+
+  // The approaches to the underpass at 3.26 km (OSM: a service way under the lap, layer -1), on both sides outside the barriers: the road sinks between
+  // concrete walls to a dark portal. OSM gives the line and the tunnel, no levels: the depth D at the portal, the walls and the road's 5 m width are an
+  // estimate, as is the line pushed up to 4 m outwards where OSM's runs closer to a barrier than its half width and a wall. p: the middle, from
+  // the level road to the portal. The land's own height (nrGround) stays: btCut cuts the trench out of the drawn ground only (LK.after)
+  const TRENCH = [
+    { D: 3.6, p: [268.3, -135.9, 262, -143.4, 255.6, -151, 249.3, -158.5, 243.9, -166.7, 238.4, -175, 234.5, -180.1, 230.2, -185, 225.5, -189.7, 220.6, -193.8, 215.8, -197.9, 211.5, -200, 208.1, -201.9, 205.2, -203.4] },
+    { D: 3.6, p: [157.5, -121.9, 157.4, -138, 158.5, -153.6, 160.9, -166.4, 162.4, -177.2, 166.5, -182, 172.1, -186.6] },
+  ];
+  const TR_W = 2.5, TR_C = 0.35, TR_H = 0.3;   // (half the road, the walls' thickness, their height over the ground)
+  let trMid = [], trCut = [], late = [], lateExcl = null;   // (the middles of the trenches, their outlines as convex quads: of this build; late: [x, z, r] where the woods
+  // keep clear of the trenches and the yard, looked at after a tree's random draws, so that the trees elsewhere stay where they were: BT_WOODS' skip and
+  // done; lateExcl: the builder's exclPush)
+  const inTrench = (x, z) => trMid.some((c) => Math.hypot(x - c[0], z - c[1]) < 5);
+  function btTrench({ scen, CR }, rb, st) {
+    const WL = [0.7, 0.69, 0.66], CP = [0.8, 0.79, 0.76], DK = [0.05, 0.05, 0.06], col = [0.9, 0.9, 0.92];
+    for (const { p, D } of TRENCH) {
+      const all = btLinkPts(p), pts = all.filter((c, q) => q % 2 === 0 || q === all.length - 1), n = pts.length, R = []; let along = 0, len = 0, prev = -1;
+      for (let q = 1; q < n; q++) len += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
+      for (let q = 0; q < n; q++) {
+        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+        const d = D * sstep(4, len - 2, along), at = (o, y) => [x + nx * o, y, z + nz * o], g = (o) => btTop(x + nx * o, z + nz * o), yc = g(0), k = sstep(0, 0.8, d);
+        const road = [-TR_W, 0, TR_W].map(o => at(o, lerp(g(o), yc, k) - d + 0.08)), r = rb.row(road, [col, col, col], road.map((e, j) => [j * TR_W / 4, along / 4]));
+        if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        R.push({ x, z, d, at, road, g, dir: [dx / dl, dz / dl], top: [-1, 1].map(sd => Math.max(g(sd * TR_W), g(sd * (TR_W + TR_C))) + Math.min(TR_H, d)) });
+        trMid.push([x, z]); late.push([x, z, TR_W + 2.2]); CR.avoid(x, z, TR_W + 1.2); st.road += 4;
+      }
+      for (let q = 0; q + 1 < n; q++) {
+        const a = R[q], b = R[q + 1], gb = scen.get(a.x, a.z), W = TR_W + TR_C, mid = [a.x, a.road[1][1] + 1, a.z]; if (b.d < 0.02) continue;
+        trCut.push([a.at(-W + 0.1, 0), a.at(W - 0.1, 0), b.at(W - 0.1, 0), b.at(-W + 0.1, 0)].map(e => [e[0], e[2]]));
+        [-1, 1].forEach((sd, j) => {
+          const ya = a.top[j], yb = b.top[j], out = a.at(sd * 40, ya), i0 = a.road[j * 2][1] - 0.15, i1 = b.road[j * 2][1] - 0.15;
+          gb.quadO(a.at(sd * TR_W, i0), b.at(sd * TR_W, i1), b.at(sd * TR_W, yb), a.at(sd * TR_W, ya), WL, out);   // the wall by the road, its coping, its face to the land
+          gb.quadO(a.at(sd * TR_W, ya), b.at(sd * TR_W, yb), b.at(sd * W, yb), a.at(sd * W, ya), CP, [a.x, ya - 50, a.z]);
+          gb.quadO(a.at(sd * W, ya - TR_H - 0.5), b.at(sd * W, yb - TR_H - 0.5), b.at(sd * W, yb), a.at(sd * W, ya), WL, mid);
+        });
+      }
+      const e = R[n - 1], gb = scen.get(e.x, e.z), W = TR_W + TR_C, y0 = e.road[1][1] - 0.15, y1 = Math.max(...e.top) + 0.35, yo = Math.min(y0 + 3.15, y1 - 0.6);   // the portal: the head wall, the dark mouth under it
+      const f = (o, y, b) => [e.x + e.dir[0] * b - e.dir[1] * o, y, e.z + e.dir[1] * b + e.dir[0] * o], behind = f(0, y0, 40), fore = f(0, y0, -40);
+      gb.quadO(f(-W, y0, 0.02), f(W, y0, 0.02), f(W, y1, 0.02), f(-W, y1, 0.02), WL, behind);
+      gb.quadO(f(-TR_W + 0.3, y0, 0), f(TR_W - 0.3, y0, 0), f(TR_W - 0.3, yo, 0), f(-TR_W + 0.3, yo, 0), DK, behind);
+      gb.quadO(f(-W, y1, 0.02), f(W, y1, 0.02), f(W, y1, 0.4), f(-W, y1, 0.4), CP, f(0, -99, 0));
+      gb.quadO(f(-W, y1 - 1.6, 0.4), f(W, y1 - 1.6, 0.4), f(W, y1, 0.4), f(-W, y1, 0.4), WL, fore);
+      for (const sd of [-1, 1]) gb.quadO(f(sd * W, y1 - 1.6, 0.02), f(sd * W, y1 - 1.6, 0.4), f(sd * W, y1, 0.4), f(sd * W, y1, 0.02), WL, f(0, y1, 0.2));
+      st.trench++;
+    }
+  }
+  // cuts the quads (convex, [x, z] corners) out of a drawn ground mesh: each triangle over one is split by the quad's edges, the parts outside it stay
+  // (their heights, normals and colours between its corners'), the part inside goes
+  function btCutGeo(g, quads) {
+    const ix = g.getIndex(), P = g.attributes.position, at = Object.values(g.attributes); if (!ix) return 0;
+    const I = ix.array, out = [], add = at.map(() => []); let n = P.count, cut = 0;
+    const val = (p) => at.map((A) => { const v = []; for (let c = 0; c < A.itemSize; c++) v.push(A.array[p * A.itemSize + c]); return v; }), ip = at.indexOf(P);
+    const mix = (a, b, t) => a.map((v, k) => v.map((e, c) => lerp(e, b[k][c], t)));
+    const split = (poly, q) => {   // the parts of a polygon outside a quad
+      const res = []; let ar = 0; for (let k = 0; k < 4; k++) { const [a, b] = q[k], [c, d] = q[(k + 1) % 4]; ar += a * d - c * b; }
+      for (let k = 0; k < 4 && poly.length; k++) {
+        const [ax, az] = q[k], [bx, bz] = q[(k + 1) % 4], sd = (v) => ((bx - ax) * (v[ip][2] - az) - (bz - az) * (v[ip][0] - ax)) * Math.sign(ar), o = [], inn = [];
+        for (let j = 0; j < poly.length; j++) { const u = poly[j], v = poly[(j + 1) % poly.length], a = sd(u), b = sd(v); (a >= 0 ? inn : o).push(u); if ((a >= 0) !== (b >= 0)) { const m = mix(u, v, a / (a - b)); o.push(m); inn.push(m); } }
+        if (o.length > 2) res.push(o); poly = inn;
+      }
+      return poly.length > 2 ? res : null;   // (nothing inside: the polygon stays whole)
+    };
+    for (let k = 0; k < I.length; k += 3) {
+      const t = [I[k], I[k + 1], I[k + 2]], xs = t.map(p => P.getX(p)), zs = t.map(p => P.getZ(p)), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      let ps = null;
+      for (const q of quads) {
+        if (q.x1 <= x0 || q.x0 >= x1 || q.z1 <= z0 || q.z0 >= z1) continue;
+        const nx = []; let hit = false; for (const pl of ps || [t.map(val)]) { const r = split(pl, q.c); if (r) { hit = true; nx.push(...r); } else nx.push(pl); }
+        if (hit) ps = nx;
+      }
+      if (!ps) { out.push(...t); continue; }
+      cut++;
+      for (const pl of ps) { const b = n; for (const v of pl) { v.forEach((e, j) => add[j].push(...e)); n++; } for (let j = 1; j + 1 < pl.length; j++) out.push(b, b + j, b + j + 1); }
+    }
+    if (!cut) return 0;
+    Object.keys(g.attributes).forEach((name, j) => { const A = at[j], a = new Float32Array(A.array.length + add[j].length); a.set(A.array); a.set(add[j], A.array.length); g.setAttribute(name, new THREE.BufferAttribute(a, A.itemSize)); });
+    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); return cut;
+  }
+  function btCut({ root, grp, gMat }) {
+    const quads = trCut.map(c => ({ c, x0: Math.min(...c.map(e => e[0])), x1: Math.max(...c.map(e => e[0])), z0: Math.min(...c.map(e => e[1])), z1: Math.max(...c.map(e => e[1])) }));
+    if (!quads.length) return;
+    const x0 = Math.min(...quads.map(q => q.x0)), x1 = Math.max(...quads.map(q => q.x1)), z0 = Math.min(...quads.map(q => q.z0)), z1 = Math.max(...quads.map(q => q.z1));
+    for (const m of [...grp.children, ...root.children]) {
+      if (!m.isMesh || m.material !== gMat || m.geometry.attributes.position.isInterleavedBufferAttribute) continue;
+      m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+      if (b.max.x > x0 && b.min.x < x1 && b.max.z > z0 && b.min.z < z1) btCutGeo(m.geometry, quads);
+    }
+  }
+  Object.assign(API, { btCutGeo, btTrenches: () => ({ mid: trMid, cut: trCut }) });   // (for tests/batangas.test.js)
+
+  // the light ground behind the pit buildings (the satellite pictures: a bright yard; its material is not known, the colour is an estimate): from the
+  // garages' front, seen in the gaps between the four buildings, to 24 m behind it, in the dirt tracks' mesh
+  const YD = [17.6, 20.5, 23.5, 27, 31, 36, 41.5], YH = [0.65, 0.3, 0.18, 0.18, 0.18, 0.18, 0.18];   // (from the pits' barrier; over the ground: the drawn one swells to 0.6 m by the garages' pad)
+  let yard = [];   // (its rows every 3 m: [the lap's sample, its width's end], of this build)
+  function btYardRows() {
+    const T = API.T; yard = [];
+    for (let q = -184; q <= 44; q += 3) {
+      const s = T.startS + q, i = T.idx(((s % T.len) + T.len) % T.len), at = (o) => nrNear(T.px[i] + T.nx[i] * (T.br[i] + o), T.pz[i] + T.nz[i] * (T.br[i] + o));
+      let w = YD[6]; while (w > 21 && btOver(at(w)) < 2.5) w -= 0.1;   // (the lap runs back behind the pits at 1.4-1.6 km: the yard ends 2.5 m before its barrier)
+      yard.push([i, w]);
+    }
+    const W = (f, a) => a.map((e, n) => f(a.slice(Math.max(0, n - 2), n + 3)));   // (a smooth edge, nowhere wider than measured: the mean of the least of the neighbours)
+    const w = W(a => a.reduce((p, e) => p + e, 0) / a.length, W(a => Math.min(...a), yard.map(e => e[1])));
+    yard.forEach((e, n) => { e[1] = w[n] > 21 ? w[n] : 0; });
+  }
+  const inYard = (x, z) => yard.some(([i, w]) => { const T = API.T, dx = x - T.px[i], dz = z - T.pz[i], l = dx * T.nx[i] + dz * T.nz[i] - T.br[i]; return Math.abs(dx * T.tx[i] + dz * T.tz[i]) < 2 && l > YD[0] && l < w; });
+  function btYard(rb) {
+    const T = API.T; let prev = -1;
+    yard.forEach(([i, w], n) => {
+      if (!w) { prev = -1; return; }
+      const row = YD.map((e, k) => { const l = T.br[i] + YD[0] + (e - YD[0]) * (w - YD[0]) / (YD[6] - YD[0]), x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return [x, btTop(x, z) + YH[k], z]; });
+      const cs = row.map((e, k) => { const v = 0.94 + 0.12 * BT_P.n4(e[0] * 1.3 + 70, e[2] * 1.3 - 30), ed = k === 6 || !n || n === yard.length - 1 ? 0.86 : 1; return [0.96 * v * ed, 0.93 * v * ed, 0.85 * v * ed]; });
+      const r = rb.row(row, cs, row.map(e => [e[0] / 8, -e[2] / 8])); if (prev >= 0) rb.link(prev, r, 0, 6); prev = r;
+      const m = row[3]; late.push([m[0], m[2], 13]);
+    });
   }
 
   // the horizon (def.far, Riverside's rsFar): the plateau's fields and groves, the wooded hills and the mountains of Batangas, in the humid
@@ -274,6 +409,10 @@
     const g = Math.max(sstep(0.53, 0.6, P.n4(x * 1.2 + 500, z * 1.2 + 20)), 0.7 * sstep(0.6, 0.67, P.n2(x * 1.5 - 140, z * 1.5 + 610))) * lerp(0.25, 1, sstep(0.8, 5, wd));
     if (g > 0) { const gr = sstep(0.7, 0.85, P.n3(x * 2 + 222, z * 2 - 333)), v = 0.92 + 0.16 * a;   // (dry grass: straw; where it holds water still green)
       c[0] = lerp(c[0], lerp(0.9, 0.52, gr) * v, g); c[1] = lerp(c[1], lerp(0.8, 0.64, gr) * v, g); c[2] = lerp(c[2], lerp(0.55, 0.36, gr) * v, g); }
+    if (x > -25 && x < 75 && z > -235 && z < -190) {   // the lighter strip on the left at 868-928 m (Sentinel-2, 10 m: gravel or bare earth, not known; its edge and its colour are an estimate)
+      const T = API.T, n = nrNear(x, z), s = n.i * T.ds, f = n.i >= 0 && n.lat < 0 ? sstep(856, 872, s + (b - 0.5) * 12) * sstep(940, 924, s + (a - 0.5) * 12) * sstep(1.2, 4.5, wd + (b - 0.5) * 3) : 0;
+      if (f > 0) { const v = 0.94 + 0.14 * a; c[0] = lerp(c[0], 1.02 * v, f); c[1] = lerp(c[1], 0.92 * v, f); c[2] = lerp(c[2], 0.76 * v, f); }
+    }
     return c;
   }
   function btRunoff(o, st) {
@@ -302,13 +441,15 @@
   // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
   // the cars drove through them) stands straight behind the barrier
   function btExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, far: 0, runoff: 0, runoffV: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, wayOn: 0, trench: 0, far: 0, runoff: 0, runoffV: 0 };
     btRunoff(o, st);   // (first: the dirt tracks below are on the sand picture too)
-    btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st);
-    btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st);
+    trMid = []; trCut = []; late = []; lateExcl = exclPush; btYardRows();
+    btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st, (rb) => btTrench(o, rb, st));
+    btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb));
     btLink(o, st);
     const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
+      if (b6[k] === 62.9 && b6[k + 1] === -60.2) continue;   // (the third of the pit buildings: a garage of the complex, LK.pitGaps)
       let [x, z, L, W, deg, h] = b6.slice(k, k + 6); const rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), need = Math.hypot(L, W) / 2 + 0.8;
       let n = nrNear(x, z), face = 0;
       if (n.i >= 0) {
@@ -326,7 +467,8 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
-      pitBox: [-175, 30, 1], mow: 0.7,   // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
+      pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.7,   // (four buildings by OSM's outlines: 70, 10 and 80 m of garages, the small one apart: btExtra)
+        // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
       pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
