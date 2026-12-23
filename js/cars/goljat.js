@@ -230,6 +230,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const up = (x0, w0, x1, w1, o) => K.face([[x0, 1.33, w0], [x1, 1.33, w1], [x1, 1.33, -w1], [x0, 1.33, -w0]], K.lining, o);
           up(-0.3, 1.035, 0.42, 1.035); up(0.42, 1.035, 0.95, 0.86);
           K.inner(() => { up(-0.45, 1.02, -0.3, 1.03); up(0.95, 0.86, 1.34, 0.33); up(1.34, 0.33, 2.1, 0.33); up(2.1, 0.33, 2.46, 0.72); });
+          // (a shelf over the tyre under the garage's turbo, another under its air filter: nothing under it since the floor narrows)
+          { const shelf = (x0, x1, z0, z1, y) => K.face([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], K.lining, { inner: true }); shelf(2.16, 2.33, -0.62, -0.43, 1.795); shelf(1.31, 1.96, 0.44, 0.65, 1.945); }
           // (the rails: wide under the cab and the tail, ahead of the cab in and up between the front coils: clear of the tyres at full lock, 0.6 rad)
           for (const sd of [-1, 1]) {
             K.sweep([[0.04, 0.04], [-0.04, 0.04], [-0.04, -0.04], [0.04, -0.04]], [[-2.4, 1.08, sd * 0.5], [1.02, 1.08, sd * 0.5], [1.26, 1.22, sd * 0.21], [2.4, 1.22, sd * 0.21]], CHS, { capA: false, capB: false });   // (its ends in the end tubes)
