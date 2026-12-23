@@ -51,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // four stock spots), a pod on the guard
       maska: { x: 3.033, y0: 1.55, lean: 0, yc: 1.55, w: 1.24, h: 0.6, comb: 2.6, part: 'hood' },
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' },
-        rear: { x: -3.108, y: 1.5, z: 0.73, part: 'body' } },
+        rear: { x: -3.108, y: 1.5, z: 0.73, hosts: ['tailL', 'tailR'] } },
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels; no exhaust of the garage's (the stock pipes under
       // the frame) and no boot; the tow points in place of the hooks and the hitch; the flaps in place of the stock ones behind the wheels
