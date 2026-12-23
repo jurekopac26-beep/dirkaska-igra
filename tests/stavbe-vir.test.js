@@ -18,6 +18,11 @@ const { pathToFileURL } = require('url');
   assert.ok(S.prekrivata(S.kot([0, 0, 20, 20, 0]), S.kot([1, 1, 2, 2, 0])), 'ena v drugi');
   assert.ok(!S.prekrivata(S.kot([0, 0, 10, 8, 0]), S.kot([20, 0, 8, 8, 0])), 'narazen');
   near(S.odCrte([5, 7], [[0, 0], [10, 0], [20, 0]]), 7, 1e-9, 'od osi');
+  const os10 = [[-50, 0], [0, 0], [50, 0]];
+  near(S.odCrteObris(S.kot([3, 11, 30, 8, 0]), os10), 7, 1e-9, 'stena vzporedne stavbe');
+  near(S.odCrteObris(S.kot([3, 22, 30, 8, Math.PI / 2]), os10), 7, 1e-9, 'stena pravokotne stavbe');
+  assert.strictEqual(S.odCrteObris(S.kot([3, 11, 30, 8, Math.PI / 2]), os10), 0, 'stavba čez os');
+  near(S.odCrteObris(S.kot([60, 0, 10, 100, 0]), os10), 5, 1e-9, 'konec ceste pred steno');
 
   // --- the village: on the map (metres from the origin) and in the track (turned by 2 degrees, shifted by 37, -21)
   const geo = { lat0: 45, lon0: 10 }, xy = S.vMetre(geo), T = 2 * Math.PI / 180, c = Math.cos(T), s = Math.sin(T);
@@ -38,17 +43,33 @@ const { pathToFileURL } = require('url');
   vrste.push(ms([302, 251, 12, 9, 0]));                                   // over a building the track keeps
   vrste.push(ms([0, 900, 12, 9, 0]));                                     // farther out than the track's buildings go
 
+  vrste.push({ vir: 'osm', ring: krog([-200, 100, 12, 9, 0]), h: 0 }, ms([-198, 101, 10, 8, 0.1]));   // over an OSM building the track does not have
+  vrste.push(ms([200, 11, 30, 8, Math.PI / 2]));                          // its middle 11 m off, its end across the road
+  vrste.push(ms([-300, 18, 30, 8, Math.PI / 2]));                         // its end 3 m from the middle of the road
+
   const r = S.analiza({ bld, points }, geo, vrste);
   const kje = k => bld.map((q, i) => i).filter(i => i < 24 && VIR[i % 4] === k);
   assert.deepStrictEqual(r.osm, kje('osm')); assert.deepStrictEqual(r.google, kje('google')); assert.deepStrictEqual(r.microsoft, kje('microsoft'));
   assert.deepStrictEqual(r.neznane, [24]); assert.deepStrictEqual(r.dvojne, []);
-  assert.strictEqual(r.n, r.osm.length + r.google.length + r.microsoft.length + r.neznane.length, 'vsaka stavba je v enem seznamu');
+  assert.strictEqual(r.n, r.osm.length + r.google.length + r.microsoft.length + r.druge.length + r.neznane.length, 'vsaka stavba je v enem seznamu');
   near(r.poravnava.zasuk, 2, 0.05, 'zasuk');
   assert.strictEqual(r.nadomestki.length, 1, JSON.stringify(r.nadomestki));
   const n = r.nadomestki[0];
   near(n.bld[0], 0, 0.15, 'nadomestek x'); near(n.bld[1], 100, 0.15, 'nadomestek z'); near(n.bld[2], 11, 0.15, 'nadomestek L'); near(n.bld[3], 8, 0.15, 'nadomestek W'); near(n.bld[4], 0.2, 0.02, 'nadomestek kot');
   assert.strictEqual(n.bld[5], 4.5); assert.strictEqual(n.d, 100); assert.strictEqual(n.namesto, null);
   assert.strictEqual(S.analiza({ bld, points }, geo, vrste, { pas: 60 }).nadomestki.length, 0, '--pas 60');
+
+  // --- the same end-on house farther off (the wall 7 m from the middle of the road) may stand
+  assert.deepStrictEqual(S.analiza({ bld, points }, geo, vrste.concat(ms([-300, 122, 30, 8, Math.PI / 2]), ms([100, -22, 30, 8, Math.PI / 2]))).nadomestki.map(q => q.d), [22, 100, 122], 'stena 7 m od osi');
+
+  // --- a fourth source: in its own list by its name, in no other, and printed; not a replacement either
+  const DRUGI = 'Esri Community Maps', v4 = vrste.map((q, i) => i === 1 || i === 6 ? { ...q, vir: DRUGI } : q).concat({ ...ms([-100, 100, 11, 8, 0]), vir: DRUGI });
+  const r4 = S.analiza({ bld, points }, geo, v4), vsi4 = [...r4.osm, ...r4.google, ...r4.microsoft, ...r4.neznane, ...r4.druge.map(q => q.i)];
+  assert.deepStrictEqual(r4.druge, [{ i: 1, vir: DRUGI }, { i: 6, vir: DRUGI }]);
+  assert.deepStrictEqual(vsi4.sort((a, b) => a - b), bld.map((q, i) => i), 'vsaka stavba natanko v enem seznamu');
+  assert.strictEqual(r4.nadomestki.length, 1);
+  assert.ok(S.izpis('vas', bld, r4).includes(`drug vir (preveri ročno): 2: 1 (${DRUGI}) 6 (${DRUGI})`), S.izpis('vas', bld, r4));
+  assert.ok(/docs\/zasluge\/vas\.md.*Microsoft ML Buildings/.test(S.izpis('vas', bld, r4)), 'navedba Microsofta v zaslugah');
 
   // --- OSM has drawn a house by now where the track holds Microsoft's: not allowed there any more
   const m0 = r.microsoft[0], [x, z] = bld[m0];

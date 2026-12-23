@@ -6,11 +6,13 @@
 //   - the buildings of OpenStreetMap (they stay),
 //   - the buildings of Google (to delete, always: the user, 23. 12. 2026),
 //   - the buildings of Microsoft already in the track (allowed only where OSM has none, with the credit in docs/zasluge/<id>.md),
+//   - the buildings of any other source (Overture has more of them, e.g. Esri): to look at by hand, never dropped in silence,
 //   - Microsoft's buildings that can replace the deleted ones: no OSM building there, none of the track's either, off the road.
 // It changes no track: it reads js/tracks/<id>.js and prints (--json also writes the lists).
 //   node tools/stavbe-vir.mjs --okviri okviri.json killar rastro      the boxes to download (lon0, lat0, lon1, lat1)
 //   python3 tools/stavbe-vir-prenos.py okviri.json                    the buildings of each box -> tools/proga/raw/stavbe-vir/<id>.json (not in git)
 //   node tools/stavbe-vir.mjs killar rastro [--seznam] [--json izpis.json] [--pas 60] [--podatki <dir>] [--microsoft <file.geojsonl>]
+// A replacement's nearest wall (not its middle) stands at least ODMIK metres from the middle of the road.
 // --pas: how far from the middle of the road a replacement may stand (metres; without it, as far as the track's own buildings go).
 // Overture holds one building for one place: where it took Google's, Microsoft's of the same house is left out. The replacements on the very
 // spot come only from Microsoft's own files (GlobalMLBuildingFootprints, a GeoJSON feature on a line): --microsoft.
@@ -22,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const RAW = path.join(ROOT, 'tools', 'proga', 'raw', 'stavbe-vir');
 export const VIRI = { OpenStreetMap: 'osm', 'Microsoft ML Buildings': 'microsoft', 'Google Open Buildings': 'google' };
+
+export const ODMIK = 6;
 
 // the track's file as text: its buildings and the middle of its road (the file itself is not run)
 export function beriProgo(src) {
@@ -86,6 +90,19 @@ export function odCrte([x, z], pts) {
   for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], ux = pts[i + 1][0] - ax, uz = pts[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(ax + t * ux - x, az + t * uz - z)); }
   return d;
 }
+// how near the line comes to a building's outline (0: it runs through it)
+export function odCrteObris(ring, pts) {
+  if (vnotri(pts[0], ring)) return 0;
+  let d = Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i], q = ring[(i + 1) % ring.length]; d = Math.min(d, odCrte(p, pts));
+    for (let j = 0; j < pts.length; j++) {
+      d = Math.min(d, odCrte(pts[j], [p, q]));
+      if (j + 1 < pts.length && krat(p, q, pts[j]) * krat(p, q, pts[j + 1]) < 0 && krat(pts[j], pts[j + 1], p) * krat(pts[j], pts[j + 1], q) < 0) return 0;
+    }
+  }
+  return d;
+}
 
 // The track's frame over the map's: x' = a x + b z + c, z' = d x + e z + f. The origins in js/geo.js are fitted by the heights, some tens of
 // metres off and turned (Killar), and the older tracks used a sphere's metres: so the frame is found from the buildings themselves. Pairs of
@@ -131,27 +148,29 @@ export function doloci(bld, vrste) {
   });
 }
 
-// everything for one track; vrste: [{ vir: 'osm' | 'microsoft' | 'google', ring: [[lon, lat], ..], h }], ms: Microsoft's own file instead of Overture's part
+// everything for one track; vrste: [{ vir: 'osm' | 'microsoft' | 'google' | another source's own name, ring: [[lon, lat], ..], h }], ms: Microsoft's own file instead of Overture's part
 export function analiza({ bld, points }, geo, vrste, { pas = null, ms = null } = {}) {
   const xy = vMetre(geo), vsi = vrste.map(r => { const ring = r.ring.map(xy); return { ...r, ring, o: okvir(ring) }; }).filter(r => r.o);
   const f = poravnaj(bld, vsi); if (!f) return null;
   const v = r => { const ring = r.ring.map(f); return { ...r, ring, o: okvir(ring) }; }, R = vsi.map(v), par = doloci(bld, R);
   const izbor = k => bld.map((q, i) => i).filter(i => par[i] && par[i].vir === k);
   const osm = izbor('osm'), google = izbor('google'), microsoft = izbor('microsoft'), neznane = bld.map((q, i) => i).filter(i => !par[i]);
+  // (every building in one list: a source not known here goes by its name into druge)
+  const znani = new Set(Object.values(VIRI)), druge = bld.map((q, i) => i).filter(i => par[i] && !znani.has(par[i].vir)).map(i => ({ i, vir: par[i].vir }));
   const O = R.filter(r => r.vir === 'osm'), G = google.map(i => kot(bld[i])), brez = new Set(google), ostane = bld.filter((q, i) => !brez.has(i)).map(kot);
   // (a Microsoft building of the track where OSM has one by now: not allowed there any more)
   const dvojne = microsoft.filter(i => O.some(r => prekrivata(r.ring, par[i].r.ring)));
   const dalec = Math.max(...bld.map(q => odCrte(q, points))), meja = pas == null ? dalec : pas, nad = [];
   for (const r of ms ? ms.map(q => ({ ...q, vir: 'microsoft', ring: q.ring.map(xy) })).map(v) : R.filter(q => q.vir === 'microsoft')) {
     const o = r.o; if (!o) continue;
-    const d = odCrte([o.x, o.z], points); if (d > meja || d < 6 + o.W / 2) continue;
+    const d = odCrte([o.x, o.z], points); if (d > meja || odCrteObris(kot([o.x, o.z, o.L, o.W, o.a]), points) < ODMIK) continue;
     if (O.some(q => prekrivata(q.ring, r.ring)) || ostane.some(q => prekrivata(q, r.ring))) continue;
     let a = o.a; while (a > Math.PI / 2) a -= Math.PI; while (a <= -Math.PI / 2) a += Math.PI;
     const na = G.findIndex(q => prekrivata(q, r.ring)), pl = o.L * o.W, z = (x, k) => +x.toFixed(k);
     nad.push({ bld: [z(o.x, 1), z(o.z, 1), z(o.L, 1), z(o.W, 1), z(a, 2), r.h > 0 ? z(r.h, 1) : 0, pl < 30 ? 1 : pl > 260 ? 2 : 0], d: Math.round(d), namesto: na < 0 ? null : google[na] });
   }
   nad.sort((a, b) => a.d - b.d);
-  return { n: bld.length, osm, google, microsoft, neznane, dvojne, nadomestki: nad, pas: Math.round(meja), poravnava: { pari: f.n, zasuk: +f.zasuk.toFixed(2) } };
+  return { n: bld.length, osm, google, microsoft, druge, neznane, dvojne, nadomestki: nad, pas: Math.round(meja), poravnava: { pari: f.n, zasuk: +f.zasuk.toFixed(2) } };
 }
 
 export function izpis(id, bld, r, seznam) {
@@ -159,8 +178,10 @@ export function izpis(id, bld, r, seznam) {
     `  OSM (ostanejo): ${r.osm.length}`,
     `  Google (za izbris): ${r.google.length}`,
     `  Microsoft že v progi (z navedbo v zaslugah ostanejo): ${r.microsoft.length}${r.dvojne.length ? `, od tega ${r.dvojne.length} na mestu, kjer ima OSM zdaj svojo stavbo (ven): ${r.dvojne.join(' ')}` : ''}`,
+    `  drug vir (preveri ročno): ${r.druge.length}${r.druge.length ? ': ' + r.druge.map(q => `${q.i} (${q.vir})`).join(' ') : ''}`,
     `  brez para v današnjih podatkih (preveri ročno): ${r.neznane.length}${r.neznane.length ? ': ' + r.neznane.join(' ') : ''}`,
     `  nadomestki Microsoft brez stavbe OSM, do ${r.pas} m od osi: ${r.nadomestki.length} (natanko na mestu izbrisane: ${r.nadomestki.filter(q => q.namesto != null).length}, do 60 m od osi: ${r.nadomestki.filter(q => q.d <= 60).length})`];
+  if (r.microsoft.length || r.nadomestki.length) L.push(`  v docs/zasluge/${id}.md, če katera od Microsoftovih ostane ali pride: »Obrisi stavb tudi Microsoft ML Buildings (licenca ODbL 1.0)« in od kod (prek Overture Maps ali izvirna datoteka)`);
   if (seznam) L.push('  izbris (številka v def.bld od 0: x, z): ' + r.google.map(i => `${i}: ${bld[i][0]}, ${bld[i][1]}`).join(' | '), '  nadomestki [x, z, dolžina, širina, kot, višina, vrsta]: ' + r.nadomestki.map(q => JSON.stringify(q.bld)).join(' '));
   return L.join('\n');
 }
