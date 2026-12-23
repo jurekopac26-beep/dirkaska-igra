@@ -30,7 +30,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d8e8, sun: 0xfff0d6, sunI: 1.26, sky: 0x8fbdee, gnd: 0x5c5a44, hemiI: 0.6, tint: [1.03, 1.0, 0.96], sat: 1.1, sunOff: [-92, 80, 26], split: [[0.97, 0.99, 1.05], [1.05, 1.0, 0.94]] },   // Sa Calobra: a clear, hot summer afternoon in the Tramuntana, the sun low from the west over the sea (the grey limestone warm in it, the gullies in shade)
-    say: 'Sa Calobra',
+    say: 'Sa Calobra', rainP: 0.15,
+    cloudTh: 0.15,   // (a clear summer sky: a few thin clouds, their shadows light on the limestone; rainP: the Tramuntana's summer is dry, its rain falls in autumn and winter)
+    zivali: { a: ['goatW', 'sheep'], t: ['trough', 'signPost'], open: true },   // (the Tramuntana's feral goats on the ledges and in the macchia, sheep on the old terraces; a stone trough, the footpaths' signposts)
     id: 'sacalobra', name: 'Sa Calobra, Španija', theme: 'sacalobra', open: true, descent: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the finish line (~190 m; 95 rivals and the formula cars no longer fit)
     desc: 'Cesta proti morju v Sa Calobri na Mallorci: 5 km navzdol od »kravatnega vozla«, kjer gre cesta pod mostom pod samo sabo, po dvanajstih serpentinah med apnenčastimi stenami gorovja Tramuntana. Od 679 m mimo izvira, suhozidnih teras in skozi skalna vrata do 337 m nad dolino. Dirka s tekmeci, spust proti uri, dvoboj v prometu in beg pred policijo.',
@@ -38,13 +40,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: SACALOBRA_H.map((h, i) => [i / (SACALOBRA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
-    medals: { cs: [177, 185, 199], wet: { cs: [210, 220, 237] } },
+    medals: { cs: [177, 185, 199], wet: { cs: [210, 220, 237] }, winter: { cs: [204, 215, 231], wet: { cs: [245, 258, 277] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road to a famous cove: cars (many hired), the tourists' coaches down to the sea and back, motorbikes, hardly a truck, and the cyclists who
     // come to the island for this climb in groups all the way (def.descent: the ones going down as fast as the cars)
     traffic: { mix: [0.54, 0.1, 0.1, 0.24, 0.02], bike: 450 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICÍA', band: '#1b3f8f', text: '#f4f6f0' }, escTo: 'Mimo serpentin',   // (and the results of an escape: 'Mimo serpentin v ...')
+    // the engine's echo off the limestone walls (js/sfx.js: [from, to (m after the start line), level]): where an OpenStreetMap cliff (natural=cliff, the
+    // drop by Copernicus DEM, js/world-sacalobra.js CLIFF) with at least 5 m of drop stands within 45 m of the road; the level by its drop and how near
+    // (0.32 x min(1, drop / 25) x (1 - nearest / 50)): the knot under the Coll dels Reis, the first hairpins, the stack under Els Castellots, the rock gate
+    echo: [[20, 265, 0.27], [505, 729, 0.25], [1213, 1248, 0.09], [1308, 1393, 0.27], [2422, 2652, 0.21], [2807, 2841, 0.14], [3281, 3361, 0.13], [3965, 4040, 0.11], [4460, 4580, 0.22]],
+    fly: [[0, 'START'], [60, 'Nus de sa Corbata'], [767, 'Serpentina 1'], [1609, 'Serpentina 5'], [2739, 'Serpentina 8'], [4505, 'Skalna vrata'], [-1, 'CILJ']],   // (the fly-over's stops: metres after the start line, the label)
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Nus de sa Corbata", "d": 30.0, "say": ["Over the bridge at the Nus de sa Corbata, then round the loop and under it!", "The famous knot! Over the bridge, round the loop, and down under the bridge you just crossed!"]},

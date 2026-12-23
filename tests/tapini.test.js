@@ -23,6 +23,9 @@ check('track: "Tapini, Papua Nova Gvineja" (English "Tapini, Papua New Guinea"),
 // 3. the scenery data
 check('scenery: terrain and land cover round the road', !!def.dem && !!def.lc, '');
 
+// no fall off the edge: the drawn ground at the right edge is level with the road (tests/browser/world.test.mjs compares any def.drops with it)
+check('track: no fall off the edge anywhere (no def.drops, no drop point: the ground past the edge is level with the road)', !def.drops && T.dropAt === null, `drops ${JSON.stringify(def.drops)}, dropAt ${T.dropAt}`);
+
 // 4. a whole run on the autopilot: the player alone to the finish
 {
   const orig = Math.random; Math.random = seeded(3);
