@@ -39,6 +39,9 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravki `main` in vožnje | partyslo | `popravek*/…` | #1786, #2072, #2100, #2107, #2114 | Ready 0, osnutkov 5 (22. 12.). |
 | Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2115, #2116, #2117, #2118, #2119, #2120, #2121, #2122, #2124, #2129, #2132, #2133, #2135, #2136, #2138 | Ready 0, osnutkov 15 (22. 12.). |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2123, #2125, #2126, #2127, #2128, #2130, #2131, #2137 | Ready 0, osnutkov 8 (22. 12.). |
+| Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
+| Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
+| Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Garaža: manj klicev risanja pri odprtem motorju | jure.kopac26 | `garaza/klici-risanja` | #2088 | Osnutek 22. 12.; #1766 je na `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1095, #1330, #1365, #1504, #1544 | Ready 2, osnutkov 3 (22. 12.). |
 | Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1595, #1596 | Ready 0, osnutkov 2 (22. 12.). |
@@ -110,18 +113,18 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 - **Osnutek do vrste**: »Ready for review« samo prva dva; ostali osnutki; označen PR zunaj prvih dveh vrne v osnutek koordinacija.
 - **Prevzem dela ob koncu porabe**: predaja v opisu PR, vpis na konec vrste s pripisom »prevzame račun N«, ustavitev; PR pripelje seja Združevanje računa N; večje kode samo ob dovolj porabe.
 
-## Zaloga (UKAZ 1.45, stanje 22. 12.; odprti PR po oznaki `v-delu:<račun>`)
+## Zaloga (UKAZ 1.45, stanje 23. 12.; odprti PR po oznaki `v-delu:<račun>`)
 Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega računa ne jemlji. Natančen seznam: `gh api 'repos/jurekopac26-beep/dirkaska-igra/issues?labels=v-delu:<račun>&state=open'`.
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
 | biketraveler | 66 | 30 | 36 |
-| jure.kopac26 | 31 | 9 | 22 |
+| jure.kopac26 | 32 | 10 | 22 |
 | partyslo | 77 | 8 | 69 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 42 | 2 | 40 |
+| — (brez oznake) | 42 | 1 | 41 |
 
-Skupaj 219 odprtih (50 Ready, 169 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 220 odprtih (50 Ready, 170 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
