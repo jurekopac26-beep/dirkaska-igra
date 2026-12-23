@@ -92,9 +92,23 @@ Popis po odsekih 200 m, levo in desno do 60 m (issue #1627, komentar 7974529423)
 - **Krak pri 2592 m** (pregled #2098): konec se zdaj priključi glavni ulici (prej je zadnjih 6 m zbledelo v zelen klin), zaplate trave z bankine pa ne štrlijo več skozi asfalt ustij stranskih cest (`js/world-chase-bt30.js`).
 
 Najdeno, a nespremenjeno:
-- **Obala** je na večini od 23 merjenih mest med 2670 in 3330 m v igri bliže cesti kot v OpenStreetMap (2700 m: 68 namesto 121 m; 3270 m: 24 namesto 90 m), pri 2880–2910, 3150 in 3210 m pa 7–13 m dlje. Popravek pomeni spremembo terena (`dem`), zato čaka odločitev.
+- **Obala** je na večini od 23 merjenih mest med 2670 in 3330 m v igri bliže cesti kot v OpenStreetMap (2700 m: 68 namesto 121 m; 3270 m: 24 namesto 90 m), pri 2880–2910, 3150 in 3210 m pa 7–13 m dlje. Popravek pomeni spremembo terena (`dem`), zato čaka odločitev (slika in možnosti: »Druga faza 23. 12. 2026«).
 - Sredinska črta 0–2628 m: OpenStreetMap jo potrjuje šele od 2628 m, prej podatka ni. Gledalci pri 2650 m desno, oglate krpe trave, velike stavbe brez oken in višine gozdnega pobočja: brez vira ali domneva.
 
 Ocena 1–5 (lastna, brez neodvisnega pregleda): cesta 4, obcestje 4 (prej 3), stavbe 4, rastje 4 (prej 3), teren 3 (obala, zgoraj).
+
+### Druga faza 23. 12. 2026
+
+Po #2129. Cela proga prevožena s kamero za avtom (posnetek na 100 m) in primerjana z OpenStreetMap (stavbe do 60 m, ustja cest, vode) in Copernicus DEM. Samo videz (`js/world-realizem15-savusavu.js`); potek, višine, širina, meja vožnje in teren so isti.
+
+- **Potok pri 3117 m** je v OpenStreetMap (desno pot 401620127, levo 1087123980, prepust pod cesto 1087123981) in v `def.streams`, narisan pa ni bil. Zdaj teče po obeh straneh ceste; ob njem ni dreves, grmov in kamnov. Širina vode 1,1–1,5 m je predpostavka, OpenStreetMap je nima. Slika: [3100 m](../slike/popis-2312/savusavu-3100m-pred-po.webp).
+- **Senca ob vznožju sten** je bila obrnjena: temni rob je ležal stran od hiše kot temna krpa v travi (najbolj vidno desno pri 1700 m). Zdaj je temna ob steni in proti travi zbledi. Popravek velja samo za to progo; skupna koda (`aoTex` v `js/world.js`) ima isto napako na drugih progah, razen na Kågerödu. Slika: [1700 m](../slike/popis-2312/savusavu-1700m-pred-po.webp).
+- **Zmogljivost** (telefon): 178 klicev in 523 tisoč oglišč na sliko, v meji.
+
+Vprašanje za uporabnika, `savusavu-obala` (slika: [zemljevid A/B](../slike/popis-2312/savusavu-obala-A-B.webp)): kje naj bo obala levo med 2670 in 3330 m?
+- **A**: ostane, kot je. Morje je na večini mest 20–85 m bliže cesti kot na karti, vožnja in teren sta ista.
+- **B**: obala po OpenStreetMap. Treba je spremeniti teren (`dem`) levo od ceste, zato tudi golden; mangrove (`SHORE`) je treba nato znova preveriti.
+
+Ni potrjeno, zato nespremenjeno: svetel pas v senci hiše pri 500 m levo (vzrok ni ugotovljen).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
