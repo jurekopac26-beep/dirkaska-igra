@@ -3,7 +3,7 @@
 //   meje:    fingerprints (FNV-1a) of the track's line and heights, widths and kerbs, the bounds the car stops at (T.bl, T.br), the
 //            gravel and surface, the racing line, and the player's car's numbers: the same before and after = the driving is the same
 //   drevesa: every palm and tree drawn (x, z, crown radius, height), read from the drawn instances
-//   node tools/isalo/meri.mjs [--root <folder>] [--out <file.json>]         then: python3 -I tools/isalo/krosnje.py <file.json>
+//   node tools/isalo/meri.mjs [--root <folder>] [--out <file.json>]         then: python3 -I tools/isalo/primerjaj.py <file.json>
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, REPO } from '../../tests/browser/lib.mjs';
