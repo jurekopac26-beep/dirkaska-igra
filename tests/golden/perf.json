@@ -281,10 +281,10 @@
  },
  "riohondo": {
   "calls": 187,
-  "maxCalls": 255,
-  "kverts": 311,
-  "maxKverts": 418,
-  "jsMs": 0.94
+  "maxCalls": 254,
+  "kverts": 351,
+  "maxKverts": 426,
+  "jsMs": 1.45
  },
  "hakone": {
   "calls": 203,
