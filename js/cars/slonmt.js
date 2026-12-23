@@ -65,15 +65,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.33, 0.53], x: [[2.0, 2.44], [1.06, 1.27], [-0.53, 0.28], [-2.28, -1.62]], dy: 0.8 },
       nalepke: { side: [[-0.6, 0.16], [0.22, 0.98], [-0.64, -0.46]], y: [1.4, 1.7], hood: { x: [1.15, 2.3], z: [0.36, 0.86] }, roof: { x: [-0.5, 0.25] } },
-      soncni_pas: { x: [0.33, 0.46], lift: 0.006 },
+      soncni_pas: { x: [0.33, 0.45], lift: 0.004 },
       zamasek: { x: -0.86, y: 1.9, z: 1.155, r: 0.05 },
       celjusti: { r: [0.15, 0.28], a: [70, 125] },
-      // (js/deli/skriti.js) the filter beside the carburettor in place of the round one; the battery on its stock tray (left); the
-      // turbo before the left shock tower; the control box on the bulkhead; the springs, the dampers, the bars at the wheels
-      filter_zraka: { x: 1.3, y: 1.955, z: 0.55 },
+      // (js/deli/skriti.js) the filter on the right inner wing in place of the round one; the battery on its stock tray (left); the
+      // turbo on the radiator's back, left of the fan; the control box on the bulkhead; the springs, the dampers, the bars at the wheels
+      filter_zraka: { x: 1.52, y: 1.862, z: 0.78 },
       akumulator: { x: 1.6, y: 1.89, z: -0.87 },
-      turbo: { x: 2.17, y: 1.88, z: -0.6 },
-      cip: { x: 1.1, y: 1.87, z: 0.3 },
+      turbo: { x: 2.27, y: 1.8, z: -0.45, ic: [2.305, 1.68, -0.45] },
+      cip: { x: 1.085, y: 1.87, z: 0.3 },
       vzmeti: { in: 0.55, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.55, top: 1.75 }, stabilizatorji: { in: 0.52, floor: 1.08 }, dim_gum: {},
     },
     // the look (KIT API v1; look units = metres): one loft from the boot's face to the nose (the boot deck, the fastback's rear window,
