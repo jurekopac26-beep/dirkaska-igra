@@ -51,14 +51,16 @@
             dq(g, L(t0, 0.9), L(t1, 0.9), L(t1, 0.98), L(t0, 0.98), k % 2 ? WHITE : RED, [p.ox, p.oz]); } }
         a = p; }
     };
+    // (to K.zidDo metres past the start a concrete wall 0.3 m thick stands on the barrier's line, js/world-rastro.js: the cones and the barricades go behind it)
+    const zid = (s) => (K.zidDo != null && s <= sStart + K.zidDo ? 0.42 : 0);
     const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (ok(p, 0.25)) trafficCone(p); } };
+    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex + zid(sa + k * step)); if (ok(p, 0.25)) trafficCone(p); } };
     const barricade = (p) => {   // a sawhorse barricade: a 1.6 m board in orange and white stripes on two A-legs
       if (!ok(p, 0.3)) return; const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 0.8) - 0.03;
       for (const d of [-0.68, 0.68]) for (const e of [-0.22, 0.22]) box(g, p.x + c * d - s * e, y, p.z + s * d + c * e, 0.05, 0.98 + p.y - y, 0.05, p.rot, WHITE, null, true);
       for (let k = 0; k < 4; k++) { const d = -0.6 + k * 0.4; box(g, p.x + c * d, p.y + 0.72, p.z + s * d, 0.4, 0.24, 0.04, p.rot, k % 2 ? WHITE : ORANGE, null, true); }
     };
-    const closure = (s0, step) => { for (const side of [-1, 1]) for (let k = 0; k < 3; k++) barricade(pt(s0 + k * step * 2.2, side, 0.45)); conesRow(s0 - step * 4, 4, 1, 0.35, step * 2.5); conesRow(s0 - step * 4, 4, -1, 0.35, step * 2.5); };
+    const closure = (s0, step) => { for (const side of [-1, 1]) for (let k = 0; k < 3; k++) barricade(pt(s0 + k * step * 2.2, side, 0.45 + zid(s0 + k * step * 2.2))); conesRow(s0 - step * 4, 4, 1, 0.35, step * 2.5); conesRow(s0 - step * 4, 4, -1, 0.35, step * 2.5); };
     const canopy = (p) => {   // a plain white canopy, 3 m x 3 m on four legs
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);

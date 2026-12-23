@@ -233,7 +233,7 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     // the concrete road (OSM surface=concrete to 2898 m past the start, asphalt beyond; the user's choice rastro-beton 2, 23. 12. 2026: an even grey
     // concrete, no joints and no marks): its own material with a fine grain, so World.cesta's asphalt wear leaves it alone. The shade is assumed.
-    // The shared tyre marks would lay dark rubber on it, and they have no zone: none on this road (out.ownMarks; the asphalt above goes without too),
+    // The shared tyre marks would lay dark rubber on it, and they have no zone: none on this road (out.ownMarks; the asphalt above goes without too; the rubber along the driven line stays, docs/zgumirana-linija.md),
     // and the shared patches and tar bands nearly none (roadWear in js/tracks/rastro.js).
     const cTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), R = rng(2898);
       for (let o = 0; o < im.data.length; o += 4) { const v = 236 + Math.floor(R() * 19); im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
@@ -247,12 +247,15 @@
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
-      if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
+      if (gAt(bar + 0.45) < -2.6) { const r = [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; r.ret = 1; return r; }   // (a retaining wall: its top flush with the verge; .ret: the roadside wall stands on its coping)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske): measured here,
     // drawn with the road's chunks and the scenery below. The model, the barrier's line and the cars know nothing of them
     const vergeAt = (i, side, d) => { const pr = vp[side > 0 ? 1 : 0][i]; for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
+    // (the verge as it is drawn between the samples i and i + 1, a share t along, d from the centre line: the profiles' points joined one to one)
+    const vergeF = (si, i, t, d) => { const A = vp[si][i], B = vp[si][Math.min(N - 1, i + 1)]; let o0 = lerp(A[0][0], B[0][0], t), y0 = lerp(A[0][1], B[0][1], t);
+      for (let k = 1; k < A.length; k++) { const o1 = lerp(A[k][0], B[k][0], t), y1 = lerp(A[k][1], B[k][1], t); if (d <= o1) return lerp(y0, y1, clamp((d - o0) / (o1 - o0 || 1), 0, 1)); o0 = o1; y0 = y1; } return y0; };
     const edgeTone = (i) => { let sd = 1; for (const u of SC.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const d = sd * w - T.rl[i]; return 0.8 - 0.13 * Math.exp(-d * d / 5.5); };   // (the asphalt's tone at its edge on the mouth's side: shade below)
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava: 'Brazilija' }) : null;
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
@@ -420,7 +423,8 @@
 
     /* ---- to 2568 m past the start a concrete wall 1 m high on the barrier's line on both sides (OSM barrier=wall, concrete, height 1; the user's
        choice rastro-zid 1, 23. 12. 2026: the wall in place of the W-beam and the marker posts, on the line the cars hit already, so the collision
-       stays where it was; open across a side road's mouth); beyond it guardrails where the ground falls away and round the outside of the bends
+       stays where it was; open across a side road's mouth; its foot follows the verge down, so it stands in the ground wherever the verge falls to the
+       ditch, on a retaining wall's coping it is thinner, an end has a face, and it runs into the bridge's parapet and into the W-beam); beyond it guardrails where the ground falls away and round the outside of the bends
        (on the bridge a concrete parapet), a marker post every ~50 m where there is neither (knockable where it fits: rrProps) ---- */
     let nRail = 0;
     {
@@ -430,6 +434,7 @@
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iWall = T.idx(sStart + 2568), wl = [new Uint8Array(N), new Uint8Array(N)];   // (the wall's samples, [left, right])
+      const zidF = [new Float32Array(N), new Float32Array(N)], zidO = [new Float32Array(N), new Float32Array(N)];   // (the wall's foot from the road's height and how far its outer face stands past Q's line, [left, right])
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
@@ -439,7 +444,14 @@
         if (open) for (let i = 0; i < N; i++) if (open[i] & 1) nd[i] = 0;
         const wz = wl[side > 0 ? 1 : 0]; for (let i = 0; i <= iWall; i++) if (!onBr[i] && !(open && open[i] & 1)) { wz[i] = 1; nd[i] = 0; }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
-        nRail += nd.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < N - 1; i++) if (wz[i] && !wz[i + 1] && !onBr[i + 1]) for (let k = i + 1; k <= i + 3 && k < N; k++) if (nd[k]) { for (let m = i + 1; m < k; m++) if (!(open && open[m] & 1)) nd[m] = 1; break; }   // (the W-beam begins at the wall's end: no gap of a sample or two between them)
+        // the wall's foot: 0.12 m under the lowest verge beneath its two faces, measured along each piece as it is drawn (never above the old 0.35 m below the road)
+        const si = side > 0 ? 1 : 0, zf = zidF[si].fill(-0.35), zo = zidO[si];
+        const str = (k) => k >= 0 && k + 2 < N && wz[k] && wz[k + 1] && wz[k + 2] && Math.abs(Math.sin(T.hd[k + 2] - T.hd[k])) < 0.05;   // (two samples a piece where the road runs straight)
+        for (let i = 0; i < N; i++) zo[i] = vp[si][i].ret ? 0.16 : 0.25;
+        for (let i = 0; i < N - 1; i++) { if (!(wz[i] && wz[i + 1]) || (i % 2 && str(i - 1))) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1, n = (j - i) * 8; let m = -0.23;
+          for (let q = 0; q <= n; q++) { const u = q / n, f = i + u * (j - i), k = Math.min(j - 1, Math.floor(f)), t = f - k, b = lerp(bar[i], bar[j], u); m = Math.min(m, vergeF(si, k, t, b + 0.07), vergeF(si, k, t, b + 0.12 + lerp(zo[i], zo[j], u))); }
+          zf[i] = Math.min(zf[i], m - 0.12); zf[j] = Math.min(zf[j], m - 0.12); }
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]), both = (a) => a[i] && a[i + 1];
@@ -447,10 +459,17 @@
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
           } else if (wz[i] && wz[i + 1]) {   // the roadside wall: 1 m high, 0.3 m thick, its foot in the verge (two samples a piece where the road runs straight)
-            const str = (k) => k >= 0 && k + 2 < N && wz[k] && wz[k + 1] && wz[k + 2] && Math.abs(Math.sin(T.hd[k + 2] - T.hd[k])) < 0.05; if (i % 2 && str(i - 1)) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1;
-            const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), a = Q(i, -0.35, -0.05), b = Q(j, -0.35, -0.05), c = Q(j, 1.0, -0.05), d = Q(i, 1.0, -0.05), a2 = Q(i, -0.35, 0.25), b2 = Q(j, -0.35, 0.25), c2 = Q(j, 1.0, 0.25), d2 = Q(i, 1.0, 0.25), inn = Q(i, 0.4, 0.1);
+            if (i % 2 && str(i - 1)) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1;
+            const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), a = Q(i, zf[i], -0.05), b = Q(j, zf[j], -0.05), c = Q(j, 1.0, -0.05), d = Q(i, 1.0, -0.05), a2 = Q(i, zf[i], zo[i]), b2 = Q(j, zf[j], zo[j]), c2 = Q(j, 1.0, zo[j]), d2 = Q(i, 1.0, zo[i]), inn = Q(i, 0.4, 0.1);
             g.quadO(a, b, c, d, [0.7 * q, 0.69 * q, 0.66 * q], inn); g.quadO(a2, b2, c2, d2, [0.6 * q, 0.59 * q, 0.56 * q], inn); g.quadO(d, c, c2, d2, [0.78 * q, 0.77 * q, 0.73 * q], inn);
-          } else if (wz[i]) {   // (the wall's end: nothing more, no marker post)
+            if (i === 0) g.quadO(a, a2, d2, d, [0.66 * q, 0.65 * q, 0.62 * q], Q(1, 0.4, 0.1));   // (its face at the road's very beginning)
+          } else if ((wz[i] && onBr[i + 1]) || (onBr[i] && wz[i + 1])) {   // the wall runs into the bridge's parapet: one piece from the one's section to the other's
+            const k = wz[i] ? i : i + 1, F = zf[k], E = (m) => (m === k ? zo[k] : 0.4), H = (m) => (m === k ? 1.0 : 0.95), j = i + 1;
+            const a = Q(i, F, -0.05), b = Q(j, F, -0.05), c = Q(j, H(j), -0.05), d = Q(i, H(i), -0.05), a2 = Q(i, F, E(i)), b2 = Q(j, F, E(j)), c2 = Q(j, H(j), E(j)), d2 = Q(i, H(i), E(i)), inn = Q(i, 0.4, 0.1);
+            g.quadO(a, b, c, d, [0.69, 0.68, 0.65], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.77, 0.75, 0.71], inn);
+          } else if (wz[i]) {   // the wall's end: its end face, and the W-beam out of it where one follows (its first post past the wall)
+            g.quadO(Q(i, zf[i], -0.05), Q(i, zf[i], zo[i]), Q(i, 1.0, zo[i]), Q(i, 1.0, -0.05), [0.66, 0.65, 0.62], Q(i - 1, 0.4, 0.1));
+            if (nd[i + 1]) { const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8); g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); }
           } else if (nd[i] && nd[i + 1]) {   // W-beam: a front and a back face, a post every 4 m
             const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
             g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
@@ -458,7 +477,7 @@
           } else if (!nd[i] && !onBr[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !(open && open[i] & 1)) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => (onBr[i] || wl[side > 0 ? 1 : 0][i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1); out.zidDo = 2568;   // (Render: what stands on the barrier line at sample i: 1 the bridge's concrete parapet, 0 the W-beam, -1 nothing)
+      out.barKind = (i, side) => (onBr[i] || wl[side > 0 ? 1 : 0][i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1); out.zidDo = 2568;   // (Render: what stands on the barrier line at sample i: 1 concrete, the bridge's parapet or the roadside wall, 0 the W-beam, -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       const kp = rrProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
@@ -541,7 +560,7 @@
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'RR group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
-    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
+    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir, zidDo: 2568 }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
 
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
