@@ -153,16 +153,16 @@
  },
  "world": {
   "santoantao": {
-   "meshes": 2119,
-   "verts": 2538807,
-   "instances": 17851,
+   "meshes": 2044,
+   "verts": 2526191,
+   "instances": 12644,
    "props": 80,
    "crowd": 91,
-   "world": "94cbfdb7",
+   "world": "b098714",
    "propsHash": "5a2abb45",
    "floor": "fa877770/10864",
    "groups": {
-    "-:MeshLambertMaterial": "615e891d",
+    "-:MeshLambertMaterial": "1757264d",
     "-:MeshBasicMaterial": "f34f6dbd",
     "irFar:MeshLambertMaterial": "4d4851e1",
     "crowd:MeshLambertMaterial": "7bdbe844",

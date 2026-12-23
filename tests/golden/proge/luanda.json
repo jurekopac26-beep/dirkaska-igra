@@ -153,25 +153,25 @@
  },
  "world": {
   "luanda": {
-   "meshes": 557,
-   "verts": 1073821,
-   "instances": 1008,
+   "meshes": 555,
+   "verts": 888496,
+   "instances": 885,
    "props": 0,
-   "crowd": 162,
-   "world": "5adc61a1",
+   "crowd": 138,
+   "world": "5d19a605",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "ed2df3ff",
+    "-:MeshLambertMaterial": "9ed7ecfa",
     "-:MeshPhongMaterial": "7895dbf",
-    "rob:MeshLambertMaterial": "2fefef3a",
-    "crowd:MeshLambertMaterial": "1cc332cd",
-    "flags:MeshLambertMaterial": "61251b20",
-    "ao:MeshBasicMaterial": "c1b2bcbf",
+    "rob:MeshLambertMaterial": "84026eb2",
+    "crowd:MeshLambertMaterial": "75e0143c",
+    "flags:MeshLambertMaterial": "31277791",
+    "ao:MeshBasicMaterial": "3fb779dd",
     "tyremarks:MeshBasicMaterial": "1dc307f5",
     "roadwear:MeshLambertMaterial": "4331d1e0",
-    "life:MeshLambertMaterial": "6159a7ee",
-    "life:MeshBasicMaterial": "87d120f5"
+    "life:MeshLambertMaterial": "afbe1209",
+    "life:MeshBasicMaterial": "839e2035"
    }
   }
  }

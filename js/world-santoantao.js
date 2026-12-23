@@ -37,6 +37,22 @@
       const t = clamp(((x - ax) * ux + (z - az) * uz) / ll, 0, 1), dx = x - ax - ux * t, dz = z - az - uz * t, d = dx * dx + dz * dz; if (d < best) best = d; }
     return Math.sqrt(best);
   }
+  let RK = null;   // the map's bare rock (def.rocks), filled in at each build on RKC m cells: { x0, z0, nx, nz, a: 1 inside an outline }
+  const RKC = 8;
+  function saRocks(def, bx0, bz0, bx1, bz1) {   // the outlines filled row by row (even-odd), clipped to the corridor's box
+    const nx = Math.ceil((bx1 - bx0) / RKC) + 1, nz = Math.ceil((bz1 - bz0) / RKC) + 1, a = new Uint8Array(nx * nz);
+    for (const p of def.rocks || []) for (let j = 0; j < nz; j++) {
+      const z = bz0 + j * RKC, xs = [];
+      for (let k = 0, q = p.length - 2; k < p.length; q = k, k += 2) if ((p[k + 1] > z) !== (p[q + 1] > z)) xs.push((p[q] - p[k]) * (z - p[k + 1]) / (p[q + 1] - p[k + 1]) + p[k]);
+      xs.sort((u, v) => u - v);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - bx0) / RKC)), e = Math.min(nx - 1, Math.floor((xs[k + 1] - bx0) / RKC)); i <= e; i++) a[j * nx + i] = 1;
+    }
+    return { x0: bx0, z0: bz0, nx, nz, a };
+  }
+  function rockF(x, z) {   // 0..1: how far (x, z) lies on the map's bare rock (softened over one cell at the outline)
+    if (!RK) return 0; const gx = (x - RK.x0) / RKC, gz = (z - RK.z0) / RKC, i = Math.floor(gx), j = Math.floor(gz); if (i < 0 || j < 0 || i >= RK.nx - 1 || j >= RK.nz - 1) return 0;
+    const u = gx - i, v = gz - j, k = j * RK.nx + i, a = RK.a; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + RK.nx] * (1 - u) + a[k + RK.nx + 1] * u) * v;
+  }
   function saCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the grass of the slopes (lc 0) olive green with patches of straw and of the
     // red-brown soil, the shrubs (lc 2) and the trees (lc 1) darker, the terraced fields (lc 6) fresh green in bands along the contours with their
     // walls between, the yards (lc 3) grey, the bare ground (lc 4) dark; on the steep faces the basalt's dark grey and the tuff's reddish bands, the
@@ -54,7 +70,8 @@
     const bu = vrLCf(x, z, 3) * 0.6; R = lerp(R, 0.6, bu); G = lerp(G, 0.57, bu); B = lerp(B, 0.52, bu);
     const ba = vrLCf(x, z, 4) * 0.8; R = lerp(R, 0.37, ba); G = lerp(G, 0.34, ba); B = lerp(B, 0.31, ba);
     R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
-    const st = sstep(0.7, 0.42, ny) * (1 - 0.6 * fd);
+    const st = Math.max(sstep(0.7, 0.42, ny), rockF(x, z) * lerp(0.3, 0.92, sstep(0.36, 0.6, s5 * 0.65 + f * 0.35 + (1 - ny) * 0.5))) * (1 - 0.6 * fd);   // (the steep faces; the map's bare rock on
+    // gentler ground too, in patches with the grass between)
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 5.5 + P.c2(x * 0.4, z * 0.4) * 6), tuff = sstep(0.6, 0.9, band) * sstep(0.4, 0.7, P.c3(x, z)), k = 0.88 + 0.14 * band;
       const ledge = sstep(0.5, 0.75, s5) * 0.4 * sstep(0.3, 0.5, ny);
       const rr = lerp(lerp(0.34, 0.53, tuff) * k, R, ledge), rg = lerp(lerp(0.33, 0.37, tuff) * k, G, ledge), rb = lerp(lerp(0.31, 0.28, tuff) * k, B, ledge);
@@ -78,7 +95,7 @@
       let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = saCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
-      uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
+      uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = Math.max(sstep(0.78, 0.5, ny), rockF(x, z) * 0.5);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
       const nb = (a, b) => (a >= 0 && b >= 0 && a < G.ntx && b < G.ntz ? caTileOn(a, b) : 0);
@@ -273,6 +290,7 @@
           for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const kk = a * 65536 + b; let L = H.get(kk); if (!L) H.set(kk, L = []); L.push(k); } }
         xs.push(NaN); zs.push(NaN); }   // (a gap between two paths: the segment across it is never hashed)
       if (xs.length) PA = { x: Float32Array.from(xs), z: Float32Array.from(zs), H }; }
+    RK = def.rocks && def.rocks.length ? saRocks(def, P.bx0 - 170, P.bz0 - 170, P.bx1 + 170, P.bz1 + 170) : null;
     // the level plots: the viewpoints (def.views: on the saddle, on the road itself in the map, so each one a terrace beside it, the first on the side
     // the ground falls the more, the next on the other), the cars' park past the finish
     const views = [];
@@ -416,7 +434,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
-    const carCols = [[0.9, 0.9, 0.88], [0.72, 0.12, 0.1], [0.62, 0.6, 0.56], [0.16, 0.16, 0.18], [0.82, 0.76, 0.62], [0.24, 0.36, 0.5], [0.95, 0.95, 0.94]];
+    const carCols = [[0.9, 0.9, 0.88], [0.72, 0.12, 0.1], [0.62, 0.6, 0.56], [0.45, 0.47, 0.5], [0.82, 0.76, 0.62], [0.24, 0.36, 0.5], [0.95, 0.95, 0.94]];
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
@@ -582,7 +600,7 @@
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = vrDist(x, z); if (hd > LOD.radius(260)) continue;
           const c = vrLC(x, z), p = c === 1 ? 0.35 : c === 2 ? 0.3 : c === 0 ? 0.07 : c === 6 ? 0.035 : c === 3 ? 0.05 : 0.006;
-          if (r1 > p) continue;
+          if (r1 > p || (c !== 1 && r1 > p * (1 - 0.7 * rockF(x, z)))) continue;   // (on the map's bare rock only what grows in its ledges)
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || pathD(x, z) < 1.2) continue;
           const sl = caSlope(x, z); if (sl > 1.25 || (sl > 0.7 && r2 < (sl - 0.7) / 0.55)) continue;
