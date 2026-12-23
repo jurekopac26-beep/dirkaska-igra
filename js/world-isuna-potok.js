@@ -80,9 +80,10 @@
       if (ctx.CR && typeof ctx.CR.avoid === 'function' && k % 2 === 0) ctx.CR.avoid(x, z, BED + 0.4);
       // stones along the water, off the verge one can drive on
       const nr = vrNear(x, z), i = nr.i, far = i < 0 || Math.abs(nr.lat) > (nr.lat > 0 ? T.br[i] : T.bl[i]) + 0.8;
-      if (far && aL > 0.9 && hash(k, 91) > 0.35) {
-        const sd = hash(k, 92) > 0.5 ? 1 : -1, o = sd * (HW + 0.15 + 0.7 * hash(k, 93)), r = 0.16 + 0.26 * hash(k, 94), sx = x + f.nx * o, sz = z + f.nz * o;
-        if (!cut(sx, sz)) { stone(ctx.scen.get(sx, sz), sx, surf(sx, sz), sz, r, k); st.stones++; }
+      if (far && aL > 0.9) for (const [sd, q] of [[1, 0], [-1, 0], [1, 300], [-1, 300]]) {   // (both banks lined with stones, so the bank reads from the road: popis #2098, najdba 16; what the real bank is made of is not known)
+        const e = k + q + (sd > 0 ? 0 : 150); if (hash(e, 91) < (q ? 0.5 : 0.12)) continue;
+        const o = sd * (q ? BED - 0.1 + 0.6 * hash(e, 93) : HW + 0.1 + 0.4 * hash(e, 93)), r = (q ? 0.14 : 0.2) + 0.3 * hash(e, 94), sx = x + f.nx * o, sz = z + f.nz * o;
+        if (!cut(sx, sz)) { stone(ctx.scen.get(sx, sz), sx, surf(sx, sz), sz, r, e); st.stones++; }
       }
     }
     for (let k = 1; k < n; k++) {

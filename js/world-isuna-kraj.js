@@ -2,8 +2,8 @@
    WORLD — Isuna, Bhutan: the place itself (dodelava O-28-11, 28. 11. 2026), laid over the gore world js/world-isuna.js builds and the
    roadside js/world-isuna-obcestje.js adds. This track's own builder, not a shared template.
    -----------------------------------------------------------------------------------------------------------------------------------
-   How: World.ext.isuna is wrapped (as js/world-isuna-obcestje.js does); while it runs, World.gore.build gets this file's ownBld (every
-   house of def.bld is drawn here, gore keeps its collision block), keepOut (no trees on the terraces, the temple's plot) and extra.
+   How: World.ext.isuna is wrapped (as js/world-isuna-obcestje.js does); while it runs, World.gore.build gets this file's ownHouse
+   (every house of def.bld is drawn here, gore keeps its collision block), keepOut (no trees on the terraces, the temple's plot) and extra.
    Drawn:
      the footbridge beside the chain bridge (OSM w452848827, bridge=yes; about 44 m): a cable suspension footbridge, its form assumed (steel
      portals, sagging main cables, a plank deck 1.2 m wide, handrails), lungta along its cables;
@@ -19,9 +19,9 @@
      prayer flags (not in OSM: placed by the custom at sacred places, an approximation): strings of five-coloured flags (lungta: blue,
      white, red, green, yellow) and tall upright banners on poles (darchor, waving: js/world-zastave.js) by the bridge's car park and along the road there, below
      the temple (white ones, manidar), by the chorten and the lhakhang;
-     terraced fields where ESA WorldCover 2021 (10 m, CC BY 4.0) has cropland (class 40), sampled to strips about 8 m × 18 m: each strip
-     cut into level fields stepping down the slope (harvested rice and wheat stubble, ploughed earth, some green), earth and stone risers.
-   Not changed: driving, physics, def.sideRoads, def.hills, js/world-isuna.js, js/world-isuna-obcestje.js, js/world-gore.js.
+     terraced fields where ESA WorldCover 2021 (10 m, CC BY 4.0) has cropland (class 40), sampled to strips about 8 m × 18 m: on
+     a slope level strips along the contours with low grassy banks, on flat ground plots (harvested rice and wheat stubble, ploughed earth, some green).
+   Not changed: driving, physics, def.sideRoads, def.hills, js/world-isuna.js, js/world-isuna-obcestje.js.
    Data: © OpenStreetMap contributors, ODbL 1.0; ESA WorldCover 2021 (CC BY 4.0) (README.md, »Zasluge«)
    =================================================================================================================================== */
 (function () {
@@ -44,11 +44,11 @@
   const KEMAR = [0.62, 0.24, 0.12], GOLD = [0.86, 0.66, 0.22], LOFT = [0.18, 0.14, 0.11];
   const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.3, 0.44, 0.32], [0.55, 0.2, 0.16], [0.4, 0.46, 0.54]];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
-  const FIELDS = [[0.42, 0.52, 0.24], [0.48, 0.57, 0.27], [0.38, 0.47, 0.22], [0.55, 0.52, 0.3], [0.5, 0.45, 0.29]], RISER = [0.4, 0.36, 0.3];
+  const FIELDS = [[0.42, 0.52, 0.24], [0.48, 0.57, 0.27], [0.38, 0.47, 0.22], [0.55, 0.52, 0.3], [0.5, 0.45, 0.29]], GRIT = 0.85;   // (GRIT: the terrain's grit map darkens its vertex colours by about this)
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0 };
+  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0, mouths: 0 };
 
   // the footprint's lowest and highest ground
   const lowHigh = (x, z, L, W, ang) => { const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -77,8 +77,9 @@
     const { x, z, ang } = b, L = b.L, W = b.W, A = L * W, [lo, hi] = lowHigh(x, z, L, W, ang);
     const r = (k) => hash(i * 7.3 + k, x * 0.01 + z * 0.013);
     const fl = b.hgt ? clamp(Math.round(b.hgt / 2.9), 1, 3) : A < 45 ? 1 : A < 110 ? 2 : r(1) < 0.35 ? 3 : 2;
-    const wall = tint(WHITE, 0.93 + 0.1 * r(2)), base = hi + 0.45, FH = 2.75;
-    box(g, x, lo - 0.3, z, L + 0.3, base - lo + 0.3, W + 0.3, ang, tint(STONE, 0.9 + 0.2 * r(3)), null, true);
+    const wall = tint(WHITE, 0.93 + 0.1 * r(2)), FH = 2.75, base = Math.min(hi + 0.45, Math.max(lo + 1.0, hi - 1.5)), foot = Math.min(base, lo + 1.0);   // (on a slope the house is dug in uphill; the stone foot at most ~1 m, a whitewashed lower storey above it: popis #2098, najdba 9)
+    box(g, x, lo - 0.3, z, L + 0.3, foot - lo + 0.3, W + 0.3, ang, tint(STONE, 0.9 + 0.2 * r(3)), null, true);
+    if (base > foot) box(g, x, foot, z, L, base - foot, W, ang, tint(wall, 0.97), null, true);
     box(g, x, base, z, L, FH, W, ang, wall, null, true);
     let top = base + FH, Lu = L, Wu = W;
     if (fl > 1) { Lu = L + 0.4; Wu = W + 0.4; box(g, x, top, z, Lu, FH * (fl - 1), Wu, ang, tint(wall, 0.98), null, true); top += FH * (fl - 1); }
@@ -92,6 +93,7 @@
       const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 4));
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
         panel(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, DARK);
+        if (base - foot > 1.9) panel(g, x, z, ang, L, W, ff, u, base - 1.4, 0.7, 0.8, 0.03, DARK);
         if (fl > 1 && !(ff === f && fw > 5)) panel(g, x, z, ang, Lu, Wu, ff, u, top - 0.4 - 1.9, 1.2, 1.2, 0.03, DARK); }
     }
     if (fl > 1 && fw > 5) { const w = Math.min(fw * 0.6, 9), y = top - 0.4 - 2.3;
@@ -208,47 +210,100 @@
   }
 
   // ---- the terraces ----
-  function fieldCells(ctx) {
-    const T = API.T, cells = [];
-    for (let k = 0; k < CROP.length; k += 3) {
-      const x0 = CROP[k], x1 = CROP[k + 1], zc = CROP[k + 2], nx = Math.max(1, Math.round((x1 - x0) / 13)), lx = (x1 - x0) / nx;
-      for (let a = 0; a < nx; a++) for (let b = 0; b < 3; b++) {
-        const cx = x0 + (a + 0.5) * lx, cz = zc + (b - 1) * DEEP / 3, n = vrNear(cx, cz);
-        if (n.i < 0 || n.dd > 230) continue;
-        const w = Math.max(T.bl[n.i], T.br[n.i]); if (n.dd < w + 4.5) continue;
-        cells.push({ x: cx, z: cz, lx: lx - 0.25, lz: DEEP / 3 - 0.2, k: k / 3, a, b });
-      }
+  // The cropland on the terrain mesh's own grid (5 m). On a slope (over 7 %) the fields follow the contours, as js/world-kanaba.js's do: every DV
+  // metres of height a low bank in the grass's own colour and a level strip above it into the slope; on the flatter ground plots laid on the
+  // ground, their edges running out into the grass. No box stands on the slope: no dark sides (popis #2098, najdba 2).
+  const CSET = (() => { const m = new Map(); for (let k = 0; k < CROP.length; k += 3) { const j = Math.round((CROP[k + 2] - 119.8) / 18.43); let L = m.get(j); if (!L) m.set(j, L = []); L.push([CROP[k], CROP[k + 1], k / 3]); } return m; })();
+  const cropAt = (x, z) => { const L = CSET.get(Math.round((z - 119.8) / 18.43)); if (L) for (const c of L) if (x >= c[0] && x < c[1]) return c[2]; return -1; };
+  function fieldCells() {   // (the squares of the grid with crops on them, clear of the road: [column, row, strip])
+    const T = API.T, G = API.VR.G, C = [];
+    for (let j = 0; j + 1 < G.nz; j++) for (let i = 0; i + 1 < G.nx; i++) {
+      const x = G.x0 + (i + 0.5) * CELL, z = G.z0 + (j + 0.5) * CELL, k = cropAt(x, z); if (k < 0) continue;
+      const n = vrNear(x, z); if (n.i < 0 || n.dd > 230 || n.dd < Math.max(T.bl[n.i], T.br[n.i]) + 5) continue;
+      C.push([i, j, k, x, z]);
     }
-    return cells;
+    return C;
   }
+  const CELL = 5;
   function terraces(ctx, cells) {
-    const blds = ctx.blds || [], pads = (API.VR && API.VR.pads) || [];
-    const stub = API.vrStubAt || (() => false);
-    for (const c of cells) {
-      if (blds.some(b => Math.abs(b.x - c.x) < (Math.max(b.L, b.W) / 2 + c.lx / 2 + 1.5) && Math.abs(b.z - c.z) < (Math.max(b.L, b.W) / 2 + c.lz / 2 + 1.5))) continue;
-      if (pads.some(p => Math.hypot(p.x - c.x, p.z - c.z) < p.r + p.b * 0.5 + c.lx / 2)) continue;
-      let lo = 1e9, hi = -1e9, bad = false;
-      for (const [u, v] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0, 0]]) { const px = c.x + u * c.lx, pz = c.z + v * c.lz, y = vrGround(px, pz);
-        lo = Math.min(lo, y); hi = Math.max(hi, y); if (stub(px, pz, 1.5)) bad = true; }
-      if (bad || hi - lo > 2.4) continue;
-      const h = hash(c.k * 3.1 + c.a, c.b + 7), fc = tint(FIELDS[Math.floor(hash(c.k, c.a * 0.7) * FIELDS.length)], 0.92 + 0.14 * h);
-      const top = (lo + hi) / 2 + 0.08;   // (cut and fill: the uphill half into the slope, a riser of at most ~1.2 m on the downhill side)
-      box(ctx.scen.get(c.x, c.z), c.x, lo - 0.3, c.z, c.lx, top - lo + 0.3, c.lz, 0, tint(RISER, 0.9 + 0.2 * h), fc, true);
-      st.fields++;
-    }
+    const T = API.T, G = API.VR.G, blds = ctx.blds || [], pads = API.VR.pads || [], stub = API.vrStubAt || (() => false), DV = 1.5, pts = new Map(), vs = new Map(), flat = new API.GB(true, true);
+    const free = (x, z) => !blds.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2) && !pads.some(p => Math.hypot(p.x - x, p.z - z) < p.r + p.b * 0.5) && !stub(x, z, 2)
+      && Math.hypot(CHORTEN[0] - x, CHORTEN[1] - z) > 9 && (() => { const n = vrNear(x, z); return n.i < 0 || n.dd > Math.max(T.bl[n.i], T.br[n.i]) + 3; })();
+    const grass = (x, z, f) => tint(ctx.gColAt(x, z), GRIT * f);
+    const vtx = (i, j) => { const key = j * G.nx + i; let v = vs.get(key); if (!v) { const x = G.x0 + i * CELL, z = G.z0 + j * CELL; vs.set(key, v = { x, z, y: vrGround(x, z), ok: free(x, z) }); } return v; };
+    const on = new Map(), kind = [];   // (the squares drawn flat: a corner whose four squares are not all of one plot fades out)
+    const plot = (c, x) => c[2] * 8 + Math.floor((x + 5000) / 21) % 8;
+    cells.forEach((c, n) => { const [i, j] = c, q = [vtx(i, j), vtx(i + 1, j), vtx(i + 1, j + 1), vtx(i, j + 1)], sl = Math.hypot(q[1].y + q[2].y - q[0].y - q[3].y, q[3].y + q[2].y - q[0].y - q[1].y) / (2 * CELL);
+      const ok = q.every(p => p.ok); kind[n] = !ok ? 0 : sl < 0.07 ? 1 : sl < 0.75 ? 2 : 0; if (kind[n] === 1) on.set(j * G.nx + i, plot(c, c[3])); });
+    const colOf = (h, w) => tint(FIELDS[Math.floor(h * FIELDS.length)], 0.92 + 0.14 * w);
+    const pt = (key, x, z, top, h) => {   // (a point of a contour, once: both squares at an edge share it, so the strips join)
+      let p = pts.get(key); if (p !== undefined) return p;
+      const e = 2.5, gx = (vrGround(x + e, z) - vrGround(x - e, z)) / (2 * e), gz = (vrGround(x, z + e) - vrGround(x, z - e)) / (2 * e), g = Math.hypot(gx, gz);
+      if (g < 0.05 || g > 0.85) p = null;
+      else { const ux = gx / g, uz = gz / g, len = Math.min(h / g, 11), bx = x - ux * 1.3, bz = z - uz * 1.3, fx = x + ux * len, fz = z + uz * len;
+        p = free(fx, fz) ? { x, z, ux, uz, b: [bx, vrGround(bx, bz) - 0.15, bz], t: [x, top, z], u: [fx, Math.min(top, vrGround(fx, fz) + 0.04), fz] } : null; }
+      pts.set(key, p); return p;
+    };
+    cells.forEach((c, n) => {
+      if (!kind[n]) return;
+      const [i, j] = c, q = [vtx(i, j), vtx(i + 1, j), vtx(i + 1, j + 1), vtx(i, j + 1)];
+      if (kind[n] === 1) {
+        const id = plot(c, c[3]), f = tint(colOf(hash(id, 3.7), hash(id, 9.1)), 1.25);
+        const P = q.map(p => [p.x, p.y + 0.05, p.z]), C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b], m) => {
+          for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) if (on.get((b + db) * G.nx + a + da) !== id) return [f[0], f[1], f[2], 0];
+          return [f[0], f[1], f[2], 1]; }), U = P.map(p => [p[0] / 10, -p[2] / 10]);
+        flat.triUp(P[0], P[1], P[3], [C[0], C[1], C[3]], [U[0], U[1], U[3]]); flat.triUp(P[1], P[2], P[3], [C[1], C[2], C[3]], [U[1], U[2], U[3]]);   // (the terrain's own two triangles)
+        st.fields++; return;
+      }
+      const [h0, h1, h2, h3] = q.map(p => p.y), x = q[0].x, z = q[0].z, S = CELL;
+      for (let k = Math.ceil(Math.min(h0, h1, h2, h3) / DV + 1e-4); k <= Math.floor(Math.max(h0, h1, h2, h3) / DV - 1e-4); k++) {
+        const Lv = k * DV, h = DV * (0.56 + (k * 7 % 5) * 0.02), top = Lv + h, e = [];
+        if ((h0 - Lv) * (h1 - Lv) < 0) e.push(pt('h' + i + ',' + j + ',' + k, x + S * (Lv - h0) / (h1 - h0), z, top, h));
+        if ((h1 - Lv) * (h2 - Lv) < 0) e.push(pt('v' + (i + 1) + ',' + j + ',' + k, x + S, z + S * (Lv - h1) / (h2 - h1), top, h));
+        if ((h3 - Lv) * (h2 - Lv) < 0) e.push(pt('h' + i + ',' + (j + 1) + ',' + k, x + S * (Lv - h3) / (h2 - h3), z + S, top, h));
+        if ((h0 - Lv) * (h3 - Lv) < 0) e.push(pt('v' + i + ',' + j + ',' + k, x, z + S * (Lv - h0) / (h3 - h0), top, h));
+        for (let m = 0; m + 1 < e.length; m += 2) {
+          const A = e[m], B = e[m + 1]; if (!A || !B) continue;
+          const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, g = ctx.scen.get(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), bk = grass(mx, mz, 0.92);
+          g.quadUp(A.t, B.t, B.u, A.u, [col, col, col, col]);
+          g.quadO(A.b, B.b, B.t, A.t, bk, [mx + A.ux * 4, top - 3, mz + A.uz * 4]);
+          st.fields++;
+        }
+      }
+    });
+    if (flat.empty) return;
+    const m = new THREE.Mesh(flat.geometry(), new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'njive'; m.renderOrder = 1; ctx.root.add(m);
+  }
+
+  // ---- the side roads' mouths: where a side road bends away from its corner, its curved edge and the straight side of the corner's fan
+  // (js/world-vrsic.js stubGeo) leave a wedge of grass between them (popis #2098, najdba 12: 1312 L, 1732 D, 3706 L); asphalt laid in it ----
+  function mouths(ctx) {
+    const T = API.T, g = new API.GB(true), F = {}, Q = {}, pc = tint((ctx.S.road && ctx.S.road.paveC) || [0.8, 0.8, 0.82], 0.96);
+    for (const S of T.stubs || []) { if (S.grav || !S.tv) continue;
+      for (const c of [0, 1]) {
+        const sg = c ? 1 : -1, t0 = S.tv[c], t1 = t0 + S.lt[c], n = Math.max(2, Math.ceil(S.lt[c])), at = (t) => { const p = T.stubPt(S.k, t, F); return [p.x - p.tz * sg * S.hw, p.z + p.tx * sg * S.hw]; };
+        const a = at(t0), b = at(t1), P = (x, z) => [x, T.yAt(T.queryLook(x, z, S.i0, Q)) + 0.05, z], uv = (p) => [p[0] / 8, p[2] / 8];
+        let pe = null, pm = null;
+        for (let k = 0; k <= n; k++) { const f = k / n, e = at(t0 + (t1 - t0) * f), x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+          const E = P(e[0], e[1]), M = P(x, z);
+          if (pe && Math.hypot(E[0] - M[0], E[2] - M[2]) + Math.hypot(pe[0] - pm[0], pe[2] - pm[2]) > 0.06) { g.quadUp(pe, E, M, pm, [pc, pc, pc, pc], [uv(pe), uv(E), uv(M), uv(pm)]); st.mouths++; }
+          pe = E; pm = M; }
+      } }
+    if (g.empty) return;
+    const m = new THREE.Mesh(g.geometry(), ctx.out.asphaltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'mouths'; ctx.root.add(m);
   }
 
   // ---- this file's part of the build ----
   let CELLS = null;
   function keepOut(push) {
     CELLS = fieldCells();
-    for (const c of CELLS) push(c.x, c.z, Math.max(c.lx, c.lz) * 0.6);
+    for (const c of CELLS) push(c[3], c[4], 3.6);
     push(TAMCHOG.x, TAMCHOG.z, 24);
     push(CHORTEN[0], CHORTEN[1], 8);
     for (let t = 0; t <= 1.001; t += 0.125) push(FOOT[0] + (FOOT[2] - FOOT[0]) * t, FOOT[1] + (FOOT[3] - FOOT[1]) * t, 4);
   }
   const near = (b, p, d) => Math.hypot(b.x - p[0], b.z - p[1]) < d;
-  function ownBld() { return true; }
 
   function extra(ctx) {
     const T = API.T, blds = ctx.blds || [];
@@ -294,6 +349,7 @@
         if (vrNear(px, pz).dd < 6) continue; darchor(ctx, px, pz, 8, LUNGTA[k % 5], b.ang); } }
     footbridge(ctx);
     roadFlags(ctx);
+    mouths(ctx);
     terraces(ctx, CELLS || fieldCells());
     World.isunaKraj = { stats: Object.assign({}, st), tamchog: { x: TAMCHOG.x, z: TAMCHOG.z, ang, y: tm.base }, vas: lh ? { x: lh.x, z: lh.z, y: lh.base } : null };
   }
@@ -312,7 +368,7 @@
     }
   }
 
-  // ---- the hook: World.ext.isuna runs as before, gore.build handed this file's ownBld, keepOut and extra after its own ----
+  // ---- the hook: World.ext.isuna runs as before, gore.build handed this file's ownHouse, keepOut and extra after its own ----
   const ext = World.ext, baseExt = ext.isuna;
   ext.isuna = function (scene, tex, opts) {
     const gore = World.gore, build = gore.build;
@@ -320,7 +376,7 @@
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
       const S2 = Object.assign({}, S, {
-        ownBld: (x, z, L, W) => (typeof S.ownBld === 'function' && S.ownBld(x, z, L, W)) || ownBld(x, z, L, W),
+        ownHouse: () => true,
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
         extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
       });
