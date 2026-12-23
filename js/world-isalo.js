@@ -469,8 +469,8 @@
       }
       if (SR) {
         // the side roads here are dirt tracks (OpenStreetMap: highway=track, no surface given), not asphalt: the ground's material, each row of the strip
-        // widened to nine columns: soft edges in the ground's colour, two wheel ruts 1.5 m apart, dry grass between them away from the mouth
-        const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], rut = [1.04, 0.8, 0.58], loose = [0.92, 0.64, 0.44], hay = [0.8, 0.7, 0.42];
+        // widened to nine columns: soft edges in the ground's colour, two wheel ruts 1.5 m apart (the ground's own colour, slightly red as the verge's, the ruts darker), dry grass between them away from the mouth
+        const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], hay = [0.8, 0.7, 0.42];
         const ends = def.stranske.map(r => r[6].slice(-2));   // (a strip fades into the ground over its last 6 m)
         class Kolovoz extends RB {
           row(p) {
@@ -478,7 +478,7 @@
             const pts = E.map(v => { const t = (v + 1) * 2, k = Math.min(3, Math.floor(t)), q = t - k, a = p[k], b = p[k + 1]; return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)]; });
             const fd = Math.max(...ends.map(q => sstep(6, 0.5, Math.hypot(c[0] - q[0], c[2] - q[1])))), sredi = sstep(1, 5, nrDist(c[0], c[2]) - 7), h = crH(Math.round(c[0]), Math.round(c[2]), 79);
             const cols = pts.map((q, k) => {
-              const gc = API.nrGCol(q[0], q[2]), m = Math.min(k, 8 - k);
+              const gc = API.nrGCol(q[0], q[2]), m = Math.min(k, 8 - k), loose = tlaC(q[0], q[2], 0.8), rut = tlaC(q[0], q[2], 1.2).map(v => v * 0.84);
               const v = m === 0 ? mix(loose, gc, 0.75 * sredi) : m === 1 ? mix(loose, gc, 0.2 * sredi) : m === 2 ? rut : mix(loose, mix(hay, gc, 0.3), sredi * (m === 3 ? 0.35 : 0.65 + 0.3 * h));
               return mix(v, gc, fd); });
             return super.row(pts, cols, pts.map(q => [q[0] / 14, -q[2] / 14]));
