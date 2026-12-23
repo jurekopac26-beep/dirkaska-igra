@@ -7472,6 +7472,7 @@ const Garage3D = (function () {
     hrosc: 72,   // (SKAKAČ 1600: two batteries by the hinge under a short flat bonnet)
     osa: 72,     // (OSA R: the bonnet's nose turns far down)
     lev: 66,     // (LEV R: the lamp bar on the bonnet's edge)
+    levk: 66,    // (LEV KABRIO)
   };
   function akuLid(cv, L) { const d = AKU_LID[cv && cv.M && cv.M.id]; if (!(d > 55) || L.akuK) return; const set = L.set; L.akuK = d / 55; L.set = (th) => set(th * L.akuK); }
   function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
