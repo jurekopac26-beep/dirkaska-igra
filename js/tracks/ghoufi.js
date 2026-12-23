@@ -8,6 +8,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the traffic and a run from the police.
   TRACK_DEFS.push({
     id: 'ghoufi', name: 'Ghoufi, Alžirija', theme: 'ghoufi', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.4,
+    recId: 'ghoufi2',   // (the race 2.8 km instead of 0.57 km since 23. 12. 2026: its records and ghost apart from the short road's)
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): a 2.8 km road, but the flying start and the parking past the line take no bigger field (30 already put the flying start's cars on each other)
     desc: 'Ghoufi (Alžirija): zavita turistična cesta od glavne ceste po robu kanjona v gorovju Aurès, pod njo stare kamnite hiše, zložene po steni, in palme oaze na dnu kanjona, mimo razgledišča in naprej ob pečinah do zadnjega počivališča pred koncem ceste. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Ghoufi, Algeria', desc: 'Ghoufi (Algeria): a twisting tourist road from the main road along the rim of a canyon in the Aurès mountains, the old stone houses stacked down the wall below it and the palms of the oasis on the canyon floor, past the viewpoint and on along the cliffs to the last lay-by before the end of the road. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
