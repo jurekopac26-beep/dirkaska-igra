@@ -224,11 +224,11 @@
   "jsMs": 1.98
  },
  "portomoniz": {
-  "calls": 233,
-  "maxCalls": 275,
-  "kverts": 683,
-  "maxKverts": 839,
-  "jsMs": 1.27
+  "calls": 228,
+  "maxCalls": 273,
+  "kverts": 665,
+  "maxKverts": 848,
+  "jsMs": 1.02
  },
  "seoul": {
   "calls": 139,
