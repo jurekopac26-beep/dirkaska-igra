@@ -31,7 +31,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 ## Popis po odsekih 200 m (23. 12. 2026)
 
-Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Vseh 100 hiš iz karte do 60 m stoji na svojem mestu, razen hišice na ~1811 m.
+Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Hiše iz karte do 60 m stojijo na svojem mestu, razen hišice na ~1811 m in hiš tik ob cesti v mestu (glej »Druga faza«).
 
 | m | levo po virih | desno po virih | v igri | razlika |
 |---|---|---|---|---|
@@ -70,6 +70,21 @@ Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), E
 Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.webp`.
 
 **Popravek parkirišč (23. 12. 2026)**: spodnji rob parkirišča v mestu (~3628 m) je visel do 1,7 m nad tlemi, rob ob razgledišču (~1670 m) do 1,1 m; zdaj ga do tal zapira nizek kamnit zid (videz zidu je približek, na karti ga ni). Rjave lise v asfaltu pri ~1640 m niso bile teren, ampak makadamska pot s karte v isti višini; poti se zdaj končajo ob robu parkirišča. Slike: `docs/slike/portomoniz/parkirisce-{1640,3615}m-{pred,po}.webp`.
+
+## Druga faza (23. 12. 2026): pregled po 100 m
+
+Cela proga prevožena v pogledu za avtom (42 slik, 0–4100 m) in primerjana z OpenStreetMap (izvoz 23. 12. 2026) in višinami. Koda se ni spremenila: rob trka, krivulja proge in fizika so zato enaki.
+
+- **Ujema se**: obrisi stavb v `def.bld` z obrisi na karti (do 60 m od osi: igra 168, karta 170–182, odvisno od roba pasu; število »100« v prejšnjem popisu je bilo napačno); vseh 27 dreves in 3 palme z vozlišči `natural=tree` (odmik do 1,5 m); zebre, pločniki, koši, razgledišča, kapelica, postajališči po metrih. Sumljiva mesta na slikah (1200, 1500, 1900, 2000 m) so zidovi teras, balvani in sence, ne napake.
+- **Razlika, hiše tik ob cesti**: skupni graditelj (`js/world-prelaz.js`) izpusti hišo, če je vogal ali središče manj kot 1,2 m od roba ceste igre; cesta igre je 9,5 m, prava ožja. Po izračunu iz obrisov (najmanjša razdalja do osi) to zadene približno 15 hiš: ~3337 L, 3372 D, 3584 L (velika stavba 25 × 22 m), 3619–3690 D (sedem hiš ulične fronte), 3697 L, 3722 D, 3849 in 3856 D, 3976 L, 3991 D; za ciljem 4037 D, pred startom transformatorski stolp (w1583398654, ~157 m pred startno črto, levo). V igri je zato desno na 3600–3720 m ob cesti trava namesto vrste hiš. Število je izračun, ne štetje v igri.
+
+**Vprašanje 1: hiše tik ob cesti v mestu** (slike zdaj/potem na veji `slike/portomoniz-faza-2`: `docs/slike/portomoniz/faza-2/umik-{3355,3640,3680,3830}m.webp`)
+
+- A (priporočeno): vklopiti umik (stikalo videza, ki ga že uporabljata Gudauri in Llogara): hiša se od ceste odmakne po 2,5 m, največ 10 m, in stoji. Ulična fronta se vrne, lega je približek do 10 m. Ena vrstica v `js/world-portomoniz.js`, brez sprememb trkov.
+- B: pustiti, kot je (hiše izpuščene, lege ostalih točne).
+- C: umakniti samo vrsto 3619–3690 m desno, ostale pustiti.
+
+Pri A na 3680 m levo zraste velika hiša tik ob robu asfalta in na 3355 m desno druga hiša ob obstoječi; pred vklopom je treba preveriti prekrivanje s pločniki in parkiriščem ter število klicev risanja.
 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
