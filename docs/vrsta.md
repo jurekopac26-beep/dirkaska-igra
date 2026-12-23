@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Popravek rdečega `main` 2328fce: `pits.test.js` (uvoz v bokse Burirama) in golden `seoul/crash` (čas trka) | jure.kopac26 | `popravek/rdec-main-2312` | ob vpisu | Ready 23. 12.; po združitvi golden za `buriram` |
 | `spoji-main` ob sporu v `README.md` izbriše zasluge zamrznjenih prog | jure.kopac26 | `popravek/spoji-zasluge` | #2083 | osnutek 22. 12.: popravljeno, test v `tests/spoji-main.test.js`; na `main` zaradi napake ne manjka nobena zasluga |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | Golden: preverba seznama prog in osvežitev v 3 vzporednih delih (uporabnik 22. 12.) | jure.kopac26 | `testi/golden-seznam` | #2078 | v delu 22. 12.; prvi pravi zagon naredi Združevanje |
@@ -84,6 +85,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
+| Sepang, Malezija: tribune na nasipih, izvedba B (bela senčila; odločitev 18. 12.) | partyslo | `popravek/sepang-tribune-b` | #1786 | 22. 12.: spor z `main` rešen, dve napaki tribun popravljeni; **čaka #2055**, nato svež `main`, golden za `sepang` in Združevanje. Samo tribune B, brez gledalcev na stopnicah in brez nasadov palm. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | LEVK v enem PR: notranjost, motorni prostor in podvozje (samo `js/cars/levk.js`) | partyslo | `podvozje/levk` | #2023 | 22. 12.: vsebuje #1926 in #1978 ter svež `main`; kabina v notranjem bloku: zunaj 1400 / Visoki 1422 (kot `main`), notri 1161 / 1708 (meja 1400 / 1750). Čaka CI in Združevanje |
 | VRAN 01: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/vran.js`) | partyslo | `notranjost/vran` | #1912 | koda narejena, 22. 12. spojen svež `main`; čaka CI in združitev; meja trikotnikov za notranjost čaka odločitev uporabnika; golden samo v Actions. |
