@@ -69,7 +69,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // roof's front beside the scoop, the whip's foot at the roof's front edge; the louvres over the rear window in the cab's back wall
       streha: { x0: -0.45, x1: 0.04, xf: 0.01, xr: -0.47, back: -0.4 },
       stresna_zajemalka: { x: 0.32, z: 0, back: -0.4 },
-      antena: { x: -0.72, z: 0.88, fin: [-0.38, 0], front: [0.24, 0.5], whip: 0.31, part: 'body' },
+      antena: { x: -0.72, z: 0.88, fin: [-0.25, -0.45], side: true, front: [0.24, 0.5], whip: 0.31, part: 'body' },
       zaluzije: { x0: -0.668, y0: 1.31, x1: -0.668, y1: 1.57, w: 0.55, part: 'body' },
       // (js/deli/bok.js) the mirrors on the doors' front corners, the doors inside their shut lines (the window from the B-pillar to the
       // A-pillar's slant, under the black line at the roof's edge; the rubbing strip and the pressed lines on the high door's own heights)

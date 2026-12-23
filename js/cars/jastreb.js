@@ -68,7 +68,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // wing); the louvres over the fastback's glass (in the tailgate)
       streha: { x0: -0.69, x1: -0.2, xf: -0.2, xr: -0.55, back: -0.7 },
       stresna_zajemalka: { x: -0.2, z: 0, back: -0.7 },
-      antena: { x: -1.7, z: 0.45, fin: [-0.72, 0], front: [-0.2, 0.45], whip: -0.45, part: 'body' },
+      antena: { x: -1.7, z: 0.45, fin: [-0.69, -0.27], side: true, front: [-0.2, 0.45], whip: -0.45, part: 'body' },
       zaluzije: { x0: -1.455, y0: 0.905, x1: -0.86, y1: 1.132, w: 0.38, part: 'trunk' },
       // (js/deli/bok.js) the mirrors on the doors' front corners, the doors inside their shut lines (the window's net and frame on the
       // stock glass' outline, its slanted front in five points)

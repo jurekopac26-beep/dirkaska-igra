@@ -45,7 +45,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -2.17, y: 0.3, z: -0.48, r: 0.045, len: 0.22, part: 'body' },
       prtljaznik: { x: [-2.14, -1.63], w: 0.72, part: 'trunk', garnish: [-2.1445, 0.89, 0.56, 0.05] },
       vlecne_kljuke: { f: [2.152, 0.48, 0.62], r: [-2.202, 0.38, -0.45] },
-      antena: { x: -0.85, z: 0, fin: [-0.98, 0], front: [0.1, 0.45], whip: -0.4 },
+      antena: { x: -0.8, z: 0.27, fin: [-0.98, -0.27], side: true, front: [0.1, 0.45], whip: -0.4 },
       zaluzije: { x0: -1.63, y0: 1.035, x1: -1.05, y1: 1.36, w: 0.64 },
       lovilci_blata: { x: [0.74, -1.79], z: [0.62, 0.86], y: [0.36, 0.10], sill: [-0.88, 0.75, 0.24, 0.865], part: 'body', parts: ['body', 'body', 'flapL', 'flapR'] },
       streha: { x0: -1.05, x1: 0.20, xf: 0.16, xr: -0.95 }, stresna_zajemalka: { x: 0.12, z: 0, back: -1.0, part: 'scoop' },

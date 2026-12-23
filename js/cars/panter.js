@@ -75,11 +75,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 
       // (js/deli/streha.js) the sunroofs on the short roof (0.73 m between the windscreen's top and the fastback's glass; back: none past
       // its rear end, nor over a fin there), the scoop's mouth at its front (no longer than the roof); the aerials on the roof (the rod by
-      // its right edge, the fins and the pucks on its rear middle, the stub and the whip behind the rally lamps' bar), the louvres on the
+      // its right edge, the fins and the pucks beside the start number, the stub and the whip behind the rally lamps' bar), the louvres on the
       // fastback's glass (short of the roof's edge: their blade clear of the rods), in the body's part
       streha: { x0: -0.61, x1: 0.04, xf: 0.04, xr: -0.5, back: -0.62, part: 'body' },
       stresna_zajemalka: { x: 0.03, z: 0, back: -0.62, part: 'body' },
-      antena: { x: -0.35, z: 0.45, fin: [-0.6, 0], front: [-0.08, 0.45], whip: -0.06, part: 'body' },
+      antena: { x: -0.35, z: 0.45, fin: [-0.6, -0.27], side: true, front: [-0.08, 0.45], whip: -0.06, part: 'body' },
       zaluzije: { x0: -1.27, y0: 1.0134, x1: -0.75, y1: 1.2189, w: 0.52, part: 'body' },
 
       // (js/deli/bok.js) the mirrors (the stock flag mirrors' housings), the doors (inside their shut lines, the sill to the belt; the

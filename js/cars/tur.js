@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/streha.js) the sunroofs between the roof rack's rails, behind the light bar; the aerials between the rails too; the louvres
       // over the window in the cab's back wall
       streha: { x0: -0.5, x1: 0.45, xf: 0.42, xr: -0.52, back: -0.5, wr: 0.7 },
-      antena: { x: -0.45, z: 0.6, fin: [-0.5, 0.52], front: [0.42, 0.5], whip: 0.3, part: 'body' },
+      antena: { x: -0.45, z: 0.6, fin: [-0.5, -0.44], side: true, front: [0.42, 0.5], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.725, y0: 1.5, x1: -0.683, y1: 2.04, w: 0.7, part: 'body' },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },

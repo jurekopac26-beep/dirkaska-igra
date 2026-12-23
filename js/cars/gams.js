@@ -58,10 +58,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       prtljaznik: { x: [-2.08, -2.02], glass: -1.72, w: 0.38, face: [-2.08, 0.6, 1.0], cells: 7, part: 'trunk' },
       vlecne_kljuke: { f: [2.124, 0.39, -0.56], r: [-2.09, 0.38, 0.35] },
       lovilci_blata: { x: [0.86, -1.76], z: [0.67, 0.89], y: [0.32, 0.06], sill: [-0.9, 0.8, 0.28, 0.86], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
-      // (js/deli/streha.js) the scoop in its part, up to the green lamp; the aerials beside the start number and behind it; the louvres on the
+      // (js/deli/streha.js) the scoop in its part, up to the green lamp; the aerials beside the start number; the louvres on the
       // rear glass. No streha: the scoop, the green lamp and the start number fill the short roof up to the wing
       stresna_zajemalka: { x: -0.06, z: 0, back: -0.58, part: 'scoop' },
-      antena: { x: -1.42, z: 0.4, fin: [-1.4, 0], front: [-0.14, 0.46], part: 'body' },
+      antena: { x: -1.42, z: 0.4, fin: [-1.3, -0.29], side: true, front: [-0.14, 0.46], part: 'body' },
       zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },
       // (js/deli/bok.js) the stock mirrors; the doors inside their shut lines, the handles over the peaks, the glass from the door's rear edge
       ogledala: { x: 0.66, y: 1.0, z: 0.97, w: 0.12, h: 0.09, d: 0.15, z0: 0.8 },
