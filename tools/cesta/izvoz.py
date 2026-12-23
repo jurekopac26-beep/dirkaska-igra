@@ -135,6 +135,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
+PROGE['vaoala'] = dict(start=(60, 330), predmeti=False)   # (the 75 m junction stands clear of the start's gantry and marshals)
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
