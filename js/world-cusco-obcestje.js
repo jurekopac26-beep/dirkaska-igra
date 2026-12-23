@@ -18,10 +18,12 @@
    Assumed (not in OSM): the hedges a) clipped, 1.3 m high and 1 m wide, or b) grown free, 2.2 m and 1.5 m (World.cuscoObcestje.hedge);
      the ruins up to 1.2 m; the widths: side road 3.4 m, concrete paths 1.6 m, footways 1-1.2 m, service way 3 m, w309669615 6 m, w91906085 2.6 m, PE-28G 7 m;
      the bump's paint.
+   The two roads that leave the road at 16-30 degrees (w309669615, w82315404): their mouths run along the asphalt's edge, with rounded
+   corners (8 m, assumed) and by the road the road's tone; the service way's corners are cut round (4 m, assumed).
    Where a way meets the road it stops at the asphalt's edge (and at the car park's), laid over the verge on a low fill of earth (the
    ditch under it); its other ends and where it is not drawn further fade into the ground.
-   Not drawn: the locked gate w1120930471 (on the game's verge, as the hedges there), the track w83070427, the ticket booth, the toilets, the bins, the board, the parking by the street (w709383928).
-   The gate n6668272936, the bus stop, the retaining walls, tree rows, woods and further buildings: js/world-cusco-realizem.js.
+   Not drawn: the locked gate w1120930471 (on the game's verge, as the hedges there), the track w83070427, the ticket booth, the toilets, the bins, the parking by the street (w709383928).
+   The map board, the gate n6668272936, the bus stop, the retaining walls, tree rows, woods and further buildings: js/world-cusco-realizem.js.
    No def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
@@ -58,13 +60,13 @@
   const RUINS = [[-150.7, -539.2, -143.3, -539.3, -143.1, -517.5, -137.5, -517.6], [-136.2, -565.5, -136.6, -545.6, -128.9, -545.4]];   // w480271264, w480271265
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
   const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.15, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.3, [0.5, 0.44, 0.34], 0, 200],
-    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.53, 0.44, 0.32], 0, 130],
+    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.47, 0.43, 0.34], 0, 130],
     [3, 0.45, [0.62, 0.61, 0.59], 1, 190], [1.3, 0.5, [0.52, 0.43, 0.31], 0, 140], [3.5, 0.45, [0.6, 0.6, 0.6], 1, 190]];
   // the hedges: their cross-section (across -1..1, up 0..1), height, width, how much the size wanders
   const HP = {
-    a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.05 },
+    a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
-  const HB = [0.17, 0.24, 0.12], HT = [0.3, 0.42, 0.2], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
+  const HB = [0.13, 0.18, 0.09], HT = [0.235, 0.325, 0.15], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
   const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, stats: null };
   const hk = () => HP[CO.hedge === 'b' ? 'b' : 'a'];
 
@@ -82,6 +84,14 @@
       for (let t = 1; t <= m; t++) out.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
     }
     return out;
+  };
+  const rounded = (L, cut) => {   // the corners cut round (a quadratic curve from `cut` m before the corner to `cut` m after it): a car does not turn on the spot
+    const out = [L[0], L[1]];
+    for (let q = 2; q + 3 < L.length; q += 2) {
+      const x = L[q], z = L[q + 1], ax = L[q - 2] - x, az = L[q - 1] - z, bx = L[q + 2] - x, bz = L[q + 3] - z, la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1, a = Math.min(cut, la * 0.48) / la, b = Math.min(cut, lb * 0.48) / lb;
+      for (let j = 0; j <= 4; j++) { const t = j / 4, u = (1 - t) * (1 - t) * a, v = t * t * b; out.push(x + ax * u + bx * v, z + az * u + bz * v); }
+    }
+    out.push(L[L.length - 2], L[L.length - 1]); return out;
   };
   const frame = (Q) => {   // per point: the unit normal (to the way's right), the tangent and the mitre (how much wider a corner must be)
     const n = Q.length / 2, F = [];
@@ -154,11 +164,38 @@
       const o0 = (T.wAt ? T.wAt(i) : T.w) + 0.6, yOut = vergeY(T, i, side, o1) + dh, yEdge = hn - 0.02, vb = vergeY(T, i, side, o) + dh;
       return [Math.max(yEdge + (yOut - yEdge) * clamp((o - o0) / Math.max(0.5, o1 - o0), 0, 1), vb) + 0.05, vb];
     };
+    CO.tla = (x, z) => { const v = ground(x, z)[1]; return isNaN(v) ? vrGround(x, z) : v; };   // the ground as drawn, the verge's own height on the verge (js/world-cusco-realizem.js: the courts' lines)
     // a free end (not on another way) short of the asphalt but within 8 m of the road's middle (OSM's node is off the road's line):
     // carried on to the middle, so it is cut at the asphalt's edge like the others and does not fade out on the verge
     const toRoad = (W, x, z) => { if (joined(W, x, z)) return null; const nr = vrNear(x, z); return nr.i >= 0 && nr.d >= R0 && nr.d < 8 ? [x - T.nx[nr.i] * nr.lat, z - T.nz[nr.i] * nr.lat] : null; };
+    // the mouth's rounded corner on the way's side sg: E, where the way's edge leaves the asphalt's, A 8 m on along the way, B 8 m along the
+    // road, the curve A-B bent towards E; a fan with a soft rim, over the verge with the fill's side under it
+    const mouth = (W, Q, F, s, n, sg) => {
+      const [hw, e, col] = WK[W[0]], at = (k) => [Q[2 * k] + F[k].nx * hw * sg, Q[2 * k + 1] + F[k].nz * hw * sg];
+      let k = 0; while (k < n && !hard(...at(k))) k++; while (k < n && hard(...at(k))) k++; if (k >= n || k < 1) return;
+      const [x0, z0] = at(k - 1), [x1, z1] = at(k); let t = 0; while (t < 1 && hard(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) t += 0.05;
+      const E = [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], nr = vrNear(E[0], E[1]); if (nr.i < 0) return;
+      let ka = k; while (ka < n - 1 && s[ka] < s[k] + 8) ka++;
+      const A = at(ka), side = nr.lat > 0 ? 1 : -1, d = (T.tx[nr.i] * F[k].nx + T.tz[nr.i] * F[k].nz) * sg > 0 ? 1 : -1;
+      const ib = clamp(nr.i + d * Math.round(8 / T.ds), 0, T.px.length - 1), rw = side * (R0 - 0.05), B = [T.px[ib] + T.nx[ib] * rw, T.pz[ib] + T.nz[ib] * rw];
+      const m = 8, C = [], S1 = [], cM = (x, z) => { const q = vrNear(x, z), u = q.i < 0 ? 1 : sm((q.d - R0) / 12), c = tone(col, x, z); return [0, 1, 2].map((j) => ROAD[j] + (c[j] - ROAD[j]) * u); };
+      for (let j = 0; j <= m; j++) { const u = j / m, a = (1 - u) * (1 - u), b = u * u, c = 2 * u * (1 - u); C.push([A[0] * a + E[0] * c + B[0] * b, A[1] * a + E[1] * c + B[1] * b]); }
+      const V = (x, z, al) => { const h = ground(x, z), c = cM(x, z); return { p: [x, h[0], z], vb: h[1], c: [c[0], c[1], c[2], al], uv: [x / 3, z / 3] }; };
+      for (let j = 0; j <= m; j++) { const a = C[Math.max(0, j - 1)], b = C[Math.min(m, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+        if (nx * (C[j][0] - E[0]) + nz * (C[j][1] - E[1]) < 0) { nx = -nx; nz = -nz; } const r = j === m ? 0 : e; S1.push(V(C[j][0] + nx * r, C[j][1] + nz * r, 0)); }
+      const c0 = V(E[0], E[1], 1), g = gbAt(E[0], E[1], 1, 0), gf = gbAt(E[0], E[1], 1, 1), half = (q) => V((q[0] + E[0]) / 2, (q[1] + E[1]) / 2, 1), P1 = C.map((q) => V(q[0], q[1], 1)), H1 = C.map(half);
+      for (let j = 0; j < m; j++) { const a = P1[j], b = P1[j + 1], ha = H1[j], hb = H1[j + 1], ra = S1[j], rb = S1[j + 1];
+        g.triUp(c0.p, ha.p, hb.p, [c0.c, ha.c, hb.c], [c0.uv, ha.uv, hb.uv]);
+        g.quadUp(ha.p, hb.p, b.p, a.p, [ha.c, hb.c, b.c, a.c], [ha.uv, hb.uv, b.uv, a.uv]);
+        gf.quadUp(a.p, b.p, rb.p, ra.p, [a.c, b.c, rb.c, ra.c], [a.uv, b.uv, rb.uv, ra.uv]);
+        if (isNaN(ra.vb) || isNaN(rb.vb) || (ra.p[1] - ra.vb < 0.08 && rb.p[1] - rb.vb < 0.08)) continue;
+        ctx.scen.get(E[0], E[1]).quadO(ra.p, rb.p, [rb.p[0], rb.vb - 0.06, rb.p[2]], [ra.p[0], ra.vb - 0.06, ra.p[2]], FILL_T, [E[0], c0.p[1] - 0.3, E[1]], null, [FILL_T, FILL_T, FILL_B, FILL_B]); st.fills++; }
+      st.mouths = (st.mouths || 0) + 1;
+    };
     for (const W of WAYS) {
-      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b);
+      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b); if (W[0] === 4) L = rounded(L, 4);
+      const obl = W[0] === 5 || W[0] === 7;   // the two roads that leave the road at 16-30 degrees: their mouths follow the asphalt's edge
+      if (obl) { const l = Math.hypot(L[2] - L[0], L[3] - L[1]) || 1; L = [L[0] - (L[2] - L[0]) / l * 8, L[1] - (L[3] - L[1]) / l * 8].concat(L); }   // begun 8 m further back on the asphalt: its outer corner is not cut square
       const [hw, e, col, asph, maxL] = WK[W[0]], Q = resample(L, 1.25), n = Q.length / 2, F = frame(Q);
       const OF = hw > 1 ? [-hw - e, -hw, 0, hw, hw + e] : [-hw - e, -hw, hw, hw + e], AX = hw > 1 ? [0, 1, 1, 1, 0] : [0, 1, 1, 0];
       const s = [0], H = [], Sf = [], fd = new Float64Array(n);
@@ -171,23 +208,30 @@
       for (let k = n - 1; k >= 0; k--) { if (H[k]) c = 1e9; else if (Sf[k]) c = s[k]; fd[k] = Math.min(fd[k], c - s[k]); }
       const rows = new Array(n).fill(null);
       for (let k = 0; k < n; k++) {
-        if (H[k] || Sf[k]) continue;
+        if (Sf[k] || (H[k] && !obl)) continue;
         const f = F[k], x = Q[2 * k], z = Q[2 * k + 1], aL = sm(fd[k] / FADE);
+        // an oblique mouth: the part of the row that is off the asphalt, from the asphalt's edge out (on the asphalt entirely: no row)
+        let oa = -1e9, ob = 1e9;
+        if (obl) { const at = (o) => hard(x + f.nx * o, z + f.nz * o), lo = OF[0] * f.mi, hi = OF[OF.length - 1] * f.mi, ha = at(lo), hb = at(hi);
+          if (ha && hb) continue; if (H[k] && !ha && !hb) continue;
+          if (ha) { let o = lo; while (o < hi && at(o)) o += 0.05; oa = o; } if (hb) { let o = hi; while (o > lo && at(o)) o -= 0.05; ob = o; } }
         // near a hard cut each vertex slides along the way to its edge, so the end follows the asphalt's (or the car park's) edge
         let dir = 0, pull = false;
-        for (let j = 1; j <= 6 && !dir; j++) { if (k - j >= 0 && H[k - j]) { dir = 1; pull = j === 1; } else if (k + j < n && H[k + j]) { dir = -1; pull = j === 1; } }
+        for (let j = 1; j <= 6 && !dir && !obl; j++) { if (k - j >= 0 && H[k - j]) { dir = 1; pull = j === 1; } else if (k + j < n && H[k + j]) { dir = -1; pull = j === 1; } }
         let c3 = tone(col, x, z);
         if (W[0] === 0) { const pf = patch(x * 2.3 + 71, z * 2.3) > 0.7 ? 0.84 : 1; c3 = [c3[0] * pf, c3[1] * pf, c3[2] * pf]; }   // the patches on the worn asphalt
+        if (obl) { const nr = vrNear(x, z), t = nr.i < 0 ? 1 : sm((nr.d - R0) / 12); c3 = [0, 1, 2].map((q) => ROAD[q] + (c3[q] - ROAD[q]) * t); }   // by the road as worn as the road
         const p = [], cl = [], uv = [], vb = [];
         for (let q = 0; q < OF.length; q++) {
-          const o = OF[q] * f.mi; let vx = x + f.nx * o, vz = z + f.nz * o;
+          const wv = obl ? (patch(x * 4 + q * 37, z * 4) - 0.5) * 0.5 * (OF[q] < 0 ? -1 : OF[q] > 0 ? 1 : 0) : 0;   // (the edge of the asphalt worn uneven)
+          const o = clamp(OF[q] * f.mi + wv, oa, ob), ed = o === oa || o === ob; let vx = x + f.nx * o, vz = z + f.nz * o;
           if (dir) {
             const ux = f.tx * dir * 0.1, uz = f.tz * dir * 0.1;
             if (hard(vx, vz)) { for (let m = 0; m < 60 && hard(vx, vz); m++) { vx += ux; vz += uz; } }
             else if (pull) { for (let m = 0; m < 15 && !hard(vx - ux, vz - uz); m++) { vx -= ux; vz -= uz; } }
           }
           const gr = ground(vx, vz);
-          p.push([vx, gr[0], vz]); vb.push(gr[1]); cl.push([c3[0], c3[1], c3[2], AX[q] * aL]); uv.push([OF[q] / 3, s[k] / 3]);
+          p.push([vx, gr[0], vz]); vb.push(gr[1]); cl.push([c3[0], c3[1], c3[2], (ed ? 1 : AX[q]) * aL]); uv.push([(obl ? o : OF[q]) / 3, s[k] / 3]);
         }
         rows[k] = { p, cl, uv, vb, aL, x, z };
         if (U.CR && k % 2 === 0 && U.dd(x, z) < 60) U.CR.avoid(x, z, hw + 0.4);
@@ -211,6 +255,7 @@
         st.wayM += Math.hypot(r1.x - r0.x, r1.z - r0.z); drawn = true;
       }
       if (drawn) st.ways++;
+      if (obl) for (const sg of [-1, 1]) mouth(W, Q, F, s, n, sg);
     }
     // the speed bump: a painted strip across the asphalt, yellow and dark bars (the paint is assumed); the road under it stays flat
     { const s0 = T.startS + BUMP, i = T.idx(s0), e = (T.wAt ? T.wAt(i) : T.w) - 0.25, n = 12, g = gbAt(T.px[i], T.pz[i], 0, 0);
@@ -242,7 +287,7 @@
         const ring = [], cols = [], tn = 0.9 + 0.2 * patch(x * 0.5 + 200, z * 0.5);
         for (let j = 0; j < np; j++) {
           const px = PR[j][0], py = PR[j][1], jj = 1 + K.j * 0.6 * (hash(h * 7919 + k, j) - 0.5), o = px * Wk * jj, vx = x + f.nx * o, vz = z + f.nz * o;
-          ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj), vz]);
+          ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj + (K.top || 0) * (hash(h * 15485863 + k, j + 53) - 0.5) * (py > 0.8 ? 2 : 0)), vz]);
           const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31));
           cols.push([(HB[0] + (HT[0] - HB[0]) * py) * v, (HB[1] + (HT[1] - HB[1]) * py) * v, (HB[2] + (HT[2] - HB[2]) * py) * v]);
         }

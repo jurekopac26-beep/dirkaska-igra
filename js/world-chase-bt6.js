@@ -19,6 +19,7 @@
   const soil = (scen, gH, gx, gz, rr, col, R, lift) => {   // bare ground: a low irregular patch lying on the terrain
     const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
+    const h = API.chaseBt && API.chaseBt.mehka; if (h) return h(ctr, P, col);   // (a world with soft-edged patches of its own: js/world-cusco.js, only while it is built)
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* a rib of limestone: a low sharp ridge of rock out of the ground (six faces), `len` long along (ax, az), `w` wide, `h` high, its crest
      off the middle and uneven, lighter above and darker at the foot */
