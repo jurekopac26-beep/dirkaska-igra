@@ -48,7 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.87, xr: -1.93, w: 0.42, yf: 0.14, yr: 0.27, sill: [-0.955, 0.78], ws: 0.83, ys: 0.22, exh: [-0.48, 0.035] },
       hauba: { x0: 0.965, x1: 1.65, w: 0.58, bulge: 0.58 },
       maska: { x: 1.873, y0: 0.6, lean: 0, yc: 0.597, w: 0.52, h: 0.07 },
-      zmigavci: { front: { x: 1.9015, y: 0.49, z: 0.3, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.83, y: 0.66, z: 0.862, host: 'body' },
+      zmigavci: { front: { x: 1.9015, y: 0.49, z: 0.3, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.83, y: 0.66, z: 0.862, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.934, y: 0.46, z: 0.36, part: 'bumperR' }, mirror: { x: 0.5305, y: 0.935, z: 0.87, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.871, 0.3, 0.25], nose: [1.873, 0.6], intake: [1.871, 0.305, 0.8, 0.2], roof: [0.13, 0.53], pod: [1.873, 0.44, 0.66, 0.5], part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room where the almonds face back (their tips on the tailgate's corners), the garnish across the
