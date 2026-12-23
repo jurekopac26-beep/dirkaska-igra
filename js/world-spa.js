@@ -685,7 +685,7 @@
         box(g, x - fx * 0.12, y0 - 0.25, z - fz * 0.12, Wsc + 0.5, Hs + 0.5, 0.35, Math.atan2(uz, ux), dark, [0.25, 0.26, 0.28]);   // the frame
         for (const f of [1, -1]) {   // the picture on both sides (read the right way round from either)
           const o = f > 0 ? 0.07 : -0.31, A = [x + fx * o - ux * f * Wsc / 2, y0, z + fz * o - uz * f * Wsc / 2], B = [x + fx * o + ux * f * Wsc / 2, y0, z + fz * o + uz * f * Wsc / 2];
-          scrG.quadO(A, B, [B[0], y0 + Hs, B[2]], [A[0], y0 + Hs, A[2]], W1, [x - fx * f, y0 + Hs / 2, z - fz * f], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+          scrG.quadO(A, B, [B[0], y0 + Hs, B[2]], [A[0], y0 + Hs, A[2]], W1, [x - fx * f, y0 + Hs / 2, z - fz * f], [[1, 0], [0, 0], [0, 1], [1, 1]]);
         }
         exclPush(x, z, 6); CR.avoid(x, z, 4);
       }
