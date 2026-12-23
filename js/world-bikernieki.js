@@ -33,6 +33,7 @@
       if (cl === 1) { const blk = P.n1(x * 0.6 + 520, z * 0.6 - 180); sp = r < 0.18 ? 2 : blk < 0.3 ? 0 : 1; h = sp === 0 ? 16 + r2 * 7 : sp === 1 ? 19 + r2 * 8 : 13 + r2 * 5; }
       else if (cl === 3) { sp = r < 0.55 ? 2 : 1; h = 8 + r2 * 6; }
       else { sp = r < 0.5 ? 2 : 1; h = 9 + r2 * 7; }
+      const th = API.rbLook.bikernieki.treeH ? API.rbLook.bikernieki.treeH(x, z) : 0; if (th) h *= clamp((th + 2) / 24, 0.42, 1.08);   // (the woods as high as they are there: js/world-bikernieki-stavbe.js)
       if (far) h *= 1.08;
       return [sp, h, h * (sp === 0 ? 0.46 + r2 * 0.12 : sp === 1 ? 0.5 + r2 * 0.18 : 0.58 + r2 * 0.2)];
     },
@@ -135,6 +136,21 @@
     for (const g of RG.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'reeds'; root.add(m); st.reedMeshes++; }
   }
 
+  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m): only its part
+  // behind the barrier, in its true place, cut 0.5 m from it. beyond: metres past that line
+  const beyond = (p) => { const n = API.nrNear(p[0], p[1]), T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat < 0 ? T.bl : T.br)[n.i] - 0.5; };
+  const HUT = 6;   // (its place in def.sk.bld)
+  function hutCut(g, P, y, h, wc, rc) {
+    const Q = []; P.forEach((a, k) => {
+      const b = P[(k + 1) % P.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
+      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi; Q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    });
+    if (Q.length < 3) return;
+    let mx = 0, mz = 0; for (const [a, b] of Q) { mx += a / Q.length; mz += b / Q.length; }
+    const inn = [mx, y + h / 2, mz];
+    Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
+  }
+
   // LK.extra: the lakes, the reeds, the buildings by the circuit (OSM outlines as boxes: white or grey render, yellow brick, grey cladding
   // on the big halls; flat roofs, dark or grey); before the crowds and the trees, which keep clear of them
   // The fans' camp (js/world-rbring.js: a lot on each built-up cell of the land cover, the first 220 of them 45–420 m from the road, ~480
@@ -158,7 +174,11 @@
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      if ((API.rbLook.bikernieki.outlined || []).includes(k / 6)) continue;   // (drawn in its true outline: js/world-bikernieki-stavbe.js)
+      if (!(API.rbLook.bikernieki.openRoofs || []).includes(k / 6)) {
+        const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]), g = scen.get(x, z);
+        if (k / 6 === HUT) hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      }   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     return st;
@@ -169,6 +189,8 @@
       pitBox: [-55, 75, -1], mow: 0.6,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
       woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
+      roof: [[0.93, 0.94, 0.95], [0.43, 0.41, 0.36], [0.85, 0.86, 0.88]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: white, grey-brown below, over all the seats, falling towards the track: OSM)
+      standFront: false,   // (no paving in front of the stands: grass and a gravel strip there, OSM; js/world-ljudje.js standAround)
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },
       tvSkip: [0, 2, 3, 4, 8, 9, 11], recov: [1, 6], photo: [1, 5, 7, 10], jets: [[0.62, 0.19, 0.22], [0.97, 0.97, 0.97], [0.62, 0.19, 0.22]],   // (TV towers at the hairpin, the left by the lake, the west and the north corners, the right before the straight)
@@ -182,5 +204,26 @@
       } },
   });
   World.keep('NR', 'bikernieki');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.bikernieki = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // the covered stands' roofs: their sheets' ribs (js/world-ljudje.js standRoofs, the kit's picture: a rib every half metre, 5-10 cm wide)
+  // are finer than a pixel from ~20 m on and shimmered as the car moved, over the whole of these big roofs; the ribs fade into the sheet's
+  // mean tone as a pixel grows to their width (u: 4 m to 1). Only this build's own material, only its roof band
+  function calmRoofs(root) {
+    const K = Tex.STAND_KIT, v1 = (1 - K.roof[0] / K.H).toFixed(5), v0 = (1 - K.roof[1] / K.H).toFixed(5), done = new Set();
+    root.traverse(m => {
+      const M = m.name === 'standSteps' && m.material; if (!M || done.has(M)) return; done.add(M);
+      const base = M.onBeforeCompile, key = M.customProgramCacheKey; M.extensions = { derivatives: true };
+      M.onBeforeCompile = function (sh, r) {
+        base.call(this, sh, r);
+        sh.fragmentShader = sh.fragmentShader.replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv );
+          { float px = length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ); if ( vUv.y > ${v0} && vUv.y < ${v1} ) stK.r = mix( stK.r, 0.914, smoothstep( 0.002, 0.012, px ) ); }`);
+      };
+      M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
+    });
+  }
+  World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    const out = World.ext.rbring(scene, tex, opts), people = World.people;
+    // (the stands' meshes come only at the end of this same build, World.people: once after it, for this world, then it is as it was)
+    if (people && out && out.root) World.people = function (o) { World.people = people; const r = people.call(this, o); if (o === out) calmRoofs(out.root); return r; };
+    return out;
+  };
 })();

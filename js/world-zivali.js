@@ -789,7 +789,7 @@
     // and their draws taken as ever (the crowns stay off the road, the rest where it was), but only the things stand in the others; the road and
     // rally tracks keep their animals. A frozen track (pending) stays as it was
     const noAnim = World.noAnimals(def);
-    const LOD = A.LOD, R = A.rng(1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000), gH = o.groundH;
+    const LOD = A.LOD, seed = 1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000, gH = o.groundH; let R = A.rng(seed);
     if (typeof gH !== 'function') return null;
     const W = World.woods(o), G = occGrid(o, gH, T), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
     const stats = { trees: W.n, things: 0, groups: 0, animals: 0, live: 0, fly: 0, kinds: {}, sizes: { one: 0, pair: 0, herd: 0 }, at: [], scene: null, scenes: [] }, fly = [];   // (fly: the bird that flies off, apart from the live ones: no soft shadow of its own)
@@ -903,7 +903,10 @@
     // 2) the glades along the road: a thing of the place, or animals as their kind keeps company (alone ones walk or graze)
     const step = (Z.city ? 100 : 36) / LOD.dens / (Z.gost || 1);   // (a try every ~36 m of road: a spot every ~50-80 m, most of them one animal or two; the lower tiers fewer)
     let nStep = 0;
-    for (let s = L0 + R() * step; s < L1; s += step * (0.7 + R() * 0.6), nStep++) for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
+    // Z.tok (def.zivali.tok): the steps along the road from a generator of their own and each step's tries from one seeded by the step's number,
+    // so a change by the road (a side road, a wider verge) moves only the glades next to it, not every glade after it. A track without it: as before
+    const RS = Z.tok ? A.rng(seed + 7919) : R;
+    for (let s = L0 + RS() * step; s < L1; s += step * (0.7 + RS() * 0.6), nStep++) { if (Z.tok) R = A.rng(seed + 104729 + nStep * 31); for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
@@ -934,7 +937,7 @@
       }
       placed.push([x, z, rr]); if (wantThing || !noAnim) stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
       break;
-    }
+    } }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), U = { value: 0 }, HM = A.ownRnd(() => herdMats(U)); let herds = 0;   // (ownRnd: the herds' materials do not take the race's random draws)
     for (const [key, g] of chunks.map) { if (g.empty) continue; const m = new THREE.Mesh(herdGeo(g), g.zv ? HM.m : mat); if (g.zv) { m.customDepthMaterial = HM.d; herds++; }
       m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'life'; grp.add(m);

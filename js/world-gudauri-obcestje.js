@@ -3,7 +3,7 @@
    PL_LOOK.gudauri; its hooks LK.pre and LK.extra wrapped, a base hook's own work done first where there is one): the paths and the steps from
    the road out to ~60 m (dirt, the steps concrete; over the verge's ditch a little fill on a culvert), the two marked crossings, the bus platform
    beside the road, the two benches, the guidepost with blank boards, the mobile phone mast (TOWER_B: (a) false a lattice tower, (b) true a
-   tubular one), the road's five kilometre stones and the place's two boards where it begins and ends (blank). The map's streets and service roads that meet the road are not laid here: package E's connectors with the posts are their
+   tubular one), the road's five kilometre stones and the place's two boards where it begins and ends (blank), the street lamps of the lit first 304 m. The map's streets and service roads that meet the road are not laid here: package E's connectors with the posts are their
    picture (def.stranske, World.cesta.stranske in js/world-prelaz.js; the user's choice 24. 11. 2026: only those). Places, kinds, widths
    and surfaces from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, read through the OpenStreetMap API 22. 11. 2026; README.md »Zasluge«;
    the ids by each list); all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own), nothing
@@ -17,20 +17,33 @@
   const API = World.api, LK = API.PL_LOOK.gudauri;
   if (!LK) return;
   const { box, cyl, caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; LAMPS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   const TOWER_B = false;   // (a) false: a lattice tower; (b) true: a tubular one (the user's choice in the PR)
 
   // the footways from the road (the junction's end first is found here): [OSM way, kind (3 path, 4 steps), surface (1 concrete, 4 dirt),
   // width (dm), x, z, ...], from the junction out to ~60 m from the road (the rest left out): path w1322573247 (surface=dirt), w171224637,
-  // w205547597; steps w205388851. Widths and the other surfaces are not on the map: by the kind. The map's roads that meet this one (its
+  // w205547597, w1322573249, w205388852; steps w205388851. Widths and the other surfaces are not on the map: by the kind. The map's roads that meet this one (its
   // streets and service roads) are not laid here: they are package E's connectors with the posts (def.stranske, World.cesta.stranske; the
   // user's choice 24. 11. 2026: only those), and the lift gate that stood on one of them (n1203100412 on w104267450) went with it
   const WAYS = [
     [1322573247, 3, 4, 12, -484.6, -1343.4, -498.5, -1399.3],
     [171224637, 3, 4, 12, -316.5, -770.6, -308.5, -758.8, -300.4, -749.5, -289.8, -745, -269.9, -720.6, -265.8, -712.1],
     [205547597, 3, 4, 12, -155, -222.8, -212.7, -220.4],
-    [205388851, 4, 1, 15, -413.1, -578.7, -431, -569.2]];
+    [205388851, 4, 1, 15, -413.1, -578.7, -431, -569.2],
+    // (read 23. 12. 2026: the short cut between the two legs of the third hairpin, and the path that goes on from the steps' top, OFF:
+    // it does not meet the road; w390817589 (highway=path, read 23. 12. 2026; the user's choice »gudauri-pot-luci« C: the path up to the
+    // house): its three nodes within ~60 m of the road, OFF as well (27 m from the road at its nearest). On the map it runs 27 m through
+    // the house w1389724930, drawn later (2025): its cells within the house's walls are left out (lay's inB), so it ends at the house's
+    // wall on either side)
+    [1322573249, 3, 4, 12, -472.1, -1295.8, -483.3, -1338.7],
+    [205388852, 3, 4, 12, -416.1, -589.7, -404.5, -593, -375, -600.9],
+    [390817589, 3, 4, 12, -174.4, -852.1, -150.6, -785.4, -124.1, -725]];
+  const OFF = [205388852, 390817589], LATE = [390817589];
+  // the street lamps (the user's choice »gudauri-pot-luci« C: the lamps): the road's way from the start to the first kilometre stone is
+  // lit=yes on the map (LIT: metres after the start line); where the poles stand is not on it, so their spacing and side are ours (as
+  // Medeu's: every 40 m on the right, across the road where the right has no room; World.cesta.svetilka, for the look, nothing to hit)
+  const LIT = [0, 304], LAMP_STEP = 40, LAMP_SIDE = 1;
   // the marked crossings (highway=crossing, crossing=uncontrolled, crossing:markings=yes; the style not on the map: white bars as the game's
   // other crossings): n12864040319, n12864040325
   const ZEBRA = [[-168.4, -41.5], [-395.3, -519.8]];
@@ -42,9 +55,10 @@
   // the kilometre stones (highway=milestone, direction=both, distance 89 to 93 from the road's southern end: n1203099227, n12596439221,
   // n1203096333, n1203124237, n12596439224; their look not on the map: a low white post, its faces to both ways, blank) and the place's two
   // boards where it begins and ends (traffic_sign=city_limit: n2153553591, n1203122417; a white board in a dark frame on a post, blank: no
-  // letters, as all here)
-  const KM = [[-210.8, -153.1], [-344.8, -808.4], [-505.2, -1326.9], [-235.5, -1459.4], [-888.7, -2168.2]];
-  const CITY = [[-90.5, -15.7], [-871.4, -2019.2]];
+  // letters, as all here). [x, z, side]: the map has all seven on the road's middle line, so their side is not on it: the boards on the right of
+  // the way in (the traffic keeps right), the stones where they stood
+  const KM = [[-208.4, -158.2, -1], [-342.6, -813.2, 1], [-503.2, -1331.4, 1], [-233.2, -1463.9, -1], [-887.3, -2172.4, 1]];
+  const CITY = [[-87.9, -20.9, 1], [-870, -2023.5, -1]];
 
   // the woods and the scrub the map has within the trees' reach of the road (their nodes in game metres, thinned to 2 m): [the land cover's class,
   // its ring]: natural=wood w846519285, natural=scrub w846666874 (by the stream before the gallery) and w846666597 (above the finish); read through
@@ -89,9 +103,15 @@
       -845,-2354,-861,-2363,-875,-2362,-883,-2357,-892,-2338,-894,-2303,-903,-2273,-944,-2254,-960,-2226]]];
   for (const v of VEG) { const X = v[1].filter((_, j) => !(j & 1)), Z = v[1].filter((_, j) => j & 1); v[2] = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
   const inRing = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) if ((R[i + 1] > z) !== (R[j + 1] > z) && x < (R[j] - R[i]) * (z - R[i + 1]) / (R[j + 1] - R[i + 1]) + R[i]) c = !c; return c; };
+  // the trees left of the road at 4400-4600 m that the land cover's 16 m cells miss: the 10 m cells of ESA WorldCover 2021 that are trees (class 10)
+  // and at least 3.5 m high on the canopy height map, where the game's class is pasture or shrubs: runs along a row [z of its middle, x from, x to]
+  const GOZD = [-2113.3,-1031.2,-1024.3, -2122.6,-976.3,-969.5, -2150.4,-976.3,-969.5, -2159.6,-976.3,-969.5, -2159.6,-928.4,-907.8, -2168.9,-914.6,-907.8, -2178.1,-996.9,-990,
+    -2178.1,-935.2,-928.4, -2196.7,-983.2,-969.5, -2205.9,-948.9,-928.4, -2205.9,-887.2,-880.4, -2215.2,-887.2,-880.4, -2224.4,-921.5,-894.1, -2233.7,-900.9,-894.1];
+  const inGozd = (x, z) => { if (x < -1032 || x > -880 || z < -2239 || z > -2108) return false;
+    for (let k = 0; k < GOZD.length; k += 3) if (Math.abs(z - GOZD[k]) < 4.63 && x >= GOZD[k + 1] && x < GOZD[k + 2]) return true; return false; };
   // the class for the trees and shrubs alone: in the map's wood the pasture and the shrubs are forest, in its scrub the pasture is shrubs; the trees
   // the canopy heights measured stay, and nothing grows on the built ground, the rock, the scree (the ground's own class stays as it was)
-  LK.vegLC = (x, z, c) => { if (c !== 0 && c !== 2) return c;
+  LK.vegLC = (x, z, c) => { if (c !== 0 && c !== 2) return c; if (inGozd(x, z)) return 1;
     for (const [k, R, b] of VEG) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(R, x, z)) return k; return c; };
 
   const SURF = [[0.42, 0.42, 0.43], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32]];
@@ -113,7 +133,7 @@
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
   const clearOfWays = (x, z, m) => { for (const pa of PATHS) if (dWay(pa, x, z) < pa.W / 2 + m) return false; return true; };
 
-  let PATHS = [], SPOT = null, BLD = [], BLDS = [], PF = null;
+  let PATHS = [], SPOT = null, BLD = [], BLDS = [], PF = null, LAMPS = [];
 
   /* ---- the ways' middle lines: the junction's end first; rounded (two passes of corner cutting, the ends kept), but the steps; run in under the
      road until their whole end lies under its top; sampled at 0.3 m across the road's room, 0.6 m to 25 m out, 1.2 m past it ---- */
@@ -123,8 +143,8 @@
       const [id, kind, surf, wd] = wy, W = wd / 10; let Q = [];
       for (let j = 4; j + 1 < wy.length; j += 2) Q.push([wy[j], wy[j + 1]]);
       const onRoad = (p) => { const n = near(p[0], p[1]); return !!n && Math.abs(n.lat) < 6; };
-      const a0 = onRoad(Q[0]), a1 = onRoad(Q[Q.length - 1]); if (!a0 && !a1) continue;
-      if (!a0) Q.reverse();
+      const a0 = onRoad(Q[0]), a1 = onRoad(Q[Q.length - 1]); const off = OFF.includes(id); if (!a0 && !a1 && !off) continue;
+      if (!a0 && !off) Q.reverse();
       const both = a0 && a1;
       if (kind !== 4) for (let p = 0; p < 2; p++) { const R = [Q[0]];
         for (let j = 0; j + 1 < Q.length; j++) { const a = Q[j], b = Q[j + 1]; R.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
@@ -134,7 +154,7 @@
         const cs = Math.abs(dx * T.nx[n.i] + dz * T.nz[n.i]), sn = Math.sqrt(Math.max(0, 1 - cs * cs));
         const e = Math.min(8, Math.max(0, (Math.abs(n.lat) + W / 2 * sn - (wAt(n.i) - 0.6)) / Math.max(0.35, cs)));
         if (e > 0.05) { const p = [a[0] + dx * e, a[1] + dz * e]; if (first) Q.unshift(p); else Q.push(p); } };
-      if (kind !== 4) { ext(true); if (both) ext(false); }
+      if (kind !== 4 && !off) { ext(true); if (both) ext(false); }
       const P = [Q[0].slice()]; let j = 0, x = Q[0][0], z = Q[0][1];
       for (;;) { const n = near(x, z), a = n ? Math.abs(n.lat) : 1e9; let st = n && a < bar(n.i, n.sd) + 2.4 ? 0.3 : a < 25 ? 0.6 : 1.2;
         while (j < Q.length - 1) { const bx = Q[j + 1][0], bz = Q[j + 1][1], L = Math.hypot(bx - x, bz - z);
@@ -181,17 +201,22 @@
       if (!S.guide) S.guide = { x: GUIDE[0], z: GUIDE[1], n: near(GUIDE[0], GUIDE[1]), moved: 0 }; }
     S.mast = spot(MAST[0], MAST[1], 1.9 + MAST_HALF + 0.3, MAST_HALF + 0.5, MAST_HALF + 1.6);
     // the stones and the boards: past the signs' line (bar + 1.6 m) and clear of the ways and the houses, the nearest place to the map's
-    S.km = KM.map(([x, z]) => spot(x, z, SIGN_LINE + 0.3, 0.5, 0.4));
-    S.city = CITY.map(([x, z]) => spot(x, z, SIGN_LINE + 0.7, 0.8, 0.8));
+    // (a metre off the middle line on their side first, so that spot pushes them out to it)
+    const by = ([x, z, sd], o, m, h) => { const n = near(x, z), e = n ? sd - n.lat : 0; return n ? spot(x + T.nx[n.i] * e, z + T.nz[n.i] * e, o, m, h) : spot(x, z, o, m, h); };
+    S.km = KM.map((k) => by(k, SIGN_LINE + 0.3, 0.5, 0.4));
+    S.city = CITY.map((c) => by(c, SIGN_LINE + 0.7, 0.8, 0.8));
     return S;
   }
 
+  // (sc: a circle added after the crags were set, the late path's and the lamps': as a side road's, the builder's crags do not test it, so
+  // their numbers and places stay; a block of theirs that would stand in it is not shown; e.late: the roadside's small material (js/world-chase-bt7.js, bt25, bt58) does not test
+  // such a circle either, it draws its numbers as before and what lands in one is not shown: js/world-chase-bt6.js hid)
   // keeps the trees, plants and rocks off a circle, made smaller until it stays past the signs' line of every part of the road it is near
-  function keep(exclPush, x, z, r) {
+  function keep(exclPush, x, z, r, sc) {
     for (let rr = r; rr >= 0.45; rr *= 0.8) { let ok = true;
       for (let k = 0; k < 9 && ok; k++) { const a = k * Math.PI / 4, px = k < 8 ? x + Math.cos(a) * rr : x, pz = k < 8 ? z + Math.sin(a) * rr : z, n = near(px, pz);
         if (n && Math.abs(n.lat) - (k < 8 ? 0 : rr) < bar(n.i, n.sd) + SIGN_LINE) ok = false; }
-      if (ok) { exclPush(x, z, rr); return rr; } }
+      if (ok) { const e = exclPush(x, z, rr); if (sc && e) e.sc = e.late = 1; return rr; } }
     return 0;
   }
   const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
@@ -205,15 +230,26 @@
     BLDS = blds || []; PATHS = paths(); SPOT = spots(); BLD = [];
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
-        const [x, z] = Q[j], rr = keep(exclPush, x, z, pa.W / 2 + 0.8);
+        const [x, z] = Q[j], sc = LATE.includes(pa.id), rr = keep(exclPush, x, z, pa.W / 2 + 0.8, sc);
         if (rr < pa.W / 2 + 0.5) { const a = Q[j - 1], L = Math.hypot(x - a[0], z - a[1]) || 1, cx = -(z - a[1]) / L, cz = (x - a[0]) / L;
-          for (const sg of [-1, 1]) keep(exclPush, x + cx * sg * pa.W / 2, z + cz * sg * pa.W / 2, 1.1); } }
+          for (const sg of [-1, 1]) keep(exclPush, x + cx * sg * pa.W / 2, z + cz * sg * pa.W / 2, 1.1, sc); } }
       if (blds && pa.P.some((p) => blds.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
     for (const b of SPOT.bench) keep(exclPush, b.x, b.z, 1.3);
     keep(exclPush, SPOT.guide.x, SPOT.guide.z, 1);
     keep(exclPush, SPOT.mast.x, SPOT.mast.z, 6);
     for (const k of SPOT.km) keep(exclPush, k.x, k.z, 0.8);
     for (const c of SPOT.city) keep(exclPush, c.x, c.z, 1.2);
+    // the lamps: at each step of the lit stretch the first free place of a few about it (2 m past the barrier's line, off the ways, the
+    // houses, the level plots, the side roads and the furniture above), on their side of the road, else across it
+    { const pads = (o.P && o.P.pads) || [], roads = (T.def.stranske || []).map((q) => [q[3] || 5, q[q.length - 1]]).filter((q) => Array.isArray(q[1]) && q[1].length >= 4);
+      const dLine = (Q, x, z) => { let m = 1e9; for (let j = 2; j < Q.length; j += 2) { const ax = Q[j - 2], az = Q[j - 1], dx = Q[j] - ax, dz = Q[j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
+      const things = [...SPOT.bench, SPOT.guide, SPOT.mast, ...SPOT.km, ...SPOT.city, { x: PLATFORM[0], z: PLATFORM[1] }];
+      const free = (x, z) => { const n = near(x, z); return !!n && Math.abs(n.lat) >= bar(n.i, n.sd) + 1.9 && clearOfWays(x, z, 0.8) && !inHouse(x, z, 0.8) && !pads.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 0.4) &&
+        !roads.some((q) => dLine(q[1], x, z) < q[0] / 2 + 1.2) && !things.some((q) => Math.hypot(x - q.x, z - q.z) < 3); };
+      LAMPS = []; for (let s = LIT[0] + LAMP_STEP / 2; s < LIT[1]; s += LAMP_STEP) { let hit = null;
+        for (const sd of [LAMP_SIDE, -LAMP_SIDE]) { for (const ds of [0, 3, -3, 6, -6, 9, -9]) { const S = T.startS + s + ds, i = Math.max(0, Math.min(T.N - 1, Math.round(S / T.ds)));
+          if (Math.abs(S - T.startS) < 14) continue; const [x, , z] = at(S, sd * (bar(i, sd) + 2), 0); if (free(x, z)) { hit = { x, z, i, sd }; break; } } if (hit) break; }
+        if (hit && !LAMPS.some((q) => Math.hypot(q.x - hit.x, q.z - hit.z) < 18)) { LAMPS.push(hit); keep(exclPush, hit.x, hit.z, 1.2, 1); } } }
     return r;
   };
 
@@ -247,7 +283,7 @@
     for (const c of T.corners || []) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
     for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const b = side > 0 ? T.br[i] : T.bl[i];
       for (const d of [4, 8, 13, 19, 26]) { const o = side * (b + d);
-        if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+        if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
     const iS0 = T.idx(T.startS + 30), iS1 = T.idx(T.finishS - 30), byPull = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
     for (const side of [-1, 1]) { const nd = need[side > 0 ? 1 : 0];
       for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || byPull(i)) nd[i] = 0;
@@ -267,7 +303,7 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
 
-  function lay({ scen, P }) {
+  function lay({ scen, P, CR }) {
     const st = { ways: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, zebras: 0, platform: 0, benches: 0, guide: 0, mast: 0, km: 0, city: 0, verts: 0,
       at: { bench: SPOT.bench.map((b) => +b.moved.toFixed(2)), guide: +SPOT.guide.moved.toFixed(2), mast: +SPOT.mast.moved.toFixed(2), km: SPOT.km.map((k) => +k.moved.toFixed(2)), city: SPOT.city.map((c) => +c.moved.toFixed(2)) },
       stuck: [...SPOT.bench.filter((b) => b.stuck).map(() => 'bench'), ...(SPOT.mast.stuck ? ['mast'] : []), ...SPOT.km.filter((k) => k.stuck).map(() => 'km'), ...SPOT.city.filter((c) => c.stuck).map(() => 'city')] };
@@ -379,6 +415,10 @@
     for (const p of SPOT.city) { const g = scen.get(p.x, p.z), y = caGround(p.x, p.z), hs = p.n ? Math.atan2(T.tz[p.n.i], T.tx[p.n.i]) : 0, hc = hs + Math.PI / 2;
       box(g, p.x, y - 0.3, p.z, 0.08, 2.5, 0.08, hs, STEEL);
       box(g, p.x, y + 1.62, p.z, 0.03, 0.56, 1.24, hs, FRAME, FRAME); box(g, p.x, y + 1.66, p.z, 0.05, 0.48, 1.16, hs, WHITE, WHITE); st.city++; }
+
+    // the street lamps of the lit stretch (none on a bank far below or above the road)
+    st.lamps = 0; for (const q of LAMPS) { const y = caGround(q.x, q.z), d = T.hy[q.i] - y; if (Math.abs(d) > 4) continue;
+      World.cesta.svetilka(scen.get(q.x, q.z), q.x, y, q.z, Math.atan2(-q.sd * T.nz[q.i], -q.sd * T.nx[q.i]), 8.2 + Math.max(0, d)); if (CR && CR.avoid) CR.avoid(q.x, q.z, 0.7); st.lamps++; }
 
     st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q]), ...SPOT.km.map((q) => ['km', q]), ...SPOT.city.map((q) => ['city', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;

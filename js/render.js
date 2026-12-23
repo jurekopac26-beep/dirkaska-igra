@@ -4686,10 +4686,12 @@ const Render = (function () {
       p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(T.w * (FL.w || 3.2), 1, T.w * (FL.w || 3.2)); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity();
       fp[k * 3] = p.x; fp[k * 3 + 1] = p.y - 0.03; fp[k * 3 + 2] = p.z; return y; };
     spots.forEach((kk, k) => {
-      const s = kk * 30 + 10, i = T.idx(s), sd = kk % 2 ? 1 : -1, e = sd > 0 ? (T.br ? T.br[i] : T.w) : (T.bl ? T.bl[i] : T.w), d = sd * (Math.max(T.w, Math.min(e, T.w + 6)) + 1.2);
+      const s = kk * 30 + 10, i = T.idx(s), sd = kk % 2 ? 1 : -1, e = sd > 0 ? (T.br ? T.br[i] : T.w) : (T.bl ? T.bl[i] : T.w), BW = T.def.lampsBehind, P = BW ? T.pitAt(s) : null,
+        d = sd * (Math.max(T.w, BW ? Math.max(e, P && P.gap && P.sd === sd ? P.lout : 0) : Math.min(e, T.w + 6)) + 1.2);   // (def.lampsBehind: behind the wall however far it is, and past the pit lane where it leaves or joins the road; else at most 7.2 m off the road's edge)
       const y = pool(k, i, T.px[i] + T.nx[i] * sd * T.w * 0.35, T.pz[i] + T.nz[i] * sd * T.w * 0.35);
       if (FM) return;
-      p.set(T.px[i] + T.nx[i] * d, y, T.pz[i] + T.nz[i] * d); sc.set(1, 1, 1); m4.compose(p, q, sc); poles.setMatrixAt(k, m4);
+      p.set(T.px[i] + T.nx[i] * d, y, T.pz[i] + T.nz[i] * d); if (BW && Math.abs(d) > T.w + 7.3 && world.groundH) p.y = world.groundH(p.x, p.z);   // (far from the road: on the ground there)
+      sc.set(1, 1, 1); m4.compose(p, q, sc); poles.setMatrixAt(k, m4);
       p.y += 9; q.setFromAxisAngle(up, -Math.atan2(T.nz[i], T.nx[i])); m4.compose(p, q, sc); heads.setMatrixAt(k, m4);
       hp[k * 3] = p.x - T.nx[i] * sd * 0.3; hp[k * 3 + 1] = p.y - 0.3; hp[k * 3 + 2] = p.z - T.nz[i] * sd * 0.3;   // (the glow just under the lamp, towards the road)
       hc[k * 4] = 1; hc[k * 4 + 1] = 0.84; hc[k * 4 + 2] = 0.6; hc[k * 4 + 3] = 0.5; hs[k] = 5.5;
@@ -6632,6 +6634,9 @@ const Render = (function () {
     const M = c.M, rel = (im, i, src) => im.setMatrixAt(i, src), lo = c.lo;
     const fx = cam.vcx - camera.position.x, fz = cam.vcz - camera.position.z, fl = Math.hypot(fx, fz) || 1;
     const pxK = 1.8 * window.innerHeight / (2 * Math.tan(camera.fov * Math.PI / 360)), cnt = [0, 0, 0, 0];   // (pxK: a man's height on the screen 1 m off, in pixels; cnt: the men so far in the near set and the far one, and their helmets)
+    const shF = curTrack && curTrack.def.crewShadow;   // (def.crewShadow: the crews cast their shadows only once the nearest man is within that many metres, Bathurst: further off, coming out of the last corner, they do not show)
+    if (shF) { let on = false; for (const m of c.men) { const dx = m.x - camera.position.x, dz = m.z - camera.position.z; if (dx * dx + dz * dz < shF * shF) { on = true; break; } }
+      if (c.shOn !== on) { c.shOn = on; if (!c.shM) c.shM = c.grp.children.filter(m => m.castShadow); for (const m of c.shM) m.castShadow = on; } }
     for (let k = 0; k < c.men.length; k++) { const m = c.men[k];
       crewMan(m, dt, snap);
       let S = M, i = k, h = k;   // (his set, his instance in it and his helmet's)
@@ -11154,8 +11159,8 @@ const Render = (function () {
     const shot = { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: 50, fogD: 80, near: 2, gy: 0 }, res = { shot, k: -1, a: 0 };
     function build(T) {
       const PL = places(T), TL = themeId === 'pikes' ? 196 : (T && T.def.flyTL != null ? T.hy[T.idx(T.startS)] + T.def.flyTL : Infinity);   // TL: the tree line, metres above the start (Pikes Peak's, a track's own def.flyTL; elsewhere trees all the way)
-      const G = world.groundH, s0 = T.startS, s1 = T.finishS, n = Math.ceil((s1 - s0) / STEP) + 1, sAt = (j) => Math.min(s1, s0 + j * STEP);
-      const road = (s) => { const f = clamp(s, 0, T.len - 1) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), u = f - i; return [lerp(T.px[i], T.px[i + 1], u), lerp(T.hy[i], T.hy[i + 1], u), lerp(T.pz[i], T.pz[i + 1], u)]; };
+      const G = world.groundH, loop = T.finishS <= T.startS, s0 = T.startS, s1 = loop ? T.startS + T.len : T.finishS, n = Math.ceil((s1 - s0) / STEP) + 1, sAt = (j) => Math.min(s1, s0 + j * STEP);   // (a circuit: one lap from the start line round to it)
+      const road = (s) => { const f = (loop ? ((s % T.len) + T.len) % T.len : clamp(s, 0, T.len - 1)) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), u = f - i; return [lerp(T.px[i], T.px[i + 1], u), lerp(T.hy[i], T.hy[i + 1], u), lerp(T.pz[i], T.pz[i + 1], u)]; };
       const mid = (s) => {   // the course's middle line: the road averaged over +-150 m (less towards the ends: there the start line, the finish itself)
         const W = 150 * Math.min(Core.sstep(s0, s0 + 450, s), Core.sstep(s1, s1 - 450, s)); if (W < 2) return road(s);
         let x = 0, y = 0, z = 0, w = 0; for (let d = -2 * W; d <= 2 * W; d += 10) { const p = road(s + d), q = Math.exp(-(d * d) / (W * W)); x += p[0] * q; y += p[1] * q; z += p[2] * q; w += q; }

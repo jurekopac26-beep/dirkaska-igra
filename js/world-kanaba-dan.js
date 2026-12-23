@@ -23,7 +23,7 @@
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
     return KD_ON ? KD_DEF : null;
   };
-  World.ext.kanabaDan = { last: null };
+  World.ext.kanabaDan = { last: null, posts: null };
 
   function build(K) {
     const O = option(); World.ext.kanabaDan.last = null; if (!O || !K.CR || !K.exclPush) return 0;
@@ -79,6 +79,14 @@
         if (a) for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 + p.ox, p.y + 0.95, (a.z + p.z) / 2 + p.oz]);
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 - p.ox, p.y + 0.95, (a.z + p.z) / 2 - p.oz]); }
+        a = p; } };
+    // the same tape across a side road's mouth, where no rail stands on the barrier line (the rally's rules tape the junctions: docs/proge/kanaba-dan-dirke.md),
+    // just beyond that line, so one sees where the driving ends: the stakes beside the side road, none on it, two lines of tape over it in one span
+    const mouthTape = (sr, sa, sb) => { const q = sr[10] || [], side = sr[1], onIt = (p) => { for (let k = 0; k < q.length; k += 3) if (Math.hypot(p.x - q[k], p.z - q[k + 1]) < 3.6) return true; return false; }; let a = null;
+      for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, 0.5); if (near(p.x, p.z) < 0.3 || Math.abs(p.y - p.hy) > 1.3) { a = null; continue; } if (onIt(p)) continue;
+        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);
+        if (a) { const n = 2 * Math.max(2, Math.round(Math.hypot(p.x - a.x, p.z - a.z) / 1.5)); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
+          for (const h of [0.45, 0.92]) for (const o of [1, -1]) g.quadO(L(t0, h), L(t1, h), L(t1, h + 0.1), L(t0, h + 0.1), c, [(a.x + p.x) / 2 + o * p.ox, p.y + 0.95, (a.z + p.z) / 2 + o * p.oz]); } }
         a = p; } };
     // a canopy 3 m x 3 m with a flat top (no print), four legs, a table under it
     const canopy = (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
@@ -150,6 +158,9 @@
       if (C) { const s1 = at('Serpentina'); if (s1 != null) { tape(s1 - 40, s1 - 16, level(s1 - 40, s1 - 16, 2), 1.4); } }
     }
 
+    /* ---- the side road's mouth at 4700 m, right: the rails end before it and begin after it ---- */
+    if (B) for (const sr of T.def.sideRoads || []) if (sr[1] > 0 && Math.abs(sr[0] - 4700) < 5) mouthTape(sr, sStart + 4680, sStart + 4710);   // (from 4680 m: its first stake stands behind the rail's end, no gap between them)
+
     /* ---- the finish: marshals at the line, the ambulance, the road closed beyond the cars' park ---- */
     {
       const s1 = sFin, sd = K.padF && K.padF.sd ? K.padF.sd : 1, e = Math.min(sMax, s1 + 150);
@@ -163,6 +174,33 @@
     return nThings;
   }
 
+  /* ---- no race day (?dan=0): the side road's mouth at 4700 m, right, has no tape, so a row of posts shows where the driving ends (the user's choice of
+     23. 12. 2026, card kanaba-ustje-f2-2312: as at the junctions of the other tracks, js/world-cesta.js predmeti): on the barrier's line across the gap
+     in the rails (0.3 m beyond it, as there), a post every ~1.5 m, half a gap from the rails' ends, each on the surface one sees under it; a dark foot, an
+     orange body with two white bands, no inscriptions. Drawn into the scenery's chunks: no draw call of its own, nothing knockable, the limit of the
+     driving as it was. Whether anything stands there in the real place is not in the sources ---- */
+  function mouthPosts(K) {
+    World.ext.kanabaDan.posts = null; const out = K.out, sr = (T.def.sideRoads || []).find((r) => r[1] > 0 && Math.abs(r[0] - 4700) < 5);
+    if (!sr || !out || !out.barKind || !K.scen) return 0;
+    const side = sr[1], ic = T.idx(K.sStart + sr[0]), open = (i) => i > 1 && i < T.N - 2 && out.barKind(i, side) < 0;
+    let a = ic, b = ic; if (!open(ic)) return 0;
+    while (ic - a < 20 && open(a - 1)) a--; while (b - ic < 20 && open(b + 1)) b++;
+    // (the line from the last sample with a rail to the first with one again)
+    const LN = [], S = [0], Q = {}; for (let f = a - 1; f <= b + 1 + 1e-6; f += 0.25) { const i = Math.floor(f), t = f - i, j = Math.min(T.N - 1, i + 1), o = side * (T.br[i] + (T.br[j] - T.br[i]) * t + 0.3);
+      LN.push([T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * o, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * o, i]); }
+    for (let k = 1; k < LN.length; k++) S[k] = S[k - 1] + Math.hypot(LN[k][0] - LN[k - 1][0], LN[k][1] - LN[k - 1][1]);
+    const len = S[S.length - 1], n = Math.max(2, Math.round(len / 1.5)), OR = [0.96, 0.4, 0.06], WH = [0.94, 0.94, 0.91], DK = [0.14, 0.14, 0.15];
+    const POST = [[0.4, OR], [0.12, WH], [0.12, OR], [0.12, WH], [0.2, OR]], at = [];
+    for (let k = 0, m = 1; k < n; k++) { const s = len * (k + 0.5) / n; while (m < S.length - 1 && S[m] < s) m++;
+      const t = S[m] > S[m - 1] ? (s - S[m - 1]) / (S[m] - S[m - 1]) : 0, x = LN[m - 1][0] + (LN[m][0] - LN[m - 1][0]) * t, z = LN[m - 1][1] + (LN[m][1] - LN[m - 1][1]) * t;
+      let y0 = caGround(x, z); if (T.query && T.yAt) { const q = T.query(x, z, LN[m][2], Q); if (q && q.k >= 0) y0 = Math.max(y0, T.yAt(q)); }   // (on the side road: its own surface)
+      const g = K.scen.get(x, z); let y = y0 + 0.04; cyl(g, x, y0 - 0.04, z, 0.2, 0.08, 6, DK, DK);
+      for (let j = 0; j < POST.length; j++) { cyl(g, x, y, z, 0.1, POST[j][0], 6, POST[j][1], j === POST.length - 1 ? OR : null); y += POST[j][0]; }
+      at.push(+x.toFixed(2), +y0.toFixed(2), +z.toFixed(2)); }
+    World.ext.kanabaDan.posts = { n, from: +(a * T.ds - K.sStart).toFixed(0), to: +(b * T.ds - K.sStart).toFixed(0), len: +len.toFixed(1), at };   // (for the pictures and the tests)
+    return n;
+  }
+
   const prev = LOOK.extra;
-  LOOK.extra = (o) => { if (prev) prev(o); if (T) build(o); };
+  LOOK.extra = (o) => { if (prev) prev(o); if (T) { build(o); if (!option()) mouthPosts(o); else World.ext.kanabaDan.posts = null; } };
 })();

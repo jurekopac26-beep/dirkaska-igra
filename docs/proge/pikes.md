@@ -13,3 +13,71 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js pikes`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
 - **Izletna cona** (izmerjeno 2. 12. 2026, ponovno `node tools/izletna-cona.js pikes`: 0 %, povprečno 6,7 m; merilo v `docs/proge-po-drzavah.md`, »Izletna cona«): pregrade do 3 m od roba asfalta ni nikjer, **0 %** dolžine dirke (6,1 km), na obeh straneh tudi 0 %; pravilo je izpolnjeno. V igri (meja, ob kateri se avto ustavi, `T.bl`/`T.br` manj polovica širine asfalta, cesta 14 m, na vsakih 5 m) je pas ob asfaltu najmanj 3,5 m, povprečno 6,3 m levo in 7,1 m desno. Na 84 % dolžine je na ožji strani 3,5–4 m, na 16 % je širši, do ~11,5 m; po kilometrih ima na obeh straneh nad 4 m 27 % prvega in 21 % drugega kilometra, najmanj lasnice „W“ in greben (3–5 km: 5–8 %). Ker sta pot in višine ročno narisani (ne iz OpenStreetMap), je meritev v igri glavna. Prava cesta (Pikes Peak Highway v OpenStreetMap, asfalt, 19,99 km od starta pri Crystal Creek Reservoir do vrha; širina ~7 m, ker OpenStreetMap nima podatka): nobena stavba, zid ali ograja ni do 3 m od roba; najbližja je stavba pri Glen Cove (~19 m), na vrhu stavbe ob parkirišču (~32 m in več). Jeklenih ograj in pečin OpenStreetMap ob tej cesti nima vrisanih, zato je to spodnja meja; jeklena ograja ob resnični gorski cesti po merilu proge ne izloči. Edini most na cesti je pod startom, predorov ni.
+
+## Popis po odsekih 200 m in ocene (23. 12. 2026)
+
+Popis levo in desno do 60 m po OSM, Copernicus DEM GLO-30, ESA WorldCover in karti višin krošenj: komentar 7974746780 na #1627. Dirka v igri meri 6117,6 m, v resnici 19.990 m (1 m igre ≈ 3,27 m ceste). **Preslikava**: predmeti po skupnih krajih (Halfway, Glen Cove, Devil's Playground, Boulder Park), popis, teren in gozd po deležu poti; zato je predmet v igri lahko do ~280 m drugje kot v popisu. Enotna preslikava še ni potrjena.
+
+Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih (neodvisnega pregleda še ni). »Cesta« so asfalt, črte in ustja, ne os in širina. Kjer sta dve številki, je prva pred popravki 23. 12. Stavbe stojijo samo pri Halfway, Glen Cove, Devil's Playground in na vrhu ter so štete med predmete.
+
+| m igre | cesta | predmeti | rastje in tla | teren | zakaj ne vsaj 4 |
+|---|---|---|---|---|---|
+| 0–200 | 4 | 2 → 3 | 4 | 2 | teren obrnjen na eni strani; Catamount Road in tri parkirišča desno ne gredo: prostor zaseda dirkaška oprema |
+| 200–400 | 4 | 3 | 4 | 3 | teren za 32 m previsok ali prenizek pri 60 m; zbiralnik in odcep Crystal Creek: odločitev 2 |
+| 400–600 | 4 | 2 → 3 | 4 | 2 | teren obrnjen na obeh straneh; dva odcepa levo, v OSM je tik ob cesti samo 334C |
+| 600–800 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 800–1000 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 1000–1200 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 1200–1400 | 4 | 4 | 4 | 3 | teren za 31/29 m previsok ali prenizek pri 60 m |
+| 1400–1600 | 4 | 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 1600–1800 | 4 | 3 → 4 | 3 | 3 | teren za 17 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj |
+| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica odstranjena 23. 12. (v OSM je ni), jasa in tabla ostaneta |
+| 2000–2200 | 4 | 4 | 4 | 4 | – |
+| 2200–2400 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 2400–2600 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 2600–2800 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj |
+| 2800–3000 | 4 | 3 | 2 | 3 | teren za 26 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj; veliko parkirišče Glen Cove je v OSM desno; desno je ograja in pade 4–14 m |
+| 3000–3200 | 4 | 3 → 4 | 2 | 4 | gozd se konča prezgodaj |
+| 3200–3400 | 4 | 3 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; melišča kot ploskve manjkajo |
+| 3400–3600 | 4 | 3 | 4 | 2 | teren obrnjen na eni strani; potok Cove Creek: v OSM ga ni, neznano |
+| 3600–3800 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 3800–4000 | 4 | 4 | 4 | 3 | teren za 32 m previsok ali prenizek pri 60 m |
+| 4000–4200 | 4 | 2 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4200–4400 | 4 | 2 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4400–4600 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4600–4800 | 4 | 3 → 4 | 4 | 4 | – |
+| 4800–5000 | 4 | 3 → 4 | 4 | 3 | teren za 19/16 m previsok ali prenizek pri 60 m |
+| 5000–5200 | 4 | 3 → 4 | 4 | 3 | teren za 22/28 m previsok ali prenizek pri 60 m; ribnika ni, teren je prestrm |
+| 5200–5400 | 4 | 3 → 4 | 4 | 3 | teren za 18 m previsok ali prenizek pri 60 m; parkirišča Boulder Park ni, ni ravnine |
+| 5400–5600 | 4 | 3 → 4 | 4 | 4 | – |
+| 5600–5800 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 5800–6000 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 6000–6118 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani; center za obiskovalce levo namesto desno, za ciljem |
+
+Česar v tej veji nismo popravljali:
+
+- **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
+- **Gozd od ~2600 do ~3300** je delo odprtega #1581.
+- **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
+
+Popravki in slike: [pikes-osm.md](pikes-osm.md).
+
+## Tretja faza (23. 12. 2026, veja `dodelava/pikes-faza-3`)
+
+Izvedene so izbire uporabnika s strani Odločitve (kartice 318–320); velja za `pikes` in `pikesg` (skupni svet `js/world-pikes.js`).
+
+- **318, Glen Cove, desno parkirišče: še ni dodano.** Izbrano je bilo »dodamo, ko je teren urejen«. Teren ob cesti še ni urejen (#2102 je odprt osnutek in `js/world-pikes.js` ne spreminja; desno pri 2600–2700 m teren pade 4–14 m), zato parkirišče čaka nanj.
+- **319, žičnica pri 1959 m: odstranjena** (postaji, stebri, vrv, sedeži, stojalo in hišica); heliport pri Glen Cove ostane nespremenjen. Jasa žičnice ostane (isti izključitveni krogi v istem vrstnem redu in istih 38 naključnih števil), zato gozd, skale in vse drugo ob progi stoji, kjer je stalo. Obledela tabla ob serpentini ostane. Komentator stebrov in trase žičnice ne omenja več (`js/tracks/pikes.js`, `js/tracks/pikesg.js`).
+- **320, rob snega: mehkejši in nepravilen.** Prehod je trikrat širši (pas šuma ±0,12 namesto ±0,04) in rob premikata dva dodatna šuma (9 m in 60 m). Razporeda snega konec junija ni v nobenem viru, zato je oblika roba **ocena**. Količina snega, izmerjena kot vsota deleža snega v 9209 točkah 8–60 m ob cesti nad mejo snega: 2905 prej, 2938 zdaj (+1,1 %); točk v prehodnem pasu 1569 prej, 2757 zdaj.
+- **Rob trka in naklon ceste se nista spremenila** (spremenjeni so samo okrasni predmeti in barva tal), zato meritev pred/po ni. Risanje: žičnica je odpadla, novega ni nič, torej manj klicev in oglišč kot prej.
+- **Golden**: potrebna sta `pikes` in `pikesg` (samo `golden.yml`, v tej veji ni osvežen).
+- **Odprto vprašanje** (ni odločeno): ali ostaneta obledela tabla ob serpentini in jasa nekdanje žičnice.
+
+Slike s kamero za avtom, prej in potem:
+
+| | prej | potem |
+|---|---|---|
+| 1940 m, žičnica | ![prej](../slike/pikes-faza-3/zicnica-1940m-pred.webp) | ![potem](../slike/pikes-faza-3/zicnica-1940m-po.webp) |
+| 5200 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5200m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5200m-po.webp) |
+| 5900 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5900m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5900m-po.webp) |

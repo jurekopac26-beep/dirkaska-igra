@@ -17,6 +17,7 @@
 // Možnosti (prepišejo proge.json uvoz): --pred <m> (start toliko pred začetkom odseka, cesta se po potrebi podaljša), --grid <m> (narisana cesta
 // pred startom), --izt <m> (iztek za ciljem), --hw <m> (polovična širina asfalta), --hwG <m> (na makadamu), --polmer <m>, --naklon <delež>, --sveze,
 // --dvig <m> (vsa cesta toliko više ali niže glede na teren, naklon ostane: kjer jo omejeni naklon dvigne nad višinski model, npr. Tapini).
+// V proge.json samo: uvoz.reke false (brez riverBeds: svet proge riše reko sam, npr. js/world-ghoufi.js).
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -544,7 +545,7 @@ async function main() {
     bends: bRace, elevSmooth: 12, elevDm: H5, surf, widths,
     dem: { x0, z0, nx: dnx, nz: dnz, cell, base: +base.toFixed(2), tr: ED.tr, rows: ED.rows, res: ED.res },
     lc: { x0, z0, nx: lnx, nz: lnz, cell: lcell, rle: rleLC(lc) },
-    zones, lifts, bld, lakes, riverBeds: rivers, pulls, vistas, trees, sideRoads: SR, points: P5,
+    zones, lifts, bld, lakes, riverBeds: E.uvoz && E.uvoz.reke === false ? [] : rivers, pulls, vistas, trees, sideRoads: SR, points: P5,
   };
   let gmax = 0; for (let i = iS; i < iF; i++) gmax = Math.max(gmax, Math.abs(HT.h[i + 1] - HT.h[i]) / ds);
   console.log(`zapis: dirka ${data.realKm} km, ${data.alt[0]} -> ${data.alt[1]} m (najstrmeje ${(gmax * 100).toFixed(1)} %), ovinkov ${bRace.length} (serpentin ${bRace.filter(b => b[3] > 140).length}), ` +

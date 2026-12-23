@@ -3799,6 +3799,7 @@ const World = (function () {
     if ((T.def.roadSurface === 'makadam' && !(T.def.wearPaved && T.pavedAt)) || THEME === 'pikes' || !T.rl || !tex.wear) return;   // (Pikes Peak's road has its own cracks and patches; a gravel road with def.wearPaved: only its asphalt worn)
     const N = T.N, ds = T.ds, w = T.w, len = T.len, open = T.open, R = rng(4242), bk = { dy: 0, sl: 0 }, cells = new Map(), lim = w - 0.6;
     const kw = ROAD_WEAR[THEME] != null ? ROAD_WEAR[THEME] : open ? 0.8 : 0.3;   // (how worn: the gaps between the patches and cracks grow as it falls)
+    if (kw === 0) return;   // (roadWear: 0 in js/tracks/<id>.js: a road of setts, no tar to crack or patch)
     const at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N), HYi = (i) => (T.hasElev ? T.hy[i] : 0);
     // (a stage of several widths and surfaces, Track.wa / sf (Harju): its own width at each sample, and only its tarmac worn, not the gravel or the cobbles)
     const iOd = slediOdI() + (T.def.slediOd != null ? Math.ceil(2 / ds) : 0);   // (2 m past the zone's start: a strip across the road, turned a little, does not reach back over it)
@@ -4124,7 +4125,8 @@ const World = (function () {
     const gh0 = o.groundH; if (!gh0) return;
     const ghC = new Map(), gh = (x, z) => { const k = Math.round(x * 8) * 1048576 + Math.round(z * 8); let h = ghC.get(k); if (h === undefined) ghC.set(k, h = gh0(x, z)); return h; };   // (neighbouring strips share their corners)
     o.root.updateMatrixWorld(true);
-    const cells = new Map(), chunk = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
+    const cells = new Map(), AC = o.aoCell || 256, chunk = (x, z) => { const k = Math.floor(x / AC) + ',' + Math.floor(z / AC);   // (o.aoCell: another chunk size, so one wall is not cut in two draw calls)
+      let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
     const V = new Float64Array(9);
     const strip = (x0, y0, z0, x1, y1, z1, ox, oz, h) => {   // the foot (x0..x1), the face's outward level normal, its height
       const g0 = gh(x0, z0); if (y0 - g0 > 0.25 || y0 - g0 < -0.45) return;   // (not standing on the ground: a bridge, a roof, a balcony)
@@ -4798,9 +4800,9 @@ const World = (function () {
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
       this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; }
-    add(x, y, z, rot, sxz, sy, col) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);
+    add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
       const f = this.tf, tall = this.th && this.th * sy >= THIN.h;
-      if (tall || f) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
+      if (!keep && (tall || f)) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
         if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
         if (f && c >= f[0]) sxz *= f[2]; }   // (THIN_FAR: the trees left stand broader)
       let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }

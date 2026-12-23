@@ -146,10 +146,16 @@
     if (L) { const e = W.e, shore = W.h + 0.9 - 0.35 * e; if (e > -30) f = Math.min(f, e > 0 ? Math.max(W.h - 3.5, shore) : lerp(shore, f, sstep(0, -30, e))); }   // (the water line ~3 m inside the shore polygon)
     return f;
   }
+  let vrStaro = false;
+  function vrBlend(dd) {   // the share of the real terrain dd metres beyond the barrier (0: the road's own height). The frozen tracks as they were: all of it
+    // only 42 m out, so the slopes by the road looked flat; the others have it 20 m out. Up to 9 m the same on both: more than a terrain cell's diagonal
+    // (VRC), so no triangle that reaches inside the barriers changes (the road, its verge and whatever stands there keep their ground)
+    const w = sstep(1, 42, dd), d = T.def; return dd <= 9 || vrStaro || d.test || d.pending ? w : Math.max(w, sstep(9, 20, dd));   // (vrStaro: vrGroundRail)
+  }
   function vrH(x, z) {   // terrain height
     const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn; let h;
     if (i < 0) h = vrFar(x, z);
-    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), sstep(1, 42, dd)); }
+    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), vrBlend(dd)); }
     const pads = VR.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k], d = Math.hypot(x - p.x, z - p.z), pb = p.b || 12; if (d < p.r + pb) h = lerp(p.h, h, sstep(p.r, p.r + pb, d)); }   // level plots: the huts, the car park at the pass
     for (const b of VR.gul) {   // a gully under a bridge: a stream bed bw wide with steep banks, out to 60 m either side (only where that bridge's own stretch is the nearest road)
       if (i < 0 || Math.abs(i - b.i) * T.ds > b.half + 30) continue;
@@ -169,11 +175,11 @@
   // back to the land 13 m out, along the whole part drawn and fading out 10 m past its end; only beyond the road's barrier line (the road's
   // own levelling inside it)
   const VRSP = { S: null, j: -1, f: 0, t: 0, u: 0, kx: 1, kz: 0 }, VRSQ = {}, VRSA = { S: null, t: 0, u: 0, hw: 0 };
-  let STG = null;
+  let STG = null, SW = 0;   // (SW, def.sideBank, m: that much more room for the bank down to the land, where the side road stands high over it: Kanaba)
   function vrStubs() {
-    const g = STG = T.stubs && T.stubs.length ? new Map() : null; if (VR) VR.sg = g; if (!g) return;
+    const g = STG = T.stubs && T.stubs.length ? new Map() : null; SW = T.def.sideBank || 0; if (VR) VR.sg = g; if (!g) return;
     for (const S of T.stubs) { const b = S.bb;
-      for (let a = Math.floor((b[0] - 14) / 64); a <= Math.floor((b[2] + 14) / 64); a++) for (let c = Math.floor((b[1] - 14) / 64); c <= Math.floor((b[3] + 14) / 64); c++) { const k = a * 65536 + c; let L = g.get(k); if (!L) g.set(k, L = []); L.push(S); } }
+      for (let a = Math.floor((b[0] - 14 - SW) / 64); a <= Math.floor((b[2] + 14 + SW) / 64); a++) for (let c = Math.floor((b[1] - 14 - SW) / 64); c <= Math.floor((b[3] + 14 + SW) / 64); c++) { const k = a * 65536 + c; let L = g.get(k); if (!L) g.set(k, L = []); L.push(S); } }
   }
   function vrStubAt(x, z, m) {
     const L = STG && STG.get(Math.floor(x / 64) * 65536 + Math.floor(z / 64)); if (!L) return null;
@@ -185,13 +191,19 @@
   }
   function vrStubH(x, z, h, dd) {
     const L = STG && STG.get(Math.floor(x / 64) * 65536 + Math.floor(z / 64)); if (!L || dd < 0.5) return h;
-    for (const S of L) { const b = S.bb; if (x < b[0] - 8 || x > b[2] + 8 || z < b[1] - 8 || z > b[3] + 8) continue;
+    for (const S of L) { const b = S.bb; if (x < b[0] - 8 - SW || x > b[2] + 8 + SW || z < b[1] - 8 - SW || z > b[3] + 8 + SW) continue;
       VRSP.S = null; if (!T._stubProj(S, x, z, VRSP)) continue;
       const t = VRSP.t, au = Math.abs(VRSP.u), hw = T.stubHw(S, t, VRSP.u), end = S.end === 2 ? S.L + 1 : S.Lend;
-      if (t < 0 || t > end + 10 || au > hw + 13) continue;
-      const f = sstep(hw + 13, hw + 4, au) * sstep(end + 10, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
+      if (t < 0 || t > end + 10 + SW || au > hw + 13 + SW) continue;
+      const f = (SW ? clamp((hw + 13 + SW - au) / (9 + SW), 0, 1) : sstep(hw + 13, hw + (T.def.mouths === 'round' ? 6 : 4), au)) * sstep(end + 10 + SW, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
       const q = au < hw + S.lim + 3 ? T.queryLook(x, z, T.stubHint(S.k, t), VRSQ) : null, ys = q && q.k === S.k ? q.y : T.stubPt(S.k, t, VRSQ).y;   // (its surface; the profile out where the query gives the road's)
-      h = lerp(h, ys - 0.15, f);
+      let dip = 0;
+      if (T.def.mouths === 'round' && q && q.k === S.k) {   // (in a dip the coarse grid's straight cells came up through the asphalt: each vertex as much lower as the line to its neighbour is over the surface halfway)
+        const y0 = T.yAt(q), t0 = T.stubHint(S.k, t), y = (a, b) => { const e = T.queryLook(x + a * VRC, z + b * VRC, t0, VRSQ); return e.k === S.k ? T.yAt(e) : NaN; };
+        for (const [a, b] of [[1, 0], [0, 1], [1, -1], [-1, 0], [0, -1], [-1, 1]]) { const m = (y0 + y(a, b)) / 2 - y(a / 2, b / 2); if (m > dip) dip = m; }
+        dip = Math.min(dip, 0.4);
+      }
+      h = lerp(h, ys - 0.15 - dip, f);
     }
     return h;
   }
@@ -204,6 +216,15 @@
     const G = VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
     if (u + v <= 1) { const a = vrGH(i, j); return a + u * (vrGH(i + 1, j) - a) + v * (vrGH(i, j + 1) - a); }
     const d = vrGH(i + 1, j + 1); return d + (1 - u) * (vrGH(i, j + 1) - d) + (1 - v) * (vrGH(i + 1, j) - d);
+  }
+  function vrGroundRail(x, z, gh = vrGH, hAt = vrH) {   // the ground as the rule for the rails and the marker posts reads it: with the land's share as on the frozen tracks (vrBlend), so
+    // both stand where they always did (the posts on the verge can be knocked over: the verge drives the same whatever the slope behind the barrier);
+    // gh, hAt: a world's own height at a grid vertex (kept) and at a point (Los Caracoles', Tianmen's)
+    const G = VR.G, d = T.def, st = d.test || d.pending, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, O = G.rail || (G.rail = new Map());
+    const at = (a, b) => { const h = gh(a, b), k = b * G.nx + a, dd = G.dd[k]; if (st || dd <= 9 || dd >= 42) return h; let o = O.get(k);
+      if (o === undefined) { vrStaro = true; try { o = hAt(G.x0 + a * VRC, G.z0 + b * VRC); } finally { vrStaro = false; } O.set(k, o); } return o; };
+    if (u + v <= 1) { const a = at(i, j); return a + u * (at(i + 1, j) - a) + v * (at(i, j + 1) - a); }
+    const e = at(i + 1, j + 1); return e + (1 - u) * (at(i, j + 1) - e) + (1 - v) * (at(i + 1, j) - e);
   }
   function vrSlope(x, z) { const a = vrGround(x - 2.5, z), b = vrGround(x + 2.5, z), c = vrGround(x, z - 2.5), d = vrGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function vrSnow(x, z, A, ny) {   // how much of the first snow of the autumn lies at (x, z) (A: metres above the sea, ny: the ground's slope): from ~1480 m on the flatter
@@ -413,17 +434,30 @@
      stubRails). stubGeo draws the surfaces into the road's own 120 m chunks (emit: no draw call of their own); stubProps the knockable posts
      and cones, the rail or the gate at its end with the closure board, the street's name. ---- */
   function stubCorner(S, c) {   // corner c (0: left of it going in, 1: right): its apex V (where the two edges meet) and the arc's points from its own edge to the road's, each [x, z]; UT: each one's [t, u] on the side road (the texture's way)
-    const k = S.k, sg = c ? 1 : -1, r = S.cr, lt = S.lt[c], th = S.th[c], tv = S.tv[c], n = Math.max(3, Math.ceil((Math.PI - th) / 0.2)), F = {}, Q = {}, w = T.w;
+    const k = S.k, sg = c ? 1 : -1, r = S.cr, lt = S.lt[c], th = S.th[c], tv = S.tv[c], n = Math.max(3, Math.ceil((Math.PI - th) / 0.2)), F = {}, Q = {}, w = T.w - (T.def.mouths === 'round' ? 0.06 : 0);   // ('round': the mouth laps 4 cm over the road's edge, no gap between)
     const at = (a, e) => { const p = T.stubPt(k, tv + a, F), u = sg * (S.hw + e); return [p.x - p.tz * u, p.z + p.tx * u]; };
     const edge = (P, onto) => { const q = T.queryLook(P[0], P[1], S.i0, Q); if (q.deep) return P; const e = w + 0.02 - Math.abs(q.d), sd = q.d >= 0 ? 1 : -1;   // (onto the road's edge along its normal: a point on its asphalt out, onto: one short of it in too)
       if (e > 0 || onto) { P[0] += q.nx * sd * e; P[1] += q.nz * sd * e; } return P; };
     const V = edge(at(0, 0), true), A = [], UT = [[tv, sg * S.hw]];
+    /* def.mouths 'round' (Ujarrás): the arc a true circle touching both edges: it leaves the side road's edge where the surface's own corner does (lt), its
+       radius found so that it just reaches the road's edge there. The fixed radius does not at a sharp angle (28°) or on a bend: a torn, wavy corner */
+    if (T.def.mouths === 'round') {
+      const mid = (r) => { const M = at(lt, r), q = T.queryLook(M[0], M[1], S.i0, Q); return q.deep ? null : { x: M[0], z: M[1], g: Math.abs(q.d) - (w + 0.02) - r, nx: q.nx * (q.d >= 0 ? -1 : 1), nz: q.nz * (q.d >= 0 ? -1 : 1) }; };   // (g: from the circle to the road's edge; n: towards the road)
+      let lo = 0.2, hi = 24, M = mid(lo);
+      if (M && M.g > 0) {
+        for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2, C = mid(m); if (C && C.g > 0) { lo = m; M = C; } else hi = m; }
+        const E = at(lt, 0), a0 = Math.atan2(E[1] - M.z, E[0] - M.x), da = Math.atan2(M.nz, M.nx) - a0, sw = Math.atan2(Math.sin(da), Math.cos(da)), n1 = Math.max(4, Math.ceil(Math.abs(sw) / 0.24)), P0 = T.stubPt(k, tv + lt, F), tx = P0.tx, tz = P0.tz;
+        for (let m = 0; m <= n1; m++) { const f = a0 + sw * m / n1, P = edge([M.x + lo * Math.cos(f), M.z + lo * Math.sin(f)], m === n1), dx = P[0] - E[0], dz = P[1] - E[1]; A.push(P); UT.push([tv + lt + dx * tx + dz * tz, sg * S.hw - dx * tz + dz * tx]); }
+        return { V, A, UT, round: true, side: (f) => edge(at(lt * f, -0.06)) };   // (side: the side road's own edge from V to the arc, curved as it is: a straight one left a gap)
+      }
+    }
     for (let m = 0; m <= n; m++) { const ph = -Math.PI / 2 - (Math.PI - th) * m / n, a = lt + r * Math.cos(ph), e = r + r * Math.sin(ph); A.push(edge(at(a, e), m === n)); UT.push([tv + a, sg * (S.hw + e)]); }
     return { V, A, UT };
   }
   function stubGeo(K) {
-    const w = T.w, N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];
-    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yAt = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q));   // (the surface there, as the cars drive on it)
+    const w = T.w, we = w + (T.def.mouths === 'round' ? -0.04 : 0.02), N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];   // (we: where the side road's surface ends at the road's edge)
+    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yOn = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q)),   // (the surface there, as the cars drive on it)
+      yAt = !T.def.stubRep ? yOn : (x, z, S, t) => { const y = yOn(x, z, S, t); if (t <= S.L) return y; const g = vrGround(x, z) + 0.15; return Math.abs(y - g) < 0.5 ? y : g; };   // (def.stubRep, Isuna: past its drivable end the lookup can stray to the main road's height; then the ground levelled under it, vrStubH)
     // the corners, and where the mouth crosses the road's edge: from one arc's end to the other's (mouthE), the verge at its surface there and where the barrier is open (mouthV)
     const cor = list.map(S => [stubCorner(S, 0), stubCorner(S, 1)]);
     const mouthE = [new Uint8Array(N), new Uint8Array(N)], mouthV = [new Uint8Array(N), new Uint8Array(N)];
@@ -440,25 +474,46 @@
     const draw = (S, n, G) => {
       const k = S.k, paved = !S.grav, tEnd = S.end === 2 ? S.L + 0.5 : S.Lend, hw = S.hw, gC = K.gCol, pC = K.paveC || [0.84, 0.84, 0.86], vC = K.gravC || [0.66, 0.58, 0.48], sC = K.shC || vC;
       const GV = K.gravV && G.v ? G.v : null, gcol = (x, z, c) => (GV && GVc ? GVc(x, z) : c);
-      const sh = RS() * 0.08 + 0.92, pc = paved ? [pC[0] * sh, pC[1] * sh, pC[2] * sh] : vC, GS = paved ? G.a : GV || G.s, uvS = paved ? (u, t) => [(u + 4) / 8, t / 8] : (u, t) => [u / 4, t / 6];
+      const sh = RS() * 0.08 + 0.92, pc = paved ? [pC[0] * sh, pC[1] * sh, pC[2] * sh] : vC, GS = paved ? G.a : GV || G.s, uvS = paved ? (u, t) => [(u + 4) / 8, t / 8] : (u, t) => [u / 4, t / 6], fine = paved && !!K.mouthFine;   // (K.mouthFine, only Cusco: the texture in world metres, the corners' fans in small triangles on the surface, below)
       const tA = Math.max(0, Math.min(S.tv[0], S.tv[1], S.te) - 1.5), tC = Math.max(S.tv[0] + S.lt[0], S.tv[1] + S.lt[1]) + 2, secs = [];
       for (let t = tA; ; t += t < tC ? 1 : 2) { const tt = Math.min(t, tEnd), p = T.stubPt(k, tt, F), nx = -p.tz, nz = p.tx;
         const shL = 0.6 * sstep(0, 1.5, tt - S.tv[0] - S.lt[0]), shR = 0.6 * sstep(0, 1.5, tt - S.tv[1] - S.lt[1]), us = [-hw - shL, -hw, -hw / 2, 0, hw / 2, hw, hw + shR];
         const fade = tEnd > S.L + 10 ? sstep(S.L + 6, tEnd, tt) : 0, sink = tEnd > S.L + 10 ? sstep(tEnd - 6, tEnd, tt) * 0.12 : 0;   // (the road on past the rail fades into the ground; one ending at a building does not)
         secs.push({ t: tt, pts: us.map((u, j) => { let x = p.x + nx * u, z = p.z + nz * u;
-          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = w + 0.02 - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
+          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = (K.seal ? w - 0.15 : we) - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
           const out = j === 0 || j === 6, y = yAt(x, z, S, tt) + (out ? 0.035 : 0.055) - sink, gc = gC(x, z), s0 = gcol(x, z, sC), c = out ? [lerp(s0[0], gc[0], 0.6), lerp(s0[1], gc[1], 0.6), lerp(s0[2], gc[2], 0.6)] : paved ? pc : gcol(x, z, pc);
           return [x, y, z, [lerp(c[0], gc[0], fade), lerp(c[1], gc[1], fade), lerp(c[2], gc[2], fade)], u, tt]; }) });
         if (tt >= tEnd) break; }
       for (let a = 0; a + 1 < secs.length; a++) { const A = secs[a].pts, B = secs[a + 1].pts;
         for (let j = 0; j < 6; j++) { const p = A[j], q = A[j + 1], r = B[j + 1], s = B[j]; if (Math.hypot(p[0] - q[0], p[2] - q[2]) + Math.hypot(s[0] - r[0], s[2] - r[2]) < 0.05) continue;
-          const edg = j === 0 || j === 5, g = edg ? GV || G.s : GS, uv = GV && (edg || !paved) ? (P) => vUV(P[0], P[2]) : edg ? (P) => [P[4] / 4, P[5] / 6] : (P) => uvS(P[4], P[5]);
+          const edg = j === 0 || j === 5, g = edg ? GV || G.s : GS, uv = GV && (edg || !paved) ? (P) => vUV(P[0], P[2]) : edg ? (P) => [P[4] / 4, P[5] / 6] : fine ? (P) => [P[0] / 8, P[2] / 8] : (P) => uvS(P[4], P[5]);
           g.quadUp([p[0], p[1], p[2]], [q[0], q[1], q[2]], [r[0], r[1], r[2]], [s[0], s[1], s[2]], [p[3], q[3], r[3], s[3]], [uv(p), uv(q), uv(r), uv(s)]); } }
       // the two kerb returns: a fan from the corner's apex to its arc
-      for (const C of cor[n]) { const P = [C.V, ...C.A].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : C.UT.map(([t, u]) => uvS(u, t));
+      for (const [ci, C] of cor[n].entries()) { let CA = C.A, CT = C.UT;
+        if (K.seal) {   // (closed up: along the side road's own curved edge from the apex to the arc, not its chord, and the arc's end 15 cm onto the road, as the side road's own sections)
+          const sg = ci ? 1 : -1, eA = [], eT = [], c = Math.ceil(S.lt[ci]); for (let m = 1; m < c; m++) { const t = S.tv[ci] + S.lt[ci] * m / c, p = T.stubPt(k, t, F), u = sg * (hw - 0.03); eA.push([p.x - p.tz * u, p.z + p.tx * u]); eT.push([t, u]); }
+          const q = T.queryLook(C.V[0], C.V[1], S.i0, Q), dv = q.d >= 0 ? 1 : -1, V2 = [C.V[0] - q.nx * dv * 0.17, C.V[1] - q.nz * dv * 0.17], L2 = C.A[C.A.length - 1], ql = T.queryLook(L2[0], L2[1], S.i0, Q), dl = ql.d >= 0 ? 1 : -1;
+          CA = [...eA, ...C.A, [L2[0] - ql.nx * dl * 0.17, L2[1] - ql.nz * dl * 0.17], V2]; CT = [C.UT[0], ...eT, ...C.UT.slice(1), C.UT[C.UT.length - 1], C.UT[0]]; }
+        const P = [C.V, ...CA].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : CT.map(([t, u]) => uvS(u, t));
+        if (C.round) {   // (in rings from the apex, each point at the surface there: long flat triangles sank under the verge and stood over it)
+          const far = Math.max(...P.map(p => Math.hypot(p[0] - P[0][0], p[2] - P[0][2]))), nr = Math.max(1, Math.ceil(far / 3)), M = P.length - 1;
+          const pt = (m, f) => { const E = m === 1 && f > 0 && f < 1 ? C.side(f) : null, x = E ? E[0] : lerp(P[0][0], P[m][0], f), z = E ? E[1] : lerp(P[0][2], P[m][2], f), u = lerp(C.UT[0][1], C.UT[m][1], f), t = lerp(C.UT[0][0], C.UT[m][0], f); return { p: [x, yAt(x, z, S, t) + 0.055, z], uv: wv ? vUV(x, z) : uvS(u, t), c: paved ? pc : gcol(x, z, pc) }; };
+          for (let m = 1; m < M; m++) for (let q = 0; q < nr; q++) { const a = pt(m, q / nr), b = pt(m, (q + 1) / nr), c = pt(m + 1, (q + 1) / nr), d = pt(m + 1, q / nr);
+            if (q) GS.quadUp(a.p, b.p, c.p, d.p, [a.c, b.c, c.c, d.c], [a.uv, b.uv, c.uv, d.uv]); else GS.triUp(a.p, b.p, c.p, [a.c, b.c, c.c], [a.uv, b.uv, c.uv]); }
+          continue;
+        }
         const cl = P.map(p => (paved ? pc : gcol(p[0], p[2], pc)));
         for (let m = 1; m + 1 < P.length; m++) { const a = P[0], b = P[m], c = P[m + 1]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) < 1e-3) continue;
-          GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); } }
+          if (fine) {   // (a flat fan over a crooked mouth lets the ground through and stretches the texture: triangles of ~1.5 m, each corner on the surface)
+            const d = Math.max(1, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[2] - a[2]), Math.hypot(c[0] - a[0], c[2] - a[2]), Math.hypot(c[0] - b[0], c[2] - b[2])) / 1.5));
+            const at = (i, j) => { const x = a[0] + ((b[0] - a[0]) * i + (c[0] - a[0]) * j) / d, z = a[2] + ((b[2] - a[2]) * i + (c[2] - a[2]) * j) / d; return [x, yAt(x, z, S, S.te) + 0.055, z]; };
+            const tri = (p, q, r) => GS.triUp(p, q, r, [pc, pc, pc], [p, q, r].map(v => [v[0] / 8, v[2] / 8]));
+            for (let i = 0; i < d; i++) for (let j = 0; i + j < d; j++) { tri(at(i, j), at(i + 1, j), at(i, j + 1)); if (i + j < d - 1) tri(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)); }
+            continue; }
+          GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); }
+        // (K.lap, Kanaba's: the fan's side is a straight chord, the side road's edge a curve: where they part the verge showed through as a pale line; a strip K.lap m wide, 1 cm lower, runs in under the road's surface)
+        if (K.lap && P.length > 2) { const sg = C === cor[n][1] ? 1 : -1, e = P[0], f = P[1], q = T.stubPt(k, (C.UT[0][0] + C.UT[1][0]) / 2, F), ix = q.tz * sg * K.lap, iz = -q.tx * sg * K.lap, lo = (p, dx, dz) => [p[0] + dx, p[1] - 0.01, p[2] + dz];
+          const L4 = [lo(e, 0, 0), lo(f, 0, 0), lo(f, ix, iz), lo(e, ix, iz)]; GS.quadUp(L4[0], L4[1], L4[2], L4[3], [cl[0], cl[1], cl[1], cl[0]], wv ? L4.map(p => vUV(p[0], p[2])) : [uv[0], uv[1], uv[1], uv[0]]); } }
       // across its lane out at the road's edge (paved streets and service roads, not the narrow driveways): the stop line (solid) or the give-way line (dashes)
       if (paved && hw >= 2.2 && K.line !== 'none') { const u0 = lh ? 0.15 : -hw + 0.2, u1 = lh ? hw - 0.2 : -0.15, wht = [0.95, 0.95, 0.92];
         let tl = 0; for (const u of [u0, (u0 + u1) / 2, u1]) for (let t = Math.max(0, S.te - 6); t < S.te + 30; t += 0.25) { const p = T.stubPt(k, t, F), q = T.queryLook(p.x - p.tz * u, p.z + p.tx * u, S.i0, Q); if (q.deep || Math.abs(q.d) >= w) { tl = Math.max(tl, t); break; } }
@@ -1134,7 +1189,7 @@
     return out;
   }
 
-  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
+  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrBlend, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrGroundRail, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
   Object.defineProperties(API, { STG: { get: () => STG, set: (v) => { STG = v; } }, VR: { get: () => VR, set: (v) => { VR = v; } }, VRS: { get: () => VRS, set: (v) => { VRS = v; } } });
   World.keep('STG', 'vrsic');   // (the side roads' table: World.build frees the last build's for the other worlds, vrStubs makes it again in each build that has side roads)
   World.keep('VR', 'vrsic');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)

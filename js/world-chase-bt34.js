@@ -105,7 +105,9 @@
     gr: [[0.36, 0.5, 0.2], [0.42, 0.54, 0.22]], grY: [[0.46, 0.5, 0.26], [0.5, 0.52, 0.28]], earth: [[0.34, 0.26, 0.19], [0.38, 0.29, 0.21]],
     leaf: [[0.4, 0.31, 0.2], [0.44, 0.34, 0.22]], tall: [[0.34, 0.5, 0.18], [0.46, 0.56, 0.24]], fern: [0.24, 0.42, 0.16],
   };
-  const UJV = { step: 3.2, share: 0.5, foot: 0.25,
+  const UJQ = {}, UJV = { step: 3.2, share: 0.5, foot: 0.25,
+    hy: (x, z, j) => API.T._hyAt(API.T.queryLook(x, z, j, UJQ).s),   // (on this climb the nearest sample's height is up to 0.24 m off)
+    bad: (x, z, r) => !!(API.vrStubAt && API.vrStubAt(x, z, r)),   // (none on the side roads' mouths: patches and tufts lay on the asphalt)
     patch: (R) => { const r = R();
       return r < 0.34 ? P(R, UJ.gr[0], UJ.gr[1], 0.9, 1.3)   // (the verge's grass, greener)
         : r < 0.58 ? P(R, UJ.grY[0], UJ.grY[1], 0.8, 1.1)   // (yellower, sun-dried)

@@ -6,6 +6,8 @@ Pripravi podatke nove proge iz odprtih virov (načrt in Recept: `docs/nove-proge
 pip install numpy scipy pyarrow shapely tifffile imagecodecs pyproj pillow
 python3 tools/proga/proga.py <id>             # povzetek in tools/proga/raw/<id>.json
 python3 tools/proga/proga.py <id> --zapisi    # in vpis v js/tracks/<id>.js
+python3 tools/proga/proga.py <id> --visine    # vpiše samo višine (os, teren in podatki OSM ostanejo)
+python3 tools/proga/proga.py <id> --samo-visine  # samo višine (in alt, curves) po črti v datoteki proge; z --zapisi jih vpiše
 python3 tools/proga/pregled.py <id>           # raw/<id>-lc.png (raba tal s cesto), raw/<id>-col.png (barve tal)
 ```
 

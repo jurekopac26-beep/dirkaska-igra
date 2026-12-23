@@ -57,6 +57,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summitRecord: ["At the finish! A new personal best, {time}!"], summitEven: ["{time} at the finish, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best."],
     },
+    stubRep: true,   // (js/world-vrsic.js stubGeo: the side roads' drawn tails past the drivable end lie on the ground levelled under them; w452848829's jumped 4 m up to the road's level)
     // ---- uvoz: začetek (tools/proga-uvoz.mjs: ne urejaj ročno; izhodišče 27.331833, 89.518573)
     realKm: 4.07, alt: [2135,2174],
     start: [0,0], finish: [-3516.2,72.9], cps: [[-789.6,-34.5],[-1429.1,286.4],[-2167.7,326.4],[-2798.7,410.5]],

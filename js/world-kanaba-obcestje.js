@@ -6,15 +6,15 @@
    from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, read through the OpenStreetMap API 5. 12. 2026; README.md »Zasluge«; the ids by
    each way); the widths are not on the map: by the kind (docs/proge/kanaba.md, Približki). The two roads js/tracks/kanaba.js already has as
    def.sideRoads (w1249344225 in the village, w1280824562 by the finish) are not laid again. Graphics only, into the scenery's chunks (no draw
-   call of its own), nothing knockable; no def.sideRoads added: the driving, physics and def.hills untouched. The village's place sign too (SIGN). Trees, plants and rocks are kept off
+   call of its own), nothing knockable; no def.sideRoads added: the driving, physics and def.hills untouched. The village's place sign too (CITY). Trees, plants and rocks are kept off
    the ways only past the corner signs' line (bar + 1.6 m), as js/world-gudauri-obcestje.js
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
   const API = World.api, LK = API.PL_LOOK.kanaba;
-  const { caGround, vrNear, rpHash, cyl } = API;
-  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; });
+  const { box, caGround, vrNear, rpHash } = API;
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; CITY_AT = null; });
 
   // [OSM way, kind (0 path, 1 unclassified, 2 tertiary), x, z, ...]: the end at the road first, in the game's metres (x east, z south)
   const WAYS = [
@@ -25,6 +25,10 @@
     [1281978714, 0, -2746.0, -1091.9, -2752.4, -1102.6, -2758.4, -1112.7, -2765.0, -1122.8, -2766.2, -1134.6, -2769.7, -1146.5, -2778.1, -1154.8],   // path, unpaved
     [1284644179, 1, -2675.7, -939.7, -2656.9, -929.4, -2650.9, -898.6, -2741.7, -842.8],   // highway=unclassified, surface=unpaved
     [1281978710, 0, -2479.4, -993.8, -2473.0, -975.7, -2469.4, -963.8, -2466.4, -952.0, -2461.7, -940.7, -2454.5, -929.4, -2444.9, -921.1]];   // path, unpaved
+  // (the user's choice of 23. 12. 2026, card kanaba-kolovoz-f2-2312: the village's unpaved road is drawn on to the asphalt, across the road's room; a look
+  // only: the barrier's line, the limit of the driving and def.sideRoads as they were. Whether the real one joins the asphalt there is not on the map's
+  // drawing of it other than as a shared node of the two ways)
+  const TO_ROAD = new Set([841185883]);
   const WIDTH = [1.5, 3.5, 5], REACH = 60, TAPER = 6;   // (m) the widths by the kind; how far out along the way; the narrowing at its end
   // the earth: the paths worn darker and redder, the roads' murram paler (the gravel of the road's own shoulder, PL_LOOK.kanaba.shoulder, between)
   const SURF = [[0.5, 0.3, 0.2], [0.58, 0.39, 0.28], [0.6, 0.41, 0.3]];
@@ -42,6 +46,32 @@
   const inHouse = (x, z, h) => { for (const b of BLDS) if (inBld({ x: b.x, z: b.z, ang: b.ang, L: b.L + 2 * h, W: b.W + 2 * h }, x, z)) return true; return false; };
 
   let PATHS = [], BLDS = [], PF = null;
+
+  /* ---- the place's board (OSM node 3959532495, traffic_sign=city_limit, name=Kanaba; read through the OpenStreetMap API 23. 12. 2026): the node
+     lies on the road's line 2486 m after the start line (the game's metres, x east, z south). Its side and its look are not on the map: on
+     the left of the way driven (one drives on the left here), past the signs' line, a grey post and a white board (1.8 m x 0.7 m) in a dark frame across the
+     road, facing the way in, with the place's name KANABA on the face one drives towards (the user's choice C, 23. 12. 2026: a geographic name only;
+     dark letters of a 5 x 7 grid, each row's runs a thin box on the board: vertex colours, no texture). Moved along and out in half metres until clear of the ways and
+     the houses. Graphics only, into the scenery's chunk, nothing knockable ---- */
+  const CITY = [-1583.3, -903.8];
+  const STEEL = [0.6, 0.61, 0.6], FRAME = [0.3, 0.3, 0.3], WHITE = [0.93, 0.92, 0.9];
+  const INK = [0.13, 0.13, 0.14], PX = 0.046;   // (the letters' colour; one cell of their grid, m)
+  const GLYPH = { K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'], A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+    N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'], B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'] };
+  const NAME = 'KANABA';
+  let CITY_AT = null;
+  const offWays = (x, z, m) => { for (const pa of PATHS) for (const q of pa.P) if (Math.hypot(x - q[0], z - q[1]) < q[2] + m) return false; return true; };
+  function citySpot() {
+    const n = near(CITY[0], CITY[1]); if (!n || Math.abs(n.lat) > 6) return null;
+    const i = n.i, tx = T.tx[i], tz = T.tz[i], sd = T.nx[i] * tz - T.nz[i] * tx >= 0 ? 1 : -1;   // (left of the way driven: (tz, -tx))
+    const x0 = CITY[0] - T.nx[i] * n.lat, z0 = CITY[1] - T.nz[i] * n.lat, o = SIGN_LINE + 0.7, C = [];
+    for (let a = 0; a <= 8; a++) for (let b = -8; b <= 8; b++) C.push([a * 0.5, b * 0.5, a * 0.5 + Math.abs(b) * 0.5]);
+    C.sort((p, q) => p[2] - q[2]);
+    for (const [dn, ds] of C) { const d = bar(i, sd) + o + dn, x = x0 + T.nx[i] * sd * d + tx * ds, z = z0 + T.nz[i] * sd * d + tz * ds, nn = near(x, z);
+      if (nn && Math.abs(nn.lat) >= bar(nn.i, nn.sd) + o - 0.01 && offWays(x, z, 0.8) && !inHouse(x, z, 0.8))
+        return { x, z, i: nn.i, sd, d: +(n.s - T.startS).toFixed(1), moved: +Math.hypot(dn, ds).toFixed(2) }; }
+    return null;
+  }
 
   /* ---- the ways' middle lines: the junction's end carried in under the road until its whole end lies under its top; rounded (two passes of
      corner cutting); cut at REACH m along; sampled at 0.3 m across the road's room, 0.6 m to 25 m out, 1.2 m past it; [x, z, half width] ---- */
@@ -132,40 +162,12 @@
         for (let f = 0; f < 4; f++) { const a = B[f], b = B[(f + 1) % 4]; scen.get(tx, tz).quadO(a, b, top, top, tc, [tx, g + H * 0.3, tz]); } st.tufts++; } }
   }
 
-  /* ---- the place sign at the village's lower end (OSM n3959532495, traffic_sign=city_limit, name=Kanaba, mapped on the road's middle line): on the
-     race's right, its face to the race (the user's choice, 21. 12. 2026; on the real road, where they drive on the left, it more likely faces the
-     traffic up from Kisoro: the village lies before it). Its face: the Uganda Traffic Signs Manual's G22.1, a white plate 3.1 : 1 with a black edge
-     and black letters. Not in the sources, so assumed: the plate's size, its two steel posts, its place across the road (the corner signs' line,
-     clear of the rail) ---- */
-  const SIGN = { x: -1584.5, z: -902.6, w: 1.55, h: 0.5, up: 1.75 };
-  const S_WHITE = [0.9, 0.9, 0.88], S_INK = [0.07, 0.07, 0.07], S_STEEL = [0.5, 0.51, 0.52];
-  // the letters' strokes on a 4 x 6 grid: [u0, v0, u1, v1] from a letter's lower left corner
-  const S_GLYPH = { K: [[0, 0, 0, 6], [0, 2.4, 3.6, 6], [1.2, 3.4, 3.8, 0]], A: [[0, 0, 2, 6], [2, 6, 4, 0], [0.8, 2, 3.2, 2]], N: [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6]],
-    B: [[0, 0, 0, 6], [0, 6, 3, 6], [0, 3.2, 3, 3.2], [0, 0, 3.2, 0], [3.2, 3.2, 3.2, 6], [3.6, 0, 3.6, 3.2]] };
-  function signAt() {
-    const n = near(SIGN.x, SIGN.z); if (!n) return null; const o = bar(n.i, 1) + SIGN_LINE, p = at(n.s, o, 0);
-    return { x: p[0], z: p[2], fx: -T.tx[n.i], fz: -T.tz[n.i], s: n.s, o };
-  }
-  function laySign(scen, st) {
-    const p = signAt(); if (!p) return; const { x, z, fx, fz } = p, g = scen.get(x, z), rx = fz, rz = -fx;   // (r: to the right of someone facing the plate)
-    const { w, h, up } = SIGN, y = caGround(x, z) + up;
-    const face = (A, B, C, D, off, col) => { const P = (q) => [x + rx * q[0] + fx * off, y + q[1], z + rz * q[0] + fz * off], sg = off < 0 ? 1 : -1; g.quadO(P(A), P(B), P(C), P(D), col, [x + fx * sg, y + h / 2, z + fz * sg]); };
-    const rect = (u0, v0, u1, v1, off, col) => face([u0, v0], [u1, v0], [u1, v1], [u0, v1], off, col);
-    for (const u of [-0.5, 0.5]) { const px = x + rx * u - fx * 0.05, pz = z + rz * u - fz * 0.05, gy = caGround(px, pz); cyl(g, px, gy - 0.2, pz, 0.035, y + h - 0.04 - gy + 0.2, 6, S_STEEL, S_STEEL); }
-    rect(-w / 2, 0, w / 2, h, -0.008, S_STEEL); rect(-w / 2, 0, w / 2, h, 0.008, S_INK); rect(-w / 2 + 0.038, 0.038, w / 2 - 0.038, h - 0.038, 0.016, S_WHITE);
-    const k = 0.04, step = 5.6 * k, word = [...'KANABA'], u0 = -(step * (word.length - 1) + 4 * k) / 2, v0 = (h - 6 * k) / 2, t = 0.018;   // (letters 0.24 m high)
-    word.forEach((c, j) => { for (const [a, b, c1, d] of S_GLYPH[c]) {
-      const ax = u0 + j * step + a * k, ay = v0 + b * k, bx = u0 + j * step + c1 * k, by = v0 + d * k, L = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / L * t, ey = (by - ay) / L * t;
-      face([ax - ex + ey, ay - ey - ex], [bx + ex + ey, by + ey - ex], [bx + ex - ey, by + ey + ex], [ax - ex - ey, ay - ey + ex], 0.024, S_INK); } });
-    st.sign = { x, z, s: Math.round(p.s), o: p.o };
-  }
-
   /* ---- before the terrain: the shared builder's trees, plants and rocks (and js/world-kanaba.js's terraces) kept off the ways ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T || !o || !o.exclPush) return r;
-    BLDS = o.blds || []; PATHS = paths(); MCELLS = marshCells();
-    { const p = signAt(); if (p) for (const d of [0, 3, 6]) o.exclPush(p.x + p.fx * d, p.z + p.fz * d, 1.6); }   // (nothing grows over the place sign's face)
+    BLDS = o.blds || []; PATHS = paths(); MCELLS = marshCells(); CITY_AT = citySpot();
+    if (CITY_AT) keep(o.exclPush, CITY_AT.x, CITY_AT.z, 1.2);
     for (const [x, z] of MCELLS) if (Math.floor(x / MG) % 2 === 0 && Math.floor(z / MG) % 2 === 0) o.exclPush(x + MG / 2, z + MG / 2, MG * 1.5);
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
@@ -175,9 +177,34 @@
     return r;
   };
 
+  /* ---- the slope below the road right of 4600 m (the user's choice of 23. 12. 2026, card kanaba-mesta, A: »zgladimo«). The road there lies ~30 m
+     above the height model, so the shared blend from the road down to the model (js/world-caracoles.js caH: all of it within 42 m) fell at up
+     to ~1.9 in 1: a dark, steep face. Here the ground is kept up to an even fill at FILL_K in 1 from the verge on, until it meets the model's own
+     slope (~85 m out). Only beyond the barrier, only raised, never lowered; the verge's first metres as they were; faded in and out along the road
+     (the houses and the side road past 4650 m untouched). An approximation: the real fill's shape is not in the sources (docs/proge/kanaba.md) ---- */
+  const FILL = [4500, 4530, 4625, 4650], FILL_K = 0.95, FILL_OUT = 110;
+  const fillRamp = (o) => (o < 5 ? 0.25 * o : o < 13 ? 1.25 + 0.25 * (o - 5) + (FILL_K - 0.25) * (o - 5) * (o - 5) / 16 : 2.25 + 4 * FILL_K + FILL_K * (o - 13));
+  function fillFix(P) {
+    const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const [i0, i1, i2, i3] = FILL.map((d) => T.idx(T.startS + d)), ds = T.ds; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = i0; i <= i3; i++) for (const o of [0, FILL_OUT]) { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const was = P.hfix;
+    P.hfix = (x, z, h, dd) => { if (was) h = was(x, z, h, dd);
+      if (x < x0 || x > x1 || z < z0 || z > z1 || dd <= 1) return h;
+      let bd = 1e9, bi = -1, bo = 0, bh = 0;
+      for (let i = i0; i <= i3; i++) { const dx = x - T.px[i], dz = z - T.pz[i], lat = dx * T.nx[i] + dz * T.nz[i]; if (lat <= 0) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        if (d < bd) { bd = d; bi = i; bo = d - T.br[i]; bh = T.hy[i] + T.grade[i] * Math.max(-2 * ds, Math.min(2 * ds, al)); } }
+      if (bi < 0 || bo <= 1 || bo > FILL_OUT) return h;
+      const w = ss(i0, i1, bi) * ss(i3, i2, bi) * ss(1, 4, bo); if (w <= 0) return h;
+      const tg = bh - 0.3 - fillRamp(bo); return tg > h ? h + (tg - h) * w : h; };
+  }
+  const basePreF = LK.pre;
+  LK.pre = function (o) { const r = basePreF ? basePreF.call(this, o) : undefined; if (T && o && o.P) fillFix(o.P); return r; };
+
   /* ---- the ways: laid after the road's own landmarks (out.kanabaRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || (!PATHS.length && !MCELLS.length) || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || (!PATHS.length && !MCELLS.length && !CITY_AT) || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
     const st = lay(o); if (o.out) o.out.kanabaRoadside = st; return r; };
 
   // the verge's own top at a point within the road's room (between the two samples about it)
@@ -204,7 +231,7 @@
     for (const c of T.corners || []) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
     for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const b = side > 0 ? T.br[i] : T.bl[i];
       for (const d of [4, 8, 13, 19, 26]) { const o = side * (b + d);
-        if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+        if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
     const iS0 = T.idx(T.startS + 30), iS1 = T.idx(T.finishS - 30), byPull = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
     for (const side of [-1, 1]) { const nd = need[side > 0 ? 1 : 0];
       for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || byPull(i)) nd[i] = 0;
@@ -214,7 +241,7 @@
   }
 
   function lay({ scen, P }) {
-    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0 };
+    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], joined: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0, city: 0, cityAt: null };
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
     const pads = (P && P.pads) || [], need = railNeed(pads);
     const inPad = (x, z) => { for (const p of pads) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
@@ -228,10 +255,11 @@
     // a ribbon of cells across (4 on a road, 2 on a path), each corner on the ground one sees; where an edge stands over the ground (the culvert's
     // fill, the ground's folds) a bank of earth down to it; the colour wanders a little along (wheel ruts, puddles dried, fresh murram)
     PATHS.forEach((pa, k) => {
-      const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
+      const M = TO_ROAD.has(pa.id) ? 10 : pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
       let rows = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cx = -(b[1] - a[1]) / L, cz = (b[0] - a[0]) / L, R = [];
         for (let m = 0; m <= M; m++) { const o = -p[2] + 2 * p[2] * m / M, x = p[0] + cx * o, z = p[1] + cz * o, h = hAt(x, z, lift); R.push([x, h.y, z, h.b, h.hid]); } return R; });
-      if (railed(rows)) { st.cut.push(pa.id); let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); }
+      if (TO_ROAD.has(pa.id)) st.joined.push(pa.id);
+      else if (railed(rows)) { st.cut.push(pa.id); let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); }
       if (rows.length < 2) return;
       st.ways++; st.ids.push(pa.id); const c0n = st.cells;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], q = 0.93 + 0.1 * rpHash(j >> 2, 410 + k), col = [c0[0] * q, c0[1] * q, c0[2] * q];
@@ -242,7 +270,7 @@
           if (inPad(cxm, czm)) { st.pads++; continue; }
           if (inHouse(cxm, czm, 0.3)) { st.bldCells++; continue; }
           // the paths: the middle a shade paler where the feet go, the edges grown over a little
-          const e = M === 2 ? 1 : (m === 0 || m === M - 1 ? 0.94 : 1.03), cc = [col[0] * e, col[1] * e, col[2] * e];
+          const e = M === 2 ? 1 : (m < M / 4 || m >= M - M / 4 ? 0.94 : 1.03), cc = [col[0] * e, col[1] * e, col[2] * e];
           quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], cc); st.cells++; }
         for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
           if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inHouse((a[0] + d[0]) / 2, (a[2] + d[2]) / 2, 0.3)) continue;
@@ -250,7 +278,19 @@
       st.per.push([pa.id, st.cells - c0n, Math.round(pa.len)]);
     });
     layMarsh(scen, st);
-    laySign(scen, st);
+    // the place's board: the post, the frame and the white board across the road (as js/world-gudauri-obcestje.js)
+    if (CITY_AT && !inPad(CITY_AT.x, CITY_AT.z)) { const p = CITY_AT, g = scen.get(p.x, p.z), y = caGround(p.x, p.z), hs = Math.atan2(T.tz[p.i], T.tx[p.i]);
+      const tx = T.tx[p.i], tz = T.tz[p.i], bx = p.x - tx * 0.07, bz = p.z - tz * 0.07;   // (the board on the post's face towards the one driving in)
+      box(g, p.x, y - 0.3, p.z, 0.08, 2.76, 0.08, hs, STEEL);
+      box(g, bx, y + 1.7, bz, 0.03, 0.78, 1.88, hs, FRAME, FRAME); box(g, bx, y + 1.74, bz, 0.05, 0.7, 1.8, hs, WHITE, WHITE);
+      // the name: read from the left by the one driving in (right of the way driven: (-tz, tx)), centred on the board
+      { const rx = -tz, rz = tx, W = (NAME.length * 6 - 1) * PX, yT = y + 2.09 + 3.5 * PX; let n = 0;
+        for (let k = 0; k < NAME.length; k++) { const G = GLYPH[NAME[k]];
+          for (let r = 0; r < 7; r++) for (let c = 0; c < 5;) { if (G[r][c] !== '1') { c++; continue; } let e = c; while (e < 5 && G[r][e] === '1') e++;
+            const u = -W / 2 + (k * 6 + (c + e) / 2) * PX;
+            box(g, bx - tx * 0.03 + rx * u, yT - (r + 1) * PX, bz - tz * 0.03 + rz * u, 0.012, PX, (e - c) * PX, hs, INK, INK); n++; c = e; } }
+        st.cityName = NAME; st.cityBoxes = n; }
+      st.city = 1; st.cityAt = { d: p.d, side: p.sd, moved: p.moved, x: +p.x.toFixed(1), z: +p.z.toFixed(1) }; }
     st.ribbon = Math.round(st.ribbon);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;

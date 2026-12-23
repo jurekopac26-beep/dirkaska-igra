@@ -73,7 +73,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 ![Popravki po pregledu, prej in potem](../slike/trebevic-faza-2/popravki.webp)
 
-**Nova vprašanja (ni dokazano)**
+**Nova vprašanja (ni dokazano)** (odgovorjena 23. 12.: 1 = B, 2 = da, 3 = da; glej »Tretja faza«)
 
 1. Levo od ~1454 m naprej ni vidne ograje, meja vožnje (nevidna stena) pa je tam. OpenStreetMap ograje nima, zato ni dodana. Možnosti: **A** ostane brez vidne ograje, kot je zdaj (zvesto viru); **B** narišemo ograjo na črti meje, da se vidno in trk ujemata.
 
@@ -81,3 +81,28 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 2. Desno pri ~1432 m ima OpenStreetMap parkirišče ~30 m od ceste, z dovozom, ki se cesti priključi pri 1492 m. Priključek je narisan, parkirišče ne. Ga dodamo?
 3. Peš most čez bob stezo desno pri ~1722–1748 m (OpenStreetMap: samo črta, brez oblike in višine, ~7 m od ceste) ni narisan. Ga dodamo kot preprosto brv?
+
+## Tretja faza
+
+Uporabnik je 23. 12. na strani Odločitve izbral (kartice 329–331); narejeno je točno to, v `js/world-trebevic-obcestje.js` (skupne datoteke niso spremenjene). Vsako ima stikalo za teste (`fence`, `lot2`, `brv` v videzu proge).
+
+| Izbira | Narejeno | Vir | Ocenjeno (ni iz vira) |
+|---|---|---|---|
+| 329 = 2: ograja na črti meje | Jeklena ograja levo na 1454–1754 m (vzorci 806–956, 152 kosov po ~2 m), enaka skupni (enake ploskve, barve, stebrički), na višini narisane bankine; na obeh koncih se priključi skupni ograji. `barKind` tam vrne 0 (jeklena ograja). | Črta meje vožnje iz igre (`T.bl`); OpenStreetMap ograje tam nima. | Ograja sama: stoji zato, da se vidi meja, ne ker bi bila na zemljevidu. |
+| 330 = 2: parkirišče | Makadam znotraj obrisa z zemljevida (11 točk, ~75 × 20 m, 31–82 m desno od ceste pri ~1432 m, na koncu dovoza s 1492 m), barva kot prvo parkirišče; brez črt, brez avtov; drevje in grmi na njem odstranjeni. | OpenStreetMap w419650395 (`amenity=parking`, `parking=surface`), prebrano 23. 12. 2026. | Podlaga (zemljevid je nima; po izbiri makadam). Lega na ~1 m. |
+| 331 = 2: preprosta brv | Lesena brv, 23,9 m, desno na 1722–1746 m: pod, ograja z dvema letvama, podpore. | OpenStreetMap w1237636898 (`highway=footway`, `bridge=yes`, `layer=1`): samo črta. | **Širina 1,6 m, pod 0,8–1,1 m nad tlemi, ograja 1,05 m, les, podpore.** Lega: na zemljevidu je 7–8 m od sredine ceste, to je znotraj meje vožnje (11,6–13,4 m), zato stoji 2,2 m za mejo, ~5–7 m dlje od ceste kot na zemljevidu. Višinski model pod njo ne kaže jarka. |
+
+**Meritve pred/po** (pred: `afe13156`, po: ta veja):
+
+- Rob trka in naklon ceste: `T.bl`, `T.br`, `T.hy` (in `px`, `pz`, `nx`, `nz`) po vseh 2318 vzorcih enaki (ista zgoščena vrednost pred in po; test `tests/browser/trebevic-obcestje.test.mjs` to primerja s stikalom). Vožnja ni spremenjena.
+- Klici risanja: 2132 mrež v svetu pred in po (vse gre v obstoječe kose okolice, nobenega novega klica).
+- Oglišča celega sveta: 957.224 → 965.309 (+8.085).
+- Vsi deli brvi in parkirišča so vsaj 0,6 m za mejo vožnje.
+
+**Slike** (kamera za avtom): [parkirišče, 1425 m](../slike/trebevic-faza-3/parkirisce-1425.webp), [ograja, 1600 m](../slike/trebevic-faza-3/ograja-1600.webp), [brv, 1725 m](../slike/trebevic-faza-3/brv-1725.webp).
+
+**Golden**: ni osvežen. Po združitvi je potreben golden za `trebevic` (posnetki proge in števila oglišč), samo prek `golden.yml`.
+
+**`barKind` levo na vzorcih 806–956 (preverjeno 23. 12., B580)**: 0 je pravilna, koda ostane. 0 pomeni jekleno ograjo, 1 beton ali kamen, −1 nič; tu je narisana jeklena ograja, enaka skupni (`rail: 'steel'`). `fence()` spremeni samo 151 vzorcev, ki so bili prej −1, vse v 0; desna stran in obstoječe vrednosti so enake. Ustje stranske ceste pri vzorcu 825 je na desni, na levi v tem odseku ustja ni. `barKind` je namenjen samo prahu ob zidu (drobci le pri 1); na tej veji ga igra še ne bere, zato na trk, zvok in iskre ne vpliva. Preverja `tests/browser/trebevic-obcestje.test.mjs`.
+
+**Ni narejeno / odprto**: druge vrzeli brez vidne ograje (levo npr. 0–26 m, 100–270 m, 1842–2076 m; desno 1460–1724 m) niso bile vprašane in niso spremenjene. Ruševina ob parkirišču (w750679232) ni dodana.

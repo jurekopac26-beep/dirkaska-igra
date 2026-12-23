@@ -1901,19 +1901,20 @@
               } } }
           prev = cur;
         } }
-      { let prev = null, d = 0;
+      // (a look's standFront: false = the ground stays as it is there, no plain strip; Biķernieki: grass, OSM)
+      { let prev = null, d = 0; const paved = !(A.rbLook && A.rbLook[def.id] && A.rbLook[def.id].standFront === false);
         for (let k = 0; k < Fr.length; k++) {
           const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= (def.standApron || 14); s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }   // (def.standApron: at most so wide, a stand far behind the barrier)
           if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
           const wd = def.pending ? gap : Math.min(gap, 3.5), cur = !sw && gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * wd, 0, e.p[2] + e.f[1] * wd], d, g: gap } : null;
           if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear(e.p[0] + e.f[0] * (0.1 + gap) / 2, e.p[2] + e.f[1] * (0.1 + gap) / 2, gap / 2 + 1.5); }
-          if (cur && prev && !e.gap && o.paveFine > 0) {   // (o.paveFine, m: a circuit's own build asks for the strip in cells of at most that, each corner on the ground, where the ground between the strip's two edges would come through it: Tuzla, js/world-tuzla.js)
+          if (paved && cur && prev && !e.gap && o.paveFine > 0) {   // (o.paveFine, m: a circuit's own build asks for the strip in cells of at most that, each corner on the ground, where the ground between the strip's two edges would come through it: Tuzla, js/world-tuzla.js)
             const nu = Math.max(1, Math.ceil((cur.d - prev.d) / o.paveFine)), nv = Math.max(1, Math.ceil(Math.max(gap, prev.g) / o.paveFine)), gb = sbAt(e.p[0], e.p[2]);
             const pt = (u, v) => { const x = (prev.i[0] + (cur.i[0] - prev.i[0]) * u) * (1 - v) + (prev.o[0] + (cur.o[0] - prev.o[0]) * u) * v, z = (prev.i[2] + (cur.i[2] - prev.i[2]) * u) * (1 - v) + (prev.o[2] + (cur.o[2] - prev.o[2]) * u) * v; const g = prev.g + (gap - prev.g) * u, k = (prev.g < 13.9 ? 1 - u : 0) + (gap < 13.9 ? u : 0); return [x, gr(x, z, 0) + 0.07 + 0.07 * k * Math.max(0, 1 - (1 - v) * g / 2.5), z]; };   // (where the strip ends a metre off the barrier, its edge there 7 cm higher: over the circuit's verge ribbon)
             for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const u0 = a / nu, u1 = (a + 1) / nu, v0 = b / nv, v1 = (b + 1) / nv, d0 = (prev.d + (cur.d - prev.d) * u0) / 4, d1 = (prev.d + (cur.d - prev.d) * u1) / 4;
               gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, AR_COL.pave, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
           } else
-          if (cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
+          if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
               let g2 = 0; for (let q2 = 1; q2 <= 14; q2 += 1) { if (A.clearance(x + fx * q2, z + fz * q2) < 0.5) break; g2 = q2; } if (g2 >= 1) clear(x + fx * g2 / 2, z + fz * g2 / 2, g2 / 2 + 2.5); } }

@@ -541,7 +541,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!(Number.isInteger(r.best) && r.best > 0)) delete r.best; if (!(Number.isInteger(r.titles) && r.titles > 0)) delete r.titles; }
 
   /* ---------------- helpers ---------------- */
-  const hexCss = (h) => '#' + h.toString(16).padStart(6, '0');
+  const _hexCss = new Map(), hexCss = (h) => { let s = _hexCss.get(h); if (s === undefined) { s = '#' + h.toString(16).padStart(6, '0'); if (_hexCss.size < 512) _hexCss.set(h, s); } return s; };   // (memoized: the minimap asks for each rival's colour every frame, drawMinimapOpen; a new string each time fed the garbage collector)
   function fmt(t, pad) {
     if (!(t >= 0) || !isFinite(t)) return pad ? '--:--.---' : '-:--.---';
     const m = Math.floor(t / 60), s = t - m * 60;
@@ -5659,7 +5659,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (pk.on) pkSplitHUD(k, t, d, has); else   // (Pikes Peak: the TV pill instead of the big popup)
       showMsg('CP' + k + (has ? ' ' + sgn(d) : ''), has ? (d < 0 ? 'fast' : 'warn') : 'gold', 1.5);
       Sfx.beep(has && d < 0 ? 990 : 740, 0.12, 0.12);
-      if (!has) Comm.say(ttLine(track.def, 'cpFirst'), { cp: k, time: spkTime(t) }, 2);
+      if (!has) Comm.say(ownLine(track.def, ttLine(track.def, 'cpFirst')), { cp: k, time: spkTime(t) }, 2);
       else Comm.say(Math.abs(d) < 0.005 ? 'cpEven' : d < 0 ? 'cpFast' : 'cpSlow', { cp: k, delta: spkDelta(d) }, 3);
     }
   }

@@ -16,7 +16,7 @@
   const {
     Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caCar, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable, ico, lerp, ouCutMat, ouRod,
     pkGroundMat, propFloorTable, puff, rng, roadsideProps, rock, rpHash, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vary, vrDist,
-    vrFar, vrGH, vrGritTex, vrGround, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
+    vrFar, vrGH, vrGritTex, vrGround, vrGroundRail, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
   } = API;
   let T, LOD;   // (World's, for the build under way)
   API.sync.push(() => { ({ T, LOD } = API); });
@@ -62,7 +62,8 @@
     r = lerp(r, G.forest[0] + m * 0.05, fo); g = lerp(g, G.forest[1] + m * 0.04, fo); b = lerp(b, G.forest[2], fo);
     r = lerp(r, G.shrub[0], sh * 0.8); g = lerp(g, G.shrub[1], sh * 0.8); b = lerp(b, G.shrub[2], sh * 0.8);
     r = lerp(r, G.built[0], bu * 0.7); g = lerp(g, G.built[1], bu * 0.7); b = lerp(b, G.built[2], bu * 0.7);
-    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
+    // (G.woodSteep: 0..1, how far a steep face under the land cover's forest keeps the forest's floor instead of bare rock)
+    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95 * (1 - fo * (G.woodSteep || 0))); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
     let sn = snowAt(x, z, A, ny);
     if (sn > 0) {   // the snow: a cool blue in the hollows and under the trees, groomed and brighter on the runs, trodden grey in the village
       const hol = sstep(0.58, 0.3, P.n7(x * 0.8, z * 0.8)) * 0.5 + fo * 0.35, k = 0.97 + (m - 0.5) * 0.04;
@@ -312,7 +313,7 @@
       if (S.bldOmit && S.bldOmit(x, z)) continue;   // (style.bldOmit: the ones the track draws itself, e.g. Krásna Hôrka's castle and chapel)
       const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
       for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz); if ((n.i >= 0 && n.dd < 1.5) || vrStubAt(px, pz, 0.8)) ok = false; }
-      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind }); }
+      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind, own: !!(S.ownHouse && S.ownHouse(x, z)) }); }   // (own, style.ownHouse: the track draws it itself in S.extra, it keeps its place and its collision block: Isuna)
     // the car parks (def.pulls [x, z, radius, distance]): a level plot at the road's height
     const pulls = [];
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
@@ -371,10 +372,10 @@
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
-    const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92];
+    const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92], edgeC = RD.edgeC === 'white' ? wht : lineC;   // (edgeC: the edge lines white beside a yellow middle line, Cusco)
     const grv = new Uint8Array(N); if (T.sf) for (let i = 0; i < N; i++) grv[i] = T.sf[i] === 5 ? 1 : 0;
     const gravC = SN ? [0.84, 0.85, 0.88] : RD.gravel, snowRd = [0.83, 0.84, 0.88];
-    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel });
+    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel, mouthFine: RD.mouthFine });
     // the verge out from the shoulder (7 points [offset, height over the road]): in a snowy world the snow wall the ploughs leave just past the
     // barrier line (S.snowbanks; 0.6-1.7 m, rising and falling along the road): a slushy ramp from the shoulder, the wall's cut face, its top, its
     // back down to the ground; trodden low where people stand (the start, the finish, the checkpoints, the hairpins' crowds) and by the car
@@ -451,7 +452,7 @@
           if (!gv2 && RD.line !== 'none') {
             const ln = RD.edge ? [...SB.edges(i, j, [[-(wi - 0.3), -(wi - 0.45)], [wi - 0.45, wi - 0.3]])].filter(q => !SR || !((SR.rez[q[0] > 0 ? 1 : 0][i] | SR.rez[q[0] > 0 ? 1 : 0][j]) & 2)) : [];
             if (bendAt[i] || bendAt[j]) ln.push([-0.26, -0.14], [0.14, 0.26]); else if (i % 6 < 2) ln.push([-0.06, 0.06]);   // (the double unbroken line; the broken one: 4 m dashes, 8 m gaps)
-            for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1 * wj / wi, 0.036), Pt(j, o0 * wj / wi, 0.036), [lineC, lineC, lineC, lineC]);
+            for (const [o0, o1] of ln) { const lc = Math.abs(o0) > 1 ? edgeC : lineC; gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1 * wj / wi, 0.036), Pt(j, o0 * wj / wi, 0.036), [lc, lc, lc, lc]); }
           }
           if (!gv2 && SN) for (const side of [-1, 1]) {   // the snow and slush the ploughs leave on the asphalt along its edges (a ragged strip, wider here and there, none in the mouths)
             const si = side > 0 ? 1 : 0; if (SB.mouthV[si][i] || SB.mouthV[si][j] || (srMk && (srMk[si][i] || srMk[si][j]))) continue;
@@ -517,6 +518,7 @@
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = vrGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       const roofOf = () => (SN ? vary(roofSnow, RB, 0.03) : vary(S.bld.roofs[Math.floor(RB() * S.bld.roofs.length)], RB, 0.1));
       for (const b of blds) {
+        if (b.own) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++; continue; }
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b);
         if (b.kind === 2) { const col = vary([0.6, 0.62, 0.6], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 4.2, b.W, b.ang, col, null, true); gable(g, b.x, hi + 3.9, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.18, b.ang, roofOf(), col); }
         else if (b.kind === 3) { const wd = vary([0.5, 0.36, 0.22], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 2.5, b.W, b.ang, wd, null, true); gable(g, b.x, hi + 2.2, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.45, b.ang, roofOf(), wd); }
@@ -670,7 +672,7 @@
       const need = [new Uint8Array(N), new Uint8Array(N)], poleSpots = [], postSpots = [], lampSpots = [];
       if (S.rails) { for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
         for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
-          for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d); if (vrGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } } }
+          for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d); if (vrGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } } }
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.56, 0.57, 0.6];
       const nearPad = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
       for (const side of [-1, 1]) {
@@ -805,7 +807,7 @@
           if (r1 > p && !young) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
-          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > 1.2) continue;
+          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > (c === 1 && TR.steep || 1.2)) continue;   // (S.trees.steep: the steepest forest ground with trees)
           if (TR.omit && TR.omit(x, z)) continue;   // (the track's own strip without trees, e.g. under a power line: Koli; the others keep their places)
           const tint = [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14];
           if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
@@ -820,14 +822,16 @@
     if (API.treeLod) API.treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: js/world-prelaz.js)
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
+    // (S.rockOff(x, z, size): a rock that would reach onto a track's own path is built and dropped, so the others stay where they were; Cusco)
     if (S.rocks) {
-      const RV = rng(S.seed * 7 + 7), grey = S.rocks.cols || [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]], moss = S.rocks.moss;   // (rocks: true, or { cols: four colours of the stone, moss: the moss's colour }: Tapini. The same boulders in the same places, only their colours)
+      const RV = rng(S.seed * 7 + 7), grey = S.rocks.cols || S.rockCols || [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]], moss = S.rocks.moss;   // (rocks: true, or { cols: four colours of the stone, moss: the moss's colour }: Tapini. The same boulders in the same places, only their colours); S.rockCols: the same where the rock is not grey, Ghoufi's ochre
       API.ROCK_SMOOTH = false;
       for (let s = 10; s < T.len - 10; s += 8) for (const side of [-1, 1]) {
         if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || isRun(x, z)) continue;
-        const y = vrGround(x, z), sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
-        const g = naSR(x, z) ? off : scen.get(x, z), c0 = g.N.length, rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28); if (moss) mossOn(g, c0, moss, x, z);
+        let y = vrGround(x, z); const sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
+        if (S.rocksIn) for (let k = 0; k < 8; k++) y = Math.min(y, vrGround(x + Math.cos(k * TAU / 8) * sz * 1.1, z + Math.sin(k * TAU / 8) * sz * 1.1) + sz * 0.05);   // (S.rocksIn: its lower side in the slope too, not over it; Cusco)
+        const g = naSR(x, z) || (S.rockOff && S.rockOff(x, z, sz)) ? off : scen.get(x, z), c0 = g.N.length, rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28); if (moss) mossOn(g, c0, moss, x, z);
         if (SN) rock(g, x, y + sz * 0.62, z, sz * 1.0, sz * 0.32, sz * 0.8, rot, [0.94, 0.95, 0.99], RV, 0.2);
       }
     }
