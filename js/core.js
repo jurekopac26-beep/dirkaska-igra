@@ -2670,13 +2670,19 @@ const Core = (function () {
   // (Trki C, #1627: the three exemptions each behind a switch of its own, one line each, so that the three pieces of work do not edit the same
   // line; all false: the rule is exactly the one before. true: Realistična's rules also for that car, set by the work named beside it)
   const KR_CK = false;    // (the run from the police, c.ck: trki/c6-beg)
-  const KR_TL = false;    // (a truck with its semi-trailer, c.tl: trki/c5-prikolica)
+  const KR_TL = true;     // (a truck with its semi-trailer, c.tl: trki/c5-prikolica; on: the knock, the walls and the light things by Realistična's rules for the tractor and the trailer's body, the slide only after a touch, krSl)
   const KR_PIT = false;   // (the pit lane, c.inPit: trki/c7-boksi)
   // (Realistična with a friend online, trki/c10-splet-jedro: one phone decides a touch for both cars, js/trki/splet.js; false: a friend's car exactly as
   // before, each phone its own knock. Asked only where Realistična is in use (krOn of both cars); online the version is the default one until
   // js/game.js testOf says otherwise, trki/c11)
   const KR_NET = typeof TRKI_SPLET !== 'undefined';   // (a page that loads the core without js/trki/splet.js, maketa-delov: off)
-  const krOn = (c) => KR && (KR_CK || !c.ck) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
+  // (a trailer's body, tlMake, is exempt with its tractor: the lane's mark is copied onto it (tlStep: inPit) and so is the chase's (ckT: the tractor's
+  // c.ck or null, under a name of its own: the body's contacts and mass stay its own, crashMass; an object or null, which the tests' state lines skip))
+  const krOn = (c) => KR && (KR_CK || !(c.ck || c.ckT)) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
+  // the slide's rule (stepCS, kSlideR) for this car: a tractor on its kingpin has a push across and its grip gone without any touch (the trailer's
+  // pull, tlHoldEnd: the jackknife on the brakes), scrubbed as ever; Realistična's slide only for tlK s after a touch of the rig (Race._tlStep),
+  // so that a rig nothing touches drives to the last digit as before
+  const krSl = (c) => krOn(c) && (!c.tl || c.tlK > 0);
   function kvMake() {
     const id = TX.cv != null && KV_IDS[TX.cv] ? KV_IDS[TX.cv] : KV_DEF; if (id === 'old') return null;
     const K = Object.assign({ id, fx: 1 }, KV[id]);
@@ -2864,7 +2870,7 @@ const Core = (function () {
       back: -D.kp[0] + L - D.f - c.m.len / 2, kd2: xa * xa,   // (the AI's: its tail past the tractor's own, straight behind (m); the kingpin to the axles, squared: how far in it cuts a bend)
       rel: 0, yA: 0, vyA: 0, airA: 0, yK: 0, pit: 0, slide: 0, fold: 0, fall: null, torn: 0,
       q: { i: -1 }, qa: { i: -1 }, corners: [], circles: [], rad: W * 0.5 + 0.02, phys: 'nova', dmgMode: 0, dmg: 0, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0],
-      isPlayer: c.isPlayer, net: false, air: 0, xgl: 0, fuelKg: 0, inPit: false, pitWant: false, pitG: false, speed: 0, csKc: 0,
+      isPlayer: c.isPlayer, net: false, air: 0, xgl: 0, fuelKg: 0, inPit: false, ckT: null, pitWant: false, pitG: false, speed: 0, csKc: 0,
       hitWall: 0, hitCar: 0, fxCar: 0, fxWall: 0, fxQ: 0, contactX: 0, contactZ: 0, wallX: 0, wallZ: 0 };
     for (let k = 0; k <= 4; k++) { const x = L / 2 - L * k / 4; T.corners.push([x, -W / 2], [x, W / 2]); }   // (its sides' points: the walls touch it all along)
     const sp = L - W, n = Math.ceil(sp / (0.9 * T.rad)) + 1;
@@ -3030,8 +3036,8 @@ const Core = (function () {
   // the trailer's step (Car.step, after the tractor's): see above
   function tlStep(c, dt, trk) {
     const T = c.tl, D = T.D, T2 = T.next;
-    T.px = T.x; T.pz = T.z; T.ph = T.h; T.py = T.y; T.isPlayer = c.isPlayer; T.inPit = c.inPit; T.pitWant = c.pitWant; T.pitG = c.pitG; T.boxD = c.boxD;
-    if (T2) { T2.px = T2.x; T2.pz = T2.z; T2.ph = T2.h; T2.py = T2.y; T2.isPlayer = c.isPlayer; T2.inPit = c.inPit; T2.pitWant = c.pitWant; T2.pitG = c.pitG; T2.boxD = c.boxD; }
+    T.px = T.x; T.pz = T.z; T.ph = T.h; T.py = T.y; T.isPlayer = c.isPlayer; T.inPit = c.inPit; T.ckT = c.ck || null; T.pitWant = c.pitWant; T.pitG = c.pitG; T.boxD = c.boxD;
+    if (T2) { T2.px = T2.x; T2.pz = T2.z; T2.ph = T2.h; T2.py = T2.y; T2.isPlayer = c.isPlayer; T2.inPit = c.inPit; T2.ckT = c.ck || null; T2.pitWant = c.pitWant; T2.pitG = c.pitG; T2.boxD = c.boxD; }
     if (T.fall) { tlFly(T, dt, trk); if (T2) { if (!T2.fall) { T2.fall = { t: 0 }; T2.vy = T.vy; } tlFly(T2, dt, trk); } return; }
     const fresh = T.q.i < 0;   // (just put on the kingpin (tlPlace): moving with the tractor and on the road at its height, whatever set its speed and height since)
     if (fresh) { const v = c.vx * Math.cos(T.h) + c.vz * Math.sin(T.h); T.vx = Math.cos(T.h) * v; T.vz = Math.sin(T.h) * v; T.w = c.w; T.yA = T.y = T.py = c.y || 0; T.vyA = 0; }
@@ -3197,7 +3203,7 @@ const Core = (function () {
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
-      this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.vAngP = 0;
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
@@ -3548,7 +3554,7 @@ const Core = (function () {
       this.vx += ax * dt; this.vz += az * dt;
       if (wN !== 0) { const cr = Math.cos(wN * dt), sr = Math.sin(wN * dt), vx0 = this.vx; this.vx = vx0 * cr - this.vz * sr; this.vz = vx0 * sr + this.vz * cr; }
       this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
-      if (slx || slz) { const sm = Math.hypot(slx, slz), aS0 = Math.max(0.35 * aL, Math.sqrt(Math.max(0, aL * aL - this.csAn * this.csAn))), aS = krOn(this) ? kSlideR(aS0, sm, spd, gl) : aS0, dv = grounded ? Math.min(aS, sm / (clamp(SL_T * spd, 0.04, 0.25) * (KC ? KC.slT : 1))) * dt : 0, k = sm > dv ? 1 - dv / sm : 0;   // (the tyres scrub the push: in SL_T x speed s while it is small, at most with what grip the corner leaves, a third at least; Realistična: a big push or a car without its grip slides on, kSlideR)
+      if (slx || slz) { const sm = Math.hypot(slx, slz), aS0 = Math.max(0.35 * aL, Math.sqrt(Math.max(0, aL * aL - this.csAn * this.csAn))), aS = krSl(this) ? kSlideR(aS0, sm, spd, gl) : aS0, dv = grounded ? Math.min(aS, sm / (clamp(SL_T * spd, 0.04, 0.25) * (KC ? KC.slT : 1))) * dt : 0, k = sm > dv ? 1 - dv / sm : 0;   // (the tyres scrub the push: in SL_T x speed s while it is small, at most with what grip the corner leaves, a third at least; Realistična: a big push or a car without its grip slides on, kSlideR)
         slx *= k; slz *= k; this.x += slx * dt; this.z += slz * dt; }   // (its speed put back at the end, past the stopped car's hold)
       if (trk.hasElev || trk.ground2) {   // (NEW VERSION · TEST 1: the new map's hills on a flat track)
         if (this.air) {
@@ -4899,7 +4905,7 @@ const Core = (function () {
      friend's car online is not moved here (its own phone moves it): the local car takes the whole separation and only its own share of the push.
      Damage, sparks (the knock, or two flanks grinding past each other), the scrape marks: carKnockFx */
   function kCollide(a, b, K, S) {
-    if (S === undefined && KR_NET && !a.net !== !b.net && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet)
+    if (S === undefined && KR_NET && !a.net !== !b.net && a.tl !== true && b.tl !== true && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet; not a trailer's own body (tlMake, tl true): it has no grid number, and the friend's phone knows nothing of it: it takes the whole way apart and its own share, as below)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;   // (the two boxes' reach)
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
@@ -9757,6 +9763,8 @@ const Core = (function () {
       for (let k = 0; k < A.length; k++) { const c = cars[A[k]], R = c.tl; if (R.fall && !c.fall && R.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } else if (R.next && R.next.fall && !R.fall && !c.fall && R.next.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } }
       for (let k = 0; k < A.length; k++) {   // its knocks the tractor's (the game's sounds and the renderer's sparks read the race's cars; the trailer's own cleared), its speed (the traffic)
         const c = cars[A[k]], R = c.tl; if (c.net) continue;
+        if (KR && KR_TL) { const R2 = R.next;   // (Realistična: a touch of the rig this step (the tractor's, a tank's): its slide by kSlideR for as long as a knock's grip can stay gone, krSl; not for an exempt rig, krOn: no mark, as in cv 1)
+          if (krOn(c) && (c.hitCar > 0 || c.hitWall > 0 || R.hitCar > 0 || R.hitWall > 0 || (R2 && (R2.hitCar > 0 || R2.hitWall > 0)))) c.tlK = KC.glT * (1 + KC.glX); else if (c.tlK > 0) c.tlK = Math.max(0, c.tlK - dt); }
         if (R.hitWall > c.hitWall) c.hitWall = R.hitWall; if (R.hitCar > c.hitCar) c.hitCar = R.hitCar;
         if (R.fxWall > (c.fxWall || 0)) { c.fxWall = R.fxWall; c.wallX = R.wallX; c.wallZ = R.wallZ; }
         if (R.fxCar > (c.fxCar || 0)) { c.fxCar = R.fxCar; c.contactX = R.contactX; c.contactZ = R.contactZ; if (R.fxQ) c.fxQ = R.fxQ; }

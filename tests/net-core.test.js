@@ -246,6 +246,17 @@ check('finish: my time on the shared clock replaces the local one, the order fol
     check('Realistična, two phones, head on 60 + 60 km/h: one push, both all but stopped (Simulacija: thrown back as fast as they came)',
       m.nA === 1 && m.nB === 0 && Math.abs(m.a) < 8 && Math.abs(m.b) < 8 && m.first < 4.7 && s.nA + s.nB === 0 && Math.abs(s.a) > 30,
       `Realistična ${m.a.toFixed(1)} / ${m.b.toFixed(1)} km/h, first touch at ${m.first == null ? '-' : m.first.toFixed(2)} m; Simulacija ${s.a.toFixed(1)} / ${s.b.toFixed(1)} km/h at ${s.first == null ? '-' : s.first.toFixed(2)} m`); }
+  // a truck with its semi-trailer (c5 with c10): the trailer's own body against the friend's car. The body has no grid number and the friend's
+  // phone knows nothing of it: no push into the queue, the friend's car not moved; the body takes its share and the way apart (kCollide)
+  { const TL = C.MODELS.find(m => m.trailer);
+    if (TL) { C.setTest({ cv: 6 });
+      const q = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: TL, seed: 3, remote: { model: C.MODELS[0], num: 2, name: 'X', grid: 2 } }); q.start();
+      for (let k = 0; k < 8 / DT && q.player.locked; k++) q.step(DT);
+      const F = q.remote, R = q.player.tl, nx = -Math.sin(R.h), nz = Math.cos(R.h), off = (R.m.wid + F.m.wid) / 2 - 0.15;
+      F.x = F.px = R.x + nx * off; F.z = F.pz = R.z + nz * off; F.h = F.ph = R.h; F.vx = -nx * 5; F.vz = -nz * 5; F.w = 0; q.player.hitCar = 0; q.player.tlK = 0;
+      const x = F.x, z = F.z, v = F.vx; q.step(DT);
+      check('Realistična online: a semi-trailer hit by the friend\'s car: no push sent, the friend\'s car not moved, the rig takes its share', TS.oddaj(q).length === 0 && F.x === x && F.z === z && F.vx === v && q.player.hitCar > 0 && q.player.tlK > 0,
+        `hit ${q.player.hitCar.toFixed(2)}, tlK ${q.player.tlK.toFixed(2)}`); } }
   C.setTest({});
 }
 
