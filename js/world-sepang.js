@@ -7,7 +7,7 @@
    service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the buildings by the circuit (def.sk.bld:
    OpenStreetMap), the lone trees (def.sk.tr: OpenStreetMap: palms in the courtyard of the big grandstand, broadleaved trees along the
    roads), the further surroundings (def.okolica: OpenStreetMap, tools/sepang/okolica.py: spOkolica), the Malaysian flag among the fans' flags (World.flagMesh's grid and emblems), navy and gold turn numbers, sand-coloured gravel traps
-   (LK.gravel). Only place names on its boards (no names of the circuit, its people, races or sponsors).
+   in the mown grass where the map has them (LK.gravel; def.gravelStrips, runoffGrass). Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
   'use strict';
@@ -171,7 +171,7 @@
       for (const [ax, az, bx, bz, r2] of way) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < r2) return true; }
       for (let k = 0; k + 5 < B.length; k += 6) { const dx = x - B[k], dz = z - B[k + 1], a = B[k + 4] * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); if (Math.abs(dx * c + dz * n) < B[k + 2] / 2 + 0.3 && Math.abs(dz * c - dx * n) < B[k + 3] / 2 + 0.3) return true; }
       const nn = nrNear(x, z); if (nn.i < 0) return false; const d0 = (((nn.i * T.ds - T.startS) % T.len) + T.len) % T.len;
-      for (const [a, b, sd, rows] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (rows > 10 ? 45 : 25)) return true;
+      for (const [a, b, sd, rows, , , , , front] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (front ? front + 25 : rows > 10 ? 45 : 25)) return true;
       return false;
     };
     lines(O.fence, p => {
@@ -310,8 +310,8 @@
       }
       return false;
     };
-    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40)));
-      for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, [26, 32, 40, 50]); }
+    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40))), exs = sd[8] ? [0, 12, 24, 36].map(e => sd[8] + e) : [26, 32, 40, 50];   // (a stand set back from the barrier: behind its rear edge)
+      for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, exs); }
 
     /* ---- the banks: small groups of fans on the grass (two to six, a few sitting), their umbrellas up, a run of crowd fences between them
        and the barrier, a canopy behind them now and then, one of the staff at the fence's end ---- */
@@ -366,7 +366,7 @@
   // cone, as big as fits behind the barrier there
   function spStandRoofs(o, st) {
     const { scen, exclPush, CR } = o, T = API.T, def = T.def, sk = def.sk || {}, RC = [0.93, 0.94, 0.95], RU = [0.62, 0.64, 0.68], RE = [0.85, 0.86, 0.88], COL = [0.86, 0.87, 0.9];
-    const big = (def.stands || []).filter(q => q[4] && q[3] >= 12), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
+    const big = (def.stands || []).filter(q => q[4] && (q[3] >= 12 || q[8])), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
     st.roofs = 0;
     for (const line0 of sk.gs || []) {
       const P = [], line = [];
@@ -377,7 +377,7 @@
         const x = line[k], z = line[k + 1], i = T.nearestIdx(x, z), s = i * T.ds, d = dOf(s);
         const sd = big.find(q => { const a = q[0], b = q[1]; return (d >= a - 2 && d <= b + 2) || (d + L >= a - 2 && d + L <= b + 2) || (d - L >= a - 2 && d - L <= b + 2); });
         if (!sd) { P.push(null); continue; }
-        const rows = sd[3], f0 = T.bl[i] + 2.6, oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
+        const rows = sd[3], f0 = Math.max(T.bl[i] + 2.6, sd[8] || 0), oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
         const top = nrGround(gx, gz) + 0.1 + 0.55 + (rows - 1) * 0.6 + 1.2 + 3.1 - 0.4, dep = Math.hypot(x - fx, z - fz);
         P.push({ x, z, fx, fz, yF: top, yR: top - 0.05 * dep, i });
       }
@@ -538,7 +538,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
-      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps; no farms among the estates)
+      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
