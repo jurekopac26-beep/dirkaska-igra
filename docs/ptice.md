@@ -112,7 +112,7 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
   (glej »Dirkališča brez ptic (4. 12.)«).
 - Test `tests/browser/zivali.test.mjs`: Nürburg, Bathurst in Spa brez živali; Katu-Jaryk, Caracoles, Medvode kot prej.
 - **Odločeno 24. 11. (uporabnik, prek koordinacije biketraveler): »Pusti zamrznjene«.** Crystal Palace, London, Marrakech ostanejo nespremenjena.
-  Zvoki: kravji zvonci nastanejo iz čred sveta, zato jih na dirkališčih (Spa, Spielberg) ni več; napovedovalec ostane.
+  Zvoki: kravji zvonci nastanejo iz čred sveta, zato jih na dirkališčih (Spa, Štajerska) ni več; napovedovalec ostane.
   Golobi (`zivali.city`) so nespremenjeni. Test `okolje.test.mjs` je usklajen (25. 11.); zvonci ob čredi na dirki niso več preverjeni.
 
 ## Podrobnost ptic: odločeno 24. 11.
@@ -142,7 +142,7 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 - **Odločitev (Matej, 4. 12., možnost 2):** dirkališča (krožne proge, npr. Biķernieki, Buriram) ostanejo brez živali in brez ptic.
 - Pravilo je eno za oboje: `World.noAnimals(def)` (skupina `circuit` kot `gr` v meniju; testne in zamrznjene proge niso zajete).
   Po njem je 26 dirkališč: Aguascalientes, Batangas, Bathurst, Biķernieki, Buriram, Envalira, Hakone, Hiva, Kågeröd, Kildare, Livorno,
-  Lombok, Lusail, Montreal, Nürburg, Pembrey, Quezaltepeque, Spielberg, Río Hondo, Sakhir, Sepang, Silkeborg, Sosnová, Spa, Tuzla, Zandvoort.
+  Lombok, Lusail, Montreal, Nürburg, Pembrey, Quezaltepeque, Štajerska, Río Hondo, Sakhir, Sepang, Silkeborg, Sosnová, Spa, Tuzla, Zandvoort.
 - Živali: že od 24. 11. brez prizorov, čred in živih živali na vseh 26 (pregled 4. 12.: posebnih živali v svetovih dirkališč ni,
   kenguruji v Bathurstu so izklopljeni z istim pravilom).
 - Ptice: `birds.off` v `js/render.js` je res tudi na dirkališču (prej samo `def.noBirds`); `birds.rare` je odstranjen. Ptic se ne
