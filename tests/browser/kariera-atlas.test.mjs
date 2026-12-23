@@ -1,7 +1,7 @@
 // Kariera Atlas, the map in a real page (js/kariera-atlas-zemljevid.js over js/kariera-atlas-svet.js; PR #1572): opened as the menu opens it
 // (MenuDolina.open with the game's view, G.kariera()), in a new career and with the stars of stage 2:
 //   1. it opens (MenuAtlas, not the old valley), no error in the console, a picture drawn
-//   2. the limits of the renderer's own count: at most 25 draw calls, at most 900 thousand vertices (v21b, 17. 12.)
+//   2. the limits of the renderer's own count: at most 25 draw calls, at most 250 thousand vertices
 //   3. the 18 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
 //   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then, its few draw calls);
 //      Back closes the list and the close view first, then the map; TRUCK DEPOT (#1573; AIRFIELD off 17. 12.): the place's window on the right,
@@ -52,7 +52,7 @@ try {
   T.check('a new career: the map opens (MenuAtlas, not the old valley)', a.ok !== false && a.atlas, JSON.stringify({ ok: a.ok, atlas: a.atlas, err: a.err }));
   T.check('a picture drawn (frames, draw calls, vertices)', a.R && a.R.frames >= 1 && a.R.calls >= 1 && a.R.verts > 1000, JSON.stringify(a.R));
   T.check('at most 25 draw calls (the renderer\'s own count)', a.R && a.R.calls <= 25, a.R && a.R.calls + ' calls');
-  T.check('at most 900 thousand vertices', a.R && a.R.verts <= 900000, a.R && a.R.verts + ' vertices');
+  T.check('at most 250 thousand vertices', a.R && a.R.verts <= 250000, a.R && a.R.verts + ' vertices');
   T.check('10 capsules (17. 12.), each once, each shown', a.caps.length === 10 && new Set(a.caps.map(c => c.id)).size === 10 && a.R && a.R.caps === 10, a.caps.map(c => c.id).join());
   T.check('the 8 places off the map (17. 12.)', ['airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !capOf(a, id).id), a.caps.map(c => c.id).join());
   T.check('one capsule NEXT', a.caps.filter(c => c.nx).length === 1, a.caps.filter(c => c.nx).map(c => c.id).join());
@@ -105,7 +105,7 @@ try {
   const b = await open();
   const sto = await page.evaluate(() => window.__game.kariera().atlas.stopnje.map(s => !!s.odprta));
   T.check('9 ★: stage 2 open, 3–5 still locked (the stars\' logic as before)', b.atlas && sto[1] && !sto[2] && !sto[3] && !sto[4], sto.join());
-  T.check('9 ★: the limits still kept', b.R && b.R.calls <= 25 && b.R.verts <= 900000, JSON.stringify(b.R));
+  T.check('9 ★: the limits still kept', b.R && b.R.calls <= 25 && b.R.verts <= 250000, JSON.stringify(b.R));
 
   // 4. TRUCK DEPOT (#1573): the place's window on the right, its close view behind it on the left; ✕ closes both;
   //    Back closes both (the map still open), Back again the map
