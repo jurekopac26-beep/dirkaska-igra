@@ -328,7 +328,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               strip([x, 0.485, sd * 0.24], [m + (x - m) * 0.3, 0.615, sd * 0.4], 0.02, EX); }                                    // (a header)
             K.bar([-0.975, 0.58, sd * 0.4], [-0.99, 0.72, sd * 0.31], 0.05, EX, ob(4));                                        // (the collector, the silencer under the exit)
             K.cyl([-0.99, 0.72, sd * 0.31], [-1, 0.85, sd * 0.21], 0.07, [0.66, 0.66, 0.68], ob(6, { capA: null, capB: DK }));
-            K.bar([-1.3, 0.34, sd * 0.12], [-1.3, 0.34, sd * 0.62], 0.024, HO, ob(3));                                         // (a half shaft)
+            K.bar([-1.3, 0.34, sd * 0.12], [-1.3, 0.34, sd * 0.68], 0.024, HO, ob(3));                                         // (a half shaft)
             fc([[-1.09, 0.27, sd * 0.575], [-0.75, 0.27, sd * 0.575], [-0.75, 0.53, sd * 0.575], [-1.09, 0.53, sd * 0.575]], AL2, [0, 0, -sd], o);   // (the side intake's cooler: its two faces and top; Visoki: its hose to the engine)
             fc([[-1.09, 0.27, sd * 0.625], [-0.75, 0.27, sd * 0.625], [-0.75, 0.53, sd * 0.625], [-1.09, 0.53, sd * 0.625]], AL2, [0, 0, sd], o); K.rect(-0.92, 0.53, sd * 0.6, 0.34, 0.05, AL3, od('y'));
             if (K.hi) K.bar([-1.05, 0.32, sd * 0.58], [-1.16, 0.3, sd * 0.14], 0.024, HO, ob(3)); }
@@ -350,7 +350,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([-1.75, 0.42, 0.08], [-1.75, 0.555, 0.36], 0.022, AL3, ob(3)); K.box(-1.75, 0.545, 0.36, 0.1, 0.018, 0.08, 0, AL3, null, true, o);
           // (in front) the front axle's motor with its shafts and its orange box, the lead back through the bulkhead; the wheels' housings
           K.cyl([1.43, 0.34, -0.2], [1.43, 0.34, 0.2], 0.12, AL2, ob(6, { capA: AL3, capB: AL3 }));
-          K.bar([1.43, 0.34, -0.57], [1.43, 0.34, 0.57], 0.024, HO, ob(3));
+          K.bar([1.43, 0.34, -0.71], [1.43, 0.34, 0.71], 0.024, HO, ob(3));
           K.box(1.43, 0.46, 0, 0.22, 0.07, 0.28, 0, AL, OR, true, o);
           K.bar([1.33, 0.48, 0.09], [1.05, 0.38, 0.12], 0.02, OR, ob(3));
           for (const sd of [-1, 1]) K.box(1.43, 0.2, sd * 0.6, 0.74, 0.5, 0.04, 0, DK, null, true, o);
