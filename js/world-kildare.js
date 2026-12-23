@@ -212,6 +212,13 @@
         if (t >= Lr) break;
         t = Math.min(Lr, t + (S.rd < 40 ? 1.5 : 3));
       }
+      // (popis #2125) no stump of an edge line: a run shorter than 4 m with no line before it and none after it (the gap between two
+      // other raceways' tarmac, a metre and a half of white on its own) is left out
+      if (!gv) for (let m = 0; m < 2; m++) for (let a = 0; a < secs.length; a++) {
+        if (!(secs[a] && secs[a].ln[m])) continue; let b = a; while (b + 1 < secs.length && secs[b + 1] && secs[b + 1].ln[m]) b++;
+        if (a > 0 && secs[a - 1] && b + 1 < secs.length && secs[b + 1] && secs[b].t - secs[a].t < 4) for (let k = a; k <= b; k++) secs[k].ln[m] = null;
+        a = b;
+      }
       for (const [ja, jb] of kdSpans(secs)) {
         const A = secs[ja], B = secs[jb];
         for (let a = 0; a + 1 < NA; a++) {
@@ -302,6 +309,13 @@
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, pylons: 0, spans: 0, far: 0 };
     kdBuildings(o, st); kdBridge(o, st); kdRace(o, st);
+    // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
+    // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
+    const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
+    if (RW.length) o.out.lifeAvoid = (x, z, r) => { const d2 = (RH + r + 6) ** 2;
+      for (const [, pts] of RW) for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz || 1e-6;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / dd)); if ((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2 < d2) return true; }
+      return false; };
     const ct = kdStand(o, st); if (ct && o.out.ownTex) o.out.ownTex.push(ct);
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
