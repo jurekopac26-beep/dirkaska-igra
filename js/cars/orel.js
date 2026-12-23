@@ -66,7 +66,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [1.02, -1.66], z: [0.68, 0.95], y: [0.34, 0.07], sill: [-0.7, 1.0, 0.31, 0.95], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       antena: { x: -0.45, z: 0.38, fin: [-0.62, 0.34], front: [0.08, 0.42], whip: -0.4, part: 'body' },
       ogledala: { x: 0.74, y: 0.99, z: 1.04, w: 0.16, h: 0.07, d: 0.12, z0: 0.95 },
-      vrata: { x: [-0.25, 0.9], y: [0.35, 0.83], handle: [-0.14, 0.79, 0.9605, 0.12, 0.025], win: [[-0.24, 0.07], [0.2, 0.07], [0.2, 0.93], [-0.24, 0.93]] },
+      vrata: { x: [-0.25, 0.9], y: [0.35, 0.83], handle: [-0.14, 0.79, 0.9605, 0.12, 0.025], win: [[-0.24, 0.07], [0.2, 0.07], [0.2, 0.93], [-0.24, 0.93]], rub: 0.40 },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2, lock: true },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.2, 0.36], x: [[-2.04, -1.14], [-0.7, 0.18], [1.0, 2.46]], fit: true },
@@ -103,11 +103,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                                  //  block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
                                  //  (and its engine bay, the V10 behind the cockpit: 1756 of 1800; Visoki, look.hi, 2074 of 2100; the outer shell as before)
                                  //  (and its underside for the garage's lift, sub-range 'dno' in the inner block: 26, 1782 of 1800; Visoki 26, 2100 of 2100; the outer shell as before)
-                                 //  (22. 12.: the cockpit, the engine bay and the underside trimmed to the common limit of the inner block: 1392 of 1400; Visoki 1688 of 1750;
+                                 //  (22. 12.: the cockpit, the engine bay and the underside trimmed to the common limit of the inner block: 1398 of 1400; Visoki 1694 of 1750;
                                  //   the small lines, cables, straps and levers gone, the wheel, the dashboard, the bucket and the engine's block kept; the outer shell 1372 as before)
       wheels: { style: 'slick', w: 0.3, wR: 0.33, gap: 0.05 },
       build(K) {
-        // (the inner block since the trim of 22. 12.: the cockpit and the engine bay 1366 of 1400; Visoki 1662 of 1750; the small lines, cables, straps and levers gone)
+        // (the inner block since the trim of 22. 12.: the cockpit and the engine bay 1372 of 1400; Visoki 1668 of 1750; the small lines, cables, straps and levers gone)
         const P = K.paint, S = K.strp, B = K.black, D = K.dark, G = K.GLASS, RED = K.rgb(0xd0141a), MESH = [0.05, 0.05, 0.055];
         // ---- the shell: the paint, the glass (windscreen, side windows, the small rear window), the tuck all round black (the skirts) ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -220,6 +220,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[0.42, 0.204, DZ - 0.2], [0.86, 0.204, DZ - 0.2], [0.86, 0.204, DZ + 0.2], [0.42, 0.204, DZ + 0.2]], ALU, UP, IN);
           K.box(-0.02, 0.195, 0, 1.36, 0.12, 0.2, 0, CF, CF2, true, IN);
           face([[-0.722, 0.2, -0.84], [-0.722, 0.2, 0.84], [-0.722, 0.86, 0.84], [-0.722, 0.86, -0.84]], ALU, [1, 0, 0], IN);
+          // (the same wall from the engine bay, up to the rear window's foot, and the one behind the bonnet: no seeing into the cockpit once a cover is off)
+          face([[-0.724, 0.2, -0.86], [-0.724, 0.2, 0.86], [-0.724, 0.86, 0.93], [-0.724, 0.86, -0.93]], ALU, BK, IN);
+          face([[-0.724, 0.86, -0.93], [-0.724, 0.86, 0.93], [-0.93, 1.05, 0.6], [-0.93, 1.05, -0.6]], ALU, BK, IN);
+          face([[0.955, 0.18, -0.86], [0.955, 0.18, 0.86], [0.955, 0.8, 0.86], [0.955, 0.8, -0.86]], CF2, [1, 0, 0], IN);
           // the dashboard: one carbon skin across (its top under the cowl's, its face falling to the knees); the display's hood on the left
           // with the screen in it: the shift lights along its top (green, amber, red), the gear's big figure, the bars of its read-outs
           const prof = (z) => [[0.93, 0.8], [0.52, 0.775], [0.36, 0.745], [0.33, 0.66], [0.37, 0.53], [0.55, 0.49], [0.9, 0.52]].map(([x, y]) => [x, y, z]);
