@@ -295,19 +295,25 @@
   }
   // the bare and olive patches of the plain (the user's choice, 23 December: soft, running into the grass): the shared roadside bands lay them
   // as hard-edged seven-sided leaves (js/world-chase-bt6.js, `soil`: a fan about a point, its inside 5 m under it). While this track's own LK.extra
-  // runs they are collected instead and laid in one mesh, wider, their rims fading to nothing (one draw call in place of the merged leaves)
+  // runs they are collected instead and laid in one mesh, wider, their rims fading to nothing (one draw call in place of the merged leaves).
+  // The same bands keep clear of the infield's asphalt as far as the wall (agStik; the shared ribbons end 1.2 m before it): no tuft or bush on
+  // it. Only for them (ctx.excluded): the trees, the people and all else the builder sets later have the builder's own test, unchanged
   function agZaplate(K) {
     const L = API.rbLook.aguascalientes, base = L.extra; if (!base || L.mehko) return;
     L.mehko = true;
-    L.extra = function (ctx) {
+    const seg = []; for (const [ov, p] of K.def.pads || []) for (let j = 0; j + 3 < p.length; j += 2) seg.push([p[j], p[j + 1], p[j + 2] - p[j], p[j + 3] - p[j + 1], ov ? 7 : 5]);
+    const near = (x, z, m) => seg.some(([ax, az, dx, dz, hw]) => {   // (on the asphalt or closer than m to it)
+      const r = hw + m, u = x - ax, v = z - az; if (u < Math.min(0, dx) - r || u > Math.max(0, dx) + r || v < Math.min(0, dz) - r || v > Math.max(0, dz) + r) return false;
+      const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
+    L.extra = function (ctx0) {
+      const ctx = Object.assign({}, ctx0, { excluded: (x, z) => ctx0.excluded(x, z) || near(x, z, 1.8) });
       const own = GB.prototype.triO, F = [];
       GB.prototype.triO = function (a, b, c, col, inside, ...r) {
         if (inside && a[0] === inside[0] && a[2] === inside[2] && Math.abs(a[1] - inside[1] - 5) < 1e-6 && Math.abs(b[1] - a[1]) < 3) { F.push([a, b, c, col]); return; }
         return own.call(this, a, b, c, col, inside, ...r);
       };
       let res; try { res = base.call(this, ctx); } finally { GB.prototype.triO = own; }
-      const near = (x, z) => (K.def.pads || []).some(([ov, p]) => { for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], t = Math.max(0, Math.min(1, ((x - p[j]) * dx + (z - p[j + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - p[j] - dx * t, z - p[j + 1] - dz * t) < (ov ? 10 : 8)) return true; } return false; });
-      for (let i = F.length - 1; i >= 0; i--) { const [a, b, c] = F[i]; if (near(a[0], a[2])) F.splice(i, 1); else if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { F[i][1] = c; F[i][2] = b; } }   // (none on the asphalt; all facing up)
+      for (let i = F.length - 1; i >= 0; i--) { const [a, b, c] = F[i]; if (near(a[0], a[2], 3)) F.splice(i, 1); else if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { F[i][1] = c; F[i][2] = b; } }   // (none on the asphalt; all facing up)
       if (!F.length) return res;
       const pos = new Float32Array(F.length * 9), nor = new Float32Array(F.length * 9), col = new Float32Array(F.length * 12), gH = API.nrGround;
       F.forEach(([a, b, c, q], i) => [a, b, c].forEach((p, v) => {
