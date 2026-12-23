@@ -2343,13 +2343,32 @@ const Core = (function () {
   // its dents where they were (DLOG, at most DLOG_N), the lamps and the panes broken, the parts off (not the wheels, not the spares: an
   // off wheel ends the race, the crew fits a new one), the roof; drawn only (the parts off leave nothing on the road; the grip, the downforce
   // and the engine stay careerWear's): wreckOf at the finish (js/game.js careerAfter), wreckWear at the next start (careerCond)
-  const DLOG_N = 16, num = (v) => Number.isFinite(+v) ? +v : 0, r2 = (v) => Math.round(v * 100) / 100;
+  // The log gathers the knocks (a car stands ~100 of them, HITS: the first 16 alone were a fifth of its damage; the review of #1932): one
+  // within DLOG_R of a kept dent (in the car's half length and half width) deepens that dent, its place the two's by their strength; a
+  // seventeenth place: the two nearest dents become one. So the kept dents' strengths add up to the damage the knocks did (amt: what the
+  // knock added, nothing once the car is a wreck), whatever their number. Saved as before, [lx, lz, amt] at most DLOG_N times (the place
+  // to the centimetre, the strength to 0.001: a knock is ~0.01), so an older save's reads as it always did. The log is no part of the
+  // car (DLOG) and nothing reads it during a race: the race goes the same with it or without
+  const DLOG_N = 16, DLOG_R = 0.3, num = (v) => Number.isFinite(+v) ? +v : 0, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
   const DLOG = new WeakMap();   // (kept off the car's own keys: its shape and the golden hashes as they were)
-  const dLog = (c, d) => { let L = DLOG.get(c); if (!L) DLOG.set(c, L = []); if (L.length < DLOG_N) L.push({ lx: d.lx, lz: d.lz, amt: d.amt }); };
+  const dJoin = (e, d) => { const s = e.amt + d.amt; e.lx = (e.lx * e.amt + d.lx * d.amt) / s; e.lz = (e.lz * e.amt + d.lz * d.amt) / s; e.amt = s; };
+  const dLog = (c, d) => {
+    if (!(d.amt > 0) || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return;
+    let L = DLOG.get(c); if (!L) DLOG.set(c, L = []);
+    const hl = c.m.len * 0.5, hw = c.m.wid * 0.5, q = (a, b) => { const x = (a.lx - b.lx) / hl, z = (a.lz - b.lz) / hw; return x * x + z * z; };
+    let at = -1, best = DLOG_R * DLOG_R;
+    for (let i = 0; i < L.length; i++) { const v = q(L[i], d); if (v < best) { best = v; at = i; } }
+    if (at >= 0) { dJoin(L[at], d); return; }
+    L.push({ lx: d.lx, lz: d.lz, amt: d.amt });
+    if (L.length <= DLOG_N) return;
+    let a = 0, b = 1; best = Infinity;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const v = q(L[i], L[j]); if (v < best) { best = v; a = i; b = j; } }
+    dJoin(L[a], L[b]); L.splice(b, 1);
+  };
   const keptOff = (P) => !!P && P.wh == null && !P.spare && !P.tl;
   function wreckOf(c) {
     if (!c || !c.dmgMode) return null;
-    const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r2(e.amt)]);
+    const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r3(e.amt)]).filter(e => e[2] > 0);
     const lo = (c.lightOut || []).map(v => v ? 1 : 0), wo = (c.winOut || []).map(v => v ? 1 : 0), rf = r2(c.roofDmg || 0);
     return d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 ? { d, lo, wo, lost, rf } : null;
   }
@@ -2365,9 +2384,9 @@ const Core = (function () {
     if (b > 0.01 && c.dmgMode) {
       applyDamage(c, b / ((c.dmgK || 1) * (c.m.dmgK || 1)));
       const L = c.m.len * 0.5, W = c.m.wid * 0.5;
-      const D = wreck && Array.isArray(wreck.d) && wreck.d.length ? wreck.d.slice(0, DLOG_N).map(e => ({ lx: num(e[0]), lz: num(e[1]), amt: clamp(num(e[2]), 0, 0.6) }))
+      const D = wreck && Array.isArray(wreck.d) && wreck.d.length ? wreck.d.slice(0, DLOG_N).map(e => ({ lx: num(e[0]), lz: num(e[1]), amt: clamp(num(e[2]), 0, 1) }))
         : [[0.85, -0.7, 0.45], [-0.8, 0.6, 0.35], [0.1, 1, 0.25]].map(([x, z, k]) => ({ lx: L * x, lz: W * z, amt: b * k }));
-      for (const d of D) { c.dents.push(Object.assign({ old: true }, d)); if (wreck) dLog(c, d); }   // (the race's own dents, the garage's point 16 A; else three made up)
+      for (const d of D) { c.dents.push(Object.assign({ old: true }, d, { amt: Math.min(0.6, d.amt) })); if (wreck) dLog(c, d); }   // (the race's own dents, the garage's point 16 A; else three made up; drawn to 0.6 as ever, kept whole in the log: gathered knocks can be more)
       if (wreck) wreckWear(c, wreck);
     }
     if (e > 0.01) { const M = Object.assign({}, c.m, { kw: c.m.kw * (1 - 0.12 * e) }); M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0)); c.m = M; }
@@ -3843,7 +3862,7 @@ const Core = (function () {
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
     c.dz[zone] = Math.min(1, c.dz[zone] + amt * 1.7); if (wz) wz[zone] = Math.min(1, wz[zone] + aw * 1.7);
     if (c.dents.length < 24) c.dents.push({ lx, lz, amt });
-    dLog(c, { lx, lz, amt });   // (the race's dents kept for the garage: point 16 A)
+    dLog(c, { lx, lz, amt: Math.min(amt, 1 - d0) });   // (the race's dents kept for the garage: point 16 A; what the knock added to the damage)
     if (XR.glass && amt >= GLASS.amt && (c.glassN || 0) < GLASS.perCar) {   // (Razbijanje: šipe: a pane broken by it, its glass on the road there: Race._glassStep)
       c.glassN = (c.glassN || 0) + 1; const gh = Math.cos(c.h), gs = Math.sin(c.h); (c.glassReq || (c.glassReq = [])).push(c.x + lx * gh - lz * gs, c.z + lx * gs + lz * gh); }
     // corner damage (FL, FR, RL, RR): a solid hit on a corner breaks that corner's light (a breakable vehicle, kitParts: the reach of a
