@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: KOLIBRI v pogledu od spodaj kaže svoje podvozje namesto sheme (uporabnik 22. 12.) | jure.kopac26 | `garaza/kolibri-dno` | #2074 | osnutek 22. 12.: na `main` po #1766, #1966 in #2044; odprto: usoda sheme N18 (N28, N29) |
+| Garaža: KOLIBRI v pogledu od spodaj kaže svoje podvozje namesto sheme (uporabnik 22. 12.) | jure.kopac26 | `garaza/kolibri-dno` | #2074 | osnutek 23. 12.: na `main` po #1766, #1966 in #2044; tap na dele pravega dna odpre njihov meni (možnost B), shema N18 ostane izklopljena |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | »Zaščite« v CI: preveri končno spremembo in sporočilo združitve, ne starih commitov (uporabnik 22. 12.) | jure.kopac26 | `testi/zascite-koncna` | #2075 | osnutek 22. 12.: narejeno, čaka pregled koordinacije |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
