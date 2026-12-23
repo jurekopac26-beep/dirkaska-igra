@@ -1603,15 +1603,13 @@ const Core = (function () {
     }
     // a scenery builder's own braking board (js/world-rbring.js, js/world-nring.js) on a BB.loose track, moved from behind the barrier onto the
     // verge at the same place along the road (up to 8 m off where none may stand): the board as brakeBoards gives them, dup: the same number
-    // of brakeBoards stands there already (within 25 m); null: not such a track, or no room (it stays behind the barrier)
+    // of brakeBoards stands there already (within 25 m); null: not such a track, or no room (it stays behind the barrier). Beside a paved run-off
+    // too (def.runoffTarmac): close to the road on the run-off's edge, not out by the barrier, so a car running wide there can knock it over (O-23-17)
     looseBoard(d, s, side) {
       const L = this.len; if (!BB.loose.has(this.def.id)) return null;
       for (const sh of [0, 4, -4, 8, -8]) {
         const q = ((s + sh) % L + L) % L; if (this._bbNo(q, side)) continue;
         const b = this._bbAt(d, q, side); if (b.kind) continue;
-        if (this.def.runoffTarmac && (side > 0 ? this.gravR : this.gravL)[b.i]) {   // (a paved run-off: out by the barrier, where it stood, not in the way of a car running wide)
-          b.lat = side * ((side > 0 ? this.br : this.bl)[b.i] - 0.3 - b.pw / 2); b.x = this.px[b.i] + this.nx[b.i] * b.lat; b.z = this.pz[b.i] + this.nz[b.i] * b.lat;
-        }
         b.dup = this.brakeBoards().some(z => z.boards.some(o => o.d === d && o.side === side && !o.kind && Math.abs(((o.s - q) % L + L * 1.5) % L - L / 2) < 25));
         return b;
       }
