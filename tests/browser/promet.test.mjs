@@ -63,9 +63,27 @@ try {
     return { kinds: L.map(v => v.p), parts: k.map(n => B[n].parts), drawn: k.map(n => B[n].n), before: k.map(n => A[n].n), lost: k.map(n => mask(B[n])), deep: k.map(n => +B[n].deep.toFixed(2)), off: L.map(v => v.car ? Object.values(v.car.lost).filter(Boolean).length : 0), pieces: D.filter(d => L.some(v => d.car === 500 + v.id)).length }; });
   const l1 = await links();
   if (shots) await page.screenshot({ path: shots + '/promet-veliki.png' });
+  // a bus and a semi struck in the face by a car at 50 and 80 km/h: the face pushed in to the eye (v.ud, tests/promet-udrtina.test.js), the
+  // windscreen crazed by the damage alone: the fine lines in its picture (the camera before it) as the whole one's, many
+  // more when the damage itself is that deep; struck in the tail: as deep as its damage
+  const eye = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, C = Render.camera, U = C.updateMatrixWorld, out = [];
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 56; const x2 = cv.getContext('2d', { willReadFrequently: true }), src = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    for (const v of tf.pmCars.slice()) tf._whole(v);
+    for (const [p, y, name] of [[2, 1.7, 'bus'], [5, 2.2, 'truck']]) { const v = tf.veh.find(o => o.p === p && !o.pm); if (!v) continue;
+      const pose = () => { tf._whole(v); v.st = 0; v.v = 0; v.hb = 0; v.h = P.h + Math.PI; v.x = P.x + Math.cos(P.h) * (40 + v.len / 2); v.z = P.z + Math.sin(P.h) * (40 + v.len / 2); v.y = P.y || v.y; };
+      for (const o of tf.veh) if (o !== v) { o.s = (P.s + g.race.track.len / 2) % g.race.track.len; tf._pose(o, 0); tf._whole(o); }
+      const look = () => { const n = [Math.cos(v.h), Math.sin(v.h)], d = v.len / 2; C.updateMatrixWorld = function (k) { this.position.set(v.x + n[0] * (d + 5), v.y + y, v.z + n[1] * (d + 5)); this.lookAt(v.x + n[0] * d, v.y + y, v.z + n[1] * d); return U.call(this, k); };
+        for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, 'chase', {}); const w = src.width, h = src.height; x2.drawImage(src, w / 2 - 64, h * (p === 2 ? 0.42 : 0.44), 128, 56, 0, 0, 128, 56); delete C.updateMatrixWorld;
+        const D = x2.getImageData(0, 0, 128, 56).data; let s = 0, m = 0; for (let y = 1; y < 55; y++) for (let x = 1; x < 127; x++) { const L = (i, j) => { const o = ((y + j) * 128 + x + i) * 4; return D[o] + D[o + 1] + D[o + 2]; }; s += Math.abs(4 * L(0, 0) - L(1, 0) - L(-1, 0) - L(0, 1) - L(0, -1)); m++; } return +(s / m).toFixed(2); };
+      const at = (f, k) => { pose(); tf._dent(v, k / 3.6, v.x + Math.cos(v.h) * v.len / 2 * f, v.z + Math.sin(v.h) * v.len / 2 * f, 1300); const l = look(), I = Render.roadInfo().sh[name]; return { l, deep: +I.deep.toFixed(3), glass: +I.glass.toFixed(3), ud: v.ud ? +v.ud[0].toFixed(3) : 0 }; };
+      pose(); const whole = look(), a = at(1, 50), b = at(1, 80), t = at(-1, 50); pose(); v.dmg = 0.5; v.dz = [0.31, 0, 0, 0]; const hurt = look(); pose(); out.push({ name, whole, a, b, t, hurt }); }
+    return out; });
   T.check('twelve hit at once: all of them damaged at the front, pieces on the road', many.n === 12 && many.hurt === 12 && many.pieces > 0, JSON.stringify(many));
   T.check('the nearest of them full views, at most four, the others crushed shells, their pieces drawn too', c.views >= 1 && c.views <= 4 && c.crush >= many.n - c.views && c.bits > 0, JSON.stringify(c));
   T.check('a van, a bus and a semi head-on: crushed shells without the parts that came off, those on the road', big.kinds.length === 3 && big.parts.every(n => n > 5) && big.before.every(n => n === 0) && big.lost.every(n => n > 0) && big.deep.every(x => x > 0.1) && big.off.every(n => n >= 3) && big.pieces >= 9, JSON.stringify(big));
+  const cr = (o, q) => (q.l - o.whole) / (o.hurt - o.whole);   // (how crazed: 0 whole, 1 as by the damage itself)
+  T.check('a bus and a semi struck in the face at 50 and 80 km/h: the face pushed in, the windscreen crazed by the damage alone', eye.length === 2 && eye.every(o => Math.abs(o.a.deep - 0.22) < 0.01 && o.a.glass < o.a.deep / 2 && o.b.deep >= 0.379 && o.hurt > o.whole * 1.2 && cr(o, o.a) < 0.3) && cr(eye[1], eye[1].b) < 0.5, JSON.stringify(eye.map(o => [o, cr(o, o.a).toFixed(2), cr(o, o.b).toFixed(2)])));
+  T.check('struck in the tail: as deep as the damage alone, no more', eye.every(o => o.t.ud === 0 && o.t.glass === 0 && o.t.deep < 0.12), JSON.stringify(eye.map(o => o.t)));
   T.check('no start number on a vehicle of the traffic', many.V >= 1 && many.numbers === 0, JSON.stringify(many));
   T.check('no shader compiled at a hit (the picture would stop for it)', l1 === l0, l0 + ' → ' + l1);
   T.check('no errors', errors.length === 0, errors.join(' | '));

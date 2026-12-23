@@ -1,5 +1,6 @@
 // Udrtina avtobusa in tovornjaka (odločitev uporabnika na #2098, B): a bus or a truck of the traffic struck by a car at about 50 km/h shows a
-// light dent in the end that was struck, though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
+// light dent in its face (the bumper and the low half of its front; its tail and sides by the damage alone, the windscreen's cracks too:
+// tests/browser/promet.test.mjs), though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
 // knock, both cars' speeds, the damage and the pieces the same to the bit as without it.
 //   node tests/promet-udrtina.test.js
 // @run 15 s
@@ -31,7 +32,7 @@ function knock(p, where, u, real, off, side) {
   v.v = 0; tf._pose(v, 0);
   const ch = Math.cos(v.h), sh = Math.sin(v.h), k = where === 'front' ? 1 : -1, d = (v.len + P.m.len) / 2 - 0.12, s = side || 0, h = where === 'front' ? v.h + Math.PI : v.h;
   P.place(v.x + ch * d * k - sh * s, v.z + sh * d * k + ch * s, h); P.vx = Math.cos(h) * u; P.vz = Math.sin(h) * u; P.w = 0;
-  tf._hitVeh(P, v); const ud = v.ud ? v.ud.slice() : [0, 0, 0, 0];
+  tf._hitVeh(P, v); const ud = v.ud ? v.ud.slice() : [0, 0];
   for (let i = 0; i < 240; i++) { Math.random = seeded(100 + i); r.step(1 / 120); }
   C.setTest(null);
   const st = JSON.stringify([[P.x, P.z, P.h, P.vx, P.vz, P.w, P.dmg, P.dz, P.cd, P.lost], tf.veh.map(o => [o.x, o.y, o.z, o.h, o.v, o.vx, o.vz, o.w, o.st, o.hb, o.wreck, o.dmg, o.dz, o.car ? [o.car.cd, o.car.lost] : 0]), r.debris.length]);
@@ -40,13 +41,18 @@ function knock(p, where, u, real, off, side) {
 let kinds = 0;
 for (const [p, name] of [[2, 'a bus'], [5, 'a semi'], [6, 'a box truck']]) for (const real of [0, 1]) {
   const tag = `${name}, ${real ? 'Realistična' : 'the old touch'}`, F = knock(p, 'front', 50 * KMH, real); if (!F) continue; kinds++;
-  const R = knock(p, 'rear', 50 * KMH, real), L = knock(p, 'front', 25 * KMH, real), H = knock(p, 'front', 60 * KMH, real), A = knock(p, 'front', 50 * KMH, real, 0, 0.8), B = knock(p, 'front', 50 * KMH, real, 0, -0.8);
-  check(`${tag}: at 50 km/h a light dent where struck (the face; from behind the tail), at 25 none, at 60 more`, F.ud[0] > 0.1 && F.ud[0] < 0.3 && !F.ud[1] && R.ud[1] > 0.1 && !R.ud[0] && !L.ud[0] && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(R.ud[1])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
-  check(`${tag}: on the side that was struck`, A.ud[2] > 0.2 && B.ud[2] < -0.2, `right ${f2(A.ud[2])}, left ${f2(B.ud[2])}`);
+  const R = knock(p, 'rear', 50 * KMH, real), R8 = knock(p, 'rear', 80 * KMH, real), L = knock(p, 'front', 25 * KMH, real), H = knock(p, 'front', 60 * KMH, real), A = knock(p, 'front', 50 * KMH, real, 0, 0.8), B = knock(p, 'front', 50 * KMH, real, 0, -0.8);
+  check(`${tag}: at 50 km/h a light dent in its face, at 25 none, at 60 more`, F.ud[0] > 0.1 && F.ud[0] < 0.3 && !L.ud[0] && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
+  check(`${tag}: struck from behind, at 50 and at 80 km/h: none`, !R.v.ud && !R8.v.ud && R.ud.every(x => x === 0) && R8.ud.every(x => x === 0));
+  check(`${tag}: on the side that was struck`, A.ud[1] > 0.2 && B.ud[1] < -0.2, `right ${f2(A.ud[1])}, left ${f2(B.ud[1])}`);
   const same = [['front', 50], ['rear', 50], ['front', 90]].filter(([w, k]) => knock(p, w, k * KMH, real, 0, 0.4).st !== knock(p, w, k * KMH, real, 1, 0.4).st);
   check(`${tag}: the knock, the speeds, the damage and 2 s after it the same as without it`, same.length === 0, same.join(' '));
   F.tf._whole(F.v); check(`${tag}: back on the road whole`, F.v.ud.every(x => x === 0));
 }
+{ // struck on its side, at its middle and near its front: none
+  const r = race(), tf = r.tf, L = tf.veh.filter(o => (o.p === 2 || o.p > 4) && !o.pm);
+  for (const v of L) for (const [a, b] of [[0, 1], [0.7, 1], [0.7, -1], [-0.6, 1]]) { const lx = a * v.len / 2, lz = b * v.wid / 2, ch = Math.cos(v.h), sh = Math.sin(v.h); tf._dent(v, 60 * KMH, v.x + lx * ch - lz * sh, v.z + lx * sh + lz * ch, 1300); }
+  check('a bus or a truck struck on its side: none', L.length > 0 && L.every(v => !v.ud), `${L.length}`); }
 check('a bus or a truck on the track', kinds > 0, TRACK);
 { const r = race(), tf = r.tf, v = tf.veh.find(o => o.kind === 0 || o.kind === 1); tf._dent(v, 60 * KMH, v.x + Math.cos(v.h) * 2, v.z + Math.sin(v.h) * 2, 1300); check('a car or a van: by its damage alone, as before', v.dmg > 0 && !v.ud, `dmg ${f2(v.dmg)}`); }
 
