@@ -94,13 +94,16 @@ PIT_BOX = [-30, 300, 1]   # (the garages: World's RB_LOOK.sepang.pitBox)
 # (OSM: its front 10-11 m from the centre line of either straight); on the right of the back straight the wall of the second pit lane
 # (OSM: the lane's middle 13-15 m from the centre line from 4470 to 4840 m; js/world-sepang.js draws it, okolica.link)
 WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5], [4450, 4846, 1, 3.1]]
-# grandstands [from, to, side, rows, roof, sections, orange, name]: the big covered grandstand between the straights (OSM building=
+# grandstands [from, to, side, rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the big covered grandstand between the straights (OSM building=
 # grandstand, ~600 m: its seats face the main straight on one side and the back straight on the other), the covered stands outside Turn 1
 # and before Turn 7 (OSM grandstands), open stands on the grassy banks (OSM's hillstands) inside Turn 5, outside Turns 10-11 and outside
-# Turn 13. Their names: places round the circuit (OSM's are letters and numbers)
-STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [600, 720, -1, 10, 1, 2, 0, 'PUTRAJAYA'], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING'],
-          [2420, 2530, -1, 9, 1, 2, 0, 'NILAI'], [3360, 3460, -1, 7, 0, 2, 0, 'DENGKIL'], [4080, 4170, -1, 7, 0, 2, 0, 'SALAK TINGGI'],
+# Turn 13. Their names: places round the circuit (OSM's are letters and numbers). The two covered ones stand where OSM's outlines (ways
+# 107364100 and 107364038) have them: their front from the centre line, PUTRAJAYA's 54-85 m (64 in the middle), NILAI's 34-26 m (30)
+STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [646, 698, -1, 10, 1, 1, 0, 'PUTRAJAYA', 64], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING'],
+          [2428, 2568, -1, 9, 1, 2, 0, 'NILAI', 30], [3360, 3460, -1, 7, 0, 2, 0, 'DENGKIL'], [4080, 4170, -1, 7, 0, 2, 0, 'SALAK TINGGI'],
           [4440, 4960, -1, 12, 1, 4, 0, 'SELANGOR']]
+# the rear edges of those two outlines (their roofs: sk.gs)
+STAND_REAR = [[-740.9, 72.9, -742.6, 48.7, -744.4, 24.2, -739.1, -7.5, -725.4, -36.1, -703.7, -58.9, -691.4, -71.5, -681.6, -86.3], [482, -137, 572.3, -9.6]]
 SECTORS = [1700, 3620]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 60 m before Turn
 # 14, open from 100 m after it down the back straight to Turn 15; detection 150 m before Turn 15, open from 80 m after it along the main
@@ -201,7 +204,7 @@ def scenery():
     rim = np.array([p for p, (s, d) in zip(gp, gq) if 5050 < s < 5250 and d > -30])   # (the round end: a circle through its outline)
     A = np.c_[2 * rim, np.ones(len(rim))]; cx, cz, c0 = np.linalg.lstsq(A, (rim ** 2).sum(1), rcond=None)[0]
     gsr = [round(float(cx), 1), round(float(cz), 1), round(float(math.sqrt(c0 + cx * cx + cz * cz)), 1)]
-    return D, LC, dict(bld=bld, svc=svc, tr=tr, gs=gs, gsr=gsr)
+    return D, LC, dict(bld=bld, svc=svc, tr=tr, gs=gs + STAND_REAR, gsr=gsr)
 
 def svc_iter(a):
     k = 0
@@ -235,7 +238,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the finish line), land cover (lc, 16 m cells: 0 the lawns and the grass, 1 the oil palms, 2 the other trees, 3 the car parks, the
   // airport's and the town's grounds: ESA WorldCover and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle (deg),
   // height]: OSM outlines as boxes), the service roads round it (svc: [points, x, z, ...]: OSM) and the lone trees (tr: [x, z, kind (0 a
-  // palm, 1 a broadleaved tree)]: OSM), the rear edges of the big grandstand's roofs (gs) and its round end inside the last hairpin
+  // palm, 1 a broadleaved tree)]: OSM), the rear edges of the grandstands' roofs (gs) and its round end inside the last hairpin
   // (gsr: [x, z, radius]): OSM.
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -269,7 +272,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sepang.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane; the walls in front of the big grandstand on the left of both straights; the wall between the back straight and the second pit lane (okolica.link), 3.1 m past the edge
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the big grandstand between the straights (facing the main straight and, from its other side, the back straight), the covered stands outside Turn 1 and before Turn 7, the open stands on the banks inside Turn 5, outside Turns 10-11 and outside Turn 13
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the big grandstand between the straights (facing the main straight and, from its other side, the back straight), the covered stands outside Turn 1 and before Turn 7, the open stands on the banks inside Turn 5, outside Turns 10-11 and outside Turn 13
     stands: %(stands)s,
     zaslon: { d: -247, side: -1, off: 16.6 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs sepang)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the back straight from Turn 14 to Turn 15, the main straight from Turn 15 to Turn 1

@@ -90,6 +90,10 @@ const gradeMax = (a, b) => { let g = 0; for (let d = a; d <= b; d += T.ds) g = M
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === 'SEPANG,PUTRAJAYA,BANTING,NILAI,DENGKIL,SALAK TINGGI,SELANGOR' && roofed === 'SEPANG,PUTRAJAYA,NILAI,SELANGOR'
       && sk.bld.length / 6 >= 3 && sk.tr.length / 3 >= 20,
     `${sk.bld.length / 6} buildings, ${sk.tr.length / 3} lone trees, roofed ${roofed}`);
+  // the two covered stands on OSM's outlines (ways 107364100 and 107364038): the middle of the stand's front within 12 m of the outline's
+  const front = (nm) => { const s = def.stands.find(q => q[7] === nm), i = T.idx(T.startS + (s[0] + s[1]) / 2), o = Math.max(T.bl[i] + 2.6, s[8] || 0); return [T.px[i] + T.tz[i] * o, T.pz[i] - T.tx[i] * o]; };
+  const off = [['PUTRAJAYA', -666.4, -52.7, -713.3, 24.2], ['NILAI', 454.2, -119.2, 545.3, 9.3]].map(([nm, ax, az, bx, bz]) => { const [x, z] = front(nm), dx = bx - ax, dz = bz - az; return Math.abs((x - ax) * dz - (z - az) * dx) / Math.hypot(dx, dz); });
+  check('scenery: the covered stands outside Turn 1 and before Turn 7 stand where OSM has them (their fronts within 12 m)', off.every(d => d < 12), off.map(d => d.toFixed(1) + ' m').join(', '));
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
   check('scenery: 10 or more service roads (OSM), each of 2 points or more, their points outside the barriers (at most 8 % where they meet the run-offs: the marshals\' lanes into the wide gravel traps and onto the track, which the world leaves out up to 1 m past the barriers)', nr >= 10 && !short && inb / np <= 0.08, `${nr} roads, ${np} points, ${inb} inside the barriers`);
