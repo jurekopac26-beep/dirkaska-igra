@@ -343,11 +343,11 @@
   "jsMs": 0.68
  },
  "portobelo": {
-  "calls": 125,
-  "maxCalls": 149,
-  "kverts": 264,
-  "maxKverts": 329,
-  "jsMs": 0.59
+  "calls": 130,
+  "maxCalls": 143,
+  "kverts": 320,
+  "maxKverts": 410,
+  "jsMs": 0.75
  },
  "eljem": {
   "calls": 141,
