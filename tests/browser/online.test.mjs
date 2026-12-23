@@ -267,7 +267,19 @@ try {
   const auto = await Promise.all([G, H, I].map(x => until(x.page, () => { const g = window.__game; return g.race && g.net && g.net.race ? { cars: g.race.cars.length, grid: g.net.race.grid.length } : null; }, null, 90000)));
   T.check('quick match: a full room starts its race by itself (all three on the grid), and takes nobody more', roles.filter(r => r === 'host').length === 1 && /Soba je polna \(3\)/.test(fullG.status) && fullG.locked && auto.every(a => a.cars === 3 && a.grid === 3), `${JSON.stringify(fullG)} | ${JSON.stringify(auto)}`);
   for (const x of [G, H, I]) await leave(x);
-  T.check('no page errors (quick match)', ![C, D, E, F].some(x => x.errors.length), [C, D, E, F].flatMap(x => x.errors).slice(0, 5).join(' | '));
+  // the game's version counts the files loaded only later too (a region's traffic, a track's data, the new version's scripts): a new stamp on
+  // one of them alone is another version, the same page read again is the same one
+  // (a page of its own without the service worker, which would answer the reload itself)
+  const V = await openGame(browser, srv.base + '/index.html', settings, { width: 360, height: 300 }, { context: { serviceWorkers: 'block' } });
+  let stamped = null, hits = 0;
+  await V.page.route('**/index.html', async (rt) => { const r = await rt.fetch(), html = await r.text(), out = stamped ? html.replace(stamped, `${stamped.slice(0, -1)}?v=0123abcd"`) : html; if (out !== html) hits++; await rt.fulfill({ response: r, body: out }); });
+  const verWith = async (file) => { stamped = file && `"${file}"`; await V.page.reload(); await V.page.waitForFunction(() => window.__game, null, { timeout: 180000 }); return V.page.evaluate(() => window.__game.ver); };
+  const later = ['js/promet/adaks.js', 'js/data/montreal.js', 'js/nvbase.js'], same = await verWith(null), byFile = [];
+  for (const f of later) byFile.push(await verWith(f));
+  T.check('a change in a file loaded only later (traffic, track data, nv*) is another version too', same === vers[0].v && hits === later.length && new Set([same, ...byFile]).size === later.length + 1,
+    `${same} | ${later.map((f, i) => f + ' ' + byFile[i]).join(', ')} | changed pages ${hits}`);
+  await V.ctx.close();
+  T.check('no page errors (quick match)', ![C, D, E, F, V].some(x => x.errors.length), [C, D, E, F, V].flatMap(x => x.errors).slice(0, 5).join(' | '));
   T.check('no page errors', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5).join(' | '));
 } catch (e) {
   T.check('the test ran to the end', false, String(e && e.message || e).split('\n')[0]);   // (a wait that timed out: what was waited for is in the message)
