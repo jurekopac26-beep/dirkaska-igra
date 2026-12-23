@@ -153,13 +153,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => {
           const bar = (a, b, r, col, n) => K.bar(a, b, r, col || CHS, { n: n || 4 });
           for (const sd of [-1, 1]) {
-            bar([2.4, 1.08, sd * 0.5], [-2.4, 1.08, sd * 0.5], 0.055, CHS, 5);
+            bar([2.4, 1.08, sd * 0.5], [-2.4, 1.08, sd * 0.5], 0.055, CHS);
             for (const x of [2.4, -2.4]) bar([x, 1.08, sd * 0.5], [x + Math.sign(x) * 0.04, 1.3, sd * 0.42], 0.045);
           }
           for (const x of [2.4, -2.4]) bar([x, 1.08, -0.5], [x, 1.08, 0.5], 0.05);
           for (const X of [K.fx, K.rx]) {
             const dir = X > 0 ? -1 : 1;
-            K.cyl([X, 0.84, -0.68], [X, 0.84, 0.68], 0.08, D, { n: 5, capA: null, capB: null });
+            K.cyl([X, 0.84, -0.68], [X, 0.84, 0.68], 0.08, D, { n: 4, capA: null, capB: null });
             K.cyl([X - 0.2, 0.84, 0.12], [X + 0.2, 0.84, 0.12], 0.22, [0.3, 0.3, 0.32], { n: 4 });
             for (const sd of [-1, 1]) bar([X + dir * 0.1, 0.7, sd * 0.42], [X + dir * 0.95, 0.98, sd * 0.48], 0.04);
           }
@@ -172,7 +172,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      bonnet ----
         K.cage([[[-0.22, 1.34, -0.86], [-0.22, 2.96, -0.8]], [[-0.22, 1.34, 0.86], [-0.22, 2.96, 0.8]], [[-0.22, 2.96, -0.8], [-0.22, 2.96, 0.8]],
           [[0.82, 2.2, -0.88], [0.45, 2.96, -0.82]], [[0.82, 2.2, 0.88], [0.45, 2.96, 0.82]], [[-0.22, 2.96, -0.8], [0.45, 2.96, -0.82]], [[-0.22, 2.96, 0.8], [0.45, 2.96, 0.82]]],
-        0.035, CHS, { n: 5, inner: false, noCrush: true, noDent: true, part: 'body' });
+        0.035, CHS, { n: 4, inner: false, noCrush: true, noDent: true, part: 'body' });
         K.inner(() => K.part('body', () => { K.box(0.0, 1.33, 0, 0.42, 0.69, 0.42, 0, D); K.box(0.8, 1.95, 0, 0.28, 0.29, 1.9, 0, SEAT); }));
         K.seat(0.0, 2.14, 0, { w: 0.56, l: 0.48, back: 0.8, tilt: 0.16, inner: false, col: SEAT, part: 'body' });
         K.part('body', () => {
