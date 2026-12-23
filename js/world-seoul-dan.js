@@ -95,8 +95,8 @@
       for (let s = a + 0.7; s <= b - 0.5; s += 1.25, k++) { const p = pt(s, side, 3.0); if (!p || inBld(p.x, p.z) || nrNear(p.x, p.z).dd < 1.8) continue; water(G(p.x, p.z), p.x, p.z, p.rot, k); last = p; }
       if (!last) continue;
       const ca = pt(a - 0.3, side, 2.2), cb = pt(b + 0.3, side, 2.2);
-      for (const c of [ca, cb]) if (c && !inBld(c.x, c.z) && nrNear(c.x, c.z).dd >= 1.4) tcone(G(c.x, c.z), c.x, c.z);
-      if (ca && cb) tape(G(ca.x, ca.z), [ca.x, ca.z], [cb.x, cb.z], [ca.ox, ca.oz]);
+      const cOk = [ca, cb].map(c => !!c && !inBld(c.x, c.z) && nrNear(c.x, c.z).dd >= 1.4); [ca, cb].forEach((c, q) => { if (cOk[q]) tcone(G(c.x, c.z), c.x, c.z); });
+      if (cOk[0] && cOk[1]) tape(G(ca.x, ca.z), [ca.x, ca.z], [cb.x, cb.z], [ca.ox, ca.oz]);
       const off = pt(b + 1.4, side, 4.2);
       if (off && !inBld(off.x, off.z)) man(off.x, off.z, off.ox, off.oz, VEST, 0);   // (facing out, up the side street)
       for (const s of [a, b]) { const p = pt(s, side, 3.0); if (p) exclPush(p.x, p.z, 1.6); }

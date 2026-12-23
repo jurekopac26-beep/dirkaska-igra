@@ -737,6 +737,14 @@
         const q = (k) => 0.92 + 0.12 * rpHash(k >> 2, 47 + si), top = [1.38 * q(i), 1.36 * q(i), 1.32 * q(i)], foot = [1.05 * q(i), 1.04 * q(i), 1.0 * q(i)], topj = [1.38 * q(j), 1.36 * q(j), 1.32 * q(j)], footj = [1.05 * q(j), 1.04 * q(j), 1.0 * q(j)];
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // where a retaining wall ends (the next sample k has none): it runs on to k in its own shape, down to the ground there, and stops square, its end closed
+      // against that sample's verge; the frozen tracks and L.embank's keep the slanted end
+      const zar = !!(def.test || def.pending), konec = (k, side) => { const q = vp[side > 0 ? 1 : 0][k], bar = side > 0 ? T.br[k] : T.bl[k]; if (zar || L.embank || Math.abs(q[2][0] - bar - 0.45) > 0.01) return null;
+        const g = (o) => caGround(T.px[k] + T.nx[k] * side * o, T.pz[k] + T.nz[k] * side * o) - T.hy[k]; return [q[0], [bar + 0.3, -0.04], [bar + 0.42, Math.min(g(bar + 0.42) - 0.08, q[2][1])], [bar + 1.15, Math.min(g(bar + 1.15) + 0.03, q[3][1])], q[4]]; };
+      const celo = (k, side, e, d) => { const q = vp[side > 0 ? 1 : 0][k], P3 = (p) => Pt(k, side * p[0], p[1]), c = [1.2, 1.18, 1.14], h = T.hd[k], m = P3([e[2][0], -1]), at = (s) => [m[0] + Math.sin(h) * s, m[1], m[2] + Math.cos(h) * s];
+        const F = (p, s) => { const v = p.map(P3); gW.quadO(v[0], v[1], v[2], v[3], null, at(s), p.map(a => [a[0] / 3.5, a[1] / 3.5]), [c, c, c, c]); };
+        F([q[2], q[3], e[3], e[2]], d); F([q[3], q[4], q[4], e[3]], d); F([q[1], e[1], [e[2][0], -0.04], q[2]], -d); };
+      const dno = (p) => zar ? p : [p[0], p[1] - 0.5];   // (the wall's foot 0.6 m under the ground: the drawn terrain is coarser than its measure)
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
       const lines = L.lines ?? 2;   // (L.lines: the painted lines: 2 edge and centre (default), 1 edge only, 0 none, a road without markings; the start, finish and checkpoint lines stay)
       for (let c0 = 0, RC = L.roadChunk || 60; c0 < N - 1; c0 += RC) {   // (L.roadChunk: longer chunks, fewer draw calls)
@@ -756,12 +764,14 @@
           if (lines > 1) { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
             if (solid(sm) || ph < L.dash[0]) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], zi = vp[si][i][2][1] < -2.6, zj = vp[si][j][2][1] < -2.6, zk = zi !== zj && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j] ? konec(zi ? j : i, side) : null;   // (zk: a wall's end)
+            const qi = zk && zj ? zk : vp[si][i], qj = zk && zi ? zk : vp[si][j]; if (zk) celo(zi ? j : i, side, zk, zi ? -1 : 1);
+            const hc = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, ozek = (o0, o1) => !zar && ((T.px[j] + T.nx[j] * side * o1 - T.px[i] - T.nx[i] * side * o0) * (T.px[j] - T.px[i]) + (T.pz[j] + T.nz[j] * side * o1 - T.pz[i] - T.nz[i] * side * o0) * (T.pz[j] - T.pz[i])) / hc / hc < 0.35;   // (the sections meet or cross at this offset: a hairpin's inside)
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], dno(qi[2]), qj[1], dno(qj[2]), side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
-              if (L.embank && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
+              if (k < 2 && (L.embank || (k === 0 || !(zi || zj)) && ozek(qi[k + 1][0], qj[k + 1][0]))) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
             if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
@@ -817,9 +827,11 @@
       wallMat = wMat2; if (L.rail === 'stone') wallG = gW; else addM(gW, wMat2);
       // chequered start and finish lines, a white line at each checkpoint
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
-      for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
+      // (their height as the asphalt's between the samples: the nearest sample's sinks into the road or floats over it on a grade; the frozen tracks stay as they are)
+      const frz = !!(def.test || def.pending), hyF = (s, p) => { if (frz) return T.hy[p[3]]; const f = clamp(s / T.ds, 0, N - 1), i = Math.min(N - 2, Math.floor(f)); return lerp(T.hy[i], T.hy[i + 1], f - i); };
+      for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => hyF(p === a || p === b ? s0 - 0.8 : s0 + 0.8, p) + 0.045;
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
-      for (const s0 of T.cpS) { const a = atSf(s0 - 0.25, -w + 0.1), b = atSf(s0 - 0.25, w - 0.1), c = atSf(s0 + 0.25, w - 0.1), d = atSf(s0 + 0.25, -w + 0.1), y = (p) => T.hy[p[3]] + 0.042;
+      for (const s0 of T.cpS) { const a = atSf(s0 - 0.25, -w + 0.1), b = atSf(s0 - 0.25, w - 0.1), c = atSf(s0 + 0.25, w - 0.1), d = atSf(s0 + 0.25, -w + 0.1), y = (p) => hyF(p === a || p === b ? s0 - 0.25 : s0 + 0.25, p) + 0.042;
         gw.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [wht, wht, wht, wht]); }
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw, lMat);
     }
@@ -1269,14 +1281,16 @@
       }
     }
     if (L.bkCap && med) {   // the scrub on the banks under the low walls between the legs (L.bkCap, Kotor's): the macchia's bushes every few metres down
-      // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them)
+      // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them); none over
+      // the asphalt: a crown stays 0.3 m behind the barrier's line of every leg near it, smaller where the bank is narrow, left out under 40 % (the frozen as they were)
       const RB = rng(L.seed + 67), clump = new IChunks(plTreeGeo(9), tMatT, 96);
       for (const [si, side] of [[0, -1], [1, 1]]) for (let i = 0; i < N; i++) { const b = bk[si][i]; if (!b || !b.bank) continue;
         const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.6) continue;
         const [t, f] = b.bank, oak = r3 < 0.08 && f[1] < -6, u = oak ? 0.55 + 0.25 * r2 : 0.15 + 0.7 * r2, o = lerp(t[0], f[0], u) + 0.35, yy = T.hy[i] + lerp(t[1], f[1], u) - 0.3;
         const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-        if (oak) { const hgt = 3.8 + r4 * 3; tk[3].add(x, yy, z, r1 * 70, hgt * (0.75 + r2 * 0.2), hgt, [0.9 + r3 * 0.16, 0.92 + r4 * 0.14, 0.92 + r2 * 0.12]); }
-        else clump.add(x, yy, z, r1 * 70, 3.6 + r2 * 2.8, 2.0 + r4 * 1.8, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
+        const hgt = 3.8 + r4 * 3, W = oak ? hgt * (0.75 + r2 * 0.2) : 3.6 + r2 * 2.8, km = def.test || def.pending ? 1 : Math.min(1, (vrNear(x, z).dd - 0.3) / (W * 0.62)); if (km < 0.4) continue;   // (km: the crown, 0.6 of its width, up to the barrier)
+        if (oak) tk[3].add(x, yy, z, r1 * 70, W * km, hgt * km, [0.9 + r3 * 0.16, 0.92 + r4 * 0.14, 0.92 + r2 * 0.12]);
+        else clump.add(x, yy, z, r1 * 70, W * km, (2.0 + r4 * 1.8) * km, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
         nTrees++; }
       clump.addTo(root, true); }
     tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2))));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)

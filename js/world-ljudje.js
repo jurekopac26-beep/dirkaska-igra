@@ -443,7 +443,9 @@
     g.add(box(3.6, 0.02, 2.2, 0x4f6b55, -0.8, 0.02, 2.5));
     return g;
   }
-  function car(col, o) {   // a hatchback along x (front +x); o.bar: a light bar (police, the doctor), o.stripe
+  let zamrznjena = false;   // (the frozen tracks, def.test or def.pending, keep their look: World.people)
+  function car(col, o) {   // a hatchback along x (front +x); o.bar: a light bar (police, the doctor), o.stripe; no near-black body: the scenes' darkest colour (CARS) comes out grey
+    if (col === 0x1d1f25 && !zamrznjena) col = 0x5a626c;
     o = o || {}; const g = new THREE.Group(), L = o.L || 4.2;
     g.add(box(L, 0.62, 1.78, col, 0, 0.62, 0)); g.add(box(L * 0.52, 0.56, 1.6, col, -L * 0.08, 1.2, 0));
     g.add(box(L * 0.5, 0.42, 1.62, 0x27313c, -L * 0.08, 1.2, 0, { s: [1.01, 1, 1] })); g.add(box(0.05, 0.45, 1.45, 0x27313c, L * 0.2, 1.15, 0, { rz: -0.6 }));
@@ -1825,13 +1827,13 @@
       if (big) for (const [e0, e1, s] of [[Fr[0], B[0], -1], [Fr[Fr.length - 1], B[B.length - 1], 1]]) {   // (from in front of it, not past the barrier: at most a metre off it)
         let d = 1.5; while (d > -1 && A.clearance(e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d) < 1.0) d -= 0.5;
         way([[e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d], [e1.p[0] + tx * s * 2.6 - e1.f[0] * wo, e1.p[2] + tz * s * 2.6 - e1.f[1] * wo]], 4, AR_COL.pave); }
-      // the strip in front: paved from the stand's front to a metre off the barrier (the vendors' walkway)
+      // the strip in front: paved from the stand's front 3.5 m out, at most to a metre off the barrier (the vendors' walkway); the ground beyond stays the world's own
       { let prev = null, d = 0;
         for (let k = 0; k < Fr.length; k++) {
           const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= 14; s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }
           if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
-          const cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d } : null;
-          if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear((cur.i[0] + cur.o[0]) / 2, (cur.i[2] + cur.o[2]) / 2, gap / 2 + 1.5); }
+          const wd = def.pending ? gap : Math.min(gap, 3.5), cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * wd, 0, e.p[2] + e.f[1] * wd], d } : null;
+          if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear(e.p[0] + e.f[0] * (0.1 + gap) / 2, e.p[2] + e.f[1] * (0.1 + gap) / 2, gap / 2 + 1.5); }
           if (cur && prev && !e.gap) sbAt(e.p[0], e.p[2]).quad(prev.i, cur.i, cur.o, prev.o, up, AR_COL.pave, null, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
@@ -2407,6 +2409,7 @@
   World.people = function (o) {
     const A = World.api, T = A.T, def = T && T.def;
     if (!def || def.test || !o || !o.root || typeof o.groundH !== 'function') return null;
+    zamrznjena = !!(def.test || def.pending);
     const list = (SITES[def.id] || []).slice();
     // (no scene at the player's box on a circuit: its world builds the team stands on the pit wall's strip, the renderer seats the engineer and the crews)
     if (!list.length && !(STANDS && hasStands(o))) return null;
