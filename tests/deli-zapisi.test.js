@@ -23,13 +23,14 @@ for (const f of fs.readdirSync(CARS).filter(f => f.endsWith('.js'))) {
   const m = /\bid: '([\w-]+)', name: (?:'([^']+)'|"([^"]+)"), cat: '/.exec(fs.readFileSync(path.join(CARS, f), 'utf8'));
   if (m && m[1] === f.slice(0, -3)) ime.set(m[1], m[2] || m[3]);
 }
-const zapisi = fs.readdirSync(DELI).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3));
+const datoteke = fs.readdirSync(DELI).filter(f => f.endsWith('.md')), zapisi = datoteke.map(f => f.slice(0, -3));
 
 const napake = [];
 for (const id of Z_ZAPISOM) if (!zapisi.includes(id)) napake.push(`docs/deli/${id}.md is missing (${ime.get(id) || id} had its record: git log -- docs/deli/${id}.md)`);
-for (const id of zapisi) {
+for (const f of datoteke) {
+  const id = f.slice(0, -3);
   if (!ime.has(id)) { napake.push(`docs/deli/${id}.md has no car js/cars/${id}.js`); continue; }
-  const glava = fs.readFileSync(path.join(DELI, id + '.md'), 'utf8').split('\n')[0].trim(), prav = `# ${ime.get(id).split(' ')[0]}`;
+  const glava = fs.readFileSync(path.join(DELI, f), 'utf8').split('\n')[0].trim(), prav = `# ${ime.get(id).split(' ')[0]}`;
   if (!/^[ :]/.test(glava.slice(prav.length)) || !glava.startsWith(prav)) napake.push(`docs/deli/${id}.md begins with "${glava}", not "${prav} …"`);
 }
 const novi = [...ime.keys()].filter(id => !Z_ZAPISOM.includes(id) && !BREZ_ZAPISA.includes(id) && !zapisi.includes(id));
