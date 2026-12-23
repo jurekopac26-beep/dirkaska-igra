@@ -85,7 +85,7 @@ Ni preverjeno v tej fazi: lega temeljev stavb na hribu (1,97–2,56 km) glede na
 
 Odgovori uporabnika na vprašanja druge faze (#1627): 1 → c (brez živali ob progi), 2 → a (asfalt do ograje), 3 → b (vsaj ena skupina čapelj ob potokih).
 
-- **Živali:** bivolov (438, 524 in 566 m levo) in naključnih skupin ni več. Ostaneta dve skupini čapelj ob odprtih potokih iz OSM: 7 pri 2641 m desno (9 m za ograjo, 0,2 m od potoka) in 5 pri 766 m desno (14 m za ograjo, 1,3 m od potoka). Potoka sta iz OSM, število in lega čapelj sta ocena. Prizora sta v podatkih proge (`zivali.prizori`); skupna `js/world-zivali.js` ju samo prebere, za druge proge se nič ne spremeni.
+- **Živali:** bivolov (438, 524 in 566 m levo) in naključnih skupin ni več. Ostaneta dve skupini čapelj ob odprtih potokih iz OSM: 7 pri 2641 m desno (9 m za ograjo, 0,2 m od potoka) in 5 pri 768 m desno (14 m za ograjo, 1,3 m od potoka). Potoka sta iz OSM, število in lega čapelj sta ocena. Prizora sta v podatkih proge (`zivali.prizori`); skupna `js/world-zivali.js` ju samo prebere, za druge proge se nič ne spremeni.
 - **Servisne ceste:** asfalt sega do ograje in se tam konča; konec je obrezan vzdolž črte ograje, 0,2–0,6 m za njo. Znotraj ograje asfalta ni. Vrat ni, ker jih OSM nima. Mreža cest ima 14.583 oglišč (prej 10.707), klic risanja je isti.
 - **Šopi trave:** podaljški imajo izključitvene kroge, zato na asfaltu ni nobenega šopa (izmerjeno; prej 42 v pasu ceste); drevesa in grme odmikajo isti krogi, preverjeno na slikah. Seme rastja je isto, izid pa drug: del rastja in lis trave je na drugih mestih.
 - **Ograja in vožnja:** odtisa `px, pz, nx, nz, bl, br, hy, k` (2145 točk) pred spremembo in po njej sta enaka, dolžina 4290,92 m.
