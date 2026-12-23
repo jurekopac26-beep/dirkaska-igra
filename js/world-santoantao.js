@@ -360,7 +360,9 @@
         let oL = -1, hl = 0;
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
         const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
-        const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl }; }
+        const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)), o1 = Math.max(ob + 0.8, oL + 0.4);
+        const p = Math.max(0, i - 1), q = Math.min(N - 1, i + 1), spr = Math.hypot(T.px[q] + T.nx[q] * side * o1 - T.px[p] - T.nx[p] * side * o1, T.pz[q] + T.nz[q] * side * o1 - T.pz[p] - T.nz[p] * side * o1) / ((q - p) * T.ds);
+        a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1, hl, fan: Math.max(0, spr - 1) / o1 }; }   // (fan: outside a bend the cross sections spread, by this much per metre out)
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
@@ -369,8 +371,8 @@
     const saBank = (x, z, h) => {
       const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC));
       if (Lq) for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
-        if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
         const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
+        if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75 * (1 + b.fan * Math.max(0, o))) continue;   // (without the spread the ground between two sections stayed up as a cone in front of the wall)
         if (b.hl - 0.35 < h) h = b.hl - 0.35; }
       return h; };
     API.caBank = { T, f: saBank };
@@ -394,9 +396,10 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45;
-    const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
+    const vProf = (i, side, plain) => {   // (plain: as if no wall to a leg below stood there, for the piece where such a wall ends)
+      const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
-      if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar - 0.15, -0.04], [bar - 0.1, -0.03], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the grass up to the wall's coping, 0.5 m of stones)
+      if (!plain && bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar - 0.15, -0.04], [bar - 0.1, -0.03], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the grass up to the wall's coping, 0.5 m of stones)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
@@ -405,17 +408,27 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
         k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
-      const kc = [1.12, 1.1, 1.08], wallC = [0.4, 0.39, 0.37], copeC = [0.55, 0.54, 0.51];
+      const kc = [1.12, 1.1, 1.08], wallC = [0.62, 0.6, 0.56], copeC = [0.72, 0.7, 0.66];
       const straw = (x, z, k) => {   // the verge from the kerb to the barrier line (the user's choice, card `bankina 1`): dry straw-coloured grass, the soil showing in places, a little dustier by the kerb
         const a = P.n6(x, z), b = P.n2(x, z), t = clamp(0.5 + (b - 0.5) * 1.1, 0.1, 0.9), q = 0.9 + 0.2 * a, d = (k ? 0.12 : 0.3) * (0.6 + 0.8 * a);
         return [lerp(lerp(0.55, 0.43, t), 0.47, d) * q, lerp(lerp(0.51, 0.44, t), 0.39, d) * q, lerp(lerp(0.34, 0.27, t), 0.3, d) * q]; };
-      const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
-        a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? straw(x, z, k) : k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? straw(x, z, k) : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+      const vCol = (i, side, prof, wall) => { const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i];
+        return prof.map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+          if (wall) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? straw(x, z, k) : k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
+          const wl = prof[2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? straw(x, z, k) : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4) return saGCol(x, z);
           if (k < 2) return straw(x, z, k);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return saCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return saCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); }); };
+      const vc = [-1, 1].map((side, si) => vp[si].map((prof, i) => vCol(i, side, prof, !!bk[si][i])));
+      /* where such a wall ends: its face goes on up to 5 sections further, into the slope beside it, till the ground there reaches the verge (the terrain's
+         5 m grid climbs from the shelf to the slope over about that length, a wall cut off at the last section stood open at its end) */
+      const wx = [-1, 1].map((side, si) => { const a = bk[si].slice(), out = (i) => (side > 0 ? T.br[i] : T.bl[i]) + 0.42;
+        for (const d of [-1, 1]) for (let i = 1; i < N - 1; i++) { const b = bk[si][i]; if (!b || bk[si][i + d]) continue;
+          for (let n = 1, up = false; n <= 5 && !up; n++) { const j = i + d * n; if (j < 0 || j >= N || a[j]) break;
+            const o = out(j), H = T.hy[j] - b.hl, g = caGround(T.px[j] + T.nx[j] * side * o, T.pz[j] + T.nz[j] * side * o) - T.hy[j]; up = g > -0.6 || n === 5;
+            if (H < 1) break;
+            a[j] = { p: [[o, up ? Math.min(-0.5, g - 0.1) : -0.08], [o + b.p[1][0] - b.p[0][0], -H - 0.6]], end: true }; } }
+        return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const vn = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(g, 1); return [-T.tx[i] * g / l, 1 / l, -T.tz[i] * g / l]; };   // (the verge's normal: the road's grade)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
@@ -425,18 +438,19 @@
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            const si = side > 0 ? 1 : 0, bi = bk[si][i], bj = bk[si][j]; let ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            if (!bi !== !bj) { if (bi) { qi = vProf(i, side, true); ci = vCol(i, side, qi, false); } else { qj = vProf(j, side, true); cj = vCol(j, side, qj, false); } }   // (a wall's end: both sections in the same shape, a coping joined to a slope was a twisted sheet with a hole behind)
             gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the kerb: the same stones, bigger)
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i]) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
-            const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
-            if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
+            const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
+            if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
               const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
-              gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
-              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33];
-              gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+              gw.quadO(A, B, C, D, null, Pt(i, 0, -xi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
+              if (bi && bj) { const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33];
+              gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; } }
           }
         }
         addM(gr, aMat); addM(gv, gMat); addM(gw, gMat);
@@ -450,7 +464,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
+    const scen = new Chunks(110), scenN = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.84, 0.16, 0.14], [0.95, 0.95, 0.94], [0.12, 0.26, 0.56], [0.97, 0.82, 0.1], [0.18, 0.46, 0.3], [0.5, 0.32, 0.2], [0.12, 0.14, 0.2], [0.86, 0.62, 0.42], [0.46, 0.66, 0.86], [0.7, 0.2, 0.36]];
     const CR = crowdCtx({ gH: caGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: () => false, shirts: fans }), crSoft = new Set();
@@ -569,18 +583,28 @@
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.4, 0.39, 0.37], back = [0.34, 0.33, 0.31];
+      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.54, 0.525, 0.49], back = [0.46, 0.45, 0.42];
+      // the ground casts no shadow, so a wall on a steep bank would throw its own through the bank onto the leg below: a sun's ray (def.look.sunOff)
+      // from the coping at sample i that goes into the ground and comes out again within 60 m: that piece of the new walls casts none (scenN),
+      // nor does the one on the top of a retaining wall (a thin arc on the leg below, the wall under it casting nothing)
+      const noSh = [new Uint8Array(N), new Uint8Array(N)], SO = def.look.sunOff, sh = Math.hypot(SO[0], SO[2]);
+      const sunThrough = (i, o) => { let un = false;
+        for (let k = 1; k < 60; k++) { const d = T.hy[i] + 0.6 - SO[1] / sh * k - caGround(T.px[i] + T.nx[i] * o - SO[0] / sh * k, T.pz[i] + T.nz[i] * o - SO[2] / sh * k); if (d < -0.8) un = true; else if (un && d > 0.3) return true; }
+        return false; };
       const nearPad = (i) => { for (const p of views) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 4) return true; return false; };
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || nearPad(i) || bk[si][i]) nd[i] = 0;
+        for (const [a, b, sd, , e] of def.walls || []) if ((sd > 0 ? 1 : 0) === si) {   // (the inside of the tight bends: one joined parapet, on over the top of a retaining wall it meets)
+          let i = T.idx(sStart + a - (e || 20)), j = T.idx(sStart + b + (e || 20)); while (i > iS0 && bk[si][i]) i--; while (j < iS1 && bk[si][j]) j++;
+          for (; i <= j; i++) { nd[i] = 1; if (bk[si][i] || sunThrough(i, side * (bar[i] + 0.3))) noSh[si][i] = 1; } }
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
-            const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
+            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2];
             const h0 = i > 0 && nd[i - 1] ? 0.6 : -0.12, h1 = i + 2 < N && nd[i + 2] ? 0.6 : -0.12;   // (its ends slope down into the ground)
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0);
@@ -688,7 +712,7 @@
       }
       if (KR) {   // the trees where the canopy height model has crowns: in each of its 8 m cells up to four (spots of 4 m), as many as its cover, about
         // as high as its top (the model's 90th percentile); the tallest eucalyptus and cypresses, the lower ones mostly acacias
-        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9];
+        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9], rCr = [0.15, 0.3, 0.4];   // (rCr: the crowns' reach of saTreeGeo's cypress, eucalyptus and acacia, in the tree's width)
         for (let j = 0; j < ch.nz; j++) for (let i = 0; i < ch.nx; i++) {
           const k = j * ch.nx + i, lv = KR.cov[k]; if (!lv) continue;
           const top = KR.top[k];
@@ -700,6 +724,7 @@
             if (excluded(x, z) || pathD(x, z) < 1.2 || caSlope(x, z) > 1.25) continue;
             const sp = top >= 13 ? (r3 < 0.6 ? 1 : 0) : top >= 7 ? (r3 < 0.5 ? 0 : r3 < 0.8 ? 2 : 1) : (r3 < 0.85 ? 2 : 0);
             const hgt = top * (0.78 + r4 * 0.22), wid = hgt * (sp === 0 ? 0.9 : sp === 1 ? 0.95 : 1.15);
+            if (nn.i >= 0 && nn.dd < rCr[sp] * wid + 0.1 && caGround(x, z) + hgt > T.hy[nn.i]) continue;   // (no crown over the barrier line)
             tk[sp].add(x, caGround(x, z) - 0.1, z, r2 * 70, wid, hgt, [0.94 + r2 * 0.12, 1, 0.95]);
             nTrees++; nCrowns++;
           }
@@ -754,7 +779,7 @@
        the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(saFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: saAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: saAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);

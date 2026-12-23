@@ -400,6 +400,10 @@ Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, razisk
 4. Ne, brez dneva dirke.
 
 Odločeno 9. 12. (Matej, #1626): **C**, vklopljeno v #1718.
+
+### `santoantao-realizem-2312`
+
+Santo Antão, primerjava z resnico (23. 12. 2026; `docs/proge/santoantao.md`): 1. ograja v notranjosti ostrih zavojev, 2. višina ceste proti modelu višin, 3. temni podporni zidovi. **Odločeno 23. 12. 2026: 1 B, 2 B, 3 B** (sklenjen zid; cesta bliže modelu, spremeni vožnjo; svetlejši kamen). Izvedeno na veji `dodelava/santoantao-odgovori-2312`.
 ### `dd-hakone`
 
 Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?

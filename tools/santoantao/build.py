@@ -8,8 +8,8 @@
 #                                                       hand); --png: a plan and a profile of the road
 # What it does: the centre line (OpenStreetMap, every 5 m) on 1 m samples (its hairpins' legs are 26 m apart at least and their tips' radius
 # 9.7 m: the line as it is); the heights (the ground model can't see the road on the knife-edge of the Delgadim ridge, its 30 m cells averaging
-# the drops on both sides, nor in the cuts into the slopes lower down; the tool's profile, an envelope of the model along the road, smoothed,
-# with grades up to 16 %, as a target): the profile nearest it (least squares) with its grade at most 12 % and at most ~6 % in the tips of the
+# the drops on both sides, nor in the cuts into the slopes lower down): the profile nearest the model itself on the road's line (smoothed over
+# ~20 m; least squares; the user's choice of 23. 12. 2026) with its grade at most 16 % and at most ~8 % in the tips of the
 # hairpins (as built: flatter round the tips), its changes of grade smooth; the terrain (dem: the ground model on its 20 m grid, an 80 m trend
 # in 0.1 m steps and 1 m residuals within 600 m of the road, the forms js/world-vrsic.js vrPrep reads), the land cover (lc, 16 m cells,
 # run-length coded: 0 grass, 1 trees, 2 shrubs, 3 built-up, 4 bare ground and rock, 5 water, 6 fields; ESA WorldCover 2021, OpenStreetMap's
@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 J = json.load(open(os.path.join(HERE, 'santoantao.json'))); CFG = json.load(open(os.path.join(HERE, 'config.json')))
 TRACK = os.path.join(ROOT, 'js', 'tracks', 'santoantao.js')
 HW = 4.5       # the game's half width of the road (def.halfWidth)
-GMAX = 0.12    # the steepest grade of the game's road
-GTIP = 0.5     # the share of it left at a hairpin's apex (a Gaussian dip of 18 m round it): ~6 %
+GMAX = 0.16    # the steepest grade of the game's road (the tool's own limit; till 23. 12. 2026 0.12, farther from the ground model)
+GTIP = 0.5     # the share of it left at a hairpin's apex (a Gaussian dip of 18 m round it): ~8 %
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
 def log(*a): print(*a, flush=True)
@@ -123,10 +123,10 @@ def legs_gap(x, z, adj=40):   # the least distance between two parts of the line
     return best
 
 # ================= the heights =================
-S5 = np.arange(len(J['h'])) * J['step']; HT = np.array(J['h']); HRAW = np.array(J['hRaw'])
+S5 = np.arange(len(J['h'])) * J['step']; HT = gaussian_filter1d(np.array(J['hRaw'], float), 4)   # (the target: the ground model on the line)
 
 def profile(u, s, tips):
-    """The road's heights on the 1 m line (u: the data's arc length at each sample): the profile nearest the tool's (least squares, on 5 m
+    """The road's heights on the 1 m line (u: the data's arc length at each sample): the profile nearest the ground model's (least squares, on 5 m
     steps), its grade at most GMAX and less round the hairpins' apexes (tips: s of each), its changes of grade penalised (no kinks)."""
     ds = 5.0; n = int(s[-1] // ds) + 1; sc = np.arange(n) * ds
     tgt = np.interp(np.interp(sc, s, u), S5, HT)
@@ -294,7 +294,7 @@ def main():
     dF = round(H[i1] - H[i0]) - (H[i1] - H[i0]); H = H + dF * np.clip((s - (s[i1] - 400)) / 400, 0, 1)
     base = float(H[i0]); Hs = H - base; g = np.gradient(H, s)
     top = i0 + int(np.argmax(H[i0:i1]))
-    log('heights: start %.1f, the saddle (lowest before the top) %.1f, the top %.1f at %.0f m, finish %.1f m; steepest %.1f %% up, %.1f %% down; off the tool\'s by %.1f m at most' % (
+    log('heights: start %.1f, the saddle (lowest before the top) %.1f, the top %.1f at %.0f m, finish %.1f m; steepest %.1f %% up, %.1f %% down; off the model by %.1f m at most' % (
         H[i0], H[i0:top].min(), H[top], s[top] - s[i0], H[i1], g[i0:i1].max() * 100, -g[i0:i1].min() * 100, float(np.abs(H - tgt).max())))
     nE = int(round(s[-1] / 4)); fr = np.linspace(0, s[-1], nE + 1); HE = np.round(np.interp(fr, s, Hs) * 10).astype(int).tolist()
     pts = [[round(float(X[i]), 2), round(float(Z[i]), 2)] for i in range(0, len(X), 5)]
@@ -316,7 +316,7 @@ def main():
     src = open(TRACK).read(); i, j = src.index(A), src.index(B) + len(B); src = src[:i] + blk + src[j:]
     hA = '  const SANTOANTAO_H = ['; i = src.index(hA); j = src.index('];', i); src = src[:i] + hA + ','.join(map(str, HE)) + src[j:]
     open(TRACK, 'w').write(src); log('written', TRACK, '%d KB' % (len(src.encode()) // 1024))
-    if '--png' in sys.argv:   # the plan of the road (white, the hairpins marked) over the ground model's shading, and its profile (red; the tool's grey)
+    if '--png' in sys.argv:   # the plan of the road (white, the hairpins marked) over the ground model's shading, and its profile (red; the ground model's grey)
         p = sys.argv[sys.argv.index('--png') + 1]; c = 0.5; xa, xb, za, zb = X.min() - 150, X.max() + 150, Z.min() - 150, Z.max() + 150
         im = Image.new('RGB', (int((xb - xa) * c), int((zb - za) * c) + 260), (30, 30, 30)); d = ImageDraw.Draw(im); P = lambda a, b: ((a - xa) * c, (b - za) * c)
         d.line([P(a, b) for a, b in zip(X, Z)], fill=(255, 255, 255), width=2)
