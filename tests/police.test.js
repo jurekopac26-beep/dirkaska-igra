@@ -11,23 +11,23 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { policeOpts, finite, since, autoRun, sideRun } = require('./lib/police.js');
 
 const C = loadCore();
 const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
 // The push from behind in Realistična (cv 6): the bounce is by the closing speed (KV.real e0 0.3, e1 0.03, eV 10: at the 10 m/s here e = 0.134,
 // so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
-// The whole runs on autopilot in Realistična (the user's decision of 23. 12. 2026, #1627: the new knocks in the run from the police too, the test
-// with its own expectations there): the autopilot is caught more often, away in 4 of 12 runs (seeds 11-22; 7 of 12 in Simulacija), of the three
-// here (11-13) in one: there the check asks for one of three
+// The whole runs on autopilot and the side road in Realistična (the user's decision of 23. 12. 2026, #1627: the new knocks in the run from the
+// police too, the test with its own expectations there): how each seed ends changes with every small change of a contact, so there they are
+// counted over many seeds in tests/police-cv6-2.test.js (its limits and where they come from)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
 // promet: false: the traffic of cars as these runs were set (their patrol cars, strips and blocks against the same traffic, seeded); the traffic-only
 // vehicles of the country (#1649: Vršič's and Los Caracoles' set, their sizes and masses of 2.7-5.4 m and 0.8-2.2 t) hold the patrol cars up behind
 // them (a knocked one standing on the narrow road: 6 s stuck = a wreck), so there the run's end is another one, not what these checks look at
-const opts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, police: true, promet: false }, o);
+const opts = (o) => policeOpts(C, o);
 const orig = Math.random;
-const finite = (r) => r.pol.cars.every(c => Number.isFinite(c.x + c.z + c.vx + c.vz)) && Number.isFinite(r.player.x + r.player.z);
 
 // 1. only in the run from the police; the player alone, one patrol car behind them, the traffic a little thinner than in the duel
 {
@@ -64,26 +64,14 @@ const finite = (r) => r.pol.cars.every(c => Number.isFinite(c.x + c.z + c.vx + c
 //    rarely makes it there): through the checkpoint (the chase begins), they join, knock the player's car, lay strips, block the road, some are
 //    wrecked; the autopilot mostly goes through the gaps and into the building at the top (the police do catch it now and then: pinned, boxed in)
 {
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, opts({ seed, difficulty: 0 })), P = r.player, pol = r.pol; r.start();
-    let t = 0, k = 0, ev = 0, resc = 0, nan = false; const evs = {};
-    while (t < 900 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; }
-      if (pol.ev !== ev) { for (const e of pol.log) if (e.n > ev) evs[e.k] = (evs[e.k] || 0) + 1; ev = pol.ev; }
-      if (k % 60 === 0 && !finite(r)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, evs, nan, heat: pol.heatMax, rams: pol.rams, wrecked: pol.wrecked, escaped: pol.escaped && !pol.busted && P.finished && evs.hideout === 1 && evs.fled === 1, busted: pol.busted, flat: P.flat || 0, t, at: P.q.s - T.startS, resc };
-  });
+  const runs = [11, 12, 13].map(seed => autoRun(C, T, seed));
   const all = {}; for (const r of runs) for (const k in r.evs) all[k] = (all[k] || 0) + r.evs[k];
   const rams = runs.reduce((a, r) => a + r.rams, 0), wrecked = runs.reduce((a, r) => a + r.wrecked, 0);
   check('whole runs on autopilot: the checkpoint\'s car and more patrol cars after it, knocking the car (pushes and PITs, as in GTA V: no rams at full speed), laying spike strips, blocking the road, some wrecked; the heat up to 3 stars or more',
     runs.every(r => (r.evs.join || 0) >= 1 && r.rams >= 2 && (r.evs.spikes || 0) >= 1 && !r.nan) && rams >= 10 && (all.block || 0) >= 2 && wrecked >= 3 && runs.every(r => r.heat >= 3),
     `knocks ${runs.map(r => r.rams).join(' + ')}, wrecked ${runs.map(r => r.wrecked).join(' + ')}, ` + JSON.stringify(all) + ', heat ' + runs.map(r => r.heat.toFixed(1)).join(' / '));
-  check('the autopilot drives through the checkpoint (the chase begins), mostly goes through the gaps (no flat tyre) and into the building at the top (two of three runs at least; in Realistična one)', runs.filter(r => r.escaped).length >= (CV === 6 ? 1 : 2) && runs.filter(r => !r.flat).length >= 2,
+  // (Realistična: how often it gets into the building is counted over 16 seeds in tests/police-cv6-2.test.js; of three alone chance says)
+  check('the autopilot drives through the checkpoint (the chase begins), mostly goes through the gaps (no flat tyre)' + (CV === 6 ? '' : ' and into the building at the top (two of three runs at least)'), (CV === 6 || runs.filter(r => r.escaped).length >= 2) && runs.filter(r => !r.flat).length >= 2,
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m, flats ${r.flat}, rescues ${r.resc}`).join('; '));
 }
 
@@ -143,7 +131,6 @@ const aim = (c, dd) => { const j = T.idx(c.q.s + 12), tx = T.px[j] + T.nx[j] * d
   c.inSteer = Math.max(-1, Math.min(1, 18 * ly / (lx * lx + ly * ly))); };   // (along the road at dd across it)
 let rk = 0;
 const drive = (r, maxT, until, own) => { let t = 0; while (t < maxT && !(until && until())) { Math.random = seeded(7000 + (++rk)); if (own) own(); else if (!r.player.finished) { C.aiControl(r.player, r, DT); if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player); } r.step(DT); t += DT; } Math.random = orig; return t; };
-const since = (r, n0, k) => r.pol.log.filter(e => e.n > n0 && e.k === k);
 
 // 7. out of their sight: every patrol car in the chase 500 m behind, the hiding meter fills; after POL_DIFF.hide s they lose the player: those
 //    cars search (no siren), the heat a star lower, nobody joins; one close behind again: found, the chase is on again
@@ -335,26 +322,10 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 //     in), one stops in its mouth at its side;
 //     at its dead end (stubEnd) they pin the player: busted
 {
-  Math.random = seeded(3);
-  const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
-  const K = T.stubs.findIndex(S => S.s0 - T.startS > 3400 && S.L > 120), S = T.stubs[K];
-  pol.D = Object.assign({}, pol.D, { side: 0 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);   // (nobody out of the side roads ahead, no strip at its junction)
-  let k = 0, tEnd = -1, back = false, inMax = 0, blk = null; const n0 = pol.ev;
-  for (; P.q.s < S.s0 - 30 && !P.finished; ) { Math.random = seeded(9000 + (++k)); C.aiControl(P, r, DT); r.step(DT); }
-  { const c = pol.cars.find(c => c.pol.mode === 'chase'), i = T.idx(S.sb + 60);   // (one of them already well past the junction as the player turns in: it backs up to it)
-    if (c) { c.place(T.px[i] - T.nx[i] * S.side * 2, T.pz[i] - T.nz[i] * S.side * 2, T.hd[i]); c.y = c.py = c.roadY = T.hy[i]; c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; c.locked = false; } }
-  for (let t = 0; t < 90 && !P.finished; t += DT) {
-    Math.random = seeded(9000 + (++k));
-    if (C.stubDrive(P, r, K, 1) && tEnd < 0) tEnd = r.time;
-    r.step(DT);
-    for (const c of pol.cars) { const st = c.pol.stub; if (st && st.k === K && st.back) back = true; if (st && st.k === K && st.block) blk = c; }
-    inMax = Math.max(inMax, pol.cars.filter(c => c.q.k === K && c.pol.mode === 'chase' && !(c.pol.stub && c.pol.stub.block)).length);
-  }
-  Math.random = orig;
-  const ins = since(r, n0, 'stubIn'), mouth = blk && blk.q.k === K && blk.q.st > S.tb && blk.q.st < Math.max(S.tb, S.tv[0], S.tv[1]) + 12 && blk.speed < 0.5 && Math.abs(blk.q.u) > 1.5;
-  check('a side road: the player down it, the police after them: they hear of it (stubIn), come in after them (one that went past the junction backs up to it), one stops in its mouth at its side; at its dead end they pin the player: busted',
-    ins.length === 1 && ins[0].stub === S.name && since(r, n0, 'stubEnd').length === 1 && inMax >= 2 && back && mouth && pol.busted && tEnd > 0 && r.time - tEnd < 40,
-    `${S.name || 'a forest road'} at ${(S.s0 - T.startS).toFixed(0)} m (${S.L.toFixed(0)} m to its rail): ${ins.length} stubIn, ${inMax} after them in it, backed up to it: ${back}; in its mouth: ${blk ? `${(blk.q.st - S.tb).toFixed(1)} m in, ${blk.q.u.toFixed(1)} m to the side, ${blk.speed.toFixed(1)} m/s` : '-'}; at the end at ${tEnd.toFixed(1)} s, busted ${pol.busted} at ${r.time.toFixed(1)} s`);
+  // (Realistična: over 12 seeds in tests/police-cv6-2.test.js: there the autopilot is caught before the road in a third of them, 11 too)
+  const q = CV === 6 ? null : sideRun(C, T, 11);
+  if (q) check('a side road: the player down it, the police after them: they hear of it (stubIn), come in after them (one that went past the junction backs up to it), one stops in its mouth at its side; at its dead end they pin the player: busted',
+    q.ok, q.txt);
 }
 
 // 20. a road without a checkpoint or a building (Los Caracoles: no def.polCheck, no def.hideout): the chase from the start (a patrol car on the
