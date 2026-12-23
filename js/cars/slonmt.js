@@ -50,7 +50,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // cross tube; the boot lid's deck; the tow points on the bumpers' faces
       zadnje_luci: { x: -2.467, zc: 0.62, yc: 1.88, w: 0.14, h: 0.3, s: 0.72, shape: [[-0.39, -0.1], [0.39, -0.1], [0.39, 0.1], [-0.39, 0.1]], hosts: ['tailL', 'tailR'], bar: { x: -2.467, y: 2.04, w: 0.9, part: 'body' } },
       auspuh: { x: -2.54, y: 1.26, z: 0.34, r: 0.042, len: 0.16, part: 'body', drum: 1.245, drumX: -2.39, pipe: 1.225, pipeX: -2.34, mid: 0.001 },
-      prtljaznik: { x: [-2.26, -1.64], w: 0.9, part: 'tailgate' },
+      prtljaznik: { x: [-2.26, -1.64], w: 0.99, part: 'tailgate', cells: 3 },
       vlecne_kljuke: { f: [2.525, 1.42, 0.75], r: [-2.555, 1.42, 0.5] },
       // (js/deli/streha.js) the short roof between the two screens; the louvres over the fastback's rear window (its foot, its top)
       streha: { x0: -0.53, x1: 0.29, xf: 0.25, xr: -0.4, back: -0.5, part: 'body' },
@@ -111,11 +111,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             { part: 'hood', x: [1.05, 2.7], bands: ['edge', 'crown'], top: true }, { part: 'tailgate', x: [-2.48, -1.6], bands: ['edge', 'crown'], top: true }] });
         const DC = L.decal;
         // the B-pillar behind the door glass; twin stripes over the bonnet, the roof and the boot (a piece in each segment, the glass left
-        // clear); a thin line along the sides at the belt
+        // clear; the boot's in K.deli: a lid from the garage has none under it); a thin line along the sides at the belt
         DC.band([[-0.6, 0], [-0.5, 0], [-0.5, 1], [-0.6, 1]], P);
-        { const xs = L.secs.map(q => q.x), skip = (a, b) => (a >= -1.6 && b <= -0.55) || (a >= 0.3 && b <= 1.05);
-          for (let i = 0; i < xs.length - 1; i++) { const a = xs[i] + 1e-4, b = xs[i + 1] - 1e-4; if (skip(xs[i], xs[i + 1])) continue;
-            for (const z of [-0.26, 0.1]) DC.top([[a, z], [b, z], [b, z + 0.16], [a, z + 0.16]], S, 0.004); } }
+        const stripes = (x0, x1) => { const xs = L.secs.map(q => q.x);
+          for (let i = 0; i < xs.length - 1; i++) { if (xs[i] < x0 - 1e-6 || xs[i + 1] > x1 + 1e-6) continue; const a = xs[i] + 1e-4, b = xs[i + 1] - 1e-4;
+            for (const z of [-0.26, 0.1]) DC.top([[a, z], [b, z], [b, z + 0.16], [a, z + 0.16]], S, 0.004); } };
+        stripes(-0.55, 0.3); stripes(1.05, 2.46);
         DC.side([[-2.44, 2.02], [2.44, 2.02], [2.44, 2.06], [-2.44, 2.06]], S);
         const wC = (x) => L.prop(x, 'w');
         const face = (sd, poly, col, lift, o) => { const pts = poly.map(p => [p[0], p[1], sd * (wC(p[0]) + lift)]); K.face(sd > 0 ? pts : pts.reverse(), col, o); };
@@ -129,7 +130,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('hood', [1.07, 2.25, -0.9], [1.07, 2.25, 0.9]);
         K.hinge('tailgate', [-1.62, 2.27, -0.9], [-1.62, 2.27, 0.9]);
         // ---- the tail: the lip spoiler on the boot lid, the wide tail lamps (three a side) on the boot's face, the fuel cap between them ----
-        K.part('tailgate', () => { K.deli('krilo', () => { K.box(-2.36, 2.21, 0, 0.12, 0.06, 2.0, 0, P); K.box(-2.41, 2.25, 0, 0.04, 0.06, 2.0, 0, S); }); K.deli('prtljaznik', () => {}); });
+        K.part('tailgate', () => { K.deli('krilo', () => { K.box(-2.36, 2.21, 0, 0.12, 0.06, 2.0, 0, P); K.box(-2.41, 2.25, 0, 0.04, 0.06, 2.0, 0, S); }); K.deli('prtljaznik', () => stripes(-2.48, -1.6)); });
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.483, 1.88, sd * 0.62, 0.8, 0.22, CH, { dir: '-x', host: tp });
           for (const z of [0.36, 0.62, 0.88]) K.tailLamp(-2.486, 1.88, sd * z, 0.22, 0.16, { host: tp }); } });
