@@ -86,9 +86,11 @@ try {
   // then without the builder's meshes, then with them again
   const pic = await page.evaluate(async () => {
     const g = window.__game, R = g.race, Tr = R.track, P = R.player, W = Render.world, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
-    // (the place: the sample of the lap with the most of the builder's houses within 50 m ahead of it, 25 to 140 m along the road)
-    const fp = (Tr.def.bld || []).filter(b => !b[6] && b[2] * b[3] < 1500).map(b => { const i = Tr.nearestIdx(b[0], b[1]); return [i, Math.hypot(Tr.px[i] - b[0], Tr.pz[i] - b[1])]; }).filter(e => e[1] < 50);
-    let at = 0, most = -1; for (let i = 0; i < Tr.N; i += 4) { let n = 0; for (const e of fp) { const d = ((e[0] - i + Tr.N) % Tr.N) * Tr.ds; if (d > 25 && d < 140) n++; } if (n > most) { most = n; at = i; } }
+    // (the place: the sample of the lap with the most of the builder's houses in the picture, 25 to 110 m ahead of the car and at most half as
+    // far to the side. Until 23. 12. 2026 it was the one with the most houses by the road, in the picture or not: at Spa a corner of one house
+    // behind a tree at the picture's edge, and fewer pixels of it once the banks stood at their real height)
+    const fp = (Tr.def.bld || []).filter(b => !b[6] && b[2] * b[3] < 1500);
+    let at = 0, most = -1; for (let i = 0; i < Tr.N; i += 4) { const s = Math.sin(Tr.hd[i]), c = Math.cos(Tr.hd[i]); let n = 0; for (const e of fp) { const dx = e[0] - Tr.px[i], dz = e[1] - Tr.pz[i], f = dx * s + dz * c; if (f > 25 && f < 110 && Math.abs(dx * c - dz * s) < f / 2) n++; } if (n > most) { most = n; at = i; } }
     const off = Tr.rl ? Tr.rl[at] : 0, still = (sec) => { for (let k = 0; k < sec * 120; k++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); } };
     P.place(Tr.px[at] + Tr.nx[at] * off, Tr.pz[at] + Tr.nz[at] * off, Tr.hd[at]); if (Tr.hasElev) P.y = P.py = Tr.hy[at];
     P.q = Tr.query(P.x, P.z, at, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0; still(0.5);
@@ -125,7 +127,9 @@ try {
       let moved = 0, doors = 0, steps = 0;
       bld.forEach((b, i) => { const q = rec[i], sm = b[2] * b[3] < 45, at = q.at; if (!at || !isFinite(q.y0 + q.base)) { out.bad.push('no record: ' + c + ' ' + i); return; }
         const ca = Math.cos(at[4]), sa = Math.sin(at[4]); let lo = 1e9, hi = -1e9;
-        for (const [u, w] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) { const y = A.nrGround(at[0] + u * at[2] / 2 * ca - w * at[3] / 2 * sa, at[1] + u * at[2] / 2 * sa + w * at[3] / 2 * ca); if (y < lo) lo = y; if (y > hi) hi = y; }
+        // (the ground all over the footprint, every 3 m at most and its middle: a fold of the terrain's 8 m triangles can lie lower than the corners)
+        const nu = Math.max(1, Math.ceil(at[2] / 3)), nw = Math.max(1, Math.ceil(at[3] / 3)), uw = [[0, 0]]; for (let e = 0; e <= nu; e++) for (let f = 0; f <= nw; f++) uw.push([2 * e / nu - 1, 2 * f / nw - 1]);
+        for (const [u, w] of uw) { const y = A.nrGround(at[0] + u * at[2] / 2 * ca - w * at[3] / 2 * sa, at[1] + u * at[2] / 2 * sa + w * at[3] / 2 * ca); if (y < lo) lo = y; if (y > hi) hi = y; }
         // (the floor over the ground: a house's over the high side, a shed's at most 0.6 m under it; the plinth down to the low side)
         if (q.y0 < (sm ? Math.max(lo + 0.1, hi - 0.6) : hi + 0.15) - 1e-6 || q.y0 - q.base > lo + 1e-6) out.bad.push('floor: ' + c + ' ' + i + ' ' + [q.y0, q.base, lo, hi].map(n => n.toFixed(2)).join(' '));
         // (a door: the ground a metre before it at the floor, or steps down to it; never a door high over the ground)
