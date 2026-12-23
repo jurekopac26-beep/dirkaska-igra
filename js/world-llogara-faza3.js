@@ -8,6 +8,7 @@
 //  - the guidepost of the footpath at 2.67 km (node 9700645643), its boards blank.
 //  - on the drive at 2.15 km (way 527283423) the lift gate (node 5126484715) and the gate (node 12207208355).
 //  - the buildings within 60 m of the road that OpenStreetMap does not have and Microsoft's machine-read footprints do (through Overture Maps).
+//  - the masonry foot of the two houses right of the road at ~470 and ~510 m as a stone wall, in courses, up to under the windows (the user's choice of 23. 12. 2026).
 // The two new footpaths (ways 1414497629, 1189458324): js/world-realizem15-llogara.js, with the other four.
 // Not drawn, no such thing in the data: a bus stop at 5.19 km (node 6470054941 is highway=stop, the stop sign that stands already) and boards at
 //   2.45 km (way 724488386 is a building with information=office). The retaining wall 1319029074 stands already (the passes' masonry wall), so
@@ -48,6 +49,7 @@
     [-17.3, 14.7, 5.5, 5.1, 0.24], [-22.6, 35.8, 8.9, 5.3, -0.04],
   ];
   const STEEP = [21, 22, 23];   // (of ML, from 0: at 4.36 km, above the hairpin, where the game's hillside is a 5-9 m drop under a hut of 4-6 m)
+  const MASONRY = [7, 8];   // (of ML: the two houses at ~470 and ~510 m, their smooth grey foot drawn as a stone wall)
   const PATH_R = 1.9;   // (the circles of the two new footpaths: js/world-realizem15-llogara.js, half the width + 1.4, sc; the side roads' are wider, the stop sign's narrower)
   // where a few people of the second phase stood and a building or a car park is now: [x, z, metres from the finish point, radius]. They are no longer
   // there and nor is their room, which the bands beside the road (below) had drawn around: it is still kept for them, or the plants behind it would move
@@ -99,7 +101,7 @@
       const cut = () => { const C = corners(x, z, l, w, ang); let at = null, m = 1.2; for (let j = 0; j < 16; j++) { const A = C[j >> 2], B = C[((j >> 2) + 1) % 4], t = (j % 4) / 4, v = vrNear(lerp(A[0], B[0], t), lerp(A[1], B[1], t)); if (v.i >= 0 && v.dd < m) { m = v.dd; at = { i: v.i }; } } return at; };
       let hit = cut();
       for (; hit && m < 4; m++) { const i = hit.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; x += T.nx[i] * sd * 2.5; z += T.nz[i] * sd * 2.5; hit = cut(); }
-      const b = { x, z, L: l, W: w, ang, h: 0, kind: l * w < 30 ? 1 : 0, ml: m * 2.5 }, C = corners(x, z, l + 0.8, w + 0.8, ang);
+      const b = { x, z, L: l, W: w, ang, h: 0, kind: l * w < 30 ? 1 : 0, ml: m * 2.5, wall: MASONRY.includes(id) }, C = corners(x, z, l + 0.8, w + 0.8, ang);
       const why = hit ? 'road' : k.blds.some(q => !apart(C, corners(q.x, q.z, q.L, q.W, q.ang))) ? 'building' : room.some(e => inRect(b, e.x, e.z, e.r)) || (k.P.pads || []).some(p => inRect(b, p.x, p.z, p.r)) ? 'room' : STEEP.includes(id) ? 'slope' : '';
       if (why) { left.push([id, why]); return; }
       k.blds.push(b); own.push(b); const e = k.exclPush(x, z, Math.hypot(l, w) / 2 + 1.5); e.sc = true; rings.push(e); });
@@ -116,6 +118,27 @@
       const r = own.map(e => e.r); for (const e of own) e.r = 0; const v = ex(x, z, q); own.forEach((e, i) => { e.r = r[i]; }); return v; };
     k.scen = Object.create(scen, { get: { value: (x, z) => on(x, z) ? off() : scen.get(x, z) } });
     API.Chunks = class extends API.Chunks { get(x, z) { return on(x, z) ? off() : super.get(x, z); } };
+  }
+
+  // The foot of a house as a stone wall: js/world-prelaz.js draws a house here with a smooth grey foot (1.69 m over the footprint's lowest corner,
+  // on the road's side of the first house all in the ground) and timber over it. The stones go up to just under the windows of the floor (F0 + 1.6), so
+  // 0.25 m over the ground at the highest corner: from the road a stone wall at the foot of both. On each side one face of mortar 0.04 m off the wall, the
+  // stones 0.07 m in courses with the joints broken, each in its own shade, and the windows of the storey under the floor (its plLower: 1 x 0.9 m, the sill
+  // 1.9 m under the floor, where clear of the ground) again in front of them. None under the ground; no draw from any random stream. Returns the stones.
+  function stoneFoot(g, b) {
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], J = 0.035, col = [0.8, 0.76, 0.69];
+    const hs = [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]].map(p => caGround(...at(...p))), lo = Math.min(...hs);
+    const F0 = Math.max(lo, Math.max(...hs) - 1.6) + 0.25, top = F0 + 1.6, sill = F0 - 1.9, nC = Math.ceil((top - lo + 0.3) / 0.45);
+    const rnd = (a, q) => Math.abs(Math.sin(a * 12.9898 + q * 78.233) * 43758.5453 % 1); let n = 0;
+    for (let f = 0; f < 4; f++) { const long = f < 2, len = long ? b.L : b.W, half = (long ? b.W : b.L) / 2, sd = f & 1 ? 1 : -1, P = (a, o) => long ? at(a, sd * (half + o)) : at(sd * (half + o), a), gy = (a) => caGround(...P(a, 0.07));
+      const face = (a, e, y0, y1, o, k) => { const A = P(a, o), B = P(e, o), I = P((a + e) / 2, o - 1); g.quadO([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], k, [I[0], (y0 + y1) / 2, I[1]]); };
+      face(-len / 2 - 0.04, len / 2 + 0.04, lo - 0.3, top, 0.04, [0.42, 0.4, 0.36]);
+      for (let q = 0; q < nC; q++) { const y1 = top - q * 0.45 - (q ? J : 0), y0 = top - (q + 1) * 0.45 + J;
+        for (let a = -len / 2 - 0.07, i = 0; a < len / 2; i++) { const k = f * 97 + q * 31 + i, a0 = a; let e = a + (i ? 0.6 : 0.35) + 0.55 * rnd(k, 3); if (len / 2 - e < 0.4) e = len / 2 + 0.07;
+          a = e; if (y1 < Math.min(gy(a0), gy(e))) continue;
+          const sh = 0.62 + 0.42 * rnd(k, 7), w = 0.05 * (rnd(k, 11) - 0.5); face(a0 + J, e - J, y0, y1, 0.07, [col[0] * sh + w, col[1] * sh, col[2] * sh - w]); n++; } }
+      if (sill >= lo + 0.3) for (const w of long ? [-len * 0.28, 0, len * 0.28] : [-len * 0.24, len * 0.24]) if (sill >= Math.max(gy(w - 0.5), gy(w + 0.5)) + 0.3) face(w - 0.5, w + 0.5, sill, sill + 0.9, 0.1, [0.14, 0.17, 0.2]); }
+    return n;
   }
 
   let cur = null;
@@ -143,6 +166,7 @@
       const g = k.scen.get(x, z), g0 = Math.min(caGround(x, z), y) - 0.4, top = stone.map(v => v * (0.94 + R() * 0.12));
       for (let c = Math.floor(g0 / 0.5); c * 0.5 < y; c++) { const a = Math.max(g0, c * 0.5), b = Math.min(y, c * 0.5 + 0.5), sh = shade((i + (c & 1)) >> 1, c); if (b - a > 0.02) box(g, x, a, z, len + 0.02, b - a, STEPS.w, hd, stone.map(v => v * sh), b === y ? top : null, true); }
     });
+    const foot = h.own.filter(b => b.wall).map(b => stoneFoot(k.scen.get(b.x, b.z), b)); if (st) st.stoneFoot = foot;   // (the stones of each)
     {   // the guidepost, as the pass's own (js/world-llogara.js): the boards blank
       const x = GUIDE[0] + fx, z = GUIDE[1] + fz, y = caGround(x, z), g = k.scen.get(x, z), hd = T.hd[Math.max(0, vrNear(x, z).i)], c = Math.cos(hd), s = Math.sin(hd);
       box(g, x, y - 0.2, z, 0.14, 2.6, 0.14, hd, [0.42, 0.3, 0.2]);

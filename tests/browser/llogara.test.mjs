@@ -82,6 +82,7 @@ try {
     JSON.stringify({ parks: s.parks, steps: s.steps, stepsFree: s.stepsFree, guide2: s.guide2, gateOut: s.gates, paths: s.paths }));
   T.check('the third phase: the 37 machine-read buildings each stand (at most 10 m back) or are left out for a reason', h.length > 20 && h.length + o.length === 37 && h.every(b => b[2] <= 10) && o.every(b => /^(road|building|room|slope)$/.test(b[1])),
     `${h.length} stand, left out ${JSON.stringify(o)}`);
+  T.check('the third phase: the foot of the two houses right of the road at ~470 and ~510 m is a stone wall in courses', (s.stoneFoot || []).length === 2 && s.stoneFoot.every(n => n > 50), `${JSON.stringify(s.stoneFoot)} stones`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   // the animals and the things by the road, at each level of the graphics (a page each)
   for (const [quality, detail, tier] of [['normal', 'low', 0], ['normal', 'med', 1], ['high', 'high', 2]]) {
