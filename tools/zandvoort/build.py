@@ -193,6 +193,7 @@ def scenery():
         if l * w > 1500: continue   # (the pit building, 186 x 28 m: RB_LOOK.zandvoort.pitBox; the main stand, 77 x 28 m: STANDS)
         if -250 < (s if s < LEN - 300 else s - LEN) < 265 and 0 < d < 14 + 6 + math.hypot(l, w) / 2: continue   # (in the way of the pit lane)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
+        if 4070 < s < 4090 and -62 < d < -54: hh = 0   # (the small hut at 4080 m, 58 m left, is not drawn: the user's choice, 23 Dec 2026; the entry stays with height 0, so the other houses keep their colours)
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
     sk = dict(bld=bld, sand=sand)
     if POND: sk['pond'] = POND

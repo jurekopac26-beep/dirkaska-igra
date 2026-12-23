@@ -135,6 +135,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('scenery: terrain and land cover 300 m and more round the whole track; 4 grandstands (ZANDVOORT, NOORD-HOLLAND, KENNEMERLAND, NEDERLAND); the sand in 5 or more outlines; 4 or more buildings',
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === 'ZANDVOORT,NOORD-HOLLAND,KENNEMERLAND,NEDERLAND' && sk.sand.length >= 5 && sk.bld.length / 6 >= 4,
     `${sk.sand.length} sand outlines, ${sk.bld.length / 6} buildings`);
+  // the small hut at 4080 m, 58 m left, is left out (height 0: js/world-zandvoort.js draws none), and only it
+  const no = []; for (let k = 0; k < sk.bld.length; k += 6) if (!sk.bld[k + 5]) no.push(k);
+  const hq = no.length === 1 ? T.query(sk.bld[no[0]], sk.bld[no[0] + 1], T.nearestIdx(sk.bld[no[0]], sk.bld[no[0] + 1])) : null, hs = hq && (((hq.s - T.startS) % T.len) + T.len) % T.len;
+  check('the small hut at 4080 m, 58 m left, is left out, and only it', !!hq && hs > 4070 && hs < 4090 && hq.d < -54 && hq.d > -62, hq ? `${hs.toFixed(0)} m, ${hq.d.toFixed(1)} m` : `${no.length} without height`);
   check('the ponds: the mask whole (its runs fill its cells), 8 or more ponds, each at least 3 m past the barriers', k === M.length && ponds >= 8 && clear >= 3, `${ponds} ponds, nearest ${clear.toFixed(1)} m past the barriers`);
   // the big buildings on their OSM outlines (js/world-zandvoort-stavbe.js), the main stand's own place, the tyre walls
   const B = def.stavbe || [], SB = def.stands[0], ty = def.tyres || []; let out = 1e9; const areas = [];

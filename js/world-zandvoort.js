@@ -336,6 +336,7 @@
       }
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 2 : Math.floor(R() * 2)];
+      if (!h) continue;   // (a house the data leaves out: height 0; after the colours: the other houses keep theirs)
       if ((API.T.def.stavbe || []).some(B => World.ext.zandvoortStavbe && World.ext.zandvoortStavbe.inside(B, x, z))) continue;   // (on its real outline: js/world-zandvoort-stavbe.js; after the colours: the other houses keep theirs)
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
