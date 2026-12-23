@@ -5,8 +5,8 @@
 //    by the handle); out at the 'box' event (Core's pitState 'stop', 40 m before the box), not before it; only where the crew has further
 //    to go than that leaves time for (Montréal: the garages behind its shallow apron) a little before it, never more than 80 m before the box.
 // 2. Out: every man at his place round where the car will stop (Core's Track.bayPose; Townsville's and Trois-Rivières' World pitBox stop is
-//    the lane's middle) well before the car is there (at least 0.6 s of waiting, ready), off the lane (beyond its outer edge; Montréal's
-//    shallow apron: the car stops at its edge, its far side over the lane, the men on that side no further onto it than 1.2 m), none of them
+//    the lane's middle) well before the car is there (at least 0.6 s of waiting, ready), off the lane (beyond its outer edge; the shallow
+//    aprons of Montréal and Kildare: the car stops at the edge, its far side over the lane, the men on that side no further onto it than 1.2 m), none of them
 //    in the car's way as it comes in, and the pit stop's camera has them in sight (js/render.js pitCine; the custom stop's panel left alone:
 //    the view behind the car pulled back, or already swinging to the car's side as it brakes into its box; in the frame, nothing of the
 //    world in front of them: Townsville's far view no longer folds a plane through the view round the camera, world-townsville.js farUpdate).
@@ -82,13 +82,14 @@ try {
     const r = res[res.length - 1];
     console.log(`   ${r.id}: ${r.bad.length ? r.bad.join('; ') : `${r.seq}; box ${r.tBox} s, out ${r.tOut} s (${r.dOut} m before the box), all ready ${r.tReady} s (the last ${r.last}), stopped ${r.tRep} s: ${r.wait} s waiting; ${r.seen}/${r.n} in sight (the pit camera ${r.cam ? 'pulled back ' + r.cam.f + '×, swung ' + r.cam.s : 'off'})${r.hid ? ' (' + r.hid + ')' : ''}; ${r.clr} m clear of the car, ${r.lane} m beyond the lane's edge; the work ${r.jump} m, ${r.dh}° from where they waited`}`);
   }
+  const LANE = { montreal: -1.2, kildare: -1.2 };   // (c4: pitApron 3.7 m at Montréal, 3.6 m at Kildare: the men on the car's far side stand on the lane)
   const ok = (f) => res.every(r => !r.bad.length && f(r)), fail = (f) => res.filter(r => r.bad.length || !f(r)).map(r => r.id).join(', ');
-  const c1 = (r) => r.seq === 'ready>out>work' && r.home >= 0 && r.kit, c2 = (r) => r.tBox != null && r.tOut != null && (r.cdOut > 40 ? r.tOut <= r.tBox && r.dOut <= r.cdOut + 0.5 && r.dOut <= 80 : r.tOut === r.tBox), c3 = (r) => r.wait >= 0.6, c4 = (r) => r.lane >= (r.id === 'montreal' ? -1.2 : 0);
+  const c1 = (r) => r.seq === 'ready>out>work' && r.home >= 0 && r.kit, c2 = (r) => r.tBox != null && r.tOut != null && (r.cdOut > 40 ? r.tOut <= r.tBox && r.dOut <= r.cdOut + 0.5 && r.dOut <= 80 : r.tOut === r.tBox), c3 = (r) => r.wait >= 0.6, c4 = (r) => r.lane >= (LANE[r.id] || 0);
   const c5 = (r) => r.clr > 0, c6 = (r) => r.seen === r.n, c7 = (r) => r.jump < 1.5 && r.dh < 4;
   T.check('ready: the car in the lane, the crew in the garage with its kit (the new tyres in the hands, the jacks by the handle)', ok(c1), fail(c1) || res.map(r => r.seq).join(', '));
   T.check('out at the \'box\' event (40 m before the box), not before it; where they have further to go, before it, at most 80 m before the box', ok(c2), fail(c2) || res.map(r => `${r.id} ${r.dOut} m`).join(', '));
   T.check('every man at his place at least 0.6 s before the car stops', ok(c3), fail(c3) || `at least ${Math.min(...res.map(r => r.wait))} s, at most ${Math.max(...res.map(r => r.wait))} s`);
-  T.check('off the lane (Montréal\'s shallow apron: no further onto it than 1.2 m)', ok(c4), fail(c4) || res.map(r => `${r.id} ${r.lane}`).join(', '));
+  T.check('off the lane (the shallow aprons of Montréal and Kildare: no further onto it than 1.2 m)', ok(c4), fail(c4) || res.map(r => `${r.id} ${r.lane}`).join(', '));
   T.check('nobody in the car\'s way as it comes in (0.2 m round its body)', ok(c5), fail(c5) || `at least ${Math.min(...res.map(r => r.clr))} m clear`);
   T.check('the pit stop\'s camera has them all in sight as they wait (pulled back behind the car, or swinging to its side)', ok(c6), fail(c6) || res.map(r => r.seen).join(', '));
   T.check('where they waited is where the car stopped (Core\'s Track.bayPose: within 1.5 m and 4°, as Core parks it straight)', ok(c7), fail(c7) || `at most ${Math.max(...res.map(r => r.jump))} m, ${Math.max(...res.map(r => r.dh))}°`);
