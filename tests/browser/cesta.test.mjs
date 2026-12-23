@@ -334,6 +334,10 @@ try {
   const rt = await page.evaluate(() => Render.world.tableDrogovi);
   T.check('Rio do Rastro: the chevrons\' posts are at most 3 m long, those over a drop held by the wall (foot below its top), the others in the ground',
     rt.length >= 40 && rt.every(q => q.drog > 1 && q.drog <= 3 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 : q.noga < 0)) && rt.filter(q => q.zid).length >= 6, JSON.stringify(rt.filter(q => q.zid || q.drog > 3)));
+  // the CURVA boards: the four over a drop (667, 1988, 2276 and 2542 m) stand at the road's edge, held by the wall; the others in the ground
+  const rc = await page.evaluate(() => Render.world.tableCurva);
+  T.check('Rio do Rastro: no CURVA board lies under the road: the four over a drop are held by the wall above its top, the others stand in the ground',
+    rc.length >= 16 && rc.filter(q => q.zid).map(q => q.n).join() === '7,12,14,16' && rc.every(q => q.drog <= 2.2 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 && q.tabla < 1.6 : q.noga < 0 && q.tabla > 0)), JSON.stringify(rc));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's
