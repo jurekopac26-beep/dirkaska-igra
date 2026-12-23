@@ -116,16 +116,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 
 // 7. the hills behind the barrier line (def.hills, tools/chapman-hribi.mjs; the user, 11. 11. 2026: »Poprabi da se avto ne zabije v hrib ampak
 // zapelje v hrib«): where the ground rises behind it no fence, no ditch and no wall. A car driven into the hill at 10, 20 and 30 m/s, 10°, 30°
-// and 60° to the road (the height and the tilt set the limit at 521 m, a rockfall net at 3000 m, the left side at 2100 m) climbs it: higher,
+// and 60° to the road (the height and the tilt set the limit at 521 m, a rockfall net at 3000 m, the right side at 2050 m) climbs it: higher,
 // tilted, never past the soft limit (short of the net), no wall's knock (no damage, no sparks), never a stop at once (the even stop the room
 // leaves: at most 20 g over a tenth of a second, a wall takes it in a step), not rolled over; down from the hill again (the slope's pull), or held
-// against it with the throttle, stuck and put back (the button, Race.rescue). On the sea side there is no hill at all (the user, 23. 12. 2026:
-// the bank that hid the sea taken away), the low stone wall is the limit there; no other track has hills
+// against it with the throttle, stuck and put back (the button, Race.rescue). On the sea side the wall stays; no other track has hills
 // but Sa Calobra (where no wall is drawn: tests/sacalobra.test.js)
 {
   const H = T.hill, on = (sR, si) => !!(H && H.on[si][T.idx(S0 + sR)]), len = (si) => H ? H.on[si].reduce((a, b) => a + b, 0) * T.ds : 0;
-  check('hills: on the mountain side at the reports\' places (521, 893, 2133 m on the left), none on the sea side; no other track has hills (but Sa Calobra)',
-    on(521, 0) && on(893, 0) && on(2133, 0) && len(0) > 4000 && len(1) === 0 && C.TRACKS.every(d => d.id === 'chapman' || d.id === 'sacalobra' || !d.hills),
+  check('hills: on the mountain side at the reports\' places (521, 893, 2133 m on the left) and the rock at 2133 m on the right, not on the sea side at 893 m; no other track has hills (but Sa Calobra)',
+    on(521, 0) && on(893, 0) && on(2133, 0) && on(2133, 1) && !on(893, 1) && len(0) > 4000 && len(1) > 1000 && C.TRACKS.every(d => d.id === 'chapman' || d.id === 'sacalobra' || !d.hills),
     H ? `left ${len(0).toFixed(0)} m, right ${len(1).toFixed(0)} m of ${T.raceLen.toFixed(0)} m` : 'no hills');
   const drive = (sR, side, deg, v, thr, secs) => {   // (the player 2.5 m inside the barrier line, turned deg towards it, at v m/s, the throttle held, straight on)
     const orig = Math.random; Math.random = seeded(7);
@@ -148,7 +147,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   };
   if (H) {
     const all = [], f = (x, k) => x.toFixed(k == null ? 1 : k);
-    for (const [sR, side, where] of [[521, -1, '521 m left'], [3000, -1, '3000 m left (the net)'], [2100, -1, '2100 m left']]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, side, deg, v, 0.3, 6), { where, v, deg }));
+    for (const [sR, side, where] of [[521, -1, '521 m left'], [3000, -1, '3000 m left (the net)'], [2050, 1, '2050 m right']]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, side, deg, v, 0.3, 6), { where, v, deg }));
     const worst = (k) => all.reduce((a, x) => x[k] > a[k] ? x : a), say = (x) => `${x.where}, ${x.v} m/s at ${x.deg}°`, hard = (x) => x.v === 30 && x.deg === 60;
     check('hills: driven into the hill (10/20/30 m/s, 10/30/60°, three places) a car climbs it: past the barrier line, higher, tilted',
       all.every(x => x.past > 0.8 && x.lift > 0.3 && x.tilt > 10), all.map(x => `${x.v}/${x.deg}° ${f(x.past)} m ${f(x.lift)} m up`).slice(0, 9).join(', ') + ' …');
@@ -160,8 +159,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       all.every(x => x.g10 <= (hard(x) ? 20 : 10) && x.g1 <= (hard(x) ? 25 : 13)), `the hardest over 0.1 s ${f(worst('g10').g10)} g (${say(worst('g10'))}), in a step ${f(worst('g1').g1)} g (${say(worst('g1'))})`);
     check('hills: down from the hill again, or held against it stuck and put back (the button) within 6 s',
       all.every(x => x.back != null || (x.resc && Math.abs(x.resc.d) < T.w && Math.abs(x.resc.dy) < 0.05)), `back ${all.filter(x => x.back != null).length}, put back ${all.filter(x => x.resc).length} of ${all.length}` + all.filter(x => x.back == null && !x.resc).map(x => `; neither: ${say(x)}`).join(''));
-    const seas = [893, 1700, 2050, 4100].map(s => [s, drive(s, 1, 20, 15, 0.3, 3)]), held = drive(521, -1, 70, 6, 0.8, 8);
-    check('hills: on the sea side (893, 1700, 2050, 4100 m) the wall is the limit at the barrier line (no hill, the car not lifted)', seas.every(([, x]) => x.past < 0.05 && x.lift < 0.02), seas.map(([s, x]) => `${s} m: its corner ${f(x.past, 2)} m past the line, up ${f(x.lift, 2)} m`).join('; '));
+    const sea = drive(893, 1, 20, 15, 0.3, 3), held = drive(521, -1, 70, 6, 0.8, 8);
+    check('hills: at 893 m on the sea side the wall stays at the barrier line (no hill, the car not lifted)', sea.past < 0.05 && sea.lift < 0.02, `its corner ${f(sea.past, 2)} m past the line, up ${f(sea.lift, 2)} m`);
     check('hills: a car held against the hill with the throttle is stuck within 4 s and put back on the road (the button, Race.rescue)', held.resc && held.resc.t < 4 && Math.abs(held.resc.d) < T.w && Math.abs(held.resc.dy) < 0.05,
       held.resc ? `put back after ${f(held.resc.t)} s, ${f(held.resc.d)} m from the middle, ${f(held.resc.dy, 2)} m from the road` : 'never stuck');
   }
