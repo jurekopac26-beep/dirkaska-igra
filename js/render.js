@@ -10072,7 +10072,7 @@ const Render = (function () {
   function hitTouch(v, c) {
     const S = v.hmT || (v.hmT = { tw: -1e9, tc: -1e9, cx: null, cz: null }), fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
-    if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;
+    if (c.air || ((c.inPit || c.pitG) && !Core.krPit(c)) || c.net || !c.dmgMode) return;   // (the pit road: none, but for Realistična there, Core krPit)
     const ch = Math.cos(c.h), sh = Math.sin(c.h);
     if (c.fxWall > 0 && c.fxWall <= 2.5 && c.wallX != null && time - S.tw > HM.gapT) { S.tw = time; const dx = c.wallX - c.x, dz = c.wallZ - c.z; hitMark(v, dx * ch + dz * sh, -dx * sh + dz * ch, HM.touch); }
     if (c.fxCar > 0 && c.fxCar <= 3.5 && c.contactX != null && fresh && time - S.tc > HM.gapT) { S.tc = time; const dx = c.contactX - c.x, dz = c.contactZ - c.z; hitMark(v, dx * ch + dz * sh, -dx * sh + dz * ch, HM.touch); }
@@ -10080,7 +10080,7 @@ const Render = (function () {
   function xtScrape(v, c, dt) {
     const S = v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0] }), M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
-    if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none)
+    if (c.air || ((c.inPit || c.pitG) && !Core.krPit(c)) || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none, but for Realistična there, Core krPit)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), q = c.q, T = curRace && curRace.track, hit = [0, 0], at = [0, 0];
     if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
       const fn = ch * q.nx + sh * q.nz, ln = -sh * q.nx + ch * q.nz, e = hl * Math.abs(fn) + hw * Math.abs(ln);
