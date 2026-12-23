@@ -1,0 +1,6 @@
+# Livorno, druga faza: slike za vprašanji (PR #2240)
+
+Vsaka slika: levo prej, v sredini potem, desno razlika. Pogled za avtom.
+
+1. **Višina bunkerjev** (13,92 in 14,10 km, levo): `livorno-13900m…`, `livorno-14075m…`. A nizek blok 1,5 m (narisano, priporočeno), B brez bunkerjev do vira za višino.
+2. **Zidovi in žive meje za ograjo**: `livorno-14700m…`, `livorno-1250m…`, `livorno-2250m…`, `livorno-16650m…`, `livorno-4650m…`, `livorno-18450m…`. A ostanejo 1,6 m za ograjo (priporočeno), B samo tam, kjer resnična lega ni v vozišču.
