@@ -50,14 +50,35 @@
     const f = m / 200 - 0.5, k = Math.floor(f); return hk(k) + (hk(k + 1) - hk(k)) * (f - k);
   };
   const TRUNK = [0.3, 0.25, 0.21], TWIGS = [0.3, 0.23, 0.2], STONE = [[0.46, 0.46, 0.47], [0.56, 0.55, 0.54]];
-  // a spruce of the belt: a trunk and three or four tiers of dark needles, each under its snow (cones: a fifth of the shared tree's vertices)
+  // a spruce of the belt: a trunk and three or four tiers of drooping branches, unequal in their steps up the trunk, their width, their turn
+  // and their lean. A tier is one skirt from the branch tips over a shoulder to a point inside the tier above, and the snow is
+  // poured into the needles with the vertex colours: dark needles at the hanging tips, white from the shoulder up, a tip here and there laden
+  // white. No white cone over a green one any more: from close by they read as hard white and green rings beside the shared builder's soft
+  // trees (the review of 23. 12. 2026)
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   function beltSpruce(g, x, y, z, h, R, A) {
-    const n = h < 9 ? 3 : 4, t0 = h * (0.1 + R() * 0.08), w = h * (0.17 + R() * 0.05), rot = R() * A.TAU, th = (h - t0) / n * 1.5;
-    A.cyl(g, x, y - 0.4, z, Math.max(0.1, h * 0.017), t0 + 0.4 + th * 0.4, 5, TRUNK, TRUNK);
+    const n = h < 9 ? 3 : 4, S = h < 14 ? 5 : 6, TAU = A.TAU, t0 = h * (0.1 + R() * 0.08), w = h * (0.17 + R() * 0.05);
+    const st = [0]; for (let k = 0; k < n; k++) st.push(st[k] + (1 - k * 0.1) * (0.72 + R() * 0.56));   // (the tiers' feet: unequal steps)
+    const Y = st.map(v => y + t0 + (h - t0) * v / st[n]), rad = []; for (let k = 0; k < n; k++) rad.push(w * (1 - st[k] / st[n] * 0.72) * (0.86 + R() * 0.28));
+    A.cyl(g, x, y - 0.4, z, Math.max(0.1, h * 0.017), Y[1] - y + 0.4, 3, TRUNK, TRUNK);
+    let rot = R() * TAU;
     for (let k = 0; k < n; k++) {
-      const f = k / n, yb = y + t0 + (h - t0 - th) * (n > 1 ? k / (n - 1) : 0), r = w * (1 - f * 0.68), u = R() * 0.03;
-      A.cone(g, x, yb, z, r, th, 6, [NEEDLE[0] - u, NEEDLE[1] - u, NEEDLE[2] - u], NEEDLE2, rot + k * 0.9);
-      A.cone(g, x, yb + th * 0.26, z, r * 0.84, th * 0.76, 6, RIME, SNOWC, rot + k * 0.9 + 0.5);
+      const top = k === n - 1, r = rad[k], dy = (top ? y + h : Y[k + 1]) - Y[k], Yt = top ? y + h : Y[k + 1] + (Y[k + 2] - Y[k + 1]) * 0.6, ap = [x, Yt, z];
+      const cx = x + (R() - 0.5) * r * 0.14, cz = z + (R() - 0.5) * r * 0.14, u = 0.03 + R() * 0.04, dark = [NEEDLE[0] - u, NEEDLE[1] - u, NEEDLE[2] - u], inn = [cx, Y[k] + dy * 0.2, cz];
+      const P0 = [], P1 = [], C0 = [], C1 = [], N0 = [], N1 = []; rot += 0.4 + R() * 1.3;
+      // (the normals follow the profile, tips to shoulder to top: the shadow's normal offset needs them near the faces')
+      const dr = r * 0.18, d0 = dy * 0.34 + dr, e0 = r * 0.42, l0 = Math.hypot(d0, e0), d1 = Yt - Y[k] - dy * 0.34, e1 = r * 0.58, l1 = Math.hypot(d1, e1);
+      const na = [d0 / l0, e0 / l0], nc = [d1 / l1, e1 / l1], lb = Math.hypot(na[0] + nc[0], na[1] + nc[1]), nb = [(na[0] + nc[0]) / lb, (na[1] + nc[1]) / lb];
+      for (let i = 0; i < S; i++) {
+        const a = rot + i / S * TAU, c = Math.cos(a), s = Math.sin(a), rr = r * (0.84 + R() * 0.3), laden = R() < 0.2 ? 0.3 + R() * 0.4 : R() * 0.08, sh = 0.54 + R() * 0.08;
+        P0.push([cx + c * rr, Y[k] - r * (0.1 + R() * 0.16), cz + s * rr]); C0.push(mix(dark, RIME, laden)); N0.push([c * na[0], na[1], s * na[0]]);
+        P1.push([cx + c * rr * sh, Y[k] + dy * (0.28 + R() * 0.12), cz + s * rr * sh]); C1.push(mix(RIME, NEEDLE2, R() * 0.22)); N1.push([c * nb[0], nb[1], s * nb[0]]);
+      }
+      for (let i = 0; i < S; i++) {
+        const j = (i + 1) % S, am = rot + (i + 0.5) / S * TAU;
+        g.triON(P0[i], P1[i], P1[j], N0[i], N1[i], N1[j], inn, C0[i], C1[i], C1[j]); g.triON(P0[i], P1[j], P0[j], N0[i], N1[j], N0[j], inn, C0[i], C1[j], C0[j]);
+        g.triON(P1[i], ap, P1[j], N1[i], [Math.cos(am) * nc[0], nc[1], Math.sin(am) * nc[0]], N1[j], inn, C1[i], SNOWC, C1[j]);
+      }
     }
   }
   // pas 2: the outer part of the snowy strip between the asphalt and the barrier (from 2.6 m off the asphalt to the barrier's foot): young
@@ -459,7 +480,8 @@
         const i = T.idx(S0 + m + RB() * 2), bar = sd > 0 ? T.br[i] : T.bl[i], d = 1.4 + Math.pow(RB(), 1.3) * 9.6, o = bar + d;
         const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = Math.max(4, hs * (0.62 + RB() * 0.6) * (d < 4 ? 0.8 : 1));
         if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1)) continue;
-        P.belt.push([x, z, h]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
+        // (between the legs of the last hairpin the canopy height model has 7-12 m of trees and none taller: no 17 m spruce over the second leg)
+        P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
       }
     }
     return P;
