@@ -6,14 +6,14 @@
    from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, read through the OpenStreetMap API 5. 12. 2026; README.md »Zasluge«; the ids by
    each way); the widths are not on the map: by the kind (docs/proge/kanaba.md, Približki). The two roads js/tracks/kanaba.js already has as
    def.sideRoads (w1249344225 in the village, w1280824562 by the finish) are not laid again. Graphics only, into the scenery's chunks (no draw
-   call of its own), nothing knockable; no def.sideRoads added: the driving, physics and def.hills untouched. Trees, plants and rocks are kept off
+   call of its own), nothing knockable; no def.sideRoads added: the driving, physics and def.hills untouched. The village's place sign too (SIGN). Trees, plants and rocks are kept off
    the ways only past the corner signs' line (bar + 1.6 m), as js/world-gudauri-obcestje.js
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
   const API = World.api, LK = API.PL_LOOK.kanaba;
-  const { caGround, vrNear, rpHash } = API;
+  const { caGround, vrNear, rpHash, cyl } = API;
   let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; });
 
   // [OSM way, kind (0 path, 1 unclassified, 2 tertiary), x, z, ...]: the end at the road first, in the game's metres (x east, z south)
@@ -132,11 +132,40 @@
         for (let f = 0; f < 4; f++) { const a = B[f], b = B[(f + 1) % 4]; scen.get(tx, tz).quadO(a, b, top, top, tc, [tx, g + H * 0.3, tz]); } st.tufts++; } }
   }
 
+  /* ---- the place sign at the village's lower end (OSM n3959532495, traffic_sign=city_limit, name=Kanaba, mapped on the road's middle line): on the
+     race's right, its face to the race (the user's choice, 21. 12. 2026; on the real road, where they drive on the left, it more likely faces the
+     traffic up from Kisoro: the village lies before it). Its face: the Uganda Traffic Signs Manual's G22.1, a white plate 3.1 : 1 with a black edge
+     and black letters. Not in the sources, so assumed: the plate's size, its two steel posts, its place across the road (the corner signs' line,
+     clear of the rail) ---- */
+  const SIGN = { x: -1584.5, z: -902.6, w: 1.55, h: 0.5, up: 1.75 };
+  const S_WHITE = [0.9, 0.9, 0.88], S_INK = [0.07, 0.07, 0.07], S_STEEL = [0.5, 0.51, 0.52];
+  // the letters' strokes on a 4 x 6 grid: [u0, v0, u1, v1] from a letter's lower left corner
+  const S_GLYPH = { K: [[0, 0, 0, 6], [0, 2.4, 3.6, 6], [1.2, 3.4, 3.8, 0]], A: [[0, 0, 2, 6], [2, 6, 4, 0], [0.8, 2, 3.2, 2]], N: [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6]],
+    B: [[0, 0, 0, 6], [0, 6, 3, 6], [0, 3.2, 3, 3.2], [0, 0, 3.2, 0], [3.2, 3.2, 3.2, 6], [3.6, 0, 3.6, 3.2]] };
+  function signAt() {
+    const n = near(SIGN.x, SIGN.z); if (!n) return null; const o = bar(n.i, 1) + SIGN_LINE, p = at(n.s, o, 0);
+    return { x: p[0], z: p[2], fx: -T.tx[n.i], fz: -T.tz[n.i], s: n.s, o };
+  }
+  function laySign(scen, st) {
+    const p = signAt(); if (!p) return; const { x, z, fx, fz } = p, g = scen.get(x, z), rx = fz, rz = -fx;   // (r: to the right of someone facing the plate)
+    const { w, h, up } = SIGN, y = caGround(x, z) + up;
+    const face = (A, B, C, D, off, col) => { const P = (q) => [x + rx * q[0] + fx * off, y + q[1], z + rz * q[0] + fz * off], sg = off < 0 ? 1 : -1; g.quadO(P(A), P(B), P(C), P(D), col, [x + fx * sg, y + h / 2, z + fz * sg]); };
+    const rect = (u0, v0, u1, v1, off, col) => face([u0, v0], [u1, v0], [u1, v1], [u0, v1], off, col);
+    for (const u of [-0.5, 0.5]) { const px = x + rx * u - fx * 0.05, pz = z + rz * u - fz * 0.05, gy = caGround(px, pz); cyl(g, px, gy - 0.2, pz, 0.035, y + h - 0.04 - gy + 0.2, 6, S_STEEL, S_STEEL); }
+    rect(-w / 2, 0, w / 2, h, -0.008, S_STEEL); rect(-w / 2, 0, w / 2, h, 0.008, S_INK); rect(-w / 2 + 0.038, 0.038, w / 2 - 0.038, h - 0.038, 0.016, S_WHITE);
+    const k = 0.04, step = 5.6 * k, word = [...'KANABA'], u0 = -(step * (word.length - 1) + 4 * k) / 2, v0 = (h - 6 * k) / 2, t = 0.018;   // (letters 0.24 m high)
+    word.forEach((c, j) => { for (const [a, b, c1, d] of S_GLYPH[c]) {
+      const ax = u0 + j * step + a * k, ay = v0 + b * k, bx = u0 + j * step + c1 * k, by = v0 + d * k, L = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / L * t, ey = (by - ay) / L * t;
+      face([ax - ex + ey, ay - ey - ex], [bx + ex + ey, by + ey - ex], [bx + ex - ey, by + ey + ex], [ax - ex - ey, ay - ey + ex], 0.024, S_INK); } });
+    st.sign = { x, z, s: Math.round(p.s), o: p.o };
+  }
+
   /* ---- before the terrain: the shared builder's trees, plants and rocks (and js/world-kanaba.js's terraces) kept off the ways ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T || !o || !o.exclPush) return r;
     BLDS = o.blds || []; PATHS = paths(); MCELLS = marshCells();
+    { const p = signAt(); if (p) for (const d of [0, 3, 6]) o.exclPush(p.x + p.fx * d, p.z + p.fz * d, 1.6); }   // (nothing grows over the place sign's face)
     for (const [x, z] of MCELLS) if (Math.floor(x / MG) % 2 === 0 && Math.floor(z / MG) % 2 === 0) o.exclPush(x + MG / 2, z + MG / 2, MG * 1.5);
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
@@ -221,6 +250,7 @@
       st.per.push([pa.id, st.cells - c0n, Math.round(pa.len)]);
     });
     layMarsh(scen, st);
+    laySign(scen, st);
     st.ribbon = Math.round(st.ribbon);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;
