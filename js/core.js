@@ -5104,21 +5104,22 @@ const Core = (function () {
     let best = o.pen, bnx = o.nx, bnz = o.nz, bpx = o.px, bpz = o.pz;
     const ma = crashMass(a), mb = crashMass(b), ia = 1 / ma, ib = 1 / mb, tot = ia + ib, Ia = a.I * ma / a.m.mass, Ib = b.I * mb / b.m.mass;
     const kr = krOn(a) && krOn(b);   // (Realistična, KR_CK: round corners and the bounce by the closing speed, as kCollide; a semi-trailer's body as before, KR_TL)
-    let corr;
+    let corr, skin = false;
     if (kr) {
       const r = rboxHit(a, b);
-      if (!r) {   // (the round corners apart, the bodies, as drawn, still into each other at a corner: only pushed apart, softly; no knock)
-        const c = (best - RB_SLOP) * RB_PUSH; if (c > 0) { a.x += bnx * c * ia / tot; a.z += bnz * c * ia / tot; b.x -= bnx * c * ib / tot; b.z -= bnz * c * ib / tot; }
-        return 0; }
-      const q = best; best = r.pen; bnx = r.nx; bnz = r.nz; bpx = r.px; bpz = r.pz;
-      corr = Math.max(0, best - RB_SLOP) * RB_PUSH + Math.max(0, best - RB_DEEP) + Math.max(0, q - best - RB_SLOP) * RB_PUSH;   // (and the bodies into each other further at a corner than the round corners say: that too, softly)
+      if (!r) {   // (the round corners apart, the bodies, as drawn, still into each other at a corner: pushed apart softly and the speed they close with taken
+        // away, the boxes' own way and point, without a bounce: a patrol car's corner leaning on the car's rear quarter (the PIT) turns it. Pushed
+        // apart only (kCollide's rule), the round corners never met under a lean: no knock for Police.collide to count, the PIT did nothing)
+        skin = true; corr = Math.max(0, best - RB_SLOP) * RB_PUSH; }
+      else { const q = best; best = r.pen; bnx = r.nx; bnz = r.nz; bpx = r.px; bpz = r.pz;
+        corr = Math.max(0, best - RB_SLOP) * RB_PUSH + Math.max(0, best - RB_DEEP) + Math.max(0, q - best - RB_SLOP) * RB_PUSH; }   // (and the bodies into each other further at a corner than the round corners say: that too, softly)
     } else corr = Math.max(0, best - CRASH.slop) * CRASH.push + Math.max(0, best - 0.25);   // (pushed apart softly: no pop, no jitter; a deep overlap at once)
     a.x += bnx * corr * ia / tot; a.z += bnz * corr * ia / tot; b.x -= bnx * corr * ib / tot; b.z -= bnz * corr * ib / tot;
     const rax = bpx - a.x, raz = bpz - a.z, rbx = bpx - b.x, rbz = bpz - b.z;
     const vrx = (a.vx - a.w * raz) - (b.vx - b.w * rbz), vrz = (a.vz + a.w * rax) - (b.vz + b.w * rbx), vrel = vrx * bnx + vrz * bnz;
     if (vrel >= 0) return 0;
     const rna = rax * bnz - raz * bnx, rnb = rbx * bnz - rbz * bnx, vn = -vrel;
-    const e = kr ? (vn < KC.eT ? 0 : (KC.e1 + (KC.e0 - KC.e1) * Math.exp(-(vn - KC.eT) / KC.eV)) * sstep(KC.eT, KC.eT + 0.5, vn)) : vn > CRASH.eV ? CRASH.e : 0;   // (Realistična: by the closing speed, kCollide's law)
+    const e = kr ? (skin || vn < KC.eT ? 0 : (KC.e1 + (KC.e0 - KC.e1) * Math.exp(-(vn - KC.eT) / KC.eV)) * sstep(KC.eT, KC.eT + 0.5, vn)) : vn > CRASH.eV ? CRASH.e : 0;   // (Realistična: by the closing speed, kCollide's law; none while only the corners, as drawn, touch)
     const J = -(1 + e) * vrel / (tot + rna * rna / Ia + rnb * rnb / Ib);
     const tx = -bnz, tz = bnx, vt = vrx * tx + vrz * tz, rta = rax * tz - raz * tx, rtb = rbx * tz - rbz * tx;
     const Jt = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -CRASH.mu * J, CRASH.mu * J);   // (the bodies grind: they do not slide past each other)
