@@ -48,8 +48,8 @@
 //   at the barrier in each of the six versions; after a wanted change of a version: node tests/trki.test.js --update); the exempt (Core krOn:
 //   a truck with its semi-trailer, a car in the run from the police and a car in the pit lane keep Simulacija's rules at the knock, in the
 //   slide a knock leaves, at the barrier, at the things by the road and at a loose part; beside each the same scene without the mark, which
-//   differs; a real run from the police on Chapman's Peak and Spa's real pit lane); the online race (js/game.js testOf(true) is {}, every
-//   Core.setTest there goes through it, and its two calls hand it whether the race is online: testOf(!!on) at the start, testOf(a friend's
+//   differs; a real run from the police on Chapman's Peak and Spa's real pit lane); the online race (js/game.js testOf(true) is {}, or only
+//   { cv: 6 } when the race itself is Realistična: the host's choice, sent to every phone, c11, NET_KV; every Core.setTest there goes through it, and its two calls hand it whether the race is online: testOf(!!on) at the start, testOf(a friend's
 //   car is in the race) at a change of the settings: a friend's car into the local one ends as Simulacija's); the safety car (c.sc: a knock
 //   never takes its grip, beside it the same knock without the mark); races (as the other versions, and no launch: no knock gives a car more
 //   than 8 m/s in a step, none faster than in the other versions, none turning faster than 9 rad/s)
@@ -645,13 +645,15 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       `the lane: in it for ${pl.pit} steps, its wall first at step ${pl.wallAt} (the hardest ${f(pl.hw, 1)} m/s), ${pl.diff ? `cv 6 differs at step ${pl.diff}: ${pl.fld}` : 'no difference'}; the barrier at step ${pw[0].first}, the bale ${f(pp[0].loss, 2)} / ${f(pp[1].loss, 2)} %, the bonnet ${f(pd[0].loss, 2)} / ${f(pd[1].loss, 2)} %; the knock: ${pk[0].hits} touches, the car hit turned ${f(pk[1].turn, 1)} deg (without the mark ${f(knR.turn, 1)}, Simulacija ${f(knS.turn, 1)})`);
   }
 
-  // -- the online race: with a friend's car in the race the game gives the core no choice (js/game.js testOf(net): {}), so the knocks are
-  // Simulacija's on both sides whatever is chosen in the menu
+  // -- the online race: with a friend's car in the race the game gives the core nothing of this phone's menu (js/game.js testOf(net): {}), so
+  // the knocks are Simulacija's on both sides whatever is chosen there; only the race's own version, the host's Realistična sent to every phone
+  // (mp.race.cv 6: c11, #1627, js/trki/splet.js), reaches the core, as { cv: 6 } alone; the one constant NET_KV 0 turns that off
   {
     const src = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), m = /const testOf = \(net\) => \{[^\n]*\n[^\n]*\}; \};/.exec(src);
-    let on = null, off = null, err = '';
-    try { const S = new Proxy({ crV: 5 }, { get: (o, k) => (k in o ? o[k] : 0) }), LV = new Proxy({}, { get: () => [null] });
-      const testOf = new Function('S', 'TEST_LV', m[0] + '\nreturn testOf;')(S, LV); on = testOf(true); off = testOf(false); } catch (e) { err = String(e && e.message || e); }
+    let on = null, off = null, onR = null, onK0 = null, onNone = null, err = '';
+    try { const S = new Proxy({ crV: 5, debris: 0, crTf: 2 }, { get: (o, k) => (k in o ? o[k] : 0) }), LV = new Proxy({}, { get: () => [null] });
+      const of = (kv, mp) => new Function('S', 'TEST_LV', 'NET_KV', 'mp', m[0] + '\nreturn testOf;')(S, LV, kv, mp);
+      on = of(1, { race: { cv: 0 } })(true); off = of(1, { race: { cv: 0 } })(false); onR = of(1, { race: { cv: 6 } })(true); onK0 = of(0, { race: { cv: 6 } })(true); onNone = [of(1, null)(true), of(1, {})(true), of(1, { race: {} })(true)]; } catch (e) { err = String(e && e.message || e); }
     C.setTest(on || REAL); const cvOn = C.TX.cv; C.setTest(off); const cvOff = C.TX.cv; C.setTest(null);
     const calls = (src.match(/setTest\(/g) || []).length, via = (src.match(/Core\.setTest\(testOf\(/g) || []).length;
     // what the game hands testOf: at the start of a race the race's own word that it is online (on), and when the settings change during a race
@@ -660,9 +662,10 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     // a friend's car (net) into the front part of the standing local car: the local car takes its share by the version
     const net = (tx) => { const S = tb(); S.A.net = true; return knock(HC, tx, S, 1, { lines: true }); };
     const nOn = net(on || REAL), nS = net(SIM), nR = net(REAL);
-    ok('the online race: with a friend\'s car in the race the game gives the core no choice (js/game.js: testOf(true) is {}, every Core.setTest there goes through testOf, and the two calls there hand it whether the race is online: testOf(!!on) at the start, testOf(a friend\'s car is in the race) when the settings change), so Realistična chosen in the menu (testOf(false): cv 6) is Simulacija online: a friend\'s car into the local one ends as Simulacija\'s to the last digit, not as Realistična\'s',
-      !!m && !err && !!on && JSON.stringify(on) === '{}' && !!off && off.cv === 6 && cvOn === null && cvOff === 6 && calls === 2 && via === 2 && atStart === 1 && atSet === 1 && !!nOn.first && same(nOn.L, nS.L) && !same(nR.L, nS.L),
-      err || `testOf(true) ${JSON.stringify(on)}, testOf(false).cv ${off && off.cv}; setTest calls in the game ${calls}, through testOf ${via} (at the start with the race's word ${atStart}, at a change of the settings with the friend's car ${atSet}); the local car turned ${f(nOn.turn, 1)} deg (Simulacija ${f(nS.turn, 1)}, Realistična ${f(nR.turn, 1)})`);
+    ok('the online race: with a friend\'s car in the race the game gives the core nothing of this phone\'s menu (js/game.js: testOf(true) is {} in a race that is not Realistična, every Core.setTest there goes through testOf, and the two calls there hand it whether the race is online: testOf(!!on) at the start, testOf(a friend\'s car is in the race) when the settings change), so Realistična chosen in this phone\'s menu (testOf(false): cv 6) is Simulacija in such a race: a friend\'s car into the local one ends as Simulacija\'s to the last digit, not as Realistična\'s; a race the host set up as Realistična (mp.race.cv 6) gives { cv: 6 } alone (no Odpadli deli, no Trk s prometom of this phone), and NET_KV 0 or a race without the word gives {}',
+      !!m && !err && !!on && JSON.stringify(on) === '{}' && !!off && off.cv === 6 && cvOn === null && cvOff === 6 && calls === 2 && via === 2 && atStart === 1 && atSet === 1 && !!nOn.first && same(nOn.L, nS.L) && !same(nR.L, nS.L)
+        && JSON.stringify(onR) === '{"cv":6}' && JSON.stringify(onK0) === '{}' && !!onNone && onNone.every(x => JSON.stringify(x) === '{}') && /\n  const NET_KV = [01];/.test(src),
+      err || `testOf(true) ${JSON.stringify(on)}, in a Realistična race ${JSON.stringify(onR)}, with NET_KV 0 ${JSON.stringify(onK0)}, testOf(false).cv ${off && off.cv}; setTest calls in the game ${calls}, through testOf ${via} (at the start with the race's word ${atStart}, at a change of the settings with the friend's car ${atSet}); the local car turned ${f(nOn.turn, 1)} deg (Simulacija ${f(nS.turn, 1)}, Realistična ${f(nR.turn, 1)})`);
   }
 
   // -- Nastavitve: the game's default is Realistična (js/game.js DEF, the one-time move tdgp-defaults-v6, the rows of index.html), the core's
@@ -674,7 +677,7 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     const m = /const testOf = \(net\) => \{[^\n]*\n[^\n]*\}; \};/.exec(src), def = (/\n  const DEF = \{[^\n]*/.exec(src) || [''])[0];
     const v6 = (/if \(!localStorage\.getItem\('tdgp-defaults-v6'\)\) \{ ([^\n]*?) localStorage\.setItem\('tdgp-defaults-v6', '1'\);/.exec(src) || [])[1] || '';
     const has = (t, k, v) => new RegExp('(^|[^A-Za-z.])' + k + '(: | = )' + v + '([,; }]|$)').test(t);
-    const of = (o, friend) => { const S = new Proxy(o, { get: (t, k) => (k in t ? t[k] : 0) }), LV = new Proxy({}, { get: () => [null] }); return new Function('S', 'TEST_LV', m[0] + '\nreturn testOf;')(S, LV)(friend); };
+    const of = (o, friend) => { const S = new Proxy(o, { get: (t, k) => (k in t ? t[k] : 0) }), LV = new Proxy({}, { get: () => [null] }); return new Function('S', 'TEST_LV', 'NET_KV', 'mp', m[0] + '\nreturn testOf;')(S, LV, 1, { race: { cv: 0 } })(friend); };   // (a race with a friend that is not Realistična: the online race, above)
     let on = null, off = null, net = null, err = '';
     try { on = of({ crV: 5, debris: 1 }, false); off = of({ crV: 5, debris: 0 }, false); net = of({ crV: 5, debris: 0 }, true); } catch (e) { err = String(e && e.message || e); }
     const txOf = (o) => { C.setTest(o); const r = { cv: C.TX.cv, deb: C.TX.deb }; C.setTest(null); return r; };
