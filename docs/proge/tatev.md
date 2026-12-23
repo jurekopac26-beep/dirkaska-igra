@@ -6,7 +6,7 @@
 
 **Potrjena** (26. 11. 2026, ob 4.15): odsek je izbrala seja proge (naročilo uporabnika »naredi vseh 26 prog«), uporabnik ga je potrdil na strani Odločitve (kartica `proga-1097-tatev-pot`, možnost a). Prava proga, brez oznake PENDING.
 
-Cesta H-46 v soteski reke Vorotan (pokrajina Sjunik, jug Armenije), v pravem merilu, ~7,2 km: od zahodnega roba soteske nad Halidzorjem (1215 m, 39,396° S, 46,266° V) se s tremi serpentinami spusti po pobočju na dno soteske, kjer gre čez naravni skalni most nad reko (Hudičev most, 1013 m, najnižja točka), pelje mimo toplega izvira ob reki in se po serpentinah zahodnega pobočja vzpne proti Tatevu (cilj na 1440 m); skupaj 19 ostrih ovinkov. Najbolj ovinkast kos ceste v soteski; padca čez rob ni (pravilo: samo Killarney).
+Cesta H-46 v soteski reke Vorotan (pokrajina Sjunik, jug Armenije), v pravem merilu, ~7,2 km: od vzhodnega roba soteske nad Halidzorjem (1215 m, 39,396° S, 46,266° V) se s tremi serpentinami spusti po pobočju na dno soteske, kjer gre čez naravni skalni most nad reko (Hudičev most, 1013 m, najnižja točka), pelje mimo toplega izvira ob reki in se po serpentinah zahodnega pobočja vzpne proti Tatevu (cilj na 1440 m); skupaj 19 ostrih ovinkov. Najbolj ovinkast kos ceste v soteski; padca čez rob ni (pravilo: samo Killarney).
 
 - **Dirka**: tekmeci (v meniju *Opponents*), leteči start kot na vseh odprtih cestah, ena vožnja do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti; največ 70 tekmecev (za ciljem je ~260 m ozke ceste).
 - **Kronometer**: sam proti uri, dve kontrolni točki z vmesnimi časi in višino, lestvica, duh in medalje (zlata 3:50, srebrna 4:01, bronasta 4:19, v dežju 4:33 / 4:47 / 5:08; zlato je čas relijskega avta na avtopilotu × 1,01).
@@ -23,7 +23,7 @@ Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slo
 - **Obzorje**: onstran pasu ob cesti pravi teren ~12 km naokoli (Copernicus DEM, mreža 300 m).
 - **Dirka**: portali z napisi v armenščini in angleščini (ՄԵԿՆԱՐԿ · START, ԱՎԱՐՏ · FINISH, ՏԱԹԵՎ · TATEV, ՈՐՈՏԱՆԻ ԿԻՐՃ · Հ-46), table krajev in opozorila (Tatev, Halidzor, Goris, Devil's Bridge, Vorotan, nevarni ovinki, vozi počasi, Հ-46); samo zemljepisna imena in splošne besede.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
-- **Približki**: drevesa, grmičevje in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; ruševine, kavarna in hiše so generični. Topli izvir in skalni most nimata svojih modelov (samo imeni v HUD in tabli).
+- **Približki**: drevesa, grmičevje in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; ruševine, kavarna in hiše so generični. Topla izvira sta majhni terasi ob vodi, skalni most ima ustji jame pod cesto; oboje je poenostavljeno.
 
 Podatke proge pripravita `tools/proga-podatki.py` (nastavitve v `tools/tatev/config.json`) in `tools/kratke/build.py` (`python3 -I tools/kratke/build.py tatev --osm <surovi OSM>`). Vire glej v `README.md` pod »Zasluge«. Test: `node tests/tatev.test.js`.
 
@@ -52,7 +52,7 @@ Lokal ob 2155 (7 m) je podjetje: brez imena. Vira: OpenStreetMap (ODbL), Coperni
 
 Lastna raziskava kraja, samo OpenStreetMap (ODbL, api.openstreetmap.org, bbox okoli soteske in samostana) in Copernicus DEM (GLO-90, daljna pokrajina `farDem`); brez drugih zemljevidov.
 
-- **Hudičev most** (naravni kamniti most, d 2549): reka Vorotan po OSM do obeh ustij jame pod cesto (gorvodno 13 točk, dolvodno 21), gladina na strugi, nikoli nad bregom; temni ustji v lehnjaku (kremast in rjast, usedline toplih izvirov) in nad njima skala mostu; dva topla izvira (OSM `natural=spring`) kot majhne lehnjakove terase ob vodi. Vodo zvok okolja sliši kot reko (`rapids`).
+- **Hudičev most** (naravni kamniti most, d 2549): reka Vorotan po OSM do obeh ustij jame pod cesto (gorvodno 13 točk, dolvodno 21), gladina na strugi, nikoli nad bregom; temni ustji v lehnjaku (od 23. 12. nizki sivo-rjavi kamni, posajeni v tla) in nad njima skala mostu; dva topla izvira (OSM `natural=spring`) kot majhne lehnjakove terase ob vodi. Vodo zvok okolja sliši kot reko (`rapids`).
 - **Samostan na skali** (izven 60 m, nad ciljem): tlorisi cerkva, stavb in obzidja iz OSM, v daljni pokrajini (`irFar`) na pomolu; višine ocena (glavna cerkev 14 m z bobnom in stožcem, manjša 7 m, stavbe 6 m, obzidje 8 m).
 - **Žičnica čez sotesko**: črta, obe postaji in štirje stebri iz OSM (ime v OSM je blagovna znamka, zato brez imena); višina stebrov 40 m in barva kabin (svetlo siva) sta oceni; dve nosilni vrvi 8 m narazen s povesom, dve kabini na dolgem razponu.
 - **Prelet** (`fly`): START, Ruševine Cakuta, Hudičev most, Grapa, Drevored, Zadnja serpentina, CILJ (imena iz HUD, prevedena v `js/lang.js`).
@@ -83,3 +83,33 @@ Angleška imena v `js/lang.js`; prelet dobi še Melišče (1071), da ni 2 km pra
 - **Pri Hudičevem mostu in ob cesti**: parkirišče po obrisu OSM (2554 m, desno; podlaga v OSM ni zapisana, zato pesek brez črt), ograja nad sotesko (2235 m), stranišče (2505 m), kažipot brez napisa (2448 m), pitnik (4376 m).
 - Zmogljivost (telefon, NIZKA): 171 klicev na sliko, največ 210 (prej 170 / 208), 386 tisoč oglišč, največ 457 (prej 371 / 456).
 - Vir: svež izvleček OpenStreetMap (ODbL, api.openstreetmap.org), 21. 12. 2026.
+
+## Dodelava 23. 12. 2026 (partyslo): po popisu na 200 m (#2098)
+
+Veja `dodelava/tatev-odgovori` nad `realizem-popravek/tatev` (#1838). Os, širina in višine ceste ter fizika so enake; skupni graditelj ima vse novo za zastavicami, ki jih vklopi samo `KR.tatev`.
+
+- **Svetle plošče ob cesti** (~1,27 km): pas med asfaltom in ograjo ima barvo tal, krona zidu je samo ozek rob ob ograji.
+- **Daljnovoda** (`def.power`): stebri in žice stojijo po OSM. Trije stebri tik ob cesti (4 D, 3966 D, 4221 D) so prestavljeni za pregrado; oblika in višina stebrov po napetosti sta približek.
+- **Hudičev most, 2400–2700 m**: reka teče po zglajeni strugi s prodnatim bregom in štirimi skalami iz OSM; ustji jame iz nizkih kamnov namesto lebdečih balvanov; parkirišče ima gladek rob in stebričke; dovoz z asfaltom po OSM (samo videz, pregrada ostane).
+- **Melišča** (`def.scree`, OSM `natural=scree`): 1071 D, 6119–6160 L in 6814–6853 L imajo golo podlago in drobno kamenje namesto trave in gozda.
+- **Raba tal**: brez »pozidanega« od lastnega asfalta (92 celic do 24 m od osi) in brez dreves na 159 celicah po 16 m, kjer jih nimata ne OSM ne WorldCover. Vzrok drugih: `tools/proga-podatki.py` nesklenjen obroč gozda zapre z ravno črto; orodje je skupno in ni spremenjeno, popravek je v `extra.json` (`clear`).
+- **Drevoreda** pri 5256–5404 L in 5286–5344 D sta spet vrsti: drevesa preblizu ceste stojijo tik za pregrado (približek).
+- **Omejitev**: `lc`, `scree` in `clear` so zapisani neposredno v podatke proge; `tools/kratke/build.py` je usklajen, a z njim proga še ni bila na novo izpisana.
+- **Ostane**: grape in strmina pobočij (#2102); ograje in izpuščene hiše (#2119); okna hiš, redkejši gozd pri 2000–2600 m in odprta pregrada ob dovozu so vprašanja za uporabnika.
+- Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026; ESA WorldCover 2021.
+
+**Drugi krog** (48 mest, kamera za avtom, iste lege pred in potem; `docs/slike/realizem/tatev-<m>m-pred|po.webp`). Ocena odseka je najnižja od ceste, predmetov, stavb ter rastja in tal (5 = kot v virih, 4 = manjša odstopanja, 3 = vidna napaka):
+
+| Odseki (m) | Ocena | Razlog pod 4 |
+|---|---|---|
+| 0–400, 600–2000 | 4 | |
+| 400–600 | 3 | grapi 540, 555 D manjkata (#2102) |
+| 2000–2400 | 3 | viri o gozdu se razhajajo (vprašanje); pot 2060 D se konča odrezano; stena 2235 D je kup skal |
+| 2400–2800 | 3 | hiše brez oken (vprašanje), stene kot kupi skal |
+| 2800–4000 | 4 | |
+| 4000–4400 | 3 | grape 4119–4176 L manjkajo (#2102); OSM in WorldCover se pri drevju razhajata |
+| 4400–6600 | 4 | |
+| 6600–6800 | 3 | grapa 6749 D manjka (#2102) |
+| 6800–7200 | 4 | |
+
+- Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215 (prej 171 / 210), 424 tisoč oglišč, največ 486 (prej 386 / 457). Druga proga istega graditelja (Mapileng) je enaka referenci.
