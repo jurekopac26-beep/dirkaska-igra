@@ -217,7 +217,7 @@
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = ex + T.nx[i] * o, bz = ez + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.92, 1.95, T.hd[i], [0.8, 0.8, 0.78], CON); } }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
-    let nBld = 0, nMark = 0, nLamp = 0, nStop = 0, nWall = 0, nPost = 0;
+    let nBld = 0, nMark = 0, nLamp = 0, nStop = 0, nWall = 0, nWallHi = 0, nShelter = 0, nPost = 0;
     const markRaw = SD.marks.map(([lab, kind, s, d, fl]) => ({ lab, kind, s, d, pts: flat2(fl) }));
     const solid = markRaw.filter(m => m.pts.length > 2 && (m.kind === 'tower' || m.kind === 'pavilion' || m.kind === 'buspark'));
     const inMark = (x, z) => solid.some(m => inPoly(m.pts, x, z));
@@ -313,12 +313,24 @@
     }
 
     /* ---- the old city wall: granite blocks ~4 m over the ground, a parapet with its gaps capped with dark tiles; where OSM has it inside the
-       race's barriers, right behind them; open where the road goes through it ---- */
+       race's barriers, right behind them; open where the road goes through it. Where the road runs under its outer side it is high: on the right
+       at ~975-1075 m from the start OSM has the outer face as its own line (barrier=wall, height=11, stone, 128 m; the low line 2 m behind it
+       is the parapet on the same wall), at 1430-1576 m the same height is the user's choice (OSM has no height there). Each end of a high
+       stretch comes down to the low wall in steps over 10 m, and the parapet's blocks never reach past a piece's end or over a step ---- */
     {
+      const TALL = SD.walls.filter(w => w[0] === 0 && w[2] >= 8).map(w => flat2(w[1])), byTall = (x, z) => TALL.some(p => lineDist(p, x, z) < 4);   // (OSM's lines of the high outer face)
+      const OUTER = [[1420, 1586]].map(([a, b]) => [T.idx(sStart + a), T.idx(sStart + b)]);
+      const outer = (x, z) => {   // 0..1: how much of the outer side's height a piece of the wall at (x, z) has
+        let f = 0;
+        for (const [i0, i1] of OUTER) { let bi = -1, bd = 45 * 45; for (let i = i0; i <= i1; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
+          if (bi > i0 && bi < i1 && (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi] > 0) f = Math.max(f, clamp(Math.min(bi - i0, i1 - bi) * ds / 10, 0, 1)); }
+        return f;
+      };
       const cw = markRaw.find(m => m.kind === 'citywall'), lines = [];
-      if (cw) lines.push(cw.pts);
-      for (const [k, fl] of SD.walls) if (k === 5) { const pts = flat2(fl); if (!cw || pts.some(([x, z]) => lineDist(cw.pts, x, z) > 3)) lines.push(pts); }   // (the pieces of the wall the mark's line has not)
-      for (const pts of lines) {
+      if (cw) lines.push([cw.pts, 0]);
+      for (const [k, fl] of SD.walls) if (k === 5) { const pts = flat2(fl); if (!cw || pts.some(([x, z]) => lineDist(cw.pts, x, z) > 3)) lines.push([pts, 0]); }   // (the pieces of the wall the mark's line has not)
+      for (const pts of TALL) lines.push([pts, 1]);
+      for (const [pts, tall] of lines) {
         const P2 = [];   // its points every ~2.5 m, moved behind the barriers or dropped where the road goes through
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 2.5)), ux = (bx - ax) / (len || 1), uz = (bz - az) / (len || 1);
@@ -329,13 +341,29 @@
             const p = behind(x, z, 1.4); P2.push([p[0], p[1]]);
           }
         }
+        const PC = [];   // its pieces: [k, length, how much of the outer side's height]
         for (let k = 0; k + 1 < P2.length; k++) {
           const a = P2[k], b = P2[k + 1]; if (!a || !b) continue;
           const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.3 || len > 6) continue;
+          if (tall) PC.push([k, len, 1]);
+          else { const col = vary(STONE, R, 0.05), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (!byTall(mx, mz)) PC.push([k, len, outer(mx, mz), col]); }   // (not twice where the high face's own line has it)
+        }
+        if (tall) for (let q = 0, q0 = 0; q <= PC.length; q++) if (q === PC.length || (q > q0 && PC[q][0] !== PC[q - 1][0] + 1)) {   // (a high stretch: down to the low wall over 10 m at each end)
+          let tot = 0, d = 0; for (let j = q0; j < q; j++) tot += PC[j][1];
+          for (let j = q0; j < q; j++) { const m = d + PC[j][1] / 2; PC[j][2] = clamp(Math.min(m, tot - m) / 10, 0, 1); d += PC[j][1]; }
+          q0 = q;
+        }
+        const top = PC.map(([k, , fo]) => { const a = P2[k], b = P2[k + 1]; return Math.min(nrGround(a[0], a[1]), nrGround(b[0], b[1])) + 3.4 + crH((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 61) * 0.5 + fo * 6.4; });
+        for (let q = 0; q < PC.length; q++) {
+          const [k, len, fo, c0] = PC[q], a = P2[k], b = P2[k + 1];
           const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), y = Math.min(nrGround(a[0], a[1]), nrGround(b[0], b[1])), g = scen.get(mx, mz);
-          const col = vary(STONE, R, 0.05), H = 3.4 + crH(mx, mz, 61) * 0.5;
-          box(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, col.map(v => v * 0.96), col, true);
-          if (k % 2 === 0) { box(g, mx, y + H, mz, len * 2 - 0.5, 0.95, 0.75, ang, col, col, true); box(g, mx, y + H + 0.95, mz, len * 2 - 0.3, 0.16, 0.95, ang, TILE, TILE, true); }
+          const col = c0 || STONE.map(v => v * (0.95 + crH(mx, mz, 63) * 0.1)), H = top[q] - y; if (fo > 0.5) nWallHi += len;
+          if (fo > 0.2) { const nc = Math.round(H / 1.7), hc = H / nc;   // (the high side: in courses of big blocks, each a little behind the one under it)
+            for (let j = 0; j < nc; j++) { const sh = 0.9 + crH(mx + j * 7.3, mz - j * 3.1, 62) * 0.1; box(g, mx, j ? y + hc * j : y - 1.4, mz, len + 0.12, j ? hc : hc + 1.4, 2.2 + (nc - 1 - j) * 0.14, ang, col.map(v => v * sh), col, true); } }
+          else box(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, col.map(v => v * 0.96), col, true);
+          if (k % 2 === 0) {   // (a block of the parapet over this piece and half of each neighbour, where there is one at its height)
+            const reach = (j) => PC[j] && Math.abs(PC[j][0] - k) === 1 && Math.abs(top[j] - top[q]) < 0.6 ? len - 0.25 : len / 2, e0 = reach(q - 1), e1 = reach(q + 1), L = e0 + e1, sh = (e1 - e0) / 2, cx = mx + Math.cos(ang) * sh, cz = mz + Math.sin(ang) * sh;
+            box(g, cx, y + H, cz, L, 0.95, 0.75, ang, col, col, true); box(g, cx, y + H + 0.95, cz, L + 0.2, 0.16, 0.95, ang, TILE, TILE, true); }
           exclPush(mx, mz, 3); nWall += len;
         }
       }
@@ -399,6 +427,34 @@
     const bhPush = (pts) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let a = Math.floor(x0 / BHC); a <= Math.floor(x1 / BHC); a++) for (let b = Math.floor(z0 / BHC); b <= Math.floor(z1 / BHC); b++) { const k = a + ',' + b; let Lc = BH.get(k); if (!Lc) BH.set(k, Lc = []); Lc.push(pts); } };
     const inBld = (x, z) => { const Lc = BH.get(Math.floor(x / BHC) + ',' + Math.floor(z / BHC)); if (!Lc) return false; for (const p of Lc) if (inPoly(p, x, z)) return true; return false; };
+    /* a shelter or a viewpoint of the park (OSM: amenity=shelter, tourism=viewpoint, building=roof): open, roofs of dark tiles on red posts, 3.1 m
+       over the floor; in bays of 8 m at most, each inside the footprint and level, so that a long one steps down its slope; a wooden floor where
+       the ground under a bay is not level. (The sources give its use and its footprint only: the look is an estimate.) */
+    const shelter = (g, rg, pts, o) => {
+      const c = Math.cos(o.ang), s = Math.sin(o.ang), nb = Math.max(1, Math.round(o.L / 8)), bl = o.L / nb, P = (u, v) => [o.x + c * u - s * v, o.z + s * u + c * v];
+      const Q = pts.map(([x, z]) => [(x - o.x) * c + (z - o.z) * s, -(x - o.x) * s + (z - o.z) * c]);
+      const across = (u) => { let v0 = 1e9, v1 = -1e9;   // (the footprint's reach across its box at u)
+        for (let k = 0; k < Q.length; k++) { const a = Q[k], b = Q[(k + 1) % Q.length]; if (a[0] === b[0] || (a[0] - u) * (b[0] - u) > 0) continue; const v = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+        return [v0, v1]; };
+      let drawn = 0;
+      for (let b = 0; b < nb; b++) {
+        const ua = -o.L / 2 + bl * b; let w0 = -1e9, w1 = 1e9;
+        for (const f of [0.06, 0.5, 0.94]) { const [a, d] = across(ua + bl * f); w0 = Math.max(w0, a); w1 = Math.min(w1, d); }
+        if (w1 - w0 < 2.4) continue;
+        const nw = Math.max(1, Math.round((w1 - w0) / 8)), bw = (w1 - w0) / nw;
+        for (let q = 0; q < nw; q++) {
+          const va = w0 + bw * q, nu = Math.max(1, Math.ceil((bl - 0.6) / 4.5)), nv = Math.max(1, Math.ceil((bw - 0.6) / 4.5)), posts = []; let lo = 1e9, hi = -1e9;
+          for (let a = 0; a <= nu; a++) for (let d = 0; d <= nv; d++) { if (a > 0 && a < nu && d > 0 && d < nv) continue;
+            const [x, z] = P(ua + 0.3 + (bl - 0.6) * a / nu, va + 0.3 + (bw - 0.6) * d / nv), y = nrGround(x, z); posts.push([x, z, y]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+          const [mx, mz] = P(ua + bl / 2, va + bw / 2), yR = hi + 3.1;
+          for (const [x, z, y] of posts) box(g, x, y - 0.3, z, 0.2, yR - y + 0.3, 0.2, o.ang, POST);
+          if (hi - lo > 0.4) box(g, mx, hi - 0.1, mz, bl, 0.16, bw, o.ang, WOOD, WOODT);
+          box(g, mx, yR, mz, bl + 0.3, 0.16, bw + 0.3, o.ang, WOOD, WOOD);
+          gable(rg, mx, yR + 0.16, mz, bl + 0.9, bw + 0.9, clamp(bw * 0.16, 0.5, 1.1), o.ang, TILE, WOOD); drawn++;
+        }
+      }
+      if (drawn) nShelter++;   // (only one with a roof standing counts)
+    };
     SD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -418,12 +474,14 @@
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 16 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
-      const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 45;
-      const H = Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 9 ? 18 + hk * 24 : kind === 5 ? 12 + hk * 14 : kind === 6 ? 12 + hk * 8 : kind === 1 ? 14 : 9 + hk * 6;
-      const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && (kind === 5 || nrDist(bx, bz) < 30);
+      const hk = crH(bx, bz, 11), area = Lb * Wb, low = kind === 12, small = kind === 4 || area < 45;   // (12: the park's toilets and information centre, one storey)
+      if (kind === 11) { const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }; shelter(scen.get(bx, bz), roofs.get(bx, bz), pts, o); bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++; return; }
+      const H = low ? 3.1 + hk * 0.4 : Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 9 ? 18 + hk * 24 : kind === 5 ? 12 + hk * 14 : kind === 6 ? 12 + hk * 8 : kind === 1 ? 14 : 9 + hk * 6;
+      const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && !low && (kind === 5 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, 3.4, shop);
       const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz);
-      if (!small || crH(bx, bz, 15) < 0.4) { flatRoof(rg, pts, y0 + H, crH(bx, bz, 16) < 0.35 ? [0.36, 0.5, 0.4] : [0.56, 0.56, 0.55]); }   // (the flat roofs: grey, some painted green)
+      if (low) gable(rg, o.x, y0 + H, o.z, o.L + 0.7, o.W + 0.7, Math.min(1.6, o.W * 0.2), o.ang, vary(TILE, R, 0.05), col);
+      else if (!small || crH(bx, bz, 15) < 0.4) { flatRoof(rg, pts, y0 + H, crH(bx, bz, 16) < 0.35 ? [0.36, 0.5, 0.4] : [0.56, 0.56, 0.55]); }   // (the flat roofs: grey, some painted green)
       else gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(3.4, o.W * 0.3), o.ang, vary(TILE, R, 0.05), col);
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
@@ -433,6 +491,7 @@
     /* ---- the other streets within 70 m: asphalt ribbons on the ground (not the tunnels under the hill, nor its paths and steps; cut away
        inside the race's barriers) ---- */
     {
+      let nWalk = 0;
       const gs = new Chunks(256), asp = [0.42, 0.42, 0.43];
       for (const [hw, lanes, wd, brg, fl] of SD.roads) {
         if (brg || /foot|path|cycle|steps|pedestrian|track|corridor/.test(hw)) continue;
@@ -447,11 +506,25 @@
             gs.get(mx, mz).quadUp(A, B2, C, D, [asp, asp, asp, asp]); }
         }
       }
-      gs.addTo(root, matV, false, true);
+      /* the pavements by the city street (OSM footway=sidewalk, ~2650-2708 m right; OSM gives no width: 2.4 m, an assumption): a paler ribbon
+         on the ground, none inside the race's barriers or under a building */
+      const pav = [0.63, 0.62, 0.59];
+      for (const fl of SD.walks || []) { const pts = flat2(fl);
+        for (let k = 0; k + 1 < pts.length; k++) {
+          const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, nx = -tz * 1.2, nz = tx * 1.2;
+          for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.2), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            if (nrDist(mx, mz) > 70 || inBld(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.7) continue;
+            const A = [x0 + nx, 0, z0 + nz], B2 = [x0 - nx, 0, z0 - nz], C = [x1 - nx, 0, z1 - nz], D = [x1 + nx, 0, z1 + nz];
+            for (const p of [A, B2, C, D]) p[1] = nrGround(p[0], p[2]) + 0.09;
+            gs.get(mx, mz).quadUp(A, B2, C, D, [pav, pav, pav, pav]); nWalk++; }
+        } }
+      gs.addTo(root, matV, false, true); out.walkQuads = nWalk;
     }
 
     if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
-    if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
+    const DAN = [];   // the race day's footprints (tents, vans, closures): [x, z, r]; the trees' crowns keep off them, below
+    if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush: (x, z, r) => { DAN.push([x, z, r]); exclPush(x, z, r); }, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
 
     /* ---- the lamps along the road: slim grey posts with an arm over the verge (OSM has none here); on the left in the park, both sides in
        the town ---- */
@@ -488,30 +561,43 @@
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
     const noTree = (x, z) => excluded(x, z) || inBld(x, z) || inMark(x, z);
+    // no tree on another street's asphalt (a side road's strip, and the OSM streets drawn as ribbons above: half the width + 0.8 m, where the ribbon is drawn), and by the
+    // road no crown over a race-day tent or van (danFit: the crown radius that stays off them)
+    const STR = []; for (const [hw, , wd, brg, fl] of SD.roads) { if (brg || /foot|path|cycle|steps|pedestrian|track|corridor/.test(hw)) continue; const W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2; for (let k = 0; k + 3 < fl.length; k += 2) STR.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], W]); }
+    const onStreet = (x, z) => { if (naCesti(x, z, 0.8)) return true; for (const [ax, az, bx, bz, W] of STR) { const m = W + 0.8; if (x < Math.min(ax, bx) - m || x > Math.max(ax, bx) + m || z < Math.min(az, bz) - m || z > Math.max(az, bz) + m) continue;
+      const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
+      const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
+    const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
     {   // the cherries along the road, behind the barriers, both sides: every ~9 m, a gap now and then
       for (let s = 6; s < L - 6; s += 9) for (const side of [-1, 1]) {
         if (crH(s, side, 31) < 0.3 || nearCross(s, 7)) continue;
         const i = T.idx(s), o = side * (bar(i, side) + 2.0 + crH(s, side, 32) * 1.6), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-        if (noTree(x, z) || nrLC(x, z) === 3 && crH(s, side, 33) < 0.5 || Math.abs(nrGround(x, z) - T.hy[i]) > 4) continue;
-        const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2; plant(2, x, z, hgt, hgt * 1.0, [cv, cv, cv * 0.95]);
+        if (noTree(x, z) || nrLC(x, z) === 3 && crH(s, side, 33) < 0.5 || Math.abs(nrGround(x, z) - T.hy[i]) > 4 || onStreet(x, z)) continue;
+        // (the crown as the wood's by the barrier: no wider than 3 m + 1.4 m per metre from it, and off the race day's tents)
+        const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2, rr = danFit(x, z, Math.min(hgt, 3 + (Math.abs(o) - bar(i, side)) * 1.4) * CRW[2]); if (rr < 1.2) continue;
+        plant(2, x, z, hgt, rr / CRW[2], [cv, cv, cv * 0.95]);
       }
     }
-    {
-      const Lt = NRC * NRT, seen = new Set();
+    {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
+      const Lt = NRC * NRT, seen = new Set(), CH = SD.chm, chb = CH ? atob(CH.b64) : '';
+      const canopy = (x, z) => { const i = Math.floor((x - CH.x0) / CH.cell), j = Math.floor((z - CH.z0) / CH.cell); return i < 0 || j < 0 || i >= CH.nx || j >= CH.nz ? 0 : chb.charCodeAt(j * CH.nx + i); };
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za + 2; zz < za + Lt; zz += 4) for (let xx = xa + 2; xx < xa + Lt; xx += 4) {
           const rd = nrDist(xx, zz); if (rd > 250) continue;
           const far = rd > 70, h1 = crH(xx, zz, 81), cl = nrLC(xx, zz);
-          const p = cl === 1 ? (far ? 0.36 : 0.62) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
+          const cb = cl === 1 ? canopy(xx, zz) : 0, cov = (cb & 7) / 7, ch = cb >> 3;
+          const p = cl === 1 ? (far ? 0.36 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           if (h1 >= p) continue;
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
-          if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; }
-          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z)) continue; seen.add(k);
-          const pine = cl === 1 ? crH(xx, zz, 84) < 0.55 : crH(xx, zz, 84) < 0.25, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
-          if (pine) { const hgt = 13 + hq * 8; plant(far ? 3 : 0, x, z, hgt, hgt * (far ? 1.0 : 0.9), c); }
-          else { const hgt = (11 + hq * 7) * (far ? 1.08 : 1); plant(far ? 4 : 1, x, z, hgt, hgt * (0.86 + crH(xx, zz, 87) * 0.2), c); }
+          let capH = 99, capW = 99;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
+          if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; } }
+          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
+          const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
+          if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
+          if (pine) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(far ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (far ? 1.0 : 0.9)), c); }
+          else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(far ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2)), c); }
         }
       }
     }
@@ -530,7 +616,8 @@
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
         else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.2, 0.08, ang, [0.3, 0.32, 0.33], null, true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, 1.6, 0.6, ang, vary(STONED, R, 0.05), STONE, true);
+        else { const col = vary(STONED, R, 0.05), n = Math.max(1, Math.round(len / 3)), tall = SD.walls.some(w => w[0] === 0 && w[2] >= 8 && lineDist(flat2(w[1]), mx, mz) < 4); if (tall) continue;   // (the high face and its parapet: with the city wall above)
+          for (let j = 0; j < n; j++) { const t = (j + 0.5) / n - 0.5, px = mx + ux * len * t, pz = mz + uz * len * t; box(scen.get(px, pz), px, nrGround(px, pz) - 0.6, pz, len / n + 0.2, 1.8, 0.6, ang, col, STONE, true); } }   // (in short pieces, each on its own ground)
       }
     }
 
@@ -609,7 +696,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), wallHigh: Math.round(nWallHi), shelters: nShelter, walks: out.walkQuads, lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
