@@ -1,7 +1,7 @@
 {
  "sim": {
   "tapini/race/cs": {
-   "digest": "c5eaaf90156d0cc89543a114",
+   "digest": "54a345694722900c34fe31b0",
    "lead": 1048.3,
    "car0": [
     154.93,
@@ -15,7 +15,7 @@
    }
   },
   "tapini/demo/cs": {
-   "digest": "f93c34c6fc70dca372744a5b",
+   "digest": "7d2e78ed1bf6cec1b80fda69",
    "lead": 750.4,
    "car0": [
     142.01,
@@ -23,13 +23,13 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 7,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tapini/upg/cs": {
-   "digest": "afc42a3f17c4e4fdf871d121",
+   "digest": "524410897f047e02424510f3",
    "lead": 1047.1,
    "car0": [
     155.74,
@@ -43,7 +43,7 @@
    }
   },
   "tapini/crash/cs": {
-   "digest": "667572963a189dae79e2042f",
+   "digest": "a2881992e9cf1b1918d8b93c",
    "lead": 1048.3,
    "car0": [
     154.94,
@@ -57,7 +57,7 @@
    }
   },
   "tapini/formula/cs": {
-   "digest": "efcbb7fe3d711e33d6044898",
+   "digest": "309fc995b8627914d855f108",
    "lead": 1047.7,
    "car0": [
     155.83,
@@ -71,7 +71,7 @@
    }
   },
   "tapini/lm/cs": {
-   "digest": "7f574e123c87eddaf3d070b9",
+   "digest": "6ec95398ea22c066f19a2fb2",
    "lead": 1048.6,
    "car0": [
     155.17,
@@ -85,7 +85,7 @@
    }
   },
   "tapini/car/cs": {
-   "digest": "38114df1e87c086c120b1150",
+   "digest": "7e13ea306d9b042c6c88d9aa",
    "lead": 1048.6,
    "car0": [
     154.75,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6770e3b6367b1eb97b24472c"
+   "digest": "1c18ae8a372ad86b0ed7fc68"
   },
   "tapini/cs/rain": {
    "finished": 1,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "42c1a7132d230ab6e0dca9b9"
+   "digest": "7602f49dff3be7b304d006e8"
   },
   "tapini/cs/formula": {
    "finished": 1,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f91aad05a600fda2484cabdf"
+   "digest": "62af99997c240ddb0f7c1eff"
   },
   "tapini/cs/lm": {
    "finished": 1,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "012122e5faef05c430df927e"
+   "digest": "a77a193b0db7d505e6c8e20e"
   },
   "tapini/cs/car": {
    "finished": 1,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3b9d5865cd4a99c9fb6982aa"
+   "digest": "d78d065cb6f9375a0041c58a"
   }
  },
  "world": {
