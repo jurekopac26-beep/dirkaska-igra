@@ -26,7 +26,7 @@ too little is left: the decision e-stranske-sirina 5, 24. 11. 2026). A junction 
 hillside) is left out by hand, per track (PROGE, izpusti: hand).
 
 Rows: stranske [m after the start line, side (1 right, -1 left), class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or
-a main road), width (m), one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, ...]]; svetilke [x, z];
+a main road), width (m), one-way, end (0 fades into the terrain, 1 joins another of these roads, 2 sinks into a cross slope), [x, z, ...]]; svetilke [x, z];
 postaje [m after the start line, side, distance from the centre line, shelter].
 
 Data: (c) OpenStreetMap contributors, ODbL 1.0. Names are never read (osm.parse drops them). Needs numpy and scipy."""
@@ -69,8 +69,11 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Furka: a farm track that runs along the road just inside the barrier's line (4346 m, left); Gudauri: a drive that runs 20 m along
          # the road inside it (849 m, right) and a street that meets the road at a shallow angle (3660 m, left): their edges cross the
          # barrier's line more than 22 m on; at 30 m (24. 11. 2026) Furka's is still not drawn, and without the entries the exporter now
-         # drops Gudauri's two by itself (the entries stay)
-         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1)]),
+         # drops Gudauri's two by itself (the entries stay); Gudauri's way at 3994 m, left, never meets the road; its drive at 884 m,
+         # right, would run into the house at 844 m (moved off the game's wider road), and the street at 3493 m, right, runs along a slope
+         # that tilts more and more: from ~30 m on the strip, level across, would stand 1.5-4 m over it and end in a wall, so it stops at
+         # 44 m and sinks into the ground there (potoni: end 2)
+         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)]),
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
@@ -486,8 +489,9 @@ def main():
                 if on_roadside(RST, Wk[:cut]): drop('roadside'); continue                # the track's roadside (obcestje) draws it already
                 kr = [m1 for m, sd, m1 in cfg.get('krajsaj', []) if sd == (1 if o > 0 else -1) and abs(sa - m) < 4]
                 if kr: cut = min(cut, kr[0] + 1)                                          # cut short by hand (PROGE)
+                sk = any(sd == (1 if o > 0 else -1) and abs(sa - m) < 4 for m, sd in cfg.get('potoni', []))   # its end sinks into a cross slope (PROGE)
                 tk = Tn[k0]; q = Wk[min(cut - 1, 12)] - Wk[0]; sn = abs(float(tk[0] * q[1] - tk[1] * q[0])) / max(1e-9, float(np.hypot(q[0], q[1])))
-                cand.append(dict(s=s0, sa=sa, side=1 if o > 0 else -1, cls=cls, razred=0 if tg.get('surface') in UNPAVED else cls, w=w, ow=int(ow), P=P, W=Wk, dolg=dolg, N=N_, hw0=hw0, cut=cut, end=0, hs=hs, mouth=w / max(0.45, sn),
+                cand.append(dict(s=s0, sa=sa, side=1 if o > 0 else -1, cls=cls, razred=0 if tg.get('surface') in UNPAVED else cls, w=w, ow=int(ow), P=P, W=Wk, dolg=dolg, N=N_, hw0=hw0, cut=cut, end=2 if sk else 0, hs=hs, mouth=w / max(0.45, sn),
                                  tags=' '.join('%s=%s' % (a, tg[a]) for a in ('highway', 'service', 'access', 'surface') if a in tg)))
     # the higher class first, then the longer road: two mouths on the same side that would run into each other leave one; a road that runs
     # into another of these roads ends there (end 1), and so does the other one where it is met at its tip
@@ -517,7 +521,7 @@ def main():
         if e['dolg']:
             sd, _, back, off = e['dolg']; j = int(round((e['s'] - back) / st)); keep = [D[j] - Nr[j] * sd * off] + keep[1:]; e['sa'] -= back
         rows.append([int(round(e['sa'])), e['side'], e['razred'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]])
-        print('  %6d m  %s  class %d  %.1f m  %2d m%s  %s' % (e['sa'], 'right' if e['side'] > 0 else 'left ', e['razred'], e['w'], e['cut'] - 1, (' joins' if e['end'] else '') + (' at a house' if e['hs'] else ''), e['tags']))
+        print('  %6d m  %s  class %d  %.1f m  %2d m%s  %s' % (e['sa'], 'right' if e['side'] > 0 else 'left ', e['razred'], e['w'], e['cut'] - 1, (' joins' if e['end'] == 1 else ' sinks' if e['end'] else '') + (' at a house' if e['hs'] else ''), e['tags']))
     # street lamps and bus stops within 30 m of the centre line, each laid on the game's line as the junctions are
     lamps, stops = [], []
     for i, tg in tagged.items():

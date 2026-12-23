@@ -401,6 +401,17 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `pikesg-dan-dirke`
+
+Kamera za avtom, Pikes Peak na makadamu (#1849, `docs/proge/pikesg.md`, »Dan dirke«): dan dirke iz let makadama ob cesti, preprostejši od asfaltnega (#1702): prenosna stranišča, enobarvni šotori, stožci, redarji in lesene pregrade. Brez novih klicev risanja, nič ne trči. Slike (ista štiri mesta): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`. Kaj naj bo?
+
+1. **C: start, cilj, pet mest za gledalce in lesene pregrade (priporočeno).**
+2. B: start, cilj in mesta za gledalce, brez pregrad.
+3. A: samo start in cilj.
+4. Ne, odstrani.
+
+**Odločeno 22. 12. (stran Odločitve): C**, v kodi že privzeto.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
