@@ -34,9 +34,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.09, 0.2], a: [70, 125] }, dim_gum: { w: 0.37 },
       krilo: { x: -2.17, w: 0.36, s: 0.65, part: 'wing', top: [[-2.3, 0.47, 0.845, 0.03], [-1.96, 0.47, 0.805, 0.03]] },   // (the upper element, in the stock flap's place: on the main plane, between the endplates)
       aero: { xf: 2.565, xr: -2.05, w: 0.88, yf: 0.09, yr: 0.33, sill: [-1.0, 1.0], ws: 0.71, ys: 0.035, canY: 0.06, partF: 'nose', partR: 'body' },   // (on the front wing's edge, along the floor's edges, at the diffuser)
-      zadnje_luci: { x: -2.07, zc: 0.05, yc: 0.26, w: 0.07, h: 0.09 },   // (a pair in the rain light's place, on a carrier under the diffuser's edge)
+      zadnje_luci: { x: -2.078, zc: 0.05, yc: 0.25, w: 0.16, h: 0.27, s: 0.5 },   // (a pair in the rain light's place, on a carrier under the diffuser's edge)
       auspuh: { x: -2.0, y: 0.43, z: 0.2, r: 0.035, len: 0.18, part: 'body', drum: 0.38, drumX: -1.7, pipe: 0.36, pipeX: -1.4, mid: 0.225 },   // (the tips out over the diffuser beside the pylons, above the beam wing)
-      vlecne_kljuke: { f: [2.502, 0.155, 0], r: [-1.802, 0.292, 0], partF: 'nose', partR: 'cover', behindLip: true },   // (on the nose's tip, on the tail's end)
+      vlecne_kljuke: { f: [2.502, 0.155, 0], r: [-1.802, 0.27, 0], partF: 'nose', partR: 'cover', behindLip: true },   // (on the nose's tip, on the tail's end)
       antena: { x: -1.2, z: 0, fin: [-1.45, 0], front: [-0.75, 0], part: 'cover' },   // (along the engine cover's crest)
       ogledala: { x: 0.18, y: 0.66, z: 0.43, w: 0.05, h: 0.045, d: 0.11, z0: 0.26 },
       zamasek: { x: -0.8, y: 0.55, z: 0.18, r: 0.04, part: 'cover' },   // (the filler on the cover's right flank)
