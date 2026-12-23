@@ -1,11 +1,11 @@
 {
  "sim": {
   "kagerod/race/cs": {
-   "digest": "7d4f97fcb9b61f999ac22f8a",
-   "lead": 1895.7,
+   "digest": "8186a10f8ddb3bdac55ba7e7",
+   "lead": 1890.4,
    "car0": [
-    212.29,
-    91.82
+    244.48,
+    80.16
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "kagerod/demo/cs": {
-   "digest": "c257c2fd541161ca068acf91",
+   "digest": "e9ab97b806b91a0d4e53acb0",
    "lead": 2047.7,
    "car0": [
     11.16,
@@ -23,17 +23,17 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 1,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kagerod/upg/cs": {
-   "digest": "6b850e369bb5f0cf592ff745",
+   "digest": "e8cf166ed82c67108880d78f",
    "lead": 2030,
    "car0": [
-    90.69,
-    53.86
+    77.31,
+    45.58
    ],
    "cover": {
     "dmg": 0,
@@ -43,25 +43,25 @@
    }
   },
   "kagerod/crash/cs": {
-   "digest": "4b96c149059e4a19e3615c11",
+   "digest": "03a32deecc3fa95ea7c13ea3",
    "lead": 2972.7,
    "car0": [
-    -74.94,
-    -66.73
+    -7.17,
+    -26.83
    ],
    "cover": {
-    "dmg": 0.53,
+    "dmg": 0.64,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "kagerod/formula/cs": {
-   "digest": "b9d9bd0358f87d37ebb8fe67",
+   "digest": "ebf594820d7332089b9d5235",
    "lead": 3674.3,
    "car0": [
-    -142.79,
-    -228.83
+    -270.07,
+    -253.7
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "kagerod/lm/cs": {
-   "digest": "26fb81e6a8f75718ce23c623",
+   "digest": "14ac474d4c02dd4b572fda0d",
    "lead": 3633.6,
    "car0": [
-    -290.5,
-    -246.4
+    -188.22,
+    -253.82
    ],
    "cover": {
     "dmg": 1,
@@ -85,7 +85,7 @@
    }
   },
   "kagerod/car/cs": {
-   "digest": "bb01a2edc2dc6cb9f649c79f",
+   "digest": "78de267606f013dac624e049",
    "lead": 3288.8,
    "car0": [
     -177.45,
@@ -103,52 +103,52 @@
   "kagerod/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 123.16,
+   "winner": 122.86,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8d866c385ba3400504d0c65e"
+   "digest": "67c58e3dc1c1b19e69300f15"
   },
   "kagerod/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 147.66,
+   "winner": 147.69,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d6825a9806e16871bead8f2b"
+   "digest": "1d19b4b031e5ec64d79da197"
   },
   "kagerod/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 108.9,
+   "winner": 109.05,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "96e9727bfda9268acdb553d7"
+   "digest": "155c0216eec42d76b3f00ecd"
   },
   "kagerod/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 111.06,
+   "winner": 109.78,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bb692fb3173296dcd6dee664"
+   "digest": "12a08ce73ff3ea7037962138"
   },
   "kagerod/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 124.76,
+   "winner": 124.54,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7293daea7a429e7e5d384b2e"
+   "digest": "7020adab08303f683a852290"
   }
  },
  "world": {

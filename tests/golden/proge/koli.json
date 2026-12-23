@@ -66,7 +66,7 @@
    "cover": {
     "dmg": 1,
     "loose": 4,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   },
@@ -105,7 +105,7 @@
    "cars": 13,
    "winner": 94.14,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
    "digest": "60ced90482c1115db834efd4"
