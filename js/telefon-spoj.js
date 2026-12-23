@@ -13,7 +13,10 @@
   // into pieces: one mesh over the whole cell put parts out of view on screen, katu 1070k vertices; measured 6000/8000/12000/16000:
   // docs/telefon-manj-klicev.md), meshes in a piece at least
   const CELL = 600, MAXV = 8000, MIN = 2;
-  const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: MAXV, min: 0 }, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
+  // a smaller cell where the road winds back beside itself: a piece of 600 m held parts out of view there and went over the vertices' limit
+  // (caracoles 644k of 633k, rastro 886k of 879k; at 200 m 570k and 827k, with no more calls: docs/telefon-manj-klicev.md)
+  const BY = { caracoles: { cell: 200 }, rastro: { cell: 200 } };
+  const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: MAXV, min: 0 }, BY, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
   const _v = new THREE.Vector3(), _n = new THREE.Matrix3(), _c = new THREE.Vector3();
 
   // the attributes' layout of a geometry (a joined group must agree on it), or null when it is not a plain one
@@ -30,7 +33,7 @@
     return k.join(',') + (g.index ? '|i' : '');
   }
   // a mesh that may be joined (and the key of its group, or null)
-  function keyOf(m, skip) {
+  function keyOf(m, skip, C) {
     if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || skip.has(m) || !m.visible || m.matrixAutoUpdate) return null;
     const t = m.material;
     if (!t || Array.isArray(t) || t.transparent || t.wireframe || t.morphTargets || t.skinning || t.displacementMap) return null;
@@ -40,7 +43,7 @@
     const s = sig(m.geometry); if (!s) return null;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
     _c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix);
-    const C = S.cfg.cell, cell = Math.floor(_c.x / C) + ',' + Math.floor(_c.z / C);
+    const cell = Math.floor(_c.x / C) + ',' + Math.floor(_c.z / C);
     return [t.uuid, s, m.castShadow ? 1 : 0, m.receiveShadow ? 1 : 0, m.renderOrder, m.frustumCulled ? 1 : 0, m.layers.mask, m.name, cell].join('|');
   }
   const ID = new THREE.Matrix4();
@@ -102,11 +105,12 @@
   }
 
   function spoji(w, scene, track) {
+    const cfg = Object.assign({}, S.cfg, S.BY[track && track.def && track.def.id]);
     const skip = new Set(); if (w.cull) for (const c of w.cull) if (c && c.m) skip.add(c.m);
     for (const k in w) { const v = w[k]; if (k !== 'root' && v && v.isObject3D) skip.add(v); }   // (a mesh the world hands out by name: its own)
     const parents = new Map();   // parent -> key -> meshes
     w.root.traverse((m) => {
-      if (!m.parent) return; const k = keyOf(m, skip); if (!k) return;
+      if (!m.parent) return; const k = keyOf(m, skip, cfg.cell); if (!k) return;
       let P = parents.get(m.parent); if (!P) parents.set(m.parent, P = new Map());
       let L = P.get(k); if (!L) P.set(k, L = []); L.push(m);
     });
@@ -117,7 +121,7 @@
       let cur = [], nv = 0;
       for (const m of order(ms0, track)) {
         const c = m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count;
-        if (cur.length && nv + c > S.cfg.maxV) { pieces.push([p, cur]); cur = []; nv = 0; }
+        if (cur.length && nv + c > cfg.maxV) { pieces.push([p, cur]); cur = []; nv = 0; }
         cur.push(m); nv += c;
       }
       if (cur.length) pieces.push([p, cur]);
@@ -132,7 +136,7 @@
       p.children.splice(Math.min(at, p.children.length), 0, M); M.parent = p;
       for (const m of ms) trap(m, J);
       S.js.push(J);
-      if (World.perfMesta && World.perfMesta.markOne && World.perfMesta.markOne(M, scene, S.cfg.min)) cut++;
+      if (World.perfMesta && World.perfMesta.markOne && World.perfMesta.markOne(M, scene, cfg.min)) cut++;
       groups++; from += ms.length;
     }
     return { groups, from, cut };

@@ -158,3 +158,9 @@ MajorGC 110–177 ms iz #1425 je artefakt orodja `telefon-zatikanje.mjs` (lastna
 
 - Livorno in nring sta nespremenjena; razlike so šum stroja (tudi pri časih do prve sličice drugih prog).
 - Ostanek nad ~2 s je samo še ob `goreRob` (livorno, nring) in `hakoneRob` (hakone). Oba sta v `js/world-chase-bt*.js`, ki jih ta naloga ne sme spreminjati.
+
+### Popravek (23. 12. 2026): nova izbira med nalaganjem
+
+- Ker se svet gradi po korakih, je lahko sredi gradnje prišel nov klic `ensureTrack`: druga proga je pomešala svetova, ista proga je takoj javila »pripravljeno«.
+- Zdaj velja samo zadnja izbira: začeta gradnja se konča (nikoli se ne prekine), nato pride na vrsto zadnja izbira. Prejšnja izbira ne začne dirke. Isto velja med nalaganjem podatkov proge in prometa. Po neuspeli gradnji se svet zgradi znova.
+- Test: `tests/browser/nalaganje-vmes.test.mjs`.

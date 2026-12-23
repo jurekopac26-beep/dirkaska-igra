@@ -1980,15 +1980,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
+  // asked again before the last request was done (a tap during loading, a friend's next race): only the newest one counts, an older one's cb0
+  // is never called. The build itself is never broken off (its world is half in the scene, World's state is one for all): the newest request
+  // waits for its end (ldNext) and is asked again then: the same track is ready only now, another one is built after it (tests/browser/nalaganje-vmes)
+  let ldReq = 0, ldNext = null, ldBad = false;   // (the newest request's number; the one waiting for the build; the last build failed: its world is not whole)
   function ensureTrack(id, cb0) {
-    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
-    if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
+    const no = ++ldReq;
+    if (ldBusy) { ldNext = [id, cb0]; return; }
+    const cb = () => { ldWait = true; prometThen(track.def, () => { if (no !== ldReq) return; ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+    if (track && track.def.id === id && !Render.worldStale && !ldBad) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('ld-msg').textContent = msg;
     $('loading').classList.remove('off');
     if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
-      NaloziPodatke.nalozi(id).then(() => ensureTrack(id, cb), () => { $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
+      NaloziPodatke.nalozi(id).then(() => { if (no === ldReq) ensureTrack(id, cb0); }, () => { if (no !== ldReq) return; ldWait = false; $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
       return;
     }
     // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
@@ -2002,12 +2008,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
     ];
-    let k = 0; loadMs = 0; ldBusy = true;
+    let k = 0; loadMs = 0; ldBusy = true; ldBad = false;
+    const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1]); return !!q; };   // (the newest request, asked during this build)
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (as nvStart: a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
       ldBusy = false;
-      cb();   // (the loading screen off once the traffic vehicles are in too)
+      if (!again()) cb();   // (the loading screen off once the traffic vehicles are in too)
     };
     setTimeout(next, 40);
   }

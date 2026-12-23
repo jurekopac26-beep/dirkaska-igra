@@ -68,3 +68,13 @@ brez vidne spremembe slike.
 
 - Avti so na gostih progah ~55 % klicev (rbring 124 od ~228): tekmeci bližnje ravni
   (karoserija, rep, leče, nalepka) v manj meshov, po #1319 (`cbSync`), da ne podvajamo.
+
+## Popravek (23. 12.): caracoles in rastro s kvadratom 200 m
+
+- Serpentine se vračajo ob sebi, zato je kos čez 600 m držal dele zunaj pogleda: caracoles 644 k (meja 633 k), rastro 886 k (meja 879 k).
+- Samo ti dve progi imata zdaj kvadrat 200 m (`BY` v `js/telefon-spoj.js`), druge ostanejo pri 600 m. Klici / oglišča k, povprečje (največ):
+
+| proga | brez združevanja | 600 m | 200 m |
+|---|---|---|---|
+| caracoles | 180 (230) / 381 (557) | 162 (195) / 461 (644) | 160 (198) / 398 (570) |
+| rastro | 215 (269) / 647 (781) | 200 (247) / 724 (886) | 197 (244) / 674 (827) |
