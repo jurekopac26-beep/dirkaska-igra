@@ -35,7 +35,7 @@ Samo videz, vse lege iz OSM (ODbL); črta ograj, trki in vožnja so enaki.
 
 ## Table razdalj ob asfaltnih conah (23. 12. 2026)
 
-Tabli 300 m (1.782 m) in 100 m (2.452 m) stojita tik ob stezi, 1,9 in 3,4 m od asfalta, in ne pri ograji (O-23-15); avto ju lahko zbije.
+Tabli 300 m (1.782 m) in 100 m (2.452 m) stojita tik ob stezi, 1,9 in 3,4 m od asfalta, in ne pri ograji (O-23-17); avto ju lahko zbije.
 
 ## Popis po 200 m in popravki (23. 12. 2026, B316)
 

@@ -66,7 +66,7 @@ Popis na #1627; samo videz (`js/world-quezaltepeque.js`).
 
 ## Tabla razdalje ob asfaltni coni (23. 12. 2026)
 
-Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-15); avto jo lahko zbije.
+Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17); avto jo lahko zbije.
 
 ## Asfaltna izletna cona brez zaplat trave (23. 12. 2026)
 

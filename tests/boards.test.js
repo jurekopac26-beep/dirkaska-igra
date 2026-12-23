@@ -78,7 +78,7 @@ for (const def of C.TRACKS.filter(circuit)) {
   if (LOOSE.has(id)) check(`${id}: every board inside the barriers (a car can knock it over)`, B.every(b => b.kind === 0 && inside(T, b)), `${B.filter(b => b.pw < 2).length} of ${B.length} the smaller plate`);
   let on = 0, out = 0, no = 0; for (let s = 0; s < L; s += 40) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); if (!b) no++; else if (b.kind === 0 && inside(T, b) && Math.min(back(b.s, s), back(s, b.s)) <= 8.01) on++; else out++; }
   check(`${id}: ${LOOSE.has(id) ? "a builder's own board between the kerb and the barrier, or none" : "no board of its builder's moved onto the verge"}`, !out && (LOOSE.has(id) ? on > 0 : !on), `${on} on the verge, ${no} none`);
-  // (O-23-15: beside a paved run-off as elsewhere, close to the road: its inner edge 1.8-3.5 m from the asphalt, not out by the barrier)
+  // (O-23-17: beside a paved run-off as elsewhere, close to the road: its inner edge 1.8-3.5 m from the asphalt, not out by the barrier)
   if (LOOSE.has(id) && def.runoffTarmac) {
     const far = []; let m = 0;
     for (let s = 0; s < L; s += 10) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); if (!b || !(side > 0 ? T.gravR : T.gravL)[b.i]) continue; const e = Math.abs(b.lat) - b.pw / 2 - T.wAt(b.i); if (barAt(T, b.i, side) - edgeAt(T, b.i, side) < 4.2) continue; m++; if (e < 1.8 || e > 3.5) far.push(`${Math.round(dOf(b.s))} m: ${e.toFixed(1)} m`); }
