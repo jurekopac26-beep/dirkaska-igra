@@ -46,7 +46,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.905, xr: -1.905, w: 0.76, yf: 0.27, yr: 0.27, sill: [-0.936, 0.78], ws: 0.79, ys: 0.24, lipF: [1.79, 0.205, 0.16, 0.065, 1.42], exh: [-0.45, 0.032] },
       hauba: { x0: 0.56, x1: 1.78, w: 0.62 },
       maska: { x: 1.87, y0: 0.63, lean: 0, yc: 0.63, w: 0.62, h: 0.2 },
-      zmigavci: { front: { x: 1.908, y: 0.36, z: 0.68, w: 0.16, h: 0.06, part: 'bumperF' }, side: { x: 0.64, y: 0.66, z: 0.8, host: 'body' },
+      zmigavci: { front: { x: 1.908, y: 0.36, z: 0.68, w: 0.16, h: 0.06, part: 'bumperF' }, side: { x: 0.64, y: 0.66, z: 0.8, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.905, y: 0.34, z: 0.69, part: 'bumperR' }, mirror: { x: 0.4355, y: 0.925, z: 0.88, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.905, 0.375, 0.45], nose: [1.87, 0.63], intake: [1.862, 0.63, 0.85, 0.2], roof: [-0.17, 0.55], pod: [1.885, 0.3, 0.52, 0.62], foot: 0.45, part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room in their black surrounds, the band across the tailgate between them; the exhaust under the
@@ -143,10 +143,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.86, 0.27, 0, 0.09, 0.18, 1.58, 0, B); K.rect(1.908, 0.405, 0, 1.58, 0.025, R);
           for (const sd of [-1, 1]) { const z = sd * 0.79, f = sd < 0 ? '-z' : 'z';
             K.box(1.72, 0.28, z, 0.22, 0.17, 0.05, 0, B); K.rect(1.72, 0.405, z + sd * 0.028, 0.22, 0.025, R, { dir: f }); }
-          K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(1.908, 0.36, sd * 0.68, 0.16, 0.06, K.rgb(0xff9a1e)); });   // (the garage's: mounts.zmigavci)
           K.deli('aero', () => K.box(1.79, 0.205, 0, 0.16, 0.065, 1.42, 0, B));   // (the chin spoiler, up to the bumper's foot; the garage's kit in its place: mounts.aero)
           K.rect(1.912, 0.355, 0, 0.5, 0.11, [0.93, 0.93, 0.9]);   // (the plate: over the red line)
         }, { hinge: [[1.86, 0.3, -0.7], [1.86, 0.3, 0.7]] });
+        // (the indicators in the bumper's ends; the garage's: mounts.zmigavci, its repeaters on the fenders: not inside the bumper's K.part, they would leave with it)
+        K.deli('zmigavci', () => K.part('bumperF', () => { for (const sd of [-1, 1]) K.rect(1.908, 0.36, sd * 0.68, 0.16, 0.06, K.rgb(0xff9a1e)); }));
         K.part('bumperR', () => {
           K.box(-1.86, 0.27, 0, 0.09, 0.18, 1.58, 0, B); K.rect(-1.908, 0.405, 0, 1.58, 0.025, R, { dir: '-x' });
           for (const sd of [-1, 1]) { const z = sd * 0.79; K.box(-1.73, 0.28, z, 0.2, 0.17, 0.05, 0, B); K.rect(-1.73, 0.405, z + sd * 0.028, 0.2, 0.025, R, { dir: sd < 0 ? '-z' : 'z' }); }
