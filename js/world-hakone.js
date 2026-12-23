@@ -175,7 +175,10 @@
     for (let k = 0; k < L.length; k++) { const s = L[k], ex = s[3] - s[0], ez = s[4] - s[1], l2 = ex * ex + ez * ez, t = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (l2 || 1), 0, 1), px = s[0] + ex * t - x, pz = s[1] + ez * t - z, d = px * px + pz * pz;
       if (d < best) { best = d; y = s[2] + (s[5] - s[2]) * t; } }
     const d = Math.sqrt(best); if (d > 10.6) return h;
-    return lerp(y - 0.32, h, sstep(2.6, 10.6, d) * sstep(1.2, 4, dd));
+    // (nothing at the barrier: the bed's height there would lift the road's verge into teeth, ~490-510 m; with room up to the track the rise starts
+    // farther out, so that the ground's 5 m cells do not carry it in over the barrier)
+    const e = clamp(dd + d - 0.6, 4, 8.5);
+    return lerp(h, y - 0.32, (1 - sstep(2.6, 10.6, d)) * sstep(Math.max(1.2, e - 3), e, dd));
   }
 
   /* ---- the unit plants (height 1; the instances scale and tint them): 0 Japanese cedar (sugi: a straight trunk, a tall narrow crown in drooping
