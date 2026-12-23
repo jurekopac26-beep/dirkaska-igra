@@ -4643,7 +4643,7 @@ const Garage3D = (function () {
   const THB = { at: -1, n: 0 };   // (the frame a car's picture was last drawn in; the frames drawn)
   // (the parts the car shows: js/deli.js, those its vehicle has a place for)
   const stripeK = (spec) => spec.stripe == null || spec.stripe === true ? true : spec.stripe;   // (the stripes: auto, off, or their own colour, hex)
-  const deliKey = (spec) => typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) : '';
+  const deliKey = (spec) => typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + loftKey(spec) : '';
   const carKey = (spec) => { const u = spec.upg || {}, cd = spec.cond || {}; return (spec.wreck ? 'w' + JSON.stringify(spec.wreck).length + (spec.wreck.d || []).length + '|' : '') + spec.M.id + '|' + spec.color + '|' + stripeK(spec) + '|' + (u.motor | 0) + (u.gume | 0) + (u.zavore | 0) + (u.aero | 0) + '|' + deliKey(spec) + '|' + ['clean', 'body', 'engine'].map(k => Math.round((cd[k] == null ? 1 : cd[k]) * 10)).join(','); };
   function frontCars(specs) { const F = FRONT;
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
@@ -5401,6 +5401,7 @@ const Garage3D = (function () {
     // (the exact state at the finish (skoda.dirka) is laid by GarazaOsnova below: the wreck only without it (a thumbnail, an older save), never both)
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
+    loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck };
@@ -7311,6 +7312,120 @@ const Garage3D = (function () {
     for (const k in src.attributes) { const a = src.attributes[k], s = a.itemSize * 3, arr = new a.array.constructor(keep.length * s); keep.forEach((t, j) => arr.set(a.array.subarray(t * s, t * s + s), j * s)); geo.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
     return geo;
   }
+  // ================= THE OLD LOFT BODIES' BONNET (garaza/strela-samum, 23. 12.): STRELA EV and SAMUM 4x4 are section lofts without a kit
+  // (render.js evGeometry, truckGeometry), so the shop's bonnet (docs/deli.md, hauba 1 .. 16) had nothing to stand on. In the garage only
+  // (the race's body, the physics and the prices as they were): the option built by the parts' own builder (js/deli/spredaj.js hauba) over
+  // the loft's top from its sections' rows, one mesh in the body's material; the stock vents under it taken off this car's own copy of
+  // the body. A car in LOFT_HOOD with `open` has a bonnet on a hinge as the kits' (bonnet()): the top's own triangles turn, the option on
+  // them, a dark tub under it. Each car its own entry below.
+  const LOFT_HOOD = {};
+  // STRELA EV (id ev): the top's rows [x, wt, yt, cr] from the windscreen's foot to the nose (render.js BODIES.ev); its start number lies
+  // on the bonnet (num, only when shown); the stock vents (vents [xa, xb, |z|a, |z|b]); open: the bay's floor, its half width (inside the wheels)
+  LOFT_HOOD.ev = { m: { x0: 1.14, x1: 2.22, w: 0.62, top: [[1.10, 0.88, 0.77, 0.03], [1.78, 0.88, 0.715, 0.03], [2.31, 0.80, 0.55, 0.01]], knees: [1.78], rel: true, slen: 0.36, lift: 0.002 },
+    num: [1.09, 1.75, 0.33, 0.3], vents: [1.86, 2.18, 0.12, 0.5], open: { yb: 0.4, z: 0.66 } };
+  // SAMUM 4x4 (id truck): the tall bonnet's rows (render.js BODIES.truck), its stock vents; open: the bay's floor (over the axle), its half width
+  LOFT_HOOD.truck = { m: { x0: 1.07, x1: 2.5, w: 0.7, top: [[1.02, 0.95, 1.30, 0.03], [2.06, 0.95, 1.20, 0.03], [2.60, 0.89, 1.08, 0.02]], knees: [2.06], rel: true, slen: 0.4, lift: 0.002 }, vents: [1.15, 1.6, 0.15, 0.55], open: { yb: 0.82, z: 0.72 } };
+  const loftDef = (M) => M && !M.kit && LOFT_HOOD[M.id] && LOFT_HOOD[M.id].m.top.length ? LOFT_HOOD[M.id] : null;
+  const loftKey = (spec) => { const n = spec && spec.deli ? +spec.deli.hauba || 0 : 0; return n > 0 && loftDef(spec.M) ? '|lh' + n : ''; };
+  // (the top's height and half width at x, as the loft's and the builder's own)
+  function loftTop(R) { const at = (x) => { let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return (k) => a[k] + (b[k] - a[k]) * t; };
+    return { wt: (x) => at(x)(1), y: (x, z) => { const v = at(x); return v(2) + v(3) * clamp((v(1) - Math.abs(z)) / (v(1) * 0.62), 0, 1); } }; }
+  // (the few things the builder asks of a kit, into plain triangles: positions, flat normals, colours)
+  function loftKit(paint) {
+    const P = [], N = [], C = [];
+    const tri = (a, b, c, col, out) => { let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const l = Math.hypot(nx, ny, nz); if (!(l > 1e-12)) return; nx /= l; ny /= l; nz /= l;
+      if (out && nx * out[0] + ny * out[1] + nz * out[2] < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; }
+      for (const p of [a, b, c]) { P.push(p[0], p[1], p[2]); N.push(nx, ny, nz); C.push(col[0], col[1], col[2]); } };
+    const fan = (pts, col, out) => { for (let i = 1; i + 1 < pts.length; i++) tri(pts[0], pts[i], pts[i + 1], col, out); };
+    const mid = (pts) => { const m = [0, 0, 0]; for (const p of pts) for (let i = 0; i < 3; i++) m[i] += p[i] / pts.length; return m; };
+    const K = { hi: true, paint, chrome: [0.8, 0.81, 0.84], tri, fan,
+      face: (pts, col) => fan(pts, col, null),
+      skin: (rings, col, capA, capB) => { const c = mid(rings.map(mid)), n = rings[0].length, cl = (k, e) => typeof col === 'function' ? col(k, e) : col;
+        for (let k = 0; k + 1 < rings.length; k++) for (let e = 0; e < n; e++) { const a = rings[k][e], b = rings[k + 1][e], d = rings[k][(e + 1) % n], q = rings[k + 1][(e + 1) % n], m = mid([a, b, q, d]), out = [m[0] - c[0], m[1] - c[1], m[2] - c[2]];
+          tri(a, b, q, cl(k, e), out); tri(a, q, d, cl(k, e), out); }
+        for (const [R, cc] of [[rings[0], capA], [rings[rings.length - 1], capB]]) if (cc) { const m = mid(R); fan(R, cc, [m[0] - c[0], m[1] - c[1], m[2] - c[2]]); } },
+      grille: (x, y, z, w, h, o) => { o = o || {}; const fw = [1, 0, 0], q = (xx, y0, y1, ww, col) => fan([[xx, y0, z - ww / 2], [xx, y0, z + ww / 2], [xx, y1, z + ww / 2], [xx, y1, z - ww / 2]], col, fw);
+        q(x, y - h / 2, y + h / 2, w, o.col || [0.06, 0.06, 0.065]); const k = o.slats || 2; for (let i = 0; i < k; i++) { const yy = y - h / 2 + h * (i + 0.5) / k; q(x + 0.002, yy - h * 0.09, yy + h * 0.09, w * 0.94, o.slatCol || [0.09, 0.09, 0.1]); } },
+      bar: (a, b, r, col) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], s = Math.abs(d[1]) > Math.abs(d[2]) ? [0, 0, 1] : [0, 1, 0], e = [d[1] * s[2] - d[2] * s[1], d[2] * s[0] - d[0] * s[2], d[0] * s[1] - d[1] * s[0]], l = Math.hypot(e[0], e[1], e[2]) || 1;
+        const u = [e[0] / l * r, e[1] / l * r, e[2] / l * r], f = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], fl = Math.hypot(f[0], f[1], f[2]) || 1, w = [f[0] / fl * r, f[1] / fl * r, f[2] / fl * r];
+        const pt = (p, i) => { const su = i === 0 || i === 3 ? 1 : -1, sw = i < 2 ? 1 : -1; return [p[0] + u[0] * su + w[0] * sw, p[1] + u[1] * su + w[1] * sw, p[2] + u[2] * su + w[2] * sw]; };
+        for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, A = pt(a, i), B = pt(b, i), Cq = pt(b, j), D = pt(a, j), m = mid([A, B, Cq, D]), c0 = mid([a, b]); fan([A, B, Cq, D], col, [m[0] - c0[0], m[1] - c0[1], m[2] - c0[2]]); } },
+      geo: () => { if (!P.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); return g; } };
+    return K;
+  }
+  // (the loft's top over the bonnet: its triangles' first vertices (the body not indexed), the decals lying on it with them)
+  function loftLidTris(G, D) {
+    const pa = G.attributes.position.array, T = loftTop(D.m.top), R = D.m.top, xa = R[0][0] - 1e-3, xb = R[R.length - 1][0] + 1e-3, out = [];
+    const on = (i) => { const x = pa[i * 3], y = pa[i * 3 + 1], z = pa[i * 3 + 2]; return x >= xa && x <= xb && Math.abs(z) <= T.wt(x) + 2e-3 && y >= T.y(x, z) - 4e-3 && y <= T.y(x, z) + 0.03; };
+    for (let i = 0; i + 2 < pa.length / 3; i += 3) if (on(i) && on(i + 1) && on(i + 2)) out.push(i);
+    return out;
+  }
+  // (in makeCar, before the car's materials are made its own: the option's mesh; a car that opens: its own copy of the body, the lid's
+  // inside and the bay's tub)
+  function loftHoodFit(v, spec, wreck) {
+    const D = loftDef(spec.M), b = v.body, G0 = b && b.geometry; if (!D || wreck || !G0 || G0.index || !G0.attributes.normal || !G0.attributes.color || typeof DELI === 'undefined' || !DELI.build) return null;
+    const n = spec.deli ? Math.round(+spec.deli.hauba || 0) : 0, fit = n >= 1 && n <= 16; if (!fit && !D.open) return null;
+    const G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G;   // (this car's own: freed with it, Render.garageFree)
+    const pa = G.attributes.position.array, ca = G.attributes.color.array, T = loftTop(D.m.top), tris = loftLidTris(G, D);
+    // (the paint as the body has it there: the top's most common colour)
+    const cnt = new Map(); let paint = null, pn = 0;
+    for (const i of tris) { const k = Math.round(ca[i * 3] * 255) << 16 | Math.round(ca[i * 3 + 1] * 255) << 8 | Math.round(ca[i * 3 + 2] * 255), c = (cnt.get(k) || 0) + 1; cnt.set(k, c); if (c > pn) { pn = c; paint = [ca[i * 3], ca[i * 3 + 1], ca[i * 3 + 2]]; } }
+    if (!paint) { const c = spec.color | 0; paint = [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255]; }
+    const K = loftKit(paint), L = { D, G, tris, lid: null, tub: null };
+    if (fit) {
+      // (the stock vents: off, the option in their place)
+      const V = D.vents; if (V) for (const i of tris) { let ok = true; for (let j = i; j < i + 3; j++) { const x = pa[j * 3], z = Math.abs(pa[j * 3 + 2]); if (x < V[0] || x > V[1] || z < V[2] || z > V[3] || pa[j * 3 + 1] < T.y(x, pa[j * 3 + 2]) + 4e-3) ok = false; }
+        if (ok) for (let j = i + 1; j < i + 3; j++) { pa[j * 3] = pa[i * 3]; pa[j * 3 + 1] = pa[i * 3 + 1]; pa[j * 3 + 2] = pa[i * 3 + 2]; } }
+      const m = Object.assign({}, D.m); if (D.num && spec.num && v.dec && v.dec.visible !== false) m.num = D.num;
+      DELI.build(K, 'hauba', n, m, spec.M);
+    }
+    if (D.open) for (const i of tris) { const p = (j) => [pa[j * 3], pa[j * 3 + 1] - 0.006, pa[j * 3 + 2]]; if (pa[i * 3 + 1] > T.y(pa[i * 3], pa[i * 3 + 2]) + 4e-3) continue; K.tri(p(i), p(i + 2), p(i + 1), [0.05, 0.052, 0.058], [0, -1, 0]); }   // (the lid's inside)
+    const add = (g) => { const o = new THREE.Mesh(g, b.material); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.loft = true; b.parent.add(o); return o; };   // (a tap goes through to the body under it: the bonnet's)
+    const g = K.geo(); if (g) L.lid = add(g);
+    if (D.open) { const K2 = loftKit(paint), O = D.open, R = D.m.top, xa = R[0][0] + 0.02, xb = R[R.length - 1][0] - 0.07, xs = [xa, ...R.slice(1, -1).map(r => r[0]), xb], dk = [0.035, 0.036, 0.04], fl = [0.05, 0.052, 0.058];
+      const zt = (x) => Math.min(O.z + 0.03, T.wt(x) - 0.1), ys = (x) => T.y(x, T.wt(x)) - 0.03, up = [0, 1, 0];
+      for (let s = 0; s + 1 < xs.length; s++) { const x0 = xs[s], x1 = xs[s + 1];
+        K2.fan([[x0, O.yb, -zt(x0)], [x1, O.yb, -zt(x1)], [x1, O.yb, zt(x1)], [x0, O.yb, zt(x0)]], fl, up);
+        for (const sd of [-1, 1]) { K2.fan([[x0, O.yb, sd * zt(x0)], [x1, O.yb, sd * zt(x1)], [x1, ys(x1), sd * zt(x1)], [x0, ys(x0), sd * zt(x0)]], dk, [0, 0, -sd]);
+          K2.fan([[x0, ys(x0), sd * zt(x0)], [x1, ys(x1), sd * zt(x1)], [x1, ys(x1), sd * (T.wt(x1) + 0.01)], [x0, ys(x0), sd * (T.wt(x0) + 0.01)]], dk, up); } }
+      K2.fan([[xa, O.yb, -zt(xa)], [xa, O.yb, zt(xa)], [xa, ys(xa) + 0.03, zt(xa)], [xa, ys(xa) + 0.03, -zt(xa)]], dk, [1, 0, 0]);
+      K2.fan([[xb, O.yb, -zt(xb)], [xb, O.yb, zt(xb)], [xb, ys(xb), zt(xb)], [xb, ys(xb), -zt(xb)]], dk, [-1, 0, 0]);
+      K2.fan([[xb, ys(xb), -T.wt(xb)], [xb, ys(xb), T.wt(xb)], [xb + 0.08, ys(xb), T.wt(xb)], [xb + 0.08, ys(xb), -T.wt(xb)]], dk, up);
+      L.tub = add(K2.geo()); L.tub.visible = false; }
+    v.loft = L; return L;
+  }
+  // (the loft's bonnet on its hinge: across at the windscreen's foot, the nose up; as bonnet()'s for the bay, the prop and the camera)
+  function loftBonnet(cv) {
+    const v = cv.v, F = v.loft, b = v.body; if (!F || !F.D.open || !F.tub || b.geometry !== F.G) return null;
+    const G = F.G, D = F.D, R = D.m.top, T = loftTop(R), pa = G.attributes.position.array, na = G.attributes.normal.array, hx = R[0][0], fx = R[R.length - 1][0], ye = T.y(hx, 0), zm = D.open.z, yb = D.open.yb;
+    const idx = []; for (const i of F.tris) idx.push(i, i + 1, i + 2);
+    const C = F.C || (F.C = { P: idx.map(i => [pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]]), N: idx.map(i => [na[i * 3], na[i * 3 + 1], na[i * 3 + 2]]) });
+    const back = () => idx.forEach((i, k) => { pa.set(C.P[k], i * 3); na.set(C.N[k], i * 3); });
+    b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), Ua = new V3(0, 0, 1), Av = new V3(hx, ye, 0);
+    const lidM = (t) => Mb.clone().multiply(new THREE.Matrix4().makeTranslation(hx, ye, 0)).multiply(new THREE.Matrix4().makeRotationAxis(Ua, t)).multiply(new THREE.Matrix4().makeTranslation(-hx, -ye, 0)).multiply(Mi);
+    const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
+    const dec = v.dec && v.dec.position.x > hx && v.dec.position.x < fx ? v.dec : null; if (dec && !C.dec) C.dec = [dec.position.clone(), dec.quaternion.clone()];
+    const xc = hx + (fx - hx) * 0.55, zc = 0.12, xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm, yt = T.y(xp, zp);
+    const L = { th: 0, sd: 1, hx, fx: fx - 0.07, z: zm, yb, ye, rm: fx - hx, G, Mb, pr: [new V3(xp, yt - 0.07, zp).applyMatrix4(Mb), new V3(xp, yt - 0.03, zp).applyMatrix4(Mb), new V3(xp, yt - 0.07, zp + 0.5).applyMatrix4(Mb)],
+      loc: (x, y, z) => new V3(x, y, z).applyMatrix4(Mb),
+      bay: (W) => new V3(xc, yb, zc).applyMatrix4(Mb).applyMatrix4(W),
+      mid: () => L.lid([(hx + fx) / 2, T.y((hx + fx) / 2, 0), 0]).applyMatrix4(b.parent.matrixWorld),
+      edge: (zq) => new V3(fx, T.y(fx, zq), zq).applyMatrix4(Mb),
+      lid: (P, th) => new V3(P[0], P[1], P[2]).applyMatrix4(Mi).sub(Av).applyAxisAngle(Ua, th == null ? L.th : th).add(Av).applyMatrix4(Mb),
+      set(th) { L.th = th; back(); const cs = Math.cos(th), sn = Math.sin(th);
+        if (th > 0) for (const i of idx) { const qx = pa[i * 3] - hx, qy = pa[i * 3 + 1] - ye, nx = na[i * 3], ny = na[i * 3 + 1];
+          pa[i * 3] = hx + qx * cs - qy * sn; pa[i * 3 + 1] = ye + qx * sn + qy * cs; na[i * 3] = nx * cs - ny * sn; na[i * 3 + 1] = nx * sn + ny * cs; }
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true;
+        const Lb = lidM(th);
+        if (F.lid) { F.lid.matrixAutoUpdate = false; F.lid.matrix.copy(Lb).multiply(Mb); F.lid.matrixWorldNeedsUpdate = true; }
+        F.tub.visible = th > 0;
+        for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
+          else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } }
+        if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, th).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, th)); } } },
+      close() { L.set(0); } };
+    return L;
+  }
   // THE BONNET up (the turbo's plan's plate): a car drawn from a kit with a bonnet of its own (its range 'hood') and an engine bay behind
   // it, on the hinge of the race's loose bonnet (render.js kitLoosen: across at its edge by the cabin, at its top there; its free edge up
   // along its face); the parts on it (their entry's on), the start number on it and the motor level's vents and scoop go with it, the bay
@@ -7402,7 +7517,8 @@ const Garage3D = (function () {
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   function partGuess(cv, P) {
     const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
-    const g = partZone(b, G, P); return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
+    const g = partZone(b, G, P); if (g && g[0] === 'car:hood' && cv.v.loft && cv.v.loft.tub) return ['car:hood', 'hood'];   // (a loft's bonnet that opens: loftBonnet)
+    return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
   function partZone(b, G, P) {
     if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, q = b.worldToLocal(_pk.copy(P)), L = bb.max.x - bb.min.x, Hh = bb.max.y - bb.min.y, hw = Math.max(Math.abs(bb.min.z), Math.abs(bb.max.z));
@@ -7416,7 +7532,7 @@ const Garage3D = (function () {
   // along its face; a door upright at its front edge on its outer face, outward; the parts on it, the start number on it go with it, the
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv);
+    if (name === 'hood') return bonnet(cv) || loftBonnet(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7511,6 +7627,7 @@ const Garage3D = (function () {
     const r = renderer.domElement.getBoundingClientRect(), out = [], P = new V3(), pr = (el, i) => { P.project(camera); out.push({ el, i, n: BAY.order.indexOf(el) + 1, col: '#' + (BAY.col[el] || 0xffffff).toString(16).padStart(6, '0'), x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }); };
     const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges.hood, rr = R && R.o, pa = G.attributes.position;
     if (rr && rr[1] > rr[0]) { const c = new V3(), v = new V3(); let n = 0; for (let i = rr[0]; i < rr[1]; i += 3) { c.add(v.fromBufferAttribute(pa, i)); n++; } b.updateMatrixWorld(); P.copy(c.multiplyScalar(1 / n)).applyMatrix4(b.matrixWorld); pr('hauba', 0); }
+    else if (HQ.L.mid) { P.copy(HQ.L.mid()); pr('hauba', 0); }   // (a loft's bonnet, loftBonnet)
     BAY.g.updateMatrixWorld(true); BAY.g.children.forEach((c, i) => { if (!c.userData.bayEl) return; P.setFromMatrixPosition(c.matrixWorld); pr(c.userData.bayEl, i + 1); });
     return out;
   }
