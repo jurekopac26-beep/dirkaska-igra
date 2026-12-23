@@ -120,8 +120,9 @@ def scenery():
     pl = lambda fl: [round(v * 2) / 2 for v in fl]
     sand = [pl(sh[1]) for sh in J['shore'] if sh[0] == 'sand']
     # the burial mounds (OSM: historic=archaeological_site, tumulus): [x, z, radius, height]; Bronze Age barrows here are 15-25 m across and 2-3 m high
+    # (the one by Barrow corner 15 m across: its centre is 8.5 m behind the barrier, and wider the dome would stand in the tyre wall)
     mounds = []
-    for lat, lon, r, h in [(56.1735831, 9.6605211, 9, 2.2), (56.1721177, 9.6648402, 10, 2.6), (56.1708988, 9.6594236, 9, 2.0)]:
+    for lat, lon, r, h in [(56.1735831, 9.6605211, 9, 2.2), (56.1721177, 9.6648402, 7.5, 2.6), (56.1708988, 9.6594236, 9, 2.0)]:
         la = math.radians(J['lat0']); a = 6378137.0; e2 = 6.69437999014e-3
         Mr = a * (1 - e2) / (1 - e2 * math.sin(la) ** 2) ** 1.5; Nr = a / math.sqrt(1 - e2 * math.sin(la) ** 2)
         x = math.radians(lon - J['lon0']) * Nr * math.cos(la); z = -math.radians(lat - J['lat0']) * Mr
