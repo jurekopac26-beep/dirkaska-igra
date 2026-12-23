@@ -460,7 +460,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.cyl([0.7, 0.268, 0], [0.4, 0.27, 0], 0.045, EXH, { n: 4, r2: 0.045 });   // the catalyst
               K.box(-0.3, 0.226, 0, 0.46, 0.075, 0.15, 0, EXH, K.shade(EXH, 0.85), true);   // the middle silencer
               for (const sd of [-1, 1]) fc([[0.76, 0.2365, sd * 0.1], [-0.6, 0.2445, sd * 0.1], [-0.6, 0.31, sd * 0.03], [0.76, 0.3, sd * 0.03]], ALU);   // the tunnel's heat shield
-              for (const x of [-0.78, -0.56]) pan(x - 0.014, 0.208, 0, x + 0.014, 0.208, 0, STL), fc([[x - 0.014, 0.208, 0.13], [x + 0.014, 0.208, 0.13], [x + 0.014, 0.208, 0.61], [x - 0.014, 0.208, 0.61]], STL);   // the tank's straps
+              for (const x of [-0.78, -0.56]) fc([[x - 0.014, 0.208, 0.13], [x + 0.014, 0.208, 0.13], [x + 0.014, 0.208, 0.61], [x - 0.014, 0.208, 0.61]], STL);   // the tank's straps
               strip([-0.44, 0.2395, 0.2], [0.9, 0.2325, 0.2], 0.006, TNK);   // the fuel line to the engine
               strip([-1.0, 0.285, -0.3], [-1.0, 0.285, 0.3], 0.005, CU); strip([-1.0, 0.285, -0.2], [-0.955, 0.243, -0.2], 0.005, CU); strip([-0.955, 0.243, -0.2], [0.78, 0.233, -0.2], 0.005, CU); strip([0.78, 0.233, -0.2], [1.1, 0.229, -0.2], 0.005, CU);   // the brake line along the floor
               K.cyl([-1.48, 0.268, 0], [-1.48, 0.33, 0], 0.23, PAN2, { n: 6, capB: null });   // the spare wheel's well
