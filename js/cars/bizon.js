@@ -32,12 +32,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the rear deck, in the wing's part (in place of the high wing on its
-    // tall struts); the rims. No head lamps (an open sports-racer: none), so no place for the garage's. 22 of the 38 (docs/deli.md,
-    // Dirkalni): no lamps or indicators in front, no bonnet (the nose's deck carries the start number and the outlet), no mirrors, roof,
-    // doors, boot lid or windows (the screen a hand high: no tint, no sun strip), no aerial or fuel cap on a side, no rally lamps; its
+    // tall struts); the rims. No head lamps (an open sports-racer: none), so no place for the garage's. 24 of the 38 (docs/deli.md,
+    // Dirkalni): no lamps or indicators in front, no bonnet in front (the nose's deck carries the start number and the outlet; the garage's cover top on the rear clamshell's deck: hauba), no mirrors, roof,
+    // doors, boot lid or windows (the screen a hand high: no tint, no sun strip), no aerial, no rally lamps; its
     // megaphones out in the open under the unlined tail (no tips under a floor: no exhaust); no air filter (the stacks open)
     mounts: {
       krilo: { x: -1.9, w: 0.8, part: 'wing' },
+      hauba: { x0: -1.62, x1: -0.6, w: 0.4, rel: true, cells: 3, part: 'cover' },   // (the rear clamshell's deck between the wings' humps, from behind the cockpit to the wing's pylons)
       platisca: {},
       // (sklop 2 · spredaj) the kit on the nose's and the tail's feet, its skirts between the arches; the grille in the radiator's mouth
       // under the nose's leading edge (in the nose: none stock, the mouth black)
@@ -56,6 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.2, 0.4], x: [[0.5, 2.05], [-2.05, -0.62]], fit: true },
       nalepke: { side: [[0.55, 1.45], [0.82, 1.45], [0.2, 0.6]], y: [0.3, 0.62], hood: { x: [0.5, 0.82], z: [0.2, 0.5] } },
       celjusti: { r: [0.1, 0.18], a: [70, 125] },
+      zamasek: { x: 0.125, y: 0.5, z: 0.94, r: 0.045 },   // (the filler of the sill tank on the right flank, between the number's roundel and the fender's decals)
       // (sklop 3 · skriti deli) the big-block's bay under the cover: the battery and the control box on the bay's floor between the
       // bulkhead and the block, the turbo low beside the right bank; the struts at the wheels, the bars on the floor
       akumulator: { x: -0.52, y: 0.17, z: -0.24 }, turbo: { x: -0.75, y: 0.3, z: 0.35, twin: [0, 0.095], ic: [-0.61, 0.22, 0.25] }, cip: { x: -0.76, y: 0.55, z: 0.24 },
@@ -135,6 +137,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           return [[x, topY(x, zi) - 0.012, sd * zi], [x, topY(x, z1) + h, sd * z1], [x, topY(x, z2) + h * 0.85, sd * z2], [x, pr(x, 'ybelt') - 0.015, sd * zo]]; }), P, null, capB || null);
         for (const sd of [-1, 1]) K.part(sd < 0 ? 'fenderL' : 'fenderR', () => bulge(sd, 0.6, [[0.55, 0], [0.95, 0.095], [1.42, 0.095], [2.08, 0]]));
         K.part('cover', () => { for (const sd of [-1, 1]) bulge(sd, 0.58, [[-0.62, 0], [-1.05, 0.12], [-1.6, 0.13], [-2.1, 0.09]], P); });
+        K.part('cover', () => { const o = K.topY; K.topY = topY; try { K.deli('hauba', () => {}); } finally { K.topY = o; } });   // (the garage's engine cover top on the rear clamshell's deck: mounts.hauba; none stock)
         // the radiator's outlet on the nose's deck ahead of the screen, the brake ducts in the nose's front corners, the chin lip
         Dc.top([[0.84, -0.24], [1.06, -0.24], [1.06, 0.24], [0.84, 0.24]], B, 0.005);
         { const xs = L.secs.map(q => q.x).filter(x => x > 0.48 && x < 2.1).concat([0.48, 2.1]).sort((a, b) => a - b);   // (the stripe down the nose: a piece in each segment)
@@ -259,7 +262,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) for (const z of [0.64, 0.52]) { const tp = sd < 0 ? 'tailL' : 'tailR', q = [[-2.104, 0.555, sd * z], [-2.104, 0.5175, sd * (z - 0.022)], [-2.07, 0.5175, sd * (z + 0.022)]];
           K.face(sd > 0 ? q : q.reverse(), [0.3, 0.04, 0.04], { host: tp }); K.tailLamp(-2.1, 0.53, sd * z, 0.075, 0.075, { round: true, host: tp }); } });   // (the garage's lamps in their room: mounts.zadnje_luci)
         K.grille(-2.104, 0.46, 0, 0.7, 0.13, { dir: -1, slats: 3, slatCol: [0.3, 0.3, 0.32], part: 'cover' });   // (the oil cooler's mesh between them)
-        for (const id of ['aero', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (the garage's kit, tow points, flaps, stripes, decals, the body's calipers: none stock)
+        for (const id of ['aero', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'celjusti', 'zamasek']) K.deli(id, () => {});   // (the garage's kit, tow points, flaps, stripes, decals, the body's calipers: none stock)
         // ---- inside (seen once a part is off): the big-block V8 under the stacks (the crankcase, the banks, the cam covers, the plenum the
         //      stacks stand on), its headers into the megaphones, the rear beam, the drive shafts; the radiator in the nose; the front wishbones
         //      and coil-overs ----
