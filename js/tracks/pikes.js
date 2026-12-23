@@ -21,6 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Pikes Peak',
     cloudTh: 0.18,
     zivali: { a: ['elk', 'bighorn', 'muleDeer'], t: ['cabin', 'logPile', 'signPost', 'picnic'] },
+    recId: 'pikes2',   // (the road's height profile after the public height model since 23. 12. 2026: its records and ghost apart from the old profile's)
     id: 'pikes', name: 'Pikes Peak, ZDA', theme: 'pikes', open: true, timeTrial: true, modes: ['tt', 'race'], laps: 1, halfWidth: 7,
     maxRivals: 28,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the summit's ~85 m of road past the line: two rows a side of 28 cars at most, the longest vehicles' (6.3 m) clear of each other
     desc: 'Vzpon na Pikes Peak od starta na 2862 m do vrha na 4301 m: kronometer proti uri ali dirka z 21 tekmeci. Gozdni zavoji, lasnice \u201eW\u201c, hiter greben in serpentine pod zasneženim vrhom.',

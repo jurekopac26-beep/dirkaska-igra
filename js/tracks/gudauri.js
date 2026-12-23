@@ -32,6 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d6e6, sun: 0xfff0d6, sunI: 1.26, sky: 0xa8c8f0, gnd: 0x5a5c3a, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.06, sunOff: [-82, 88, 56], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Gudauri: a clear late-summer afternoon in the Caucasus, the sun from the south-west over the White Aragvi's valley (the slopes of the village in its light, the ridges of the range in the north behind them)
     say: 'Gudauri',
+    recId: 'gudauri2',   // (the heights past ~4200 m after the public height model since 23. 12. 2026: its records and ghost apart from the old road's)
     id: 'gudauri', name: 'Gudauri, Gruzija', theme: 'gudauri', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 94,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line to the gallery (94: a field of TUR 6x6 with its long fill still has a slot for every car)
     desc: 'Gruzijska vojaška cesta skozi smučarsko naselje Gudauri na Kavkazu: štiri serpentine nad globoko dolino Belega Aragvija, od 1.953 m do 2.207 m pred plazovno galerijo. 4,8 km ceste med hoteli, apartmaji in odprtimi travniki pod sedežnicami, mimo daljnovoda in potoka. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu s tovornjaki in beg pred policijo.',

@@ -144,6 +144,8 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 - Pravilo je eno za oboje: `World.noAnimals(def)` (skupina `circuit` kot `gr` v meniju; testne in zamrznjene proge niso zajete).
   Po njem je 26 dirkališč: Aguascalientes, Batangas, Bathurst, Biķernieki, Buriram, Envalira, Hakone, Hiva, Kågeröd, Kildare, Livorno,
   Lombok, Lusail, Montreal, Nürburg, Pembrey, Quezaltepeque, Štajerska, Río Hondo, Sakhir, Sepang, Silkeborg, Sosnová, Spa, Tuzla, Zandvoort.
+- **Izjema Hakone (uporabnik, 23. 12. 2026: z živalmi):** v meniju je med dirkališči, v resnici pa je gorska cesta, ki se samo sklene v krog.
+  Polje `withAnimals: true` v `js/tracks/hakone.js` mu pusti živali (izmerjeno 89: opice 36, sereji 21, jeleni sika 20, divji prašiči 12) in ptice, kot jih ima na `main`.
 - Živali: že od 24. 11. brez prizorov, čred in živih živali na vseh 26 (pregled 4. 12.: posebnih živali v svetovih dirkališč ni,
   kenguruji v Bathurstu so izklopljeni z istim pravilom).
 - Ptice: `birds.off` v `js/render.js` je res tudi na dirkališču (prej samo `def.noBirds`); `birds.rare` je odstranjen. Ptic se ne

@@ -132,8 +132,11 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # group 756a (17. 11. 2026): roads from pull requests, side roads only
          'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
-         # group 756b (17. 11. 2026): Portobelo: a drive at the finish's white wall and catch fence (2491 m, left)
-         'luanda': dict(predmeti=False), 'portobelo': dict(k=1.38, predmeti=False, izpusti=[(2491, -1)]),
+         # group 756b (17. 11. 2026): Portobelo: k by hand, 10 m in the game over 7.25 m (a secondary road, two lanes): 2080 m of the road carry
+         # no lanes in OSM, the short pieces at the bridges and the road on to La Guaira lanes=1 with oneway=no (one lane each way), which
+         # the median over the ways would take for a road 3.25 m wide (k 2.0, streets of 11 m beside a road of 10 m);
+         # the drive at 2491 m left is back: the finish it stood at has moved 1.3 km on
+         'luanda': dict(predmeti=False), 'portobelo': dict(k=1.38, predmeti=False),
          # Mombasa 2501 m left: the way across the golf course runs beside the road to its end in the map (OSM way 458295170), not cut at 64 m
          # in the open lawn, where the bend before it (2400 m) shows its end (23. 12. 2026)
          'mombasa': dict(predmeti=False, podaljsaj=[(2501, -1, 260.0)]),

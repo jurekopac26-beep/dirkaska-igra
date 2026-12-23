@@ -571,4 +571,10 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
 - **O-23-14 Table, ki jih avto podre.** Na 21 nezamrznjenih dirkališčih stojijo table znotraj ograje, ob cesti, da jih voznik lahko zbije (uporabnik, 23. 12. 2026: »Te table naj bodo znotraj ograje ob cesti da jih voznik lahko zbije«). Vir navedka: `docs/igra.md` (»Znotraj ograje«), commit 5be2376e5; seznam prog: `BB.loose` v `js/core.js`. Zamrznjene proge ostanejo, kot so.
+- **O-23-15 Zadnji odgovori za nočni golden** (uporabnik, 23. 12. 2026 zvečer, stran Odločitve).
+  - Portobelo: daljša proga (3,88 km, zlata 1:30, novi rekordi `portobelo2`); ostanejo ograja bliže, hiše iz OSM in dan dirke C.
+  - Ghoufi: dan dirke C (polno).
+  - Hakone: z živalmi, izjema od pravila »dirkališča brez živali«.
+  - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
+- **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
 - **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.

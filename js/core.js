@@ -7689,15 +7689,21 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      RACE
      --------------------------------------------------------------------- */
-  const DRIVER_NAMES = ['M. Kovač', 'T. Hayashi', 'L. Rossi', 'J. Novak', 'K. Weber', 'A. Silva', 'R. Horvat', 'S. Tanaka', 'P. Dubois', 'N. Petek', 'E. Lindqvist', 'G. Moretti', 'D. Zupan', 'H. Kimura', 'F. Keller', 'O. Nieminen', 'B. Kranjc', 'C. Duarte', 'I. Kowalski', 'V. Andersen',
+  // the AI drivers: made-up nicknames of one word (the user's choice 23. 12. 2026), each with its own first three letters (the timing tower's code)
+  const DRIVER_NAMES = ['Plazma', 'Kometar', 'Bliskavec', 'Švigar', 'Vrtinec', 'Meteor', 'Gusar', 'Žarek', 'Kvazar', 'Smukač', 'Čarodej', 'Utrinek', 'Nindža', 'Dirko', 'Samorog', 'Grmko', 'Hopko', 'Izstrelek', 'Zvezdnik', 'Netopir',
     // (the bigger fields: 21 rivals in a race, 99 at the Nordschleife; appended only, so a field of 20 or fewer has the drivers it always had)
-    'J. Lesjak', 'E. Costa', 'R. Felmstad', 'Y. Ogawa', 'P. Laurent', 'M. Jorvang', 'A. Gruber', 'L. Mertens', 'T. Hribar', 'S. Brandt', 'K. Nakaroshi', 'D. Oliveira', 'F. Ricci', 'V. Popescu',
-    'H. Larsen', 'N. Vidmar', 'G. Conti', 'B. Wagner', 'J. Svoboda', 'O. Hansen', 'I. Mazur', 'C. Fontaine', 'E. Bergström', 'T. Ito', 'M. Teixeira', 'S. Golob', 'R. Meier', 'Z. Dvořák',
-    'L. Girard', 'P. Rinaldi', 'K. Virtanen', 'D. Ueda', 'F. Kos', 'E. Rousseau', 'G. Nagy', 'H. Lehmann', 'J. Pirc', 'M. Esposito', 'T. Holm', 'V. Marin', 'B. Castro', 'C. Greco',
-    'I. Sokolov', 'N. Hall', 'O. Dahl', 'K. Mlakar', 'R. Barros', 'S. Weiss', 'A. Zorman', 'L. Okafor', 'P. Jankowski', 'D. Quintero', 'M. Hoffmann', 'E. Vasquez', 'Y. Tamura', 'G. Pellegrini',
-    'T. Becker', 'F. Almeida', 'H. Eriksen', 'J. Kuhar', 'R. Dumont', 'K. Hirano', 'N. Romano', 'B. Schmid', 'S. Turk', 'A. Jovanović', 'L. Hughes', 'V. Galli', 'O. Lund', 'M. Szabo',
-    'C. Doyle', 'I. Vogel', 'D. Pavlin', 'E. Kato', 'G. Santos', 'P. Keane', 'T. Rebolj', 'J. Carvelos', 'R. Moser',
-    'U. Ferlan'];   // (the 100th: the menu's Opponents goes up to 100)
+    'Frkolin', 'Cikcak', 'Škrat', 'Galeb', 'Vampir', 'Robotek', 'Lunko', 'Čmrlj', 'Snežko', 'Jeklenko', 'Nevihtnik', 'Trobentač', 'Domino', 'Pingvin', 'Krokar', 'Veverko',
+    'Akrobat', 'Satelit', 'Žvižgač', 'Vitez', 'Drsalec', 'Zobnik', 'Bumbar', 'Ropot', 'Potepin', 'Hrček', 'Orjak', 'Tobogan', 'Cekin', 'Gumko', 'Meglenko', 'Svizec',
+    'Ščipalec', 'Palček', 'Žongler', 'Dimko', 'Volkec', 'Kljukec', 'Jadrnik', 'Biser', 'Regrat', 'Vodomec', 'Čebelar', 'Flisko', 'Mlinček', 'Skiro', 'Tačko', 'Urček',
+    'Balonar', 'Hitrko', 'Dihur', 'Škorec', 'Peresnik', 'Žabec', 'Navihan', 'Zvitko', 'Lokvanj', 'Copatek', 'Murenček', 'Vesoljček', 'Bobenček', 'Duhec', 'Stržek', 'Čopko',
+    'Rjovko', 'Tulipan', 'Medenjak', 'Gizdalin', 'Fižolček', 'Kužek', 'Pikec', 'Zajko', 'Dežnik', 'Smeško', 'Orešček', 'Viličar', 'Cvrček', 'Mrk', 'Drobiž', 'Podlasek'];   // (the 100th: the menu's Opponents goes up to 100)
+  // the names the same drivers had before (made up too), in the same order: a championship kept with them goes on (nameNow, js/game.js)
+  const DRIVER_OLD = `M. Kovač|T. Hayashi|L. Rossi|J. Novak|K. Weber|A. Silva|R. Horvat|S. Tanaka|P. Dubois|N. Petek|E. Lindqvist|G. Moretti|D. Zupan|H. Kimura|F. Keller|O. Nieminen|B. Kranjc|C. Duarte|I. Kowalski|V. Andersen|
+    J. Lesjak|E. Costa|R. Felmstad|Y. Ogawa|P. Laurent|M. Jorvang|A. Gruber|L. Mertens|T. Hribar|S. Brandt|K. Nakaroshi|D. Oliveira|F. Ricci|V. Popescu|H. Larsen|N. Vidmar|G. Conti|B. Wagner|J. Svoboda|O. Hansen|
+    I. Mazur|C. Fontaine|E. Bergström|T. Ito|M. Teixeira|S. Golob|R. Meier|Z. Dvořák|L. Girard|P. Rinaldi|K. Virtanen|D. Ueda|F. Kos|E. Rousseau|G. Nagy|H. Lehmann|J. Pirc|M. Esposito|T. Holm|V. Marin|
+    B. Castro|C. Greco|I. Sokolov|N. Hall|O. Dahl|K. Mlakar|R. Barros|S. Weiss|A. Zorman|L. Okafor|P. Jankowski|D. Quintero|M. Hoffmann|E. Vasquez|Y. Tamura|G. Pellegrini|T. Becker|F. Almeida|H. Eriksen|J. Kuhar|
+    R. Dumont|K. Hirano|N. Romano|B. Schmid|S. Turk|A. Jovanović|L. Hughes|V. Galli|O. Lund|M. Szabo|C. Doyle|I. Vogel|D. Pavlin|E. Kato|G. Santos|P. Keane|T. Rebolj|J. Carvelos|R. Moser|U. Ferlan`.split(/\|\s*/);
+  const nameNow = (n) => { const k = DRIVER_OLD.indexOf(n); return k < 0 ? n : DRIVER_NAMES[k]; };
   // each driver's character (opts.chars), the same in every race: [agg 0 careful .. 1 aggressive, err 0 cool .. 1 cracks under pressure]
   const DRIVER_CHAR = [[0.8, 0.2], [0.3, 0.1], [0.9, 0.65], [0.2, 0.3], [0.5, 0.2], [0.85, 0.35], [0.6, 0.55], [0.25, 0.15], [0.55, 0.75], [0.7, 0.4],
     [0.35, 0.2], [0.75, 0.6], [0.4, 0.45], [0.3, 0.25], [0.65, 0.3], [0.5, 0.65], [0.8, 0.5], [0.45, 0.35], [0.6, 0.25], [0.2, 0.55],
@@ -10316,7 +10322,7 @@ const Core = (function () {
   }
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
+    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();
