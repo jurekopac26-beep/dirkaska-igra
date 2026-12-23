@@ -319,6 +319,10 @@
           const sl = k === 5 ? chSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return chCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const gut = [0, 1].map(si => { const a = new Uint8Array(N); for (let i = 0; i < N; i++) { let m = -9; for (let k = Math.max(0, i - 4); k <= Math.min(N - 1, i + 4); k++) m = Math.max(m, vp[si][k][7][1]); a[i] = m > 1 && !onBr[i] ? 1 : 0; } return a; });   // (the mountain side: where the ground rises beside the road, over a few samples: the grid's steps)
+      // the roadside pull-ins of OpenStreetMap (def.osm.parkirisca): gravel laid on the flat verge, from the shoulder's edge out (the game's road is wider than the real one: moved out by as much)
+      const pk = [0, 1].map(() => new Float32Array(N));
+      for (const [side, ...q] of (def.osm && def.osm.parkirisca) || []) for (let k = 0; k + 1 < q.length; k++) for (let i = T.idx(sStart + q[k][0]); i <= T.idx(sStart + q[k + 1][0]); i++) { const si = side > 0 ? 1 : 0;
+        pk[si][i] = clamp(lerp(q[k][1], q[k + 1][1], clamp((i * T.ds - sStart - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1)), 0, vp[si][i][4][0] - w - sw - 0.3); }
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -333,7 +337,10 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            if (gut[si][i] && gut[si][j]) for (const [f0, f1, gk] of [[0.05, 0.45, 0.9], [0.45, 0.85, 0.7]]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade)
+            const W0 = pk[si][i], W1 = pk[si][j];
+            if (W0 > 0 || W1 > 0) { const e = w + sw, yp = (q, o) => q[0][1] + (q[4][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[4][0] - q[0][0]) + 0.03;
+              gs.quadUp(Pt(i, side * e, yp(qi, e)), Pt(i, side * (e + W0), yp(qi, e + W0)), Pt(j, side * (e + W1), yp(qj, e + W1)), Pt(j, side * e, yp(qj, e)), [gc, gc, gc, gc], [[sw / 4, s0], [(sw + W0) / 4, s0], [(sw + W1) / 4, s1], [sw / 4, s1]]); }
+            else if (gut[si][i] && gut[si][j]) for (const [f0, f1, gk] of [[0.05, 0.45, 0.9], [0.45, 0.85, 0.7]]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade)
               const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, o0 = w + sw + f0, o1 = w + sw + f1, cc = [0.74 * gk, 0.73 * gk, 0.7 * gk];
               gl.quadUp(Pt(i, side * o0, yv(qi, o0)), Pt(i, side * o1, yv(qi, o1)), Pt(j, side * o1, yv(qj, o1)), Pt(j, side * o0, yv(qj, o0)), [cc, cc, cc, cc]); }
             for (let k = 0; k < 7; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
@@ -393,7 +400,7 @@
           for (const u of [-0.3, 0.3]) box(g, b.x + c * b.L * u, fy, b.z + s * b.L * u, 0.9, 2.0, b.W + 0.08, b.ang, [0.3, 0.36, 0.3], null, true); }
         else if (b.kind === 3) { const mc = vary([0.8, 0.78, 0.74], RB, 0.1); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.8, b.W, b.ang, mc, null, true); }
         else { const fl = b.hgt > 6.5 || b.L * b.W > 260 ? 2 : 1;
-          vrHouse(g, fac.get(b.x, b.z), b.x, lo, hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: woods[Math.floor(RB() * 2)], roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) }); }
+          vrHouse(g, fac.get(b.x, b.z), b.x, lo, fl === 1 ? Math.max(hi - 2, Math.min(hi, lo + 2.2)) : hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: woods[Math.floor(RB() * 2)], roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) }); }   // (on a slope a low house stands dug in up to 2 m at the back, not on a tall footing)
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
     }
@@ -564,16 +571,17 @@
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
         box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.1], null, true);
       }
-      const sign = (s, side, cell, face) => { const [px, pz, ii] = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (excluded(px, pz)) return; const py = chGround(px, pz), u0 = cell / 8;   // a sign on a post beside the road (atlas row 0), facing the cars coming (face 1: up the road)
-        box(scen.get(px, pz), px, py - 0.2, pz, 0.08, 2.2, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); bannerQ(px, py + 1.3, pz, -T.tx[ii] * face, -T.tz[ii] * face, 0.8, 0.8, 7 / 8, 1, u0, u0 + 1 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); };
+      const lift = (x, z, i, r) => { const y = chGround(x, z); let t = y; for (const u of [-r, -r / 2, r / 2, r]) t = Math.max(t, chGround(x + T.nx[i] * u, z + T.nz[i] * u)); return Math.min(1.5, t - y); };   // how far the ground across the board's width stands above its post's foot (on a slope: the board clear of it)
+      const sign = (s, side, cell, face) => { const [px, pz, ii] = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (excluded(px, pz)) return; const py = chGround(px, pz), up = lift(px, pz, ii, 0.45), u0 = cell / 8;   // a sign on a post beside the road (atlas row 0), facing the cars coming (face 1: up the road)
+        box(scen.get(px, pz), px, py - 0.2, pz, 0.08, 2.2 + up, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); bannerQ(px, py + 1.3 + up, pz, -T.tx[ii] * face, -T.tz[ii] * face, 0.8, 0.8, 7 / 8, 1, u0, u0 + 1 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); };
       for (const [d, sd, v, face] of (def.osm && def.osm.omejitve) || []) sign(sStart + d, sd, v === 20 ? 5 : 3, face);   // the speed limits, where OSM has them
       for (const v of views) sign(v.i * T.ds - 70, -1, 4, 1);   // a view point ahead
       for (const c of T.corners) { if (c.sev < 3) continue;   // chevrons on the outside of the sharp bends, facing the cars coming in (both ways)
         const out_ = -c.dir, sm = (c.i0 + c.i1) / 2 * T.ds;
         for (const o of [-12, 0, 12]) { const [cx, cz, ci] = onSide(sm + o, out_, Math.max(0.7, hillOut(T.idx(sm + o), out_ > 0 ? 1 : 0) + 0.5)); if (excluded(cx, cz)) continue;
-          const cy = chGround(cx, cz), g = scen.get(cx, cz), cell = c.dir > 0 ? 0 : 1, u0 = cell / 8;
-          box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
-          bannerQ(cx, cy + 0.75, cz, -T.tx[ci], -T.tz[ci], 0.7, 0.7, 7 / 8, 1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); } }
+          const cy = chGround(cx, cz), up = lift(cx, cz, ci, 0.4), g = scen.get(cx, cz), cell = c.dir > 0 ? 0 : 1, u0 = cell / 8;
+          box(g, cx, cy - 0.2, cz, 0.08, 1.5 + up, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
+          bannerQ(cx, cy + 0.75 + up, cz, -T.tx[ci], -T.tz[ci], 0.7, 0.7, 7 / 8, 1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); } }
     }
 
     const fallen = [];   // (where stones lie fallen on the shoulder under the nets: [s, side])
@@ -703,7 +711,7 @@
       }
       // the overhangs: where the road is cut deep into the mountain, ledges of the banded sandstone jut out of the cut face above the verge (as the
       // road's famous overhanging rock), layered slabs, their backs in the slope; at least 400 m apart
-      let last = -1e9;
+      let last = -1e9; const RO = rng(3052);   // (its own sequence)
       for (let s = sStart + 60; s < sFin - 40; s += 4) {
         if (s - last < 400) continue;
         const i = T.idx(s);
@@ -712,8 +720,11 @@
           if (onBr[i] || at(w + 10) < 7 || at(w + 8) < 4) continue;
           const [x, z] = onSide(s, side, 0); if (excluded(x, z)) continue;
           const rot = Math.atan2(T.tz[i], T.tx[i]), L = 7 + RV() * 6, y0 = T.hy[i] + 3.6 + RV() * 0.6, b0 = vary(sand[Math.floor(RV() * sand.length)], RV, 0.06);
-          for (let q = 0; q < 3; q++) { const o = w + 7.2 + q * 1.1, d = side * o, px = T.px[i] + T.nx[i] * d, pz = T.pz[i] + T.nz[i] * d, yq = Math.max(y0 + q * 1.1, T.hy[i] + at(o + 1.8) - 0.2);   // (three slabs stacked back into the face, each a little higher, their backs in the slope)
-            rock(scen.get(px, pz), px, yq, pz, L * (1 - q * 0.12) / 2, 0.9 + RV() * 0.3, 3.4 - q * 0.5, rot, vary(b0, RV, 0.07), RV, 0.15, true); }
+          let u0 = 0;   // (three beds of the sandstone stacked back into the face, each a little higher, its back in the slope; every one of its own length, depth and thickness, broken off elsewhere along the road and turned a little)
+          for (let q = 0; q < 3; q++) { const hl = L * (0.3 + RO() * 0.28), hd = (3.1 - q * 0.5) * (0.8 + RO() * 0.35); u0 = clamp(u0 + (RO() < 0.5 ? -1 : 1) * L * (0.12 + RO() * 0.2), -L * 0.35, L * 0.35);
+            const o = Math.max(w + 7 + hd * 0.1, w + 3.75 + hd) + q * 0.9, k = T.idx(s + u0), d = side * o, px = T.px[k] + T.nx[k] * d, pz = T.pz[k] + T.nz[k] * d,
+              yq = Math.max(y0 + q * (0.8 + RO() * 0.6), chGround(px + T.nx[k] * side * 1.8, pz + T.nz[k] * side * 1.8) - 0.2);
+            rock(scen.get(px, pz), px, yq, pz, hl, 0.55 + RO() * 0.75, hd, Math.atan2(T.tz[k], T.tx[k]) + (RO() - 0.5) * 0.3, vary(b0, RO, 0.09), RO, 0.2, true); }
           nOver++; last = s; break;
         }
       }
