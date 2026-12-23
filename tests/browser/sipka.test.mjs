@@ -17,7 +17,10 @@ try {
     const src = [...document.scripts].map(s => s.src).some(s => /world-sipka\.js/.test(s));
     g.pause();
     // (the game paused, the frames drawn here in the game's own view: the chase camera behind the player's car)
-    const P = R.player, cost = () => { for (let k = 0; k < 4; k++) Render.frame(1 / 30, 1, P, 'chase', {}); const i = Render.info().render; return { calls: i.calls, tris: i.triangles }; };
+    // (the vertices: those of every WebGL draw call of the last of the four frames, as tests/browser/perf.test.mjs counts them)
+    let verts = 0; const GP = Object.getPrototypeOf(document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl')), wrap = (name, count) => { const f = GP[name]; if (f) GP[name] = function (...a) { verts += count(a); return f.apply(this, a); }; };
+    wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
+    const P = R.player, cost = () => { for (let k = 0; k < 4; k++) { verts = 0; Render.frame(1 / 30, 1, P, 'chase', {}); } const i = Render.info().render; return { calls: i.calls, tris: i.triangles, verts }; };
     const start = cost();
     // the same view by the finish: the player's car set on the road 60 m before the line (the summit's end of the road)
     const i = T.idx(T.finishS - 60);
@@ -35,7 +38,9 @@ try {
   T.check('places: 6 cannons (2 on the summit, 4 in the battery), 2 memorial stones, the spring by the road', s.cannons === 6 && s.memorials === 2 && s.spring === 1,
     `cannons ${s.cannons}, memorials ${s.memorials}, spring ${s.spring}`);
   T.check('cost: the frame at the start under ~300 draw calls', r.start.calls > 0 && r.start.calls <= 300, `${r.start.calls} calls, ${r.start.tris} triangles`);
+  T.check('cost: the frame at the start under ~900 thousand vertices', r.start.verts > 0 && r.start.verts <= 900e3, `${Math.round(r.start.verts / 1000)} thousand vertices`);
   T.check('cost: the frame by the finish under ~300 draw calls', r.finish.calls > 0 && r.finish.calls <= 300, `${r.finish.calls} calls, ${r.finish.tris} triangles`);
+  T.check('cost: the frame by the finish under ~900 thousand vertices', r.finish.verts > 0 && r.finish.verts <= 900e3, `${Math.round(r.finish.verts / 1000)} thousand vertices`);
   T.check('modes: the four ways to drive it on one card', (r.modes || []).join(',') === 'race,tt,traffic,police', (r.modes || []).join(','));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {

@@ -160,6 +160,32 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   });
   check('police: the chase from the start, every run on autopilot ends in an escape over the line or an arrest', runs.every(r => r.pol && (r.escaped || r.busted)),
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
+  check('police: the run can be won: not every one of them ends in an arrest', runs.some(r => r.escaped), `${runs.filter(r => r.escaped).length}/${runs.length} escaped`);
+}
+
+// 10. the spring by the road (js/world-sipka.js: its wall and trough, read from there): no car gets into the stone, a rally car and the truck pushed
+//     at it across the road, at a slant both ways and sliding sideways along it; the barrier drawn in only there, the asphalt and its edge free
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-sipka.js'), 'utf8');
+  const pt = (n) => { const m = src.match(new RegExp('\\b' + n + ' = \\[([-\\d.]+), ([-\\d.]+)\\]')); return m ? [+m[1], +m[2]] : null; }, S = pt('SPRING'), R = pt('SPRING_ROAD');
+  const L = Math.hypot(R[0] - S[0], R[1] - S[1]), fx = (R[0] - S[0]) / L, fz = (R[1] - S[1]) / L;   // (towards the road)
+  const BOX = [[-0.9, 0.9, -0.25, 0.25], [-0.6, 0.6, 0.25, 0.85]];   // (the wall 1.8 x 0.5 m, the trough 1.2 x 0.6 m before it: along the road, towards it)
+  const into = (c) => { let n = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), xs = c.corners.map(k => k[0]), zs = c.corners.map(k => k[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    for (const [a, b, f0, f1] of BOX) for (let i = 0; i <= 12; i++) for (let j = 0; j <= 6; j++) { const u = a + (b - a) * i / 12, f = f0 + (f1 - f0) * j / 6;
+      const x = S[0] + fx * f - fz * u - c.x, z = S[1] + fz * f + fx * u - c.z, lx = x * ch + z * sh, lz = -x * sh + z * ch; if (lx > x0 && lx < x1 && lz > z0 && lz < z1) n++; }
+    return n; };
+  const q0 = T.query(S[0], S[1], -1, {}), i0 = q0.i, res = []; let far = 0;
+  for (const m of [C.MODELS[4], C.MODELS.find(m => m.id === 'truck')]) for (const [turn, along, v] of [[Math.PI / 2, 0, 9], [0.6, -7, 14], [Math.PI - 0.6, 7, 14], [0, -1, 13], [0, 0, 13], [0, 1, 13]]) {
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: m })), P = r.player; r.start(); for (let k = 0; k < 600; k++) r.step(DT);   // (the lights out)
+    const i = i0 + Math.round(along / T.ds), h = T.hd[i] + turn; P.place(T.px[i], T.pz[i], h); P.y = P.py = T.hy[i];
+    const dir = turn ? [Math.cos(h), Math.sin(h)] : [T.nx[i], T.nz[i]]; P.vx = dir[0] * v; P.vz = dir[1] * v;   // (turn 0: sliding sideways)
+    let worst = 0, d = 0; for (let k = 0; k < 240; k++) { r.step(DT); worst = Math.max(worst, into(P)); for (const c of P.corners) { const x = P.x + c[0] * Math.cos(P.h) - c[1] * Math.sin(P.h), z = P.z + c[0] * Math.sin(P.h) + c[1] * Math.cos(P.h); d = Math.max(d, T.query(x, z, i, {}).d); } }
+    res.push([m.id, turn.toFixed(1), along, worst, d]); far = Math.max(far, worst);
+  }
+  check('spring: no car pushed at it gets into its stone, and every one gets as far as the verge before it', !far && res.every(r => r[4] > T.w + 0.8), res.map(r => `${r[0]} ${r[1]}/${r[2]}: ${r[3]} pts, ${r[4].toFixed(2)} m`).join('; '));
+  const U = new C.Track(Object.assign({}, def, { walls: undefined })), same = (k) => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i]), dif = [...T.br.keys()].filter(i => T.br[i] !== U.br[i]);
+  check('spring: only the barrier on the right moved, within 12 m of it and 1.4 m or more from the asphalt; the axis, the heights, the racing line and the left side the same',
+    ['px', 'pz', 'hd', 'hy', 'rl', 'bl'].every(same) && dif.length > 0 && dif.every(i => Math.abs(i - i0) * T.ds < 12 && T.br[i] >= T.w + 1.4), `${dif.length} samples`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

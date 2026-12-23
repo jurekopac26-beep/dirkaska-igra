@@ -30,6 +30,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Šipka, prelaz čez osrednjo Staro planino (Balkan) med Gabrovom in dolino Kazanlaka: 4,8 km od severne strani ceste čez prelaz na 1063 m skozi bukov gozd in kratek spust do sedla prelaza na 1191 m, nato po stari ozki cesti v treh serpentinah po grebenu tik pod vrh Šipka na 1307 m, s kamnitim stolpom spomenika na vrhu. Po en pas v vsako smer, ob prepadu jeklena ograja.',
     en: { name: 'Shipka, Bulgaria', desc: 'The Shipka Pass over the central Balkan range in Bulgaria, between Gabrovo and the valley of Kazanlak: 4.8 km from the north side of the road over the pass at 1,063 m through the beech forest and a short dip to the saddle at 1,191 m, then on the narrow old road up the ridge in three hairpins to just below Shipka peak at 1,307 m, the stone tower of the monument on top. One lane each way, a steel barrier on the drop.', escTo: 'To the top' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
+    // the barrier on the right drawn in past the spring (its trough 1.6 m from the asphalt, js/world-sipka.js), 1.45 m from the edge, so that
+    // no car, a long one along the road either, reaches into the stone; the road, its line and its width as they are (tests/sipka.test.js)
+    walls: [[2162, 2173, 1, 1.45, 5]],
     elev: SIPKA_H.map((h, i) => [i / (SIPKA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {cs:[159,167,180],wet:{cs:[194,203,219]},winter:{cs:[188,197,212],wet:{cs:[231,243,261]}}},
