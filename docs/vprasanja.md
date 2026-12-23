@@ -693,3 +693,7 @@ Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odg
 2. **Šopi trave in drevesa**: izbrano **B**, preoblikovani samo na Pembreyju; največ 850 tisoč oglišč (prej 778), klici risanja enaki.
 3. **Izletni trikotnik desno pri 170–185 m** (`pembrey-pesek`): izbrano **B**, pesek namesto trave, rdeči avto prestavljen; zunaj dosega avtov (razen konice, širine 0,7 m), vožnja enaka. Slika `docs/slike/pembrey-pesek-2312.webp`.
 4. **Robnik pri 1071–1088 m** (`pembrey-robnik`): izbrano **A**, brez robnika, kot zdaj.
+
+### `hakone-2312` (23. 12. 2026, PR #2251, jure.kopac26) — **odločeno 23. 12.**
+
+**Izbira uporabnika:** višina ceste **B** (popravljena po japonskem javnem modelu GSI; spremeni vožnjo, novi rekordi `hakone2`); tir pri ~7,5 in ~26,4 km desno **B** (za ograjo, brez prekinitev); ustje predora pri ~2,0 km levo **A** (ostane). Izvedba: veja `dodelava/hakone-odgovori-2312`, opis in slike v `docs/proge/hakone.md`.

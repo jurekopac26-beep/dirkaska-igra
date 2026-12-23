@@ -128,6 +128,34 @@
      guardrail. 0.3 m under the road at the barrier, 3.7 m over it 7.1 m out; the bed or the upper leg then stands on a wall. leg 0: every
      stretch but the hairpins (no railway there); leg 1: only HK_LEGS' stretches and sides, where an upper leg runs right above (the hairpins'
      whole stretch, 17.78-19.95 km, both sides: vrH holds a vertex under the nearest leg only) ---- */
+  // [from, to (m past the start line), the ease along the road]: where the railway right of the road is moved out past the barrier line
+  const HK_OUT = [[7470, 7556, 46], [26290, 26745, 70]];   // (the second goes on past the start line, 68 m after it)
+  // the shift of a point (x, z) by the road there: a function -> [dx, dz], or null where nothing moves
+  function hkRailOut(lines) {
+    const N = T.N, sh = new Float32Array(N), at = (i) => ((i % N) + N) % N;
+    const near = (x, z) => { const v = API.vrNear(x, z); return v.i >= 0 && v.lat > 0 && v.lat < 60 ? v : null; };
+    for (const [a, b, ease] of HK_OUT) {
+      const need = [], i0 = Math.round((T.startS + a) / T.ds), n = Math.round((b - a) / T.ds);
+      for (let k = 0; k <= n; k++) need.push(0);
+      for (const q of lines) for (const o of q) { if (o.g !== 0) continue;
+        const v = near(o.x, o.z); if (!v || v.lat > 18) continue; const k = at(v.i - i0); if (k > n) continue;
+        let e = 1e9; for (let j = v.i - 16; j <= v.i + 16; j++) { const i = at(j); e = Math.min(e, Math.hypot(o.x - T.px[i], o.z - T.pz[i]) - T.br[i]); }
+        if (e < 1.4) for (let j = Math.max(0, k - 2); j <= Math.min(n, k + 2); j++) need[j] = Math.max(need[j], 1.4 - e); }
+      const w = Math.ceil(ease / T.ds);
+      for (let k = 0; k <= n; k++) if (need[k]) for (let j = -w; j <= w; j++) { const i = at(i0 + k + j); sh[i] = Math.max(sh[i], need[k] * (1 - sstep(0, ease, Math.abs(j) * T.ds))); }
+    }
+    return (x, z) => { const v = near(x, z); if (!v || !sh[v.i]) return null; const m = sh[v.i] * sstep(45, 24, v.lat); return m > 0 ? [T.nx[v.i] * m, T.nz[v.i] * m] : null; };
+  }
+  // by the same stretches the ground can stand over the shifted bed (the road's own levelling, up to 1.5 m): every line there rises to just over it,
+  // eased over 45 m, not at the level crossing (its rails lie in the road)
+  const HK_UP = [[7480, 7760], [26290, 26745]];
+  function hkRailUp(rail, cross) {
+    const L = T.N * T.ds, inUp = (o) => { const m = o.i * T.ds - T.startS; return o.g === 0 && o.i >= 0 && o.dd < 25 && HK_UP.some(q => (m >= q[0] && m <= q[1]) || m + L <= q[1]); };
+    const up = []; for (const q of rail) for (const o of q) if (inUp(o)) { const e = vrGround(o.x, o.z) + 0.1 - o.y; if (e > 0.1) up.push([o.x, o.z, e]); }
+    for (const q of rail) for (const o of q) { if (o.g !== 0 || !up.length) continue; let e = 0;
+      for (const v of up) { const d = Math.hypot(o.x - v[0], o.z - v[1]); if (d < 45) e = Math.max(e, v[2] * (1 - sstep(3, 45, d))); }
+      if (e > 0) { for (const c of cross) e *= sstep(8, 22, Math.hypot(o.x - c.x, o.z - c.z)); o.y += e; } }
+  }
   const HK_LEGS = [[4040, 4190, -1], [7514, 7536, 1], [16670, 16702, -1], [17780, 19950, -1], [17780, 19950, 1]];   // [from, to (m past the start line), side]
   function hkLimit(x, z, leg) {
     const P = API.VR, H = API.VRHC, cx = Math.floor(x / H) - P.cx0, cz = Math.floor(z / H) - P.cz0; let e = 1e9;
@@ -420,13 +448,22 @@
        crosses the road it meets the road's own height (the level crossing at Kowakidani, eased over 45 m either side), where a bridge passes
        over the road it stands 6.5 m above it at least; the bed's stretches hashed for the ground (hkRailFix) ---- */
     const rail = [], cross = [];
+    let railOff = null;
     if (D) {
+      const lines = [];
       for (const r of D.rail) {
         const p = r.p, n = p.length / 3, pts = [];
         for (let k = 0; k < n; k++) pts.push({ x: p[k * 3] / 10, z: p[k * 3 + 1] / 10, y: p[k * 3 + 2] / 10 - base, g: k < n - 1 ? r.g[k] : r.g[n - 2] });
         const q = []; for (let k = 0; k < n - 1; k++) { const a = pts[k], b = pts[k + 1], l = Math.hypot(b.x - a.x, b.z - a.z), m = Math.max(1, Math.ceil(l / 3));
           for (let j = 0; j < m; j++) { const f = j / m; q.push({ x: lerp(a.x, b.x, f), z: lerp(a.z, b.z, f), y: lerp(a.y, b.y, f), g: a.g }); } }
-        q.push(Object.assign({}, pts[n - 1]));
+        q.push(Object.assign({}, pts[n - 1])); lines.push(q);
+      }
+      // (7.50-7.54 km and from 26.34 km to 60 m past the start line, right: the stations' lines run up to 6 m inside the game's barrier line, wider than the real road, and stood
+      // broken there. All the lines beside each other and their platform move out by the same distance along the road's normal, 1.4 m past the
+      // barrier for the nearest one, eased over HK_OUT's last number of metres along the road and gone 45 m from it: the user's choice, 23. 12. 2026)
+      railOff = hkRailOut(lines);
+      for (const q of lines) for (const o of q) { const v = o.g === 2 ? null : railOff(o.x, o.z); if (v) { o.x += v[0]; o.z += v[1]; } }
+      for (const q of lines) {
         // (5.22-5.52 km, left: the line runs along the road's edge, up to 1.7 m inside the game's barrier line; its axis is moved out to 1.4 m past it,
         // eased over 30 m, as the buildings are: before, those pieces were left out and the line stood broken above the road)
         const need = q.map(o => { const v = vrNear(o.x, o.z), m = v.i < 0 ? -1 : v.i * T.ds - T.startS; return o.g === 0 && m > 5220 && m < 5520 && v.lat < 0 ? [Math.max(0, 1.4 - (v.d - T.bl[v.i])), -T.nx[v.i], -T.nz[v.i]] : null; });
@@ -475,6 +512,7 @@
         ends.push(e); if (e.far) hills.push(e);
       }
       HKR = { cells, all, segs, ends, hills, mouths, lakeY: D.far.lakeH - base }; P.hfix = hkFix; hkBeds();
+      hkRailUp(rail, cross);
       out.riverBed = HKV ? hkBed : null;   // (js/world-hakone-okolica.js lays the water in it)
     }
 
@@ -754,6 +792,7 @@
        truss on the longer spans) and concrete piers; the overhead line's steel masts every ~40 m with their arms over the track, the wires;
        the tunnels' portals; the level crossing (the rails across the road, its gates and signals each side); the stations' platforms with a
        shelter; hydrangeas along the line, in flower in early summer ---- */
+    const gaps = [];   // (the pieces left out: [m past the start line, length]; tests/browser/hakone.test.mjs)
     let nHyd = 0, nCross = 0, nRailM = 0, nRailWall = 0, nStop = 0, nPortal = 0;
     yield;
     const hyd = new IChunks(hkPlantGeo(4), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96);
@@ -763,7 +802,7 @@
       const railNear = (x, z) => { const Lq = HKR.cells.get(Math.floor(x / 16) * 65536 + Math.floor(z / 16)); let b = 1e9; if (Lq) for (const s of Lq) { const ex = s[3] - s[0], ez = s[4] - s[1], t = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1); b = Math.min(b, Math.hypot(s[0] + ex * t - x, s[1] + ez * t - z)); } return b; };
       // the platforms: a concrete slab at the height of the rails beside it, a shelter over its middle
       for (const pl of D.plat) {
-        const pts = []; for (let k = 0; k + 1 < pl.length; k += 2) pts.push([pl[k] / 10, pl[k + 1] / 10]);
+        const pts = []; for (let k = 0; k + 1 < pl.length; k += 2) { const x = pl[k] / 10, z = pl[k + 1] / 10, v = railOff(x, z); pts.push(v ? [x + v[0], z + v[1]] : [x, z]); }   // (moved out with the lines beside it)
         if (pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.5) pts.pop();
         let cx = 0, cz = 0; for (const p of pts) { cx += p[0] / pts.length; cz += p[1] / pts.length; }
         let yr = null, bd = 1e9; for (const q of rail) for (const o of q) { const d = Math.hypot(o.x - cx, o.z - cz); if (d < bd) { bd = d; yr = o.y; } }
@@ -781,7 +820,7 @@
         let lastMast = -99;
         for (let k = 0; k + 1 < q.length; k++) {
           const a = q[k], b = q[k + 1]; if (a.g === 2) continue;
-          if (a.g === 0 && Math.min(a.dd, b.dd) < 0.3) continue;   // (across the road and its verge: the level crossing's own rails)
+          if (a.g === 0 && Math.min(a.dd, b.dd) < 0.3) { gaps.push([Math.round(a.i * T.ds - T.startS), Math.round(Math.hypot(b.x - a.x, b.z - a.z) * 10) / 10]); continue; }   // (across the road and its verge: the level crossing's own rails)
           const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, tx = dx / l, tz = dz / l, nx = -tz, nz = tx, g = scen.get(a.x, a.z), inn = [(a.x + b.x) / 2, Math.min(a.y, b.y) - 3, (a.z + b.z) / 2];
           const Pq = (p, o, y) => [p.x + nx * o, p.y + y, p.z + nz * o];
           nRailM += l;
@@ -856,6 +895,7 @@
         box(g, bx + e.tx * 1.0, e.y - 0.3, bz + e.tz * 1.0, 1.4, 1.1, 3.2, ang, conc);
         nStop++;
       }
+      out.marks.railGaps = gaps; out.railLines = rail;
       out.marks.railEnds = HKR.ends.map(e => [Math.round(e.x), Math.round(e.z), e.far ? 'portal' : 'stop']);
       // the level crossing(s): the rails across the road (a dark rubber panel between them), the gates (striped booms raised) and the signals
       const yb = [[0.95, 0.8, 0.1], [0.1, 0.1, 0.1]];
