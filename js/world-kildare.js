@@ -60,9 +60,8 @@
         const q = nrNear(x, z), sd = q.i >= 0 && ((T.px[q.i] - x) * -s + (T.pz[q.i] - z) * c) > 0 ? 1 : -1, nd = Math.max(1, Math.floor(L / 4));
         for (let d = 0; d < nd; d++) { const u = (d + 0.5 - nd / 2) * (L / nd), fx = x + c * u - s * sd * (W / 2 + 0.03), fz = z + s * u + c * sd * (W / 2 + 0.03);
           box(g, fx, y, fz, 3.2, Math.min(3.0, h - 0.6), 0.04, rot, d % 5 === 2 ? [0.62, 0.66, 0.7] : [0.42, 0.46, 0.52]); }
-        { const D = 3.6, ax = x - s * sd * (W / 2 + D / 2), az = z + c * sd * (W / 2 + D / 2); let y0 = 1e9, y1 = -1e9;   // (the apron: its top 5 cm over the highest ground under it)
-          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const yy = nrGround(ax + (a * L * c - b * D * s) / 2, az + (a * L * s + b * D * c) / 2); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); }
-          box(g, ax, y0 - 0.25, az, L, y1 - y0 + 0.3, D, rot, [0.66, 0.66, 0.64], [0.7, 0.7, 0.68], true); }
+        { const D = 3.6, n = 2 * nd, F = (u, v) => { const px = x + c * u - s * sd * v, pz = z + s * u + c * sd * v; return [px, nrGround(px, pz) + 0.05, pz]; }, CON = [0.7, 0.7, 0.68], cc = [CON, CON, CON, CON];   // (the apron: 5 cm over the ground, in 2 m pieces along its slope, so along the crews' boxes it lies under the pit lane's asphalt and not over the cars)
+          for (let j = 0; j < n; j++) { const u0 = (j / n - 0.5) * L, u1 = ((j + 1) / n - 0.5) * L; g.quadUp(F(u0, W / 2), F(u1, W / 2), F(u1, W / 2 + D), F(u0, W / 2 + D), cc); } }
         st.garages++;
       } else if (kind === 6) {   // the tower: white render, the race control's glazing round its top floor, a band of windows lower down, a flat roof with a lip
         box(g, x, y - 0.4, z, L, h + 0.4, W, rot, [0.93, 0.93, 0.91], [0.36, 0.37, 0.39], true);
@@ -204,6 +203,7 @@
       woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
+      pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true,   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings)
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.5, 0.52, 0.5], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.5, 0.52, 0.5] },   // a white farmhouse under slate, a grey barn under dark sheeting
       tvSkip: [1, 2, 4, 5, 6], recov: [3], photo: [0, 3, 7], jets: [[0.09, 0.61, 0.38], [0.95, 0.95, 0.95], [1.0, 0.53, 0.24]],   // (TV towers at the gravel right after the start and at the two hairpins)
       colMod: (P) => (x, z, c) => {   // the plain in summer: the pasture lush and deep green, in lighter and darker patches, rushes in the wet hollows; the fields grazed, cut for silage, barley; the paddock grey through the grass
