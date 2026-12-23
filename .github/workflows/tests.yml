@@ -352,7 +352,12 @@ jobs:
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
           echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
-          n=0; if [ -n "$datoteke" ]; then n=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list | grep -cE '^[^ ]+\.test\.m?js$' || true); fi
+          # (seznam v svoji vrstici, brez cevi in brez || true: napaka v tests/run.js ustavi posel, sicer bi bil zelen z 0 testi)
+          n=0
+          if [ -n "$datoteke" ]; then
+            seznam=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list)
+            n=$(printf '%s\n' "$seznam" | grep -cE '^[^ ]+\.test\.m?js$' || true)   # (grep brez zadetka konča z 1)
+          fi
           echo "testov v tem delu: $n"
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - if: ${{ steps.del.outputs.n != '0' }}
