@@ -54,7 +54,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.98, xr: -1.97, w: 0.69, yf: 0.3, yr: 0.3, sill: [-0.905, 0.885], ws: 0.89, ys: 0.21 },
       hauba: { x0: 1.115, x1: 1.846, w: 0.745, bulge: 0.6, rel: true, cells: 3 },
       maska: { x: 1.983, y0: 0.57, lean: 0, yc: 0.572, w: 0.9, h: 0.15, part: 'bumperF' },
-      zmigavci: { front: { x: 1.982, y: 0.44, z: 0.6, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 1.0, y: 0.72, z: 0.8895, host: 'body' },
+      zmigavci: { front: { x: 1.982, y: 0.44, z: 0.6, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 1.0, y: 0.72, z: 0.8895, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.973, y: 0.51, z: 0.45, part: 'bumperR' }, mirror: { x: 0.9905, y: 0.9925, z: 0.955, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.98, 0.42, 0.3], nose: [1.95, 0.59], intake: [1.982, 0.37, 0.84, 0.06], roof: [0.36, 0.6], pod: [1.972, 0.5, 0.76, 0.62], foot: 0.45, part: 'bumperF' },
 
@@ -253,7 +253,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const a of [0, Math.PI]) K.bar(at(a - 0.12, 0.05, 0), at(a - 0.12, R - rr, 0), 0.014, PL2, inn());
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.058, PL, inn({ n: 8, capA: PL2 }));
             face([at(Math.PI / 2, 0.012, -0.014), at(0, 0.012, -0.014), at(-Math.PI / 2, 0.012, -0.014), at(Math.PI, 0.012, -0.014)], ALU, [-ax[0], -ax[1], 0], CI);
-            K.cyl(at(0, 0, 0.02), [0.6, 0.734, DZ], 0.03, PL, inn({ n: 6 }));
+            K.cyl(at(0, 0, 0.02), [0.6, 0.734, DZ], 0.03, PL, inn({ n: 6, capA: null, capB: null }));   // (its ends in the hub and in the dashboard)
             for (const sd of [-1, 1]) K.bar(at(0, 0, 0.09), at(sd > 0 ? 0.1 : Math.PI - 0.1, 0.15, 0.07), 0.008, BLK, inn({ n: 3 })); }
           // the front seats: the base on the floor, the cushion and the back between their bolsters (grey cloth, the cyan stripe up the
           // back), a headrest each; the belts across
@@ -381,9 +381,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tub(1.24, 1.52, 0.02, 0.27, 0.196, 0.232, 0.02, ALU2, ALU);   // the drive unit's case through its tray
             K.bar([-1.04, 0.2, -0.56], [-1.04, 0.2, 0.56], 0.028, STL, { n: 3 });   // the twist beam across
             for (const sd of [-1, 1]) {
-            K.bar([1.26, 0.33, sd * Z0], [1.26, 0.31, sd * 0.62], 0.022, STL, { n: hi ? 4 : 3 });   // the half shafts, out of the unit to the hubs
-            K.bar([1.03, 0.218, sd * 0.34], [1.26, 0.215, sd * 0.62], 0.014, STL, { n: 3 });   // the front lower arms
-            K.bar([-0.86, 0.192, sd * 0.52], [-1.28, 0.3, sd * 0.6], 0.022, STL, { n: 3 }); }   // the twist beam's trailing arms, their feet under the pan's end
+            K.bar([1.26, 0.33, sd * Z0], [1.26, 0.31, sd * 0.675], 0.022, STL, { n: 3, r2: 0.008 });   // the half shafts, out of the unit to the hubs (the wheels' inner faces, on the steering axis: at full lock inside the rims, clear of the tyres)
+            K.bar([1.03, 0.218, sd * 0.34], [1.26, 0.215, sd * 0.675], 0.014, STL, { n: 3 });   // the front lower arms
+            K.bar([1.26, 0.2, sd * 0.661], [1.26, 0.33, sd * 0.661], 0.014, STL, { n: 3 });   // the uprights: the arm and the shaft meet on them
+            K.bar([-0.86, 0.192, sd * 0.52], [-1.28, 0.3, sd * 0.66], 0.022, STL, { n: 3 }); }   // the twist beam's trailing arms, their feet under the pan's end
             if (hi) {
               tub(0.98, 1.06, 0, 0.33, 0.19, 0.232, 0.01, STL);   // the cross-member behind the unit, the lower arms' feet on its ends
               for (const x of [-0.39, 0, 0.39]) fc([[x - 0.02, 0.1655, -0.56], [x + 0.02, 0.1655, -0.56], [x + 0.02, 0.1655, 0.56], [x - 0.02, 0.1655, 0.56]], BAT2, [0, -1, 0]);   // the case's pressed ribs

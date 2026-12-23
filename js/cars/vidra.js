@@ -55,10 +55,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.433, 0.4, -0.5], r: [-2.433, 0.42, 0.5] },
       lovilci_blata: { x: [1.0, -1.93], z: [0.7, 0.94], y: [0.33, 0.07], sill: [-1.05, 0.97, 0.26, 0.94], part: 'body' },
       // (js/deli/streha.js) the roof is glass from the windscreen to the tail: no sunroof, no roof scoop (the electric takes in no air); the
-      // aerials glued on the glass's flat middle (y: just over it, the longest too, the glass falls 2.5 cm a metre to the tail; on the paint
-      // there is no room: the boot lid's strip is 20 cm long), beside the roof's number: the rods on its right, the fins on its left (the
-      // prototype wing's +0.2 brings those in, not out over the falling edge); the louvres on the rear glass
-      antena: { x: -0.1, z: 0.25, fin: [-0.26, -0.25], front: [-0.05, 0.25], whip: -0.15, y: 1.4131, part: 'body' },
+      // aerials glued on the glass beside the roof's number, clear of its disc (r 0.27 at x -0.35): the rods on its right, the fins on its
+      // left, with any wing (side); y: just over the glass there, the longest too (it falls 2.5 cm a metre to the tail, 13 cm a metre to the
+      // sides); on the paint there is no room: the boot lid's strip is 20 cm long; the louvres on the rear glass
+      antena: { x: -0.1, z: 0.31, fin: [-0.26, -0.31], side: true, front: [-0.05, 0.31], whip: -0.15, y: 1.4062, part: 'body' },
       zaluzije: { x0: -1.95, y0: 1.072, x1: -1.3, y1: 1.242, w: 0.5, part: 'trunk' },
       // (js/deli/bok.js) the mirrors in the camera pods' places; the long doors inside their shut lines, their flush handles, their glass (a
       // net, a light pane) up to the roof's front edge, the slanting corner ahead of it left as it is; brakes, nuts
@@ -137,7 +137,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the rear bumper: the diffuser with its turquoise fins
         K.part('bumperR', () => {
           // (the garage's kit in place of the splitter and the diffuser: mounts.aero; the fins stay with the kits that keep the diffuser's box)
-          K.deli('aero', () => { K.box(2.36, 0.17, 0, 0.26, 0.025, 1.8, 0, DK, null, false, { part: 'bumperF' }); K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); },
+          K.deli('aero', () => { K.box(2.36, 0.24, 0, 0.26, 0.04, 1.8, 0, DK, null, false, { part: 'bumperF' }); K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); },
             (n) => { if ([0, 1, 2, 3, 5, 6, 10, 13].includes(n)) for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.42, 0.16, z, 0.16, 0.13, 0.02, 0, TEAL); });
         }, { hinge: [[-2.3, 0.3, -0.8], [-2.3, 0.3, 0.8]] });
         K.part('hood', () => K.deli('hauba', () => {}));

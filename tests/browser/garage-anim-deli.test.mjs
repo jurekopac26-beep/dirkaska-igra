@@ -1,3 +1,5 @@
+// @run 100 s
+// @run with ^js/garage-anim-deli\.js$|^js/garage3d\.js$|^js/deli/|^garaza\.html$
 // The garage's shows for the parts that had none (js/garage-anim-deli.js, 21. 12. 2026; the templates: docs/garaza-animacije.md):
 // 1. The module knows the ten parts (seven carried by an arm, three films) and not the abolished stevilke.
 // 2. On a car that draws them (Kolibri): each of the seven goes on by an arm off the trolley as the real part (Render.deliMesh), at its
@@ -56,6 +58,16 @@ try {
     T.check(`${el}: at its own place on the car`, !!r.loc && r.plan.hit && WHERE[el](r.loc, r.K), JSON.stringify({ loc: r.loc, K: r.K, out: r.plan && r.plan.out }));
     if (el === 'relijske_luci') T.check('relijske_luci: the car\'s lamps flash twice, then are as before the show', lit0[0] != null && r.flash.length === 2 && r.flash.every(q => q > 0.1) && r.lit.join() === lit0.join(), JSON.stringify({ before: lit0, flash: r.flash, after: r.lit }));
   }
+  // the look's end leaves the lamps to the garage's idleOn, whatever that says: here one with the lamps out (the look alone, over stand-ins)
+  const end = await page.evaluate(() => {
+    const cv = { kit: { front: 2, rear: -2, top: 1.4, bottom: 0.2, hw: 0.9 } }, log = []; let lit = 0;
+    const no = () => { }, none = function* () { };
+    const X = { cur: cv, EZ: {}, SFX: { click: no }, view: no, fitLog: no, glint: no, sparkle: no, camTo: none, wait: none, par: function* (...g) { for (const q of g) yield* q; },
+      lamps: (c, h) => { lit = h; log.push(h); }, idleOn: (c) => { if (c === cv) { lit = 0; log.push('idle'); } } };
+    for (const _ of GarageAnimDeli.look(X, 'relijske_luci', { at: {}, K: cv.kit, S: { sd: 1 } }, none())) { /* to its end */ }
+    return { lit, log: log.join() };
+  });
+  T.check('relijske_luci: two flashes, then the lamps as the garage\'s idleOn sets them (out stays out)', end.lit === 0 && end.log === '1,0,1,0,idle', JSON.stringify(end));
   const BAND = { soncni_pas: [0.6, 0.9], zatemnitev: [0.35, 0.65], crte: [-1, 0.01] };   // (the lower edge of the film's band, of the car's height)
   for (const el of FILM) {
     const r = await run(el, 7), k = r.lay ? (r.lay.h1 - r.K.bottom) / (r.K.top - r.K.bottom) : null;

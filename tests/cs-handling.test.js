@@ -130,12 +130,15 @@ const { topOf, t200, spinTo } = H;   // (60 s flat out; 0-200 km/h; the wheelspi
   band('truck on makadam: 0-100 km/h quicker than the rally car', rm.t100 - tm.t100, 0.6, 1.6, ' s');
   H.surf(2); const vT = topOf('truck')._v * 3.6, vR = topOf('rally')._v * 3.6; H.surf(0);
   band('truck on grass: faster than the rally car (the loose ground holds it back less)', vT - vR, 10, 40, ' km/h');
-  // a hard landing (3 m up, falling at 12 m/s): damage for the rally car, none for the truck, and it keeps more of its speed
+  // a hard landing (3 m up, falling at 12 m/s): damage for the rally car, none for the truck, and it keeps more of its speed (blow: the
+  // landing's knock whole, HITS.log; the car takes exactly its share of it, the ~100 knocks of docs/igra.md, »Vzdržljivost«: knockK)
   const hilly = Object.assign({}, plane, { hasElev: true, elevAt: () => ({ y: 0, grade: 0, curv: 0 }) });
-  const drop = (id) => { const c = mkCar(id, { v: 72 }); c.air = 1; c.y = 3; c.vy = -12; for (let i = 0; i < 1.2 / DT; i++) { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; c.step(DT, hilly); } return { dmg: c.dmg, v: Math.hypot(c.vx, c.vz) * 3.6 }; };
+  const drop = (id) => { const c = mkCar(id, { v: 72 }); let blow = 0; C.HITS.log = (k, amt) => { if (k === c) blow += amt; }; c.air = 1; c.y = 3; c.vy = -12; for (let i = 0; i < 1.2 / DT; i++) { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; c.step(DT, hilly); } C.HITS.log = null;
+    return { dmg: c.dmg, blow, share: blow * C.knockK(c) * (c.m.dmgK || 1), v: Math.hypot(c.vx, c.vz) * 3.6 }; };
   const dT = drop('truck'), dR = drop('rally');
-  band('a hard landing: the rally car damaged', dR.dmg, 0.02, 0.1);
-  band('a hard landing: the truck not (it lands softly)', dT.dmg, 0, 0);
+  band('a hard landing: the rally car damaged (the blow)', dR.blow, 0.02, 0.1);
+  band('a hard landing: the damage exactly its share of the blow', dR.dmg / dR.share, 1 - 1e-9, 1 + 1e-9);
+  band('a hard landing: the truck not (it lands softly)', dT.blow + dT.dmg, 0, 0);
   band('a hard landing: the truck keeps more of its speed than the rally car', dT.v - dR.v, 3, 12, ' km/h');
 }
 

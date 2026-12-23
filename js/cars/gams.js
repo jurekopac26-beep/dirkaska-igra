@@ -46,7 +46,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/spredaj.js) the bumpers' faces, the splitter's foot (the stock splitter), the sills between the box arches; the bonnet between
       // the louvres; the black band between the lamps; the indicators over the corner intakes, ahead of the front arches, under the tail lamps
       aero: { xf: 2.12, xr: -2.09, w: 0.79, yf: 0.28, yr: 0.32, sill: [-0.93, 0.84], ws: 0.87, ys: 0.25, exh: [0.6, 0.06] },
-      hauba: { x0: 0.95, x1: 1.98, w: 0.54 },
+      hauba: { x0: 0.95, x1: 1.90, w: 0.54 },
       maska: { x: 2.121, y0: 0.62, lean: 0, yc: 0.62, w: 0.7, h: 0.05 },
       zmigavci: { front: { x: 2.122, y: 0.52, z: 0.7, w: 0.12, h: 0.03, part: 'body' }, side: { x: 1.82, y: 0.66, z: 0.884, host: 'body' },
         rear: { x: -2.082, y: 0.5, z: 0.7, part: 'bumperR' }, mirror: { x: 0.7105, y: 1.0, z: 0.97, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
@@ -65,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },
       // (js/deli/bok.js) the stock mirrors; the doors inside their shut lines, the handles over the peaks, the glass from the door's rear edge
       ogledala: { x: 0.66, y: 1.0, z: 0.97, w: 0.12, h: 0.09, d: 0.15, z0: 0.8 },
-      vrata: { x: [-0.36, 0.77], y: [0.43, 0.9], handle: [-0.22, 0.83, 0.911, 0.15, 0.028], win: [[-0.33, 0.08], [0.3, 0.08], [0.03, 0.6], [0.03, 0.9], [-0.33, 0.9]], frame: [-0.37, -0.33, 0.9, 0.98], netIn: 0.004 },
+      vrata: { x: [-0.36, 0.77], y: [0.43, 0.9], handle: [-0.22, 0.83, 0.911, 0.15, 0.028], win: [[-0.33, 0.08], [0.3, 0.08], [0.03, 0.6], [0.03, 0.9], [-0.33, 0.9]], frame: [-0.37, -0.33, 0.9, 0.98], netIn: 0.004, rub: 0.88 },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 },
       // (js/deli/barve.js) the stripes beside the scoop and the start number; the decals on the doors over the peaks, ahead of the front arches,
       // on the quarters; the sun strip; the calipers; the fuel cap on the right rear quarter (none stock)
@@ -346,9 +346,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               tub(-0.82, -0.4, -0.42, 0.24, 0.262, FY, 0.02, KEV);   // the tank's guard, left of the tunnel
               for (const x of [-0.72, -0.5]) fc([[x - 0.012, 0.2605, -0.68], [x + 0.012, 0.2605, -0.68], [x + 0.012, 0.2605, -0.16], [x - 0.012, 0.2605, -0.16]], STL, [0, -1, 0]);   // its straps
               for (const sd of [-1, 1]) {
-                K.bar([1.27, 0.33, sd * 0.3], [1.27, 0.33, sd * 0.67], 0.021, STL, { n: 3 });   // the front half shafts
-                K.bar([1.15, 0.275, sd * 0.3], [1.27, 0.25, sd * 0.66], 0.018, STL, { n: 3 });   // the front lower arms
-                K.bar([-1.25, 0.275, sd * 0.14], [-1.36, 0.25, sd * 0.66], 0.018, STL, { n: 3 });   // the rear lower arms
+                K.bar([1.27, 0.33, sd * 0.3], [1.27, 0.33, sd * 0.625], 0.021, STL, { n: 3 });   // the front half shafts, to the hub carriers (further out the turned wheel would cut them)
+                K.bar([1.15, 0.275, sd * 0.3], [1.27, 0.25, sd * 0.615], 0.018, STL, { n: 3 }); K.bar([1.27, 0.235, sd * 0.615], [1.27, 0.35, sd * 0.615], 0.016, STL, { n: 3 });   // the front lower arms, each to its hub carrier (inside the rim's sweep at full lock)
+                K.bar([-1.25, 0.275, sd * 0.14], [-1.36, 0.25, sd * 0.68], 0.018, STL, { n: 3 });   // the rear lower arms
                 for (const [x, xt] of [[1.27, 1.27], [-1.36, -1.38]]) K.bar([x, 0.27, sd * 0.585], [xt, 0.62, sd * 0.565], 0.026, [0.62, 0.52, 0.2], { n: 3 });   // the dampers
                 for (const z of [0.3]) { const p = [[-1.94, 0.225, sd * z], [-1.94, FY, sd * z], [-1.6, FY, sd * z]]; K.face(p, PAN2); K.face(p.slice().reverse(), PAN2); } }   // the diffuser's strakes
               K.bar([1.44, 0.305, -0.5], [1.44, 0.305, 0.5], 0.011, STL, { n: 3 }); K.bar([-1.5, 0.3, -0.48], [-1.5, 0.3, 0.48], 0.011, STL, { n: 3 });   // the anti-roll bars

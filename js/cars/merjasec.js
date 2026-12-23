@@ -130,7 +130,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         let lip = false;   // (the stock splitter drawn: no garage kit fitted, so the stock diffuser of the tail too)
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.423, 0.38, 0, 1.3, 0.24, { slats: 4 }));
-          K.deli('aero', () => { K.box(2.34, 0.15, 0, 0.3, 0.025, 1.96, 0, DK); lip = true; });
+          K.deli('aero', () => { K.box(2.34, 0.24, 0, 0.3, 0.04, 1.96, 0, DK); lip = true; });
           K.deli('relijske_luci', () => {});   // (stock: none)
         }, { hinge: [[2.3, 0.3, -0.8], [2.3, 0.3, 0.8]] });
         for (const id of ['zmigavci', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});   // (stock: none)
@@ -188,9 +188,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([RX, 0.31, -0.13], [RX, 0.31, 0.13], 0.12, ALU2, { n: 6 });   // the differential, its nose
             tub(-2.32, -1.95, 0, 0.4, 0.2, BY, 0.03, [0.13, 0.13, 0.14], [0.16, 0.16, 0.17]);   // the fuel tank under the boot, between the silencers
             for (const sd of [-1, 1]) {
-              K.bar([RX, 0.31, sd * 0.13], [RX, 0.35, sd * 0.7], 0.022, STL, { n: 3 });   // the half shafts
-              if (hi) { K.bar([RX + 0.22, 0.26, sd * 0.25], [RX, 0.3, sd * 0.69], 0.022, STL, { n: 3 }); }   // the rear lower arms
-              K.bar([FX, 0.235, sd * 0.45], [FX, 0.28, sd * 0.68], 0.022, STL, { n: 3 });   // the front lower arms
+              K.bar([RX, 0.31, sd * 0.13], [RX, 0.35, sd * 0.73], 0.022, STL, { n: 3 });   // the half shafts
+              if (hi) { K.bar([RX + 0.22, 0.26, sd * 0.25], [RX, 0.3, sd * 0.73], 0.022, STL, { n: 3 }); }   // the rear lower arms
+              K.bar([FX, 0.235, sd * 0.45], [FX, 0.28, sd * 0.74], 0.022, STL, { n: 3 });   // the front lower arms
               // the exhaust, one line a bank: from the down pipe under the floor beside the tunnel, the centre silencer, over the axle
               K.bar([1.04, 0.3, sd * 0.26], [0.25, 0.235, sd * 0.27], 0.03, EXH, { n: 3 });
               K.cyl([0.25, 0.235, sd * 0.27], [-0.45, 0.235, sd * 0.27], 0.055, EXH, { n: 4 });

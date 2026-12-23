@@ -1,11 +1,11 @@
 {
  "sim": {
   "irishtown/race/cs": {
-   "digest": "a630ec43d6d91099b55f6689",
-   "lead": 1643.3,
+   "digest": "b58e8bca8fc478a5bd5c546c",
+   "lead": 1641.3,
    "car0": [
-    58.96,
-    -192.31
+    57.06,
+    -191.11
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "irishtown/demo/cs": {
-   "digest": "a9e558334ea38f38f15a2df4",
+   "digest": "af9470b7825094d86462c302",
    "lead": 1764,
    "car0": [
     192.73,
@@ -29,11 +29,11 @@
    }
   },
   "irishtown/upg/cs": {
-   "digest": "85ec221224cbb10b9e20be93",
+   "digest": "669773b97e48d05fd189381d",
    "lead": 1749.3,
    "car0": [
-    186.99,
-    -138.59
+    -493.92,
+    -103.14
    ],
    "cover": {
     "dmg": 0,
@@ -43,56 +43,56 @@
    }
   },
   "irishtown/crash/cs": {
-   "digest": "9109578aa498d74095a8e1fd",
+   "digest": "8190ba9bbdcd7c07d800eeea",
    "lead": 1620.7,
    "car0": [
-    -4.82,
-    -143.72
+    3.89,
+    -146.05
    ],
    "cover": {
-    "dmg": 0.84,
-    "loose": 3,
+    "dmg": 0.82,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "irishtown/formula/cs": {
-   "digest": "07f6aa65f24880ece2da046a",
+   "digest": "460e87775bb2d9be1cda9e01",
    "lead": 1762.3,
    "car0": [
-    71.89,
-    -191.86
+    104.29,
+    -161.77
    ],
    "cover": {
-    "dmg": 0.5,
+    "dmg": 0.55,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "irishtown/lm/cs": {
-   "digest": "e33f81d36d35875f4ffa55ba",
-   "lead": 1731.4,
+   "digest": "46a0925e50bdaf7afe1b2c74",
+   "lead": 1731.2,
    "car0": [
-    79.47,
-    -184.13
+    69.54,
+    -193.12
    ],
    "cover": {
-    "dmg": 0.52,
+    "dmg": 0.59,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "irishtown/car/cs": {
-   "digest": "2b2f06cbbd2ce6bfb818e5d7",
+   "digest": "e896d7ecd582a59e7c22651e",
    "lead": 1620.7,
    "car0": [
-    -14.02,
-    -138.97
+    -57.4,
+    -74.21
    ],
    "cover": {
-    "dmg": 0.26,
+    "dmg": 0.29,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "irishtown/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 154.23,
+   "winner": 155.3,
    "spins": 0,
-   "walls": 4,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "73ea896bbc297d9e6e8afd1f"
+   "digest": "c865eaf376043ccdb764176d"
   },
   "irishtown/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 186.81,
+   "winner": 186.7,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f627401d266c0d5eba1009a4"
+   "digest": "aebf4903b836e8a760eca59c"
   },
   "irishtown/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 142.75,
+   "winner": 143.07,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "621b3adb57c0333c499d087b"
+   "digest": "a09a7ce898a5d79e96bf11a6"
   },
   "irishtown/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 144.73,
+   "winner": 143.59,
    "spins": 0,
-   "walls": 3,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "264e5d313c66e496d22323c3"
+   "digest": "dabb2de5bc4145ee052db602"
   },
   "irishtown/cs/car": {
    "finished": 13,
    "cars": 13,
    "winner": 156.41,
    "spins": 0,
-   "walls": 6,
-   "rescues": 1,
+   "walls": 0,
+   "rescues": 0,
    "nan": false,
-   "digest": "b0ac055c5b78260d4c17c173"
+   "digest": "d2358c5fb21c31584d3d4795"
   }
  },
  "world": {

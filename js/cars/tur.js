@@ -7,6 +7,7 @@
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
+  const ROUND = Array.from({ length: 12 }, (_, i) => [0.112 * Math.cos(i * Math.PI / 6), 0.112 * Math.sin(i * Math.PI / 6)]);   // (the round lamp's outline: the garage's lamps as big as the stock ones)
   VEHICLE_DEFS.push({
     id: 'tur', name: 'TUR 6x6', cat: 'teren', ord: 6, drive: 'AWD',
     desc: 'Terenski poltovornjak na šestih gnanih kolesih: snorkel, svetlobni pas, dolg keson.',
@@ -39,7 +40,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // six wheels (no wing: the bed is open, the cab's roof carries the rack; no roof scoop: its mouth would stand right behind the light bar,
     // the snorkel breathes for the engine; no boot lid: the bed is open)
     mounts: {
-      zarometi: { x: 2.955, y0: 1.12, lean: 0, zc: 0.74, yc: 1.12, s: 0.22, hosts: ['headL', 'headR'], depth: 0.04 },
+      zarometi: { x: 2.955, y0: 1.12, lean: 0, zc: 0.74, yc: 1.12, s: 0.45, hosts: ['headL', 'headR'], depth: 0.04, shape: ROUND, bulge: 0, ringW: 0.01, socket: 'host' },
       platisca: {},
       // (js/deli/spredaj.js) the kit's lips under the steel bumpers (no skirts: the steps hang under the doors); the bonnet's top from the
       // cowl to the nose; the grille between the lamps; the indicators on the nose under the lamps, on the front fenders, on the rear
@@ -65,7 +66,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zaluzije: { x0: -0.725, y0: 1.5, x1: -0.683, y1: 2.04, w: 0.7, part: 'body' },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },
-      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.96, crease: [0.98, 1.25] },
+      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25] },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.1, 0.18], a: [70, 125] },
       // (js/deli/barve.js) the looks; the stripes over the bonnet and the cab's roof (not over the open bed); the decals over the number's
       // height on the doors, on the fenders, on the bed's sides, the bonnet and the roof; the fuel cap on the right behind the cab's door
@@ -163,7 +164,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl = (a, b, r, col, o) => cyl(a, b, r, col, Object.assign({}, o, { n: Math.min((o && o.n) || 6, 5) }));
           K.flare = (x, r0, r1, z0, z1, col, o) => flare(x, r0, r1, z0, z1, col, Object.assign({}, o, { n: 4 }));
           try { K.deli(id, () => {}); } finally { K.cyl = cyl; K.flare = flare; } };
-        K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'crte', 'nalepke', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        for (const id of ['crte', 'nalepke']) K.deli(id, () => {});   // (outside the body part: each on the panel under it, the bonnet's lift with it)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin (the driver's place left); the
         //      V8 in the bay. Nothing stands higher than the old plain seats' backs did (front 1.60, the bench 1.52) and nothing hangs
         //      from the roof: the roof's room to cave in is measured from what is under it (crash.test.mjs's roof field) ----

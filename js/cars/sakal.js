@@ -100,7 +100,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [2.24, 0.84, 0.19, 0.56, 0.66, 0.6, 0.02, 'b', 0.07]],         // the nose's face: the mouth
         eye: { x: -0.42, y: 1.04 },
       },
-      wheels: { style: 'deep', w: 0.27, wR: 0.29, rim: [0.62, 0.48, 0.26], gap: 0.03 },
+      // (face: the deep style's own five spokes and cap; hub: on a front wheel (the narrower one) its hub inboard, with a garage's rims too:
+      // it turns with the wheel, so it closes the gap to the lower arm, which has to stop short of the wheel at full lock)
+      wheels: { style: 'deep', w: 0.27, wR: 0.29, rim: [0.62, 0.48, 0.26], gap: 0.03, face: (h) => {
+        const { rr, zd } = h, RIM = [0.62, 0.48, 0.26];
+        for (let k = 0; k < 5; k++) h.spokeQ(k / 5 * Math.PI * 2, rr * 0.1, rr * 0.18, h.r1, RIM, h.z0, h.top - 0.03);
+        h.capF(rr * 0.2, 6, RIM.map(v => Math.min(1, v * 1.15)), zd + 0.008, 0.012);
+      }, hub: (h) => {
+        const { zo } = h, T = Math.PI / 3, H = [0.3, 0.3, 0.32], q = (i, r, z) => [Math.cos(i * T) * r, Math.sin(i * T) * r, z];
+        if (h.full && zo < 0.14) for (let i = 0; i < 6; i++) { const a = -zo, b = -0.226;
+          h.g.quadO(q(i, 0.085, a), q(i, 0.05, b), q(i + 1, 0.05, b), q(i + 1, 0.085, a), H, [0, 0, (a + b) / 2]); h.g.triO([0, 0, b], q(i, 0.05, b), q(i + 1, 0.05, b), H, [0, 0, 5]); } } },
       build(K) {
         const P = K.paint, B = K.black, G = K.GLASS, DK = [0.08, 0.08, 0.09], D = [0.12, 0.12, 0.13];
         // the shell: the paint; the glass (the windscreen, the side windows along the roof, the rear glass); the sills dark between the
@@ -120,7 +129,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         DC.side([[XA + 0.03, 0.3], [XB - 0.03, 0.3], [XB - 0.03, 0.38], [XA + 0.03, 0.38]], B, null, 0.006);
         DC.band([[-0.95, 0], [-0.84, 0], [-0.84, 1], [-0.95, 1]], B, null, 0.01);
         for (const sd of [-1, 1]) {
-          K.number(0.25, 0.6, sd * 0.94, 0.28, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' });
+          K.number(0.25, 0.6, sd * 0.955, 0.28, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' });
         }
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.66, 0.8, sd * 0.94, 0.13, 0.025, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (the garage's doors: mounts.vrata)
         // the wide bolted-on arches, dark, front and rear
@@ -343,17 +352,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([RX, 0.3, -0.1], [RX, 0.3, 0.1], 0.092, AL2, ob(5));
           K.cyl([RX + 0.22, 0.3, 0], [RX + 0.08, 0.3, 0], 0.036, AL2, ob(3, { r2: 0.05, capB: null }));
           // the half shafts up to the hubs; Visoki: the rear subframe (two tubes across, a rail each side), the lower arms, the red springs
-          for (const s of [-1, 1]) { K.bar([RX, 0.3, s * 0.1], [RX, 0.335, s * 0.68], 0.02, ST2, ob(3));
+          for (const s of [-1, 1]) { K.bar([RX, 0.3, s * 0.1], [RX, 0.335, s * 0.72], 0.02, ST2, ob(3));
             if (hi) { K.box(RX, 0.288, s * 0.4, 0.42, 0.04, 0.05, 0, ST, null, false, o);
-              for (const dx of [-0.13, 0.13]) K.bar([RX + dx, 0.285, s * 0.42], [RX + dx * 0.3, 0.24, s * 0.68], 0.016, AL, ob(3));
+              for (const dx of [-0.13, 0.13]) K.bar([RX + dx, 0.285, s * 0.42], [RX + dx * 0.3, 0.24, s * 0.72], 0.016, AL, ob(3));
             } }
           K.deli('vzmeti', () => { if (hi) for (const s of [-1, 1]) K.bar([RX - 0.052, 0.4, s * 0.593], [RX - 0.068, 0.6, s * 0.554], 0.042, RED, ob(3)); });   // (the garage's at all four wheels in their place)
           if (hi) for (const dx of [-0.19, 0.19]) K.bar([RX + dx, 0.31, -0.42], [RX + dx, 0.31, 0.42], 0.022, ST, ob(3));
-          // the front cross member under the sump, the lower arms to the hubs; the rack ahead of the axle (Visoki: its track rods)
+          // the front cross member under the sump, the lower arms to the uprights (clear of the wheel at full lock; the wheel's hub, wheels.face, meets them); the rack ahead of the axle (Visoki: its track rods)
           K.box(FX, 0.2, 0, 0.1, 0.04, 0.84, 0, ST, null, false, o);
           K.cyl([FX + 0.25, 0.225, -0.3], [FX + 0.25, 0.225, 0.3], 0.02, AL2, ob(3, { capA: null, capB: null }));
-          for (const s of [-1, 1]) { K.bar([FX, 0.222, s * 0.42], [FX, 0.235, s * 0.68], 0.018, AL, ob(3));
-            if (hi) K.bar([FX + 0.25, 0.225, s * 0.3], [FX + 0.17, 0.25, s * 0.68], 0.009, ST2, ob(3)); }
+          for (const s of [-1, 1]) { K.bar([FX, 0.222, s * 0.42], [FX, 0.27, s * 0.625], 0.018, AL, ob(3));
+            if (hi) {   // (the track rod ends on the upright's steering arm, inside the wheel's turn: clear of the wheel at full lock)
+              K.bar([FX + 0.25, 0.225, s * 0.3], [FX + 0.065, 0.275, s * 0.54], 0.009, ST2, ob(3));
+              K.bar([FX, 0.225, s * 0.615], [FX, 0.36, s * 0.615], 0.016, AL, ob(3)); K.bar([FX, 0.285, s * 0.615], [FX + 0.07, 0.275, s * 0.535], 0.011, AL, ob(3)); } }
           // the exhaust: on from the downpipe, along the right of the tunnel under the floor, under the half shaft, the small silencer
           // under the boot, up into the big pipe in the bumper; Visoki: its rubber hangers, the alloy heat shield over the pipe
           // (the garage's exhaust: the downpipe on into its drum behind the fuel cell, options 6 and 9 to 16 into its own pipes' front ends)

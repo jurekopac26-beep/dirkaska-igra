@@ -174,7 +174,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      silencer's heat shield, the guard's slots and hatch (the inner block's budget is shared with the cabin and the bay) ----
         { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.105, 0.105, 0.112], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35],
             RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2], TNK = [0.13, 0.13, 0.14], SHD = [0.5, 0.5, 0.52];
-          const hi = K.hi, WZ = 0.58, FY = 0.265, UY = 0.36, AX = 0.62;   // (WZ: between the wheel houses; FY: the cabin's floor; UY: the raised floor (tunnel, axles); AX: the hubs' inner ends)
+          const hi = K.hi, WZ = 0.58, FY = 0.265, UY = 0.36, AX = 0.675, AR = 0.668;   // (WZ: between the wheel houses; FY: the cabin's floor; UY: the raised floor (tunnel, axles); AX: the front wheels' inner faces (the arms end there on the steering axis: at full lock inside the rims, clear of the tyres); AR: the rear hubs' inner ends)
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
@@ -201,18 +201,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             pan(0.98, 0.346, 1.1, 0.346, -0.25, 0.25, STL);
             for (const sd of [-1, 1]) {
               bar([1.04, 0.29, sd * 0.4], [1.175, 0.25, sd * AX], 0.02, STL, 3);
-              bar([1.175, 0.335, sd * 0.16], [1.175, 0.34, sd * AX], 0.02, STL, 3); }
+              K.bar([1.175, 0.335, sd * 0.16], [1.175, 0.34, sd * AX], 0.02, STL, { n: 3, r2: 0.007 });
+              bar([1.175, 0.235, sd * (AX - 0.016)], [1.175, 0.36, sd * (AX - 0.016)], 0.016, STL, 3); }   // the upright: the arm and the shaft meet on it
             // the angle drive behind the engine, the shaft down the tunnel, the rear differential, its half shafts
             cyl([1.24, 0.315, -0.075], [1.1, 0.31, -0.065], 0.065, ALU2, 5, 6, { r2: 0.045, capA: null, capB: null });
             bar([1.1, 0.31, -0.065], [0.72, 0.31, -0.055], 0.024, STL, 3, 4); bar([0.72, 0.31, -0.055], [-1.2, 0.31, -0.045], 0.024, STL, 3, 4);
             cyl([-1.2, 0.315, -0.03], [-1.5, 0.315, -0.03], 0.085, ALU, 5, 8);
-            for (const sd of [-1, 1]) bar([-1.385, 0.325, -0.03 + sd * 0.085], [-1.385, 0.34, sd * AX], 0.02, STL, 3);
+            for (const sd of [-1, 1]) bar([-1.385, 0.325, -0.03 + sd * 0.085], [-1.385, 0.34, sd * AR], 0.02, STL, 3);
             // the rear cross-member (Visoki: both), the lower arms (Visoki: two links a side), the trailing arms from the floor to the hubs
             for (const x of hi ? [-1.2, -1.57] : [-1.57]) bar([x, 0.34, -0.46], [x, 0.34, 0.46], 0.02, STL, 3);
             for (const sd of [-1, 1]) {
-              bar([-1.57, 0.335, sd * 0.3], [-1.42, 0.25, sd * AX], 0.016, STL, 3);
-              if (hi) bar([-1.2, 0.335, sd * 0.3], [-1.35, 0.25, sd * AX], 0.016, STL, 3);
-              bar([-0.95, 0.31, sd * 0.56], [-1.36, 0.3, sd * AX], 0.02, STL, 3); }
+              bar([-1.57, 0.335, sd * 0.3], [-1.42, 0.25, sd * AR], 0.016, STL, 3);
+              if (hi) bar([-1.2, 0.335, sd * 0.3], [-1.35, 0.25, sd * AR], 0.016, STL, 3);
+              bar([-0.95, 0.31, sd * 0.56], [-1.36, 0.3, sd * (AR - 0.007)], 0.02, STL, 3); }
             // the saddle tank under the rear seat: a lobe either side of the shaft and the pipe
             for (const sd of [-1, 1]) tub(-0.92, -0.56, sd * 0.38, 0.2, 0.245, UY, 0.025, TNK);
             // the exhaust: from the bay into the tunnel, the middle silencer, back past the tank and the differential, the
@@ -225,7 +226,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) {
               // the steering rack behind the cross-member, its track rods
               cyl([0.92, 0.346, -0.4], [0.92, 0.346, 0.4], 0.016, ALU2, 4, 4, { capA: null, capB: null });
-              for (const sd of [-1, 1]) bar([0.92, 0.34, sd * 0.4], [1.04, 0.28, sd * AX], 0.008, STL, 3);
+              for (const sd of [-1, 1]) bar([0.92, 0.34, sd * 0.4], [1.165, 0.28, sd * (AX - 0.02)], 0.008, STL, 3);
               // a brake line along the floor beside the tunnel, the tank's straps, the heat shield over the rear silencer
               bar([-0.5, 0.258, -0.14], [0.74, 0.258, -0.14], 0.005, CU, 3);
               for (const sd of [-1, 1]) for (const x of [-0.84, -0.64]) pan(x - 0.014, 0.243, x + 0.014, 0.243, sd * 0.38 - 0.21, sd * 0.38 + 0.21, STL);

@@ -98,7 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // bank, its duct to the front; the turbo on the block's front over the cam cover; the ECU on the block's right bank; the battery
       // in the boot, on the luggage floor behind the axle (stock in a front-engined grand tourer))
       filter_zraka: { x: 0.95, y: 0.593, z: -0.22 }, akumulator: { x: -1.85, y: 0.442, z: 0.42 }, turbo: { x: 1.25, y: 0.593, z: 0.1 }, cip: { x: 0.8, y: 0.593, z: 0.2 },
-      vzmeti: { in: 0.17, top: 0.72 }, amortizerji: { in: 0.17, top: 0.72 }, stabilizatorji: { in: 0.17, floor: 0.27 }, dim_gum: {},
+      vzmeti: { in: 0.17, top: 0.72 }, amortizerji: { in: 0.17, top: 0.72 }, stabilizatorji: { in: 0.17, floor: [0.27, 0.21] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft from the cut-off tail to the nose: the fastback's glass and the deck
     // are one tailgate (the trunk, taken out to the roof's rear edge), the bonnet a clamshell between the wings with the power bulge on it
@@ -106,7 +106,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // on top: the vents behind the front wheels, the swept lamps, the low oval mouth, the quad round tail lamps over a black valance and
     // its four pipes; the bulge's top in the stripe's colour (the livery: the paint when the car has no stripe)
     look: {
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin, its V12's bay and its underside, cut to the inner block's limit for every car, the user's decision 22. 12.: Normalni 1397, Visoki 1745; its cabin: the dashboard with its dials, the wheel, the seats' dress, the doors' cards: the inner block over a car's 800, as KOLIBRI's Visoki; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin, its V12's bay and its underside, cut to the inner block's limit for every car, the user's decision 22. 12.: Normalni 1399, Visoki 1747; its cabin: the dashboard with its dials, the wheel, the seats' dress, the doors' cards: the inner block over a car's 800, as KOLIBRI's Visoki; drawn only once a door opens, a pane breaks or a part is off)
       body: { roofY: 1.3,
         //       x      w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.28, 0.83, 0.25, 0.7, 0.77, 0.915, 0.012, 'b', 0.1],      // the cut-off tail: the lamps' face
@@ -236,13 +236,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // (all of it cut to the inner block's limit, the user's decision 22. 12.: each piece the least that still reads as itself)
           // the carpet over the floor, the footwells' wall under the dashboard, the wall behind the seats up to the luggage floor, the
           // luggage floor under the tailgate, over the axle
-          top(0.215, -1.36, 0.13, -0.78, 0.78, CARP);
+          // (the carpet rises towards the back: over the underside's pan, which slopes under the seats)
+          face([[-1.36, 0.306, -0.78], [0.13, 0.215, -0.78], [0.13, 0.215, 0.78], [-1.36, 0.306, 0.78]], CARP, UP, IN);
           bk(0.125, 0.215, 0.62, -0.8, 0.8, CARP);
           face([[0.14, 0.215, -0.8], [0.14, 0.215, 0.8], [0.14, 0.7, 0.8], [0.14, 0.7, -0.8]], PL, [1, 0, 0], IN);   // (the bulkhead's face towards the engine: no carpet seen behind the V12 with the bonnet open)
-          face([[-1.345, 0.215, -0.78], [-1.345, 0.215, 0.78], [-1.345, 0.44, 0.78], [-1.345, 0.44, -0.78]], CARP, [1, 0, 0], IN);
+          face([[-1.345, 0.305, -0.78], [-1.345, 0.305, 0.78], [-1.345, 0.44, 0.78], [-1.345, 0.44, -0.78]], CARP, [1, 0, 0], IN);
           top(0.44, -2.15, -1.345, -0.65, 0.65, D);
           // the tunnel between the seats, its top in hide; the console rising from it to the dashboard's middle
-          K.box(-0.55, 0.2, 0, 1.2, 0.24, 0.24, 0, PL, HIDE2, true, IN);
+          top(0.44, -1.15, 0.05, -0.12, 0.12, HIDE2);   // (its walls down to the carpet, not under it)
+          for (const sd of [-1, 1]) face([[-1.15, 0.29, sd * 0.12], [0.05, 0.215, sd * 0.12], [0.05, 0.44, sd * 0.12], [-1.15, 0.44, sd * 0.12]], PL, [0, 0, sd], IN);
+          for (const [x, y, d] of [[-1.15, 0.29, -1], [0.05, 0.215, 1]]) face([[x, y, -0.12], [x, y, 0.12], [x, 0.44, 0.12], [x, 0.44, -0.12]], PL, [d, 0, 0], IN);
           face([[-0.56, 0.44, -0.13], [-0.56, 0.44, 0.13], [-0.3, 0.6, 0.13], [-0.3, 0.6, -0.13]], HIDE2, [-0.5, 0.8, 0], IN);
           top(0.6, -0.3, -0.2, -0.13, 0.13, PL);
           for (const sd of [-1, 1]) face([[-0.56, 0.44, sd * 0.13], [-0.3, 0.6, sd * 0.13], [-0.2, 0.6, sd * 0.13], [-0.2, 0.44, sd * 0.13]], PL, [0, 0, sd], IN);
@@ -338,7 +341,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const rise = (x, y0, y1, z0, z1, dx, col) => fc([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], col || PAN, [dx, 0, 0]);   // (a step in it, across)
           K.part('body', () => {
             pan(-2.24, -1.655, HY, -0.83, 0.83, PAN, -0.86, 0.86);   // under the luggage deck, behind the wheels
-            pan(-1.655, X0, HY, -WZ, WZ, PAN2);   // between the rear wheel houses, over the axle
+            fc([[-1.655, HY, -WZ], [X0, 0.2, -0.67], [X0, 0.2, 0.67], [-1.655, HY, WZ]], PAN2, [0, -1, 0]);   // between the rear wheel houses, over the axle, falling forward under the seats (their cushions' foot at 0.28 back to x -1.17)
             rise(X0, FY, HY, -SW, SW, -1); pan(X0, X1, FY, -SW, SW); rise(X1, FY, HY, -SW, SW, 1);   // the cabin's floor, sill to sill, and its two ends at the wheel houses
             pan(X1, 1.8, HY, -WZ, WZ, PAN2);   // under the bay, between the front wheel houses
             for (const sd of [-1, 1]) fc([[X1, HY, sd * 0.17], [X1, 0.2, 0], [1.34, HY, 0]], ALU, [0.3, -1, sd]);   // the V12's sump: its keel under the bay's pan

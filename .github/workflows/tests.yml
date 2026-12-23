@@ -150,7 +150,8 @@ jobs:
           fi
       # koliko strežnikov rabi Hitri krog pull requesta (22. 12. 2026: prej vedno 8, tudi za en test): najmanj delov, pri katerih najdaljši
       # del po SECS (tests/run.js --shard) ne preseže 20 min ali, če je en sam test daljši, najdaljšega dela pri osmih. Potisk na main in
-      # vsaka napaka: 8 delov.
+      # vsaka napaka: 8 delov. 12 delov (23. 12. 2026, izbris 35 prog #1756: 76 min pri osmih, posel ima 60), v obeh primerih: kadar je
+      # najdaljši del pri osmih nad 30 min in pri dvanajstih vsaj 5 min krajši (en sam dolg test se ne razdeli: ostane po starem).
       - id: d
         name: Deli Hitrega kroga
         env:
@@ -160,10 +161,14 @@ jobs:
             node tests/run.js --related --files "$datoteke" --shard "1/$1" --list | sed -n 's/.*(the shares: \([0-9, ]*\) min).*/\1/p' | tr -d ' ' | tr ',' '\n' | sort -n | tail -n 1
           }
           delov=8
-          if [ "$DOGODEK" = pull_request ]; then
-            datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -) || datoteke=
-            meja=$(najdaljsi 8) || meja=
-            if [ -n "$datoteke" ] && [ -n "$meja" ]; then
+          datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -) || datoteke=
+          meja= ; meja12=
+          if [ -n "$datoteke" ]; then meja=$(najdaljsi 8) || meja=; fi
+          if [ -n "$meja" ]; then
+            if [ "$meja" -gt 30 ]; then meja12=$(najdaljsi 12) || meja12=; fi
+            if [ -n "$meja12" ] && [ "$((meja12 + 5))" -le "$meja" ]; then
+              delov=12
+            elif [ "$DOGODEK" = pull_request ]; then
               if [ "$meja" -lt 20 ]; then meja=20; fi
               for n in 1 2 3 4 5 6 7; do
                 m=$(najdaljsi "$n") || m=
@@ -250,7 +255,7 @@ jobs:
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
+    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min, od 23. 12. 2026 v treh delih, in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -261,7 +266,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:fleet
         env:
-          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, browser/fleet 36 min; privzeto 4 za oblačno sejo)
+          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, deli browser/fleet do ~20 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-vozila.txt
           TEST_JOBS: 2   # (testi node tečejo poleg brskalniškega, brskalniški po eden)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
@@ -328,13 +333,13 @@ jobs:
     # v osmih delih (11. 12. 2026, main 65ad11e, #1252 Furka: 38 povezanih testov na enem stroju ~140 min, dvakrat prekinjeno pri 90 min; spremenjena skupna
     # koda (index.html, js/sfx.js, js/world-prelaz.js) požene world, gfx in menu na vseh progah): --shard po SECS, vsak del do ~23 min na GitHubu
     # (hitri krog največ 30 min); del brez testov ne namešča ničesar. Od 22. 12. 2026 ima pull request toliko delov, kot jih rabi (1–8,
-    # posel Koda, korak »Deli Hitrega kroga«), potisk na main vedno 8. Spremenjene samo datoteke avtov (js/cars/<id>.js) in dokumenti: testi čez
+    # posel Koda, korak »Deli Hitrega kroga«), potisk na main 8; oba 12, kadar je najdaljši del pri osmih nad 30 min. Spremenjene samo datoteke avtov (js/cars/<id>.js) in dokumenti: testi čez
     # vse avte (deli, vozila, garaža) samo za te avte (AVTI, tests/lib/avti.js; izbere tests/run.js), vsi avti ponoči; ena proga: posli »proge«
     name: Hitri krog (povezani testi ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }})
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45   # (en del ~23 min na srednjem stroju, na počasnem do 1,5-krat)
+    timeout-minutes: 60   # (en del ~23 min na srednjem stroju, na počasnem do 2-krat; pri 45 min je 22. 12. 2026 prekinilo del 2 pri zadnjem od 12 testov)
     strategy:
       fail-fast: false
       matrix:
@@ -352,7 +357,12 @@ jobs:
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
           echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
-          n=0; if [ -n "$datoteke" ]; then n=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list | grep -cE '^[^ ]+\.test\.m?js$' || true); fi
+          # (seznam v svoji vrstici, brez cevi in brez || true: napaka v tests/run.js ustavi posel, sicer bi bil zelen z 0 testi)
+          n=0
+          if [ -n "$datoteke" ]; then
+            seznam=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list)
+            n=$(printf '%s\n' "$seznam" | grep -cE '^[^ ]+\.test\.m?js$' || true)   # (grep brez zadetka konča z 1)
+          fi
           echo "testov v tem delu: $n"
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - if: ${{ steps.del.outputs.n != '0' }}
