@@ -120,9 +120,10 @@
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {};
-    // the animals of js/world-zivali.js keep off the paddocks and the service roads (flat on the ground: its cells do not show them)
+    // the animals of js/world-zivali.js keep off the paddocks, the service roads, the pit lane and the garages (flat on the ground: its cells do not show them)
+    const stop = blocks(), inPits = (x, z, r) => { const T = A.T, n = A.nrNear(x, z); if (n.i < 0) return false; const p = T.pitAt(n.i * T.ds); return stop(x, z) || (!!p && Math.sign(p.o) === Math.sign(n.lat) && Math.abs(n.lat) < Math.abs(p.o) + 5 + r); };
     const way = []; for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) way.push(p[k], p[k + 1], W[1]); }
-    o.out.lifeAvoid = (x, z, r) => { if (inPad(x, z) > -r - 1) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2]; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
+    o.out.lifeAvoid = (x, z, r) => { if (inPad(x, z) > -r - 1 || inPits(x, z, r)) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2]; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
     st.roadside = mine; return st; };
 
   function lay(o) {

@@ -124,7 +124,7 @@
       const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
       const W = (x, z, nx, nz, o, y) => [x + nx * o, y, z + nz * o];
       const g = wg.get(ax, az), w0 = W(ax, az, nax, naz, -HW, lv[k]), m0 = W(ax, az, nax, naz, 0, lv[k]), w1 = W(ax, az, nax, naz, HW, lv[k]), w2 = W(bx, bz, nbx, nbz, HW, lv[k + 1]), m1 = W(bx, bz, nbx, nbz, 0, lv[k + 1]), w3 = W(bx, bz, nbx, nbz, -HW, lv[k + 1]);
-      const sp = Math.max(clamp(((lvS[k] - lvS[k + 1]) / l - 0.05) / 0.1, 0, 1), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 36) ? 0.35 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steep, or a little by a culvert: white water; elsewhere the lowland stream runs smooth)
+      const sp = Math.max(clamp(((lvS[k] - lvS[k + 1]) / l - 0.05) / 0.1, 0, 0.2), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 36) ? 0.35 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (white water only a little by a culvert: the lowland stream runs smooth, faster where the ground's 8 m grid makes it steep)
       g.quadUp(w0, m0, m1, w3, [tea, deep, deep, tea], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, tea, tea, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);   // (paler at the sides, dark in the middle)
       const key = Math.floor(ax / 256) + ',' + Math.floor(az / 256); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true, true));
       for (const sd of [-1, 1]) rb.link(bank(rb, k, sd), bank(rb, k + 1, sd), 0, BR.length - 1);
