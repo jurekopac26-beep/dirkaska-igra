@@ -226,7 +226,7 @@ Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`):
 3. Brez (kot prej).
 ### `aguascalientes-realizem-2312`
 
-Aguascalientes, druga faza (23. 12. 2026). Javni viri ne odločijo; koda čaka na odgovor.
+Aguascalientes, druga faza (23. 12. 2026). Javni viri ne odločijo. **Odločeno 23. 12. 2026: 1 A, 2 A.** Koda se ne spremeni: oboje je že tako.
 
 1. **Portala predora pri ~670 m** (`docs/slike/aguascalientes/predor-655m-pred-po.webp`, spodaj zdaj). A: betonski škatli na ravnih tleh, kot zdaj. B: čez škatli zemeljski nasip s travo, vidna ostane samo odprtina (priporočeno: prosto stoječa škatla je videti nenavadno).
 2. **Mehaniki na prekinjeni črti boksov, ~1230–1340 m** (`docs/slike/aguascalientes/mehaniki-1300m.webp`). A: ostanejo, kot so. B: umaknejo se s črte k ograji (priporočeno; samo videz; postavlja jih skupna koda `js/world-rbring.js`, zato bi sprememba veljala samo za to progo).
