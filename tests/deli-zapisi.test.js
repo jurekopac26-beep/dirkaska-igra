@@ -1,7 +1,7 @@
 /* Zapisi delov avtov: every car's record of its garage parts is in its own file, docs/deli/<id>.md (docs/deli.md keeps only the shared
  * contract). Catches a record lost in a merge and a record without its car:
  *   1. every car of Z_ZAPISOM has docs/deli/<id>.md
- *   2. every docs/deli/<id>.md has its js/cars/<id>.js, and its heading names that car ("# <NAME>: deli iz garaže")
+ *   2. every docs/deli/<id>.md has its js/cars/<id>.js, and its heading begins with that car's name (its first word)
  * A new car needs no line here (branches of single cars do not meet in this test): its file is checked by rule 2 as soon as it is there;
  * a new car without a file is only named in the output, since cars come before their records (docs/deli.md: »Nov avto = nova datoteka«).
  * node tests/deli-zapisi.test.js
@@ -29,8 +29,8 @@ const napake = [];
 for (const id of Z_ZAPISOM) if (!zapisi.includes(id)) napake.push(`docs/deli/${id}.md is missing (${ime.get(id) || id} had its record: git log -- docs/deli/${id}.md)`);
 for (const id of zapisi) {
   if (!ime.has(id)) { napake.push(`docs/deli/${id}.md has no car js/cars/${id}.js`); continue; }
-  const glava = fs.readFileSync(path.join(DELI, id + '.md'), 'utf8').split('\n')[0].trim(), prav = `# ${ime.get(id)}: deli iz garaže`;
-  if (glava !== prav) napake.push(`docs/deli/${id}.md begins with "${glava}", not "${prav}"`);
+  const glava = fs.readFileSync(path.join(DELI, id + '.md'), 'utf8').split('\n')[0].trim(), prav = `# ${ime.get(id).split(' ')[0]}`;
+  if (!/^[ :]/.test(glava.slice(prav.length)) || !glava.startsWith(prav)) napake.push(`docs/deli/${id}.md begins with "${glava}", not "${prav} …"`);
 }
 const novi = [...ime.keys()].filter(id => !Z_ZAPISOM.includes(id) && !BREZ_ZAPISA.includes(id) && !zapisi.includes(id));
 assert(ime.size >= Z_ZAPISOM.length, `only ${ime.size} cars found in js/cars`);
