@@ -75,7 +75,7 @@
     [955.3, -1587.1, 942.6, -1586.5, 941.1, -1571.4, 950.9, -1551.3, 964.4, -1547.2, 973.6, -1554.9, 967.3, -1570.1, 959.6, -1570.5, 963.2, -1575.2] ];   // w1185062994
   const BOARD = [1020, -1];   // n13673060468: metres after the start, side
   const GATE = [-273.9, -313.3, -285.3, -300.0], STOP = [2938, 1];   // the gate and the next point of its path; the stop: metres after the start, side
-  const CO = World.cuscoRealizem = { stats: null };
+  const CO = World.cuscoRealizem = { stats: null, naTerasi };
 
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const dd = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };   // metres past the barrier line
@@ -122,6 +122,13 @@
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
     geo.dispose();
+  }
+
+  // is (x, z), with m to a side, on a wall or on the earth walls() puts behind it (0-6.5 m to the left of the way; none where the wall is left out by the road)
+  function naTerasi(x, z, m) {
+    for (const L of WALLS) for (let q = 0; q + 3 < L.length; q += 2) { const dx = L[q + 2] - L[q], dz = L[q + 3] - L[q + 1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, px = x - L[q], pz = z - L[q + 1], t = px * ux + pz * uz, o = px * uz - pz * ux;
+      if (t > -m && t < l + m && o > -0.3 - m && o < 6.5 + m && dd(L[q] + ux * t, L[q + 1] + uz * t) >= 0.5) return true; }
+    return false;
   }
 
   // a wall of coursed stone, 2 m over its foot; its lower side is on the right of the way (OSM), behind it the earth goes down to the ground

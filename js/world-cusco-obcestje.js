@@ -80,7 +80,7 @@
     a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
   const HB = [0.13, 0.18, 0.09], HT = [0.235, 0.325, 0.15], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
-  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, stats: null };
+  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null };
   const hk = () => HP[CO.hedge === 'b' ? 'b' : 'a'];
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -134,6 +134,13 @@
     for (const L of HEDGES) along(L, 3, 1e9, (x, z) => { if (hedgeOut(x, z, K)) push(x, z, K.W / 2 + 1.5); });
     for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]]; along(W.slice(1), 3, maxL + 4, (x, z) => push(x, z, hw + 1.2)); }
     for (const L of RUINS) along(L, 2, 1e9, (x, z) => push(x, z, 1.8));
+  }
+
+  // a rock of size sz (js/world-gore.js: up to 1.25 x 1.28 sz to a side) that would reach onto a way: keepOut looks at its middle only
+  function rockOff(x, z, sz) {
+    for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]], r = hw + sz * 1.6; let s = 0;
+      for (let q = 1; q + 3 < W.length && s <= maxL; q += 2) { if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < r) { CO.rocksOut = (CO.rocksOut || 0) + 1; return true; } s += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); } }
+    return false;
   }
 
   // ---- the meshes: gore.build calls this (ctx: its scenery chunks, root, car parks, buildings, crowd) after its own extra ----
@@ -205,6 +212,7 @@
         ctx.scen.get(E[0], E[1]).quadO(ra.p, rb.p, [rb.p[0], rb.vb - 0.06, rb.p[2]], [ra.p[0], ra.vb - 0.06, ra.p[2]], FILL_T, [E[0], c0.p[1] - 0.3, E[1]], null, [FILL_T, FILL_T, FILL_B, FILL_B]); st.fills++; }
       st.mouths = (st.mouths || 0) + 1;
     };
+    const RE = World.cuscoRealizem;   // (naTerasi: the earth behind the retaining walls covers the ground; a way fades out before it)
     for (const W of WAYS) {
       let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b); if (W[0] === 4) L = rounded(L, 4);
       const obl = W[0] === 5 || W[0] === 7;   // the two roads that leave the road at 16-30 degrees: their mouths follow the asphalt's edge
@@ -213,7 +221,7 @@
       const OF = hw > 1 ? [-hw - e, -hw, 0, hw, hw + e] : [-hw - e, -hw, hw, hw + e], AX = hw > 1 ? [0, 1, 1, 1, 0] : [0, 1, 1, 0];
       const s = [0], H = [], Sf = [], fd = new Float64Array(n);
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(Q[2 * k] - Q[2 * k - 2], Q[2 * k + 1] - Q[2 * k - 1]));
-      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1]; H.push(hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || U.inBld(x, z, 0.3))); }
+      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1]; H.push(hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || U.inBld(x, z, 0.3) || (RE && RE.naTerasi(x, z, hw)))); }
       // how far to the nearest soft cut (a free end, a building, the end of what is drawn): one pass forwards, one back; a hard cut resets it
       let c = !H[0] && !joined(W, Q[0], Q[1]) ? 0 : -1e9;
       for (let k = 0; k < n; k++) { if (H[k]) c = -1e9; else if (Sf[k]) c = s[k]; fd[k] = s[k] - c; }
@@ -358,6 +366,7 @@
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
       const S2 = Object.assign({}, S, {
+        rockOff,
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
         extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, tx); return r; },
       });

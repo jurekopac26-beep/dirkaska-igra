@@ -241,6 +241,10 @@
           add.push({ i: e.i, k, x, z, hw, n, s: e.s + (konec ? u : -u) });
         }
         if (konec) Rn.push(...add); else Rn.unshift(...add.reverse());
+        // (where the run, moved out from OSM's line, goes over into it: the corner there is the game's, not OSM's; evened out over 7 steps to each side, less and less, no nearer to the barrier)
+        const j = konec ? Rn.length - add.length : add.length;
+        for (let n = 0; n < 6; n++) for (let k = Math.max(1, j - 7); k <= Math.min(Rn.length - 2, j + 7); k++) { const a = Rn[k - 1], b = Rn[k + 1], r = Rn[k], f = 0.5 * (1 - Math.abs(k - j) / 8), x = lerp(r.x, (a.x + b.x) / 2, f), z = lerp(r.z, (a.z + b.z) / 2, f), d0 = nrNear(r.x, r.z), d1 = nrNear(x, z);
+          if (d1.i < 0 || d1.dd >= Math.min(r.hw + NG, d0.i < 0 ? 1e9 : d0.dd)) { r.x = x; r.z = z; } }
       }
     }
     const nasK = [];
@@ -249,8 +253,9 @@
         const sg = !r.k && r.nx * T.nx[r.i] + r.nz * T.nz[r.i] < 0 ? -1 : 1; r.nx *= sg; r.nz *= sg; });
       const need = Rn.map((r) => { let y = -1e9; for (const u of [-1, -0.5, 0, 0.5, 1]) for (const v of [-0.5, 0, 0.5]) y = Math.max(y, nrGround(r.x + r.nx * r.hw * u + r.nz * 4 * v, r.z + r.nz * r.hw * u - r.nx * 4 * v));
         const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw, vh = r.k ? -9 : vergeAt(r.i, -1, d); return Math.max(y, vh > -9 ? T.hy[r.i] + vh : -1e9) + 0.1; });
-      const mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - 3), k + 4)));
-      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - 3), k + 4); r.y = w.reduce((a, b) => a + b, 0) / w.length; const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); } nNas++; });
+      // (past the lap over 4 m to a side instead of 12: on the falling ground there the wider window lifted the road up to 1.9 m over the ground model)
+      const okno = Rn.map((r) => (r.k ? Math.max(1, 3 - (r.k >> 1)) : 3)), mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - okno[k]), k + okno[k] + 1)));
+      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - okno[k]), k + okno[k] + 1); r.y = Math.max(need[k], w.reduce((a, b) => a + b, 0) / w.length); const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); } nNas++; });
     }
     // (js/world-realizem7.js: does the line from a to b come on to the other carriageway? OSM's walls and fences are left out there)
     out.naCesti = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az)));

@@ -797,6 +797,7 @@
     if (API.treeLod) API.treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: js/world-prelaz.js)
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
+    // (S.rockOff(x, z, size): a rock that would reach onto a track's own path is built and dropped, so the others stay where they were; Cusco)
     if (S.rocks) {
       const RV = rng(S.seed * 7 + 7), grey = [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]];
       API.ROCK_SMOOTH = false;
@@ -805,7 +806,7 @@
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || isRun(x, z)) continue;
         let y = vrGround(x, z); const sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
         if (S.rocksIn) for (let k = 0; k < 8; k++) y = Math.min(y, vrGround(x + Math.cos(k * TAU / 8) * sz * 1.1, z + Math.sin(k * TAU / 8) * sz * 1.1) + sz * 0.05);   // (S.rocksIn: its lower side in the slope too, not over it; Cusco)
-        const g = naSR(x, z) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
+        const g = naSR(x, z) || (S.rockOff && S.rockOff(x, z, sz)) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
         if (SN) rock(g, x, y + sz * 0.62, z, sz * 1.0, sz * 0.32, sz * 0.8, rot, [0.94, 0.95, 0.99], RV, 0.2);
       }
     }

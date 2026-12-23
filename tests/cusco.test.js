@@ -37,6 +37,7 @@ const G = goreTrack('cusco', [2900, 3050]);
   const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
   G.check('the shared switches (rocksIn, mehka) are set by js/world-cusco.js only', users(/rocksIn: true/) === 'world-cusco.js' && users(/\.mehka = /) === 'world-cusco.js' && /B\.mehka = null/.test(rd('world-cusco.js')),
     users(/rocksIn: true/) + ' | ' + users(/\.mehka = /));
+  G.check('no rock reaches onto a path (rockOff): js/world-cusco-obcestje.js only; the paths stop before the terraces (naTerasi)', users(/rockOff,/) === 'world-cusco-obcestje.js' && /RE\.naTerasi\(x, z, hw\)/.test(rd('world-cusco-obcestje.js')) && users(/stats: null, naTerasi/) === 'world-cusco-realizem.js', users(/rockOff,/));
   G.check('the side roads\' mouths in small triangles (mouthFine): js/world-cusco.js only', users(/mouthFine: true/) === 'world-cusco.js', users(/mouthFine: true/));
   // the earth paths of 23. 12. 2026 (OSM): each that leaves the road begins on it or by its edge
   const W = rd('world-cusco-obcestje.js'), far = ['w691120617', 'w691120616', 'w1184905365', 'w1039912211', 'w1185064183', 'w1039906929'].map(id => {

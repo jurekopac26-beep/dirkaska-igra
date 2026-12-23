@@ -121,7 +121,7 @@ Veja `dodelava/tatev-faza-2` nad `dodelava/tatev-odgovori`. Vsa proga s kamero z
 **Popravljeno** (slike `docs/slike/realizem/tatev-<m>m-pred|po.webp`):
 
 - **Raztrgana rjava tla ob vznožju zidov in med kraki serpentin** (500, 2900–3500, 3900, 4300–4600, 5400, 5800, 6100, 6400 m): polica ob zidu je imela stalno rjavo barvo, zunanji rob bankine pa svojo, zato se je na 5-metrski mreži terena videla kot zobci. Zdaj imata barvo tal (`footSoil`, vklopi jo samo `KR.tatev`). Slike 500, 2900, 3200, 4500, 5400, 6100.
-- **Podstavki stebrov daljnovoda** (`krPower`, uporablja ga samo Tatev): prosto mesto se išče za vse štiri podstavke, ne samo za sredino. Najbližji vogal je pri 4 D 0,85 m (prej 0,00) in pri 3966 D 0,44 m (prej 0,02) za ograjo; steber pri 4221 D je že stal prosto. Sliki 0 in 4200.
+- **Podstavki stebrov daljnovoda** (`krPower`, uporablja ga samo Tatev): prosto mesto se išče za vse štiri podstavke, ne samo za sredino. Premaknila sta se stebra pri 3966 D (najbližji vogal zdaj 1,04 m za ograjo, prej 0,05) in pri 4221 D (0,68 m, prej 0,26); steber pri 4 D je že stal prosto (1,41 m prej in potem), zato par slik pri 0 m popravka ne pokaže.
 
 **Preverjeno, brez popravka:**
 
