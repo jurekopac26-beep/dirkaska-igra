@@ -4581,7 +4581,7 @@ const Render = (function () {
     const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
   }
-  function seasonCol(c, seed, out, ground) {
+  function seasonCol(c, seed, out, ground, lawn) {   // (lawn: a tint over a grass picture that is now snow)
     out.copy(c); if (seaW === 'summer') return out;
     c.getHSL(_hsl); const { h, s, l } = _hsl, plant = h > 0.14 && h < 0.47 && s > 0.1 && l > 0.04, soil = h > 0.04 && h <= 0.14 && s > 0.12 && l > 0.08 && l < 0.7;
     if (seaW === 'autumn') {
@@ -4591,8 +4591,9 @@ const Render = (function () {
       if (u < 0.25) return out.setHSL(h * 0.88, s, l);   // (some leaves still green)
       return out.setHSL([0.02, 0.05, 0.08, 0.12][Math.floor(u * 7) % 4], Math.min(1, s * 1.25 + 0.15), Math.min(0.6, l * 1.05 + 0.03));
     }
-    if (!plant && !soil && !(s < 0.12 && l > 0.25 && l < 0.8)) return out;   // (winter: plants, soil and grey rock take the snow)
-    const k = ground ? (plant || soil ? 0.88 : 0.5) : plant ? 0.4 : soil ? 0.6 : 0.3;
+    const hi = Math.max(c.r, c.g, c.b), tint = lawn && hi > 0.4 && hi - Math.min(c.r, c.g, c.b) > hi * 0.12;   // (a light tint, also above 1 where HSL means nothing: ripe wheat, buttercups, heather; dark ploughed soil stays)
+    if (!plant && !soil && !tint && !(s < 0.12 && l > 0.25 && l < 0.8)) return out;   // (winter: plants, soil and grey rock take the snow)
+    const k = ground ? (plant || soil || tint ? 0.88 : 0.5) : plant ? 0.4 : soil ? 0.6 : 0.3;
     return out.lerp(_sc.setRGB(0.92, 0.95, 0.99), k);
   }
   // the average colour of a texture's picture (cached): is it grass?
@@ -4623,8 +4624,8 @@ const Render = (function () {
       return;
     }
     world.seasonKey = seaW = sea;
-    const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set();   // (colour attributes: some are shared by several meshes, each is changed once)
-    world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); const g = o.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, g.attributes.normal || null); if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
+    const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set(), lawns = new Set();   // (colour attributes: some are shared by several meshes, each is changed once)
+    world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); const g = o.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
     let n = 0;
     for (const m of mats) {
       if (!m.color || roads.has(m.map)) continue;
@@ -4632,7 +4633,7 @@ const Render = (function () {
       const tone = texTone(U.map0), grassy = tone && tone[1] > tone[0] * 1.08 && tone[1] > tone[2] * 1.2, gravel = U.map0 && (U.map0 === tex.makadam || (world.dyn.wet && m === world.dyn.wet.road));
       if (sea === 'winter' && (grassy || gravel)) {   // (grass under snow; a gravel road packed with snow)
         if (!U.snowMap) U.snowMap = snowTexture(U.map0);
-        m.map = U.snowMap; m.color.copy(gravel ? _sc.setRGB(0.86, 0.87, 0.9) : _sc.setRGB(1, 1, 1));
+        if (grassy) lawns.add(m); m.map = U.snowMap; m.color.copy(gravel ? _sc.setRGB(0.86, 0.87, 0.9) : _sc.setRGB(1, 1, 1));
       } else {
         if (m.map !== U.map0) m.map = U.map0;
         seasonCol(U.c0, n++, m.color, grassy);
@@ -4641,10 +4642,10 @@ const Render = (function () {
       if (U.dry) U.dry.copy(m.color);   // (the wet road darkens from this colour)
       m.needsUpdate = true;
     }
-    for (const [a, nrm] of cols) {
+    for (const [a, [nrm, mat]] of cols) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
-      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null;
-      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
+      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m));
+      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
       a.needsUpdate = true;
     }
     for (const a of inst) {
@@ -10725,6 +10726,14 @@ const Render = (function () {
     const L = T.len, f = (((s % L) + L) % L) / T.ds, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f);
     o[0] = lerp(T.px[i], T.px[j], u); o[1] = lerp(T.pz[i], T.pz[j], u); o[2] = lerp(T.nx[i], T.nx[j], u) * sd; o[3] = lerp(T.nz[i], T.nz[j], u) * sd; return o;
   }
+  // the place along the lane of a point (x, z) that the query puts at s: on the outside of a tight bend the query rests on the track's samples and jumps
+  // from one to the next (2 m; Buriram's way in, 26 m out), so here where the normal turning between the samples passes through the point (halved, a sample either side of s)
+  function laneS(T, x, z, s, sd) {
+    const e = (u) => { const l = laneAt(T, u, sd, _lb); return ((x - l[0]) * l[3] - (z - l[1]) * l[2]) * sd; };
+    let lo = s - T.ds, hi = s + T.ds; const a = e(lo); if (!(a * e(hi) < 0)) return s;
+    for (let n = 0; n < 12; n++) { const m = (lo + hi) / 2; if (e(m) * a > 0) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
   function pcLim(T, s, i, sd) { const p = T.pitAt(s); return (p ? Math.max(p.wall, p.inner) : (sd > 0 ? T.br[i] : T.bl[i]) + 0.25) + PC.wall; }   // (the camera's least offset at s: the pit wall's rail and PC.wall m)
   function pitOn(c) { const ps = c.rpPit || c; return !!(ps.pitAP && ps.inPit); }
   // P2B: the points the camera keeps in the picture over the last ~25 m before the box (and at it), in the lane's frame at the car (m along
@@ -10753,7 +10762,7 @@ const Render = (function () {
       return [px + (c.x + L[0] - px) * w, py + (y + L[1] - py) * w, pz + (c.z + L[2] - pz) * w, tx + (c.x + L[3] - tx) * w, ty + (y + L[4] - ty) * w, tz + (c.z + L[5] - tz) * w, fov0 + (L[6] - fov0) * w, w, near0(w)];
     }
     const now = ps.tNow != null ? ps.tNow : curRace.time, x = T.boxX(c.q.s, bd), sd = D[0] < 0 ? -1 : 1, i = c.q.i, portrait = camera.aspect < 1, o = portrait ? 0 : 1, y = c.y || 0;
-    const fx = T.tx[i], fz = T.tz[i], gx = T.nx[i] * sd, gz = T.nz[i] * sd, off = c.q.d * sd, out = !!ps.pitDone && x > 0;   // (along the lane; towards the garages; the car's offset on the pit side)
+    const fx = T.tx[i], fz = T.tz[i], gx = T.nx[i] * sd, gz = T.nz[i] * sd, cs = laneS(T, cx, cz, c.q.s, sd), off = c.q.d * sd, out = !!ps.pitDone && x > 0;   // (along the lane; towards the garages; the car's offset on the pit side)
     // the exit: the way to the hand-back's place (game.js pitNear: a run of max(12 m, 1.3 s) ahead of the car past the lane's end, or where the
     // way out's middle is over the pit wall's line), smoothstep, never back
     let k = 0;
@@ -10769,7 +10778,7 @@ const Render = (function () {
     // towards the pit wall (psi, its heading against the lane): always behind the side of the car's way, looking sideways-forward
     const tS = ps.pitCfT != null ? ps.pitCfT : ps.pitBoxT != null ? ps.pitBoxT : null, side = tS != null || ps.pitState === 'repair' || !!ps.pitDone;
     const ts = tS != null ? Math.max(0, now - tS) : 0, po = ps.pitBoxT != null ? PC.orb * Math.max(0, now - ps.pitBoxT) : 0;
-    const lc = laneAt(T, c.q.s, sd, _lb), ln = Math.hypot(lc[2], lc[3]) || 1, lnx = lc[2] / ln, lnz = lc[3] / ln, lts = lnz * fx - lnx * fz < 0 ? -1 : 1;   // (the lane's frame at the car, between the track's samples: towards the garages, and along: a tight bend's samples a few degrees apart)
+    const lc = laneAt(T, cs, sd, _lb), ln = Math.hypot(lc[2], lc[3]) || 1, lnx = lc[2] / ln, lnz = lc[3] / ln, lts = lnz * fx - lnx * fz < 0 ? -1 : 1;   // (the lane's frame at the car, between the track's samples: towards the garages, and along: a tight bend's samples a few degrees apart)
     const hx = Math.cos(c.h || 0), hz = Math.sin(c.h || 0), psi = Math.max(0, Math.atan2(-(hx * lnx + hz * lnz), (hx * lnz - hz * lnx) * lts) - PC.psi0);   // (psi: its turn out past PC.psi0, a lane's own small swerves left out)
     let a, outD, h, qa, lb, beta;   // (lb: how much of the box's lens; beta: how far the look turns from the car to the middle of the car and its box, P2B)
     if (out) { const e = sstep(0, 12, x); lb = 1 - sstep(0, 30, x); a = PC.back * e; outD = lerp(PC.out[o], PC.outX[o], sstep(0, 22, x)); h = PC.hB[o]; qa = PC.qa[o] * e; beta = 1 - sstep(0, 6, x); }   // (on its side it looks a little ahead of the car; upright at it, the box's wider lens a while longer: the whole car in the picture)
@@ -10784,17 +10793,19 @@ const Render = (function () {
     const bp = pcam.bpT === T && pcam.bpD === bd ? pcam.bp : (pcam.bpT = T, pcam.bpD = bd, pcam.sr = null, pcam.bp = T.bayPose(bd));
     let d = Math.max(0, -x), B = bp ? bp.o - off : 0; if (ps.pitState === 'repair') pcam.sr = [d, B]; else if (ps.pitDone && pcam.sr) { d = pcam.sr[0]; B = pcam.sr[1]; } else if (!ps.pitDone) pcam.sr = null;
     const lat = (sq) => Math.max(1, Math.min(outD, off - pcLim(T, sq, T.idx(sq), sd)));   // (how far out it may go at sq: outD, or the pit wall's rail less PC.wall)
-    let G0 = lat(c.q.s - (out ? a : PC.side));
-    if (!out) { let ab = PC.side; for (let n = 0; n < 3; n++) { ab = Math.max(PC.side, Math.sqrt(Math.max(0, PC.dmin * PC.dmin - G0 * G0))); G0 = lat(c.q.s - ab); } a *= ab; }   // (the side view PC.side m behind the car, further where the lane is narrow: PC.dmin m from it, the whole car in the picture; the rail where that is)
+    let G0 = lat(cs - (out ? a : PC.side));
+    if (!out) { let ab = PC.side; for (let n = 0; n < 3; n++) { ab = Math.max(PC.side, Math.sqrt(Math.max(0, PC.dmin * PC.dmin - G0 * G0))); G0 = lat(cs - ab); }
+      if (Math.abs(Math.hypot(ab, G0) - Math.max(PC.dmin, Math.hypot(PC.side, G0))) > 0.05) { let lo = PC.side, hi = PC.dmin; for (let n = 0; n < 14; n++) { ab = (lo + hi) / 2; if (Math.hypot(ab, lat(cs - ab)) < PC.dmin) lo = ab; else hi = ab; } ab = hi; G0 = lat(cs - ab); }   // (where the rail swings away fast (Buriram's way in round the last turn) those steps do not settle: halved instead)
+      a *= ab; }   // (the side view PC.side m behind the car, further where the lane is narrow: PC.dmin m from it, the whole car in the picture; the rail where that is)
     const pts = beta > 0 && bp ? pcPts(Dm, d, B) : null;
-    if (pts) { a = Math.max(a, beta * (1 - sstep(-4, -0.5, x)) * pcFit(G0, pts, lens, PC.fitM * (1 - sstep(-6, -0.5, x)))); G0 = lat(c.q.s - a); }   // (square to the car again as it stops: the box's lens is the crew's, no room to spare)
-    let phi = Math.atan2(a, G0) + po + psi, rr = Math.hypot(a, G0); G0 = lat(c.q.s - rr * Math.sin(phi)); phi = Math.atan2(a, G0) + po + psi; rr = Math.hypot(a, G0);   // (the rail where the camera is)
-    const along = -rr * Math.sin(phi), sC = c.q.s + along, la = laneAt(T, sC, sd, _la), lim = pcLim(T, sC, T.idx(sC), sd), oC = Math.max(lim, off - rr * Math.cos(phi));
+    if (pts) { a = Math.max(a, beta * (1 - sstep(-4, -0.5, x)) * pcFit(G0, pts, lens, PC.fitM * (1 - sstep(-6, -0.5, x)))); G0 = lat(cs - a); }   // (square to the car again as it stops: the box's lens is the crew's, no room to spare)
+    let phi = Math.atan2(a, G0) + po + psi, rr = Math.hypot(a, G0); G0 = lat(cs - rr * Math.sin(phi)); phi = Math.atan2(a, G0) + po + psi; rr = Math.hypot(a, G0);   // (the rail where the camera is)
+    const along = -rr * Math.sin(phi), sC = cs + along, la = laneAt(T, sC, sd, _la), lim = pcLim(T, sC, T.idx(sC), sd), oC = Math.max(lim, off - rr * Math.cos(phi));
     const ox = cx - (lc[0] + lc[2] * off), oz = cz - (lc[1] + lc[3] * off);   // (the car off its lane point: its own place, drawn)
     let Lp = [la[0] + la[2] * oC + ox, y + h, la[1] + la[3] * oC + oz], Lq;
-    { const lq = laneAt(T, c.q.s + qa, sd, _la); Lq = [lq[0] + lq[2] * off + ox, y + PC.q[o], lq[1] + lq[3] * off + oz]; }
+    { const lq = laneAt(T, cs + qa, sd, _la); Lq = [lq[0] + lq[2] * off + ox, y + PC.q[o], lq[1] + lq[3] * off + oz]; }
     if (pts) {   // (the look turned towards the middle of the angles those points take from here: the car's corners by its heading, the crew's places round the box's middle along the lane there)
-      let lo = 9, hi = -9; const bm = laneAt(T, c.q.s + d, sd, _lb), ib = T.idx(c.q.s + d), btx = T.tx[ib], btz = T.tz[ib], bX = bm[0] + bm[2] * (off + B) + ox, bZ = bm[1] + bm[3] * (off + B) + oz;
+      let lo = 9, hi = -9; const bm = laneAt(T, cs + d, sd, _lb), ib = T.idx(cs + d), btx = T.tx[ib], btz = T.tz[ib], bX = bm[0] + bm[2] * (off + B) + ox, bZ = bm[1] + bm[3] * (off + B) + oz;
       for (let j = 0; j < 20; j += 2) { let X, Z; if (j < 8) { X = cx + hx * pts[j] - hz * pts[j + 1]; Z = cz + hz * pts[j] + hx * pts[j + 1]; } else { const u = pts[j] - d, v = pts[j + 1] - B; X = bX + btx * u + bm[2] * v; Z = bZ + btz * u + bm[3] * v; }
         const ux = X - Lp[0], uz = Z - Lp[2], A = Math.atan2(ux * gx + uz * gz, ux * fx + uz * fz); if (A < lo) lo = A; if (A > hi) hi = A; }
       const q0 = Math.atan2((Lq[0] - Lp[0]) * gx + (Lq[2] - Lp[2]) * gz, (Lq[0] - Lp[0]) * fx + (Lq[2] - Lp[2]) * fz), th = q0 + ((lo + hi) / 2 - q0) * beta, dq = Math.hypot(Lq[0] - Lp[0], Lq[2] - Lp[2]);
@@ -10822,15 +10833,15 @@ const Render = (function () {
       w = s * (1 - k);
     }
     if (s >= 1) {   // 2B: low beside the car (the side view, at the box, on the way out) never over the pit wall nor through it (the lane's frame at the camera)
-      const q = T.query(R[0], R[2], i, {}), p = T.pitAt(q.s);
-      if (p && !p.gap) { const lim = Math.max(p.wall, p.inner) + PC.wall, d = q.d * sd; if (d < lim) { const n = laneAt(T, q.s, sd, _la); R[0] += n[2] * (lim - d); R[2] += n[3] * (lim - d); } }
+      const q = T.query(R[0], R[2], i, {}), qs = laneS(T, R[0], R[2], q.s, sd), p = T.pitAt(qs);
+      if (p && !p.gap) { const lim = Math.max(p.wall, p.inner) + PC.wall, d = q.d * sd; if (d < lim) { const n = laneAt(T, qs, sd, _la); R[0] += n[2] * (lim - d); R[2] += n[3] * (lim - d); } }
     }
     if (world && world.groundH) { const gH = world.groundH(R[0], R[2]); if (Number.isFinite(gH) && R[1] < gH + 0.6) R[1] = gH + 0.6; }
     // rule 1: never looking back against the car's way (its heading), in no phase: where it would (less than 2° forward of square to it, a
     // tight turn into or out of the lane) the point it looks at is carried on along the heading as far as that needs (the camera stays put)
     { const vx = R[3] - R[0], vz = R[5] - R[2], gp = PC.keep * Math.abs(vx * hz - vz * hx) - (vx * hx + vz * hz); if (gp > 0) { R[3] += hx * gp; R[5] += hz * gp; } }
     pcam.w = w; pcam.last = [R[0] - c.x, R[1] - y, R[2] - c.z, R[3] - c.x, R[4] - y, R[5] - c.z, R[6]];
-    pcam.dbg = { f, s, k, w, side, base: [px, py, pz, tx, ty, tz], car: [cx, by, cz], low: { along: +(sC - c.q.s).toFixed(3), off: oC - off, lim: lim - off, outD, a, phi, po, psi, beta } };   // (low: the side view's place against the car: along the lane, its offset and the rail's limit from the car's, how far out it may go; a, phi: behind the car, its angle behind the car's side; po: the orbit's part; psi: the car's turn out; beta: the look towards the box)
+    pcam.dbg = { f, s, k, w, side, base: [px, py, pz, tx, ty, tz], car: [cx, by, cz], low: { along: +(sC - cs).toFixed(3), off: oC - off, lim: lim - off, outD, a, phi, po, psi, beta } };   // (low: the side view's place against the car: along the lane, its offset and the rail's limit from the car's, how far out it may go; a, phi: behind the car, its angle behind the car's side; po: the orbit's part; psi: the car's turn out; beta: the look towards the box)
     return [R[0], R[1], R[2], R[3], R[4], R[5], R[6], w, near0(w)];
   }
   function near0(w) { return 4 + (0.5 - 4) * clamp(w, 0, 1); }   // (the near plane: the camera behind the car's 4 m, the side view's 0.5 m)
@@ -11823,10 +11834,11 @@ const Render = (function () {
     const fov0 = showCam.fov, up0 = showCam.up.clone(); showFloor.visible = o.floor !== false;
     const solo = !!car.rigG && (ortho || !!o.cam), cx0 = car.cx; if (solo) { car.rigG.visible = false; car.cx = 0; }   // (a rig: its tractor alone in a check sheet's view (its box, grid and hubs) and a camera of the car's own; the rig in the three-quarter views)
     showTurn(0);
-    let geo0 = null;   // o.cut: [parts]: those parts taken off (their ranges collapsed on a copy of its own) and the whole buffer drawn: the lining, the floor, the cabin, the engine bay
+    let geo0 = null, decCut = null;   // o.cut: [parts]: those parts taken off (their ranges collapsed on a copy of its own) and the whole buffer drawn: the lining, the floor, the cabin, the engine bay
     if (o.cut && M.kit) { const E = kitEntry(M, false, o.deli), g2 = kitRecolour(E.geo.clone(), o.color != null ? o.color : 0xc0392b, true, o.num || 7), U = g2.userData, pa = g2.attributes.position.array;
       for (const n of o.cut) { const R = U.ranges[n]; if (!R) continue; for (const [a, b] of [R.o, R.i]) for (let i = a; i < b; i++) { pa[i * 3] = pa[a * 3]; pa[i * 3 + 1] = pa[a * 3 + 1]; pa[i * 3 + 2] = pa[a * 3 + 2]; } }
-      g2.setDrawRange(0, U.N); geo0 = car.body.geometry; car.body.geometry = g2; }
+      g2.setDrawRange(0, U.N); geo0 = car.body.geometry; car.body.geometry = g2;
+      if (car.dec && car.dec.visible && o.cut.indexOf(E.body.decalPart) >= 0) { decCut = car.dec; decCut.visible = false; } }   // (the start number goes with its part: look.body.decalPart)
     let gh = null;   // o.ghost: [id, n] the garage's part alone, whole and solid, on the car drawn see-through (a hidden part under the bonnet, in a wheel arch)
     if (o.ghost && M.kit) { const part = deliMesh(M, o.ghost[0], o.ghost[1], o.color != null ? o.color : 0xc0392b); gh = { part, mats: [] };
       car.grp.traverse(m => { if (!m.isMesh || !m.material || m === car.blob) return; gh.mats.push([m, m.material]); const c = m.material.clone(); c.transparent = true; c.opacity = 0.16; c.depthWrite = false; m.material = c; });
@@ -11869,7 +11881,7 @@ const Render = (function () {
     }
     if (solo) { car.rigG.visible = true; car.cx = cx0; }
     showCam.fov = fov0; showCam.up.copy(up0); showCam.updateProjectionMatrix(); showFloor.visible = true; showTurn(showAngle);
-    if (geo0) { car.body.geometry.dispose(); car.body.geometry = geo0; }
+    if (geo0) { car.body.geometry.dispose(); car.body.geometry = geo0; } if (decCut) decCut.visible = true;
     if (gh) { for (const [m, mat] of gh.mats) { m.material.dispose(); m.material = mat; } if (gh.part) { car.bodyG.remove(gh.part); gh.part.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } }
     resize();
     return out;

@@ -1,7 +1,7 @@
 // The season and the time of day (Izberi progo: Letni čas, Čas dneva): the settings (at once on the title demo, kept); autumn (the
 // world's greens turn to straw and autumn colours), winter (snow on the ground: the grass pictures swapped for snow, the rain falls as
 // snow, less grip in the race), dusk (a low, orange sun; a real track's floodlights on) and night (a dark sky, floodlights along the track, the cars' headlights on the
-// road); back to summer by day: the world's own colours again.
+// road); back to summer by day: the world's own colours again; the meadows of Silkeborg and Bathurst white in winter.
 //   node tests/browser/atmos.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -60,6 +60,23 @@ try {
   const s6 = await look();
   T.check('dusk: the floodlights on along a real track; summer by day: the colours as built, no lights', s5.atmos.tod === 'dusk' && s5.pools > 50 && s6.atmos.season === 'summer' && s6.atmos.tod === 'day' && Math.abs(s6.green - s0.green) < 1e-4 && s6.snowMaps === 0 && s6.pools === 0 && s6.emissive === 0,
     JSON.stringify({ s5: { tod: s5.atmos.tod, pools: s5.pools }, s6, s0: { green: s0.green } }));
+
+  // 4. a meadow under the snow keeps no summer tint: Silkeborg's dry grass stayed yellow, its heather purple (a grass picture's
+  // vertex colours are tints over it, light ones and above 1; js/render.js seasonCol), and in summer every colour is as built again
+  for (const id of ['silkeborg', 'bathurst']) {
+    await startTrack(page, id);
+    const q = await page.evaluate(() => {
+      window.__game.pause();
+      const lawn = [], built = new Map(), strong = () => { let up = 0, tint = 0; for (const [a, N] of lawn) for (let v = 0; v < a.count; v++) { if (N.array[v * 3 + 1] <= 0.8) continue; up++; const c = [0, 1, 2].map(k => a.array[v * a.itemSize + k]), hi = Math.max(...c); if (hi - Math.min(...c) > hi * 0.2) tint++; } return { up, share: tint / up }; };
+      Render.world.root.traverse(o => { const a = o.geometry && o.geometry.attributes.color; if (a) built.set(a, a.array.slice()); });
+      Render.setAtmos({ season: 'winter', tod: 'day' });
+      Render.world.root.traverse(o => { const g = o.geometry, m = o.material; if (g && g.attributes.color && g.attributes.normal && !g.attributes.color.noSeason && m && !Array.isArray(m) && m.map && m.map === m.userData.snowMap) lawn.push([g.attributes.color, g.attributes.normal]); });
+      const winter = strong(); Render.setAtmos({ season: 'summer', tod: 'day' });
+      const summer = strong(), same = [...built].every(([a, b]) => b.every((x, i) => x === a.array[i]));
+      return { winter, summer, same };
+    });
+    T.check(`${id}: the meadows under snow without their summer tints (at most 2 % of the ground's points), in summer as built`, q.winter.up > 1000 && q.winter.share <= 0.02 && q.summer.share > 0.05 && q.same, JSON.stringify(q));
+  }
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
