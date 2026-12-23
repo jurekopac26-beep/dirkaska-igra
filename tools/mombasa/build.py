@@ -87,7 +87,7 @@ DESC_EN = ('A city course in Mombasa, the port city on an island off the coast o
            'old town, under the west wall of the old Portuguese fortress of the 16th century and along the shore road above the Likoni channel. '
            'Drive on the left. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [83, 87, 94], 'wet': {'cs': [98, 102, 110]}, 'winter': {'cs': [95, 99, 107], 'wet': {'cs': [115, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [83, 87, 94], 'wet': {'cs': [98, 102, 110]}, 'winter': {'cs': [95, 100, 107], 'wet': {'cs': [116, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 FLY = [(340, 'Stolpnice'), (1130, 'Trdnjava'), (2140, 'Svetilnik'), (2900, 'Kanal Likoni')]   # (the menu's flyover: metres after the start line along OSM's line)
