@@ -62,7 +62,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: [[-48.2,-0.2],[-95.7,20.3],[-75.9,-26.7],[-88.1,-48.2],[-84.1,-124.2],[-142.2,-145.1],[-243.7,1.9],[-37.4,-230.5],[35,-141.3],[68.4,-136.9],[90.9,-65.2],[2.3,-97],[-3.1,-31.7],[152.8,-1.4]],   // the corners' apexes: the left past the line, the lower hairpin, the chicane (2), the long left (2), the west hairpin, the fast right, the esses (2), the east hairpin, the double left (2), the last hairpin
     walls: [[-110, 20, -1, 4, 20], [-86, -2, -1, 1.0, 8], [600, 670, -1, 9, 15], [70, 88, -1, 3.5, 10], [186, 212, -1, 3.5, 14], [296, 312, -1, 3.5, 10], [1076, 1092, -1, 3.5, 10], [164, 174, 1, 3.5, 8], [218, 242, 1, 3.5, 10], [1114, 1126, 1, 3.5, 8]],   // the barriers this side of the paddock's buildings by the finish straight (the pit wall: the second) and of the stream left of the long right
     // the pits [offset (- left), from, to, the player's box, entry]: 7 boxes, the 13 crews share them
-    pit: [-11.5, -100, 16, -45, 20], pitRow: [-80, -20], pitApron: 3.0, pitLanes: [0, 40], pitMerge: 1.5, bbBar: true,
+    pit: [-11.5, -100, 16, -45, 20], pitRow: [-80, -20], pitApron: 3.0, pitLanes: [0, 40], pitMerge: 1.5,
     noGravel: true,   // grass past the kerbs, but for:
     gravelStrips: [[505, 610, -1, 6.5], [718, 755, -1, 5], [918, 985, -1, 6], [1548, 1574, -1, 7]],   // the sand [from, to, side, width past the kerb], after the orthophoto: the west hairpin, the long right over the stream, the fast right, the last hairpin
     verge: [[0, 90, 0, 'asphalt'], [1632, 1691, 0, 'asphalt']],   // the wide asphalt right of the finish straight

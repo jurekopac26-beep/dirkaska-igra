@@ -290,7 +290,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the corners' apexes: the left past the line, the lower hairpin, the chicane (2), the long left (2), the west hairpin, the fast right, the esses (2), the east hairpin, the double left (2), the last hairpin
     walls: %(walls)s,   // the barriers this side of the paddock's buildings by the finish straight (the pit wall: the second) and of the stream left of the long right
     // the pits [offset (- left), from, to, the player's box, entry]: 7 boxes, the 13 crews share them
-    pit: %(pit)s, pitRow: %(pitRow)s, pitApron: %(pitApron)s, pitLanes: %(pitLanes)s, pitMerge: 1.5, bbBar: true,
+    pit: %(pit)s, pitRow: %(pitRow)s, pitApron: %(pitApron)s, pitLanes: %(pitLanes)s, pitMerge: 1.5,
     noGravel: true,   // grass past the kerbs, but for:
     gravelStrips: %(gravel)s,   // the sand [from, to, side, width past the kerb], after the orthophoto: the west hairpin, the long right over the stream, the fast right, the last hairpin
     verge: %(verge)s,   // the wide asphalt right of the finish straight
