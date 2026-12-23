@@ -46,7 +46,7 @@ Odprta vprašanja (pregled 23. 12. 2026):
 - Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
 - **Google Open Buildings: 35 obrisov ostane** (odločitev uporabnika 23. 12. 2026, kartica »caracoles-stavbe«, izbira 1): 35 od 139 stavb v `def.bld` ostane kot izjema od pravila v `docs/realizem.md`; vir in licenca (CC BY 4.0, prek Overture Maps) sta v `README.md`, »Zasluge« (`docs/zasluge/caracoles.md`). Novih obrisov iz tega vira ne dodajamo.
 - Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.
-- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni, zato opornega zidu v igri ni.
+- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni. Oporni zid je od 23. 12. 2026 v igri s približno višino (spodaj, »Odgovori 23. 12.«); zid ob zaselku ostane, kot je.
 - Pešpoti ob cesti iz OpenStreetMap (dve do 60 m od ceste) v igri namenoma nista narisani: ali ju dodamo.
 
 ![Vprašanji: stavba pri 10,7 km in zid pri 600 m](../slike/dodelava/caracoles-vprasanja.webp)
@@ -86,3 +86,13 @@ Tretja faza (23. 12. 2026, odločitvi uporabnika na karticah »caracoles-stavbe�
 - **Golden:** potreben je nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml`; v tej veji ni osvežen. `tests/golden/perf.json` za Caracoles meri drugje na progi in ostane v svojih mejah.
 
 ![Pred (levo) in potem (desno): 9740, 9770, 9790 in 9805 m](../slike/caracoles-faza-3/pred-po.webp)
+
+Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev uporabnika na kartici »caracoles-zid«, izbira B):
+
+- **Popravek mostu:** prosti krogi za rastje in skale so v tretji fazi veljali za vse nasipe stare železnice, zato so se kamni in rastje premaknili po vsej progi (40 od 59 slik). Zdaj veljajo samo za dvignjeni del ob mostu (dovozna nasipa, opornika, stebra) in so »pozni«: kar bi stalo v njih, se ne nariše, zaporedje naključnih števil in zgornje meje števila rastlin in kamnov pa ostanejo, kot so bili. Preverjeno proti stanju pred mostom: mreže sveta so enake povsod razen ob mostu in ob opornem zidu; slike pri 3998, 7998 in 10.770 m so enake (0 %).
+- **Oporni zid za ciljem (izbira B)** levo pri 10.900–11.010 m po startu (`js/world-caracoles.js`, `out.caRetWall`). Iz OpenStreetMap sta lega in dolžina (`barrier=retaining_wall`, 149 m do 60 m od osi ceste, brez oznake višine in gradiva); **višina približno 2 m in siv beton s svetlejšo kapo sta približek, vira ni**. Zid je iz 50 kosov po ~3 m, ki sledijo zemljišču (vrh 2,0 m nad nižjo stranjo, najvišji kos 2,25 m), debel 0,4 m.
+- **Vožnja je enaka:** zid stoji 22–42 m od roba asfalta, za pregrado, in nima trka; os, širina, višine ceste in `js/tracks/caracoles.js` se ne spreminjajo.
+- **Zmogljivost** (kamera za avtom, en okvir): pri 10.880 in 10.930 m 167 klicev risanja prej in zdaj, trikotnikov prej 99 in 95 tisoč, zdaj 101 in 97 tisoč; pri mostu (9770 m) 199 klicev prej in zdaj. Meja je ~300 klicev in ~900 tisoč oglišč.
+- **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
+
+![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)
