@@ -36,6 +36,17 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - Teren: naravni naklon se začne bliže cesti (`blend: 22` namesto 42 m), zato so vkopi in nasipi pri 1.400, 3.600–3.800 in 4.200 m strmejši. Odstopanje od višinskega modela 30 m od osi je v povprečju (rms) 4,0 m namesto 9,4 m. Skale na strmini sledijo naklonu.
   - Krošnje: drevesa do 26 m od osi so ob cesti nižja (`byRoad`), da ne zakrivajo pogleda kamere za avtom; število dreves je isto. Znižanje je zaradi vidljivosti, ne po viru.
   - Obremenitev na šestih izmerjenih mestih: največ 241 klicev in 728 tisoč oglišč. Cesta, ovira in fizika vožnje nespremenjene.
+- **Popravki risanja** (23. 12. 2026, bolj podobno resnici; pregled vse proge s kamero za avtom na vsakih 100 m):
+  - Rastje v lasnicah ni več na asfaltu sosednjega kraka (npr. pri 1.221, 4.153 in 4.184 m; `onRoad` v `js/world-canaries.js`). Slike pred/po: `docs/slike/canaries/canaries-1205m-pred-po.webp`, `canaries-4165m-pred-po.webp`.
+  - Stebrički jeklene ograje segajo do tal; prej jih je 57 viselo nad nasipom (`railDown` v `js/world-prelaz.js`, samo Canaries).
+  - Listi helikonij se začnejo pri tleh, prej 0,7–1,2 m nad njimi.
+  - Primerjava s svežim izpisom OSM: vsa ustja cest razen servisne ceste pri ~81 m levo so v igri; hiše do 60 m od ceste so vse v podatkih; ograj, zidov, znakov in svetilk ob cesti OSM nima.
+  - Poraba (telefonska kakovost, 51 mest): največ 216 klicev in 778 tisoč oglišč (prej 221 in 778 tisoč). Utripanja ploskev ni. Cesta, ovira in fizika vožnje nespremenjene.
+- **Vprašanja za uporabnika** (23. 12. 2026; nič od tega ni spremenjeno, slike v `docs/slike/canaries/`):
+  - `canaries-ustje-81` (`vprasanje-ustje-81m.webp`): OSM ima pri ~81 m levo servisno cesto, v igri je tam strnjena ograja. **A** ostane (priporočeno: ob ustju bi nastala vrzel, kar spremeni trke); **B** ustje in vrzel v ograji, zaprto s stožci.
+  - `canaries-skale` (`vprasanje-skale.webp`): gole skale na travnati brežini pri ~1.000 in ~3.600 m desno; vira zanje ni. **A** ostanejo; **B** odstranijo se tam, kjer je po rabi tal trava ali gozd (priporočeno).
+  - `canaries-sopi` (`vprasanje-sopi.webp`): šopi pri 4.288 levo, 4.444, 4.568 in 4.596 desno ter 4.844 m levo so po izračunu iz popisa do 1,7 m nad tlemi, na slikah se to ne vidi. **A** ostanejo (priporočeno); **B** višina s terena v skupni kodi (`js/world-chase-bt24.js`), kar zadene tudi druge proge.
+  - `canaries-hise` (`vprasanje-hise.webp`): 39 hiš iz podatkov ni narisanih, ker zanje ob oviri ni prostora: 17 pred startom, sicer predvsem 72–136, 2.660–2.796 in 3.372–3.468 m. **A** ostanejo izpuščene (priporočeno); **B** ovira se tam približa cesti (spremeni trke) in hiše se vrnejo.
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusna zavetišča pri ~150 in ~2.720 m, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 

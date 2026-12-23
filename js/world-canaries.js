@@ -28,7 +28,7 @@
     sat: 0.58, satV: 1.3, satNear: 0.25, satL: 0.4, verge: [0.38, 0.47, 0.22, 0.3], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.5, 0.47, 0.44], [0.56, 0.52, 0.48], [0.42, 0.4, 0.38], [0.6, 0.48, 0.38], [0.46, 0.44, 0.41], [0.53, 0.5, 0.46]],
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
-    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', shoulder: [0.36, 0.36, 0.34],
+    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', railDown: true, shoulder: [0.36, 0.36, 0.34],
     fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
     cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.86, 0.78, 0.52], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
     roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
@@ -313,9 +313,9 @@
   }
   function treeFern(g, x, y, z, h, q) { box(g, x, y - 0.2, z, 0.2, h + 0.2, 0.2, q * 3, TRUNKF); crown(g, x, y + h, z, 7, 1.7 + 0.7 * q, 0.35, 0.75, 0.32, FERN, FERN2, q * 9); st.fern++; }
   function wildBanana(g, x, y, z, h, q) { box(g, x, y - 0.2, z, 0.24, h + 0.2, 0.24, q * 3, WILDS); crown(g, x, y + h, z, 6, 1.9, 0.6, 0.9, 0.42, WILD, vary(WILD, rng(q * 1e4 | 0), 0.08), q * 7); st.wild++; }
-  function heliconia(g, x, y, z, q) {   // a clump of upright paddle leaves, two hanging red bracts tipped yellow
+  function heliconia(g, x, y, z, q) {   // a clump of upright paddle leaves from the ground, two hanging red bracts tipped yellow
     for (let k = 0; k < 5; k++) { const a = q * 11 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.24, pz = ux * 0.24, hb = 0.7 + 0.25 * k % 0.6, r0 = 0.1, r1 = 0.75;
-      leaf(g, [x + ux * r0, y + hb, z + uz * r0], [x + ux * 0.45 + px, y + hb + 0.6, z + uz * 0.45 + pz], [x + ux * r1, y + hb + 1.3, z + uz * r1], [x + ux * 0.45 - px, y + hb + 0.6, z + uz * 0.45 - pz], k % 2 ? HELI : FERN2); }
+      leaf(g, [x + ux * r0, y - 0.12, z + uz * r0], [x + ux * 0.45 + px, y + hb + 0.6, z + uz * 0.45 + pz], [x + ux * r1, y + hb + 1.3, z + uz * r1], [x + ux * 0.45 - px, y + hb + 0.6, z + uz * 0.45 - pz], k % 2 ? HELI : FERN2); }
     for (let k = 0; k < 2; k++) { const a = q * 5 + k * 3.1, bx = x + Math.cos(a) * 0.3, bz = z + Math.sin(a) * 0.3, px = -Math.sin(a) * 0.12, pz = Math.cos(a) * 0.12;
       leaf(g, [bx - px, y + 1.75, bz - pz], [bx + px, y + 1.75, bz + pz], [bx + px * 0.4, y + 1.2, bz + pz * 0.4], [bx - px * 0.4, y + 1.2, bz - pz * 0.4], BRACT);
       leaf(g, [bx - px * 0.4, y + 1.2, bz - pz * 0.4], [bx + px * 0.4, y + 1.2, bz + pz * 0.4], [bx, y + 1.0, bz], [bx, y + 1.0, bz], BRACTY); }
@@ -354,10 +354,11 @@
     const inHouse = (x, z, r) => own.some(b => Math.abs(b.x - x) < b.L / 2 + b.W / 2 + r && Math.abs(b.z - z) < b.L / 2 + b.W / 2 + r && Math.hypot(b.x - x, b.z - z) < Math.max(b.L, b.W) / 2 + r);
     const slope = (x, z) => Math.hypot(G(x + 1, z) - G(x - 1, z), G(x, z + 1) - G(x, z - 1)) / 2;
     const village = (s) => s < 330 || (s > 2560 && s < 2860);
+    const onRoad = (x, z) => { const n = vrNear(x, z); return n.i >= 0 && n.d < (T.wa ? T.wa[n.i] : T.w) + 1.2; };   // (inside a tight bend the place past one leg's barrier lies on the other leg: nothing grows on the asphalt)
     const s0 = T.startS || 0, sF = T.finishS || T.len;
     for (let s = s0 + 25; s < sF - 25; s += 2.9) for (const side of [-1, 1]) {
       const q = hh(Math.round(s * 10), side + 31), q2 = hh(Math.round(s * 7), side + 43), o = 1.6 + q * q * 12.5, [x, z] = onSide(s, side, o);
-      if (excluded(x, z)) continue;
+      if (excluded(x, z) || onRoad(x, z)) continue;
       const g = chunk(x, z); if (!g) continue;
       const y = G(x, z); if (y + base < 2.5 || slope(x, z) > 1.1 || inHouse(x, z, 1.2)) continue;
       if (village(s) || nearHouse(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
@@ -377,7 +378,7 @@
         if (q2 > 0.14 + 0.36 * f) continue;
         const d = ed + 1.2 + f * (band - 0.6), along = (hh(Math.round(s * 17) + k, side + 67) - 0.5) * 1.6;
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * along, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * along;
-        if (excluded(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
+        if (excluded(x, z) || onRoad(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
         const g = chunk(x, z); if (!g) continue;
         const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
         const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
