@@ -7,13 +7,21 @@
 //    the roadside ones, LOOK.flag in js/world-llogara.js) stand on the same spots in the bent shape. The forest's pines stay upright.
 //  - the stop sign of the gravel track that leaves the road at the pass (OSM node 6470054941, highway=stop, on way 234933628): a plain red
 //    octagon with its white rim and bar, no word, its face to the drivers who come up the track, on their right-hand side.
-//  - three side roads of the map that the pass's own def.sideRoads leaves out: the gravel track at the pass (OSM way 234933628, two wheel ruts),
-//    the drive by it (1319029068) and the car park's way at the first hairpin (312064075). For the look only, as the
-//    other two: closed at the barrier, drawn to 60 m from the road, the plants kept off them.
+//  - eight side roads of the map that the pass's own def.sideRoads leaves out: the gravel track at the pass (OSM way 234933628, two wheel ruts),
+//    the drive by it (1319029068), the car park's way at the first hairpin (312064075) and, on the north side, five that meet the road
+//    between the village at the start and the forest's upper end (756104894 a dirt street, 527283423 and 1392318544 service roads,
+//    497188055 and 635438584 tracks; 1392318544 is the first 17 m only, beyond it the drawn line is its continuation, way 1319029094).
+//    For the look only, as the other two: closed at the barrier, drawn to 60 m from the road, the plants kept off them. Left out: the loops of the two lay-bys (1319029136, 1319029095: def.pulls draws their ground), the footpaths
+//    and steps, and four more mapped side roads (756104892, 756079896, 1007778262, 1319029098): the room kept free for them makes the
+//    shared scenes with people (js/world-ljudje.js) clear other trees along the whole road (docs/proge/llogara.md, »Druga faza«).
 // Assumed and said so in the pull request: »the top« = open ground no more than 60 m below the highest point of the road; the wind from the
 //   south-west (as the windsock at the launch), so the crowns point to the north-east; how much they lean, a quarter lower than the upright
-//   ones; the sign's size, post and side of the track; the side roads 3.5 m wide, and gravel on the last two too (no width
-//   mapped; the surface only for the first: gravel). The game's road is wider than the real one: the sign stands beyond its barrier line.
+//   ones; the sign's size, post and side of the track; the side roads 3.5 m wide where no width is mapped (mapped for
+//   one: width=2 on 1392318544 and on its continuation 1319029094, drawn 2 m wide) and all drawn as gravel (a surface mapped for four:
+//   gravel 234933628 and 1392318544 with 1319029094, dirt 756104894, ground 635438584), wheel ruts on the first only (tracktype=grade2;
+//   635438584 is tracktype=grade5, a soft earth track, drawn as the others; no tracktype mapped for the rest). The room kept free of
+//   plants is the same for all eight (2.75 m either side of the line). The game's road is wider than the real one: the sign stands
+//   beyond its barrier line.
 // Places are kept from the finish line, not from the start: a longer approach from the north side leaves them where they are.
 // The terrain, the road and the driving are untouched. Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
@@ -27,13 +35,18 @@
   const TOP = 60, LEE = Math.atan2(0.6, 0.8), LEAN = 0.35, LOW = 0.75;       // (metres below the road's highest point; the turn that points a tree's +x to the north-east; the lean; the height against an upright pine's)
 
   // the side roads the pass's own two (def.sideRoads) leave out: [the OSM way, 1: two wheel ruts (tracktype=grade2), its points from the road
-  // outwards, metres from the finish point: x, z]
+  // outwards, metres from the finish point: x, z; its width in metres where one is mapped]
   const TRACKS = [
     [234933628, 1, [-668.5, -1123.9, -668.8, -1118.1, -661.9, -1093, -659.8, -1079.8, -641.9, -1053.5, -621.8, -1024.2, -614.5, -1016.3, -604.7, -1007.7, -583.4, -992.9, -576.3, -985.3]],
     [1319029068, 0, [-616.5, -1088.7, -610.1, -1093.1, -599.1, -1095.9, -574.1, -1090, -550.5, -1082.8]],
     [312064075, 0, [-1198, -1826, -1200.1, -1819.6, -1202.4, -1813.5, -1204.6, -1808.3, -1207.2, -1803.2, -1209.7, -1797.8, -1211.5, -1793.2, -1212.6, -1788.7, -1213.6, -1783.8, -1214, -1775.3, -1213.6, -1766.4, -1213.3, -1764.6, -1212.9, -1761.4]],
+    [756104894, 0, [-2035.7, -4627, -2043.8, -4618.9, -2049.4, -4609.5, -2054.6, -4602.9, -2062.6, -4597, -2076.7, -4589.2, -2097.7, -4579.6]],
+    [527283423, 0, [-1750.2, -3112.9, -1760.8, -3115, -1782.2, -3153.6, -1794.9, -3175.2]],
+    [497188055, 0, [-1741.4, -2602.9, -1673.2, -2591.8]],
+    [1392318544, 0, [-1724.9, -2421.3, -1742.9, -2421.6, -1767.1, -2403.8, -1795.4, -2388.9], 2],   // (width=2; from its second point on way 1319029094, width=2 as well)
+    [635438584, 0, [-1479.4, -2131.2, -1474.9, -2112.5, -1463.7, -2088.4, -1448.7, -2080.5, -1445.5, -2063.6]],
   ];
-  const HW = 1.75, STEP = 1, BAND = 60, VERGE = 1.9;   // (half the width: 3.5 m, the project's own for a track or a service road with no width mapped; a sample every metre; the band by the road; the road's own verge and ditch end this far beyond the barrier line)
+  const HW = 1.75, STEP = 1, BAND = 60, VERGE = 1.9, LIP = 1.15, FILL = 5;   // (half the width: 3.5 m, the project's own for a track or a service road with no width mapped; a sample every metre; the band by the road; the road's own verge and ditch end this far beyond the barrier line; the ditch's outer lip stands this far beyond it; a track's fill beyond the lip, no longer than this)
 
   // a track's samples from the asphalt's edge outwards, corners rounded (a mean over 3 m either way), until the band, another leg's verge or the end
   function trackLine(p, fx, fz) {
@@ -58,11 +71,16 @@
     return T.hy[i];
   }
 
-  // the ground a track lies on: the terrain; on the road's shoulder its level, from 0.7 m before the barrier line across the ditch a ramp down (or up) to the terrain
-  function bed(x, z) {
-    const g = caGround(x, z), v = vrNear(x, z); if (v.i < 0 || v.dd >= VERGE) return g;
-    const i = v.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = o > 0 ? 1 : -1, d = Math.abs(o), bar = s > 0 ? T.br[i] : T.bl[i], a = Math.max(T.w, bar - 0.7), e = bar + VERGE;
-    return Math.max(g, lerp(roadY(x, z, i) - 0.07, caGround(T.px[i] + T.nx[i] * s * e, T.pz[i] + T.nz[i] * s * e), Math.max(0, Math.min(1, (d - a) / (e - a)))));
+  // the ground a track lies on: the terrain; on the road's shoulder its level, from 0.7 m before the barrier line a gentle fall across the ditch
+  // to just above its outer lip (the shared builder's verge stands 0.3 m below the road there: nothing of it shows across the track), beyond
+  // the lip a fill down to the terrain, a metre along for every 0.25 m of height (0.75 to 5 m); edge: the ribbon's edge, on the terrain there,
+  // before the lip below the ditch's bed (the builder's: 0.42 m below the road or 0.25 m below the terrain): the track's sides close the ditch under it
+  function bed(x, z, edge) {
+    const g = caGround(x, z), v = vrNear(x, z); if (v.i < 0 || v.dd >= LIP + FILL) return g;
+    const i = v.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = o > 0 ? 1 : -1, d = Math.abs(o), bar = s > 0 ? T.br[i] : T.bl[i], a = Math.max(T.w, bar - 0.7), lip = bar + LIP, y = roadY(x, z, i);
+    if (d <= lip) return edge ? Math.min(g, y - 0.42) - 0.25 : Math.max(g, lerp(y - 0.07, y - 0.22, Math.max(0, Math.min(1, (d - a) / (lip - a)))));
+    const gAt = q => caGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q), len = Math.max(0.75, Math.min(FILL, (y - 0.22 - gAt(bar + VERGE)) * 4));
+    return edge || d >= lip + len ? g : Math.max(g, lerp(y - 0.22, gAt(lip + len), (d - lip) / len));
   }
 
   // a point of a track's mouth that would lie on the asphalt is drawn aside to its edge: nothing of the track on the road, no gap beside it
@@ -73,12 +91,12 @@
   }
 
   // a track: a ribbon in the shoulder's gravel, seven points across, the edges sinking into the ground; with ruts the strip between the wheels grassed
-  function drawTrack(scen, pts, ruts, R) {
+  function drawTrack(scen, pts, ruts, R, hw) {
     const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.shoulder, ed = mix(gr, L.grass, 0.6), S = [], n = pts.length;
     for (let k = 0; k < n; k++) { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, sh = 0.93 + R() * 0.12, ex = k > 5 ? 0.92 + R() * 0.16 : 1.7 - 0.14 * k;   // (the mouth widens to the asphalt)
-      S.push([-1.35, -1, -0.62, 0, 0.62, 1, 1.35].map((u, j) => { const o = u * HW * ex, [x, z] = aside(pts[k][0] + nx * o, pts[k][1] + nz * o), side = j === 0 || j === 6;
+      S.push([-1.35, -1, -0.62, 0, 0.62, 1, 1.35].map((u, j) => { const o = u * hw * ex, [x, z] = aside(pts[k][0] + nx * o, pts[k][1] + nz * o), side = j === 0 || j === 6;
         const c = side ? ed : j === 3 && ruts && k > 5 ? mix(gr, L.grass, 0.45) : Math.abs(u) === 1 ? mix(gr, L.grass, 0.25) : gr;
-        return [[x, bed(x, z) + (side ? -0.12 : 0.1), z], c.map(q => q * sh)]; })); }
+        return [[x, bed(x, z, side) + (side ? -0.12 : 0.1), z], c.map(q => q * sh)]; })); }
     for (let k = 0; k + 1 < n; k++) { const A = S[k], B = S[k + 1], g = scen.get((pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2);
       for (let j = 0; j < 6; j++) g.quadUp(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0], [A[j][1], A[j + 1][1], B[j + 1][1], B[j][1]]); }
   }
@@ -105,8 +123,8 @@
     if (pre0) pre0.call(this, k);
     flags = []; top = -1e9; for (let i = 0; i < T.N; i++) if (T.hy[i] > top) top = T.hy[i];
     const f = T.idx(T.finishS);
-    tracks = TRACKS.map(([id, ruts, p]) => ({ id, ruts, pts: trackLine(p, T.px[f], T.pz[f]) })).filter(t => t.pts.length > 6);
-    for (const t of tracks) t.pts.forEach((q, j) => { if (j % 2 === 0) k.exclPush(q[0], q[1], HW + 1).sc = true; });   // (sc: asked after the draw, as the side roads' room: the plants past it stay put)
+    tracks = TRACKS.map(([id, ruts, p, wid]) => ({ id, ruts, hw: wid ? wid / 2 : HW, pts: trackLine(p, T.px[f], T.pz[f]) })).filter(t => t.pts.length > 6);
+    for (const t of tracks) t.pts.forEach((q, j) => { if (j % 2 === 0) k.exclPush(q[0], q[1], HW + 1).sc = true; });   // (sc: asked after the draw, as the side roads' room: the plants past it stay put; the same room for the 2 m one)
     const x0 = T.px[f] + STOP[0], z0 = T.pz[f] + STOP[1], n = vrNear(x0, z0); sign = null;
     if (n.i < 0) return;
     // from the track's mouth out along the track until the post is 1.2 m beyond the barrier line, then to the right of the drivers coming up it
@@ -128,7 +146,7 @@
       tf.addTo(k.root, true);
     }
     flags = [];
-    const R = rng(L.seed + 1504); for (const t of tracks) drawTrack(k.scen, t.pts, t.ruts, R);
+    const R = rng(L.seed + 1504); for (const t of tracks) drawTrack(k.scen, t.pts, t.ruts, R, t.hw);
     if (sign) {   // the octagon: grey at the back, the white rim, the red face, the white bar
       const [x, z] = sign, y = caGround(x, z) - 0.25, g = k.scen.get(x, z), [fx, fz] = TRACK, ux = -fz, uz = fx, cy = y + 2.4, wh = [0.95, 0.95, 0.94];
       const oct = (s, r, d, col) => { for (let q = 0; q < 8; q++) { const p = a => [x + ux * Math.cos(a) * r + fx * s * d, cy + Math.sin(a) * r, z + uz * Math.cos(a) * r + fz * s * d];
