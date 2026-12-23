@@ -660,3 +660,9 @@ Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/sli
 3. **Desno ob startu, 1.620–1.690 in 0–100 m** (`vprasanje-tribuna-1680m.webp`; asfalt spremeni vožnjo): **A** trava in tribuna ostaneta; **B** širok asfalt (12–20 m), tribuna drugam; njeno pravo mesto (morda levo, 5–35 m) ni dokazano.
 4. **Povezave dirkališča čez notranjost** (`vprasanje-povezava-1200m.webp`: kos asfalta desno se konča v travi): **A** ostanejo samo kosi iz OSM zunaj pregrad (odločitev 21. 12.); **B** dorišemo manjkajoče po ortofotu, samo videz (priporočeno, če je 1 A).
 5. **Stavbe in ograje** (`vprasanje-stavbe-1600m.webp`): **A** ostane; **B** bele strehe treh hal levo pri 1.590–1.690 m, pregrade iz gum levo pri 1.060–1.210 in 1.500–1.600 m, rumena oziroma rumeno-modra ograja levo pri 610–810 m (priporočeno, če je 1 A).
+
+### `medeu-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/medeu-odgovori-2312` (nad `popravek/medeu-zaplate`, #2204), slika `docs/slike/medeu-odgovori-2312.webp`.
+
+1. **Most 4691–4753 m**: izbrano **B**, pravi most z vkopano strugo in vodo pod cesto; cesta in rob trka enaka, bela smernika na mostu nadomesti ograja.
