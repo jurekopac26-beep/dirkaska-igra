@@ -35,7 +35,7 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 
 ## Pregled videza (30. 11. 2026)
 - Po virih [1][4][5] je rob gola oker skala z redkim grmičevjem: listnata drevesa ob cesti odstranjena (`trees` 0), palme ostanejo na dnu.
-- Plasti apnenca in peščenjaka [1]: skalne police na steni pod cesto (`strata`; višine in število so domneva).
+- Plasti apnenca in peščenjaka [1]: skalne police (`strata`) so bile domneva; 23. 12. 2026 odstranjene, ostaneta pečini iz OSM.
 - Polsuha reka [4][6]: voda barve mulja; čistejši zrak (`fogK` 2,6), da se z roba vidi dno kanjona; gledalcev manj (`fans` 0,1).
 
 ## Dodelava 8. 12. 2026 (croatiadata)
@@ -64,3 +64,43 @@ Višine: Copernicus DEM GLO-30 (© DLR/ESA); raba tal ESA WorldCover 2021 (CC BY
 ## Popravek po pregledu (9. 12. 2026, croatiadata)
 - Pregled #1197 (partyslo, 8. 12.): 3 od 8 zanimivosti (Stara vas, Hiše v skali, Zadnje ruševine) so imele lego iz `js/world-ghoufi.js`, ne iz virov, odmiki »22–62 m« pa niso bili izmerjeni na OSM. Odstranjene iz `names[]` in `fly`; ostane 5 zanimivosti OSM.
 - Vklesana bivališča in skalne plasti v `js/world-ghoufi.js` ostanejo kot privzeti videz: viri [1][2][4][5] opisujejo, da so, mere, število in lega so domneva. Spletni viri 4–11 so bili prebrani samo kot izvlečki iskalnika (Wikipedija iz seje 9. 12. spet ni bila dosegljiva).
+
+## Popravek realizma (21. 12. 2026)
+OSM (glavni API, prenos 21. 12. 2026), do 60 m od ceste; razdalja je do osi ceste, metri od začetka poti 308263161 (start igre je na 235 m).
+
+| Pot OSM | Kaj | Razdalja | Metri |
+|---|---|---|---|
+| 335697911 | reka, `width=60` | 22 m | 735 |
+| 1130863921 | pečina (`natural=cliff`) | 36 m | 790–1433 |
+| 1130863922 | pečina | 12 m | 1525–1613 |
+| 1130863923 | oporni zid (`barrier=retaining_wall`) | 6 m | 1433–1469 |
+| 1130863924 | parkirišče | 3 m | 1432–1469 |
+| 1130863920 | parkirišče | 4 m | 2179–2224 |
+
+Nobena od teh poti nima višine ali podlage. Nižja stran pečine in opornega zidu je po pravilu OSM desno od smeri črte. Pečina 520857122 je 65 m od ceste, zato ni narisana.
+
+## Dodelava po popisu na 200 m (23. 12. 2026)
+| Najdba | Stanje |
+|---|---|
+| P1: 209 oranžnih snežnih drogov | odstranjeni (`poles: null`) |
+| P2: teren se za ograjo splošči | rešuje #2102 (skupni prehod terena za vse proge); tu ni podvojeno, ker bi se popravek seštel. Poskus z obema spremembama skupaj: pečini, zid in parkirišči stojijo pravilno, pobočje za ograjo je strmo |
+| P3: 651 skalnih kvadrov | odstranjeni; stena sta pečini OSM 1130863921 in 1130863922. Kos pečine, krajši od 16 m, se ne nariše |
+| P4: oporni zid, parkirišči | narisana (OSM); podlaga prod je domneva |
+| P5: hiše | nespremenjene (125), čaka odločitev `d12-ghoufi-hise` |
+| P6: struga | široka 60 m (OSM `width=60`) |
+| P7: suhi potok 1130916934 | narisan od ~110 m poti do struge, najbliže 29 m od ceste; širina 3 m je domneva |
+| P7: priključki na RN 31 (457453460, 457453461, 457453462, 457453464) | niso narisani: so 200–260 m za ciljem, v vožnji jih kamera ne pokaže. Opis »slepa zanka« je popravljen |
+| P8: barva tal | odprto vprašanje: vira za odtenek ni |
+| P9: zamik GLO-30 za pol piksla | ni popravljeno: spremenilo bi vožnjo |
+
+**Drugi krog** (kamera za avtom, 15 mest od 180 do 2800 m; ocene 1–5):
+
+| Odsek | Cesta | Obcestje | Stavbe | Teren |
+|---|---|---|---|---|
+| 0–400 m | 3 | 4 | 4 (jih ni) | 3 |
+| 400–800 m | 3 | 4 | 2 | 3 |
+| 800–1400 m | 3 | 4 | 4 (jih ni) | 3 |
+| 1400–2400 m | 3 | 4 | 4 (jih ni) | 3 |
+| 2400–2800 m | 3 | 4 | 4 (jih ni) | 4 |
+
+Razlogi za ocene pod 4: **cesta**, za širino in podlago ni vira (OSM ju nima); **stavbe** 400–800 m, čaka uporabnika; **teren** do 2400 m, položni pas za ograjo odpravi #2102.

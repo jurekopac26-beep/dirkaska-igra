@@ -7,7 +7,7 @@ Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`).
 - **Dirke ali športne zapore na tej cesti (RN 31 in turistična cesta ob kanjonu) javno nismo našli.** Ne gorske dirke, ne relija. Etape kolesarske dirke po Alžiriji gredo skozi Batno (npr. Batna–Biskra 2025), po zapisih pa ne skozi Arris ali Ghoufi.
 - Edine najdene zapore cest na območju Batne so zimske (sneg). Zapirala jih je žandarmerija, ki skrbi za državne ceste zunaj mest. Opreme te zapore viri ne opisujejo.
 - Zato je dan dirke narejen tako, kot bi na taki cesti verjetno izgledal, po splošnih varnostnih smernicah za ceste, zaprte za tekmovanje.
-  - **Zapora:** na obeh koncih (cesta je na obeh koncih končana: za startom RN 31, za ciljem slepa zanka) stoji patruljno vozilo žandarmerije s sivimi oz. rdeče-belimi betonskimi bloki.
+  - **Zapora:** na obeh koncih (cesta je na obeh koncih končana: za startom RN 31, za ciljem po OSM enosmerni priključki spet na RN 31) stoji patruljno vozilo žandarmerije s sivimi oz. rdeče-belimi betonskimi bloki.
   - **Ob progi:** rdeče-bel trak na tankih količkih. Redarji v oranžnih in rumenih jopičih z gasilnikom.
   - **Reševalno vozilo civilne zaščite:** belo z rdečim pasom. Stoji na startu, pred razgledno točko (Balcon), v zadnjem počivališču (~1950 m) in na cilju.
   - **Drugo:** nekaj enobarvnih nadstreškov za merilce.

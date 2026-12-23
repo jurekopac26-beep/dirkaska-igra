@@ -25,7 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xdcd6c8, fogK: 2.6, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places by the road (metres after the start line; docs/proge/ghoufi-raziskava.md: only what OpenStreetMap marks within 60 m): the road's own
-    // name (OSM way 308263161, Route Touristique, from the RN 31 to the turning loop at its end), the palms of the oasis (OSM way 520836757,
+    // name (OSM way 308263161, Route Touristique, from the RN 31 to the RN 31 again: at its end one-way links join it), the palms of the oasis (OSM way 520836757,
     // landuse=orchard, trees=date_palms, 57 m from the road), the river on the canyon's floor (OSM way 335697911, Oued Labiod / Ighzer Amellal,
     // 22 m at the nearest), the viewpoint (OSM node 3135560243, 'Balcon de ghoufi', 20 m), the rock rim of the canyon (OSM way 1130863921,
     // natural=cliff, 36 m), the first lay-by (OSM way 1130863924, amenity=parking, 4 m), the cliff right by the road (OSM way 1130863922,
