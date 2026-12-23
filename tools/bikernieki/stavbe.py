@@ -65,6 +65,8 @@ def main():
             c = a[max(0, i - 1):i + st + 1, max(0, j - 1):j + st + 1]; c = c[c > 3]
             s += chr(48 + min(30, round(float(np.percentile(c, 90))))) if len(c) > 5 else '.'
         rows.append(s)
+    for b in bld:   # the hut by the start line: its corner reached 0.2 m over the game's barrier (11 m from the middle), so it stands 0.9 m further out
+        if b[4:6] == [-9.9, 32.9]: b[4::2] = [round(x - 0.8, 1) for x in b[4::2]]; b[5::2] = [round(z + 0.4, 1) for z in b[5::2]]
     body = '  const BLD = [\n' + ''.join('    %s,\n' % js(b) for b in bld) + '  ];\n  const BOXES = %s;\n' % js(boxes)
     body += '  const PLAY = %s;\n  const SWAMP = %s;\n  const CLEAR = %s;\n' % (js(flat(ring(PLAY))), js(flat(ring(SWAMP, 1))), js(flat(ring(CLEAR, 1))))
     body += '  const CUTS = %s;\n  const POWER = %s;\n' % (js([flat(pts(i)) for i in CUTS]), js(power))

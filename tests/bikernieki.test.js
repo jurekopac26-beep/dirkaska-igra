@@ -138,6 +138,20 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
     `${D.FENCES.length} fences ${Math.round(sum(D.FENCES))} m, ${D.WALLS.length} walls ${Math.round(sum(D.WALLS))} m, ${D.ROWS.length} rows; ${far} points past 65 m, ${road} on a raceway`);
 }
+// 5e. the buildings in their outlines, the 330 kV line, the swamp, the cuttings and the woods' height (tools/bikernieki/stavbe.py, OSM and the canopy
+// raster): none of it on the circuit, loaded between the fences and the race day (which sets nothing into the buildings)
+{
+  const fs = require('fs'), path = require('path'), rd = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
+  const src = rd('js', 'world-bikernieki-stavbe.js'), html = rd('index.html');
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { BLD, BOXES, PLAY, SWAMP, CUTS, POWER, TREEH };')();
+  let low = 1e9; for (const B of D.BLD) for (let k = 4; k + 1 < B.length; k += 2) { const a = [B[k], B[k + 1]], e = k + 3 < B.length ? [B[k + 2], B[k + 3]] : [B[4], B[5]]; for (let t = 0; t <= 8; t++) low = Math.min(low, near(a[0] + (e[0] - a[0]) * t / 8, a[1] + (e[1] - a[1]) * t / 8).off); }
+  let tow = 1e9; for (let k = 0; k < D.POWER.length; k += 4) tow = Math.min(tow, near(D.POWER[k], D.POWER[k + 1]).off);
+  const iO = html.indexOf('js/world-bikernieki-ograje.js'), iS = html.indexOf('js/world-bikernieki-stavbe.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
+  check('buildings: 11 in their OSM outlines, none nearer than 11.5 m to the middle of the road (past the barrier); the 330 kV line (10 towers) past 50 m; the swamp, 3 cuttings, the grid of the woods\' height; loaded between the fences and the race day',
+    D.BLD.length === 11 && D.BLD.every(B => B.length >= 12 && B.length % 2 === 0 && B[1] >= B[2] && B[2] > 2) && D.BOXES.every(k => k < def.sk.bld.length / 6) && low > 11.5 && D.POWER.length === 40 && tow > 50 &&
+    D.SWAMP.length > 6 && D.PLAY.length > 6 && D.CUTS.length === 3 && D.TREEH.rows.length > 40 && iS > iO && iD > iS,
+    `${D.BLD.length} buildings, the nearest ${low.toFixed(1)} m, ${D.POWER.length / 4} towers, the nearest ${tow.toFixed(0)} m`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
