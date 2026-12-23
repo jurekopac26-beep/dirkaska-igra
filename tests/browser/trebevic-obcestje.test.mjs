@@ -1,0 +1,34 @@
+// Trebević's roadside (js/world-trebevic-obcestje.js, docs/proge/trebevic.md »Ob cesti«): the rest of the old bobsleigh track within ~60 m,
+// the two ruined start houses, the car park, the scree, the shelters, benches, guideposts and the like, from OpenStreetMap. The world of the page: all of
+// it built, every part behind the barrier of the leg of the road nearest it, no draw call more than without it, few vertices, no errors.
+//   node tests/browser/trebevic-obcestje.test.mjs
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+
+const T = checker('Trebević\'s roadside');
+const srv = await serve();
+const browser = await launch();
+const errs = [];
+// (off: the look's own switch, so a page builds the world without this file's things)
+async function world(on) {
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 320, height: 180 });
+  await page.evaluate((v) => { World.api.PL_LOOK.trebevic.obcestje = v; }, on);
+  await startTrack(page, 'trebevic', 'race');
+  const r = await page.evaluate(() => {
+    const W = Render.world, tr = window.__game.race.track, st = W.trebevicOb || null; let meshes = 0, verts = 0, nan = 0;
+    W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; meshes++; const P = o.geometry.attributes.position; verts += P.count; if (!o.isInstancedMesh) for (let k = 0; k < P.array.length; k++) if (!Number.isFinite(P.array[k])) nan++; });
+    let worst = 1e9; if (st) for (const [x, z, r] of st.places) { let b = 1e18, i = 0; for (let k = 0; k < tr.N; k++) { const d = (tr.px[k] - x) ** 2 + (tr.pz[k] - z) ** 2; if (d < b) { b = d; i = k; } }
+      const sd = (x - tr.px[i]) * tr.nx[i] + (z - tr.pz[i]) * tr.nz[i] >= 0; worst = Math.min(worst, Math.sqrt(b) - r - (sd ? tr.br[i] : tr.bl[i])); }
+    return { st: st && Object.assign({}, st, { places: st.places.length }), meshes, verts, nan, worst: +worst.toFixed(2) };
+  });
+  errs.push(...errors); await page.context().close(); return r;
+}
+try {
+  const [q, z] = await Promise.all([world(true), world(false)]), s = q.st || {};
+  T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, the scree, 19 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.scree === 1 && s.items === 19, JSON.stringify(q));
+  T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
+  T.check('cost: one mesh more than without it (the scree, in the material of the ground), under 45 thousand vertices, every number finite', !z.st && q.meshes <= z.meshes + 1 && q.verts - z.verts < 45000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
+} finally {
+  await browser.close(); await srv.close();
+}
+T.done();

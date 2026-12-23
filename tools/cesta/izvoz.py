@@ -74,6 +74,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
+         # Trebević: the lane under the old bobsleigh track's double bend (2135 m, right) is the track's own landmark (js/world-trebevic.js),
+         # drawn there with the bridge over it
+         'trebevic': dict(predmeti=False, izpusti=[(2136, 1)]),
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right)
          'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
