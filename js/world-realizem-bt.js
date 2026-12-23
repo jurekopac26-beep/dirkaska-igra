@@ -141,8 +141,9 @@
      the ground's own colour is burnt straw-yellow (most of what is seen: the heath hardly reaches the track); where the heath
      (land cover 2) does come within ~55 m, low cushions of heather lie in groups, purple where the ground's own colour is in bloom
      and brown where it is old, with a patch of the pale sand now and then. */
-  chainRb('silkeborg', (L, { scen, excluded }, st) => {
+  chainRb('silkeborg', (L, { scen, excluded: ex, naCesti }, st) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!T || !P || !nrGround) return;
+    const excluded = (x, z) => ex(x, z) || (naCesti ? naCesti(x, z, 0) : false);   // (nor on the side road by the south loop: js/world-chase-bt6.js widens the test only for the files after it)
     const R = rng(9421), smooth0 = API.ROCK_SMOOTH, bloom = [0.5, 0.3, 0.5], old = [0.4, 0.3, 0.22], straw = [0.72, 0.66, 0.4], grn = [0.4, 0.5, 0.24], sand = [0.8, 0.73, 0.54]; let n = 0, h = 0, m = 0;
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 6) for (const side of [-1, 1]) {
