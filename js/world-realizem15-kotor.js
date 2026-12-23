@@ -8,15 +8,17 @@
 //   At the fourth crossing (about 4780–4810 m after the start, right of the road; the user's decision of 23. 12. 2026, »poglobi strugo in
 //   pod cesto nariši odprtino, široko približno 3 m«): the bed lies in a gully cut into the ground from the road down to the lip of the
 //   slope, and a stone headwall with a low arched opening stands under the road's verge, where the bed comes out from under the road.
+//   The same at the first two (about 3716 and 3984 m, right of the road; the user's answer to the third phase's cards): at the first the
+//   bed comes out, at the second it goes in, its gully running out up the slope.
+//   The ruined shed right of the road at about 222 m (way 358634742; the same answer), moved out of the game's wider road.
 // Not drawn again (the pass's world has them): the parapets of the four small bridges (ways 1359338889, 1359338893, 1359338891,
 //   1359338887: the look's own low stone walls stand there), the two viewpoints with their lay-bys (nodes 12138682148, 12137350047,
 //   10925318705, 12137350048: the terraces at the hairpins' tips), the trodden path to the first of them (way 1311368323: on the
 //   terrace's gravel, inside the barrier line).
-// Not drawn at all, said in the pull request: the ruined shed (way 358634742: the game's road is wider than the real one and takes
-//   its ground; the second phase's question, drawn moved out only under ?kotorf2=B, below), the gully and the bridges' openings at the other three crossings (the game's ground is smooth there), the bed between
-//   the first and the second and between the third and the fourth crossing (the supporting walls of the legs stand there).
+// Not drawn at all, said in the pull request: the gully and the opening at the crossing past the finish, the bed between the first and the
+//   second and between the third and the fourth crossing (the supporting walls of the legs stand there).
 // Assumed and said so in the pull request: the bed's width (1.6–3.4 m), its pale limestone gravel, earthen edges and blocks; dry (intermittent).
-//   The fourth crossing's opening: OpenStreetMap maps a bridge there and nothing of its size or form. The width of about 3 m, the gully's
+//   The crossings' openings: OpenStreetMap maps bridges there and nothing of their size or form. The width of about 3 m, the gully's
 //   depth (2.3 m), the low segmental arch and the masonry are estimates without a source (docs/proge/kotor.md).
 // The road, its barrier line and the ground the cars and the camera stand on (caGround, the world's groundH) are untouched: the gully and
 //   the opening lie beyond the barrier line (the stone parapet), where no car comes; only the picture of the ground changes there.
@@ -74,18 +76,18 @@
 
   // a run: a strip of pale rubble on the ground (small flat facets, each its own shade), its uneven edges fading into earth, cobbles on it and blocks mostly
   // along its edges; full width at the road's wall, narrowing to nothing where the band ends
-  function draw(scen, runs, R, G) {
+  function draw(scen, runs, R, Gs) {
     const rc = L.rockCols, pick = () => rc[Math.floor(R() * rc.length)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     const tone = () => sh(R() < 0.2 ? pick() : L.scree, 0.86 + R() * 0.14), F = [-1, -0.5, 0, 0.5, 1];
     for (const Q of runs) {
-      const n = Q.length, S = [], W = [], gy = G && G.Q === Q ? G : null, gnd = gy ? gy.gnd : caGround;   // (gy: this run lies in the gully)
-      const into = (x, z, lim) => { if (!gy) return [x, z]; const c = sat(gy.D(x) / 0.5), v = gy.lat(x, z), m = lerp(Math.abs(v), Math.min(Math.abs(v), lim), c), o = (m - Math.abs(v)) * Math.sign(v);
-        return [x + gy.ex * o, z + gy.ez * o]; };   // (in the gully the stones lie on its floor, not in its walls)
+      const n = Q.length, S = [], W = [], mine = Gs.filter(G => G.Q === Q), gy = mine.length ? (x, z) => mine.reduce((a, b) => (Math.hypot(b.hx - x, b.hz - z) < Math.hypot(a.hx - x, a.hz - z) ? b : a)) : null, gnd = gy ? (x, z) => gy(x, z).gnd(x, z) : caGround;   // (gy: the run's gully nearer to the point: one at each end at most)
+      const into = (x, z, lim) => { if (!gy) return [x, z]; const G = gy(x, z), c = sat(G.D(x) / 0.5), v = G.lat(x, z), m = lerp(Math.abs(v), Math.min(Math.abs(v), lim), c), o = (m - Math.abs(v)) * Math.sign(v);
+        return [x + G.ex * o, z + G.ez * o]; };   // (in the gully the stones lie on its floor, not in its walls)
       for (let k = 0; k <= n / 4 + 1; k++) W.push([0.8 + R() * 0.9, 0.8 + R() * 0.9]);   // (the half-widths: a new pair every 4 m)
       for (let k = 0; k < n; k++) {
         const q = Q[k], a = Q[Math.max(0, k - 1)], b = Q[Math.min(n - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
         const e = Math.min(Q[0].dd > 8 ? k : 99, Q[n - 1].dd > 8 ? n - 1 - k : 99), f = Math.min(1, 0.2 + e / 8), i = Math.floor(k / 4), t = k / 4 - i;
-        const c = gy ? sat(gy.D(q.x) / 0.5) : 0, wl = lerp(lerp(W[i][0], W[i + 1][0], t) * f, GY.fw - 0.08, c), wr = lerp(lerp(W[i][1], W[i + 1][1], t) * f, GY.fw - 0.08, c), eo = lerp(0.9, 0.06, c);   // (in the gully: its floor from wall to wall)
+        const c = gy ? sat(gy(q.x, q.z).D(q.x) / 0.5) : 0, wl = lerp(lerp(W[i][0], W[i + 1][0], t) * f, GY.fw - 0.08, c), wr = lerp(lerp(W[i][1], W[i + 1][1], t) * f, GY.fw - 0.08, c), eo = lerp(0.9, 0.06, c);   // (in the gully: its floor from wall to wall)
         const at = (u, dy) => { let x = q.x + nx * u, z = q.z + nz * u;   // (by the road's wall the strip is pulled in: nothing of it inside the barrier line)
           for (let j = 0; j < 4 && q.dd < 6 && near(x, z) < 0.3; j++) { u *= 0.6; x = q.x + nx * u; z = q.z + nz * u; }
           return [x, gnd(x, z) + dy, z]; };
@@ -107,37 +109,44 @@
     }
   }
 
-  /* ---- the fourth crossing: the gully and the opening under the road (the user's decision of 23. 12. 2026; sizes and form: estimates without a
+  /* ---- three crossings: the gully and the opening under the road (the user's decisions, above; sizes and form: estimates without a
      source). Only the picture: caGround, the barrier line and the verge stay as they are. ---- */
-  // m0–m1: where the run meets the road (metres after the start); depth: the floor under the ground at the headwall; fall: the floor's own
+  // depth: the floor under the ground at the headwall; fall: the floor's own
   // fall (m/m) down to where it comes out on the slope; fw / lw: the half-widths of the floor (the opening: 3 m) and of the gully's lip;
   // bar: how far the opening reaches in under the road's verge (which hides the ground there); wall: the headwall, this far beyond the
   // barrier's offset (T.br): just inside the outer edge of the verge behind the parapet (the world of the passes ends it at 1.9 m);
   // hw: the headwall's half-length; spring / rise: the arch's springing over the floor and its rise; lj: how far the gully's lip wanders
-  const GY = { m0: 4770, m1: 4840, depth: 2.3, fall: 0.08, fw: 1.5, lw: 2.2, lj: 0.3, bar: 1.5, wall: 1.84, hw: 2.5, spring: 0.9, rise: 0.6 };
+  const GY = { depth: 2.3, fall: 0.08, fw: 1.5, lw: 2.2, lj: 0.3, bar: 1.5, wall: 1.84, hw: 2.5, spring: 0.9, rise: 0.6 };
+  // the three crossings (metres after the start) whose bed leaves the road's right side; up: the bed comes down to the road there (the opening
+  // takes it in): the gully gets shallower up the slope, to nothing `run` metres from the headwall
+  const AT = [{ m0: 4770, m1: 4840 }, { m0: 3690, m1: 3750 }, { m0: 3955, m1: 4015, up: true, run: 12 }];
   const sat = v => Math.max(0, Math.min(1, v));
 
-  // the run that starts at the road's right side there, and its frame: (hx, hz) the headwall's middle, t down the bed, e across it
-  function gullyOf(runs) {
+  // the run with an end at the road's right side there (`up`: the bed's lower end), and its frame: (hx, hz) the headwall's middle, t along the bed
+  // away from the road, e across it (towards +z)
+  function gullyOf(runs, A) {
     for (const Q of runs) {
-      if (Q.length < 16 || Q[0].dd >= 2) continue;
-      const v = vrNear(Q[0].x, Q[0].z); if (v.i < 0) continue;
-      const m = v.i * T.ds - T.startS, o = (Q[0].x - T.px[v.i]) * T.nx[v.i] + (Q[0].z - T.pz[v.i]) * T.nz[v.i];
-      if (m < GY.m0 || m > GY.m1 || o <= 0) continue;
-      let tx = Q[12].x - Q[1].x, tz = Q[12].z - Q[1].z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-      if (tx > -0.9) continue;   // (the patch of the terrain below is laid out in columns across a bed that runs west)
+      const q = k => Q[A.up ? Q.length - 1 - k : k], q0 = q(0);
+      if (Q.length < 16 || q0.dd >= 2) continue;
+      const v = vrNear(q0.x, q0.z); if (v.i < 0) continue;
+      const m = v.i * T.ds - T.startS, o = (q0.x - T.px[v.i]) * T.nx[v.i] + (q0.z - T.pz[v.i]) * T.nz[v.i];
+      if (m < A.m0 || m > A.m1 || o <= 0) continue;
+      let tx = q(12).x - q(1).x, tz = q(12).z - q(1).z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+      if (Math.abs(tx) < 0.8) continue;   // (the patch of the terrain below is laid out in columns across a bed that runs west or east)
       // the headwall's line: the verge's outer edge, sample by sample, as metres down the bed (u) against metres across it (w)
-      const ex = tz, ez = -tx, k = Math.abs(tx), E = [];
-      for (let j = v.i - 6; j <= v.i + 6; j++) { const i = (j + T.N) % T.N, x = T.px[i] + T.nx[i] * (T.br[i] + GY.wall) - Q[0].x, z = T.pz[i] + T.nz[i] * (T.br[i] + GY.wall) - Q[0].z; E.push([x * ex + z * ez, x * tx + z * tz]); }
+      const sd = tx < 0 ? 1 : -1, ex = tz * sd, ez = -tx * sd, k = Math.abs(tx), E = [];
+      for (let j = v.i - 6; j <= v.i + 6; j++) { const i = (j + T.N) % T.N, x = T.px[i] + T.nx[i] * (T.br[i] + GY.wall) - q0.x, z = T.pz[i] + T.nz[i] * (T.br[i] + GY.wall) - q0.z; E.push([x * ex + z * ez, x * tx + z * tz]); }
       E.sort((a, b) => a[0] - b[0]);
       const edge = w => { let a = 0; while (a < E.length - 2 && E[a + 1][0] < w) a++; return lerp(E[a][1], E[a + 1][1], (w - E[a][0]) / (E[a + 1][0] - E[a][0] || 1)); };
       if (E[0][0] > -GY.hw || E[E.length - 1][0] < GY.hw) continue;
-      const u0 = edge(0), hx = Q[0].x + tx * u0, hz = Q[0].z + tz * u0, y0 = caGround(hx, hz);
+      const u0 = edge(0), hx = q0.x + tx * u0, hz = q0.z + tz * u0, y0 = caGround(hx, hz);
       const G = { Q, tx, tz, ex, ez, hx, hz, y0 };
       G.zc = x => hz + (x - hx) * tz / tx;                    // (the bed's middle at x)
       G.s = x => (x - hx) / tx;                               // (metres down the bed from the headwall; under the verge: negative)
       G.lat = (x, z) => (z - G.zc(x)) * k;                    // (metres across the bed)
-      G.D = x => { const s = G.s(x); return s < -GY.bar - 0.02 || s > 14 ? 0 : Math.max(0, caGround(x, G.zc(x)) - (y0 - GY.depth - GY.fall * s)); };   // (the gully's depth at x)
+      G.D = x => { const s = G.s(x); if (s < -GY.bar - 0.02 || s > 14) return 0;
+        if (A.up && s > 0) return GY.depth * sat(1 - s / A.run);
+        return Math.max(0, caGround(x, G.zc(x)) - (y0 - GY.depth + (A.up ? GY.fall : -GY.fall) * s)); };   // (the gully's depth at x)
       G.carve = (x, z) => { const v = Math.abs(G.lat(x, z)); return v >= GY.lw ? 0 : G.D(x) * sat((GY.lw - v) / (GY.lw - GY.fw)); };
       // the ground as drawn; behind the opening's end the bed sinks under the verge (it used to run to the parapet's foot)
       G.gnd = (x, z) => G.s(x) < -GY.bar - 0.02 ? caGround(x, z) - 0.8 : caGround(x, z) - G.carve(x, z);
@@ -157,11 +166,11 @@
     if (!ground || !ground.children || !VG) return false;
     const tiles = new Map();
     for (const m of ground.children) { const g = m.geometry, p = g && g.attributes.position;
-      if (!p || p.count !== NV || !g.index || !g.attributes.steep || !g.attributes.color) continue;
+      if (!p || p.count !== NV && !g.userData.kotorGully || !g.index || !g.attributes.steep || !g.attributes.color) continue;
       tiles.set(Math.round((p.array[0] - VG.x0) / Lt) + ',' + Math.round((p.array[2] - VG.z0) / Lt), m); }
     let bar = GY.bar; const gl = x => Math.abs((x - VG.x0) / C - Math.round((x - VG.x0) / C)) * C;
     if (gl(G.hx - G.tx * bar) < 0.2) bar -= 0.3;   // (the opening's end wall: clear of the grid's own lines)
-    const xb = G.hx - G.tx * bar, xb2 = xb - G.tx * 0.04, xb3 = xb - G.tx * 0.08, xW = G.hx + G.tx * (G.se + 0.5), xE = G.hx - G.tx * (bar + 0.5), wz = (GY.lw + GY.lj + 0.4) / Math.abs(G.tx);
+    const xb = G.hx - G.tx * bar, xb2 = xb - G.tx * 0.04, xb3 = xb - G.tx * 0.08, xa = G.hx + G.tx * (G.se + 0.5), xo = G.hx - G.tx * (bar + 0.5), xW = Math.min(xa, xo), xE = Math.max(xa, xo), wz = (GY.lw + GY.lj + 0.4) / Math.abs(G.tx);
     const i0 = Math.floor((xW - VG.x0) / C), i1 = Math.floor((xE - VG.x0) / C);
     const j0 = Math.floor((Math.min(G.zc(xW), G.zc(xE)) - wz - VG.z0) / C), j1 = Math.floor((Math.max(G.zc(xW), G.zc(xE)) + wz - VG.z0) / C);
     if (i1 - i0 > 8 || j1 - j0 > 4) return false;
@@ -192,7 +201,7 @@
     const band = (b, x) => b === 1 ? [[-lip(x, -1), 0], [-lerp(fw, lip(x, -1), 0.4), 0.56 + 0.12 * Math.sin(x * 2.3)], [-fw, 1]] : b === 2 ? [[-fw, 1], [-fw / 2, 1], [0, 1], [fw / 2, 1], [fw, 1]] :
       [[fw, 1], [lerp(fw, lip(x, 1), 0.4), 0.56 + 0.12 * Math.sin(x * 2.9 + 2)], [lip(x, 1), 0]], kind = 'gwfwg';
     const wallC = [L.rock[0] * 0.92, L.rock[1] * 0.92, L.rock[2] * 0.92], floorC = [L.bank[0] * 0.8, L.bank[1] * 0.8, L.bank[2] * 0.8];
-    const P = [], N = [], Cc = [], U = [], S = [], I = [], base = NV;
+    const P = [], N = [], Cc = [], U = [], S = [], I = [];
     let nv = 0;
     for (let b = 0; b < 5; b++) {
       const rows = b === 0 ? nA + 1 : b === 4 ? nE + 1 : b === 2 ? 5 : 3, first = nv;
@@ -210,18 +219,20 @@
           P.push(x, caGround(x, z) - (back ? 0.5 * Math.min(1, pr * 4) : D * pr), z); N.push(n[0] / nl, n[1] / nl, n[2] / nl); Cc.push(c[0] * dark, c[1] * dark, c[2] * dark); U.push(x / 10, -z / 10); S.push(st); nv++;   // (back: the riser behind the opening's end, kept under the verge)
         }
       }
-      for (let a = 0; a + 1 < xs.length; a++) for (let r = 0; r + 1 < rows; r++) { const p = base + first + a * rows + r, q = p + rows, c = p + 1, d = q + 1; I.push(p, c, q, q, c, d); }
+      for (let a = 0; a + 1 < xs.length; a++) for (let r = 0; r + 1 < rows; r++) { const p = first + a * rows + r, q = p + rows, c = p + 1, d = q + 1; I.push(p, c, q, q, c, d); }
     }
     // the tiles: without the cells; the patch goes to the tile of the headwall's cell
     const hi = Math.max(i0, Math.min(i1, Math.floor((G.hx - VG.x0) / C))), hj = Math.max(j0, Math.min(j1, Math.floor((G.hz - VG.z0) / C))), home = tiles.get(Math.floor(hi / VT) + ',' + Math.floor(hj / VT));
     const touched = new Set(); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) touched.add(tiles.get(Math.floor(i / VT) + ',' + Math.floor(j / VT)));
     for (const m of touched) {
-      const g = m.geometry, p = g.attributes.position.array, ti = Math.round((p[0] - VG.x0) / Lt), tj = Math.round((p[2] - VG.z0) / Lt), old = g.index.array, keep = [];
-      for (let b = 0; b < VT; b++) for (let a = 0; a < VT; a++) { const i = ti * VT + a, j = tj * VT + b; if (i >= i0 && i <= i1 && j >= j0 && j <= j1) continue; const q = (b * VT + a) * 6; for (let e = 0; e < 6; e++) keep.push(old[q + e]); }
+      const g = m.geometry, p = g.attributes.position.array, ti = Math.round((p[0] - VG.x0) / Lt), tj = Math.round((p[2] - VG.z0) / Lt), old = g.index.array, base = g.attributes.position.count, keep = [];
+      for (let e = 0; e < old.length; e += 3) {   // (a grid triangle's cell: its lowest column and row; another gully's patch, laid before: kept)
+        const v = [old[e], old[e + 1], old[e + 2]], i = ti * VT + Math.min(...v.map(q => q % (VT + 1))), j = tj * VT + Math.min(...v.map(q => Math.floor(q / (VT + 1))));
+        if (v[0] < NV && i >= i0 && i <= i1 && j >= j0 && j <= j1) continue; keep.push(v[0], v[1], v[2]); }
       if (m === home) {
         const add = (name, arr, size) => { const o = g.attributes[name].array, n = new Float32Array(o.length + arr.length); n.set(o); n.set(arr, o.length); g.setAttribute(name, new THREE.BufferAttribute(n, size)); };
         add('position', P, 3); add('normal', N, 3); add('color', Cc, 3); add('uv', U, 2); add('steep', S, 1);
-        for (const q of I) keep.push(q);
+        for (const q of I) keep.push(base + q); g.userData.kotorGully = true;
       }
       g.setIndex(new THREE.BufferAttribute(new Uint16Array(keep), 1)); g.computeBoundingSphere();
     }
@@ -268,13 +279,12 @@
       for (let k = 0; k < 3; k++) g.quadO(pw(v, f + 0.3 + k * 0.3, 0.04), pw(q, f + 0.3 + k * 0.3, 0.04), pw(q, f + 0.6 + k * 0.3, 0.04), pw(v, f + 0.6 + k * 0.3, 0.04), sh(c, 0.94 + (k % 2) * 0.1), front); }
   }
 
-  /* ---- the second phase's open question (docs/proge/kotor.md, »Druga faza«): the ruined shed, drawn only under ?kotorf2=B ----
+  /* ---- the ruined shed (the user's answer to the third phase's cards; docs/proge/kotor.md, »Tretja faza«) ----
      OpenStreetMap, way 358634742 (building=shed, ruins=yes), right of the road ~222 m after the start: its outline (below, metres on the
      track's map). The game's road is wider than the real one and its barrier line cuts the outline: the ruin stands moved straight out from
      the road until it clears the line by 0.6 m. Walls broken off at 0.35–2.2 m, no roof, a doorway, the fallen stones inside: estimates
      without a source. Into the scenery's chunk there (no new draw call); no circle of its own in the scenery (the pass's world is drawn
      the same with and without it); beyond the barrier line: nothing collides. */
-  const F2 = (() => { try { const m = /[?&]kotorf2=([ab])/i.exec(location.search); return m ? m[1].toUpperCase() : 'A'; } catch (e) { return 'A'; } })();
   const RUIN = [[-54.5, 166.1], [-62.7, 165.0], [-68.7, 179.9], [-60.2, 180.3]];
   function ruinAt() {
     const cx = RUIN.reduce((a, p) => a + p[0], 0) / 4, cz = RUIN.reduce((a, p) => a + p[1], 0) / 4, v = vrNear(cx, cz); if (v.i < 0) return null;
@@ -283,10 +293,11 @@
     for (let d = 0; d <= 9; d += 0.5) if (clear(d)) return { x: cx + ux * d, z: cz + uz * d, d, p: RUIN.map(p => [p[0] + ux * d, p[1] + uz * d]) };
     return null;
   }
-  function ruinDraw(scen, U, R) {
+  function ruinDraw(scen, U, R, CR) {
     const g = scen.get(U.x, U.z), pick = () => vary([0.53, 0.52, 0.48], R, 0.2), door = Math.floor(R() * 3) + 3;
     for (let k = 0; k < 4; k++) {
       const p = U.p[k], q = U.p[(k + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.35), rot = Math.atan2(q[1] - p[1], q[0] - p[0]); let h = 1.7 + R() * 0.5;
+      if (CR) CR.block((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, l, 0.6, rot);   // (no spectator stands in a wall)
       for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, x = lerp(p[0], q[0], t), z = lerp(p[1], q[1], t), corner = j === 0 || j === n - 1;
         h = corner ? 1.6 + R() * 0.6 : clamp(h + (R() - 0.55) * 0.9, 0.35, 2.1); if (k === 1 && j === door) continue;   // (the doorway, a gap)
         const e = (l / n) / 2, y = Math.min(caGround(x, z), caGround(x + Math.cos(rot) * e, z + Math.sin(rot) * e), caGround(x - Math.cos(rot) * e, z - Math.sin(rot) * e)), w = l / n + 0.02;
@@ -302,12 +313,13 @@
   L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
-    if (F2 === 'B') { const U = ruinAt(); if (U) { ruinDraw(k.scen, U, rng(L.seed + 1503)); if (k.out && k.out.marks) k.out.marks.kotorRuin = [U.x, U.z, U.d]; } }
+    const U = ruinAt(); if (U) { ruinDraw(k.scen, U, rng(L.seed + 1503), k.CR); if (k.out && k.out.marks) k.out.marks.kotorRuin = [U.x, U.z, U.d]; }
     if (!cur) return;
-    let G = gullyOf(cur);
-    if (G && !cut(G, k.out && k.out.ground)) G = null;   // (no gully without its terrain: the bed stays on the ground as elsewhere)
-    draw(k.scen, cur, rng(L.seed + 1501), G);
-    if (G) headwall(k.scen, G, rng(L.seed + 1502));
+    const Gs = [];
+    for (const A of AT) { const G = gullyOf(cur, A); if (G && cut(G, k.out && k.out.ground)) Gs.push(G); }   // (no gully without its terrain: the bed stays on the ground as elsewhere)
+    draw(k.scen, cur, rng(L.seed + 1501), Gs);
+    Gs.forEach((G, i) => headwall(k.scen, G, rng(L.seed + 1502 + i * 10)));
+    if (k.out && k.out.marks) k.out.marks.kotorGullies = Gs.map(G => [G.hx, G.hz, G.se]);
     cur = null;
   };
 })();
