@@ -123,7 +123,8 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # (24. 11. 2026, cut at the houses, no longer by hand): 3476 m left, a service way that passes an OSM house's corner 1.83 m from its
          # centre line (4.8 m wide with the road scale 1.38), stops 1 m before it (48 m); 2604 m left (a street 7.6 m wide) and 2793 m left
          # would stop at a house 3.6 m and 7.4 m beyond the track's edge, too short to draw (dropped: house)
-         'aguascalientes': dict(kinds={'raceway'}, predmeti=False), 'canaries': dict(predmeti=False), 'kanaba': dict(predmeti=False),
+         'aguascalientes': dict(kinds={'raceway'}, predmeti=False), 'canaries': dict(predmeti=False),   # (the rows of canaries are written by tools/canaries/build.py since 21. 12. 2026: do not write over them)
+         'kanaba': dict(predmeti=False),
          'koli': dict(predmeti=False),
          # group 762b (18. 11. 2026): the tracks from pull requests get the side roads only, no street lamps or bus stops (docs/realizem.md:
          # those are for the 15 tracks of main); Quezaltepeque a circuit, fitted to its own line (raceway) as the other circuits. Left out:

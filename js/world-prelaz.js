@@ -273,13 +273,14 @@
     const k = SNEG === 2 ? 0 : sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
     return Math.max(k, vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));
   }
+  const PLVERGE = [0.56, 0.55, 0.5, 0.45];
   function plCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the pasture (fresh, lush and dry patches), the satellite's colour over it,
     // the dwarf pine's dark mats, the scree, the rock (every steep face too) in bands with lichen, the snow, a gravel verge by the road
     const P = API.VR, A = h + P.D.base, m = P.c1(x, z), q = P.c2(x, z), f = P.n4(x, z);
     const sh = vrLCf(x, z, 2) + vrLCf(x, z, 1), rk = vrLCf(x, z, 4), sc = vrLCf(x, z, 7), vi = vrLCf(x, z, 3);
     const dry = sstep(0.55, 0.82, m) * 0.7, lush = sstep(0.6, 0.85, q) * (1 - dry);
     let R = lerp(lerp(L.grass[0], L.grassDry[0], dry), L.grassLush[0], lush), G = lerp(lerp(L.grass[1], L.grassDry[1], dry), L.grassLush[1], lush), B = lerp(lerp(L.grass[2], L.grassDry[2], dry), L.grassLush[2], lush);
-    const s = plSat(x, z); if (s) { const k = L.sat, m3 = (s[0] + s[1] + s[2]) / 3, sv = L.satV || 1.3; R = lerp(R, m3 + (s[0] - m3) * sv, k); G = lerp(G, m3 + (s[1] - m3) * sv, k); B = lerp(B, m3 + (s[2] - m3) * sv, k); }
+    const s = plSat(x, z); if (s) { const k = L.sat * (L.satNear == null ? 1 : lerp(L.satNear, 1, sstep(0, 8, dd))), m0 = (s[0] + s[1] + s[2]) / 3, q = L.satL && m0 > L.satL ? L.satL / m0 : 1, m3 = m0 * q, sv = L.satV || 1.3; R = lerp(R, m3 + (s[0] * q - m3) * sv, k); G = lerp(G, m3 + (s[1] * q - m3) * sv, k); B = lerp(B, m3 + (s[2] * q - m3) * sv, k); }   // (L.satL: a cap on the satellite's brightness, its pale pixels roofs and concrete)
     R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.06;
     R = lerp(R, L.shrub[0], sh * 0.75); G = lerp(G, L.shrub[1], sh * 0.75); B = lerp(B, L.shrub[2], sh * 0.75);
     R = lerp(R, 0.55, vi * 0.5); G = lerp(G, 0.52, vi * 0.5); B = lerp(B, 0.46, vi * 0.5);
@@ -292,8 +293,8 @@
       const r0 = lerp(L.rock[0], L.rockWarm[0], w) * band, g0 = lerp(L.rock[1], L.rockWarm[1], w) * band, b0 = lerp(L.rock[2], L.rockWarm[2], w) * band;
       R = lerp(R, lerp(r0, L.lichen[0], li), st); G = lerp(G, lerp(g0, L.lichen[1], li), st); B = lerp(B, lerp(b0, L.lichen[2], li), st); }
     const sn = plSnow(x, z, A, ny, sz, sx); R = lerp(R, L.snowC[0], sn); G = lerp(G, L.snowC[1], sn); B = lerp(B, L.snowC[2], sn);
-    if (dd < 2) { const t = sstep(2, 0.3, dd) * 0.45 * (1 - sn); R = lerp(R, 0.56, t); G = lerp(G, 0.55, t); B = lerp(B, 0.5, t); }
-    PLCOL[0] = R; PLCOL[1] = G; PLCOL[2] = B; return PLCOL;
+    if (dd < 2) { const vg = L.verge || PLVERGE, t = sstep(2, 0.3, dd) * vg[3] * (1 - sn); R = lerp(R, vg[0], t); G = lerp(G, vg[1], t); B = lerp(B, vg[2], t); }   // (L.verge: a pass's own verge [r, g, b, share]; L.satNear: the satellite's share at the road, its 10 m pixels half asphalt)
+    PLCOL[0] = R; PLCOL[1] = G; PLCOL[2] = B; if (L.gcol) L.gcol(x, z, A, PLCOL, dd); return PLCOL;   // (L.gcol: a pass's own ground over it, e.g. a beach's sand)
   }
   function plGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in plTileGeo)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
@@ -1397,7 +1398,7 @@
       sh.addTo(root, true);
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
