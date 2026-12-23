@@ -528,13 +528,38 @@
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
     if (!def.runoffGrass) {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
+      // LK.roTaper (Buriram), only the drawing (Core's flags and the grip stay): [the run-off's ends widen over this many metres instead of being cut
+      // square across, the green band moves out round a kerb over this many metres instead of in one step]; the outer edge rides over the verge
+      // where that rises onto the ground by the barrier (else a wedge of grass came through the asphalt)
+      const roTaper = (flag, bar, side) => {
+        const kb = kerb[side > 0 ? 1 : 0], nT = Math.max(1, Math.round(LK.roTaper[0] / ds)), nB = Math.max(1, Math.round(LK.roTaper[1] / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028), inn = new Float32Array(N), band = new Float32Array(N), f = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          inn[i] = w + (kb[i] ? T.curbW : 0.05);
+          let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; }   // (samples to the nearer end)
+          f[i] = k ? sstep(0, 1, k / nT) : 0; out[i] = lerp(inn[i] + 0.1, bar[i] - 0.7, f[i]);
+          let m = nB; for (let q = 0; q < nB; q++) if (kb[(i + q) % N] || kb[(i - q + N) % N]) { m = q; break; }   // (samples to the nearest kerb)
+          band[i] = w + lerp(T.curbW, 0.05, sstep(0, 1, m / nB));
+          if (k) { const pr = rbVerge(i, side), [o1, h1] = pr[1], [o2, h2] = pr[2]; hO[i] = Math.max(0.028, h1 + (h2 - h1) * clamp((out[i] - o1) / (o2 - o1), 0, 1) + 0.03); }
+        }
+        for (let q = 0; q < 2 * N; q++) { const i = q % N, j = (i + 1) % N, a = N - 1 - i, b = (a - 1 + N) % N; if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }   // (that rise eases in along the track)
+        return { inn, out, hO, band, f };
+      };
+      const roSeg = (R, i, j, side) => {
+        const q0 = Math.min(R.inn[i], R.inn[j]), a = Pt(i, side * q0, 0.028), b = Pt(i, side * R.out[i], R.hO[i]), c = Pt(j, side * R.out[j], R.hO[j]), d = Pt(j, side * q0, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];   // (q0: up to the road's edge where the kerb ends, no bit of grass there)
+        rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
+        if (LK.gravel) return;
+        const e = (k, o) => side * Math.min(R.band[k] + o, Math.max(R.inn[k] + 0.1, R.out[k] - 0.3));   // (the band stays on the run-off's asphalt)
+        const bp = (k, o) => { const q = e(k, o); return Pt(k, q, 0.034 + (R.hO[k] - 0.028) * clamp((Math.abs(q) - q0) / (R.out[k] - q0), 0, 1)); };   // (6 mm over the asphalt, also where that slopes)
+        gb.get(a[0], a[2]).quadUp(bp(i, 0.9), bp(i, 2.2), bp(j, 2.2), bp(j, 0.9), [grn, grn, grn, grn]);
+      };
       // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples inside the run-off instead of a straight cut across in one;
       // the drawing only, the ground the cars drive on is Core's as before)
       const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (!flag[i]) return 0; let d = RND; for (let k = 1; k < RND; k++) if (!flag[(i + k) % N] || !flag[(i - k + N) % N]) { d = k; break; } return d >= RND ? 1 : Math.sqrt(1 - (1 - d / RND) * (1 - d / RND)); };
       for (const side of [-1, 1]) {
-        const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
+        const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
+          if (RT) { roSeg(RT, i, j, side); continue; }
           const fi = RND ? rnd(flag, i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
@@ -649,7 +674,7 @@
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const vergeAt = (i, side, d) => { const pr = rbVerge(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
     const drzava = def.name.split(',').pop().trim();
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava, ustjeAsfalt: LK.ustjeAsfalt, vrata: LK.vrata }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (on a side road or within m of its edge + 1.8 m)
     if (SC) { out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }   // (crte: the edge lines' material, for the tests)
@@ -678,7 +703,7 @@
       return wallOn[side2(side)][i] ? 1 : 0;
     };
     out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only)
-    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => ((rz[side > 0 ? 1 : 0][i] & 5) === 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1; a closed gate, LK.vrata, stands as its barrier)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
@@ -1466,7 +1491,7 @@
 
     const PK = { root, tex, scen, exclPush, CR, out, matV }, parkSt = PARK ? cpPark(PK) : null;   // (Crystal Palace: the lakes, the sculptures, the terraces, the mast, the houses)
     const xScen = garZ.length ? Object.assign(Object.create(scen), { get(x, z) { for (let k = 0; k < garZ.length; k += 2) if ((x - garZ[k]) ** 2 + (z - garZ[k + 1]) ** 2 < 49) return xScen.off || (xScen.off = new GB()); return scen.get(x, z); } }) : scen;   // (not where a garage stands: Batangas' OSM pit building, its front 0.8 m before the player's garage; the piece is built and dropped)
-    const xSt = LK.extra ? LK.extra({ root, tex, scen: xScen, exclPush, excluded, CR, out, matV, naCesti }) : null;   // (a world's own scenery, before the crowds and the trees keep clear of it: Silkeborg's mounds, buildings, fences)
+    const xSt = LK.extra ? LK.extra({ root, tex, scen: xScen, exclPush, excluded, CR, out, matV, naCesti, vergeAt }) : null;   // (a world's own scenery, before the crowds and the trees keep clear of it: Silkeborg's mounds, buildings, fences)
 
     /* ---- spectators on the grass (the hill between Turns 3 and 4, the infield), fans along the fences, a few everywhere ---- */
     {
