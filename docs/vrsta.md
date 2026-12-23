@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| SRŠEN 3: notranjost, motorni prostor in podvozje na ravni KOLIBRIJA (samo `js/cars/srsen.js`, `docs/deli.md`) | jure.kopac26 | `deli/srsen` | #2076 | osnutek 22. 12.: po #1302 (veja iz `novi-avti-5-slike`); `deli` 27/27, `fleet` 375/375, `stamp --check` v redu, golden ni potreben. |
+| SRŠEN 3: notranjost, motorni prostor in podvozje na ravni KOLIBRIJA (samo `js/cars/srsen.js`, `docs/deli.md`) | jure.kopac26 | `deli/srsen` | #2076 | osnutek 23. 12.: po #2068 (v njem je #1302); ob spoju v `srsen.js` velja ta veja s ceno 360000 z `main`, v drugih sporih `main`. Testi zeleni tudi za tako stanje, golden ni potreben. |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
