@@ -96,3 +96,7 @@ Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev
 - **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
 
 ![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)
+
+## Živali po #2102 (23. 12., K71)
+
+- **Živali: 199 (`Render.world.lifeStats`, VISOKA; `main` 203, zbirka pred popravkom 72).** Vzrok padca: #2102 (`vrBlend`) ima pravi teren že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest. Meja naklona, teren in drugi predmeti niso spremenjeni. Proga ima v `zivali` več poskusov (`gost: 2,2`) in svoj tok naključnih števil (`tok: 1`): živali stojijo na drugih, položnejših mestih. Predmetov ni (kot prej). Oglišča živali in predmetov: 104 640 (`main` 106 086). Število je odvisno od semena: ob spremembi terena ali rastja ob cesti ga je treba izmeriti znova. Golden ni osvežen (samo `golden.yml`).

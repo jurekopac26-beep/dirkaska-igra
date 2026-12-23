@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc2d3e8, sun: 0xfff3de, sunI: 1.32, sky: 0xb4cdf2, gnd: 0x6e5e4c, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.07, sunOff: [-72, 98, -62], split: [[0.95, 0.99, 1.07], [1.04, 1.0, 0.95]] },   // Los Caracoles: a clear afternoon of the Andean summer, the thin air's strong sun from the north-west (the southern hemisphere), a cool blue haze
     say: 'Los Caracoles', rainP: 0.2,
     cloudTh: 0.15, roadWear: 0.8,
-    zivali: { a: ['guanaco', 'horse'], t: [], open: true },
+    zivali: { a: ['guanaco', 'horse'], t: [], open: true, gost: 2.2, tok: 1 },   // (gost, tok: more tries on the gentler ground since the slopes by the road are the real ones, the count near the one before)
     id: 'caracoles', name: 'Los Caracoles, Čile', theme: 'caracoles', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 6.5,
     desc: 'Cesta Ruta 60 v čilskih Andih proti meji z Argentino: od reke Juncalillo na 2.200 m po 29 oštevilčenih ovinkih (dvajset jih je naloženih eden nad drugim kot lestev), mimo galerij proti plazovom, do Portilla in jezera Laguna del Inca na 2.866 m. Dirka s tekmeci, vzpon proti uri, dvoboj med tovornjaki ali beg pred policijo.',
     en: { name: 'Los Caracoles, Chile', desc: 'Route 60 in the Chilean Andes towards the border with Argentina: from the Juncalillo river at 2,200 m up 29 numbered curves (twenty of them stacked one above the other like a ladder), past the avalanche galleries, to Portillo and the Laguna del Inca at 2,866 m. A race against rivals, a climb against the clock, a duel among the trucks or an escape from the police.', escTo: 'To Portillo' },   // (the English page: Jezik · Language)
