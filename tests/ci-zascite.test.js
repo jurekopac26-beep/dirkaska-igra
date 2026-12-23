@@ -212,7 +212,9 @@ try {
   const g = wf('golden.yml');
   check('golden.yml: dve mesti, čakajoči zagoni v vrsti (queue: max), brez prekinitve', /% 2 \)\)" >> "\$GITHUB_OUTPUT"/.test(g)
     && /group: golden-mesto-\$\{\{ needs\.veja\.outputs\.mesto \}\}\n\s+queue: max\n\s+cancel-in-progress: false/.test(g) && (g.match(/^\s*concurrency:/gm) || []).length === 1);
-  check('golden.yml: vhodi samo v env, if in concurrency, ne v ukazih', !g.split('\n').some((v) => /\$\{\{/.test(v) && !/^\s+(- )?([A-Z_]+|if|ref|mesto|group): \$?\S/.test(v)));
+  check('golden.yml: vhodi samo v env, if in concurrency, ne v ukazih', !g.split('\n').some((v) => /\$\{\{/.test(v) && !/^\s+(- )?([A-Z_]+|if|ref|mesto|group|proge|odmrzni|razlog): \$?\S/.test(v)));
+  check('golden-deli.yml: vhodi in izhodi samo v env, with in imenih, ne v ukazih; brez lastnega concurrency', !wf('golden-deli.yml').split('\n').some((v) => /\$\{\{/.test(v) && !/^\s+(- )?([A-Z_]+|ref|sha|nacrt|name|del): \S/.test(v))
+    && !/^\s*concurrency:/m.test(wf('golden-deli.yml')));
   const vzorec = (/"\$IZBRANE" =~ (\S+) \]\]/.exec(g) || [])[1] || '$^', sme = (v) => new RegExp(vzorec).test(v);
   check('golden.yml: vhod proge prazen ali id-ji z vejico, nič drugega', ['', 'spa', 'spa,balea,pikesg'].every(sme) && !['spa,', ',spa', 'spa balea', 'Spa', '$(id)', 'spa;ls', '--update'].some(sme), vzorec);
 } finally {

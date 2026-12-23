@@ -1,9 +1,17 @@
-# Ročna osvežitev zlatih datotek (O-1-18, odločitev uporabnika): odpre izbrano vejo, požene npm ci in npm run golden:update
-# (tests/golden/proge/<id>.json: golden, races, world; tests/golden/perf.json in trki.json) in, če se datoteke spremenijo, commita in pusha na isto vejo.
+# Ročna osvežitev zlatih datotek (O-1-18, odločitev uporabnika): na izbrani veji osveži tests/golden/proge/<id>.json (golden, races, world) in
+# tests/golden/perf.json (ob osvežitvi vseh prog tudi trki.json) v do 3 vzporednih delih po progah (golden-deli.yml, tools/golden-deli.js) in, če se datoteke spremenijo, naredi en
+# commit na isto vejo. Če kateri del pade, commita ni.
 # Vhod »pr«: številka pull requesta iz tega repozitorija ali ime veje. Veje main in pull requestov iz forkov ne osvežuje.
 # Zagon: gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'
-# Vhod »proge« (neobvezen): id-ji prog z vejico, brez presledkov: osvežijo se samo njihovi vnosi, drugi ostanejo; prazen = vse proge.
-#   Dodaj: -f 'inputs[proge]=spa,balea'. Ob spremembi skupne kode (js/core.js, js/render.js …) pusti prazno.
+# Vhod »proge« (neobvezen): id-ji prog z vejico, brez presledkov: osvežijo se samo njihovi vnosi, drugi ostanejo; prazen = vse proge in trki.json.
+#   »trki« na seznamu osveži tudi tests/golden/trki.json (ni po progah; samo »trki« = samo ta datoteka, ~5 min). Dodaj: -f 'inputs[proge]=spa,balea'. Ob spremembi skupne kode (js/core.js, js/render.js …) pusti prazno.
+#   Preverba (tools/golden-seznam.js) ustavi zagon pred čakanjem v vrsti, če na seznamu manjka proga, ki jo veja spreminja, ali če veja spreminja
+#   skupno kodo; izpiše cel seznam za nov zagon. Vhod »izjema« (neobvezen): razlog, zakaj je krajši seznam vseeno prav; preverba potem samo opozori.
+#   Dodaj: -f 'inputs[izjema]=skupna koda je bila že osvežena v celoti'.
+# Vhoda »odmrzni« (en id) in »razlog« (odločitev uporabnika z datumom), samo skupaj in samo na izrecno prošnjo uporabnika za to progo: v isti commit gre
+#   še tests/golden/testne-proge.json (node tests/testne-proge.test.js --dovoli <id> "<razlog>"); druge zamrznjene proge ostanejo enake. Brez njiju se
+#   datoteka ne spremeni. Razlog mora imenovati to progo (id; velike črke, naglasi in presledki ne štejejo: »Zürich« = zurich) in veja jo mora
+#   spreminjati, sicer se zagon ustavi. Dodaj: -f 'inputs[odmrzni]=<id>' -f 'inputs[razlog]=<odločitev, datum>'.
 # Hkrati tečeta največ 2 osvežitvi, druge čakajo v vrsti (concurrency pri poslu golden).
 # Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
 # ročno (workflow_dispatch) na tej veji.
@@ -16,7 +24,22 @@ on:
         type: string
         required: true
       proge:
-        description: 'Samo te proge (id-ji z vejico, brez presledkov; prazno = vse)'
+        description: 'Samo te proge (id-ji z vejico, brez presledkov; prazno = vse in trki.json; »trki« = tudi ali samo trki.json)'
+        type: string
+        required: false
+        default: ''
+      izjema:
+        description: 'Namerna izjema: razlog, zakaj osvežitev samo teh prog zadošča (prazno = seznam mora biti popoln)'
+        type: string
+        required: false
+        default: ''
+      odmrzni:
+        description: 'Zamrznjena proga, ki jo je uporabnik izrecno odmrznil (en id; samo skupaj z razlogom)'
+        type: string
+        required: false
+        default: ''
+      razlog:
+        description: 'Odločitev uporabnika za odmrznitev, z imenom proge in datumom (npr. »uporabnik 22. 12. 2026: …«)'
         type: string
         required: false
         default: ''
@@ -30,6 +53,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       ref: ${{ steps.veja.outputs.ref }}
@@ -41,8 +65,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
           IZBRANE: ${{ inputs.proge }}
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
         run: |
           [[ "$IZBRANE" =~ ^([a-z0-9]+(,[a-z0-9]+)*)?$ ]] || { echo "Neveljaven vhod proge: samo id-ji [a-z0-9], ločeni z vejico, brez presledkov."; exit 1; }
+          if [ -n "$ODMRZNI$RAZLOG" ]; then
+            [[ "$ODMRZNI" =~ ^[a-z0-9]+$ && "$ODMRZNI" != vse ]] || { echo "Neveljaven vhod odmrzni: en id proge [a-z0-9] (ne »vse«), skupaj z vhodom razlog."; exit 1; }
+            [[ "$RAZLOG" =~ [0-9]{1,2}\.\ ?[0-9]{1,2}\. && ${#RAZLOG} -le 300 && ! "$RAZLOG" =~ [[:cntrl:]] ]] || { echo "Neveljaven vhod razlog: odločitev uporabnika z datumom (npr. 22. 12. 2026), ena vrstica, do 300 znakov."; exit 1; }
+          fi
           pr=$(printf '%s' "$PR" | sed 's/^#//; s/^[[:space:]]*//; s/[[:space:]]*$//')
           if printf '%s' "$pr" | grep -Eq '^[0-9]+$'; then
             ref=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq 'if .head.repo.full_name == "'"$GITHUB_REPOSITORY"'" then .head.ref else "FORK" end')
@@ -54,81 +84,49 @@ jobs:
           [ "$ref" != main ] || { echo "Veje main ne osvežujem (golden gre na main prek pull requesta)."; exit 1; }
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "mesto=$(( $(printf '%s' "$ref" | cksum | cut -d' ' -f1) % 2 ))" >> "$GITHUB_OUTPUT"
-          echo "Veja: $ref; proge: ${IZBRANE:-vse}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Veja: $ref; proge: ${IZBRANE:-vse}${ODMRZNI:+; odmrznjena: $ODMRZNI}" | tee -a "$GITHUB_STEP_SUMMARY"
+      # orodje je z main (tudi za starejše veje), zgodovina vseh vej brez vsebin datotek (sparse-checkout: filter blob:none)
+      - if: ${{ inputs.proge != '' || inputs.odmrzni != '' }}
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            js
+            tools
+            tests/lib
+      - if: ${{ inputs.proge != '' }}
+        name: Seznam prog je popoln
+        shell: bash   # (pipefail: izhod orodja, ne tee)
+        env:
+          REF: ${{ steps.veja.outputs.ref }}
+          IZBRANE: ${{ inputs.proge }}
+          IZJEMA: ${{ inputs.izjema }}
+        run: node tools/golden-seznam.js origin/main "origin/$REF" "$IZBRANE" "$IZJEMA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: ${{ inputs.odmrzni != '' }}
+        name: Odmrznitev je za to progo
+        shell: bash   # (pipefail: izhod orodja, ne tee)
+        env:
+          REF: ${{ steps.veja.outputs.ref }}
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: node tools/golden-seznam.js odmrzni origin/main "origin/$REF" "$ODMRZNI" "$RAZLOG" | tee -a "$GITHUB_STEP_SUMMARY"
 
   golden:
     name: Osvežitev golden
     needs: veja
-    runs-on: ubuntu-24.04
-    # dve mesti (skupini 0 in 1), v vsakem teče ena osvežitev: skupaj največ 2. Mesto je iz imena veje, zato gresta zagona za isto vejo
-    # (tudi enkrat s številko PR, enkrat z imenom) vedno drug za drugim. queue: max = čakajoči zagoni ostanejo v vrsti (privzeto bi novi
-    # čakajoči tiho preklical prejšnjega); začeta osvežitev se konča (ne prekinjaj pisanja datotek in pusha)
+    # dve mesti (skupini 0 in 1), v vsakem teče ena osvežitev: skupaj največ 2 (vsaka do 3 posle hkrati, golden-deli.yml). Mesto je iz imena veje,
+    # zato gresta zagona za isto vejo (tudi enkrat s številko PR, enkrat z imenom) vedno drug za drugim; velja za celo osvežitev, od razdelitve
+    # do commita. queue: max = čakajoči zagoni ostanejo v vrsti (privzeto bi novi čakajoči tiho preklical prejšnjega); začeta osvežitev se
+    # konča (ne prekinjaj pisanja datotek in pusha)
     concurrency:
       group: golden-mesto-${{ needs.veja.outputs.mesto }}
       queue: max
       cancel-in-progress: false
-    timeout-minutes: 180   # (golden:update: golden ~11 min, races ~20 min, world in perf po vseh progah; na počasnem stroju do dvakrat toliko)
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.veja.outputs.ref }}
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - if: ${{ inputs.proge != '' }}
-        name: Proge obstajajo   # (prave proge na tej veji; testne so zamrznjene)
-        env:
-          IZBRANE: ${{ inputs.proge }}
-        run: |
-          node -e '
-            const { loadCore } = require("./tests/lib/core.js"), { trackIds } = require("./tests/lib/sim.js");
-            const vse = trackIds(loadCore()), ni = process.env.IZBRANE.split(",").filter((id) => !vse.includes(id));
-            if (ni.length) { console.log(`Ni takih pravih prog na tej veji: ${ni.join(", ")}`); process.exit(1); }'
-      - run: npx playwright install --with-deps --only-shell chromium   # (world in perf tečeta v Chromium headless shell)
-      - if: ${{ inputs.proge == '' }}
-        run: npm run golden:update
-        env:
-          TEST_SLOW: 2
-      - if: ${{ inputs.proge == '' }}   # (trki.json ni po progah, zato samo ob polni osvežitvi; golden:update ga ne zapiše; odločitev uporabnika 21. 12., #1794)
-        run: node tests/trki.test.js --update
-      # (--only z več progami ne izbere nobene, zato golden in races za vsako posebej; ne z okoljem PROGE: to pri --update izbriše druge proge)
-      - if: ${{ inputs.proge != '' }}
-        name: Osvežitev izbranih prog
-        env:
-          TEST_SLOW: 2
-          IZBRANE: ${{ inputs.proge }}
-        run: |
-          perf=$IZBRANE
-          for id in ${IZBRANE//,/ }; do
-            node tests/golden.test.js --update --only="$id"
-            node tests/races.test.js --update --only="$id"
-            perf=$perf,gneca-$id   # (velika polja, kjer jih proga ima)
-            if [ "$id" = spa ]; then perf=$perf,spa101; fi
-          done
-          WORLD_ONLY=$IZBRANE node tests/browser/world.test.mjs --update
-          PERF_ONLY=$perf node tests/browser/perf.test.mjs --update
-      - id: sprememba
-        name: Spremenjene datoteke
-        run: |
-          git status --porcelain | tee spremembe.txt
-          if [ -s spremembe.txt ]; then echo "spremenjeno=true" >> "$GITHUB_OUTPUT"; else
-            echo "spremenjeno=false" >> "$GITHUB_OUTPUT"; echo "Golden je že sveže: nič za commit." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f spremembe.txt
-      - if: ${{ steps.sprememba.outputs.spremenjeno == 'true' }}
-        name: Commit in push
-        env:
-          REF: ${{ needs.veja.outputs.ref }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q -m 'golden: osvežitev (Actions)'
-          if ! git push origin "HEAD:refs/heads/$REF"; then
-            git pull --rebase origin "$REF" && git push origin "HEAD:refs/heads/$REF"
-          fi
-          echo "Osvežen golden na veji $REF: $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/golden-deli.yml
+    with:
+      ref: ${{ needs.veja.outputs.ref }}
+      proge: ${{ inputs.proge }}
+      odmrzni: ${{ inputs.odmrzni }}
+      razlog: ${{ inputs.razlog }}
