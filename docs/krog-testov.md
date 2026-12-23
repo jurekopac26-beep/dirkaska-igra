@@ -73,8 +73,16 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
 - **Hitri krog** (O-8-8, 8. 12. 2026; posel »Hitri krog (k/8)«): pull request in potisk na `main` vrste `vse` poženeta samo povezane teste spremenjenih
   datotek (`node tests/run.js --related --quiet --files <datoteke> --shard k/8`), celoten nabor ponoči in ob ročnem zagonu. Od 9. 12. na 4 delih, od 11. 12. na 8 delih (#1738: 4 deli presežejo 30 min;
   matrika, deli po času testov `SECS`, `fail-fast: false`, `timeout-minutes: 45`); del brez testov konča zelen. »Igra v brskalniku« je zelen, ko so
-  zeleni vsi 8 delov. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj. Posel Koda (korak »Golden v PR«) opozori
+  zeleni vsi 8 delov. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj (vhod `proge` mora našteti vse spremenjene proge, sicer se ustavi: `tools/golden-seznam.js`). Posel Koda (korak »Golden v PR«) opozori
   (`::warning::` in povzetek), če pull request spreminja `tests/golden/`; golden v PR ne gre (`docs/varcevanje.md`, točka 5).
+- **Golden po delih** (22. 12. 2026, uporabnik): ena osvežitev se razdeli na do **3** vzporedne dele po progah (`golden-deli.yml`, `tools/golden-deli.js`;
+  do 2 progi in kratki seznami manj), združitev preveri vnose in naredi en commit. `trki.json` ni po progah: pri vseh progah (ali s »trki« v vhodu `proge`) ga zapiše natanko en del. Zakaj 3: GitHub nam hkrati izvaja **največ 20 poslov** (izmerjeno iz
+  začetkov in koncev 815 poslov 21. in 22. 12. 2026, `gh api repos/…/actions/runs/<id>/jobs`: 20 večkrat doseženih, nikoli več; dneva nista zajeta v
+  celoti). Dve osvežitvi × 3 dele = 6 poslov, testom ostane 14 (Hitri krog jih rabi 8 in nekaj kratkih); s 4 deli bi jih 12. Prej 71–172 min (7 zagonov),
+  po delih ocena ~25–60 min in čakanje na prost stroj (ocena, še ne izmerjeno).
+- **Odmrznitev prek `golden.yml`** (22. 12. 2026, uporabnik: »Vpis prek golden.yml«, Zürich): vhoda `odmrzni` (en id) in `razlog` (odločitev z datumom),
+  samo skupaj in samo na izrecno prošnjo uporabnika za to progo (razlog jo mora imenovati, veja jo mora spreminjati, sicer se zagon ustavi), dodata v isti commit vpis v `tests/golden/testne-proge.json`; združitev se ustavi, če se
+  spremeni katera druga zamrznjena proga. Brez njiju datoteka ostane enaka.
 - **Samo en avto** (22. 12. 2026, uporabnik: pull request enega avta ali ene proge preveri samo ta avto ali to progo): če so spremenjene samo lastne
   datoteke avtov (`js/cars/<id>.js`, z njim njegove slike v `assets/cars/` in testi z njegovim imenom) in dokumenti, Hitri krog požene iste povezane teste, `deli` in `fleet` pa samo s temi avti
   (`AVTI=<id,id>`, `tests/lib/avti.js`; nastavi ga `tests/run.js --related`, tudi lokalno; neznan avto je napaka). `fleet` preveri še vozila, v katerih

@@ -6,6 +6,8 @@
 // prints nothing, the summary how many passed. --koda: the code's fingerprint, the same when only documents (.md) change, not when the code
 // or a .md a test reads (KODA_MD) does; every .md a test reads by its name is in KODA_MD. --dokumenti: the tests that read .md files they do
 // not name (MD_TESTS), every test that lists the repository's files among them, each in a suite too, and GitHub's job Dokumenti runs them.
+// The suites from the folders (tests/lib/nabor.js): every test file in exactly one suite or in none with its reason. Hitri krog stops when
+// the list of its share fails (tests.yml).
 //   node tests/shards.test.js
 'use strict';
 const { spawnSync } = require('child_process');
@@ -90,12 +92,13 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
     ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
+    ['tests/golden/proge/spa.json', ['golden.test.js', 'races.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs']],
     ['tools/carshots.mjs', []],
     ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
     ['docs/slike/garaza/kolibri-meni-spa.webp', []],   // (a picture in the documents: read by no test, whatever words its name has)
     ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
   ];
-  const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
+  const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.slice().sort().join() !== cases[i][1].slice().sort().join());
   check('--related --files: a file\'s tests by name (a track\'s description, a world of its own), the big shared files by RELATED, a changed test itself (and its theme\'s), the .md files the brand check; none for an unrelated tool; an asset\'s or a document\'s picture\'s by RELATED only; where the test tracks\' files are, the freeze',
     !off.length, off.map(([f, got]) => `${f}: ${got.join(', ') || 'none'}`).join('; '));
   // (a pull request of one car: the tests over every car only on it (AVTI, tests/lib/avti.js), the same tests; anything shared: every car)
@@ -143,7 +146,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     const seznam = lines(run(nabor, '--list')).filter(f => new RegExp(`^browser/${ime}(-\\d+)?\\.test\\.mjs$`).test(f)), want = Array.from({ length: n }, (e, i) => `browser/${ime}${i ? '-' + (i + 1) : ''}.test.mjs`);
     const klic = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f)) || !new RegExp(`^await ${ime}\\(${i + 1}\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')));
     const enkrat = [...fs.readFileSync(path.join(__dirname, 'browser', ime + '-telo.mjs'), 'utf8').matchAll(/\bDEL [!=]== (\d+)/g)].map(m => +m[1]);
-    return { ime, ok: seznam.join() === want.join() && !klic.length && enkrat.length > 0 && enkrat.every(d => d >= 1 && d <= n), s: `${ime}: ${seznam.length} parts, ${enkrat.length} blocks of one part${klic.length ? ', not its part: ' + klic.join(', ') : ''}` };
+    return { ime, ok: seznam.sort().join() === want.slice().sort().join() && !klic.length && enkrat.length > 0 && enkrat.every(d => d >= 1 && d <= n), s: `${ime}: ${seznam.length} parts, ${enkrat.length} blocks of one part${klic.length ? ', not its part: ' + klic.join(', ') : ''}` };
   });
   check('the browser fleet and garage tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
@@ -243,6 +246,57 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check(`a new track's short round in the workflow's ${k} browser shares: each within 30 min on GitHub (PROGA_SECS)`, k > 1 && mins.length === k && Math.max(...mins) <= 30, head);
   const slabo = [['--kratek', '--list'], ['--kratek', 'balea', 'fleet', '--list'], ['--kratek', 'balea', '--related', '--list'], ['--kratek', 'balea', '--koda']].map(a => ({ a: a.join(' '), r: run(...a) }));
   check('a bad --kratek (no track, the fleet suite, with --related or --koda): an error (exit 2), nothing run', slabo.every(x => x.r.status === 2 && !x.r.stdout.trim()), slabo.map(x => `${x.a}: exit ${x.r.status}`).join(', '));
+}
+
+// 11. the suites from the folders (tests/lib/nabor.js): every *.test.* under tests/ in exactly one suite or in
+// none with a reason, in the order of the names; in a folder of its own: what a new test says at its top (@run), and what is an error
+{
+  const { nabor } = require('./lib/nabor.js'), N = nabor(), all = Object.values(N.SUITES).flat(), ven = Object.keys(N.izvzeti);
+  const disk = fs.readdirSync(__dirname, { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => /\.test\.[^/]+$/.test(f));
+  const off = disk.filter(f => all.filter(t => t === f).length + ven.filter(t => t === f).length !== 1), red = Object.values(N.SUITES).every(l => l.join() === l.slice().sort().join());
+  const isti = ['node', 'fleet', 'browser'].every(s => lines(run(s, '--list')).join() === N.SUITES[s].join());
+  check('every test file in exactly one suite, or in none with its reason (tests/lib/nabor.js); each suite in the order of the names', !N.napake.length && !off.length && all.length + ven.length === disk.length && red && isti,
+    [...N.napake, off.length ? 'not exactly once: ' + off.join(', ') : ''].filter(Boolean).join('; ') || `node ${N.SUITES.node.length}, fleet ${N.SUITES.fleet.length}, browser ${N.SUITES.browser.length}, in none ${ven.length}`);
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nabor-')), put = (f, t = '') => fs.writeFileSync(path.join(dir, f), t);
+  try {
+    fs.mkdirSync(path.join(dir, 'browser'));
+    put('b.test.js', "// x\n// @run 90 s\n// @run with ^js/foo\\.js$\n'use strict';\nlet x;\n"); put('a.test.js'); put('B.test.js'); put('lib.js'); put('browser/v.test.mjs', '// @run fleet\n'); put('browser/c.test.mjs'); put('n.test.mjs', '// @run never: by hand\n');
+    const g = nabor(dir, [], {});
+    check('a new test: in its suite by its folder, with what the comment at its top says (@run fleet, 90 s, with, never: reason); code units, not a locale', !g.napake.length && g.SUITES.node.join() === 'B.test.js,a.test.js,b.test.js' && g.SUITES.fleet.join() === 'browser/v.test.mjs'
+      && g.SUITES.browser.join() === 'browser/c.test.mjs' && g.secs['b.test.js'] === 90 && g.related.length === 1 && g.related[0][0].test('js/foo.js') && g.izvzeti['n.test.mjs'] === 'by hand', JSON.stringify(g));
+    const err = (f, t, fl = [], iz = {}) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); put(f, t); const e = nabor(dir, fl, iz).napake; fs.rmSync(path.join(dir, f)); return e.length === 1; };
+    const slabo = { 'the wrong folder': err('x.test.mjs', ''), 'the wrong folder (browser)': err('browser/x.test.js', ''), 'never without a reason': err('x.test.js', '// @run never:\n'), 'an unknown @run': err('x.test.js', '// @run flet\n'),
+      'a subfolder': err('lib/x.test.js', ''), 'a subfolder of browser': err('browser/a/x.test.mjs', ''), 'fleet in a subfolder': err('lib/x.test.js', '// @run fleet\n'), 'another ending': err('x.test.cjs', '') && err('x.test.ts', ''),
+      '@run below the top': err('x.test.js', "// x\n'use strict';\nlet x;\n// @run fleet\n"), '@run after code': err('x.test.js', 'let x; /' + '/ @run fleet\n'), '@run in a block comment': err('x.test.js', '/* @run fleet */\n') && err('x.test.js', '/*\n * @run fleet\n */\n'), '@run written otherwise': err('x.test.js', '//@run fleet\n'),
+      'IZVZETI without a reason': err('x.test.js', '', [], { 'x.test.js': '' }), 'FLEET without a file': err('x.test.js', '', ['y.test.js']), 'IZVZETI without a file': err('x.test.js', '', [], { 'y.test.js': 'r' }) };
+    put('lib/y.test.js', '// @run never: by hand\n');
+    const vMapi = nabor(dir, [], {});
+    check('a test in a subfolder with its reason: in no suite, no error', !vMapi.napake.length && vMapi.izvzeti['lib/y.test.js'] === 'by hand', vMapi.napake.join('; '));
+    check('a test in no suite without a reason (also in a subfolder or with another ending), a name without a file, an unknown @run line or one not at the top: an error', Object.values(slabo).every(Boolean), Object.keys(slabo).filter(k => !slabo[k]).join(', ') || Object.keys(slabo).join(', '));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+// 12. GitHub's Hitri krog counts its share's tests (tests.yml, the step del of the job hitri, run here as GitHub runs it, bash -e, in a small
+// repository with a run.js of its own): an error of tests/run.js --list stops the job, it is not 0 tests and green
+{
+  const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'tests.yml'), 'utf8'), job = (/\n  hitri:\n([\s\S]*?)(\n  \w[\w-]*:\n|$)/.exec(wf) || [])[1] || '';
+  const blok = (/\n      - id: del\n        run: \|\n((?: {10}.*\n|\n)+)/.exec(job) || [])[1] || '';
+  const ukaz = blok.replace(/^ {10}/gm, '').replace(/\$\{\{ matrix\.shard \}\}/g, '1').replace(/\$\{\{ needs\.koda\.outputs\.delov \|\| 8 \}\}/g, '8');
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'hitri-')), git = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
+  try {
+    fs.mkdirSync(path.join(dir, 'tests'));
+    git('init', '-q'); git('commit', '-q', '--allow-empty', '-m', '1');
+    fs.writeFileSync(path.join(dir, 'a.js'), ''); git('add', '.'); git('commit', '-q', '-m', '2');
+    const korak = (runjs) => {
+      fs.writeFileSync(path.join(dir, 'tests', 'run.js'), runjs); fs.writeFileSync(path.join(dir, 'out'), '');
+      const r = spawnSync('bash', ['-e', '-c', ukaz], { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: path.join(dir, 'out') } });
+      return { status: r.status, n: (/^n=(.*)$/m.exec(fs.readFileSync(path.join(dir, 'out'), 'utf8')) || [])[1] };
+    };
+    const dva = korak("console.log('share 1/8 (the shares: 1, 1 min)\\na.test.js\\nbrowser/b.test.mjs')"), nic = korak("console.log('share 1/8: nothing')");
+    const pade = korak("console.error('x'); process.exit(2)"), napol = korak("console.log('a.test.js'); process.exit(1)");
+    check('Hitri krog (tests.yml): two tests in the share: n=2; none: n=0, green; tests/run.js --list fails: the step fails, no n', !!blok && !/\$\{\{/.test(ukaz) && dva.status === 0 && dva.n === '2' && nic.status === 0 && nic.n === '0'
+      && pade.status !== 0 && pade.n === undefined && napol.status !== 0 && napol.n === undefined, JSON.stringify({ dva, nic, pade, napol }));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);
