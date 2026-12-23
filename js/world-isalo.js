@@ -323,10 +323,18 @@
     const TK = [new IChunks(isTreeGeo(0), tMat, 256), new IChunks(isTreeGeo(1), tMat, 256), new IChunks(isTreeGeo(2), tMat, 256), new IChunks(isTreeGeo(3), tMat, 256)];
     let nTrees = 0;
     const NEAR = 60;
-    // how much of the 60 m strip the crowns cover, by 200 m of the road from the start and by its side (the canopy height map, crowns of 2 m
-    // and more: docs/proge/isalo.md): the thickets of the gully at 200-800 m, almost nothing on the grass further on; past the table as before
-    const KR_L = [0.02, 0.15, 0.34, 0.35, 0.02, 0.01, 0, 0, 0, 0.01, 0.04, 0, 0], KR_D = [0, 0.17, 0.01, 0, 0, 0.02, 0, 0, 0, 0.02, 0, 0, 0], KR_K = 3.1, KR_MAX = 0.85;
-    const krAt = (i, lat) => { const d = dS(i * ds); if (d > 2520) return -1; const K = lat > 0 ? KR_D : KR_L, u = clamp(d / 200 - 0.5, 0, K.length - 1.001), a = Math.floor(u); return lerp(K[a], K[a + 1], u - a); };
+    // how much of the ground the crowns cover, in % (the canopy height map, its 10 m cells with crowns of 2 m and more; tools/isalo/primerjaj.py prints the
+    // table and compares the game with it: docs/proge/isalo.md): a row for each 100 m of the road from the start, in it the bands 9-20, 20-30, 30-40, 40-50
+    // and 50-60 m off the axis, five to the left and five to the right; the rows left out are bare grass. The thicket of the gully stands 20 m and more
+    // off the road at 500-700 m on the left, lighter woods on both sides at 200-400 m; past the table as before
+    const KR_T = { 1: [0, 3, 8, 0, 0, 0, 0, 0, 0, 0], 2: [11, 46, 35, 25, 20, 31, 29, 24, 18, 0], 3: [0, 3, 5, 1, 2, 23, 20, 30, 13, 0], 4: [0, 0, 1, 26, 27, 0, 0, 0, 0, 0],
+      5: [13, 54, 72, 69, 85, 0, 0, 0, 0, 0], 6: [4, 46, 92, 100, 83, 0, 0, 0, 0, 0], 7: [2, 21, 26, 10, 8, 0, 0, 0, 0, 0], 8: [0, 0, 0, 0, 11, 0, 0, 0, 0, 0], 10: [0, 0, 6, 4, 0, 0, 0, 0, 0, 0],
+      18: [0, 0, 0, 0, 7, 7, 12, 0, 0, 0], 20: [1, 22, 20, 0, 0, 0, 0, 0, 0, 0] }, KR_0 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], KR_K = 2.6, KR_MAX = 0.95;
+    const krAt = (i, lat) => {   // (the rows meet over 40 m, the bands run into each other)
+      const d = dS(i * ds); if (d > 2520) return -1;
+      const u = clamp(d / 100 - 0.5, 0, 24), a = Math.floor(u), fa = sstep(0.3, 0.7, u - a), v = clamp((Math.abs(lat) - 15) / 10, 0, 3.999), b = Math.floor(v) + (lat > 0 ? 5 : 0), fb = sstep(0.2, 0.8, v - Math.floor(v));
+      const r0 = KR_T[a] || KR_0, r1 = KR_T[a + 1] || KR_0;
+      return lerp(lerp(r0[b], r0[b + 1], fb), lerp(r1[b], r1[b + 1], fb), fa) / 100; };
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 fan palm, 1 round tree, 2 grass tuft
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 2) TK[sp].add(x, y - (sp === 2 ? 0.25 : 0.05) * hgt, z, rot, wid, hgt, c);
@@ -343,7 +351,7 @@
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
           const p = cl === 1 ? 0.45 : cl === 2 ? 0.25 : 0.1;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd, kr = ni >= 0 ? krAt(ni, nn.lat) : -1;
-          const tree = kr >= 0 && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K * (cl === 1 ? 1.6 : cl === 2 ? 1.2 : 0.7));   // (a palm or a tree by the canopy map's share, more of them on the scrub)
+          const tree = kr >= 0 && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K), thick = kr > 0 ? sstep(0.4, 0.9, kr) : 0;   // (a palm or a tree by the canopy map's share; thick: the closed thicket)
           if (!tree && h1 > p) continue;
           if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z)) continue;
@@ -354,10 +362,10 @@
           else sp = hs < 0.06 ? 0 : hs < 0.12 ? 1 : 2;
           if (kr >= 0) { if (tree) sp = hs < (kr < 0.06 ? 0.5 : 0.15) ? 0 : 1; else if (sp < 2) continue; }   // (lone fan palms on the grass, low trees in the thickets; the tufts as before)
           const bu = burnt(x, z);
-          if (bu && sp === 1) continue;   // (the fire leaves the fan palms, it takes the small trees)
-          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? 3 + hq * 3.5 : 4 + hq * 3) : 0.8 + hq * 0.7;
+          if (bu && sp === 1 && kr < 0.12) continue;   // (the fire leaves the fan palms, it takes the small trees of the open grass; where the map shows crowns, they stand)
+          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? (3 + hq * 3.5) * (1 + 0.2 * thick) : 4 + hq * 3) : 0.8 + hq * 0.7;   // (the map's crowns stand highest in the thicket)
           if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.6) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.75, col[1] *= 1.35, col[2] *= 0.95; }
-          const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) : hgt * 1.4;
+          const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) * (1 + 0.45 * thick) : hgt * 1.4;   // (the crowns of the thicket close)
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
         }
