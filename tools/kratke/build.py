@@ -330,7 +330,10 @@ def landcover(X, Z, ox, oz):
     votes[5] += 4 * poly_mask(E['water'], ox, oz, x0, z0, nx, nz, cell)
     cls = votes.argmax(0).astype(np.uint8)
     for a, b in E.get('clear', []): cls[int((b - oz - z0) // cell), int((a - ox - x0) // cell)] = 0   # (open land the data tool took for wood: OSM's forest relations reaching past the download, closed by a straight line)
-    if E.get('scree'): cls[np.mean([poly_mask([[v + (a, b)[k % 2] for k, v in enumerate(p)] for p in E['scree']], ox, oz, x0, z0, nx, nz, cell) for a in (-6, -2, 2, 6) for b in (-6, -2, 2, 6)], axis=0) >= 0.3] = 4   # (OSM's scree)
+    if E.get('scree'):   # (OSM's scree: at least 0.3 of the cell's 4 x 4 samples inside an outline; exact, poly_mask rounds the corners to whole cells)
+        inside = lambda P, x, z: np.logical_xor.reduce([((c > z) != (d > z)) & (x < (b - a) * (z - c) / (d - c if d != c else 1) + a) for (a, c), (b, d) in zip(P, np.roll(P, -1, axis=0))])
+        PS = [np.array(p).reshape(-1, 2) - [ox, oz] for p in E['scree']]
+        cls[np.mean([np.any([inside(P, GX + a, GZ + b) for P in PS], axis=0) for a in (-6, -2, 2, 6) for b in (-6, -2, 2, 6)], axis=0) >= 0.3] = 4
     if PAR.get('ownroad'):   # (the built-up cells that are only the road's own asphalt seen by the satellite: grass)
         D = np.min([np.hypot(GX - a, GZ - b) for a, b in zip(X, Z)], axis=0); cls[(cls == 3) & (D < PAR['ownroad'])] = 0
     cnt = np.bincount(cls.ravel(), minlength=8)
