@@ -54,6 +54,11 @@
     return b.geometry();
   }
   LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0 }; return [leafGeo()]; };
+  // scrub mapped by OpenStreetMap (WOOD 4) where the land cover's 16 m cell says grass: shrubs, as on the other mapped scrub (the canopy height map
+  // does not see bushes under ~2 m). Only the plants' class; the ground's colour, the draws and every other plant stay as they were
+  // (none by the race day's things, js/world-medeu-dan.js, x, z, r: the three parked cars after the second hairpin, a spectator, the tow truck past the line)
+  const DAY = [[638.8, 1939.5, 5], [644.4, 1941.7, 5], [649.4, 1943.8, 5], [503.4, 1953.9, 2.5], [1087.7, 2401.6, 6.5]];
+  LOOK.vegLC = (x, z, c) => c === 0 && woodAt(x, z) === 4 && !DAY.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2]) ? 2 : c;
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (inWater(x, z)) return null;   // (nothing grows in the water: WATER)
     if (sp !== 0) return [sp, hgt, wid, col];
