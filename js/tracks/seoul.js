@@ -21,6 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    recId: 'seoul2',   // (the road made longer, 2.98 km: its records and ghost apart from the old 2.48 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: "Mestna proga čez hrib Namsan sredi Seula: 3,0 km enosmernih parkovnih cest od južnega pobočja nad predorom skozi borov gozd, mimo razgledišča nad mestom in skozi vrzel v starem mestnem obzidju, ob obzidju na vrh pod stolpom, nato po zahodnem pobočju navzdol in po mestni ulici do cilja v Huam-dongu. Ograje ulične dirke, mesto in reka Han v daljavi.",
     en: { name: 'Seoul, South Korea', desc: "A city track over Namsan hill in the middle of Seoul: 3.0 km of one-way park roads from the south slope over the tunnel and through the pine wood, past the viewpoint over the city and through a gap in the old city wall, along the wall to the top below the tower, then down the west slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.", escTo: 'Into the city' },

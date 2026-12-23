@@ -29,14 +29,15 @@
   const row = () => ORDER;   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile: every car's own, so that a new car or a new order changes nobody's (only a car not
-  // written here gets one by its place in the order)
+  // written here gets one by its place in the order; tests/garaza-barve.test.js); the older cars' are those they had by their place
+  // in the garage's order before the table (the traffic's, pdruzinski … pterenec, are not in the garage)
   const COLOR0 = {
     pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10,
-    slonmt: 10, hudournik: 8, srsen: 14, kolibri: 0, raketa: 1, pdruzinski: 2, pelektricni: 3, pkompaktni: 4, pkompaktnix: 5, pkupex: 6, plimuzina: 7, pmalix: 8, pmestni: 9,
-    pobli: 10, pokrogli: 11, postri: 12, pterenec: 13, kuna: 14, miska: 15, levs: 0, levk: 1, osa: 3, lisica: 4, sokol: 6, ris: 8, merjasec: 9, panter: 10, sakal: 11,
-    jelen: 12, modras: 14, kondor: 15, perun: 0, skorpijon: 1, jastreb: 3, gad: 4, blisk: 5, zlatica: 7, skobec: 8, mrmot: 9, lev: 10, gams: 11, zmaj: 12, hrosc: 13, tur: 14,
-    medved: 15, gozdar: 0, pescenjak: 2, mravlja: 3, kozorog: 4, strelica: 5, tornado: 6, bizon: 7, orel: 8, tiger: 9, titan: 12, kamen: 13, cisterna: 14, zrcalni: 15,
-    jezek: 0, vidra: 1, vran: 3, predsednik: 4, goljat: 5, superkombi: 6,
+    slonmt: 10, hudournik: 8, srsen: 14, kolibri: 1, raketa: 3, pdruzinski: 2, pelektricni: 3, pkompaktni: 4, pkompaktnix: 5, pkupex: 6, plimuzina: 7, pmalix: 8, pmestni: 9,
+    pobli: 10, pokrogli: 11, postri: 12, pterenec: 13, kuna: 5, miska: 6, levs: 8, levk: 9, osa: 10, lisica: 2, sokol: 12, ris: 0, merjasec: 2, panter: 3, sakal: 8,
+    jelen: 12, modras: 11, kondor: 15, perun: 6, skorpijon: 7, jastreb: 4, gad: 9, blisk: 4, zlatica: 7, skobec: 13, mrmot: 15, lev: 1, gams: 4, zmaj: 6, hrosc: 4, tur: 15,
+    medved: 10, gozdar: 13, pescenjak: 8, mravlja: 0, kozorog: 5, strelica: 1, tornado: 3, bizon: 9, orel: 11, tiger: 12, titan: 10, kamen: 2, cisterna: 3, zrcalni: 5,
+    jezek: 7, vidra: 1, vran: 14, predsednik: 6, goljat: 14, superkombi: 5,
   };
   const color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
