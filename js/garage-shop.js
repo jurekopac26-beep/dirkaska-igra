@@ -58,5 +58,6 @@
   }
   // the price of an upgrade from level `from` to level `to`: what the higher level costs over the one the car has
   const upgPrice = (k, from, to) => Math.max(0, levelPrice(k, to) - levelPrice(k, from));
-  window.GarageShop = { EL, SERVICE, PROMO, LV, round, price, levelPrice, upgPrice };
+  // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
+  globalThis.GarageShop = { EL, SERVICE, PROMO, LV, round, price, levelPrice, upgPrice };
 })();
