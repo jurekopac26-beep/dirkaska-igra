@@ -17,7 +17,7 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 ## Raziskava kraja (dodelava 2, 9. 12. 2026)
 
 - Vir: OpenStreetMap, API 0.6, izsek okoli proge, prenesen 9. 12. 2026 (ODbL; zasluge v `README.md`). Overpass in Nominatim nista bila dosegljiva, zato samo neposredni izsek.
-- Do 60 m od proge (s = metri za startno črto): glavna tribuna s 225–280 (desno), vrste palm in zelenice s 600–720 in 800–1020, tribuna prvega ovinka s 735–820 (levo), tribuni na klancu s 1135–1196, ribnik s 1566 (desno, T5), pesek in prod ob esih s 1706–1796, pesek s 2811, ribnik s 4022 (desno, T13), helikopterski pristajalni ploščadi s 3556–3582 (desno, T12), tribune zadnjih ovinkov s 4907–5107, 126 svetilnih drogov.
+- Do 60 m od proge (s = metri za startno črto; lege popravljene 23. 12. 2026, prej so bile za okoli 390 m prevelike): glavna tribuna s 5234–190 (levo, čez črto), tribuna nasproti s 5264–175 (desno), tribune prvega ovinka s 350–540 in 588–888 (levo), tribuna s 2735–2980 (desno), tribuni zadnjih ovinkov s 4509–4574 in 4669–4719 (levo), pesek s 1318 (levo), 2406–2435 (desno) in 4589 (levo), ribniki s 1148–1203 (desno, pred T4), 3145 (levo, pred T11) in 3594–3659 (desno, za T12), helikopterski ploščadi s 3160 in 3185 (desno, pred T11), 126 svetilnih drogov.
 - Višine (Copernicus DEM GLO-30): najnižje ~0 m pri s 180, najvišje 15,5 m nad ciljem pri T4 (s ~1330), dolina T8 0,9 m, T13 14,6 m; cilj ~7,8 m n. m.
 - Komentator: vsaka od 16 zanimivosti ima zdaj 3–4 vrstice s tem, kar je ob njej res (strani preverjene po OSM), in lasten pozdrav za en krog (`comm.introOne`). Imen tribun, prireditev in podjetij (npr. umetnina z imenom podjetja pri s 940) ne omenjamo.
 - Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči topla, mehka svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska in barva luči sta oceni (javni viri dajo le razred tal »golo«, ESA WorldCover).
@@ -60,17 +60,37 @@ Dež in noč sta pregledana samo na izbranih mestih (noč pri 700, 2400 in 3600 
 **Vprašanje za uporabnika (najdba 6):** v OSM je pri 1350–1410 m L in 1440–1470 m L prod (w881756727, w881756726), v igri je asfalt. Prod bi spremenil podlago in s tem vožnjo, zato ni spremenjeno. Ali ga dodamo?
 
 **Ostane:**
-- Najdba 10: pri 3400–4200 m je cesta 5–13 m nižja od modela GLO-30. Model je površinski (šteje tudi nasipe in tribune), zato brez boljšega vira ni spremenjeno.
+- Najdba 10 (cesta 5–13 m pod modelom GLO-30 pri 3400–4200 m) ne drži: glej B379 spodaj.
 - Lege oken in vrat ter višine stavb brez podatka v OSM so ocena.
 
 **Prejšnja veja** `realizem-popravek/sakhir` (86c400d21) je v celoti vsebovana, prenesti ni bilo treba nič. **Vira:** OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30; zasluge so že v `README.md`.
 
 **Obremenitev (telefon, NIZKA):** 181 klicev risanja (največ 203), 365 tisoč oglišč (največ 422 tisoč).
 
+## Druga faza realizma (23. 12. 2026, B379)
+
+Samo videz; os, širina ceste, ograje, trki, podlaga in fizika so enaki. Ves krog s kamero za avtom na vsakih 100 m (54 mest), primerjan z OSM in Copernicus DEM GLO-30.
+
+| Dokazano | Vir | Popravljeno |
+|---|---|---|
+| Servisne ceste ob progi so menjale barvo in širino (3,5 in 5 m) in imele vrzeli, najbolj pri 1300, 2300–3400, 3700–4400 in 4800 m | OSM: kosi so iste poti `highway=service` (npr. 271528404, 271528398, 415670599, 4818413), brez spremembe obloge | ena barva, ena širina, brez vrzeli do 1 m od ograje; skozi vrata se zožijo na trak (`LK.dovoz`, samo ta proga) |
+| Helikopter je stal pri T12 | OSM: ploščadi 881756721 in 881756722 sta desno pred T11 (s 3160 in 3185, 65 m od ceste) | obe ploščadi na pravih mestih, na prvi helikopter; ploščadi ležita nad tlemi, znak H je pravilen |
+| Komentator: ploščadi pri T12, ribnik desno pred T5, še en ribnik pri T13 | OSM: ribniki pri 1148–1203 D, 3145 L in 3594–3659 D | štiri vrstice (T5, T11, T12, T13) |
+
+**Preverjeno, brez sprememb:**
+- Črta proge: povprečno 1,3 m od OSM, največ 9,2 m.
+- Višine: na 54 mestih je razlika do GLO-30 največ 1,2 m, razen na ciljni ravnini (do 3,2 m pri 5300–100 m), kjer model šteje tribuni in stavbo boksov. Pri 3400–4200 m je največ 0,7 m, zato najdba 10 iz B316 odpade. (Višine v igri so narejene iz istega modela: primerjava pokaže samo, da pri izdelavi ni nastala napaka.)
+
+**Odprto:** prod levo pri 1350–1410 in 1440–1470 m (najdba 6 iz B316) čaka na uporabnika. Novih vprašanj ni.
+
+Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-b379.webp` (2300, 3000, 3400 in 4300 m). Ploščadi s kamere za avtom ni videti, zato je preverjena s posebnim pogledom: `sakhir-b379-ploscadi.webp`. Noč in dež sta pregledana pri 3000 in 4300 m.
+
+**Obremenitev (telefon, NIZKA):** povprečno 175 klicev risanja (največ 202), 358 tisoč oglišč (največ 438 tisoč).
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
-- V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pri T12 (lega po OSM, s 3556–3582); za 1. ovinkom 5 belih šotorov s po 4 ljudmi (možnost C).
+- V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pred T11 (OSM, s 3160; do B379 napačno pri T12); za 1. ovinkom 5 belih šotorov s po 4 ljudmi (možnost C).
 - Brez napisov, znakov in imen; gledalcev samo pri šotorih za T1; vse je negibno in brez trkov (za ograjo). Obremenitev: klicev risanja enako, +1–4 tisoč oglišč.
 
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
