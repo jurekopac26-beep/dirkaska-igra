@@ -9497,10 +9497,34 @@ const Core = (function () {
           let L = 0, W = 0, l = 99; if (X) { L = X.nose + X.tail; W = X.wid; } else if (nP > 12) for (const o of this.cars) { L = Math.max(L, o.m.len || 4.4); W = Math.max(W, o.m.wid || 1.9); l = Math.min(l, o.m.len || 4.4); }   // (the field's longest and widest car, its shortest; a rig: its tractor's nose to its trailer's tail)
           if (l < 99 && 4 * st < l + 0.3) { st = Math.max(st, Math.min((l + 0.32) / 4, (room - 30) / nP)); a0 = room - nP * st; }   // (a big field of long cars only, the HUDOURNIK's 5.6 m: even the two rows' slots, 4 st apart in a row, closer than its shortest car: from nearer the line, 30 m at least; a mixed field's long ones stand between shorter ones)
           const two = (nP > 12 || !!X) && 2 * st < L + 0.8, k = two ? Math.max(0, nP - c.finishPos + 1) : c.finishPos - 1, sd = k % 2 ? -1 : 1;
-          const pi = T.idx(c.parkS = Math.min(T.len - 20, T.finishS + a0 + st * k)), bar = sd > 0 ? T.br[pi] : T.bl[pi], xw = (w) => Math.max(0, w / 2 - 0.95);   // (xw: a car wider than 1.9 m that much further in, its outer side where a 1.9 m one's is)
-          const out = (w) => T.def.barrier ? Math.min(T.wAt(pi) + 1.4 - xw(w), bar - 0.4 - w / 2) : Math.min(T.wAt(pi) + 1.4, bar - 1.3) - xw(w);   // (the outer row's slot of a car w wide; def.barrier: its side 0.4 m off the barrier)
-          c.parkD = sd * (two ? ((k >> 1) % 2 ? out(c.m.wid || 1.9) : Math.min(T.wAt(pi) - 1.5, out(W) - W - 0.5)) : this.tf || T.def.barrier ? out(c.m.wid || 1.9) : T.wAt(pi) - 1.5); }   // (the open road, def.barrier's run-off: off the asphalt as far as the barrier lets it, clear of the traffic; the inner row clear of the outer one's widest)
+          // (the slot s m along the road on the side sd, outer: the outer row's; xw: a car wider than 1.9 m that much further in, its outer side where a 1.9 m one's is)
+          const at = (s, sd, outer) => { const pi = T.idx(s), bar = sd > 0 ? T.br[pi] : T.bl[pi], xw = (w) => Math.max(0, w / 2 - 0.95);
+            const out = (w) => T.def.barrier ? Math.min(T.wAt(pi) + 1.4 - xw(w), bar - 0.4 - w / 2) : Math.min(T.wAt(pi) + 1.4, bar - 1.3) - xw(w);   // (the outer row's slot of a car w wide; def.barrier: its side 0.4 m off the barrier)
+            return sd * (outer ? out(c.m.wid || 1.9) : two ? Math.min(T.wAt(pi) - 1.5, out(W) - W - 0.5) : T.wAt(pi) - 1.5); };   // (the open road, def.barrier's run-off: off the asphalt as far as the barrier lets it, clear of the traffic; the inner row clear of the outer one's widest)
+          c.parkS = Math.min(T.len - 20, T.finishS + a0 + st * k); c.parkD = at(c.parkS, sd, two ? (k >> 1) % 2 : this.tf || T.def.barrier);
+          if (!X) this._parkClear(c, at); }
       }
+    }
+    // a slot past the line of an open road (_progressOpen) on a car already given one: the slots are apart along the middle of the road, in a bend
+    // the ones on its inside come closer. The nearest place clear of them all instead (every 0.25 m, either side and row, 30 m past the line at
+    // least), its corners off the barrier; the rows full (the last few of the biggest fields): anywhere across the road, from its top down, so
+    // nobody still to come has to pass it. A slot on nobody stays as it was
+    _parkClear(c, at) {
+      const T = this.track, F = this.finishOrder, s0 = c.parkS, d0 = c.parkD;
+      const box = (m, s, d) => { const i = T.idx(s), h = T.hd[i]; return { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, c: Math.cos(h), s: Math.sin(h), l: (m.len || 4.4) / 2, w: (m.wid || 1.9) / 2 }; };
+      const P = []; for (const o of F) if (o !== c && o.parkS != null) P.push(box(o.m, o.parkS, o.parkD));
+      const hit = (A, g) => { for (const B of P) {   // (two boxes less than g apart: no side of either parts them)
+        const dx = B.x - A.x, dz = B.z - A.z, r = A.l + A.w + B.l + B.w + g; if (dx * dx + dz * dz > r * r) continue;
+        const co = Math.abs(A.c * B.c + A.s * B.s), si = Math.abs(A.c * B.s - A.s * B.c);
+        if (Math.abs(dx * A.c + dz * A.s) < A.l + B.l * co + B.w * si + g && Math.abs(dz * A.c - dx * A.s) < A.w + B.l * si + B.w * co + g &&
+          Math.abs(dx * B.c + dz * B.s) < B.l + A.l * co + A.w * si + g && Math.abs(dz * B.c - dx * B.s) < B.w + A.l * si + A.w * co + g) return true; } return false; };
+      if (!hit(box(c.m, s0, d0), 0)) return;
+      const inBar = (A, s, d) => { for (const e of [-A.l, A.l]) { const i = T.idx(s + e), x = A.x + A.c * e - T.px[i], z = A.z + A.s * e - T.pz[i], v = x * T.nx[i] + z * T.nz[i]; if (Math.abs(v) + A.w > (d > 0 ? T.br[i] : T.bl[i]) - 0.3) return true; } return false; };
+      const lo = T.finishS + 30, hi = T.len - 20, sd0 = d0 < 0 ? -1 : 1;
+      const ok = (s, d) => { const A = box(c.m, s, d); if (hit(A, 0.1) || inBar(A, s, d)) return false; c.parkS = s; c.parkD = d; return true; };
+      const row = (s) => { if (s >= lo && s <= hi) for (const sd of [sd0, -sd0]) for (const r of [0, 1]) if (ok(s, at(s, sd, r))) return true; return false; };
+      for (let e = 0; e < hi - lo; e += 0.25) if (row(s0 - e) || (e && row(s0 + e))) return;
+      for (let s = hi; s >= lo; s -= 0.25) { const a = at(s, -1, 1), b = at(s, 1, 1); for (let d = a; d <= b; d += 0.25) if (ok(s, d)) return; }
     }
     _queueRespawn(c) { c.parkQ = true; c.locked = true; c.inThr = 0; c.inBrk = 1; c.inSteer = 0; this._rq.push(c); }
     // put the first waiting car on the first free spot behind the start line (no car within 9 m of it; semi-trailers in the race: _tlFree)
