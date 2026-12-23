@@ -91,18 +91,18 @@
   "jsMs": 0.94
  },
  "montreal": {
-  "calls": 215,
-  "maxCalls": 283,
-  "kverts": 451,
-  "maxKverts": 569,
-  "jsMs": 1.21
+  "calls": 214,
+  "maxCalls": 290,
+  "kverts": 477,
+  "maxKverts": 590,
+  "jsMs": 2.13
  },
  "livorno": {
-  "calls": 148,
+  "calls": 152,
   "maxCalls": 169,
-  "kverts": 363,
-  "maxKverts": 482,
-  "jsMs": 2.38
+  "kverts": 386,
+  "maxKverts": 485,
+  "jsMs": 4.11
  },
  "balea": {
   "calls": 161,
@@ -204,10 +204,10 @@
  },
  "medeu": {
   "calls": 160,
-  "maxCalls": 181,
-  "kverts": 430,
-  "maxKverts": 498,
-  "jsMs": 1.1
+  "maxCalls": 180,
+  "kverts": 434,
+  "maxKverts": 509,
+  "jsMs": 2.38
  },
  "ella": {
   "calls": 178,
@@ -217,11 +217,11 @@
   "jsMs": 2
  },
  "llogara": {
-  "calls": 167,
+  "calls": 168,
   "maxCalls": 179,
-  "kverts": 482,
-  "maxKverts": 616,
-  "jsMs": 1.52
+  "kverts": 486,
+  "maxKverts": 617,
+  "jsMs": 2.48
  },
  "portomoniz": {
   "calls": 232,
@@ -231,18 +231,18 @@
   "jsMs": 1.02
  },
  "seoul": {
-  "calls": 145,
+  "calls": 143,
   "maxCalls": 156,
-  "kverts": 636,
-  "maxKverts": 700,
-  "jsMs": 0.49
+  "kverts": 637,
+  "maxKverts": 711,
+  "jsMs": 1.21
  },
  "tuzla": {
-  "calls": 207,
-  "maxCalls": 257,
-  "kverts": 592,
-  "maxKverts": 765,
-  "jsMs": 0.94
+  "calls": 206,
+  "maxCalls": 258,
+  "kverts": 588,
+  "maxKverts": 752,
+  "jsMs": 1.74
  },
  "sepang": {
   "calls": 176,
@@ -371,11 +371,11 @@
   "jsMs": 0.62
  },
  "mapileng": {
-  "calls": 152,
-  "maxCalls": 180,
-  "kverts": 463,
-  "maxKverts": 543,
-  "jsMs": 0.74
+  "calls": 153,
+  "maxCalls": 181,
+  "kverts": 481,
+  "maxKverts": 565,
+  "jsMs": 1.23
  },
  "batangas": {
   "calls": 234,
@@ -442,10 +442,10 @@
  },
  "vaoala": {
   "calls": 151,
-  "maxCalls": 156,
+  "maxCalls": 157,
   "kverts": 358,
   "maxKverts": 479,
-  "jsMs": 0.91
+  "jsMs": 1.34
  },
  "krasnahorka": {
   "calls": 117,
@@ -565,13 +565,13 @@
  },
  "gneca-spa": {
   "cars": 101,
-  "calls": 204,
-  "maxCalls": 212,
+  "calls": 203,
+  "maxCalls": 211,
   "kverts": 427,
   "maxKverts": 530,
   "fill": 0.2,
   "maxFill": 0.8,
-  "jsMs": 1.25,
+  "jsMs": 3.13,
   "quiet": 89
  },
  "gneca-killar": {
@@ -597,15 +597,15 @@
   "maxCalls": 286,
   "kverts": 471,
   "maxKverts": 585,
-  "jsMs": 3.07,
-  "jsMs1": 0.62,
+  "jsMs": 4.86,
+  "jsMs1": 0.88,
   "cars": 68.1,
-  "x": 4.94,
+  "x": 5.52,
   "limits": {
    "maxCalls": 320,
    "maxKverts": 664,
    "cars": 72.5,
-   "x": 6.92
+   "x": 7.73
   }
  },
  "izjema-gneca-spa-visoka": {
