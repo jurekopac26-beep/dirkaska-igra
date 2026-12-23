@@ -338,6 +338,10 @@ try {
   const rc = await page.evaluate(() => Render.world.tableCurva);
   T.check('Rio do Rastro: no CURVA board lies under the road: the four over a drop are held by the wall above its top, the others stand in the ground',
     rc.length >= 16 && rc.filter(q => q.zid).map(q => q.n).join() === '7,12,14,16' && rc.every(q => q.drog <= 2.2 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 && q.tabla < 1.6 : q.noga < 0 && q.tabla > 0)), JSON.stringify(rc));
+  // inside a hairpin the wall's line folds back on itself: the two legs end where they meet, the loop past it is not drawn ([side, from, to] in m)
+  const rz = await page.evaluate(() => Render.world.zidZanke);
+  T.check('Rio do Rastro: inside the hairpins the wall ends where its two legs meet (the folded loop, at most 20 m of the road, is left out, never two on one another)',
+    rz.length >= 8 && rz.every(q => q[2] - q[1] > 2 && q[2] - q[1] < 20) && rz.every((q, i) => rz.every((r, j) => i === j || r[0] !== q[0] || r[1] > q[2] || r[2] < q[1])), JSON.stringify(rz));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's
