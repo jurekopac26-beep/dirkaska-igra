@@ -12,9 +12,15 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
   (`prometOf(T)` po državi iz `T.def.en.name`); drugod promet ostane, kot je.
 - Risanje (`js/render.js`, »the open road«): daleč kvadri velikosti vozila (`rdPmFarGeo`), blizu (do `PM_NEAR_D` 45 m, največ `PM_NEAR`
   4) zunanja lupina kit telesa z barvo iz `v.pc` (`rdPmGeo`), oboje z instancami (malo klicev risanja).
-- Trk (`Traffic._dent`, nad `PM_IMP` 3,5 m/s): vozilo postane polni `Car` (`v.car`, največ `PM_FULL` 4 hkrati, `tf.pmCars`) s poškodbami
-  kot KOLIBRI (udrtine, odpadli deli, razpokana stekla, odtrgano kolo = razbitina `v.wreck`); narisan s polnim pogledom (`makeView`,
-  `road.pmV`). Fizika vožnje se ne spreminja.
+- Trk (`Traffic._dent`, od 22. 12. 2026 za vsa vozila v prometu): poškodba je po energiji trka na kilogram vozila (`pmAmt`): `amt = (v² · 0,5 · mo / (ms + mo) − 3,06) / 121`,
+  `v` hitrost približevanja obeh vozil v m/s, `ms` masa vozila, `mo` masa drugega (avto 1300 kg). Conam (`dz`) prišteje `1,7 · amt`, zato **pragovi `th` in `cth` ne potrebujejo faktorja mase**.
+  Med enako težkima avtoma: 50 km/h `dz` 0,63 (čelo vdrto, luči, odbijač in šipa), okrog 57 km/h še pokrov, 70 km/h razbitina (`PM_WRECK` 0,75), okrog 76 km/h prvo kolo; avtobus ob avtu pri 50 km/h le 0,08.
+- Vozilo z modelom postane polni `Car` (`v.car`, do `PM_FULL` 12 hkrati, `tf.pmCars`) s poškodbami kot KOLIBRI (udrtine, odpadli deli, razpokana stekla, odtrgano kolo = razbitina `v.wreck`);
+  odbijač in pokrov prometa odpadeta po svoji coni, ne šele pri 70 % (`maskHeld`). S polnim pogledom (`makeView`, `road.pmV`) se nariše najbližjih nekaj (4, pri 12 ali več avtih v dirki 3,
+  na nizki stopnji 2), druga so zmečkana na lupini (`rdPmViews`, `aCrush`), njihovi kosi so instance (`rdBits`). Fizika vožnje se ne spreminja.
+- Splošna vozila brez svojega modela (kombi, avtobus, tovornjak s priklopnikom, manjši tovornjak; `PM_GEN` v `js/core.js`) imajo samo tabelo delov: luči, odbijača, maska, pokrov, kolesa.
+  Cela so na navadni lupini, poškodovana na svoji gostejši (`road.VH`, `rdShell`), kjer so odpadli deli skriti (`aPart`, maska v `aDim`). Čelno z avtom odpadejo luči in odbijač pri skupaj: kombi 47 in 52 km/h, manjši tovornjak 53 in 68,
+  avtobus 60 in 78, tovornjak s priklopnikom 70 in 86. Vozilo, ki ostane na pasu, a izgubi del, zavre (`v.hb`, 5 m/s²), stoji 6 s z utripalkami in odpelje.
 - Barve: `colors` brez črnih in zelo temnih (test: svetlost ≥ 0,22).
 - Testi: `tests/promet.test.js` (jedro), `tests/browser/promet.test.mjs` (risanje, trk; `PROMET_SLIKE=<mapa>` shrani sliki).
 

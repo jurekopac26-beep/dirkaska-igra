@@ -37,11 +37,10 @@ ni dovoljena). Prva barva osebnih vozil je zato siva ali bela, sledijo rdeča, m
 in zelenkasta (ŽELVA, ČEBELAR) niso med pogostimi in so odstranjene. Mere obstoječih vozil (dolžina, medosje 2,4–2,8 m) ustrezajo razredom.
 Furgoni MEDVEDJICA, POSKOK in mikroavto ŠČUREK niso na seznamu avtov, so pa pogosti v prometu (lahka gospodarska vozila, mestna središča): ostanejo.
 
-Viri: J1 UNRAE, Italija 2025 po modelih (prvi mali visok mestni avto A, ~102 tisoč; 2. cenovni mali hatchback; 3. kratek majhen SUV),
-prek ACI L'Automobile in Motor1 Italia; J2 UNRAE 2025, segmenta A in B; J3 ANFAC, Španija 2025 (1,148 mio; prvi cenovni mali hatchback,
-2. mali hatchback, 3. majhen SUV), prek Motor1 España; J4 ACAP, Portugalska 2025; J5 SURS, registrirana cestna vozila (Slovenija:
-mali hatchbacki B, kompaktni hatchbacki in karavani C); J6 ANFIA, vozni park Italije (segment A); J7 BASF Color Report 2025 prek
-coches.com; J8 carVertical, barve pregledanih rabljenih avtov v Španiji, prek Autofácil.
+Viri: J1 UNRAE, Italija 2025 po modelih (prvi mali visok mestni avto A, ~102 tisoč; 2. cenovni mali hatchback; 3. kratek majhen SUV); J2 UNRAE 2025, segmenta A in B; J3 ANFAC, Španija 2025 (1,148 mio; prvi cenovni mali hatchback,
+2. mali hatchback, 3. majhen SUV); J4 ACAP, Portugalska 2025; J5 SURS, registrirana cestna vozila (Slovenija:
+mali hatchbacki B, kompaktni hatchbacki in karavani C); J6 ANFIA, vozni park Italije (segment A); J7 letno poročilo o barvah novih
+avtov 2025 (Evropa); J8 barve pregledanih rabljenih avtov v Španiji (poročilo o pregledih rabljenih avtov 2025).
 
 ## Vrste vozil v prometu (prva raziskava)
 
@@ -66,7 +65,7 @@ hatchbackov B in C, karavanov ter dostavnikov; v Sloveniji prevladujejo mestni h
 | 12 | enoprostorec (MPV) | ~4,4 m | še pogost v voznem parku, novih manj | ANFAC; ACAP |
 
 Viri (javni statistični podatki, brez znamk v igri): UNRAE (Italija, registracije 2025, unrae.it), ANFAC (Španija, matriculaciones
-2025, anfac.com; segmenti po Autofácil), ACAP (Portugalska, mercado automóvel 2025, acap.pt), SURS (Slovenija, registrirana cestna
+2025, anfac.com), ACAP (Portugalska, mercado automóvel 2025, acap.pt), SURS (Slovenija, registrirana cestna
 vozila), ACEA (EU, segmenti), European Alternative Fuels Observatory (Italija 2025).
 
 ## Vozila

@@ -780,7 +780,7 @@ function race(tid, tx) {
     const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 5, playerModel: C.MODELS[4], assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' }); r.start();
     const sp = new Map(), glue = new Map(), pv = new Map(); let spins = 0, glued = 0, nan = false, hits = 0, gain = 0, gainAt = '', top = 0, wmax = 0;
     for (let k = 1; k <= 150 / DT; k++) {
-      Math.random = seeded(1000 + k); C.aiControl(r.player, r, DT); r.step(DT);
+      Math.random = seeded(1000 + k); if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player); C.aiControl(r.player, r, DT); r.step(DT);   // (the player put back when stuck, as a rival is and as tests/lib/sim.js does: nose-on against a wall the autopilot alone stays there)
       for (const c of r.cars) { if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w)) nan = true; if (c.hitCar > 3) hits++; c.hitCar = 0;
         const v = Math.hypot(c.vx, c.vz), p = pv.get(c); if (p != null && v - p > gain) { gain = v - p; gainAt = `${c.m.id} ${f(p * 3.6, 0)} -> ${f(v * 3.6, 0)} km/h at ${f(k * DT, 1)} s`; } pv.set(c, v); top = Math.max(top, v * 3.6); wmax = Math.max(wmax, Math.abs(c.w));   // (the most speed gained in a step: a knock; the fastest; the fastest turn)
         const s = Math.abs(c.beta || 0) > 0.7 && c.speed > 8; if (s && !sp.get(c)) spins++; sp.set(c, s); }

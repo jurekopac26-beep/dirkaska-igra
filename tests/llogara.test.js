@@ -1,6 +1,6 @@
 // Llogara: an open road with four ways to drive it on one card, as Bâlea and Medeu (def.modes: the race, the time trial, the duel in the
-// traffic and the run from the police). The road: the real line of the old SH8 over the Llogara Pass (Albania), at full scale and about 4 km,
-// not the new tunnel: from the forest of black pine and fir on the north side (~894 m) up six hairpins (def.curves, the game's numbering from the
+// traffic and the run from the police). The road: the real line of the old SH8 over the Llogara Pass (Albania), at full scale and about 7.5 km,
+// not the new tunnel: from the forest of the north side (~574 m) past the memorial of 1943, up six hairpins (def.curves, the game's numbering from the
 // bottom) to the saddle of Qafa e Llogarasë (~1,028 m), across the top past the viewpoint and the monument (~1,031 m) and down the open south
 // face above the Ionian Sea past the seventh hairpin to the paragliders' launch (~905 m). Its data as tools/proga/proga.py wrote it and the shared
 // world of the passes (js/world-prelaz.js, with Llogara's own landmarks in js/world-llogara.js) reads it: the terrain's rows, the land cover's
@@ -22,11 +22,11 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4 km; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 7.5 km; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9.5 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.75 && def.name === 'Llogara, Albanija' && def.en.name === 'Llogara, Albania',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from the forest (~894 m) over the pass to the launch (~905 m), 3.9-4.1 km', Math.abs(def.alt[0] - 894) < 5 && Math.abs(def.alt[1] - 905) < 5 && T.raceLen > 3900 && T.raceLen <= 4100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
+check('track: from the forest (~574 m) over the pass to the launch (~905 m), 7.4-7.6 km', Math.abs(def.alt[0] - 574) < 5 && Math.abs(def.alt[1] - 905) < 5 && T.raceLen > 7400 && T.raceLen <= 7600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('llogara'));
 
@@ -37,7 +37,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const cv = def.curves || [], turn = cv.map(([d]) => { const a = T.idx(T.startS + d - 60), b = T.idx(T.startS + d + 60); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; });
   const alt = cv.map(([d]) => altD(d));
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.every((a, k) => Math.abs(a) > 2.55 && Math.sign(a) === cv[k][2]), own = cv.every((c, k) => Math.abs(c[1] - alt[k]) < 1.5);
-  check('hairpins: 7 (six up the north side, one on the south face), in order, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 7 && order && bends && own && cv.filter(c => c[0] < 1000).length === 6,
+  check('hairpins: 7 (six up the north side, one on the south face), in order, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 7 && order && bends && own && cv.filter(c => c[0] < 4500).length === 6,
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5);
@@ -46,8 +46,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     nm.join(' | '));
   // the grades: up to ~13 % on the north side, ~11 % down the south face; the pass ~1,028 m (its sign 1,027 m), the top ~1,032 m by the monument
   let gmax = 0, gmin = 0, top = -1e9, topD = 0; for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); const a = T.altAt(T.hy[i]); if (a > top) { top = a; topD = i * T.ds - T.startS; } }
-  check('grades: up to ~13 % up and ~11 % down; the pass ~1,028 m, the top ~1,032 m between the pass and the monument, ~127 m down to the line', gmax < 0.14 && gmin > -0.12 && Math.abs(altD(1720) - 1028) < 3 && Math.abs(top - 1032) < 3 && topD > 1720 && topD < 2500,
-    `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, the pass ${altD(1720).toFixed(1)} m, the top ${top.toFixed(1)} m at ${Math.round(topD)} m`);
+  check('grades: up to ~13 % up and ~11 % down; the pass ~1,028 m, the top ~1,032 m between the pass and the monument, ~127 m down to the line', gmax < 0.14 && gmin > -0.12 && Math.abs(altD(5255) - 1028) < 3 && Math.abs(top - 1032) < 3 && topD > 5255 && topD < 6035,
+    `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, the pass ${altD(5255).toFixed(1)} m, the top ${top.toFixed(1)} m at ${Math.round(topD)} m`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (the forest, the maquis, the grass

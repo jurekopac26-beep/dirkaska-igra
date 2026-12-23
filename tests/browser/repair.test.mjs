@@ -67,17 +67,18 @@ try {
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await page.close();   // (done with it: a race left running there slows the next page's load past openGame's 3 minutes on a busy machine)
 
-  // Razbijanje · nov način (xBody, xGlass on): the player's denser body and the damage table's broken glass (KOLIBRI) repaired the same
+  // Razbijanje · nov način (xBody on): the player's denser body and its broken glass (KOLIBRI) repaired the same
   // way: towards its own body as built (never the model's coarser one: no NaN at any step), the table's glass back in the body with the
   // panes (its overlay hidden, the cut triangles drawn again)
   {
-    const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, xBody: 1, xGlass: 1, xPaint: 1, carDet: 'normal' }, undefined, { seed: 777 });
+    const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, xBody: 1, xPaint: 1, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
     await startTrack(pg, 'gozd');
     const x = await pg.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
       g.sim(1, true); for (const h of [[0.3, 1, 0], [0.15, 0.45, -1], [0.3, -1, 0], [0.15, 0, 1]]) { Core.applyDamage(P, h[0], h[1] * P.m.len / 2, h[2] * P.m.wid / 2); fr(); }
+      for (let k = 0; k < 12 && !P.winOut[0]; k++) { Core.applyDamage(P, 0.1, P.m.len / 2, 0); fr(); }   // (till the windscreen breaks: winOut)
       for (let i = 0; i < 3; i++) fr();
       const v0 = Render.viewOf(P), I = Render.crashInfo().cars.find(q => q.player);
       const nan = () => { const a = Render.viewOf(P).body.geometry.attributes; let n = 0; for (const k of ['position', 'normal']) for (const q of a[k].array) if (!Number.isFinite(q)) n++; return n; };
@@ -130,6 +131,40 @@ try {
     T.check('Nastavitve mid-repair: the repair goes on to the car as new (the bodywork back, every panel on)', at('u 0.5').every((q, k) => q.same && q.d < A[k].d && q.off <= A[k].off) && at('u 0.95').every(q => q.same && q.d === 0 && q.off === 0), at('u 0.95').map(q => `${q.d}/${q.off}`).join(' '));
     T.check('Nastavitve mid-repair: the stop\'s end builds each afresh in the new mode (another body, whole, no old dents waiting)', x.after.every((q, k) => q.fresh && !q.rep && !q.dRe && q.off === 0 && q.verts !== A[k].verts), JSON.stringify(x.after));
     T.check('Nastavitve mid-repair: no page errors', !er.length, er.slice(0, 5).join(' | '));
+  }
+
+  // The game as it is (no switch of the new crash mode): a kit car's broken pane is open (the user's choice of 14. 12. 2026: the whole pane
+  // cracks at the blow, half of it falls out, more with the side's further damage) and the repair puts the glass back.
+  {
+    const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal' }, undefined, { seed: 777 });
+    await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
+    await startTrack(pg, 'gozd');
+    const x = await pg.evaluate(() => {
+      const g = window.__game, P = g.race.player; g.pause();
+      const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
+      g.sim(1, true); fr();
+      const v0 = Render.viewOf(P), vis = () => !!(v0.xtO && v0.xtO.mesh.visible), n = () => (v0.xtO && v0.xtO.mesh.visible ? v0.xtO.g.drawRange.count : 0), st = () => (v0.xtP && v0.xtP.DL ? v0.xtP.DL.st : 0);   // (st: the share of the left door's pane out of its frame)
+      const whole = { overlay: vis(), cut: !!v0.xtCut };
+      let k = 0; while (!P.winOut[2] && k < 60) { Core.applyDamage(P, 0.05, 0, -P.m.wid / 2); k++; fr(); }
+      for (let i = 0; i < 3; i++) fr();
+      const first = { out: P.winOut.join(''), dmg: +P.dmg.toFixed(3), dz: +P.dz[2].toFixed(3), overlay: vis(), cut: !!v0.xtCut, idx: n(), st: st() };
+      for (let i = 0; i < 12 && P.dz[2] < 0.42 + 0.31 && P.dmg < 0.9; i++) { Core.applyDamage(P, 0.05, 0, -P.m.wid / 2); fr(); }
+      for (let i = 0; i < 3; i++) fr();
+      const more = { dmg: +P.dmg.toFixed(3), dz: +P.dz[2].toFixed(3), overlay: vis(), idx: n(), st: st() };
+      P.pitState = 'repair'; P.pitDur = 4; P.pitT = 0.5 * P.pitDur; fr();
+      const mid = { overlay: vis(), cut: !!Render.viewOf(P).xtCut };
+      g.race.repairCar(P); P.pitState = 'done'; fr(); P.pitState = null; fr();
+      const v1 = Render.viewOf(P), after = { fresh: v1 !== v0, overlay: !!(v1.xtO && v1.xtO.mesh.visible), cut: !!v1.xtCut, out: P.winOut.join('') };
+      g.resume();
+      return { whole, first, more, mid, after };
+    });
+    await ctx.close();
+    console.log(`KOLIBRI (razbita šipa, igra): ${JSON.stringify(x)}`);
+    T.check('KOLIBRI in the game as it is: whole panes, no broken-glass overlay', !x.whole.overlay && !x.whole.cut, JSON.stringify(x.whole));
+    T.check('KOLIBRI in the game as it is: the blow that breaks the left panes opens them (the panes cut from the body, half of the door pane out, the cracked rest drawn)', x.first.out[2] === '1' && x.first.overlay && x.first.cut && x.first.idx > 0 && x.first.st === 0.5, JSON.stringify(x.first));
+    T.check('KOLIBRI in the game as it is: further blows to that side leave less glass in the frame', x.more.overlay && x.more.idx > 0 && x.more.st > x.first.st, `${x.first.st} < ${x.more.st}`);
+    T.check('KOLIBRI in the game as it is: the repair puts the panes back (the overlay hidden half-way, a fresh whole view after)', !x.mid.overlay && !x.mid.cut && x.after.fresh && !x.after.overlay && !x.after.cut && !/1/.test(x.after.out), JSON.stringify([x.mid, x.after]));
+    T.check('KOLIBRI in the game as it is: no page errors', !er.length, er.slice(0, 5).join(' | '));
   }
 } finally {
   await browser.close(); await srv.close();

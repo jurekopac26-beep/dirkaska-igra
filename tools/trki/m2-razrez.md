@@ -112,3 +112,10 @@ Ostane tudi `gneca-spa` (101 avto): 243 do 258 klicev proti meji 236 (referenca 
 Vzrok ni dražji izris, ampak drug potek dirke: steklo na cesti pri Vklop vzame oprijem (namen M2), zato so avti na šestih merilnih mestih drugje in v drugi gneči kot takrat, ko so bile reference posnete. Dokaz (Trebević, ista meritev po mestih): veja brez stekla in s »Preprostimi« da natanko številke z `main` (139/324, 145/316, 199/381, 161/413, 144/338, 146/380); s steklom 138/329 … 221/494. »Podrobne« same dodajo okoli 10 tisoč oglišč (gostejša karoserija igralca) in v testu še premaknejo potek dirke, ker izris jemlje iz istega semenskega `Math.random` kot jedro (samo v testu; v igri seme ni pripeto).
 
 Popravek v kodi ni potreben; reference teh štirih vrstic v `tests/golden/perf.json` so posnete s starim potekom in jih osveži `golden.yml` na tej veji (samo Združevanje). Do takrat je `perf` na PR rdeč.
+
+### Spoj z jedrom trkov #1932 (23. 12., `main` `92e4932ed`)
+
+- **Steklo po odločitvi uporabnika 14. 12.** (kot #1932 na `main`): ko jedro razbije stran (`c.winOut`), počijo vse njene šipe naenkrat in zgornja polovica izpade; z močjo udarca ali poškodbo več. Lahek udarec ne poči nobene. Različica P5 »šipa poči za stopnjo ob vsakem trku« je odstranjena (stikalo `xGlass`, `XGL`, `XC.glass`), z njo meritve zgoraj, ki jo omenjajo. Steklo na cesti in oprijem na njem ostaneta.
+- **Ena sled barve**: na boku avta, ki ima praske (`scrS`), riše samo `xtScuff` / `xtScrape`; `hitMark` ostane za nos, rep, vogale, udarce s strehe in avte brez `scrS`.
+- **MEDVED**: ločene šipe vrat so z novimi žarometi presegle mejo notranjega bloka (1413 od 1400, Visoki 1764 od 1750). Ročice pedalov pod armaturo so izpuščene (−18 trikotnikov): 1395 in 1746.
+- `giza` je medtem izbrisana (#1756).
