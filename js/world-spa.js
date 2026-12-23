@@ -432,7 +432,12 @@
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
     // (the ground round the houses: the map's car parks and unpaved ways and, where the map has nothing at a house, a modest yard, driveway and
     // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
-    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard }) : null;
+    const groundUp = (x, z) => {   // the ground, raised by a fold's height where one of the terrain's 8 m triangles' ridges runs by: the car parks' flat pieces lie over it, no grass through them
+      const g = nrGround(x, z); let up = 0;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) * 1.5, cz = Math.sin(a) * 1.5, e = nrGround(x + cx, z + cz); for (const f of [0.25, 0.5, 0.75]) up = Math.max(up, nrGround(x + cx * f, z + cz * f) - lerp(g, e, f)); }
+      return g + Math.min(up, 0.6);
+    };
+    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: groundUp, yard: def.yard }) : null;
     for (const [bx, bz, Lb, Wb, ang, H, k] of def.bld || []) {
       bi++;
       if (k === 3 && pitZone(bx, bz)) continue;   // (the pit building on the pit straight is the pit lane's garages, below)
