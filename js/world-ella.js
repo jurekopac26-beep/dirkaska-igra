@@ -827,6 +827,14 @@
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
     let nTrees = 0, nShrubs = 0;
+    // a broadleaf tree's crown stays off the asphalt: the unit crown (above 0.3 of its height) turned and scaled as the instance, against the
+    // road's own edge; a crown over the edge line hid the bend from the chase camera (3.37 km after the start, 23. 12. 2026)
+    const crownPts = (() => { const a = tk[0].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; })();
+    const crownOver = (x, z, yaw, wid, i) => { const c = Math.cos(yaw) * wid, s = Math.sin(yaw) * wid, r = Math.ceil(30 / T.ds), lim = (T.w + 0.3) ** 2;
+      for (let j = Math.max(0, i - r); j <= Math.min(T.N - 1, i + r); j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (dx * dx + dz * dz > 900) continue;
+        for (let k = 0; k < crownPts.length; k += 2) { const u = dx + crownPts[k] * c + crownPts[k + 1] * s, v = dz - crownPts[k] * s + crownPts[k + 1] * c; if (u * u + v * v < lim) return true; } }
+      return false; };
+    let nOver = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(38000 * dens), RT = rng(5841), SP = 4.4 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -854,7 +862,8 @@
           else if (sp === 3) { hgt = 3 + r4 * 2.2; wid = hgt * 1.0; col = [0.95 + r2 * 0.1, 1, 0.92]; }
           else if (sp === 4) { const tea = c === 6; hgt = tea ? 0.9 + r4 * 0.3 : 1.2 + r4 * 1.6; wid = tea ? 1.4 + r2 * 0.4 : hgt * (1.1 + r2 * 0.4); col = tea ? [1.05, 1.15, 0.95] : [0.92 + r3 * 0.16, 1, 0.92]; nShrubs++; }
           else { hgt = 0.8 + r4 * 1.0; wid = 0.9 + r2 * 0.8; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
+          if (sp === 0 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
+          else tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -952,7 +961,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR, root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
-    out.stats = { trees: nTrees, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
+    out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
       culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
