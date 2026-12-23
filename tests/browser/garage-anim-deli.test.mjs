@@ -1,3 +1,5 @@
+// @run 100 s
+// @run with ^js/garage-anim-deli\.js$|^js/garage3d\.js$|^js/deli/|^garaza\.html$
 // The garage's shows for the parts that had none (js/garage-anim-deli.js, 21. 12. 2026; the templates: docs/garaza-animacije.md):
 // 1. The module knows the ten parts (seven carried by an arm, three films) and not the abolished stevilke.
 // 2. On a car that draws them (Kolibri): each of the seven goes on by an arm off the trolley as the real part (Render.deliMesh), at its
