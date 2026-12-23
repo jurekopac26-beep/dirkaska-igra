@@ -16,8 +16,8 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, LK = API.PL_LOOK.medeu;
   if (!LK) return;
-  const { box, cyl, caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
+  const { box, cyl, caGround, vrNear } = API;
+  let T; API.sync.push(() => { ({ T } = API); SATC = null; PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   // the ways from the road: [OSM way, kind (0 street, 1 service road or drive, 2 footway, 3 path or track, 4 steps, 5 boardwalk or footbridge),
   // surface (0 asphalt, 1 paving or concrete, 3 gravel, 4 dirt, 5 wood, 6 metal), width (dm), x, z, ...], out to ~60 m from the road (the rest
@@ -125,8 +125,8 @@
   const LIFT = [[-135.8, -70.8], [65.9, 49.2]];
   const BIKE = [[16.1, -11.9]];
 
-  const SURF = [[0.42, 0.42, 0.43], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
-  const SKIRT = [0.45, 0.41, 0.35], WOOD = [0.5, 0.36, 0.22], WOOD_D = [0.4, 0.29, 0.18], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
+  const SURF = [[0.33, 0.335, 0.35], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
+  const SKIRT = [0.45, 0.41, 0.35], GRIT = 0.85, WOOD = [0.5, 0.36, 0.22], WOOD_D = [0.4, 0.29, 0.18], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
   const PALE = [0.86, 0.82, 0.64], RED = [0.78, 0.16, 0.13], WHITE = [0.93, 0.92, 0.9], METAL = [0.55, 0.57, 0.58], BINC = [0.55, 0.58, 0.55], POST = [0.62, 0.6, 0.56];
   const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs at bar + 0.9 and 1.2, the pennants at 1.3, the finish's at 1.4)
 
@@ -361,8 +361,74 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
 
+  // the ground's own colour at (x, z), as world-prelaz.js's plCol has it on open ground (its grass, the satellite's colour, the shrub, the built-up ground and the scree), darkened by the
+  // mean of the ground's grit map, which a bank does not have
+  let SATC = null;
+  function groundCol(x, z) {
+    const D = T.def.dem, Cd = T.def.col, P = API.VR, ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    if (Cd && (!SATC || SATC.of !== Cd)) { const b = atob(Cd.b64), at = []; let q = 0; for (const [s, n] of D.rows) { at.push([s, n, q]); q += 2 * n; } SATC = { of: Cd, b, at }; }
+    const dry = ss(0.55, 0.82, P.c1(x, z)) * 0.7, lush = ss(0.6, 0.85, P.c2(x, z)) * (1 - dry), o = [0, 1, 2].map((c) => { const g = LK.grass[c] + (LK.grassDry[c] - LK.grass[c]) * dry; return g + (LK.grassLush[c] - g) * lush; });
+    if (Cd) { const gx = (x - D.x0) / D.cell, gz = (z - D.z0) / D.cell, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, S = [0, 0, 0]; let w = 0;
+      for (const [a, b, f] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const R = SATC.at[j + b]; if (!R || i + a < R[0] || i + a >= R[0] + R[1]) continue;
+        const q = R[2] + 2 * (i + a - R[0]), e = SATC.b.charCodeAt(q) * 256 + SATC.b.charCodeAt(q + 1); S[0] += (e >> 11) / 31 * f; S[1] += ((e >> 5) & 63) / 63 * f; S[2] += (e & 31) / 31 * f; w += f; }
+      if (w > 0.3) { const m = (S[0] + S[1] + S[2]) / 3 / w; for (let c = 0; c < 3; c++) o[c] += (m + (S[c] / w - m) * LK.satV - o[c]) * LK.sat; } }
+    const f = (k) => API.vrLCf(x, z, k), mix = (C, k) => { for (let c = 0; c < 3; c++) o[c] += (C[c] - o[c]) * k; };
+    mix(LK.shrub, (f(1) + f(2)) * 0.75); mix([0.55, 0.52, 0.46], f(3) * 0.5); mix(LK.scree, f(7) * 0.85);
+    return o.map((c) => c * GRIT);
+  }
+
+  // a normal for each row of a way: the way's slope over a few rows, not each cell's own tilt (a mown-smooth asphalt, no light and dark patches)
+  function rowN(rows) {
+    const M = rows[0].length - 1, c = rows.map((r) => r[M >> 1]);
+    return c.map((p, j) => { let a = j, b = j; while (a > 0 && Math.hypot(c[a][0] - p[0], c[a][2] - p[2]) < 6) a--; while (b < c.length - 1 && Math.hypot(c[b][0] - p[0], c[b][2] - p[2]) < 6) b++;
+      const dx = c[b][0] - c[a][0], dz = c[b][2] - c[a][2], h = Math.hypot(dx, dz) || 1, g = (c[b][1] - c[a][1]) / h, l = Math.hypot(1, g); return [-g * dx / h / l, 1 / l, -g * dz / h / l]; });
+  }
+
+  // the bank of earth along one edge (m) of a way: at each row the foot lies out from the edge by 1.3 times its height (2.5 m at most, never onto
+  // the road), both the way out and the depth running evenly from row to row, the feet in the same order as the edge (no fold on the inside
+  // of a bend); it is closed at its ends, and it is left out only where all of it lies on another road
+  function skirts(scen, rows, m, mo, on, off, st) {
+    const N = rows.length, E = rows.map((r) => r[m]), n = E.map((e, j) => { const o = rows[j][mo], L = Math.hypot(e[0] - o[0], e[2] - o[2]) || 1; return [(e[0] - o[0]) / L, (e[2] - o[2]) / L]; });
+    const H = E.map((e) => (e[4] ? 0 : Math.max(0, e[1] - e[3]))), ds = E.map((e, j) => (j ? Math.hypot(e[0] - E[j - 1][0], e[2] - E[j - 1][2]) : 0));
+    const at = (j, q) => [E[j][0] + n[j][0] * q, E[j][2] + n[j][1] * q];
+    const q = H.map((h, j) => { let v = Math.min(2.5, h * 1.3); for (let t = 0; t < 12 && v > 0.05; t++, v *= 0.75) { const [x, z] = at(j, v), r = near(x, z); if (!r || Math.abs(r.lat) >= wAt(r.i) + 0.3) return v; } return 0; });
+    const even = () => { for (let j = 1; j < N; j++) q[j] = Math.min(q[j], q[j - 1] + 0.6 * ds[j]); for (let j = N - 1; j > 0; j--) q[j - 1] = Math.min(q[j - 1], q[j] + 0.6 * ds[j]); };
+    even();
+    for (let t = 0, any = true; t < 30 && any; t++) { any = false;
+      for (let j = 1; j < N; j++) { const [x0, z0] = at(j - 1, q[j - 1]), [x1, z1] = at(j, q[j]), ex = E[j][0] - E[j - 1][0], ez = E[j][2] - E[j - 1][2];
+        if ((x1 - x0) * ex + (z1 - z0) * ez < 0.25 * ds[j] * ds[j] && q[j] + q[j - 1] > 0.02) { q[j] *= 0.75; q[j - 1] *= 0.75; any = true; } } }
+    even();
+    const dep = E.map((e, j) => { const [x, z] = at(j, q[j]); return Math.max(0.2, H[j] + 0.1, e[1] - hAt(x, z, 0).b + 0.1); });
+    for (let j = 1; j < N; j++) { const [x0, z0] = at(j - 1, q[j - 1]), [x1, z1] = at(j, q[j]), b = hAt((x0 + x1) / 2, (z0 + z1) / 2, 0).b, d = (E[j][1] + E[j - 1][1]) / 2 - b + 0.05; if (d > dep[j] && d > dep[j - 1]) dep[j] = dep[j - 1] = d; }
+    for (let j = 1; j < N; j++) dep[j] = Math.max(dep[j], dep[j - 1] - 0.6 * ds[j]); for (let j = N - 1; j > 0; j--) dep[j - 1] = Math.max(dep[j - 1], dep[j] - 0.6 * ds[j]);
+    const F = E.map((e, j) => { const [x, z] = at(j, q[j]); return [x, e[1] - dep[j], z]; });
+    // the bank bent at 0.4 of its way out (up: how far over the straight line), so that what stands up under it (the rim of the ditch on the culvert)
+    // stays covered
+    const MB = 0.4, up = E.map((e, j) => { if (e[4] || H[j] <= 0.085 || q[j] < 0.2) return 0; let y = -MB * dep[j];
+      for (let u = 0.05; u < 0.93; u += 0.05) { const [x, z] = at(j, q[j] * u), g = hAt(x, z, 0).b - e[1] + Math.min(0.17, 0.2 * H[j]); y = Math.max(y, u <= MB ? g * MB / u : (g + dep[j] * (u - MB) / (1 - MB)) * (1 - MB) / (1 - u)); }
+      return Math.min(y, -0.02) + MB * dep[j]; });
+    for (let j = 1; j < N; j++) up[j] = Math.max(up[j], up[j - 1] - 0.3 * ds[j]); for (let j = N - 1; j > 0; j--) up[j - 1] = Math.max(up[j - 1], up[j] - 0.3 * ds[j]);
+    for (let j = 0; j < N; j++) if (on(E[j]) || on(F[j])) up[j] = 0;   // (over another road: no higher than it has to be)
+    const G = E.map((e, j) => { const [x, z] = at(j, q[j] * MB); return [x, e[1] - Math.max(0.02, MB * dep[j] - up[j]), z]; });
+    // (lit mostly as the ground about it, a little by its own slope: a bank as bright as the grass it stands in)
+    const Nm = E.map((e, j) => { const k = 0.35 * Math.min(1, H[j]), l = Math.hypot(k, 1); return [n[j][0] * k / l, 1 / l, n[j][1] * k / l]; }), cE = [], cF = [];
+    const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.75 + SKIRT[i] * 0.25); } };
+    const show = (j) => { const a = E[j], d = E[j + 1]; if (a[4] || d[4] || Math.max(H[j], H[j + 1]) <= 0.085) return false; if (off((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) return false; return !(on(a) && on(d) && on(F[j]) && on(F[j + 1])); };
+    const cap = (j, s) => { if (H[j] <= 0.085) return; cols(j); const e = E[j], i = rows[Math.max(0, Math.min(N - 1, j + s))][m], u = [e[0], F[j][1], e[2]], c = [i[0], e[1], i[2]]; scen.get(e[0], e[2]).triON(e, F[j], u, Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); if (up[j] > 0.01) scen.get(e[0], e[2]).triON(e, G[j], F[j], Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); st.caps++; };
+    let open = false;
+    for (let j = 0; j + 1 < N; j++) { const y = show(j);
+      if (y) { cols(j); cols(j + 1); const a = E[j], d = E[j + 1], c = rows[j][mo]; if (!open) cap(j, 1);
+        const g = scen.get((a[0] + d[0]) / 2, (a[2] + d[2]) / 2), ins = [c[0], Math.min(F[j][1], F[j + 1][1]) - 3, c[2]]; st.skirts++;
+        if (Math.max(up[j], up[j + 1]) < 0.01) g.quadON(F[j], F[j + 1], d, a, Nm[j], Nm[j + 1], Nm[j + 1], Nm[j], ins, cF[j], cF[j + 1], cE[j + 1], cE[j]);
+        else { const m0 = cF[j].map((v, i) => v * MB + cE[j][i] * (1 - MB)), m1 = cF[j + 1].map((v, i) => v * MB + cE[j + 1][i] * (1 - MB));
+          g.quadON(F[j], F[j + 1], G[j + 1], G[j], Nm[j], Nm[j + 1], Nm[j + 1], Nm[j], ins, cF[j], cF[j + 1], m1, m0); g.quadON(G[j], G[j + 1], d, a, Nm[j], Nm[j + 1], Nm[j + 1], Nm[j], ins, m0, m1, cE[j + 1], cE[j]); } }
+      else if (open) cap(j, -1);
+      open = y; }
+    if (open) cap(N - 1, -1);
+  }
+
   function lay({ scen, P, pulls, padF }) {
-    const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, lifted: 0, graded: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), moved: MOVED.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
+    const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, lifted: 0, graded: 0, skirts: 0, caps: 0, cut: [], pads: 0, bld: BLD.slice(), moved: MOVED.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
       benches: 0, bins: 0, guides: 0, boards: 0, gates: 0, bikes: 0, verts: 0, at: {}, left: [] };
     for (const k of ['bench', 'bin', 'guide', 'board', 'gate', 'bike']) st.at[k] = SPOT[k].map((q) => +q.moved.toFixed(2)); st.left = SPOT.left.slice();
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
@@ -382,11 +448,7 @@
       if (hi < 0) return false; const nd = need[sd > 0 ? 1 : 0]; for (let i = Math.max(0, lo - 1); i <= Math.min(T.N - 1, hi + 1); i++) if (nd[i]) return true; return false; };
 
     // the ways: a ribbon of cells across (4 on a way 3 m wide or more, 2 on a narrower one), each corner on the ground one sees, a little over it;
-    // where an edge stands over the ground (the culvert's fill, the ground's folds) a bank of earth down to it
-    // (a bank over 0.25 m falls away at about 1 : 1.3, not upright, but never onto the road)
-    const foot = (e, o) => { const h = e[1] - e[3]; if (h > 0.25) { const L = Math.hypot(e[0] - o[0], e[2] - o[2]) || 1;
-        for (const k of [1.3, 0.8]) { const q = Math.min(2.5, h * k), x = e[0] + (e[0] - o[0]) / L * q, z = e[2] + (e[2] - o[2]) / L * q, n = near(x, z); if (n && Math.abs(n.lat) < wAt(n.i) + 0.3) continue;
-          return [x, Math.min(e[1] - 0.1, hAt(x, z, 0).b) - 0.1, z]; } } return [e[0], e[3] - 0.1, e[2]]; };
+    // where an edge stands over the ground (the culvert's fill, the ground's folds) a bank of earth down to it (skirts())
     const RW = PATHS.map((pa, k) => {
       if (pa.kind >= 4) return null;
       const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), Q = pa.P;
@@ -400,17 +462,15 @@
     st.graded = grade(RW.filter((rows, k) => rows && PATHS[k].kind <= 1), 4);
     const onOther = (k, x, z) => PATHS.some((q, i) => i !== k && RW[i] && q.kind <= 1 && q.P.some((p) => Math.hypot(p[0] - x, p[1] - z) < q.W / 2));   // (another road's surface: no bank there)
     PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
-      const M = pa.W >= 3 ? 4 : 2, c0 = SURF[pa.surf] || SURF[0];
+      const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), on = (v) => pa.kind <= 1 && onOther(k, v[0], v[2]);
       if (pa.walk) st.walks++; else st.ways++;
-      for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], q = 0.95 + 0.08 * rpHash(j >> 2, 300 + k), col = [c0[0] * q, c0[1] * q, c0[2] * q];
+      for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
         for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if (a[4] && b[4] && c[4] && d[4]) continue;
           if (inPad((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.pads++; continue; }
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
-          quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], col); st.cells++; }
-        for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
-          if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inB((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) continue;
-          const c = A[M >> 1], fa = foot(a, A[M - m]), fd = foot(d, B[M - m]); if (pa.kind <= 1 && onOther(k, a[0], a[2]) && onOther(k, d[0], d[2])) continue; wall(fa, fd, [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], Math.min(fa[1], fd[1]) - 3, c[2]]); st.skirts++; } }
+          scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadON(a, b, c, d, NR[j], NR[j], NR[j + 1], NR[j + 1], [a[0], a[1] - 9, a[2]], col, col, col, col); st.cells++; } }
+      for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st);
     });
     st.ribbon = Math.round(st.ribbon);
 
