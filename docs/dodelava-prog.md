@@ -110,7 +110,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Los Caracoles, Čile (`caracoles`) | Svet 780 vrstic, 33 zanimivosti z vrsticami, prelet, števec ovinkov 1–29 v kronometru (8. 12.), odmev po kraju iz DEM (9. 12.); zaprta sredina galerij po OSM (predora 65 m in 56 m, preverjeno 9. 12.). Ostane hotel ob jezeru: odločitev B (9. 12.), obris iz OSM šele po preverjeni čilski izjemi (čl. 71F), do tedaj se ne začne; ime ureja #1623. | 1 | #1623 | partyslo |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |
 | Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, komentator. Dodelano 8.–9. 12. (PR #1371): 16 zanimivosti z vrsticami (OSM, do 60 m), Hudičev most z reko in jamo, samostan na skali in žičnica v daljni pokrajini, prelet, lasten zvok; tablice s številkami 19 serpentin (večje: 1,4 m, ~2 m visoko, brez HUD). | 3 | PR #1371 | partyslo |
-| Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` (#1096). Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | biketraveler |
+| Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Dodelano v #1610: prelet, števec šestih lasnic, veter po višini, razgledišče z ograjo in klopmi, rob bob steze; 8. 12. po OSM: izmišljena brv odstranjena, bob steza na mostu čez stransko cesto (in ta cesta), Vidikovac na OSM-jevi točki (~2,6 km, levo); 9. 12. pečine Pitine stijene po OSM (ime pod uro, prelet); rahel odmev od gozdnatega pobočja 0,1 (odločitev B 9. 12., približek, stene ob asfaltu v virih ni). | 2 | #1241, #1610 | partyslo |
 | Meteora, Grčija (`meteora`) | Na `main` še ni. Svet 133 vrstic, 7 zanimivosti z vrsticami. Skalni stebri in samostani na vrhovih so glavna točka, a brez lastne oblike po DEM; manjka nizek kamnit zid ob prepadu, prelet, zvok in številke ovinkov. | 3 | #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | Na `main` še ni. Svet 93 vrstic, 6 zanimivosti z vrsticami. Kamnit stolp spomenika na vrhu ni dodelan, izvir in znamenje manjkata (ni točke v OSM); brez preleta, zvoka in številk serpentin. | 3 | #1095 | biketraveler |
 | Stavrovouni, Ciper (`stavrovouni`) | Na `main` še ni. Svet 126 vrstic, 6 zanimivosti z vrsticami. Samostan na vrhu je le zanimivost, manjkajo redki borovci in grmičevje po pasovih, nizek zid ob prepadu, prelet in zvok. | 3 | #1092 | biketraveler |
@@ -127,7 +127,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 
 ## Čaka PR (nove proge, še niso na `main`)
 
-Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj po stanju vej PR 28. 11. (O-28-43) in se ponovi, ko so na `main`.
+Tatev, Chamarel in Trebević so na `main` (#1097, #1091, #1096), zato »Na `main` še ni« v vrstici Trebevića zgoraj ne velja. Ocena ostalih je v tabeli zgoraj po stanju vej PR 28. 11. (O-28-43) in se ponovi, ko so na `main`.
 
 | Proga | Odprti PR | Račun |
 |---|---|---|
