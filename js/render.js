@@ -3378,7 +3378,8 @@ const Render = (function () {
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
-  const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, look: null, shOn: { hit: 0, land: 0, kerb: 0, mis: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih, v misijah; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
+  const shRng = { s: 20261223 };   // (the generator of the view's tremble over the grass's bumps: cam.shG)
+  const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, shG: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, look: null, shOn: { hit: 0, land: 0, kerb: 0, mis: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih, v misijah; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
   let time = 0;
   let showScene = null, showCam = null, showCar = null, showAngle = 0.6, showFloor = null, showArgs = null;
   const showFr = { k: 1, dy: 0 };   // the showroom's framing for the car on the turntable: the camera's distance x k, the view raised by dy (setShowCar)
@@ -7729,7 +7730,14 @@ const Render = (function () {
       const bnx = c.bnx != null ? c.bnx : c.q.nx, bnz = c.bnz != null ? c.bnz : c.q.nz, bankT = (c.bankSl && !c.air ? -Math.atan(c.bankSl * (-Math.sin(h) * bnx + Math.cos(h) * bnz)) : 0) - (hl ? clamp(Math.atan(hl.lat), -0.8, 0.8) : 0);   // a banked corner: tilt with the surface (the new map's bend: its own way across, Car.bnx)
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
-      v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
+      // the grass's bumps (world.js GRB): over the bumps in the grass the body rides them, wheel by wheel (the look only: the core's car, its path and grip, as ever)
+      const GB = globalThis.GRBINE, GK = globalThis.KAMENCI; let gbY = 0, gbR = 0, gbP = 0;   // (the grass's bumps, the gravel's stones: world.js grbine, kamenci)
+      if ((GB || GK) && !c.air && !fb && c.ws && c.wq && (vis || c.isPlayer)) { const hk = _gbH; let any = 0;
+        for (let k = 0; k < 4; k++) { const q = c.wq[k], L = c.ws[k] === 2 ? GB : c.ws[k] === 3 ? GK : null; hk[k] = L && q && q.x != null ? L.h(q) : 0; if (hk[k]) any = 1; }
+        if (any) { gbY = (hk[0] + hk[1] + hk[2] + hk[3]) * 0.25; gbR = ((hk[0] + hk[2]) - (hk[1] + hk[3])) * 0.5 / Math.max(0.5, 2 * (c.tw || 0.75)); gbP = ((hk[0] + hk[1]) - (hk[2] + hk[3])) * 0.5 / Math.max(1, M.a + M.b); } }
+      const gk = Math.min(1, dt * 30); v.gbY = (v.gbY || 0) + (gbY - (v.gbY || 0)) * gk; v.gbR = (v.gbR || 0) + (gbR - (v.gbR || 0)) * gk; v.gbP = (v.gbP || 0) + (gbP - (v.gbP || 0)) * gk;
+      if (v.gbY) { v.grp.position.y += v.gbY; if (c.isPlayer && c.speed > 6 && gbY && cam.shOn.kerb) cam.shG = Math.max(cam.shG || 0, 0.05 + clamp(c.speed / 40, 0, 1) * 0.12); }   // (the view trembles over the bumps, with Tresenje kamere · na robnikih: its own tremble, cam.shG, drawn from its own generator: a seeded race runs as without the bumps)
+      v.grp.rotation.set(v.broll + (c.nvR || 0) + (v.gbR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0) + (v.gbP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }
       else { v.lazy = false; v.bodyG.rotation.set(v.roll, 0, v.pitch); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
@@ -10798,7 +10806,7 @@ const Render = (function () {
   const _fcQ = {};
   function fallCam(c, x, z) {
     const B = c.fall && c.fall.b, F = cam.fall;
-    if (F && (F.c !== c || !B)) { cam.fall = null; if (F.c === c) { resetCam(); cam.shake = 0; } }
+    if (F && (F.c !== c || !B)) { cam.fall = null; if (F.c === c) { resetCam(); cam.shake = 0; cam.shG = 0; } }
     if (!B) return;
     if (!cam.fall) {
       const q = curTrack.query(x, z, c.q ? c.q.i : -1, _fcQ), vt = c.vx * q.tx + c.vz * q.tz, s = !cam.init ? 1 : Math.abs(vt) > 1 ? Math.sign(vt) : Math.cos(cam.hs) * q.tx + Math.sin(cam.hs) * q.tz < 0 ? -1 : 1;
@@ -10858,6 +10866,7 @@ const Render = (function () {
     if (!shot && mode !== 'tv' && sc.v) { const o = startCine(c, px, py, pz, tx, ty, tz, camera.fov); if (o) { vd = Math.hypot(px - tx, py - ty, pz - tz); [px, py, pz] = o.P; [tx, ty, tz] = o.Q; roll = o.r * Math.PI / 180; fogCap = Math.hypot(px - tx, py - ty, pz - tz); } }   // the camera before the start
     if (world && world.camFloor && !shot) { const gf = world.camFloor(px, pz) + 4 - 3.4 * pw; if (py < gf) py = gf; }   // mountain worlds: never under the slope behind the car
     if (cam.shake > 0) { px += (Math.random() - 0.5) * cam.shake; py += (Math.random() - 0.5) * cam.shake; pz += (Math.random() - 0.5) * cam.shake; cam.shake = Math.max(0, cam.shake - dt * 3); }
+    if (cam.shG > 0) { const r = () => { shRng.s = (shRng.s * 48271) % 2147483647; return shRng.s / 2147483647 - 0.5; }; px += r() * cam.shG; py += r() * cam.shG; pz += r() * cam.shG; cam.shG = Math.max(0, cam.shG - dt * 3); }   // (the grass's bumps: never Math.random, carPose)
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (roll) camera.rotateZ(roll); cam.vcx = tx; cam.vcz = tz; cam.vd = vd || Math.hypot(px - tx, py - ty, pz - tz);   // (the camera before the start: the chase view's own reach, vd, for what is drawn in detail: the props round the view, the rivals near the camera)
     { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : (THEMES[themeId] || {}).fogK || 1; const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
@@ -11093,6 +11102,7 @@ const Render = (function () {
       const t0 = performance.now(), n0 = renderer.info.programs.length; renderer.compile(scene, camera); return [Math.round(performance.now() - t0), n0, renderer.info.programs.length]; }
     return { at, end, DUR, warm, get caps() { const T = curTrack, F = T && T._pkFly; return (places(T) || PL).map(([d, n], k) => ({ n, s: F ? F.ps[k] : 0 })); } };
   })();
+  const _gbH = [0, 0, 0, 0];   // (the bumps under the four wheels)
   function shake(a, k) { if (k && !cam.shOn[k]) return; cam.shake = Math.max(cam.shake, Math.min(1.2, a)); }   // (k: the kind of shake, switched off in Nastavitve: cam.shOn)
   function resetCam() { cam.init = false; pcam.snap = true; }   // (the camera there at once; the pit stop's film camera too: where it is then, pitCine)
   function crewSnap() { if (crew) crew.snap = true; }   // (the replay jumped in time: the player's crew where it is then, at the next frame: crewJump)

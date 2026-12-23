@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Grafika: grbine v travi ob asfaltu in 3D kamenčki na makadamskem robu (samo videz) | biketraveler | `grafika/trava-grbine-2` | #2027 (nadomešča #1787) | popravki po pregledu 22. 12.: samo VISOKA (SREDNJA in NIZKA kot `main`), led in zamrznjene brez; ob ograji ravno, barva pasu kot tla, na pesku brez ravnega roba (23. 12.); golden se spremeni (samo Združevanje). |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
