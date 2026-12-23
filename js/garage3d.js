@@ -5442,7 +5442,7 @@ const Garage3D = (function () {
      as far as the way starts: the monster truck's wheels stand round the lift's column); none (straight) for a car narrow enough. A
      stand it cannot go round (the tyre towers first: the monster truck between them and ORODJA), or one on the near side it passes
      nearer than LN.fv (a lorry by the tyre towers), steps aside while it passes */
-  const LN = { st: 0.06, bh: 0.1, nb: 40, x0: -9.6, x1: 9.6, zr: 2.4, m: 0.06, fv: 0.3, k: 0.5, obs: null };   // (fv: a stand on the near side, the home view's, it passes nearer than this steps aside too: never seen as driven through)
+  const LN = { st: 0.06, bh: 0.1, nb: 40, x0: -9.6, x1: 9.6, zr: 2.4, m: 0.06, fv: 0.3, k: 0.5, oh: 3.4, obs: null };   // (fv: a stand on the near side, the home view's, it passes nearer than this steps aside too: never seen as driven through)
   // (the lane's fixtures measured once, with all of them parked and nothing up: in the background while the garage rests (laneAhead), a
   // few milliseconds a frame (begun again if a show starts meanwhile), or at once when a wide car goes before that)
   const laneQuiet = () => fxParked() && !LIFT.on && LIFT.s < 1e-3 && lift < 1e-3;
@@ -5466,8 +5466,11 @@ const Garage3D = (function () {
           if (x1 < LN.x0 || x0 > LN.x1 || y1 < 0.03 || y0 > nb * LN.bh || z1 < -LN.zr || z0 > LN.zr) continue;
           // (its slices and bands, one more each way: the margin along and up)
           const i0 = Math.max(0, Math.floor((x0 - LN.x0) / st) - 1), i1 = Math.min(nx - 1, Math.floor((x1 - LN.x0) / st) + 1), k0 = Math.max(0, Math.floor(y0 / LN.bh) - 1), k1 = Math.min(nb - 1, Math.floor(y1 / LN.bh) + 1);
-          for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const e = i * nb + k;
-            if (z0 > 0) { if (z0 < g.zp[e]) g.zp[e] = z0; } else if (z1 < 0) { if (z1 > g.zn[e]) g.zn[e] = z1; } else { g.zp[e] = Math.min(g.zp[e], 0); g.zn[e] = Math.max(g.zn[e], 0); } } } } }   // (one across the middle: that band shut)
+          // (one across the middle: that band shut; over the lane (the lamps, the doors' rolled curtains, from 3.46 m up): a group of its own, its
+          // own band and up only: a car goes under it or not, no way round)
+          const mid = z0 <= 0 && z1 >= 0, over = key === 'hard' && y0 > LN.oh && z0 < 1.2 && z1 > -1.2, h = over ? grp('over') : g;
+          for (let i = i0; i <= i1; i++) for (let k = over ? Math.floor(y0 / LN.bh) : k0; k <= k1; k++) { const e = i * nb + k;
+            if (mid) { h.zp[e] = Math.min(h.zp[e], 0); h.zn[e] = Math.max(h.zn[e], 0); } else if (z0 > 0) { if (z0 < h.zp[e]) h.zp[e] = z0; } else if (z1 > h.zn[e]) h.zn[e] = z1; } } } }
     LN.obs = { nx, G };
   }
   // (in the background: the lane's fixtures, then the way out of the car on the table if it is a wide one (cv.way, kept while its parts stay))
@@ -5511,7 +5514,7 @@ const Garage3D = (function () {
   function laneWay(cv, dir) {
     if (!cv || !wideCar(cv)) return null;   // (narrow enough: straight, as ever)
     if (dir > 0 && cv.way && cv.way.key === wayKey(cv)) return cv.way.w;   // (made while it stood)
-    const C = carLane(cv), st = LN.st, n = Math.ceil((dir > 0 ? LN.x1 - C.x0 : C.x0 + C.ns * st - LN.x0) / st) + 2, LL = laneLims(C, dir, n), keys = [...LL.keys()], soft = keys.filter(k => k !== 'hard');
+    const C = carLane(cv), st = LN.st, n = Math.ceil((dir > 0 ? LN.x1 - C.x0 : C.x0 + C.ns * st - LN.x0) / st) + 2, LL = laneLims(C, dir, n), keys = [...LL.keys()], soft = keys.filter(k => k !== 'hard' && k !== 'over');
     const solve = (ks) => { const k = LN.k * st, a = new Float32Array(n).fill(-9), b = new Float32Array(n).fill(9);
       for (const key of ks) { const L = LL.get(key); for (let j = 0; j < n; j++) { if (L.lo[j] > a[j]) a[j] = L.lo[j]; if (L.hi[j] < b[j]) b[j] = L.hi[j]; } }
       for (let j = 1; j < n; j++) { a[j] = Math.max(a[j], a[j - 1] - k); b[j] = Math.min(b[j], b[j - 1] + k); }
@@ -5521,7 +5524,10 @@ const Garage3D = (function () {
       const s = new Float32Array(n), j0 = dir > 0 ? 0 : n - 1, d = dir > 0 ? 1 : -1; s[j0] = Math.min(b[j0], Math.max(a[j0], 0));
       for (let j = j0 + d; j >= 0 && j < n; j += d) s[j] = Math.min(b[j], Math.max(a[j], s[j - d])); return s; };
     let s = null, used = null;
-    for (const ks of [keys, keys.filter(k => k !== 'towers'), ['hard']]) { s = solve(ks); if (s) { used = ks; break; } }
+    // (too tall for what is overhead (a high wing on a monster truck): still clear of all beside it, as any other)
+    const under = keys.filter(k => k !== 'over'), noT = (ks) => ks.filter(k => k !== 'towers');
+    for (const ks of [keys, noT(keys), keys.filter(k => k === 'hard' || k === 'over'), under, noT(under), ['hard']]) { s = solve(ks); if (s) { used = ks; break; } }
+    if (s && keys.includes('over') && !used.includes('over')) console.warn('garage: ' + cv.M.id + ' is taller than the lamps and the doors\' curtains');
     if (!s) { s = new Float32Array(n); used = ['hard']; console.error('garage: no clear way for ' + cv.M.id); }
     const fade = soft.filter(k => { const L = LL.get(k), e = LN.fv - LN.m; for (let j = 0; j < n; j++) if (s[j] > L.hi[j] - e || s[j] < L.lo[j] - 1e-6) return true; return false; });
     let mx = 0; for (let j = 0; j < n; j++) mx = Math.max(mx, Math.abs(s[j]));
