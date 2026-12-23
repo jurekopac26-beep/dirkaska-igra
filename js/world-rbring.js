@@ -488,6 +488,7 @@
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
     const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5, MOW_S = LK.mowStep || 1;   // (MOW_B: the darker bands, MOW_O m wide, on the lawns out past the barrier)
     const LN_G = LK.lineCh || 1; let glS = null;
+    const cwAt = (side, i) => LK.zidOsm ? clamp((side > 0 ? T.br : T.bl)[i] - w - 0.12, 0.3, T.curbW) : T.curbW;   // (LK.zidOsm: walls right beside the road, Bathurst: the kerb ends at the wall, not out behind it)
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = LN_G > 1 && glS && (c0 / CH) % LN_G ? glS : new RB(), gk = new RB(true), gg = SFG ? new RB(true) : null; glS = gl;   // (LK.lineCh: the lines of LN_G chunks in one draw)
       let pr = -1, pl = -1, pg = -1; const pk = [-1, -1];
@@ -512,7 +513,7 @@
         for (const side of [-1, 1]) {
           const si = side > 0 ? 1 : 0;
           if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
-            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], v = ii * ds / 2;
+            const cw = cwAt(side, i), pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], v = ii * ds / 2;
             const sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], v]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;
@@ -530,7 +531,7 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
+          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? cwAt(side, i) : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? cwAt(side, j) : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
@@ -834,14 +835,17 @@
       const [q0, q1, sd] = LK.pitBox, gq = new GB(true), gl = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], F = 18;   // (F: the garages' front past the pit wall)
       const TC = [[0.86, 0.12, 0.14], [0.12, 0.22, 0.5], [0.05, 0.42, 0.22], [0.98, 0.6, 0.1], [0.14, 0.14, 0.16], [0.95, 0.78, 0.12], [0.16, 0.36, 0.8], [0.94, 0.94, 0.92], [0.55, 0.26, 0.7], [0.1, 0.62, 0.72], [0.7, 0.1, 0.1], [0.4, 0.42, 0.46], [0.2, 0.3, 0.55]];
       const WH = [0.92, 0.92, 0.9], WT = [0.8, 0.81, 0.82], GLS = [0.3, 0.42, 0.55], SH = [0.72, 0.74, 0.77], DK = [0.12, 0.12, 0.13];
-      const bw = (s) => { const i = T.idx(s); return sd > 0 ? T.br[i] : T.bl[i]; }, at = (s, o, y) => { const [x, z] = atSf(s, sd * o); return [x, hyS(s) + y, z]; };
+      const bar = (s) => { const i = T.idx(s); return sd > 0 ? T.br[i] : T.bl[i]; }, own = (s) => LK.zidOsm && PD && dS(s) < PD[1] + 45;
+      const bw = (s) => (own(s) ? Math.min(bar(s), Math.abs(PD[0]) - 5.5) : bar(s));   // (LK.zidOsm: where the pit lane begins the wall stands well back; the apron and the garages keep to the lane's line, not the wall's)
+      const open0 = (s) => bar(s) > bw(s) + 4;   // (the wall still far out there: the game's own grass and sand, no apron over them)
+      const at = (s, o, y) => { const [x, z] = atSf(s, sd * o); return [x, hyS(s) + y, z]; };
       const up = (A, Bq, C, D) => (sd > 0 ? [A, Bq, C, D] : [Bq, A, D, C]), U = (p) => [p[0] / 8, -p[2] / 8];   // (quads from the road outwards, wound to face up)
       const strip = (g, s0, s1, oa0, ob0, oa1, ob1, y, col, uv) => { const Q = up(at(s0, oa0, y), at(s0, ob0, y), at(s1, ob1, y), at(s1, oa1, y)); g.quadUp(...Q, [col, col, col, col], uv ? Q.map(U) : undefined); };
       const B = (s, o, y, sx, sy, sz, col, top) => { const [x, z] = atSf(s, sd * o), i = T.idx(s); box(scen.get(x, z), x, hyS(s) + y, z, sx, sy, sz, T.hd[i], col, top); };
       const fac = new GB(true), FC = [0.86, 0.9, 0.96], glass = (s, o, a, y0, y1) => {   // the glass front towards the straight in the facade picture: its windows light up at dusk and at night (Render.litWindows)
         const A = at(sAt(dS(s) - a), o, y0), Bq = at(sAt(dS(s) + a), o, y0), C = at(sAt(dS(s) + a), o, y1), D = at(sAt(dS(s) - a), o, y1), bays = Math.max(1, Math.round(a * 2 / 3.3)), fl = Math.max(1, Math.round((y1 - y0) / 3.2));
         fac.quadO(A, Bq, C, D, FC, at(s, o + 3, (y0 + y1) / 2), [[0, 0], [bays, 0], [bays, fl], [0, fl]]); };
-      for (let q = q0 - 20; q < q1 + 20; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); strip(gq, s0, s1, bw(s0) + 0.45, bw(s0) + F, bw(s1) + 0.45, bw(s1) + F, 0.03, one, true); }   // the apron
+      for (let q = q0 - 20; q < q1 + 20; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); if (open0(s0)) continue; strip(gq, s0, s1, bw(s0) + 0.45, bw(s0) + F, bw(s1) + 0.45, bw(s1) + F, 0.03, one, true); }   // the apron
       if (PD) for (let q = PD[1]; q < PD[2]; q += 2) {   // the lane: its asphalt where it leaves and joins the circuit, a solid line on its outer edge, a dashed one on the inner
         const s0 = sAt(q), s1 = sAt(q + 2), pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
         if (pi.t < 0.999 || pj.t < 0.999 || (LK.lane && (q < q0 - 20 || q >= q1 + 20))) strip(gq, s0, s1, pi.o - 3.5, pi.o + 3.5, pj.o - 3.5, pj.o + 3.5, 0.025, one, true);   // (LK.lane: past the apron too, Kågeröd)
@@ -871,6 +875,7 @@
       } else {
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
+        if (own(s) && Math.max(bar(sAt(q)), bar(s)) > f0 - 0.5) continue;   // (the wall still behind the garage's front: no garage yet)
         B(s, f0 + 9, -2.5, 10, 6.5, 0.3, WH);                                                     // back wall
         for (const e of [-4.9, 4.9]) B(sAt(q + 5 + e), f0 + 4.5, -2.5, 0.25, 6.5, 9, WH);           // side walls
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling

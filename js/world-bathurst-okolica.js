@@ -130,6 +130,7 @@
     const o = sd * (dx * T.nx[i] + dz * T.nz[i]), w = (sd > 0 ? T.br : T.bl)[i]; if (o > 0 && o < w + 20) h = Math.min(h, T.hy[i] - 0.3 + Math.max(0, o - w - 10) * 0.6); }
     return h; };
   const _c = {}, _q = {}, pad0 = LK.pad;
+  LK.zidOsm = true;   // (js/world-rbring.js: the kerbs end at the walls close to the road, the garages keep to the pit lane where the wall stands back)
   LK.roCuts = 3;   // (js/world-rbring.js: the wide run-offs inside the last bends cut across every 3 m)
   LK.pad = (base) => { const b = pad0 ? pad0(base) : base, T = API.T; if (!T || !T.def.prehodi || !T.stubs) return b;
     return (x, z, h) => { h = dno(T, x, z, b(x, z, h)); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;

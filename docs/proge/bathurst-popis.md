@@ -152,7 +152,9 @@ V gneči se nasprotniki v ožjem delu zidu torej na kratko dotaknejo; vsi pridej
 
 **Pred združitvijo (B271):** povezani testi Node: 58 od 59. `golden.test.js` se razlikuje v 7 od 546 scenarijev, vsi so bathurst; druge proge so enake. Pričakovano; referenci (`golden`, svet) posodobi `golden.yml`. Od brskalniških so tu pognani samo `perf`, `gfx` in `world` za to progo (`world` se razlikuje od reference kot prej); drugih 30 teče v CI.
 
-Slike (kamera za avtom, levo prej, desno zdaj): [vzpon, 450 m](../slike/dodelava/bathurst-zidovi-450.webp) · [vrh, 2300 m](../slike/dodelava/bathurst-zidovi-2300.webp) · [pesek na vrhu, 2920 m](../slike/dodelava/bathurst-zidovi-2920.webp) · [pred šikano, 5200 m](../slike/dodelava/bathurst-zidovi-5200.webp) · [šikana, 5330 m](../slike/dodelava/bathurst-zidovi-5330.webp) · [pred zadnjim zavojem, 5780 m](../slike/dodelava/bathurst-zidovi-5780.webp) · [uvoz v bokse, 5955 m](../slike/dodelava/bathurst-zidovi-5955.webp).
+**Robniki in garaže** (iz B234): robniki, ki so prej z zidom 0,5 m od ceste segali 1 m za zid, se zdaj končajo 0,1 m pred njim (`LK.zidOsm`, samo Bathurst). Garaže in asfaltna ploščad ob uvozu v bokse stojijo v ravni vrsti ob pasu za bokse in se začnejo tam, kjer se zid približa; pred tem je trava in pesek po OSM.
+
+Slike (kamera za avtom, levo prej, desno zdaj): [vzpon, 450 m](../slike/dodelava/bathurst-zidovi-450.webp) · [vrh, 2300 m](../slike/dodelava/bathurst-zidovi-2300.webp) · [pesek na vrhu, 2920 m](../slike/dodelava/bathurst-zidovi-2920.webp) · [pred šikano, 5200 m](../slike/dodelava/bathurst-zidovi-5200.webp) · [šikana, 5330 m](../slike/dodelava/bathurst-zidovi-5330.webp) · [pred zadnjim zavojem, 5780 m](../slike/dodelava/bathurst-zidovi-5780.webp) · [robniki, 3400 m](../slike/dodelava/bathurst-robniki-3400.webp) · [uvoz v bokse, 5962 m](../slike/dodelava/bathurst-boksi-5962.webp) · [garaže, 5979 m](../slike/dodelava/bathurst-boksi-5979.webp).
 
 ## Odprte odločitve
 
