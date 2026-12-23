@@ -303,7 +303,7 @@
     /* ---- buildings (OpenStreetMap footprints near the track) and the T13 grandstand ---- */
     // (the buildings from NR_BLD0 on, added later, draw from a stream of their own: the forest and the older buildings stay as they were)
     // (and they keep the trees off after the forest's draws, nrLate in plant() below, not through excl: an excluded spot would shift the shared stream)
-    let nBld = 0, bN = 0; const crB0 = excl.length, R0 = R, RN = rng(9450), NR_BLD0 = 136, nrLate = [];
+    let nBld = 0, bN = 0; const crB0 = excl.length, R0 = R, RN = rng(9450), NR_BLD0 = 136, nrLate = [], nrLateB = [];
     for (const [bx, bz, L, W, ang, H, k] of def.bld || []) {
       const late = bN++ >= NR_BLD0, R = late ? RN : R0;
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[L / 2, W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [-L / 2, -W / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
@@ -338,7 +338,7 @@
           if (rc) gable(g, bx, y0 + hh, bz, L + 0.6, W + 0.6, Math.min(4.2, W * 0.42), ang, rc, [0.8, 0.78, 0.74]);
           else box(g, bx, y0 + hh, bz, L, 0.5, W, ang, [0.5, 0.5, 0.52]);
         }
-        if (late) nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
+        if (late) { nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); nrLateB.push([bx, bz, L, W, ca, sa]); } else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
       }
     }
 
@@ -409,7 +409,8 @@
       }
       if (wgt >= 2) for (let k = 0; k < wgt * 5; k++) {   // camping in the woods behind the crowd (the 24 h race tradition)
         const s = sm + (R() - 0.5) * half * 2, [x, z, i] = onSide(s, side, 9 + R() * 22); if (nrSlope(x, z) > 0.45) continue;
-        if (R() < 0.55) tent(x, z, T.hd[i] + (R() - 0.5) * 0.6, tcols[Math.floor(R() * tcols.length)]); else carPk(x, z, T.hd[i] + (R() - 0.5) * 0.8, vary(fans[Math.floor(R() * fans.length)], R, 0.2));
+        if (R() < 0.55) tent(x, z, T.hd[i] + (R() - 0.5) * 0.6, tcols[Math.floor(R() * tcols.length)]); else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2);   // (the same draws whether it is parked or not)
+          if (!nrLateB.some(([bx, bz, L, W, ca, sa]) => Math.abs((x - bx) * ca + (z - bz) * sa) < L / 2 + 3.2 && Math.abs((z - bz) * ca - (x - bx) * sa) < W / 2 + 3.2)) carPk(x, z, rot, col); }   // (not into a building added later: its corner stood in the car, Breidscheid; 3.2 m: the car's half diagonal and room to walk round)
       }
       const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10);
     }
