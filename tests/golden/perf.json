@@ -91,11 +91,11 @@
   "jsMs": 0.94
  },
  "montreal": {
-  "calls": 214,
-  "maxCalls": 290,
-  "kverts": 477,
-  "maxKverts": 590,
-  "jsMs": 1.34
+  "calls": 213,
+  "maxCalls": 288,
+  "kverts": 479,
+  "maxKverts": 585,
+  "jsMs": 2.07
  },
  "livorno": {
   "calls": 152,
