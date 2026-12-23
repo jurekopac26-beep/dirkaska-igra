@@ -214,6 +214,17 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const X = W.World.ext, rb = X.rbring, jets = [0, 1, 2].map(() => ({ castShadow: true })); let w;
   X.rbring = () => ({ air: { jets } }); try { w = X.zandvoort(); } finally { X.rbring = rb; }
   check('the three jets before the start cast no shadow', w.air.jets === jets && jets.every(j => j.castShadow === false));
+  // 6d. three of the builder's marshals' huts moved clear of the barriers (LK.postMv; until 23. 12. 2026 at 3080 m the hut touched the barrier where it bends back,
+  // at 3440 m it stood in the pond), the finish gantry's right leg on the pit wall (LK.gantryPit); both switches this track's only
+  const mv = LK.postMv || {}, seg = []; let gap = 1e9;
+  for (const B of [T.br, T.bl]) { const sd = B === T.br ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * B[i], T.pz[i] + T.nz[i] * sd * B[i]]; for (let i = 0; i < T.N; i++) seg.push([...P(i), ...P((i + 1) % T.N)]); }
+  for (const [d, side] of [[2720, 1], [3080, 1], [3440, -1]]) { const m = mv[d] || [0, 2.4], i = T.idx(T.startS + d + m[0]), o = (side > 0 ? T.br : T.bl)[i] + m[1];
+    for (const [a, b] of [[-1.2, -1.1], [1.2, -1.1], [1.2, 1.1], [-1.2, 1.1], [1.8, 0], [-2.4, -0.2]]) {   // (the hut's corners, its flag, its light panel)
+      const x = T.px[i] + T.tx[i] * a + T.nx[i] * side * (o + b), z = T.pz[i] + T.tz[i] * a + T.nz[i] * side * (o + b), q = near(x, z); let c = 1e9;
+      for (const [ax, az, bx, bz] of seg) { const ux = bx - ax, uz = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); c = Math.min(c, Math.hypot(x - ax - ux * f, z - az - uz * f)); }
+      gap = Math.min(gap, Math.abs(q.lat) > (q.lat > 0 ? T.br : T.bl)[q.i] ? c : -c); } }
+  const only = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && /\b(postMv: \{ \d|gantryPit: true)/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
+  check('three marshals\' huts (2720, 3080, 3412 m) at least 2 m behind every barrier; the gantry\'s leg on the pit wall; the switches Zandvoort\'s only', gap >= 2 && LK.gantryPit === true && only === 'world-zandvoort.js', `${gap.toFixed(2)} m, ${only}`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
