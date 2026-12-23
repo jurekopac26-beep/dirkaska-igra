@@ -735,9 +735,26 @@
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     // (the roadside ground is decided as before the square and the long buildings were drawn, with the same random numbers, so that no tuft moves
-    // elsewhere; what would land on the paving or in a building is drawn aside)
+    // elsewhere; what would land on the paving, in a long building or on the bridge's way is not shown: the first group's tufts
+    // (js/world-realizem-bt4.js) are drawn aside through scen.get, the later groups' own 'rob' meshes (js/world-chase-bt22.js, -bt43.js, -bt74.js,
+    // built past scen) have those triangles taken out after they are built; the counts in the stats stay those of the decision)
+    const naTlaku = (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) || samoNov(x, z);
     const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && e.vz !== 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
-    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) || samoNov(x, z) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    const nRob0 = root.children.length;
+    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => naTlaku(x, z) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    if (rob) {
+      const L = []; let nT = 0;
+      for (let c = nRob0; c < root.children.length; c++) root.children[c].traverse(m => { if (m.isMesh && m.name === 'rob' && m.geometry && !m.geometry.index) L.push(m); });
+      for (const m of L) {
+        const g = m.geometry, P = g.attributes.position.array, nV = P.length / 3, keep = [];
+        for (let v = 0; v + 2 < nV; v += 3) { if (naTlaku((P[v * 3] + P[v * 3 + 3] + P[v * 3 + 6]) / 3, (P[v * 3 + 2] + P[v * 3 + 5] + P[v * 3 + 8]) / 3)) nT++; else keep.push(v); }
+        if (keep.length * 3 === nV) continue;
+        if (!keep.length) { m.parent.remove(m); g.dispose(); continue; }
+        for (const k of Object.keys(g.attributes)) { const A = g.attributes[k], n = A.itemSize, B = new Float32Array(keep.length * 3 * n); keep.forEach((v, q) => B.set(A.array.subarray(v * n, (v + 3) * n), q * 3 * n)); g.setAttribute(k, new THREE.Float32BufferAttribute(B, n)); }
+        g.computeBoundingSphere();
+      }
+      rob.tlak = nT;   // (triangles of the later groups' roadside ground not shown: on the paving, in a long building, on the bridge's way)
+    }
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF };   // (read by the tests)
