@@ -225,6 +225,15 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
+def prod():   # the gravel beds in the run-offs (OSM natural=shingle by the route): [x, z, ...] in our frame, 0.5 m; for the look only (js/world-sakhir.js: skProd)
+    out = []
+    for way, kind, closed, pts in J.get('prod', []):
+        q = np.array(mv(pts)).reshape(-1, 2)
+        if not closed or len(q) < 4: continue
+        if np.hypot(*(q[0] - q[-1])) < 0.5: q = q[:-1]
+        out.append([round(v * 2) / 2 for v in q.ravel()])
+    return out
+
 def lakes():   # the ponds in the infield (OSM natural=water: inside Turns 9-11, by Turn 12 and inside Turns 2-4): ['', x, z, ...] in our frame, 0.5 m
     out = []
     for kind, name, closed, pts in J['lakes']:
@@ -325,7 +334,7 @@ def scenery():
             ax, az, bx, bz = q[k:k + 4]; n = max(1, round(math.hypot(bx - ax, bz - az) / 8))
             for i in range(n + (1 if k + 4 >= len(q) else 0)): tr += [ax + (bx - ax) * i / n, az + (bz - az) * i / n]
     trees = [round(v * 2) / 2 for v in mv(tr)]
-    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lamp=lamp, lakes=lakes(), trees=trees)
+    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lamp=lamp, lakes=lakes(), prod=prod(), trees=trees)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the desert's low ridges and the hill
 # in the south, the towns to the north) ----
@@ -390,7 +399,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // [x, z, radius, height]: OSM), the service roads round the circuit (svc: [points, x, z, ...]: OSM), the circuit's other layouts by the
   // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street
   // lamps along the service roads (lamp: the same: OSM), the ponds in
-  // the infield (lakes: [name, x, z, ...]: OSM); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
+  // the infield (lakes: [name, x, z, ...]: OSM), the gravel bed in the run-off on the outside of Turn 4 (prod: [[x, z, ...]]: OSM natural=shingle,
+  // way 881756724; drawn only, the run-off drives as asphalt as before: js/world-sakhir.js skProd); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and

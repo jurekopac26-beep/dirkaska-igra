@@ -9,7 +9,7 @@
    tiers, a seated crowd, white tent roofs, their names: place names), the building behind the pit garages (def.sk.pitb), the round tower
    by Turn 1 (def.sk.tower: generic, no likeness), the floodlight masts round the circuit (def.sk.mast), the service roads and the asphalt of
    the circuit's other layouts and its drag strip (def.sk.svc, def.sk.alt: OpenStreetMap) as plain asphalt on the ground, the ponds in the
-   infield (def.sk.lakes), the buildings by the circuit (def.sk.bld), the flat horizon of the desert (def.far: Riverside's rsFar), the
+   infield (def.sk.lakes), the gravel bed in the run-off of Turn 4 (def.sk.prod: skProd, for the look only), the buildings by the circuit (def.sk.bld), the flat horizon of the desert (def.far: Riverside's rsFar), the
    flag of Bahrain (World.flagMesh: look.serr), red turn numbers. Only place names on its boards (no names of the circuit, its stands, its
    tower, its people, races or sponsors).
    ========================================================================= */
@@ -432,14 +432,45 @@
       }
     }
   }
+  // the gravel bed in a run-off (def.sk.prod: [[x, z, ...]], OSM natural=shingle; the user's choice sakhir-prod B, 23. 12. 2026): the part of
+  // its outline between the green band past the kerb and 0.7 m before the barrier, as a sheet of grey pebbles just over the run-off's
+  // asphalt, its ends running out to a point. For the look only: the track's model is as it was (Core: the run-off drives as asphalt)
+  function skProd({ root, out }, st) {
+    const T = API.T, N = T.N, gb = new GB(true), col = [1.02, 0.98, 0.9], edge = [0.86, 0.82, 0.74], uv = (p) => [p[0] / 2.5, -p[2] / 2.5];
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    for (const { p, b } of skPolys((T.def.sk || {}).prod, 0)) for (const side of [-1, 1]) {
+      const bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL, row = new Array(N).fill(null);
+      for (let i = 0; i < N; i++) {
+        if (!flag[i] || T.px[i] < b[0] - 80 || T.px[i] > b[1] + 80 || T.pz[i] < b[2] - 80 || T.pz[i] > b[3] + 80) continue;
+        const inn = T.w + T.curbW + 2.6, outr = bar[i] - 0.7, ins = (o) => inPoly(p, T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o); let o0 = -1, o1 = -1;
+        for (let o = inn; o <= outr + 1e-6; o += 0.5) if (ins(o)) { if (o0 < 0) o0 = o; o1 = o; }
+        if (o0 < 0) continue;
+        if (o0 > inn) { let lo = o0 - 0.5, hi = o0; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (ins(m)) hi = m; else lo = m; } o0 = hi; }
+        if (o1 < outr - 0.5) { let lo = o1, hi = o1 + 0.5; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (ins(m)) lo = m; else hi = m; } o1 = lo; } else o1 = outr;
+        if (o1 - o0 > 0.3) row[i] = [o0, o1];
+      }
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N, a = row[i], c = row[j]; if (!a && !c) continue;
+        const A = a || [(c[0] + c[1]) / 2, (c[0] + c[1]) / 2], C = c || [(a[0] + a[1]) / 2, (a[0] + a[1]) / 2];   // (an end: to a point)
+        const P0 = Pt(i, side * A[0], 0.04), P1 = Pt(i, side * A[1], 0.04), P2 = Pt(j, side * C[1], 0.04), P3 = Pt(j, side * C[0], 0.04);
+        const m0 = Math.min(0.9, (A[1] - A[0]) / 3), m1 = Math.min(0.9, (C[1] - C[0]) / 3), Q0 = Pt(i, side * (A[0] + m0), 0.04), Q3 = Pt(j, side * (C[0] + m1), 0.04);   // (the edge by the asphalt a little darker: dust and rubber)
+        gb.quadUp(P0, Q0, Q3, P3, [edge, col, col, edge], [uv(P0), uv(Q0), uv(Q3), uv(P3)]);
+        gb.quadUp(Q0, P1, P2, Q3, [col, col, col, col], [uv(Q0), uv(P1), uv(P2), uv(Q3)]); st.prod += 2;
+      }
+    }
+    if (gb.empty) return;
+    const t = API.rbGravelTex(); out.ownTex.push(t);
+    const m = new THREE.Mesh(gb.geometry(), new THREE.MeshLambertMaterial({ map: t, vertexColors: true })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir prod'; root.add(m);
+  }
   function skExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, prod: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
     SK_CROWD.length = 0;
     // the camels only in the open desert past the circuit's own ground (land cover 2) and off every strip of asphalt: none in the infield, the paddock or the car parks
     { const W = []; for (const [S, hw] of [[sk.svc || [], 2.5], [sk.alt || [], 9]]) for (let k = 0; k < S.length;) { const n = Math.abs(S[k]), p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); W.push({ p, HW: hw }); k += 1 + n * 2; }
       out.lifeAvoid = (x, z, r) => { for (let q = 0; q < 8; q++) if (API.nrLC(x + Math.cos(q * TAU / 8) * r, z + Math.sin(q * TAU / 8) * r) !== 2) return true; return API.nrLC(x, z) !== 2 || skDrugi(W, null, x, z) < r + 3; }; }
     skWays(o, [[sk.svc || [], [2.5, 2.5], 4, SK_SVC], [sk.alt || [], [6.5, 9], 1.5, [0.8, 0.8, 0.82]]], tex, st);
     skWater(o, st);
+    skProd(o, st);
     skStands(o, st, SK_CROWD);
     if (sk.pitb) {   // the building behind the pit garages: white, the upper floors glazed towards the pits, a flat roof
       const [x, z, L, W, deg, h] = sk.pitb, a = deg * Math.PI / 180; let y = 1e9;

@@ -113,6 +113,11 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
     nr >= 10 && !short && inb / np <= 0.15 && na >= 5 && drag >= 1, `${nr} roads, ${np} points, ${inb} inside the barriers; ${na} ways of the other layouts, ${drag} of the drag strip`);
   check('scenery: 100 or more floodlight masts, 200 or more palms, 3 ponds (OSM)', sk.mast.length / 2 >= 100 && sk.trees.length / 2 >= 200 && sk.lakes.length === 3,
     `${sk.mast.length / 2} masts, ${sk.trees.length / 2} palms, ${sk.lakes.length} ponds`);
+  {   // the gravel bed on the outside of Turn 4 (OSM natural=shingle; sakhir-prod B): part of its outline inside the left barrier at 1380-1440 m, drawn only: the run-off there drives as before (4, as asphalt)
+    const P = sk.prod || [], p = P[0] || [], pts = []; for (let k = 0; k + 1 < p.length; k += 2) pts.push(near(p[k], p[k + 1]));
+    const inside = pts.filter(q => q.lat < 0 && q.d > 1370 && q.d < 1445 && -q.lat < T.bl[q.i]).length, i = T.idx(T.startS + 1415), off = -(T.bl[i] - 4), sf = T.surface(T.query(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, i, {}));
+    check('scenery: one gravel bed (OSM), some of its outline inside the left barrier at Turn 4; the run-off there still drives as asphalt', P.length === 1 && pts.length >= 10 && inside >= 5 && sf === 4, `${P.length} bed, ${pts.length} points, ${inside} inside the barrier; surface ${sf}`);
+  }
   let lOut = 0; for (let k = 0; k < sk.lamp.length; k += 2) if (past(sk.lamp[k], sk.lamp[k + 1]) >= 1.5) lOut++;
   check('scenery: 250 or more street lamps (OSM) by the service roads, nine in ten of them past the barriers', sk.lamp.length / 2 >= 250 && lOut >= 0.9 * sk.lamp.length / 2, `${sk.lamp.length / 2} lamps, ${lOut} past the barriers`);
   // the concrete along the track (wallS of the look in js/world-sakhir.js, read from the source: the world needs a browser)
