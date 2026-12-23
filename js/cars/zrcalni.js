@@ -373,9 +373,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                 }
                 pan(ax - 0.1, yp, ax + 0.1, yp, sd * 0.37, sd * 0.53, STL);
                 if (ax < 0) disc([ax, 0.65, sd * 0.8], 0.25, IRON, hi ? 8 : 6, 'z', -sd);
-                else { const n = hi ? 8 : 6, P = (i) => { const t = 2 * Math.PI * (i + 0.5) / n; return [ax + Math.cos(t) * 0.25, 0.65 + Math.sin(t) * 0.25, sd * 0.8]; };   // (the front ones: a cone from the beam's end, which stops short of the turned wheel's rim)
-                  for (let i = 0; i < n; i++) fc([[ax, 0.64, sd * 0.715], P(i), P(i + 1)], IRON, [0, 0, -sd]); }
-                half([ax - 0.33, 0.72, sd * 0.64], [ax - 0.14, 0.72, sd * 0.64], 0.075, ALU, hi ? 3 : 2, true);
+                else { const n = hi ? 8 : 6, P = (i) => { const t = 2 * Math.PI * (i + 0.5) / n; return [ax + Math.cos(t) * 0.2, 0.65 + Math.sin(t) * 0.2, sd * 0.665]; };   // (the front ones: smaller, a cone round the beam's end, clear of the wheel at full lock)
+                  for (let i = 0; i < n; i++) fc([[ax, 0.64, sd * 0.6], P(i), P(i + 1)], IRON, [0, 0, -sd]); }
+                const c = ax < 0 ? [-0.33, -0.14, 0.72, 0.64] : [0.04, 0.215, 0.74, 0.57];   // (the brake chamber: x from, to, y, z; the front one ahead of the axle, further in: clear of the turned wheel)
+                half([ax + c[0], c[2], sd * c[3]], [ax + c[1], c[2], sd * c[3]], 0.075, ALU, hi ? 3 : 2, true);
               }
               // the arms that hold the axles (their outer ends in the rails), the tanks' straps, the air tanks between the rails behind the fuel tanks
               if (hi) K.bar([K.fx - 0.04, 0.6, sd * 0.32], [1.46, 0.95, sd * 0.41], 0.03, IRON, { n: 3 });
