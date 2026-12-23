@@ -95,7 +95,11 @@
   // its coins, the cars bought and their four upgrade levels are the game's, bought here or there (what is bought in the garage the career
   // has and the other way round); what only the garage knows of each car (its parts, colour, wear) is kept in the career too (career.garage).
   // The mockup's three (a new player, the full game, a veteran) keep their own test money and cars in apex-garage, apart from the game.
-  const KEY = 'apex-garage', CKEY = 'tdgp-career', CAR0 = Core.CAREER.car0;
+  const KEY = 'apex-garage', CAR0 = Core.CAREER.car0;
+  // (in the game's page the career open there, the real one or the TEST one (js/game.js careerKey), asked at every reading of the profile:
+  // what was read from one is never written into the other)
+  let CKEY = 'tdgp-career';
+  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); } catch (_) { } return 'tdgp-career'; };
   const carNew = (id, own) => ({ own: !!own, parts: {}, have: {}, color: color0(id), stripe: true, sc: -1, num: 0, cond: { clean: 1, body: 1, engine: 1 } });
   // (the parts a car has bought, each element's options 1 .. 16 (have): a part taken off stays that car's, fitted again free (the user's
   // choice 2. 11. 2026, NAMESTI); every part on the car is among them)
@@ -184,6 +188,7 @@
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
   function fromCareer() {
+    CKEY = ckeyNow();
     const c = careerRead(), g = c.garage && typeof c.garage === 'object' ? c.garage : {}, gc = g.cars && typeof g.cars === 'object' ? g.cars : {};
     const d = { v: 2, mode: 'game', money: Number.isFinite(c.money) ? Math.max(0, Math.floor(c.money)) : 0, car: CAR0, cars: {}, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
     const has = new Set((Array.isArray(c.cars) ? c.cars : []).map(heirId)); has.add(CAR0);

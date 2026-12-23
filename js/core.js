@@ -7646,6 +7646,10 @@ const Core = (function () {
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
     [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
   ];
+  // CIRCUIT's cups (Race opts.aiLevel, 0..3 continuous, js/kariera.js krogAI): between the rows above, and over težka a fourth row only a
+  // World cup reaches (its rivals a level over the chosen difficulty); without aiLevel the race takes DIFF as ever
+  const DIFF_X = [1.05, 1.13, 0.005, 260, 0.06, 30];
+  const diffAt = (x) => { const R = DIFF.concat([DIFF_X]), l = clamp(+x || 0, 0, 3), i = Math.min(2, Math.floor(l)), f = l - i; return f ? R[i].map((v, j) => v + (R[i + 1][j] - v) * f) : R[i]; };
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
   // in the first metres: for win + winK x sev s after the press their grip is down by up to depth x sev (sev 0 at r0 or quicker, 1 at
@@ -8021,7 +8025,7 @@ const Core = (function () {
       const R = rng(opts.seed || 7);
       Object.defineProperty(this, 'rnd', { value: opts.repro ? rng(((opts.seed || 7) * 48271 + 29) >>> 0) : MR, enumerable: false });   // (the race's own random numbers: rand)
       // AI roster
-      const diff = DIFF[clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 2)]; this.diff = diff;   // (the fourth level, super težka, is the police's: a race takes it as težka)
+      const diff = Number.isFinite(opts.aiLevel) ? diffAt(opts.aiLevel) : DIFF[clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 2)]; this.diff = diff;   // (the fourth level, super težka, is the police's: a race takes it as težka)
       if (oneMake) this.oneMake = oneMake;
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
@@ -8110,7 +8114,8 @@ const Core = (function () {
       // once it has done a lap on it; before: the usual burn at the start, the last tank's after a stop); c.fuelK: how many laps before the
       // last one it could make a rival comes in when that costs it no extra stop (0 to 1.5: the stops spread over the laps)
       if (opts.fuel && track.def.pit && !track.open && !this.timeTrial) {
-        this.fuelRate = 1 / (1.3 * track.len * (track.def.laps || 3) / 38);
+        this.fuelLaps = opts.fuelTank > 0 ? opts.fuelTank * this.laps : 1.3 * (track.def.laps || 3);   // (opts.fuelTank: the tank as a share of this race, career: 0.6, one stop a race)
+        this.fuelRate = opts.fuelTank > 0 ? 1 / (this.fuelLaps * track.len / 38) : 1 / (1.3 * track.len * (track.def.laps || 3) / 38); this.fuelDnf = !!opts.fuelDnf;
         this.cars.forEach((c, i) => { c.fuel = 1; c.tankKg = fuelTank(c.m); c.fuelKg = c.tankKg; c.fuelD = 0; c.fuelPm = this.fuelRate / 38; c.fuelK = (i % 4) * 0.5; });
       }
       // strategies (opts.strat, the game's long and endurance races: STRAT): with tyres and compounds on a circuit with pits, two laps or more
@@ -8227,7 +8232,7 @@ const Core = (function () {
       const T = this.track, L = T.len, N = this.laps, W = this.wst, seed = this.opts.seed || 7;
       W.wk = this.fuelRate ? 1 : Math.max(1, 1 / (STRAT.m * N * L * STRAT.rate));   // (with fuel as ever: the tank needs the stops)
       const life = {}; for (const k in TYRE_CMP) life[k] = 1 / (W.wk * STRAT.rate * TYRE_CMP[k].wr * L);
-      const fuelN = this.fuelRate ? Math.max(1, Math.floor(1.17 * (T.def.laps || 3))) : Infinity;   // (with fuel: a tank's laps, 1.3 times the usual race less a tenth)
+      const fuelN = this.fuelRate ? Math.max(1, Math.floor(0.9 * this.fuelLaps)) : Infinity;   // (with fuel: a tank's laps, 1.3 times the usual race less a tenth)
       const G = this.strat = { life, fuelN, load: new Array(N + 1).fill(0) }, AI = this.cars.filter(o => !o.isPlayer && !o.net && o.ty).sort((a, b) => stratHash(seed, a.grid + 99) - stratHash(seed, b.grid + 99));   // (in an order of the seed's: not the slowest last)
       const feas = STRAT_SEQ.map((S, n) => S.filter(seq => n && stratPlan(0, N, n, [seq], life, fuelN, () => 0)));   // (the sequences that fit this race)
       const cap = Math.ceil(AI.length * 4 / 3 / Math.max(1, N - 1)) + 2;   // (the stops a lap with them spread evenly, and two)
@@ -8764,7 +8769,9 @@ const Core = (function () {
         const cdt = SD ? SD[ci] : dt;
         if (c.fuel != null && this.fuelRate) {   // the fuel burnt (a share of the tank a second), the car lighter; empty: the last drops (a crawl, 40 km/h at most)
           if (this.state === 'racing' && !c.finished && !c.inPit && !(c.fl && c.fl.rh)) c.fuel = Math.max(0, c.fuel - this.fuelRate * (0.3 + 0.9 * clamp(c.inThr, 0, 1)) / 0.975 * cdt);
-          c.fuelKg = c.tankKg * c.fuel; if (c.fuel <= 0) c.inThr = c.speed > 11 ? 0 : Math.min(c.inThr, 0.4);
+          c.fuelKg = c.tankKg * c.fuel;
+          if (c.fuel <= 0 && this.fuelDnf) { c.inThr = 0; if (c.speed < 0.5 && !c.inPit && this.state === 'racing' && !c.finished && !dnf(c)) this.retire(c); }   // (career: an empty tank, the car rolls to a stop, out: Odstop, no points)
+          else if (c.fuel <= 0) c.inThr = c.speed > 11 ? 0 : Math.min(c.inThr, 0.4);
           const used = c.dist - c.fuelD; if (used > T.len) c.fuelPm = ((c.fuelF != null ? c.fuelF : 1) - c.fuel) / used;   // (its own burn once it has done a lap on the tank: the first metres, away from the grid flat out or out of the pit lane, take more a metre than a lap; fuelF: what a stop filled it up to, when not to the brim: the player's choice)
         }
         if (c.pitState === 'repair') { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; c.inHand = 0; }   // on the jacks: the mechanics are working (held in place below; no brake, so the gearbox stays in first)

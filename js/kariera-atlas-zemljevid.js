@@ -1,10 +1,10 @@
 /* Career Atlas, the map (docs/kariera-atlas.md, PR #1554; O-27-4): the world of js/kariera-atlas-svet.js (AtlasSvet) seen from above, the
-   18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
+   10 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
-   (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
+   (MenuAtlas.on(id, fn): the truck depot, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
    with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, blizu, PRAGI, PRVENSTVA }. A tap on a place with a diorama: its
-   close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 8 draw calls, ~210 thousand
-   vertices drawn (_R().verts, every instance), ~45 thousand in the geometries (_R().geo, each once); drawn only while something moves */
+   close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 13 draw calls, ~244 thousand
+   vertices drawn (_R().verts, every instance), ~112 thousand in the geometries (_R().geo, each once); drawn only while something moves */
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
@@ -29,25 +29,21 @@
     cal: P('M5 4h2V2h2v2h6V2h2v2h2v17H5zm2 6v9h10v-9z'), truck: P('M2 6h12v9h1V9h4l3 4v4h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H2z'), train: P('M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-2 3l2 3h-2l-2-2H8l-2 2H4l2-3a3 3 0 0 1-2-3V5a3 3 0 0 1 3-3zm-1 4v5h12V6zm2 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
     car: P('M5 11l2-5h10l2 5h2v6h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3v-6zm3-3-1 3h10l-1-3z'), home: P('M12 3l10 8h-3v10H5V11H2zm-2 12v4h4v-4z'), tag: P('M3 3h9l9 9-9 9-9-9zm4 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
   };
-  // the 18 capsules (the plan's picture): w: what it holds (a category of events, a stage, or its own place); c: the icon's colour
+  // the 10 capsules (the plan's picture): w: what it holds (a category of events, a stage, or its own place); c: the icon's colour
   const CAPS = [
     { id: 'openroads', name: 'OPEN ROADS', w: 'kat', i: 'road', c: '#2f9c5a' }, { id: 'circuit', name: 'CIRCUIT', w: 'kat', i: 'flag', c: '#d8343a' },
     { id: 'street', name: 'STREET RACE', w: 'kat', i: 'city', c: '#e07a1c' }, { id: 'rally', name: 'RALLY', w: 'kat', i: 'wheel', c: '#b88a2a' },
-    { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
-    { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
     { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: '★ 0/12' },
-    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
-    { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
-    { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
+    { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0', g: 1 },
-  ];
+  ];   // (17. 12.: AIRFIELD, TROPHIES, TRAIN, GUEST CARS, CLUB, NATIONAL, ELITE, ATLAS CUP off; the stages' races stay in their categories)
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
+  const PIN = { rally: 21, openroads: 62, circuit: 67, raceweek: 138, street: 16, school: 41, garage: 37, police: 44, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
-  const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
-  const DX = { rally: 9, openroads: -90, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
+  const OFS = { openroads: [-25, 23] };   // (v21b: every pin on its own element; OPEN ROADS on the hut's roof)
+  const DX = { rally: 9, openroads: -90, circuit: -74, raceweek: -75, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
   function evsOf(cap) {
@@ -64,22 +60,30 @@
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
     if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
     if (cap.id === 'truck') { const d = o.view.mesta && o.view.mesta.depo; if (d) return '★ ' + (d.zvezdice | 0) + '/' + (d.max | 0); }   // (#1573: the depot's stars, KarieraMesta.depoView)
-    if (cap.id === 'trophies') return 'Grows at ' + (Math.floor((a.zvezdice | 0) / 20) + 1) * 20 + ' ★';
-    if (cap.id === 'guestcars') { const s = stages()[1]; return s && !s.odprta ? 'Opens at ' + prag(s) + ' ★' : 'Open'; }   // (with the CLUB stage)
+    if (cap.id === 'school' && o.view.sola) return '★ ' + (o.view.sola.zvezdice | 0) + '/' + (o.view.sola.max | 0);
     if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
     return cap.sub || '';
   }
   function headHtml() {
-    const v = o.view, a = v.atlas, z = a.zvezdice | 0, nxt = stages().find(s => !s.odprta), cur = stages()[(v.stopnja | 1) - 1];
-    const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : 1;
+    const v = o.view, a = v.atlas, z = a.zvezdice | 0, cur = stages()[(v.stopnja | 1) - 1];
+    // (17. 12.: the next stage only when the map still has its place; CLUB and the rest are off it: then the stars alone, the bar of them all)
+    const nxt = stages().find(s => !s.odprta && CAPS.some(c => c.w === 'st' && c.n === s.n));
+    const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : clamp(a.max ? z / a.max : 0, 0, 1);
     return '<button type="button" class="zem-sq zem-back atl-back" data-close aria-label="Back"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 7 11l7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="atl-title"><b>CAREER</b><small>' + esc(enName(cur).toUpperCase()) + '</small></div>' +
-      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + '</i> <small>· every stage open</small>') + '</span>' +
+      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + (a.max ? '/' + a.max : '') + '</i>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
-  // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS
+  // the NEXT capsule (yellow border): the first open goal, never a locked one: SCHOOL until it opens CIRCUIT (stage 1), then the first open
+  // category with an event not yet won 3 ★ (OPEN ROADS only after SCHOOL's stage 2, SCHOOL itself before that); in the plan OPEN ROADS
   function NEXT() {
-    for (const id of ['openroads', 'circuit', 'street', 'rally']) { const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id; }
+    const S = o.view.sola;
+    if (S && !S.krog) return 'school';
+    for (const id of ['openroads', 'circuit', 'school', 'street', 'rally']) {
+      if (id === 'school') { if (S && !S.cesta) return id; continue; }
+      if (id === 'openroads' && S && !S.cesta) continue;
+      const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id;
+    }
     return 'openroads';   // (no events yet: the plan's NEXT)
   }
   function capHtml(c) {
@@ -88,7 +92,27 @@
     return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
+  // SCHOOL (17. 12.): the driving school's road licence, 12 tasks in 4 stages, in the same list; stage 1 opens CIRCUIT, stage 2 OPEN ROADS
+  const SOLA_ODPRE = { 1: 'opens CIRCUIT', 2: 'opens OPEN ROADS', 3: 'optional · stars', 4: 'optional · stars' };
+  const head = (c, sub) => '<header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(sub) + '</small>' +
+    '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>';
+  function solaHtml(c) {
+    const S = o.view.sola; let rows = '';
+    for (const st of S.stopnje) {
+      rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
+      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc([t.en, t.proga, (t.avto || '').replace(/ /g, '\u00a0')].filter(Boolean).join(' · ')) + (t.done ? '\u00a0✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
+        '<button type="button" class="go gold" data-sola="' + t.i + '">' + (t.done ? 'AGAIN' : 'START') + '</button></li>').join('');
+    }
+    return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
+  }
+  // the difficulty picked once (after SCHOOL's stage 1 and the first race); later only in Nastavitve
+  function diffHtml() {
+    const t = o.view.tezavnost, C = { id: 'school', name: 'DIFFICULTY', i: 'cap', c: '#1e9e8e' };
+    return '<div class="atl-list atl-diff" role="dialog" aria-label="Difficulty">' + head(C, 'once, later in Settings') + '<p>How hard should your rivals drive?</p><ol>' +
+      t.izbire.map(d => '<li><div><b>' + esc(d.en.toUpperCase()) + '</b></div><button type="button" class="go gold" data-diff="' + d.diff + '">PICK</button></li>').join('') + '</ol></div>';
+  }
   function listHtml(c) {
+    if (c.id === 'school' && o.view.sola) return solaHtml(c);
     const ev = evsOf(c);
     const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
       (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
@@ -117,8 +141,8 @@
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
-    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;
-    W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
+    W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false); R.narrow = W < H;
+    const w = window.AtlasSvet.build(T3, scene, { narrow: R.narrow, low: !!(window.__game && window.__game.detailTier === 0) }); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;   // (17. 12., v17b: the portrait screen has its own layout)
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     e.addEventListener('click', onClick);
@@ -130,12 +154,21 @@
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
     R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
-    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight); R.r.setSize(W, H, false); kick(); };
+    R.onSize = () => {
+      if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight);
+      if ((W < H) !== R.narrow) return turn();   // (a turn of the screen: the world again, in the other layout)
+      R.r.setSize(W, H, false); kick();
+    };
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
     requestAnimationFrame(() => { if (el === e) e.classList.add('on'); });
     kick();
+  }
+  function turn() {   // (the map built again after a turn of the screen; an open place's window closes with it)
+    const e = el, r = R, T3 = window.THREE; el = null; R = null;
+    teardown(e, r)();
+    try { build(T3); } catch (err) { if (window.console) console.warn('[atlas]', err); const oo = o; if (el) { teardown(el, R)(); } el = null; R = null; o = null; if (oo && typeof oo.close === 'function') oo.close(); }
   }
   function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0, b.x1); R.cz = clamp(z, b.z0, b.z1); if (R.cx !== x) R.vx = 0; if (R.cz !== z) R.vz = 0; }   // (at the edge the glide stops)
 
@@ -160,17 +193,30 @@
     if (moving) kick();
   }
   function place() {
-    const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
+    const c = R.cam, C = window.AtlasSvet.CAM, narrow = W < H, th = (narrow ? 55 : C.pitch) * Math.PI / 180, sc = H / 1080;   // (v17b: the portrait screen looks down steeper)
     c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
     c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
-    const v = R.v3;
+    const v = R.v3, hd = el ? el.querySelector('.atl-head') : null, hx = hd ? hd.offsetLeft : 0, hy = hd ? hd.offsetTop + hd.offsetHeight : 0;
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
-      const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
-      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
+      const nx = m.el.classList.contains('nx'); let pin = clamp((PIN[m.c.id] || 24) * sc * (narrow ? .55 : 1), 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); if (m.sc !== sc) { const e0 = m.el.querySelector('em'); m.sc = sc; m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } 
+      let dx = -(m.w - m.e2) / 2;   // (v21b: the capsule's middle over its pin)
+      if (hd && !narrow && sy - pin - m.h < hy) dx -= clamp(sx + dx + m.w + 10 * sc - hx, 0, m.w * .4);   // (its name not under the stars and coins top right: a little to the left, its pin where it was)
+      if (narrow) {   // (portrait: the whole capsule on the screen while its pin is, and not under the head: its pin shortens)
+        if (sx >= 0 && sx <= W) dx = Math.max(6 + m.e2 - sx, Math.min(dx, W - 8 - m.w - sx));
+        if (hd && sx + dx + m.w > hx) { const p = Math.max(10 * sc, Math.min(pin, sy - m.h - hy - (nx ? 20 : 3))); if (p !== pin) { pin = p; m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); } }
+        m.box = off ? null : { l: sx + dx - m.e2, r: sx + dx + m.w, y: sy, pin, nx: nx ? 16 : 0 };
+      }
+      m.el.style.setProperty('--dx', dx.toFixed(1) + 'px');
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
+    }
+    if (narrow) {   // (portrait, a small phone: a capsule touching one below it goes up on a longer pin, from the lowest up)
+      const L = R.marks.filter(m => m.box).sort((a, b) => (b.box.y - b.box.pin) - (a.box.y - a.box.pin));
+      L.forEach((m, i) => { const a = m.box; for (let j = i - 1; j >= 0; j--) { const b = L[j].box, up = (a.y - a.pin) - (b.y - b.pin - L[j].h - b.nx) + 2;
+        if (up > 0 && a.l < b.r && b.l < a.r) { a.pin += up; m.el.style.setProperty('--pin', a.pin.toFixed(1) + 'px'); } } });
     }
   }
 
@@ -182,6 +228,10 @@
     if (R && R.over) { R.over.remove(); R.over = null; }
     if (R) R.owner = null;
   }
+  function diffOpen() {
+    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = diffHtml();
+    el.querySelector('.atl-ui').appendChild(d); R.over = d;
+  }
   function tap(c) {
     shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
@@ -189,7 +239,7 @@
   }
   // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
   function openCap(c) {
-    if (!acts[c.id]) return tap(c);
+    if (!acts[c.id]) return tap(c);   // (CIRCUIT and OPEN ROADS before SCHOOL: their sheet, locked, with TO SCHOOL)
     shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
     const ws = el ? el.querySelectorAll('.km-ovoj') : [], w = ws[ws.length - 1];   // (outside the career no window: no close view either)
     return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();
@@ -233,6 +283,9 @@
     if (q('[data-close]')) return close(false);
     if ((b = q('[data-go]'))) return go(b.dataset.go);
     if (q('[data-x]')) return shut();
+    if ((b = q('[data-sola]'))) { const oo = o; if (oo && typeof oo.sola === 'function' && oo.sola(+b.dataset.sola) && el && o === oo) close(true); return; }
+    if (q('[data-solaopen]')) return openCap(CAPS.find(x => x.id === 'school'));
+    if ((b = q('[data-diff]'))) { if (o && typeof o.diff === 'function') o.diff(+b.dataset.diff); o.view.tezavnost = Object.assign({}, o.view.tezavnost, { ponudi: false, izbrana: true }); return shut(); }
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;
@@ -260,7 +313,7 @@
     const T3 = window.THREE, v = opts && opts.view;
     if (!T3 || !window.AtlasSvet || !v || !v.atlas || !opts.root) return false;
     o = opts;
-    try { build(T3); } catch (err) {
+    try { build(T3); if (v.tezavnost && v.tezavnost.ponudi) diffOpen(); } catch (err) {
       if (window.console) console.warn('[atlas]', err);
       const end = teardown(el, R); el = null; R = null; o = null;
       try { end(); } catch (_) { /* (the context already lost) */ }
