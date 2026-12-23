@@ -508,6 +508,30 @@
         r = Math.min(r, 6.5); const a = Math.max(0, i - 4), b = Math.min(N - 1, i + 4), turn = Math.sign(T.tx[a] * T.tz[b] - T.tz[a] * T.tx[b]) || 1, sd = -turn, o = (sd > 0 ? T.br[i] : T.bl[i]) + 3;
         x = T.px[i] + T.nx[i] * sd * o; z = T.pz[i] + T.nz[i] * sd * o; }
       const pad = { x, z, r: Math.max(5, Math.min(r, 22)), b: 12, h: T.hy[i] - 0.25, i, view: !!L.view }; P.pads.push(pad); pulls.push(pad); }
+    // a house the barrier line cuts (the game's road and its verge are wider than the real ones) keeps its place by the road if a small change is
+    // enough: moved up to 3 m straight away from the road and / or up to a quarter less deep on the road's side, the least change that clears the line
+    // by 1.2 m and does not push it into a neighbour; the others are left out (out.hise.brez). They come last, so the other houses stay as they were; not on the frozen tracks
+    // (L0, W0: the footprint once more, for the code that asks for a house's full size)
+    if (!L.hotels && !def.test && !def.pending) {
+      const kljuc = (b) => b.x + '/' + b.z + '/' + b.ang, so = new Set(blds.map(kljuc)), tesne = (def.bld || []).filter(([x, z, l, w, ang]) => l >= 2 && w >= 2 && !so.has(kljuc({ x, z, ang })) && vrDist(x, z) < 430 && !inSea(x, z))
+        .map(([x, z, l, w, ang, h, kind]) => ({ x, z, L: Math.min(l, 34), W: Math.min(w, 20), ang, h, kind }));
+      const POSK = []; for (const f of [1, 0.9, 0.8, 0.75]) for (let m = 0; m <= 3; m += 0.5) POSK.push([m + (1 - f) * 10, f, m]);
+      POSK.sort((a, b) => a[0] - b[0]);
+      const prosto = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang);
+        for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { const n = vrNear(b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2); if (n.i >= 0 && n.dd < 1.2) return false; } return true; };
+      const vdor = (a, b) => {   // how deep two footprints overlap (0: apart)
+        let m = 1e9; const dx = b.x - a.x, dz = b.z - a.z;
+        for (const q of [a.ang, a.ang + Math.PI / 2, b.ang, b.ang + Math.PI / 2]) { const ux = Math.cos(q), uz = Math.sin(q), h = (o) => (Math.abs(ux * Math.cos(o.ang) + uz * Math.sin(o.ang)) * o.L + Math.abs(uz * Math.cos(o.ang) - ux * Math.sin(o.ang)) * o.W) / 2; m = Math.min(m, h(a) + h(b) - Math.abs(dx * ux + dz * uz)); }
+        return Math.max(0, m); };
+      out.hise = { premaknjene: 0, brez: [] };
+      for (const b of tesne) {
+        const n = vrNear(b.x, b.z), i = n.i, sd = n.lat >= 0 ? 1 : -1; let nov = null;
+        if (i >= 0) { const nx = T.nx[i] * sd, nz = T.nz[i] * sd, poL = Math.abs(nx * Math.cos(b.ang) + nz * Math.sin(b.ang)) > 0.7071, sos = blds.filter((o) => Math.hypot(o.x - b.x, o.z - b.z) < 45);
+          for (const [, f, m] of POSK) { const g = (poL ? b.L : b.W) * (1 - f), q = { ...b, x: b.x + nx * (m + g / 2), z: b.z + nz * (m + g / 2) }; if (poL) q.L = b.L * f; else q.W = b.W * f;
+            if (Math.min(q.L, q.W) < 2 || !prosto(q) || inSea(q.x, q.z) || sos.some((o) => vdor(q, o) > vdor(b, o) + 0.3)) continue; nov = q; break; } }
+        if (nov) { nov.L0 = nov.L; nov.W0 = nov.W; blds.push(nov); out.hise.premaknjene++; } else out.hise.brez.push([Math.round(b.x), Math.round(b.z), i < 0 ? -1 : Math.round(i * T.ds), sd]);
+      }
+    }
     const padBeside = (s, r) => { const i = T.idx(s), gd = (sd) => Math.abs(vrFar(T.px[i] + T.nx[i] * sd * r, T.pz[i] + T.nz[i] * sd * r) - T.hy[i]), sd = gd(1) < gd(-1) ? 1 : -1, o = (sd > 0 ? T.br[i] : T.bl[i]) + r + 1;
       return { x: T.px[i] + T.nx[i] * sd * o, z: T.pz[i] + T.nz[i] * sd * o, r, b: 14, h: T.hy[i] - 0.25, sd, i }; };
     const padF = pulls.find(p => Math.abs(p.i * T.ds - sFin) < 160) || padBeside(sFin + 60, 12); if (!padF.sd) { const i = padF.i, sd = (padF.x - T.px[i]) * T.nx[i] + (padF.z - T.pz[i]) * T.nz[i] > 0 ? 1 : -1; padF.sd = sd; }
