@@ -131,6 +131,7 @@
     rhWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
     rhLake(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, rhFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (World.ext.riohondoDan) st.dan = World.ext.riohondoDan(o);   // the race day (js/world-riohondo-dan.js)
     return st;
   }
 
