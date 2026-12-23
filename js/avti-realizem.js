@@ -24,7 +24,7 @@
     goljat:   { cesta: false, zaprto: true, ogl: true },
     gozdar:   { cesta: false, zaprto: true },
     hrosc:    { cesta: true, zaprto: true, ogl: true },
-    jastreb:  { cesta: true, plate: false, zaprto: true, ogl: true },
+    jastreb:  { cesta: true, plate: false, zaprto: true },
     jelen:    { cesta: true, plate: false, zaprto: true },
     jezek:    { cesta: true, plate: false, zaprto: true },
     kamen:    { cesta: true, zaprto: true },
