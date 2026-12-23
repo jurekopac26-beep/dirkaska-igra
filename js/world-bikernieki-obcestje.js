@@ -307,7 +307,9 @@
     }
 
     // the car park: laid on the ground in 4 m cells (whole ones share their corners within a tile; the edge ones cut to the outline,
-    // Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers
+    // Sutherland-Hodgman, and triangulated), each in the tile of its centre; along a barrier they are cut on the line VERGE m behind it, just
+    // past the grass verge (js/world-rbring.js rbVerge: to 3.2 m), an even strip of grass (cells left out whole made teeth, and the two
+    // surfaces, almost level there, cut through each other)
     const area = (P) => { let s = 0; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length; s += P[k] * P[j + 1] - P[j] * P[k + 1]; } return s / 2; };
     const clip = (Q, x0, z0, x1, z1) => {
       let P = Q;
@@ -323,15 +325,29 @@
       }
       return P;
     };
+    const VERGE = 3.3, behind = (x, z) => { const n = nrNear(x, z); return n.i < 0 ? 64 : n.dd; };
+    const offVerge = (P) => {   // (the crossing found by halving, from the same end whichever cell asks: neighbours meet without a gap)
+      const n = P.length / 2, D = [], R = []; let cut = false;
+      for (let k = 0; k < n; k++) { D.push(behind(P[2 * k], P[2 * k + 1]) >= VERGE); if (!D[k]) cut = true; }
+      if (!cut) return P;
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n; if (D[k]) R.push(P[2 * k], P[2 * k + 1]); if (D[k] === D[j]) continue;
+        const i = D[k] ? k : j, o = D[k] ? j : k; let ax = P[2 * i], az = P[2 * i + 1], bx = P[2 * o], bz = P[2 * o + 1];
+        for (let q = 0; q < 10; q++) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (behind(mx, mz) >= VERGE) { ax = mx; az = mz; } else { bx = mx; bz = mz; } }
+        R.push(ax, az);
+      }
+      return R.length < 6 ? null : R;
+    };
     const C = 4, U = 3, vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + 0.08, z]], [tone(PK, x, z)], [[x / U, z / U]]);
     for (const Q of PARK) {
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       const V = new Map(), cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) {
-        const P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
-        let cx = 0, cz = 0; for (let k = 0; k < P.length; k += 2) { cx += P[k]; cz += P[k + 1]; } cx /= P.length / 2; cz /= P.length / 2;
-        if (!past(cx, cz, 1.5)) continue;
+        const P0 = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P0 || Math.abs(area(P0)) < 0.01) continue;
+        let cx = 0, cz = 0; for (let k = 0; k < P0.length; k += 2) { cx += P0[k]; cz += P0[k + 1]; } cx /= P0.length / 2; cz /= P0.length / 2;
+        if (past(cx, cz, 1.5)) { exclPush(cx, cz, 3); st.parkCells++; }   // (what is kept clear of trees and mowing, as before the cut)
+        const P = offVerge(P0); if (!P) continue;
         const rb = rbAt(cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
         else {
@@ -343,7 +359,6 @@
             if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
           }
         }
-        exclPush(cx, cz, 3); st.parkCells++;
       }
     }
 
