@@ -145,6 +145,16 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
 #sola-izid .sola-rows em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #sola-izid .sola-btns { display: flex; gap: 10px; justify-content: center; margin-top: clamp(12px, 2.6vh, 22px); }
 #sola-izid .sola-btns .btn { min-width: 8em; }
+/* a phone held upright: the four numbers two by two (in one row »706,5 / 900« pushed the panel past the screen's right edge) */
+@media (orientation: portrait) and (max-width: 560px) {
+  #sola-izid .sola-grid { flex-wrap: wrap; gap: 6px; }
+  #sola-izid .sola-grid div { flex: 1 1 40%; }
+}
+/* (a low one: the second row of numbers must not push the buttons under the screen's edge) */
+@media (orientation: portrait) and (max-width: 560px) and (max-height: 680px) {
+  #sola-izid .sola-grid div { padding: 4px 6px; }
+  #sola-izid .sola-rows li { padding: 2px 4px; }
+}
 /* a phone on its side: two columns, at the left the title, the numbers and the buttons, at the right the tasks (they scroll by themselves on a
    very low screen): the buttons are on the screen without scrolling */
 @media (orientation: landscape) and (max-height: 500px) {

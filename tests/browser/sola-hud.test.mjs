@@ -123,6 +123,19 @@ try {
   const ph = await page.evaluate(() => { const I = document.getElementById('sola-izid');
     return { b: [...I.querySelectorAll('.btn')].map(e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && (h === e || e.contains(h)); }), over: I.scrollHeight - I.clientHeight }; });
   T.check('the results at 844×390: Ponovi and Nazaj on the screen without scrolling', ph.b.length === 2 && ph.b.every(Boolean) && ph.over <= 0, JSON.stringify(ph));
+
+  // 5c. a phone held upright, with the widest numbers (706,5 / 900, 100 / 100): the panel and all in it inside the screen's width, the buttons too
+  await page.evaluate(() => { const I = document.getElementById('sola-izid'); I.querySelector('.sola-sum').textContent = '706,5 / 900';
+    I.querySelector('.sola-grid b').textContent = '12:34,5 s'; for (const e of I.querySelectorAll('.sola-rows em')) e.textContent = '100 / 100'; });
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(vp); await page.waitForTimeout(300);
+    const w = await page.evaluate(() => { const I = document.getElementById('sola-izid'), P = I.querySelector('.sola-iz').getBoundingClientRect();
+      const out = [...I.querySelectorAll('.sola-iz *')].filter(e => { const r = e.getBoundingClientRect(); return r.left < P.left - .5 || r.right > P.right + .5; }).map(e => e.className || e.tagName);
+      return { left: Math.round(P.left), right: Math.round(P.right), vw: innerWidth, over: I.scrollWidth - I.clientWidth, n: I.querySelectorAll('.sola-grid > div').length, out,
+        btn: [...I.querySelectorAll('.btn')].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }),
+        cut: [...I.querySelectorAll('.sola-grid > div')].some(e => e.scrollWidth > e.clientWidth) }; });
+    T.check('the results at ' + vp.width + '×' + vp.height + ' with 706,5 / 900: nothing past the screen\'s or the panel\'s edge, the buttons on the screen', w.n === 4 && w.btn && w.left >= 0 && w.right <= w.vw && w.over <= 0 && !w.out.length && !w.cut, JSON.stringify(w));
+  }
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // 6. Ponovi: the drive again, the results gone, the HUD back
