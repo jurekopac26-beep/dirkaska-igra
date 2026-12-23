@@ -143,6 +143,28 @@ const fill = (S, k, len) => S.m.set(k, 'x'.repeat(Math.max(0, len - k.length)));
   check('a copy that does not fit: false, the saved game as it was', okBig === false && T.getItem('tdgp-settings') === '{"name":"Bor"}' && T.getItem('tdgp-stats') === '{"races":40}', J([...T.m.entries()].map(([k, v]) => [k, v.length])));
 }
 
+// 8 b. the truck depot's race in a career closed in the middle (career.depo): the lent truck back, the rent before it back once
+{
+  const car = (o) => Object.assign({ v: 1, on: true, money: 700, cars: ['levs'] }, o), go = (o) => { const c = car(o), r = Shramba.depoNajem(c); return [r, c]; };
+  const same = (a, b) => J(a) === J(b), T1 = { id: 'tir' };
+  const [r1, c1] = go({ rent: T1, depo: { avto: 'tir', prej: 'levs', lent: 1, najem: 'kaze' } }), once = J(c1), r1b = Shramba.depoNajem(c1);
+  check('the rent before the depot\'s race back, the money as it was, the car before kept for the game', r1 === true && same(c1.rent, { id: 'kaze' }) && c1.money === 700 && same(c1.depo, { avto: 'tir', prej: 'levs' }), J(c1));
+  check('only once: read again, nothing changes', r1b === false && J(c1) === once);
+  delete c1.rent; Shramba.depoNajem(c1); check('the rent used up since: not back again', c1.rent === undefined);
+  const [, c2] = go({ rent: T1, depo: { avto: 'tir', prej: 'levs', lent: 1 } });
+  check('no rent before it: none after it', !('rent' in c2));
+  const [r3, c3] = go({ rent: T1, depo: { avto: 'tir', prej: 'levs' } });
+  check('the truck not lent (the results\' note, a truck rented in the garage): the rent stays', r3 === false && same(c3.rent, T1));
+  const [, c4] = go({ cars: ['levs', 'kaze'], rent: T1, depo: { avto: 'tir', prej: 'levs', lent: 1, najem: 'kaze' } });
+  check('the rented car bought meanwhile: no rent of it', !('rent' in c4));
+  const [r5, c5] = go({ rent: { id: 'kaze' } });
+  check('an older save without the note: as it was', r5 === false && same(c5, car({ rent: { id: 'kaze' } })));
+  const junk = [null, 0, 7, 'x', true, [], {}, { avto: 5, lent: 1 }, { lent: 1, najem: 'kaze' }].map(d => go({ rent: { id: 'kaze' }, depo: d }));
+  check('a broken note: gone, the rest of the career as it was', junk.every(([r, c]) => r === false && same(c, car({ rent: { id: 'kaze' } }))), J(junk.map(x => x[1])));
+  const [, c6] = go({ rent: T1, depo: { avto: 'tir', prej: 9, lent: 1, najem: { id: 'kaze' } } });
+  check('a broken rent in it: the truck back all the same', !('rent' in c6) && c6.money === 700, J(c6));
+}
+
 // 9. the browser asked to keep the storage: once a visit
 (async () => {
   let calls = 0;

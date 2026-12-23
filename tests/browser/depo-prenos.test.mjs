@@ -3,6 +3,8 @@
 // - the truck depot's race: the lent truck back, the player's own car and the car rented before in the settings and in the saved career; two
 //   races asked in a row: the newer one keeps its truck; with the network back the same race starts in the truck; the truck back once left
 //   or driven to the end, the car rented before not lost with it, given back once and never into a new career
+// - the page closed or loaded again while the depot's track loads, in the race or on its results: the car and the rent from before back at the
+//   next start, once; the garage page and another tab opened meanwhile the same; an older career without the note, or a broken one, opens
 // - Prvič na cesti's first race and a mission: the next race on another track is the player's own, not with their options
 //   node tests/browser/depo-prenos.test.mjs
 import { serve, launch, openGame, checker, driveToResults } from './lib.mjs';
@@ -78,6 +80,44 @@ try {
     await p.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
     await depo(p, x.id); await racing(p, x.track); const [e2, s10] = await drive();
     T.check('a depot race with no rent before it: none after it, the used one not back', !e2.rent && !e2.savedRent && is(s10, own, null), J([e2, s10]));
+
+    // 5 b. the page loaded again in the middle of it (the game closed): the truck back, the rent from before back, once
+    const setRent = async (r) => { await p.evaluate((r) => { const c = JSON.parse(localStorage.getItem('tdgp-career')); if (r) c.rent = { id: r }; else delete c.rent; localStorage.setItem('tdgp-career', JSON.stringify(c)); }, r); await again(); };
+    const kept = (q = p) => q.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); return { depo: 'depo' in c, live: 'depo' in window.__game.career, money: c.money, cars: c.cars.length }; });
+    await setRent(rent); const k0 = await kept(), clean = (k) => !k.depo && !k.live && k.money === k0.money && k.cars === k0.cars;
+    await again(); await p.route(file(y.track), () => { }); await depo(p, y.id); const t1 = await st(p);   // (the track's file never comes)
+    await again(); await back(p, y.track); const t2 = await st(p), k2 = await kept();
+    T.check('loaded again while the track loads: the own car and the rent back', t1.cls === truck && is(t2, own, rent) && clean(k2), J([t1, t2, k2]));
+    await depo(p, x.id); await racing(p, x.track); await again(); const t3 = await st(p), k3 = await kept();
+    T.check('loaded again in the race: the own car and the rent back', is(t3, own, rent) && clean(k3), J([t3, k3]));
+    await again(); T.check('and once more: the same', is(await st(p), own, rent));
+    await p.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); }, rent);
+    await depo(p, x.id); await racing(p, x.track); await again(); const t4 = await st(p);
+    T.check('the rented car chosen before the race: chosen again, still rented', is(t4, rent, rent), J(t4));
+    await p.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
+
+    // 5 c. another tab opened during the race, and the garage's page: the rent there is the one paid, not the truck; the first tab's race on
+    await depo(p, x.id); await racing(p, x.track);
+    const gar = await ctx.newPage(); await gar.goto(srv.base + '/garaza.html'); await gar.waitForFunction(() => window.__garage && window.__garage.S, null, { timeout: 120000 });
+    const gr = await gar.evaluate(() => ({ rent: __garage.S.rent, money: __garage.S.money })); await gar.close();
+    T.check('the garage\'s page during the race: the rent paid before, not the lent truck', gr.rent === rent && gr.money === k0.money, J(gr));
+    const q = await ctx.newPage(); await q.goto(srv.base + '/index.html'); await q.waitForFunction(() => window.__game && window.__game.career && document.getElementById('loading').classList.contains('off'), null, { timeout: 120000 });
+    const t5 = await st(q), k5 = await kept(q); await q.close();
+    T.check('another tab opened during the race: the own car and the rent, the money as it was', is(t5, own, rent) && clean(k5), J([t5, k5]));
+    await act(p, 'to-title'); const t6 = await st(p);
+    T.check('the first tab leaves its race: the same, the rent once', is(t6, own, rent) && clean(await kept()), J(t6));
+
+    // 5 d. closed on the results: the own car chosen (Start would refuse the truck), the rent there; the money won stays
+    await depo(p, x.id); await racing(p, x.track); await driveToResults(p, { max: 600 }); const m1 = await kept(); await again(); const t7 = await st(p), k7 = await kept();
+    T.check('loaded again on the results: the own car and the rent, the money won kept', is(t7, own, rent) && !k7.depo && k7.money === m1.money, J([t7, m1, k7]));
+
+    // 5 e. an older save and broken notes: the career opens, its money and rent as they were
+    for (const d of [undefined, 7, null, 'x', [], { avto: 3, lent: 1 }, { avto: 'ni-ga', prej: {}, lent: 0 }]) {
+      await p.evaluate((d) => { const c = JSON.parse(localStorage.getItem('tdgp-career')); if (d === undefined) delete c.depo; else c.depo = d; localStorage.setItem('tdgp-career', JSON.stringify(c)); }, d);
+      await again(); const s = await st(p), k = await kept();
+      T.check('the note in the career ' + J(d) + ': it opens as it was', is(s, own, rent) && !k.depo && k.money === m1.money, J([s, k]));
+    }
+    await setRent(null);
 
     // 6. a new career begun while the depot's race is on: the old career's rent does not come into it
     await p.evaluate((r) => { window.__game.career.rent = { id: r }; }, rent);
