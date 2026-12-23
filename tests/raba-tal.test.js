@@ -40,6 +40,11 @@ P = cells(data({'o': (out, {}), 'i': (clear, {}), 'm': (box(102, 102, 298, 298),
 check('v jasi ostane raba, narisana prej (travnik)', (P[16:24, 16:24] == 4).all() and (P[11:14, 11:29] == 9).all(), sorted(set(P[16:24, 16:24].ravel().tolist())))
 Q = cells(data({'o': (out, {}), 'i': (clear, {'natural': 'wood'})}, {'1': rel(('o', 'outer'), ('i', 'inner'))}))
 check('jasa z lastno oznako gozda (svoja pot) ostane gozd', (Q[16:24, 16:24] == 9).all())
+isl = box(172, 172, 228, 228)
+for name, order in (('na koncu', ('o', 'i', 's')), ('na začetku', ('s', 'i', 'o'))):
+    I = cells(data({'o': (out, {}), 'i': (clear, {}), 's': (isl, {})}, {'1': rel(*[(w, 'inner' if w == 'i' else 'outer') for w in order])}))
+    check('gozdnat otok v luknji ostane gozd, luknja okoli njega prazna (otok v relaciji %s)' % name,
+        (I[18:22, 18:22] == 9).all() and (I[16, 16:24] == 0).all() and (I[23, 16:24] == 0).all() and (I[16:24, 16] == 0).all() and (I[16:24, 23] == 0).all(), '%d od 16 celic otoka' % (I[18:22, 18:22] == 9).sum())
 S2 = cells(data({'a': (out[:3], {}), 'b': (out[2:], {}), 'c': (clear[:3], {}), 'd': (clear[2:][::-1], {})},
     {'1': rel(('a', 'outer'), ('b', ''), ('c', 'inner'), ('d', 'inner'))}))
 check('kroga iz več poti (tudi obrnjenih) dasta isto', (S2 == A).all(), '%d drugačnih celic' % (S2 != A).sum())
@@ -77,9 +82,18 @@ sys.stdout, keep = open(os.devnull, 'w'), sys.stdout
 try:
     with tempfile.TemporaryDirectory() as raw:
         m.step_osm(raw); J = json.load(open(os.path.join(raw, 't-osm.json'))); first = len(asked); m.step_osm(raw); again = len(asked) - first
+    def gone(url, *a, **k):
+        if '/map?' in url: return tile
+        raise m.urllib.error.HTTPError(url, code, 'x', {}, None)
+    m.http_get = gone; res = {}
+    for code in (410, 404, 500):
+        with tempfile.TemporaryDirectory() as raw:
+            try: m.step_osm(raw); res[code] = json.load(open(os.path.join(raw, 't-osm.json')))['more']
+            except m.urllib.error.HTTPError as e: res[code] = 'HTTP %d' % e.code
 finally: sys.stdout = keep
 check('step_osm prenese manjkajoče poti samo za rabo tal (ne za stavbe, poti in cele kroge)', [u.split('/0.6/')[1] for u in asked if '/map?' not in u] == ['relation/7/full'], asked)
 check('prenesene poti so v »more«, »ways« in »nodes« ostaneta samo iz kosa', '11' in J.get('more', {'ways': {}})['ways'] and sorted(J['ways']) == ['10'] and sorted(J['nodes']) == ['1', '2', '3'])
+check('v OSM izbrisana relacija (410, 404) ne ustavi koraka, druge napake ga', res == {410: {'nodes': {}, 'ways': {}}, 404: {'nodes': {}, 'ways': {}}, 500: 'HTTP 500'}, res)
 check('ponovni zagon ne prenaša znova', again == 0, again)
 `;
 
