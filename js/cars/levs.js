@@ -19,8 +19,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       wiperFront: 'windscreen wiper', wiperRear: 'rear wiper' },
     // the standard car's parts and its own: the head lamps (each almond with its projectors) and the tail lamps parts of their own; the small
-    // roof spoiler and the rear wiper mounted on the tailgate (on: they open with it, go with it), the wipers on the cowl. Where the look
-    // has them, a lost one flies off from there
+    // roof spoiler and the rear wiper mounted on the tailgate (on: they open with it, go with it), each mirror on its door the same way, the
+    // wipers on the cowl. Where the look has them, a lost one flies off from there
     parts: { set: 'car', ht: 1.47, y0: 0.21,
       extra: {
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.4, h: 0.05, lx: -0.71, lz: 0, y: 1.33, on: 'trunk' },
@@ -33,7 +33,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
       over: { bumperF: { lx: 0.925, y: 0.38 }, bumperR: { lx: -0.935, y: 0.44 }, hood: { lx: 0.738, y: 0.85 }, trunk: { lx: -0.868, y: 1.03 },
         fenderL: { lx: 0.53, lz: -0.92, y: 0.7 }, fenderR: { lx: 0.53, lz: 0.92, y: 0.7 }, quarterL: { lx: -0.655, lz: -0.85, y: 0.86 }, quarterR: { lx: -0.655, lz: 0.85, y: 0.86 },
-        doorL: { lx: -0.01, lz: -0.87, y: 0.78 }, doorR: { lx: -0.01, lz: 0.87, y: 0.78 }, mirrorL: { lx: 0.255, lz: -0.98, y: 0.96 }, mirrorR: { lx: 0.255, lz: 0.98, y: 0.96 } } },
+        doorL: { lx: -0.01, lz: -0.87, y: 0.78 }, doorR: { lx: -0.01, lz: 0.87, y: 0.78 }, mirrorL: { lx: 0.255, lz: -0.98, y: 0.96, on: 'doorL' }, mirrorR: { lx: 0.255, lz: 0.98, y: 0.96, on: 'doorR' } } },
     // where the garage's parts go (js/deli.js, look units): the wing over the roof's rear edge in the spoiler's part; the head lamps where the
     // almonds face forward (their front projector's place; the almond curves round the corner, so the lamp's plane leans back 0.55 m a metre
     // and stands on the almond's inner edge, its ring reaching 6 cm back to the shell), the almond round it in the lamp's colours (LAMP_AROUND
@@ -219,7 +219,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (the garage's doors, indicators, stripes, decals, sun strip, calipers and fuel cap: K.deli, mounts.vrata, zmigavci, crte, nalepke,
         // soncni_pas, celjusti, zamasek; none of the last five stock)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.47, 0.88, sd * (pr(-0.47, 'w') + 0.008), 0.15, 0.028, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });
-        K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(0.83, 0.66, sd * (pr(0.83, 'w') + 0.007), 0.055, 0.022, AMBER, { dir: sd < 0 ? '-z' : 'z' }); });
+        K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(0.83, 0.66, sd * (pr(0.83, 'w') + 0.007), 0.055, 0.022, AMBER, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'fenderL' : 'fenderR' }); });
         for (const id of ['crte', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});
 
         // ---- the bumpers' thick black strips: round the nose under the lamps (from the front arches) and round the tail over the bumper
