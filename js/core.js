@@ -9942,8 +9942,8 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the LEV S. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
-     vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
-     field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
+     vehicle not in the table: its def's price). The prize by the finishing place (the winner 21 000, the last of 13 1050; in a bigger
+     field the 13th and later 1050; 1.4x since 23. 12. 2026, the user's choice with the five trucks of #685), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
      (0.7x easy, 1.4x hard); the fastest lap of the race 1250 more, pole in qualifying 2500; the championship: 50 000 for the title,
      25 000 / 15 000 for second / third (x the difficulty); a time trial: a medal (gold 12 500, silver 7500, bronze 3750) or a personal
      best (5000), else 1250 for getting there. Every prize grows with the value of the car it is won in (careerCarK: x the root of its
@@ -9955,16 +9955,16 @@ const Core = (function () {
     car: { pico: 48000, p206: 36000, kaze: 62000, muscle: 68000, strega: 95000, vortex: 78000, truck: 350000, rally: 400000, ev: 160000, formula: 650000, lm: 600000,
       miska: 35000, kolibri: 12000, raketa: 22000, levs: 36000, levk: 40000, lisica: 18000, sokol: 65000, panter: 125000, jelen: 280000, modras: 260000, perun: 500000,
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,
-      mravlja: 7500, kozorog: 140000, strelica: 350000, tornado: 400000, bizon: 500000, tiger: 550000, titan: 500000, kamen: 800000, cisterna: 850000, zrcalni: 1000000, avtovoz: 650000, vetrnica: 700000, hrast: 750000, lastovka: 900000, gasilec: 950000, jezek: 35000, predsednik: 150000,
+      mravlja: 7500, kozorog: 140000, strelica: 350000, tornado: 400000, bizon: 500000, tiger: 550000, titan: 500000, kamen: 800000, cisterna: 850000, zrcalni: 1000000, avtovoz: 520000, vetrnica: 560000, hrast: 600000, lastovka: 720000, gasilec: 760000, jezek: 35000, predsednik: 150000,
       goljat: 300000, superkombi: 450000 },
     upg: [0, 4000, 7000, 12000],
-    place: [15000, 11250, 8750, 7000, 5750, 4750, 4000, 3250, 2750, 2250, 1750, 1250, 750],
+    place: [21000, 15750, 12250, 9800, 8050, 6650, 5600, 4550, 3850, 3150, 2450, 1750, 1050],
     diff: [0.7, 1, 1.4, 1.8], champ: [50000, 25000, 15000], medal: { gold: 12500, silver: 7500, bronze: 3750 }, pb: 5000, finishTT: 1250, fastest: 1250, pole: 2500,
   };
   // a prize's factor for the car it is won in: the root of its price / 50 000, from 1x (a 50 000 car and cheaper) to 5x (1 250 000 and dearer)
   const careerCarK = (id) => clamp(Math.sqrt((CAREER.car[id] || 0) / 50000), 1, 5);
-  // prize money for a race: pos (1 = the winner), n cars (up to 13: the places spread over the table, the last 750; more: the table by the
-  // place, from the 13th on 750), the race distance in m, the difficulty (0..3: super težka pays most, the police run's hardest; a race
+  // prize money for a race: pos (1 = the winner), n cars (up to 13: the places spread over the table, the last 1050; more: the table by the
+  // place, from the 13th on 1050), the race distance in m, the difficulty (0..3: super težka pays most, the police run's hardest; a race
   // itself drives it as težka), the car it is won in (its id: careerCarK; none: 1x); rounded to 50
   function careerPrize(pos, n, dist, diff, car) {
     const k = clamp(dist / 8000, 0.6, 2.5) * (CAREER.diff[diff] || 1) * (car ? careerCarK(car) : 1), P = CAREER.place, i = n > P.length ? pos - 1 : Math.round((pos - 1) * (P.length - 1) / Math.max(1, n - 1));   // (a field of more than 13: by the place itself, the 13th and later the last)
