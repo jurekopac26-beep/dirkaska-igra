@@ -176,8 +176,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bent(2.86, 0.4, 0.06, 0.02, 0.022, 0.3, 0.98, 0.0, CF);      // the main plane, across the whole span
           bent(2.5, 0.2, 0.1, 0.05, 0.016, 0.16, 0.98, 0.06, CF, 2.54, 0.19);
           bent(2.34, 0.17, 0.16, 0.06, 0.014, 0.14, 0.98, 0.1, P, 2.55, 0.14);
-          bent(2.2, 0.15, 0.22, 0.07, 0.012, 0.12, 0.98, 0.13, S, 2.57, 0.12);     // the top flap, in the second colour
-          for (const sd of [-1, 1]) K.endplate([[2.88, 0.04], [2.14, 0.04], [2.23, 0.18], [2.27, 0.37], [2.4, 0.35], [2.75, 0.16]], sd * 0.99, 0.012, CF);
+          bent(2.2, 0.15, 0.22, 0.07, 0.012, 0.12, 0.98, 0.09, S, 2.6, 0.11);     // the top flap, in the second colour
+          for (const sd of [-1, 1]) K.endplate([[2.88, 0.04], [2.14, 0.04], [2.26, 0.18], [2.3, 0.41], [2.47, 0.4], [2.76, 0.17]], sd * 0.99, 0.012, CF);
           K.number(2.05, 0.445, 0, 0.11, { dir: 'y', bg: WH });
         }, { hinge: [[1.5, 0.3, -0.2], [1.5, 0.3, 0.2]] });
         // ---- the side pods: a narrow, high intake, the deep undercut under it, the top falling steeply to the floor (the downwash ramp) ----
