@@ -363,7 +363,8 @@
       const y = T.hy[i], se = e + swA(i, side), gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (inEsc(T.px[i] + T.nx[i] * side * (bar - 1), T.pz[i] + T.nz[i] * side * (bar - 1))) return [[se, -0.02], lift(bar - 0.7, -0.12), lift(bar + 0.45, -0.2), lift(bar + 1.15, -0.28), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (an escape area runs out across the verge: no ditch)
       if (gAt(bar + 0.45) < -2.6) return [[se, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      return [[se, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const g1 = gAt(bar + 0.45), g2 = gAt(bar + 1.15), fall = sstep(0.25, 0.75, -0.3 - g2);   // (0: level ground, a ditch; 1: the ground falls away past the barrier, so the verge runs down onto it: a ditch's outer lip stood in the air there, up to 2.3 m over the slope)
+      return [[se, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, lerp(Math.min(-0.42, g1 - 0.25), g1 + 0.04, fall)], [bar + 1.15, lerp(Math.max(-0.3, g2 + 0.05), g2 + 0.05, fall)], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the areas' gravel: laid on the verge and the ground (cut along the terrain's own triangles, halved), under the asphalt's edge; into the road's
     // chunks (no draw call of its own). areaY: the height of what lies there
@@ -830,13 +831,15 @@
        a few tufts right behind the barrier ---- */
     {
       const RV = rng(2971), rockC = [[0.64, 0.6, 0.55], [0.63, 0.53, 0.46], [0.68, 0.62, 0.53], [0.5, 0.48, 0.47], [0.6, 0.58, 0.56]];
+      const walls = ((window.ZIVICE || {})[def.id] || []).map(r => r[2]);   // (the walls beside the road, js/data/zivice.js: no boulder comes out through one)
+      const inWall = (x, z, r) => walls.some(w => { for (let k = 0; k + 3 < w.length; k += 2) { const dx = w[k + 2] - w[k], dz = w[k + 3] - w[k + 1], u = Math.max(0, Math.min(1, ((x - w[k]) * dx + (z - w[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - w[k] - u * dx, z - w[k + 1] - u * dz) < r) return true; } return false; });
       const lowAt = (x, z, r) => { let y = caGround(x, z); for (let k = 0; k < 8; k++) for (const q of [0.55, 1.05]) y = Math.min(y, caGround(x + Math.cos(k * PI / 4) * r * q, z + Math.sin(k * PI / 4) * r * q)); return y; };   // (the lowest ground under a rock of that radius)
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // at the foot of the cuts and out on the scree
         const i = T.idx(s); if (galAt[i] || RV() > 0.36) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 40, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.3; if (API.vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || API.vrWater(x, z).e > -3) continue;
         const y = lowAt(x, z, sz), sl = caSlope(x, z); if (sl < 0.3 && API.vrLC(x, z) !== 0) continue;
         const g = scen.get(x, z), col = vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12);
-        rock(g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
+        rock(inWall(x, z, sz * 1.3 + 0.3) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
       }
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.4) continue;

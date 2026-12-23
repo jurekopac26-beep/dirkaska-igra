@@ -47,7 +47,12 @@ Odprta vprašanja (pregled 23. 12. 2026):
 - Ali železniški most čez cesto pri ~9,8 km še stoji: v OpenStreetMap je (`bridge=yes`), stanja vir ne pove, zato ga v igri ni.
 - Prava višina stebrov žičnic: vira ni, v igri je tolikšna, da gredo sedeži nad portali.
 - Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
-- 35 stavb je iz Google Open Buildings in 49 iz Microsoft ML Buildings: navedba v »Zaslugah« še ni urejena.
+- Ali naj 35 stavb z obrisi iz Google Open Buildings (CC BY 4.0) ostane: `docs/realizem.md` take stavbe izloča, na tej progi so od prej; pet jih je do 60 m od ceste (~160 m dve, pri cilju tri). Navedba virov vseh stavb je od 23. 12. 2026 v »Zaslugah«. Stavba pri (63,6; 206,7), 5,3 × 4,7 m, se ne ujema z nobenim virom. (Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.)
+- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni, zato opornega zidu v igri ni.
+- Pešpoti ob cesti iz OpenStreetMap (dve do 60 m od ceste) v igri namenoma nista narisani: ali ju dodamo.
+
+![Vprašanji: stavba pri 10,7 km in zid pri 600 m](../slike/dodelava/caracoles-vprasanja.webp)
+
 - Temne navpične stene in zobci na strmih brežinah (~1800, 2400–2600, 4200, 8600, 9200 m) so del naloge o pobočjih (#2102).
 - Veja `dodelava/caracoles-dan-dirke` (85a7a659) v tej ni vsebovana; je starejša in bi razveljavila poznejše delo, zato ni spojena.
 
@@ -62,3 +67,11 @@ Drugi krog po celi progi (23. 12. 2026, kamera za avtom, slike na 200 m; ocene 1
 | 9200–10.840 m | 4 | 4 | 4 | beton, opornika in brežina nasipa; skala pri 9600 m je od blizu oglata |
 
 Stavbe in rastje ostajajo pri oceni 3 iz popisa: izpuščene hiše so naloga #2119, za rastje popis ni imel dokazane najdbe z virom.
+
+Druga faza (23. 12. 2026, vsa proga s kamero za avtom, slike na 100 m, primerjava z OpenStreetMap in Copernicus DEM GLO-30):
+
+- **Popravljeno: viseči rob jarka.** Zunanji rob jarka za ograjo je ostal 0,3 m pod cesto tudi tam, kjer pobočje pada, zato je na robu visel temen nazobčan greben. Zdaj na padajočem pobočju sledi tlom; kjer so tla ravna, je jarek tak kot prej. Izmerjeno na narisani geometriji: točk roba več kot 0,8 m nad tlemi je bilo 686, zdaj jih je 44; več kot 0,35 m 2058, zdaj 564.
+- **Popravljeno: skala skozi zid** pri ~600 m desno: ob zidovih iz OpenStreetMap ni več balvanov. Druge skale so ostale na istih mestih.
+- **Brez popravka:** višine ceste se z modelom ujemajo v okviru njegove natančnosti (srednje odstopanje 2,5 m, največ 6,9 m pri 4800, 7300 in 9200 m). »Ploskvice nad tlemi« iz popisa (640–664 m desno) ležijo na ravni bankini, ne v zraku.
+
+![Pred (levo) in potem (desno): 9080, 7240, 2320 in 600 m](../slike/dodelava/caracoles-faza-2.webp)

@@ -14,7 +14,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (as Vršič's: buildVrsic reads the same forms): terrain (dem: the same model, 32 m cells; a 256 m trend
   // in 0.1 m steps and 1 m residuals in each row's span of cells within 650 m of the road), land cover (lc, ESA WorldCover 2021 with the
   // OpenStreetMap lakes, 16 m cells, run-length coded: 0 bare rock and scree, 1 sparse grass, 2 shrubs, 3 built-up, 4 snow and ice, 5 water),
-  // buildings (OpenStreetMap footprints: [x, z, length, width, angle, height (0 = unknown), kind 0 building / 1 hotel / 3 shed, name]), the
+  // buildings (footprints by way of Overture Maps: 55 from OpenStreetMap, 49 Microsoft ML Buildings, 35 Google Open Buildings, 1 of unknown source: [x, z, length, width, angle, height (0 = unknown), kind 0 building / 1 hotel / 3 shed, name]), the
   // lakes ([area, x, z, x, z, ...]: the Laguna del Inca's south end, two ponds by the river) and the old Transandine railway (rail: { p: [x, z, ...], cov:
   // the snow sheds and tunnels over it, br: its bridges, [from, to] metres along it }), the ski lifts of Portillo by the road (lifts: [x0, z0, x1, z1,
   // kind 0 chair lift / 1 drag lift]).
