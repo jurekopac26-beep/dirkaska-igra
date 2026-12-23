@@ -11,6 +11,7 @@
    - the dwellings cut into the canyon's wall under the rim (caves);
    - the dry stream that comes down to the river past the start (OSM way 1130916934, waterway=stream, intermittent=yes);
    - the rock faces, the retaining wall and the two car parks beside the road, along their OSM lines (cliffs, wall, parks);
+   - the service road and the power line near the start (OSM ways 1014038882 and 1130916932), for the look only (card 310);
    - the viewpoint (OSM node 3135560243): a small paved terrace on the rim, a low stone parapet round its canyon side, two stone benches.
    No signs, inscriptions, statues or ornaments. The guardrails of the shared builder (S.rails) and the barrier line keep the cars on the road.
    ========================================================================= */
@@ -96,6 +97,14 @@
     [4.5, [[-965.1, -21.6], [-962.5, -4.9], [-951.9, 28.7]]],
     [4.5, [[-951.9, 28.7], [-956.1, 0.9], [-959, -21.6]]],
     [4.5, [[-951.9, 28.7], [-951.4, 15.6], [-950.6, 6.5], [-950, -3], [-944.3, -15.7], [-937.5, -21.4]]]];
+  /* THE SERVICE ROAD AND THE POWER LINE (card 310, 23. 12. 2026; OpenStreetMap, fetched 23. 12. 2026, in the track's metres). The service road
+     (way 1014038882, highway=service, 601 m, no surface or width in OSM): a track of trodden gravel SERVICE_W wide (an estimate), for the look only.
+     The power line (way 1130916932, power=line, 635 m, five nodes; no voltage, cables or tower nodes in OSM): a steel tower on each of the way's
+     nodes (assumed: OSM maps a line's nodes at its towers), PYLON_H high, one crossarm, three conductors (all estimates) */
+  const SERVICE = [[335.7, -136.1], [312.4, -128.7], [307.3, -118.7], [302.9, -103.6], [298.0, -92.2], [288.7, -77.8], [279.4, -65.4], [271.6, -61.2], [261.3, -59.8], [248.3, -59.0], [237.3, -55.4], [227.8, -49.3], [216.5, -47.1], [205.5, -47.1], [189.8, -51.5], [177.4, -52.9], [167.3, -52.7], [161.5, -48.6], [157.3, -37.8], [153.9, -24.2], [153.9, -17.1], [156.6, -10.6], [160.7, -1.3], [163.4, 8.2], [169.0, 24.5], [175.2, 33.0], [184.2, 41.8], [198.4, 47.9], [224.6, 57.6], [240.2, 62.0], [252.2, 60.3], [262.3, 55.4], [273.3, 42.8], [281.6, 32.8], [289.7, 24.8], [313.2, 2.6], [317.6, -4.7], [319.0, -13.2], [321.2, -42.7], [323.2, -52.9], [328.3, -61.2], [373.5, -96.3]];
+  const SERVICE_W = 3, TRACKCOL = [0.7, 0.63, 0.5];
+  const POWER = [[-253.8, -65.6], [-242.0, -4.7], [-229.3, 134.1], [-213.6, 273.5], [-176.0, 564.3]];
+  const PYLON_H = 18, ARM = 3.2, STEEL = [0.56, 0.57, 0.56], STEEL2 = [0.46, 0.47, 0.47], WIRE = [0.3, 0.31, 0.32];
   const ASPH = [0.3, 0.3, 0.31];
   // points about every `step` metres along a line: [x, z, the way's direction (unit)]
   function along(L, step) {
@@ -117,23 +126,26 @@
      no rock there; at most 7 m). In two beds, the lower one standing out, its edge uneven; its random numbers its own (the rest of the scenery stays) */
   function cliffs(ctx, placed) {
     const { scen } = ctx, A = World.api, gH = A.vrGround, R = A.rng(4171); let n = 0;
+    // softer (card 308, 23. 12. 2026): the edge's reach, its crest and its bed are smoothed along the line (no saw teeth), the crest lies a little
+    // under the ground's own level and every face takes the colour of the ground round it (ROCK_K of it: bare rock a shade darker), on the same line
+    const ROCK_K = [0.9, 0.8, 0.86], sm = (V) => V.map((_, k) => { let t = 0, m = 0; for (let j = Math.max(0, k - 2); j <= Math.min(V.length - 1, k + 2); j++) { t += V[j]; m++; } return t / m; });
     for (const L of CLIFFS) {
-      const Q = [];
-      for (const [x, z, tx, tz] of along(L, 4)) {
-        const nx = -tz, nz = tx, o = 3.6 + R() * 4.2, j = (R() - 0.5) * 0.12, y0 = gH(x, z), lo = gH(x + nx * (o + 1.2), z + nz * (o + 1.2)), h = Math.min(7, y0 - lo);
+      const P = along(L, 4), O = sm(P.map(() => 3.6 + R() * 4.2)), JA = sm(P.map(() => R())), JB = sm(P.map(() => R())), JM = sm(P.map(() => R())), Q = [];
+      P.forEach(([x, z, tx, tz], k) => {
+        const nx = -tz, nz = tx, o = O[k], j = (R() - 0.5) * 0.04, y0 = gH(x, z), lo = gH(x + nx * (o + 1.2), z + nz * (o + 1.2)), h = Math.min(7, y0 - lo);
         const free = clearOf(x, z, 1) && clearOf(x + nx * (o + 1.2), z + nz * (o + 1.2), 1) && !placed.some(p => Math.hypot(p[0] - x - nx * o / 2, p[1] - z - nz * o / 2) < p[2] + o / 2 + 1);
-        const top = lo + h, mid = lo + h * (0.45 + R() * 0.15), at = (d, y) => [x + nx * d, y, z + nz * d];
-        Q.push({ ok: free && h > 1.2, j, in: at(-3, lo), a: at(-0.5 + R() * 2.4, top - 0.3), b: at(o * 0.92, top - 0.7 + R() * 1.7), col: ctx.gColAt(x, z).map(v => v * 0.8), c: at(o, mid), d: at(o + 0.8, mid - 0.15), e: at(o + 1.2, lo - 0.8), x, z });
-      }
+        const top = lo + h, mid = lo + h * (0.45 + JM[k] * 0.15), at = (d, y) => [x + nx * d, y, z + nz * d], G = (d) => ctx.gColAt(x + nx * d, z + nz * d);
+        Q.push({ ok: free && h > 1.2, j, in: at(-3, lo), a: at(-0.5 + JA[k] * 2.4, top - 0.3), b: at(o * 0.92, top - 0.9 + JB[k] * 0.5), col: G(0), lip: G(o * 0.92), foot: G(o + 1.2), c: at(o, mid), d: at(o + 0.8, mid - 0.15), e: at(o + 1.2, lo - 0.8), x, z });
+      });
       // a face at least four pieces long (16 m): a shorter one would be a loose slab on the slope
       for (let a = 0; a < Q.length; a++) { let b = a; while (b < Q.length && Q[b].ok) b++; if (b - a < 5) for (let k = a; k < b; k++) Q[k].ok = false; a = b; }
       for (let k = 1; k < Q.length; k++) { const q = Q[k - 1], p = Q[k];
-        if (q.ok && p.ok) { const g = scen.get(p.x, p.z), c = (C) => C.map(v => v + p.j), in1 = [p.in[0], p.in[1] - 20, p.in[2]];
-          const lip = (Q) => Q.col.map((v, i) => v * 0.5 + STONE2[i] * 0.5 + Q.j);   // (its top the ground's own colour at the line, bare rock towards the edge)
-          g.quadO(q.a, p.a, p.b, q.b, q.col, in1, null, [q.col, p.col, lip(p), lip(q)]);
-          g.quadO(q.b, p.b, p.c, q.c, c(STONE2), p.in);
-          g.quadO(q.c, p.c, p.d, q.d, c(STONE), in1);
-          g.quadO(q.d, p.d, p.e, q.e, c(STONE2), p.in); n++; }
+        if (q.ok && p.ok) { const g = scen.get(p.x, p.z), in1 = [p.in[0], p.in[1] - 20, p.in[2]];
+          const f = (Q, K) => Q.foot.map((v, i) => (v * 0.6 + Q.lip[i] * 0.4) * K + Q.j);   // (a face: the colour of the ground at its foot and at its lip)
+          g.quadO(q.a, p.a, p.b, q.b, q.col, in1, null, [q.col, p.col, p.lip, q.lip]);
+          g.quadO(q.b, p.b, p.c, q.c, f(p, ROCK_K[0]), p.in, null, [f(q, ROCK_K[0]), f(p, ROCK_K[0]), f(p, ROCK_K[1]), f(q, ROCK_K[1])]);
+          g.quadO(q.c, p.c, p.d, q.d, f(p, ROCK_K[2]), in1, null, [f(q, ROCK_K[2]), f(p, ROCK_K[2]), f(p, ROCK_K[2]), f(q, ROCK_K[2])]);
+          g.quadO(q.d, p.d, p.e, q.e, f(p, ROCK_K[1]), p.in, null, [f(q, ROCK_K[1]), f(p, ROCK_K[1]), p.foot, q.foot]); n++; }
       }
     }
     return n;
@@ -214,6 +226,8 @@
     for (const [x, z] of along(WALL, 3)) push(x, z, 2);
     for (const [x, z] of along(STREAM, 3)) push(x, z, STREAM_W / 2 + 0.8);
     for (const L of PARKS) for (const [x, z] of along(L, 4)) push(x, z, 3);
+    for (const [x, z] of along(SERVICE, 3)) if (clearOf(x, z, SERVICE_W / 2 + 2)) push(x, z, SERVICE_W / 2 + 0.8);
+    for (const [x, z] of POWER) if (clearOf(x, z, 4)) push(x, z, 3);
     for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || 2 * World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
   }
   function river(ctx, tex) {
@@ -250,6 +264,15 @@
         const Q = [-h - 1, -h, -h / 2, 0, h / 2, h, h + 1].map((o, j) => { const u = x - tz * o, v = z + tx * o, e = (j === 0 || j === 6) && !onRN(u, v, L); return { p: [u, gH(u, v) + (j === 0 || j === 6 ? 0.04 : 0.14), v], c: e ? ctx.gColAt(u, v) : ASPH, u: [u / 10, -v / 10] }; });
         if (R0) { for (let j = 0; j < 6; j++) bed.quadUp(R0[j].p, R0[j + 1].p, Q[j + 1].p, Q[j].p, [R0[j].c, R0[j + 1].c, Q[j + 1].c, Q[j].c], [R0[j].u, R0[j + 1].u, Q[j + 1].u, Q[j].u]); nRN++; }
         R0 = Q; } }
+    // the service road (OSM way 1014038882): a gravel track on the terrain, in the bed's mesh, its outer metre fading into the ground; two paler wheel ruts
+    let nSv = 0, V0 = null;
+    for (const [x, z, tx, tz] of along(SERVICE, 2.5)) {
+      const h = SERVICE_W / 2;
+      if (!full(x, z) || !clearOf(x, z, h + 2) || (RL && bedOut(x, z) < 0)) { V0 = null; continue; }
+      const Q = [-h - 1, -h, -h * 0.45, 0, h * 0.45, h, h + 1].map((o, j) => { const u = x - tz * o, v = z + tx * o, G = ctx.gColAt(u, v), e = j === 0 || j === 6, k = j === 2 || j === 4 ? 1.05 : j === 3 ? 0.9 : 0.97;
+        return { p: [u, gH(u, v) + (e ? 0.04 : 0.12), v], c: e ? G : TRACKCOL.map((t, i) => (t * 0.6 + G[i] * 0.4) * k + jit(u, v) * 0.05), u: [u / 10, -v / 10] }; });
+      if (V0) { for (let j = 0; j < 6; j++) bed.quadUp(V0[j].p, V0[j + 1].p, Q[j + 1].p, Q[j].p, [V0[j].c, V0[j + 1].c, Q[j + 1].c, Q[j].c], [V0[j].u, V0[j + 1].u, Q[j + 1].u, Q[j].u]); nSv++; }
+      V0 = Q; }
     const nP = parks(ctx, bed);   // (the car parks in the same mesh: the same gravel's texture, no draw call of their own)
     // the water: the whole bed (WATER_W 0) or WATER_W metres on the lowest line; shallow at its edges, deeper inside
     const wat = new A.GB(true), wa = (r) => WATER_W ? Math.min(WATER_W, r.b - r.a - 2) : r.b - r.a - 2;
@@ -263,7 +286,38 @@
     const nm = add(bed, new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))))
       + add(wat, wMat);
     if (!wat.empty) out.dyn.water = tex.water;
-    return { meshes: nm, stream: nS, parks: nP, rn31: nRN };
+    return { meshes: nm, stream: nS, parks: nP, rn31: nRN, service: nSv };
+  }
+
+  /* the power line (OSM way 1130916932): a steel tower on each node of the way (four legs drawn as a tapering shaft, a crossarm, three
+     insulators), three conductors sagging between them (8 pieces a span, thin ribbons seen from the side and from above). No tower where a car
+     drives (none is nearer than 60 m to the road); in the scenery's chunks, no draw call of its own */
+  function power(ctx) {
+    const { scen, exclPush } = ctx, A = World.api, gH = A.vrGround, tops = []; let nT = 0, nW = 0;
+    const beam = (g, a, b, r, col) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1; let ux = -dz, uz = dx; const ul = Math.hypot(ux, uz); if (ul < 1e-6) { ux = 1; uz = 0; } else { ux /= ul; uz /= ul; }
+      const vx = (dy * uz) / l, vy = (dz * ux - dx * uz) / l, vz = (-dy * ux) / l, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      const c = (p, su, sv) => [p[0] + (ux * su + vx * sv) * r, p[1] + vy * sv * r, p[2] + (uz * su + vz * sv) * r];
+      for (const [s0, t0, s1, t1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quadO(c(a, s0, t0), c(a, s1, t1), c(b, s1, t1), c(b, s0, t0), col, m); };
+    POWER.forEach(([x, z], k) => {
+      if (!clearOf(x, z, 4)) { tops.push(null); return; }
+      const p = POWER[Math.max(0, k - 1)], q = POWER[Math.min(POWER.length - 1, k + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / l, tz = (q[1] - p[1]) / l, ax = -tz, az = tx;
+      const y = Math.min(gH(x, z), gH(x + 1.5, z), gH(x - 1.5, z), gH(x, z + 1.5), gH(x, z - 1.5)) - 0.5, g = scen.get(x, z), H = y + 0.5 + PYLON_H;
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) beam(g, [x + (ax * su + tx * sv) * 1.5, y, z + (az * su + tz * sv) * 1.5], [x + (ax * su + tx * sv) * 0.3, H, z + (az * su + tz * sv) * 0.3], 0.09, STEEL);
+      for (const f of [0.3, 0.62, 0.86]) { const r = 1.5 - 1.2 * f, yy = y + (H - y) * f, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => [x + (ax * su + tx * sv) * r, yy, z + (az * su + tz * sv) * r]);
+        for (let i = 0; i < 4; i++) beam(g, C[i], C[(i + 1) % 4], 0.06, STEEL2); }
+      beam(g, [x - ax * ARM, H - 1.6, z - az * ARM], [x + ax * ARM, H - 1.6, z + az * ARM], 0.11, STEEL);
+      for (const u of [-ARM, ARM]) beam(g, [x + ax * u, H - 1.6, z + az * u], [x, H - 0.1, z], 0.05, STEEL2);
+      const T = [-ARM + 0.15, 0, ARM - 0.15].map((u) => [x + ax * u, H - (u ? 2.5 : 1.0), z + az * u]);
+      T.forEach((t, i) => { if (i !== 1) beam(g, [t[0], H - 1.6, t[2]], t, 0.07, [0.62, 0.68, 0.64]); });   // (the insulators; the middle conductor on the tower's top)
+      tops.push(T); exclPush(x, z, 3); nT++;
+    });
+    for (let k = 1; k < tops.length; k++) { const P = tops[k - 1], Q = tops[k]; if (!P || !Q) continue;
+      for (let m = 0; m < 3; m++) { const a = P[m], b = Q[m], L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = L * L / 8 / 1500, ox = -(b[2] - a[2]) / L * 0.05, oz = (b[0] - a[0]) / L * 0.05, wr = 0.05;
+        for (let i = 0; i < 8; i++) { const pt = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * sag * t * (1 - t), a[2] + (b[2] - a[2]) * t], p0 = pt(i / 8), p1 = pt((i + 1) / 8), g = scen.get((p0[0] + p1[0]) / 2, (p0[2] + p1[2]) / 2), mx = (p0[0] + p1[0]) / 2, mz = (p0[2] + p1[2]) / 2;
+          for (const sd of [-1, 1]) g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], WIRE, [mx + ox * 200 * sd, p0[1], mz + oz * 200 * sd]);
+          g.quadO([p0[0] - ox, p0[1] + wr, p0[2] - oz], [p1[0] - ox, p1[1] + wr, p1[2] - oz], [p1[0] + ox, p1[1] + wr, p1[2] + oz], [p0[0] + ox, p0[1] + wr, p0[2] + oz], WIRE, [mx, p0[1] + 10, mz]); }
+        nW++; } }
+    return { towers: nT, wires: nW };
   }
 
   /* THE LANDMARK, one replaceable function (decision 15. 11. 2026, docs/odlocitve.md, PR #701: the main landmark will come from Blender as a .glb in
@@ -327,6 +381,7 @@
     const placed = landmark(ctx, roadAt), nCaves = caves(ctx, roadAt, placed);
     const nCliff = cliffs(ctx, placed), nWall = wall(ctx);
     const nRiver = river(ctx, tex);
+    const nPow = power(ctx);
 
     /* the palms of the oasis: on the canyon's floor (over 50 m under the road), in the orchard or along the river's bed (not in it), within about
        150 m of the road */
@@ -350,7 +405,7 @@
       for (const u of [-2.8, 2.8]) { const c = Math.cos(rot), s = Math.sin(rot); box(g, VX + u * c - 1 * s, y, VZ + u * s + 1 * c, 1.8, 0.45, 0.5, rot, STONE2, STONE3, true); }
       exclPush(VX, VZ, 10);
     }
-    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
+    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
   }
@@ -360,6 +415,7 @@
     road: { line: 'none' },
     ground: { grass: [0.62, 0.52, 0.37], forest: [0.46, 0.42, 0.3], shrub: [0.52, 0.47, 0.33], built: [0.6, 0.53, 0.42], rock: [0.66, 0.53, 0.39], dry: [0.72, 0.62, 0.46] },
     trees: { kinds: ['broad'], forest: 0, open: 0 },
+    rockCols: [[0.66, 0.54, 0.4], [0.6, 0.48, 0.35], [0.7, 0.58, 0.44], [0.56, 0.45, 0.33]],   // (card 309, 23. 12. 2026: the boulders ochre, as the ground round them; no source gives a single rock's colour)
     poles: null,   // (no snow poles beside a road at 720 m on the edge of the Sahara)
     skiers: 0, nets: false, snowbanks: false,
     animals: [],

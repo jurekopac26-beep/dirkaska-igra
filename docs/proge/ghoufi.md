@@ -36,3 +36,20 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
   5. Pri 1400–1600 m stoji ograja tudi tam, kjer je teren višji od ceste: sodi k #2119. Raven teren za ograjo sodi k #2102, hiše pri 465–735 m pa k vprašanju `d12-ghoufi-hise`.
 
   ![vprašanja](../slike/realizem/ghoufi-faza2-vprasanja.webp)
+
+- **Realizem, tretja faza (23. 12. 2026)**: izvedeni odgovori uporabnika na kartice 308–310 (vprašanja 1, 2 in 4 zgoraj). Samo grafika (`js/world-ghoufi.js`, v `js/world-gore.js` samo izbirna barva balvanov `rockCols`, druge proge so iste); `js/tracks/ghoufi.js` ni spremenjen, zato so os, rob trka (`bl`, `br`) in naklon ceste isti kot prej.
+  - **308, rob pečine (izbira 2)**: rob je na istih črtah OSM (way 1130863921, 1130863922), a mehkejši: zamik roba in vrha je zglajen čez pet sosednjih točk, vrh ne štrli več do 1 m nad teren. Barve so vzete iz barve tal na tistem mestu (vrh in stena), brez prejšnjega svetlega traku. Oblika in višina skale ostajata ocena, OSM ju nima.
+  - **309, balvani (izbira 2)**: balvani so okrasti, v štirih odtenkih barve tal (prej modrikasto sivi). Lege in velikosti iste. Barva je ocena po barvi okoliških tal, vira za posamezne skale ni.
+  - **310, daljnovod in dovozna pot (izbira 3, oboje)**: daljnovod po OSM way 1130916932 (`power=line`, 635 m, 5 točk; razponi 62, 139, 140 in 293 m) in dovozna pot po way 1014038882 (`highway=service`, 601 m). Izmerjeno v igri: najbližji steber je 72 m desno od osi pri 1458 m (drugi 132, 155, 252 in 274 m), pot je najbližje 128 m levo pri 112 m; oboje je daleč za robom trka (6,8–15 m), brez trka. **Ocene** (OSM nima podatka): stebri stojijo na točkah črte, visoki 18 m, jekleni predalčni s prečko in tremi vodniki; pot je široka 3 m in makadamska. S kamero `chase` se pot vidi pri ~100 m, daljnovod pa je zunaj vidnega polja (vidi se le iz višjega pogleda).
+  - Obremenitev (`tools/obremenitev.mjs`): do 179 klicev risanja in 587 tisoč oglišč (prej do 177 in 579 tisoč); meja ~300 in ~900 tisoč.
+  - Golden: potreben je nov posnetek sveta (in `perf`) za `ghoufi` prek `golden.yml`; tu ni osvežen.
+
+  | Prej (100 m: brez poti) | Potem (pot levo zgoraj) |
+  |---|---|
+  | ![prej](../slike/ghoufi-faza-3/100m-pred.webp) | ![potem](../slike/ghoufi-faza-3/100m-po.webp) |
+  | Prej (1000 m: rob pečine, sivi balvani) | Potem |
+  | ![prej](../slike/ghoufi-faza-3/1000m-pred.webp) | ![potem](../slike/ghoufi-faza-3/1000m-po.webp) |
+  | Prej (1300 m) | Potem |
+  | ![prej](../slike/ghoufi-faza-3/1300m-pred.webp) | ![potem](../slike/ghoufi-faza-3/1300m-po.webp) |
+  | Prej (1450 m) | Potem |
+  | ![prej](../slike/ghoufi-faza-3/1450m-pred.webp) | ![potem](../slike/ghoufi-faza-3/1450m-po.webp) |
