@@ -96,5 +96,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
 }
 
+// 6. the buildings and the other carriageway (OSM way 734532813): six of OSM's buildings reach onto its asphalt in the source itself; the
+// world sends every building that touches the asphalt (whole or invented) through its cut, which keeps off the carriageway. The built
+// world (no drawn footprint within 3.5 m of the axis, the cut-back ones and the straight 270-510 m too): tests/browser/mombasa-stavbe.test.mjs
+{
+  const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ob = rd('js/world-mombasa-obcestje.js'), w = rd('js/world-mombasa.js');
+  const OPP = JSON.parse(ob.match(/const OPP = (\[\[[\s\S]*?\]\]);/)[1]), LD = new Function(rd('js/data/mombasa.js') + '; return MO_DATA;')();
+  const dist = (x, z) => { let b = 1e9; for (const q of OPP) for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], dx = q[k + 2] - ax, dz = q[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - t * dx, z - az - t * dz)); } return b; };
+  const near = (k) => { const [x, z, L, W, a] = LD.bld[k], ca = Math.cos(a), sa = Math.sin(a); let b = 1e9; for (let p = 0; p <= 40; p++) for (const [u, v] of [[p / 20 - 1, 1], [p / 20 - 1, -1], [1, p / 20 - 1], [-1, p / 20 - 1]]) b = Math.min(b, dist(x + ca * u * L / 2 - sa * v * W / 2, z + sa * u * L / 2 + ca * v * W / 2)); return b; };
+  const six = [32, 38, 39, 41, 49, 50].map(k => [k, near(k)]);
+  check('buildings: the six of OSM\'s that reach onto the other carriageway\'s asphalt (3.5 m each side of its axis) in the source; the world asks the asphalt of every whole and invented building and its cut keeps off the carriageway',
+    six.every(q => q[1] < 3.5) && /const voz = !srHit && naVozu\(/.test(w) && /voz = !sr && naVozu\(/.test(w) && /okCut = [^\n]*OB\.naVoz\(x, z\)/.test(w) && /naAsfaltu: /.test(ob) &&
+    fs.existsSync(path.join(__dirname, 'browser', 'mombasa-stavbe.test.mjs')) && rd('tests/run.js').includes("'browser/mombasa-stavbe.test.mjs'"),
+    six.map(q => `${q[0]}: ${q[1].toFixed(2)} m`).join(', '));
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

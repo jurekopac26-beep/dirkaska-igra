@@ -153,12 +153,12 @@
  },
  "world": {
   "ujarras": {
-   "meshes": 521,
-   "verts": 737092,
-   "instances": 7090,
+   "meshes": 519,
+   "verts": 736862,
+   "instances": 7032,
    "props": 124,
-   "crowd": 104,
-   "world": "4f7f2703",
+   "crowd": 46,
+   "world": "54d67bd3",
    "propsHash": "733016e",
    "floor": "821a08af/5740",
    "groups": {
@@ -169,7 +169,7 @@
     "rob:MeshLambertMaterial": "a6bb03d2",
     "roadside-ways:MeshLambertMaterial": "12f17caf",
     "ujarras-zeleznica:MeshLambertMaterial": "3023cd6e",
-    "crowd:MeshLambertMaterial": "8ebb2b49",
+    "crowd:MeshLambertMaterial": "e07f02b8",
     "flags:MeshLambertMaterial": "8ef4fc72",
     "ao:MeshBasicMaterial": "d6fc66f1",
     "tyremarks:MeshBasicMaterial": "c184035a",
