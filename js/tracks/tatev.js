@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd3d6d2, sun: 0xfff1da, sunI: 1.22, sky: 0x8fb6dc, gnd: 0x7c7650, hemiI: 0.62, tint: [1.0, 0.99, 0.96], sat: 1.02, sunOff: [64, 96, -44], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Tatev: a clear late-summer afternoon, dry grass on the plateau, a light haze in the gorge
     say: 'Tatev', rainP: 0.25,
-    zivali: { a: ['sheep', 'cowB', 'goatW', 'horse'], t: ['beehive'], open: true },   // (the flocks on the plateau, the cows by the road, goats on the gorge's ledges)
+    zivali: { a: ['sheep', 'cowB', 'goatW', 'horse'], t: ['beehive'], open: true, tok: 1 },   // (the flocks on the plateau, the cows by the road, goats on the gorge's ledges)
     id: 'tatev', name: 'Tatev, Armenija', theme: 'tatev', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.8,
     maxRivals: 70,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~260 m to the end); with more, the big vehicles' parking would stand car on car
     desc: 'Cesta H-46 v Sjuniku na jugu Armenije: 7,2 km od roba planote na 1214 m navzdol v sotesko reke Vorotan, čez naravni kamniti most nad reko (1013 m, pod njim topli izvir), nato po serpentinah zahodnega pobočja navzgor proti vasi in samostanu na skali (1440 m). Najprej spust, nato vzpon: devetnajst serpentin, skalne stene, melišča in grape soteske, nad glavo žičnica.',
@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // (the metres are an estimate from the outline);
     // walls: along the tree row at 2706-2732 m on the right (OpenStreetMap way 783230314, five trees 5.8-14.1 m from the centre line) the
     // fence stands between the road and the trees, 1.2 m past the asphalt's edge (an estimate: the map has no fence line)
-    wide: [[2530, 2548, 1, 12, 10]],
+    wide: [[2530, 2548, 1, 12, 20]],
     walls: [[2712, 2736, 1, 1.2, 20]],
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [230, 241, 259], wet: { cs: [273, 287, 308] } },
