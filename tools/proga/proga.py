@@ -1,11 +1,12 @@
 # Orodje za podatke proge (docs/nove-proge.md): iz odprtih virov pripravi podatke za js/tracks/<id>.js.
-#   python3 tools/proga/proga.py <id> [--zapisi]
+#   python3 tools/proga/proga.py <id> [--zapisi | --visine]
 # Nastavitve proge so v tools/proga/proge.json (opis polj v tools/proga/README.md). Brez --zapisi samo izpiše povzetek in shrani
 # tools/proga/raw/<id>.json; z --zapisi zamenja blok med vrsticama »// ---- podatki (tools/proga) ----« in »// ---- konec podatkov ----«
 # v js/tracks/<id>.js (vse drugo v datoteki proge je ročno: imena, komentator, opis).
+# Z --visine zapiše samo višine (<ID>_H, alt, curves, dem.base): os, teren in podatki OSM ostanejo; če os ali teren nista enaka, ne zapiše nič.
 # Viri: OpenStreetMap prek Overture Maps (ceste, voda, stavbe; ODbL), Copernicus DEM GLO-30 (višine), ESA WorldCover 2021 (raba tal,
 # CC BY 4.0), Sentinel-2 L2A (raba tal in barve tal; Contains modified Copernicus Sentinel data), Meta/WRI krošnje (CC BY 4.0).
-import heapq, json, math, os, sys
+import heapq, json, math, os, re, sys
 import numpy as np
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter1d
@@ -455,7 +456,7 @@ def jsval(v):
     return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
 def main():
-    tid = sys.argv[1]; C = CFG[tid]; write = '--zapisi' in sys.argv
+    tid = sys.argv[1]; C = CFG[tid]; write = '--zapisi' in sys.argv; only_h = '--visine' in sys.argv   # (--visine: only the heights written, the line and the rest of the data as they are)
     box = C['okvir']; name = tid
     G0 = Geo(*C['start'])
     seg = overture('transportation', 'segment', box, ['id', 'names', 'subtype', 'class', 'road_surface', 'road_flags', 'width_rules', 'connectors', 'geometry', 'sources'], name)
@@ -524,6 +525,15 @@ def main():
            'origin': [round(float(la_s), 7), round(float(lo_s), 7)]}
     json.dump(out, open(os.path.join(RAW, tid + '.json'), 'w'))
     log('curves', curves); log('cps', cps, 'finish', out['finish'], 'origin', out['origin'])
+    if only_h:
+        p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read()
+        line = lambda k_: re.search(r'^    %s: (.*),$' % k_, src, re.M)
+        if json.loads(line('points')[1]) != pts: raise SystemExit('--visine: the line is not the one in ' + p + ' (another OpenStreetMap?): nothing written')
+        d0 = json.loads(line('dem')[1])
+        if {**d0, 'base': 0} != {**dem, 'base': 0}: raise SystemExit('--visine: the terrain is not the one in ' + p + ': nothing written')
+        for k_ in ('alt', 'curves', 'dem'): m = line(k_); src = src[:m.start(1)] + jsval(out[k_]) + src[m.end(1):]
+        hA = '  const %s = [' % C.get('ime_h', tid.upper() + '_H'); i = src.index(hA); j = src.index('];', i); src = src[:i] + hA + ','.join(map(str, HE)) + src[j:]
+        open(p, 'w').write(src); log('heights written', p)
     if write:
         p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read()
         A, B = '    // ---- podatki (tools/proga) ----\n', '    // ---- konec podatkov ----\n'
