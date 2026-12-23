@@ -555,7 +555,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - pesek ob uvozu v bokse Bathurst po OSM;
   - višine Bâlea (bližje modelu), Izoard in Mombasa (kotanja);
   - lažja prikolica cisterne na Fairy Meadows (12 t) in Svalvogarju (16 t) (#1917, čaka #783).
-- **O-23-8 Rjava zemlja Batangas in košena trava Zandvoort.** Oprijem je odločen za ti coni; ali velja tudi v »Klasični«, še čaka na potrditev uporabnika.
+- **O-23-8 Rjava zemlja Batangas in košena trava Zandvoort.** Oprijem je odločen za ti coni. Po potrditvi uporabnika velja samo v »Nova«; »Klasična« ostane nespremenjena (O-23-20).
 - **O-23-9 Proge in videz:**
   - Izoard: zidovi do 4 m.
   - Chapman: greben ob cesti odprt za pogled na morje.
@@ -584,3 +584,13 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
 - **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
 - **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.
+
+## Odločitve 23. in 24. 12. 2026, tretji sklop (po odločitvi uporabnika)
+
+- **O-23-20 Cone slabšega oprijema** (23. 12. 2026, `oprijem-klasicna` = A): delujejo samo v »Nova« fiziki; »Klasična« ostane nespremenjena.
+- **O-23-21 Ujarrás, vozilo ob zapori** (24. 12. 2026, `ujarras-vozilo` = B): bel poltovornjak z modro lučjo, brez oznak.
+- **O-23-22 Spa, velika zaslona** (24. 12. 2026, `spa-zasloni` = A): oba velika zaslona ostaneta. Za njun položaj ni vira.
+- **O-23-23 Ella, hiše z nizkimi stebri** (24. 12. 2026, `ella-nizki-stebri` = B): zidan podstavek do 5 m.
+- **O-23-24 Sakhir, kamele** (24. 12. 2026, `sakhir-kamele`): ostane 32 kamel, samo v pesku.
+- **O-23-25 Šipe in deli** (24. 12. 2026): vsa vozila, tudi tovornjaki, cisterne in prometna vozila, dobijo zamenljive dele na ravni KOLIBRIJA. Ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem nova; vse so razbite, preden je avto uničen.
+- **O-23-26 24-urni zagon** (24. 12. 2026): zagon vseh treh računov je podaljšan do 25. 12. ob 0.30.
