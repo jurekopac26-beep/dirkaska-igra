@@ -11,6 +11,10 @@
 // Ravnina (odstopanji 27 in 43): avto ob ravni ograji brez plina, nos 3 s rahlo (2°) v ograjo, nato 2 s stran od nje. Stolpci: hitrost
 //   po 1, 2 in 3 s, pojemek v prvih 3 s (g), največji kot nosu v ograjo (stopinje), čas od obrata volana do odhoda od ograje (s; »-«,
 //   če ostane ob njej), preklopi dotika na sekundo (odstopanje 27), sekunde dotika.
+// Speljevanje (pregled #2171): avto stoji ob ravni ograji z nosom pod kotom vanjo (najbližji vogal 2 cm od nje), poln plin, brez volana.
+//   Stolpci: pot vzdolž proge (m) in hitrost (km/h) po 4 in 10 s; »brez C4«: ista stran brez js/trki/drsenje.js (naslon kot prej).
+//   Merilo: s C4 avto odpelje skoraj tako kot brez njega (pri majhni hitrosti je trenje ob ograji kot v jedru, js/trki/drsenje.js V_NIC).
+//   node tools/trki/drsenje.js --del speljevanje
 'use strict';
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -87,20 +91,67 @@ function ravnina(C, o) {
   return { v0: v0 * 3.6, v1: vAt[0], v2: vAt[1], v3: vAt[2], g: (v0 - vAt[2] / 3.6) / 3 / 9.81, kot, odhod: tOdhod, prekl: prekl / 3, stik: stik * DT, vMin: vMin * 3.6, nazaj, t: c.ogrT || 0, imaStanje: c.ogrT !== undefined, prvi, stanje: [c.x, c.z, c.h, c.vx, c.vz, c.w, c.dmg], avto: c };
 }
 
-module.exports = { ovinek, ravnina, ovalPts, SNOVI };
+// speljevanje: o = { sn, kot (stopinje nosu v ograjo), kmh (0), vzvratno, cv, phys, avto, dt, stran, s (10) } -> pot in hitrost po 2, 4, 6 in 10 s
+function speljevanje(C, o) {
+  nastavi(C, o);
+  const DT = o.dt || 1 / 120, side = o.stran || 1, zz = o.vzvratno ? -1 : 1, a = o.kot / D;
+  const T = new C.Track({ id: 'drs-ravnina', name: 'Ravnina, Preizkus', halfWidth: 6, points: ovalPts(1600, 220), startX: 50, edgeBar: 4, walls: [[100, 1400, 1, -1.5, 20], [100, 1400, -1, -1.5, 20]] });
+  snovProge(T, o.sn);
+  const race = dirka(C, T, o), c = race.player, i = Math.round(300 / T.ds), v0 = (o.kmh || 0) / 3.6;
+  let ext = 0; for (const p of c.corners) ext = Math.max(ext, zz * p[0] * Math.sin(a) + Math.abs(p[1]) * Math.cos(a));   // (vogal, ki pri tem kotu seže najdlje proti ograji)
+  const dd = side * ((side > 0 ? T.br[i] : T.bl[i]) - ext - 0.02);
+  c.place(T.px[i] + T.nx[i] * dd, T.pz[i] + T.nz[i] * dd, T.hd[i] + zz * side * a); c.locked = false; c.steer = 0; c.inSteer = c.inThr = c.inBrk = c.inHand = 0; c.digitalSteer = false;
+  c.vx = Math.cos(c.h) * v0; c.vz = Math.sin(c.h) * v0; c.gear = 1; T.query(c.x, c.z, -1, c.q);
+  const s0 = c.q.s, out = { pot: {}, kmh: {}, kot: {} }, n = Math.round((o.s || 10) / DT); let stik = 0, nan = false;
+  for (let k = 0; k < n; k++) {
+    c.inThr = o.vzvratno ? 0 : 1; c.inBrk = o.vzvratno ? 1 : 0; c.inSteer = 0; c.wallX = NaN; race.step(DT); c.hitWall = 0; c.hitCar = 0;
+    if (!Number.isNaN(c.wallX)) stik++; if (!Number.isFinite(c.x + c.z + c.h + c.vx + c.vz + c.w)) nan = true;
+    for (const s of [2, 4, 6, 10]) if (Math.abs((k + 1) * DT - s) < DT / 2) { out.pot[s] = zz * (c.q.s - s0); out.kmh[s] = Math.hypot(c.vx, c.vz) * 3.6; out.kot[s] = side * wrap(c.h - T.hd[c.q.i]) * D; }
+  }
+  out.stik = stik * DT; out.nan = nan; return out;
+}
+
+// daljni tekmec (Race._lodPlan: v velikem polju se oddaljen tekmec računa vsak k-ti korak): avto daleč za poljem drsi ob ograji;
+// -> za vsak njegov korak ob ograji [prirast stanja c.ogrT (s), čas, ki ga je korak pokril (s)]: enaka morata biti
+function daljni(C, o) {
+  o = o || {}; nastavi(C, o);
+  const DT = 1 / 120;
+  const T = new C.Track({ id: 'drs-ravnina', name: 'Ravnina, Preizkus', halfWidth: 6, points: ovalPts(1600, 220), startX: 400, edgeBar: 4, walls: [[0, 1500, 1, -1.5, 20], [0, 1500, -1, -1.5, 20]] });
+  snovProge(T, o.sn == null ? 1 : o.sn);
+  const race = new C.Race(T, { numAI: o.avtov || 34, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 1, phys: o.phys || 'cs' });
+  race.start();
+  const P = race.player, c = race.cars.reduce((a, b) => (b.dist < a.dist ? b : a)), ci = race.cars.indexOf(c), i = c.q.i - Math.round(120 / T.ds), v = 80 / 3.6;
+  c.place(T.px[i] + T.nx[i] * (T.br[i] - c.m.wid / 2 - 0.05), T.pz[i] + T.nz[i] * (T.br[i] - c.m.wid / 2 - 0.05), T.hd[i] + 2 / D); c.locked = false; c.vx = Math.cos(c.h) * v; c.vz = Math.sin(c.h) * v; c.gear = 3;
+  const kor = []; let prej = 0, redki = 0;
+  for (let k = 0; k < 60; k++) {
+    C.aiControl(P, race, DT); race.step(DT);
+    const L = race._lod, t = c.ogrT || 0; if (!L || !L.on) break;
+    if (L.st[ci]) { if (L.dt[ci] > DT * 1.5) redki++; if (t > prej) kor.push([t - prej, L.dt[ci]]); prej = t; }
+  }
+  return { koraki: kor, redki, avtov: race.cars.length };
+}
+
+module.exports = { ovinek, ravnina, speljevanje, daljni, ovalPts, SNOVI };
 
 if (require.main === module) {
   const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
   const o = { cv: +opt('--cv', 6), phys: opt('--phys', 'cs'), avto: opt('--avto', 'rally'), dt: 1 / +opt('--dt', 120) }, del = opt('--del', ''), Rs = opt('--R', '30,60').split(',').map(Number);
   const C = loadCore(), f = (x, d = 1) => x == null ? '-' : x.toFixed(d), out = {};
-  if (del !== 'ravnina') {
+  if (del !== 'ravnina' && del !== 'speljevanje') {
     out.ovinek = [];
     for (const R of Rs) { const a = ovinek(C, Object.assign({ R, sn: 1, kaj: 'avtopilot' }, o)); out.ovinek.push({ R, kaj: 'avtopilot', snov: '', 'ovinek s': f(a.ovinekS, 2), 'skupaj s': f(a.skupajS, 2), 'razl %': '', vMin: f(a.vMin, 0), vOut: f(a.vOut, 0), hit: f(a.hit), 'stik s': f(a.stik, 2), 'sk %': f(a.sk, 0) });
       for (const [sn, ime] of SNOVI) { const r = ovinek(C, Object.assign({ R, sn, kaj: 'po ograji' }, o)); out.ovinek.push({ R, kaj: 'po ograji', snov: ime, 'ovinek s': f(r.ovinekS, 2), 'skupaj s': f(r.skupajS, 2), 'razl %': r.skupajS == null ? '-' : f((r.skupajS / a.skupajS - 1) * 100), vMin: f(r.vMin, 0), vOut: f(r.vOut, 0), hit: f(r.hit), 'stik s': f(r.stik, 2), 'sk %': f(r.sk, 0) }); } }
   }
-  if (del !== 'ovinek') {
+  if (del !== 'ovinek' && del !== 'speljevanje') {
     out.ravnina = [];
     for (const kmh of [60, 150]) for (const [sn, ime] of SNOVI) { const r = ravnina(C, Object.assign({ sn, kmh }, o)); out.ravnina.push({ snov: ime, v0: f(r.v0, 0), v1: f(r.v1), v2: f(r.v2), v3: f(r.v3), 'pojemek g': f(r.g, 2), 'kot': f(r.kot), 'odhod s': f(r.odhod, 2), 'prekl /s': f(r.prekl), 'stik s': f(r.stik, 2) }); }
+  }
+  if (!del || del === 'speljevanje') {
+    // ista stran brez js/trki/drsenje.js (naslon kot pred C4), za primerjavo
+    const fs = require('fs'), { pageScripts } = require(path.join(ROOT, 'tests', 'lib', 'core.js')), srcs = pageScripts(path.join(ROOT, 'index.html')), k = srcs.findIndex(x => /(^|\/)core\.js$/.test(x));
+    const B = new Function('module', 'exports', 'require', srcs.slice(0, k + 1).filter(x => !/(^|\/)trki\/drsenje\.js$/.test(x)).map(x => fs.readFileSync(path.join(ROOT, x), 'utf8')).join('\n;\n') + '\n;return Core;')({ exports: {} }, {}, require);
+    out.speljevanje = [];
+    for (const kot of [10, 20, 30]) for (const [sn, ime] of [[1, 'brez C4']].concat(SNOVI)) { const r = speljevanje(ime === 'brez C4' ? B : C, Object.assign({ sn, kot }, o)); out.speljevanje.push({ 'kot °': kot, snov: ime, 'pot 4 s': f(r.pot[4]), 'km/h 4 s': f(r.kmh[4]), 'pot 10 s': f(r.pot[10]), 'km/h 10 s': f(r.kmh[10]), 'stik s': f(r.stik, 2) }); }
   }
   if (args.includes('--json')) console.log(JSON.stringify(out));
   else { console.log('način trkov ' + o.cv + ', fizika ' + o.phys + ', avto ' + o.avto + ', korak 1/' + Math.round(1 / o.dt)); for (const k in out) { console.log(k); console.table(out[k]); } }

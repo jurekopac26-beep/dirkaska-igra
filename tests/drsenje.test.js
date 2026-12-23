@@ -2,11 +2,13 @@
 // jedro OGDRS v wallCollide): beton bolj kot jeklo, sorazmerno pritisku nanjo, brez skoka ob prvem dotiku, brez lepljenja, enako pri
 // 60 in 120 korakih na sekundo. Drugi načini trkov, vožnja brez dotika in stran brez js/trki/drsenje.js ostanejo do zadnje števke
 // enaki. Številke meritev: node tools/trki/drsenje.js. Vožnjo brez dotika varuje še tests/brez-dotika.test.js.
+// Speljevanje (pregled #2171): pri majhni hitrosti je trenje ob ograji tako kot v jedru, zato avto, ki stoji z nosom 10, 20 ali 30° v
+// ograji, s polnim plinom odpelje skoraj tako kot brez modula; polno trenje snovi velja od V_POLNO m/s drsenja naprej, prehod je zvezen.
 //   node tests/drsenje.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
 const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
-const { ovinek, ravnina } = require('../tools/trki/drsenje.js');
+const { ovinek, ravnina, speljevanje, daljni } = require('../tools/trki/drsenje.js');
 
 const nalozi = (src) => new Function('module', 'exports', 'require', src + '\n;return { C: Core, S: typeof TRKI_DRSENJE !== "undefined" ? TRKI_DRSENJE : null };')({ exports: {} }, {}, require);
 const { C, S } = nalozi(coreSource());
@@ -37,6 +39,32 @@ check('stran brez js/trki/drsenje.js: jedro se naloži (varovalka typeof)', !!br
   const a = {}, b = {}; for (let k = 0; k < 12; k++) S.korak(a, true, 1 / 120); for (let k = 0; k < 6; k++) S.korak(b, true, 1 / 60);
   check('stanje teče v sekundah: 12 korakov 1/120 = 6 korakov 1/60', Math.abs(a.ogrT - b.ogrT) < 1e-12 && Math.abs(a.ogrT - 0.1) < 1e-12);
   const d = {}; S.korak(d, true); check('brez podanega koraka: korak igre 1/120', Math.abs(d.ogrT - 1 / 120) < 1e-15); }
+
+// ---- modul: trenje po hitrosti drsenja dotikališča vzdolž ograje (speljevanje)
+{ const c = {}; for (let i = 0; i < 60; i++) S.korak(c, true, 1 / 120);   // (poln delež trajanja)
+  const t = S.tabela; let zvezno = true, raste = true, najv = 0, p = S.hitrost(0);
+  for (let v = 0.01; v <= S.V_POLNO + 2; v += 0.01) { const u = S.hitrost(v); if (u < p) raste = false; najv = Math.max(najv, u - p); if (!(u >= 0 && u <= 1)) zvezno = false; p = u; }
+  check('prehod po hitrosti: meji 0 < V_NIC < V_POLNO, pod V_NIC nič, od V_POLNO naprej vse, predznak hitrosti ni pomemben', S.V_NIC > 0 && S.V_POLNO > S.V_NIC && S.hitrost(0) === 0 && S.hitrost(S.V_NIC) === 0 && S.hitrost(S.V_POLNO) === 1 && S.hitrost(90) === 1 && S.hitrost(-90) === 1 && S.hitrost(-(S.V_NIC + S.V_POLNO) / 2) === S.hitrost((S.V_NIC + S.V_POLNO) / 2), `${S.V_NIC} / ${S.V_POLNO} m/s`);
+  check('prehod po hitrosti je zvezen in ne pada (brez skoka: korak 0,01 m/s spremeni delež za manj kot 0,005)', zvezno && raste && najv < 0.005, f2(najv * 1000) + ' tisočink');
+  check('trenje pri majhni hitrosti kot v jedru, pri veliki in brez podane hitrosti polno po snovi', [JEKLO, BETON, GUME].every(sn => S.mu(c, sn, MU0, 0) === MU0 && S.mu(c, sn, MU0, S.V_NIC) === MU0 && S.mu(c, sn, MU0, -S.V_POLNO) === t[sn].mu && S.mu(c, sn, MU0, 60) === t[sn].mu && S.mu(c, sn, MU0) === t[sn].mu && S.mu(c, sn, MU0, (S.V_NIC + S.V_POLNO) / 2) > MU0 && S.mu(c, sn, MU0, (S.V_NIC + S.V_POLNO) / 2) < t[sn].mu)); }
+
+// ---- Realistična (cv 6), speljevanje: avto stoji z nosom 10, 20 ali 30° v ograji, poln plin, brez volana (pregled #2171: prej je obstal)
+for (const kot of [10, 20, 30]) {
+  const p = speljevanje(brez.C, { sn: BETON, kot }), r = [JEKLO, BETON, GUME].map(sn => speljevanje(C, { sn, kot }));
+  check(`speljevanje, nos ${kot}° v ograji: jeklo, beton in gume po 10 s vsaj 95 % poti brez modula, ob ograji, brez NaN`,
+    p.stik > 2 && p.pot[10] > 20 && r.every(x => !x.nan && x.stik > 2 && x.pot[10] >= 0.95 * p.pot[10] && x.pot[10] <= p.pot[10] + 0.5 && x.kmh[10] >= 0.9 * p.kmh[10] && x.pot[4] >= 0.9 * p.pot[4]),
+    `po 10 s: brez ${f1(p.pot[10])} m, jeklo ${f1(r[0].pot[10])}, beton ${f1(r[1].pot[10])}, gume ${f1(r[2].pot[10])} m (${f1(r[2].kmh[10])} km/h)`); }
+{ const p = speljevanje(brez.C, { sn: GUME, kot: 20, vzvratno: true }), g = speljevanje(C, { sn: GUME, kot: 20, vzvratno: true }), a = speljevanje(brez.C, { sn: GUME, kot: 20, dt: 1 / 60 }), b = speljevanje(C, { sn: GUME, kot: 20, dt: 1 / 60 });
+  check('speljevanje vzvratno (zadek 20° v gumah): vsaj 95 % poti brez modula', p.pot[10] > 20 && g.pot[10] >= 0.95 * p.pot[10], `${f1(g.pot[10])} : ${f1(p.pot[10])} m`);
+  // (jedro samo pri 60 korakih na sekundo iz tega položaja spelje drugače kot pri 120; zato primerjava z jedrom pri istem koraku)
+  check('speljevanje pri 60 korakih na sekundo (nos 20° v gumah): vsaj 95 % poti brez modula pri istem koraku', a.pot[10] > 20 && b.pot[10] >= 0.95 * a.pot[10], `${f1(b.pot[10])} : ${f1(a.pot[10])} m`); }
+// pri hitrosti (nad V_POLNO) ostane učinek snovi: tudi pri 60 km/h ograja zavira po snovi
+{ const r = [JEKLO, BETON, GUME].map(sn => rav(C, sn, { kmh: 60 })), p = rav(brez.C, BETON, { kmh: 60 });
+  check('60 km/h ob ograji: zavira bolj kot prej, beton bolj kot jeklo, gume bolj kot beton', p.v3 > r[0].v3 + 1 && r[0].v3 > r[1].v3 + 0.5 && r[1].v3 > r[2].v3 + 0.5, `po 3 s: prej ${f1(p.v3)}, jeklo ${f1(r[0].v3)}, beton ${f1(r[1].v3)}, gume ${f1(r[2].v3)} km/h`); }
+// veliko polje: oddaljen tekmec se računa vsak k-ti korak (Race._lodPlan); stanje drsenja teče s časom, ki ga njegov korak pokrije
+{ const d = daljni(C), k = d.koraki;
+  check('oddaljen tekmec (veliko polje, redkejši korak): stanje drsenja raste s časom, ki ga korak pokrije', d.redki > 3 && k.length > 3 && k.some(x => x[1] > 1.5 / 120) && k.every(x => Math.abs(x[0] - x[1]) < 1e-9 || x[0] < x[1]) && k.filter(x => Math.abs(x[0] - x[1]) < 1e-9).length >= k.length - 1,
+    `${d.avtov} avtov, ${k.length} korakov ob ograji, najdaljši ${f2(Math.max(...k.map(x => x[1])) * 120)} koraka igre`); }
 
 // ---- Realistična (cv 6), ravnina: nos 3 s rahlo v ograjo brez plina, nato 2 s stran
 const N = {}, P = {};
