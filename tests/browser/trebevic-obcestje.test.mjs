@@ -15,7 +15,8 @@ async function world(on) {
   await startTrack(page, 'trebevic', 'race');
   const r = await page.evaluate(() => {
     const W = Render.world, tr = window.__game.race.track, st = W.trebevicOb || null; let meshes = 0, verts = 0, nan = 0;
-    W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; meshes++; const P = o.geometry.attributes.position; verts += P.count; if (!o.isInstancedMesh) for (let k = 0; k < P.array.length; k++) if (!Number.isFinite(P.array[k])) nan++; });
+    // (the animals' group 'life' not counted: the things at the road move the places they are drawn from, so another kind may stand there)
+    W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; let an = false; for (let g = o; g && !an; g = g.parent) an = g.name === 'life'; if (!an) meshes++; const P = o.geometry.attributes.position; verts += P.count; if (!o.isInstancedMesh) for (let k = 0; k < P.array.length; k++) if (!Number.isFinite(P.array[k])) nan++; });
     let worst = 1e9; if (st) for (const [x, z, r] of st.places) { let b = 1e18, i = 0; for (let k = 0; k < tr.N; k++) { const d = (tr.px[k] - x) ** 2 + (tr.pz[k] - z) ** 2; if (d < b) { b = d; i = k; } }
       const sd = (x - tr.px[i]) * tr.nx[i] + (z - tr.pz[i]) * tr.nz[i] >= 0; worst = Math.min(worst, Math.sqrt(b) - r - (sd ? tr.br[i] : tr.bl[i])); }
     // (the third phase: the line the cars are held at and the road's heights as one number, what stands on that line on the left at 1454-1754 m)
