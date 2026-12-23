@@ -29,7 +29,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Pravila, dokumenti, testi in CI | partyslo | razne | #1275, #1779 | Ready 0, osnutkov 2 (22. 12.). |
 | Pravila, dokumenti, testi in CI | ni oznake | razne | #1628 | Ready (22. 12.). |
 | Optimizacija, telefon in gneča | partyslo | razne | #1319, #1422, #1433, #1435, #1877 | Ready 0, osnutkov 5 (22. 12.). |
-| Obremenitev na SREDNJI kakovosti (rastlinje v prehodu senc) | jure.kopac26 | `popravek/srednja-obremenitev-2312` | ob vpisu | Osnutek (23. 12.); vprašanje `srednja-sencna-skatla`. |
+| Obremenitev na SREDNJI kakovosti (rastlinje v prehodu senc) | jure.kopac26 | `popravek/srednja-obremenitev-2312` | #2253 | Osnutek (23. 12.); vprašanje `srednja-sencna-skatla`. |
 | Dodelave prog (dan dirke, »resnica«) | biketraveler | `dodelava/*` | #1611, #1728, #1817 | Ready 2, osnutkov 1 (22. 12.). |
 | Pikes Peak: dan dirke | partyslo | `dodelava/pikes-dan-dirke` | #1702 | Osnutek; od biketraveler prevzeto 23. 12. (popravek opisa in zaslug). |
 | Dodelave prog (dan dirke, »resnica«) | jure.kopac26 | `dodelava/*` | #1708, #1803, #1818, #1832, #1863, #1989 | Ready 3, osnutkov 3 (22. 12.). |
