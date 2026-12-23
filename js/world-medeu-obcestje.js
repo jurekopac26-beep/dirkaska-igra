@@ -143,7 +143,7 @@
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
   const clearOfWays = (x, z, m) => { for (const pa of PATHS) if (dWay(pa, x, z) < pa.W / 2 + m) return false; return true; };
 
-  let PATHS = [], SPOT = null, BLD = [], BLDS = [], PF = null, PADS = [];
+  let PATHS = [], SPOT = null, BLD = [], BLDS = [], MOVED = [], PF = null, PADS = [];
   // on one of the builder's level plots (the stadium's, the pull-offs': P.pads)
   const inPadPt = (x, z) => { for (const p of PADS) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
   // within one of the map's buildings (T.def.bld: [x, z, L, W, ang, ...]; the pavilions js/world-medeu.js draws are among them), grown by h metres
@@ -237,10 +237,24 @@
 
   /* ---- before the terrain: the shared builder's trees, plants and rocks kept off the ways and the furniture's places ---- */
   const basePre = LK.pre;
+  // a small house the builder moved back from the road onto a mapped way (L.hotels; on the map it stands beside the way): slid on along the road, up
+  // to 12 m, to the nearest place clear of the ways, of the road's room and of the other houses (a house with a way through it on the map stays)
+  function offWay(b, exclPush) {
+    const foot = (B, m) => { const o = [], c = Math.cos(B.ang || 0), s = Math.sin(B.ang || 0), n = Math.ceil(B.L), k = Math.ceil(B.W);
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const u = (B.L + 2 * m) * (i / n - 0.5), v = (B.W + 2 * m) * (j / k - 0.5); o.push([B.x + c * u - s * v, B.z + s * u + c * v]); } return o; };
+    const onAny = (B, m) => foot(B, m).some(([x, z]) => PATHS.some((pa) => dWay(pa, x, z) < pa.W / 2));
+    const cut = (B) => foot(B, 0.5).some(([x, z]) => { const e = near(x, z); return !!e && Math.abs(e.lat) < bar(e.i, e.sd) + 1.2; });
+    if (b.L > 12 || !onAny(b, 0)) return;
+    let q = null; for (const p of T.def.bld || []) if (p[4] === b.ang && p[6] === b.kind) { const d = Math.hypot(p[0] - b.x, p[1] - b.z); if (d < 11 && (!q || d < q.d)) q = { d, x: p[0], z: p[1], L: b.L, W: b.W, ang: b.ang }; }
+    const e = near(b.x, b.z); if (!q || q.d < 1 || !e || onAny(q, 0)) return;
+    for (let m = 0.5; m <= 12; m += 0.5) for (const sg of [-1, 1]) { const p = at(e.s + sg * m, e.lat, 0), B = Object.assign({}, b, { x: p[0], z: p[2] });
+      if (onAny(B, 0.6) || cut(B) || BLDS.some((o) => o !== b && foot(B, 0.5).some(([x, z]) => inBld(o, x, z)))) continue;
+      b.x = B.x; b.z = B.z; exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 1); MOVED.push([Math.round(e.s - T.startS), sg * m]); return; }
+  }
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T) return r;
     const { exclPush, blds } = o;
-    BLDS = blds || []; PADS = (o.P && o.P.pads) || []; PATHS = paths(); SPOT = spots(); BLD = [];
+    BLDS = blds || []; PADS = (o.P && o.P.pads) || []; PATHS = paths(); MOVED = []; for (const b of BLDS) offWay(b, exclPush); SPOT = spots(); BLD = [];
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
         const [x, z] = Q[j], rr = keep(exclPush, x, z, pa.W / 2 + 0.8);
@@ -260,8 +274,8 @@
   function verge(lat, s) { if (!PF) return 0; const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i;
     return PF({ d: lat, i, s: -1 }, true) * (1 - f) + PF({ d: lat, i: i + 1, s: -1 }, true) * f; }
   // a new surface's height at a point (y: lifted against the flicker) over the ground one sees there (b: the verge's top within the road's room,
-  // the terrain's past it, caGround's own mesh within 300 m of the road); over the verge's ditch a little fill on a culvert (at most 0.6 m, none
-  // where the ditch is deep); on the asphalt under the road's top (hid)
+  // the terrain's past it, caGround's own mesh within 300 m of the road); over the verge's ditch the fill on a culvert, all of it also where the
+  // ditch is deep (a way folded down into it stood in torn pieces); on the asphalt under the road's top (hid)
   function hAt(x, z, lift) {
     const g = caGround(x, z), v = vrNear(x, z); if (v.i < 0) return { y: g + lift, b: g, hid: false };
     const i = v.i, lat = v.lat, a = Math.abs(lat), sd = lat >= 0 ? 1 : -1, w = wAt(i), oE = bar(i, sd) + 1.9;
@@ -270,9 +284,54 @@
     if (a <= w - 0.3) return { y: ry - 0.06, b: ry, hid: true };
     if (a <= w) return { y: ry + 0.02, b: ry, hid: false };
     const top = Math.max(ry + verge(lat, s), g), E = at(s, sd * oE, 0), gE = Math.max(caGround(E[0], E[2]), ry + verge(sd * oE, s));
-    const d = ry + (gE - ry) * (a - w) / (oE - w) - top, f = d <= 0 ? 0 : d <= 0.6 ? d : d * Math.max(0, Math.min(1, (1.2 - d) / 0.6));
+    const d = ry + (gE - ry) * (a - w) / (oE - w) - top, f = Math.max(0, d);
     return { y: top + f + lift, b: top, hid: false };
   }
+
+  // a surface laid over the ground in rows of corners [x, y, z, …] (hid: a corner's place under the road's top): between its corners the ground's
+  // folds (the terrain's 5 m triangles, the verge's own profile) came up through it, so each cell is held against the ground inside it and its
+  // corners lifted by what it lacks, until the ground is CLEAR under it everywhere. LK.medeuDrape: for world-medeu-resnica.js's escape lanes too
+  const CLEAR = 0.04;
+  function drape(rows, hid) {
+    let n = 0;
+    for (let j = 0; j + 1 < rows.length; j++) for (let m = 0; m + 1 < rows[j].length; m++) {
+      const C = [rows[j][m], rows[j][m + 1], rows[j + 1][m + 1], rows[j + 1][m]]; if (C.every((c) => c[hid])) continue;
+      const ku = Math.max(1, Math.ceil(Math.hypot(C[1][0] - C[0][0], C[1][2] - C[0][2]) / 0.35)), kv = Math.max(1, Math.ceil(Math.hypot(C[3][0] - C[0][0], C[3][2] - C[0][2]) / 0.35)), Z = [];
+      for (let a = 0; a <= ku; a++) for (let b = 0; b <= kv; b++) { const u = a / ku, v = b / kv;   // (the cell's two triangles, 0-1-2 and 0-2-3)
+        const W = u >= v ? [1 - u, u - v, v, 0] : [1 - v, 0, u, v - u]; let x = 0, z = 0; for (let k = 0; k < 4; k++) { x += W[k] * C[k][0]; z += W[k] * C[k][2]; }
+        const h = hAt(x, z, 0), e = near(x, z); if (!h.hid && !(e && Math.abs(e.lat) <= wAt(e.i))) Z.push([W, h.b + CLEAR]); }
+      for (let p = 0; p < 3; p++) for (const [W, y] of Z) { let q = 0, s = 0; for (let k = 0; k < 4; k++) { q += W[k] * C[k][1]; if (!C[k][hid]) s += W[k] * W[k]; }
+        if (y - q > 1e-3 && s > 0.05) { for (let k = 0; k < 4; k++) if (!C[k][hid]) C[k][1] += (y - q) * W[k] / s; n++; } }
+    }
+    return n;
+  }
+  // the roads' surfaces beside the road (all of them together, so that where two meet they meet at one height): over the ditch and the gully past it
+  // on a fill, no steeper than GRADE between any two of their corners (one lifted alone hung down into the ditch), within the road's room
+  // never over the road's own height (the cars drive at it there; inside a tight bend the verge's strips lie over each other: the highest of them),
+  // past the barrier not over the line that rises at GRADE from it; past the road's room it runs out into the ground
+  const GRADE = 0.12;
+  function roomTop(x, z, e) {
+    let y = at(e.s, 0, 0)[1]; const m = Math.ceil(25 / T.ds);
+    for (let i = Math.max(0, e.i - m); i <= Math.min(T.N - 1, e.i + m); i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+      const l = (dx * T.nx[i] + dz * T.nz[i]) * e.sd; if (l > 0 && l < bar(i, e.sd) + 0.5) y = Math.max(y, T.hy[i]); }
+    return y;
+  }
+  function grade(all, hid) {
+    const V = []; let n = 0;
+    for (const R of all) for (const r of R) for (const c of r) { if (c[hid]) continue; const e = near(c[0], c[2]); if (!e) continue;
+      const a = Math.abs(e.lat), w = wAt(e.i), b = bar(e.i, e.sd); if (a <= w || a > b + 14) continue;
+      V.push([c, c[1], roomTop(c[0], c[2], e) + 0.05 + GRADE * Math.max(0, a - b), Math.min(1, (b + 12 - a) / 9)]); }
+    const cap = V.map((p) => { let y = p[2]; for (const q of V) { const dx = q[0][0] - p[0][0], dz = q[0][2] - p[0][2]; if (dx * dx + dz * dz < 50) y = Math.max(y, q[2] - 0.2 * Math.sqrt(dx * dx + dz * dz)); } return y; });
+    V.forEach((p, k) => { p[2] = cap[k]; });   // (no step in it either, where the nearest point of the road jumps across a bend)
+    for (const p of V) { const c = p[0]; if (p[2] <= p[1] || p[3] <= 0) continue; let y = p[1];
+      for (const q of V) { const dx = q[0][0] - c[0], dz = q[0][2] - c[2]; if (dx * dx + dz * dz < 200) y = Math.max(y, q[1] - GRADE * Math.sqrt(dx * dx + dz * dz)); }
+      y = p[1] + (Math.min(y, p[2]) - p[1]) * p[3]; if (y > p[1] + 1e-3) { c[1] = y; n++; } }
+    return n;
+  }
+  // a mapped way (not the pavement along the road) runs within m metres of the point: no post or rail there (world-medeu-resnica.js)
+  const onWay = (x, z, m) => PATHS.some((pa) => { if (pa.walk || pa.kind > 3) return false; const Q = pa.P, r = pa.W / 2 + m;
+    for (let j = 0; j < Q.length; j++) if (Math.abs(Q[j][0] - x) < r + 0.7 && Math.abs(Q[j][1] - z) < r + 0.7 && Math.hypot(Q[j][0] - x, Q[j][1] - z) < r + 0.1) return true; return false; });
+  LK.medeuDrape = drape; LK.medeuOnWay = onWay;
 
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's
   // and the finish's 30 m nor by the pull-offs; short gaps closed, short pieces dropped): a junction there has no gap in them, so its way starts
@@ -302,14 +361,16 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
 
-  function lay({ scen, P }) {
-    const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
+  function lay({ scen, P, pulls, padF }) {
+    const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, lifted: 0, graded: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), moved: MOVED.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
       benches: 0, bins: 0, guides: 0, boards: 0, gates: 0, bikes: 0, verts: 0, at: {}, left: [] };
     for (const k of ['bench', 'bin', 'guide', 'board', 'gate', 'bike']) st.at[k] = SPOT[k].map((q) => +q.moved.toFixed(2)); st.left = SPOT.left.slice();
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
     const pads = (P && P.pads) || [], need = railNeed(pads);
     st.rails = +((need[0].reduce((a, b) => a + b, 0) + need[1].reduce((a, b) => a + b, 0)) / (2 * T.N)).toFixed(3);   // (to hold against the builder's own: its out.stats.rails)
-    const inPad = (x, z) => { for (const p of pads) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
+    // (a pull-off is a level plot of bare ground, without a surface of its own: the mapped way runs on across it)
+    const own = pads.filter((p) => p === padF || !(pulls || []).includes(p));
+    const inPad = (x, z) => { for (const p of own) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
     // a house the builder moved back from the road onto a way (L.hotels): the way's cells within its walls (and 0.3 m about them) left out
     const inB = (x, z) => inHouse(x, z, 0.3);
     const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
@@ -322,15 +383,24 @@
 
     // the ways: a ribbon of cells across (4 on a way 3 m wide or more, 2 on a narrower one), each corner on the ground one sees, a little over it;
     // where an edge stands over the ground (the culvert's fill, the ground's folds) a bank of earth down to it
-    PATHS.forEach((pa, k) => {
-      if (pa.kind >= 4) return;
-      const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.surf] || SURF[0], Q = pa.P;
+    // (a bank over 0.25 m falls away at about 1 : 1.3, not upright, but never onto the road)
+    const foot = (e, o) => { const h = e[1] - e[3]; if (h > 0.25) { const L = Math.hypot(e[0] - o[0], e[2] - o[2]) || 1;
+        for (const k of [1.3, 0.8]) { const q = Math.min(2.5, h * k), x = e[0] + (e[0] - o[0]) / L * q, z = e[2] + (e[2] - o[2]) / L * q, n = near(x, z); if (n && Math.abs(n.lat) < wAt(n.i) + 0.3) continue;
+          return [x, Math.min(e[1] - 0.1, hAt(x, z, 0).b) - 0.1, z]; } } return [e[0], e[3] - 0.1, e[2]]; };
+    const RW = PATHS.map((pa, k) => {
+      if (pa.kind >= 4) return null;
+      const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), Q = pa.P;
       let rows = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cx = -(b[1] - a[1]) / L, cz = (b[0] - a[0]) / L, R = [];
         for (let m = 0; m <= M; m++) { const o = -pa.W / 2 + pa.W * m / M, x = p[0] + cx * o, z = p[1] + cz * o, h = hAt(x, z, lift); R.push([x, h.y, z, h.b, h.hid]); } return R; });
       for (const fromEnd of pa.walk ? [] : pa.both ? [false, true] : [false]) if (railed(rows, fromEnd)) { st.cut.push(pa.id);
         if (fromEnd) { while (rows.length && rows[rows.length - 1].some((v) => inRoom(v[0], v[2]))) rows.pop(); }
         else { let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); } }
-      if (rows.length < 2) return;
+      if (rows.length < 2) return null; st.lifted += drape(rows, 4);
+      return rows; });
+    st.graded = grade(RW.filter((rows, k) => rows && PATHS[k].kind <= 1), 4);
+    const onOther = (k, x, z) => PATHS.some((q, i) => i !== k && RW[i] && q.kind <= 1 && q.P.some((p) => Math.hypot(p[0] - x, p[1] - z) < q.W / 2));   // (another road's surface: no bank there)
+    PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
+      const M = pa.W >= 3 ? 4 : 2, c0 = SURF[pa.surf] || SURF[0];
       if (pa.walk) st.walks++; else st.ways++;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], q = 0.95 + 0.08 * rpHash(j >> 2, 300 + k), col = [c0[0] * q, c0[1] * q, c0[2] * q];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
@@ -340,7 +410,7 @@
           quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], col); st.cells++; }
         for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
           if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inB((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) continue;
-          const c = A[M >> 1]; wall([a[0], a[3] - 0.1, a[2]], [d[0], d[3] - 0.1, d[2]], [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], c[1] - 0.3, c[2]]); st.skirts++; } }
+          const c = A[M >> 1], fa = foot(a, A[M - m]), fd = foot(d, B[M - m]); if (pa.kind <= 1 && onOther(k, a[0], a[2]) && onOther(k, d[0], d[2])) continue; wall(fa, fd, [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], Math.min(fa[1], fd[1]) - 3, c[2]]); st.skirts++; } }
     });
     st.ribbon = Math.round(st.ribbon);
 
