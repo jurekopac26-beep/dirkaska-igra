@@ -15,7 +15,7 @@ const Sfx = (function () {
   function create(hint) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { return false; } }
+    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { W.err = errName(e); return false; } }
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -220,6 +220,49 @@ const Sfx = (function () {
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.09 * vol, now + 0.02); g.gain.setValueAtTime(0.09 * vol, now + dur); g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.06);
     for (const f of [f0, f0 * 1.25]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(lp); o.start(now); o.stop(now + dur + 0.08); }
     lp.connect(g); if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan || 0, -1, 1); g.connect(pn); pn.connect(bus); } else g.connect(bus);
+  }
+  // the endless drive: a vehicle of the traffic going by (vol 0..1 by the room left and the speed between the two; x, z where it is; big: a
+  // bus or a lorry, lower; rel m/s the speed between them: a quicker one shorter and its fall steeper): the rush of its air, a band of noise
+  // swept down (its Doppler shift), and its engine's low drone falling with it, on its side of the camera
+  function passBy(vol, x, z, big, rel) {
+    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(vol) || vol <= 0.02) return;
+    const now = ctx.currentTime, v = clamp(vol, 0, 1), dur = clamp(0.95 - (rel || 0) / 80, 0.45, 0.95), up = dur * 0.4, f0 = big ? 1400 : 2300;
+    const cam = typeof Render !== 'undefined' ? Render.camera : null;
+    let pan = 0; if (cam) { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z; pan = clamp((dx * e[0] + dz * e[2]) / Math.max(Math.hypot(dx, dz), 4), -0.85, 0.85); }
+    const pn = mkPan(0); if (pn.pan) { pn.pan.setValueAtTime(pan, now); pn.pan.linearRampToValueAtTime(pan * 0.5, now + dur); } pn.connect(bus);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f0 * 0.32, now + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.22 * v, now + up); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp); bp.connect(g); g.connect(pn); src.start(now, Math.random() * 1.5); src.stop(now + dur + 0.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; const h = big ? 62 : 105;
+    o.frequency.setValueAtTime(h * 1.12, now); o.frequency.setValueAtTime(h * 1.12, now + up * 0.8); o.frequency.exponentialRampToValueAtTime(h * 0.86, now + up * 1.4);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = big ? 380 : 520; lp.Q.value = 0.7;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime((big ? 0.13 : 0.08) * v, now + up); g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(lp); lp.connect(g2); g2.connect(pn); o.start(now); o.stop(now + dur + 0.05);
+  }
+  // the endless drive: seconds on the clock (add s; k 'pass', 'near' or 'vnear'): a bell's chime rising, a note more the more seconds
+  // (one under 1 s, up to four at 4 s and more), pitched higher and richer for a close pass (near: a fifth above with an octave's shimmer;
+  // vnear: higher again, its overtones brighter and a sparkle of noise on top). None for no seconds.
+  function bonus(add, k) {
+    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(add) || add <= 0) return;
+    const now = ctx.currentTime, n = add >= 4 ? 4 : add >= 2.5 ? 3 : add >= 1 ? 2 : 1, semi = k === 'vnear' ? 7 : k === 'near' ? 4 : 0;
+    const base = 784 * Math.pow(2, semi / 12) * (1 + Math.min(add, 8) / 40), step = [1, 1.25, 1.5, 2], gap = 0.075, rich = k === 'vnear' ? 2 : k === 'near' ? 1 : 0;
+    const out = ctx.createGain(); out.gain.value = 0.16; out.connect(master);
+    for (let j = 0; j < n; j++) {
+      const t = now + j * gap, f = base * step[j], dur = j === n - 1 ? 0.55 : 0.22;
+      const parts = rich === 2 ? [[1, 1], [2, 0.35], [3.01, 0.18], [4.2, 0.08]] : rich === 1 ? [[1, 1], [2, 0.3], [3.01, 0.1]] : [[1, 1], [2.76, 0.12]];
+      for (const [m, a] of parts) {
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * m;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / Math.sqrt(m));
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+      }
+    }
+    if (rich === 2) {
+      const t = now + (n - 1) * gap, src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t, Math.random()); src.stop(t + 0.32);
+    }
   }
   // someone on foot (or on a bicycle) knocked down: a dull, soft thump
   function thud(v) {
@@ -1325,7 +1368,7 @@ const Sfx = (function () {
 
   function resume() {
     if (!ctx && !create()) return;
-    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { } }   // (refused: heal and watch try again)
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); } }   // (refused: heal and watch try again)
     idleKick();
   }
   function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
@@ -1375,7 +1418,7 @@ const Sfx = (function () {
   function heal() {
     if (!running || (typeof document !== 'undefined' && document.hidden)) return;
     const t = performance.now(); if (t - reTry < 1000) return; reTry = t;
-    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+    try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); }
   }
   // is the race really heard? (popravek 22. 12.: still no sound in any race on a phone, while the garage and the menu's music, each with a
   // context of its own, played.) Once a second while the race runs, the sound is on and the page is shown: the context runs, its clock goes
@@ -1384,7 +1427,8 @@ const Sfx = (function () {
   // clock stands, silence or not a number at its end) is not waited for any longer: closed, and a new one built with all the voices, with the
   // larger buffer ('playback': a phone too slow for the small one gets its sound too). Each further try waits twice as long (3, 6, ... 96 s),
   // a new race or the end of a pause starts from 3 s again
-  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '' };
+  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '', err: '', rate: -1, top: 0, out: '' };
+  const errName = (e) => String((e && (e.name || e.message)) || e).replace(/\s+/g, '_').slice(0, 40);   // (the last refusal of the sound, for the report: health)
   let ear = null, earB = null;
   function regain(g, v) { if (g.gain.value > v * 0.5) return; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ctx.currentTime); W.why = 'gain'; }
   function peakOut() {   // the loudest sample at the way out now (-1: this browser cannot say; NaN: broken)
@@ -1401,12 +1445,13 @@ const Sfx = (function () {
     const t = performance.now(), el = t - W.t; if (W.t && el < 1000) return;
     const c = ctx.currentTime, dc = c - W.clock, first = !W.t || el > 5000; W.t = t; W.clock = c;
     if (first) { W.bad = 0; return; }   // (after a pause or a long frame: measured from now on)
+    W.rate = dc / (el / 1000); W.out = [master, bus, duck].map(g => +g.gain.value.toFixed(2)).join('/');
     let ok = ctx.state === 'running';
     if (!ok) W.why = ctx.state;
     else if (dc < el / 2000) { ok = false; W.why = 'clock'; }
     else {
       regain(master, volume); regain(bus, 1);
-      W.peak = peakOut(); if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
+      W.peak = peakOut(); if (W.peak > W.top) W.top = W.peak; if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
     }
     if (ok) { W.bad = 0; return; }
     if (++W.bad >= 3 * 2 ** Math.min(5, W.tries)) { W.tries++; rebuild(); }
@@ -1887,9 +1932,10 @@ const Sfx = (function () {
   const engines = () => ctx && eng ? { player: { kind: eng.kind, f: +eng.o.frequency.value.toFixed(1), boost: +eng.boost.toFixed(2), pops: eng.pops, bov: eng.bov || 0 }, shifts,
     ai: ai.map(v => ({ kind: v.car && v.car.m.sndP ? v.car.m.sndP.kind : v.kind, car: v.car ? v.car.name : null, dop: +v.dop.toFixed(3), gain: +v.out.gain.value.toFixed(4) })) } : null;
   // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
-  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why });
+  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
+    hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
   const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
-    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
+    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;
 })();
