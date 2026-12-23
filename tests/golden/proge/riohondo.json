@@ -153,12 +153,12 @@
  },
  "world": {
   "riohondo": {
-   "meshes": 735,
-   "verts": 867612,
+   "meshes": 727,
+   "verts": 861264,
    "instances": 6484,
    "props": 70,
    "crowd": 186,
-   "world": "d16971f5",
+   "world": "ef8adcb",
    "propsHash": "fb5fac24",
    "floor": "32c58a94/9632",
    "groups": {
@@ -178,9 +178,9 @@
     "roadwear:MeshLambertMaterial": "f567bece",
     "worn:MeshLambertMaterial": "cd114c0a",
     "brakeBoards:MeshLambertMaterial": "6789670b",
-    "life:MeshLambertMaterial": "44d559c5",
-    "lifeShadow:MeshBasicMaterial": "b7446600",
-    "life:MeshBasicMaterial": "e6b3d9fb",
+    "life:MeshLambertMaterial": "916a9dff",
+    "lifeShadow:MeshBasicMaterial": "a1d87abb",
+    "life:MeshBasicMaterial": "8f29a1a0",
     "people:MeshLambertMaterial": "27a1e2fe",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "914a8b43",
