@@ -55,16 +55,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 1.983, y0: 0.415, lean: 0, yc: 0.415, w: 0.5, h: 0.17 },
       zmigavci: { front: { x: 1.876, y: 0.5, z: 0.625, w: 0.06, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.5, y: 0.6, z: 0.824, host: 'body' },
         rear: { x: -1.981, y: 0.32, z: 0.42, part: 'bumperR' }, mirror: { x: 0.1605, y: 0.925, z: 0.675, w: 0.06, parts: ['mirrorL', 'mirrorR'] } },
-      relijske_luci: { bumper: [1.98, 0.4, 0.33], nose: [1.925, 0.45], intake: [1.983, 0.36, 0.74, 0.1], roof: [0.12, 0.5, 0.995], pod: [1.98, 0.29, 0.54, 0.45], foot: 0.33, part: 'bumperF' },
+      relijske_luci: { bumper: [1.98, 0.4, 0.33], nose: [1.925, 0.45], intake: [1.983, 0.36, 0.74, 0.1], roof: [0.165, 0.5, 1.003], pod: [1.98, 0.29, 0.54, 0.45], foot: 0.33, part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room where the two round lamps a side are (wide: the design's top out to the corner, as
       // RAKETA's), the band across the tail over the plate; the boot lid between the hips; the tow points beside the mouth (high: a strap
       // hangs on the bumper's face, over a lip; none behind rally lamps) and over the tail's foot (between a diffuser's fins); the flaps
       // behind the wheels (no sills' guards: the pipes)
       zadnje_luci: { x: -1.964, zc: 0.415, yc: 0.56, w: 0.14, h: 0.3, s: 0.75, shape: [[-0.107, 0.045], [-0.107, -0.045], [0.107, -0.045], [0.107, 0.045]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.982, y: 0.58, w: 0.29, h: 0.03, part: 'body' } },
-      prtljaznik: { x: [-1.88, -1.13], w: 0.55, part: 'trunk' },
+      prtljaznik: { x: [-1.88, -1.13], w: 0.55, cells: 5, part: 'trunk' },
       vlecne_kljuke: { f: [1.98, 0.42, 0.44], r: [-1.98, 0.3, 0.2], behindLamps: true },
-      lovilci_blata: { x: [0.8, -1.49], z: [0.62, 0.83], y: [0.33, 0.09], part: 'body' },
+      lovilci_blata: { x: [0.78, -1.51], z: [0.62, 0.83], y: [0.33, 0.09], part: 'body' },
       // (js/deli/streha.js) the aerials on the boot lid (the rod and the fin mid-lid ahead of a wing, the stub at its front edge, the
       // whip's foot on the roll bar's deck ahead of it: its tip short of a wing; the stub and the whip on the right hip, clear of a lid's
       // ducktail)
@@ -73,7 +73,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       ogledala: { x: 0.14, y: 0.94, z: 0.675, w: 0.04, h: 0.05, d: 0.08, z0: 0.63 },
       vrata: { x: [-0.55, 0.23], y: [0.31, 0.66], handle: [-0.45, 0.62, 0.812, 0.12, 0.025], win: null },
       zavore: { s: 1 },
-      matice: { k: 4, r: 0.2 },
+      matice: { k: 4, r: 0.2, lock: true },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet and the tail (not over the open cockpit: the stock twin stripes
       // give way to them), the decals on the doors (up to the cockpit's front, where the loft has a section: flames in one piece) and the
       // fenders ahead of them, on the bonnet and the boot lid; the sun strip on the windscreen's own pane (as wide as the glass in its
@@ -86,7 +86,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       celjusti: { r: [0.092, 0.171], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the straight six's bay: the filter against the block's side (its duct to its top), the battery on
       // the floor beside it, the turbo against its front, the control box on its top behind the air cleaner; the struts and bars at the wheels
-      filter_zraka: { x: 0.82, y: 0.5, z: -0.37 }, akumulator: { x: 1.0, y: 0.21, z: 0.42 }, turbo: { x: 1.22, y: 0.35, z: 0.18 }, cip: { x: 0.62, y: 0.68, z: 0.15 },
+      filter_zraka: { x: 0.82, y: 0.5, z: -0.35 }, akumulator: { x: 1.0, y: 0.21, z: 0.42 }, turbo: { x: 1.22, y: 0.35, z: 0.18, twin: [-0.1, -0.005] }, cip: { x: 0.62, y: 0.672, z: 0.15 },
       vzmeti: { in: 0.13, top: 0.76 }, amortizerji: { in: 0.13, top: 0.72 }, stabilizatorji: { in: 0.13, floor: 0.21 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, the cockpit an open top (its 'r' segments without a top: the lining,
