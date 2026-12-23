@@ -2682,8 +2682,8 @@
       "naklon": 0.12,
       "serpentine": 0.35,
       "serpentine_m": 18,
-      "gor": true,
-      "tesno": false
+      "gor": false,
+      "tesno": true
     },
     "s2": "S2C_35TLH_20250703_0_L2A",
     "dalec": 9000,

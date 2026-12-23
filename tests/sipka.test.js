@@ -1,7 +1,7 @@
 // Šipka: an open road over the Shipka Pass in the central Balkan range (Bulgaria) with four ways to drive it on one card, as Kanaba (def.modes:
 // the race, the time trial, the duel in the traffic and the run from the police). The road: the real line at full scale and about 4.8 km, from
-// ~1064 m on the north side of the road over the pass (I-5) through the beech forest up to the saddle (~1206 m), and on the old narrow road up
-// the ridge to just below the summit of Šipka (~1309 m); four hairpins (one in the forest, three on the ridge). They drive on the right. No car
+// ~1063 m on the north side of the road over the pass (I-5) through the beech forest and a short dip to the saddle (~1191 m), and on the old
+// narrow road up the ridge to just below the summit of Šipka (~1307 m); four hairpins (one in the forest, three on the ridge). They drive on the right. No car
 // falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and the shared world of the passes
 // (js/world-prelaz.js, Šipka's own trees and the stone tower: js/world-sipka.js) reads it: the terrain's rows, the land cover's run-length
 // code, the satellite colours, the far view's grid; no lake, no cable car. The open road's traffic: its own mix (def.traffic), cars most. A
@@ -23,7 +23,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, on the right, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.0 && !def.leftHand && def.name === 'Šipka, Bolgarija' && def.en.name === 'Shipka, Bulgaria',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1064 m over the pass up to ~1309 m below the summit, 4.7-4.9 km', Math.abs(def.alt[0] - 1064) < 10 && Math.abs(def.alt[1] - 1309) < 10 && T.raceLen > 4700 && T.raceLen <= 4900 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
+check('track: from ~1063 m over the pass up to ~1307 m below the summit, 4.7-4.9 km', Math.abs(def.alt[0] - 1063) < 3 && Math.abs(def.alt[1] - 1307) < 3 && T.raceLen > 4700 && T.raceLen <= 4900 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('sipka'));
 check('track: no drop to fall into (falling over the edge is Killar\'s alone)', !def.dropAt && !T.def.dropAt);
@@ -47,8 +47,11 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   check('flyover: from the start over the hairpins, the spring and the pass to the finish, in order, every caption on the race\'s road',
     fly.length >= 4 && fly[0][1] === 'START' && fly[fly.length - 1][0] === -1 && fd.every((d, k) => (!k || d > fd[k - 1]) && d <= T.raceLen) && fly.some(f => f[1] === 'Izvir'),
     fly.map(f => f[0] + ' ' + f[1]).join(' | '));
+  // the road dips to the saddle as the terrain does (Copernicus DEM: ~1197 m by the houses, ~1190 m on the saddle), no flat step held at the highest point
+  let top = -1e9, low = 1e9; for (let d = 2600; d < 3400; d += 5) top = Math.max(top, alt(d)); for (let d = 3400; d < 3600; d += 5) low = Math.min(low, alt(d));
+  check('heights: a short dip to the saddle (~1190 m), then the climb to the line', top - low > 4 && top - low < 9 && Math.abs(low - 1190) < 3, `${top.toFixed(1)} -> ${low.toFixed(1)} m`);
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
-  check('grades: uphill all the way, nowhere steeper than ~12.5 %', gmax < 0.125 && T.hFinish > T.hStart + 200, `steepest ${(gmax * 100).toFixed(1)} %, ${Math.round(T.hFinish - T.hStart)} m start to finish`);
+  check('grades: over 200 m up from the start to the line, nowhere steeper than ~12.5 %', gmax < 0.125 && T.hFinish > T.hStart + 200, `steepest ${(gmax * 100).toFixed(1)} %, ${Math.round(T.hFinish - T.hStart)} m start to finish`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (the beech forest most of it, the

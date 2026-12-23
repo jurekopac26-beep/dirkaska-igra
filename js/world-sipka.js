@@ -89,10 +89,19 @@
   };
 
   /* ---- a field gun of the old kind on its two spoked wheels (no maker's mark, no inscription): the wheels octagons, the barrel an
-     eight-sided cone on the carriage, its trail to the ground; local +z the muzzle (~200 vertices) ---- */
+     eight-sided cone on the carriage, its trail to the ground; local +z the muzzle (~200 vertices). It stands on the slope as it lies: the
+     ground read under both wheels and under the trail's end, the whole gun leant to that plane ---- */
   function cannon(g, x, z, h, RL) {
-    const y = caGround(x, z), c = Math.cos(h), s = Math.sin(h);
-    const W = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
+    const c = Math.cos(h), s = Math.sin(h), at = (lx, lz) => caGround(x + lx * c - lz * s, z + lx * s + lz * c);
+    const yl = at(-0.78, 0), yr = at(0.78, 0), y = (yl + yr) / 2, pr = (yr - yl) / 1.56, pf = (y - at(0, -2.1)) / 2.1;   // (the slope across and along the gun)
+    const fl = Math.hypot(1, pf), F3 = [-s / fl, pf / fl, c / fl], k0 = pr * F3[1], q = [c - k0 * F3[0], pr - k0 * F3[1], s - k0 * F3[2]], ql = Math.hypot(...q), R3 = q.map(v => v / ql);
+    const U3 = [F3[1] * R3[2] - F3[2] * R3[1], F3[2] * R3[0] - F3[0] * R3[2], F3[0] * R3[1] - F3[1] * R3[0]];
+    const W = (lx, ly, lz) => [x + lx * R3[0] + ly * U3[0] + lz * F3[0], y + lx * R3[1] + ly * U3[1] + lz * F3[1], z + lx * R3[2] + ly * U3[2] + lz * F3[2]];
+    const bx = (cy, cz, sx, sy, sz, col) => {   // (a box in the gun's own frame: box() keeps to the level)
+      const v = []; for (const lz of [cz - sz / 2, cz + sz / 2]) for (const [lx, ly] of [[-sx / 2, cy], [sx / 2, cy], [sx / 2, cy + sy], [-sx / 2, cy + sy]]) v.push(W(lx, ly, lz));
+      const inn = W(0, cy + sy / 2, cz);
+      for (const [a, b, d, e] of [[1, 2, 6, 5], [0, 4, 7, 3], [3, 7, 6, 2], [0, 1, 5, 4], [4, 5, 6, 7], [1, 0, 3, 2]]) g.quadO(v[a], v[b], v[d], v[e], col, inn);
+    };
     const iron = vary([0.27, 0.28, 0.25], RL, 0.03), wood = vary([0.36, 0.29, 0.21], RL, 0.04), dark = [0.1, 0.1, 0.09];
     for (const sx of [-1, 1]) {   // (the wheels: 0.62 m in radius, their faces both ways)
       const lx = sx * 0.78, rim = [];
@@ -100,9 +109,9 @@
       const hub = W(lx, 0.62, 0);
       for (let k = 0; k < 8; k++) { const r0 = rim[k], r1 = rim[(k + 1) % 8]; g.triO(hub, r0, r1, wood, W(lx - sx, 0.62, 0)); g.triO(hub, r1, r0, wood, W(lx + sx, 0.62, 0)); }
     }
-    box(g, ...W(0, 0.5, 0), 1.62, 0.12, 0.12, h, wood);   // (the axle)
-    box(g, ...W(0, 0.18, -1.15), 0.34, 0.34, 1.9, h, wood);   // (the trail, down to the ground behind)
-    box(g, ...W(0, 0.6, -0.1), 0.56, 0.3, 1.2, h, wood);   // (the cheeks under the barrel)
+    bx(0.5, 0, 1.62, 0.12, 0.12, wood);   // (the axle)
+    bx(0.02, -1.15, 0.34, 0.5, 1.9, wood);   // (the trail, down to the ground behind)
+    bx(0.6, -0.1, 0.56, 0.3, 1.2, wood);   // (the cheeks under the barrel)
     const ring = (lz, r, ly) => { const o = []; for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; o.push(W(Math.cos(a) * r, ly + Math.sin(a) * r, lz)); } return o; };
     const B = ring(-0.75, 0.22, 0.92), F = ring(1.55, 0.13, 1.06), ax = W(0, 0.99, 0.4);
     for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; g.quadO(B[k], B[j], F[j], F[k], iron, ax); }
