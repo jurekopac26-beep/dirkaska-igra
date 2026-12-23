@@ -55,7 +55,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 2.33, xr: -2.35, w: 0.8, yf: 0.15, yr: 0.34, sill: [-1.0, 0.9], ws: 0.91, ys: 0.13, lipF: [2.155, 0.145, 0.41, 0.012, 1.96], exh: [0.84, 0.045], partF: 'splitter', partR: 'diffuser' },
       hauba: { x0: 0.12, x1: 2.0, w: 0.6, rel: true },
       maska: { x: 2.334, y0: 0.31, lean: 0, yc: 0.31, w: 0.9, h: 0.2, comb: 1.25, part: 'bumperF' },
-      zmigavci: { front: { x: 2.334, y: 0.41, z: 0.66, w: 0.1, h: 0.025, part: 'bumperF' }, side: { x: 0.38, y: 0.62, z: 0.925, hosts: ['fenderL', 'fenderR'] },
+      zmigavci: { front: { x: 2.334, y: 0.41, z: 0.66, w: 0.1, h: 0.025, part: 'bumperF' }, side: { x: 0.38, y: 0.62, z: 0.934, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.352, y: 0.62, z: 0.6, part: 'bumperR' } },
       relijske_luci: { bumper: [2.33, 0.3, 0.3], nose: [2.32, 0.56], intake: [2.334, 0.31, 0.9, 0.2], roof: [-0.62, 0.6], pod: [2.28, 0.58, 0.68, 0.62], foot: 0.34, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in the place of the slim lamps in the band; the exhausts under the bumper's corners (no lid: the
@@ -211,7 +211,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.bar([0.04, 0.935, -0.52], [0.0, 0.95, 0.22], 0.01, B, { n: 4, part: 'wiperFront' });
         K.part('trunk', () => K.deli('zaluzije', () => {}));   // (the garage's louvres on the glass: none stock)
         K.part('body', () => K.deli('antena', () => {}));   // (the garage's aerials on the roof: none stock)
-        for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
+        // (the garage's repeaters on the front wings: drawn flat, laid here along the wing's side, widening forward: 3 mm off the metal, over a decal or a stripe there)
+        { const face = K.face, z0 = L.prop(0.38, 'w'), off = K.fitted.nalepke || K.fitted.crte ? 0.009 : 0.003;
+          K.face = (pts, col, o) => face(o && /^fender/.test(o.host) ? pts.map(([x, y, z]) => [x, y, z + Math.sign(z) * (L.prop(x, 'w') - z0 + off)]) : pts, col, o);
+          try { K.deli('zmigavci', () => {}); } finally { K.face = face; } }
+        for (const id of ['relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         // ---- the hinges: the bonnet at the cowl, the boot lid at the rear glass, the doors at their front edges, the bumpers at their tops ----
         K.hinge('hood', [0.07, 0.885, -0.6], [0.07, 0.885, 0.6]);
         K.hinge('trunk', [-1.9, 0.965, -0.6], [-1.9, 0.965, 0.6]);
