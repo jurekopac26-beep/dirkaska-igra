@@ -105,6 +105,7 @@
       // the verge by a drop in the ground's own colours out to the wall, the concrete only in the wall's narrow crown (as the road's low walls
       // are; the whole verge was painted as coping: ~1.3 km of pale slabs), the walls' texture laid along the road and up the face
       vergeSoil: true,
+      rowOut: true,   // (the map's tree rows by the road, nearer to it than the drawn verge is wide: moved out to just behind it, not dropped)
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
       // the gorge at the rock bridge (OSM: the Vorotan's line and the natural bridge's cave under the road, docs/proge/tatev.md): the river up to
@@ -116,6 +117,11 @@
         const DN = [[-678.6, 68.1], [-688.5, 73.4], [-690.8, 81.1], [-689.5, 91.5], [-686.4, 106.7], [-681, 122.6], [-680.7, 148.6], [-676.5, 163.2], [-670.7, 177.7],
           [-663.3, 188.4], [-650.9, 199.1], [-644.2, 203.3], [-636.8, 212.5], [-632.9, 230.5], [-634.7, 248.9], [-634.7, 264.6], [-635.2, 275.2], [-637.3, 290.2],
           [-654.1, 325.9], [-663.8, 358.7], [-663.7, 381.6]];
+        // the map's scree (def.scree, OSM's natural=scree): small stones close together inside its outlines, a few bigger ones among them
+        for (const p of T.def.scree || []) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
+          const In = (x, z) => { let q = false; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) if ((p[a + 1] > z) !== (p[b + 1] > z) && x < (p[b] - p[a]) * (z - p[a + 1]) / (p[b + 1] - p[a + 1]) + p[a]) q = !q; return q; };
+          for (let z = z0; z < z1; z += 1.7) for (let x = x0; x < x1; x += 1.7) { const a = x + c.R() * 1.7, b = z + c.R() * 1.7, r = 0.22 + Math.pow(c.R(), 3) * 0.75, f = 0.85 + c.R() * 0.3; if (!In(a, b) || vrNear(a, b).dd < r + 0.6) continue;
+            rock(c.scen.get(a, b), a, caGround(a, b) + r * 0.15, b, r * 1.4, r * 0.75, r, c.R() * 6.3, [0.54 * f, 0.5 * f, 0.45 * f], c.R, 0.35); } }
         const gw = new GB(true), gb = new GB(true), wc = [1, 1, 1], uv = (q) => [q[0] / 16, -q[2] / 16], P2 = API.VR; let n = 0;
         // (the line rounded, a section every ~4 m: one level across it, a little over the lowest ground of the bed; each side out to where the ground
         // rises over it, 6 m at the most; then the wet stones and the gravel of the bank, paler outwards into the ground's own colour)
@@ -1535,7 +1541,7 @@
         }
       }
       const kb = KN.indexOf('broad');
-      if (kb >= 0) for (const [x, z, row] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road)
+      if (kb >= 0) for (let [x, z, row] of def.trees || []) { if (row && LK.rowOut) { const v = vrNear(x, z), sd = (x - T.px[v.i]) * T.nx[v.i] + (z - T.pz[v.i]) * T.nz[v.i] < 0 ? -1 : 1; if (v.dd < 1.5) { x += sd * T.nx[v.i] * (1.5 - v.dd); z += sd * T.nz[v.i] * (1.5 - v.dd); } } if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road)
     }
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
 
