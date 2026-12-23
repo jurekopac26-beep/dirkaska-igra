@@ -49,3 +49,15 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 6. **Bankina** ob asfaltu je oranžno rjav pas po celi progi (slika spodaj); za barvo in širino ni vira. Ali naj ostane?
 
    ![Bankina in poti pri 1340 m](../slike/cusco/faza2-1340m-po.webp)
+
+## Tretja faza (23. 12. 2026): odgovora uporabnika
+
+- **Bankina (kartica 300, izbira 2)**: ob asfaltu je siva utrjena bankina, rjavega pasu ni več (kot pri progi Tianmen). Spremenjena je samo barva 0,6 m širokega pasu (`road.shoulder` v `js/world-cusco.js`); širina 0,6 m je ocena, vira zanjo ni. Rob trka in naklon ceste sta nespremenjena (geometrija ista, zato meritev pred/po ni potrebna).
+- **Drevored (kartica 301, izbira 2)**: drevored w1039912209 (OSM, 2367–2529 m desno) je narisan tik za črto ograje, 1,5–2 m za njo (**ocena**, dlje od ceste kot v OSM), drevo na 8 m (domneva, kot pri drugih drevoredih), do 21 dreves. Trkov nimajo; stojijo za ograjo, zunaj vozne površine.
+- Klici risanja: brez novih (drevesa so v kosih okolice); oglišča: do 21 dreves več.
+- Potreben golden: `cusco` (osveži `golden.yml`).
+
+| | pred | po |
+|---|---|---|
+| bankina, 1340 m | ![pred](../slike/cusco-faza-3/1340m-pred.webp) | ![po](../slike/cusco-faza-3/1340m-po.webp) |
+| drevored, 2450 m | ![pred](../slike/cusco-faza-3/2450m-pred.webp) | ![po](../slike/cusco-faza-3/2450m-po.webp) |

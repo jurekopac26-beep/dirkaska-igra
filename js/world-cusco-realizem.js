@@ -7,7 +7,8 @@
      BLD   77 buildings up to 250 m from the road (the import went to ~100 m), as rectangles; the angular ones in 2-4 parts;
      WOODS the woods and the scrub (natural=wood, landuse=forest, natural=scrub) into the land cover's 16 m cells: the builder plants its trees
            there and colours the ground;
-     ROWS  the tree rows (natural=tree_row), only the trees past the barrier line (all of w1039912209 stands on the game's verge or by it);
+     ROWS  the tree rows (natural=tree_row), only the trees past the barrier line; w1039912209 (2367-2529 m, right) stands on the game's verge,
+           so its trees are moved out to 1.5 m past the barrier line (ROWOUT; the user's choice 23. 12. 2026, the 1.5 m is an estimate);
      WALLS the retaining walls by the junction (height=2), only past the barrier line;
      the gate n6668272936 on the concrete path w709383930 and the bus stop n13785272260, both moved out past the barrier line (OSM: 5 and
      2 m from the road's middle; with no collisions a car would go through them).
@@ -63,6 +64,7 @@
     [743.7, -1040.2, 765.5, -1153.0, 926.0, -1268.1, 961.6, -1272.1, 972.5, -1328.1],   // w1039912206
     [854.9, -1371.7, 878.7, -1374.4, 901.9, -1365.1, 910.1, -1330.1, 904.8, -1302.2, 887.4, -1279.9, 865.3, -1260.6, 835.2, -1243.6, 801.8, -1224.0],   // w1039912207
     [771.6, -1223.4, 688.8, -1169.1] ];   // w1039912208
+  const ROWOUT = [2367, 2529, 1, 1.5];   // w1039912209: metres after the start (from, to), side (right), metres past the barrier line (estimate)
   const WALLS = [
     [993.2, -1350.4, 1001.3, -1356.6, 1007.8, -1363.1, 1014.2, -1374.3],   // w1184905354
     [986.6, -1351.9, 996.6, -1358.1, 1004.9, -1366.2, 1008.1, -1374.3, 1010.0, -1384.4, 1009.6, -1396.2, 1024.1, -1410.7] ];   // w1184905355
@@ -121,6 +123,11 @@
       points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 7 + 4 * h3, wid = hgt * (0.85 + 0.25 * h1), n = vrNear(x, z);
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
+    { const T = API.T, [m0, m1, side, out] = ROWOUT; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
+      for (let m = m0; m <= m1; m += 8) { const i = T.idx(T.startS + m), q = ++k + 900, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + out + h1 * 0.5),
+        x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, hgt = 7 + 4 * h3, wid = hgt * 0.6, n = vrNear(x, z);
+        if ((n.i >= 0 && n.dd < 1) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
+        putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
     geo.dispose();
   }
 
