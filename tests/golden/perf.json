@@ -128,9 +128,9 @@
  "sosnova": {
   "calls": 199,
   "maxCalls": 245,
-  "kverts": 392,
-  "maxKverts": 561,
-  "jsMs": 1.36
+  "kverts": 388,
+  "maxKverts": 554,
+  "jsMs": 1.59
  },
  "izoard": {
   "calls": 169,

@@ -154,15 +154,15 @@
  "world": {
   "sosnova": {
    "meshes": 282,
-   "verts": 411996,
+   "verts": 409404,
    "instances": 2213,
    "props": 38,
    "crowd": 1,
-   "world": "a63c48e9",
+   "world": "f0ae4cc5",
    "propsHash": "fd7764d3",
    "floor": "6b0964ea/3388",
    "groups": {
-    "-:MeshLambertMaterial": "c33687c6",
+    "-:MeshLambertMaterial": "3b46c423",
     "-:MeshBasicMaterial": "430153a3",
     "osmFences:MeshLambertMaterial": "634cb27a",
     "roadside-asphalt:MeshLambertMaterial": "fea3d12",
