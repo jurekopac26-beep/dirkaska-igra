@@ -86,7 +86,7 @@ DESC_EN = ('A circuit among the rice fields of north-east Thailand near Buriram:
 # Turn 1, and comes back ~200 m after it; the lane lies 5 m behind the barrier (Core), so WALLS draws its way; the 13 crews' boxes in the middle of the pit building, the player's the 7th; the garages along the lane
 # (OSM: the main grandstand's building ~215 m, its front ~28 m from the centre line, and the building after it) ----
 PIT = [-15, -480, 482, -55, 40]   # (the player's box: the 7th crew's, -60 .. -50 m: Core's crewBoxes, the box centres pitRow[0] + 5 + 10 k)
-PIT_LANES = [45, 75]   # (OSM: the way in leaves the road's edge ~40 m before, the way out is back on it ~75 m after)
+PIT_LANES = [50, 75]   # (OSM: the way in parts from the middle of the road ~40 m before, at -520 m; 10 m more to brake in; the way out is back on the road ~75 m after)
 PIT_ROW = [-120, 0]
 PIT_BOX = [-160, 50, -1]   # (the garages: World's RB_LOOK.buriram.pitBox, as long as the building in OSM, way 442694158: -162 .. +53 m; the crews' 13 open; the main grandstand behind and above them: World's brMain)
 # the barrier between the circuit and the lane, each stretch easing into the next (the ease before its start; the last one's easing out after):
@@ -325,7 +325,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xdcdfd6, sun: 0xffecc6, sunI: 1.26, sky: 0x8bb6e0, gnd: 0x66783c, hemiI: 0.62, tint: [1.01, 1.0, 0.95], sat: 1.03, sunOff: [-62, 84, 48], split: [[0.96, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
     say: 'Buriram',
     grassNat: 0.55, lawn: [0.98, 1.04, 0.86],
-    zivali: { a: ['buffalo', 'egret'], t: ['palmHut', 'waterTank'], open: true },
+    zivali: { a: [null, 'egret'], t: ['palmHut', 'waterTank'], open: true },
     id: 'buriram', name: 'Buriram, Tajska', theme: 'buriram', laps: 3, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Buriram, Thailand', desc: %(desc_en)s },

@@ -1,7 +1,7 @@
 {
  "sim": {
   "pikesg/race/cs": {
-   "digest": "698aeb0845982d85536c13bd",
+   "digest": "1467062ced6cc64a8008104c",
    "lead": 1935.5,
    "car0": [
     -362.23,
@@ -15,7 +15,7 @@
    }
   },
   "pikesg/demo/cs": {
-   "digest": "cae6601585ab3473e4e4a512",
+   "digest": "dbfa8e9036185481b4415013",
    "lead": 1940.2,
    "car0": [
     -365.2,
@@ -23,13 +23,13 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 3,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "pikesg/upg/cs": {
-   "digest": "b7bc1654ac1b58d2b93f441e",
+   "digest": "febfb3ead5d4ce7c0a76e090",
    "lead": 1932.7,
    "car0": [
     -359.7,
@@ -43,7 +43,7 @@
    }
   },
   "pikesg/crash/cs": {
-   "digest": "b4cfdf3488cf3cef324164a9",
+   "digest": "c7a0cffd1302d96e439590df",
    "lead": 1798.4,
    "car0": [
     -228.24,
@@ -57,7 +57,7 @@
    }
   },
   "pikesg/formula/cs": {
-   "digest": "7cfaf1edde4f9394e7f5d5ff",
+   "digest": "763bd25adf90c062dbbf6498",
    "lead": 1779,
    "car0": [
     -209.23,
@@ -71,7 +71,7 @@
    }
   },
   "pikesg/lm/cs": {
-   "digest": "583c383926e3dd84e802a3a8",
+   "digest": "3badcdba663d1c2361325cee",
    "lead": 1736.3,
    "car0": [
     -170.5,
@@ -85,7 +85,7 @@
    }
   },
   "pikesg/car/cs": {
-   "digest": "c9c23ba6fc945fd91ef7b06b",
+   "digest": "fd61db2393f45a3c58756626",
    "lead": 1815.1,
    "car0": [
     -244.61,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4988b46fec06d64296e5f12f"
+   "digest": "b0f4e465d0c27d6e21e5d5d8"
   },
   "pikesg/cs/rain": {
    "finished": 1,
@@ -118,27 +118,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "33be9b028a756303856c0a98"
+   "digest": "95bfda29d5e086da7567a636"
   },
   "pikesg/cs/formula": {
    "finished": 1,
    "cars": 1,
-   "winner": 211.86,
+   "winner": 211.88,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "2808f6813baa912558a2cca3"
+   "digest": "57d3509e1b3f99e37ca112ec"
   },
   "pikesg/cs/lm": {
    "finished": 1,
    "cars": 1,
-   "winner": 221.06,
+   "winner": 221.1,
    "spins": 0,
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "ec43cb6ffffb15801160b37a"
+   "digest": "3aa1a9099422bcde21218c67"
   },
   "pikesg/cs/car": {
    "finished": 1,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ea3babc888f1ea5f8e17af13"
+   "digest": "321b27fe7be9b763a60b3c18"
   }
  },
  "world": {

@@ -1,21 +1,21 @@
 {
  "sim": {
   "luanda/race/cs": {
-   "digest": "888a8300866c7450d9dc0ba4",
-   "lead": 2729.4,
+   "digest": "0d6eca769dece709987c64bc",
+   "lead": 2731.3,
    "car0": [
-    1015.51,
-    -2169.13
+    1013.61,
+    -2171.74
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "luanda/demo/cs": {
-   "digest": "9b3911e02e2c6848a1b176b4",
+   "digest": "52d85c1b3d7343fb6a9663d2",
    "lead": 2881.9,
    "car0": [
     1109.87,
@@ -29,7 +29,7 @@
    }
   },
   "luanda/upg/cs": {
-   "digest": "d9ec83fc3fd97f8d947098ec",
+   "digest": "52a81951b34bc85d9265492f",
    "lead": 2877.2,
    "car0": [
     1107.74,
@@ -43,39 +43,39 @@
    }
   },
   "luanda/crash/cs": {
-   "digest": "63f3b235cd867f90f1ff8a98",
-   "lead": 2715.4,
+   "digest": "91fe8195bbf43587434879b8",
+   "lead": 2713.9,
    "car0": [
-    962.08,
-    -2237.74
+    955.34,
+    -2258.66
    ],
    "cover": {
-    "dmg": 0.5,
+    "dmg": 0.48,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "luanda/formula/cs": {
-   "digest": "2d6fcab1adb537af7cd9aa8f",
-   "lead": 3381.4,
+   "digest": "2460c96027db0d37cb067592",
+   "lead": 3381.3,
    "car0": [
-    1322.17,
-    -1811.78
+    1271.64,
+    -1848.11
    ],
    "cover": {
-    "dmg": 0.73,
+    "dmg": 0.72,
     "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "luanda/lm/cs": {
-   "digest": "7b7876bc18b71ab4c66d0f9b",
+   "digest": "bf90b4e0bba97191a615c27e",
    "lead": 3336.3,
    "car0": [
-    1236.46,
-    -1871.28
+    1236.3,
+    -1871.45
    ],
    "cover": {
     "dmg": 1,
@@ -85,14 +85,14 @@
    }
   },
   "luanda/car/cs": {
-   "digest": "4bd9983b428f7302050df4cb",
-   "lead": 2726,
+   "digest": "9a60e38f572b697e7cf5a6d2",
+   "lead": 2730.9,
    "car0": [
-    965.52,
-    -2227.04
+    998.53,
+    -2192.87
    ],
    "cover": {
-    "dmg": 0.46,
+    "dmg": 0.49,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -108,70 +108,70 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5c9f267e960fc1589d34aea2"
+   "digest": "c69ce63431d2087d5290a400"
   },
   "luanda/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 101.37,
+   "winner": 101.24,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2ac102f36465d4d8466594df"
+   "digest": "7e848115b680bf7a30153524"
   },
   "luanda/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 71.98,
+   "winner": 71.88,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "df37b4ccda0bd5a5df4a0a82"
+   "digest": "d4b742706a3e79e24255bf0d"
   },
   "luanda/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 72.71,
+   "winner": 72.7,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "04be4c270f1dff7d477e95dc"
+   "digest": "faaf1106f5bbf7faa1feb801"
   },
   "luanda/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 88.64,
+   "winner": 88.22,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6a30aec95b792b460408968f"
+   "digest": "b4f029c71e3edafbe3e0c959"
   }
  },
  "world": {
   "luanda": {
-   "meshes": 557,
-   "verts": 1073821,
-   "instances": 1008,
+   "meshes": 555,
+   "verts": 888496,
+   "instances": 885,
    "props": 0,
-   "crowd": 162,
-   "world": "5adc61a1",
+   "crowd": 138,
+   "world": "5d19a605",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "ed2df3ff",
+    "-:MeshLambertMaterial": "9ed7ecfa",
     "-:MeshPhongMaterial": "7895dbf",
-    "rob:MeshLambertMaterial": "2fefef3a",
-    "crowd:MeshLambertMaterial": "1cc332cd",
-    "flags:MeshLambertMaterial": "61251b20",
-    "ao:MeshBasicMaterial": "c1b2bcbf",
+    "rob:MeshLambertMaterial": "84026eb2",
+    "crowd:MeshLambertMaterial": "75e0143c",
+    "flags:MeshLambertMaterial": "31277791",
+    "ao:MeshBasicMaterial": "3fb779dd",
     "tyremarks:MeshBasicMaterial": "1dc307f5",
     "roadwear:MeshLambertMaterial": "4331d1e0",
-    "life:MeshLambertMaterial": "6159a7ee",
-    "life:MeshBasicMaterial": "87d120f5"
+    "life:MeshLambertMaterial": "afbe1209",
+    "life:MeshBasicMaterial": "839e2035"
    }
   }
  }
