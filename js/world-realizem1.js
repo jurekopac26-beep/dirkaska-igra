@@ -338,9 +338,11 @@
     // the slope from the wall's foot (oW, yW) down at m (vertical to horizontal): to where it meets the ground (land 0); or onto a leg below, a cut
     // face at its corridor down to its level (land 1), or down at its level near it (land 2); over a pit, then on at that level to the leg's wall (oE)
     // the wall's foot: battered back 8 cm a metre, but never out over a lower leg (its barrier, the blocks' back face 0.57 m out, and 0.4 m more)
+    // (def.prostDoOgraje, #1627: the ground behind a leg's barrier is then up to ~1 m under its road, the foot on it still beside that leg)
+    const lowD = def.prostDoOgraje ? 1.5 : 0.3;
     const inLow = (i, x, z, yF) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
       for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
-        for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || yF < T.hy[j] - 0.3 || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;
+        for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || yF < T.hy[j] - lowD || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;
           const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + 1) return true; } }
       return false; };

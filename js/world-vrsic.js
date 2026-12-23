@@ -195,9 +195,27 @@
     }
     return h;
   }
+  // def.prostDoOgraje (#1627, step 1; off unless the track's file sets it, and then no line of it runs): the last step of a grid vertex's height
+  // (vrGH, caGH, chGH, tmGH; never the barrier's line, the road or the physics). vrH and caH lower the ground only beside the nearest stretch,
+  // and caNear's envelope is too loose for the 5 m grid, so in a tight hairpin the vertex right behind one leg's barrier keeps the height of the
+  // other leg's bank, and the verge then climbs from the road's edge across the whole space to the barrier. Here every road sample whose barrier
+  // is nearer than 7.1 m (a cell's diagonal: every vertex of a cell the barrier's line crosses) holds the vertex down: 0.3 m under the road
+  // inside its barriers (as caNear's envelope there), rising gently behind them (0.08 dd^2: 0.3 m under the road at the line, 3.7 m over it 7.1 m out)
+  function vrClear(x, z, h) {
+    const P = VR, cx = Math.floor(x / VRHC) - P.cx0, cz = Math.floor(z / VRHC) - P.cz0, ds = T.ds;
+    for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
+      const L = P.cells[b * P.ncx + a]; if (!L) continue;
+      for (let q = 0; q < L.length; q++) {
+        const i = L[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds);
+        const dd = Math.sqrt(lat * lat + ex * ex) - (lat > 0 ? T.br[i] : T.bl[i]); if (dd >= 7.1) continue;
+        const e = T.hy[i] + T.grade[i] * clamp(al, -2 * ds, 2 * ds) - 0.3 + (dd > 0 ? 0.08 * dd * dd : 0); if (e < h) h = e;
+      }
+    }
+    return h;
+  }
   function vrGH(i, j) {   // terrain height at grid vertex (i, j), computed once
     const G = VR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const k = j * G.nx + i; let h = G.h[k];
-    if (h !== h) { h = G.h[k] = vrH(G.x0 + i * VRC, G.z0 + j * VRC); G.dd[k] = VRN.dd; }
+    if (h !== h) { h = vrH(G.x0 + i * VRC, G.z0 + j * VRC); if (T.def.prostDoOgraje) h = vrClear(G.x0 + i * VRC, G.z0 + j * VRC, h); G.h[k] = h; G.dd[k] = VRN.dd; }
     return h;
   }
   function vrGround(x, z) {   // height of the terrain mesh surface (the same two triangles per cell as the tiles)
@@ -1134,7 +1152,7 @@
     return out;
   }
 
-  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
+  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrClear, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
   Object.defineProperties(API, { STG: { get: () => STG, set: (v) => { STG = v; } }, VR: { get: () => VR, set: (v) => { VR = v; } }, VRS: { get: () => VRS, set: (v) => { VRS = v; } } });
   World.keep('STG', 'vrsic');   // (the side roads' table: World.build frees the last build's for the other worlds, vrStubs makes it again in each build that has side roads)
   World.keep('VR', 'vrsic');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)

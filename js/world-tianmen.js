@@ -43,7 +43,7 @@
   }
   function tmGH(i, j) {   // terrain height at grid vertex (i, j), computed once (VR.G)
     const G = API.VR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const k = j * G.nx + i; let h = G.h[k];
-    if (h !== h) { h = G.h[k] = tmH(G.x0 + i * VRC, G.z0 + j * VRC); G.dd[k] = CAN.i >= 0 ? CAN.dd : 999; }
+    if (h !== h) { h = tmH(G.x0 + i * VRC, G.z0 + j * VRC); if (T.def.prostDoOgraje) h = API.vrClear(G.x0 + i * VRC, G.z0 + j * VRC, h); G.h[k] = h; G.dd[k] = CAN.i >= 0 ? CAN.dd : 999; }   // (def.prostDoOgraje: js/world-vrsic.js vrClear)
     return h;
   }
   function tmGround(x, z) {   // height of the terrain mesh surface (the same two triangles per cell as the tiles)
