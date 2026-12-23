@@ -29,6 +29,46 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Približki**: drevesa, rastline, zidovi teras, vinogradi in živali so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Obris nizkega gozda je s karte, vrsta, višina in lega posameznih dreves v njem so približek (karta jih nima). Majhna transformatorska hišica desno na ~1811 m (w1583398648) je izpuščena: stala bi v prostoru ceste, za njegovim robom pa ~13 m od prave lege. Hiše so generične (bele stene, opečna streha), razgledišči, kapelica in svetilnik prav tako. Oprema ob cesti: mere zeber so kot na drugih prehodih v igri (karta jih nima), četrti prehod 1,4 m od ciljne črte je izpuščen (pod črto); pločniki so poravnani z robom ceste v igri in široki 1,6 m (karta širine nima); koši, ki bi stali v prostoru ceste, so pomaknjeni za njegov rob; greda krožišča je samo zunaj prostora ceste (skozi ostalo gre cesta igre); terasa, parapet in klop tretjega razgledišča so generični, vrsta cvetlic tudi.
 - **Pravno**: samo zemljepisna imena (Porto Moniz, Santa, Madeira); nobenih imen hotelov, restavracij, kavarn ali trgovin, kip v krožišču je samo oblika; oprema ob cesti je brez napisov, znakov in imen.
 
+## Popis po odsekih 200 m (23. 12. 2026)
+
+Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Vseh 100 hiš iz karte do 60 m stoji na svojem mestu, razen hišice na ~1811 m.
+
+| m | levo po virih | desno po virih | v igri | razlika |
+|---|---|---|---|---|
+| 0–200 | – | – | rob in črte ceste, teren in trava po rabi tal, podzemni kabel ni viden | brez razlike |
+| 200–400 | gozd ob ~236–350 m, 10 m od ceste | – | gozd 1. serpentine na svojem mestu | vrste in lege dreves so približek |
+| 400–600 | – | – | terase, trava, grmičevje | brez razlike |
+| 600–800 | – | cesta ER101 iz vasi (~728 m), krožišče vasi Santa (679–717 m) | priključek ceste, greda krožišča | robnikov krožišča ni: skozi njegov del gre cesta igre |
+| 800–1000 | 1 hiša, gozd ob ~930–982 m (19 m) | 1 hiša | obe hiši, gozd | brez razlike |
+| 1000–1200 | 3 hiše | – | vse tri hiše | brez razlike |
+| 1200–1400 | – | tlakovana pešpot do ceste, ~1280–1330 m | pešpot (novo) | širina 1,6 m je naša |
+| 1400–1600 | 3 hiše | – | vse tri hiše | brez razlike |
+| 1600–1800 | gozd od ~1756 m | pločnik, parkirišče ob cesti 1628–1728 m z dovozom, 4 koši, razgledišče 1684 m, kapelica 1722 m, pot, gozd od ~1718 m | vse našteto; parkirišče, dovoz in pot so novi | črt parkirnih mest karta nima, v igri jih ni |
+| 1800–2000 | bazen ob ~1832 m (55 m), nizek gozd | transformatorska hišica ~1811 m, lesen drog 1846 m | bazen (nov), drog, gozd | hišica izpuščena: stala bi v prostoru ceste |
+| 2000–2200 | 2 hiši, makadamska pot ~2114 m (39 m), nizek gozd | – | hiši, pot (nova), gozd | brez razlike |
+| 2200–2400 | nizek gozd, žice čez cesto 2304–2328 m | nizek gozd | gozd, žice | višina žic je naša |
+| 2400–2600 | 10 hiš, jeklen drog 2592 m, razgledišče 2598 m, stanovanjska ulica od ~2592 m | nizek gozd, žice | hiše, drog, razgledišče, ulica (nova) | brez razlike |
+| 2600–2800 | 1 hiša, parkirišče za 3 avte ~2694 m, razgledišče 2696 m | nizek gozd | hiša, razgledišče, parkirišče (novo) | obris parkirišča je naš (karta ima točko) |
+| 2800–3000 | nizek gozd | nizek gozd | gozd | brez razlike |
+| 3000–3200 | 1 hiša, stanovanjska ulica 3128–3186 m, dve ozki ulici | nizek gozd | hiša, ulice (nove) | brez razlike |
+| 3200–3400 | 19 hiš, ozka ulica 3208–3370 m (5 m od ceste), dovoz, pot s stopnicami, pločnik 3338–3370 m, tlakovani ulici, tlakovana pešpot | 4 hiše, gozd do ~3396 m | hiše, ulice, dovoz, pločnik in poti (novo) | stopnice so narisane kot pot |
+| 3400–3600 | 9 hiš, občinska stavba 3578 m, pločnik od 3562 m, trg 3590–3604 m, tlakovan prostor, vzdolžno parkiranje 3588 m, zebra 3572 m | 7 hiš, potok v prepustu 3522–3594 m, ulica 3518–3552 m, parkirišče 3568–3634 m z dovozom | vse razen tlaka trga; parkirišče in ulice so novi | trg, tlakovan prostor in stopnice so izklopljeni po odločitvi uporabnika 23. 11. 2026 (`SQUARE_B`) |
+| 3600–3800 | 7 hiš, polnilnica 3602 m, postajališče s klopjo in košem 3628 m, pločniki 3608–3764 m, zebra 3646 m, ulice | 32 hiš, pločnik 3602–3646 m, betonske pešpoti, vzdolžno parkiranje 3696 m, ulica 3702–3732 m | hiše, postajališče, pločniki, zebra; polnilnica, pešpoti in ulice so nove | pas za parkiranje ni ločen od ceste (širina ceste ostane) |
+| 3800–3990 | pločnik 3824–3999 m, palme, gredi, zid | – | pločnik (nov), palme, gredi, zid, krožišče | zebra 1,4 m od cilja je izpuščena (pod ciljno črto) |
+
+**Ocene** (1–5, po dveh krogih pogleda s kamero za avtom):
+
+| | prej | zdaj | kaj manjka do 5 |
+|---|---|---|---|
+| Cesta | 4 | 4 | varovalna ograja teče tudi čez ustja ulic (del trkov, ne spreminjamo), širina ostane 9,5 m (vožnja), črt parkirnih mest in širine pločnikov ni v virih |
+| Predmeti | 3 | 4 | posamezne svetilke in ograje niso na karti; robnikov krožišča Santa ni |
+| Stavbe | 2 | 4 | karta ima obris, redko višino; pročelja, barve in balkoni so tipični za otok, ne posneti |
+| Rastje in tla | 3 | 4 | vrste in lege dreves v gozdu niso na karti |
+
+**Novi približki**: hiše do 70 m od ceste imajo kamnite okvire oken, stekla, polkna, vrata s stopnico, venec, dimnik in ponekod balkon (razpored je naključen, ne resničen); širine ulic so po vrsti ceste (2,6–5 m), poti 1–1,6 m; ob cesti ležijo ulice in parkirišča v ravnini bankine. Okrogel in pravokoten bazen imata mere obrisa s karte. Kjer je cesta igre širša od prave, se ulica ali pot konča ob njenem robu; ostanki, krajši od 4 m, niso narisani. Spodnje parkirišče ima na bližnjem robu nizke stopnje, ker sledi terenu.
+
+Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.webp`.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).

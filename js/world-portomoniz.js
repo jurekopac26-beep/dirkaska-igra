@@ -94,7 +94,10 @@
     { const [x, z, hd, sd, i] = besideRoad(ROUND[0], ROUND[1], 5.0); if (i >= 0) { pad(x, z, i, 5); marks.push(['round', x, z, hd, sd, i]); } }
     marks.push(['light', LIGHT[0], LIGHT[1], 0, 1, -1]); exclPush(LIGHT[0], LIGHT[1], 7);
     for (const [x0, z0] of PALMS) { const [x, z, hd, sd, i] = besideRoad(x0, z0, 1.5); marks.push(['palm', x, z, hd, sd, i]); exclPush(x, z, 1.6); }
-    for (const [x0, z0] of TREES) { const [x, z] = besideRoad(x0, z0, 1.8); mapped.push([x, z]); exclPush(x, z, 2.2); }
+    for (const [x0, z0] of TREES) { let [x, z, , , i] = besideRoad(x0, z0, 1.8);
+      if (i >= 0 && LOOK.inLot && LOOK.inLot(x, z)) for (let d = 0.5, x1 = x, z1 = z; d < 14; d += 0.5) {   // (moved onto a car park: along the road to its edge, as on the map)
+        const e = [1, -1].find((k) => !LOOK.inLot(x1 + T.tx[i] * d * k, z1 + T.tz[i] * d * k)); if (e) { [x, z] = besideRoad(x1 + T.tx[i] * d * e, z1 + T.tz[i] * d * e, 1.8); if (!LOOK.inLot(x, z)) break; } }
+      mapped.push([x, z]); exclPush(x, z, 2.2); }
   };
 
   /* ---- the plants and the lighthouse's islet in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit
@@ -149,7 +152,7 @@
   /* ---- the landmarks, the houses, the terraces, the plants and the sea, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
-    const st = { houses: 0, windows: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
+    const st = { houses: 0, windows: 0, detailed: 0, frames: 0, doors: 0, balconies: 0, chimneys: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
     // (a side road of the map's, drawn for the look (Realizem E, excluded(x, z) true but excluded(x, z, 1) not): a wall, plot or clump on it is
     // left out after its random numbers are drawn, a wall or plot drawn into a builder thrown away, so the sequence after it stays as it was)
@@ -200,6 +203,41 @@
     {
       const RB = rng(LOOK.seed + 21), WALL = [[0.94, 0.93, 0.89], [0.96, 0.94, 0.87], [0.91, 0.91, 0.89], [0.95, 0.91, 0.82], [0.93, 0.86, 0.72], [0.9, 0.92, 0.9]];
       const shut = [[0.14, 0.3, 0.2], [0.16, 0.22, 0.3], [0.42, 0.24, 0.14], [0.13, 0.15, 0.17]];
+      // the houses nearest the road (~70 m) in detail, on their own random numbers. The map gives only the footprint (few have a height): the stone frames,
+      // the glass between the opened shutters, the door on the road's side, the balcony, the cornice and the chimney are the island's usual ones
+      const RD = rng(LOOK.seed + 101), frame = [0.62, 0.6, 0.56], glass = [0.2, 0.25, 0.29], rail = [0.84, 0.84, 0.81];
+      function detail(b, g, c, s, hi, H, fl, flat) {
+        const P = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], IN = [b.x, hi + H / 2, b.z], y0 = hi + 0.45, n = Math.max(1, Math.min(3, Math.floor(b.L / 3.4)));
+        // a sheet on a wall: ax 0 the long sides, 1 the gables; sd its side; t along it, off out of it
+        const pt = (ax, sd, t, y, off) => ax ? P(sd * (b.L / 2 + off), t, y) : P(t, sd * (b.W / 2 + off), y), sheet = (ax, sd, t, y, w, h, off, col) => g.quadO(pt(ax, sd, t - w / 2, y, off), pt(ax, sd, t + w / 2, y, off), pt(ax, sd, t + w / 2, y + h, off), pt(ax, sd, t - w / 2, y + h, off), col, IN);
+        const nd = vrNear(b.x, b.z), rx = nd.i < 0 ? 1 : T.px[nd.i] - b.x, rz = nd.i < 0 ? 0 : T.pz[nd.i] - b.z, ru = c * rx + s * rz, rv = -s * rx + c * rz, front = rv >= 0 ? 1 : -1;
+        const sc = shut[Math.floor(RD() * shut.length)], bal = fl >= 2 && b.L > 5 && RD() < 0.5, dc = [[0.32, 0.2, 0.12], [0.16, 0.28, 0.2], [0.45, 0.42, 0.38]][Math.floor(RD() * 3)];
+        // the door: on the long side by the road if the ground there is no more than 1.2 m under the floor, else on the other one, else on a gable
+        const dt = n === 1 ? b.L * 0.32 : n === 2 ? 0 : b.L / 6; let door = null;
+        for (const [ax, sd, t] of [[0, front, dt], [1, ru >= 0 ? 1 : -1, 0], [0, -front, dt], [1, ru >= 0 ? -1 : 1, 0]]) { const q = pt(ax, sd, t, 0, 0.8), drop = y0 - G(q[0], q[2]); if (drop < 1.3) { door = [ax, sd, t, drop]; break; } }
+        for (let f = 0; f < Math.min(fl, 4); f++) { const y = hi + 1.0 + f * 3.0;
+          for (const sd of [-1, 1]) {
+            // (the long sides: the dark opening stands already: over it the glass, round it the frame, beside it the shutters)
+            for (let q = 0; q < n; q++) { const t = (q - (n - 1) / 2) * b.L / n;
+              if (f > 2) continue;
+              sheet(0, sd, t, y - 0.12, 1.2, 1.5, 0.05, frame); sheet(0, sd, t, y + 0.05, 0.86, 1.15, 0.085, glass); sheet(0, sd, t, y + 0.6, 0.86, 0.05, 0.1, rail); st.frames++;
+              for (const e of [-1, 1]) sheet(0, sd, t + e * 0.82, y - 0.02, 0.42, 1.3, 0.07, sc); }
+            // (the gables)
+            const m = b.W > 7.5 ? 2 : 1; for (let q = 0; q < m; q++) { const t = (q - (m - 1) / 2) * b.W / m; if (door && door[0] === 1 && door[1] === sd && f === 0 && m === 1) continue;
+              sheet(1, sd, t, y - 0.12, 1.1, 1.5, 0.03, frame); sheet(1, sd, t, y, 0.86, 1.25, 0.05, glass); st.frames++; } } }
+        if (door) { const [ax, sd, t, drop] = door; sheet(ax, sd, t, y0, 1.2, 2.3, 0.06, frame); sheet(ax, sd, t, y0, 0.95, 2.12, 0.09, dc);
+          const q = pt(ax, sd, t, 0, 0.55); box(g, q[0], y0 - Math.max(0.3, drop) - 0.3, q[2], ax ? 1.1 : 1.5, Math.max(0.3, drop) + 0.28, ax ? 1.5 : 1.1, b.ang, [0.5, 0.49, 0.47], [0.6, 0.59, 0.56]); st.doors++; }
+        // the balcony on the first floor towards the road: a slab, a rail of thin bars, a tall window behind it. None over the road's own room
+        if (bal) { const w = Math.min(b.L * 0.55, 4.4), q = pt(0, front, 0, 0, 0.55), y = hi + 3.35; if (vrDist(q[0], q[2]) > 9.5) {
+          box(g, q[0], y, q[2], w, 0.16, 1.1, b.ang, [0.88, 0.87, 0.84], [0.7, 0.69, 0.66]);
+          const e = pt(0, front, 0, 0, 1.06); box(g, e[0], y + 0.98, e[2], w, 0.06, 0.06, b.ang, sc);
+          for (const z of [-1, 1]) { const r = pt(0, front, z * (w / 2 - 0.03), 0, 0.55); box(g, r[0], y + 0.98, r[2], 0.06, 0.06, 1.05, b.ang, sc); }
+          for (let t = -w / 2 + 0.05; t <= w / 2; t += (w - 0.1) / 8) sheet(0, front, t, y + 0.16, 0.05, 0.84, 1.06, sc);
+          st.balconies++; } }
+        if (!flat) { box(g, b.x, hi + H - 0.2, b.z, b.L + 0.36, 0.2, b.W + 0.36, b.ang, rail, null);   // (the cornice under the eaves)
+          if (RD() < 0.55) { const u = b.L * (RD() < 0.5 ? -0.28 : 0.28), q = P(u, 0, 0); box(g, q[0], hi + H + Math.min(b.W, 11) * 0.2, q[2], 0.6, Math.min(b.W, 11) * 0.1 + 0.95, 0.6, b.ang, [0.9, 0.89, 0.85], [0.45, 0.3, 0.24]); st.chimneys++; } }
+        st.detailed++;
+      }
       for (const b of HOUSES) {
         const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), d = vrDist(b.x, b.z); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const yq = G(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, yq); hi = Math.max(hi, yq); }
@@ -213,6 +251,7 @@
         if (d < 110) { const n = Math.max(1, Math.min(3, Math.floor(b.L / 3.4))), sc = shut[Math.floor(RB() * shut.length)];
           for (let f = 0; f < Math.min(fl, 3); f++) for (const sd of [-1, 1]) for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, v = sd * (b.W / 2 + 0.03);
             box(g, b.x + c * u - s * v, hi + 1.0 + f * 3.0, b.z + s * u + c * v, 0.95, 1.25, 0.07, b.ang, sc, null, true); st.windows++; } }
+        if (d < 70) detail(b, g, c, s, hi, H, fl, flat);
         st.houses++;
       }
     }
