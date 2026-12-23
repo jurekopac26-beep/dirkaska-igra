@@ -428,7 +428,7 @@
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
     nrPrep();
     const P = API.NR, G = P.G;
-    // the winter of the North (LK.zima: Silkeborg, Kågeröd; docs/proge-po-drzavah.md, »Sever v snegu«): the world built again for it (out.season,
+    // the winter of the North (LK.zima: Silkeborg; Kågeröd has its own, js/world-kagerod.js; docs/proge-po-drzavah.md, »Sever v snegu«): the world built again for it (out.season,
     // out.paintFor): the land, the verges and the sand traps under snow, ploughed banks before the barriers; the tarmac cleared (the driving
     // as on any winter tarmac). thin 0..1: how much dry grass shows through the snow; bank: the banks' height, m.
     // The colours are ones the render's winter leaves as they are (pale: seasonCol)

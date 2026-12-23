@@ -63,9 +63,3 @@ Kratko dirkališče v gozdu ob reki Vege å zahodno od Kågeröda (občina Sval�
   - **Zmogljivost (telefon, NIZKA):** poleti pred 222 klicev in 379k oglišč povprečno (največ 248 in 416k), po 220 in 377k (največ 249 in 414k); pozimi pred 231 in 410k (največ 274 in 491k), po 227 in 406k (največ 272 in 489k). Zimski krog je nad poletno referenco 479k že pred to spremembo.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodja: `tools/proga-podatki.py` (nastavitve `tools/kagerod/config.json`), `tools/kagerod/build.py`, `tools/kagerod/kmetije.py` in `tools/kagerod/drevesa.py`.
 - **Test:** `tests/kagerod.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, boksi, izletne cone, okolica, reka ob ciljni ravnini in pod progo, dirka v suhem in v dežju).
-
-## Sneg pozimi
-
-Pravilo »Sever v snegu« (`docs/proge-po-drzavah.md`, `docs/realizem.md` točka 7), PR #1087. Pozimi se svet zgradi znova (`zima` v videzu proge, skupni graditelj `js/world-rbring.js`): snežna odeja na pokrajini, bankinah in peskolovih, splužen zamet pred ograjami (0,45–0,9 m, ne ob boksih), asfalt očiščen (dirkališče: zimski asfalt, fizika vožnje nespremenjena). Nastavitvi: `thin` (koliko suhe trave gleda iz tanke odeje) in `bank` (višina zametov).
-
-Odprto: debelina odeje in višina zametov še nista podprti s podnebnim virom za Kågeröd (javne normale državne meteorološke službe: dnevi s snežno odejo, povprečna debelina); do takrat velja uporabnikova odločitev 8. 11. (zasnežena pokrajina, zameti).
