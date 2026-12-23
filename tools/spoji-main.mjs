@@ -9,8 +9,8 @@
 // texts and lists hunk by hunk (the diff3 conflict style gives the common base of both sides; *.md, tests/run.js, js/lang.js (a track's own texts: js/lang/<id>.js); in other
 // files only what git itself would take):
 //   1. a finer three-way merge than git's: lines one side put next to lines the other side changed are no conflict, and when both
-//      sides put lines at the same place both are kept (ours first, a line both put once; in a .js file not when both put the
-//      same key); the same lines changed differently on both sides stay a conflict;
+//      sides put lines at the same place both are kept (ours first, a line both put once; in a .md by its sections, paragraphs,
+//      lists and tables, with their blank lines and separator rows; in a .js file not when both put the same key); the same lines changed differently on both sides stay a conflict;
 //   2. a one-line list of strings (the test lists in tests/run.js): what the other side added or removed is applied to ours.
 // A resolved .js file must pass `node --check`, or it stays a conflict. The stamps: the repository's pages carry none (the publish step
 // adds them), so node tools/stamp.js --strip takes off those an older branch brought without a conflict, then --check (a link to a
@@ -233,8 +233,156 @@ function line3(file, o, b, t) {
   return lineMerge(file, o, b, t);
 }
 
+// ---- a .md where both sides added lines at the same place: put together by its structure (sections, paragraphs, lists, tables, code),
+// not line by line, so blank lines, tables' separator rows and the order of each side stay. What only theirs has goes after ours (or
+// before the next part both have); the same part is there once: a section with the same heading and a table with the same header (at the
+// same place in the section) take both sides' contents, so their heading or header is not doubled
+const isBlank = (l) => l.trim() === '';
+const isHead = (l) => /^#{1,6}\s/.test(l);
+const isRow = (l) => /^\s*\|/.test(l);
+const isSep = (l) => l !== undefined && l.includes('|') && /^\s*\|?(\s*:?-+:?\s*\|)*\s*(:?-+:?\s*)?$/.test(l);
+const isItem = (l) => /^\s*([-*+]|\d+[.)])\s/.test(l);
+const isTable = (ls, i) => isRow(ls[i]) && !isSep(ls[i]) && isSep(ls[i + 1]);
+const indent = (l) => /^\s*/.exec(l)[0].length;
+// for each line the open code fence after it (null outside code)
+function fences(ls) {
+  let f = null;
+  return ls.map(l => {
+    const m = /^\s*(`{3,}|~{3,})(.*)$/.exec(l);
+    if (m && !f) f = m[1]; else if (m && m[1][0] === f[0] && m[1].length >= f.length && isBlank(m[2])) f = null;
+    return f;
+  });
+}
+const inFence = (ls) => ls.length > 0 && fences(ls)[ls.length - 1] !== null;
+const cutBlank = (ls) => { let n = ls.length; while (n && isBlank(ls[n - 1])) n--; return n; };
+
+// lines without headings: blocks { pre: blank lines before it, kind, lines } and the blank lines at the end
+function mdBlocks(ls) {
+  const F = fences(ls), blocks = [];
+  let i = 0, pre = 0;
+  while (i < ls.length) {
+    if (isBlank(ls[i])) { pre++; i++; continue; }
+    const s = i, kind = F[i] ? 'code' : isTable(ls, i) ? 'table' : isRow(ls[i]) ? 'rows' : isItem(ls[i]) ? 'list' : 'text';
+    const ind = indent(ls[i]);
+    for (i++; i < ls.length; i++) {
+      if (F[i - 1]) continue;   // (inside code, its last line too)
+      if (kind === 'code') break;
+      if (kind === 'table' || kind === 'rows') { if (!isRow(ls[i]) || (i > s + 1 && isTable(ls, i))) break; continue; }
+      if (isBlank(ls[i])) {
+        let j = i;
+        while (j < ls.length && isBlank(ls[j])) j++;
+        if (kind !== 'list' || j >= ls.length || !(isItem(ls[j]) || indent(ls[j]) > ind)) break;
+        i = j;   // (a list goes on after a blank line)
+        continue;
+      }
+      if (kind === 'list' && indent(ls[i]) > ind) continue;
+      if (F[i] || isTable(ls, i) || (kind === 'text' && /^\s*([-*+]|1[.)])\s/.test(ls[i]))) break;
+    }
+    blocks.push({ pre, kind, lines: ls.slice(s, i) });
+    pre = 0;
+  }
+  return { blocks, tail: pre };
+}
+
+// ours with what only theirs has (marked add): before the next unit both have, at the end after ours (or where last() says).
+// find(u, k, from): the unit of ours that is theirs' u (from: the one the previous unit of theirs was, null none), or null
+function weave(O, T, find, join, last) {
+  const res = O.slice(), used = new Set();
+  let cur = 0, wait = [], from = null;
+  T.forEach((u, k) => {
+    const m = find(u, k, from, used);
+    from = m;
+    if (!m) { wait.push(u); return; }
+    used.add(m);
+    join(m, u);
+    const at = res.indexOf(m);
+    if (at < cur) return;
+    res.splice(at, 0, ...wait.map(w => ({ ...w, add: true })));
+    cur = at + wait.length + 1;
+    wait = [];
+  });
+  for (const w of wait) { const at = last ? last(res, w, cur) : res.length; res.splice(at, 0, { ...w, add: true }); cur = Math.max(cur, at + 1); }
+  return res;
+}
+const mdLines = (o, t) => {
+  const O = o.map(l => ({ l }));
+  return weave(O, t.map(l => ({ l })), (u, k, from, used) => O.find(x => x.l === u.l && !used.has(x)) || null, () => {}).map(x => x.l);
+};
+
+function mdItems(ls) {
+  const F = fences(ls), ind = indent(ls[0]), list = [];
+  ls.forEach((l, i) => { if (!i || (!F[i - 1] && isItem(l) && indent(l) <= ind)) list.push([]); list[list.length - 1].push(l); });
+  let pre = 0;
+  return list.map(x => { const n = cutBlank(x), it = { pre, lines: x.slice(0, n) }; pre = x.length - n; return it; });
+}
+function mdList(o, t) {
+  const O = mdItems(o), T = mdItems(t), loose = [...O, ...T].some(x => x.pre);
+  const find = (u, k, from, used) => O.find(x => x.lines[0] === u.lines[0] && !used.has(x)) || null;
+  const res = weave(O, T, find, (m, u) => { if (!same(m.lines, u.lines)) m.lines = [m.lines[0], ...mdUnion(m.lines.slice(1), u.lines.slice(1), true)]; });
+  return res.flatMap((x, i) => [...Array(!i ? 0 : loose && (x.add || res[i - 1].add) ? Math.max(1, x.pre) : x.pre).fill(''), ...x.lines]);
+}
+
+// the text above the first heading; on: it goes on right after a line of text (a row more of a table, an item more of a list)
+function mdBody(o, t, on) {
+  const O = mdBlocks(o), T = mdBlocks(t);
+  if (!o.some(isBlank) && !t.some(isBlank)) on = true;
+  const cells = (l) => l.split('|').map(x => x.trim()).join('|');
+  const lead = (x) => on && !x.pre;
+  const fits = (m, u, first) => m.kind === u.kind && (!first || lead(m) === lead(u)) && (
+    m.kind === 'table' ? cells(m.lines[0]) === cells(u.lines[0]) : m.kind === 'rows' || m.kind === 'list' ? true :
+      m.kind === 'code' ? same(m.lines, u.lines) : m.lines[0] === u.lines[0] || (first && lead(u)));
+  const find = (u, k, from, used) => {
+    const next = k ? from && O.blocks[O.blocks.indexOf(from) + 1] : O.blocks[0];   // (the same place: the first, or after the same block)
+    if (next && !used.has(next) && fits(next, u, !k)) return next;
+    return (u.kind === 'text' || u.kind === 'code') && O.blocks.find(x => !used.has(x) && x.kind === u.kind && same(x.lines, u.lines)) || null;
+  };
+  const join = (m, u) => {
+    if (same(m.lines, u.lines)) return;
+    m.lines = m.kind === 'table' ? [...m.lines.slice(0, 2), ...mdLines(m.lines.slice(2), u.lines.slice(2))] : m.kind === 'list' ? mdList(m.lines, u.lines) : mdLines(m.lines, u.lines);
+  };
+  const [o0, t0] = [O.blocks[0], T.blocks[0]], first = o0 && t0 ? Math.min(o0.pre, t0.pre) : 0;
+  const res = weave(O.blocks, T.blocks, find, join, (r, w) => (w !== t0 || !lead(w) || !r.length ? r.length : r[0].pre || w.kind === 'rows' ? 0 : 1));
+  const out = [];
+  res.forEach((x, i) => {
+    const near = i && (x.add || res[i - 1].add), goes = x.add && x.lines === (t0 && t0.lines) && lead(x);
+    out.push(...Array(!i ? Math.max(x.pre, first) : near && !goes ? Math.max(1, x.pre) : x.pre).fill(''), ...x.lines);
+  });
+  return [...out, ...Array(Math.max(O.tail, T.tail)).fill('')];
+}
+
+function mdSections(ls) {
+  const F = fences(ls), at = ls.map((l, i) => (!(i && F[i - 1]) && !F[i] && isHead(l) ? i : -1)).filter(i => i >= 0), list = [];
+  for (const i of at) {
+    const level = /^#+/.exec(ls[i])[0].length, p = list[list.length - 1];
+    if (!p || level <= p.level) list.push({ level, from: i, to: ls.length });
+    if (p && level <= p.level) p.to = i;
+  }
+  return { above: ls.slice(0, at.length ? at[0] : ls.length), list: list.map(x => ({ level: x.level, lines: ls.slice(x.from, x.to) })) };
+}
+function mdUnion(o, t, on) {
+  if (same(o, t) || !t.length) return o;
+  if (!o.length) return t;
+  const O = mdSections(o), T = mdSections(t), airy = o.some(isBlank) || t.some(isBlank);
+  const find = (u, k, from, used) => O.list.find(x => !used.has(x) && x.lines[0] === u.lines[0]) || null;
+  const res = weave(O.list, T.list, find, (m, u) => { m.lines = [m.lines[0], ...mdUnion(m.lines.slice(1), u.lines.slice(1), false)]; },
+    (r, w, cur) => { const i = r.findIndex((x, q) => q >= cur && x.level < w.level); return i < 0 ? r.length : i; });   // (a part of the section above)
+  const out = O.above.length || T.above.length ? mdBody(O.above, T.above, on) : [];
+  res.forEach((x, i) => {
+    if (airy && out.length && !isBlank(out[out.length - 1]) && (x.add || !i || res[i - 1].add)) out.push('');
+    out.push(...x.lines);
+  });
+  return out;
+}
+// (before: the merged text above)
+function unionMd(o, t, before) {
+  if (inFence(before) || inFence(o) || inFence(t)) return same(o, t) ? o : o.concat(t);   // inside code: no structure to go by, both whole
+  const l = before[before.length - 1];
+  return mdUnion(o, t, l !== undefined && !isBlank(l) && !isHead(l));
+}
+
 // both sides only added lines: ours, then what theirs added and ours did not
-function union(file, o, t) {
+function union(file, o, t, before) {
+  if (/\.md$/.test(file)) return unionMd(o, t, before);
   const mine = new Set(o), extra = t.filter(x => !mine.has(x));
   if (/\.js$/.test(file)) {
     const keys = new Set(o.map(keyOf).filter(Boolean));
@@ -261,11 +409,26 @@ function changes(b, x, norm) {
   return { hunks, kept };
 }
 
+// a .md: lines put before and after a blank line or a separator row of the base are one piece the comparison cut at a line like any other
+// (its own blank line taken for the base's): one hunk again, when the piece starts or ends with such a line too
+function whole(H, b) {
+  for (let k = 0; k + 1 < H.hunks.length;) {
+    const x = H.hunks[k], y = H.hunks[k + 1], l = b[x.s];
+    if (x.e === x.s && y.e === y.s && y.s === x.s + 1 && (isBlank(l) || isSep(l))) {
+      const all = [...x.lines, l, ...y.lines];
+      if (all[0] === l) { H.hunks.splice(k, 2, { s: y.s, e: y.s, lines: all.slice(1) }); continue; }
+      if (all[all.length - 1] === l) { H.hunks.splice(k, 2, { s: x.s, e: x.s, lines: all.slice(0, -1) }); continue; }
+    }
+    k++;
+  }
+}
+
 // a three-way merge of a texts' or lists' hunk, finer than git's: a line put next to a line the other side changed, or both sides
 // adding lines at the same place (kept both, ours first), is not a conflict; changing the same lines differently still is
-function merge3(file, o, b, t, norm) {
+function merge3(file, o, b, t, norm, before) {
   const A = changes(b, o, norm), B = changes(b, t, norm);
   if (!A || !B) return null;
+  if (/\.md$/.test(file)) for (const H of [A, B]) whole(H, b);
   for (const x of A.hunks) for (const y of B.hunks) {
     const xr = x.e > x.s, yr = y.e > y.s;
     if (xr && yr && x.s === y.s && x.e === x.s + 1 && y.e === x.e && x.lines.length === 1 && y.lines.length === 1 && (LISTS.test(file) || LANG.test(file))) {
@@ -279,7 +442,7 @@ function merge3(file, o, b, t, norm) {
   const put = (H, i) => H.hunks.find(h => h.s === i && h.e === i), repl = (H, i) => H.hunks.find(h => h.s === i && h.e > i);
   for (let i = 0; i <= n;) {
     const pa = put(A, i), pb = put(B, i);
-    if (pa && pb) { const u = union(file, pa.lines, pb.lines); if (!u) return null; out.push(...u); }
+    if (pa && pb) { const u = union(file, pa.lines, pb.lines, [...before, ...out]); if (!u) return null; out.push(...u); }
     else if (pa || pb) out.push(...(pa || pb).lines);
     if (i === n) break;
     const r = repl(A, i) || repl(B, i);
@@ -290,7 +453,7 @@ function merge3(file, o, b, t, norm) {
   return out;
 }
 
-function resolveHunk(file, o, b, t) {
+function resolveHunk(file, o, b, t, before) {
   if (same(o, t) || same(t, b)) return o;
   if (same(o, b)) return t;
   if (!UNION.test(file)) return null;   // code and data: only what git itself would take
@@ -298,7 +461,7 @@ function resolveHunk(file, o, b, t) {
     const r = o.map((x, i) => line3(file, x, b[i], t[i]));
     if (r.every(x => x !== null)) return r;
   }
-  return merge3(file, o, b, t, (x) => x);
+  return merge3(file, o, b, t, (x) => x, before);
 }
 
 // a file with diff3 conflict markers: the resolved text and the hunks left (their first lines in the new text)
@@ -318,7 +481,7 @@ function resolveFile(file, text) {
       hunk[part].push(s);
     }
     if (j >= lines.length || part !== 't') bad = true;
-    const r = bad ? null : resolveHunk(file, hunk.o, hunk.b, hunk.t);
+    const r = bad ? null : resolveHunk(file, hunk.o, hunk.b, hunk.t, out);
     if (r) out.push(...r); else { left.push(out.length + 1); out.push(...hunk.raw); }
     i = j;
   }
