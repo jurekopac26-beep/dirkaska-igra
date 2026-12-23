@@ -9,10 +9,11 @@
   const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrGround, vrLCf, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const TAU = Math.PI * 2;
+  const EDGE = 2.7;           // no leaf of the roadside plants nearer to the centre line than this (the road's earth edge ends at 2.6 m)
   const SLOPE = [472, 560];   // the half-overgrown slope left of the road, metres after the start (docs/proge/tapini.md, "Rob ceste in pobočje")
 
   /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery in the builder's chunks: no
-     new material, no collision, nothing on the road (the nearest stem 3.1 m from the centre line, the road and its earth edge end at 2.6 m).
+     new material, no collision, nothing on the road or on its earth edge, which ends 2.6 m from the centre line (no leaf nearer than EDGE).
      - the forest's edge: thick undergrowth and ferns right up to the road on both sides where the land cover has forest or scrub (thinner on the
        grass), low by the road and taller further in; nothing over the road (the crowns stay where the builder's nearK keeps them);
      - the slope at 472-560 m on the left: bare brown earth in patches between the grass (draped on the terrain's own triangles, 7 cm above
@@ -30,19 +31,19 @@
     // a fern: a rosette of fronds arching out from the top of a stem h tall (0: a ground fern), each frond two triangles, length ~L
     const fern = (g, x, y, z, h, L, col) => {
       const n = L < 0.95 ? 5 : 6, a0 = R() * TAU, c0 = [col[0] * 0.6, col[1] * 0.66, col[2] * 0.6], yt = y + h;
-      if (h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
+      if (g && h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
         const r0 = [x, yt + 0.02, z], m1 = [x + ca * l * 0.55 - sa * w, yt + l * (0.3 + R() * 0.12), z + sa * l * 0.55 + ca * w], m2 = [x + ca * l * 0.55 + sa * w, m1[1], z + sa * l * 0.55 - ca * w];
         const tp = [x + ca * l, yt + l * 0.04, z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
-        g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); }
-      st.ferns++;
+        if (g) { g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
+      if (g) st.ferns++;
     };
     // a shrub: one soft clump of leaves on the ground, r across and squat; a sapling: two clumps on a thin stem
     const clump = (g, x, y, z, r, sy, col) => {   // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
       const n = 5, a0 = R() * TAU, top = [x + (R() - 0.5) * r * 0.4, y + r * sy, z + (R() - 0.5) * r * 0.4], bot = [x, y - r * 0.5, z], cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
-      for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
-    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16)); st.shrubs++; };
+      if (g) for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
+    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16)); if (g) st.shrubs++; };
     const sapling = (g, x, y, z, h, col) => { cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
       clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); st.saplings++; };
 
@@ -88,9 +89,14 @@
         if (side < 0 && s > sA && s < sB && onSlope(x, z) > 0.2) continue;   // (the slope has its own, below)
         const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
         if (r1 > (far ? 0.62 : 0.72) * cover || vrNear(x, z).d < o - 0.5 || busy(x, z, 0.6)) continue;   // (not where another stretch of the road is nearer: the inside of a bend)
-        const g = scen.get(x, z), y = vrGround(x, z) - 0.06;
-        if (r2 < 0.62) fern(g, x, y, z, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25), FERN);
-        else shrub(g, x, y, z, far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3), SHRUB);
+        // (the plant's size as before, then its place: out along the road's normal until its longest frond or widest leaf, 1.2 times the size, stays
+        //  behind the earth edge; where that cannot be had, on the inside of a tight bend or in front of something that stands there, no plant)
+        const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3)), need = EDGE + 1.2 * size;
+        let px = x, pz = z, d = vrNear(x, z).d;
+        for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
+        const g = d >= need && (px === x || !busy(px, pz, 0.6)) ? scen.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
+        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN);
+        else shrub(g, px, y, pz, size, SHRUB);
       }
     }
 
