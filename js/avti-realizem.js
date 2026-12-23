@@ -46,9 +46,13 @@
     // the Normalni budget (1400 for a car) is spent on most of them already: A +10, B / C +80 (a rival in full view: +16..+64 triangles)
     if (!look.budget && !['goljat', 'kamen'].includes(def.id)) look.budget = { outer: 1400 + (RANK >= 2 ? 80 : 10), inner: 800 };
     look.build = function (K) {
-      let KK = K;
-      if (o.zaprto) {   // (A: the main loft's glass shaded as if curved, unless the car says otherwise)
+      let KK = K, ogl = null;   // (ogl: what the car's own K.deli('ogledala') answered, null: it never asked)
+      if (o.ogl) {   // (the garage's mirrors fitted, mounts.ogledala: the stock pair below is not drawn under them)
         KK = Object.create(K);
+        KK.deli = function (id, stock, around) { const n = K.deli(id, stock, around); if (id === 'ogledala') ogl = n; return n; };
+      }
+      if (o.zaprto) {   // (A: the main loft's glass shaded as if curved, unless the car says otherwise)
+        if (KK === K) KK = Object.create(K);
         let first = true;
         KK.loft = function (secs, col, op) {
           if (first) { first = false; op = Object.assign({ glassBend: [14, 26], glassBendTop: { gf: [14, 30] } }, op || {}); }
@@ -56,11 +60,11 @@
         };
       }
       const r = orig.call(this, KK);
-      add(K, o);
+      add(K, o, ogl);
       return r;
     };
   };
-  function add(K, o) {
+  function add(K, o, ogl) {
     const S = K.body.secs.slice().sort((a, b) => a[0] - b[0]), R = S[0], N = S[S.length - 1];
     const xr = R[0] - 0.006, yb = R[2], yt = R[3], w = R[1];
     if (o.cesta) {   // A: the red reflectors low on the tail's corners
@@ -74,7 +78,9 @@
     }
     if (RANK >= 2 && o.ogl) {   // B: a door mirror each side at the windscreen's foot
       const gi = S.findIndex(s => s[7] === 'gf'), F = gi >= 0 && S[gi + 1] ? S[gi + 1] : S[Math.floor(S.length * 0.6)];
-      for (const sd of [-1, 1]) K.mirror(F[0] - 0.08, F[3] + 0.08, sd * (F[1] + 0.03), { col: K.paint });
+      const stock = () => { for (const sd of [-1, 1]) K.mirror(F[0] - 0.08, F[3] + 0.08, sd * (F[1] + 0.03), { col: K.paint }); };
+      // (the garage's in their place: the car's own K.deli('ogledala') has drawn them (ogl: its option), else K.deli here; stock: as ever)
+      if (ogl == null) K.deli('ogledala', stock); else if (!ogl) stock();
     }
     if (RANK >= 3 && K.hi) {   // C, the player's car only: wipers, an aerial, door handles, a rear wiper
       const gi = S.findIndex(s => s[7] === 'gf');
