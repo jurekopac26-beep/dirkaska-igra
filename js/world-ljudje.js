@@ -1771,6 +1771,10 @@
       g.position.set(x, gr(x, z, 0), z); g.rotation.y = yaw; D.P.length = D.N.length = D.C.length = 0; bake(g, null, D, null);
       const gb = sbAt(x, z); for (let t = 0; t < D.P.length; t += 9) gb.tri([D.P[t], D.P[t + 1], D.P[t + 2]], [D.P[t + 3], D.P[t + 4], D.P[t + 5]], [D.P[t + 6], D.P[t + 7], D.P[t + 8]], [D.C[t], D.C[t + 1], D.C[t + 2]], NOSEAT, PLU[0], PLU[1], PLU[2], [D.N[t], D.N[t + 1], D.N[t + 2]]);
     };
+    // the outlines ([x, z] points) of what a circuit's own build has standing by a stand (o.paveOff: Tuzla's bleachers, js/world-realizem6.js):
+    // no paving in them; a way's edge (p, its other edge q) drawn in to 10 cm off one: its share of the way across from p, 1 all of it in one
+    const OFF = o.paveOff || [], offAt = (x, z) => OFF.some(P => inPoly(P, x, z));
+    const cut = (p, q) => { if (!OFF.length || !offAt(p[0], p[2])) return 0; const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1; for (let d = 0.1; d < l; d += 0.1) if (!offAt(p[0] + (q[0] - p[0]) * d / l, p[2] + (q[2] - p[2]) * d / l)) return Math.min(1, (d + 0.1) / l); return 1; };
     // a paved way on the ground along a line (2D points), w wide on it (its slabs along it), the trees on it cleared
     const way = (L, w, col) => {
       if (L.length < 2) return; const P = [L[0]];
@@ -1778,10 +1782,13 @@
       let prev = null, d = 0;
       for (let k = 0; k < P.length; k++) {
         const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl * w / 2, nz = (b[0] - a[0]) / tl * w / 2, p = P[k];
-        const l = [p[0] + nx, 0, p[1] + nz], r = [p[0] - nx, 0, p[1] - nz]; l[1] = gr(l[0], l[2], 0) + 0.07; r[1] = gr(r[0], r[2], 0) + 0.07;
+        const l = [p[0] + nx, 0, p[1] + nz], r = [p[0] - nx, 0, p[1] - nz], cl = cut(l, r), cr = cut(r, l);
         if (k) d += Math.hypot(p[0] - P[k - 1][0], p[1] - P[k - 1][1]);
-        if (prev) sbAt(p[0], p[1]).quad(prev.l, prev.r, r, l, up, col, null, [[prev.d / 4, kv(KIT.pave, 0)], [prev.d / 4, kv(KIT.pave, 1)], [d / 4, kv(KIT.pave, 1)], [d / 4, kv(KIT.pave, 0)]]);
-        prev = { l, r, d }; if (k % 2 === 0) clear(p[0], p[1], w / 2 + 1.5);
+        if (cl + cr >= 1) { prev = null; continue; }
+        if (cl) { l[0] -= 2 * nx * cl; l[2] -= 2 * nz * cl; } if (cr) { r[0] += 2 * nx * cr; r[2] += 2 * nz * cr; }
+        l[1] = gr(l[0], l[2], 0) + 0.07; r[1] = gr(r[0], r[2], 0) + 0.07;
+        if (prev) sbAt(p[0], p[1]).quad(prev.l, prev.r, r, l, up, col, null, [[prev.d / 4, kv(KIT.pave, prev.cl)], [prev.d / 4, kv(KIT.pave, 1 - prev.cr)], [d / 4, kv(KIT.pave, 1 - cr)], [d / 4, kv(KIT.pave, cl)]]);
+        prev = { l, r, d, cl, cr }; if (k % 2 === 0) clear(p[0], p[1], w / 2 + 1.5);
       }
     };
     // the stands' letters by their order along the track from the start
@@ -1830,8 +1837,14 @@
         for (let k = 0; k < Fr.length; k++) {
           const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= 14; s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }
           if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
-          const cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d } : null;
+          const cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d, g: gap } : null;
           if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear((cur.i[0] + cur.o[0]) / 2, (cur.i[2] + cur.o[2]) / 2, gap / 2 + 1.5); }
+          if (cur && prev && !e.gap && o.paveFine > 0) {   // (o.paveFine, m: a circuit's own build asks for the strip in cells of at most that, each corner on the ground, where the ground between the strip's two edges would come through it: Tuzla, js/world-tuzla.js)
+            const nu = Math.max(1, Math.ceil((cur.d - prev.d) / o.paveFine)), nv = Math.max(1, Math.ceil(Math.max(gap, prev.g) / o.paveFine)), gb = sbAt(e.p[0], e.p[2]);
+            const pt = (u, v) => { const x = (prev.i[0] + (cur.i[0] - prev.i[0]) * u) * (1 - v) + (prev.o[0] + (cur.o[0] - prev.o[0]) * u) * v, z = (prev.i[2] + (cur.i[2] - prev.i[2]) * u) * (1 - v) + (prev.o[2] + (cur.o[2] - prev.o[2]) * u) * v; const g = prev.g + (gap - prev.g) * u, k = (prev.g < 13.9 ? 1 - u : 0) + (gap < 13.9 ? u : 0); return [x, gr(x, z, 0) + 0.07 + 0.07 * k * Math.max(0, 1 - (1 - v) * g / 2.5), z]; };   // (where the strip ends a metre off the barrier, its edge there 7 cm higher: over the circuit's verge ribbon)
+            for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const u0 = a / nu, u1 = (a + 1) / nu, v0 = b / nv, v1 = (b + 1) / nv, d0 = (prev.d + (cur.d - prev.d) * u0) / 4, d1 = (prev.d + (cur.d - prev.d) * u1) / 4;
+              gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, AR_COL.pave, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
+          } else
           if (cur && prev && !e.gap) sbAt(e.p[0], e.p[2]).quad(prev.i, cur.i, cur.o, prev.o, up, AR_COL.pave, null, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
@@ -1879,9 +1892,9 @@
         sbAt(x, z).quad([e0[0] - ax, e0[1], e0[2] - az], [e0[0] + ax, e0[1], e0[2] + az], [e1[0] + ax, e1[1], e1[2] + az], [e1[0] - ax, e1[1], e1[2] - az], [fx * 0.4, 1, fz * 0.4], AR_COL.white, col, kq(KIT.awning, 0, 0.66, 0, 1));
         clear(x, z, 3); (f.at || (f.at = {})).kiosk = f.at.kiosk || [x, g0, z, fx, fz];
       }
-      if (big) for (let d0 = AR.bin / 2; d0 < blen; d0 += AR.bin) { const p = along(d0), l = Math.hypot(p.fx, p.fz) || 1, o0 = wo + AR.apron - 0.4; bakeAt(L.bin(), p.x - p.fx / l * o0, p.z - p.fz / l * o0, Math.atan2(p.fx, p.fz)); }
+      if (big) for (let d0 = AR.bin / 2; d0 < blen; d0 += AR.bin) { const p = along(d0), l = Math.hypot(p.fx, p.fz) || 1, o0 = wo + AR.apron - 0.4; if (OFF.length && offAt(p.x - p.fx / l * o0, p.z - p.fz / l * o0)) continue; bakeAt(L.bin(), p.x - p.fx / l * o0, p.z - p.fz / l * o0, Math.atan2(p.fx, p.fz)); }
       if (big) for (let d0 = 4; d0 < blen + 2; d0 += AR.lamp) {   // the lamp posts: a pole, its head over the concourse
-        const p = along(Math.min(d0, blen)), l = Math.hypot(p.fx, p.fz) || 1, fx = p.fx / l, fz = p.fz / l, o0 = wo + AR.apron + 0.3, x = p.x - fx * o0, z = p.z - fz * o0, g0 = gr(x, z, p.y - 3);
+        const p = along(Math.min(d0, blen)), l = Math.hypot(p.fx, p.fz) || 1, fx = p.fx / l, fz = p.fz / l, o0 = wo + AR.apron + 0.3, x = p.x - fx * o0, z = p.z - fz * o0, g0 = gr(x, z, p.y - 3); if (OFF.length && offAt(x, z)) continue;
         sbAt(x, z).post([x, g0, z], 6.2, 0.14, [fx, fz], AR_COL.lamp); boxA(x + fx * 0.45, g0 + 6.0, z + fz * 0.45, 0.35, 1.1, 0.18, fz, -fx, AR_COL.lamp);
       }
       if (big) { const o0 = wo + AR.apron + 1.0, dT = [6, 10, 14, 18].map(e => blen - e).find(d => d > 2 && (() => { const p = along(d), l = Math.hypot(p.fx, p.fz) || 1; return free(p.x - p.fx / l * o0, p.z - p.fz / l * o0, 2.4); })());   // the toilets: a row of three, facing the concourse

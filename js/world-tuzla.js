@@ -5,7 +5,7 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.build, LK.fl, LK.colMod): the trees of the dry hills by the Sea of Marmara
    (umbrella pines, Turkish red pines, the oaks and the bushes of the maquis: tzTreeGeo), the hills' grass burnt golden by the summer and the
    circuit's watered lawns green by the track, the roads round the circuit whole up to their ends or joins (TZ_WAYS: OpenStreetMap) as
-   plain asphalt or bare earth on the ground, the short link across the infield and the drift course (TZ_LINK, TZ_DRIFT: OpenStreetMap), the buildings by the circuit
+   plain asphalt or bare earth on the ground, the big road round its north side with its lines, the short link across the infield and the drift course (TZ_LINK, TZ_DRIFT: OpenStreetMap), the buildings by the circuit
    (def.sk.bld) and 60-200 m off (TZ_BLD2: OpenStreetMap), the horizon out to 50 km (def.far: the sea, the town, the hills), the Turkish
    flag among the fans' flags (World.flagMesh's emblems, look.sym), red
    turn numbers. Only place names on its boards (no names of the circuit, its people, races or sponsors).
@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, RB, box, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, rng, sstep } = API;
+  const { GB, NRC, NRT, RB, box, cyl, ico, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, parkedCar, rng, sstep } = API;
   // the text boards: place names (the town, the city, the country, the villages and the district round the circuit, the region, the province
   // next door), the grandstands' names (def.stands), the start line's, the DRS boards
   const TZ_BAN = [['TUZLA', '#c8102e', '#fff', '#fff'], ['İSTANBUL', '#16213e', '#fff', '#c8102e'], ['BAŞLANGIÇ · BİTİŞ', '#16181c', '#fff', '#c8102e'], ['TÜRKİYE', '#c8102e', '#fff', '#fff'],
@@ -102,13 +102,21 @@
       for (let j = 0; j < n; j++) { const t = -L / 2 + L * (j + 0.5) / n; exclPush(x + Math.cos(rot) * t, z + Math.sin(rot) * t, Math.hypot(L / n, W) / 2 + (lot ? 11 : 2)); }
       CR.avoid(x, z, R + 1);
     }
+    for (const P of TZ_PARK) {   // the car parks' surfaces (tzPark): no trees and none of the builder's lots on them (circles on a 10 m grid)
+      const X = P.map(p => p[0]), Z = P.map(p => p[1]);
+      for (let x = Math.min(...X) + 5; x < Math.max(...X); x += 10) for (let z = Math.min(...Z) + 5; z < Math.max(...Z); z += 10) if (tzIn(P, x, z)) exclPush(x, z, 7.5);
+    }
   }
 
   // the roads round the circuit as in OpenStreetMap (2026-11-23, its main API), whole: the service roads (highway=service, the car parks'
   // aisles among them), the lanes and the residential streets they join (unclassified, residential) and the farm tracks (highway=track),
   // followed from those by the track along their joins up to 400 m from it (past that out of sight behind the hills), so that none ends
   // where OSM does not end it (the user's wish in the PR, 23. 11.); the tunnels under the track left out; [kind, x, z, ...]: 0 a service
-  // road, 1 a lane or a street (asphalt), 2 a track or an unpaved way; x east, z south (m), as the track's
+  // road, 1 a lane or a street (asphalt), 2 a track or an unpaved way; x east, z south (m), as the track's.
+  // 3 (2026-12-22): the road round the circuit's north side, 92 m from the track at its nearest (4.88 km): highway=primary, its two one-way
+  // carriageways (w1547970570 with w179048510, w295742113; w410060028 with w1547970568, w1547970605), the street they are on the east end
+  // (w1547970569, w179047665), the roundabout (junction=roundabout, w1289587612 to w1558581954) and its way south (w179048498, w695894071);
+  // cut 400-500 m from the track (it goes on)
   const TZ_WAYS = [
     [0, 32.4, -986.3, 42, -985.3],
     [0, 23.2, -987.3, 32.4, -986.3],
@@ -203,36 +211,72 @@
       -115.2, -491.7, -201.1, -407.6, -287.8, -339.7, -402.5, -271.3, -516.8, -209.6, -558.8, -182.2, -595.8, -152.5, -642.8, -104.8, -678.9, -57.1, -699.7,
       -15.7, -704.7, 18.5, -721.8, 118.4, -737.6, 169.7, -749.6, 193.7],
     [0, -378.6, -139, -356.9, -97.2, -342.9, -52.2, -337.9, -28.3, -327.5, -19.3, -312.2, -17.1, -292.7, -17.1, -284.8, -18.8],
-    [0, 542.6, -361.8, 545.8, -304.7, 548.2, -293.5, 552.9, -283.7, 556.9, -278.5, 562.5, -273.7, 571.8, -268.6, 580.7, -265.8, 599.6, -262.5]
+    [0, 542.6, -361.8, 545.8, -304.7, 548.2, -293.5, 552.9, -283.7, 556.9, -278.5, 562.5, -273.7, 571.8, -268.6, 580.7, -265.8, 599.6, -262.5],
+    [3, 1361, -424.5, 1118.6, -311.2, 1072.8, -290.5],
+    [3, 1118.6, -311.2, 1104.2, -306.2, 1071.2, -296.2, 1058.8, -292.4, 924.9, -248.8, 754.2, -186.8, 665.2, -154.4, 564, -108.9, 496.7, -76.5,
+      446.9, -53.5, 392.7, -12.6, 353.5, 15.7, -3.7, 210.1, -12.5, 214.5, -57.6, 239.2, -79, 248.4, -100.2, 252.9, -120.6, 254.5, -140.6, 252.1,
+      -170.4, 243.2, -227.6, 215.1, -266.5, 197.1, -283.2, 191, -309.1, 186.6],
+    [3, -317.7, 185.4, -385.5, 180, -414, 179.6, -443, 182.3, -567.2, 209.8, -626.2, 229, -705.7, 275.8, -758.7, 321.4, -835.9, 395.1],
+    [3, -816.1, 387.5, -758.3, 333, -653, 255.7, -608.3, 234.1, -546.3, 216, -439.6, 192.8, -423.4, 191.8, -405.5, 193.9, -390.4, 197.1, -377.9, 201.8,
+      -363.8, 209.4, -352.3, 216.9, -335.3, 228.5],
+    [3, -292.6, 221.6, -271.3, 215.2, -262.8, 214.6, -254.4, 215.8, -203.4, 240.2, -167.7, 255.1, -141.5, 263.6, -113.6, 266.6, -83, 261.8,
+      -47.6, 248.1, 38, 199.4, 160.2, 133.6, 298.9, 56.2, 354, 27.4, 393, 0.6, 403.7, -6.8, 455.6, -46.4, 517.9, -76.5, 601.9, -117.5, 683.2, -153,
+      897.3, -224.9, 1022.8, -269.9, 1048.5, -279.5, 1072.8, -290.5],
+    [3, -317.7, 185.4, -326.2, 187.3, -333.6, 191.9, -338.7, 198.2, -341.6, 205.8, -342, 213.9, -339.7, 221.8, -335.2, 228.5, -328.7, 233.4,
+      -321, 236.1, -312.8, 236.2, -306.2, 234.6, -295.6, 228.6, -292.4, 221.6, -291, 213.5, -291.7, 204.8, -295.2, 196.8, -301.2, 190.5, -309, 186.6,
+      -317.7, 185.4],
+    [3, -328.7, 233.4, -317, 264, -310.8, 283.2, -307.6, 301.5, -292.7, 385.6, -285.3, 452],
+    [3, -271.5, 457.2, -278.2, 398.7, -284.6, 359.1, -294.8, 299.2, -296.1, 291.1, -299.1, 269.2, -299.2, 245.6, -297.5, 234.5, -295.6, 228.6]
   ];
 
-  // the roads round the circuit (TZ_WAYS: OSM): the service roads plain asphalt 5 m wide, the lanes and the streets 6 m, on the ground, three
+  // the roads round the circuit (TZ_WAYS: OSM): the service roads plain asphalt 5 m wide, the lanes and the streets 6 m, the big road's
+  // carriageways 7.5 m (OSM has no width: two lanes; white edge lines and a broken line between the lanes, in the link's lines' mesh, not
+  // where another of its ways joins it), on the ground, three
   // points across every 4 m (the terrain under it), 8 cm over it and drawn over it; the tracks 3.5 m of bare earth, paler between the ruts
   // (their own mesh, no picture); not inside the barriers nor within 4 m past them (the run-offs are the
   // builder's), the trees and the people off them. In the same mesh the link and the drift course (TZ_LINK, TZ_DRIFT: five points across,
   // 10 cm over the ground, the circuit's darker asphalt; the link not within 1.5 m past the barriers: behind the track's, as its gates),
   // the drift course rising 4 cm along its loop (its hairpin's legs, one over the other near the apex, never in the same place); the
   // link's white edge lines in their own mesh (3 cm over its asphalt and drawn over it)
+  // (tzGround: the ground as drawn: nrGround's 8 m cells on the full tiles, 32 m cells on the coarse outer ring's, nrTileOn; there the two
+  // differ by up to 25 cm and the big road would go under)
+  function tzGround(x, z) {
+    const G = API.NR.G, gx = (x - G.x0) / NRC, gz = (z - G.z0) / NRC, ti = Math.floor(gx / NRT), tj = Math.floor(gz / NRT);
+    if (nrTileOn(ti, tj) !== 2) return nrGround(x, z);
+    const i = Math.floor(gx / 4) * 4, j = Math.floor(gz / 4) * 4, u = gx / 4 - i / 4, v = gz / 4 - j / 4, b = nrGH(i + 4, j), c = nrGH(i, j + 4);   // (nrTileGeo's two triangles, st = 4)
+    if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
+    const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
-    const rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
+    const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
+    const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
     for (const W of TZ_WAYS) {
-      const kind = W[0], HW = kind === 2 ? 1.75 : kind === 1 ? 3 : 2.5, B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
-      const pts = tzPts(W.slice(1), false);
-      let prev = -1, along = 0;
+      const kind = W[0], HW = [2.5, 3, 1.75, 3.75][kind], B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
+      const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
+      let prev = -1, along = 0, lp = -1;
+      const cut = W[1] === -279.1 && W[2] === 30.9 ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m)
+      const out = W[1] === -250 && W[2] === 76.4;   // (OSM's w691670621, the road round the outside: past the main grandstand, 5040 m - 148 m on the right, its centre line 4-6 m past the barrier: 1.5 m there too, the user's choice)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut; if (nn.i >= 0 && nn.dd < lim + HW) { prev = lp = -1; continue; }
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = B.row(row, C, row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
+        if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
+          if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
+          else {
+            const ln = [-3.5, -3.35, -0.08, 0.08, 3.35, 3.5].map(o => { const t = Math.abs(o) / HW; return [x + nx * o, lerp(row[1][1], row[o < 0 ? 0 : 2][1], t) + 0.03, z + nz * o]; });
+            const l = lb.row(ln, [LC, LC, LC, LC, LC, LC]); if (lp >= 0) { lb.link(lp, l, 0, 1); lb.link(lp, l, 4, 5); if (!ring && q % 3 === 0) lb.link(lp, l, 2, 3); } lp = l;
+          }
+        }
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st[kind === 2 ? 'track' : 'road'] += 4;
       }
     }
     if (!eb.empty) { const m = new THREE.Mesh(eb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla tracks'; root.add(m); }
-    const lb = new RB(), LC = [0.94, 0.94, 0.9], CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
+    const CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
     for (const [P, hw, cl] of [[TZ_LINK, TZ_LW, false], [TZ_DRIFT, TZ_DW, true]]) {
       const pts = tzPts(P, cl), n = pts.length, O = [-hw, -hw / 2, 0, hw / 2, hw], LO = [-(hw - 0.2), -(hw - 0.5), hw - 0.5, hw - 0.2];
       let prev = -1, lp = -1, along = 0;
@@ -258,6 +302,77 @@
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla service roads'; root.add(m);
   }
 
+  // the three car parks by the circuit (OSM amenity=parking, corners [x, z]): w316361267 on the right of Turns 1-3 (47,800 m2, 50-256 m
+  // off), w1118611036 behind the roofed stand (2,600 m2), w1592828639 on the left after Turn 1 (3,050 m2). What they are paved with, their
+  // bays' lines and how full they are on a race day: unknown; a plain dusty grey surface laid on the ground as drawn (cut along the
+  // terrain's own triangles, 5 cm over them, under the service roads), no lines, and a few cars: TZ_CARS [x, z, the car's heading in
+  // degrees], by the aisles OSM draws in the big one (the service roads of TZ_WAYS; 5.6 m from an aisle's middle, nose to it) and in one
+  // short row along an edge of the two small ones; plain colours, none black or very dark, no makes
+  const TZ_PARK = [
+    [[268.6, -230.9], [267.6, -224.2], [270.4, -216.5], [277.7, -205.5], [337.2, -120.7], [369.8, -143.1], [395.1, -109.7], [366, -85.5], [389.1, -52.9], [400.5, -58.1],
+      [489.6, -125.1], [584.6, -196.6], [573.7, -212.6], [581.7, -219.2], [500.1, -324.4], [445.1, -312.9], [395.7, -301.4], [354.4, -284.8], [302.8, -255.1]],
+    [[257.3, -23], [267.1, 23.8], [300.2, 6], [333.6, -11.8], [316.9, -37.7], [282.8, -28.8]],
+    [[157.4, -73], [140.9, -61.2], [121.6, -56.1], [107.5, -132], [116.9, -136.6], [120.3, -136.1], [123.7, -136.6], [126.8, -138.2], [129.1, -140.5], [130.8, -143.7],
+      [131.4, -147.1], [130.8, -150.6], [142, -153]]];
+  const TZ_CARS = [334.6, -231.5, 142, 336.2, -229.4, 142, 339.5, -225.1, 142, 341.2, -223.0, 142, 448.8, -159.6, -37, 450.5, -157.4, -37, 452.1, -155.3, -37,
+    453.7, -153.1, -37, 455.3, -150.9, -37, 344.3, -193.2, 143, 345.9, -191.0, 143, 349.2, -186.7, 143, 350.8, -184.6, 143, 330.0, -152.9, 143, 328.4, -155.1, 143,
+    326.7, -157.2, 143, 325.1, -159.4, 143, 323.5, -161.5, 143, 511.8, -194.5, -38, 510.2, -196.7, -38, 506.9, -201.0, -38, 505.2, -203.1, -38, 488.8, -262.5, 142,
+    487.2, -264.6, 142, 485.5, -266.7, 142, 483.9, -268.9, 142, 482.2, -271.0, 142, 280.1, 10.0, -118, 282.5, 8.7, -118, 284.9, 7.4, -118, 289.6, 4.9, -118,
+    123.5, -78.8, -11, 123.0, -81.5, -11, 122.5, -84.1, -11, 122.0, -86.8, -11, 121.5, -89.4, -11];
+  const tzCr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const tzIn = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  function tzEar(P) {   // a simple polygon into triangles (ears cut off one by one; either winding)
+    const V = P.map((_, i) => i), T = [], sg = P.reduce((s, p, i) => s + p[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * p[1], 0) > 0 ? 1 : -1;
+    for (let guard = 0; V.length > 3 && guard < 400; guard++) {
+      let cut = false;
+      for (let i = 0; i < V.length && !cut; i++) {
+        const a = P[V[(i + V.length - 1) % V.length]], b = P[V[i]], c = P[V[(i + 1) % V.length]];
+        if (tzCr(a, b, c) * sg <= 0) continue;   // (a reflex corner: no ear)
+        if (V.some(v => { const p = P[v]; return p !== a && p !== b && p !== c && tzCr(a, b, p) * sg >= 0 && tzCr(b, c, p) * sg >= 0 && tzCr(c, a, p) * sg >= 0; })) continue;
+        T.push([a, b, c]); V.splice(i, 1); cut = true;
+      }
+      if (!cut) break;
+    }
+    if (V.length === 3) T.push(V.map(v => P[v]));
+    return T;
+  }
+  function tzClip(S, C) {   // the convex polygon S inside the convex polygon C
+    const o = tzCr(C[0], C[1], C[2]) > 0 ? 1 : -1;
+    let out = S;
+    for (let i = 0; i < C.length && out.length; i++) {
+      const a = C[i], b = C[(i + 1) % C.length], inp = out; out = [];
+      for (let j = 0; j < inp.length; j++) {
+        const p = inp[j], q = inp[(j + 1) % inp.length], dp = tzCr(a, b, p) * o, dq = tzCr(a, b, q) * o;
+        if (dp >= 0) out.push(p);
+        if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) { const t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+      }
+    }
+    return out;
+  }
+  function tzPark({ root, scen, tex }, st) {
+    const G = API.NR.G, gb = new GB(true), col = [1.5, 1.46, 1.4], R = rng(4471), up = 0.05;
+    const CC = [[0.88, 0.88, 0.86], [0.7, 0.72, 0.74], [0.8, 0.77, 0.7], [0.72, 0.2, 0.16], [0.26, 0.42, 0.64], [0.92, 0.92, 0.9], [0.56, 0.58, 0.61], [0.78, 0.62, 0.22]];
+    for (const P of TZ_PARK) for (const E of tzEar(P)) {
+      const X = E.map(p => p[0]), Z = E.map(p => p[1]);
+      for (let j = Math.floor((Math.min(...Z) - G.z0) / NRC); j <= Math.floor((Math.max(...Z) - G.z0) / NRC); j++) for (let i = Math.floor((Math.min(...X) - G.x0) / NRC); i <= Math.floor((Math.max(...X) - G.x0) / NRC); i++) {
+        const x = G.x0 + i * NRC, z = G.z0 + j * NRC;
+        for (const C of [[[x, z], [x + NRC, z], [x, z + NRC]], [[x + NRC, z + NRC], [x, z + NRC], [x + NRC, z]]]) {   // (the terrain's two triangles of the cell: tzGround)
+          const Q = tzClip(E, C); if (Q.length < 3) continue;
+          const m = [C[0][0] / 3 + C[1][0] / 3 + C[2][0] / 3, C[0][1] / 3 + C[1][1] / 3 + C[2][1] / 3], e = 1e-4;   // (each corner's height on this triangle's own plane: pulled a hair towards its middle)
+          const V = Q.map(p => [p[0], tzGround(p[0] + (m[0] - p[0]) * e, p[1] + (m[1] - p[1]) * e) + up, p[1]]);
+          for (let k = 1; k + 1 < V.length; k++) { if (Math.abs(tzCr(Q[0], Q[k], Q[k + 1])) < 0.02) continue;
+            gb.triUp(V[0], V[k], V[k + 1], [col, col, col], [V[0], V[k], V[k + 1]].map(v => [v[0] / 4, v[2] / 4])); st.park++; }
+        }
+      }
+    }
+    if (!gb.empty) { const m = new THREE.Mesh(gb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla car parks'; root.add(m); }
+    for (let k = 0; k < TZ_CARS.length; k += 3) {
+      const x = TZ_CARS[k], z = TZ_CARS[k + 1], rot = TZ_CARS[k + 2] * Math.PI / 180 + (R() < 0.3 ? Math.PI : 0);   // (three in ten backed in)
+      parkedCar(scen.get(x, z), x, tzGround(x, z) + up, z, rot, CC[Math.floor(R() * CC.length)], Math.floor(R() * 4)); st.cars++;
+    }
+  }
+
   // the horizon (def.far, Riverside's rsFar; tools/tuzla/ozadje.py): what each ring's piece is (F.c: 0 the land, 1 the town, 2 the water):
   // the Sea of Marmara's and the reservoirs' grey-blue, the town's pale walls and terracotta roofs in blocks (a piece lighter or darker by its
   // direction), the dry golden hills by the coast, the wooded hills to the north and across the gulf; in the warm haze of the distance.
@@ -278,8 +393,10 @@
   // cream render, grey cladding on the big halls; flat roofs, grey or terracotta), the horizon; before the crowds and the trees (the buildings
   // kept clear in tzKeep)
   function tzExtra(o) {
-    const { scen, root, out } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0, far: 0 };
+    const { scen, root, out } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0, far: 0, park: 0, cars: 0 };
+    out.paveFine = 2.5;   // (the paving in front of the stands in cells of 2.5 m on the ground: at 4,570-4,610 m and 5,035-5,055 m the lawn came through it, js/world-ljudje.js)
     tzRoads(o, st);
+    tzPark(o, st);
     if (World.ext.tuzlaDan) st.dan = World.ext.tuzlaDan(o);   // the race day: js/world-tuzla-dan.js
     const b6 = sk.bld || [], WALL = [[0.93, 0.91, 0.86], [0.9, 0.85, 0.74], [0.84, 0.82, 0.78], [0.72, 0.73, 0.75]], ROOF = [[0.36, 0.37, 0.39], [0.62, 0.32, 0.22], [0.48, 0.49, 0.5]];
     for (const B of [b6, TZ_BLD2]) for (let k = 0; k < B.length; k += 6) {
@@ -294,20 +411,29 @@
     return st;
   }
 
+  /* the paved strips in front of the stands (js/world-ljudje.js: from a stand's front at most 14 m toward the barrier, 7 cm over the
+     ground): the soft patches of »zaplate 1« are not laid there, they would show through the paving (cells of 2 m, 3 m round a strip) */
+  let tzTlakT = null, tzTlakG = null;
+  const tzTlak = (x, z) => { const T = API.T; if (!T || !T.br || !T.def) return false;
+    if (tzTlakT !== T) { tzTlakT = T; tzTlakG = new Set();
+      for (const [sa, sb, side, , , , , , front] of T.def.stands || []) for (let s = sa - 4; s <= sb + 4; s++) { const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], f = front || bar + 2.6;
+        for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
+    return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
-      pitBox: [-260, 90, -1], mow: 0.7,   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
-      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, lane: true, fl: { tr: TR }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
+      // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
+      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
-        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(8, 26, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;   // (the lawns by the track watered: green)
+        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
-        if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
+        if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
           c[0] = lerp(c[0], lerp(1.95, 2.3, q) * v, dry); c[1] = lerp(c[1], lerp(1.16, 1.42, q) * v, dry); c[2] = lerp(c[2], lerp(1.45, 2.1, q) * v, dry); }
         if (sc > 0) { const t = sc * 0.5; c[0] = lerp(c[0], 1.3 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.95 * v, t); }   // (the maquis' ground darker, olive brown)
         if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }   // (the big car parks round the circuit: paved, dusty grey)
