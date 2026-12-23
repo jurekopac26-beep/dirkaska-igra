@@ -456,10 +456,10 @@ try {
     await resize(page, 844, 390);
     // every new pool of the commentator has its lines, the names filled in
     const pools = await page.evaluate(() => { Comm.setEnabled(true); Comm.setSpeech(true); const out = {};
-      for (const k of ['wheelLost', 'threeWheels', 'wreck', 'fireMe', 'retired', 'rivalWheel', 'rivalWreck', 'fire']) { const it = Comm.say(k, { a: 'M. Kovač', wheel: 'front left wheel' }, 9); out[k] = it ? it.text : null; }
+      for (const k of ['wheelLost', 'threeWheels', 'wreck', 'fireMe', 'retired', 'rivalWheel', 'rivalWreck', 'fire']) { const it = Comm.say(k, { a: 'Plazma', wheel: 'front left wheel' }, 9); out[k] = it ? it.text : null; }
       Comm.stop(); Comm.setEnabled(false); return { avail: Comm.available(), out }; });
     T.check('the commentator\'s new pools (wheelLost, threeWheels, wreck, fireMe, retired, rivalWheel, rivalWreck, fire): lines with the names filled in',
-      pools.avail && Object.values(pools.out).every(t => typeof t === 'string' && t.length > 12 && !/[{}]/.test(t)) && /front left wheel/.test(pools.out.wheelLost) && /M\. Kovač/.test(pools.out.rivalWreck), JSON.stringify(pools));
+      pools.avail && Object.values(pools.out).every(t => typeof t === 'string' && t.length > 12 && !/[{}]/.test(t)) && /front left wheel/.test(pools.out.wheelLost) && /Plazma/.test(pools.out.rivalWreck), JSON.stringify(pools));
     T.check('no page errors (retiring)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }
