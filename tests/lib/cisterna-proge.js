@@ -82,6 +82,8 @@ function cisternaTrack(id) {
   // the trailer's mass on this road (def.trailerMass: part full where the full tank stalls in the rain, core roadModel), the model's own untouched
   const tm = def.trailerMass || M.trailer.mass;
   check('the trailer: the road\'s own mass (def.trailerMass, never over the full one) or the full one, the model itself not changed', tm <= M.trailer.mass && dry.P.tl.m.mass === tm && (dry.P.m === M) === !def.trailerMass && M.trailer.mass === 30000, `${tm} kg of ${M.trailer.mass} kg`);
+  const light = C.TRACKS.filter(d => d.trailerMass != null).map(d => d.id + ' ' + d.trailerMass).sort().join(', ');
+  check('the lighter trailer on Fairy Meadows (12 t) and Svalvogar (16 t) alone (the user\'s exception of 23. 12. 2026), every other road the full 30 t', light === 'fairymeadows 12000, svalvogar 16000', light || 'none');
   check('the tanker on the autopilot: at the finish, never over the edge, no rescue, the trailer never folded to its stop (under 80 degrees), no faster than def.aiVmax (1.5 m/s over it at most)',
     dry.time != null && dry.falls === 0 && dry.resc === 0 && dry.tl < 80 && dry.vmax <= (def.aiVmax || 99) + 1.5 && def.wideLine === true,
     `${dry.time ? dry.time.toFixed(1) : '-'} s, falls ${dry.falls}, rescues ${dry.resc}, trailer up to ${dry.tl.toFixed(0)} deg, top ${(dry.vmax * 3.6).toFixed(0)} km/h`);

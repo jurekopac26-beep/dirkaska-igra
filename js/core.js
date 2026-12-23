@@ -2529,10 +2529,11 @@ const Core = (function () {
     { m: 1.5, brk: 0.84, grip: 0.95, trac: 0.78, turn: 0.76, kI: 1.16 }];
   const tezaOf = (k) => TEZA[k | 0] || null;
   const tezaTl = (D, k) => Object.assign({}, D, { mass: D.mass * k }, D.next ? { next: tezaTl(D.next, k) } : null);
-  // the tanker's own roads (def.vehicle) that are too steep for the full tank in the rain (def.trailerMass, kg: docs/proge-cisterna.md, the
-  // user's decision of 21. 12. 2026): it runs there with the trailer part full, a clone of the model; never heavier than its own, any other
-  // track or a car without a trailer: the model as it is (the same object, every number bit for bit)
-  const roadModel = (M, def) => { const D = M.trailer, m = def && def.vehicle && def.trailerMass; return D && m > 0 && m < D.mass ? Object.assign({}, M, { trailer: tezaTl(D, m / D.mass) }) : M; };
+  // the TITAN CISTERNA's two roads too steep for its full tank in the rain (def.trailerMass, kg: Fairy Meadows 12 t, Svalvogar 16 t; the
+  // user's decision of 23. 12. 2026, an exception to »the driving physics stay« for the trailer's mass on these two roads alone:
+  // docs/proge-cisterna.md): there it runs with the trailer part full, a clone of the model; never heavier than its own. Any other track
+  // or vehicle: the model as it is (the same object, every number bit for bit)
+  const roadModel = (M, def) => { const D = M.trailer, m = def && def.vehicle && def.vehicle === M.id && def.trailerMass; return D && m > 0 && m < D.mass ? Object.assign({}, M, { trailer: tezaTl(D, m / D.mass) }) : M; };
   const TRAC_G = 1.8, BRAKE_G = 2.6; // high-class SWGP2 cars brake at ~2.8-3.0 g peak (incl. slide), weak cars ~2.2 g
 
   // ---- car upgrades (free, chosen before a race): 4 levels each. upgMods(levels) -> multipliers, applied to a CLONE of the model ----
