@@ -89,8 +89,16 @@ Primerjava z viri (OpenStreetMap, IGN BD TOPO, IGN RGE ALTI):
 
 Ostaja odprto (samo risanje, majhno): tanke temne ploskve na tleh pri 2616–2630 m D; velike rumene in oranžne lise trave (izvor ni preverjen).
 
-**Vprašanja za uporabnika** (nič od tega ni spremenjeno):
+**Vprašanja za uporabnika** (odločeno 23. 12. 2026: 1 B, 2 B, 3 A, 4 B; izvedba v naslednjem razdelku):
 1. **Najstrmejše brežine** (1060, 1110, 1112 m; `vprasanje-brezina-a-b.webp`, desno poskusna slika): **A** trava kot zdaj, po odločitvi 23. 12. (priporočeno); **B** skala, kjer je brežina strmejša od ~55–60°.
 2. **Gozd** pri 2000–2500 in 3000–3500 m (`vprasanje-drevje-3250.webp`, zdaj): BD TOPO ima tam gozd, ESA WorldCover, po katerem je igra, grmičje ali odprt svet. **A** ostane; **B** več dreves po BD TOPO.
 3. **Stavbe pri prelazu** brez vira (4871, 4883, 4901, 4923 m; `vprasanje-stavbe-4870.webp`): **A** odstranijo se, ker velja »vse kot v resnici, samo po virih« (priporočeno); **B** ostanejo.
 4. **Serpentina 1040–1200 m** je v igri širša kot v resnici (`vprasanje-os-1040-1200.webp`, modro igra, rdeče BD TOPO): **A** ostane (priporočeno: popravek osi spremeni vožnjo, medalje in posnetke); **B** os po BD TOPO v ločenem PR.
+
+## Odločitve uporabnika 23. 12. 2026: skala, gozd, stavbe
+Samo risanje, vožnja je enaka (os, širina, višine in ograje so primerjane po številkah).
+- **1 B, skala na najstrmejših brežinah** (`bkRock: [55, 60]` v `PL_LOOK.izoard`): pod 55° trava, med 55° in 60° prehod, nad 60° skala. To je ~510 m brežin pod zidovi (najdaljše 482–580 m L, 314–402 m D, 1032–1112 m D, 1202–1244 m L, 4800–4840 m L), najbolj vidnih s spodnjega kraka serpentine. Slike pred | po: `docs/slike/izoard/skala-1365-pred-po.webp`, `skala-4690-pred-po.webp`.
+- **2 B, gozd po BD TOPO** (`VEG` v `js/world-izoard-obcestje.js`, sloj `zone_de_vegetation`, mreža 8 m): sklenjen gozd je gozd, odprt gozd ima drevesa na 42 % površine, resava je grmičje (na melišču nič). Gozd, ki ga ima samo ESA WorldCover, ostane. Prej je v igri 6–30 m od ceste manjkalo 22–45 % gozda iz BD TOPO med 0 in 3500 m; nad 3500 m gozda ni v nobenem viru. Slike: `drevje-2200-pred-po.webp`, `drevje-3250-pred-po.webp`.
+- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) ni bila v vprašanju in ostaja.
+- **Risanje**: 181 klicev in 436 tisoč oglišč na sličico (prej 180 in 434), največ 252 in 557 tisoč (prej 249 in 550).
+- **4 B, serpentina 1040–1200 m** po BD TOPO: v ločeni veji `dodelava/izoard-serpentina-2312`, ker spremeni vožnjo.

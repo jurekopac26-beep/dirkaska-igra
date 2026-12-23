@@ -500,3 +500,6 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+## Izoard: odločitve 23. 12. 2026
+Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo): veja `dodelava/izoard-serpentina-2312`.
