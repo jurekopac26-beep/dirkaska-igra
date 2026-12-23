@@ -227,6 +227,20 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('the yard behind the pits: at least 2 m behind every barrier, also the one of the leg behind it', wide > 60 && ye > 2, `${wide} rows, ${ye.toFixed(2)} m`);
   const gaps = /pitGaps: (\[\[[^;]*?\]\]), pitTower/.exec(src), G = gaps ? JSON.parse(gaps[1]) : [];
   check('the garages in three groups between two gaps (OSM; the fourth building behind them)', G.length === 2 && G.every(([a, b]) => a < b && a > -175 && b < 30) && G[0][1] < G[1][0] && /LK\.pitGaps/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'world-rbring.js'), 'utf8')), JSON.stringify(G));
+
+  // at night: the garages' lights (js/render.js pitLights, run here on the 13 boxes marked by the builder's own line, js/world-rbring.js) only
+  // where a garage stands: no lamps, bars or light from the inside in the gaps
+  const rd = fs.readFileSync(path.join(__dirname, '..', 'js', 'render.js'), 'utf8'), wr = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-rbring.js'), 'utf8');
+  const take = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j + b.length); };
+  const noG = take(wr, 'noGar = (q) =>', ';'), mark = take(wr, 'if (!LK.pitFence && noGar(q + 5))', '.gap = true;');
+  const boxes = (LK) => { const out = { pitBoxes: [] }; for (let q = -150; q <= -30; q += 10) { out.pitBoxes.push({ s: q + 5, ox: q + 5, oz: 0, tx: 1, tz: 0, nx: 0, nz: 1, base: 17.5, y: 0 }); new Function('LK', 'out', 'q', `const ${noG} ${mark}`)(LK, out, q); } return out.pitBoxes; };
+  class G3 { constructor() { this.at = {}; } setAttribute(k, a) { this.at[k] = a; } setIndex() {} computeBoundingSphere() {} }
+  const night = (pitBoxes) => new Function('THREE', 'world', 'T0', `const curTrack = T0, todK = 1, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), scene = { add() {}, remove() {} }, pitK = () => 1, pitTexture = () => ({}); let pitTex = null, pitL = null;
+    ${take(rd, '  const PIT_LOOK = {', '\n  };')} ${take(rd, '  const PIT_IC = ', ';')} ${take(rd, '  function pitLights() {', '\n  }\n')} pitLights(); return pitL;`)(
+    { BufferGeometry: G3, Float32BufferAttribute: class { constructor(a) { this.a = a; } }, MeshBasicMaterial: class {}, Mesh: class { constructor(g) { this.geometry = g; } } }, { pitBoxes }, { def: { theme: 'batangas' }, hasElev: false });
+  const L = night(boxes({ pitGaps: G })), L0 = night(boxes({})), pv = L.mesh.geometry.at.position.a, dark = (x) => G.some(([a, b]) => x > a + 0.01 && x < b - 0.01);
+  let hang = 0; for (let k = 0; k < pv.length; k += 3) if (dark(pv[k]) && (pv[k + 1] > 0.1 || pv[k + 2] > 17.5 + 9 + 0.1)) hang++;
+  check('at night: no lights in the gaps between the pit buildings (two lamps at each of the 9 garages, 13 with no gaps)', L.lamps.length === 18 && L.doors.length === 9 && L0.lamps.length === 26 && !L.lamps.concat(L.doors).some(l => dark(l.x)) && hang === 0, `${L.lamps.length} lamps, ${L.doors.length} doors, ${hang} points in the gaps`);
 }
 // 5b. the sounds by the road (js/sfx-okolje.js): its climate by the place (GEO has not Batangas: PLACE), the latitude of OSM's start node
 // (tools/batangas/config.json) and the altitude of the road's lowest point (the line's 103.4 m and BT_H): the tropics, the crickets and the
