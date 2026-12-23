@@ -757,15 +757,36 @@
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
     if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);
+      /* LK.padJoin (Silkeborg): a ribbon is not cut short at the barrier. Where it comes in from outside and reaches the road it runs on
+         over the verge to the road's edge (the kerb's outer edge where there is one), so another layout's asphalt meets the lap as asphalt
+         and not as grey grass: a row inside the barriers lies on the verge's profile and its points over the road are drawn back to the
+         road's edge. Where it only runs along the barrier, its points inside are drawn back to the barrier's foot. A row all over the road,
+         on the level pits or by the pit lane, and a stub past the road with no way out, are left out as before. Only the picture: the
+         barrier and the crash edge stay where they are. */
+      const JOIN = !!LK.padJoin, jq = (ex, ez) => { const nn = nrNear(ex, ez), i = nn.i; if (i < 0) return { out: 1 }; const sd = nn.lat > 0 ? 1 : -1, d = Math.abs(nn.lat), we = T.w + (kerb[sd > 0 ? 1 : 0][i] ? (T.curbW || 0) : 0); return { i, sd, d, we, on: d < we, bar: sd > 0 ? T.br[i] : T.bl[i] }; };
+      const jpit = (q) => !!PD && q.sd === PSD && !!T.pitAt && (T.pitAt(q.i * T.ds) || T.pitAt(q.i * T.ds + 25) || T.pitAt(q.i * T.ds - 25));
+      const jrow = (E, Q, reach) => { const ref = Q.find(q => !q.out && !q.on); if (!ref) return null;
+        return E.map(([ex, ez], k) => { const q = Q[k], g = nrGround(ex, ez) + 0.06; if (q.out) return [ex, g, ez];
+          const sd = q.on ? ref.sd : q.sd, o = reach ? (q.on ? q.we : q.d) : Math.max(q.d, q.bar + 0.15), gv = sd > 0 ? T.gravR : T.gravL, N = T.px.length;
+          const sand = !!gv && o < q.bar + 1.6 && (gv[q.i] || gv[(q.i + 1) % N] || gv[(q.i + N - 1) % N]), h = Math.max(vergeAt(q.i, sd, o) + 0.04, sand ? 0.045 : -0.4);   // (over a sand trap, which lies level with the road, not under it)
+          if (o === q.d) return [ex, vergeAt(q.i, sd, o) > -9 ? Math.max(g, Pt(q.i, sd * o, h)[1]) : g, ez];
+          return Pt(q.i, sd * o, h); }); };
       for (const { p, hw: hw0, k: kc, w } of PADS) {
         const pts = []; let pr = -1, v = 0;
         for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = j ? 1 : 0; q <= n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n, w ? w[j / 2] + (w[j / 2 + 1] - w[j / 2]) * q / n : hw0]); }
+        const EE = pts.map(([x, z, hw], j) => { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl; return [-hw, 0, hw].map(o => [x + nx * o, z + nz * o]); });
+        const cut = EE.map(E => E.some(([ex, ez]) => { const nn = nrNear(ex, ez); return (nn.i >= 0 && nn.dd < 1.2) || P.pad(ex, ez, 0) !== 0; }));
+        const JR = new Array(pts.length).fill(null);   // (the rows kept by LK.padJoin)
+        if (JOIN) { const QQ = EE.map((E, j) => (cut[j] && !E.some(([ex, ez]) => P.pad(ex, ez, 0) !== 0) ? E.map(([ex, ez]) => jq(ex, ez)) : null)), nr = (j) => !!QQ[j] && !QQ[j].every(q => q.on || q.out) && !QQ[j].some(q => !q.out && jpit(q));
+          for (let a = 0; a < pts.length; a++) { if (!nr(a)) continue; let b = a; while (b + 1 < pts.length && nr(b + 1)) b++;
+            const free = (j) => j >= 0 && j < pts.length && !cut[j], onr = (j) => j >= 0 && j < pts.length && !!QQ[j] && QQ[j].every(q => q.on);
+            if (free(a - 1) || free(b + 1)) { let reach = onr(a - 1) || onr(b + 1); for (let j = a; j <= b && !reach; j++) reach = QQ[j].some(q => q.on); for (let j = a; j <= b; j++) JR[j] = jrow(EE[j], QQ[j], reach); }
+            a = b; } }
         for (let j = 0; j < pts.length; j++) {
-          const [x, z, hw] = pts[j], a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl;
+          const [x, z, hw] = pts[j], E = EE[j];
           if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / tileL;
-          const E = [-hw, 0, hw].map(o => [x + nx * o, z + nz * o]);
-          if (E.some(([ex, ez]) => { const nn = nrNear(ex, ez); return (nn.i >= 0 && nn.dd < 1.2) || P.pad(ex, ez, 0) !== 0; })) { pr = -1; continue; }
-          const r = gp.row(E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.06, ez]), [kc, kc * 0.95, kc].map(q => [q, q, q * 1.02]), [-hw, 0, hw].map(o => [(o + hw) / tileL, v]));
+          if (cut[j] && !JR[j]) { pr = -1; continue; }
+          const r = gp.row(JR[j] || E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.06, ez]), [kc, kc * 0.95, kc].map(q => [q, q, q * 1.02]), [-hw, 0, hw].map(o => [(o + hw) / tileL, v]));
           if (pr >= 0) gp.link(pr, r, 0, 2); pr = r;
           exclPush(x, z, hw + 4); CR.avoid(x, z, hw + 2);
         }
@@ -838,7 +859,7 @@
         if (((q / 2) | 0) % 2 === 0) strip(gl, s0, s1, pi.o - 3.36, pi.o - 3.18, pj.o - 3.36, pj.o - 3.18, 0.04, wl);
       } else for (let q = q0; q < q1; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); strip(gl, s0, s1, bw(s0) + 7.8, bw(s0) + 8, bw(s1) + 7.8, bw(s1) + 8, 0.04, wl); }   // (no pits: the lane's line only)
       if (PD) pitJunction(gq, gl, hyS);   // the deceleration and acceleration lanes, the gores (in the lane's meshes)
-      const [pq0, pq1] = def.pitRow || [q0, q1], crew = new Map();
+      const [pq0, pq1] = def.pitRow || [q0, q1], crew = new Map(), gaps = new Set(LK.pitGap || []);   // (LK.pitGap: the 10 m bays, by their start, without a garage: the open space between two pit buildings, Silkeborg)
       if (PD) for (let q = pq0; q <= pq1 && nBoxes < 13; q += 10) {   // the crews' boxes (a box every 10 m: q .. q + 10 m after the start line)
         const s0 = sAt(q), i = T.idx(s0), p = T.pitAt(s0); if (!p || p.t < 0.999) continue;
         const k = nBoxes++, nx = sd * T.nx[i], nz = sd * T.nz[i], tx = T.tx[i], tz = T.tz[i], base = p.o + 3.5, mine = PD[3] != null && Math.abs(q + 5 - PD[3]) < 1, oc = atSf(s0 + 5, 0), tc = TC[k % TC.length];
@@ -846,7 +867,7 @@
         if (mine) { const sb = sAt(q + 5), cx = T.px[i] + nx * (base + 4.2) + tx * 5, cz = T.pz[i] + nz * (base + 4.2) + tz * 5, bp = T.bayPose(PD[3]);   // (the car stops in its box on the apron, parked straight in front of the garage: Core's BAY; turned to the lane's side, sd)
           out.pitBox = { s: sb, x: cx, z: cz, hd: T.hd[i], tx, tz, nx, nz, lane: p.o, wallO: p.wall, apron0: base, garage0: base + 9, stop: atSf(sb, sd * bp.o), stopO: bp.o, stopA: sd * bp.a }; }
         { const im = T.idx(s0 + 5); (out.pitBoxes = out.pitBoxes || []).push({ k, s: s0 + 5, ox: oc[0], oz: oc[1], tx: T.tx[im], tz: T.tz[im], nx: sd * T.nx[im], nz: sd * T.nz[im], hd: T.hd[im], base, lane: p.o, wall: p.wall, team: tc, mine, y: hyS(s0 + 5) }); }   // (its frame at its middle, where the garage's door is: Quezaltepeque's lane on a bend)
-        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; }   // (its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
+        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; if (gaps.has(q)) out.pitBoxes[out.pitBoxes.length - 1].gap = true; }   // (gap: no garage behind it, LK.pitGap: no band, no lights. Its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
         crew.set(q, tc);
       }
       T.pitStands = null;   // (no team stands on the pit wall here)
@@ -860,6 +881,7 @@
       } else {
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
+        if (gaps.has(q)) { const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez); continue; }   // (between the buildings: kept clear all the same)
         B(s, f0 + 9, -2.5, 10, 6.5, 0.3, WH);                                                     // back wall
         for (const e of [-4.9, 4.9]) B(sAt(q + 5 + e), f0 + 4.5, -2.5, 0.25, 6.5, 9, WH);           // side walls
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling
