@@ -76,8 +76,8 @@ Slike pred in po (1640, 2150, 2640, 5290 m): `docs/slike/pikesg-predmeti-pred-po
 | 1800–2600 (4 odseki) | 4 / 4 / 4 / 3 | gozd |
 | 2600–3200 (3 odseki) | 4 / 4 / 4 / 3 | gozd |
 | 3200–4000 (4 odseki) | 4 / 4 / – / 4 | |
-| 4000–4400 (2 odseka) | 4 / 3 / 4 / 4 | Devil's Playground je v resnici desno (skupno s `pikes`) |
-| 4400–5800 (7 odsekov) | 4 / 3 / – / 4 | pešpot je v igri desno, v OSM levo ali je ni (skupno s `pikes`) |
+| 4000–4400 (2 odseka) | 4 / 3 / 4 / 4 | popravljeno 23. 12.: Devil's Playground je desno (`pikes-osm.md`) |
+| 4400–5800 (7 odsekov) | 4 / 3 / – / 4 | popravljeno 23. 12.: pešpot je levo in samo tam, kjer je v OSM ob cesti (`pikes-osm.md`) |
 | 5800–6000 | 4 / 3 / – / 4 | pešpot; zobata železnica pri 5807 (skupno s `pikes`) |
 | 6000–6118 | 4 / 4 / 4 / 4 | |
 

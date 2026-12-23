@@ -2802,15 +2802,15 @@
     { s: 6244, sd: -1, a: 1.2, L: 36, W: 6, fl: 4, lot: 5.5, cars: 5, close: 'bar', marshal: 1, name: 'SUMMIT PARKING', sub: 'Lot B · Shuttle' },
   ];
   /* ---- round 6: side roads: junctions, turn-offs and car-park entrances along the course, closed for the race (own random stream) ---- */
-  // 'pikes' (asphalt) has them on the sides and under the names of OpenStreetMap (docs/proge/pikes-osm.md): key = the entry's s, null = no such road or trail
-  // meets the Highway there, an object = what differs; 'pikesg' keeps the list as it is
+  // both roads have them on the sides and under the names of OpenStreetMap (docs/proge/pikes-osm.md): key = the entry's s, null = no such road or trail
+  // meets the Highway there, an object = what differs
   const PK_JN_OSM = {
     580: { name: null, sub: null },   // (the unnamed service road; the numbered forest road is 334C, below)
     1602: null, 2232: null, 3642: null,
     3174: { s: 3140, sd: -1, a: 1.57 },
     4020: { s: 4050, sd: 1 },
   };
-  const pkJN = () => T.def.id !== 'pikes' ? PK_JN : PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
+  const pkJN = () => PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
     .concat({ s: 400, sd: -1, a: 1.95, L: 46, W: 4.2, fl: 2.5, gravel: 1, close: 'gate', name: 'FOREST ROAD 334C', sub: 'Service road', col: '#1f5a3a' }).sort((a, b) => a.s - b.s);
   function pkJunctions(K) {
     const R = rng(9621), { scen, w, N } = K, gy = pkGround, out = K.out, PI = Math.PI, ds = T.ds;
@@ -2924,7 +2924,7 @@
 
     /* ---- the props: barricades, gates, tape, cones, marshals' cars, direction signs, parked cars (merged into the scenery chunks) ---- */
     const orange = [0.95, 0.4, 0.07], white = [0.94, 0.94, 0.92], red = [0.86, 0.12, 0.1], yel = [0.93, 0.74, 0.1], steel = [0.4, 0.41, 0.43], postB = [0.33, 0.23, 0.15];
-    const carC = [[0.86, 0.86, 0.87], [0.55, 0.13, 0.11], [0.17, 0.25, 0.43], T.def.id === 'pikes' ? [0.46, 0.48, 0.47] : [0.29, 0.31, 0.3], [0.7, 0.62, 0.45], [0.2, 0.37, 0.31], [0.62, 0.64, 0.66]];
+    const carC = [[0.86, 0.86, 0.87], [0.55, 0.13, 0.11], [0.17, 0.25, 0.43], [0.46, 0.48, 0.47], [0.7, 0.62, 0.45], [0.2, 0.37, 0.31], [0.62, 0.64, 0.66]];
     const vest = [1, 0.5, 0.06], vest2 = [0.78, 0.95, 0.2];
     const free = (p) => near(p[0], p[2]).dd >= 1.5;   // nothing stands inside the barrier line
     const cone0 = (p) => { const g = scen.get(p[0], p[2]); box(g, p[0], p[1] - 0.02, p[2], 0.42, 0.05, 0.42, 0, [0.1, 0.1, 0.1], null, true); cone(g, p[0], p[1] + 0.03, p[2], 0.17, 0.66, 6, orange, white, 0); };

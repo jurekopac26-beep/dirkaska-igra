@@ -24,7 +24,6 @@
 
   World.ext.pikesOsm = function (K, fn) {
     const R = rng(7741), { scen, sStart } = K, { gy, near, slope, gcol } = fn;
-    const asph = T.def.id === 'pikes';   // (the sides as OpenStreetMap has them; 'pikesg' as it was)
     const st = { wc: 0, water: 0, boards: 0, bays: 0, cars: 0, poles: 0, path: 0, view: 0, miss: [], at: [] };
     // local frame beyond the barrier line, d metres after the start on a side (1 right, -1 left): at(u, v) -> [x, z], u along the road, v out from the line
     const fr = (d, side) => { const q = crAt(sStart + d), bar = side > 0 ? q.br : q.bl, ox = q.nx * side, oz = q.nz * side, x0 = q.px + ox * bar, z0 = q.pz + oz * bar;
@@ -51,7 +50,7 @@
       keep(F, 0, v, 3.4); st.wc++; };
     toilet('Halfway A', 1014, 1, 12, { gap: 1.5 }); toilet('Halfway B', 1018, 1, 12, { gap: 1.5 });   // (clear of the open shelter)
     toilet('Glen Cove', 2683, -1, 16, { du: 45, vMax: 34, rise: 1.6 });
-    toilet("Devil's Playground", 4056, asph ? 1 : 0, 14, { du: 36, vMax: 26, rise: 1.6 });
+    toilet("Devil's Playground", 4056, 1, 14, { du: 36, vMax: 26, rise: 1.6 });
 
     /* ---- Glen Cove's drinking water: a stone-coloured post with a bowl on a small slab ---- */
     { const p = spot(2683, -1, 8, 0.7, 0.7, { du: 45, vMax: 26 });
@@ -122,16 +121,12 @@
           const b = { l: e(-1), r: e(1), c: [0, 1, 2].map(j => (C.path[j] * (1 - m) + mx[j] * m) * k), p };
           if (a) { K.noShadow(p[0], p[1]).quadUp(a.l, b.l, b.r, a.r, [a.c, b.c, b.c, a.c]); st.path += Math.hypot(p[0] - a.p[0], p[1] - a.p[1]); } a = b; }); } };
     const wob = (d) => 1.6 * Math.sin(d / 23) + 0.9 * Math.sin(d / 9.1 + 1);
-    if (asph) {   // both on the left; the ridge path is beside the road only on these stretches (in between it runs 85-240 m away)
-      path(47, 100, -1, (d) => 4 + (d - 47) * 0.45 + wob(d) * 0.4);          // Crystal Trail
-      const ridge = (d) => 5.5 + 2.5 * Math.sin(d / 41) + wob(d) * 0.6;
-      path(4056, 4545, -1, ridge); path(5049, 5157, -1, ridge);
-      path(5367, 5377, -1, (d) => 2.5 + (d - 5367) * 1.8, 0.7);          // crossing the zone beside the road at Boulder Park ...
-      path(5995, 6006, -1, (d) => 2.5 + (6006 - d) * 2.4, 0.6);          // ... and coming up to it below the summit
-    } else {
-      path(47, 100, 1, (d) => 4 + (d - 47) * 0.45 + wob(d) * 0.4);          // Crystal Trail
-      path(4058, 5880, 1, (d) => 11 + 3.5 * Math.sin(d / 61) + wob(d));      // the path along the ridge
-    }
+    // both on the left; the ridge path is beside the road only on these stretches (in between it runs 85-240 m away)
+    path(47, 100, -1, (d) => 4 + (d - 47) * 0.45 + wob(d) * 0.4);          // Crystal Trail
+    const ridge = (d) => 5.5 + 2.5 * Math.sin(d / 41) + wob(d) * 0.6;
+    path(4056, 4545, -1, ridge); path(5049, 5157, -1, ridge);
+    path(5367, 5377, -1, (d) => 2.5 + (d - 5367) * 1.8, 0.7);          // crossing the zone beside the road at Boulder Park ...
+    path(5995, 6006, -1, (d) => 2.5 + (6006 - d) * 2.4, 0.6);          // ... and coming up to it below the summit
     st.path = Math.round(st.path); K.out.pkOsmStats = st; World.ext.pikesOsm.last = st;
   };
 })();
