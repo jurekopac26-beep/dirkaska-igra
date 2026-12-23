@@ -44,14 +44,14 @@
         paddy: [[0.3, [0.5, 0.41, 0.31]], [0.25, [0.47, 0.55, 0.26]], [0.3, [0.4, 0.5, 0.22]], [0.15, [0.62, 0.57, 0.36]]],
         wall: [0.6, 0.6, 0.57], dike: [0.52, 0.5, 0.42] },
       lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5] },
-      para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7], ends: true },
+      para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7] },
       rocks: { main: [[0.62, 0.62, 0.6], [0.68, 0.68, 0.65], [0.56, 0.57, 0.56], [0.72, 0.71, 0.68]], alt: [[0.47, 0.47, 0.46], [0.54, 0.52, 0.49]], karst: 1 },
-      kinds: ['broad', 'pine', 'shrub', 'tuft', 'maize'],
-      // (the canopy height map (Meta / WRI) shows under 2 m nearly everywhere by the road, on the land cover's woods too: scrub 1-3 m high, only
-      // single small trees standing out of it; the user's choice, 23. 12. 2026)
-      mix: { 0: [0.08, [0.01, 0.005, 0.395, 0.59, 0]], 1: [0.35, [0.035, 0.015, 0.85, 0.1, 0]], 2: [0.3, [0.02, 0.005, 0.795, 0.18, 0]], 3: [0.05, [0.1, 0, 0.9, 0, 0]],
-        4: [0.008, [0, 0, 1, 0, 0]], 5: [0, [0, 0, 1, 0, 0]], 6: [0.55, [0.002, 0, 0.038, 0.06, 0.9]] },
-      ks: { broad: { h: [3.5, 2.5] }, pine: { h: [4, 3] }, shrub: { h: [1, 2], w: [0.35, 0.7, 0.9] } },
+      // the karst's scrub, 1-3 m, and a single tree here and there (the crowns' heights by the canopy height map: under 2 m almost everywhere
+      // by the road); sizes: over KS, for this look
+      kinds: ['broad', 'shrub', 'tuft', 'maize'],
+      sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
+      mix: { 0: [0.08, [0.012, 0.388, 0.6, 0]], 1: [0.42, [0.035, 0.865, 0.1, 0]], 2: [0.34, [0.02, 0.8, 0.18, 0]], 3: [0.05, [0.12, 0.88, 0, 0]],
+        4: [0.008, [0, 1, 0, 0]], 5: [0, [0, 1, 0, 0]], 6: [0.55, [0.004, 0.036, 0.06, 0.9]] },
       house: { cols: [[0.66, 0.56, 0.44], [0.72, 0.66, 0.56], [0.86, 0.85, 0.8]], roof: [0.34, 0.34, 0.36], flat: [0.56, 0.55, 0.52], gable: 0.85, tall: 0.15 },
       words: { start: 'XUẤT PHÁT', finish: 'VỀ ĐÍCH', fin: 'MÃ PÍ LÈNG', title: 'MÃ PÍ LÈNG', sub: 'ĐỒNG VĂN · QL4C', cp: ['#1f4f8f', '#f7d116'], finBg: '#1d4f9a', ban: ['#c8261c', '#f7d116'] },
       boards: [['ĐỒNG VĂN', '#1d4f9a'], ['MÈO VẠC', '#1d4f9a'], ['MÃ PÍ LÈNG', '#1d4f9a'], ['ĐIỂM NGẮM CẢNH', '#6b4a22'], ['ĐƯỜNG ĐÈO NGUY HIỂM', '#f2f0ea'], ['ĐI CHẬM', '#f2f0ea'], ['QL4C', '#1d4f9a'], ['LŨNG CÚ', '#1d4f9a']],
@@ -783,15 +783,15 @@
 
     for (const [x, z, r] of plazaX) crSoft.add(exclPush(x, z, r));   // (the paved areas: no plant and no rock on them; the boards and the people above and the crowd stand there)
     /* ---- the low parapets where the ground falls away and round the outside of the bends (LK.para: the face, the top, its blocks round the
-       hairpins in the warning colour; the ends of each run shut), a concrete one on the bridges, a marker post every ~50 m where there is none
+       hairpins in the warning colour; the ends of each run shut; before the start and past the finish only over the drops), a concrete one on the bridges, a marker post every ~50 m where there is none
        (knockable where it fits: krProps); chevrons on the outside of each hairpin ---- */
     let nRail = 0;
     {
-      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], hp = new Uint8Array(N);
+      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], drop = [new Uint8Array(N), new Uint8Array(N)], hp = new Uint8Array(N);
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { need[sd][k] = 1; hp[k] = 1; } }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { const si = side > 0 ? 1 : 0; need[si][i] = drop[si][i] = 1; if (i + 1 < N) need[si][i + 1] = drop[si][i + 1] = 1; break; } } }
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = LK.para.hp, stone = LK.para.stone, back = LK.para.back;
       const mouth = [new Uint8Array(N), new Uint8Array(N)];   // the mouths of the plots beside the road (the viewpoints' terraces, the lay-bys, the cars' park): open, no post in them
       for (const p of P.pads) if (p.sd) { const si = p.sd > 0 ? 1 : 0, bar = p.sd > 0 ? T.br : T.bl, n = Math.ceil((p.r + 8) / T.ds);
@@ -801,12 +801,13 @@
       if (SR) for (const si of [0, 1]) for (let i = 0; i < N; i++) if (SR.rez[si][i] & 1) mouth[si][i] = 1;   // (and the side roads', def.stranske)
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
-        for (let i = 0; i < N; i++) if ((!LK.para.ends && (i < iS0 || i > iS1)) || bk[si][i] || onBr[i]) nd[i] = 0;   // (LK.para.ends: over the drops before the start and past the finish too)
+        for (let i = 0; i < N; i++) if (((i < iS0 || i > iS1) && !drop[si][i]) || i < 3 || i > iE - 3 || bk[si][i] || onBr[i]) nd[i] = 0;
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N; i++) if (mouth[si][i] || onBr[i]) nd[i] = 0;   // (once the gaps are filled: the mouths stay open, the bridges have their own)
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        const wl = (i) => vp[si][i][2][0] < bar[i] + 0.44, ft = (i, e, y) => Math.min(y, vergeAt(i, side, bar[i] + 0.15 + e) - 0.1), eB = (i) => wl(i) ? 0.3 : 0.5;   // (the parapet's foot down into the drawn verge, nowhere over it; on a retaining wall its back flush with the wall's face, where the wall gives way to the bank down to the ground: no hole under it)
         for (let i = 0; i < N - 1; i++) {
           if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet (its face, its back, its top; its ends shut)
             const g = scen.get(T.px[i], T.pz[i]), a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
@@ -815,8 +816,8 @@
           } else if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : LK.para.top;
-            const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, 0.6), d = Q(i, 0.6);
-            const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.6, 0.5), d2 = Q(i, 0.6, 0.5), inn = Q(i, 0.2, 0.25);
+            const j = i + 1, e = eB(i), f = eB(j), wf = wl(i) && wl(j), a = Q(i, ft(i, 0, -0.2)), b = Q(j, ft(j, 0, -0.2)), c = Q(j, 0.6), d = Q(i, 0.6);
+            const a2 = Q(i, wf ? -0.6 : ft(i, e, -0.6), e), b2 = Q(j, wf ? -0.6 : ft(j, f, -0.6), f), c2 = Q(j, 0.6, f), d2 = Q(i, 0.6, e), inn = Q(i, 0.2, 0.15);
             g.quadO(a, b, c, d, fc, inn); g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
             if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0.2, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (where the run starts and ends: its end shut, no hollow towards the cars)
           } else if (!nd[i] && !mouth[si][i] && !onBr[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
@@ -908,7 +909,7 @@
         for (let j = tj * VRT; j <= Math.min(G.nz - 1, (tj + 1) * VRT); j++) for (let i = ti * VRT; i <= Math.min(NX - 1, (ti + 1) * VRT); i++) {
           const k = j * NX + i, x = G.x0 + i * VRC, z = G.z0 + j * VRC; caGH(i, j); const d = vrDist(x, z); if (d > rB) continue;
           const lc = TR.lcs ? Math.min(1, TR.lcs.reduce((s, [c, w]) => s + w * vrLCf(x, z, c), 0)) : vrLCf(x, z, 6), dd = G.dd[k];   // (TR.lcs: the land covers the terraces are cut on, each with its weight)
-          if (lc <= 0.3 || dd <= TR.d0 || excluded(x, z)) continue;   // (none on the kept plots: the landmarks, the gate, the viewpoints, the finish)
+          if (lc <= 0.3 || dd <= TR.d0 || excluded(x, z)) continue;   // (none on the road's verge and none under the landmarks, the walls and the lanes)
           const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC);
           TG[k] = sstep(0.3, 0.7, sstep(0.3, 0.7, lc) * sstep(TR.d0, TR.d0 + 6, dd) * sstep(rB, rA, d) * sstep(TR.slope + 0.35, TR.slope, sl) * (TR.flat ? sstep(TR.flat, TR.flat * 2.5, sl) : 1)); }
       }
@@ -981,7 +982,7 @@
     /* ---- the plants (instanced per 96 m chunk): the look's kinds (LK.kinds: krTreeGeo, KS) and their mix on each land cover (LK.mix[lc]: the
        share of the 4 m grid's points planted, the weight of each kind); the small ones only near the road (KS.near) ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const KN = LK.kinds, KSL = KN.map(k => Object.assign({}, KS[k], LK.ks && LK.ks[k])), tk = KN.map(k => new IChunks(krTreeGeo(k), tMatT, 96));
+    const KN = LK.kinds, KZ = KN.map(k => ({ ...KS[k], ...((LK.sizes || {})[k] || {}) })), tk = KN.map(k => new IChunks(krTreeGeo(k), tMatT, 96));
     let nTrees = 0, nShrubs = 0; const cropK = LK.terr && LK.terr.crop ? KN.indexOf(LK.terr.crop) : -1;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens);
@@ -998,7 +999,7 @@
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || pathD(x, z) < 1.2) continue;
           const sl = caSlope(x, z); if (!onT && (sl > 1.25 || (sl > 0.7 && r2 < (sl - 0.7) / 0.55))) continue;
-          const sp = onT ? cropK : pick(M[1], r3), S = KSL[sp];
+          const sp = onT ? cropK : pick(M[1], r3), S = KZ[sp];
           if (S.near && hd > LOD.radius(S.near)) continue;
           const hgt = S.h[0] + r4 * S.h[1], wid = hgt * S.w[0] + S.w[1] + r2 * S.w[2], col = [S.c[0] + r2 * S.c[1], S.c[2] + r4 * S.c[3], S.c[4]];
           const tn = LK.tint && LK.tint[KN[sp]]; if (tn) { col[0] *= tn[0]; col[1] *= tn[1]; col[2] *= tn[2]; }

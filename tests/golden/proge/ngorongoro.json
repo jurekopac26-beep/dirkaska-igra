@@ -153,16 +153,16 @@
  },
  "world": {
   "ngorongoro": {
-   "meshes": 1148,
-   "verts": 972406,
-   "instances": 11095,
+   "meshes": 1097,
+   "verts": 1130807,
+   "instances": 13030,
    "props": 63,
    "crowd": 77,
-   "world": "fba6bafa",
+   "world": "f041206d",
    "propsHash": "752dbb08",
    "floor": "cae8594e/6860",
    "groups": {
-    "-:MeshLambertMaterial": "549116e3",
+    "-:MeshLambertMaterial": "7be511e7",
     "sideRoads:MeshLambertMaterial": "d8397acd",
     "-:MeshBasicMaterial": "88683b4d",
     "ng_buffalo:MeshLambertMaterial": "f1052b04",
@@ -176,10 +176,10 @@
     "ng_lionM:MeshLambertMaterial": "9ea899b9",
     "ng_lion:MeshLambertMaterial": "1f2411ed",
     "ng_crane:MeshLambertMaterial": "a3f8ff0b",
-    "rob:MeshLambertMaterial": "8c2e4613",
+    "rob:MeshLambertMaterial": "ad0b973",
     "ngFar:MeshLambertMaterial": "ac88f2fa",
     "crowd:MeshLambertMaterial": "a7f712b9",
-    "ao:MeshBasicMaterial": "12a1c69b",
+    "ao:MeshBasicMaterial": "845c093c",
     "tyremarks:MeshBasicMaterial": "cdd714e2",
     "roadwear:MeshLambertMaterial": "1acc288"
    }
