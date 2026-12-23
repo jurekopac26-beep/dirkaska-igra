@@ -325,7 +325,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xdcdfd6, sun: 0xffecc6, sunI: 1.26, sky: 0x8bb6e0, gnd: 0x66783c, hemiI: 0.62, tint: [1.01, 1.0, 0.95], sat: 1.03, sunOff: [-62, 84, 48], split: [[0.96, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
     say: 'Buriram',
     grassNat: 0.55, lawn: [0.98, 1.04, 0.86],
-    zivali: { a: ['buffalo', 'egret'], t: ['palmHut', 'waterTank'], open: true },
+    zivali: { a: [null, 'egret'], t: ['palmHut', 'waterTank'], open: true },
     id: 'buriram', name: 'Buriram, Tajska', theme: 'buriram', laps: 3, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Buriram, Thailand', desc: %(desc_en)s },
