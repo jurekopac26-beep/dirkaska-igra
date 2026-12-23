@@ -27,7 +27,9 @@
     const bark = [0.52, 0.44, 0.34];
     if (kind === 0) {
       const lf = [0.3, 0.52, 0.2], lfD = [0.22, 0.42, 0.16], lean = 0.08;
-      cyl(g, 0, -0.02, 0, 0.025, 0.5, 5, bark, null, 0.021); cyl(g, lean * 0.5, 0.48, 0, 0.021, 0.48, 5, [0.58, 0.5, 0.38], null, 0.018);
+      // (one leaning trunk: each ring of five points is the end of one piece and the start of the next, bending out to the crown)
+      const TR = [[0, -0.02, 0.025], [0.018, 0.32, 0.022], [0.045, 0.64, 0.02], [lean, 0.95, 0.018]], ring = ([x, y, r]) => [0, 1, 2, 3, 4].map(i => [x + Math.cos(i / 5 * TAU) * r, y, Math.sin(i / 5 * TAU) * r]);
+      for (let k = 0; k + 1 < TR.length; k++) { const a = ring(TR[k]), b = ring(TR[k + 1]), inn = [(TR[k][0] + TR[k + 1][0]) / 2, (TR[k][1] + TR[k + 1][1]) / 2, 0]; for (let i = 0; i < 5; i++) g.quadO(a[i], b[i], b[(i + 1) % 5], a[(i + 1) % 5], bark, inn); }
       const n = 8, tx = lean, ty = 0.95;
       for (let k = 0; k < n; k++) {
         const a = k / n * TAU + R() * 0.3, Lf = 0.24 + R() * 0.06, w = 0.045, c = k % 2 ? lf : lfD;
@@ -265,17 +267,33 @@
     const WALL = [[0.97, 0.96, 0.93], [0.95, 0.93, 0.88], [0.9, 0.82, 0.66], [0.93, 0.87, 0.74], [0.98, 0.97, 0.95], [0.86, 0.76, 0.6], [0.96, 0.94, 0.9]];
     const ROOF = [[0.68, 0.36, 0.24], [0.62, 0.32, 0.22], [0.72, 0.42, 0.3]];
     const WIN = [[0.22, 0.36, 0.58], [0.42, 0.36, 0.3], [0.3, 0.32, 0.34]];
+    // the single windows of each floor, a bay about 3.2 m, and one door in the wall that faces the road (OSM has no facades: the bays are an approximation)
+    const openings = (g, bx, bz, Lb, Wb, ang, y0, nf) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + nf * 1.5, bz], wCol = WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], dCol = WIN[Math.floor(crH(bx, bz, 16) * 2)];
+      const near = nrNear(bx, bz).i, dx = near >= 0 ? T.px[near] - bx : 0, dz = near >= 0 ? T.pz[near] - bz : 1;
+      const FC4 = [[1, 0, Lb, Wb], [-1, 0, Lb, Wb], [0, 1, Wb, Lb], [0, -1, Wb, Lb]].map(([v, u, len, dep]) => ({ nx: ca * u - sa * v, nz: sa * u + ca * v, len, dep }));   // (the walls: outward normal, length, the depth across)
+      let fd = FC4[0], best = -1e9; for (const f of FC4) { const k = f.nx * dx + f.nz * dz - f.dep / 2; if (k > best) { best = k; fd = f; } }
+      for (const f of FC4) {
+        const n = Math.max(1, Math.floor((f.len - 0.6) / 3.2)), step = f.len / n, w = Math.min(1.1, f.len * 0.4), mid = n >> 1, off = f.dep / 2 + 0.05;
+        const pane = (t, ya, yb, ww, col) => { const cx = bx + f.nx * off - f.nz * t, cz = bz + f.nz * off + f.nx * t, ex = -f.nz * ww / 2, ez = f.nx * ww / 2; g.quadO([cx - ex, ya, cz - ez], [cx + ex, ya, cz + ez], [cx + ex, yb, cz + ez], [cx - ex, yb, cz - ez], col, inn); };
+        for (let k = 0; k < n; k++) { const t = (k + 0.5) * step - f.len / 2;
+          for (let q = 0; q < nf; q++) {
+            if (q === 0 && f === fd && k === mid) { const yd = Math.max(y0, Math.min(y0 + 0.9, nrGround(bx + f.nx * off - f.nz * t, bz + f.nz * off + f.nx * t))); pane(t, yd - 0.1, yd + 2.1, Math.min(1.2, f.len * 0.5), dCol); }
+            else pane(t, y0 + q * 3.1 + 1.1, y0 + q * 3.1 + 2.3, w, wCol);
+          } }
+      }
+    };
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
+      openings(g, bx, bz, Lb, Wb, ang, y0, Math.round(hh / 3.1));
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
       else gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4)) continue;   // (nothing in the amphitheatre)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      // big footprints (the market halls and the walled yards, 70+ m) left out: they would wall in the view behind the car; the road checked on a grid over the whole footprint, not only at its corners
-      if (Math.max(Lb, Wb) > 70) continue;
+      // the biggest footprints (over 72 m) left out: they would wall in the view behind the car; the road checked on a grid over the whole footprint, not only at its corners
+      if (Math.max(Lb, Wb) > 72) continue;   // (the 71 x 54 m building at d ~1237 m stands 40 m from the road: it stays)
       let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
       const nu = Math.ceil(Lb / 4), nv = Math.ceil(Wb / 4);
       for (let u = 0; u <= nu && !clash; u++) for (let v = 0; v <= nv; v++) { const a = (u / nu - 0.5) * Lb, b = (v / nv - 0.5) * Wb, n = nrNear(bx + ca * a - sa * b, bz + sa * a + ca * b); if (n.i >= 0 && n.dd < 1.2) { clash = true; break; } }
@@ -345,7 +363,8 @@
           const x = xx + (crH(xx, zz, 22) - 0.5) * 5.6, z = zz + (crH(xx, zz, 23) - 0.5) * 5.6, rd = nrDist(x, z);
           if (rd > NEAR) continue;
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
-          const p = cl === 1 ? 0.6 : cl === 2 ? 0.35 : cl === 3 ? 0.08 : 0.3;
+          if (cl === 0) continue;   // (the open plain: its own wide rows below)
+          const p = cl === 1 ? 0.6 : cl === 2 ? 0.35 : 0.08;
           if (h1 > p) continue;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
@@ -353,12 +372,19 @@
           let sp;
           if (cl === 1) sp = hs < 0.3 ? 0 : hs < 0.85 ? 1 : 2;
           else if (cl === 2) sp = hs < 0.7 ? 3 : hs < 0.85 ? 2 : 1;
-          else if (cl === 3) sp = hs < 0.5 ? 0 : hs < 0.9 ? 1 : 2;
-          else sp = hs < 0.04 ? 0 : hs < 0.75 ? 1 : 2;   // (the olive groves)
+          else sp = hs < 0.5 ? 0 : hs < 0.9 ? 1 : 2;
           const hgt = sp === 0 ? 9 + hq * 6 : sp === 1 ? 4 + hq * 2.5 : sp === 2 ? 5 + hq * 2 : 1.3 + hq * 1.6;
           const wid = sp === 0 ? hgt * 0.9 : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.3 + hs * 0.2) : hgt * 1.2;
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
+        }
+        // the olive groves of the open plain: rows 20 m apart, about 5 trees a hectare, up to 6 m high, no palms (the canopy height map, 1 m: 3-7 crowns a hectare)
+        for (let zz = Math.ceil(za / 20) * 20; zz < za + Lt; zz += 20) for (let xx = Math.ceil(xa / 20) * 20; xx < xa + Lt; xx += 20) {
+          if (crH(xx, zz, 24) > 0.24) continue;
+          const x = xx + (crH(xx, zz, 22) - 0.5) * 2.4, z = zz + (crH(xx, zz, 23) - 0.5) * 2.4; if (nrDist(x, z) > NEAR || nrLC(x, z) !== 0) continue;
+          const old = crH(x, z, 26) > 0.75, hq = crH(x, z, 25), hgt = old ? 4.2 + hq * 1.8 : 3.4 + hq * 2.2, wid = hgt * (old ? 1.35 : 1), nn = nrNear(x, z), cv = 0.86 + crH(x, z, 27) * 0.28;
+          if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
+          plant(old ? 2 : 1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * 0.98]);
         }
       }
       for (const [x, z] of LD.trees) {   // OSM's single trees (palms and olives in the town)

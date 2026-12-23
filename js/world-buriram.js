@@ -76,10 +76,24 @@
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
   // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
   // run-offs are the builder's), the trees and the people off them
+  // the bends rounded (each corner of OSM's line a short curve, up to 7 m back along both its sides, the line inside by 2.5 m at a right angle)
+  // and the edges worn: half a metre each side lighter and dusty, unevenly so
+  const brSmooth = (p) => {
+    const out = [p[0]];
+    for (let q = 1; q + 1 < p.length; q++) {
+      const [ax, az] = p[q - 1], [x, z] = p[q], [bx, bz] = p[q + 1], la = Math.hypot(ax - x, az - z), lb = Math.hypot(bx - x, bz - z);
+      if (la < 0.5 || lb < 0.5 || ((x - ax) * (bx - x) + (z - az) * (bz - z)) / (la * lb) > 0.985) { out.push(p[q]); continue; }
+      const fa = Math.min(7, la * 0.45) / la, fb = Math.min(7, lb * 0.45) / lb;
+      for (let t = 0; t <= 4; t++) { const u = t / 4, v = 1 - u; out.push([x + (ax - x) * fa * v * v + (bx - x) * fb * u * u, z + (az - z) * fa * v * v + (bz - z) * fb * u * u]); }
+    }
+    out.push(p[p.length - 1]); return out;
+  };
+  const brH = (x, z, j) => { let h = Math.imul(Math.round(x * 4) + j * 7919, 374761393) + Math.imul(Math.round(z * 4), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+      const p0 = []; for (let q = 0; q < S[k]; q++) p0.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + S[k] * 2;
+      const p = brSmooth(p0), n = p.length;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
@@ -88,9 +102,10 @@
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0.5 - HW, HW - 0.5, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const wear = (j) => { const w = 0.35 + 0.5 * brH(x, z, j); return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
+        const r = rb.row(row, [wear(0), col, col, wear(1)], [0, 0.125, HW / 2 - 0.125, HW / 2].map(u => [u, along / 4]));
+        if (prev >= 0) for (let j = 0; j < 3; j++) rb.link(prev, r, j, j + 1); prev = r;
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) { CR.avoid(x, z, HW + 0.5); st.way.push(x, z); } }
         st.road += 4;
       }
