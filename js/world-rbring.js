@@ -529,14 +529,15 @@
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
+        const kb = kerb[side > 0 ? 1 : 0], gw = LK.gbEase ? Math.max(1, Math.round(LK.gbEase / ds)) : 0, ez = (i) => { let k = 0; for (let q = -gw; q <= gw; q++) k += kb[(i + q + N) % N] ? 1 : 0; return kb[i] ? T.curbW : Math.max(0.05, T.curbW * Math.min(1, 2 * k / (2 * gw + 1))); };   // (LK.gbEase, m: the band swings round a kerb's end over this length, no step; never on the kerb)
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
           const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
-          if (fi && fj && !LK.gravel) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
-            gb.get(a[0], a[2]).quadUp(Pt(i, side * (inI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (inJ + 0.9), 0.034), [grn, grn, grn, grn]); }
+          if (fi && fj && !LK.gravel) { const gI = gw ? w + ez(i) : inI, gJ = gw ? w + ez(j) : inJ, e0 = Math.min(outI, gI + 2.2), e1 = Math.min(outJ, gJ + 2.2);   // the green band just outside the kerb
+            gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }
       rc.addTo(root, roMat, false, true); gb.addTo(root, lMat, false, true);
