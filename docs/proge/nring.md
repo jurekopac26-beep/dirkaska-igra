@@ -17,7 +17,7 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 - **Podnebje**: Köppen Cfb (zmerno, vlažno, hladna poletja; podatki #763); pogosta megla in nizki oblaki na planoti, dež vse leto, sneg pozimi (opis, ni številk). Postaja Nürburg-Barweiler (485 m, DWD): letne padavine po posameznih letih 470–680 mm (2016: 655, 2018: 470, 2020: 679, 2025: 614), sonca ~1650 ur (2024), pozimi do okoli −12 °C; januar podnevi okoli 2 °C, ponoči okoli −1 °C (preverjeno; tridesetletnega povprečja v virih ni bilo). V igri: `rainP` 0.45, `cloudTh` 0.22 (ostane).
 - **Rastje**: v pasu ob progi ~82 % gozda po OSM (`docs/realizem.md`; po WorldCover 76 %, glej **Realizem**); smrekovi nasadi, bukev, macesen, na Döttinger Höhe drevored in polja, ob jarkih grmovje (opis, OSM `landuse`/`natural`).
 - **Kamnina in tla**: podlaga so spodnjedevonske kamnine Renskega skrilavega gorovja (preverjeno; vrste kamnin: skrilavci, droba in peščenjaki, opis); na njih bazaltni stožci (grajski hrib, Hohe Acht) vulkanskega polja visoke Eifel, okoli 300 žrel na ~1000 km², dejavnih pred 46–18 milijoni let (alkalni olivinovi bazalti; preverjeno); plitva rjava tla na preperelem skrilavcu (opis). V vkopih ob cesti siv razpokan skrilavec.
-- **Gradnja ob cesti** (OSM): 61 stavb v pasu ob progi (stari števec; v igri je zdaj 127 od 128 vnosov `bld`, merjeno 6. 12. z `Render.world.stats`), zaselek Breidscheid v dolini, tribune in boksi pri T13, 5 mostov proge čez ceste (`brO`), 2 mosta čez progo (`brU`); maršalske hišice, ograje, kampi navijačev (Brünnchen, Pflanzgarten).
+- **Gradnja ob cesti** (OSM): 61 stavb v pasu ob progi (stari števec; v igri je zdaj 127 od 128 vnosov `bld`, merjeno 6. 12. z `Render.world.stats`), zaselek Breidscheid v dolini, tribune in boksi pri T13, 6 mostov proge čez ceste (`brO`), 2 mosta čez progo (`brU`); maršalske hišice, ograje, kampi navijačev (Brünnchen, Pflanzgarten).
 - **Znamenitosti do 60 m** (OSM ledinska imena, vse že v `names[]`): Hatzenbach, Flugplatz (staro letališče na planoti), Schwedenkreuz (kamnit križ ob cesti), Fuchsröhre, Adenauer Forst, Breidscheid (most nad cesto v dolini), Ex-Mühle (nekdanji mlin), Bergwerk (nekdanji rudnik), Kesselchen, Karussell (betonska skleda), Hohe Acht, Brünnchen, Pflanzgarten, Schwalbenschwanz, Galgenkopf, Döttinger Höhe, Antoniusbuche (stara bukev), Tiergarten, Hohenrain.
 
 **Deli drugih računov (ne spreminjam)**: ptice in živali #1060 (jurekopac26), stavbe `bld`/`parceleNR` #1052 (partyslo), barva krošenj in tal `World.rastje` #763 (croatiadata), stranske ceste `stranske` #678 (croatiadata). Tla ob cesti: moji osnutki chase (`world-chase-bt17/53/55/77.js`), brez podvajanja.
@@ -64,7 +64,7 @@ Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava 
 
 Popis po 200 m (#2098) in tri odločitve; os, širina, trki in vožnja so enaki. Vir: OpenStreetMap (ODbL), poravnava z `tools/cesta/osm.py` (mediana 5,3 m).
 - **Mreže 2 (strogo po zemljevidu, odstranjene vse)**: lovilnih mrež, stebrov in praznih pasov na njih ni več nikjer, tudi pred gledalci in na ravnini T13 ne (`js/world-nring.js`). Kjer jih OSM ima, jih še ni (spodaj).
-- **Ruševina 1 (zidovi brez strehe)**: stavba pri ~1,99 km L je bila cela hiša 32 × 14 m, 14 m vstran. Zdaj je na mestu iz OSM (glavno krilo 32,7 × 8,2 m) kot nova vrsta `bld` 3: štirje zunanji zidovi in en prečni, kosi 2,3–5,6 m, nekaj podrtih na 0,9 m, brez strehe. Prizidek ~4 × 5 m in ograja okoli ruševine nista narisana.
+- **Ruševina 1 (zidovi brez strehe)**: stavba pri ~1,99 km L je bila cela hiša 32 × 14 m, 14 m vstran. Zdaj je na mestu iz OSM (glavno krilo 32,7 × 8,2 m) kot nova vrsta `bld` 3: štirje zunanji zidovi in en prečni, kosi 2,3–5,6 m, nekaj podrtih na 0,9 m, brez strehe. Prizidek 4,1 × 5,1 m je narisan v drugi fazi (vrsta `bld` 4, spodaj); ograje okoli ruševine v OSM ni.
 - **Ravnina 1 (obe javni cesti, betonska ograja, podvoz, brez vozil)**: `javne` v `js/tracks/nring.js` izvozi `tools/proga/nring-ceste.py` iz OSM za 17,78–20,70 km, do 90 m od osi: 35 odsekov cest (širina iz `width`, sicer po pasovih ali razredu: 7,5 / 6,5 / 6 m, poti 4 m), betonska ograja ob levi cesti 17,84–18,56 km (26 točk, 0,81 m), 4 drogovi 19,75–20,37 km. Ceste ležijo na terenu; drevje, lesena ograja in parkirišča se jim umaknejo. **Podvoz** pri 18,72 km (cesta pod progo, v OSM predor) je nov most proge v `brO`: na 32 m je ob progi zid mostu namesto jeklene ograje (črta trka enaka), javni cesti gresta čez izkop po svojih mostovih z betonskim robom.
 - **Neznano, zato ni narisano**: talne oznake javnih cest, videz betonske ograje in drogov (OSM da samo lego), žice med drogovi. Izkop podvoza je širok ±95 m (skupni graditelj mostov); v resnici ga ob javnih cestah ne poznamo.
 - **Meritev** (`PERF_ONLY=nring node tests/browser/perf.test.mjs`): prej 176 klicev, 384 tisoč oglišč; potem 176 klicev, 381 tisoč oglišč (meja 300 / 900 tisoč). Nič novega na asfaltu ali bankini proge.
@@ -82,7 +82,7 @@ Samo `js/tracks/nring.js`, `js/world-nring.js`, `tools/proga/nring-ceste.py`; os
 - **Meritev**: prej 176 klicev, 381 tisoč oglišč; potem 176 klicev, 383 tisoč oglišč (telefon, meja 205 / 409 tisoč).
 - **Ocene** (za avtom, 1–5): zid 7,88–8,14 km 4 (višina in barva privzeti); ceste 0,45–0,64 km 4, 1,86–1,93 km 4, 15,26 km 4; izhodi 6,06 in 8,05 km 3, 7,80 km 3 (pas za zaprto ograjo je komaj viden); podvoz 18,72 km 3 (izkop).
 - **Slike prej/potem** (v repozitoriju jih ni): `node tools/shot.mjs nring --m 7880,8000,8080,450,640,1860,1930,15260,6060,7800,8050,18700 --lezece --velika --pred 0c3f4f5`.
-- **Odprto**: boksi (v OSM vzporedna steza 7–9 m, 8–18 m od osi, prekriva črto trka igre 9–11 m; startni zid L −29…154 m prav tako: brez premika črte trka se ne da, potrebna odločitev); odprtine v ograji pri izhodih (črta trka); gozd ob progi po virih (`tools/proga/nring-rastje.py`: L ob ravnini, 11,8–12,4 km L, 16,8–17,0 km L, 0–0,2 km D); ograja in prizidek ruševine 1,99 km (prizidek ~4 × 5 m); javne ceste na drugih odsekih; drugi krog ogleda slik.
+- **Odprto**: boksi (v OSM vzporedna steza 7–9 m, 8–18 m od osi, prekriva črto trka igre 9–11 m; startni zid L −29…154 m prav tako: brez premika črte trka se ne da, potrebna odločitev); odprtine v ograji pri izhodih (črta trka); gozd ob progi po virih (`tools/proga/nring-rastje.py`: L ob ravnini, 11,8–12,4 km L, 16,8–17,0 km L, 0–0,2 km D); ograja ruševine 1,99 km (prizidek je narisan, druga faza); javne ceste na drugih odsekih; drugi krog ogleda slik.
 
 ### Najdbe pregleda (partyslo, 23. 12. 2026, isti PR)
 
@@ -92,8 +92,33 @@ Samo `js/tracks/nring.js`, `js/world-nring.js`, `tools/proga/nring-ceste.py`; os
 - **Podvoz 18,72 km**: v OSM teče cesta pod progo v treh predorih (pod severno javno cesto 39–26 m od osi, pod progo 17…−11 m, pod južno −19…−40 m), severno od 39 m se v zanki vzpne na javno cesto, južno od −40 m zavije proti zahodu. Izkop je zato raven samo do portalov (39 m severno, 40 m južno od osi) in je pri 78 m severno oziroma 87 m južno spet na terenu (prej ±95 m); zapis `brO: [x, z, f1, r1, f0, r0]`. **Neznano**: prečni prerez (dno 12 m, nagib brežin) je privzeti iz skupnega graditelja; ali so ob cesti brežine ali oporni zidovi, viri ne povedo, zato ni spremenjen (potrebna odločitev videza).
 - **Slike prej/potem** (v repozitoriju jih ni): `node tools/shot.mjs nring --m 8000,8080,8130,18680,18720 --lezece --velika --pred cb96130`. Razlika: 8,08 km 0,5 %, 8,13 km 0,4 %, 18,68 km 0,2 %, 18,72 km pod 0,1 % (za avtom se obseg izkopa komaj vidi).
 - **Ocene** (za avtom, 1–5): zid in table 8,08–8,14 km 4; izhod 8,06 km 3 (pas za zaprto ograjo); podvoz 18,72 km 3 (prerez neznan).
-- **Ni narejeno, ostane odprto**: gozd ob progi po virih, ograja in prizidek ruševine 1,99 km, izhoda 6,77 in 8,47 km (v OSM ni kaj narisati), odprtine v ograji in boksi (črta trka).
+- **Ni narejeno, ostane odprto**: gozd ob progi po virih, ograja ruševine 1,99 km (v OSM je ni), izhoda 6,77 in 8,47 km (v OSM ni kaj narisati), odprtine v ograji in boksi (črta trka).
 - **Table razdalj pred ovinki** (300, 200, 100 m; `js/world-nring.js`): en niz na ovinek in nobene table čez drug ovinek; ostane 29 od 39 tabel graditelja (6 podvojenih, 4 čez sosednji ovinek). Ostala scena, rob trka in vožnja so enaki.
+
+## Druga faza (partyslo, 23. 12. 2026)
+
+Cela proga prevožena v pogledu za avtom na 100 m (207 slik) in primerjana z OSM. Lukenj, lebdenja, pretrgane ograje ali dreves na asfaltu ni. Slike: veja `slike/nring-faza-2`.
+
+**Popravljeno (po OSM, rob trka enak: izvleček `px/pz/hy/w/bl/br` pred in po se ujema):**
+- **Prizidek ruševine 1,99 km L**: 4,1 × 5,1 m po obrisu OSM, nova vrsta `bld` 4 (trije zidovi, odprt proti glavnemu krilu). `1990-primerjava.jpg`.
+- **Koliba 2,03 km D** (4,7 × 3,2 m), **stavba s krilom 7,95 km D** (20,2 × 16,3 m in 12,4 × 10 m) in **stavba 8,06 km D** (5,1 × 4,6 m): manjkale so, zdaj so na mestu iz OSM. `2040-`, `7940-`, `8040-primerjava.jpg`.
+- Nove stavbe (od `NR_BLD0` naprej) žrebajo iz svojega toka in drevesa odrivajo po žrebih gozda, da gozd in starejše stavbe ostanejo, kot so.
+- `docs`: 6 mostov proge čez ceste (prej napačno 5).
+
+**Znano, ni rešeno**: ko je v prizoru nova geometrija stavb, se na oddaljenih odsekih zamenja ~1000 od ~34 500 bližnjih dreves (v kosu enako število, druga mesta; daljna drevesa, stebrički, gledalci in rob trka enaki). Izključeno: skupni tok žrebov, izključitve gozda, tloris gledalcev, `T.onBuilding`, nov kos scenerije, imena mrež. Vzrok je v skupni kodi (te ne spreminjam); slike `8100-` in `16000-primerjava.jpg`. Za pregled pred `main`.
+
+**Vprašanja (vsako s sliko; priporočeno je prvo):**
+1. **Boksi in startni zid** (`0.jpg`, `300.jpg`): (a) pusti, kot je; (b) črto trka premakni po OSM (spremeni vožnjo ob boksih).
+2. **Odprtine v ograji pri izhodih 6,07, 7,81, 8,06 km** (`6100.jpg`): (a) ograja ostane zaprta; (b) odprtina (spremeni rob trka).
+3. **Izhoda 6,77 in 8,47 km** (`6800.jpg`, `8500.jpg`): v OSM ni kaj narisati. (a) pusti; (b) kratek asfaltni jezik po oceni.
+4. **Podvoz 18,72 km** (`18700.jpg`): brez portala in preseka vkopa. (a) nariši betonski portal in brežini po višinah; (b) pusti.
+5. **Ograja okoli ruševine 1,99 km** (`1990-primerjava.jpg`): v OSM samo grmovje. (a) brez ograje; (b) nizka žična ograja po oceni.
+6. **Gozd ob progi** (`gozd.jpg`): OSM in WorldCover si nasprotujeta. (a) celice naselja ali grmovja z gozdom v vsaj 7 od 9 točk WorldCover in brez stavbe do 20 m postanejo gozd (30 celic); (b) meja 6 od 9 (73 celic); (c) pusti.
+7. **Stebra mostu 19,7 km na črti ograje** (`19700.jpg`): (a) stebra 1 m za ograjo; (b) pusti.
+8. **Slepi prečni cesti 1,9 in 17,8 km** (`1900.jpg`, `17800.jpg`): (a) podaljšaj do roba vidnega pasu; (b) pusti.
+9. **Siva hala 17,9–18,0 km L in ploščad 20,6 km L** (`17900.jpg`, `20600.jpg`): (a) hala dobi okna in vrata, ploščad rob; (b) pusti.
+10. **Napisi na asfaltu** (`14000.jpg`, `15100.jpg`): med njimi so osebna imena in oznaki »24H«, »#44«. (a) zamenjaj z nevtralnimi (srčki, črte, zemljepisna imena); (b) pusti.
+11. **Prenosne kabine na robniku ali ograji** (`900.jpg`; 0,9, 5,3, 8,0, 12,1, 13,6, 14,3 km): popravlja PR #2087, tu samo zabeleženo.
 
 ## Dan dirke
 

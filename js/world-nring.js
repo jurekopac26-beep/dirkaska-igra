@@ -311,7 +311,9 @@
     }
 
     /* ---- buildings (OpenStreetMap footprints near the track) and the T13 grandstand ---- */
-    let nBld = 0; const crB0 = excl.length;
+    // (the buildings from NR_BLD0 on, added later, draw from a stream of their own: the forest and the older buildings stay as they were)
+    // (and they keep the trees off after the forest's draws, nrLate in plant() below, not through excl: an excluded spot would shift the shared stream)
+    let nBld = 0; const crB0 = excl.length, R0 = R, RN = rng(9450), NR_BLD0 = 136, nrLate = [];
     yield;
     // (the houses: the builder of js/world-stavbe.js with Germany's kit, where the track has it; the halls and the grandstand stay here)
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
@@ -319,7 +321,7 @@
     // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
     const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard }) : null;
     for (const [bx, bz, L, W, ang, H, k] of def.bld || []) {
-      bi++;
+      const late = ++bi >= NR_BLD0, R = late ? RN : R0;
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[L / 2, W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [-L / 2, -W / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, dnH = 1e9, riH = -1;   // (dnH, riH: how far beyond the road's barrier the house stands, the nearest sample)
       for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
@@ -342,25 +344,26 @@
         exclPush(bx, bz, Math.max(L, W) / 2 + 4);
       } else {   // house: rendered walls, a pitched roof along the long side (kind 3: a ruin, below; the same draws from R as a house, so that the others stay as they were)
         const hh = H || 5.6 + R() * 2.2, walls = [[0.93, 0.9, 0.84], [0.96, 0.95, 0.92], [0.86, 0.82, 0.74], [0.9, 0.86, 0.8]], roofs = [[0.32, 0.3, 0.32], [0.46, 0.22, 0.16], [0.24, 0.24, 0.27]], uw = R();
-        if (k !== 3 && HS && L * W < 1500) {   // (the builder's house: the same three draws as below, so that all else in the world stays where it was)
+        if (k !== 3 && k !== 4 && HS && L * W < 1500) {   // (the builder's house: the same three draws as below, so that all else in the world stays where it was)
           // (a small footprint is a shed or a garage unless the map says it is high; its height and every house's floors are the builder's to
           // decide, by the map's height where it has one)
           const small = L * W < 45;
           HS.put({ x: bx, z: bz, L, W, ang, y0, hh: small && !H ? 0 : hh, type: small && !(H > 3.6) ? 'small' : 'house', u: [uw, R(), R()], dn: dnH, ri: riH, id: bi });
-          exclPush(bx, bz, Math.max(L, W) / 2 + 3); continue;
+          if (late) nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
+          continue;
         }
         const wc = vary(walls[Math.floor(uw * walls.length)], R, 0.06), rc = L * W < 1500 ? roofs[Math.floor(R() * roofs.length)] : null;
-        if (k === 3) {   // a ruin (OpenStreetMap: historic=ruins): stone walls without a roof, broken to uneven heights, here and there down to the sills
+        if (k === 3 || k === 4) {   // a ruin (OpenStreetMap: historic=ruins): stone walls without a roof, broken to uneven heights, here and there down to the sills (kind 4: its annex, open towards the main wing on +b)
           const wall = (a0, b0, a1, b1) => { const len = Math.hypot(a1 - a0, b1 - b0), n = Math.max(1, Math.round(len / 2.6));
             for (let q = 0; q < n; q++) { const a = a0 + (a1 - a0) * (q + 0.5) / n, b = b0 + (b1 - b0) * (q + 0.5) / n, x = bx + ca * a - sa * b, z = bz + sa * a + ca * b, kk = 0.86 + crH(x, z, 173) * 0.24;
               box(g, x, nrGround(x, z) - 0.4, z, len / n + 0.02, (crH(x, z, 171) < 0.16 ? 0.9 : 2.3 + crH(x, z, 172) * 3.3) + 0.4, 0.55, ang + (a1 === a0 ? Math.PI / 2 : 0), [0.6 * kk, 0.57 * kk, 0.51 * kk], [0.5, 0.48, 0.44]); } };
-          wall(-L / 2, -W / 2, L / 2, -W / 2); wall(-L / 2, W / 2, L / 2, W / 2); wall(-L / 2, -W / 2, -L / 2, W / 2); wall(L / 2, -W / 2, L / 2, W / 2); wall(L * 0.12, -W / 2, L * 0.12, W / 2);
+          wall(-L / 2, -W / 2, L / 2, -W / 2); wall(-L / 2, -W / 2, -L / 2, W / 2); wall(L / 2, -W / 2, L / 2, W / 2); if (k === 3) { wall(-L / 2, W / 2, L / 2, W / 2); wall(L * 0.12, -W / 2, L * 0.12, W / 2); }
         } else {
           box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, wc, null, true);
           if (rc) gable(g, bx, y0 + hh, bz, L + 0.6, W + 0.6, Math.min(4.2, W * 0.42), ang, rc, [0.8, 0.78, 0.74]);
           else box(g, bx, y0 + hh, bz, L, 0.5, W, ang, [0.5, 0.5, 0.52]);
         }
-        exclPush(bx, bz, Math.max(L, W) / 2 + 3);
+        if (late) nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
       }
     }
 
@@ -649,7 +652,7 @@
         else if (sp === 1) { const f = P.n6(x + 700, z); c[0] *= lerp(1.14, 0.9, f); c[1] *= lerp(1.1, 0.94, f); c[2] *= lerp(0.8, 1.02, f); }   // fresher or darker beech
         return 1; };
       const clear = (x, z, r) => !excluded(x + r, z) && !excluded(x - r, z) && !excluded(x, z + r) && !excluded(x, z - r);   // (low crowns keep off the spectators, not only their trunks)
-      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { if ((sp === 2 && !clear(x, z, wid * 0.4)) || (OK && OK.on(x, z, 1.5))) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
+      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { for (const e of nrLate) if (Math.hypot(x - e[0], z - e[1]) < e[2] + (sp === 2 ? wid * 0.4 : 0)) return false; if ((sp === 2 && !clear(x, z, wid * 0.4)) || (OK && OK.on(x, z, 1.5))) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
         const s = tint(sp, x, z, c), K = far ? tf : tk; if (s < 1) wid *= 0.62;   // (a dead spruce: a thin crown)
         if (sp < 2) K[sp].add(x, y, z, rot, wid, hgt, c);
         else { c[0] *= 1.25; c[1] *= 1.11; c[2] *= 1.15; if (far) K[1].add(x, y - 0.35 * hgt, z, rot, wid * 1.36, hgt * 1.16, c); else K[1].add(x, y - 0.49 * hgt, z, rot, wid * 1.32, hgt * 1.33, c); }   // bushes and young trees: a beech crown sunk into the ground (no draws of their own)
