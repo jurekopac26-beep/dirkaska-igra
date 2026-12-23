@@ -7,7 +7,7 @@
    service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the buildings by the circuit (def.sk.bld:
    OpenStreetMap), the lone trees (def.sk.tr: OpenStreetMap: palms in the courtyard of the big grandstand, broadleaved trees along the
    roads), the further surroundings (def.okolica: OpenStreetMap, tools/sepang/okolica.py: spOkolica), the Malaysian flag among the fans' flags (World.flagMesh's grid and emblems), navy and gold turn numbers, sand-coloured gravel traps
-   (LK.gravel). Only place names on its boards (no names of the circuit, its people, races or sponsors).
+   in the mown grass where the map has them (LK.gravel; def.gravelStrips, runoffGrass). Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
   'use strict';
@@ -438,7 +438,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
-      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps; no farms among the estates)
+      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],

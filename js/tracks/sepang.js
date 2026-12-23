@@ -42,6 +42,28 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: "Dirkališče med nasadi oljnih palm južno od Kuala Lumpurja: 5,5 km v smeri urinega kazalca, 15 zavojev in 21 m višinske razlike. Široka ciljna ravnina med boksi in veliko tribuno, ki gleda na obe ravnini, zapirajoči se desni in leva lasnica, spust do hitrega desnega v dolini, vzpon do ostrega desnega na vrhu, hitri levi in desni in dvojni desni. Nato lasnica na dnu, vzpon do najvišje točke, hitri levi navzdol in desni na zadnjo ravnino, ki se vrne po drugi strani tribune do zadnje lasnice. Široke izletne cone s peskom, tropsko zelenje, tribune in boksi (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Sepang, Malaysia', desc: "A circuit among the oil palm plantations south of Kuala Lumpur: 5.5 km, clockwise, 15 turns and 21 m of height difference. The wide main straight between the pits and the big grandstand that faces both straights, the tightening right and the left hairpin, the drop to the fast right in the valley, the climb to the sharp right at the top, the fast left and right and the double right. Then the hairpin at the bottom, the climb to the highest point, the fast left down the hill and the right onto the back straight, which runs back along the other side of the grandstand to the last hairpin. Wide gravel run-offs, tropical green, grandstands and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.2, inner: 4.5, side: 7, gradeForce: true, elevSmooth: 10, realKm: 5.543,
+    // the gravel traps (def.gravelStrips: [from, to, side (-1 left, 1 right), width, metres from the kerb's outer edge to the gravel]; metres after
+    // the finish line): OpenStreetMap's gravel and sand areas beside the circuit, measured every 5 m across our centre line (docs/proge/sepang.md);
+    // between the kerb and the gravel, and wherever the map has none, mown grass (runoffGrass), for the cars as for the eye
+    runoffGrass: true, gravelStrips: [
+      [620, 625, -1, 7, 5], [625, 630, -1, 11, 6], [630, 635, -1, 13.5, 8], [635, 640, -1, 13, 10], [640, 645, -1, 11, 12], [645, 655, -1, 7.5, 15.5],
+      [655, 690, -1, 7, 16], [690, 700, -1, 10, 13], [700, 715, -1, 12, 9], [715, 720, -1, 12, 7], [895, 915, -1, 5, 3], [915, 930, -1, 8, 4],
+      [930, 940, -1, 11, 4], [940, 955, -1, 12, 4.5], [955, 960, -1, 10, 4], [960, 970, -1, 7, 4], [970, 995, -1, 6, 4], [995, 1005, -1, 8.5, 5],
+      [1005, 1035, -1, 12, 5], [1035, 1170, -1, 12, 6], [1170, 1180, -1, 9, 6], [1180, 1190, -1, 6, 6], [1190, 1195, -1, 3.5, 5.5],
+      [1590, 1595, -1, 10.5, 10.5], [1595, 1600, -1, 8.5, 14.5], [1600, 1630, -1, 3.5, 18.5], [1795, 1865, 1, 4, 3.5], [1865, 1875, 1, 5, 6],
+      [1875, 1880, 1, 5.5, 8], [1880, 1885, 1, 6, 10], [1885, 1890, 1, 7.5, 11.5], [1890, 1900, 1, 7.5, 13.5], [1900, 1915, 1, 5, 17],
+      [1915, 1920, 1, 2.5, 19], [1955, 1990, 1, 4, 19], [1990, 2015, 1, 7.5, 15], [2015, 2035, 1, 8.5, 14], [2035, 2040, 1, 5.5, 17], [2125, 2135, -1, 4.5, 5],
+      [2135, 2140, -1, 7, 5], [2140, 2145, -1, 10, 5], [2145, 2150, -1, 12, 6], [2150, 2285, -1, 15, 6], [2285, 2295, -1, 11, 7], [2295, 2300, -1, 8.5, 7],
+      [2300, 2305, -1, 6, 7], [2305, 2310, -1, 3.5, 7], [2580, 2615, -1, 6, 15], [2615, 2655, -1, 6.5, 14], [2655, 2715, -1, 7, 14.5],
+      [2715, 2720, -1, 4.5, 15], [3155, 3165, 1, 14, 5], [3165, 3170, 1, 17, 4], [3170, 3175, 1, 15, 7], [3275, 3285, -1, 5.5, 0], [3285, 3290, -1, 8.5, 0],
+      [3290, 3295, -1, 11.5, 0], [3295, 3300, -1, 15, 0], [3300, 3305, -1, 18, 0], [3305, 3345, -1, 20, 1], [3345, 3360, -1, 15.5, 2],
+      [3360, 3425, -1, 13.5, 3], [3425, 3475, -1, 16.5, 4], [3475, 3530, -1, 17.5, 5], [3530, 3580, -1, 12.5, 8.5], [3580, 3585, -1, 7, 11],
+      [3585, 3590, -1, 5, 11], [3835, 3840, 1, 5.5, 0], [3840, 3845, 1, 9, 1], [3845, 3850, 1, 13, 2], [3850, 3855, 1, 16, 3], [3855, 3860, 1, 17, 5],
+      [3860, 3865, 1, 16, 7], [3865, 3870, 1, 13, 10], [3870, 3875, 1, 10, 13], [3875, 3880, 1, 6, 17], [3965, 3980, -1, 8.5, 8], [3980, 3990, -1, 10.5, 9],
+      [3990, 4030, -1, 10.5, 11], [4030, 4060, -1, 5.5, 15], [4060, 4075, -1, 3, 18], [4225, 4230, -1, 5, 18], [4230, 4235, -1, 8, 15],
+      [4235, 4240, -1, 11, 12], [4240, 4245, -1, 14, 9], [4245, 4250, -1, 15.5, 6.5], [4250, 4270, -1, 15.5, 4], [4270, 4280, -1, 13, 4],
+      [4280, 4285, -1, 10, 4.5], [4285, 4290, -1, 7.5, 4.5], [4290, 4300, -1, 5.5, 4], [4300, 4305, -1, 2.5, 4], [5095, 5105, 1, 3, 6], [5105, 5110, 1, 5, 7],
+      [5110, 5115, 1, 9, 7], [5115, 5170, 1, 12, 9], [5170, 5175, 1, 11, 12], [5175, 5180, 1, 8, 15]],
     elev: SP_H.map((h, i) => [i / SP_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
