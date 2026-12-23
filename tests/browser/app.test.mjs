@@ -34,14 +34,14 @@ try {
       const href = document.querySelector('link[rel="manifest"]').href, man = await (await fetch(href)).json();
       const size = async (u) => { const r = await fetch(u); if (!r.ok) return 'missing'; const b = await createImageBitmap(await r.blob()); return b.width + 'x' + b.height; };
       const icons = []; for (const ic of man.icons) icons.push({ sizes: ic.sizes, purpose: ic.purpose || 'any', real: await size(new URL(ic.src, href)) });
-      return { man, icons, apple: await size(document.querySelector('link[rel="apple-touch-icon"]').href), tab: await size(document.querySelector('link[rel="icon"]').href) };
+      return { man, icons, apple: await size(document.querySelector('link[rel="apple-touch-icon"]').href), tab: await size(document.querySelector('link[rel="icon"]').href), tabs: await Promise.all([...document.querySelectorAll('link[rel="icon"]')].map(async (l) => l.sizes.value + ':' + await size(l.href))) };
     });
     const { man, icons } = m;
     T.check('manifest: name, start address and scope, full screen, colours', man.name === 'Real Roads Atlas' && man.short_name.length <= 12 && man.start_url === './' && man.scope === './' && man.display === 'fullscreen' && !!man.theme_color && !!man.background_color,
       `${man.name} / ${man.short_name}, start ${man.start_url}, display ${man.display}`);
     T.check('icons: 192 and 512 px and a maskable one for Android, each file the stated size', icons.every(i => i.real === i.sizes) && ['192x192', '512x512'].every(s => icons.some(i => i.sizes === s && i.purpose === 'any')) && icons.some(i => i.purpose === 'maskable'),
       icons.map(i => `${i.sizes} ${i.purpose}: ${i.real}`).join(', '));
-    T.check('home screen icon for the iPhone (180 px) and the browser tab icon', m.apple === '180x180' && m.tab === '192x192', `apple ${m.apple}, tab ${m.tab}`);
+    T.check('home screen icon for the iPhone (180 px) and the browser tab icons (192 and 32 px, each file the stated size)', m.apple === '180x180' && m.tab === '192x192' && m.tabs.includes('32x32:32x32') && m.tabs.every(t => t.split(':')[0] === t.split(':')[1]), `apple ${m.apple}, tab ${m.tabs.join(', ')}`);
 
     // 2. "Namesti igro": hidden until the browser offers the installation; a tap asks for it; after it a message
     const inst = await page.evaluate(async () => {
@@ -114,7 +114,7 @@ try {
     const dir = path.join(tmp, 'dirkaska-igra');
     fs.mkdirSync(dir);
     for (const f of ['index.html', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
-    for (const d of ['css', 'js', 'icons', 'fonts']) fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
+    for (const d of ['css', 'js', 'icons', 'fonts', 'assets/flags']) fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
     const s2 = await serve(tmp), home = s2.base + '/dirkaska-igra/';
     const isPage = (req) => req.url === '/dirkaska-igra/' || req.url === '/dirkaska-igra/index.html';
     // the copy's links stamped as the publish step stamps the site (.github/workflows/stran.yml, tools/predogled.mjs)
@@ -146,9 +146,15 @@ try {
       await page.evaluate(() => navigator.serviceWorker.ready);
       let st = await until(x => x.page && x.complete);
       T.check('first visit (in a folder, as on GitHub Pages): the page and every file it needs are saved', st.page === 'Real Roads Atlas · Racing Game' && st.complete, `saved "${st.page}", ${st.keys.length} files, complete ${st.complete}`);
+      // a flag seen online (the menu's pictures, assets/flags/*.svg) is there offline too
+      const flag = () => page.evaluate(() => fetch('assets/flags/slovenia.svg').then(r => (r.ok ? r.text() : '')).then(t => t.includes('<svg')).catch(() => false));
+      const flagOn = await flag();
+      for (let i = 0; i < 50 && !(await page.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('apex-racing pictures')); return !!n && !!(await (await caches.open(n)).match(new URL('assets/flags/slovenia.svg', location.href).href)); })); i++) await wait(100);
       s2.setOffline(true);
       let g = await reload();
       T.check('offline: the game starts from the saved copy', g.title === 'Real Roads Atlas · Racing Game' && g.screen === 'title', JSON.stringify(g));
+      const flagOff = await flag();
+      T.check('offline: a flag seen online is shown (assets/flags/*.svg kept with the menu\'s pictures)', flagOn && flagOff, `online ${flagOn}, offline ${flagOff}`);
 
       // version 2, but the connection breaks while it is being saved (only the service worker's own download of the new
       // script fails; the page itself gets it): the saved game stays version 1, complete
@@ -186,6 +192,9 @@ try {
       let t3 = null; for (let i = 0; i < 100 && t3 !== 'Real Roads Atlas 3'; i++) { await wait(300); try { t3 = await page.evaluate(() => (window.__game ? document.title : null)); } catch (_) { } }
       const fresh = await page.waitForFunction(() => window.__game, null, { timeout: 30000 }).then(() => page.evaluate(() => !window.__before)).catch(() => false);
       T.check('back in the open game: a new version loads by itself', !!sfx3 && steady && t3 === 'Real Roads Atlas 3' && fresh, `title ${t3}, reloaded ${fresh}, untouched before ${steady}`);
+      // (the page that has just loaded version 3 first settles: its own worker's update check and cache fill end, so a late reload of
+      // that start is not taken for one of this step; then the same check as before, 2.5 s)
+      await page.waitForFunction(() => window.__game, null, { timeout: 30000 }).catch(() => { }); await wait(4000);
       await back(); await wait(2500);
       const stayed = await page.evaluate(() => window.__before === 1).catch(() => false);
       T.check('back in the open game, nothing new: no reload', stayed, `stayed ${stayed}`);

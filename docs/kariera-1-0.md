@@ -98,8 +98,8 @@ Odločeno (`kariera-1` in `kariera-2`, možnost 1): štiri stopnje. Vsaka ima po
 | Stopnja | Pokali dirkališč (dolžina kroga) | Pokali cest (dolžina) |
 |---|---|---|
 | 1 · Začetnik | Kildare, Aguascalientes, Sosnová, Kågeröd, Pembrey, Silkeborg (1,1–2,3 km) | Ghoufi, Ujarrás, Cusco, El Jem, Koli (0,6–2 km) |
-| 2 · Klub | Hiva, Quezaltepeque, Biķernieki, Lombok, Zandvoort, Montréal, Buriram (3,0–4,5 km) | Isalo, Savusavu, Seul, Portobelo, Ngorongoro, Koror, Mombasa, Isuna, Bâlea, Luanda (2,5–3,5 km; 2 pokala) |
-| 3 · Celina | Termas de Río Hondo, Tuzla, Lusail, Sakhir, Sepang (4,8–5,5 km) | Ella, Llogara, Porto Moniz, Rio do Rastro, Tianmen, Killar, Chapman's Peak, Gudauri, Izoard, Sa Calobra, Furka, Kotor, Medeu, Kanaba, Canaries, Santo Antão (3,9–5 km; 3 pokali) |
+| 2 · Klub | Hiva, Quezaltepeque, Biķernieki, Lombok, Zandvoort, Montréal, Buriram (3,0–4,5 km) | Isalo, Savusavu, Seul, Portobelo, Ngorongoro, Koror, Mombasa, Isuna, Bâlea (2,5–3,5 km; 2 pokala) |
+| 3 · Celina | Termas de Río Hondo, Tuzla, Lusail, Sakhir, Sepang (4,8–5,5 km) | Ella, Llogara, Porto Moniz, Rio do Rastro, Tianmen, Killar, Chapman's Peak, Gudauri, Izoard, Sa Calobra, Furka, Kotor, Medeu, Kanaba, Canaries, Santo Antão, Luanda (3,9–5 km; Luanda 4,3 km po podaljšavi 9. 12., meja stopnje 3,7 km; 4 pokali) |
 | 4 · Legende | Legende: Bathurst, Spa, Štajerska, Nürburg (4,3–20,7 km); Dolge proge, po en krog: Livorno, Hakone (19,1 in 26,7 km) in cesta Los Caracoles (10,8 km) | kronometri: Harju, Katu-Jaryk, Pikes Peak, Pikes Peak (makadam); finale: Veliko prvenstvo (`kariera-7`) |
 
 - **Vse proge**: vseh 60 pravih prog je na poti, vsaka vsaj enkrat. Pokal ima največ 6 dirk; ko jih je več, nastane nov pokal iste stopnje.
@@ -164,7 +164,7 @@ Deli so v različnih datotekah, zato se ne prekrivajo. Hkrati tečeta največ 2 
 |---|---|---|
 | A · Logika | `js/kariera.js` (nova, brez DOM, kot `js/lang.js` za Node in brskalnik), `tests/kariera.test.js` (nov), vpis testa v `tests/run.js` | stopnje in pokali po pravilu iz `TRACKS` (brez `test`, `pending`), odklepanje, cilji razredov, nagrade poti, `view(stanje)`, `migrate(v1)`; test: samo prave proge, vsaka prava proga na poti, nova prava proga pride sama, simulacija ekonomije, prehod v1 → v2, `name` in `en` povsod |
 | B · Igra | `js/game.js`, `index.html` (skripta `js/kariera.js`), `js/lang.js` (angleščina novih `tr()`), po potrebi `js/core.js` (`CAREER`, `CHAMPS`), `tests/browser/career.test.mjs` | stanje v2 in prehod, plačila nagrad poti, odklepanje po dirki in pokalu, pokali poti na obstoječem pogonu prvenstev (preveri ceste), mostiček `G.kariera`, `G.karieraStart`; zeleni `career`, `champ`, `onchamp`, `denarnica`, `garage`, `lang` |
-| C · Meni | `js/menu.js`, `css/menu.css`, `tests/browser/menu.test.mjs` | središče kariere (točka 5) po potrjeni skici; `node tests/browser/menu.test.mjs`; »ok« na predogledu |
+| C · Meni | `js/menu.js`, `css/menu.css`, `tests/browser/menu.test.mjs` | središče kariere (točka 5) po potrjeni skici; `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs`; »ok« na predogledu |
 | D · Dokumenti | `docs/igra.md` (»Kariera«, »Prvenstvo«: nove številke in pot), `docs/kazalo.md`, `tests/README.md` | opis po izvedbi; brez kode |
 
 - **Vrstni red**: najprej se A združi v `kariera-1-0`. Nato tečeta B (veja `kariera-1-0-b`) in C (`kariera-1-0-c`) hkrati, vsak na svojih datotekah, in se združita v zbirno vejo. Na koncu pride D.

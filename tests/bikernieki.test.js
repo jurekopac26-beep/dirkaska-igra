@@ -84,6 +84,40 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     !!L && side < 0 && bd > 1400 && bd < 1600 && best >= 5 && !under && sk.lakes.length >= 5 && (sk.reeds || []).length >= 2,
     `nearest ${best.toFixed(1)} m past the barrier at ${Math.round(bd)} m, ${sk.lakes.length} lakes, ${(sk.reeds || []).length} reedbeds`);
 }
+// 5b. the forest park's paths (tools/bikernieki/poti.py, OSM): at least 5 km of paths, tracks and footways within 62 m of the circuit, every
+// way of a known class and at least 4 m long, every point within 70 m of the centre line; the benches, bins, logs and the horizontal bar;
+// the builder loaded after the roadside one (it wraps its hook)
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-bikernieki-poti.js'), 'utf8');
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { WAYS, BENCH, BINS, LOGS, BARS };')();
+  let len = 0, far = 0;
+  for (const W of D.WAYS) for (let q = 1; q + 3 < W.length; q += 2) { len += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); }
+  for (const W of D.WAYS) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 70) far++;
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iR = html.indexOf('js/world-bikernieki-obcestje.js'), iP = html.indexOf('js/world-bikernieki-poti.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
+  check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; loaded after the roadside builder',
+    D.WAYS.length >= 60 && len > 5000 && D.WAYS.every(W => W[0] >= 0 && W[0] <= 5 && W.length >= 5 && W.length % 2 === 1) && !far &&
+    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && iR > 0 && iP > iR && iD > iP,
+    `${D.WAYS.length} ways, ${Math.round(len)} m, ${far} points past 70 m; ${D.BENCH.length / 2} benches, ${D.BINS.length / 2} bins, ${D.LOGS.length / 2} logs, ${D.BARS.length / 2} bar`);
+}
+// 5c. no double drawing: the ways this builder draws (its DRAWN classes, less ELSEWHERE) do not lie on js/world-realizem15-bikernieki.js's ways
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+  const P = rd('world-bikernieki-poti.js'), R = rd('world-realizem15-bikernieki.js');
+  const D = new Function(P.slice(P.indexOf('// ---- DATA'), P.indexOf('// ---- END DATA')) + P.slice(P.indexOf('  const DRAWN'), P.indexOf('  const LEG')) + 'return { WAYS, DRAWN, ELSEWHERE };')();
+  const RW = new Function(R.slice(R.indexOf('  const WAYS = ['), R.indexOf('];', R.indexOf('  const WAYS = [')) + 2) + 'return WAYS;')().map(w => w[4]);
+  const dR = (x, z) => { let b = 1e9; for (const p of RW) for (let q = 0; q + 3 < p.length; q += 2) { const ax = p[q], az = p[q + 1], dx = p[q + 2] - ax, dz = p[q + 3] - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return b; };
+  let drawn = 0, dup = 0;
+  for (const W of D.WAYS) {
+    if (!D.DRAWN[W[0]] || D.ELSEWHERE.includes(W[1] + ',' + W[2])) continue;
+    drawn++; let on = 0, all = 0;
+    for (let q = 1; q + 3 < W.length; q += 2) {   // every metre along
+      const n = Math.max(1, Math.ceil(Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1])));
+      for (let t = 0; t <= n; t++) { all++; if (dR(W[q] + (W[q + 2] - W[q]) * t / n, W[q + 1] + (W[q + 3] - W[q + 1]) * t / n) < 2) on++; }
+    }
+    if (on / all > 0.9) dup++;
+  }
+  check('paths: none drawn twice (faint paths and steps here, the rest by Realizem 15)', drawn > 0 && !dup, `${drawn} drawn, ${dup} on Realizem 15's ways`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);

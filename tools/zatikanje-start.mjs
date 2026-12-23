@@ -8,7 +8,7 @@
 // --zanka (ZDAJ/POTEM, zatikanje/start): prava zanka igre (rAF, game.js frame) od »start« skozi nalaganje in luči, nato 5 s po zelenem;
 //   na sličico čas JS sličice in korakov fizike (umetna ura, glej zanka); tudi sličice uvoda in luči (tja gre priprava). Naprava:
 //   --naprava=telefon (844×390, dotik, CPU 4×) ali racunalnik (1280×720, CPU 1×). Igro iz druge mape (npr. main): GAME_ROOT=pot.
-//   node tools/zatikanje-start.mjs --zanka [--proge=spa,pembrey] [--avti=22] [--naprava=telefon,racunalnik] [--ponovi=2] [--izhod=pot.json]
+//   node tools/zatikanje-start.mjs --zanka [--proge=spa,pembrey] [--avti=22] [--naprava=telefon,racunalnik] [--ponovi=2] [--lod='{"fb":0}'] [--izhod=pot.json]
 //   node tools/zatikanje-start.mjs [--proge=spa,killar,pembrey] [--avti=6,22,101] [--sek=5] [--cpu=4] [--prehodi=osnova,dohit,dohit4,sence,delci] [--izhod=pot.json]
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
 import fs from 'node:fs';
@@ -130,8 +130,8 @@ async function zanka(browser, base, id, avti, nap) {
   };
   const { ctx, page } = await openGame(browser, base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
   try {
-    await page.evaluate(async () => { const RP = Core.Race.prototype, ST = RP._step; RP._step = function (...a) { window.__zz.steps++; return ST.apply(this, a); }; window.__game.autoDrive = true;
-      const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); });
+    await page.evaluate(async (lod) => { Object.assign(Core.LOD, lod); const RP = Core.Race.prototype, ST = RP._step; RP._step = function (...a) { window.__zz.steps++; return ST.apply(this, a); }; window.__game.autoDrive = true;
+      const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); }, JSON.parse(arg('lod', '{}')));
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: N.cpu });
     const R = await page.evaluate(async ([id, sek]) => {

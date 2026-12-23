@@ -192,6 +192,11 @@ def scenery():
         q = r[-1]; svc += [len(q) // 2] + [round(v, 1) for v in q]
     return D, LC, dict(bld=bld, svc=svc)
 
+# ---- the horizon (def.far for Riverside's rsFar): tools/tuzla/ozadje.py's rings round the circuit out to 50 km (Copernicus DEM GLO-30's
+# surface, ESA WorldCover's water and built-up), their heights above the sea; base: the finish line's ----
+def far_rings():
+    R = json.load(open(os.path.join(HERE, 'ozadje.json'))); R['base'] = round(H0, 1); return R
+
 def svc_iter(a):
     k = 0
     while k < len(a): n = a[k]; yield a[k + 1:k + 1 + 2 * n]; k += 1 + 2 * n
@@ -203,7 +208,7 @@ def build_track():
     for lab, s, lines in NAMES:
         x, z = at(s); names.append('      [%s, %s, %s, %s],' % (json.dumps(lab, ensure_ascii=False), f1(x), f1(z), json.dumps(lines)))
     turns = '[' + ','.join('[%s,%s]' % tuple(f1(v) for v in at(s)) for s in TURNS) + ']'
-    D, LC, SK = scenery()
+    D, LC, SK = scenery(); FAR = far_rings()
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     src = '''/* Track definition 'tuzla'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
@@ -223,7 +228,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-tuzla.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above
   // the finish line), land cover (lc, 16 m cells: 0 the dry grass, 1 the groves, 2 the scrub, 3 the paddock, the car parks, the service roads
   // and the town: ESA WorldCover and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle (deg), height]: OSM outlines as
-  // boxes) and the service roads round it (svc: [points, x, z, ...]: OSM).
+  // boxes) and the service roads round it (svc: [points, x, z, ...]: OSM); the horizon (far: Riverside's rsFar, 18 rings out to 50 km x 180
+  // directions, the top of the ground's surface above the sea in steps of 4 m and what it is, c: 0 the land, 1 the town, 2 the water: Copernicus
+  // DEM GLO-30's surface, ESA WorldCover; the Sea of Marmara, the town on the coast and on the hills, the reservoirs, the far shore: tools/tuzla/ozadje.py).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -235,6 +242,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Tuzla',
     grassNat: 0.55, lawn: [1.03, 1.0, 0.86],
     zivali: { a: ['fox', 'hare', 'stork'], t: ['signPost', 'waterTank'], open: true },
+    // rain: a dry, hot summer and the wet months in winter (Istanbul: about 131 days a year with rain, 17 a month in December and January,
+    // about 4 in July and August; the 1991-2020 normals of the Turkish State Meteorological Service, MGM): a race here mostly dry
+    rainP: 0.2, cloudTh: 0.24,
+    // the height above the sea (core.js altAt): the finish line at 129 m (Copernicus GLO-30), the lap 21 m lower at the bottom of the dip, 19 m higher at the top
+    alt: [129, 129],
+    // the commentator's own lines here (game.js ownLine: a one-lap race, a time trial)
+    comm: {
+      introOne: ['Welcome to {track}, on the hills above the Sea of Marmara! One lap of five point three kilometres, and you start {grid}.', 'Here we are above Tuzla, on the Asian side of Istanbul. One lap, a full field, and you line up {grid}.', 'Welcome to {track}! Down into the dip, up the hill and round the long left. One lap, and you start {grid}.'],
+      introTT: ['Welcome to {track}, on the dry hills above the Sea of Marmara! Just you and the clock.', 'Here we are above Tuzla. Fourteen turns, forty metres up and down, and the clock is waiting.', 'Welcome to the hills on the Asian side of Istanbul! One flying lap, here we go!'],
+      goTT: ['Green light! Down the hill into the first left!', 'The clock is running! Over the crest and down to turn one!', 'Go! The long left is waiting at the far end!'],
+    },
     id: 'tuzla', name: 'Tuzla, Turčija', theme: 'tuzla', laps: 2, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Tuzla, Turkey', desc: %(desc_en)s },
@@ -257,17 +275,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,
+    far: %(far)s,
     points: [%(pts)s]
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), tzh=tzh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
-           sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
+           sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'tuzla.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line);' % (hk.min() - H0, hk.max() - H0),
           'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6, '; service roads', sum(1 for _ in svc_iter(SK['svc'])))
     g = np.abs(np.roll(H, -2) - np.roll(H, 2)) / (4 * STEP); print('  steepest grade %.1f %% at s %.0f; Turn 8 evened out (the line moved at most %.1f m)' % (g.max() * 100, CUM[int(g.argmax())], T8_SHIFT))
-    for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
+    for k in ('dem', 'lc', 'sk', 'far'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK, 'far': FAR}[k]).encode()) // 1024))
 
 if __name__ == '__main__':
     build_track()

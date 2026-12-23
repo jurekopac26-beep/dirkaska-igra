@@ -9,7 +9,7 @@
 //    its own and stays there
 // 5. a duel in the traffic on autopilot: both reach the finish, nobody on foot hit, no vehicle stuck for long
 // 6. the medal times of the time trial: gold < silver < bronze, the rain slower, gold the stock rally car on the autopilot x 1.01
-// The options (goreTrack(id, o)): o.km, the stage's length when the plan gives the road another ([lo, hi] km; Isuna, the landmark's road: 3-3.6);
+// The options (goreTrack(id, o)): o.km, the stage's length when the plan gives the road another ([lo, hi] km; Isuna, the landmark's road: 3-4.2);
 // o.valley, a road up a valley without a bend over 70 degrees within 80 m (the import's bends none): the check is then that it has none
 'use strict';
 const fs = require('fs');

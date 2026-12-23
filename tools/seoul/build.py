@@ -58,12 +58,17 @@ def widths():
 def h_at(d): return int(round(float(np.interp(S0 + d, np.arange(NP) * STEP, HT))))
 NAMES = [
     ('Borov gozd', 45, ['Into the pine wood!', 'Up through the pines of Namsan!']),
+    ('Južno pobočje', 185, ['The first right, up the south slope!', 'Hard right, and climbing!']),
     ('Razgledišče', 290, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
     ('Mestno obzidje', 575, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
+    ('Parkirišče avtobusov', 915, ['Past the bus park, nearly at the top!', 'The buses parked on the left, and on up!']),
     ('Namsan', None, ['Over the top of Namsan!', 'The top of the hill, and down the other side!']),
     ('Pod stolpom', 1112, ['Under the tower on the summit!', 'Past the tower, flat out!']),
     ('Dvojni desni', 1425, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
+    ('Zahodno pobočje', 1750, ['Down the west slope, a tight right!', 'Right-hander on the way down!']),
+    ('Ostri levi', 1830, ['Sharp left, the tightest of the descent!', 'Hard on the brakes for the sharp left!']),
     ('V mesto', 2183, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
+    ('Semafor', 2257, ['Through the junction at the lights!', 'The traffic lights, green for us today!']),
     ('Huam-dong', None, ['Into Huam-dong and the line!', 'Down among the houses, and the line!']),
 ]
 
@@ -75,12 +80,20 @@ DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 2.5 km of one-
            'slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.')
 
 # medal times of the time trial (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje), dry and wet
-MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [82, 86, 92]}}   # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}}   # the stock rally car on the autopilot (74.2 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje); rain medals as on main (~89 s x the same factors)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
+# the junction of the park road with Sowol-ro (the tool's s ~2406-2466): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
+# right R8, left R48 on the raw line) that is not on the road; smoothed there only, tapered in and out (docs/pregled-voznje/skupina-6.md)
+JUNCTION = (2406, 2466); JUNCTION_W = 0.4
+def line_smoothed():
+    P = LINE.copy(); sm = ndimage.gaussian_filter1d(LINE, 3.0, axis=0, mode='nearest'); s = np.arange(NP) * STEP
+    a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None] * JUNCTION_W
+    return P * (1 - w) + sm * w
+
 def build_track():
-    P = LINE; n = NP; hk = game_heights()
+    P = line_smoothed(); n = NP; hk = game_heights()
     k = curv(P); print('line %.1f m, %d points, tightest radius %.1f m; start s %.0f, finish s %.0f (race %.0f m)' % (L, n, 1 / np.abs(k).max(), S0, S1, S1 - S0))
     top = float(np.argmax(HT)) * STEP
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
@@ -119,11 +132,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
-    en: { name: 'Seoul, South Korea', desc: %(desc_en)s },
+    en: { name: 'Seoul, South Korea', desc: %(desc_en)s, escTo: 'Into the city' },
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
     widths: %(widths)s,
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: %(mcs)s, wet: { cs: %(mwet)s } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the park's
     // roads are the buses' (the city's green buses up to the tower), the taxis and the tourists' cars, the delivery vans and scooters below in the town
@@ -158,7 +171,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), a0=alt[0], a1=alt[1], atop=int(round(HT.max())), hs=hs, desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN), widths=json.dumps(widths()), names='\n'.join(names), pts=pts, start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)),
            alt=json.dumps(alt), cps=json.dumps(cps), mcs=json.dumps(MEDALS['cs']), mwet=json.dumps(MEDALS['wet']['cs']))
-    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js')
+    # keep the side-road rows that tools/cesta/izvoz.py wrote (comment + stranske line) right before points
+    if os.path.exists(path):
+        old = open(path).read().split('\n'); i = next((k for k, l in enumerate(old) if l.startswith('    stranske: ')), None)
+        if i is not None:
+            j = i
+            while j > 0 and old[j - 1].startswith('    //'): j -= 1
+            src = src.replace('    points: [', '\n'.join(old[j:i + 1]) + '\n    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the sea; names %s' % (hk.min(), hk.max(), [nm.split('"n": ')[1].split(',')[0] for nm in names]))
 
 # ---- the scenery data for js/world-seoul.js (js/data/seoul.js: var SE_DATA) ----
@@ -208,7 +229,8 @@ HEAD = """/* Seoul (theme 'seoul'): the scenery data for js/world-seoul.js (metr
    5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]]; walls [0 wall, 1 retaining,
    2 hedge, 3 fence, 4 guard rail, 5 the city wall, [x, z, ...]]; roads: the other roads and paths within 70 m [highway, lanes, width,
    1 bridge / 2 tunnel, [x, z, ...]]; marks [label, kind, s, d, outline or line]; pts [kind, x, z]; stops [s, side, distance, shelter]; cross: the
-   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z].
+   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z]; ring: the horizon (tools/seoul/obzorje.py: the highest ground in 14
+   rings 2.5-30 km round the track's middle, 2 deg directions, lo + byte x step m above the sea; cls: 0 city, 1 wooded hill, 2 granite top).
    Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus
    WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA;
    all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
@@ -293,6 +315,8 @@ def build_world():
         'cross': [[c[0], 1 if c[1] == 'traffic_signals' or c[2] == 'traffic_signals' else 0] for c in J['onRoad'] if c[1] in ('crossing', 'traffic_signals')],
         'lamps': J['lamps'],
     }
+    rp = os.path.join(HERE, 'obzorje.json')   # the horizon: the mountains beyond the city (tools/seoul/obzorje.py, Copernicus DEM)
+    if os.path.exists(rp): data['ring'] = json.load(open(rp))
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'seoul.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB; dem', D['nx'], 'x', D['nz'], 'lo', lo, 'step', step, '; lc', lnx, 'x', lnz, 'classes', np.bincount(lc.ravel(), minlength=4).tolist(), '; towers', len(towers))

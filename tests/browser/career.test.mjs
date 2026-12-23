@@ -118,7 +118,7 @@ try {
   T.check('the path: stage 1 open (its events open), stage 2 locked', v8 && v8.stopnja === 1 && v8.stopnje[0].odprta && v8.stopnje[0].pokali.filter(c => c.kind !== 'razred').every(c => c.stanje === 'odprt') && v8.stopnje[1] && !v8.stopnje[1].odprta && v8.stopnje[1].pokali[0].stanje === 'zaklenjen', JSON.stringify(v8 && v8.stopnje.slice(0, 2)));
   const lock = await page.evaluate(async (id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); const ok = g.karieraStart(id); await new Promise(r => setTimeout(r, 150)); return { ok, toast: document.getElementById('toast').textContent, champ: localStorage.getItem('tdgp-champ') }; }, v8.stopnje[1].pokali[0].id);
   T.check('a cup of stage 2 refused (a toast, no championship)', lock.ok === false && /zaklenjen/.test(lock.toast) && !lock.champ, JSON.stringify(lock));
-  const cup = v8.stopnje[0].pokali.find(c => c.vrsta === 'krog'), n = cup.tracks.length;
+  const cup = v8.stopnje[0].pokali.find(c => c.vrsta === 'krog' && c.kind === 'pokal'), n = cup.tracks.length;
   await page.evaluate(([cup, n]) => localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: cup.id, diff: cup.diff, car: 'pico', n: 19, rounds: cup.tracks.slice(0, n - 1).map(t => ({ track: t, order: [Core.PLAYER_KEY], rain: 0 })) })), [cup, n]);
   await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
   const exp = await page.evaluate((id) => { const c = window.__game.career, P = Kariera.pot(Core.TRACKS, Core.CATS), cats = [...new Set(c.cars.map(i => Core.MODELS.find(m => m.id === i).cat))];

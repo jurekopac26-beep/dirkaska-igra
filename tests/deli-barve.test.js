@@ -84,7 +84,7 @@ check('the smoke: blue (5), red (6), two colours left and right (13)', D.dim(5).
 const car = (deli, o) => new C.Car(KO, Object.assign({ id: 1, deli }, o || {}));
 const lo = car({ vzmeti: 16 }), hiC = car({ vzmeti: 12 }), ti = car({ zatemnitev: 3 }), sl = car({ gume: 16 }), st = car(null);
 check('the effects: the springs lower (vzmeti 16: 5 cm, 12: 1 cm higher), the tint (3: 95 %), the tyres\' grip by surface (16: dry up, wet down), none on a stock car',
-  lo.dLower === 0.05 && Math.abs(hiC.dLower + 0.01) < 1e-9 && Math.abs(ti.dTint - 0.95) < 1e-9 && sl.dTy.dry > 1 && sl.dTy.wet < 1 && !('dTy' in st) && !('dLower' in st),
+  lo.dLower === 0.05 && Math.abs(hiC.dLower + 0.01) < 1e-9 && Math.abs(ti.dTint - 0.95) < 1e-9 && sl.dTy.dry > 1 && sl.dTy.wet < 1 && st.dTy === undefined && st.dLower === undefined,
   JSON.stringify({ lower: [lo.dLower, hiC.dLower], tint: ti.dTint, ty: sl.dTy }));
 const H = require('./lib/handling.js')(C);
 const mk = (deli, v, wet) => { const c = new C.Car(KO, { isPlayer: true, phys: 'cs', assist: 2, deli }); c.place(0, 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };

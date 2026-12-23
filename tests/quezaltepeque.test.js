@@ -32,11 +32,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 {
   const want = { 'Desni na koncu ravnine': [-1, 50], 'Dva desna': [-1, 10], 'Desni pred levimi': [-1, 10], 'Dolgi levi pri tribuni': [1, 90],
     'Ostri desni': [-1, 60], 'Dolgi lasnični': [-1, 90], 'Levi lasnični': [1, 90], 'Zadnji lasnični': [-1, 90] };
-  const order = ['Desni na koncu ravnine', 'Dva desna', 'Desni pred levimi', 'Dolgi levi pri tribuni', 'Levi in desni', 'Ostri desni', 'Ravnina ob lavi', 'Dolgi lasnični',
-    'Levi lasnični', 'Zadnji lasnični', 'Ciljna ravnina'];
+  const order = ['Desni na koncu ravnine', 'Pogled na ognjenik', 'Dva desna', 'Desni pred levimi', 'Dolgi levi pri tribuni', 'Levi in desni', 'Ostri desni', 'Ravnina ob lavi',
+    'Dolgi lasnični', 'Levi lasnični', 'Razgledna točka', 'Zadnji lasnični', 'Uvoz v bokse', 'Ciljna ravnina', 'Glavna tribuna'];
   const turn = (s) => { let a = 0; for (let d = -50; d <= 50; d += T.ds) a += T.k[T.idx(s + d)] * T.ds; return -a * 180 / Math.PI; };
   const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turn(q.i * T.ds) }; });
-  check('corners: the 11 named places in their order round the lap (the right at the end of the straight ... the main straight), each on the road, the commentator\'s lines for each',
+  check('corners: the 15 named places in their order round the lap (the right at the end of the straight ... the main grandstand), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
   const cs = at.filter(c => want[c.nm]);
@@ -45,6 +45,8 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let kmax = 0, ik = 0; for (let i = 0; i < T.N; i++) if (Math.abs(T.k[i]) > kmax) { kmax = Math.abs(T.k[i]); ik = i; }
   const t8 = near(...def.turns[7]).d, dk = dS(ik * T.ds);
   let legs = 1e9; for (let i = 0; i < T.N; i += 2) for (let j = i + 40; j < T.N; j += 2) { const a = Math.abs(i - j) * T.ds; if (Math.min(a, T.len - a) < 80) continue; legs = Math.min(legs, Math.hypot(T.px[i] - T.px[j], T.pz[i] - T.pz[j])); }
+  check('weather: the rain by the season (the station\'s days with rain, 1991-2020): about half the days in summer and autumn (the rainy season), seldom in winter (the dry season), 0.28 over the year',
+    def.rainP === 0.28 && def.rainSeason && def.rainSeason.summer >= 0.4 && def.rainSeason.autumn >= 0.4 && def.rainSeason.winter <= 0.1, JSON.stringify([def.rainP, def.rainSeason]));
   check('track: the tightest bend Turn 8 (the tight right before the lava straight), no bend under a 15 m radius; the legs of the lap at least 15 m apart',
     1 / kmax >= 15 && Math.abs(dk - t8) < 40 && T.k[ik] > 0 && legs >= 15, `tightest radius ${(1 / kmax).toFixed(1)} m at ${Math.round(dk)} m (Turn 8 at ${Math.round(t8)} m), nearest legs ${legs.toFixed(1)} m`);
   check('track: the 11 corners\' apexes (def.turns: the boards and the marshals by them) each on the road, in their order round the lap',

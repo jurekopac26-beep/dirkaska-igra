@@ -6,10 +6,11 @@
 //              entries: the short round (tests/run.js --kratek: the related tests, and the tests over every track only on these tracks)
 //   vse        anything else, every test (the full suites): the game's code, the tests, the tools, the workflows; a test track's file
 //              (frozen, CLAUDE.md »Testne proge«), a track deleted, a new track not after all the others, any file not known here
-// A track's own files: js/tracks/<id>.js, js/data/<id>.js, js/world-<theme>.js (a theme of real tracks only; with it the tracks of that
+// A track's own files: js/tracks/<id>.js, js/data/<id>.js, js/lang/<id>.js (its words in English), js/world-<theme>.js (a theme of real tracks only; with it the tracks of that
 // theme and those whose world builds with it, World.ext.<theme>), tests/<id>[-x].test.js, tests/browser/<id>[-x].test.mjs, tools/<id>/**,
 // a picture or a video of assets/ or maketa-menija/ with the id in its name (assets/tracks/<id>-rain.webp, assets/maps/corner-<id>.webm),
-// a new flag (assets/flags/<country>.svg added). A variant of a changed track (def.variantOf) goes with it.
+// a new flag (assets/flags/<country>.svg added). A variant of a changed track (def.variantOf) goes with it. A track's references
+// (tests/golden/proge/<id>.json, tests/lib/golden.js) only with the track's own files changed (or its variant's track's).
 //   const { razvrsti } = require('./lib/krog.js'); razvrsti({ base, head, kodaMd }) -> { vrsta, proge, datoteke, zakaj }
 'use strict';
 const { spawnSync } = require('child_process');
@@ -101,10 +102,10 @@ function tabele(nove = []) {
     return i < 0 ? null : `line ${i + 1} not only the tracks' entries` + (TABELA.test(nova.split('\n')[i] || '') ? ` (${(TABELA.exec(nova.split('\n')[i]) || [])[2]})` : '');
   };
 }
-// index.html, garaza.html: only the tracks' own script lines (js/tracks/<id>.js, js/data/<id>.js, js/world-<theme>.js); a new track's line
+// index.html, garaza.html: only the tracks' own script lines (js/tracks/<id>.js, js/data/<id>.js, js/lang/<id>.js, js/world-<theme>.js); a new track's line
 // after every other track's (Core.TRACKS keeps the scripts' order: the cars of the other tracks' races, races.test.js /car, go by it)
 function strani(stara, nova, { Pt }) {
-  const SKR = /^\s*<script src="js\/(?:tracks\/|data\/|world-)([\w-]+)\.js"><\/script>\s*$/, svoja = (l) => { const m = SKR.exec(l); return !!(m && Pt.has(m[1])); };
+  const SKR = /^\s*<script src="js\/(?:tracks\/|data\/|lang\/|world-)([\w-]+)\.js"><\/script>\s*$/, svoja = (l) => { const m = SKR.exec(l); return !!(m && Pt.has(m[1])); };
   const a = stara.split('\n').filter(l => !svoja(l)), b = nova.split('\n').filter(l => !svoja(l));
   if (a.join('\n') !== b.join('\n')) return 'other lines than the tracks\' scripts';
   const red = (t) => t.split('\n').map(l => (/^\s*<script src="js\/tracks\/([\w-]+)\.js"><\/script>/.exec(l) || [])[1]).filter(Boolean);
@@ -143,7 +144,7 @@ function crashAt(stara, nova, { P }) {
 const SKUPNE = {
   'index.html': strani, 'garaza.html': strani, 'js/lang.js': prevodi,
   'js/routes.js': tabele(), 'js/menu-data.js': tabele(['window.MENU.globe']), 'js/menu.js': tabele(['FLAG_FILES']), 'tools/menu-globe.mjs': tabele(['SUBUNITS']),
-  'tests/golden/sim.json': json, 'tests/golden/races.json': json, 'tests/golden/world.json': json, 'tests/golden/perf.json': json,
+  'tests/golden/perf.json': json,
   'tools/menu-corners.json': json, 'maketa-menija/orodja/proge_igra.json': json,
   'tests/run.js': seznamTestov, 'tests/lib/sim.js': crashAt,
 };
@@ -169,19 +170,22 @@ function razvrsti({ base, head = 'HEAD', cwd = ROOT, kodaMd = [] } = {}) {
     let m;
     if ((m = /^js\/tracks\/([\w-]+)\.js$/.exec(f))) { const ids = Object.values(V).filter(d => d.file === f).map(d => d.id); return { ids: ids.length ? ids : [m[1]], proga: true }; }
     if ((m = /^js\/world-([\w-]+)\.js$/.exec(f))) { const ids = poTemi(m[1]); return ids.length ? { ids, z: uporabniki(m[1]) } : null; }
+    if ((m = /^js\/lang\/([\w-]+)\.js$/.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if ((m = /^js\/data\/([\w-]+)\.js$/.exec(f))) { const ids = V[m[1]] ? [m[1]] : poTemi(m[1]); return ids.length ? { ids } : null; }
     if ((m = /^tests\/(?:browser\/)?([a-z0-9]+)(?:-[\w-]+)?\.test\.m?js$/.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if ((m = /^tools\/([\w-]+)\//.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if (/^assets\/flags\/[\w-]+\.svg$/.test(f) && st === 'A') return { zastava: path.basename(f, '.svg') };
+    if ((m = /^tests\/golden\/proge\/([\w-]+)\.json$/.exec(f))) return { ref: m[1] };
     if (/^(assets|maketa-menija)\//.test(f) && !SKUPNE[f]) { const ids = [...new Set(deli(f).filter(p => V[p]))]; if (ids.length) return { ids }; }
     return null;
   }
 
-  const P = new Set(), vse = [], skupne = [], zastave = [];
+  const P = new Set(), vse = [], skupne = [], zastave = [], ref = [];
   for (const e of koda) {
     const o = lastnik(e.f, e.st);
     if (!o) { if (SKUPNE[e.f]) skupne.push(e); else vse.push(`${e.f}: shared code (not a track's own file)`); continue; }
     if (o.zastava) { zastave.push(o.zastava); continue; }
+    if (o.ref) { ref.push(Object.assign({ id: o.ref }, e)); continue; }
     const test = o.ids.filter(id => V[id].test || (B[id] && B[id].test));
     if (test.length) { vse.push(`${e.f}: a test track's (${test.join(', ')}; frozen, CLAUDE.md »Testne proge«)`); continue; }
     const gone = o.ids.filter(id => !H[id]);
@@ -190,6 +194,7 @@ function razvrsti({ base, head = 'HEAD', cwd = ROOT, kodaMd = [] } = {}) {
     for (const id of o.z || []) if (H[id] && !H[id].test) P.add(id);   // (a test track's world built with it: frozen, never tested, CLAUDE.md »Testne proge«)
   }
   for (const id of [...P]) for (const d of Object.values(H)) if (d.variantOf === id && !d.test) P.add(d.id);
+  for (const e of ref) if (e.st === 'D' || !P.has(e.id)) vse.push(`${e.f}: ${e.st === 'D' ? 'a track\'s references deleted' : `the references of a track not changed itself (${e.id})`}`);
   const Pt = new Set([...P, ...[...P].map(id => H[id].theme).filter(Boolean)]);
   for (const e of skupne) {
     if (e.st !== 'M') { vse.push(`${e.f}: a shared file ${e.st === 'A' ? 'added' : 'deleted'}`); continue; }

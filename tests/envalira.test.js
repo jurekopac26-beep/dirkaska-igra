@@ -21,10 +21,20 @@ check('track: "Envalira, Andora" (English "Envalira, Andorra"), a closed circuit
 // 2. the corners by plain descriptions (no names of the centre, its people or races), in their order round the lap, each on the road
 {
   const order = ['Prva lasnica', 'Levi lok', 'S-zavoji', 'Druga lasnica', 'Ciljna ravnina'];
-  const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off }; });
+  const cs = def.names.filter(Array.isArray), at = cs.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off }; });
   check('corners: the 5 named places in their order round the lap (the first hairpin ... the finish straight), each on the road, the commentator\'s lines for each',
-    at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
+    at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && cs.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
+  // what is by the ring within 60 m (OSM): the car park, the pistes, the pass road below, said by the commentator only (not on the HUD)
+  const by = ['Parkirišče', 'Smučišče', 'Prelaška cesta'], said = T.names.filter(q => !q.hud);
+  check('by the ring: the car park, the pistes and the pass road, said only (hud false), each with its lines, the whole list in order round the lap',
+    said.map(q => q.n).join('|') === by.join('|') && said.every(q => q.say && q.say.length >= 2) && T.names.every((q, k, a) => k === 0 || q.d >= a[k - 1].d) && T.names.length === 8,
+    T.names.map(q => `${q.n} ${Math.round(q.d)} m`).join(', '));
+  // the commentator's own welcome and start (game.js ownLine): the generic keys' placeholders only, the pass named
+  const ph = (t) => (t.match(/\{\w+\}/g) || []).every(p => ['{track}', '{laps}', '{cars}', '{grid}'].includes(p));
+  check('commentator: its own intro, go, introTT and goTT (2+ lines each, only {track} {laps} {cars} {grid}), the pass in the welcome',
+    ['intro', 'go', 'introTT', 'goTT'].every(k => (def.comm[k] || []).length >= 2 && def.comm[k].every(ph)) && def.comm.intro.some(t => /pass/.test(t)));
+  check('animals: the fox and the chamois (the isard of the Pyrenees)', def.zivali.a.includes('fox') && def.zivali.a.includes('chamois'));
   check('track: the corners\' apexes (def.turns) each on the road, in their order round the lap',
     def.turns.length >= 4 && def.turns.map(([x, z]) => near(x, z)).every((q, k, a) => q.off < 6 && (k === 0 || q.d > a[k - 1].d)), `${def.turns.length} apexes`);
 }

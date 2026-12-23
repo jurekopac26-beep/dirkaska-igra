@@ -19,6 +19,9 @@ const ev = (page, body) => page.evaluate(new Function(SH + body));
 const click = (page, act) => page.click(`[data-act="${act}"]`);
 // the boxes on show in the HUD and the touch layer; the drag's own (the panel, the PRESTAVA button, the start lights) against all the others:
 // overlaps (one inside another, as a row in its block, not counted) and out of the screen
+// after the start the lights fade out (0.25 s, stepped by the page's frames): on a busy machine one frame later they were still half on, over
+// the rev counter (GitHub and here, 20. 12.); so until they are fully off, then the layout
+const lightsOff = page => page.waitForFunction(() => +getComputedStyle(document.getElementById('h-lights')).opacity < 0.05, null, { timeout: 20000, polling: 100 }).catch(() => {});
 const LAYOUT = () => {
   const box = {};
   for (const e of document.querySelectorAll('#hud [id], #touch [id], #btn-pause')) {
@@ -57,7 +60,7 @@ try {
   {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'montreal', lastTrack: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
-    await click(page, 'single'); await click(page, 'mode:drag');
+    await page.click('[data-act="nu"] >> visible=true'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click(page, 'mode:drag');   // (the modes behind NEUPORABNO since 14. 12. 2026)
     const m = await page.evaluate(() => Menu.debug().list);
     const opp = await ev(page, 'return (root.querySelector(".trow .opp") || {}).textContent || "";');
     T.check('Single race · Drag race: only the tracks with a strip (Montréal), one rival', JSON.stringify(m) === '["montreal"]' && /(^|\D)1$/.test(opp), JSON.stringify(m) + ' ' + opp);
@@ -74,7 +77,8 @@ try {
     T.check('the race from the menu against a truck: two cars, the truck in the left lane ahead by its head start (100-250 m), the player on the line', s0.S === 1 && s0.n === 2 && s0.truck && s0.hs < -100 && s0.hs > -250 && Math.abs(s0.aO + s0.hs) < 0.2 && Math.abs(s0.aP) < 0.2 && s0.lanes[0] > 2 && s0.lanes[1] < -2 && s0.hud && s0.man, JSON.stringify(s0));
     // the layout at the lights (paused: the touch layer away, the panel and the lights) and after the start (running: the PRESTAVA button too)
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); g.sim(3.2, false, 0, 0); });
-    await frames(page); await page.waitForTimeout(400);   // (the lights fade in, 0.25 s)
+    await frames(page);   // (the lights fade in, 0.25 s: waited for by their opacity, not a fixed time, a slow runner's frames are late)
+    await page.waitForFunction(() => +getComputedStyle(document.getElementById('h-lights')).opacity > 0.99, null, { timeout: 15000 }).catch(() => {});
     const L1 = await page.evaluate(LAYOUT);
     T.check('892x412, the lights: the panel and the lights on show, apart from the rest of the HUD, on the screen', L1.has.panel && L1.has.lights && !L1.ov.length && !L1.out.length, JSON.stringify(L1));
     // the run: perfect shifts
@@ -94,7 +98,7 @@ try {
     T.check('Proti avtu: the setting back to Same car, the rival the player\'s own car, no head start', s2.S === 0 && s2.hs === 0 && s2.om === s2.pm, JSON.stringify(s2));
     // after the start, running: the PRESTAVA button on show; the E key shifts
     await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 600 && g.phase !== 'racing'; i++) g.sim(0.05, false, 0, 0); g.sim(0.6, false, 0, 1); });
-    await frames(page);
+    await frames(page); await lightsOff(page);
     const L2 = await page.evaluate(LAYOUT);
     T.check('892x412, after the start: the panel and the PRESTAVA button on show, apart from the rest of the HUD and the touch controls, on the screen', L2.has.panel && L2.has.shift && L2.has.gas && !L2.ov.length && !L2.out.length, JSON.stringify(L2));
     const g0 = await page.evaluate(() => window.__game.race.player.gear);
@@ -114,7 +118,7 @@ try {
     const r0 = await page.evaluate(() => { const g = window.__game, f = Zabava.list.find(x => x.id === 'drag'); g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); g.sim(0.6, false, 0, 1); return { red: f.st.red, msg: document.getElementById('h-msg').textContent, phase: g.phase }; });
     T.check('the gas on while the lights are on: RDEČA LUČ!', r0.red && /RDEČA LUČ!/.test(r0.msg) && r0.phase === 'lights', JSON.stringify(r0));
     await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 400 && g.phase !== 'racing'; i++) g.sim(0.05, false, 0, 0); g.resume(); });
-    await frames(page);
+    await frames(page); await lightsOff(page);
     const L = await page.evaluate(LAYOUT);
     T.check('412x892, after the start: the panel and the PRESTAVA button on show, apart from the rest of the HUD and the touch controls, on the screen', L.has.panel && L.has.shift && L.has.gas && !L.ov.length && !L.out.length, JSON.stringify(L));
     await page.keyboard.press('Space'); await frames(page); await page.waitForTimeout(250); await frames(page);

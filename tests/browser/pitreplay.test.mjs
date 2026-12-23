@@ -211,7 +211,7 @@ try {
 
   // Končaj: the race's own pit state as it was, the replay's overlay gone, the car's view the same
   await act('rp-exit'); await page.waitForTimeout(300);
-  const after = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { screen: g.screen, pitState: P.pitState, inPit: !!P.inPit, pitAP: !!P.pitAP, pitDone: !!P.pitDone, pitT: P.pitT, repairN: P.repairN, rp: 'rpPit' in P, view: Render.viewOf(P) === window.__v0 }; });
+  const after = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { screen: g.screen, pitState: P.pitState, inPit: !!P.inPit, pitAP: !!P.pitAP, pitDone: !!P.pitDone, pitT: P.pitT, repairN: P.repairN, rp: P.rpPit !== undefined, view: Render.viewOf(P) === window.__v0 }; });
   T.check('"Končaj": the results; the race\'s own pit state untouched, the replay\'s overlay gone, the car\'s view not rebuilt',
     after.screen === 'results' && ['pitState', 'inPit', 'pitAP', 'pitDone', 'pitT', 'repairN'].every(k => after[k] === before[k]) && !after.rp && after.view, JSON.stringify({ before, after }));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));

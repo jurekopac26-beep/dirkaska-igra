@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'assets', 'landmarks');
-const WIDE = { hiva: 900 };   // (the landmarks wider than 400 m: their own far distance in the world file, World.znamenitost.add(..., { far }))
+const WIDE = { hiva: 900, cusco: 700 };   // (the landmarks wider than 400 m: their own far distance in the world file, World.znamenitost.add(..., { far }))
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 

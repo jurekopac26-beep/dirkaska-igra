@@ -90,6 +90,9 @@ const kAt = (d) => -T.k[T.idx(T.startS + d)];   // (Track.k > 0: a right-hander;
   check('scenery: 10 or more service roads (OSM), each of 2 points or more, their points outside the barriers (at most 2 % where they meet the run-offs)', nr >= 10 && !short && inb / np <= 0.02, `${nr} roads, ${np} points, ${inb} inside the barriers`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/park|otodrom|formula|grand prix|\bgp\b|intercity/i.test(words));
+  const cm = def.comm || {}, cmOk = ['introOne', 'introTT', 'goTT'].every(k => Array.isArray(cm[k]) && cm[k].length >= 2 && cm[k].every(l => typeof l === 'string' && l.length > 20));
+  check('the place (dodelava 8. 12.): rain rarer than the default (a dry late summer, rainP 0.1-0.3), the height 129 m, the commentator\'s own lines (one lap, time trial) with places only',
+    def.rainP >= 0.1 && def.rainP <= 0.3 && Array.isArray(def.alt) && def.alt[0] === 129 && cmOk && !/park|otodrom|formula|grand prix|\bgp\b|intercity/i.test(JSON.stringify(cm)), `rainP ${def.rainP}, alt ${def.alt}`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

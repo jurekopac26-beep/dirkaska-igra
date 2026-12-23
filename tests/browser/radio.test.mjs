@@ -98,10 +98,13 @@ try {
   // has no window left at the second lap's line, the engineer calls the stop at once; the weaker slipstream of 4. 11. 2026 made such a lap
   // one in ten. So the burn is capped at 0.28 of the tank a lap up to the line: the window is the same in every run, and the call to box is
   // checked on its own lap just below)
-  await until((g) => { const P = g.race.player; if (P.lap < 2 && P.fuel != null) P.fuel = Math.max(P.fuel, Math.min(1, 1 - 0.28 * (P.dist - P.fuelD) / g.race.track.len)); return P.lap >= 2 && g.teamRadio.log.length > 0; }, 80);
+  // (the log may open with other calls: a safety car out in the first lap's crowd says "Varnostni avto! Pridi zdaj v bokse ..." and, when it
+  // goes in, "Gremo, gremo, gremo!" before the window is told at the line; so the test waits for the window's own message and reads that one,
+  // not log[0])
+  await until((g) => { const P = g.race.player; if (P.lap < 2 && P.fuel != null) P.fuel = Math.max(P.fuel, Math.min(1, 1 - 0.28 * (P.dist - P.fuelD) / g.race.track.len)); return P.lap >= 2 && g.teamRadio.log.some(t => /^Gorivo ne bo zdržalo do cilja\./.test(t)); }, 80);
   await shown();
   const w = await radio();
-  T.check('a race with fuel (6 laps): at the line the window for the stop the fuel needs', w.laps === 6 && /^Gorivo ne bo zdržalo do cilja\. (Okno za postanek: od \d\. do \d\. kroga\.|Postanek bo v \d\. krogu\.)$/.test(w.log[0]), JSON.stringify(w));
+  T.check('a race with fuel (6 laps): at the line the window for the stop the fuel needs', w.laps === 6 && w.log.some(t => /^Gorivo ne bo zdržalo do cilja\. (Okno za postanek: od \d\. do \d\. kroga\.|Postanek bo v \d\. krogu\.)$/.test(t)), JSON.stringify(w));
   await until((g) => { const P = g.race.player; if (g.teamRadio.log.some(t => /Boksi v tem krogu!/.test(t)) && !P.repairN && !P.inPit) P.pitWant = true; if (P.repairN && !P.inPit) P.pitWant = false;
     return g.teamRadio.log.some(t => /^Dober postanek/.test(t)) || P.lap >= 6; }, 200);
   const r5 = await radio(), msgs = await page.evaluate(() => window.__msgs.splice(0)), box = r5.log.find(t => /Boksi v tem krogu!/.test(t)), good = r5.log.find(t => /^Dober postanek/.test(t));

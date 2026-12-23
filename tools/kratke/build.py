@@ -37,7 +37,7 @@ A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 # weight of OSM's residential land in the land cover (1.2: a village among trees stays trees where WorldCover sees them, less); lanes: the
 # village's lanes and drives that meet the road (def.lanes, from the data's other roads); hpDeg the least turn of a hairpin (135 deg)
 PAR = {
-    'mapileng': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.6),
+    'mapileng': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.6, farCell=150, farFill=False, farRivers=1),   # (the far view on a 150 m grid, its valleys as they are: the canyon of the Nho Quế ~800 m below the road, not filled up by the ridges round it)
     'mujib': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.4, sea=False),   # (no sea: the canyon falls below the sea's level towards the Dead Sea)
     'sanssouci': dict(gmax=0.13, gtip=0.5, ncp=2, bare=0.8, resid=0.3, lanes=True),   # (the village's houses among the rainforest's trees: OSM's residential land a third of the corridor)
     'banaue': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8),
@@ -163,6 +163,14 @@ def osm_extra(raw):
                  else 'museum' if tg.get('tourism') == 'museum' else 'cafe' if tg.get('amenity') in ('cafe', 'restaurant', 'fast_food') else 'flag' if tg.get('man_made') == 'flagpole'
                  else 'trail' if tg.get('highway') == 'trailhead' or (tg.get('tourism') == 'attraction' and 'trail' in (tg.get('name:en') or tg.get('name') or '').lower()) else None)
             if k: marks.append([r1(x), r1(z), k])
+    gates = []   # the lift gates on the roads that meet it (barrier=lift_gate or gate on a highway way, within 60 m): [x, z, the way's heading there (rad, atan2 of its z and x)]
+    for wid, (ns, t) in W.items():
+        if 'highway' not in t: continue
+        for k, n in enumerate(ns):
+            tg = N[n][2] if n in N and len(N[n]) > 2 and N[n][2] else {}
+            if tg.get('barrier') not in ('lift_gate', 'gate'): continue
+            P = pts(ns[max(0, k - 1):k + 2]); x, z = xz(N[n][0], N[n][1])
+            if len(P) >= 2 and near([[float(x), float(z)]])[0] < 60: gates.append([r1(x), r1(z), round(math.atan2(P[-1][1] - P[0][1], P[-1][0] - P[0][0]), 2)])
     for sx, sz in shops:   # (the house with the shop's node in it, or the nearest within 8 m: kind 2)
         best = min(range(len(bld)), key=lambda k: math.hypot(bld[k][0] - sx, bld[k][1] - sz), default=None)
         if best is not None and math.hypot(bld[best][0] - sx, bld[best][1] - sz) < 8: bld[best][6] = 2
@@ -173,8 +181,8 @@ def osm_extra(raw):
                     'within 15 km), views [x, z] (viewpoints within 90 m), boards [x, z] (information boards within 60 m), marks [x, z, kind] (the '
                     'monuments, shrines, museums, cafés and trailheads within 120 m), power [[cables, x, z, ...]] (the power lines within 400 m, their '
                     'towers), pitches [[sport (1 football, 2 basketball, 0 other), x, z, ...]] (within 120 m), eat [[x, z]] (the restaurants\' and the cafés\' '
-                    'houses within 120 m: their middles); a house with a shop\'s node in it is a shop (kind 2)' % (CFG['about'].split(' (id')[0], ID),
-           'bld': bld, 'paths': paths, 'fields': fields, 'woods': woods, 'water': water, 'views': views, 'boards': boards, 'marks': marks, 'power': power, 'pitches': pitches, 'eat': eat}
+                    'houses within 120 m: their middles), gates [x, z, heading] (the lift gates on the roads that meet it, within 60 m); a house with a shop\'s node in it is a shop (kind 2)' % (CFG['about'].split(' (id')[0], ID),
+           'bld': bld, 'paths': paths, 'fields': fields, 'woods': woods, 'water': water, 'views': views, 'boards': boards, 'marks': marks, 'power': power, 'pitches': pitches, 'eat': eat, 'gates': gates}
     json.dump(out, open(os.path.join(TD, 'extra.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     log('extra.json: %d houses, %d paths, %d fields, %d woods, %d lakes, %d viewpoints, %d boards, %d landmarks %s, %d power lines, %d pitches, %d restaurants' % (
         len(bld), len(paths), len(fields), len(woods), len(water), len(views), len(boards), len(marks), sorted(set(m[2] for m in marks)), len(power), len(pitches), len(eat)))
@@ -331,13 +339,15 @@ def far(X, Z, ox, oz):
     GX, GZ = np.meshgrid(x0 + np.arange(n) * cell, z0 + np.arange(nz) * cell)
     h = bilin(H, g, GX + ox, GZ + oz); acc = h.copy(); wet = (bilin(H, g, GX + ox, GZ + oz, 0) <= 0.05) if PAR.get('sea', True) else np.zeros(h.shape, bool)
     E = json.load(open(os.path.join(TD, 'extra.json')))
-    if E['water']:   # (the lakes: the nodes inside their outlines; drawn at the lake's level, def.far.lake)
+    if E['water'] or (PAR.get('farRivers') and E.get('rivers')):   # (the lakes: the nodes inside their outlines; drawn at the lake's level, def.far.lake)
         im = Image.new('L', (n, nz), 0); dr = ImageDraw.Draw(im)
         for p in E['water']:
             P = np.array(p).reshape(-1, 2)
             if len(P) >= 3 and (P[:, 0].max() - P[:, 0].min()) + (P[:, 1].max() - P[:, 1].min()) > 600: dr.polygon([((a - ox - x0) / cell, (b - oz - z0) / cell) for a, b in P], fill=1)
+        for p in (E.get('rivers', []) if PAR.get('farRivers') else []):   # (the rivers on the canyon's floor: Mã Pí Lèng's Nho Quế, its line wet, at the model's own heights)
+            P = np.array(p).reshape(-1, 2); dr.line([((a - ox - x0) / cell, (b - oz - z0) / cell) for a, b in P], fill=1, width=PAR['farRivers'])
         wet |= np.array(im, bool)
-    for dx, dz in [(-90, 0), (90, 0), (0, -90), (0, 90)]: acc = np.maximum(acc, bilin(H, g, GX + dx + ox, GZ + dz + oz))
+    for dx, dz in ([(-90, 0), (90, 0), (0, -90), (0, 90)] if PAR.get('farFill', True) else []): acc = np.maximum(acc, bilin(H, g, GX + dx + ox, GZ + dz + oz))   # (PAR farFill False: no ridges kept, the canyons as deep as they are)
     h = np.where(wet, np.where(h > 0.05, h, 0), 0.5 * h + 0.5 * acc)
     lo = int(math.floor(h.min() / 10) * 10); v = np.clip(np.round((h - lo) * 2), 0, 65535).astype('>u2')
     w = wet.ravel(); runs = []; cur = False; k = 0
@@ -359,7 +369,8 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
     out['paths'] = [sh(p) for p in E['paths']]
     out['power'] = [[p[0]] + sh(p[1:]) for p in E.get('power', [])]   # (the power lines and their towers, the pitches: only where the data has some)
     out['pitches'] = [[p[0]] + sh(p[1:]) for p in E.get('pitches', [])]
-    out['eat'] = [sh(p) for p in E.get('eat', [])]   # (the restaurants' houses: their middles)
+    out['eat'] = [sh(p) for p in E.get('eat', [])]
+    out['gates'] = [[r1(v[0] - ox), r1(v[1] - oz), v[2]] for v in E.get('gates', [])]   # (the lift gates: only where the data has some)   # (the restaurants' houses: their middles)
     # the houses (all generic: the game names none): [x, z, length, width, angle, height (0 = not in OSM), kind]
     out['bld'] = [[r1(b[0] - ox), r1(b[1] - oz), b[2], b[3], b[4], b[5], b[6]] for b in E['bld']]
     # the rock outcrops by the road (OSM's bare rock outlines within 120 m) and the cliffs (the lower side on the right)
@@ -421,7 +432,7 @@ def main():
             'cps': cps, 'curves': curves, 'dem': terrain(X, Z, ox, oz, base), 'lc': landcover(X, Z, ox, oz), 'farDem': far(X, Z, ox, oz)}
     data.update(scenery(X, Z, ox, oz, u, s, i0))
     data['points'] = pts
-    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks', 'cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
+    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks', 'cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat', 'gates') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
     A, B = '    // ---- podatki (tools/kratke/build.py) ----\n', '    // ---- konec podatkov ----\n'
     blk = A + ''.join('    %s: %s,\n' % (k_, jsval(data[k_])) for k_ in keys) + B
     src = open(TRACK).read(); i, j = src.index(A), src.index(B) + len(B); src = src[:i] + blk + src[j:]

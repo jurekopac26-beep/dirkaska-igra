@@ -2,7 +2,7 @@
 // The layout at its real length, counter-clockwise; its places by plain descriptions in their order round the lap, the four lefts each turning
 // left (Turn 4, the end of the oval before the dogleg front stretch, the tightest); the heights (a plain at 1860 m: under 3 m from the lowest
 // to the highest, the front stretch level); the pits on the left of the front stretch (the infield); the walls as in the photographs all round;
-// the scenery data (terrain, land cover, the hills on the horizon, the track's own stands and towers, the service roads; no
+// the scenery data (terrain, land cover, the hills on the horizon, the track's own stands and towers, the service roads, the halls of the industrial estates; no
 // names of the circuit or the airport); a whole AI race in the dry and in the rain.
 //   node tests/aguascalientes.test.js
 'use strict';
@@ -31,10 +31,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // four lefts each turning left by at least 55 ° within 80 m of its place; the tightest radius on the centre line (Turn 4) a left, no bend
 // under 50 m; the legs of the oval far apart; the 4 apexes (the number boards) in their order
 {
-  const order = ['Prvi levi', 'Drugi levi', 'Zadnja ravnina', 'Tretji levi', 'Četrti levi', 'Lomljena ravnina'], lefts = ['Prvi levi', 'Drugi levi', 'Tretji levi', 'Četrti levi'];
+  const order = ['Glavna tribuna', 'Izhod iz boksov', 'Prvi levi', 'Drugi levi', 'Notranja proga', 'Zadnja ravnina', 'Predor', 'Tretji levi', 'Četrti levi', 'Vhod v bokse', 'Lomljena ravnina', 'Most nad progo'], lefts = ['Prvi levi', 'Drugi levi', 'Tretji levi', 'Četrti levi'];
   const turn = (s) => { let a = 0; for (let d = -80; d <= 80; d += T.ds) a += T.k[T.idx(s + d)] * T.ds; return -a * 180 / Math.PI; };
   const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turn(q.i * T.ds) }; });
-  check('places: the 6 named places in their order round the lap (Turn 1 ... the dogleg front stretch), each on the road, the commentator\'s lines for each',
+  check('places: the 12 named places in their order round the lap (the main grandstand, the pit exit ... the gantry bridge), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
   const cs = at.filter(c => lefts.includes(c.nm)), bs = at.find(c => c.nm === 'Zadnja ravnina');
@@ -74,6 +74,41 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 }
 // 5. the scenery data (tools/aguascalientes/build.py): terrain and land cover round the track, the hills on the horizon (heights above the
 // circuit's plain, not saturated), the stands and towers (the track's own models, not the shared grandstands), the service roads (OSM);
+// the facts and the commentator: the altitude of the plateau (def.alt: a lap, the same at both ends; Core's altAt the road's own rise and
+// fall round it, 1855-1860 m), the oval's own welcome and start (def.comm: intro, introOne, go; game.js ownLine), with the shared
+// placeholders only
+{
+  const alts = []; for (let s = 0; s < T.len; s += 10) alts.push(T.altAt(T.hy[T.idx(s)]));
+  const C = def.comm || {}, keys = ['intro', 'introOne', 'go'], ph = (L) => L.every(l => (l.match(/\{\w+\}/g) || []).every(p => ['{track}', '{laps}', '{cars}', '{grid}'].includes(p)));
+  check('facts: def.alt 1850-1870 m at both ends, the altitude round the lap 1855-1860 m; the commentator\'s own intro, introOne and go lines (2 or more each, shared placeholders)',
+    def.alt && def.alt[0] === def.alt[1] && def.alt[0] > 1850 && def.alt[0] < 1870 && Math.min(...alts) > 1855 && Math.max(...alts) < 1860.5 && keys.every(k => Array.isArray(C[k]) && C[k].length >= 2 && ph(C[k])),
+    `alt ${def.alt}, ${Math.min(...alts).toFixed(1)}-${Math.max(...alts).toFixed(1)} m`);
+}
+
+// the weather and the sounds by the road: a dry high plain (def.rainP 0.1-0.2: ~55 days a year with rain, nearly all in the summer), and
+// js/sfx-okolje.js's place for it (GEO has not the oval: its latitude and altitude, else 45 deg and 300 m: a temperate lowland's wind and birds)
+{
+  const ok = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = ok.match(/aguascalientes: \[([\d.-]+), (\d+)\]/);
+  check('weather and sound: def.rainP 0.1-0.2, the sounds\' place at 21-22.5 deg north and 1850-1860 m', def.rainP >= 0.1 && def.rainP <= 0.2 && !!m && +m[1] > 21 && +m[1] < 22.5 && +m[2] >= 1850 && +m[2] <= 1860,
+    `rainP ${def.rainP}, place ${m ? m[1] + ', ' + m[2] : 'none'}`);
+}
+
+// the clouds' shadow on the ground (def.cloudTh 0.16: a high plain's thin cloud, ~44 % cover through the year, NASA POWER 1991-2020), and the
+// engine's slap off the grandstands (js/sfx.js STAND_ECHO: the main stand and the bleacher by js/world-aguascalientes.js AG_STAND, AG_BLE)
+{
+  const sf = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx.js'), 'utf8'), ag = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-aguascalientes.js'), 'utf8');
+  const e = sf.match(/aguascalientes: \[\[(\d+), (\d+), [\d.]+\], \[(\d+), (\d+), [\d.]+\]\]/), b = ag.match(/AG_BLE = \{[^}]*s: \[(\d+), (\d+)\]/), st = ag.match(/low: \[(\d+), \d+\], suites: \[\d+, (\d+)\]/);
+  check('clouds and the stands\' echo: def.cloudTh 0.16, STAND_ECHO on the bleacher and the main stand (their s in js/world-aguascalientes.js)',
+    def.cloudTh === 0.16 && !!e && !!b && !!st && +e[1] === +b[1] && +e[2] === +b[2] && +e[3] === +st[1] && +e[4] === +st[2],
+    `cloudTh ${def.cloudTh}, echo ${e ? e.slice(1).join(' ') : 'none'}`);
+}
+
+// winter without snow: the plain's winter is dry (the last snow on the town 12 December 1997), so the world sets noSnow (render.js's snowy())
+{
+  const ag = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-aguascalientes.js'), 'utf8');
+  check('winter: no snow on the plain (out.noSnow in js/world-aguascalientes.js)', /out\.noSnow = true/.test(ag), 'noSnow missing');
+}
+
 // only place names
 {
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
@@ -88,6 +123,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sv = ways(sk.svc);
   check('scenery: 3 or more service roads (OSM), each of 2 points or more, at most a quarter of their points inside the barriers',
     sv.nr >= 3 && !sv.short && sv.inb / sv.np <= 0.25, `${sv.nr} roads, ${sv.np} points, ${sv.inb} inside the barriers`);
+  // the industrial estates north and east (OSM landuse=industrial, built up in WorldCover): low halls, clear of the track and of the ground's edge
+  const ind = sk.ind || [], hd = []; for (let k = 0; k < ind.length; k += 6) hd.push(near(ind[k], ind[k + 1]).off);
+  const hOk = ind.length % 6 === 0 && hd.length >= 20 && ind.every((v, k) => k % 6 !== 5 || (v >= 5 && v <= 10));
+  check('scenery: 20 or more halls on the industrial estates, 6-10 m high, all 60-350 m from the road', hOk && Math.min(...hd) >= 60 && Math.max(...hd) <= 350,
+    `${hd.length} halls, ${Math.min(...hd).toFixed(0)}-${Math.max(...hd).toFixed(0)} m from the road`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races, sponsors or the airport)', !/autódromo|autodromo|racing circuit|raceway|formula|grand prix|\bgp\b|nascar|speedway|aeropuerto|airport|jes[uú]s ter[aá]n/i.test(words));
 }

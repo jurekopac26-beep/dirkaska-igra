@@ -11,3 +11,5 @@ assets/maps/*.json -diff
 maketa-menija/assets/**/*.json -diff
 maketa-menija/outlines.js -diff
 maketa-menija/orodja/proge_igra.json -diff
+# Android: gradlew.bat mora imeti CRLF (Windows), gradlew pa LF
+*.bat text eol=crlf

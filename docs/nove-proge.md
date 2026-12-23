@@ -8,7 +8,7 @@ Načrt za 8 novih prog iz predstavitve »60 kratkih prog«: 7 iz prvega seznama 
 - **Cilj:** proga čim bolj podobna pravi cesti in grafično čim boljša, za kamero za avtom (cesta in njeni robovi, teren, obzorje, nebo, svetloba, vreme).
 - **Na `main` brez čakanja:** seja B združi, ko so zeleni vsi testi na GitHubu (Node, brskalniški, vozila); pred tem spoji svež `main`. Testov nikoli ne izklopi, ne preskoči in ne omili, da bi bili zeleni. Če se zatakne, ustavi verigo in uporabniku kratko napiše, kaj je narobe.
 - **Meje iz `CLAUDE.md` ostanejo:** ime »Kraj, Država«; samo zemljepisna imena (brez oseb, podjetij, lokalov, prireditev, filmov, oddaj, znamk, logotipov); ena kamera za avtom; obremenitev do ~300 klicev risanja in ~900 tisoč oglišč (`tests/golden/perf.json`); nova proga ne poveča obremenitve drugih prog. Oblike resničnih stavb in spomenikov so dovoljene, njihova imena, napisi in umetnine nanje ne.
-- **Viri samo odprti** (razdelek Viri), nikoli Google Maps, Google Earth ali Street View. Vsak vir z licenco gre v »Zasluge« v `README.md`.
+- **Viri samo odprti** (razdelek Viri), nikoli Google Maps, Google Earth ali Street View. Vsak vir z licenco gre v `docs/zasluge/<id>.md` (»Zasluge« v `README.md` sestavi `node tools/zasluge.mjs`).
 - Uporabnika med verigo ne sprašuj, razen o odločitvah, ki so res njegove. Odgovarjaj kratko, v slovenščini. `main` je tudi stran na GitHub Pages: proga je tam vidna takoj po združitvi.
 
 ## Proge (podatki iz predstavitve)
@@ -84,8 +84,8 @@ Načrt za 8 novih prog iz predstavitve »60 kratkih prog«: 7 iz prvega seznama 
 1. Veja `nove-proge/<id>` (iz svežega `main`; seja 1A iz veje s tem načrtom, glej Stanje).
 2. Proga iz podatkov (Viri): sredinska črta, širina, višine, usek in nasip, podporni zidovi, mostovi; okolica v svoji datoteki `js/world-<id>.js` (teren, raba tal, barve tal, drevesa, stavbe, voda, obzorje). Za prelaze in spust v krater (1–6, 8) uporabi skupno okolico prelazov, ki jo naredi seja 1A (Recept).
 3. Obcestna oprema in oznake po pravilih države; boksi samo pri Pauju.
-4. Datoteke po `README.md` »Nova proga« (koraki 0–7): `js/tracks/<id>.js`, `index.html`, `js/lang.js`, `docs/proge/<id>.md`, `README.md` (»Proge«, »Zasluge«), slike za meni, test `tests/<id>.test.js` (v `tests/run.js` in `tests/README.md`), `docs/kazalo.md` (Proge in graditelji sveta).
-5. `node tools/stamp.js`, `npm run golden:update`, `npm run test:related` zelen, nato pull request (naslov »Nova proga: Kraj, Država«; povezava do predogleda).
+4. Datoteke po `README.md` »Nova proga« (koraki 0–7): `js/tracks/<id>.js`, `index.html`, `js/lang/<id>.js` (angleščina krajev in bega; `js/lang.js` ne), `docs/proge/<id>.md`, `README.md` (»Proge«), `docs/zasluge/<id>.md` (»Zasluge« sestavi `node tools/zasluge.mjs`), slike za meni, test `tests/<id>.test.js` (v `tests/run.js` in `tests/README.md`), `docs/kazalo.md` (Proge in graditelji sveta).
+5. `node tools/stamp.js`, `npm run test:related` zelen (golden ne commitaj: osveži ga Združevanje z `golden.yml`), nato pull request (naslov »Nova proga: Kraj, Država«; povezava do predogleda).
 6. Stanje, Recept, zagon seje B.
 
 ## Seja B (dodelava grafike in združitev)
@@ -107,11 +107,11 @@ Nastavitve nove seje (`create_session`, claude-code-remote): `source_url` `https
 Seja, ki jo je ustvarila druga seja, orodja `create_session` nima. Takrat obvesti koordinacijsko sejo `session_01WbgGzr69qFMo5TYXBpmzzr` (»NOVE PROGEE«, iz nje je veriga začela) z enkratnim opravilom `create_trigger`: `persistent_session_id` te seje, `run_once_at` čez ~2 min (UTC), `initiation` `own_followup`, `name` »Nove proge: zaženi <naslednja seja>«, `prompt` »Seja <N><X> je končana (veja nove-proge/<id>, PR #<št>). Po docs/nove-proge.md zaženi sejo <naslednja>.« Koordinacijska seja zažene naslednjo sejo z zgornjimi nastavitvami in drugega ne dela.
 
 ## Seznam pravil (pred združitvijo)
-- Ime »Kraj, Država« v `js/tracks/<id>.js`, angleško ime in opis v `js/lang.js`, `README.md`, `docs/proge/<id>.md`.
+- Ime »Kraj, Država« v `js/tracks/<id>.js`, angleško ime in opis v `def.en` proge, angleščina krajev na HUD-u v `js/lang/<id>.js`, `README.md`, `docs/proge/<id>.md`.
 - Nikjer imen oseb, podjetij, lokalov, prireditev, filmov, oddaj, znamk ali logotipov; table in napisi generični; ovinki z opisnimi imeni.
 - Vsi viri odprti in v »Zasluge«; nič iz Googla.
 - `tests/golden/perf.json`: nova proga pod ~300 klicev in ~900 tisoč oglišč (`maxCalls`, `maxKverts`), druge proge nespremenjene.
-- Sliki za meni, `node tests/browser/menu.test.mjs` zelen.
+- Sliki za meni, `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs` zelen.
 - Test proge, `tests/run.js`, `tests/README.md`, `docs/kazalo.md`, `node tools/stamp.js`.
 
 ## Recept (dopolni vsaka seja; do ~1 stran)
@@ -143,4 +143,4 @@ Od 7. 11. 2026 proge s čakanja delajo seje po `docs/nove-proge-1-0.md` (ena sej
 | 6A, 6B | Yungas, Bolivija | izdelava, dodelava | 14–18 | ne začni (brez izletne cone, 5. 11. 2026) |
 | 7A, 7B | Pau, Francija | izdelava, dodelava | 18–24 | ne začni (brez izletne cone, 5. 11. 2026) |
 | 8A, 8B | Ngorongoro, Tanzanija | izdelava z živalmi, dodelava | 20–28 | končano v PR #533 (osnutek; A9, skupina N5 v `docs/nove-proge-1-0.md`; enosmerni tlakovani spust 3 km namesto makadama, opis v `docs/proge/ngorongoro.md`) |
-| 9 | vseh 8 | meni: zemljevid od zgoraj, globus, prelet, glasba | 4–6 | čaka |
+| 9 | vseh 8 | meni: zemljevid od zgoraj, globus, prelet, glasba | 4–6 | v delu: PR #1122 (uvod `js/intro-data.js`; zemljevid od zgoraj in prelet menija v #754; globus v meniju na `main`; potovanje po globusu in prelet s helikopterjem po #754, z odobritvijo slik; glasba v #1122) |

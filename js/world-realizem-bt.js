@@ -124,9 +124,10 @@
      lie among short tussocks, and where it is pale with cow parsley, taller stems tipped white stand in groups. */
   chainRb('kagerod', (L, ctx, st) => {
     const P = API.NR; if (!T || !P || !API.nrGround) return;
-    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84];
+    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84], dry = [0.46, 0.38, 0.27];
     [st.sopi, st.cvetje] = rbMeadow(ctx, 9419, 5, (gx, gz) => {
       const yf = sstep(0.58, 0.78, P.n3(gx * 0.9 + 90, gz * 0.9 - 40)), wf = sstep(0.62, 0.82, P.n1(gx * 1.3 - 210, gz * 1.3 + 75));
+      if (L.winter) return { k: Math.max(yf, wf), at: (k) => ({ col: dry, w: 0.3 + k * 0.25, h: 0.2 + k * 0.16 }) };   // (js/world-kagerod.js, winter: no flowers in December, the tussocks dead and low)
       return { k: Math.max(yf, wf), at: (k, a) => a > 0.7 ? { col: grn, w: 0.35 + k * 0.3, h: 0.24 + k * 0.2 }
         : wf > yf ? { col: grn, tip: wht, w: 0.3 + k * 0.25, h: 0.5 + k * 0.3 } : { col: yel, blob: true, w: 0.28 + k * 0.3, h: 0.24 } };
     });
@@ -234,12 +235,13 @@
      loose bands of low clumps, the lawn's own greens; the mown strips, the run-offs and the service roads stay as they are. */
   const rbLush = (id, seed, cols) => chainRb(id, (L, ctx, st) => {
     const P = API.NR, { nrGround, nrLC } = API, { scen } = ctx; if (!T || !P || !nrGround) return; let n = 0;
+    const H = id === 'buriram' && World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null, cs = D ? cols.map(c => D.tint(c)) : cols;   // (Buriram's dry season, js/world-realizem9.js: the tall grass yellowed too)
     rbWalk(ctx, seed, 3.5, 7, 25, (gx, gz, R, clear) => {
       if (nrLC(gx, gz) !== 0) return;
       const k = sstep(0.5, 0.72, P.n1(gx * 0.9 + 310, gz * 0.9 - 150)); if (!(k > 0.1) || R() > 0.25 + 0.7 * k) return;
       for (let q = 0, cnt = 5 + Math.floor(R() * 6); q < cnt; q++) { const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, h = R(), a = R();
         if (nrLC(x, z) !== 0 || !clear(x, z, 5)) { R(); continue; }
-        tuft(scen.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cols[Math.floor(a * cols.length)], R, 0.03), R); n++; }
+        tuft(scen.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cs[Math.floor(a * cs.length)], R, 0.03), R); n++; }
     });
     st.sopi = n;
   });

@@ -97,7 +97,13 @@ const finished = (S) => S.r.cars.filter(c => !S.out.includes(c)).every(c => c.fi
 // again a second pile-up (two more cars): no red flag again, the safety car
 const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
 {
-  const S = run('bathurst', { at: 60, hook: (r) => pileUp(r, 2, 2), lapped: true, again: true });
+  // (at 75 s: the two wrecks stop 7 m apart and block the road; at 80, 85 and 90 s (50 to 77 m apart) every check below holds as well. Since
+  // the parts a car sheds stop as sheet metal does (docs/trki-realizem.md »Odpadli deli«) a wreck is no longer held back by its own parts and
+  // rolls on. Measured 5. 12. 2026: at 70 s one wreck rolls on, more than RED.near (100 m) from the other, and only the safety car comes; at
+  // 50 and 60 s (76 and 95 m apart) the red flag comes, but the field is not whole: at 60 s two more cars stand fully damaged beside the
+  // wrecks when it comes out (9 cars racing on the road, the check wants 10), at 50 s a damaged car stops 13.7 m behind the one ahead (the
+  // check wants under 12 m). The user's, 10. 11. 2026 (the board #382, comment 6776676151): »Redkejša zastava je ok«)
+  const S = run('bathurst', { at: 75, hook: (r) => pileUp(r, 2, 2), lapped: true, again: true });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {}, i = S.ks.indexOf('red');
   // (the safety car may come out a moment before it, for the first car stopped: it goes in at once, and the race's safety car is still to come)
   check('Bathurst: two cars wrecked together bring out the red flag within 15 s (a safety car out a moment before it goes in, the race\'s still to come)', !!S.red && S.red.t - S.hooked < 15 && S.ks.slice(0, i).every(k => k === 'sc') && R0.scUsed === false && R0.sc !== 'out',

@@ -1,11 +1,14 @@
 {
   "id": "luanda",
-  "about": "Luanda, Angola (id luanda): a city course from the shore road of the western bay, round the hill of the old fortress on the inner carriageway of the ring road, down to the seafront road along the bay of Luanda (docs/proge/luanda.md)",
+  "about": "Luanda, Angola (id luanda): a city course along the shore road of the bays of Samba and Praia do Bispo, round the hill of the old fortress on the inner carriageway of the ring road, down to the seafront road along the bay of Luanda (docs/proge/luanda.md)",
   "box": [-8.835, 13.200, -8.795, 13.250],
   "closed": false,
   "dist": {"grid": 500},
   "route": [
-    [-8.81915, 13.21685, "Avenida da Praia do Bispo", "start: the shore road of the western bay, northbound"],
+    [-8.82664, 13.21484, "Avenida Agostinho Neto", "start: the northbound carriageway of the shore road along the bay of Samba and Praia do Bispo"],
+    [-8.82449, 13.21575, null, ""],
+    [-8.82066, 13.21655, null, ""],
+    [-8.81915, 13.21685, null, "the shore road of the western bay, northbound"],
     [-8.81711, 13.21770, null, ""],
     [-8.81595, 13.21923, null, ""],
     [-8.81122, 13.22204, null, "the inner carriageway of the ring road under the west side of the hill"],
@@ -19,8 +22,8 @@
     [-8.80876, 13.23703, null, ""],
     [-8.80815, 13.23775, null, "finish on the seafront road"]
   ],
-  "prefer": ["Avenida da Praia do Bispo"],
-  "geoRoads": ["Avenida da Praia do Bispo"],
+  "prefer": ["Avenida Agostinho Neto", "Avenida da Praia do Bispo"],
+  "geoRoads": ["Avenida Agostinho Neto", "Avenida da Praia do Bispo"],
   "geoWater": [],
   "marks": [
     ["Trdnjava", "Fortress", "castle", ["w776638420"]]

@@ -84,11 +84,19 @@
     ic.addTo(root, true);
   }
 
-  // the horizon (def.far, Riverside's rsFar): the land's colours by height (the sea's grey-blue, the pasture of the coastal flats, the
-  // moorland and the conifers of the hills), in the haze off the bay
-  const peFarCol = (h, d) => {
-    const c = h < 1.5 ? [0.38, 0.47, 0.52] : h < 50 ? [0.3, 0.42, 0.24] : h < 130 ? [0.28, 0.37, 0.22] : [0.4, 0.4, 0.27], f = (1 - Math.exp(-d / 24000)) * 0.85;
+  // the horizon (def.far, Riverside's rsFar): the land's colours by what covers each skyline (def.far.lc, ESA WorldCover's class / 10:
+  // tools/pembrey/far-lc.py) and by height: the sea's grey-blue; the dark Corsican pines of the forest between the circuit and the bay, the
+  // woods of the valleys; the sand of the long beach and the dune ridge behind it, the flats of the bay at low water; the saltmarsh of the
+  // estuary, olive grey; the grey of the towns along the shore; the rest the pasture of the coastal flats, the moorland of the hills; in the
+  // haze off the bay
+  const PE_FARLC = { 1: [0.17, 0.26, 0.16], 2: [0.37, 0.39, 0.25], 5: [0.5, 0.49, 0.47], 6: [0.71, 0.66, 0.51], 9: [0.37, 0.41, 0.31] };
+  const peFarCol = (h, d, cl) => {
+    const c = (h < 1.5 && cl !== 6) || cl === 8 ? [0.38, 0.47, 0.52] : PE_FARLC[cl] || (h < 50 ? [0.3, 0.42, 0.24] : h < 130 ? [0.28, 0.37, 0.22] : [0.4, 0.4, 0.27]), f = (1 - Math.exp(-d / 24000)) * 0.85;
     return c.map((v, k) => lerp(v, [0.72, 0.77, 0.83][k], f));
+  };
+  const peFarFn = (F) => {   // (rsFar's colFn(h, d, a): the ring by its distance, a the direction, up to na itself where the curtain closes)
+    const L = F.lc ? atob(F.lc) : '';
+    return (h, d, a) => peFarCol(h, d, L ? L.charCodeAt(F.r.indexOf(d) * F.na + (a % F.na)) : 3);
   };
 
   // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines as boxes: white or grey render under dark slate,
@@ -112,7 +120,7 @@
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     peGorse(o, st);
-    if (T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, T.def.far, 'summer', 6, peFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, T.def.far, 'summer', 6, peFarFn(T.def.far)); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 

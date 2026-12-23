@@ -1,0 +1,42 @@
+// Pikes Peak on the historic gravel road (id 'pikesg', js/tracks/pikesg.js): the same road as 'pikes' (layout, heights, length, start and finish),
+// only the surface is makadam, no kerbs, its own id (own records, ghosts and boards), shown on the Pikes Peak card as a choice, not as a card of its own.
+// The whole race on autopilot is in tests/pikes.test.js; this test checks the track's definition and its surface.
+//   node tests/pikesg.test.js
+'use strict';
+const { loadCore } = require('./lib/core.js');
+
+const C = loadCore();
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const A = C.TRACKS.find(d => d.id === 'pikes'), G = C.TRACKS.find(d => d.id === 'pikesg');
+
+// 1. the definition: a variant of the asphalt road with an id and names of its own, in both languages
+check('definition: pikesg exists, a variant of pikes, road surface makadam', !!A && !!G && G.variantOf === 'pikes' && G.roadSurface === 'makadam' && A.roadSurface !== 'makadam');
+check('definition: its own id and names (Slovenian and English), a description in both', G.id !== A.id && G.name !== A.name && /makadam/i.test(G.name) && !!G.desc && !!G.en && /gravel/i.test(G.en.name) && !!G.en.desc);
+check('definition: the road itself the same as the asphalt one (an open road, a time trial, the same ways to drive it)',
+  G.open === A.open && G.timeTrial === A.timeTrial && (G.modes || []).join(',') === (A.modes || []).join(',') && G.theme === A.theme && G.tracks === undefined);
+check('definition: not frozen (no test / pending), not in the big championship', !G.test && !G.pending && !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('pikesg'));
+check('definition: listed once, after the asphalt road (the other tracks keep their places)', C.TRACKS.filter(d => d.id === 'pikesg').length === 1 && C.TRACKS.indexOf(G) > C.TRACKS.indexOf(A));
+
+// 2. the same road: length, start, finish and the heights
+const TA = new C.Track(A), TG = new C.Track(G);
+check('road: the same length, start and finish line as the asphalt road', Math.abs(TA.len - TG.len) < 1e-6 && Math.abs(TA.startS - TG.startS) < 1e-6 && Math.abs(TA.finishS - TG.finishS) < 1e-6,
+  `${TG.len.toFixed(0)} m, start ${TG.startS.toFixed(0)}, finish ${TG.finishS.toFixed(0)}`);
+{
+  let dh = 0, dxz = 0;
+  for (let i = 0; i < TA.N; i += 25) { dxz = Math.max(dxz, Math.hypot(TA.px[i] - TG.px[i], TA.pz[i] - TG.pz[i])); dh = Math.max(dh, Math.abs(TA.elevAt(i / TA.N * TA.len).y - TG.elevAt(i / TG.N * TG.len).y)); }
+  check('road: the same line and heights (the ground plan and the climb unchanged)', TA.N === TG.N && dxz < 1e-6 && dh < 1e-6, `max plan diff ${dxz.toExponential(1)} m, height diff ${dh.toExponential(1)} m`);
+}
+
+// 3. the surface: makadam (5) on the road all the way, asphalt (0) on the other, no kerbs on the gravel
+{
+  const q = {}, at = (T, s, d) => { const i = T.idx(s); T.query(T.px[i], T.pz[i], i, q); return T.surface(q); };
+  const cnt = (T) => { const c = {}; for (let s = T.startS + 10; s < T.finishS - 10; s += 40) { const v = at(T, s); c[v] = (c[v] || 0) + 1; } return c; };
+  const cg = cnt(TG), ca = cnt(TA), tot = (c) => Object.values(c).reduce((a, b) => a + b, 0);
+  check('surface: the gravel road is makadam (5) over most of its length, the asphalt road is not', (cg[5] || 0) > 0.8 * tot(cg) && !(ca[5] > 0.2 * tot(ca)), `gravel ${JSON.stringify(cg)}, asphalt ${JSON.stringify(ca)}`);
+  const curbs = (T) => { let k = 0; for (let i = 0; i < T.N; i++) if (T.curb && T.curb[i]) k++; return k; };
+  check('surface: no kerbs on the gravel road', curbs(TG) === 0, `${curbs(TG)} kerb samples`);
+}
+
+console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
+process.exit(bad ? 1 : 0);

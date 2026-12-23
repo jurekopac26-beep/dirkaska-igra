@@ -465,19 +465,60 @@ window.MenuCar = (function () {
     o.getContext('2d').drawImage(canvas, 0, 0); return o;
   }
   // the car alone, in a picture of its own (no shadow, no wind): its outline for the weather (js/menu-vreme.js: its reflection on a wet floor,
-  // snow on its top); drawn again only when the car or the yard changed
-  let alKey = '', alCv = null;
+  // snow on its top); drawn again only when the car or the yard changed. Read from the GPU without waiting for it (WebGL2: its pixels into a
+  // buffer, a fence, taken a frame or more later once the fence is passed; till then none, as before the car is drawn): a read that waits
+  // for all the GPU's work stood the page still for many seconds on GitHub's slow machine (menu-zvok, 14. 12. 2026). Its canvas kept on the
+  // CPU (willReadFrequently) for the weather's reading of it; WebGL1: read at once, as before
+  let alKey = '', alCv = null, alRd = null;
+  function alDrop() {
+    const r = alRd; alRd = null; if (!r || !renderer) return;
+    try { const gl = renderer.getContext(); gl.deleteSync(r.sync); gl.deleteBuffer(r.buf); } catch (_) { /* (lost with the context) */ }
+  }
+  function alHidden(fn) {   // (drawn without the shadow and the wind, then drawn again as it is)
+    const sh = car.sh ? car.sh.mesh : null, wm = wind ? wind.mesh : null;
+    try { if (sh) sh.visible = false; if (wm) wm.visible = false; draw(performance.now()); return fn(); }
+    finally { if (sh) sh.visible = true; if (wm) wm.visible = true; try { draw(performance.now()); } catch (_) { /* (the next frame) */ } }
+  }
   function alpha() {
-    if (!car || !renderer || failed || !drawn || !canvas.isConnected || !fit() || !W) return null;
+    if (!car || !renderer || failed || !drawn || !canvas.isConnected || !fit() || !W) { alDrop(); return null; }
     const k = key + '|' + lay;
     if (k !== alKey || !alCv) {
-      const sh = car.sh ? car.sh.mesh : null, wm = wind ? wind.mesh : null, o = alCv || document.createElement('canvas');
-      try {
-        if (sh) sh.visible = false; if (wm) wm.visible = false;
-        draw(performance.now());
-        o.width = canvas.width; o.height = canvas.height; o.getContext('2d').drawImage(canvas, 0, 0); alCv = o; alKey = k;
-      } catch (_) { return null; } finally { if (sh) sh.visible = true; if (wm) wm.visible = true; }
-      try { draw(performance.now()); } catch (_) { /* (the next frame) */ }
+      const gl = renderer.getContext(), o = alCv || document.createElement('canvas');
+      if (!(typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext)) {
+        try { alHidden(() => { o.width = canvas.width; o.height = canvas.height; o.getContext('2d', { willReadFrequently: true }).drawImage(canvas, 0, 0); }); alCv = o; alKey = k; }
+        catch (_) { return null; }
+        return { cv: alCv, key: alKey, pr: alCv.width / W };
+      }
+      if (alRd && alRd.k !== k) alDrop();
+      if (!alRd) {   // (its pixels asked for: into a buffer on the GPU, a fence after them)
+        try {
+          alHidden(() => {
+            const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, buf = gl.createBuffer();
+            gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ);
+            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+            alRd = { k, buf, w, h, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }; gl.flush();
+          });
+        } catch (_) { alDrop(); }
+        return null;
+      }
+      const st = gl.clientWaitSync(alRd.sync, 0, 0);
+      if (st === gl.TIMEOUT_EXPIRED) return null;   // (the GPU not there yet: a later frame)
+      if (st === gl.WAIT_FAILED) { alDrop(); return null; }
+      const { w, h, buf } = alRd, px = new Uint8Array(w * h * 4);
+      try { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); }
+      catch (_) { alDrop(); return null; }
+      alDrop();
+      // its rows from the bottom up and its colours premultiplied (the context's): as a 2D canvas holds them, top down and straight
+      const id = new ImageData(w, h), d = id.data, row = w * 4;
+      for (let y = 0; y < h; y++) {
+        const s0 = (h - 1 - y) * row, t0 = y * row;
+        for (let i = 0; i < row; i += 4) {
+          const a = px[s0 + i + 3]; if (!a) continue;
+          const m = 255 / a;
+          d[t0 + i] = Math.min(255, Math.round(px[s0 + i] * m)); d[t0 + i + 1] = Math.min(255, Math.round(px[s0 + i + 1] * m)); d[t0 + i + 2] = Math.min(255, Math.round(px[s0 + i + 2] * m)); d[t0 + i + 3] = a;
+        }
+      }
+      o.width = w; o.height = h; o.getContext('2d', { willReadFrequently: true }).putImageData(id, 0, 0); alCv = o; alKey = k;
     }
     return { cv: alCv, key: alKey, pr: alCv.width / W };
   }

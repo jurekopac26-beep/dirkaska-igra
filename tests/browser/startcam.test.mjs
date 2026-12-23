@@ -1,11 +1,9 @@
-// The camera before the start (Render.startCamGo, game.js startCamPick): while the field waits on the grid the camera flies one of six
-// flights, picked at random, never the last race's, each with its own start lights on the HUD (#h-lights.sc1..sc6): 1 the drone back from the
-// gantry, 2 the drone jumping round the car at every light, 3 the helicopter circling, 4 the helicopter over the first corner, 5 the
-// aeroplane's pass and banked turn, 6 the drone out of the pits (only on a track with pits); where the world films its own intro (the jets:
-// Styria, Bathurst, Rio) that intro is one more of them. The intro 3 s, the lights at 3.0 s + 0.8 s each; never closer to the player's car
-// than the chase view with Oddaljenost: Blizu nor lower than it (landscape; upright Srednje's, the old Blizu, since the upright chase view
-// came closer on 11. 11. 2026: with Blizu the flight comes down to it over its last 0.8 s), the chase view itself by the 5th light (6.4 s, the
-// drone of the lights 6.6 s), off at the start. Not in a time trial or from a flying start; the tests' own default (tdgp-nostartcam): off.
+// The camera before the start (Render.startCamGo, game.js startCamPick; the user, 13. 12. 2026): a click on the race and at once, with no
+// intro, three amber start lights (#h-lights.cd3, the gantry's lamps amber too), one out every 1.0 s, green at 3.0 s. The camera all the
+// while the chase view's own line behind the car, only farther and higher: at the first light about 3× the chase view's distance back and
+// height, then in, ever slower (ease-out), never nearer than the chase view, the chase view itself at green (no jump), off at the start.
+// Landscape and upright. Not in a time trial; from a flying start (an open road) without the lights, the field rolling; where the world films its own intro (the jets: Bathurst) the countdown
+// instead of it; the tests' own default (tdgp-nostartcam): off, the 1.3 s intro and five red lights as ever.
 // The stored Oddaljenost read back (game.js): never nearer than Blizu (Super blizu, on the preview of #650 for a day: Blizu) nor farther
 // than Daleč, never NaN.
 //   node tests/browser/startcam.test.mjs
@@ -14,97 +12,81 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('camera before the start');
 const srv = await serve();
 const browser = await launch();
-// one flight, stepped by hand from the race's start (restarted paused, Math.random seeded): the camera every 0.1 s, the phases, the lights
-const fly = (page, v) => page.evaluate((v) => {
+// the countdown, stepped by hand from the race's start (restarted paused): the camera every 0.1 s against the car, the lights, the phases
+const run = (page) => page.evaluate(() => {
   const g = window.__game, $ = (id) => document.getElementById(id);
-  g.startCamForce(v); g.onAction('restart'); g.pause(); g.sim(1 / 60, true);
-  const P = g.race.player, B = [P.x, P.y, P.z], o = { v: g.startCam.v, cls: $('h-lights').className, lim: g.startCam.lim, minD: 1e9, minH: 1e9, lights: [], end: null, off: null };
-  const cam = () => { Render.frame(1 / 60, 1, P, 'chase', {}); const c = Render.camera.position; return [c.x, c.y, c.z]; };
-  let t = 0, ph = g.phase, lit = 0;
-  for (let k = 0; k < 120 && g.phase !== 'racing'; k++) {
-    for (let n = 0; n < 12; n++) g.sim(1 / 120, true);   // (0.1 s: twelve of the game's steps, one per call)
-    t = g.startCam.t || t + 0.1;
-    const c = cam(), d = Math.hypot(c[0] - B[0], c[1] - B[1], c[2] - B[2]);
-    o.minD = Math.min(o.minD, d); o.minH = Math.min(o.minH, c[1] - B[1]);
-    if (g.phase !== ph) { o.lights.push(g.phase + '@' + t.toFixed(1)); ph = g.phase; }
-    const n = $('h-lights').querySelectorAll('i.on').length; if (n !== lit) { o.lights.push(n + '@' + t.toFixed(1)); lit = n; }
-    if (o.end == null && g.startCam.t >= 6.7 && g.phase === 'lights') {   // (past the 5th light: the camera as the chase view without the flight)
-      const a = cam(), q = Render.camera.quaternion.clone(), was = Render.startCam.v; Render.startCamStop(); const b = cam(), qb = Render.camera.quaternion.clone();
-      o.end = { gap: +Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]).toFixed(3), rot: +q.angleTo(qb).toFixed(4) }; Render.startCamGo(was); Render.startCam.t = 6.7;
-      o.chase = { d: +Math.hypot(b[0] - B[0], b[1] - B[1], b[2] - B[2]).toFixed(2), h: +(b[1] - B[1]).toFixed(2) };   // (the chase view itself: its distance from the car, its height over it)
-    }
+  g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true);
+  const P = g.race.player, B = [P.x, P.y, P.z], L = $('h-lights');
+  const o = { v: g.startCam.v, cls: L.className, shown: [...L.children].filter(i => getComputedStyle(i).display !== 'none').length, shot: $('hud').classList.contains('shot'), ev: [], s: [] };
+  const cam = () => { Render.frame(1 / 60, 1, P, 'chase', {}); const c = Render.camera.position; return { p: [c.x - B[0], c.y - B[1], c.z - B[2]], q: Render.camera.quaternion.clone() }; };
+  let t = 1 / 60, ph = g.phase, lit = L.querySelectorAll('i.on').length;
+  o.ev.push(ph + '@0.0', lit + '@0.0');
+  for (let k = 0; k < 60 && g.phase !== 'racing'; k++) {
+    for (let n = 0; n < 12; n++) g.sim(1 / 120, true);   // (0.1 s)
+    t += 0.1;
+    const c = cam(); o.s.push({ t, ph: g.phase, p: c.p, q: c.q });
+    if (g.phase !== ph) { o.ev.push(g.phase + '@' + t.toFixed(1)); ph = g.phase; }
+    const n = L.querySelectorAll('i.on').length; if (n !== lit) { o.ev.push(n + '@' + t.toFixed(1)); lit = n; }
   }
-  o.off = { phase: g.phase, v: g.startCam.v, rv: Render.startCam.v };
-  o.minD = +o.minD.toFixed(2); o.minH = +o.minH.toFixed(2); o.lim = { d: +o.lim.d.toFixed(2), h: +o.lim.h.toFixed(2) };
-  g.resume(); return o;
-}, v);
-// the lamps' and the panel's look (computed style), and the panel's width, for each style
-const looks = (page) => page.evaluate(() => {
-  const L = document.getElementById('h-lights'), was = L.className, out = {};
-  for (const c of ['', 'sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6']) {
-    L.className = 'show ' + c; const i = L.children[0], s = getComputedStyle(i), p = getComputedStyle(L);
-    out[c || 'base'] = { sig: [s.width, s.height, s.borderRadius, s.transform, s.backgroundImage, s.backgroundColor, s.borderTopWidth, p.borderRadius, p.backgroundImage, p.borderTopWidth].join('|'), w: L.getBoundingClientRect().width };
-  }
-  L.className = was; return out;
+  const C = cam(), hd = (p) => Math.hypot(p[0], p[2]), ch = hd(C.p), dir = [C.p[0] / ch, C.p[2] / ch];
+  const pre = o.s.filter(x => x.ph === 'lights'), last = pre[pre.length - 1], first = pre[0];
+  o.chase = { d: +ch.toFixed(2), h: +C.p[1].toFixed(2) };
+  o.first = { t: +first.t.toFixed(2), d: +(hd(first.p) / ch).toFixed(2), h: +(first.p[1] / C.p[1]).toFixed(2) };
+  o.behind = +Math.min(...pre.map(x => (x.p[0] * dir[0] + x.p[2] * dir[1]) / hd(x.p))).toFixed(4);   // (the start camera's line from the car against the chase view's: 1 the same)
+  o.nearer = +Math.min(...pre.map(x => hd(x.p) - ch)).toFixed(3); o.lower = +Math.min(...pre.map(x => x.p[1] - C.p[1])).toFixed(3);
+  o.closing = pre.every((x, k) => k === 0 || hd(x.p) <= hd(pre[k - 1].p) + 0.01);
+  const st = pre.map((x, k) => k ? hd(pre[k - 1].p) - hd(x.p) : 0);   // (how far each 0.1 s brings it in: ever less)
+  o.slowing = st.every((d, k) => k < 2 || d <= st[k - 1] + 0.02);
+  o.end = { t: +last.t.toFixed(2), gap: +Math.hypot(last.p[0] - C.p[0], last.p[1] - C.p[1], last.p[2] - C.p[2]).toFixed(3), rot: +last.q.angleTo(C.q).toFixed(4) };
+  o.off = { phase: g.phase, v: g.startCam.v, rv: Render.startCam.v, cls: L.className };
+  delete o.s; g.resume(); return o;
 });
+const LIGHTS = /^lights@0\.0 3@0\.0 2@1\.[01] 1@2\.[01] racing@3\.[01] 0@3\.[01]$/;
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=spa', { quality: 'normal', shadows: 0, camera: 'chase', zoom: 1.1 }, { width: 640, height: 360 }, { seed: 7, startCam: true });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done && window.__game.race, null, { timeout: 300000 });
-  // every flight on Spa (pits, no jets of its own), landscape
-  for (const v of [1, 2, 3, 4, 5, 6]) {
-    const r = await fly(page, v), lt = r.lights.join(' '), end = v === 2 ? 6.6 : 6.4;
-    T.check(`Spa, flight ${v}: picked, its own start lights (sc${v})`, r.v === v && r.cls.split(' ').includes('sc' + v), JSON.stringify({ v: r.v, cls: r.cls }));
-    T.check(`Spa, flight ${v}: the intro 3 s, then the lights one every 0.8 s`, /^lights@3\.[01] 1@3\.[01] 2@3\.[89] 3@4\.[67] 4@5\.[45] 5@6\.[23]/.test(lt), lt);
-    T.check(`Spa, flight ${v}: never closer than the Blizu chase view (${r.lim.d} m) nor lower (${r.lim.h} m)`, r.minD >= r.lim.d - 0.05 && r.minH >= r.lim.h - 0.05, `closest ${r.minD} m, lowest ${r.minH} m`);
-    T.check(`Spa, flight ${v}: the chase view itself by the 5th light (${end} s), off at the start`, r.end && r.end.gap < 0.05 && r.end.rot < 0.002 && r.off.phase === 'racing' && r.off.v === 0 && r.off.rv === 0, JSON.stringify({ end: r.end, off: r.off }));
+  for (const [tag, vp] of [['landscape', null], ['upright', { width: 360, height: 640 }]]) {
+    if (vp) { await page.setViewportSize(vp); await page.waitForTimeout(300); await page.evaluate(() => Render.resize()); }   // (paused: the game's own resize waits for a frame)
+    const r = await run(page), lt = r.ev.join(' ');
+    T.check(`Spa ${tag}: on, three amber lights at once (cd3, three of the five shown), no TV shot`, r.v === 1 && r.cls.split(' ').includes('cd3') && r.shown === 3 && !r.shot, JSON.stringify({ v: r.v, cls: r.cls, shown: r.shown, shot: r.shot }));
+    T.check(`Spa ${tag}: no intro, one light out every 1.0 s, green at 3.0 s`, LIGHTS.test(lt), lt);
+    T.check(`Spa ${tag}: at the first light far and high behind the car (about 3× the chase view's ${r.chase.d} m back, ${r.chase.h} m up)`, r.first.d > 2.5 && r.first.h > 2, JSON.stringify(r.first));
+    T.check(`Spa ${tag}: all the while on the chase view's line behind the car, never nearer nor lower than it`, r.behind > 0.995 && r.nearer > -0.05 && r.lower > -0.05, JSON.stringify({ behind: r.behind, nearer: r.nearer, lower: r.lower }));
+    T.check(`Spa ${tag}: closing in, ever slower`, r.closing && r.slowing, JSON.stringify({ closing: r.closing, slowing: r.slowing }));
+    T.check(`Spa ${tag}: the chase view itself at green (no jump), off at the start`, r.end.gap < 0.05 && r.end.rot < 0.002 && r.off.phase === 'racing' && r.off.v === 0 && r.off.rv === 0 && r.off.cls.split(' ').includes('go'), JSON.stringify({ end: r.end, off: r.off }));
   }
-  // upright: the limit of the upright chase view (higher, farther), the old Blizu's: Srednje's since the upright chase view came closer (the
-  // user, 11. 11. 2026; the flights as they were); with Blizu, closer, the flight as at Srednje, over its last 0.8 s down to the chase view
-  await page.setViewportSize({ width: 360, height: 640 }); await page.waitForTimeout(300); await page.evaluate(() => Render.resize());   // (paused: the game's own resize waits for a frame)
-  for (const [v, z] of [[2, 1.4], [6, 1.4], [2, 1.1], [6, 1.1]]) {
-    await page.evaluate((z) => { __game.S.zoom = z; Render.cam.userZoom = z; }, z);
-    const r = await fly(page, v), mid = z === 1.4;
-    T.check(mid ? `Spa upright, flight ${v}, Srednje: never closer nor lower than the upright chase view (the old Blizu's), the chase view by the 5th light`
-      : `Spa upright, flight ${v}, Blizu: never closer nor lower than its chase view (closer than Srednje's), down to it by the 5th light`,
-      r.lim.d > 35 && r.chase && (mid ? Math.abs(r.chase.d - r.lim.d) < 0.3 && r.minD >= r.lim.d - 0.05 && r.minH >= r.lim.h - 0.05 : r.chase.d < r.lim.d - 3 && r.minD >= r.chase.d - 0.05 && r.minH >= r.chase.h - 0.05) && r.end && r.end.gap < 0.05,
-      JSON.stringify({ lim: r.lim, chase: r.chase, minD: r.minD, minH: r.minH, end: r.end }));
-  }
-  await page.evaluate(() => { __game.S.zoom = 1.1; Render.cam.userZoom = 1.1; });
-  // the six start lights: each its own look, none like the usual ones, none wider than them (landscape and upright)
-  const up = await looks(page); await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(300); const side = await looks(page);
-  const sigs = Object.values(side).map(o => o.sig), wide = [side, up].flatMap(L => Object.entries(L).filter(([k, o]) => o.w > L.base.w + 0.5).map(([k, o]) => k + ' ' + o.w.toFixed(1) + ' > ' + L.base.w.toFixed(1)));
-  T.check('the six start lights: each its own look, none like the usual ones', new Set(sigs).size === 7, JSON.stringify(Object.fromEntries(Object.entries(side).map(([k, o]) => [k, o.sig]))));
-  T.check('the six start lights: none wider than the usual ones (landscape and upright)', wide.length === 0, wide.join(', '));
-  // at random: never the same twice in a row; Spa: the one out of the pits among them, no jets
-  // (n draws, then on until every one of `want` has come up, at most 150: a fixed 24 drew all six flights only 97 % of the time, and the
-  // jets one more among seven only 99 % of the time, so about 1 run in 25 failed on chance alone; the 150 are missed about once in 10^12)
-  const picks = async (n, want = []) => page.evaluate(async ([n, want]) => { const g = window.__game, out = []; g.startCamForce(0); for (let k = 0; k < 150 && (k < n || !want.every(v => out.includes(v))); k++) { g.onAction('restart'); g.pause(); out.push(g.startCam.v); } g.resume(); return out; }, [n, want]);
-  let p = await picks(24, [1, 2, 3, 4, 5, 6]);
-  T.check('Spa: at random, never the same twice in a row, all six of them', p.every((v, k) => k === 0 || v !== p[k - 1]) && [1, 2, 3, 4, 5, 6].every(v => p.includes(v)) && !p.includes(0), p.join(''));
-  // a track without pits (Suzuka): never the one out of the pits, not even asked for
-  await startTrack(page, 'suzuka', null);
-  p = await picks(18);
-  const s6 = await page.evaluate(() => { const g = window.__game; g.startCamForce(6); g.onAction('restart'); g.pause(); const v = g.startCam.v; g.startCamForce(0); g.resume(); return v; });
-  T.check('Suzuka (no pits): never the one out of the pits', !p.includes(6) && !p.includes(0) && s6 !== 6 && s6 > 0 && p.every((v, k) => k === 0 || v !== p[k - 1]), p.join('') + ' asked for 6: ' + s6);
-  // Bathurst (its own jets): the jets one more of them (0: no flight, the jets' shot and the usual lights; air.go stays set between restarts
-  // with no frame between them, so only the shot and the lights say a flight was not the jets)
+  await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(300); await page.evaluate(() => Render.resize());
+  // a restart (Ponovi): the countdown again
+  const lamp = await page.evaluate(() => { const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); const v = g.startCam.v, cls = document.getElementById('h-lights').className; g.resume(); return { v, cls }; });
+  T.check('a restart: the countdown again', lamp.v === 1 && lamp.cls.includes('cd3'), JSON.stringify(lamp));
+  // Bathurst (its own jets): the countdown instead of the jets' intro
   await startTrack(page, 'bathurst', null);
-  const j = await page.evaluate(() => { const g = window.__game, out = []; g.startCamForce(0); for (let k = 0; k < 150 && (k < 24 || !out.some(o => o.v === 0)); k++) { g.onAction('restart'); g.pause(); out.push({ v: g.startCam.v, jets: !!(Render.world.air && Render.world.air.go), cls: document.getElementById('h-lights').className, shot: document.getElementById('hud').classList.contains('shot') }); } g.resume(); return out; });
-  T.check('Bathurst (its own jets): the jets one more of them, with their shot and the usual lights', j.some(o => o.v === 0) && j.filter(o => o.v === 0).every(o => o.jets && o.shot && !/sc\d/.test(o.cls)) && j.filter(o => o.v > 0).every(o => !o.shot && o.cls.includes('sc' + o.v)) && j.every((o, k) => k === 0 || o.v !== j[k - 1].v),
-    j.map(o => o.v).join(''));
-  // no flight in a time trial or from a flying start
-  for (const [id, mode] of [['vrsic', 'tt'], ['vrsic', 'race']]) {
-    await startTrack(page, id, mode);
-    const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, fly: g.race.opts.flying || 0, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
-    T.check(`${id} (${mode}): no flight before the start`, r.v === 0 && !/sc\d/.test(r.cls), JSON.stringify(r));
-  }
+  const j = await page.evaluate(() => { const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true); const o = { v: g.startCam.v, phase: g.phase, cls: document.getElementById('h-lights').className, shot: document.getElementById('hud').classList.contains('shot') }; g.resume(); return o; });
+  T.check('Bathurst (its own jets): the countdown instead of the jets\' intro', j.v === 1 && j.phase === 'lights' && !j.shot && j.cls.includes('cd3'), JSON.stringify(j));
+  // no countdown camera in a time trial
+  await startTrack(page, 'vrsic', 'tt');
+  { const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
+    T.check('vrsic (tt): no camera before the start, the usual lights', r.v === 0 && !/cd3/.test(r.cls), JSON.stringify(r)); }
+  // a flying start (an open road: Ghoufi, the game's default track; the user, 13. 12. 2026, on the preview: »kamera je ves cas isto oddaljena«):
+  // no lights, the race under way at once, the camera far and high closing in, ever slower, the chase view itself after 3 s, then off
+  await startTrack(page, 'ghoufi', 'race');
+  { const r = await page.evaluate(() => {
+      const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true);
+      const P = g.race.player, o = { fly: g.race.opts.flying || 0, ph: g.phase, v: g.startCam.v, cls: document.getElementById('h-lights').className, d: [] };
+      const hd = () => { Render.frame(1 / 60, 1, P, 'chase', {}); const c = Render.camera.position; return Math.hypot(c.x - P.x, c.z - P.z); };
+      for (let k = 0; k < 34; k++) { o.d.push(+hd().toFixed(2)); for (let n = 0; n < 12; n++) g.sim(1 / 120, true); }
+      o.end = { v: g.startCam.v, rv: Render.startCam.v }; g.resume(); return o; });
+    const d = r.d, st = d.map((x, k) => k ? d[k - 1] - x : 0), chase = d[d.length - 1];
+    T.check('Ghoufi (a flying start): the camera on, no lights (no cd3), the race under way', r.fly > 0 && r.ph === 'racing' && r.v === 1 && !/cd3/.test(r.cls), JSON.stringify({ fly: r.fly, ph: r.ph, v: r.v, cls: r.cls }));
+    T.check('Ghoufi: far at first (over 2.5× the chase view\'s distance), closing in ever slower, the chase view after 3 s, then off',
+      d[0] > 2.5 * chase && st.every((x, k) => k < 2 || x <= st[k - 1] + 0.05) && Math.abs(d[30] - chase) < 1 && r.end.v === 0 && r.end.rv === 0, JSON.stringify({ d: d.filter((_, k) => k % 3 === 0), end: r.end })); }
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 5).join(' | '));
   await page.context().close();
-  // the tests' own default (tdgp-nostartcam): no flight, the 1.3 s intro as ever
+  // the tests' own default (tdgp-nostartcam): no camera before the start, the 1.3 s intro and the five lights as ever
   { const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=spa', { quality: 'normal', shadows: 0, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 });
     await page.waitForFunction(() => window.__game.quick && window.__game.quick.done && window.__game.race, null, { timeout: 300000 });
-    const r = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const v = g.startCam.v; let n = 0; while (g.phase === 'intro' && n < 600) { g.sim(1 / 120, true); n++; } g.resume(); return { v, t: +(n / 120).toFixed(2) }; });
-    T.check('the tests\' default: no flight, the lights after the usual 1.3 s', r.v === 0 && r.t >= 1.3 && r.t <= 1.4, JSON.stringify(r));
+    const r = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const v = g.startCam.v, cls = document.getElementById('h-lights').className; let n = 0; while (g.phase === 'intro' && n < 600) { g.sim(1 / 120, true); n++; } g.resume(); return { v, cls, t: +(n / 120).toFixed(2) }; });
+    T.check('the tests\' default: no camera before the start, the lights after the usual 1.3 s', r.v === 0 && !/cd3/.test(r.cls) && r.t >= 1.3 && r.t <= 1.4, JSON.stringify(r));
     T.check('no errors on the page (default)', errors.length === 0, errors.slice(0, 5).join(' | '));
     await page.context().close(); }
   // the stored Oddaljenost read back (game.js): Super blizu (0.8, on the preview of #650 for a day and gone again: the user, 11. 11. 2026,

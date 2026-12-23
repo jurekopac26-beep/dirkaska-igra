@@ -213,22 +213,11 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #h-lights i { width: var(--lz); height: var(--lz); border-radius: 50%; background: #3a0b0b; box-shadow: inset 0 -3px 0 rgba(0,0,0,.4); }
 #h-lights i.on { background: #ff2a1c; box-shadow: 0 0 14px #ff3a20, inset 0 -3px 0 rgba(0,0,0,.25); }
 #h-lights.go i { background: #29e05a; box-shadow: 0 0 14px #2cff66; }
-/* the camera before the start (game.js startCamPick, Render.startCamGo): each of its six flights has its own start lights, so a tester knows
-   which one played; never wider than the usual five (hudCol stops the column above them): 1 square lamps, 2 a double row (two lamps in each
-   of five housings), 3 amber lamps in white rings on a pill, 4 tall narrow bars, 5 diamonds, 6 the pits' yellow and black stripes round them */
-#h-lights.sc1 { border-radius: 3px; background: #050608; }
-#h-lights.sc1 i { border-radius: 3px; }
-#h-lights.sc2 i { height: calc(var(--lz) * 1.9); border-radius: calc(var(--lz) / 2); background: radial-gradient(circle at 50% 26%, #3a0b0b 0 34%, transparent 36%), radial-gradient(circle at 50% 74%, #3a0b0b 0 34%, transparent 36%), #15171b; box-shadow: none; }
-#h-lights.sc2 i.on { background: radial-gradient(circle at 50% 26%, #ff2a1c 0 34%, transparent 36%), radial-gradient(circle at 50% 74%, #ff2a1c 0 34%, transparent 36%), #15171b; box-shadow: 0 0 12px rgba(255, 58, 32, .7); }
-#h-lights.sc2.go i { background: radial-gradient(circle at 50% 26%, #29e05a 0 34%, transparent 36%), radial-gradient(circle at 50% 74%, #29e05a 0 34%, transparent 36%), #15171b; box-shadow: 0 0 12px rgba(44, 255, 102, .7); }
-#h-lights.sc3 { border-radius: 999px; background: rgba(40, 44, 54, .86); }
-#h-lights.sc3 i { box-sizing: border-box; border: 3px solid rgba(255, 255, 255, .75); background: #3a2500; }
-#h-lights.sc3 i.on { background: #ffa51a; box-shadow: 0 0 14px #ffb020; }
-#h-lights.sc3.go i { background: #29e05a; }
-#h-lights.sc4 { gap: 10px; padding-left: 16px; padding-right: 16px; }
-#h-lights.sc4 i { width: calc(var(--lz) * .42); height: calc(var(--lz) * 1.5); border-radius: 3px; }
-#h-lights.sc5 i { transform: rotate(45deg) scale(.74); border-radius: 3px; }
-#h-lights.sc6 { padding: 3px 5px; border: 4px solid transparent; background: linear-gradient(#0b0d11, #0b0d11) padding-box, repeating-linear-gradient(45deg, #ffcc00 0 8px, #111 8px 16px) border-box; }
+/* the camera before the start (game.js startCamPick, Render.startCamGo): three amber lights, on at once, one out at each step, then green */
+#h-lights.cd3 i:nth-child(n+4) { display: none; }
+#h-lights.cd3 i { background: #3a2500; }
+#h-lights.cd3 i.on { background: #ffa51a; box-shadow: 0 0 14px #ffb020, inset 0 -3px 0 rgba(0,0,0,.25); }
+#h-lights.cd3.go i { background: #29e05a; box-shadow: 0 0 14px #2cff66; }
 /* the flying start's countdown (game.js flyHUD): three amber lights in the middle, one goes out each second, the words under them */
 #h-fly { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
 #h-fly.show { opacity: 1; visibility: visible; }
@@ -392,6 +381,12 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #h-react.ok { --rx-c: var(--lcd); }
 #h-react.bad { --rx-c: #ff5a47; }
 #h-react.held span { color: #ff5a47; }
+/* the start's reaction in big figures over the player's car (game.js rxBig: placed, faded): green when quick, red when slow */
+#h-rx { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -100%); font: 400 italic clamp(36px, 14vh, 76px)/1 var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--rx-c, var(--chalk)); text-shadow: 0 2px 3px #000, 0 0 10px rgba(0, 0, 0, .7); pointer-events: none; visibility: hidden; opacity: 0; }
+#h-rx.show { visibility: visible; animation: rxIn .25s ease-out; }
+#h-rx.fast { --rx-c: var(--meter); }
+#h-rx.slow { --rx-c: #ff5a47; }
+@keyframes rxIn { from { transform: translate(-50%, -100%) scale(1.5); } to { transform: translate(-50%, -100%) scale(1); } }
 @media (orientation: portrait) {
   #h-react span { font-size: clamp(9px, 2.8vw, 12px); }
   #h-react b { font-size: clamp(18px, 6.4vw, 28px); }
@@ -493,6 +488,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .stats .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--meter), var(--lcd)); border-radius: 4px; }
 .row { display: flex; align-items: center; gap: 10px; margin: 7px 0; flex-wrap: wrap; }
 .rlbl { font: 600 clamp(12px, 3.3vh, 14px)/1.1 var(--f-ui); color: var(--chalk); min-width: 9.5em; }
+/* a row's short explanation under its name (Samodejno zaviranje: odločitev 29. 11., kartica zaviranje-679-vrstica, možnost 2) */
+.rlbl .rsub { display: block; margin-top: 3px; max-width: 12.5em; font: 500 clamp(10px, 2.8vh, 12px)/1.25 var(--f-ui); color: var(--muted); }
 .seg { display: inline-flex; border-radius: 9px; overflow: hidden; border: 2px solid rgba(255,255,255,.22); }
 .seg button { min-height: 36px; padding: 6px 12px; border: 0; background: transparent; font: 700 italic clamp(12px, 3.4vh, 14px)/1 var(--f-ui); color: var(--muted); cursor: pointer; }
 .seg button + button { border-left: 2px solid rgba(255,255,255,.14); }
@@ -517,6 +514,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .set-cat .set-body { padding: 0 12px 6px; }
 .set-note { margin: 2px 0 6px; font: 500 12px/1.35 var(--f-ui); color: var(--muted); }
 .set-list .row.nbx { opacity: .45; }   /* (a row the chosen version of Trki med avti leaves out: Preizkus' knock rows with Stara, Razbijanje: odboji in vrtenje ob trku with the others) */
+.set-list .row.tfx { opacity: .45; }   /* (Trk s prometom with a version other than Realistično: the row is Realistično's own) */
 .set-sub { margin: 12px 0 2px; font: 700 12px/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 input[type=range] { width: 160px; accent-color: var(--curb); }
 .val { font: 700 italic 13px/1 var(--f-ui); color: var(--lcd); min-width: 3em; }
@@ -560,6 +558,8 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
 #res-table .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.4); }
 #toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 30; width: max-content; max-width: 80vw; padding: 10px 16px; border-radius: 10px; background: rgba(14,18,25,.92); border: 1px solid var(--panel-edge); font: 600 14px/1.35 var(--f-ui); text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
 #toast.show { opacity: 1; }
+#toast.tap.show { pointer-events: auto; cursor: pointer; }   /* (game.js sndNote: a tap turns the sound on) */
+#toast.col.tap { border-left-color: var(--lcd); background: rgba(10, 14, 20, .82); }
 @media (orientation: landscape) { #toast { max-width: min(80vw, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); } }   /* (on its side: between the steering arrows and the pedals, as #h-radio) */
 /* in a race: the last in the column under the map (game.js hudCol), its width; gone at once; no room yet: it waits */
 #toast.col { background: rgba(10, 14, 20, .45); border-left: 4px solid #3aa0ff; left: auto; right: var(--map-r); bottom: auto; top: calc(var(--map-t) + var(--map-h) + 4px); transform: none; width: var(--map-w); max-width: none; padding: 5px 6px 6px 4px; border-radius: 8px; font-size: 11.5px; line-height: 1.3; overflow-wrap: break-word; text-align: left; transition: none; }
@@ -573,7 +573,7 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
 .ld-bar i { display: none; }
 @keyframes ld { from { background-position: 0 0; } to { background-position: 24px 0; } }
 #ld-msg { margin: 0; font: 600 14px/1.3 var(--f-ui); color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .ld-bar { animation: none; } #h-msg, #h-note, .tb { transition: none; } #h-pit.on, #h-react.show, #h-msg.show, #h-ttsp.show, #h-teamradio.on, #toast.col.show { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-bar { animation: none; } #h-msg, #h-note, .tb { transition: none; } #h-pit.on, #h-react.show, #h-rx.show, #h-msg.show, #h-ttsp.show, #h-teamradio.on, #toast.col.show { animation: none; } }
 @media (max-height: 360px) { .panel { padding: 12px 16px 12px 22px; } .btns { gap: 6px; margin-top: 8px; } .btn { min-height: 38px; padding: 8px 16px; } .row { margin: 4px 0; } }
 
 /* ================= PORTRAIT (chase camera) ================= */
@@ -970,10 +970,31 @@ select.txt:disabled { opacity: .75; }
 .ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 5px; }
 .ach { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .04); opacity: .6; }
 .ach.got { opacity: 1; background: rgba(255, 198, 41, .14); box-shadow: inset 0 0 0 1px rgba(255, 198, 41, .45); }
-.ach i { font-style: normal; font-size: 20px; filter: grayscale(1); }
-.ach.got i { filter: none; }
+.ach > i { font-style: normal; font-size: 20px; filter: grayscale(1); }
+.ach.got > i { filter: none; }
 .ach b { display: block; font: 700 clamp(12px, 3.2vh, 14px)/1.2 var(--f-ui); }
 .ach span { display: block; font: 500 clamp(10px, 2.7vh, 12px)/1.25 var(--f-ui); opacity: .8; }
+/* Dosežki (profil igralca b3, a2): the km of the last 8 weeks (this week gold), the wins and the favourite track; an achievement's progress bar */
+.st-card { margin: 4px 0 6px; padding: 8px 10px 6px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.st-card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 clamp(11px, 2.9vh, 13px)/1.2 var(--f-ui); }
+.st-card-h span { opacity: .8; }
+.st-card-h b { font: 700 italic clamp(15px, 4.2vh, 20px)/1.1 var(--f-ui); color: var(--meter); font-variant-numeric: tabular-nums; }
+.st-wk { display: flex; align-items: flex-end; gap: 5px; height: clamp(64px, 16vh, 110px); margin-top: 6px; }
+.st-wk-c { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
+.st-wk-c i { display: block; min-height: 2px; border-radius: 3px 3px 0 0; background: #4fc3f7; }
+.st-wk-c.now i { background: #ffc629; }
+.st-wk-c span { font: 600 9px/1 var(--f-ui); text-align: center; opacity: .6; white-space: nowrap; overflow: hidden; }
+.st-wk-c.now span { opacity: 1; color: #ffc629; }
+.st-wk-n { margin-top: 3px; font: 500 10px/1.2 var(--f-ui); opacity: .55; }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.st-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 7px 9px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.st-tile span { font: 600 clamp(10px, 2.7vh, 12px)/1.2 var(--f-ui); opacity: .75; }
+.st-tile b { font: 700 italic clamp(18px, 5vh, 26px)/1.05 var(--f-ui); color: var(--meter); font-variant-numeric: tabular-nums; }
+.st-tile b.st-fav { font-size: clamp(14px, 3.8vh, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-tile em { font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); font-style: normal; opacity: .7; }
+.ach > div { flex: 1 1 auto; min-width: 0; }
+.ach-bar { height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.ach-bar i { display: block; height: 100%; border-radius: 2px; background: #4fc3f7; filter: none; font-size: 0; }
 /* the ghosts on the leaderboard: the player's to share (a link or a file), a friend's shared one */
 .gh-box { margin-top: 10px; }
 .gh-box .desc { margin: 4px 0; }
@@ -981,6 +1002,11 @@ select.txt:disabled { opacity: .75; }
 .lp-box { margin-top: 10px; }
 .lp-box .desc { margin: 4px 0; }
 .ltab.lp td.nm { max-width: 9em; }
+/* Svetovna lestvica: the World's rows with Duh, Skrij and Prijavi (compact; upright without Avto and Zaostanek, so 360 px is enough) */
+.ltab.sv td:last-child { text-align: right; }
+.ltab.sv td:last-child .btn.mini { padding: 4px 7px; min-height: 30px; margin-left: 3px; }
+@media (orientation: portrait) { .ltab.sv th:nth-child(3), .ltab.sv td:nth-child(3), .ltab.sv th:nth-child(5), .ltab.sv td:nth-child(5) { display: none; } }
+@media (orientation: portrait) { .ltab.sv th, .ltab.sv td { padding-left: 3px; padding-right: 3px; } .ltab.sv td:last-child .btn.mini { padding: 3px 4px; margin-left: 1px; font-size: 11px; } .ltab.sv td.nm { max-width: min(6.5em, 19vw); } }   /* (room for wider fonts: the table within 360 px on any machine) */
 .res-lpt { margin: 6px 0 0; font: 600 clamp(11px, 3vh, 14px)/1.3 var(--f-ui); color: var(--lcd); }
 .lp-nick { margin: 10px 0 4px; }
 .lp-nick .txt { width: 100%; box-sizing: border-box; }
@@ -1243,7 +1269,7 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .res-save .rs-b { flex: none; display: flex; gap: 8px; margin-left: auto; }
 .res-save .btn { flex: none; min-height: 36px; }
 /* Prvič na cesti (the first start, js/game.js prviShow): the three ways to drive as big cards side by side (one under another on a narrow
-   phone), the chosen one lit */
+   phone), the chosen one lit; the language switch beside the title (.prvi-top: under it on a narrow phone) */
 .prvi-panel { width: min(560px, 92vw); }
 .prvi-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
 .prvi-c { display: flex; flex-direction: column; gap: 4px; padding: 12px 10px; text-align: left; border-radius: 12px; border: 2px solid var(--panel-edge); background: rgba(255,255,255,.05); color: inherit; font: inherit; cursor: pointer; }
@@ -1251,10 +1277,31 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .prvi-c span { font: 500 clamp(11px, 3vh, 13px)/1.3 var(--f-ui); opacity: .85; }
 .prvi-c.sel { border-color: var(--lcd); background: rgba(255,198,41,.12); }
 .prvi-panel .btns.horiz { flex-wrap: wrap; row-gap: 8px; }
+.prvi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
+.prvi-top h2 { margin: 0; }
 @media (max-width: 520px) { .prvi-ctl { grid-template-columns: 1fr; } .prvi-c { flex-direction: row; align-items: baseline; gap: 10px; } .prvi-c b { flex: none; min-width: 4.2em; } }
+/* pictograms on every choice of the first start (choice of the user 28. 11.: understood without the language); variant B, big icons above the text on the cards */
+.prvi-panel .ico { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.prvi-panel .btn .ico { margin-right: 6px; }
+.prvi-lang .ico { align-self: center; margin: 0 6px 0 2px; opacity: .9; }
+.prvi-c { align-items: center; text-align: center; }
+.prvi-c .ico { width: 56px; height: 56px; margin-bottom: 4px; color: var(--lcd); }
+@media (max-width: 520px) { .prvi-c { text-align: left; } .prvi-c .ico { width: 34px; height: 34px; align-self: center; margin: 0; } }
 .res-prvi { border-color: rgba(255,198,41,.45); background: rgba(255,198,41,.08); }
 /* Nastavitve: Samodejne kopije napredka, a copy a row (when, why, the races, the money) with its Obnovi */
 .kop-row .rlbl { flex: 1 1 200px; min-width: 0; }
+/* Nastavitve: Najboljše vožnje, a run a row (its place, time, car, date); a track's Deli 10 najboljših under its runs */
+.nv-row .rlbl { flex: 1 1 200px; min-width: 0; }
+.nv-proga { border-top: 1px solid rgba(255,255,255,.10); }
+.nv-proga > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; cursor: pointer; list-style: none; }
+.nv-proga > summary::-webkit-details-marker { display: none; }
+.nv-proga > summary::before { content: '\25B8'; display: inline-block; width: 1em; transition: transform .15s; color: var(--sky); }
+.nv-proga[open] > summary::before { transform: rotate(90deg); }
+.nv-proga > summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+/* Nastavitve, Shranjena igra (profil igralca c2): a row's line below its name (the last file; zamenja trenutni napredek), the copies' number */
+.prof-row .rlbl { flex: 1 1 200px; min-width: 0; }
+.prof-row .rlbl small, #set-kopije summary small { display: block; margin-top: 3px; font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); color: var(--muted); }
+#set-kopije summary small { display: inline; margin: 0 0 0 6px; }
 /* Pikes Peak: the course flyover before the start (TV captions at the famous places; the touch controls out of the picture while it runs) */
 #pk-fly { display: none; position: absolute; left: calc(14px + var(--sl)); top: calc(14px + var(--st)); max-width: calc(100% - 90px); padding: 8px 14px 9px; border-left: 4px solid var(--lcd); border-radius: 0 8px 8px 0; background: linear-gradient(90deg, rgba(10, 14, 22, .82), rgba(10, 14, 22, .55)); color: var(--chalk); pointer-events: none; opacity: 0; }
 #pk-fly.show { display: block; }

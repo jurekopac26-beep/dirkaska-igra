@@ -1,6 +1,6 @@
 {
   "id": "savusavu",
-  "about": "Savusavu, Fidži (id savusavu): the western end of the Hibiscus Highway on Vanua Levu, from the plateau by the airfield north over the low ridge and down to the edge of Savusavu town, one run (docs/proge/savusavu.md)",
+  "about": "Savusavu, Fidži (id savusavu): the western end of the Hibiscus Highway on Vanua Levu, from the plateau by the airfield north over the low ridge and down into Savusavu town and along its main road to the shore of the bay, one run (docs/proge/savusavu.md)",
   "box": [-16.815, 179.322, -16.765, 179.356],
   "closed": false,
   "dist": {"grid": 400},
@@ -13,7 +13,11 @@
     [-16.7857217, 179.3351769, "Hibiscus Highway", ""],
     [-16.7837551, 179.3359455, "Hibiscus Highway", ""],
     [-16.7811623, 179.3364845, "Hibiscus Highway", ""],
-    [-16.7800500, 179.3380000, "Hibiscus Highway", "finish: before the junction with Main Street at the edge of the town"]
+    [-16.7800500, 179.3380000, "Hibiscus Highway", "the old finish (to 5. 12. 2026): before the junction with Main Street"],
+    [-16.7787487, 179.3383195, "Savusavu to Labasa Highway", "onto the main road through the town"],
+    [-16.7779942, 179.3402455, "Savusavu to Labasa Highway", ""],
+    [-16.7772595, 179.3425227, "Savusavu to Labasa Highway", ""],
+    [-16.7763967, 179.3441770, "Savusavu to Labasa Highway", "finish: where the road comes down to the shore of the bay (OSM: the coast within 60 m)"]
   ],
   "prefer": ["Hibiscus Highway"],
   "geoRoads": ["Hibiscus Highway", "Main Street", "Cross Island Road", "Savusavu to Labasa Highway", "Leisiaceva Road", "Nukubalavu Road"],

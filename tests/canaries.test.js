@@ -1,6 +1,6 @@
 // Canaries: an open road on the west coast of Saint Lucia with four ways to drive it on one card, as Kanaba (def.modes: the race, the time trial,
 // the duel in the traffic and the run from the police). The road: the real line of the coast road north from the village of Canaries at full
-// scale and just under 5 km: from ~44 m above the bay past the hamlet of Anse La Verdue up the forested ridge (~177 m), down into the valley
+// scale and just under 5 km: from ~44 m above the bay up the forested ridge (~177 m) and through the hamlet of Anse La Verdue on it, down into the valley
 // (~82 m) and up a hairpin (a left, ~170 degrees) to ~178 m at the line, the road's highest point. They drive on the left (def.leftHand). The drop beside the road has a
 // guardrail and the track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and
 // the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code (the tropical forest most of
@@ -29,7 +29,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 check('track: no drop to fall into (falling over the edge is Killar\'s alone: the guardrail and the wall stop every car)', !def.dropAt && !T.def.dropAt);
 
 // 2. the named places: the ridge the highest point before the valley, its sign's altitude the road's own; the hairpin a real left of ~170 degrees;
-// the HUD knows the hamlet, the ridge, the valley and the hairpin, in order along the road
+// the HUD knows the houses above the bay, the ridge, the viewpoint, the hamlet, the valley and the hairpin, in order along the road
 {
   const alt = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
   let top = -1e9, topD = 0; for (let d = 0; d < 3500; d += 5) { const h = alt(d); if (h > top) { top = h; topD = d; } }
@@ -40,7 +40,7 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   if (hp) { const a = T.idx(T.startS + hp.d - 40), b = T.idx(T.startS + hp.d + 40); for (let i = a; i < b; i++) turn += wrap(T.hd[i + 1] - T.hd[i]); }
   check('places: the hairpin is a left of 150 degrees and more', !!hp && turn < -2.6, `turn ${Math.round(turn * 57.3)} degrees`);
   const ns = T.names.map(q => q.n.split(' · ')[0]);
-  check('places: the HUD and the commentator know the hamlet, the ridge, the valley and the hairpin, in order', ns.join('|') === 'Anse La Verdue|Greben|Dolina|Serpentina' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
+  check('places: the HUD and the commentator know the village, the houses above the bay, the rainforest, the ridge, the viewpoint, the stream, the hamlet of Anse La Verdue (OSM place=hamlet), the valley and the hairpin, in order', ns.join('|') === 'Canaries|Nad zalivom|Deževni gozd|Greben|Razgledišče|Čez potok|Anse La Verdue|Dolina|Serpentina' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
     T.names.map(q => q.n).join(' | '));
   // up the ridge, down to the valley and up again, nowhere steeper than ~12.5 %
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));

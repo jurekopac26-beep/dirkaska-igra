@@ -38,8 +38,15 @@
   /* ---- the places of the landmarks (OpenStreetMap, game metres: x east, z south from the start line) ---- */
   const VIEW1 = [524, -407], SHRINE = [482, -426], VIEW2 = [322, -508];   // (the viewpoint above the town and the wayside shrine by it, the viewpoint over the coast lower down)
   const ROUND = [1043, -810], LIGHT = [1362, -1231];   // (the roundabout at the line, its fountain and statue; the lighthouse on the islet off the point)
-  const PALMS = [[1001, -797], [985, -790], [1060, -792], [1072, -805], [1018, -828], [1090, -836], [962, -772], [1110, -850]];   // (the town's palms round the line)
+  // the town's three palms and its single trees by the road (natural=tree, leaf_type of the palms; OSM, ODbL 1.0, read 21. 12. 2026): the
+  // invented palms that stood here are gone; the trees are laurels as the game's others (the map does not say which kind)
+  const PALMS = [[1035.1, -846.6], [1052.6, -841.9], [1054.0, -848.7]];
+  const TREES = [[479.9, -102.7], [475.0, -105.6], [467.4, -103.8], [462.9, -107.7], [459.1, -112.7], [457.0, -118.2], [456.0, -124.2], [455.0, -129.4],   // (by the roundabout above)
+    [650.9, -710.9], [654.5, -717.4], [659.9, -724.2], [664.2, -725.1], [669.7, -726.0], [646.7, -742.6], [656.0, -746.5], [652.7, -760.7],   // (by the square)
+    [1011.1, -770.2], [1019.8, -775.5], [965.1, -823.5], [980.5, -820.0], [994.9, -816.3],   // (before the finish)
+    [1108.0, -833.3], [1097.4, -836.4], [1087.0, -815.7], [1064.0, -854.6], [1062.0, -848.2], [1059.1, -840.6]];   // (past it, by the sea)
   const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
+  const mapped = [];   // (the mapped trees' places)
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it, before L.pre's changes)
   const SCRUB = 0.5;   // (the scrub's cells where the noise is below this: the pasture's grass)
 
@@ -55,7 +62,7 @@
   /* ---- before the terrain: the sea floor dug down under the water, the land cover's forest left to this file's own trees, the natural pools
      at the shore left to the sea, the shared builder's huts taken over (the white houses: L.extra), the landmarks' level plots and room ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
-    marks.length = 0; HOUSES = blds.splice(0, blds.length);
+    marks.length = 0; mapped.length = 0; HOUSES = blds.splice(0, blds.length);
     const seaY = -P.D.base;
     for (let k = 0; k < P.dem.length; k++) if (P.dem[k] < seaY + 1.2) P.dem[k] = seaY - 8;   // (the model's sea at 0 m: the floor ~8 m under the water)
     // (the land cover for the shared builder: the forest a class it plants nothing on (5: its lakes are def.lakes', not the cover's), this file's
@@ -73,6 +80,7 @@
     { const [x, z, hd, sd, i] = besideRoad(ROUND[0], ROUND[1], 5.0); if (i >= 0) { pad(x, z, i, 5); marks.push(['round', x, z, hd, sd, i]); } }
     marks.push(['light', LIGHT[0], LIGHT[1], 0, 1, -1]); exclPush(LIGHT[0], LIGHT[1], 7);
     for (const [x0, z0] of PALMS) { const [x, z, hd, sd, i] = besideRoad(x0, z0, 1.5); marks.push(['palm', x, z, hd, sd, i]); exclPush(x, z, 1.6); }
+    for (const [x0, z0] of TREES) { const [x, z] = besideRoad(x0, z0, 1.8); mapped.push([x, z]); exclPush(x, z, 2.2); }
   };
 
   /* ---- the plants and the lighthouse's islet in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit
@@ -123,16 +131,24 @@
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
     const st = { houses: 0, windows: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
+    // (a side road of the map's, drawn for the look (Realizem E, excluded(x, z) true but excluded(x, z, 1) not): a wall, plot or clump on it is
+    // left out after its random numbers are drawn, a wall or plot drawn into a builder thrown away, so the sequence after it stays as it was)
+    const off = new GB();
     const lcAt = (x, z) => { const L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : LC0[j * L.nx + i]; };
     const tp = new IChunks(palmGeo(), matV, 160);
     for (const [what, x, z, hd, sd, i] of marks) {
       const g = scen.get(x, z), y = G(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
       if (what === 'view') {   // a viewpoint: a paved terrace beside the road, a low whitewashed parapet with a basalt coping on its outer edge, two benches
-        const yy = T.hy[i] - 0.25;
+        const yy = T.hy[i] - 0.25, yt = yy + 0.08;   // (yt: the top of the paving)
+        // the paving (the user's decision of 21. 12. 2026: paved, as described, not grass): stone slabs from just past the road's barrier to the
+        // parapet, down into the ground where it falls away; for the look only, out of the cars' reach
+        for (let k = -3; k <= 3; k++) for (let q = 0; q < 2; q++) { const u = k * 1.6, v = q ? 2.4 : -1.6, px = x + c * u + nx * v, pz = z + s * u + nz * v, t = 0.97 + ((k + q) & 1) * 0.06;
+          const lo = Math.min(yy, G(px + nx * 2, pz + nz * 2), G(px - nx * 2, pz - nz * 2), G(px, pz)) - 0.35;
+          box(g, px, lo, pz, 1.6, yt - lo, 4, hd, stoneP, [0.5 * t, 0.485 * t, 0.455 * t]); }
         for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4;
           box(g, px, Math.min(yy, G(px, pz)) - 0.6, pz, 1.7, yy - Math.min(yy, G(px, pz)) + 1.5, 0.4, hd, white, basalt); }
         for (const u of [-2.6, 2.6]) { const bx = x + c * u + nx * 2.6, bz = z + s * u + nz * 2.6;
-          box(g, bx, yy, bz, 1.7, 0.45, 0.45, hd, [0.5, 0.36, 0.22]); box(g, bx + nx * 0.22, yy + 0.45, bz + nz * 0.22, 1.7, 0.45, 0.07, hd, [0.5, 0.36, 0.22]); }
+          box(g, bx, yt, bz, 1.7, 0.45, 0.45, hd, [0.5, 0.36, 0.22]); box(g, bx + nx * 0.22, yt + 0.45, bz + nz * 0.22, 1.7, 0.45, 0.07, hd, [0.5, 0.36, 0.22]); }
         st.views++;
       } else if (what === 'shrine') {   // a wayside shrine: a small whitewashed pillar with a niche under a little tiled roof
         box(g, x, y - 0.3, z, 0.8, 1.9, 0.6, hd, white);
@@ -200,9 +216,9 @@
             const ux = gx / gl, uz = gz / gl, t = (Math.round((yc - seaY) / lvl) * lvl + seaY - yc) / (gl / 2);   // (t: metres up the slope to the level)
             if (Math.abs(t) > C4 / 2) continue;
             const x = xc + ux * t, z = zc + uz * t, c = lcAt(x, z), n = vrNear(x, z);
-            if (!(c === 0 || c === 3 || (c === 2 && RW() < 0.6)) || n.i < 0 || n.dd < 3 || excluded(x, z) || RW() > 0.85) continue;
+            if (!(c === 0 || c === 3 || (c === 2 && RW() < 0.6)) || n.i < 0 || n.dd < 3 || excluded(x, z, 1) || RW() > 0.85) continue;
             const yUp = G(x + ux * 0.9, z + uz * 0.9), y0 = G(x - ux * 0.9, z - uz * 0.9) - 0.45, q = RW();
-            box(scen.get(x, z), x + ux * -0.3, y0, z + uz * -0.3, 4.7, Math.max(0.7, yUp + 0.12 - y0), 0.55, Math.atan2(-ux, uz), vary([0.34 + q * 0.06, 0.32 + q * 0.05, 0.29 + q * 0.04], RW, 0.04), [0.36, 0.43, 0.25], true); st.walls++;
+            box(excluded(x, z) ? off : scen.get(x, z), x + ux * -0.3, y0, z + uz * -0.3, 4.7, Math.max(0.7, yUp + 0.12 - y0), 0.55, Math.atan2(-ux, uz), vary([0.34 + q * 0.06, 0.32 + q * 0.05, 0.29 + q * 0.04], RW, 0.04), [0.36, 0.43, 0.25], true); st.walls++;
           }
         }
       }
@@ -216,11 +232,12 @@
         for (const side of [-1, 1]) {
           if (RV() > 0.42) continue;
           const bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 7 + RV() * 26, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = G(x, z);
-          const c = lcAt(x, z), n = vrNear(x, z); if (!(c === 0 || c === 2 || c === 3) || n.i < 0 || n.dd < 4 || excluded(x, z)) continue;
+          const c = lcAt(x, z), n = vrNear(x, z); if (!(c === 0 || c === 2 || c === 3) || n.i < 0 || n.dd < 4 || excluded(x, z, 1)) continue;
           if (y > seaY + 240 || caSlope(x, z) > 0.6) continue;
-          const Lp = 7 + RV() * 4, Wp = 4.5 + RV() * 2, hd = T.hd[i] + (RV() - 0.5) * 0.2, cc = Math.cos(hd), ss = Math.sin(hd), g = scen.get(x, z), hc = vary(heath, RV, 0.08);
-          let ok = true; for (const [u, v] of [[-Lp / 2, -Wp / 2], [Lp / 2, -Wp / 2], [Lp / 2, Wp / 2], [-Lp / 2, Wp / 2]]) { const qx = x + cc * u - ss * v, qz = z + ss * u + cc * v, m = vrNear(qx, qz); if ((m.i >= 0 && m.dd < 3) || excluded(qx, qz)) ok = false; }
+          const Lp = 7 + RV() * 4, Wp = 4.5 + RV() * 2, hd = T.hd[i] + (RV() - 0.5) * 0.2, cc = Math.cos(hd), ss = Math.sin(hd), g0 = scen.get(x, z), hc = vary(heath, RV, 0.08);
+          let ok = true, sc = excluded(x, z); for (const [u, v] of [[-Lp / 2, -Wp / 2], [Lp / 2, -Wp / 2], [Lp / 2, Wp / 2], [-Lp / 2, Wp / 2]]) { const qx = x + cc * u - ss * v, qz = z + ss * u + cc * v, m = vrNear(qx, qz); if ((m.i >= 0 && m.dd < 3) || excluded(qx, qz, 1)) ok = false; else if (excluded(qx, qz)) sc = true; }
           if (!ok) continue;
+          const g = sc ? off : g0;
           const at = (u, v) => [x + cc * u - ss * v, z + ss * u + cc * v];
           for (const v of [-Wp / 2, Wp / 2]) { const [qx, qz] = at(0, v); box(g, qx, G(qx, qz) - 0.3, qz, Lp, 1.75, 0.22, hd, hc, null, true); }
           for (const u of [-Lp / 2, Lp / 2]) { const [qx, qz] = at(u, 0); box(g, qx, G(qx, qz) - 0.3, qz, 0.22, 1.75, Wp, hd, hc, null, true); }
@@ -250,6 +267,9 @@
           if (st.eucalyptus + st.laurels >= maxT) break grid;
         }
       }
+      const RM = rng(LOOK.seed + 67);   // (the mapped trees, on their own numbers: the woods stay as they were)
+      for (const [x, z] of mapped) { const r1 = RM(), r2 = RM(), h = 5.5 + RM() * 2.5, y = G(x, z); if (y < seaY + 1) continue;
+        tl.add(x, y - 0.2, z, r1 * 40, h * (0.85 + r2 * 0.2), h, [0.9 + r1 * 0.2, 0.94 + r2 * 0.12, 0.9 + r1 * 0.1]); st.mapTrees = (st.mapTrees || 0) + 1; }
       te.addTo(root, true); tl.addTo(root, true);
     }
 
@@ -262,8 +282,9 @@
           if (RA() > 0.5 + 0.4 * Math.sin(s * 0.013 + side)) continue;
           const o = (side > 0 ? T.br[i] : T.bl[i]) + 0.9 + RA() * 2.2, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           const n = vrNear(x, z); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 12) continue;
-          if (excluded(x, z) || caSlope(x, z) > 1.1) continue;
+          if (excluded(x, z, 1) || caSlope(x, z) > 1.1) continue;
           const r = RA(), w = r < 0.18 ? [1.5, 1.5, 1.3] : [0.92 + r * 0.16, 0.95, 0.95 + r * 0.1];   // (one in six white)
+          if (excluded(x, z)) continue;
           ta.add(x, G(x, z) - 0.05, z, r * TAU, 0.9 + r * 0.5, 0.8 + r * 0.4, w); st.agapanthus++;
         }
       }

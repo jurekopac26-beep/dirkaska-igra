@@ -17,7 +17,7 @@
   const API = World.api, LK = API.PL_LOOK.medeu;
   if (!LK) return;
   const { box, cyl, caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   // the ways from the road: [OSM way, kind (0 street, 1 service road or drive, 2 footway, 3 path or track, 4 steps, 5 boardwalk or footbridge),
   // surface (0 asphalt, 1 paving or concrete, 3 gravel, 4 dirt, 5 wood, 6 metal), width (dm), x, z, ...], out to ~60 m from the road (the rest

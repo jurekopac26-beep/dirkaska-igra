@@ -130,7 +130,8 @@ window.Journey = (function () {
   function heights(url, lo) {
     const k = 'h:' + url; if (cache[k]) return cache[k];
     return (cache[k] = img(url).then(im => {
-      if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true });   // (read on the CPU: a GPU canvas's read waits for the WebGL queue, seconds on a slow device)
+      x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, im.width, im.height).data, n = im.width * im.height, h = new Float32Array(n);
       for (let i = 0; i < n; i++) h[i] = (lo + (d[i * 4] * 256 + d[i * 4 + 1]) / 10) / 1000;   // (km)
       return { w: im.width, h: im.height, a: h };
