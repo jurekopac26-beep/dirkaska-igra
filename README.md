@@ -1,6 +1,6 @@
 # Llogara, tretja faza: slike
 
-Slike k veji `dodelava/llogara-faza-3` (koda `4c89f0b`), samo pogled za avtom.
+Slike k veji `dodelava/llogara-faza-3` (koda `cad1e4a`), samo pogled za avtom.
 Levo druga faza (`d59232d`), na sredi tretja, desno razlika.
 
 ## Pari zdaj/potem (`pari/`)
@@ -17,9 +17,10 @@ Levo druga faza (`d59232d`), na sredi tretja, desno razlika.
 | `llogara-7490m.jpg` | lopa z modro streho ob cilju |
 | `llogara-75m.jpg`, `llogara-1200m.jpg`, `llogara-2270m.jpg`, `llogara-4470m.jpg`, `llogara-6400m.jpg` | ni novega predmeta v ospredju, za primerjavo |
 
-Cesta, ograje, višine in rob trka so enaki. Drobne rastline, talne zaplate, skale in posamezna drevesa
-so ob vsej progi razporejeni na novo (isti značaj), zato je razlika tudi tam, kjer ni novih predmetov
-(pri 1.200 m 8 %, pri 6.400 m 11 % slikovnih pik).
+Cesta, ograje, višine in rob trka so enaki. Rastline in skale so razporejene kot v drugi fazi; manjkajo samo
+tam, kjer stojijo nove stvari. Pri 75, 1.200, 2.270 in 6.400 m je razlika 0 % slikovnih pik.
+Od 2.630 m naprej so se prestavile živali in predmeti ob progi (skupna datoteka `js/world-zivali.js`), z njimi
+pa jase, ki jih ta naredi med drevesi; zato je nekaj razlike tudi dlje od novih predmetov (na primer pri 4.470 m 2 %).
 
 Zapornica in vrata na dovozu pri 2.150–2.177 m iz pogleda za avtom niso vidna (za hišo).
 
