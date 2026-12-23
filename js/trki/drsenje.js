@@ -21,7 +21,7 @@
    modula (isti primer: 217, 216 in 215 m), pri hitrosti pa ograja zavira kot prej (ravnina pri 60 in 150 km/h ter ovinki R 30–100 m
    so do prikazane decimalke enaki). Meji sta OCENA (izbrani z meritvijo: tools/trki/drsenje.js --del speljevanje; nižji par 2/6 m/s
    speljevanje še opazno zavre, višji 8/16 m/s že spremeni drsenje pri 60 km/h). Ostane: avto, ki z ~30 km/h zapelje pod 30° v gume,
-   se skoraj ustavi in nato spelje kot iz mirovanja (pri tem kotu traja nekaj sekund tudi brez modula).
+   se skoraj ustavi in nato spelje kot iz mirovanja (nova fizika: po 4 s 2,6 m, brez modula 57,7 m; po 10 s 96,8 m).
 
    Poskakovanje (odstopanje 27): avto, ki že drsi ob ograji, se nanjo nasloni tudi pri do K_PRAG-krat hitrejšem pritisku (prag
    KC.wall.v0 × prag(c)); prej je vsak tak sunek veljal za nov udarec z odbojem, ki je avto od ograje odbil in trenje preskočil.
