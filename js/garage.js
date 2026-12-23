@@ -32,11 +32,11 @@
   // written here gets one by its place in the order)
   const COLOR0 = {
     pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10,
-    slonmt: 10, hudournik: 8, srsen: 14, kolibri: 1, raketa: 3, pdruzinski: 4, pelektricni: 5, pkompaktni: 6, pkompaktnix: 7, pkupex: 8, plimuzina: 9, pmalix: 10,
-    pmestni: 11, pobli: 12, pokrogli: 13, postri: 14, pterenec: 15, kuna: 1, miska: 2, levs: 4, levk: 5, osa: 6, lisica: 2, sokol: 8, ris: 12, merjasec: 14, panter: 15,
-    sakal: 4, jelen: 8, modras: 7, kondor: 11, perun: 2, skorpijon: 3, jastreb: 0, gad: 5, blisk: 0, zlatica: 3, skobec: 9, mrmot: 11, lev: 13, gams: 0, zmaj: 2, hrosc: 0,
-    tur: 11, medved: 6, gozdar: 9, pescenjak: 4, mravlja: 0, kozorog: 1, strelica: 13, tornado: 15, bizon: 5, orel: 7, tiger: 8, titan: 6, kamen: 14, cisterna: 15,
-    zrcalni: 1, jezek: 3, vidra: 13, vran: 10, predsednik: 2, goljat: 10, superkombi: 1,
+    slonmt: 10, hudournik: 8, srsen: 14, kolibri: 0, raketa: 1, pdruzinski: 2, pelektricni: 3, pkompaktni: 4, pkompaktnix: 5, pkupex: 6, plimuzina: 7, pmalix: 8, pmestni: 9,
+    pobli: 10, pokrogli: 11, postri: 12, pterenec: 13, kuna: 14, miska: 15, levs: 0, levk: 1, osa: 3, lisica: 4, sokol: 6, ris: 8, merjasec: 9, panter: 10, sakal: 11,
+    jelen: 12, modras: 14, kondor: 15, perun: 0, skorpijon: 1, jastreb: 3, gad: 4, blisk: 5, zlatica: 7, skobec: 8, mrmot: 9, lev: 10, gams: 11, zmaj: 12, hrosc: 13, tur: 14,
+    medved: 15, gozdar: 0, pescenjak: 2, mravlja: 3, kozorog: 4, strelica: 5, tornado: 6, bizon: 7, orel: 8, tiger: 9, titan: 12, kamen: 13, cisterna: 14, zrcalni: 15,
+    jezek: 0, vidra: 1, vran: 3, predsednik: 4, goljat: 5, superkombi: 6,
   };
   const color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
