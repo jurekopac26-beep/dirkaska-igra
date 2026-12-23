@@ -6,7 +6,7 @@
    and the people's tests of a free place leave them out; a handful of draw calls, no shadow of their own):
    on Bathurst (docs/proge/bathurst.md) the drier straw at the walls' and the fences' foot, the red-brown soil showing through the
    pasture, the gums' bark-and-leaf litter under the open forest and wide pasture patches, green in the hollows, toward the horizon;
-   on Kågeröd (docs/proge/kagerod.md) the meadow's buttercup and cow-parsley at the fences' foot, the beech litter at the woods' edge,
+   on Kågeröd (docs/proge/kagerod.md) the meadow's buttercup and cow-parsley at the fences' foot,
    out on the open land the meadow's own tussocks and herbs, grain and beet only where the land cover has a field, and along the Vege å
    the rank grass and the sedge of its banks.
    Never on the pits' side along the pits, never on what the build keeps clear; the terrain, the road, the trees and the driving stay.
@@ -74,10 +74,10 @@
   /* ---- Kågeröd: beech woods with spruce and birch, meadows with buttercup and cow-parsley, fields of beet, wheat, barley and the
      ploughed land; the fences more than 3 m from the road ---- */
   const KG = { grass: [0.36, 0.52, 0.22], lush: [0.3, 0.5, 0.2], butter: [0.82, 0.74, 0.24], parsley: [0.84, 0.84, 0.76],
-    leaf: [0.5, 0.39, 0.27], grain: [0.7, 0.64, 0.38], beet: [0.32, 0.5, 0.22],
+    grain: [0.7, 0.64, 0.38], beet: [0.32, 0.5, 0.22],
     seed: [0.5, 0.54, 0.29], reed: [0.42, 0.52, 0.22], sedge: [0.27, 0.43, 0.17], straw: [0.62, 0.57, 0.36] };
   wrap('kagerod', (scen, env) => {
-    const { nrGround: gH, nrLC, nrSlope } = API, st = { cvetje: 0, listje: 0, polja: 0, obzorje: 0, breg: 0 };
+    const { nrGround: gH, nrLC, nrSlope } = API, st = { cvetje: 0, polja: 0, obzorje: 0, breg: 0 };
     const fld = noise('n1', -73, 211, 0.3, 0.7), open = (x, z) => nrLC(x, z) === 0;
     // the fences' foot (from ~3 m): taller meadow grass with buttercup and cow-parsley heads
     walk(env, 65201, 3.5, 2.5, 3.4, (x, z) => open(x, z) && nrSlope(x, z) < 1 ? 0.65 : 0, (gx, gz, k, R, free) => {
@@ -87,13 +87,7 @@
         const col = f < 0.18 ? KG.butter : f < 0.3 ? KG.parsley : mix3(KG.lush, KG.grass, R());
         tuft(scen.get(x, z), x, gH(x, z), z, 0.24 + h * 0.26, (f < 0.3 ? 0.42 : 0.3) + h * 0.28, vary(col, R, 0.03), R, 5); st.cvetje++;
       } });
-    // last year's beech leaves, copper-brown, only under the trees that stand there (def.sk.tree: js/world-kagerod.js, kgTrees), as wide as the crown
-    const hx = (API.T.def.sk || {}).tree || '', by = (k) => parseInt(hx.substr(k * 2, 2), 16), i16 = (k) => { const v = by(k) | by(k + 1) << 8; return v > 32767 ? v - 65536 : v; }, RL = API.rng(65202);
-    for (let k = 0; k + 5 < hx.length >> 1; k += 6) {
-      const x = i16(k) / 10, z = i16(k + 2) / 10, r = by(k + 5) / 10, r0 = RL(), q = env.near(x, z);
-      if (q.i < 0 || q.dd < 4 || q.dd > 34 || r0 > 0.7 || nrSlope(x, z) > 1) continue;
-      soil(scen, gH, x, z, Math.min(3.2, Math.max(1.1, r * 0.75)), vary(mix3(KG.leaf, KG.lush, 0.25 + r0 * 0.5), RL, 0.03), RL, 0.04); st.listje++;
-    }
+    // (No beech litter: the flat pieces lay as pale plates on the river's bank, unshaded by the crowns, the user's choice of 23. 12. 2026.)
     // ~8-60 m on the open land: the meadow's tussocks in loose groups, greener or gone to seed by a slow noise, with herbs in flower; grain or
     // beet only where the land cover has a field (nrLC 2). (Flat patches of crops and soil lay here before: on a meadow no source has them)
     const crop = (x, z) => nrLC(x, z) === 2, land = (x, z) => open(x, z) || crop(x, z);

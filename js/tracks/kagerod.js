@@ -58,6 +58,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitLanes: [15, 15],   // the way in right after the last corner, the way out 24 m before the double right: no room for a deceleration or acceleration lane, only the taper (Core.Track.pitJ)
     pitRow: [-55, 65],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.kagerod.pitBox)
     walls: [[-165, 300, 1, 2.5], [290, 380, -1, 12, 20], [1478, 1512, -1, 8, 15], [1745, 1790, 1, 7, 15], [1810, 1960, -1, 4, 20]],   // the pit wall 2.5 m past the road's edge along the lane; the barriers this side of the river where it runs by the circuit
+    railGap: [[1, 1080, 1122]],   // [side, from, to] (metres from the start line): the drawn rail ends there, each end sloping down to the ground over 3 m; between them the ground hides it anyway (up to 1 m over the road). Only the looks: the barrier line (T.br) stays
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: on the grass above the long right and outside the hilltop hairpin
     stands: [[640, 690, -1, 6, 0, 2, 0, "KÅGERÖD"], [1150, 1185, -1, 6, 0, 2, 0, "SKÅNE"]],
     zaslon: { d: 636, side: -1, off: 22 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs kagerod)
