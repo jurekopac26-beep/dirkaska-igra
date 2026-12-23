@@ -5052,7 +5052,7 @@ const Core = (function () {
      bumper or flank pushes square on, the overlap taken away by RB_*) and the bounce by the closing speed (KC's e0, e1, eV, eT: its sources in
      docs/trki-realizem.md); the masses (ck.m), the rub (mu), the rigid bodies' whole turn (the PIT) and the grip (ck.gl, crashLoss) stay the
      run's own. What Realistična's other places take of a run's car's grip (a barrier, wallR; a prop or a person, kTakeR: xgl) goes to ck.gl
-     (ckGrip, once a step, Police.collide; the player's by CRASH.pl as below): its tyres read only that. CRASH: e, eV (closing speed below which no bounce), mu, slop / push (overlap left / taken away per step: no pop),
+     (ckGrip, once a step, Police.collide, and after the race's barriers, Race.step; the player's by CRASH.pl as below): its tyres read only that. CRASH: e, eV (closing speed below which no bounce), mu, slop / push (overlap left / taken away per step: no pop),
      glDv / glK / glW / glT0 / glT1 / glTmax (the grip loss by the change of speed and of yaw rate, and how long), lat0 / latK (a side push
      behind the middle against what the rear tyres hold), slide (the scrub, g), yawT / yawC (a free spin dying away), dv0 / dmg (damage),
      pl (the player's share of a grip loss) */
@@ -8817,6 +8817,7 @@ const Core = (function () {
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt); }
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
       this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
+      if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
       if (T.def.pit && !T.free) for (const c of cars) if (c.isPlayer || c.pitWant || c.inPit) this.pitStep(c, dt, false);  // speed limiter, stopping at the box, repair
       for (const c of cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name); c.detach.length = 0; }
       if (this.pol) for (const c of this.pol.cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name, this.pol.RD); c.detach.length = 0; }   // (the run from the police: a battered patrol car's panels on the road too, thrown with the police's own random numbers: the race's draws stay as they were)
