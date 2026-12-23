@@ -113,21 +113,33 @@
   // the service roads round the circuit (def.sk.svc: OSM's highway=service): plain asphalt 5 m wide on the ground, three points across at
   // every bend of the way and every 8 m between (more where the terrain bends: spFit), 8 cm over it and drawn over it; not
   // inside the barriers nor within 1 m past them (the run-offs are the builder's), the trees and the people off them (as Tuzla's; there
-  // every 4 m: here the two straights side by side show most of the ~10 km of them at once)
+  // every 4 m: here the two straights side by side show most of the ~10 km of them at once). A way that crosses a run-off of the game (wider than the
+  // real one: OSM's way past 3200 m runs up to 4 m inside the barrier) runs out along the barrier (spPast, rows 2 m apart there), not cut off square in the grass
+  // a point inside the barriers moved out to 0.8 m past them (third: 1), so that a road along or across them ends at the barrier
+  function spPast(x, z) {
+    const T = API.T, nn = nrNear(x, z), i = nn.i, l = nn.lat; if (i < 0) return [x, z, 0];
+    const b = (l > 0 ? T.br[i] : T.bl[i]) + 0.8; if (nn.d >= b) return [x, z, 0];
+    const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1];
+  }
+
   function spRoads({ root, tex, exclPush, CR, naCesti }, st) {
     const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rb = new RB(true), col = [0.88, 0.88, 0.9], HW = 2.5, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
+      const rob = ([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && Math.abs(nn.dd) < 4 + HW; };   // (at a barrier)
+      for (let q = 0; q + 1 < pts.length;) { const a = pts[q], b = pts[q + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && (rob(a) || rob(b))) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++; }
       spFit(pts, HW, 0.08);
-      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
+      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null, sv = [0]; for (let q = 1; q < pts.length; q++) sv.push(sv[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
+      const naDolgo = q => { for (let j = q; j >= 0 && sv[q] - sv[j] < 8.01; j--) if (!on[j]) return false; for (let j = q; j < pts.length && sv[j] - sv[q] < 8.01; j++) if (!on[j]) return false; return true; };   // (on it for 8 m both ways: the same road; a road that only joins it goes on over it)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd; if (near && dd < 1 + HW) { prev = -1; continue; }
-        if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, spTop(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd;
+        if (on && naDolgo(q)) { prev = -1; continue; }   // (the side road is drawn there already; 8 m over its end, no gap)
+        const nx = -dz / dl, nz = dx / dl, e = [-HW, 0, HW].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { prev = -1; continue; }   // (inside the barriers)
+        const row = e.map(([px, pz]) => [px, spTop(px, pz) + 0.08, pz]);   // (left to right in the way's direction: (nx, nz) its right)
         spCrease(row);
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
@@ -152,8 +164,7 @@
     const cut = (p, step) => { const r = []; for (let q = 0; q + 1 < p.length; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / step)); for (let t = 0; t < m; t++) r.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); } r.push(p[p.length - 1]); return r; };
     const dirAt = (p, q) => { const a = p[Math.max(0, q - 1)], b = p[Math.min(p.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
     const out = (x, z, m) => { const nn = nrNear(x, z); return nn.i < 0 || nn.dd >= m; };
-    // a point inside the barriers moved out to 0.8 m past them (third: 1), so that a road along or across them ends at the barrier
-    const past = (x, z) => { const T = API.T, nn = nrNear(x, z), i = nn.i, l = nn.lat; if (i < 0) return [x, z, 0]; const b = (l > 0 ? T.br[i] : T.bl[i]) + 0.8; if (nn.d >= b) return [x, z, 0]; const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1]; };
+    const past = spPast;
     st.link = 0; st.path = 0; st.fence = 0; st.heli = 0;
     const rb = new RB(true), A = [0.8, 0.8, 0.83], E = [1.7, 1.7, 1.68], P = [1.32, 1.27, 1.16];
     // the link roads' junctions: a point on another link road's asphalt (within m of its axis) has no edge line, the rows there 1 m apart
