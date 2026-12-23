@@ -2604,3 +2604,16 @@ Ista statistika na treh jedrih (`tests/lib/core.js` z `GAME_ROOT`): `main` 7642d
 - **Pripravljeno, ni uveljavljeno** (čaka Matejevo odločitev, `docs/vprasanja.md`; `medvode` je zamrznjena): `tests/medvode.test.js` vrstica 192 `opts({})` → `opts({ seed: 13 })` (44/44; 0,2 s sam, 0,6 s skupaj; seme 12: 0,5 s; 0,9 s) in `tests/slip.test.js` semena `1–4` → `7–10` (34 → 50, 1,47×). Meje ostanejo.
 - **`browser/memory`, prilagojen scenarij (trditev nespremenjena):** do 16 naletov (prej 4), pravilo o kolesu izklopljeno samo za to dirko (»Odpadlo kolo: Dirka teče naprej«). Z merilom 1/3,5 obraz avta (`MASK`, `MASK_DMG` 0,7; enako na `main`) drži do 70 % škode, torej do 8. ali 9. naleta (meritvi: 0,08, 0,18, 0,20, 0,20, 0,25, 0,42, 0,66, **0,72** → 3 deli; 0,09, 0,16, 0,19, 0,19, 0,23, 0,39, 0,62, 0,68, **0,91** → 4 deli). S pravilom o kolesu (`WRULE`: nalet od 70 % ali škoda nad 80 % = kolo odpade, konec dirke) bi test uspel samo, če nalet pristane med 70 in 80 %; test meri spomin ob popravilu z deli na progi, ne pravila o kolesu.
 - `browser/redflag` je na veji lokalno zelen.
+
+## Krog 24. 12. 2026: dolgo potiskanje omiljeno (izbor na kartici `trki-potiskanje-2312`)
+
+»Naj se zavrti manj.« (odstopanje 10). Samo »Realistična« (cv 6), trk avto–avto, `js/trki/potisk.js`: v istem potiskanju (sunki istega avta z razmikom do 0,35 s) po 0,12–0,20 s vrtenje dobi četrtino zasuka, hitrost (odriv) ostane cela; precej trši sunek je nov udarec. En sam udarec, cv 1–5, splet in vožnja brez dotika so enaki do zadnje števke. Vrednosti so ocena. Meritev: `node tools/trki/potiskanje.js`; največji zasuk v 3 s, zdaj → potem (sam udarec):
+
+| Zadnji bok, bočno | klasična fizika vožnje | nova fizika vožnje |
+|---|---|---|
+| 60 km/h, 6 m/s | 65 → 30° (19°) | 90 → 46° (30°) |
+| 60 km/h, 8 m/s | 76 → 39° (33°) | 98 → 74° (40°) |
+| 100 km/h, 8 m/s | 58 → 42° (29°) | 38 → 24° (26°) |
+| 160 km/h, 8 m/s | 21 → 11° (9°) | 12 → 10° (10°) |
+
+Kjer odloči prvi udarec (počez v stoječ avto), se skoraj nič ne spremeni.
