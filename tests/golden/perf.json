@@ -245,11 +245,11 @@
   "jsMs": 1.08
  },
  "sepang": {
-  "calls": 176,
+  "calls": 175,
   "maxCalls": 211,
-  "kverts": 344,
+  "kverts": 345,
   "maxKverts": 432,
-  "jsMs": 1.6
+  "jsMs": 1.06
  },
  "lombok": {
   "calls": 206,
@@ -417,7 +417,7 @@
   "maxCalls": 138,
   "kverts": 584,
   "maxKverts": 663,
-  "jsMs": 0.35
+  "jsMs": 0.47
  },
  "canaries": {
   "calls": 200,
@@ -448,11 +448,11 @@
   "jsMs": 1.06
  },
  "krasnahorka": {
-  "calls": 129,
-  "maxCalls": 143,
-  "kverts": 505,
-  "maxKverts": 609,
-  "jsMs": 0.86
+  "calls": 128,
+  "maxCalls": 141,
+  "kverts": 496,
+  "maxKverts": 575,
+  "jsMs": 0.74
  },
  "trebevic": {
   "calls": 159,
