@@ -220,7 +220,22 @@ def profile(h, s, C, bends, s0=0.0):
             t2 = np.sum(g2 * step); g2 = np.clip(g2 * (np.sum(g * step) / (t2 if abs(t2) > 1e-9 else 1e-9)), -gmax, gmax)
     else: g2 = np.clip(g2, -gmax, gmax)   # (over a pass, up and down: rescaling to the net climb would push both ways to the limit)
     out = sm[0] + np.concatenate([[0], np.cumsum((g2[1:] + g2[:-1]) / 2 * step)])
-    return out
+    return closer(h, s, C, bends, out) if V.get('blizje') else out
+
+def closer(h, s, C, bends, low):
+    """visine `blizje` (a road that climbs all the way, Bâlea): the profile `low` raised where it lies under the model. The rescaled grades of
+    profile() leave the road under the model on the long legs; here the smooth line nearest to the model (least squares on 4 m steps, the
+    change of the grade weighed by `blizje`), climbing all the way and never steeper than `naklon` (less through the hairpins, as profile()), and
+    the road the higher of the two, rounded (10 m) where they meet."""
+    from scipy.optimize import lsq_linear
+    V = C['visine']; E = 4; q = np.arange(0, s[-1] + 0.1, E); n = len(q); step = s[1] - s[0]
+    med = np.interp(q, s, ndimage.median_filter(h, size=int(V.get('blizje_mediana', 30) / step) | 1, mode='nearest'))
+    lim = np.full(n - 1, V.get('naklon', 0.12)); m = (q[1:] + q[:-1]) / 2
+    for sa, tot, r in bends:
+        if abs(tot) > math.radians(C.get('lasnica', 150)): lim *= 1 - (1 - V.get('serpentine', 0.6)) * np.exp(-((m - sa) / V.get('serpentine_m', 18)) ** 2)
+    A = np.hstack([np.ones((n, 1)), np.tril(np.ones((n, n - 1)), -1) * E]); B = np.zeros((n - 2, n)); k = np.arange(n - 2); B[k, k + 1] = -1; B[k, k + 2] = 1
+    r = lsq_linear(np.vstack([A, V['blizje'] * B]), np.concatenate([med, np.zeros(n - 2)]), (np.r_[-1e5, np.zeros(n - 1)], np.r_[1e5, lim]))
+    return np.interp(s, q, gaussian_filter1d(np.maximum(A @ r.x, np.interp(q, s, low)), 10 / E, mode='nearest'))
 
 def knot(hp, s, cross, K):
     """The heights through a crossing (def `kriz`: {"dy": the least height between the two legs' road surfaces at the crossing (m),
@@ -454,7 +469,33 @@ def trees(C, G, X, Z):
 def jsval(v):
     return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
+def heights_only(tid):
+    """--visine: only the heights again, along the line that is in the track file (its points, terrain and scenery stay): the H array, alt and
+    the hairpins' altitudes in `curves`. The zero stays the terrain's (dem.base)."""
+    import re
+    C = CFG[tid]; p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read(); G = Geo(*C.get('izhodisce', C['start']))
+    grab = lambda key: json.loads(re.search(r'^    %s: (\[.*\]),$' % key, src, re.M).group(1))
+    pts = np.array(grab('points'), float); base = float(re.search(r'^    dem: \{.*?"?base"?: ?([\d.]+)', src, re.M).group(1))
+    start = json.loads(re.search(r'^    start: (\[[^\]]*\])', src, re.M).group(1)); fin = grab('finish'); curves = grab('curves')
+    x, z, s = resample(pts[:, 0], pts[:, 1], 1.0); la, lo = G.to_ll(x, z); pad = 0.02
+    D = CopDEM(float(la.min()) - pad, float(lo.min()) - pad * 1.4, float(la.max()) + pad, float(lo.max()) + pad * 1.4)
+    i0 = int(np.argmin(np.hypot(x - start[0], z - start[1]))); i1 = int(np.argmin(np.hypot(x - fin[0], z - fin[1]))); bends, k = turns(x, z, s)
+    h = D.sample(la, lo); hp = profile(h, s, C, bends, s[i0]); V = C.get('ime_h', tid.upper() + '_H'); hA = '  const %s = [' % V
+    i = src.index(hA) + len(hA); j = src.index('];', i); old = np.array(json.loads('[' + src[i:j] + ']')) / 10 + base; fr = np.linspace(0, s[-1], len(old)); new = np.interp(fr, s, hp)
+    m = (fr >= s[i0]) & (fr <= s[i1]); mod = np.interp(fr, s, h)
+    for nm, y in (('before', old), ('now', new)):
+        d = (y - mod)[m]; g = np.diff(y)[m[1:]] / fr[1]
+        log('%s: %.1f -> %.1f m, off the model %.2f m on average (mean %+.2f, %.1f under, %.1f over at most), grade %.1f to %.1f %%' % (nm, y[m][0], y[m][-1], np.abs(d).mean(), d.mean(), -d.min(), d.max(), g.min() * 100, g.max() * 100))
+    log('raised by %.2f m on average, %.1f at most' % ((new - old)[m].mean(), (new - old)[m].max()))
+    alt = [int(round(hp[i0])), int(C.get('vrh', round(hp[i1])))]
+    curves = [[c[0], int(round(float(np.interp(s[i0] + c[0], s, hp)))), c[2]] for c in curves]; log('alt', alt, 'curves', curves)
+    if '--zapisi' in sys.argv:
+        src = src[:i] + ','.join(str(int(v)) for v in np.round((new - base) * 10)) + src[j:]
+        for key, v in (('alt', alt), ('curves', curves)): src = re.sub(r'^    %s: \[.*\],$' % key, lambda _: '    %s: %s,' % (key, jsval(v)), src, count=1, flags=re.M)
+        open(p, 'w').write(src); log('written', p)
+
 def main():
+    if '--visine' in sys.argv: return heights_only(sys.argv[1])
     tid = sys.argv[1]; C = CFG[tid]; write = '--zapisi' in sys.argv
     box = C['okvir']; name = tid
     G0 = Geo(*C['start'])
