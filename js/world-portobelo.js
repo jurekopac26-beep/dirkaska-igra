@@ -112,27 +112,18 @@
     for (const fl of LD.coast) { for (let k = 0; k + 3 < fl.length; k += 2) CO.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3]]); }
     CO.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
-    const vzhod = (x, z) => x >= 1760 && z > -985 || x > 1936 || x > 1920 && z < -1099;   // east of OSM's shore round the head of the bay
-    const jedro = (x, z) => x > 1500 && x < 1760 && z > -785 && z < -680;                  // the middle of the old town
     const seaD = (x, z) => {
       let bd = 1e9, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
       for (let r = 0; r <= 3 && bd > r * CH - CH; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
         if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = chash.get(i + ',' + j); if (!Lc) continue;
         for (const k of Lc) { const [ax, az, bx, bz] = CO[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
           if (d < bd) { bd = d; bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
-      // the low land the height model puts at 0-0.6 m, OSM's shore says it is land: the middle of the old town, and the meadows, the wetland and the
-      // mangroves east of the bay (the side of OSM's line; where it is too far to be found, land)
-      if (jedro(x, z) && bd < 1e8 || vzhod(x, z)) return bd > 1e8 ? -200 : bd * bs;
-      // (away from the line its side by the heights; but up to 90 m out on the line's sea side it is the sea whatever the heights say: the height
-      // model has bumps of 0.6-3 m some 25-45 m off the shore that OSM has no islet for, and they stood in the bay as green islets)
-      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6 || (bs > 0 && bd <= 90); return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }
+      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights)
       return bd * bs; };
     P.pad = (x, z, h) => {
       const sd = seaD(x, z);
       if (sd > 0) h = Math.min(h, SEA - 0.6 - Math.min(sd, 70) * 0.07);   // the sea's floor, deeper away from the shore
       else if (sd > -30) h = Math.max(h, SEA + 0.4 + Math.min(-sd, 30) * 0.03);   // (the shore stays above the water)
-      else if (vzhod(x, z)) h = Math.max(h, SEA + lerp(1.3, 0.7, sstep(30, 90, -sd)));   // (and so does the low land behind it)
-      else if (jedro(x, z)) h = Math.max(h, SEA + 0.4);   // (in the town no higher: the street lies at 0.6-0.7 m)
       const gw = glade(x, z), fw = fortW(x, z), ww = gw ? sstep(30, 10, gw[0]) : 0;
       if (fw > 0 || ww > 0) { const tg = Math.min(nrDem(x, z), fw >= ww || !gw ? TH : gw[1]); h = lerp(h, tg, Math.max(fw, ww)); }
       return h; };
@@ -218,52 +209,37 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
-    /* ---- the barriers (Core's T.bl / T.br) drawn as a steel guard rail on posts along the coast road; at the start and at the finish white walls with
-       a catch fence and the crowd behind it; a barrier across the road at both its ends ---- */
+    /* ---- the barriers (Core's T.bl / T.br) drawn as the low concrete barriers of the coast road; at the start and at the finish white walls with a catch
+       fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
-    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the steel guard rail, 1 white wall and fence
-    out.barKind = () => 1;   // (Render: what stands on the barrier line, all the way along on both sides: kindAt's 0 the guard rail and 1 the white wall)
+    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
+    out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    // the steel guard rail (the user's choice of 23. 12. 2026, »ograja 3«: jeklena varnostna ograja na stebričkih, pod njo se vidi trava): a
-    // corrugated beam, its top 0.75 m over the verge, on a post every other sample; it stands on the verge's own height, so the grass shows under it
-    const steel = [0.74, 0.76, 0.78], steelL = [0.86, 0.87, 0.88], steelD = [0.52, 0.54, 0.57], postC = [0.5, 0.51, 0.53], postT = [0.66, 0.67, 0.69];
-    const railY = (f, side) => { const [i, j, t] = fr(f), y = (q) => Math.max(-0.1, vergeAt(q, side, bar(q, side) + 0.15)); return t < 1e-6 ? y(i) : lerp(y(i), y(j), t); };
-    const RAIL = [[0.22, 0.42, 1], [0.13, 0.5, 2], [0.19, 0.585, 0], [0.13, 0.67, 2], [0.22, 0.75, 1]];   // (the beam's section: metres past the barrier line, height, tone)
+    const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {
-      const b = barF(f, side);
-      if (k === 0) {
-        const y0 = railY(f, side), tone = 0.95 + crH(f >> 4, side, 71) * 0.08, tc = [steelD, steel, steelL].map(c => c.map(v => v * tone));
-        let p = RAIL.map(([o, h]) => PtF(f, side * (b + o), y0 + h)), c = RAIL.map(q => tc[q[2]]);
-        if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-        return gr.row(p, c);
-      }
-      const o = side * (b + 0.1), o2 = side * (b + 0.5), h = 1.15;
-      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h), PtF(f, o2, h)], c = [whD, wh, wh, wh, wh];
+      const b = barF(f, side), o = side * (b + 0.1), o2 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1;
+      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
+      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
-    const scen = new Chunks(128); let nRail = 0;   // (nRail: the rail's posts)
-    const railPost = (f, side) => { const b = barF(f, side), y0 = railY(f, side), p = PtF(f, side * (b + 0.3), y0 - 0.25), i = Math.min(N - 1, Math.round(f)); box(scen.get(p[0], p[2]), p[0], p[1], p[2], 0.1, 0.97, 0.14, T.hd[i], postC, postT, true); nRail++; };
-    const capW = (gr, f, side, k) => {   // (the end of a cut barrier: the white wall's end face; the rail ends on a post)
-      if (k === 0) { railPost(f, side); return; }
-      const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.5), h = 1.15; gr.link(gr.row([PtF(f, o0, -0.5), PtF(f, o1, -0.5)], [whD, whD]), gr.row([PtF(f, o0, h), PtF(f, o1, h)], [whD, whD]), 0, 1); };
+    const capW = (gr, f, side, k) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1, cc = k === 1 ? whD : concD.map(v => v * tone); gr.link(gr.row([PtF(f, o0, -0.5), PtF(f, o1, -0.5)], [cc, cc]), gr.row([PtF(f, o0, h), PtF(f, o1, h)], [cc, cc]), 0, 1); };   // (the end of a cut barrier)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1;
         for (const f of run) {
           const k = kindAt(f);
-          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 4); prev = -1; }
-          const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 4); prev = r; pk = k;
-          if (k === 0 && f === Math.floor(f) && f % 2 === 0 && f !== run[run.length - 1] && !(f === run[0] && run.z0)) railPost(f, side);
+          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
+          const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
         if (run.z0) capW(gr, run[0], side, kindAt(run[0]));
         if (run.z1) capW(gr, run[run.length - 1], side, kindAt(run[run.length - 1]));
       }
       addM(gr, rMat, true);
     }
+    const scen = new Chunks(128);
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = eX + T.nx[i] * o, bz = eZ + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[i], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
@@ -279,7 +255,7 @@
 
     /* ---- the spectators' context ---- */
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
-    let nBld = 0, nStone = 0, nPost = 0;
+    let nBld = 0, nFill = 0, nStone = 0, nPost = 0;
 
     /* ---- the fort by the water: the simple one (one mesh) until the model of assets/landmarks/portobelo.glb has loaded (World.znamenitost):
        its low battery walls along the outline, battered, of grey coral stone darkened by the rain, a parapet with the gun ports, a round stone
@@ -307,8 +283,8 @@
       out.fort = fm; out.marks = { Trdnjava: FC.slice() };
       if (World.znamenitost) World.znamenitost.add('portobelo', root, { x: FC[0], z: FC[1], fallback: fm, out });
     }
-    // what OpenStreetMap maps open by the road stays open (js/world-realizem15-portobelo.js): no tree on the concrete pitch,
-    // on the squares or in the bed of a stream
+    // what OpenStreetMap maps open by the road stays open (js/world-realizem15-portobelo.js): no tree and no house of the town's own on the
+    // concrete pitch, on the squares or in the bed of a stream
     if (API.pbFree) for (const [x, z, r] of API.pbFree()) exclPush(x, z, r);
 
     /* ---- the buildings (OSM footprints within 60 m): the houses of the town painted bright, turquoise, yellow, pink, green, blue, white and
@@ -317,34 +293,9 @@
     const WALL = [[0.42, 0.78, 0.74], [0.96, 0.84, 0.36], [0.94, 0.62, 0.66], [0.6, 0.82, 0.46], [0.46, 0.64, 0.86], [0.96, 0.95, 0.92], [0.94, 0.62, 0.34]];
     const ROOF = [[0.62, 0.3, 0.22], [0.3, 0.5, 0.36], [0.62, 0.64, 0.64], [0.3, 0.42, 0.6]];
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
-    // a house (the user's choice of 23. 12. 2026, »hiše 3«: višina kot zdaj, namesto temnih pasov posamezna okna in vrata): on every wall but
-    // the one turned away from the road a window to each ~2.9 m of wall on each floor, a light frame round a dark pane or a painted shutter, and
-    // a door on the ground floor of the wall nearest the road; flat on the wall (a frame and a pane, two quads each)
-    const FRAME = [0.95, 0.94, 0.9], DOOR = [[0.4, 0.27, 0.18], [0.2, 0.4, 0.42], [0.62, 0.24, 0.18], [0.9, 0.89, 0.84], [0.24, 0.32, 0.5]];
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, dn = 0.5) => {   // (dn: how deep its base goes under y0)
-      box(g, bx, y0 - dn, bz, Lb, hh + dn, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      const ca = Math.cos(ang), sa = Math.sin(ang), nf = Math.max(1, Math.round(hh / 3.1)), fh = hh / nf;
-      const pc = crH(bx, bz, 13) < 0.3 ? DOOR[Math.floor(crH(bx, bz, 16) * DOOR.length)] : WIN[Math.floor(crH(bx, bz, 13) / 0.3 * 0.999) % WIN.length], dc = DOOR[Math.floor(crH(bx, bz, 17) * DOOR.length)];
-      const fc = wc[0] + wc[1] + wc[2] > 2.6 ? [0.8, 0.78, 0.72] : FRAME, inn = [bx, y0 + hh / 2, bz];
-      // the walls: [centre a, b; the wall's length; along it; outward]
-      const faces = [[0, Wb / 2, Lb, ca, sa, -sa, ca], [0, -Wb / 2, Lb, ca, sa, sa, -ca], [Lb / 2, 0, Wb, -sa, ca, ca, sa], [-Lb / 2, 0, Wb, -sa, ca, -ca, -sa]].map(([a, b, len, tx, tz, nx, nz]) => ({ x: bx + ca * a - sa * b, z: bz + sa * a + ca * b, len, tx, tz, nx, nz }));
-      let front = 0, fd = 1e9; faces.forEach((F, k) => { const d = nrDist(F.x, F.z); F.away = nrDist(F.x + F.nx, F.z + F.nz) - d > 0.7; if (d < fd) { fd = d; front = k; } });
-      const pane = (F, u, y, w, h, o, c) => { const x = F.x + F.tx * u + F.nx * o, z = F.z + F.tz * u + F.nz * o, hx = F.tx * w / 2, hz = F.tz * w / 2; g.quadO([x - hx, y, z - hz], [x + hx, y, z + hz], [x + hx, y + h, z + hz], [x - hx, y + h, z - hz], c, inn); };
-      faces.forEach((F, k) => {
-        if (F.away && k !== front) return;   // (the wall turned away from the road is not seen from it)
-        const n = Math.max(1, Math.round(F.len / 2.9)), door = k === front ? Math.floor(crH(bx + k, bz, 18) * n) : -1;
-        for (let f = 0; f < nf; f++) for (let q = 0; q < n; q++) {
-          const u = ((q + 0.5) / n - 0.5) * F.len, yf = y0 + f * fh;
-          if (f === 0) {
-            const gy = nrGround(F.x + F.tx * u + F.nx * 0.3, F.z + F.tz * u + F.nz * 0.3);
-            if (q === door && gy < y0 + 0.9 && fh > 2.5) { const yd = Math.max(y0, gy - 0.05); pane(F, u, yd, 1.3, 2.25, 0.03, fc); pane(F, u, yd, 1.0, 2.1, 0.05, dc); continue; }
-            if (gy > yf + 0.85) continue;   // (the ground stands over the sill)
-          }
-          if (fh < 2.3) continue;   // (a shed: its door only)
-          const ww = Math.min(1.15, F.len / n * 0.5), wh = Math.min(1.25, fh * 0.42), ys = yf + fh * 0.36;
-          pane(F, u, ys - 0.1, ww + 0.24, wh + 0.2, 0.03, fc); pane(F, u, ys, ww, wh, 0.05, pc);
-        }
-      });
+    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
+      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
+      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
       else gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
@@ -392,12 +343,6 @@
       }
       gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(3, Wb * 0.16), ang, TILE, CORAL);
     };
-    // the ground's lowest point along a house's walls (a long house: the ground dips between the corners too): the base reaches 0.2 m under it
-    const podTemelj = (bx, bz, Lb, Wb, ca, sa, y0) => { let lo = y0; const n = Math.ceil(Math.max(Lb, Wb) / 2);
-      for (let i = 0; i <= n; i++) for (const [a, b] of [[i / n - 0.5, 0.5], [i / n - 0.5, -0.5], [0.5, i / n - 0.5], [-0.5, i / n - 0.5]]) lo = Math.min(lo, nrGround(bx + ca * a * Lb - sa * b * Wb, bz + sa * a * Lb + ca * b * Wb));
-      return Math.max(0.5, y0 - lo + 0.2); };
-    const HB = [];   // the houses' footprints [x, z, length, width, cos, sin]: the race day keeps its people, barriers and cones out of them
-    const vHisi = (x, z, m) => HB.some(([bx, bz, L, W, c, s]) => { const dx = x - bx, dz = z - bz; return Math.abs(dx * c + dz * s) < L / 2 + m && Math.abs(dz * c - dx * s) < W / 2 + m; });
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4)) continue;   // (the fort is its model)
@@ -405,21 +350,35 @@
       let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       let srHit = false; { const u2 = Math.ceil(Lb / 4), v2 = Math.ceil(Wb / 4); for (let u = 0; u <= u2 && !srHit; u++) for (let v = 0; v <= v2; v++) { const a = (u / u2 - 0.5) * Lb, b = (v / v2 - 0.5) * Wb; if (inSR(bx + ca * a - sa * b, bz + sa * a + ca * b, -1.8)) { srHit = true; break; } } }
-      if (!srHit) HB.push([bx, bz, Lb, Wb, ca, sa]);
       const g = srHit ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       if (k0 === 1 || k0 === 8 || (Hb > 6 && area > 900)) { colonial(g, bx, bz, Lb, Wb, ang, y0, k0, Hb); if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2); continue; }
       const hh = Hb || (big ? (2 + Math.floor(hk * 2)) * 3.1 : area < 60 || k0 === 4 ? 3 + hk : 6.2 + hk * 0.8);
-      house(g, bx, bz, Lb, Wb, ang, y0, hh, big ? crH(bx, bz, 15) < 0.6 : crH(bx, bz, 15) < 0.2, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), podTemelj(bx, bz, Lb, Wb, ca, sa, y0));
+      house(g, bx, bz, Lb, Wb, ang, y0, hh, big ? crH(bx, bz, 15) < 0.6 : crH(bx, bz, 15) < 0.2, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05));
       if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
-    // no houses of the town's own (answer portobelo-dodatne-hise 2, 23. 12. 2026: only those of OpenStreetMap). Where the 29 of them stood
-    // [x,z,radius] is grass: no tree is planted there, and R runs on as before (the walls' colours and the rocks below stay as they were)
-    for (const q of (`
-        1823.6,-721.6,6.2 1914.3,-722.3,6.5 1914.6,-702.8,7.6 1931.4,-704.2,6.6 1948.1,-706.5,6.9 1933.5,-688.7,7.7 1952,-685.6,6.5
-        2167.1,-719.2,7.6 2149.4,-702.8,7.3 2495.5,-740.5,7.3 2554.1,-738.8,7.9 2462.9,-722.2,6.4 2554.8,-722.8,8 1605,-666.5,5.7
-        1694.7,-644.9,6.9 1710.7,-646.5,6.4 1983.1,-629.8,6.9 2003.2,-627.6,6.8 2057.4,-612,6.5 2078.1,-593.6,6.6 2116,-663.5,7.7
-        2392.6,-662.7,6.9 2446.8,-662.7,7.6 2391.8,-645.2,7.8 2408.7,-648.4,6.3 -23.9,-9.9,7.1 -42.9,9,6.8 -26.1,11.9,6 -8.6,26.6,7`).trim().split(/\s+/)) {
-      const [x, z, r] = q.split(',').map(Number); exclPush(x, z, r); R(); R();   // (a house took two: its wall and its base)
+    // more of the town where the land cover says it is built up and OpenStreetMap has no footprints (15-55 m from the road, square to it)
+    {
+      const Lt = NRC * 32;
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt; zz += 18) for (let xx = xa; xx < xa + Lt; xx += 18) {
+          if (crH(xx, zz, 40) > 0.55) continue;
+          const x = xx + (crH(xx, zz, 41) - 0.5) * 6, z = zz + (crH(xx, zz, 42) - 0.5) * 6, rd = nrDist(x, z);
+          if (rd < 15 || rd > 55 || nrLCf(x, z, 3) < 0.5) continue;
+          if (API.pbOpen && API.pbOpen(x, z)) continue;   // (nor a house of its own in the park or over a stream: the same file)
+          const Lb = 7 + crH(x, z, 43) * 5, Wb = 6 + crH(x, z, 44) * 4;
+          if (rd < 0.6 * Math.hypot(Lb, Wb) + 9 || excluded(x, z, 1) || seaD(x, z) > -8 || inFort(x, z, 18) || inGlade(x, z)) continue;
+          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni < 0 || ndd < 4) continue;
+          const ang = T.hd[ni], ca = Math.cos(ang), sa = Math.sin(ang);
+          let lo = 1e9, hi = -1e9; for (const [a, b] of [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]]) { const h = nrGround(x + ca * a - sa * b, z + sa * a + ca * b); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+          if (hi - lo > 4) continue;
+          const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b));
+          const fl = 1 + Math.floor(crH(x, z, 45) * 2);
+          house(sr ? off : scen.get(x, z), x, z, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.25, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
+          if (!sr) nFill++; CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
+        }
+      }
     }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
@@ -449,8 +408,6 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
-    // the race day (js/world-portobelo-dan.js): closures, marshals, the service areas at the start and the finish; before the trees, so they keep off it
-    const dan = World.ext.portobeloDan ? World.ext.portobeloDan({ scen, CR, excluded, exclPush, seaD, inFort, vHisi, ustja: SC ? SC.ustja : [], sStart, sFin }) : null;
 
     /* ---- the trees, within 60 m of the road only: the dark crowns of the rainforest with its tall trees over them and palms at the edges,
        undergrowth in the clearings, palms and fruit trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
@@ -500,17 +457,6 @@
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
         const hgt = 10 + crH(x, z, 28) * 5; plant(0, x, z, hgt, hgt * 0.9, [0.95, 1, 0.95]);
       }
-    }
-    // the glade under the fort: low shrubs in loose clumps on the lawn (up to ~1.2 m, so the walls stay whole in view); none within
-    // 3 m of the barrier, none by the fort's walls and none where the lawn is kept clear (the tents and the stands)
-    let nBush = 0;
-    if (GB0) for (let zz = GB0[2]; zz < GB0[3]; zz += 5.5) for (let xx = GB0[0]; xx < GB0[1]; xx += 5.5) {
-      const x = xx + (crH(xx, zz, 81) - 0.5) * 4.6, z = zz + (crH(xx, zz, 82) - 0.5) * 4.6;
-      if (crH(Math.floor(x / 17), Math.floor(z / 17), 83) > 0.56 || crH(x, z, 84) > 0.62) continue;
-      if (gladeD(x, z) > 4 || inFort(x, z, 7) || excluded(x, z, 1) || seaD(x, z) > -2) continue;
-      const nn = nrNear(x, z); if (nn.i < 0 || nn.dd < 3 || nrDist(x, z) > NEAR + 30) continue;
-      const hq = crH(x, z, 85), hs = crH(x, z, 86), cv = 0.92 + hs * 0.3, hgt = 0.95 + hq * 0.55;
-      plant(3, x, z, hgt, hgt * (1.2 + hs * 0.5), [cv * (0.98 + hq * 0.14), cv * 1.04, cv * 0.9]); nTrees--; nBush++;
     }
     for (const t of TK) t.addTo(root, true);
 
@@ -625,7 +571,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

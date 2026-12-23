@@ -133,7 +133,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
          # group 756b (17. 11. 2026): Portobelo: a drive at the finish's white wall and catch fence (2491 m, left)
-         'luanda': dict(predmeti=False), 'portobelo': dict(k=1.38, predmeti=False, izpusti=[(2491, -1)]),
+         'luanda': dict(predmeti=False), 'portobelo': dict(predmeti=False, izpusti=[(2491, -1)]),
          # Mombasa 2501 m left: the way across the golf course runs beside the road to its end in the map (OSM way 458295170), not cut at 64 m
          # in the open lawn, where the bend before it (2400 m) shows its end (23. 12. 2026)
          'mombasa': dict(predmeti=False, podaljsaj=[(2501, -1, 260.0)]),
