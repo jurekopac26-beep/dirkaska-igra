@@ -2512,17 +2512,21 @@ const Render = (function () {
     '  float top = smoothstep(0.8, 1.15, p.y);',
     '  float s = max(ln, ln2) * step(0.5, patchN) * clamp(uScr * (0.3 + top * 1.3), 0.0, 1.0) * (1.0 - max(vIn, vLam));',
     // the side scrapes (XT_SCR, every closed body's: xtScrape, uScrS.x the left side's, .y the right's, .z the half width, .w the belt,
-    // uScrL the sill: the body's own frame, scrFrame): on the flank from the sill to the belt, streaks along it at a rail's height and
-    // patches of scuffed paint, more of them the more it scraped. The flank: the body's outer tenth, or a face that looks sideways (vScN, its
+    // uScrL the sill: the body's own frame, scrFrame; uScrX.xy the left side's touched stretch along the body, .zw the right's: xtReach): on
+    // the flank where it was touched, fine streaks along it in pieces (as the knocks' marks below) over paint rubbed dull, their edges soft;
+    // a narrow band at a rail's height at first, higher, denser and plainer the more it scraped. The flank: the body's outer tenth, or a face that looks sideways (vScN, its
     // normal) in its outer third: a flank that leans or tucks in under the belt (most bodies') is one all the same
     // (never on black rubber: an older body's rear tyres are part of its shell and stand in the band)
     '#ifdef XT_SCR',
     '  { float a = p.z < 0.0 ? uScrS.x : uScrS.y;',
     '    if (a > 0.0) { float zr = abs(p.z) / uScrS.z, fl = max(smoothstep(0.8, 0.92, zr), smoothstep(0.5, 0.75, vScN) * smoothstep(0.6, 0.72, zr)) * smoothstep(uScrL, uScrL + 0.08, p.y) * (1.0 - smoothstep(uScrS.w - 0.08, uScrS.w, p.y));',
-    '      float b3 = p.y * 20.0 + sin(p.x * 2.3) * 0.35 + floor(p.x * 2.6) * 0.29, aa3 = fwidth(b3);',
-    '      float l3 = (1.0 - smoothstep(0.1, 0.1 + aa3, abs(fract(b3) - 0.5))) * clamp(0.12 / max(aa3, 0.12), 0.0, 1.0);',
-    '      float n3 = fract(sin(dot(floor(vec2(p.x * 2.8 + p.y * 0.7, p.y * 6.0)), vec2(39.347, 11.135))) * 43758.5453);',
-    '      s = max(s, max(l3, 0.35) * step(1.0 - 0.92 * min(a, 1.0), n3) * min(1.0, 0.45 + a) * fl * (1.0 - vIn) * smoothstep(0.05, 0.11, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)))); } }',
+    '      vec2 xr = p.z < 0.0 ? uScrX.xy : uScrX.zw; float a1 = min(a, 1.0), hh = uScrS.w - uScrL, yc = uScrL + 0.55 * hh, hy = hh * (0.24 + 0.4 * a1), wv = sin(p.x * 4.3) * 0.02 + sin(p.x * 11.0 + 1.7) * 0.012;',
+    '      fl *= smoothstep(xr.x, xr.x + 0.22, p.x + wv * 2.0) * (1.0 - smoothstep(xr.y - 0.22, xr.y, p.x + wv * 2.0)) * (1.0 - smoothstep(0.45 * hy, hy, abs(p.y + wv - yc)));',
+    '      float b3 = p.y * 46.0 + sin(p.x * 2.9) * 0.5, aa3 = fwidth(b3), i3 = floor(b3);',
+    '      float n3 = fract(sin(dot(vec2(i3, floor(p.x * 2.6 + fract(i3 * 0.37) * 5.0)), vec2(39.347, 11.135))) * 43758.5453);',
+    '      float l3 = (1.0 - smoothstep(0.2, 0.2 + aa3, abs(fract(b3) - 0.5))) * clamp(0.36 / max(aa3, 0.36), 0.0, 1.0) * step(0.45 - 0.4 * a1, n3) * (0.55 + 0.45 * n3);',
+    '      float d3 = 0.5 + 0.5 * sin(p.x * 5.1 + sin(p.y * 9.0) * 1.3) * sin(p.y * 13.0 + sin(p.x * 3.3) * 1.7);',   // (the dull paint: smooth patches, no edges)
+    '      s = max(s, max(l3 * min(1.0, 0.7 + a), (0.12 + 0.4 * a1) * smoothstep(0.75 - 0.7 * a1, 1.25 - 0.7 * a1, d3 + 0.2)) * fl * (1.0 - vIn) * smoothstep(0.05, 0.11, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)))); } }',
     '#endif',
     // the knocks' own marks (uHit, hitMark: every touch and knock, from the first light one: a patch of fine streaks along the body where it
     // was, wider and plainer the more it has taken there; uHitN of the HM.n places in use)
@@ -2769,13 +2773,13 @@ const Render = (function () {
   // of the body, drawn by its own mesh with the cracks (a program of its own: the others never pay for the discard)
   // scr: the side scrapes (a closed body's, xtScrape: XT_SCR, uScrS, uScrL; a program of its own too)
   function dirtyCarMat(cut, scr) {
-    const m = matCar.clone(), u = { value: 0 }, uw = { value: 0 }, us = { value: 0 }, uc = { value: new THREE.Vector4(0, 0, 0, 0) }, uss = { value: new THREE.Vector4(0, 0, 1, 1) }, usl = { value: 0.22 }, uh = { value: Array.from({ length: HM.n }, () => new THREE.Vector4(0, 0, 0, 0)) }, uhn = { value: 0 };
-    m.userData.scrL = usl; m.userData.hit = uh; m.userData.hitN = uhn; m.userData.dirt = u; m.userData.dirtW = uw; m.userData.scr = us; m.userData.char = uc; m.userData.scrS = uss; m.extensions = { derivatives: true };   // (the scratches' fwidth: WebGL 1 needs the extension)
+    const m = matCar.clone(), u = { value: 0 }, uw = { value: 0 }, us = { value: 0 }, uc = { value: new THREE.Vector4(0, 0, 0, 0) }, uss = { value: new THREE.Vector4(0, 0, 1, 1) }, usx = { value: new THREE.Vector4(0, 0, 0, 0) }, usl = { value: 0.22 }, uh = { value: Array.from({ length: HM.n }, () => new THREE.Vector4(0, 0, 0, 0)) }, uhn = { value: 0 };
+    m.userData.scrL = usl; m.userData.hit = uh; m.userData.hitN = uhn; m.userData.dirt = u; m.userData.dirtW = uw; m.userData.scr = us; m.userData.char = uc; m.userData.scrS = uss; m.userData.scrX = usx; m.extensions = { derivatives: true };   // (the scratches' fwidth: WebGL 1 needs the extension)
     if (cut || scr) m.defines = Object.assign(cut ? { XT_CUT: '' } : {}, scr ? { XT_SCR: '' } : {});
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uDirt = u; sh.uniforms.uDirtW = uw; sh.uniforms.uScr = us; sh.uniforms.uChar = uc; sh.uniforms.uScrS = uss; sh.uniforms.uScrL = usl; sh.uniforms.uHit = uh; sh.uniforms.uHitN = uhn;
+      sh.uniforms.uDirt = u; sh.uniforms.uDirtW = uw; sh.uniforms.uScr = us; sh.uniforms.uChar = uc; sh.uniforms.uScrS = uss; sh.uniforms.uScrX = usx; sh.uniforms.uScrL = usl; sh.uniforms.uHit = uh; sh.uniforms.uHitN = uhn;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\n#ifdef XT_SCR\nvarying float vScN;\n#endif\nattribute float aIn;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position;\nvIn = 1.0 - step(0.1, abs(aIn - 0.502));\nvLamN = 1.0 - step(0.06, abs(aIn - 0.753));\nvLam = max(vLamN, 1.0 - step(0.06, abs(aIn - 0.878)));\nvUl = 1.0 - step(0.1, abs(aIn - 0.251));\nvNoCh = step(0.9, aIn);\n#ifdef XT_SCR\nvScN = abs(normal.z);\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;\nuniform float uDirt;\nuniform float uDirtW;\nuniform float uScr;\n#define HM_N ' + HM.n + '\n#define HM_R0 ' + HM.r0.toFixed(3) + '\n#define HM_R1 ' + HM.r1.toFixed(3) + '\n#define HM_O0 ' + HM.o0.toFixed(3) + '\n#define HM_O1 ' + HM.o1.toFixed(3) + '\nuniform vec4 uHit[HM_N];\nuniform float uHitN;\n#ifdef XT_SCR\nuniform vec4 uScrS;\nuniform float uScrL;\nvarying float vScN;\n#endif\n#ifndef CG_D\n#define CG_D\nfloat cgD = 0.0;\n#endif\n' + CHAR_PRE).replace('#include <color_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;\nuniform float uDirt;\nuniform float uDirtW;\nuniform float uScr;\n#define HM_N ' + HM.n + '\n#define HM_R0 ' + HM.r0.toFixed(3) + '\n#define HM_R1 ' + HM.r1.toFixed(3) + '\n#define HM_O0 ' + HM.o0.toFixed(3) + '\n#define HM_O1 ' + HM.o1.toFixed(3) + '\nuniform vec4 uHit[HM_N];\nuniform float uHitN;\n#ifdef XT_SCR\nuniform vec4 uScrS;\nuniform vec4 uScrX;\nuniform float uScrL;\nvarying float vScN;\n#endif\n#ifndef CG_D\n#define CG_D\nfloat cgD = 0.0;\n#endif\n' + CHAR_PRE).replace('#include <color_fragment>',
         '#include <color_fragment>\n#if defined(XT_CUT) && defined(USE_COLOR)\nif (vColor.r < -0.5) discard;\n#endif\n#if defined(PK_ON) && defined(USE_COLOR)\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb, vLamN);\n#endif\n{ float n = fract(sin(dot(floor(vLp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);\n  float low = 1.0 - smoothstep(0.2, 1.0, vLp.y + (n - 0.5) * 0.35), rear = 1.0 - smoothstep(-1.9, -0.7, vLp.x + (n - 0.5) * 0.5);\n  float sp = fract(sin(dot(floor(vLp * vec3(19.0, 23.0, 19.0)), vec3(39.35, 11.13, 83.17))) * 24634.63);\n  float d = clamp(uDirt * (0.55 + 0.9 * low + 0.45 * rear) * (0.62 + 0.55 * n) * (0.8 + 0.4 * sp), 0.0, 0.88) * (1.0 - max(vIn, vLam));\n  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.55, 0.46, 0.33), vec3(0.28, 0.21, 0.14), uDirtW) * (0.85 + 0.3 * sp), d); cgD = max(d, max(vIn, vLam)); }\n' + CHAR_GLSL + '\n#ifdef PK_ON\npkD = max(pkD, vLamN); pkWt *= 1.0 - vLamN;\n#endif')   // (cgD: the dirt dulls the sun's glint; the inside, a matte piece have none, no sky in them either; Pikes Peak's dust and glint not on an under-part)
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= (1.0 - 0.9 * max(cgCh, vIn * 0.85)) * (1.0 - vLam);')   // (a charred panel, the inside: no highlight; a matte piece none at all, nor the sky)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - vLam;')   // (the night's glow, carGlow: not on a matte piece)
@@ -2871,7 +2875,7 @@ const Render = (function () {
     // springs, the tyre smoke's colour; null: none fitted. dl.step(dt, car, t, night, braking) each frame, dl.low the body's drop (m)
     const dl = car.deli && KE && KE.deli && typeof DELI !== 'undefined' && DELI.dress ? DELI.dress({ car, M, E: KE, grp, bodyG, body, mat: bodyMat, dec, wf, wr, wm, show: !!(opts && opts.show) }) : null;
     return { dl, grp, bodyG, body, tail, dec, wf, wr, wm, fp, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
-      dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, hitU: bodyMat.userData && bodyMat.userData.hit || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, scrL: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrL || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
+      dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, hitU: bodyMat.userData && bodyMat.userData.hit || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, scrX: bodyMat.userData && bodyMat.userData.scrX || null, scrL: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrL || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
   }
 
   /* ---------------- ghost of the best run (time trials) ---------------- */
@@ -7824,7 +7828,7 @@ const Render = (function () {
       if (fxm) particles.mute = sparkP.mute = true;
       if (!vis && !hot) particles.mute = sparkP.mute = glows.mute = true;   // (out of the view: its effects muted, up to engineFx; not a burning or smoking car's: its plume stands grown as it comes into view, fireScan keeps those few)
       if (v.pk) pkCarTick(v, c, dt, opt);
-      if (v.scrS) { if (dt > 0 && !(opt && opt.noFx) && !v.rep) xtScrape(v, c, dt); const A = v.xtSc; v.scrS.value.x = A ? A.a[0] : 0; v.scrS.value.y = A ? A.a[1] : 0; }   // (before emitFx clears the contacts)
+      if (v.scrS) { if (dt > 0 && !(opt && opt.noFx) && !v.rep) xtScrape(v, c, dt); const A = v.xtSc; v.scrS.value.x = A ? A.a[0] : 0; v.scrS.value.y = A ? A.a[1] : 0; if (A) v.scrX.value.fromArray(A.x); }   // (before emitFx clears the contacts)
       if (v.hitU && dt > 0 && !(opt && opt.noFx) && !v.rep) hitTouch(v, c);   // (the light touches' scratches, before emitFx clears the contacts)
       carFx(v, c, dt, !(opt && opt.noFx) && dt > 0 && !fb);   // (falling: its brakes' glow only, no flames, no sparks off a road)
       if (v.marker) { v.marker.visible = !!markerOn; v.marker.position.y = 4 + Math.sin(time * 5) * 0.3; v.marker.rotation.y = time * 2; }
@@ -10245,10 +10249,10 @@ const Render = (function () {
   // more by its speed along it. a[k] 0..1 (0 the left, 1 the right); n[k] the grazes counted. Render only, its own state (no random); a
   // replay's or a paused frame's none; a pit repair polishes it out with the bodywork (repairStep), the view built afresh after it. Each new
   // graze dents the Kolibri's flank in a little too (its only: the others' bodywork as the core's dents leave it) (the user's: where it touched, along the flank, short of its ends; render only, the core's damage
-  // as it was): XT_SCR.dent the first, each next one on that side XT_SCR.dk of the one before (a bounded sum: grazes alone never cave it in,
+  // as it was; r: how far to each side of its contact it scratches, m): XT_SCR.dent the first, each next one on that side XT_SCR.dk of the one before (a bounded sum: grazes alone never cave it in,
   // ~11 cm at most in one place; xDent's cluster, applyDent's depth times the same share). On NIZKA only the player's (a rival's dented body gives up its far mesh, farStep). A contact point
   // the core left as it was (a person on foot's: no point of its own) is no graze
-  const XT_SCR = { ev: 0.07, m: 0.004, gap: 0.03, gapT: 0.3, dent: 0.015, dk: 0.75 };
+  const XT_SCR = { ev: 0.07, m: 0.004, gap: 0.03, gapT: 0.3, dent: 0.015, dk: 0.75, r: 0.45 };
   // the band's frame, the body's own (its sections: x, w, yb, ybelt, wt, yt): hw the body's half width (its widest section), sill 4 cm over
   // its lowest edge, belt the lowest belt line under its cabin (the sections with a greenhouse over the belt: the glass stays clean), an
   // open body's the top of its flank (its widest sections' belt). null (no band, the plain program): the formula, the prototype (no closed
@@ -10312,22 +10316,26 @@ const Render = (function () {
     if (c.fxWall > 0 && c.fxWall <= 2.5 && c.wallX != null && time - S.tw > HM.gapT) { S.tw = time; touch(c.wallX, c.wallZ); }
     if (c.fxCar > 0 && c.fxCar <= 3.5 && c.contactX != null && fresh && time - S.tc > HM.gapT) { S.tc = time; touch(c.contactX, c.contactZ); }
   }
+  // the sides' scrapes: x: each side's stretch touched so far (from, to: metres along the body, the left's, the right's), xtReach: a
+  // contact at lx, XT_SCR.r to each side of it
+  const xtScS = (v) => v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0], x: [1e3, -1e3, 1e3, -1e3] });
+  function xtReach(S, k, lx, r) { S.x[k * 2] = Math.min(S.x[k * 2], lx - r); S.x[k * 2 + 1] = Math.max(S.x[k * 2 + 1], lx + r); }
   function xtScrape(v, c, dt) {
-    const S = v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0] }), M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
+    const S = xtScS(v), M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
     if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none)
-    const ch = Math.cos(c.h), sh = Math.sin(c.h), q = c.q, T = curRace && curRace.track, hit = [0, 0], at = [0, 0];
+    const ch = Math.cos(c.h), sh = Math.sin(c.h), q = c.q, T = curRace && curRace.track, hit = [0, 0], at = [0, 0], rc = [XT_SCR.r, XT_SCR.r];
     if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
       const fn = ch * q.nx + sh * q.nz, ln = -sh * q.nx + ch * q.nz, e = hl * Math.abs(fn) + hw * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if (Math.abs(ln) > Math.abs(fn) && ((gap < XT_SCR.gap && !hillOn(T, q, side)) || c.fxWall > 0)) { const k = ln * side < 0 ? 0 : 1; hit[k] = Math.abs(c.vx * q.nz - c.vz * q.nx);   // (its flank on the rail: the speed along it; where: the core's contact, else its middle)
-        at[k] = c.fxWall > 0 && c.wallX != null ? (c.wallX - c.x) * ch + (c.wallZ - c.z) * sh : 0; }
+        at[k] = c.fxWall > 0 && c.wallX != null ? (c.wallX - c.x) * ch + (c.wallZ - c.z) * sh : 0; if (!(c.fxWall > 0 && c.wallX != null)) rc[k] = 0.6 * hl; }   // (rc: how far to each side; no point of its own: along the rail, its doors and more)
     }
     if (c.fxCar > 0 && c.contactX != null && fresh) {   // (another car, the traffic: the contact on its flank, a point of its own)
       const dx = c.contactX - c.x, dz = c.contactZ - c.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
-      if (Math.abs(lx) < 0.85 * hl && Math.abs(lz) > 0.55 * hw && Math.abs(lz) < 1.4 * hw) { const k = lz < 0 ? 0 : 1; hit[k] = Math.max(hit[k], c.speed * 0.5, 1e-3); at[k] = lx; }
+      if (Math.abs(lx) < 0.85 * hl && Math.abs(lz) > 0.55 * hw && Math.abs(lz) < 1.4 * hw) { const k = lz < 0 ? 0 : 1; hit[k] = Math.max(hit[k], c.speed * 0.5, 1e-3); at[k] = lx; rc[k] = XT_SCR.r; }
     }
-    for (let k = 0; k < 2; k++) { if (!hit[k]) continue;
+    for (let k = 0; k < 2; k++) { if (!hit[k]) continue; xtReach(S, k, at[k], rc[k]);
       if (time - S.t[k] > XT_SCR.gapT) { S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev); S.n[k]++;   // (a new graze: scratched, and dented in a little there)
         if (XT_MIN.has(M.id) && c.dmgMode && (c.isPlayer || tierNow > 0)) { const f = Math.pow(XT_SCR.dk, S.dn[k]++), d = { lx: clamp(at[k], -0.6 * hl, 0.6 * hl), lz: (k ? 1 : -1) * hw, amt: XT_SCR.dent * f, sc: f }; if (v.xOn) xDent(v, d); else applyDent(v, d); } }
       S.a[k] = Math.min(1, S.a[k] + dt * hit[k] * XT_SCR.m); S.t[k] = time; }
@@ -10383,9 +10391,9 @@ const Render = (function () {
   }
   function xtScuff(v, d) {
     if (d.top) return;
-    const M = v.car.m, S = v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0] });
+    const M = v.car.m, S = xtScS(v);
     if (xtZone(d.lx / (M.len * 0.5), d.lz / (M.wid * 0.5))[0] !== 'S') return;
-    const k = d.lz < 0 ? 0 : 1; if (time - S.t[k] <= XT_SCR.gapT) return;
+    const k = d.lz < 0 ? 0 : 1; xtReach(S, k, d.lx, XT_SCR.r); if (time - S.t[k] <= XT_SCR.gapT) return;
     S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev + d.amt); S.n[k]++; S.t[k] = time;
   }
 
@@ -10621,7 +10629,7 @@ const Render = (function () {
   function pieceMat(v, m) {
     if (!m || v.pk) return m;
     if (m === v.body.material && m.userData.dirt) return ownRnd(() => {   // (a kit car's body: the same program, its uniforms copied)
-      const q = dirtyCarMat(!!(m.defines && 'XT_CUT' in m.defines), !!(m.defines && 'XT_SCR' in m.defines)); q.userData.dirt.value = m.userData.dirt.value; q.userData.scr.value = m.userData.scr.value; q.userData.char.value.copy(m.userData.char.value); q.userData.scrS.value.copy(m.userData.scrS.value); q.userData.scrL.value = m.userData.scrL.value; for (let k = 0; k < HM.n; k++) q.userData.hit.value[k].copy(m.userData.hit.value[k]); q.userData.hitN.value = m.userData.hitN.value;
+      const q = dirtyCarMat(!!(m.defines && 'XT_CUT' in m.defines), !!(m.defines && 'XT_SCR' in m.defines)); q.userData.dirt.value = m.userData.dirt.value; q.userData.scr.value = m.userData.scr.value; q.userData.char.value.copy(m.userData.char.value); q.userData.scrS.value.copy(m.userData.scrS.value); q.userData.scrX.value.copy(m.userData.scrX.value); q.userData.scrL.value = m.userData.scrL.value; for (let k = 0; k < HM.n; k++) q.userData.hit.value[k].copy(m.userData.hit.value[k]); q.userData.hitN.value = m.userData.hitN.value;
       if (m.emissive) { q.emissive.copy(m.emissive); glowMats.add(q); } return q; });   // (glowMats: its glow goes on with the time of day, pieceGlow)
     if (sharedCarRes().m.has(m)) return m;
     return ownRnd(() => { const q = m.clone(), cg = m.userData.cg; if (cg) cgMat(q, cg.glass, cg.key); if (m === v.body.material && q.emissive) glowMats.add(q); return q; });   // (the 11's panels, the formula's paint, a burning car's copies: their programs' keys kept)

@@ -116,6 +116,6 @@ Popravek v kodi ni potreben; reference teh štirih vrstic v `tests/golden/perf.j
 ### Spoj z jedrom trkov #1932 (23. 12., `main` `92e4932ed`)
 
 - **Steklo po odločitvi uporabnika 14. 12.** (kot #1932 na `main`): ko jedro razbije stran (`c.winOut`), počijo vse njene šipe naenkrat in zgornja polovica izpade; z močjo udarca ali poškodbo več. Lahek udarec ne poči nobene. Različica P5 »šipa poči za stopnjo ob vsakem trku« je odstranjena (stikalo `xGlass`, `XGL`, `XC.glass`), z njo meritve zgoraj, ki jo omenjajo. Steklo na cesti in oprijem na njem ostaneta.
-- **Ena sled barve**: na boku avta, ki ima praske (`scrS`), riše samo `xtScuff` / `xtScrape`; `hitMark` ostane za nos, rep, vogale, udarce s strehe in avte brez `scrS`.
+- **Ena sled barve**: na boku avta, ki ima praske (`scrS`), riše samo `xtScuff` / `xtScrape`; `hitMark` ostane za nos, rep, vogale, udarce s strehe in avte brez `scrS`. Praske so tanke in z mehkimi robovi, samo na dotaknjenem delu boka (`uScrX`, `xtReach`); pas se z drgnjenjem širi.
 - **MEDVED**: ločene šipe vrat so z novimi žarometi presegle mejo notranjega bloka (1413 od 1400, Visoki 1764 od 1750). Ročice pedalov pod armaturo so izpuščene (−18 trikotnikov): 1395 in 1746.
 - `giza` je medtem izbrisana (#1756).
