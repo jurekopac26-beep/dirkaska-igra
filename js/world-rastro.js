@@ -233,12 +233,12 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     // the concrete road (OSM surface=concrete to 2898 m past the start, asphalt beyond; the user's choice rastro-beton 2, 23. 12. 2026: an even grey
     // concrete, no joints and no marks): its own material with a fine grain, so World.cesta's asphalt wear leaves it alone. The shade is assumed.
-    // The shared tyre marks would lay dark rubber on it, and they have no zone: none on this road (out.ownMarks; the asphalt above goes without too; the rubber along the driven line stays, docs/zgumirana-linija.md),
-    // and the shared patches and tar bands nearly none (roadWear in js/tracks/rastro.js).
+    // The shared tyre marks, patches and tar bands begin where the asphalt does (slediOd in js/tracks/rastro.js, the user's choice rastro-asfalt-sledi 2,
+    // 23. 12. 2026); the rubber along the driven line stays on the concrete too (docs/zgumirana-linija.md).
     const cTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), R = rng(2898);
       for (let o = 0; o < im.data.length; o += 4) { const v = 236 + Math.floor(R() * 19); im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
       x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; out.ownTex.push(t); return t; })();
-    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898; out.ownMarks = true;
+    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -426,14 +426,14 @@
        stays where it was; open across a side road's mouth; its foot follows the verge down, so it stands in the ground wherever the verge falls to the
        ditch, on a retaining wall's coping it is thinner, an end has a face, and it runs into the bridge's parapet and into the W-beam); beyond it guardrails where the ground falls away and round the outside of the bends
        (on the bridge a concrete parapet), a marker post every ~50 m where there is neither (knockable where it fits: rrProps) ---- */
-    let nRail = 0;
+    let nRail = 0, zid = null;   // (zid: the wall's samples, [left, right])
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iWall = T.idx(sStart + 2568), wl = [new Uint8Array(N), new Uint8Array(N)];   // (the wall's samples, [left, right])
+      const iWall = T.idx(sStart + 2568), wl = zid = [new Uint8Array(N), new Uint8Array(N)];
       const zidF = [new Float32Array(N), new Float32Array(N)], zidO = [new Float32Array(N), new Float32Array(N)];   // (the wall's foot from the road's height and how far its outer face stands past Q's line, [left, right])
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
@@ -516,8 +516,10 @@
       const out_ = -turn, cell = turn > 0 ? 30 : 31, u0 = (cell % 8) / 8, v1 = 1 - Math.floor(cell / 8) / 8;
       for (const o of [-10, 0, 10]) { const [cx, cz, ci] = onSide(sStart + d + o, out_, 0.7); if (excluded(cx, cz)) continue;
         const cy = caGround(cx, cz), g = scen.get(cx, cz), fx = T.px[ci] - cx, fz = T.pz[ci] - cz, fl = Math.hypot(fx, fz) || 1, tx = -T.tx[ci] * 0.75 + fx / fl * 0.25, tz = -T.tz[ci] * 0.75 + fz / fl * 0.25, tl = Math.hypot(tx, tz);
-        box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
-        bannerQ(cx, cy + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
+        // (behind the 1 m wall the whole board stands above its top: the user's choice rastro-puscice-za-zidom 1, 23. 12. 2026; for the look only)
+        const by = zid[out_ > 0 ? 1 : 0][ci] ? Math.max(cy + 0.75, T.hy[ci] + 1.15) : cy + 0.75;
+        box(g, cx, cy - 0.2, cz, 0.08, by - cy + 0.75, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
+        bannerQ(cx, by, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
     });
     { const nm = (n) => T.names.find(q => q.n.startsWith(n));
       for (const [n, k, o] of [['Cascata', 3, -40], ['Serpentina 4', 5, -60], ['Alto da Serra', 7, 20]]) { const q = nm(n); if (q) signAt(sStart + q.d + o, 1, k); } }
