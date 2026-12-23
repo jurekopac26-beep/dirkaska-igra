@@ -26,10 +26,12 @@
   const FENCE = [0.5, 0.52, 0.5], PAVE = [0.66, 0.64, 0.6], PAVE_T = [0.7, 0.68, 0.64], KERB = [0.8, 0.79, 0.76];
 
   // the pieces (at most `step` metres) of a polyline [x, z, ...] off the road: nrNear's distance beyond the barrier at least `dd` (the tracks' own rule)
+  // and nothing of a segment that would stand on the road's other carriageway (naC: the track's out.naCesti, set by addRZ; Luanda's)
+  let naC = null;
   function pieces(fl, step, dd, fn) {
     for (let q = 0; q + 3 < fl.length; q += 2) {
       const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / step));
-      if (L < 0.3) continue;
+      if (L < 0.3 || (naC && naC(ax, az, bx, bz))) continue;
       const dx = (bx - ax) / L, dz = (bz - az) / L;
       for (let k = 0; k < n; k++) {
         const x0 = ax + (bx - ax) * k / n, z0 = az + (bz - az) * k / n, l = L / n, mx = x0 + dx * l / 2, mz = z0 + dz * l / 2;
@@ -59,7 +61,7 @@
       if (L < 0.3) { endOk = false; continue; }
       const n = Math.ceil(L / 2.5), dx = (bx - ax) / L, dz = (bz - az) / L, P = [], ok = [];
       for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; P.push([x, z, nrGround(x, z)]); }
-      for (let k = 0; k < n; k++) { const nn = nrNear((P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2); ok.push(!(nn.i >= 0 && nn.dd < 0.8)); }
+      for (let k = 0; k < n; k++) { const nn = nrNear((P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2); ok.push(!(nn.i >= 0 && nn.dd < 0.8) && !(naC && naC(P[k][0], P[k][1], P[k + 1][0], P[k + 1][1]))); }
       const rail = (i, j) => {   // the two rails from post i to post j, split where the ground between leaves their line by more than 5 cm
         let m = -1, dm = 0.05;
         for (let k = i + 1; k < j; k++) { const d = Math.abs(P[k][2] - P[i][2] - (P[j][2] - P[i][2]) * (k - i) / (j - i)); if (d > dm) { dm = d; m = k; } }
@@ -85,7 +87,7 @@
   function addRZ(id, out) {
     const R = RZ7[id], A = World.api, { box, vary, nrGround, nrNear } = A, lk = LOOK[id] || LOOK0, rnd = A.rng(7007);
     if (!(R.w.length || R.p.length) || !out || !out.root || !out.matV) return;
-    const ch = new A.Chunks(256);
+    const ch = new A.Chunks(256); naC = out.naCesti || null;
     // walls and retaining walls (k 0, 1), hedges (2): as the track's own; fences (3): fence() above
     for (const [k, h, ...fl] of R.w) {
       if (k <= 2) pieces(fl, 6, 0.8, (mx, mz, l, dx, dz) => {
