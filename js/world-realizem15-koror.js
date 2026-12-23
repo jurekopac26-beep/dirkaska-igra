@@ -17,6 +17,9 @@
 //   the shower (amenity=shower) 9530541685 (left, 31 m);
 //   the stream 548645036 (waterway=stream, the track's own data, def.streams; right, from 19 m beside the road, 152 m before the start line, down to
 //     the pond 548645035); js/world-prelaz.js draws no stream. The track's other stream, 438543909, is 0.5 km from the road: not drawn.
+//   the street lamps of the main road (lit=yes, 822-3961 m), on the left behind the barrier, one every 40 m (79 of them), and a low stone edge at the
+//     water's line on the causeways (embankment=yes, 822-1218 and 1366-1540 m), on both sides where the lagoon lies beside the road: the user's
+//     decisions of 23. 12. 2026. OSM has neither the lamps' spacing, side and form nor the edge's material: all of that is assumed.
 // Not drawn again: the ponds 548387865 (2.44 km, right, 57 m) and 548645035 (js/world-prelaz.js draws both, def.lakes).
 // Left out by the check in place(): the toilets 6139901317 and the showers 9530541686, 9530541684 (4-7 m from the centre line: on the game's wider
 //   road or at its wall). Not drawn: the shelters' points 6139893756 and 6139893750 (the pavilions' footprints are the same shelters); the house
@@ -75,6 +78,8 @@
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
   const BED = [-1.75, -1.1, -0.75, 0, 0.75, 1.1, 1.75], STEP = 0.5, BAND = 60, MIN = 6, BROOM = 2.2;   // (across the stream: the banks' feet, their crests, the water's edges, its middle; a sample every half metre; only a stream that comes this near the road; no stretch under 6 m; its room)
+  const LAMP = [822, 40, 79], LAMP_O = 1;   // the street lamps: the first one (m after the start line), the step, how many; metres behind the barrier's line
+  const EDGE = [[822, 1218], [1366, 1540]], ROCK = [0.5, 0.49, 0.46], ROCK_TOP = [0.62, 0.61, 0.57];   // the causeways with the stone edge; its stones
   let SEA = 0;
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -215,6 +220,42 @@
     return { at, lo, hi };
   }
 
+  // the lamps' feet; one that would stand in a side road's mouth or a house moves along the road, 2 m at a time
+  function lamps(blds) {
+    const ways = (T.def.stranske || []).filter(w => w[1] < 0), out = [];
+    const free = (x, z) => {
+      if (vrNear(x, z).dd < 0.6) return false;   // (another stretch of the road)
+      if (blds.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(c * dx + s * dz) < b.L / 2 + 0.8 && Math.abs(c * dz - s * dx) < b.W / 2 + 0.8; })) return false;
+      return !ways.some(w => { const p = w[6]; for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t) < w[3] / 2 + 2.2) return true; } return false; });
+    };
+    for (let k = 0; k < LAMP[2]; k++) for (let q = 0; q < 17; q++) {
+      const d = LAMP[0] + LAMP[1] * k + (q & 1 ? -1 : 1) * 2 * Math.ceil(q / 2), i = T.idx(T.startS + d), o = -(T.bl[i] + LAMP_O), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+      if (free(x, z)) { out.push({ x, z, d, a: Math.atan2(T.nz[i], T.nx[i]) }); break; }
+    }
+    return out;
+  }
+  // the stone edge: a stone about every 1.3 m where the bank's ground goes under the water, its top 0.3-0.45 m above it; none where the land goes on
+  function edge(scen, R) {
+    let n = 0;
+    for (const [a, b] of EDGE) for (const sg of [-1, 1]) {
+      const row = [];
+      for (let d = a; d <= b; d += 1.3) {
+        const f = (T.startS + d) / T.ds, i = Math.floor(f), t = f - i, at = (o) => [lerp(T.px[i] + sg * T.nx[i] * o, T.px[i + 1] + sg * T.nx[i + 1] * o, t), lerp(T.pz[i] + sg * T.nz[i] * o, T.pz[i + 1] + sg * T.nz[i + 1] * o, t)];
+        const bar = lerp(sg > 0 ? T.br[i] : T.bl[i], sg > 0 ? T.br[i + 1] : T.bl[i + 1], t); let o = bar + 0.6;
+        while (o < bar + 9 && ground(...at(o)) > SEA + 0.05) o += 0.2;
+        row.push(o < bar + 9 && ground(...at(o + 3)) < SEA ? { o, at } : null);
+      }
+      const p = row.map((q, k) => { if (!q) return null; let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (row[j]) { s += row[j].o; m++; } return q.at(s / m); });   // (the terrain's facets smoothed out of its line)
+      for (let k = 0; k + 1 < p.length; k++) {
+        const u = p[k], v = p[k + 1]; if (!u || !v) continue;
+        const l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (l > 3) continue;
+        const x = (u[0] + v[0]) / 2, z = (u[1] + v[1]) / 2, c = 0.86 + R() * 0.28, top = 0.3 + R() * 0.15;
+        box(scen.get(x, z), x, SEA - 0.7, z, l * 1.04, top + 0.7, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), true); n++;
+      }
+    }
+    return n;
+  }
+
   function table(g, o) {
     const { at, lo, hi } = site(o, 0.9, 0.8), y = (lo + hi) / 2, r = o.rot;
     { const [x, z] = at(0, 0); box(g, x, y + 0.71, z, 1.8, 0.05, 0.74, r, WOOD, WOOD_TOP, true); }   // (the top)
@@ -267,11 +308,11 @@
 
   const DRAW = [table, fitness, toilets, shower];
   const pre0 = L.pre, extra0 = L.extra; let cur = null;
-  L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
+  L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); cur.lamp = lamps(k.blds); for (const p of cur.lamp) k.exclPush(p.x, p.z, 1.5); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const { items, houses, beds, near, own } = cur, r0 = own.map(e => e.r); cur = null;
+    const { items, houses, beds, near, own, lamp } = cur, r0 = own.map(e => e.r); cur = null;
     for (const e of own) e.r = 0;
     const ok = items.filter(o => !k.excluded(o.x, o.z)), okB = houses.filter(b => !k.excluded(b.x, b.z));   // (a house, a crowd or a plot of the game's on the spot: not drawn)
     // the streams' stretches, cut where another thing holds the ground; a building there holds its walls and a metre, not its whole circle (548645036 runs 3 m past a hall)
@@ -285,6 +326,9 @@
     for (const b of okB) (b.kind ? house : pavilion)(k.scen.get(b.x, b.z), b, R);
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
     brooks(k.scen, wet, rng(L.seed + 1504));
+    const stones = edge(k.scen, rng(L.seed + 1505)), lit = World.cesta && World.cesta.svetilka ? lamp : [];
+    for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); }
+    if (k.out && k.out.marks) k.out.marks.road = { lamps: lit.map(p => p.d), stones };   // (for the tests)
     if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length, brooks: wet.map(Q => Math.round(Q.length * STEP)) };   // (for the tests)
   };
 })();
