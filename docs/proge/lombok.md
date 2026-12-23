@@ -21,6 +21,7 @@ Dirkališče ob plažah južne obale otoka Lombok pri Kuti, v pravi postavitvi i
   - Naša postavitev, ne iz virov: natančna mesta in število redarjev, šotorov, vozil in skupin ter barve; oranžna oblačila redarjev so iz povzetka iskanja, brez preverjenega članka.
 - **Viri:** © OpenStreetMap (ODbL 1.0; svež izvoz 23. 12. 2026), Copernicus DEM GLO-30, Sentinel-2 (sedem posnetkov, september in oktober 2024–2026), ESA WorldCover 2021, višina krošenj Meta in WRI; za dan dirke javna novinarska poročila (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/lombok/config.json`) in `tools/lombok/build.py`.
 - **Test:** `tests/lombok.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 16. ovinek, ravna obalna ravnica in ciljna ravnina, boksi, izletne cone, tribune, morje in obzorje, servisne ceste in poti, potoki in mostovi, imena, dirka v suhem in v dežju).
+- **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-lombok.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 5 od 6 tabel skupnega graditelja (1 je stala pred ovinkom 3.687 m za ovinek 3.885 m). Ostala scena, rob trka in vožnja so enaki.
 
 ## Popis po odsekih 200 m (23. 12. 2026)
 
