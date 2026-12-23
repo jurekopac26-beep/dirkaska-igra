@@ -36,7 +36,7 @@
     const AT = LK.at, nb = LK.numC || (LK.ban === RB_BAN ? ['#1c2856', '#fff', '#e2202c'] : ['#0b3b2a', '#fff', '#f2c21a']);   // (Bathurst's numbers bottle green and gold; LK.numC: a world's own, Tuzla's)
     for (let k = 1; k <= LK.nums; k++) cell(AT.num + k - 1, nb[0], nb[1], String(k), 52, nb[2]);
     ['300', '200', '100'].forEach((t, k) => cell(AT.brake + k, '#f4f4f0', '#111', t, 50, '#111'));
-    LK.ban.forEach(([t, bg, fg, st], k) => cell(AT.ban + k, bg, fg, t, t.length > 10 ? 30 : 38, st));
+    LK.ban.forEach(([t, bg, fg, st], k) => cell(AT.ban + k, bg, fg, LK.banBlank ? '' : t, t.length > 10 ? 30 : 38, st));   // (LK.banBlank: the boards in their colours, no words on them: Pembrey)
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
   const RB_BAN = [['MURTAL', '#1c2856', '#fff', '#e2202c'], ['SPIELBERG', '#e2202c', '#fff', '#fff'], ['START · ZIEL', '#16181c', '#fff', '#e2202c'], ['STEIERMARK', '#1f7a3a', '#fff', '#fff'],
@@ -466,9 +466,10 @@
     const Pt = T.bank ? (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o]   // (a banked corner tilts the road, its kerbs, verges and barriers: Zandvoort)
       : (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: tex.curb, vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true });   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
+    if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
     // a road of tarmac and gravel (def.surf: Kildare's rallycross): its gravel (Core's sf 5) drawn as gravel (js/world.js's makadam: the
@@ -645,6 +646,7 @@
       if (PER) { if (side === PSD && PD) { const p = T.pitAt(i * ds); if (p) return p.gap ? -1 : 4; } return baleOn[side2(side)][i] || wallOn[side2(side)][i] ? 3 : 4; }
       if (side === PSD && PD) { const p = T.pitAt(i * ds); if (p) return p.gap ? -1 : 1; }
       if (LK.allWall) return 1;   // (walls all round: Envalira's banks of ploughed snow, LK.wallLook)
+      if (LK.barKind) { const k = LK.barKind(i / N, side); if (k !== undefined) return k; }   // (the track's own, from its sources: Pembrey's tyre walls and rails per OSM; undefined: as below)
       if (tyreOn[side2(side)][i]) return 2;
       const d = dS(i * ds); if (d > -420 && d < 280) return 1;
       return wallOn[side2(side)][i] ? 1 : 0;
@@ -742,13 +744,13 @@
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.9, shirts: LK.shirts });   // spectators (instanced)
     if (SC) for (const k of SC.krogi) CR.avoid(k[0], k[1], k[2]);   // (nobody stands on a side road)
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
-    if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits)
+    if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);
-      for (const { p, hw, k: kc } of PADS) {
+      for (const { p, hw: hw0, k: kc, w } of PADS) {
         const pts = []; let pr = -1, v = 0;
-        for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = j ? 1 : 0; q <= n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
+        for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = j ? 1 : 0; q <= n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n, w ? w[j / 2] + (w[j / 2 + 1] - w[j / 2]) * q / n : hw0]); }
         for (let j = 0; j < pts.length; j++) {
-          const [x, z] = pts[j], a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl;
+          const [x, z, hw] = pts[j], a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl;
           if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / tileL;
           const E = [-hw, 0, hw].map(o => [x + nx * o, z + nz * o]);
           if (E.some(([ex, ez]) => { const nn = nrNear(ex, ez); return (nn.i >= 0 && nn.dd < 1.2) || P.pad(ex, ez, 0) !== 0; })) { pr = -1; continue; }
@@ -1178,7 +1180,7 @@
     /* ---- marshal posts, turn numbers, braking boards ---- */
     const mPosts = [];   // (the posts' places: js/world-rbring-dan.js puts the race day's marshals at them)
     const roomSide = (s) => { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx(s + d); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; };
-    for (let d = 200, k = 0; !PER && d < L - 480; d += 360, k++) {   // marshal post: a white hut with an orange roof and a flag pole
+    for (let d = 200, k = 0; !PER && !LK.noPosts && d < L - 480; d += 360, k++) {   // (LK.noPosts: a track's own huts where the map has them, LK.extra: Pembrey) marshal post: a white hut with an orange roof and a flag pole
       const s = sAt(d), side = k % 2 ? roomSide(s) : -roomSide(s), [x, z, i] = onSide(s, side, 2.4), y = nrGround(x, z), g = scen.get(x, z);
       if (excluded(x, z) || (side === PSD && PD && T.pitAt(s))) continue;
       box(g, x, y - 0.2, z, 2.4, 2.5, 2.2, T.hd[i], [0.94, 0.94, 0.92], [0.95, 0.45, 0.1], true);
@@ -1192,7 +1194,7 @@
     let nTV = 0;
     (PER ? [] : def.turns || []).forEach(([tx0, tz0], k) => {   // TV camera towers: scaffolding outside the big corners, a platform with a cameraman under an umbrella
       if (LK.tvSkip.includes(k)) return;   // (not at the kinks)
-      const i0 = T.nearestIdx(tx0, tz0), side = T.k[i0] > 0 ? -1 : 1, s = i0 * ds + 30, i = T.idx(s); if (side === PSD && PD && T.pitAt(s)) return;
+      const i0 = T.nearestIdx(tx0, tz0), side = T.k[i0] > 0 ? -1 : 1, [sTV, sRec] = (LK.tvAt || {})[k] || [30, 70], s = i0 * ds + sTV, i = T.idx(s); if (side === PSD && PD && T.pitAt(s)) return;   // (LK.tvAt: a corner's own metres past its middle for the tower and the truck)
       const [x, z] = onSide(s, side, 7), y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i], ph = 6.5; if (excluded(x, z) || nrSlope(x, z) > 0.5) return;
       const st = [0.62, 0.63, 0.66], c = Math.cos(hd), sn = Math.sin(hd), at2 = (a, b) => [x + c * a - sn * b, z + sn * a + c * b];
       for (const [a, b] of [[-1.1, -1.1], [1.1, -1.1], [1.1, 1.1], [-1.1, 1.1]]) { const [px, pz] = at2(a, b); box(g, px, y - 0.3, pz, 0.12, ph + 0.3, 0.12, hd, st, null, true); }
@@ -1204,7 +1206,7 @@
         box(g, px, y + ph + 0.15, pz, 0.06, 2.6, 0.06, hd, st, null, true); cone(g, px, y + ph + 2.4, pz, 1.4, 0.55, 8, [0.95, 0.95, 0.93], [0.86, 0.12, 0.16], 0); }
       exclPush(x, z, 4); CR.avoid(x, z, 2.2); nTV++;
       if (LK.recov.includes(k)) {   // (Styria: at Turns 1, 3 and 4) a recovery truck and the medical car behind the barrier after the corner
-        const s2 = i0 * ds + 70, i2 = T.idx(s2), [rx, rz] = onSide(s2, side, 5), ry = nrGround(rx, rz), hd2 = T.hd[i2], c2 = Math.cos(hd2), s3 = Math.sin(hd2), gr = scen.get(rx, rz);
+        const s2 = i0 * ds + sRec, i2 = T.idx(s2), [rx, rz] = onSide(s2, side, 5), ry = nrGround(rx, rz), hd2 = T.hd[i2], c2 = Math.cos(hd2), s3 = Math.sin(hd2), gr = scen.get(rx, rz);
         if (!excluded(rx, rz) && nrSlope(rx, rz) < 0.3) {
           box(gr, rx + c2 * 2.6, ry + 0.4, rz + s3 * 2.6, 2.2, 2.3, 2.4, hd2, [0.98, 0.72, 0.1], [0.95, 0.95, 0.93], true);   // the truck: cab, flat bed, the crane and its beacons
           box(gr, rx - c2 * 1.4, ry + 0.4, rz - s3 * 1.4, 5.4, 0.9, 2.4, hd2, [0.3, 0.31, 0.34], [0.36, 0.37, 0.4], true);

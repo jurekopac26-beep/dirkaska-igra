@@ -73,6 +73,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     !!p0 && p0.t > 0.99 && P[0] > 0 && P[1] < -100 && P[2] > 100 && 1 / kmax > 150 && dfs > T.len - 400 && nBox === 13 && def.pitRow[0] > P[1] + 60 && def.pitRow[1] < P[2] - 30
       && P[3] > def.pitRow[0] && P[3] < def.pitRow[1] + 10 && def.walls.some(w => w[0] <= P[1] && w[1] >= P[2] && w[2] === 1),
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
+  check('width: 11.4 m all round (the median of OSM\'s paved area of the track; docs/proge/lusail.md)', Math.abs(T.w * 2 - 11.4) < 0.01 && !T.wa, `${(T.w * 2).toFixed(1)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 90 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.9 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
 }
@@ -95,6 +96,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('scenery: 30 or more service roads (OSM), each of 2 points or more, at least 80 % of their points outside the barriers', nr >= 30 && !short && inb / np <= 0.2, `${nr} roads, ${np} points, ${inb} inside the barriers`);
   let nt = 0, tin = 0; for (let k = 0; k + 1 < sk.tr.length; k += 2) { const qq = near(sk.tr[k], sk.tr[k + 1]); nt++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i]) + 3) tin++; }
   check('scenery: 500 or more palms and lone trees (OSM), none inside the barriers nor within 3 m past them', nt >= 500 && !tin, `${nt} trees, ${tin} inside`);
+  let nc = 0, cin = 0, low = 1e9, high = 0; for (let k = 0; k < sk.nad.length;) { const h = sk.nad[k], m = sk.nad[k + 1]; nc++; low = Math.min(low, h); high = Math.max(high, h);
+    for (let q = 0; q < m; q++) { const qq = near(sk.nad[k + 2 + q * 2], sk.nad[k + 3 + q * 2]); if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i]) + 3) cin++; } k += 2 + m * 2; }
+  check('scenery: the six footprints OSM draws as sculptures, low flat roofs (4-10 m), all of them 3 m or more past the barriers', nc === 6 && !cin && low >= 4 && high <= 10, `${nc} roofs, ${low}-${high} m high, ${cin} points inside`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7]), def.say]);
   check('names: only places and plain descriptions (no name of the circuit, its owners, races or sponsors)', !/losail|international|formula|grand prix|\bgp\b|superbike|motogp|airways|federation/i.test(words));
 }

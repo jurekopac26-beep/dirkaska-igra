@@ -16,8 +16,10 @@
      end, not both on the one point OSM joins them at (assumed: the lanes' own tapers are not in OSM).
    Kept open (docs/realizem.md: only from sources): the I/9's bridge west of the circuit (OSM bridge=yes, layer=1: no height; the terrain
      model there holds only a few metres of it), so the main road is drawn only where it lies on the ground (its embankment too).
-   Not drawn again: the raceway's own links across the infield (deliberately left out, js/tracks/sosnova.js), the noise barrier and the
-     fence (#844), the streams, the power lines and the buildings (js/world-sosnova.js); a road inside the barriers.
+   Drawn too: the raceway's own links across the infield that this layout leaves out
+     (OSM highway=raceway, ways 30857652, 30857653, 318068134), only their asphalt and only outside the barriers (cut along
+     them, so it runs up to the barrier as if on under it): the barriers, the run-offs and the road are as they were. Width: the lap's own (11 m, assumed: no width in OSM).
+   Not drawn again: the noise barrier and the fence (#844), the streams, the power lines and the buildings (js/world-sosnova.js); a road inside the barriers.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-22; metres, origin = the junction where the route
    starts, x east, z south (tools/sosnova/sosnova.json's lat0/lon0); the lines simplified to 0.25 m.
    ===================================================================================================================================== */
@@ -81,15 +83,31 @@
   };
   const tone = (c, x, z) => { const f = 0.95 + 0.08 * patch(x + 500, z); return [c[0] * f, c[1] * f, c[2] * f]; };
 
+  // the raceway's links across the infield: OSM's nodes, the first and the last on the lap; a smooth curve through them, a point every 1.5 m
+  const LINKS = [
+    [31.6, -139.9, 40.5, -118.9, 56.2, -99.7, 95.9, -68.3],
+    [0, 0, -18.2, -10.4, -38, -25.2, -56.2, -58.2, -81.2, -121.5],
+    [31.6, -139.9, 17.9, -137.3, 4.9, -119.8, -44.2, -100.7, -75.5, -124.8, -81.2, -121.5],
+    [31.6, -139.9, 17.9, -137.3, -44.6, -127.6, -75.5, -124.8, -81.2, -121.5]
+  ], LINK_HW = 5.5;
+  const LINK = LINKS.map((W) => {
+    const C = []; for (let q = 0; q < W.length; q += 2) C.push(new THREE.Vector3(W[q], 0, W[q + 1]));
+    const cv = new THREE.CatmullRomCurve3(C, false, 'centripetal'), p = [];
+    for (const v of cv.getSpacedPoints(Math.ceil(cv.getLength() / 1.5))) p.push(v.x, v.z);
+    return p;
+  });
+
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
   // the car parks' camp cells (js/world-rbring.js lays them before this scenery) keep off these roads: none whose 16 m square (11 m to its
   // corners) would reach the asphalt (the land cover's built-up cells lie over the I/9 at the junction and along it to the south-west)
-  LK.lotOk = (x, z) => { for (const W of WAYS) { const m = wide(W) / 2 + 11; for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < m) return false; } return true; };
+  LK.lotOk = (x, z) => { for (const W of WAYS) { const m = wide(W) / 2 + 11; for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < m) return false; }
+    for (const p of LINK) for (let q = 0; q < p.length; q += 2) if (Math.hypot(x - p[q], z - p[q + 1]) < LINK_HW + 11) return false;
+    return true; };
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, links: 0, linkA: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
@@ -172,6 +190,41 @@
         if (k % 2 === 0 && near(x, z, 45)) CR.avoid(x, z, h + 0.4);
       }
     }
+
+    // the raceway's links: each row across cut to its longest part outside the barriers (EDGE m clear of them), 6 points on it; the runs of
+    // such rows are the pieces (none under 20 m²: no slivers between two barriers); one a little over the other where they fork
+    const EDGE = 0.35, LC = [0.88, 0.88, 0.9];
+    LINK.forEach((p, li) => {
+      let run = [], area = 0;
+      const lay1 = () => {
+        if (area >= 20) {
+          let pi = -1, prb = null, pr = null;
+          for (const [x, z, nx, nz, a, b, v] of run) {
+            const O = [0, 0.2, 0.4, 0.6, 0.8, 1].map(t => a + (b - a) * t), P = O.map(o => [x + nx * o, z + nz * o]);
+            const cur = [P.map(([X, Z]) => [X, nrGround(X, Z) + 0.08 + li * 0.012, Z]), P.map(([X, Z]) => tone(LC, X, Z)), O.map(o => [o / 3, v / 3])];
+            const rb = rbAt(x, z); if (pr && prb !== rb) pi = rb.row(...pr);
+            const i = rb.row(...cur); if (pr) rb.link(pi, i, 0, 5); pi = i; prb = rb; pr = cur;
+            const m = (a + b) / 2, h = (b - a) / 2; exclPush(x + nx * m, z + nz * m, h + 1); CR.avoid(x + nx * m, z + nz * m, h + 1);
+          }
+          st.links++; st.linkA += area;
+        }
+        run = []; area = 0;
+      };
+      for (let q = 0, v = 0; q < p.length; q += 2) {
+        const x = p[q], z = p[q + 1], j = Math.max(0, q - 2), k = Math.min(p.length - 2, q + 2), dx = p[k] - p[j], dz = p[k + 1] - p[j + 1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+        const out = (o) => past(x + nx * o, z + nz * o, EDGE), D = q ? Math.hypot(x - p[q - 2], z - p[q - 1]) : 0; v += D;
+        const edge = (i, o) => { for (let t = 0; t < 6; t++) { const m = (i + o) / 2; if (out(m)) i = m; else o = m; } return i; };   // (between a point outside and one inside)
+        let best = null, a = null;
+        for (let o = -LINK_HW; o <= LINK_HW + 0.01; o += 0.5) {
+          const is = out(o); if (is && a === null) a = o > -LINK_HW ? edge(o, o - 0.5) : o;
+          if (a !== null && (!is || o > LINK_HW - 0.01)) { const b = is ? o : edge(o - 0.5, o); if (!best || b - a > best[1] - best[0]) best = [a, b]; a = null; }
+        }
+        if (!best || best[1] - best[0] < 0.3) { lay1(); continue; }
+        run.push([x, z, nx, nz, best[0], best[1], v]); area += D * (best[1] - best[0]);
+      }
+      lay1();
+    });
+    st.linkA = Math.round(st.linkA);
 
     // the car park: laid on the ground in 4 m cells (whole ones share their corners within a tile; the edge ones cut to the outline,
     // Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers
