@@ -7495,7 +7495,10 @@ const Garage3D = (function () {
     cat: { sportni: 'sport', super: 'sport', dirkalni: 'sport', teren: 'big', tovornjaki: 'big', posebni: 'big', elektricni: 'ev' },
     col: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 }, order: ['hauba', 'filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti'], hull: {} };
   function bayKind(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return k && BAY.lay[k] ? k : 'small'; }
-  function baySpots(cv) { return BAY.lay[bayKind(cv)] || BAY.spots; }
+  // (K83, LEV S: its short lid's raised edge and the air filter stood in front of the battery by the hinge; here the battery stands
+  // in the nose ahead of the arch, as in the car itself (mounts.akumulator), and the filter beside the engine behind it)
+  const BAY_LEVS = [['turbo', 0.62, 0.68], ['filter_zraka', 0.34, -0.5], ['akumulator', 0.68, -0.68], ['cip', 0.3, 0.46], ['vzmeti', 0.4, 0.82], ['vzmeti', 0.4, -0.82]];
+  function baySpots(cv) { if (cv && cv.M && cv.M.id === 'levs') return BAY_LEVS; return BAY.lay[bayKind(cv)] || BAY.spots; }
   // (a part's outline: its shapes once more, a little bigger, their back faces only in the part's colour, unlit)
   function bayHull(q, el) { const m = BAY.hull[el] || (BAY.hull[el] = new THREE.MeshBasicMaterial({ color: BAY.col[el] || 0xffffff, side: THREE.BackSide, toneMapped: false, fog: false }));
     // (N20, the user 15. 12. late: »debel neonski svetleč obris«: the hull thick, round it a wider one added to the picture, its glow)
