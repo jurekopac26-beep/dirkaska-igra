@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, RB, TAU, VRC, VRT, atSf, box, clamp, cone, crowdCtx, crowdFinish, crowdRun, cyl, gable, ico, lerp, ouCutMat, pkGroundMat,
-    rng, rpHash, sstep, starCone, vary, vrDem, vrDist, vrGH, vrGritTex, vrGround, vrLCf, vrNear, vrPrep, vrSlope, vrWater
+    rng, rpHash, sstep, starCone, vary, vrDem, vrDist, vrGH, vrGritTex, vrGround, vrGroundRail, vrLCf, vrNear, vrPrep, vrSlope, vrWater
   } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); HKR = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
@@ -553,7 +553,7 @@
     {
       const need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let n = -8; n <= (c.i1 - c.i0 + N) % N + 8; n++) need[sd][W(c.i0 + n)] = 1; }
-      for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], si = side > 0 ? 1 : 0, gA = (d) => { const o = side * (bar + d); return vrGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
+      for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], si = side > 0 ? 1 : 0, gA = (d) => { const o = side * (bar + d); return vrGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         for (const d of [4, 8, 13, 19, 26]) if (gA(d) < -(d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[si][i] = 1; need[si][W(i + 1)] = 1; break; } }
       const white = [0.92, 0.92, 0.9], whiteB = [0.72, 0.72, 0.7], postC = [0.86, 0.86, 0.84];
       for (const side of [-1, 1]) {

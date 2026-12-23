@@ -146,10 +146,16 @@
     if (L) { const e = W.e, shore = W.h + 0.9 - 0.35 * e; if (e > -30) f = Math.min(f, e > 0 ? Math.max(W.h - 3.5, shore) : lerp(shore, f, sstep(0, -30, e))); }   // (the water line ~3 m inside the shore polygon)
     return f;
   }
+  let vrStaro = false;
+  function vrBlend(dd) {   // the share of the real terrain dd metres beyond the barrier (0: the road's own height). The frozen tracks as they were: all of it
+    // only 42 m out, so the slopes by the road looked flat; the others have it 20 m out. Up to 9 m the same on both: more than a terrain cell's diagonal
+    // (VRC), so no triangle that reaches inside the barriers changes (the road, its verge and whatever stands there keep their ground)
+    const w = sstep(1, 42, dd), d = T.def; return dd <= 9 || vrStaro || d.test || d.pending ? w : Math.max(w, sstep(9, 20, dd));   // (vrStaro: vrGroundRail)
+  }
   function vrH(x, z) {   // terrain height
     const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn; let h;
     if (i < 0) h = vrFar(x, z);
-    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), sstep(1, 42, dd)); }
+    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), vrBlend(dd)); }
     const pads = VR.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k], d = Math.hypot(x - p.x, z - p.z), pb = p.b || 12; if (d < p.r + pb) h = lerp(p.h, h, sstep(p.r, p.r + pb, d)); }   // level plots: the huts, the car park at the pass
     for (const b of VR.gul) {   // a gully under a bridge: a stream bed bw wide with steep banks, out to 60 m either side (only where that bridge's own stretch is the nearest road)
       if (i < 0 || Math.abs(i - b.i) * T.ds > b.half + 30) continue;
@@ -210,6 +216,15 @@
     const G = VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
     if (u + v <= 1) { const a = vrGH(i, j); return a + u * (vrGH(i + 1, j) - a) + v * (vrGH(i, j + 1) - a); }
     const d = vrGH(i + 1, j + 1); return d + (1 - u) * (vrGH(i, j + 1) - d) + (1 - v) * (vrGH(i + 1, j) - d);
+  }
+  function vrGroundRail(x, z, gh = vrGH, hAt = vrH) {   // the ground as the rule for the rails and the marker posts reads it: with the land's share as on the frozen tracks (vrBlend), so
+    // both stand where they always did (the posts on the verge can be knocked over: the verge drives the same whatever the slope behind the barrier);
+    // gh, hAt: a world's own height at a grid vertex (kept) and at a point (Los Caracoles', Tianmen's)
+    const G = VR.G, d = T.def, st = d.test || d.pending, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, O = G.rail || (G.rail = new Map());
+    const at = (a, b) => { const h = gh(a, b), k = b * G.nx + a, dd = G.dd[k]; if (st || dd <= 9 || dd >= 42) return h; let o = O.get(k);
+      if (o === undefined) { vrStaro = true; try { o = hAt(G.x0 + a * VRC, G.z0 + b * VRC); } finally { vrStaro = false; } O.set(k, o); } return o; };
+    if (u + v <= 1) { const a = at(i, j); return a + u * (at(i + 1, j) - a) + v * (at(i, j + 1) - a); }
+    const e = at(i + 1, j + 1); return e + (1 - u) * (at(i, j + 1) - e) + (1 - v) * (at(i + 1, j) - e);
   }
   function vrSlope(x, z) { const a = vrGround(x - 2.5, z), b = vrGround(x + 2.5, z), c = vrGround(x, z - 2.5), d = vrGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function vrSnow(x, z, A, ny) {   // how much of the first snow of the autumn lies at (x, z) (A: metres above the sea, ny: the ground's slope): from ~1480 m on the flatter
@@ -1174,7 +1189,7 @@
     return out;
   }
 
-  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
+  Object.assign(API, { VRC, VRHC, VRSP, VRSQ, VRT, stubExcl, stubGeo, stubProps, stubRails, stubVerge, vrBlend, vrCol, vrDem, vrDist, vrFar, vrGCol, vrGH, vrGritTex, vrGround, vrGroundRail, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubH, vrStubs, vrTileGeo, vrTileOn, vrTreeGeo, vrWater, vrsicProps });   // (what World and the other worlds use of this one)
   Object.defineProperties(API, { STG: { get: () => STG, set: (v) => { STG = v; } }, VR: { get: () => VR, set: (v) => { VR = v; } }, VRS: { get: () => VRS, set: (v) => { VRS = v; } } });
   World.keep('STG', 'vrsic');   // (the side roads' table: World.build frees the last build's for the other worlds, vrStubs makes it again in each build that has side roads)
   World.keep('VR', 'vrsic');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
