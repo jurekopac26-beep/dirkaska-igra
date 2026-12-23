@@ -685,7 +685,7 @@
 
     /* ---- the old Transandine railway (closed since 1984) along the valley and past Portillo: its gravel bed and the rusted rails, the snow sheds over
        it (concrete, half-buried), its bridges; only within the corridor ---- */
-    let nRailway = 0;
+    let nRailway = 0; const bedG = new Chunks(220, true);   // (bedG: the sides of its bed, in the terrain's own material)
     {
       const bedR = [0.5, 0.47, 0.43], bedP = [0.58, 0.55, 0.5], stone = [0.56, 0.53, 0.48], rust = [0.42, 0.26, 0.17], shed = [0.6, 0.58, 0.54], shedT = [0.56, 0.5, 0.44];
       for (const r of def.rail || []) {
@@ -706,8 +706,12 @@
           g.quadUp(A(x0, z0, -1.7, y0), A(x0, z0, 1.7, y0), A(x1, z1, 1.7, y1), A(x1, z1, -1.7, y1), [bed, bed, bed, bed]);
           // the bed's sides down to the ground where it is filled; at the road a stone wall closes its end (whether the bridge over the road still stands is not known)
           if (!brg) for (const sd of [-1, 1]) { const F = (x, z, y, e) => { const h = y - caGround(x + ux * sd * 1.7, z + uz * sd * 1.7); if (h < 0.05) return A(x, z, sd * 1.72, y - 0.1); let q = null; const wm = e < 0 || e >= n - 1 || cut[e] || inR(r.br, (cum[e] + cum[e + 1]) / 2) ? 3 : 12; for (let w = 1; w <= wm; w++) { const p = A(x, z, sd * (1.7 + w), 0), nn = API.vrNear(p[0], p[2]), gy = caGround(p[0], p[2]); if (q && nn.i >= 0 && nn.dd < 1) break; q = p; q[1] = Math.min(y, gy) - 0.15; if (y - gy < w / 1.9) break; } return q; };   // (out at 1.9 in 1 till it meets the ground, never into the road; steep at a stone wall)
-            const f0 = F(x0, z0, y0, k - 1), f1 = F(x1, z1, y1, k + 1), n0 = API.vrNear(f0[0], f0[2]), n1 = API.vrNear(f1[0], f1[2]); if ((n0.i >= 0 && n0.dd < 0.6) || (n1.i >= 0 && n1.dd < 0.6)) continue; const bs = [bed[0] * 0.94, bed[1] * 0.94, bed[2] * 0.92];
-            g.quadO(A(x0, z0, sd * 1.7, y0), A(x1, z1, sd * 1.7, y1), f1, f0, bs, [mx, (y0 + y1) / 2 - 30, mz]); }
+            const f0 = F(x0, z0, y0, k - 1), f1 = F(x1, z1, y1, k + 1), n0 = API.vrNear(f0[0], f0[2]), n1 = API.vrNear(f1[0], f1[2]); if ((n0.i >= 0 && n0.dd < 0.6) || (n1.i >= 0 && n1.dd < 0.6)) continue;
+            // (the ground's scree, as the terrain round it: its colour, grit and UVs; shaded from the side's own slope at the bed into the ground's at the foot, where it runs out without an edge)
+            const V = (p, q, foot) => { const sx = (caGround(p[0] + 2.5, p[2]) - caGround(p[0] - 2.5, p[2])) / 5, sz = (caGround(p[0], p[2] + 2.5) - caGround(p[0], p[2] - 2.5)) / 5, k = foot ? 0 : 0.6 * clamp((p[1] - q[1]) / Math.max(0.5, Math.hypot(p[0] - q[0], p[2] - q[2])), 0, 0.7);
+              const nx = -sx + ux * sd * k, nz = -sz + uz * sd * k, l = Math.hypot(nx, 1, nz); return [p, [nx / l, 1 / l, nz / l], caGCol(p[0], p[2]), [p[0] / 10, -p[2] / 10]]; };
+            const e0 = A(x0, z0, sd * 1.7, y0), e1 = A(x1, z1, sd * 1.7, y1), a = V(e0, f0), b = V(e1, f1), c = V(f1, e1, true), d = V(f0, e0, true), inn = [mx, (y0 + y1) / 2 - 30, mz], gb = bedG.get(mx, mz);
+            for (const [p, q, t] of [[a, b, c], [a, c, d]]) gb.triON(p[0], q[0], t[0], p[1], q[1], t[1], inn, p[2], q[2], t[2], p[3], q[3], t[3]); }
           for (const [e, ex, ez, ey, sg] of [[k - 1, x0, z0, y0, 1], [k + 1, x1, z1, y1, -1]]) if (!r.pot && (cut[e] === 2 || (!brg && e >= 0 && e < n - 1 && !cut[e] && inR(r.br, (cum[e] + cum[e + 1]) / 2)))) { const cx = ex + dx / L * 0.6 * sg, cz = ez + dz / L * 0.6 * sg, bot = Math.min(ey - 1, ...[-2, 0, 2].map(o => caGround(ex + ux * o, ez + uz * o))) - 0.8;
             box(g, cx, bot, cz, 1.4, ey - 0.04 - bot, 4.4, Math.atan2(dz, dx), stone); box(g, cx, ey - 0.05, cz, 1.5, 0.3, 4.5, Math.atan2(dz, dx), [0.62, 0.59, 0.54]); }
           if (!r.pot) for (const o of [-0.5, 0.5]) g.quadUp(A(x0, z0, o - 0.04, y0 + 0.16), A(x0, z0, o + 0.04, y0 + 0.16), A(x1, z1, o + 0.04, y1 + 0.16), A(x1, z1, o - 0.04, y1 + 0.16), [rust, rust, rust, rust]);
@@ -849,6 +853,7 @@
     /* ---- finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    { const bg = new THREE.Group(); bg.name = 'bedSides'; bedG.addTo(bg, tMat, false, true); for (const m of bg.children) m.geometry.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count), 1)); root.add(bg); }
     fac.addTo(sceneryGroup, API.ouCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: caAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: caAtlas2(def.curves || []), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
