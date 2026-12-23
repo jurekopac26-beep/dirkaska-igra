@@ -130,15 +130,52 @@ Veja `dodelava/kanaba-faza-2` nad `dodelava/kanaba-odgovori`. Vsa proga s kamero
 
 Vprašanja (`docs/slike/kanaba/faza-2-vprasanja.webp`), nič od tega ni spremenjeno:
 
-- **A, 2400 D**: ograja se ob hiši prekine in kolovoz se konča tik za mejo vožnje, brez stika s cesto. Ali je dovoz v resnici speljan do asfalta? (ograje: #2119)
+- **A, 2400 D**: ograja se ob hiši prekine in kolovoz se konča tik za mejo vožnje, brez stika s cesto. Ali je dovoz v resnici speljan do asfalta? (ograje: #2119) **Odgovor 23. 12. (kartica 317): podaljšan do asfalta, glej »Tretja faza«.**
 - **B, 4300 L**: ograja med krakoma serpentine se konča na planoti, preden doseže zavoj. Kje se konča v resnici, v virih ni.
 - **C, 4400 L**: med zgornjim in spodnjim krakom je del brežina in del zid; kaj stoji v resnici, v virih ni (#2102).
 - **D, 4600 D**: pobočje pod cesto je temno in strmo (#2102).
 - **Pot OSM w1249344226** (`unclassified`, neasfaltirana, 83 m levo od d ≈ 2132) se ceste ne dotika in je ni v igri. Ali naj se nariše?
-- **Stalna ograja ob ustju 4700 D** ostaja odprto vprašanje.
+- **Stalna ograja ob ustju 4700 D** ostaja odprto vprašanje. **Odgovor 23. 12. (kartica 316): vrsta stebričkov, ko ni dneva dirke, glej »Tretja faza«.**
 
 ### Popravek, brežine ob hišah (B484, 23. 12. 2026)
 
 - **2400 D**: brežina parcele je segala čez cestno stojnico (d 2398, 19 m desno). Brežina se zdaj ustavi pred stojnicami, razglediščem in sosednjimi hišami; ista napaka je bila pri več hišah med 2380 in 2480 m.
 - Brežine imajo teksturo tal (prej enobarvna ploskev).
 - Ostane: pri osmih hišah brežina na posameznih robnih točkah še sega čez sosednji tloris (največ 6 od 90 preverjenih točk, 2478 D). Fizika, os in širina ceste so nespremenjene.
+
+## Tretja faza, K26 (23. 12. 2026)
+
+Veja `dodelava/kanaba-faza-3` nad `zbirna/faza-2b-2312`, brez PR. Izvedena sta odgovora uporabnika na kartici 316 in 317 (stran Odločitve, 23. 12.), nič drugega.
+
+- **316, ustje 4700 D, ko ni dneva dirke** (`?dan=0`): mejo vožnje pokaže vrsta 19 stebričkov čez vrzel v ograji (d 4682–4704, dolžina črte 27,8 m, razmik ~1,5 m), 0,3 m za črto ograje, enak videz kot pri priključkih drugih prog (`js/world-cesta.js`): temna noga, oranžno telo z belima pasovoma, višina ~1 m. Samo izris v kosih pokrajine, se ne podrejo. Na dan dirke (možnosti A, B, C) stebričkov ni; pri B in C ostane trak. Razmik, višina in videz so **ocena** po vzorcu igre; kaj tam stoji v resnici, v virih ni. Odločitev seje: stebrički samo pri 4700 D, ker ustje 2384 L zapira ograja.
+- **317, kolovoz v vasi (2385 D, OSM w841185883)**: trak kolovoza zdaj sega čez bankino do asfalta (prej se je končal ~2 m za črto ograje); +34 m traku, +2070 oglišč. Samo videz: voziti se po njem ne da, `def.sideRoads` je nespremenjen. Širina 5 m je **ocena** (OSM širine nima); stik s cesto je v OSM skupno vozlišče obeh poti.
+- **Rob trka in naklon, pred = po** (izmerjeno v igri, `?dan=0`): meja vožnje desno 15,87 m (4680), 15,12 m (4700), 14,86 m (4706), levo 7,90 m; pri 2384 nespremenjena; vrsta ograje po vzorcih enaka. Naklon ceste: −2,40 % (2370), −2,97 % (2380), −3,86 % (2390), −4,48 % (2400), −4,57 % (4680), −3,84 % (4700), −3,08 % (4720).
+- **Poraba**: novih klicev risanja ni (oboje v obstoječih kosih); oglišč približno +6 tisoč na vso progo (ocena: kolovoz +2070 izmerjeno, stebrički ~4 tisoč) (zadnja meritev `tests/golden/perf.json`: največ 259 klicev, 707 tisoč oglišč; meja ~300 / ~900 tisoč).
+- Slike (kamera za avtom, `?dan=0`): `docs/slike/kanaba-faza-3/ustje-4700-d-pred-po.webp`, `kolovoz-2370-d-pred-po.webp`, `kolovoz-2385-d-pred-po.webp`.
+- **Golden**: potrebna je osvežitev posnetkov proge Kanaba (kolovoz pri 2385 D je viden v vseh načinih; stebrički samo z `?dan=0`), samo prek `golden.yml`; tukaj ni osvežen.
+- Ostane: rob kolovoza ob asfaltu je stopničast (celice traku), barva je svetlejša od odcepa 2384 L.
+
+## Odgovori 23. 12., K39 (mesta 2, 3 in 4)
+
+Veja `dodelava/kanaba-odgovori-2312` nad `dodelava/kanaba-faza-3`, brez PR. Izvedena je odločitev uporabnika `kanaba-mesta` A (vprašanja B, C in D iz »Druge faze«): mesta zgladimo, vožnja enaka. Os, širina, meja vožnje, višine ceste in `stepCS` so nespremenjeni; tla so drugačna samo za ograjo.
+
+- **Mesto 2, 4300 L (ograja)**: ograja na levi teče brez prekinitve do vrha serpentine (`railMore`, d 4300–4336); pod njo je zid do konca planote (d ≈ 4326, prej do 4306), tako da se ograja in zid končata skupaj. **Ostane**: v jami na notranji strani zavoja (R ≈ 8 m) se svetle plošče roba bankine še križajo; to riše skupni graditelj za vse prelaze in ga tu nismo spreminjali.
+- **Mesto 3, 4400 L (brežina in zid)**: med krakoma je zdaj en sam zid po vsej dolžini (prag strmine za zid 0,3 namesto 1,2 na d 4255–4345, `bkMore`); temne nazobčane brežine na koncu zidu ni več.
+- **Mesto 4, 4600 D (pobočje)**: pod cesto je enakomeren nasip z naklonom ~0,95 : 1 (d 4500–4650, do 110 m od ograje; tla se samo dvignejo, `fillFix` v `js/world-kanaba-obcestje.js`); temne stene ni več. Ograja, gledalci, hiši in stranska cesta pri 4700 so na istem mestu.
+- **Skupna koda**: `js/world-prelaz.js` ima dve novi stikali (`bkMore`, `railMore`), vklopljeni samo za Kanabo; druge proge ostanejo enake.
+- **Brez vira**: kaj od tega v resnici stoji (zid ali brežina, konec ograje, oblika nasipa), OSM in višinski modeli ne povedo; vse troje je ocena po odločitvi uporabnika.
+- **Risanje** (`PERF_ONLY=kanaba`, brez `--update`): 217 klicev na sliko (največ 285), 609 tisoč oglišč (največ 794 tisoč); pred spremembo 218 (285) in 608 tisoč (793 tisoč). Pod mejo 300 / 900 tisoč.
+- Slika: `docs/slike/kanaba/odgovori-2312-pred-po.webp`.
+- **Kolovoz 2400 D (pripomba B550, OSM w841185883)**: stopničastega konca ob asfaltu ni več; trak kolovoza ima počez 10 polj namesto 4 (po 0,5 m), zato se oblika bankine ne kaže več skozenj. Slika (zgoraj po, spodaj pred): `docs/slike/kanaba/odgovori-2312-kolovoz-po-pred.webp`.
+- **Pripombe pregleda B550, nespremenjeno**: stebrički pri 4700 D se vidijo samo z `?dan=0` (v igri je privzet dan dirke C) in so ocena brez vira; kolovoz gre še vedno tik ob nadstrešku hiše (lega po OSM); testa za stebričke in kolovoz ni. Potreben je golden Kanaba (svet, perf).
+
+### Kaj se je ob progi premaknilo (K55, 23. 12. 2026)
+
+Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvetja in kamnov ob Kanabi na osnovi veje (`e9adf4e`) in na njeni glavi (`019a6e9`), primerjane ena z drugo. Razdalje so metri dirke najbližje točke osi.
+
+- **Skalne gmote na pobočjih** (473 prej, 483 zdaj): premešane po **vsej progi**, nobena ni na istem mestu kot prej.
+- **Skalni bloki ob vznožju vsekov** (319 prej, 320 zdaj): prvih 263, do ~4250 m, je bitno enakih; od ~4300 m do cilja je 56 prejšnjih zamenjalo 57 drugih.
+- **Trava, cvetje, balvani in kamni ob cesti** (26 501 prej, 26 382 zdaj): spremenjeni samo med ~4264 m in ~4652 m, to je tam, kjer so tla drugačna (zid pri 4300–4345, nasip 4500–4650). 234 jih stoji na istem mestu na drugi višini, 171 šopov trave in cvetja je odpadlo, 52 je novih (od tega 19 kamnov). Zunaj tega odseka, tudi od 4652 m do cilja, je vse bitno enako.
+- **Vzrok**: bloki in gmote jemljejo števila iz enega naključnega niza (`js/world-prelaz.js:1356`, `RV`), blok, ki ga strmina tal izloči ali sprejme, pa porabi drugo število števil. Ko so se tla pri ~4300 m spremenila, se je niz zamaknil: za vse bloke od tam naprej in za vse gmote, ker se te rišejo za bloki. Trava in kamni imajo svoja niza s stalno porabo, zato se pri njih pozna samo sprememba tal.
+- **Na cesti ni nič**: najbližja skala je 15,6 m od osi (prej 11,5 m), nobena bližje kot 8 m; cesta je široka 9 m.
+- Posledica za golden: slike Kanabe se spremenijo po vsej progi, ne samo na mestih 2, 3 in 4.

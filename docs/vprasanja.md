@@ -236,6 +236,10 @@ Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-
 Odločeno 9. 12. 2026: **C**. Vklopljeno na veji `dodelava/kanaba-dan-dirke`, slika `docs/slike/kanaba-dan-dirke/C-1.webp`.
 
 Odprto (viri ne odločijo, `docs/proge/kanaba-dan-dirke.md`): trak **A rdeče-bel (priporočeno)** / B rumen / C oranžen; varnostni avto **A svetel pikap (priporočeno)** / B policijski / C oba; rešilec **A bel z rdečim pasom (priporočeno)** / B bel s fluorescentnimi polji / C rumen.
+
+### `kanaba-mesta`
+
+Kanaba, mesta 2, 3 in 4 (ograja levo 4300 m, brežina in zid levo 4400 m, pobočje desno 4600 m). Odločeno 23. 12. 2026: **A**, zgladimo, vožnja enaka. Izvedeno na veji `dodelava/kanaba-odgovori-2312`, slika `docs/slike/kanaba/odgovori-2312-pred-po.webp`; podrobnosti `docs/proge/kanaba.md`, »Odgovori 23. 12., K39«.
 ### `rastro-dan-dirke`
 
 Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 2026): zapora ceste, trak, stožci, redarji, gasilsko in reševalno vozilo, šotori; vse za ograjo, brez novih gledalcev, +1 klic risanja. Kartica na strani 2, slike `docs/slike/rastro-dan-dirke/` (start 15 m, cilj 4160 m, ležeče). Preizkus v igri: `?rrdan=A|B|C`.
