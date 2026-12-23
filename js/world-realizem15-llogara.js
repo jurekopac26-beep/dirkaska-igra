@@ -33,7 +33,8 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   // the footpaths: [the OSM way, the mapped width in metres (0: not mapped), the way's points from the road outwards: x, z in the game's metres
-  // (the start line at 0, 0; x east, z south)]
+  // (x east, z south; read with the start line of the shorter road at 0, 0, its finish at FIN: placed from the finish line, so a longer approach leaves them where they are)]
+  const FIN = [1245.9, 2041.3];
   const PATHS = [
     [724489414, 1.5, [0.4, 0.0, 0.1, -16.4, -0.4, -35.7, 7.4, -49.3, 22.5, -66.2]],
     [1319029066, 0, [765.1, 1056.2, 745.6, 1075.1, 736.7, 1086.9, 718.5, 1100.7, 709.9, 1107.6]],
@@ -60,10 +61,10 @@
   // before the terrain: each path's samples beyond the road's verge and in the band (from the road outwards: nothing of a path beyond the band or
   // beyond another leg of the road), and their room (no trees, rocks or people on a path)
   function place({ exclPush }) {
-    const paths = [], own = [], N = T.N;
+    const paths = [], own = [], N = T.N, f = T.idx(T.finishS), dx0 = T.px[f] - FIN[0], dz0 = T.pz[f] - FIN[1];
     const inBand = (x, z) => { for (let i = 0; i < N; i++) { const dx = T.px[i] - x, dz = T.pz[i] - z; if (dx * dx + dz * dz <= BAND * BAND) return true; } return false; };
     for (const [, w, p] of PATHS) {
-      const hw = (w || WIDTH) / 2, all = line(p), pts = [];
+      const hw = (w || WIDTH) / 2, all = line(p.map((v, k) => v + (k % 2 ? dz0 : dx0))), pts = [];
       for (const q of all) { if (near(q.x, q.z) < CLEAR) { if (pts.length) break; continue; } if (!inBand(q.x, q.z)) break; pts.push(q); }
       for (let k = 0; k < pts.length; k += 3) own.push(exclPush(pts[k].x, pts[k].z, hw + 1.4));
       if (pts.length) paths.push({ pts, hw, whole: pts[pts.length - 1] === all[all.length - 1] });
