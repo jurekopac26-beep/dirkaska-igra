@@ -250,11 +250,13 @@ const Core = (function () {
       } }
       // gravel strips (def.gravelStrips = [[from, to, side, width], ...], metres after the start line, side -1 left / 1 right; closed
       // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Styria circuit laid at the exits of Turns 9 and
-      // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt)
-      this.gstrip = null;
+      // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt). An optional fifth value: the
+      // metres from the kerb's outer edge to where the gravel begins (Spa, Sepang: from the map; the ground between is the track's usual one)
+      this.gstrip = this.gstrip0 = null;   // (gstrip: the gravel's outer edge, gstrip0: its inner one, both from the kerb's outer edge)
       if (def.gravelStrips && !open) {
         const g = this.gstrip = [new Float32Array(N), new Float32Array(N)];
-        for (const [a, b, side, wd] of def.gravelStrips) for (let d = a; d <= b; d += ds / 2) g[side > 0 ? 1 : 0][this.idx(this.startS + d)] = wd;
+        const g0 = def.gravelStrips.some(S => S[4] > 0) ? this.gstrip0 = [new Float32Array(N), new Float32Array(N)] : null;
+        for (const [a, b, side, wd, off] of def.gravelStrips) for (let d = a; d <= b; d += ds / 2) { const i = this.idx(this.startS + d), si = side > 0 ? 1 : 0; g[si][i] = wd + (off || 0); if (g0) g0[si][i] = off || 0; }
       }
       // mown grass (def.mown = [[from, to, side], ...], metres after the start line, side -1 left / 1 right): a wide verge that is grass and not
       // a gravel trap, although the barrier stands far enough for one (see surface: grass grip there, for now only in the 'nova' physics; the
@@ -1891,7 +1893,7 @@ const Core = (function () {
 
     // surface at a query result: 0 asphalt, 1 curb, 2 grass, 3 gravel (def.runoffTarmac: the wide run-off areas are asphalt, 4 as paving;
     // def.runoffEarth: driven as earth, 5, with the new physics only (nova: Car.stepNova and the trailer behind such a car), else as without it;
-    // def.gravelStrips: gravel just past the kerb), 5 makadam; 6 a puddle on it (in the rain, inRain: def.rain's puddles); 7 cobbles
+    // def.runoffGrass: grass, 2; def.gravelStrips: gravel past the kerb), 5 makadam; 6 a puddle on it (in the rain, inRain: def.rain's puddles); 7 cobbles
     // (def.setts), 8 cobbles in the rain; 9 a roundabout's island of dense tall grass (def.rings isl 'tall': grass, slower; Car.ws and so the rest of the
     // game, the sound, the marks, the dirt, the commentary, the network, see it as grass, 2); a road of several kinds (_buildSections): the width, the road's
     // surface and the verge's at the query's sample. A side road (q.k >= 0, past the road's own asphalt): asphalt, or makadam on a forest road, the gravel of the verge past its edge
@@ -1923,11 +1925,11 @@ const Core = (function () {
       }
       const i = q.a;
       if ((nova && this.kerbLR ? this.kerbLR[d > 0 ? 1 : 0] : this.curbS ? this.curbS[d > 0 ? 1 : 0] : this.curb0 || this.curb)[i] && ad <= w + this.curbW) return 1;   // (kerbLR: def.kerbs, curbS: def.curbAt, each only on its side)
-      if (this.gstrip) { const g = this.gstrip[d > 0 ? 1 : 0][i]; if (g > 0 && ad <= w + this.curbW + g) return 3; }
+      if (this.gstrip) { const si = d > 0 ? 1 : 0, g = this.gstrip[si][i]; if (g > 0 && ad <= w + this.curbW + g && !(this.gstrip0 && ad < w + this.curbW + this.gstrip0[si][i])) return 3; }
       if (nova && this.trI && !(this.gmown && this.gmown[d > 0 ? 1 : 0][i])) return this._inTrap(d > 0 ? 1 : 0, i, q.t, ad) ? 3 : 2;   // (def.traps: gravel on the traps' own outlines, grass elsewhere)
       const grav = (this.gravW ? this.gravW[d > 0 ? 1 : 0][i] : d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova === true && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
-      return grav ? (nova === true && this.def.runoffEarth ? 5 : this.def.runoffTarmac ? 4 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
+      return grav ? (nova === true && this.def.runoffEarth ? 5 : this.def.runoffTarmac ? 4 : this.def.runoffGrass ? 2 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
     }
   }
 
@@ -8179,9 +8181,10 @@ const Core = (function () {
       if (track.sectors) this.secBest = [Infinity, Infinity, Infinity];   // (the best time in each sector of the race so far)
       this._prof();
       // the open road (Vršič): its traffic and its people (opts.traffic: the duel with one rival; opts.police: the run from the police;
-      // opts.netTf: online, beg s prijatelji, the same traffic on every phone from the host's opts.seed, no duel and no time penalties)
+      // opts.netTf: online, beg s prijatelji, the same traffic on every phone from the host's opts.seed, no duel and no time penalties;
+      // opts.tfDens: the traffic's density of its own, e.g. Ti loviš (js/zabava/lov.js) as thin as in the run from the police)
       const netTf = !!(opts.netTf && RMS.length);
-      if (track.open && (opts.traffic || opts.police || netTf) && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, opts.police || netTf ? 0.85 : 1); this.tf.net = netTf; }   // (net: the friends' cars count for the traffic, see Traffic.step)
+      if (track.open && (opts.traffic || opts.police || netTf) && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, opts.tfDens || (opts.police || netTf ? 0.85 : 1)); this.tf.net = netTf; }   // (net: the friends' cars count for the traffic, see Traffic.step)
       if (opts.endless && !this.tf && EN.tracks.indexOf(track.def.id) >= 0 && this.player && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, 1); this.en = new Endless(this); }   // (the endless drive: race.en, its window of traffic in race.tf)
       if (track.open && opts.police && !opts.noPlayer && !this.timeTrial) this.pol = new Police(this);   // (the run from the police: race.pol)
     }
@@ -9948,8 +9951,8 @@ const Core = (function () {
       en: { name: 'Home Cup', desc: 'Three short tracks to begin with: a lake, a town and gravel.' } },
     { id: 'superstars', name: 'Kratke proge', desc: 'Kratke proge z boksi in Monako.', tracks: ['gozd', 'toskana', 'grom', 'monaco'],
       en: { name: 'Short tracks', desc: 'Short tracks with pits, and Monaco.' } },
-    { id: 'legende', name: 'Legende', desc: 'Pet slavnih prog v pravem merilu: Bathurst, Spa, Štajerska, Suzuka in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
-      en: { name: 'Legends', desc: 'Five famous tracks at full scale: Bathurst, Spa, Styria, Suzuka and Nürburg.' } },
+    { id: 'legende', name: 'Legende', desc: 'Štiri slavne proge v pravem merilu: Bathurst, Spa, Štajerska in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
+      en: { name: 'Legends', desc: 'Four famous tracks at full scale: Bathurst, Spa, Styria and Nürburg.' } },
     { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),
       en: { name: 'Grand Championship', desc: 'All the circuits of the game, one after another.' } },
   ];

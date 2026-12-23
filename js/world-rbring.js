@@ -524,9 +524,10 @@
       addM(gr, aMat); if (LN_G < 2 || (c0 / CH) % LN_G === LN_G - 1 || c0 + CH >= N) addM(gl, lMat); addM(gk, cMat); if (gg) addM(gg, gvMat);
     }
     /* ---- run-offs: pale asphalt from the kerb (or the edge) to just before the barrier where the barrier stands far out (Core: T.gravL /
-       gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit ---- */
+       gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit; with def.runoffGrass
+       (Sepang) the verge's mown grass stays there, its gravel is def.gravelStrips' alone ---- */
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
-    {
+    if (!def.runoffGrass) {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
       // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples OUTSIDE the run-off: the drawn asphalt is full width over
       // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
@@ -556,7 +557,28 @@
     }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */
-    if (def.gravelStrips) {
+    if (def.gravelStrips && def.runoffGrass) {
+      // gravel traps lying in the grass (Core's T.gstrip and T.gstrip0: their outer and inner edges from the kerb's outer edge, in steps every 5 m
+      // from the map): the edges as the mean over ~5 m each way within a trap, so they run in curves, the ends drawn in; just above the verge
+      const nS = Math.round(5 / ds), gs = new Chunks(128 * CKF, true), uvg = (p) => [p[0] / 2.5, -p[2] / 2.5], o0 = w + T.curbW, sand = [0.84, 0.8, 0.7], lip = [0.66, 0.64, 0.5];
+      const on = (si, i) => T.gstrip[si][(i + N) % N] > 0, mean = (E, si, i) => { let sum = E[si][i], n = 1; for (const dir of [-1, 1]) for (let q = 1; q <= nS; q++) { const u = (i + dir * q + N) % N; if (!on(si, u)) break; sum += E[si][u]; n++; } return sum / n; };
+      for (const side of [-1, 1]) {
+        const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
+        const edge = (i) => {   // the four edges of the trap across the track at sample i: [inner, its lip, the outer lip, outer]
+          let a = o0 + (T.gstrip0 ? mean(T.gstrip0, si, i) : 0), b = Math.min(o0 + mean(T.gstrip, si, i), bar[i] - 0.7), m = 4; for (let q = 1; q < 4; q++) if (!on(si, i - q) || !on(si, i + q)) { m = q; break; }
+          const c = (a + b) / 2, h = Math.max(0, b - a) / 2 * [0, 0.45, 0.75, 0.92, 1][m], l = Math.min(0.5, h * 0.4); return [c - h, c - h + l, c + h - l, c + h];
+        };
+        const pt = (i, o) => { const vr = rbVerge(i, side), [o1, h1] = vr[1], [o2, h2] = vr[2]; return Pt(i, side * o, lerp(h1, h2, clamp((o - o1) / (o2 - o1 || 1), 0, 1)) + 0.05); };
+        const col = (i, o) => { const q = i * ds, k = 0.97 + 0.07 * Math.sin(q * 0.11 + o * 0.6) + 0.05 * Math.sin(q * 0.37 - o * 1.3); return sand.map(v => v * k); };   // (raked, in lighter and darker patches)
+        for (let i = 0; i < N; i++) {
+          const j = (i + 1) % N; if (!on(si, i) || !on(si, j)) continue;
+          const E = edge(i), F = edge(j); if (E[3] - E[0] < 0.3 && F[3] - F[0] < 0.3) continue;
+          const P0 = E.map(o => pt(i, o)), P1 = F.map(o => pt(j, o)), C0 = E.map((o, k) => (k % 3 ? col(i, o) : lip)), C1 = F.map((o, k) => (k % 3 ? col(j, o) : lip)), G = gs.get(P0[0][0], P0[0][2]);
+          for (let k = 0; k < 3; k++) G.quadUp(P0[k], P0[k + 1], P1[k + 1], P1[k], [C0[k], C0[k + 1], C1[k + 1], C1[k]], [uvg(P0[k]), uvg(P0[k + 1]), uvg(P1[k + 1]), uvg(P1[k])]);
+        }
+      }
+      gs.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
+    } else if (def.gravelStrips) {
       const gs = new GB(true), gbl = new GB(), blue = [0.1, 0.32, 0.86], gcl = LK.gravel ? [0.86, 0.82, 0.72] : [1.05, 1.05, 1.05], uvg = (p) => [p[0] / 2.5, -p[2] / 2.5];
       for (const [a, b, side, wd] of def.gravelStrips) {
         for (let d = a; d < b - 0.01; d += ds) {

@@ -159,7 +159,16 @@
       const slope = (x, z) => Math.hypot(mtGround(x + 3, z) - mtGround(x - 3, z), mtGround(x, z + 3) - mtGround(x, z - 3)) / 6;
       const legs = ctx.legs || [], inLeg = (x, z) => { for (const g of legs) { const dx = x - g.cx, dz = z - g.cz, r = dx * g.ux + dz * g.uz, v = -dx * g.uz + dz * g.ux; if (r > g.r0 - 2 && r < g.rEnd + 4 && Math.abs(v) < g.hw + 3) return true; } return false; };
       const pitRoad = World.api && World.api.pitRoadAt;   // (nothing on the pit road's junctions: tests/browser/pitjoin.test.mjs)
-      const bad = (x, z) => gAt(MG.SD, x, z) < 4 || (ctx.roadMask && ctx.roadMask(x, z)) || inLeg(x, z) || (pitRoad && pitRoad(x, z, 1.5));
+      // nothing on the pit lane either, on the concrete strip behind the pit wall or on the apron in front of the paddock building (mtPits:
+      // the bands reach past the pit wall as past any barrier, so tufts, bushes and the lawn's stripes lay on the lane's asphalt): on the
+      // pits' side from the pit wall (on the way in and out, where the lane is still coming over, from 2.5 m before the lane's edge) out to
+      // 2.5 m past the paved ground (Core Track.pitAt; the junctions themselves: pitRoad above)
+      const PD = def.pit, PB = def.pitBld, pitB = PD ? { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 } : null, pSd = PD && PD[0] < 0 ? -1 : 1, pOut = PB ? PB[2] : 0;
+      if (PD) for (let d = PD[1]; d <= PD[2]; d += 4) for (const o of [0, pSd * (Math.max(pOut, Math.abs(PD[0]) + 3.5) + 3)]) { const p = atSf(sStart + d, o); pitB.x0 = Math.min(pitB.x0, p[0]); pitB.x1 = Math.max(pitB.x1, p[0]); pitB.z0 = Math.min(pitB.z0, p[1]); pitB.z1 = Math.max(pitB.z1, p[1]); }
+      const inPit = (x, z) => { if (!PD || x < pitB.x0 || x > pitB.x1 || z < pitB.z0 || z > pitB.z1) return false;
+        const q = ctx.near(x, z); if (q.i < 0) return false; const dl = q.lat * pSd, p = T.pitAt(q.i * ds); if (!p) return false;
+        return dl > (p.gap ? w + 0.1 : p.t > 0.999 ? p.wall : Math.max(p.wall, p.lin - 2.5)) && dl < Math.max(p.lout, pOut * p.t) + 2.5; };
+      const bad = (x, z) => gAt(MG.SD, x, z) < 4 || (ctx.roadMask && ctx.roadMask(x, z)) || inLeg(x, z) || (pitRoad && pitRoad(x, z, 1.5)) || inPit(x, z);
       const n0 = root.children.length;
       World.ext.goreRob({ excluded, root, out }, 'montreal', { gH: mtGround, slope, lc: mtKind, near, bad });
       out.lise = mtPatches(ctx, n0);
@@ -460,9 +469,9 @@
       quad(gp, s0, s1, oi + 3.18, oi + 3.36, oj + 3.36, oj + 3.18, 0.033, wl);
       if (((q / 2) | 0) % 2 === 0) quad(gp, s0, s1, oi - 3.36, oi - 3.18, oj - 3.18, oj - 3.36, 0.033, wl);
       if (pi.t > 0.999 && pj.t > 0.999) { quad(gp, s0, s1, pi.wall + 0.45, oi - 3.5, oj - 3.5, pj.wall + 0.45, 0.022, [0.72, 0.72, 0.7]);   // (the strip behind the pit wall: concrete)
-        quad(gp, s0, s1, oi + 3.5, PB[2], PB[2], oj + 3.5, 0.022, apC); if (q % 20 === 0) quad(gp, s0, s1, oi + 3.5, oi + 3.7, oj + 3.7, oj + 3.5, 0.03, wl); }
+        quad(gp, s0, s1, oi + 3.5, PB[2], PB[2], oj + 3.5, 0.022, apC); if ((q - PD[1]) % 20 === 0) quad(gp, s0, s1, oi + 3.5, oi + 3.7, oj + 3.7, oj + 3.5, 0.03, wl); }
       else if (pi.t > 0.05) quad(gl, s0, s1, oi + 3.5, Math.max(oi + 3.6, PB[2] * pi.t), Math.max(oj + 3.6, PB[2] * pj.t), oj + 3.5, 0.02, one, true);   // (the way in and out: asphalt out to the building line)
-      if (q % 6 === 0) { const p = atSf(s0, sg * (oi + 2)); exclPush(p[0], p[1], 9.5); }   // (no trees in the lane, on its strip or apron)
+      if ((q - PD[1]) % 6 === 0) { const p = atSf(s0, sg * (oi + 2)); exclPush(p[0], p[1], 9.5); }   // (no trees in the lane, on its strip or apron; counted from PD[1], which is odd here: q % 6 was never 0)
     }
     K.pitJunction(gl, gp, null);   // the deceleration and acceleration lanes, the gores (in the lane's meshes; the ground flat)
     // the 80 km/h line across the lane at its two ends
