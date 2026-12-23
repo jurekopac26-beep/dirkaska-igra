@@ -134,7 +134,11 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 - **Zaobljen konec zameta**: ob ustju stranske ceste se zamet na 9 m dvigne in razširi od tal. Skupni `js/world-gore.js` ima za to stikalo `bankRound`, privzeto izklopljeno; vklopljeno samo v Koli.
 - Drevesa pod žico in na jasi se ne narišejo (78 dreves graditelja prek novega stikala `trees.omit`, 37 smrek in brez pasu); druga ostanejo na svojih mestih.
 
-**Meritve**: `js/tracks/koli.js` nespremenjen; zgoščenke roba levo in desno, osi in višin so pred in po enake (rob trka in vožnja enaka). `perf` Koli največ 276 klicev in 805 tisoč oglišč (enako kot prej). Test Koli 14/14.
+**Meritve**: `js/tracks/koli.js` nespremenjen; zgoščenke roba levo in desno, osi in višin so pred in po enake (rob trka in vožnja enaka). `perf` Koli največ 276 klicev in 805 tisoč oglišč (enako kot prej). Test Koli 14/14, `npm run test:related` 31/31. Svet drugih šestih nezamrznjenih prog z istim graditeljem (Ujarrás, Cusco, Krásna Hôrka, Ghoufi, Isuna, Tapini) je enak referenci.
+
+**Sprememba tal za zbite predmete**: ob koncih zametov sledijo novi obliki (`propFloor`), do 0,09 m nižje pred pregrado in do 0,9 m nižje za njo. To velja za predmete, ki jih avto zbije, ne za kolesa avtov.
+
+**Potreben golden**: `world` za `koli` (geometrija in tla predmetov; od reference je odstopal že v drugi fazi). Osveži ga Združevanje.
 
 **Slike** pred in po (100, 1805, 1890, 2892, 3535 m): veja `slike/koli-faza-3`, mapa `slike/koli-faza-3/`.
 
