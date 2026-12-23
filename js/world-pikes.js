@@ -2802,6 +2802,16 @@
     { s: 6244, sd: -1, a: 1.2, L: 36, W: 6, fl: 4, lot: 5.5, cars: 5, close: 'bar', marshal: 1, name: 'SUMMIT PARKING', sub: 'Lot B · Shuttle' },
   ];
   /* ---- round 6: side roads: junctions, turn-offs and car-park entrances along the course, closed for the race (own random stream) ---- */
+  // 'pikes' (asphalt) has them on the sides and under the names of OpenStreetMap (docs/proge/pikes-osm.md): key = the entry's s, null = no such road or trail
+  // meets the Highway there, an object = what differs; 'pikesg' keeps the list as it is
+  const PK_JN_OSM = {
+    580: { name: null, sub: null },   // (the unnamed service road; the numbered forest road is 334C, below)
+    1602: null, 2232: null, 3642: null,
+    3174: { s: 3140, sd: -1, a: 1.57 },
+    4020: { s: 4050, sd: 1 },
+  };
+  const pkJN = () => T.def.id !== 'pikes' ? PK_JN : PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
+    .concat({ s: 400, sd: -1, a: 1.95, L: 46, W: 4.2, fl: 2.5, gravel: 1, close: 'gate', name: 'FOREST ROAD 334C', sub: 'Service road', col: '#1f5a3a' }).sort((a, b) => a.s - b.s);
   function pkJunctions(K) {
     const R = rng(9621), { scen, w, N } = K, gy = pkGround, out = K.out, PI = Math.PI, ds = T.ds;
     const rail = out.pkRail || [new Uint8Array(N), new Uint8Array(N)]; delete out.pkRail;
@@ -2954,7 +2964,7 @@
       return 0; };
 
     /* ---- the side roads (PK_JN, above) ---- */
-    const JN = PK_JN.map(J => Object.assign({}, J, T.def.roadSurface === 'makadam' && !J.dirt ? { gravel: 1 } : null));   // (own copies: one() sets J.L on the aprons; the historic gravel road's side roads: gravel too)
+    const JN = pkJN().map(J => Object.assign({}, J, T.def.roadSurface === 'makadam' && !J.dirt ? { gravel: 1 } : null));   // (own copies: one() sets J.L on the aprons; the historic gravel road's side roads: gravel too)
     const Wc = [0.93, 0.93, 0.9], Yc = [0.95, 0.72, 0.12], st = { roads: 0, signs: 0, cars: 0, marshals: 0 };
     const one = (J) => {   // one side road with all its parts; returns its sections
       if (J.apron) { const F = frame(J.s); J.L = (J.sd > 0 ? F.br : F.bl) - w + J.apron; J.straight = 1; }
@@ -4173,7 +4183,7 @@
       const fc = (c, f) => [lerp(c[0], 0.4, f), lerp(c[1], 0.4, f), lerp(c[2], 0.41, f)];
       const gv = (i, k) => { const q = 0.9 + 0.2 * nF(i * T.ds / 9, 40 + k); return [gc[0] * q, gc[1] * q, gc[2] * q]; }, gIn = [0.66, 0.63, 0.6];   // the gravel's tone varies along it, greyer where it meets the asphalt
       // the side roads' mouths (PK_JN): the white edge line broken across them, [side, s0, s1] (the mouth's flared edges meet the Highway's edge at s -+ half its width / sin of its angle)
-      const jGap = PK_JN.filter(J => J.sd).map(J => { const h = (J.W / 2 + J.fl) / Math.sin(J.a); return [J.sd, J.s - h, J.s + h]; });
+      const jGap = pkJN().filter(J => J.sd).map(J => { const h = (J.W / 2 + J.fl) / Math.sin(J.a); return [J.sd, J.s - h, J.s + h]; });
       out.cestaRob = jGap.map(([sd, a, b]) => [a - 1, b + 1, sd]);   // (World.cesta: the asphalt's edge whole across the mouths)
       const jCut = (a, b, sd) => { let P = [[a, b]]; for (const [g, g0, g1] of jGap) if (g === sd && g1 > a && g0 < b) P = [].concat(...P.map(([x, y]) => [[x, Math.min(y, g0)], [Math.max(x, g1), y]].filter(([u, v]) => v - u > 0.05))); return P; };
       let gs = null;   // (the gravel strip: few vertices, chunks 4 times as long)
