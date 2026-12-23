@@ -26,6 +26,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - hiše iz obrisov 53 stavb iz OpenStreetMap, pod valovito pločevino (siva, rdeča, modra, zelena) ali ravnimi betonskimi strehami, generične in brez napisov.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) z oceanom in meglico pod pobočjem.
 - **Cesta**: bela prekinjena sredinska črta (privzeta, ker za oznake ni vira), črno-rumene smerne table in jeklene ograje. Nobenih imen podjetij ali znakov služb.
+- **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 11 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo na ustju; odcep pri 3091 m manjka, ker se odcepi pod preostrim kotom za graditelja. Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Material površine v viru ni določen.
 - **Živali**: makaki v gozdu, čaplje ob cesti.
 - **Približki**: trs, skale, drevje in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše so preproste oblike po obrisih.
 - **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj.

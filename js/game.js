@@ -36,7 +36,7 @@
      The menu's NEUPORABNO button (js/menu.js) keeps it: the test tracks (def.test) and the ones awaiting the user's choice (def.pending, one of
      them stays), the two cups made of test tracks alone, the missions and the new map. Elsewhere the game shows the real tracks only: a new
      player's track, the championships, the leaderboard, the host's tracks online, the achievements */
-  function nuTrack(d) { return !!d && (!!d.test || !!d.pending); }
+  function nuTrack(d) { return !!d && (!!d.test || !!d.pending || !!d.hidden); }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
   // the first real track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest:
   // MENU.lens, tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
   function firstTrackId() {
@@ -1362,12 +1362,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // a file's recording opened (H its header, frames the samples, js/napake.js has checked them): '' or why not
   function rrpOpen(H, frames) {
-    const d = Core.TRACKS.find(x => x.id === H.track); if (!d) return 'proge ' + H.track + ' ta različica igre nima';
+    const sola = SO.DEF && H.track === SO.DEF.id, d = sola ? SO.DEF : Core.TRACKS.find(x => x.id === H.track); if (!d) return 'proge ' + H.track + ' ta različica igre nima';
     if (mp && mp.race) return 'dirka s prijateljem še teče';
     const W = H.w >= REC_TL2 ? REC_TL2 : H.w >= REC_TL ? REC_TL : REC_W;   // (the width kept: with the trailers' angles (a road train's two) or without)
     if (H.w !== W) frames = frames.map(f => { const g = new Float32Array(1 + (H.n + 1) * W); g[0] = f[0]; for (let k = 0; k <= H.n; k++) for (let j = 0; j < Math.min(H.w, W); j++) g[1 + k * W + j] = f[1 + k * H.w + j]; return g; });   // (another width of a car: what both have)
     if (replay) { Napake.close(); hlOff(); replay = null; }
-    if (bg === 'race') toTitle();
+    const back = (bg === 'race' && toTitle(true)) || (track && track.def.id);   // (from Šola vožnje: the track before it, not loaded back in between)
+    if (sola) SO.posnetek(H.track, back);   // (a drive through the school: its hidden track is in Core.TRACKS only while it is needed)
     Render.setAtmos({ season: H.season || 'summer', tod: H.tod || 'day' }, true);
     ensureTrack(d.id, () => {
       const cars = H.cars.map((o, k) => { const c = new Core.Car(!o.pl && Core.MODELS.find(m => m.id === o.m) || modelById(o.m), { id: k + 1, isPlayer: !!o.pl, name: o.name, color: o.color, phys: physOf() });
@@ -1375,6 +1376,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       race = new Core.Race(track, { numAI: 0, laps: H.laps || 1, phys: physOf(), rain: H.rain || 0, damage: 0, seed: 7 });
       race.cars = cars; race.player = cars.find(c => c.isPlayer) || cars[0]; race.timeTrial = !!H.tt; race.state = 'done'; race.time = frames[frames.length - 1][0];
       race.finishOrder = (H.fin || []).map(k => cars[k]).filter(Boolean);
+      if (sola) SO.made(race);
       race.fl = !track.open && cars.length > 1 ? { yel: [], ev: 0, evK: '', sc: null, scUsed: false, pev: 0, pevK: '' } : null;   // (the safety car, where it was out)
       Render.setStorm(false); Render.setLine(false); Render.setMarks(null); Render.attachRace(race); Render.resetCam();
       bg = 'race'; phase = 'done'; phaseT = 0; paused = false; school = null; qual = null; champRun = false;
@@ -1399,7 +1401,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // lesson, which has no replay, not a file opened) and whether it is done: its player over the finish (caught by the police: no), or a
     // special mission over with its result (done or failed: its result's buttons leave it as ever); busy: a race driven or a replay playing
     // (the packing waits)
-    dirka: () => (race && recd && bg === 'race' && !recd.file && recd.trk === track && !(mp && mp.race) && !race.nv && !school && race.player ? { fin: (!!race.player.finished && !race.player.busted) || !!(MS.run && MS.run.res) || !!race.zbOver } : null),   // (race.zbOver: a novelty's own mode over by its rule, js/zabava/: the elimination race, the pursuit, the drag race)
+    dirka: () => (race && recd && bg === 'race' && !recd.file && recd.trk === track && !(mp && mp.race) && !race.nv && !school && !(race.sola && SO.cur && SO.cur.done) && race.player ? { fin: (!!race.player.finished && !race.player.busted) || !!(MS.run && MS.run.res) || !!race.zbOver } : null),   // (the drive through the school over: null, left at once and not kept, its hidden track opens no recording later) (race.zbOver: a novelty's own mode over by its rule, js/zabava/: the elimination race, the pursuit, the drag race)
     zaseden: () => !!(race && bg === 'race' && ((screen === 'none' && !paused && phase !== 'done' && !replay) || (replay && replay.play)))
   };
   // Najboljše vožnje (js/najboljse.js): a time trial driven alone over the finish (as Zadnji posnetki's dirka; not a special mission, not
@@ -1936,7 +1938,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('cmp-row').classList.toggle('off', !(sd && sd.pit && !isTT(sd)));   // (tyres: the circuits with pits)
     let sepDone = false, pendDone = false;
     const rank = (d) => d.test ? 2 : d.pending ? 1 : 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
-    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = getTrack(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
+    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf && !d.hidden).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = getTrack(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
       const climb = (d.realKm ? tr(' (pravih {0} km)', Lang.dec(d.realKm)) : '') + (d.alt && (d.alt[0] !== d.alt[1] || (d.altTop || 0) > d.alt[0]) ? (d.alt[1] < d.alt[0] && d.alt[0] - d.alt[1] >= (d.altTop || 0) - d.alt[0] ? tr(' · spust {0} m', numDot(d.alt[0] - d.alt[1])) : tr(' · vzpon {0} m', numDot((d.altTop || d.alt[1]) - d.alt[0]))) : '');
       const md = modeOf(d);
       let meta = md === 'traffic' ? kmTxt(T.raceLen, 1) + ' km' + climb + tr(' · dvoboj z enim tekmecem v prometu') + (r.bestRace ? tr(' · rekord {0}', fmt(r.bestRace, true)) : '') :
@@ -2838,6 +2840,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         netTf: !!on.tf, seed: on.tf ? on.seed || 7 : undefined, playerPolice: !!on.tf && on.pol === mp.me,   // (beg s prijatelji: the traffic from the host's seed, the patrol car)
         remote: on.grid.filter(id => id !== mp.me).map(id => { const F = rs.find(p => p.id === id) || { name: tr('Prijatelj'), car: M.id, color: 0 };
           return { id, model: modelById(F.car), color: PLAYER_COLORS[F.color] || PLAYER_COLORS[0], num: nums[id], name: F.name, grid: on.grid.indexOf(id) + 1, police: !!on.tf && on.pol === id, look: Core.lookRead(F.look) || undefined }; }) }));
+    } else if (SO.cur) {   // Šola vožnje · vožnja skozi šolo (js/sola.js): alone, the school's car, dry, one run to the town's end (the hidden track 'sola')
+      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false }, SO.opts()));
+      race.sola = true;
     } else if (school) {   // the driving school: alone, the lesson's car, dry; the braking lesson from the start of the straight
       school = { L: school.L, on: 0, all: 0, D: { pts: 0, chain: 0, calm: 0, best: 0, lost: 0 } };
       race = new Core.Race(track, schoolOpts(school.L));
@@ -2857,6 +2862,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race.player) race.player.pitCmp = S.pitCmp;
     careerCond(M, !!(on || school || ch));   // (the career: the car's wear from its last races, till the garage's service)
     MS.made(race);   // (a special mission: its own cars, before they are drawn)
+    SO.made(race);   // (Šola vožnje: the hidden track's hooks, track.free/wall2/surf2/ground2/bank2, js/sola.js)
     ZB.made(race, zctx);
     if (track.def.mist) race.opts.mist = !race.rain && !W.wx && !quali && (S.tod === 'dawn' || ((S.weather === 'random' || S.weather === 'change') && grand() < track.def.mist));   // Big Sur: the marine layer (Render: dyn.bsMist), every morning and on some dry runs
     $('pit-row').classList.toggle('off', !(race.player && race.player.ty && race.player.ty.c));   // (the slicks for a stop: a race with tyres)
@@ -2929,6 +2935,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('hud').classList.toggle('nv', !!race.nv);   // NEW VERSION · TEST 1: the new map over the track (once), then free driving from HOME (again after a restart)
     if (race.nv) { if (nv.built && nv.home) { race.player.place(nv.home.x, nv.home.z, nv.home.h); if (typeof NVHeli !== 'undefined') NVHeli.reset(); if (typeof NVRide !== 'undefined') NVRide.reset(race.player); if (typeof NVWater !== 'undefined') NVWater.reset(race.player); } else if (!nv.built) nvStart(); }
     MS.begin(race);   // (a special mission: its panel and its run)
+    SO.begin(race);
     ZB.begin(race, zctx);   // (Zabava: the novelties of this race, js/zabava.js)
     sndNote(0);
     if (TS()) Tester.zacni({ proga: track.def.id, avto: race.player && race.player.m ? race.player.m.name : '', vreme: (W.storm ? 'nevihta' : W.wx ? 'menljivo' : race.rain ? 'dez' : 'suho') + (S.season === 'winter' ? ' zima' : S.season === 'autumn' ? ' jesen' : ''),
@@ -3006,7 +3013,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const w = top[0]; Comm.say(w && w.isPlayer ? 'podiumMe' : 'podiumRb', { name: w ? w.name : '' }, 3);
   }
   function endPodium() { const pod = Render.world && Render.world.podium; if (pod) pod.hide(); $('podium-cap').className = ''; shotOff(); pkFlyEnd(); }   // (and the course flyover, left for the title)
-  function toTitle() {
+  let solaKraj = false;   // (the drive through the school begun on the career's map: Nazaj after it back to SCHOOL there; Ponovi keeps it, leaving the race ends it)
+  let solaLekcije = false;   // (the Šola vožnje screen opened from SCHOOL's window there, OPEN: its Nazaj back to the window; kept through a lesson or a drive begun on that screen)
+  function toTitle(naprej) {   // (naprej: another track is loaded right after, rrpOpen; → the track before Šola vožnje, if it was on)
     mkFlush();   // (a time trial left for the menu: its tyre marks kept)
     if (nv) { if (nv.built || nv.err) { location.reload(); return; } nv = null; }   // (NEW VERSION · TEST 1: the new map changed the track's world, the page again)
     Napake.pusti();   // (Zadnji posnetki: a race over the finish kept, or kept again: js/napake.js)
@@ -3016,10 +3025,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     endPodium(); champRecord(); champRun = false; depoBack(); hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     paused = false; phase = 'none'; race = null; bg = 'demo'; Comm.stop(); Comm.setRadioMode(false); rdOn = false; radioReset(); ghRec = ghPlay = ghLap = ghFr = null; qual = null; Render.setGhost(null, true); Render.setGhostF(null, true);
     school = null; prvi = null; Render.setLine(false); Render.setMarks(null); Input.setOptions({ autoGas: !!S.autoGas }); $('hud').classList.remove('school'); MS.stop(); ZB.stop();
+    solaKraj = solaLekcije = false;
+    const soBack = SO.stop();   // (Šola vožnje: the title's track back, then the hidden track out of Core.TRACKS)
     Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
-    demoShow(); Render.resetCam(); Render.setStorm(S.weather === 'storm'); Render.setAtmos({ season: S.season, tod: S.tod }, true);   // (after an endurance race: the time of day of the setting again)
+    if (soBack && naprej) SO.drop(); else if (soBack) ensureTrack(soBack, () => { SO.drop(); if (bg !== 'race') demoShow(); }); else demoShow(); Render.resetCam(); Render.setStorm(S.weather === 'storm'); Render.setAtmos({ season: S.season, tod: S.tod }, true);   // (after an endurance race: the time of day of the setting again)
     setLights(0, false);
     showScreen('title'); refreshSegs();
+    return soBack;
   }
   // time trial finished: compare with the personal best, store the records right away (also if the player leaves before the results screen)
   function ttFinish() {
@@ -3218,7 +3230,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('school-list').innerHTML = SCHOOL.map(L => { const m = schoolMedals(L), R = schoolRec(L), lo = schoolLower(L);
       return '<div class="sch' + (R.medal === 0 ? ' gold' : '') + '"><div class="sch-h"><b>' + esc(tr(L.name)) + '</b><span class="sch-m">' + (R.medal >= 0 ? MEDAL_ICON[R.medal] : '') + '</span></div>' +
         '<p>' + esc(tr(L.goal)) + '</p><p class="sch-t">' + m.map((x, k) => MEDAL_ICON[k] + ' ' + (lo ? '\u2264 ' : '\u2265 ') + schoolVal(L, x)).join(' \u00b7 ') + '</p>' +
-        '<p class="sch-b">' + tr('Tvoj najboljši: {0}', schoolVal(L, R.best)) + '</p><button class="btn mini primary" data-act="school-go" data-lesson="' + L.id + '">' + tr('Začni') + '</button></div>'; }).join('');
+        '<p class="sch-b">' + tr('Tvoj najboljši: {0}', schoolVal(L, R.best)) + '</p><button class="btn mini primary" data-act="school-go" data-lesson="' + L.id + '">' + tr('Začni') + '</button></div>'; }).join('') + SO.card();   // (+ Šola vožnje: the drive through the school, js/sola.js)
   }
   function schoolGo(id) {
     const L = SCHOOL.find(x => x.id === id); if (!L) return;
@@ -3912,7 +3924,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race.nv && typeof NVSite !== 'undefined' && NVSite.tick) NVSite.tick(dt, P);   // (the construction site's machines, js/nvsite.js)
     twMark(); stDrive(P, dt);
     if (school) schoolStep(P, dt, inp);
-    MS.step(dt); ZB.step(dt);
+    MS.step(dt); ZB.step(dt); SO.step(dt, P);
     recHits();
     if (ghRec) ghSample(P);
     if (ghLap) ghLapSample(P);
@@ -6024,7 +6036,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function twGap(c, L) {   // seconds behind the leader L at the last mark c passed (null: none yet)
     const k = (tw.n.get(c) || 0) - 1; if (k < 0 || k >= (tw.n.get(L) || 0)) return null;
-    return tw.t.get(c)[k] - tw.t.get(L)[k];
+    return Math.max(0, tw.t.get(c)[k] - tw.t.get(L)[k]);   // (never below nought: the leader passed that mark after c and has gone by since, or was put on the grid ahead)
   }
   const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (M. Kovač -> KOV)
   function twHUD(dt) {
@@ -6252,7 +6264,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       }
     } else if (phase === 'racing') {
       if (scFly) { Render.startCam.t = phaseT; if (phaseT >= SC_STEP * SC_N) { scFly = 0; startCamEnd(); } }   // (a flying start: no lights, the camera closes in over the rolling field in the same 3 s)
-      if (MS.over()) { phase = 'done'; Sfx.setRunning(false); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); Input.reset(); Napake.cilj(); return; }   // (a special mission done or failed: its own result, js/missions.js; kept among Zadnji posnetki)
+      if (MS.over() || SO.over()) { phase = 'done'; Sfx.setRunning(false); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); Input.reset(); Napake.cilj(); return; }   // (a special mission done or failed: its own result, js/missions.js; kept among Zadnji posnetki)
       { const zo = ZB.over(); if (zo) { phase = 'finish'; phaseT = 0; race.zbOver = true; if (zo.msg) showMsg(zo.msg, zo.cls || 'gold', 4); if (zo.say) Comm.say(zo.say, zo.vars || null, 5); Sfx.beep(660, 0.14, 0.14); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); Input.reset(); return; } }   // (Zabava: a novelty's own end, the elimination race, the pursuit; the results after the finish's seconds)
       if (!race.player.finished && race.isOut(race.player)) { const Q = race.player.wreck && race.player.wreck.rule; if (Q && Q.over) gameOver(); else retired(); return; }   // (the player retired: the results; a wheel off under the wheel rule: KONEC IGRE)
       if (!race.player.finished && !school) commTick(dt);
@@ -6314,7 +6326,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const NET_BIG = window.__netBig > 0 ? window.__netBig | 0 : 6;   // a grid of more cars than this is big (see netFrame; the tests: fewer)
   const NET_V = 2;   // message format; together with the game's own version (the stamps of all its scripts on the published game; without stamps their addresses) both phones must match
   const gameVer = () => { let h = 2166136261; for (const s of document.querySelectorAll('script[src]')) for (const ch of s.getAttribute('src')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return NET_V + '/' + (h >>> 0).toString(36); };
-  const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
+  const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial && !d.hidden);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
   const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track);   // (the host's choice: the hidden tracks left out (NEUPORABNO above), but the game's own)
   const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M) : Core.MODELS[0]; };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir)
   const NET_ERR = {
@@ -7143,7 +7155,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Sfx.resume(); Sfx.click();
     switch (act) {
       case 'to-car': carFrom = 'title'; bg = 'show'; buildCarScreen(); showScreen('car'); break;
-      case 'to-title': if (mp) { Net.close(true); mp = null; } toTitle(); break;
+      case 'to-title': { const kraj = solaLekcije && screen === 'school'; if (mp) { Net.close(true); mp = null; } toTitle(); if (kraj && menuOn) Menu.kraj('school'); break; }   // (Nazaj on the Šola vožnje screen opened from SCHOOL on the career's map: the window again; no map: the title)
       case 'to-online': openOnline(); break;
       case 'net-wait': netStart('quick'); break;
       case 'net-private': privOpen($('on-priv').classList.contains('off')); break;
@@ -7191,8 +7203,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'to-board': boardId = S.track; lpList = false; buildBoardScreen(); showScreen('board'); break;
       case 'to-missions': if (MS.openList) MS.openList(); break;   // (the title's MISSIONS tile: the missions by garage, js/missions.js)
       case 'to-stats': buildStatsScreen(); showScreen('stats'); break;
-      case 'to-school': if (race) toTitle(); buildSchoolScreen(); showScreen('school'); break;
+      case 'to-school': { const kraj = solaKraj && !!race, lekcije = solaLekcije && !!race; if (race) toTitle(); if (kraj && menuOn && Menu.kraj('school')) break; solaLekcije = lekcije; buildSchoolScreen(); showScreen('school'); break; }
+      case 'lekcije-kraj': buildSchoolScreen(); solaLekcije = true; showScreen('school'); break;   // (the lessons from SCHOOL on the career's map)
       case 'school-go': schoolGo(el && el.dataset.lesson); break;
+      case 'sola-go': SO.go(track && track.def.id); break;   // (Šola vožnje: the drive through the school)
+      case 'sola-kraj': solaKraj = SO.go(track && track.def.id) === true; break;   // (the same from SCHOOL on the career's map: Nazaj goes back there)
       case 'gh-link': case 'gh-file': ghShare(boardId, act === 'gh-link' ? 'link' : 'file'); break;
       case 'gh-chal': chalShare(boardId); break;
       case 'chal-send': if (track) chalShare(track.def.id); break;
@@ -7566,6 +7581,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
 
   // the special missions (js/missions.js): a mission's race on its track (no menu, no qualifying), the game's actions for its buttons
   const MS = typeof Missions !== 'undefined' ? Missions : { opts: () => null, made() {}, begin() {}, step() {}, over: () => false, stop() {}, init() {} };
+  const SO = typeof Sola !== 'undefined' ? Sola : { cur: null, opts: () => null, made() {}, begin() {}, step() {}, over: () => false, stop: () => null, drop() {}, card: () => '', go() {}, init() {} };   // (Šola vožnje, js/sola.js)
   const ZB = typeof Zabava !== 'undefined' ? Zabava : { init() {}, modes: () => [], opts: () => null, made() {}, begin() {}, hold: () => false, step() {}, over: () => null, cls: () => '', rows: () => [], outWord: () => '', noPodium: () => false, finish: () => false, net() {}, room() {}, netSetup() {}, netRes: () => null, resBase() {}, resPay: () => '', resEnd() {}, stop() {} };   // (Zabava: the novelties, js/zabava.js)
   const MisBridge = {
     start(id) { nv = null; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null; ensureTrack(id, () => newRace()); },
@@ -7746,7 +7762,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       bindUI();
       refreshSegs();
       if (menuOn) Menu.init(MenuBridge);
-      MS.init(MisBridge); ZB.init(ZbBridge);
+      MS.init(MisBridge); ZB.init(ZbBridge); SO.init(MisBridge);
       showScreen('title');
       $('loading').classList.add('off');
       last = performance.now();

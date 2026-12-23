@@ -310,6 +310,31 @@
     }
   }
 
+  // the street lamps along the service roads (def.sk.lamp: OSM highway=street_lamp within 60 m, [x, z, ...]): a galvanised pole, an arm and a
+  // flat head over the road; in the scenery's chunks. OSM has no height and no other public source was found: LAMP_H is an estimate, the
+  // usual height by a service road. One that OSM has on the road's ribbon stands at its edge; none inside the barriers
+  const LAMP_H = 8;
+  function skLamps({ scen, exclPush, CR }, st) {
+    const sk = API.T.def.sk || {}, M = sk.lamp || [], S = sk.svc || [], T = API.T, col = [0.66, 0.67, 0.68], head = [0.9, 0.9, 0.86], R = [];
+    for (let k = 0; k < S.length;) { const n = Math.abs(S[k]); for (let q = 0; q + 1 < n; q++) R.push(S.slice(k + 1 + q * 2, k + 5 + q * 2)); k += 1 + n * 2; }
+    for (let k = 0; k + 1 < M.length; k += 2) {
+      let x = M[k], z = M[k + 1], bd = 1e9, fx = 0, fz = 0, tx = 1, tz = 0;
+      for (const [a, b, c, d] of R) {   // (the nearest service road: fx, fz from the lamp to it, tx, tz along it)
+        const L = Math.hypot(c - a, d - b) || 1, u = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L / L)), px = a + (c - a) * u - x, pz = b + (d - b) * u - z, e = Math.hypot(px, pz);
+        if (e < bd) { bd = e; fx = px; fz = pz; tx = (c - a) / L; tz = (d - b) / L; }
+      }
+      if (bd > 25) { const i = T.nearestIdx(x, z); fx = T.px[i] - x; fz = T.pz[i] - z; }   // (no road by it: towards the track)
+      if (bd < 0.2) { fx = -tz; fz = tx; }
+      const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; if (bd < 3) { x -= fx * (3 - bd); z -= fz * (3 - bd); }
+      const q = nrNear(x, z); if (q.i < 0 || q.dd < 1 || skLat(x, z, q.i) < 1.5) continue;
+      const y = nrGround(x, z) - 0.2, g = scen.get(x, z), rot = Math.atan2(fz, fx);
+      cyl(g, x, y, z, 0.09, LAMP_H + 0.2, 5, col, col, 0.05);
+      box(g, x + fx * 0.6, y + LAMP_H + 0.1, z + fz * 0.6, 1.3, 0.07, 0.07, rot, col, null, true);
+      box(g, x + fx * 1.45, y + LAMP_H + 0.06, z + fz * 1.45, 0.7, 0.13, 0.28, rot, head, col, true);
+      exclPush(x, z, 1); CR.avoid(x, z, 0.6); st.lamps++;
+    }
+  }
+
   // the round tower by Turn 1 (def.sk.tower: [x, z, radius, height]; generic): a white drum, the upper floors wider, glazed between white
   // bands, a flat roof
   function skTower({ scen, exclPush, CR }, st) {
@@ -332,7 +357,7 @@
   // clear of them
   const SK_CROWD = [];
   function skExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, stands: 0, masts: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
     SK_CROWD.length = 0;
     skWays(o, [[sk.svc || [], [2.5, 2.5], 4, [0.9, 0.9, 0.92]], [sk.alt || [], [6.5, 9], 1.5, [0.8, 0.8, 0.82]]], tex, st);
     skWater(o, st);
@@ -349,6 +374,7 @@
     // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here), warm and soft
     if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xffcf96, glow: [1, 0.84, 0.6, 0.6], size: 12, w: 3.6, k: 1.1 }; }
     delete st.tops;
+    skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -378,6 +404,10 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sakhir: { ban: SK_BAN, at: SK_AT, nums: 15, numC: ['#ce1126', '#fff', '#fff'], shirts: SK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.7, 1.2, 2.3], gravel: false, noVid: true,
+      // where OSM has the circuit's wall (barrier=wall) within 4 m of the game's barrier: concrete (gaps up to 40 m closed); its debris fence there
+      // without a wall: netS. [from, to (m after the start line), side (1 right)]
+      wallS: [[1488, 1634, 1], [1810, 1846, 1], [2122, 2464, 1], [2556, 3266, 1], [3982, 4672, 1], [4886, 4950, 1], [718, 796, -1], [1048, 1344, -1], [1398, 1434, -1], [2038, 2072, -1], [2232, 2418, -1], [2708, 3242, -1], [3446, 3612, -1], [4262, 4732, -1]],
+      netS: [[996, 1322, 1]],
       pitBox: [-210, 180, 1], mow: 0.001, vg: [2.12, 1.42, 2.22],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
       woods: SK_WOODS, extra: skExtra, pad: skPad, ground: skGround, stranskaBarva: skStranska, lane: true, fl: { bh: BH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ bh: 0.8, tm: 0.2 }, { bh: 0.7, tm: 0.2, rb: 0.1 }], ga: { bh: 0.8, tm: 0.2 }, camp: { bh: 0.85, tm: 0.15 }, pole: 'bh', podium: 'bh' },

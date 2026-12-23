@@ -172,6 +172,8 @@
     for (const [k, dir] of [[30, 1], [31, -1]]) {   // the chevrons: black arrows on yellow, pointing the way the road turns
       const x0 = (k % 8) * 128, y0 = Math.floor(k / 8) * 128; x.fillStyle = '#f1c21b'; x.fillRect(x0, y0, 128, 128); x.fillStyle = '#16181c';
       for (const o of [-26, 14]) { x.beginPath(); const cx = x0 + 64 + o * dir; x.moveTo(cx - 14 * dir, y0 + 22); x.lineTo(cx + 18 * dir, y0 + 64); x.lineTo(cx - 14 * dir, y0 + 106); x.lineTo(cx - 34 * dir, y0 + 106); x.lineTo(cx - 2 * dir, y0 + 64); x.lineTo(cx - 34 * dir, y0 + 22); x.closePath(); x.fill(); } }
+    { const x0 = 5 * 128, y0 = 3 * 128, oct = (q) => { x.beginPath(); for (let e = 0; e < 8; e++) { const a = (e + 0.5) * Math.PI / 4; x.lineTo(x0 + 64 + Math.cos(a) * q, y0 + 64 + Math.sin(a) * q); } x.closePath(); };   // cell 29: Chile's stop sign
+      x.fillStyle = '#f6f5f0'; x.fillRect(x0, y0, 128, 128); x.fillStyle = '#c4161c'; oct(61); x.fill(); txt('PARE', x0 + 64, y0 + 67, 42, '#f6f5f0', 104); }
     CA_BOARDS.forEach(([n, bg], k) => { const x0 = (k % 2) * 512, y0 = 512 + Math.floor(k / 2) * 128, warn = bg === '#e2b21a';
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = warn ? '#16181c' : '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112);
       txt(n, x0 + 256, y0 + 66, 54, warn ? '#16181c' : '#f2f2ee', 470); });
@@ -266,7 +268,7 @@
     // lakes; the big unnamed blocks cut down to a size that reads as one building; the named ones get a level plot
     const blds = [];
     for (const b of def.bld || []) {
-      let [x, z, L, W, ang, hgt, kind, name] = b; name = name || '';
+      let [x, z, L, W, ang, hgt, kind, name] = b; name = name || '';   // (kind 4: a part of the large building by the finish, its parts alike)
       if (!name) { L = Math.min(L, 48); W = Math.min(W, 26); }
       if (L < 2.5 || W < 2.5) continue;
       const c = Math.cos(ang), s = Math.sin(ang), clear = () => { for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = API.vrNear(px, pz);
@@ -285,7 +287,17 @@
     const matV = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, plots) for the plants and the boulders, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
-    const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    const excluded = (x, z, signs) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (signs && e.soft) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    // the gravel escape areas on the outside of the bends (def.escape) and the service road past the finish (def.access) as polygons: nothing
+    // grows, lies or stands on them but the curves' signs (soft: excluded(x, z, true) leaves them out)
+    const inPoly = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < (P[b][0] - P[a][0]) * (z - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) c = !c; return c; };
+    const ACC = def.access, accPoly = ACC ? (() => { const p = ACC.p, n = p.length, L = [], Rr = [];
+      for (let k = 0; k < n; k++) { const a = p[Math.max(0, k - 1)], b = p[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * ACC.hw, nz = (b[0] - a[0]) / l * ACC.hw; L.push([p[k][0] - nx, p[k][1] - nz]); Rr.push([p[k][0] + nx, p[k][1] + nz]); }
+      return L.concat(Rr.reverse()); })() : null;
+    const areas = (def.escape || []).map(p => ({ p, esc: true })).concat(accPoly ? [{ p: accPoly, esc: false }] : []);
+    for (const A of areas) { const xs = A.p.map(q => q[0]), zs = A.p.map(q => q[1]); A.x0 = Math.min(...xs); A.x1 = Math.max(...xs); A.z0 = Math.min(...zs); A.z1 = Math.max(...zs);
+      for (let x = A.x0; x <= A.x1; x += 3) for (let z = A.z0; z <= A.z1; z += 3) if (inPoly(A.p, x, z)) exclPush(x, z, 2.6).soft = true; }
+    const inEsc = (x, z) => areas.some(A => A.esc && x > A.x0 && x < A.x1 && z > A.z0 && z < A.z1 && inPoly(A.p, x, z));
     API.stubExcl(exclPush);   // (nothing grows or stands on the side roads)
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + (b.name ? 8 : 2.5));
     out.marks = {};   // (where the landmarks stand: the tests look for them)
@@ -342,9 +354,29 @@
       const ms = API.stubVerge(SB, i, side, e + sw, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
       if (galAt[i]) return [[e + sw, -0.02], [bar - 0.3, -0.02], [bar + 0.2, 0.18], [bar + 0.5, 0.2], [bar + 0.9, 0.2]];   // (a gallery: a concrete kerb along its walls)
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
+      if (inEsc(T.px[i] + T.nx[i] * side * (bar - 1), T.pz[i] + T.nz[i] * side * (bar - 1))) return [[e + sw, -0.02], lift(bar - 0.7, -0.12), lift(bar + 0.45, -0.2), lift(bar + 1.15, -0.28), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (an escape area runs out across the verge: no ditch)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    // the areas' gravel: laid on the verge and the ground (cut along the terrain's own triangles, halved), under the asphalt's edge; into the road's
+    // chunks (no draw call of its own). areaY: the height of what lies there
+    const areaY = (x, z) => { const n = API.vrNear(x, z), i = n.i; if (i < 0) return caGround(x, z) + 0.05;
+      const dx = x - T.px[i], dz = z - T.pz[i], lat = dx * T.nx[i] + dz * T.nz[i], o = Math.abs(lat), si = lat > 0 ? 1 : 0, P = vp[si][i], y = T.hy[i] + T.grade[i] * clamp(dx * T.tx[i] + dz * T.tz[i], -T.ds, T.ds);
+      if (o >= P[4][0]) return caGround(x, z) + 0.05; if (o <= w) return y - 0.15;
+      let a = [w, -0.17], k = 0; while (k < 4 && o > P[k][0]) a = P[k++]; const b = P[k];
+      return Math.max(y + lerp(a[1], b[1], (o - a[0]) / Math.max(0.01, b[0] - a[0])) + 0.045, o > w + sw ? caGround(x, z) + 0.04 : -1e9); };
+    const areaAt = new Map(); let nArea = 0;
+    for (const A of areas) { const c = Math.floor(Math.max(0, A.p.reduce((b, q) => { const n = API.vrNear(q[0], q[1]); return n.i >= 0 && n.d < b[0] ? [n.d, n.i] : b; }, [1e9, 0])[1]) / 60) * 60; if (!areaAt.has(c)) areaAt.set(c, []); areaAt.get(c).push(A); }
+    const areaDraw = (A, gs) => { const G = P.G, C = API.VRC / 2, P0 = A.p, H = new Map(), F = [], vtx = (x, z) => { const k = Math.round(x * 100) + ',' + Math.round(z * 100); let v = H.get(k); if (!v) { const f = 0.94 + 0.14 * P.c1(x * 3, z * 3); H.set(k, v = [[x, areaY(x, z), z], [0.72 * f, 0.78 * f, 0.86 * f], [x / 5, z / 5], [0, 0, 0]]); } return v; };
+      const cutBy = (Q, a, b) => { const s = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), O = []; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length], sp = s(p), sq = s(q); if (sp >= 0) O.push(p); if ((sp > 0 && sq < 0) || (sp < 0 && sq > 0)) { const t = sp / (sp - sq); O.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return O; };
+      for (const t of THREE.ShapeUtils.triangulateShape(P0.map(q => new THREE.Vector2(q[0], q[1])), [])) { const Q = t.map(k => P0[k]), ar = (Q[1][0] - Q[0][0]) * (Q[2][1] - Q[0][1]) - (Q[1][1] - Q[0][1]) * (Q[2][0] - Q[0][0]); if (ar < 0) Q.reverse();
+        const lo = (d) => Math.floor((Math.min(Q[0][d], Q[1][d], Q[2][d]) - (d ? G.z0 : G.x0)) / C), hi = (d) => Math.floor((Math.max(Q[0][d], Q[1][d], Q[2][d]) - (d ? G.z0 : G.x0)) / C);
+        for (let j = lo(1); j <= hi(1); j++) for (let i = lo(0); i <= hi(0); i++) { const X = G.x0 + i * C, Z = G.z0 + j * C;
+          for (const c of [[[X, Z], [X + C, Z], [X, Z + C]], [[X + C, Z], [X + C, Z + C], [X, Z + C]]]) { let q = Q; for (let e = 0; e < 3 && q.length; e++) q = cutBy(q, c[e], c[(e + 1) % 3]); if (q.length < 3) continue;
+            const v = q.map(([x, z]) => vtx(x, z)); for (let e = 1; e + 1 < v.length; e++) { const t3 = [v[0], v[e], v[e + 1]], [a, b, d] = t3.map(q => q[0]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2], ny = uz * wx - ux * wz, sg = ny < 0 ? -1 : 1;
+              for (const q of t3) { q[3][0] += sg * (uy * wz - uz * wy); q[3][1] += sg * ny; q[3][2] += sg * (ux * wy - uy * wx); } F.push(t3); nArea++; } } } }
+      for (const { 3: n } of H.values()) { const l = Math.hypot(n[0], n[1], n[2]) || 1; n[0] /= l; n[1] = n[1] / l || 1; n[2] /= l; }   // (shaded smoothly, as the ground under it: face by face its steep parts were rows of dark teeth)
+      for (const [a, b, d] of F) gs.triON(a[0], b[0], d[0], a[3], b[3], d[3], [a[0][0], Math.min(a[0][1], b[0][1], d[0][1]) - 5, a[0][2]], a[1], b[1], d[1], a[2], b[2], d[2]); };
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; if (galAt[i]) k *= 0.92; return [k, k, k * 1.02]; };
@@ -373,6 +405,7 @@
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
+        for (const A of areaAt.get(c0) || []) areaDraw(A, gs);
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
       }
@@ -443,8 +476,8 @@
           const mc = vary([[0.66, 0.68, 0.7], [0.62, 0.32, 0.22], [0.42, 0.5, 0.42]][Math.floor(RB() * 3)], RB, 0.12);
           box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 2.5, b.W, b.ang, mc, null, true); gable(g, b.x, hi + 2.2, b.z, b.L + 0.5, b.W + 0.5, Math.min(b.L, b.W) * 0.14, b.ang, vary(mc, RB, 0.15), mc);
         } else {   // a lodge, staff house or ski hut: 1-3 storeys
-          const fl = b.L * b.W > 600 ? 3 : b.L * b.W > 160 ? 2 : 1;
-          API.vrHouse(g, fac.get(b.x, b.z), b.x, lo, hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: vary(woods[Math.floor(RB() * 3)], RB, 0.1), roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) });
+          const dn = b.kind === 4 ? Math.max(0, Math.round((hi - lo) / 2.9)) : 0, fl = b.kind === 4 ? 1 + Math.max(1, dn) : b.L * b.W > 600 ? 3 : b.L * b.W > 160 ? 2 : 1;
+          API.vrHouse(g, fac.get(b.x, b.z), b.x, lo, hi - dn * 2.9, b.z, b.ang, b.L, b.W, fl, b.kind === 4 ? { wall: walls[1], wood: woods[0], roof: roofs[2] } : { wall: walls[Math.floor(RB() * walls.length)], wood: vary(woods[Math.floor(RB() * 3)], RB, 0.1), roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) });
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang);
         nBld++;
@@ -598,20 +631,39 @@
        on the outside of each hairpin, facing the cars coming into it ---- */
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
-      if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
+      if (!excluded(px, pz, true)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
         box(g, px, py - 0.2, pz, 0.08, 2.1, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
         bannerQ(px, py + 1.2, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
         exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cell = turn > 0 ? 30 : 31, u0 = (cell % 8) / 8, v1 = 1 - Math.floor(cell / 8) / 8;
-      for (const o of [-14, 0, 14]) { const [cx, cz, ci] = onSide(sStart + d + o, out_, 0.7); if (excluded(cx, cz) || galAt[ci]) continue;
+      for (const o of [-14, 0, 14]) { const [cx, cz, ci] = onSide(sStart + d + o, out_, 0.7); if (excluded(cx, cz, true) || galAt[ci]) continue;
         const cy = caGround(cx, cz), g = scen.get(cx, cz), fx = T.px[ci] - cx, fz = T.pz[ci] - cz, fl = Math.hypot(fx, fz) || 1, tx = -T.tx[ci] * 0.75 + fx / fl * 0.25, tz = -T.tz[ci] * 0.75 + fz / fl * 0.25, tl = Math.hypot(tx, tz);
         box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
         bannerQ(cx, cy + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
     });
     { const nm = (n) => T.names.find(q => q.n.startsWith(n));   // the place boards: the river at its bridge, the viewpoint at curve 17
-      for (const [n, k, o] of [['Río Juncalillo', 4, -20], ['Curva 17', 5, 25]]) { const q = nm(n); if (!q) continue; const [bx, bz, bi] = onSide(sStart + q.d + o, 1, 1.4); if (excluded(bx, bz)) continue;
+      for (const [n, k, o] of [['Río Juncalillo', 4, -20], ['Curva 17', 5, 25]]) { const q = nm(n); if (!q) continue; const [bx, bz, bi] = onSide(sStart + q.d + o, 1, 1.4); if (excluded(bx, bz, true)) continue;
         const by = caGround(bx, bz), [v0, v1, u0, u1] = board(k); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, v0, v1, u0, u1, ban2); exclPush(bx, bz, 2); } }
+
+    // the stop sign ("PARE") where the Ruta E-781 comes down to the road (def.stop), on the right of who leaves it, facing them, behind the barriers
+    let nStop = 0;
+    if (def.stop && T.stubs && T.stubs[def.stop[2]]) { const S = T.stubs[def.stop[2]], F = {}; let t0 = 0, bd = 1e9; for (let t = 0; t < 40; t++) { const p = T.stubPt(S.k, t, F), d = Math.hypot(p.x - def.stop[0], p.z - def.stop[1]); if (d < bd) { bd = d; t0 = t; } }
+      for (let t = t0; t < t0 + 30; t++) { const p = T.stubPt(S.k, t, F), u = T.stubHw(S, t, -1) + S.lim + 0.6, x = p.x + p.tz * u, z = p.z - p.tx * u, y = caGround(x, z); if (API.vrNear(x, z).dd < 0.5) continue;
+        const g = scen.get(x, z), at = (a, q, f) => [x + p.tx * f + p.tz * Math.cos(a) * q, y + 2.1 + Math.sin(a) * q, z + p.tz * f - p.tx * Math.cos(a) * q], uv = (a) => [(5.5 + Math.cos(a) * 0.47) / 8, 1 - (3.5 - Math.sin(a) * 0.47) / 8], ins = at(0, 0, 0);
+        box(g, x, y - 0.2, z, 0.08, 2.6, 0.08, Math.atan2(p.tz, p.tx), [0.6, 0.61, 0.63]);
+        for (let e = 0; e < 8; e++) { const a = (e + 0.5) * PI / 4, b = a + PI / 4; ban2.triO(at(0, 0, 0.07), at(a, 0.42, 0.07), at(b, 0.42, 0.07), W1, ins, W1, W1, [5.5 / 8, 1 - 3.5 / 8], uv(a), uv(b)); g.triO(at(0, 0, 0.05), at(a, 0.42, 0.05), at(b, 0.42, 0.05), [0.6, 0.61, 0.63], at(0, 0, 0.3)); }
+        exclPush(x, z, 1.5); CR.avoid(x, z, 0.8); out.marks.PARE = [x, z]; nStop++; break; } }
+
+    /* ---- the culverts (def.culverts: the ends of the pipes the streams pass under the road in): a concrete headwall across the pipe, its dark mouth,
+       cobbles below it ---- */
+    let nCulv = 0;
+    { const RQ = rng(5077);
+      for (const [x, z, a, big] of def.culverts || []) { if (API.vrNear(x, z).dd < 1.2) continue;
+        const dx = Math.cos(a), dz = Math.sin(a), y = caGround(x + dx * 0.4, z + dz * 0.4), g = scen.get(x, z), k = big ? 1.6 : 1, r = a - PI / 2, m = 0.95 * k;
+        box(g, x, y - 0.8, z, 3.4 * k, 0.8 + m + 0.45, 0.4, r, [0.72, 0.71, 0.68]); box(g, x + dx * 0.2, y + 0.02, z + dz * 0.2, m, m, 0.06, r, [0.08, 0.08, 0.08]);
+        for (let q = 0; q < 7; q++) { const u = (RQ() - 0.5) * 3 * k, v = 0.9 + RQ() * 3, px = x - dz * u + dx * v, pz = z + dx * u + dz * v, s = 0.2 + RQ() * 0.3; rock(g, px, caGround(px, pz) + s * 0.2, pz, s, s * 0.7, s, RQ() * TAU, vary([0.62, 0.6, 0.56], RQ, 0.15), RQ, 0.3); }
+        exclPush(x, z, 3 * k); nCulv++; } }
 
     /* ---- the old Transandine railway (closed since 1984) along the valley and past Portillo: its gravel bed and the rusted rails, the snow sheds over
        it (concrete, half-buried), its bridges; only within the corridor ---- */
@@ -772,7 +824,7 @@
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'caracoles', { gH: caGround, slope: caSlope,
       bad: (x, z) => { const n = API.vrNear(x, z); return n.i >= 0 && galAt[n.i] !== 0 && n.dd < 1.2; } });   // (the roadside ground for the chase camera: js/world-chase-bt13.js; nothing in a gallery's parapet and pillars)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), railway: nRailway, galleries: GAL.length, sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats = { escapes: areas.filter(A => A.esc).length, areaTris: nArea, culverts: nCulv, stops: nStop, plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), railway: nRailway, galleries: GAL.length, sideRoads: out.stubStats.n };   // (read by the tests)
     return out;
   }
 

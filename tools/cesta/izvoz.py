@@ -77,6 +77,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right)
          'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
+         # Chamarel: the other secondary road forks off at a shallow angle (3091 m, left; ~6 m from the centre line 16 m on, 13 m after
+         # 45 m): its edges never cross the main road's edge far enough for a mouth, World.cesta.stranske drops it
+         'chamarel': dict(izpusti=[(3091, -1)]),
          # Chapman's Peak: two drives on the mountain's side (1749 m and 3307 m, right), where the game's hillside stands 7 m above the road
          # ten metres behind the barrier's line: a strip that follows the ground would climb a bank no car could
          # (metres after the start line: when a track's start moves, these move with it; 16. 11. 2026: Rio do Rastro -782 m, Chapman's Peak -324 m)

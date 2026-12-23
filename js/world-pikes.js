@@ -3831,6 +3831,7 @@
     /* ---- the text: one atlas, one mesh ---- */
     const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4; K.out.ownTex.push(tx);
     if (!tb.empty) { const m = new THREE.Mesh(tb.geometry(), new THREE.MeshLambertMaterial({ map: tx })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'pkHistText'; root.add(m); }
+    if (World.ext.pikesgDan) World.ext.pikesgDan(K, { pkGround, pkNear });   // the race day beside the gravel road (js/world-pikesg.js)
   }
 
   /* ---- round 9: moving race-day machines: LED split boards (asphalt), the water truck and a grader, dust over the

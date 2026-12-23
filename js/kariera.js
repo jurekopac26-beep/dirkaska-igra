@@ -115,7 +115,7 @@
   const rimske = ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII'];
 
   /* ---- the tracks ---- */
-  const prava = (d) => !!d && !d.test && !d.pending;
+  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden;
   // the kind: 'tt' a time trial, 'cesta' an open road, 'krog' a circuit
   const vrsta = (d) => d.timeTrial ? 'tt' : d.open ? 'cesta' : 'krog';
   // a track's length in km: its real length (def.realKm), else the line through its points (a road: from the point nearest the start to the

@@ -40,6 +40,8 @@ try {
     T.check(`${id}: the shade taken off there (at least ${least}), the walls and rocks keep theirs`, !!r.k4 && r.k4.aoGround >= least && r.k4.aoQuads - r.k4.aoGround === r.quads && r.quads > 300,
       r.k4 ? `${r.k4.aoGround} taken off, ${r.quads} kept in ${r.meshes} cells` : 'no kamera4');
     if (id !== 'caracoles') continue;
+    const o = await page.evaluate(() => { const s = Render.world.caracoles || Render.world.stats || {}; return { escapes: s.escapes, culverts: s.culverts, stops: s.stops, areaTris: s.areaTris }; });
+    T.check('caracoles: the escape areas, the culverts and the stop sign are drawn', o.escapes === 16 && o.culverts === 18 && o.stops === 1 && o.areaTris > 2000 && o.areaTris < 20000, JSON.stringify(o));
     const w = await page.evaluate(async () => {
       const g = window.__game, W = Render.world, D = W.dyn.wet, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), mats = new Set();
       W.ground.traverse(o => { if (o.isMesh) mats.add(o.material); });

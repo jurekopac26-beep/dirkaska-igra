@@ -526,6 +526,7 @@
     ...P('montreal'),
     ...P('killar'),
     ...P('giza'),
+    ...P('stavrovouni'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
@@ -1191,6 +1192,9 @@
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
+    // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
+    'Vožnja skozi šolo': 'Drive through the school', 'Ena vožnja brez krogov: parkirišče, dirkališče in mesto.': 'One drive, no laps: the parking lot, the circuit and the town.',
+    'Parkirišče · steza · mesto': 'Parking lot · circuit · town', 'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)
@@ -1252,7 +1256,8 @@
     cur = lang === 'en' ? 'en' : 'sl';
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
+  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
