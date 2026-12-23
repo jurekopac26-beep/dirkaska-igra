@@ -1818,6 +1818,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl.near .km-okno { background: linear-gradient(#172234, #172234); }   /* (its own colour as a gradient: Chrome drew no canvas above a scrolling window of a plain colour, the close view gone on a tall screen) */
 .atl.near .km-letalisce .km-okno { background: linear-gradient(#1a2232, #1a2232); }
 @media (max-aspect-ratio: 1/1) {
+  /* (a portrait phone: --k by the width alone made letters of 3-4 px and plates 10 px tall; the same shapes at a size that is read and tapped, the stars under the coins) */
+  .atl { --k: max(.58px, calc(56.25vw / 1080)); }
+  .atl-cap small { font-size: max(11px, calc(14.5 * var(--k))); }
+  .atl-nx { font-size: max(11px, calc(12 * var(--k))); top: auto; bottom: calc(100% + 1px); }
+  .atl-title small { font-size: max(11px, calc(20 * var(--k))); }
+  .atl-head { flex-direction: column-reverse; align-items: flex-end; gap: calc(8 * var(--k)); }
+  .atl-z { min-width: calc(190 * var(--k)); padding: calc(9 * var(--k)) calc(18 * var(--k)); gap: calc(7 * var(--k)); }
+  .atl-coins { height: calc(52 * var(--k)); padding: 0 calc(18 * var(--k)); }
+  @media (max-height: 620px) { .atl-head { top: calc(8px + var(--st)); } .atl-bar { display: none; } }
   .atl-over.near { background: linear-gradient(0deg, rgba(8, 16, 30, .45), rgba(8, 16, 30, 0) 50%); place-items: end center; padding: 0 0 16px; }
   .atl-over.near .atl-list { width: min(420px, calc(100% - 32px)); max-height: 46%; }
   .atl.near .km-ovoj { align-items: flex-end; justify-content: center; background: linear-gradient(0deg, rgba(6, 12, 22, .5), rgba(6, 12, 22, 0) 50%); }
@@ -1986,9 +1995,9 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .kk-cs:not([data-p="0"]) :is(.kk-ch, .kk-go, .kk-lk, .kk-alt) { visibility: hidden; }
   .kk-pick { display: none; position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
   .kk-cs:not([data-p="0"]):not([data-p="x"]) .kk-pick { display: block; }
-  .kk-ar { position: absolute; top: 64%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); background: rgba(20, 24, 30, .75); color: #fff; font: 900 30px/1 var(--f-ui); cursor: pointer; z-index: 2; }
-  .kk-ar.l { left: calc(50% - 170px); }
-  .kk-ar.r { left: calc(50% + 170px); }
+  .kk-car > .kk-ar { position: absolute; top: 64%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); background: rgba(20, 24, 30, .75); color: #fff; font: 900 30px/1 var(--f-ui); cursor: pointer; z-index: 2; }
+  .kk-car > .kk-ar.l { left: calc(50% - 170px); }
+  .kk-car > .kk-ar.r { left: calc(50% + 170px); }
   .kk-car-n { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 800 12px/1 var(--f-ui); color: #fff; opacity: .8; }
 }
 .kk-tr { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }

@@ -162,6 +162,9 @@
   // the save's key: the real career, or the TEST one (18. 12., the user: the capsule »Kariera · 0 % · nadaljuj« at 0 % opens a test career
   // ~30 %, careerTest; a page reload or »Nova kariera« brings the real one back, never touched)
   let careerKey = 'tdgp-career';
+  // (the championship and its titles are kept apart too: champKey, champRecord; the garage in the page asks which career is open: js/garage.js)
+  const careerIsTest = () => careerKey !== 'tdgp-career';
+  window.__careerKey = () => careerKey;
   // (read again when the garage in the page is closed: it keeps its buys in the career, js/garage.js toCareer)
   function careerLoad() {
   try { career = JSON.parse(localStorage.getItem(careerKey) || 'null'); } catch (_) { career = null; }
@@ -190,15 +193,16 @@
   function careerSave() { if (careerKey === 'tdgp-career') Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
   // the TEST career: SCHOOL stages 1 and 2 done (CIRCUIT and OPEN ROADS open), the first 40 % of each one's events with a place (~30 % of the stars), under its own key
   function careerTest() {
-    careerKey = 'tdgp-career-test';
+    depoBack(); careerKey = 'tdgp-career-test'; try { localStorage.removeItem('tdgp-champ-test'); } catch (_) { }   // (a fresh test career: no championship of the one before)
     const c = careerNew(), p = c.pot; c.money = Core.CAREER.start * 4; c.races = 6; c.wins = 2; p.diffIzbran = true;
     for (let i = 0; i < 6; i++) p.sola[i] = i % 3 ? 75 : 100;
     for (const k of ['krog', 'cesta']) { const red = (KP[k] && KP[k].red) || []; red.slice(0, Math.round(red.length * 0.4)).forEach((id, j) => { p.pokali[id] = j % 2 + 1; }); }
-    career = c; careerSave(); careerLoad(); if (!career) { careerKey = 'tdgp-career'; careerLoad(); return false; }
+    career = c; careerSave(); careerLoad(); if (!career) { careerKey = 'tdgp-career'; careerLoad(); champSwap(); return false; }
+    champSwap();
     S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
   }
   // back to the real career (the test one's key left as it is)
-  function careerReal() { if (careerKey === 'tdgp-career') return false; careerKey = 'tdgp-career'; careerLoad(); return true; }
+  function careerReal() { if (!careerIsTest()) return false; depoBack(); careerKey = 'tdgp-career'; careerLoad(); champSwap(); return true; }
   const inCareer = () => !!(career && career.on);
   // a SCHOOL task's place (js/nvmenu.js record: the road licence 'c'), kept in the career's path too (Kariera.solaZapis)
   function careerSola(l, i, place) { if (l !== 'c' || !inCareer()) return; career = Kariera.solaZapis(career, i, place); careerSave(); }
@@ -411,8 +415,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a round as kept: every driver at most once (a big vehicle's field races fewer than its 19 rivals, an older championship 12), the player in it
   const roundOk = (r, t) => { if (!isObj(r) || r.track !== t || !Array.isArray(r.order) || (r.dnf != null && !Array.isArray(r.dnf))) return false;
     const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS_K.length && new Set(all).size === all.length && all.every(k => CH_KEYS_K.includes(k)) && all.includes(Core.PLAYER_KEY); };
+  // the championship as kept, each career its own: the real one's 'tdgp-champ', the TEST one's 'tdgp-champ-test' (a cup of the test career
+  // must never pay the real one)
+  const champKey = () => careerIsTest() ? 'tdgp-champ-test' : 'tdgp-champ';
+  function champLoad() {
+  champ = null;
   try {
-    const j = JSON.parse(localStorage.getItem('tdgp-champ') || 'null'), d = isObj(j) && champCup(j.id);
+    const j = JSON.parse(localStorage.getItem(champKey()) || 'null'), d = isObj(j) && champCup(j.id);
     if (d && j.v === 1 && [0, 1, 2].concat(d.pot ? [3] : []).includes(j.diff) && Array.isArray(j.rounds) && j.rounds.length <= d.tracks.length && j.rounds.every((r, i) => roundOk(r, d.tracks[i])))
       champ = { v: 1, id: d.id, diff: j.diff, car: typeof j.car === 'string' && Core.MODELS.some(m => m.id === j.car) ? heirId(j.car) : Core.MODELS[S.car].id,   // (one kept before the car was: the car chosen now; a retired one: its heir)
         n: Number.isInteger(j.n) && j.n >= 1 && j.n <= (d.krog ? NUM_AI : CH_AI) ? j.n : 12,   // (one kept before the field size was: its 12 drivers to the end)
@@ -420,6 +429,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (champ && d.pot && Array.isArray(j.cars)) { const A = [...new Set(j.cars.filter(id => Core.MODELS.some(m => m.id === id)).map(heirId))].slice(0, 4); if (A.length) champ.cars = A; }   // (a career cup's picked cars, driven by turns)
     if (champ && d.krog && Array.isArray(j.wx) && j.wx.length === d.tracks.length && j.wx.every(w => w === 'dez' || w === 'suho')) champ.wx = j.wx.slice();   // (CIRCUIT: each round's weather)   // (a time trial cup's round: its medal, 0 gold .. 2 bronze, -1 none)
   } catch (_) { champ = null; }
+  }
+  champLoad();
+  // the career changed (careerTest, careerReal): its own championship, nothing of the other's on the way (the last result, the cards' weather, the cars' turns)
+  function champSwap() { champLoad(); champRun = false; kIzid = null; for (const o of [kWx, kRot]) for (const k in o) delete o[k]; }
   // the championship's rivals: the field of the car it was started with, in every round, its qualifying and its standings (the player may
   // change cars between the rounds). A one-make class (the formula, the prototype) has no field of its own and Core.Race takes one only
   // from the player's car, so a championship started in one hands the race a field of that class alone (champField): its rivals stay in
@@ -427,7 +440,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const champCar = () => champ && champ.car ? Core.MODELS.find(m => m.id === champ.car) || null : null;
   const champField = () => { const M = champCar(); return M && M.oneMake && !(M.field && M.field.length) ? { id: M.id, name: M.name, field: [M.id] } : M; };
   const fieldFor = (pm, fm) => pm.oneMake ? null : fm || pm;   // (the vehicle whose field a race's rivals drive: Core.Race's rule)
-  function champSave() { if (champ) Shramba.keep('tdgp-champ', JSON.stringify(champ)); else try { localStorage.removeItem('tdgp-champ'); } catch (_) { } }
+  function champSave() { if (champ && !careerIsTest()) Shramba.keep(champKey(), JSON.stringify(champ)); else try { if (champ) localStorage.setItem(champKey(), JSON.stringify(champ)); else localStorage.removeItem(champKey()); } catch (_) { } }
 
   /* ---------------- statistics and achievements (Dosežki): the player's own numbers over all races, and the achievements ----------------
      st (kept in the browser, tdgp-stats): the km and the time driven, races, wins, podiums, poles, fastest laps, time trials run, medals, titles,
@@ -1866,7 +1879,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!inCareer() || !(sum > 0) || (mp && mp.race)) return '';
     const car = race && race.player ? race.player.m.id : Core.MODELS[S.car].id; sum = Math.round(sum * Core.careerCarK(car) / 50) * 50;
     career.money += sum; career.earned += sum; careerSave();
-    if (career.earned >= 100000) achGet('rich');
+    if (career.earned >= 100000 && !careerIsTest()) achGet('rich');
     return tr(' {0}: +{1} (imaš {2}).', tr(what), eur(sum), eur(career.money));
   }
   // the path's rewards (js/kariera.js poPokalu, poDirki: a cup's place, a stage opened, the first win on a track, a class goal): paid as they
@@ -1879,7 +1892,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     for (const n of o.nagrade || []) { if (!(n.amount > 0)) continue; career.money += n.amount; career.earned += n.amount;
       txt += tr(' {0}: +{1} (imaš {2}).', Lang.cur === 'en' ? n.en : n.name, eur(n.amount), eur(career.money)); }
     careerSave();
-    if (career.earned >= 100000) achGet('rich');
+    if (career.earned >= 100000 && !careerIsTest()) achGet('rich');
     return txt;
   }
   // a career race's end for the path (Kariera.poDirki): the track, the place (0: out), the car and its class, the km driven, a time trial's medal
@@ -3971,6 +3984,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         kIzid = r ? { id: champ.id, mesto: pos, prej: r.zvezdice.prej, zdaj: r.zvezdice.zdaj, nagrade: r.nagrade.map(n => ({ id: n.id, name: n.name, en: n.en, amount: n.amount })), stopnja: Object.assign({}, r.stopnja) } : null;
         race.champ.line = r ? careerGift(r) : '';
       }
+      if (careerIsTest()) return;   // (the TEST career: no titles, no best places, no achievements of the player's)
       const R0 = records.champ[champ.id] || (records.champ[champ.id] = {});
       if (!R0.best || pos < R0.best) R0.best = pos;
       if (pos === 1) { R0.titles = (R0.titles || 0) + 1; st.titles++; achGet('champ'); if (champ.id === 'legende') achGet('legend'); stSave(); }
@@ -7714,7 +7728,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // continued on the championship's engine (false: not now, a toast says why)
     karieraTest: () => careerTest(),   // (the capsule at 0 %: the TEST career, js/menu.js kktest)
     karieraPrava: () => careerReal(),
-    get karieraTestna() { return careerKey !== 'tdgp-career'; },
+    get karieraTestna() { return careerIsTest(); },
     kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats(), champ && !champDone() && KPC.some(c => c.krog && c.id === champ.id) ? kTek() : null, kWx), { mesta: karieraMesta() }) : null,   // (CIRCUIT: the cup being raced, NADALJUJ)
     karieraVreme(id) {   // (a CIRCUIT card opened: its weather rolled once, 'dez' or 'suho'; a cup's: none here)
       const cup = KPC.find(c => c.id === id); if (!cup || !cup.krog || cup.kind === 'pokal') return null;

@@ -74,9 +74,16 @@
       '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + (a.max ? '/' + a.max : '') + '</i>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
-  // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS
+  // the NEXT capsule (yellow border): the first open goal, never a locked one: SCHOOL until it opens CIRCUIT (stage 1), then the first open
+  // category with an event not yet won 3 ★ (OPEN ROADS only after SCHOOL's stage 2, SCHOOL itself before that); in the plan OPEN ROADS
   function NEXT() {
-    for (const id of ['openroads', 'circuit', 'street', 'rally']) { const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id; }
+    const S = o.view.sola;
+    if (S && !S.krog) return 'school';
+    for (const id of ['openroads', 'circuit', 'school', 'street', 'rally']) {
+      if (id === 'school') { if (S && !S.cesta) return id; continue; }
+      if (id === 'openroads' && S && !S.cesta) continue;
+      const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id;
+    }
     return 'openroads';   // (no events yet: the plan's NEXT)
   }
   function capHtml(c) {
@@ -189,17 +196,27 @@
     const c = R.cam, C = window.AtlasSvet.CAM, narrow = W < H, th = (narrow ? 55 : C.pitch) * Math.PI / 180, sc = H / 1080;   // (v17b: the portrait screen looks down steeper)
     c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
     c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
-    const v = R.v3, hd = narrow || !el ? null : el.querySelector('.atl-head'), hx = hd ? hd.offsetLeft : 0, hy = hd ? hd.offsetTop + hd.offsetHeight : 0;
+    const v = R.v3, hd = el ? el.querySelector('.atl-head') : null, hx = hd ? hd.offsetLeft : 0, hy = hd ? hd.offsetTop + hd.offsetHeight : 0;
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
-      const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc * (narrow ? .55 : 1), 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
+      const nx = m.el.classList.contains('nx'); let pin = clamp((PIN[m.c.id] || 24) * sc * (narrow ? .55 : 1), 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
       m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); if (m.sc !== sc) { const e0 = m.el.querySelector('em'); m.sc = sc; m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } 
       let dx = -(m.w - m.e2) / 2;   // (v21b: the capsule's middle over its pin)
-      if (hd && sy - pin - m.h < hy) dx -= clamp(sx + dx + m.w + 10 * sc - hx, 0, m.w * .4);   // (its name not under the stars and coins top right: a little to the left, its pin where it was)
+      if (hd && !narrow && sy - pin - m.h < hy) dx -= clamp(sx + dx + m.w + 10 * sc - hx, 0, m.w * .4);   // (its name not under the stars and coins top right: a little to the left, its pin where it was)
+      if (narrow) {   // (portrait: the whole capsule on the screen while its pin is, and not under the head: its pin shortens)
+        if (sx >= 0 && sx <= W) dx = Math.max(6 + m.e2 - sx, Math.min(dx, W - 8 - m.w - sx));
+        if (hd && sx + dx + m.w > hx) { const p = Math.max(10 * sc, Math.min(pin, sy - m.h - hy - (nx ? 20 : 3))); if (p !== pin) { pin = p; m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); } }
+        m.box = off ? null : { l: sx + dx - m.e2, r: sx + dx + m.w, y: sy, pin, nx: nx ? 16 : 0 };
+      }
       m.el.style.setProperty('--dx', dx.toFixed(1) + 'px');
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
+    }
+    if (narrow) {   // (portrait, a small phone: a capsule touching one below it goes up on a longer pin, from the lowest up)
+      const L = R.marks.filter(m => m.box).sort((a, b) => (b.box.y - b.box.pin) - (a.box.y - a.box.pin));
+      L.forEach((m, i) => { const a = m.box; for (let j = i - 1; j >= 0; j--) { const b = L[j].box, up = (a.y - a.pin) - (b.y - b.pin - L[j].h - b.nx) + 2;
+        if (up > 0 && a.l < b.r && b.l < a.r) { a.pin += up; m.el.style.setProperty('--pin', a.pin.toFixed(1) + 'px'); } } });
     }
   }
 
