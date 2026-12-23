@@ -16,7 +16,7 @@ Okolica:
 
 - **Andsko poletje**: jasno popoldne, močno sonce s severozahoda (južna polobla), modrikasta izmaglica. Gola pobočja iz sivega, rjastega in okrastega melišča in skal, ponekod svetla od vulkanskega pepela, plasti kamnine na strmih stenah, po pobočjih vršaji svežega melišča in temnejši žlebovi, ob cesti povsod drobno kamenje, šopi rumene trave (coirón), ki se zibljejo v vetru, nizko grmičevje, višje gor olivno zelene blazine (llareta), balvani in skalne čeri. Raba tal je iz satelitske karte ESA WorldCover. Stari sneg leži na senčnih južnih pobočjih od ~2.700 m, na prisojnih šele nad ~3.350 m; pozimi (letni čas Zima) je vse pod snegom kot v smučarski sezoni v Portillu.
 - **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (ena sedežnica pelje čez cesto; stebri petih žičnic stojijo, kjer jih ima OpenStreetMap, `def.liftPyl`, nobeden na asfaltu; nad cesto gredo sedeži višje od portalov).
-- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi. Pri ~9,8 km se nasip na obeh straneh ceste konča s kamnitim opornikom. Med ~10,1 in 10,4 km je po OpenStreetMap na trasi pešpot: ozek pas brez tirov. Brežina nasipa ima barvo in zrnatost okoliškega melišča.
+- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi. Pri ~9,8 km gre proga čez cesto po jeklenem mostu (tretja faza, spodaj). Med ~10,1 in 10,4 km je po OpenStreetMap na trasi pešpot: ozek pas brez tirov. Brežina nasipa ima barvo in zrnatost okoliškega melišča.
 - **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), od 9,9 km do konca svetel beton s stiki plošč in tremi pasovi (dva navzgor, eden navzdol; `def.concrete`, samo s črtami, širina je ista), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
 - **Dirka**: start z lučmi pod portalom LARGADA, modri portali kontrolnih točk z višino, cilj META v Portillu s tablo PORTILLO in modrima tablama proti meji, transparent SUBIDA LOS CARACOLES, čilske zastave ob štartni vrsti, gledalci ob startu, cilju, kontrolnih točkah, vsakem tretjem ovinku in pri razgledišču. Na zaprti cesti čakajo tovornjaki: ob startu v odstavnem pasu, v Portillu na parkirišču in na koncu ceste pred zaporo proti meji.
 - **Kondorji**: trije andski kondorji krožijo na vzgornikih nad cesto, blizu avta.
@@ -42,17 +42,11 @@ Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in 
 
 Odprta vprašanja (pregled 23. 12. 2026):
 
-- Ali železniški most čez cesto pri ~9,8 km še stoji: v OpenStreetMap je (`bridge=yes`), stanja vir ne pove, zato ga v igri ni.
 - Prava višina stebrov žičnic: vira ni, v igri je tolikšna, da gredo sedeži nad portali.
 - Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
-- **Google Open Buildings: ali 35 obrisov ostane** (odloči uporabnik; do takrat jih ne brišemo in novih ne dodajamo):
-  - Koliko in kje: 35 od 139 stavb v `def.bld` (`js/tracks/caracoles.js`). Pet jih je do 60 m od osi ceste: dve pri ~160 m, tri pri cilju in za njim (~10.790, 10.890 in 11.030 m). Druge: 10 pri 280–620 m, 1 pri ~1880 m, 1 pri ~6700 m, 3 pri ~9880 m, 15 okrog Portilla (od ~10.250 m).
-  - Od kdaj: od prvega commita proge 0e5a8e5f (1. 10. 2026), torej so tudi že na `main`; ta veja jih ni dodala.
-  - Licenca: CC BY 4.0, [Google Open Buildings](https://sites.research.google/gr/open-buildings/), prek Overture Maps; navedeno v »Zaslugah«. `docs/realizem.md` take stavbe izloča.
-  - Kaj ostane, če gredo ven: 104 stavbe (54 OpenStreetMap, 49 Microsoft ML Buildings, 1 brez znanega vira: (63,6; 206,7), 5,3 × 4,7 m). Odstrani se tudi del vrstice v `docs/zasluge/caracoles.md`.
-  - Za odstranitev z enim popravkom, zaporedna mesta v `def.bld` te veje in `main` (od 0; ko pride #2062, se po 39. mestu znižajo za 1): 0, 4, 5, 6, 8, 9, 19, 26, 31, 34, 37, 38, 39, 41, 50, 62, 63, 64, 75, 77, 78, 93, 105, 107, 108, 111, 122, 126, 128, 130, 134, 135, 136, 137, 138.
+- **Google Open Buildings: 35 obrisov ostane** (odločitev uporabnika 23. 12. 2026, kartica »caracoles-stavbe«, izbira 1): 35 od 139 stavb v `def.bld` ostane kot izjema od pravila v `docs/realizem.md`; vir in licenca (CC BY 4.0, prek Overture Maps) sta v `README.md`, »Zasluge« (`docs/zasluge/caracoles.md`). Novih obrisov iz tega vira ne dodajamo.
 - Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.
-- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni, zato opornega zidu v igri ni.
+- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni. Oporni zid je od 23. 12. 2026 v igri s približno višino (spodaj, »Odgovori 23. 12.«); zid ob zaselku ostane, kot je.
 - Pešpoti ob cesti iz OpenStreetMap (dve do 60 m od ceste) v igri namenoma nista narisani: ali ju dodamo.
 
 ![Vprašanji: stavba pri 10,7 km in zid pri 600 m](../slike/dodelava/caracoles-vprasanja.webp)
@@ -81,3 +75,24 @@ Druga faza (23. 12. 2026, vsa proga s kamero za avtom, slike na 100 m, primerjav
 - **Brez popravka:** višine ceste se z modelom ujemajo v okviru njegove natančnosti (srednje odstopanje 2,5 m, največ 6,9 m pri 4800, 7300 in 9200 m). »Ploskvice nad tlemi« iz popisa (640–664 m desno) ležijo na ravni bankini, ne v zraku.
 
 ![Pred (levo) in potem (desno): 9080, 7240, 2320 in 600 m](../slike/dodelava/caracoles-faza-2.webp)
+
+Tretja faza (23. 12. 2026, odločitvi uporabnika na karticah »caracoles-stavbe« in »caracoles-most«):
+
+- **Stavbe (izbira 1):** 35 obrisov iz Google Open Buildings ostane kot izjema; zapis izjeme z virom in licenco je v »Zaslugah«. V igri se ni spremenilo nič.
+- **Most stare železnice čez cesto (izbira 2)** pri 9789 m po startu (`js/world-caracoles.js`, `out.caRailBridge`). Iz OpenStreetMap sta lega in dolžina (železnica z `bridge=yes`, 65 m, cesto prečka poševno pod ~55°); **vse drugo je ocena, vira ni**: svetla višina 5,0 m nad najvišjo točko ceste pod mostom, jeklena polnostenska nosilca ob tiru (1,5 m pod gredo, 1 m nad njo), razpon nad cesto 39,2 m med betonskima stebroma, kamnita opornika na koncih, dovozna nasipa z naklonom 6 %.
+- **Rob trka in naklon ceste se nista spremenila** (izmerjeno pred in po): pregrada levo 9,9 m, desno 17,0–17,8 m od osi, širina asfalta 6,5 m od osi, naklon ceste 3,7 %. Stebra stojita 2,3 m zunaj pregrade (12,2 m levo in 20,2 m desno od osi), pod mostom ni ničesar, ob kar bi avto zadel. Višin ceste in `js/tracks/caracoles.js` ta faza ne spreminja.
+- **Kamera za avtom:** most je v isti mreži kot strehi galerij in postane prosojen, ko je avto do 30 m pred njim in pod njim; motor pod njim odmeva kot v galeriji.
+- **Zmogljivost** (kamera za avtom, pet mest med 9700 in 9805 m, štetje kot v `tests/browser/perf.test.mjs`): klici risanja prej 158–198, zdaj 158–196; oglišča prej 337–479 tisoč, zdaj 359–493 tisoč. Meja je ~300 klicev in ~900 tisoč oglišč.
+- **Golden:** potreben je nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml`; v tej veji ni osvežen. `tests/golden/perf.json` za Caracoles meri drugje na progi in ostane v svojih mejah.
+
+![Pred (levo) in potem (desno): 9740, 9770, 9790 in 9805 m](../slike/caracoles-faza-3/pred-po.webp)
+
+Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev uporabnika na kartici »caracoles-zid«, izbira B):
+
+- **Popravek mostu:** prosti krogi za rastje in skale so v tretji fazi veljali za vse nasipe stare železnice, zato so se kamni in rastje premaknili po vsej progi (40 od 59 slik). Zdaj veljajo samo za dvignjeni del ob mostu (dovozna nasipa, opornika, stebra) in so »pozni«: kar bi stalo v njih, se ne nariše, zaporedje naključnih števil in zgornje meje števila rastlin in kamnov pa ostanejo, kot so bili. Preverjeno proti stanju pred mostom: mreže sveta so enake povsod razen ob mostu in ob opornem zidu; slike pri 3998, 7998 in 10.770 m so enake (0 %).
+- **Oporni zid za ciljem (izbira B)** levo pri 10.900–11.010 m po startu (`js/world-caracoles.js`, `out.caRetWall`). Iz OpenStreetMap sta lega in dolžina (`barrier=retaining_wall`, 149 m do 60 m od osi ceste, brez oznake višine in gradiva); **višina približno 2 m in siv beton s svetlejšo kapo sta približek, vira ni**. Zid je iz 50 kosov po ~3 m, ki sledijo zemljišču (vrh 2,0 m nad nižjo stranjo, najvišji kos 2,25 m), debel 0,4 m.
+- **Vožnja je enaka:** zid stoji 22–42 m od roba asfalta, za pregrado, in nima trka; os, širina, višine ceste in `js/tracks/caracoles.js` se ne spreminjajo.
+- **Zmogljivost** (kamera za avtom, en okvir): pri 10.880 in 10.930 m 167 klicev risanja prej in zdaj, trikotnikov prej 99 in 95 tisoč, zdaj 101 in 97 tisoč; pri mostu (9770 m) 199 klicev prej in zdaj. Meja je ~300 klicev in ~900 tisoč oglišč.
+- **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
+
+![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)
