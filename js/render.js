@@ -6598,6 +6598,8 @@ const Render = (function () {
     if (!c) return 15855; const q = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 15 + 15), k = c.cd, hl = c.m.len / 2, hw = c.m.wid / 2; let x = 0;
     for (const d of c.dents) if (Math.abs(d.lz) / hw > Math.abs(d.lx) / hl) x = d.lx / hl;
     return q((k[0] - k[1]) / Math.max(k[0], k[1], 0.01)) + 32 * q((k[2] - k[3]) / Math.max(k[2], k[3], 0.01)) + 1024 * q(x); };
+  // (a bus or a truck struck by a car: the Core's dent to the eye, v.ud, where its damage is too small to show; without a Car its side from there)
+  const rdSeen = (v) => v.ud && (v.ud[0] > 0 || v.ud[1] > 0) ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[2] * 15) + 32 * Math.round(15 - U[3] * 15) + 1024 * 15;
   const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
@@ -7389,20 +7391,21 @@ const Render = (function () {
     // the vehicles
     const V = Q.V, KT = Q.KT, cnt = new Map(); let nv = 0, nyl = 0, nind = 0, ncr = 0; const cg = new Map();
     const put = (im, v, col, roll, lift) => { const i = cnt.get(im) || 0; if (i >= im.instanceMatrix.count) return false; cnt.set(im, i + 1);
-      const D = v.dmg > 0 ? v.dz : null, c = D ? v.car : null, O = c && !v.pm ? c.lost : null, wF = O ? (O.wheelFL || 0) + (O.wheelFR || 0) : 0, wR = O ? (O.wheelRL || 0) + (O.wheelRR || 0) : 0;   // (a van, a bus or a truck without a wheel: down on that corner)
+      const D = v.dmg > 0 ? v.dz : null, U = rdSeen(v), c = D ? v.car : null, O = c && !v.pm ? c.lost : null, wF = O ? (O.wheelFL || 0) + (O.wheelFR || 0) : 0, wR = O ? (O.wheelRL || 0) + (O.wheelRR || 0) : 0;   // (a van, a bus or a truck without a wheel: down on that corner)
       const pitch = (v.st === 0 ? Math.atan((T.grade ? T.grade[v.i] || 0 : 0) * v.dir) : 0) - (wF - wR) * 0.1 / v.len, y = (world && world.groundH && v.st > 0 ? Math.max(v.y, world.groundH(v.x, v.z)) : v.y) + (lift || 0) - (wF + wR) * 0.05;
       _re.set((roll || 0) + (O ? ((O.wheelFR || 0) + (O.wheelRR || 0) - (O.wheelFL || 0) - (O.wheelRL || 0)) * 0.1 / v.wid : 0), -v.h, pitch, 'YZX'); _rq.setFromEuler(_re); _rv.set(v.x, y, v.z); _rm.compose(_rv, _rq, _rs); im.setMatrixAt(i, _rm); im.setColorAt(i, _pc.setHex(col));
       const A = im.geometry.attributes.aCrush; if (A) { const hl = v.len / 2, hw = v.wid / 2, a = A.array, b = im.geometry.attributes.aDim.array, C = RD_CRUSH, big = v.p === 2 || v.p > 4 ? C.big : 1;   // (hit: crushed, rdMaterial; a bus or a truck, little of it by its mass: shown more)
         const kx = D ? Math.min(C.x * hl, C.xm) / _rs.x : 0, kz = D ? Math.min(C.z * hw, C.zm) / _rs.z : 0;
         for (let k = 0; k < 4; k++) a[i * 4 + k] = D ? (k < 2 ? kx : kz) * Math.min(1, D[k] * big) : 0;
+        if (U) for (let k = 0; k < 2; k++) a[i * 4 + k] = Math.max(a[i * 4 + k], U[k] / _rs.x);
         let lost = 0; if (O) for (const k in O) if (RD_PART[k]) lost += 2 ** (RD_PART[k] - 1);
-        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = rdSkew(c); if (D) ncr++; }
+        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = c || !U ? rdSkew(c) : rdSkewU(U); if (D || U) ncr++; }
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
     // (the endless drive: a vehicle outside the sun's shadow box, as the last shadow pass had it, in its mesh's twin without the shadow; the
     // margin: half its length, its shadow and a frame's way)
     const TW = Q.tw, FR = Q.far, sc = sun.shadow.camera, shOn = TW.size > 0 && renderer.shadowMap.enabled && sun.castShadow;
-    const sw = (im, v) => { if (v.dmg > 0 && Q.VH.has(im)) return Q.VH.get(im); if (!shOn) return im; _rdSh.set(v.x, v.y, v.z).applyMatrix4(sc.matrixWorldInverse); const m = v.len / 2 + 6;
+    const sw = (im, v) => { if ((v.dmg > 0 || rdSeen(v)) && Q.VH.has(im)) return Q.VH.get(im); if (!shOn) return im; _rdSh.set(v.x, v.y, v.z).applyMatrix4(sc.matrixWorldInverse); const m = v.len / 2 + 6;
       return _rdSh.x > sc.left - m && _rdSh.x < sc.right + m && _rdSh.y > sc.bottom - m && _rdSh.y < sc.top + m ? im : TW.get(im); };
     const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc);   // (a traffic-only vehicle: near its shell, far the shared box at its size)
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
