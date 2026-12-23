@@ -128,14 +128,14 @@
 
   // the ways on the ground (def.sk.svc: OSM's highway=service, 5 m wide; def.sk.alt: the asphalt of the circuit's other layouts, 13 m wide,
   // the drag strip (a negative count) 18 m): plain asphalt on the terrain, its two edges every 4 m, 8 cm over it and drawn over it; the
-  // service roads not inside the barriers nor within 4 m past them (the run-offs are the builder's), the other layouts up to 1.5 m from
+  // service roads not inside the barriers nor with an edge within 1 m of them (the run-offs are the builder's), the other layouts up to 1.5 m from
   // the barriers (they end at them, closed off); the trees and the people off them
   // how far past the barrier on its side of the road a point is (negative: inside it, in the run-off; i: the road's nearest index)
   const skLat = (x, z, i) => { const T = API.T, lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); };
   // (laid in cells of SK_WAY m, the cells in one mesh in the order of the track nearest them, so the stretch js/perf-mesta.js draws of
   // it (the triangles from the first in view to the last) is shorter; a strip going from one cell into the next starts there again from
   // its last row: the same triangles, one draw as before)
-  const SK_WAY = 128, SK_FADE = 9;
+  const SK_WAY = 128, SK_FADE = 9, SK_SVC = [0.9, 0.9, 0.92];   // (SK_SVC: the service roads' asphalt, also of their strips through the gates: LK.dovoz)
   // a strip's colour where it runs out in the desert: the sand's own (as skStranska: the ground's colour over the grass picture's average,
   // the strip's over the asphalt's); straight from the look's colMod: the ground's cached vertex colours (nrGCol) wait for the trees' shade
   const skTla = (x, z) => { const c = [0, 0, 0]; API.NR.colMod(x, z, c); if (c[1] > c[0]) { c[0] *= 0.8; c[1] *= 0.72; c[2] *= 0.9; } return [c[0] * skAvg[0] / 0.4, c[1] * skAvg[1] / 0.41, c[2] * skAvg[2] / 0.43]; };
@@ -158,8 +158,8 @@
       pts.push(p[n - 1]);
       const M = pts.length, on = naCesti ? pts.map(na) : null, al = [0]; for (let q = 1; q < M; q++) al.push(al[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
       // why a point is left out: 1 the barriers (the service roads not inside the run-offs' barriers), 2 the side road drawn there already (one step over its end, no gap), 0 kept
-      const why = pts.map(([x, z], q) => { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < gap + (gap > 3 ? HW : 0) || (gap > 3 && skLat(x, z, nn.i) < HW + 0.5))) return 1;
-        return on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(M - 1, q + 1)] ? 2 : 0; });
+      const why = pts.map(([x, z], q) => { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < (gap > 3 ? HW + 1 : gap) || (gap > 3 && skLat(x, z, nn.i) < HW + 0.5))) return 1;
+        return gap < 3 && on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(M - 1, q + 1)] ? 2 : 0; });   // (a service road goes on over the side roads' strips: the same OSM way, in one width)
       w.pts = pts; w.why = why; w.al = al; w.on = on;
     }
     for (const { p, HW, gap, col, pts, why, al, on } of L) {
@@ -169,14 +169,16 @@
         if (q1 === q0) continue;   // (one point alone: no strip)
         // its ends: into another strip or a side road as they are; a wide one at the barriers to them on both edges; the others fade into the sand, asphalt at a gravel way (or gravel at an asphalt one) into its colour
         const oc = [null, null], end = (q, w, j) => { const o = {}; if (w !== 2 && skDrugi(L, p, pts[q][0], pts[q][1], o) < 2 && o.col !== col) { oc[j] = o.col; return 1; } return end0(q, w); }, end0 = (q, w) => (w === 2 || skDrugi(L, p, pts[q][0], pts[q][1]) < 2 || (on && on[q]) ? 0 : w === 1 && gap < 3 ? 2 : 1), e0 = end(q0, q0 ? why[q0 - 1] : 0, 0), e1 = end(q1, q1 + 1 < M ? why[q1 + 1] : 0, 1), len = al[q1] - al[q0], fd = Math.min(SK_FADE, len / 2);
+        // (a service road that meets the strip through a gate: down to the strip's 3.5 m over the last SK_FADE m)
+        const nar = (e, q) => (gap > 3 && on && on[e] && why[e === q0 ? q0 - 1 : q1 + 1] === 1 ? Math.max(0, 1 - Math.abs(al[q] - al[e]) / fd) : 0);
         let prev = -1, prb = null, pRow = null;
-        const lay = (x, z, dx, dz, along, f, ext, to) => {   // (one row across; f: how much of the sand's colour; ext: +-1 to the barrier along the way's direction)
-          const nx = -dz, nz = dx, row = [-HW, HW].map(o => { let px = x + nx * o, pz = z + nz * o;
+        const lay = (x, z, dx, dz, along, f, ext, to, wd = HW, up = 0) => {   // (one row across; f: how much of the sand's colour; ext: +-1 to the barrier along the way's direction)
+          const nx = -dz, nz = dx, row = [-wd, wd].map(o => { let px = x + nx * o, pz = z + nz * o;
             if (ext) for (let g = 0; g < 24 && past(px, pz) > 1; g++) { px += dx * ext; pz += dz * ext; }
             if (gap < 3) for (let g = 0; g < 12 && past(px, pz) < 0.6; g++) { px += (x - px) * 0.12; pz += (z - pz) * 0.12; }   // (an edge that would lie inside the barrier: back to it)
-            return [px, nrGround(px, pz) + 0.08 - (to ? 0 : 0.05 * f), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+            return [px, nrGround(px, pz) + 0.08 + up - (to ? 0 : 0.05 * f), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
           const c = row.map(e => { if (f <= 0) return col; const t = to || skTla(e[0], e[2]); return [lerp(col[0], t[0], f), lerp(col[1], t[1], f), lerp(col[2], t[2], f)]; });
-          const rb = rbAt(x, z), uv = row.map((e, j) => [j * HW / 2, along / 4]);
+          const rb = rbAt(x, z), uv = row.map((e, j) => [j * wd / 2, along / 4]);
           if (prev >= 0 && rb !== prb) prev = rb.row(pRow[0], pRow[2], pRow[1]);   // (into the next piece: its last row again, there)
           const r = rb.row(row, c, uv);
           if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; prb = rb; pRow = [row, uv, c];
@@ -185,7 +187,7 @@
           const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(M - 1, q + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / dl, dz = (b[1] - a[1]) / dl;
           const f = Math.max(e0 === 1 ? 1 - (al[q] - al[q0]) / fd : 0, e1 === 1 ? 1 - (al[q1] - al[q]) / fd : 0, 0);
           if (q === q0 && e0 === 2) lay(x, z, dx, dz, al[q] - 2, 0, -1);
-          lay(x, z, dx, dz, al[q], f * f * (3 - 2 * f), 0, al[q] - al[q0] < al[q1] - al[q] ? oc[0] : oc[1]);
+          lay(x, z, dx, dz, al[q], f * f * (3 - 2 * f), 0, al[q] - al[q0] < al[q1] - al[q] ? oc[0] : oc[1], HW - (HW - 1.75) * Math.max(nar(q0, q), nar(q1, q)), gap > 3 && on && on[q] ? 0.04 : 0);
           if (q === q1 && e1 === 2) lay(x, z, dx, dz, al[q] + 2, 0, 1);
           const nn = nrNear(x, z); if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
           st.road += 4;
@@ -431,7 +433,7 @@
     // the camels only in the open desert past the circuit's own ground (land cover 2) and off every strip of asphalt: none in the infield, the paddock or the car parks
     { const W = []; for (const [S, hw] of [[sk.svc || [], 2.5], [sk.alt || [], 9]]) for (let k = 0; k < S.length;) { const n = Math.abs(S[k]), p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); W.push({ p, HW: hw }); k += 1 + n * 2; }
       out.lifeAvoid = (x, z, r) => { for (let q = 0; q < 8; q++) if (API.nrLC(x + Math.cos(q * TAU / 8) * r, z + Math.sin(q * TAU / 8) * r) !== 2) return true; return API.nrLC(x, z) !== 2 || skDrugi(W, null, x, z) < r + 3; }; }
-    skWays(o, [[sk.svc || [], [2.5, 2.5], 4, [0.9, 0.9, 0.92]], [sk.alt || [], [6.5, 9], 1.5, [0.8, 0.8, 0.82]]], tex, st);
+    skWays(o, [[sk.svc || [], [2.5, 2.5], 4, SK_SVC], [sk.alt || [], [6.5, 9], 1.5, [0.8, 0.8, 0.82]]], tex, st);
     skWater(o, st);
     skStands(o, st, SK_CROWD);
     if (sk.pitb) {   // the building behind the pit garages: white, the upper floors glazed towards the pits, a flat roof
@@ -489,7 +491,7 @@
       wallS: [[1488, 1634, 1], [1810, 1846, 1], [2122, 2464, 1], [2556, 3266, 1], [3982, 4672, 1], [4886, 4950, 1], [718, 796, -1], [1048, 1344, -1], [1398, 1434, -1], [2038, 2072, -1], [2232, 2418, -1], [2708, 3242, -1], [3446, 3612, -1], [4262, 4732, -1]],
       netS: [[996, 1322, 1]],
       pitBox: [-210, 180, 1], mow: 0.001, pasGladek: 10, vg: [2.12, 1.42, 2.22],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
-      woods: SK_WOODS, extra: skExtra, pad: skPad, ground: skGround, stranskaBarva: skStranska, lane: true, fl: { bh: BH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: SK_WOODS, extra: skExtra, pad: skPad, ground: skGround, stranskaBarva: skStranska, dovoz: SK_SVC, lane: true, fl: { bh: BH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ bh: 0.8, tm: 0.2 }, { bh: 0.7, tm: 0.2, rb: 0.1 }], ga: { bh: 0.8, tm: 0.2 }, camp: { bh: 0.85, tm: 0.15 }, pole: 'bh', podium: 'bh' },
       vid: [], poles: [-150, 160, -1], runoff: ['SAKHIR', 'BAHRAIN', 'MANAMA'], straight: [-120, 120, -1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.6, 0.56], end: [0.9, 0.87, 0.8], barn: [0.75, 0.68, 0.56], barnRoof: [0.6, 0.6, 0.6], barnEnd: [0.72, 0.65, 0.54] },
