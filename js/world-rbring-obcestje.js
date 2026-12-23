@@ -299,6 +299,7 @@
     const rbAt = (mt, x, z) => { const key = mt + ',' + Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(key); if (!t) tiles.set(key, t = { mt, rb: new RB(true) }); return t.rb; };
 
     // the outer walls (first: they stand where the builder has nothing, not where this file's own roads run past them)
+    const wsegs = [];   // the walls as built: ax, az, bx, bz, half thickness (the roads below keep their edges off them)
     for (const W of WALLS) {
       const mt = 2 + W[0], h = W[0] === 2 ? 1.8 : 1, hw = W[0] === 0 ? 0.15 : W[0] === 1 ? 0.35 : 0, P = along(W, 4);
       let prev = null, u = 0;
@@ -313,6 +314,7 @@
           strip('L', -0.3, 'L', h, c0, c1, 0, v);
           if (hw) { strip('L', h, 'R', h, c1, c1, v * 0.8, v); strip('R', h, 'R', -0.3, c1, c0, v, 0); }
           st.wallM += u - prev.u;
+          wsegs.push((prev.L[0] + prev.R[0]) / 2, (prev.L[1] + prev.R[1]) / 2, x, z, hw);
         } else st.walls++;
         prev = cur;
       }
@@ -373,9 +375,11 @@
     for (const Q of PARK) drape(0, Q.slice(1), 6, ASP, 0.05, 3, 3, (x, z) => !pits(x, z) && !excluded(x, z), (x, z) => { parks.push(x, z); st.parkCells++; });
 
     // the ways: rows of two across, every 2.5 m, on the ground; cut where they run inside the barriers or under a stand, and where
-    // a side road of the track's own (def.stranske, World.cesta's strip) already lies
+    // a side road of the track's own (def.stranske, World.cesta's strip) already lies. A row that ends on its way (end 1: the way goes
+    // on) hands over to this strip at its end: the strip begins under the row's last 2.5 m (one step of the strip), not 2 to 5 m beyond it
     const laid = (x, z, m) => (def.stranske || []).some(r => { const Q = r[6];
-      for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], t = Math.max(0, Math.min(1, ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+      for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], l2 = dx * dx + dz * dz || 1, u = ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / l2, t = Math.max(0, Math.min(1, u));
+        if (r[5] && k + 4 >= Q.length && (u - 1) * Math.sqrt(l2) > -2.5) continue;
         if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < m) return true; }
       return false; });
     // (a road that comes to an underpass goes down into the dark: its last 12 m darken to black at the opening, js/world-rbring-kraj.js's PODVOZI)
@@ -387,7 +391,12 @@
         if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z) || laid(x, z, hw + 0.6)) { prev = null; continue; }
         const a = Math.max(0, k - 2), b = Math.min(P.length - 2, k + 2), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
         const tk = tema(x, z), col = tk < 1 ? col0.map(v => v * tk) : col0;
-        const cur = { p: [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[-hw / U, al / U], [hw / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
+        // a wall, tyre wall or fence of this file nearer than the strip's half width takes that edge in: OSM has them 1-2 m from a
+        // service road's line and the strip is 3.8 m wide, so they stood up to 0.9 m inside the asphalt (the wall stays, it is the source's)
+        const fe = [-hw, hw];
+        for (let q = 0; q < wsegs.length; q += 5) { const ax = wsegs[q], az = wsegs[q + 1], ex = wsegs[q + 2] - ax, ez = wsegs[q + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), qx = ax + t * ex - x, qz = az + t * ez - z, d = Math.max(0.6, Math.hypot(qx, qz) - wsegs[q + 4] - 0.05);
+          if (d < hw) { if (qx * nx + qz * nz < 0) fe[0] = Math.max(fe[0], -d); else fe[1] = Math.min(fe[1], d); } }
+        const cur = { p: fe.map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[fe[0] / U, al / U], [fe[1] / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
         cur.i = cur.rb.row(cur.p, [col, col], cur.uv);
         if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, [prev.col, prev.col], prev.uv); cur.rb.link(r, cur.i, 0, 1); st.wayM += al - prev.al; } else st.ways++;
         prev = cur; exclPush(x, z, hw + 1);
