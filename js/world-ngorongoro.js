@@ -940,7 +940,7 @@
       for (const p of def.steps || []) for (let k = 0; k + 3 < p.length; k += 2) {   // (the concrete steps to the toilets' block: a tread every 0.6 m, on the ground's height)
         const ax = p[k], az = p[k + 1], L = Math.hypot(p[k + 2] - ax, p[k + 3] - az), an = Math.atan2(p[k + 3] - az, p[k + 2] - ax);
         for (let t = 0.3; t < L; t += 0.6) { const x = ax + Math.cos(an) * t, z = az + Math.sin(an) * t; if (!(vrNear(x, z).dd > 0.6)) continue;
-          box(scen.get(x, z), x, caGround(x, z) - 0.42, z, 0.56, 0.5, 1.5, -an, [0.5, 0.48, 0.44], [0.66, 0.64, 0.6]); } }
+          box(scen.get(x, z), x, caGround(x, z) - 0.42, z, 0.56, 0.5, 1.5, an, [0.5, 0.48, 0.44], [0.66, 0.64, 0.6]); } }
       for (const [gx, gz] of def.gates || []) {
         const n = vrNear(gx, gz); if (n.i < 0) continue; const i = n.i, side = 1, bar = T.br[i], px = T.px[i] + T.nx[i] * (bar + 1), pz = T.pz[i] + T.nz[i] * (bar + 1), py = caGround(px, pz), g = scen.get(px, pz);
         box(g, px, py - 0.2, pz, 0.4, 1.2, 0.4, T.hd[i], [0.86, 0.85, 0.8]);   // (the post with the boom's pivot)
@@ -954,7 +954,7 @@
       for (const p of def.fences || []) { const g = new GB();   // (a post every 3 m, two wires; not on the road)
         for (let k = 0; k + 3 < p.length; k += 2) { const ax = p[k], az = p[k + 1], bx = p[k + 2], bz = p[k + 3], L = Math.hypot(bx - ax, bz - az), an = Math.atan2(bz - az, bx - ax);
           for (let t = 0; t < L; t += 3) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (!(vrNear(x, z).dd > 0.8)) continue; const y = caGround(x, z);
-            box(g, x, y - 0.2, z, 0.1, 1.5, 0.1, -an, [0.42, 0.34, 0.24]); const x2 = x + Math.cos(an) * 1.5, z2 = z + Math.sin(an) * 1.5; if (vrNear(x2, z2).dd > 0.8) for (const hy of [0.6, 1.05]) box(g, x2, caGround(x2, z2) + hy, z2, 3, 0.03, 0.03, -an, [0.3, 0.3, 0.3]); } }
+            box(g, x, y - 0.2, z, 0.1, 1.5, 0.1, an, [0.42, 0.34, 0.24]); const x2 = x + Math.cos(an) * 1.5, z2 = z + Math.sin(an) * 1.5; if (vrNear(x2, z2).dd > 0.8) for (const hy of [0.6, 1.05]) box(g, x2, caGround(x2, z2) + hy, z2, 3, 0.03, 0.03, an, [0.3, 0.3, 0.3]); } }
         if (!g.empty) addM(g, lMat); }
     }
 
@@ -967,7 +967,7 @@
       for (let k = 0; k < 6; k++) { const u = (R() - 0.5) * 16, px = lay.x + ux * u + fx * (7 + R() * 3), pz = lay.z + uz * u + fz * (7 + R() * 3); person(px, pz, Math.atan2(-fx, fz) + PI + (R() - 0.5), { col: fans[[5, 1, 6, 2, 9, 7][k]] }); }
       CR.block(lay.x, lay.z, 2 * lay.r, 2 * lay.r, 0);
       const g = scen.get(lay.x, lay.z), bx = lay.x + fx * (lay.r - 1), bz = lay.z + fz * (lay.r - 1);
-      for (const o of [-0.75, 0.75]) box(g, bx + ux * o, y - 0.3, bz + uz * o, 0.1, 1.9, 0.1, -hd, [0.36, 0.26, 0.16]);
+      for (const o of [-0.75, 0.75]) box(g, bx + ux * o, y - 0.3, bz + uz * o, 0.1, 1.9, 0.1, hd, [0.36, 0.26, 0.16]);
       bannerQ(bx, y + 0.65, bz, -fx, -fz, 1.8, 0.9, 1 - 4 / 8, 1 - 3 / 8, 4 / 8, 6 / 8, ban2, -0.15);
       signAt(lay.i * T.ds - 40, lay.sd, 0);   // WINDY GAP
     }
