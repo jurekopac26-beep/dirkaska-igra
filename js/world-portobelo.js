@@ -279,7 +279,7 @@
 
     /* ---- the spectators' context ---- */
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
-    let nBld = 0, nFill = 0, nStone = 0, nPost = 0;
+    let nBld = 0, nStone = 0, nPost = 0;
 
     /* ---- the fort by the water: the simple one (one mesh) until the model of assets/landmarks/portobelo.glb has loaded (World.znamenitost):
        its low battery walls along the outline, battered, of grey coral stone darkened by the rain, a parapet with the gun ports, a round stone
@@ -307,8 +307,8 @@
       out.fort = fm; out.marks = { Trdnjava: FC.slice() };
       if (World.znamenitost) World.znamenitost.add('portobelo', root, { x: FC[0], z: FC[1], fallback: fm, out });
     }
-    // what OpenStreetMap maps open by the road stays open (js/world-realizem15-portobelo.js): no tree and no house of the town's own on the
-    // concrete pitch, on the squares or in the bed of a stream
+    // what OpenStreetMap maps open by the road stays open (js/world-realizem15-portobelo.js): no tree on the concrete pitch,
+    // on the squares or in the bed of a stream
     if (API.pbFree) for (const [x, z, r] of API.pbFree()) exclPush(x, z, r);
 
     /* ---- the buildings (OSM footprints within 60 m): the houses of the town painted bright, turquoise, yellow, pink, green, blue, white and
@@ -412,36 +412,14 @@
       house(g, bx, bz, Lb, Wb, ang, y0, hh, big ? crH(bx, bz, 15) < 0.6 : crH(bx, bz, 15) < 0.2, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), podTemelj(bx, bz, Lb, Wb, ca, sa, y0));
       if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
-    // more of the town where the land cover says it is built up and OpenStreetMap has no footprints (15-55 m from the road, square to it):
-    // only the houses that stood here before the track was made longer (choice C, 22. 12. 2026: the old ones stay, new ones are only those of
-    // OpenStreetMap), so none of them along the longer part; their places [x,z]
-    {
-      const OLD = (`
-        1528.8,-741.7 1619.7,-757 1713.1,-741.6 1823.6,-721.6 1914.3,-722.3 1914.6,-702.8 1931.4,-704.2 1948.1,-706.6 1933.5,-688.7 1952,-685.6
-        2039.7,-686.5 2167.1,-719.2 2149.4,-702.8 2170.8,-702.9 2186.1,-706.8 2169.2,-684.7 2441,-738.2 2495.5,-740.5 2554.1,-738.8 2462.9,-722.2
-        2554.8,-722.9 1605,-666.6 1694.7,-644.9 1710.7,-646.6 1983.1,-629.8 2003.2,-627.7 2057.4,-612 2078.1,-593.6 2116,-663.5 2392.6,-662.7
-        2446.8,-662.7 2391.8,-645.2 2408.7,-648.4 -23.9,-9.9 -42.9,9 -26.1,11.8 -8.6,26.6`).trim().split(/\s+/).map((q) => q.split(',').map(Number));
-      const Lt = NRC * 32;
-      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
-        if (!G.on[tj * G.ntx + ti]) continue;
-        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
-        for (let zz = za; zz < za + Lt; zz += 18) for (let xx = xa; xx < xa + Lt; xx += 18) {
-          if (crH(xx, zz, 40) > 0.55) continue;
-          const x = xx + (crH(xx, zz, 41) - 0.5) * 6, z = zz + (crH(xx, zz, 42) - 0.5) * 6, rd = nrDist(x, z);
-          if (!OLD.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1)) continue;
-          if (rd < 15 || rd > 55 || nrLCf(x, z, 3) < 0.5) continue;
-          if (API.pbOpen && API.pbOpen(x, z)) continue;   // (nor a house of its own in the park or over a stream: the same file)
-          const Lb = 7 + crH(x, z, 43) * 5, Wb = 6 + crH(x, z, 44) * 4;
-          if (rd < 0.6 * Math.hypot(Lb, Wb) + 9 || excluded(x, z, 1) || seaD(x, z) > -8 || inFort(x, z, 18) || inGlade(x, z)) continue;
-          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni < 0 || ndd < 4) continue;
-          const ang = T.hd[ni], ca = Math.cos(ang), sa = Math.sin(ang);
-          let lo = 1e9; for (const [a, b] of [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]]) lo = Math.min(lo, nrGround(x + ca * a - sa * b, z + sa * a + ca * b));
-          const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b));
-          const fl = 1 + Math.floor(crH(x, z, 45) * 2);
-          house(sr ? off : scen.get(x, z), x, z, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.25, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
-          if (!sr) { nFill++; HB.push([x, z, Lb, Wb, ca, sa]); } CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
-        }
-      }
+    // no houses of the town's own (answer portobelo-dodatne-hise 2, 23. 12. 2026: only those of OpenStreetMap). Where the 29 of them stood
+    // [x,z,radius] is grass: no tree is planted there, and R runs on as before (the walls' colours and the rocks below stay as they were)
+    for (const q of (`
+        1823.6,-721.6,6.2 1914.3,-722.3,6.5 1914.6,-702.8,7.6 1931.4,-704.2,6.6 1948.1,-706.5,6.9 1933.5,-688.7,7.7 1952,-685.6,6.5
+        2167.1,-719.2,7.6 2149.4,-702.8,7.3 2495.5,-740.5,7.3 2554.1,-738.8,7.9 2462.9,-722.2,6.4 2554.8,-722.8,8 1605,-666.5,5.7
+        1694.7,-644.9,6.9 1710.7,-646.5,6.4 1983.1,-629.8,6.9 2003.2,-627.6,6.8 2057.4,-612,6.5 2078.1,-593.6,6.6 2116,-663.5,7.7
+        2392.6,-662.7,6.9 2446.8,-662.7,7.6 2391.8,-645.2,7.8 2408.7,-648.4,6.3 -23.9,-9.9,7.1 -42.9,9,6.8 -26.1,11.9,6 -8.6,26.6,7`).trim().split(/\s+/)) {
+      const [x, z, r] = q.split(',').map(Number); exclPush(x, z, r); R(); R();   // (a house took two: its wall and its base)
     }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
@@ -647,7 +625,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, rocks: out.rocks, rob, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
