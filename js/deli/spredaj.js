@@ -140,6 +140,9 @@
     const SX = m.sx != null ? m.sx : null;   // (sx, slen: the scoops, the bulges and the louvres from sx in place of the front edge, behind what lies on the top there (a start number); the scoops no longer than slen)
     const rx = (x) => m.rel ? X1 - 1.63 + x : x, rz = (z) => m.rel ? z * W / 0.645 : z;   // (rel: the louvres where KOLIBRI's are from its bonnet's front edge, across as wide for its width)
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
+    // (tone { w, dry, line }: on a near-black bonnet the options' dark patterns a little lighter, else they are not seen: the weave's second
+    // shade, the dry carbon's two shades, the racing stripe)
+    const TN = m.tone || {}, CW = TN.w || CFW, DRY = TN.dry || [[0.12, 0.125, 0.135], [0.085, 0.088, 0.096]];
     const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
     const pt = (x, z, l) => [x, T(x, z) + l + L, z];
     // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
@@ -173,11 +176,15 @@
         if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
         const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
-    // (num [xa, xb, zw]: a start number lying on the bonnet: the panel around its field, not over it)
+    // (num [xa, xb, zw, r]: a start number lying on the bonnet: the panel around its field, not over it; r: up to its disc, round,
+    // where the bonnet's top comes up to the disc's height)
     const panel = (c1, c2) => { const NX = K.hi ? 10 : 5, NZ = K.hi ? 8 : 4, N = m.num; if (!N) return top(X0, X1, -W, W, c1, 0.005, NX, NZ, c2);
       const nx = (a, b) => Math.max(1, Math.round(NX * (b - a) / (X1 - X0))), nz = Math.max(1, Math.round(NZ * (W - N[2]) / (2 * W)));
       top(X0, N[0], -W, W, c1, 0.005, nx(X0, N[0]), NZ, c2); top(N[1], X1, -W, W, c1, 0.005, nx(N[1], X1), NZ, c2);
-      top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2); };
+      top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2);
+      if (N[3]) { const xm = (N[0] + N[1]) / 2, k = K.hi ? 24 : 16, q = (i) => { const a = i / k * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), e = Math.max(Math.abs(c), Math.abs(s));
+          return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
+        for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
     const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
       if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
@@ -212,14 +219,14 @@
       case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P, null, 1); break;                // z režami
       case 7: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); break;                                                       // z zajemalko (a tall one)
       case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P, null, 1); break;                  // z režami in zajemalko
-      case 9: panel(CF, CFW); break;                                                                                 // karbonska
-      case 10: panel(CF, CFW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
-      case 11: panel(CF, CFW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
-      case 12: panel([0.12, 0.125, 0.135], [0.085, 0.088, 0.096]); break;                                          // karbonska, suha (glossier, its weave crisper)
-      case 13: stripe(0.2, BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
+      case 9: panel(CF, CW); break;                                                                                 // karbonska
+      case 10: panel(CF, CW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
+      case 11: panel(CF, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
+      case 12: panel(DRY[0], DRY[1]); break;                                          // karbonska, suha (glossier, its weave crisper)
+      case 13: stripe(0.2, TN.line || BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
       case 14: vents(1.36, 0.3, 0.38, 0.22, 7, GR); pins(RED); break;                                             // dirkalna z režami: the big extractors
       case 15: scoop(X1 - 0.12, 0.5, 0.11, 0.27, BP, true); pins(RED); break;                                        // dirkalna z zajemalko
-      case 16: panel(CF, CFW); vents(1.3, 0.26, 0.4, 0.16, 6, CF, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
+      case 16: panel(CF, CW); vents(1.3, 0.26, 0.4, 0.16, 6, CF, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
     }
   }
 
