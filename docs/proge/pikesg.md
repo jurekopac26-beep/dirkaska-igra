@@ -48,6 +48,46 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 - **Slike možnosti** (66, 950, 3940 in 5250 m): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`; vprašanje `pikesg-dan-dirke` v `docs/vprasanja.md`.
 - **Slike** (kamera za avtom, ležeče, pred in po): `docs/slike/pikesg-dan-dirke-50m-pred-po.webp` (start: šotor, stranišče, pregrada), `docs/slike/pikesg-dan-dirke-3962m-pred-po.webp` (mesto za gledalce: šotor in stranišča).
 
+## Predmeti makadama na terenu (B299, 23. 12. 2026)
+
+Popis po 200 m: issue #2098 (komentar 7974747015). Popravljeno je samo, kar velja za makadam (`js/world-pikes.js`, `pkHistoric`, in dve vrstici z `K.mk`); `pikes` je enaka.
+
+| Kaj | Prej | Potem |
+|---|---|---|
+| Stari avti (prej 56, zdaj 54): zakopani na strani proti bregu | do 1,11 m; 26 avtov več kot 0,4 m | kolesa na tleh (odstopanje do 0,04 m), avto nagnjen s pobočjem |
+| Avti, v katerih stoji drevo, skala ali drug predmet | 10 | 0 |
+| Bale s tujim predmetom | 28 od 513 | 0 od 492 |
+| Ograje skozi opazovalnice, agregate in rastje | 25 od 162 | 4 od 143 (posamezen kamen ob nogi) |
+| Znaka v skali (5476, 5500 m) | 2 | 0 |
+| Prenosna televizija: zakopana na eni strani | 0,87 m | 0,44 m, nagnjena s tlemi |
+| Pobarvan prehod za pešce čez gramoz (2190 m) | da | ne; pot in opozorilni znak ostaneta |
+| Komentator pri 5854 m | vrstica se ni predvajala (ključ `Olympic`) | `Ovinek pod vrhom`; test preveri vse kraje |
+| Komentator pri zbiralniku | »down on the right« | brez strani (vprašanje 2) |
+
+Slike pred in po (1640, 2150, 2640, 5290 m): `docs/slike/pikesg-predmeti-pred-po.webp`. Obremenitev: največ 211 klicev, 645 tisoč oglišč.
+
+**Drugi krog (61 slik, vsakih 100 m).** Ocene 1–5: cesta / predmeti / stavbe / rastje; »–«: tam ni ničesar.
+
+| Odseki (m) | Ocena | Zakaj ne 4 |
+|---|---|---|
+| 0–200 | 4 / 4 / 4 / 3 | gozd: skupno s `pikes` (#1581) |
+| 200–400 | 4 / 3 / – / 3 | zbiralnik ob cesti (skupno s `pikes`), gozd |
+| 400–1800 (7 odsekov) | 4 / 4 / 4 / 3 | gozd |
+| 1800–2600 (4 odseki) | 4 / 4 / 4 / 3 | gozd |
+| 2600–3200 (3 odseki) | 4 / 4 / 4 / 3 | gozd |
+| 3200–4000 (4 odseki) | 4 / 4 / – / 4 | |
+| 4000–4400 (2 odseka) | 4 / 3 / 4 / 4 | Devil's Playground je v resnici desno (skupno s `pikes`) |
+| 4400–5800 (7 odsekov) | 4 / 3 / – / 4 | pešpot je v igri desno, v OSM levo ali je ni (skupno s `pikes`) |
+| 5800–6000 | 4 / 3 / – / 4 | pešpot; zobata železnica pri 5807 (skupno s `pikes`) |
+| 6000–6118 | 4 / 4 / 4 / 4 | |
+
+Teren ob cesti ni ocenjen: na več odsekih je levo in desno obrnjen, odločitev `d12-pikes-teren` čaka uporabnika. Po spremembi terena se predmeti postavijo sami, ker višino in nagib berejo iz tal.
+
+**Vprašanja.**
+1. Katero obdobje kaže okolica? Zdaj je mešano: stari avti in hiša na vrhu, a današnje pešpoti, parkirišča in stranišča iz OSM. Predlog: današnje predmete obdržati, za starejše stanje ni vira z odprto licenco.
+2. Na kateri strani se s ceste vidi zbiralnik? Po OSM je levo, najmanj 441 m stran, v igri pa je ob cesti desno (skupno s `pikes`).
+3. Rumeni bori med 180 in 700 m: vrste drevja v virih ni; ostanejo, dokler ni vira.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
