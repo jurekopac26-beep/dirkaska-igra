@@ -38,11 +38,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         flapR: { z: 3, th: 0.5, m: 1, r: 0.25, h: 0.03, lx: -0.825, lz: 0.855, f: 0.03 },
       },
       // (where the look has them: the bonnet with its lamp pod, the tailgate up to the roof, the quarters with their C-pillars, the mirrors
-      // by the A-pillars' feet, the wing over the tailgate, the mudflaps behind the rear wheels; a lost one flies off from there. A quarter
-      // lies as thick as its C-pillar's curl, the wing as its plates)
+      // by the A-pillars' feet, on the doors (on: they go with them), the wing over the tailgate, the mudflaps behind the rear wheels; a lost
+      // one flies off from there. A quarter lies as thick as its C-pillar's curl, the wing as its plates)
       over: { hood: { lx: 0.82, y: 0.82 }, trunk: { lx: -0.84, y: 0.99 }, fenderL: { lx: 0.56, lz: -0.92, y: 0.6 }, fenderR: { lx: 0.56, lz: 0.92, y: 0.6 },
         quarterL: { lx: -0.675, lz: -0.92, y: 0.72, h: 0.14 }, quarterR: { lx: -0.675, lz: 0.92, y: 0.72, h: 0.14 }, doorL: { lz: -0.92, y: 0.67 }, doorR: { lz: 0.92, y: 0.67 },
-        mirrorL: { lx: 0.28, lz: -0.99, y: 0.94 }, mirrorR: { lx: 0.28, lz: 0.99, y: 0.94 }, wing: { lx: -0.85, y: 1.32, h: 0.21 } },
+        mirrorL: { lx: 0.28, lz: -0.99, y: 0.94, on: 'doorL' }, mirrorR: { lx: 0.28, lz: 0.99, y: 0.94, on: 'doorR' }, wing: { lx: -0.85, y: 1.32, h: 0.21 } },
     },
     // where the garage's parts go (js/deli.js, look units): the wing over the tailgate, in the wing's part (in place of the big wing on its
     // endplates); the head lamps in the place of the almonds' projectors (every option in their stadium, PAIR, standing upright as they do,
