@@ -89,7 +89,7 @@
   const MODES = D.modes.concat([{ id: 'duel', name: 'Traffic duel', sub: 'One rival, real traffic on the open road.', chip: '1 RIVAL · TRAFFIC', img: 'assets/menu/multiplayer.webp' },
     { id: 'elim', name: 'Elimination', sub: 'Every 30 s the last cars are out.', chip: 'LAST ONE LEFT', img: 'assets/menu/mode-race.webp' },
     { id: 'pursuit', name: 'Pursuit', sub: 'Drive the patrol car, catch the fugitive.', chip: 'CATCH IN 3:00', img: 'assets/menu/mode-chase.webp' },   // (Zabava: docs/zabava.md)
-    { id: 'endless', name: 'Endless traffic', sub: 'Ever denser traffic. Close passes add time.', chip: 'ONE TOUCH ENDS IT', img: 'assets/menu/mode-endless.webp' },   // (docs/neskoncna-voznja.md)
+    { id: 'endless', name: 'Endless traffic', sub: 'Ever denser traffic. Overtakes add time.', chip: 'THREE HITS AND OUT', img: 'assets/menu/mode-endless.webp' },   // (docs/neskoncna-voznja.md)
     { id: 'drag', name: 'Drag race', sub: '402 m from a standstill, you shift the gears.', chip: '1 RIVAL · 402 M', img: 'assets/menu/mode-trial.webp' }]);   // (Zabava, the drag race: docs/drag-dirka.md)
   const GAME_MODE = { race: 'race', chase: 'police', trial: 'tt', duel: 'traffic', elim: 'elim', pursuit: 'lov', endless: 'endless', drag: 'drag' }, MENU_MODE = { race: 'race', police: 'chase', tt: 'trial', traffic: 'duel', elim: 'elim', lov: 'pursuit', endless: 'endless', drag: 'drag' };
   const W_SET = ['dry', 'rain', 'random', 'change'];   // (the rain over the picture: none, falling, coming and going; Changing the same, slower)
@@ -368,12 +368,28 @@
   // (G.friends: the place, the nickname, the car, the time, the gap; the player's row lit), Send my times under them; none yet: a line
   // that says so. It stays chosen while the tracks are leafed through (cam), track by track
   let fr = null;   // the friends' times of the track shown (vTrack: G.friends), null where the game has none
+  // its World tab (Svetovna lestvica, docs/svetovna-lestvica.md): the world's top 5 (6 on its side) in the way the track is driven now and the
+  // player's place (#123 of 4,567), a stale table with its time (as of 14.32), the server down in one line; not joined yet: what goes where
+  // (the consent), Join / Not now and the privacy policy. Only where the game has a world leaderboard (G.world: its server's address set)
+  let wd = null, fwTab = 'f';   // (the world's table of the track shown (G.world), null without it; the tab chosen: 'f' Friends, 'w' World)
+  function worldView(t) {
+    const W = wd;
+    if (!W.on) return '<div class="fnone fjoin"><b>Join the world leaderboard</b><small>Your nickname, times and replays go to our server in the EU and show on a public world leaderboard. Use a nickname, not your real name. You can delete them in Settings. Under 15? Ask a parent first.</small>' +
+      '<div class="fjb"><button class="fsend" data-act="world-join">Join</button><button class="flater" data-act="ftab:f">Not now</button></div><a class="fpol" href="privacy.html#svetovna-lestvica" target="_blank" rel="noopener">Privacy policy</a></div>';
+    const tab = W.rows.length ? '<div class="ftab wtab"><table aria-label="World times on ' + esc(t.name) + '"><thead><tr><th>#</th><th>Driver</th><th>Car</th><th>Time</th></tr></thead><tbody>' +
+      W.rows.map(r => '<tr' + (r.me ? ' class="me"' : '') + '><td>' + num(r.at) + '</td><td class="nm">' + esc(r.name) + '</td><td class="nm">' + esc(r.car || '–') + '</td><td>' + esc(r.time) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<div class="fnone"><b>' + (W.wait ? 'Loading the world leaderboard…' : W.na ? 'World leaderboard is not available right now' : 'No world times on ' + esc(t.name) + ' yet') + '</b></div>';
+    const line = (W.me ? '<b>#' + num(W.me.at) + ' of ' + num(W.me.n || W.n) + '</b>' : W.n ? '<b>' + num(W.n) + (W.n === 1 ? ' driver' : ' drivers') + '</b>' : '') + (W.old ? '<small>as of ' + esc(W.old) + '</small>' : '');
+    return tab + (line ? '<p class="wline">' + line + '</p>' : '');
+  }
   function friendsView(t) {
+    const tabs = wd ? '<div class="ftabs" role="tablist"><button role="tab" aria-selected="' + (fwTab !== 'w') + '" data-act="ftab:f">Friends</button><button role="tab" aria-selected="' + (fwTab === 'w') + '" data-act="ftab:w">World</button></div>' : '';
+    if (wd && fwTab === 'w') return '<div class="dio friends world" data-friends="' + t.id + '">' + tabs + worldView(t) + '</div>';
     const F = fr, rows = F.rows || [];
     const tab = F.n ? '<div class="ftab"><table aria-label="Friends\' times on ' + esc(t.name) + '"><thead><tr><th>#</th><th>Driver</th><th>Car</th><th>Time</th><th>Gap</th></tr></thead><tbody>' +
       rows.map(r => '<tr' + (r.me ? ' class="me"' : '') + '><td>' + r.at + '</td><td class="nm">' + esc(r.name) + '</td><td class="nm">' + esc(r.car || '–') + '</td><td>' + esc(r.time) + '</td><td>' + esc(r.gap) + '</td></tr>').join('') + '</tbody></table></div>'
       : '<div class="fnone"><b>No friends\' times on ' + esc(t.name) + ' yet</b>' + (F.friends ? '' : '<small>Send your times to friends. When they send theirs back, they show up here.</small>') + '</div>';
-    return '<div class="dio friends" data-friends="' + t.id + '">' + tab + '<button class="fsend" data-act="send-times">Send my times</button></div>';
+    return '<div class="dio friends" data-friends="' + t.id + '">' + tabs + tab + '<button class="fsend" data-act="send-times">Send my times</button></div>';
   }
   // the box (x0, y0, x1, y1) of a route in the map's pixels, with the map turned by a degrees about its middle (0: as drawn)
   function routeBox(T, a) {
@@ -560,7 +576,7 @@
   const runDur = (id) => { const F = RT[id].fly; return F ? F.frames.length / F.fps : runGo(RT[id].len); };
   // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
   // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
-  function runFresh(id) { run.id = id; runSet(0, true); }
+  function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
     const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
@@ -601,6 +617,7 @@
     if (!box || !t || !kind(box)) { run.id = ''; runSet(0, false); return; }   // (a model of the land, or the corner's camera 3: nothing runs on it)
     prev = prev.filter(b => kind(b) && (b.dataset.route || b.dataset.map) === t.id);   // (this track's views)
     if (entering || run.id !== t.id || !prev.length) { runFresh(t.id); return; }
+    run.fresh = false;
     const pend = prev.find(b => b.classList.contains('pend')), cur = prev.filter(b => b !== pend).pop();
     if (pend && key(pend) === key(box)) { box.replaceWith(pend); if (cur) { cur.classList.add('away'); pend.before(cur); } return; }   // (asked for again while still on its way)
     if (cur && key(cur) === key(box)) { box.replaceWith(cur); cur.classList.remove('away'); return; }   // the same view: kept as it is
@@ -664,13 +681,15 @@
   // the flyovers of the two neighbours (left and right, no more) loading while the camera 2 shows: the next track's video then plays at once
   // (flyLabels puts the loaded one in the stage's place); not on a connection that asks to save data
   const PRE = new Map();   // (track → its video loading, not in the page)
-  function flyPreload() {
+  // the stage's own video first: the neighbours start only once it plays (own: it does), so on a phone's slow connection they do not take
+  // its share; one that is loading already goes on
+  function flyPreload(own) {
     const L = TRACKS(), n = L.length, want = [], C = navigator.connection;
     if (screen === 'track' && cam === 2 && n > 1 && !(C && C.saveData)) for (const k of [1, -1]) {
       const u = L[((trackIdx + k) % n + n) % n]; if (u && RT[u.id] && RT[u.id].fly && want.indexOf(u.id) < 0) want.push(u.id);
     }
     for (const [id, v] of PRE) if (want.indexOf(id) < 0) { PRE.delete(id); v.removeAttribute('src'); try { v.load(); } catch (_) { /* nothing to stop */ } }
-    for (const id of want) if (!PRE.has(id)) {
+    if (own) for (const id of want) if (!PRE.has(id)) {
       const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
       for (const a of ['muted', 'loop', 'playsinline']) v.setAttribute(a, '');
       v.setAttribute('preload', 'auto'); v.src = flySrc({ id }); PRE.set(id, v);
@@ -681,7 +700,7 @@
     const box = $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.route), v0 = box && $('video', box);
     // (the neighbour's video loaded beforehand takes the new one's place, as it is: the same file, its poster)
     if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.route); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
-    flyPreload();
+    flyPreload(!!(box && $('video', box).__live));
     if (!box) return;
     const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
@@ -694,6 +713,10 @@
       // (a video the stage has dropped meanwhile, or one a race or another screen stopped while it loaded, stays paused; under the quick list
       // or the Earth it waits for the screen to wake)
       const play = () => { if (!v.isConnected || v.__stop) return; if (rested) { v.__due = 1; return; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+      // (a new run: played at once from its first frame, without waiting for its data: a phone that loads only a video's head until it is
+      // played would otherwise wait for good, and a seek into what is not loaded yet starts the loading again. The run's clock waits with it)
+      const fresh = !!run.fresh && run.id === id;
+      if (fresh) runSet(0, false);
       const start = () => {
         if (!v.isConnected) return;
         const s = Math.max(0, runNow()) % runDur(id);
@@ -705,12 +728,21 @@
       // (the run went on by the clock while the video loaded: playing at last, the video is set once to the run's moment, then is its clock)
       v.addEventListener('playing', () => {
         if (!v.isConnected) { v.pause(); return; }
-        if (!v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
-        v.__live = 1; reveal(box);
+        if (!fresh && !v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
+        v.__live = 1; reveal(box); flyPreload(true);
       });
       const fail = () => { if (!v.__live && box.classList.contains('pend')) reveal(box); };   // (no video, or none yet: its poster after all)
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
-      if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
+      // (a play the browser refused or broke off, a seek that never ended: tried again until it plays; an error of the file: loaded once more)
+      let tries = 0, again = false;
+      const kick = setInterval(() => {
+        if (!v.isConnected || v.__stop || v.__live || ++tries > 40) { clearInterval(kick); return; }
+        if (rested || document.hidden) return;
+        if (v.error) { if (!again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); } return; }
+        if (v.paused && (fresh || tries > 3)) play();
+      }, 500);
+      if (fresh) { try { if (v.currentTime > 0) v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }
+      else if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
     }
     const ring = !!F.loop && !R.open;
     // over the flyover only the start's grey-white chequered flag, no name, no box and no finish (Matej's choice 6. 12. 2026 on the card meni-chapman-0612)
@@ -1369,6 +1401,7 @@
     const n = list.length, t = list[trackIdx], ctry = countryOf(t), fl = flagUrl(ctry);
     fr = G.friends ? G.friends(t.def, cam === 4) : null;   // (the friends' times: the Friends view builds the track for the check of its times, the place's badge waits for it)
     if (cam === 4 && !fr) cam = 1;   // (a game without the friends' leaderboard: the map)
+    wd = fr && G.world ? G.world(t.def, 6) : null;   // (the world's: Svetovna lestvica; the top 6, upright the CSS shows 5: a turned phone keeps the table)
     h += ringView(list, t);   // (on its side: the carousel's backdrop, the neighbours' cards and the arrows)
     // the head: the back arrow (to the modes), the place (fitWhere: smaller where a long one would reach the globe; the country for the
     // readers), the globe (its country gold: globe.on)
@@ -2183,6 +2216,8 @@
       case 'tsub': titleSub = v || null; render(true); break;
       case 'mode': mode = v; enterTrack(); screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render(); break;   // (a tap on a mode goes straight to its tracks)
       case 'cam': cam = +v; G.setOption('menuCam', cam); render(true); break;
+      case 'ftab': fwTab = v === 'w' ? 'w' : 'f'; render(true); break;   // (the Friends view's tabs: Friends, World)
+      case 'world-join': if (G.worldJoin && G.worldJoin(true)) render(true); break;   // (the consent given on the World tab: the game joins, asks for the nickname)
       case 'send-times': if (G.sendTimes) G.sendTimes(); break;   // (the Friends view: the player's times to friends as a link, the game's Lestvica prijateljev)
       case 'track': {   // (on its side the carousel turns, then the screen is the new track's: ringLand)
         const n = TRACKS().length; if (!n) break;

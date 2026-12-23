@@ -35,10 +35,10 @@ Viri (države):
 - **Barve** (nova vozila, Mehika in Latinska Amerika, 1. polovica 2025; študija proizvajalca, povzetek Autocosmos 13. 8. 2025, Informa BTL):
   bela ~43 %, siva 16–20 % (narašča), rdeča ~13 %, nato srebrna in modra; črne in temne izpuščene (pravilo). Palete: bela prva
   pri večini, siva dodana IGUANI, AGUTIJU, ARI, MANAKINU, TINAMUJU, KVEZALU.
-- **Mehika**: AMDA/INEGI (RAIAVL), prodaja 2024 po modelih (bestsellingcarsblog, focus2move); GTAI 2024 (SUV 40,2 %); park ~58 mio. (Statista 2023).
+- **Mehika**: AMDA/INEGI (RAIAVL), prodaja 2024 po modelih (javni zbirni pregledi prodaje po modelih); GTAI 2024 (SUV 40,2 %); park ~58 mio. (Statista 2023).
 - **Panama**: INEC, vozila registrirana prvič 2023 (Cuadro 18) in park 2023 (Cuadro 4): 913.362, od tega 119.157 poltovornjakov.
 - **Salvador**: VMT prek Observatorio (diario.elmundo.sv), park konec 2024: 1,87 mio.; avtomobili 42,4 %, pick-up 13,7 %, lahki tovornjaki 3,0 %, mikrobusi 1,1 %.
-- **Kostarika**: 72.857 novih 2024 (bestsellingcarsblog 2025/02); El Financiero 2021 (limuzine in hatchbacki 14,8 %).
+- **Kostarika**: 72.857 novih 2024 (javni zbirni pregled prodaje, 2025/02); El Financiero 2021 (limuzine in hatchbacki 14,8 %).
 - **Jamajka**: pretežno rabljeni japonski uvoz: kompaktne limuzine, karavani, škatlasti enoprostorci (ponudba japonskih izvoznikov rabljenih vozil).
 - **Sveta Lucija**: 95.518 vozil (St Lucia Times, junij 2024); PAHO 2013: 52.832 avtov in lahkih vozil, 2.523 avtobusov (kombiji).
 

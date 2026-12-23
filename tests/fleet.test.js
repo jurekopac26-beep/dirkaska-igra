@@ -29,7 +29,8 @@
 //    listed (nothing of a def silently dropped or replaced)
 //  - the retired model at index 5: its heir (Core.heirOf) the LEV S, in no AI field; the real car it once was gone from the game (no
 //    word of its maker anywhere, its packed model and its 3D model file deleted)
-//   node tests/fleet.test.js                (FLEET_ONLY=titan,mravlja: the per-vehicle checks of those only)
+//   node tests/fleet.test.js                (FLEET_ONLY=titan,mravlja: the per-vehicle checks of those only; AVTI, tests/lib/avti.js: the same, and
+//                                            of the vehicles whose field they race in)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -39,7 +40,7 @@ const { DT, seeded } = require('./lib/sim.js');
 
 // the registration order (= the script tags' order, append-only: a shipped vehicle is retired, never removed or moved)
 const ROSTER = ['miska', 'kolibri', 'raketa', 'jezek', 'sokol', 'panter', 'jelen', 'lisica', 'perun', 'skorpijon', 'modras', 'jastreb', 'gad', 'blisk', 'lev', 'zmaj',
-  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor'];
+  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor', 'zlatica', 'mrmot', 'skobec'];
 // the traffic's vehicles (js/cars/promet.js: one file, the shared generator mk() and its rows; a vehicle's add-on build of its own in
 // js/cars/<id>-x.js patches its def and pushes none, docs/promet-avti.md): registered after the roster, in the file's order
 const TRAFFIC = (() => { const f = path.join(ROOT, 'js', 'cars', 'promet.js'); if (!fs.existsSync(f)) return [];
@@ -67,8 +68,9 @@ const ENVELOPE = {
 const STD = ['bumperF', 'bumperR', 'hood', 'trunk', 'fenderL', 'fenderR', 'quarterL', 'quarterR', 'doorL', 'doorR', 'mirrorL', 'mirrorR', 'wing', 'wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
 const WHEELS = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
 
-const only = (process.env.FLEET_ONLY || '').split(',').filter(Boolean);
-const ALL = ROSTER.concat(TRAFFIC), IDS = only.length ? ALL.filter(id => only.includes(id)) : ALL;
+const AVTI = require('./lib/avti.js').avti(), only = process.env.FLEET_ONLY ? process.env.FLEET_ONLY.split(',').filter(Boolean) : AVTI.slice();
+const EIGHT = ['tornado', 'superkombi', 'skorpijon', 'modras', 'gad', 'jelen', 'perun', 'lev'];   // (8b: the fields with the most retirements)
+const ALL = ROSTER.concat(TRAFFIC), IDS = only.length ? ALL.filter(id => only.includes(id)) : ALL;   // (AVTI: and the vehicles in whose field a changed car races, once Core is there)
 const fin = (v) => typeof v === 'number' && Number.isFinite(v);
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -123,6 +125,7 @@ let C;
 try { C = loadCore(); } catch (e) { check('Core loads with every vehicle file (loadCore names a file that breaks it)', false, e.message); console.log(`FAIL: ${bad} of ${n} checks`); process.exit(1); }
 const H = require('./lib/handling.js')(C);
 const model = (id) => C.MODELS.find(m => m.id === id);
+if (AVTI.length && !process.env.FLEET_ONLY) for (const M of C.MODELS) if (!IDS.includes(M.id) && ALL.includes(M.id) && [...(M.field || []), ...(M.fill || [])].some(id => AVTI.includes(id))) IDS.push(M.id);
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ALL.join() &&
   C.DEFS.length === ALL.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
@@ -208,7 +211,7 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
 // ---- 3. handling: inside the own targets, the targets inside the category's envelope; the stat bars ----
 const MEAS = {};
 {
-  for (const M of C.MODELS) { if (M.kit && !IDS.includes(M.id)) continue; const lo = H.longi(M.id), st = H.steady(M.id, 100, 1.0); MEAS[M.id] = { t100: lo.t100, vmax: H.topOf(M.id, 90)._v * 3.6, latG: st.ay, d100: lo.d100, bmax: lo.bmax }; }
+  for (const M of C.MODELS) { if (M.kit && !IDS.includes(M.id) && !AVTI.length) continue; const lo = H.longi(M.id), st = H.steady(M.id, 100, 1.0); MEAS[M.id] = { t100: lo.t100, vmax: H.topOf(M.id, 90)._v * 3.6, latG: st.ay, d100: lo.d100, bmax: lo.bmax }; }
   const fmt = (m) => `${m.t100.toFixed(2)} s / ${m.vmax.toFixed(0)} km/h / ${m.latG.toFixed(2)} g / ${m.d100.toFixed(1)} m`;
   const anchorBad = OLD.filter(id => { const E = ENVELOPE[model(id).cat], m = MEAS[id]; return !Object.keys(E).every(k => m[k] >= E[k][0] && m[k] <= E[k][1]); });
   check('envelopes: each of the 11 inside its category\'s (the anchor)', !anchorBad.length, anchorBad.map(id => id + ' ' + fmt(MEAS[id])).join('; '));
@@ -221,7 +224,7 @@ const MEAS = {};
     check(`${id}: stat bars within 1 of statsOf`, !off.length, JSON.stringify(M.stats) + ' vs ' + JSON.stringify(S));
   }
   info('statsOf on the 11 (the hand-made bars, -> the formula): ' + OLD.map(id => { const S = C.statsOf(model(id)), M = model(id); return id + ' ' + ['power', 'grip', 'weight', 'drift'].map(k => M.stats[k] + (S[k] !== M.stats[k] ? '>' + S[k] : '')).join('/'); }).join(', '));
-  if (!only.length) {
+  if (!only.length || AVTI.length) {
     const big = ['titan', 'kamen', 'predsednik', 'goljat', 'cisterna', 'zrcalni'], road = C.MODELS.filter(M => !big.includes(M.id) && M.cat !== 'dirkalni').map(M => M.id);
     const dBig = Math.min(...big.map(id => MEAS[id].d100)), dRoad = Math.max(...road.map(id => MEAS[id].d100)), tBig = Math.min(...big.map(id => MEAS[id].t100));
     check('the trucks, the limousine and the monster truck: longer stops than any road car, slow launches (0-100 over 4.5 s)', dBig > dRoad && tBig > 4.5, `100-0 >= ${dBig.toFixed(1)} m (road cars <= ${dRoad.toFixed(1)} m), 0-100 >= ${tBig.toFixed(2)} s`);
@@ -653,9 +656,9 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 //      aiPass 4; over seeds 7-24 then .39, .06, .33, .22 and 0 a race, at most 2 in one). Destroyed cars (dmg 1) race on, so a field
 //      stays a field (with the old rule, dmg >= 0.98, they lost 3-8 cars a lap here). Enforced: those five with that spacing, every race
 //      over, no race with more than 4 retired, at most 6 in the eight ----
-if (!only.length) {
+if (!only.length || EIGHT.some(id => AVTI.includes(id))) {   // (AVTI: the changed ones of the eight)
   const d = C.TRACKS.find(x => x.id === 'nring'), T = new C.Track(d), laps = d.laps || 3, sd = 7, rows = [], bad = [];
-  const FIELDS = ['tornado', 'superkombi', 'skorpijon', 'modras', 'gad', 'jelen', 'perun', 'lev'], spaced = FIELDS.slice(0, 5);
+  const FIELDS = only.length ? EIGHT.filter(id => AVTI.includes(id)) : EIGHT, spaced = EIGHT.slice(0, 5);
   let tot = 0, most = 0;
   for (const id of FIELDS) {
     Math.random = seeded(sd);
@@ -668,7 +671,7 @@ if (!only.length) {
   }
   const sp = spaced.filter(id => !(model(id).aiGap === 7.5 && model(id).aiPass === 4));
   if (sp.length) bad.push('no wider AI spacing: ' + sp.join(', '));
-  check(`attrition on the Nordschleife (1 lap, 20 rivals, flags), one race (seed ${sd}) in each of the eight fields with the most retirements in the survey (${spaced.join(', ')}: wider AI spacing, aiGap 7.5 / aiPass 4; ${FIELDS.slice(5).join(', ')}): no race with more than 4 retired, at most 6 in the eight`,
+  check(`attrition on the Nordschleife (1 lap, 20 rivals, flags), one race (seed ${sd}) in each of the eight fields with the most retirements in the survey (${spaced.join(', ')}: wider AI spacing, aiGap 7.5 / aiPass 4; ${EIGHT.slice(5).join(', ')}${only.length ? '; here only ' + FIELDS.join(', ') : ''}): no race with more than 4 retired, at most 6 in the eight`,
     !bad.length && most <= 4 && tot <= 6, (bad.length ? bad.join('; ') + '; ' : '') + `retired ${rows.join(', ')} (${tot} in all)`);
 }
 

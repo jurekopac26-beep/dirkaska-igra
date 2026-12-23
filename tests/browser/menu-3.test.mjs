@@ -203,26 +203,38 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (every frame until the carousel is at rest again after it moved, at most ms: the track, the carousel's state, the chosen card's --ui
     // (its things' opacity), the track screens (2: the old one fading). A track's first screen may hold the page a few seconds here (software
     // WebGL: the GPU's work waited for), upright as on its side: the time of the turn itself is not measured to the ms)
-    const watch = (ms) => page.evaluate((ms) => new Promise((res) => {
-      const root = document.getElementById('menu-host').shadowRoot, t0 = performance.now(), out = []; let moved = false;
+    // (tap: the watch asked for before the tap and begun by the click itself, once the menu has had it, so from the turn's first frame: begun
+    // after the tap (a second call to the page), a held page could have the 300 ms turn done before the first sample, seen at rest on the
+    // right track but never turning (run 50721850955: the first sample at 826 ms). The click not come within ms: no samples)
+    const watch = (ms, tap) => page.evaluate(([ms, tap]) => new Promise((res) => {
+      const root = document.getElementById('menu-host').shadowRoot, out = []; let moved = false, t0 = performance.now();
       const step = () => {
         const d = Menu.debug(), st = root.querySelector('#track-stage'), u = st ? st.style.getPropertyValue('--ui') : '';
         const s = Object.assign({ t: Math.round(performance.now() - t0), id: d.list[d.trackIdx], ui: u === '' ? 1 : +u, scr: root.querySelectorAll('#s-track').length }, d.ring), busy = s.turning || s.held || s.fading || s.scr > 1;
         out.push(s); moved = moved || busy;
         if (performance.now() - t0 < ms && !(moved && !busy)) requestAnimationFrame(step); else res(out);
       };
-      requestAnimationFrame(step);
-    }), ms);
+      if (!tap) { requestAnimationFrame(step); return; }
+      const none = setTimeout(() => { window.removeEventListener('click', on); res(out); }, ms);
+      const on = () => { clearTimeout(none); t0 = performance.now(); requestAnimationFrame(step); };
+      window.addEventListener('click', on, { once: true });
+    }), [ms, !!tap]);
+    const tap = async (sel) => (await Promise.all([watch(10000, true), page.click(sel)]))[0];
     const now = () => page.evaluate(() => { const d = Menu.debug(); return { id: d.list[d.trackIdx], i: d.trackIdx, list: d.list, ring: d.ring }; });
-    const idle = (s) => !s.turning && !s.held && !s.fading, last = (w) => w[w.length - 1];
+    const idle = (s) => !s.turning && !s.held && !s.fading, last = (w) => w[w.length - 1] || {};
     const a0 = await now(), n = a0.list.length, next = a0.list[(a0.i + 1) % n];
-    await page.click('.rarw.r'); const w1 = await watch(10000);
+    const w1 = await tap('.rarw.r');
     const l1 = w1.findIndex(s => s.id !== 'spa'), foc = await ev(page, 'const a = root.activeElement; return !!a && a.classList.contains("rarw") && a.classList.contains("r");');
     const sparse = w1.some((s, i) => i && s.t - w1[i - 1].t > 120);   // (a loaded runner draws a frame in 200 ms or more: no sample inside the 300 ms turn, only that it was seen turning)
+    // (the turn's 300 ms count from its own first frame (ringTurn): on a loaded runner that frame itself can come 2 s after the tap, the next
+    // 2 s later (run 50240477942: 2225, 4064 ms), so the time is from the first frame seen turning: the next track not before ~300 ms of it,
+    // and in the first frame after them (the frame before it still inside them), or within 2 s of the tap)
+    const t1 = w1.findIndex(s => s.turning), tA = t1 >= 0 ? w1[t1].t : NaN;
+    const onTime = l1 > t1 && t1 >= 0 && w1[l1].t - tA >= 200 && (w1[l1].t <= 2000 || (sparse && w1[l1 - 1].t - tA < 400));
     T.check('on its side an arrow (›) turns the cards one track on in ~300 ms: on the way the old track still chosen and the card\'s things fading, then the next track, the old screen fading over it and gone; the arrow keeps the focus',
-      a0.ring.on && a0.id === 'spa' && (w1.some(s => s.turning && s.id === 'spa' && s.p > 0.05 && s.p < 0.95 && s.ui < 0.9) || (sparse && w1.some(s => s.turning && s.id === 'spa'))) && l1 > 0 && w1[l1].t >= 100 && w1[l1].t <= 2000 && w1[l1].id === next &&
+      a0.ring.on && a0.id === 'spa' && (w1.some(s => s.turning && s.id === 'spa' && s.p > 0.05 && s.p < 0.95 && s.ui < 0.9) || (sparse && w1.some(s => s.turning && s.id === 'spa'))) && l1 > 0 && onTime && w1[l1].id === next &&
       w1.some(s => s.fading && s.scr === 2) && idle(last(w1)) && last(w1).scr === 1 && foc, JSON.stringify({ a0: a0.id, l1: w1[l1], w1: w1.map(s => [s.t, s.id, s.p, +s.turning, +s.fading, s.ui, s.scr]), foc }));
-    await page.click('.rcard[data-k="-1"]'); const w2 = await watch(10000);
+    const w2 = await tap('.rcard[data-k="-1"]');
     T.check('a tap on the left neighbour\'s card turns the cards back to it (Spa)', w2.some(s => s.turning) && last(w2).id === 'spa' && idle(last(w2)), JSON.stringify(w2.map(s => [s.t, s.id, s.p])));
     // the finger (the mouse) across the card: far enough to the left, then from a weather button to the right, then a short way, then up
     const c = await ev(page, 'const r = root.querySelector("#track-stage").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];');
@@ -269,7 +281,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });
     await page.click('.izb-c[data-c="Japan"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
     await page.click('.izb-t[data-t="hakone"]'); await page.waitForFunction(() => MenuIzbor.depth() === 3, null, { timeout: 10000 });
-    await page.click('.izb-sel'); const w6 = await watch(10000);
+    const w6 = await tap('.izb-sel');
     const izOff = await page.waitForFunction(() => !MenuIzbor.isOpen(), null, { timeout: 10000 }).then(() => true).catch(() => false);
     T.check('a track picked in the quick list (Hakone): its card turns in from its side, then rests; the list closed',
       w6.some(s => s.turning && s.id === 'hakone' && Math.abs(s.p) > 0.05) && last(w6).id === 'hakone' && idle(last(w6)) && izOff, JSON.stringify({ w6: w6.map(s => [s.t, s.id, s.p, +s.turning, +s.fading, s.scr]), izOff }));

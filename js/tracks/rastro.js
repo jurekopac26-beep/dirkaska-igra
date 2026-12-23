@@ -33,7 +33,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [-179.8, 118.61], finish: [-631.05,-159.18], cps: [[-272.33,152.08],[-491.96,199.9],[-537.62,367.02],[-652.98,663.64]],
     runoff: 0.55, inner: 2.6, side: 2.2, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 10,
     elev: RASTRO_H.map((h, i) => [i / (RASTRO_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[151,159,171],"wet":{"cs":[182,191,205]},"winter":{"cs":[176,185,199],"wet":{"cs":[216,227,244]}}},
     // the bridge over the stream below bend 9 (OpenStreetMap: bridge): [from, to] in metres after the start line
     bridges: [[1543.3,1551.3]],

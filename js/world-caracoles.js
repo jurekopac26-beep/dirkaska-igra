@@ -258,8 +258,8 @@
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(711, 150); P.c2 = valueNoise2(712, 64); P.c3 = valueNoise2(713, 210); P.c4 = valueNoise2(714, 120); P.c5 = valueNoise2(715, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
-    // the galleries ([from, to, the mountain's side], metres after the start line) per sample
-    const galAt = new Int8Array(N), GAL = (def.galleries || []).map(([a, b, sd]) => ({ s0: sStart + a, s1: sStart + b, sd }));
+    // the galleries ([from, to, the mountain's side, the closed middle's from, to], metres after the start line) per sample
+    const galAt = new Int8Array(N), GAL = (def.galleries || []).map(([a, b, sd, c, d]) => ({ s0: sStart + a, s1: sStart + b, sd, c0: c == null ? -1 : sStart + c, c1: c == null ? -1 : sStart + d }));
     for (const G of GAL) for (let s = G.s0; s <= G.s1; s += T.ds / 2) galAt[T.idx(s)] = G.sd;
     // the buildings (def.bld [x, z, length, width, angle, height, kind, name]: kind 0 a building, 1 the hotel, 3 a shed): clear of the road and the
     // lakes; the big unnamed blocks cut down to a size that reads as one building; the named ones get a level plot
@@ -507,14 +507,15 @@
     }
 
     /* ---- the two avalanche galleries over the road: a concrete wall against the mountain, the roof on a row of pillars on the valley side with a low
-       parapet between them, portal frames at both ends; the roof covered in scree. The roof, the pillars and the portals fade while the followed car
-       is inside (dyn.tunnel: its ranges) ---- */
+       parapet between them, portal frames at both ends; the roof covered in scree. In the middle of each (OpenStreetMap: tunnel) the valley side is
+       closed too, a blank concrete wall instead of the pillars. The roof, the pillars, the closed valley wall and the portals fade while the followed
+       car is inside (dyn.tunnel: its ranges) ---- */
     const galG = new GB(), galRanges = [];
     {
       const conc = [0.66, 0.65, 0.61], concD = [0.5, 0.49, 0.47], top = [0.6, 0.53, 0.46], H = 6.4, th = 0.9;
       for (const G of GAL) {
         galRanges.push([G.s0, G.s1]);
-        const i0 = T.idx(G.s0), i1 = T.idx(G.s1), msd = G.sd, Q = (i, side, o, y) => { const bar = side > 0 ? T.br[i] : T.bl[i], d = side * (bar + o); return [T.px[i] + T.nx[i] * d, T.hy[i] + y, T.pz[i] + T.nz[i] * d]; };
+        const i0 = T.idx(G.s0), i1 = T.idx(G.s1), c0 = G.c0 < 0 ? -1 : T.idx(G.c0), c1 = G.c0 < 0 ? -1 : T.idx(G.c1), msd = G.sd, Q = (i, side, o, y) => { const bar = side > 0 ? T.br[i] : T.bl[i], d = side * (bar + o); return [T.px[i] + T.nx[i] * d, T.hy[i] + y, T.pz[i] + T.nz[i] * d]; };
         for (let i = i0; i < i1; i++) {
           const j = i + 1, g = scen.get(T.px[i], T.pz[i]), inn = [T.px[i], T.hy[i] + H / 2, T.pz[i]];
           // the wall against the mountain (opaque: it stays) and its inner face
@@ -525,6 +526,11 @@
           const ta = Q(i, -msd, 0.7, H + th), tja = Q(j, -msd, 0.7, H + th), tb = Q(i, msd, 2.5, H + th + 1.4), tjb = Q(j, msd, 2.5, H + th + 1.4);
           galG.quadO(ta, tja, tjb, tb, top, [inn[0], inn[1], inn[2]]);
           galG.quadO(ia, ja, tja, ta, conc, inn);
+          if (i >= c0 && i < c1) {   // the closed middle: the valley wall, its outer face and its inner face
+            galG.quadO(Q(i, -msd, 0.6, -0.3), Q(j, -msd, 0.6, -0.3), Q(j, -msd, 0.6, H), Q(i, -msd, 0.6, H), conc, inn);
+            galG.quadO(Q(i, -msd, 0.1, -0.3), Q(j, -msd, 0.1, -0.3), Q(j, -msd, 0.1, H), Q(i, -msd, 0.1, H), concD, Q(i, -msd, 3, H / 2));
+            continue;
+          }
           if (i % 3 === 0) { const p = Q(i, -msd, 0.35, -0.3); box(galG, p[0], p[1], p[2], 0.7, H + 0.3, 0.9, T.hd[i], conc, null, true); }   // a pillar every 6 m
           { const a = Q(i, -msd, 0.1, -0.2), b = Q(j, -msd, 0.1, -0.2), c2 = Q(j, -msd, 0.1, 1.0), d = Q(i, -msd, 0.1, 1.0), a2 = Q(i, -msd, 0.6, -0.2), b2 = Q(j, -msd, 0.6, -0.2), c3 = Q(j, -msd, 0.6, 1.0), d2 = Q(i, -msd, 0.6, 1.0);
             galG.quadO(a, b, c2, d, conc, Q(i, -msd, 3, 0.4)); galG.quadO(a2, b2, c3, d2, concD, inn); galG.quadO(d, c2, c3, d2, conc, Q(i, -msd, 0.35, -1)); }   // the parapet between the pillars
