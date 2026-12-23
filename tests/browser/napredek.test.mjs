@@ -1,3 +1,4 @@
+// @run 30 s
 // The player's saved progress survives an update of the game (O-1-31, točka 4): a browser that kept the game's progress from an older build
 // (localStorage: the settings, the records, the career, the stats, the championship, the school, the missions, the garage's profile, the
 // ghosts, the hints seen ...) opens the new build. Two older builds: a recent one (every one-time move already done: nothing changes, each

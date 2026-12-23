@@ -1,3 +1,5 @@
+// @run 200 s
+// @run with ^js/input\.js$|^css/style\.css$|^index\.html$
 // Upravljanje na dotik (O-1-31, točka 9) on a small phone (320 x 568, both ways) and a tablet (768 x 1024, both ways), a touch screen
 // (hasTouch, isMobile), the default controls (Nastavitve · Kontrole: Gumbi):
 //   1. the menu by taps: Single race (straight to the tracks) · Race! from the new menu, each tapped button on the screen
