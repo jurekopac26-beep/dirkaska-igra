@@ -10201,7 +10201,7 @@ const Render = (function () {
   // more or less is drawn
   const FX_FADE = 15;
   /* ---------------- earth carried back onto the road (the user's, 23. 12. 2026: »sled C«) ----------------
-     The wheels take earth on over 10 m of grass or sand and lose it over 150 m of road (as Core dirtGrip, which softens their grip meanwhile):
+     The wheels take earth on over 10 m of grass or sand and lose it over 150 m of road (as Core dirtGrip, which in the Nova physics softens their grip meanwhile; the look is the same in both):
      both sides leave a track in the colour of the ground they come from, with lumps lying in it, throw clods up behind and raise a little dust.
      From c.ws and the speed only, so it is the same for a car of the net play; every random number is the renderer's own (rRnd). */
   const MUD = { on: 10, off: 150, seg: 1.8 }, MUD0 = { 2: [0.25, 0.22, 0.12], 3: [0.52, 0.4, 0.25] };
