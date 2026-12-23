@@ -168,7 +168,7 @@
     // height), easing into the land beyond; the same under the grandstand across the straight
     { const pad0 = (x, z, h) => { const i = NRN.i; if (i < 0) return h;
         const md = mD(x, z), ml = mL(x, z); if (md < -200 || md > 400 || Math.abs(ml) > 120) return h;
-        const fo = mainD(i) ? 1 : sstep(12, 30, NRN.dd), fd = Math.min(sstep(-195, -165, md), sstep(395, 365, md)); if (fo * fd <= 0) return h;   // (by another part of the track: its own ground)
+        const fl = ml > 0 ? sstep(30, 20, ml) * sstep(290, 262, md) : 0, fo = mainD(i) ? 1 : Math.max(sstep(12, 30, NRN.dd), fl), fd = Math.min(sstep(-195, -165, md), sstep(395, 365, md)); if (fo * fd <= 0) return h;   // (by another part of the track: its own ground, but level under the pit lane, fl: the lap comes back 24-30 m from the straight there)
         let f = 0;
         if (ml > 0) { const reach = 30 + 62 * Math.min(sstep(-110, -84, md), sstep(118, 92, md)); f = 1 - sstep(reach, reach + 14, ml); }
         else for (const [a, b] of ST) f = Math.max(f, Math.min(sstep(a - 30, a - 10, md), sstep(b + 30, b + 10, md)) * (1 - sstep(44, 58, -ml)));
@@ -407,7 +407,8 @@
        pit wall, the player's box for the renderer's crew), the pit building our own (garages: false) ---- */
     let nGar = 0;
     if (PP) {
-      pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y, garages: false });
+      pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y, garages: false,
+        apronW: (d) => 9 * clamp((160 - d) / 40, 0, 1) });   // (the concrete narrows out past the building, before the verge of the lap coming back)
       for (let d = -150; d <= 262; d += 8) for (const o of [22, 34, 48, 62, 76]) {   // no trees, no crowd from the pit wall out over the building and the paddock
         if (o > 30 && (d < -86 || d > 92)) continue; const [x, z] = atSf(sAt(d), o); exclPush(x, z, 10); }
       pitExcl(exclPush);
