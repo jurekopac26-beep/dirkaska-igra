@@ -500,3 +500,9 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `ella-hise-strmina` (23. 12. 2026, jure.kopac26)
+
+Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 1500 m in 3450 m desno). Prej je breg prebil strehe. OSM ima samo tlorise, višine tal ne.
+
+1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.

@@ -441,26 +441,50 @@
     let nBld = 0;
     {
       const RB = rng(5821), tile = [[0.62, 0.27, 0.18], [0.7, 0.33, 0.2], [0.56, 0.24, 0.17]], metal = [[0.55, 0.56, 0.58], [0.5, 0.33, 0.24], [0.24, 0.4, 0.3], [0.48, 0.18, 0.16]], win = [0.13, 0.12, 0.11], plinth = [0.34, 0.31, 0.3], wood = [0.36, 0.22, 0.14];
+      /* the floor's height (y) over the lowest corner (lo): the lowest corner's own, but on a slope that would stand above the eaves (the roof
+         came up through the grass in pieces) higher, the eaves 0.8 m clear of the uphill ground, on a taller plinth; where that plinth would
+         be over 3.6 m the house is in terraces, cut in two across the steeper way (twice at most), each part on its own floor */
+      const terraces = (b, H, ov) => {
+        const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (q, u, v) => caGround(q.x + c * u - s * v, q.z + s * u + c * v), done = [];
+        const cut = (q, n) => {
+          let lo = 1e9, hi = -1e9, du = 0, dv = 0; const L2 = q.L / 2, W2 = q.W / 2;
+          for (const [u, v] of [[-L2, -W2], [L2, -W2], [L2, W2], [-L2, W2], [0, 0]]) lo = Math.min(lo, at(q, u, v));
+          for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) hi = Math.max(hi, at(q, i / 2 * (L2 + ov), j / 2 * (W2 + ov)));
+          const y = hi > lo + H - 0.2 ? hi - H + 0.8 : lo;
+          if (y - lo > 3.6 && n < 2) {
+            du = Math.abs(at(q, L2, 0) - at(q, -L2, 0)); dv = Math.abs(at(q, 0, W2) - at(q, 0, -W2));
+            const sl = (du > dv && q.L >= 6) || q.W < 6;
+            if (sl ? q.L >= 6 : true) { for (const k of [-1, 1]) cut(sl ? { x: q.x + c * k * L2 / 2, z: q.z + s * k * L2 / 2, L: L2, W: q.W } : { x: q.x - s * k * W2 / 2, z: q.z + c * k * W2 / 2, L: q.L, W: W2 }, n + 1); return; }
+          }
+          done.push({ x: q.x, z: q.z, L: q.L, W: q.W, lo, y }); };
+        cut(b, 0); return done; };
       for (const b of blds) {
         const c = Math.cos(b.ang), s = Math.sin(b.ang), near = b.d < 75; let lo = 1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) lo = Math.min(lo, caGround(b.x + c * u - s * v, b.z + s * u + c * v));
         const g = scen.get(b.x, b.z), shrine = b.kind === 1, tall = b.kind === 5 || b.lv >= 2 || (b.L * b.W > 160 && RB() < 0.35), fl = b.lv >= 3 ? 3 : tall ? 2 : 1, H = fl * 3.0 + 0.2;
         const col = shrine ? [0.95, 0.94, 0.9] : vary(pastel[Math.floor(RB() * pastel.length)], RB, 0.04), dk = [col[0] * 0.88, col[1] * 0.88, col[2] * 0.88];
         const roofC = shrine ? [0.8, 0.42, 0.16] : vary(RB() < 0.55 || b.kind === 5 ? tile[Math.floor(RB() * tile.length)] : metal[Math.floor(RB() * metal.length)], RB, 0.05);
-        box(g, b.x, lo - 1.2, b.z, b.L + 0.1, 1.6, b.W + 0.1, b.ang, plinth, plinth, true);   // (the plinth, down into the slope)
-        box(g, b.x, lo + 0.4, b.z, b.L, H - 0.4, b.W, b.ang, col, dk, true);
-        if (fl > 1) for (let f = 1; f < fl; f++) box(g, b.x, lo + f * 3.0, b.z, b.L + 0.5, 0.22, b.W + 0.5, b.ang, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], null, false);   // (the floors' slabs, a balcony's ledge)
-        const rh = Math.min(b.W, 10) * 0.24 + 0.4, ov = 0.55;
-        if (RB() < 0.75 || shrine) hipRoof(g, b.x, lo + H, b.z, b.L + 2 * ov, b.W + 2 * ov, rh, b.ang, roofC); else gable(g, b.x, lo + H, b.z, b.L + 2 * ov, b.W + 2 * ov, rh, b.ang, roofC, dk);
+        const ov = 0.55, hip = RB() < 0.75 || shrine;
+        const tr = terraces(b, H, ov);
+        for (const q of tr) {
+          box(g, q.x, q.lo - 1.2, q.z, q.L + 0.1, q.y - q.lo + 1.6, q.W + 0.1, b.ang, plinth, plinth, true);   // (the plinth, down into the slope)
+          box(g, q.x, q.y + 0.4, q.z, q.L, H - 0.4, q.W, b.ang, col, dk, true);
+          if (fl > 1) for (let f = 1; f < fl; f++) box(g, q.x, q.y + f * 3.0, q.z, q.L + 0.5, 0.22, q.W + 0.5, b.ang, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], null, false);   // (the floors' slabs, a balcony's ledge)
+          const rh = Math.min(q.W, 10) * 0.24 + 0.4;
+          if (hip) hipRoof(g, q.x, q.y + H, q.z, q.L + 2 * ov, q.W + 2 * ov, rh, b.ang, roofC); else gable(g, q.x, q.y + H, q.z, q.L + 2 * ov, q.W + 2 * ov, rh, b.ang, roofC, dk);
+          if (near) for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -q.L / 2 + 1.6; u < q.L / 2 - 1.2; u += 3.2) {   // the windows
+            const px = q.x + c * u - s * (sd * (q.W / 2 + 0.02)), pz = q.z + s * u + c * (sd * (q.W / 2 + 0.02));
+            box(g, px, q.y + 1.2 + f * 3.0, pz, 0.9, 1.1, 0.1, b.ang, win, win, true); }
+        }
         if (near) {
-          for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -b.L / 2 + 1.6; u < b.L / 2 - 1.2; u += 3.2) {   // the windows
-            const px = b.x + c * u - s * (sd * (b.W / 2 + 0.02)), pz = b.z + s * u + c * (sd * (b.W / 2 + 0.02));
-            box(g, px, lo + 1.2 + f * 3.0, pz, 0.9, 1.1, 0.1, b.ang, win, win, true); }
           if (!tall && !shrine && b.d < 45 && b.L > 6 && RB() < 0.6) {   // a veranda along the long side to the road: its lean-to roof on slim posts
             const sd = ((T.px[T.nearestIdx(b.x, b.z)] - b.x) * -s + (T.pz[T.nearestIdx(b.x, b.z)] - b.z) * c) > 0 ? 1 : -1, vd = 2.0, ox = -s * sd * (b.W / 2 + vd / 2), oz = c * sd * (b.W / 2 + vd / 2);
-            box(g, b.x + ox, lo + 2.45, b.z + oz, b.L - 0.6, 0.12, vd + 0.4, b.ang, roofC, roofC);
-            for (const u of [-b.L / 2 + 0.6, 0, b.L / 2 - 0.6]) box(g, b.x + ox + c * u - s * sd * vd / 2, lo, b.z + oz + s * u + c * sd * vd / 2, 0.14, 2.45, 0.14, b.ang, wood);
-            box(g, b.x + ox, lo - 0.3, b.z + oz, b.L - 0.4, 0.42, vd + 0.4, b.ang, [0.58, 0.4, 0.3], [0.62, 0.44, 0.34], true);   // (its floor of red cement)
+            const q = tr[0], vg = [-1, 0, 1].map(k => caGround(b.x + ox + c * k * b.L / 2 - s * sd * vd / 2, b.z + oz + s * k * b.L / 2 + c * sd * vd / 2)), v0 = Math.min(q.y, ...vg);
+            if (tr.length === 1 && Math.max(...vg) < q.y + 2.0) {   // (none on a house in terraces, nor where the slope would cover it)
+              box(g, b.x + ox, q.y + 2.45, b.z + oz, b.L - 0.6, 0.12, vd + 0.4, b.ang, roofC, roofC);
+              for (const u of [-b.L / 2 + 0.6, 0, b.L / 2 - 0.6]) box(g, b.x + ox + c * u - s * sd * vd / 2, q.y, b.z + oz + s * u + c * sd * vd / 2, 0.14, 2.45, 0.14, b.ang, wood);
+              box(g, b.x + ox, v0 - 0.3, b.z + oz, b.L - 0.4, q.y - v0 + 0.42, vd + 0.4, b.ang, [0.58, 0.4, 0.3], [0.62, 0.44, 0.34], true);   // (its floor of red cement)
+            }
           }
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
@@ -651,7 +675,7 @@
         const Qs = resample(Q0, 0.28), Tg = tang(Qs);
         let S = Qs.map((p, r) => { const nx = -Tg[r][1], nz = Tg[r][0], L = [p[0] + nx * hw, p[1] + nz * hw], Rr = [p[0] - nx * hw, p[1] - nz * hw], sc = site(p[0], p[1]), sL = site(L[0], L[1]), sR = site(Rr[0], Rr[1]);
           const H = sc.f >= 0 && sc.a <= w + 0.02 ? sc.hn + 0.025 : Math.max(yAt(sc, 0.06), sL.fl + 0.06, sR.fl + 0.06);
-          return { L, R: Rr, H, LO: Math.min(sL.fl, sR.fl, sL.v, sL.g, sR.v, sR.g), inR: sc.f >= 0 && sc.a < w - 0.3 }; });
+          return { L, R: Rr, H, LO: Math.min(sL.fl, sR.fl, sL.v, sL.g, sR.v, sR.g), inR: [sc, sL, sR].some(q => q.f >= 0 && q.a < w) }; });   // (no tread on the asphalt: the flight that comes in along the road ends at its edge)
         if (S[0].H > S[S.length - 1].H) S = S.reverse();
         const h0 = S[0].H, lv = [0]; for (let r = 1; r < S.length; r++) lv.push(Math.max(lv[r - 1], Math.ceil((S[r].H - h0) / 0.17 - 1e-6)));
         let r0 = -1, r1 = -1;
@@ -739,8 +763,8 @@
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       const kp = eProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
-        const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
-        box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.11], null, true);
+        const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), y0 = Math.min(p[1], caGround(p[0], p[2]) + 0.1) - 0.2;   // (down to the ground: at a dip by the road it hung above it)
+        box(g, p[0], y0, p[2], 0.13, p[1] + 1.0 - y0, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.11], null, true);
       }
       (def.curves || []).forEach(([d, , turn]) => {   // three chevrons on the outside of each hairpin, facing the cars coming up
         const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
