@@ -2,6 +2,7 @@
 // proge, world.barKind(vzorec, stran): kar je na črti ograje narisano, to dobi fizika (Track.ogl / ogr). Tu v igri na nekaj progah primerjamo
 // vsak vzorec obeh strani; svet brez barKind nima vnosa in je ves beton, kot doslej. Vse proge naenkrat: node tools/trki/barkind.mjs --preveri.
 //   node tests/browser/ograje.test.mjs            PROGE=spa,harju node tests/browser/ograje.test.mjs
+//   OGRAJE_PROGE=<id,id>: te proge poleg stalnega vzorca (tests/run.js jih vzame iz spremenjenih datotek js/tracks/<id>.js in js/world-<id>*.js)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('snov ograj: datoteka = svet proge');
@@ -13,7 +14,8 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'low', shadows: 0, camera: 'chase' }, { width: 480, height: 270 });
   const prosto = await page.evaluate(() => Core.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));
   const zeli = (process.env.PROGE || '').split(',').map(s => s.trim()).filter(id => prosto.includes(id));
-  const ids = zeli.length ? zeli : STALNE.filter(id => prosto.includes(id));
+  const dod = (process.env.OGRAJE_PROGE || '').split(',').map(s => s.trim()).filter(id => prosto.includes(id));
+  const ids = zeli.length ? zeli : [...new Set([...STALNE.filter(id => prosto.includes(id)), ...dod])];
   T.check('proge za primerjavo (nezamrznjene)', ids.length >= 1, ids.join(', '));
   let zVnosom = 0;
   for (const id of ids) {
