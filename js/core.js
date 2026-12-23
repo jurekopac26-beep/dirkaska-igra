@@ -2653,9 +2653,13 @@ const Core = (function () {
   // (Trki C, #1627: the three exemptions each behind a switch of its own, one line each, so that the three pieces of work do not edit the same
   // line; all false: the rule is exactly the one before. true: Realistična's rules also for that car, set by the work named beside it)
   const KR_CK = false;    // (the run from the police, c.ck: trki/c6-beg)
-  const KR_TL = false;    // (a truck with its semi-trailer, c.tl: trki/c5-prikolica)
+  const KR_TL = true;     // (a truck with its semi-trailer, c.tl: trki/c5-prikolica; on: the knock, the walls and the light things by Realistična's rules for the tractor and the trailer's body, the slide only after a touch, krSl)
   const KR_PIT = false;   // (the pit lane, c.inPit: trki/c7-boksi)
   const krOn = (c) => KR && (KR_CK || !c.ck) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
+  // the slide's rule (stepCS, kSlideR) for this car: a tractor on its kingpin has a push across and its grip gone without any touch (the trailer's
+  // pull, tlHoldEnd: the jackknife on the brakes), scrubbed as ever; Realistična's slide only for tlK s after a touch of the rig (Race._tlStep),
+  // so that a rig nothing touches drives to the last digit as before
+  const krSl = (c) => krOn(c) && (!c.tl || c.tlK > 0);
   function kvMake() {
     const id = TX.cv != null && KV_IDS[TX.cv] ? KV_IDS[TX.cv] : KV_DEF; if (id === 'old') return null;
     const K = Object.assign({ id, fx: 1 }, KV[id]);
@@ -3527,7 +3531,7 @@ const Core = (function () {
       this.vx += ax * dt; this.vz += az * dt;
       if (wN !== 0) { const cr = Math.cos(wN * dt), sr = Math.sin(wN * dt), vx0 = this.vx; this.vx = vx0 * cr - this.vz * sr; this.vz = vx0 * sr + this.vz * cr; }
       this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
-      if (slx || slz) { const sm = Math.hypot(slx, slz), aS0 = Math.max(0.35 * aL, Math.sqrt(Math.max(0, aL * aL - this.csAn * this.csAn))), aS = krOn(this) ? kSlideR(aS0, sm, spd, gl) : aS0, dv = grounded ? Math.min(aS, sm / (clamp(SL_T * spd, 0.04, 0.25) * (KC ? KC.slT : 1))) * dt : 0, k = sm > dv ? 1 - dv / sm : 0;   // (the tyres scrub the push: in SL_T x speed s while it is small, at most with what grip the corner leaves, a third at least; Realistična: a big push or a car without its grip slides on, kSlideR)
+      if (slx || slz) { const sm = Math.hypot(slx, slz), aS0 = Math.max(0.35 * aL, Math.sqrt(Math.max(0, aL * aL - this.csAn * this.csAn))), aS = krSl(this) ? kSlideR(aS0, sm, spd, gl) : aS0, dv = grounded ? Math.min(aS, sm / (clamp(SL_T * spd, 0.04, 0.25) * (KC ? KC.slT : 1))) * dt : 0, k = sm > dv ? 1 - dv / sm : 0;   // (the tyres scrub the push: in SL_T x speed s while it is small, at most with what grip the corner leaves, a third at least; Realistična: a big push or a car without its grip slides on, kSlideR)
         slx *= k; slz *= k; this.x += slx * dt; this.z += slz * dt; }   // (its speed put back at the end, past the stopped car's hold)
       if (trk.hasElev || trk.ground2) {   // (NEW VERSION · TEST 1: the new map's hills on a flat track)
         if (this.air) {
@@ -9694,6 +9698,8 @@ const Core = (function () {
       for (let k = 0; k < A.length; k++) { const c = cars[A[k]], R = c.tl; if (R.fall && !c.fall && R.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } else if (R.next && R.next.fall && !R.fall && !c.fall && R.next.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } }
       for (let k = 0; k < A.length; k++) {   // its knocks the tractor's (the game's sounds and the renderer's sparks read the race's cars; the trailer's own cleared), its speed (the traffic)
         const c = cars[A[k]], R = c.tl; if (c.net) continue;
+        if (KR && KR_TL) { const R2 = R.next;   // (Realistična: a touch of the rig this step (the tractor's, a tank's): its slide by kSlideR for as long as a knock's grip can stay gone, krSl)
+          if (c.hitCar > 0 || c.hitWall > 0 || R.hitCar > 0 || R.hitWall > 0 || (R2 && (R2.hitCar > 0 || R2.hitWall > 0))) c.tlK = KC.glT * (1 + KC.glX); else if (c.tlK > 0) c.tlK = Math.max(0, c.tlK - dt); }
         if (R.hitWall > c.hitWall) c.hitWall = R.hitWall; if (R.hitCar > c.hitCar) c.hitCar = R.hitCar;
         if (R.fxWall > (c.fxWall || 0)) { c.fxWall = R.fxWall; c.wallX = R.wallX; c.wallZ = R.wallZ; }
         if (R.fxCar > (c.fxCar || 0)) { c.fxCar = R.fxCar; c.contactX = R.contactX; c.contactZ = R.contactZ; if (R.fxQ) c.fxQ = R.fxQ; }

@@ -596,9 +596,11 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       UPDATE ? `${keys.length} entries written` : bad.length || gone.length ? `${bad.length} changed or without a reference, ${gone.length} not run: ${bad.concat(gone).slice(0, 6).join(', ')} (after a wanted change of a version: node tests/trki.test.js --update; npm run golden:update does not write this reference)` : `${keys.length} entries; Realistična differs from Simulacija in ${own.length} of ${mine.length} (as Simulacija: ${asSim.join(', ') || 'none'})`);
   }
 
-  // -- the exemptions (Core krOn): a truck with its semi-trailer (c.tl), a car in the run from the police (c.ck) and a car in the pit lane (c.inPit)
+  // -- the exemptions (Core krOn): a car in the run from the police (c.ck) and a car in the pit lane (c.inPit)
   // keep Simulacija's rules in Realistična at each of the places that ask: the knock (kTake), the slide a knock leaves (stepCS), the barrier
-  // (wallCollide), the things by the road (propCarHit) and a loose part (debrisHit). Beside each scene the same one without the mark, which does differ
+  // (wallCollide), the things by the road (propCarHit) and a loose part (debrisHit). Beside each scene the same one without the mark, which does differ.
+  // A truck with its semi-trailer (c.tl) is no longer one of them (Core KR_TL, trki/c5-prikolica): Realistična's rules at all of the places, the slide
+  // only after a touch of the rig (Core krSl: without one the tractor's push across is the trailer's pull, scrubbed as ever)
   // the slide a knock leaves, made by hand as kTake leaves it: 8 m/s across at 100 km/h, no inputs
   const slide = (tx, id, pre) => test(tx, () => { const c = HC.mkCar(id || 'rally', { v: 100 }), L = []; c.vz += 8; c.cSx = 0; c.cSz = 8; c.cSr = 8; if (pre) pre(c);
     for (let i = 0; i < Math.round(1.5 / DT); i++) { HC.step(c, idle()); L.push(stateLine(c)); } return L; });
@@ -609,17 +611,17 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     const base = !eqL(sl0) && !eqL(lines(w0)) && w0[0].first > 0 && !eqL(lines(p0)) && p0[0].first > 0 && !eqL(lines(d0)) && d0[0].first > 0 && knS.first.lb !== knR.first.lb;
     const hood = (o) => two(tx => part(tx, 'hood', 120, 2, o));
 
-    // a truck with its semi-trailer; the same tractor without one is not exempt
+    // a truck with its semi-trailer takes Realistična's rules as the same tractor without one does
     const TR = 'titan', rw = two(tx => ride(tx, RIG, 15, 90, 1, 2)), tw = two(tx => ride(tx, TR, 15, 90, 1, 2)), rp = two(tx => prop(tx, 'bale', 60, 0, 1.2, { id: RIG })), tp = two(tx => prop(tx, 'bale', 60, 0, 1.2, { id: TR }));
-    const rs = two(tx => slide(tx, RIG)), ts = two(tx => slide(tx, TR)), rk = two(tx => knock(HC, tx, tb(RIG), 1, { lines: true })), tk = two(tx => knock(HC, tx, tb(TR), 1, { lines: true }));
+    const rs = two(tx => slide(tx, RIG)), rsK = two(tx => slide(tx, RIG, c => { c.tlK = 1.2; })), ts = two(tx => slide(tx, TR)), rk = two(tx => knock(HC, tx, tb(RIG), 1, { lines: true })), tk = two(tx => knock(HC, tx, tb(TR), 1, { lines: true }));
     const lb = (p) => (p[0].first && p[1].first && p[0].first.i === p[1].first.i ? p[0].first.lb === p[1].first.lb : null);
     // a loose part; the truck into a standing car and into a standing truck (80 km/h, nose-on: the push is along the one that hits, whose own share is the same
     // in both versions with or without the mark; what tells them apart is the one hit)
     const rd = hood({ id: RIG }), td = hood({ id: TR }), into2 = (idB, idA) => two(tx => knock(HC, tx, SR.tbone(HC, 80 / 3.6, 1.2, 1, idB, idA), 1, { lines: true }));
     const rc = into2(null, RIG), rr = into2(RIG, RIG), tt = into2(TR, TR);
-    ok('Realistična, exempt: a truck with its semi-trailer keeps Simulacija\'s rules: at the barrier (15 deg, 90 km/h, through the race\'s step: the tractor and the trailer both touch it), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves its whole state after every step is the same in cv 6 as in cv 1; hit by a car at 100 km/h it takes its share as in cv 1, the car it hits at 80 km/h takes Realistična\'s, and a truck into a standing truck is the same to the end; the same tractor without the trailer differs in all of them',
-      base && !!RIG && model(RIG).mass === model(TR).mass && !model(TR).trailer && eqL(lines(rw)) && rw[0].firstC > 1 && rw[0].firstT > 1 && !rw[1].nan && eqL(lines(rp)) && rp[0].first > 0 && eqL(lines(rd)) && rd[0].first > 0 && eqL(rs) && lb(rk) === true
-        && lb(rc) === false && eqL(lines(rr)) && rr[0].hits > 0
+    ok('Realistična, a truck with its semi-trailer (KR_TL, no longer exempt): at the barrier (15 deg, 90 km/h, through the race\'s step: the tractor and the trailer both touch it) its state differs from cv 1 from the step of the first touch and stays finite, at a bale and at a loose part (a bonnet at 120 km/h) it differs too; hit by a car at 100 km/h it takes Realistična\'s share, the car it hits at 80 km/h too, and a truck into a standing truck differs; a push across without any touch (the trailer\'s pull) is scrubbed as in cv 1 to the last digit, with a touch\'s mark (tlK) by Realistična\'s slide; the same tractor without the trailer differs in all of them',
+      base && !!RIG && model(RIG).mass === model(TR).mass && !model(TR).trailer && !eqL(lines(rw)) && firstDiff(rw[0].L, rw[1].L) === rw[0].first && rw[0].firstC > 1 && rw[0].firstT > 1 && !rw[1].nan && !eqL(lines(rp)) && rp[0].first > 0 && !eqL(lines(rd)) && rd[0].first > 0 && eqL(rs) && !eqL(rsK) && lb(rk) === false
+        && lb(rc) === false && !eqL(lines(rr)) && rr[0].hits > 0
         && !eqL(lines(tw)) && firstDiff(tw[0].L, tw[1].L) === tw[0].first && !eqL(lines(tp)) && !eqL(lines(td)) && td[0].first > 0 && !eqL(ts) && lb(tk) === false && !eqL(lines(tt)),
       `${RIG}: the tractor touches the barrier at step ${rw[0].firstC}, the trailer at step ${rw[0].firstT}, the bale at step ${rp[0].first} (loss ${f(rp[0].loss, 2)} / ${f(rp[1].loss, 2)} %), the bonnet at step ${rd[0].first} (${f(rd[0].loss, 2)} / ${f(rd[1].loss, 2)} %); a truck into a truck: ${rr[0].hits} touches, the one hit turned ${f(rr[0].turn, 1)} / ${f(rr[1].turn, 1)} deg; ${TR}: the barrier at step ${tw[0].first}, cv 6 differs from step ${firstDiff(tw[0].L, tw[1].L)}; the bale ${f(tp[0].loss, 2)} / ${f(tp[1].loss, 2)} %, the bonnet ${f(td[0].loss, 2)} / ${f(td[1].loss, 2)} %, into its like ${f(tt[0].turn, 1)} / ${f(tt[1].turn, 1)} deg; without a mark ${base ? 'all five differ' : 'NOT all five differ'}`);
 
