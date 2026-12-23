@@ -510,6 +510,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
 
 ## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše, tudi iz prvega sklopa)
+
 1. Pripravljene PR brez skupnih datotek združujemo v paketih po 5–10 z enim krogom testov.
 2. V testih je hkrati največ 10 PR vseh računov, drugi čakajo kot osnutki; vrstni red določa Združevanje.
 3. Golden se deli na vzporedne dele po progah (velja šele, ko je #2078 na `main`).
@@ -519,7 +520,9 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 7. Minas, FSR in trki M2/M3 gredo na konec vrste.
 8. »Zaščite« preverjajo končno spremembo in sporočilo združitve namesto starih commitov (že velja, #2075).
 9. Vprašanja za uporabnika dvakrat na dan v enem paketu s slikami.
+
 ## Odločitve 22. 12. 2026, tretji sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
 - **O-22-1 Meja odprtih PR je 300.** Nad 300 odprtimi novih ne odpiramo. Nadomešča mejo 100; največ 15 na račun in zapiranje zastarelih ostaneta.
 - **O-22-2 Proge posodablja partyslo.** partyslo posodablja vse nezamrznjene proge; ena proga = ena seja = en PR. biketraveler in jure.kopac26 ne začenjata novih nalog na progah, dokončata samo začete.
 - **O-22-3 Deset pravil za do 30 sej** (meja porabe iz O-6-1 in O-6-3 ostane):
@@ -533,11 +536,14 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   8. Končane seje se takoj arhivirajo.
   9. Neodvisen pregled vsakega PR je stalno delo.
   10. jure.kopac26 dopolni seznam, ko ima račun manj kot 10 prostih nalog.
+
   Nadomešča »največ 4 teme na račun« (O-2-17; že prej nadomeščeno z O-6-1).
 - **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
+
 ## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
 - **O-23-4 Fizika vožnje.** Nastavitev »Fizika vožnje: Klasična / Nova«. »Klasična« se ne spreminja nikoli, izboljšave gredo samo v »Nova«. Za »Nova« je izbrana možnost C: zavore po masi, prenos teže, pravi oprijem, svoji časi medalj in tekmeci.
 - **O-23-5 Izlet na travo ali pesek.** Slabši oprijem po izletu samo v »Nova«, moč »malce«. Sledi gum po izletu: možnost C (močne), v obeh fizikah samo videz.
 - **O-23-6 Trki: možnost C** (ograje po materialu, novi trki, spletni trki; doskok po skoku samo v »Nova«). Stoječ ali razbit avto: eno pravilo za vse načine (AIF iz #1932).
@@ -559,5 +565,5 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: brez bivolov.
   - Silkeborg in 17 prog: pozimi beli travniki.
   - Senca pod šopi trave: brez.
-- **O-23-10 Meje trikotnikov.** HUDOURNIK 26: izjema, zunanja lupina do 1575 trikotnikov, samo za ta avto (uporabnik s klikom 23. 12. ob 4.40). STRELICA: meja 1480. MRAVLJA: meja 1750.
+- **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
