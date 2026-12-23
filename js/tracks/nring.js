@@ -26,6 +26,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     bumps: [{ at: 0.12405, h: 0.7, w: 9 }, { at: 0.73068, h: 0.9, w: 8 }, { at: 0.77099, h: 0.5, w: 8 }],   // the Flugplatz crest, the jump at Pflanzgarten and the smaller one over the Sprunghügel after it
     bank: [[11962, 12108, 0.28], [16868, 16954, 0.2]],   // the Karussell and the Kleines Karussell: the road banked into the bend (metres after the start line, slope), the inside a concrete bowl
     wide: [[16060, 16220, -1, 2.6]],   // more room on the outside of the fast right before the fast esses (the cars arrive quicker there since the Sprunghügel)
+    // the pit lane beside the start line (the wall's ends and the lane's width by OpenStreetMap, tools/proga/nring-boksi.py; its line 0.6 to 1.6 m further out than
+    // mapped, clear of the game's wider road and its kerb): the barrier on the right (rob), the asphalt behind it (js/world-nring.js, for the look: no pit stops)
+    rob: [[1, [-166, 11.9, -106, 7.1, 154, 7.1, 178, 10.0]]],
+    boksi: { rob: [-124, 9.6, -112, 11.4, -28, 11.4, -4, 17.4, 100, 17.4, 124, 11.6, 164, 11.4, 174, 10.6], crta: [11.4, -4, 124], zid: 124, tribuna: [-30, 112] },   // steza boksov za startnim zidom (OSM: osi obeh stez; širina stez je ocena), samo za videz
     // the HUD's corner signs (Core hudSigns), m after the start line: 'chicane' and 'ring' blue, 'bend' a named fast bend
     hudSigns: [[5164, 5330, 'chicane'], [20468, 20596, 'chicane'], [760, 850, 'bend'], [3492, 3558, 'bend'], [15956, 16000, 'bend']],   // Adenauer Forst, Hohenrain; Hatzenbach, Schwedenkreuz, the fast esses
     // corner names ([HUD label, x, z, the commentator's lines]; the German names stay on the HUD, the voice gets English where it would

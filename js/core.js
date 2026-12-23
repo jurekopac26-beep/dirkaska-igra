@@ -248,6 +248,10 @@ const Core = (function () {
       if (def.wide) for (const [a, b, sd, m, e0] of def.wide) { const e = e0 || 30; for (let d = a - e; d <= b + e; d += ds) {   // (e: the ease, default 30 m; a junction's mouth on a street circuit: a few metres)
         const i = this.idx(this.startS + d), f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); if (sd < 0) this.bl[i] += m * f; else this.br[i] += m * f;
       } }
+      // the barrier's own line on a stretch (def.rob = [[side (-1 left, 1 right), [d, offset, d, offset, ...]], ...], metres after the start line in
+      // rising order, may be negative; the offset in metres from the road's middle, linear between two points; closed circuits: Nürburg's pit wall)
+      if (def.rob && !open) for (const [sd, q] of def.rob) { const bar = sd < 0 ? this.bl : this.br, i0 = Math.ceil((this.startS + q[0]) / ds), i1 = Math.floor((this.startS + q[q.length - 2]) / ds);
+        for (let i = i0, k = 0; i <= i1; i++) { const d = i * ds - this.startS; while (k + 4 < q.length && d > q[k + 2]) k += 2; bar[((i % N) + N) % N] = q[k + 1] + (q[k + 3] - q[k + 1]) * (d - q[k]) / (q[k + 2] - q[k]); } }
       // gravel strips (def.gravelStrips = [[from, to, side, width], ...], metres after the start line, side -1 left / 1 right; closed
       // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Styria circuit laid at the exits of Turns 9 and
       // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt)
