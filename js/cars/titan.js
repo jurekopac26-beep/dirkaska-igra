@@ -334,8 +334,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([0.34, 0.5, 0.75], [0.5, 0.47, 0.75], 0.04, EXH, { n: 4 }); K.bar([0.5, 0.47, 0.79], [0.5, 0.47, -0.79], 0.04, EXH, { n: 4 });
             for (const sd of [-1, 1]) K.bar([0.5, 0.47, sd * 0.75], [0.5, 0.7, sd * 0.75], 0.04, EXH, { n: 4 });
             if (hi) {
-              for (const sd of [-1, 1]) { K.bar([-1.72, 0.6, sd * 0.39], [1.45, 0.6, sd * 0.39], 0.008, CU, { n: 3 }); K.bar([1.45, 0.6, sd * 0.39], [1.44, 0.6, sd * 0.62], 0.008, CU, { n: 3 });   // the brake lines along the rails, out to the chambers
-                K.bar([-1.72, 0.6, sd * 0.39], [-1.72, 0.63, sd * 0.6], 0.008, CU, { n: 3 }); }
+              for (const sd of [-1, 1]) { K.bar([-1.72, 0.6, sd * 0.39], [1.45, 0.6, sd * 0.39], 0.008, CU, { n: 3 }); K.bar([1.45, 0.6, sd * 0.39], [1.48, 0.615, sd * 0.65], 0.008, CU, { n: 3 });   // the brake lines along the rails, out into the chambers (their ends inside them; the chambers stay on the axles when the wheels steer)
+                K.bar([-1.72, 0.6, sd * 0.39], [-1.82, 0.635, sd * 0.65], 0.008, CU, { n: 3 }); }
               K.box(2.3, 0.66, -0.56, 0.2, 0.2, 0.12, 0, ALU2); K.bar([2.3, 0.7, -0.63], [2.3, 0.54, -0.64], 0.018, STL, { n: 3 }); K.bar([2.3, 0.54, -0.64], [1.72, 0.54, -0.8], 0.016, STL, { n: 3 });   // the steering box on the left rail, its arm, the drag link
               for (const sd of [-1, 1]) { K.bar([1.65, 0.44, sd * 0.83], [1.65, 0.62, sd * 0.83], 0.035, STL, { n: 5 });   // the king pins, the guard's folded edges
                 fc([[1.84, 0.41, sd * 0.38], [2.62, 0.4, sd * 0.38], [2.62, 0.46, sd * 0.4], [1.84, 0.47, sd * 0.4]], STL, [0, 0, sd]); }
