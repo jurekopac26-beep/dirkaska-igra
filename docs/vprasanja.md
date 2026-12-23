@@ -56,6 +56,9 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** `node tools/shot.mjs <id> --m <s> --lezece --pred origin/main` (repozitorij jih ne hrani).
 - **Kartica `chamarel-1264`** (PR #1264, Chamarel, Mavricij): prej in potem pri 3620 m (vas pred križiščem, ležeče), razlika 0,54 % (cerkev za drevesi levo). Novo: bela cerkev z zvonikom iz obrisa OSM, 13 imen pod uro (do 60 m od ceste), zvonovi in tropski zvoki okolja; fizika nespremenjena.
 
+### chamarel-pas, chamarel-zid · Chamarel, Mavricij
+- **Odgovorjeno 23. 12.:** `chamarel-pas` izbira C (širši pokošen pas), `chamarel-zid` izbira A (en zid v lasnicah). Izvedeno na veji `dodelava/chamarel-odgovori-2312`, opis in slike v `docs/proge/chamarel.md` (»Odgovora 23. 12. 2026«).
+
 ### Zaprto / zastarelo
 - Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
