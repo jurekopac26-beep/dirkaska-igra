@@ -108,7 +108,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'El Jem',
     rainP: 0.1,      // the chance of rain (game.js RAIN_P): ~250-360 mm a year, some 35 rainy days, the summers dry (BSh/BWh; docs/proge/eljem.md)
     cloudTh: 0.15,   // the clouds darken the ground less (world.js CLOUD_TH): mostly a clear, dry sky
-    zivali: { a: ['donkey', 'camel', 'stork'], t: ['palmHut'], city: true },
+    zivali: { a: ['donkey', 'camel', 'stork'], t: [], city: true },
     id: 'eljem', name: 'El Jem, Tunizija', theme: 'eljem', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.2,
