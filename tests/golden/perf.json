@@ -485,9 +485,9 @@
  "envalira": {
   "calls": 142,
   "maxCalls": 158,
-  "kverts": 363,
-  "maxKverts": 376,
-  "jsMs": 0.65
+  "kverts": 468,
+  "maxKverts": 502,
+  "jsMs": 0.97
  },
  "cpalace": {
   "calls": 206,
