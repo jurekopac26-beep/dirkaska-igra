@@ -443,8 +443,11 @@
     g.add(box(3.6, 0.02, 2.2, 0x4f6b55, -0.8, 0.02, 2.5));
     return g;
   }
+  // (the scenes' cars: a dark paint lighter in its own hue, as the cars parked by the road, World.api.pcPaint; a frozen track's (pending) as they were)
+  const carPaint = (hex) => { const A = World.api; if (A.T && A.T.def && A.T.def.pending) return hex;
+    const c = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((v) => v / 255), p = A.pcPaint(c); return p === c ? hex : p.reduce((h, v) => h * 256 + Math.round(v * 255), 0); };
   function car(col, o) {   // a hatchback along x (front +x); o.bar: a light bar (police, the doctor), o.stripe
-    o = o || {}; const g = new THREE.Group(), L = o.L || 4.2;
+    o = o || {}; col = carPaint(col); const g = new THREE.Group(), L = o.L || 4.2;
     g.add(box(L, 0.62, 1.78, col, 0, 0.62, 0)); g.add(box(L * 0.52, 0.56, 1.6, col, -L * 0.08, 1.2, 0));
     g.add(box(L * 0.5, 0.42, 1.62, 0x27313c, -L * 0.08, 1.2, 0, { s: [1.01, 1, 1] })); g.add(box(0.05, 0.45, 1.45, 0x27313c, L * 0.2, 1.15, 0, { rz: -0.6 }));
     for (const x of [L * 0.32, -L * 0.32]) for (const z of [0.82, -0.82]) g.add(wheel(0.33, 0.22, x, 0.33, z));
