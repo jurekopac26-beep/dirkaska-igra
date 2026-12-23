@@ -78,10 +78,11 @@ PIT = [-14, -120, 240, 10]   # (the player's box: the 7th crew's, in front of th
 PIT_ROW = [-55, 65]
 PIT_BOX = [-55, 75, -1]   # (the garages: World's RB_LOOK.bikernieki.pitBox)
 WALLS = [[-120, 240, -1, 2.5]]   # the pit wall along the lane
-# grandstands [from, to, side, rows, roof, sections, orange, name]: OSM's on the left of the main straight before the start line (the
+# grandstands [from, to, side, rows, roof, sections, orange, name, front]: OSM's on the left of the main straight before the start line (the
 # main stands, roofed), the bleachers on the left of the right before the straight and along the straight's run to the hairpin
-STANDS = [[-394, -314, -1, 5, 0, 2, 0, 'MEŽCIEMS'], [-290, -132, -1, 8, 1, 3, 0, 'BIĶERNIEKI'],
-          [262, 370, -1, 5, 0, 2, 0, 'RĪGA'], [380, 460, -1, 5, 0, 1, 0, 'LATVIJA'], [472, 540, -1, 5, 0, 1, 0, 'VIDZEME']]
+STANDS = [[-395, -385, -1, 5, 0, 1, 0, '', 15], [-380, -360, -1, 5, 0, 1, 0, '', 15], [-360, -310, -1, 5, 0, 1, 0, 'MEŽCIEMS', 15],
+          [-295, -265, -1, 8, 1, 1, 0, '', 22], [-255, -200, -1, 8, 1, 1, 0, 'BIĶERNIEKI', 23.5], [-195, -110, -1, 8, 1, 1, 0, '', 22.5],
+          [262, 370, -1, 5, 0, 2, 0, 'RĪGA'], [380, 460, -1, 5, 0, 1, 0, 'LATVIJA'], [472, 540, -1, 5, 0, 1, 0, 'VIDZEME'], [545, 555, -1, 5, 0, 1, 0, '', 18.5]]
 SECTORS = [1230, 2400]
 REAL_KM = 3.65
 # the course flyover (render.js pkFly, before the lights; one lap from the start line): [metres after the start line (-1: back at the line), caption]
