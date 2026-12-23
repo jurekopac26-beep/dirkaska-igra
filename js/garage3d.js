@@ -4857,7 +4857,7 @@ const Garage3D = (function () {
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
           return rr < w.r * 0.27 ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
-        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
+        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
   // (the parts with no panel of their own, each at its place on the car's near side (the car's frame, kept with the car): a tap within
@@ -4900,7 +4900,7 @@ const Garage3D = (function () {
   // (N8: the bonnet's tap a little wider: a tap on the paint within 14 px of it is the bonnet's, not the paint's)
   function hoodNear(cv, x, y) { for (const [dx, dy] of [[14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, 10], [10, -10], [-10, -10]]) { _rv2.set((x + dx) / W * 2 - 1, 1 - (y + dy) / H * 2); _rc.setFromCamera(_rv2, camera);
       const h = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible), b = h && bayHit(h.object); if (!h || b) continue;
-      const pt = h.object === cv.v.body && h.faceIndex != null ? partAt(cv, h.faceIndex * 3) || partGuess(cv, h.point) : null; if (pt && pt[0] === 'car:hood') return { key: 'car:hood', kind: 'car', part: pt[1] }; }
+      const pt = h.object === cv.v.body && h.faceIndex != null ? partAt(cv, h.faceIndex * 3) || partGuess(cv, h.point) : lidOldAt(cv, h.object); if (pt && pt[0] === 'car:hood') return { key: 'car:hood', kind: 'car', part: pt[1] }; }
     return null; }
   /* ---------------- the floor: epoxy with a mirror image (a planar reflection drawn every frame at half size), blurred and faded ---------------- */
   // REF.depth: the mirror image's depth kept (WebGL2, or WEBGL_depth_texture): a pass (REF.gm) then writes the image again into REF.gt
@@ -7494,8 +7494,45 @@ const Garage3D = (function () {
   // (a door or a boot lid on its hinge, as render.js kitLoosen puts it: a lid across at its edge by the car's middle, at its top there, up
   // along its face; a door upright at its front edge on its outer face, outward; the parts on it, the start number on it go with it, the
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
+  // ---- THE ENGINE SEEN on an old body (no kit, no bonnet's range): its own lid each (LID_OLD: the object bonnet() gives, old: true, no
+  // bay's parts and tags), opened by a tap as a kit's bonnet (lidOldAt: the tap's part), the camera over it (bayCam)
+  const LID_OLD = {};
+  const lidOld = (cv) => { const f = cv && cv.M && LID_OLD[cv.M.body]; return f ? f(cv) : null; };
+  function lidOldAt(cv, o) { if (!cv || !cv.M || !LID_OLD[cv.M.body]) return null; const f = LID_OLD[cv.M.body]; for (let q = o; q && q !== cv.v.grp; q = q.parent) if ((q.userData && q.userData.lidOld) || (f.is && f.is(cv, q))) return ['car:hood', 'hood']; return null; }
+  // ---- TAIFUN LM (body lm): a prototype has no bonnet at the front (its nose is one piece with the crash box, nothing under it to
+  // see): its engine is behind the cabin under the engine cover with the fin, a panel the crew lifts off whole and lays down beside the
+  // car. The cover (the body's own mesh, v.fp.parts.trunk) up over the wing's plates and down flat by the car's side away from the lift's column; under it the
+  // engine (a V8, its two banks and covers, the airbox between them, a turbo and its pipe each side, the gearbox behind with the
+  // wing's two pylons on it, as the wing stands). Only looked at: the shop's parts stay where they were
+  LID_OLD.lm = function (cv) {
+    const v = cv.v, lid = v.fp && v.fp.parts && v.fp.parts.trunk; if (!lid || !lid.parent || !lid.visible) return null;
+    const p0 = lid.position.clone(), r0 = lid.rotation.clone();
+    const bb = new THREE.Box3(); lid.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); } });
+    const own = (m) => { m.userData.own = true; return m; }, eng = new THREE.Group(); eng.userData.lidOld = true; eng.visible = false;
+    const iron = own(new THREE.MeshPhongMaterial({ color: 0x6a6d72, specular: 0x555555, shininess: 30 })), heat = own(new THREE.MeshPhongMaterial({ color: 0x9c7f58, specular: 0x886644, shininess: 50 }));
+    const B = (w, h, d, m, x, y, z) => { const o = mesh(bx(w, h, d), m, x, y, z, eng); o.castShadow = false; o.userData.lidOld = true; return o; };
+    B(1.5, 0.03, 0.8, PM.black, -1.72, 0.2, 0);                                                   // the bay's floor
+    B(0.74, 0.24, 0.34, iron, -1.42, 0.33, 0);                                                    // the block
+    for (const sd of [-1, 1]) { const h = B(0.7, 0.13, 0.17, iron, -1.42, 0.49, sd * 0.15); h.rotation.x = -sd * 0.6; const c = B(0.66, 0.035, 0.15, PM.red, -1.42, 0.56, sd * 0.19); c.rotation.x = -sd * 0.6;   // a bank, its cover
+      for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 6), PM.chrome); t.position.set(-1.16 - i * 0.17, 0.4, sd * 0.3); t.rotation.set(sd * 0.5, 0, 0.35); t.castShadow = false; eng.add(t); }   // its four pipes down
+      const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.11, 10), heat); tb.rotation.x = Math.PI / 2; tb.position.set(-1.9, 0.36, sd * 0.33); tb.castShadow = false; eng.add(tb);   // its turbo
+      const pp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), heat); pp.rotation.z = Math.PI / 2 - 0.12; pp.position.set(-2.16, 0.38, sd * 0.33); pp.castShadow = false; eng.add(pp); }   // its pipe back
+    B(0.5, 0.09, 0.2, PM.carbonFlat, -1.4, 0.64, 0); B(0.2, 0.07, 0.16, PM.carbonFlat, -1.08, 0.62, 0);   // the airbox, its trunk from the roof's intake
+    B(0.52, 0.26, 0.26, iron, -2.08, 0.37, 0); B(0.16, 0.2, 0.2, iron, -2.38, 0.36, 0);            // the gearbox, its end
+    for (const sd of [-1, 1]) B(0.05, 0.12, 0.05, PM.black, -2.17, 0.55, sd * 0.24);               // the wing's pylons' feet on it
+    v.bodyG.add(eng);
+    // (lifted off: up over the wing's end plate, across to the far side, down flat on the floor beside the car)
+    const side = Math.max(cv.kit.hw, 1) + 0.55, yr = 0.012 - bb.min.y, top = 1.25 - bb.min.y;
+    const L = { old: true, th: 0, sd: 1, hx: -2.3, fx: -1.0, z: 0.6, yb: 0.34, ye: 0.9, rm: 1.4, G: v.body.geometry, Mb: new THREE.Matrix4(),
+      loc: (x, y, z) => new V3(x, y, z), bay: (W) => new V3(-1.6, 0.4, 0).applyMatrix4(W), edge: (zq) => new V3(-1.0, 0.88, zq), lid: (P) => new V3(P[0], P[1], P[2]),
+      set(th) { L.th = th; const e = clamp(th / (55 * Math.PI / 180), 0, 1), up = clamp(e / 0.4, 0, 1), out = clamp((e - 0.3) / 0.5, 0, 1), dn = clamp((e - 0.7) / 0.3, 0, 1), sm = (k) => k * k * (3 - 2 * k);
+        lid.position.set(p0.x + 0.25 * sm(out), lerp(lerp(p0.y, top, sm(up)), yr, sm(dn)), p0.z + side * sm(out)); lid.rotation.set(r0.x, r0.y - 0.18 * sm(out), r0.z); eng.visible = e > 0.12; },
+      close() { L.set(0); disposeTree(eng); lid.position.copy(p0); lid.rotation.copy(r0); } };
+    return L;
+  };
+  LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv);
+    if (name === 'hood') return bonnet(cv) || lidOld(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7540,7 +7577,7 @@ const Garage3D = (function () {
     if (Q) { Q.to = 1; return true; }
     { const G = cur && cur.v && cur.v.body && cur.v.body.geometry, U = G && G.userData; if (U && U.__hg) delete U.__hg[name]; }   // (the hinge's rest taken anew: a lowered glass turns with its door inside it, the user 19. 12.)
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
-    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood') bayBuild(cur, L); return true;
+    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood' && !L.old) bayBuild(cur, L); return true;
   }
   function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
   function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
