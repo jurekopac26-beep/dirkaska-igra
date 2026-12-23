@@ -118,7 +118,8 @@ for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
     rows.push([tag, I.tris.outer - S0.tris.outer]);
     const room = HIDDEN.includes(id)   // (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged, or smaller by a stock part left out, SWAPS; as tests/deli-barve.test.js)
       ? !shell(I.tris.outer, S0.tris.outer) || I.tris.inner > S0.tris.inner + 300 || (I.hi && S0.hi && (!shell(I.hi.tris.outer, S0.hi.tris.outer) || I.hi.tris.inner > S0.hi.tris.inner + 300))
-      : I.tris.outer > S0.tris.outer + 300 || I.tris.inner !== S0.tris.inner || (I.hi && (I.hi.tris.outer > I.hi.budget.outer || I.hi.tris.inner > I.hi.budget.inner));
+      : I.tris.outer > S0.tris.outer + 300 || (id === 'auspuh' ? I.tris.inner > S0.tris.inner : I.tris.inner !== S0.tris.inner) || (I.hi &&   // (an exhaust's own pipes under the floor, in the inner block's underside: never over the stock ones)
+         (I.hi.tris.outer > I.hi.budget.outer || I.hi.tris.inner > I.hi.budget.inner));
     if (room) over.push(`${tag} ${I.tris.outer}/${I.tris.inner}` + (I.hi ? ` Visoki ${I.hi.tris.outer}/${I.hi.tris.inner}` : ''));
     if (I.wheels.hi.some((t, j) => t + I.wheels.still[j] > 600) || (I.hi && I.hi.wheels.some(t => t > 850))) wheelsBad.push(`${tag} ${I.wheels.hi.join('/')}` + (I.hi ? ' ' + I.hi.wheels.join('/') : ''));
     const rg = I.ranges, len = (q) => q.o[1] - q.o[0] + q.i[1] - q.i[0];
