@@ -871,7 +871,8 @@
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
   // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))
   function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'); n.style.fontSize = ''; for (let f = 12; f > 8 && n.scrollWidth > n.clientWidth + 0.5; ) n.style.fontSize = --f + 'px'; } }
-  function resize() { const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
+  function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
+    const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
     // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
@@ -1001,14 +1002,28 @@
     const go = () => warm(n - 1); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200);
   }
   let built = false;   // (the scene: in the game's frame on a weak phone or in a race only on the tap or back on the menus, boot)
-  function start() {
-    built = true;
+  // (in steps, startG: all at once on the page and on the tap, start; in the game's frame beforehand a step at a time in the device's
+  // idle time, startSoon, the game's picture behind its menus not frozen by one long step (prijava 16. 12. 2026); a tap meanwhile: the
+  // steps left at once; in a race none (parent.__garageMay), the game's garSoon goes on with them back on the menus; the last steps,
+  // on the graphics card (shaders made, each a long one): only with the game's picture at rest behind a menu, parent.__garageHeavy)
+  let stG = null, stUp = false, stT = 0, stGl = false;
+  function start() { if (built) return; if (!stG) stG = startG(); while (!stG.next().done); }
+  function startSoon() {
+    if (built || stT) return; if (!stG) stG = startG();
+    const idle = (f) => { stT = 1; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 300 }); else setTimeout(f, 60); };
+    const go = () => { stT = 0; if (built) return; try { if (parent.__garageMay && !parent.__garageMay()) return; } catch (_) { }
+      try { if (stGl && parent.__garageHeavy && !parent.__garageHeavy()) return; } catch (_) { }
+      const t0 = performance.now(); do { const r = stG.next(); if (r.done) return; if (r.value) stGl = true; } while (!stGl && performance.now() - t0 < 4); idle(go); };
+    idle(go);
+  }
+  function* startG() {
     S = load(); { let P = null; try { if (EMB && parent.__garageNow) P = new URLSearchParams(parent.__garageNow()); } catch (_) { } fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off');   // (the MOCKUP row shown on each opening, a demo: false saved before ignored: Matej 27. 11. 2026)
     bind(); markMode();
-    G.init($('g-gl')); resize();
-    G.show(spec(S.car));
-    setLang();
+    yield* G.initG($('g-gl')); stUp = true; resize();
+    yield 1; G.show(spec(S.car));
+    yield 1; setLang();
+    yield 1; built = true;
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
       run = false; G.frame(0.016);
@@ -1042,12 +1057,14 @@
   function boot() {
     if (EMB) {
       let may = true; try { if (parent.__garageMay) may = parent.__garageMay(); } catch (_) { }
-      if (!may || /[?&]lahka=1\b/.test(location.search)) { run = false; try { parent.__garageLoaded(); } catch (_) { } return; }
+      run = false; try { parent.__garageLoaded(); } catch (_) { }
+      if (may && !/[?&]lahka=1\b/.test(location.search)) startSoon();
+      return;
     }
     start();
   }
   // (open before the scene is built: Odpiram garažo painted first, then built and shown)
   const embShow = (p) => { if (built) { embOpen(p); return; } run = true; requestAnimationFrame(() => setTimeout(() => { if (!built) start(); embOpen(p); }, 0)); };
-  if (EMB) window.__garageEmbed = { open: embShow, build: () => { if (!built) start(); }, back: () => onAct('back'), get shown() { return run; } };
+  if (EMB) window.__garageEmbed = { open: embShow, build: startSoon, back: () => onAct('back'), get shown() { return run; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
