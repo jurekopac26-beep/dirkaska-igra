@@ -343,16 +343,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([RX, 0.3, -0.1], [RX, 0.3, 0.1], 0.092, AL2, ob(5));
           K.cyl([RX + 0.22, 0.3, 0], [RX + 0.08, 0.3, 0], 0.036, AL2, ob(3, { r2: 0.05, capB: null }));
           // the half shafts up to the hubs; Visoki: the rear subframe (two tubes across, a rail each side), the lower arms, the red springs
-          for (const s of [-1, 1]) { K.bar([RX, 0.3, s * 0.1], [RX, 0.335, s * 0.68], 0.02, ST2, ob(3));
+          for (const s of [-1, 1]) { K.bar([RX, 0.3, s * 0.1], [RX, 0.335, s * 0.72], 0.02, ST2, ob(3));
             if (hi) { K.box(RX, 0.288, s * 0.4, 0.42, 0.04, 0.05, 0, ST, null, false, o);
-              for (const dx of [-0.13, 0.13]) K.bar([RX + dx, 0.285, s * 0.42], [RX + dx * 0.3, 0.24, s * 0.68], 0.016, AL, ob(3));
+              for (const dx of [-0.13, 0.13]) K.bar([RX + dx, 0.285, s * 0.42], [RX + dx * 0.3, 0.24, s * 0.72], 0.016, AL, ob(3));
             } }
           K.deli('vzmeti', () => { if (hi) for (const s of [-1, 1]) K.bar([RX - 0.052, 0.4, s * 0.593], [RX - 0.068, 0.6, s * 0.554], 0.042, RED, ob(3)); });   // (the garage's at all four wheels in their place)
           if (hi) for (const dx of [-0.19, 0.19]) K.bar([RX + dx, 0.31, -0.42], [RX + dx, 0.31, 0.42], 0.022, ST, ob(3));
           // the front cross member under the sump, the lower arms to the hubs; the rack ahead of the axle (Visoki: its track rods)
           K.box(FX, 0.2, 0, 0.1, 0.04, 0.84, 0, ST, null, false, o);
           K.cyl([FX + 0.25, 0.225, -0.3], [FX + 0.25, 0.225, 0.3], 0.02, AL2, ob(3, { capA: null, capB: null }));
-          for (const s of [-1, 1]) { K.bar([FX, 0.222, s * 0.42], [FX, 0.235, s * 0.68], 0.018, AL, ob(3));
+          for (const s of [-1, 1]) { K.bar([FX, 0.222, s * 0.42], [FX, 0.235, s * 0.73], 0.018, AL, ob(3));
             if (hi) K.bar([FX + 0.25, 0.225, s * 0.3], [FX + 0.17, 0.25, s * 0.68], 0.009, ST2, ob(3)); }
           // the exhaust: on from the downpipe, along the right of the tunnel under the floor, under the half shaft, the small silencer
           // under the boot, up into the big pipe in the bumper; Visoki: its rubber hangers, the alloy heat shield over the pipe
