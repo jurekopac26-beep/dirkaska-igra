@@ -61,7 +61,7 @@ const SECS = {
   'browser/sledi.test.mjs': 138, 'browser/sky.test.mjs': 137, 'browser/napake-zadnji.test.mjs': 131, 'browser/chal.test.mjs': 126,
   'browser/wheels.test.mjs': 123, 'browser/zabava.test.mjs': 123, 'browser/medvode-fence.test.mjs': 121, 'browser/redflag.test.mjs': 120,
   'browser/weather.test.mjs': 119, 'browser/neskoncna.test.mjs': 117, 'browser/prvi.test.mjs': 111, 'browser/repair.test.mjs': 110,
-  'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104,
+  'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104, 'browser/makadam-prehodi.test.mjs': 60, 'browser/nalaganje-dvojno.test.mjs': 100,
   'browser/fuel.test.mjs': 103, 'browser/medvode-net.test.mjs': 102, 'browser/roadside.test.mjs': 99, 'browser/pitlights.test.mjs': 98,
   'browser/kolibri-hud.test.mjs': 155, 'browser/slip.test.mjs': 97, 'browser/flags.test.mjs': 94, 'browser/newver.test.mjs': 91,
   'browser/nvschool.test.mjs': 91, 'browser/vnos.test.mjs': 90, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
@@ -184,6 +184,7 @@ const RELATED = [
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
+  [/^js\/(makadam-prehodi|render|world|world-rbring|world-harju|world-gore)\.js$/, ['browser/makadam-prehodi.test.mjs']],   // (the gravel's soft seams and the trail on the asphalt)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
   [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
@@ -197,6 +198,7 @@ const RELATED = [
   [/^js\/lang(\.js$|\/)|^js\/tracks\/|^assets\/tracks\//, ['meni-jeziki.test.js']],   // (every real track's menu pictures and its texts in both languages, O-2-22)
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
+  [/^js\/game\.js$|^js\/nalozi-podatke\.js$/, ['browser/nalaganje-dvojno.test.mjs']],   // (one track loading at a time: ensureTrack)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
   [/^js\/kariera(-mesta(-[a-z]+)?)?\.js$|^css\/kariera-mesta\.css$|^js\/tracks\//, ['kariera-mesta.test.js']],   // (Kariera Atlas: the truck depot and the airfield, their windows and the map's hook, PR #1573)
   [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)

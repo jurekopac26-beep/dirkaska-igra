@@ -178,19 +178,68 @@
     return lerp(y - 0.32, h, sstep(2.6, 10.6, d) * sstep(1.2, 4, dd));
   }
 
+  // ico()'s clump as an octahedron (12 draws of r_, as ico: the next clump's numbers where they were), smooth or faceted as ico (API.ROCK_SMOOTH)
+  const HK_OV = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], HK_OF = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  function hkOct(g, cx, cy, cz, r, sy, col, r_, jit) {
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (r_() - 0.5) * jit);
+    const vs = HK_OV.map((v, q) => { const k = ks[q * 2]; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; }), inn = [cx, cy, cz];
+    if (API.ROCK_SMOOTH) {
+      const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
+      const nn = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / (r * sy * sy), z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+      for (const f of HK_OF) { const a = vs[f[0]], b = vs[f[1]], c = vs[f[2]]; g.triON(a, b, c, nn(a), nn(b), nn(c), inn, sc(a), sc(b), sc(c)); }
+      return; }
+    for (const f of HK_OF) { const a = vs[f[0]], b = vs[f[1]], c = vs[f[2]], sh = 0.82 + 0.3 * (((a[1] + b[1] + c[1]) / 3 - cy) / (r * sy) * 0.5 + 0.5);
+      g.triO(a, b, c, [col[0] * sh, col[1] * sh, col[2] * sh], inn); }
+  }
+  /* ---- the far forest lighter on the phone (NIZKA; as Kanaba's farLod, #1429): a chunk of the forest all of whose plants stand farther than
+     HK_FAR m from the camera is drawn with the plant's lighter shape (hkPlantGeo(kind, true)); the same mesh, its geometry changed between the
+     two each frame (dyn.afterCam), so no draw call more and the near trees as they were. The lighter shapes and their geometries under World's
+     own numbers (API.ownRnd): the seeded race as it was ---- */
+  const HK_FAR = [90, 90, 90, 60, 50];   // cedar, broadleaf, maple, bamboo, sasa
+  function hkFarLod(sets, out) {   // sets: [meshes of a kind's chunks, kind, HK_FAR's index]
+    const L = [];
+    for (const [ms, kind, fi] of sets) {
+      let lg = null;
+      for (const m of ms) {
+        if (!m.isInstancedMesh || !m.instanceColor) continue;   // (not NIZKA's shadow copies)
+        const g = m.geometry; if (!lg) lg = API.ownRnd(() => hkPlantGeo(kind, true));
+        if (Object.keys(lg.attributes).sort().join() !== Object.keys(g.attributes).sort().join()) continue;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const lo = API.ownRnd(() => new THREE.BufferGeometry()); for (const k in lg.attributes) lo.setAttribute(k, lg.attributes[k]);
+        lo.boundingBox = g.boundingBox.clone(); lo.boundingSphere = g.boundingSphere.clone();
+        const a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+        for (let k = 0; k < m.count; k++) { xz[k * 2] = a[k * 16 + 12] + m.position.x; xz[k * 2 + 1] = a[k * 16 + 14] + m.position.z; }
+        L.push({ m, full: g, lo, xz, d2: HK_FAR[fi] ** 2 });
+      }
+    }
+    if (!L.length) return 0;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const cx = cam.position.x, cz = cam.position.z;
+      for (const c of L) { const P = c.xz; let near = false;
+        for (let k = 0; k < P.length && !near; k += 2) { const dx = P[k] - cx, dz = P[k + 1] - cz; near = dx * dx + dz * dz < c.d2; }
+        const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+    return L.length;
+  }
+
   /* ---- the unit plants (height 1; the instances scale and tint them): 0 Japanese cedar (sugi: a straight trunk, a tall narrow crown in drooping
      tiers), 1 broadleaf (oaks, zelkovas, beeches: a broad crown of three clumps), 2 Japanese maple (a low, layered crown: scarlet in autumn),
      3 a clump of bamboo (seven culms leaning out, feathery tufts at the top), 4 hydrangea (a mound of dark leaves under pale flower heads, the
      instance colour tints them blue, violet or pink) ---- */
-  function hkPlantGeo(kind) {
-    const g = new GB(), R = rng(930 + kind), rs = API.ROCK_SMOOTH, su = HKS;
+  // lo: the lighter shape of the same plant for the far forest on the phone (hkFarLod, as Kanaba's far plants, #1429): each clump an octahedron
+  // (8 faces for 20) at the same place, size and shade, the cedar's tiers plain five-sided cones, its trunk three-sided, the bamboo's culms left out
+  function hkPlantGeo(kind, lo) {
+    const g = new GB(), R = rng(930 + kind), rs = API.ROCK_SMOOTH, su = HKS, ico = lo ? hkOct : API.ico;
     if (kind === 0) {
       API.ROCK_SMOOTH = false;
-      cyl(g, 0, -0.02, 0, 0.02, 0.34, 4, [0.4, 0.27, 0.19], null, 0.016);
+      cyl(g, 0, -0.02, 0, 0.02, 0.34, lo ? 3 : 4, [0.4, 0.27, 0.19], null, 0.016);
       const col = [0.1, 0.2, 0.11], tip = [0.18, 0.3, 0.17];
       [[0.24, 0.22, 0.26, 0.05], [0.4, 0.19, 0.24, 0.045], [0.55, 0.15, 0.22, 0.04], [0.69, 0.11, 0.2, 0.03]].forEach(([y, r, h, dr], k) => {
-        const kk = k % 2 ? 1.08 : 1; starCone(g, 0, y, 0, r, h, 5, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr); });
-      cone(g, 0, 0.84, 0, 0.045, 0.16, 4, col, tip, 0.4);
+        const kk = k % 2 ? 1.08 : 1, c = [col[0] * kk, col[1] * kk, col[2] * kk];
+        if (lo) cone(g, 0, y - dr * 0.4, 0, r * 0.82, h + dr * 0.4, 5, c, tip, k * 0.7); else starCone(g, 0, y, 0, r, h, 5, c, tip, k * 0.7, dr); });
+      cone(g, 0, 0.84, 0, 0.045, 0.16, lo ? 3 : 4, col, tip, 0.4);
     } else if (kind === 1) {
       API.ROCK_SMOOTH = true;
       cyl(g, 0, -0.02, 0, 0.03, 0.42, 4, [0.4, 0.36, 0.3], null, 0.022);
@@ -206,7 +255,7 @@
       const culm = su ? [0.5, 0.62, 0.26] : [0.56, 0.6, 0.3], leaf = su ? [0.42, 0.6, 0.2] : [0.5, 0.56, 0.22];
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.6, d = k ? 0.05 + R() * 0.05 : 0, lean = 0.06 + R() * 0.08, x0 = Math.cos(a) * d, z0 = Math.sin(a) * d, x1 = x0 + Math.cos(a) * lean, z1 = z0 + Math.sin(a) * lean, h = 0.82 + R() * 0.18;
         const w = 0.014, P0 = [x0 - w, 0, z0], P1 = [x0 + w, 0, z0], P2 = [x1 + w * 0.6, h, z1], P3 = [x1 - w * 0.6, h, z1], Q0 = [x0, 0, z0 - w], Q1 = [x0, 0, z0 + w], Q2 = [x1, h, z1 + w * 0.6], Q3 = [x1, h, z1 - w * 0.6];
-        g.quadO(P0, P1, P2, P3, culm, [x0, 0.4, z0 + 1]); g.quadO(Q0, Q1, Q2, Q3, culm, [x0 + 1, 0.4, z0]);   // (two crossed strips: a culm from every side)
+        if (!lo) { g.quadO(P0, P1, P2, P3, culm, [x0, 0.4, z0 + 1]); g.quadO(Q0, Q1, Q2, Q3, culm, [x0 + 1, 0.4, z0]); }   // (two crossed strips: a culm from every side)
         ico(g, x0 + (x1 - x0) * 0.72, h * 0.72 + 0.06, z0 + (z1 - z0) * 0.72, 0.15, 0.62, vary(leaf, R, 0.2), R, 0.4); }
     } else if (kind === 5) {   // sasa: two low, flattened clumps of bright leaves (green the year round)
       API.ROCK_SMOOTH = true;
@@ -264,7 +313,7 @@
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
         if (near && Math.min(dr[a], dr[b2], dr[c], dr[d]) < HOLE) continue;   // (none near the road: a cell round the camera, drawn on its far sphere, would cut through the near world)
-        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 28 : 40)) + ',' + Math.floor(j / (near ? 28 : 45)));
+        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 42 : 60)) + ',' + Math.floor(j / (near ? 42 : 68)));
         L.push(v0 + a, v0 + c, v0 + b2, v0 + b2, v0 + c, v0 + d);
       }
       return { v0, nx, nz, wet };
@@ -363,12 +412,13 @@
     g.quadO(a, b, r1, r0, col, inn); g.quadO(cc, d, r0, r1, col2 || col, inn); g.triO(b, cc, r1, col2 || col, inn); g.triO(d, a, r0, col, inn);
   }
 
-  function buildHakone(scene, tex, opts) {
+  function* buildHakone(scene, tex, opts) {
     const N = T.N, w = T.w, dens = opts.density || 1, def = T.def, ds = T.ds, W = (i) => (i % N + N) % N, L = T.len, H = hkData(), D = H ? H.D : null;
     const root = new THREE.Group(); scene.add(root);
     API.VRS = opts.season === 'autumn' || opts.season === 'winter' ? 'autumn' : 'summer'; HKS = API.VRS === 'summer';   // (as Vršič: the autumn colours; winter snows them over)
     const su = HKS, out = { root, dyn: {}, groundH: vrGround, camFloor: vrGround, props: [], farClip: true, ownTex: [], season: API.VRS, paintFor: (s) => (s === 'autumn' || s === 'winter' ? 'autumn' : 'summer') };
     { const lk = def.lakes; def.lakes = D ? D.lakes.filter(l => l[0] < 1e6) : null; vrPrep(); def.lakes = lk; }   // (Lake Shōjin and Otama-ga-ike: their basins in the ground; Lake Ashi's surface is the levelled ground and the far view's)
+    yield;
     const P = API.VR, sStart = T.startS, base = P.D.base, R = rng(4431), at = (d) => ((sStart + d) % L + L) % L;
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (ouCutMat: the trees between the camera and the car fade out)
@@ -433,14 +483,16 @@
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+      for (let tj = 0; tj < G.ntz; tj++) { if (tj && tj % Math.ceil(G.ntz / 4) === 0) yield; for (let ti = 0; ti < G.ntx; ti++) {   // (krog 6: the tiles over a few frames)
         const on = hkTileOn(ti, tj); if (!on) continue; if (on === 1) { G.on[tj * G.ntx + ti] = 1; nTiles++; } else nFar++;
         const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
-      }
+      } }
     }
 
+    yield;   // (krog 6: the ground tiles above, the water below: in separate frames)
     /* ---- the water: Lake Shōjin and Otama-ga-ike by the road (4 m grids at their level wherever the ground lies below it), the near shore of
        Lake Ashi (8 m, within the corridor); dark green and still, the sky mirrored in patches ---- */
     {
@@ -462,6 +514,7 @@
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
+    yield;   // (krog 6: the water above, the road below: in separate frames)
     /* ---- the road, round the whole lap: asphalt, the white dashed line between the two lanes and the solid white edge lines (Japan's markings),
        a gravel shoulder, then the verge out to a ditch past the barrier line; on a bridge the deck out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -476,6 +529,7 @@
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    yield;
     // the side roads for the look only (package Realizem E, docs/realizem/paket-e.md; OpenStreetMap's within ~60 m, def.stranske): an open road's
     // junctions, so the white edge line breaks off across each mouth, the guardrail opens there and a row of orange posts stands across the opening
     // (the track's model and its barrier stay); Japan paints no give-way triangles, so a side road ends in a stop line (a tertiary or a main road too)
@@ -495,8 +549,10 @@
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (k === 4) return hkGCol(x, z);
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
+      yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N; c0 += 60) {
+        if (c0 && (c0 / 60) % Math.ceil(N / 60 / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {
           const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL, s0 = i * ds / 6, s1 = (i + 1) * ds / 6;   // (the lap closes: the last sample joins the first)
@@ -525,6 +581,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
+    yield;
     const scen = new Chunks(110);
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.86, 0.14, 0.12], [0.96, 0.82, 0.2], [0.16, 0.36, 0.78], [0.95, 0.95, 0.95], [0.2, 0.6, 0.3], [1, 0.55, 0.1], [0.12, 0.14, 0.2], [0.55, 0.3, 0.6]];
@@ -550,6 +607,7 @@
     /* ---- concrete parapets on the bridges, white guardrails where the ground falls away beside the road and round the outside of the tighter
        bends; a delineator post every ~50 m where there is neither ---- */
     let nRail = 0;
+    yield;
     {
       const need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let n = -8; n <= (c.i1 - c.i0 + N) % N + 8; n++) need[sd][W(c.i0 + n)] = 1; }
@@ -670,6 +728,7 @@
     /* ---- the utility poles along the road through the villages (where houses stand beside it): grey concrete poles every ~34 m on one side, a
        cross arm, now and then a transformer, the wires sagging from pole to pole ---- */
     let nPoles = 0;
+    yield;
     {
       const town = (x, z) => { let n = 0; const i0 = Math.floor(x / 20), j0 = Math.floor(z / 20); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) n += bldAt.get(i * 65536 + j) || 0; return n; };
       const pc = [0.66, 0.66, 0.64];
@@ -698,6 +757,7 @@
        the tunnels' portals; the level crossing (the rails across the road, its gates and signals each side); the stations' platforms with a
        shelter; hydrangeas along the line, in flower in early summer ---- */
     let nHyd = 0, nCross = 0, nRailM = 0, nStop = 0, nPortal = 0;
+    yield;
     const hyd = new IChunks(hkPlantGeo(4), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96);
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], red = [0.66, 0.2, 0.13], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
@@ -839,6 +899,7 @@
 
     if (World.ext.hakoneDan) World.ext.hakoneDan.build({ scen, CR, exclPush, excluded: (x, z) => excluded(x, z) || inRect(x, z), onBr, sStart, at, railD: hkRailD, krogi: SC ? SC.krogi : [], ustja: SC ? SC.ustja : [] });   // the race day (js/world-hakone-dan.js; off until the »ok«)
     /* ---- spectators: the start, a few groups at the Ōhiradai hairpin, the summit, the Seven Bends and Sanmaibashi (CLAUDE.md: few on the real tracks) ---- */
+    yield;
     {
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: (x, z) => excluded(x, z) || inRect(x, z), sit: 0.25, flag: 0.1, keepBar: 1.6 };
       for (const sd of [-1, 1]) crowdRun(CR, sStart - 70, sStart + 70, sd, Object.assign({}, M, { rows: 3, dens: 0.6, label: 'HK start' }));
@@ -849,7 +910,7 @@
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the trees keep clear of the crowds
     if (API.hkRealizem15) API.hkRealizem15({ T, scen, sag, excluded, onBr, out });   // power lines, bus stops and crossings as OSM maps them (js/world-realizem15-hakone.js; out.r15x: where no plant stands)
 
-    /* ---- the forest (instanced per 96 m chunk): the canopy model's trees within 60 m of the road (HK_DATA.trees: it finds only the tallest tops,
+    /* ---- the forest (instanced per 288 m chunk; NIZKA 144 m, so that the far ones can take the lighter shapes, hkFarLod): the canopy model's trees within 60 m of the road (HK_DATA.trees: it finds only the tallest tops,
        the stands are closer) and as many more where the land cover has woods and no tree of the model stands near; cedars in their stands (the
        plantations, a smooth noise) and all along the cedar avenue of the old road, broadleaves, maples by the road, bamboo by the villages lower
        down; taller than the model makes them (it reads the canopy low: the old cedars stand 25-40 m). Thinned for the phone (the user's wish,
@@ -857,7 +918,7 @@
        the lower tiers), the fill sparser, the cedars' stands smaller; none on the railway's bed or under its bridges. Sasa (dwarf bamboo, green
        the year round) in clumps on the verges ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), tMatT, 96)); out.treeMat = tMatT;
+    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), tMatT, LOD.tier === 0 ? 144 : 288)); out.treeMat = tMatT;
     let nTrees = 0, nFill = 0, nSasa = 0, nCedar = 0;
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
@@ -915,7 +976,9 @@
         if (!excluded(x, z)) { tk[4].add(x, vrGround(x, z) - 0.08, z, sa, sz * 1.3, sz * 0.75, scol); nSasa++; }   // (none on a side road)
       }
     }
-    for (const t of tk) t.addTo(root, true);
+    const tkM = tk.map(t => { const n0 = root.children.length; t.addTo(root, true); return root.children.slice(n0); });
+    const nLod = LOD.tier === 0 ? hkFarLod(tkM.map((ms, q) => [ms, [0, 1, 2, 3, 5][q], q]), out) : 0;
+    yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */
     const FAR = hkFar(base, def.fuji !== 'real');
@@ -927,8 +990,9 @@
     if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); g.computeBoundingSphere();
       const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1c1d1f })); m.matrixAutoUpdate = false; m.name = 'hkWires'; root.add(m); }
     crowdFinish(CR, root, out);
+    yield;
     if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)
-    out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
+    out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), stops: nStop, portals: nPortal, cedars: nCedar, farLod: nLod, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }
 

@@ -574,6 +574,9 @@
         }
         addM(gA, aMat); addM(gK, kMat); addM(gP, pMat); addM(gK2, matV); addM(gV, gMat);
       }
+      // the seams between the asphalt and the gravel: soft (js/makadam-prehodi.js); the asphalt's own shade carried on over the gravel's rows
+      if (T.sf && World.makadam) { const shadeA = (i, o) => { const a = Math.abs(o - (T.gl || T.rl)[i]), trk = sstep(0.45, 0.72, a) * sstep(1.45, 1.18, a), wi = WA[i], k = (1.0 - 0.08 * trk - 0.05 * sstep(wi - 0.8, wi, Math.abs(o))) * (0.95 + 0.08 * P.n2(T.px[i] * 0.5, T.pz[i] * 0.5)); return [k, k, k * 1.01]; };
+        World.makadam.sivi(root, T, { gravel: (i) => SF[i] === 5, map: tex.asphalt, grav: tex.makadam, gs: 1, gt: grav.map(v => v * 0.95), tileL, FR: [-1, -0.8, -0.5, -0.25, 0, 0.25, 0.5, 0.8, 1], wa: (i) => WA[i], shade: (i, f) => shadeA(i, f * WA[i]), y: 0.035, own: out.ownTex }); }
       for (let i = 0; i < N - 1; i++) { const a = [T.px[i], T.pz[i]], b = [T.px[i + 1], T.pz[i + 1]]; hjMarkSeg(a[0], a[1], b[0], b[1], Math.max(WA[i], (T.bl[i] + T.br[i]) / 2) + 0.6, 2); }   // (no trees in the corridor)
       // markings: the white dashed lane line down a carriageway of two lanes (def.marks); the start, split and finish lines in lime; zebra crossings where
       // the town's crossings meet the stage

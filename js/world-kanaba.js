@@ -195,7 +195,88 @@
     st.viewpoint = 1;
   }
   LOOK.pre = ({ P, exclPush, blds }) => { PP = P; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
-  LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
+  /* ---- far from the road (NIZKA, the phones: O-3-14), the same plants lighter: each clump of leaves an octahedron (8 faces, 6 vertices) for
+     the icosahedron (20, 12) at the same spot, size and shade, the bamboo's culms and the hardwood's limbs (a few pixels there) left out. A
+     chunk is swapped only when all its plants are at least that far beyond the barrier: its geometry's buffers, in place (no new mesh and no
+     new name: the seeded race as it was; the shadow copy as it was) ---- */
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  // aPuff's clump as an octahedron (12 draws of R, as aPuff: the next clump's numbers where they were)
+  function octPuff(b, cx, cy, cz, r, sy, col, R, jit, lo, hi) {
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
+    const id = OCT_V.map((v, q) => { const k = ks[q * 2], t = v[1] * 0.5 + 0.5, nx = v[0], ny = v[1] / sy + 0.25, nz = v[2], l = Math.hypot(nx, ny, nz) || 1, s = lo + (hi - lo) * t * t;
+      return b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); });
+    for (const f of OCT_F) b.t(id[f[0]], id[f[1]], id[f[2]], [cx, cy, cz]);
+  }
+  // ico()'s smooth lump (ROCK_SMOOTH: the shrubs of the shared builder) as an octahedron (12 draws of R, as ico)
+  function octLump(b, cx, cy, cz, r, sy, col, R, jit) {
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
+    const id = OCT_V.map((v, q) => { const k = ks[q * 2], x = v[0] * r * k, y = v[1] * r * sy * k, z = v[2] * r * k, s = 0.82 + 0.3 * (y / (r * sy) * 0.5 + 0.5);
+      const nx = x / r, ny = y / (r * sy * sy), nz = z / r, l = Math.hypot(nx, ny, nz) || 1;
+      return b.v(cx + x, cy + y, cz + z, nx / l, ny / l, nz / l, [col[0] * s, col[1] * s, col[2] * s]); });
+    for (const f of OCT_F) b.t(id[f[0]], id[f[1]], id[f[2]], [cx, cy, cz]);
+  }
+  function shrubLo(kind) {   // plTreeGeo's shrubs 1 (the dwarf mat: six lumps) and 2 (the smaller grey-green one: four), its numbers (rng(4140 + kind))
+    const b = new API.AB(), R = rng(4140 + kind), col = kind === 1 ? [0.1, 0.2, 0.11] : [0.2, 0.28, 0.2], n = kind === 1 ? 6 : 4;
+    for (let k = 0; k < n; k++) { const a = k / n * TAU + R() * 0.5, d = k ? 0.32 : 0; octLump(b, Math.cos(a) * d, 0.4 - d * 0.45, Math.sin(a) * d, 0.32, 0.7, vary(col, R, 0.18), R, 0.35); }
+    return b.geometry();
+  }
+  function eucLo() {
+    const b = new API.AB(), R = rng(5407), col = [0.3, 0.38, 0.27];
+    API.aTrunk(b, 0, -0.02, 0, 0.02, 0.78, 5, [0.7, 0.66, 0.58]);
+    for (const [x, y, z, r, sy] of [[0, 0.9, 0, 0.13, 0.9], [0.08, 0.78, 0.04, 0.12, 0.95], [-0.07, 0.74, -0.05, 0.12, 0.95], [0.03, 0.64, -0.08, 0.11, 1.0], [-0.04, 0.6, 0.08, 0.1, 1.0]])
+      octPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.35, 0.55, 1.15);
+    return b.geometry();
+  }
+  function broadLo() {
+    const b = new API.AB(), R = rng(5411), col = [0.14, 0.25, 0.11], bark = [0.38, 0.3, 0.24];
+    API.aTrunk(b, 0, -0.02, 0, 0.05, 0.45, 5, bark, 0.035);
+    for (const [x, y, z, r, sy] of [[0, 0.72, 0, 0.3, 0.55], [0.26, 0.62, 0.08, 0.24, 0.55], [-0.25, 0.63, -0.1, 0.24, 0.55], [0.06, 0.6, -0.26, 0.22, 0.6], [-0.08, 0.6, 0.25, 0.22, 0.6]])
+      octPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.3, 0.55, 1.12);
+    return b.geometry();
+  }
+  function bambooLo() {
+    const b = new API.AB(), R = rng(5413), leaf = [0.34, 0.46, 0.18];
+    for (let k = 0; k < 6; k++) {
+      const an = (k + R() * 0.6) / 6 * TAU, rt = 0.18 + R() * 0.12, yt = 0.88 + R() * 0.12, c = Math.cos(an), s = Math.sin(an);
+      for (const [t, r, sy] of [[0.42, 0.085, 2.6], [0.7, 0.075, 2.4]]) { const rr = 0.04 + (rt - 0.04) * t; octPuff(b, c * rr, -0.02 + (yt + 0.02) * t, s * rr, r * (0.9 + R() * 0.2), sy, vary(leaf, R, 0.08), R, 0.3, 0.6, 1.15); }
+    }
+    return b.geometry();
+  }
+  let ownGeo = null;   // (this build's own trees: their chunks known by their buffers)
+  const FAR = { shrub: 60, tree: 90, low: 50 };   // (from the camera, metres: a chunk none of whose plants is nearer is drawn with the lighter plant; low: the stones and the cushions, Beartooth's own NIZKA shapes)
+  const same = (g, r) => { const a = g.attributes.position.array, b = r.attributes.position.array; if (a.length !== b.length) return false; for (let k = 0; k < a.length; k += 7) if (Math.abs(a[k] - b[k]) > 1e-6) return false; return true; };
+  function farLod(root, out) {   // NIZKA: the far chunks of shrubs and of this build's own trees with their lighter shape (dyn.afterCam: every frame)
+    if (!root || API.LOD.tier !== 0) return;
+    const lod = new Map(), mk = (key, fn) => lod.has(key) ? lod.get(key) : (lod.set(key, API.ownRnd(fn)), lod.get(key)), L = [];
+    for (const m of root.children) {
+      if (!m.isInstancedMesh || !m.visible || !m.instanceColor) continue;
+      const g = m.geometry, pc = g.attributes.position.count, ic = g.index ? g.index.count : 0, oi = ownGeo ? ownGeo.findIndex(o => o.attributes.position === g.attributes.position) : -1;
+      const pk = !ic && (pc === 297 || pc === 600) ? (pc === 297 ? 3 : 1) : -1;   // (the plants of World.prelaz: 3 the stones, 1 the cushions of flowers)
+      if (pk >= 0 && !same(g, mk('ref' + pk, () => API.btPlantGeo(pk)))) continue;
+      const kind = oi >= 0 ? 'own' + oi : pk >= 0 ? 'bt' + pk : pc === 72 && ic === 360 ? 'shrub1' : pc === 48 && ic === 240 ? 'shrub2' : null;
+      if (!kind) continue;
+      const lg = mk(kind, () => kind === 'shrub1' ? shrubLo(1) : kind === 'shrub2' ? shrubLo(2) : pk >= 0 ? API.btPlantGeo(pk, true) : [eucLo, broadLo, bambooLo][oi]());
+      if (Object.keys(lg.attributes).sort().join() !== Object.keys(g.attributes).sort().join()) continue;
+      if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere();
+      const lo = API.ownRnd(() => new THREE.BufferGeometry());
+      for (const k in lg.attributes) lo.setAttribute(k, lg.attributes[k]);
+      lo.setIndex(lg.index); lo.boundingBox = g.boundingBox.clone(); lo.boundingSphere = g.boundingSphere.clone();
+      m.updateMatrix(); const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+      L.push({ m, full: g, lo, xz, d2: (oi >= 0 ? FAR.tree : pk >= 0 ? FAR.low : FAR.shrub) ** 2 });
+    }
+    st.farLod = L.length;
+    if (!L.length) return;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const cx = cam.position.x, cz = cam.position.z;
+      for (const c of L) { const P = c.xz; let near = false;
+        for (let k = 0; k < P.length && !near; k += 2) { const dx = P[k] - cx, dz = P[k + 1] - cz; near = dx * dx + dz * dz < c.d2; }
+        const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+  }
+  LOOK.treeGeo = () => (ownGeo = [eucGeo(), broadGeo(), bambooGeo()]);   // (the kinds own, own + 1, own + 2 of LOOK.tree)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4: none of our own): in the reserve the
      forest's tall trees (lc 1) are bamboo in its thickets (a slow noise, about a third of the forest), else Hagenia (two in three) and Rapanea;
@@ -221,5 +302,5 @@
     }
     return [sp, hgt, wid, col];
   };
-  LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
+  LOOK.extra = ({ scen, root, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); terraceBuild(scen, excluded); farLod(root, out); } out.kanaba = st; };   // (what was planted: the tests)
 })();

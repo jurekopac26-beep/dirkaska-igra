@@ -452,6 +452,8 @@
         SB.emit(c0, c0 + 60, gr, SN ? gv : gs, gl);   // (in a snowy world the side roads' gravel and shoulders packed snow on the grit)
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); if (gb !== gv) addM(gb, bMat);
       }
+      // the seams between the asphalt and the gravel (def.surf): soft (js/makadam-prehodi.js); none under the snow
+      if (T.sf && !SN && World.makadam) World.makadam.sivi(root, T, { gravel: (i) => !!(grv[i] || grv[i + 1]), map: tex.asphalt, grav: tex.makadam, gs: tileL / 6, gt: gravC.map(v => v * 0.96), tileL, FR: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1], wa: (i) => (T.wAt ? T.wAt(i) : w), shade: (i, f) => shade(i, f * (T.wAt ? T.wAt(i) : w)), y: 0.035, own: out.ownTex });
       if (SR) {   // the side roads' strips: in a snowy world packed snow on the grit (as the stubs' gravel), grey slush at their mouths; else asphalt
         if (SN) { const snowCol = (c) => { const l = (c[0] + c[1] + c[2]) / 3; return [l * 0.591, l * 0.598, l * 0.619]; };
           class SnowRB extends API.RB { row(pts, cols, uvs) { return super.row(pts, cols.map(snowCol), uvs); } }

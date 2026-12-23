@@ -251,9 +251,10 @@
   World.keep('NR', 'quezaltepeque');   // (its grids kept between its builds; World.build frees the others')
   World.ext.quezaltepeque = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
     qzDry = !!(opts && opts.season === 'winter');
-    const out = World.ext.rbring(scene, tex, opts);
-    if (out && !out.ownSeason) { out.ownSeason = true; out.season = 'qz-' + (qzDry ? 'dry' : 'wet'); out.paintFor = (s) => 'qz-' + (s === 'winter' ? 'dry' : 'wet'); out.noSnow = true; }
-    if (out) out.cloudTh = qzDry ? 0.1 : 0.2;   // (cloud shadows by the season: Sentinel-2 L2A, tile 16PBA, 2021–2025, the scenes' eo:cloud_cover on 741 days: ~52 % in the wet season (May–Oct), ~26 % in the dry (Nov–Apr); the wet keeps the default 0.2, the dry 0.2 × 26/52 = 0.1)
-    return out;
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (a world built over several frames: what follows waits for it)
+      if (out && !out.ownSeason) { out.ownSeason = true; out.season = 'qz-' + (qzDry ? 'dry' : 'wet'); out.paintFor = (s) => 'qz-' + (s === 'winter' ? 'dry' : 'wet'); out.noSnow = true; }
+      if (out) out.cloudTh = qzDry ? 0.1 : 0.2;   // (cloud shadows by the season: Sentinel-2 L2A, tile 16PBA, 2021–2025, the scenes' eo:cloud_cover on 741 days: ~52 % in the wet season (May–Oct), ~26 % in the dry (Nov–Apr); the wet keeps the default 0.2, the dry 0.2 × 26/52 = 0.1)
+      return out;
+    });
   };
 })();
