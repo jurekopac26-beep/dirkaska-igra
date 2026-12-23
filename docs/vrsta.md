@@ -7,7 +7,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost MRAVLJE na ravni KOLIBRIJA (kart, odprt kokpit: školjkast sedež, volan z merilnikom, pedala, tla, rezervoar; brez prestavne ročice, ker ima kart en sam prenos) | jure.kopac26 | `notranjost/mravlja` | #1947 | osnutek 22. 12.: spojen z `main`, čaka Združevanje |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | »Zaščite« v CI: preveri končno spremembo in sporočilo združitve, ne starih commitov (uporabnik 22. 12.) | jure.kopac26 | `testi/zascite-koncna` | #2075 | osnutek 22. 12.: narejeno, čaka pregled koordinacije |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
@@ -85,8 +84,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Motorni prostor VRANA (`vran`) na ravni KOLIBRIJA: V8 in vse okrog njega; samo notranji blok v `js/cars/vran.js` | partyslo | `masina/vran` | #1967 | nadomešča ga #2002 (vsebuje ta motor); po združitvi #2002 se zapre. |
 | VRAN 01 (`vran`): motorni prostor, notranjost in dno za pogled od spodaj (notranji blok; `js/cars/vran.js`); nadomesti #1967 | partyslo | `podvozje/vran` | #2002 | 22. 12.: v meji 1400 / 1750 (znotraj 1399 / 1750, zunaj 971 nespremenjeno), spojen svež `main`; na `main` po #1912; pogled od spodaj pride z #1966 |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
-| MRAVLJA: motorni prostor na ravni KOLIBRIJA (odločitev uporabnika 22. 12.) | jure.kopac26 | `masina/mravlja` | #1945 | osnutek 22. 12.: lupina enaka (1390), notranji blok 718, Visoki 1018; naravnost iz `main` |
-| MRAVLJA: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | jure.kopac26 | `podvozje/mravlja` | #1976 | osnutek 22. 12.: zbirni PR avta, vsebuje #1947 (kokpit) in #1945 (motor); lupina 1676 (Visoki 1860), notranji blok 900 (Visoki 1308) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

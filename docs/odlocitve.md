@@ -487,3 +487,4 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+11. LEV R ima dvignjeno mejo notranjega bloka: 1660 / Visoki 2190 trikotnikov (odločitev uporabnika; samo ta avto, drugi 1400 / 1750), glej `js/cars/lev.js:118`.
