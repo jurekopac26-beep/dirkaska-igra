@@ -338,9 +338,9 @@
  "isalo": {
   "calls": 126,
   "maxCalls": 142,
-  "kverts": 409,
-  "maxKverts": 480,
-  "jsMs": 0.87
+  "kverts": 410,
+  "maxKverts": 487,
+  "jsMs": 1.37
  },
  "portobelo": {
   "calls": 125,
