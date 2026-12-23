@@ -22,7 +22,7 @@
      grass by the road, the warm grey of the volcanic rock; Saint Lucia's road markings (white, the centre line dashed 3 m / 9 m), black and
      white chevrons, warning triangles, steel barriers ---- */
   const LOOK = API.PL_LOOK.canaries = {
-    seed: 5600, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
+    seed: 5600, blend: 22, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
     grass: [0.32, 0.5, 0.17], grassDry: [0.5, 0.52, 0.26], grassLush: [0.24, 0.47, 0.14], shrub: [0.13, 0.3, 0.1],
     rock: [0.48, 0.44, 0.4], rockWarm: [0.58, 0.44, 0.34], lichen: [0.36, 0.36, 0.3], scree: [0.6, 0.48, 0.38],
     sat: 0.58, satV: 1.3, satNear: 0.25, satL: 0.4, verge: [0.38, 0.47, 0.22, 0.3], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -193,10 +193,38 @@
   const HC = 24, hKey = (i, j) => i * 100003 + j;   // (the houses' cells: a banana plot, a palm or a fruit tree near a house)
   const nearHouse = (x, z) => hc.has(hKey(Math.floor(x / HC), Math.floor(z / HC)));
 
+  /* ---- the houses the shared builder leaves out because the game's road is wider than the real one (its barrier 14 m from the middle, the real
+     houses from 5 m on): moved straight back from the road, 10 m at the most, where they then stand clear of the barrier, the other
+     houses, the lanes, the side roads, the sea and the bus shelter; the rest stay out ---- */
+  const corners = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); return [[0, 0], [-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2]].map(([u, v]) => [b.x + c * u - s * v, b.z + s * u + c * v]); };
+  function overlap(a, b) {   // two footprints, by their four axes, half a metre apart at least
+    if (Math.hypot(a.x - b.x, a.z - b.z) > (a.L + a.W + b.L + b.W) / 2 + 1) return false;
+    const A = corners(a), B = corners(b);
+    for (const an of [a.ang, a.ang + Math.PI / 2, b.ang, b.ang + Math.PI / 2]) { const c = Math.cos(an), s = Math.sin(an), p = A.map(([x, z]) => x * c + z * s), q = B.map(([x, z]) => x * c + z * s);
+      if (Math.max(...p) + 0.5 < Math.min(...q) || Math.max(...q) + 0.5 < Math.min(...p)) return false; }
+    return true;
+  }
+  function movedBack(P, keep) {
+    const got = [];
+    for (const [x0, z0, L0, W0, ang, h, kind] of T.def.bld) { if (L0 < 2 || W0 < 2) continue;
+      const b = { x: x0, z: z0, L: Math.min(L0, 34), W: Math.min(W0, 20), ang, h, kind }, cut = () => { for (const [x, z] of corners(b)) { const n = vrNear(x, z); if (n.i >= 0 && n.dd < 1.2) return n.i; } return -1; };
+      if (own.some(o => o.x === x0 && o.z === z0) || vrDist(x0, z0) >= 430) continue;
+      let i = cut(); if (i < 0) continue;
+      const sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1;
+      for (let k = 0; k < 8; k++) { b.x += T.nx[i] * sd * 1.25; b.z += T.nz[i] * sd * 1.25;
+        const j = cut(); if (j >= 0) { i = j; continue; }
+        if (keep.some(q => Math.hypot(q.x - b.x, q.z - b.z) < Math.hypot(b.L, b.W) / 2 + q.r) || own.some(o => overlap(o, b)) || corners(b).some(([x, z]) => onLane(x, z, 0.5) || API.vrStubAt(x, z, 1) || caGround(x, z) < P.sea + 0.4)) continue;
+        own.push(b); got.push(b); break; } }
+    return got;
+  }
+
   /* ---- before the terrain: out of the shared builder's buildings the houses drawn here (all of them), their cells ---- */
-  LOOK.pre = ({ P, blds }) => {
+  LOOK.pre = ({ P, blds, exclPush }) => {
     TLA = new Map(); if (LOOK.extra !== wrapped) LOOK.extra = wrapped = mehkeZaplate(LOOK.extra);   // (outside every file's own chain on LOOK.extra)
     PP = P; own = blds.splice(0, blds.length); hc = new Set();
+    const iz = T.idx(2720), oz = T.bl[iz] + 2.2, zav = { x: T.px[iz] - T.nx[iz] * oz, z: T.pz[iz] - T.nz[iz] * oz, r: 3 };   // (the bus shelter's spot, below: level with the road on the steeper slope too)
+    P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
+    for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
     st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0 };
   };
@@ -206,6 +234,11 @@
      above the sea (alt) and the houses near: the palms on the low slopes above the bay (below ~16-26 m), by the houses the banana plots, the
      palms and the fruit trees (breadfruit, mango: the rain tree's shape, lower and rounder); elsewhere the rainforest, its canopy 8-22 m and a
      tree in a dozen an emergent (to ~28 m; the canopy height map's tallest 27 m). Of the shrubs, on the shore a young palm. No random draws of its own: the shared draws (r2-r4) and the world's noise ---- */
+  // (by the road: the crowns no nearer than the barrier and their tops at most 8 m above the road at it, half a metre more for every metre
+  // farther out, no tree under 6 m, so that no crown stands between the chase camera and the road; the forest as dense as before, up the
+  // slope and below the road its tall trees stay)
+  const byRoad = (x, z, h, w) => { const n = vrNear(x, z); if (n.i < 0 || n.dd > 26) return [h, w];
+    const f = Math.min(1, Math.max(Math.min(6, h), T.hy[n.i] + 8 + 0.5 * n.dd - caGround(x, z)) / h); return [h * f, Math.min(w * (0.4 + 0.6 * f), Math.max(4.5, 2 * n.dd))]; };
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (onLane(x, z, sp === 0 ? 2 : 0.8) || inPoly(PIER, x, z) || GREENS.some(g => inPoly(g.R, x, z))) return null;   // (nothing grows on a lane, the pier or the mown green)
     const alt = caGround(x, z) + PP.D.base, nh = nearHouse(x, z), lowC = 16 + 10 * PP.n2(x * 0.02 + 31, z * 0.02 - 17);
@@ -217,10 +250,10 @@
       if (nh) { const q = r3 / 0.7;
         if (q < (alt < 70 ? 0.34 : 0.4)) return banana();
         if (q < 0.56 && alt < 70) return palm(9 + r4 * 11);   // (the palms by the houses of the bay; up the ridge the breadfruit and the mango)
-        st.fruit++; const h = 6 + r4 * 6; return [own, h, h * (1.0 + r2 * 0.25), [0.86 + r2 * 0.2, 0.96 + r4 * 0.12, 0.86 + r3 * 0.1]]; }
-      if (r2 > 0.92) { st.emergent++; const h = 22 + r4 * 6; return [own, h, h * (0.78 + (r2 - 0.92) * 2), [0.96 + r4 * 0.1, 0.98 + r3 * 0.08, 0.92]]; }
+        st.fruit++; const h = 6 + r4 * 6; return [own, ...byRoad(x, z, h, h * (1.0 + r2 * 0.25)), [0.86 + r2 * 0.2, 0.96 + r4 * 0.12, 0.86 + r3 * 0.1]]; }
+      if (r2 > 0.92) { st.emergent++; const h = 22 + r4 * 6; return [own, ...byRoad(x, z, h, h * (0.78 + (r2 - 0.92) * 2)), [0.96 + r4 * 0.1, 0.98 + r3 * 0.08, 0.92]]; }
       st.rain++; const h = 8 + r4 * 14, sh = PP.n2(x * 0.05 - 7, z * 0.05 + 11);   // (the canopy's patches: some greener, some greyer)
-      return [own, h, h * (0.72 + r2 * 0.24), [0.86 + sh * 0.2 + r3 * 0.06, 0.9 + r4 * 0.16, 0.84 + (1 - sh) * 0.18]];
+      return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [0.86 + sh * 0.2 + r3 * 0.06, 0.9 + r4 * 0.16, 0.84 + (1 - sh) * 0.18]];
     }
     if (sp === 1 && alt < 12 && r4 < 0.2) return palm(4 + r2 * 8);   // (a young palm on the shore; by the houses the tall trees' plots only: each own kind in a chunk a draw call and its shadow's)
     return [sp, hgt, wid, col];
