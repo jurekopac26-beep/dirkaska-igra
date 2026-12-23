@@ -154,11 +154,11 @@
  "world": {
   "rbring": {
    "meshes": 853,
-   "verts": 1136119,
+   "verts": 1142191,
    "instances": 11064,
    "props": 76,
    "crowd": 60,
-   "world": "e5966b3f",
+   "world": "72a820a2",
    "propsHash": "5e100aab",
    "floor": "b96c35e4/8652",
    "groups": {
@@ -185,10 +185,10 @@
     "life:MeshBasicMaterial": "8f69133b",
     "sceneThings:MeshLambertMaterial": "5c4246c2",
     "sceneLamps:MeshBasicMaterial": "3bbc328e",
-    "people:MeshLambertMaterial": "501c3f89",
+    "people:MeshLambertMaterial": "3939d13e",
     "sceneSmoke:MeshLambertMaterial": "9e0820e0",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "1f54c0b8",
+    "standSteps:MeshLambertMaterial": "df916b7",
     "zaslon-okvir:MeshLambertMaterial": "957cda9",
     "zaslon-slika:MeshBasicMaterial": "21085669"
    }
