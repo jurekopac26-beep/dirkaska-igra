@@ -49,6 +49,9 @@ try {
       for (const [u, w] of [[0, 0], [L / 2, Wd / 2], [L / 2, -Wd / 2], [-L / 2, Wd / 2], [-L / 2, -Wd / 2]]) { const px = x + c * u - s * w, pz = z + s * u + c * w, n = A.vrNear(px, pz);
         if (n.i >= 0 && n.dd < 0.85) { bOn++; if (bBad.length < 4) bBad.push([+px.toFixed(1), +pz.toFixed(1), +n.dd.toFixed(2)]); break; } }
       if (Math.min(...[[L / 2, Wd / 2], [L / 2, -Wd / 2], [-L / 2, Wd / 2], [-L / 2, -Wd / 2], [0, 0]].map(([u, w]) => A.vrDist(x + c * u - s * w, z + s * u + c * w))) > 75) bFar++; }
+    // the big buildings by the bends (left out before 24. 12. 2026: a corner over the barrier), and on a slope the big ones' storeys from the low side
+    const bGone = [[-2758, -473], [-3041, -493], [-1025, 92], [-2069, 1230]].filter(([x, z]) => !W.bldBoxes.some((b) => Math.hypot(b[0] - x, b[1] - z) < 25 && b[2] * b[3] > 200));
+    let bSteep = 0, bPlinth = 0; for (const [y0, y1, yb, big] of W.bldY) if (big && y1 - y0 > 1.2) { bSteep++; if (yb - y0 > 0.5) bPlinth++; }
     // the terrain's tiles: none farther than ~410 m from the road (the corridor narrowed: 190 m full, 340 m coarse, the tiles' centres)
     let tiles = 0, tileFar = 0; for (const m of W.ground.children) { const b = m.geometry.boundingSphere; tiles++; if (A.vrDist(b.center.x, b.center.z) > 345) tileFar++; }
     // the level crossing near Kowakidani, the torii at Hatajuku, Lake Shōjin's water by the road
@@ -79,12 +82,19 @@ try {
     // the railway beside the road at Sokokura and from 26.29 km past the start line: the ground over a track (not at the level crossing)
     let over = -9; for (const q of W.railLines) for (const o of q) { const m = o.i * Tr.ds - Tr.startS; if (o.g !== 0 || o.dd > 20 || !((m > 7480 && m < 7760) || m > 26290 || m < 60) || Math.hypot(o.x - cr[0], o.z - cr[1]) < 24) continue;
       over = Math.max(over, A.vrGround(o.x, o.z) - o.y); }
-    return { S, over, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, tiles, tileFar, dK, dH, water, bridge,
+    // the bank under the railway high over the road: up-down swings of the ground along the line 8 m past the barrier, over 30 m (saw-teeth of 29-59 m before 24. 12. 2026)
+    let teeth = 0, teethAt = 0; for (const [m0, m1, sd] of [[450, 540, 1], [4900, 5060, -1], [5550, 5650, -1]]) for (let m = m0; m <= m1; m += 10) { let tv = 0, h0 = null, h1 = null;
+      for (let k = 0; k <= 15; k++) { const i = Tr.idx(Tr.startS + m + k * 2), o = sd * ((sd > 0 ? Tr.br[i] : Tr.bl[i]) + 8), h = A.vrGround(Tr.px[i] + Tr.nx[i] * o, Tr.pz[i] + Tr.nz[i] * o) - Tr.hy[i]; if (h1 == null) h0 = h; else tv += Math.abs(h - h1); h1 = h; }
+      const sw = tv - Math.abs(h1 - h0); if (sw > teeth) { teeth = sw; teethAt = m; } }
+    return { S, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
   T.check('the old spa towns: 1200+ of OpenStreetMap\'s buildings within 60 m, none on the road (every box past the barrier line), none beyond 75 m (its nearest corner)', r.nBld > 1200 && r.bOn === 0 && r.bFar === 0,
     `${r.nBld} buildings, ${r.bOn} on the road ${JSON.stringify(r.bBad)}, ${r.bFar} far`);
+  T.check('the big hotels and stations by the bends stand too (1450+ buildings with them), and on a slope a big building\'s storeys start at its low side, not on a bare plinth', r.nBld > 1450 && r.bGone.length === 0 && r.bSteep > 100 && r.bPlinth === 0,
+    `${r.nBld} buildings, missing ${JSON.stringify(r.bGone)}; ${r.bSteep} big ones on a slope, ${r.bPlinth} on a plinth over 0.5 m`);
+  T.check('the bank under the railway high over the road rises evenly (no row of teeth: up-down swings under 16 m in 30 m along it)', r.teeth < 16, `${r.teeth.toFixed(1)} m at ${r.teethAt} m`);
   T.check('the forest, thinned for the phone: the canopy model\'s trees (12 000-20 000 of its 34 000) and more where the woods are (3 500-8 000), the cedars fewer than the others, sasa on the verges; every plant within 64 m of the road (the rule of 60 m), past the barrier line, no tree on the railway; every one planted drawn but those the road\'s thinning leaves out (W.thinned)',
     S.trees > 12000 && S.trees < 20000 && S.fill > 3500 && S.fill < 8000 && S.cedars < 0.4 * (S.trees + S.fill) && S.sasa > 2500 && r.plants + r.cut + r.thin >= S.trees + S.fill + S.sasa && r.cut < 0.15 * (r.plants + r.cut) && r.far === 0 && r.onRoad === 0 && r.onRail === 0,
     `${S.trees} + ${S.fill} trees (${S.cedars} cedars), ${S.sasa} sasa, ${r.plants} drawn (${r.cut} taken out for the glades, ${r.thin} left out by the road's thinning, W.thinned); ${r.far} beyond 64 m ${JSON.stringify(r.badF)}, ${r.onRoad} on the road ${JSON.stringify(r.badR)}, ${r.onRail} on the railway ${JSON.stringify(r.badB)}`);
