@@ -381,43 +381,49 @@
     });
   }
 
-  // The gravel beds of the run-offs (js/world-kagerod-obcestje.js, runoff-gravel) lie at the road's height. The builder's verges, built after
-  // them, also carry the grass shoulders of the service roads (js/world-cesta.js), and the shoulder of the one that climbs from 1808 m to the
-  // upper part of the lap stands up to 0.45 m above the bed at 1812–1818 m: a patch of grass in the middle of the gravel. A bed's point goes
-  // 5 cm above the verge where that stands 2 cm to 1 m higher, nowhere else (the verges: the meshes of the ground's material outside the
-  // terrain's group; their triangles go into a grid of 4 m cells once). The look only: the model of the track knows nothing of it.
+  // The gravel beds of the run-offs (js/world-kagerod-obcestje.js: runoffs) lie level at the road's height, where the car drives. The builder lays
+  // its verge over them, from the road's edge to a row 0.4 m inside the barrier, and lifts that row onto the ground where the ground stands
+  // higher (js/world-rbring.js: lift). At 1812–1820 m of the lap on the right the ground climbs to the upper leg of the lap right at the barrier, so the
+  // verge sloped up across the whole bed there, up to 0.86 m above it: a tongue of grass over the gravel. The verge's points that stand above
+  // a bed inside its outline go down under it (8 cm, as the rows beside them lie), but not under the ground (6 cm over it, as the builder has
+  // it): in the last metre or two before the barrier the ground itself rises, and stays a grass bank at the foot of the tyre wall. The beds
+  // are not touched: the car drives at their height.
+  const KG_BED = [1811, 1821];   // (metres of the lap from the start line, the right side)
   function kgBeds(out) {
-    const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, beds = [], C = 4, G = new Map(), cell = v => Math.floor(v / C);
-    out.root.traverse(m => { if (m.isMesh && m.name === 'runoff-gravel') beds.push(m); });
-    if (!gm || !beds.length) return;
+    const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, gH = out.groundH, C = 4, G = new Map(), cell = v => Math.floor(v / C);
+    if (!gm || !gH) return;
     out.root.traverse(m => {
-      if (!m.isMesh || m.material !== gm || m.parent === out.ground || !m.geometry.index) return;
-      const P = m.geometry.attributes.position.array, I = m.geometry.index.array;
-      for (let t = 0; t < I.length; t += 3) {
-        const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, q = [P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]];
+      if (!m.isMesh || m.name !== 'runoff-gravel') return;
+      const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, nt = (I ? I.length : P.length / 3) / 3;
+      for (let t = 0; t < nt; t++) {
+        const a = (I ? I[t * 3] : t * 3) * 3, b = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, c = (I ? I[t * 3 + 2] : t * 3 + 2) * 3, q = [P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]];
         for (let cx = cell(Math.min(q[0], q[3], q[6])); cx <= cell(Math.max(q[0], q[3], q[6])); cx++) for (let cz = cell(Math.min(q[2], q[5], q[8])); cz <= cell(Math.max(q[2], q[5], q[8])); cz++) {
           const k = cx * 8192 + cz; let l = G.get(k); if (!l) G.set(k, l = []); l.push(q);
         }
       }
     });
-    // (the bed's points stand 2 m apart along the road and up to 6 m across it: each also looks 1.2 and 2.4 m to its four sides, so that a
-    // narrow end of a shoulder between two points does not stay above the bed)
-    const AROUND = [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [2.4, 0], [-2.4, 0], [0, 2.4], [0, -2.4]]; let n = 0;
-    for (const m of beds) {
+    // (only there, KG_BED: the grass shoulder of the service road that leaves the track through the bed at 1800 m stays as it is)
+    const T = API.T, N = T.px.length, i0 = T.idx(API.wrapS(T.startS + KG_BED[0])), i1 = T.idx(API.wrapS(T.startS + KG_BED[1]));
+    const near = (x, z) => { for (let i = i0; i !== (i1 + 1) % N; i = (i + 1) % N) { const dx = x - T.px[i], dz = z - T.pz[i], q = dx * T.nx[i] + dz * T.nz[i];
+      if (q > 0 && q < T.br[i] && dx * dx + dz * dz - q * q < T.ds * T.ds) return true; } return false; };
+    let n = 0; if (!G.size) return;
+    out.root.traverse(m => {
+      if (!m.isMesh || m.material !== gm || m.parent === out.ground) return;
       const pa = m.geometry.attributes.position, P = pa.array; let ch = false;
       for (let v = 0; v < P.length; v += 3) {
-        const x0 = P[v], y = P[v + 1], z0 = P[v + 2]; let top = y;
-        for (const [ox, oz] of AROUND) { const x = x0 + ox, z = z0 + oz, l = G.get(cell(x) * 8192 + cell(z)); if (l) for (const q of l) {
+        const x = P[v], z = P[v + 2], l = G.get(cell(x) * 8192 + cell(z)); if (!l) continue;
+        let bed = -1e9;   // (the bed's height at the point; -1e9: the point is not inside a bed's outline)
+        for (const q of l) {
           const d = (q[5] - q[8]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[2] - q[8]); if (Math.abs(d) < 1e-9) continue;
           const u = ((q[5] - q[8]) * (x - q[6]) + (q[6] - q[3]) * (z - q[8])) / d, w = ((q[8] - q[2]) * (x - q[6]) + (q[0] - q[6]) * (z - q[8])) / d, r = 1 - u - w;
-          if (u < 0 || w < 0 || r < 0) continue;
-          const h = u * q[1] + w * q[4] + r * q[7]; if (h > y + 0.02 && h < y + 1 && h + 0.05 > top) top = h + 0.05;
-        } }
-        if (top > y) { P[v + 1] = top; ch = true; n++; }
+          if (u >= 0 && w >= 0 && r >= 0) bed = Math.max(bed, u * q[1] + w * q[4] + r * q[7]);
+        }
+        if (bed < -1e8 || P[v + 1] <= bed - 0.04 || !near(x, z)) continue;
+        const y = Math.max(bed - 0.08, gH(x, z) + 0.06); if (y < P[v + 1] - 0.005) { P[v + 1] = y; ch = true; n++; }
       }
       if (ch) { pa.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); }
-    }
-    if (out.stats) out.stats.kgBeds = n;   // (for the tests: how many points of the beds were raised)
+    });
+    if (out.stats) out.stats.kgBeds = n;   // (for the tests: how many points of the verges went down)
   }
 
   World.keep('NR', 'kagerod');   // (its grids kept between its builds; World.build frees the others')
