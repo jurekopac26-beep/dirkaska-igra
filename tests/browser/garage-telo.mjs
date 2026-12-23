@@ -545,13 +545,15 @@ try {
         for (let i = 0; i < 16; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); }
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
         return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) } }; }, m);
-      // (»Skrij neprikazljive« 17. 12.: the Merjasec draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
-      // »… tega dela nima«; a mount added (as #1077 will), the menus there by themselves, the checks below as before)
+      // (»Skrij neprikazljive« 17. 12.: a car that draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
+      // »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
+      // back as they were, the menus there by themselves)
+      const own = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
       const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
       const nw = await hit({ key: 'car:wheel' });
       T.check('Merjasec without the door\'s and the tyres\' mounts: their tap no menu, »tega dela nima«',
-        !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ nd: nd.menu, nw: nw.menu, ndT }));
-      const mt0 = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, k = Object.keys(mt); mt.vrata = {}; mt.gume = {}; return k; });
+        own && !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ own, nd: nd.menu, nw: nw.menu, ndT }));
+      await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
       T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
         dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k === 0 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
@@ -580,8 +582,7 @@ try {
       const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
       T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark, the camera where it was (#1766)',
         wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.k === 0 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
-      await page.evaluate(() => __garage.closeMenu()); await run();
-      await page.evaluate(k => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts; for (const e of Object.keys(mt)) if (!k.includes(e)) delete mt[e]; }, mt0); }
+      await page.evaluate(() => __garage.closeMenu()); await run(); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
     // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
     // the skirts along the sill from the side (on a car with no sill its rear corner lips), the diffuser under the rear bumper from behind;
@@ -764,20 +765,23 @@ try {
       R.swapping && R.cars.every(n => n === 1) && R.gone.every(n => n === 0) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
   }
 
-  // 8a2. (#1766, 17. 12.: »Skrij neprikazljive«) a kit car is offered only the parts it draws (its mounts ∩ DELI.has): the OSA no tyres'
-  // and no exhaust's menu (a tap on the shelf: a word, no menu), its rims' menu; the KOLIBRI (every mount) all 28; a car without a kit
-  // (RALLY) all; the service on every car
+  // 8a2. (#1766, 17. 12.: »Skrij neprikazljive«) a kit car is offered only the parts it draws (its mounts ∩ DELI.has): the OSA (all 38
+  // mounts since 22. 12.) every menu; its tyres' and exhaust's mounts taken off for the check, neither of the two (a tap on the shelf: a
+  // word, no menu), its rims' menu; the KOLIBRI (every mount) all; a car without a kit (RALLY) all; the service on every car
   if (DEL === 3) {
     const R = await page.evaluate(async () => {
       const g = __garage, car0 = g.S.car, EL = Object.keys(GarageShop.EL), out = {};
       for (const id of ['osa', 'kolibri', 'rally']) out[id] = EL.filter(el => !g.shows(el, id));
       g.pickCar('osa'); await new Promise(r => setTimeout(r, 0)); g.closeMenu();
+      const mt = Core.MODELS.find(m => m.id === 'osa').def.mounts, { gume, auspuh } = mt; delete mt.gume; delete mt.auspuh;
+      out.brez = EL.filter(el => !g.shows(el, 'osa'));
       g.openMenu({ el: 'gume', key: null, car: true }); out.gume = !!g.menu; g.closeMenu();
       g.openMenu({ el: 'platisca', key: null, car: true }); out.platisca = !!g.menu; g.closeMenu();
+      mt.gume = gume; mt.auspuh = auspuh; g.openMenu({ el: 'gume', key: null, car: true }); out.gumeNazaj = !!g.menu; g.closeMenu();
       out.servis = ['osa', 'kolibri', 'rally'].every(id => g.shows('servis', id));
       g.pickCar(car0); await new Promise(r => setTimeout(r, 0)); return out; });
-    T.check('»Skrij neprikazljive«: the OSA without the tyres\' and the exhaust\'s menus, its rims\' there; the KOLIBRI and the RALLY every menu; the service everywhere',
-      R.osa.includes('gume') && R.osa.includes('auspuh') && !R.osa.includes('platisca') && !R.osa.includes('krilo') && !R.osa.includes('zarometi') && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
+    T.check('»Skrij neprikazljive«: the OSA, the KOLIBRI and the RALLY every menu; the OSA without its tyres\' and exhaust\'s mounts: those two menus gone, no other, its rims\' there; the service everywhere',
+      !R.osa.length && R.brez.slice().sort().join() === 'auspuh,gume' && R.gumeNazaj && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
   }
 
   // 8b. the wide vehicles' way out and in (the monster truck, the lorries; the PICO and the RALLY as before): each car swapped in, the

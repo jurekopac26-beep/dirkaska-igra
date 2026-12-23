@@ -217,9 +217,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.cyl([0.86, 0.262, -0.3], [0.86, 0.262, 0.3], 0.018, AL2, { n: 4, capA: null, capB: null });   // the steering rack behind the cross-member, its boots and track rods
               thin([1.52, 0.27, -0.46], [1.52, 0.27, 0.46], 0.011, STL);   // the anti-roll bar across, its ends back to the arms
               for (const sd of [-1, 1]) {
-                thin([0.86, 0.262, sd * 0.3], [1.0, 0.29, sd * HZ], 0.008, STL);
+                thin([0.88, 0.262, sd * 0.3], [1.02, 0.29, sd * HZ], 0.008, STL);
                 thin([1.52, 0.27, sd * 0.46], [0.984, 0.262, sd * 0.5], 0.011, STL);
-                thin([0.72, 0.27, sd * 0.4], [1.008, 0.262, sd * 0.58], 0.015, STL);   // the arms' rear legs
+                thin([0.72, 0.27, sd * 0.38], [1.008, 0.262, sd * 0.56], 0.015, STL);   // the arms' rear legs
                 K.cyl([-1.46, 0.238, sd * 0.56], [-1.46, RY, sd * 0.56], 0.05, [0.62, 0.14, 0.11], { n: 5, capA: null, capB: null });   // the rear springs on the arms, the dampers leaning back from the beam's ends to the floor
                 K.bar([-1.62, 0.235, sd * 0.53], [-1.86, 0.293, sd * 0.5], 0.02, [0.75, 0.6, 0.12], { n: 3 });
                 for (const x of [-0.95, 0.4]) pan(x - 0.04, 0.279, x + 0.04, 0.279, sd * 0.69, sd * 0.79, STL);   // the jacking points under the sills

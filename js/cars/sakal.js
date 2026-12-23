@@ -100,12 +100,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [2.24, 0.84, 0.19, 0.56, 0.66, 0.6, 0.02, 'b', 0.07]],         // the nose's face: the mouth
         eye: { x: -0.42, y: 1.04 },
       },
-      // (face: the deep style's own five spokes and cap, and on a front wheel (the narrower one) its hub inboard: it turns with the wheel, so
-      // it closes the gap to the lower arm, which has to stop short of the wheel at full lock)
+      // (face: the deep style's own five spokes and cap; hub: on a front wheel (the narrower one) its hub inboard, with a garage's rims too:
+      // it turns with the wheel, so it closes the gap to the lower arm, which has to stop short of the wheel at full lock)
       wheels: { style: 'deep', w: 0.27, wR: 0.29, rim: [0.62, 0.48, 0.26], gap: 0.03, face: (h) => {
-        const { rr, zd, zo } = h, RIM = [0.62, 0.48, 0.26], T = Math.PI / 3, H = [0.3, 0.3, 0.32], q = (i, r, z) => [Math.cos(i * T) * r, Math.sin(i * T) * r, z];
+        const { rr, zd } = h, RIM = [0.62, 0.48, 0.26];
         for (let k = 0; k < 5; k++) h.spokeQ(k / 5 * Math.PI * 2, rr * 0.1, rr * 0.18, h.r1, RIM, h.z0, h.top - 0.03);
         h.capF(rr * 0.2, 6, RIM.map(v => Math.min(1, v * 1.15)), zd + 0.008, 0.012);
+      }, hub: (h) => {
+        const { zo } = h, T = Math.PI / 3, H = [0.3, 0.3, 0.32], q = (i, r, z) => [Math.cos(i * T) * r, Math.sin(i * T) * r, z];
         if (h.full && zo < 0.14) for (let i = 0; i < 6; i++) { const a = -zo, b = -0.226;
           h.g.quadO(q(i, 0.085, a), q(i, 0.05, b), q(i + 1, 0.05, b), q(i + 1, 0.085, a), H, [0, 0, (a + b) / 2]); h.g.triO([0, 0, b], q(i, 0.05, b), q(i + 1, 0.05, b), H, [0, 0, 5]); } } },
       build(K) {
