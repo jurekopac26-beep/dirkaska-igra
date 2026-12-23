@@ -1,7 +1,10 @@
 # Kågeröd, Švedska: the game's track file from the track data (tools/kagerod/kagerod.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/kagerod/build.py   -> js/tracks/kagerod.js (centre line, heights, names, pits, stands, terrain, land cover, scenery data)
+#   python3 -I tools/kagerod/build.py --lc   -> only the land cover's line (lc) in it, the rest of the file as it is (look.sunW and stranske
+#                                               were added to the file by hand and are not in the text below: the whole build drops them)
+#   python3 -I tools/kagerod/build.py --dem  -> only the terrain's line (dem) in it, from the laser scan's heights (lidar.png: visine.py)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (A2), the track: docs/proge/kagerod.md.
-import base64, json, math, os, struct
+import base64, json, math, os, struct, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -81,6 +84,20 @@ def sample(g, a, X, Z, heights):
     v = ndimage.map_coordinates(a.astype(np.float32), [gz, gx], order=1 if heights else 0, mode='nearest')
     return v / 10.0 - 100.0 if heights else v
 
+# the national laser scan's ground (tools/kagerod/visine.py: Lantmäteriet, CC0), as the JSON's grids: 0.1 m above -100 m, x0/z0 the first cell's corner
+LIDAR = dict(file='lidar.png', x0=-882, z0=-852, nx=312, nz=276, cell=6)
+
+def terrain(x0, z0, x1, z1):   # the ground round the circuit, 12 m cells, 0.25 m steps above the start line from -20 m
+    # The road keeps the game's own heights (J h, from the 30 m model: up to 2.8 m off the scan), so near it the land is moved by the
+    # difference there (weights by the distance to the 4th power), fading out 40 .. 160 m from it: the banks and the ditches by the road are as high over it as they are
+    a = np.asarray(Image.open(os.path.join(HERE, LIDAR['file']))); c = 12
+    nx = int(math.ceil((x1 - x0) / c)) + 1; nz = int(math.ceil((z1 - z0) / c)) + 1
+    X, Z = np.meshgrid(x0 + np.arange(nx) * c, z0 + np.arange(nz) * c); h = sample(LIDAR, a, X, Z, True)
+    off = ndimage.gaussian_filter1d(H - sample(LIDAR, a, P[:, 0], P[:, 1], True), 2, mode='wrap')
+    d = np.hypot(X[..., None] - P[:, 0], Z[..., None] - P[:, 1]); w = 1 / (d + 4) ** 4; f = np.clip((160 - d.min(-1)) / 120, 0, 1); f = f * f * (3 - 2 * f)
+    lo, step = -20.0, 0.25; dem = np.clip(np.round((h + f * (w * off).sum(-1) / w.sum(-1) - H0 - lo) / step), 0, 255)
+    return dict(x0=x0, z0=z0, nx=nx, nz=nz, cell=c, lo=lo, step=step, base=0, noise=0.05, b64=b64bytes(dem))
+
 def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.nrPrep reads them
     flatc = c.ravel(); out = []; k = 0; n = len(flatc)
     while k < n:
@@ -96,23 +113,29 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
+def open_land(g1, a1, a2, a3):   # the source grids' cells (10 m) where OSM's forest is open land in fact: the WorldCover class (30 grass, 40 crops) there, else 0
+    # OSM's forest relations round the circuit reach over open land: at one of them an unclosed outer ring is closed with a straight line over
+    # the fields in the south (rel_rings in tools/proga-podatki.py; nearest the road at ~1640 m, 195 m off), the others cover grass without a
+    # tree (north-west ~400 m, north ~1206 m). Open: WorldCover says grass or crops and the canopy is 2 m at most, in one patch of 1 ha or
+    # more; a smaller gap stays the wood's
+    m = (a2 == 9) & ((a1 == 30) | (a1 == 40)) & (a3 <= 2)
+    lab, n = ndimage.label(m, np.ones((3, 3))); area = ndimage.sum(m, lab, np.arange(n + 1)) * g1['cell'] ** 2
+    return np.where(m & (area[lab] >= 10000), a1, 0)
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
     nx = int(math.ceil((P[:, 0].max() + M - x0) / c)) + 1; nz = int(math.ceil((P[:, 1].max() + M - z0) / c)) + 1
-    # terrain: Copernicus DEM less the canopy and the buildings (20 m) on 16 m cells, 0.25 m steps above the start line from -20 m (the
-    # valley of the Vege å 17 m below the start line, the hills to the north-east 29 m above it)
-    gd, ad = grid('dem'); X, Z = np.meshgrid(x0 + np.arange(nx) * c, z0 + np.arange(nz) * c); hv = sample(gd, ad, X, Z, True) - H0
-    lo, step = -20.0, 0.25; dem = np.clip(np.round((hv - lo) / step), 0, 255)
-    D = dict(x0=x0, z0=z0, nx=nx, nz=nz, cell=c, lo=lo, step=step, base=0, noise=0.12, b64=b64bytes(dem))
+    D = terrain(x0, z0, x0 + (nx - 1) * c, z0 + (nz - 1) * c)
     # land cover, 16 m cells: 0 open (meadows, grass, the river's banks), 1 forest (beech, spruce), 2 fields (crops), 3 built-up (the paddock,
-    # the car parks); OSM's land use first, ESA WorldCover and the canopy height for the rest
-    g1, a1 = grid('lc'); g2, a2 = grid('lu'); g3, a3 = grid('chm')
+    # the car parks); OSM's land use first, ESA WorldCover and the canopy height for the rest and
+    # where OSM's forest is open land (open_land)
+    g1, a1 = grid('lc'); g2, a2 = grid('lu'); g3, a3 = grid('chm'); ao = open_land(g1, a1, a2, a3)   # (the three grids: the same cells)
     lnx = nx - 1; lnz = nz - 1; votes = np.zeros((4, lnz, lnx), np.float32)
     for fz in (-0.25, 0.25):
         for fx in (-0.25, 0.25):
             X, Z = np.meshgrid(x0 + (np.arange(lnx) + 0.5 + fx) * c, z0 + (np.arange(lnz) + 0.5 + fz) * c)
-            wc = sample(g1, a1, X, Z, False); lu = sample(g2, a2, X, Z, False); ch = sample(g3, a3, X, Z, False)
+            wc = sample(g1, a1, X, Z, False); lu = sample(g2, a2, X, Z, False); ch = sample(g3, a3, X, Z, False); op = sample(g1, ao, X, Z, False)
             cls = np.zeros(wc.shape, np.int8)
             cls[(wc == 10) | (wc == 20) | (ch > 5)] = 1
             cls[(wc == 40) & (ch <= 5)] = 2
@@ -121,6 +144,7 @@ def scenery():
             cls[(lu == 3) & (ch <= 5)] = 2
             cls[((lu == 4) | (lu == 10) | (lu == 13)) & (ch <= 5)] = 0
             cls[((lu == 1) | (lu == 2) | (lu == 14)) & (ch <= 6)] = 3
+            cls[op == 30] = 0; cls[op == 40] = 2
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
@@ -238,5 +262,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
           len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7, '; trees', len(SK['tree']) // 12)
     for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
 
+def update(name):   # one line of the terrain (dem, lc) in the track file, and nothing else
+    path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); src = open(path, newline='').read().split('\n')
+    at_ = [i for i, l in enumerate(src) if l.startswith('    %s: {' % name)]
+    if len(at_) != 1: sys.exit('%s: %d lines in %s' % (name, len(at_), path))
+    G = scenery()[('dem', 'lc').index(name)]; src[at_[0]] = '    %s: %s,' % (name, json.dumps(G, separators=(',', ':')))
+    open(path, 'w', newline='').write('\n'.join(src)); print('wrote', name, 'in', path, ':', G['nx'], 'x', G['nz'], len(src[at_[0]]), 'chars')
+
 if __name__ == '__main__':
-    build_track()
+    only = [k for k in ('dem', 'lc') if '--' + k in sys.argv[1:]]
+    for k in only: update(k)
+    if not only: build_track()

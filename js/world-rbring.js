@@ -689,14 +689,27 @@
       if (side < 0) { p = p.reverse(); uv = uv.slice().reverse(); c = c.slice().reverse(); }
       return gt.row(p, c, uv);
     };
+    // def.railGap [[side, from, to] (m from the start line)]: no steel rail drawn between the two samples, each end sloping down into the ground
+    // over 3 m; the barrier line, kindAt and the fences stay. Without it nothing changes (Kågeröd, where the ground hides the rail)
+    const railGap = (def.railGap || []).map(([sd, a, b]) => [sd, T.idx(sAt(a)), T.idx(sAt(b))]);
+    const railCap = (gr, a, side, to) => {   // the end at sample a, its slope towards `to` (1 on, -1 back): five rows from the full height to under the ground
+      const L = 3 / ds, n = 4; let pr = -1;
+      for (let q = 0; q <= n; q++) {
+        const t = to > 0 ? q / n : 1 - q / n, r0 = gr.P.length, r = railRow(gr, a + to * t * L, side, 0);   // (t 0 at the rail, 1 at the ground)
+        for (let k = r0; k < gr.P.length; k += 3) gr.P[k + 1] = lerp(gr.P[k + 1], nrGround(gr.P[k], gr.P[k + 2]) - 0.05, t);
+        if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+      }
+    };
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(), gt = new RB(true);
+      for (const [sd, a, b] of railGap) { if (a >= c0 && a < c0 + CH) railCap(gr, a, sd, 1); if (b >= c0 && b < c0 + CH) railCap(gr, b, sd, -1); }
       for (const side of [-1, 1]) for (const run of tek(side2(side), 1, c0, Math.min(c0 + CH, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -2, acc = 0; const nR = run.length;
         for (let q = 0; q < nR; q++) {
           const ii = run[q]; acc = q ? acc + (ii - run[q - 1]) * ds : ii * ds;
           const i = ((Math.round(ii) % N) + N) % N, fi = ((ii % N) + N) % N, k = kindAt(i, side), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
           const ib = (i - 1 + N) % N;   // (the bale that ends at sample i)
+          if (k === 0 && railGap.some(([sd, a, b]) => sd === side && fi > a && fi < b)) { prev = -1; pk = -1; continue; }
           if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); prev = -1; }   // the old kind runs up to here
           if (k < 0) { pk = k; continue; }
           const r = k === 2 ? tyreRow(gt, fi, side, acc / 3) : railRow(gr, fi, side, k);

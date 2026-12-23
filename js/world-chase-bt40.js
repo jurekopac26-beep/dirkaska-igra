@@ -72,32 +72,30 @@
 
   /* ---- Kågeröd: docs/proge/kagerod.md: beech woods with blocks of spruce and birch, »travniki z zlaticami in krebuljico«, fields of
      beet, wheat, barley and ploughed land; mown grass outside the bends, the fences >3 m off the road. So at the fences' foot the uncut
-     grass in tufts with a buttercup's yellow now and then; under the woods the beech's brown leaf litter with low green undergrowth; on
-     the meadows taller tussocks in loose groups, and ~30-60 m out tussock groups with the fields' brown soil bare between them. Never on
+     grass in tufts with a buttercup's yellow now and then; in the woods low green undergrowth (the beech's leaf litter: js/world-chase-bt65.js); on
+     the meadows taller tussocks in loose groups, and ~30-60 m out tussock groups (no bare soil between them: no source has it on these meadows). Never on
      the pits' side along the pits ---- */
   if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK) {
     const LOOK = World.ext.goreRob.LOOK;
     const cov = (c, grass, wood, shrub, built, bare) => c === 0 ? grass : c === 1 ? wood : c === 2 ? shrub : c === 3 ? built : c === 4 ? bare : 0;
-    LOOK.kagerod = { seed: 40201, st: ['trava', 'grmi', 'listje', 'prst'],
+    LOOK.kagerod = { seed: 40201, st: ['trava', 'grmi'],
       edge: { ok: (c, sl) => sl >= 0.9 ? 0 : cov(c, 0.85, 0.6, 0.8, 0, 0.3), n: [3, 4],
         put: (S, x, y, z, h, R) => { const yel = R() < 0.12;
           tuft(S.g(x, z), x, y, z, 0.28 + h * 0.22, 0.3 + h * 0.28, vary(yel ? S.c.butter : mix3(S.c.grass, S.c.seed, R() * 0.4), R, 0.03), R, 5); S.st.trava++; } },
-      mid: { ok: (c, sl, x, z, w) => sl > 1.0 ? 0 : c === 1 || w > 0.3 ? 0.7 : cov(c, 0.55, 0, 0.75, 0, 0.3), n: [2, 3], litter: 0.45, lit: 'leaf', lr: [1.0, 2.2], ln: 'listje', wood: true, litW: true,
+      mid: { ok: (c, sl, x, z, w) => sl > 1.0 ? 0 : c === 1 || w > 0.3 ? 0.7 : cov(c, 0.55, 0, 0.75, 0, 0.3), n: [2, 3], wood: true,
         put: (S, x, y, z, h, R, w) => { if (w > 0.3 && R() < 0.5) { cushion(S.g(x, z), x, y, z, 0.45 + h * 0.4, 0.25 + h * 0.2, vary(S.c.under, R, 0.03), R); S.st.grmi++; }
           else { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.24, 0.36 + h * 0.3, vary(mix3(S.c.grass, S.c.lush, R()), R, 0.03), R, 5); S.st.trava++; } } },
-      far: { ok: (c, sl, x, z, w) => sl > 0.9 ? 0 : cov(c, 0.5, 0.3, 0.55, 0, 0.3) * (1 - w * 0.4), n: [2, 4], litter: 0.25, lit: 'soil', lr: [1.0, 2.0], ln: 'prst',
+      far: { ok: (c, sl, x, z, w) => sl > 0.9 ? 0 : cov(c, 0.5, 0.3, 0.55, 0, 0.3) * (1 - w * 0.4), n: [2, 4],
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.4 + h * 0.3, 0.42 + h * 0.36, vary(mix3(S.c.lush, S.c.seed, R() * 0.5), R, 0.03), R, 5); S.st.trava++; } },
       col: { grass: [0.36, 0.52, 0.22], lush: [0.3, 0.5, 0.2], seed: [0.56, 0.56, 0.32], butter: [0.82, 0.74, 0.24], under: [0.26, 0.42, 0.18], leaf: [0.46, 0.36, 0.25], soil: [0.46, 0.36, 0.26] } };
-    const F = { seed: 40251, k: 0.38, bare: 0.25, h: [0.38, 0.38], w: [0.45, 0.42], soil: [0.45, 0.35, 0.25],
+    const F = { seed: 40251, k: 0.38, h: [0.38, 0.38], w: [0.45, 0.42],
       col: (x, z, R) => { const P = API.NR, dry = P ? sstep(0.5, 0.76, P.n3(x * 0.8 + 140, z * 0.8 - 70)) : 0.3;
         if (((API.rbLook || {}).kagerod || {}).winter) return mix3([0.46, 0.38, 0.27], [0.56, 0.5, 0.4], Math.min(1, dry * 0.8 + R() * 0.2));   // (js/world-kagerod.js, winter: the tussocks dead, straw and grey-brown)
         return mix3([0.32, 0.5, 0.2], [0.58, 0.56, 0.32], Math.min(1, dry * 0.8 + R() * 0.2)); } };
     const far2 = (ctx, env, st) => {
       const { nrGround: gH, nrLC, nrSlope } = API, scen = ctx.scen; if (!scen || !gH) return;
-      st.dalj = 0; st.daljPrst = 0;
+      st.dalj = 0;
       walk(env, F.seed, 6, 30, 30, (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 2) && nrSlope(x, z) < 0.8 ? F.k : 0; }, (gx, gz, k, R, free) => {
-        if (R() < F.bare && !((API.rbLook || {}).kagerod || {}).winter && free(gx, gz, 4)) {   // (in winter the soil under the snow)
-          soil(scen, gH, gx, gz, 1.2 + R() * 1.6, vary(F.soil, R, 0.03), R, 0.05); st.daljPrst++; }
         for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
           const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = R();
           if (!free(x, z, 3) || env.excluded(x, z) || nrLC(x, z) > 2) continue;
