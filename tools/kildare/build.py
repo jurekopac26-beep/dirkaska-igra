@@ -190,8 +190,10 @@ def osm_extra(raw):
         if t.get('highway') == 'footway' and t.get('bridge') and t.get('bridge') != 'no':
             pts = [xz(n) for n in nodes if n in N]
             if pts and min(near(x, z) for x, z in pts) < 30: foot.append([round(v, 1) for p in pts for v in p])
+    # the area of bare stones west of the lap (OSM way 893740879, natural=shingle), taken from the OSM API on 23. 12. 2026: kept as it is
+    prod = json.load(open(os.path.join(HERE, 'extra.json'))).get('prod', [])
     json.dump({'about': 'Kildare, Irska: OSM extras for tools/kildare/build.py (© OpenStreetMap contributors, ODbL 1.0): power: [kV, [x, z, kind (1 a tower, 2 a pole), ...]], the power lines within 900 m; race: [surface (0 asphalt, 5 gravel), [x, z, ...]], the raceways of the circuit that the rallycross lap leaves out, within 150 m; foot: [[x, z, ...]], the footbridge over the lap; the frame of kildare.json (x east, z south, metres from its first route point)',
-               'power': power, 'race': race, 'foot': foot}, open(os.path.join(HERE, 'extra.json'), 'w'), separators=(',', ':'))
+               'power': power, 'race': race, 'foot': foot, 'prod': prod}, open(os.path.join(HERE, 'extra.json'), 'w'), separators=(',', ':'))
     print('extra.json:', len(power), 'power lines', [(p[0], len(p[1]) // 3) for p in power], ';', len(race), 'raceways', [(r[0], len(r[1]) // 2) for r in race], '; footbridge', foot)
 
 # the buildings farther out (--osm-bld RAW): kildare.json keeps those with a part within 60 m of the lap (tools/proga-podatki.py's DIST);
@@ -297,7 +299,7 @@ def scenery():
     for x, z, l, w, ang, _ in X.get('bld', []):   # (60-140 m out, osm_bld: no heights in OSM, by their size as the ones above)
         k = 5 if l * w > 300 else 0; bld += [x, z, l, w, round(math.degrees(ang)), 7.0 if k == 5 else 4.5 if l * w > 60 else 3.0, k]
     pw = [p for p in X['power'] if min(sd(p[1][k], p[1][k + 1])[2] for k in range(0, len(p[1]), 3)) < 700]   # (the power lines with a pylon within 700 m)
-    return D, LC, dict(bld=bld, power=pw, race=X['race'], foot=X['foot'], stand=stand)
+    return D, LC, dict(bld=bld, power=pw, race=X['race'], foot=X['foot'], prod=X['prod'], stand=stand)
 
 # ---- the horizon (def.far for Riverside's rsFar, js/world-riverside.js): the highest ground in rings round the circuit ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
@@ -368,7 +370,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // length, width, angle (deg), height, kind (0 a building of the paddock, 4 the pit garages, 5 a hall, 6 the tower by the line)]: OSM
   // outlines as boxes; not the grandstand), stand, the grandstand's ([x, z, length, width, angle (deg)]: its OSM outline as a box), power, the power lines ([kV, [x, z, kind (1 a lattice tower, 2 a pole), ...]]: OSM),
   // race, the circuit's other raceways ([surface (0 asphalt, 5 gravel), [x, z, ...]]: OSM; the layouts this lap leaves out), foot, the
-  // footbridge over the lap ([[x, z, ...]]: OSM).
+  // footbridge over the lap ([[x, z, ...]]: OSM), prod, the area of bare stones west of the lap ([[x, z, ...]]: its outline, OSM).
   // The names: plain descriptions only (no names of people, firms, sponsors, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:

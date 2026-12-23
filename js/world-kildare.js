@@ -6,7 +6,8 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl): the hedgerows' ash and sycamore (js/world.js's beech), Sitka spruce planted
    in blocks (js/world-harju.js's spruce); the road's gravel (def.surf: the builder draws it); the circuit's other raceways round the lap,
    the layouts this lap leaves out (def.sk.race: OpenStreetMap), out past the barriers: the pit lane behind the pit wall along the finish
-   straight, the old tarmac corners beside the gravel, the gravel crossing the south straight; the footbridge over the lap after the start
+   straight, the old tarmac corners beside the gravel, the gravel crossing the south straight; the area of
+   bare stones in the west (def.sk.prod); the footbridge over the lap after the start
    (def.sk.foot), the pit garages along the finish straight, the race-control tower by the line, the paddock's buildings and halls
    (def.sk.bld), the power lines on wooden poles and steel towers (def.sk.power: Sosnová's soPower, js/world-sosnova.js), the plain on the
    horizon (def.far: Riverside's rsFar); the Irish tricolour among the fans' flags (World.flagMesh's upright bands); no air show (LK.air false: a club
@@ -131,8 +132,8 @@
   // the circuit's other raceways (def.sk.race: [surface (0 asphalt, 5 gravel), [x, z, ...]]: OpenStreetMap; the layouts this lap leaves out,
   // the pit lane), within 200 m of the road: ribbons on the ground as wide as the lap's own road (def.halfWidth; OSM has no width or lanes on
   // any raceway, so their class gives it, as the lap's, the user's b of 23. 11.: KD_RACE_HW, which js/world-kildare-obcestje.js reads too; asphalt with white lines at
-  // its edges, or gravel), every 1.5 m near the road and 3 m farther out, five points across; only past the barriers (the points inside them
-  // moved out to the barrier's back, the parts with none outside left out: the junctions closed by the lap's barriers); the trees and the
+  // its edges, or gravel), every 1.5 m near the road and 3 m farther out, five points across; only past the barriers (cut
+  // off along straight lines half a metre behind them, kdCut: the junctions closed by the lap's barriers); the trees and the
   // crowds keep off them. In 512 m chunks (a few draws: the asphalt, the gravel)
   const KD_RACE_HW = () => API.T.def.halfWidth || 5.5;
   // the spans the ribbons are drawn in (#1433: fewer vertices, the same image): the sections next to each other joined into one span while
@@ -158,12 +159,79 @@
     return out;
   }
   API.kdRaceHW = KD_RACE_HW;
+  // (popis #1627, tretja faza) where the raceways end at the lap's barriers: straight lines KD_GAP behind them instead of the barrier's own
+  // waves. The two rings (each barrier KD_GAP farther out), straightened wherever a raceway reaches them: a run as one straight line, bent
+  // only where that line would come within 0.3 m of the barrier or leave more than 1.5 m to it. cut(poly): the parts of a convex piece ([x, z]
+  // corners) outside the barriers
+  const KD_GAP = 0.5;
+  // a convex piece split along the line through (ax, az) in the direction (dx, dz): its two sides (null: nothing there)
+  function kdSplit(q, ax, az, dx, dz) {
+    const D = q.map(p => (p[0] - ax) * dz - (p[1] - az) * dx), out = [];
+    for (const g of [1, -1]) {
+      if (!D.some(d => d * g > 1e-4)) { out.push(null); continue; }
+      const r = [];
+      for (let k = 0; k < q.length; k++) { const m = (k + 1) % q.length, a = D[k] * g, b = D[m] * g;
+        if (a >= -1e-4) r.push(q[k]);
+        if ((a > 1e-4 && b < -1e-4) || (a < -1e-4 && b > 1e-4)) { const f = a / (a - b); r.push([lerp(q[k][0], q[m][0], f), lerp(q[k][1], q[m][1], f)]); } }
+      out.push(r.length > 2 ? r : null);
+    }
+    return out;
+  }
+  function kdCut(R0) {
+    const T = API.T, N = T.N, rings = [];
+    const near = (x, z) => { for (const [sf, p] of R0) { const r = KD_RACE_HW(sf) + 1.5;
+      for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], dd = dx * dx + dz * dz || 1e-6, t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / dd));
+        if ((x - p[k] - dx * t) ** 2 + (z - p[k + 1] - dz * t) ** 2 < r * r) return true; } } return false; };
+    for (const [sd, B] of [[-1, T.bl], [1, T.br]]) {
+      const Q = [], on = []; for (let i = 0; i < N; i++) { const o = sd * (B[i] + KD_GAP); Q.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]); on.push(near(Q[i][0], Q[i][1])); }
+      const keep = on.map(v => !v), fit = (a, b) => {   // (a..b, b past N across the start line: the points between them on one line, or bent at the worst one)
+        if (b - a < 2) return; const A = Q[a % N], E = Q[b % N], L = Math.hypot(E[0] - A[0], E[1] - A[1]); let w = 0, wk = -1;
+        for (let k = a + 1; k < b; k++) { const p = Q[k % N], e = L < 0.1 ? 9 : ((p[0] - A[0]) * -(E[1] - A[1]) + (p[1] - A[1]) * (E[0] - A[0])) / L * sd, v = e > 0 ? e / 0.2 : -e;   // (e > 0: the line passes nearer the barrier than the point)
+          if (v > w) { w = v; wk = k; } }
+        if (w > 1) { keep[wk % N] = true; fit(a, wk); fit(wk, b); }
+      };
+      const s0 = keep.indexOf(true);
+      for (let q = 0; s0 >= 0 && q < N; q++) { const i = (s0 + q) % N; if (!on[i] || (q && on[(i + N - 1) % N])) continue;
+        let m = 0; while (m < N && on[(i + m) % N]) m++; keep[i] = keep[(i + m - 1) % N] = true; fit(i, i + m - 1); }
+      rings.push(Q.filter((p, i) => keep[i]));
+    }
+    const E = []; for (const R of rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; if (a[0] !== b[0] || a[1] !== b[1]) E.push([a[0], a[1], b[0] - a[0], b[1] - a[1]]); }
+    // the edges by 16 m cells: only those by a piece are looked at
+    const H = new Map(), hk = (a, b) => a * 4096 + b;
+    for (const e of E) for (let a = Math.floor(Math.min(e[0], e[0] + e[2]) / 16); a <= Math.floor(Math.max(e[0], e[0] + e[2]) / 16); a++) for (let b = Math.floor(Math.min(e[1], e[1] + e[3]) / 16); b <= Math.floor(Math.max(e[1], e[1] + e[3]) / 16); b++) {
+      const k = hk(a, b); if (!H.has(k)) H.set(k, []); H.get(k).push(e); }
+    const inside = (x, z) => { let c = false; for (const e of E) if ((e[1] > z) !== (e[1] + e[3] > z) && x < e[0] + e[2] * (z - e[1]) / e[3]) c = !c; return c; };   // (between the two rings)
+    const cut = (q) => {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+      const S = new Set(); for (let a = Math.floor(x0 / 16); a <= Math.floor(x1 / 16); a++) for (let b = Math.floor(z0 / 16); b <= Math.floor(z1 / 16); b++) for (const e of H.get(hk(a, b)) || []) S.add(e);
+      let P = [q], hit = false;
+      for (const e of S) { const nx = []; for (const p of P) {
+        // the edge's own stretch within the piece? (else its line leaves it whole)
+        let t0 = 0, t1 = 1; const g = p.reduce((s, c, k) => { const d = p[(k + 1) % p.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0) > 0 ? 1 : -1;
+        for (let k = 0; k < p.length && t0 < t1; k++) { const c = p[k], d = p[(k + 1) % p.length], ux = (d[0] - c[0]) * g, uz = (d[1] - c[1]) * g, f0 = ux * (e[1] - c[1]) - uz * (e[0] - c[0]), df = ux * e[3] - uz * e[2];
+          if (Math.abs(df) < 1e-9) { if (f0 <= 0) t1 = -1; } else if (df > 0) t0 = Math.max(t0, -f0 / df); else t1 = Math.min(t1, -f0 / df); }
+        if (t1 - t0 < 1e-6) { nx.push(p); continue; }
+        hit = true; for (const r of kdSplit(p, e[0], e[1], e[2], e[3])) if (r) nx.push(r); } P = nx; }
+      return { hit, parts: P.filter(p => { let x = 0, z = 0; for (const c of p) { x += c[0]; z += c[1]; } return !inside(x / p.length, z / p.length); }) };
+    };
+    return { cut, inside };
+  }
+  // the height the raceways lie on: the ground, or the builder's grass verge where that is drawn above it (to 3.2 m past the barrier: rbVerge;
+  // it covered their ends in a wavy edge), its rows between the two road samples round the point
+  function kdFloor(x, z) {
+    const T = API.T, g = nrGround(x, z) + 0.06, q = nrNear(x, z); if (q.i < 0 || q.dd > 3.4 || !API.rbVerge) return g;
+    const i = q.i, sd = q.lat > 0 ? 1 : -1, o = Math.abs(q.lat), f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = (i + (f < 0 ? -1 : 1) + T.N) % T.N;
+    const at = (k) => { const r = API.rbVerge(k, sd); if (o > r[4][0]) return null; let m = 1; while (m < 4 && o > r[m][0]) m++;
+      return T.hy[k] + lerp(r[m - 1][1], r[m][1], Math.max(0, Math.min(1, (o - r[m - 1][0]) / (r[m][0] - r[m - 1][0] || 1)))); };
+    const a = at(i), b = at(j); if (a === null && b === null) return g;
+    return Math.max(g, (a === null ? b : b === null ? a : lerp(a, b, Math.min(1, Math.abs(f)))) + 0.08);
+  }
   function kdRace({ root, tex, exclPush, CR }, st) {
     const R0 = (API.T.def.sk || {}).race || []; if (!R0.length) return;
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const gMat = new THREE.MeshLambertMaterial({ map: tex.makadam || tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const CA = new Chunks(512, true), CG = new Chunks(512, true), ASP = [0.95, 0.95, 0.97], GRV = [0.92, 0.88, 0.8], LINE = [2.6, 2.6, 2.6], NA = 5;
-    const inside = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 0.25; };
+    const { cut, inside } = kdCut(R0);
     const uv = (p, k) => [p[0] / k, -p[2] / k];
     // (popis #1627, 1) no edge line where it would lie on another raceway's asphalt (two layouts side by side or one leaving another are
     // one sheet of tarmac: the line ran across it): a line's point within another raceway's ribbon, 0.6 m in from its edge; not past
@@ -190,47 +258,75 @@
         if (rd < 200) {
           const row = [];
           for (let a = 0; a < NA; a++) { const o = -hw + 2 * hw * a / (NA - 1), x = cx + nx * o, z = cz + nz * o; row.push({ o, x, z, ok: !inside(x, z) }); }
-          for (let a = 0; a < NA; a++) { const p = row[a]; if (p.ok) continue;   // (a point inside the barriers next to one outside: moved out to the barrier's back)
-            const okL = a > 0 && row[a - 1].ok && !row[a - 1].moved, okR = a < NA - 1 && row[a + 1].ok && !row[a + 1].moved, nb = okL && okR ? null : okL ? row[a - 1] : okR ? row[a + 1] : null; if (!nb) continue;   // (not one alone between two outside)
-            let lo = p.o, hi = nb.o; for (let it = 0; it < 6; it++) { const m = (lo + hi) / 2; if (inside(cx + nx * m, cz + nz * m)) lo = m; else hi = m; }
-            p.x = cx + nx * hi; p.z = cz + nz * hi; p.o = hi; p.ok = true; p.moved = true; }
           for (const p of row) p.y = nrGround(p.x, p.z) + 0.06;
           const ln = gv ? null : [-1, 1].map(sd => { const o0 = sd * (hw - 0.45), o1 = sd * (hw - 0.3), x0 = cx + nx * o0, z0 = cz + nz * o0, x1 = cx + nx * o1, z1 = cz + nz * o1;
-            return inside(x0, z0) || inside(x1, z1) || onOther(x0, z0, ri) || onOther(x1, z1, ri) ? null : [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; });
+            if (onOther(x0, z0, ri) || onOther(x1, z1, ri)) return null;
+            const l = [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; l.inn = inside(x0, z0) || inside(x1, z1); return l; });
           if (base && row.some(p => p.ok)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
           return { row, ln, t, rd };
         }
         return { t, rd, none: true };
       };
-      const okSig = (S) => S.none ? '' : S.row.map(p => p.ok ? 1 : 0).join('');
-      // (popis #1627, 1) where the ribbon meets the lap's barrier (the points outside it change from one section to the next) the sections
-      // are halved down to 0.2 m: its end follows the barrier's back smoothly, not in teeth of a whole step
-      const fine = (A, B, d) => { if (d > 3 || B.t - A.t < 0.2 || okSig(A) === okSig(B)) return; const M = mk((A.t + B.t) / 2, false); fine(A, M, d + 1); secs.push(M.none ? null : M); fine(M, B, d + 1); };
-      for (let t = 0, prev = null; ;) {
-        const S = mk(t, true); if (prev && S.rd < 60) fine(prev, S, 0);
-        secs.push(S.none ? null : S); prev = S;
+      for (let t = 0; ;) {
+        const S = mk(t, true); secs.push(S.none ? null : S);
         if (t >= Lr) break;
         t = Math.min(Lr, t + (S.rd < 40 ? 1.5 : 3));
       }
       // (popis #2125) no stump of an edge line: a run shorter than 4 m with no line before it and none after it (the gap between two
       // other raceways' tarmac, a metre and a half of white on its own) is left out
       if (!gv) for (let m = 0; m < 2; m++) for (let a = 0; a < secs.length; a++) {
-        if (!(secs[a] && secs[a].ln[m])) continue; let b = a; while (b + 1 < secs.length && secs[b + 1] && secs[b + 1].ln[m]) b++;
+        const on = (S) => S && S.ln[m] && !S.ln[m].inn; if (!on(secs[a])) continue; let b = a; while (b + 1 < secs.length && on(secs[b + 1])) b++;
         if (a > 0 && secs[a - 1] && b + 1 < secs.length && secs[b + 1] && secs[b].t - secs[a].t < 4) for (let k = a; k <= b; k++) secs[k].ln[m] = null;
         a = b;
       }
-      for (const [ja, jb] of kdSpans(secs)) {
-        const A = secs[ja], B = secs[jb];
-        for (let a = 0; a + 1 < NA; a++) {
-          const p = [A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]]; if (!p.every(q => q.ok)) continue;
-          const v = p.map(q => [q.x, q.y, q.z]); C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [col, col, col, col], v.map(q => uv(q, UVK)));
-          st.race++;
-        }
-        if (A.ln) for (let m = 0; m < 2; m++) { const la = A.ln[m], lb = B.ln && B.ln[m]; if (!la || !lb) continue;
-          CA.get(la[0][0], la[0][2]).quadUp(la[0], lb[0], lb[1], la[1], [LINE, LINE, LINE, LINE], [uv(la[0], 8), uv(lb[0], 8), uv(lb[1], 8), uv(la[1], 8)]); }
+      // the quads the straight ends run through, cut along them, and those on the verge (in eighths, on its rows); the rest in spans, as they are
+      const part = (G, q, dy, c, k) => { for (const f of cut(q.map(v => [v[0], v[2]])).parts) { const v = f.map(e => [e[0], kdFloor(e[0], e[1]) + dy, e[1]]);
+        for (let e = 2; e < v.length; e++) { const w = [v[0], v[e - 1], v[e]]; if (Math.abs((w[1][0] - w[0][0]) * (w[2][2] - w[0][2]) - (w[1][2] - w[0][2]) * (w[2][0] - w[0][0])) < 0.002) continue;
+          G.get(q[0][0], q[0][2]).triUp(w[0], w[1], w[2], [c, c, c], w.map(u => uv(u, k))); } } };
+      const quads = (A, B) => { const q = []; for (let a = 0; a + 1 < NA; a++) q.push([A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]].map(e => [e.x, e.y, e.z])); return q; };
+      const lines = (A, B) => A.ln ? [0, 1].filter(m => A.ln[m] && B.ln[m]).map(m => [A.ln[m][0], B.ln[m][0], B.ln[m][1], A.ln[m][1]]) : [];
+      const mid = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], on = (q, u, v) => mid(mid(q[0], q[3], v), mid(q[1], q[2], v), u);
+      const sub = (q, nu, nv) => { const r = []; for (let u = 0; u < nu; u++) for (let v = 0; v < nv; v++) r.push([on(q, u / nu, v / nv), on(q, (u + 1) / nu, v / nv), on(q, (u + 1) / nu, (v + 1) / nv), on(q, u / nu, (v + 1) / nv)]); return r; };
+      const high = (q) => sub(q, 2, 4).some(e => { const x = (e[0][0] + e[2][0]) / 2, z = (e[0][2] + e[2][2]) / 2; return !inside(x, z) && kdFloor(x, z) > nrGround(x, z) + 0.065; });
+      const runs = [[]];
+      for (let s = 0; s < secs.length; s++) { const A = secs[s], B = secs[s + 1]; runs[runs.length - 1].push(A);
+        if (!A || !B || A.rd > 60) continue; const Q = quads(A, B), H = Q.map(high); if (!H.some(h => h) && !Q.some(q => cut(q.map(v => [v[0], v[2]])).hit)) continue;
+        Q.forEach((q, a) => { for (const e of H[a] ? sub(q, 2, 4) : [q]) part(C, e, 0, col, UVK); st.race++; });
+        for (const q of lines(A, B)) for (const e of H.some(h => h) ? sub(q, 2, 1) : [q]) part(CA, e, 0.03, LINE, 8);
+        runs.push([]); }
+      for (const run of runs) for (const [ja, jb] of kdSpans(run)) {
+        const A = run[ja], B = run[jb]; if (!A.row[0].ok) continue;
+        for (const v of quads(A, B)) { C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [col, col, col, col], v.map(q => uv(q, UVK))); st.race++; }
+        for (const v of lines(A, B)) CA.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [LINE, LINE, LINE, LINE], v.map(q => uv(q, 8)));
       }
     }
     CA.addTo(root, aMat, false, true); CG.addTo(root, gMat, false, true);
+  }
+
+  // (popis #1627, tretja faza) the area of bare stones behind the barriers in the west (def.sk.prod: its OpenStreetMap outline, tagged
+  // natural=shingle): a flat patch on the ground, in the gravel's colour (an estimate: the map gives no colour). Its triangles cut along the
+  // terrain's own cells, so it lies on the ground all over; under the service roads that cross it (js/world-kildare-obcestje.js); no trees on it
+  function kdShingle({ root, tex, exclPush, CR }, st) {
+    const PR = (API.T.def.sk || {}).prod || [], G = API.NR.G, K = 8, g = new GB(true), COL = [0.92, 0.88, 0.8];
+    for (const o of PR) {
+      const V = []; for (let k = 0; k + 1 < o.length; k += 2) V.push(new THREE.Vector2(o[k], o[k + 1]));
+      for (const f of THREE.ShapeUtils.triangulateShape(V, [])) {
+        let P = [f.map(i => [V[i].x, V[i].y])];
+        const by = (ax, az, dx, dz) => { const n = []; for (const p of P) for (const r of kdSplit(p, ax, az, dx, dz)) if (r) n.push(r); P = n; };
+        const xs = P[0].map(p => p[0] - G.x0), zs = P[0].map(p => p[1] - G.z0), ds = xs.map((x, k) => x + zs[k]);
+        const each = (a, fn) => { for (let k = Math.ceil(Math.min(...a) / K); k <= Math.floor(Math.max(...a) / K); k++) fn(k * K); };
+        each(xs, v => by(G.x0 + v, 0, 0, 1)); each(zs, v => by(0, G.z0 + v, 1, 0)); each(ds, v => by(G.x0 + v, G.z0, -1, 1));
+        for (const p of P) { const v = p.map(e => [e[0], nrGround(e[0], e[1]) + 0.03, e[1]]);
+          for (let e = 2; e < v.length; e++) { const w = [v[0], v[e - 1], v[e]]; g.triUp(w[0], w[1], w[2], [COL, COL, COL], w.map(u => [u[0] / 6, -u[2] / 6])); st.prod++; } }
+      }
+      const x0 = Math.min(...V.map(v => v.x)), x1 = Math.max(...V.map(v => v.x)), z0 = Math.min(...V.map(v => v.y)), z1 = Math.max(...V.map(v => v.y));
+      for (let x = x0; x <= x1; x += 5) for (let z = z0; z <= z1; z += 5) { let c = false;
+        for (let i = 0, j = V.length - 1; i < V.length; j = i++) if ((V[i].y > z) !== (V[j].y > z) && x < V[i].x + (V[j].x - V[i].x) * (z - V[i].y) / (V[j].y - V[i].y)) c = !c;
+        if (c) { exclPush(x, z, 5); CR.avoid(x, z, 5); } }
+    }
+    if (g.empty) return;
+    const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: tex.makadam || tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'kildare shingle'; root.add(m);
   }
 
   // the horizon (def.far, Riverside's rsFar): the plain's pasture, the darker woods and the hills' moorland, in the haze
@@ -307,8 +403,8 @@
   // LK.extra: the buildings, the grandstand, the footbridge, the other raceways, the power lines, the horizon; before the crowds and the trees, which keep
   // clear of them
   function kdExtra(o) {
-    const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, pylons: 0, spans: 0, far: 0 };
-    kdBuildings(o, st); kdBridge(o, st); kdRace(o, st);
+    const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
+    kdBuildings(o, st); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
