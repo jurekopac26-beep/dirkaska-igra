@@ -399,11 +399,11 @@
   "jsMs": 1.19
  },
  "koli": {
-  "calls": 177,
-  "maxCalls": 285,
-  "kverts": 583,
-  "maxKverts": 698,
-  "jsMs": 0.73
+  "calls": 156,
+  "maxCalls": 276,
+  "kverts": 620,
+  "maxKverts": 805,
+  "jsMs": 1.52
  },
  "kanaba": {
   "calls": 205,

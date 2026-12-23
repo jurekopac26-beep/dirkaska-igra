@@ -826,7 +826,7 @@
       eu.set(Math.sin(t * 2 + b.ph) * 0.15, -a - PI / 2, -0.3); qt.setFromEuler(eu); v3.set(x, b.cy, z); m4.compose(v3, qt, v3.clone().setScalar(B.k * 1.6)); B.im.setMatrixAt(k, m4); } B.im.instanceMatrix.needsUpdate = true; } };
 
     /* ---- the track's own things ---- */
-    const ctx = { out, root, scen, fac, R, P, S, excluded, exclPush, onSide, bannerQ, gCol, gColAt, pulls, blds, CR, isRun, lines };
+    const ctx = { out, root, scen, fac, R, P, S, excluded, exclPush, onSide, bannerQ, gCol, gColAt, pulls, blds, CR, isRun, lines, vergeY };
     if (typeof S.extra === 'function') S.extra(ctx);
 
     /* ---- finish the meshes; the moving things ---- */
