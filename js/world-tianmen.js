@@ -182,6 +182,37 @@
   // NIZKA (the phones): a chunk of trees, bamboo or shrubs none of whose plants is within TM_FAR (m) of the camera drawn with the lighter shape
   // (tmPlantGeo(kind, true)); its geometry's buffers swapped in place every frame (dyn.afterCam): no new mesh, the shadow copy as it was
   const TM_FAR = [90, 90, 60, 60];
+  // The roadside patches (js/world-chase-bt24.js verge, in the meshes 'rob') take each corner's height from the road sample nearest to it. Where the
+  // legs lie stacked (before and round the loop, ~3140-3320 m) an upper leg's axis is nearer to some corners than the patch's own leg, so those
+  // corners stood on the upper leg, 10-16 m up, and the patch hung over the retaining wall as a dark green sheet. Such a corner is laid back on its
+  // own leg's verge (verge's own profile there), so the patch ends at the wall's foot. A patch is a fan round its middle (World's soil: the middle
+  // first in every triangle, on its own leg); nothing else in those meshes spans 6 m of height from a corner on the road's level. Heights only.
+  function tmRobLevel(root) {
+    const w = T.w, N = T.px.length, win = Math.ceil(12 / T.ds); let n = 0;
+    root.traverse(m => {
+      const g = m.isMesh && m.userData.rob ? m.geometry : null, P = g && !g.index ? g.attributes.position : null; if (!P) return;
+      const a = P.array, nr = g.attributes.normal; let ch = false;
+      for (let k = 0; k + 8 < a.length; k += 9) {
+        const cy = a[k + 1]; if (Math.abs(a[k + 4] - cy) < 6 && Math.abs(a[k + 7] - cy) < 6) continue;
+        const i0 = vrNear(a[k], a[k + 2]).i; if (i0 < 0 || Math.abs(cy - T.hy[i0]) > 0.3) continue;   // (not a patch's middle on its own leg)
+        for (const v of [k + 3, k + 6]) {
+          if (Math.abs(a[v + 1] - cy) < 6) continue;
+          const x = a[v], z = a[v + 2]; let j = i0, bd = 1e9;
+          for (let q = Math.max(0, i0 - win); q <= Math.min(N - 1, i0 + win); q++) { const d = (x - T.px[q]) * (x - T.px[q]) + (z - T.pz[q]) * (z - T.pz[q]); if (d < bd) { bd = d; j = q; } }
+          const lat = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j], lip = Math.max(w + 1.1, (lat > 0 ? T.br[j] : T.bl[j]) - 0.7);
+          a[v + 1] = T.hy[j] - 0.02 - 0.1 * clamp((Math.abs(lat) - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)), 0, 1) + 0.05; n++;
+        }
+        if (nr) {   // (the triangle's own normal again, upward as the patch lies)
+          const ux = a[k + 3] - a[k], uy = a[k + 4] - cy, uz = a[k + 5] - a[k + 2], vx = a[k + 6] - a[k], vy = a[k + 7] - cy, vz = a[k + 8] - a[k + 2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = (ny < 0 ? -1 : 1) * (Math.hypot(nx, ny, nz) || 1); nx /= l; ny /= l; nz /= l;
+          for (let q = 0; q < 3; q++) nr.setXYZ(k / 3 + q, nx, ny, nz);
+        }
+        ch = true;
+      }
+      if (ch) { P.needsUpdate = true; if (nr) nr.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); }
+    });
+    return n;
+  }
   function tmFarLod(root, pk, out) {
     if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
     const L = [];
@@ -867,6 +898,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: tmAtlas2(def.curves || []), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'tianmen', { gH: tmGround, slope: tmSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    tmRobLevel(root);   // (no patch of the verge hung from an upper leg over the wall)
     const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
     out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, brook: nBrook, stena: Math.round(nStena), side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
