@@ -492,6 +492,11 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom).
 - **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
 
+## Odločitve 21. 12. 2026 o progah Lusail in Pembrey (po odločitvi uporabnika)
+
+- **Lusail, širina steze:** izbrano »B · po OSM«: 11,4 m namesto 12 m (mediana tlakovane površine v OSM). Vožnja se zato malo spremeni (PR #1809, delo je v #2056).
+- **Pembrey, robniki, pesek in izletne cone:** potrjeno po OSM: peščene izletne cone samo tam, kjer jih ima OSM (drugod trava), robniki vsak na svoji strani. Vpliva na vožnjo (PR #1801, delo je v #2056).
+
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
@@ -537,3 +542,29 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
+
+## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **O-23-4 Fizika vožnje.** Nastavitev »Fizika vožnje: Klasična / Nova«. »Klasična« se ne spreminja nikoli, izboljšave gredo samo v »Nova«. Za »Nova« je izbrana možnost C: zavore po masi, prenos teže, pravi oprijem, svoji časi medalj in tekmeci.
+- **O-23-5 Izlet na travo ali pesek.** Slabši oprijem po izletu samo v »Nova«, moč »malce«. Sledi gum po izletu: možnost C (močne), v obeh fizikah samo videz.
+- **O-23-6 Trki: možnost C** (ograje po materialu, novi trki, spletni trki; doskok po skoku samo v »Nova«). Stoječ ali razbit avto: eno pravilo za vse načine (AIF iz #1932).
+- **O-23-7 Izrecne izjeme, ki smejo spremeniti vožnjo na progi:**
+  - pesek ob progi Spa in Sepang kot v resnici;
+  - pesek ob uvozu v bokse Bathurst po OSM;
+  - višine Bâlea (bližje modelu), Izoard in Mombasa (kotanja);
+  - lažja prikolica cisterne na Fairy Meadows (12 t) in Svalvogarju (16 t) (#1917, čaka #783).
+- **O-23-8 Rjava zemlja Batangas in košena trava Zandvoort.** Oprijem je odločen za ti coni; ali velja tudi v »Klasični«, še čaka na potrditev uporabnika.
+- **O-23-9 Proge in videz:**
+  - Izoard: zidovi do 4 m.
+  - Chapman: greben ob cesti odprt za pogled na morje.
+  - Portobelo: 20 hiš več bližje ograji.
+  - Luanda: 61 hiš na travi odstranjenih.
+  - Ella: zid ostane.
+  - Savusavu: obe ograji.
+  - Kotor: struga pod mostom poglobljena.
+  - El Jem: mošeja na pravem mestu, slamnate strehe odstranjene, kamele ostanejo.
+  - Buriram: brez bivolov.
+  - Silkeborg in 17 prog: pozimi beli travniki.
+  - Senca pod šopi trave: brez.
+- **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
+- **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.

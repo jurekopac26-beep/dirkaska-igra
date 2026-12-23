@@ -40,7 +40,7 @@ const { DT, seeded } = require('./lib/sim.js');
 
 // the registration order (= the script tags' order, append-only: a shipped vehicle is retired, never removed or moved)
 const ROSTER = ['miska', 'kolibri', 'raketa', 'jezek', 'sokol', 'panter', 'jelen', 'lisica', 'perun', 'skorpijon', 'modras', 'jastreb', 'gad', 'blisk', 'lev', 'zmaj',
-  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor', 'zlatica', 'mrmot', 'skobec'];
+  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor', 'zlatica', 'mrmot', 'skobec', 'mrozdirka', 'sovadirka', 'hudournik', 'srsen', 'los4x4', 'mamut', 'nosorogmt', 'slonmt'];
 // the traffic's vehicles (js/cars/promet.js: one file, the shared generator mk() and its rows; a vehicle's add-on build of its own in
 // js/cars/<id>-x.js patches its def and pushes none, docs/promet-avti.md): registered after the roster, in the file's order
 const TRAFFIC = (() => { const f = path.join(ROOT, 'js', 'cars', 'promet.js'); if (!fs.existsSync(f)) return [];
@@ -168,13 +168,13 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
   // the roster's rules (DESIGN section 8): little wheelspin above 300 W/kg (else it spins all the time: smoke, power rotation, the AI's
   // throttle cut); the big ones slow to launch and long to stop; slicks / aero cars weak off the road, the off-roaders strong there and soft
   // on landing
-  const rule = [], big = ['titan', 'kamen', 'predsednik', 'goljat'], off = ['teren', 'tovornjaki'];
+  const rule = [], big = ['titan', 'kamen', 'predsednik', 'goljat', 'mamut', 'nosorogmt', 'slonmt'], off = ['teren', 'tovornjaki'];
   for (const M of C.MODELS) {
     if (M.kw * 1000 / M.mass > 300 && !((M.spinK || 1) <= 0.3)) rule.push(M.id + ' spinK ' + M.spinK);
     if (!M.kit) continue;
     if (big.includes(M.id) && !(M.tracK <= 0.75 && M.brakeK <= 0.8)) rule.push(M.id + ' tracK / brakeK');
     if (M.aero && !(M.loose >= 0.66 && M.loose <= 0.8)) rule.push(M.id + ' loose (aero) ' + M.loose);
-    if ((off.includes(M.cat) && M.id !== 'titan' && !M.trailer || M.id === 'goljat') && !(M.loose >= 1.1 && M.loose <= 1.35 && M.landV >= 16 && M.landV <= 24)) rule.push(M.id + ' off-road loose / landV');
+    if ((off.includes(M.cat) && M.id !== 'titan' && !M.trailer || ['goljat', 'mamut', 'nosorogmt', 'slonmt'].includes(M.id)) && !(M.loose >= 1.1 && M.loose <= 1.35 && M.landV >= 16 && M.landV <= 24)) rule.push(M.id + ' off-road loose / landV');
   }
   check('the roster\'s rules: spinK <= 0.3 above 300 W/kg; trucks, limousine, monster: tracK <= .75, brakeK <= .8; aero cars loose .66-.8; off-roaders loose 1.1-1.35, landV 16-24', !rule.length, rule.join('; '));
   const stand = C.MODELS.slice(0, 11).every(M => { const c = new C.Car(M, { phys: 'cs' }); return c.circles.join() === [-M.len * 0.3, 0, M.len * 0.3].join() && !c.wreck && C.partsOf(M) === C.PARTS; });
@@ -187,13 +187,15 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
   check('the part presets as DESIGN 2.2 lists them (car, race, open, truck, none; every one with the four wheels)', !psBad.length, psBad.map(k => k + ': ' + (C.PART_SETS[k] || []).join(' ')).join('; '));
   // the retired model (DESIGN R3: kept at index 5 with its physics, never shown): a stored id or index of it goes to its heir, the LEV S
   // (Core.heirOf: a vehicle in use, the name the same), no skin and no credit of its own; every other model its own heir
+  // also retired (O-7-21): the PICO TURBO, the VORTEX 4WD and the STREGA MR, each named as its heir (the rivals still drive them)
+  const RET = { pico: 'levs', vortex: 'ris', strega: 'merjasec' };
   const R5 = C.MODELS[5], H5 = C.heirOf(R5);
-  check('the retired model at index 5: retired, its heir the LEV S (in use, the same name), no glb skin, no credit; every other model is its own heir',
-    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M === R5 || C.heirOf(M) === M),
+  check('the retired model at index 5: retired, its heir the LEV S (in use, the same name), no glb skin, no credit; the pico, vortex, strega retired to the levs, ris, merjasec; every other model is its own heir',
+    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M === R5 || (RET[M.id] ? M.retired === true && C.heirOf(M) === model(RET[M.id]) && M.name === model(RET[M.id]).name : C.heirOf(M) === M)),
     `${R5.id}: retired ${R5.retired}, heir ${H5 && H5.id}, name ${R5.name}, glb ${R5.glb}, credit ${R5.credit}`);
-  const inField = [];
-  for (const M of [null].concat(C.MODELS.filter(m => !m.retired))) for (let k = 0; k < 16; k++) for (const n of [undefined, 16]) { const A = C.aiModel(k, M || undefined, n); if (!A || A.retired) inField.push((M ? M.id : 'none') + ':' + k + (n ? '/' + n : '')); }
-  check('the retired model in no AI field: aiModel with every model in use as the player\'s (and with none), drivers 0-15 (a big vehicle\'s fill too)', !inField.length, inField.slice(0, 6).join(', '));
+  const inField = [], old4 = (A, M) => !!RET[A.id] && !(M && M.field);   // (the old four road cars, the field of no vehicle and of one with no field of its own: the only one with retired models in it)
+  for (const M of [null].concat(C.MODELS.filter(m => !m.retired))) for (let k = 0; k < 16; k++) for (const n of [undefined, 16]) { const A = C.aiModel(k, M || undefined, n); if (!A || A.retired && !old4(A, M)) inField.push((M ? M.id : 'none') + ':' + k + (n ? '/' + n : '')); }
+  check('the retired models in no AI field but the old four road cars (the pico, vortex, strega only there): aiModel with every model in use as the player\'s (and with none), drivers 0-15 (a big vehicle\'s fill too)', !inField.length, inField.slice(0, 6).join(', '));
   // the fuel a vehicle carries full (a race with fuel on a circuit with pits: c.tankKg, Core.fuelTank): an electric one its battery (0),
   // every other some, by its size: the trucks and the monster truck the most (over twice any road car's), the limousine more than any
   // road car, the kart and the small cars less than a road car's 45 kg; the 11 as they always were
@@ -225,7 +227,7 @@ const MEAS = {};
   }
   info('statsOf on the 11 (the hand-made bars, -> the formula): ' + OLD.map(id => { const S = C.statsOf(model(id)), M = model(id); return id + ' ' + ['power', 'grip', 'weight', 'drift'].map(k => M.stats[k] + (S[k] !== M.stats[k] ? '>' + S[k] : '')).join('/'); }).join(', '));
   if (!only.length || AVTI.length) {
-    const big = ['titan', 'kamen', 'predsednik', 'goljat', 'cisterna', 'zrcalni'], road = C.MODELS.filter(M => !big.includes(M.id) && M.cat !== 'dirkalni').map(M => M.id);
+    const big = ['titan', 'kamen', 'predsednik', 'goljat', 'cisterna', 'zrcalni', 'mamut', 'nosorogmt', 'slonmt'], road = C.MODELS.filter(M => !big.includes(M.id) && M.cat !== 'dirkalni').map(M => M.id);
     const dBig = Math.min(...big.map(id => MEAS[id].d100)), dRoad = Math.max(...road.map(id => MEAS[id].d100)), tBig = Math.min(...big.map(id => MEAS[id].t100));
     check('the trucks, the limousine and the monster truck: longer stops than any road car, slow launches (0-100 over 4.5 s)', dBig > dRoad && tBig > 4.5, `100-0 >= ${dBig.toFixed(1)} m (road cars <= ${dRoad.toFixed(1)} m), 0-100 >= ${tBig.toFixed(2)} s`);
     check('TITAN: the 160 km/h limiter holds it (150-160.5 km/h flat out)', MEAS.titan.vmax >= 150 && MEAS.titan.vmax <= 160.5, MEAS.titan.vmax.toFixed(1) + ' km/h');
@@ -361,7 +363,7 @@ const MEAS = {};
 // ---- 6. the AI's cars ----
 {
   const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === C.MODELS[(k * 3 + 1) % 4] && C.aiDriver(k).model === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('rally')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean);
-  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn, the same objects (k 0..20)', same);
+  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn (the retired ones among them), the same objects (k 0..20)', same);
   const T = model('titan'), S = model('sokol');
   check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('panter')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean));
   // the qualifying sim (game.js qsimStep: each rival alone, aiOrder [k], sized by fieldSize, the player's car as playerModel): the race's cars
