@@ -40,7 +40,7 @@ Ocene po drugem krogu (C cesta, P predmeti ob cesti, S stavbe, R rastje in teren
 | 200–400 | 3 → 4 | 3 | 4 | 3 | P: brez vira; R: raba tal samo do 150 m |
 | 400–600 | 3 → 4 | 3 | 3 | 4 | P: brez vira; S: stavbe brez oken in vrat (neznano) |
 | 600–800 | 3 → 4 | 2 | – | 3 | P: živali in vozila na asfaltu drugih postavitev (skupne datoteke); R: raba tal samo do 150 m |
-| 800–1000 | 4 | 3 | 3 | 3 | P: prodišča in vrat ni; S: garaže generične; R: usek brez brežine (globina neznana) |
+| 800–1000 | 4 | 3 | 3 | 3 | P: vrat ni (prodišče od tretje faze); S: garaže generične; R: usek brez brežine (globina neznana) |
 | 1000–1141 | 4 | 3 | 3 | 4 | P: brez vira; S: stolp in hala brez podrobnosti (neznano) |
 
 Meritev (telefon): 230 klicev risanja (največ 266), 559 tisoč oglišč (največ 659); prej 230 (266) in 556 (658). Vir: OSM, znova prenesen 23. 12. 2026 (© OpenStreetMap contributors, ODbL 1.0; že v »Zaslugah«).
@@ -56,8 +56,18 @@ Postopek: #1627, komentar 7981880751. Krog prevožen v pogledu za avtom na 23 me
 - **Samo zapisano:** kombi ob notranji ograji (~140 in ~650 m desno) in poltovornjak na asfaltu druge postavitve (~300 m desno): skupna koda, #1719. Stika servisnih poti desno pri 215 in 245 m segata pod ograjo (ograj ta faza ne spreminja). Popis 8 (raba tal nad 150 m) ni narejen.
 - **Meritev** (`node tools/robot.mjs kildare`, telefon, en krog): največ 145 klicev risanja, 530 tisoč oglišč; prej 145 in 531. Pari zdaj/potem na 13 mestih: razlika 0,01–0,59 % slike (živali in drobni predmeti ob njih).
 
-Vprašanja (slike: veja `slike/kildare-faza-2`, mapa `kildare-faza-2/`):
+Vprašanja (slike: veja `slike/kildare-faza-2`, mapa `kildare-faza-2/`; odgovori v »Tretji fazi«):
 
 1. **Vrata v ograji** (OSM `barrier=gate`: 35 m levo, 16 m od osi; 838 m levo, 36 m od osi; slika `v1-vrata-prodisce-820m.png`). a) ograja ostane cela (priporočeno, dokler seja trkov ne konča ograj); b) vrata v ograji po predlogi (OSM ima samo točko, videza ne).
 2. **Prodišče** (OSM 893740879, levo ob 838–853 m, od 49 m od osi; ista slika). a) ploskev proda po obrisu OSM v barvi makadama (priporočeno; barva je domneva); b) ostane trava.
 3. **Konec asfalta drugih postavitev ob ograji kroga** (desno ob 750–820 m in ob 900 m; sliki `v3-konec-asfalta-900m.jpg`, `v3-konec-asfalta-750-820m.jpg`): rob je nazobčan. a) raven rez pol metra pred ograjo v `kdRace` (priporočeno); b) ostane.
+
+## Tretja faza: odgovori uporabnika (23. 12. 2026)
+
+Postopek in odgovori: #1627, komentar 7997443878. Slike pred in po: veja `slike/kildare-faza-3`, mapa `kildare-faza-3/`.
+
+- **Konec asfalta drugih postavitev (`asfalt-rob`):** asfalt, makadam in robne črte se končajo v ravni črti pol metra za ograjo kroga; kjer je ograja v loku, se črta lomi le toliko, da ostane 0,3–1,5 m od nje (`kdCut` v `js/world-kildare.js`). Nazobčan je bil zato, ker je konce prekrivala travna bankina skupnega graditelja (do 3,2 m za ograjo); poti ležijo zdaj nad njo (`kdFloor`). Rob trka je enak (primerjava po vsem krogu).
+- **Prodišče (`pesek`):** ploskev po obrisu OSM 893740879 (`natural=shingle`, 3404 m², levo ob ~838–853 m, od 49 m od osi), `sk.prod`, riše `kdShingle`. Barva makadama je domneva. V pogledu za avtom je vidna kot ozek rjavkast pas zgoraj levo pri ~820 m. Rob trka je enak.
+- **Ograja pred zidom boksov (`ograja-916`), rob trka se premakne:** desno se zoži na 48 m namesto na 20 m (`def.walls`, zid v dveh delih, ker zoženje vnosa velja za oba konca). Bližje je od 889 do 933 m. Metrov od roba asfalta, prej → zdaj: 901 m 9,3 → 7,6; 909 m 11,6 → 7,0; 917 m 13,1 → 5,1 (največ, 8,0 m manj); 925 m 7,9 → 2,7; 931 m 2,6 → 1,5. Leva stran, zid 1,2 m od ceste in njegov konec za črto so enaki.
+- **Vrata (`vrata`):** ograja ostane cela, dokler ni končano delo na trkih z ograjami.
+- **Meritev** (`node tools/robot.mjs kildare`): največ 148 klicev risanja, 552 tisoč oglišč; prej 145 in 530. Potreben golden: `kildare` (ni osvežen).
