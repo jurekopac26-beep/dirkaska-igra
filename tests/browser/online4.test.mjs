@@ -2,9 +2,9 @@
 // with its code; a fifth finds the room full). Every page lists the four players; the race: four cars on every page, on a grid of
 // two rows the same on every page, each page drives its own car (autopilot, in real time) and sees the others' cars move (the
 // friends' states go through the host), all four finish with the same four times on every page, the same order in the results. In a
-// second race a friend leaves: the others are told, its car leaves the track, the race goes on. Two of them in vehicles of the fleet:
-// Cvet in the TITAN, Dan with a car saved as the retired model at index 5 (an older build's) that now is its heir, the LEV S; every page
-// lists them so and draws them as those vehicles (their own kit bodies).
+// second race a friend leaves: the others are told, its car leaves the track, the race goes on. Three of them in vehicles of the fleet:
+// Cvet in the TITAN, Bor and Dan with cars saved as retired models (index 1, the VORTEX, and index 5) that now are their heirs, the
+// RIS G and the LEV S; every page lists them so and draws them as those vehicles (their own kit bodies), Ana's KAZE RS as it is.
 //   node tests/browser/online4.test.mjs
 import net from 'node:net';
 import { createRequire } from 'node:module';
@@ -39,7 +39,7 @@ try {
   await until(A.page, () => { const n = window.__game.net; return n && n.players.length === 4; });
   for (const p of pages.slice(1)) await until(p, () => { const n = window.__game.net; return !!(n && n.players.length === 4 && n.synced); });
   const rooms = await Promise.all(pages.map(p => p.evaluate(() => ({ players: document.getElementById('on-players').innerText.replace(/\s+/g, ' '), status: document.getElementById('on-status').textContent, me: window.__game.net.me }))));
-  T.check('the room: the host and three friends, every page lists all four (each itself as ti) with their cars (Cvet · TITAN, Dan · LEV S)', rooms.every((r, i) => NAMES.every(n => r.players.includes(n)) && r.players.includes(NAMES[i] + ' (ti)') && /Cvet( \(ti\))? · TITAN/.test(r.players) && /Dan( \(ti\))? · LEV S/.test(r.players)) &&
+  T.check('the room: the host and three friends, every page lists all four (each itself as ti) with their cars (Ana · KAZE RS, Bor · RIS G, Cvet · TITAN, Dan · LEV S)', rooms.every((r, i) => NAMES.every(n => r.players.includes(n)) && r.players.includes(NAMES[i] + ' (ti)') && /Ana( \(ti\))? · KAZE RS/.test(r.players) && /Bor( \(ti\))? · RIS G/.test(r.players) && /Cvet( \(ti\))? · TITAN/.test(r.players) && /Dan( \(ti\))? · LEV S/.test(r.players)) &&
     rooms[0].me === 'h' && new Set(rooms.map(r => r.me)).size === 4 && /Prijatelji so v sobi/.test(rooms[0].status), JSON.stringify(rooms));
 
   // 2. a fifth: the room is full
@@ -58,11 +58,11 @@ try {
   const g0 = grids[0].grid;
   T.check('the race: four cars on every page, the same grid everywhere (each at its place), two rows of two', grids.every(g => g.n === 4 && g.grid.join() === g0.join() && g.mine === g.grid.indexOf(g.me) + 1 && g.others.every(o => o.grid === g.grid.indexOf(o.id) + 1)) &&
     grids.every(g => g.d[0] === g.d[1] && g.d[2] === g.d[3] && g.d[0] - g.d[2] > 5) && grids.every(g => new Set(g.nums).size === 4), JSON.stringify(grids));
-  // the vehicles of the fleet: on every page the TITAN and the LEV S as those vehicles (the friends' too), drawn with their kit bodies
+  // the vehicles of the fleet: on every page the RIS G, the TITAN and the LEV S as those vehicles (the friends' too), drawn with their kit bodies
   const kits = await Promise.all(pages.map(p => p.evaluate(() => { const r = window.__game.race, of = (c) => { const v = Render.viewOf(c); return c.name + ':' + c.m.id + (v && v.kit ? ':kit' : v ? ':old' : ':none'); };
     return [r.player].concat(r.remotes).map(of).sort(); })));
-  T.check('the fleet online: every page has Cvet\'s TITAN and Dan\'s LEV S (his saved car, the retired model, came as its heir) as those vehicles, drawn with their own kit bodies; the others\' cars as they are',
-    kits.every(k => k.length === 4 && k.some(x => /:titan:kit$/.test(x)) && k.some(x => /:levs:kit$/.test(x)) && k.filter(x => /:old$/.test(x)).length === 2 && !k.some(x => /p206/.test(x))), JSON.stringify(kits));
+  T.check('the fleet online: every page has Bor\'s RIS G and Dan\'s LEV S (their saved cars, retired models, came as their heirs) and Cvet\'s TITAN as those vehicles, drawn with their own kit bodies; Ana\'s KAZE RS as it is',
+    kits.every((k, i) => k.join() === ['Ana:kaze:old', 'Bor:ris:kit', 'Cvet:titan:kit', 'Dan:levs:kit'].map((x, j) => i === j ? x.replace(/^\w+/, 'TI') : x).sort().join()), JSON.stringify(kits));
   // (the pages draw slowly, four software renderers at once: each page is waited for until it sees all three others off the grid)
   const moved = await Promise.all(pages.map(p => until(p, () => { const r = window.__game.race; return r && r.remotes.every(c => c.dist > 5) ? r.remotes.map(c => c.dist) : null; }, null, 120000).catch(() => p.evaluate(() => window.__game.race.remotes.map(c => c.dist)))));
   T.check('every page sees the three others\' cars move (the friends\' states through the host)', moved.every(m => m.length === 3 && m.every(d => d > 5)), JSON.stringify(moved.map(m => m.map(d => +d.toFixed(1)))));

@@ -4,8 +4,8 @@
 //    a barrier; the boards stay one mesh, no instanced mesh of their own: a fixed view of the board draws as many calls after the knock as before
 // 2. a car driven into the 200 m board before La Source over the grass from 180 km/h (seeded, stepped by the test): the board's part of the mesh moves with the
 //    prop (each vertex where the prop's turn and move since it stood put it), it ends lying in the grass beside the road (low, past the kerb),
-//    the car a little slower (1-5 % at the blow) with a small dent (0.5-8 %); every other board stands as built (asleep where it stood, its
-//    vertices untouched)
+//    the car a little slower (1-5 % at the blow) with a small dent (a blow of 0.5-8 %, of which the car takes exactly its share: it lasts ~100
+//    knocks, core.js HITS, knockK; docs/igra.md »Vzdržljivost«); every other board stands as built (asleep where it stood, its vertices untouched)
 // 3. the race again (Ponovi): the board stands again as built; the same knock gives the same result bit for bit
 //   node tests/browser/boards.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -38,11 +38,12 @@ try {
     const callsBefore = view();
     // the car on the board's line from 30 m before it at 50 m/s, a little throttle, straight on
     const i = Tr.idx(B.s - 30); P.place(Tr.px[i] + Tr.nx[i] * B.lat, Tr.pz[i] + Tr.nz[i] * B.lat, Tr.hd[i]); P.y = P.py = Tr.hy[i]; P.roadY = P.y; P.q = Tr.query(P.x, P.z, i, P.q); P.vx = Math.cos(P.h) * 50; P.vz = Math.sin(P.h) * 50;
-    let hit = -1, v0 = 0, v1 = 0, d0 = 0, d1 = 0, slept = -1, drawn = 0, worst = 0;
+    let hit = -1, v0 = 0, v1 = 0, d0 = 0, d1 = 0, amts = 0, blow = 0, slept = -1, drawn = 0, worst = 0;
+    Core.HITS.log = (c, amt) => { if (c === P) amts += amt; };   // (amts, blow: the knocks as a whole car's, before its durability)
     for (let s = 0; s < 120 * 7; s++) {
       P.inThr = 0.4; P.inBrk = 0; P.inSteer = 0;
-      const vb = P.speed, db = P.dmg; R.step(DT);
-      if (hit < 0 && !b.sleep) { hit = s; v0 = vb; v1 = P.speed; d0 = db; d1 = P.dmg; }
+      const vb = P.speed, db = P.dmg; amts = 0; R.step(DT);
+      if (hit < 0 && !b.sleep) { hit = s; v0 = vb; v1 = P.speed; d0 = db; d1 = P.dmg; blow = amts; }
       if (hit >= 0 && slept < 0 && b.sleep) slept = s;
       if (hit >= 0 && s === hit + 18) { const j = Tr.idx(B.s + 60); P.place(Tr.px[j], Tr.pz[j], Tr.hd[j]); P.y = P.py = Tr.hy[j]; P.roadY = P.y; P.q = Tr.query(P.x, P.z, j, P.q); P.vx = Math.cos(P.h) * 40; P.vz = Math.sin(P.h) * 40; }   // (then on along the road's middle, clear of the boards)
       if (hit >= 0 && (s - hit) % 30 === 6) {   // a frame now and then while it falls: its part of the mesh where the prop's pose puts it
@@ -51,7 +52,7 @@ try {
         for (let n = a; n < z; n++) { v.fromArray(L.P0, n * 3).sub(new THREE.Vector3(h[0], h[1], h[2])).applyQuaternion(q).add(new THREE.Vector3(b.x, b.y, b.z)); worst = Math.max(worst, v.distanceTo(new THREE.Vector3().fromArray(PA, n * 3))); }
       }
     }
-    Render.frame(1 / 60, 1, P, 'chase', {});
+    Core.HITS.log = null; Render.frame(1 / 60, 1, P, 'chase', {});
     // the fixed view now, and the same view with the knocked board put back where it stood for a moment (its prop's pose home, drawn, then back)
     const callsAfter = view(), lie = [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw], H = b.home, pose = (p) => { [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw] = p; };
     pose([H[0], H[1], H[2], 0, H[3], 0, H[4]]); const callsHome = view(); pose(lie); Render.frame(1 / 60, 1, P, 'chase', {});
@@ -67,7 +68,7 @@ try {
     const homeOff = Math.max(...bbs.map((o, j) => Math.abs(o.home[1] - h0 + 0.5 - WB[j].y0)));
     let bbMeshes = 0, bbInst = 0; Render.scene.traverse(o => { if (o.name === 'brakeBoards') bbMeshes++; if (o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.count && o.userData && o.userData.cap === bbs.length) bbInst++; });
     const up = 1 - 2 * (b.qx * b.qx + b.qz * b.qz);
-    return { again, kind0, n: bbs.length, parts: L.v.length, verts: [...new Set(L.v.map(v => v[1] - v[0]))], homeOff, bbMeshes, bbInst, home0, callsBefore, callsAfter, callsHome, hit: hit * DT, loss: 100 * (1 - v1 / v0), dmg: 100 * (d1 - d0), kmh: v0 * 3.6,
+    return { again, kind0, n: bbs.length, parts: L.v.length, verts: [...new Set(L.v.map(v => v[1] - v[0]))], homeOff, bbMeshes, bbInst, home0, callsBefore, callsAfter, callsHome, hit: hit * DT, loss: 100 * (1 - v1 / v0), dmg: 100 * (d1 - d0), blow: 100 * blow, share: Core.knockK(P) * (P.m.dmgK || 1), kmh: v0 * 3.6,
       slept: slept > 0 ? (slept - hit) * DT : -1, up, drawn, worst, top, top0, mid, mid0, inner, moved, others, othersDrawn,
       pose: [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw], car: [P.x, P.z, P.vx, P.vz, P.dmg], verts1: Array.from(PA.subarray(a * 3, z * 3)) };
   });
@@ -82,7 +83,9 @@ try {
     `${r.drawn} frames, off by ${(r.worst * 1000).toFixed(2)} mm at most, a vertex moved ${r.moved.toFixed(1)} m`);
   T.check('it lies in the grass beside the road: low (its plates\' middle under half as high over the ground as standing, its top 0.4 m lower or more), all of it past the kerb',
     r.mid < 0.5 * r.mid0 && r.top < r.top0 - 0.4 && r.inner > 0.2, `its plates' middle ${r.mid.toFixed(2)} m over the ground (standing ${r.mid0.toFixed(2)} m), its top ${r.top.toFixed(2)} m (standing ${r.top0.toFixed(2)} m), its nearest point ${r.inner.toFixed(2)} m past the kerb`);
-  T.check('the car: a little slower at the blow (1-5 %), a small dent (0.5-8 %)', r.loss > 1 && r.loss < 5 && r.dmg > 0.5 && r.dmg < 8, `${r.loss.toFixed(2)} % slower, damage +${r.dmg.toFixed(1)} %`);
+  T.check('the car: a little slower at the blow (1-5 %), a small dent (a blow of 0.5-8 %, of which the car takes its share)',
+    r.loss > 1 && r.loss < 5 && r.blow > 0.5 && r.blow < 8 && r.dmg > 0 && Math.abs(r.dmg - r.blow * r.share) < 1e-9,
+    `${r.loss.toFixed(2)} % slower, a blow of ${r.blow.toFixed(1)} %, damage +${r.dmg.toFixed(2)} % (the car's share ${r.share.toFixed(2)})`);
   T.check('every other board stands as built (the prop asleep where it stood, its vertices untouched)', r.others === 0 && r.othersDrawn === 0, `${r.n - 1} boards: ${r.others} props moved, ${r.othersDrawn} drawn elsewhere`);
   const r2 = await knock();
   T.check('the race again (the same world, its mesh): every board as built at its start (the knocked one standing again)', r2.again && r2.home0, r2.again ? '' : 'the world was built anew');

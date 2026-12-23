@@ -80,6 +80,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('horizon: 10 rings of 180 directions out to 11.5 km, the hill to the east of the village 120 m and higher 3-6 km away',
     F.na === 180 && F.r.length === 10 && bin.length === F.na * F.r.length && F.r[F.r.length - 1] === 11500 && east >= 120, `the east ${east} m`);
 }
+// 5b. the service road across the lap (OSM) as two side roads (def.stranske, tools/pembrey/obcestje.py): only for the look: the track's
+// model the same without them; to the paddock on the right (it joins the aisle there), on the left on towards the airport past the view
+{
+  const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  const len = def.stranske.map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
+  check('side roads: the service road across the lap (OSM), one each way, from one place on the lap (888 m), more than 30 m to the paddock and 120 m towards the airport; the track\'s model the same without them',
+    def.stranske.length === 2 && same && def.stranske.map(r => r[1]).join() === '1,-1' && def.stranske.every(r => r[0] === def.stranske[0][0]) && len[0] > 30 && len[1] > 120, `${len.map(l => l.toFixed(0)).join(' and ')} m`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
