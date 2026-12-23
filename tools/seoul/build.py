@@ -135,6 +135,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    recId: 'seoul2',   // (the road made longer, %(km)s km: its records and ghost apart from the old 2.48 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
     en: { name: 'Seoul, South Korea', desc: %(desc_en)s, escTo: 'Into the city' },
