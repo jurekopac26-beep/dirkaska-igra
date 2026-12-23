@@ -10,7 +10,7 @@
      away from the road by the ways' direction; one free-standing wall, barrier=wall: its height is not mapped, 1 m). The picnic tables, the
      benches, the rack, the board, the guideposts and the mast of the map are drawn by js/world-izoard-obcestje.js.
    Not drawn: what the passes already have (the houses, the parking places, the obelisk), the gates and the culverts (no side roads or
-   streams in the game). Placed along the road (the station from the track's first point, the side, the gap from the OSM road's own edge,
+   streams in the game; Izoard's culvert at ~150 m, way 837665593, ends under the game's wider verge). Placed along the road (the station from the track's first point, the side, the gap from the OSM road's own edge,
    counted beyond the game's barrier line: the game's road is wider than the real one), so they keep to the verge the game draws; the
    railway by the map's coordinates, pushed out to 2.5 m beyond the barrier line where it runs by the road. Nothing on the passes' own
    houses and level plots, nothing within 0.3 m of a barrier line (the other leg of a hairpin).
@@ -124,6 +124,7 @@
         const yi = caGround(q.xi, q.zi), yo = caGround(q.xo, q.zo);
         q.top = W.ret ? Math.max(yi, q.y - 0.15) + 0.3 : Math.max(yi, yo) + 1.0;
         q.bi = Math.min(yi, q.top - 0.3) - 0.3; q.bo = Math.min(yo, q.top - 0.3) - 0.3;
+        if (W.ret && (q.top - yo > 4 || q.top - yi > 2)) q.ok = false;   // (over the bank down to the next leg the pass's own wall, at most 4 m high, holds the road up: this one would stand free in the air)
       }
       const joined = k => k >= 0 && k < S.length - 1 && S[k].ok && S[k + 1].ok && S[k + 1].s - S[k].s < 3.2;
       for (let k = 0; k < S.length - 1; k++) {
