@@ -93,6 +93,7 @@ Samo `js/tracks/nring.js`, `js/world-nring.js`, `tools/proga/nring-ceste.py`; os
 - **Slike prej/potem** (v repozitoriju jih ni): `node tools/shot.mjs nring --m 8000,8080,8130,18680,18720 --lezece --velika --pred cb96130`. Razlika: 8,08 km 0,5 %, 8,13 km 0,4 %, 18,68 km 0,2 %, 18,72 km pod 0,1 % (za avtom se obseg izkopa komaj vidi).
 - **Ocene** (za avtom, 1–5): zid in table 8,08–8,14 km 4; izhod 8,06 km 3 (pas za zaprto ograjo); podvoz 18,72 km 3 (prerez neznan).
 - **Ni narejeno, ostane odprto**: gozd ob progi po virih, ograja in prizidek ruševine 1,99 km, izhoda 6,77 in 8,47 km (v OSM ni kaj narisati), odprtine v ograji in boksi (črta trka).
+- **Table razdalj pred ovinki** (300, 200, 100 m; `js/world-nring.js`): en niz na ovinek in nobene table čez drug ovinek; ostane 29 od 39 tabel graditelja (6 podvojenih, 4 čez sosednji ovinek). Ostala scena, rob trka in vožnja so enaki.
 
 ## Dan dirke
 

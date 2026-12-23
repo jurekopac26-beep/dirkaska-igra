@@ -387,7 +387,10 @@
     for (const c of T.corners) {   // braking boards 300, 200, 100 m before the bends at the end of a fast approach (not right after another bend); chevrons round the outside of the tightest ones
       const d0 = dS(c.i0 * ds), prev = lastC; if (c.sev >= 2) lastC = d0; if (c.sev < 2 || d0 < 400 || d0 > T.len - 250) continue;
       let str = 0; for (let k = 20; k <= 160; k += 4) if (Math.abs(T.k[(c.i0 - k + N) % N]) < 1 / 260) str++;
-      if (str >= 21 && d0 - prev > 160) { const side = roomSide(sAt(d0 - 200)); [300, 200, 100].forEach((m, n) => signPost(sAt(d0 - m), side, 1.2, BAN + 4 + n, 1.5, 0.42, 0.75)); }
+      if (str >= 21 && d0 - prev > 160) {   // (one set a corner and none across another: not where Track.brakeBoards has the corner's boards, nor a board with another corner, or another corner's boards' entry, between it and its own; its place stays clear, so the rest of the scenery stands as before)
+        const side = roomSide(sAt(d0 - 200)), bb = T.brakeBoards(), own = bb.some(z => Math.abs(z.d0 - d0) < 60), cez = (m) => prev > d0 - m || bb.some(z => z.d0 > d0 - m && z.d0 < d0 - 60);
+        [300, 200, 100].forEach((m, n) => { if (own || cez(m)) { const [x, z] = onSide(sAt(d0 - m), side, 1.2); exclPush(x, z, 3); } else signPost(sAt(d0 - m), side, 1.2, BAN + 4 + n, 1.5, 0.42, 0.75); });
+      }
       if (c.minR < 38 && c.i1 > c.i0) for (let s = c.i0 * ds + 6; s < c.i1 * ds; s += 11) signPost(s, c.dir > 0 ? -1 : 1, 0.9, BAN + (c.dir > 0 ? 7 : 8), 1.9, 0.48, 0.35);
     }
 
