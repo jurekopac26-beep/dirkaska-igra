@@ -32,7 +32,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       extra: {
         grille: { z: 0, th: 0.6, m: 6, rW: 0.35, h: 0.08, lx: 1, lz: 0, f: 0.35 },
         lightbar: { z: 0, th: 0.6, m: 5, rW: 0.38, h: 0.1, lx: 0.714, lz: 0, y: 2.72 },
-        ladder: { z: 0, th: 0.85, m: 12, rW: 0.5, h: 0.2, lx: -0.02, lz: 0, y: 2.96 },
+        ladder: { z: 0, th: 0.85, m: 12, rW: 0.5, h: 0.2, lx: 0.13, lz: 0, y: 2.96 },
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.3, h: 0.08, lx: 1.0, lz: -0.616, y: 0.82, on: 'bumperF' },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.3, h: 0.08, lx: 1.0, lz: 0.616, y: 0.82, on: 'bumperF' },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.2, h: 0.05, lx: -0.938, lz: -0.784, y: 0.92 },
