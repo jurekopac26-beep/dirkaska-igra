@@ -10,7 +10,10 @@
                         the scoops no wider than the flat roof, a pair drawn in onto it) }: a scoop on the roof, its mouth forward (the stock: none)
      antena             m: { x, z (the rod's foot: the stock aerial's), fin: [x, z] (a shark fin's rear end), front: [x, z] (a stub at
                         the roof's front), whip: x (the racing whip's foot mid-roof, -0.6: its 0.6 m raked back over the roof, ahead of a wing), y (the roof's
-                        height they stand on instead of the main loft's top: an open car's roof panel over its cage, PEŠČENJAK's) } in the aerial's part
+                        height they stand on instead of the main loft's top: an open car's roof panel over its cage, PEŠČENJAK's),
+                        side: true (the fins, 3 and 5-16, stand beside the start number, fin's z the lane's middle: with the wing 16 they
+                        aren't moved to the side once more), lane: true (with side, on a short roof: the lane is clear of the windows too: the
+                        sunroof and the scoop as long as without a fin, but no wider than to it: GOLJAT, GOZDAR) } in the aerial's part
      zaluzije           m: { x0, y0, x1, y1 (the rear window's foot and top, middle), w (its half width) } in the tailgate's part:
                         slats over the glass (the stock: none; the rear wiper goes with them: the car's around) */
 (function () {
@@ -36,9 +39,11 @@
   // null: none there, the rods elsewhere); with mounts' back (a short roof) the sunroof and the scoop end ahead of it
   const FIN = { 3: 0.07, 5: 0.17, 6: 0.15, 7: 0.15, 8: 0.2, 9: 0.18, 10: 0.26, 11: 0.3, 12: 0.175, 13: 0.405, 14: 0.405, 15: 0.2, 16: 0.13 };
   DELI.finFront = (n, m) => FIN[n] != null && m && m.fin ? m.fin[0] + FIN[n] : null;
-  const roofBack = (K, m, M) => { if (m.back == null) return -9; const am = M && M.def.mounts && M.def.mounts.antena, f = am && K.fitted.antena ? DELI.finFront(K.fitted.antena, am) : null;
+  // (lane: a fin beside the windows: the roof to it as a narrow one, wr; 7 cm: the widest fin's half width and a gap)
+  const laneOf = (K, m, M) => { const am = M && M.def.mounts && M.def.mounts.antena; return am && am.lane && FIN[K.fitted.antena] != null ? Object.assign({}, m, { wr: Math.min(m.wr || 9, Math.abs(am.fin[1]) - 0.07) }) : m; };
+  const roofBack = (K, m, M) => { if (m.back == null) return -9; const am = M && M.def.mounts && M.def.mounts.antena, f = am && !am.lane && K.fitted.antena ? DELI.finFront(K.fitted.antena, am) : null;
     return f != null ? Math.max(m.back, f + 0.03) : m.back; };
-  function streha(K, n, m, M) {
+  function streha(K, n, m, M) { m = laneOf(K, m, M);
     const k = (n - 1) % 4, cat = (n - 1) >> 2;   // (fixed glass, tilting, sliding, panoramic; four options each)
     const XB = roofBack(K, m, M);   // (back: no window past it; -9: none such)
     const sc = !!K.fitted.stresna_zajemalka;   // (a scoop over it: the window shut (not tilted, not slid back), its deflector off)
@@ -102,7 +107,7 @@
 
   // ================================================================ stresna_zajemalka: scoops on the roof's front, their mouths forward
   // (the user's: sixteen that differ, with one, two or three inlets)
-  function zajemalka(K, n, m, M) {
+  function zajemalka(K, n, m, M) { m = laneOf(K, m, M);
     const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2;
     const rl = [9, 11, 12].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, MX = rl && rl.roof ? Math.min(m.x, rl.roof[0] - 0.12) : m.x;   // (a light bar on the roof's front edge: the mouth behind its feet)
     const LB = m.back != null ? MX - roofBack(K, m, M) : 9;   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)

@@ -79,7 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // and part, the aerial's rod where the Visoki one stands, a fin beside the number (clear of every wing), a stub behind the windscreen
       // (clear of the widest scoop); no louvres (the rear glass is short and narrow, and every garage wing stands on it)
       stresna_zajemalka: { x: 0.1, z: 0, part: 'scoop' },
-      antena: { x: -1.1, z: 0.32, fin: [-1.2, -0.28], side: true, front: [0.1, 0.46] },
+      antena: { x: -1.1, z: 0.32, fin: [-1.15, -0.28], side: true, front: [0.1, 0.46] },
 
       // (js/deli/bok.js) the mirrors (the stock one's housing; the garage's 6 cm on, on a foot on the A-pillar's painted sail), the doors
       // (inside their shut lines, the sill to the belt's highest point: the skin is clipped at the belt; the handle; the glass from the

@@ -65,11 +65,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.47, 0.6, 0.22], r: [-2.475, 0.64, 0.62], tube: [2.302, -2.402] },
       lovilci_blata: { x: [0.96, -1.97], z: [0.74, 1.06], y: [0.62, 0.22], sill: [-0.62, 0.72, 0.6, 0.93], part: 'body' },
       // (js/deli/streha.js) the sunroofs on the cab's roof between a wing on its back edge and the stock scoop; the scoop's mouth where
-      // the stock one has it; the aerials: the rod on the bed's rail at its right front corner, the fin ahead of a wing, the stub at the
+      // the stock one has it; the aerials: the rod on the bed's rail at its right front corner, the fin beside the number and the sunroof (lane) ahead of a wing, the stub at the
       // roof's front beside the scoop, the whip's foot at the roof's front edge; the louvres over the rear window in the cab's back wall
       streha: { x0: -0.45, x1: 0.04, xf: 0.01, xr: -0.47, back: -0.4 },
       stresna_zajemalka: { x: 0.32, z: 0, back: -0.4 },
-      antena: { x: -0.72, z: 0.88, fin: [-0.25, -0.45], side: true, front: [0.24, 0.5], whip: 0.31, part: 'body' },
+      antena: { x: -0.72, z: 0.88, fin: [-0.18, -0.5], side: true, lane: true, front: [0.24, 0.5], whip: 0.31, part: 'body' },
       zaluzije: { x0: -0.668, y0: 1.31, x1: -0.668, y1: 1.57, w: 0.55, part: 'body' },
       // (js/deli/bok.js) the mirrors on the doors' front corners, the doors inside their shut lines (the window from the B-pillar to the
       // A-pillar's slant, under the black line at the roof's edge; the rubbing strip and the pressed lines on the high door's own heights)
