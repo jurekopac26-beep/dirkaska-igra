@@ -576,7 +576,7 @@
       const gs = new GB(true), gbl = new GB(), blue = [0.1, 0.32, 0.86], gcl = LK.gravel ? [0.86, 0.82, 0.72] : [1.05, 1.05, 1.05], uvg = (p) => [p[0] / 2.5, -p[2] / 2.5];
       for (const [a, b, side, wd] of def.gravelStrips) {
         for (let d = a; d < b - 0.01; d += ds) {
-          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, o1 = o0 + wd * e(d), o1j = o0 + wd * e(Math.min(b, d + ds));   // (Rio: the sand traps' ends rounded off)
+          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, lb = (q, o) => (LK.gravelClip ? Math.max(o0 + 0.04, Math.min(o, (side > 0 ? T.br : T.bl)[q] - 0.3)) : o), o1 = lb(i, o0 + wd * e(d)), o1j = lb(j, o0 + wd * e(Math.min(b, d + ds)));   // (Rio: the sand traps' ends rounded off; LK.gravelClip, Sosnová: none drawn past the barrier)
           const A = Pt(i, side * o0, 0.036), B = Pt(i, side * o1, 0.036), C = Pt(j, side * o1j, 0.036), D = Pt(j, side * o0, 0.036);
           if (!LK.gravel) gs.quadUp(A, B, C, D, [gcl, gcl, gcl, gcl], [uvg(A), uvg(B), uvg(C), uvg(D)]);
           else {   // Rio's sand: darker and churned up by the tyres along the kerb, raked patches of lighter and darker sand further out
@@ -666,7 +666,9 @@
     for (const [a, b, sd] of def.ga || []) for (let d = a - 10; d <= b + 10; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
     for (const [a, b, sd] of def.walls || []) for (let d = a - 20; d <= b + 20; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;   // (the walls the track sets close to the road)
     const tyreOn = [new Uint8Array(N), new Uint8Array(N)];
-    if (!LK.tyresMap) for (const c of T.corners) { if (c.sev < 3) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir);
+    const tyreOff = LK.tyres ? [new Float32Array(N), new Float32Array(N)] : null;   // (LK.tyres: a track's own tyre walls, [[from, to, side, metres back from the barrier line], ...], instead of the rule below)
+    if (LK.tyres) for (const [a, b, sd, off] of LK.tyres) for (let d = a; d <= b; d += ds / 2) { const i = T.idx(sAt(d)); tyreOn[side2(sd)][i] = 1; tyreOff[side2(sd)][i] = off || 0; }
+    else if (!LK.tyresMap) for (const c of T.corners) { if (c.sev < 3) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir);
       for (let k = c.i0 - 10; k <= i1c + 14; k++) { const ii = ((k % N) + N) % N; if ((si ? T.gravR : T.gravL)[ii]) tyreOn[si][ii] = 1; } }   // (LK.tyresMap: only the map's tyre walls, def.tyres: Zandvoort)
     for (const [a, b, sd] of def.tyres || []) for (let d = a; d <= b; d += ds) tyreOn[side2(sd)][T.idx(sAt(d))] = 1;   // (and where the map has them: the look only, on the same line)
     const baleOn = [new Uint8Array(N), new Uint8Array(N)];   // (the 1930s: straw bales round the outside of the corners)
@@ -704,7 +706,7 @@
       return gr.row(p, c);
     };
     const tyreRow = (gt, i, side, u) => {   // a tyre wall: the textured face towards the road, a dark top
-      const bar = barF(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32], Pt = PtF;
+      const bar = barF(i, side) + (tyreOff ? tyreOff[side2(side)][T.idx(i * ds)] : 0), o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32], Pt = PtF;
       let p = [Pt(i, o, -0.1), Pt(i, o, 0.95), Pt(i, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
       if (side < 0) { p = p.reverse(); uv = uv.slice().reverse(); c = c.slice().reverse(); }
       return gt.row(p, c, uv);
@@ -747,7 +749,7 @@
       const fc = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (!fc[i] || !fc[j] || (side === PSD && PD && (pitOpen(i) || pitOpen(j))) || (LK.fence && !LK.fence.sides.includes(side))) { acc += ds; continue; }   // (none where the pit lane joins the circuit, nor on the sides a track keeps open)
-        const e = fc[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y + (T.bank ? nrBankY(ii, o) : 0), T.pz[ii] + T.nz[ii] * o]; };
+        const e = (fc[i] === 2 ? 1.25 : 0.55) + (tyreOff ? tyreOff[side2(side)][i] : 0), Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y + (T.bank ? nrBankY(ii, o) : 0), T.pz[ii] + T.nz[ii] * o]; };
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         const fl = LK.fence, fc0 = fl ? fl.col : W1, ft = fl ? fl.top : 4.2, fv = fl ? (ft - 1) / 2.46 : 1.3;   // (a track's own mesh colour and height)
         fenceG.quadO(Q(i, 1.0), Q(j, 1.0), Q(j, ft), Q(i, ft), fc0, ins, [[u0, 0], [u1, 0], [u1, fv], [u0, fv]]);
