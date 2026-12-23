@@ -77,7 +77,8 @@ const SETUPS = {
 // (Ella's formula 4: from 6 s it only grazes the verge, no panel off; its truck 5.5 (zbirna N5, Ella's car is the truck there): from 6 s
 // it only rubs the verge, no panel off; at 5.5 s it hits the bank, three panels off)
 // (Porto Moniz prototype 4: at 6 s it only dents the car, no panel off)
-// (Seoul's rally car 5 and muscle car 6.5: from 6 s the left lock only dents them against the concrete blocks, no panel off; its truck 5 (zbirna N6,
+// (Seoul's rally car: 6 s again, 23. 12. 2026: on the road as built since #2059 it loses panels there, at 5 s it only dents)
+// (Seoul's rally car 5 (until #2059) and muscle car 6.5: from 6 s the left lock only dents them against the concrete blocks, no panel off; its truck 5 (zbirna N6,
 // Seoul's car is the truck there): at 4-4.5 s and at 6-6.5 s it only dents or rubs the blocks, no panel off; at 5 s one panel off; its electric car, the road car since later tracks, 5.5 after the gentler smoothing at the Sowol-ro junction, #1337: from 6 s and at 4-4.5 s no panel off)
 // (Espinazo del Diablo's rally 5: from 6 s the left lock only dents the car against the guardrail, no panel off)
 // (Killar ev 7:
