@@ -152,6 +152,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('aero', () => { K.box(1.94, 0.16, 0, 0.24, 0.025, 1.76, 0, DK, null, null, { part: 'bumperF' }); K.box(-2.22, 0.15, 0, 0.14, 0.13, 1.3, 0, DK, null, null, { part: 'bumperR' }); });
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata']) K.deli(id, () => {});
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });
+        // the stock aerial (Visoki) is the shared one js/avti-realizem.js adds after this build, on the K under this one: with a garage
+        // aerial fitted that one rod (0.004 thick, at z 0.35) is left out; the shared wipers stay
+        const KS = Object.getPrototypeOf(K);
+        if (K.fitted.antena && KS.hasOwnProperty('bar')) { const bar = KS.bar; KS.bar = (p, q, r, col, o) => { if (r !== 0.004 || p[2] !== 0.35) bar(p, q, r, col, o); }; }
         K.part('trunk', () => K.deli('zaluzije', () => {}));
         // the mirrors in the paint
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.62, 0.95, sd * 0.91, { col: P }); });
