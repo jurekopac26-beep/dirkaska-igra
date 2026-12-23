@@ -20,6 +20,8 @@ Odločitev uporabnika 29. 11. 2026 ob ~2.40 (račun biketraveler, v pogovoru): �
 | 13 | Encarnación, Paragvaj | `encarnacion` | rally makadam, rdeča zemlja | |
 | 15 | Piggs Peak, Esvatini | `piggspeak` | gorski makadam, plantaže | |
 
+Št. 14 (Minas, Urugvaj) ni v tej zbirki; ima svoj PR #1817.
+
 ## Pravila teh prog
 - **Dolžina 3–8 km** (uporabnik 29. 11.; izjema od 1–5 km samo za teh 15). Ovinkasta, brez dolgih ravnin (Ouninpohja je odpadla kot preravna).
 - **Ime »Kraj, Država«**, samo zemljepisno: brez imen dirkališč, reli dirk, prireditev, podjetij, oseb. Kraj in id za 1 in 4 določi seja iz OSM.
