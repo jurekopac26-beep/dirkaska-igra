@@ -15,7 +15,7 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 
 ## Odgovori na karticah: trava, tribune, zid boksov (23. 12. 2026)
 
-Trije odgovori uporabnika na karticah (#1627). Vožnja, črta, širina ceste in črta trka so nespremenjene; spremeni se samo videz (`zvCards` v `js/world-zandvoort.js`).
+Trije odgovori uporabnika na karticah (#1627). Črta, širina ceste in črta trka so nespremenjene; ti trije odgovori spremenijo samo videz (`zvCards` v `js/world-zandvoort.js`). Vožnja se spremeni samo v fiziki »Nova«, na petih pokošenih pasovih ob cesti (alineja »Pod kolesi«); v »Klasični« je enaka.
 
 - **Prod brez vira → košena trava s progami** (odgovor 2): pet izletnih con, ki jih OSM nima kot prod ali pesek, je zdaj košena trava v 3 m širokih svetlih in temnih pasovih, v barvi roba ob progi: desno 758–944 m, desno 1.200–1.316 m, levo 1.370–1.468 m, desno 3.104–3.262 m, levo 3.645–3.918 m. Pri 3.645 m trava v 16 m preide v prod, ki ga OSM ima.
 - **Tribune brez vira ostanejo kot začasne tribune za dan dirke** (odgovor 1): levo 330–420 m, desno 790–860 m, levo 3.710–3.790 m. OSM jih nima; geometrija se ne spremeni.
