@@ -135,3 +135,53 @@ Veja `dodelava/tatev-faza-2` nad `dodelava/tatev-odgovori`. Vsa proga s kamero z
 
 - Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215; 424 tisoč oglišč, največ 486 (enako kot prej).
 - Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026; Terrain Tiles (AWS Open Data), samo za primerjavo višin.
+
+## Tretja faza, 23. 12. 2026 (biketraveler, K22)
+
+Veja `dodelava/tatev-faza-3` nad `zbirna/faza-2-2312`. Izvedeni odgovori s strani Odločitve (kartice 303–307). Os, širina in višine ceste so enake (zgoščena vrednost višin pred in potem ista); fizika vožnje ni spremenjena. Slike pred/po (kamera za avtom): `docs/slike/tatev-faza-3/tatev-<m>m-pred-po.webp`.
+
+- **303, konci poti (odgovor 3: podaljšamo po zemljevidu)**: 13 od 14 stranskih poti gre naprej po svoji poti iz OSM (387 točk, prej 109): do konca poti, do križišča z drugo potjo, nazaj do 14 m od te ceste ali največ 350 m (meja 350 m je **ocena brez vira**: do kod se pot vidi s ceste). Dolžine: 1141 D 99 m (križišče), 1141 L 350, 1290 L 81 (konec), 1290 D 74 (križišče), 1450 L 249 (konec), 1661 L 350, 2075 D 350, 2157 L 334 (nazaj ob cesti; vrstica gre **delno po OSM `highway=path`**, torej po stezi in ne samo po kolovozu, narisana pa je kot druge stranske poti), 2518 L 64 (enako, takoj nazaj ob cesti), 2745 D, 3037 D, 4332 D, 4456 D, 4723 D po 350. Vrstice so vpisane ročno: `tools/cesta/izvoz.py --vpisi` bi jih spet odrezal na 64 m. Ob daljših poteh je manj rastja (dreves 6900, prej 6936; grmov 7104, prej 7145), razpored rastja ob progi se je zato premešal (popravljeno, glej »Popravek po pregledu«).
+- **304, hiše (odgovor 2: okna in vrata)**: stikalo `okna` samo v `KR.tatev.house`: okno 1,2 × 1,3 m na vsakih ~3,5 m na vseh štirih stenah in v vsakem nadstropju (razpored kot pri Mombasi), vrata 1 × 2,1 m na sredini stene proti cesti. Število hiš (40), mere, barve in strehe so enake; ruševina ostane brez. Mere, razmik in mesta oken in vrat so **ocena brez vira** (OSM jih nima).
+- **305, dovoz (odgovor 3: ograjo odpremo)**: `wide: [[2530, 2548, 1, 12, 10]]` (po pregledu prehod 20 m, glej spodaj): ograja na desni gre za makadamsko parkirišče (obris iz OSM sega do ~25 m od osi; metri so **ocena** po obrisu). Avto lahko zapelje po dovozu in na parkirišče. Posledica: trije parkirani avti se ne narišejo več, ker so zdaj v voznem pasu in nimajo trka (glej vprašanje spodaj).
+- **306, drevored (odgovor 2: ograjo primaknemo, pet dreves)**: `walls: [[2712, 2736, 1, 1.2, 20]]`: ograja 1,2 m za robom asfalta (odmik 1,2 m je **ocena brez vira**: v OSM črte ograje ni). Pet dreves `way 783230314` (prej eno); prvo je premaknjeno na 1,5 m za ograjo. V tretji fazi sta se izrisali samo dve (~2706 in ~2720 m desno), tri je izločilo splošno redčenje dreves ob cesti; vseh pet se izriše od popravka K56 spodaj.
+- **307, gozd (odgovor 1)**: ostane kot zdaj.
+
+**Rob trka, desna stran** (metri od osi; leva stran enaka na vsej progi, desna enaka povsod drugje):
+
+| m po startu | prej | zdaj |
+|---|---|---|
+| 2522 | 14,24 | 15,49 |
+| 2530–2540 | 14,3 | 26,3 |
+| 2550 | 13,69 | 24,44 |
+| 2700 | 14,3 | 11,03 |
+| 2710 | 14,3 | 5,26 |
+| 2720–2730 | 14,3 | 5,0 |
+| 2740 | 14,3 | 5,97 |
+| 2750 | 14,3 | 12,29 |
+| 2754 | 14,27 | 14,01 |
+
+- Zmogljivost (telefon, NIZKA): 176 klicev na sliko, največ 217 (prej 175 / 215); 428 tisoč oglišč, največ 490 (prej 424 / 486). Pod mejo ~300 / ~900 tisoč.
+- Potreben golden (ni osvežen, samo `golden.yml`): za `tatev` `world` (že prej rdeč na osnovi), `perf` in vse, kar meri vožnjo ob robu trka na 2520–2560 m in 2690–2755 m (simulacija, dirke). Druge proge istega graditelja niso spremenjene (stikalo `okna` ima samo Tatev).
+- Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026.
+
+### Popravek po pregledu B557, 23. 12. 2026 (biketraveler, K45)
+
+Veja `dodelava/tatev-popravek-2312` nad `dodelava/tatev-faza-3`. Os, širina, višine in fizika vožnje enake; trije parkirani avti niso spremenjeni (vprašanje spodaj ostane odprto).
+
+- **Ograja pri ~2520 m**: prehod razširitve je dolg 20 m namesto 10 (`wide: [[2530, 2548, 1, 12, 20]]`), ograja gre ven v blagem loku namesto v ostrem cikcaku (največji odklon ~42° namesto ~61°). Rob trka na desni se zato spremeni samo na prehodih 2512–2528 m in 2550–2566 m (tam je do ~6,5 m bolj zunaj kot v tretji fazi); na 2530–2548 m in drugod je enak.
+- **Rastje**: drevesa in grmi iz mreže so že prej imeli stalna mesta. Po celi progi so se premešale **jase z živalmi** (`js/world-zivali.js`), ki drevesa izrežejo: vse so jemale en zaporedni naključni tok, zato je vsaka sprememba ob cesti premaknila vse jase za njo. Tatev ima zdaj `zivali.tok`: koraki ob cesti imajo svoj tok, vsak korak svojega po zaporedni številki. Sprememba ob cesti premakne samo jase ob njej. Preverjeno z isto kodo in stikalom nad stanjem pred tretjo fazo in po njej (K56, VISOKA): drevesa in grmi iz mreže se razlikujejo samo na 1190–4990 m ob podaljšanih poteh, razširitvi in drevoredu (159 mest), od 4990 m do cilja nobeno; od jas se premakne ena (2058 L → 2068 D). Prejšnja trditev »od 4840 m do cilja nobene« ni držala za skale ob cesti, ki so se še premešale po celi progi (popravek K56 spodaj). Druge proge stikala nimajo in so enake.
+- **Omejitev**: mest jas pred tretjo fazo ni mogoče vrniti točno, ker je bil stari tok odvisen od vsega pred jaso; jase na Tatevu so zato enkrat na novih mestih, odslej pa stalne. Število se je s tem spremenilo (ni enako kot prej): na VISOKI 26 → 19 mest (skupin živali 19 → 16, živali 42 → 33, panjev 7 → 3), na NIZKI 15 → 13 mest (skupin 9 → 8, živali 15 → 29, panjev 6 → 5).
+- Potreben golden kot zgoraj (samo `golden.yml`).
+
+### Popravek po pregledu B589, 23. 12. 2026 (biketraveler, K56)
+
+Ista veja. Os, širina, višine, rob trka in fizika vožnje enaki; parkirani avti niso spremenjeni.
+
+- **Pet dreves (306)**: pet dreves drevoreda ima v `def.trees` oznako `2`: posadijo se ne glede na redčenje dreves ob cesti (`IChunks.add`, `js/world.js`). Na NIZKI in VISOKI se izriše vseh pet (2706, 2714, 2720, 2726 in 2732 m desno, 6,5–14,1 m od osi; prej dve). Oznako ima samo teh pet dreves; druge proge je nimajo.
+- **Skale ob cesti**: jemale so en zaporedni naključni tok (`js/world-kratke.js`), zato je vsaka izpuščena skala premaknila vse za njo. Tatev ima zdaj `rocks.tok`: vsako mesto vsake zanke (grušč, kamni ob cesti, bloki, čeri, pečine in gola skala z zemljevida) ima svoj tok po zaporedni številki mesta. Preverjeno z odtisom (mesto, velikost in zasuk vsake skale, VISOKA) nad stanjem pred tretjo fazo in po njej: s starim tokom se razlikuje 5591 vnosov po celi progi (od −196 do 7406 m), z novim 112 (3145 → 3117 skal), vsi na 1190–4754 m ob podaljšanih poteh, razširitvi in drevoredu; drugod so skale enake.
+- **Omejitev** (kot pri jasah): mest skal pred tretjo fazo ni mogoče vrniti točno, ker je bil stari tok odvisen od vsega pred skalo; skale na Tatevu so zato enkrat na novih mestih (število enako: 3117), odslej pa stalne.
+- Zmogljivost (844 × 390, šest mest kroga): NIZKA 175 klicev na sliko, največ 215; 426 tisoč oglišč, največ 482. VISOKA 226, največ 287; 612 tisoč, največ 708. Pod mejo ~300 / ~900 tisoč.
+- Slike pred/po (kamera za avtom): veja `slike/tatev-k56`.
+- Potreben golden kot zgoraj (samo `golden.yml`).
+
+**Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
