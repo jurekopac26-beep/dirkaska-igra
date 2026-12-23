@@ -11,6 +11,9 @@ Ovinkasta cesta iz Cusca v hrib nad mestom, mimo inkovskih zidov Sacsayhuamána 
 - **Obcestje** (`js/world-cusco-obcestje.js`, po OpenStreetMap): žive meje, stranska cesta iz krpanega asfalta, betonske poti, steze iz uhojene in gole zemlje, servisna pot in nizke razvaline obzidja s presledki. Poti se ustavijo na robu asfalta na nizkem nasipu čez jarek, drugi konci zbledijo v tla. Žive meje so samo onkraj voznega obcestja (do ~15 m od sredine ceste; brez trkov bi avto peljal skoznje), zato večinoma od cilja naprej. Privzeto (ni v OSM): meje strižene 1,3 × 1 m (možnost b: proste 2,2 × 1,5 m), razvaline do 1,2 m. Vožnja, fizika in hribi se ne spremenijo.
 - **Daljni pogled in dolina** (dodelava 7. 12. 2026): kotlina Cusca okoli ~16 km iz Copernicus GLO-30 (mreža 200 m, `def.farDem`, 3.240–4.420 m): dno kotline v barvi opečnatih streh mesta, pobočja z evkaliptusi in travo, višje rjava puna, na strmih stenah skala; dolina pod cesto iz `js/world-dolina-bt.js` se nanj spoji.
 - **Zanimivosti** (OpenStreetMap, do 60 m od ceste, z vrsticami komentatorja): evkaliptov gozd (19 m), zidovi Sacsayhuamána (30–51 m), vsek v pobočju, meja arheološkega parka, parkirišče ob cesti; na podaljšku gole skale (38 m), gozdiček (7 m) in igrišča za odbojko ob cesti (3–5 m); vseh sedem serpentin. Razvaline trdnjave na vrhu (Muyuqmarka) so 113–135 m od ceste, zato niso med zanimivostmi; razgledišča so 69–127 m od ceste.
+- **Dopolnitev realizma** (`js/world-cusco-realizem.js` in `js/world-cusco-obcestje.js`, po OpenStreetMap, 21. 12. 2026): še 77 stavb do 250 m od ceste, gozdovi in grmičevje v rabi tal (16 m), drevoredi (109 dreves), podporni zidovi z zemljo za njimi ob križišču na cilju (~103 m, visoki 2 m), vrata na betonski poti, avtobusna postaja, naslikana hitrostna grbina (656 m) in trije novi odcepi (1776 m, 2384 m in PE-28G proti severu na cilju). Vrata in postaja sta premaknjena za črto ograje (v resnici 5 in 2 m od sredine ceste). Privzeto (ni v OSM): etaže stavb, razmik in vrsta dreves v drevoredih, kamen zidov, videz vrat in postaje, barva grbine; cesta pod grbino ostane ravna. Ni narisano: počivališče (v OSM samo točka) in zid brez podane višine. Vožnja, fizika in trki se ne spremenijo.
+- **Dodelava po popisu na 200 m** (23. 12. 2026): krpe po tleh imajo mehak, prosojen rob in nižji kontrast (`mehkeKrpe` v `js/world-cusco.js`); sive skale so vkopane v pobočje, prej so na spodnji strani visele do ~1 m nad tlemi (`rocksIn`); odcepa w309669615 (1776 m) in w82315404 (2926 m) imata zaobljen priključek, obrabljen rob in ob cesti ton ceste; živa meja je temnejša z neravnim vrhom; servisna pot pri 1000 m je brez ostrega pregiba in manj oranžna; dodani so tabla z zemljevidom brez napisa (1020 m levo, zamaknjena za črto ograje), dve goli skali (w1039912189, w1185062994) in črte treh igrišč za odbojko (2618 m desno). Predpostavke: polmer priključkov 8 m, zaobljitev poti 4 m, višina skal do 0,9 m, velikost table. Telefon (`perf.test.mjs`): 142 klicev na sličico (prej 139), 441 tisoč oglišč (prej 453).
+- **Realizem, druga faza** (23. 12. 2026): ustje stranske ceste pri 1490 m nima več luknje, kjer so tla gledala skozi asfalt, in tekstura asfalta tam ni več raztegnjena (`mouthFine`, samo Cusco). Dodane so zemeljske poti iz OpenStreetMap, ki se stikajo s cesto: w691120617 (1357 m), w691120616 (1382 m), w1184905365 (1739 m), w1039912211 (1975 m), w1185064183 in w1039906929 (2859 m) ter w1039912210 ob odcepu 2384 m, in živi meji w1039912188 in w1039912197. Širina 1 m in podlaga poti sta privzeti, ker ju OSM ne navaja. Višina ceste je bila na vsakih 100 m primerjana s Copernicus GLO-30: povprečna razlika 0,1 m, največja 7 m (500 in 1700 m, kjer je profil zglajen); ni spremenjena. Po pregledu: skale, ki je pri ~1900 m delno stala na poti w1039912211, ni več (`rockOff`; druge skale so ostale na mestu), pot w1185064183 pa pri ~2865 m zbledi tik pred zemljo za podpornim zidom, prej je šla pod njo (do 1,8 m); potek poti po OSM je enak. Slike: `docs/slike/cusco/faza2-*` (1900 m s prosto kamero, ker se s kamero za avtom to mesto ne vidi; 2870 m s kamero za avtom).
 - **Podatki**: sredinska črta, stavbe in parkirišče iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`, nastavitve v `tools/predogled/proge.json`).
 - **Približki**: drevesa (evkaliptusi), trava, skale in ljudje so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij. Kamni zidov so izmišljeni (oblika in velikost po splošnem poznavanju kraja), ne posnetek resničnih.
 - **Pravno**: samo zemljepisna imena (Cusco, Sacsayhuamán). Kipa na hribu nad mestom v igri ni; cesta in ovinki nimajo imen po osebah.
@@ -19,3 +22,30 @@ Vire glej v `README.md` pod »Zasluge«.
 
 - **Dan dirke** (`js/world-cusco-dan.js`, odločitev 9. 12. 2026: B): policijska zapora pod startom in za ciljem (križišče s PE-28G), stožci in zapornice, reševalno in gasilsko vozilo; kovinske ograje, stranišča, redarji, rumeni trak okoli serpentin in dve majhni skupini gledalcev na pobočju. Vse stoji za črto ograje, brez trkov in brez napisov; različici A in C ostaneta za primerjavo (`?cuscodan=A|C`, slike `docs/slike/cusco-dan-dirke/`).
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026 po podaljšanju: `node tools/izletna-cona.js cusco`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,8 m od roba): izletna cona je.
+
+## Drugi krog ocen (23. 12. 2026)
+
+Kamera za avtom, ležeče, suho, dan; 27 mest po celi progi. Ocene 1–5.
+
+| Odsek (m) | cesta | obcestje | stavbe | rastje | teren | opomba |
+|---|---|---|---|---|---|---|
+| 0–400 | 4 | 4 | 4 | 4 | 4 | skale v pobočju, brez ostrih krp |
+| 400–800 | 4 | 4 | 4 | 4 | 4 | |
+| 800–1200 | 4 | 4 | 4 | 4 | 4 | živa meja, servisna pot, tabla |
+| 1200–1600 | 4 | 4 | 4 | 4 | 4 | počivališče ni narisano (vprašanje 2) |
+| 1600–2000 | 4 | 4 | 4 | 4 | 4 | priključek 1776 m |
+| 2000–2360 | 4 | 4 | 4 | 4 | 4 | |
+| 2360–2440 | 4 | 3 | 4 | 4 | 3 | izbočena kopa, temne ploskve in stebrički ograje v zraku: klanci #2102 in ograje #2119, tu ni spremenjeno |
+| 2440–2800 | 4 | 4 | 4 | 4 | 4 | tri igrišča od sedmih (vprašanje 1) |
+| 2800–cilj | 4 | 4 | 4 | 4 | 4 | priključek 2926 m |
+
+Vprašanja (ni dokazano, zato ni spremenjeno):
+
+1. **Širina ceste**: OSM navaja 4 pasove do ~1776 m, širine v metrih ne; v igri je 7,6 m (potrjena izjema). Štiri igrišča (w1120930475–478) imajo po OSM vogal 3,3–4,6 m od sredine ceste, torej na asfaltu igre ali tik ob njem, zato niso narisana.
+2. **Počivališče** n4760950921 (1404 m desno): OSM ne pove, kaj tam stoji.
+3. **Robni črti** sta rumeni; ali sta v Peruju beli, je domneva brez preverjenega vira.
+4. **Drevored** w1039912209 (2367–2529 m desno) stoji v obcestnem pasu igre, kjer ni trkov; ali ga smemo zamakniti za črto ograje?
+5. **Zid** w1185062985 in ograji w462566667, w1184931697: OSM ne navaja višine.
+6. **Bankina** ob asfaltu je oranžno rjav pas po celi progi (slika spodaj); za barvo in širino ni vira. Ali naj ostane?
+
+   ![Bankina in poti pri 1340 m](../slike/cusco/faza2-1340m-po.webp)

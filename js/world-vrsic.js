@@ -441,7 +441,8 @@
   }
   function stubGeo(K) {
     const w = T.w, we = w + (T.def.mouths === 'round' ? -0.04 : 0.02), N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];   // (we: where the side road's surface ends at the road's edge)
-    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yAt = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q));   // (the surface there, as the cars drive on it)
+    const dash = K.edge === 'dash', lh = !!T.def.leftHand, yOn = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q)),   // (the surface there, as the cars drive on it)
+      yAt = !T.def.stubRep ? yOn : (x, z, S, t) => { const y = yOn(x, z, S, t); if (t <= S.L) return y; const g = vrGround(x, z) + 0.15; return Math.abs(y - g) < 0.5 ? y : g; };   // (def.stubRep, Isuna: past its drivable end the lookup can stray to the main road's height; then the ground levelled under it, vrStubH)
     // the corners, and where the mouth crosses the road's edge: from one arc's end to the other's (mouthE), the verge at its surface there and where the barrier is open (mouthV)
     const cor = list.map(S => [stubCorner(S, 0), stubCorner(S, 1)]);
     const mouthE = [new Uint8Array(N), new Uint8Array(N)], mouthV = [new Uint8Array(N), new Uint8Array(N)];
@@ -458,7 +459,7 @@
     const draw = (S, n, G) => {
       const k = S.k, paved = !S.grav, tEnd = S.end === 2 ? S.L + 0.5 : S.Lend, hw = S.hw, gC = K.gCol, pC = K.paveC || [0.84, 0.84, 0.86], vC = K.gravC || [0.66, 0.58, 0.48], sC = K.shC || vC;
       const GV = K.gravV && G.v ? G.v : null, gcol = (x, z, c) => (GV && GVc ? GVc(x, z) : c);
-      const sh = RS() * 0.08 + 0.92, pc = paved ? [pC[0] * sh, pC[1] * sh, pC[2] * sh] : vC, GS = paved ? G.a : GV || G.s, uvS = paved ? (u, t) => [(u + 4) / 8, t / 8] : (u, t) => [u / 4, t / 6];
+      const sh = RS() * 0.08 + 0.92, pc = paved ? [pC[0] * sh, pC[1] * sh, pC[2] * sh] : vC, GS = paved ? G.a : GV || G.s, uvS = paved ? (u, t) => [(u + 4) / 8, t / 8] : (u, t) => [u / 4, t / 6], fine = paved && !!K.mouthFine;   // (K.mouthFine, only Cusco: the texture in world metres, the corners' fans in small triangles on the surface, below)
       const tA = Math.max(0, Math.min(S.tv[0], S.tv[1], S.te) - 1.5), tC = Math.max(S.tv[0] + S.lt[0], S.tv[1] + S.lt[1]) + 2, secs = [];
       for (let t = tA; ; t += t < tC ? 1 : 2) { const tt = Math.min(t, tEnd), p = T.stubPt(k, tt, F), nx = -p.tz, nz = p.tx;
         const shL = 0.6 * sstep(0, 1.5, tt - S.tv[0] - S.lt[0]), shR = 0.6 * sstep(0, 1.5, tt - S.tv[1] - S.lt[1]), us = [-hw - shL, -hw, -hw / 2, 0, hw / 2, hw, hw + shR];
@@ -470,7 +471,7 @@
         if (tt >= tEnd) break; }
       for (let a = 0; a + 1 < secs.length; a++) { const A = secs[a].pts, B = secs[a + 1].pts;
         for (let j = 0; j < 6; j++) { const p = A[j], q = A[j + 1], r = B[j + 1], s = B[j]; if (Math.hypot(p[0] - q[0], p[2] - q[2]) + Math.hypot(s[0] - r[0], s[2] - r[2]) < 0.05) continue;
-          const edg = j === 0 || j === 5, g = edg ? GV || G.s : GS, uv = GV && (edg || !paved) ? (P) => vUV(P[0], P[2]) : edg ? (P) => [P[4] / 4, P[5] / 6] : (P) => uvS(P[4], P[5]);
+          const edg = j === 0 || j === 5, g = edg ? GV || G.s : GS, uv = GV && (edg || !paved) ? (P) => vUV(P[0], P[2]) : edg ? (P) => [P[4] / 4, P[5] / 6] : fine ? (P) => [P[0] / 8, P[2] / 8] : (P) => uvS(P[4], P[5]);
           g.quadUp([p[0], p[1], p[2]], [q[0], q[1], q[2]], [r[0], r[1], r[2]], [s[0], s[1], s[2]], [p[3], q[3], r[3], s[3]], [uv(p), uv(q), uv(r), uv(s)]); } }
       // the two kerb returns: a fan from the corner's apex to its arc
       for (const [ci, C] of cor[n].entries()) { let CA = C.A, CT = C.UT;
@@ -488,6 +489,12 @@
         }
         const cl = P.map(p => (paved ? pc : gcol(p[0], p[2], pc)));
         for (let m = 1; m + 1 < P.length; m++) { const a = P[0], b = P[m], c = P[m + 1]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) < 1e-3) continue;
+          if (fine) {   // (a flat fan over a crooked mouth lets the ground through and stretches the texture: triangles of ~1.5 m, each corner on the surface)
+            const d = Math.max(1, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[2] - a[2]), Math.hypot(c[0] - a[0], c[2] - a[2]), Math.hypot(c[0] - b[0], c[2] - b[2])) / 1.5));
+            const at = (i, j) => { const x = a[0] + ((b[0] - a[0]) * i + (c[0] - a[0]) * j) / d, z = a[2] + ((b[2] - a[2]) * i + (c[2] - a[2]) * j) / d; return [x, yAt(x, z, S, S.te) + 0.055, z]; };
+            const tri = (p, q, r) => GS.triUp(p, q, r, [pc, pc, pc], [p, q, r].map(v => [v[0] / 8, v[2] / 8]));
+            for (let i = 0; i < d; i++) for (let j = 0; i + j < d; j++) { tri(at(i, j), at(i + 1, j), at(i, j + 1)); if (i + j < d - 1) tri(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)); }
+            continue; }
           GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); }
         // (K.lap, Kanaba's: the fan's side is a straight chord, the side road's edge a curve: where they part the verge showed through as a pale line; a strip K.lap m wide, 1 cm lower, runs in under the road's surface)
         if (K.lap && P.length > 2) { const sg = C === cor[n][1] ? 1 : -1, e = P[0], f = P[1], q = T.stubPt(k, (C.UT[0][0] + C.UT[1][0]) / 2, F), ix = q.tz * sg * K.lap, iz = -q.tx * sg * K.lap, lo = (p, dx, dz) => [p[0] + dx, p[1] - 0.01, p[2] + dz];

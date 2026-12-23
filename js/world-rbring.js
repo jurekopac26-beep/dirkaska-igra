@@ -524,11 +524,27 @@
     }
     /* ---- run-offs: pale asphalt from the kerb (or the edge) to just before the barrier where the barrier stands far out (Core: T.gravL /
        gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit ---- */
+    // (LK.pasGladek, Sakhir only: the asphalt runs out over LK.pasGladek m past its ends instead of one step, and the green band follows the
+    // kerbs' line smoothed over the same length, so it neither jumps at a kerb's end nor stops with a blunt cut)
+    const pasGladek = (rc, gb, side, flag, bar, kb, roC, grn) => {
+      const R = Math.max(1, Math.round(LK.pasGladek / ds)), sm = (x) => x * x * (3 - 2 * x), f = new Float32Array(N), o = new Float32Array(N), wide = new Float32Array(N);
+      for (let i = 0; i < N; i++) { let e = R + 1, k = 0; for (let q = -R; q <= R; q++) { const j = (i + q + N) % N; if (flag[j]) e = Math.min(e, Math.abs(q)); if (kb[j]) k = 1; } f[i] = sm(1 - Math.min(1, e / (R + 1))); wide[i] = k ? T.curbW : 0.05; }
+      for (let i = 0; i < N; i++) { let a = 0; for (let q = -R; q <= R; q++) a += wide[(i + q + N) % N]; o[i] = w + a / (2 * R + 1); }
+      const uvp = (p) => [p[0] / 8, -p[2] / 8], In = (i) => w + (kb[i] ? T.curbW : 0.05), Out = (i) => Math.max(In(i), lerp(In(i), bar[i] - 0.7, f[i]));
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N; if (f[i] <= 0 && f[j] <= 0) continue;
+        const oi = Out(i), oj = Out(j), a = Pt(i, side * In(i), 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * In(j), 0.028);
+        rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
+        const g = (k, out) => { const c0 = o[k] + 1.55, h = 0.65 * f[k]; return [Math.min(out, c0 - h), Math.min(out, c0 + h)]; }, [i0, i1] = g(i, oi), [j0, j1] = g(j, oj);
+        if (i1 > i0 || j1 > j0) gb.get(a[0], a[2]).quadUp(Pt(i, side * i0, 0.053), Pt(i, side * i1, 0.053), Pt(j, side * j1, 0.053), Pt(j, side * j0, 0.053), [grn, grn, grn, grn]);
+      }
+    };
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
     {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
+        if (LK.pasGladek) { pasGladek(rc, gb, side, flag, bar, kerb[side > 0 ? 1 : 0], roC, grn); continue; }
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
           const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
@@ -624,7 +640,7 @@
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const vergeAt = (i, side, d) => { const pr = rbVerge(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
     const drzava = def.name.split(',').pop().trim();
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava, dovoz: LK.dovoz }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (on a side road or within m of its edge + 1.8 m)
     if (SC) { out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }   // (crte: the edge lines' material, for the tests)
@@ -636,6 +652,10 @@
     for (const [a, b, sd] of def.stands || []) for (let d = a - 24; d <= b + 24; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
     for (const [a, b, sd] of def.ga || []) for (let d = a - 10; d <= b + 10; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
     for (const [a, b, sd] of def.walls || []) for (let d = a - 20; d <= b + 20; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;   // (the walls the track sets close to the road)
+    // a look's own lines (Sakhir, OSM), the look only: LK.wallS [[from, to, side], ...] concrete with a debris fence instead of the armco,
+    // without the advertising boards, LK.netS a debris fence behind the armco (metres after the start line); the barriers' lines stay
+    const lineS = (A) => { const F = [new Uint8Array(N), new Uint8Array(N)]; for (const [a, b, sd] of A || []) for (let d = a; d <= b; d += ds) F[side2(sd)][T.idx(sAt(d))] = 1; return F; };
+    const wallSOn = lineS(LK.wallS), netSOn = lineS(LK.netS);
     const tyreOn = [new Uint8Array(N), new Uint8Array(N)];
     for (const c of T.corners) { if (c.sev < 3) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir);
       for (let k = c.i0 - 10; k <= i1c + 14; k++) { const ii = ((k % N) + N) % N; if ((si ? T.gravR : T.gravL)[ii]) tyreOn[si][ii] = 1; } }
@@ -649,7 +669,7 @@
       if (LK.barKind) { const k = LK.barKind(i / N, side); if (k !== undefined) return k; }   // (the track's own, from its sources: Pembrey's tyre walls and rails per OSM; undefined: as below)
       if (tyreOn[side2(side)][i]) return 2;
       const d = dS(i * ds); if (d > -420 && d < 280) return 1;
-      return wallOn[side2(side)][i] ? 1 : 0;
+      return wallOn[side2(side)][i] || wallSOn[side2(side)][i] ? 1 : 0;
     };
     out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
@@ -692,7 +712,7 @@
           const r = k === 2 ? tyreRow(gt, fi, side, acc / 3) : railRow(gr, fi, side, k);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else if (k === 3) gr.link(prev, railRow(gr, fi, side, 3, ib), 0, 4); else gr.link(prev, r, 0, 4); } prev = r; pk = k;   // (bales: a row of its own closes the one before, so each bale has its own colour and height)
           if (k === 0 && (e0 || e1 || (ii === Math.floor(ii) && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's ends by a mouth too)
-          if (k >= 1 && k <= 2) fence[side2(side)][i] = k;
+          if (k >= 1 && k <= 2) fence[side2(side)][i] = k; else if (k === 0 && netSOn[side2(side)][i]) fence[side2(side)][i] = 1;
         }
       }
       addM(gr, rMat, true); addM(gt, tyMat, true);
@@ -704,7 +724,8 @@
     // advertising boards on the concrete walls (the game's own brands, tex.sponsors: 4 m boards, the text read from the road)
     if (!LK.noAds) { const sb = new Chunks(128 * CKF, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
-        const j = (i + 2) % N; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || kindAt((i + 1) % N, side) !== 1) continue;
+        const j = (i + 2) % N; if (wallSOn[side2(side)][i] && !wallOn[side2(side)][i]) continue;
+        if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || kindAt((i + 1) % N, side) !== 1) continue;
         if (odprto(side, i) || odprto(side, (i + 1) % N) || odprto(side, j)) continue;
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, bar = side > 0 ? T.br : T.bl, o = (ii) => side * (bar[ii] + 0.1);
         const A = Pt(i, o(i), 0.14), B = Pt(j, o(j), 0.14), C = Pt(j, o(j), 0.96), D = Pt(i, o(i), 0.96), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;

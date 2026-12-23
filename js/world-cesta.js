@@ -624,12 +624,12 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       }
     };
     // the strips (buckets of 256 samples by the mouth): the main road's tone at the mouth, then the road's own (a driveway or a track is
-    // pale gravel; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
+    // pale gravel, or o.dovoz: Sakhir's service roads; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
     const asfalt = (RBc, barva) => {
       const B = new Map();
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
-        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.asf ? [k1, k1, k1 * 1.02] : o.dovoz ? o.dovoz : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
           const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });

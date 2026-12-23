@@ -303,7 +303,7 @@
       if (S.bldOmit && S.bldOmit(x, z)) continue;   // (style.bldOmit: the ones the track draws itself, e.g. Krásna Hôrka's castle and chapel)
       const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
       for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz); if ((n.i >= 0 && n.dd < 1.5) || vrStubAt(px, pz, 0.8)) ok = false; }
-      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind }); }
+      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind, own: !!(S.ownHouse && S.ownHouse(x, z)) }); }   // (own, style.ownHouse: the track draws it itself in S.extra, it keeps its place and its collision block: Isuna)
     // the car parks (def.pulls [x, z, radius, distance]): a level plot at the road's height
     const pulls = [];
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
@@ -364,7 +364,7 @@
     const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92];
     const grv = new Uint8Array(N); if (T.sf) for (let i = 0; i < N; i++) grv[i] = T.sf[i] === 5 ? 1 : 0;
     const gravC = SN ? [0.84, 0.85, 0.88] : RD.gravel, snowRd = [0.83, 0.84, 0.88];
-    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel });
+    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel, mouthFine: RD.mouthFine });
     // the verge out from the shoulder (7 points [offset, height over the road]): in a snowy world the snow wall the ploughs leave just past the
     // barrier line (S.snowbanks; 0.6-1.7 m, rising and falling along the road): a slushy ramp from the shoulder, the wall's cut face, its top, its
     // back down to the ground; trodden low where people stand (the start, the finish, the checkpoints, the hairpins' crowds) and by the car
@@ -498,6 +498,7 @@
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = vrGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       const roofOf = () => (SN ? vary(roofSnow, RB, 0.03) : vary(S.bld.roofs[Math.floor(RB() * S.bld.roofs.length)], RB, 0.1));
       for (const b of blds) {
+        if (b.own) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++; continue; }
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b);
         if (b.kind === 2) { const col = vary([0.6, 0.62, 0.6], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 4.2, b.W, b.ang, col, null, true); gable(g, b.x, hi + 3.9, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.18, b.ang, roofOf(), col); }
         else if (b.kind === 3) { const wd = vary([0.5, 0.36, 0.22], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 2.5, b.W, b.ang, wd, null, true); gable(g, b.x, hi + 2.2, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.45, b.ang, roofOf(), wd); }
@@ -798,14 +799,16 @@
     if (API.treeLod) API.treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: js/world-prelaz.js)
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
+    // (S.rockOff(x, z, size): a rock that would reach onto a track's own path is built and dropped, so the others stay where they were; Cusco)
     if (S.rocks) {
       const RV = rng(S.seed * 7 + 7), grey = [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]];
       API.ROCK_SMOOTH = false;
       for (let s = 10; s < T.len - 10; s += 8) for (const side of [-1, 1]) {
         if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || isRun(x, z)) continue;
-        const y = vrGround(x, z), sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
-        const g = naSR(x, z) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
+        let y = vrGround(x, z); const sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
+        if (S.rocksIn) for (let k = 0; k < 8; k++) y = Math.min(y, vrGround(x + Math.cos(k * TAU / 8) * sz * 1.1, z + Math.sin(k * TAU / 8) * sz * 1.1) + sz * 0.05);   // (S.rocksIn: its lower side in the slope too, not over it; Cusco)
+        const g = naSR(x, z) || (S.rockOff && S.rockOff(x, z, sz)) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
         if (SN) rock(g, x, y + sz * 0.62, z, sz * 1.0, sz * 0.32, sz * 0.8, rot, [0.94, 0.95, 0.99], RV, 0.2);
       }
     }

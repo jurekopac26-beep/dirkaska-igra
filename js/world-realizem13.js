@@ -33,32 +33,36 @@
   const METAL = [0.6, 0.62, 0.65], PANEL = [0.72, 0.73, 0.7], POST = [0.58, 0.6, 0.62], CONC = [0.76, 0.76, 0.74];   // (CONC: the builder's concrete)
   // where a wall or a fence may stand: past the circuit's own barriers (2.5 m clear of them), not by the pit lane, not by a grandstand of the
   // builder's (def.stands: its side, 8 m to either end)
-  const keeper = ({ T, def, sAt }) => {
+  const keeper = ({ T, def, sAt }, pitSide) => {   // (pitSide: only the pit lane's own side of the pits' stretch is left free: gates)
     const st = (def.stands || []).map(([a, b, sd]) => [sAt(a - 8), b - a + 16, sd]);
     return (x, z) => {
       const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = i * T.ds;
-      if (Math.abs(o) <= (o > 0 ? T.br[i] : T.bl[i]) + 2.5 || T.pitAt(s)) return false;
+      const p = T.pitAt(s);
+      if (Math.abs(o) <= (o > 0 ? T.br[i] : T.bl[i]) + 2.5 || (p && !(pitSide && p.sd * o < 0))) return false;
       for (const [s0, w, sd] of st) if (sd * o > 0 && (((s - s0) % T.len) + T.len) % T.len <= w) return false;
       return true;
     };
   };
   // a wall by a line (f: x, z, x, z ...), h m high and 25 cm thick, following the ground in pieces of at most 8 m (as realizem 6's): its two
   // faces and its top in col, an end where a piece has no neighbour; the trees, the lots and the people 3 m off it
-  function wall(K, f, h, col) {
+  // (kos, Sakhir only: pieces of at most kos m, the ground taken as the highest and the lowest of both faces and the middle, so it neither
+  // sinks in nor floats over the dunes between two ends; a stretch under 8 m left between two gaps is not drawn)
+  function wall(K, f, h, col, kos = 0) {
     const { scen, nrGround, exclPush, CR } = K, P = pts(f), t = 0.125, cols = [col, col, col, col], keep = keeper(K);
     for (let k = 0; k + 1 < P.length; k++) {
       const a = P[k], b = P[k + 1], el = Math.hypot(b[0] - a[0], b[1] - a[1]); if (el < 0.05) continue;
-      const ux = (b[0] - a[0]) / el, uz = (b[1] - a[1]) / el, nx = -uz * t, nz = ux * t, n = Math.ceil(el / 8);
-      const at = (q) => [a[0] + ux * el * q / n, a[1] + uz * el * q / n], ok = (q) => q >= 0 && q < n && keep(...at(q)) && keep(...at(q + 1));
+      const ux = (b[0] - a[0]) / el, uz = (b[1] - a[1]) / el, nx = -uz * t, nz = ux * t, n = Math.ceil(el / (kos || 8));
+      const at = (q) => [a[0] + ux * el * q / n, a[1] + uz * el * q / n], ok0 = (q) => q >= 0 && q < n && keep(...at(q)) && keep(...at(q + 1)), kept = kos ? (() => {
+        const s = Array.from({ length: n }, (_, q) => ok0(q)); for (let q = 0; q < n; q++) if (s[q]) { let e = q; while (e + 1 < n && s[e + 1]) e++; if ((q || k === 0) && (e < n - 1 || k + 2 === P.length) && (e - q + 1) * el / n < 8) s.fill(false, q, e + 1); q = e; } return s; })() : null, ok = kept ? (q) => q >= 0 && q < n && kept[q] : ok0;
       for (let q = 0; q < n; q++) {
         if (!ok(q)) continue;
         const e0 = q ? q / n * el : -t, e1 = q + 1 < n ? (q + 1) / n * el : el + t;   // (a line's corners close)
-        const x0 = a[0] + ux * e0, z0 = a[1] + uz * e0, x1 = a[0] + ux * e1, z1 = a[1] + uz * e1, g0 = nrGround(x0, z0), g1 = nrGround(x1, z1);
+        const x0 = a[0] + ux * e0, z0 = a[1] + uz * e0, x1 = a[0] + ux * e1, z1 = a[1] + uz * e1, G = (x, z) => kos ? Math.max(...[-1, 0, 1].map(s => nrGround(x + s * nx * 3, z + s * nz * 3))) : nrGround(x, z), g0 = G(x0, z0), g1 = G(x1, z1), ft = kos ? 0.3 + Math.max(0, ...[-6, 0, 6].flatMap(s => [[x0, z0, g0], [x1, z1, g1], [(x0 + x1) / 2, (z0 + z1) / 2, (g0 + g1) / 2]].map(([x, z, y]) => y - nrGround(x + s * nx, z + s * nz)))) : 0.3;
         const V = (x, z, y, s) => [x + s * nx, y, z + s * nz], C = [(x0 + x1) / 2, (g0 + g1 + h) / 2, (z0 + z1) / 2], g = scen.get(C[0], C[2]);
-        for (const s of [-1, 1]) g.quadO(V(x0, z0, g0 - 0.3, s), V(x1, z1, g1 - 0.3, s), V(x1, z1, g1 + h, s), V(x0, z0, g0 + h, s), col, C);
+        for (const s of [-1, 1]) g.quadO(V(x0, z0, g0 - ft, s), V(x1, z1, g1 - ft, s), V(x1, z1, g1 + h, s), V(x0, z0, g0 + h, s), col, C);
         g.quadUp(V(x0, z0, g0 + h, -1), V(x1, z1, g1 + h, -1), V(x1, z1, g1 + h, 1), V(x0, z0, g0 + h, 1), cols);
-        if (!ok(q - 1) && !(q === 0 && k > 0)) g.quadO(V(x0, z0, g0 - 0.3, -1), V(x0, z0, g0 - 0.3, 1), V(x0, z0, g0 + h, 1), V(x0, z0, g0 + h, -1), col, C);
-        if (!ok(q + 1) && !(q === n - 1 && k + 2 < P.length)) g.quadO(V(x1, z1, g1 - 0.3, -1), V(x1, z1, g1 - 0.3, 1), V(x1, z1, g1 + h, 1), V(x1, z1, g1 + h, -1), col, C);
+        if (!ok(q - 1) && !(q === 0 && k > 0)) g.quadO(V(x0, z0, g0 - ft, -1), V(x0, z0, g0 - ft, 1), V(x0, z0, g0 + h, 1), V(x0, z0, g0 + h, -1), col, C);
+        if (!ok(q + 1) && !(q === n - 1 && k + 2 < P.length)) g.quadO(V(x1, z1, g1 - ft, -1), V(x1, z1, g1 - ft, 1), V(x1, z1, g1 + h, 1), V(x1, z1, g1 + h, -1), col, C);
         for (const [x, z] of [[x0, z0], [C[0], C[2]]]) { exclPush(x, z, 3); CR.exclAdd(x, z, 2); }
       }
     }
@@ -69,6 +73,7 @@
   const ownFence = ({ T, def, sAt, dS }) => {
     const N = T.px.length, F = [new Uint8Array(N), new Uint8Array(N)], si = (sd) => (sd > 0 ? 1 : 0);
     for (const [key, e] of [['stands', 24], ['ga', 10], ['walls', 20]]) for (const [a, b, sd] of def[key] || []) for (let d = a - e; d <= b + e; d += T.ds) F[si(sd)][T.idx(sAt(d))] = 1;
+    const lk = (API.rbLook || {})[def.id] || {}; for (const [a, b, sd] of [...(lk.wallS || []), ...(lk.netS || [])]) for (let d = a; d <= b; d += T.ds) F[si(sd)][T.idx(sAt(d))] = 1;   // (a look's own concrete and debris fences: Sakhir)
     for (const c of T.corners || []) {
       if (c.sev < 3) continue;
       const i1 = c.i1 < c.i0 ? c.i1 + N : c.i1, k2 = si(-c.dir), gr = k2 ? T.gravR : T.gravL;
@@ -81,10 +86,11 @@
   // fences, js/world-silkeborg.js; OSM has no heights); the posts in the scenery's chunks, the mesh of all of them in one mesh; the trees, the
   // lots and the people 2 m off them. Not where the builder's own debris fence stands in front (ownFence), nor a run shorter than 9 m that
   // such a cut leaves
-  function fences(K, list) {
-    const { scen, nrGround, exclPush, CR, root } = K, { GB, box } = API, fg = new GB(true), keep = keeper(K), own = ownFence(K);
+  function fences(K, list, gated) {   // (gated: the lines among them that are gates, held to the gates' own rule by the pits)
+    const { scen, nrGround, exclPush, CR, root } = K, { GB, box } = API, fg = new GB(true), strict = keeper(K), side = keeper(K, true), own = ownFence(K);
     const post = (x, z, rot) => box(scen.get(x, z), x, nrGround(x, z) - 0.2, z, 0.08, 2.35, 0.08, rot, POST);
     for (const f of list) {
+      const keep = gated && gated.includes(f) ? side : strict;
       const P = [];   // (the line in pieces of about 3 m: x0, z0, x1, z1, length, direction)
       for (let k = 2; k < f.length; k += 2) {
         const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3)), rot = Math.atan2(bz - az, bx - ax);
@@ -106,6 +112,19 @@
     if (fg.empty || !TEX || !TEX.fence) return;
     const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: TEX.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'osmFences'; root.add(m);
+  }
+
+  // gates across a service road ([x, z, the road's direction (deg)], ...), shut: two leaves of chain link 2.8 m wide in a steel frame, 2 m high
+  // like the fences (an estimate: OSM has no height)
+  function gates(K, list) {
+    const { scen, nrGround } = K, { box } = API, keep = keeper(K, true), H = 2.8, lines = [];
+    for (const [x, z, deg] of list) {
+      const r = deg * Math.PI / 180 + Math.PI / 2, c = Math.cos(r), s = Math.sin(r); if (!keep(x - c * H, z - s * H) || !keep(x + c * H, z + s * H)) continue;
+      const g = scen.get(x, z), y = nrGround(x, z); lines.push([x - c * H, z - s * H, x + c * H, z + s * H]);
+      for (const o of [-H, H]) box(g, x + c * o, nrGround(x + c * o, z + s * o) - 0.3, z + s * o, 0.14, 2.6, 0.14, r, POST);
+      for (const h of [0.12, 1.98]) box(g, x, y + h, z, 2 * H, 0.06, 0.06, r, POST, null, true);
+    }
+    return lines;
   }
 
   /* The lines as x, z (m: east, south of the start line's middle), from OpenStreetMap, the parts within 60 m of the circuit; the ways by
@@ -164,11 +183,11 @@
     [134.7, 498.9, 133.1, 508.2, 130.6, 513.7, 126.4, 520.5, 122.3, 524.5, 117.2, 528.7, 105.6, 535.4, 99, 538.6, 84.7, 543.4, 73.7, 545.5, 62.9, 546.7, 55.6, 546.9, 37.3, 545, -0.8,
       538.1],   // w1318983053: 158 m, s 3500-3620 L
   ] };
-  // Sakhir: OSM has walls all round its lap (barrier=wall; no height, no material) and a few fences. The wall nearest the road on either side
-  // is the circuit's own protective line, which the game's barriers are (also where OSM has it farther from the road than the game has
-  // its own): not drawn. Drawn: the parts of walls that, from every part of the lap within 60 m of them, stand 5 m or more behind another
-  // barrier OSM has on their side (a second line), in runs of 30 m or more, as concrete 2 m high (OSM has neither: as the fences), and the
-  // fences past the game's barriers, 30 m or more
+  // Sakhir: OSM has walls all round its lap (barrier=wall; no height, no material) and a few fences. A wall within 4 m of the game's barrier
+  // is that barrier: the builder's concrete there (LK.wallS in js/world-sakhir.js), not drawn again here. Drawn: the walls 4 to 60 m past the
+  // game's barriers, in runs of 9 m or more, cut at the service roads, the buildings and the pits, as concrete 2 m high (an estimate: OSM has
+  // no height, as with the fences), and the fences past the game's barriers. gate: the gates (barrier=gate) on the service roads: [x, z, the
+  // road's direction (deg)]
   const SK13 = { wall: [
     [218.1, -457.2, 220.1, -459.1, 224.6, -461.5, 230.1, -463.7, 235.6, -464.7, 241.2, -464.5, 246.7, -463.5],   // w1487646599: 31 m, s 760-800 R
     [338.2, -111.8, 328.3, -101, 320.8, -91.9, 311.9, -78, 302.8, -61.9],   // w1487646603: 61 m, s 2210-2262 R
@@ -176,6 +195,60 @@
     [149.3, 59.2, 145.4, 163.5],   // w1487655591: 104 m, s 2984-3086 R
     [218.6, 79.8, 218.1, 91.7, 218.6, 103, 220.5, 112, 222.4, 117.3, 224.9, 122.3, 231.4, 131.8, 235.5, 136.1, 239.9, 139.9],   // w1487646594: 67 m, s 3002-3058 L
     [143, 220, 140.9, 271.5],   // w1487655587: 52 m, s 3144-3194 R
+    [406.2, -500.9, 394.3, -505.3, 296, -543.6, 295, -539.1, 273.8, -542.3, 257.6, -543.7],   // w1360978575: 160 m, s 798-952 L
+    [164.1, -533.2, 162.3, -533.2, 150.8, -534.4, 141.9, -535.6, 134.9, -537.2, 128.8, -539.1, 122.9, -541.6, 117.2, -544.5, 111.8, -547.9, 106.7, -551.7, 105.8, -550.5],   // w1360978575: 63 m, s 604-718 L
+    [399.4, 269.8, 398, 285.7, 395.8, 299.6, 392.6, 313.4, 388.5, 326.9, 383.6, 340.2, 378, 353.1, 372.4, 363.9],   // w1487646567: 99 m, s 3416-3492 R
+    [553.4, 158.1, 543.6, 154.9, 533.5, 152.6, 524.8, 151.2, 516.1, 150.5, 508.5, 150.5, 501, 151.3, 493.7, 152.7, 485.4, 155.2, 477.5, 158.5, 476.7, 157.3, 469.4, 160.3,
+      462.3, 163.9, 455.5, 168.1, 448.6, 173.1, 442, 178.7, 436, 184.8, 430.4, 191.6, 425.4, 198.8, 420.9, 206.4, 416.5, 215.5, 412.9, 225, 410.2, 234.7, 404.5, 257],   // w1487646568: 209 m, s 3504-3748 R
+    [643.6, 202.4, 554.6, 164.9],   // w1487646569: 97 m, s 3752-3850 R
+    [666.6, 277.4, 669.1, 273.5, 672.5, 267, 675.3, 260.2, 676.3, 254.2, 676.3, 248.2, 675.3, 242.2, 673.5, 237, 671.1, 232.1, 667.9, 227.7, 664.1, 223.8, 658.9, 219.2,
+      653.4, 215, 645.2, 209.2],   // w1487646570: 83 m, s 3856-3982 R
+    [701.2, -217, 689.2, -239, 689, -240.5, 689.3, -242, 690.1, -243.3, 691.3, -244.3, 693.2, -244.9, 695.1, -244.7, 696.7, -243.7, 697.8, -242.1, 707.6, -223.6],   // w1487646571: 60 m, s 1538-1548 L
+    [337.7, 290, 332.4, 296, 325.3, 302.9, 318, 309.1, 310.3, 314.7, 302.1, 319.7, 293.6, 324.2, 284.9, 327.7, 275.9, 330.6, 266.7, 332.7, 257.4, 334.2, 247.5, 334.9,
+      237.6, 334.9, 227.7, 334.1, 219.9, 332.8],   // w1487646582: 132 m, s 3290-3444 L
+    [357.7, 248.2, 351.2, 259.2, 342.2, 273.3],   // w1487646583: 30 m, s 3464-3496 L
+    [444.2, 81.7, 434, 94.4, 424.4, 107.6, 415.5, 121, 410.6, 129.1],   // w1487646584: 58 m, s 3612-3650 L
+    [634.2, -171.1, 637.9, -173, 641.8, -174.4, 646.3, -175.3, 650.8, -175.4, 655.9, -174.4, 657.1, -173.8, 657.9, -172.7, 658.2, -171.5, 656.6, -163.6],   // w1487646589: 35 m, s 1638-1642 L
+    [569, -70.1, 579.9, -79.6, 590.1, -89.7, 599.7, -100.5, 608.7, -112, 616.9, -124.1, 624.3, -136.7, 638.1, -166.1],   // w1487646590: 120 m, s 1644-1726 L
+    [339, 48.2, 389.7, 24.5],   // w1487646592: 56 m, s 1988-2038 L
+    [242.8, 135.2, 251.6, 127.2],   // w1487646593: 12 m, s 3046-3054 L
+    [270, 110.5, 296.4, 86.3],   // w1487646593: 36 m, s 2072-2080 L
+    [258.3, -92.6, 224.9, -2.9, 223.6, -2.9, 222.4, 0.5, 228.5, 1.5, 225.1, 18.2, 222.2, 35.1, 219.8, 53.4, 218.1, 71.8, 219.3, 73.8, 218.8, 77.8],   // w1487646594: 184 m, s 2232-2998 L
+    [320.4, -383.7, 322.9, -377.8, 325.6, -369, 327, -357.9, 327.7, -346.7, 327.8, -336],   // w1487646596: 49 m, s 2464-2492 R
+    [246.3, -459.6, 257.7, -452],   // w1487646597: 14 m, s 802-816 R
+    [257.2, -468.6, 257.4, -471.3, 256.8, -474.9, 255.5, -478.3, 253.9, -481, 251.7, -483.3, 249.3, -485.1, 246.3, -486.7, 243.1, -487.7, 239.7, -488.4, 235.8, -488.5,
+      231.8, -487.9, 221.6, -484.6],   // w1487646600: 48 m, s 766-810 R
+    [298.3, -57.5, 294.1, -47.2, 290.4, -36.8, 287.1, -26.2, 282.6, -9.9, 280.2, 4.9, 278.2, 20.7],   // w1487646602: 81 m, s 2118-2204 R
+    [386.8, -146.4, 375.6, -140.3, 364.8, -133.5, 355.6, -127],   // w1487646603: 37 m, s 1862-1888 R
+    [483.4, -170.2, 467.2, -165.5],   // w1487646604: 17 m, s 1800-1810 R
+    [413.7, -149.8, 388.8, -142.6],   // w1487646604: 26 m, s 1846-1864 R
+    [575.8, -207.2, 537.1, -189.3],   // w1487646605: 43 m, s 1634-1664 R
+    [521.7, -182.2, 489.3, -167.2],   // w1487646605: 36 m, s 1766-1794 R
+    [757.3, -385.1, 693.3, -314.3],   // w1487646607: 95 m, s 1370-1486 R
+    [391, -467.8, 371.8, -466.2, 350.7, -463.6, 332.6, -460.7, 314, -457.4, 297.9, -453.7, 279.3, -448.2, 274.7, -452.4],   // w1487646610: 120 m, s 832-942 R
+    [144.2, 190.9, 143.2, 211.7],   // w1487655588: 21 m, s 3114-3136 R
+    [144.5, 172.2, 144.1, 181.7],   // w1487655589: 9 m, s 3096-3104 R
+    [500.3, -483.2, 424.4, -500.2],   // w1487655597: 78 m, s 970-1048 L
+    [843.9, -419, 816.5, -424],   // w1487655598: 28 m, s 1344-1348 L
+    [283, -283.6, 282.5, -288.3, 280.9, -296.7, 278.3, -304.9, 275.2, -312.4, 271.2, -319.6, 266.7, -326.3, 262.4, -331.2, 257.7, -335.6, 252.6, -339.5, 246.1, -342.7,
+      243.4, -343.3, 240.5, -343.2, 237.8, -342.4, 237.1, -342],   // w1487655599: 82 m, s 2428-2576 L
+    [222, -212.3, 225.4, -227.7, 229.3, -248, 233.5, -273.3, 236.9, -298.6, 240.1, -333.4],   // w1487655600: 123 m, s 2586-2708 L
+    [213.8, 336.3, 212.3, 335.8, 209.5, 334.3, 206.9, 332.3, 204.7, 329.7, 202.9, 326.7, 201.8, 323.5, 201.2, 319.8],   // w1487655604: 22 m, s 3244-3284 L
+    [-17.7, 697, 8, 683.9],   // w1487655606: 29 m, s 4732-4738 L
+    [-65.1, 571.5, -74.4, 601.5],   // w1487655607: 31 m, s 4808-4828 L
+    [-35.5, 457.8, -70.2, 570.2],   // w1487655608: 118 m, s 4828-4936 L
+    [9.5, 587.4, 5.9, 569.6, 2.6, 549.7, -0.1, 529.8, -2.1, 509.6],   // w1487655609: 79 m, s 4796-4884 R
+    [65.6, 613, 61.9, 614.3, 55.2, 615.9, 48.4, 616.8, 41.6, 617, 35.5, 616.2, 29.5, 614.7, 23.5, 612.2, 18, 609, 13.9, 606, 10.3, 602.5, 7.7, 598.9, 5.7, 595, 5.1, 593.3],   // w1487655610: 70 m, s 4672-4792 R
+    [86.4, -457, 66.4, -448.8, 61.2, -446.4, 56.3, -443.7, 51.8, -440.7, 47.7, -437.4, 44.5, -432.7, 41.6, -426.5, 37.1, -427, 34, -412.9],   // w1487655613: 75 m, s 414-644 R
+    [7.1, -575.2, 9.3, -601.8],   // w1487655615: 27 m, s 546-550 L
+    [198.9, -475.6, 189.4, -469.9, 180.3, -465.4, 170.4, -461.3, 160.2, -458, 149.7, -455.5, 139.1, -453.8, 130.6, -452.9],   // w1487655616: 73 m, s 664-734 R
+    [840, -349.9, 803.7, -331.7],   // w1487655618: 41 m, s 1380-1398 L
+    [760.4, -269.4, 760.5, -277.8, 761.5, -285.2, 762.8, -290.8, 764.8, -296.4, 767.2, -301.7],   // w1487655619: 33 m, s 1432-1462 L
+    [749.2, 291.8, 755.4, 282.9],   // w1487655621: 11 m, s 3946-3950 L
+    [652.6, 367.9, 662.6, 363.6, 672.4, 359, 681, 354.5, 689.5, 349.8, 696.4, 345.2, 702.9, 340.2, 715.5, 329.4, 746.4, 301.4],   // w1487655622: 116 m, s 3954-4040 L
+    [515.8, 406.9, 619.6, 380.2, 652.1, 373.3],   // w1487655623: 140 m, s 4044-4178 L
+    [442.5, 442.8, 479.9, 427.3, 511.7, 413.8],   // w1487655624: 75 m, s 4186-4260 L
+    [655, 122.2, 660.7, 126.2, 668.6, 132.4, 677, 139.8, 684.9, 147.7],   // w1489399034: 39 m, s 3824-3858 L
   ], fence: [
     [102.2, -545.4, 89.1, -577.2, 83.9, -587.8],   // w1487646667: 46 m, s 568-604 L
     [752.8, -453.9, 717.6, -460.4, 708.4, -458.6, 704.7, -453.4, 648, -465.5, 637.6, -467.2, 611.8, -468.6, 602.5, -470.9, 593.8, -474.2, 459.8, -503.1, 395.9, -519.2, 394, -517.2,
@@ -188,6 +261,13 @@
     [79.7, 665.1, 95.4, 656.3, 106.9, 677.4],   // w1487598823: 42 m, s 4668-4684 L
     [3.6, 707.6, 29.8, 692.9],   // w1487598823: 30 m, s 4724-4730 L
     [-80.9, 541, -66.8, 501.1, -78.7, 500.1],   // w1360978571: 54 m, s 4852-4892 L
+    [833.7, -439, 780, -448.9],   // w1360978576: 55 m, s 1326-1342 L
+    [772.2, -450.3, 754.7, -453.6],   // w1360978576: 18 m, s 1302-1320 L
+    [31.7, 691.9, 46.5, 683.6],   // w1487598823: 17 m, s 4716-4724 L
+    [68.3, 671.5, 77.9, 666.1],   // w1487598823: 11 m, s 4688-4698 L
+    [765, -387.7, 765.9, -391, 765.8, -393.6, 765, -396.1, 764.2, -397.4],   // w1487646608: 10 m, s 1324-1364 R
+  ], gate: [   // (n12582893503 s 2592 R, n12582893504 s 4430 L, n12586187230 s 3110 R, n12586187233 s 330 L; access=no)
+    [161.6, -335.2, 137.1], [311.4, 558.7, -119.4], [144.1, 186.1, 2], [-10.1, -329.7, 175.2],
   ] };
   // Quezaltepeque: the walls behind the fence at the venue's southern edge (barrier=wall; no height, no material: concrete 2 m, as Sakhir's),
   // 30 m or more, and the fences past the game's barriers, 30 m or more
@@ -212,6 +292,6 @@
   chain('sosnova', (K) => { for (const f of SO13.wall) wall(K, f, 3, PANEL); fences(K, SO13.fence); });
   chain('pembrey', (K) => { fences(K, PE13.fence); });
   chain('zandvoort', (K) => { fences(K, ZA13.fence); });
-  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); fences(K, SK13.fence); });
+  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC, 4); const g = gates(K, SK13.gate); fences(K, [...SK13.fence, ...g], g); });
   chain('quezaltepeque', (K) => { for (const f of QZ13.wall) wall(K, f, 2, CONC); fences(K, QZ13.fence); });
 })();
