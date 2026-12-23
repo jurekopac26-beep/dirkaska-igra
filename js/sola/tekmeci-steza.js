@@ -23,7 +23,7 @@
    step()       nothing of its own: the whole race runs in del.step (every physics step, whether vodenje calls the task's step or not,
                 so the rivals still on their way when the player is done keep being timed and get to their slots)
    done(ctx)    true once the player is past the finish (the rivals may still be racing: they finish and park by themselves)
-   score(ctx)   { pts, max, txt }: points by the player's place among the four (PTS: 1st 3, 2nd 2, 3rd 1, 4th 0; max 3). The mock-up
+   score(ctx)   { pts, max, txt }: points by the player's place among the four (PTS: 1st 100, 2nd 70, 3rd 40, 4th 10; not placed 0; max 100). The mock-up
                 shows only the place and the gap (»zmaga +0,31 s«), no points: this table is ours.
 
    HUD state (for T12): ctx.state['tekmeci-steza'] (= Sola.ctx.parts['tekmeci-steza'].st)
@@ -56,7 +56,8 @@
   const COLS = [0xffc61a, 0x3cc45a, 0xff7a1a];   // light: yellow, green, orange (the mock-up's rivals' colours)
   const REACT = [0.2, 0.1, 0.25];                 // the rivals' reactions at green (s; the mock-up: 0.1–0.25 s)
   const INTRO = 2, LIGHTS = 3;                    // the mock-up: 2 s intro, 3 s red lights
-  const PTS = [3, 2, 1, 0];                       // points by place (ours: the mock-up has none)
+  const PTS = [100, 70, 40, 10];                  // points by place (ours: the mock-up has none)
+  const points = (place) => PTS[place - 1] || 0;
   const LANE = 2.6, ROW = 7.5, BACK = 3;          // the grid: ±2.6 m, rows 7.5 m apart, the front row 3 m behind the line
   const OUT_A = 40, OUT_GAP = 9, OUT_D = 3.5, OUT_V = 11, OUT_DEC = 3;   // the slots past the finish: from 40 m on, 9 m apart, 3.5 m off the asphalt; at most 11 m/s there, braking 3 m/s²
   const RACES = {
@@ -169,7 +170,7 @@
     let gap = null;
     if (place === 1 && ord.length > 1) gap = R[ord[1]].fin - run.pT;
     else if (place > 1) gap = -(run.pT - R[ord[0]].fin);
-    return { place, n, pts: PTS[place - 1], max: PTS[0], t: run.pT, gap, order: ord.map(name), len: D.fin - D.line };
+    return { place, n, pts: points(place), max: PTS[0], t: run.pT, gap, order: ord.map(name), len: D.fin - D.line };
   }
   function tick(dt, P) {
     if (!run) return;
@@ -252,6 +253,7 @@
         return { pts: r.pts, max: r.max, txt: lt('{0}. mesto od {1}', r.place, r.n) + gs };
       },
     })),
+    points,   // (place) → its points
     // for T11 (the street race) and the tests
     cars() { return cars.slice(); },
     put(c, s, d) { const k = cars.indexOf(c); put(c, s, d); if (k >= 0) setMode(k, 'hold'); },

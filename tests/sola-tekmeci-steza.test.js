@@ -78,7 +78,7 @@ function runTask(id, label) {
   const sc = task.score();
   check(`${label}: the rivals stopped and stay still off the player's path`, moved(stop) < 0.05 && R.every(c => c.speed < 0.2 && Math.abs(c.q.d) > hw(c) + 0.5), 'moved ' + moved(stop).toFixed(2) + ': ' + R.map(c => `s ${c.q.s.toFixed(0)} d ${c.q.d.toFixed(1)} v ${c.speed.toFixed(2)} ${c.locked ? 'L' : ''}`).join(', ') + ', player s ' + P.q.s.toFixed(0));
   check(`${label}: ctx.state.dirka taken away after the race (the street race writes its own)`, ctx.state.dirka == null);
-  check(`${label}: a placing and points`, res() && res().place >= 1 && res().place <= 4 && sc && sc.pts === [3, 2, 1, 0][res().place - 1] && sc.max === 3 && typeof sc.txt === 'string', sc && res() && `${sc.txt} · ${sc.pts}/${sc.max} · ${res().t.toFixed(2)} s`);
+  check(`${label}: a placing and points`, res() && res().place >= 1 && res().place <= 4 && sc && sc.pts === [100, 70, 40, 10][res().place - 1] && sc.max === 100 && typeof sc.txt === 'string', sc && res() && `${sc.txt} · ${sc.pts}/${sc.max} · ${res().t.toFixed(2)} s`);
   check(`${label}: the HUD state (place, distance to the finish, countdown)`, st.place === res().place && st.toGo === 0 && st.count === 0 && st.len > 250);
   return res() || { t: NaN, place: 0, gap: null };
 }
@@ -88,6 +88,11 @@ const b = runTask('sprint', 'šprint again');
 check('the task again: the same distance, a similar time', Math.abs(a.t - b.t) < 0.4 * Math.min(a.t, b.t), a.t.toFixed(2) + ' / ' + b.t.toFixed(2) + ' s');   // (the player on the autopilot can be pushed off in a touch: a margin)
 const c = runTask('dirka500', 'dirka 500 m');
 check('dirka 500 m: about 500 m', st.len > 480 && st.len < 520, st.len + ' m');
+check('points: 100 / 70 / 40 / 10 for the 1st to the 4th place, 0 of 100 when not placed (both tasks)', D.tasks.every(t => {
+  const old = st.res[t.id], g = [1, 2, 3, 4].map(p => D.points(p));
+  delete st.res[t.id]; const none = t.score(); st.res[t.id] = old;
+  return g.join() === '100,70,40,10' && none.pts === 0 && none.max === 100;
+}), [1, 2, 3, 4].map(p => D.points(p)).join(' / '));
 D.stop();
 check('stop: the player free again', !P.locked);
 console.log(`measured: šprint ${a.t.toFixed(2)} s (${a.place}.), again ${b.t.toFixed(2)} s (${b.place}.), dirka 500 m ${c.t.toFixed(2)} s (${c.place}.)`);
