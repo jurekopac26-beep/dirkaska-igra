@@ -5,7 +5,7 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.build, LK.fl, LK.colMod): the trees of the dry hills by the Sea of Marmara
    (umbrella pines, Turkish red pines, the oaks and the bushes of the maquis: tzTreeGeo), the hills' grass burnt golden by the summer and the
    circuit's watered lawns green by the track, the roads round the circuit whole up to their ends or joins (TZ_WAYS: OpenStreetMap) as
-   plain asphalt or bare earth on the ground, the short link across the infield and the drift course (TZ_LINK, TZ_DRIFT: OpenStreetMap), the buildings by the circuit
+   plain asphalt or bare earth on the ground, the big road round its north side with its lines, the short link across the infield and the drift course (TZ_LINK, TZ_DRIFT: OpenStreetMap), the buildings by the circuit
    (def.sk.bld) and 60-200 m off (TZ_BLD2: OpenStreetMap), the horizon out to 50 km (def.far: the sea, the town, the hills), the Turkish
    flag among the fans' flags (World.flagMesh's emblems, look.sym), red
    turn numbers. Only place names on its boards (no names of the circuit, its people, races or sponsors).
@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, RB, box, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, rng, sstep } = API;
+  const { GB, NRC, NRT, RB, box, cyl, ico, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, rng, sstep } = API;
   // the text boards: place names (the town, the city, the country, the villages and the district round the circuit, the region, the province
   // next door), the grandstands' names (def.stands), the start line's, the DRS boards
   const TZ_BAN = [['TUZLA', '#c8102e', '#fff', '#fff'], ['İSTANBUL', '#16213e', '#fff', '#c8102e'], ['BAŞLANGIÇ · BİTİŞ', '#16181c', '#fff', '#c8102e'], ['TÜRKİYE', '#c8102e', '#fff', '#fff'],
@@ -108,7 +108,11 @@
   // aisles among them), the lanes and the residential streets they join (unclassified, residential) and the farm tracks (highway=track),
   // followed from those by the track along their joins up to 400 m from it (past that out of sight behind the hills), so that none ends
   // where OSM does not end it (the user's wish in the PR, 23. 11.); the tunnels under the track left out; [kind, x, z, ...]: 0 a service
-  // road, 1 a lane or a street (asphalt), 2 a track or an unpaved way; x east, z south (m), as the track's
+  // road, 1 a lane or a street (asphalt), 2 a track or an unpaved way; x east, z south (m), as the track's.
+  // 3 (2026-12-22): the road round the circuit's north side, 92 m from the track at its nearest (4.88 km): highway=primary, its two one-way
+  // carriageways (w1547970570 with w179048510, w295742113; w410060028 with w1547970568, w1547970605), the street they are on the east end
+  // (w1547970569, w179047665), the roundabout (junction=roundabout, w1289587612 to w1558581954) and its way south (w179048498, w695894071);
+  // cut 400-500 m from the track (it goes on)
   const TZ_WAYS = [
     [0, 32.4, -986.3, 42, -985.3],
     [0, 23.2, -987.3, 32.4, -986.3],
@@ -203,36 +207,70 @@
       -115.2, -491.7, -201.1, -407.6, -287.8, -339.7, -402.5, -271.3, -516.8, -209.6, -558.8, -182.2, -595.8, -152.5, -642.8, -104.8, -678.9, -57.1, -699.7,
       -15.7, -704.7, 18.5, -721.8, 118.4, -737.6, 169.7, -749.6, 193.7],
     [0, -378.6, -139, -356.9, -97.2, -342.9, -52.2, -337.9, -28.3, -327.5, -19.3, -312.2, -17.1, -292.7, -17.1, -284.8, -18.8],
-    [0, 542.6, -361.8, 545.8, -304.7, 548.2, -293.5, 552.9, -283.7, 556.9, -278.5, 562.5, -273.7, 571.8, -268.6, 580.7, -265.8, 599.6, -262.5]
+    [0, 542.6, -361.8, 545.8, -304.7, 548.2, -293.5, 552.9, -283.7, 556.9, -278.5, 562.5, -273.7, 571.8, -268.6, 580.7, -265.8, 599.6, -262.5],
+    [3, 1361, -424.5, 1118.6, -311.2, 1072.8, -290.5],
+    [3, 1118.6, -311.2, 1104.2, -306.2, 1071.2, -296.2, 1058.8, -292.4, 924.9, -248.8, 754.2, -186.8, 665.2, -154.4, 564, -108.9, 496.7, -76.5,
+      446.9, -53.5, 392.7, -12.6, 353.5, 15.7, -3.7, 210.1, -12.5, 214.5, -57.6, 239.2, -79, 248.4, -100.2, 252.9, -120.6, 254.5, -140.6, 252.1,
+      -170.4, 243.2, -227.6, 215.1, -266.5, 197.1, -283.2, 191, -309.1, 186.6],
+    [3, -317.7, 185.4, -385.5, 180, -414, 179.6, -443, 182.3, -567.2, 209.8, -626.2, 229, -705.7, 275.8, -758.7, 321.4, -835.9, 395.1],
+    [3, -816.1, 387.5, -758.3, 333, -653, 255.7, -608.3, 234.1, -546.3, 216, -439.6, 192.8, -423.4, 191.8, -405.5, 193.9, -390.4, 197.1, -377.9, 201.8,
+      -363.8, 209.4, -352.3, 216.9, -335.3, 228.5],
+    [3, -292.6, 221.6, -271.3, 215.2, -262.8, 214.6, -254.4, 215.8, -203.4, 240.2, -167.7, 255.1, -141.5, 263.6, -113.6, 266.6, -83, 261.8,
+      -47.6, 248.1, 38, 199.4, 160.2, 133.6, 298.9, 56.2, 354, 27.4, 393, 0.6, 403.7, -6.8, 455.6, -46.4, 517.9, -76.5, 601.9, -117.5, 683.2, -153,
+      897.3, -224.9, 1022.8, -269.9, 1048.5, -279.5, 1072.8, -290.5],
+    [3, -317.7, 185.4, -326.2, 187.3, -333.6, 191.9, -338.7, 198.2, -341.6, 205.8, -342, 213.9, -339.7, 221.8, -335.2, 228.5, -328.7, 233.4,
+      -321, 236.1, -312.8, 236.2, -306.2, 234.6, -295.6, 228.6, -292.4, 221.6, -291, 213.5, -291.7, 204.8, -295.2, 196.8, -301.2, 190.5, -309, 186.6,
+      -317.7, 185.4],
+    [3, -328.7, 233.4, -317, 264, -310.8, 283.2, -307.6, 301.5, -292.7, 385.6, -285.3, 452],
+    [3, -271.5, 457.2, -278.2, 398.7, -284.6, 359.1, -294.8, 299.2, -296.1, 291.1, -299.1, 269.2, -299.2, 245.6, -297.5, 234.5, -295.6, 228.6]
   ];
 
-  // the roads round the circuit (TZ_WAYS: OSM): the service roads plain asphalt 5 m wide, the lanes and the streets 6 m, on the ground, three
+  // the roads round the circuit (TZ_WAYS: OSM): the service roads plain asphalt 5 m wide, the lanes and the streets 6 m, the big road's
+  // carriageways 7.5 m (OSM has no width: two lanes; white edge lines and a broken line between the lanes, in the link's lines' mesh, not
+  // where another of its ways joins it), on the ground, three
   // points across every 4 m (the terrain under it), 8 cm over it and drawn over it; the tracks 3.5 m of bare earth, paler between the ruts
   // (their own mesh, no picture); not inside the barriers nor within 4 m past them (the run-offs are the
   // builder's), the trees and the people off them. In the same mesh the link and the drift course (TZ_LINK, TZ_DRIFT: five points across,
   // 10 cm over the ground, the circuit's darker asphalt; the link not within 1.5 m past the barriers: behind the track's, as its gates),
   // the drift course rising 4 cm along its loop (its hairpin's legs, one over the other near the apex, never in the same place); the
   // link's white edge lines in their own mesh (3 cm over its asphalt and drawn over it)
+  // (tzGround: the ground as drawn: nrGround's 8 m cells on the full tiles, 32 m cells on the coarse outer ring's, nrTileOn; there the two
+  // differ by up to 25 cm and the big road would go under)
+  function tzGround(x, z) {
+    const G = API.NR.G, gx = (x - G.x0) / NRC, gz = (z - G.z0) / NRC, ti = Math.floor(gx / NRT), tj = Math.floor(gz / NRT);
+    if (nrTileOn(ti, tj) !== 2) return nrGround(x, z);
+    const i = Math.floor(gx / 4) * 4, j = Math.floor(gz / 4) * 4, u = gx / 4 - i / 4, v = gz / 4 - j / 4, b = nrGH(i + 4, j), c = nrGH(i, j + 4);   // (nrTileGeo's two triangles, st = 4)
+    if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
+    const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
     const rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
+    const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
     for (const W of TZ_WAYS) {
-      const kind = W[0], HW = kind === 2 ? 1.75 : kind === 1 ? 3 : 2.5, B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
-      const pts = tzPts(W.slice(1), false);
-      let prev = -1, along = 0;
+      const kind = W[0], HW = [2.5, 3, 1.75, 3.75][kind], B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
+      const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
+      let prev = -1, along = 0, lp = -1;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = lp = -1; continue; }
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = B.row(row, C, row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
+        if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
+          if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
+          else {
+            const ln = [-3.5, -3.35, -0.08, 0.08, 3.35, 3.5].map(o => { const t = Math.abs(o) / HW; return [x + nx * o, lerp(row[1][1], row[o < 0 ? 0 : 2][1], t) + 0.03, z + nz * o]; });
+            const l = lb.row(ln, [LC, LC, LC, LC, LC, LC]); if (lp >= 0) { lb.link(lp, l, 0, 1); lb.link(lp, l, 4, 5); if (!ring && q % 3 === 0) lb.link(lp, l, 2, 3); } lp = l;
+          }
+        }
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st[kind === 2 ? 'track' : 'road'] += 4;
       }
     }
     if (!eb.empty) { const m = new THREE.Mesh(eb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla tracks'; root.add(m); }
-    const lb = new RB(), LC = [0.94, 0.94, 0.9], CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
+    const CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
     for (const [P, hw, cl] of [[TZ_LINK, TZ_LW, false], [TZ_DRIFT, TZ_DW, true]]) {
       const pts = tzPts(P, cl), n = pts.length, O = [-hw, -hw / 2, 0, hw / 2, hw], LO = [-(hw - 0.2), -(hw - 0.5), hw - 0.5, hw - 0.2];
       let prev = -1, lp = -1, along = 0;

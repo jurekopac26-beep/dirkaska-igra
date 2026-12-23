@@ -11,7 +11,8 @@
      B  A and the fans on the grassy hills (Turn 8, Turns 2-3): groups on folding chairs and blankets, sunshades, a steel fence in front,
         a canopy and portable toilets at the back
      C  B and the fan zone behind the main stand where OSM has it (canopies, food stalls, toilets, feather flags; hidden from the road)
-   (No shuttle buses: their stops are 110-280 m out, on a perimeter road the track data leaves out; a coach on bare grass is not real.)
+   (No shuttle buses: their stops are 110-280 m out, on the perimeter road that js/world-tuzla.js draws from OSM (tzRoads); the sources do not
+    say where the coaches stand or what they look like, so none is drawn.)
    Everything is static scenery in the builder's chunks (no new material, no new draw call) and stands beyond every barrier (nrNear's dd):
    out of the cars' reach, nothing here collides. The people go into the builder's instanced crowd (the marshals as staff, the fans not:
    a small device leaves them out). Own random stream: the builder's is not drawn from. */
