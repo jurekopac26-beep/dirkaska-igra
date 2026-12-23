@@ -30,6 +30,16 @@ try {
   const g2 = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); return { shown: window.__garage.S.cars.pico.color, kept: k.garage.cars.pico.color }; });
   T.check('the garage opened again from the game: its own paint kept, not the address\' colour', g2.shown === 2 && g2.kept === 2, JSON.stringify(g2));
 
+  // 2b. a wrecked car painted: the paint mends the body, so the race's dents and broken glass go too (its save and the car shown)
+  const g3 = await page.evaluate(() => {
+    const G = window.__garage, c = G.S.cars.jelen; G.hold = true; G.pickCar('jelen'); G.advance(6);
+    c.own = true; c.cond.body = 0.2; c.wreck = { d: [[1.8, 0.2, 0.6], [1.6, -0.5, 0.6]], dz: [1, 0.8, 0.8, 0.5] };
+    let n = 0; const f = Render.garageWreck; G.doPaint(c.color === 1 ? 2 : 1); Render.garageWreck = function () { n++; return f.apply(this, arguments); };
+    G.advance(40); Render.garageWreck = f;
+    return { car: G.S.car, body: c.cond.body, wreck: !!c.wreck, drawn: n };
+  });
+  T.check('a wrecked car painted: the body mended, no dents left in its save or on the car', g3.car === 'jelen' && g3.body === 1 && !g3.wreck && g3.drawn === 0, JSON.stringify(g3));
+
   // 3. the race: the garage's car
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
