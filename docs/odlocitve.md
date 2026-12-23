@@ -1,6 +1,6 @@
 # Odločitve uporabnika: citati, datumi in podrobnosti pravil
 
-Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in ure (po ljubljanskem času), številke komentarjev in pull requestov, zgodovina pravil in podrobnosti, ki niso šle v kratka pravila. Razdelki so kot v `CLAUDE.md`. Podrobnosti tu veljajo enako kot pravila; novejša odločitev velja pred starejšo. »Tabla« je issue #382 »Tabla med računi«; »prek Mateja« pomeni v pogovoru uporabnika z Matejem (svetovalec uporabnika v pogovoru računa jure.kopac26).
+Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in ure (po ljubljanskem času), številke komentarjev in pull requestov, zgodovina pravil in podrobnosti, ki niso šle v kratka pravila. Razdelki so kot v `CLAUDE.md`. Podrobnosti tu veljajo enako kot pravila; novejša odločitev velja pred starejšo. »Tabla« je issue #2098 »Tabla med računi 2« (do 22. 12. 2026 #382); »prek Mateja« pomeni v pogovoru uporabnika z Matejem (svetovalec uporabnika v pogovoru računa jure.kopac26).
 
 `CLAUDE.md` je bil 12. 11. 2026 ob ~11.45 skrajšan še na pol (14,2 KB → ~6 KB; odločitev uporabnika 12. 11. 2026 ob ~11.45 (»Vse (priporočeno)«, prek Mateja, tabla #382, komentar 6821467471), točka 2: »v njem samo bistvo, podrobnosti v docs/, pravila ostanejo ista«); celotno prejšnje besedilo je v `docs/pravila-podrobno.md`, tam so tudi razdelki, ki jih krajša različica samo povzame. Prej je bil `CLAUDE.md` 11. 11. 2026 skrajšan z ~52 KB na ~18 KB (odločitev uporabnika 11. 11. 2026 ob ~00.40, izbira »Vse štiri ukrepe«, prek Mateja, tabla, komentar 6782294421, točka b2: »Pravila ostanejo ista, zgodovina in citati gredo v `docs/`«). Spremenila so se samo pravila iz istega komentarja (napor, predaja pri ~150 tisoč z oknom 200 tisoč, tabla 4× na dan, pravila enkrat na dan v en PR); vse drugo je tu ali v `CLAUDE.md` z enakim pomenom.
 
@@ -171,7 +171,8 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 
 - **4 proge s prepadom:** odločitev uporabnika 13. 11. 2026 ob ~4.30 v pogovoru z Matejem: Kali Gandaki (Nepal), Musandam (Oman), Limalimo (Etiopija) in Darvaz (Tadžikistan) so izjema od izletne cone. Padec čez rob ostane samo na Killarju, zato imajo ograjo na strani prepada.
 
-### Tabla med računi (issue #382)
+### Tabla med računi (issue #2098)
+- **Od 22. 12. 2026 je tabla #2098**, ker je #382 polna (meja GitHuba 2500 komentarjev); #382 ostane samo za branje. Kjer starejše besedilo pravi, da se piše na #382, velja #2098; skupni seznam nalog je povezan v opisu #2098.
 - **Tabla:** odločitev uporabnika 5. 11. 2026. Imena računov (5. 11. 2026) so točno del emaila pred @ in veljajo za sporočila uporabniku, tablo, PR in dokumente; računov ne imenuj po številki. Repozitorij in tabla sta javna.
 - **Ure branja:** od 12. 11. 2026 2× na dan (biketraveler 6.15 in 18.15, partyslo 7.15 in 19.15, jure.kopac26 8.15 in 20.15; **od 17. 11. 2026 branja jure.kopac26 prevzame croatiadata, ki bere ob 2.15, 8.15, 14.15 in 20.15** (točka 8, komentar 6953506391, glej spodaj); odločitev uporabnika 12. 11. 2026 ob ~11.45 (»Vse (priporočeno)«, prek Mateja, tabla #382, komentar 6821467471), točka 3; vsak račun sam popravi svoja opravila po urniku). Prej od 11. 11. 2026 4× na dan v majhni sveži seji (odločitev uporabnika 11. 11. 2026 ob ~00.40, komentar 6782294421, točka b4; »Koordinacije vseh računov prilagodijo svoje rutine, ko je PR na `main`«). Prej 8× na dan, vsake 3 h, vsak račun eno uro za prejšnjim (odločitev 7. 11. 2026): biketraveler 0.15, 3.15 …, partyslo 1.15, 4.15 …, jure.kopac26 2.15, 5.15 …. Postopek: `docs/varcevanje.md`, »Tabla«.
 - **Četrti račun croatiadata** (GitHub croatiadata-blip): odločitev uporabnika 13. 11. 2026 v pogovoru z Matejem. Branje table 4× na dan (3.15, 9.15, 15.15, 21.15; od 17. 11. 2026 ob 2.15, 8.15, 14.15 in 20.15, točka 8); meje kot pri drugih (2 seji s kodo, 6 odprtih tem); dela proge s seznama za 1.0 (ena proga na državo) ter sodeluje pri svetovni lestvici (#672) in Prvem zagonu I2 (#673); stran Odločitve 4 naredi njegova prva seja (`docs/vprasanja.md`).
@@ -322,7 +323,7 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Fizika vožnje se ne spreminja** (samo trki; izjemi po »ok« na predogledu: »Dež in sneg« in #605, hitrejši tekmeci na Super težki in Težki, `docs/odlocitve.md`; #605 tudi v 1.0 in na `main` prednostno, 17. 11.): avto brez dotika vozi enako.
 - Čakanje: na teste `subscribe_pr_activity`; drugo v zbirko `cakanje`; brez `sleep`.
 
-### Tabla (issue #382) in račun
+### Tabla (issue #2098) in račun
 - Račune imenuj **biketraveler**, **jure.kopac26**, **partyslo**, **croatiadata** (nikoli polnega emaila). Tabla se bere **2× na dan** (biketraveler 6.15 in 18.15, partyslo 7.15 in 19.15, jure.kopac26 8.15 in 20.15; croatiadata 4×: 2.15, 8.15, 14.15, 20.15, od 17. 11. tudi branja jure.kopac26), majhna sveža seja; **koordinacija partyslo vsak dan ob 21.00 napiše na stran Odločitve povzetek stanja v 5 vrsticah**; komentar konča z nogo `---` / `_Generated by [Claude Code](https://claude.ai/code)_`.
 - **Matejeve odločitve** (komentar »Matej (jure.kopac26)«, lastnik OWNER) izvede koordinacija računa in odgovori v eni vrstici.
 - **jure.kopac26** po resetu v nedeljo 22. 11. ob 10.00 teče **največ 2 seji, samo Trki #608** (Fable, max, usklajeno z biketravelerjem na tabli); sejo zažene opravilo po urniku, Matej ostane za koordinacijo (do takrat brez sej s kodo, opravila po urniku izklopljena; to nadomesti vpis »brez sej s kodo« in pravilo desetih sej z 16. 11. za ta račun). Ostalo delo računa so prevzeli drugi računi (partyslo: Združevanje PR jure.kopac26 in proge, biketraveler: #569 pred Trki, grafika in fizika, croatiadata: #679, #663, #688, #672, #657, #666); `docs/odlocitve.md`, Tabla.
@@ -387,8 +388,8 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **5**: opravilo po urniku vsako uro: seje brez commita 2 h arhivira in za temo zažene svežo s predajo (isti model in napor).
 - **6**: Trki #608 v 4 mejnikih (4 PR, slike prej/potem), prvi na `main` v enem tednu.
 - **7**: CI s telefonskim profilom (upočasnjen procesor, majhen zaslon).
-- **8**: nočni krog testov zapiše na #382 eno vrstico (zeleno ali imena padlih testov).
-- **10**: kanali računov #1160–#1163 se ukinejo; vsak račun piše en dnevni komentar na tablo #382.
+- **8**: nočni krog testov zapiše na #2098 eno vrstico (zeleno ali imena padlih testov).
+- **10**: kanali računov #1160–#1163 se ukinejo; vsak račun piše en dnevni komentar na tablo #2098.
 
 ## O-2-15 (2. 12. 2026, Matej)
 - **1–3**: partyslo (Opus) in biketraveler (Fable) dodata seje do skupaj 30; teme: svoj seznam O-2-12, biketraveler še #480, #685, #605 (AI, dovoljena izjema), #668, #678, #713, #673. biketraveler ustavi Trke #608 in seje na #1344, #1264, #1262 (te so croatiadata; #1262 nadomešča #1371). jure.kopac26 doda 2–3 seje Opus za Združevanje in Perf.
@@ -485,6 +486,11 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **Osem prog ostane, Giza gre v izbris** (odločitev uporabnika, 22. 12. ob 21.10): v igri ostanejo zamrznjene Dadès, Džebel Hafit, Kudowa-Zdrój, Sogeri, Monako, Rio de Janeiro, Suzuka in Ouninpohja, brez sprememb, enake kot na `main`; izbriše se tudi Giza (nadomešča O-28-33 zanjo).
 - Po teh odločitvah PR #1756 izbriše 36 prog (seznam v `docs/igra.md` na vrhu), v igri jih ostane 80; zamrznjene ostanejo Jezero, Toskana, Vršič, Zürich, London in zgornjih osem.
 
+## Odločitve 19. 12. 2026 (uporabnik, 14.06; nadomeščajo starejše)
+Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z odločitvami 22. 12., zato ju tu ni.
+- **O-19-1** Združevanje: v paket gredo najprej PR, ki ne spreminjajo istih datotek; prekrivajoči gredo v naslednje okno. Spor samo v ustvarjenih datotekah se reši z vnovičnim ustvarjanjem (`tools/spoji-main.mjs`, `tools/stamp.js`), ne z ročnim spajanjem. Preklican pregled se enkrat znova zažene.
+- **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom).
+- **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
@@ -497,3 +503,36 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+
+## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše, tudi iz prvega sklopa)
+
+1. Pripravljene PR brez skupnih datotek združujemo v paketih po 5–10 z enim krogom testov.
+2. V testih je hkrati največ 10 PR vseh računov, drugi čakajo kot osnutki; vrstni red določa Združevanje.
+3. Golden se deli na vzporedne dele po progah (velja šele, ko je #2078 na `main`).
+4. Ko se en golden konča, takoj začne naslednji; največ 2 hkrati (nadomešča »sveženj 5.00 in 17.00«, UKAZ 1.45).
+5. Seznam testov v `tests/run.js` se sestavi sam iz map (velja šele, ko je #2073 na `main`).
+6. Ena seja pregleda odprte PR vseh računov in zapre dokazano podvojene ali že vključene; veje ostanejo.
+7. Minas, FSR in trki M2/M3 gredo na konec vrste.
+8. »Zaščite« preverjajo končno spremembo in sporočilo združitve namesto starih commitov (že velja, #2075).
+9. Vprašanja za uporabnika dvakrat na dan v enem paketu s slikami.
+
+## Odločitve 22. 12. 2026, tretji sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **O-22-1 Meja odprtih PR je 300.** Nad 300 odprtimi novih ne odpiramo. Nadomešča mejo 100; največ 15 na račun in zapiranje zastarelih ostaneta.
+- **O-22-2 Proge posodablja partyslo.** partyslo posodablja vse nezamrznjene proge; ena proga = ena seja = en PR. biketraveler in jure.kopac26 ne začenjata novih nalog na progah, dokončata samo začete.
+- **O-22-3 Deset pravil za do 30 sej** (meja porabe iz O-6-1 in O-6-3 ostane):
+  1. En skupni seznam nalog na #2098, vedno vsaj 40 potrjenih.
+  2. Kar je na seznamu, je potrjeno in se začne brez vprašanja.
+  3. Število sej se preverja vsakih 10 minut na vseh računih.
+  4. Sveža koordinacijska seja na partyslo in biketraveler.
+  5. Ena naloga = ena seja, največ eno uro.
+  6. Seja sama vzame naslednjo nalogo in jo prej označi na #2098.
+  7. Dovoljenja so v začetnem navodilu seje.
+  8. Končane seje se takoj arhivirajo.
+  9. Neodvisen pregled vsakega PR je stalno delo.
+  10. jure.kopac26 dopolni seznam, ko ima račun manj kot 10 prostih nalog.
+
+  Nadomešča »največ 4 teme na račun« (O-2-17; že prej nadomeščeno z O-6-1).
+- **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
+- **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
+- **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
