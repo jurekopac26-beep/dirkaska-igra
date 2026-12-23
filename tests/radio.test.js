@@ -57,11 +57,12 @@ const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : String(x));
 
 // 4. a race with fuel (6 laps of the Red Bull Ring, a tank for 2.6): the plan from the start (fuel; the window), "box this lap" on the
 // lap after which the fuel would not reach the next way in; stopping when told the player (on autopilot) never runs dry and gets to the
-// line; the place the plan gives at the way in close to the one after the stop
+// line; the place the plan gives at the way in close to the one after the stop. Damage off, as in 6.: the plan only for the fuel (a knock over 0.45
+// brings the second stop forward for a repair, so the last tank has a lap more to last); the stop for damage is in 5.
 {
   const T = track('rbring');
   Math.random = seeded(22);   // (seed 22: with the cars' boxes pushed apart in a contact, carCollide, seed 21 gave a stop 3 -> 7)
-  const r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 6, playerModel: C.MODELS[0], assist: 2, phys: 'cs', seed: 22, difficulty: 1, fuel: true, tyres: true, compounds: true, radio: true });
+  const r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 6, playerModel: C.MODELS[0], assist: 2, phys: 'cs', seed: 22, difficulty: 1, fuel: true, tyres: true, compounds: true, radio: true, damage: 0 });
   r.start();
   const P = r.player, laps = [], stops = []; let t = 0, lap = 0, told = false, wasIn = false, minFuel = 1, pred = null;
   while (t < 900 && !P.finished) {

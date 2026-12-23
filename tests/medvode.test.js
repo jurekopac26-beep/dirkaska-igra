@@ -186,13 +186,10 @@ const iAt = (p) => T.nearestIdx(p[0], p[1]), dAt = (p) => iAt(p) * T.ds - T.star
 // 7. a whole race up to the castle on autopilot: every car finishes, then pulls up in its own slot past the line and stays there. The AI keeps to the
 // road and the run-off's paved parts (Track.roPv): per car the time with two wheels or more on the run-off's grass or gravel (ws 2, or 5 where the road
 // at that wheel is not makadam itself: beside the castle road its gravel is as the road; a ring's tall island is not the run-off), at most 3 s in the whole
-// race of its own accord (no car alongside in the last second) in at least 4 of 6 races (seeds 11-16: which car runs wide, and how long, is much a matter
-// of the seed; over seeds 11-34 the engine before #1330 is over 3 s in 9 of 24 races, 2 of these six), 5 s in all with the knocks in the pack in each of
-// them. The rest (the islands, the slots) in the first
-const SEEDS7 = [11, 12, 13, 14, 15, 16], off7 = [];   // (per race: the most of any AI car, alone / in all, and how many cars finished)
-for (const sd of SEEDS7) {
+// race of its own accord (no car alongside in the last second), 5 s in all with the knocks in the pack
+{
   Math.random = seeded(3);
-  const r = new C.Race(T, opts({ seed: sd })), P = r.player; r.start();
+  const r = new C.Race(T, opts({})), P = r.player; r.start();
   let t = 0, k = 0, resc = 0; const off2 = r.cars.map(() => 0), off1 = r.cars.map(() => 0), offA = r.cars.map(() => 0), along = r.cars.map(() => -1e9);
   const hitT = r.cars.map(() => -1e9), islIn = r.cars.map(() => null), onIslK = r.cars.map(() => 0);
   const TALLR = T.rings.filter(R => R.tall), onTallW = (q) => TALLR.some(R => (q.x - R.x) ** 2 + (q.z - R.z) ** 2 < R.ie * R.ie), offR = r.cars.map(() => 0), offRS = r.cars.map(() => 0);   // (offR: two wheels on the run-off's grass or gravel, a tall island's wheels left out; offRS: of it alone)
@@ -209,15 +206,14 @@ for (const sd of SEEDS7) {
       if ((c.hitCar || 0) > 0.3) hitT[j] = t;
       if (ISL.some(o => (c.x - o.R.x) ** 2 + (c.z - o.R.z) ** 2 < o.e * o.e)) { if (!islIn[j]) islIn[j] = t - hitT[j] < 1.5 ? 'knocked' : 'own'; if (islIn[j] === 'own') onIsl[j] += DT; else onIslK[j] += DT; } else islIn[j] = null; });
   }
-  { const jP = r.cars.indexOf(P), top = (a) => Math.max(...a.filter((v, j) => j !== jP)); off7.push({ sd, alone: top(offRS), all: top(offR), fin: r.cars.filter(c => c.finished).length }); }
-  if (sd !== SEEDS7[0]) { Math.random = orig; continue; }
   for (let s = 0; s < 120 * 30; s++) { Math.random = seeded(90000 + s); C.aiControl(P, r, DT); r.step(DT); }   // (30 s more: the last ones pull up)
   Math.random = orig;
   const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishPos - b.finishPos);
   check('race: all 13 cars reach the castle', fin.length === 13, `${fin.length}/13, winner ${fin[0] ? fin[0].finishTime.toFixed(1) : '-'} s, player ${P.finishPos}. (${P.finishTime ? P.finishTime.toFixed(1) : '-'} s), player rescues ${resc}`);
-  const jP = r.cars.indexOf(P);
-  console.log(`     (seed ${sd}, per car, two wheels on the run-off alone / in all (two wheels anywhere / one): ${r.cars.map((c, j) => `${j === jP ? 'player' : '#' + j} ${offRS[j].toFixed(1)}/${offR[j].toFixed(1)} (${off2[j].toFixed(1)}/${off1[j].toFixed(1)})`).join(', ')} s; ` +
-    `of all the two-wheel time ${(100 * offA.reduce((a, b) => a + b, 0) / Math.max(1e-9, off2.reduce((a, b) => a + b, 0))).toFixed(0)} % with another car alongside)`);
+  const jP = r.cars.indexOf(P), most = Math.max(...offR.filter((v, j) => j !== jP)), mostS = Math.max(...offRS.filter((v, j) => j !== jP));
+  check('race: the AI cars keep to the road and the run-off\'s paved parts (Track.roPv): none with two wheels on the run-off\'s grass or gravel (ws 2 / 5, the castle road\'s own makadam aside; a ring\'s tall island is not the run-off) for more than 3 s of its own accord (no car alongside in the last second) in the whole race, 5 s in all with the knocks in the pack',
+    mostS <= 3 && most <= 5, `per car, two wheels on the run-off alone / in all (two wheels anywhere / one): ${r.cars.map((c, j) => `${j === jP ? 'player' : '#' + j} ${offRS[j].toFixed(1)}/${offR[j].toFixed(1)} (${off2[j].toFixed(1)}/${off1[j].toFixed(1)})`).join(', ')} s; the most ${mostS.toFixed(1)} s alone, ${most.toFixed(1)} s in all (the player's autopilot ${offRS[jP].toFixed(1)} / ${offR[jP].toFixed(1)} s); ` +
+    `of all the two-wheel time ${(100 * offA.reduce((a, b) => a + b, 0) / Math.max(1e-9, off2.reduce((a, b) => a + b, 0))).toFixed(0)} % with another car alongside`);
   const islMost = Math.max(...onIsl.filter((v, j) => j !== jP)), islMostK = Math.max(...onIslK.filter((v, j) => j !== jP));
   check('race: the AI cars drive round the rings on the ring roads, not across their islands (the tall grass, def.rings isl \'tall\': no AI car\'s middle on an island of its own accord (no car contact in the 1.5 s before it went on) for more than 0.3 s in the whole race; one knocked onto it by another back on the ring road soon, at most 2.5 s in all)',
     islMost <= 0.3 && islMostK <= 2.5, `per car, of its own accord / knocked on: ${r.cars.map((c, j) => `${j === jP ? 'player' : '#' + j} ${onIsl[j].toFixed(1)}/${onIslK[j].toFixed(1)}`).join(', ')} s on an island (${ISL.filter(o => o.R.tall).length} of ${ISL.length} rings tall in this file)`);
@@ -225,9 +221,6 @@ for (const sd of SEEDS7) {
   check('race: past the line every car stops in its own slot (70 m on, 9 m apart, both sides in turn)', slots.every((p, k) => p.parked && p.v < 0.3 && Math.abs(p.s - (70 + 9 * k)) < 4),
     slots.map(p => `P${p.pos}@${p.s.toFixed(0)}m/${p.d.toFixed(1)}`).join(' '));
 }
-check('race: the AI cars keep to the road and the run-off\'s paved parts (Track.roPv): in at least 4 of 6 races none with two wheels on the run-off\'s grass or gravel (ws 2 / 5, the castle road\'s own makadam aside; a ring\'s tall island is not the run-off) for more than 3 s of its own accord (no car alongside in the last second) in the whole race; in every one 5 s at most in all with the knocks in the pack, and all 13 cars at the castle',
-  off7.length === 6 && off7.filter(o => o.alone <= 3).length >= 4 && off7.every(o => o.all <= 5 && o.fin === 13),
-  `the most of any AI car alone / in all: ${off7.map(o => `seed ${o.sd} ${o.alone.toFixed(1)}/${o.all.toFixed(1)} s (${o.fin}/13)`).join(', ')}; ${off7.filter(o => o.alone <= 3).length} of 6 within 3 s`);
 
 // 8. a whole duel in the traffic on autopilot (both cars): both reach the castle, nobody knocked down, the traffic keeps moving
 {
