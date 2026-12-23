@@ -93,7 +93,7 @@
     // rear headrests
     const xSW = xCowl - 0.45, ySW = clr + 0.72, zSW = -0.37;
     K.cyl([xSW + 0.015, ySW - 0.006, zSW], [xSW - 0.015, ySW + 0.006, zSW], 0.18, DK, { n: 8, capA: DK, capB: DK, inner: true, part: 'body' });
-    K.bar([xSW, ySW, zSW], [xCowl - 0.38, clr + 0.62, zSW], 0.03, DK, { n: 5, inner: true, part: 'body' });
+    K.bar([xSW, ySW, zSW], [xCowl - 0.26, clr + 0.63, zSW], 0.03, DK, { n: 5, inner: true, part: 'body' });
     K.box(xB + 0.2, clr + 0.18, 0, 0.9, 0.22, 0.22, 0, IN, null, false, { inner: true, part: 'body' });
     K.box(xB + 0.5, clr + 0.4, 0, 0.05, 0.12, 0.03, 0, DK, null, false, { inner: true, part: 'body' });
     K.box(xCowl - 0.24, clr + 0.66, 0, 0.03, 0.12, 0.22, 0, K.rgb(0x22303c), null, false, { inner: true, part: 'body' });
