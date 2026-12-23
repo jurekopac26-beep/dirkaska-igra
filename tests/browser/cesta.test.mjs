@@ -289,6 +289,7 @@ try {
   // the run-offs lie flat at the road's height, so where an access road crosses a gravel trap the trap is lifted a little and lies over
   // the strip (the gravel stays gravel, as the cars feel it; the road shows from the opening in the barrier on); the verge's grass clumps
   // keep off the strips (the shared verge() reads the builder's cestaKrogi)
+  // (since 23. 12. 2026 the gravel lies only where OpenStreetMap has it, so few strips cross it, and the verge has no clumps: def.noTufts)
   // (spaQ: grav, the strips' triangles whose middle lies on the model's gravel, 3.5 m and more from the asphalt and 1.5 m and more inside the
   // barrier; bare, those of them with nothing but the strip under a ray from above; tufts, the verge's clumps standing on a strip's triangle)
   const spaQ = () => page.evaluate(() => {
@@ -317,8 +318,8 @@ try {
   T.check('Spa: OpenStreetMap\'s access roads for the look (every road of the track\'s data drawn: a strip through an opening in the barrier at each mouth, the mouths 3 to 40 m wide, a row of orange posts across each, none within 2 m of the asphalt; the circuit\'s edge line runs on across every mouth); the track\'s model as a track built alone has it',
     sq.n >= 1 && sq.n === sq.osm && sq.mouths === sq.n && sq.wMin >= 3 && sq.wMax <= 40 && sq.strips >= 1 && sq.stripV > sq.n * 20 && sq.stripV <= 4000 && sq.far === 0 && sq.open === 0 &&
     sq.posts >= sq.n * 2 && sq.posts <= sq.n * 27 && sq.rows === sq.n && sq.road >= 2 && sq.stat[0] === sq.n && sq.stat[1] === sq.posts && sq.model, JSON.stringify(sq));
-  T.check('Spa: where an access road crosses a gravel trap the trap lies over its strip; no grass clump of the verge stands on a strip',
-    sx.grav >= 10 && sx.bare === 0 && sx.clumps > 200 && sx.tufts === 0 && sx.krogi >= sq.n, JSON.stringify(sx));
+  T.check('Spa: where an access road crosses a gravel trap the trap lies over its strip; no grass clumps along the verge (def.noTufts: no source shows them)',
+    sx.grav >= 1 && sx.bare === 0 && sx.clumps === 0 && sx.tufts === 0 && sx.krogi >= sq.n, JSON.stringify(sx));
 
   // an open public road's junctions (package E1, Rio do Rastro): every road of the track's data is drawn (the export leaves out what the
   // builder cannot draw), the guardrail open at each mouth with a row of posts, the white edge line broken off there (a public road's

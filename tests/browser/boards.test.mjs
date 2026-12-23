@@ -59,9 +59,15 @@ try {
     const callsAfter = view(), lie = [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw], H = b.home, pose = (p) => { [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw] = p; };
     pose([H[0], H[1], H[2], 0, H[3], 0, H[4]]); const callsHome = view(); pose(lie); Render.frame(1 / 60, 1, P, 'chase', {});
     // where it lies: the drawn part's highest point over the ground there, its nearest point to the road past the kerb
-    const [a, z] = L.v[k], gH = (x, zz) => W.groundH(x, zz); let top = -1e9, mid = 0, inner = 1e9, moved = 0, top0 = -1e9, mid0 = 0; const Q = {};
+    // (the ground as drawn: the highest flat surface under the point, the boards' own mesh left out; W.groundH is the terrain, which may lie
+    // deeper under the verge inside the barrier: Spa, js/world-spa.js)
+    const drawnG = [], rc = new THREE.Raycaster(), org = new THREE.Vector3(), dn = new THREE.Vector3(0, -1, 0), near = new THREE.Vector3(B.x, Tr.hy[i0], B.z); W.root.updateMatrixWorld(true);
+    W.root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === L.mesh || !o.visible || !o.geometry.attributes.position) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const s = o.geometry.boundingSphere; if (o.localToWorld(s.center.clone()).distanceTo(near) < s.radius + 45) drawnG.push(o); });
+    const gH = (x, zz) => { org.set(x, Tr.hy[b.qi] + 1.5, zz); rc.set(org, dn); rc.far = 6; const f = rc.intersectObjects(drawnG, false).find(q => q.face && q.face.normal.y > 0.7 && q.point.y < Tr.hy[b.qi] + 0.4); return f ? f.point.y : W.groundH(x, zz); };
+    const [a, z] = L.v[k]; let top = -1e9, low = 1e9, mid = 0, inner = 1e9, moved = 0, top0 = -1e9, mid0 = 0; const Q = {};
     for (let n = a; n < z; n++) { const x = PA[n * 3], y = PA[n * 3 + 1], zz = PA[n * 3 + 2], q = Tr.query(x, zz, b.qi, Q), gy = gH(x, zz);
-      top = Math.max(top, y - gy); if (n < a + 12) mid += (y - gy) / 12; inner = Math.min(inner, Math.abs(q.d) - (Tr.wAt(q.i) + (Tr.curb[q.i] ? Tr.curbW : 0))); moved = Math.max(moved, Math.hypot(x - L.P0[n * 3], y - L.P0[n * 3 + 1], zz - L.P0[n * 3 + 2]));
+      top = Math.max(top, y - gy); low = Math.min(low, y - gy); if (n < a + 12) mid += (y - gy) / 12; inner = Math.min(inner, Math.abs(q.d) - (Tr.wAt(q.i) + (Tr.curb[q.i] ? Tr.curbW : 0))); moved = Math.max(moved, Math.hypot(x - L.P0[n * 3], y - L.P0[n * 3 + 1], zz - L.P0[n * 3 + 2]));
       const y0 = L.P0[n * 3 + 1] - gH(L.P0[n * 3], L.P0[n * 3 + 2]); top0 = Math.max(top0, y0); if (n < a + 12) mid0 += y0 / 12; }   // (mid: its two plates' middle, their 12 vertices first)
     const others = bbs.filter((o, j) => j !== k && (!o.sleep || o.x !== o.home[0] || o.y !== o.home[1] || o.z !== o.home[2] || o.qx || o.qz || o.qy !== o.home[3] || o.qw !== o.home[4])).length;
     const othersDrawn = L.v.filter((v, j) => j !== k && !same(v[0], v[1])).length;
@@ -71,7 +77,7 @@ try {
     let bbMeshes = 0, bbInst = 0; Render.scene.traverse(o => { if (o.name === 'brakeBoards') bbMeshes++; if (o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.count && o.userData && o.userData.cap === bbs.length) bbInst++; });
     const up = 1 - 2 * (b.qx * b.qx + b.qz * b.qz);
     return { again, kind0, n: bbs.length, parts: L.v.length, verts: [...new Set(L.v.map(v => v[1] - v[0]))], homeOff, bbMeshes, bbInst, home0, callsBefore, callsAfter, callsHome, hit: hit * DT, loss: 100 * (1 - v1 / v0), dmg: 100 * (d1 - d0), blow: 100 * blow, share: Core.knockK(P) * (P.m.dmgK || 1), kmh: v0 * 3.6,
-      slept: slept > 0 ? (slept - hit) * DT : -1, up, drawn, worst, top, top0, mid, mid0, inner, moved, others, othersDrawn,
+      slept: slept > 0 ? (slept - hit) * DT : -1, up, drawn, worst, top, low, top0, mid, mid0, inner, moved, others, othersDrawn,
       pose: [b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw], car: [P.x, P.z, P.vx, P.vz, P.dmg], verts1: Array.from(PA.subarray(a * 3, z * 3)) };
   });
   const r = await knock();
@@ -83,8 +89,8 @@ try {
     `hit after ${r.hit.toFixed(2)} s at ${r.kmh.toFixed(0)} km/h, its up axis ${r.up.toFixed(2)} (1: standing), at rest ${r.slept.toFixed(1)} s after the blow`);
   T.check('its part of the mesh moves with the prop (each vertex where the prop\'s pose puts it, frame after frame while it falls)', r.drawn >= 5 && r.worst < 0.002 && r.moved > 1,
     `${r.drawn} frames, off by ${(r.worst * 1000).toFixed(2)} mm at most, a vertex moved ${r.moved.toFixed(1)} m`);
-  T.check('it lies in the grass beside the road: low (its plates\' middle under half as high over the ground as standing, its top 0.4 m lower or more), all of it past the kerb',
-    r.mid < 0.5 * r.mid0 && r.top < r.top0 - 0.4 && r.inner > 0.2, `its plates' middle ${r.mid.toFixed(2)} m over the ground (standing ${r.mid0.toFixed(2)} m), its top ${r.top.toFixed(2)} m (standing ${r.top0.toFixed(2)} m), its nearest point ${r.inner.toFixed(2)} m past the kerb`);
+  T.check('it lies in the grass beside the road: turned over (its plates\' middle under half as high over the drawn ground as standing, its legs in the air no higher than its top stood), on the ground and not in it, all of it past the kerb',
+    r.mid < 0.5 * r.mid0 && r.top < r.top0 && Math.abs(r.low) < 0.1 && r.inner > 0.2, `its plates' middle ${r.mid.toFixed(2)} m over the ground (standing ${r.mid0.toFixed(2)} m), its top ${r.top.toFixed(2)} m (standing ${r.top0.toFixed(2)} m), its lowest point ${r.low.toFixed(2)} m, its nearest point ${r.inner.toFixed(2)} m past the kerb`);
   T.check('the car: a little slower at the blow (1-5 %), a small dent (a blow of 0.5-8 %, of which the car takes its share)',
     r.loss > 1 && r.loss < 5 && r.blow > 0.5 && r.blow < 8 && r.dmg > 0 && Math.abs(r.dmg - r.blow * r.share) < 1e-9,
     `${r.loss.toFixed(2)} % slower, a blow of ${r.blow.toFixed(1)} %, damage +${r.dmg.toFixed(2)} % (the car's share ${r.share.toFixed(2)})`);
