@@ -25,6 +25,9 @@ ZID, ZROB = [(7860.0, 8180.0)], 1.0
 # zasilni izhodi (highway=raceway, kratek krak od osi proge na D): samo del za ograjo kot asfaltni trak; ograja ostane zaprta (črta trka enaka)
 IZHODI, IROB, ISIR = [(6060.0, 6115.0), (6755.0, 6810.0), (7805.0, 7865.0), (8055.0, 8115.0), (8460.0, 8500.0)], 0.6, 5.0
 DRUGOD, DPAS = [(300.0, 900.0), (1700.0, 2100.0), (15100.0, 15500.0)], 60.0   # zid v Breidscheidu, levo
+# cesti, ki gresta pod progo pri 1,91 in 17,81 km (brO), in ceste, ki se nanju vežejo: do DPROGA m od proge (teren sega 480 m) in DMOST m od mostu,
+# da se s proge ne vidi slepega konca (odgovor uporabnika v #1627, nring-slepi-cesti)
+DALJE, DMOST, DPROGA = [1910.0, 17806.0], 900.0, 450.0
 TRACK = os.path.join(HERE, '..', '..', 'js', 'tracks', 'nring.js')
 RAZRED = {'primary': 7.5, 'secondary': 6.5, 'tertiary': 6.0}
 
@@ -69,11 +72,11 @@ def main():
     def rob(p):   # (razdalja od sredine, metri za ograjo v igri, metri od štarta, stran)
         d, i = T.query(p); a, b = P[i - 1], P[(i + 1) % len(P)]; u = (b - a) / math.hypot(*(b - a)); s = u[0] * (p[1] - P[i][1]) - u[1] * (p[0] - P[i][0])
         return d, d - (br[i] if s > 0 else bl[i]), ((i * C['ds'] - C['start']) % (len(P) * C['ds'])), 1 if s > 0 else -1
-    def kosi(X, rob0, drugod=False):   # deli črte v pasu in dovolj daleč za ograjo
+    def kosi(X, rob0, drugod=False, most=None):   # deli črte v pasu in dovolj daleč za ograjo
         D = np.array(osm.dense([tuple(q) for q in X])); out, cur = [], []
         for p in D:
             d, za, s, _ = rob(p)
-            if (OD <= s <= DO and d <= PAS or drugod and d <= DPAS and any(a <= s <= b for a, b in DRUGOD)) and za >= rob0: cur.append(p)
+            if (OD <= s <= DO and d <= PAS or drugod and d <= DPAS and any(a <= s <= b for a, b in DRUGOD) or most is not None and d <= DPROGA and math.hypot(*(p - most)) <= DMOST) and za >= rob0: cur.append(p)
             else:
                 if len(cur) > 1: out.append(np.array(cur))
                 cur = []
@@ -81,6 +84,15 @@ def main():
         return [poenostavi(K, 0.4) for K in out]
     src = open(TRACK).read(); N = len(P)
     BR = [int(T.query(np.array(b[:2]))[1]) for b in json.loads(re.search(r'brO: (\[\[.*?\]\])', src).group(1))]
+    dalje = {}   # cesta -> most, od katerega se nadaljuje (po skupnih krajiščih)
+    for i in BR:
+        if min(abs((i * C['ds'] - C['start']) % (N * C['ds']) - m) for m in DALJE) > 30: continue
+        W = {k: [n for n in nds if n in nodes] for k, (nds, t) in ways.items() if 'highway' in t}; vrsta = [k for k, n in W.items() if len(n) > 1 and cKDTree(np.array(osm.dense([tuple(q) for q in igra(xz(n))]))).query(P[i])[0] < 25]
+        while vrsta:
+            k = vrsta.pop()
+            if k in dalje: continue
+            dalje[k] = P[i]; kr = {W[k][0], W[k][-1]}
+            vrsta += [q for q, n in W.items() if q not in dalje and len(n) > 1 and kr & set(n) and np.hypot(*(igra(xz(n)) - P[i]).T).min() <= DMOST]
     def usek(p):   # (vzdolž proge od osi useka, če je točka v pasu useka; sicer None)
         for i in BR:
             u = P[(i + 1) % N] - P[i - 1]; u = u / math.hypot(*u); a = float((p - P[i]) @ u); l = abs(float(u[0] * (p[1] - P[i][1]) - u[1] * (p[0] - P[i][0])))
@@ -134,7 +146,7 @@ def main():
         if t.get('tunnel') in ('yes', 'building_passage') or t.get('covered') == 'yes':
             continue   # (podvoz: pod progo ga igra naredi sama iz brO, pod javno cesto je v useku)
         for Y in brez_useka(X):
-            for K in kosi(Y, ROB + sr / 2, t.get('bridge') in (None, 'no')):
+            for K in kosi(Y, ROB + sr / 2, t.get('bridge') in (None, 'no'), dalje.get(wid)):
                 if sum(math.hypot(*(b - a)) for a, b in zip(K, K[1:])) >= 3: out.append((rob(K[0])[2], [0, sr, K]))
     # betonska ograja stoji ob robu ceste: kjer bi po poravnavi segla na cestišče, se odmakne na njegov rob
     CS = [(np.array(osm.dense([tuple(q) for q in K])), s) for _, (k, s, K) in out if k == 0]
