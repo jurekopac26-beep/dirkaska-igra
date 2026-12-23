@@ -203,11 +203,11 @@
   "jsMs": 1.31
  },
  "medeu": {
-  "calls": 167,
-  "maxCalls": 198,
-  "kverts": 483,
-  "maxKverts": 558,
-  "jsMs": 1.92
+  "calls": 164,
+  "maxCalls": 211,
+  "kverts": 476,
+  "maxKverts": 561,
+  "jsMs": 1.44
  },
  "ella": {
   "calls": 178,
