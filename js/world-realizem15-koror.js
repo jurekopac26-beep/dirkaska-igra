@@ -14,14 +14,18 @@
 //     548645019, 548645020 on the tip; the houses there 1034571511, 548645021, 548645016 (def.bld has all nine; the world leaves out what stands in the sea);
 //   picnic tables (amenity=picnic_table) 6139875158, 6139893755, 6139893753 (right, 46-55 m), 6139893752, 6139893754 (right, 16-18 m), 6139898039 (left, 27 m);
 //   the fitness station (leisure=fitness_station) 6139893749 (right, 30 m); the toilets (amenity=toilets) 9530541683 (0.28 km, right, 14 m);
-//   the shower (amenity=shower) 9530541685 (left, 31 m).
+//   the shower (amenity=shower) 9530541685 (left, 31 m);
+//   the stream 548645036 (waterway=stream, the track's own data, def.streams; right, from 19 m beside the road, 152 m before the start line, down to
+//     the pond 548645035); js/world-prelaz.js draws no stream. The track's other stream, 438543909, is 0.5 km from the road: not drawn.
+// Not drawn again: the ponds 548387865 (2.44 km, right, 57 m) and 548645035 (js/world-prelaz.js draws both, def.lakes).
 // Left out by the check in place(): the toilets 6139901317 and the showers 9530541686, 9530541684 (4-7 m from the centre line: on the game's wider
 //   road or at its wall). Not drawn: the shelters' points 6139893756 and 6139893750 (the pavilions' footprints are the same shelters); the house
 //   1034571513 (on the game's road); the playground 1164303722 (no equipment, no surface mapped); the slide 9530541664 (its form and direction not
 //   mapped); the piers 1034571508, 1034571514, 1034571515; the steps 655298668; the viewpoint 6139874057; the trees (none mapped); the names.
 // Assumed (OSM maps outlines and points only): the shore 0.35 m above the sea and the lawn 1.4 m; the tables of wood, 1.8 m, along the road; the
 //   pavilions open: a slab, posts about 3 m apart, a gable roof of corrugated iron in the island's colours (L.roofs); the houses one storey under the
-//   same iron; the fitness station a frame of galvanised bars; the toilets a painted block hut (3.2 x 2.6 m); the shower a steel pole on a pad.
+//   same iron; the fitness station a frame of galvanised bars; the toilets a painted block hut (3.2 x 2.6 m); the shower a steel pole on a pad;
+//   the stream's water 1.1-1.5 m wide between two low earth banks (no width mapped), on the ground as it is: no bed is cut into it.
 // Drawn into the scenery chunks (scen.get): no new draw calls, only vertices. The game's terrain, the road and the driving are untouched.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
@@ -69,6 +73,8 @@
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
+  const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
+  const BED = [-1.75, -1.1, -0.75, 0, 0.75, 1.1, 1.75], STEP = 0.5, BAND = 60, MIN = 6, BROOM = 2.2;   // (across the stream: the banks' feet, their crests, the water's edges, its middle; a sample every half metre; only a stream that comes this near the road; no stretch under 6 m; its room)
   let SEA = 0;
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -136,7 +142,7 @@
     const items = [], room = [], houses = [], own = [];
     for (const [, kind, x, z] of ITEMS) {
       if (ground(x, z, caH) < SEA + 0.3) continue;   // (before the terrain, so on caH, which keeps nothing: caGround would fill the terrain's grid before the walls' banks are known)
-      if (vrWater(x, z).e > -ROOM[kind] - 1) continue;   // (in the pond, the stream)
+      if (vrWater(x, z).e > -ROOM[kind] - 1) continue;   // (in a pond: def.lakes; vrWater knows no stream)
       const v = vrNear(x, z); if (v.i < 0 || v.dd < CLEAR + HALF[kind]) continue;
       const i = v.i; items.push({ kind, x, z, side: v.lat > 0 ? 1 : -1, rot: Math.atan2(T.tz[i], T.tx[i]) }); own.push(exclPush(x, z, ROOM[kind] + 0.8));
     }
@@ -148,7 +154,56 @@
     }
     for (const R of LAND) { const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1);   // (nothing of the lagoon's, the mangroves, on the laid ground)
       for (let x = Math.min(...X); x < Math.max(...X) + 8; x += 8) for (let z = Math.min(...Z); z < Math.max(...Z) + 8; z += 8) if (shore(R, x, z) > -3 && caH(x, z) < SEA + 0.4) room.push(exclPush(x, z, 6)); }
-    return { items, houses, own: own.concat(room) };
+    const beds = [];
+    for (const st of T.def.streams || []) {   // (a stream's stretches: the whole bed beyond the barrier line, on dry ground, to the water's edge)
+      const all = line(st.p); let run = [];
+      if (!all.some(q => { const v = vrNear(q.x, q.z); return v.i >= 0 && v.d <= BAND; })) continue;
+      const end = () => { if (run.length * STEP >= MIN) { beds.push(run); for (let k = 0; k < run.length; k += 3) own.push(exclPush(run[k].x, run[k].z, BROOM)); } run = []; };
+      all.forEach((q, k) => {
+        const a = all[Math.max(0, k - 1)], b = all[Math.min(all.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
+        if (BED.every(u => { const w = vrNear(q.x + nx * u, q.z + nz * u); return w.i < 0 || w.dd >= 0.4; }) && caH(q.x, q.z) >= SEA + 0.1 && vrWater(q.x, q.z).e <= 0) run.push({ x: q.x, z: q.z, nx, nz }); else end();
+      });
+      end();
+    }
+    const near = blds.filter(b => beds.some(Q => Q.some(q => Math.hypot(q.x - b.x, q.z - b.z) < 30)));   // (the buildings by a stream; js/world-koror.js takes its halls out of blds afterwards)
+    return { items, houses, beds, near, own: own.concat(room) };
+  }
+
+  // a stream's line: a sample every half metre, the corners at its points rounded (a mean over 4 m)
+  function line(p) {
+    const raw = [];
+    for (let k = 0; k + 3 < p.length; k += 2) {
+      const n = Math.max(1, Math.round(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) / STEP));
+      for (let j = 0; j < n; j++) raw.push([lerp(p[k], p[k + 2], j / n), lerp(p[k + 1], p[k + 3], j / n)]);
+    }
+    raw.push([p[p.length - 2], p[p.length - 1]]);
+    return raw.map((q, i) => { const w = Math.min(4, i, raw.length - 1 - i); let x = 0, z = 0;
+      for (let j = i - w; j <= i + w; j++) { x += raw[j][0]; z += raw[j][1]; }
+      return { x: x / (2 * w + 1), z: z / (2 * w + 1) }; });
+  }
+  // the streams, as js/world-realizem15-savusavu.js draws them: a row of points every metre, the water level across, 5 cm over the highest ground
+  // under it, the banks' feet and both ends in the ground
+  function brooks(scen, runs, R) {
+    const bank = mix(EARTH, L.grass || GRASS, 0.6), sh = (c, k) => c.map(a => a * k);
+    for (const Q of runs) {
+      const S = [], V = [], m1 = Math.floor((Q.length - 1) / 2);
+      for (let k = 0; k <= m1 / 2 + 1; k++) V.push(BED.map((u, j) => (j === 3 ? 0 : u * (0.72 + R() * 0.28))));   // (each edge wanders within its widest line: a new value every 2 m)
+      for (let k = 0; k < Q.length; k += 2) {
+        const h = k / 4, i = Math.floor(h), t = Math.min(1, 0.45 + 0.55 * Math.min(k / 2, m1 - k / 2) / 3), q = Q[k];   // (narrowing over its last 3 m)
+        const p = BED.map((_, j) => { const u = lerp(V[i][j], V[i + 1][j], h - i) * t, x = q.x + q.nx * u, z = q.z + q.nz * u; return [x, caGround(x, z), z]; }), w = Math.max(p[2][1], p[3][1], p[4][1]) + 0.05;
+        p[0][1] -= 0.1; p[6][1] -= 0.1; for (const j of [1, 5]) p[j][1] = Math.max(p[j][1] + 0.1, w + 0.1); for (const j of [2, 3, 4]) p[j][1] = w;
+        const b = [0, 1].map(() => sh(bank, 0.9 + R() * 0.2)), m = mix(WATER, GLINT, R() < 0.3 ? 0.5 + R() * 0.5 : R() * 0.2);
+        S.push({ p, c: [b[0], b[0], MUD, m, MUD, b[1], b[1]], e: [WATER, m, WATER] });
+      }
+      for (const s of [S[0], S[S.length - 1]]) for (const v of s.p) v[1] = caGround(v[0], v[2]) - 0.1;
+      for (let k = 0; k + 1 < S.length; k++) {
+        const a = S[k], b = S[k + 1], g = scen.get(a.p[3][0], a.p[3][2]);
+        for (let j = 0; j < 6; j++) {
+          const wet = j === 2 || j === 3, ca = wet ? a.e : a.c, cb = wet ? b.e : b.c, i = wet ? j - 2 : j;
+          g.quadUp(a.p[j], a.p[j + 1], b.p[j + 1], b.p[j], [ca[i], ca[i + 1], cb[i + 1], cb[i]]);
+        }
+      }
+    }
   }
 
   // the place's frame (u along the road, v across it, +v to the road's right) and the ground under its footprint
@@ -216,14 +271,20 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const { items, houses, own } = cur, r0 = own.map(e => e.r); cur = null;
+    const { items, houses, beds, near, own } = cur, r0 = own.map(e => e.r); cur = null;
     for (const e of own) e.r = 0;
     const ok = items.filter(o => !k.excluded(o.x, o.z)), okB = houses.filter(b => !k.excluded(b.x, b.z));   // (a house, a crowd or a plot of the game's on the spot: not drawn)
+    // the streams' stretches, cut where another thing holds the ground; a building there holds its walls and a metre, not its whole circle (548645036 runs 3 m past a hall)
+    const wet = [], rings = k.excl.filter(e => near.some(b => b.x === e.x && b.z === e.z)), r1 = rings.map(e => e.r); for (const e of rings) e.r = 0;
+    const inside = (q) => near.some(b => { const dx = q.x - b.x, dz = q.z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang), m = BED[6] + 1; return Math.abs(c * dx + s * dz) < b.L / 2 + m && Math.abs(c * dz - s * dx) < b.W / 2 + m; });
+    for (const Q of beds) { let run = []; const end = () => { if (run.length * STEP >= MIN) wet.push(run); run = []; }; for (const q of Q) { if (k.excluded(q.x, q.z) || inside(q)) end(); else run.push(q); } end(); }
+    rings.forEach((e, i) => { e.r = r1[i]; });
     own.forEach((e, i) => { e.r = r0[i]; });
     land(k.scen); paths(k.scen);
     const R = rng(L.seed + 1503);
     for (const b of okB) (b.kind ? house : pavilion)(k.scen.get(b.x, b.z), b, R);
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
-    if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length };   // (for the tests)
+    brooks(k.scen, wet, rng(L.seed + 1504));
+    if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length, brooks: wet.map(Q => Math.round(Q.length * STEP)) };   // (for the tests)
   };
 })();

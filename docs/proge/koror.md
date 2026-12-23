@@ -57,7 +57,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 | Odsek (m) | Levo | Desno | Odstopa ali ni znano |
 |---|---|---|---|
-| 0–200 | velika stavba pri 30 m, drevje | industrijsko območje, hiše, dva priključka | višine stavb niso znane |
+| 0–200 | velika stavba pri 30 m, drevje | industrijsko območje, hiše, dva priključka; **pred startom (−152 m) potok OSM 548645036 do ribnika 548645035: dodan** | višine stavb in širina potoka niso znane |
 | 200–400 | hiša pri 304 m, obala, od 350 m morje | hiše, trije paviljoni, stranišče, od 350 m morje | trije pomoli in tobogan niso narisani (višina, oblika, smer niso znane); most: stebri niso znani |
 | 400–600 | morje | morje | podoba mostu (razpon, zatege, pločnik) ni znana |
 | 600–800 | park, paviljona, poti | park, mize, fitnes naprava, igrišče brez naprav | stopnice, pomol in naprave igrišča niso narisani; dreves OSM nima |
@@ -69,7 +69,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 | 1800–2000 | gozd, mangrove | odprta tla, gozd | svetilke |
 | 2000–2200 | priključek ulice, gozd | gozd, mangrove, voda | svetilke |
 | 2200–2400 | gozd, priključek 2262 m | hiša pri 2208 m, gozd | svetilke |
-| 2400–2600 | grmovje, priključek 2525 m, gozd | gozd, njiva, velika stavba pri 2537 m | svetilke; ribnik OSM 548387865 je 57 m od ceste, za drevjem |
+| 2400–2600 | grmovje, priključek 2525 m, gozd | gozd, njiva, velika stavba pri 2537 m | svetilke; ribnik OSM 548387865 je narisan, 57 m od ceste, za drevjem |
 | 2600–2800 | pet hiš 2705–2787 m | velika stavba pri 2737 m, priključek 2717 m | svetilke |
 | 2800–3000 | hiše 2800–2905 m, priključka | grmovje, gozd | svetilke; nadstrešek OSM 1057855943 (2843 m) sega na igrin širši rob ceste in ni narisan |
 | 3000–3200 | gozd, skale | priključek 3153 m, gozd | svetilke; lege skal so igrine |
