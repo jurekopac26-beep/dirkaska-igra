@@ -91,7 +91,7 @@ Hiše do 60 m od osi (po središčih, vse / izpuščene; kjer se število razlik
 | 3600–3800 | 13 / 4 | 36 / 12 |
 | 3800–4000 | 5 / 2 | 21 / 15 |
 
-V drugih odsekih ne manjka nobena. Zadnji odsek sega 9 m čez cilj in šteje tudi hišo za črto. Najbolj se pozna desno: na 3616–3692 m manjka vseh 8 hiš ulične vrste, na 3776–3914 m pa 16 hiš.
+Sedem od 57 hiš je zunaj preglednice: štiri so pred startom (100–182 m pred črto), tri za 4000 m (4037, 4039 in 4103 m). V drugih odsekih med startom in ciljem ne manjka nobena. Zadnji odsek sega 9 m čez cilj in šteje tudi hišo za črto. Najbolj se pozna desno: na 3616–3692 m manjka vseh 8 hiš ulične vrste, na 3776–3914 m pa 16 hiš.
 
 **Vprašanje 1: hiše ob cesti** (slike zdaj/možnost 1 na veji `slike/portomoniz-faza-2`: `docs/slike/portomoniz/faza-2/umik-{3355,3640,3680,3830}m.webp`)
 
