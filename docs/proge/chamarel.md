@@ -65,3 +65,7 @@ Izvedeni sta dve odločitvi uporabnika, nič drugega. Besedila kartic v repozito
 Ostane: v samem vrhu lasnic (zadnji ~2 m) so ozki trikotniki bankine vidni kot tanke temne črte, enako kot prej (tudi pri 560 m).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
+
+## Živali po #2102 (23. 12., K71)
+
+- **Živali: 100 (`Render.world.lifeStats`, VISOKA; `main` 103–118, zbirka pred popravkom 50).** Vzrok padca: #2102 (`vrBlend`) ima pravi teren že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest. Meja naklona, teren in drugi predmeti niso spremenjeni. Proga ima v `zivali` več poskusov (`gost: 1,7`), manjši delež predmetov (`stvari: 0,25`) in svoj tok naključnih števil (`tok: 1`): živali stojijo na drugih, položnejših mestih. Predmetov 33 (`main` 31). Oglišča živali in predmetov: 44 736 (`main` 55 098). Število je odvisno od semena: ob spremembi terena ali rastja ob cesti ga je treba izmeriti znova. Golden ni osvežen (samo `golden.yml`).
