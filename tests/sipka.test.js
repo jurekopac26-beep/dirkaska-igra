@@ -147,5 +147,20 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// 9. the run from the police (the fourth way of def.modes): the chase from the start; whole runs on autopilot at the easy level end in an
+//    escape over the line below the summit or in an arrest, never in a stuck car
+{
+  const runs = [11, 12, 13].map(seed => {
+    const orig = Math.random; Math.random = seeded(3);
+    const r = new C.Race(T, opts({ seed, difficulty: 0, numAI: 0, playerGrid: 1, police: true, damage: 2 })), P = r.player, pol = r.pol;
+    r.start(); let t = 0, k = 0;
+    while (t < 600 && !P.finished && !(pol && pol.busted)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
+    Math.random = orig;
+    return { seed, pol: !!pol, escaped: !!(pol && pol.escaped && P.finished), busted: !!(pol && pol.busted), t, at: P.q.s - T.startS };
+  });
+  check('police: the chase from the start, every run on autopilot ends in an escape over the line or an arrest', runs.every(r => r.pol && (r.escaped || r.busted)),
+    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
