@@ -57,6 +57,8 @@
      in js/data/livorno.js); bunker [[x, z, ...]]: the footprints of the two bunker ruins by the coast road. Generated: do not edit by hand. */
   const LV_OBC = {ploc:[[0,5,-1,0],[50,185,-1,0],[50,185,1,0],[865,990,1,0],[1045,1115,1,0],[17417,17482,-1,0],[17757,18947,-1,1],[18202,18322,1,0],[19047,19092,-1,0]],op:[[955.3,3830.2,0,0],[960.1,3987.8,0,0],[977.6,3807.0,0,0],[1000.6,3866.7,0,0],[1004.0,4072.1,0,0],[1009.1,3945.4,1,1],[1011.5,3834.2,0,0],[1019.2,4175.1,0,0],[1035.1,3824.4,1,1],[1065.9,4350.3,0,0],[1066.8,4304.0,0,0],[1071.1,3636.3,1,1],[1133.5,4232.9,1,1],[1170.3,4321.6,1,1],[1335.5,4498.7,1,1],[1425.2,4594.8,1,1],[2193.1,5159.1,1,1],[2236.7,5172.5,1,1],[2251.0,5202.0,0,0],[2258.3,5237.9,-1,0],[2264.9,5149.0,0,0],[2271.1,5179.0,1,1],[2531.1,5148.5,1,1],[2879.2,5107.1,1,1],[3102.2,5192.5,1,1],[3129.5,5203.2,-1,1],[3132.1,5205.2,-1,1],[3169.4,5015.2,1,1],[3176.7,5202.1,1,1],[3181.1,4952.5,1,1],[3195.1,4883.7,1,1],[3202.3,4831.6,1,1],[3262.5,5196.1,1,1],[3276.0,4587.3,1,1],[3342.7,5207.9,1,1],[3472.7,4035.5,0,1],[3489.2,3949.2,0,1],[3529.1,3883.8,0,1],[3599.9,3770.9,0,1],[3648.4,3693.6,0,1],[3688.9,3625.8,0,1],[3722.2,3573.2,0,1],[4099.4,3595.5,0,0],[4104.6,3625.3,0,0]],zice:[[960.1,3987.8,1000.6,3866.7,0],[977.6,3807.0,955.3,3830.2,0],[1000.6,3866.7,1011.5,3834.2,0],[1004.0,4072.1,960.1,3987.8,0],[1011.5,3834.2,977.6,3807.0,0],[1019.2,4175.1,1004.0,4072.1,0],[1035.1,3824.4,1009.1,3945.4,1],[1065.9,4350.3,1066.8,4304.0,0],[1066.8,4304.0,1019.2,4175.1,0],[1071.1,3636.3,1035.1,3824.4,1],[1133.5,4232.9,1170.3,4321.6,1],[1170.3,4321.6,1335.5,4498.7,1],[1335.5,4498.7,1425.2,4594.8,1],[2193.1,5159.1,2236.7,5172.5,1],[2236.7,5172.5,2251.0,5202.0,0],[2236.7,5172.5,2264.9,5149.0,0],[2236.7,5172.5,2271.1,5179.0,1],[2251.0,5202.0,2258.3,5237.9,0],[2271.1,5179.0,2531.1,5148.5,1],[2879.2,5107.1,3102.2,5192.5,1],[3102.2,5192.5,3129.5,5203.2,1],[3132.1,5205.2,3176.7,5202.1,1],[3169.4,5015.2,3181.1,4952.5,1],[3176.7,5202.1,3262.5,5196.1,1],[3181.1,4952.5,3195.1,4883.7,1],[3195.1,4883.7,3202.3,4831.6,1],[3202.3,4831.6,3276.0,4587.3,1],[3262.5,5196.1,3342.7,5207.9,1],[3472.7,4035.5,3489.2,3949.2,1],[3489.2,3949.2,3529.1,3883.8,1],[3529.1,3883.8,3599.9,3770.9,1],[3599.9,3770.9,3648.4,3693.6,1],[3648.4,3693.6,3688.9,3625.8,1],[3688.9,3625.8,3722.2,3573.2,1],[4104.6,3625.3,4099.4,3595.5,0]],luci:[[-42.0,-178.3],[-25.6,-199.3],[24.1,529.2],[31.0,516.5],[35.7,548.1],[41.6,570.4],[48.6,590.1],[56.7,610.8],[304.5,1677.1],[491.3,-461.5],[492.6,-437.4],[511.7,-225.3],[518.3,1584.2],[520.9,1573.0],[526.5,-223.3],[538.3,-209.1],[538.9,-235.4],[558.4,-187.6],[621.8,-56.3],[624.6,-29.6],[633.3,-191.0],[638.2,1876.0],[642.2,-23.3],[646.9,-197.6],[652.5,-9.8],[664.9,2180.6],[681.9,2218.3],[748.9,2411.3],[754.9,2424.6],[756.9,2189.5],[758.2,2436.0],[764.3,2402.3],[773.2,2431.7],[781.9,2480.1],[805.1,2492.4],[1926.5,1429.9],[1934.9,1442.8]],bunker:[[1156.2,4415.8,1155.7,4416.3,1155.4,4417.1,1155.5,4417.8,1155.9,4418.2,1156.3,4418.6,1157.1,4418.8,1157.7,4418.7,1158.4,4417.8,1158.6,4417.2,1158.4,4416.5,1159.1,4412.8,1156.8,4412.5],[1282.5,4540.5,1281.8,4540.4,1280.9,4540.8,1280.5,4541.3,1280.4,4541.9,1280.3,4542.5,1280.7,4543.3,1281.1,4543.7,1282.4,4543.7,1283.0,4543.4,1283.4,4542.8,1286.9,4540.8,1285.6,4538.8]]};
 
+  const LV_OBOKI = [1000, 1180];   // the railway's viaduct with the stone arches, where it crosses the road (metres after the start)
+
   function buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -278,9 +280,11 @@
     const secRow = (gr, f, side, k) => (k ? [wallRow(gr, f, side, k), 3] : [railRow(gr, f, side), RAIL.length - 1]);   // (the barrier's ribbon at a station: [row, quads across])
     const secLink = (gr, A, B) => gr.link(A[0], B[0], 0, A[1]);
     /* ---- the pavements (LV_OBC.ploc: only where OpenStreetMap has one): a slab 0.13 m over the road's edge and 1.8 m wide, behind the kerb's
-       line; not on the bridges nor across the side roads' mouths. In the barrier's ribbon (no draw call of its own); the look alone ---- */
+       line; not on the bridges nor across the side roads' mouths. In the barrier's ribbon (no draw call of its own); the look alone.
+       With a cycleway beside it (17.757-18.947 km, left; the user's choice, 23. 12. 2026): the slab's road side in reddish asphalt, a white line,
+       the pavement outside it. OSM gives neither the colour nor the split of the width: an estimate ---- */
     const plc = [new Uint8Array(N), new Uint8Array(N)];
-    for (const [d0, d1, sd] of LV_OBC.ploc) for (let d = d0; d <= d1; d += ds / 2) plc[sd > 0 ? 1 : 0][T.idx(sAt(d))] = 1;
+    for (const [d0, d1, sd, cy] of LV_OBC.ploc) for (let d = d0; d <= d1; d += ds / 2) plc[sd > 0 ? 1 : 0][T.idx(sAt(d))] = cy ? 2 : 1;   // (2: with the cycleway)
     const plcOk = (i, side) => {
       const si = side > 0 ? 1 : 0; if (!plc[si][i] || bridgeAt[i] || (SC && SC.rez[si][i] & 1)) return false;
       const w = T.wAt(i); if ((side > 0 ? T.br[i] : T.bl[i]) - w < 1.2) return false;
@@ -289,19 +293,24 @@
       const nn = nrNear(x, z); return !(nn.i >= 0 && nn.d < T.wAt(nn.i) + 0.15);   // (nothing on the asphalt: another stretch of the road passes here)
     };
     const plocnik = (gr, c0, cE) => {
-      const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45];
+      const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45], kol = [0.67, 0.3, 0.22], crta = [0.93, 0.93, 0.9];
       for (const side of [-1, 1]) {
         const offs = (i) => { const w = T.wAt(i); return [w + 0.22, Math.min(w + 2.02, (side > 0 ? T.br[i] : T.bl[i]) - 0.15)]; };
         const cap = (i) => { const [o0, o1] = offs(i); gr.link(gr.row([Pt(i, side * o0, -0.2), Pt(i, side * o1, -0.2)], [pvF, pvF]), gr.row([Pt(i, side * o0, 0.13), Pt(i, side * o1, 0.13)], [pvF, pvF]), 0, 1); };
-        let prev = -1;
+        let prev = -1, prevCy = false;
         for (let q = c0; q <= cE; q++) {
           const i = q % N; if (!plcOk(i, side)) { prev = -1; continue; }
           const [o0, o1] = offs(i);
           let p = [Pt(i, side * o0, vergeAt(i, side, o0) - 0.06), Pt(i, side * o0, 0.13), Pt(i, side * (o0 + 0.14), 0.13), Pt(i, side * o1, 0.13), Pt(i, side * o1, vergeAt(i, side, o1) - 0.06)], c = [pvF, pvE, pv, pv, pvF];
-          if (side < 0) { p.reverse(); c.reverse(); }
-          const r = gr.row(p, c); if (prev >= 0) gr.link(prev, r, 0, 4);
+          const cy = plc[side > 0 ? 1 : 0][i] === 2; let kk = [0, 1, 2, 3];   // (kk: the quads across)
+          if (cy) {   // the cycleway 0.6 of the slab, the line 0.12 m; two points at a colour's edge, so the colours do not run into each other
+            const a = o0 + 0.14 + (o1 - o0 - 0.14) * 0.6, b = a + 0.12, q2 = (o) => Pt(i, side * o, 0.13);
+            p.splice(2, 1, q2(o0 + 0.14), q2(o0 + 0.14), q2(a), q2(a), q2(b), q2(b)); c = [pvF, pvE, pvE, kol, kol, crta, crta, pv, pv, pvF]; kk = [0, 1, 3, 5, 7, 8];
+          }
+          if (side < 0) { p.reverse(); c.reverse(); kk = kk.map(k => p.length - 2 - k); }
+          const r = gr.row(p, c); if (prev >= 0 && cy === prevCy) for (const k of kk) gr.link(prev, r, k, k + 1);
           if (!plcOk((i + N - 1) % N, side) || !plcOk((i + 1) % N, side)) cap(i);   // (the slab's end face)
-          prev = r;
+          prev = r; prevCy = cy;
         }
       }
     };
@@ -363,14 +372,16 @@
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = obr || [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, yHi = -1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; const gy = nrGround(cx, cz); y0 = Math.min(y0, gy); yHi = Math.max(yHi, gy); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
-      const yLo = y0; y0 += Math.max(0, yHi - yLo - 2.5);   // (on a slope: the uphill side at most 2.5 m in the ground, not the whole house under the hillside)
+      const yLo = y0, grad = castleAt(bx, bz) === 'castle'; if (!grad) y0 += Math.max(0, yHi - yLo - 2.5);   // (on a slope: the uphill side at most 2.5 m in the ground, not the whole house under the hillside)
       if (y0 - yLo > 0.3) box(scen.get(bx, bz), bx, yLo - 0.5, bz, Lb + 0.3, y0 - yLo + 0.5, Wb + 0.3, ang, [0.6, 0.56, 0.5], null, true);   // (its stone footing down the slope)
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, ck = castleAt(bx, bz);
       const kind = ck === 'castle' ? 3 : ck === 'tower' ? 2 : k0 === 0 && area > 240 ? 9 : k0;
       nBld++; CR.block(bx, bz, Lb, Wb, ang); BLD.push([bx, bz, Lb / 2, Wb / 2, ca, sa]);
       if (OK && OK.hisa(g, bi, LD.bld[bi], kind, y0, area)) continue;
       if (kind === 3 || kind === 2 || kind === 8) {   // stone: a castle block, a tower, a ruin
-        const sc = vary([0.74, 0.66, 0.55], R, 0.08), hh = kind === 2 ? Math.max(Hb, 13 + hk * 5) : kind === 3 ? Math.max(Hb, 9 + hk * 4) : 2.5 + hk * 2;
+        const sc = vary([0.74, 0.66, 0.55], R, 0.08), hh = kind === 2 ? Math.max(Hb, 13 + hk * 5) : grad ? yHi - yLo + 1 : kind === 3 ? Math.max(Hb, 9 + hk * 4) : 2.5 + hk * 2;
+        // (a castle (14.57 km, left; the user's choice, 23. 12. 2026): low on the slope, its flat top 1 m over the ground's highest corner, the wall
+        //  down to the lowest one towards the sea. OSM has no height: an estimate)
         box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, sc, vary(sc, R, 0.05), true);
         if (kind !== 8) crenel(g, bx, y0 + hh, bz, Lb - 0.4, Wb - 0.4, ang, sc);
         nCast++; exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 4);
@@ -414,6 +425,38 @@
         g.quadO(p(a, h, ya), p(a, ra[0], ra[1]), p(b, rb[0], rb[1]), p(b, h, yb), colS, inn);
         g.quadO(p(a, -h, ya), p(a, -la[0], la[1]), p(b, -lb[0], lb[1]), p(b, -h, yb), colS, inn);
       };
+      /* the viaduct in Ardenza (LV_OBOKI: the metres after the start where it crosses the road; the user's choice, 23. 12. 2026): stone round arches
+         between the piers in place of the bare deck, from the abutments by the road outwards, the piers of both tracks in line. OSM has only the
+         bridge's line: the bays (~12 m), the piers and the arches' height are an estimate. In the scenery's chunks: no draw call of its own */
+      const obok = { st: null, runs: new Set() };
+      for (const run of RL.runs) {
+        const S = [0]; for (let k = 1; k < run.length; k++) S.push(S[k - 1] + Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z));
+        const at = (s) => { let k = 0; while (k < run.length - 2 && S[k + 1] < s) k++; const a = run[k], b = run[k + 1], l = S[k + 1] - S[k] || 1, u = (s - S[k]) / l; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, y: a.y + (b.y - a.y) * u, nx: -(b.z - a.z) / l, nz: (b.x - a.x) / l }; };
+        let k0 = run.findIndex(q => q.brg), k1 = run.length - 1; if (k0 < 0) continue; while (k1 > k0 && !run[k1].brg) k1--;
+        const free = (s) => { const q = at(s), n = nrNear(q.x, q.z); return !(n.i >= 0 && n.dd < 4.6); };   // (outside the abutment: 2.2 m past the barrier's line, 3.2 m thick)
+        let r0 = null, r1 = null; for (let s = S[k0]; s <= S[k1]; s += 0.25) if (!free(s)) { if (r0 === null) r0 = s; r1 = s; }
+        if (r0 === null) continue;
+        const c = at((r0 + r1) / 2), dC = (T.nearestIdx(c.x, c.z) * ds - T.startS + T.len) % T.len; if (dC < LV_OBOKI[0] || dC > LV_OBOKI[1]) continue;
+        obok.runs.add(run);
+        const parts = [];
+        if (!obok.st) { obok.st = [];
+          for (const [a, b] of [[r0, S[k0]], [r1, S[k1]]]) { const L = Math.abs(b - a); if (L < 6) continue; const n = Math.max(1, Math.round(L / 12)), part = []; for (let j = 0; j <= n; j++) part.push(a + (b - a) * j / n); parts.push(part); obok.st.push(part.map(at)); }
+        } else for (const pts of obok.st) parts.push(pts.map(p => { let best = 0, bd = 1e9; for (let s = S[k0]; s <= S[k1]; s += 0.1) { const q = at(s), d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd) { bd = d; best = s; } } return best; }));
+        const W = 1.95, PH = 0.9, col = stone.map(v => v * 0.95), colI = stone.map(v => v * 0.8), pc = stone.map(v => v * 0.92), M = 12;
+        for (const part of parts) for (let j = 0; j < part.length; j++) {
+          const p = at(part[j]), gy = nrGround(p.x, p.z), g = scen.get(p.x, p.z);
+          if (p.y - 1 - gy > 0.4) box(g, p.x, gy - 0.6, p.z, 2 * PH, p.y - 1 - gy + 0.6, 2 * W + 0.3, Math.atan2(-p.nx, p.nz), pc, null, true);
+          if (!j) continue;
+          const sa = Math.min(part[j - 1], part[j]) + PH - 0.02, sb = Math.max(part[j - 1], part[j]) - PH + 0.02, half = (sb - sa) / 2; if (half < 1) continue;
+          let top = 1e9, gm = -1e9; for (let m = 0; m <= 4; m++) { const q = at(sa + (sb - sa) * m / 4); top = Math.min(top, q.y - 1); gm = Math.max(gm, nrGround(q.x, q.z)); }
+          const rise = Math.min(half, top - 0.45 - gm); if (rise < 0.8) continue;   // (too low for an arch: the deck alone)
+          const yS = top - 0.45 - rise, V = [];   // (yS: where the arch springs from the piers)
+          for (let m = 0; m <= M; m++) { const f = Math.PI * m / M, q = at((sa + sb) / 2 - Math.cos(f) * half), yA = yS + Math.sin(f) * rise; V.push([-1, 1].map(sd => { const x = q.x + q.nx * sd * W, z = q.z + q.nz * sd * W; return [[x, yA, z], [x, q.y - 0.9, z]]; })); }
+          for (let m = 0; m < M; m++) { const A = V[m], B = V[m + 1], mid = [(A[0][0][0] + B[1][0][0]) / 2, (A[0][0][1] + A[0][1][1]) / 2, (A[0][0][2] + B[1][0][2]) / 2];
+            for (const h of [0, 1]) g.quadO(A[h][0], B[h][0], B[h][1], A[h][1], col, mid);
+            g.quadO(A[0][0], B[0][0], B[1][0], A[1][0], colI, [mid[0], Math.max(A[0][0][1], B[0][0][1]) + 3, mid[2]]); }
+        }
+      }
       for (const run of RL.runs) {
         let acc = 0;
         const foot = (q, nx, nz, sd) => { const g1 = nrGround(q.x + nx * sd * 3, q.z + nz * sd * 3), o = Math.min(9, 1.7 + Math.max(0.3, q.y - g1 + 0.3) * 1.3); return [o, Math.min(q.y - 0.3, nrGround(q.x + nx * sd * o, q.z + nz * sd * o) - 0.3)]; };
@@ -423,7 +466,7 @@
           if (a.brg && b.brg) {   // (a deck: over a valley on its piers, over the road on the abutments below)
             prism(g, a, b, 4.2, a.y - 0.02, b.y - 0.02, [2.1, a.y - 1.0], [2.1, b.y - 1.0], [2.1, a.y - 1.0], [2.1, b.y - 1.0], stone, stone.map(v => v * 0.86));
             if (Math.floor(acc / 24) !== Math.floor((acc + len) / 24)) { const gy = nrGround(mx, mz), nn = nrNear(mx, mz), top = (a.y + b.y) / 2 - 1.0;
-              if (top - gy > 1.5 && !(nn.i >= 0 && nn.dd < 1.5) && seaD(mx, mz) < 0) box(g, mx, gy - 0.6, mz, 1.8, top - gy + 0.6, 3.6, ang, stone.map(v => v * 0.92), null, true); }
+              if (!obok.runs.has(run) && top - gy > 1.5 && !(nn.i >= 0 && nn.dd < 1.5) && seaD(mx, mz) < 0) box(g, mx, gy - 0.6, mz, 1.8, top - gy + 0.6, 3.6, ang, stone.map(v => v * 0.92), null, true); }
           } else {
             const la = foot(a, nx, nz, -1), lb = foot(b, nx, nz, -1), ra = foot(a, nx, nz, 1), rb = foot(b, nx, nz, 1), tall = Math.max(a.y - la[1], a.y - ra[1]) > 1.6;
             prism(g, a, b, 3.4, a.y, b.y, la, lb, ra, rb, bal, tall ? bank : bal);
