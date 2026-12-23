@@ -65,7 +65,7 @@ GUESS = {
     'santoantao': (17.1488609, -25.0850683, 150), 'savusavu': (-16.798366, 179.3391367, 150), 'ujarras': (9.835612, -83.838903, 150),
     'vaoala': (-13.8788811, -171.7664507, 150),
     'kanaba': (-1.2561077, 29.8021448, 300),
-    'koli': (63.101285, 29.784938, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)
+    'koli': (63.116401, 29.784939, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)
     'isuna': (27.331833, 89.518573, 300),
     # (croatiadata, kamere serija 1, 8. 12.: lat0 / lon0 of tools/<id>/<id>.json; Porto Moniz the first point of tools/portomoniz/config.json)
     'mombasa': (-4.0618471, 39.6680345, 300),
@@ -87,6 +87,7 @@ GUESS = {
 # a place held after the fit: on Ghoufi's short, almost flat road the heights alone put the start and the finish 35 m west of OSM's line
 # (tools/predogled/proge.json, sec), the same at both ends; the turn and the height offset stay the fit's
 HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
+        'koli': {'lat0': 63.116401, 'lon0': 29.784939, 'rot': 0.0},   # (the longer Koli: its origin in js/tracks/koli.js, x east, z south)
         'hakone': {'lat0': 35.2336134, 'lon0': 139.1046511, 'rot': 0.0},   # Hakone's frame known exactly: x east, z south from the start line
         # (series 2, 8. 12.: the game's line is the line of tools/<id>/<id>.json, x east, z south: its lat0 / lon0; Buriram's and Ella's moved
         # by the shift that lays the game's line on it, 265 m and 186 m, no turn; on the flat ground the heights alone cannot place them)

@@ -367,8 +367,8 @@ window.MENU = {
    "start": "Koli",
    "finish": "Ylä-Koli",
    "alt": [
-    158,
-    306
+    131,
+    308
    ]
   },
   "isuna": {
