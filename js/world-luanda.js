@@ -76,7 +76,7 @@
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } return e; };
     const excluded = (x, z, own) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!(own && e.sc) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
-    const inSR = (x, z, m) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; m = m || 0; for (const e of Lc) if (e.sc && (x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + m) * (e.r + m)) return true; return false; };
+    const inSR = (x, z, m, brezK) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; m = m || 0; for (const e of Lc) if (e.sc && !(brezK && e.nk) && (x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + m) * (e.r + m)) return true; return false; };
 
     // ---- the fortress on the hill (LD.marks 'castle'): its outline, centre and reach; the ground inside it (and 12 m round) as the heights are,
     //      without the far terrain's noise, so that the model (built on the same heights) stands on it ----
@@ -211,9 +211,11 @@
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
     /* ---- the road's other carriageway (one way back, from OSM: LD.nas), to the left of the lap's own: look only, behind the barrier. Where the
        game's road, wider than the real one, comes too near, it is moved out so that a strip of the median stays (NG m from the barrier). It lies
-       on the ground, level across, a kerb on both edges; circles keep the houses, the trees and the crowd off it ---- */
+       on the ground, level across, a kerb on both edges; circles keep the houses, the trees and the crowd off it. Where it leaves the lap it goes
+       on along OSM's line (LD.nasK), up to 80 m from the lap: a step of the run's end each (k: its number, i: the end's own) ---- */
     let nPas = 0, nNas = 0; const NAS = [], NG = 1.4, NST = 2, gCol = (x, z) => P.colFn(x, z, 1, 99, 0, []);
-    for (const run of LD.nas || []) {
+    for (const [nr, run] of (LD.nas || []).entries()) {
+      const n0 = NAS.length;
       const at = (s) => { let k = 0; while (k + 2 < run.length && run[k + 1][0] <= s) k++; const a = run[k], b = run[k + 1], t = clamp((s - a[0]) / (b[0] - a[0]), 0, 1), h = (n) => (n < 2 ? 2.4 : n * 1.65 + 0.3); return [lerp(a[1], b[1], t), lerp(h(a[2]), h(b[2]), t), a[2]]; };
       const Q = []; for (let i = Math.ceil(run[0][0] / ds / NST) * NST; i <= Math.min(N - 1, run[run.length - 1][0] / ds); i += NST) { const [o, hw, n] = at(i * ds); Q.push({ i, hw, n, o: Math.min(o, -(T.bl[i] + NG + hw)) }); }
       const os = Q.map((q, k) => { let a = 0, c = 0; for (let j = Math.max(0, k - 4); j <= Math.min(Q.length - 1, k + 4); j++) { a += Q[j].o; c++; } return Math.min(a / c, -(T.bl[q.i] + NG + q.hw)); });
@@ -226,14 +228,29 @@
         last = { i, x, z, hw: q.hw, n: q.n, s: i * ds }; R0.push(last);
       });
       close();
+      for (const [kr, konec, fl] of LD.nasK || []) if (kr === nr && NAS.length > n0) {
+        const Rn = NAS[konec ? NAS.length - 1 : n0], e = Rn[konec ? Rn.length - 1 : 0], [oe, , ne] = at(e.s), ce = Pt(e.i, oe, 0), V = [[ce[0], ce[2], ne]], S = [0], st = NST * ds;
+        for (let q = 0; q < fl.length; q += 3) V.push([fl[q], fl[q + 1], fl[q + 2]]);
+        for (let q = 1; q < V.length; q++) S.push(S[q - 1] + Math.hypot(V[q][0] - V[q - 1][0], V[q][1] - V[q - 1][1]));
+        const dol = S[S.length - 1], na = (u) => { let q = 0; while (q + 2 < S.length && S[q + 1] <= u) q++; const f = clamp((u - S[q]) / (S[q + 1] - S[q] || 1), 0, 1); return [lerp(V[q][0], V[q + 1][0], f), lerp(V[q][1], V[q + 1][1], f), V[q + 1][2]]; };
+        const sir = (n) => (n < 2 ? 2.4 : n * 1.65 + 0.3), add = [];
+        for (let k = 1; k * st <= dol; k++) {   // (the corners rounded over +-6 m, the run's shift from OSM's line taken back over 30 m, the width changes over 24 m)
+          const u = k * st, h = Math.min(6, u, dol - u), P3 = [-1, -0.5, 0, 0.5, 1].map(f => na(u + f * h)), w = sstep(30, 0, u), n = na(u)[2], W = [-12, -8, -4, 0, 4, 8, 12].map(d => (u + d < 0 ? e.hw : sir(na(Math.min(u + d, dol))[2]))), hw = W.reduce((a, b) => a + b, 0) / W.length;
+          const x = P3.reduce((a, q) => a + q[0], 0) / 5 + (e.x - ce[0]) * w, z = P3.reduce((a, q) => a + q[1], 0) / 5 + (e.z - ce[2]) * w;
+          if (seaD(x, z) > -hw - 1.5 || inFort(x, z, hw + 1)) break;
+          add.push({ i: e.i, k, x, z, hw, n, s: e.s + (konec ? u : -u) });
+        }
+        if (konec) Rn.push(...add); else Rn.unshift(...add.reverse());
+      }
     }
+    const nasK = [];
     for (const Rn of NAS) {
       Rn.forEach((r, k) => { const a = Rn[Math.max(0, k - 1)], b = Rn[Math.min(Rn.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; r.nx = -(b.z - a.z) / l; r.nz = (b.x - a.x) / l;
-        const sg = r.nx * T.nx[r.i] + r.nz * T.nz[r.i] < 0 ? -1 : 1; r.nx *= sg; r.nz *= sg; });
+        const sg = !r.k && r.nx * T.nx[r.i] + r.nz * T.nz[r.i] < 0 ? -1 : 1; r.nx *= sg; r.nz *= sg; });
       const need = Rn.map((r) => { let y = -1e9; for (const u of [-1, -0.5, 0, 0.5, 1]) for (const v of [-0.5, 0, 0.5]) y = Math.max(y, nrGround(r.x + r.nx * r.hw * u + r.nz * 4 * v, r.z + r.nz * r.hw * u - r.nx * 4 * v));
-        const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw, vh = vergeAt(r.i, -1, d); return Math.max(y, vh > -9 ? T.hy[r.i] + vh : -1e9) + 0.1; });
+        const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw, vh = r.k ? -9 : vergeAt(r.i, -1, d); return Math.max(y, vh > -9 ? T.hy[r.i] + vh : -1e9) + 0.1; });
       const mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - 3), k + 4)));
-      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - 3), k + 4); r.y = w.reduce((a, b) => a + b, 0) / w.length; exclPush(r.x, r.z, r.hw + 1.8).sc = 1; nNas++; });
+      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - 3), k + 4); r.y = w.reduce((a, b) => a + b, 0) / w.length; const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); } nNas++; });
     }
     // (js/world-realizem7.js: does the line from a to b come on to the other carriageway? OSM's walls and fences are left out there)
     out.naCesti = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az)));
@@ -251,7 +268,7 @@
           if (pr >= 0) { gr.link(pr, row, 0, 2);
             if (e && pe) for (const j of [0, 1]) gl.link(pe[j], e[j], 0, 1);
             if (kr && pk) for (const j of [0, 1]) gl.link(pk[j], kr[j], 0, 4);
-            if (e && pe && r.n > 1 && (r.i / NST) % 3 === 0) for (let m = 1; m < r.n; m++) { const u = (a) => -a.hw + 2 * a.hw * m / r.n, f = 0.25;   // (a broken line between the lanes, ~3 m in every ~12)
+            if (e && pe && r.n > 1 && (r.k || r.i / NST) % 3 === 0) for (let m = 1; m < r.n; m++) { const u = (a) => -a.hw + 2 * a.hw * m / r.n, f = 0.25;   // (a broken line between the lanes, ~3 m in every ~12)
               const a = q, b = r, l0 = gl.row([nasP(a, u(a) - 0.07, 0.016), nasP(a, u(a) + 0.07, 0.016)], [WL, WL]), t = 1 - f, pm = (d) => { const A = nasP(a, u(a) + d, 0.016), B = nasP(b, u(b) + d, 0.016); return A.map((v, j) => lerp(v, B[j], t)); }, l1 = gl.row([pm(-0.07), pm(0.07)], [WL, WL]); gl.link(l0, l1, 0, 1); } }
           pr = row; pe = e; pk = kr; q = r; } }
     };
@@ -403,13 +420,18 @@
           const ang = T.hd[ni], ca = Math.cos(ang), sa = Math.sin(ang);
           let lo = 1e9, hi = -1e9; for (const [a, b] of [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]]) { const h = nrGround(x + ca * a - sa * b, z + sa * a + ca * b); lo = Math.min(lo, h); hi = Math.max(hi, h); }
           if (hi - lo > 4) continue;
-          const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b)) || parkW(x, z) > 0.5;
+          let sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b, 0, true)) || parkW(x, z) > 0.5;
           let zel = false; for (let u = -2; u <= 2 && !zel; u++) for (let v = -2; v <= 2 && !zel; v++) { const a = u / 4 * Lb, b = v / 4 * Wb, k = zelK(x + ca * a - sa * b, z + sa * a + ca * b); zel = k === 1 || k === 2; }
           const fl = 2 + Math.floor(crH(x, z, 45) * 4);
-          house(sr || zel ? off : scen.get(x, z), x, z, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
-          const ex = exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
+          // (a house on the other carriageway's way on past the lap (nasK) is not left out, it moves back until 1 m clear of it, 10 m at the most: the count stays as decided)
+          let hx = x, hz = z; if (!sr && !zel) for (let q = 0; ; q++) {
+            let m = 1, mr = null; for (const r of nasK) { const dx = r.x - hx, dz = r.z - hz, g = Math.hypot(Math.max(0, Math.abs(dx * ca + dz * sa) - Lb / 2), Math.max(0, Math.abs(dz * ca - dx * sa) - Wb / 2)) - r.hw; if (g < m) { m = g; mr = r; } }
+            if (!mr) break; if (q === 20) { sr = true; break; } const l = Math.hypot(hx - mr.x, hz - mr.z) || 1; hx += (hx - mr.x) / l * 0.5; hz += (hz - mr.z) / l * 0.5;
+          }
+          house(sr || zel ? off : scen.get(hx, hz), hx, hz, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
+          const ex = exclPush(hx, hz, Math.max(Lb, Wb) / 2 + 2);
           if (zel && !sr) { brez.push(ex); continue; }
-          if (!sr) nFill++; CR.block(x, z, Lb, Wb, ang);
+          if (!sr) nFill++; CR.block(hx, hz, Lb, Wb, ang);
         }
       }
       for (const ex of brez) ex.r = 0;

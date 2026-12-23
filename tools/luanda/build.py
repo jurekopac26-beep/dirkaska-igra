@@ -203,23 +203,25 @@ def lanes():
 
 def opposite():
     """the road's other carriageway (J['roads']: a primary or tertiary road one way against the race): every 10 m the crossing of the line's
-    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out"""
+    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out; a run goes
+    from one way of OSM on to another only where the two meet"""
     cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] in ('primary', 'tertiary')]
-    runs, run, last = [], [], None
+    runs, run, last, way = [], [], None, None
+    meet = lambda a, b: a == b or min(np.hypot(*(p - q)) for p in cand[a][0][[0, -1]] for q in cand[b][0][[0, -1]]) < 0.5
     for s in np.arange(0, L, 10.0):
         i = min(NP - 2, max(1, sidx(s))); p = LINE[i]; t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]]); hit = []
-        for c, ln in cand:
+        for w_, (c, ln) in enumerate(cand):
             for a, b in zip(c[:-1], c[1:]):
                 d = b - a; det = n[1] * d[0] - n[0] * d[1]
                 if abs(det) < 1e-9 or (d @ t) > -0.7 * np.hypot(*d): continue
                 w = a - p; u = (w[1] * d[0] - w[0] * d[1]) / det; v = (n[0] * w[1] - n[1] * w[0]) / det
-                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln))
+                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln, w_))
         best = min(hit, key=lambda h: abs(h[0] - last) if last is not None else -h[0]) if hit else None
-        if best is None or (last is not None and abs(best[0] - last) > 6):
+        if best is None or (last is not None and (abs(best[0] - last) > 6 or not meet(way, best[2]))):
             if len(run) > 4: runs.append(run)
             run = []; last = None
             if best is None: continue
-        run.append([float(s), round(float(best[0]), 1), best[1]]); last = best[0]
+        run.append([float(s), round(float(best[0]), 1), best[1]]); last, way = best[0], best[2]
     if len(run) > 4: runs.append(run)
     out = []
     for r in runs:
@@ -228,6 +230,28 @@ def opposite():
             a, b = k[-1], r[j + 1]
             if r[j][2] != k[-1][2] or any(abs(a[1] + (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0]) - q[1]) > 0.3 for q in r if a[0] < q[0] < b[0]): k.append(r[j])
         out.append(k + [r[-1]])
+    return out
+
+def opposite_ends(runs):
+    """where the other carriageway leaves the lap (a run's end that is not the lap's own): the rest of it as OSM has it, from the run's end on, to
+    where luanda.json's roads end (80 m from the line): [run, 0 its start / 1 its end, [x, z, lanes, ...]]"""
+    cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] == 'primary']; out = []
+    for k, run in enumerate(runs):
+        for e, (s, o, _) in ((0, run[0]), (1, run[-1])):
+            if s < S0 or s > S1: continue
+            i = sidx(s); t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); p = LINE[i] + o * np.array([-t[1], t[0]]); best = None
+            for w, (c, _) in enumerate(cand):
+                for j, (a, b) in enumerate(zip(c[:-1], c[1:])):
+                    d = b - a; v = min(1, max(0, (p - a) @ d / (d @ d))); q = np.hypot(*(p - a - v * d))
+                    if q < 1 and (best is None or q < best[0]): best = (q, w, j)
+            if best is None: continue
+            _, w, j = best; seen = {w}   # (the road runs against the race: past a run's end is back along the way, before its start on along it)
+            c, ln = cand[w]; pts = [[*q, ln] for q in (c[j + 1:] if e == 0 else c[:j + 1][::-1])]
+            while pts:
+                nx = next((w for w, (c, _) in enumerate(cand) if w not in seen and np.hypot(*(c[0 if e == 0 else -1] - pts[-1][:2])) < 0.5), None)
+                if nx is None: break
+                seen.add(nx); c, ln = cand[nx]; pts += [[*q, ln] for q in (c[1:] if e == 0 else c[:-1][::-1])]
+            if pts: out.append([k, e, [v for x, z, ln in pts for v in (round(float(x), 1), round(float(z), 1), ln)]])
     return out
 
 def car_parks():
@@ -268,6 +292,7 @@ def build_world():
     FAR = dict(x0=gf['x0'], z0=gf['z0'], n=n2, cell=gf['cell'] * 2, lo=0, step=2, b64=b64bytes(np.clip(np.round(fh / 2), 0, 255)))
     pl = lambda fl: [round(v, 1) for v in fl]
     KIND_W = {'wall': 0, 'city_wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
+    nas = opposite()
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
         'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], b[6]] for b in J['bld']],
@@ -280,7 +305,7 @@ def build_world():
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
         'cannons': CANNONS,
-        'pas': lanes(), 'nas': opposite(), 'loc': BLOCKS,
+        'pas': lanes(), 'nas': nas, 'nasK': opposite_ends(nas), 'loc': BLOCKS,
         'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
         'park': car_parks(), 'zel': [[k, [round(v, 1) for v in xy]] for k, _, xy in DEC['zelenje']],
     }
