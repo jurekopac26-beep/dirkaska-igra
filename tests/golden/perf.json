@@ -203,11 +203,11 @@
   "jsMs": 1.75
  },
  "medeu": {
-  "calls": 160,
-  "maxCalls": 180,
-  "kverts": 434,
-  "maxKverts": 509,
-  "jsMs": 1.37
+  "calls": 166,
+  "maxCalls": 195,
+  "kverts": 479,
+  "maxKverts": 549,
+  "jsMs": 1.34
  },
  "ella": {
   "calls": 178,
@@ -371,11 +371,11 @@
   "jsMs": 0.62
  },
  "mapileng": {
-  "calls": 153,
-  "maxCalls": 181,
-  "kverts": 481,
-  "maxKverts": 565,
-  "jsMs": 1.04
+  "calls": 144,
+  "maxCalls": 172,
+  "kverts": 484,
+  "maxKverts": 576,
+  "jsMs": 0.89
  },
  "batangas": {
   "calls": 234,
