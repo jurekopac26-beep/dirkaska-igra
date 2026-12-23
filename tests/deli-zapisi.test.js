@@ -1,3 +1,4 @@
+// @run with ^docs/deli/|^js/cars/
 /* Zapisi delov avtov: every car's record of its garage parts is in its own file, docs/deli/<id>.md (docs/deli.md keeps only the shared
  * contract). Catches a record lost in a merge and a record without its car:
  *   1. every car of Z_ZAPISOM has docs/deli/<id>.md
