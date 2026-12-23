@@ -179,3 +179,7 @@ Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvet
 - **Vzrok**: bloki in gmote jemljejo števila iz enega naključnega niza (`js/world-prelaz.js:1356`, `RV`), blok, ki ga strmina tal izloči ali sprejme, pa porabi drugo število števil. Ko so se tla pri ~4300 m spremenila, se je niz zamaknil: za vse bloke od tam naprej in za vse gmote, ker se te rišejo za bloki. Trava in kamni imajo svoja niza s stalno porabo, zato se pri njih pozna samo sprememba tal.
 - **Na cesti ni nič**: najbližja skala je 15,6 m od osi (prej 11,5 m), nobena bližje kot 8 m; cesta je široka 9 m.
 - Posledica za golden: slike Kanabe se spremenijo po vsej progi, ne samo na mestih 2, 3 in 4.
+
+## Živali po #2102 (23. 12., K71)
+
+- **Živali: 50 (`Render.world.lifeStats`, VISOKA; `main` 49–52, zbirka pred popravkom 16).** Vzrok padca: #2102 (`vrBlend`) ima pravi teren že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest. Meja naklona, teren in drugi predmeti niso spremenjeni. Kanaba ima v `zivali` več poskusov (`gost: 3,5`), manjši delež predmetov (`stvari: 0,2`; predmetov 15, na `main` 22) in svoj tok naključnih števil (`tok: 1`): živali stojijo na drugih, položnejših mestih. Oglišča živali in predmetov: 41 256 (`main` 44 532). Število je odvisno od semena: ob spremembi terena ali gozda ob cesti ga je treba izmeriti znova. Golden ni osvežen (samo `golden.yml`).
