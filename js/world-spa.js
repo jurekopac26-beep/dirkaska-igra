@@ -443,7 +443,9 @@
 
     /* ---- buildings (OpenStreetMap footprints near the track): Ardennes houses (stone or whitewashed walls, dark slate roofs), halls, the grandstands
        (tiers of coloured seats packed with fans, a roof on steel pillars), the support pits' buildings ---- */
-    let nBld = 0, nStands = 0; const crB0 = excl.length;
+    let nBld = 0, nStands = 0; const crB0 = excl.length, halls = [];   // (halls: the outlines drawn as they are)
+    const inHall = (x, z, r) => halls.some((o) => { let m = -1e9; const s = o.reduce((a, [ax, az], j) => { const [ex, ez] = o[(j + 1) % o.length]; return a + ax * ez - ex * az; }, 0) > 0 ? 1 : -1;   // (within r m of one of them)
+      for (let j = 0; j < o.length; j++) { const [ax, az] = o[j], [ex, ez] = o[(j + 1) % o.length]; m = Math.max(m, s * ((x - ax) * (ez - az) - (z - az) * (ex - ax)) / Math.hypot(ex - ax, ez - az)); } return m < r; });
     const pitZone = (x, z) => { if (!def.pit) return false; const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], d = dS(i * ds), dd = d > L / 2 ? d - L : d;
       return lat > 0 && lat < 80 && dd > def.pit[1] - 20 && dd < def.pit[2] + 20; };
     const SEATS = [[0.14, 0.3, 0.62], [0.72, 0.14, 0.14], [0.9, 0.72, 0.12], [0.2, 0.5, 0.3]];
@@ -459,7 +461,17 @@
       let clash = false, y0 = 1e9, dnH = 1e9, riH = -1;   // (dnH, riH: how far beyond the road's barrier the house stands, the nearest sample)
       for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
       if (def.bldDeli && def.bldDeli[bi]) {   // (a house in its own parts, each as the map's outline and the LiDAR's roofs have it: none of the world's draws, so that all else stays where it was)
-        for (const [x, z, l, w, h, kind] of def.bldDeli[bi]) {
+        if (!clash) { for (let q = 0; q < 4; q++) R(); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 3); }   // (the draws and the clearing of the house that stood here)
+        for (const [x, z, l, w, h, kind, o] of def.bldDeli[bi]) {
+          if (o) {   // (a flat-roofed part by its own convex outline o; h over the ground at x, z, so that the parts' roofs meet)
+            const yT = nrGround(x, z) + h, wall = [0.86, 0.85, 0.81], roof = [0.5, 0.51, 0.54], gg = scen.get(bx, bz), q = o.map(([a, b]) => [ca * (a - bx) + sa * (b - bz), -sa * (a - bx) + ca * (b - bz)]);
+            if (o.some(([a, b]) => { const n = nrNear(a, b); return n.i >= 0 && n.dd < 1.5; })) continue;
+            const mn = [0, 1].map((k) => Math.min(...q.map((e) => e[k]))), mx = [0, 1].map((k) => Math.max(...q.map((e) => e[k]))), mu = (mn[0] + mx[0]) / 2, mv = (mn[1] + mx[1]) / 2, cx = bx + ca * mu - sa * mv, cz = bz + sa * mu + ca * mv;
+            for (let j = 0; j < o.length; j++) { const [ax, az] = o[j], [ex, ez] = o[(j + 1) % o.length];
+              gg.quadO([ax, nrGround(ax, az) - 0.6, az], [ex, nrGround(ex, ez) - 0.6, ez], [ex, yT, ez], [ax, yT, az], wall, [cx, yT, cz]);
+              gg.triUp([cx, yT, cz], [ax, yT, az], [ex, yT, ez], [roof, roof, roof]); }
+            halls.push(o); CR.block(cx, cz, mx[0] - mn[0], mx[1] - mn[1], ang); exclPush(cx, cz, Math.hypot(mx[0] - mn[0], mx[1] - mn[1]) / 2 + 1); continue;
+          }
           const cs = [[l / 2, w / 2], [l / 2, -w / 2], [-l / 2, w / 2], [-l / 2, -w / 2], [0, 0]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]);
           let y = 1e9, dn = 1e9, ri = -1; for (const [cx, cz] of cs) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < dn) { dn = n.dd; ri = n.i; } y = Math.min(y, nrGround(cx, cz)); }
           if (dn < 1.5) continue;
@@ -741,7 +753,7 @@
       for (let ii = T.idx(sm - half - 6), n = 0; n < (2 * half + 12) / ds; n++, ii = (ii + 1) % N) if (!fence[side2(side)][ii]) fence[side2(side)][ii] = 1;
       if (wgt >= 2) for (let k = 0; k < wgt * 5; k++) {   // camping in the woods behind the crowd
         const s = sm + (R() - 0.5) * half * 2, [x, z, i] = onSide(s, side, 9 + R() * 22); if (nrSlope(x, z) > 0.45 || inBrook(x, z, 3)) continue;
-        const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2)) || nrNear(x, z).dd < 4;   // (on a way to a house, or within 4 m of the barrier of another part of the track: no camp there; the random stream runs on as before)
+        const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2)) || nrNear(x, z).dd < 4 || inHall(x, z, 4);   // (on a way to a house, in or against a hall, or within 4 m of the barrier of another part of the track: no camp there; the random stream runs on as before)
         if (R() < 0.55) { const rot = T.hd[i] + (R() - 0.5) * 0.6, col = tcols[Math.floor(R() * tcols.length)]; if (!way) tent(x, z, rot, col); }
         else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2); if (!way) carPk(x, z, rot, col); }
       }
