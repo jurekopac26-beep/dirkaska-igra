@@ -474,6 +474,7 @@
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by P2: castle(), okolica() and poti() draw them)
     keepOut, pullCar,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
+    fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
     extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (danExcl) danExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

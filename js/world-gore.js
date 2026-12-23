@@ -26,7 +26,7 @@
     seed: 1, snow: 'all',   // 'all': a ski resort in the season (snow everywhere, the roads ploughed), 'none', or a number: snow above that altitude
     ground: { grass: [0.42, 0.52, 0.26], forest: [0.3, 0.32, 0.2], shrub: [0.36, 0.4, 0.22], built: [0.5, 0.5, 0.46], rock: [0.56, 0.55, 0.52], dry: [0.62, 0.56, 0.38] },
     road: { line: 'white', centre: 'dash', double: true, edge: true, shoulder: [0.66, 0.66, 0.65], gravel: [0.62, 0.56, 0.46], paveC: [0.8, 0.8, 0.82] },
-    tileR: 190, tileR2: 290, snowbanks: true, rails: true, poles: { col: [0.95, 0.4, 0.08], band: [0.09, 0.09, 0.1], every: 15, h: 3.4 }, posts: true,
+    tileR: 190, tileR2: 290, fine: null, snowbanks: true, rails: true, poles: { col: [0.95, 0.4, 0.08], band: [0.09, 0.09, 0.1], every: 15, h: 3.4 }, posts: true,
     trees: { kinds: ['gum'], forest: 0.34, open: 0.03, near: 2.4, h: [6, 12], stags: 0, young: 0 }, rocks: true, nets: true, skiers: 50, lifts: true,
     bld: { walls: [[0.52, 0.36, 0.22], [0.66, 0.5, 0.32], [0.86, 0.84, 0.78], [0.42, 0.46, 0.4], [0.62, 0.32, 0.22], [0.72, 0.7, 0.64], [0.3, 0.38, 0.34]],
       roofs: [[0.22, 0.32, 0.26], [0.5, 0.18, 0.14], [0.3, 0.32, 0.34], [0.62, 0.64, 0.66], [0.16, 0.2, 0.26]] },
@@ -294,7 +294,7 @@
     if (SN) { out.ownSeason = true; out.season = 'winter'; }   // (a ski resort in the season: as built in every season, the render's winter adds the falling snow)
     vrPrep(); vrStubs();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
-    ZN = def.zones || [];
+    ZN = S.fine ? (def.zones || []).concat(S.fine) : def.zones || [];   // (style.fine [[x, z, r], …]: full tiles there too, away from the road, e.g. along Krásna Hôrka's main road)
     const isRun = (x, z) => vrLC(x, z) === 6;   // (a ski run: land cover class 6)
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind]), clear of the road and the side roads
     const blds = [];
