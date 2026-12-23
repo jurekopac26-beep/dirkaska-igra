@@ -351,12 +351,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const run = (P, r, col) => { for (let i = 1; i < P.length; i++) tube(P[i - 1], P[i], r, col); };
           const zb = (x) => L.prop(x, 'w') - 0.07;   // (the floor's edge inside the skin)
           // the floor: the cabin's two halves and the tunnel between them, the engine bay's and the nose's, the rear axle's bay, the boot's
-          for (const sd of [-1, 1]) { dn(-0.73, 0.6, 0.172, sd * 0.12, sd * 0.76, sd * 0.12, sd * 0.76); side(-0.73, 0.6, 0.172, 0.36, sd * 0.12, -sd);
-            wall(0.6, 0.172, 0.285, sd * 0.12, sd * 0.76, 1); wall(-0.73, 0.172, 0.5, sd * 0.12, sd * 0.76, -1); side(-1.49, -0.73, 0.2, 0.5, sd * 0.55, -sd);
+          // (the cabin's rear wall stands behind the seats' backs: from the tunnel, x -0.93, out past their outer edges, -0.825, to the
+          // wheel's front, leaning back up to the axle's bay; the tunnel narrows to the rear between the backs, 0.1 off the middle)
+          for (const sd of [-1, 1]) { const Q = [[-0.93, -0.95, 0.095], [-0.825, -0.905, 0.565], [-0.78, -0.73, 0.76]];   // (x at its foot, x at its top, z)
+            face([[-0.93, 0.172, sd * 0.095], [0.6, 0.172, sd * 0.12], [0.6, 0.172, sd * 0.76], [-0.78, 0.172, sd * 0.76]], PAN, [0, -1, 0]);
+            face([[-0.93, 0.172, sd * 0.095], [0.6, 0.172, sd * 0.12], [0.6, 0.36, sd * 0.12], [-0.94, 0.36, sd * 0.095]], PAN, [0, 0, -sd]);
+            wall(0.6, 0.172, 0.285, sd * 0.12, sd * 0.76, 1);
+            for (let i = 0; i < 2; i++) { const [a, b, z] = Q[i], [c, d, w] = Q[i + 1]; face([[a, 0.172, sd * z], [c, 0.172, sd * w], [d, 0.5, sd * w], [b, 0.5, sd * z]], PAN, [-1, 0, 0]); }
+            side(-1.49, -0.9, 0.2, 0.5, sd * 0.55, -sd);
             dn(0.6, 0.95, 0.285, sd * 0.52, sd * 0.8, sd * 0.52, sd * 0.8); }
-          dn(-0.73, 0.6, 0.36, -0.12, 0.12, -0.12, 0.12); wall(0.6, 0.285, 0.36, -0.12, 0.12, -1); wall(-0.73, 0.36, 0.5, -0.12, 0.12, -1);
+          dn(-0.94, 0.6, 0.36, -0.095, 0.095, -0.12, 0.12); wall(0.6, 0.285, 0.36, -0.12, 0.12, -1); face([[-0.94, 0.36, -0.095], [-0.94, 0.36, 0.095], [-0.95, 0.5, 0.095], [-0.95, 0.5, -0.095]], PAN, [-1, 0, 0]);
           dn(0.6, 1.71, 0.285, -0.52, 0.52, -0.52, 0.52); dn(1.71, 2.05, 0.285, -zb(1.71), zb(1.71), -zb(2.05), zb(2.05), PAN, 0.3);
-          dn(-1.49, -0.73, 0.5, -0.55, 0.55, -0.55, 0.55); wall(-1.49, 0.31, 0.5, -0.55, 0.55, 1); dn(-2.08, -1.49, 0.31, -zb(-2.08), zb(-2.08), -zb(-1.49), zb(-1.49));
+          dn(-1.49, -0.9, 0.5, -0.55, 0.55, -0.55, 0.55); wall(-1.49, 0.31, 0.5, -0.55, 0.55, 1); dn(-2.08, -1.49, 0.31, -zb(-2.08), zb(-2.08), -zb(-1.49), zb(-1.49));
           // the six's sump, the bell housing and the gearbox, the prop shaft, the differential, the half shafts; the tank under the boot's left
           tub(0.72, 1.17, 0.2, 0.285, -0.1, 0.1, UA);
           if (hi) { tub(0.42, 0.6, 0.245, 0.36, -0.1, 0.1, UA); tub(-0.12, 0.42, 0.29, 0.36, -0.07, 0.07, UA); }

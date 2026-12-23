@@ -479,14 +479,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const s2 of [-1, 1]) K.bar([x0 - 0.33, 0.99, z + s2 * 0.075], [x0 - 0.12, 0.5, z + s2 * 0.05], 0.014, RED, inn({ n: 3 }));
             K.bar([x0 - 0.1, 0.47, z - 0.17], [x0 - 0.1, 0.47, z + 0.17], 0.014, RED, inn({ n: 3 })); }
           // between the seats: the tall gear lever by the wheel (its boot, the knob), the upright hand brake with its red grip; the
-          // extinguisher lying across behind the seats, its nozzle
+          // extinguisher lying across behind the left seat, its nozzle (ahead of x -0.88: behind it the underside's pan rises over the floor)
           K.cyl([0.1, 0.34, 0], [0.1, 0.39, 0], 0.045, PL, inn({ n: 5, r2: 0.02, capA: null, capB: null }));
           K.bar([0.1, 0.37, 0], [0.04, 0.72, -0.05], 0.009, ALU, inn({ n: 3 }));
           K.box(0.036, 0.715, -0.052, 0.045, 0.045, 0.045, 0, BLK, WH, true, IN);
           K.bar([-0.1, 0.36, 0.04], [-0.17, 0.66, 0.04], 0.011, ALU, inn({ n: 3 }));
           K.bar([-0.155, 0.6, 0.04], [-0.178, 0.7, 0.04], 0.018, RED, inn({ n: 4 }));
-          K.cyl([-0.98, 0.31, -0.2], [-0.98, 0.31, 0.16], 0.06, RED, inn({ n: 5, capA: null }));
-          K.bar([-0.98, 0.31, 0.16], [-0.98, 0.31, 0.23], 0.022, PL, inn({ n: 3 }));
+          K.cyl([-0.8, 0.31, -0.5], [-0.8, 0.31, -0.14], 0.06, RED, inn({ n: 5, capA: null }));
+          K.bar([-0.8, 0.31, -0.14], [-0.8, 0.31, -0.07], 0.022, PL, inn({ n: 3 }));
           // the pedals (no interior mirror: hanging from the roof it would hold the roof up, crash.test.mjs's roof field)
           for (const dz of [-0.1, 0, 0.1]) F([[0.66, 0.31, DZ + dz - 0.03], [0.66, 0.31, DZ + dz + 0.03], [0.69, 0.4, DZ + dz + 0.03], [0.69, 0.4, DZ + dz - 0.03]], ALU, [-0.9, 0.3, 0], IN);
           // the doors' cards (inside each door, going with it): a flat panel, its kick strip, the red pull strap, the release, the net pocket
