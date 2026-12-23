@@ -5242,7 +5242,7 @@ const Core = (function () {
       if (c.chr && !c.passing) { const d = aiDefend(c, race, v); if (d != null) target = d; }   // (a car close behind before a braking zone: an aggressive one covers the inside)
       c.aiOffT = target;
     }
-    { const kC = Math.max(Math.abs(T.rk[q.i]), Math.abs(T.rk[T.idx(q.s + 6 + v * 0.6)])), mv = 3.2 * (1 - 0.7 * sstep(0.02, 0.045, kC)) * (c.aiU > 1 ? 0.3 : 1);   // (#1330: in a tight bend, or past full lock, the line across the road changes slowly, a pass not swung wide mid-corner)
+    { const kC = Math.max(Math.abs(T.rk[q.i]), Math.abs(T.rk[T.idx(q.s + 6 + v * 0.6)])), mv = race.tf ? 3.2 : 3.2 * (1 - 0.7 * sstep(0.02, 0.045, kC)) * (c.aiU > 1 ? 0.3 : 1);   // (#1330: in a tight bend, or past full lock, the line across the road changes slowly, a pass not swung wide mid-corner; not on the open road, race.tf: the traffic and the police need the quick swerve)
       c.aiOff += clamp(c.aiOffT - c.aiOff, -mv * dt, mv * dt); }
 
     // --- steering: pure pursuit on racing line + offset ---
@@ -5407,7 +5407,7 @@ const Core = (function () {
     const ab = Math.abs(c.beta);
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
-    if (c.aiU > 1 && v > 8 && !c.inPit) { thr = Math.min(thr, clamp(1 - 2.5 * (c.aiU - 1), 0.15, 1)); brk = Math.max(brk, clamp((c.aiU - 1.3) * 0.8, 0, 0.4)); }   // (#1330: the arc it needs is beyond full lock: off the throttle, then on the brake, not on through the slide)
+    if (c.aiU > 1 && v > 8 && !c.inPit && !race.tf) { thr = Math.min(thr, clamp(1 - 2.5 * (c.aiU - 1), 0.15, 1)); brk = Math.max(brk, clamp((c.aiU - 1.3) * 0.8, 0, 0.4)); }   // (#1330: the arc it needs is beyond full lock: off the throttle, then on the brake, not on through the slide; not on the open road, as above)
     if (race.tf && v > 3 && race.tf.aeb(c)) { thr = 0; brk = 1; }   // (the open road: about to touch something ahead: stop)
     // off-track: slow down a bit & aim back
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
