@@ -566,6 +566,10 @@ try {
         await hit({ key: 'car:hood', part: 'hood' }); await hit(null);
         await hit({ key: 'car:trunk', part: 'trunk' }); await page.evaluate(() => __garage.closeMenu()); await hit(null);
         const c1 = await all();
+        // (22. 12.: the bay's parts one mesh a look (bayMerge): every lid open, each menu's veil on: the page's limit of calls holds)
+        const cl = await page.evaluate(() => { const G = Garage3D, n = () => { G.frame(0); G.frame(0); G.frame(0); return G.renderer.info.render.calls; }, o = { odprto: n() };
+          for (const [p, el] of [['hood', 'hauba'], ['hood', 'turbo'], ['trunk', 'prtljaznik']]) if (p in G.openAll) { G.mark(null, [], true, { part: p, el, key: null }); o[el] = n(); } G.markOff(); G.frame(0); return o; });
+        T.check('every lid open: at most 300 draw calls, the bonnet\'s, the turbo\'s and the boot\'s menu too', Object.values(cl).every(v => v > 0 && v <= 300), JSON.stringify(cl));
         const has = n => c1.o[n] > 0.95;
         await hit({ key: 'car:door', part: 'doorR' }); const c2 = await all();
         await hit({ key: 'car:hood', part: 'hood' }); const c3 = await all();

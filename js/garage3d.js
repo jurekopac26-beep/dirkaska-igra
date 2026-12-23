@@ -7576,11 +7576,25 @@ const Garage3D = (function () {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, BAY.mat || (BAY.mat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x6a6f78, shininess: 45 }))); m.userData.bayDec = true; m.receiveShadow = true; m.raycast = () => { }; m.visible = false; return m;
   }
+  // (a part's shapes of one look (material, order, shadow) as one mesh: the picture the same, the calls a third (22. 12.: a bay of 91 meshes was
+  // drawn again in every pass: the picture, the mirror, the shadows, the mask); in the part's own frame, so it is still tapped and lit alone)
+  function bayMerge(o) {
+    o.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), S = new Map(), M = new THREE.Matrix4(), Nm = new THREE.Matrix3(), v = new V3();
+    o.traverse(m => { if (!m.isMesh) return; const k = [m.material.uuid, m.renderOrder, m.castShadow, !!m.userData.hull].join(); if (!S.has(k)) S.set(k, []); S.get(k).push(m); });
+    const out = []; for (const L of S.values()) { let n = 0, ni = 0; for (const m of L) { n += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
+      const P = new Float32Array(n * 3), N = new Float32Array(n * 3), I = new (n > 65535 ? Uint32Array : Uint16Array)(ni), g = new THREE.BufferGeometry(); let b = 0, j = 0;
+      for (const m of L) { const G = m.geometry, A = G.attributes.position, B = G.attributes.normal, X = G.index; M.multiplyMatrices(inv, m.matrixWorld); Nm.getNormalMatrix(M);
+        for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(M).toArray(P, (b + i) * 3); v.fromBufferAttribute(B, i).applyMatrix3(Nm).normalize().toArray(N, (b + i) * 3); }
+        for (let i = 0; i < X.count; i++) I[j++] = b + X.getX(i); b += A.count; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+      const s = L[0], q = new THREE.Mesh(g, s.material); q.renderOrder = s.renderOrder; q.castShadow = s.castShadow; q.raycast = s.raycast; q.visible = s.visible; Object.assign(q.userData, s.userData); out.push(q); }
+    while (o.children.length) disposeTree(o.children[0]); for (const q of out) o.add(q);
+  }
   function bayBuild(cv, L) {
     bayDrop(); const b = cv.v.body; if (!L || !L.loc || !b.parent) return;
     const g = new THREE.Group(), kind = bayKind(cv); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
     for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
-      q.o.scale.setScalar(k); q.o.position.set(x, L.yb + (el === 'vzmeti' ? 0.014 : 0) + q.hs.y * k, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); g.add(q.o); }
+      q.o.scale.setScalar(k); q.o.position.set(x, L.yb + (el === 'vzmeti' ? 0.014 : 0) + q.hs.y * k, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); bayMerge(q.o); g.add(q.o); }
     g.add(bayDecor(L, kind));
     b.parent.add(g); BAY.g = g; if (DIM.on && DIM.only) dimSet(true);
   }
