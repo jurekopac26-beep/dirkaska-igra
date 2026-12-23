@@ -983,7 +983,7 @@ const Render = (function () {
        K.g                     the router: GB-compatible (tri, triO, quadO, triN, triON, quadON, quadUp) for raw geometry (World.box(K.g,
                                ...) works): raw triangles are 'body' unless a scope (K.part, K.at, K.inner) says otherwise
        -- scopes --
-       K.part(id, fn, opts)    everything fn draws is part id ('body' or a part of the table); opts { hinge: [a, b], noCrush, noDent, inner }
+       K.part(id, fn, opts)    everything fn draws is part id ('body' or a part of the table); opts { hinge: [a, b], noCrush, noDent, inner, bay }
        K.inner(fn)             everything fn draws goes into the inner block (of the part it is classified to)
        K.at(x, y, z, fn, o)    everything fn draws is ONE primitive classified at the point (x, y, z); o: { part, host, inner, noCrush, noDent }
        K.hinge(part, a, b)     the axis [x, y, z] -> [x, y, z] a loose part swings about (see BREAKING APART)
@@ -1278,9 +1278,9 @@ const Render = (function () {
     kx.partOk = (n) => { if (n === 'body') return; if (typeof n !== 'string' || !(n in PT) || PT[n].wh != null || PT[n].tl) kitFail('part "' + n + '" is not in this vehicle\'s part table (body, ' + Object.keys(PT).filter(k => PT[k].wh == null && !PT[k].tl).join(', ') + ')'); };
     kx.target = () => {
       const ex = kx.ex, pr = kx.pr, part = ex ? ex.part : pr ? pr.part : 'body', sub = (pr && pr.sub) || (ex && ex.sub) || '';
-      const inner = !!((ex && ex.inner) || (pr && pr.inner) || kx.inner), nc = !!((ex && ex.nc) || (pr && pr.nc)), nd = !!((ex && ex.nd) || (pr && pr.nd)), dl = kx.dl || '';
-      const key = (inner ? 'i|' : 'o|') + part + '|' + sub + '|' + (nc ? 1 : 0) + (nd ? 1 : 0) + (dl ? '|' + dl : '');   // (dl: a garage part's own, K.deli: geo.userData.deli)
-      let t = kx.B.get(key); if (!t) { t = { part, sub, inner, nc, nd, dl, g: new GB(), tag: [] }; kx.B.set(key, t); kx.order.push(t); }
+      const inner = !!((ex && ex.inner) || (pr && pr.inner) || kx.inner), nc = !!((ex && ex.nc) || (pr && pr.nc)), nd = !!((ex && ex.nd) || (pr && pr.nd)), dl = kx.dl || '', bay = !!(ex && ex.bay && inner);
+      const key = (inner ? 'i|' : 'o|') + part + '|' + sub + '|' + (nc ? 1 : 0) + (nd ? 1 : 0) + (dl ? '|' + dl : '') + (bay ? '|bay' : '');   // (dl: a garage part's own, K.deli: geo.userData.deli; bay: the engine bay's block, U.engN)
+      let t = kx.B.get(key); if (!t) { t = { part, sub, inner, nc, nd, dl, g: new GB(), tag: [] }; if (bay) { t.bay = true; kx.ownBay = true; } kx.B.set(key, t); kx.order.push(t); }
       return t;
     };
     kx.emit = (a, b, c, ca, cb, cc, nn) => {
@@ -1783,7 +1783,7 @@ const Render = (function () {
     K.mix = (a, b, t) => { if ((a && a.kt) || (b && b.kt)) kitFail('mix: not with the paint or the stripe (use shade)'); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; };
     // scopes
     K.part = (name, fn, o) => { kx.partOk(name); o = o || {}; if (o.hinge) K.hinge(name, o.hinge[0], o.hinge[1]);
-      kx.scope('pr', null, () => kx.scope('ex', { part: name, sub: o.sub || '', inner: !!o.inner || !!(kx.ex && kx.ex.inner), nc: !!o.noCrush, nd: !!o.noDent }, fn)); };
+      kx.scope('pr', null, () => kx.scope('ex', { part: name, sub: o.sub || '', inner: !!o.inner || !!(kx.ex && kx.ex.inner), nc: !!o.noCrush, nd: !!o.noDent, bay: !!o.bay }, fn)); };
     K.inner = (fn) => { kx.inner++; try { fn(); } finally { kx.inner--; } };
     K.at = (x, y, z, fn, o) => kx.prim(x, y, z, fn, o);
     // the main loft's top at (x, z) (look units: what lies on the roof, a part's wing); the parts fitted (js/deli.js): K.deli(id, stock) draws
@@ -1995,7 +1995,8 @@ const Render = (function () {
     for (const t of kx.order) if (order.indexOf(t.part) < 0) kitFail('part "' + t.part + '" not in the part table');
     // the inner block's front: what lies ahead of the windscreen's foot (the main loft's first section past its 'gf' run, metres) comes first,
     // the parts there (their lining) and the body's triangles there (the bay's floor, the engine, the front's lining), so a prefix of the
-    // inner block (U.engN vertices) is the engine bay; none without a windscreen
+    // inner block (U.engN vertices) is the engine bay; none without a windscreen, but for a car that marks its
+    // own (K.part('body', fn, { inner, bay }): the engine under a rear cover; U.ownBay: the garage opens the 'cover' as others' bonnet)
     const SM = kx.mainS, gi = SM ? SM.findIndex(q => q.k === 'gf') : -1; let xBay = null;
     if (gi >= 0) { let j = gi; while (j < SM.length && SM[j].k === 'gf') j++; if (j < SM.length) xBay = SM[j].x * kx.sx; }
     const bodyIn = [], innerOrder = order.slice();
@@ -2052,7 +2053,7 @@ const Render = (function () {
     const twin = new Int32Array(total - outerN).fill(-1), kM = (x, y, z) => Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
     if (kx.twins.size && total > outerN) { const idx = new Map(); for (let i = 0; i < outerN; i++) { const k = kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (!idx.has(k)) idx.set(k, i); }
       for (let i = outerN; i < total; i++) { const o = kx.twins.get(kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); if (o) { const j = idx.get(kM(o[0], o[1], o[2])); if (j != null) twin[i - outerN] = j; } } }
-    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli };
+    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, ownBay: !!kx.ownBay };
     // the tail lamps: their own mesh (lit when braking), the left ones then the right ones
     const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
     const tail = tg.geometry(), nL = tl.L.P.length / 3; tail.userData = { tail: { L: [0, nL], R: [nL, tg.P.length / 3] }, host: Object.assign({}, kx.tailHost), dl: Object.keys(kx.tailDl || {}) };
@@ -9474,7 +9475,7 @@ const Render = (function () {
   }
   // the engine bay's lining grey (a kit car built in this mode): the bay's floor and walls dark grey, the engine in it lighter
   function xBayGrey(v) {
-    const U = v.body.geometry.userData, ca = v.body.geometry.attributes.color, p = v.body.geometry.attributes.position.array; if (!U || !U.engN || !ca) return;
+    const U = v.body.geometry.userData, ca = v.body.geometry.attributes.color, p = v.body.geometry.attributes.position.array; if (!U || !U.engN || U.ownBay || !ca) return;   // (its own marked bay keeps its colours)
     const a = ca.array; for (let i = U.outerN; i < U.outerN + U.engN; i++) { const g = 0.24 + 0.22 * Core.sstep(0.3, 0.8, p[i * 3 + 1]); a[i * 3] = g; a[i * 3 + 1] = g * 1.02; a[i * 3 + 2] = g * 1.06; }
     ca.needsUpdate = true;
   }
