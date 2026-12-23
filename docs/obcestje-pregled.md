@@ -17,7 +17,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | Proga | v PR | Podatki v OSM | Kaj | Predlog |
 |---|---|---|---|---|
 | bathurst | A (»nič«) | **da** | 4 »daj prednost« na priključkih, 1 prehod | E |
-| llogara | **ne** | **da** | 1 stop na priključku SH8 | E |
+| llogara | **ne** | **da** | 1 stop na uvozu kolovoza na prelazu (narejen 21. 12., `js/world-llogara-obcestje.js`) | E |
 | chapman | A (»nič«) | **da** (okvir) | ob M6 3 P, 5 Z, 1 R (preveriti, ali na odseku proge) | E |
 | caracoles | A (»nič«) | **da** (okvir) | 1 znak ob Ruti 60 | E |
 | portobelo | C | **da** | pločnik (`sidewalk=left`) na w624771832 ob progi | F |

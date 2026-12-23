@@ -175,6 +175,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-mapileng`
+
+Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `docs/proge/mapileng-dan-dirke.md`): avtomobilske dirke na prelazu javno ni (čezenj tečejo le cestni teki), zato je zapora narejena tako, kot jo za teke v Vietnamu naredi prometna policija (bel avto z modrimi črtami in beli motorji, policisti v rumenem, plastične ovire z vodo in stožci, rdeče-bel trak, redarji v jopičih z gasilnikom, reševalno vozilo na startu, pri spomeniku in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/mapileng-dan-dirke/A-0.webp`, `A-960.webp`, `B-0.webp`, `B-960.webp`, `C-0.webp`, `C-960.webp`. Kaj naj bo?
+
+1. B srednje: zapore, trak, redar na vsaki serpentini, nadstreški na startu in cilju, policijski motorji.
+2. A skromno: samo zapore, redarske točke in reševalna vozila.
+3. **C polno (odločeno 11. 12.; privzeto v kodi):** B in še stranišča, več nadstreškov, parkirani motorji domačinov in majhne skupine gledalcev pri spomeniku in razglediščih.
+4. Ne, brez dneva dirke.
+
+Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
