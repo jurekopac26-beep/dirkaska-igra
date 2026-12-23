@@ -5,7 +5,7 @@
    the square, the planted bed of the roundabout above, past the road's room, and the third viewpoint (a small terrace on the slope, a low
    whitewashed parapet with a basalt coping towards the sea, a bench). After SQUARE_B (the user's choice in the PR: (a) without, (b) with) also
    the square's paving beside the road, the cobbled place below it and the lit steps down the slope. Places and surfaces from OpenStreetMap
-   (ODbL 1.0, read 22. 11. and 21. 12. 2026; the ids by each list). Since 21. 12. also the street lamps along the
+   (ODbL 1.0, read 22. 11., 21. 12. and 23. 12. 2026; the ids by each list). Since 21. 12. also the street lamps along the
    whole road, the power line's span over the hairpins, the two beds, the wall and the drinking-water tap in the town; all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no
    draw call of its own); no def.zebras (the traffic's and the walkers' AI keep to the road as it was), the driving, physics and def.hills
    untouched
@@ -35,7 +35,9 @@
     /* w1503600221 */ [770.6, -712.8, 768.7, -710.5, 765.4, -709.1, 740.9, -706.6, 731.5, -705.9, 724.3, -706.9, 716.9, -709.1, 701.5, -718.6, 693, -723.8, 677.7, -733.5, 673.1, -737.1],
     /* w1503604166 */ [1007.1, -767.1, 1023.8, -778.6, 1025.8, -779.6, 1034.8, -785.5, 1041.4, -789.3, 1046.7, -790.3, 1052.1, -789.7, 1056.5, -787.6, 1060, -784.4, 1063.9, -778.6, 1073.9, -764],
     /* w1503620565 */ [433.8, -628.6, 464.8, -631.9, 466, -633.1, 465.7, -634.7],
-    /* w1503624200 */ [396.3, -168.9, 405, -171.7]];
+    /* w1503624200 */ [396.3, -168.9, 405, -171.7],
+    // by the viewpoint above the town (~1,623-1,734 m): the road's own tag, sidewalk:right=yes (w204554573); the points laid 5.5 m right of its axis
+    /* w204554573 */ [555.3, -351, 550, -357.9, 544.9, -364.1, 539.8, -370.3, 534.7, -376.4, 529.6, -382.6, 524.6, -388.8, 519.5, -395, 513.7, -401.3, 507.7, -406.8, 500.8, -412.5, 492.9, -416.5, 485.3, -419.7, 476.9, -422.1]];
   const CONCRETE = 7;   // (SIDE's index of the concrete one)
   // the waste baskets (amenity=waste_basket) by the road: n7007919126, n7007919127, n7007919128, n7007910554 at the viewpoint above the town
   // (out past the road's room, as the viewpoint itself), n12520720171 by the square (colour=green, covered=yes); the others untagged: grey
