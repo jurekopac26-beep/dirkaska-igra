@@ -23,6 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d0d0, sun: 0xfff0d8, sunI: 1.1, sky: 0xc2d4e6, gnd: 0x4a5a32, hemiI: 0.66, tint: [1.0, 1.01, 0.98], sat: 1.08, sunOff: [-66, 92, -64] },   // Serra do Rio do Rastro: a humid afternoon over the rainforest, the sun from the north-west (the southern hemisphere), a soft green-grey haze
     say: 'Rio do Rastro', rainP: 0.4,
+    roadWear: 0.02,   // (a concrete road to 2898 m, even and unmarked: the user's choice rastro-beton 2; the shared patches and tar bands have no zone, so nearly none on the whole road)
     zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'picnic'] },
     id: 'rastro', name: 'Rio do Rastro, Brazilija', theme: 'rastro', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     recId: 'rastro2',   // (the start on a straight since 15. 11. 2026, 4.21 km: its records and ghost apart from the old 4.99 km road's)
