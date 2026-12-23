@@ -4921,10 +4921,11 @@ const Render = (function () {
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
     }
-    if (detailDist === Infinity || !world || !world.cull) return;
+    const inf = detailDist === Infinity;   // (VISOKA: no distance cull; where the world asks (world.viewCull, a look's shadowLo of js/world-prelaz.js: Vaoala) still the chunks out of this frame's view)
+    if (!world || !world.cull || (inf && !world.viewCull)) return;
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
+    for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; if (!inf) m.visible = dx * dx + dz * dz <= rr * rr;
       if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow

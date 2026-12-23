@@ -47,6 +47,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Dirka**: start z lučmi pod portalom START, portali kontrolnih točk z višino, cilj z generično tablo TIAPAPATA (pod njo UPOLU), transparent VAOALA · UPOLU (samo zemljepisna imena), redarji in nekaj mirnih gledalcev ob startu in cilju.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, Sentinel-2, ESA WorldCover, karta krošenj) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
 - **Približki**: drevesa, palme, grmovje, skale in gledalci so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Hiše so generične, cerkve niso posebej narisane.
+- **Obremenitev** (23. 12. 2026): na SREDNJI in VISOKI drevesa mečejo senco iz grobe kopije (kot na NIZKI), krošnje nad 110 m od kamere so lažje, kosi gozda zunaj pogleda se ne rišejo. VISOKA, kamera za avtom, šest mest kroga: največ 2,39 milijona oglišč → 0,73 milijona, klici risanja 234 → 199. Vidna razlika: robovi senc krošenj so bolj oglati. NIZKA je enaka.
 - **Pravno**: samo zemljepisna imena (Vaoala, Letava, Tiapapata, Upolu, Apia, Samoa); brez imen cerkva, trgovin, prenočišč in oseb.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py vaoala --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.

@@ -208,7 +208,7 @@
     // Vaoala (Samoa, Upolu): the wet rain forest of the island's central ridge, darker and lusher than the coast's, the gardens, the taro and
     // the banana round the villages, dark basalt in the cuttings under a red-brown soil; the houses' roofs of corrugated iron
     vaoala: {
-      seed: 7710, board: 'TIAPAPATA', sub: 'UPOLU', banner: ['VAOALA', 'UPOLU'], trop: 1,
+      seed: 7710, board: 'TIAPAPATA', sub: 'UPOLU', banner: ['VAOALA', 'UPOLU'], trop: 1, shadowLo: 1, treeLodD: 110,
       grass: [0.26, 0.48, 0.16], grassDry: [0.4, 0.48, 0.22], grassLush: [0.18, 0.44, 0.13], shrub: [0.11, 0.27, 0.09],
       rock: [0.32, 0.31, 0.3], rockWarm: [0.48, 0.36, 0.28], lichen: [0.32, 0.34, 0.27], scree: [0.5, 0.4, 0.32],
       sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -1446,8 +1446,9 @@
         else clump.add(x, yy, z, r1 * 70, 3.6 + r2 * 2.8, 2.0 + r4 * 1.8, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
         nTrees++; }
       clump.addTo(root, true); }
-    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2))));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
-    treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
+    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), !!L.shadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
+    if (L.shadowLo && LOD.tier > 0) out.viewCull = true;   // (their chunks out of the frame's view not drawn on the higher tiers either: Render's cullByDistance)
+    treeLod(root, out, tMatT, L.treeLodD);   // (the trees' LOD past 60 m on NIZKA, on the higher tiers past L.treeLodD where a look gives it: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
@@ -1640,9 +1641,11 @@
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
     g.setIndex(idx); return g;
   }
-  function treeLod(root, out, mat) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
+  function treeLod(root, out, mat, farD) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
     out.treeLod = 0;
-    if (!root || LOD.tier !== 0 || frozen() || treeLodOff()) return;
+    const far = LOD.tier !== 0 && farD || 0;
+    if (!root || (LOD.tier !== 0 && !far) || frozen() || treeLodOff()) return;
+    const D = far || TREE_LOD_D;
     const lite = new Map(), L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
@@ -1663,7 +1666,7 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       const px = cam.position.x, pz = cam.position.z;
-      for (const c of L) { const g = nearer(c, TREE_LOD_D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+      for (const c of L) { const g = nearer(c, D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
     };
   }
 
