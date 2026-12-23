@@ -136,9 +136,14 @@
   // it (the triangles from the first in view to the last) is shorter; a strip going from one cell into the next starts there again from
   // its last row: the same triangles, one draw as before)
   const SK_WAY = 128, SK_FADE = 9, SK_SVC = [0.9, 0.9, 0.92];   // (SK_SVC: the service roads' asphalt, also of their strips through the gates: LK.dovoz)
-  // a strip's colour where it runs out in the desert: the sand's own (as skStranska: the ground's colour over the grass picture's average,
-  // the strip's over the asphalt's); straight from the look's colMod: the ground's cached vertex colours (nrGCol) wait for the trees' shade
-  const skTla = (x, z) => { const c = [0, 0, 0]; API.NR.colMod(x, z, c); if (c[1] > c[0]) { c[0] *= 0.8; c[1] *= 0.72; c[2] *= 0.9; } return [c[0] * skAvg[0] / 0.4, c[1] * skAvg[1] / 0.41, c[2] * skAvg[2] / 0.43]; };
+  // the ground's vertex colour c as the eye sees it on average: over the grass picture's average, the green toned down as skGround does it
+  const skVidna = (c) => {
+    const b = c.map((v, k) => v * skAvg[k]), gg = clamp((b[1] - Math.max(b[0], b[2])) * 8, 0, 1), L = b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11;
+    return b.map((v, k) => lerp(v, lerp(L, v, 0.75) * [1.03, 0.97, 0.88][k], gg * gg * 0.55));   // (gg twice: the tone-down, and its share against the sand)
+  };
+  // a strip's colour where it runs out: the ground's own, sand or lawn (skVidna, the strip's over the asphalt's average); straight from the
+  // look's colMod: the ground's cached vertex colours (nrGCol) wait for the trees' shade
+  const skTla = (x, z) => { const c = [0, 0, 0]; API.NR.colMod(x, z, c); const v = skVidna(c); return [v[0] / 0.4, v[1] / 0.41, v[2] / 0.43]; };
   // the distance from (x, z) to the nearest other strip's edge (own: the strip's own points, left out)
   const skDrugi = (L, own, x, z, o) => { let d = 1e9; for (const w of L) { if (w.p === own) continue; const P = w.pts || w.p; for (let q = 0; q + 1 < P.length; q++) {
     if (w.why && (w.why[q] === 1 || w.why[q + 1] === 1)) continue;   // (not where it is itself left out at the barriers)
