@@ -3,12 +3,13 @@
 // banked corners (the banked left after the pits, the banked last corner onto the straight), the road tilted up to the outside of each;
 // the heights (the dunes: the highest after the crest, the lowest by the chicane); the pits on the right of the main straight past the start
 // line; the run-offs (wider than 3 m past the asphalt along most of the lap); the scenery data (terrain, land cover, the ponds in the dune
-// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre walls); the mown verges that are grass to the tyres of the nova physics; a whole AI race in the dry and in the rain.
+// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre walls); the mown verges that are grass to the tyres of the nova physics and to its loose parts; a whole AI race in the dry and in the rain.
 //   node tests/zandvoort.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadCore, ROOT, pageScripts } = require('./lib/core.js');
-const { DT, seeded } = require('./lib/sim.js');
+const crypto = require('crypto');
+const { DT, seeded, stateLine } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -95,6 +96,29 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('the mown verges: five strips (3 right, 2 left), grass to the tyres of the nova physics on every sample from the kerb to the barrier, to the cs physics as the track without the field (gravel where flagged), the gravel flags still set along them; the other gravel traps gravel in both, the left at 3485-3645 m (OSM) whole',
     M.length === 5 && M.filter(m => m[2] > 0).length === 3 && notGrass === 0 && csOther === 0 && csGravel > 1000 && flagged / seen > 0.8 && lost === 0 && kept > 600 && osmN > 70 && osm === osmN,
     `${seen} samples, nova ${notGrass} not grass, cs ${csGravel} gravel points (${csOther} not as without the field), ${(flagged / seen * 100).toFixed(0)} % flagged; gravel elsewhere ${kept} samples (${lost} lost), 3485-3645 m left ${osm}/${osmN}`);
+}
+// 5b. the loose parts on the mown verges (Core stepDebris): the ground under a part is the one the race's cars have. Bonnets and wheels thrown onto
+// the middle of each strip (30 m/s along the road; the player's car parked half a lap away), every part's whole state after every step: 'nova'
+// to the last digit as on grass (as if the track answered every part what it answers a nova car), further than on gravel; 'cs' to the last digit as on the
+// track without the field; on the gravel OSM has (the left at 3560 m) both physics the same
+{
+  const T0 = new C.Track(Object.assign({}, def, { mown: null })), TG = new C.Track(def); TG.surface = (q) => T.surface(q, true);   // (TG: grass on the strips to whoever asks)
+  const MD = C.MODELS.find(m => m.id === 'sokol');
+  const throwOn = (trk, phys, d, sd) => { const orig = Math.random; Math.random = seeded(5); try {
+    const race = new C.Race(trk, { numAI: 0, playerGrid: 1, laps: 9, playerModel: MD, assist: 2, seed: 5, difficulty: 1, damage: 2, phys }); race.start();
+    const i = trk.idx(trk.startS + d), j = (i + (trk.N >> 1)) % trk.N, P = race.player, bar = sd > 0 ? trk.br[i] : trk.bl[i], o = sd * (trk.w + trk.curbW + bar) / 2, h = trk.hd[i], rnd = seeded(7), D = new C.Car(MD, { phys });
+    P.place(trk.px[j], trk.pz[j], trk.hd[j]); P.q = trk.query(P.x, P.z, j, P.q); P.sPrev = P.q.s;
+    D.place(trk.px[i] + trk.nx[i] * o, trk.pz[i] + trk.nz[i] * o, h); D.y = trk.hy[i]; D.vx = Math.cos(h) * 30; D.vz = Math.sin(h) * 30; D.q = trk.query(D.x, D.z, i, D.q);
+    for (let k = 0; k < 4; k++) for (const p of ['hood', 'wheelFL']) race.spawnDebris(D, p, rnd);
+    const L = race.debris.slice(), at = L.map(p => [p.x, p.z]), hash = crypto.createHash('sha256'); let k = 0;
+    for (; k < 3600 && !L.every(p => p.rest); k++) { P.inThr = 0; P.inBrk = 1; race.step(DT); for (const p of L) hash.update(stateLine(p) + '\n'); }
+    return { dig: hash.digest('hex'), rest: L.every(p => p.rest), t: k * DT, far: L.reduce((a, p, m) => a + Math.hypot(p.x - at[m][0], p.z - at[m][1]), 0) / L.length };
+  } finally { Math.random = orig; } };
+  const R = (def.mown || []).map(([a, b, sd]) => { const d = (a + b) / 2; return { d, nova: throwOn(T, 'nova', d, sd), grass: throwOn(TG, 'cs', d, sd), cs: throwOn(T, 'cs', d, sd), cs0: throwOn(T0, 'cs', d, sd) }; });
+  const gN = throwOn(T, 'nova', 3560, -1), gC = throwOn(T, 'cs', 3560, -1);
+  check('loose parts on the mown verges: in the nova physics to the last digit as on grass (the ground its cars have) and further than on gravel, in the cs physics to the last digit as on the track without the field; on the gravel of OSM (3560 m left) the same in both',
+    R.length === 5 && R.every(r => r.nova.rest && r.cs.rest && r.nova.dig === r.grass.dig && r.cs.dig === r.cs0.dig && r.nova.far > r.cs.far * 1.1) && gN.rest && gN.dig === gC.dig,
+    R.map(r => `${Math.round(r.d)} m: nova ${r.nova.far.toFixed(1)} m${r.nova.dig === r.grass.dig ? '' : ' (not as on grass)'}, cs ${r.cs.far.toFixed(1)} m${r.cs.dig === r.cs0.dig ? '' : ' (changed)'}`).join('; ') + `; 3560 m left ${gN.far.toFixed(1)} / ${gC.far.toFixed(1)} m`);
 }
 // 6. the scenery data (tools/zandvoort/build.py): terrain and land cover round the track, the grandstands (named after the town, the
 // province, the region and the country), the sand (OSM), the buildings; the ponds in the dune valleys (OSM natural=water, the mask on 5 m
