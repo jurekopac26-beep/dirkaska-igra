@@ -567,7 +567,9 @@
         const [x, z] = onSide(s, side, 8 + RV() * 120); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(90)) continue;
         const sl = caSlope(x, z); if (sl < 0.85) continue;
         const y = caGround(x, z), g = excluded(x, z) ? off : scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC(y + base), RV, 0.08);
-        for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
+        const mv = (def.skalePremik || []).find((e) => e[0] === s && e[1] === side);   // (def.skalePremik: [s, side, dx, dz]: this crag moved, its numbers drawn as before, so nothing after it re-rolls)
+        for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4; let qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9; if (vrNear(qx, qz).dd < r0 + 1) continue;
+          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz);
           rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
