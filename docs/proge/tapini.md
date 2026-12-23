@@ -2,13 +2,13 @@
 
 [← Vse proge](../../README.md#proge) · proga `tapini` (`js/tracks/tapini.js`, svet `js/world-tapini.js` na podatkovnem graditelju `js/world-gore.js`)
 
-Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highway). Proga 5 prog za cisterno (`docs/proge-cisterna.md`, odločitve uporabnika 8. 11. 2026).
+Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highway). Proga 5 prog za cisterno (odločitve uporabnika 8. 11. 2026).
 
 - **Samo cisterna, na čas**: TITAN CISTERNA (tudi če je igralec nima; `vehicle: 'cisterna'`), brez tekmecev in prometa; cilj je pripeljati cisterno do konca. Medalje (odločitev tapini-medalje = 1): čas avtopilota s cisterno × 1,02 (zlato), srebro in bron z razmiki `tools/nova-proga.mjs`; suho 87/91/98 s, dež 88/92/99 s (avtopilot 85,0 s in 86,3 s).
 - **Odsek**: 965 m spusta s 606 na 515 m (−9,4 %, vmes pri 290–370 m kratek vzpon za ~4 m), dolgi ovinki (najmanjši polmer ~28 m). **Podaljšana 9. 12. 2026** (odločitev Mateja: proge pod 1:30 na ~1:30): prej 0,49 km (zlato 44 s), zdaj 0,98 km po isti cesti naprej proti severu (mostu Kone), začetek in pogled na štartu nespremenjena.
 - **Cesta**: pol širine 2 m; brez ograje; na desni je teren prvih ~8 m v višini ceste (do ~1,3 m razlike), nato pada v sotesko (narisani teren 30 m od osi pri 66–965 m: 6 do 32 m niže), na levi travnat breg (30 m od osi 0 do 53 m više, mediana 18 m; na zadnjih ~200 m se začne šele ~20 m od ceste); rjava zemlja, 151 grbin (prvih 77 nespremenjenih, na podaljšku enako goste in visoke).
-- **Površje** (razgibana cesta, odločitev uporabnika 9. 11. 2026; `relief`, `docs/proge-cisterna.md`): glinasta cesta, ki jo je zgradil buldožer: zelo globoke kolesnice, blatne jame, dolgi valovi levo in desno; čez najhujše blato hlodi, položeni počez (tresejo, moker les drsi).
-- **Svet** (dodelava, raziskava spodaj): sklenjen zimzeleni gričevni deževni gozd 10–26 m visok, kjer ima WorldCover drevesa (3 m od roba ceste zaradi kamere), visoka drevesa z dežnikasto krošnjo, ploščatimi koreninami in lianami (krošnja ne visi čez cesto), ob robu drevesne praproti in mlada rast, strmine zaraščene; v cilju le nekaj gledalcev; trava na grebenih; reka Loloipa v soteski ~150 m pod cesto na desni (`riverBeds`); papige nad cesto, domači prašiči, podrta drevesa in štori ob cesti.
+- **Površje** (razgibana cesta, odločitev uporabnika 9. 11. 2026; `relief`): glinasta cesta, ki jo je zgradil buldožer: zelo globoke kolesnice, blatne jame, dolgi valovi levo in desno; čez najhujše blato hlodi, položeni počez (tresejo, moker les drsi).
+- **Svet** (dodelava, raziskava spodaj): sklenjen zimzeleni gričevni deževni gozd 10–26 m visok, kjer ima WorldCover drevesa (3 m od roba ceste zaradi kamere), visoka drevesa z dežnikasto krošnjo, ploščatimi koreninami in lianami (krošnja ne visi čez cesto), ob robu drevesne praproti in mlada rast, strmine zaraščene; v cilju le nekaj gledalcev; trava na grebenih; reka Loloipa v soteski na desni, pri 260 m po višinskem modelu ~120 m pod cesto (narisana globlje, ~195 m, ker voda po toku navzdol ne sme naraščati; `riverBeds`); papige nad cesto, domači prašiči, podrta drevesa in štori ob cesti.
 - **Komentator**: Tapini Highway, dolina reke Loloipa, proti mostu Kone, reka Loloipa (na spodnji polovici bližje, ~130–160 m desno; imena iz OSM); oštevilčenih ovinkov ni, zato brez `turnNos`.
 - **Avtopilot**: največ 40 km/h (`aiVmax`), skozi serpentine po širši črti (`wideLine`).
 - **Podatki**: sredinska črta iz OpenStreetMap; višine iz Copernicus GLO-30, grbine izmišljene, vsakič enake (uvoznik `tools/proga-uvoz.mjs`: `grbine`, `siri`); raba tal ESA WorldCover.
@@ -19,7 +19,7 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 ## Raziskava kraja (dodelava, 28. 11. 2026)
 
 - **Lega**: Tapini Highway (OSM: secondary, surface dirt), območje Goilala, provinca Central, južna stran gorovja Owen Stanley; začetek proge -8,4247, 146,9576, vožnja proti severu (Tapini). Cesta je dolga ~118 km od Hiritano Highway pri Arapokini do Tapinija in propada (javni opisi).
-- **Višina in relief** (Copernicus GLO-30): cesta na ~515–606 m; desno teren pade na ~410–420 m v 200 m (soteska reke Loloipa, OSM way 1386953679, ~208 m desno pri d≈260 m), levo se dvigne 100–250 m v 300 m.
+- **Višina in relief** (Copernicus GLO-30): cesta na ~515–606 m; desno teren 200 m od ceste na ~410–465 m (najnižje pri d≈390 m) (soteska reke Loloipa, OSM way 1386953679, ~208 m desno pri d≈260 m), levo se dvigne 100–250 m v 300 m.
 - **Podnebje**: vlažno tropsko, deževna doba ~november–april (regionalni potopisni vir).
 - **Rastje**: pod ~1000 m ni gorski, ampak gričevni/nižinski zimzeleni deževni gozd (ekoregija Southeastern Papuan rain forests; gorski gozd osrednjih gora šele od ~1000 m); WorldCover: drevesa ob večini ceste.
 - **Kamnina in tla**: gorovje Owen Stanley je večinoma metamorfna kamnina celinskega izvora z bazaltnimi vulkaniti na vrhu (podatek za celo gorovje, ne za cesto); cesta je glinasta, buldožerska.

@@ -1,7 +1,7 @@
 /* Track definition 'tapini'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Tapini, Papua Nova Gvineja (Tapini, Papua New Guinea): the tanker's road of docs/proge-cisterna.md (track 5), 0.98 km since 9. 12. 2026 (lengthened north along the same road from 0.49 km to ~1:30, Matej's decision of 9. 12.). Made by tools/nova-proga.mjs; the data between the two marks
+  // Tapini, Papua Nova Gvineja (Tapini, Papua New Guinea): the tanker's road (track 5 of the tanker's tracks), 0.98 km since 9. 12. 2026 (lengthened north along the same road from 0.49 km to ~1:30, Matej's decision of 9. 12.). Made by tools/nova-proga.mjs; the data between the two marks
   // by tools/proga-uvoz.mjs from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0: the centre line), Copernicus DEM GLO-30 (the heights)
   // and ESA WorldCover 2021 (the land cover, CC BY 4.0); derived data under ODbL 1.0. A narrow road along a valley side and a rough
   // surface (def.bumps), so hard that the tanker is not raced but coaxed to the finish: only the TITAN CISTERNA (def.vehicle, whatever
@@ -26,11 +26,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xd6dcd4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places along the road (docs/proge/tapini.md; OSM): the road's name, the Loloipa's gorge on the right (the river ~208 m off and
-    // ~150 m below at 260 m, Copernicus GLO-30), the river nearer below the road's lower half
+    // ~120 m below at 260 m, Copernicus GLO-30; drawn deeper, ~195 m), the river nearer below the road's lower half
     // (~130-160 m off at 850-1000 m, OSM), the road on north towards the Kone bridge (OSM, ~0.9 km past the finish) and Tapini
     names: [
       { n: 'Tapini Highway', d: 20, say: ['Down the Tapini Highway, clay and ruts all the way!', 'Onto the Tapini Highway, the only road into these mountains!', 'The Tapini Highway, cut into the side of the valley!'] },
-      { n: 'Dolina reke Loloipa', d: 260, say: ['The Loloipa down in the gorge on the right, a hundred and fifty metres below!', 'Above the Loloipa gorge, no barrier, keep it left!', 'The river far below on the right, eyes on the ruts!'] },
+      { n: 'Dolina reke Loloipa', d: 260, say: ['The Loloipa down in the gorge on the right, more than a hundred metres below!', 'Above the Loloipa gorge, no barrier, keep it left!', 'The river far below on the right, eyes on the ruts!'] },
       { n: 'Proti mostu Kone', d: 600, say: ['On towards the Kone bridge, the rainforest closing in!', 'Halfway down, the road bends on towards the Kone bridge!'] },
       { n: 'Reka Loloipa', d: 860, say: ['The Loloipa closer now, down on the right!', 'Nearly there, the river coming up to meet the road!', 'The last of the descent, the Loloipa below on the right!'] },
     ],
