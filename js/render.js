@@ -8063,7 +8063,7 @@ const Render = (function () {
       if (!v.kit && v.lightBroken[2] && v.lightBroken[3]) v.tailDead = true;   // (both tail lamps of one of the 11 smashed: its whole tail mesh dark, not lit round the covers)
       const ch = Math.cos(h), sh = Math.sin(h), wx = x + L.x * ch - L.z * sh, wz = z + L.x * sh + L.z * ch;
       for (let n = 0; n < 14; n++) particles.emit(wx, y + L.y, wz, c.vx * 0.5 + (rnd() - 0.5) * 4, 1 + rnd() * 2.5, c.vz * 0.5 + (rnd() - 0.5) * 4, 0.7 + rnd() * 0.5, 0.18, 0.12, 0.86, 0.92, 0.98, 0.95, 9, 0.6, y);   // glass shards
-      if (v.xOn || XC.body) { const ox = k < 2 ? ch : -ch, oz = k < 2 ? sh : -sh; xShards(36, wx + ox * 0.35, y, wz + oz * 0.35, [ox, oz], c.vx, c.vz, k < 2 ? XSH_LENS : XSH_TAIL); }   // (Razbijanje · nov način: the lamp's pieces on the road, lit: a tail lamp's red)
+      if (v.xOn || XC.body) { const ox = k < 2 ? ch : -ch, oz = k < 2 ? sh : -sh; xShards(12, wx + ox * 0.35, y, wz + oz * 0.35, [ox, oz], c.vx, c.vz, k < 2 ? XSH_LENS : XSH_TAIL); }   // (Razbijanje · nov način: the lamp's pieces on the road, lit: a tail lamp's red)
     }
     xLampCrack(v, c);
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
@@ -9830,14 +9830,13 @@ const Render = (function () {
   function xChips(v, d, c, x, y, z, h) {
     if (!(d.amt >= 0.05)) return;
     const ch = Math.cos(h), sh = Math.sin(h), wx = x + d.lx * ch - d.lz * sh, wz = z + d.lx * sh + d.lz * ch, l = Math.hypot(d.lx, d.lz) || 1, ox = (d.lx * ch - d.lz * sh) / l, oz = (d.lx * sh + d.lz * ch) / l;
-    xShards(Math.min(40, Math.round(6 + d.amt * 80)), wx + ox * 0.3, y, wz + oz * 0.3, [ox, oz], c.vx, c.vz, _xc.set(c.color != null ? c.color : 0x888888));   // (flakes of paint, 1-3 cm)
-    if (Math.abs(d.lx) > v.car.m.len * 0.38) xShards(Math.min(16, Math.round(2 + d.amt * 30)), wx + ox * 0.3, y, wz + oz * 0.3, [ox, oz], c.vx, c.vz, XSH_PLAST, 2.5);   // (a bumper's corner: bits of its black plastic, 3-8 cm)
+    xShards(Math.round(4 + d.amt * 40), wx + ox * 0.3, y, wz + oz * 0.3, [ox, oz], c.vx, c.vz, _xc.set(c.color != null ? c.color : 0x888888));
   }
   // the glass on the road: one instanced mesh of little flat pieces (the glass, the lamps' red and white, the paint's chips), a ring of
   // XSH_N, enough to keep every piece of a race on the road (only past that the oldest go first); a new race clears it
   const XSH_N = 6000; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
-  const XSH_PLAST = new THREE.Color(0x1c1c1e), XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
-  function xShards(n, wx, wy, wz, out, vx, vz, col, sz = 1) {   // (sz: the piece's size over glass's 1-3 cm; P4)
+  const XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
+  function xShards(n, wx, wy, wz, out, vx, vz, col) {
     if (!scene) return;
     if (!xSh) ownRnd(() => xShardsMake());
     if (!xSh) return;
@@ -9846,7 +9845,7 @@ const Render = (function () {
     for (let i = 0; i < n; i++) {
       const a = rRnd() * Math.PI * 2, r = 0.15 + Math.pow(rRnd(), 0.7) * 1.4, fw = rRnd() * Math.min(1.5, sp * 0.06);   // (round the pane, out from it, some carried on with the car)
       _xv.set(wx + Math.cos(a) * r * 0.7 + out[0] * r * 0.6 + vx / sp * fw, wy + 0.012 + rRnd() * 0.006, wz + Math.sin(a) * r * 0.7 + out[1] * r * 0.6 + vz / sp * fw);
-      _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = (0.6 + rRnd() * 1.1) * sz; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6));
+      _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6));
       if (xQuiet) continue;   // (the numbers drawn all the same)
       xSh.setMatrixAt(xSh.k, _xm.compose(_xv, _xq, _xs)); xSh.setColorAt(xSh.k, col || XSH_GLASS); xShSpot(xSh.k, _xv.x, _xv.y, _xv.z, k);
       xSh.k = (xSh.k + 1) % XSH_N; xSh.count = Math.min(XSH_N, xSh.count + 1);
@@ -9857,8 +9856,8 @@ const Render = (function () {
     if (n >= XSH_N || k0 + n > XSH_N) xSh.dLo = -1; else if (xSh.dLo >= 0) { xSh.dLo = Math.min(xSh.dLo, k0); xSh.dHi = Math.max(xSh.dHi, k0 + n); }
     for (const [A, w] of [[xSh.instanceMatrix, 16], [xSh.instanceColor, 3]]) { if (!A) continue; if (xSh.dLo < 0) { A.updateRange.offset = 0; A.updateRange.count = -1; } else { A.updateRange.offset = xSh.dLo * w; A.updateRange.count = (xSh.dHi - xSh.dLo) * w; } A.needsUpdate = true; }
   }
-  function xShardsMake() {   // (a piece: a flat sliver of 1-3 cm, as tempered glass and paint break (P4; 10-25 cm before); its colour per piece: the glass's pale blue, the lamps', the paint's, black plastic)
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.01, 0, -0.007, 0.011, 0, -0.002, -0.002, 0, 0.009], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  function xShardsMake() {   // (a piece: a flat sliver of 10-25 cm (bigger than real, the user's of 23. 12. 2026: they show); its colour per piece: the glass's pale blue, the lamps', the paint's)
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.1, 0, -0.07, 0.11, 0, -0.02, -0.02, 0, 0.09], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
       xSh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), XSH_N); xSh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(XSH_N * 3), 3); xSh.count = 0; xSh.k = 0; xSh.frustumCulled = false;
       Object.assign(xSh, { px: new Float32Array(XSH_N), py: new Float32Array(XSH_N), pz: new Float32Array(XSH_N), sc: new Float32Array(XSH_N), hit: new Float32Array(XSH_N), cell: new Float64Array(XSH_N).fill(NaN), grid: new Map() });   // (driven over: xShardsRun)   // (lit by nothing: bright on the road in the sun and in the shade alike)
       for (let i = 0; i < XSH_N; i++) xSh.setColorAt(i, XSH_GLASS);
@@ -9868,7 +9867,7 @@ const Render = (function () {
   function xShardsSee() {
     const S = xSh; if (!S || !S.count) { if (S) S.layers.mask = 1; return; }
     camera.updateMatrixWorld(); const E = _xm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, cv = renderer.domElement;
-    const R = 0.022 * camera.projectionMatrix.elements[5] * cv.height * 0.5 / 0.5; let on = false;   // (m of distance per size, a piece of 2.2 cm at size 1)
+    const R = 0.22 * camera.projectionMatrix.elements[5] * cv.height * 0.5 / 0.5; let on = false;   // (m of distance per size, a piece of 22 cm at size 1)
     for (let k = 0; k < S.count && !on; k++) {
       const sc = S.sc[k]; if (!(sc > 0)) continue; const x = S.px[k], y = S.py[k], z = S.pz[k], w = E[3] * x + E[7] * y + E[11] * z + E[15];
       if (w < 0 || w > sc * R) continue; const m = w + 0.2;
@@ -10059,7 +10058,7 @@ const Render = (function () {
     const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 ? (key[1] === 'L' ? -1 : 1) : 0;
     for (let n = 0, m = Math.round(6 + 20 * df); n < m; n++) particles.emit(wx, y + P.cy, wz, c.vx * 0.5 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.5 + (rRnd() - 0.5) * 5, 0.8 + rRnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = side ? [-sh * side, ch * side] : [ch * Math.sign(P.cx || 1), sh * Math.sign(P.cx || 1)];   // (outwards from the pane's side)
-    xShards(Math.round(18 + 90 * df), wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
+    xShards(Math.round(6 + 30 * df), wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
   }
   // a pane's picture drawn when it is due: one a frame (the player's car its own one); with its first, its triangles (and its frame
   // panels) out of the body and into the broken glass mesh, the inside of the car drawn from then on
@@ -10200,7 +10199,7 @@ const Render = (function () {
     let cx = 0, cy = 0, cz = 0; for (let i = a; i < a + n; i++) { cx += pa[i * 3] / n; cy += pa[i * 3 + 1] / n; cz += pa[i * 3 + 2] / n; }
     const ch = Math.cos(h), sh = Math.sin(h), wx = x + cx * ch - cz * sh, wz = z + cx * sh + cz * ch, out = [-sh * sd, ch * sd];
     for (let k = 0, m = Math.round(4 + 8 * df); k < m; k++) particles.emit(wx, y + cy, wz, c.vx * 0.5 + (rRnd() - 0.5) * 3, 0.8 + rRnd() * 2, c.vz * 0.5 + (rRnd() - 0.5) * 3, 0.6 + rRnd() * 0.5, 0.12, 0.08, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
-    xShards(Math.round(9 + 24 * df), wx + out[0] * 0.3, y, wz + out[1] * 0.3, out, c.vx, c.vz, null);
+    xShards(Math.round(3 + 8 * df), wx + out[0] * 0.3, y, wz + out[1] * 0.3, out, c.vx, c.vz, null);
   }
   // a door mirror (part mirrorL / mirrorR, K.mirror's place: R.mir) pressed in by a hard hit: turned back about an upright axis through its
   // housing's inner rear corner by deg (45: half folded; 90: flat along the door, squashed to 60 % of its depth against it), then moved

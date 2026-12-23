@@ -45,5 +45,14 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
     X.filter(k => H.includes(`data-set="${k}"`) && !/\bhidden\b/.test(row(k) || '')).join(','));
 }
 
+// ---- 8. the pieces on the road (js/render.js): as big and as many as on main (the user's of 23. 12. 2026, steklo-drobci-1595-2312: 10-25 cm, not 1-3) ----
+{
+  const J = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf8'), at = J.indexOf('function xShardsMake()'), m = /new THREE\.Float32BufferAttribute\(\[([^\]]+)\], 3\)/.exec(J.slice(at)), p = m ? m[1].split(',').map(Number) : [];
+  const side = (a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]), L = p.length === 9 ? [side(0, 1), side(1, 2), side(2, 0)] : [];
+  check('a piece of glass or paint on the road: every side 10-25 cm', at > 0 && L.length === 3 && L.every(q => q > 0.1 && q < 0.25), L.map(q => q.toFixed(3)).join(', '));
+  const num = [...J.matchAll(/(?<!function )\bxShards\((.+?), wx \+/g)].map(q => q[1]).sort();
+  check('how many: a lamp 12, a pane 6 + 30 df, a mirror 3 + 8 df, the paint 4 + 40 of the blow; no black plastic', num.join(' | ') === ['12', 'Math.round(3 + 8 * df)', 'Math.round(4 + d.amt * 40)', 'Math.round(6 + 30 * df)'].join(' | '), num.join(' | '));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
