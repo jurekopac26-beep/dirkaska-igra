@@ -4002,7 +4002,7 @@ const World = (function () {
   // wheel is lifted only where a bump is drawn under it
   const GRB = {
     A: 0.3,   // the highest bump, m
-    on: () => typeof location !== 'undefined' && !/[?&]grbine=0/.test(location.search) && !!T.def && !T.def.test && !T.def.pending && !T.def.ice && LOD.draw('grbine'),   // (every track but the frozen ones and the ice ring between snow banks (def.ice: no grass there), on VISOKA only: SREDNJA and NIZKA keep their budgets; ?grbine=0: without)
+    on: () => typeof location !== 'undefined' && !!T.def && !T.def.test && !T.def.pending && !T.def.ice && LOD.draw('grbine'),   // (every track but the frozen ones and the ice ring between snow banks (def.ice: no grass there), on VISOKA only: SREDNJA and NIZKA keep their budgets)
     vn(x, z, sd) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
       return lerp(lerp(crH(i, j, sd), crH(i + 1, j, sd), sx), lerp(crH(i, j + 1, sd), crH(i + 1, j + 1, sd), sx), sz); },
     bump: (x, z) => { const n = GRB.vn(x / 1.1, z / 1.1, 51) * 0.65 + GRB.vn(x / 0.4 + 7.3, z / 0.4 + 3.1, 51) * 0.35; return clamp((n - 0.22) / 0.56, 0, 1); },
@@ -4028,7 +4028,7 @@ const World = (function () {
   }
   // the surface of `meshes` under a point by the track's edge: their triangles by the metre, kept only in the 8 m squares by the edges (the
   // rows of the grid G). at(x, z, ref): of the triangles under the point the one nearest the height ref (the road's there: not another level's),
-  // or the highest lying on it (up to 1 m above: strips laid over the ground, overlapping pieces); null off them. With attr: in TO the uv and the colour there
+  // or the highest lying on it (up to 1 m above: strips laid over the ground, overlapping pieces); null off them. In TO.mat the material there, with attr in TO the uv and the colour too
   function triGrid(meshes, G, attr) {
     const TH = new Map(), tk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663, A = new THREE.Vector3(), B = new THREE.Vector3(), C3 = new THREE.Vector3(), R = {}, NB = new Set();
     for (let a = 0; a <= G.ns; a += Math.max(1, Math.round(2 / G.ds))) { GRB.row(G, a, R); for (const side of [-1, 1]) { const d = R.w + 0.8, cx = Math.floor(R.x + R.nx * d * side) >> 3, cz = Math.floor(R.z + R.nz * d * side) >> 3; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) NB.add(tk(cx + i, cz + j)); } }
@@ -4038,7 +4038,7 @@ const World = (function () {
         let tri = null;
         const x0 = Math.floor(Math.min(A.x, B.x, C3.x)), x1 = Math.floor(Math.max(A.x, B.x, C3.x)), z0 = Math.floor(Math.min(A.z, B.z, C3.z)), z1 = Math.floor(Math.max(A.z, B.z, C3.z));
         for (let cx = x0 >> 3; cx <= x1 >> 3; cx++) for (let cz = z0 >> 3; cz <= z1 >> 3; cz++) { if (!NB.has(tk(cx, cz))) continue;   // (a wide triangle: only its metres by the track)
-          if (!tri) { tri = [A.x, A.y, A.z, B.x, B.y, B.z, C3.x, C3.y, C3.z]; if (attr) for (const v of [ia, ib, ic]) tri.push(ua ? ua.getX(v) : 0, ua ? ua.getY(v) : 0, ca ? ca.getX(v) : 1, ca ? ca.getY(v) : 1, ca ? ca.getZ(v) : 1); }
+          if (!tri) { tri = [A.x, A.y, A.z, B.x, B.y, B.z, C3.x, C3.y, C3.z]; tri.mat = m.material; if (attr) for (const v of [ia, ib, ic]) tri.push(ua ? ua.getX(v) : 0, ua ? ua.getY(v) : 0, ca ? ca.getX(v) : 1, ca ? ca.getY(v) : 1, ca ? ca.getZ(v) : 1); }
           for (let gx = Math.max(x0, cx << 3); gx <= Math.min(x1, (cx << 3) + 7); gx++) for (let gz = Math.max(z0, cz << 3); gz <= Math.min(z1, (cz << 3) + 7); gz++) {
             const kk = tk(gx, gz); let a = TH.get(kk); if (!a) TH.set(kk, a = []); a.push(tri); } } } }
     const TO = [0, 0, 0, 0, 0], ys = [], ls = [];
@@ -4048,7 +4048,7 @@ const World = (function () {
         if (l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue; const y = l1 * t[1] + l2 * t[4] + l3 * t[7]; ys.push(y); ls.length = ys.length; ls[ys.length - 1] = [t, l1, l2, l3];
         if (Math.abs(y - ref) < near) { near = Math.abs(y - ref); yn = y; } }
       if (!ys.length) return null; let best = -1e9, bi = 0; for (let e = 0; e < ys.length; e++) if (ys[e] <= yn + 1 && ys[e] > best) { best = ys[e]; bi = e; }
-      if (attr) { const [t, l1, l2, l3] = ls[bi]; for (let e = 0; e < 5; e++) TO[e] = l1 * t[9 + e] + l2 * t[14 + e] + l3 * t[19 + e]; }
+      TO.mat = ls[bi][0].mat; if (attr) { const [t, l1, l2, l3] = ls[bi]; for (let e = 0; e < 5; e++) TO[e] = l1 * t[9 + e] + l2 * t[14 + e] + l3 * t[19 + e]; }
       return best; };
     return { at, TO };
   }
@@ -4083,7 +4083,7 @@ const World = (function () {
     const n1 = tu.addTo(grp, false); grp.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass: straw in the autumn, not red leaves)
     o.nTufts = n1 + fl.addTo(grp, false);
   }
-  // the bumps in the grass by the asphalt's edge, 0.4-3.6 m past it, on every track but the frozen ones (?grbine=0: without), in pieces of 60 m
+  // the bumps in the grass by the asphalt's edge, 0.4-3.6 m past it, on every track but the frozen ones, in pieces of 60 m
   // shown near the camera; the look only (the physics drives on its own ground, not on this layer). Before a barrier (T.bl, T.br, as the
   // clumps of verge) the strip ends: flat from 0.8 m before it, none from 0.3 m before it, none behind it, none where no bump is left
   function grbine(o) {
@@ -4097,7 +4097,7 @@ const World = (function () {
     const gms = []; o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material && !Array.isArray(m.material) && (m === o.ground || m.material.userData.grassLook)) gms.push(m); });   // (the ground and the grass strips laid over it by the road)
     const gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, G = o.gGrid, own = !(G && gc);   // (own: a corridor builder's ground, not the default builder's grid)
     const TG = triGrid(gms, M, own), END = (a) => clamp(Math.min(a, ns - a) / 3, 0, 1);   // (END: the bumps fade out to the strip's two ends, the start line's seam and an open track's ends)
-    const near = []; let any = 0;
+    const near = [], under = new Map(); let any = 0;   // (under: how many of the strip's points lie on each of the grass materials)
     for (const side of [-1, 1]) {
       const P = new Float32Array((ns + 1) * W * 3), UV = new Float32Array((ns + 1) * W * 2), C = new Float32Array((ns + 1) * W * 3), ok = new Uint8Array((ns + 1) * W), H = M.H[side < 0 ? 0 : 1];
       const BR = side > 0 ? T.br : T.bl, room = new Float32Array(ns + 1), on = new Uint8Array(ns + 1);   // (room: from the asphalt's edge to the nearest barrier about the row; on: a row with a bump)
@@ -4105,7 +4105,7 @@ const World = (function () {
         let bar = 1e9; if (BR) for (let j = R.i - 1; j <= R.i + 2; j++) bar = Math.min(bar, BR[T.open ? clamp(j, 0, T.N - 1) : (j + T.N) % T.N]); room[a] = bar - R.w;
         for (let b = 0; b <= nl; b++) { const d = R.w + a0 + b * dd, x = R.x + R.nx * d * side, z = R.z + R.nz * d * side, k = a * W + b;
           P[k * 3] = x; P[k * 3 + 2] = z; if (a0 + b * dd > room[a] - 0.3 || (T.open && (a < 1 || a > ns - 1)) || T.surface(T.query(x, z, R.i, q)) !== 2 || pitRoadAt(x, z, 0.5)) continue;   // (an open track's very ends: the ground's own edge, no strip)
-          const y0 = TG.at(x, z, R.y); if (y0 === null) continue; ok[k] = 1; P[k * 3 + 1] = y0;
+          const y0 = TG.at(x, z, R.y); if (y0 === null) continue; ok[k] = 1; P[k * 3 + 1] = y0; if (TG.TO.mat.userData.grassLook) under.set(TG.TO.mat, (under.get(TG.TO.mat) || 0) + 1);
           UV[k * 2] = x / 14; UV[k * 2 + 1] = -z / 14;
           let r = 1, g = 1, bl = 1; if (G && gc) { const ii = clamp(Math.round((x - G.x0) / G.cell), 0, G.nx), jj = clamp(Math.round((z - G.z0) / G.cell), 0, G.nz), kk = (jj * (G.nx + 1) + ii) * 3; r = gc.array[kk]; g = gc.array[kk + 1]; bl = gc.array[kk + 2]; } else { r = TG.TO[2]; g = TG.TO[3]; bl = TG.TO[4]; }   // (the lawn's own colour under the point: no lighter band)
           C[k * 3] = r; C[k * 3 + 1] = g; C[k * 3 + 2] = bl; } }
@@ -4129,16 +4129,18 @@ const World = (function () {
       g.dispose();
     }
     if (!any) return;   // (no grass by this track's asphalt: nothing drawn, no car lifted)
+    let lm = gm, ln = under.get(gm) || 0; for (const [m, n] of under) if (n > ln) { lm = m; ln = n; }   // (the lawn under most of the strip: a track may have other grass, the car parks' or the fields', with another picture)
+    for (const e of near) e[0].material = lm;
     nearOnly(grp, near); o.root.add(grp); o.nGrbine = near.length;
     GRB.M = M; globalThis.GRBINE = { h: GRB.h(M) };   // (the cars' bodies ride the same bumps: Render, carPose)
   }
-  /* ---- the gravel shoulder made 3D (kamenci; ?kamenci=0: without), the look only (no physics): an uneven gravel strip laid over the flat one
+  /* ---- the gravel shoulder made 3D (kamenci), the look only (no physics): an uneven gravel strip laid over the flat one
      (mounds to +8 cm and ruts to -4 cm, darker in the hollows) and small stones on it (~7-24 cm across, more near the asphalt, where the cars throw
      them: one shared stone, instanced), in 50 m pieces of both sides, drawn only near the camera. On sand (SAND: the sand goes on past the strip, the same all the way out)
      its outer edge is no line: the mounds, their shade and the stones fade out unevenly, 0.6-1.6 m past the asphalt ---- */
   const SAND = ['giza', 'eljem'];
   function kamenci(o) {
-    globalThis.KAMENCI = null; if (typeof location === 'undefined' || /[?&]kamenci=0/.test(location.search) || !T.def || T.def.test || T.def.pending || T.def.ice || !LOD.draw('grbine')) return;   // (every track with a gravel shoulder but the frozen ones and the ice ring, on VISOKA only; ?kamenci=0: without)
+    globalThis.KAMENCI = null; if (typeof location === 'undefined' || !T.def || T.def.test || T.def.pending || T.def.ice || !LOD.draw('grbine')) return;   // (every track with a gravel shoulder but the frozen ones and the ice ring, on VISOKA only)
     const q = {}, R = {}, L = T.len, ds = 0.5, dd = 0.2, a0 = 0.02, a1 = 1.62, nl = Math.round((a1 - a0) / dd), W = nl + 1, ns = Math.floor(L / ds), CR = 100;
     const M = { H: [new Float32Array((ns + 2) * W), new Float32Array((ns + 2) * W)], ns, W, ds, dd, a0 };
     const pts = [];   // (where the shoulder is gravel, every 61 m: no such place, no work)
