@@ -55,13 +55,13 @@
       sat: 0.5, satV: 1.35, snowLine: 2700, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.62, 0.6, 0.57], [0.68, 0.66, 0.61], [0.55, 0.54, 0.52], [0.7, 0.62, 0.5], [0.61, 0.57, 0.51], [0.66, 0.64, 0.6]],   // (the limestone and the dolomite: pale grey, a little ochre)
       centre: [0.95, 0.95, 0.92], dash: [3, 10], solidNear: 40,   // (the French centre line: 3 m dashes, 10 m gaps; solid through the hairpins)
-      noCentre: 4906, cycle: [[-160, 2392, 1, 1.5, 0.25, 3, 1.33], [2392, 3554, -1, 1.5, 0.25, 3, 1.33], [3554, 3572, 1, 1.5, 0.25, 3, 1.33]],   // (OpenStreetMap, D902, as mapped on 21. 12. 2026: lane_markings=no as far as the col, cycleway:right=lane up to the second bridge, but cycleway:left=lane between the two bridges, the user's choice; the lane's line T3 5u, IISR part 7; its width is not mapped)
+      noCentre: 4879, cycle: [[-160, 2365, 1, 1.5, 0.25, 3, 1.33], [2365, 3527, -1, 1.5, 0.25, 3, 1.33], [3527, 3545, 1, 1.5, 0.25, 3, 1.33]],   // (OpenStreetMap, D902, as mapped on 21. 12. 2026: lane_markings=no as far as the col, cycleway:right=lane up to the second bridge, but cycleway:left=lane between the two bridges, the user's choice; the lane's line T3 5u, IISR part 7; its width is not mapped)
       chev: ['#1f4f9e', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.55, 0.51],
       fans: [[0.12, 0.26, 0.62], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.85, 0.85, 0.83], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.24, 0.46], [0.62, 0.14, 0.12], [0.74, 0.72, 0.66]],
       roofs: [[0.3, 0.32, 0.34], [0.42, 0.26, 0.17], [0.24, 0.26, 0.28], [0.5, 0.48, 0.44]],   // (grey slate and metal, old larch shingles)
       sheep: 0, portal: 0, forest: 'larch', treeline: 2250, power: 1, shrubR: 120,
-      bkCap: 4, bkTol: 0, wlMin: 3, bkGrass: [0.64, 0.64, 0.4], fansK: 0.45,   // (the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4170 and ~4740 m, elsewhere grassy embankments: under them a bank of rock and dry grass; wlMin: a drop over 2.6 m on fewer sections than this gets no wall of its own, a lone 2 m patch of masonry in the slope)
+      bkCap: 4, bkTol: 0, wlMin: 3, bkGrass: [0.64, 0.64, 0.4], bkRockDeg: [55, 60], fansK: 0.45,   // (the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4140 and ~4710 m, elsewhere grassy embankments: under them a bank of rock and dry grass; wlMin: a drop over 2.6 m on fewer sections than this gets no wall of its own, a lone 2 m patch of masonry in the slope; bkRockDeg: a bank steeper than these degrees is bare rock, no grass holds on it, between them the one passes into the other: the user's choice of 23. 12. 2026)
       treeFar: 90, plantR: [110, 70], shrubShadow: 0, roadChunk: 120,   // (#1456: beyond 90 m one tree spot in four, the pasture's plants to 110 m, the low shrubs without a shadow, the road in chunks twice as long: the phone's load)
       far: { lo: [0.42, 0.47, 0.28], hi: [0.6, 0.58, 0.54], dw: [0.24, 0.31, 0.18], snow: 2950, tree: [2250, 2050], fc: [0.16, 0.25, 0.13], rk: [2400, 2750], dwb: [2150, 2300, 2650, 2450] },
     },
@@ -855,8 +855,9 @@
               const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.bkGrass || L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * ((L.bkEven ? P.n2(k * T.ds / 16, 65 + si) : rpHash(k >> 2, 65 + si)) - 0.5);
                 const m = lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / (L.bkEven ? 16 : 7), si * 9.1) - 0.5)) * 0.6;
                 return [t, [L.bkEven ? Math.min(m, lerp(t[0], f[0], 0.8)) : m, lerp(t[1], f[1], h)], f]; };   // (L.bkEven: the ledge never out past the toe: under a steep bank the lower row would overhang, quadUp would turn it away and leave a hole)
+              const gr = (b) => L.bkRockDeg ? 1 - sstep(L.bkRockDeg[0], L.bkRockDeg[1], Math.atan2(b[0][1] - b[1][1], b[1][0] - b[0][0]) * 180 / Math.PI) : 1, ra = gr(ba), rb = gr(bb);   // (L.bkRockDeg [from, to] degrees: the grass's share, none on a steeper bank)
               // (L.bkRock, 0-1: less scrub and more bare rock on the bank)
-              const bc = (k, r) => { const z = sstep(0.6, 0.76, P.n2(k * T.ds / 9, 3.3 + si * 5.7)), w = P.n2(k * T.ds / 5, 7.7 + si * 3.1), g = [0, 1, 2].map(c => lerp(rc[0][c], rc[3][c], w)), m = lerp(0.2, 0.92, 1 - z) * (r === 1 ? 1 : 0.85) * (1 - (L.bkRock || 0)), dk = [0.94, 0.86, 0.7][r] * (0.92 + 0.12 * rpHash(k >> 1, 63 + si));
+              const bc = (k, r) => { const z = sstep(0.6, 0.76, P.n2(k * T.ds / 9, 3.3 + si * 5.7)), w = P.n2(k * T.ds / 5, 7.7 + si * 3.1), g = [0, 1, 2].map(c => lerp(rc[0][c], rc[3][c], w)), m = lerp(0.2, 0.92, 1 - z) * (r === 1 ? 1 : 0.85) * (1 - (L.bkRock || 0)) * (k === i ? ra : rb), dk = [0.94, 0.86, 0.7][r] * (0.92 + 0.12 * rpHash(k >> 1, 63 + si));
                 return [lerp(g[0], sh[0], m) * dk, lerp(g[1], sh[1], m) * dk, lerp(g[2], sh[2], m) * dk]; };
               const pa = P3(i, ba), pb = P3(j, bb);
               if (L.bkSmooth && !(bi && bj)) { const k = bi ? j : i, pe = bi ? pb : pa, o = pe[0][0]; for (let r = 0; r < 3; r++) { if (we) pe[r] = [Math.min(pe[r][0], o + 0.3 * r), pe[r][1]];
