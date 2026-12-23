@@ -1243,6 +1243,8 @@
       const own = LK.tableEnkrat && T.brakeBoards().some(z => Math.abs(((z.s - c.i0 * ds) % L + L * 1.5) % L - L / 2) < 60);
       [300, 200, 100].forEach((m, k) => { const s = wrapS(c.i0 * ds - m + 30), i = T.idx(s); if ((side > 0 ? T.br[i] : T.bl[i]) < w + 3 || (side === PSD && PD && T.pitAt(s))) return;
         if (LK.tableEnkrat && (own || T.corners.some(o => o !== c && o.sev >= 3 && wrapS((m > 100 ? o.i1 : o.i0) * ds - s) < m - 30) || (m > 100 && T.brakeBoards().some(z => wrapS(z.s - s) < m - 30)))) { const [x, z] = onSide(mimo(s, side, 1.6), side, 1.6); exclPush(x, z, 3); return; }
+        const s1 = mimo(s, side, 1.6), b = T.looseBoard(m, s1, side);   // (on the verge inside the barrier, where a car can knock it over: drawn with Track.brakeBoards' by World; its old place stays clear, so the rest of the scenery stands as before)
+        if (b) { const [x, z] = onSide(s1, side, 1.6); exclPush(x, z, 3); if (!b.dup) (out.bbOwn || (out.bbOwn = [])).push(b); return; }
         signPost(s, side, 1.6, AT.brake + k, 1.6, 1.1, 1.3); });
     }
     if (T.drs) { const kD = AT.ban + BAN.findIndex(b => b[0] === 'DRS');   // DRS boards where each zone opens, on the side with more room

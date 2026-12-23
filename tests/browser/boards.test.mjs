@@ -7,6 +7,8 @@
 //    the car a little slower (1-5 % at the blow) with a small dent (0.5-8 %); every other board stands as built (asleep where it stood, its
 //    vertices untouched)
 // 3. the race again (Ponovi): the board stands again as built; the same knock gives the same result bit for bit
+// 4. Kågeröd (BB.loose: every board inside the barriers): the shared builder's own boards (Track.looseBoard) and the smaller plates are props too, each
+//    drawn where it stands in the one mesh; a smaller one of the builder's hit by a car: its part of the mesh, and no other, moves with it
 //   node tests/browser/boards.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -88,6 +90,31 @@ try {
   T.check('the race again (the same world, its mesh): every board as built at its start (the knocked one standing again)', r2.again && r2.home0, r2.again ? '' : 'the world was built anew');
   T.check('the same knock again: the same result bit for bit (the board, the car, the board\'s vertices)', JSON.stringify([r.pose, r.car, r.verts1]) === JSON.stringify([r2.pose, r2.car, r2.verts1]),
     `board ${r.pose.slice(0, 3).map(v => v.toFixed(3)).join(', ')} / ${r2.pose.slice(0, 3).map(v => v.toFixed(3)).join(', ')}`);
+  await startTrack(page, 'kagerod');
+  const o = await page.evaluate(() => {
+    const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.race.state !== 'racing'; i++) g.sim(0.05, true);
+    const R = g.race, Tr = R.track, P = R.player, W = Render.world, L = W.bbLoose, DT = 1 / 120, own = W.brakeOwn, PA = L.mesh.geometry.attributes.position.array;
+    const bbs = [...R.props.filter(b => b.kind === 'bboard'), ...R.props.filter(b => b.kind === 'bboards')], all = Tr.brakeBoards().flatMap(z => z.boards).filter(b => !b.kind).length + own.length;   // (Render's order: the big ones' parts first)
+    const mid = (v) => { let x = 0, z = 0; for (let n = v[0]; n < v[0] + 12; n++) { x += L.P0[n * 3] / 12; z += L.P0[n * 3 + 2] / 12; } return [x, z]; };   // (the two plates' middle)
+    const off = Math.max(...bbs.map((b, k) => { const [x, z] = mid(L.v[k]); return Math.hypot(x - b.x, z - b.z); }));
+    const outside = own.filter(b => { const q = Tr.query(b.x, b.z, null, {}); return Math.abs(q.d) > (q.d > 0 ? Tr.br : Tr.bl)[q.i] || Math.abs(q.d) < Tr.wAt(q.i); }).length;
+    const k = bbs.findIndex(b => b.kind === 'bboards' && own.some(w => Math.hypot(w.x - b.x, w.z - b.z) < 0.1)), b = bbs[k]; if (!b) return { all, n: bbs.length, k };
+    const q = Tr.query(b.x, b.z, null, {}), i = Tr.idx(q.s), hd = Tr.hd[i];
+    for (const c of R.cars) if (c !== P) { const j = Tr.idx(q.s + 500 + 20 * c.grid); c.place(Tr.px[j], Tr.pz[j], Tr.hd[j]); c.y = c.py = Tr.hy[j]; c.q = Tr.query(c.x, c.z, j, c.q); c.locked = true; c.parkQ = true; }
+    P.place(b.x - Math.cos(hd) * 7, b.z - Math.sin(hd) * 7, hd); P.y = P.py = Tr.hy[i]; P.roadY = P.y; P.q = Tr.query(P.x, P.z, i, P.q); P.vx = Math.cos(hd) * 30; P.vz = Math.sin(hd) * 30;   // (7 m before it, straight at it)
+    let hit = -1; for (let s = 0; s < 120 * 4 && (hit < 0 || s < hit + 24); s++) { P.inThr = 0.3; P.inBrk = 0; P.inSteer = 0; R.step(DT); if (hit < 0 && !b.sleep) hit = s; }
+    Render.frame(1 / 60, 1, P, 'chase', {});
+    const h = b.home, Q = new THREE.Quaternion(b.qx, b.qy, b.qz, b.qw).multiply(new THREE.Quaternion(0, -h[3], 0, h[4])), v = new THREE.Vector3(), D = new THREE.Vector3(); let worst = 0, moved = 0;
+    for (let n = L.v[k][0]; n < L.v[k][1]; n++) { D.fromArray(PA, n * 3); moved = Math.max(moved, D.distanceTo(v.fromArray(L.P0, n * 3))); worst = Math.max(worst, v.sub(new THREE.Vector3(h[0], h[1], h[2])).applyQuaternion(Q).add(new THREE.Vector3(b.x, b.y, b.z)).distanceTo(D)); }
+    const others = L.v.filter((w, j) => { if (j === k || !bbs[j].sleep) return false; for (let n = w[0] * 3; n < w[1] * 3; n++) if (PA[n] !== L.P0[n]) return true; return false; }).length;
+    let meshes = 0; Render.scene.traverse(m => { if (m.name === 'brakeBoards') meshes++; });
+    return { all, n: bbs.length, k, own: own.length, small: bbs.length - L.nb, nb: L.nb, big: R.props.filter(p => p.kind === 'bboard').length, parts: L.v.length, off, outside, hit: hit * DT, worst, moved, others, meshes };
+  });
+  T.check('Kågeröd: the builder\'s own boards and the smaller plates are props too, inside the barriers beside the road, each drawn where it stands in the one mesh',
+    o.k >= 0 && o.own > 0 && o.small > 0 && o.n === o.all && o.parts === o.n && o.nb === o.big && o.off < 0.1 && o.outside === 0 && o.meshes === 1,
+    `${o.n} props (${o.own} the builder's own, ${o.small} smaller), ${o.parts} parts, ${o.off && o.off.toFixed(3)} m off at most, ${o.outside} outside the barriers or on the road, ${o.meshes} mesh`);
+  T.check('... a smaller one of the builder\'s hit by a car: its part of the mesh moves with the prop, no standing board\'s does', o.hit > 0 && o.moved > 0.5 && o.worst < 0.002 && o.others === 0,
+    `hit after ${o.hit && o.hit.toFixed(2)} s, a vertex moved ${o.moved && o.moved.toFixed(1)} m, off by ${o.worst && (o.worst * 1000).toFixed(2)} mm at most, ${o.others} others`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();
