@@ -208,7 +208,7 @@ try {
   // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
   await startTrack(page, 'gozd');
-  const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat', 'mamut', 'nosorogmt', 'slonmt']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers, the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
+  const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat', 'mamut', 'nosorogmt', 'slonmt', 'hudournik', 'srsen']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers (hudournik and srsen too: single-seaters as formula, their wheels outside the body, no sections in look.body), the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
@@ -448,7 +448,7 @@ try {
   //          fire in sight (flame-coloured pixels the particles add round the car, against the same frame without them: its flames out of
   //          the body, not inside it) and its smoke (pixels there they darken);
   //          the car and its pieces drawn with at most the whole car's draw calls + 2 a piece + 1 a crack decal (ev, its two doors made as
-  //          they open: 3 more, tests/golden/perf.json _wreck); what its pieces cost (the field under a wreck, section 5) ----
+  //          they open: 3 more, WRK below); what its pieces cost (the field under a wreck, section 5) ----
   const R6 = [], t7 = Date.now(), seen = kits.concat(models.filter(m => !m.kit));
   await page.evaluate((on) => { window.__pics = on; Render.setDynScale(0.55); }, !!process.env.FLEET_PICS);   // (the frames between the pictures: a third of the pixels; Render.snapshot draws at full size)
   for (const m of seen) {
@@ -498,6 +498,12 @@ try {
       const mine = R.debris.filter(d => d.car === P.id && d.mesh && d.mesh.isObject3D).map(d => d.mesh), cracks = v.crack.filter(q => q && q.visible).length;
       const cost = (keep) => { const e = FL.frameWith([], P), c2 = FL.frameWith(keep, P); return { calls: c2[0] - e[0], verts: c2[1] - e[1] }; };
       const wk = cost([v.grp, ...mine]), pcs = cost(mine);
+      // the fire in sight as the mean of five pictures, 0.2 s apart (the same limit): its flames are a few big soft puffs, so on a small car
+      // (blisk, a box of 1134 px) one picture alone is luck: over 18 pictures in a row 3 to 74 pixels, the mean 26, with the same fire
+      const fv = [fireV]; for (let q = 0; q < 4; q++) { run(2, 'chase', true); const D = pic('chase', 'fire').d, on = S.children.filter(o => o.isPoints && o.visible);
+        for (const o of on) o.visible = false; const D0 = pic('chase', 'fire').d; for (const o of on) o.visible = true;
+        let k = 0; for (let y = over[2]; y <= over[3]; y++) for (let x = over[0]; x <= over[1]; x++) { const o = (y * A.w + x) * 4; if (flame(D, o) && !flame(D0, o)) k++; } fv.push(k); }
+      fireV = Math.round(fv.reduce((a, b) => a + b, 0) / fv.length);
       Render.setShot(null); world.forEach((o, i) => { o.visible = vis0[i]; }); P.tl = tl0;
       const doors = ['doorL', 'doorR'].filter(k => v.oAjar && v.oAjar[k]).length;   // (an older model's doors standing open: render.js oldAjar)
       return { id, kit: !!M.kit, box, diff: n ? diff / n : 0, px: n, fire: !!v.fire, flames: f1.sparksN - f0.sparksN, smoke: f1.total - f0.total, fireV, smokeV, intact, wk, pcs, n: mine.length, cracks, doors, pics: keep };
@@ -529,12 +535,13 @@ try {
   await page.evaluate(() => Render.setDynScale(1));
   console.log(`info the wrecks as seen: ${((Date.now() - t7) / 1000).toFixed(0)} s for ${R6.length} vehicles (${R6.filter(r => !r.kit).length} of the 11); fire / smoke pixels in sight: ` + R6.map(r => `${r.id} ${r.fireV}/${r.smokeV}`).join(', '));
   const seenOk = (r) => r.diff >= 0.35 && r.fire && r.flames > 0 && r.smoke > 0 && r.fireV >= 12 && r.smokeV >= 12;
-  T.check('the wreck as a player sees it (844x390, the chase camera at zoom 1.2): at least 35 % of the car\'s screen box different from the car whole, its fire (flames out of the body) and smoke in sight',
+  T.check('the wreck as a player sees it (844x390, the chase camera at zoom 1.2): at least 35 % of the car\'s screen box different from the car whole, its fire (flames out of the body, the mean of five pictures) and smoke in sight',
     R6.length === seen.length && R6.every(seenOk),
     R6.filter(r => !seenOk(r)).concat(R6.slice().sort((a, b) => a.diff - b.diff)).slice(0, 6).map(r => `${r.id} ${(r.diff * 100).toFixed(0)} % of ${r.px} px, fire / smoke ${r.fireV} / ${r.smokeV} px${r.fire ? '' : ' NO FIRE'}${r.flames > 0 ? '' : ' no flames'}${r.smoke > 0 ? '' : ' no smoke'}`).join(', '));
-  // (tests/golden/perf.json, _wreck: what a model is allowed on top where its doors stand open, with the reason; ev 3)
-  const WRK = PERF._wreck || {}, wOpen = (r) => r.doors && WRK[r.id] ? WRK[r.id].openDoors || 0 : 0, wMax = (r) => r.intact.calls + 2 * r.n + r.cracks + wOpen(r);
-  T.check('the wreck\'s draw calls: the car and its pieces <= the car whole + 2 a piece + 1 a crack decal (+ what tests/golden/perf.json, _wreck, allows a model whose doors stand open)', R6.every(r => r.wk.calls <= wMax(r)),
+  // (WRK: what a model is allowed on top where the doors of its wreck stand open. ev: its older doors, each a hinged piece of its own, three
+  //  more calls; the user's decision of 24 Nov 2026, trki-ev-klici = 1, docs/trki-realizem.md; no other model, and not with its doors shut)
+  const WRK = { ev: { openDoors: 3 } }, wOpen = (r) => r.doors && WRK[r.id] ? WRK[r.id].openDoors || 0 : 0, wMax = (r) => r.intact.calls + 2 * r.n + r.cracks + wOpen(r);
+  T.check('the wreck\'s draw calls: the car and its pieces <= the car whole + 2 a piece + 1 a crack decal (+ what WRK allows a model whose doors stand open)', R6.every(r => r.wk.calls <= wMax(r)),
     R6.filter(r => r.wk.calls > wMax(r)).concat(R6.filter(wOpen), R6).slice(0, 5).map(r => `${r.id} ${r.wk.calls} <= ${r.intact.calls} + 2 x ${r.n} + ${r.cracks}${wOpen(r) ? ` + ${wOpen(r)} (${r.doors} doors open)` : ''}`).join(', '));
 
   if (DEL === 2) {

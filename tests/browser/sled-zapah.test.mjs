@@ -7,6 +7,9 @@
 // 2. the player (never waits: its dents are taken the frame they are made): two rivals in one frame, the stronger first or last, either
 //    rival the stronger: the stronger one's speed and paint (the core's fxKOf(c), Core.fxSrc: the car of the strongest knock since the last frame);
 //    a touch without a dent a frame before a knock leaves nothing in the latch (the knock's own source and speed)
+// 4. one trace of paint a place (js/render.js atFlank: the one border between the side's scrape and hitMark): a light touch by another car all
+//    along the player's side, the corners' edge too, and a light touch of a barrier (a flank, a corner at an angle, a corner with the side
+//    along it): exactly one trace, never two, never none
 // 3. nothing NaN (the bodies' points and marks, the log), no page errors
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('Poškodbe P4.1: the latch of a knock\'s source while its dents wait, two rivals');
@@ -66,6 +69,20 @@ try {
     car(P, O1, 15, 0, 0, 0); fr(1); fr(1); car(P, O2, 4, 0.06, -0.6, 1); fr(1); o.pStale2 = seen(P, n0);
     fr(3); o.latch = [P, rv[19], rv[18], rv[17], rv[16]].map(c => [V(c).xsW || 0, V(c).xsC || 0]);
     return o; });
+  const tr = await page.evaluate(() => { const g = window.__game, R = g.race, P = R.player, M = P.m, hl = M.len / 2, hw = M.wid / 2, V = () => Render.viewOf(P), o = { car: [], wall: [] };
+    const fr = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) Render.frame(dt, 1, P, 'chase', {}); };
+    const fresh = () => { P.vx = P.vz = P.speed = 0; R.repairCar(P); fr(5, 0.1); }, marks = () => { const v = V(), n = v.body.material.userData.hitN; return n ? n.value : -1; }, scr = () => { const S = V().xtSc; return S ? S.n[0] + S.n[1] : 0; };
+    const at = (u, w) => { const ch = Math.cos(P.h), sh = Math.sin(P.h), lx = u * hl, lz = w * hw; return [P.x + ch * lx - sh * lz, P.z + sh * lx + ch * lz]; };
+    o.scrS = !!V().scrS;
+    // another car's light touch, the contact point as the core leaves it: [u, w, marks, scrapes]
+    for (const w of [-1, 1]) for (const u of [-0.95, -0.86, -0.84, -0.8, -0.76, -0.74, -0.4, 0, 0.4, 0.74, 0.76, 0.8, 0.84, 0.86, 0.95]) { fresh(); const m0 = marks(), s0 = scr(); P.fxCar = 2; [P.contactX, P.contactZ] = at(u, w); fr(1); o.car.push([u, w, marks() - m0, scr() - s0]); }
+    for (const [u, w] of [[0, 0.5], [0.4, 0.5], [0.6, 0.5], [0.8, 0.5]]) { fresh(); const m0 = marks(), s0 = scr(); P.fxCar = 2; [P.contactX, P.contactZ] = at(u, w); fr(1); o.car.push([u, w, marks() - m0, scr() - s0]); }
+    // a barrier's: the car 1 cm off it, along it or `a` turned to it, 10 m/s: [what, marks, scrapes, how far along the side the scrape reaches, of the half length]
+    const Tk = R.track, i = Tk.query(P.x, P.z, P.q ? P.q.i : 0, {}).i, tx = Tk.tx[i], tz = Tk.tz[i], nx = Tk.nx[i], nz = Tk.nz[i], h0 = Math.atan2(tz, tx), sg = (-Math.sin(h0) * nx + Math.cos(h0) * nz) > 0 ? 1 : -1;
+    const wall = (nm, a, u, w) => { fresh(); const h = h0 + sg * a, e = hl * Math.abs(Math.sin(a)) + hw * Math.cos(a), dd = Tk.br[i] - e - 0.01; P.place(Tk.px[i] + nx * dd, Tk.pz[i] + nz * dd, h); P.q = Tk.query(P.x, P.z, i, P.q); P.vx = tx * 10; P.vz = tz * 10; P.speed = 10;
+      const m0 = marks(), s0 = scr(); P.fxWall = 1; [P.wallX, P.wallZ] = at(u, w * sg); fr(1); const S = V().xtSc, k = w * sg > 0 ? 1 : 0; o.wall.push([nm, marks() - m0, scr() - s0, S && S.n[k] ? +(Math.max(-S.x[k * 2], S.x[k * 2 + 1]) / hl).toFixed(2) : 0]); };
+    wall('flank', 0.2, 0.5, 1); wall('edge', 0.2, 0.8, 1); wall('corner', 0.2, 1, 1); wall('along', 0, 1, 1); wall('post', 0.2, 0.3, -1);
+    return o; });
   const J = (q) => JSON.stringify(q), C = r.cols, hx = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
   const eq = (a, b) => a != null && b != null && hx(a).every((q, k) => Math.abs(q - hx(b)[k]) <= 2);
   // every dent of the knocks in the log with this source and speed; every marked point of the body that colour
@@ -94,6 +111,8 @@ try {
     T.check('the latch is empty once the dents are taken', r.latch.every(q => q[0] === 0 && q[1] === 0), J(r.latch));
     T.check('3. nothing NaN (points, marks, the log)', ['weakStrong', 'strongWeak', 'wallCar', 'carWall', 'pWeakStrong', 'pStrongWeak', 'pWeakStrong1', 'pStrongWeak1', 'pSame', 'pStale', 'pStale2'].every(k => r[k].nan === 0), J(['weakStrong', 'strongWeak', 'wallCar', 'carWall', 'pWeakStrong', 'pStrongWeak', 'pWeakStrong1', 'pStrongWeak1', 'pSame', 'pStale', 'pStale2'].map(k => r[k].nan)));
   }
+  T.check('4. another car\'s light touch anywhere along the side leaves exactly one trace: the scrape on the flank (to 0.75 of the half length), a mark at the corners', tr.scrS && tr.car.every(([u, w, m, s]) => (Math.abs(u) < 0.75 && Math.abs(u) <= Math.abs(w) ? m === 0 && s === 1 : m === 1 && s === 0)), J(tr.car.filter(q => q[2] + q[3] !== 1)) + ' of ' + tr.car.length);
+  T.check('4. a barrier\'s light touch: on the flank a scrape only, at the corners a mark only; the side along it: the corner\'s mark and the doors\' scrape apart; a post at the other flank: that one\'s scrape', tr.wall.slice(0, 3).every(([nm, m, s]) => (nm === 'flank' ? m === 0 && s === 1 : m === 1 && s === 0)) && tr.wall[3][1] === 1 && tr.wall[3][2] === 1 && tr.wall[3][3] <= 0.65 && tr.wall[4][1] === 0 && tr.wall[4][2] === 1 && tr.wall[4][3] > 0, J(tr.wall));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();

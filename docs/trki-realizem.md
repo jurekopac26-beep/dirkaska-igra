@@ -1831,7 +1831,7 @@ Za vse velja:
 
 ## Poškodbe P5: steklo in luči (13. 11. 2026)
 
-- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več.
+- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več. **Zamenjano z odločitvijo 14. 12.:** celo steklo poči naenkrat, zgornja polovica izpade (#1932).
 - **Zadnje in stranska stekla so kaljena:** razletijo se na drobne kocke in izpadejo, v okvirju ostane rob; drobci (`xShards`) ostanejo na cesti.
 - **Steklo na cesti** (`_glassStep`, `XR.glass`) se pri lokalni dirki položi vedno. Oprijem vzame samo pri Vklop, in to 5 % (`GLASS.mu` 0,05). Pri Samo videz je `glassK` 1, zato avto vozi kot prej. Na spletu (`net`) stekla ni.
 - **Luči:** od `cd` 0,08 do 0,16 je steklo luči počeno (`v.lCr`, `xLampCrack`). Sij pade na 0,6, snop počenega žarometa se zasuče navzven (do 12°) in skrajša (do 30 %). Pri `cd` 0,16 luč ugasne kot prej (`lightOut`).
@@ -2280,7 +2280,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Odgovori uporabnika 24. 11. (stran Odločitve) in kaj je narejeno.**
 - `trki-krog-24-11` = 1 (»Ok, vse gre naprej«): vse našteto ostane v veji, tudi `poseFit`.
-- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); `tests/golden/perf.json`, ključ `_wreck`, z razlogom; glej »Razbitina `ev`, klici risanja«.
+- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); zapisano v `tests/browser/fleet-telo.mjs` (`WRK`; ključ `_wreck` v `tests/golden/perf.json` se je ob spajanju izgubil), z razlogom; glej »Razbitina `ev`, klici risanja«.
 - `trki-f3-zavora` = 1: močnejša zavora uničenega izločenega avta in zaviranje za avtom na poti (`retireControl`, `retireBlocked`); meritev in obseg pri najdbi F3.
 - `trki-jezek-vrata` = 1: JEŽEK E ostane trivratni; kode ni treba.
 

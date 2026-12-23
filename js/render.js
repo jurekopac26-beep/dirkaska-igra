@@ -10308,8 +10308,10 @@ const Render = (function () {
   // core's damage (the wall's under 2.5 m/s, a car's under 3.5: fxWall, fxCar, as the sparks have them), one mark each HM.gapT seconds
   // (rubbing along a rail: the same place, plainer and plainer). Render only: nothing of the core's
   // One trace of paint a place (23. 12.): on the flank of a car whose shader has the side scrapes (scrS) the scrape is it (xtScuff, a knock;
-  // xtScrape, a rub), hitMark only its nose, tail and corners, and every knock of a car without them (onFlank)
-  const onFlank = (v, lx, lz) => !!v.scrS && xtZone(lx / (v.car.m.len * 0.5), lz / (v.car.m.wid * 0.5))[0] === 'S';
+  // xtScrape, a rub), hitMark only its nose, tail and corners, and every knock of a car without them (onFlank). atFlank: the one border
+  // between the two, a side zone of xtZone's, for all three
+  const atFlank = (M, lx, lz) => xtZone(lx / (M.len * 0.5), lz / (M.wid * 0.5))[0] === 'S';
+  const onFlank = (v, lx, lz) => !!v.scrS && atFlank(v.car.m, lx, lz);
   function hitMark(v, lx, lz, a) {
     const geo = v.body && v.body.geometry, pos = geo && geo.attributes.position, U = v.hitU, un = v.body.material.userData.hitN; if (!pos || !U || !un) return;
     if (!geo.boundingBox) geo.computeBoundingBox();
@@ -10359,12 +10361,15 @@ const Render = (function () {
     if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
       const fn = ch * q.nx + sh * q.nz, ln = -sh * q.nx + ch * q.nz, e = hl * Math.abs(fn) + hw * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
-      if (Math.abs(ln) > Math.abs(fn) && ((gap < XT_SCR.gap && !hillOn(T, q, side)) || c.fxWall > 0)) { const k = ln * side < 0 ? 0 : 1; hit[k] = Math.abs(c.vx * q.nz - c.vz * q.nx);   // (its flank on the rail: the speed along it; where: the core's contact, else its middle)
-        at[k] = c.fxWall > 0 && c.wallX != null ? (c.wallX - c.x) * ch + (c.wallZ - c.z) * sh : 0; if (!(c.fxWall > 0 && c.wallX != null)) rc[k] = 0.6 * hl; }   // (rc: how far to each side; no point of its own: along the rail, its doors and more)
+      // its flank on the rail: the speed along it. Where: the core's contact, if that is on the flank (its side: a post's may be the other one); else the rail along its doors and more
+      // (rc: how far to each side), only where the flank itself lies along it (up to the corner's zone, not the corner alone: that is hitMark's)
+      let lx = 0, lz = 0, own = false; if (c.fxWall > 0 && c.wallX != null) { const dx = c.wallX - c.x, dz = c.wallZ - c.z; lx = dx * ch + dz * sh; lz = -dx * sh + dz * ch; own = atFlank(M, lx, lz); }
+      if (own || (Math.abs(ln) > Math.abs(fn) && gap + 0.25 * hl * Math.abs(fn) < XT_SCR.gap && !hillOn(T, q, side))) { const k = own ? (lz < 0 ? 0 : 1) : ln * side < 0 ? 0 : 1; hit[k] = Math.max(Math.abs(c.vx * q.nz - c.vz * q.nx), 1e-3);
+        at[k] = own ? lx : 0; if (!own) rc[k] = 0.6 * hl; }
     }
     if (c.fxCar > 0 && c.contactX != null && fresh) {   // (another car, the traffic: the contact on its flank, a point of its own)
       const dx = c.contactX - c.x, dz = c.contactZ - c.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
-      if (Math.abs(lx) < 0.85 * hl && Math.abs(lz) > 0.55 * hw && Math.abs(lz) < 1.4 * hw) { const k = lz < 0 ? 0 : 1; hit[k] = Math.max(hit[k], c.speed * 0.5, 1e-3); at[k] = lx; rc[k] = XT_SCR.r; }
+      if (atFlank(M, lx, lz) && Math.abs(lz) < 1.4 * hw) { const k = lz < 0 ? 0 : 1; hit[k] = Math.max(hit[k], c.speed * 0.5, 1e-3); at[k] = lx; rc[k] = XT_SCR.r; }
     }
     for (let k = 0; k < 2; k++) { if (!hit[k]) continue; xtReach(S, k, at[k], rc[k]);
       if (time - S.t[k] > XT_SCR.gapT) { S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev); S.n[k]++;   // (a new graze: scratched, and dented in a little there)
@@ -10423,7 +10428,7 @@ const Render = (function () {
   function xtScuff(v, d) {
     if (d.top) return;
     const M = v.car.m, S = xtScS(v);
-    if (xtZone(d.lx / (M.len * 0.5), d.lz / (M.wid * 0.5))[0] !== 'S') return;
+    if (!atFlank(M, d.lx, d.lz)) return;
     const k = d.lz < 0 ? 0 : 1; xtReach(S, k, d.lx, XT_SCR.r); if (time - S.t[k] <= XT_SCR.gapT) return;
     S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev + d.amt); S.n[k]++; S.t[k] = time;
   }
