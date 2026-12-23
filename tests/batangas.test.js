@@ -76,14 +76,36 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
-  // the wide run-offs are brown earth and drive as earth (surface 5, as a dirt road; the user's choice of 23. 12. 2026: the grip as it looks,
-  // only in these zones, def.runoffEarth); the grass beside them stays grass (2), the road asphalt (0); no other track has the field
-  const sf = (i, off) => { const x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off; return T.surface(T.query(x, z, i, {})); };
-  let earth = 0, zone = 0, other = 0, road = 0;
-  for (let i = 0; i < T.N; i++) { if (sf(i, 0) !== 0) road++; for (const sd of [-1, 1]) { const s = sf(i, sd * (T.w + T.curbW + 3)); if (sd > 0 ? T.gravR[i] : T.gravL[i]) { zone++; if (s === 5) earth++; } else if (s !== 2 && s !== 0) other++; } }
-  check('run-offs: the wide zones drive as earth (surface 5) and only they; the grass beside them grass, the road asphalt; the field on this track only',
-    def.runoffEarth === true && zone > 800 && earth === zone && other === 0 && road === 0 && C.TRACKS.every(d => d.id === 'batangas' || !('runoffEarth' in d)),
-    `${earth} of ${zone} samples in the zones earth, ${other} outside them neither grass nor asphalt`);
+  // the wide run-offs are brown earth; with the new physics (Car.stepNova) they drive as earth (surface 5, as a dirt road: def.runoffEarth, only in
+  // these zones), with the classic one as before (4, as paving: its times stay as they were); the grass beside them stays grass (2), the road
+  // asphalt (0); no other track has the field
+  const sf = (i, off, nova) => { const x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off; return T.surface(T.query(x, z, i, {}), nova); };
+  for (const [nm, nova, want] of [['the new physics: earth (surface 5)', true, 5], ['the classic physics: as before (4)', undefined, 4]]) {
+    let hit = 0, zone = 0, other = 0, road = 0;
+    for (let i = 0; i < T.N; i++) { if (sf(i, 0, nova) !== 0) road++; for (const sd of [-1, 1]) { const s = sf(i, sd * (T.w + T.curbW + 3), nova); if (sd > 0 ? T.gravR[i] : T.gravL[i]) { zone++; if (s === want) hit++; } else if (s !== 2 && s !== 0) other++; } }
+    check(`run-offs, ${nm} in the wide zones and only there; the grass beside them grass, the road asphalt; the field on this track only`,
+      def.runoffEarth === true && zone > 800 && hit === zone && other === 0 && road === 0 && C.TRACKS.every(d => d.id === 'batangas' || !('runoffEarth' in d)),
+      `${hit} of ${zone} samples in the zones, ${other} outside them neither grass nor asphalt`);
+  }
+  // the same drive through the zones with the field and without it (on main): from the road's edge out into 12 zones round the lap, 100 km/h, a little
+  // steering, the throttle and then the brakes, the road train's two tanks among them (tlStep, tl2Pre): the classic physics to the last bit the same, the new one not
+  const zi = []; for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) if (sd > 0 ? T.gravR[i] : T.gravL[i]) zi.push([i, sd]);
+  const drive = (phys, M, field) => {
+    const orig = Math.random, had = def.runoffEarth; Math.random = seeded(7); if (!field) delete def.runoffEarth; let on = 0; const out = [];
+    try {
+      for (let q = 0; q < 12; q++) {
+        const [i, sd] = zi[Math.floor((q + 0.5) * zi.length / 12)], o = sd * (T.w + T.curbW + 1), c = new C.Car(M, { isPlayer: true, phys, assist: 2 });
+        c.place(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, Math.atan2(T.tz[i], T.tx[i])); c.locked = false; c.gear = 3; c.vx = T.tx[i] * 28; c.vz = T.tz[i] * 28;
+        for (let k = 0; k < 180; k++) { c.inSteer = c.steer = sd * 0.3; c.inThr = k < 90 ? 0.8 : 0; c.inBrk = k < 90 ? 0 : 0.7; c.step(DT, T); if (c.ws.includes(phys === 'nova' && field ? 5 : 4)) on++; }
+        out.push(c.x, c.z, c.h, c.vx, c.vz, c.w, ...c.ws, c.tl ? c.tl.h : 0);
+      }
+    } finally { Math.random = orig; def.runoffEarth = had; }
+    return { s: JSON.stringify(out), on };
+  };
+  for (const id of ['rally', 'formula', 'truck', 'zrcalni']) {
+    const M = C.MODELS.find(m => m.id === id), a = drive('cs', M, true), b = drive('cs', M, false), c = drive('nova', M, true), d = drive('nova', M, false);
+    check(`run-offs, ${id}: the classic physics drives the zones exactly as without the field, the new one does not`, a.on > 300 && a.s === b.s && c.on > 300 && c.s !== d.s, `${a.on} and ${c.on} steps in the zones`);
+  }
 }
 // 5. the scenery data (tools/batangas/build.py): terrain and land cover round the track, the hills on the horizon, the five grandstands
 // (named after the places round it: the main one roofed) behind the barrier (9 m or more from the centre line), the buildings and the
