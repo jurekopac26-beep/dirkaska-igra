@@ -614,5 +614,124 @@
   "maxCalls": 293,
   "maxKverts": 1078,
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ },
+ "mogyorod": {
+  "calls": 187,
+  "maxCalls": 225,
+  "kverts": 466,
+  "maxKverts": 635,
+  "jsMs": 1.47
+ },
+ "sindia": {
+  "calls": 172,
+  "maxCalls": 251,
+  "kverts": 476,
+  "maxKverts": 799,
+  "jsMs": 1.41
+ },
+ "yahuarcocha": {
+  "calls": 189,
+  "maxCalls": 228,
+  "kverts": 505,
+  "maxKverts": 688,
+  "jsMs": 1.67
+ },
+ "parnu": {
+  "calls": 217,
+  "maxCalls": 264,
+  "kverts": 429,
+  "maxKverts": 725,
+  "jsMs": 1.72
+ },
+ "houli": {
+  "calls": 204,
+  "maxCalls": 250,
+  "kverts": 601,
+  "maxKverts": 784,
+  "jsMs": 1.25
+ },
+ "tocancipa": {
+  "calls": 226,
+  "maxCalls": 255,
+  "kverts": 484,
+  "maxKverts": 612,
+  "jsMs": 1.2
+ },
+ "cromwell": {
+  "calls": 218,
+  "maxCalls": 262,
+  "kverts": 592,
+  "maxKverts": 715,
+  "jsMs": 1.44
+ },
+ "mujib": {
+  "calls": 121,
+  "maxCalls": 153,
+  "kverts": 237,
+  "maxKverts": 317,
+  "jsMs": 1.24
+ },
+ "atitlan": {
+  "calls": 183,
+  "maxCalls": 230,
+  "kverts": 297,
+  "maxKverts": 334,
+  "jsMs": 1.5
+ },
+ "livingstone": {
+  "calls": 114,
+  "maxCalls": 147,
+  "kverts": 304,
+  "maxKverts": 379,
+  "jsMs": 1.07
+ },
+ "atimpoku": {
+  "calls": 105,
+  "maxCalls": 133,
+  "kverts": 254,
+  "maxKverts": 295,
+  "jsMs": 1.16
+ },
+ "hinboun": {
+  "calls": 125,
+  "maxCalls": 151,
+  "kverts": 345,
+  "maxKverts": 473,
+  "jsMs": 1.19
+ },
+ "kaligandaki": {
+  "calls": 88,
+  "maxCalls": 113,
+  "kverts": 649,
+  "maxKverts": 670,
+  "jsMs": 1.05
+ },
+ "musandam": {
+  "calls": 129,
+  "maxCalls": 157,
+  "kverts": 330,
+  "maxKverts": 430,
+  "jsMs": 1.64
+ },
+ "limalimo": {
+  "calls": 87,
+  "maxCalls": 100,
+  "kverts": 601,
+  "maxKverts": 640,
+  "jsMs": 0.99
+ },
+ "darvaz": {
+  "calls": 125,
+  "maxCalls": 143,
+  "kverts": 330,
+  "maxKverts": 384,
+  "jsMs": 1.38
+ },
+ "vinales": {
+  "calls": 123,
+  "maxCalls": 184,
+  "kverts": 137,
+  "maxKverts": 165,
+  "jsMs": 1.34
  }
 }

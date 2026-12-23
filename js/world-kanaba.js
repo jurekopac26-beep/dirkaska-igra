@@ -83,6 +83,8 @@
      lodges, the shops) ---- */
   const KIOSKS = [[-1507, -867], [-1526, -854], [-1527, -849], [-1567, -869]];
   const kiosks = [];
+  const segD = (x, z, L) => { let b = Infinity; for (let k = 2; k < L.length; k += 2) { const ax = L[k - 2], az = L[k - 1], dx = L[k] - ax, dz = L[k + 1] - az,
+    t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
   function kioskPlan(exclPush) {
     kiosks.length = 0;
     const N = T.px.length, at = (i, sd) => { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 3.4); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
@@ -125,7 +127,7 @@
   /* ---- the terraced fields below the gap: the cropland of ESA WorldCover 2021 (class 40; 20 m cells within 190 m of the road, a cell where two
      of its four 10 m samples are cropland: rows [row, first cell, cells, ...], game metres) drawn as terraces along the contours of the height
      model (Copernicus DEM): every DV metres of height a grassy bank and a level strip above it (~60 % of the step to the next contour), each plot in a colour of its own; none in the
-     reserve, by the houses, the kiosks and the viewpoint, or within the barriers (the pasture between the fields, WorldCover's grassland, stays
+     reserve, by the houses, the kiosks and the viewpoint, on a side road of OpenStreetMap or within the barriers (the pasture between the fields, WorldCover's grassland, stays
      as it was) ---- */
   const CROPS = { x0: -2960, z0: -1560, cell: 20, nx: 165, rows: [[8,22,2,40,1],[9,23,1],[11,43,2],[12,46,1],[13,46,2],[14,25,1,48,2],[18,4,1],[19,3,2],[20,2,3,63,6],[21,1,3,31,1,65,5],[22,1,1,20,2,30,1,64,6],[23,1,4,62,7],[24,1,4,62,6],[25,1,4,62,7],[26,2,1,34,1,63,6],[27,2,2,31,2,34,1,64,5],[28,2,2,25,3,32,2,66,3],[29,3,1,25,10,67,2],[30,3,1,24,12,68,1],[31,3,1,25,10,64,3],[32,24,1,26,2,29,5,63,5],[33,24,2,30,3,62,5],[34,23,3,62,5],[35,12,1,24,2,30,3,42,1,63,1,67,3],[36,12,2,19,2,24,2,29,4,38,1,64,1,68,2],[37,12,2,19,2,24,2,31,2,69,1],[38,18,3,23,3,69,2],[39,16,1,18,3,23,1,39,3,43,2,69,3],[40,39,4,70,1],[44,71,2],[45,71,2],[46,71,2]] };
   const cropSet = new Set();
@@ -143,6 +145,11 @@
         p = { x, z, ux, uz, b: [bx, caGround(bx, bz) - 0.25, bz], t: [x, top, z], u: [fx, Math.min(top, caGround(fx, fz) + 0.04), fz] }; }
       ps.set(key, p); return p;
     };
+    // (a strip and its bank over a side road's circles, World.cesta.stranske's krogi: a 5 x 5 grid over the quad from its bank's foot to its
+    // upper edge, at most ~3.5 m apart, finer than the narrowest circle, 2 x (2.6 + 1.8) m)
+    const onSide = (A, B) => { for (let s = 0; s <= 4; s++) for (let t = 0; t <= 4; t++) { const a = s / 4, c = t / 4,
+      x = (A.b[0] * (1 - a) + B.b[0] * a) * (1 - c) + (A.u[0] * (1 - a) + B.u[0] * a) * c, z = (A.b[2] * (1 - a) + B.b[2] * a) * (1 - c) + (A.u[2] * (1 - a) + B.u[2] * a) * c;
+      if (excluded(x, z, 2)) return true; } return false; };
     for (const c of cropSet) {
       const ci = c % CROPS.nx, cj = (c - ci) / CROPS.nx;
       for (let a = ci * 2; a < ci * 2 + 2; a++) for (let b = cj * 2; b < cj * 2 + 2; b++) {
@@ -155,6 +162,7 @@
           if ((h0 - Lv) * (h3 - Lv) < 0) q.push(pt('v' + a + ',' + b + ',' + k, x, z + S * (Lv - h0) / (h3 - h0), top, h));
           for (let n = 0; n + 1 < q.length; n += 2) {
             const A = q[n], B = q[n + 1]; if (!A || !B) continue;
+            if (onSide(A, B)) continue;   // (none on a side road of OpenStreetMap, def.stranske: the field stops at the track)
             const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, g = scen.get(mx, mz);
             const r = Math.abs(Math.sin(k * 12.9898 + Math.floor(mx / 26) * 78.233 + Math.floor(mz / 26) * 37.719) * 43758.5453) % 1;
             const f = FIELDS[Math.floor(r * FIELDS.length)], w = 0.92 + (r * 7 % 1) * 0.16, col = [f[0] * w, f[1] * w, f[2] * w];
