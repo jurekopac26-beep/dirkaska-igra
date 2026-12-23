@@ -125,9 +125,23 @@
     return c.map((v, k) => lerp(v, [1.0, 1.0, 0.97][k], f));
   };
 
+  // where the animals of js/world-zivali.js may not stand: flat asphalt, which its cells (things over 0.5 m high) do not show: on the pits' side
+  // the lane, the apron before the garages and the paddock behind them (js/world-rbring.js: up to 62 m behind the garages' front), and the service roads
+  function rhLifeAvoid(svc) {
+    const T = API.T, D = T.def, sd = Math.sign(D.pit[0]), pb = D.pitBuilding || [-230, 70], q0 = Math.min(D.pit[1], pb[0] - 20), q1 = Math.max(D.pit[2], pb[1] + 60), deep = Math.abs(D.pit[0]) + 12.5 + 62, ax = [], way = [];
+    for (let q = q0; q <= q1; q += 4) { const i = T.idx(T.startS + q); ax.push([T.px[i], T.pz[i], T.nx[i] * sd, T.nz[i] * sd]); }
+    for (let k = 0; k < svc.length; k += 1 + svc[k] * 2) for (let q = 0; q + 1 < svc[k]; q++) way.push(svc.slice(k + 1 + q * 2, k + 5 + q * 2));
+    return (x, z, r) => {
+      for (const [px, pz, nx, nz] of ax) { const dx = x - px, dz = z - pz, o = dx * nx + dz * nz; if (o > 0 && o < deep + r && Math.abs(dx * nz - dz * nx) < 3 + r) return true; }
+      for (const [xa, za, xb, zb] of way) { const ex = xb - xa, ez = zb - za, t = Math.max(0, Math.min(1, ((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - xa - ex * t, z - za - ez * t) < 2.5 + r) return true; }
+      return false;
+    };
+  }
+
   // LK.extra: the service roads, the lake, the horizon; before the crowds and the trees, which keep clear of them
   function rhExtra(o) {
     const { root, out, tex } = o, sk = API.T.def.sk || {}, st = { road: 0, lake: 0, far: 0 };
+    out.lifeAvoid = rhLifeAvoid(sk.svc || []);
     rhWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
     rhLake(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, rhFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
