@@ -118,8 +118,24 @@ Proga prevožena v pogledu za avtom na 40 mestih (0–3900 m, vsakih 100 m) in p
 **Poskušeno in opuščeno**: poseka pod žico z izključitvijo gozda (premakne podrast graditelja in grmičke pasu po vsej progi, 1,2–12 % razlike daleč od voda). Morebitna drevesa graditelja pod žico pri 1677 m zato ostanejo (na sliki `vod-1655m.jpg` žice ne zakrivajo).
 
 **Vprašanja** (slike na veji `slike/koli-faza-2`, mapa `slike/koli-faza-2/`):
-1. **Izpuščene stavbe OSM** (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L) in **spodnja postaja vzpenjače** (3554 D; tir je, stavbe ni): riše jih skupni `js/world-gore.js`. Slike `stavbe-345m.png`, `postaja-3545m.png`. Možnosti: a) pustiti; b) ločena naloga v skupnem graditelju. **Priporočilo: b**, najprej postaja vzpenjače (vidna s ceste, 10 m od roba).
+1. **Izpuščene stavbe OSM** (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L) in **spodnja postaja vzpenjače** (3554 D; tir je, stavbe ni): riše jih skupni `js/world-gore.js`. Slike `stavbe-345m.png`, `postaja-3545m.png`. Možnosti: a) pustiti; b) ločena naloga v skupnem graditelju. **Priporočilo: b**, najprej postaja vzpenjače (vidna s ceste).
 2. **Vmesni drogovi in žica na dolgih razponih** (364 m pred štartom do 210 m, 173 m in 469 m med 1678 in 2312 m, 478 m do 2895 m): zemljevid ima vod, vmesnih drogov pa ne. Slike `vod-285m.jpg`, `vod-1655m.jpg`, `razpon-1805m.jpg`. Možnosti: a) samo kartirani drogovi (zdaj); b) vmesni drogovi na ~50 m po črti voda (domneva). **Priporočilo: a** (b ni po viru).
 3. **Transformatorji** (`power=transformer`: 2895 m D 15,5 m od osi, 1247 m D 51 m): zemljevid ne da oblike. Slika `transformator-2885m.png`. Možnosti: a) brez; b) transformator na dveh drogovih pri 2895 m (običajna oblika, a domneva). **Priporočilo: a**, dokler ni vira za obliko.
 4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga.
 5. **Znak »stop«** (`highway=stop`, 499 m D, 2,9 m od osi): znake dela #1537; samo vpisano, da se ne podvaja.
+
+## Tretja faza: odgovori uporabnika (23. 12. 2026)
+
+Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **da** (domneva), transformator **da** (domneva), zaobljen konec zameta **da**.
+
+- **Spodnja postaja vzpenjače** (3554 m D, `js/world-koli.js`, `hut`): majhna lesena stavba na tlorisu OSM (pet vogalov, ~19 m²), ravna streha s snegom, temen vhod pri tiru, okno proti cesti; tir zdaj teče do njene stene. Stoji **6 m više po tiru** kot na zemljevidu: na svojem mestu bi segala do 4 m čez pregrado igre. Vogali so zdaj 1,6–7,4 m za pregrado. Popravek k drugi fazi: »10 m od roba« ni držalo. Višina (3 m), streha, vhod in okno so **ocena**.
+- **Vmesni drogovi in žica** (`midPoles`, `poles`): na dolgih razponih istega voda (364, 173, 469 in 478 m) 25 vmesnih drogov, enakomerno na ~50 m (47,8–57,6 m); skupaj 33 (prej 8). **Mesta vmesnih drogov so ocena**, zemljevid ima samo črto voda. Najnižja žica 7,0 m nad tlemi. En drog (blizu 1890 m) stoji ~0,65 m od roba stranske ceste. Razpon 210–322 m (114 m) ima oba konca kartirana in ostane brez vmesnega.
+- **Transformator** (2895 m D, 8,4 m za pregrado, `trafo`): siv kotel na ploščadi med dvema lesenima drogovoma, trije izolatorji, brez tabel; lega je iz OSM, **oblika je ocena**. Okoli njega jasa s polmerom 13 m (ocena): brez nje ga je zakrivala krošnja bora.
+- **Zaobljen konec zameta**: ob ustju stranske ceste se zamet na 9 m dvigne in razširi od tal. Skupni `js/world-gore.js` ima za to stikalo `bankRound`, privzeto izklopljeno; vklopljeno samo v Koli.
+- Drevesa pod žico in na jasi se ne narišejo (78 dreves graditelja prek novega stikala `trees.omit`, 37 smrek in brez pasu); druga ostanejo na svojih mestih.
+
+**Meritve**: `js/tracks/koli.js` nespremenjen; zgoščenke roba levo in desno, osi in višin so pred in po enake (rob trka in vožnja enaka). `perf` Koli največ 276 klicev in 805 tisoč oglišč (enako kot prej). Test Koli 14/14.
+
+**Slike** pred in po (100, 1805, 1890, 2892, 3535 m): veja `slike/koli-faza-3`, mapa `slike/koli-faza-3/`.
+
+**Ni narejeno**: devet preostalih izpuščenih stavb OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L), ločena naloga; nadaljevanje voda od transformatorja čez cesto (255 m).

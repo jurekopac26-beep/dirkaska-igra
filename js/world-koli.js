@@ -135,6 +135,8 @@
      in the game's metres (the import's origin, tools/proga-uvoz.mjs geo()); only those within ~60 m of the road ---- */
   const OSM = {
     // the funicular from the lower car park over the hairpin up to the hotel (railway=funicular, layer 1), and its stairs (117 steps, handrail)
+    // its lower station (building=yes, no height in the map): the outline of the map's area
+    funiHut: [[922.1, 2288.2], [923.3, 2286.7], [925.5, 2285.8], [925.1, 2283.0], [919.2, 2283.4]],
     funi: [[923.3, 2286.7], [925.1, 2283], [966.2, 2252.4], [1008.5, 2219.6]],
     // the concrete stairs with handrails: beside the funicular; up from the finish to the summit's path (70 and 58 steps); at the hotel's wall
     steps: [[[921.4, 2293.5], [966.2, 2252.4], 117], [[1088.9, 2271.2], [1107.9, 2290.7], 70], [[1116.1, 2298.4], [1137.2, 2310.9], 58], [[1011.9, 2208.3], [1010.1, 2202], 10]],
@@ -157,6 +159,11 @@
     // the line (power=minor_line) only where both ends are mapped poles near the road (ways 397382511, 397349120, 397349119); the second span
     // crosses the road
     wires: [[0, 1], [3, 4], [6, 7]],
+    // the long spans of the same line, 173-478 m between two mapped poles: the poles between them the map does not have, so they stand evenly
+    // ~50 m apart on the line (their places are an estimate; the answer of 23. 12. 2026). 'trafo': the span ends at the transformer
+    spans: [[2, 1], [3, 5], [5, 6], [7, 'trafo']],
+    // power=transformer beside the road, 15 m from its middle on the right (the map says nothing of its form)
+    trafo: [642.6, 1966.5],
     wall: [[998.9, 2192.6], [1004.3, 2204.7], [1010.1, 2202], [1011.2, 2201.5], [1017.1, 2214.1]],   // (barrier=retaining_wall)
     // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road; the two that leave the village beside the road
     // from Merilänranta (9. 12. 2026, ways 331144740, 330700998: their first metres)
@@ -218,14 +225,16 @@
   }
 
   // the funicular: two rails on a narrow steel deck on piers ~1 m over the ground (its OSM line, layer 1), left out within 7 m of the road (how
-  // it meets the road the map does not say)
+  // it meets the road the map does not say); at its lower end it runs on to the station's wall
+  const HUT = 6;   // (m up the track's line: the game's barrier stands wider than the road's edge, and on the map's own place the hut would reach 4 m over it)
+  const funiDir = () => { const a = OSM.funi[1], b = OSM.funi[2], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
   function funicular(scen, A, roadOff) {
-    const pts = along(OSM.funi, 3), gH = A.vrGround, ys = pts.map(p => gH(p[0], p[1]) + 1.1);
+    const pts = along(OSM.funi, 3), gH = A.vrGround, ys = pts.map(p => gH(p[0], p[1]) + 1.1), [ux, uz] = funiDir(), c0 = OSM.funi[1];
     for (let it = 0; it < 3; it++) for (let k = 1; k + 1 < ys.length; k++) ys[k] = Math.max(gH(pts[k][0], pts[k][1]) + 0.6, (ys[k - 1] + ys[k] * 2 + ys[k + 1]) / 4);
     let n = 0;
     for (let k = 0; k + 1 < pts.length; k++) {
-      const a = pts[k], b = pts[k + 1];
-      if (roadOff(a[0], a[1]) < 7 || roadOff(b[0], b[1]) < 7) continue;
+      const a = pts[k], b = pts[k + 1], up = (p) => (p[0] - c0[0]) * ux + (p[1] - c0[1]) * uz;   // (m up the track from the hut's corner on the map)
+      if (up(b) < HUT + 1 || (up(a) > 20 && (roadOff(a[0], a[1]) < 7 || roadOff(b[0], b[1]) < 7))) continue;
       const g = scen.get(a[0], a[1]), h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h);
       for (const sd of [-0.55, 0.55]) A.ouRod(g, [a[0] + nx * sd, ys[k] + 0.12, a[1] + nz * sd], [b[0] + nx * sd, ys[k + 1] + 0.12, b[1] + nz * sd], 0.05, STEEL, 3);
       const p = [a[0] + nx * 0.62, ys[k] - 0.1, a[1] + nz * 0.62], q = [a[0] - nx * 0.62, ys[k] - 0.1, a[1] - nz * 0.62], p2 = [b[0] + nx * 0.62, ys[k + 1] - 0.1, b[1] + nz * 0.62], q2 = [b[0] - nx * 0.62, ys[k + 1] - 0.1, b[1] - nz * 0.62];
@@ -234,6 +243,25 @@
       n++;
     }
     return n;
+  }
+
+  // the funicular's lower station: a small wooden hut on the map's outline (~19 m2) and turned as it is, HUT metres up the track's line from its
+  // place on the map. The walls 3 m, the flat roof under snow, the dark opening at the corner where the track comes in and the window on the
+  // road's side are an estimate (the map has only the outline). Looks only: nothing to hit, the nearest corner is behind the barrier
+  function hut(scen, A) {
+    const [ux, uz] = funiDir(), pl = OSM.funiHut.map(p => [p[0] + ux * HUT, p[1] + uz * HUT]), gs = pl.map(p => A.vrGround(p[0], p[1])), n = pl.length;
+    const cx = pl.reduce((a, p) => a + p[0], 0) / n, cz = pl.reduce((a, p) => a + p[1], 0) / n, g = scen.get(cx, cz), lo = Math.min(...gs) - 0.4, fl = Math.max(...gs) + 0.1, y1 = fl + 3, DARK = [0.1, 0.09, 0.09];
+    const wall = (q, y) => [q[0], y, q[1]], grow = (e) => pl.map(p => { const dx = p[0] - cx, dz = p[1] - cz, L = Math.hypot(dx, dz) || 1; return [p[0] + dx / L * e, p[1] + dz / L * e]; });
+    const ring = (P, a, b, col) => { for (let k = 0; k < n; k++) { const p = P[k], q = P[(k + 1) % n]; g.quadO(wall(p, a), wall(q, a), wall(q, b), wall(p, b), col, [cx, (a + b) / 2, cz]); } };
+    const top = (P, y, col) => { for (let k = 0; k < n; k++) g.quadUp([cx, y, cz], wall(P[k], y), [(P[k][0] + P[(k + 1) % n][0]) / 2, y, (P[k][1] + P[(k + 1) % n][1]) / 2], wall(P[(k + 1) % n], y), [col, col, col, col]); };
+    ring(pl, lo, fl, CONC2); ring(pl, fl, y1, WOOD);
+    const eave = grow(0.35); ring(eave, y1, y1 + 0.16, STEEL2); ring(eave, y1 + 0.16, y1 + 0.5, SNOWC); top(eave, y1 + 0.5, SNOWC);
+    // a panel on the wall from corner a to corner b: from u0 to u1 metres along it, v0 to v1 over the floor, e in front of it
+    const panel = (a, b, u0, u1, v0, v1, e, col) => { const p = pl[a], q = pl[b], L = Math.hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L; let nx = -dz, nz = dx; if ((p[0] - cx) * nx + (p[1] - cz) * nz < 0) { nx = -nx; nz = -nz; }
+      const P = (u, v) => [p[0] + dx * u + nx * e, fl + v, p[1] + dz * u + nz * e]; g.quadO(P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1), col, [cx, fl + 1.5, cz]); };
+    panel(2, 3, 0.35, 2.6, 0, 2.4, 0.03, DARK); panel(3, 4, 0.2, 2.6, 0, 2.4, 0.03, DARK);
+    panel(4, 0, 1.5, 3.1, 1.05, 2.15, 0.03, WHITE); panel(4, 0, 1.6, 3.0, 1.15, 2.05, 0.05, [0.16, 0.19, 0.23]);
+    return 1;
   }
 
   // concrete stairs under snow: a step each ~0.5 m along the OSM line (the map's count of steps), the steps' tops on the ground and never
@@ -306,25 +334,47 @@
     return 1;
   }
 
+  // the poles between the mapped ones on the long spans (OSM.spans), evenly ~50 m apart: [[x, z, the span's direction], ...] per span
+  const midPoles = () => OSM.spans.map(([i, j]) => { const a = OSM.poles[i], b = j === 'trafo' ? OSM.trafo : OSM.poles[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 50), h = Math.atan2(b[1] - a[1], b[0] - a[0]), o = [];
+    for (let k = 1; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, h]); return o; });
+  const LINE_H = 9;
+
   // the poles of the overhead line: a round wooden pole (9 m, the map has no height), a short steel bracket at the top and the snow on it; the
-  // cable between two mapped poles hangs in a shallow bow (four pieces). Looks only: nothing to hit (the nearest stands 7.8 m from the road)
+  // cable between two poles hangs in a shallow bow (four pieces). Looks only: nothing to hit, all behind the barrier
   function poles(scen, A) {
-    const top = [], H = 9; let n = 0;
-    for (const [x, z] of OSM.poles) {
-      const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd > 60) { top.push(null); continue; }
+    const top = [], H = LINE_H; let n = 0;
+    const pole = (x, z, rot) => {
       const y = A.vrGround(x, z), g = scen.get(x, z);
       A.cyl(g, x, y - 0.5, z, 0.13, H + 0.5, 6, POLE, POLE, 0.09);
-      A.box(g, x, y + H - 0.35, z, 0.5, 0.06, 0.06, A.T.hd[nr.i] + Math.PI / 2, STEEL2, SNOWC);
+      A.box(g, x, y + H - 0.35, z, 0.5, 0.06, 0.06, rot, STEEL2, SNOWC);
       A.cone(g, x, y + H, z, 0.11, 0.12, 6, SNOWC, SNOWC, 0);
-      top.push([x, y + H - 0.3, z]); n++;
-    }
-    for (const [i, j] of OSM.wires) {
-      const a = top[i], b = top[j]; if (!a || !b) continue;
+      n++; return [x, y + H - 0.3, z];
+    };
+    const cable = (a, b) => {
       const L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = Math.min(2.2, L * L / 5500), N = 4;
       let p = a;
       for (let k = 1; k <= N; k++) { const t = k / N, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; A.ouRod(scen.get(p[0], p[2]), p, q, 0.03, WIRE, 3); p = q; }
-    }
+    };
+    for (const [x, z] of OSM.poles) { const nr = A.vrNear(x, z); top.push(nr.i < 0 || nr.dd > 60 ? null : pole(x, z, A.T.hd[nr.i] + Math.PI / 2)); }
+    for (const [i, j] of OSM.wires) if (top[i] && top[j]) cable(top[i], top[j]);
+    const tr = trafo(scen, A);
+    midPoles().forEach((mid, k) => { const [i, j] = OSM.spans[k]; let p = top[i]; if (!p) return; for (const [x, z, h] of mid) { const q = pole(x, z, h + Math.PI / 2); cable(p, q); p = q; } const e = j === 'trafo' ? tr : top[j]; if (e) cable(p, e); });
     return n;
+  }
+
+  // the transformer: a grey tank on a platform between two wooden poles, a beam over them with three insulators, square to the line that ends
+  // there (the usual form in the country, an estimate: the map has only the place); no plate, no text. Returns where the cable ends
+  function trafo(scen, A) {
+    const [x, z] = OSM.trafo, a = OSM.poles[7], h = Math.atan2(z - a[1], x - a[0]) + Math.PI / 2, c = Math.cos(h), s = Math.sin(h), g = scen.get(x, z), H = LINE_H, W = 0.85, GREY = [0.55, 0.58, 0.58];
+    const at = (u) => [x + c * u, z + s * u], y = A.vrGround(x, z);
+    for (const u of [-W, W]) { const [px, pz] = at(u), y0 = A.vrGround(px, pz) - 0.5; A.cyl(g, px, y0, pz, 0.14, y + H - y0, 6, POLE, POLE, 0.1); A.cone(g, px, y + H, pz, 0.12, 0.12, 6, SNOWC, SNOWC, 0); }
+    A.box(g, x, y + H - 0.55, z, 2.3, 0.14, 0.14, h, POLE, SNOWC);
+    for (const u of [-0.55, 0, 0.55]) { const [px, pz] = at(u); A.cyl(g, px, y + H - 0.41, pz, 0.05, 0.2, 5, WHITE, WHITE, 0.04); }
+    A.box(g, x, y + 4.3, z, 1.9, 0.12, 0.95, h, POLE, SNOWC);
+    A.box(g, x, y + 4.42, z, 1.0, 1.05, 0.62, h, GREY, SNOWC);
+    for (const u of [-0.3, -0.1, 0.1, 0.3]) { const [px, pz] = at(u); A.box(g, px, y + 4.55, pz, 0.05, 0.75, 0.8, h, STEEL2); }   // (the cooling ribs)
+    for (const u of [-0.28, 0, 0.28]) { const [px, pz] = at(u), [qx, qz] = at(u * 1.96); A.cyl(g, px, y + 5.47, pz, 0.04, 0.22, 5, WHITE, WHITE, 0.03); A.ouRod(g, [px, y + 5.69, pz], [qx, y + H - 0.41, qz], 0.018, WIRE, 3); }
+    return [x, y + H - 0.25, z];
   }
 
   // the bus stops: a grey steel pole by the roadside with the square blue sign at the top, a white bus pictogram on both faces (no text, no
@@ -502,7 +552,9 @@
     // builder's undergrowth all along the road; the belt's spruces under the cable are marked in P.belt below (wireOff) and not drawn
     for (const q of OSM.poles) { const o = roadOff(q[0], q[1]); if (o > 0.3) push(q[0], q[1], Math.min(2, o)); }
     const cable = OSM.wires.map(([i, j]) => [OSM.poles[i][0], OSM.poles[i][1], OSM.poles[j][0], OSM.poles[j][1]]);
-    const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3);
+    midPoles().forEach((mid, k) => { const [i, j] = OSM.spans[k], P = [OSM.poles[i], ...mid, j === 'trafo' ? OSM.trafo : OSM.poles[j]]; for (let q = 0; q + 1 < P.length; q++) cable.push([P[q][0], P[q][1], P[q + 1][0], P[q + 1][1]]); });
+    const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3) || Math.hypot(x - OSM.trafo[0], z - OSM.trafo[1]) < 13;   // (and a small clearing about the transformer, an estimate)
+    P.wireOff = wireOff;
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
     // the bare quartzite the map has beside the upper road (natural=bare_rock): its outcrops on a jittered grid inside each polygon, 5-60 m out;
@@ -553,21 +605,22 @@
     const rs = A.ROCK_SMOOTH; A.ROCK_SMOOTH = true;   // (the snow round and soft)
     for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
     A.ROCK_SMOOTH = rs;
-    for (const [x, z, h] of P.bir) birch(scen.get(x, z), x, gH(x, z), z, h, R, A);
+    // (what stands under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
+    const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
+    for (const [x, z, h] of P.bir) { const o = under(x, z); birch(o ? NONE : scen.get(x, z), x, gH(x, z), z, h, R, A); if (o) cut++; }
     for (const [x, z, h, H] of P.cliff || []) {   // (the cliff: a tall slab, its face to the road's side, bare grey, the snow on its top)
       const col = QZ[Math.floor(R() * QZ.length)]; slab(scen.get(x, z), [x, gH(x, z) + H * 0.25, z], 4.4 + R(), 1.6 + R(), H, h, 0.12 + R() * 0.15, col, SNOWC); slabs++;
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
-    const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff),
+    const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A),
       steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
-    // (a spruce under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
-    const NONE = new Proxy({}, { get: () => () => {} }); let cut = 0;
-    for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cut++; }
-    out.koli.pasDreves = (P.belt || []).length - cut; out.koli.podVodom = cut; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
+    let cutB = 0;
+    for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
+    out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
@@ -601,10 +654,10 @@
   World.ext.koli = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'all',
     road: { line: 'none' },
-    trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [9, 19] },
+    trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [9, 19], omit: (x, z) => { const o = !!(PLAN && PLAN.wireOff(x, z)); if (o) PLAN.omitted = (PLAN.omitted || 0) + 1; return o; } },
     bld: { walls: [[0.55, 0.16, 0.12], [0.8, 0.62, 0.3], [0.88, 0.87, 0.83], [0.5, 0.42, 0.34], [0.7, 0.7, 0.68], [0.6, 0.2, 0.15]],
       roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
-    skiers: 50, nets: true, snowbanks: true,
+    skiers: 50, nets: true, snowbanks: true, bankRound: 9,
     animals: [],
     keepOut: (push) => { PLAN = plan(push); },
     extra,
