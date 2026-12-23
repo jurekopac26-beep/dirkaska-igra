@@ -174,6 +174,7 @@
     const yX = G(BOB_X[0], BOB_X[1]);
     for (const b of BOB) walk(b.pts, b.bank ? 1.25 : 3, (x, z, hd, len0) => {
       if (roadDist(x, z) < 9 || excluded(x, z) && roadDist(x, z) < 14 && !b.bank) return;
+      if (!b.bank && LOOK.zlebRavno) { vary(conc, R, 0.06); vary(conc, R, 0.06); st.bob++; return; }   // (js/world-trebevic-obcestje.js draws the straight pieces as one smooth trough; the draws of chance kept)
       const len = len0 + (b.bank ? 0.15 : 0), g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9, dX = Math.hypot(x - BOB_X[0], z - BOB_X[1]);
       const gr = G(x, z), gy = b.bank && dX < 14 ? Math.max(gr, yX + BOB_UP * clamp((14 - dX) / 8, 0, 1)) : gr;
       if (gy > gr + 0.3) { const over = lineDist(SIDE, x, z) < 2.4;   // (the bridge: its deck over the side road, the ramps solid below)

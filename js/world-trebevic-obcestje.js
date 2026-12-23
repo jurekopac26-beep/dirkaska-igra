@@ -33,6 +33,9 @@
   ];
   // where the base's narrower pieces (2.3 m) begin: the trough narrows to them over its last metres
   const JOINTS = [[-324.9, 850.7], [98.8, 1084], [-202.4, 1144.5], [-179.5, 1171]];
+  // the base's straight pieces (w750719261, w33884012): its boxes stood in steps on a slope and reached inside the road's barrier line, so they are
+  // drawn here, by the same trough and the same rule (clear of the barrier)
+  const RAVNO = [[-457, 843.1, -446.2, 843.7, -325.2, 849.9], [199.1, 1068.2, 134.3, 1078.3, 118, 1080.9, 98.8, 1083]];
   // the ruined start houses (building=ruins): w750679229, w750679230
   const HOUSES = [
     [-35.8, 1078.4, -31.2, 1074.6, -29.5, 1076.2, -34, 1080.3, -35.8, 1078.4],
@@ -75,9 +78,9 @@
   }
 
   // the bobsleigh track's stretches clear of the road: runs of points about STEP apart, each { x, z, tx, tz, k (the curvature), w (half the width) }
-  function runs() {
+  function runs(LL) {
     const out = [];
-    for (const L of BOB) {
+    for (const L of LL) {
       const P = [];
       for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], n = Math.max(1, Math.round(Math.hypot(dx, dz) / STEP));
         for (let q = 0; q < n; q++) P.push({ x: L[k] + dx * q / n, z: L[k + 1] + dz * q / n }); }
@@ -86,7 +89,7 @@
       P.forEach((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; p.tx = (b.x - a.x) / l; p.tz = (b.z - a.z) / l;
         const c = P[Math.max(0, k - 3)], d = P[Math.min(M, k + 3)], u = Math.hypot(p.x - c.x, p.z - c.z), v = Math.hypot(d.x - p.x, d.z - p.z);
         p.k = u > 1 && v > 1 ? Math.asin(Math.max(-1, Math.min(1, ((p.x - c.x) * (d.z - p.z) - (p.z - c.z) * (d.x - p.x)) / (u * v)))) / ((u + v) / 2) : 0;
-        const j = Math.min(...JOINTS.map(([x, z]) => Math.hypot(p.x - x, p.z - z))); p.w = NARROW + (WIDE - NARROW) * Math.min(1, j / 6); });
+        const j = Math.min(...JOINTS.map(([x, z], q) => q < 2 ? 1e9 : Math.hypot(p.x - x, p.z - z))); p.w = NARROW + (WIDE - NARROW) * Math.min(1, j / 6); });
       let run = [];
       for (const p of P) { const n = near(p.x, p.z); if (n.d > n.bar + 0.9 + p.w && n.d < FAR) run.push(p); else { if (run.length > 2) out.push(run); run = []; } }
       if (run.length > 2) out.push(run);
@@ -94,13 +97,13 @@
     return out;
   }
 
-  let RUNS = [];
+  let RUNS = [], RAVNI = [];
   const pre0 = LK.pre, extra0 = LK.extra;
   LK.pre = function (o) {
     if (pre0) pre0(o);
-    LK.obMesta = null;
+    LK.obMesta = null; LK.zlebRavno = LK.obcestje !== false;
     if (LK.obcestje === false) return;   // (the tests' switch: the world without this file)
-    RUNS = runs();
+    RUNS = runs(BOB); RAVNI = runs(RAVNO);
     // where the small things will stand, [x, z, r]: the race day's bales, tape and marshals keep off them (js/world-trebevic-dan.js)
     LK.obMesta = [...ITEMS, ...ITEMS2].map(([what, x0, z0, side]) => { const [x, z] = place(x0, z0, side); return [x, z, what === 'shelter' ? 2.6 : what === 'bench' || what === 'stop' ? 1.1 : 0.6]; });
     const keep = (x, z, r) => { const n = near(x, z); if (n.d - r > n.bar + SIGN_LINE) o.exclPush(x, z, r); };
@@ -199,6 +202,7 @@
     const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
+    { const R2 = rng(LK.seed + 73); for (const run of RAVNI) trough(scen, run, R2); }
     // the start houses: bare broken walls of concrete along their outlines, no roof
     for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.8)), hd = Math.atan2(dz, dx);
       for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; const x = H[k] + dx * (q + 0.5) / n, z = H[k + 1] + dz * (q + 0.5) / n, y = caGround(x, z);
