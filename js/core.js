@@ -5095,7 +5095,7 @@ const Core = (function () {
   // Realistična in the run from the police (KR_CK): the grip its other places took of a run's car this step (xgl, xglT: wallR, kTakeR) into the
   // run's own (ck.gl, ck.glT: what the car's tyres read; the greater stays), xgl empty again. The player's share of it is CRASH.pl, as of
   // every other grip loss of the run (crashLoss: never lose the controls); whole, a barrier or a prop took the player's grip for 0.6 s at 1
-  // where the old contacts take 0.35, and the autopilot got away in 3 of 12 runs on Vršič (7 of 12 in Simulacija, 6 of 12 with the share)
+  // where the old contacts take 0.35. With the share the autopilot gets away in 4 of 12 runs on Vršič (7 of 12 in Simulacija)
   function ckGrip(c) { if (c.ck && c.xgl > 0) { const g = c.xgl * (c.isPlayer ? CRASH.pl : 1); if (g > c.ck.gl) { c.ck.gl = g; c.ck.glT = c.xglT || KC.glT; } c.xgl = 0; } }
   // two cars of the run from the police (a, b: Car), as above; returns the closing speed (m/s) as carCollide does
   function crashCollide(a, b) {
@@ -7450,13 +7450,13 @@ const Core = (function () {
         return true;
       }
     }
-    if (st.block) { const tB = Math.min(S.L - 8, Math.max(S.tb, S.tv[0], S.tv[1]) + 2); const oB = st.bs * Math.max(0, T.stubHw(S, tB, st.bs) - 1.1, S.hw - 0.6); if (ck && c.q.st > tB && (Math.abs(c.q.u - oB) < 0.4 || c.q.st > tB + 12)) { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; c.inHand = 0; return true; } stubDrive(c, race, st.k, 1, oB); { const vB = c.q.st > tB ? 3 : 5; if (ck && Math.abs(c.q.u - oB) > 0.4 && c.speed > vB) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, clamp((c.speed - vB) / 4, 0.3, 1)); } } stubQueue(c, race, S, 1); return true; }   // (at the side of its mouth, where all of it has left the road: by its corner's kerb return, at least its own edge; it stops there only once at its side (within 0.4 m, or 12 m past the place), and comes to it slowly (5 m/s, 3 m/s past the place) while not: stopped short of its side (0.6-0.9 m from the middle, in at 12 m/s) the next car caught its corner in Realistična and stood pushing it, both wrecks, the road left shut and nobody to the player)
+    if (st.block) { const tB = Math.min(S.L - 8, Math.max(S.tb, S.tv[0], S.tv[1]) + 2); const oB = st.bs * Math.max(0, T.stubHw(S, tB, st.bs) - 1.1, S.hw - 0.6), kr = KR && KR_CK; if (ck && c.q.st > tB && (!kr || Math.abs(c.q.u - oB) < 0.4 || c.q.st > tB + 12)) { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; c.inHand = 0; return true; } stubDrive(c, race, st.k, 1, oB); if (kr) { const vB = c.q.st > tB ? 3 : 5; if (ck && Math.abs(c.q.u - oB) > 0.4 && c.speed > vB) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, clamp((c.speed - vB) / 4, 0.3, 1)); } } stubQueue(c, race, S, 1); return true; }   // (at the side of its mouth, where all of it has left the road: by its corner's kerb return, at least its own edge; in Realistična (KR_CK; the other versions as before, bit for bit: tests/police.test.js, 21) it stops there only once at its side (within 0.4 m, or 12 m past the place), and comes to it slowly (5 m/s, 3 m/s past the place) while not: stopped short of its side (0.6-0.9 m from the middle, in at 12 m/s) the next car caught its corner in Realistična and stood pushing it, both wrecks, the road left shut and nobody to the player)
     if (ck && pk && P.q.st < c.q.st - 5 && dP > 7) { c.pol.stub = { k: st.k, dir: -1, wait: false, t: 0, chase: true }; return polStub(c, race, c.pol.stub, dt); }   // (they got past it: round and after them)
     if (ck && pk && P.q.st > c.q.st && dP < 22 && P.speed < 6) {   // (close to them down there, them slow (stopped, turning round): at them, the push held to a few m/s)
       steerAt(c, P.x, P.z); const vC = P.speed + clamp(dP * 0.25, 1, 5); c.inThr = c.speed < vC ? 0.8 : 0; c.inBrk = c.speed > vC + 1.5 ? 0.6 : 0; c.inHand = 0;
-    } else {   // (in along it, on their tail when close (no faster than them and 2 m/s); past the one stopped in its mouth on the other side of it: 1.2 m, more when the one stopped stands nearer the middle (half a metre between the two), as far as the side road is wide)
-      let off = 0; const me = ck ? c.q.st : 0;
-      for (const o of race.pol.cars) { const ot = o.pol.stub; if (o !== c && ot && ot.block && ot.k === st.k && o.q.k === st.k && o.q.st > me - 4 && o.q.st < me + 25) off = -ot.bs * clamp(-ot.bs * o.q.u + (c.m.wid + o.m.wid) / 2 + 0.5, 1.2, Math.max(1.2, T.stubHw(S, o.q.st, -ot.bs) - c.m.wid / 2 - 0.1)); }
+    } else {   // (in along it, on their tail when close (no faster than them and 2 m/s); past the one stopped in its mouth on the other side of it: 1.2 m, in Realistična (KR_CK) more when the one stopped stands nearer the middle (half a metre between the two), as far as the side road is wide)
+      let off = 0; const me = ck ? c.q.st : 0, kr = KR && KR_CK;
+      for (const o of race.pol.cars) { const ot = o.pol.stub; if (o !== c && ot && ot.block && ot.k === st.k && o.q.k === st.k && o.q.st > me - 4 && o.q.st < me + 25) off = -ot.bs * (kr ? clamp(-ot.bs * o.q.u + (c.m.wid + o.m.wid) / 2 + 0.5, 1.2, Math.max(1.2, T.stubHw(S, o.q.st, -ot.bs) - c.m.wid / 2 - 0.1)) : 1.2); }
       stubDrive(c, race, st.k, 1, off);
       if (ck && pk && P.q.st > c.q.st && dP < 16 && c.speed > P.speed + 2) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, clamp((c.speed - P.speed - 2) / 4, 0.2, 1)); }
     }

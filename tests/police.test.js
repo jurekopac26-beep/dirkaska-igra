@@ -381,5 +381,41 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m (a patrol car ${r.st.back.toFixed(0)} m behind at the start, off at ${r.off2 != null ? r.off2.toFixed(1) : '-'} s)`).join('; '));
 }
 
+// 21. Trki C (#1627; the review of #2157): what trki/c6-beg changed of the patrol cars' driving in a side road (polStub: where the one in its
+//     mouth stops, how far the others pass it) is Realistična's alone (KR && KR_CK). In Simulacija (cv 1) and Stara (cv 5) the patrol cars
+//     drive after the player down the side roads at 3504 m and 3928 m bit for bit as before it (trki/c0-ogrodje, 2ad6e1c): the fingerprint
+//     (sha256 over x, z, h, vx, vz, w of the player and every patrol car after each step from the turn in, 60 s) is the one taken there.
+//     Vršič is only read. Taken again (only when the driving there is meant to change in every version: the PR says so):
+//       POLICE_ODTIS=1 node tests/police.test.js
+if (CV === 1) {
+  const WAS = { 'cv 1, 3504 m': '5ad959e470a46fda', 'cv 1, 3928 m': '5e0aca93e4b12acb', 'cv 5, 3504 m': '5ad959e470a46fda', 'cv 5, 3928 m': '5e0aca93e4b12acb' };
+  const run = (cv, at) => {
+    C.setTest({ cv });
+    try {
+      Math.random = seeded(3);
+      const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
+      const K = T.stubs.findIndex(S => Math.abs(S.s0 - T.startS - at) < 2), S = T.stubs[K];
+      pol.D = Object.assign({}, pol.D, { side: 0 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);
+      let k = 0, inMax = 0, blk = false; const h = require('crypto').createHash('sha256');
+      for (; P.q.s < S.s0 - 30 && !P.finished; ) { Math.random = seeded(9000 + (++k)); C.aiControl(P, r, DT); r.step(DT); }
+      for (let t = 0; t < 60 && !P.finished; t += DT) {
+        Math.random = seeded(9000 + (++k));
+        C.stubDrive(P, r, K, 1); r.step(DT);
+        const cars = [P].concat(pol.cars), buf = new Float64Array(cars.length * 6); let i = 0;
+        for (const c of cars) { buf[i++] = c.x; buf[i++] = c.z; buf[i++] = c.h; buf[i++] = c.vx; buf[i++] = c.vz; buf[i++] = c.w; }
+        h.update(Buffer.from(buf.buffer));
+        if (pol.cars.some(c => c.pol.stub && c.pol.stub.k === K && c.pol.stub.block)) blk = true;
+        inMax = Math.max(inMax, pol.cars.filter(c => c.q.k === K && c.pol.mode === 'chase').length);
+      }
+      return { odtis: h.digest('hex').slice(0, 16), inMax, blk, busted: pol.busted };
+    } finally { Math.random = orig; C.setTest(null); }
+  };
+  const got = {}; for (const key of Object.keys(WAS)) { const m = /^cv (\d), (\d+) m$/.exec(key); got[key] = run(+m[1], +m[2]); }
+  if (process.env.POLICE_ODTIS) console.log(JSON.stringify(Object.fromEntries(Object.keys(got).map(k => [k, got[k].odtis]))));
+  check('Trki C: the patrol cars after the player down a side road (Vršič, 3504 m and 3928 m; one stops in its mouth, the others pass it) drive in Simulacija (cv 1) and Stara (cv 5) bit for bit as before trki/c6-beg',
+    Object.keys(WAS).every(k => got[k].odtis === WAS[k] && got[k].inMax >= 2 && got[k].blk),
+    Object.keys(WAS).map(k => `${k}: ${got[k].odtis === WAS[k] ? 'as before' : `${got[k].odtis}, before ${WAS[k]}`} (${got[k].inMax} in it${got[k].blk ? ', one in its mouth' : ''}${got[k].busted ? ', busted' : ''})`).join('; '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
