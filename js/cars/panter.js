@@ -268,6 +268,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) face([[0.02, 0.204, sd * 0.13], [0.02, 0.204, sd * 0.6], [0.56, 0.204, sd * 0.6], [0.56, 0.204, sd * 0.13]], MAT, UP);   // (the front mats)
           face([[0.57, 0.2, -0.7], [0.57, 0.2, 0.7], [0.7, 0.44, 0.7], [0.7, 0.44, -0.7]], CARP, [-1, 0.5, 0]);
           face([[0.7, 0.44, -0.7], [0.7, 0.44, 0.7], [0.7, 0.63, 0.7], [0.7, 0.63, -0.7]], CARP, BK);   // (on up behind the dashboard: the tank showed under it)
+          // the front trunk's rear wall, facing forward: the cabin's whole front, door to door, from the floor to the cowl (the dashboard is open
+          // in front: with the lid and the wings off one saw under it into the cabin); the tank stands before it, without its bottom and its
+          // rear face (towards the wall: nothing sees it)
+          face([[0.704, 0.2, -0.785], [0.704, 0.2, 0.785], [0.704, 0.8, 0.785], [0.704, 0.8, -0.785]], PL2, [1, 0, 0]);
+          brick(0.84, 1.2, 0.24, 0.48, -0.5, 0.5, [0.5, 0.51, 0.53], [0.5, 0.51, 0.53], [BK]);
           brick(-1.29, -0.69, 0.198, 0.298, -0.65, 0.65, CARP, CARP, [BK, [0, 0, 1], [0, 0, -1]]);   // (its top and its front: the sides at the walls, the rear in the bulkhead)
           face([[-1.3, 0.2, -0.62], [-1.3, 0.2, 0.62], [-1.3, 0.8, 0.62], [-1.3, 0.8, -0.62]], CARP, [1, 0, 0]);
           face([[-1.3, 0.8, -0.62], [-1.3, 0.8, 0.62], [-1.21, 0.8, 0.62], [-1.21, 0.8, -0.62]], PL2, UP);
@@ -381,7 +386,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               pan(-1.02, 0.335, -0.65, 0.18, WZ); pan(-1.39, 0.218, -1.02, 0.335, WZ); pan(-1.8, 0.222, -1.39, 0.218, 0.84);
               tub(-1.3, -0.6, 0, 0.085, 0.172, 0.3, 0.05, ALU, ALU2, 3);   // the transaxle: ahead of the engine, its rear end against the crankcase
               return; }
-            pan(0.88, 0.2, 1.62, 0.224, WZ); pan(1.62, 0.224, 1.72, 0.228, 0.8);   // under the front trunk, between the wheel houses; the nose's, to the bumper's foot
+            pan(0.88, 0.2, 1.62, 0.224, WZ);   // under the front trunk, between the wheel houses (the nose's: below)
             pan(-0.65, 0.2, 0.88, 0.2, 0.72);   // the cabin's, between the sills
             for (const sd of [-1, 1]) fc([[-0.65, 0.17, sd * 0.72], [0.88, 0.17, sd * 0.72], [0.88, 0.2, sd * 0.72], [-0.65, 0.2, sd * 0.72]], PAN, [0, 0, -sd]);   // (the sills' inner faces)
             pan(-0.86, 0.218, -0.65, 0.2, WZ);
@@ -409,13 +414,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([-1.02, 0.262, -0.14], [-1.02, 0.262, 0.14], 0.085, ALU2, { n: 5 });   // the differential
             K.bar([-0.72, 0.19, -0.5], [-0.72, 0.19, 0.5], 0.022, STL, { n: 3 });   // the torsion tube
           }, { sub: 'dno', noCrush: true });
+          // the nose's pan, from the wheel houses across to the bumper's foot, corner to corner (it was open there); not in 'dno': it gives with the nose in a crash
+          K.part('body', () => fc([[1.61, 0.222, -0.785], [1.99, 0.234, -0.71], [1.99, 0.234, 0.71], [1.61, 0.222, 0.785]], PAN, [0, -1, 0]));
           if (hi && !(K.fitted && K.fitted.auspuh)) K.part('bumperR', () => {   // (the engine's one silencer, Visoki only: Normalni's inner block is the same under every garage part, tests/deli.test.js; the garage's exhaust brings its own drum)
             K.cyl([-1.81, 0.2, -0.46], [-1.81, 0.2, 0.4], 0.05, EXH, { n: 6 });   // the silencer across the tail, the stock pipe out of its left end
             for (const z of [-0.3, 0.24]) fc([[-1.866, 0.147, z - 0.011], [-1.754, 0.147, z - 0.011], [-1.754, 0.147, z + 0.011], [-1.866, 0.147, z + 0.011]], STL, [0, -1, 0]);   // its straps
           }, { sub: 'dno' }); });
         K.engine(-1.63, 0.26, 0, { l: 0.6, w: 0.46, h: 0.44, col: [0.42, 0.43, 0.45], cover: [0.14, 0.14, 0.15] });   // (the crankcase, its fan on top)
         K.cyl([1.55, 0.24, 0], [1.55, 0.4, 0], 0.27, [0.06, 0.06, 0.065], { n: 8, inner: true, part: 'body', capA: null, capB: [0.55, 0.56, 0.6] });
-        K.box(1.02, 0.24, 0, 0.36, 0.24, 1.0, 0, [0.5, 0.51, 0.53], null, true, { inner: true, part: 'body' });
         // ---- the flat six's own parts and the front trunk's (KOLIBRI's bay, this car's own engine): air cooled, three cylinders lying to
         //      each side of the crankcase, the upright fan on the alternator at the rear, belt driven off the crankshaft; dry sump (the oil
         //      tank in the right hip behind the wheel, the oil's cooler in the nose); the silencer and the heat exchangers: the underside's
