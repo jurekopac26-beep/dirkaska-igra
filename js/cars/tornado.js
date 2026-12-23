@@ -48,7 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 2.47, xr: -2.53, w: 0.8, yf: 0.085, yr: 0.2, sill: [-1.0, 1.01], ws: 0.99, ys: 0.11, lipF: [2.415, 0.05, 0.23, 0.035, 1.72], partF: 'bumperF', partR: 'bumperR' },
       hauba: { x0: 0.6, x1: 2.25, w: 0.55 },
       maska: { x: 2.472, y0: 0.235, lean: 0, yc: 0.235, w: 0.92, h: 0.16, part: 'bumperF' },
-      zmigavci: { front: { x: 2.473, y: 0.46, z: 0.765, w: 0.06, h: 0.025, part: 'bumperF' }, side: { x: 0.62, y: 0.62, z: 0.995, host: 'body' },
+      zmigavci: { front: { x: 2.473, y: 0.46, z: 0.765, w: 0.06, h: 0.025, part: 'bumperF' }, side: { x: 0.62, y: 0.62, z: 0.995, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.532, y: 0.62, z: 0.6, part: 'bumperR' } },
       relijske_luci: { bumper: [2.47, 0.33, 0.3], nose: [2.44, 0.6], intake: [2.472, 0.235, 0.92, 0.16], roof: [-0.15, 0.6], pod: [2.38, 0.62, 0.78, 0.6], foot: 0.35, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in the place of the stock ones in the black panel; no exhaust at the tail (its pipes out of the
