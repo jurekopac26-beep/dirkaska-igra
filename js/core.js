@@ -2650,7 +2650,12 @@ const Core = (function () {
   let KR = false;   // (Realistična is the version in use, KC.id === 'real': kept beside KC to be asked cheaply, krOn: the knock (kTake), the slide (stepCS), the walls (wallCollide), the props and the loose parts (propCarHit, debrisHit); set wherever KC is)
   // Realistična's rules for this car (the one question of all four places): not in the run from the police (c.ck: crashCollide's contacts, its own grip),
   // not a truck with its trailer (c.tl: the tractor and, tlMake, the trailer's body) and not in the pit lane (c.inPit: the old knock there, carCollide)
-  const krOn = (c) => KR && !c.ck && !c.tl && !c.inPit;
+  // (Trki C, #1627: the three exemptions each behind a switch of its own, one line each, so that the three pieces of work do not edit the same
+  // line; all false: the rule is exactly the one before. true: Realistična's rules also for that car, set by the work named beside it)
+  const KR_CK = false;    // (the run from the police, c.ck: trki/c6-beg)
+  const KR_TL = false;    // (a truck with its semi-trailer, c.tl: trki/c5-prikolica)
+  const KR_PIT = false;   // (the pit lane, c.inPit: trki/c7-boksi)
+  const krOn = (c) => KR && (KR_CK || !c.ck) && (KR_TL || !c.tl) && (KR_PIT || !c.inPit);
   function kvMake() {
     const id = TX.cv != null && KV_IDS[TX.cv] ? KV_IDS[TX.cv] : KV_DEF; if (id === 'old') return null;
     const K = Object.assign({ id, fx: 1 }, KV[id]);
