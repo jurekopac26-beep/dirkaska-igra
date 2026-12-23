@@ -102,7 +102,7 @@ Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po nj
 ![Prej in potem pri 1300, 3200 in 4700 m](../slike/santoantao/faza3-2312.webp)
 
 1. **Teren je bil zamaknjen za 10 m proti zahodu in severu** (pol celice mreže): `tools/santoantao/build.py` je računal višine v sredini celic, igra pa jih bere v ogliščih. Vir: Copernicus DEM GLO-30, primerjava v 662 točkah ob cesti: standardni odklon razlike prej 12,0 m, zdaj 1,6 m, zamik 0. Popravljena sta izhodišče `dem` v `js/tracks/santoantao.js` in orodje.
-   - Posledica: narisani zid stoji tam, kjer teren ob cesti res pada. Nov je levo pri 455–461, 1295–1325, 2443–2469, 2955, 3139–3259, 3321–3361, 3763–3811, 3943–3971 in 4027–4057 m; ni ga več levo pri 4387–4413 ter desno pri 943–945 in 4645–4683 m. Trki so enaki. Skale in grmičevje so drugje razporejeni.
+   - Posledica: narisani zid stoji tam, kjer teren ob cesti res pada. Nov je levo pri 455–461, 1295–1325, 2443–2469, 2955, 3139–3259, 3321–3361, 3763–3811, 3943–3971 in 4027–4057 m; ni ga več levo pri 4387–4413 ter desno pri 943–945 in 4645–4683 m. Črta za trke je enaka, spremenili pa so se prevrnljivi smerni stebrički (4 kg), ki stojijo samo tam, kjer ni zidu: devet jih levo ni več (1295, 2445, 3145, 3195, 3245, 3345, 3795, 3945, 4045 m), trije so novi (levo 4395 m, desno 945 in 4645 m); skupaj 71, prej 77. Skale in grmičevje so drugje razporejeni.
 2. **Podporni zidovi**: kamen je bil po višini raztegnjen v navpične črte (kot deske); zdaj je enako velik v obe smeri (1290–1350, 1650–1660, 4650–4750 m).
 3. **Temni pasovi na pobočjih**: samodejna senca ob vznožju predmetov se je risala tudi po strmih delih terena (61 pasov, zdaj 0).
 
