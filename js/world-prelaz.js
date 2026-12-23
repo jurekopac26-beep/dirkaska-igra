@@ -94,7 +94,7 @@
     // hairpins, the centre line in 3 m dashes; no hairpin numbers (plates 0: the real road's own run from the bay up, not the game's); the
     // bay below to the north and west (far.wet: the far land's water, deep green-blue), the mountains round it in the sea haze (far.hz)
     kotor: {
-      seed: 4700, board: 'KOTORSKE SERPENTINE', sub: 'BOKA KOTORSKA', banner: ['KOTOR · NJEGUŠI · CETINJE', '13 SERPENTINA · BOKA KOTORSKA'],
+      seed: 4700, bkSmooth: 1, board: 'KOTORSKE SERPENTINE', sub: 'BOKA KOTORSKA', banner: ['KOTOR · NJEGUŠI · CETINJE', '13 SERPENTINA · BOKA KOTORSKA'],
       grass: [0.5, 0.5, 0.36], grassDry: [0.6, 0.57, 0.44], grassLush: [0.36, 0.45, 0.25], shrub: [0.2, 0.27, 0.15],
       rock: [0.63, 0.62, 0.59], rockWarm: [0.67, 0.61, 0.51], lichen: [0.49, 0.49, 0.45], scree: [0.65, 0.64, 0.6],
       bank: [0.54, 0.42, 0.32], flowers: 0.35,   // (the banks by the road: the karst's red earth; few flowers in the dry summer)
@@ -129,7 +129,7 @@
     // volcanic ash and old schists, red-brown); no snow (the line far above the Virunga tops); tin roofs of the farms and the roadside
     // houses; generic signs (no name of a lodge, a shop or a builder of the road), the yellow centre line of the country's roads
     kanaba: {
-      seed: 5400, board: 'KANABA', sub: 'KIGEZI', banner: ['KIGEZI', 'KANABA GAP · 2343 M'],
+      seed: 5400, bkSmooth: 1, board: 'KANABA', sub: 'KIGEZI', banner: ['KIGEZI', 'KANABA GAP · 2343 M'],
       grass: [0.36, 0.48, 0.2], grassDry: [0.52, 0.5, 0.26], grassLush: [0.26, 0.42, 0.15], shrub: [0.16, 0.26, 0.1],
       rock: [0.42, 0.33, 0.27], rockWarm: [0.52, 0.34, 0.24], lichen: [0.4, 0.4, 0.3], scree: [0.56, 0.36, 0.26],
       sat: 0.6, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -228,7 +228,7 @@
   // chair lifts and drag lifts above it (L.chairs), the power line across the road (def.power), the first avalanche gallery at the end of the road
   // (portal 2); the Georgian signs: white chevrons on red in the hairpins, the centre line in 3 m dashes; sheep on the pasture
   PL_LOOK.gudauri = {
-    seed: 5100, board: 'GUDAURI', sub: 'MTSKHETA-MTIANETI', banner: ['GEORGIAN MILITARY ROAD', '4 HAIRPINS · GUDAURI'],
+    seed: 5100, bkSmooth: 1, board: 'GUDAURI', sub: 'MTSKHETA-MTIANETI', banner: ['GEORGIAN MILITARY ROAD', '4 HAIRPINS · GUDAURI'],
     grass: [0.45, 0.5, 0.26], grassDry: [0.62, 0.58, 0.35], grassLush: [0.36, 0.48, 0.21], shrub: [0.2, 0.28, 0.15],
     rock: [0.44, 0.42, 0.4], rockWarm: [0.52, 0.46, 0.39], lichen: [0.37, 0.37, 0.33], scree: [0.52, 0.5, 0.47],
     sat: 0.55, satV: 1.3, snowLine: 3300, snowC: [1.0, 1.02, 1.06],
@@ -681,6 +681,10 @@
     // the side roads (def.sideRoads, from OpenStreetMap; def.sideLook: only for the look, closed at the barrier, the cars never in one): their mouths
     // and surfaces in the road's chunks below, the verge at their surface across the mouths (stubVerge), the edge line broken there
     const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none' });
+    // L.bkSmooth (off without it; Izoard's bkTol 0 has it too): how the verges and the banks are drawn, no wall's height, no line and no limit changed: the
+    // ditch's far lip on the ground, the verge lit as one smooth surface, the bank under a low wall facing out from the hill. L.embank's earth banks,
+    // where a look has them, come before the ditch's profile and stay as they are
+    const GLB = !!L.bkSmooth || L.bkTol === 0;
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i] || kn[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below, or a bridge: the wall's coping, then the bank or the face)
@@ -691,7 +695,7 @@
         const m = (o0 + t) / 2, g = gAt(t); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -L.bkCap], [m, Math.max((g - L.bkCap) / 2, gAt(m)) + 0.03], [t, g + 0.03]]; }
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], L.bkTol === 0 ? [bar + 1.15, gAt(bar + 1.15) + 0.05] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (L.bkTol 0: the ditch's far lip on the ground, not a ridge up to 2 m over it where the ground falls away behind the barrier)
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], GLB ? [bar + 1.15, gAt(bar + 1.15) + 0.05] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (GLB: the ditch's far lip on the ground, not a ridge up to 2 m over it where the ground falls away behind the barrier)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
@@ -755,7 +759,7 @@
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
-              else if (L.bkTol === 0 && k < 2) { const ni = upN(i), nj = upN(j); gv.quadON(a, b, c, d, ni, ni, nj, nj, under(a, b, c, d), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the verge lit as the smooth surface it is: at a hairpin's inner barrier its triangles are slivers, tilted by the climb, dark rays when lit each on its own)
+              else if (GLB && k < 2) { const ni = upN(i), nj = upN(j); gv.quadON(a, b, c, d, ni, ni, nj, nj, under(a, b, c, d), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the verge lit as the smooth surface it is: at a hairpin's inner barrier its triangles are slivers, tilted by the climb, dark rays when lit each on its own)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
@@ -770,7 +774,7 @@
               const pa = P3(i, ba), pb = P3(j, bb), u0 = i * T.ds / 4, u1 = j * T.ds / 4;
               for (let r = 0; r < 2; r++) { const a = Pt(i, side * pa[r][0], pa[r][1]), b = Pt(i, side * pa[r + 1][0], pa[r + 1][1]), c = Pt(j, side * pb[r + 1][0], pb[r + 1][1]), d = Pt(j, side * pb[r][0], pb[r][1]);
                 const bcs = [bc(i, r), bc(i, r + 1), bc(j, r + 1), bc(j, r)], buv = [[u0, a[1] / 4], [u0, b[1] / 4], [u1, c[1] / 4], [u1, d[1] / 4]];
-                if (L.bkTol === 0) { const ni = bankN(i, side, ba), nj = bankN(j, side, bb); gv.quadON(a, b, c, d, ni, ni, nj, nj, Pt(i, side * (pa[0][0] - 12), (pa[r][1] + pa[r + 1][1]) / 2 - 3), bcs[0], bcs[1], bcs[2], bcs[3], buv); }   // (facing out from the hill, as the wall above it: quadUp turned some of a nearly sheer bank's triangles inwards, holes in it; lit smoothly along the road)
+                if (GLB) { const ni = bankN(i, side, ba), nj = bankN(j, side, bb); gv.quadON(a, b, c, d, ni, ni, nj, nj, Pt(i, side * (pa[0][0] - 12), (pa[r][1] + pa[r + 1][1]) / 2 - 3), bcs[0], bcs[1], bcs[2], bcs[3], buv); }   // (facing out from the hill, as the wall above it: quadUp turned some of a nearly sheer bank's triangles inwards, holes in it; lit smoothly along the road)
                 else gv.quadUp(a, b, c, d, bcs, buv); } }
           }
         }

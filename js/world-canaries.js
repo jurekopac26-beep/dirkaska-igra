@@ -22,7 +22,7 @@
      grass by the road, the warm grey of the volcanic rock; Saint Lucia's road markings (white, the centre line dashed 3 m / 9 m), black and
      white chevrons, warning triangles, steel barriers ---- */
   const LOOK = API.PL_LOOK.canaries = {
-    seed: 5600, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
+    seed: 5600, bkSmooth: 1, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
     grass: [0.32, 0.5, 0.17], grassDry: [0.5, 0.52, 0.26], grassLush: [0.24, 0.47, 0.14], shrub: [0.13, 0.3, 0.1],
     rock: [0.48, 0.44, 0.4], rockWarm: [0.58, 0.44, 0.34], lichen: [0.36, 0.36, 0.3], scree: [0.6, 0.48, 0.38],
     sat: 0.58, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
