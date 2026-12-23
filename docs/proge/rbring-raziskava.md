@@ -60,12 +60,25 @@ Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano
 | BERG | 372–880 | 413–845 | 22–79 m | v OSM dva dela (413–646, 654–845) |
 | T3 | 1196–1330 | 1278–1337 | 76–132 m | OSM »Tribüne 13« |
 | NORD | 1984–2104 | 2077–2102 | 113–150 m | daleč za izletno cono 4. zavoja |
-| — | — | 2466–3037 | 46–104 m | OSM »Tribüne Mitte«, v igri je ni (gledalci na travi `ga` so na desni) |
+| — (brez imena) | od 23. 12. po obrisu | 2466–3037 | 46–104 m | OSM »Tribüne Mitte«; v igri od 23. 12. (sprednji rob 56–70 m, vrste do 24) |
 | T9 | 3598–3702 | 3714–3773 | 52–89 m | OSM »Tribüne Ost« |
 | T10 | 3812–3928 | 3780–3876 | 31–69 m | |
 | stavba boksov (`pitBuilding`) | −235–65 | −162–141 | 19–47 m (desno) | OSM `name=Box`; premik vpliva na `pitRow` in krilo (−60) |
 
+**23. 12. 2026 (tribune možnost 1)**: vse tribune stojijo po teh obrisih (sprednji rob kot lomljena črta v `stands`, deseto polje); stolpec »zdaj« velja samo še za območja sten in obcestja.
+
 Vir: © OpenStreetMap contributors (ODbL), poti 312030921, 312030917, 118364945, 604402038, 1228485529, 565072384, 1077517159, 1077423719, 1077423720, 118364939.
+
+## Okolica za ogradami (OSM, 21. 12.)
+Izsek 14,745–14,7725 V, 47,2115–47,2300 S; podatke pripravi `tools/rbring/obcestje.py`, riše jih `js/world-rbring-obcestje.js`. Rišemo do ~70 m od proge in samo zunaj ograd igre; predorov, boksov in paddocka se ne dotakne.
+- **Rišemo**: `highway=service` (ceste okoli dirkališča, `service=emergency_access` za redarje), `track`, `path`, `footway` in javne ceste; `natural=shingle` (prod), `natural=scrub` (grmovje), `barrier=wall`, `tyres` in `fence` (samo 5 m ali več za ogrado igre), `amenity=parking`.
+- **Ocenjeno** (v OSM ni mer): servisne ceste 3,8 m, redarske 3,2 m, makadam 2,5 m, javne 5,5 m, pešpoti 1,6 m; zid 1 m, ograja 1,8 m, grmi 0,8–1,8 m. Kjer že leži stranska cesta proge (`stranske`), obcestna pot iz OSM ni položena še enkrat (prej temnejša plošča čez njo).
+- **Trasa**: črta v igri se ujema z OSM; oznake `width` za progo v OSM ni, zato širina ostane 13 m.
+- **Ograde v igri pred 21. 12. proti zidovom v OSM** (od sredine; v igri večinoma 10,7–11,5 m, na izletnih pasovih 22–27,5 m). Blizu tudi v resnici: start 9–10 m, desno 1400–2100 7,5–11 m, desno 3240–3600 7–10 m. V resnici precej dlje: levo 720–960 (17–50 m), desno 420–1240 (15–58 m), levo 1200–1340 (16–27 m), levo 1380–2040 (12–17 m), levo 2160–2900 (30–55 m), desno 2580–3120 (32–59 m), levo 3120–3300 (37–53 m), levo 3660–3960 (23–60 m), desno 3720–3860 (20–56 m). **Odločitev uporabnika 21. 12.: B, ograde in izletne cone na črte iz OSM** (stran Odločitve, `rbring_ograde_2112`; možnosti A »ostanejo« in C »prod tudi znotraj ograd« nista izbrani).
+- **Premik ograd** (`RBR_WIDE` v `js/tracks/rbring.js`, izračuna ga `tools/rbring/ograde.mjs`; na vsakih 20 m najbližji `barrier=wall` ali `tyres`, vmes gladko). Navzven in navznoter, kjer je bila cona v igri večja od prave (npr. levo 280–360, 1220–1260, 2020–2080, 2980–3080 in 3580–3660, desno 2500–2560).
+- **Namerna odstopanja**: največ 34 m od sredine (v OSM ponekod do 60 m; dlje sega že pobočje, breme za telefon); najmanj 9,5 m (v OSM ponekod 7–9 m); kjer je teren ob ogradi več kot 2 m nad ali pod cesto, je ograda bližje (npr. levo 340–420, 760–860 in 1280–1340); na notranji strani ovinkov največ 0,6 polmera, da avto ne gre čez ogrado (3. in 10. zavoj); boksi nespremenjeni; razlike pod 1,5 m ostanejo. Redarska pot levo pri 3360 m ni več med stranskimi cestami proge (odločitev uporabnika 21. 12. 2026, `rbring_ustje3360_2112`, možnost A): ograda ostane točno na črti iz OSM, brez odprtine in količkov, ker gre pot v resnici ~50 m znotraj zidu iz gum in šele nato skozi vrzel; pot je narisana samo zunaj ograde, stranskih cest z ustjem je osem. Prod iz OSM, ki je zdaj znotraj ograd, ni narisan (možnost C).
+- **Preizkus**: `tests/rbring.test.js` zapelje 524 avtov v ograde po vsej progi (15–75 m/s, 15–80°), noben ne gre čeznje; `golden` in `races` za rbring sta enaka referencam.
+- **Gledalci**: cone na travi `ga` ležijo večinoma na produ in cestah iz OSM, zato jih tam ni več (v preizkusu 36, prej 149); šotori, stojnice in stranišča se izognejo produ in cestam od 12 m za ogrado naprej.
 
 ## Viri in licence
 - © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (API 0.6, izsek 14,745–14,785 V, 47,207–47,232 S, november 2026).

@@ -33,7 +33,9 @@
     const mine = [];   // own footprints: [x, z, r]
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
     const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
-    const free = (p, r, dd, maxRough) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.7 : maxRough);
+    const folk = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) {   // the builder's people within r
+      const L = CR.sp.get(a + ',' + b); if (L) for (let k = 0; k < L.length; k += 2) if ((x - L[k]) ** 2 + (z - L[k + 1]) ** 2 < r * r) return true; } return false; };
+    const free = (p, r, dd, maxRough) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z) && !taken(p.x, p.z, r) && !folk(p.x, p.z, r + 0.4) && rough(p.x, p.z, r) <= (maxRough == null ? 0.7 : maxRough);
     const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const spot = (sa, sb, side, exs, r, dd, maxRough) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, maxRough)) return claim(p, r); } return null; };
@@ -131,7 +133,7 @@
     { const s0 = sStart, sa = Math.max(4, s0 - 90), sd = calmer(sa, s0 - 6, 6);
       if (VAR !== 'C') for (let k = 0, s = sa; k < 2; k++) { const p = spot(s, s0 - 6, sd, [5.5, 7.5, 9.5], 2.3, 3, 0.8); if (!p) break; canopy(p, TENT[k]); s = p.s + 4.6; }
       { const p = spot(sa, s0 + 30, -sd, [4.5, 6.5, 8.5], 2.6, 3, 0.9) || spot(sa, s0 + 30, sd, [6, 8, 10], 2.6, 3, 0.9); if (p) ambulance(p, along(p, 0)); }
-      if (VAR !== 'C') { const p = spot(sa, s0 + 30, -sd, [5, 7, 9], 3.4, 3.5, 0.9) || spot(sa, s0 + 30, sd, [6.5, 8.5, 10.5], 3.4, 3.5, 0.9); if (p) fireEngine(p, along(p, 0)); }
+      if (VAR !== 'C') { const p = spot(sa, s0 - 40, -sd, [5, 7, 9], 3.4, 3.5, 1.1) || spot(sa, s0 + 30, -sd, [5, 7, 9], 3.4, 3.5, 0.9) || spot(sa, s0 + 30, sd, [6.5, 8.5, 10.5], 3.4, 3.5, 0.9); if (p) fireEngine(p, along(p, 0)); }
       if (VAR !== 'C') for (let k = 0; k < 2; k++) { const p = spot(sa, s0 - 6, sd, [4, 5.4], 0.6, 1.5, 0.6); if (p) toilet(p, [0.24, 0.5, 0.7]); }
       for (let k = 0; k < 4; k++) { const c = pt(s0 + 6 + k * 3.2, k % 2 ? 1 : -1, 0.4); if (ok(c, 0.3)) trafficCone(c); }
       for (const [d, side] of [[-4, sd], [9, -sd]]) { const p = pt(s0 + d, side, 1.6); if (ok(p, 1)) man(p.x, p.z, -p.ox, -p.oz, HIO, 0); } }

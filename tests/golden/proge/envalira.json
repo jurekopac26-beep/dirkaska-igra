@@ -1,7 +1,7 @@
 {
  "sim": {
   "envalira/race/cs": {
-   "digest": "cbc0ad7bf43b202e3f763336",
+   "digest": "6d152a4caad25b6e180810cd",
    "lead": 688,
    "car0": [
     -99.67,
@@ -15,7 +15,7 @@
    }
   },
   "envalira/demo/cs": {
-   "digest": "1b2268607fdc7b4a2b2d8066",
+   "digest": "1eb46c9dc2ee14a87c8286e9",
    "lead": 715.9,
    "car0": [
     -6.8,
@@ -29,7 +29,7 @@
    }
   },
   "envalira/upg/cs": {
-   "digest": "6e4ef0b3aca960bac8976653",
+   "digest": "83cf122e3f71c3eb48f62c12",
    "lead": 708,
    "car0": [
     -79.76,
@@ -43,7 +43,7 @@
    }
   },
   "envalira/crash/cs": {
-   "digest": "5f5ccce4611de9a6bf9bff53",
+   "digest": "79b2e5bac71d389dd800c077",
    "lead": 692.4,
    "car0": [
     -121.7,
@@ -57,7 +57,7 @@
    }
   },
   "envalira/formula/cs": {
-   "digest": "168aabd91570c995547cd5c7",
+   "digest": "441d66a5ebca4792489f8aaf",
    "lead": 754.5,
    "car0": [
     -126.34,
@@ -71,11 +71,11 @@
    }
   },
   "envalira/lm/cs": {
-   "digest": "1ea6d54606583a8f07320e72",
-   "lead": 731.7,
+   "digest": "5af3e91f77165b90541fd99b",
+   "lead": 732.4,
    "car0": [
-    -122.43,
-    114.83
+    -123.67,
+    96.6
    ],
    "cover": {
     "dmg": 0.23,
@@ -85,14 +85,14 @@
    }
   },
   "envalira/car/cs": {
-   "digest": "6b0a33f0c11fdaf0fbb5fd4e",
-   "lead": 685.5,
+   "digest": "07f591cff47e52caf1d35614",
+   "lead": 676.1,
    "car0": [
-    -79.99,
-    135.12
+    -80.94,
+    134.44
    ],
    "cover": {
-    "dmg": 0.25,
+    "dmg": 0.36,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -108,7 +108,7 @@
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "9c374d0a3c5258a658c83406"
+   "digest": "f23822ab5e26441f62e32073"
   },
   "envalira/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "da768a42f4705618f1aac7fc"
+   "digest": "624ee9bf5d794fc6d2e54204"
   },
   "envalira/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "575e475f6f4800c3303ad7da"
+   "digest": "4218c59f0daaa81fd6bc6006"
   },
   "envalira/cs/lm": {
    "finished": 13,
@@ -138,35 +138,35 @@
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "8ec770f7d943dbf42ec6e085"
+   "digest": "7bb2814fd619ac3b8678b965"
   },
   "envalira/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 117.11,
+   "winner": 116.87,
    "spins": 0,
-   "walls": 1,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "92e9d0fbe20a324bdaadd8c3"
+   "digest": "1f126e39e0a1a25dbc40f7b0"
   }
  },
  "world": {
   "envalira": {
-   "meshes": 77,
-   "verts": 178377,
+   "meshes": 78,
+   "verts": 250424,
    "instances": 86,
    "props": 18,
    "crowd": 86,
-   "world": "b2cd090",
+   "world": "154a9492",
    "propsHash": "d0ba69ab",
    "floor": "7a088c17/1456",
    "groups": {
-    "-:MeshLambertMaterial": "7d1e8aaa",
+    "-:MeshLambertMaterial": "e31c350",
     "-:MeshBasicMaterial": "fdf5dd25",
     "crowd:MeshLambertMaterial": "732ea3d9",
     "flags:MeshLambertMaterial": "503ba7f7",
-    "ao:MeshBasicMaterial": "c94d5ac5",
+    "ao:MeshBasicMaterial": "5557626b",
     "roadwear:MeshLambertMaterial": "784e0923",
     "worn:MeshLambertMaterial": "2c7a3522",
     "life:MeshLambertMaterial": "3d210518",

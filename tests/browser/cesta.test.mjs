@@ -398,6 +398,12 @@ try {
         posts: n, stats: W.stats.stebricki, rows: rows.size, lone, gMin: +gMin.toFixed(2), gMax: +gMax.toFixed(2), bar: +bar.toFixed(2), road: +road.toFixed(2), none, fl: +fl.toFixed(3), sk: +sk.toFixed(3),
         open: !!T.open, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
+    if (id === 'gudauri') {   // (the map's benches, wood and scrub: js/world-gudauri-obcestje.js)
+      const v = await page.evaluate(() => { const L = World.api.PL_LOOK.gudauri, f = (x, z) => [0, 1, 2, 3, 4, 7].map(c => L.vegLC(x, z, c)).join(''), r = Render.world.gudauriRoadside || {};
+        return { wood: f(-800, -600), scrub: f(-960, -2100), above: f(-1250, -2400), out: f(-400, -600), bench: (r.at || {}).bench, stuck: r.stuck }; });
+      T.check('Gudauri: the trees in the map\'s wood, the shrubs in its scrub (the measured trees, the built ground, the rock and the scree kept), the benches on the map\'s points',
+        v.wood === '111347' && v.scrub === '212347' && v.above === '212347' && v.out === '012347' && !!v.bench && v.bench.join() === '0,0' && !v.stuck.includes('bench'), JSON.stringify(v));
+    }
     if (!q.osm) { noRoads(id, q, q.posts); continue; }   // (Gudauri: js/world-gudauri-obcestje.js)
     T.check(`${id}: OpenStreetMap's side roads for the look (a strip through each mouth 3 to 40 m wide, a row of posts across each, 1 to 2.2 m apart, standing on the surface drawn under them or set into it by at most 25 cm, every post behind the barriers of each leg of the road near it or reaching them by at most its radius, at least ${q.open ? '1.5' : '2'} m from the asphalt; no lines of ${q.drzava}'s own: no paint), the track's model as a track built alone has it`,
       q.n >= 1 && q.n >= q.osm * 0.8 && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&

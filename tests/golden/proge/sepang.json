@@ -1,11 +1,11 @@
 {
  "sim": {
   "sepang/race/cs": {
-   "digest": "57e600ccee36d9cdeba26c35",
-   "lead": 2341.9,
+   "digest": "ab2ccc277a5274212595c6a5",
+   "lead": 2342.6,
    "car0": [
-    307.31,
-    -221.63
+    317.4,
+    -216.7
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "sepang/demo/cs": {
-   "digest": "5a7d57a2e0587f372b756b6f",
+   "digest": "09472cad356723ddec77aed6",
    "lead": 2511.5,
    "car0": [
     478.05,
@@ -29,7 +29,7 @@
    }
   },
   "sepang/upg/cs": {
-   "digest": "de01ff6ea80e70b654df470d",
+   "digest": "332f4a8a5e33e81dd2d2e347",
    "lead": 2540.5,
    "car0": [
     497.72,
@@ -43,39 +43,39 @@
    }
   },
   "sepang/crash/cs": {
-   "digest": "0aac7afa1a9be5f9306db948",
+   "digest": "ce7b2fdc0d514ec206944f2f",
    "lead": 8187.7,
    "car0": [
-    -532.86,
-    -303.79
+    -515.7,
+    -318.21
    ],
    "cover": {
-    "dmg": 0.52,
+    "dmg": 0.37,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sepang/formula/cs": {
-   "digest": "982eb09c6b8b788117656262",
-   "lead": 9895.4,
+   "digest": "48bca23c2aa3c4d60cb7855a",
+   "lead": 9895.3,
    "car0": [
-    499.82,
-    51.21
+    487.92,
+    78.78
    ],
    "cover": {
-    "dmg": 0.97,
+    "dmg": 0.79,
     "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sepang/lm/cs": {
-   "digest": "9273b6e565b1c45494a89f37",
+   "digest": "61a2c7f2a80d844f13dc132e",
    "lead": 9783.5,
    "car0": [
-    478.23,
-    -31
+    477.91,
+    -31.38
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "sepang/car/cs": {
-   "digest": "d5f5e66526079246935f0b68",
+   "digest": "7aa8de704974fcb5ead930d0",
    "lead": 8617.1,
    "car0": [
-    -74.87,
-    -420.56
+    -81.59,
+    -447.88
    ],
    "cover": {
-    "dmg": 0.65,
-    "loose": 2,
+    "dmg": 0.6,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,80 +103,81 @@
   "sepang/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 264.71,
+   "winner": 263.18,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0fa3116a4aebd90fcc3ae35d"
+   "digest": "8654de801785a960e806d967"
   },
   "sepang/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 309.62,
+   "winner": 309.92,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "69baa631fc38880896a2d41d"
+   "digest": "1a2b40006683dbff80755f75"
   },
   "sepang/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 229.51,
+   "winner": 231.33,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9526cc596238ce34fd6084fa"
+   "digest": "d7c75982f7c08c4a5a021d8e"
   },
   "sepang/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 231.47,
+   "winner": 232.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ea08a0b01ab1653c138b02ca"
+   "digest": "c73a367420875f297defb051"
   },
   "sepang/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 259.71,
+   "winner": 259.4,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3ba3ae7b47ecf59d43daa2e6"
+   "digest": "6ce5c44f2da936b6fab406e1"
   }
  },
  "world": {
   "sepang": {
-   "meshes": 616,
-   "verts": 1059256,
-   "instances": 6418,
-   "props": 85,
-   "crowd": 153,
-   "world": "98b9b9",
-   "propsHash": "6bc7ac66",
-   "floor": "9ca322ac/11060",
+   "meshes": 605,
+   "verts": 1075412,
+   "instances": 7408,
+   "props": 84,
+   "crowd": 112,
+   "world": "8c9ef23c",
+   "propsHash": "6392677f",
+   "floor": "d6e544bf/11060",
    "groups": {
-    "-:MeshLambertMaterial": "8aadbf1d",
+    "-:MeshLambertMaterial": "c649ac11",
     "-:MeshBasicMaterial": "2a57e1c7",
-    "osmFences:MeshLambertMaterial": "d4fb9bf8",
-    "sepang service roads:MeshLambertMaterial": "97baf7cc",
-    "rob:MeshLambertMaterial": "bd91cb98",
-    "crowd:MeshLambertMaterial": "bad54e06",
+    "sepang service roads:MeshLambertMaterial": "249c95e8",
+    "sepang link roads:MeshLambertMaterial": "c6f3c41c",
+    "sepang fences:MeshLambertMaterial": "fe09230c",
+    "rob:MeshLambertMaterial": "936ea56b",
+    "crowd:MeshLambertMaterial": "970b764f",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "e2824465",
-    "ao:MeshBasicMaterial": "ef26dd3c",
+    "flags:MeshLambertMaterial": "425b336d",
+    "ao:MeshBasicMaterial": "8ca848e7",
     "roadwear:MeshLambertMaterial": "92cb045",
-    "worn:MeshLambertMaterial": "915f5c97",
-    "brakeBoards:MeshLambertMaterial": "e9e73af2",
-    "people:MeshLambertMaterial": "3c4c8873",
+    "worn:MeshLambertMaterial": "47e1e4de",
+    "brakeBoards:MeshLambertMaterial": "f21d8bd0",
+    "people:MeshLambertMaterial": "c879c7a8",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "2bec2b26",
+    "standSteps:MeshLambertMaterial": "4cee8540",
     "zaslon-okvir:MeshLambertMaterial": "4665a8da",
     "zaslon-slika:MeshBasicMaterial": "4e5cc473"
    }

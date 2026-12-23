@@ -32,7 +32,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
 - **Batangas, dež (7. 12., jure.kopac26, veja `dodelava/batangas`):** `rainP` je privzet 0,35; podnebni viri (NASA POWER, Open-Meteo) v okolju niso dosegljivi. Izbire: (1) ostane 0,35 (priporočilo); (2) dovoli dostop do NASA POWER (javni podatki) in delež deževnih dni po virih.
 
-- **`ujarras-prehod-7-12`** (dodelava Ujarrás, jure.kopac26): ob cesti 224 sta po OSM stari železniški prehod (1847 m) in pokopališče Birrisito (1870 m); zdaj ju ima samo napovedovalec. Izbire: (1) oba narisati v svetu (tirnici v asfaltu in znak križa; nizek zid in beli grobovi na obrisu iz OSM), slike pred »ok«; (2) samo prehod; (3) ne, ostane samo napovedovalec. Priporočilo: 1.
+- **`ujarras-prehod-7-12`** (dodelava Ujarrás, jure.kopac26): ob cesti 224 sta po OSM stari železniški prehod (1847 m) in pokopališče Birrisito (1870 m); zdaj ju ima samo napovedovalec. Izbire: (1) oba narisati v svetu (tirnici v asfaltu in znak križa; nizek zid in beli grobovi na obrisu iz OSM), slike pred »ok«; (2) samo prehod; (3) ne, ostane samo napovedovalec. Priporočilo: 1. **Od 21. 12. narisano** (`js/world-ujarras-zeleznica.js`, privzeto 1, PR #1827; v igri `?prehod=1|2|3`); slike `docs/slike/ujarras-prehod/moznost-{1,2,3}-{1815,1850}m.webp`. Obrisa zidu in vrst grobov v OSM ni: zid stoji na meji pokopališča, grobovi so enaki in brez imen. **Odgovorjeno 21. 12. ob 23.28: 1, prehod in pokopališče (že privzeto).**
 
 ### S4 · Trki in tehnika
 - **Kaj:** `predlog-1010-trki` (#1010 v Trke #608), `predlog-688-lestvica` (različica trkov v ključu rekorda), `predlog-trki-slike-29` (pregled slik 29. 11.), `predlog-preleti` (#754, #1058), #1100 trailerji, vnos gneče v `tests/golden/perf.json`.
@@ -196,6 +196,16 @@ Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `d
 
 Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
 
+### `sacalobra-dan-dirke`
+
+Sa Calobra, dan dirke (`js/world-sacalobra-dan.js`, PR #1638, `index.html?…&dan=a|b|c`). Elementi so po pravilih (FIA, dodatek I) in navodilih za redarje. Na obeh koncih je cesta zaprta z znakom prepovedi in jeklenimi ograjami. Na drogovih so kontrolni znaki po 70 cm: rumen pomeni začetek cone, rdeč kontrolo, bež konec cone. Kjer gledalci ne smejo stati, je rdeč trak. Redarji nosijo oranžne jopiče, vozilo organizatorja ima rumeno luč. Vse stoji za zidci in nič ne trči; gledalcev ni več, napisov ni. V resnici se vozi navzgor, v igri navzdol, zato so elementi postavljeni na začetek in cilj igre. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k. Slike so v `docs/slike/sacalobra-dan-dirke/`. Kaj naj bo?
+
+1. Redar in trak pri vsakem drugem ozkem ovinku (`a`, priporočeno).
+2. **Pri vsakem ovinku, trak tudi na notranji strani (`b`).**
+3. Samo zapore in kontrolni znaki, v ovinkih nič (`c`).
+
+Odgovor 14. 12. ob 20.36: **2** (`b`, zdaj privzeto). Obremenitev na svežem `main`: oglišča 855,3k (brez) → 859,0k (`b`), klici 291.
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
@@ -221,8 +231,8 @@ Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 t
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
 
-1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
-2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
+1. **Poln (odločeno 14. 12. na strani Odločitve; privzeto v kodi):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. Zmerno (B, 9. 12., nadomeščeno 14. 12.): samo reševalci, zapore in redarji.
 3. Brez (kot prej).
 ### `dd-kanaba`
 
@@ -489,3 +499,14 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `ella-riohondo-popis` (23. 12. 2026, jure.kopac26)
+
+Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; to nima vira ali spremeni videz, zato ni narejeno.
+
+1. **Ella, črno-bel zid** (200–3800 m): barva je brez vira. **A** ostane; **B** drugače (seja pripravi slike).
+2. **Ella, ustja za ciljem** (4039 L, 4104 D, 4133 L; vir OSM): **A** ostanejo nenarisana, ker tam stojijo avti in gledalci (priporočeno); **B** narišemo.
+3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata.
+4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
+5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
+6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.

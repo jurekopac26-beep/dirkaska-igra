@@ -1,21 +1,21 @@
 {
  "sim": {
   "kotor/race/cs": {
-   "digest": "eafb1ad5b90cc9e0cf7f01c6",
-   "lead": 1564,
+   "digest": "674cf823aa19cec8877bbc86",
+   "lead": 1558.9,
    "car0": [
-    56.32,
-    203.03
+    40.25,
+    156.34
    ],
    "cover": {
-    "dmg": 0.17,
+    "dmg": 0.02,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kotor/demo/cs": {
-   "digest": "6ad01025c6928520f45cd8f5",
+   "digest": "29dd3e0000a579947400ded2",
    "lead": 1699.4,
    "car0": [
     130.05,
@@ -29,11 +29,11 @@
    }
   },
   "kotor/upg/cs": {
-   "digest": "6bf3296c2d64e2a2c19e6cbf",
-   "lead": 1665.9,
+   "digest": "0f4608e9e7834b1ee1243401",
+   "lead": 1666,
    "car0": [
-    112.71,
-    36.92
+    112.78,
+    36.8
    ],
    "cover": {
     "dmg": 0,
@@ -43,56 +43,56 @@
    }
   },
   "kotor/crash/cs": {
-   "digest": "dc8cccc63b33c93d931dd63c",
-   "lead": 1557.1,
+   "digest": "388a0da1b01ee4afb25ff2fa",
+   "lead": 1556.6,
    "car0": [
-    42.83,
-    158.66
+    44.17,
+    141.9
    ],
    "cover": {
-    "dmg": 0.67,
+    "dmg": 0.68,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kotor/formula/cs": {
-   "digest": "642e74e32a1ea42677f7edd0",
-   "lead": 1752.5,
+   "digest": "5274316ee80a0f8a34b7d51a",
+   "lead": 1753.1,
    "car0": [
-    57.28,
-    208.84
+    59.99,
+    177.78
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 7,
+    "dmg": 0.86,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kotor/lm/cs": {
-   "digest": "1f3f5eeebb3f9e256bbeaa50",
-   "lead": 1702.5,
+   "digest": "7223341d200d91a070529a3c",
+   "lead": 1703.7,
    "car0": [
-    50,
-    197.79
+    43.48,
+    193.92
    ],
    "cover": {
-    "dmg": 0.85,
-    "loose": 5,
-    "rescues": 1,
+    "dmg": 0.79,
+    "loose": 4,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "kotor/car/cs": {
-   "digest": "e51d1a6585b14a2cd90431ab",
-   "lead": 1555.7,
+   "digest": "a392e44bfcef69cffeb8e59f",
+   "lead": 1554,
    "car0": [
-    69.83,
-    68.11
+    64.41,
+    87.73
    ],
    "cover": {
-    "dmg": 0.44,
+    "dmg": 0.67,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,66 +103,66 @@
   "kotor/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 180.9,
+   "winner": 181.33,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7b48414aa90fbe9051327bd0"
+   "digest": "5a205fa89326f0a16ab35983"
   },
   "kotor/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 214.48,
+   "winner": 213.61,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cfce82469209c90a0a970377"
+   "digest": "a969768f46944ef9886bb792"
   },
   "kotor/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 168.69,
-   "spins": 0,
-   "walls": 0,
-   "rescues": 0,
-   "nan": false,
-   "digest": "dc7bffcf0c8f4488811e6a48"
-  },
-  "kotor/cs/lm": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 168.49,
-   "spins": 0,
-   "walls": 0,
-   "rescues": 0,
-   "nan": false,
-   "digest": "d9ed82636cbc81a3b55d095a"
-  },
-  "kotor/cs/car": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 181.94,
+   "winner": 168.74,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "a138297e52c688e562fe63bd"
+   "digest": "83cecc4b7c56481308319854"
+  },
+  "kotor/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 168.37,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "6bb93d683788809b4f4521be"
+  },
+  "kotor/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 181.88,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3f3d189f4cef3e289f66e129"
   }
  },
  "world": {
   "kotor": {
    "meshes": 956,
-   "verts": 968946,
+   "verts": 960816,
    "instances": 15269,
    "props": 79,
    "crowd": 150,
-   "world": "defa0265",
+   "world": "acb2a7a6",
    "propsHash": "67c890c8",
    "floor": "c3122f3f/10696",
    "groups": {
-    "-:MeshLambertMaterial": "9daa4e01",
+    "-:MeshLambertMaterial": "9e4aadbd",
     "-:MeshPhongMaterial": "c75c4682",
     "-:MeshBasicMaterial": "674336a7",
     "rob:MeshLambertMaterial": "d3d46063",
