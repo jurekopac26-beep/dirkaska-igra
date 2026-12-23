@@ -489,3 +489,6 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `canaries-ustje-81`, `canaries-skale`, `canaries-sopi`, `canaries-hise` (23. 12. 2026, PR #2224, jure.kopac26) — **odločeno 23. 12.: B, B, B, A**
+Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. Vprašanje `canaries-zid-zavetisce` je še odprto.

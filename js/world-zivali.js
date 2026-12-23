@@ -718,6 +718,9 @@
         const cx = Math.floor((X - x0) / C), cz = Math.floor((Zw - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue;
         const id = cz * nx + cx; if (Y > top[id]) top[id] = Y; }
     });
+    const bs = o.root.userData.brezSkal; if (bs) {   // (the rocks a pass leaves out, L.noRockLC in js/world-prelaz.js: their cells as if they stood)
+      for (let q = 0; q < bs.P.length; q += 3) { const cx = Math.floor((bs.P[q] - x0) / C), cz = Math.floor((bs.P[q + 2] - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue; const id = cz * nx + cx; if (bs.P[q + 1] > top[id]) top[id] = bs.P[q + 1]; }
+      delete o.root.userData.brezSkal; }
     return { x0, z0, C, nx, nz, top };
   }
   function occupied(G, gH, cl, x, z, r) {   // the cells within r with something standing over the ground (0.5 m), not the road's edge
