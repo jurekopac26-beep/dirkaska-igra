@@ -76,7 +76,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Pembrey, Wales | `pembrey` | krog | 2,3 km | 297 | 64 % | 1 | ravno |
 | Lombok, Indonezija | `lombok` | krog | 4,3 km | 297 | 62 % | 1 | ravno |
 | Elektrėnai, Litva | `elektrenai` | odprta cesta | 7,7 km | 295 | 64 % | 1 | −3 m |
-| Killar, Indija | `killar` | odprta cesta | 4,4 km | 285 | 65 % | 1 | +10 m |
+| Killar, Indija | `killar` | odprta cesta | 4,4 km | 305 | 63 % | 1 | +10 m |
 | Tuzla, Turčija | `tuzla` | krog | 5,3 km | 281 | 69 % | 1 | 40 m razpona |
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
