@@ -44,3 +44,20 @@ Ocene po drugem krogu (C cesta, P predmeti ob cesti, S stavbe, R rastje in teren
 | 1000–1141 | 4 | 3 | 3 | 4 | P: brez vira; S: stolp in hala brez podrobnosti (neznano) |
 
 Meritev (telefon): 230 klicev risanja (največ 266), 559 tisoč oglišč (največ 659); prej 230 (266) in 556 (658). Vir: OSM, znova prenesen 23. 12. 2026 (© OpenStreetMap contributors, ODbL 1.0; že v »Zaslugah«).
+
+## Druga faza: vožnja po 50 m in primerjava z OSM (23. 12. 2026)
+
+Postopek: #1627, komentar 7981880751. Krog prevožen v pogledu za avtom na 23 mestih (po 50 m) in primerjan z OSM do 140 m od osi (znova prenesen 23. 12.). Os, širina, ograje, zidovi, črta trka in vožnja so enaki (`points`, `walls`, `stranske`, `dem`, `lc`, `far` v `js/tracks/kildare.js` brez razlike).
+
+- **Popis 9, stavbe 60–140 m:** dodanih 7 stavb po obrisih OSM (poti 88611295, 88611318, 1323583463 levo ob 67–82 m, 77–129 m od osi; 102640490, 102640508, 102640516, 102640519 levo ob 881–1011 m, 121–136 m od osi). `tools/kildare/build.py --osm-bld` jih zapiše v `tools/kildare/extra.json` (`bld`), gradnja jih doda v `sk.bld` (zdaj 18). Višin OSM nima: 3, 4,5 ali 7 m po tlorisu, kot pri bližnjih. V pogledu za avtom so na robu slike ali zunaj nje.
+- **Popis 4, živali:** vsa mesta skupnega `js/world-zivali.js` (do ~30 m od osi) ležijo znotraj meje prizorišča (OSM 86127389), zato so konj, govedo in ovca umaknjeni s seznama proge (`zivali.a`: lisica, zajec). Govedo levo ob 950 m ni več.
+- **Popis 10:** mrtvi prvi ključ `comm` (prepisan z drugim) je odstranjen iz predloge v `build.py`; besedila v igri so enaka.
+- **Gradnja:** `build.py` ohrani ročno dodani blok `stranske` (prej ga je nova gradnja izbrisala).
+- **Samo zapisano:** kombi ob notranji ograji (~140 in ~650 m desno) in poltovornjak na asfaltu druge postavitve (~300 m desno): skupna koda, #1719. Stika servisnih poti desno pri 215 in 245 m segata pod ograjo (ograj ta faza ne spreminja). Popis 8 (raba tal nad 150 m) ni narejen.
+- **Meritev** (`node tools/robot.mjs kildare`, telefon, en krog): največ 145 klicev risanja, 530 tisoč oglišč; prej 145 in 531. Pari zdaj/potem na 13 mestih: razlika 0,01–0,59 % slike (živali in drobni predmeti ob njih).
+
+Vprašanja (slike: veja `slike/kildare-faza-2`, mapa `kildare-faza-2/`):
+
+1. **Vrata v ograji** (OSM `barrier=gate`: 35 m levo, 16 m od osi; 838 m levo, 36 m od osi; slika `v1-vrata-prodisce-820m.png`). a) ograja ostane cela (priporočeno, dokler seja trkov ne konča ograj); b) vrata v ograji po predlogi (OSM ima samo točko, videza ne).
+2. **Prodišče** (OSM 893740879, levo ob 838–853 m, od 49 m od osi; ista slika). a) ploskev proda po obrisu OSM v barvi makadama (priporočeno; barva je domneva); b) ostane trava.
+3. **Konec asfalta drugih postavitev ob ograji kroga** (desno ob 750–820 m in ob 900 m; sliki `v3-konec-asfalta-900m.jpg`, `v3-konec-asfalta-750-820m.jpg`): rob je nazobčan. a) raven rez pol metra pred ograjo v `kdRace` (priporočeno); b) ostane.

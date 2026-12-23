@@ -2,6 +2,7 @@
 #   python3 -I tools/kildare/build.py             -> js/tracks/kildare.js (centre line, heights, names, surfaces, stands, terrain, land cover, scenery)
 #   python3 -I tools/kildare/build.py --osm RAW   -> first tools/kildare/extra.json from tools/proga-podatki.py's OSM download (RAW/kildare-osm.json):
 #                                                    the power lines, the circuit's other raceways (the layouts this lap leaves out), the footbridge
+#   python3 -I tools/kildare/build.py --osm-bld RAW -> only extra.json's bld: the buildings 60-140 m from the lap (kildare.json has those within 60 m)
 #   python3 -I tools/kildare/build.py --info      -> the bends, where the buildings, the power lines and the other raceways meet the lap
 # Edit the names, the surfaces, the stands and the text here, not in the generated file. Distances here are metres after the start line on
 # the data's line (kildare.json: OSM as it is); the script carries them onto the game's line (its tight corners rounded, below).
@@ -193,6 +194,34 @@ def osm_extra(raw):
                'power': power, 'race': race, 'foot': foot}, open(os.path.join(HERE, 'extra.json'), 'w'), separators=(',', ':'))
     print('extra.json:', len(power), 'power lines', [(p[0], len(p[1]) // 3) for p in power], ';', len(race), 'raceways', [(r[0], len(r[1]) // 2) for r in race], '; footbridge', foot)
 
+# the buildings farther out (--osm-bld RAW): kildare.json keeps those with a part within 60 m of the lap (tools/proga-podatki.py's DIST);
+# the rest of the paddock behind the grandstand and the houses over the road north of the circuit stand 77-133 m from it, in plain view
+# from the chase camera over flat grass. [x, z, length, width, angle (rad), OSM way]: the box as tools/proga-podatki.py's obb makes it
+def osm_bld(raw, lo=60, hi=140):
+    from scipy.spatial import ConvexHull
+    d = json.load(open(os.path.join(raw, 'kildare-osm.json'))); N = d['nodes']; W = d['ways']
+    lat0, lon0 = J['lat0'], J['lon0']; A, F = 6378137.0, 1 / 298.257223563; E2 = F * (2 - F); s = math.sin(math.radians(lat0)); w = 1 - E2 * s * s
+    M = A * (1 - E2) / w ** 1.5; Nr = A / math.sqrt(w); c = math.cos(math.radians(lat0))
+    out = []
+    for wid, wv in sorted(W.items(), key=lambda kv: int(kv[0])):
+        if not (isinstance(wv, list) and len(wv) > 1 and isinstance(wv[1], dict)) or wv[1].get('building', 'no') == 'no' or len(wv[0]) < 4: continue
+        Q = np.array([(math.radians(N[n][1] - lon0) * Nr * c, -math.radians(N[n][0] - lat0) * M) for n in wv[0][:-1] if n in N])
+        near = min(float(np.hypot(RAW[:, 0] - x, RAW[:, 1] - z).min()) for x, z in Q)
+        if not lo < near <= hi: continue
+        H = Q[ConvexHull(Q).vertices]; best = None
+        for k in range(len(H)):
+            e = H[(k + 1) % len(H)] - H[k]; L = math.hypot(*e)
+            if L < 1e-6: continue
+            u = e / L; v = np.array([-u[1], u[0]]); a = H @ u; b = H @ v; area = (a.max() - a.min()) * (b.max() - b.min())
+            if best is None or area < best[0]: best = (area, u, v, a.min(), a.max(), b.min(), b.max())
+        _, u, v, a0, a1, b0, b1 = best; cc = u * (a0 + a1) / 2 + v * (b0 + b1) / 2; Lx, Ly, ang = a1 - a0, b1 - b0, math.atan2(u[1], u[0])
+        if Ly > Lx: Lx, Ly, ang = Ly, Lx, ang + math.pi / 2
+        ang = (ang + math.pi / 2) % math.pi - math.pi / 2
+        out.append([round(float(cc[0]), 1), round(float(cc[1]), 1), round(float(Lx), 1), round(float(Ly), 1), round(ang, 3), int(wid)])
+    X = extra(); X['bld'] = out; X['about'] = X['about'].split('; bld:')[0] + '; bld: [x, z, length, width, angle (rad), OSM way], the buildings %d-%d m from the lap' % (lo, hi)
+    json.dump(X, open(os.path.join(HERE, 'extra.json'), 'w'), separators=(',', ':'))
+    print('extra.json: bld', len(out), [(b[5], round(sd(b[0], b[1])[0]), round(sd(b[0], b[1])[1])) for b in out])
+
 def extra(): return json.load(open(os.path.join(HERE, 'extra.json')))   # (in the data's frame, as kildare.json)
 
 # ---- the scenery: terrain (dem), land cover (lc), the buildings (sk.bld), the power lines (sk.power), the other raceways (sk.race), the
@@ -257,7 +286,7 @@ def scenery():
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
-    # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height, kind (bkind)]; not the grandstand
+    # the buildings by the circuit (OSM, within 60 m, and extra.json's to 140 m): [x, z, length, width, angle (deg), height, kind (bkind)]; not the grandstand
     bld, stand = [], []
     for b in J['bld']:
         x, z, l, w, ang, hgt, kind, _, _ = b; s, d, _ = sd(x, z)
@@ -265,6 +294,8 @@ def scenery():
         k = bkind(s, d, l, w, hgt); hh = hgt if hgt > 2 else 4.6 if k == 4 else 7.0 if l * w > 300 else 4.5 if l * w > 60 else 3.0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), round(hh, 1), k]
     X = extra()
+    for x, z, l, w, ang, _ in X.get('bld', []):   # (60-140 m out, osm_bld: no heights in OSM, by their size as the ones above)
+        k = 5 if l * w > 300 else 0; bld += [x, z, l, w, round(math.degrees(ang)), 7.0 if k == 5 else 4.5 if l * w > 60 else 3.0, k]
     pw = [p for p in X['power'] if min(sd(p[1][k], p[1][k + 1])[2] for k in range(0, len(p[1]), 3)) < 700]   # (the power lines with a pylon within 700 m)
     return D, LC, dict(bld=bld, power=pw, race=X['race'], foot=X['foot'], stand=stand)
 
@@ -348,7 +379,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc4ccd2, sun: 0xfff1df, sunI: 0.94, sky: 0xa8bed2, gnd: 0x4b6c33, hemiI: 0.72, tint: [0.98, 1.0, 0.99], sat: 1.0, sunOff: [-62, 60, 76], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // the Irish midlands in summer: a soft, damp light, the sun from the south-west, cloud and haze over the green land
     say: 'Kildare', rainP: 0.5,
     grassNat: 0.35, lawn: [0.95, 1.04, 0.92],
-    zivali: { a: ['fox', 'hare', 'horse', 'cowK', 'sheep'], t: ['logPile', 'fallenTree'], open: true },
+    zivali: { a: ['fox', 'hare'], t: ['logPile', 'fallenTree'], open: true },   // (wild ones only: every spot of js/world-zivali.js, to ~30 m from the lap, lies inside the circuit's fence, OSM way 86127389; no horses, cattle or sheep in there)
     id: 'kildare', name: 'Kildare, Irska', theme: 'kildare', laps: %(laps)d, halfWidth: 5.5,
     desc: %(desc)s,
     en: { name: 'Kildare, Ireland', desc: %(desc_en)s },
@@ -357,10 +388,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the road's surfaces (Core: def.surf, m after the start line): gravel (makadam) where OSM's raceways are gravel, the rallycross's own: the
     // double right after the start and the gravel straight up the west side; asphalt elsewhere
     surf: %(surf)s,
-    // the commentator's own lines (Comm, game.js ownLine): a race of one lap; the longer races use the common welcome and start
-    comm: {
-      introOne: ["Welcome to {track}, a short rallycross track west of Dublin! One lap of tarmac and gravel, and you start {grid}.", "Here we are in County Kildare. Just over a kilometre, two hairpins and two stretches of gravel. One lap, and you line up {grid}.", "Welcome to {track}! Flat and tight, {cars} cars on one short lap. You start {grid}, so make every corner count!"],
-    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
@@ -388,12 +415,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % (LEN / 1000), start='[%s, %s]' % tuple(f1(v + 0.0) for v in at(0)), kh=kh, laps=LAPS, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM,
            surf=json.dumps(surf), names='\n'.join(names), turns=turns, stands=js(stands).replace(',', ', '), walls=json.dumps(walls), sectors=json.dumps([sn(s) for s in SECTORS]), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR),
            nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
-    path = os.path.join(ROOT, 'js', 'tracks', 'kildare.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'kildare.js')
+    # the roads for the look (def.stranske: tools/cesta/izvoz.py writes them into the track file, not this script): kept as they stand there
+    old = open(path).read().split('\n') if os.path.exists(path) else []; k = next((i for i, l in enumerate(old) if l.startswith('    stranske: ')), -1)
+    if k >= 0:
+        a = k
+        while a > 0 and old[a - 1].startswith('    //'): a -= 1
+        src = src.replace('\n    points: [', '\n' + '\n'.join(old[a:k + 1]) + '\n    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; buildings', len(SK['bld']) // 7, '; power', len(SK['power']), '; raceways', len(SK['race']), '; surf', surf)
     for k in ('dem', 'lc', 'sk', 'far'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK, 'far': FAR}[k]).encode()) // 1024))
 
 if __name__ == '__main__':
-    if '--osm' in sys.argv: osm_extra(sys.argv[sys.argv.index('--osm') + 1])
+    if '--osm-bld' in sys.argv: osm_bld(sys.argv[sys.argv.index('--osm-bld') + 1])
+    elif '--osm' in sys.argv: osm_extra(sys.argv[sys.argv.index('--osm') + 1])
     elif '--info' in sys.argv: info()
     else: build_track()
