@@ -718,6 +718,7 @@
         if (!c) { let m = 1e9; for (let p = Math.max(min, a - 3); p < Math.max(a, min + 1); p++) for (let q = b + 1; q <= Math.min(N - 1, b + 3); q++) { const A = P2(p), B = P2(q), d = Math.hypot(A[0] - B[0], A[1] - B[1]); if (d < m) { m = d; c = [p, q, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, T.hy[p], T.hy[q]]; } } }   // (they only come close: the middle between them)
         if (c) { out.push(c); min = c[1]; } a = b; }
       return out; }) : null;
+    if (zanka) for (const V of vp) for (let i = 0; i < N; i++) { const v = V[i]; if (v[2][1] < -1.5 && v[3][1] > v[2][1] + 0.8 && v[4][1] < v[2][1] + 0.3) V[i] = [v[0], v[1], v[2], [v[3][0], (v[2][1] + v[4][1]) / 2], v[4]]; }   // (a bank going down on both sides of a point goes down there too: no fins)
     const vZanki = zanka ? [new Uint8Array(N), new Uint8Array(N)] : null, brezZidu = zanka ? [new Uint8Array(N), new Uint8Array(N)] : null;   // (the samples inside a corner; a wall of under four samples beside one: grass)
     if (zanka) for (const side of [-1, 1]) { const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
       for (const [p, q] of vogal[si]) for (let i = p + 1; i < q; i++) { if (kn[si][i]) continue; const e = w + sw, top = bar[i] + 0.3; let r = top, y = T.hy[i];
@@ -725,7 +726,8 @@
           for (let k = p; k <= q; k++) { if (Math.abs(k - i) < 2) continue; const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < b) { b = d; m = k; } } if (m >= 0) { r = o; y = T.hy[m]; } }
         const dy = (y - T.hy[i]) / 2 - 0.06, r0 = Math.max(e + 0.1, r - 0.6 - Math.abs(dy) * 1.4), end = [r + 0.15, dy]; vZanki[si][i] = 1; vp[si][i] = [[e, -0.02], [r0, -0.04], end, end, end]; }
       const zid = (i) => vp[si][i][2][1] < -2.6 && !bk[si][i] && !kn[si][i];
-      for (let i = 0; i < N;) { if (!zid(i)) { i++; continue; } let j = i; while (j < N && zid(j)) j++; const low = !bk[si][i - 1] && !bk[si][j] || Math.min(...vp[si].slice(i, j).map(v => v[2][1])) > -3.2; if (j - i < 4 && low && [1, 2, 3].some(k => vZanki[si][i - k] || vZanki[si][j - 1 + k])) brezZidu[si].fill(1, i, j); i = j; } }
+      for (let i = 0; i < N;) { if (!zid(i)) { i++; continue; } let j = i; while (j < N && zid(j)) j++; const low = !bk[si][i - 1] && !bk[si][j] || Math.min(...vp[si].slice(i, j).map(v => v[2][1])) > -3.2; if (j - i < 4 && low && [1, 2, 3].some(k => vZanki[si][i - k] || vZanki[si][j - 1 + k])) brezZidu[si].fill(1, i, j); i = j; }
+      for (let i = 0; i < N; i++) if (brezZidu[si][i]) { let m = 1; while (m < 5 && !vZanki[si][i - m] && !vZanki[si][i + m]) m++; const e = vZanki[si][i - m] ? i - m : i + m; if (vZanki[si][e]) { const y0 = Math.min(0, vp[si][e][2][1]) - 0.9 * m; vp[si][i] = vp[si][i].map(([o, y]) => [o, Math.max(y, y0)]); } } }   // (that grass goes down gently from the corner)
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
     // of them. A pass is an open road: its edge line is broken at the mouths and the rail opens there. drzava (from the track's name): the country whose rules for the lines
@@ -758,6 +760,17 @@
       const wallQ = (i, j, ti, bi, tj, bj, side, gq) => { const si = side > 0 ? 1 : 0, s0 = i * T.ds / 3.5, s1 = j * T.ds / 3.5, a = Pt(i, side * ti[0], ti[1]), b = Pt(i, side * bi[0], bi[1]), c = Pt(j, side * bj[0], bj[1]), d = Pt(j, side * tj[0], tj[1]);
         const q = (k) => 0.92 + 0.12 * rpHash(k >> 2, 47 + si), top = [1.38 * q(i), 1.36 * q(i), 1.32 * q(i)], foot = [1.05 * q(i), 1.04 * q(i), 1.0 * q(i)], topj = [1.38 * q(j), 1.36 * q(j), 1.32 * q(j)], footj = [1.05 * q(j), 1.04 * q(j), 1.0 * q(j)];
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
+      // (L.vergeSoft: a wall that reaches such a corner runs on along the barrier to the corner itself, its foot rising to the bank between the legs; kon: the samples it passes, without a wall or a bank of their own)
+      const kon = zanka ? [new Uint8Array(N), new Uint8Array(N)] : null;
+      if (zanka) for (const side of [-1, 1]) { const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
+        for (const [p, q, x, z, yp, yq] of vogal[si]) for (const [e, dir, y] of [[p, -1, yp], [q, 1, yq]]) {
+          const foot = (i) => bk[si][i] ? bk[si][i].p[1][1] : vp[si][i][2][1]; let s = e; while (Math.abs(s - e) < 6 && s > 0 && s < N - 1 && !(foot(s) < -1.5 && !brezZidu[si][s] && !kn[si][s] && !vZanki[si][s])) s += dir;
+          if (Math.abs(s - e) >= 6 || s <= 0 || s >= N - 1 || kon[si][s]) continue;
+          const at = (i) => { const o = bar[i] + 0.42, c = Pt(i, side * o, -0.08); return [c[0], c[1], c[2], Pt(i, side * (o - 3), -1)]; }, L1 = []; for (let i = s; i !== e - dir; i -= dir) L1.push(at(i)); L1.push([x, y - 0.08, z, L1[L1.length - 1][3]]);
+          const D = [0]; for (let k = 1; k < L1.length; k++) D.push(D[k - 1] + Math.hypot(L1[k][0] - L1[k - 1][0], L1[k][2] - L1[k - 1][2])); const len = D[D.length - 1]; if (len < 0.1 || len > 16) continue;
+          const f0 = T.hy[s] + foot(s), f1 = Math.min(y - 0.1, (yp + yq) / 2 - 0.3), fy = (k) => lerp(f0, f1, D[k] / len), u = (k) => (s * T.ds + D[k]) / 3.5, tC = [1.32, 1.3, 1.26], fC = [1.02, 1.01, 0.97];
+          for (let i = s - dir; i !== e - dir; i -= dir) if (i !== s) kon[si][i] = 1;
+          for (let k = 0; k + 1 < L1.length; k++) { const a = L1[k], d = L1[k + 1], b = [a[0], fy(k), a[2]], c = [d[0], fy(k + 1), d[2]]; gW.quadO(a.slice(0, 3), b, c, d.slice(0, 3), null, a[3], [[u(k), a[1] / 3.5], [u(k), b[1] / 3.5], [u(k + 1), c[1] / 3.5], [u(k + 1), d[1] / 3.5]], [tC, fC, fC, tC]); } } }
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
       const lines = L.lines ?? 2;   // (L.lines: the painted lines: 2 edge and centre (default), 1 edge only, 0 none, a road without markings; the start, finish and checkpoint lines stay)
@@ -780,14 +793,16 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            const zk = zanka && (vZanki[si][i] || vZanki[si][j]), zz = zk && vZanki[si][i] && vZanki[si][j], bz = zanka && (brezZidu[si][i] || brezZidu[si][j]);
-            for (let k = 0; k < 4; k++) { if (zz && k > 1) break; const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && !zk && !bz && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
+            const zk = zanka && (vZanki[si][i] || vZanki[si][j]), zz = zk && vZanki[si][i] && vZanki[si][j], bz = zanka && (brezZidu[si][i] || brezZidu[si][j]), kz = zanka && (kon[si][i] || kon[si][j] || zk && [i - 1, i, j, j + 1].some(k => k > 0 && (kon[si][k] || bk[si][k])));
+            const tz = kz || zanka && !bk[si][i] !== !bk[si][j] && Math.min(qi[2][1], qj[2][1]) < -1;   // (the step between such a wall and the slope beside it: the wall's end closes it)
+            const ob = (q) => tz && q[2][1] < -1 ? q[1] : q[2];   // (above such a wall the grass ends at its coping)
+            for (let k = 0; k < 4; k++) { if ((zz || tz) && k > 1) break; const qb = k === 1 ? ob(qi) : qi[k + 1], qc = k === 1 ? ob(qj) : qj[k + 1], a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qb[0], qb[1]), c = Pt(j, side * qc[0], qc[1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              if (k === 1 && !zk && !bz && !tz && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if ((L.embank || L.vergeSoft) && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep; L.vergeSoft, Trebević: that alone, and the grass right up to a wall's coping)
             const bi = bk[si][i], bj = bk[si][j];
-            if ((bi || bj) && !zk) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
-            if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
+            if ((bi || bj) && !zk && !kz) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
+            if (!kz && ((bi && bi.bank) || (bj && bj.bank))) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
               const bOf = (b, k, ob) => { if (b) return b.bank || [b.p[1], b.p[1]]; const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42, d = o - ob.p[0][0]; return [[ob.bank[0][0] + d, ob.bank[0][1]], [ob.bank[1][0] + d, ob.bank[1][1]]]; };
               // three rows down the bank (its top, a ledge of rock or a clump of scrub a little out from the straight line, its toe), in patches
               // of grey limestone and dark scrub along it (~6-12 m), darker towards the toe
