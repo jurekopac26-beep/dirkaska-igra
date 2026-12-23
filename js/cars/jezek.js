@@ -381,9 +381,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tub(1.24, 1.52, 0.02, 0.27, 0.196, 0.232, 0.02, ALU2, ALU);   // the drive unit's case through its tray
             K.bar([-1.04, 0.2, -0.56], [-1.04, 0.2, 0.56], 0.028, STL, { n: 3 });   // the twist beam across
             for (const sd of [-1, 1]) {
-            K.bar([1.26, 0.33, sd * Z0], [1.26, 0.31, sd * 0.645], 0.022, STL, { n: 3, r2: 0.008 });   // the half shafts, out of the unit to the hubs (just clear of the wheels at full lock)
-            K.bar([1.03, 0.218, sd * 0.34], [1.26, 0.215, sd * 0.632], 0.014, STL, { n: 3 });   // the front lower arms
-            K.bar([1.26, 0.2, sd * 0.632], [1.26, 0.33, sd * 0.632], 0.014, STL, { n: 3 });   // the uprights: the arm and the shaft meet on them
+            K.bar([1.26, 0.33, sd * Z0], [1.26, 0.31, sd * 0.675], 0.022, STL, { n: 3, r2: 0.008 });   // the half shafts, out of the unit to the hubs (the wheels' inner faces, on the steering axis: at full lock inside the rims, clear of the tyres)
+            K.bar([1.03, 0.218, sd * 0.34], [1.26, 0.215, sd * 0.675], 0.014, STL, { n: 3 });   // the front lower arms
+            K.bar([1.26, 0.2, sd * 0.661], [1.26, 0.33, sd * 0.661], 0.014, STL, { n: 3 });   // the uprights: the arm and the shaft meet on them
             K.bar([-0.86, 0.192, sd * 0.52], [-1.28, 0.3, sd * 0.6], 0.022, STL, { n: 3 }); }   // the twist beam's trailing arms, their feet under the pan's end
             if (hi) {
               tub(0.98, 1.06, 0, 0.33, 0.19, 0.232, 0.01, STL);   // the cross-member behind the unit, the lower arms' feet on its ends
