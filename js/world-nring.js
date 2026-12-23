@@ -257,7 +257,18 @@
       ban.quadO(A, B, C, D, W1, [cx + tx, cy + H / 2, cz + tz], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
       box(scen.get(cx, cz), cx + tx * 0.06, cy - 0.02, cz + tz * 0.06, 0.08, H + 0.04, W + 0.04, Math.atan2(tz, tx), [0.3, 0.31, 0.33], null, true);
     };
-    const signPost = (s, side, extra, cellK, W, H, y0) => {   // a board on two posts beside the track, facing the traffic
+    // the walls beside the track (def.javne, kind 3) as drawn: a point the map has nearer than the game's barrier line stands 0.8 m behind that line
+    const zidK = (p) => { const n = nrNear(p[0], p[1]), i = n.i; if (i < 0) return p; const d = (n.lat > 0 ? T.br[i] : T.bl[i]) + 0.8 - Math.abs(n.lat), sg = n.lat > 0 ? 1 : -1;
+      return d > 0 ? [p[0] + T.nx[i] * sg * d, p[1] + T.nz[i] * sg * d] : p; };
+    const zidT = (def.javne || []).filter(e => e[0] === 3).map(e => { const q = e[2], c = [];   // (in the pieces of up to 3 m it is built from, below)
+      for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / 3)); for (let j = k ? 1 : 0; j <= n; j++) c.push(zidK([q[k] + (q[k + 2] - q[k]) * j / n, q[k + 1] + (q[k + 3] - q[k + 1]) * j / n])); }
+      return c; });
+    const zidOd = (s, side) => { const [x0, z0, i] = onSide(s, side, 0), ux = T.nx[i] * side, uz = T.nz[i] * side; let bt = -1;   // how far behind the barrier such a wall crosses the normal at s (-1: none within 8 m)
+      for (const c of zidT) for (let k = 0; k + 1 < c.length; k++) { const a = c[k], b = c[k + 1], vx = b[0] - a[0], vz = b[1] - a[1], dn = ux * vz - uz * vx; if (Math.abs(dn) < 1e-6) continue;
+        const t = ((a[0] - x0) * vz - (a[1] - z0) * vx) / dn, f = ((a[0] - x0) * uz - (a[1] - z0) * ux) / dn; if (f >= 0 && f <= 1 && t > -1 && t < 8 && (bt < 0 || t < bt)) bt = Math.max(0, t); }
+      return bt; };
+    const signPost = (s, side, extra, cellK, W, H, y0) => {   // a board on two posts beside the track, facing the traffic (where a wall would run through it: behind the wall and above it)
+      const zd = zidOd(s, side); if (zd >= 0 && zd > extra - W / 2 - 0.4 && zd < extra + W / 2 + 0.4) { extra = zd + 0.45 + W / 2; y0 = Math.max(y0, 1.8); }
       const [x, z, i] = onSide(s, side, extra), y = nrGround(x, z), g = scen.get(x, z), nx = T.nx[i], nz = T.nz[i];
       for (const o of [-W / 2 + 0.2, W / 2 - 0.2]) box(g, x + nx * o + T.tx[i] * 0.16, y - 0.3, z + nz * o + T.tz[i] * 0.16, 0.1, y0 + H + 0.3, 0.1, T.hd[i], [0.55, 0.56, 0.58]);
       board(x, y + y0, z, T.tx[i], T.tz[i], W, H, cellK); exclPush(x, z, 3);
@@ -346,7 +357,7 @@
       box(g, cx, y - 1.8, cz, 13, 1.3, Wd, hd, [0.6, 0.6, 0.58], [0.56, 0.56, 0.54]);   // (0.5 m under the road: also under the verges' outer slope)
       for (const f of [-1, 1]) box(g, cx + b.tx * 7.3 * f, b.y - 0.6, cz + b.tz * 7.3 * f, 2.6, y - 1.8 - b.y + 0.6, Wd, hd, [0.55, 0.55, 0.53], null, true);
       const rb = new RB(true), e = [0.95, 0.95, 0.92], m = [0.74, 0.74, 0.76]; let pr = -1;
-      for (let l = -95; l <= 95.01; l += 4) {   // (rows across the road, from +t to -t: up-facing as the rows advance along +n)
+      for (let l = -b.r0; l <= b.r1 + 0.01; l += 4) {   // (rows across the road, from +t to -t: up-facing as the rows advance along +n)
         const pts = [3.6, 3.2, -3.2, -3.6].map(a => { const px = b.x + b.nx * l + b.tx * a, pz = b.z + b.nz * l + b.tz * a; return [px, nrGround(px, pz) + 0.1, pz]; });
         const r = rb.row(pts, [e, m, m, e], [3.6, 3.2, -3.2, -3.6].map(a => [(a + 3.6) / 8, l / 8])); if (pr >= 0) rb.link(pr, r, 0, 3); pr = r;
         if (Math.round(l) % 12 === 1) exclPush(b.x + b.nx * l, b.z + b.nz * l, 8);
@@ -481,12 +492,15 @@
       // the public roads: plain asphalt on the terrain (their markings are not in the sources: none drawn); over the cutting of a road that passes under the
       // track (P.br) a public road goes level from rim to rim, on a concrete deck with parapets
       const hCesta = (x, z) => { let h = nrGround(x, z);
-        for (const b of P.br) { const dx = x - b.x, dz = z - b.z, al = dx * b.tx + dz * b.tz, lat = dx * b.nx + dz * b.nz; if (Math.abs(al) >= 20 || Math.abs(lat) >= 95) continue;
+        for (const b of P.br) { const dx = x - b.x, dz = z - b.z, al = dx * b.tx + dz * b.tz, lat = dx * b.nx + dz * b.nz; if (Math.abs(al) >= 20 || lat >= b.r1 || lat <= -b.r0) continue;
           const e = (f) => nrGround(b.x + b.nx * lat + b.tx * f, b.z + b.nz * lat + b.tz * f); h = Math.max(h, lerp(e(-20), e(20), (al + 20) / 40)); }
         return h; };
       const conc = [0.7, 0.7, 0.68];
+      // (a strip that starts at the track, an exit: cut off 0.6 m behind the barrier, where a corner of its outline would reach nearer)
+      const zaOgr = (t) => { let m = null, md = -0.01; for (const p of t) { const n = nrNear(p[0], p[1]); if (n.i < 0) continue; const d = Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]) - 0.6; if (d < md) { md = d; m = [n.i, n.lat]; } }
+        if (!m) return t; const i = m[0], sg = m[1] > 0 ? 1 : -1, e = (sg > 0 ? T.br[i] : T.bl[i]) + 0.6; return cut(t, (p) => ((p[0] - T.px[i]) * T.nx[i] + (p[1] - T.pz[i]) * T.nz[i]) * sg - e); };
       for (const K of ceste) { const V = (p) => [p[0], hCesta(p[0], p[1]) + 0.08, p[1]];
-        for (let k = 0; k + 1 < K.c.length; k++) lay(pk.get(K.c[k][0], K.c[k][1]), [K.A[k], K.A[k + 1], K.B[k + 1], K.B[k]], [0.8, 0.8, 0.83], V);
+        for (let k = 0; k + 1 < K.c.length; k++) { const t = zaOgr([K.A[k], K.A[k + 1], K.B[k + 1], K.B[k]]); if (t.length >= 3) lay(pk.get(K.c[k][0], K.c[k][1]), t, [0.8, 0.8, 0.83], V); }
         for (let k = 0; k + 1 < K.c.length; k++) { const a = K.c[k], b = K.c[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2)), rt = Math.atan2(K.u[k][1], K.u[k][0]);
           for (let q = 0; q < n; q++) { const x = a[0] + (b[0] - a[0]) * (q + 0.5) / n, z = a[1] + (b[1] - a[1]) * (q + 0.5) / n, y = hCesta(x, z); if (y - nrGround(x, z) < 0.45) continue;
             const e = [-1, 1].map(f => { const ex = x - K.u[k][1] * f * (K.w / 2 + 0.38), ez = z + K.u[k][0] * f * (K.w / 2 + 0.38); return [ex, hCesta(ex, ez), ez]; }), g = scen.get(x, z);
@@ -502,8 +516,6 @@
       }
       // a wall beside the track (barrier=wall, Breidscheid): pieces of up to 3 m that step with the ground, always behind the steel barrier (where the map has
       // it nearer than the game's barrier line, it stands 0.8 m behind that line: the line of the crash stays). Its height (1.5 m) and grey render are a default
-      const zidK = (p) => { const n = nrNear(p[0], p[1]), i = n.i; if (i < 0) return p; const d = (n.lat > 0 ? T.br[i] : T.bl[i]) + 0.8 - Math.abs(n.lat), sg = n.lat > 0 ? 1 : -1;
-        return d > 0 ? [p[0] + T.nx[i] * sg * d, p[1] + T.nz[i] * sg * d] : p; };
       for (const c of zidP) for (let k = 0; k + 1 < c.length; k++) {
         const a = c[k], b = c[k + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));
         for (let q = 0; q < n; q++) { const P0 = zidK([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]), P1 = zidK([a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n]);
