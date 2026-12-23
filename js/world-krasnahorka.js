@@ -273,6 +273,14 @@
   const NOVEH = [-797.3, 786.8], BLUE = [-791.2, 826.5];
   const p2At = (t, f) => { const m = (a, b, k) => a + (b - a) * k, a = [m(P2[0][0], P2[1][0], t), m(P2[0][1], P2[1][1], t)], b = [m(P2[3][0], P2[2][0], t), m(P2[3][1], P2[2][1], t)]; return [m(a[0], b[0], f), m(a[1], b[1], f)]; };
   const inP2 = (x, z, e) => { let ok = true; for (let k = 0; k < 4; k++) { const a = P2[k], b = P2[(k + 1) % 4], dx = b[0] - a[0], dz = b[1] - a[1]; if ((dx * (z - a[1]) - dz * (x - a[0])) / Math.hypot(dx, dz) < -e) ok = false; } return ok; };
+  // the builder's cars on P2 (js/world-gore.js, style.pullCar) stand square to its long side, whole on its asphalt (10.5 m across at the narrowest,
+  // OSM; a car at most 4.9 m long): one row by the road, one on the far side. The other car park's as they are
+  const pullCar = (x, z, rot) => { const [ox, oz] = P2O[0], L = Math.hypot(P2O[1][0] - ox, P2O[1][1] - oz), ux = (P2O[1][0] - ox) / L, uz = (P2O[1][1] - oz) / L, u = (x - ox) * ux + (z - oz) * uz, v = (z - oz) * ux - (x - ox) * uz;
+    if (u < -10 || u > L + 10 || Math.abs(v - 5) > 25) return [x, z, rot];
+    const a = Math.max(5, Math.min(L - 5, u)), b = v < 5.25 ? 2.65 : 7.85; return [ox + ux * a - uz * b, oz + uz * a + ux * b, Math.atan2(ux, -uz)]; };
+  // the race day's car by the junction under the castle (js/world-krasnahorka-dan.js puts it there): no shrub through it. The circle holds only
+  // while the trees are planted (extra lets it go again), or the car would look for another place
+  const DANCAR = [-796.8, 877.9, 3.6]; let danExcl = null;
   const SURVEY = [[-115, -30.3], [-386.7, -104], [-880.9, 107.6]];   // (man_made=survey_point)
   const ADIT = [-485, -35.3];   // (man_made=adit, disused; its size is assumed)
   // the viewpoints: the one by the road looks WSW–NE (OSM direction), the one by the castle has no direction
@@ -312,6 +320,7 @@
       MAIN.forEach(([x, z], k) => { const s = MAINS[k], hw = mainHalf(s); excl(x, z, hw + 1.5);
         if (s >= S0 + AH) A.VR.pads.push({ x, z, r: hw + 1.5, b: 7, h: G(s - AH) }); }); }
     for (const [x, z] of SURVEY) excl(x, z, 1.5);
+    danExcl = excl(...DANCAR);
     excl(ADIT[0], ADIT[1], 4); excl(HUT[0], HUT[1], 6);
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
   }
@@ -422,7 +431,7 @@
     // closed from 1 November to 30 April and not ploughed (OSM access:conditional, snowplowing=no)
     road: { line: 'none', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
     // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK).
-    // Dense and tall (the cards, 23. 12. 2026): 2.7 times the trees, their height after the canopy heights in the data (medians 6–16 m, the tall ones 18–21 m)
+    // Dense and tall (the cards, 23. 12. 2026): 2.7 times the trees, their height after the canopy heights in the data (Meta and World Resources Institute, Canopy Height Map v2, CC BY 4.0: medians 6–16 m, the tall ones 18–21 m)
     trees: { kinds: ['broad'], forest: 0.935, h: [8, 19], young: 0.12, nearK: 0.45 },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
@@ -431,8 +440,8 @@
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by P2: castle(), okolica() and poti() draw them)
-    keepOut,
+    keepOut, pullCar,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (danExcl) danExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

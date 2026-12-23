@@ -47,8 +47,9 @@ Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti
 
 **Po karticah uporabnika 23. 12. 2026** (partyslo; odgovori na #1627: asfalt 3, gozd 1, križišče 2; odcep pri 512 m in vrzel v ograji ostaneta). Samo videz; os, širina ceste, trki in vožnja so nespremenjeni:
 - **asfalt** ostane, kot je;
-- **gozd gost in visok**: 9730 → 25 924 dreves (2,66-krat), višine 8–19 m (prej 6–13 m), po višinah krošenj iz popisa (srednje 6–16 m, zgornje 18–21 m). Gostota in višine so za vso progo enake (`trees` v slogu); po odsekih jih skupni graditelj ne zna;
+- **gozd gost in visok**: 9730 → 25 924 dreves (2,66-krat), višine 8–19 m (prej 6–13 m), po višinah krošenj iz popisa (srednje 6–16 m, zgornje 18–21 m; vir: Meta in World Resources Institute, Canopy Height Map v2, CC BY 4.0, datum zajema nepreverjen). Gostota in višine so za vso progo enake (`trees` v slogu); po odsekih jih skupni graditelj ne zna;
 - **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji 1 m za robom njenega asfalta (po pregledu 23. 12. prestavljen: prej je stal ob dirkalni cesti, 1,5 m znotraj pasu glavne). **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
+- **po pregledu 23. 12.**: skozi parkirani poltovornjak pri ~2505 m ne raste več grm; vozila na P2 (~2760 m) stojijo pravokotno na daljšo stranico, cela na asfaltu, pešpot za njim je prosta (`pullCar` v slogu; druge proge ga nimajo).
 
 Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Referenca proge v `tests/golden/perf.json` (313 tisoč) je starejša od gozda iz 22. 12., zato je ta test rdeč že pred to spremembo; osveži jo Združevanje.
 
