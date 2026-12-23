@@ -194,3 +194,7 @@ Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vo�
 - Potreben golden (samo `golden.yml`): drevored je na posnetkih okoli 5230–5400 m.
 
 **Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
+
+## Živali po #2102 (23. 12., K71)
+
+- **Živali: 50 (`Render.world.lifeStats`, VISOKA; `main` 52, zbirka pred popravkom 7).** Vzrok padca: #2102 (`vrBlend`) ima pravi teren že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest. Meja naklona, teren in drugi predmeti niso spremenjeni. Proga ima v `zivali` več poskusov (`gost: 5`) in manjši delež predmetov (`stvari: 0,1`; `tok: 1` je imela že prej): živali stojijo na drugih, položnejših mestih. Čebelnjakov 7 (`main` 4, prej 2). Oglišča živali in predmetov: 31 884 (`main` 32 526). Število je odvisno od semena: ob spremembi terena ali rastja ob cesti ga je treba izmeriti znova. Golden ni osvežen (samo `golden.yml`).
