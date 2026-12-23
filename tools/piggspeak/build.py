@@ -87,7 +87,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Piggs Peak, Eswatini', desc: %(desc_en)s, escTo: 'To Piggs Peak' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
-    roadSurface: 'makadam', runoff: 0.5, inner: 2.6, side: 2.8, gradeForce: true, elevSmooth: 8,
+    roadSurface: 'makadam', runoff: 0.5, inner: 2.6, side: 3.2, gradeForce: true, elevSmooth: 8,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: %(widths)s,
     bridges: %(bridges)s,   // (the bridge over the Nkhomazana: metres after the start line; World draws its deck and parapets)

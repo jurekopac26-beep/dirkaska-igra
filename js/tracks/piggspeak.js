@@ -23,7 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Piggs Peak, Eswatini', desc: "The gravel MR20 in the north-west of Eswatini between Bulembu and Piggs Peak: 6 km of red gravel from 1,226 m down through the pine and eucalyptus plantations, past a brickyard and a hamlet to the bridge over the Nkhomazana stream at 1,004 m, then up grades of 12 % through the bends and a near-hairpin to 1,260 m toward Piggs Peak. They keep left. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To Piggs Peak' },
     realKm: 6.00, alt: [1226, 1256],
     start: [142.4, -36.8], finish: [3818.9, -852.4], cps: [[1143.3, -549.0], [2131.6, -322.2], [2732.1, -610.0], [3378.7, -1511.2]],
-    roadSurface: 'makadam', runoff: 0.5, inner: 2.6, side: 2.8, gradeForce: true, elevSmooth: 8,
+    roadSurface: 'makadam', runoff: 0.5, inner: 2.6, side: 3.2, gradeForce: true, elevSmooth: 8,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: [[-150.0, 4.5], [2379.6, 4.5], [2400.6, 4.0], [2427.1, 4.0], [2448.1, 4.5], [6440.0, 4.5]],
     bridges: [[2404.6, 2423.1]],   // (the bridge over the Nkhomazana: metres after the start line; World draws its deck and parapets)
