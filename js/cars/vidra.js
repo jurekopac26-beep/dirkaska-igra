@@ -137,7 +137,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the rear bumper: the diffuser with its turquoise fins
         K.part('bumperR', () => {
           // (the garage's kit in place of the splitter and the diffuser: mounts.aero; the fins stay with the kits that keep the diffuser's box)
-          K.deli('aero', () => { K.box(2.36, 0.17, 0, 0.26, 0.025, 1.8, 0, DK, null, false, { part: 'bumperF' }); K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); },
+          K.deli('aero', () => { K.box(2.36, 0.24, 0, 0.26, 0.04, 1.8, 0, DK, null, false, { part: 'bumperF' }); K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); },
             (n) => { if ([0, 1, 2, 3, 5, 6, 10, 13].includes(n)) for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.42, 0.16, z, 0.16, 0.13, 0.02, 0, TEAL); });
         }, { hinge: [[-2.3, 0.3, -0.8], [-2.3, 0.3, 0.8]] });
         K.part('hood', () => K.deli('hauba', () => {}));
