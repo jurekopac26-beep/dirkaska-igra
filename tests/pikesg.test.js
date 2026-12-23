@@ -38,5 +38,11 @@ check('road: the same length, start and finish line as the asphalt road', Math.a
   check('surface: no kerbs on the gravel road', curbs(TG) === 0, `${curbs(TG)} kerb samples`);
 }
 
+// 4. the commentator: every named place has the gravel road's own lines (a line under a name that is not on the road is never said)
+{
+  const same = (G.names || []).filter((p, k) => !p.say || JSON.stringify(p.say) === JSON.stringify(((A.names || [])[k] || {}).say)).map(p => p.n);
+  check('commentator: every named place has lines of its own for the gravel road', (G.names || []).length > 0 && !same.length, same.join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
