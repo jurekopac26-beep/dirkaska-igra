@@ -549,3 +549,7 @@ Prevoz cele proge (posnetek na 100 m) in primerjava z OSM. Slike: `docs/slike/ri
 Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. `canaries-zid-zavetisce` **C** (23. 12.): majhno zavetišče levo pri ~2.570 m odstranjeno, kamniti zid levo pri 4.200 m ostane.
 ## Izoard: odločitve 23. 12. 2026
 Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo; kraka 17 m narazen namesto pravih 10,6 m, ker je cesta v igri široka 10 m; nove medalje in rekordi): veja `dodelava/izoard-serpentina-2312`. Vse štiri odločitve so izvedene.
+### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26) — **odločeno 23. 12.: B**
+Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike/popis-2312/savusavu-obala-A-B.webp` (podrobnosti: `docs/proge/savusavu.md`, »Druga faza 23. 12. 2026«).
+1. **A**: ostane, kot je; morje je na večini mest 20–85 m bliže cesti kot v OpenStreetMap.
+2. **B**: po OpenStreetMap; spremeni se teren (`dem`) levo od ceste, potreben je golden.
