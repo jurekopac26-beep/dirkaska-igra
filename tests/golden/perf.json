@@ -231,11 +231,11 @@
   "jsMs": 1.27
  },
  "seoul": {
-  "calls": 139,
-  "maxCalls": 152,
-  "kverts": 668,
-  "maxKverts": 765,
-  "jsMs": 1.4
+  "calls": 138,
+  "maxCalls": 150,
+  "kverts": 649,
+  "maxKverts": 742,
+  "jsMs": 0.79
  },
  "tuzla": {
   "calls": 205,
