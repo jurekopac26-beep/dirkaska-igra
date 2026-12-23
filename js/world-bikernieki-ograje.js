@@ -203,12 +203,14 @@
     }
 
     // the walls (no stub shorter than H.stub m between the places where nothing may stand)
+    // near: the retaining wall at 2512-2524 m (right) and the tyre wall at 2414-2444 m (left) run over the game's barrier, which stands farther
+    // out than the real one: of them the parts from 0.5 m behind it, however short (nothing stands where the cars can drive)
     for (const W of WALLS) {
-      const c = W[0], step = c === 1 ? 0.66 : c === 2 ? H.blockGap : 2.5, len = []; let any = false, run = null, i = 0;
-      pieces(W, step, (ax, az, bx, bz, acc, L) => { if (!free((ax + bx) / 2, (az + bz) / 2, 1.5)) run = null; else (run = run || [0])[0] += L; len.push(run); });
+      const near = W === WALLS[0] || W === WALLS[4], gap = near ? 0.5 : 1.5, stub = near ? 1 : H.stub, c = W[0], step = c === 1 ? 0.66 : c === 2 ? H.blockGap : near ? 0.5 : 2.5, len = []; let any = false, run = null, i = 0;
+      pieces(W, step, (ax, az, bx, bz, acc, L) => { if (!free((ax + bx) / 2, (az + bz) / 2, gap)) run = null; else (run = run || [0])[0] += L; len.push(run); });
       pieces(W, step, (ax, az, bx, bz, acc, L) => {
         const x = (ax + bx) / 2, z = (az + bz) / 2, y = Math.min(nrGround(ax, az), nrGround(bx, bz)), rot = Math.atan2(bz - az, bx - ax);
-        const R = len[i++]; if (!R || R[0] < H.stub) return;
+        const R = len[i++]; if (!R || R[0] < stub) return;
         const g = scen.get(x, z); any = true;
         if (c === 0) box(g, x, y - 0.3, z, L + 0.02, H.wall + 0.3, 0.3, rot, CONC, CONCT);
         else if (c === 1) { const k = 0.9 + 0.25 * hash(x, z); cyl(g, x, y - 0.05, z, 0.32, H.tyre * (0.92 + 0.1 * hash(z, x)) + 0.05, 8, RUB.map(v => v * k), RUB.map(v => v * k * 0.8)); }
@@ -239,13 +241,21 @@
     each(HYDR, (g, x, y, z) => { cyl(g, x, y - 0.1, z, 0.11, 0.95, 8, RED, RED); box(g, x, y + 0.6, z, 0.42, 0.12, 0.12, 0, RED, RED); });
     each(CABS, (g, x, y, z) => { box(g, x, y - 0.1, z, 1, 1.3, 0.45, 0, CAB, CONCT); });
     const quad = (P) => { const L = Math.hypot(P[2] - P[0], P[3] - P[1]), D = Math.hypot(P[4] - P[2], P[5] - P[3]); return [(P[0] + P[4]) / 2, (P[1] + P[5]) / 2, L, D, Math.atan2(P[3] - P[1], P[2] - P[0])]; };
-    for (const P of BOX) { const [x, z, L, D, rot] = quad(P); if (!free(x, z, 3)) continue; box(scen.get(x, z), x, nrGround(x, z) - 0.05, z, L, H.box, D, rot, BOXC, BOXC.map(v => v * 0.85)); st.things++; }
+    // the container: its near side is 0.1 m behind the game's barrier, so it stands a little farther out (0.5 m, clear of the rail); level, down
+    // to the lowest of its corners
+    for (const P of BOX) {
+      const [x0, z0, L, D, rot] = quad(P), n = nrNear(x0, z0), i = n.i, sd = n.lat < 0 ? -1 : 1; if (!free(x0, z0, 0.5)) continue;
+      let push = 0; for (const k of [0, 2, 4, 6]) { const m = nrNear(P[k], P[k + 1]); if (m.i >= 0) push = Math.max(push, 0.5 - m.dd); }
+      const x = x0 + (i < 0 ? 0 : T.nx[i] * sd * push), z = z0 + (i < 0 ? 0 : T.nz[i] * sd * push); let y = nrGround(x, z); const top = y + H.box;
+      for (const k of [0, 2, 4, 6]) y = Math.min(y, nrGround(P[k] + x - x0, P[k + 1] + z - z0));
+      box(scen.get(x, z), x, y - 0.05, z, L, top - y + 0.05, D, rot, BOXC, BOXC.map(v => v * 0.85)); st.things++;
+    }
     // a flat roof on four posts, in its OSM outline; where that reaches over the game's barrier (it stands farther out than the real one), the
     // roof hangs over it and the posts stand 0.5 m behind it
     for (const P of ROOFS) {
       const [x, z, L, D, rot] = quad(P), y = nrGround(x, z); if (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 0.5) continue;
       const g = scen.get(x, z); box(g, x, y + H.roof, z, L, 0.2, D, rot, ROOFC, ROOFC.map(v => v * 0.85));
-      for (const k of [0, 2, 4, 6]) { let px, pz, t = 0.05; do { px = P[k] + (x - P[k]) * t; pz = P[k + 1] + (z - P[k + 1]) * t; t += 0.05; } while (t < 1 && nrNear(px, pz).i >= 0 && nrNear(px, pz).dd < 0.5); cyl(g, px, nrGround(px, pz) - 0.1, pz, 0.07, H.roof + 0.2, 6, STEEL, STEEL); }
+      for (const k of [0, 2, 4, 6]) { let px, pz, t = 0.05; do { px = P[k] + (x - P[k]) * t; pz = P[k + 1] + (z - P[k + 1]) * t; t += 0.05; } while (t < 1 && nrNear(px, pz).i >= 0 && nrNear(px, pz).dd < 0.5); const yg = nrGround(px, pz) - 0.1; cyl(g, px, yg, pz, 0.07, y + H.roof + 0.1 - yg, 6, STEEL, STEEL); }   // (each from its own ground into the slab)
       st.things++;
     }
 

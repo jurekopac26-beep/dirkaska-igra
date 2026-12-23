@@ -128,6 +128,21 @@
     }
   }
 
+  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m): only its part
+  // behind the barrier, in its true place, cut 0.5 m from it. beyond: metres past that line
+  const beyond = (p) => { const n = API.nrNear(p[0], p[1]), T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat < 0 ? T.bl : T.br)[n.i] - 0.5; };
+  const HUT = 6;   // (its place in def.sk.bld)
+  function hutCut(g, P, y, h, wc, rc) {
+    const Q = []; P.forEach((a, k) => {
+      const b = P[(k + 1) % P.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
+      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi; Q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    });
+    if (Q.length < 3) return;
+    let mx = 0, mz = 0; for (const [a, b] of Q) { mx += a / Q.length; mz += b / Q.length; }
+    const inn = [mx, y + h / 2, mz];
+    Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
+  }
+
   // LK.extra: the lakes, the reeds, the buildings by the circuit (OSM outlines as boxes: white or grey render, yellow brick, grey cladding
   // on the big halls; flat roofs, dark or grey); before the crowds and the trees, which keep clear of them
   function bkExtra(o) {
@@ -139,7 +154,10 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
       if ((API.rbLook.bikernieki.outlined || []).includes(k / 6)) continue;   // (drawn in its true outline: js/world-bikernieki-stavbe.js)
-      if (!(API.rbLook.bikernieki.openRoofs || []).includes(k / 6)) box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
+      if (!(API.rbLook.bikernieki.openRoofs || []).includes(k / 6)) {
+        const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]), g = scen.get(x, z);
+        if (k / 6 === HUT) hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      }   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     return st;
