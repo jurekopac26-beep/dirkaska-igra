@@ -183,5 +183,26 @@
       } },
   });
   World.keep('NR', 'bikernieki');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.bikernieki = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // the covered stands' roofs: their sheets' ribs (js/world-ljudje.js standRoofs, the kit's picture: a rib every half metre, 5-10 cm wide)
+  // are finer than a pixel from ~20 m on and shimmered as the car moved, over the whole of these big roofs; the ribs fade into the sheet's
+  // mean tone as a pixel grows to their width (u: 4 m to 1). Only this build's own material, only its roof band
+  function calmRoofs(root) {
+    const K = Tex.STAND_KIT, v1 = (1 - K.roof[0] / K.H).toFixed(5), v0 = (1 - K.roof[1] / K.H).toFixed(5), done = new Set();
+    root.traverse(m => {
+      const M = m.name === 'standSteps' && m.material; if (!M || done.has(M)) return; done.add(M);
+      const base = M.onBeforeCompile, key = M.customProgramCacheKey; M.extensions = { derivatives: true };
+      M.onBeforeCompile = function (sh, r) {
+        base.call(this, sh, r);
+        sh.fragmentShader = sh.fragmentShader.replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv );
+          { float px = length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ); if ( vUv.y > ${v0} && vUv.y < ${v1} ) stK.r = mix( stK.r, 0.914, smoothstep( 0.002, 0.012, px ) ); }`);
+      };
+      M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
+    });
+  }
+  World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    const out = World.ext.rbring(scene, tex, opts), people = World.people;
+    // (the stands' meshes come only at the end of this same build, World.people: once after it, for this world, then it is as it was)
+    if (people && out && out.root) World.people = function (o) { World.people = people; const r = people.call(this, o); if (o === out) calmRoofs(out.root); return r; };
+    return out;
+  };
 })();

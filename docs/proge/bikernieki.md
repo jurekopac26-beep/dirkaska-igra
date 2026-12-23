@@ -77,3 +77,8 @@ Ograja igre stoji ponekod dlje od ceste kot v resnici, zato del objektov iz OSM 
 ![Pred in potem: zabojnik ob ograji, levo zgoraj (izrez, kamera pri 1505 m)](../slike/bikernieki/zabojnik-1505m-pred-po.webp)
 
 ![Pred in potem: kraka podpornega zidu ob ograji (izrez, kamera pri 2490 m)](../slike/bikernieki/zid-2490m-pred-po.webp)
+
+## Strehe tribun in zobci trave (23. 12. 2026)
+
+- **Popravljeno: migotanje reber na strehah tribun** (`js/world-bikernieki.js`, `calmRoofs`). Rebra v sliki pločevine (vsakih 0,5 m, široka 5–10 cm) so bila od daleč ožja od pike in so med vožnjo drobno migotala. Zdaj z razdaljo preidejo v srednji ton pločevine; od blizu ostanejo. Povprečno nihanje svetlosti pike med tremi zaporednimi slikami (0–255, kamera za avtom, korak 0,5 m): 3400 m 5,25 → 0,43, 3470 m 2,34 → 0,27, 3498 m 1,82 → 0,24.
+- **Najdeno, ni spremenjeno: zeleni zobci ob ograji (~3000 m levo).** Asfalt parkirišča je iz celic 4 × 4 m; `js/world-bikernieki-obcestje.js:334` izpusti vsako celico, ki ima sredino manj kot 1,5 m za ograjo, zato je rob ob poševni ograji stopničast in vmes se vidi trava. Drugi razlog je, da leži asfalt 8 cm nad tlemi (vrstica 326), travni rob skupnega graditelja (`js/world-rbring.js`, `rbVerge`) pa skoraj enako visoko, zato se ploskvi ponekod sekata. Isto je na `main`.
