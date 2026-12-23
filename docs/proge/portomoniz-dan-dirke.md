@@ -30,7 +30,7 @@ Naloga: UKAZ 15.55 (#1627). Raziskava in možnosti A, B in C so nastale v PR #12
 
 Novih gledalcev ni; ljudje (redarji, policist, gasilec; v C še snemalec na odru) so v instanciranem občinstvu kot osebje. Druga možnost za primerjavo: `?dd=A|B`, izklop `?dd=0`.
 
-Postavljeno v možnosti C: 142 kupov gum, 63 bal, 303 m traku, 12 ograj, 10 pregrad, 11 stožcev, šotor, 2 WC, oder in 8 vozil (policija, reševalno, gasilski terenec in tovornjak, 3 kombiji; policijski avto je samo za ciljem, nad startom zanj ni prostora). Kjer ob ograji stoji greda, znak ali gledalec, ni ne gum ne bal; stožci stojijo samo tam, kjer je za robom trka prostor.
+Postavljeno v možnosti C: 142 kupov gum, 63 bal, 303 m traku, 12 ograj, 10 pregrad, 11 stožcev, šotor, 2 WC, oder in 7 vozil (policija, reševalno, gasilski terenec in tovornjak, 3 kombiji; policijski avto je samo za ciljem, nad startom zanj ni prostora). Kjer ob ograji stoji greda, znak ali gledalec, ni ne gum ne bal; stožci stojijo samo tam, kjer je za robom trka prostor.
 
 **Zapori ceste stojita na bankinah, ne čez asfalt.** V #1254 sta bili čez cesto 55 m pred startom in 110 m za ciljem. Tja pa avti pridejo: štartna vrsta sega do 118 m pred start, po cilju avti ustavijo do ~174 m za črto. Zato so pregrade in stožci zdaj za robom trka.
 
