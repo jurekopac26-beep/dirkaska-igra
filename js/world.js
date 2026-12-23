@@ -4369,6 +4369,15 @@ const World = (function () {
       }
       if (kind <= 1) {   // a service road or a footway: a ribbon over the ground
         const hw = kind === 0 ? 2.0 : 1.0, col = ROADC[kind];
+        if (o.yardH) {   // laid on the drawn ground in pieces of about 1 m (a world that gives its height there: Spa)
+          const f = [], nc = hw * 2;
+          for (let m = 0; m + 1 < q.length; m++) { const n = Math.max(1, Math.round(Math.hypot(q[m + 1][0] - q[m][0], q[m + 1][1] - q[m][1]))); for (let k = m ? 1 : 0; k <= n; k++) f.push([q[m][0] + (q[m + 1][0] - q[m][0]) * k / n, q[m][1] + (q[m + 1][1] - q[m][1]) * k / n]); }
+          const rows = f.map((p, m) => { const a = f[Math.max(0, m - 1)], b = f[Math.min(f.length - 1, m + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l, oz = (b[0] - a[0]) / l, r = [];
+            for (let k = 0; k <= nc; k++) { const x = p[0] + ox * (k - hw), z = p[1] + oz * (k - hw); r.push([x, o.yardH(x, z) + 0.1, z]); } return r; });
+          for (let m = 0; m + 1 < rows.length; m++) for (let k = 0; k < nc; k++) { const a0 = rows[m][k], a1 = rows[m][k + 1], b0 = rows[m + 1][k], b1 = rows[m + 1][k + 1];
+            ya.get(a0[0], a0[2]).quadUp(a0, a1, b1, b0, [col, col, col, col], [uv8(a0), uv8(a1), uv8(b1), uv8(b0)]); }
+          continue;
+        }
         const rows = q.map((p, m) => { const a = q[Math.max(0, m - 1)], b = q[Math.min(q.length - 1, m + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l * hw, oz = (b[0] - a[0]) / l * hw;
           return [[p[0] - ox, p[1] - oz], [p[0] + ox, p[1] + oz]].map(([x, z]) => [x, gH(x, z) + 0.1, z]); });
         for (let m = 0; m + 1 < rows.length; m++) { const [a0, a1] = rows[m], [b0, b1] = rows[m + 1];

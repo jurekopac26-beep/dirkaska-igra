@@ -379,21 +379,27 @@
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.8 });   // spectators (instanced)
     if (SC) for (const k of SC.krogi) CR.avoid(k[0], k[1], k[2]);   // (nobody stands on an access road)
-    const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, x, y, z, rot, col); };   // (the car: parkedCar in js/world.js)
+    const lay = (g, n0, x, z) => {   // what was drawn level into g from its n0-th number on, laid along the slope at (x, z): no corner in the air
+      const r = 1.6, y = nrGround(x, z), gx = (nrGround(x + r, z) - nrGround(x - r, z)) / (2 * r), gz = (nrGround(x, z + r) - nrGround(x, z - r)) / (2 * r), P = g.P;
+      let d = 0; for (const [a, b] of [[r, r], [r, -r], [-r, r], [-r, -r]]) d = Math.min(d, nrGround(x + a, z + b) - y - gx * a - gz * b);   // (a hollow under a corner: a little lower)
+      for (let k = n0; k < P.length; k += 3) P[k + 1] += gx * (P[k] - x) + gz * (P[k + 2] - z) + Math.max(d, -0.15);
+    };
+    const carPk = (x, z, rot, col) => { const g = scen.get(x, z), n0 = g.P.length;
+      parkedCar(g, x, nrGround(x, z), z, rot, col); lay(g, n0, x, z); };   // (the car: parkedCar in js/world.js)
     const DR = rng(9331);   // (the camp props' own random stream)
     const BE = [[0.08, 0.08, 0.09], [0.97, 0.82, 0.06], [0.84, 0.12, 0.14]];   // the Belgian flag (upright stripes)
     const flagPole = (g, x, y, z, rot, cols) => { const c = Math.cos(rot), s = Math.sin(rot); cyl(g, x, y - 0.2, z, 0.05, 6.4, 5, [0.86, 0.86, 0.88]);
       API.flags.add(x + c * 0.05, y + 6.15, z + s * 0.05, rot, { up: cols }, 1.5, 0.95); };   // (the cloth waves: js/world-zastave.js)
     const tent = (x, z, rot, col) => {   // the fans' camp, by hash: a dome tent, a ridge tent, a gazebo or a camper van; now and then a Belgian flag beside it
-      const g = scen.get(x, z), y = nrGround(x, z), h = crH(x, z, 31), c = Math.cos(rot), s = Math.sin(rot), dk = [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], dark = [0.16, 0.2, 0.26];
+      const g = scen.get(x, z), y = nrGround(x, z), h = crH(x, z, 31), c = Math.cos(rot), s = Math.sin(rot), dk = [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], dark = [0.16, 0.2, 0.26], n0 = g.P.length;
       if (h < 0.34) nrLump(g, x, y + 0.05, z, 1.5, 0.78, col, DR, 0.05);
       else if (h < 0.56) gable(g, x, y, z, 3.4, 2.4, 1.35, rot, col, dk);
-      else if (h < 0.78) { for (const [a, b] of [[1.45, 1.45], [1.45, -1.45], [-1.45, 1.45], [-1.45, -1.45]]) cyl(g, x + c * a - s * b, y - 0.1, z + s * a + c * b, 0.04, 2.25, 4, [0.86, 0.86, 0.88]);
+      else if (h < 0.78) { for (const [a, b] of [[1.45, 1.45], [1.45, -1.45], [-1.45, 1.45], [-1.45, -1.45]]) { const lx = x + c * a - s * b, lz = z + s * a + c * b, ly = Math.min(y, nrGround(lx, lz)) - 0.1; cyl(g, lx, ly, lz, 0.04, y + 2.15 - ly, 4, [0.86, 0.86, 0.88]); }   // (its legs down to the ground)
         cone(g, x, y + 2.1, z, 2.2, 0.8, 4, col, [0.97, 0.97, 0.95], rot + Math.PI / 4); }
       else { box(g, x, y + 0.3, z, 5.4, 2.1, 2.2, rot, [0.93, 0.92, 0.88], [0.84, 0.84, 0.82], true); box(g, x, y + 1.05, z, 5.44, 0.22, 2.24, rot, col, null, true);
         for (const [a, Lw] of [[1.2, 1.3], [-1.4, 0.9]]) box(g, x + c * a, y + 1.55, z + s * a, Lw, 0.5, 2.26, rot, dark, null, true);
         for (const a of [-1.0, 0.6]) box(g, x + c * a, y, z + s * a, 0.6, 0.6, 2.3, rot, [0.08, 0.08, 0.09], null, true); }
+      if (h < 0.56 || h >= 0.78) lay(g, n0, x, z);
       if (crH(x, z, 32) < 0.3) { const fx = x + c * 2.6 - s * 1.6, fz = z + s * 2.6 + c * 1.6; flagPole(g, fx, nrGround(fx, fz), fz, rot + 1.2, BE); }
     };
     const nm = T.names.map(q => q.n), atlas = spaAtlas(nm), BAN = 20 + nm.length;
@@ -445,18 +451,24 @@
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
     // (the ground round the houses: the map's car parks and unpaved ways and, where the map has nothing at a house, a modest yard, driveway and
     // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
-    const groundUp = (x, z) => {   // the ground, raised by a fold's height where one of the terrain's 8 m triangles' ridges runs by: the car parks' flat pieces lie over it, no grass through them
-      const g = nrGround(x, z); let up = 0;
-      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) * 1.5, cz = Math.sin(a) * 1.5, e = nrGround(x + cx, z + cz); for (const f of [0.25, 0.5, 0.75]) up = Math.max(up, nrGround(x + cx * f, z + cz * f) - lerp(g, e, f)); }
-      return g + Math.min(up, 0.6);
-    };
-    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: groundUp, yard: def.yard }) : null;
+    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard, fold: true }) : null;
     for (const [bx, bz, Lb, Wb, ang, H, k] of def.bld || []) {
       bi++;
       if (k === 3 && pitZone(bx, bz)) continue;   // (the pit building on the pit straight is the pit lane's garages, below)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, dnH = 1e9, riH = -1;   // (dnH, riH: how far beyond the road's barrier the house stands, the nearest sample)
       for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
+      if (def.bldDeli && def.bldDeli[bi]) {   // (a house in its own parts, each as the map's outline and the LiDAR's roofs have it: none of the world's draws, so that all else stays where it was)
+        for (const [x, z, l, w, h, kind] of def.bldDeli[bi]) {
+          const cs = [[l / 2, w / 2], [l / 2, -w / 2], [-l / 2, w / 2], [-l / 2, -w / 2], [0, 0]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]);
+          let y = 1e9, dn = 1e9, ri = -1; for (const [cx, cz] of cs) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < dn) { dn = n.dd; ri = n.i; } y = Math.min(y, nrGround(cx, cz)); }
+          if (dn < 1.5) continue;
+          const wall = [0.92, 0.91, 0.87]; CR.block(x, z, l, w, ang); exclPush(x, z, Math.max(l, w) / 2 + 3);
+          if (kind === 2 || !HS) { const gg = scen.get(x, z); box(gg, x, y - 0.4, z, l, h + 0.4, w, ang, wall, null, true); box(gg, x, y + h, z, l + 0.2, 0.2, w + 0.2, ang, [0.5, 0.51, 0.54]); }   // the low annexe under its flat roof
+          else HS.put(Object.assign({ x, z, L: l, W: w, ang, y0: y, hh: h, type: 'house', u: [0.4, 0.5, 0.5], wall, fin: 0, dn, ri, id: bi }, kind === 1 ? { shape: 3, att: [0, 0, 1, 0], noYard: true } : { shape: 1, pitch: 0.61, att: [0, 0, 0, 1] }));
+        }
+        nBld++; continue;
+      }
       if (clash) continue;
       const g = scen.get(bx, bz); nBld++; CR.block(bx, bz, Lb, Wb, ang);   // (nobody stands inside it)
       if (k === 2) {   // grandstand: tiers climbing away from the track, a crowd on every tier's seats, a roof on steel pillars over the back half
@@ -866,7 +878,7 @@
       const PH = World.rastje && World.rastje.aktivna(def) ? World.rastje.prehod : null;   // (js/world-rastje.js)
       const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5, bandC = (b) => (b % 2 ? vA : vB), PD = def.pit, pitSd = PD ? Math.sign(PD[0]) : 0;
       const own = (x, z, i) => { const n = nrNear(x, z), d = Math.abs(n.i - i); return n.i >= 0 && Math.min(d, N - d) < 30; };
-      const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || naCesti(x, z, 0.5) || inBrook(x, z, 4) || !own(x, z, i)) return null;
+      const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || (OK && OK.on(x, z, 0)) || naCesti(x, z, 0.5) || inBrook(x, z, 4) || !own(x, z, i)) return null;
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * (1 - nrLCf(x, z, 3)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])), c = nrGCol(x, z);
         return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
       for (let c0 = 0; c0 < N; c0 += CH) {
@@ -922,33 +934,30 @@
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;
     out.okolica = OK;   // (js/world-potke.js: where the footpaths are drawn)
     // the ground given to what js/world.js and js/world-ljudje.js lay on it after this builder, along the service roads and footways (def.yard) and round
-    // the grandstands: the verge as drawn where it lies over the terrain, raised by a fold's height, and before a stand by what the ground bulges over the
-    // straight line from its front towards the barrier (its paving there is one flat piece across): no grass through them. The terrain itself, the
-    // camera's floor and the ground everywhere else stay as they are
+    // the grandstands: the ground as drawn, the verge where it lies over the terrain. Their paving is laid on it in pieces of 1 m (yardH: yardWorld in
+    // js/world.js, slab in js/world-ljudje.js): no grass through it and no edge over the ground. The terrain itself, the camera's floor and the ground
+    // everywhere else stay as they are
     { const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
-      const mark = (x, z, r, st) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b), e = near.get(k); if (!e) near.set(k, { i: T.nearestIdx(a, b), st }); else if (st) e.st = st; } };
+      const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, T.nearestIdx(a, b)); } };
       const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
         const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
         const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
         const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
         return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
-      const raised = (x, z, i) => { const g = cover(x, z, i); let up = 0;
-        for (const r of [1.5, 4, 6.5]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) * r, cz = Math.sin(a) * r, e = cover(x + cx, z + cz, i); for (const f of [0.25, 0.5, 0.75]) up = Math.max(up, cover(x + cx * f, z + cz * f, i) - lerp(g, e, f)); }
-        return g + Math.min(up, 0.5); };
+      const top = (x, z, i0) => { const g = cover(x, z, i0), i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
+        return o > -0.7 && o < 0.9 ? Math.max(g, T.hy[i] - 0.13) : g; };   // (and the verge's flat part at the barrier)
+      // (raised only by what it bulges over 1 m)
+      const hug = (x, z, i) => { const g = top(x, z, i); let up = 0;
+        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) / 2, cz = Math.sin(a) / 2; up = Math.max(up, g - (top(x + cx, z + cz, i) + top(x - cx, z - cz, i)) / 2); }
+        return g + Math.min(up, 0.2); };
+      out.yardH = (x, z) => hug(x, z, T.nearestIdx(x, z));
       for (const row of def.yard || []) if (row[0] < 2) for (let k = 1; k + 3 < row.length; k += 2) { const ax = row[k], az = row[k + 1], ex = row[k + 2] - ax, ez = row[k + 3] - az, n = Math.max(1, Math.ceil(Math.hypot(ex, ez) / 2)); for (let m = 0; m <= n; m++) mark(ax + ex * m / n, az + ez * m / n, 3); }
       for (const [bx, bz, Lb, Wb, ang, , k] of def.bld || []) { if (k !== 2) continue;
-        const ca = Math.cos(ang), sa = Math.sin(ang), i = T.nearestIdx(bx, bz), fa = ((T.px[i] - bx) * -sa + (T.pz[i] - bz) * ca) > 0 ? 1 : -1, P2 = (a, b) => [bx + ca * a - sa * b * fa, bz + sa * a + ca * b * fa];   // (b: towards the road)
-        const nA = Math.ceil(Lb) + 13, B = new Float32Array(nA), st = { bx, bz, ca, sa, fa, Lb, Wb, B };
-        for (let m = 0; m < nA; m++) { const a = m - 6 - Lb / 2, g = []; for (let t = 0; t <= 14; t += 0.5) { const [x, z] = P2(a, Wb / 2 + t), j = T.nearestIdx(x, z), l = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j]; if (Math.abs(l) < (l > 0 ? T.br[j] : T.bl[j]) + 1) break; g.push(cover(x, z, j)); mark(x, z, 1, st); }
-          for (let q = 1; q + 1 < g.length; q++) B[m] = Math.max(B[m], Math.min(0.6, g[q] - lerp(g[0], g[g.length - 1], q / (g.length - 1)))); }
-        const C = B.slice(); for (let m = 0; m < nA; m++) for (let q = -4; q <= 4; q++) B[m] = Math.max(B[m], C[clamp(m + q, 0, nA - 1)]);
-        for (let a = -Lb / 2 - 14; a <= Lb / 2 + 14; a += 2) for (let b = -Wb / 2 - 12; b <= Wb / 2 + 1; b += 2) { const [x, z] = P2(a, b); mark(x, z, 1, st); }
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let a = -Lb / 2 - 14; a <= Lb / 2 + 14; a += 2) for (let b = -Wb / 2 - 15; b <= Wb / 2 + 15; b += 2) mark(bx + ca * a - sa * b, bz + sa * a + ca * b, 1);
       }
-      out.groundH = (x, z) => { const e = near.get(key(x, z)); if (!e) return nrGround(x, z);
-        const li = (x - T.px[e.i]) * T.nx[e.i] + (z - T.pz[e.i]) * T.nz[e.i]; if (Math.abs(li) < (li > 0 ? T.br[e.i] : T.bl[e.i])) return nrGround(x, z);   // (not inside the barriers: the cars)
-        const h = raised(x, z, e.i), s = e.st; if (!s) return h;
-        const a = s.ca * (x - s.bx) + s.sa * (z - s.bz), b = (-s.sa * (x - s.bx) + s.ca * (z - s.bz)) * s.fa - s.Wb / 2, m = Math.round(a + s.Lb / 2 + 6);
-        return b > -1 && b < 15 && m >= 0 && m < s.B.length ? Math.max(h, cover(x, z, e.i) + s.B[m]) : h; }; }
+      out.groundH = (x, z) => { const i = near.get(key(x, z)); if (i === undefined) return nrGround(x, z);
+        const l = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(l) < (l > 0 ? T.br[i] : T.bl[i]) ? nrGround(x, z) : hug(x, z, i); }; }   // (not inside the barriers: the cars)
     return out;
   }
 
