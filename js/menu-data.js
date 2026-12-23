@@ -809,7 +809,7 @@ window.MENU = {
    "finish": "Isalo Massif",
    "alt": [
     856,
-    819
+    810
    ]
   },
   "kagerod": {
