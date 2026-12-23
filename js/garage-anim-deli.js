@@ -48,7 +48,7 @@ const GarageAnimDeli = (function () {
     yield* away;   // (the arm out of the picture first)
     yield* X.par(X.camTo(V, 0.8, X.EZ.io), (function* () {
       yield* X.wait(0.6);
-      if (el === 'relijske_luci' && cv) { for (let n = 0; n < 2; n++) { X.lamps(cv, 1, 0); X.SFX.click(); X.glint(P.at, 0.9, 0xfff2c8); yield* X.wait(0.22); X.lamps(cv, 0, 0); yield* X.wait(0.14); } X.lamps(cv, 1, 0.35); }   // (then as the car stands: idleOn's)
+      if (el === 'relijske_luci' && cv) { for (let n = 0; n < 2; n++) { X.lamps(cv, 1, 0); X.SFX.click(); X.glint(P.at, 0.9, 0xfff2c8); yield* X.wait(0.22); X.lamps(cv, 0, 0); yield* X.wait(0.14); } X.idleOn(cv); }   // (then as the car stands in the garage: the garage's own idleOn says whether its lamps are lit)
       else { X.glint(P.at, 0.55); if (cv) X.sparkle(cv, 4); yield* X.wait(0.5); }
     })());
     yield* X.wait(0.25);

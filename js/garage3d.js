@@ -8230,7 +8230,7 @@ const Garage3D = (function () {
   // (js/garage-anim-deli.js: the parts with no show of their own till 21. 12. 2026 (the roof's, the tail's and the nose's small parts by the
   // wing's and the lamps' templates, the films by the paint's); its shows run on this scene's own helpers)
   const GAD = typeof GarageAnimDeli !== 'undefined' ? GarageAnimDeli : null;
-  const GX = GAD && { THREE, V3, wait, tween, par, spawn, camTo, view, home, hud, fitLog, FIT, SFX, EZ, HOME, DRY, rnd, lerp, clamp, smooth, glint, sparkle, settle, lamps, carPt, chamberTo, chamberColor, dryerTo, dryerHeat, armsPark, liftDown, makeCar, fitSwap, previewOff, sLoop, deliKey,
+  const GX = GAD && { THREE, V3, wait, tween, par, spawn, camTo, view, idleOn, home, hud, fitLog, FIT, SFX, EZ, HOME, DRY, rnd, lerp, clamp, smooth, glint, sparkle, settle, lamps, carPt, chamberTo, chamberColor, dryerTo, dryerHeat, armsPark, liftDown, makeCar, fitSwap, previewOff, sLoop, deliKey,
     get cur() { return cur; }, get tt() { return tt; }, liftOn: () => lift > 1e-3 || LIFT.on || LIFT.s > 1e-3, puff: (...a) => puffs.emit(...a), spark: (...a) => sparks.emit(...a),
     // (the paint's way with a new body, for a film: the new car's body alone over the old one, cut at a height h, then in its place)
     bodyOver(cv, nw) { nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; }); for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false; cv.root.add(nw.root); nw.root.position.set(0, 0, 0); },
