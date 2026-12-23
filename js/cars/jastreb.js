@@ -280,7 +280,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the two seats: leather buckets, the cushions and the backs fluted across (lighter and darker bands), darker bolsters. The
           // backs' plates are the old K.seat's to the millimetre (no headrests: the car's years)
           for (const sd of [-1, 1]) { const z = sd * 0.33, x0 = -0.58, tl = 0.32, bh = 0.56, bx = (t) => x0 - 0.19 - Math.sin(tl) * bh * t, by = (t) => 0.31 + Math.cos(tl) * bh * t;
-            K.box(x0, 0.21, z, 0.48, 0.12, 0.38, 0, LE2, LE, true, IN);
+            K.box(x0 + 0.025, 0.21, z, 0.43, 0.12, 0.38, 0, LE2, LE, true, IN);   // (its back end short of the floor's kick)
             for (let i = 0; i < 3; i++) face([[x0 - 0.17 + i * 0.13, 0.332, z - 0.13], [x0 - 0.17 + i * 0.13, 0.332, z + 0.13], [x0 - 0.11 + i * 0.13, 0.332, z + 0.13], [x0 - 0.11 + i * 0.13, 0.332, z - 0.13]], LE3, UP, IN);
             for (const s2 of [-1, 1]) K.box(x0, 0.26, z + s2 * 0.185, 0.46, 0.1, 0.05, 0, LE2, LE2, true, IN);
             K.plate([[bx(0), by(0), z - 0.23], [bx(1), by(1), z - 0.2], [bx(1), by(1), z + 0.2], [bx(0), by(0), z + 0.23]], 0.1, LE2, IN);
@@ -345,22 +345,27 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const dn = (x0, x1, y, a0, b0, a1, b1, col, y1) => face([[x0, y, a0], [x1, y1 == null ? y : y1, a1], [x1, y1 == null ? y : y1, b1], [x0, y, b0]], col || PAN, [0, -1, 0]);   // (a floor from below: z a..b at x0, at x1)
           const wall = (x, y0, y1, z0, z1, dir) => face([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], PAN, [dir, 0, 0]);   // (a step in it)
           const side = (x0, x1, y0, y1, z, dir, col) => face([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col || PAN, [0, 0, dir]);
-          const tub = (x0, x1, y0, y1, z0, z1, col) => { dn(x0, x1, y0, z0, z1, z0, z1, col); side(x0, x1, y0, y1, z0, -1, col); side(x0, x1, y0, y1, z1, 1, col);   // (a box open at its top: against the floor)
-            for (const [x, d] of [[x0, -1], [x1, 1]]) face([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, [d, 0, 0]); };
+          const tub = (x0, x1, y0, y1, z0, z1, col, back) => { dn(x0, x1, y0, z0, z1, z0, z1, col); side(x0, x1, y0, y1, z0, -1, col); side(x0, x1, y0, y1, z1, 1, col);   // (a box open at its top: against the floor; back: its front end is hidden)
+            for (const [x, d] of back ? [[x0, -1]] : [[x0, -1], [x1, 1]]) face([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, [d, 0, 0]); };
           const tube = (a, b, r, col) => K.bar(a, b, r, col, { n: 3 });
           const run = (P, r, col) => { for (let i = 1; i < P.length; i++) tube(P[i - 1], P[i], r, col); };
           const zb = (x) => L.prop(x, 'w') - 0.07;   // (the floor's edge inside the skin)
-          // the floor: the cabin's two halves and the tunnel between them, the engine bay's and the nose's, the rear axle's bay, the boot's
-          for (const sd of [-1, 1]) { dn(-0.73, 0.6, 0.172, sd * 0.12, sd * 0.76, sd * 0.12, sd * 0.76); side(-0.73, 0.6, 0.172, 0.36, sd * 0.12, -sd);
-            wall(0.6, 0.172, 0.285, sd * 0.12, sd * 0.76, 1); wall(-0.73, 0.172, 0.5, sd * 0.12, sd * 0.76, -1); side(-1.49, -0.73, 0.2, 0.5, sd * 0.55, -sd);
+          // the floor: the cabin's two halves and the tunnel between them, the engine bay's and the nose's, the rear axle's bay, the boot's.
+          // Behind the seats it rises aslant (kick), so that their backs stay above it; the tunnel (T) is narrower than the seats' gap
+          const T = 0.095, W = 0.565, KX = -1.1, kx = (y) => -0.73 + (KX + 0.73) * (y - 0.172) / 0.328;
+          const kick = (y, a, b) => face([[kx(y), y, a], [kx(y), y, b], [KX, 0.5, b], [KX, 0.5, a]], PAN, [-1, -1, 0]);
+          for (const sd of [-1, 1]) { dn(-0.73, 0.6, 0.172, sd * T, sd * 0.76, sd * T, sd * 0.76); kick(0.172, sd * T, sd * W);
+            face([[-0.73, 0.172, sd * T], [0.6, 0.172, sd * T], [0.6, 0.36, sd * T], [kx(0.36), 0.36, sd * T]], PAN, [0, 0, -sd]);
+            wall(0.6, 0.172, 0.285, sd * T, sd * 0.76, 1); wall(-0.73, 0.172, 0.5, sd * W, sd * 0.76, -1); side(-1.49, -0.73, 0.2, 0.5, sd * W, -sd);
+            face([[-0.73, 0.172, sd * W], [-0.73, 0.5, sd * W], [KX, 0.5, sd * W]], PAN, [0, 0, sd]);                      // (the kick's end, towards the wheel)
             dn(0.6, 0.95, 0.285, sd * 0.52, sd * 0.8, sd * 0.52, sd * 0.8); }
-          dn(-0.73, 0.6, 0.36, -0.12, 0.12, -0.12, 0.12); wall(0.6, 0.285, 0.36, -0.12, 0.12, -1); wall(-0.73, 0.36, 0.5, -0.12, 0.12, -1);
+          dn(kx(0.36), 0.6, 0.36, -T, T, -T, T); wall(0.6, 0.285, 0.36, -T, T, -1); kick(0.36, -T, T);
           dn(0.6, 1.71, 0.285, -0.52, 0.52, -0.52, 0.52); dn(1.71, 2.05, 0.285, -zb(1.71), zb(1.71), -zb(2.05), zb(2.05), PAN, 0.3);
-          dn(-1.49, -0.73, 0.5, -0.55, 0.55, -0.55, 0.55); wall(-1.49, 0.31, 0.5, -0.55, 0.55, 1); dn(-2.08, -1.49, 0.31, -zb(-2.08), zb(-2.08), -zb(-1.49), zb(-1.49));
+          dn(-1.49, KX, 0.5, -W, W, -W, W); wall(-1.49, 0.31, 0.5, -W, W, 1); dn(-2.08, -1.49, 0.31, -zb(-2.08), zb(-2.08), -zb(-1.49), zb(-1.49));
           // the six's sump, the bell housing and the gearbox, the prop shaft, the differential, the half shafts; the tank under the boot's left
           tub(0.72, 1.17, 0.2, 0.285, -0.1, 0.1, UA);
-          if (hi) { tub(0.42, 0.6, 0.245, 0.36, -0.1, 0.1, UA); tub(-0.12, 0.42, 0.29, 0.36, -0.07, 0.07, UA); }
-          else tub(-0.12, 0.6, 0.29, 0.36, -0.08, 0.08, UA);
+          if (hi) { tub(0.42, 0.6, 0.245, 0.36, -0.09, 0.09, UA); tub(-0.12, 0.42, 0.29, 0.36, -0.07, 0.07, UA); }
+          else tub(-0.12, 0.6, 0.29, 0.36, -0.08, 0.08, UA, true);
           tube([-0.12, 0.33, 0], [-1.0, 0.335, 0], 0.018, IR);
           tub(-1.22, -1.0, 0.29, 0.46, -0.1, 0.1, IR);
           for (const sd of [-1, 1]) tube([-1.11, 0.375, sd * 0.1], [-1.11, 0.33, sd * (hw - 0.1)], 0.018, IR);
@@ -372,12 +377,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const gp = exG === 6 || exG >= 9, cylc = (a, b, r) => K.cyl(a, b, r, SIL, { n: hi ? 4 : 3, capA: null, capB: SIL, inner: true });
           const ring = (a, b, r) => K.cyl(a, b, r, SIL, { n: 4, capA: null, capB: null, inner: true });
           for (const sd of [-1, 1]) { const z = sd * 0.045, A = sd > 0 ? [0.86, 0.22, 0.235] : [0.46, 0.22, 0.235];   // (the front three's pipe on the right of the tunnel, the rear three's across to its left)
-            if (gp) { run(sd > 0 ? [A, [0.76, 0.225, 0.15], [0.66, 0.245, 0.03], [0.6, 0.26, -0.028]] : [A, [0.48, 0.2, 0.13], [0.55, 0.225, 0.05], [0.6, 0.26, 0.028]], 0.024, EX);   // (the down pipes' legs to the long pipes' ends)
+            const D = [0.9, 0.3, 0.248], dp = !hi && sd > 0;                                                               // (Normalni has no down pipes: the front one's leg up through the pan, for one bend less further on)
+            if (gp) { run(dp ? [D, A, [0.64, 0.245, 0.06], [0.6, 0.26, -0.028]] : sd > 0 ? [A, [0.76, 0.225, 0.15], [0.66, 0.245, 0.03], [0.6, 0.26, -0.028]] : [A, [0.48, 0.2, 0.13], [0.55, 0.225, 0.05], [0.6, 0.26, 0.028]], 0.024, EX);   // (the down pipes' legs to the long pipes' ends)
               if (hi) { tube([0.6, 0.26, -sd * 0.028], [0.56, 0.26, -sd * 0.028], 0.024, EX); ring([-0.3, 0.26, sd * 0.028], [-0.36, 0.26, sd * 0.028], 0.031); }   // (a clamp on each long pipe in the tunnel)
               cylc([-1.62, 0.26, sd * 0.028], [-1.56, 0.26, sd * 0.028], 0.031); }                                         // (the long pipe's clamp under the boot)
             else { const B = [sd > 0 ? 0.3 : 0.2, sd > 0 ? 0.25 : 0.2, z], C = [-1.2, 0.2, sd * 0.06], E = [-1.55, 0.25, sd * 0.07];
               if (hi) { run([A, B, [-0.3, 0.25, z]], 0.022, EX); ring([-0.3, 0.25, z], [-0.62, 0.25, z], 0.04); run([[-0.62, 0.25, z], C, E], 0.02, EX); }   // (a resonator in the tunnel, the pipe on under the differential)
-              else run([A, B, C, E], 0.022, EX);
+              else run(dp ? [D, A, B, E] : [A, B, C, E], 0.022, EX);
               if (exG) cylc(E, [-1.9, 0.24, sd * 0.03], 0.026);                                                            // (the pipe on to the garage's drum)
               else cylc(E, [-1.95, 0.25, sd * 0.07], 0.048); } }                                                           // (a silencer in the tail, its tip after it)
         }, { noCrush: true, inner: true });
