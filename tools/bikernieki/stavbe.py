@@ -5,6 +5,7 @@ woods' height from the canopy raster, into js/world-bikernieki-stavbe.js (the da
   BLD     [kind, height, walls' height, levels, x, z, ...]: kind 0 a flat roof, 1 a barrel roof (roof:shape=round, along the longer side)
           The heights: OSM height; without it levels x 3.5 m; without both 3.2 m (assumed, as tools/bikernieki/build.py does)
   BOXES   the boxes of def.sk.bld (js/tracks/bikernieki.js) these outlines stand for: their numbers
+  OPEN    the box of def.sk.bld that is an open roof (building=roof): its number
   PLAY    the playground's surface (leisure=playground, surface=rubber); SWAMP natural=wetland, wetland=swamp; CLEAR landuse=grass, a clearing
           along the road; CUTS man_made=cutline: the cuttings through the woods
   GRAVEL  area=yes, surface=gravel: the strip in the grass in front of the covered stands
@@ -26,6 +27,7 @@ JS = os.path.join(ROOT, 'js', 'world-bikernieki-stavbe.js')
 # the museum, the hall, the office at the paddock and the small ones by the straight; the two halls behind them; the covered stands' back parts
 BUILD = ['627730712', '93218066', '93229448', '93230759', '964935170', '964935172', '1436268533', '1436268534', '1436750502', '1441704020', '1441704023']
 PLAY, SWAMP, CLEAR, LINE, GRAVEL = '591407750', '740734019', '555968452', '124974566', '554498975'
+OPEN = ['256828532']   # building=roof: an open roof, not a box (js/world-bikernieki-ograje.js draws it on posts)
 CUTS = ['740734013', '740734014', '740734015']
 
 def num(v):
@@ -55,6 +57,7 @@ def main():
         print(i, 'min. distance from the centre line %.1f m' % min(dist(*p) for p in P), bld[-1][:4], len(P))
     b6 = json.loads('[' + re.search(r'\bbld"?\s*:\s*\[([^\]]*)\]', open(os.path.join(ROOT, 'js', 'tracks', 'bikernieki.js'), encoding='utf-8').read()).group(1) + ']')
     boxes = [k // 6 for k in range(0, len(b6), 6) if any(inside(P, b6[k], b6[k + 1]) for P in polys)]
+    roofs = [k // 6 for k in range(0, len(b6), 6) if any(inside(pts(i)[:-1], b6[k], b6[k + 1]) for i in OPEN)]
     power = []
     for q in W[LINE][0]:
         (x, z), t = nd[q]
@@ -68,7 +71,7 @@ def main():
         rows.append(s)
     for b in bld:   # the hut by the start line: its corner reached 0.2 m over the game's barrier (11 m from the middle), so it stands 0.9 m further out
         if b[4:6] == [-9.9, 32.9]: b[4::2] = [round(x - 0.8, 1) for x in b[4::2]]; b[5::2] = [round(z + 0.4, 1) for z in b[5::2]]
-    body = '  const BLD = [\n' + ''.join('    %s,\n' % js(b) for b in bld) + '  ];\n  const BOXES = %s;\n' % js(boxes)
+    body = '  const BLD = [\n' + ''.join('    %s,\n' % js(b) for b in bld) + '  ];\n  const BOXES = %s;\n  const OPEN = %s;\n' % (js(boxes), js(roofs))
     body += '  const PLAY = %s;\n  const SWAMP = %s;\n  const CLEAR = %s;\n' % (js(flat(ring(PLAY))), js(flat(ring(SWAMP, 1))), js(flat(ring(CLEAR, 1))))
     body += '  const GRAVEL = %s;\n' % js(flat(ring(GRAVEL)))
     body += '  const CUTS = %s;\n  const POWER = %s;\n' % (js([flat(pts(i)) for i in CUTS]), js(power))

@@ -240,10 +240,12 @@
     each(CABS, (g, x, y, z) => { box(g, x, y - 0.1, z, 1, 1.3, 0.45, 0, CAB, CONCT); });
     const quad = (P) => { const L = Math.hypot(P[2] - P[0], P[3] - P[1]), D = Math.hypot(P[4] - P[2], P[5] - P[3]); return [(P[0] + P[4]) / 2, (P[1] + P[5]) / 2, L, D, Math.atan2(P[3] - P[1], P[2] - P[0])]; };
     for (const P of BOX) { const [x, z, L, D, rot] = quad(P); if (!free(x, z, 3)) continue; box(scen.get(x, z), x, nrGround(x, z) - 0.05, z, L, H.box, D, rot, BOXC, BOXC.map(v => v * 0.85)); st.things++; }
-    for (const P of ROOFS) {   // a flat roof on four posts (the one that is a building of the track's own, def.sk.bld, is left to the builder: free)
-      const [x, z, L, D, rot] = quad(P), y = nrGround(x, z); if (!free(x, z, 0) || ![0, 2, 4, 6].every(k => free(P[k], P[k + 1], 1.5))) continue;
+    // a flat roof on four posts, in its OSM outline; where that reaches over the game's barrier (it stands farther out than the real one), the
+    // roof hangs over it and the posts stand 0.5 m behind it
+    for (const P of ROOFS) {
+      const [x, z, L, D, rot] = quad(P), y = nrGround(x, z); if (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 0.5) continue;
       const g = scen.get(x, z); box(g, x, y + H.roof, z, L, 0.2, D, rot, ROOFC, ROOFC.map(v => v * 0.85));
-      for (const k of [0, 2, 4, 6]) { const px = P[k] + (x - P[k]) * 0.05, pz = P[k + 1] + (z - P[k + 1]) * 0.05; cyl(g, px, nrGround(px, pz) - 0.1, pz, 0.07, H.roof + 0.2, 6, STEEL, STEEL); }
+      for (const k of [0, 2, 4, 6]) { let px, pz, t = 0.05; do { px = P[k] + (x - P[k]) * t; pz = P[k + 1] + (z - P[k + 1]) * t; t += 0.05; } while (t < 1 && nrNear(px, pz).i >= 0 && nrNear(px, pz).dd < 0.5); cyl(g, px, nrGround(px, pz) - 0.1, pz, 0.07, H.roof + 0.2, 6, STEEL, STEEL); }
       st.things++;
     }
 

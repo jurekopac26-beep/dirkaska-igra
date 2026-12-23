@@ -44,3 +44,18 @@ Pregledano s kamero za avtom na vsakih 200 m in na spremenjenih mestih. Ocene 1�
 ![Pred in potem: glavne tribune, stavbe](../slike/bikernieki/stavbe-pred-po.webp)
 
 ![Pred in potem: tla pred pokritimi tribunami (3390, 3420, 3450 m)](../slike/bikernieki/tla-tribune-pred-po.webp)
+
+## Druga faza realizma (B390, 23. 12. 2026)
+
+Vsa proga pregledana s kamero za avtom na vsakih 100 m in primerjana z OSM in višino krošenj (Meta in WRI).
+
+- **Popravljeno:** objekt levo ob zahodnem ovinku (~1.925 m, OSM `building=roof`) je bil zaprta škatla; zdaj je odprta streha na štirih stebrih v pravem tlorisu. Ograja igre stoji dlje od ceste kot v resnici, zato streha z enim vogalom sega čez njo, stebri pa so za njo. Drevesa so ostala na istih mestih.
+- **Preverjeno, brez spremembe:** drevoredi, travniki do 62 m od proge (drevesa v njih so po večini OSM drevoredi), steze, betonski bloki in stavbe.
+
+**Nova vprašanja (ni dokazano ali čaka odločitev):**
+1. Druga odprta streha (OSM `building=roof`, 2.861–2.871 m desno, 8–15 m od osi) po OSM leži na mestu, kjer ima igra peščeno izletno cono (ograja je 24 m od osi). Ni narisana. Kaj z njo, je odvisno od odločitve o pesku (`d12-bikernieki-pesek`).
+2. Višina strehe (3 m), debelina in barva stebrov ter namen objekta: v OSM jih ni, privzeto.
+
+![Pred in potem: odprta streha ob zahodnem ovinku (kamera pri 1900 m)](../slike/bikernieki/streha-1900m-pred-po.webp)
+
+![Vprašanje 1: mesto druge strehe, desno v pesku (kamera pri 2845 m)](../slike/bikernieki/streha-2845m-vprasanje.webp)

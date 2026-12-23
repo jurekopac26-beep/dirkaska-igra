@@ -24,6 +24,7 @@
     [0, 13, 13, 1, -56.3, -220.1, -38.4, -243.6, -36.3, -242.1, -54.2, -218.5],
   ];
   const BOXES = [1, 8];
+  const OPEN = [0];
   const PLAY = [-62.2, -539.7, -73.3, -565.2, -66.7, -562.3, -58.3, -544.4, -52.8, -557.3, -49.5, -556.2, -35.7, -522.1, -52.5, -516.1];
   const SWAMP = [-421.1, -363.6, -441.4, -390.3, -447.2, -424.1, -449.2, -448.9, -425.1, -476.2, -392.4, -478.2, -357.8, -474.3, -338.9, -458.6, -309.5, -446.9, -291.3, -417.6, -269.7, -390.3, -267.8, -370.1, -302.4, -357.7, -378.1, -354.4, -405.5, -355.7];
   const CLEAR = [-151.1, -587.8, -159.7, -584.6, -160.9, -577.7, -128.7, -561.1, -117.4, -553, -96, -529.5, -62.4, -483.7, -38.5, -446.3, -25.6, -421.6, -8.4, -380.9, -3.1, -356.5, -1.9, -338.2, -3.4, -323.5, -8.1, -311.8, -20.9, -292.1, -46.7, -266.8, -46.9, -263.7, -40.9, -259.3, -9.1, -300.3, 0.3, -319, 4.5, -336.3, 4.1, -351.9, -3.9, -381.9, -19.4, -418.1, -45.2, -468, -78.3, -518.7, -98.1, -544.1, -109.8, -555.9, -147.3, -582.8];
@@ -99,6 +100,7 @@
   LK.stavbeData = { BLD, BOXES, PLAY, SWAMP, CLEAR, CUTS, POWER, TREEH };
 
   LK.outlined = BOXES;   // (js/world-bikernieki.js leaves these boxes of def.sk.bld out)
+  LK.openRoofs = OPEN;   // (and draws no walls for these: open roofs, js/world-bikernieki-ograje.js)
   // the woods' height by place (m; 0: none in the raster): BK_WOODS.pick keeps its trees near it
   LK.treeH = (x, z) => { const r = TREEH.rows[Math.floor((z - TREEH.z0) / TREEH.cell)], c = r && r[Math.floor((x - TREEH.x0) / TREEH.cell)]; return c && c !== '.' ? c.charCodeAt(0) - 48 : 0; };
 
