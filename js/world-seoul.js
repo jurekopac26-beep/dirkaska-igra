@@ -523,7 +523,8 @@
     }
 
     if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
-    if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
+    const DAN = [];   // the race day's footprints (tents, vans, closures): [x, z, r]; the trees' crowns keep off them, below
+    if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush: (x, z, r) => { DAN.push([x, z, r]); exclPush(x, z, r); }, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
 
     /* ---- the lamps along the road: slim grey posts with an arm over the verge (OSM has none here); on the left in the park, both sides in
        the town ---- */
@@ -560,12 +561,21 @@
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
     const noTree = (x, z) => excluded(x, z) || inBld(x, z) || inMark(x, z);
+    // no tree on another street's asphalt (a side road's strip, and the OSM streets drawn as ribbons above: half the width + 0.8 m, where the ribbon is drawn), and by the
+    // road no crown over a race-day tent or van (danFit: the crown radius that stays off them)
+    const STR = []; for (const [hw, , wd, brg, fl] of SD.roads) { if (brg || /foot|path|cycle|steps|pedestrian|track|corridor/.test(hw)) continue; const W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2; for (let k = 0; k + 3 < fl.length; k += 2) STR.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], W]); }
+    const onStreet = (x, z) => { if (naCesti(x, z, 0.8)) return true; for (const [ax, az, bx, bz, W] of STR) { const m = W + 0.8; if (x < Math.min(ax, bx) - m || x > Math.max(ax, bx) + m || z < Math.min(az, bz) - m || z > Math.max(az, bz) + m) continue;
+      const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
+      const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
+    const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
     {   // the cherries along the road, behind the barriers, both sides: every ~9 m, a gap now and then
       for (let s = 6; s < L - 6; s += 9) for (const side of [-1, 1]) {
         if (crH(s, side, 31) < 0.3 || nearCross(s, 7)) continue;
         const i = T.idx(s), o = side * (bar(i, side) + 2.0 + crH(s, side, 32) * 1.6), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-        if (noTree(x, z) || nrLC(x, z) === 3 && crH(s, side, 33) < 0.5 || Math.abs(nrGround(x, z) - T.hy[i]) > 4) continue;
-        const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2; plant(2, x, z, hgt, hgt * 1.0, [cv, cv, cv * 0.95]);
+        if (noTree(x, z) || nrLC(x, z) === 3 && crH(s, side, 33) < 0.5 || Math.abs(nrGround(x, z) - T.hy[i]) > 4 || onStreet(x, z)) continue;
+        // (the crown as the wood's by the barrier: no wider than 3 m + 1.4 m per metre from it, and off the race day's tents)
+        const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2, rr = danFit(x, z, Math.min(hgt, 3 + (Math.abs(o) - bar(i, side)) * 1.4) * CRW[2]); if (rr < 1.2) continue;
+        plant(2, x, z, hgt, rr / CRW[2], [cv, cv, cv * 0.95]);
       }
     }
     {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
@@ -583,8 +593,9 @@
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
           let capH = 99, capW = 99;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
           if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; } }
-          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z)) continue; seen.add(k);
+          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
           const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
+          if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
           if (pine) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(far ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (far ? 1.0 : 0.9)), c); }
           else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(far ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2)), c); }
         }
