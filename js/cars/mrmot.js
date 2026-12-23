@@ -53,7 +53,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 2.17, xr: -2.17, w: 0.62, yf: 0.2, yr: 0.27, sill: [-0.9, 0.88], ws: 0.845, ys: 0.21, lipF: [2.09, 0.2, 0.15, 0.03, 1.5], lipR: [-2.11, 0.225, 0.13, 0.045, 1.24], exh: [-0.45, 0.06] },
       hauba: { x0: 0.86, x1: 1.84, w: 0.62 },
       maska: { x: 2.172, y0: 0.6, lean: 0, yc: 0.645, w: 0.6, h: 0.08 },
-      zmigavci: { front: { x: 2.172, y: 0.565, z: 0.56, w: 0.2, h: 0.022, part: 'body' }, side: { x: 1.0, y: 0.72, z: 0.89, host: 'body' },
+      zmigavci: { front: { x: 2.172, y: 0.565, z: 0.56, w: 0.2, h: 0.022, part: 'body' }, side: { x: 1.0, y: 0.72, z: 0.89, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.172, y: 0.45, z: 0.62, part: 'bumperR' }, mirror: { x: 0.6455, y: 0.97, z: 0.9, w: 0.07, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.172, 0.34, 0.3], nose: [2.13, 0.645], intake: [2.173, 0.34, 0.8, 0.18], roof: [-0.05, 0.5], pod: [2.16, 0.56, 0.75, 0.42], part: 'bumperF' },
       zadnje_luci: { x: -2.158, zc: 0.58, yc: 0.86, w: 0.14, h: 0.3, s: 0.36, shape: [[-0.15, -0.055], [0.15, -0.055], [0.15, 0.055], [-0.15, 0.055]], hosts: ['tailL', 'tailR'],
@@ -177,7 +177,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               lay(LAMP.map(([u, v]) => [XN + 0.001, 0.645 + v, sd * (0.56 + u)]), L1, [1, 0, 0], 0.005, o); } });   // (the glass)
         K.deli('maska', () => K.grille(XN + 0.003, 0.645, 0, 0.6, 0.07, { slats: 2, col: [0.03, 0.03, 0.035], slatCol: [0.22, 0.22, 0.24] }));   // the slim grille (the garage's: mounts.maska)
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(XN + 0.004, 0.565, sd * 0.56, 0.2, 0.022, AMB, { dir: 'x' });   // the indicators under the lamps
-          K.rect(1.0, 0.72, sd * (pr(1.0, 'w') + 0.004), 0.06, 0.025, AMB, { dir: sd < 0 ? '-z' : 'z' }); } });   // the side repeaters (the garage's: mounts.zmigavci)
+          K.rect(1.0, 0.72, sd * (pr(1.0, 'w') + 0.004), 0.06, 0.025, AMB, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'fenderL' : 'fenderR' }); } });   // the side repeaters (the garage's: mounts.zmigavci)
         let vk = 0, hb = 0;
         K.part('bumperF', () => {
           K.grille(XN + 0.003, 0.34, 0, 0.8, 0.18, { slats: 3, col: [0.03, 0.03, 0.035], slatCol: [0.22, 0.22, 0.24] });   // the big mesh mouth

@@ -52,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.98, xr: -1.98, w: 0.47, yf: 0.255, yr: 0.25, ws: 0.835 },
       hauba: { x0: 0.32, x1: 1.6, w: 0.6, rel: true },
       maska: { x: 1.983, y0: 0.415, lean: 0, yc: 0.415, w: 0.5, h: 0.17 },
-      zmigavci: { front: { x: 1.876, y: 0.5, z: 0.625, w: 0.06, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.5, y: 0.6, z: 0.824, host: 'body' },
+      zmigavci: { front: { x: 1.876, y: 0.5, z: 0.625, w: 0.06, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.5, y: 0.6, z: 0.824, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.981, y: 0.32, z: 0.42, part: 'bumperR' }, mirror: { x: 0.1605, y: 0.985, z: 0.675, w: 0.06, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.98, 0.4, 0.33], nose: [1.925, 0.45], intake: [1.983, 0.36, 0.74, 0.1], roof: [0.025, 0.5, 1.226], pod: [1.98, 0.29, 0.54, 0.45], foot: 0.33, part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room where the two round lamps a side are (wide: the design's top out to the corner, as

@@ -53,7 +53,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.95, xr: -1.95, w: 0.6, yf: 0.22, yr: 0.25, sill: [-0.96, 0.78], ws: 0.84, ys: 0.21, lipF: [1.9, 0.21, 0.12, 0.025, 1.3], exh: [0.42, 0.045] },
       hauba: { x0: 0.92, x1: 1.85, w: 0.6 },
       maska: { x: 1.951, y0: 0.52, lean: 0, yc: 0.52, w: 0.8, h: 0.07 },
-      zmigavci: { front: { x: 1.953, y: 0.45, z: 0.62, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.95, y: 0.68, z: 0.893, host: 'body' },
+      zmigavci: { front: { x: 1.953, y: 0.45, z: 0.62, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.95, y: 0.68, z: 0.893, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.953, y: 0.42, z: 0.6, part: 'bumperR' }, mirror: { x: 0.7455, y: 0.95, z: 0.885, w: 0.07, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.95, 0.33, 0.3], nose: [1.915, 0.70], intake: [1.953, 0.34, 0.8, 0.12], roof: [0.2, 0.5], pod: [1.939, 0.56, 0.75, 0.42], part: 'bumperF' },
       zadnje_luci: { x: -1.904, zc: 0.715, yc: 0.76, w: 0.14, h: 0.3, s: 0.38, shape: [[-0.088, -0.055], [0.083, -0.055], [0.083, 0.055], [-0.088, 0.055]], hosts: ['tailL', 'tailR'],
@@ -211,7 +211,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         });
         K.hinge('bumperF', [1.93, 0.25, -0.6], [1.93, 0.25, 0.6]);
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(1.953, 0.45, sd * 0.62, 0.12, 0.04, AMB, { dir: 'x', host: 'bumperF' });
-            K.rect(0.95, 0.68, sd * (pr(0.95, 'w') + 0.004), 0.05, 0.022, AMB, { dir: sd < 0 ? '-z' : 'z', host: 'body' }); } });
+            K.rect(0.95, 0.68, sd * (pr(0.95, 'w') + 0.004), 0.05, 0.022, AMB, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'fenderL' : 'fenderR' }); } });
         K.deli('vlecne_kljuke', () => { K.rect(1.955, 0.30, -0.5, 0.045, 0.05, OR, { dir: 'x', host: 'bumperF' }); K.rect(-1.955, 0.35, -0.3, 0.045, 0.05, OR, { dir: '-x', host: 'bumperR' }); });
         // ---- the bonnet: two slanted vents by its rear edge (louvres across them); the pins; the hinge ----
         const zc = (x) => 0.40 - (x - 0.96) * 0.11 / 0.19;

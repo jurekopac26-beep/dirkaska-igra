@@ -50,7 +50,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 2.17, xr: -2.17, w: 0.87, yf: 0.135, yr: 0.28, sill: [-0.95, 0.85], ws: 0.975, ys: 0.08, lipF: [2.06, 0.075, 0.36, 0.022, 1.86], exh: [0.62, 0.05], partF: 'splitter', partR: 'bumperR' },
       hauba: { x0: 0.92, x1: 2.0, w: 0.55, rel: true },
       maska: { x: 2.173, y0: 0.32, lean: 0, yc: 0.32, w: 0.74, h: 0.2, part: 'bumperF' },
-      zmigavci: { front: { x: 2.173, y: 0.47, z: 0.62, w: 0.06, h: 0.025, part: 'bumperF' }, side: { x: 1.0, y: 0.68, z: 0.975, host: 'body' },
+      zmigavci: { front: { x: 2.173, y: 0.47, z: 0.62, w: 0.06, h: 0.025, part: 'bumperF' }, side: { x: 1.0, y: 0.68, z: 0.975, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.173, y: 0.68, z: 0.6, part: 'body' } },
       relijske_luci: { bumper: [2.173, 0.32, 0.62], nose: [2.15, 0.66], intake: [2.173, 0.32, 0.74, 0.2], roof: [-0.1, 0.6], pod: [2.12, 0.66, 0.7, 0.6], foot: 0.3, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in the place of the stock ones in their black surrounds; the exhaust in place of the stock tip

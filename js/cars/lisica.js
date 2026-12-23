@@ -47,7 +47,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 1.98, xr: -1.97, w: 0.39, yf: 0.235, yr: 0.285, sill: [-0.77, 0.82], ws: 0.84, ys: 0.18, exh: [0.42, 0.032] },
       hauba: { x0: 0.6, x1: 1.85, w: 0.45, cells: 3 },
       maska: { x: 1.983, y0: 0.315, lean: 0, yc: 0.315, w: 0.6, h: 0.1, part: 'bumperF' },
-      zmigavci: { front: { x: 1.98, y: 0.4, z: 0.44, w: 0.1, h: 0.03, part: 'bumperF' }, side: { x: 0.68, y: 0.55, z: 0.84, host: 'body' },
+      zmigavci: { front: { x: 1.98, y: 0.4, z: 0.44, w: 0.1, h: 0.03, part: 'bumperF' }, side: { x: 0.68, y: 0.55, z: 0.84, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.97, y: 0.45, z: 0.45, part: 'bumperR' }, mirror: { x: 0.4755, y: 0.776, z: 0.9, w: 0.1, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.98, 0.33, 0.3], nose: [1.965, 0.46], intake: [1.983, 0.315, 0.6, 0.1], roof: [0.17, 0.6, 1.15], pod: [1.96, 0.51, 0.62, 0.5], foot: 0.3, part: 'bumperF' },
 
@@ -152,10 +152,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const lip = [[1.986, 0.4, 0.24]]; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; lip.push([1.986, 0.392 - Math.sin(a) * 0.05, Math.cos(a) * 0.24]); }
             K.face(lip.concat([[1.986, 0.4, -0.24]]), P);   // (its upper lip, the paint over the mouth's middle: the corners turn up)
           });
-          K.deli('zmigavci', () => { for (const sd of [-1, 1]) { const q = [[0.15, 0.35], [0.8, 0.35], [0.8, 0.41], [0.15, 0.41]].map(([t, y]) => [1.93 + 0.05 * t + 0.0038, y, sd * (0.665 - 0.145 * t + 0.0013)]);
-            K.face(sd > 0 ? q : q.reverse(), AMB); } });
           K.deli('aero', () => {}); K.deli('relijske_luci', () => {});   // (the garage's kit and rally lamps: none stock)
         });
+        // (the garage's: mounts.zmigavci, its repeaters on the fenders: not inside the bumper's K.part, they would leave with it)
+        K.deli('zmigavci', () => K.part('bumperF', () => { for (const sd of [-1, 1]) { const q = [[0.15, 0.35], [0.8, 0.35], [0.8, 0.41], [0.15, 0.41]].map(([t, y]) => [1.93 + 0.05 * t + 0.0038, y, sd * (0.665 - 0.145 * t + 0.0013)]);
+          K.face(sd > 0 ? q : q.reverse(), AMB); } }));
         // ---- the pop-up lamps, raised: a pod on each front corner grown out of the body (the user's: one with the car): its tail rising out
         //      of the bonnet, its outer side running down into the wing's shoulder, its face black (the lens in it, leaning forward as the
         //      lamp's face: mounts.zarometi); the body's (the lamp units stay when a fender or the bonnet goes, as their mechanism does) ----
