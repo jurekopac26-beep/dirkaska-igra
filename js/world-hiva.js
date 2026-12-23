@@ -33,7 +33,7 @@
     const g = new GB(), R = rng(1850 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.5, 0.44, 0.36];
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.022, 0.2, 4, bark, null, 0.018);
+      cyl(g, 0, -0.02, 0, 0.022, 0.34, 4, bark, null, 0.018);   // (the trunk well into the crown, whose foot is uneven)
       ico(g, 0, 0.58, 0, 0.09, 0.46 / 0.09, [0.35, 0.48, 0.23], R, 0.18);   // (ico's sy is a share of the radius: the crown reaches from 0.12 to 1.04)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
@@ -160,6 +160,7 @@
       const v = 0.8 + (P.n3(q[0], q[2]) - 0.5) * 0.16 - 0.1 * Math.exp(-((e - 0.45) * (e - 0.45)) / 0.02); return [v * 0.98, v * 0.88, v * 0.74];   // (two wheel tracks trodden into the earth)
     };
     API.hvClash = (x, z, m) => naStranski(x, z, m) || nearLandmark(x, z, m);   // (for hvDraw: the side roads, the city wall, the gates)
+    API.hvVerge = (n) => T.hy[n.i] + vergeAt(n.i, n.lat < 0 ? -1 : 1, Math.abs(n.lat));   // (the verge's height at a place as nrNear gives it: the footways over it)
     for (let c0 = 0; c0 < N; c0 += RC) {
       const grs = [null, null, null], gl = new RB(); let pr = -1, pl = -1, pc = 0, ps = -1;
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
@@ -441,7 +442,7 @@
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 poplar, 1 round crown, 2 wide elm, 3 a bush (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
+      if (sp === 3) TK[1].add(x, y - 0.6 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
       else TK[sp].add(x, y, z, rot, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.3 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
@@ -555,5 +556,16 @@
     return out;
   }
 
-  World.ext.hiva = (scene, tex, opts) => buildHiva(scene, tex, opts);
+  /* the contact shading of the shared drawing (aoTex) lies upside down, its dark side a metre off the wall: this track's strips are
+     turned round, once, before the first frame. Nothing is done once the shared picture is right (as in js/world-kagerod.js) */
+  const hvFoot = (out) => {
+    const d = out.dyn || (out.dyn = {}), e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+    return out;
+  };
+
+  World.ext.hiva = (scene, tex, opts) => hvFoot(buildHiva(scene, tex, opts));
 })();

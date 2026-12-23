@@ -16,6 +16,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | croatiadata | razne | #1067 | Ready (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Zbirni PR | biketraveler | `zbirna/*` | #758, #1190, #1584, #1622, #1815, #2080, #2084, #2085, #2097 | Ready 0, osnutkov 9 (22. 12.). |
 | Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #1551, #2068, #2071, #2139 | Ready 2, osnutkov 4 (22. 12.). |
+| Hiva, druga faza (bolj podobno resnici) | jure.kopac26 | `proge/hiva-realizem-2312` | po #2120 | Osnutek (23. 12.); popravki risanja, rabi golden. |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1356, #1369, #1585, #1701, #2096 | Ready 0, osnutkov 6 (22. 12.). |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
 | Realizem | biketraveler | `realizem/*` | #1490, #1581, #1816 | Ready 1, osnutkov 2 (22. 12.). |

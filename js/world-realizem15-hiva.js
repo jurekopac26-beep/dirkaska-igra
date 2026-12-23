@@ -154,9 +154,10 @@
       if (b.length >= 3) fn(b, i, j, 1);
     }
   };
-  const off = (x, z) => { const n = nrNear(x, z); return (n.i < 0 ? 999 : n.dd) - 3.3; };   // (≥ 0: off the road, its barriers and its verges)
-  const cutOff = (poly) => {   // the part of a small polygon off the road
-    const f = poly.map(p => off(p[0], p[1])); if (f.every(v => v >= 0)) return poly; if (f.every(v => v < 0)) return [];
+  const offR = (x, z) => { const n = nrNear(x, z); return (n.i < 0 ? 999 : n.dd) - 3.3; }, off = offR;   // (≥ 0: off the road, its barriers and its verges)
+  const offW = (x, z) => { const n = nrNear(x, z); return (n.i < 0 ? 999 : n.dd) - 0.5; };   // (a footway runs on over the verge to the barrier's foot)
+  const cutOff = (poly, off_) => {   // the part of a small polygon off the road
+    const off = off_ || offR, f = poly.map(p => off(p[0], p[1])); if (f.every(v => v >= 0)) return poly; if (f.every(v => v < 0)) return [];
     const o = [];
     for (let i = 0; i < poly.length; i++) {
       const k = (i + 1) % poly.length, p = poly[i], q = poly[k];
@@ -235,11 +236,13 @@
       return clamp((C[k] * (1 - u) + C[k + 1] * u) * (1 - v) + (C[k + G.nx] * (1 - u) + C[k + G.nx + 1] * u) * v, 0, 1);
     };
     const tone = (c, amt) => (x, z) => { const k = (1 + (n1(x, z) - 0.5) * amt + (n2(x, z) - 0.5) * amt) * (1 - 0.25 * cov(x, z)); return [c[0] * k, c[1] * k, c[2] * k]; };
-    const put = (poly, colf, lift) => {   // a small polygon in one triangle of the terrain, laid on it
+    const nml = (p) => { const a = nrGround(p[0] - 4, p[2]) - nrGround(p[0] + 4, p[2]), b = nrGround(p[0], p[2] - 4) - nrGround(p[0], p[2] + 4), l = Math.hypot(a, 8, b); return [a / l, 8 / l, b / l]; };   // (the ground's slope, not the small triangles': the footways lit evenly)
+    const put = (poly, colf, lift, tla) => {   // a small polygon in one triangle of the terrain, laid on it
       if (poly.length < 3) return;
-      const v = poly.map(p => [p[0], nrGround(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = scen.get(poly[0][0], poly[0][1]);
+      const v = poly.map(p => [p[0], (tla || nrGround)(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = scen.get(poly[0][0], poly[0][1]);
       for (let i = 1; i + 1 < v.length; i++) {
         if (Math.abs((v[i][0] - v[0][0]) * (v[i + 1][2] - v[0][2]) - (v[i + 1][0] - v[0][0]) * (v[i][2] - v[0][2])) < 2e-3) continue;
+        if (tla) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1]); else
         g.triUp(v[0], v[i], v[i + 1], [c[0], c[i], c[i + 1]]);
       }
     };
@@ -313,7 +316,18 @@
 
     for (const p of SCRUB) patch(p, null, [0.56, 0.53, 0.35], 0.16);   // (the ground of the scrub)
 
-    // the footways: strips on the ground, a hair over the patches of the park and the gardens
+    // the footways: strips on the ground, over the patches of the park, the gardens and the bare earth (up to 0.08 over the ground). By the
+    // road, a house, a side road or the city wall in small pieces: over the verge as it lies there, and cut close to what stands in the way
+    const tlaP = (x, z) => { const g = nrGround(x, z), n = nrNear(x, z); return n.i < 0 || n.dd > 3.4 ? g : Math.max(g, A.hvVerge(n)); };
+    const ovira = (x, z) => inHouse(x, z) || A.hvClash(x, z, 0.2);
+    const drobi = (t, fn) => {   // (a triangle halved along its longest side, where it meets something)
+      const d = t.map((p, i) => Math.hypot(p[0] - t[(i + 1) % 3][0], p[1] - t[(i + 1) % 3][1])), k = d.indexOf(Math.max(...d));
+      if (d[k] > 0.8) {
+        const o = t.map(p => ovira(p[0], p[1])), dd = Math.min(...t.map(p => { const n = nrNear(p[0], p[1]); return n.i < 0 ? 999 : n.dd; }));
+        if (dd - d[k] < 3.4 || o[0] !== o[1] || o[1] !== o[2]) { const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; drobi([a, m, c], fn); drobi([m, b, c], fn); return; }
+      }
+      const x = (t[0][0] + t[1][0] + t[2][0]) / 3, z = (t[0][1] + t[1][1] + t[2][1]) / 3; if (!ovira(x, z)) fn(t);
+    };
     WAYS.forEach((K, kind) => {
       const colf = tone(WAY_COL[kind], 0.07), hw = WAY_W[kind] / 2;
       for (const f of K) {
@@ -323,7 +337,7 @@
           const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return [[q[0] + mx * m, q[1] + mz * m], [q[0] - mx * m, q[1] - mz * m]];
         });
         for (let i = 0; i + 1 < n; i++) for (const tr of [[e[i][0], e[i][1], e[i + 1][1]], [e[i][0], e[i + 1][1], e[i + 1][0]]])
-          pieces(G, tr, (q) => { if (!inHouse(q[0][0], q[0][1]) && !A.hvClash(q[0][0], q[0][1], 0.2)) put(cutOff(q), colf, 0.052); });
+          pieces(G, tr, (q) => { for (let k = 1; k + 1 < q.length; k++) drobi([q[0], q[k], q[k + 1]], (t) => put(cutOff(t, offW), colf, 0.1, tlaP)); });
       }
     });
 
