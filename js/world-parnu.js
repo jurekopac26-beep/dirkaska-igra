@@ -205,12 +205,12 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)];
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] ? T.curbW : 0.05), inJ = w + (K[j] ? T.curbW : 0.05);
+          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, kk = K[i] && K[j], inI = w + (kk ? T.curbW : 0.05), inJ = inI;   // (where a kerb ends: in to the edge line, square with the kerb's end)
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           if (outI < inI + 0.05 && outJ < inJ + 0.05) continue;
           const uvp = (p) => [p[0] / 6, -p[2] / 6], a = Pt(i, side * inI, 0.026), b = Pt(i, side * outI, 0.026), c = Pt(j, side * outJ, 0.026), d = Pt(j, side * inJ, 0.026);
           gs.get(a[0], a[2]).quadUp(a, b, c, d, [gc(a), gc(b), gc(c), gc(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]);
-          if (fi && fj && !K[i] && !K[j]) { const e = Pt(i, side * (inI + 0.9), 0.03), f = Pt(j, side * (inJ + 0.9), 0.03);   // (the grass edge where no kerb is)
+          if (fi && fj && !kk) { const e = Pt(i, side * (inI + 0.9), 0.03), f = Pt(j, side * (inJ + 0.9), 0.03);   // (the grass edge where no kerb is)
             gb.get(a[0], a[2]).quadUp(Pt(i, side * inI, 0.03), e, f, Pt(j, side * inJ, 0.03), [grn, grn, grn, grn]); }
         }
       }
@@ -249,17 +249,29 @@
     const postGeo = (() => { const g = new GB(); box(g, 0, 0, 0, 0.12, 1, 0.12, 0, [0.46, 0.47, 0.5], null, true); return g.geometry(); })();
     const posts = new IChunks(postGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
     const fence = [new Uint8Array(N), new Uint8Array(N)];   // catch fences (1: behind a rail or a wall, 2: behind a tyre wall)
+    // the barriers' line e metres behind Core's, at sample i, y above the road. Where the run-off is wider than a bend's radius the line crosses
+    // itself (its samples run back in a loop): the samples of the loop all stand at the crossing, so the barrier turns there in one corner
+    const barLines = new Map();
+    const barLine = (side, e) => { const key = side * (1 + Math.round(e * 100)); let q = barLines.get(key); if (q) return q;
+      const X = new Float64Array(N), Z = new Float64Array(N), bar = side > 0 ? T.br : T.bl, fold = new Uint8Array(N);
+      for (let i = 0; i < N; i++) { const o = side * (bar[i] + e); X[i] = T.px[i] + T.nx[i] * o; Z[i] = T.pz[i] + T.nz[i] * o; }
+      for (let i = 0; i < N; i++) for (let m = 40; m >= 2; m--) {   // (the widest loop from here)
+        const i1 = (i + 1) % N, a = (i + m) % N, b = (a + 1) % N, ux = X[i1] - X[i], uz = Z[i1] - Z[i], vx = X[b] - X[a], vz = Z[b] - Z[a], D = ux * vz - uz * vx; if (Math.abs(D) < 1e-9) continue;
+        const ex = X[a] - X[i], ez = Z[a] - Z[i], t = (ex * vz - ez * vx) / D, u = (ex * uz - ez * ux) / D; if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+        const cx = X[i] + ux * t, cz = Z[i] + uz * t; for (let k = 1; k <= m; k++) { const n = (i + k) % N; X[n] = cx; Z[n] = cz; fold[n] = k > 1 ? 1 : 0; } i += m; break; }
+      barLines.set(key, q = { X, Z, fold }); return q; };
+    const Bt = (i, side, e, y) => { const q = barLine(side, e); return [q.X[i], T.hy[i] + y, q.Z[i]]; };
     const steel = [0.8, 0.82, 0.85], steelD = [0.5, 0.52, 0.56], conc = [0.8, 0.8, 0.78], concD = [0.64, 0.64, 0.62], W1 = [1, 1, 1];
     const railRow = (gr, i, side, k) => {   // armco / wall cross-section at sample i (rows run so that the faces look at the road)
-      const bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.12), h = 1.1, o2 = side * (bar + (k === 0 ? 0.42 : 0.45));
-      let p = k === 0 ? [Pt(i, o, 0.32), Pt(i, o, 0.6), Pt(i, o, 0.66), Pt(i, o, 0.95), Pt(i, o2, 0.95)] : [Pt(i, o, -0.4), Pt(i, o, 0.1), Pt(i, o, h - 0.1), Pt(i, o, h), Pt(i, o2, h)];
+      const o = 0.12, h = 1.1, o2 = k === 0 ? 0.42 : 0.45, Bo = (e, y) => Bt(i, side, e, y);
+      let p = k === 0 ? [Bo(o, 0.32), Bo(o, 0.6), Bo(o, 0.66), Bo(o, 0.95), Bo(o2, 0.95)] : [Bo(o, -0.4), Bo(o, 0.1), Bo(o, h - 0.1), Bo(o, h), Bo(o2, h)];
       let c = k === 0 ? [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]] : [concD, conc, conc, [0.9, 0.9, 0.88], [0.84, 0.84, 0.82]];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
     const tyreRow = (gt, i, side, u) => {   // a tyre wall: the belted face towards the road, a dark top
-      const bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32];
-      let p = [Pt(i, o, -0.1), Pt(i, o, 0.95), Pt(i, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
+      const o = 0.1, o2 = 0.9, dk = [0.3, 0.3, 0.32];
+      let p = [Bt(i, side, o, -0.1), Bt(i, side, o, 0.95), Bt(i, side, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
       if (side < 0) { p = p.reverse(); uv = uv.slice().reverse(); c = c.slice().reverse(); }
       return gt.row(p, c, uv);
     };
@@ -273,7 +285,7 @@
           if (k < 0) { pk = k; continue; }
           const r = k === 2 ? tyreRow(gt, i, side, acc / 3) : railRow(gr, i, side, k);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else gr.link(prev, r, 0, 4); } prev = r; pk = k;
-          if (k === 0 && ii % 2 === 0 && ii < c0 + CH) { const p = Pt(i, side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }
+          if (k === 0 && ii % 2 === 0 && ii < c0 + CH && !barLine(side, 0.24).fold[i]) { const p = Bt(i, side, 0.24, 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }
           if (k >= 1) fence[side2(side)][i] = k;
         }
       }
@@ -598,13 +610,13 @@
     // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand
     const fenceC = new Chunks(256, true);
     for (const side of [-1, 1]) {
-      const fcs = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
+      const fcs = fence[side2(side)]; let acc = 0;
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (!fcs[i] || !fcs[j] || kindAt(i, side) < 0 || kindAt(j, side) < 0 || (side > 0 && PP && T.pitAt(i * ds))) { acc += ds; continue; }
-        const e = fcs[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y, T.pz[ii] + T.nz[ii] * o]; };
+        const e = fcs[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => Bt(ii, side, e, y), fold = barLine(side, e).fold;
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
-        const q0 = Q(i, 0.9); fenceC.get(q0[0], q0[2]).quadO(q0, Q(j, 0.9), Q(j, 3.8), Q(i, 3.8), W1, ins, [[u0, 0], [u1, 0], [u1, 1.15], [u0, 1.15]]);
-        if (i % 3 === 0) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 4.05, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
+        const q0 = Q(i, 0.9); if (!fold[i] || !fold[j]) fenceC.get(q0[0], q0[2]).quadO(q0, Q(j, 0.9), Q(j, 3.8), Q(i, 3.8), W1, ins, [[u0, 0], [u1, 0], [u1, 1.15], [u0, 1.15]]);
+        if (i % 3 === 0 && !fold[i]) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 4.05, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
         acc += ds;
       }
     }
