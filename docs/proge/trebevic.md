@@ -67,7 +67,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 **Nova vprašanja (ni dokazano)**
 
-1. Levo od ~1454 m naprej ni vidne ograje, meja vožnje (nevidna stena) pa je tam. OpenStreetMap ograje nima, zato ni dodana. Naj jo narišemo zaradi igre ali ostane brez?
+1. Levo od ~1454 m naprej ni vidne ograje, meja vožnje (nevidna stena) pa je tam. OpenStreetMap ograje nima, zato ni dodana. Možnosti: **A** ostane brez vidne ograje, kot je zdaj (zvesto viru); **B** narišemo ograjo na črti meje, da se vidno in trk ujemata.
 
    ![1480 m levo](../slike/trebevic-faza-2/vprasanje-1480.webp)
 
