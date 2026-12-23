@@ -96,10 +96,10 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'kagerod': dict(kinds={'raceway'}, predmeti=False), 'kildare': dict(kinds={'raceway'}, predmeti=False),
          # the tracks from pull requests get the side roads only, no street lamps or bus stops (docs/realizem.md: those are for the 15
          # tracks of main; 16. 11. 2026, group 569b)
-         # Izoard 3871 m right: a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
+         # Izoard 3844 m right (3871 m before the loop at 1.1 km was moved, 23. 12. 2026): a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
          # barrier's line 22.5 m in (the verge is 11.7 m deep), beyond the builder's 22 m of the time; it stays left out at 30 m by the
          # decision of 24. 11. 2026 (e-stranske-sirina 3): Izoard has no side road
-         'hakone': dict(predmeti=False), 'izoard': dict(predmeti=False, izpusti=[(3871, 1)]),
+         'hakone': dict(predmeti=False), 'izoard': dict(predmeti=False, izpusti=[(3844, 1)]),
          # group 569e (17. 11. 2026): the circuits' own roads are not side roads, the same as the other circuits; Sakhir 1816 m right and
          # 4727 m left: service ways that cross a run-off (a pale asphalt apron to the barrier 32 m out, T.gravL/gravR), as Buriram's.
          # Left out too where World.cesta.stranske finds no opening (an edge of the strip not across the fence line within 22 m, 30 m since
