@@ -61,21 +61,21 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 | 200–400 | hiša pri 304 m, obala, od 350 m morje | hiše, trije paviljoni, stranišče, od 350 m morje | trije pomoli in tobogan niso narisani (višina, oblika, smer niso znane); most: stebri niso znani |
 | 400–600 | morje | morje | podoba mostu (razpon, zatege, pločnik) ni znana |
 | 600–800 | park, paviljona, poti | park, mize, fitnes naprava, igrišče brez naprav | stopnice, pomol in naprave igrišča niso narisani; dreves OSM nima |
-| 800–1000 | morje ob nasipu | park do ~0,85 km, morje | svetilk ni (`lit=yes`), rob nasipa ni znan |
-| 1000–1200 | **mali otoček 1,04–1,08 km: dodan** | morje | svetilke, rob nasipa |
-| 1200–1400 | gozdnati otoček, stavba pri 1260 m | gozd, stavba pri 1220 m | svetilke, rob nasipa od 1366 m |
-| 1400–1600 | morje, od 1540 m gozd | morje, od 1540 m industrijsko območje | svetilke |
-| 1600–1800 | gozd, mangrove | tri hale, odprta tla | svetilke; višine hal niso znane |
-| 1800–2000 | gozd, mangrove | odprta tla, gozd | svetilke |
-| 2000–2200 | priključek ulice, gozd | gozd, mangrove, voda | svetilke |
-| 2200–2400 | gozd, priključek 2262 m | hiša pri 2208 m, gozd | svetilke |
-| 2400–2600 | grmovje, priključek 2525 m, gozd | gozd, njiva, velika stavba pri 2537 m | svetilke; ribnik OSM 548387865 je narisan, 57 m od ceste, za drevjem |
-| 2600–2800 | pet hiš 2705–2787 m | velika stavba pri 2737 m, priključek 2717 m | svetilke |
-| 2800–3000 | hiše 2800–2905 m, priključka | grmovje, gozd | svetilke; nadstrešek OSM 1057855943 (2843 m) sega na igrin širši rob ceste in ni narisan |
-| 3000–3200 | gozd, skale | priključek 3153 m, gozd | svetilke; lege skal so igrine |
-| 3200–3400 | priključek 3341 m, grmovje | gozd | svetilke; ulica 3371 m ni narisana (»Ob cesti«) |
-| 3400–3600 | hiše, drevje | hiše, priključek 3527 m | svetilke |
-| 3600–3800 | hiše, gozd | hiše, dovoz 3719 m | svetilke |
+| 800–1000 | morje ob nasipu | park do ~0,85 km, morje | **svetilke in kamnit rob: dodano (23. 12., predpostavka)** |
+| 1000–1200 | **mali otoček 1,04–1,08 km: dodan** | morje | **svetilke, kamnit rob: dodano** |
+| 1200–1400 | gozdnati otoček, stavba pri 1260 m | gozd, stavba pri 1220 m | **svetilke, kamnit rob do 1218 in od 1366 m: dodano** |
+| 1400–1600 | morje, od 1540 m gozd | morje, od 1540 m industrijsko območje | **svetilke: dodano** |
+| 1600–1800 | gozd, mangrove | tri hale, odprta tla | **svetilke: dodano**; višine hal niso znane |
+| 1800–2000 | gozd, mangrove | odprta tla, gozd | **svetilke: dodano** |
+| 2000–2200 | priključek ulice, gozd | gozd, mangrove, voda | **svetilke: dodano** |
+| 2200–2400 | gozd, priključek 2262 m | hiša pri 2208 m, gozd | **svetilke: dodano** |
+| 2400–2600 | grmovje, priključek 2525 m, gozd | gozd, njiva, velika stavba pri 2537 m | **svetilke: dodano**; ribnik OSM 548387865 je narisan, 57 m od ceste, za drevjem |
+| 2600–2800 | pet hiš 2705–2787 m | velika stavba pri 2737 m, priključek 2717 m | **svetilke: dodano** |
+| 2800–3000 | hiše 2800–2905 m, priključka | grmovje, gozd | **svetilke: dodano**; nadstrešek OSM 1057855943 (2843 m) sega na igrin širši rob ceste in ni narisan |
+| 3000–3200 | gozd, skale | priključek 3153 m, gozd | **svetilke: dodano**; lege skal so igrine |
+| 3200–3400 | priključek 3341 m, grmovje | gozd | **svetilke: dodano**; ulica 3371 m ni narisana (»Ob cesti«) |
+| 3400–3600 | hiše, drevje | hiše, priključek 3527 m | **svetilke: dodano** |
+| 3600–3800 | hiše, gozd | hiše, dovoz 3719 m | **svetilke: dodano** |
 | 3800–3990 | hiše | hiše, tri drevesa OSM | za ciljem, pregledano samo do 3,8 km |
 
 V posnetkih ni lebdečih predmetov, lukenj, predmetov na cesti ali stavb brez tal. Sredinska črta se z OpenStreetMap ujema na ~0,5 m; vse stavbe OSM do 60 m so v podatkih proge (nenarisane so navedene zgoraj in pri parku).
@@ -83,15 +83,15 @@ V posnetkih ni lebdečih predmetov, lukenj, predmetov na cesti ali stavb brez ta
 Ocene avtorja pregleda (1–5; neodvisni pregled druge seje še manjka):
 
 - **Cesta 3** (prej 3): potek, asfalt in dva pasova po OSM; širina 10 m je igrina, za črte, robnike, pločnik in podobo mostu vira ni.
-- **Predmeti 3** (prej 2): park in priključki po OSM; svetilke 822–3961 m so odprto vprašanje, lege ograj so igrine.
+- **Predmeti 3** (prej 2): park in priključki po OSM; svetilke 822–3961 m dodane po odločitvi uporabnika (predpostavka, »Odločeno 23. 12.«), lege ograj so igrine.
 - **Stavbe 4** (prej 2): obrisi in lege po OSM; višin, barv in fasad v virih ni, zato ne več.
 - **Rastje 4** (prej 2): gozd, mangrove in grmovje po WorldCover, OSM in kartah krošenj; posamezna drevesa niso kartirana.
-- **Teren 3** (prej 2): otočka in obala po OSM in DEM; rob nasipov (kamen, beton ali trava) in natančna višina tal pod krošnjami iz virov nista razvidna.
+- **Teren 3** (prej 2): otočka in obala po OSM in DEM; rob nasipov je kamnit po odločitvi uporabnika (predpostavka); gradivo in natančna višina tal pod krošnjami iz virov nista razvidna.
 
-Odprto za uporabnika (nič od tega ni narejeno):
+Odločeno 23. 12. 2026 (uporabnik; `js/world-realizem15-koror.js`, vožnja enaka):
 
-1. **Ulične svetilke 822–3961 m**: OSM ima `lit=yes`, razmika in oblike ne. A: svetilke po splošnem vzorcu igre (predpostavka). B: ostane brez.
-2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. A: ostane trava. B: nizek kamnit rob ob vodi (predpostavka).
+1. **Ulične svetilke 822–3961 m**: OSM ima `lit=yes`, razmika, strani in oblike ne. **Izbrano A:** 79 svetilk levo, vsakih 40 m (`LAMP`), 1 m za ograjo, splošna oblika igre. Kjer bi svetilka stala v ustju ceste ali v stavbi, je premaknjena za največ 16 m. Razmik, stran in oblika so predpostavka.
+2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. **Izbrano B:** nizek kamnit rob na obeh straneh, na črti, kjer breg preide v vodo (`EDGE`), 0,3–0,45 m nad gladino; kjer se kopno nadaljuje, ga ni. Kamen in višina sta predpostavka. Levo pri ~840–875 m teče rob do ~1 m pred peščeno plitvino.
 
 ## Dan dirke
 

@@ -311,6 +311,12 @@ Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom
 4. Ne, brez dneva dirke.
 
 En »ok« = B. **Odločeno 9. 12.: C** (#1621); privzeto v kodi je C.
+
+### `koror-svetilke`, `koror-rob` (23. 12. 2026, PR #2197) — **odločeno 23. 12.**
+
+- Svetilke 822–3961 m: **A**, 79 svetilk levo, vsakih 40 m.
+- Rob nasipov 822–1218 in 1366–1540 m: **B**, nizek kamnit rob ob vodi. Vožnja je enaka. Podrobno: `docs/proge/koror.md`.
+
 ### `bathurst-dan-dirke`
 
 Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
