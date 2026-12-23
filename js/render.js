@@ -2819,7 +2819,7 @@ const Render = (function () {
         const dd = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), dec.material);
         dd.position.set(-0.28 * sxr, 0.66, sd * (0.90 * szr + 0.02));
         dd.rotation.y = sd > 0 ? 0 : Math.PI;
-        bodyG.add(dd);
+        bodyG.add(dd); (dec.sideNums || (dec.sideNums = [])).push(dd);
       }
     }
     const wf = [], wr = [], wm = [];
@@ -2996,6 +2996,7 @@ const Render = (function () {
         });
       }
       this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = additive ? 6 : 5;
+      this.drawn = false; this.points.onAfterRender = () => { this.drawn = true; };   // (drawn once with none alive: its shader made ahead; then only with a live one, update)
     }
     emit(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, grav, drag, floor, keep) {
       if (this.mute) return;   // (a view's first frame: its old news not emitted again, the random numbers for it drawn all the same: updateCars)
@@ -3008,9 +3009,10 @@ const Render = (function () {
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
     update(dt) {
-      const n = this.max, I = this.info;
+      const n = this.max, I = this.info; let live = false;
       for (let i = 0; i < n; i++) {
         if (this.life[i] <= 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; continue; }
+        live = true;
         this.life[i] -= dt;
         const t = 1 - this.life[i] / this.ml[i];
         const dr = Math.max(0, 1 - this.drag[i] * dt);
@@ -3022,6 +3024,7 @@ const Render = (function () {
         if (I) I[i * 2 + 1] = t;
       }
       this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
+      this.points.visible = live || !this.drawn;   // (none alive: no draw call)
     }
     clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
   }
@@ -9859,6 +9862,26 @@ const Render = (function () {
       Object.assign(xSh, { px: new Float32Array(XSH_N), py: new Float32Array(XSH_N), pz: new Float32Array(XSH_N), sc: new Float32Array(XSH_N), hit: new Float32Array(XSH_N), cell: new Float64Array(XSH_N).fill(NaN), grid: new Map() });   // (driven over: xShardsRun)   // (lit by nothing: bright on the road in the sun and in the shade alike)
       for (let i = 0; i < XSH_N; i++) xSh.setColorAt(i, XSH_GLASS);
   }
+  // drawn only when a piece shows (one mesh for the whole race, never culled: a draw call for the rivals' glass far off or behind the
+  // camera as well): on the screen and over half a pixel. With none laid it stays on (nothing drawn; its shader made ahead, rdWarm)
+  function xShardsSee() {
+    const S = xSh; if (!S || !S.count) { if (S) S.visible = true; return; }
+    camera.updateMatrixWorld(); const E = _xm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, cv = renderer.domElement;
+    const R = 0.022 * camera.projectionMatrix.elements[5] * cv.height * 0.5 / 0.5; let on = false;   // (m of distance per size, a piece of 2.2 cm at size 1)
+    for (let k = 0; k < S.count && !on; k++) {
+      const sc = S.sc[k]; if (!(sc > 0)) continue; const x = S.px[k], y = S.py[k], z = S.pz[k], w = E[3] * x + E[7] * y + E[11] * z + E[15];
+      if (w < 0 || w > sc * R) continue; const m = w + 0.2;
+      on = Math.abs(E[0] * x + E[4] * y + E[8] * z + E[12]) < m * 1.05 && Math.abs(E[1] * x + E[5] * y + E[9] * z + E[13]) < m * 1.05;
+    }
+    S.visible = on;
+  }
+  // the rally's side numbers, one-sided: with the camera behind a number's plane (from behind the car: both) nothing of it shows, so it is
+  // not drawn (its layers, not its visible: that is the damage's and the far car's)
+  function sideNumSee() {
+    const cp = camera.position;
+    for (const v of views) { const L = v.dec && v.dec.sideNums; if (!L) continue;
+      for (const o of L) { o.updateWorldMatrix(true, false); const E = o.matrixWorld.elements; o.layers.mask = E[8] * (cp.x - E[12]) + E[9] * (cp.y - E[13]) + E[10] * (cp.z - E[14]) > 0 ? 1 : 0; } }
+  }
   function xShardsReset() { if (xSh) { xSh.count = 0; xSh.k = 0; xSh.grid.clear(); xSh.cell.fill(NaN); } }
   // driven over (the user's): a car's footprint over pieces on the road scatters them, once a pass (XSH_RUN.again s): some fly off (gone, a
   // glint thrown up), the others pushed aside, smaller and faded towards the road, so the less of it is there the more it is driven over.
@@ -11745,7 +11768,7 @@ const Render = (function () {
     { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
       skyStep(on); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
-    asStep();
+    asStep(); xShardsSee(); sideNumSee();
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
