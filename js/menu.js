@@ -1175,12 +1175,20 @@
     const ok = D.open({
       root: app, view: v, izid: izid || null, from: () => $('.k-strip', app),
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
+      act: (a) => { started = true; if (NZ()) NZ().clear(); dolShut(); G.act(a === 'sola-go' ? 'sola-kraj' : a); },   // (a place's own way in, SCHOOL: the map closed first; the drive's Nazaj comes back to the place, kraj)
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
     if (ok === false) return false;
     if (izid && G.karieraIzid) G.karieraIzid(true);   // (shown once)
     if (NZ()) NZ().push('dolina', () => { if (dolOpen()) DO().close(true); });
     return true;
+  }
+  // back at a place of the career's map (js/game.js: Nazaj after the drive begun in SCHOOL's window), from the title; false: no map
+  function kraj(id) {
+    if (!ready || screen !== 'title' || !dolCan()) return false;
+    titleSub = 'career'; sheet = null; render();
+    if (!dolina() || !window.MenuAtlas || !MenuAtlas.isOpen()) return dolOpen();
+    MenuAtlas.blizu(id); return true;
   }
   function izGo(id) {   // the screen to the quick list's track (false: none such in the mode's list)
     const L = TRACKS(), i = L.findIndex(t => t.id === id); if (i < 0) return false;
@@ -2413,5 +2421,5 @@
   const COLUMN = window.matchMedia ? matchMedia('(min-width: 640px) and (orientation: portrait)') : null;
   const covers = () => ready && !!app && shown === 'track' && !(COLUMN && COLUMN.matches);
   // fromTrack: the garage was opened from the track step (game.js garageOpen keeps it for the way back: garageBack, straight to this step)
-  window.Menu = { init, show, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, beforeRace, get fromTrack() { return carFrom; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, nu: nuOn, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
+  window.Menu = { init, show, hide, refresh, kraj, covers, padRoot, padKey, get ready() { return ready; }, beforeRace, get fromTrack() { return carFrom; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, nu: nuOn, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
 })();
