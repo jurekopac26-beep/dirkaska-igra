@@ -7,8 +7,8 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('snov ograj: datoteka = svet proge');
 const srv = await serve();
 const browser = await launch();
-// stalni vzorec: jeklo, beton in gume (spa), bale (harju), kamen z vrzelmi (hiva), svet brez barKind (kotor); PROGE: samo proge spremembe
-const STALNE = ['spa', 'harju', 'hiva', 'kotor'];
+// stalni vzorec: jeklo, beton in gume (spa), bale (harju), kamen z vrzelmi (hiva), svet brez barKind (tatev); PROGE: samo proge spremembe
+const STALNE = ['spa', 'harju', 'hiva', 'tatev'];
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'low', shadows: 0, camera: 'chase' }, { width: 480, height: 270 });
   const prosto = await page.evaluate(() => Core.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));
