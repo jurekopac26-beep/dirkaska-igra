@@ -75,6 +75,30 @@ for (const real of [0, 1]) {
   } else check('a loose vehicle into another', false, 'no two cars');
 }
 
+// a loose vehicle into a motorbike and a bicycle, slow and fast: the rider always comes off, also when the knock alone makes a wreck of it
+// (Traffic._dent knocks it loose itself then); a car knocked that hard gets its spin too
+{
+  const into = (k, u) => {
+    for (const id of [TRACK, 'cusco', 'caracoles', 'rastro', 'riohondo']) {
+      if (!C.TRACKS.some(d => d.id === id)) continue;
+      const tf = race(id).tf, a = tf.veh.find(isCar), b = tf.veh.find(o => o !== a && kind(k)(o)); if (!a || !b) continue;
+      b.v = 0; tf._pose(b, 0); b.w = 0; tf._knock(a);
+      const ch = Math.cos(b.h), sh = Math.sin(b.h), d = (a.len + b.len) / 2 - 0.15;
+      a.x = b.x + ch * d; a.z = b.z + sh * d; a.h = b.h + Math.PI; a.vx = -ch * u; a.vz = -sh * u; a.w = 0;
+      tf._bump(a, b);
+      return { b, v: -(b.vx * ch + b.vz * sh) };
+    }
+    return null;
+  };
+  for (const [k, name] of [[3, 'a motorbike'], [4, 'a bicycle']]) {
+    const L = [8, 12, 16, 20, 25].map(u => [u, into(k, u)]);
+    check(`a loose car into ${name} at 8 to 25 m/s: knocked on, its rider thrown off`, L.every(([u, e]) => e && e.b.st === 1 && e.v > 0.5 * u && e.b.rider && e.b.rider.bike === e.b), L.map(([u, e]) => e ? `${u}: ${e.b.rider ? 'off' : 'STILL ON'}${e.b.wreck ? ', wreck' : ''}` : `${u}: none`).join('; '));
+    check(`at 25 m/s ${name} is a wreck by that one knock`, !!L[4][1] && L[4][1].b.wreck === 1);
+  }
+  const W = into(0, 30);
+  check('a loose car into a car at 30 m/s: a wreck, spun', W && W.b.wreck === 1 && W.b.st === 1 && W.b.w !== 0, W && `w ${f2(W.b.w)}`);
+}
+
 // many at once: every vehicle of the traffic hit keeps its damage (more than the full Cars' count); given back to the traffic, whole again
 {
   const r = race(TRACK), tf = r.tf, L = tf.veh.filter(v => !v.off && v.st === 0);
