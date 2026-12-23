@@ -265,7 +265,7 @@
   function zvCards({ root, tex, scen, out }, st) {
     const T = API.T, N = T.N, ds = T.ds, w = T.w, bankY = T.bank && API.nrBankY ? API.nrBankY : () => 0;
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + bankY(i, o), T.pz[i] + T.nz[i] * o];
-    const kerb = (i, side) => !!(T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70));   // (the builder's rule: the inside of every bend, the outside of the tighter ones)
+    const kerb = (i, side) => !!T.kerbLR[side > 0 ? 1 : 0][i];   // (def.kerbs: where the map has them, as the builder)
     // the mown grass: 3 m bands, light and dark in turn (the verge's own colours and picture), 1.7 cm over the builder's sand
     const g = new GB(true), VG = [0.9, 0.99, 0.86], MOW = 0.7, VD = [VG[0] * (1 - 0.22 * MOW), VG[1] * (1 - 0.15 * MOW), VG[2] * (1 - 0.18 * MOW)], Y = 0.045, FADE = 8, uv = (p) => [p[0] / 14, -p[2] / 14];
     for (const [a, b, side] of T.def.mown || []) {

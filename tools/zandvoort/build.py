@@ -88,6 +88,9 @@ TYRES = [[352, 489, -1], [714, 795, -1], [1646, 1876, -1], [2049, 2151, -1], [22
 # mown grass: [from, to, side], the wide verges that no source has as gravel (OSM has no gravel, sand or run-off outline there): grass to the
 # tyres (Core's def.mown, Track.surface) and mown in stripes to the eye (js/world-zandvoort.js, zvCards). Left at 3485-3645 m stays gravel (OSM)
 MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]]
+# the kerbs, [from, to, side] (metres from the finish line): OSM's barrier=kerb along the road (ODbL, read 23 Dec 2026), 16 left and 11 right;
+# their width (1.5 m) is the game's. Ways 1318369318, 1318796969 and 1318796972 are not by this road and are left out
+KERBS = [[348, 410, 1], [434, 516, -1], [590, 650, -1], [682, 724, 1], [722, 780, -1], [798, 920, -1], [896, 982, 1], [1042, 1066, -1], [1098, 1142, 1], [1248, 1296, -1], [1370, 1404, 1], [1502, 1524, -1], [1700, 1752, 1], [1800, 1860, -1], [1888, 1938, -1], [2016, 2040, 1], [2080, 2248, -1], [2246, 2272, 1], [2334, 2372, -1], [2484, 2568, -1], [2578, 2654, 1], [2782, 2806, -1], [3002, 3052, -1], [3086, 3108, 1], [3118, 3220, -1], [3208, 3298, 1], [3454, 3478, -1]]
 # gravel traps on their real outlines: [side, [[m, inner, outer], ...]] (metres from the finish line; metres from the centre line), the outlines
 # of OSM's natural=shingle (ODbL, read 23 Dec 2026) cut across the centre line every metre and thinned to 0.3 m; way 1069289277's end past
 # 3202 m lies behind the rail and is left out. A trap past the barrier's line is cut there by the game (Core's def.traps). Everything else by
@@ -275,6 +278,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres and guard_rail with material=tyres): the look of the barrier, on the same line
     mown: %(mown)s,   // mown grass [from, to, side]: wide verges that are grass and not gravel (no source has gravel there): grass grip, mown stripes
     traps: %(traps)s,   // gravel traps on their OSM outlines [side, [[m, inner, outer], ...]] (m from the finish line, m from the centre line): Core's trI/trO, the builder's sand
+    kerbs: %(kerbs)s,   // the kerbs where OSM has them [from, to, side] (m from the finish line, -1 left, 1 right): Core's kerbLR
     stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
@@ -287,7 +291,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), zvh=zvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), mown=json.dumps(MOWN), traps=json.dumps(TRAPS), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
+           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), mown=json.dumps(MOWN), traps=json.dumps(TRAPS), kerbs=json.dumps(KERBS), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zandvoort.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

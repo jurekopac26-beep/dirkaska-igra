@@ -113,6 +113,17 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   for (const [sd, P] of TP) { const W = P.map(p => { const i = T.idx(T.startS + p[0]); return Math.max(0, Math.min(p[2], (sd > 0 ? T.br[i] : T.bl[i]) - 0.7) - p[1]); }), mx = Math.max(...W); if (W[0] > mx / 2 || W[W.length - 1] > mx / 2) blunt++; }
   check('the gravel traps on their OSM outlines: eight, 7 left and 1 right, gravel inside the outline and grass between it and the kerb and behind it in both physics, both ends tapering, none past the barrier, the barrier as without the field',
     TP.length === 8 && TP.filter(t => t[0] > 0).length === 1 && bad === 0 && blunt === 0 && barD === 0 && area > 8000 && area < 20000, `${TP.length} traps, ${Math.round(area)} m2, ${bad} of ${pts} points wrong, ${blunt} blunt ends, ${barD} barrier samples moved`);
+  // the kerbs where OSM has them (def.kerbs): kerb under the tyres on every sample of a stretch, on its own side only, none anywhere else, in both
+  // physics; the barrier's line, the gravel flags, the pit lane's ends and the braking boards those of the track without the field
+  const K = def.kerbs || [], TK = new C.Track(Object.assign({}, def, { kerbs: null })), J = JSON.stringify, mid = (i, o, nova) => { const j = (i + 1) % T.N; return T.surface(T.query((T.px[i] + T.px[j]) / 2 + T.nx[i] * o, (T.pz[i] + T.pz[j]) / 2 + T.nz[i] * o, i, {}), nova); };   // (mid: halfway to the next sample, on the segment that is sample i's)
+  let kBad = 0, kN = [0, 0], one = 0, moved = 0;
+  for (let i = 0; i < T.N; i++) { if (T.bl[i] !== TK.bl[i] || T.br[i] !== TK.br[i] || T.gravL[i] !== TK.gravL[i] || T.gravR[i] !== TK.gravR[i]) moved++;
+    const d = dS(i * T.ds), S = [-1, 1].map(sd => K.some(([a, b, s]) => s === sd && d >= a - 0.01 && d <= b + 0.01)); if (S[0] !== S[1]) one++;
+    for (const h of [0, 1]) { if (S[h]) kN[h]++; for (const o of [0.1, 0.75, 1.4]) for (const nova of [false, true]) { const g = mid(i, (h ? 1 : -1) * (T.w + o), nova); if (g !== 0 && g !== 4 && (g === 1) !== S[h]) kBad++; if (S[h] && g !== 1) kBad++; } } }
+  const BD = T.brakeBoards().flatMap((z, m) => z.boards.filter((b, n) => J(b) !== J(TK.brakeBoards()[m].boards[n])));
+  check('the kerbs where OSM has them: 27 stretches, 16 left and 11 right, kerb on their own side only and nowhere else in both physics; the barrier, the gravel flags, the pit lane\'s ends and the braking boards as without the field, but the 300 board by the left kerb at 2782-2806 m, which stands behind the barrier',
+    K.length === 27 && K.filter(k => k[2] < 0).length === 16 && kBad === 0 && one > 400 && moved === 0 && J(T.pitJ()) === J(TK.pitJ()) && T.brakeBoards().length === TK.brakeBoards().length && BD.length === 1 && BD[0].side === -1 && Math.abs(dS(BD[0].s) - 2790) < 3 && BD[0].kind === 1,
+    `${kN[0] * 2} m left, ${kN[1] * 2} m right, ${kBad} points wrong, ${moved} samples moved`);
 }
 // 5b. the loose parts on the mown verges (Core stepDebris): the ground under a part is the one the race's cars have. Bonnets and wheels thrown onto
 // the middle of each strip (30 m/s along the road; the player's car parked half a lap away), every part's whole state after every step: 'nova'
