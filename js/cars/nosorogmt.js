@@ -225,6 +225,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const pr = [0, 1, 2, 3, 4].map(i => [0.045 * Math.cos(i * Math.PI * 0.4), 0.045 * Math.sin(i * Math.PI * 0.4)]);
             K.sweep(pr, [[1.79, 2.1, 0.08], [1.79, 2.1, 0.3], [1.77, 2.05, 0.58]], RUB, o);
             if (hi) K.cyl([1.76, 2.1, 0.68], [1.76, 2.115, 0.68], 0.025, ALU, oo({ n: 5, capA: null })); });   // (its nut)
+          const FZ = (K.fitted && K.fitted.filter_zraka) || 0;                                                 // (the garage's filter: it stands on the tray's inner half)
+          if (FZ === 7) K.box(1.9, 1.975, 0.47, 0.08, 0.04, 0.2, 0, ST, null, true, o);                       // (the twin cones' stand: their plenum on the tray)
           // the radiator: its core and fins, its top tank, cap, hoses; the overflow's bottle
           K.box(2.36, 1.42, 0, 0.08, 0.6, 1.3, 0, CORE, null, false, o);
           for (const y of hi ? [1.5, 1.58, 1.66, 1.74, 1.82, 1.9, 1.98] : [1.58, 1.74, 1.9]) K.rect(2.3195, y, 0, 1.24, 0.02, FIN, od('-x'));
@@ -245,7 +247,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) K.bar([1.97, 2.15, -0.68], [2.05, 1.985, -0.55], 0.012, RUB, oo({ n: 3 })); });             // (the earth, to the tray)
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's other hidden parts: none stock)
           if (hi) {
-            K.box(1.64, 2.0, 0.42, 0.1, 0.12, 0.2, 0, FIN, [0.2, 0.2, 0.22], true, o);                          // (the fuse box)
+            K.box(1.64, FZ ? 1.98 : 2.0, FZ ? 0.74 : 0.42, 0.1, 0.12, 0.2, 0, FIN, [0.2, 0.2, 0.22], true, o);   // (the fuse box; a garage filter fitted: on the tray's outer half, where the stock drum was)
             K.bar([1.6, 2.2, -0.85], [1.6, 2.2, 0.85], 0.014, RUB, oo({ n: 3 }));                               // (the loom along the firewall)
             K.bar([1.6, 1.86, -0.12], [1.68, 1.86, -0.14], 0.012, ST, oo({ n: 3 })); K.bar([1.6, 2.14, -0.12], [1.7, 2.11, -0.06], 0.008, FIN, oo({ n: 3 }));   // (the fuel line, the throttle's cable)
             K.bar([2.17, 2.08, 0.72], [2.36, 2.065, 0.32], 0.009, RUB, oo({ n: 3 }));                            // (the overflow's hose)
