@@ -507,3 +507,5 @@ Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odg
 
 1. **Steber v travi desno pri ~608 m**: izbrano **B**, odstranjen.
 2. **Šopi trave in drevesa**: izbrano **B**, preoblikovani samo na Pembreyju; največ 850 tisoč oglišč (prej 778), klici risanja enaki.
+3. **Izletni trikotnik desno pri 170–185 m** (`pembrey-pesek`): izbrano **B**, pesek namesto trave, rdeči avto prestavljen; zunaj dosega avtov (razen konice, širine 0,7 m), vožnja enaka. Slika `docs/slike/pembrey-pesek-2312.webp`.
+4. **Robnik pri 1071–1088 m** (`pembrey-robnik`): izbrano **A**, brez robnika, kot zdaj.
