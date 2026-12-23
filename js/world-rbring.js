@@ -1058,16 +1058,31 @@
     const TC = LK.tier || [[0.7, 0.71, 0.74], [0.58, 0.59, 0.62], [0.62, 0.63, 0.66]], RC = LK.roof || [[0.93, 0.94, 0.95], [0.62, 0.64, 0.68], [0.85, 0.86, 0.88]];   // (the tiers' and the roof's colours: concrete and steel, or the 1930s' timber)
     const tierScen = LK.tierCast === false ? new Chunks(128 * CKF) : scen;   // (a look can keep the tiers out of the shadow pass: the roof, the back wall and the columns still cast)
     let nStands = 0;
-    for (const [sa, sb, side, rows, roof, sections, orange, name, front] of def.stands || []) {   // (front: where a track's sources put the stand's front, m from the centre line; else 2.6 m behind the barrier)
+    const nearS = (x, z) => { let bd = 1e18, bi = 0; for (let i = 0; i < T.px.length; i++) { const e = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (e < bd) { bd = e; bi = i; } } return bi * T.ds; };
+    // (front: where a track's sources put the stand's front, m from the centre line; else 2.6 m behind the barrier. line: a stand that does not
+    // follow the road, by the track's sources: its front edge in the world [x, z, ...], in the track's direction; the tiers go out from it at
+    // right angles (the corners eased over 12 m), the sections are counted along it, and sa..sb stay the road's range for the walls and the roadside)
+    for (const [sa0, sb0, side, rows, roof, sections, orange, name, front, line] of def.stands || []) {
+      const WL = line ? { P: [], cum: [0] } : null;
+      if (WL) for (let k = 0; k < line.length; k += 2) { WL.P.push([line[k], line[k + 1]]); if (k) WL.cum.push(WL.cum[WL.cum.length - 1] + Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1])); }
+      const wPos = (e) => { const { P, cum } = WL; e = clamp(e, 0, cum[cum.length - 1]); let k = 0; while (k + 2 < P.length && cum[k + 1] < e) k++; const t = (e - cum[k]) / Math.max(1e-6, cum[k + 1] - cum[k]); return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t]; };
+      // a station of a stand: on the road's offset curve (s) or on the stand's own line (w: the point and the way out of the stand)
+      const stn = (d) => {
+        if (!WL) { const s = sAt(d), i = T.idx(s); return { s, i, tx: T.tx[i], tz: T.tz[i], ox: side * T.nx[i], oz: side * T.nz[i], hd: T.hd[i] }; }
+        const p = wPos(d), p0 = wPos(d - 6), p1 = wPos(d + 6), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), tx = (p1[0] - p0[0]) / l, tz = (p1[1] - p0[1]) / l, s = nearS(p[0], p[1]);
+        return { s, i: T.idx(s), w: [p[0], p[1], -tz * side, tx * side], tx, tz, ox: -tz * side, oz: tx * side, hd: Math.atan2(tz, tx) };
+      };
+      const at = (q, o) => q.w ? [q.w[0] + q.w[2] * o, q.w[1] + q.w[3] * o] : atSf(q.s, side * o);
+      const sa = WL ? 0 : sa0, sb = WL ? WL.cum[WL.cum.length - 1] : sb0;
       const dep = 0.95, rise = 0.6, secL = (sb - sa) / sections, gap = sections > 1 ? 3 : 0, cg = crowdG[orange ? 1 : 0];
       for (let sec = 0; sec < sections; sec++) {
         const a = sa + sec * secL + gap / 2, b = sa + (sec + 1) * secL - gap / 2, rows2 = [], st = [];
         // stations every 5 m: the tiers run as straight lines along the stand (the ground at the front, smoothed over +-15 m), the whole
         // profile lifted where the slope behind would come through a tier (that lift smoothed too)
         for (let d = a; d <= b + 0.01; d += Math.min(5, Math.max(1, b - d))) {
-          const s = sAt(d), i = T.idx(s), f0 = Math.max((side > 0 ? T.br[i] : T.bl[i]) + 2.6, front || 0), g0 = nrGround(...atSf(s, side * f0).slice(0, 2)) + 0.1; let lift = 0;
-          for (let k = 0; k < rows; k++) lift = Math.max(lift, nrGround(...atSf(s, side * (f0 + (k + 1) * dep)).slice(0, 2)) + 0.35 - (g0 + 0.55 + k * rise));
-          st.push({ s, f0, g0, lift });
+          const q = stn(d), i = q.i, f0 = WL ? 0 : Math.max((side > 0 ? T.br[i] : T.bl[i]) + 2.6, front || 0), g0 = nrGround(...at(q, f0).slice(0, 2)) + 0.1; let lift = 0;
+          for (let k = 0; k < rows; k++) lift = Math.max(lift, nrGround(...at(q, f0 + (k + 1) * dep).slice(0, 2)) + 0.35 - (g0 + 0.55 + k * rise));
+          q.f0 = f0; q.g0 = g0; q.lift = lift; st.push(q);
         }
         const sm = (f, r) => st.map((q, m) => { let t = 0, n = 0; for (let e = -r; e <= r; e++) { t += f(st[clamp(m + e, 0, st.length - 1)]); n++; } return t / n; });
         const lmax = st.map((q, m) => { let v = 0; for (let e = -2; e <= 2; e++) v = Math.max(v, st[clamp(m + e, 0, st.length - 1)].lift); return v; });
@@ -1075,15 +1090,15 @@
         st.forEach((q, m) => {   // (the front line smoothed too: round the outside of a bend the barrier's offset wanders)
           const s = q.s, f0 = Math.max(F0[m], q.f0 - 0.4), gy = G0[m] + Math.max(0, L0[m]), prof = [[f0 - 0.3, Math.min(gy, q.g0) - 0.6]]; let y = gy;
           for (let k = 0; k < rows; k++) { const o = f0 + k * dep; y = gy + 0.55 + k * rise; prof.push([o, y], [o + dep, y]); }
-          const back = f0 + rows * dep; prof.push([back, y + 1.2], [back + 0.35, y + 1.2], [back + 0.35, nrGround(...atSf(s, side * (back + 0.5)).slice(0, 2)) - 0.5]);
-          const pts = prof.map(([o, yy]) => { const [x, z] = atSf(s, side * o); return [x, yy, z]; });
-          rows2.push({ s, pts, prof, top: y + 1.2 + 3.1, o0: f0 + rows * dep * 0.48, o1: back + 0.95 });   // (the roof over the upper half: the low cameras still see the track past it)
+          const back = f0 + rows * dep; prof.push([back, y + 1.2], [back + 0.35, y + 1.2], [back + 0.35, nrGround(...at(q, back + 0.5).slice(0, 2)) - 0.5]);
+          const pts = prof.map(([o, yy]) => { const [x, z] = at(q, o); return [x, yy, z]; });
+          rows2.push({ s, w: q.w, tx: q.tx, tz: q.tz, ox: q.ox, oz: q.oz, hd: q.hd, pts, prof, top: y + 1.2 + 3.1, o0: f0 + rows * dep * 0.48, o1: back + 0.95 });   // (the roof over the upper half: the low cameras still see the track past it)
         });
         for (let m = 0; m + 1 < rows2.length; m++) {   // the concrete: the front, riser and tread per tier, the back wall; each face looks out of the stand
           const A = rows2[m], B = rows2[m + 1], g = scen.get(A.pts[1][0], A.pts[1][2]), gT = tierScen.get(A.pts[1][0], A.pts[1][2]), n = A.pts.length;
           for (let e = 0; e + 1 < n; e++) { const a0 = A.pts[e], a1 = A.pts[e + 1], b0 = B.pts[e], b1 = B.pts[e + 1], up = Math.abs(a1[1] - a0[1]) < 0.05;
             const o0 = A.prof[e][0], o1 = A.prof[e + 1][0], om = (o0 + o1) / 2, ym = (a0[1] + a1[1]) / 2;
-            const [ix, iz] = atSf(A.s, side * (up ? om : e >= n - 3 ? om - 1 : om + 1)), ins = [ix, up ? ym - 1 : ym, iz];   // (treads: below; risers: behind; the back wall: in front)
+            const [ix, iz] = at(A, up ? om : e >= n - 3 ? om - 1 : om + 1), ins = [ix, up ? ym - 1 : ym, iz];   // (treads: below; risers: behind; the back wall: in front)
             (e >= n - 3 ? g : gT).quadO(a0, a1, b1, b0, up ? TC[0] : e >= n - 3 ? TC[1] : TC[2], ins); }
         }
         for (let m = 0; m + 1 < rows2.length; m++) {   // the crowd on the treads (a strip on each tier)
@@ -1096,30 +1111,30 @@
         if (roof) for (let m = 0; m + 1 < rows2.length; m++) {   // the roof: a slab over the upper half, tilted up towards the track, columns at the back
           const A = rows2[m], B = rows2[m + 1], tA = A.top, tB = B.top, a0 = A.o0, a1 = A.o1, b0 = B.o0, b1 = B.o1;
           if (underWing(A) || underWing(B)) continue;
-          const q = (R2, o, y) => { const [x, z] = atSf(R2.s, side * o); return [x, y, z]; };
+          const q = (R2, o, y) => { const [x, z] = at(R2, o); return [x, y, z]; };
           const g = scen.get(A.pts[1][0], A.pts[1][2]), rc = RC[0], ru = RC[1];
           g.quadO(q(A, a0, tA + 0.8), q(B, b0, tB + 0.8), q(B, b1, tB), q(A, a1, tA), rc, q(A, (a0 + a1) / 2, tA - 5));   // (seen from above: light)
           g.quadO(q(A, a0, tA + 0.5), q(B, b0, tB + 0.5), q(B, b1, tB - 0.3), q(A, a1, tA - 0.3), ru, q(A, (a0 + a1) / 2, tA + 5));
           g.quadO(q(A, a0, tA + 0.5), q(B, b0, tB + 0.5), q(B, b0, tB + 0.8), q(A, a0, tA + 0.8), RC[2], q(A, a0 + 3, tA));   // the front edge
-          if (m % 2 === 0) { const [x, z] = atSf(A.s, side * (a1 - 0.4)), y0 = nrGround(x, z) - 0.3; box(g, x, y0, z, 0.5, tA - y0, 0.5, T.hd[T.idx(A.s)], [0.86, 0.87, 0.9]); }
+          if (m % 2 === 0) { const [x, z] = at(A, a1 - 0.4), y0 = nrGround(x, z) - 0.3; box(g, x, y0, z, 0.5, tA - y0, 0.5, A.hd, [0.86, 0.87, 0.9]); }
         }
-        for (const r of rows2) { const [x, z] = atSf(r.s, side * (r.prof[0][0] + rows * dep * 0.5)); exclPush(x, z, rows * dep / 2 + 6); CR.exclAdd(x, z, rows * dep / 2 + 3); }
-        for (let m = 0; m < rows2.length; m += 4) { const [x, z] = atSf(rows2[m].s, side * (rows2[m].prof[0][0] + rows * dep * 0.5)); crowdPts.push(x, z, orange ? 1 : 0.8); }   // (for the crowd's sound)
+        for (const r of rows2) { const [x, z] = at(r, r.prof[0][0] + rows * dep * 0.5); exclPush(x, z, rows * dep / 2 + 6); CR.exclAdd(x, z, rows * dep / 2 + 3); }
+        for (let m = 0; m < rows2.length; m += 4) { const [x, z] = at(rows2[m], rows2[m].prof[0][0] + rows * dep * 0.5); crowdPts.push(x, z, orange ? 1 : 0.8); }   // (for the crowd's sound)
         if (LK.smoke && orange && sec % 3 === 1 && rows2.length) { const M3 = rows2[rows2.length >> 1], p = M3.pts[1 + Math.max(0, rows - 3) * 2]; smokeL.push([p[0], p[1], p[2], SMK[Math.floor(RX() * 3)], 1.5 + RX() * 0.4]); }   // flares in the orange stands
-        if (!roof) for (let m = 2; m < rows2.length - 1; m += 6) { const A = rows2[m], [ob, yb] = A.prof[A.prof.length - 3], [x, z] = atSf(A.s, side * (ob + 0.18));   // flags on the back wall of the open stands
+        if (!roof) for (let m = 2; m < rows2.length - 1; m += 6) { const A = rows2[m], [ob, yb] = A.prof[A.prof.length - 3], [x, z] = at(A, ob + 0.18);   // flags on the back wall of the open stands
           flagAt(x, yb, z, 5, pick(LK.flags.stand[orange ? 0 : 1])); }
         const nk = BAN.findIndex(bn => bn[0] === name); let M2 = rows2[rows2.length >> 1];
         if (M2 && underWing(M2)) M2 = rows2[Math.floor(rows2.length * 0.82)];   // (not on the wing: on the roof beyond it)
         if (nk >= 0 && M2 && (sections === 1 || sec % 5 === 2)) {   // the stand's name, big enough for the high cameras: painted on the roof, or on a board leaning back on top of an open stand's back wall
-          const i = T.idx(M2.s), Wd = Math.min(roof ? 24 : 14, (b - a) * 0.8), H = roof ? 3.4 : 2.2, [u0, v0, u1, v1] = AUV(AT.ban + nk), rx = -side * T.tx[i], rz = -side * T.tz[i];   // (the reader's right, looking at the stand from the track)
+          const Wd = Math.min(roof ? 24 : 14, (b - a) * 0.8), H = roof ? 3.4 : 2.2, [u0, v0, u1, v1] = AUV(AT.ban + nk), rx = -side * M2.tx, rz = -side * M2.tz;   // (the reader's right, looking at the stand from the track)
           const oN = roof ? M2.o0 + 1.2 : M2.prof[M2.prof.length - 3][0] - 0.4, yN = roof ? M2.top + 0.8 - 0.8 * (oN - M2.o0) / (M2.o1 - M2.o0) + 0.04 : M2.pts[M2.pts.length - 3][1] + 0.05;
-          const oF = roof ? oN + H : oN + H * 0.55, yF = roof ? yN - 0.8 * H / (M2.o1 - M2.o0) : yN + H * 0.83, [xn, zn] = atSf(M2.s, side * oN), [xf, zf] = atSf(M2.s, side * oF);
+          const oF = roof ? oN + H : oN + H * 0.55, yF = roof ? yN - 0.8 * H / (M2.o1 - M2.o0) : yN + H * 0.83, [xn, zn] = at(M2, oN), [xf, zf] = at(M2, oF);
           const A = [xn - rx * Wd / 2, yN, zn - rz * Wd / 2], B = [xn + rx * Wd / 2, yN, zn + rz * Wd / 2], C = [xf + rx * Wd / 2, yF, zf + rz * Wd / 2], D = [xf - rx * Wd / 2, yF, zf - rz * Wd / 2];
-          ban.quadO(A, B, C, D, W1, [(xn + xf) / 2 + side * T.nx[i] * 1.5, (yN + yF) / 2 - 2, (zn + zf) / 2 + side * T.nz[i] * 1.5], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
-          if (!roof) box(scen.get(xf, zf), (xn + xf) / 2, yN - 0.1, (zn + zf) / 2, Wd + 0.1, (yF - yN) + 0.1, 0.12, T.hd[i], [0.3, 0.31, 0.33], null, true); }   // (its frame)
+          ban.quadO(A, B, C, D, W1, [(xn + xf) / 2 + M2.ox * 1.5, (yN + yF) / 2 - 2, (zn + zf) / 2 + M2.oz * 1.5], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+          if (!roof) box(scen.get(xf, zf), (xn + xf) / 2, yN - 0.1, (zn + zf) / 2, Wd + 0.1, (yF - yN) + 0.1, 0.12, M2.hd, [0.3, 0.31, 0.33], null, true); }   // (its frame)
         nStands++;
       }
-      if (sa < 0 && sb > 0 && def.wing) {
+      if (sa0 < 0 && sb0 > 0 && def.wing) {
         // the wing on the stand (2014): a 90 m racing car rear wing on top of Start-Ziel, the stand's roof there: two end plates (dividing the
         // stand), the main plane over the back rows on slim columns, the flap above it, the media centre's glass front under it behind the
         // stand. All of it stays under the line from the high cameras (kino, iso: behind the stand, looking across it) to a car on the

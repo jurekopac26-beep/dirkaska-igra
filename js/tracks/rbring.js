@@ -80,12 +80,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
     pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md)
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: Start-Ziel (the whole straight, covered, the wing
-    // behind it), Steiermark (Turn 1), the long hill stand (from Turn 1 up the hill, 13 sections), T3, Nord (Turn 4, covered), T9 and T10 (covered);
-    // orange: full of Dutch fans
-    // (from and to along the OSM outlines, docs/proge/rbring-raziskava.md; START · ZIEL ends short of the helicopter's crossing at 170 m)
-    stands: [[-243, 165, -1, 18, 1, 1, 0, 'START · ZIEL'], [272, 333, -1, 10, 0, 1, 0, 'STEIERMARK'], [413, 845, -1, 9, 0, 13, 1, 'BERG'], [1278, 1337, -1, 9, 0, 1, 1, 'T3'],
-      [2077, 2102, -1, 9, 1, 1, 0, 'NORD'], [3714, 3773, -1, 8, 0, 1, 0, 'T9'], [3780, 3876, -1, 9, 1, 1, 0, 'T10']],
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front, line]: Start-Ziel (covered, the wing over
+    // it), Steiermark (Turn 1), the hill stand (from Turn 1 up the hill), T3, Nord (Turn 4, covered), the stand in the infield, T9 and T10
+    // (covered); orange: full of Dutch fans (START · ZIEL ends short of the helicopter's crossing at 170 m)
+    // the tenth field: the stand's front edge by OpenStreetMap's footprints (building=grandstand, ODbL), in the game's metres (x, z, ...), in
+    // the track's direction: the stands stand where the footprints do, 18 to 124 m from the centre line, not along the barrier. The rows fill
+    // the footprint's depth, 24 at most (the heights are in no source). from..to are the road's range for the walls and the roadside (as
+    // before); the stand in the infield has none (0, 0: inside Start-Ziel's). The hill's stand is three blocks and a fourth beyond the gap
+    stands: [[-243, 165, -1, 17, 1, 1, 0, 'START · ZIEL', 18.2, [239.6, -43.3, 206.7, -36.8, 37.9, 8.6, -50.8, 32.4, -133.7, 55, -164.4, 65.1]],
+      [272, 333, -1, 11, 0, 1, 0, 'STEIERMARK', 17.7, [-263.8, 92.3, -296.3, 98.5, -317.9, 104.4, -360.8, 116.1]],
+      [413, 456, -1, 24, 0, 1, 1, '', 41.7, [-401.8, 37.1, -410.9, 17.2, -422.8, -1.6]], [456, 607, -1, 24, 0, 5, 1, 'BERG', 23.7, [-414.4, -6.8, -495.5, -134.6]],
+      [607, 648, -1, 21, 0, 1, 1, '', 26.9, [-498.2, -132.9, -521.1, -169.1]], [658, 845, -1, 20, 0, 6, 1, 'BERG', 31.6, [-529.8, -175.9, -632, -339.1]],
+      [1278, 1337, -1, 24, 0, 1, 1, 'T3', 77.1, [-868.2, -774.1, -779.8, -783]],
+      [2077, 2102, -1, 24, 1, 1, 0, 'NORD', 113.5, [53.5, -695.7, 65.8, -668.6, 76.5, -642.4, 81.9, -616.5, 84.6, -588.9, 84.4, -567.9]],
+      [0, 0, -1, 24, 0, 1, 0, '', 55.8, [-400.2, -389.3, -325.3, -294.6]],
+      [3714, 3773, -1, 21, 0, 1, 0, 'T9', 52.7, [449.5, -312, 448, -305.3, 446.6, -292, 445.2, -281.6, 444.5, -270.9, 446.9, -255.5]],
+      [3780, 3876, -1, 14, 1, 1, 0, 'T10', 33.5, [448.5, -243.6, 444, -230.6, 446.9, -187, 453.3, -104]]],
     wing: [-60, -1],             // the wing on the stand (a 90 m racing car rear wing) on top of Start-Ziel: [metres from the start line of its middle, side]
     ga: [[1370, 1900, -1], [900, 1180, 1], [2600, 2860, 1]],   // spectators on the grass: [from, to, side] (the hill between Turns 3 and 4 and the infield)
     turns: [[-314.9, 81.6], [-642.6, -470.3], [-837.7, -689], [-36.3, -619.2], [-158.5, -489.7], [-461.8, -494.1], [-328, -230.7], [-234.9, -309.6], [357.8, -336], [417.5, -148.9]],   // the apexes of Turns 1-10 (their number boards)

@@ -269,10 +269,16 @@
     // paved ground); beyond 64 m of the road neither says anything
     const out0 = (x, z) => { const n = nrNear(x, z); return n.i < 0 ? 64 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]); };
     const stand = (x, z, m) => {
+      if (standL(x, z, m)) return true;
       const n = nrNear(x, z); if (n.i < 0) return false;
       const d = ((n.i * T.ds - T.startS) % T.len + T.len) % T.len, sd = n.lat > 0 ? 1 : -1, off = Math.abs(n.lat), bar = sd > 0 ? T.br[n.i] : T.bl[n.i];
       return def.stands.some(([a, b, side, rows, , , , , front]) => side === sd && [d, d - T.len].some(q => q > a - 1 - m && q < b + 1 + m) && off < Math.max(bar + 2.6, front || 0) + rows * 0.95 + 1.5 + m);
     };
+    // (a stand on its own line, def.stands' tenth field: its tiers from the line out, wherever it stands)
+    const standL = (x, z, m) => def.stands.some(([, , side, rows, , , , , , L]) => { if (!L) return false;
+      for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), u = ((x - L[k]) * dx + (z - L[k + 1]) * dz) / l, v = side * ((z - L[k + 1]) * dx - (x - L[k]) * dz) / l;
+        if (u > -1 - m && u < l + 1 + m && v > -1.5 - m && v < rows * 0.95 + 1.5 + m) return true; }
+      return false; });
     // the pits: the lane, the boxes' apron, the building and the paddock (all the builder's own) on the right of the main straight
     const pits = (x, z) => {
       const n = nrNear(x, z); if (n.i < 0 || n.lat < 0) return false;
