@@ -492,6 +492,10 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
 - **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 
+## balea-realizem
+
+23. 12. 2026, jure.kopac26 (nad #2189, veja `dodelava/balea-odgovori-2312`). **Odločeno 23. 12. 2026:** krpe z ravnim robom ob mostovih **B, popravi**; raztegnjen vzorec na strmih brežinah **B, popravi**; potok **ostane, kot je**. Vožnja enaka. Izvedeno: `docs/proge/balea.md`, »Odgovori 23. 12.«.
+
 ## dodelava-hiva
 
 7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.
@@ -517,6 +521,9 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `chapman-brezina` (23. 12. 2026, PR #2121, jure.kopac26) — **odločeno 23. 12.: B**
+Desni rob pri Chapmanu: **A** odprt pogled na morje brez brežine; **B** brežina nazaj, avto lahko zapelje nanjo, morje je tam zakrito. Izvedeno na veji `dodelava/chapman-odgovori-2312`; vožnja je enaka kot na `main`.
 
 ### `ella-riohondo-popis` (23. 12. 2026, jure.kopac26)
 
