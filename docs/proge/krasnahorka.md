@@ -93,7 +93,7 @@ Vprašanji tretje faze (priporočena je možnost a):
 1. **Stavba pri 3150 m**: a) ostane nenarisana; b) narisana približno 12 m vstran, za robom trka, torej ne na resničnem mestu; c) narisana na resničnem mestu, vendar se rob trka tam zoži in stavba delno pokrije rob ceste.
 2. **Širine odcepov**: a) ostanejo 7 m; b) ožje po oceni, kar spremeni odprtine v ograji.
 
-Golden: potrebna sta nov posnetek videza za `krasnahorka` in referenca porabe v `tests/golden/perf.json`; tu nista osvežena.
+Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
 
 **Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
 
