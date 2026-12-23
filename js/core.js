@@ -1263,9 +1263,15 @@ const Core = (function () {
       }
       // walls the track sets itself (def.walls = [[from, to, side (-1 left, 1 right), metres past the road edge, ease (m, default 20)], ...],
       // metres after the start line): a pit wall right by the road; on an open road the houses, fences and barriers of a street stage, eased in and out
+      let noRo = null;
       if (this.def.walls && !BB) {
         const i0 = this.def.start ? this.nearestIdx(this.def.start[0], this.def.start[1]) : 0;
         for (const [a, b, side, off, e0] of this.def.walls) { const arr = side > 0 ? BR : BL, e = e0 || 20;
+          if (typeof off !== 'number') {   // (a wall by its own line, off = [[m after the start line, metres from the centre line], ...], straight between them: Bathurst's walls that stand well back; the ground out to it stays grass, no run-off: noRo)
+            const no = noRo || (noRo = [new Uint8Array(N), new Uint8Array(N)]);
+            for (let d = a, k = 0; d <= b; d += ds) { while (k < off.length - 2 && d > off[k + 1][0]) k++; const i = ((i0 + Math.round(d / ds)) % N + N) % N, P = off[k], Q = off[k + 1]; arr[i] = lerp(P[1], Q[1], clamp((d - P[0]) / (Q[0] - P[0]), 0, 1)); no[side > 0 ? 1 : 0][i] = 1; }
+            continue;
+          }
           for (let d = a - e; d <= b + e; d += ds) { const i = open ? clamp(i0 + Math.round(d / ds), 0, N - 1) : ((i0 + Math.round(d / ds)) % N + N) % N, f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); arr[i] = lerp(arr[i], (wa ? wa[i] : w) + off, f); } }
       }
       this.bl = BL; this.br = BR;
@@ -1305,6 +1311,8 @@ const Core = (function () {
       const gl = new Uint8Array(N), gr = new Uint8Array(N);
       for (let i = 0; i < N; i++) { const wi = wa ? wa[i] : w; gl[i] = BL[i] > wi + 11 ? 1 : 0; gr[i] = BR[i] > wi + 11 ? 1 : 0; }
       if (this.def.roadSurface === 'makadam' || this.def.noGravel) { gl.fill(0); gr.fill(0); } // rally stage: grass/forest verge, no gravel traps
+      if (noRo) this.wallOwn = noRo;   // (pitAt: beside such a wall the pit lane keeps its own line)
+      if (noRo) for (let i = 0; i < N; i++) { if (noRo[0][i]) gl[i] = 0; if (noRo[1][i]) gr[i] = 0; }
       this.gravL = gl; this.gravR = gr;
     }
 
@@ -1719,7 +1727,7 @@ const Core = (function () {
       const L = this.len; let d = s - this.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
       if (d < P[1] || d > P[2]) return null;
       const f = (((s % L) + L) % L) / this.ds, i = Math.floor(f) % this.N, j = (i + 1) % this.N, sd = P[0] < 0 ? -1 : 1, B = sd > 0 ? this.br : this.bl, br = lerp(B[i], B[j], f - Math.floor(f));
-      const full = Math.max(P[0] * sd, br + 5), t = Math.min(sstep(P[1], P[1] + (P[4] || 60), d), sstep(P[2], P[2] - 30, d)), o = lerp(this.w + 3.6, full, t);   // a long, gentle way in
+      const full = this.wallOwn && this.wallOwn[sd > 0 ? 1 : 0][i] ? P[0] * sd : Math.max(P[0] * sd, br + 5), t = Math.min(sstep(P[1], P[1] + (P[4] || 60), d), sstep(P[2], P[2] - 30, d)), o = lerp(this.w + 3.6, full, t);   // a long, gentle way in
       const S = this.pitStands, e = S ? Math.min(sstep(S[0] - 26, S[0] - 1, d), sstep(S[1] + 26, S[1] + 1, d)) : 0, wall = br + 0.25, lin = o - 3.5;
       return { d, o, t, br, sd, gap: o - 3.5 < br + 0.8, wall, lin, lout: o + 3.5, inner: wall + 0.12 + Math.max(0, lin - 0.3 - wall - 0.12) * e };
     }
