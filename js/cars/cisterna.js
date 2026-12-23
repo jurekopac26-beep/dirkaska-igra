@@ -268,9 +268,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // the semi-trailer (Core: tlDefBad, tlStep): 30 t with its tank full (a real three-axle fuel tank of this length: ~7 t empty, ~30 t full; O-7-22); its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up)
     trailer: { mass: 30000, len: 12.4, wid: 2.5, ht: 3.56, f: 0.9, ax: [-7.5, -8.8, -10.1], kp: [-1.8, 0.98], rw: 0.5, mu: 1.5, brk: 7.5, look: { build } },
-    // the tractor's look: the TITAN's (its shape, colours, chrome), a little rust low on it: the doors' lower edges, the steps, the bumper's lip
+    // the tractor's look: the TITAN's (its shape, colours, chrome, its engine and its underside, the cabin plain), a little rust low on it: the doors' lower edges, the steps, the bumper's lip
     look: {
-      get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none',
+      get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', budget: { inner: 1400 },   // (the TITAN's inner limit: its engine and its underside are drawn here too)
       build(K) {
         K.lookOf('titan').build(K);
         const R1 = [0.45, 0.24, 0.12], R2 = [0.36, 0.18, 0.09];

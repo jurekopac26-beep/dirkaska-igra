@@ -202,8 +202,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      straight six lengthways between the rails (the intake along its left, the exhaust and the turbo on its right, the gearbox
         //      behind it up to the drive shaft), the intercooler low in the nose before its fan, the radiator behind the grille; under it
         //      all the underside (the garage's view from below). One inner block for the three: 1400, Visoki 1750 (look.budget / budgetHi).
-        //      A vehicle drawing this look as its own tractor (the CISTERNA, K.lookOf) gets the plain cabin and the engine only, within the
-        //      big vehicles' 1200: its own cabin and underside are its own look's to draw ----
+        //      A vehicle drawing this look as its own tractor (the CISTERNA, K.lookOf) gets the plain cabin, the engine and the same
+        //      underside, within the same 1400 (its look's budget) ----
         const own = K.def.id === 'titan', hi = K.hi && own;
         if (own) { const IN = { inner: true, part: 'body' }, DZ = -0.55, SEAT = [0.3, 0.29, 0.28], BLK = [0.06, 0.06, 0.065], LIT = [0.42, 0.47, 0.5], SCR = [0.1, 0.24, 0.3];
           const F = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (a flat face seen from the side `out` points to)
@@ -246,7 +246,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([1.66, 1.0, 0.39], [1.79, 1.0, 0.39], 0.085, RU, inn({ n: 6 }));             // the turbo over the right rail: the turbine (rust) ...
           K.cyl([1.79, 1.0, 0.39], [1.92, 1.0, 0.39], 0.078, AL, inn({ n: 6, capA: null })); // ... and the compressor before it
           K.cyl([1.66, 1.0, 0.39], [1.4, 0.86, 0.31], 0.05, RU, inn(pipe));                  // the down pipe back past the bell housing, down to the pipe between the rails
-          K.cyl([1.4, 0.86, 0.31], own ? [1.0, 0.575, 0.3] : [0.71, 0.77, 0.3], 0.05, RU, inn(pipe));
+          K.cyl([1.4, 0.86, 0.31], [1.0, 0.575, 0.3], 0.05, RU, inn(pipe));
           K.cyl([1.92, 1.0, 0.39], [2.4, 1.0, 0.52], 0.045, AL, inn(pipe));                  // the charge pipes: hot to the intercooler's right end,
           K.cyl([2.4, 1.0, 0.52], [2.6, 0.9, 0.58], 0.045, AL, inn(pipe));
           K.cyl([2.6, 0.9, -0.6], [2.36, 1.0, -0.33], 0.045, AL, inn(pipe));                 // cold from its left end to the plenum
@@ -296,11 +296,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      axle's trailing arms, V stay and cover, the brake chambers at the four wheels, the exhaust: from the turbo's down pipe
         //      the pipe between the rails, the silencer under the right air tank, the pipes up into the two stacks' elbows. Visoki: the
         //      rods' hangers under the rails, the brake lines along the rails, the steering box and drag link, the king pins, the guard's
-        //      folds ----
-        if (own) { const PAN = [0.075, 0.075, 0.08], STL = [0.2, 0.2, 0.215], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
+        //      folds. Drawn for the CISTERNA too (the 23. 12. 2026 decision), so kept light: what only looks up or into another piece is left
+        //      out (the axle's tops and joints), the rods three-sided (Visoki: four), the round pieces six-sided (Visoki: eight) ----
+        { const PAN = [0.075, 0.075, 0.08], STL = [0.2, 0.2, 0.215], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (a flat face seen from the side `out` points to)
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
+          // a box seen from below: its bottom, front and rear, its ends (`ends`: the z signs of those not inside another piece); no top
+          const ub = (cx, y, cz, l, h, w, ends, col) => { const x0 = cx - l / 2, x1 = cx + l / 2, z0 = cz - w / 2, z1 = cz + w / 2, t = y + h;
+            fc([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col, [0, -1, 0]);
+            for (const [x, o] of [[x0, -1], [x1, 1]]) fc([[x, y, z0], [x, t, z0], [x, t, z1], [x, y, z1]], col, [o, 0, 0]);
+            for (const o of ends) { const z = o < 0 ? z0 : z1; fc([[x0, y, z], [x1, y, z], [x1, t, z], [x0, t, z]], col, [0, 0, o]); } };
+          const NR = hi ? 4 : 3, NC = hi ? 8 : 6;
           K.part('body', () => {
             // the cab's floor over the engine and the front module's walls from inside (the module's loft has no floor)
             fc([[0.71, 1.15, -1.19], [2.6, 1.15, -1.19], [2.6, 1.15, 1.19], [0.71, 1.15, 1.19]], PAN, [0, -1, 0]);
@@ -309,21 +316,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             // the guard plate under the sump and the intercooler
             fc([[1.84, 0.41, -0.38], [2.62, 0.4, -0.38], [2.62, 0.4, 0.38], [1.84, 0.41, 0.38]], STL, [0, -1, 0]);
             // the front beam axle (dropped between the rails, under the crankcase), its ends, the spring perches, the tie rod, the radius rods (Visoki: their hangers)
-            K.box(1.65, 0.42, 0, 0.1, 0.09, 1.12, 0, STL);
-            for (const sd of [-1, 1]) { K.box(1.65, 0.48, sd * 0.71, 0.1, 0.09, 0.3, 0, STL); K.box(1.65, 0.53, sd * 0.5, 0.22, 0.06, 0.14, 0, STL);
-              if (hi) K.box(2.2, 0.5, sd * 0.45, 0.1, 0.12, 0.08, 0, STL); K.bar([2.16, 0.56, sd * 0.45], [1.7, 0.5, sd * 0.45], 0.028, STL, { n: 4 }); }
-            K.bar([1.47, 0.5, -0.82], [1.47, 0.5, 0.82], 0.02, STL, { n: hi ? 4 : 3 });
+            ub(1.65, 0.42, 0, 0.1, 0.09, 1.12, [], STL);
+            for (const sd of [-1, 1]) { ub(1.65, 0.48, sd * 0.71, 0.1, 0.09, 0.3, [-sd], STL); ub(1.65, 0.53, sd * 0.5, 0.22, 0.06, 0.14, [-1, 1], STL);
+              if (hi) K.box(2.2, 0.5, sd * 0.45, 0.1, 0.12, 0.08, 0, STL); K.bar([2.16, 0.56, sd * 0.45], [1.7, 0.5, sd * 0.45], 0.028, STL, { n: NR }); }
+            K.bar([1.47, 0.5, -0.82], [1.47, 0.5, 0.82], 0.02, STL, { n: NR });
             // the rear axle: the trailing arms from under the rails (Visoki: their hangers), the V stay to the differential, its rear cover
-            for (const sd of [-1, 1]) { if (hi) K.box(-1.25, 0.46, sd * 0.45, 0.1, 0.16, 0.08, 0, STL); K.bar([-1.25, 0.5, sd * 0.45], [-2.0, 0.47, sd * 0.56], 0.03, STL, { n: 4 });
-              K.bar([-1.55, 0.74, sd * 0.36], [-2.02, 0.74, sd * 0.05], 0.025, STL, { n: hi ? 4 : 3 }); }
-            K.cyl([-2.26, 0.55, 0], [-2.33, 0.55, 0], 0.16, ALU2, { n: 8, capA: null, r2: 0.1 });
+            for (const sd of [-1, 1]) { if (hi) K.box(-1.25, 0.46, sd * 0.45, 0.1, 0.16, 0.08, 0, STL); K.bar([-1.25, 0.5, sd * 0.45], [-2.0, 0.47, sd * 0.56], 0.03, STL, { n: NR });
+              K.bar([-1.55, 0.74, sd * 0.36], [-2.02, 0.74, sd * 0.05], 0.025, STL, { n: NR }); }
+            K.cyl([-2.26, 0.55, 0], [-2.33, 0.55, 0], 0.16, ALU2, { n: NC, capA: null, r2: 0.1 });
             // the brake chambers at the four wheels (Visoki: their lines along the rails)
             for (const sd of [-1, 1]) { K.cyl([1.52, 0.6, sd * 0.68], [1.38, 0.62, sd * 0.68], 0.075, ALU2, { n: hi ? 5 : 4 }); K.cyl([-1.86, 0.62, sd * 0.68], [-1.68, 0.64, sd * 0.68], 0.085, ALU2, { n: hi ? 5 : 4 }); }
             // the exhaust: from the down pipe back between the rails, round into the silencer's rear end (under the right air tank,
             // behind the skirt), out of its front end and up into the right stack's elbow, across under the gearbox's tail to the left one
             K.bar([1.0, 0.575, 0.3], [-0.36, 0.575, 0.3], 0.042, EXH, { n: 4 });
             K.bar([-0.36, 0.575, 0.3], [-0.48, 0.52, 0.56], 0.042, EXH, { n: 4 }); K.bar([-0.48, 0.52, 0.56], [-0.3, 0.5, 0.75], 0.042, EXH, { n: 4 });
-            K.cyl([-0.3, 0.5, 0.75], [0.34, 0.5, 0.75], 0.105, EXH, { n: 8 });
+            K.cyl([-0.3, 0.5, 0.75], [0.34, 0.5, 0.75], 0.105, EXH, { n: NC });
             K.bar([0.34, 0.5, 0.75], [0.5, 0.47, 0.75], 0.04, EXH, { n: 4 }); K.bar([0.5, 0.47, 0.79], [0.5, 0.47, -0.79], 0.04, EXH, { n: 4 });
             for (const sd of [-1, 1]) K.bar([0.5, 0.47, sd * 0.75], [0.5, 0.7, sd * 0.75], 0.04, EXH, { n: 4 });
             if (hi) {
