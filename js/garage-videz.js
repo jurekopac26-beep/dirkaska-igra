@@ -1071,7 +1071,9 @@
     if (S.signs) { S.signs.visible = true; S.signs.updateMatrixWorld(true); S.signs.geometry.setDrawRange(48, 6); moveLabel(S.signs); }
     GV.svc.build({ ang: 0.3 });
     GV.wash.build({ v: 2, dsc: 1.66, labelS: 1.2, fx: 2.7777, fz: 3.6218, ext: 'a', label: '' });
-    requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
+    // (after garage.js's start, window.__garage set at its end: the picture as it is placed; built in steps, startSoon, that is frames later)
+    const placed = () => { if (!window.__garage) { requestAnimationFrame(placed); return; } GV.fade = fade(); Garage3D.redraw(); };
+    requestAnimationFrame(placed);
     Garage3D.redraw();
     const urls = SCREENS();
     Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().then(() => im); }))
@@ -1089,7 +1091,8 @@
     if (__mon.hit(x, y)) return { key: 'zaslon', kind: 'zaslon' };   // (only asked here: the tap itself switches the screens, garage.js onTap; a question that repainted both screens made every scan of the picture slow)
     return h;
   };
-  const init0 = Garage3D.init;
-  Garage3D.init = function () { const r = init0.apply(this, arguments); if (Garage3D.ready) build(); return r; };
+  const initG0 = Garage3D.initG;   // (in steps, js/garage.js startSoon: the look its own step, on the graphics card (yield 1); init: all at once)
+  Garage3D.initG = function* (canvas) { yield* initG0(canvas); yield 1; if (Garage3D.ready) build(); };
+  Garage3D.init = function (canvas) { for (const _ of Garage3D.initG(canvas)); };
   window.GarageVidez = GV;
 })();
