@@ -111,7 +111,21 @@ def step_osm(raw):
                 ways[el.get('id')] = [[nd.get('ref') for nd in el.findall('nd')], {t.get('k'): t.get('v') for t in el.findall('tag')}]; el.clear()
             elif el.tag == 'relation':
                 rels[el.get('id')] = [[[m.get('type'), m.get('ref'), m.get('role')] for m in el.findall('member')], {t.get('k'): t.get('v') for t in el.findall('tag')}]; el.clear()
-    json.dump({'box': box, 'nodes': nodes, 'ways': ways, 'rels': rels}, open(os.path.join(raw, C['id'] + '-osm.json'), 'w'), separators=(',', ':'))
+    # land use relations that reach over the box: their missing ways (kept apart, only raster_lu reads them)
+    more = {'nodes': {}, 'ways': {}}
+    for rid, (mem, t) in rels.items():
+        if t.get('type') != 'multipolygon' or not any(test(t) for _, test, _ in LU) or all(ref in ways for typ, ref, _ in mem if typ == 'way'): continue
+        path = os.path.join(raw, 'osm', 'rel-%s.osm' % rid)
+        if not os.path.exists(path):
+            try: data = http_get('https://api.openstreetmap.org/api/0.6/relation/%s/full' % rid)
+            except urllib.error.HTTPError as e:
+                if e.code not in (404, 410): raise
+                print('osm: relation %s is no longer in OSM (%d); its open rings are left out' % (rid, e.code), flush=True); continue
+            open(path, 'wb').write(data); time.sleep(1)
+        X = ET.parse(path).getroot()
+        for n in X.iter('node'): more['nodes'][n.get('id')] = [float(n.get('lat')), float(n.get('lon'))]
+        for w in X.iter('way'): more['ways'][w.get('id')] = [[nd.get('ref') for nd in w.findall('nd')], {}]
+    json.dump({'box': box, 'nodes': nodes, 'ways': ways, 'rels': rels, 'more': more}, open(os.path.join(raw, C['id'] + '-osm.json'), 'w'), separators=(',', ':'))
     print('osm: %d nodes, %d ways, %d relations' % (len(nodes), len(ways), len(rels)))
 
 # ================= 2. the route (waypoints, the shortest way between them over the drivable roads) =================
@@ -463,9 +477,9 @@ LU = [  # (code, test(tags), name)
     (14, lambda t: t.get('amenity') == 'parking' or t.get('highway') in ('pedestrian',) and t.get('area') == 'yes' or t.get('place') == 'square', 'parking / square'),
 ]
 
-def rel_rings(D, mem):
+def rel_rings(D, mem, roles=('outer', '')):
     N, W = D['nodes'], D['ways']
-    segs = [[r for r in W[ref][0] if r in N] for typ, ref, role in mem if typ == 'way' and role in ('outer', '') and ref in W]
+    segs = [[r for r in W[ref][0] if r in N] for typ, ref, role in mem if typ == 'way' and role in roles and ref in W]
     rings = []
     while segs:   # join the outer ways into closed rings
         ring = segs.pop(0)
@@ -483,21 +497,28 @@ def rel_rings(D, mem):
     return rings
 
 def raster_lu(D, F, x0, z0, nx, nz, cell):
-    img = Image.new('L', (nx, nz), 0); dr = ImageDraw.Draw(img)
-    polys = []
+    img = Image.new('L', (nx, nz), 0)
+    polys, more = [], D.get('more', {'nodes': {}, 'ways': {}})
+    R = {k: {**D[k], **more[k]} for k in ('nodes', 'ways')}
+    closed = lambda rings: [r for r in rings if r[0] == r[-1]]
     for wid, (refs, t) in D['ways'].items():
-        if len(refs) > 3 and refs[0] == refs[-1]: polys.append((t, [[D['nodes'][r] for r in refs if r in D['nodes']]]))
+        if len(refs) > 3 and refs[0] == refs[-1]: polys.append((t, [[D['nodes'][r] for r in refs if r in D['nodes']]], []))
     for rid, (mem, t) in D['rels'].items():
-        if t.get('type') == 'multipolygon': polys.append((t, rel_rings(D, mem)))
+        if t.get('type') == 'multipolygon': polys.append((t, closed(rel_rings(R, mem)), closed(rel_rings(R, mem, ('inner',)))))
     for code, test, name in LU:
-        for t, rings in polys:
+        for t, outer, inner in polys:
             try: ok = test(t)
             except Exception: ok = False
             if not ok: continue
-            for ring in rings:
+            mask = Image.new('1', (nx, nz), 0); dr = ImageDraw.Draw(mask)
+            rings = []
+            for ring, v in [(r, 1) for r in outer] + [(r, 0) for r in inner]:
                 lat = np.array([p[0] for p in ring]); lon = np.array([p[1] for p in ring]); x, z = F.xz(lat, lon)
-                pts = list(zip(((x - x0) / cell).tolist(), ((z - z0) / cell).tolist()))
-                if len(pts) > 2: dr.polygon(pts, fill=code)
+                x, z = (x - x0) / cell, (z - z0) / cell
+                rings.append((abs(float(np.sum((x[:-1] - x[0]) * (z[1:] - z[0]) - (x[1:] - x[0]) * (z[:-1] - z[0])))), v, list(zip(x.tolist(), z.tolist()))))
+            for _, v, pts in sorted(rings, key=lambda r: -r[0]):   # the largest first: an island in a hole is drawn after the hole
+                if len(pts) > 2: dr.polygon(pts, fill=v)
+            img.paste(code, (0, 0), mask)
     return np.asarray(img)
 
 def build_grids(F, line, dsm, gnd, T, D, out):
