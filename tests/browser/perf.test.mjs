@@ -226,8 +226,8 @@ try {
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]);
     wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
   });
-  // (Jezero, the test track once measured here too, is frozen: in the game, left out of the tests (O-28-56, decision C on #1275); tests/browser/fleet.test.mjs reads Spa's and the Nürburgring's budgets)
-  const ids = await trackIds(page), Core0 = await page.evaluate(() => Core.TRACKS.map(d => d.id));
+  // (Jezero too, a test track trackIds leaves out: tests/browser/fleet.test.mjs reads its budget from here)
+  const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
   if (tezke) {
     if (update) throw new Error('PERF_TEZKE with --update: the references would be written for only these tracks (update without it)');
     const tez = najtezje(ids, tezke);   // (with PERF_ONLY too, both: tests/run.js's quick round, the heaviest and the changed tracks)
@@ -284,8 +284,7 @@ try {
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
   const polja = GNECA.filter(id => !only || only.includes('gneca') || only.includes('gneca-' + id));
   if (polja.length) await gneca(polja);
-  // (the new map drives on Toskana, frozen but in the game (decision C on #1275): its button behind NEUPORABNO, its budget here while Toskana is in Core.TRACKS)
-  if ((!only || only.includes('newmap')) && Core0.some(id => id === 'toskana')) await newMap();
+  if (!only || only.includes('newmap')) await newMap();
   if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();
