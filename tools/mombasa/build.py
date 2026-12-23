@@ -130,7 +130,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: MO_H.map((h, i) => [i / (MO_H.length - 1), h / 10]),
     widths: %(widths)s,
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.5, 0.22, 0.08, 0.16, 0.04], bike: 2500 },
@@ -160,7 +160,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
            names='\n'.join(names), pts=pts, fly=fly())
-    path = os.path.join(ROOT, 'js', 'tracks', 'mombasa.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'mombasa.js')
+    # keep the side-road rows that tools/cesta/izvoz.py wrote (comment + stranske line) right before points
+    if os.path.exists(path):
+        old = open(path).read().split('\n'); i = next((k for k, l in enumerate(old) if l.startswith('    stranske: ')), None)
+        if i is not None:
+            j = i
+            while j > 0 and old[j - 1].startswith('    //'): j -= 1
+            src = src.replace('    points: [', '\n'.join(old[j:i + 1]) + '\n    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
 # ---- the scenery data for js/world-mombasa.js (js/data/mombasa.js: var MO_DATA) ----

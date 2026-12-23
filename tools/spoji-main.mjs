@@ -16,12 +16,17 @@
 // adds them), so node tools/stamp.js --strip takes off those an older branch brought without a conflict, then --check (a link to a
 // missing file is printed). When nothing is left: git add, git commit --no-edit (the merge commit; after a merge without conflicts the
 // stamps' change goes into it too).
+// Generated files are made again instead of merged by hand: README »Zasluge« (from docs/zasluge/*.md by tools/zasluge.mjs, after every
+// merge; a README.md conflict inside »Zasluge« is no conflict, only the frozen tracks' block in it is merged as text; a line an older
+// branch still put into README »Zasluge« goes into docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same
+// line: both kept; the same key changed differently on both sides stays a conflict; a track's texts are in js/lang/<id>.js), the
+// stamps by stamp.js as above.
 // What is left is listed (file, line of each hunk) and the merge stays open: resolve it, then node tools/stamp.js --strip and --check,
 // git add, git commit --no-edit. Exit code: 0 merged (or already up to date), 1 conflicts left, 2 an error (e.g. uncommitted changes).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -31,6 +36,7 @@ const ref = args.find(a => !a.startsWith('--')) || 'origin/main';
 const PAGES = ['index.html', 'garaza.html'];   // (their conflicts: node tools/stamp.js --merge)
 const UNION = /\.md$|^tests\/run\.js$|^js\/lang\.js$/;
 const LISTS = /^tests\/run\.js$/;
+const LANG = /^js\/lang\.js$/;     // (its lines: many 'sl': 'en' pairs each; merged pair by pair)
 
 const git = (argv) => {
   const r = spawnSync('git', argv, { encoding: 'utf8', maxBuffer: 256 << 20 });
@@ -50,6 +56,7 @@ if (!noFetch && ref.startsWith('origin/')) {
 }
 
 const before = git(['rev-parse', 'HEAD']).out;
+const theirs = git(['rev-parse', '-q', '--verify', ref + '^{commit}']).out;
 const merge = git(['-c', 'merge.conflictStyle=diff3', 'merge', '--no-edit', ref]);
 const conflicts = () => git(['diff', '--name-only', '--diff-filter=U']).out.split('\n').filter(Boolean);
 const unmerged0 = conflicts();
@@ -72,20 +79,67 @@ const checkLinks = () => {
   if (r.status) console.log('Pozor, node tools/stamp.js --check:\n' + ((r.stdout || '') + (r.stderr || '')).trim());
 };
 
+// README »Zasluge«, made again from docs/zasluge/*.md (tools/zasluge.mjs of the merged tree, or of this tool's repository)
+const ZAS_JS = [path.join(ROOT, 'tools', 'zasluge.mjs'), path.join(TOOLS, 'zasluge.mjs')].find(f => fs.existsSync(f));
+const ZAS = ZAS_JS ? await import(pathToFileURL(ZAS_JS).href) : null;
+const ZAS_DIR = path.join(ROOT, 'docs', 'zasluge');
+const zasOn = () => !!ZAS && fs.existsSync(ZAS_DIR);
+const show = (rev, f) => { const r = git(['show', rev + ':' + f]); return r.code ? null : r.out + '\n'; };
+const zasCut = (t) => { const m = /(^|\n)## Zasluge[^\n]*(\n|$)/.exec(t); return m ? m.index + m[1].length : -1; };
+const zasLines = (t) => { const i = t == null ? -1 : zasCut(t); return i < 0 ? [] : t.slice(i).split('\n').filter(l => l.startsWith('- ')); };
+// a side without docs/zasluge (a branch from before it) put its credits into README »Zasluge«: its new and removed lines go to
+// docs/zasluge (a new line into the file of the track it names, else after the line before it, else splosno.md)
+function zasMigrate() {
+  const base = theirs && git(['merge-base', before, theirs]).out;
+  if (!base) return [];
+  const files = new Map();   // name -> lines
+  for (const f of fs.readdirSync(ZAS_DIR).filter(f => f.endsWith('.md'))) files.set(f.slice(0, -3), fs.readFileSync(path.join(ZAS_DIR, f), 'utf8').split('\n').filter(l => l.trim()));
+  const where = (l) => [...files].find(([, ls]) => ls.includes(l));
+  const touched = new Set(), baseL = zasLines(show(base, 'README.md'));
+  for (const side of [before, theirs]) {
+    if (git(['ls-tree', '-d', side, 'docs/zasluge']).out) continue;   // (its README »Zasluge« is made from its docs/zasluge)
+    const sideL = zasLines(show(side, 'README.md'));
+    for (const l of baseL.filter(x => !sideL.includes(x))) { const w = where(l); if (w) { w[1].splice(w[1].indexOf(l), 1); touched.add(w[0]); } }
+    sideL.forEach((l, k) => {
+      if (baseL.includes(l) || where(l)) return;
+      const m = /js\/tracks\/([a-z0-9]+)\.js|docs\/proge\/([a-z0-9]+)[.-]|js\/world-([a-z0-9]+)[.-]|js\/lang\/([a-z0-9]+)\.js/.exec(l);
+      const id = m && (m[1] || m[2] || m[3] || m[4]);
+      let prev = null;
+      for (let q = k - 1; q >= 0 && !prev; q--) prev = where(sideL[q]) ? sideL[q] : null;
+      const pw = prev && where(prev);
+      const name = id && (files.has(id) || fs.existsSync(path.join(ROOT, 'js', 'tracks', id + '.js'))) ? id : pw ? pw[0] : 'splosno';
+      if (!files.has(name)) files.set(name, []);
+      const ls = files.get(name), at = pw && pw[0] === name ? ls.indexOf(prev) + 1 : ls.length;
+      ls.splice(at, 0, l);
+      touched.add(name);
+    });
+  }
+  for (const n of touched) fs.writeFileSync(path.join(ZAS_DIR, n + '.md'), files.get(n).join('\n') + (files.get(n).length ? '\n' : ''));
+  return [...touched].map(n => 'docs/zasluge/' + n + '.md');
+}
+// after the merge: the old side's credits moved, README »Zasluge« made again; returns the files it changed
+const zasluge = () => {
+  if (!zasOn()) return [];
+  const moved = zasMigrate();
+  const r = ZAS.run(ROOT);
+  return r.changed ? [...moved, 'README.md'] : moved;
+};
+const made = (files) => (!files.length ? '' : '; znova ustvarjeno: ' + files.join(', '));
+
 if (merge.code !== 0 && unmerged0.length === 0) die(`git merge ${ref}: ${merge.err || merge.out}`);
 
 if (unmerged0.length === 0) {
   const after = git(['rev-parse', 'HEAD']).out;
   if (after === before) { console.log(`Ni česa spojiti: ${ref} je že v veji.`); process.exit(0); }
-  const restamped = stamp();
-  if (restamped.length) {
-    git(['add', '--', ...restamped]);
+  const restamped = stamp(), zas = zasluge();
+  if (restamped.length || zas.length) {
+    git(['add', '--', ...restamped, ...zas]);
     // our own merge commit takes the stamps; after a fast-forward (commits that are already on the other branch) a new commit
     const isMerge = git(['rev-parse', '-q', '--verify', 'HEAD^2']).code === 0;
     const c = isMerge ? git(['commit', '-q', '--amend', '--no-edit']) : git(['commit', '-q', '-m', 'Brez žigov po spoju ' + ref]);
     if (c.code) die('git commit: ' + c.err);
   }
-  console.log(`Spojeno brez sporov (${ref})` + stamped(restamped) + '.');
+  console.log(`Spojeno brez sporov (${ref})` + stamped(restamped) + made(zas) + '.');
   checkLinks();
   process.exit(0);
 }
@@ -113,11 +167,49 @@ function mergeList(o, b, t) {
   return mo[1] + res.join(', ') + mo[3];
 }
 
+// a dictionary line of js/lang.js:   'sl': 'en', 'sl2': 'en2',   (the whole line, or null)
+const PAIR = /\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*(,?)/y;
+function pairs(s) {
+  const ind = /^\s*/.exec(s)[0], list = [];
+  let at = ind.length, comma = '';
+  while (at < s.length && s.slice(at).trim()) {
+    PAIR.lastIndex = at;
+    const m = PAIR.exec(s);
+    if (!m || (!m[3] && s.slice(PAIR.lastIndex).trim())) return null;
+    list.push({ k: m[1], v: m[2] }); comma = m[3]; at = PAIR.lastIndex;
+  }
+  return list.length ? { ind, list, comma } : null;
+}
+// both sides changed the same dictionary line: what the other side added, removed or changed is applied to ours, unless ours
+// changed the same key too (then null: a conflict)
+function mergePairs(o, b, t) {
+  const po = pairs(o), pb = pairs(b), pt = pairs(t);
+  if (!po || !pb || !pt) return null;
+  const get = (p, k) => { const x = p.list.find(y => y.k === k); return x ? x.v : undefined; };
+  const res = po.list.map(x => ({ ...x }));
+  for (const x of pb.list) if (get(pt, x.k) === undefined) {   // theirs removed it
+    const i = res.findIndex(y => y.k === x.k);
+    if (i >= 0) { if (res[i].v !== x.v) return null; res.splice(i, 1); }
+  }
+  for (const x of pt.list) {
+    const vb = get(pb, x.k), vo = get(po, x.k);
+    if (vb === x.v) continue;
+    if (vb === undefined && vo === undefined) {   // theirs added it: after the nearest pair before it that ours has
+      let at = 0;
+      for (let q = pt.list.indexOf(x) - 1; q >= 0; q--) { const p = res.findIndex(y => y.k === pt.list[q].k); if (p >= 0) { at = p + 1; break; } }
+      res.splice(at, 0, { ...x });
+    } else if (vo === x.v) continue;
+    else if (vo === vb && vo !== undefined) res.find(y => y.k === x.k).v = x.v;   // theirs changed it, ours did not
+    else return null;
+  }
+  return po.ind + res.map(x => x.k + ': ' + x.v).join(', ') + (res.length ? po.comma : '');
+}
+const lineMerge = (file, o, b, t) => (LISTS.test(file) ? mergeList(o, b, t) : LANG.test(file) ? mergePairs(o, b, t) : null);
+
 function line3(file, o, b, t) {
   if (o === t || t === b) return o;
   if (o === b) return t;
-  if (LISTS.test(file)) return mergeList(o, b, t);
-  return null;
+  return lineMerge(file, o, b, t);
 }
 
 // both sides only added lines: ours, then what theirs added and ours did not
@@ -155,8 +247,8 @@ function merge3(file, o, b, t, norm) {
   if (!A || !B) return null;
   for (const x of A.hunks) for (const y of B.hunks) {
     const xr = x.e > x.s, yr = y.e > y.s;
-    if (xr && yr && x.s === y.s && x.e === x.s + 1 && y.e === x.e && x.lines.length === 1 && y.lines.length === 1 && LISTS.test(file)) {
-      const m = mergeList(x.lines[0], b[x.s], y.lines[0]);   // the same list line extended on both sides
+    if (xr && yr && x.s === y.s && x.e === x.s + 1 && y.e === x.e && x.lines.length === 1 && y.lines.length === 1 && (LISTS.test(file) || LANG.test(file))) {
+      const m = lineMerge(file, x.lines[0], b[x.s], y.lines[0]);   // the same list or dictionary line changed on both sides
       if (m !== null) { x.lines = [m]; y.lines = [m]; }
     }
     if (xr && yr && x.s < y.e && y.s < x.e && !(x.s === y.s && x.e === y.e && same(x.lines.map(norm), y.lines.map(norm)))) return null;
@@ -220,7 +312,41 @@ if (unmerged0.some(f => PAGES.includes(f))) {
   const still = conflicts();
   resolved.push(...unmerged0.filter(f => PAGES.includes(f) && !still.includes(f)));
 }
-for (const file of conflicts()) {
+// README.md with docs/zasluge: the three sides without »Zasluge« merged again (git merge-file), then as any text; »Zasluge« is made
+// again after the merge (zasluge()), so a conflict there is none. The frozen tracks' block of »Zasluge« is only in README.md (not in
+// docs/zasluge), so it is merged the same way by itself and put back; a side without the block (a branch from before it, or one that
+// lost it) takes the other side's: a credit never goes away silently
+function mergeText(o, b, t) {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'spoji-'));
+  const f = (n, s) => { const p = path.join(tmp, n); fs.writeFileSync(p, s); return p; };
+  const r = spawnSync('git', ['merge-file', '-p', '--diff3', '-L', 'HEAD', '-L', 'osnova', '-L', ref, f('o', o), f('b', b), f('t', t)], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return r.status < 0 || r.status == null || r.status > 127 ? null : r.stdout;
+}
+function readmeMerge() {
+  const [b, o, t] = [1, 2, 3].map(n => show(':' + n, 'README.md') || '');
+  const above = (s) => { const i = zasCut(s); return i < 0 ? s : s.slice(0, i); };
+  const pre = mergeText(above(o), above(b), above(t));
+  const [fb, fo, ft] = [b, o, t].map(s => (ZAS.frozen ? ZAS.frozen(s) : ''));
+  const block = fo && ft ? mergeText(fo, fb, ft) : fo || ft;
+  if (pre === null || block === null) return null;
+  const r = resolveFile('README.md', pre), z = resolveFile('README.md', block);
+  const head = r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n' + (block ? '\n' : '');
+  const k = head.split('\n').length - 1;
+  return { text: head + z.text, left: [...r.left, ...z.left.map(l => l + k)] };
+}
+const order = (list) => list.filter(f => f !== 'README.md').concat(list.filter(f => f === 'README.md'));   // README after docs/zasluge
+for (const file of order(conflicts())) {
+  if (file === 'README.md' && zasOn() && fs.existsSync(path.join(ROOT, file))) {
+    const r = readmeMerge();
+    if (r !== null) {
+      fs.writeFileSync(path.join(ROOT, file), r.text);
+      if (r.left.length) leftovers.push({ file, lines: r.left });
+      else if (leftovers.some(l => l.file.startsWith('docs/zasluge/'))) leftovers.push({ file, why: 'po rešitvi docs/zasluge poženi node tools/zasluge.mjs' });
+      else { git(['add', '--', file]); resolved.push(file); }
+      continue;
+    }
+  }
   const stages = new Set(git(['ls-files', '-u', '--', file]).out.split('\n').map(l => l.split(/\s+/)[2]));
   const full = path.join(ROOT, file);
   if (!(stages.has('1') && stages.has('2') && stages.has('3')) || !fs.existsSync(full)) {
@@ -244,11 +370,11 @@ for (const file of conflicts()) {
 }
 
 if (leftovers.length === 0) {
-  const restamped = stamp();
-  if (restamped.length) git(['add', '--', ...restamped]);
+  const restamped = stamp(), zas = zasluge();
+  if (restamped.length || zas.length) git(['add', '--', ...restamped, ...zas]);
   const c = git(['commit', '-q', '--no-edit']);
   if (c.code) die('git commit: ' + (c.err || c.out));
-  console.log(`Spojeno (${ref}); samodejno rešeni spori: ${resolved.join(', ')}` + stamped(restamped) + '.');
+  console.log(`Spojeno (${ref}); samodejno rešeni spori: ${resolved.join(', ')}` + stamped(restamped) + made(zas) + '.');
   checkLinks();
   process.exit(0);
 }
@@ -256,13 +382,18 @@ if (leftovers.length === 0) {
 // the merge stays open: the resolved pages lose their stamps already (taking them off is always right)
 const stripped = stamp().filter(f => !leftovers.some(l => l.file === f));
 if (stripped.length) git(['add', '--', ...stripped]);
+// »Zasluge« too, when docs/zasluge and README.md are resolved
+if (!leftovers.some(l => l.file === 'README.md' || l.file.startsWith('docs/zasluge/'))) { const z = zasluge(); if (z.length) git(['add', '--', ...z]); }
 console.log(`Spoj ${ref} je odprt.` + (resolved.length ? ` Samodejno rešeno: ${resolved.join(', ')}.` : '') + (stripped.length ? ` Žigi odstranjeni iz ${stripped.join(', ')}.` : ''));
 console.log('Ostalo za ročno rešitev:');
 const plural = (k, one, two, few, many) => (k % 100 === 1 ? one : k % 100 === 2 ? two : k % 100 === 3 || k % 100 === 4 ? few : many);
 const GENERATED = [
+  [/^tests\/golden\/(sim|races|world)\.json$/, 'main ima golden po progah: node tools/golden-pretvori.js prenese spremembe veje v tests/golden/proge/'],
   [/^tests\/golden\//, 'referenco ustvari znova z orodji (npm run golden:update ali ožje)'],
   [/^js\/menu-data\.js$/, 'podatke menija ustvari znova z orodji, ki jih izdelajo (imenovana v komentarjih datoteke)'],
   [/^js\/routes\.js$/, 'ustvari znova z routes.py'],
+  [/^js\/lang\.js$/, 'isti ključ spremenjen na obeh straneh: izberi prevod (besedila proge so v js/lang/<id>.js)'],
+  [/^docs\/zasluge\//, 'nato node tools/zasluge.mjs in git add README.md'],
   [/^(assets|maketa-menija)\/.*\.json$|^maketa-menija\/outlines\.js$/, 'generirani podatki: ustvari jih znova z orodjem (docs/kazalo.md)'],
 ];
 for (const l of leftovers) {
@@ -271,5 +402,5 @@ for (const l of leftovers) {
   const g = GENERATED.find(([re]) => re.test(l.file));
   console.log(`  ${l.file}${where}${l.why ? ': ' + l.why : ''}${g ? ' — ' + g[1] : ''}`);
 }
-console.log('Nato: node tools/stamp.js --strip in --check, git add <datoteke>, git commit --no-edit (ali git merge --abort).');
+console.log('Nato: node tools/stamp.js --strip in --check, node tools/zasluge.mjs, git add <datoteke>, git commit --no-edit (ali git merge --abort).');
 process.exit(1);

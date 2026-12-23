@@ -53,6 +53,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Severna lasnica", -110.2, -257.9, ["The north hairpin, back onto the tarmac!", "Right round the north hairpin!", "Slow, slow, round the hairpin at the top!"]],
       ["Ciljna ravnina", -50.3, -119.3, ["Down the finish straight past the pits!", "Flat out along the finish straight!", "The finish straight, the lap is nearly done!"]],
     ],
+    // the commentator's own welcome for a one-lap race (game.js ownLine: introOne; more laps, the shared intro): County Kildare west of Dublin,
+    // the short lap of tarmac and gravel, its two hairpins and the gravel straight (OSM; no names of the circuit, people or firms)
+    comm: {
+      introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
+    },
     turns: [[19.3,58.4],[-18.8,104.6],[-102.4,40.5],[-306.9,54],[-291.8,0.8],[-224.7,-27.3],[-230.1,-50.5],[-110.2,-257.9]],   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
     stands: [[48.0, 81.5, -1, 6, 0, 2, 0, "KILDARE"]],

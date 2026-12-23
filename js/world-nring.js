@@ -15,12 +15,22 @@
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
+  // the forest by the road (ESA WorldCover: ~76 % of the 8-60 m band is woods, the land cover 66 % since tools/proga/nring-rastje.py): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
+  // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
+  const NR_T0 = 2.0, NR_T1 = 4.5;
+  function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (lighter where no crown is above)
+    const fl = API.nrLCf;
+    return (x, z, c, dd) => { if (dd >= 14 || dd < 1.2) return; const fo = fl(x, z, 1); if (fo < 0.05) return;
+      const m = P.n3(x, z), t = fo * sstep(1.2, 4, dd) * (1 - sstep(9, 14, dd)) * 0.8;
+      c[0] = lerp(c[0], 0.56 + m * 0.16, t); c[1] = lerp(c[1], 0.52 + m * 0.1, t); c[2] = lerp(c[2], 0.52 + m * 0.06, t); };
+  }
+
   function buildNring(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], ownMarks: true };   // (ownMarks: the decals below paint the tyre marks)
     nrPrep();
-    const P = API.NR, G = P.G;
+    const P = API.NR, G = P.G; if (!P.colMod) P.colMod = nrForestFloor(P);
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 64;   // tree exclusion circles (buildings, crowds, bridges), hashed
@@ -51,14 +61,14 @@
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (bowl(i) && side === T.bankSide[i]) continue; if (inside || Math.abs(k) > 1 / 55) kerb[side > 0 ? 1 : 0][i] = 1; } }
-    const CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
+    const CH = 128, offs = (i) => { const h = T.wAt(i); return [-h, -h * 2 / 3, -h / 3, 0, h / 3, h * 2 / 3, h]; }, tileL = 8;   // (the road's width changes along the lap: def.widths, T.wAt)
     // asphalt tone: resurfaced sections of 120-260 m (seams across the road), the rubbered racing line, darker still in the braking zones of the slower corners
     const secT = new Float32Array(N), brk = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 60 + Math.floor(crH(k, 3, 91) * 70), t = 0.9 + crH(k, 5, 91) * 0.17; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
-    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.8 - (0.15 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.92) k -= 0.03;
+    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.8 - (0.15 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > T.wAt(i) * 0.92) k -= 0.03;
       return [k, k, k * 1.02]; };
-    const vergeRow = (i, side) => {   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
+    const vergeRow = (i, side) => { const w = T.wAt(i);   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
       const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i] + nrBankY(i, side * w), lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
@@ -78,8 +88,8 @@
       let pr = -1, pl = -1, pk = [-1, -1];
       for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
         const i = ii % N, v = ii * ds / tileL;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
-        if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
+        const w = T.wAt(i), os = offs(i), r = gr.row(os.map(o => Pt(i, o, 0.02)), os.map(o => shade(i, o)), os.map(o => [(o + T.w) / tileL, v]));
+        if (pr >= 0) gr.link(pr, r, 0, os.length - 1); pr = r;
         const wl = [0.94, 0.94, 0.9], l = gl.row([Pt(i, -w + 0.2, 0.034), Pt(i, -w + 0.5, 0.034), Pt(i, w - 0.5, 0.034), Pt(i, w - 0.2, 0.034)], [wl, wl, wl, wl]);
         if (pl >= 0) { const bs = bowl(i) ? T.bankSide[i] : 0; if (bs >= 0) gl.link(pl, l, 0, 1); if (bs <= 0) gl.link(pl, l, 2, 3); } pl = l;   // (no edge line along a bowl's concrete)
         for (const side of [-1, 1]) {
@@ -141,6 +151,8 @@
       }
       addM(gr, rMat, true);
     }
+    { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kind(i) ? 1 : 0; out.barKind = (i) => bk[i]; }   // (Render: 0 armco, 1 concrete, the wall and the parapets: a wall strike breaks grit off the concrete only; the same on both sides)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const nPosts = posts.addTo(root, true);
     nringProps(out, t13, onBridge, inKar);   // knockable tyre walls and roadside posts
 
@@ -152,12 +164,32 @@
       let gb = null, pb = -1;
       for (let ii = 0; ii <= N; ii++) {   // (one mesh per bowl: culled apart)
         const i = ii % N; if (!bowl(i)) { if (gb) addM(gb, qMat); gb = null; pb = -1; continue; }
-        const os = (T.bankSide[i] < 0 ? [0, 1, 2, 3] : [3, 4, 5, 6]).map(k => offs[k]), gu = (o) => { const k = 0.7 + 0.3 * sstep(0.1, 1.6, w - o * T.bankSide[i]); return [k, k, k * 0.98]; };
+        const w = T.wAt(i), of = offs(i), os = (T.bankSide[i] < 0 ? [0, 1, 2, 3] : [3, 4, 5, 6]).map(k => of[k]), gu = (o) => { const k = 0.7 + 0.3 * sstep(0.1, 1.6, w - o * T.bankSide[i]); return [k, k, k * 0.98]; };
         if (!gb) gb = new RB(true);
         const r = gb.row(os.map(o => Pt(i, o, 0.024)), os.map(gu), os.map(o => [o / 6, ii * ds / 6]));
         if (pb >= 0) gb.link(pb, r, 0, 3); pb = r;
       }
       if (gb) addM(gb, qMat);
+    }
+
+    /* ---- the sand on the outside of three bends (def.gravelStrips by OpenStreetMap; Core: gravel there): from the kerb's outer edge to its width or
+       just before the barrier, on the verge's own profile; raked patches of lighter and darker sand, darker along the kerb, the ends drawn in ---- */
+    const naMivki = (x, z) => { if (!T.gstrip) return false; const n = nrNear(x, z), g = n.i >= 0 ? T.gstrip[n.lat > 0 ? 1 : 0] : null; if (!g) return false;   // (on the sand or by its edge: no grass there)
+      const k = Math.round(6 / ds); return n.dd < 0.5 && (g[n.i] || g[(n.i + k) % N] || g[(n.i - k + N) % N]) > 0; };
+    if (T.gstrip) {
+      for (let k = out.props.length - 1; k >= 0; k--) { const p = out.props[k]; if (p.kind === 'post' && naMivki(p.x, p.z)) { out.props.splice(k, 1); if (out.propStats) out.propStats.posts--; } }   // (no roadside post stands in the sand)
+      const sMat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (the sand's own grain: World's sand picture)
+      for (const [a, b, side, wd] of def.gravelStrips) {
+        const gs = new RB(true), i0 = T.idx(sAt(a)), n = Math.round((b - a) / ds), bar = side > 0 ? T.br : T.bl; let pr = -1;
+        for (let k = 0; k <= n; k++) {
+          const i = (i0 + k) % N, w = T.wAt(i), f = clamp(Math.min(k, n - k) * ds / 14, 0, 1), o0 = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.06), o3 = Math.max(o0 + 0.3, Math.min(w + T.curbW + wd, bar[i] - 0.45) - (1 - Math.sqrt(1 - (1 - f) * (1 - f))) * (wd - 1));
+          const o1 = Math.min(o3 - 0.1, Math.max(o0 + 0.1, w + 1.2)), o2 = lerp(o1, o3, 0.35), os = [o0, o1, o2, o3], q = (o) => { const p = P.n7(i * ds * 0.9 + o, o * 5) - 0.5, e = 0.78 + 0.22 * sstep(0, 2.2, o - o0), m = (0.9 + p * 0.2 + 0.04 * Math.sin(i * 0.8 + o * 1.7)) * e; return [m * 0.95, m * 0.95, m]; };
+          if (side < 0) os.reverse();
+          const p = os.map(o => Pt(i, side * o, vergeAt(i, side, o) + 0.035)), rw = gs.row(p, os.map(q), p.map(c => [c[0] / 2.5, -c[2] / 2.5]));
+          if (pr >= 0) gs.link(pr, rw, 0, 3); pr = rw;
+        }
+        addM(gs, sMat);
+      }
     }
 
     let nDecals = 0;
@@ -179,7 +211,7 @@
           if (t < 0.7) { const hw = 3.2 + RD() * 1.1; put(i, Math.max(2, Math.round(hw / ds)), (RD() - 0.5) * 1.6, hw, Math.floor(RD() * 16), 0.62 + RD() * 0.33, 3); }   // words (the cell's 2:1)
           else put(i, 1, (RD() - 0.5) * 4, 1.8 + RD() * 0.4, t < 0.85 ? 16 + Math.floor(RD() * 4) : 20 + Math.floor(RD() * 4), 0.7 + RD() * 0.25, 3); }   // signs, flags
         if (RD() < 0.11) put(i, 5 + Math.floor(RD() * 4), (RD() - 0.5) * 6, 1.2 + RD() * 0.6, 24 + Math.floor(RD() * 2), 0.9, 1);   // tar snakes
-        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (w - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 1, 0); }   // repair patches
+        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 1, 0); }   // repair patches
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = RD() < 0.6 ? 2 : 1; n > 0; n--) put((c.i0 - 8 - Math.floor(RD() * 22) + N) % N, 10 + Math.floor(RD() * 5), (RD() - 0.5) * 1.2, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.55 + RD() * 0.3, 2, true);   // tyre marks into the corner
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under tar under tyre marks under paint)
@@ -189,7 +221,7 @@
         const cu = cell % 4, cv = Math.floor(cell / 4), u0 = cu / 4 + 1 / 512, u1 = (cu + 1) / 4 - 1 / 512, vt = 1 - cv / 8 - 1 / 1024, vb = 1 - (cv + 1) / 8 + 1 / 1024, col = [1, 1, 1, a];
         let pr = -1;
         for (let k = 0; k <= n; k++) {
-          const i = (i0 + k) % N, cc = clamp((fol ? (T.gl || T.rl)[i] : 0) + c, -(w - 0.7 - hw), w - 0.7 - hw), v = vb + (vt - vb) * k / n;
+          const i = (i0 + k) % N, lm = Math.max(0, T.wAt(i) - 0.5 - hw), cc = clamp((fol ? (T.gl || T.rl)[i] : 0) + c, -lm, lm), v = vb + (vt - vb) * k / n;
           const r = rb.row([Pt(i, cc - hw, 0.05), Pt(i, cc + hw, 0.05)], [col, col], [[u0, v], [u1, v]]);
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
@@ -293,14 +325,14 @@
 
     const crB1 = excl.length;
     /* ---- bridges: the track on bridges over the roads (concrete parapets above), and two bridges over the track ---- */
-    for (const [x, z] of def.brU || []) {
+    for (const [x, z, wd = 6.5] of def.brU || []) {   // (wd: the deck's width)
       const i = T.nearestIdx(x, z), hd = T.hd[i], cx = T.px[i], cz = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L = T.bl[i] + T.br[i] + 14, off = (T.br[i] - T.bl[i]) / 2, g = scen.get(cx, cz);
       const mx = cx + nx * off, mz = cz + nz * off;
-      box(g, mx, y + 6.6, mz, 6.5, 1.1, L, hd, [0.64, 0.64, 0.62], [0.52, 0.5, 0.46]);   // deck (a forest road over the track)
-      for (const f of [-1, 1]) box(g, mx + T.tx[i] * 3.1 * f, y + 7.7, mz + T.tz[i] * 3.1 * f, 0.25, 1.0, L, hd, [0.7, 0.7, 0.68]);   // parapets
+      box(g, mx, y + 6.6, mz, wd, 1.1, L, hd, [0.64, 0.64, 0.62], [0.52, 0.5, 0.46]);   // deck (a forest road over the track)
+      for (const f of [-1, 1]) box(g, mx + T.tx[i] * (wd / 2 - 0.15) * f, y + 7.7, mz + T.tz[i] * (wd / 2 - 0.15) * f, 0.25, 1.0, L, hd, [0.7, 0.7, 0.68]);   // parapets
       for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 3 : -(T.bl[i] + 3), px = cx + nx * o, pz = cz + nz * o, gy = Math.min(nrGround(px, pz), y);   // abutments
-        box(g, px, gy - 1, pz, 7, y + 6.6 - gy + 1, 4.5, hd, [0.6, 0.6, 0.58], [0.5, 0.5, 0.48]); }
-      board(mx - T.tx[i] * 3.3, y + 6.62, mz - T.tz[i] * 3.3, T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
+        box(g, px, gy - 1, pz, wd + 0.5, y + 6.6 - gy + 1, 4.5, hd, [0.6, 0.6, 0.58], [0.5, 0.5, 0.48]); }
+      board(mx - T.tx[i] * (wd / 2 + 0.05), y + 6.62, mz - T.tz[i] * (wd / 2 + 0.05), T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
       exclPush(mx, mz, L / 2 + 6);
     }
     for (const b of P.br) {   // the track on a bridge over a road: the deck under the road and its verges, the abutments, and the road down in its cutting (nrH)
@@ -319,6 +351,7 @@
 
     /* ---- marshal posts, km boards, corner-name boards, braking boards, chevrons ---- */
     const numTex = nrNumTex(); out.ownTex.push(numTex); const numC = new Chunks(512, true);
+    const mPosts = [];   // (the marshal posts: the race day's marshals stand at them, js/world-nring-dan.js)
     for (let d = 260, k = 0, np = 0; d < T.len - 250; d += 250, k++) {   // marshal post: a white hut with a pitched roof, its number, two amber warning lights and a flag pole
       const s = sAt(d), side = k % 2 ? roomSide(s) : -roomSide(s), [x, z, i] = onSide(s, side, 2.4), y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i], tx = T.tx[i], tz = T.tz[i], nx = T.nx[i] * side, nz = T.nz[i] * side;
       if (excluded(x, z)) continue;
@@ -329,7 +362,7 @@
       const [u0, v0, u1, v1] = nrNUV(np++ % 128), lx = tx * side * 0.26, lz = tz * side * 0.26, px = x - nx * 1.13, pz = z - nz * 1.13;   // the number above the window, facing the road
       numC.get(px, pz).quadO([px + lx, y + 1.72, pz + lz], [px - lx, y + 1.72, pz - lz], [px - lx, y + 2.24, pz - lz], [px + lx, y + 2.24, pz + lz], [1, 1, 1], [x, y + 1.9, z], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
       const fx = x + tx * 1.8, fz = z + tz * 1.8; cyl(g, fx, y, fz, 0.05, 4.2, 5, [0.85, 0.85, 0.87]); API.flags.add(fx, y + 4, fz, hd, [[0.98, 0.84, 0.1]], 0.9, 0.6);
-      exclPush(x, z, 5);
+      exclPush(x, z, 5); mPosts.push({ s, side });
     }
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
     for (let km = 1; km <= 20; km++) { const s = sAt(km * 1000); signPost(s, roomSide(s), 1.4, km - 1, 1.9, 0.48, 1.1); }
@@ -394,10 +427,21 @@
       for (const sd of [-1, 1]) run(200, T.len - 250, sd, { rows: 2, dens: 0.06, clump: 0.95, strip: false, label: 'NR groups' });
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
+    const dan = World.ext.nringDan ? World.ext.nringDan({ scen, CR, gy: nrGround, near: nrNear, slope: nrSlope, excluded, exclPush, posts: mPosts, ustja: SC && SC.ustja, FANS, sAt, roomSide }) : { n: 0 };   // the race day (its own builder; the trees keep off it)
+    // the car parks' outlines from OpenStreetMap (drawn below, before the forest): the farm fence, the trees and the roadside plants keep off them
+    const parks = (def.parkirisca || []).map(([kind, q]) => { const p = []; for (let k = 0; k < q.length; k += 2) p.push([q[k], q[k + 1]]);
+      const X = p.map(e => e[0]), Z = p.map(e => e[1]); return { kind, p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
+    const inPark = (K, x, z, m) => {   // inside the car park, or no more than m from its edge (m < 0: at least -m inside)
+      if (x < K.x0 - m || x > K.x1 + m || z < K.z0 - m || z > K.z1 + m) return false; let on = false, d2 = 1e9;
+      for (let a = 0, b = K.p.length - 1; a < K.p.length; b = a++) { const [ax, az] = K.p[a], [bx, bz] = K.p[b], ux = bx - ax, uz = bz - az;
+        if ((az > z) !== (bz > z) && x < ax + (z - az) / uz * ux) on = !on;
+        const t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz + 1e-9), 0, 1), ex = ax + ux * t - x, ez = az + uz * t - z; d2 = Math.min(d2, ex * ex + ez * ez); }
+      return m < 0 ? on && d2 > m * m : on || d2 < m * m; };
+    const naPark = (x, z, m) => { for (const K of parks) if (inPark(K, x, z, m)) return true; return false; };
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
     for (const side of [-1, 1]) { let pv = null;
       for (let d = 17930; d < 19560; d += 4) {
-        const [x, z, i] = onSide(sAt(d), side, 10.5); if (nrLC(x, z) === 1 || excluded(x, z) || nrSlope(x, z) > 0.5) { pv = null; continue; }
+        const [x, z, i] = onSide(sAt(d), side, 10.5); if (nrLC(x, z) === 1 || excluded(x, z) || nrSlope(x, z) > 0.5 || naPark(x, z, 0.3)) { pv = null; continue; }
         const y = nrGround(x, z), g = scen.get(x, z), wd = [0.44, 0.35, 0.25]; box(g, x, y - 0.15, z, 0.12, 1.35, 0.12, T.hd[i], wd, null, true);
         if (pv) { const dx = x - pv[0], dz = z - pv[2], L = Math.hypot(dx, dz), rt = Math.atan2(dz, dx), mx = (x + pv[0]) / 2, mz = (z + pv[2]) / 2, my = (y + pv[1]) / 2;
           for (const hh of [0.5, 0.98]) box(g, mx, my + hh, mz, L, 0.07, 0.05, rt, [0.5, 0.4, 0.29], null, true); }
@@ -422,6 +466,54 @@
         }
         if (i % 3 === 0) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 3.8, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
         acc += seg;
+      }
+    }
+
+    /* ---- car parks and single things by the track, from OpenStreetMap (def.parkirisca, def.predmeti: tools/proga/nring-predmeti.py): asphalt or gravel laid
+       exactly on the terrain's triangles, a few cars where the road sees them, lift gates and gates across the lanes, the stone cross, the radio masts.
+       (All hashed, no draws from R: the forest elsewhere stays as it was; the race day's things are already placed, nothing goes on top of them.) ---- */
+    const lone = [], nPr = { park: 0, cars: 0, things: 0 }; out.predmeti = nPr;
+    {
+      const pk = new Chunks(512, true), PC = [[0.86, 0.86, 0.88], [1.42, 1.3, 1.1]], CARS = [[0.9, 0.9, 0.9], [0.72, 0.75, 0.8], [0.78, 0.2, 0.17], [0.3, 0.5, 0.82], [0.82, 0.8, 0.7], [0.44, 0.68, 0.48]];
+      const cut = (q, f) => { const r = []; for (let a = 0; a < q.length; a++) { const p = q[a], n = q[(a + 1) % q.length], u = f(p), v = f(n); if (u >= 0) r.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); r.push([p[0] + (n[0] - p[0]) * t, p[1] + (n[1] - p[1]) * t]); } } return r; };
+      for (const K of parks) {
+        const col = PC[K.kind], tone = (x, z) => { const k = 0.93 + P.n3(x, z) * 0.14; return [col[0] * k, col[1] * k, col[2] * k]; }, V = (p) => [p[0], nrGround(p[0], p[1]) + 0.08, p[1]];
+        for (const f of THREE.ShapeUtils.triangulateShape(K.p.map(p => new THREE.Vector2(p[0], p[1])), [])) {
+          const t = f.map(k => K.p[k]), lo = (a) => Math.min(t[0][a], t[1][a], t[2][a]), hi = (a) => Math.max(t[0][a], t[1][a], t[2][a]);
+          for (let j = Math.floor((lo(1) - G.z0) / NRC); j <= Math.floor((hi(1) - G.z0) / NRC); j++) for (let i = Math.floor((lo(0) - G.x0) / NRC); i <= Math.floor((hi(0) - G.x0) / NRC); i++) {
+            const x = G.x0 + i * NRC, z = G.z0 + j * NRC; let c = cut(t, p => p[0] - x); c = cut(c, p => x + NRC - p[0]); c = cut(c, p => p[1] - z); c = cut(c, p => z + NRC - p[1]);
+            for (const s of [1, -1]) { const q = cut(c, p => s * (NRC - (p[0] - x) - (p[1] - z))); if (q.length < 3) continue;   // (the two triangles of a terrain cell)
+              const g = pk.get(K.x0, K.z0); for (let n = 1; n + 1 < q.length; n++) { const [a, b, d] = [q[0], q[n], q[n + 1]], ar = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); if (Math.abs(ar) < 0.02) continue;
+                const w3 = ar > 0 ? [a, d, b] : [a, b, d]; g.tri(...w3.map(V), ...w3.map(p => tone(p[0], p[1])), ...w3.map(p => [p[0] / 8, -p[1] / 8])); } }
+          }
+        }
+        nPr.park++;
+        // parked cars: along the longest edge, two rows, where the road sees them (up to 45 m past the barrier), up to ten
+        let e = 0, el = 0; for (let a = 0; a < K.p.length; a++) { const b = K.p[(a + 1) % K.p.length], l = Math.hypot(b[0] - K.p[a][0], b[1] - K.p[a][1]); if (l > el) { el = l; e = a; } }
+        const A = K.p[e], B = K.p[(e + 1) % K.p.length], ux = (B[0] - A[0]) / el, uz = (B[1] - A[1]) / el, sg = inPark(K, (A[0] + B[0]) / 2 - uz * 0.5, (A[1] + B[1]) / 2 + ux * 0.5, 0) ? 1 : -1; let n = 0;
+        for (const o of [3.2, 14.5]) for (let l = 2.2; l < el - 2 && n < 10; l += 2.7) {
+          const x = A[0] + ux * l - uz * o * sg, z = A[1] + uz * l + ux * o * sg, nn = nrNear(x, z); if (crH(x, z, 141) > 0.5 || !inPark(K, x, z, -2.4) || nn.i < 0 || nn.dd > 45 || nn.dd < 6 || excluded(x, z) || naCesti(x, z, 2) || (def.predmeti || []).some(q => Math.hypot(q[1] - x, q[2] - z) < 3.6)) continue;
+          parkedCar(scen.get(x, z), x, nrGround(x, z) + 0.09, z, Math.atan2(ux, -uz) + (crH(x, z, 142) < 0.5 ? Math.PI : 0) + (crH(x, z, 143) - 0.5) * 0.06, CARS[Math.floor(crH(x, z, 144) * CARS.length)]); n++; nPr.cars++;
+        }
+      }
+      pk.addTo(root, aMat, false, true);
+      const steel = [0.72, 0.74, 0.76], white = [0.94, 0.94, 0.92], red = [0.8, 0.12, 0.1], stone = [0.6, 0.57, 0.51];
+      for (const [kind, x, z, kot, L] of def.predmeti || []) {
+        if (excluded(x, z)) continue; if (kind === 4) { lone.push([x, z]); continue; }
+        const y = nrGround(x, z), g = scen.get(x, z), c = Math.cos(kot), s = Math.sin(kot); nPr.things++;
+        if (kind === 0) {   // a lift gate, lowered: the post with its counterweight, the red and white arm, the rest at its end
+          const a = [x - c * L / 2, z - s * L / 2], b = [x + c * L / 2, z + s * L / 2], ya = nrGround(a[0], a[1]), yb = nrGround(b[0], b[1]), ym = Math.max(ya, yb, y) + 0.95;
+          box(g, a[0], ya - 0.2, a[1], 0.28, ym - ya + 0.4, 0.3, kot, steel, null, true); box(g, b[0], yb - 0.2, b[1], 0.1, ym - yb + 0.2, 0.1, kot, steel, null, true); box(g, a[0] - c * 0.6, ym - 0.12, a[1] - s * 0.6, 0.6, 0.34, 0.22, kot, steel);
+          const n = Math.round(L / 0.6); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; box(g, lerp(a[0], b[0], t), ym, lerp(a[1], b[1], t), L / n, 0.12, 0.08, kot, k % 2 ? white : red); }
+        } else if (kind === 1) {   // a gate of steel tubes, shut
+          for (const f of [-0.5, 0, 0.5]) { const px = x + c * L * f, pz = z + s * L * f; box(g, px, nrGround(px, pz) - 0.2, pz, 0.12, y - nrGround(px, pz) + 1.4, 0.12, kot, steel, null, true); }
+          for (const h of [0.3, 0.7, 1.1]) box(g, x, y + h, z, L, 0.06, 0.05, kot, steel);
+        } else if (kind === 2) {   // the wayside cross of stone, facing the road (its height from OpenStreetMap)
+          const hd = T.hd[T.nearestIdx(x, z)]; box(g, x, y - 0.3, z, 1.0, 0.5, 0.8, hd, [0.52, 0.5, 0.45]); box(g, x, y + 0.2, z, 0.52, L - 0.2, 0.34, hd, stone); box(g, x, y + L * 0.62, z, 1.45, 0.46, 0.32, hd, stone);
+        } else {   // a radio mast: a slim tapered pole with aerials
+          cyl(g, x, y - 0.3, z, 0.34, 20.3, 8, steel, null, 0.16); box(g, x + 1.6, y - 0.2, z, 1.6, 2.0, 1.1, 0, [0.82, 0.84, 0.82]);
+          for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; box(g, x + Math.cos(a) * 0.5, y + 17.4, z + Math.sin(a) * 0.5, 0.14, 1.9, 0.32, a, white); }
+        }
       }
     }
 
@@ -450,7 +542,7 @@
         else if (sp === 1) { const f = P.n6(x + 700, z); c[0] *= lerp(1.14, 0.9, f); c[1] *= lerp(1.1, 0.94, f); c[2] *= lerp(0.8, 1.02, f); }   // fresher or darker beech
         return 1; };
       const clear = (x, z, r) => !excluded(x + r, z) && !excluded(x - r, z) && !excluded(x, z + r) && !excluded(x, z - r);   // (low crowns keep off the spectators, not only their trunks)
-      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { if (sp === 2 && !clear(x, z, wid * 0.4)) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
+      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { if (sp === 2 && !clear(x, z, wid * 0.4)) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
         const s = tint(sp, x, z, c), K = far ? tf : tk; if (s < 1) wid *= 0.62;   // (a dead spruce: a thin crown)
         if (sp < 2) K[sp].add(x, y, z, rot, wid, hgt, c);
         else { c[0] *= 1.25; c[1] *= 1.11; c[2] *= 1.15; if (far) K[1].add(x, y - 0.35 * hgt, z, rot, wid * 1.36, hgt * 1.16, c); else K[1].add(x, y - 0.49 * hgt, z, rot, wid * 1.32, hgt * 1.33, c); }   // bushes and young trees: a beech crown sunk into the ground (no draws of their own)
@@ -467,20 +559,21 @@
           if (r1 > p) {   // no tree by the land cover: the edge of the woods may still grow here
             if (far || cl === 1 || cl === 3) continue;
             const e = nrEdge(x, z); if (!e || crH(x, z, 5) >= e) continue;
-            let dd = 99; if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0) dd = nn.dd; } if (dd < 3.2 || (dd < 7 && crH(x, z, 6) < 0.35) || excluded(x, z)) continue;
+            let dd = 99; if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0) dd = nn.dd; } if (dd < NR_T0 || (dd < NR_T1 && crH(x, z, 6) < 0.35) || excluded(x, z)) continue;
             const h = crH(x, z, 7), hq = crH(x, z, 8), young = dd < 8 || h < 0.5, sp = young ? (h < 0.3 ? 2 : h < 0.42 ? 0 : 1) : P.n1(x * 2.2 + 500, z * 2.2) < 0.55 ? 0 : 1;
             const hgt = sp === 2 ? Math.min(2.4 + hq * 3.6, (dd - 0.6) * 1.8) : young ? 4.5 + hq * 4 : sp === 0 ? 9 + hq * 5 : 7.5 + hq * 4.5, cv = 0.86 + crH(x, z, 9) * 0.28;   // (a bush by the rails stays clear of them)
             if (sp !== 2 && !clear(x, z, hgt * 0.28)) continue;
             if (plant(sp, false, x, nrGround(x, z) - 0.1, z, crH(x, z, 10) * TAU, hgt * (sp === 2 ? 1.15 : sp === 1 ? 1.05 : 0.95), hgt, [cv, cv, cv * (0.95 + hq * 0.1)])) nEdge++;
             continue;
           }
-          if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3.2) continue; if (nn.i >= 0 && nn.dd < 7 && r2 < 0.35) continue; }   // (farther out no tree can reach the barriers)
+          if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < NR_T0) continue; if (nn.i >= 0 && nn.dd < NR_T1 && r2 < 0.35) continue; }   // (farther out no tree can reach the barriers)
           if (excluded(x, z)) continue;
           const y = nrGround(x, z), sp = cl === 1 ? (P.n1(x * 2.2 + 500, z * 2.2) < 0.55 + (R() - 0.5) * 0.3 ? 0 : 1) : cl === 2 ? 2 : 1;
           const hgt = sp === 0 ? (10 + R() * 5.5) * (far ? 1.15 : 1) : sp === 1 ? (8.5 + R() * 4.5) * (far ? 1.2 : 1) : 1.6 + R() * 2.4, wid = hgt * (sp === 0 ? 1 : sp === 1 ? 0.95 + R() * 0.25 : 1.1);
           const cv = 0.86 + R() * 0.28; plant(sp, far, x, y - 0.1, z, R() * TAU, wid, hgt, [cv * (0.95 + R() * 0.1), cv, cv * (0.95 + R() * 0.1)]);
         }
       }
+      for (const [x, z] of lone) { const hq = crH(x, z, 151), hgt = 8 + hq * 4, cv = 0.9 + crH(x, z, 152) * 0.2; tk[1].add(x, nrGround(x, z) - 0.1, z, hq * TAU, hgt * 0.95, hgt, [cv, cv, cv * 0.95]); nrShade(x, z, hgt * 0.95 * CR0[1], 1); nTrees++; }   // the single trees on the map
       for (const side of [-1, 1]) for (let d = 17930; d < 19560; d += 13) {   // Döttinger Höhe: a row of poplars and beech along the field edge, both sides
         const [x, z] = onSide(sAt(d + (crH(d, side, 61) - 0.5) * 6), side, 15 + crH(d, side, 62) * 5); if (nrLC(x, z) === 1 || excluded(x, z) || !clear(x, z, 2)) continue;
         const hq = crH(d, side, 63), pop = hq < 0.6, hgt = pop ? 15 + hq * 9 : 10 + hq * 4, cv = 0.9 + crH(d, side, 64) * 0.2;
@@ -518,14 +611,14 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded, root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear });   // (the roadside ground: js/world-chase-bt17.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, dan: dan.n };   // (read by the tests)
     return out;
   }
 

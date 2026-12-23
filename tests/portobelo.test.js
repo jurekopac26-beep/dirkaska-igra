@@ -90,5 +90,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
 }
 
+// 6. the climate and the life by the road (docs/proge/portobelo.md): ~2800 mm of rain a year, never snow, the coati and the caiman, and the
+// tropical sound (js/sfx-okolje.js: its latitude in PLACE, the insects all year in TROP, for this road only)
+{
+  const ok = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), wo = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-portobelo.js'), 'utf8');
+  const pl = ok.match(/portobelo: \[([-\d.]+), (\d+)\]/), tr = ok.match(/const TROP = new Set\(\[([^\]]*)\]\)/);
+  check('climate: rain half the time, no snow, the coati and the caiman with the egret, the water tanks and the fallen trees',
+    def.rainP === 0.5 && /noSnow: true/.test(wo) && ['egret', 'coati', 'caiman'].every(a => def.zivali.a.includes(a)) && ['waterTank', 'fallenTree'].every(t => def.zivali.t.includes(t)),
+    `rainP ${def.rainP}, animals ${def.zivali.a.join(',')}`);
+  check('sound: Portobelo at ~9.5 deg N by the sea in PLACE, the only road in TROP (no other track changes)',
+    !!pl && Math.abs(+pl[1] - 9.55) < 0.2 && +pl[2] < 20 && !!tr && tr[1].trim() === "'portobelo'", `${pl ? pl[0] : 'no PLACE'}, TROP ${tr ? tr[1] : '-'}`);
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

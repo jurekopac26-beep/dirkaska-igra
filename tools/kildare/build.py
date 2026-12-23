@@ -350,6 +350,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the commentator's own welcome for a one-lap race (game.js ownLine: introOne; more laps, the shared intro): County Kildare west of Dublin,
+    // the short lap of tarmac and gravel, its two hairpins and the gravel straight (OSM; no names of the circuit, people or firms)
+    comm: {
+      introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
+    },
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
     stands: %(stands)s,

@@ -41,8 +41,8 @@ try {
   const c2 = await page.evaluate(() => ({ desc: document.getElementById('car-desc').textContent, stats: document.getElementById('car-stats').innerText, next: document.getElementById('car-next').textContent,
     cat: document.getElementById('car-cat').textContent, chips: [...document.querySelectorAll('#car-cats .cat-chip')].map(b => b.textContent).join('/'), strip: document.getElementById('car-strip').getAttribute('aria-label') }));
   const s2 = await slovene();
-  T.check('cars in English: "Four-wheel drive. An 80s rally car ... hp", Power / Grip, Next; the categories (Small cars … Specials, Traffic), "Rally · 1/4" under the name (the BURJA R7, the cheapest rally car)', /^(Rear-wheel drive|Four-wheel drive|Front-wheel drive|Mid-engined)\. [A-Z][a-z].*\. \d+ hp, \d+ kg\.$/.test(c2.desc) && /Power/.test(c2.stats) && /Grip/.test(c2.stats) && c2.next === 'Next' &&
-    c2.chips === 'Small cars/Sports cars/Supercars/Classics/Rally/Off-road/Racing/Trucks/Electric/Specials/Traffic' && c2.cat === 'Rally · 1/4' && c2.strip === 'Vehicles in the category' && !s2.length, JSON.stringify({ c2, s2 }));
+  T.check('cars in English: "Four-wheel drive. An 80s rally car ... hp", Power / Grip, Next; the categories (Small cars … Specials, Traffic), "Rally · 1/7" under the name (the BURJA R7, the cheapest rally car)', /^(Rear-wheel drive|Four-wheel drive|Front-wheel drive|Mid-engined)\. [A-Z][a-z].*\. \d+ hp, \d+ kg\.$/.test(c2.desc) && /Power/.test(c2.stats) && /Grip/.test(c2.stats) && c2.next === 'Next' &&
+    c2.chips === 'Small cars/Sports cars/Supercars/Classics/Rally/Off-road/Racing/Trucks/Electric/Specials/Traffic' && c2.cat === 'Rally · 1/7' && c2.strip === 'Vehicles in the category' && !s2.length, JSON.stringify({ c2, s2 }));
   await act('to-upg'); await page.waitForTimeout(250);
   const u2 = await page.evaluate(() => [...document.querySelectorAll('#upg-list .upg-row')].map(r => r.querySelector('.rlbl').textContent + ': ' + [...r.querySelectorAll('button')].map(b => b.textContent).join('/')).join(' | '));
   const su = await slovene();
@@ -167,7 +167,7 @@ try {
     await gp.addInitScript(() => { try { localStorage.setItem('tdgp-settings', JSON.stringify({ lang: 'en', sound: 0 })); } catch (_) {}
       let L; Object.defineProperty(window, 'Lang', { configurable: true, get() { return L; }, set(v) { const o = v.tr; window.__miss = [];
         v.tr = function (s, ...a) { const r = o.call(this, s, ...a); if (v.cur === 'en' && typeof s === 'string' && /[čšžČŠŽ]/.test(s) && r === o.call(this, s) && r.replace(/\{\d\}/g, '') === s.replace(/\{\d\}/g, '') && !/^[A-ZČŠŽ\s.,·\d-]+$/.test(s) && !/^Vršič/.test(s)) window.__miss.push(s); return r; }; L = v; } }); });
-    await gp.goto(srv.base + '/garaza.html', { timeout: 120000 });
+    await gp.goto(srv.base + '/garaza.html');   // (NAV_MS of lib.mjs's launch: 120 s were too few on 11. 12., two tests at once)
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {

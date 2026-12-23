@@ -47,7 +47,7 @@ try {
 
   // 5. loading: no title demo made for a race started from the menus; after it, the title demo runs on the new track
   await startTrack(page, 'riviera');
-  const l1 = await page.evaluate(() => ({ demo: window.__game.demo, ms: window.__game.loadMs, track: window.__game.race.track.def.id }));
+  const l1 = await page.evaluate(() => ({ demo: window.__game.demo && 'made', ms: window.__game.loadMs, track: window.__game.race.track.def.id }));
   await page.evaluate(() => window.__game.onAction('to-title'));
   // (its first frames are slow on a software renderer: the title's and the demo's shaders compiled, each of the first three frames ~8-10 s
   // here, on a busy machine more than 20 s in all: waited for until the demo has moved on from its 4 s)

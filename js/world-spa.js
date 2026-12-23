@@ -288,6 +288,8 @@
       if (tyreOn[side2(side)][i]) return 2;
       return t13(i) || wallOn[side2(side)][i] ? 1 : 0;
     };
+    out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; P4)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
@@ -434,7 +436,12 @@
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 4);
       } else if (k === 1) {   // hall: metal walls, a flat roof
         const hh = H || 8 + R() * 3, wc = vary([0.6, 0.64, 0.7], R, 0.12);
+        if (H > 0 && H < 4) R();   // (a booth's height is the LiDAR's now; its old draw is kept, so that the camps and cars further on stay where they were)
         box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, wc, [0.46, 0.48, 0.52]);
+        if (hh > 9) for (const sd of [1, -1]) {   // (the hotel above La Source, three floors as high as the LiDAR's roof: a band of windows on each floor of both long sides)
+          const fb = sd * (Wb / 2 + 0.05), fx = bx - sa * fb, fz = bz + ca * fb;
+          for (let fl = 0; fl < Math.floor(hh / 3.3); fl++) box(g, fx, y0 + 1.1 + fl * 3.3, fz, Lb - 1.2, 1.5, 0.14, ang, [0.22, 0.3, 0.4], [0.3, 0.37, 0.46], true);
+        }
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 4);
       } else {   // an Ardennes house: grey stone or whitewashed walls (now and then red brick), a steep dark slate roof along the long side
         const hh = H || 5.4 + R() * 2.2, walls = [[0.66, 0.64, 0.6], [0.94, 0.93, 0.89], [0.72, 0.7, 0.66], [0.62, 0.38, 0.3]], wc = walls[Math.floor(R() * walls.length)];
@@ -692,6 +699,13 @@
         if (far) tf[sp === 0 ? 0 : 1].add(x, y, z, rot, wid, hgt, c); else tk[sp].add(x, y, z, rot, wid, hgt, c);
         nrShade(x, z, wid * CRW[sp], sp === 0 ? 1 : 0.8); nTrees++; return true; };
       const nearOk = (x, z, rd, r2) => { if (rd >= 48) return true; const nn = nrNear(x, z); return !(nn.i >= 0 && (nn.dd < 3.2 || (nn.dd < 7 && r2 < 0.4))); };
+      // the trees by the track that the land cover's 16 m cells miss (def.krosnje: the crowns measured by the LiDAR, the tree belt along the Kemmel
+      // straight, the rows by Blanchimont and the Bus Stop): each at its measured height, beech, spruce or birch by chance, never on the road
+      const KR = def.krosnje || [];
+      for (let k = 0; k + 2 < KR.length; k += 3) {
+        const x = KR[k], z = KR[k + 1], hgt = KR[k + 2], rd = nrDist(x, z), q = crH(x, z, 101), sp = q < 0.5 ? 1 : q < 0.8 ? 0 : 2;
+        if (nearOk(x, z, rd, 1)) plant(sp, rd > 70, x, z, hgt, hgt * (sp === 1 ? 0.95 : sp === 0 ? 0.7 : 0.75), [1, 1, 1]);
+      }
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;

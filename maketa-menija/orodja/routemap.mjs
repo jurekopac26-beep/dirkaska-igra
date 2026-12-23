@@ -33,6 +33,7 @@ for (const [track, jobs] of byTrack) {
   await new Promise(r => setTimeout(r, 1500));
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });   // stop the game loop
   await page.addScriptTag({ url: '/__proto/routemap_page.js' });
+  await page.evaluate((id) => typeof NaloziPodatke !== 'undefined' ? NaloziPodatke.nalozi(id).catch(() => null) : null, track);   // (a track whose world's data loads only when it is chosen: js/data/<theme>.js, js/nalozi-podatke.js)
   for (const [id, kind, name, opt] of jobs) {
     for (const rain of opt.wet ? [0, 1] : [0]) {
       const t0 = Date.now();

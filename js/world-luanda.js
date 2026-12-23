@@ -133,6 +133,8 @@
       return h; };
     // the ground's colours (the dry season on the coast of Angola): the red laterite and ochre dust, dry grass in patches, the trees' canopy farther
     // out and the leaf litter under the crowns near the road, the dust of the town, the red rock of the steep banks, the sand of the beaches
+    const PK = (LD.park || []).map(fl => { const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]); const X = pts.map(p => p[0]), Z = pts.map(p => p[1]); return { pts: pts.concat([pts[0]]), b: [Math.min(...X) - 4, Math.max(...X) + 4, Math.min(...Z) - 4, Math.max(...Z) + 4] }; });
+    const parkW = (x, z) => { let w = 0; for (const { pts, b } of PK) if (x > b[0] && x < b[1] && z > b[2] && z < b[3]) w = Math.max(w, inPoly(pts, x, z) ? 1 : sstep(4, 0, segD(pts, x, z))); return w; };   // (OSM's car parks: asphalt on the ground)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       let r = 0.92 + (m - 0.5) * 0.18, g = 0.74 + (m - 0.5) * 0.12 + (q - 0.5) * 0.06, b = 0.56 + (q - 0.5) * 0.08;
@@ -151,20 +153,21 @@
         r = lerp(lerp(r, 0.64, gr2), 0.86 * pv, t); g = lerp(lerp(g, 0.66, gr2), 0.83 * pv, t); b = lerp(lerp(b, 0.42, gr2), 0.76 * pv, t);
         const bk = sstep(QB + 1, QB - 1, qd); r = lerp(r, 0.82 + q * 0.06, bk); g = lerp(g, 0.56 + q * 0.05, bk); b = lerp(b, 0.42 + q * 0.04, bk); }   // (the bank: the red rock of the shore)
       else if (sd > -22 && h < 3.0) { const t = sstep(-22, -6, sd) * sstep(3.0, 1.2, h); r = lerp(r, 1.1, t); g = lerp(g, 1.0, t); b = lerp(b, 0.82, t); }
+      const pw = parkW(x, z); if (pw > 0) { const v = 0.52 + (q - 0.5) * 0.06; r = lerp(r, v, pw); g = lerp(g, v, pw); b = lerp(b, v * 1.02, pw); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.72, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(luGroundTex()), vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
-    /* ---- the road: asphalt (resurfaced in sections, darker on the racing line), white edge lines and the centre line by the country's rules
-       (World.cesta's crte), the markings across the road where OpenStreetMap has them (World.cesta's precne); the chequered lines at the start
+    /* ---- the road: asphalt (resurfaced in sections, darker on the racing line), white edge lines; the lap's road is one way (OSM), so its
+       lanes are parted by broken lines (LD.pas; 3 m and 6 m between: no source for Angola's own sizes), no centre line; the markings across the road where OpenStreetMap has them (World.cesta's precne); the chequered lines at the start
        and at the finish ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40 }) : null, CL = CZ ? CZ.at : null;
+    const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40 }) : null;
     const XM = CZ && World.cesta.precne ? World.cesta.precne(T, CZ, (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), { rob: 0.38, sred: 0.08 }) : { kosi: [], brez: [] }, xk = new Map(), wx = [0.9, 0.9, 0.86];
-    for (const [a, b] of XM.brez) for (let i = Math.max(0, Math.ceil(a / ds)); i <= Math.min(N - 1, Math.floor(b / ds)); i++) CL[i] = 0;
+    const DASH = 3, GAP = 6, pasAt = (s) => { let n = 1; for (const [s0, k] of LD.pas || []) if (s0 <= s && k) n = k; return n; }, brezCrt = (s) => XM.brez.some(([a, b]) => s + DASH > a && s < b);
     for (const q of XM.kosi) { const c = Math.floor(clamp(Math.floor(Math.min(q[0], q[1]) / ds), 0, N - 1) / RC); if (!xk.has(c)) xk.set(c, []); xk.get(c).push(q); }
     const PtS = (s, o, y) => { const f = clamp(s, 0, L) / ds, i0 = Math.min(N - 2, Math.floor(f)), t = clamp(f - i0, 0, 1), a = Pt(i0, o, y), b = Pt(i0 + 1, o, y); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const layX = (gl, [s0, s1, o0, o1, tri]) => {
@@ -195,16 +198,65 @@
     const wAtF = (f) => { const [i, j, t] = fr(f); return lerp(T.wAt(i), T.wAt(j), t); };
     const barF = (f, side) => { const [i, j, t] = fr(f); return lerp(bar(i, side), bar(j, side), t); };
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
+    /* ---- the road's other carriageway (one way back, from OSM: LD.nas), to the left of the lap's own: look only, behind the barrier. Where the
+       game's road, wider than the real one, comes too near, it is moved out so that a strip of the median stays (NG m from the barrier). It lies
+       on the ground, level across, a kerb on both edges; circles keep the houses, the trees and the crowd off it ---- */
+    let nPas = 0, nNas = 0; const NAS = [], NG = 1.4, NST = 2, gCol = (x, z) => P.colFn(x, z, 1, 99, 0, []);
+    for (const run of LD.nas || []) {
+      const at = (s) => { let k = 0; while (k + 2 < run.length && run[k + 1][0] <= s) k++; const a = run[k], b = run[k + 1], t = clamp((s - a[0]) / (b[0] - a[0]), 0, 1), h = (n) => (n < 2 ? 2.4 : n * 1.65 + 0.3); return [lerp(a[1], b[1], t), lerp(h(a[2]), h(b[2]), t), a[2]]; };
+      const Q = []; for (let i = Math.ceil(run[0][0] / ds / NST) * NST; i <= Math.min(N - 1, run[run.length - 1][0] / ds); i += NST) { const [o, hw, n] = at(i * ds); Q.push({ i, hw, n, o: Math.min(o, -(T.bl[i] + NG + hw)) }); }
+      const os = Q.map((q, k) => { let a = 0, c = 0; for (let j = Math.max(0, k - 4); j <= Math.min(Q.length - 1, k + 4); j++) { a += Q[j].o; c++; } return Math.min(a / c, -(T.bl[q.i] + NG + q.hw)); });
+      let R0 = [], last = null; const close = () => { if (R0.length > 5) NAS.push(R0); R0 = []; last = null; };
+      Q.forEach((q, k) => {
+        const i = q.i, c = Pt(i, os[k], 0), x = c[0], z = c[2];
+        if (last && (x - last.x) * T.tx[i] + (z - last.z) * T.tz[i] < 0.8) return;   // (the inside of a bend: no folding back)
+        const nn = nrNear(x, z), other = nn.i >= 0 && Math.abs(nn.i - i) * ds > 60 && nn.dd < q.hw + 1; if (nn.i < 0) nn.dd = 999;
+        if (other || seaD(x, z) > -q.hw - 1.5 || inFort(x, z, q.hw + 1)) { close(); return; }
+        last = { i, x, z, hw: q.hw, n: q.n, s: i * ds }; R0.push(last);
+      });
+      close();
+    }
+    for (const Rn of NAS) {
+      Rn.forEach((r, k) => { const a = Rn[Math.max(0, k - 1)], b = Rn[Math.min(Rn.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; r.nx = -(b.z - a.z) / l; r.nz = (b.x - a.x) / l;
+        const sg = r.nx * T.nx[r.i] + r.nz * T.nz[r.i] < 0 ? -1 : 1; r.nx *= sg; r.nz *= sg; });
+      const need = Rn.map((r) => { let y = -1e9; for (const u of [-1, -0.5, 0, 0.5, 1]) for (const v of [-0.5, 0, 0.5]) y = Math.max(y, nrGround(r.x + r.nx * r.hw * u + r.nz * 4 * v, r.z + r.nz * r.hw * u - r.nx * 4 * v));
+        const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw, vh = vergeAt(r.i, -1, d); return Math.max(y, vh > -9 ? T.hy[r.i] + vh : -1e9) + 0.1; });
+      const mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - 3), k + 4)));
+      Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - 3), k + 4); r.y = w.reduce((a, b) => a + b, 0) / w.length; exclPush(r.x, r.z, r.hw + 1.8).sc = 1; nNas++; });
+    }
+    // (js/world-realizem7.js: does the line from a to b come on to the other carriageway? OSM's walls and fences are left out there)
+    out.naCesti = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az)));
+      for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n); if (NAS.some(Rn => Rn.some(r => Math.hypot(x - r.x, z - r.z) < r.hw + 0.8))) return true; } return false; };
+    const nasP = (r, u, y) => [r.x + r.nx * u, r.y + y, r.z + r.nz * u];
+    const nasDraw = (gr, gl, c0) => {
+      const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79];
+      for (const Rn of NAS) { let pr = -1, pe = null, q = null, pk = null;
+        for (let k = 0; k < Rn.length; k++) { const r = Rn[k]; if (r.i < c0 || r.i > c0 + RC) { if (!(k + 1 < Rn.length && Rn[k + 1].i > c0 && r.i < c0)) continue; }
+          const w = r.hw, us = [-w, 0, w], tn = 0.86 * secT[r.i] - 0.04, row = gr.row(us.map(u => nasP(r, u, 0)), us.map(u => { const c = tn - (u ? 0.05 : 0); return [c, c, c * 1.02]; }), us.map(u => [(u + w) / tileL, r.s / tileL]));
+          const sr = SC ? SC.krogi.some(([x, z, R]) => Math.hypot(x - r.x, z - r.z) < R + w - 1.5) : false;   // (open at the side roads' mouths)
+          const e = sr ? null : [-1, 1].map(sd => gl.row([nasP(r, sd * (w - 0.3) - 0.07, 0.016), nasP(r, sd * (w - 0.3) + 0.07, 0.016)], [WL, WL]));
+          const kr = sr ? null : [-1, 1].map(sd => { const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
+            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map(v => v * 0.86), c = [kc, kt, kt, gc, gc]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
+          if (pr >= 0) { gr.link(pr, row, 0, 2);
+            if (e && pe) for (const j of [0, 1]) gl.link(pe[j], e[j], 0, 1);
+            if (kr && pk) for (const j of [0, 1]) gl.link(pk[j], kr[j], 0, 4);
+            if (e && pe && r.n > 1 && (r.i / NST) % 3 === 0) for (let m = 1; m < r.n; m++) { const u = (a) => -a.hw + 2 * a.hw * m / r.n, f = 0.25;   // (a broken line between the lanes, ~3 m in every ~12)
+              const a = q, b = r, l0 = gl.row([nasP(a, u(a) - 0.07, 0.016), nasP(a, u(a) + 0.07, 0.016)], [WL, WL]), t = 1 - f, pm = (d) => { const A = nasP(a, u(a) + d, 0.016), B = nasP(b, u(b) + d, 0.016); return A.map((v, j) => lerp(v, B[j], t)); }, l1 = gl.row([pm(-0.07), pm(0.07)], [WL, WL]); gl.link(l0, l1, 0, 1); } }
+          pr = row; pe = e; pk = kr; q = r; } }
+    };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;
+      const gr = new RB(true), gl = new RB(); let pr = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
-        const cl = CL ? CL[i] : 0;
-        if (cl) { const l = gl.row([Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)], [WL, WL]); if (pc) gl.link(pl, l, 0, 1); pl = l; } pc = cl;
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) { let pq = -1; for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [WL, WL]); if (pq >= 0) gl.link(pq, l, 0, 1); pq = l; } }   // (the edge lines, open at the side roads' mouths)
+      for (let k = Math.ceil(c0 * ds / (DASH + GAP)), s; (s = k * (DASH + GAP)) < Math.min(c0 + RC, N - 1) * ds && s + DASH < L; k++) {   // (the lines between the lanes)
+        const n = pasAt(s), w = T.wAt(T.idx(s)); if (n < 2 || brezCrt(s)) continue;
+        for (let q = 1; q < n; q++) { const o = -w + 2 * w * q / n; layX(gl, [s, s + DASH, o - 0.07, o + 0.07]); nPas++; }
+      }
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
+      nasDraw(gr, gl, c0);
       addM(gr, aMat); addM(gl, lMat);
     }
     {   // the chequered lines: the start, the finish
@@ -245,6 +297,8 @@
       }
       addM(gr, rMat, true);
     }
+    out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const scen = new Chunks(128);
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
@@ -333,7 +387,7 @@
           const ang = T.hd[ni], ca = Math.cos(ang), sa = Math.sin(ang);
           let lo = 1e9, hi = -1e9; for (const [a, b] of [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]]) { const h = nrGround(x + ca * a - sa * b, z + sa * a + ca * b); lo = Math.min(lo, h); hi = Math.max(hi, h); }
           if (hi - lo > 4) continue;
-          const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b));
+          const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b)) || parkW(x, z) > 0.5;
           const fl = 2 + Math.floor(crH(x, z, 45) * 4);
           house(sr ? off : scen.get(x, z), x, z, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
           if (!sr) nFill++; CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
@@ -354,6 +408,13 @@
       box(g, x + ca * 1.5, y + 0.83, z + sa * 1.5, 0.16, 0.4, 0.4, ang, iron, iron, true);   // (the muzzle's ring)
       exclPush(x, z, 3); CR.avoid(x, z, 1.8); nCan++;
     }
+    /* ---- concrete blocks between the carriageways (OSM barrier=block; LD.loc), the traffic lights at the lap's road (LD.sem): a post with its
+       head behind the right barrier, out of light (no signal in the race) ---- */
+    let nLoc = 0, nSem = 0;
+    for (const [a, b] of LD.loc || []) for (let s = a; s < b; s += 3.2) { const i = T.idx(s), p = Pt(i, -(T.bl[i] + 0.98), 0); if (inSR(p[0], p[2], -1.8)) continue; box(scen.get(p[0], p[2]), p[0], T.hy[i] - 0.4, p[2], 2, 1.0, 0.42, T.hd[i], [0.8, 0.78, 0.73], [0.88, 0.86, 0.81], true); nLoc++; }
+    for (const s of LD.sem || []) { const i = T.idx(s), p = Pt(i, T.br[i] + 1.3, 0), g = scen.get(p[0], p[2]), y = Math.max(nrGround(p[0], p[2]), T.hy[i] - 0.4), h = T.hd[i]; if (inSR(p[0], p[2], -1.8)) continue;
+      cyl(g, p[0], y - 0.3, p[2], 0.07, 3.0, 6, [0.5, 0.52, 0.52]); box(g, p[0], y + 2.6, p[2], 0.24, 0.95, 0.32, h, [0.24, 0.26, 0.25], [0.3, 0.32, 0.31]);
+      [[0.5, 0.16, 0.13], [0.52, 0.4, 0.14], [0.14, 0.4, 0.22]].forEach((c, k) => box(g, p[0] - T.tx[i] * 0.13, y + 3.23 - k * 0.29, p[2] - T.tz[i] * 0.13, 0.05, 0.2, 0.2, h, c, c)); CR.avoid(p[0], p[2], 0.6); nSem++; }
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
     for (const s0 of [sStart, sFin]) {
       const [x, z, h, i] = atS(s0, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, nx = T.nx[i], nz = T.nz[i];
@@ -414,7 +475,7 @@
           const p = cl === 1 ? 0.6 : cl === 2 ? 0.35 : cl === 3 ? 0.1 : 0.04;
           if (h1 > p) continue;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
-          if (excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
+          if (excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6) || parkW(x, z) > 0.5) continue;
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           let sp;
           if (cl === 1) sp = hs < 0.3 ? 0 : hs < 0.85 ? 1 : 2;
@@ -521,10 +582,10 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded: (x, z) => excluded(x, z) || parkW(x, z) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

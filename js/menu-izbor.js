@@ -59,7 +59,7 @@ window.MenuIzbor = (function () {
     }
     // every layer gone at once (a track chosen): their steps out of the history, then (then) what was waiting for it
     function clear(then) { const k = steps(); st.length = 0; waiting = []; back(k, then); }
-    return { push, drop, clear, depth: (who) => st.filter(l => !who || l.who === who).length };
+    return { push, drop, clear, depth: (who) => st.filter(l => !who || l.who === who).length, busy: () => want >= 0 };   // (busy: its own step back not yet answered)
   })();
 
   /* the progress marks: p the game's progress ({ done, pos, medal, txt, what }) */

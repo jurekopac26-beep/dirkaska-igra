@@ -2,13 +2,14 @@
 #   python3 -I tools/luanda/build.py track   -> js/tracks/luanda.js (centre line, heights, widths, names, the open road's four ways to drive it)
 #   python3 -I tools/luanda/build.py world   -> js/data/luanda.js (the scenery data for js/world-luanda.js)
 # Edit the track's names, widths, medals and description here, not in the generated files. The track: docs/proge/luanda.md.
-import base64, json, math, os, sys
+import base64, json, math, os, re, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 J = json.load(open(os.path.join(HERE, 'luanda.json')))
+DEC = json.load(open(os.path.join(HERE, 'osm-dec.json')))   # (fresher OSM data, tools/luanda/osm-dec.py: the crossings and lights on the lap's ways, the car parks, the blocks)
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
@@ -97,10 +98,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: %(widths)s,
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
+    oneWay: true,   // (the whole course is one-way in OSM, oneway=yes on every way of its line: every vehicle goes the race's way, on two lanes, the slower one on the right)
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#ffffff' }, escTo: 'Do konca zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
@@ -127,7 +129,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
            names='\n'.join(names), pts=pts, fly='[' + ', '.join('[%d, %s]' % (d, json.dumps(t, ensure_ascii=False).replace('"', "'")) for d, t in FLY) + ']')
-    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js')
+    # the rows another tool keeps in this file (tools/cesta/izvoz.py: stranske, svetilke, postaje, with their comment) stay as they are
+    kept = re.search(r'    // roads for the look only .*?\n(?:    //.*\n)*?(?:    (?:stranske|svetilke|postaje): .*\n)+', open(path).read()) if os.path.exists(path) else None
+    if kept: src = src.replace('    points: [', kept.group(0) + '    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
 # ---- the scenery data for js/world-luanda.js (js/data/luanda.js: var LU_DATA) ----
@@ -165,7 +171,7 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
    (0 unknown), kind: 0 house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats]; walls [0 wall,
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
-   onRoad [s, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
+   onRoad [d after the start, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
    sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
    and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and
@@ -173,18 +179,62 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
 var LU_DATA = """
 
 def on_road():
-    """the markings across the road, from OSM's nodes on the lap's own ways (J['onRoad']): [s, kind, x]. kind 0: a marked pedestrian crossing
-    (crossing = zebra / uncontrolled; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
+    """the markings across the road, from OSM's nodes on the lap's own ways (DEC['naCesti']): [d, kind, x], d metres after the start line. kind 0: a marked pedestrian crossing
+    (crossing = zebra / uncontrolled / marked; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
     stop sign, 2 a give-way sign: x the lane the line lies across, 1 the lap's own, -1 the oncoming one (OSM has the sign's place, not its
     direction: the junction it stands at is taken to be the nearer end of the route's way there). Speed bumps are not drawn"""
     ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
-    for s, kind, det in J['onRoad']:
-        if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
+    for s, kind, det in DEC['naCesti']:
+        if kind == 'crossing' and det in ('zebra', 'uncontrolled', 'marked'):
+            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([round(s - S0), 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
         elif kind in ('stop', 'give_way'):
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
+            out.append([round(s - S0), 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
+
+def lanes():
+    """the lanes of the lap's own (one-way) carriageway: [s, lanes] where they change; 0 where OSM has none (the last 75 m)"""
+    out = []
+    for w in J['ways']:
+        n = int(w[4] or 0)
+        if not out or out[-1][1] != n: out.append([round(w[0], 1), n])
+    return out
+
+def opposite():
+    """the road's other carriageway (J['roads']: a primary or tertiary road one way against the race): every 10 m the crossing of the line's
+    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out"""
+    cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] in ('primary', 'tertiary')]
+    runs, run, last = [], [], None
+    for s in np.arange(0, L, 10.0):
+        i = min(NP - 2, max(1, sidx(s))); p = LINE[i]; t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]]); hit = []
+        for c, ln in cand:
+            for a, b in zip(c[:-1], c[1:]):
+                d = b - a; det = n[1] * d[0] - n[0] * d[1]
+                if abs(det) < 1e-9 or (d @ t) > -0.7 * np.hypot(*d): continue
+                w = a - p; u = (w[1] * d[0] - w[0] * d[1]) / det; v = (n[0] * w[1] - n[1] * w[0]) / det
+                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln))
+        best = min(hit, key=lambda h: abs(h[0] - last) if last is not None else -h[0]) if hit else None
+        if best is None or (last is not None and abs(best[0] - last) > 6):
+            if len(run) > 4: runs.append(run)
+            run = []; last = None
+            if best is None: continue
+        run.append([float(s), round(float(best[0]), 1), best[1]]); last = best[0]
+    if len(run) > 4: runs.append(run)
+    out = []
+    for r in runs:
+        k = [r[0]]
+        for j in range(1, len(r) - 1):
+            a, b = k[-1], r[j + 1]
+            if r[j][2] != k[-1][2] or any(abs(a[1] + (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0]) - q[1]) > 0.3 for q in r if a[0] < q[0] < b[0]): k.append(r[j])
+        out.append(k + [r[-1]])
+    return out
+
+def car_parks():
+    """OSM's car parks by the road (DEC['parkirisca']: outlines within 45 m of the line)"""
+    return [[round(v, 1) for v in np.array(xy, float).ravel()] for _, xy in DEC['parkirisca']]
+
+# the row of concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950), metres along the road's line
+BLOCKS = DEC['bloki']
 
 def build_world():
     P = LINE; M = 800
@@ -229,6 +279,9 @@ def build_world():
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
         'cannons': CANNONS,
+        'pas': lanes(), 'nas': opposite(), 'loc': BLOCKS,
+        'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
+        'park': car_parks(),
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'luanda.js'); open(path, 'w').write(src)

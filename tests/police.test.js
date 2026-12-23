@@ -16,7 +16,10 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
-const opts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, police: true }, o);
+// promet: false: the traffic of cars as these runs were set (their patrol cars, strips and blocks against the same traffic, seeded); the traffic-only
+// vehicles of the country (#1649: Vršič's and Los Caracoles' set, their sizes and masses of 2.7-5.4 m and 0.8-2.2 t) hold the patrol cars up behind
+// them (a knocked one standing on the narrow road: 6 s stuck = a wreck), so there the run's end is another one, not what these checks look at
+const opts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, police: true, promet: false }, o);
 const orig = Math.random;
 const finite = (r) => r.pol.cars.every(c => Number.isFinite(c.x + c.z + c.vx + c.vz)) && Number.isFinite(r.player.x + r.player.z);
 

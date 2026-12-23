@@ -40,6 +40,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('corners: the 9 named places in their order round the lap (the double right on the gravel ... the finish straight), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
+  const io = (def.comm && def.comm.introOne) || [];
+  check('commentator: its own welcome for a one-lap race (comm.introOne, game.js ownLine): 3 lines, each with {track} or the county, {grid}, in plain English',
+    io.length === 3 && io.every(l => /\{grid\}/.test(l) && /\{track\}|County Kildare/.test(l) && !/[čšžČŠŽ]/.test(l)), io.length + ' lines');
   const cs = at.filter(c => want[c.nm]);
   check('corners: each turns its way: right on the gravel after the start, at the west hairpin, the sharp right and the north hairpin; left at the fast left and the left onto the gravel',
     cs.length === 6 && cs.every(c => Math.sign(c.deg) === want[c.nm][0] && Math.abs(c.deg) >= want[c.nm][1]), cs.map(c => `${c.nm} ${c.deg > 0 ? 'L' : 'R'} ${Math.abs(Math.round(c.deg))}°`).join(', '));

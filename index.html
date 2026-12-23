@@ -14,6 +14,7 @@
 <title>Real Roads Atlas · Racing Game</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
@@ -21,6 +22,7 @@
 <link rel="stylesheet" href="css/missions.css">
 <link rel="stylesheet" href="css/zabava.css">
 <link rel="stylesheet" href="css/neskoncna.css">
+<link rel="stylesheet" href="css/kariera-mesta.css">
 <link rel="stylesheet" id="menu-css" href="css/menu.css" media="not all">
 <script src="js/sence.js"></script>
 </head>
@@ -101,6 +103,7 @@
     <div id="h-pit" aria-hidden="true"><b></b><span></span><i><em></em></i></div><!-- the pit stop on the autopilot, once the stop is decided: the time to the hand-back and its bar (game.js pitBar) -->
     <div id="h-stop" role="group" aria-label="Postanek po meri" aria-hidden="true"></div><!-- the custom stop: the tyres, the fuel, the repairs and POTRDI while the autopilot drives to the box (game.js stopOpen) -->
     <div id="h-react" aria-live="polite"><span></span> <b></b></div><!-- the start's reaction, in the column under the map (upright under the tower) above the big message (game.js reactHUD, hudCol) -->
+    <div id="h-rx" aria-hidden="true"></div><!-- the same reaction in big figures over the player's car for a moment: green when quick, red when slow (game.js rxBig) -->
     <div id="h-msg"></div>
     <div id="h-teamradio" aria-live="polite"><b>RADIO</b><span></span></div><!-- the team radio: the engineer (#47) -->
     <div id="h-radio" aria-live="polite"></div><!-- the run from the police: the police radio -->
@@ -256,9 +259,11 @@
         <div class="row" title="V misiji Narasla reka se most strese, ko vanj udari hlod ali ko prehitro pelješ čez"><span class="rlbl">Tresenje kamere v misijah</span><div class="seg" data-set="camMis"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Klasična: dosedanja vožnja. Nova: avto drsi po oprijemu gum, na robniku se rahlo dvigne, ob trku se odbije od drugega avta"><span class="rlbl">Fizika vožnje</span><div class="seg" data-set="phys"><button data-v="cs">Klasična</button><button data-v="nova">Nova</button></div></div>
         <div class="row" title="Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi"><span class="rlbl">Slog nove fizike</span><div class="seg" data-set="slide"><button data-v="0">Običajen</button><button data-v="1">Drseč</button></div></div>
+        <div class="row" title="Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej"><span class="rlbl">Teža vozil</span><div class="seg" data-set="teza"><button data-v="0">Običajna</button><button data-v="1">+15 %</button><button data-v="2">+30 %</button><button data-v="3">+50 %</button></div></div>
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
         <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Beg pred policijo: najhujši pregon; dirke kot Težka">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row" title="Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)"><span class="rlbl">Samodejno zaviranje<small class="rsub">Pred ovinkom zavre namesto tebe; volan ostane tvoj</small></span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Opozorila za ovinke</span><div class="seg" data-set="notes"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Časovna tabela</span><div class="seg" data-set="tower"><button data-v="0">Izklop</button><button data-v="1">Zgoraj</button><button data-v="2">Ob zemljevidu</button></div></div>
         <div class="row" title="Idealna linija na cesti pred avtom: zeleno plin, rumeno ovinek, rdeče zaviranje"><span class="rlbl">Idealna linija</span><div class="seg" data-set="line"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -266,9 +271,11 @@
         <div class="row"><span class="rlbl">Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)</span><div class="seg" data-set="pkFly"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Komentator (angleščina)</span><div class="seg" data-set="comm"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div><button class="mini" data-act="comm-test">&#9654; Preizkusi glas</button><span id="comm-voice" class="vinfo"></span></div>
         <div class="row"><span class="rlbl">Sovoznik</span><div class="seg" data-set="codrv"><button data-v="0">Izklop</button><button data-v="2">Napis</button><button data-v="1">Glas in napis</button></div></div>
-        <div class="row" title="Kako se avta odzoveta, ko se zaletita drug v drugega. Simulacija (privzeto): kot v simulacijah. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej, za primerjavo. Velja takoj; izbereš jo lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno privzeta. Vrstice v Preizkusu (Trki med avti) jo spremenijo"><span class="rlbl">Trki med avti</span><div class="seg nw" data-set="crV"><button data-v="0">Simulacija</button><button data-v="1">Arkadna</button><button data-v="2">Mehka</button><button data-v="3">Kaskaderska</button><button data-v="4">Stara</button></div></div>
+        <div class="row" title="Kako se avto odzove ob trku z drugim avtom, ograjo ali predmetom ob progi. Realistično (privzeto): kot pravi trk. Kot zdaj: trki, kot so bili do zdaj (različica Simulacija). Velja takoj; izbereš lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno Kot zdaj. Starejše različice (Arkadna, Mehka, Kaskaderska, Stara) so v Preizkusu (Trki med avti)"><span class="rlbl">Trki</span><div class="seg nw" data-set="crV"><button data-v="5">Realistično</button><button data-v="0">Kot zdaj</button></div></div>
         <div class="set-note" id="crv-note"></div>
         <div class="row"><span class="rlbl">Poškodbe avtov</span><div class="seg" data-set="damage"><button data-v="0">Izklop</button><button data-v="1">Samo videz</button><button data-v="2">Vklop</button></div></div>
+        <div class="row" title="Deli, ki ob trku odpadejo z avtov (odbijači, vrata, pokrov motorja, kolesa). Vklop (privzeto): obležijo na cesti; avto, ki jih zadene ali povozi, upočasnijo in zamajejo. Izklop: odletijo enako, a se jih noben avto ne dotakne; ko obležijo, izginejo s ceste. Velja takoj. V dirki s prijateljem vedno Vklop"><span class="rlbl">Odpadli deli</span><div class="seg" data-set="debris"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row" title="Kako se pri trkih Realistično ob dotiku odzovejo vozila v prometu. Po masah (privzeto): kot trk dveh avtov, po teži obeh; tovornjak s polpriklopnikom (32 t) ostane na svojem pasu, tudi če ga zadeneš od zadaj pri 120 km/h. Tovornjak izbit od 120 km/h: enako, le da tovornjak pri hitrosti približevanja 120 km/h ali več izbije s pasu kot prej. Stari dotik: promet kot pri drugih različicah trkov. Velja takoj, samo pri trkih Realistično. V dirki s prijateljem ne velja"><span class="rlbl">Trk s prometom</span><div class="seg nw" data-set="crTf"><button data-v="0">Po masah</button><button data-v="1">Tovornjak izbit od 120 km/h</button><button data-v="2">Stari dotik</button></div></div>
         <div class="row" title="Vsak trk avto vdre globlje: spredaj do šipe, vogali in ob ogledalih poševno, pločevina zmečkana v gube; pod strgano haubo se vidi motor"><span class="rlbl">Razbijanje: nove poškodbe karoserije</span><div class="seg" data-set="xBody"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Približno vsak deseti močan bočni trk avto prevrne: zavrti se enkrat ali dvakrat in pristane na kolesih, izgubiš okoli sekundo"><span class="rlbl">Razbijanje: prevračanje</span><div class="seg" data-set="xRoll"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Razbite šipe na več načinov: zvezda, mreža, luknja, razpoke, izpadla šipa"><span class="rlbl">Razbijanje: šipe</span><div class="seg" data-set="xGlass"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -281,7 +288,7 @@
         <div class="row" title="Kamera se ob močnem trku strese bolj kot doslej (le z vklopljenim tresenjem kamere ob trku)"><span class="rlbl">Razbijanje: močnejše tresenje kamere</span><div class="seg" data-set="xShake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Zmečkan sprednji vogal vleče avto na svojo stran (le pri vklopljenih poškodbah)"><span class="rlbl">Razbijanje: poškodbe vplivajo na vožnjo</span><div class="seg" data-set="xHandle"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Okvare (predrta guma, vroče zavore in motor)</span><div class="seg" data-set="faults"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
-        <div class="row" title="Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte"><span class="rlbl">Zavetrje</span><div class="seg" data-set="slip"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row" title="Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte; samo s polnim plinom: zavetrja ni, ko plin spustiš ali zaviraš"><span class="rlbl">Zavetrje</span><div class="seg" data-set="slip"><button data-v="0">Izklop</button><button data-v="1">Vklop</button><button data-v="2">Samo s polnim plinom</button></div></div>
         <div class="row"><span class="rlbl">Radio ekipe (razlike, postanki, vreme)</span><div class="seg" data-set="radio"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Inženir sporočila radia ekipe tudi izgovori, v angleščini (kot vsi glasovi v igri); ni ga slišati, ko je zvok izklopljen"><span class="rlbl">Glas inženirja</span><div class="seg" data-set="engV"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div><button class="mini" data-act="eng-test">&#9654; Preizkusi glas</button></div>
         <div class="row" title="Radar, odsek na čas, drift cona, skok in skriti zlati smerniki ob progi, s tremi zvezdicami in rekordom"><span class="rlbl">Izzivi ob cesti</span><div class="seg" data-set="zbIzz"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -309,6 +316,10 @@
             </div>
           </details>
           <div class="set-note" id="prof-note"></div>
+          <details class="set-cat off" id="set-svet">
+            <summary>Svetovna lestvica</summary>
+            <div class="set-body" id="svet-body"></div>
+          </details>
         </div>
         <details class="set-cat" id="set-test">
           <summary>Preizkus: tekmeci in trki</summary>
@@ -320,6 +331,7 @@
             <div class="row" title="Koliko prostora tekmec pusti avtu ob sebi, ko vozita vštric. Manj prostora: bolj se drgnejo in je več stikov"><span class="rlbl">Prostor ob boku</span><div class="seg nw" data-set="tAiSide"><button data-v="0">Privzeto</button><button data-v="1">0,6 m</button><button data-v="2">0,35 m</button><button data-v="3">0,15 m</button></div></div>
             <div class="row" title="Ali tekmeci na vrhu in izhodu ovinka zapeljejo čez robnik (nikoli bližje ograji kot pol avta in 0,6 m)"><span class="rlbl">Vožnja čez robnike</span><div class="seg nw" data-set="tAiKerb"><button data-v="0">Privzeto</button><button data-v="1">Ne</button><button data-v="2">Do 1,2 m</button><button data-v="3">Do 2,2 m</button></div></div>
             <div class="set-sub">Trki med avti</div>
+            <div class="row" title="Starejše različice trkov med avti, za primerjavo. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej. Velja takoj; nazaj z vrstico Trki zgoraj (Realistično ali Kot zdaj)"><span class="rlbl">Starejše različice</span><div class="seg nw" data-set="crV"><button data-v="1">Arkadna</button><button data-v="2">Mehka</button><button data-v="3">Kaskaderska</button><button data-v="4">Stara</button></div></div>
             <div class="set-note" id="cr-note"></div>
             <div class="row" title="Kolikokrat svojo težo šteje tvoj avto ob trku z drugim avtom: težji drugega odrine, sam se komaj premakne. Enaka: kot v resnici. Privzeto: kot pri izbrani različici"><span class="rlbl">Teža tvojega avta</span><div class="seg nw" data-set="crPm"><button data-v="0">Privzeto</button><button data-v="1">Enaka</button><button data-v="2">1,5×</button><button data-v="3">2×</button></div></div>
             <div class="row" title="Koliko se avta odbijeta po trku, v deležu odboja izbrane različice: Brez nič, Pol polovica, Večji 1,6-krat"><span class="rlbl">Odboj</span><div class="seg nw" data-set="crE"><button data-v="0">Privzeto</button><button data-v="1">Brez</button><button data-v="2">Pol</button><button data-v="3">Večji</button></div></div>
@@ -328,6 +340,13 @@
             <div class="row" title="Kako zlahka močan trk zavrti in odnese avto: koliko oprijema gum mu vzame, v deležu izbrane različice (Brez: trk nikoli ne vzame oprijema). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Zdrs po trku</span><div class="seg nw" data-set="crGl"><button data-v="0">Privzeto</button><button data-v="1">Brez</button><button data-v="2">Manj</button><button data-v="3">Več</button></div></div>
             <div class="row" title="Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Ujem gum</span><div class="seg nw" data-set="crSl"><button data-v="0">Privzeto</button><button data-v="1">Hiter</button><button data-v="2">Realen</button><button data-v="3">Počasen</button></div></div>
             <div class="row" title="Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)"><span class="rlbl">Iskre ob trku</span><div class="seg nw" data-set="crFx"><button data-v="0">Privzeto</button><button data-v="1">Vklop</button><button data-v="2">Izklop</button></div></div>
+          </div>
+        </details>
+        <details class="set-cat" id="set-najboljse">
+          <summary>Najboljše vožnje</summary>
+          <div class="set-body">
+            <div class="set-note">Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.</div>
+            <div id="nv-list"></div>
           </div>
         </details>
       </div>
@@ -381,7 +400,7 @@
           <button class="btn" data-act="to-settings">Nastavitve</button>
           <button class="btn ghost" data-act="to-title">Glavni meni</button>
         </div>
-        <div class="row crv-row" id="crv-prow" title="Različica trkov med avti; velja takoj. Opis vsake je v Nastavitvah"><span class="rlbl">Trki med avti</span><div class="seg nw" data-set="crV"><button data-v="0">Simulacija</button><button data-v="1">Arkadna</button><button data-v="2">Mehka</button><button data-v="3">Kaskaderska</button><button data-v="4">Stara</button></div></div>
+        <div class="row crv-row" id="crv-prow" title="Trki: Realistično ali Kot zdaj; velja takoj. Opis je v Nastavitvah"><span class="rlbl">Trki</span><div class="seg nw" data-set="crV"><button data-v="5">Realistično</button><button data-v="0">Kot zdaj</button></div></div>
         </div>
         <div class="pause-r">
         <div id="pause-info" class="pause-info off"><div class="pi-hd"><b class="pi-tab">Postanki</b></div><div class="pi-st"></div></div>
@@ -443,6 +462,7 @@
       <div id="res-vid" class="res-vid off" data-act="vid-big"><video id="res-vid-v" muted loop playsinline aria-label="Najboljši trenutek"></video><div class="rv-txt"><b>Najboljši trenutek</b><span id="res-vid-cap"></span></div><button class="btn primary rv-share" data-act="vid-share" id="res-vid-share">Deli</button></div>
       <div class="res-table-wrap"><div id="res-tt" class="off"></div><table id="res-table"><thead><tr><th>#</th><th>Voznik</th><th>Avto</th><th>Čas</th><th>Naj. krog</th></tr></thead><tbody></tbody></table><div id="res-laps" class="off"></div><div id="res-ch" class="off"></div></div>
       <p id="res-lpt" class="res-lpt off"></p>
+      <p id="res-svt" class="res-lpt off"></p>
       <div id="res-prvi" class="res-save res-prvi off"><span>Prva dirka je za tabo. Kaj zdaj?</span><div class="rs-b"><button class="btn mini" data-act="prvi-school">Šola vožnje</button><button class="btn mini" data-act="prvi-tracks">Proge</button><button class="btn mini primary" data-act="prvi-career">Kariera</button></div></div>
       <div id="res-save" class="res-save off"><span id="res-save-t"></span><div class="rs-b"><button class="btn mini" data-act="save-later">Ne zdaj</button><button class="btn mini primary" data-act="save-export">Shrani profil</button></div></div>
       <div class="btns horiz">
@@ -617,8 +637,8 @@
 <script src="js/lang/eljem.js"></script>
 <script src="js/lang/ella.js"></script>
 <script src="js/lang/envalira.js"></script>
-<script src="js/lang/furka.js"></script>
 <script src="js/lang/ghoufi.js"></script>
+<script src="js/lang/giza.js"></script>
 <script src="js/lang/gudauri.js"></script>
 <script src="js/lang/hakone.js"></script>
 <script src="js/lang/harju.js"></script>
@@ -741,6 +761,7 @@
 <script src="js/tracks/trebevic.js"></script>
 <script src="js/tracks/chamarel.js"></script>
 <script src="js/tracks/tatev.js"></script>
+<script src="js/tracks/giza.js"></script>
 <script src="js/tracks/envalira.js"></script>
 <link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
 <link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
@@ -750,6 +771,7 @@
 <link rel="x-lazy-script" data-lazy="nvboat" href="js/nvboat.js">
 <link rel="x-lazy-script" data-lazy="nvmenu" href="js/nvmenu.js">
 <link rel="x-lazy-script" data-lazy="nvschool" href="js/nvschool.js">
+<link rel="x-lazy-script" data-lazy="atlas-blizu" href="js/kariera-atlas-blizu.js">
 <link rel="x-lazy-script" data-lazy="nvbake" href="js/nvbake.js">
 <link rel="x-lazy-script" data-lazy="nvwalls" href="js/nvwalls.js">
 <link rel="x-lazy-script" data-lazy="nvheli" href="js/nvheli.js">
@@ -811,6 +833,9 @@
 <script src="js/cars/cisterna.js"></script>
 <script src="js/cars/zrcalni.js"></script>
 <script src="js/cars/kondor.js"></script>
+<script src="js/cars/zlatica.js"></script>
+<script src="js/cars/mrmot.js"></script>
+<script src="js/cars/skobec.js"></script>
 <script src="js/cars/promet.js"></script>
 <script src="js/cars/pdruzinski-x.js"></script>
 <script src="js/cars/pelektricni-x.js"></script>
@@ -821,6 +846,207 @@
 <script src="js/cars/pobli-x.js"></script>
 <script src="js/cars/postri-x.js"></script>
 <script src="js/cars/pterenec-x.js"></script>
+<script src="js/avti-realizem.js"></script>
+<!-- the regions' traffic vehicles: a <template> runs none of them; game.js prometLoad adds a region's scripts before a race on a track of that region (docs/promet-regije.md); node tests and sw.js still see them all -->
+<template id="promet-regije">
+<!-- promet ja: Južna Amerika (docs/promet-juzna-amerika.md); its vehicles' lines below this one -->
+<script src="js/promet/gvanako.js"></script>
+<script src="js/promet/tukan.js"></script>
+<script src="js/promet/kapibara.js"></script>
+<script src="js/promet/tapir.js"></script>
+<script src="js/promet/vikunja.js"></script>
+<script src="js/promet/ocelot.js"></script>
+<script src="js/promet/alpaka.js"></script>
+<script src="js/promet/nandu.js"></script>
+<script src="js/promet/lenivec.js"></script>
+<script src="js/promet/pasavec.js"></script>
+<script src="js/promet/papiga.js"></script>
+<script src="js/promet/lama.js"></script>
+<!-- promet sam: Severna Amerika (docs/promet-sam.md); its vehicles' lines below this one -->
+<script src="js/promet/kojot.js"></script>
+<script src="js/promet/rakun.js"></script>
+<script src="js/promet/wapiti.js"></script>
+<script src="js/promet/skunk.js"></script>
+<script src="js/promet/karibu.js"></script>
+<script src="js/promet/oposum.js"></script>
+<script src="js/promet/grizli.js"></script>
+<script src="js/promet/pizmovka.js"></script>
+<script src="js/promet/klopotaca.js"></script>
+<script src="js/promet/baribal.js"></script>
+<script src="js/promet/vilorog.js"></script>
+<script src="js/promet/aligator.js"></script>
+<!-- promet kar: Srednja Amerika in Karibi (docs/promet-kar.md); its vehicles' lines below this one -->
+<script src="js/promet/iguana.js"></script>
+<script src="js/promet/koati.js"></script>
+<script src="js/promet/pekari.js"></script>
+<script src="js/promet/kvezal.js"></script>
+<script src="js/promet/ara.js"></script>
+<script src="js/promet/aksolotl.js"></script>
+<script src="js/promet/aguti.js"></script>
+<script src="js/promet/lamantin.js"></script>
+<script src="js/promet/mravljincar.js"></script>
+<script src="js/promet/tinamu.js"></script>
+<script src="js/promet/manakin.js"></script>
+<script src="js/promet/kajman.js"></script>
+<!-- promet zev: Zahodna Evropa (docs/promet-zev.md); its vehicles' lines below this one -->
+<script src="js/promet/dihur.js"></script>
+<script src="js/promet/veverica.js"></script>
+<script src="js/promet/srna.js"></script>
+<script src="js/promet/zajec.js"></script>
+<script src="js/promet/caplja.js"></script>
+<script src="js/promet/labod.js"></script>
+<script src="js/promet/sraka.js"></script>
+<script src="js/promet/krt.js"></script>
+<script src="js/promet/galeb.js"></script>
+<script src="js/promet/sova.js"></script>
+<script src="js/promet/kanja.js"></script>
+<script src="js/promet/vrabec.js"></script>
+<!-- promet jev: Južna Evropa (docs/promet-jev.md); its vehicles' lines below this one -->
+<script src="js/promet/gekon.js"></script>
+<script src="js/promet/muflon.js"></script>
+<script src="js/promet/polh.js"></script>
+<script src="js/promet/geneta.js"></script>
+<script src="js/promet/kameleon.js"></script>
+<script src="js/promet/cebelar.js"></script>
+<script src="js/promet/podlasica.js"></script>
+<script src="js/promet/medvedjica.js"></script>
+<script src="js/promet/delfin.js"></script>
+<script src="js/promet/poskok.js"></script>
+<script src="js/promet/scurek.js"></script>
+<script src="js/promet/zelva.js"></script>
+<!-- promet sev: Severna Evropa (docs/promet-sev.md); its vehicles' lines below this one -->
+<script src="js/promet/los.js"></script>
+<script src="js/promet/leming.js"></script>
+<script src="js/promet/irvas.js"></script>
+<script src="js/promet/rosomah.js"></script>
+<script src="js/promet/bober.js"></script>
+<script src="js/promet/mroz.js"></script>
+<script src="js/promet/tjulenj.js"></script>
+<script src="js/promet/hermelin.js"></script>
+<script src="js/promet/orka.js"></script>
+<script src="js/promet/rusevec.js"></script>
+<script src="js/promet/sinica.js"></script>
+<script src="js/promet/belka.js"></script>
+<!-- promet vev: Srednja in Vzhodna Evropa (docs/promet-vev.md); its vehicles' lines below this one -->
+<script src="js/promet/storklja.js"></script>
+<script src="js/promet/jazbec.js"></script>
+<script src="js/promet/svizec.js"></script>
+<script src="js/promet/zuber.js"></script>
+<script src="js/promet/volk.js"></script>
+<script src="js/promet/damjak.js"></script>
+<script src="js/promet/lasica.js"></script>
+<script src="js/promet/hrcek.js"></script>
+<script src="js/promet/droplja.js"></script>
+<script src="js/promet/detel.js"></script>
+<script src="js/promet/suslik.js"></script>
+<script src="js/promet/tetrev.js"></script>
+<!-- promet kav: Baltik, Rusija, Kavkaz in Srednja Azija (docs/promet-kav.md); its vehicles' lines below this one -->
+<script src="js/promet/kulan.js"></script>
+<script src="js/promet/manul.js"></script>
+<script src="js/promet/bobak.js"></script>
+<script src="js/promet/argali.js"></script>
+<script src="js/promet/maral.js"></script>
+<script src="js/promet/irbis.js"></script>
+<script src="js/promet/sajga.js"></script>
+<script src="js/promet/korsak.js"></script>
+<script src="js/promet/sobolj.js"></script>
+<script src="js/promet/tekunica.js"></script>
+<script src="js/promet/dzejran.js"></script>
+<script src="js/promet/vihuhol.js"></script>
+<!-- promet bv: Bližnji vzhod in Severna Afrika (docs/promet-bv.md); its vehicles' lines below this one -->
+<script src="js/promet/gazela.js"></script>
+<script src="js/promet/karakal.js"></script>
+<script src="js/promet/fenek.js"></script>
+<script src="js/promet/dromedar.js"></script>
+<script src="js/promet/ibis.js"></script>
+<script src="js/promet/oriks.js"></script>
+<script src="js/promet/agama.js"></script>
+<script src="js/promet/magot.js"></script>
+<script src="js/promet/hijena.js"></script>
+<script src="js/promet/adaks.js"></script>
+<script src="js/promet/flamingo.js"></script>
+<script src="js/promet/arui.js"></script>
+<!-- promet afr: Podsaharska Afrika (docs/promet-afr.md); its vehicles' lines below this one -->
+<script src="js/promet/surikata.js"></script>
+<script src="js/promet/nosorog.js"></script>
+<script src="js/promet/impala.js"></script>
+<script src="js/promet/zirafa.js"></script>
+<script src="js/promet/gnu.js"></script>
+<script src="js/promet/kudu.js"></script>
+<script src="js/promet/okapi.js"></script>
+<script src="js/promet/njala.js"></script>
+<script src="js/promet/zebra.js"></script>
+<script src="js/promet/lemur.js"></script>
+<script src="js/promet/galago.js"></script>
+<script src="js/promet/fosa.js"></script>
+<script src="js/promet/bubal.js"></script>
+<script src="js/promet/dikdik.js"></script>
+<script src="js/promet/serval.js"></script>
+<script src="js/promet/elend.js"></script>
+<script src="js/promet/oribi.js"></script>
+<script src="js/promet/bongo.js"></script>
+<script src="js/promet/topi.js"></script>
+<script src="js/promet/gepard.js"></script>
+<script src="js/promet/ratel.js"></script>
+<script src="js/promet/slon.js"></script>
+<script src="js/promet/pavian.js"></script>
+<script src="js/promet/marabu.js"></script>
+<!-- promet vaz: Vzhodna Azija (docs/promet-vaz.md); its vehicles' lines below this one -->
+<script src="js/promet/takin.js"></script>
+<script src="js/promet/makak.js"></script>
+<script src="js/promet/fazan.js"></script>
+<script src="js/promet/serau.js"></script>
+<script src="js/promet/jak.js"></script>
+<script src="js/promet/mandarinka.js"></script>
+<script src="js/promet/goral.js"></script>
+<script src="js/promet/mocerad.js"></script>
+<script src="js/promet/kiang.js"></script>
+<script src="js/promet/luskavec.js"></script>
+<script src="js/promet/tanuki.js"></script>
+<script src="js/promet/zvizgac.js"></script>
+<script src="js/promet/orongo.js"></script>
+<script src="js/promet/dzeren.js"></script>
+<script src="js/promet/langur.js"></script>
+<script src="js/promet/harza.js"></script>
+<script src="js/promet/muntzak.js"></script>
+<script src="js/promet/mosusar.js"></script>
+<script src="js/promet/kamosika.js"></script>
+<script src="js/promet/siamang.js"></script>
+<!-- promet jaz: Južna in Jugovzhodna Azija (docs/promet-jaz.md); its vehicles' lines below this one -->
+<script src="js/promet/mungo.js"></script>
+<script src="js/promet/bivol.js"></script>
+<script src="js/promet/banteng.js"></script>
+<script src="js/promet/varan.js"></script>
+<script src="js/promet/gavial.js"></script>
+<script src="js/promet/nosan.js"></script>
+<script src="js/promet/lori.js"></script>
+<script src="js/promet/gaur.js"></script>
+<script src="js/promet/gibon.js"></script>
+<script src="js/promet/binturong.js"></script>
+<script src="js/promet/duhec.js"></script>
+<script src="js/promet/nilgaj.js"></script>
+<script src="js/promet/anoa.js"></script>
+<script src="js/promet/cital.js"></script>
+<script src="js/promet/tupaja.js"></script>
+<!-- promet oce: Oceanija (docs/promet-oce.md); its vehicles' lines below this one -->
+<script src="js/promet/kenguru.js"></script>
+<script src="js/promet/koala.js"></script>
+<script src="js/promet/vombat.js"></script>
+<script src="js/promet/dingo.js"></script>
+<script src="js/promet/valabi.js"></script>
+<script src="js/promet/kljunas.js"></script>
+<script src="js/promet/kazuar.js"></script>
+<script src="js/promet/emu.js"></script>
+<script src="js/promet/kakadu.js"></script>
+<script src="js/promet/kukabura.js"></script>
+<script src="js/promet/kuskus.js"></script>
+<script src="js/promet/dugong.js"></script>
+<script src="js/promet/numbat.js"></script>
+<script src="js/promet/ehidna.js"></script>
+<script src="js/promet/kvol.js"></script>
+<script src="js/promet/bandikut.js"></script>
+<script src="js/promet/tajpan.js"></script>
+</template>
 <script src="js/core.js"></script>
 <script src="js/kariera.js"></script>
 <script src="js/tex.js"></script>
@@ -838,6 +1064,7 @@
 <script src="js/world-vrsic.js"></script>
 <script src="js/world-caracoles.js"></script>
 <script src="js/world-nring.js"></script>
+<script src="js/world-nring-dan.js"></script>
 <script src="js/world-townsville.js"></script>
 <script src="js/world-toronto.js"></script>
 <link rel="x-lazy-script" data-tema="montreal" href="js/data/montreal.js">
@@ -856,11 +1083,11 @@
 <script src="js/world-envalira.js"></script>
 <script src="js/world-envalira-dan.js"></script>
 <script src="js/world-kagerod.js"></script>
-<script src="js/world-realizem15-kagerod.js"></script>
 <script src="js/world-kagerod-obcestje.js"></script>
 <script src="js/world-kagerod-dan.js"></script>
 <script src="js/world-sosnova.js"></script>
 <script src="js/world-sosnova-obcestje.js"></script>
+<script src="js/world-sosnova-stavbe.js"></script>
 <script src="js/world-pembrey.js"></script>
 <script src="js/world-pembrey-obcestje.js"></script>
 <script src="js/world-pembrey-dan.js"></script>
@@ -875,10 +1102,13 @@
 <script src="js/world-zandvoort-obcestje.js"></script>
 <script src="js/world-zandvoort-dan.js"></script>
 <script src="js/world-tuzla.js"></script>
+<script src="js/world-realizem15-tuzla.js"></script>
+<script src="js/world-tuzla-dan.js"></script>
 <script src="js/world-sakhir-dan.js"></script>
 <script src="js/world-sakhir.js"></script>
 <script src="js/world-sepang.js"></script>
 <script src="js/world-lombok.js"></script>
+<script src="js/world-lombok-dan.js"></script>
 <script src="js/world-buriram.js"></script>
 <script src="js/world-buriram-dan.js"></script>
 <script src="js/world-realizem15-buriram.js"></script>
@@ -887,9 +1117,11 @@
 <script src="js/world-riohondo.js"></script>
 <script src="js/world-realizem15-riohondo.js"></script>
 <script src="js/world-riohondo-obcestje.js"></script>
+<script src="js/world-riohondo-dan.js"></script>
 <script src="js/world-batangas.js"></script>
 <script src="js/world-realizem15-batangas.js"></script>
 <script src="js/world-kildare-obcestje.js"></script>
+<script src="js/world-kildare-meje.js"></script>
 <script src="js/world-kildare-dan.js"></script>
 <script src="js/world-batangas-obcestje.js"></script>
 <script src="js/world-quezaltepeque.js"></script>
@@ -898,6 +1130,7 @@
 <script src="js/world-rbring.js"></script>
 <script src="js/world-rbring-dan.js"></script>
 <script src="js/world-rbring-kraj.js"></script>
+<script src="js/world-rbring-obcestje.js"></script>
 <script src="js/world-realizem6.js"></script>
 <script src="js/world-realizem13.js"></script>
 <script src="js/world-realizem14.js"></script>
@@ -939,11 +1172,13 @@
 <script src="js/world-balea.js"></script>
 <script src="js/world-realizem4.js"></script>
 <script src="js/world-realizem15-kotor.js"></script>
+<script src="js/world-kotor-dan.js"></script>
 <script src="js/world-realizem15-canaries.js"></script>
 <script src="js/world-realizem15-savusavu.js"></script>
 <script src="js/world-realizem15-koror.js"></script>
 <script src="js/world-realizem15-kanaba.js"></script>
 <script src="js/world-gudauri-obcestje.js"></script>
+<script src="js/world-gudauri.js"></script>
 <script src="js/world-koror.js"></script>
 <script src="js/world-koror-dan.js"></script>
 <script src="js/world-medeu.js"></script>
@@ -951,10 +1186,12 @@
 <script src="js/world-medeu-obcestje.js"></script>
 <script src="js/world-canaries.js"></script>
 <script src="js/world-canaries-dan.js"></script>
+<script src="js/world-medeu-resnica.js"></script>
 <script src="js/world-realizem-bt.js"></script>
 <script src="js/world-llogara.js"></script>
 <script src="js/world-realizem8.js"></script>
 <script src="js/world-realizem15-llogara.js"></script>
+<script src="js/world-llogara-obcestje.js"></script>
 <script src="js/world-portomoniz.js"></script>
 <script src="js/world-kanaba.js"></script>
 <script src="js/world-kanaba-obcestje.js"></script>
@@ -962,8 +1199,10 @@
 <script src="js/world-savusavu.js"></script>
 <script src="js/world-vaoala.js"></script>
 <script src="js/world-portomoniz-obcestje.js"></script>
+<script src="js/world-portomoniz-obala.js"></script>
 <link rel="x-lazy-script" data-tema="livorno" href="js/data/livorno.js">
 <script src="js/world-livorno.js"></script>
+<script src="js/world-livorno-okolica.js"></script>
 <script src="js/world-realizem2.js"></script>
 <script src="js/world-realizem11.js"></script>
 <script src="js/world-gore.js"></script>
@@ -972,6 +1211,7 @@
 <script src="js/world-tapini-dan.js"></script>
 <script src="js/world-kratke.js"></script>
 <script src="js/world-mapileng.js"></script>
+<script src="js/world-mapileng-dan.js"></script>
 <script src="js/world-sneg.js"></script>
 <link rel="x-lazy-script" data-tema="london" href="js/data/london.js">
 <script src="js/world-london.js"></script>
@@ -985,15 +1225,20 @@
 <link rel="x-lazy-script" data-tema="seoul" href="js/data/seoul.js">
 <script src="js/world-seoul.js"></script>
 <script src="js/world-realizem15-seoul.js"></script>
+<script src="js/world-seoul-dan.js"></script>
 <script src="js/world-espinazo.js"></script>
 <script src="js/world-furka-obcestje.js"></script>
 <script src="js/world-furka-ledenik.js"></script>
 <script src="js/world-furka-muttbach.js"></script>
 <script src="js/world-izoard-obcestje.js"></script>
+<script src="js/world-sacalobra-obcestje.js"></script>
+<script src="js/world-izoard.js"></script>
+<script src="js/world-izoard-dan.js"></script>
 <link rel="x-lazy-script" data-tema="hakone" href="js/data/hakone.js">
 <script src="js/world-hakone.js"></script>
 <script src="js/world-hakone-dodelava.js"></script>
 <script src="js/world-realizem15-hakone.js"></script>
+<script src="js/world-hakone-okolica.js"></script>
 <script src="js/world-hakone-dan.js"></script>
 <link rel="x-lazy-script" data-tema="zurich" href="js/data/zurich.js">
 <script src="js/world-zurich.js"></script>
@@ -1004,6 +1249,7 @@
 <script src="js/world-luanda-dan.js"></script>
 <link rel="x-lazy-script" data-tema="mombasa" href="js/data/mombasa.js">
 <script src="js/world-mombasa.js"></script>
+<script src="js/world-mombasa-mesto.js"></script>
 <script src="js/world-mombasa-obcestje.js"></script>
 <script src="js/world-mombasa-dan.js"></script>
 <link rel="x-lazy-script" data-tema="isalo" href="js/data/isalo.js">
@@ -1013,6 +1259,9 @@
 <script src="js/world-realizem15-portobelo.js"></script>
 <link rel="x-lazy-script" data-tema="eljem" href="js/data/eljem.js">
 <script src="js/world-eljem.js"></script>
+<script src="js/world-eljem-dan.js"></script>
+<link rel="x-lazy-script" data-tema="giza" href="js/data/giza.js">
+<script src="js/world-giza.js"></script>
 <link rel="x-lazy-script" data-tema="hiva" href="js/data/hiva.js">
 <script src="js/world-hiva.js"></script>
 <script src="js/world-chase-bt6.js"></script>
@@ -1103,9 +1352,11 @@
 <script src="js/world-chase-bt84.js"></script>
 <script src="js/world-chase-bt85.js"></script>
 <script src="js/world-chase-bt117.js"></script>
+<script src="js/world-pikesg.js"></script>
 <script src="js/world-ghoufi.js"></script>
 <script src="js/world-cusco.js"></script>
 <script src="js/world-cusco-obcestje.js"></script>
+<script src="js/world-cusco-dan.js"></script>
 <script src="js/world-realizem9.js"></script>
 <script src="js/world-isuna.js"></script>
 <script src="js/world-isuna-obcestje.js"></script>
@@ -1121,9 +1372,11 @@
 <script src="js/render.js"></script>
 <script src="js/perf-mesta.js"></script>
 <script src="js/render-vecer.js"></script>
+<script src="js/perf-gore.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/world-dez.js"></script>
 <script src="js/sfx-okolje.js"></script>
+<script src="js/sfx-izoard.js"></script>
 <script src="js/sfx-furka.js"></script>
 <script src="js/input.js"></script>
 <script src="js/comm.js"></script>
@@ -1138,10 +1391,18 @@
 <script src="js/menu-tabla.js"></script>
 <script src="js/menu-izbor.js"></script>
 <script src="js/menu-zemlja.js"></script>
+<script src="js/kariera-atlas-elementi.js"></script>
+<script src="js/kariera-atlas-svet.js"></script>
+<script src="js/kariera-atlas-zemljevid.js"></script>
 <script src="js/kariera-dolina.js"></script>
+<script src="js/kariera-mesta.js"></script>
+<script src="js/kariera-mesta-ui.js"></script>
+<script src="js/kariera-mesta-priklop.js"></script>
 <script src="js/menu-vreme.js"></script>
+<script src="js/izdelava.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/napake.js"></script>
+<script src="js/najboljse.js"></script>
 <script src="js/missions.js"></script>
 <script src="js/missions/kit.js"></script>
 <script src="js/missions/m01.js"></script>
@@ -1195,6 +1456,7 @@
 <script src="js/vnos.js"></script>
 <script src="js/ocena.js"></script>
 <script src="js/nalozi-podatke.js"></script>
+<script src="js/svet.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

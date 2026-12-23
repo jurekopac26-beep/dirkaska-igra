@@ -141,8 +141,9 @@
       x.fillStyle = '#fff'; x.beginPath(); x.moveTo(x0 + 64, 30); x.lineTo(x0 + 104, 106); x.lineTo(x0 + 24, 106); x.closePath(); x.fill();
       x.fillStyle = '#16181c'; x.beginPath(); x.moveTo(x0 + 40, 104); x.lineTo(x0 + 58, 56); x.lineTo(x0 + 66, 104); x.closePath(); x.fill();   // the slope
       for (const [cx, cy, r] of [[78, 60, 7], [88, 78, 6], [74, 92, 8]]) { x.beginPath(); x.arc(x0 + cx, cy, r, 0, TAU); x.fill(); } }   // the rocks
-    { const x0 = 384; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke();   // a speed limit: 60
-      txt('60', x0 + 64, 68, 58, '#16181c', 90); }
+    { const x0 = 384; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke();   // a speed limit: 40
+      txt('40', x0 + 64, 68, 58, '#16181c', 90); }
+    { const x0 = 640; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke(); txt('20', x0 + 64, 68, 58, '#16181c', 90); }   // (20 past the picnic sites and East Fort)
     { const x0 = 512; x.fillStyle = '#6b3f22'; x.fillRect(x0 + 4, 4, 120, 120); x.strokeStyle = '#f1e6cc'; x.lineWidth = 5; x.strokeRect(x0 + 10, 10, 108, 108);   // a view point: a brown board, a camera and the hills (no words)
       x.fillStyle = '#f1e6cc'; x.beginPath(); x.moveTo(x0 + 18, 104); x.lineTo(x0 + 48, 70); x.lineTo(x0 + 66, 88); x.lineTo(x0 + 86, 60); x.lineTo(x0 + 110, 104); x.closePath(); x.fill();
       x.fillRect(x0 + 40, 26, 48, 30); x.fillRect(x0 + 54, 20, 20, 8); x.fillStyle = '#6b3f22'; x.beginPath(); x.arc(x0 + 64, 41, 10, 0, TAU); x.fill(); }
@@ -372,18 +373,25 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro) => crowdPut(CR, x, chGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: shirts[Math.floor(R() * shirts.length)] }, 1);
-    const carCols = [[0.92, 0.92, 0.9], [0.7, 0.72, 0.74], [0.16, 0.16, 0.18], [0.62, 0.12, 0.1], [0.16, 0.3, 0.55], [0.85, 0.85, 0.82], [0.32, 0.34, 0.36]];
+    const carCols = [[0.92, 0.92, 0.9], [0.7, 0.72, 0.74], [0.5, 0.52, 0.55], [0.62, 0.12, 0.1], [0.16, 0.3, 0.55], [0.85, 0.85, 0.82], [0.45, 0.5, 0.52]];
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
+    const OSM = def.osm || {}, isWc = (b) => (OSM.wc || []).some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 4),
+      isRuin = (b) => (OSM.razvaline || []).some((q) => { let x = 0, z = 0; for (const p of q) { x += p[0] / q.length; z += p[1] / q.length; } return Math.hypot(b.x - x, b.z - z) < 5; });
     /* ---- the houses of Hout Bay: white and cream plastered walls, grey, slate and terracotta roofs ---- */
     let nBld = 0;
     {
       const RB = rng(3021), walls = [[0.96, 0.95, 0.92], [0.94, 0.9, 0.8], [0.9, 0.9, 0.88], [0.92, 0.86, 0.74], [0.97, 0.96, 0.94]], roofs = [[0.36, 0.38, 0.4], [0.62, 0.3, 0.2], [0.24, 0.26, 0.3], [0.52, 0.5, 0.48], [0.66, 0.36, 0.24]], woods = [[0.42, 0.3, 0.2], [0.56, 0.42, 0.28]];
       for (const b of blds) {
+        if (isRuin(b)) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); continue; }   // (East Fort's ruins: walls without a roof, below)
         const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = chGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        if (b.kind === 3) { const mc = vary([0.8, 0.78, 0.74], RB, 0.1); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.8, b.W, b.ang, mc, null, true); }
+        if (isWc(b)) {   // a public toilet: a small plain block under a flat roof, a door at each end, dug into the slope; under its floor a stone footing
+          const fy = Math.min(chGround(b.x, b.z), lo + 1.6), bx = (y, L, h, W, col, top) => box(g, b.x, y, b.z, L, h, W, b.ang, col, top || null, true);
+          bx(lo - 0.3, b.L + 0.3, fy - lo + 0.3, b.W + 0.3, [0.5, 0.48, 0.44]); bx(fy, b.L, 2.5, b.W, [0.72, 0.64, 0.52]); bx(fy + 2.5, b.L + 0.5, 0.18, b.W + 0.5, [0.4, 0.4, 0.4], [0.5, 0.49, 0.46]);
+          for (const u of [-0.3, 0.3]) box(g, b.x + c * b.L * u, fy, b.z + s * b.L * u, 0.9, 2.0, b.W + 0.08, b.ang, [0.3, 0.36, 0.3], null, true); }
+        else if (b.kind === 3) { const mc = vary([0.8, 0.78, 0.74], RB, 0.1); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.8, b.W, b.ang, mc, null, true); }
         else { const fl = b.hgt > 6.5 || b.L * b.W > 260 ? 2 : 1;
           vrHouse(g, fac.get(b.x, b.z), b.x, lo, hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: woods[Math.floor(RB() * 2)], roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) }); }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
@@ -443,15 +451,76 @@
       addM(gl2, lMat); out.marks = { toll: [x, z] };
     }
 
-    /* ---- the view points' lay-bys: a gravel plot beside the road behind a low stone wall, parked cars, people looking out, a bench ---- */
+    /* ---- what OpenStreetMap maps beside the road (def.osm): the picnic sites' tables, litter bins, benches and boards, the street cabinets, the wooden
+       footbridge beyond the toll plaza, East Fort's ruins, steps and zebra crossings. The game's road is wider than the real one (def.halfWidth), so what
+       stands close to it moves straight out past the barrier line (and past the hill the cars can drive onto) ---- */
+    const osmAt = [], osmStats = { mize: 0, kosi: 0, klopi: 0, table: 0, omare: 0, zid: 0, brv: 0 };
+    {
+      const RO = rng(3047), conc = [0.7, 0.68, 0.63], wood = [0.47, 0.34, 0.22], steel = [0.5, 0.52, 0.52];
+      const onStub = (x, z, r) => { for (const S of T.stubs || []) for (let j = 0; j < S.n; j++) if (Math.hypot(x - S.x[j], z - S.z[j]) < T.stubHw(S, j * S.Lend / Math.max(1, S.n - 1), 0) + S.lim + r) return true; return false; };
+      const spot = (x, z, r) => {   // -> [x, z, the road's heading there] or null (on a side road, in the sea, in a building, on another thing)
+        const n = vrNear(x, z); let hd = 0;
+        if (n.i >= 0) { const i = n.i, sd = n.lat > 0 ? 1 : -1, need = Math.max(0.9, hillOut(i, sd > 0 ? 1 : 0) + 0.5) + r; hd = T.hd[i]; if (n.dd < need) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + need); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; } }
+        if (sea(x, z) || onStub(x, z, r) || osmAt.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r) || blds.some(b => Math.hypot(b.x - x, b.z - z) < Math.min(b.L, b.W) / 2 + r)) return null;
+        osmAt.push([x, z, r]); exclPush(x, z, r + 0.4); CR.avoid(x, z, r + 0.2); return [x, z, hd]; };
+      const lohi = (x, z, r) => { let lo = 1e9, hi = -1e9; for (const [u, v] of [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) { const y = chGround(x + u, z + v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
+      const flat = (x, z, r) => {   // the flattest place within 9 m of (x, z) on the same side of the road (the terrain model smooths the small terraces the tables stand on), or null on a slope
+        const n0 = vrNear(x, z); let best = null, bs = 1e9;
+        for (let q = 0; q <= 6; q++) for (let a = 0; a < (q ? 12 : 1); a++) { const u = x + Math.cos(a * PI / 6) * q * 1.5, v = z + Math.sin(a * PI / 6) * q * 1.5, n = vrNear(u, v); if ((n0.i >= 0 && n.i >= 0 && (n.lat > 0) !== (n0.lat > 0)) || onStub(u, v, r)) continue;
+          if (n.i >= 0 && n.dd < Math.max(0.9, hillOut(n.i, n.lat > 0 ? 1 : 0) + 0.5) + r) continue; const [lo, hi] = lohi(u, v, 1), s = hi - lo + q * 0.06; if (hi - lo < 0.9 && s < bs) { bs = s; best = [u, v]; } }
+        return best; };
+      for (const [x0, z0, cc] of OSM.mize || []) { const f = flat(x0, z0, 1.2), p = f && spot(f[0], f[1], 1.2); if (!p) continue;   // a table and its two benches, on a slab where the ground slopes
+        const [x, z, hd] = p, g = scen.get(x, z), [lo, hi] = lohi(x, z, 0.9), c = Math.cos(hd), s = Math.sin(hd), col = vary(cc ? conc : wood, RO, 0.12), top = col.map(v => v * 1.1), leg = cc ? conc : [0.36, 0.27, 0.18];
+        box(g, x, lo - 0.2, z, 2.3, hi - lo + 0.26, 2.1, hd, [0.6, 0.57, 0.51], [0.66, 0.63, 0.56], true);
+        const y = hi + 0.06; box(g, x, y + 0.68, z, 1.9, 0.09, 0.8, hd, col, top);
+        for (const u of [-0.6, 0.6]) box(g, x + c * u, y, z + s * u, 0.16, 0.68, 0.6, hd, leg, null, true);
+        for (const v of [-0.75, 0.75]) { box(g, x - s * v, y + 0.4, z + c * v, 1.9, 0.08, 0.32, hd, col, top); for (const u of [-0.6, 0.6]) box(g, x + c * u - s * v, y, z + s * u + c * v, 0.14, 0.4, 0.26, hd, leg, null, true); }
+        osmStats.mize++; }
+      for (const [x0, z0, cc] of OSM.kosi || []) { const p = spot(x0, z0, 0.4); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);
+        cyl(g, x, y - 0.2, z, 0.3, 1.05, 8, cc ? conc : [0.22, 0.32, 0.24], cc ? [0.3, 0.3, 0.28] : [0.14, 0.18, 0.15]); osmStats.kosi++; }
+      for (const [x0, z0] of OSM.klopi || []) { const p = spot(x0, z0, 0.9); if (!p) continue; const [x, z, hd] = p, y = lohi(x, z, 0.6)[1], g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd);
+        box(g, x, y + 0.42, z, 1.8, 0.07, 0.45, hd, wood, wood.map(v => v * 1.15)); for (const u of [-0.7, 0.7]) box(g, x + c * u, y - 0.5, z + s * u, 0.1, 0.92, 0.4, hd, [0.3, 0.3, 0.32], null, true); osmStats.klopi++; }
+      for (const [x0, z0] of OSM.table || []) { const p = spot(x0, z0, 0.8); if (!p) continue; const [x, z, hd] = p, y = chGround(x, z), g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd);   // a board on two posts, no words
+        for (const u of [-0.6, 0.6]) box(g, x + c * u, y - 0.3, z + s * u, 0.1, 2.1, 0.1, hd, [0.36, 0.27, 0.18], null, true);
+        box(g, x, y + 0.85, z, 1.3, 0.9, 0.07, hd, [0.42, 0.3, 0.2], null); box(g, x, y + 0.95, z, 1.1, 0.7, 0.1, hd, [0.82, 0.79, 0.68], null); osmStats.table++; }
+      for (const [x0, z0] of OSM.voda || []) { const p = spot(x0, z0, 0.5); if (!p) continue; const [x, z, hd] = p, g = scen.get(x, z); box(g, x, chGround(x, z) - 0.2, z, 0.5, 1.15, 0.45, hd, conc, steel, true); }
+      for (const [x0, z0] of OSM.drevo || []) { const p = spot(x0, z0, 0.6); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // the lone tree: low and broad in the wind
+        cyl(g, x, y - 0.3, z, 0.2, 2.9, 6, [0.36, 0.28, 0.2], null, 0.13); for (const [u, h, v, r] of [[0, 2.1, 0, 1.9], [0.9, 2.5, 0.5, 1.4], [-0.8, 2.4, -0.6, 1.3]]) { cone(g, x + u, y + h, z + v, r, 1.5, 7, [0.2, 0.3, 0.14], [0.32, 0.42, 0.2]); } }
+      for (const [x0, z0, L, W, a] of OSM.omare || []) { const p = spot(x0, z0, Math.max(L, W) / 2); if (!p) continue; const [x, z] = p; box(scen.get(x, z), x, chGround(x, z) - 0.4, z, L, 1.8, W, a, [0.5, 0.56, 0.5], [0.6, 0.64, 0.6], true); osmStats.omare++; }
+      const farOk = (x, z, m) => { const n = vrNear(x, z); return !sea(x, z) && (n.i < 0 || n.dd >= Math.max(m, hillOut(n.i, n.lat > 0 ? 1 : 0) + 0.4)) && !onStub(x, z, 0.4); };
+      const strip = (q, step, f) => { for (let k = 0; k + 1 < q.length; k++) { const [ax, az] = q[k], [bx, bz] = q[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / step)), a = Math.atan2(bz - az, bx - ax); for (let m = 0; m < n; m++) { const t = (m + 0.5) / n; f(ax + (bx - ax) * t, az + (bz - az) * t, L / n, a); } } };
+      if (OSM.ograja) strip(OSM.ograja, 2, (x, z, L, a) => { if (!farOk(x, z, 0.8)) return; const g = scen.get(x, z), y = chGround(x, z), c = Math.cos(a), s = Math.sin(a);   // a fence of posts and three rails
+        box(g, x - c * L / 2, y - 0.3, z - s * L / 2, 0.08, 1.8, 0.08, a, steel, null, true); for (const h of [0.4, 0.9, 1.4]) box(g, x, y + h, z, L, 0.05, 0.04, a, steel); });
+      (OSM.razvaline || []).forEach((q0, qi, all) => { const round = qi === all.length - 1; let mv = 0, ux = 0, uz = 0;
+        for (const [x, z] of q0) { const n = vrNear(x, z); if (n.i < 0) continue; const sd = n.lat > 0 ? 1 : -1, m = Math.max(0.9, hillOut(n.i, sd > 0 ? 1 : 0) + 0.4) + 0.3 - n.dd; if (m > mv) { mv = m; ux = T.nx[n.i] * sd; uz = T.nz[n.i] * sd; } }
+        const q = q0.map(([x, z]) => [x + ux * mv, z + uz * mv]);   // (the whole outline out past the barrier line, not a piece of it cut off)
+        // the ruins: rough stone walls of uneven height, broken through here and there
+        strip(q.concat([q[0]]), 1.3, (x, z, L, a) => { if (!farOk(x, z, 0.9)) return; const h = round ? 0.8 : RO() < 0.14 ? 0.25 : 0.9 + RO() * 1.7, col = vary([0.74, 0.69, 0.6], RO, 0.14), y = lohi(x, z, 0.4), yc = chGround(x, z);
+          if (y[1] - y[0] > 1.6) return;   // (a cut the terrain model has here, no ground for a wall)
+          box(scen.get(x, z), x, y[0] - 0.4, z, L + 0.05, Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4, 0.55, a, col, col.map(v => v * 1.12), true); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
+      for (const q of OSM.stopnice || []) strip(q, 0.45, (x, z, L, a) => { if (farOk(x, z, 0.8)) { box(scen.get(x, z), x, chGround(x, z) - 0.5, z, L * 0.9, 0.62, 1.3, a, [0.56, 0.5, 0.42], [0.68, 0.63, 0.54], true); exclPush(x, z, 0.9); } });
+      if (OSM.brv) {   // the footbridge: a deck of planks on posts, a handrail on each side
+        const pt = []; strip(OSM.brv, 1.5, (x, z) => { const n = vrNear(x, z); if (n.i >= 0) { const i = n.i, sd = n.lat > 0 ? 1 : -1, need = Math.max(0.9, hillOut(i, sd > 0 ? 1 : 0) + 0.5) + 1; if (n.dd < need) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + need); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; } } if (!onStub(x, z, 1) && !sea(x, z)) pt.push([x, lohi(x, z, 0.8)[1] + 0.3, z]); });
+        for (let r = 0; r < 4; r++) for (let k = 1; k + 1 < pt.length; k++) pt[k][1] = Math.max(pt[k][1], (pt[k - 1][1] + pt[k + 1][1]) / 2);
+        for (let k = 0; k + 1 < pt.length; k++) { const [ax, ay, az] = pt[k], [bx, by, bz] = pt[k + 1], L = Math.hypot(bx - ax, bz - az); if (L > 4 || L < 0.2) continue;
+          const nx = -(bz - az) / L * 0.8, nz = (bx - ax) / L * 0.8, g = scen.get(ax, az), inn = [(ax + bx) / 2, Math.min(ay, by) - 3, (az + bz) / 2], tint = vary(wood, RO, 0.16);
+          g.quadO([ax - nx, ay, az - nz], [bx - nx, by, bz - nz], [bx + nx, by, bz + nz], [ax + nx, ay, az + nz], tint.map(v => v * 1.15), inn);
+          for (const e of [-1, 1]) { const A = [ax + nx * e, ay, az + nz * e], B = [bx + nx * e, by, bz + nz * e], mid = [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2], up = (p, h) => [p[0], p[1] + h, p[2]];
+            g.quadO(up(A, -0.25), up(B, -0.25), B, A, wood, mid); for (const h of [0.5, 0.95]) { g.quadO(up(A, h), up(B, h), up(B, h + 0.09), up(A, h + 0.09), wood, mid); g.quadO(up(A, h), up(B, h), up(B, h + 0.09), up(A, h + 0.09), wood, [ax + nx * e * 3, ay, az + nz * e * 3]); }
+            const gy = chGround(A[0], A[2]); box(g, A[0], gy - 0.3, A[2], 0.12, A[1] - gy + 1.35, 0.12, Math.atan2(bz - az, bx - ax), wood, null, true); }
+          exclPush(ax, az, 1.5); CR.avoid(ax, az, 1.4); osmAt.push([ax, az, 1]); osmStats.brv++; } }
+      { const gz = new GB(); for (const d of OSM.prehodi || []) for (let v = -w + 0.5; v + 0.5 < w; v += 1) { const a = T.idx(sStart + d - 1.4), b = T.idx(sStart + d + 1.4); gz.quadUp(Pt(a, v, 0.04), Pt(a, v + 0.5, 0.04), Pt(b, v + 0.5, 0.04), Pt(b, v, 0.04), [W1, W1, W1, W1]); }   // the zebra crossings
+        if ((OSM.prehodi || []).length) addM(gz, lMat); }
+    }
+
+    /* ---- the view points' lay-bys: a gravel plot beside the road behind a low stone wall, parked cars, people looking out (the benches and tables: def.osm) ---- */
     {
       const RV = rng(3031);
       for (const v of views) {
         const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd;
-        for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3) continue;
+        for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3 || osmAt.some(([x, z]) => Math.hypot(px - x, pz - z) < 3.6)) continue;
           parkOn(caCar, chGround, 4.4, scen.get(px, pz), px, chGround(px, pz), pz, hh + PI / 2, carCols[Math.floor(RV() * carCols.length)]); }
         { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.6, 0.52, 0.42], RV, 0.1), [0.66, 0.6, 0.5], true); } }   // the wall at the drop
-        { const px = v.x + nx * (v.r - 2), pz = v.z + nz * (v.r - 2), g = scen.get(px, pz), py = chGround(px, pz); box(g, px, py + 0.4, pz, 1.8, 0.08, 0.45, hh, [0.5, 0.36, 0.22]); for (const u of [-0.7, 0.7]) box(g, px + c * u, py, pz + sn * u, 0.1, 0.45, 0.4, hh, [0.3, 0.3, 0.32]); }   // a bench
         for (let k = 0; k < 4; k++) { const u = (RV() - 0.5) * v.r * 1.4, px = v.x + c * u + nx * (v.r - 1.6), pz = v.z + sn * u + nz * (v.r - 1.6); if (vrNear(px, pz).dd < 1) continue; person(px, pz, Math.atan2(nz, nx) - PI / 2); }
       }
     }
@@ -489,6 +558,7 @@
           } else if (!nd[i] && !onBr[i] && !vAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
+      out.barKind = (i, side) => (onBr[i] || need[side > 0 ? 1 : 0][i] ? 1 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet and the low sandstone wall, -1 nothing)
       const kp = caProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp) || hillOut(sp[0], sp[1] > 0 ? 1 : 0)) continue;   // (the knockable ones on the verge; the fixed ones past the barrier line, none on a hill: the cars drive there)
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -496,7 +566,7 @@
       }
       const sign = (s, side, cell, face) => { const [px, pz, ii] = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (excluded(px, pz)) return; const py = chGround(px, pz), u0 = cell / 8;   // a sign on a post beside the road (atlas row 0), facing the cars coming (face 1: up the road)
         box(scen.get(px, pz), px, py - 0.2, pz, 0.08, 2.2, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); bannerQ(px, py + 1.3, pz, -T.tx[ii] * face, -T.tz[ii] * face, 0.8, 0.8, 7 / 8, 1, u0, u0 + 1 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); };
-      for (const d of [70, 1240, 2330, 3480]) { sign(sStart + d, -1, 3, 1); sign(sStart + d + 25, 1, 3, -1); }   // the speed limit, both ways (on the left of the road: they drive on the left)
+      for (const [d, sd, v, face] of (def.osm && def.osm.omejitve) || []) sign(sStart + d, sd, v === 20 ? 5 : 3, face);   // the speed limits, where OSM has them
       for (const v of views) sign(v.i * T.ds - 70, -1, 4, 1);   // a view point ahead
       for (const c of T.corners) { if (c.sev < 3) continue;   // chevrons on the outside of the sharp bends, facing the cars coming in (both ways)
         const out_ = -c.dir, sm = (c.i0 + c.i1) / 2 * T.ds;
@@ -718,7 +788,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
 

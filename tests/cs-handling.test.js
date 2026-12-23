@@ -1,4 +1,4 @@
-// "Circuit Superstars" handling signatures, measured on a flat test plane and checked against the bands that came
+// The arcade physics' handling signatures, measured on a flat test plane and checked against the bands that came
 // out of the analysis of the reference video (parta.mp4). BURJA R7 (model 'rally'), assist 2, unless noted.
 // At the end the formula car (open wheels, wings): quicker than the road cars on tarmac, tidier, worse on makadam.
 //   node tests/cs-handling.test.js

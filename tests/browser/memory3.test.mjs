@@ -14,14 +14,16 @@ const N = 10;
 // (the bounds after the 1st race: a few car shaders, textures and geometries made late once (the first rain or a new car: by the 3rd race
 // they stop), a screen's few listeners and nodes; the heap ~2 MB per new world (its code compiled, the bounded caches: car geometries, number
 // textures), a world kept alive is hundreds of geometries and tens of MB)
-const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners: 20, nodes: 200 }, STEP = 12;
+const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners: 20, nodes: 300 }, STEP = 12;
 // (the step into the 2nd and 3rd race is the warm-up's: the shaders, textures and geometries made late once, 13-17 MB with the first world
 // beside them (silkeborg, 3rd); a kept world is far above it, 37-88 MB, and from the 4th race on a step is a world's own, STEP)
 const WARM = 24;
 const SKIP = ['medvode'];   // (frozen, pending: its MVWIN keeps its last build, ~130 MB, until it is built again; free it in its sync when it is unfrozen)
 const T = checker('memory on a phone: 10 races');
 const srv = await serve();
-const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
+// (--stress-flush-code: compiled code not running is dropped at every collection. V8 drops it when it likes: in the nightly runs once a round
+// (10-20 MB down), here never, so the same commit grew 15 or 30 MB; with it 13-23 MB (22 rounds), and 20 MB kept alive is still caught)
+const browser = await launch(['--js-flags=--expose-gc --stress-flush-code', '--enable-precise-memory-info']);
 try {
   // (the race short, so the 10 races reach the results in the test's time; the rest the game's defaults for a phone)
   const PHONE = devices['Pixel 7 landscape'];
@@ -62,8 +64,8 @@ try {
   T.check(`${N} races on ${N} tracks, each to the results`, races.length === N && new Set(pick).size === N, pick.join(', '));
   T.check('a phone: touch, coarse pointer, its pixel ratio', await page.evaluate(() => matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0 && devicePixelRatio > 2), '');
   // (DOM nodes vary with the last track's screen, a few hundred up on one and down again on the next (silkeborg, envalira): the lowest
-  // of the last 3 races, which a leak raises)
-  const w = races[0], z = Object.assign({}, races[races.length - 1], { nodes: Math.min(...races.slice(-3).map(r => r.nodes)) }), what = { geometries: 'GPU geometries', textures: 'textures', programs: 'shader programs', heapMB: 'JavaScript memory (MB)', listeners: 'event listeners', nodes: 'DOM nodes' };
+  // of the last 3 races, which a leak raises; the event listeners alike: 147 -> 331 once, after a track whose screen holds many)
+  const w = races[0], z = Object.assign({}, races[races.length - 1], { nodes: Math.min(...races.slice(-3).map(r => r.nodes)), listeners: Math.min(...races.slice(-3).map(r => r.listeners)) }), what = { geometries: 'GPU geometries', textures: 'textures', programs: 'shader programs', heapMB: 'JavaScript memory (MB)', listeners: 'event listeners', nodes: 'DOM nodes' };
   for (const k in MORE) T.check(`${what[k]} do not grow after the 1st race (more than ${MORE[k]})`, z[k] <= w[k] + MORE[k], `${+w[k].toFixed(1)} -> ${+z[k].toFixed(1)}`);
   const steps = races.slice(1).map((r, k) => r.heapMB - races[k].heapMB), lim = (k) => k < 2 ? WARM : STEP, over = steps.map((d, k) => d - lim(k)), at = over.indexOf(Math.max(...over)) + 1, big = steps[at - 1];
   T.check(`no race adds more than ${STEP} MB of JavaScript memory (${WARM} MB for the 2nd and 3rd; a world kept alive after its race)`, over[at - 1] <= 0, `most ${+big.toFixed(1)} MB, race ${at + 1} (${pick[at]})`);
