@@ -135,9 +135,9 @@
  "izoard": {
   "calls": 169,
   "maxCalls": 213,
-  "kverts": 407,
+  "kverts": 406,
   "maxKverts": 521,
-  "jsMs": 1.89
+  "jsMs": 0.99
  },
  "pembrey": {
   "calls": 224,
@@ -312,7 +312,7 @@
   "maxCalls": 202,
   "kverts": 392,
   "maxKverts": 500,
-  "jsMs": 1.59
+  "jsMs": 0.74
  },
  "ghoufi": {
   "calls": 135,
