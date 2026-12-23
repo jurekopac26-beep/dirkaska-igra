@@ -824,14 +824,17 @@
     }
     pk.forEach((t, k) => t.addTo(root, k < 3));   // (the trees cast shadows, the shrubs and the boulders do not)
     {   // crags: limestone boulders where the slope beside the road is steep
-      const RV = rng(3991), rockC = [[0.68, 0.67, 0.63], [0.6, 0.6, 0.57], [0.64, 0.6, 0.54], [0.52, 0.53, 0.5]];
+      const no = new GB(), RV = rng(3991), rockC = [[0.68, 0.67, 0.63], [0.6, 0.6, 0.57], [0.64, 0.6, 0.54], [0.52, 0.53, 0.5]];
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
         if (RV() < 0.35) continue;
         const [x, z] = onSide(s, side, 6 + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < 5) continue;
         const sl = tmSlope(x, z); if (sl < 0.75) continue;
         const y = tmGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.08);
+        // (23. 12. 2026: none on the walls themselves, where a boulder hung in the air (a slope over ~58°: drawn into `no`, so the others keep their
+        // places), and on a steep slope each sits deeper, its downhill side in the ground)
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = tmGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(g, qx, qy + r0 * 0.4, qz, r0 * 0.8, r0 * (1.1 + RV() * 1.0), r0 * (0.6 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
+          const ql = tmSlope(qx, qz);
+          rock(sl > 1.6 || ql > 1.6 ? no : g, qx, qy + r0 * (0.4 - 0.45 * Math.max(0, Math.min(1.6, ql) - 0.75)), qz, r0 * 0.8, r0 * (1.1 + RV() * 1.0), r0 * (0.6 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
 
