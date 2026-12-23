@@ -194,7 +194,7 @@
     /* ---- on the asphalt: the fans' graffiti and flags (dense at the famous places and along Döttinger Höhe), tar snakes, repair patches, tyre marks
        into the slower corners. One atlas; strips that follow the road 5 cm up, per road chunk, drawn after the road without writing depth ---- */
     {
-      const dTex = nrDecalTex(); dTex.anisotropy = tex.asphalt.anisotropy || 4; out.ownTex.push(dTex);
+      const dTex = nrDecalTex(def.napisi); dTex.anisotropy = tex.asphalt.anisotropy || 4; out.ownTex.push(dTex);
       const dMat = new THREE.MeshLambertMaterial({ map: dTex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
       const RD = rng(7731), used = new Uint8Array(N), dcs = [];   // (their own random stream: R() is not drawn from)
       const HOT = ['Brünnchen', 'Pflanzgarten', 'Karussell', 'Hohe Acht', 'Wippermann', 'Adenauer Forst', 'Breidscheid', 'Flugplatz', 'Hatzenbach', 'Schwalbenschwanz', 'Eschbach'];
@@ -324,6 +324,17 @@
       } else if (k === 1) {   // industrial hall: metal walls, flat roof
         const hh = H || 8 + R() * 3, wc = vary([0.62, 0.66, 0.7], R, 0.12);
         box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, wc, [0.5, 0.52, 0.55]);
+        if ((def.haleOkna || []).includes(bN - 1)) {   // windows, doors and a gate on the walls (where they are is an estimate: not in the sources; no draws)
+          const okno = [0.2, 0.27, 0.34], vrata = [0.44, 0.47, 0.52], rob = [0.86, 0.87, 0.88];
+          for (const [len, dep, al] of [[L, W, 0], [W, L, Math.PI / 2]]) for (const f of [-1, 1]) {
+            const n = Math.max(2, Math.round(len / 4.6)), kv = Math.floor(n * 0.3), kd = Math.floor(n * 0.7);
+            const c1 = Math.cos(ang + al), s1 = Math.sin(ang + al), dal = (b) => (a, w, y, h, col) => box(g, bx + c1 * a - s1 * b, y, bz + s1 * a + c1 * b, w, h, 0.08, ang + al, col);
+            const zad = dal(f * (dep / 2 + 0.02)), spr = dal(f * (dep / 2 + 0.05));
+            for (let q = 0; q < n; q++) { const a = (q + 0.5) / n * len - len / 2, b = f * dep / 2, y = Math.max(y0, nrGround(bx + c1 * a - s1 * b, bz + s1 * a + c1 * b)), vrh = y0 + hh - 0.3;
+              if (q === kv || q === kd) { const w = q === kv ? 3.4 : 1.1, h = Math.min(q === kv ? 2.5 : 2.1, vrh - y); if (h < 1.8) continue; zad(a, w + 0.24, y - 0.1, h + 0.22, rob); spr(a, w, y - 0.1, h + 0.1, vrata); }
+              else { const yo = y + 1.2, h = Math.min(1.1, vrh - yo); if (h < 0.5) continue; zad(a, 2.44, yo - 0.12, h + 0.24, rob); spr(a, 2.2, yo, h, okno); } }
+          }
+        }
         exclPush(bx, bz, Math.max(L, W) / 2 + 4);
       } else {   // house: rendered walls, a pitched roof along the long side (kind 3: a ruin, below; the same draws from R as a house, so that the others stay as they were)
         const hh = H || 5.6 + R() * 2.2, walls = [[0.93, 0.9, 0.84], [0.96, 0.95, 0.92], [0.86, 0.82, 0.74], [0.9, 0.86, 0.8]], roofs = [[0.32, 0.3, 0.32], [0.46, 0.22, 0.16], [0.24, 0.24, 0.27]];
@@ -344,12 +355,12 @@
 
     const crB1 = excl.length;
     /* ---- bridges: the track on bridges over the roads (concrete parapets above), and two bridges over the track ---- */
-    for (const [x, z, wd = 6.5] of def.brU || []) {   // (wd: the deck's width)
+    for (const [x, z, wd = 6.5, za = 0.75] of def.brU || []) {   // (wd: the deck's width; za: the piers' face, m behind the barrier line)
       const i = T.nearestIdx(x, z), hd = T.hd[i], cx = T.px[i], cz = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L = T.bl[i] + T.br[i] + 14, off = (T.br[i] - T.bl[i]) / 2, g = scen.get(cx, cz);
       const mx = cx + nx * off, mz = cz + nz * off;
       box(g, mx, y + 6.6, mz, wd, 1.1, L, hd, [0.64, 0.64, 0.62], [0.52, 0.5, 0.46]);   // deck (a forest road over the track)
       for (const f of [-1, 1]) box(g, mx + T.tx[i] * (wd / 2 - 0.15) * f, y + 7.7, mz + T.tz[i] * (wd / 2 - 0.15) * f, 0.25, 1.0, L, hd, [0.7, 0.7, 0.68]);   // parapets
-      for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 3 : -(T.bl[i] + 3), px = cx + nx * o, pz = cz + nz * o, gy = Math.min(nrGround(px, pz), y);   // abutments
+      for (const sd of [-1, 1]) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + za + 2.25), px = cx + nx * o, pz = cz + nz * o, gy = Math.min(nrGround(px, pz), y);   // abutments
         box(g, px, gy - 1, pz, wd + 0.5, y + 6.6 - gy + 1, 4.5, hd, [0.6, 0.6, 0.58], [0.5, 0.5, 0.48]); }
       board(mx - T.tx[i] * (wd / 2 + 0.05), y + 6.62, mz - T.tz[i] * (wd / 2 + 0.05), T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
       exclPush(mx, mz, L / 2 + 6);
@@ -359,6 +370,20 @@
       let y = 1e9; for (let k = -4; k <= 4; k++) y = Math.min(y, T.hy[(i + k + N) % N]);   // (the deck stays under the road on a gradient: its top at the lowest point of the span)
       box(g, cx, y - 1.8, cz, 13, 1.3, Wd, hd, [0.6, 0.6, 0.58], [0.56, 0.56, 0.54]);   // (0.5 m under the road: also under the verges' outer slope)
       for (const f of [-1, 1]) box(g, cx + b.tx * 7.3 * f, b.y - 0.6, cz + b.tz * 7.3 * f, 2.6, y - 1.8 - b.y + 0.6, Wd, hd, [0.55, 0.55, 0.53], null, true);
+      if ((def.portal || []).some(q => T.nearestIdx(q[0], q[1]) === i)) for (const sl of [-1, 1]) {   // a concrete portal at both ends: a front wall with a coping, two wing walls along the slopes of the cutting (its look is an estimate; the slopes are the measured ones, nrH)
+        const l0 = sl > 0 ? T.br[i] + 3.6 : -(T.bl[i] + 3.6), Q = (al, l) => [b.x + b.nx * l + b.tx * al, b.z + b.nz * l + b.tz * al], bt = [0.5, 0.5, 0.48], vn = [0.56, 0.56, 0.54], vrh = y - 0.45;
+        for (const f of [-1, 1]) { const [x, z] = Q(f * 9.3, l0); box(g, x, b.y - 0.8, z, 6.6, vrh - b.y + 0.8, 0.6, hd, bt, null, true); }
+        { const [x, z] = Q(0, l0); box(g, x, y - 1.95, z, 12.1, vrh - y + 1.95, 0.6, hd, bt); }
+        { const [x, z] = Q(0, l0 + sl * 0.06); box(g, x, vrh, z, 25.6, 0.24, 0.9, hd, vn); }
+        for (const f of [-1, 1]) { const hw = 0.23, wl = Math.hypot(3.4, 8), at = (t) => { const al = f * (6.1 + t * 3.4), l = l0 + sl * (0.3 + t * 8), [x, z] = Q(al, l);   // (a wing: a sloping top in one line, 6 pieces along the slope)
+            const na = f * 8 / wl * hw, nl = -sl * 3.4 / wl * hw, a = Q(al - na, l - nl), c = Q(al + na, l + nl), top = Math.max(lerp(vrh, b.y + 1.6, t), Math.min(nrGround(x, z) + 0.25, vrh)); return { x, z, a, c, top }; };
+          const lo = b.y - 0.8, V = (q, y) => [q[0], y, q[1]];
+          for (let q = 0; q < 6; q++) { const A = at(q / 6), B = at((q + 1) / 6), M = [(A.x + B.x) / 2, (lo + Math.min(A.top, B.top)) / 2, (A.z + B.z) / 2];
+            g.quadO(V(A.a, lo), V(B.a, lo), V(B.a, B.top), V(A.a, A.top), bt, M); g.quadO(V(A.c, lo), V(B.c, lo), V(B.c, B.top), V(A.c, A.top), bt, M);
+            g.quadO(V(A.a, A.top), V(B.a, B.top), V(B.c, B.top), V(A.c, A.top), vn, M); nrLate.push([A.x, A.z, 2.6]);
+            if (q === 5) g.quadO(V(B.a, lo), V(B.c, lo), V(B.c, B.top), V(B.a, B.top), bt, M); } }
+        for (let al = -12; al <= 12; al += 3) { const [x, z] = Q(al, l0 + sl * 1); nrLate.push([x, z, 2.6]); }
+      }
       const rb = new RB(true), e = [0.95, 0.95, 0.92], m = [0.74, 0.74, 0.76]; let pr = -1;
       for (let l = -b.r0; l <= b.r1 + 0.01; l += 4) {   // (rows across the road, from +t to -t: up-facing as the rows advance along +n)
         const pts = [3.6, 3.2, -3.2, -3.6].map(a => { const px = b.x + b.nx * l + b.tx * a, pz = b.z + b.nz * l + b.tz * a; return [px, nrGround(px, pz) + 0.1, pz]; });
@@ -543,6 +568,20 @@
           parkedCar(scen.get(x, z), x, nrGround(x, z) + 0.09, z, Math.atan2(ux, -uz) + (crH(x, z, 142) < 0.5 ? Math.PI : 0) + (crH(x, z, 143) - 0.5) * 0.06, CARS[Math.floor(crH(x, z, 144) * CARS.length)]); n++; nPr.cars++;
         }
       }
+      // a kerb round the paved yards of def.robPark (its height, 0.14 m over the paving, is an estimate): not where a road or another yard joins them, nor by the track
+      for (const k of def.robPark || []) { const K = parks[k]; for (let a = 0; a < K.p.length; a++) { const A = K.p[a], B = K.p[(a + 1) % K.p.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(l / 2)), rt = Math.atan2(B[1] - A[1], B[0] - A[0]);
+        for (let q = 0; q < n; q++) { const x = lerp(A[0], B[0], (q + 0.5) / n), z = lerp(A[1], B[1], (q + 0.5) / n), nn = nrNear(x, z);
+          if ((nn.i >= 0 && nn.dd < 1.5) || excluded(x, z) || naCesti(x, z, 0.6) || ceste.some(C => inPark(C, x, z, 0.6)) || parks.some(P1 => P1 !== K && inPark(P1, x, z, 0.4))) continue;
+          box(scen.get(x, z), x, nrGround(x, z) - 0.2, z, l / n + 0.05, 0.42, 0.2, rt, [0.62, 0.62, 0.6]); nPr.things++; } } }
+      // low wire fences (def.zicne: [height, [x, z, ...]]; where they run and how high is an estimate): wooden posts every ~3 m, three wires; the trees keep off (nrLate, after their draws)
+      for (const [h, q] of def.zicne || []) { let pv = null; for (let k = 0; k + 3 < q.length; k += 2) { const l = Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]), n = Math.max(1, Math.round(l / 3));
+        for (let e = k ? 1 : 0; e <= n; e++) { const x = lerp(q[k], q[k + 2], e / n), z = lerp(q[k + 1], q[k + 3], e / n), nn = nrNear(x, z);
+          if ((nn.i >= 0 && nn.dd < 1.5) || naCesti(x, z, 0.6) || naPark(x, z, 0.6)) { pv = null; continue; }
+          const y = nrGround(x, z), g = scen.get(x, z); box(g, x, y - 0.3, z, 0.11, h + 0.4, 0.11, crH(x, z, 191) * 0.3, [0.46, 0.37, 0.27]); nrLate.push([x, z, 1.3]); nPr.things++;
+          if (pv) { const dx = x - pv[0], dz = z - pv[2], L = Math.hypot(dx, dz), w = [0.62, 0.64, 0.66];
+            for (const hh of [h * 0.35, h * 0.68, h]) { const A = [pv[0], pv[1] + hh - 0.05, pv[2]], B = [x, y + hh - 0.05, z];
+              for (const sg of [1, -1]) g.quadO(A, B, [B[0], B[1] + 0.03, B[2]], [A[0], A[1] + 0.03, A[2]], w, [(A[0] + B[0]) / 2 - sg * dz / L, A[1], (A[2] + B[2]) / 2 + sg * dx / L]); } }
+          pv = [x, y, z]; } } }
       pk.addTo(root, aMat, false, true);
       const steel = [0.72, 0.74, 0.76], white = [0.94, 0.94, 0.92], red = [0.8, 0.12, 0.1], stone = [0.6, 0.57, 0.51];
       for (const [kind, x, z, kot, L] of def.predmeti || []) {
