@@ -14,29 +14,38 @@
   const API = World.api, { GB, vrGround } = API;
   const CO = World.isunaReka = { stats: null };
   const DEEP = [0.1, 0.2, 0.26], SHAL = [0.3, 0.38, 0.36];   // as the lakes'
+  // the shine: a third of the lakes' (0x24303a). Seen from the road bridge (js/world-isuna-faza3.js) with the sun behind the camera, the
+  // lakes' shine turned the whole river left of the bridge into one light blue slab (review B555)
+  const SHINE = 0x0c1014;
   const OVER = 1.5, SHOAL = 0.6;   // the water runs this far into the banks (the ground hides its edge); a hump of the bed up to this high is covered, a higher one is not
+  // the soft edge (23. 12. 2026, review B555): the water thins out over the last ~2 m before the bank instead of ending in a line where its
+  // level meets the ground. Two more columns each side, in from the bank line (the bed's shore crosses the level ~2.6 m in, vrFar): the
+  // water is clear where it is less than 5 cm deep and full from DEPTH on
+  const EDGE = [2.2, 4.5], DEPTH = 0.5;
+  const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   function extra(ctx, tex) {
     const st = CO.stats = { rows: 0, tris: 0 };
     const V = ctx && ctx.P; if (!V || !ctx.root || !tex || !tex.water) return;
-    const g = new GB(true);
+    const g = new GB(true, true);
     for (const R of V.rivers || []) {
-      const P = R.pts, n = P.length, hw = R.w / 2, OF = [-hw - OVER, -hw * 0.5, 0, hw * 0.5, hw + OVER], rows = [];
+      const P = R.pts, n = P.length, hw = R.w / 2, OF = [-hw - OVER, -hw + EDGE[0], -hw + EDGE[1], 0, hw - EDGE[1], hw - EDGE[0], hw + OVER], last = OF.length - 1, rows = [];
       for (let k = 0; k < n; k++) {
         const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
-        rows.push(OF.map((o, c) => { const x = P[k][0] + nx * o, z = P[k][1] + nz * o, up = c === 0 || c === OF.length - 1 ? 0 : vrGround(x, z) + 0.08 - R.h[k];
-          return [x, R.h[k] + (up > 0 && up < SHOAL ? up : 0), z]; }));
+        rows.push(OF.map((o, c) => { const x = P[k][0] + nx * o, z = P[k][1] + nz * o, gr = vrGround(x, z), up = c === 3 ? gr + 0.08 - R.h[k] : 0, y = R.h[k] + (up > 0 && up < SHOAL ? up : 0);
+          const al = c === 3 ? 1 : sst(0.05, DEPTH, R.h[k] - gr), t = c === 0 || c === last ? 0 : c === 3 ? 1 : al;
+          return { p: [x, y, z], c: [SHAL[0] + (DEEP[0] - SHAL[0]) * t, SHAL[1] + (DEEP[1] - SHAL[1]) * t, SHAL[2] + (DEEP[2] - SHAL[2]) * t, al] }; }));
       }
-      const col = OF.map((o, c) => (c === 0 || c === OF.length - 1 ? SHAL : DEEP)), uv = (q) => [q[0] / 14, -q[2] / 14];
-      for (let k = 1; k < n; k++) for (let c = 0; c + 1 < OF.length; c++) {
+      const uv = (q) => [q[0] / 14, -q[2] / 14];
+      for (let k = 1; k < n; k++) for (let c = 0; c < last; c++) {
         const A = rows[k - 1][c], B = rows[k][c], C = rows[k][c + 1], D = rows[k - 1][c + 1];
-        g.quadUp(A, B, C, D, [col[c], col[c], col[c + 1], col[c + 1]], [uv(A), uv(B), uv(C), uv(D)]); st.tris += 2;
+        g.quadUp(A.p, B.p, C.p, D.p, [A.c, B.c, C.c, D.c], [uv(A.p), uv(B.p), uv(C.p), uv(D.p)]); st.tris += 2;
       }
       st.rows += n;
     }
     if (g.empty) return;
-    const m = new THREE.Mesh(g.geometry(), new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'river'; ctx.root.add(m);
+    const m = new THREE.Mesh(g.geometry(), new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: SHINE, transparent: true, depthWrite: false }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'river'; m.renderOrder = 1; ctx.root.add(m);
     if (ctx.out && ctx.out.dyn) ctx.out.dyn.water = tex.water;   // (the water's picture moves, as the lakes')
   }
 

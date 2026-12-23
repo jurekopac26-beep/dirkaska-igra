@@ -10,7 +10,7 @@
       the embankment, so the river runs under the road. The roadway, its heights and the collision edge are not touched: the deck is as
       wide as the run-off between the barrier lines there (an estimate: OSM has no width). Drawn, all estimated: the deck's edge
       beam, a kerb and a steel railing just outside the collision edge (no collision of their own), two wall piers on the banks.
-   2. The forest as in OpenStreetMap (natural=wood, w1110361445 and w1110361446, clipped to the track's land cover grid and simplified
+   2. The forest as in OpenStreetMap (natural=wood, w1110361445, w1110361446 and w1110632902, clipped to the track's land cover grid and simplified
       to 2 m) instead of the land cover raster's: a 16 m cell is forest where at least two of five points in it (its middle and its
       quarters) lie in a polygon, and no longer forest outside them; built-up land, rock and water stay. Trees stand from 12 m from
       the road's middle (4 m behind the barrier line where it is 8 m out; S.trees.near, before 2.4 m).
@@ -33,6 +33,7 @@
   const WOOD = [   // natural=wood, OpenStreetMap, clipped to the land cover grid, simplified to 2 m
     [-3138, 1120, -3155.3, 1034.4, -3050.1, 803.1, -2998.1, 764, -2950.3, 654.1, -2867.2, 515.9, -2793.2, 570.7, -2774.1, 610.8, -2734.8, 633, -2678.5, 639.3, -2648.8, 636.2, -2605.3, 620.1, -2433.9, 568, -2343, 533.7, -2242.1, 531.6, -2219.8, 514.7, -2177.4, 364.7, -1852.5, 227.4, -1795.7, 257.5, -1724.5, 378.5, -1691.1, 411.2, -1621, 452.4, -1566.3, 455.6, -1534.5, 432.3, -1554.7, 402.2, -1664.6, 306.1, -1695.3, 285, -1711.8, 260.2, -1687.4, 246.4, -1633.2, 234.8, -1483.5, 269.7, -1432.6, 287.1, -1346.6, 324.1, -1240.4, 282.9, -1229.5, 250.7, -1122.4, 80.2, -805.8, -61.8, -339.3, -95, -108.4, -87.9, 141.5, 23.4, 460.5, 132.3, 572.4, 276.8, 34.4, 276.8, -163.1, 617.7, 13, 759.8, 129.6, 975.3, 445.1, 1120],   // w1110361445
     [-4192, 1120, -4192, 1056, -4187.3, 1054.4, -4153.3, 1016.4, -4105.5, 920.3, -4077.9, 855.9, -4011, 800.9, -3957.9, 762.9, -3912.3, 745, -3876.2, 762.9, -3768.9, 672.1, -3716.9, 622.4, -3654.3, 584.4, -3563, 542.2, -3471.6, 518.9, -3368.7, 498.9, -3299.6, 498.9, -3280.5, 539, -3268.8, 577, -3269.9, 604.5, -3306, 601.3, -3351.7, 591.8, -3417.5, 596, -3399.4, 637.2, -3309.2, 692.1, -3290.1, 729.1, -3299.6, 788.3, -3311.3, 816.8, -3348.5, 862.2, -3407.9, 875.9, -3473.8, 911.8, -3479.1, 941.4, -3429.2, 987.9, -3277.4, 907.6, -3170.1, 867.5, -3050.1, 803.1, -3155.3, 1034.4, -3138, 1120],   // w1110361446
+    [-4192, 247.5, -4093.8, 330.9, -4115.1, 394.3, -4192, 420.5],   // w1110632902 (its eastern tip: the rest lies west of the grid; some 560 m from the bridge)
   ];
   const NEAR = 4;                           // trees from this far behind the barrier line (12 m from the road's middle where the line is 8 m out)
   const PARK = [-1419.9, 257.1];            // the car park by the chain bridge (def.pulls)
@@ -44,7 +45,7 @@
 
   const inPoly = (P, x, z) => { let r = false; for (let k = 0, n = P.length, j = n - 2; k < n; j = k, k += 2) { const az = P[j + 1], bz = P[k + 1];
     if ((az > z) !== (bz > z) && x < P[j] + (P[k] - P[j]) * (z - az) / (bz - az)) r = !r; } return r; };
-  const inWood = (x, z) => inPoly(WOOD[0], x, z) || inPoly(WOOD[1], x, z);
+  const inWood = (x, z) => WOOD.some(P => inPoly(P, x, z));
 
   // 2. the forest: the land cover's class 1 by OSM's polygons
   function wood(P, st) {
