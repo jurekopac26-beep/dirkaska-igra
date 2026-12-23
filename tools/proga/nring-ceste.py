@@ -3,6 +3,8 @@
 #     0 javna cesta (highway=primary, secondary, tertiary in njihovi priključki; širina iz oznake width, sicer pasovi × 3,5 m, sicer po razredu)
 #     1 betonska ograja ob cesti (barrier=jersey_barrier; širina 0)
 #     2 drogovi voda srednje napetosti (power=pole na power=minor_line; točke po vrsti, žice gredo od droga do droga)
+#     3 zid ob progi (barrier=wall; širina 0), samo v pasovih ZID: OSM ga ima tik za jekleno ograjo, v igri stoji vsaj ZROB m za njeno črto
+#       (cesta v igri je širša od prave); zid na mostu (layer) izpade, ograjo mostu nariše igra sama
 # Pas: OD..DO m od štarta, do PAS m od sredine proge. Kar bi v igri seglo bliže kot ROB m za ograjo, se odreže (cesta v igri je širša od
 # prave, na asfalt proge in bankino ne gre nič). Lega: ena poravnava na raceway (tools/cesta/osm.py fit) in lokalni zamik proge
 # (nring-rastje.py lokalno), kot stavbe in parkirišča. Imen, številk cest in opisov orodje ne prepisuje.
@@ -18,6 +20,7 @@ import osm
 import importlib.util
 _sp = importlib.util.spec_from_file_location('nring_rastje', os.path.join(HERE, 'nring-rastje.py')); _rs = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_rs)
 OD, DO, PAS, ROB, USEK = 17780.0, 20700.0, 90.0, 3.4, 13.0   # USEK: pol širine useka pod mostom proge (js/world.js nrH: dno 12 m, strme brežine)
+ZID, ZROB = [(7860.0, 8180.0)], 1.0   # zid v Breidscheidu, levo
 TRACK = os.path.join(HERE, '..', '..', 'js', 'tracks', 'nring.js')
 RAZRED = {'primary': 7.5, 'secondary': 6.5, 'tertiary': 6.0}
 
@@ -48,7 +51,7 @@ def main():
         for w in r.iter('way'):
             t = {x.get('k'): x.get('v') for x in w.iter('tag')}; nds = [n.get('ref') for n in w.iter('nd')]
             if t.get('highway') == 'raceway': Q.append(nds)
-            elif t.get('highway', '').replace('_link', '') in RAZRED or t.get('barrier') == 'jersey_barrier' or t.get('power') in ('minor_line', 'line'): ways[w.get('id')] = (nds, t)
+            elif t.get('highway', '').replace('_link', '') in RAZRED or t.get('barrier') in ('jersey_barrier', 'wall') or t.get('power') in ('minor_line', 'line'): ways[w.get('id')] = (nds, t)
     def xz(nds): ll = np.array([nodes[n] for n in nds if n in nodes]); return np.column_stack(geo.to_xz(*ll.T))
     Qg = np.array([p for nds in Q if len([n for n in nds if n in nodes]) > 1 for p in osm.dense([tuple(q) for q in xz(nds)])])
     R, t0, d0, d1, sc = osm.fit(P, Qg); print('poravnava OSM:', osm.stats(d1))
@@ -101,6 +104,17 @@ def main():
             K = [p for n, p in zip(nn, X) if ntag.get(n) in ('pole', 'tower') and OD <= rob(p)[2] <= DO and rob(p)[0] <= PAS and rob(p)[1] >= ROB]
             if len(K) > 1: out.append((rob(K[0])[2], [2, 0, K]))
             continue
+        if t.get('barrier') == 'wall':
+            if t.get('layer'): continue
+            D = np.array(osm.dense([tuple(q) for q in X])); cur = []
+            for p in list(D) + [None]:
+                r = rob(p) if p is not None else None
+                if r and any(a <= r[2] <= b for a, b in ZID) and r[0] <= 25:
+                    i = T.query(p)[1]; cur.append(p + (p - P[i]) / max(r[0], 1e-6) * max(0.0, ZROB - r[1]))
+                else:
+                    if len(cur) > 1: K = poenostavi(np.array(cur), 0.3); out.append((rob(K[0])[2], [3, 0, K]))
+                    cur = []
+            continue
         if t.get('barrier'):
             for K in kosi(X, ROB): out.append((rob(K[0])[2], [1, 0, K]))
             continue
@@ -124,7 +138,7 @@ def main():
     out = [[k, s, [round(float(c), 1) for p in K for c in p]] for _, (k, s, K) in sorted(out, key=lambda e: (e[0], e[1][0]))]
     if '--izpis' in sys.argv:
         for k, s, q in out: a, b = rob(np.array(q[:2])), rob(np.array(q[-2:])); print(k, s, len(q) // 2, 'od %d m, %+.0f m' % (a[2], a[3] * a[0]), 'do %d m, %+.0f m' % (b[2], b[3] * b[0]))
-    print('javne', [sum(e[0] == k for e in out) for k in range(3)], 'točk', sum(len(e[2]) // 2 for e in out))
+    print('javne', [sum(e[0] == k for e in out) for k in range(4)], 'točk', sum(len(e[2]) // 2 for e in out))
     if '--pisi' in sys.argv:
         s = json.dumps(out, separators=(',', ':'))
         src, n = re.subn(r'(\n    javne: ).*?(,?\n)', lambda q: q.group(1) + s + ',\n', src, count=1); assert n == 1, 'javne: v datoteki proge ni vrstice'

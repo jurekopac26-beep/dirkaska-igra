@@ -442,9 +442,9 @@
       return m < 0 ? on && d2 > m * m : on || d2 < m * m; };
     // the public roads beside the long straight (def.javne, from OpenStreetMap: tools/proga/nring-ceste.py): each strip an outline like a car park's (mitred
     // edges: the quads of a strip meet without a gap), the concrete barrier beside them and the poles of a power line
-    const ceste = [], zidJ = [], drogJ = [];
+    const ceste = [], zidJ = [], drogJ = [], zidP = [];
     for (const [vr, w, q] of def.javne || []) { const c = []; for (let k = 0; k < q.length; k += 2) c.push([q[k], q[k + 1]]);
-      if (vr === 1) { zidJ.push(c); continue; } if (vr === 2) { drogJ.push(c); continue; } if (vr !== 0 || c.length < 2) continue;
+      if (vr === 1) { zidJ.push(c); continue; } if (vr === 2) { drogJ.push(c); continue; } if (vr === 3) { zidP.push(c); continue; } if (vr !== 0 || c.length < 2) continue;
       const u = []; for (let k = 0; k + 1 < c.length; k++) { const dx = c[k + 1][0] - c[k][0], dz = c[k + 1][1] - c[k][1], l = Math.hypot(dx, dz) || 1; u.push([dx / l, dz / l]); }
       const A = [], B = [];
       for (let k = 0; k < c.length; k++) { const a = u[Math.max(0, k - 1)], b = u[Math.min(u.length - 1, k)]; let tx = a[0] + b[0], tz = a[1] + b[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
@@ -499,6 +499,17 @@
         for (let q = 0; q < n; q++) { const P0 = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], P1 = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (P0[0] + P1[0]) / 2, z = (P0[1] + P1[1]) / 2;
           if (excluded(x, z) || nrNear(x, z).dd < 4) continue; const y0 = nrGround(P0[0], P0[1]), y1 = nrGround(P1[0], P1[1]), yb = Math.min(y0, y1) - 0.15;
           box(scen.get(x, z), x, yb, z, l / n + 0.02, (y0 + y1) / 2 + 0.81 - yb, 0.5, rt, [0.74, 0.74, 0.72], [0.7, 0.7, 0.68], true); exclPush(x, z, 1.4); nPr.things++; }
+      }
+      // a wall beside the track (barrier=wall, Breidscheid): pieces of up to 3 m that step with the ground, always behind the steel barrier (where the map has
+      // it nearer than the game's barrier line, it stands 0.8 m behind that line: the line of the crash stays). Its height (1.5 m) and grey render are a default
+      const zidK = (p) => { const n = nrNear(p[0], p[1]), i = n.i; if (i < 0) return p; const d = (n.lat > 0 ? T.br[i] : T.bl[i]) + 0.8 - Math.abs(n.lat), sg = n.lat > 0 ? 1 : -1;
+        return d > 0 ? [p[0] + T.nx[i] * sg * d, p[1] + T.nz[i] * sg * d] : p; };
+      for (const c of zidP) for (let k = 0; k + 1 < c.length; k++) {
+        const a = c[k], b = c[k + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));
+        for (let q = 0; q < n; q++) { const P0 = zidK([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]), P1 = zidK([a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n]);
+          const x = (P0[0] + P1[0]) / 2, z = (P0[1] + P1[1]) / 2, l = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), rt = Math.atan2(P1[1] - P0[1], P1[0] - P0[0]);
+          const y0 = nrGround(P0[0], P0[1]), y1 = nrGround(P1[0], P1[1]), yb = Math.min(y0, y1) - 0.3, g = scen.get(x, z), h = Math.max(y0, y1) + 1.5 - yb;
+          box(g, x, yb, z, l + 0.02, h, 0.36, rt, [0.69, 0.68, 0.64], [0.6, 0.59, 0.56], true); box(g, x, yb + h, z, l + 0.02, 0.08, 0.46, rt, [0.56, 0.55, 0.53]); exclPush(x, z, 1.6); nPr.things++; }
       }
       for (const c of drogJ) for (const [x, z] of c) {   // the wooden poles of a small power line (power=pole; the wires are not drawn: the spans between the mapped poles are not known)
         if (excluded(x, z) || nrNear(x, z).dd < 6 || naPark(x, z, 0.5)) continue; const y = nrGround(x, z), g = scen.get(x, z), rt = crH(x, z, 181) * Math.PI;
