@@ -732,7 +732,20 @@
         /* The walls and hedges that OSM has along the real road's edge. The road here is wider than the real one, so those lines fall inside
            it and were left out; each piece along the road now stands behind the fence instead (1.6 m, a hedge 2.0 m: an approximation of
            the place, like the lamps'), from the ground at its own two ends. Not on a side road's mouth, in a house, by a bridge, by a
-           stop, or where another wall already stands on that side. */
+           stop, or where another wall already stands on that side. Nor where a spectator who stays (see stays below) stands in its place, or where the drawn ground
+           (the terrain, or the verge's strip over it where the road runs on a bank) is not where the piece's own base is: more than 0.5 m
+           higher or lower at an end or the middle, on the axis or at either face (it would be dug into the bank, or its foot would hang
+           over the slope). A piece left out so still takes its place and its draw, so every other piece stays as it was. */
+        const drawnY = (x, z) => { const n = nrNear(x, z), g = nrGround(x, z); if (n.i < 0) return g; const i = n.i, v = vergeAt(i, n.lat < 0 ? -1 : 1, Math.abs(n.lat)); return v > -9 ? Math.max(g, T.hy[i] + v) : g; };
+        const stays = (x, z) => !(CR.ppl.fans && CR.ppl.fans.has(x + ',' + z)) || crH(Math.floor(x / 30), Math.floor(z / 30), 77) < 0.07;   // (crowdLayer's own rule, js/world.js: of a circuit's spectators only a few groups stay, CR_KEEPC)
+        const fanAt = (x0, z0, x1, z1, r) => {   // (a spectator who stays, within r of the piece's axis; CR.sp: the crowd's own 0.8 m cells)
+          const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1;
+          for (let a = Math.floor((Math.min(x0, x1) - r) / 0.8); a <= Math.floor((Math.max(x0, x1) + r) / 0.8); a++) for (let b = Math.floor((Math.min(z0, z1) - r) / 0.8); b <= Math.floor((Math.max(z0, z1) + r) / 0.8); b++) {
+            const L = CR.sp.get(a + ',' + b); if (!L) continue;
+            for (let q = 0; q < L.length; q += 2) { const t = clamp(((L[q] - x0) * dx + (L[q + 1] - z0) * dz) / l2, 0, 1); if ((L[q] - x0 - dx * t) ** 2 + (L[q + 1] - z0 - dz * t) ** 2 < r * r && stays(L[q], L[q + 1])) return true; }
+          }
+          return false;
+        };
         let pe = null;
         for (const [k, w, ax, az, bx, bz] of WPUSH) {
           const off = k === 2 ? 2.0 : 1.6, E = [[ax, az], [bx, bz]].map(([x, z]) => { const n = nrNear(x, z), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0) return null; const o = sg * ((sg > 0 ? T.br[i] : T.bl[i]) + off); return n.dd < off ? [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, sg] : [x, z, i, sg]; });
@@ -744,6 +757,9 @@
           for (let i = Math.min(i0, i1); i <= Math.max(i0, i1); i++) WOCC.set(sg * (i + 1), w);
           const hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
           const ox = -(z1 - z0) / len * hw, oz = (x1 - x0) / len * hw, ya = nrGround(x0, z0), yb = nrGround(x1, z1);
+          let off0 = 0; for (const t of [0, 0.5, 1]) for (const sd of [-1, 0, 1]) off0 = Math.max(off0, Math.abs(drawnY(lerp(x0, x1, t) + ox * sd, lerp(z0, z1, t) + oz * sd) - lerp(ya, yb, t)));
+          const fan = fanAt(x0, z0, x1, z1, hw);
+          if (off0 > 0.5 || fan) { pe = null; continue; }
           const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
           g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
           for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
