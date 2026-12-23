@@ -32,7 +32,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.4, h: 0.03, lx: 0.17, lz: -0.1, f: 0.65 },
       },
       over: { trunk: { lx: -0.5, y: 1.07 }, fenderL: { lx: 0.71, lz: -0.77, y: 0.57, h: 0.15 }, fenderR: { lx: 0.71, lz: 0.77, y: 0.57, h: 0.15 }, doorL: { lx: -0.085, lz: -0.94, y: 0.67 }, doorR: { lx: -0.085, lz: 0.94, y: 0.67 },
-        mirrorL: { lx: 0.09, lz: -0.89, y: 0.94 }, mirrorR: { lx: 0.09, lz: 0.89, y: 0.94 }, quarterL: { lx: -0.575, lz: -0.84, y: 0.68, h: 0.15 }, quarterR: { lx: -0.575, lz: 0.84, y: 0.68, h: 0.15 } } },   // (the wings with their tops lie as thick as they are)
+        mirrorL: { lx: 0.09, lz: -0.89, y: 0.94, on: 'doorL' }, mirrorR: { lx: 0.09, lz: 0.89, y: 0.94, on: 'doorR' }, quarterL: { lx: -0.575, lz: -0.84, y: 0.68, h: 0.15 }, quarterR: { lx: -0.575, lz: 0.84, y: 0.68, h: 0.15 } } },   // (the wings with their tops lie as thick as they are; the mirrors stand on the doors: they go with them)
     // where the garage's parts go (js/deli.js, look units): a wing on the tail's deck behind the fastback (no part of its own: the body's;
     // the prototype's fin no further forward than the glass's foot); the head lamps the noses of the glass domes on the wings' tips, each
     // option of the stock lamp's outline (LAMP; its colour, ring and details on its lens bulging as the nose; the dome in its colours: the
