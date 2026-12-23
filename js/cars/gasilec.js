@@ -157,17 +157,23 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { noCrush: true, hinge: [[2.4, 2.64, -0.8], [2.4, 2.64, 0.8]] });
         // ---- the equipment body behind the cab: three shutters a side over the white band, lockers under it, the rear arch, the skirt
         //      between the axles, the steps under the door; its rear: a shutter, the chevrons under it ----
+        // a roller shutter w wide round the middle c, its foot at 1.55 and its top at 2.39, on the wall at f (looking dir, outward o): the slats'
+        // seams, the guide rails down both edges, the roller's hood over it, the bottom rail with its pull bar and two latches
+        const shutter = (c, w, f, dir, o) => {
+          const R = (u, y, l, a, b, col) => dir === '-x' ? K.rect(f + o * l, y, u, a, b, col, { dir }) : K.rect(u, y, f + o * l, a, b, col, { dir });
+          R(c, 1.97, 0, w, 0.84, SIL);
+          for (let i = 1; i < 9; i++) R(c, 1.6 + i * 0.08, 0.002, w, 0.01, SLT);
+          for (const s of [-1, 1]) { R(c + s * (w / 2 - 0.025), 1.95, 0.004, 0.05, 0.8, ALU); R(c + s * w * 0.32, 1.6, 0.006, 0.07, 0.05, YEL); }
+          R(c, 1.59, 0.003, w - 0.1, 0.075, SLT); R(c, 1.6, 0.005, w * 0.42, 0.03, D);
+          if (dir === '-x') K.box(f + o * 0.02, 2.33, c, 0.05, 0.08, w + 0.06, 0, ALU); else K.box(c, 2.33, f + o * 0.02, w + 0.06, 0.08, 0.05, 0, ALU);
+        };
         K.part('body', () => {
           for (const sd of [-1, 1]) K.box(0, 0.62, sd * 0.45, 5.5, 0.28, 0.09, 0, FRM);         // the frame's rails
           K.box((X0 + X1) / 2, YB, 0, X0 - X1, YT - YB, HW * 2, 0, P);                          // the body
           K.box((X0 + X1) / 2, YT, 0, X0 - X1 - 0.1, 0.05, HW * 2 - 0.1, 0, ALU);               // its walk-on roof (tread plate)
           for (const sd of [-1, 1]) {
             const dir = sd < 0 ? '-z' : 'z', z = sd * (HW + 0.004);
-            for (const [xc, w] of [[0.2, 1.0], [-0.9, 1.0], [-2.25, 1.2]]) {                   // the shutters, their slats, the pull bar
-              K.rect(xc, 1.97, z, w, 0.84, SIL, { dir });
-              for (let i = 1; i < 6; i++) K.rect(xc, 1.55 + i * 0.14, z + sd * 0.002, w, 0.012, SLT, { dir });
-              K.rect(xc, 1.6, z + sd * 0.003, w * 0.5, 0.03, D, { dir });
-            }
+            for (const [xc, w] of [[0.2, 1.0], [-0.9, 1.0], [-2.25, 1.2]]) shutter(xc, w, z, dir, sd);
             K.rect((X0 + X1) / 2, 1.4, z, X0 - X1, 0.2, WH, { dir });                           // the white band (on from the cab's)
             for (const [xc, w] of [[0.2, 1.0], [-0.85, 0.9]]) K.rect(xc, 1.04, z, w, 0.42, PD, { dir });   // the lockers under it
             K.box(K.rx, YB, sd * 1.1, 1.36, 0.5, 0.25, 0, D);                                   // the dark housing over the rear tyres
@@ -177,14 +183,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(X1 + 0.12, YT + 0.05, sd * 1.0, 0.16, 0.16, 0.2, 0, BLUE);                    // the beacons on the roof's rear corners
             K.cyl([0.5, YT + 0.17, sd * 1.02], [-1.9, YT + 0.17, sd * 1.02], 0.085, [0.08, 0.08, 0.09], { n: 8 });   // the suction hoses along the roof's edges
           }
-          K.rect(X1 - 0.004, 1.95, 0, 1.7, 0.86, SIL, { dir: '-x' });                           // the rear shutter
-          for (let i = 1; i < 6; i++) K.rect(X1 - 0.006, 1.53 + i * 0.14, 0, 1.7, 0.012, SLT, { dir: '-x' });
+          shutter(0, 1.7, X1 - 0.004, '-x', -1);                                                // the rear shutter
           for (let i = 0; i < 8; i++) K.rect(X1 - 0.004, 1.24, -1.05 + i * 0.3, 0.3, 0.36, i % 2 ? YEL : RED, { dir: '-x' });   // the chevrons under it (red and yellow fields)
           K.deli('krilo', () => {});   // (the garage's wing on the roof's rear edge: mounts.krilo; none stock)
           // the turntable over the rear axle: its ring, the pedestal, the operator's stand, the lifting ram; the ladder's cradle behind the cab
           K.cyl([TX, YT + 0.05, 0], [TX, YT + 0.2, 0], 0.72, D, { n: 14 });
           K.box(TX - 0.2, YT + 0.2, 0, 0.9, 0.36, 0.9, 0, P);
           K.box(TX + 0.5, YT + 0.2, -0.75, 0.5, 0.5, 0.4, 0, D);
+          K.rect(TX + 0.755, YT + 0.5, -0.75, 0.3, 0.2, [0.55, 0.62, 0.68], { dir: 'x' });      // (the stand's control panel)
+          for (const x of [TX - 0.55, TX + 0.2]) K.bar([x, YT + 0.2, 0.62], [x, YT + 0.6, 0.62], 0.02, YEL, { n: 3 });   // the turntable's hand rail
+          K.bar([TX - 0.55, YT + 0.6, 0.62], [TX + 0.2, YT + 0.6, 0.62], 0.02, YEL, { n: 3 });
           K.bar([TX + 0.3, YT + 0.3, 0], [TX + 1.5, LAD.y - 0.05, 0], 0.07, CH, { n: 8 });
           K.box(1.15, YT + 0.05, 0, 0.12, LAD.y - YT - 0.1, 1.1, 0, D);
         });
@@ -193,7 +201,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(X1 - 0.008, 0.92, sd * 0.98, 0.26, 0.1, { host: sd < 0 ? 'tailL' : 'tailR' }); });
         // ---- the rear step for a bumper (a tread plate on a dark bar) ----
         K.part('bumperR', () => { K.box(-3.04, 0.72, 0, 0.22, 0.06, 2.36, 0, ALU); K.box(-3.0, 0.5, 0, 0.14, 0.22, 2.3, 0, D); }, { hinge: [[X1, 0.7, -0.45], [X1, 0.7, 0.45]] });
-        // ---- the ladder, lying forward from the turntable over the cab: two rails, the handrails over them on a truss, the rungs, its head.
+        // ---- the ladder, lying forward from the turntable over the cab: two rails, the handrails over them on a truss, the rungs; the
+        // sliding section lying in it (its own two rails, narrower and higher, the hoist cable between them); at the end the red head: a
+        // tray with a rail over it, two work lamps, the water cannon.
         // Two noCrush ranges, split behind the cab (x 0.74 | 0.8, clear of the roof's footprint and its 15 cm fade): the front one goes down
         // whole with the cab's roof under it, the rear one over the body stays (a noCrush range moves whole: render.js crumpleRoof) ----
         const ladder = (a, b, head) => () => {
@@ -207,7 +217,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             }
           }
           for (let x = xa + 0.2; x < LAD.xb; x += 0.36) if (x > a + 0.03 && x < b - 0.03) K.box(x, y + 0.02, 0, 0.035, 0.035, hz * 2, 0, ALU);
-          if (head) K.box(b + 0.02, y - 0.02, 0, 0.1, 0.42, 1.0, 0, RED);
+          for (const sd of [-1, 1]) K.box((ha + b) / 2, y + 0.075, sd * (hz - 0.12), b - ha, 0.07, 0.05, 0, SIL, null, true);
+          K.bar([ha, y + 0.13, 0.06], [b, y + 0.13, 0.06], 0.014, D, { n: 3 });
+          if (head) {
+            K.box(b + 0.02, y - 0.02, 0, 0.12, 0.17, 1.0, 0, RED); K.box(b + 0.02, y + 0.35, 0, 0.1, 0.05, 1.0, 0, RED);
+            for (const sd of [-1, 1]) { K.box(b + 0.02, y + 0.15, sd * 0.47, 0.08, 0.2, 0.06, 0, RED, null, true); K.rect(b + 0.085, y + 0.065, sd * 0.36, 0.16, 0.09, [0.95, 0.95, 0.88], { dir: 'x' }); }
+            K.cyl([b - 0.1, y + 0.22, 0], [b + 0.3, y + 0.27, 0], 0.065, CH, { n: 6, r2: 0.04 }); K.box(b + 0.02, y + 0.15, 0, 0.1, 0.08, 0.16, 0, D, null, true);
+          }
         };
         K.part('ladder', ladder(LAD.xa, 0.74, false), { noCrush: true });
         K.part('ladder', ladder(0.8, LAD.xb, true), { noCrush: true, sub: 'ladderF' });

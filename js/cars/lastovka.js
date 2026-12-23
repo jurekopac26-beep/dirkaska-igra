@@ -2,7 +2,7 @@
    trailer: one rigid body on three axles (the steered front one, the driven twin-tyred one, a tag axle behind it: the look's), the longest
    single body in the game (Core lets a body be up to 13 m long for it; the garage shows a vehicle longer than 6.4 m scaled down to 6.4 m,
    Render.garageK, so its room, its chamber and its robots stay as they are for every other car). The look: a tall box with rounded ends,
-   a light blue-grey band of glass down both sides and round the nose, a white sweep low on the sides, the luggage bays' seams, mirrors on arms from
+   a light blue-grey band of glass down both sides and round the nose, a two-leaf glass door behind the nose on the right, a white sweep low on the sides, the luggage bays' seams, mirrors on arms from
    the roof's front corners, an air-conditioning unit on the roof's front, and the passengers' luggage on a rack over the rest of the
    roof: suitcases, a trunk, duffel bags, a rolled mat (they go as one part in a hard hit: 'luggage'). No spare tyre
    (docs/avti-kolibri.md), no names, no lettering. L 12.00 W 2.55 H 3.52 (4.05 with the luggage), axles 3.40 ahead of and 3.20 and 4.55
@@ -67,7 +67,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       wheels: { style: 'truck', w: 0.32, wR: 0.32, gap: 0.08, rim: [0.8, 0.81, 0.83], dual: true },
       regions: 'none',
       build(K) {
-        const P = K.paint, WH = [0.93, 0.93, 0.92], G = [0.32, 0.4, 0.48], D = [0.16, 0.16, 0.17], SV = [0.75, 0.76, 0.78], RK = [0.62, 0.63, 0.66];
+        const P = K.paint, WH = [0.93, 0.93, 0.92], G = [0.32, 0.4, 0.48], DG = [0.42, 0.52, 0.6], D = [0.16, 0.16, 0.17], SV = [0.75, 0.76, 0.78], RK = [0.62, 0.63, 0.66];
         // the body: the paint, the light blue-grey glass band down the sides and round the nose (the user's of 26. 11. 2026, tovornjaki-26-11), white under the glass on the sides
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
           if (at.end) return P;
@@ -78,9 +78,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { caps: { front: { col: P, low: 'body', high: 'body' }, rear: { col: P, low: 'body', high: 'body' } }, arches: [{ x: K.fx }, { x: K.rx }, { x: TAG }] });
         L.decal.side([[-5.8, 1.5], [5.6, 1.5], [5.6, 1.56], [-5.8, 1.56]], SV, null, 0.008);    // a silver line under the glass
         L.decal.side([[-5.8, 0.72], [-1.0, 0.72], [1.6, 1.38], [-5.8, 1.38]], WH, null, 0.008); // the white sweep low on the sides
+        // the front door (right), on the side's own face from the body's lower edge up into the glass band: a dark frame, in it two glass
+        // leaves (their rubber edges and the seam between them the frame's), a kick plate and a sill at the foot of each
+        L.decal.side([[4.27, 0.41], [5.23, 0.41], [5.23, 1.6], [4.27, 1.6]], D, [1], 0.014); L.decal.band([[4.27, 0], [5.23, 0], [5.23, 0.72], [4.27, 0.72]], D, [1], 0.014);
+        for (const [a, b] of [[4.33, 4.725], [4.775, 5.17]]) {
+          L.decal.side([[a, 0.8], [b, 0.8], [b, 1.6], [a, 1.6]], DG, [1], 0.02); L.decal.band([[a, 0], [b, 0], [b, 0.68], [a, 0.68]], DG, [1], 0.02);
+          L.decal.side([[a, 0.53], [b, 0.53], [b, 0.75], [a, 0.75]], P, [1], 0.02); L.decal.side([[a, 0.43], [b, 0.43], [b, 0.48], [a, 0.48]], SV, [1], 0.02);
+        }
         K.part('body', () => {
           for (const sd of [-1, 1]) for (const x of [-2.4, -0.9, 0.6, 2.1]) K.rect(x, 0.95, sd * 1.282, 0.02, 0.8, D, { dir: sd < 0 ? '-z' : 'z' });   // the luggage bays' seams
-          K.rect(4.75, 1.5, 1.283, 0.9, 2.3, G, { dir: 'z' });   // the front door (right)
+          for (const sd of [-1, 1]) K.bar([4.75 + sd * 0.09, 1.1, 1.315], [4.75 + sd * 0.09, 1.75, 1.3], 0.014, SV, { n: 4 });   // the front door's two grab handles, either side of its seam
           K.rect(-6.005, 2.6, 0, 1.9, 0.6, G, { dir: '-x' }); K.rect(-6.005, 1.0, 0, 1.5, 0.5, D, { dir: '-x' });   // the rear window, the engine's grille
           K.rect(5.5, 3.25, 0, 1.6, 0.18, [0.02, 0.02, 0.02], { dir: 'x' });   // the route display (dark, no lettering)
           K.box(4.1, 3.45, 0, 2.0, 0.18, 1.7, 0, WH);   // the air conditioning on the roof's front
@@ -118,6 +125,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-6.012, 1.3, sd * 1.05, 0.14, 0.7, { host: sd < 0 ? 'tailL' : 'tailR' }); });
         // the tag axle's tyres (the body's own, 6 cm off the road: the body leans and sinks with them, down on them with its wheels off)
         for (const sd of [-1, 1]) K.tyre(TAG, K.M.rw + 0.06, sd * K.hw, { axis: 'z', face: sd, hi: true, style: 'truck', w: 0.32 });
+        // ---- inside (seen once a part is off): the driver's seat, the dashboard, the wheel; the rows of double seats either side of the
+        // aisle; the engine at the rear ----
+        const IN = { inner: true, part: 'body' };
+        K.seat(4.75, 1.5, -0.62, { w: 0.55, back: 0.8 });
+        K.box(5.45, 1.3, 0, 0.35, 0.4, 2.1, 0, D, null, false, IN);
+        K.cyl([5.24, 1.76, -0.62], [5.16, 1.88, -0.62], 0.23, [0.1, 0.1, 0.11], { n: 8, inner: true, part: 'body' });
+        for (let x = 3.0; x > -4.5; x -= 1.2) for (const sd of [-1, 1]) K.seat(x, 1.72, sd * 0.68, { w: 0.92, back: 0.75, col: [0.22, 0.34, 0.5] });
+        K.engine(-5.2, 0.6, 0, { l: 1.0, w: 0.9, h: 0.6, inner: true });
       },
     },
   });
