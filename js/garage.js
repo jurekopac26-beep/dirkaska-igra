@@ -38,6 +38,7 @@
     jelen: 12, modras: 11, kondor: 15, perun: 6, skorpijon: 7, jastreb: 4, gad: 9, blisk: 4, zlatica: 7, skobec: 13, mrmot: 15, lev: 1, gams: 4, zmaj: 6, hrosc: 4, tur: 15,
     medved: 10, gozdar: 13, pescenjak: 8, mravlja: 0, kozorog: 5, strelica: 1, tornado: 3, bizon: 9, orel: 11, tiger: 12, titan: 10, kamen: 2, cisterna: 3, zrcalni: 5,
     jezek: 7, vidra: 1, vran: 14, predsednik: 6, goljat: 14, superkombi: 5,
+    avtovoz: 9, vetrnica: 10, hrast: 11, lastovka: 15, gasilec: 0,
   };
   const color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
