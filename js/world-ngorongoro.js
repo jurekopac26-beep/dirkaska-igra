@@ -107,6 +107,9 @@
      the land cover: the walls' tawny grass, the forest on the rim, the floor's paler grass and its swamps, the fields outside; the soda lake
      milky blue-grey, a pink band round its edge (the flamingos) and its shore white with the soda. On the floor the herds: a wedge for each
      animal (about its size, so a dot or two at those distances), dark wildebeest, grey zebras, black buffalo, 900 m and more from the road ---- */
+  // the haze round the corridor's hole (full at the hole's edge, 470 m from the road, as the corridor's own edge in the fog), fading out to
+  // 1900 m from the road (an estimate by eye, not a measured value): over 250 m it read as a pale flat plane with a sharp edge against the floor
+  const ngRim = (d) => { const t = sstep(1900, 470, d); return t * t; };
   function ngFar(def) {
     const F = def.farDem; if (!F) return null;
     const nx = F.nx, nz = F.nz, n = nx * nz, b = atob(F.b64), base = API.VR.D.base, H = new Float32Array(n), wet = new Uint8Array(n), cls = new Uint8Array(n), dr = new Float32Array(n);
@@ -138,7 +141,7 @@
         else if (cl === 3 || cl === 4) c = [0.6 + q * 0.05, 0.53 + q * 0.04, 0.42];
         const rk = Math.min(1, sstep(0.45, 0.9, sl) * 0.8); c = [lerp(c[0], 0.42 + q * 0.06, rk), lerp(c[1], 0.38 + q * 0.04, rk), lerp(c[2], 0.32, rk)];
       }
-      P0.push(F.x0 + i * F.cell, h, F.z0 + j * F.cell); C.push(c[0], c[1], c[2]); RIM.push(sstep(720, 470, dr[k]));   // (the ring round the corridor's hole in the haze, as the corridor's edge)
+      P0.push(F.x0 + i * F.cell, h, F.z0 + j * F.cell); C.push(c[0], c[1], c[2]); RIM.push(ngRim(dr[k]));   // (the ring round the corridor's hole in the haze, as the corridor's edge; ngRim)
     }
     for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
       if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) continue; I.push(a, c, b2, b2, c, d); }
@@ -153,7 +156,7 @@
       const ox = uy * vz - uz * vy, oy = uz * vx - ux * vz, oz = ux * vy - uy * vx; if (ox * (ax - cx) + oy * (ay - cy) + oz * (az - cz) < 0) I.push(a, c, b2); else I.push(a, b2, c); };
     for (let hq = 0; hq < 18 && spots.length; hq++) {
       const k = spots[Math.floor(RH() * spots.length)], i = k % nx, j = (k - i) / nx, cx = F.x0 + i * F.cell + (RH() - 0.5) * F.cell, cz = F.z0 + j * F.cell + (RH() - 0.5) * F.cell;
-      const kind = RH(), col = kind < 0.55 ? [0.16, 0.15, 0.14] : kind < 0.85 ? [0.46, 0.45, 0.43] : [0.1, 0.09, 0.09], m = 16 + Math.floor(RH() * 40), rr = 40 + RH() * 110, an = RH() * PI, rim = sstep(720, 470, dr[k]);
+      const kind = RH(), col = kind < 0.55 ? [0.16, 0.15, 0.14] : kind < 0.85 ? [0.46, 0.45, 0.43] : [0.1, 0.09, 0.09], m = 16 + Math.floor(RH() * 40), rr = 40 + RH() * 110, an = RH() * PI, rim = ngRim(dr[k]);
       for (let a = 0; a < m; a++) {
         const u = (RH() - 0.5) * 2 * rr, v = (RH() - 0.5) * rr * 0.6, x = cx + Math.cos(an) * u - Math.sin(an) * v, z = cz + Math.sin(an) * u + Math.cos(an) * v, y = fh(x, z) - 0.2, hd = RH() * TAU, co = Math.cos(hd), si = Math.sin(hd), cc = vary(col, RH, 0.12), v0 = P0.length / 3;
         for (const [lx, ly, lz] of [[-1.1, 0, -0.38], [1.1, 0, -0.38], [1.1, 0, 0.38], [-1.1, 0, 0.38], [-0.85, 1.45, 0], [0.95, 1.45, 0]]) { P0.push(x + lx * co - lz * si, y + ly, z + lx * si + lz * co); C.push(cc[0], cc[1], cc[2]); RIM.push(rim); }
