@@ -164,7 +164,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl = (a, b, r, col, o) => cyl(a, b, r, col, Object.assign({}, o, { n: Math.min((o && o.n) || 6, 5) }));
           K.flare = (x, r0, r1, z0, z1, col, o) => flare(x, r0, r1, z0, z1, col, Object.assign({}, o, { n: 4 }));
           try { K.deli(id, () => {}); } finally { K.cyl = cyl; K.flare = flare; } };
-        K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'crte', 'nalepke', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        for (const id of ['crte', 'nalepke']) K.deli(id, () => {});   // (outside the body part: each on the panel under it, the bonnet's lift with it)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin (the driver's place left); the
         //      V8 in the bay. Nothing stands higher than the old plain seats' backs did (front 1.60, the bench 1.52) and nothing hangs
         //      from the roof: the roof's room to cave in is measured from what is under it (crash.test.mjs's roof field) ----
