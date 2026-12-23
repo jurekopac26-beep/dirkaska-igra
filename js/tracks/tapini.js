@@ -10,6 +10,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'tapini', name: 'Tapini, Papua Nova Gvineja', theme: 'tapini', open: true, timeTrial: true, vehicle: 'cisterna', laps: 1, halfWidth: 2,
     desc: 'Zemljena cesta v gorah Papue Nove Gvineje blizu Tapinija: 965 m spusta (−9,4 %, 91 m nižje) po strmem gozdnatem pobočju doline, brez ograje nad sotesko reke Loloipa na desni, grbine v sivo-rjavi zemlji. Samo cisterna, na čas: pripelji jo do cilja.',
     en: { name: 'Tapini, Papua New Guinea', desc: 'The earth road in the mountains of Papua New Guinea near Tapini: 965 m of descent (−9.4 %, 91 m down) along the steep forested side of a valley, no barrier above the Loloipa gorge on the right, bumps in the grey-brown earth. Only the tanker, against the clock: get it to the finish.' },
+    recId: 'tapini2',   // (0.98 km since 9. 12. 2026: its records and ghost apart from the old 0.49 km road's)
     say: 'Tapini',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     aiVmax: 11, wideLine: true,   // (the autopilot: no faster than 40 km/h, wide through the tight bends: core speedProfile, _buildRacingLine)
     runoff: 0.06, inner: 1.0, side: 1.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,   // (the limit a metre past the edge on both sides. No def.drops: the ground drawn past the right edge is within a metre of the road for 8 m and only then falls into the gorge, so a car over a drop here fell through it; tests/browser/world.test.mjs)
