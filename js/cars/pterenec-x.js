@@ -4,7 +4,8 @@
    the tailgate hinged at its side with the spare wheel on it, a bar with a hitch; along the sides running boards, mud flaps, flared arches.
    Inside (the inner block: seen only once a part is off, a pane broken) the crash beam on its rails and the radiator behind the nose
    (a head-on hit bares them), the longitudinal engine, the dashboard, the steering wheel, the levers, the door cards. Numbers in metres
-   from the row in promet.js (L 4.3, W 1.82, H 1.82). Visual only: phys, the parts' table and its damage untouched (the lamps' places moved). */
+   from the row in promet.js (L 4.3, W 1.82, H 1.82). Visual only: phys and the damage
+   untouched; in the parts' table only the places and the lost tailgate's thickness (h). */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
@@ -39,6 +40,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   def.parts.over.hood.y = r3(hd - 0.05);
   def.parts.over.bumperF.y = 0.52; def.parts.over.bumperR.y = 0.5;
   def.parts.over.trunk.y = 1.08;   // (the tailgate with its spare: the lost piece lies where its range is)
+  def.parts.over.trunk.h = 0.14;   // (the piece is 0.39 m thick with the spare on it, not a bare lid's 0.07: kit.test.js, at most 3 x h)
+  // the roof's footprint, to the screen's top edge and a little down it: the default one (x1 0.97) let the crushed roof's fade (0.6 x its
+  // drop, 18 cm) reach the cowl and the wipers; z: the doors' shoulders inside its 10 cm
+  Bd.crush = { x0: -2.1, x1: 0.89, z: 0.82 };
+  def.expect = { t100: [5.5, 6.46], vmax: [151, 161], latG: [1.9, 2.0], d100: [22.9, 25.3] };   // (measured: 5.98 s, 156 km/h, 1.95 g, 24.1 m)
+  def.partNames = { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper' };
   // Normalni: a car's 1400 / 800 (the silhouette: the rack's rails, the spare, the bars); Visoki (the player's / the showroom's): the details
   look.hi = true; look.budgetHi = { outer: 2400, inner: 1200 };
   look.build = function (K) {
