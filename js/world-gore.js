@@ -361,7 +361,7 @@
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
-    const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92];
+    const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92], edgeC = RD.edgeC === 'white' ? wht : lineC;   // (edgeC: the edge lines white beside a yellow middle line, Cusco)
     const grv = new Uint8Array(N); if (T.sf) for (let i = 0; i < N; i++) grv[i] = T.sf[i] === 5 ? 1 : 0;
     const gravC = SN ? [0.84, 0.85, 0.88] : RD.gravel, snowRd = [0.83, 0.84, 0.88];
     const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel, mouthFine: RD.mouthFine });
@@ -432,7 +432,7 @@
           if (!gv2 && RD.line !== 'none') {
             const ln = RD.edge ? [...SB.edges(i, j, [[-(wi - 0.3), -(wi - 0.45)], [wi - 0.45, wi - 0.3]])].filter(q => !SR || !((SR.rez[q[0] > 0 ? 1 : 0][i] | SR.rez[q[0] > 0 ? 1 : 0][j]) & 2)) : [];
             if (bendAt[i] || bendAt[j]) ln.push([-0.26, -0.14], [0.14, 0.26]); else if (i % 6 < 2) ln.push([-0.06, 0.06]);   // (the double unbroken line; the broken one: 4 m dashes, 8 m gaps)
-            for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1 * wj / wi, 0.036), Pt(j, o0 * wj / wi, 0.036), [lineC, lineC, lineC, lineC]);
+            for (const [o0, o1] of ln) { const lc = Math.abs(o0) > 1 ? edgeC : lineC; gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1 * wj / wi, 0.036), Pt(j, o0 * wj / wi, 0.036), [lc, lc, lc, lc]); }
           }
           if (!gv2 && SN) for (const side of [-1, 1]) {   // the snow and slush the ploughs leave on the asphalt along its edges (a ragged strip, wider here and there, none in the mouths)
             const si = side > 0 ? 1 : 0; if (SB.mouthV[si][i] || SB.mouthV[si][j] || (srMk && (srMk[si][i] || srMk[si][j]))) continue;

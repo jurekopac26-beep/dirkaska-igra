@@ -55,5 +55,11 @@ const G = goreTrack('cusco', [2900, 3050]);
   G.check('the shoulder is tinted grey (bluer than red, against the brown texture)', /road: \{[^}]*shoulder: \[0\.86, 1\.02, 1\.26\]/.test(rd('world-cusco.js')));
   const ro = /const ROWOUT = \[(\d+), (\d+), 1, ([\d.]+)\]/.exec(rd('world-cusco-realizem.js'));
   G.check('the tree row w1039912209: 2367-2529 m, right, 1-3 m past the barrier line', !!ro && +ro[1] === 2367 && +ro[2] === 2529 && +ro[3] >= 1 && +ro[3] <= 3, ro ? ro.slice(1).join(', ') : 'none');
+  // the answers of 23. 12. 2026: the edge lines white beside the yellow middle line (a switch only Cusco sets), and inside the hairpin at
+  // 2394 m, where under 1 m is left past both arms' barrier lines, one tree of the row instead of none
+  G.check('the edge lines are white, the middle line yellow (edgeC: js/world-cusco.js only)', /road: \{ line: 'yellow', edgeC: 'white'/.test(rd('world-cusco.js')) && users(/edgeC: '/) === 'world-cusco.js', users(/edgeC: '/));
+  { const i0 = T.idx(T.startS + 2367), nb = [1e9, 0]; for (let m = 2367; m <= 2423; m += 8) { const i = T.idx(T.startS + m); for (let j = 0; j < T.px.length; j++) if (Math.abs(j - i) > 12) { const d = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]); if (d < nb[0]) { nb[0] = d; nb[1] = T.br[i] + T.bl[j]; } } }
+    G.check('the hairpin at 2394 m: the arms\' barrier lines all but meet on the inside (why 7 of the row\'s 21 trees are left out)', i0 >= 0 && nb[0] < nb[1] + 2 && /const ROWIN = 0\.7;/.test(rd('world-cusco-realizem.js')), nb.map(v => v.toFixed(1)).join(' m apart, barriers '));
+  }
 }
 G.done();
