@@ -4643,7 +4643,7 @@ const Garage3D = (function () {
   const THB = { at: -1, n: 0 };   // (the frame a car's picture was last drawn in; the frames drawn)
   // (the parts the car shows: js/deli.js, those its vehicle has a place for)
   const stripeK = (spec) => spec.stripe == null || spec.stripe === true ? true : spec.stripe;   // (the stripes: auto, off, or their own colour, hex)
-  const deliKey = (spec) => typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + (Render.oldHood && Render.oldHood(spec.M, spec.deli) ? 'oh' + Render.oldHood(spec.M, spec.deli) : '') : '';   // (oh: BURJA R7's bonnet, an older body's: render.js, oldHood)
+  const deliKey = (spec) => (typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + (Render.oldHood && Render.oldHood(spec.M, spec.deli) ? 'oh' + Render.oldHood(spec.M, spec.deli) : '') : '') + haubaOldKey(spec);   // (oh: BURJA R7's bonnet, an older body's: render.js, oldHood)
   const carKey = (spec) => { const u = spec.upg || {}, cd = spec.cond || {}; return (spec.wreck ? 'w' + JSON.stringify(spec.wreck).length + (spec.wreck.d || []).length + '|' : '') + spec.M.id + '|' + spec.color + '|' + stripeK(spec) + '|' + (u.motor | 0) + (u.gume | 0) + (u.zavore | 0) + (u.aero | 0) + '|' + deliKey(spec) + '|' + ['clean', 'body', 'engine'].map(k => Math.round((cd[k] == null ? 1 : cd[k]) * 10)).join(','); };
   function frontCars(specs) { const F = FRONT;
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
@@ -4858,7 +4858,7 @@ const Garage3D = (function () {
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
           return rr < w.r * 0.27 ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
-        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
+        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
   // (the parts with no panel of their own, each at its place on the car's near side (the car's frame, kept with the car): a tap within
@@ -4901,7 +4901,7 @@ const Garage3D = (function () {
   // (N8: the bonnet's tap a little wider: a tap on the paint within 14 px of it is the bonnet's, not the paint's)
   function hoodNear(cv, x, y) { for (const [dx, dy] of [[14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, 10], [10, -10], [-10, -10]]) { _rv2.set((x + dx) / W * 2 - 1, 1 - (y + dy) / H * 2); _rc.setFromCamera(_rv2, camera);
       const h = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible), b = h && bayHit(h.object); if (!h || b) continue;
-      const pt = h.object === cv.v.body && h.faceIndex != null ? partAt(cv, h.faceIndex * 3) || partGuess(cv, h.point) : null; if (pt && pt[0] === 'car:hood') return { key: 'car:hood', kind: 'car', part: pt[1] }; }
+      const pt = h.object === cv.v.body && h.faceIndex != null ? partAt(cv, h.faceIndex * 3) || partGuess(cv, h.point) : lidOldAt(cv, h.object); if (pt && pt[0] === 'car:hood') return { key: 'car:hood', kind: 'car', part: pt[1] }; }
     return null; }
   /* ---------------- the floor: epoxy with a mirror image (a planar reflection drawn every frame at half size), blurred and faded ---------------- */
   // REF.depth: the mirror image's depth kept (WebGL2, or WEBGL_depth_texture): a pass (REF.gm) then writes the image again into REF.gt
@@ -5688,7 +5688,86 @@ const Garage3D = (function () {
     return t;
   }
   function dropParts(grp) { if (!grp) return; for (const o of grp.userData.extra || []) disposeTree(o); disposeTree(grp); }   // (the rings on the wheels of their own too)
-  function buildParts(cv) { for (const k of ['motor', 'gume', 'zavore', 'aero']) { if (cv.parts[k]) dropParts(cv.parts[k]); cv.parts[k] = partsFor(cv, k, (cv.spec.upg || {})[k] || 0); } }
+  function buildParts(cv) { for (const k of ['motor', 'gume', 'zavore', 'aero']) { if (cv.parts[k]) dropParts(cv.parts[k]); cv.parts[k] = partsFor(cv, k, (cv.spec.upg || {})[k] || 0); } haubaOld(cv); }
+  // ---- the bonnet's options (docs/deli.md's hauba 1 .. 16) on the old bodies, which have no kit and no mounts (js/deli.js draws nothing on
+  // them): drawn here, on the garage's car only, as the levels' parts above are; a body's own builder each (HAUBA_OLD), its group in
+  // cv.parts.hauba. The stock car (no option) as before: nothing added. The car's key gets the option (deliKey): the car and its
+  // picture are built anew when it changes
+  const HAUBA_OLD = {};
+  const haubaOldN = (spec) => { const n = spec && spec.deli && HAUBA_OLD[spec.M.body] ? Math.round(+spec.deli.hauba) : 0; return n >= 1 && n <= 16 ? n : 0; };
+  const haubaOldKey = (spec) => { const n = haubaOldN(spec); return n ? '.hauba' + n : ''; };
+  function haubaOld(cv) {
+    if (cv.parts.hauba) { dropParts(cv.parts.hauba); delete cv.parts.hauba; }
+    const n = haubaOldN(cv.spec); if (!n) return;
+    const g = HAUBA_OLD[cv.M.body](cv, n); g.userData.kind = 'hauba'; g.userData.lv = n; g.userData.items = []; cv.v.bodyG.add(g); cv.parts.hauba = g;
+  }
+  // ---- VIHAR V8 (body muscle): a 1970 fastback's bonnet is a panel of its own, hinged at the cowl: its options as in js/deli/spredaj.js
+  // (hauba), over the stock top (x 0.67 .. 2.35 from the cowl to the nose, the stripes' length, the stock scoop x 0.97 .. 1.59, its stripes): a bare
+  // panel covers the stripes and wraps the scoop in its own material; a bulge closes the scoop's mouth; a scoop stands over the stock
+  // one, taller; the louvres either side of it; the pins at the front corners
+  HAUBA_OLD.muscle = function (cv, n) {
+    const grp = new THREE.Group(), P = cv.probe, X0 = 0.67, X1 = 2.35, W = 0.74, SC = { x0: 0.97, x1: 1.59, w: 0.22 };
+    const memo = new Map(), T = (x, z) => { const az = Math.max(Math.abs(z), 0.29), k = Math.round(x * 1000) * 4000 + Math.round(az * 1000); let y = memo.get(k);   // (the top without its scoop and stripes: outside them, flat across the middle)
+      if (y === undefined) { y = P.top(x, az); if (y == null) y = cv.kit.hoodY; memo.set(k, y); } return y; };
+    const own = (m) => { m.userData.own = true; return m; }, env = PM.red.envMap;
+    const paint = () => own(new THREE.MeshPhongMaterial({ color: cv.spec.color, specular: 0xffffff, shininess: 110, envMap: env, combine: THREE.MixOperation, reflectivity: 0.12 }));
+    const alu = () => own(new THREE.MeshPhongMaterial({ color: 0xb4b8bf, specular: 0xdddddd, shininess: 60, envMap: env, combine: THREE.MixOperation, reflectivity: 0.3 }));
+    const dry = () => { const m = own(PM.carbon.clone()); m.color.setHex(0x7d838c); m.shininess = 140; m.reflectivity = 0.3; return m; };
+    const grey = () => own(new THREE.MeshPhongMaterial({ color: 0x8d9198, specular: 0x999999, shininess: 60 }));
+    const add = (o) => { o.castShadow = false; grp.add(o); return o; };
+    // a skin over the top, [xa, xb] x [za, zb], lift off the paint (over the stripes' decal: 12 mm)
+    const skin = (xa, xb, za, zb, mat, lift) => { const xs = [xa, 0.95, 1.2, 1.5, 1.6, 1.8, 2.0, 2.1, 2.2, 2.28, xb].filter((x, i, A) => (i === 0 || i === A.length - 1) || (x > xa + 0.02 && x < xb - 0.02)), zs = [za, -0.29, 0, 0.29, zb].filter((z, i, A) => (i === 0 || i === A.length - 1) || (z > za + 0.02 && z < zb - 0.02));
+      const pos = [], uv = [], idx = [], nz = zs.length;
+      for (const x of xs) for (const z of zs) { pos.push(x, T(x, z) + lift, z); uv.push(x * 0.6, z * 0.6); }
+      for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < nz; j++) { const a = i * nz + j, b = a + nz; idx.push(a, a + 1, b + 1, a, b + 1, b); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      return add(new THREE.Mesh(g, mat)); };
+    // the stock scoop in the panel's material: a shell over its box, its mouth black as before
+    const shell = (mat) => { const len = SC.x1 - SC.x0 + 0.012, yt = (P.top(1.28, 0) || T(1.28, 0) + 0.07) + 0.004, h = 0.1, g = bx(len, h, SC.w * 2 + 0.014); { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.4, u.getY(i) * 0.3); }
+      add(new THREE.Mesh(g, mat)).position.set((SC.x0 + SC.x1) / 2 - 0.002, yt - h / 2, 0);
+      add(new THREE.Mesh(bx(0.006, 0.058, 0.38), PM.hole)).position.set(SC.x1 + 0.008, yt - 0.043, 0); };
+    const panel = (mat) => { skin(X0, X1, -W, W, mat, 0.015); shell(mat); };
+    // a scoop (its mouth forward) or a closed bulge over the stock scoop: xf its front, len back from there, h tall, w its half width
+    const scoop = (xf, len, h, w, mat, mouth) => { const sl = Math.atan2(T(xf, 0) - T(xf - len, 0), len), s = new THREE.Shape();
+      if (mouth) { s.moveTo(-len, 0); s.lineTo(0, 0); s.lineTo(0.012, h); s.lineTo(-len + 0.16, h); s.lineTo(-len, 0); }
+      else { s.moveTo(-len, 0); s.lineTo(0, 0); s.quadraticCurveTo(-0.06, h * 0.95, -0.2, h); s.lineTo(-len + 0.16, h); s.lineTo(-len, 0); }
+      const g = new THREE.ExtrudeGeometry(s, { depth: w * 2, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }); g.translate(0, 0, -w);
+      { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.6, u.getY(i) * 0.6); }
+      const o = new THREE.Group(); o.position.set(xf, T(xf, 0) - 0.012, 0); o.rotation.z = sl; grp.add(o);
+      const m = new THREE.Mesh(g, mat); m.castShadow = true; o.add(m);
+      if (mouth) mesh(bx(0.008, h * 0.62, w * 2 - 0.07), PM.hole, 0.022, h * 0.5, 0, o).castShadow = false; };
+    // louvres either side of the scoop: a dark panel, k slats leaning back over their gaps
+    const vents = (xc, len, zc, wid, k, mat) => { for (const sd of [-1, 1]) { const z = sd * zc, o = new THREE.Group(); o.position.set(xc, T(xc, z) + 0.016, z);
+      o.rotation.z = Math.atan2(T(xc + 0.1, z) - T(xc - 0.1, z), 0.2); o.rotation.x = Math.atan2(T(xc, z - 0.05) - T(xc, z + 0.05), 0.1); grp.add(o);
+      o.add(new THREE.Mesh(bx(len, 0.01, wid), PM.black));
+      for (let i = 0; i < k; i++) { const sl = new THREE.Mesh(bx(len / k * 0.62, 0.006, wid - 0.016), mat); sl.position.set(-len / 2 + len * (i + 0.5) / k, 0.011, 0); sl.rotation.z = 0.42; o.add(sl); }
+      for (const e of [-1, 1]) mesh(bx(len + 0.012, 0.014, 0.012), mat, 0, 0.004, e * wid / 2, o).castShadow = false; } };
+    // the quick-release pins at the front corners: a chrome disc lying on the bonnet, its red clip
+    const pins = () => { for (const sd of [-1, 1]) { const x = 2.04, z = sd * (W - 0.12), y = T(x, z) + 0.018;
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 10), PM.chrome); d.position.set(x, y, z); add(d);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.008, 8), PM.black)).position.set(x, y + 0.002, z);
+      const c = add(new THREE.Mesh(bx(0.06, 0.005, 0.006), PM.red)); c.position.set(x - 0.028, y + 0.005, z + sd * 0.014); c.rotation.y = sd * 0.5; } };
+    const SX = SC.x1 + 0.05, PT = paint;
+    switch (n) {
+      case 1: scoop(SX + 0.1, 0.86, 0.082, 0.24, PT(), false); break;                                              // jeklena, nadomestna: the scoop closed, a low bulge
+      case 2: vents(1.28, 0.22, 0.47, 0.18, 5, PT()); break;                                                       // jeklena z režami
+      case 3: panel(alu()); break;                                                                                 // aluminijasta (bare)
+      case 4: { const m = alu(); panel(m); vents(1.28, 0.22, 0.47, 0.18, 5, m); break; }                           // aluminijasta z režami
+      case 5: scoop(SX + 0.24, 1.02, 0.098, 0.27, PT(), false); break;                                             // iz steklenih vlaken: a power bulge
+      case 6: { const m = PT(); scoop(SX + 0.24, 1.02, 0.098, 0.27, m, false); vents(1.3, 0.24, 0.5, 0.12, 6, m); break; }   // z režami
+      case 7: scoop(SX, 0.84, 0.12, 0.25, PT(), true); break;                                                      // z zajemalko (a tall one)
+      case 8: { const m = PT(); scoop(SX, 0.84, 0.12, 0.25, m, true); vents(1.3, 0.24, 0.5, 0.12, 6, m); break; }  // z režami in zajemalko
+      case 9: panel(PM.carbon); break;                                                                             // karbonska
+      case 10: panel(PM.carbon); vents(1.28, 0.22, 0.47, 0.18, 5, PM.carbon); break;                               // karbonska z režami
+      case 11: skin(X0, X1, -W, W, PM.carbon, 0.015); scoop(SX, 0.82, 0.105, 0.24, PM.carbon, true); break;        // karbonska z zajemalko
+      case 12: panel(dry()); break;                                                                                // karbonska, suha
+      case 13: skin(X0 + 0.02, X1, -0.29, 0.29, PM.black, 0.015); shell(PM.black); pins(); break;           // dirkalna: the black anti-glare panel, pins
+      case 14: vents(1.26, 0.3, 0.48, 0.22, 7, grey()); pins(); break;                                             // dirkalna z režami: the big extractors
+      case 15: scoop(SX, 0.84, 0.13, 0.27, PM.black, true); pins(); break;                                         // dirkalna z zajemalko
+      case 16: skin(X0, X1, -W, W, PM.carbon, 0.015); vents(1.3, 0.26, 0.5, 0.16, 6, PM.carbon); scoop(SX, 0.8, 0.11, 0.235, PM.carbon, true); pins(); break;   // motošport
+    }
+    return grp;
+  };
   // a part group coming on (k 0 -> 1) or going off (1 -> 0): each item from its own way (dropped from above, slid in from a side ...)
   function partsK(grp, k, zone) {
     for (const it of grp.userData.items) {
@@ -7437,8 +7516,45 @@ const Garage3D = (function () {
     return L;
   }
   const _fZ = new V3(0, 0, 1);
+  // ---- THE ENGINE SEEN on an old body (no kit, no bonnet's range): its own lid each (LID_OLD: the object bonnet() gives, old: true, no
+  // bay's parts and tags), opened by a tap as a kit's bonnet (lidOldAt: the tap's part), the camera over it (bayCam)
+  const LID_OLD = {};
+  const lidOld = (cv) => { const f = cv && cv.M && LID_OLD[cv.M.body]; return f ? f(cv) : null; };
+  function lidOldAt(cv, o) { if (!cv || !cv.M || !LID_OLD[cv.M.body]) return null; const f = LID_OLD[cv.M.body]; for (let q = o; q && q !== cv.v.grp; q = q.parent) if ((q.userData && q.userData.lidOld) || (f.is && f.is(cv, q))) return ['car:hood', 'hood']; return null; }
+  // ---- TAIFUN LM (body lm): a prototype has no bonnet at the front (its nose is one piece with the crash box, nothing under it to
+  // see): its engine is behind the cabin under the engine cover with the fin, a panel the crew lifts off whole and lays down beside the
+  // car. The cover (the body's own mesh, v.fp.parts.trunk) up over the wing's plates and down flat by the car's side away from the lift's column; under it the
+  // engine (a V8, its two banks and covers, the airbox between them, a turbo and its pipe each side, the gearbox behind with the
+  // wing's two pylons on it, as the wing stands). Only looked at: the shop's parts stay where they were
+  LID_OLD.lm = function (cv) {
+    const v = cv.v, lid = v.fp && v.fp.parts && v.fp.parts.trunk; if (!lid || !lid.parent || !lid.visible) return null;
+    const p0 = lid.position.clone(), r0 = lid.rotation.clone();
+    const bb = new THREE.Box3(); lid.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); } });
+    const own = (m) => { m.userData.own = true; return m; }, eng = new THREE.Group(); eng.userData.lidOld = true; eng.visible = false;
+    const iron = own(new THREE.MeshPhongMaterial({ color: 0x6a6d72, specular: 0x555555, shininess: 30 })), heat = own(new THREE.MeshPhongMaterial({ color: 0x9c7f58, specular: 0x886644, shininess: 50 }));
+    const B = (w, h, d, m, x, y, z) => { const o = mesh(bx(w, h, d), m, x, y, z, eng); o.castShadow = false; o.userData.lidOld = true; return o; };
+    B(1.5, 0.03, 0.8, PM.black, -1.72, 0.2, 0);                                                   // the bay's floor
+    B(0.74, 0.24, 0.34, iron, -1.42, 0.33, 0);                                                    // the block
+    for (const sd of [-1, 1]) { const h = B(0.7, 0.13, 0.17, iron, -1.42, 0.49, sd * 0.15); h.rotation.x = -sd * 0.6; const c = B(0.66, 0.035, 0.15, PM.red, -1.42, 0.56, sd * 0.19); c.rotation.x = -sd * 0.6;   // a bank, its cover
+      for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 6), PM.chrome); t.position.set(-1.16 - i * 0.17, 0.4, sd * 0.3); t.rotation.set(sd * 0.5, 0, 0.35); t.castShadow = false; eng.add(t); }   // its four pipes down
+      const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.11, 10), heat); tb.rotation.x = Math.PI / 2; tb.position.set(-1.9, 0.36, sd * 0.33); tb.castShadow = false; eng.add(tb);   // its turbo
+      const pp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), heat); pp.rotation.z = Math.PI / 2 - 0.12; pp.position.set(-2.16, 0.38, sd * 0.33); pp.castShadow = false; eng.add(pp); }   // its pipe back
+    B(0.5, 0.09, 0.2, PM.carbonFlat, -1.4, 0.64, 0); B(0.2, 0.07, 0.16, PM.carbonFlat, -1.08, 0.62, 0);   // the airbox, its trunk from the roof's intake
+    B(0.52, 0.26, 0.26, iron, -2.08, 0.37, 0); B(0.16, 0.2, 0.2, iron, -2.38, 0.36, 0);            // the gearbox, its end
+    for (const sd of [-1, 1]) B(0.05, 0.12, 0.05, PM.black, -2.17, 0.55, sd * 0.24);               // the wing's pylons' feet on it
+    v.bodyG.add(eng);
+    // (lifted off: up over the wing's end plate, across to the far side, down flat on the floor beside the car)
+    const side = Math.max(cv.kit.hw, 1) + 0.55, yr = 0.012 - bb.min.y, top = 1.25 - bb.min.y;
+    const L = { old: true, th: 0, sd: 1, hx: -2.3, fx: -1.0, z: 0.6, yb: 0.34, ye: 0.9, rm: 1.4, G: v.body.geometry, Mb: new THREE.Matrix4(),
+      loc: (x, y, z) => new V3(x, y, z), bay: (W) => new V3(-1.6, 0.4, 0).applyMatrix4(W), edge: (zq) => new V3(-1.0, 0.88, zq), lid: (P) => new V3(P[0], P[1], P[2]),
+      set(th) { L.th = th; const e = clamp(th / (55 * Math.PI / 180), 0, 1), up = clamp(e / 0.4, 0, 1), out = clamp((e - 0.3) / 0.5, 0, 1), dn = clamp((e - 0.7) / 0.3, 0, 1), sm = (k) => k * k * (3 - 2 * k);
+        lid.position.set(p0.x + 0.25 * sm(out), lerp(lerp(p0.y, top, sm(up)), yr, sm(dn)), p0.z + side * sm(out)); lid.rotation.set(r0.x, r0.y - 0.18 * sm(out), r0.z); eng.visible = e > 0.12; },
+      close() { L.set(0); disposeTree(eng); lid.position.copy(p0); lid.rotation.copy(r0); } };
+    return L;
+  };
+  LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv) || fLid(cv);
+    if (name === 'hood') return bonnet(cv) || fLid(cv) || lidOld(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7483,7 +7599,7 @@ const Garage3D = (function () {
     if (Q) { Q.to = 1; return true; }
     { const G = cur && cur.v && cur.v.body && cur.v.body.geometry, U = G && G.userData; if (U && U.__hg) delete U.__hg[name]; }   // (the hinge's rest taken anew: a lowered glass turns with its door inside it, the user 19. 12.)
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
-    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood') bayBuild(cur, L); return true;
+    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood' && !L.old) bayBuild(cur, L); return true;
   }
   function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
   function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
