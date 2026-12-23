@@ -73,6 +73,12 @@ Vsaka vrstica zajame 100 m pred točko in 100 m za njo, do 60 m od sredine ceste
 
 **Ocenjeno, ne iz vira:** širina dovoza (3 m) in servisne poti (4,4 m), razmik trt (3 m) in sadnega drevja (6 m), višina dreves (7–11 m), drogov (10 m) in zidov (1 m).
 
+**Gledalci:** 132 namesto 189, ker nihče več ne stoji na pesku, dovozih in ob drogovih.
+
+**Meja za telefone** (23. 12. 2026): 177 klicev risanja in 495 tisoč oglišč na sliko; prej (`tests/golden/perf.json`) 178 in 494 tisoč.
+
+**Pred združitvijo:** `tests/browser/world.test.mjs` za to progo javi, da se svet razlikuje od reference. To je pričakovano, ker je okolica nova; referenco `tests/golden/proge/bathurst.json` posodobi `golden.yml`.
+
 ## Odprte odločitve
 
 1. **Pesek znotraj ograj.** OSM ima pri 1. zavoju (260–312 m, desno), v šikani (5458–5654 m, levo) in v zadnjem zavoju (5948–6012 m, desno) pesek, igra pa vozno asfaltno cono. Pri ~2850–3030 m desno sega pesek tudi do roba ceste igre. Sprememba bi spremenila oprijem, torej vožnjo.
