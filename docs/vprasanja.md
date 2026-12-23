@@ -367,6 +367,10 @@ Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/wo
 3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
 
 **Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
+### `ngorongoro-pobocje`
+
+Ngorongoro, pobočje desno med 1.100 in 1.700 m: v igri položnejše kot v Copernicus DEM GLO-30 (30 m od osi 3–11 m nad cesto proti 16–21 m). **Odločeno 23. 12. 2026 (#2098): B, strmejše proti modelu; cesta ostane, vožnja enaka.** Izvedeno na veji `dodelava/ngorongoro-odgovori-2312` (`ngPobocje`); meritve in slike: `docs/proge/ngorongoro.md`.
+
 ### `kagerod-dan-dirke`
 
 Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
