@@ -334,8 +334,8 @@
           table(0, 0, hd);
           exclPush(x, z, 7); CR.avoid(x, z, 4);
         }
-        table(-6.5, 2.5, hd + 0.3); table(5.5, 3.2, hd - 0.2);
-        exclPush(...at(-6.5, 2.5), 3); exclPush(...at(5.5, 3.2), 3);
+        table(6.5, 1.5, hd + 0.3); table(1, -6.5, hd - 0.2);   // (off the lane to the site, ~5 m south of the shelter)
+        exclPush(...at(6.5, 1.5), 3); exclPush(...at(1, -6.5), 3);
         if (LD.board) { const [bx, bz] = LD.board, y = nrGround(bx, bz), gb = scen.get(bx, bz), bhd = Math.atan2(bz - pz, bx - px) + Math.PI / 2;
           for (const e of [-0.7, 0.7]) box(gb, bx + Math.cos(bhd) * e, y - 0.1, bz + Math.sin(bhd) * e, 0.1, 2.0, 0.1, bhd, woodD);
           box(gb, bx, y + 1.0, bz, 1.6, 0.9, 0.08, bhd, [0.56, 0.42, 0.28], wood); gable(gb, bx, y + 1.95, bz, 1.9, 0.5, 0.25, bhd, roof, roof); exclPush(bx, bz, 3); }

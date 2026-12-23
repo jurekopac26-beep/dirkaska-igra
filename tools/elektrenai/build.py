@@ -208,7 +208,9 @@ def build_world():
         s, d = nearest(w[3]); water.append([w[1], 1 if w[2] else 0, s, d, pl(w[3])])
     KIND_S = {'track': 0, 'path': 0, 'service': 1, 'unclassified': 1, 'tertiary': 2, 'secondary': 2, 'primary': 2}
     side = [[s[0], s[1], s[2], KIND_S.get(s[3], 0), pl(s[7])] for s in J['side'] if s[3] not in ('footway', 'path', 'cycleway')]
-    pic = next(p for p in J['places'] if p[0] == 'Bebrynė')
+    # J['places'] holds the nearest point ON the road and OSM's distance d from it (+ right): the site itself stands d off the road there
+    pic = next(p for p in J['places'] if p[0] == 'Bebrynė'); i = max(1, min(NP - 2, int(np.hypot(LINE[:, 0] - pic[1], LINE[:, 1] - pic[2]).argmin())))
+    t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); px, pz = float(LINE[i, 0] - t[1] * pic[4]), float(LINE[i, 1] + t[0] * pic[4])   # (x east, z south: right = (-tz, tx))
     # the information board: OSM node 11818117912 (tourism=information, board_type=nature), 12 m north-west of the picnic site's node
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
@@ -217,8 +219,8 @@ def build_world():
         'lakes': [pl(l[3]) for l in J['lakes']],
         'side': side,
         'places': J['places'],
-        'picnic': [pic[1], pic[2], pic[3], pic[4]],
-        'board': [round(pic[1] - 10.6, 1), round(pic[2] - 7.0, 1)],
+        'picnic': [round(px, 1), round(pz, 1), pic[3], pic[4]],
+        'board': [round(px - 10.6, 1), round(pz - 7.0, 1)],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'elektrenai.js'); open(path, 'w').write(src)
