@@ -28,7 +28,8 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - vrv žičnice nad gozdom;
   - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov;
   - stranske ceste iz OpenStreetMap (pet uvozov na desni pri 525, 1492, 2612, 2846 in 3062 m, `stranske` v `js/tracks/trebevic.js`): samo videz, fizika vožnje je enaka; trije cestni stebrički, ki bi stali sredi uvozov, so izpuščeni;
-  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, vse brez napisov.
+  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, melišče na desni pri 2,54–2,62 km, vse brez napisov;
+  - serpentine: bankina do vrha zidu v barvi trave in brez temnih trikotnikov; kjer se črta ograje v ovinku zavije vase, ograje, zidu in jarka tam ne rišemo (`vergeSoft`, samo videz; ovira za avte je ista).
 - **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac, Pitine stijene.
 - **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
 - **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
@@ -39,3 +40,44 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranske ceste in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je ~6 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py trebevic --zapisi`, nastavitve v `tools/proga/proge.json`, pot izbrana s `tools/trebevic/config.json`). Vire glej v `README.md` pod »Zasluge«.
+
+## Popis po 200 m
+
+23. 12. 2026, slike za avtom vsakih 200 m od 0 do 4200 m in v vseh lasnicah, pred popravki in po njih. Ocene: cesta 4, obcestje 4, stavbe 4, rastje 4, teren 4; nižja mesta so med »Ostane«.
+
+- **Popravljeno**: temne pahljače in svetle krpe v bankini (600, 1200, 1400, 1800 m); zanke in osameli kosi ograje v lasnicah; nazobčan spodnji rob zidu in lebdeča ograja (1200, 1400 levo); melišče (2543–2620 desno); kažipota (1054 desno, 1338 levo) in klopi (1060 levo, 1240 in 1300 desno) po OpenStreetMap.
+- **Ostane (ocena 3)**: konice v lasnicah (glej »Druga faza«); stavba levo pri 231 m (izpuščene hiše so naloga #2119); oster priključek desno pri 2612 m, ki sledi črti v OpenStreetMap.
+- **Vprašanja (ni dokazano)**: 8–10 m širok raven travnat pas do ograje v serpentinah 600–1800 m; rdečkastorjav rob ob asfaltu; zelo podobne temne smreke; razgledne točke pri 3042, 3653 in 3757 m levo (v OpenStreetMap je samo točka, brez ureditve, zato tam ni ničesar narisanega).
+
+## Druga faza
+
+23. 12. 2026, slike za avtom vsakih 100 m od 0 do 4200 m, pred popravki in po njih, primerjane z OpenStreetMap (ceste, stavbe, steza, zidovi, ograje do 60 m od osi) in z višinami Copernicus GLO-30. Črta trka, meje vožnje, os in širina ceste so nespremenjene. Tla, na katera padejo podrti rekviziti, sledijo popravljeni bankini.
+
+- **Ograje in zidovi v lasnicah** (550–700, 1200, 1375, 1780, 2150 m): ograji in zidova obeh krakov se končata v skupnem vogalu; zid ne štrli več čez ograjo. Osameli kosi zidu in trni brežine so bili tu še ostali, odpravljeni so šele v »Popravki po pregledu«. Levo pri 1400–1452 m je ograja spet vidna.
+- **Bob steza** (desno pri 1500 in 2500 m): ravna dela sta zvezen žleb po isti črti iz OpenStreetMap, prej nazobčani kvadri; konec ne sega več čez črto ograje v bankino.
+- **Melišče** (2543–2620 m desno): rob se zlije s travo.
+
+![Ograje in zidovi, prej in potem](../slike/trebevic-faza-2/ograje-zidovi.webp)
+![Vogali lasnic, prej in potem](../slike/trebevic-faza-2/vogali.webp)
+![Žleb in melišče, prej in potem](../slike/trebevic-faza-2/zleb-melisce.webp)
+
+- **Dež, noč, pokončni telefon**: pregledano pri 600, 1440 in 2600 m, brez novih napak (pred popravkom žleba).
+- **Poraba**: telefon, ležeče, največ 202 klica risanja in 424 tisoč oglišč na sliko.
+- **Ostane**: prelomljen konec ograje v vogalu, kjer sta kraka 4 m narazen po višini (2150 m levo; senca na travi tam je senca te ograje); nazobčan rob zidu v vogalu (1775 m desno), ker brežina spodnjega kraka seka zid zgornjega; temna stopnica trave znotraj lasnice pri 1300 m levo (pobočja, #2102). Ruševine po OpenStreetMap desno pri ~1010, 1034, 1428 in 1440 m so v podatkih proge med hišami; izpuščene hiše so naloga #2119.
+
+**Popravki po pregledu** (23. 12. 2026, samo risanje bankin in zidov v lasnicah te proge)
+
+- Osamljen kos zidu pri 594–606 m desno in pri ~1415 m levo: zid do vogala se nariše samo še tam, kjer se res začne pravi zid; drugje je travnata brežina.
+- Temen trn brežine pri ~1760 m levo ter temne lise brez predmeta (600 in 1775 m desno): bile so trikotniki trave med vogalom in jarkom za njim, ne sence; niso več narisani.
+- Ravna dela žleba bob steze sta zdaj tudi v preverjanju razmika do ograje.
+
+![Popravki po pregledu, prej in potem](../slike/trebevic-faza-2/popravki.webp)
+
+**Nova vprašanja (ni dokazano)**
+
+1. Levo od ~1454 m naprej ni vidne ograje, meja vožnje (nevidna stena) pa je tam. OpenStreetMap ograje nima, zato ni dodana. Možnosti: **A** ostane brez vidne ograje, kot je zdaj (zvesto viru); **B** narišemo ograjo na črti meje, da se vidno in trk ujemata.
+
+   ![1480 m levo](../slike/trebevic-faza-2/vprasanje-1480.webp)
+
+2. Desno pri ~1432 m ima OpenStreetMap parkirišče ~30 m od ceste, z dovozom, ki se cesti priključi pri 1492 m. Priključek je narisan, parkirišče ne. Ga dodamo?
+3. Peš most čez bob stezo desno pri ~1722–1748 m (OpenStreetMap: samo črta, brez oblike in višine, ~7 m od ceste) ni narisan. Ga dodamo kot preprosto brv?

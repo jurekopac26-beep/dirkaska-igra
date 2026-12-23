@@ -26,7 +26,7 @@
     sat: 0.6, satV: 1.2, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.42, 0.34, 0.26],   // (the banks: the brown earth of the forest)
     rockCols: [[0.64, 0.63, 0.6], [0.7, 0.68, 0.64], [0.56, 0.55, 0.52], [0.66, 0.6, 0.52], [0.6, 0.6, 0.58], [0.74, 0.72, 0.68]],   // (limestone)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default)
-    chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.46, 0.4],
+    chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.46, 0.4], vergeSoft: true,
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.62, 0.64, 0.66], [0.2, 0.36, 0.62], [0.66, 0.14, 0.12], [0.78, 0.74, 0.64], [0.36, 0.56, 0.74]],   // (no black or very dark cars)
     roofs: [[0.62, 0.26, 0.18], [0.56, 0.3, 0.22], [0.48, 0.24, 0.2], [0.54, 0.56, 0.58], [0.4, 0.3, 0.26]],   // (red and brown tiles, some sheet metal)
@@ -174,6 +174,7 @@
     const yX = G(BOB_X[0], BOB_X[1]);
     for (const b of BOB) walk(b.pts, b.bank ? 1.25 : 3, (x, z, hd, len0) => {
       if (roadDist(x, z) < 9 || excluded(x, z) && roadDist(x, z) < 14 && !b.bank) return;
+      if (!b.bank && LOOK.zlebRavno) { vary(conc, R, 0.06); vary(conc, R, 0.06); st.bob++; return; }   // (js/world-trebevic-obcestje.js draws the straight pieces as one smooth trough; the draws of chance kept)
       const len = len0 + (b.bank ? 0.15 : 0), g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9, dX = Math.hypot(x - BOB_X[0], z - BOB_X[1]);
       const gr = G(x, z), gy = b.bank && dX < 14 ? Math.max(gr, yX + BOB_UP * clamp((14 - dX) / 8, 0, 1)) : gr;
       if (gy > gr + 0.3) { const over = lineDist(SIDE, x, z) < 2.4;   // (the bridge: its deck over the side road, the ramps solid below)
