@@ -540,6 +540,14 @@
       }
       rc.addTo(root, roMat, false, true); gb.addTo(root, lMat, false, true);
     }
+    if (T.sand) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt
+      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [0.76 * k, 0.72 * k, 0.76 * k]; };
+      for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
+        if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
+        for (let k = 0; k < 2; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / 2), 0.042), Pt(i, side * at(i0, i1, (k + 1) / 2), 0.042), Pt(j, side * at(j0, j1, (k + 1) / 2), 0.042), Pt(j, side * at(j0, j1, k / 2), 0.042)];
+          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
+      sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
+    }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */
     if (def.gravelStrips) {
@@ -619,18 +627,29 @@
 
     /* ---- the side roads for the look (World.cesta's stranske, def.stranske from OpenStreetMap: docs/realizem/paket-e.md): measured here,
        before the barriers, which open at their mouths (the barrier of the track's model stays: nobody drives there) ---- */
+    const side2 = (side) => (side > 0 ? 1 : 0);
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a, i = ((a % N) + N) % N; if (t < 1e-4) return Pt(i, o, y); const p = Pt(i, o, y), q = Pt((i + 1) % N, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a fractional station: a barrier's end beside a mouth)
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const vergeAt = (i, side, d) => { const pr = rbVerge(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
     const drzava = def.name.split(',').pop().trim();
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null;
-    const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
+    // the openings in the walls for the driveways (def.prehodi, the track model's own stubs: cars drive in): on each side the stations [f0, f1, stub]
+    // between which the barrier line runs inside one. Outside them the wall stands exactly where the model's does (Track.stubPen)
+    const PH = def.prehodi && T.stubs ? [[], []] : null, PHO = PH && [new Uint8Array(N), new Uint8Array(N)];
+    if (PH) { for (const S of T.stubs) { const si = side2(S.side), c = Math.round(S.sb / ds), q = {}, E = 0.05; let f0 = -1, f1 = -1;
+      for (let f = c - 14; f <= c + 14; f += E) { const p = PtF(f, S.side * (barF(f, S.side) + 0.12), 0); T.query(p[0], p[2], ((Math.round(f) % N) + N) % N, q); if (q.k === S.k && T.stubPen(q, 0, []) <= 0) { if (f0 < 0) f0 = f; f1 = f; } }
+      if (f0 >= 0) { PH[si].push([f0, f1, S.k]); for (let i = Math.floor(f0); i <= Math.ceil(f1); i++) PHO[si][((i % N) + N) % N] = 1; } }
+      for (const l of PH) l.sort((a, b) => a[0] - b[0]); out.prehodi = PH; LK.odprtine = PH; }
+    const tekPH = (si, a, b) => { const runs = []; let f = a, z0 = false;   // (the stations a..b without the openings, their ends z0, z1)
+      const run = (e, z1) => { const r = []; if (z0) r.push(f); for (let i = z0 ? Math.floor(f) + 1 : a; i <= e; i++) r.push(i); if (z1 && r[r.length - 1] !== e) r.push(e); if (r.length) { r.z0 = z0; r.z1 = z1; runs.push(r); } };
+      for (const [f0, f1] of PH[si]) { if (f1 <= a || f0 >= b) continue; if (f0 > a) run(f0, true); f = f1; z0 = true; }
+      if (!z0 || f < b) run(b, false); return runs; };
+    const tek = (si, bit, a, b) => (PH && bit === 1 ? tekPH(si, a, b) : SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (on a side road or within m of its edge + 1.8 m)
     if (SC) { out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }   // (crte: the edge lines' material, for the tests)
 
     /* ---- barriers: concrete walls along the straight, the pit wall and in front of the spectators, tyre walls round the outside of the slow
        corners, double armco on posts elsewhere; debris fences behind the walls and the tyre walls ---- */
-    const side2 = (side) => (side > 0 ? 1 : 0);
     const wallOn = [new Uint8Array(N), new Uint8Array(N)];   // spectators behind the barrier: concrete wall and debris fence
     for (const [a, b, sd] of def.stands || []) for (let d = a - 24; d <= b + 24; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
     for (const [a, b, sd] of def.ga || []) for (let d = a - 10; d <= b + 10; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
@@ -651,6 +670,7 @@
     };
     out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
+    if (PH) { const bk0 = out.barKind; out.barKind = (i, side) => (PHO[side > 0 ? 1 : 0][i] ? -1 : bk0(i, side)); }
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
@@ -698,7 +718,8 @@
     const nCh0 = root.children.length, nPosts = posts.addTo(root, true);
     if (LK.postSh === false) for (let k = nCh0; k < root.children.length; k++) root.children[k].castShadow = false;   // (LK.postSh false: the 13 cm posts behind the rail cast no shadow of their own, the rail's covers it: the phone's budget; the meshes and their names as before)
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (no debris fence across a side road's mouth)
-    const odprto = (side, i) => !!SC && !!(SC.rez[side2(side)][i] & 1);   // (the wall open there: a side road's mouth)
+    if (PH) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (PHO[si][i]) fence[si][i] = 0;
+    const odprto = (side, i) => (PH && !!PHO[side2(side)][i]) || !!SC && !!(SC.rez[side2(side)][i] & 1);   // (the wall open there: a side road's mouth)
     // advertising boards on the concrete walls (the game's own brands, tex.sponsors: 4 m boards, the text read from the road)
     if (!LK.noAds) { const sb = new Chunks(128 * CKF, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
@@ -1526,7 +1547,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    const vUstju = (i, side) => { if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
+    const vUstju = (i, side) => { if (PH) for (let o = -3; o <= 3; o++) if (PHO[side > 0 ? 1 : 0][((i + o) % N + N) % N]) return true; if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
     rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
     const danSt = THEME === 'rbring' && !PER && World.ext.rbringDan ? World.ext.rbringDan({ def, ds, scen, CR, onSide, nrGround, nrNear, nrSlope, excluded, exclPush, posts: mPosts, PSD, PD }) : null;   // (Styria only: the race day, js/world-rbring-dan.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);

@@ -6,7 +6,7 @@
 
 - **Višine in nakloni se ujemajo**: cesta in teren igre se od javnega višinskega modela razlikujeta za 0–3 m, zato na njih ni kaj popravljati. Napake osi steze vir ne pokaže.
 - **Največja razlika je bila prazna trava za ograjami.** V igri ni bilo vinograda, sadovnjaka, dovozov, peščenih con za ograjo, drogov z žicami in posameznih dreves. Zdaj so narisani (`js/world-bathurst-okolica.js`).
-- **Odprto za odločitev**: asfaltne cone, ki so v resnici peščene, in zvezni zidovi na mestih, kjer so v resnici vrata. Oboje spremeni vožnjo, zato ostaja, kot je.
+- **Rešeno 23. 12. 2026**: peščene cone v 1. zavoju, šikani in zadnjem zavoju so pesek tudi pri vožnji, zidovi ob vzponu imajo prehode za dovoze (»Pesek in prehodi«).
 
 ## Viri
 
@@ -79,11 +79,44 @@ Vsaka vrstica zajame 100 m pred točko in 100 m za njo, do 60 m od sredine ceste
 
 **Pred združitvijo:** `tests/browser/world.test.mjs` za to progo javi, da se svet razlikuje od reference. To je pričakovano, ker je okolica nova; referenco `tests/golden/proge/bathurst.json` posodobi `golden.yml`.
 
+## Pesek in prehodi (odločitev 23. 12. 2026, B234)
+
+Uporabnik je po slikah izbral »C: pravi pesek« in »C: odprti prehodi«. To je izjema od pravila, da se fizika vožnje ne spreminja, samo za podlago teh con na tej progi. Širina ceste in dirkalna črta sta enaki.
+
+**Pesek** (`sand` v `js/tracks/bathurst.js`, obrisi © OpenStreetMap contributors): 258–316 m desno, 5380–5420 m desno, 5466–5660 m levo, 5946–6016 m desno, do ograje igre. Podlaga je obstoječi pesek igre (oznaka 3), brez novih konstant. Pas ob robniku ostane asfalt, kot v OSM.
+
+**Prehodi** (`prehodi`, 16, dovozi iz OSM): 427 D, 524 L, 541 D, 581 D, 664 D, 740 D, 821 D, 833 L, 869 D, 905 D, 931 L, 995 L, 1058 D, 1114 L, 1252 L in 1309 m D. Zid se konča s čelom, dovoz med ograjama pelje do zaprtih vrat, 13,5 do 42 m od osi ceste. V trkih veljajo iste črte kot na sliki.
+
+**Ocenjeno, ne iz vira:** ograji ob dovozu, vrata na koncu, oblika čela zidu, vozišče dovoza 3 m in prostor med ograjama 6,2 m (pri 4,8 m se je avto lahko zagozdil počez).
+
+| Izmerjeno (`tests/bathurst.test.js`) | Izid |
+|---|---|
+| Dirka z nasprotniki | vsi v cilju, 0 korakov v prehodih, 0 od 677.269 na pesku |
+| Vrnitev s sredine peska na cesto | 3,0–4,9 s iz vseh štirih con |
+| V vsak prehod do vrat in vzvratno nazaj | vseh 16, najpočasneje 16,5 s, 0,00 m čez ograjo, največ 0,01 m od tal |
+| 480 trkov v čela zidov, ograje in vrata | nobeden obtičal, največ 0,20 m čez črto |
+| Teren pod dovozi | povsod vsaj 8 cm pod voziščem, brez lukenj in trave čez dovoz |
+| Druge proge | podatki 115 drugih prog enaki kot prej |
+
+Klici risanja in oglišča (kamera za avtom, visoka kakovost, prej → potem):
+
+| Mesto | Klici | Oglišča |
+|---|---|---|
+| 1. zavoj, 255 m | 154 → 161 | 525 → 541 tisoč |
+| Vzpon, 573 m | 124 → 126 | 489 → 528 tisoč |
+| Vzpon, 890 m | 128 → 126 | 524 → 550 tisoč |
+| Šikana, 5480 m | 158 → 165 | 552 → 560 tisoč |
+| Zadnji zavoj, 5955 m | 181 → 183 | 1010 → 1010 tisoč (nad 900 tisoč že prej) |
+
+**Pred združitvijo:** povezani testi Node: 49 od 50. `golden.test.js` se razlikuje v 1 od 546 scenarijev, `bathurst/car/cs`, ker avto v scenariju trkov zdaj pride na pesek (brez `sand` je enak referenci). Pričakovano; referenco posodobi `golden.yml`. Brskalniški testi in telefon niso preverjeni.
+
+Slike (levo prej, desno potem): [1. zavoj](../slike/dodelava/bathurst-pesek-255.webp) · [šikana](../slike/dodelava/bathurst-pesek-5480.webp) · [prehod, 573 m](../slike/dodelava/bathurst-prehod-573.webp) · [prehoda, 890 m](../slike/dodelava/bathurst-prehod-890.webp)
+
 ## Odprte odločitve
 
-1. **Pesek znotraj ograj.** OSM ima pri 1. zavoju (260–312 m, desno), v šikani (5458–5654 m, levo) in v zadnjem zavoju (5948–6012 m, desno) pesek, igra pa vozno asfaltno cono. Pri ~2850–3030 m desno sega pesek tudi do roba ceste igre. Sprememba bi spremenila oprijem, torej vožnjo.
+1. **Pesek na vrhu** (~2850–3030 m, desno): v OSM sega do roba ceste igre; ta cona ni bila del izbire, zato ostane, kot je.
 2. **Pesek ob boksarskem uvozu** (5902–5998 m, levo): v igri je tam asfalt uvoza v bokse, zato ga ni.
-3. **Vrata v zidovih.** Ob vzponu in dolgi ravnini imajo zidovi v resnici prehode za dovoze, v igri pa so zvezni. Dovozi se zato končajo pri zidu.
+3. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
 
 ## Veje s staro dodelavo
 

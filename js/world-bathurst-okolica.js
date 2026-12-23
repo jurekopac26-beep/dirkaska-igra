@@ -8,8 +8,10 @@
    long side, the orchard's trees 6 m apart, trees 7-11 m, poles 10 m, walls 1 m; where a way has no surface tag, dirt.
    Everything lies past the game's own barriers (nrNear: dd), within 62 m of the centre line and off the build's excluded places, in the
    builder's scenery chunks (no draw calls of its own). Loaded after the houses (js/world-realizem14.js) and the boardwalk, before the
-   grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers the game has its asphalt run-off or
-   grass, and that stays: the surface there is the driving's.
+   grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers of Turn 1,
+   the chicane and the last corner it is the track's own (def.sand, js/world-rbring.js); elsewhere the game's asphalt or grass stays.
+   The driveways that open onto the climb are driven (def.prehodi: Core's stubs, js/tracks/bathurst.js): their surface is drawn here from the
+   same figures, with the ends of the concrete walls, a post-and-rail fence along both sides and a closed gate where the way ends (assumed).
    ========================================================================= */
 (function () {
   'use strict';
@@ -115,6 +117,16 @@
   const VINE = [0.27, 0.4, 0.15], VINE2 = [0.33, 0.47, 0.18], POST = [0.5, 0.43, 0.34], WOOD = [0.45, 0.38, 0.31], WIRE = [0.2, 0.2, 0.2], TRUNK = [0.42, 0.35, 0.28];
   const LEAF = [[0.36, 0.48, 0.22], [0.41, 0.52, 0.25], [0.33, 0.45, 0.22]], PALE = [0.86, 0.84, 0.78], GUM = [[0.31, 0.4, 0.33], [0.26, 0.34, 0.28], [0.36, 0.42, 0.3]];
   const MAXD = 62;
+  /* ---- the driveways through the walls of the climb (def.prehodi): the ground levelled under them (LK.pad, before the terrain is built) ---- */
+  const cesta = (T, x, z, m, o) => {   // the driveway nearest to (x, z) with its way within m of the fences: o.S, o.t, o.u, o.e (m past its fence, < 0 inside)
+    o.S = null; o.e = m; for (const S of T.stubs || []) { const b = S.bb; if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue;
+      for (let j = 0; j + 1 < S.n; j++) { const X = S.x[j], Z = S.z[j], dx = S.x[j + 1] - X, dz = S.z[j + 1] - Z, l = dx * dx + dz * dz || 1, f = Math.max(0, Math.min(1, ((x - X) * dx + (z - Z) * dz) / l)), px = x - X - dx * f, pz = z - Z - dz * f, t = (j + f) * 2;
+        if (t > S.L + 6) break; const u = (pz * dx - px * dz) / Math.sqrt(l), e = Math.hypot(px, pz) - T.stubHw(S, t, u) - S.lim; if (e < o.e) { o.S = S; o.e = e; o.t = t; o.u = u; o.y = S.Y[j] + (S.Y[j + 1] - S.Y[j]) * f; } } }
+    return o; };
+  const _c = {}, _q = {}, pad0 = LK.pad;
+  LK.pad = (base) => { const b = pad0 ? pad0(base) : base, T = API.T; if (!T || !T.def.prehodi || !T.stubs) return b;
+    return (x, z, h) => { h = b(x, z, h); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;
+      return e < 0 ? h + e * l * API.sstep(10, 6, c.e) : h + e * l * API.sstep(5, 0.8, c.e) * API.sstep(T.w + 4, T.w + 7, Math.abs(_q.d)); }; };   // (down a whole cell of the terrain's grid beside it, else a high corner shows through its surface; up only away from the road: under it the ground stays as it was)
   const build = (ctx) => {
     const { nrGround: gH, nrNear, cyl, ico, rng, clamp } = API, scen = ctx.scen, st = { pesek: 0, zid: 0, dovozi: 0, trta: 0, sadje: 0, drogovi: 0, drevesa: 0 }, R = rng(2312);
     if (!scen || !gH || !nrNear) return st;
@@ -175,12 +187,34 @@
         const L = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), n = Math.max(1, Math.ceil(L / 3)), at = (t, s) => [0, 1].map(e => P[k][e] + (P[k + 1][e] - P[k][e]) * t + s * (N[k][e] + (N[k + 1][e] - N[k][e]) * t));
         for (let q = 0; q < n; q++) {
           const m = at((q + 0.5) / n, 0), e = nrNear(m[0], m[1]); if (e.d > MAXD || ctx.excluded(m[0], m[1]) || pits(m[0], m[1])) continue;
+          { const c = cesta(T, m[0], m[1], 0, _c); if (c.S && c.t < c.S.L - 0.5) continue; }   // (a driveway through the wall: drawn from the track's own figures, below)
           const cc = dirt ? DIRT : TAR;
           for (const [s0, s1] of [[-1, 0], [0, 1]]) st.dovozi += lay(cut([at(q / n, s0), at((q + 1) / n, s0), at((q + 1) / n, s1), at(q / n, s1)], (p) => free(p[0], p[1], 0.35), true), 0.12, cc) ? 0.5 : 0;
           if (free(m[0], m[1], 0.5) > 0) off.push([m[0], m[1], hw + 0.6]);
         }
       }
     }
+    for (const S of (T.def.prehodi && T.stubs) || []) {   // the driveways through the walls (Core's stubs)
+      const q = {}, V = (t, u) => { const p = T.stubPt(S.k, Math.max(0, Math.min(t, S.Lend)), {}), x = p.x - p.tz * u, z = p.z + p.tx * u; T.query(x, z, S.i0, q); return { p: [x, T.yAt(q) + 0.034, z], d: Math.abs(q.d) - T.w - 0.03 }; };
+      const col = S.grav ? DIRT : TAR, tone = (p) => { const k = 1 + 0.05 * Math.sin(p[0] * 0.9 + p[2] * 0.3) + 0.04 * Math.sin(p[2] * 1.3); return col.map(c => c * k); };
+      for (let t = S.te > 3 ? S.te - 3 : 0; t < S.L; t += 1) for (let k = 0; k < 4; k++) {
+        const a = Math.min(t + 1, S.L), us = (tt, m) => (m < 2 ? -T.stubHw(S, tt, -1) : T.stubHw(S, tt, 1)) * Math.abs(m - 2) / 2, C = [V(t, us(t, k)), V(t, us(t, k + 1)), V(a, us(a, k + 1)), V(a, us(a, k))], P = [];
+        for (let e = 0; e < 4; e++) { const A = C[e], B = C[(e + 1) % 4]; if (A.d >= 0) P.push(A.p); if ((A.d >= 0) !== (B.d >= 0)) { const f = A.d / (A.d - B.d); P.push([0, 1, 2].map(m => A.p[m] + (B.p[m] - A.p[m]) * f)); } }
+        for (let e = 1; e + 1 < P.length; e++) scen.get(P[0][0], P[0][2]).triUp(P[0], P[e], P[e + 1], [tone(P[0]), tone(P[e]), tone(P[e + 1])]);
+      }
+      const bar = (S.side > 0 ? T.br : T.bl), rail = (A, B, y, h) => { const g = scen.get(A[0], A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, nx = -(B[2] - A[2]) / l * 0.035, nz = (B[0] - A[0]) / l * 0.035, p = (E, s, w) => [E[0] + nx * s, E[1] + w, E[2] + nz * s], mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + y + h / 2, (A[2] + B[2]) / 2];
+        for (const s of [-1, 1]) g.quadO(p(A, s, y), p(B, s, y), p(B, s, y + h), p(A, s, y + h), WOOD, mid); g.quadUp(p(A, -1, y + h), p(B, -1, y + h), p(B, 1, y + h), p(A, 1, y + h), [POST, POST, POST, POST]); };
+      const post = (A, h, r) => cyl(scen.get(A[0], A[2]), A[0], A[1] - 0.4, A[2], r, h + 0.4, 6, WOOD);
+      for (const sd of [-1, 1]) {   // the fences: on the line where the model stops a car, from behind the wall to the gate
+        let last = null; const E = []; for (let t = 0; t <= S.L + 0.01; t += 0.5) { const v = V(t, sd * (T.stubHw(S, t, sd) + S.lim + 0.05)); T.query(v.p[0], v.p[2], S.i0, q); if (Math.abs(q.d) > bar[q.a] + 0.5 || q.deep) E.push(v.p); }
+        E.forEach((p, k) => { if (k % 5 && k !== E.length - 1) return; post(p, 1.15, 0.07); if (last) for (const y of [0.45, 0.95]) rail(last, p, y, 0.12); last = p; });
+      }
+      { const g0 = S.L - 0.45, hw = T.stubHw(S, g0) + S.lim, A = V(g0, -hw).p, B = V(g0, hw).p; for (const p of [A, B]) post(p, 1.45, 0.1); for (const y of [0.2, 0.42, 0.66, 0.9, 1.14]) rail(A, B, y, 0.08); }   // the gate, closed
+      for (let t = 0; t < S.L + 3; t += 2) { const p = T.stubPt(S.k, Math.min(t, S.Lend), {}); off.push([p.x, p.z, T.stubHw(S, t) + S.lim + 1]); } st.prehodi = (st.prehodi || 0) + 1;
+    }
+    if (LK.odprtine) LK.odprtine.forEach((L, si) => { const sd = si ? 1 : -1;   // the walls' ends beside them: a squared concrete end, flush with the opening
+      for (const [f0, f1] of L) for (const [f, e] of [[f0, -1], [f1, 1]]) { const g = f + e * 0.2 / T.ds, a = Math.floor(g), t = g - a, b = (a + 1) % T.N, bar = sd > 0 ? T.br : T.bl, o = sd * (bar[a] + (bar[b] - bar[a]) * t + 0.29), at = (P, M) => { const u = P[a] + M[a] * o, v = P[b] + M[b] * o; return u + (v - u) * t; }, x = at(T.px, T.nx), z = at(T.pz, T.nz), y = T.hy[a] + (T.hy[b] - T.hy[a]) * t;
+        API.box(scen.get(x, z), x, y - 0.4, z, 0.4, 1.56, 0.42, T.hd[a], [0.84, 0.84, 0.81]); } });
     // rows along an outline's first side, `gap` m apart; put(x, z, ux, uz) every `step` m
     const rows = (f, gap, step, margin, put) => {
       const P = pairs(f), l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), ux = (P[1][0] - P[0][0]) / l, uz = (P[1][1] - P[0][1]) / l, U = P.map(p => p[0] * ux + p[1] * uz), V = P.map(p => -p[0] * uz + p[1] * ux);
