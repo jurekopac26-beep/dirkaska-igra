@@ -7,6 +7,7 @@ woods' height from the canopy raster, into js/world-bikernieki-stavbe.js (the da
   BOXES   the boxes of def.sk.bld (js/tracks/bikernieki.js) these outlines stand for: their numbers
   PLAY    the playground's surface (leisure=playground, surface=rubber); SWAMP natural=wetland, wetland=swamp; CLEAR landuse=grass, a clearing
           along the road; CUTS man_made=cutline: the cuttings through the woods
+  GRAVEL  area=yes, surface=gravel: the strip in the grass in front of the covered stands
   POWER   the towers of the 330 kV line within 600 m: [x, z, height or 0 (none in OSM), 1 an anchor tower, ...]
   TREEH   the woods' height, one letter per 40 m cell ('0' + m; '.' no woods): the 90th percentile of tools/bikernieki/chm.png (Meta / WRI)
           in the 60 m round it
@@ -24,7 +25,7 @@ JS = os.path.join(ROOT, 'js', 'world-bikernieki-stavbe.js')
 
 # the museum, the hall, the office at the paddock and the small ones by the straight; the two halls behind them; the covered stands' back parts
 BUILD = ['627730712', '93218066', '93229448', '93230759', '964935170', '964935172', '1436268533', '1436268534', '1436750502', '1441704020', '1441704023']
-PLAY, SWAMP, CLEAR, LINE = '591407750', '740734019', '555968452', '124974566'
+PLAY, SWAMP, CLEAR, LINE, GRAVEL = '591407750', '740734019', '555968452', '124974566', '554498975'
 CUTS = ['740734013', '740734014', '740734015']
 
 def num(v):
@@ -69,6 +70,7 @@ def main():
         if b[4:6] == [-9.9, 32.9]: b[4::2] = [round(x - 0.8, 1) for x in b[4::2]]; b[5::2] = [round(z + 0.4, 1) for z in b[5::2]]
     body = '  const BLD = [\n' + ''.join('    %s,\n' % js(b) for b in bld) + '  ];\n  const BOXES = %s;\n' % js(boxes)
     body += '  const PLAY = %s;\n  const SWAMP = %s;\n  const CLEAR = %s;\n' % (js(flat(ring(PLAY))), js(flat(ring(SWAMP, 1))), js(flat(ring(CLEAR, 1))))
+    body += '  const GRAVEL = %s;\n' % js(flat(ring(GRAVEL)))
     body += '  const CUTS = %s;\n  const POWER = %s;\n' % (js([flat(pts(i)) for i in CUTS]), js(power))
     body += '  const TREEH = { x0: %d, z0: %d, cell: %d, rows: [\n' % (g['x0'], g['z0'], g['cell'] * st) + ''.join("    '%s',\n" % s for s in rows) + '  ] };\n'
     src = open(JS, encoding='utf-8').read(); A, B = '  // ---- DATA (tools/bikernieki/stavbe.py)\n', '  // ---- END DATA\n'

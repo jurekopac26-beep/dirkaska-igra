@@ -151,6 +151,7 @@
       woods: BK_WOODS, extra: bkExtra, pad: bkPad, lane: true, fl: { lv: LV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
       roof: [[0.93, 0.94, 0.95], [0.43, 0.41, 0.36], [0.85, 0.86, 0.88]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: white, grey-brown below, over all the seats, falling towards the track: OSM)
+      standFront: false,   // (no paving in front of the stands: grass and a gravel strip there, OSM; js/world-ljudje.js standAround)
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },
       tvSkip: [0, 2, 3, 4, 8, 9, 11], recov: [1, 6], photo: [1, 5, 7, 10], jets: [[0.62, 0.19, 0.22], [0.97, 0.97, 0.97], [0.62, 0.19, 0.22]],   // (TV towers at the hairpin, the left by the lake, the west and the north corners, the right before the straight)

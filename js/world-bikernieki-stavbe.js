@@ -27,6 +27,7 @@
   const PLAY = [-62.2, -539.7, -73.3, -565.2, -66.7, -562.3, -58.3, -544.4, -52.8, -557.3, -49.5, -556.2, -35.7, -522.1, -52.5, -516.1];
   const SWAMP = [-421.1, -363.6, -441.4, -390.3, -447.2, -424.1, -449.2, -448.9, -425.1, -476.2, -392.4, -478.2, -357.8, -474.3, -338.9, -458.6, -309.5, -446.9, -291.3, -417.6, -269.7, -390.3, -267.8, -370.1, -302.4, -357.7, -378.1, -354.4, -405.5, -355.7];
   const CLEAR = [-151.1, -587.8, -159.7, -584.6, -160.9, -577.7, -128.7, -561.1, -117.4, -553, -96, -529.5, -62.4, -483.7, -38.5, -446.3, -25.6, -421.6, -8.4, -380.9, -3.1, -356.5, -1.9, -338.2, -3.4, -323.5, -8.1, -311.8, -20.9, -292.1, -46.7, -266.8, -46.9, -263.7, -40.9, -259.3, -9.1, -300.3, 0.3, -319, 4.5, -336.3, 4.1, -351.9, -3.9, -381.9, -19.4, -418.1, -45.2, -468, -78.3, -518.7, -98.1, -544.1, -109.8, -555.9, -147.3, -582.8];
+  const GRAVEL = [-84.1, -194.5, -82.8, -197.1, -80.5, -196.2, -56.9, -145, -55.9, -139.1, -60.7, -143.5];
   const CUTS = [[-122.5, -436, -236.4, -377.2], [-155.4, -510.1, -186.7, -496.7, -247.7, -468.8, -279.7, -453.6, -297.1, -445.6], [-207, -549.4, -223.2, -540.8, -300.4, -498.4, -338.9, -476.2]];
   const POWER = [-993.9, -1270.1, 0, 0, -723.1, -1142.1, 0, 0, -440.8, -1009.5, 0, 0, -202.8, -900, 35.2, 1, -3.7, -619.7, 0, 0, 66, -519.2, 24.8, 1, 160.5, -253.4, 0, 0, 268.7, 52.2, 34.2, 1, 227.3, 275, 0, 0, 173.1, 556.1, 0, 0];
   const TREEH = { x0: -1270, z0: -1460, cell: 40, rows: [
@@ -105,7 +106,7 @@
   LK.byBuilding = (x, z, r) => OUT.some(P => A.inPoly(P, x, z) || Math.abs(A.polyDist(P, x, z)) < r);
 
   const WALL = [0.7, 0.71, 0.72], JOINT = [0.55, 0.56, 0.58], PLINTH = [0.46, 0.46, 0.47], ROOF = [0.24, 0.25, 0.27], RENDER = [0.84, 0.83, 0.79], ROOF2 = [0.4, 0.41, 0.43];
-  const STEEL = [0.55, 0.57, 0.57], STEEL2 = [0.48, 0.5, 0.5], GLASS = [0.6, 0.66, 0.62], WIRE = [0.34, 0.35, 0.36], RUBBER = [0.47, 0.42, 0.4], WET = [0.2, 0.22, 0.12];
+  const STEEL = [0.55, 0.57, 0.57], STEEL2 = [0.48, 0.5, 0.5], GLASS = [0.6, 0.66, 0.62], WIRE = [0.34, 0.35, 0.36], RUBBER = [0.47, 0.42, 0.4], GRAVELC = [0.6, 0.57, 0.51], WET = [0.2, 0.22, 0.12];
   const xy = (F, k0) => { const P = []; for (let k = k0 || 0; k + 1 < F.length; k += 2) P.push([F[k], F[k + 1]]); return P; };
   const tris = (P) => THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []);
 
@@ -152,16 +153,24 @@
     }
 
     // the playground: its rubber surface laid on the ground (what stands on it: unknown), no trees on it
-    const drape = (T3, col, up) => {   // triangles split until the ground under them is followed
-      const V = (p) => [p[0], nrGround(p[0], p[1]) + up, p[1]], go = (a, b, c, d) => {
+    const drape = (T3, col, up, step = 4, at = (x, z) => [x, nrGround(x, z), z]) => {   // triangles split until the ground under them is followed
+      const V = (p) => { const v = at(p[0], p[1]); v[1] += up; return v; }, go = (a, b, c, d) => {
         const l = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(c[0] - a[0], c[1] - a[1]));
-        if (l < 4 || d > 6) { scen.get(a[0], a[1]).triUp(V(a), V(b), V(c), [col, col, col]); return; }
+        if (l < step || d > 7) { scen.get(a[0], a[1]).triUp(V(a), V(b), V(c), [col, col, col]); return; }
         const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], ab = m(a, b), bc = m(b, c), ca = m(c, a);
         go(a, ab, ca, d + 1); go(ab, b, bc, d + 1); go(ca, bc, c, d + 1); go(ab, bc, ca, d + 1);
       };
       for (const [a, b, c] of T3) go(a, b, c, 0);
     };
     { const P = xy(PLAY); drape(tris(P).map(t => t.map(k => P[k])), RUBBER, 0.07); each(P, 6, (x, z) => keep(x, z, 5)); }
+    // the gravel strip in the grass in front of the covered stands (its colour: assumed), on top of what is drawn there: the ground, the
+    // mown bands (0.05 m over it) and up to 3.2 m past the barrier the verge (js/world-rbring.js rbVerge: its rows' heights above the road);
+    // where the game's barrier stands farther out than its edge, only as far as 0.4 m behind the barrier
+    { const P = xy(GRAVEL), T = A.T, onTop = (x, z) => {
+        const i = T.nearestIdx(x, z), l = Math.hypot(x - T.px[i], z - T.pz[i]), o = Math.max(0.4, l - T.bl[i]), k = (T.bl[i] + o) / l;
+        x = T.px[i] + (x - T.px[i]) * k; z = T.pz[i] + (z - T.pz[i]) * k; const g = nrGround(x, z);
+        return [x, o > 3.6 ? g : Math.max(g, T.hy[i] - (o < 0.8 ? 0.1 : 0.16 + 0.24 * Math.min(1, (o - 0.8) / 2.4))), z]; };
+      drape(tris(P).map(t => t.map(k => P[k])), GRAVELC, 0.1, 1.5, onTop); }
 
     // the clearing along the straight and the cuttings: no trees
     { const P = xy(CLEAR); each(P, 4, (x, z) => keep(x, z, 3)); }
