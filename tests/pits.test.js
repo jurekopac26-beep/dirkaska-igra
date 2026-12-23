@@ -1,5 +1,5 @@
 // The pit lane (Core only, no browser), on every circuit with pits: the 13 crews' boxes (Track.crewBoxes: along def.pitRow every 10 m, where
-// the lane runs full width), the player's (def.pit[3]) one of them, every AI car its own other one; the autopilot drives the lane in its middle,
+// the lane runs full width; Sosnová's short lane has 7, shared by the AI cars), the player's (def.pit[3]) one of them, every AI car its own other one; the autopilot drives the lane in its middle,
 // takes an S onto the apron to the box in front of the garage (the car stops there parked straight in front of the garage, parallel to the
 // lane; Core's wall lets it in there and nowhere else along the lane) and out again. On the pit road (from leaving the circuit's asphalt into the way in until back on it past the
 // way out) a car is a ghost to every other one (no contact) and takes no damage; once back on the circuit it is solid again (at the latest
@@ -20,12 +20,14 @@ const deg = (a) => a * 180 / Math.PI;
 const laneYaw = (T, c, p) => { let a = c.h - Math.atan2(c.q.tz, c.q.tx); a = Math.atan2(Math.sin(a), Math.cos(a)); const o0 = (T.pitAt(c.q.s - 1) || p).o, o1 = (T.pitAt(c.q.s + 1) || p).o; return deg(a * p.sd - Math.atan((o1 - o0) / 2)); };
 const IN0 = -C.BAY.inL - 10;   // (metres before the box where the S onto the apron starts to show: the autopilot looks ahead)
 
-// 1. the boxes: 13 crews' boxes 10 m apart where the lane runs full width; the player's one of them, the 12 AI cars each in another one
+// 1. the boxes: 13 crews' boxes 10 m apart where the lane runs full width; the player's one of them, the 12 AI cars each in another one;
+// Sosnová's short lane (FEW) has 7: the AI cars share the 6 others, two to a box (the wait for a free one: Race._pitRoom)
+const FEW = { sosnova: 7 };
 {
   const res = PITS.map(d => { const T = new C.Track(d), P = d.pit, B = T.crewBoxes(), r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 2, playerModel: C.MODELS[4], phys: 'cs', seed: 5 });
-    const ai = r.cars.filter(c => !c.isPlayer).map(c => r._aiBox(c)), k = B.indexOf(P[3]);
-    return { id: d.id, ok: !!d.pitRow && B.length === 13 && B.every((b, i) => !i || b - B[i - 1] === 10) && B.every(b => T.pitAt(T.startS + b).t > 0.999) && k >= 0 && new Set(ai).size === 12 && ai.every(b => B.includes(b) && b !== P[3]), k }; });
-  check('the boxes: 13 crews\' boxes 10 m apart (pitRow) where the lane runs full width; the player\'s one of them, each AI car in another of its own', res.every(x => x.ok), res.map(x => `${x.id} ${x.ok ? 'player in box ' + (x.k + 1) : 'NO'}`).join(', '));
+    const ai = r.cars.filter(c => !c.isPlayer).map(c => r._aiBox(c)), k = B.indexOf(P[3]), nb = FEW[d.id] || 13;
+    return { id: d.id, ok: !!d.pitRow && B.length === nb && B.every((b, i) => !i || b - B[i - 1] === 10) && B.every(b => T.pitAt(T.startS + b).t > 0.999) && k >= 0 && new Set(ai).size === nb - 1 && ai.every(b => B.includes(b) && b !== P[3]), k }; });
+  check('the boxes: 13 crews\' boxes 10 m apart (pitRow) where the lane runs full width; the player\'s one of them, each AI car in another of its own (Sosnová 7, the AI cars two to a box)', res.every(x => x.ok), res.map(x => `${x.id} ${x.ok ? 'player in box ' + (x.k + 1) : 'NO'}`).join(', '));
 }
 
 // 2. a stop on every circuit with pits: the autopilot in the lane, the box on the apron, parked straight

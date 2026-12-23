@@ -39,7 +39,8 @@ try {
       const c = Render.crew; if (!c || !c.roles || c.P !== P) return Object.assign(out, { bad: ['no player\'s crew'] });
       // the car in the middle of the lane 75 m before its box, at 20 m/s along it (the race's distance moves on by 3 m a step at most; the race
       // makes it a ghost of the pit road itself, its box with it: Core's wall lets it onto the apron there)
-      { const s = Tk.startS + bd - 75, p = Tk.pitAt(s), i = Tk.idx(s), h = Tk.hd[i];
+      { let back = 75; while (back > 45 && !Tk.pitAt(Tk.startS + bd - back)) back--;   // (Sosnová's short lane: from its start)
+        const s = Tk.startS + bd - back, p = Tk.pitAt(s), i = Tk.idx(s), h = Tk.hd[i];
         P.place(Tk.px[i] + Tk.nx[i] * p.sd * p.o, Tk.pz[i] + Tk.nz[i] * p.sd * p.o, h); P.q = Tk.query(P.x, P.z, i, P.q); P.sPrev = P.q.s;
         if (Tk.hasElev) P.y = P.py = Tk.hy[i]; P.roadY = P.y; P.vx = Math.cos(h) * 20; P.vz = Math.sin(h) * 20; P.w = 0;
         P.inPit = true; P.pitG = false; P.pitDone = false; P.pitState = null; Render.resetCam(); }
@@ -82,18 +83,19 @@ try {
     const r = res[res.length - 1];
     console.log(`   ${r.id}: ${r.bad.length ? r.bad.join('; ') : `${r.seq}; box ${r.tBox} s, out ${r.tOut} s (${r.dOut} m before the box), all ready ${r.tReady} s (the last ${r.last}), stopped ${r.tRep} s: ${r.wait} s waiting; ${r.seen}/${r.n} in sight (the pit camera ${r.cam ? 'pulled back ' + r.cam.f + '×, swung ' + r.cam.s : 'off'})${r.hid ? ' (' + r.hid + ')' : ''}; ${r.clr} m clear of the car, ${r.lane} m beyond the lane's edge; the work ${r.jump} m, ${r.dh}° from where they waited`}`);
   }
+  const LANE = { montreal: -1.2, sosnova: -1.4 };   // (their shallow aprons)
   const ok = (f) => res.every(r => !r.bad.length && f(r)), fail = (f) => res.filter(r => r.bad.length || !f(r)).map(r => r.id).join(', ');
-  const c1 = (r) => r.seq === 'ready>out>work' && r.home >= 0 && r.kit, c2 = (r) => r.tBox != null && r.tOut != null && (r.cdOut > 40 ? r.tOut <= r.tBox && r.dOut <= r.cdOut + 0.5 && r.dOut <= 80 : r.tOut === r.tBox), c3 = (r) => r.wait >= 0.6, c4 = (r) => r.lane >= (r.id === 'montreal' ? -1.2 : 0);
+  const c1 = (r) => /^(home>)?ready>out>work$/.test(r.seq) && r.home >= 0 && r.kit, c2 = (r) => r.tBox != null && r.tOut != null && (r.cdOut > 40 ? r.tOut <= r.tBox && r.dOut <= r.cdOut + 0.5 && r.dOut <= 80 : r.tOut === r.tBox), c3 = (r) => r.wait >= 0.6, c4 = (r) => r.lane >= (LANE[r.id] || 0);
   const c5 = (r) => r.clr > 0, c6 = (r) => r.seen === r.n, c7 = (r) => r.jump < 1.5 && r.dh < 4;
   T.check('ready: the car in the lane, the crew in the garage with its kit (the new tyres in the hands, the jacks by the handle)', ok(c1), fail(c1) || res.map(r => r.seq).join(', '));
   T.check('out at the \'box\' event (40 m before the box), not before it; where they have further to go, before it, at most 80 m before the box', ok(c2), fail(c2) || res.map(r => `${r.id} ${r.dOut} m`).join(', '));
   T.check('every man at his place at least 0.6 s before the car stops', ok(c3), fail(c3) || `at least ${Math.min(...res.map(r => r.wait))} s, at most ${Math.max(...res.map(r => r.wait))} s`);
-  T.check('off the lane (Montréal\'s shallow apron: no further onto it than 1.2 m)', ok(c4), fail(c4) || res.map(r => `${r.id} ${r.lane}`).join(', '));
+  T.check('off the lane (the shallow aprons: no further onto it than 1.2 m at Montréal, 1.4 m at Sosnová)', ok(c4), fail(c4) || res.map(r => `${r.id} ${r.lane}`).join(', '));
   T.check('nobody in the car\'s way as it comes in (0.2 m round its body)', ok(c5), fail(c5) || `at least ${Math.min(...res.map(r => r.clr))} m clear`);
   T.check('the pit stop\'s camera has them all in sight as they wait (pulled back behind the car, or swinging to its side)', ok(c6), fail(c6) || res.map(r => r.seen).join(', '));
   T.check('where they waited is where the car stopped (Core\'s Track.bayPose: within 1.5 m and 4°, as Core parks it straight)', ok(c7), fail(c7) || `at most ${Math.max(...res.map(r => r.jump))} m, ${Math.max(...res.map(r => r.dh))}°`);
-  const hi = (r) => (r.over || []).filter(o => !(o[1] < 0.25)), c8 = (r) => r.boxes >= 13 && !hi(r).length;
-  T.check('no crew\'s box and not the player\'s car in concrete: nothing of the world more than 0.25 m over the asphalt where they stop, in all 13 boxes', ok(c8), res.filter(r => !c8(r)).map(r => `${r.id} (${r.boxes} boxes): ${hi(r).map(o => `${o[0]} m: ${o[1]}`).join(', ')}`).join('; ') || `at most ${Math.max(...res.map(r => Math.max(...r.over.map(o => o[1]))))} m`);
+  const hi = (r) => (r.over || []).filter(o => !(o[1] < 0.25)), c8 = (r) => r.boxes >= (r.id === 'sosnova' ? 7 : 13) && !hi(r).length;
+  T.check('no crew\'s box and not the player\'s car in concrete: nothing of the world more than 0.25 m over the asphalt where they stop, in all 13 boxes (Sosnová 7)', ok(c8), res.filter(r => !c8(r)).map(r => `${r.id} (${r.boxes} boxes): ${hi(r).map(o => `${o[0]} m: ${o[1]}`).join(', ')}`).join('; ') || `at most ${Math.max(...res.map(r => Math.max(...r.over.map(o => o[1]))))} m`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

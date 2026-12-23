@@ -33,7 +33,8 @@
       return { x, z, y: nrGround(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side }; };
     const mine = [];   // own footprints: [x, z, r]
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
-    const free = (p, r, dd) => p && nrNear(p.x, p.z).dd >= dd && !excluded(p.x, p.z) && !taken(p.x, p.z, r) && nrSlope(p.x, p.z) < 0.12 && !(o.naCesti && o.naCesti(p.x, p.z, r));
+    const inPits = (p, r) => { const f = T.def.pit && T.def.pit[0] * p.side > 0 && T.pitAt(((p.s % L) + L) % L); return !!f && nrNear(p.x, p.z).dd < f.lout + (T.def.pitApron || 0) + r; };   // (on the pit lane or its apron)
+    const free = (p, r, dd) => p && !inPits(p, r) && nrNear(p.x, p.z).dd >= dd && !excluded(p.x, p.z) && !taken(p.x, p.z, r) && nrSlope(p.x, p.z) < 0.12 && !(o.naCesti && o.naCesti(p.x, p.z, r));
     const claim = (p, r, keep) => { mine.push([p.x, p.z, r]); if (keep) { exclPush(p.x, p.z, r + 1); CR.avoid(p.x, p.z, r); } return p; };
     const spot = (sa, sb, side, exs, r, dd, keep = true) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd)) return claim(p, r, keep); } return null; };   // (keep false: the crowd's room is left, for the people placed there first)
     const lowY = (p, r) => Math.min(p.y, nrGround(p.x + r, p.z), nrGround(p.x - r, p.z), nrGround(p.x, p.z + r), nrGround(p.x, p.z - r));
@@ -135,8 +136,8 @@
     /* ---- the start straight: tape along the spectators on the far side, the rescue vehicles by the line on the paddock's side ---- */
     if (M.trak) tape(s0 - 120, s0 - 40, -pad, 4);
     if (M.plot) fence(s0 - 120, s0 - 40, -pad, 5);
-    { const p = spot(s0 - 70, s0 + 20, pad, [6, 9, 12], 4.5, 4); if (p) fireTruck(p); }
-    { const p = spot(s0 - 70, s0 + 20, pad, [6, 9, 12], 3.2, 4); if (p) ambulance(p); }
+    { const p = spot(s0 + 46, s0 + 90, pad, [6, 9, 12], 4.5, 4); if (p) fireTruck(p); }   // (past the pits and the grandstand, by the way out onto the circuit)
+    { const p = spot(s0 + 46, s0 + 90, pad, [6, 9, 12], 3.2, 4); if (p) ambulance(p); }
     if (M.stanek) { const p = spot(s0 + 10, s0 + 75, pad, [10, 14, 18, 22], 5, 6, false) || spot(s0 - 150, s0 - 30, pad, [10, 14, 18], 5, 6, false);   // (by the grandstand, else behind the paddock)
       if (p) { man(p.x - p.ox * 1.5, p.z - p.oz * 1.5, -p.ox, -p.oz, [0.92, 0.92, 0.9], 0); { const r = Math.atan2(-p.oz, -p.ox) + PI / 2, qx = p.x + Math.cos(r) * 3.6, qz = p.z + Math.sin(r) * 3.6; exclPush(p.x, p.z, 3); CR.avoid(p.x, p.z, 2.6); exclPush(qx, qz, 2.6); CR.avoid(qx, qz, 2.2); }
         const f = stall(p), c = Math.cos(f.r), s = Math.sin(f.r);

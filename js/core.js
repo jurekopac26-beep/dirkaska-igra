@@ -1598,7 +1598,8 @@ const Core = (function () {
     _bbAt(d, s, side) {
       const i = this.idx(s), bar = side > 0 ? this.br[i] : this.bl[i], e = this.wAt(i) + ((this.curb0 || this.curb)[i] || (this.kerbLR && this.kerbLR[side > 0 ? 1 : 0][i]) ? this.curbW : 0), room = bar - e;   // (e: the asphalt's and the kerb's edge)
       const sm = room < BB.w + 1.15 && room >= BB.w2 + 0.5 - 1e-6 && BB.loose.has(this.def.id), kind = room >= BB.w + 1.15 || sm ? 0 : 1, pw = sm ? BB.w2 : BB.w;
-      const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + pw / 2) : sm ? bar - Math.min(0.3, (room - pw) / 2) - pw / 2 : Math.min(e + 0.9 + pw / 2 + 1, bar - 0.25 - pw / 2));
+      const paved = this.def.bbBar && this.vg && this.vg[side > 0 ? 1 : 0][i] === 0;   // (def.bbBar: where the asphalt goes on to the barrier, by the barrier, not in the middle of it: Sosnová's straight)
+      const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + pw / 2) : paved ? bar - 0.25 - pw / 2 : sm ? bar - Math.min(0.3, (room - pw) / 2) - pw / 2 : Math.min(e + 0.9 + pw / 2 + 1, bar - 0.25 - pw / 2));
       return { d, s, i, side, lat, kind, x: this.px[i] + this.nx[i] * lat, z: this.pz[i] + this.nz[i] * lat, y: this.hasElev ? this.hy[i] : 0, hd: this.hd[i], pw, ph: sm ? BB.h2 : BB.h, py: kind ? BB.y1 : BB.y0 };
     }
     // a scenery builder's own braking board (js/world-rbring.js, js/world-nring.js) on a BB.loose track, moved from behind the barrier onto the
@@ -5476,7 +5477,7 @@ const Core = (function () {
         // (which side: by the lane's centre where that car stands, which in the way in still moves out)
         const ofs = (o) => o.q.d * pz.sd - (T.pitAt(o.q.s) || pz).o;
         if (!D) for (const o of race.cars) { const g = o.dist - c.dist; if (o === c || !o.inPit || o.speed > 2 || g < 0 || g > 30) continue; const e = ofs(o); if (Math.abs(e) < 2.4) { D = c.pitDodge = { o, side: e < 0 ? 1 : -1 }; break; } }
-        if (D) { const e = ofs(D.o), dg = Math.abs(e) < 2.4 ? D.o.q.d * pz.sd + D.side * 2.4 : pz.o; if (!bo) u = dg; else if (c.pitDone && D.side > 0) u = Math.max(u, dg); }   // (2.4 m clear of it; pulling out of the box: kept out on the garages' side until past it)
+        if (D) { const e = ofs(D.o); let dg = Math.abs(e) < 2.4 ? D.o.q.d * pz.sd + D.side * 2.4 : pz.o; if (T.def.pitMerge) dg = Math.max(dg, pz.wall + M.wid * 0.5 + 1); if (!bo) u = dg; else if (c.pitDone && D.side > 0) u = Math.max(u, dg); }   // (2.4 m clear of it, Sosnová: nor against the pit wall; pulling out of the box: kept out on the garages' side until past it)
         off = u * pz.sd;
       } else if (!c.isPlayer && !pz) { const P = T.def.pit, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L; if (d > P[1] - 220 && d < P[1]) off = P[0] < 0 ? -lim : lim; }   // (an AI car in for tyres: over to the lane's side of the road first)
     }
@@ -8307,9 +8308,11 @@ const Core = (function () {
     // least: a field of 13 or fewer as ever; a bigger one over its own, a multiple of 7 one more: 7 g then still hits every slot once)
     _pitJ(c) { const N = Math.max(13, this._gridN || 0), M = N % 7 ? N : N + 1; return ((c.grid * 7) % M) / (M - 1); }
     // room in the lane for an AI car's stop: fewer than three AI cars on their way in or in the lane (a field of 13 or fewer as ever); a bigger
-    // field a quarter of its AI cars at a time, but never two of them for the same crew's box (Track.crewBoxes: 12 for the AI, shared over 21)
+    // field a quarter of its AI cars at a time, but never two of them for the same crew's box (Track.crewBoxes: 12 for the AI, shared over 21;
+    // fewer boxes than the crews, Sosnová's 7, are shared in any field: the same rule)
     _pitRoom(c) {
-      const N = this._gridN || 0, big = N > 13, lim = big ? Math.max(3, Math.ceil((N - 1) / 4)) : 3, b = big ? this._aiBox(c) : null; let n = 0;
+      this._aiBox(c);   // (this._boxes: the AI crews' boxes)
+      const N = this._gridN || 0, big = N > 13 || this._boxes.length < 12, lim = big ? Math.max(3, Math.ceil((N - 1) / 4)) : 3, b = big ? this._aiBox(c) : null; let n = 0;
       for (const o of this.cars) if (!o.isPlayer && (o.pitWant || o.inPit)) { n++; if (big && !o.net && !o.sc && this._aiBox(o) === b) return false; }
       return n < lim;
     }
@@ -9068,8 +9071,8 @@ const Core = (function () {
     // a ghost from the pit road back on the circuit: solid again once no other car overlaps it (a car rejoining beside another is not thrown
     // into it), at the latest after 6 s
     _pitGhostOff(c, dt) {
-      const r = c.m.len * 0.5 + 3;
-      if ((c.pitGT = (c.pitGT || 0) + dt) < 6 && this.cars.some(o => o !== c && !o.pitG && !o.fall && Math.hypot(o.x - c.x, o.z - c.z) < r + o.m.len * 0.5)) return;
+      const r = c.m.len * 0.5 + 3, pm = this.track.def.pitMerge || 0;   // (def.pitMerge, s: nor while a faster one is that far off it, a short acceleration lane: Sosnová)
+      if ((c.pitGT = (c.pitGT || 0) + dt) < 6 && this.cars.some(o => o !== c && !o.pitG && !o.fall && Math.hypot(o.x - c.x, o.z - c.z) < r + o.m.len * 0.5 + pm * Math.max(0, o.speed - c.speed))) return;
       c.pitG = false; c.pitGT = 0;
     }
     // ---- pit lane: 60 km/h limit, the car pulls up at its box, the crew repairs it (time depends on the damage), then off you go ----

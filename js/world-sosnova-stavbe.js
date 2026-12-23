@@ -6,6 +6,8 @@
    Outlines: OpenStreetMap (© OpenStreetMap contributors, ODbL; the main API, 2026-12-21; ways 331334867, 331334942, 331334977, 199956511,
      199956595, 331334800, 331334875, 331334921, 331335004, 684397854, 331334805, 331334985), so the L-shaped, the angled and the three-cornered
      one are no longer boxes. Metres, origin = the junction where the route starts, x east, z south (tools/sosnova/sosnova.json).
+   Not in their true place: the six buildings along the finish straight (the garages, the offices) stand 5.6 m further from the road than in OSM,
+     to make room for the pit lane (user, 23 Dec 2026; tools/sosnova/build.py PAD_SHIFT): sk.bld has them moved, LK.bld draws them there.
    Heights: measured, not guessed: the Czech surface model DMP 1G less the terrain model DMR 5G (© ČÚZK, CC BY 4.0; laser scanning from the air,
      2009-2013; ±0.4 m on buildings). A hall's roof is its median height across the building, every metre, so the ridges, the valley of the
      double-span halls and the low aisle of the hall by the last bends are the measured ones; the rest were level: flat roofs (as OSM has them).
@@ -105,14 +107,17 @@
   // the car parks' camp cells (laid before this scenery) keep off the buildings too, as off the roads: none whose 16 m square (11 m to its corners)
   // would reach a wall
   const segD = (x, z, ax, az, bx, bz) => { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - ax - ex * t, z - az - ez * t); };
-  const PLANS = []; for (const b of B) { if (b.p) PLANS.push(b.p); else for (const [ax, az, bx, bz, W, side] of b.s) { const L = Math.hypot(bx - ax, bz - az), vx = -(bz - az) / L * side * W, vz = (bx - ax) / L * side * W; PLANS.push([ax, az, bx, bz, bx + vx, bz + vz, ax + vx, az + vz]); } }
+  const PLANS = [], plan = (b, P) => { P.b = B.indexOf(b); PLANS.push(P); }; for (const b of B) { if (b.p) plan(b, b.p.slice()); else for (const [ax, az, bx, bz, W, side] of b.s) { const L = Math.hypot(bx - ax, bz - az), vx = -(bz - az) / L * side * W, vz = (bx - ax) / L * side * W; plan(b, [ax, az, bx, bz, bx + vx, bz + vz, ax + vx, az + vz]); } }
   const toWall = (P, x, z) => { let d = 1e9, inside = false; for (let k = 0, n = P.length; k < n; k += 2) { const ax = P[k], az = P[k + 1], bx = P[(k + 2) % n], bz = P[(k + 3) % n]; d = Math.min(d, segD(x, z, ax, az, bx, bz)); if ((az > z) !== (bz > z) && x < ax + (z - az) / (bz - az) * (bx - ax)) inside = !inside; } return inside ? 0 : d; };
   const lotOk = LK.lotOk;
-  LK.lotOk = (x, z) => (!lotOk || lotOk(x, z)) && PLANS.every(P => toWall(P, x, z) >= 11.5);
+  let moved = false;   // (the plans moved along with sk.bld's buildings, as LK.bld draws them: the paddock's 5.6 m back for the pit lane)
+  const move = () => { moved = true; const K = (A.T.def.sk && A.T.def.sk.bld) || [];
+    B.forEach((b, i) => { if (b.own) return; for (let k = 0; k < K.length; k += 7) { const dx = K[k] - b.at[0], dz = K[k + 1] - b.at[1]; if (Math.hypot(dx, dz) < 8) { for (const P of PLANS) if (P.b === i) for (let q = 0; q < P.length; q += 2) { P[q] += dx; P[q + 1] += dz; } return; } } }); };
+  LK.lotOk = (x, z) => { if (!moved) move(); return (!lotOk || lotOk(x, z)) && PLANS.every(P => toWall(P, x, z) >= 11.5); };
 
   // the barriers' looks, m after the start line (their places are Core's, nothing moves): the tyre walls (the circuit's own list for the shared
-  // builder: the outsides of the slow corners as before; whole at 1,060-1,210 and 1,500-1,600 m and behind the yellow blocks, as on the orthophoto)
-  LK.tyres = [[496, 596, -1], [94, 178, -1], [612, 757, -1, 0.62], [1060, 1210, -1], [1236, 1274, -1], [1500, 1600, -1],
+  // builder: the outsides of the slow corners as before; whole at 1,060-1,210 and 1,500-1,574 m, there to the way into the pits, and behind the yellow blocks, as on the orthophoto)
+  LK.tyres = [[496, 596, -1], [94, 178, -1], [612, 757, -1, 0.62], [1060, 1210, -1], [1236, 1274, -1], [1500, 1574, -1],
     [60, 84, 1], [98, 124, 1], [182, 186, 1], [200, 212, 1], [278, 438, 1], [1052, 1108, 1], [1252, 1374, 1]];
   const YEL = [1.0, 0.8, 0.12], PALE = [0.98, 0.9, 0.42], CYAN = [0.2, 0.55, 0.78];
   function fences(g) {   // on the left: a row of yellow blocks before the tyres (612-757 m), then plastic barriers, pale yellow and blue in turn (762-812 m)
