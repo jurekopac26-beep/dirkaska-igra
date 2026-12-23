@@ -200,6 +200,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[0.29, 0.636, 0.13], [0.29, 0.636, 0.182], [0.13, 0.64, 0.186], [0.13, 0.64, 0.134]], PAD2, [0, 1, 0]);
           [[0.255, RED], [0.21, TI], [0.165, TI]].forEach(b => face([[b[0] + 0.012, 0.6395, 0.146], [b[0] + 0.012, 0.6395, 0.17], [b[0] - 0.012, 0.64, 0.17], [b[0] - 0.012, 0.64, 0.146]], b[1], [0, 1, 0]));
           tb([0.2, 0.63, -0.16], [0.215, 0.685, -0.16], 0.007, TI, 4); K.box(0.216, 0.68, -0.16, 0.024, 0.024, 0.024, 0, RED, null, true);
+        }, { inner: true });
+        // (the car's own bay, bay: true: the garage lifts the engine cover off it, as a mechanic does, and looks at the straight six)
+        K.part('body', () => {
           // -- under the cover: the roll hoop with the airbox behind the head (the intake's mouth dark on its front), its two stays --
           { const A = (sd) => [-0.375, 0.5, sd * 0.1], B = (sd) => [-0.62, 0.5, sd * 0.12], C = (sd) => [-0.4, 0.9, sd * 0.02], E = (sd) => [-0.5, 0.86, sd * 0.03];
             face([A(-1), A(1), C(1), C(-1)], CF2, [1, 0, 0]); face([B(-1), B(1), E(1), E(-1)], CF, [-1, 0, 0]); face([C(-1), C(1), E(1), E(-1)], CF2, [0, 1, 0]);
@@ -223,6 +226,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           tb([K.rx, 0.31, -0.108], [K.rx, 0.31, 0.108], 0.05, ALU2, 6, ALU, ALU);
           for (const sd of [-1, 1]) { if (!fit('amortizerji')) tb([-1.27, 0.4, sd * 0.07], [-1.53, 0.39, sd * 0.06], 0.013, TI, 5, TI, TI); if (!fit('vzmeti')) tb([-1.33, 0.398, sd * 0.068], [-1.5, 0.391, sd * 0.061], 0.024, SPR, 6, SPR, SPR); }
           K.deli('stabilizatorji', () => K.bar([-1.56, 0.385, -0.07], [-1.56, 0.385, 0.07], 0.008, TI, { n: 3 }));
+        }, { inner: true, bay: true });
+        K.part('body', () => {
           if (fit('akumulator')) bx(0.62, 0.78, 0.111, 0.139, -0.06, 0.06, CF2, 'ulrab');   // (the garage's battery: on a tray on the tub's floor)
           for (const id of ['akumulator', 'filter_zraka', 'vzmeti', 'amortizerji']) K.deli(id, () => {});
           // -- behind the nose: the tub's front end, the wishbones' brackets on it, the brake cylinders with their reservoirs, the dampers on top --
