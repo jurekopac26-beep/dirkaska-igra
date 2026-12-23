@@ -93,7 +93,7 @@
     const S = o.view.sola; let rows = '';
     for (const st of S.stopnje) {
       rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
-      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc([t.en, t.proga, t.avto].filter(Boolean).join(' · ')) + (t.done ? ' ✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
+      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc([t.en, t.proga, (t.avto || '').replace(/ /g, '\u00a0')].filter(Boolean).join(' · ')) + (t.done ? '\u00a0✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
         '<button type="button" class="go gold" data-sola="' + t.i + '">' + (t.done ? 'AGAIN' : 'START') + '</button></li>').join('');
     }
     return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
@@ -189,12 +189,15 @@
     const c = R.cam, C = window.AtlasSvet.CAM, narrow = W < H, th = (narrow ? 55 : C.pitch) * Math.PI / 180, sc = H / 1080;   // (v17b: the portrait screen looks down steeper)
     c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
     c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
-    const v = R.v3;
+    const v = R.v3, hd = narrow || !el ? null : el.querySelector('.atl-head'), hx = hd ? hd.offsetLeft : 0, hy = hd ? hd.offsetTop + hd.offsetHeight : 0;
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
       const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc * (narrow ? .55 : 1), 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
-      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); if (m.sc !== sc) { const e0 = m.el.querySelector('em'); m.sc = sc; m.w = m.el.offsetWidth; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } m.el.style.setProperty('--dx', (-(m.w - m.e2) / 2).toFixed(1) + 'px');   // (v21b: the capsule's middle over its pin)
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); if (m.sc !== sc) { const e0 = m.el.querySelector('em'); m.sc = sc; m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } 
+      let dx = -(m.w - m.e2) / 2;   // (v21b: the capsule's middle over its pin)
+      if (hd && sy - pin - m.h < hy) dx -= clamp(sx + dx + m.w + 10 * sc - hx, 0, m.w * .4);   // (its name not under the stars and coins top right: a little to the left, its pin where it was)
+      m.el.style.setProperty('--dx', dx.toFixed(1) + 'px');
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
     }

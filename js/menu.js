@@ -1611,7 +1611,7 @@
   function kkInfo(e) {
     const cup = e.kind === 'pokal', n = e.n + 1, N = e.dirke.length, g = e.gumb || {}, done = g.tip === 'nadaljuj' ? g.done || 0 : 0;
     let h = '<section class="kk-box kk-pv"><h4>' + (cup ? 'Championship' : 'Race') + ' · ' + n + ' drivers' + (cup ? '<small>race ' + Math.min(N, done + 1) + '/' + N + '</small>' : '') + '</h4>';
-    if (cup) h += '<div class="kk-3"><span><b>0</b> points total</span><span><b>—</b> place / ' + n + '</span><span><b>' + done + '/' + N + '</b> races</span></div>';
+    if (cup) h += '<div class="kk-3"><span><b>' + (done && g.tocke || 0) + '</b> points total</span><span><b>' + (done && g.mesto || '—') + '</b> place / ' + n + '</span><span><b>' + done + '/' + N + '</b> races</span></div>';
     if (e.zv) { const z = e.zv, k = z.findIndex(x => !x), last = k < 0 ? z.length : k;
       h += '<p class="kk-l">' + (cup ? 'Prize for the overall standings:' : 'Stars by place:') + '</p><p class="kk-zv">' + z.slice(0, last).map((x, i) => '<span>' + (i + 1) + '. <b>' + x + '★</b></span>').join('') + (last < n ? '<span>' + (last + 1) + '.–' + n + '. <b>0★</b></span>' : '') + '</p>'; }
     if (cup) h += '<p class="kk-rl">The races run in order from the 1st, you do not pick the track. Points per race for places 1–10: ' + KK_TOC.join('-') + ', 11–' + n + ': 0. On equal points, wins decide, then second places.</p>';
