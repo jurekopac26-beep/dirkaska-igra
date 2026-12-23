@@ -212,6 +212,7 @@ const RELATED = [
   [/^js\/render\.js$|^js\/cars\/(kamen|pescenjak|medved|cisterna)\.js$/, ['browser/rezervna-kolesa.test.mjs']],   // (their rocking from 50 %, their pieces)
   [/^js\/deli\/(barve|skriti)\.js$/, ['deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-barve.test.js', 'browser/deli-barve.test.mjs']],   // (the garage's parts, sklop 3)
   [/^js\/deli(\.js$|\/)|^js\/data\/deli\.js$|^js\/cars\/kolibri\.js$|^tests\/lib\/deli-geo\.js$/, ['deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-pregled.test.js', 'deli-barve.test.js', 'browser/maketa-delov.test.mjs']],   // (the parts on KOLIBRI looked at, sklop 4)
+  [/^js\/garage3d\.js$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-spodaj.test.mjs']],   // (the garage's scene: its whole flow, the view from below where that test is; browser/garages.test.mjs is the circuits' pit garages, not this one)
   [/^maketa-delov\/|^js\/render\.js$/, ['browser/maketa-delov.test.mjs']],   // (the parts' viewing page: Render.setShowView)
   [/^js\/replay|^css\/style\.css$/, ['browser/replay.test.mjs']],
   [/^js\/game\.js$/, ['browser/replay-cilj.test.mjs']],   // (the race behind the results after a replay: every car as the race had it before, replayEnd)
