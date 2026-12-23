@@ -185,13 +185,24 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       for (const sd of [-1, 1]) K.box(a - 0.02, 0.56, sd * 0.6, 0.12, 0.26, 0.12, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, IN);
       K.box(N - 0.38, 0.52, 0.6, 0.1, 0.14, 0.08, 0, [0.85, 0.88, 0.9], [0.2, 0.45, 0.75], true, IN);
     }
+    // the underside (seen on its roof: a strip from the tail to the nose between the wheels, wide plates between the axles
+    // and at both ends; above the sills' lower edge) and the wall between the bay and the cabin (seen without the bonnet: at the cowl, between the wheel tubs, wider over them)
+    const yF = clr + 0.09, UN = [0.11, 0.11, 0.115], zN = K.hw - K.wheels.w / 2 - 0.055, zW = w - 0.055;
+    const under = (xa, xb, z, y) => K.face([[xa, y, -z], [xb, y, -z], [xb, y, z], [xa, y, z]], UN, IN);
+    under(T + 0.1, N - 0.1, zN, yF); under(XA + 0.01, XB - 0.01, zW, yF - 0.008);
+    under(T + 0.06, K.arches[1].x - K.arches[1].half - 0.01, w - 0.1, yF + 0.03);
+    { const y = yF + 0.03, xA = K.arches[0].x + K.arches[0].half + 0.01, z0 = w - 0.07, z1 = w - 0.13, z2 = w - 0.27;   // (the nose's plan)
+      K.face([[xA, y, -z0], [N - 0.13, y, -z1], [N - 0.03, y, -z2], [N - 0.03, y, z2], [N - 0.13, y, z1], [xA, y, z0]], UN, IN); }
+    const xW = xCowl - 0.02, yW = hd - 0.05, yT = K.arches[0].y + K.arches[0].r + 0.01, zT = w - 0.17;
+    K.face([[xW, yF, zN], [xW, yF, -zN], [xW, yT, -zN], [xW, yW, -zT], [xW, yW, zT], [xW, yT, zN]], K.shade(P, 0.45), IN);
+    K.face([[xW, yF, -zN], [xW, yF, zN], [xW, yW, zN], [xW, yW, -zN]], DK, IN);
     // the cabin: the carpet and tunnel, the dashboard (its face falling to the knees), the binnacle with two dials, the vents, the
     // radio's lit display, the wheel (a rim of eight bars, two spokes, the hub, the column), the console with the lever and the hand
     // brake, the seats, the pedals; the door cards go with their doors
     K.face([[-1.25, clr + 0.02, 0.66], [0.75, clr + 0.02, 0.66], [0.75, clr + 0.02, -0.66], [-1.25, clr + 0.02, -0.66]], [0.075, 0.075, 0.08], IN);
     if (K.hi) K.box(0.15, clr + 0.02, 0, 0.9, 0.1, 0.24, 0, PL, PL, true, IN);
     const prof = (z) => [[xCowl - 0.03, 0.9], [0.65, 0.86], [0.55, 0.83], [0.5, 0.74], [0.53, 0.6], [0.7, 0.56], [0.88, 0.62]].map(([x, y]) => [x, y, z]);
-    K.skin([-0.68, -0.14, 0.14, 0.68].map(prof), (k, e) => (e === 2 || e === 3 ? PL2 : PL), PL, PL, IN);
+    K.skin([-0.68, 0.68].map(prof), (k, e) => (e === 2 || e === 3 ? PL2 : PL), PL, PL, IN);
     const DZ = -0.37, BK = [-1, 0, 0];
     K.box(0.59, 0.82, DZ, 0.14, 0.07, 0.3, 0, PL, PL, true, IN);
     if (K.hi) {   // (Visoki: the dials, the vents, the radio)
