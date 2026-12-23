@@ -1169,7 +1169,7 @@
       box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
       const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
       const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
-      const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
+      const e = exclPush(x, z, Math.max(L1, L2) + 6); e.ai = i; crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
     const carCols = [[0.9, 0.9, 0.88], [0.72, 0.12, 0.1], [0.62, 0.6, 0.56], [0.16, 0.16, 0.18], [0.82, 0.76, 0.62], [0.24, 0.36, 0.5], [0.95, 0.95, 0.94]];
@@ -1555,8 +1555,11 @@
         }
       }
       const kb = KN.indexOf('broad');
+      // (a tree of the map's row marked 2 and a gantry's wide circle (arch: its posts, its beam, the board to be read): the tree stays out only
+      // within 8 m of the gantry's line along the road, where it would stand in the post or its crown in the beam; farther along the row goes on, K75)
+      const rowExcluded = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz >= e.r * e.r) continue; if (e.ai == null || Math.abs(dx * T.tx[e.ai] + dz * T.tz[e.ai]) < 8) return true; } return false; };
       if (kb >= 0) for (let [x, z, row] of def.trees || []) { if (row && LK.rowOut) { const v = vrNear(x, z), sd = (x - T.px[v.i]) * T.nx[v.i] + (z - T.pz[v.i]) * T.nz[v.i] < 0 ? -1 : 1; if (v.dd < 1.5) { x += sd * T.nx[v.i] * (1.5 - v.dd); z += sd * T.nz[v.i] * (1.5 - v.dd); } } if (row === 2) { const v = vrNear(x, z), i = v.i, lat = v.lat, need = (lat > 0 ? T.br[i] : T.bl[i]) + 1.5 - Math.abs(lat); if (v.dd < 1.5 && need > 0) { x += (lat < 0 ? -1 : 1) * T.nx[i] * need; z += (lat < 0 ? -1 : 1) * T.nz[i] * need; } }   // (2: one that stood inside the barrier line is moved out to 1.5 m behind it too; the push above measures from the barrier outwards only)
-      if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95], row === 2); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road; 2: and planted whatever the thinning by the road, IChunks.add)
+      if ((row === 2 ? rowExcluded(x, z) : excluded(x, z)) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95], row === 2); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road; 2: and planted whatever the thinning by the road, IChunks.add)
     }
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
 

@@ -213,8 +213,10 @@
     st.shade = 0; st.stall = 0; st.court = 0; st.row = 0;
     for (const p of SHADE) st.shade += shadeHouse(chunk, p, clearOf);
     SHOPS.forEach(([bx, bz], q) => {   // the stall on the shop's road side, its long side along the road
-      const n = vrNear(bx, bz), i = n.i, side = n.lat > 0 ? 1 : -1; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
-      const [x, z] = onSide(i * T.ds, side, 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
+      const n = vrNear(bx, bz), i = n.i, side = n.lat > 0 ? 1 : -1, own = n.dd; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
+      // (a shop OpenStreetMap has within 4 m of the barrier line is the stall itself: it stands where the map has it, not pulled in to 1.4 m; the
+      // second one, 3.1 m out, is abeam of CP1's gantry, and at 1.4 m it stood against the gantry's post, K75)
+      const [x, z] = onSide(i * T.ds, side, own >= 1.4 && own <= 4 ? own : 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
       const g = chunk(x, z); if (!g) return;
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);

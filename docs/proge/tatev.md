@@ -185,6 +185,7 @@ Ista veja. Os, širina, višine, rob trka in fizika vožnje enaki; parkirani avt
 - Potreben golden kot zgoraj (samo `golden.yml`).
 
 ### Popravek po pregledu v igri, 23. 12. 2026 (biketraveler, K65)
+- **Ostanki pregleda, 23. 12. 2026 (biketraveler, K75)**: od 6 neizrisanih dreves drevoreda sta 2 izrisani (34 od 38): ob portalu CP3 drevo vrste izpade samo do 8 m od črte portala vzdolž ceste (prej cel krog portala, 17,9 m), zato stojita drevesi pri 5364 in 5384 m. Drevesi pri 5370 in 5376 m bi stali v stebru oziroma s krošnjo v nosilcu portala in ostaneta neizrisani; drevesi pri 5398 in 5406 m (rob pregrade pred serpentino) prav tako.
 
 Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vožnje enaki.
 
