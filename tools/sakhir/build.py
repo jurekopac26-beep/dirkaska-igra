@@ -290,6 +290,12 @@ def scenery():
         x, z, l, w, ang, hgt, kind, s, d = b; x -= OX; z -= OZ
         hh = hgt if hgt > 0 else 12.0 if l * w > 4000 else 7.5 if l * w > 500 else 5.0 if l * w > 100 else 3.0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    # the rest within 135 m (bld2, OSM outlines, 23. 12. 2026: the small buildings along the paddock and the infield, those past 60 m; one not
+    # a rectangle in four strips): kept apart from bld, so that the ground model (dem_fixed) stays as it is; the open roofs and carports
+    # (kind 1): their height negative
+    for x, z, l, w, ang, hgt, kind in J['bld2']:
+        x -= OX; z -= OZ; hh = hgt if hgt > 0 else 4.0 if kind else 7.5 if l * w > 500 else 5.0 if l * w > 100 else 3.0
+        bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), -hh if kind else hh]
     # the grandstands: [x, z, length, width, angle (deg), rows, front (+1: the side of +the angle's normal faces the road, -1 the other),
     # roof (per cent of the depth)]
     stands = []
@@ -379,7 +385,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-sakhir.js on js/world-rbring.js): terrain (dem: the same model, the big buildings' pits in
   // it filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the circuit's sand, 1 the lawns and the gardens,
   // 2 the open desert, 3 the car parks, the paddock and the buildings: ESA WorldCover, the canopy height and OSM), and sk: the buildings by
-  // the circuit (bld: [x, z, length, width, angle (deg), height]: OSM), the grandstands (stands: [x, z, length, width, angle (deg), rows,
+  // the circuit (bld: [x, z, length, width, angle (deg), height (negative: an open roof on posts)]: OSM), the grandstands (stands: [x, z, length, width, angle (deg), rows,
   // front, roof (%%), name]: OSM outlines), the pit building behind the garages (pitb: a box) and the round tower in the paddock (tower:
   // [x, z, radius, height]: OSM), the service roads round the circuit (svc: [points, x, z, ...]: OSM), the circuit's other layouts by the
   // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street

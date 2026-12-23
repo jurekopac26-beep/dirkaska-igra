@@ -45,21 +45,24 @@
   };
   // a wall by a line (f: x, z, x, z ...), h m high and 25 cm thick, following the ground in pieces of at most 8 m (as realizem 6's): its two
   // faces and its top in col, an end where a piece has no neighbour; the trees, the lots and the people 3 m off it
-  function wall(K, f, h, col) {
+  // (kos, Sakhir only: pieces of at most kos m, the ground taken as the highest and the lowest of both faces and the middle, so it neither
+  // sinks in nor floats over the dunes between two ends; a stretch under 8 m left between two gaps is not drawn)
+  function wall(K, f, h, col, kos = 0) {
     const { scen, nrGround, exclPush, CR } = K, P = pts(f), t = 0.125, cols = [col, col, col, col], keep = keeper(K);
     for (let k = 0; k + 1 < P.length; k++) {
       const a = P[k], b = P[k + 1], el = Math.hypot(b[0] - a[0], b[1] - a[1]); if (el < 0.05) continue;
-      const ux = (b[0] - a[0]) / el, uz = (b[1] - a[1]) / el, nx = -uz * t, nz = ux * t, n = Math.ceil(el / 8);
-      const at = (q) => [a[0] + ux * el * q / n, a[1] + uz * el * q / n], ok = (q) => q >= 0 && q < n && keep(...at(q)) && keep(...at(q + 1));
+      const ux = (b[0] - a[0]) / el, uz = (b[1] - a[1]) / el, nx = -uz * t, nz = ux * t, n = Math.ceil(el / (kos || 8));
+      const at = (q) => [a[0] + ux * el * q / n, a[1] + uz * el * q / n], ok0 = (q) => q >= 0 && q < n && keep(...at(q)) && keep(...at(q + 1)), kept = kos ? (() => {
+        const s = Array.from({ length: n }, (_, q) => ok0(q)); for (let q = 0; q < n; q++) if (s[q]) { let e = q; while (e + 1 < n && s[e + 1]) e++; if ((q || k === 0) && (e < n - 1 || k + 2 === P.length) && (e - q + 1) * el / n < 8) s.fill(false, q, e + 1); q = e; } return s; })() : null, ok = kept ? (q) => q >= 0 && q < n && kept[q] : ok0;
       for (let q = 0; q < n; q++) {
         if (!ok(q)) continue;
         const e0 = q ? q / n * el : -t, e1 = q + 1 < n ? (q + 1) / n * el : el + t;   // (a line's corners close)
-        const x0 = a[0] + ux * e0, z0 = a[1] + uz * e0, x1 = a[0] + ux * e1, z1 = a[1] + uz * e1, g0 = nrGround(x0, z0), g1 = nrGround(x1, z1);
+        const x0 = a[0] + ux * e0, z0 = a[1] + uz * e0, x1 = a[0] + ux * e1, z1 = a[1] + uz * e1, G = (x, z) => kos ? Math.max(...[-1, 0, 1].map(s => nrGround(x + s * nx * 3, z + s * nz * 3))) : nrGround(x, z), g0 = G(x0, z0), g1 = G(x1, z1), ft = kos ? 0.3 + Math.max(0, ...[-6, 0, 6].flatMap(s => [[x0, z0, g0], [x1, z1, g1], [(x0 + x1) / 2, (z0 + z1) / 2, (g0 + g1) / 2]].map(([x, z, y]) => y - nrGround(x + s * nx, z + s * nz)))) : 0.3;
         const V = (x, z, y, s) => [x + s * nx, y, z + s * nz], C = [(x0 + x1) / 2, (g0 + g1 + h) / 2, (z0 + z1) / 2], g = scen.get(C[0], C[2]);
-        for (const s of [-1, 1]) g.quadO(V(x0, z0, g0 - 0.3, s), V(x1, z1, g1 - 0.3, s), V(x1, z1, g1 + h, s), V(x0, z0, g0 + h, s), col, C);
+        for (const s of [-1, 1]) g.quadO(V(x0, z0, g0 - ft, s), V(x1, z1, g1 - ft, s), V(x1, z1, g1 + h, s), V(x0, z0, g0 + h, s), col, C);
         g.quadUp(V(x0, z0, g0 + h, -1), V(x1, z1, g1 + h, -1), V(x1, z1, g1 + h, 1), V(x0, z0, g0 + h, 1), cols);
-        if (!ok(q - 1) && !(q === 0 && k > 0)) g.quadO(V(x0, z0, g0 - 0.3, -1), V(x0, z0, g0 - 0.3, 1), V(x0, z0, g0 + h, 1), V(x0, z0, g0 + h, -1), col, C);
-        if (!ok(q + 1) && !(q === n - 1 && k + 2 < P.length)) g.quadO(V(x1, z1, g1 - 0.3, -1), V(x1, z1, g1 - 0.3, 1), V(x1, z1, g1 + h, 1), V(x1, z1, g1 + h, -1), col, C);
+        if (!ok(q - 1) && !(q === 0 && k > 0)) g.quadO(V(x0, z0, g0 - ft, -1), V(x0, z0, g0 - ft, 1), V(x0, z0, g0 + h, 1), V(x0, z0, g0 + h, -1), col, C);
+        if (!ok(q + 1) && !(q === n - 1 && k + 2 < P.length)) g.quadO(V(x1, z1, g1 - ft, -1), V(x1, z1, g1 - ft, 1), V(x1, z1, g1 + h, 1), V(x1, z1, g1 + h, -1), col, C);
         for (const [x, z] of [[x0, z0], [C[0], C[2]]]) { exclPush(x, z, 3); CR.exclAdd(x, z, 2); }
       }
     }
@@ -289,6 +292,6 @@
   chain('sosnova', (K) => { for (const f of SO13.wall) wall(K, f, 3, PANEL); fences(K, SO13.fence); });
   chain('pembrey', (K) => { fences(K, PE13.fence); });
   chain('zandvoort', (K) => { fences(K, ZA13.fence); });
-  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); const g = gates(K, SK13.gate); fences(K, [...SK13.fence, ...g], g); });
+  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC, 4); const g = gates(K, SK13.gate); fences(K, [...SK13.fence, ...g], g); });
   chain('quezaltepeque', (K) => { for (const f of QZ13.wall) wall(K, f, 2, CONC); fences(K, QZ13.fence); });
 })();
