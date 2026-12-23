@@ -4028,13 +4028,15 @@ const World = (function () {
   }
   // the surface of `meshes` under a point by the track's edge: their triangles by the metre, kept only in the 8 m squares by the edges (the
   // rows of the grid G). at(x, z, ref): of the triangles under the point the one nearest the height ref (the road's there: not another level's),
-  // or the highest lying on it (up to 1 m above: strips laid over the ground, overlapping pieces); null off them. In TO.mat the material there, with attr in TO the uv and the colour too
-  function triGrid(meshes, G, attr) {
+  // or the highest lying on it (up to 1 m above: strips laid over the ground, overlapping pieces); null off them. In TO.mat the material there, with attr in TO the uv and the colour too.
+  // flat: only the triangles lying nearly level (a surface laid on the ground, not a wall); over(x, z, y): is one of them at the point from the height y up to 0.5 m above it
+  function triGrid(meshes, G, attr, flat) {
     const TH = new Map(), tk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663, A = new THREE.Vector3(), B = new THREE.Vector3(), C3 = new THREE.Vector3(), R = {}, NB = new Set();
     for (let a = 0; a <= G.ns; a += Math.max(1, Math.round(2 / G.ds))) { GRB.row(G, a, R); for (const side of [-1, 1]) { const d = R.w + 0.8, cx = Math.floor(R.x + R.nx * d * side) >> 3, cz = Math.floor(R.z + R.nz * d * side) >> 3; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) NB.add(tk(cx + i, cz + j)); } }
     for (const m of meshes) { const pa = m.geometry.attributes.position, ua = attr && m.geometry.attributes.uv, ca = attr && m.geometry.attributes.color, ix = m.geometry.index, n = ix ? ix.count : pa.count;
       for (let t = 0; t + 2 < n; t += 3) { const ia = ix ? ix.getX(t) : t, ib = ix ? ix.getX(t + 1) : t + 1, ic = ix ? ix.getX(t + 2) : t + 2;
         A.fromBufferAttribute(pa, ia).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(pa, ib).applyMatrix4(m.matrixWorld); C3.fromBufferAttribute(pa, ic).applyMatrix4(m.matrixWorld);
+        if (flat) { const ux = B.x - A.x, uy = B.y - A.y, uz = B.z - A.z, wx = C3.x - A.x, wy = C3.y - A.y, wz = C3.z - A.z, nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; if (!(ny * ny > 0.64 * (nx * nx + ny * ny + nz * nz))) continue; }
         let tri = null;
         const x0 = Math.floor(Math.min(A.x, B.x, C3.x)), x1 = Math.floor(Math.max(A.x, B.x, C3.x)), z0 = Math.floor(Math.min(A.z, B.z, C3.z)), z1 = Math.floor(Math.max(A.z, B.z, C3.z));
         for (let cx = x0 >> 3; cx <= x1 >> 3; cx++) for (let cz = z0 >> 3; cz <= z1 >> 3; cz++) { if (!NB.has(tk(cx, cz))) continue;   // (a wide triangle: only its metres by the track)
@@ -4050,7 +4052,12 @@ const World = (function () {
       if (!ys.length) return null; let best = -1e9, bi = 0; for (let e = 0; e < ys.length; e++) if (ys[e] <= yn + 1 && ys[e] > best) { best = ys[e]; bi = e; }
       TO.mat = ls[bi][0].mat; if (attr) { const [t, l1, l2, l3] = ls[bi]; for (let e = 0; e < 5; e++) TO[e] = l1 * t[9 + e] + l2 * t[14 + e] + l3 * t[19 + e]; }
       return best; };
-    return { at, TO };
+    const over = (x, z, y) => { const a = TH.get(tk(x, z)); if (!a) return false;
+      for (let e = 0; e < a.length; e++) { const t = a[e], d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (Math.abs(d) < 1e-9) continue;
+        const l1 = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, l2 = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d, l3 = 1 - l1 - l2;
+        if (l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue; const yy = l1 * t[1] + l2 * t[4] + l3 * t[7]; if (yy > y - 0.001 && yy < y + 0.5) return true; }
+      return false; };
+    return { at, TO, over };
   }
   function verge(o) {
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
@@ -4096,6 +4103,10 @@ const World = (function () {
     o.root.updateMatrixWorld(true); const vv = new THREE.Vector3();
     const gms = []; o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material && !Array.isArray(m.material) && (m === o.ground || m.material.userData.grassLook)) gms.push(m); });   // (the ground and the grass strips laid over it by the road)
     const gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, G = o.gGrid, own = !(G && gc);   // (own: a corridor builder's ground, not the default builder's grid)
+    // what lies on the grass by the road and is not grass (a run-off's asphalt and its narrowing ends, a painted band, gravel, a path: whatever a builder laid there,
+    // also where the core still drives on grass): no bump over it, the strip ends at its edge. Not the see-through layers (the tyre marks, the shade, the wear)
+    const cov = []; o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && m.visible && m.geometry && m.geometry.attributes.position && m.material && !Array.isArray(m.material) && !gms.includes(m) && !m.material.transparent && !(m.material.opacity < 1)) cov.push(m); });
+    const CV = triGrid(cov, M, false, true);
     const TG = triGrid(gms, M, own), END = (a) => clamp(Math.min(a, ns - a) / 3, 0, 1);   // (END: the bumps fade out to the strip's two ends, the start line's seam and an open track's ends)
     const near = [], under = new Map(); let any = 0;   // (under: how many of the strip's points lie on each of the grass materials)
     for (const side of [-1, 1]) {
@@ -4105,7 +4116,7 @@ const World = (function () {
         let bar = 1e9; if (BR) for (let j = R.i - 1; j <= R.i + 2; j++) bar = Math.min(bar, BR[T.open ? clamp(j, 0, T.N - 1) : (j + T.N) % T.N]); room[a] = bar - R.w;
         for (let b = 0; b <= nl; b++) { const d = R.w + a0 + b * dd, x = R.x + R.nx * d * side, z = R.z + R.nz * d * side, k = a * W + b;
           P[k * 3] = x; P[k * 3 + 2] = z; if (a0 + b * dd > room[a] - 0.3 || (T.open && (a < 1 || a > ns - 1)) || T.surface(T.query(x, z, R.i, q)) !== 2 || pitRoadAt(x, z, 0.5)) continue;   // (an open track's very ends: the ground's own edge, no strip)
-          const y0 = TG.at(x, z, R.y); if (y0 === null) continue; ok[k] = 1; P[k * 3 + 1] = y0; if (TG.TO.mat.userData.grassLook) under.set(TG.TO.mat, (under.get(TG.TO.mat) || 0) + 1);
+          const y0 = TG.at(x, z, R.y); if (y0 === null || CV.over(x, z, y0)) continue; ok[k] = 1; P[k * 3 + 1] = y0; if (TG.TO.mat.userData.grassLook) under.set(TG.TO.mat, (under.get(TG.TO.mat) || 0) + 1);
           UV[k * 2] = x / 14; UV[k * 2 + 1] = -z / 14;
           let r = 1, g = 1, bl = 1; if (G && gc) { const ii = clamp(Math.round((x - G.x0) / G.cell), 0, G.nx), jj = clamp(Math.round((z - G.z0) / G.cell), 0, G.nz), kk = (jj * (G.nx + 1) + ii) * 3; r = gc.array[kk]; g = gc.array[kk + 1]; bl = gc.array[kk + 2]; } else { r = TG.TO[2]; g = TG.TO[3]; bl = TG.TO[4]; }   // (the lawn's own colour under the point: no lighter band)
           C[k * 3] = r; C[k * 3 + 1] = g; C[k * 3 + 2] = bl; } }
@@ -4566,7 +4577,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); grbine(o); verge(o); kamenci(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); ownRnd(() => grbine(o)); verge(o); ownRnd(() => kamenci(o)); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before; the grass's bumps and the gravel's stones, on VISOKA only, the same)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
