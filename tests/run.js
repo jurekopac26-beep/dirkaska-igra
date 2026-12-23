@@ -52,7 +52,7 @@ const SECS = {
   'browser/pitcam.test.mjs': 490, 'browser/okolje.test.mjs': 481, 'browser/pitkit.test.mjs': 418, 'browser/hudcol.test.mjs': 358,
   'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 318, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
   'browser/pauseinfo.test.mjs': 309, 'browser/online.test.mjs': 267, 'browser/nova.test.mjs': 510, 'browser/pitahead.test.mjs': 242,
-  'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227,
+  'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227, 'browser/sever.test.mjs': 60,
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 216, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 199, 'browser/radio.test.mjs': 193,
   'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 172, 'browser/onchamp.test.mjs': 171,
@@ -65,7 +65,7 @@ const SECS = {
   'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104,
   'browser/fuel.test.mjs': 103, 'browser/medvode-net.test.mjs': 102, 'browser/roadside.test.mjs': 99, 'browser/pitlights.test.mjs': 98,
   'browser/kolibri-hud.test.mjs': 155, 'browser/slip.test.mjs': 97, 'browser/flags.test.mjs': 94, 'browser/newver.test.mjs': 91,
-  'browser/nvschool.test.mjs': 91, 'browser/vnos.test.mjs': 90, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
+  'browser/nvschool.test.mjs': 91, 'browser/vnos.test.mjs': 90, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/ptice.test.mjs': 138, 'browser/marbles.test.mjs': 81,
   'browser/carcull.test.mjs': 80, 'browser/napake-slika.test.mjs': 74, 'browser/faults.test.mjs': 73, 'browser/atmos.test.mjs': 71,
   'browser/career.test.mjs': 71, 'browser/hlvid.test.mjs': 70, 'browser/voices.test.mjs': 69, 'browser/rio.test.mjs': 68,
   'browser/camtilt.test.mjs': 67, 'browser/forecast.test.mjs': 62, 'browser/napake-seznami.test.mjs': 62, 'browser/napake.test.mjs': 61,
@@ -187,6 +187,7 @@ const RELATED = [
   [/^js\/(core|comm)\.js$|^js\/data\/sovoznik-en\.js$|^tools\/sovoznik-glas\.py$/, ['sovoznik-glas.test.js']],   // (the co-driver's recorded voice: his words in the sheet, the calls said from it)
   [/^js\/(comm|sfx)\.js$|^js\/data\/sovoznik-en\.js$/, ['browser/sovoznik.test.mjs']],   // (the calls said in the recorded voice, not by the browser's)
   [/^js\/input\.js$/, ['browser/ctrl.test.mjs', 'browser/pad.test.mjs']],
+  [/^js\/game\.js$|^js\/tracks\/(harju|silkeborg|kagerod|koli)\.js$|^tests\/browser\/lib\.mjs$/, ['browser/sever.test.mjs']],   // (winter by default on the tracks of the north, the player's pick kept per track)
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
@@ -200,7 +201,7 @@ const RELATED = [
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],
   [/^js\/sfx\.js$/, ['browser/sound.test.mjs', 'browser/zvok-dirka.test.mjs', 'browser/zvok-telefon.test.mjs', 'browser/zvok-izklopljen.test.mjs', 'browser/okolje.test.mjs']],
   [/^js\/world-zivali\.js$|^tools\/zvoki-pasovi\.mjs$|^js\/comm\.js$/, ['browser/okolje.test.mjs']],   // (the sounds by the road: their zones from the woods and the herds, js/sfx-okolje.js; the commentator cuts the announcer)
-  [/^js\/lang(\.js$|\/)|^js\/tracks\//, ['lang.test.js', 'lang-proge.test.js', 'imena.test.js', 'viri.test.js']],   // (a track's English name and description)
+  [/^js\/lang(\.js$|\/)|^js\/tracks\//, ['lang.test.js', 'lang-proge.test.js', 'imena.test.js', 'viri.test.js', 'zvestoba.test.js']],   // (a track's English name and description)
   [/^index\.html$|^tests\/lang-proge\.test\.js$|^tests\/lib\/lang-vir\.js$/, ['lang-proge.test.js']],   // (js/lang/<id>.js: a file a track, loaded before js/lang.js)
   [/^js\/lang(\.js$|\/)|^js\/tracks\/|^assets\/tracks\//, ['meni-jeziki.test.js']],   // (every real track's menu pictures and its texts in both languages, O-2-22)
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
@@ -227,6 +228,7 @@ const RELATED = [
   [/^js\/input\.js$/, ['browser/napake-zastavice.test.mjs', 'browser/napake-samodejno.test.mjs']],
   [/^js\/(input|menu|game|render)\.js$|^css\/style\.css$|^index\.html$/, ['browser/telefon.test.mjs']],   // (the phone's profile: the menu by touch, Jezero and Toskana, touch steering, 20 s of driving, the frames a second with the processor slowed; O-2-14)
   [/^tools\/posnetek\.mjs$/, ['browser/napake-posnetek.test.mjs']],
+  [/^tools\/zvestoba\.mjs$|^docs\/realizem-zvestoba\.(json|md)$|^js\/geo\.js$/, ['zvestoba.test.js']],   // (docs/realizem-zvestoba.md)
   [/^js\/(core|napake)\.js$|^tools\/(lestvica-preveri|voznja)\.mjs$|^tests\/lib\/(core|sim)\.js$/, ['vnos.test.js']],   // (Svetovna lestvica, ponovljivost: a run's input recorded and replayed in Node by the game's physics, docs/svetovna-lestvica.md; the record in the .rrp's header)
   [/^tools\/lestvica-(preveri|meje)\.mjs$|^js\/(core|vnos)\.js$|^tests\/lib\/(core|sim)\.js$/, ['lestvica-preveri.test.js']],   // (Svetovna lestvica, seja 2: the times waiting on the server checked in Node, tools/lestvica-preveri.mjs --krog against a fake server)
   [/^streznik\/|^tools\/lestvica-(meje|skrbnik)\.mjs$|^js\/lestvica\.js$|^\.github\/workflows\/lestvica-preveri\.yml$/, ['svet-streznik.test.js']],   // (Svetovna lestvica, seja 3: the server's Worker in Node against a fake D1, R2 and GitHub; the keeper's tool; the client's constants)
@@ -253,6 +255,7 @@ const RELATED = [
   [/^js\/zabava(\.js$|\/)|^css\/zabava\.css$/, ['zabava.test.js', 'browser/zabava.test.mjs', 'lang.test.js']],   // (Zabava: the novelties, docs/zabava.md)
   [/^js\/shramba\.js$/, ['browser/share.test.mjs', 'browser/profil.test.mjs']],   // (the saved game kept safe: the profile file and its import go through it)
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
+  [/^js\/render\.js$/, ['browser/ptice.test.mjs']],   // (no birds over a circuit; the kind of bird by the country: Birds, BIRD_KIND; a track's ptice)
   [/^js\/core\.js$|^js\/data\/voznja\.js$/, ['zgumirana-linija.test.js']],   // (the rubbered-in line by the player's driving: the line itself and the driving not changed, docs/zgumirana-linija.md)
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
   [/^js\/garaza-dno\.js$/, ['browser/garage-spodaj.test.mjs']],   // (the garage's bottom under the vehicles without their own: the view from below)

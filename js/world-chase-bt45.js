@@ -142,7 +142,7 @@
     const [st, badP] = v, { nrGround, nrLC, nrNear } = API, skipLC = (c) => c === 3;
     const lawn = (dE) => 1 - clamp((dE - 14) / 10, 0, 1);   // (the watered lawn by the track: green to ~14 m past the road's edge, straw from ~24 m, as the look's colMod)
     // past the fences to ~24 m: the lawn's greener and yellowed patches, at its end the straw coming in; a few tufts where it is dry
-    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.0, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
+    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.8, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
       put: (soft, gT, x, y, z, o, R, c, dE) => { const u = R(), l = lawn(dE);
         if (R() < l) { const Pp = u < 0.42 ? P2(R, TZ.grassD, 0.9, 1.3) : u < 0.78 ? P2(R, TZ.grass, 0.9, 1.3) : P2(R, TZ.dry, 0.8, 1.0);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'trata'; }
@@ -160,5 +160,5 @@
 
   const L = API.rbLook || {};
   if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
-  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soil7; tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
+  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soilK(5); tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
 })();

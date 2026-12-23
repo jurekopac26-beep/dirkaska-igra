@@ -60,6 +60,16 @@
     }
   }
 
+  /* Realizem G (docs/realizem/paket-g.md): the measured band 8–60 m from the road (tools/proga-podatki.py `cover`, ESA WorldCover 2021 and
+     the Sentinel-2 mosaic of the same year; 86 sections of 50 m, the frame of js/geo.js: def.lc's forest on WorldCover's trees with a
+     correlation of 0.99 by section and side, no shift). Built-up 48.4 % (the circuit's run-offs, paddock and car parks), grass 42.2 %, trees
+     6.7 %, crops 2.7 %. Only the hue of the plants moves (World.rastje.MOC); the builder draws no tree more. Keyed by the track's id: the other
+     themes of this builder (Bathurst, Rio, Crystal Palace) stay as they are. */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.rbring) {
+    World.rastje.MERITVE.rbring = { podnebje: 'Dfb', lat: 47.220015, lon: 14.765109, delez: { drevesa: 0.067, trava: 0.422, pozidano: 0.484 },
+      barva: { drevesa: 0x353a2d, trava: 0x525344, pozidano: 0x66635c }, drevesa: ['smreka', 'bukev'] };
+  }
+
   /* ================= STYRIA CIRCUIT (theme 'rbring') =================
      The top-category circuit at Spielberg in Styria (4.3 km), in its real layout and heights. The terrain tiles, the land cover forest and the
      road ribbons are the Nordschleife's corridor builder (nrPrep and the nr* helpers read def.dem and def.lc); the scenery is its own: pale
@@ -471,7 +481,9 @@
     const hyS = (s) => T.elevAt(wrapS(s)).y;
     const PD = def.pit, PB = def.pitBuilding || [-230, 70];
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
-    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell;   // (wearCell: js/world.js, roadWear)   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
+    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell;   // (wearCell: js/world.js, roadWear)
+    // the tyre marks out of the corners (Odločitve, »realizem-gumi«, option 2 since 5. 12.): on by default, ?gumi=0 off, ?gumi=1 the exits alone; off on frozen tracks, on ice and on the 1930s' tracks
+    const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '0' ? 0 : g === '1' ? 1 : 2; } catch (_) { return 2; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
     const XRB = THEME === 'bathurst' || def.pending || def.test ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst and the frozen tracks as they were)
     nrPrep();
@@ -493,7 +505,7 @@
     // (the straight is straight here: a point is projected on the chord between its two ends); none without pits
     P.pad = (x, z, h) => h;
     if (PD && !LK.pitBox) {
-      const a = atS(sAt(PB[0] - 60), 0), b = atS(sAt(PB[1] + 60), 0), sa = sAt(PB[0] - 60);
+      const PP = def.pitPad || PB, a = atS(sAt(PP[0] - 60), 0), b = atS(sAt(PP[1] + 60), 0), sa = sAt(PP[0] - 60);   // (pitPad: where the level ground is, if not under the pit building only)
       const ux = b[0] - a[0], uz = b[1] - a[1], Lp = Math.hypot(ux, uz), tx = ux / Lp, tz = uz / Lp, nx = -tz, nz = tx;
       P.pad = (x, z, h) => { const al = (x - a[0]) * tx + (z - a[1]) * tz, lat = (x - a[0]) * nx + (z - a[1]) * nz;
         if (al < -40 || al > Lp + 40 || lat < 11.5 || lat > 125) return h;
@@ -545,6 +557,8 @@
     const secT = new Float32Array(N), brk = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = PER ? 18 + Math.floor(crH(k, 3, 97) * 50) : 60 + Math.floor(crH(k, 3, 97) * 70), t = PER ? 0.9 + crH(k, 5, 97) * 0.15 : 0.94 + crH(k, 5, 97) * 0.09; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }   // (the 1930s: tar macadam laid in shorter, more uneven stretches)
     for (const c of T.corners) if (c.sev >= 2) for (let k = -70; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-70, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
+    if (GUMI > 1) for (const c of T.corners) if (c.sev >= 2) { const len = (c.i1 - c.i0 + N) % N, e = Math.round(40 / ds);   // (?gumi=2: the band darker through the corner and out of it as well, fading over 40 m)
+      for (let k = 0; k <= len + e; k++) { const i = (c.i0 + k) % N, f = 0.8 * (k <= len ? 1 : 1 - sstep(len, len + e, k)); if (f > brk[i]) brk[i] = f; } }
     const shade = PER ? (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.84 - (0.1 + 0.08 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.6) k += 0.06 * sstep(w * 0.6, w, Math.abs(o)); return [k * 1.04, k, k * 0.92]; }   // (the 1930s: a warmer tar macadam, the racing line less rubbered, its edges paler where the cars seldom run and the dust settles)
       : (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.85 - (0.16 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.92) k -= 0.03; if (LK.road) k = LK.road(i, o, k); return [k, k, k * 1.02]; };   // (LK.road: Rio's worn asphalt)
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
@@ -642,6 +656,21 @@
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = c.sev >= 3 ? 5 : 3; n > 0; n--)   // tyre marks into the corner, along the racing line
         put((c.i0 - 4 - Math.floor(RD() * 34) + N) % N, 10 + Math.floor(RD() * 7), (RD() - 0.5) * 1.8, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.45 + RD() * 0.4, 2, true);
+      if (GUMI) {   // by default (option 2); ?gumi=0 off, ?gumi=1 the exits alone: the marks out of the corners as well, from the slowest point on, lighter and wider
+        // spread (the cars slide out under power), and denser braking marks; the zones as js/world.js's tyreMarks finds them (the pace falls by
+        // 8 m/s or more), their own random stream (RD's sequence above stays the same)
+        const v = T.speedProfile(16.5, 13, 85), RG = rng(4321), falls = (k) => v[(k + 1) % N] < v[k % N] - 0.005;
+        for (let i = 0; i < N; i++) {
+          if (!falls(i) || falls((i - 1 + N) % N)) continue;
+          let j = i; while (j - i < N / 2 && falls(j)) j++;
+          const drop = v[i] - v[j % N], ne = Math.round((14 + Math.min(20, drop)) / ds), nb = Math.min(j - i, Math.round(60 / ds));
+          if (drop < 8 || j - i < 6) continue;
+          for (let m = 2 + Math.floor(RG() * 2); m > 0; m--)   // the exit: two or three cars' worth, from the slowest point towards the track-out
+            put((j + Math.floor(RG() * ne * 0.25)) % N, Math.max(6, Math.floor(ne * (0.55 + RG() * 0.45))), (RG() - 0.5) * 2.6, 1.25, 26 + (RG() < 0.5 ? 1 : 0), 0.3 + RG() * 0.25, 2, true);
+          if (GUMI > 1) for (let m = 2; m > 0; m--)   // the braking: two more, in its last 60 m
+            put((j - nb + Math.floor(RG() * nb * 0.4) + N) % N, Math.max(6, Math.floor(nb * (0.5 + RG() * 0.4))), (RG() - 0.5) * 1.4, 1.25, 26 + (RG() < 0.35 ? 1 : 0), 0.4 + RG() * 0.3, 2, true);
+        }
+      }
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under cracks under tyre marks)
       const rbs = new Map();
       for (const [i0, n, c, hw, cell, a, , fol] of dcs) {
@@ -949,7 +978,12 @@
         gp.quadUp(at(s0, pi.o + 3.18, 0.033), at(s0, pi.o + 3.36, 0.033), at(s1, pj.o + 3.36, 0.033), at(s1, pj.o + 3.18, 0.033), [wl, wl, wl, wl]);   // solid line on the outer edge
         if (((q / 2) | 0) % 2 === 0) gp.quadUp(at(s0, pi.o - 3.36, 0.033), at(s0, pi.o - 3.18, 0.033), at(s1, pj.o - 3.18, 0.033), at(s1, pj.o - 3.36, 0.033), [wl, wl, wl, wl]);   // dashed inner line
         if (pi.t > 0.999 && pj.t > 0.999) { gp.quadUp(at(s0, pi.o + 3.5, 0.022), at(s0, pi.o + 12.5, 0.022), at(s1, pj.o + 12.5, 0.022), at(s1, pj.o + 3.5, 0.022), LK.apron ? LK.apron(q) : [apC, apC, apC, apC]);   // concrete apron (LK.apron: Rio's, weathered slab by slab)
-          if (q % 20 === 0) gp.quadUp(at(s0, pi.o + 3.5, 0.03), at(s0, pi.o + 3.7, 0.03), at(s1, pj.o + 3.7, 0.03), at(s1, pj.o + 3.5, 0.03), [wl, wl, wl, wl]); }   // (dashes along the fast lane's edge)
+          if (q % 20 === 0) gp.quadUp(at(s0, pi.o + 3.5, 0.03), at(s0, pi.o + 3.7, 0.03), at(s1, pj.o + 3.7, 0.03), at(s1, pj.o + 3.5, 0.03), [wl, wl, wl, wl]);   // (dashes along the fast lane's edge)
+          if (def.pitDrain) { const dr = [0.12, 0.12, 0.13], jt = [0.62, 0.63, 0.6], st = [0.5, 0.52, 0.55];   // (Štajerska: the apron's channel drain at the garages' foot, a steel bar across it every 2 m, the slabs' joints: one along the middle, one across the middle of each 10 m box)
+            gp.quadUp(at(s0, pi.o + 11.95, 0.028), at(s0, pi.o + 12.25, 0.028), at(s1, pj.o + 12.25, 0.028), at(s1, pj.o + 11.95, 0.028), [dr, dr, dr, dr]);
+            gp.quadUp(at(s0, pi.o + 11.95, 0.031), at(s0, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 11.95, 0.031), [st, st, st, st]);
+            gp.quadUp(at(s0, pi.o + 7.97, 0.026), at(s0, pi.o + 8.03, 0.026), at(s1, pj.o + 8.03, 0.026), at(s1, pj.o + 7.97, 0.026), [jt, jt, jt, jt]);
+            if (((q % 10) + 10) % 10 === 4) gp.quadUp(at(s0 + 0.97, pi.o + 3.7, 0.026), at(s0 + 0.97, pi.o + 11.95, 0.026), at(s0 + 1.03, pi.o + 11.95, 0.026), at(s0 + 1.03, pi.o + 3.7, 0.026), [jt, jt, jt, jt]); } }
       }
       pitJunction(gl, gp, hyS);   // the deceleration and acceleration lanes, the gores (in the lane's meshes)
       const TEAM = [[0.12, 0.16, 0.36], [0.85, 0.12, 0.14], [0.16, 0.46, 0.3], [0.96, 0.52, 0.1], [0.94, 0.94, 0.92], [0.14, 0.14, 0.16], [0.16, 0.36, 0.8], [0.1, 0.62, 0.72], [0.96, 0.78, 0.12], [0.55, 0.26, 0.7], [0.4, 0.42, 0.46], [0.7, 0.1, 0.1], [0.2, 0.3, 0.55]];
@@ -1129,14 +1163,15 @@
     const TC = LK.tier || [[0.7, 0.71, 0.74], [0.58, 0.59, 0.62], [0.62, 0.63, 0.66]], RC = LK.roof || [[0.93, 0.94, 0.95], [0.62, 0.64, 0.68], [0.85, 0.86, 0.88]];   // (the tiers' and the roof's colours: concrete and steel, or the 1930s' timber)
     const tierScen = LK.tierCast === false ? new Chunks(128 * CKF) : scen;   // (a look can keep the tiers out of the shadow pass: the roof, the back wall and the columns still cast)
     let nStands = 0;
-    for (const [sa, sb, side, rows, roof, sections, orange, name, front] of def.stands || []) {   // (front: where a track's sources put the stand's front, m from the centre line; else 2.6 m behind the barrier)
+    for (const [sa, sb, side, rows, roof, sections, orange, name, front] of def.stands || []) {   // (front: the stand's front from the centre line, from its OSM outline: a number, or [at sa, at sb])
+      const frontAt = (d) => Array.isArray(front) ? front[0] + (front[1] - front[0]) * clamp((d - sa) / (sb - sa), 0, 1) : front || 0;
       const dep = 0.95, rise = 0.6, secL = (sb - sa) / sections, gap = sections > 1 ? 3 : 0, cg = crowdG[orange ? 1 : 0];
       for (let sec = 0; sec < sections; sec++) {
         const a = sa + sec * secL + gap / 2, b = sa + (sec + 1) * secL - gap / 2, rows2 = [], st = [];
         // stations every 5 m: the tiers run as straight lines along the stand (the ground at the front, smoothed over +-15 m), the whole
         // profile lifted where the slope behind would come through a tier (that lift smoothed too)
         for (let d = a; d <= b + 0.01; d += Math.min(5, Math.max(1, b - d))) {
-          const s = sAt(d), i = T.idx(s), f0 = Math.max((side > 0 ? T.br[i] : T.bl[i]) + 2.6, front || 0), g0 = nrGround(...atSf(s, side * f0).slice(0, 2)) + 0.1; let lift = 0;
+          const s = sAt(d), i = T.idx(s), f0 = Math.max((side > 0 ? T.br[i] : T.bl[i]) + 2.6, frontAt(d)), g0 = nrGround(...atSf(s, side * f0).slice(0, 2)) + 0.1; let lift = 0;
           for (let k = 0; k < rows; k++) lift = Math.max(lift, nrGround(...atSf(s, side * (f0 + (k + 1) * dep)).slice(0, 2)) + 0.35 - (g0 + 0.55 + k * rise));
           st.push({ s, f0, g0, lift });
         }
@@ -1197,7 +1232,7 @@
         // near edge of the road (height < 0.88 x offset - 4.4 m); its own mesh, faded out while such a camera is inside it (out.dyn.fade)
         const [wd, wsd] = def.wing, S0 = wd - 45, S1 = wd + 45, nav = [0.11, 0.15, 0.3], red = [0.86, 0.12, 0.16];
         const stl = [0.8, 0.83, 0.87], stl2 = [0.72, 0.75, 0.8], stlD = [0.56, 0.59, 0.64], und = [0.3, 0.33, 0.38], gls = [0.28, 0.4, 0.52], band = [0.9, 0.9, 0.9], flp = [0.1, 0.34, 0.66];
-        const WQ = (d, o, y) => { const s = sAt(d), [x, z] = atSf(s, wsd * o); return [x, hyS(s) + y, z]; }, gRel = (d, o) => { const q = WQ(d, o, 0); return nrGround(q[0], q[2]) - q[1]; };
+        const wsh = def.wing[2] || 0, WQ = (d, o, y) => { const s = sAt(d), [x, z] = atSf(s, wsd * (o + wsh)); return [x, hyS(s) + y, z]; }, gRel = (d, o) => { const q = WQ(d, o, 0); return nrGround(q[0], q[2]) - q[1]; };
         const g = new GB();
         const up = [[23.2, 13.6], [24.5, 14.4], [27, 15.6], [31, 17.2], [36, 19.0], [41, 20.6]], lo = [[23.5, 12.8], [25, 13.2], [27, 14.0], [31, 15.9], [36, 18.1], [41, 20.2]];
         const fU = [[40.2, 22.0], [42.5, 23.2], [45, 24.3], [47.5, 25.0]], fL = [[40.4, 21.6], [42.5, 22.7], [45, 23.9], [47.5, 24.7]];
@@ -1459,7 +1494,8 @@
         }
       }
     }
-    if (LK.roos) {   // Bathurst: kangaroos in mobs on the open pastures 60-220 m from the road (out.dyn.roos: World.update moves them)
+    if (LK.roos && !(World.noAnimals && World.noAnimals(API.T && API.T.def))) {   // (a circuit has no animals, 24. 11. 2026: World.noAnimals, js/world-zivali.js)
+    //   // Bathurst: kangaroos in mobs on the open pastures 60-220 m from the road (out.dyn.roos: World.update moves them)
       const RR = rng(4343), L2 = [], ok = (x, z) => nrLC(x, z) !== 1 && nrDist(x, z) > 30 && nrSlope(x, z) < 0.35;
       for (let tries = 0, mobs = 0; tries < 500 && mobs < 7; tries++) {
         const x = P.x0 + 150 + RR() * (P.x1 - P.x0 - 300), z = P.z0 + 150 + RR() * (P.z1 - P.z0 - 300), rd = nrDist(x, z);
@@ -1557,6 +1593,12 @@
         nrShade(x, z, wid * CR0[sp], 1); nTrees++;
       }
     }
+    // Realizem G: the measured hue (js/world-rastje.js) on the leaves (the unit trees' green vertices, the trunks keep theirs) and on the ground's
+    // material, asked while the ground's colours are still the game's own; World.rastje.aktivna leaves every other track as it was
+    const rbLt = World.rastje ? World.rastje.listje(def, tk.concat(tf)) : null;
+    const rbRt = World.rastje ? World.rastje.tla(def, { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol, x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT }) : null;
+    if (rbRt) gMat.color.setRGB(rbRt[0], rbRt[1], rbRt[2]);
+    if (rbRt || rbLt) out.rastje = { moc: World.rastje.MOC, tla: rbRt, drevesa: rbLt };
     for (const t of tk) t.addTo(root, true);
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);

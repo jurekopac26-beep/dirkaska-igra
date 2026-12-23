@@ -6,6 +6,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js as it is, 0.57 with no shift and no better within 10 m, def.lc being OSM's woods in 16 m cells, which OSM of
+     15. 11. 2026 still matches) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.nring) {
+    World.rastje.MERITVE.nring = { podnebje: 'Cfb', lat: 50.33792, lon: 6.950668, delez: { drevesa: 0.755, trava: 0.184, pozidano: 0.061 },
+      barva: { drevesa: 0x394036, trava: 0x4a5041, pozidano: 0x57564f } };
+  }
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, NRT, RB, TAU, atS, atSf, box, parkedCar, clamp, cone, crH, crowdAt, crowdCtx, crowdFinish, crowdRun, crowdUV, cyl, gable,
@@ -299,9 +305,16 @@
     /* ---- buildings (OpenStreetMap footprints near the track) and the T13 grandstand ---- */
     let nBld = 0; const crB0 = excl.length;
     yield;
+    // (the houses: the builder of js/world-stavbe.js with Germany's kit, where the track has it; the halls and the grandstand stay here)
+    const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
+    // (the ground round the houses: the map's car parks and unpaved ways and, where the map has nothing at a house, a modest yard, driveway and
+    // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
+    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard }) : null;
     for (const [bx, bz, L, W, ang, H, k] of def.bld || []) {
+      bi++;
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[L / 2, W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [-L / 2, -W / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let clash = false, y0 = 1e9; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); }
+      let clash = false, y0 = 1e9, dnH = 1e9, riH = -1;   // (dnH, riH: how far beyond the road's barrier the house stands, the nearest sample)
+      for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
       if (clash) continue;
       const g = scen.get(bx, bz); nBld++; CR.block(bx, bz, L, W, ang);   // (nobody stands inside it)
       if (k === 2) {   // grandstand: tiers climbing away from the track, a crowd on every tier, roof on pillars
@@ -320,8 +333,15 @@
         box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, wc, [0.5, 0.52, 0.55]);
         exclPush(bx, bz, Math.max(L, W) / 2 + 4);
       } else {   // house: rendered walls, a pitched roof along the long side
-        const hh = H || 5.6 + R() * 2.2, walls = [[0.93, 0.9, 0.84], [0.96, 0.95, 0.92], [0.86, 0.82, 0.74], [0.9, 0.86, 0.8]], roofs = [[0.32, 0.3, 0.32], [0.46, 0.22, 0.16], [0.24, 0.24, 0.27]];
-        box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, vary(walls[Math.floor(R() * walls.length)], R, 0.06), null, true);
+        const hh = H || 5.6 + R() * 2.2, walls = [[0.93, 0.9, 0.84], [0.96, 0.95, 0.92], [0.86, 0.82, 0.74], [0.9, 0.86, 0.8]], roofs = [[0.32, 0.3, 0.32], [0.46, 0.22, 0.16], [0.24, 0.24, 0.27]], uw = R();
+        if (HS && L * W < 1500) {   // (the builder's house: the same three draws as below, so that all else in the world stays where it was)
+          // (a small footprint is a shed or a garage unless the map says it is high; its height and every house's floors are the builder's to
+          // decide, by the map's height where it has one)
+          const small = L * W < 45;
+          HS.put({ x: bx, z: bz, L, W, ang, y0, hh: small && !H ? 0 : hh, type: small && !(H > 3.6) ? 'small' : 'house', u: [uw, R(), R()], dn: dnH, ri: riH, id: bi });
+          exclPush(bx, bz, Math.max(L, W) / 2 + 3); continue;
+        }
+        box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, vary(walls[Math.floor(uw * walls.length)], R, 0.06), null, true);
         if (L * W < 1500) gable(g, bx, y0 + hh, bz, L + 0.6, W + 0.6, Math.min(4.2, W * 0.42), ang, roofs[Math.floor(R() * roofs.length)], [0.8, 0.78, 0.74]);
         else box(g, bx, y0 + hh, bz, L, 0.5, W, ang, [0.5, 0.5, 0.52]);
         exclPush(bx, bz, Math.max(L, W) / 2 + 3);
@@ -383,6 +403,9 @@
     /* ---- spectators, fans' tents and cars at the famous places, catch fences in front of them ---- */
     const FANS = { 'Brünnchen': 3, 'Pflanzgarten': 3, 'Karussell': 3, 'Wippermann': 2, 'Hohe Acht': 2, 'Adenauer Forst': 2, 'Breidscheid': 2, 'Flugplatz': 2, 'Hatzenbach': 2, 'Schwalbenschwanz': 2, 'Kesselchen': 1, 'Galgenkopf': 1, 'Eschbach': 1, 'Metzgesfeld': 1, 'Ex-Mühle': 1, 'Bergwerk': 1, 'Fuchsröhre': 1, 'Aremberg': 1, 'Klostertal': 1, 'Quiddelbacher Höhe': 1, 'Döttinger Höhe': 1 };
     const tcols = [[0.85, 0.16, 0.14], [0.15, 0.36, 0.8], [0.95, 0.75, 0.12], [0.2, 0.62, 0.3], [0.92, 0.92, 0.9], [0.55, 0.3, 0.7]];
+    // (the ways to the houses, def.yard from def.houseWays on (tools/dovozi-osm.mjs): the fans' camp keeps off them)
+    const waySeg = []; if (def.houseWays >= 0) for (const w of (def.yard || []).slice(def.houseWays)) if (w[0] < 2) for (let j = 1; j + 3 < w.length; j += 2) waySeg.push([w[j], w[j + 1], w[j + 2] - w[j], w[j + 3] - w[j + 1], w[0] ? 1 : 2]);
+    const onWay = (x, z, r) => { for (const [ax, az, ux, uz, hw] of waySeg) { const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), dx = x - ax - ux * t, dz = z - az - uz * t; if (dx * dx + dz * dz < (hw + r) * (hw + r)) return true; } return false; };
     let nFans = 0; const crE0 = excl.length;
     for (const q of T.names) {
       const wgt = FANS[q.n]; if (!wgt) continue;
@@ -396,7 +419,10 @@
       for (let ii = T.idx(sm - half - 6), n = 0; n < (2 * half + 12) / ds; n++, ii = (ii + 1) % N) fence[side > 0 ? 1 : 0][ii] = 1;
       if (wgt >= 2) for (let k = 0; k < wgt * 5; k++) {   // camping in the woods behind the crowd (the 24 h race tradition)
         const s = sm + (R() - 0.5) * half * 2, [x, z, i] = onSide(s, side, 9 + R() * 22); if (nrSlope(x, z) > 0.45) continue;
-        if (R() < 0.55) tent(x, z, T.hd[i] + (R() - 0.5) * 0.6, tcols[Math.floor(R() * tcols.length)]); else carPk(x, z, T.hd[i] + (R() - 0.5) * 0.8, vary(fans[Math.floor(R() * fans.length)], R, 0.2));
+        // (not on a way to a house nor on the ground round one: the draws as ever, so that the other tents and cars stay where they were)
+        const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2));
+        if (R() < 0.55) { const rot = T.hd[i] + (R() - 0.5) * 0.6, col = tcols[Math.floor(R() * tcols.length)]; if (!way) tent(x, z, rot, col); }
+        else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2); if (!way) carPk(x, z, rot, col); }
       }
       const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10);
     }
@@ -446,12 +472,37 @@
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
     for (const side of [-1, 1]) { let pv = null;
       for (let d = 17930; d < 19560; d += 4) {
-        const [x, z, i] = onSide(sAt(d), side, 10.5); if (nrLC(x, z) === 1 || excluded(x, z) || nrSlope(x, z) > 0.5 || naPark(x, z, 0.3)) { pv = null; continue; }
+        const [x, z, i] = onSide(sAt(d), side, 10.5); if (nrLC(x, z) === 1 || excluded(x, z) || nrSlope(x, z) > 0.5 || (OK && OK.on(x, z, 0.3)) || naPark(x, z, 0.3)) { pv = null; continue; }   // (not across a car park, a yard or a driveway)
         const y = nrGround(x, z), g = scen.get(x, z), wd = [0.44, 0.35, 0.25]; box(g, x, y - 0.15, z, 0.12, 1.35, 0.12, T.hd[i], wd, null, true);
         if (pv) { const dx = x - pv[0], dz = z - pv[2], L = Math.hypot(dx, dz), rt = Math.atan2(dz, dx), mx = (x + pv[0]) / 2, mz = (z + pv[2]) / 2, my = (y + pv[1]) / 2;
           for (const hh of [0.5, 0.98]) box(g, mx, my + hh, mz, L, 0.07, 0.05, rt, [0.5, 0.4, 0.29], null, true); }
         pv = [x, y, z]; exclPush(x, z, 1.2);
       }
+    }
+    // gates on the service and forest roads beside the track, where OpenStreetMap has them (barrier=lift_gate / barrier=gate, © OpenStreetMap
+    // contributors, ODbL): [x, z, lift gate?, direction of the road at the gate]. Closed; across their own road; none on the track or inside the rails.
+    const GATES = [[1222.9, -1013.6, 0, -0.50], [-298.4, -27.2, 1, -1.59], [-1562.4, -626.4, 1, -1.99], [2168.2, -1538.5, 0, -0.33], [-83.5, -99.5, 0, -0.39],
+      [1068.5, -901.3, 1, 2.57], [3898.6, -3534.2, 1, 3.12], [-1948.7, -2075.2, 0, -1.38], [3463.5, -2828.5, 1, 2.20], [-317.9, 0.4, 1, 2.64],
+      [-1426.3, -517.0, 1, -2.36], [-2109.5, -2302.9, 1, -0.36], [-570.7, -4256.3, 1, -1.35], [-27.7, -4412.2, 0, -2.22], [3483.8, -2897.0, 0, 1.91],
+      [1066.5, -904.3, 1, 2.58], [1064.7, -908.0, 1, 2.57], [-1473.2, -544.8, 1, -2.66]];
+    let nGates = 0;
+    for (const [x, z, lift, ang] of GATES) {
+      const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
+      if (Math.abs(o) < (o > 0 ? T.br[i] : T.bl[i]) + 1.5) continue;   // (on the track or inside the rails: not drawn)
+      const y = nrGround(x, z), g = scen.get(x, z), r = ang + Math.PI / 2, c = Math.cos(r), s = Math.sin(r), W = lift ? 4.6 : 4.0;
+      const at = (l) => [x + c * (l - W / 2), z + s * (l - W / 2)], gal = [0.62, 0.64, 0.66];
+      if (lift) {   // a barrier arm: a post with a counterweight, the arm red and white, resting on a fork at the far end
+        let [ax, az] = at(0); box(g, ax, y - 0.1, az, 0.22, 1.15, 0.22, r, [0.85, 0.85, 0.82], null, true);
+        [ax, az] = at(-0.35); box(g, ax, y + 0.82, az, 0.5, 0.28, 0.3, r, [0.4, 0.42, 0.44]);
+        for (let k = 0; k < 9; k++) { const [bx, bz] = at(0.25 + (k + 0.5) * (W - 0.25) / 9); box(g, bx, y + 0.88, bz, (W - 0.25) / 9, 0.1, 0.08, r, k % 2 ? [0.94, 0.94, 0.92] : [0.78, 0.12, 0.1]); }
+        [ax, az] = at(W - 0.1); box(g, ax, y - 0.1, az, 0.07, 0.98, 0.07, r, gal, null, true);
+      } else {      // a galvanised field gate between two posts
+        for (const l of [0, W]) { const [px_, pz_] = at(l); box(g, px_, y - 0.1, pz_, 0.14, 1.4, 0.14, r, gal, null, true); }
+        const [mx, mz] = at(W / 2);
+        for (const h of [0.25, 0.7, 1.15]) box(g, mx, y + h, mz, W - 0.16, 0.06, 0.05, r, gal);
+        for (let k = 1; k < 5; k++) { const [vx, vz] = at(k * W / 5); box(g, vx, y + 0.25, vz, 0.04, 0.96, 0.04, r, gal, null, true); }
+      }
+      exclPush(x, z, W / 2 + 0.6); nGates++; (out.gatePos = out.gatePos || []).push([Math.round(dS(i * ds)), Math.round(o)]);   // (metres after the start, offset: for the pictures)
     }
     // catch fences (chain link on posts) right behind the rails where the fences were asked for, banners on them
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across a side road's mouth)
@@ -549,7 +600,7 @@
         else if (sp === 1) { const f = P.n6(x + 700, z); c[0] *= lerp(1.14, 0.9, f); c[1] *= lerp(1.1, 0.94, f); c[2] *= lerp(0.8, 1.02, f); }   // fresher or darker beech
         return 1; };
       const clear = (x, z, r) => !excluded(x + r, z) && !excluded(x - r, z) && !excluded(x, z + r) && !excluded(x, z - r);   // (low crowns keep off the spectators, not only their trunks)
-      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { if (sp === 2 && !clear(x, z, wid * 0.4)) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
+      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { if ((sp === 2 && !clear(x, z, wid * 0.4)) || (OK && OK.on(x, z, 1.5))) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
         const s = tint(sp, x, z, c), K = far ? tf : tk; if (s < 1) wid *= 0.62;   // (a dead spruce: a thin crown)
         if (sp < 2) K[sp].add(x, y, z, rot, wid, hgt, c);
         else { c[0] *= 1.25; c[1] *= 1.11; c[2] *= 1.15; if (far) K[1].add(x, y - 0.35 * hgt, z, rot, wid * 1.36, hgt * 1.16, c); else K[1].add(x, y - 0.49 * hgt, z, rot, wid * 1.32, hgt * 1.33, c); }   // bushes and young trees: a beech crown sunk into the ground (no draws of their own)
@@ -587,6 +638,7 @@
         plant(1, false, x, nrGround(x, z) - 0.1, z, crH(d, side, 65) * TAU, hgt * (pop ? 0.42 : 0.9), hgt, [cv * (pop ? 0.92 : 1), cv * (pop ? 1.05 : 1), cv * 0.9]);
       }
     }
+    const lt = World.rastje ? World.rastje.listje(def, tk.concat(tf)) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const t of tk) t.addTo(root, true);
     yield;
     for (const t of tf) t.addTo(root, false);
@@ -611,6 +663,10 @@
         if (SC) SC.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);
         addM(gv, gMat);
       }
+      // (Realizem G: the ground's measured hue on its material, asked while G.col is still the game's own; js/world-rastje.js)
+      const rt = World.rastje ? World.rastje.tla(def, { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol, x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT }) : null;
+      if (rt) gMat.color.setRGB(rt[0], rt[1], rt[2]);
+      if (rt || lt) out.rastje = { moc: World.rastje.MOC, tla: rt, drevesa: lt };
       if (SC) {   // (the side roads' strips and the orange posts across their openings in the rails)
         const sMat = aMat.clone();
         for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
@@ -623,11 +679,14 @@
     if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    if (HS) HS.addTo(sceneryGroup);   // (the builder's houses: one material, the façade atlas)
+    if (OK) OK.addTo(sceneryGroup, tex);   // (the ground round them: the asphalt and the makadam, a material each)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, dan: dan.n };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, gates: nGates, dan: dan.n };   // (read by the tests)
+    if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats; out.okolica = OK;   // (the ground round the houses: js/world-potke.js)
     return out;
   }
 
