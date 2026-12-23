@@ -61,12 +61,21 @@ Proga prevožena s kamero `chase` pri 20, 100, 200, …, 900 in 950 m ter primer
 - **Oglišča na telefonu** (23. 12. 2026, po pregledu na telefonu): izmerjeno na startu in na vsakih 200 m, stoječ avto, 844×390, nizka kakovost. Vzrok: drevesa na strminah in podrast so bili zliti v kose pokrajine, zato so se v celoti risali še enkrat za senco in niso imeli lahke oblike za daleč. Na startu podnevi: osnova 527 tisoč, podrast +136 tisoč, drevesa na strminah +163 tisoč. Zdaj so drevesa na strminah instancirana kot druga drevesa graditelja (daleč lahka oblika, senca iz grobe kopije), podrast je v svojih kosih po 65 m, na nizki kakovosti brez sence in dlje kot 100 m od kamere se ne riše. Start 826 → 598 tisoč podnevi in 812 → 586 tisoč ponoči; največ na progi 847 → 631 tisoč; klici risanja največ 140 → 155. Test obremenitve je spet zelen (največ 598 tisoč, referenca 609 tisoč). Na višjih kakovostih je videz enak; na nizki so sence gozda nekoliko redkejše. Spremenjena je samo `js/world-tapini.js`.
 - **Ocena odsekov po tej fazi**: 0–200 m 4, 200–400 m 4, 400–600 m 4 (levo pri 400–470 m gozd stoji; desni breg še ne sledi modelu), 600–800 m 4, 800–965 m 3 (levi breg).
 
-**Vprašanji za uporabnika** (slike zdaj/potem: veja `slike/tapini-faza-2`, `docs/kanali/slike/partyslo/tapini-faza-2-pari.webp`):
+**Vprašanji za uporabnika** (odgovorjeni 23. 12. 2026: senca **A**, ostane; skale **A**, narejeno v tretji fazi; slike zdaj/potem: veja `slike/tapini-faza-2`, `docs/kanali/slike/partyslo/tapini-faza-2-pari.webp`):
 
 1. **Senca gozda na cesti** (20 m in 400–470 m; drevesa na strmini zasenčijo cesto): **A** ostane, kot na cesti skozi gozd (priporočam) · B drevesa na strmini šele od 15 m od ceste, cesta svetlejša.
 2. **Svetlo sive skale ob cesti** (nimajo vira; koda je skupna, `js/world-gore.js`, zato ni spremenjeno): **A** temnejše in mahovnate (priporočam) · B ostanejo · C redkejše.
 
 **Ostane v skupni kodi** (samo opisano): breg levo pri 800–965 m in desno pri 400–600 m (`js/world-gore.js`, brežina ob cesti); višine dreves po odsekih (graditelj ima eno območje `h` za vso progo; po karti krošenj mediana ~20 m na začetku, naprej 10–16 m); globina reke (`js/world-vrsic.js`); višinski profil v meniju (`js/routes.js`, še po starih višinah). Neznano ostane kot zgoraj.
+
+## Tretja faza: temne, mahovnate skale (23. 12. 2026, kartica `tapini-skale` 1)
+
+- **Narejeno**: skale ob cesti so temno sive (štirje odtenki), ploskve, obrnjene navzgor, pokriva mah, na bokih je v zaplatah. Barve kamna in mahu so **ocena** (brez vira). Skale zapore na dan dirke (`js/world-tapini-dan.js`) so ločene in ostanejo.
+- **Skupna koda** (`js/world-gore.js`): `rocks` v slogu proge je `true` kot doslej ali `{ cols: [štiri barve kamna], moss: barva mahu }`; `mossOn()` spremeni samo barve že narisanih točk in ne porabi naključnega zaporedja. Stikalo ima samo Tapini.
+- **Senca gozda na cesti** ostane (kartica `tapini-senca` 1).
+- **Dokaz** (svet v brskalniku, pred in po, zgoščena vrednost vsakega polja, ob kontroli stara koda proti stari): pri Tapini so rob trka (`bl`, `br`) in vsa druga polja proge enaka (26 od 26), položaji in normale enaki (494.712 oglišč; razlika samo pri premičnem predmetu, tudi v kontroli); razlikujejo se samo barve v 14 kosih scene. Na `cusco`, `ghoufi`, `isuna`, `koli`, `krasnahorka`, `longyearbyen`, `mountbuller` in `ujarras` so polja proge enaka, razlike sveta samo pri predmetih, ki se med dirko premikajo. `cusco` niha med dvema stanjema (826.088 in 870.109 oglišč) že s staro kodo.
+- **Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`): 139 klicev (največ 155), 513 tisoč oglišč (največ 598 tisoč).
+- **Golden ni pognan**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3`, `docs/kanali/slike/partyslo/tapini-faza-3-pari.webp`.
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
