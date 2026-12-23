@@ -175,7 +175,7 @@
     const oct = (g, cx, cy, cz, ux, uz, fx, fz, r, d, col) => { for (let k = 0; k < 8; k++) { const a0 = (k + 0.5) / 8 * Math.PI * 2, a1 = (k + 1.5) / 8 * Math.PI * 2;
       g.triO([cx + fx * d, cy, cz + fz * d], [cx + ux * Math.cos(a0) * r + fx * d, cy + Math.sin(a0) * r, cz + uz * Math.cos(a0) * r + fz * d],
         [cx + ux * Math.cos(a1) * r + fx * d, cy + Math.sin(a1) * r, cz + uz * Math.cos(a1) * r + fz * d], col, [cx - fx, cy, cz - fz]); } };
-    for (const [x0, z0, tx, tz] of STOPS) { const n = near(x0, z0), [x, z] = n.i >= 0 && n.dd < 3.2 ? verge(x0, z0, 1.0) : [x0, z0], y = gH(x, z) - 0.2, g = scen.get(x, z);
+    for (const [x0, z0, tx, tz] of STOPS) { const n = near(x0, z0), [vx, vz] = n.i >= 0 && n.dd < 3.2 ? verge(x0, z0, 1.0) : [x0, z0], [x, z] = mainOff(vx, vz, 1.0), y = gH(x, z) - 0.2, g = scen.get(x, z);
       let fx = tx - x, fz = tz - z; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; const ux = -fz, uz = fx, cy = y + 2.25, wh = [0.95, 0.95, 0.94];
       box(g, x, y, z, 0.07, 2.6, 0.07, 0, [0.62, 0.63, 0.65], null, true);
       oct(g, x, cy, z, ux, uz, -fx, -fz, 0.4, 0.05, [0.5, 0.52, 0.53]); oct(g, x, cy, z, ux, uz, fx, fz, 0.4, 0.05, wh); oct(g, x, cy, z, ux, uz, fx, fz, 0.36, 0.06, [0.76, 0.08, 0.08]);
@@ -289,6 +289,13 @@
   for (let k = 1; k < MAIN.length; k++) MAINS.push(MAINS[k - 1] + Math.hypot(MAIN[k][0] - MAIN[k - 1][0], MAIN[k][1] - MAIN[k - 1][1]));
   const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const mainLane3 = (s) => 1 - sm01((s - MAIN3) / 20), mainHalf = (s) => 3.75 + 1.75 * mainLane3(s);   // (how much of the third lane there is; half the asphalt's width)
+  // a point off the main road: one on its asphalt or within e of its edge moves straight across to e beyond the edge on its own side (the
+  // STOP sign: the race road's verge, where it is put, is the main road's lane there)
+  const mainOff = (x, z, e) => { let b = 0, bd = 1e9; MAIN.forEach(([mx, mz], k) => { const d = Math.hypot(x - mx, z - mz); if (d < bd) { bd = d; b = k; } });
+    const n = MAIN.length, a0 = MAIN[Math.max(0, b - 1)], a1 = MAIN[Math.min(n - 1, b + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, tx = (a1[0] - a0[0]) / dl, tz = (a1[1] - a0[1]) / dl;
+    const dx = x - MAIN[b][0], dz = z - MAIN[b][1], al = dx * tx + dz * tz, lat = -dx * tz + dz * tx, need = mainHalf(MAINS[b]) + e;
+    if ((b === 0 && al < -1) || (b === n - 1 && al > 1) || Math.abs(lat) >= need) return [x, z];
+    const m = (lat < 0 ? -1 : 1) * need - lat; return [x - tz * m, z + tx * m]; };
 
   // before the terrain and the trees: P2 level across, its slope the road's beside it; no trees on the ways, the marks and in the viewpoints' sight
   function keepOut(excl) {

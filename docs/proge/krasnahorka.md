@@ -48,7 +48,7 @@ Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti
 **Po karticah uporabnika 23. 12. 2026** (partyslo; odgovori na #1627: asfalt 3, gozd 1, križišče 2; odcep pri 512 m in vrzel v ograji ostaneta). Samo videz; os, širina ceste, trki in vožnja so nespremenjeni:
 - **asfalt** ostane, kot je;
 - **gozd gost in visok**: 9730 → 25 924 dreves (2,66-krat), višine 8–19 m (prej 6–13 m), po višinah krošenj iz popisa (srednje 6–16 m, zgornje 18–21 m). Gostota in višine so za vso progo enake (`trees` v slogu); po odsekih jih skupni graditelj ne zna;
-- **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji ob njenem robu. **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
+- **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji 1 m za robom njenega asfalta (po pregledu 23. 12. prestavljen: prej je stal ob dirkalni cesti, 1,5 m znotraj pasu glavne). **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
 
 Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Referenca proge v `tests/golden/perf.json` (313 tisoč) je starejša od gozda iz 22. 12., zato je ta test rdeč že pred to spremembo; osveži jo Združevanje.
 
@@ -57,6 +57,8 @@ Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 
 | ![Gozd pri 900 m, prej](../slike/realizem/krasnahorka-kartice-900m-pred.webp) | ![Gozd pri 900 m, potem](../slike/realizem/krasnahorka-kartice-900m-po.webp) |
 | ![Križišče, 2520 m, prej](../slike/realizem/krasnahorka-kartice-2520m-pred.webp) | ![Križišče, 2520 m, potem](../slike/realizem/krasnahorka-kartice-2520m-po.webp) |
 | ![Križišče, 2545 m, prej](../slike/realizem/krasnahorka-kartice-2545m-pred.webp) | ![Križišče, 2545 m, potem](../slike/realizem/krasnahorka-kartice-2545m-po.webp) |
+| ![Znak STOP na pasu glavne ceste, 2520 m, prej](../slike/realizem/krasnahorka-stop-2520m-pred.webp) | ![Znak STOP za robom glavne ceste, 2520 m, potem](../slike/realizem/krasnahorka-kartice-2520m-po.webp) |
+| ![Znak STOP, 2480 m, prej](../slike/realizem/krasnahorka-stop-2480m-pred.webp) | ![Znak STOP, 2480 m, potem](../slike/realizem/krasnahorka-stop-2480m-po.webp) |
 
 Ocene odsekov po spremembi (1–5; kamera za avtom, 12 mest): 0–800 m gozd 4; 800–1400 m serpentine 4; 1400–2400 m travniki in gozd 4; 2400–2600 m križišče 4 (prej 2: glavne ceste ni bilo); 2600–3000 m P2 in vas 3 (gradbišči iz OSM nista narisani, samo obris); 3000–3400 m grajski hrib 3 (stavba pri 3150 m in širine odcepov so iz uvoznega bloka, makadam od 3295 m je ocena videza).
 
