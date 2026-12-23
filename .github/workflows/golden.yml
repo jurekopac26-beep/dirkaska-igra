@@ -1,10 +1,10 @@
 # Ročna osvežitev zlatih datotek (O-1-18, odločitev uporabnika): na izbrani veji osveži tests/golden/proge/<id>.json (golden, races, world) in
-# tests/golden/perf.json v do 3 vzporednih delih po progah (golden-deli.yml, tools/golden-deli.js) in, če se datoteke spremenijo, naredi en
+# tests/golden/perf.json (ob osvežitvi vseh prog tudi trki.json) v do 3 vzporednih delih po progah (golden-deli.yml, tools/golden-deli.js) in, če se datoteke spremenijo, naredi en
 # commit na isto vejo. Če kateri del pade, commita ni.
 # Vhod »pr«: številka pull requesta iz tega repozitorija ali ime veje. Veje main in pull requestov iz forkov ne osvežuje.
 # Zagon: gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'
-# Vhod »proge« (neobvezen): id-ji prog z vejico, brez presledkov: osvežijo se samo njihovi vnosi, drugi ostanejo; prazen = vse proge.
-#   Dodaj: -f 'inputs[proge]=spa,balea'. Ob spremembi skupne kode (js/core.js, js/render.js …) pusti prazno.
+# Vhod »proge« (neobvezen): id-ji prog z vejico, brez presledkov: osvežijo se samo njihovi vnosi, drugi ostanejo; prazen = vse proge in trki.json.
+#   »trki« na seznamu osveži tudi tests/golden/trki.json (ni po progah; samo »trki« = samo ta datoteka, ~5 min). Dodaj: -f 'inputs[proge]=spa,balea'. Ob spremembi skupne kode (js/core.js, js/render.js …) pusti prazno.
 #   Preverba (tools/golden-seznam.js) ustavi zagon pred čakanjem v vrsti, če na seznamu manjka proga, ki jo veja spreminja, ali če veja spreminja
 #   skupno kodo; izpiše cel seznam za nov zagon. Vhod »izjema« (neobvezen): razlog, zakaj je krajši seznam vseeno prav; preverba potem samo opozori.
 #   Dodaj: -f 'inputs[izjema]=skupna koda je bila že osvežena v celoti'.
@@ -24,7 +24,7 @@ on:
         type: string
         required: true
       proge:
-        description: 'Samo te proge (id-ji z vejico, brez presledkov; prazno = vse)'
+        description: 'Samo te proge (id-ji z vejico, brez presledkov; prazno = vse in trki.json; »trki« = tudi ali samo trki.json)'
         type: string
         required: false
         default: ''

@@ -16,7 +16,7 @@ const { progeV, gitIn, SKUPNE } = require('../tests/lib/krog.js');
 
 const NE_GOLDEN = new RegExp('^js/(' + [
   'lang', 'lang/.*', 'menu', 'menu-.*', 'routes', 'geo', 'intro-data', 'journey', 'izdelava', 'najboljse', 'lestvica', 'svet',
-  'kariera', 'kariera-.*', 'missions', 'missions/.*', 'zabava', 'zabava/.*', 'neskoncna', 'garage', 'garage3d', 'garage-shop', 'newmap', 'nv[a-z]+',
+  'kariera', 'kariera-.*', 'missions', 'missions/.*', 'zabava', 'zabava/.*', 'neskoncna', 'garage', 'garage3d', 'garage-shop', 'nv[a-z]+',
   'sfx', 'sfx-.*', 'comm', 'net', 'vendor/peerjs\\.min', 'input', 'vnos', 'shramba', 'denar', 'ocena', 'napake', 'tester',
   'sence', 'nalozi-podatke', 'data/sovoznik-en',
 ].join('|') + ')\\.js$');

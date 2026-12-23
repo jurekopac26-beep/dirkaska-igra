@@ -11,7 +11,7 @@ on:
         type: string
         required: true
       proge:
-        description: 'Id-ji prog z vejico (prazno = vse)'
+        description: 'Id-ji prog z vejico (prazno = vse in trki.json; »trki« = tudi trki.json)'
         type: string
         required: false
         default: ''
@@ -58,7 +58,7 @@ jobs:
           nacrt=$(node golden-orodje/tools/golden-deli.js razdeli "$IZBRANE")
           echo "nacrt=$nacrt" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          printf '%s' "$nacrt" | jq -r '.deli[] | "- Del \(.st)/\(.od), ocena \(.min) min: \(.proge)"' | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s' "$nacrt" | jq -r '.deli[] | "- Del \(.st)/\(.od), ocena \(.min) min: \(.proge)\(if .trki then " + trki.json" else "" end)"' | tee -a "$GITHUB_STEP_SUMMARY"
       # (tu in ne v združitvi: skripta je z veje, ta posel pa nima pravice pisanja; združitev preveri, da je spremenjena samo ta proga)
       - name: Odmrznitev proge
         env:
@@ -108,8 +108,12 @@ jobs:
           TEST_SLOW: 2
           MOJE: ${{ matrix.del.proge }}
           PERF: ${{ matrix.del.perf }}
+          TRKI: ${{ matrix.del.trki }}
         run: |
-          node golden-orodje/tools/golden-deli.js pripravi "$MOJE" "$PERF"
+          node golden-orodje/tools/golden-deli.js pripravi "$MOJE" "$PERF" "$TRKI"
+          # trki.json ni po progah: zapiše ga natanko en del (polna osvežitev ali »trki« na seznamu), prvi, da se napaka v trkih pokaže takoj
+          if [ "$TRKI" = true ]; then node tests/trki.test.js --update; fi
+          if [ -z "$MOJE" ]; then exit 0; fi   # (samo trki.json; prazen WORLD_ONLY bi pomenil vse proge)
           for id in ${MOJE//,/ }; do
             node tests/golden.test.js --update --only="$id"
             node tests/races.test.js --update --only="$id"

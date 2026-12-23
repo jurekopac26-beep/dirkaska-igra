@@ -74,6 +74,9 @@ try {
     check('  sporočilo: razlog v eni vrstici', /^Razlog: že polna osvežitev$/m.test(s3), s3);
     primer('izjema iz samih presledkov ne velja', vec('js/core.js'), 'aaa', { ok: false, skupne: 1 }, '  ');
     primer('meni, dokumenti in testi ne vplivajo', () => { vec('js/menu.js')(); put('docs/a.md', 'a'); put('tests/a.test.js', 'a'); put('tools/a.js', 'a'); }, 'aaa', { ok: true });
+    primer('js/newmap.js (perf.json ga meri): skupna koda', () => put('js/newmap.js', '1\n'), 'aaa', { ok: false, skupne: 1 });
+    primer('»trki« na seznamu ni proga: spremenjena proga še vedno manjka', vec('js/tracks/ccc.js'), 'trki', { ok: false, manjkajo: 'ccc' });
+    primer('  brez spremenjenih prog zadošča »trki«', () => put('docs/a.md', 'a'), 'trki', { ok: true });
     primer('testna proga nima referenc', () => { vec('js/tracks/ttt.js')(); vec('js/world-kamp.js')(); }, 'aaa', { ok: true });
     primer('nova proga za vsemi drugimi', () => { put('js/tracks/nnn.js', track('nnn')); put('index.html', skr([...SKRIPTE.slice(0, 5), 'tracks/nnn', ...SKRIPTE.slice(5)])); }, 'aaa', { ok: false, manjkajo: 'nnn' });
     primer('nova proga pred drugimi: vpliva na vse', () => { put('js/tracks/nnn.js', track('nnn')); put('index.html', skr(['tracks/nnn', ...SKRIPTE])); }, 'nnn', { ok: false, skupne: 1 });
@@ -162,7 +165,7 @@ try {
 
   // 3. golden-deli
   {
-    const casi = require('../tools/golden-casi.json'), POSEBNI = ['jezero', 'newmap', 'spa101'];
+    const casi = require('../tools/golden-casi.json'), POSEBNI = ['jezero', 'newmap', 'spa101', 'trki'];
     const prave = Object.keys(casi).filter(k => !/^gneca-/.test(k) && !POSEBNI.includes(k)), vsiPerf = (n) => n.deli.flatMap(d => d.perf.split(',')), vseProge = (n) => n.deli.flatMap(d => d.proge.split(','));
     const napaka = (f) => { try { f(); return ''; } catch (e) { return e.message; } };
     // delitev
@@ -178,6 +181,10 @@ try {
     const S6 = razdeli(prave, prave.slice(0, 12));
     check('  s seznamom samo te proge, brez jezera in newmap', !S6.vse && vseProge(S6).sort().join() === prave.slice(0, 12).sort().join() && !vsiPerf(S6).some(k => k === 'jezero' || k === 'newmap') && S6.deli.length <= DELOV);
     check('  neznana proga in igra brez prog: napaka', /nitake/.test(napaka(() => razdeli(prave, ['spa', 'nitake']))) && !!napaka(() => razdeli([])));
+    const sTrki = (n) => n.deli.filter(d => d.trki === true).length, T = razdeli(prave, ['trki']), ST = razdeli(prave, ['spa', 'trki']);
+    check('  trki.json: pri vseh progah natanko en del, s seznamom prog nobeden', sTrki(V) === 1 && sTrki(S6) === 0 && V.deli.every(d => typeof d.trki === 'boolean') && !vsiPerf(V).includes('trki'));
+    check('  »trki« na seznamu: sam = en del brez prog, s progo = ta proga in trki.json', !T.vse && T.deli.length === 1 && sTrki(T) === 1 && !T.deli[0].proge && !T.deli[0].perf && T.deli[0].min >= 1
+      && !ST.vse && ST.deli.length === 1 && sTrki(ST) === 1 && ST.deli[0].proge === 'spa' && !!napaka(() => razdeli(prave, ['trki', 'nitake'])));
     check('  proga brez ocene dobi mediano', razdeli(['nova', 'hakone', 'tuzla'], ['nova']).deli[0].min >= 1);
 
     // združitev: osnova z aaa, bbb, ccc, spa in staro progo, ki je v igri ni več
@@ -193,11 +200,12 @@ try {
       for (const id of [...IGRA, 'stara']) fs.writeFileSync(path.join(G, 'proge', id + '.json'), zapis(proga(id, 1)));
       fs.writeFileSync(path.join(G, 'perf.json'), zapis(PERF0)); fs.writeFileSync(path.join(G, 'trki.json'), zapis({ t: 1 })); fs.writeFileSync(path.join(G, 'testne-proge.json'), zapis(zamrznjene));
       const nacrt = razdeli(IGRA, izbrane, [...IGRA, 'stara']);
-      if (!izbrane.length) nacrt.deli = [{ st: 1, od: 2, min: 1, proge: 'aaa,spa', perf: 'aaa,gneca-aaa,spa,gneca-spa,spa101' }, { st: 2, od: 2, min: 1, proge: 'bbb,ccc', perf: 'bbb,gneca-bbb,ccc,gneca-ccc,jezero,newmap' }];   // (stalna dva dela, neodvisno od ocen)
+      if (!izbrane.length) nacrt.deli = [{ st: 1, od: 2, min: 1, proge: 'aaa,spa', perf: 'aaa,gneca-aaa,spa,gneca-spa,spa101' }, { st: 2, od: 2, min: 1, proge: 'bbb,ccc', perf: 'bbb,gneca-bbb,ccc,gneca-ccc,jezero,newmap', trki: true }];   // (stalna dva dela, neodvisno od ocen)
       for (const d of nacrt.deli) {
-        const M = path.join(D, 'del-' + d.st), moje = d.proge.split(','), perf = d.perf.split(',');
+        const M = path.join(D, 'del-' + d.st), moje = d.proge.split(',').filter(Boolean), perf = d.perf.split(',').filter(Boolean);
         fs.cpSync(G, M, { recursive: true });
-        pripravi(M, moje, perf);
+        pripravi(M, moje, perf, d.trki);
+        if (d.trki) fs.writeFileSync(path.join(M, 'trki.json'), zapis({ t: 2 }));   // (kot node tests/trki.test.js --update)
         for (const id of moje) fs.writeFileSync(path.join(M, 'proge', id + '.json'), zapis(proga(id, 2)));
         const p = beri(path.join(M, 'perf.json'));
         for (const k of perf) if (PERF0[k]) p[k] = { c: 2 };
@@ -206,7 +214,7 @@ try {
       }
       if (odmrzni) { fs.mkdirSync(path.join(D, 'odmrzni'), { recursive: true }); fs.writeFileSync(path.join(D, 'odmrzni', 'testne-proge.json'), zapis(odmrzni.potem)); }
       const prej = slika(G), r = zdruzi(G, popravi(nacrt), D, ...(odmrzni ? odmrzni.vhoda : []));
-      return { ...r, G, enako: slika(G) === prej, perf: beri(path.join(G, 'perf.json')), je: (id) => fs.existsSync(path.join(G, 'proge', id + '.json')), get: (id) => beri(path.join(G, 'proge', id + '.json')) };
+      return { ...r, G, enako: slika(G) === prej, perf: beri(path.join(G, 'perf.json')), je: (id) => fs.existsSync(path.join(G, 'proge', id + '.json')), get: (id) => beri(path.join(G, 'proge', id + '.json')), t: beri(path.join(G, 'trki.json')).t };
     };
     const uredi = (M, f, g) => { const p = path.join(M, f), o = beri(p); g(o); fs.writeFileSync(p, zapis(o)); };
     const pade = (ime, r, vzorec) => check(`združi: ${ime}: napaka, nič zapisano`, r.enako && r.napake.some(n => vzorec.test(n)), r.napake.join(' | '));
@@ -216,7 +224,7 @@ try {
     check('  perf.json: isti vnosi in vrstni red, brez proge, ki je ni več; izjema ostane', Object.keys(a.perf).join() === Object.keys(PERF0).filter(k => k !== 'stara').join()
       && Object.keys(a.perf).every(k => k.startsWith('izjema-') || a.perf[k].c === 2) && a.perf['izjema-gneca-spa'].razlog === 'r', JSON.stringify(a.perf));
     check('  proga, ki je v igri ni več, gre ven z opozorilom', !a.je('stara') && a.opozorila.some(o => /^stara:/.test(o)));
-    check('  trki.json in testne-proge.json nespremenjena', beri(path.join(a.G, 'trki.json')).t === 1 && beri(path.join(a.G, 'testne-proge.json')).p === 1);
+    check('  trki.json iz svojega dela, testne-proge.json nespremenjena', a.t === 2 && a.trki === true && beri(path.join(a.G, 'testne-proge.json')).p === 1);
     const b = primer(['bbb']);
     check('združi: ena proga: samo njeni vnosi', !b.napake.length && b.spremenjene.join() === 'bbb' && b.je('stara') && Object.keys(b.perf).join() === Object.keys(PERF0).join()
       && Object.keys(b.perf).filter(k => b.perf[k].c === 2).join() === 'bbb' && ['aaa', 'ccc', 'spa'].every(id => b.get(id).world[id] === 'w1'), b.napake.join(' | '));
@@ -231,7 +239,19 @@ try {
     pade('manjka perf proge', primer([], (n, M) => { if (n === 1) uredi(M, 'perf.json', o => { delete o.aaa; }); }), /aaa nima osveženega vnosa perf/);
     pade('spremenjena tuja proga', primer(['bbb'], (n, M) => uredi(M, 'proge/ccc.json', o => { o.world.ccc = 'x'; })), /zunaj seznama: ccc/);
     pade('spremenjen tuj vnos perf', primer(['bbb'], (n, M) => uredi(M, 'perf.json', o => { o.newmap.c = 9; })), /perf zunaj seznama: newmap/);
-    pade('spremenjen trki.json', primer(['bbb'], (n, M) => uredi(M, 'trki.json', o => { o.t = 9; })), /trki\.json/);
+    // trki.json: samo iz dela, ki ga nosi (pri vseh del 2); drugi ga ne smejo spremeniti
+    const tuj = (n, M) => uredi(M, 'trki.json', o => { o.t = 9; }), t1 = primer(['trki']), t2 = primer(['bbb', 'trki']);
+    check('združi: samo trki.json: proge, perf in zamrznjene enake', !t1.napake.length && t1.t === 2 && t1.trki && !t1.spremenjene.length && JSON.stringify(t1.perf) === JSON.stringify(PERF0) && IGRA.every(id => t1.get(id).world[id] === 'w1') && t1.je('stara'), t1.napake.join(' | '));
+    check('  povzetek pove, katera različica trkov se je premaknila', t1.opozorila.some(o => /^trki\.json.*: t 1 \(premaknila/.test(o)) && !b.opozorila.some(o => /trki/.test(o)), t1.opozorila.join(' | '));
+    check('  proga in trki.json; brez »trki« na seznamu ostane star', !t2.napake.length && t2.t === 2 && t2.spremenjene.join() === 'bbb' && b.t === 1 && b.trki === false, t2.napake.join(' | '));
+    pade('spremenjen trki.json s seznamom prog', primer(['bbb'], tuj), /^del 1: spremenjena datoteka trki\.json/);
+    pade('spremenjen trki.json v drugem delu', primer([], (n, M) => { if (n === 1) tuj(n, M); }), /^del 1: spremenjena datoteka trki\.json/);
+    pade('trki.json ni bil zapisan', primer([], (n, M) => { if (n === 2) fs.rmSync(path.join(M, 'trki.json')); }), /^del 2: trki\.json ni osvežen/);
+    pade('trki.json je prazen', primer(['trki'], (n, M) => fs.writeFileSync(path.join(M, 'trki.json'), '{}\n')), /^del 1: trki\.json ni osvežen/);
+    pade('trki.json v dveh delih', primer([], undefined, (n) => { n.deli[0].trki = true; return n; }), /^trki\.json: v več delih/);
+    pade('vse proge brez trki.json', primer([], undefined, (n) => { n.deli[1].trki = false; return n; }), /^trki\.json: ni v nobenem delu/);
+    // perf: nov poseben vnos, ki ga načrt ne pozna, se ne sme tiho izbrisati (nekdanja proga »stara« gre ven, zgoraj)
+    pade('neznan poseben vnos perf pri vseh progah', primer([], undefined, (n) => { n.deli[1].perf = n.deli[1].perf.replace(',newmap', ''); return n; }), /^perf newmap: ni v nobenem delu/);
     const brez = (n, M) => uredi(M, 'perf.json', o => { delete o.spa101; });
     const c = primer(['spa'], brez), d = primer([], (n, M) => { if (n === 1) brez(n, M); });
     check('združi: neizmerjen posebni vnos perf: opozorilo, s seznamom ostane star, pri vseh gre ven', !c.napake.length && !d.napake.length && c.perf.spa101.c === 1 && !d.perf.spa101
@@ -269,6 +289,14 @@ try {
       && ![['zurich', ''], ['', D1], ['vse', D1], ['zurich,rio', D1], ['Zurich', D1], ['$(id)', D1], ['--dovoli', D1], ['zurich', 'brez datuma'], ['zurich', D1 + '\nx'], ['zurich', D1 + 'x'.repeat(300)]].some(x => sme(...x)));
     check('  oba vhoda gresta do --dovoli in združitve prek env; vpis v poslu brez pravice pisanja', /\n\s+odmrzni: \$\{\{ inputs\.odmrzni \}\}\n\s+razlog: \$\{\{ inputs\.razlog \}\}/.test(g)
       && w.includes('\n          [ -n "$ODMRZNI" ] || exit 0\n          rm -rf golden-orodje ') && w.includes('\n          node tests/testne-proge.test.js --dovoli "$ODMRZNI" "$RAZLOG"\n') && w.indexOf('--dovoli "') < w.indexOf('\n  del:') && w.includes('zdruzi "$NACRT" golden-izhod "$ODMRZNI" "$RAZLOG"'));
+    // korak dela iz golden-deli.yml z nadomestnim node: kaj se požene po načrtu (trki.json samo v enem delu, prazen seznam prog ne pomeni vseh)
+    const delKorak = w.match(/- name: Osvežitev prog tega dela\n[\s\S]*?\n {8}run: \|\n((?: {10}.*\n?|\n)+)/)[1].replace(/^ {10}/gm, '');
+    const del = (d, pade = '') => { const z = spawnSync('bash', ['-e', '-c', `node() { echo "$*"; [ -z "$PADE" ] || [[ "$*" != *"$PADE"* ]]; }\n${delKorak}`], { encoding: 'utf8', env: { ...process.env, PADE: pade, MOJE: d.proge, PERF: d.perf, TRKI: String(d.trki) } }); return { izhod: z.status, v: z.stdout.trim().split('\n') }; };
+    const k1 = del({ proge: 'aaa,bbb', perf: 'aaa,bbb', trki: true }), k2 = del({ proge: 'aaa', perf: 'aaa', trki: false }), k3 = del(razdeli(prave, ['trki']).deli[0]), k4 = del({ proge: 'aaa', perf: 'aaa', trki: true }, 'trki.test');
+    const TU = 'tests/trki.test.js --update';
+    check('golden-deli.yml: trki.test.js --update samo v delu, ki nosi trki.json; napaka v njem ustavi del', /\n\s+TRKI: \$\{\{ matrix\.del\.trki \}\}\n/.test(w) && k1.izhod === 0 && k1.v.filter(l => l === TU).length === 1 && k1.v.length === 8
+      && k2.izhod === 0 && !k2.v.includes(TU) && k2.v.length === 5 && k4.izhod !== 0 && k4.v.length === 2, [k1, k2, k4].map(k => k.izhod + ' ' + k.v.join(' ; ')).join(' | '));
+    check('  samo trki.json: ne požene nobene proge (prazen WORLD_ONLY bi pomenil vse)', k3.izhod === 0 && k3.v.length === 2 && k3.v[1] === TU, k3.v.join(' ; '));
     check('  commit samo za tests/golden, sporočilo kot prej', /git add -A tests\/golden\n/.test(w) && /git commit -q -m 'golden: osvežitev \(Actions\)'/.test(w));
 
     // korak »Commit in push« iz golden-deli.yml v plitvem klonu, kot ga požene GitHub (bash -e): kaj pristane na veji, če se je med osveževanjem premaknila
