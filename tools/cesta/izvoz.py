@@ -139,7 +139,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # no opening in the barrier for it
          'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)]), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
-         'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
+         'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
