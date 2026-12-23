@@ -130,8 +130,10 @@
     const scen = new K.Chunks(96);   // vertex coloured scenery in 96 m chunks
     // tree / building exclusion (hashed circles) and where the junctions' mouths are
     const eh = new Map(), EHC = 32;
-    const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
-    const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    // (t 1: a thing put up since the trees were scattered, t 2: one since taken away; the trees' random numbers run as if neither had
+    // happened (excluded(x, z, true)), so the trees that stand are the ones that stood)
+    const exclPush = (x, z, r, t) => { const e = { x, z, r, t: t || 0 }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
+    const excluded = (x, z, was) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)), skip = was ? 1 : 2; if (!Lc) return false; for (const e of Lc) if (e.t !== skip && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
     const ctx = { T, D, def, N, w, ds, L, sStart, R, root, out, tex, opts, ownTex, matV, dS, sAt, Pt, atSf, addM, scen, exclPush, excluded };
     ctx.near = mtNear(T);
     const tag = (f, nm) => { const n0 = root.children.length; f(); for (let k = n0; k < root.children.length; k++) if (!root.children[k].name) root.children[k].name = nm; };   // (each part's meshes named after it)
@@ -300,6 +302,7 @@
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) if (side * k > 0 || Math.abs(k) > 1 / 60) kerb[side > 0 ? 1 : 0][i] = 1; }
     K.pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
+    for (let d = 4174; d <= 4219; d += 1) kerb[1][T.idx(C.sAt(d))] = 1;   // (OSM: a kerb on the right into the last straight's end, 4174-4219 m; drawn only, on the verge)
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
     const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.84 - (0.15 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * (0.96 + 0.06 * Math.sin(i * 0.013)); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k, k, k * 1.02]; };
@@ -533,11 +536,17 @@
   /* ---- grandstands (def.stands [from, to, side, rows, roof]): temporary steel stands behind the walls, tiers following the road with the
      seated crowd picture on them, a roof over the main one; fans on the grass along the circuit (def.ga), the crowd layer ---- */
   const MT_SHIRTS = [[0.86, 0.1, 0.12], [0.95, 0.95, 0.94], [0.86, 0.1, 0.12], [0.12, 0.16, 0.36], [0.98, 0.78, 0.12], [0.16, 0.36, 0.8], [0.12, 0.13, 0.16], [0.94, 0.5, 0.1], [0.18, 0.55, 0.3], [0.6, 0.18, 0.5], [0.86, 0.1, 0.12], [0.95, 0.95, 0.94]];   // (lots of red and white)
+  // the stands as they stood when the trees were scattered (since moved to where OpenStreetMap has them; the start stand kept its place)
+  const MT_STANDS_WAS = [[362, 452, 1, 10], [1440, 1530, 1, 9], [2785, 2860, -1, 10], [-430, -310, 1, 10], [880, 960, -1, 6]], MT_STANDS_KEPT = -175;
   function mtStands(C) {
     const { T, def, ds, sStart, scen, atSf, addM, exclPush, tex } = C, crowdG = new GB(true), W1 = [1, 1, 1];
     const near = (x, z) => { const i = T.nearestIdx(x, z), dx = x - T.px[i], dz = z - T.pz[i], lat = dx * T.nx[i] + dz * T.nz[i]; return Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); };
     const CR = K.crowdCtx({ gH: mtGround, near, excluded: (x, z) => C.excluded(x, z), water: (x, z) => mtKind(x, z) === 3 || mtGround(x, z) < -0.6, maxSlope: 0.5, shirts: MT_SHIRTS, chunk: 256 });
     C.CR = CR;
+    for (const [a, b, side, rows] of MT_STANDS_WAS) {   // (where a stand stood: nothing drawn, only the trees' random numbers step round it)
+      const st = []; for (let d = a; d <= b + 0.01; d += Math.min(5, Math.max(1, b - d))) { const s = C.sAt(d), i = T.idx(s); st.push({ s, f0: (side > 0 ? T.br[i] : T.bl[i]) + 2.4 }); }
+      st.forEach((q, m) => { let t = 0, n = 0; for (let e = -3; e <= 3; e++) { t += st[clamp(m + e, 0, st.length - 1)].f0; n++; } const p = atSf(q.s, side * (Math.max(q.f0 - 0.3, t / n) - 0.3 + rows * 0.95 * 0.5)); exclPush(p[0], p[1], rows * 0.95 / 2 + 5, 2); });
+    }
     for (const [a, b, side, rows, roof] of def.stands || []) {
       const dep = 0.95, rise = 0.62, st = [];
       for (let d = a; d <= b + 0.01; d += Math.min(5, Math.max(1, b - d))) { const s = C.sAt(d), i = T.idx(s), f0 = (side > 0 ? T.br[i] : T.bl[i]) + 2.4; st.push({ s, f0 }); }
@@ -546,6 +555,7 @@
         for (let k = 0; k < rows; k++) { const o = f0 + k * dep; y = 0.55 + k * rise; prof.push([o, y], [o + dep, y]); }
         const back = f0 + rows * dep; prof.push([back, y + 1.2], [back + 0.3, y + 1.2], [back + 0.3, -0.3]);
         return { s: q.s, prof, pts: prof.map(([o, yy]) => { const p = atSf(q.s, side * o); return [p[0], yy, p[1]]; }), top: y + 4.2, o0: f0 + rows * dep * 0.35, o1: back + 0.6 }; });
+      (C.standFp = C.standFp || []).push({ sa: C.sAt(a), len: b - a, side, o0: Math.min(...F0) - 0.3, o1: Math.max(...F0) + rows * dep + 0.6 });   // (its footprint in the track's frame: no building of OSM drawn through it, mtBuildings)
       for (let m = 0; m + 1 < rowsP.length; m++) {
         const A = rowsP[m], B = rowsP[m + 1], g = scen.get(A.pts[1][0], A.pts[1][2]), n = A.pts.length;
         for (let e = 0; e + 1 < n; e++) { const a0 = A.pts[e], a1 = A.pts[e + 1], b0 = B.pts[e], b1 = B.pts[e + 1], up = Math.abs(a1[1] - a0[1]) < 0.05, om = (A.prof[e][0] + A.prof[e + 1][0]) / 2, ym = (a0[1] + a1[1]) / 2;
@@ -562,7 +572,7 @@
       }
       // flagpoles along the back of the stand, the flags of Canada and of Québec in turn (one every 15 m)
       for (let m = 1; m < rowsP.length - 1; m += 3) { const r = rowsP[m], p = atSf(r.s, side * (r.o1 + 0.3)); mtFlag(scen.get(p[0], p[1]), p[0], p[1], r.top + 3.2, T.hd[T.idx(r.s)], ((m / 3) | 0) % 2); }
-      for (const r of rowsP) { const p = atSf(r.s, side * (r.prof[0][0] + rows * dep * 0.5)); exclPush(p[0], p[1], rows * dep / 2 + 5); CR.exclAdd(p[0], p[1], rows * dep / 2 + 3); }
+      for (const r of rowsP) { const p = atSf(r.s, side * (r.prof[0][0] + rows * dep * 0.5)); exclPush(p[0], p[1], rows * dep / 2 + 5, a === MT_STANDS_KEPT ? 0 : 1); CR.exclAdd(p[0], p[1], rows * dep / 2 + 3); }
     }
     if (!crowdG.empty) addM(crowdG, K.crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     // fans on the grass
@@ -669,15 +679,30 @@
   const BCOL = [[0.86, 0.8, 0.7], [0.74, 0.62, 0.52], [0.8, 0.8, 0.78], [0.9, 0.89, 0.85], [0.72, 0.72, 0.7], [0.66, 0.6, 0.55], [0.88, 0.88, 0.86]];
   const BDEF = [6, 12, 10, 5.5, 8, 14, 7.5];
   function mtBuildings(C) {
-    const { D, root, scen, exclPush, near } = C, glass = [0.26, 0.34, 0.42], roofC = [0.5, 0.5, 0.5];
+    const { D, root, scen, exclPush, near, def, T, N, Pt } = C, glass = [0.26, 0.34, 0.42], roofC = [0.5, 0.5, 0.5];
+    // a building of OSM inside a grandstand's footprint or the paddock building's (the hut at 4221-4227 m stood through the start stand's seats) is not drawn
+    const fp = (C.standFp || []).slice(); if (def.pitBld) { const [a, b, o0, o1] = def.pitBld; fp.push({ sa: C.sAt(a), len: b - a, side: def.pit && def.pit[0] > 0 ? 1 : -1, o0, o1 }); }
+    const inFp = (x, z) => { const q = near(x, z); if (q.i < 0) return false; const s = q.i * C.ds, lat = q.lat; for (const f of fp) if (lat * f.side > f.o0 && lat * f.side < f.o1 && (((s - f.sa) % C.L) + C.L) % C.L <= f.len) return true; return false; };
     for (const [kd, h0, mh, name, ring] of D.bld) {
       if (name === 'Paddocks' || name === 'Biosphère' || ring.length < 3) continue;
       let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;
       if (near(cx, cz).d < 1) continue;
+      if (inFp(cx, cz) || ring.some(q => inFp(q[0], q[1]))) { let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, 2); continue; }
       const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
       const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(cx), Math.round(cz))), y0 = Math.max(mtGround(cx, cz), -0.3) + (mh || 0) - 0.2, y1 = y0 + 0.2 + H;
       const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 195, cz + 405) < 30;   // (only the casino's main body)
       const g = scen.get(cx, cz), ins = [cx, (y0 + y1) / 2, cz], floors = H > 5 ? Math.max(1, Math.floor(H / 3.6)) : 0;
+      // a roof on posts (def.openRoofs): a post at each corner and the slab, no walls (its height: unknown, 3.2 m here)
+      const qn = near(cx, cz), sn = qn.i * C.ds;
+      if (qn.i >= 0 && Math.abs(qn.lat) < 60 && (def.openRoofs || []).some(([a, b, sd]) => qn.lat * sd > 0 && (((sn - C.sAt(a)) % C.L) + C.L) % C.L <= b - a)) {
+        const yt = y0 + 0.2 + 3.2, rc = roofC.map(v => v * (0.9 + 0.2 * hv)), up = [cx, yt + 5, cz], dn = [cx, yt - 5, cz];
+        for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length];
+          box(g, a[0] + (cx - a[0]) * 0.06, y0, a[1] + (cz - a[1]) * 0.06, 0.18, yt - 0.2 - y0, 0.18, 0, [0.5, 0.52, 0.55]);
+          g.quadO([a[0], yt - 0.2, a[1]], [b[0], yt - 0.2, b[1]], [b[0], yt, b[1]], [a[0], yt, a[1]], col, [cx, yt - 0.1, cz]);
+          g.triO([cx, yt, cz], [a[0], yt, a[1]], [b[0], yt, b[1]], rc, dn); g.triO([cx, yt - 0.2, cz], [a[0], yt - 0.2, a[1]], [b[0], yt - 0.2, b[1]], rc.map(v => v * 0.6), up); }
+        let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1); if (C.CR) C.CR.exclAdd(cx, cz, r);
+        continue;
+      }
       // the walls (and the fins or the windows)
       for (let k = 0; k < ring.length; k++) {
         const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue;
@@ -692,6 +717,12 @@
       for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; g.triO([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], roofC.map(v => v * (0.9 + 0.2 * hv)), [cx, y1 - 5, cz]); }
       let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1); if (C.CR) C.CR.exclAdd(cx, cz, r);
     }
+    // a roadside speed display (OSM: 6 m right of the axis; here just behind the barrier, nothing stands between the road and the wall):
+    // a post and a dark board in a yellow frame, its face to the oncoming cars; no figures (what it shows: unknown)
+    for (const [d, sd] of def.speedDisplays || []) { const i = T.idx(C.sAt(d)), p = Pt(i, sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.4), 0), j = (i + 1) % N, rot = Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]);
+      const g = scen.get(p[0], p[2]), y = Math.max(mtGround(p[0], p[2]), -0.3);
+      box(g, p[0], y, p[2], 0.1, 2.1, 0.1, rot, [0.5, 0.52, 0.55]); box(g, p[0], y + 2.1, p[2], 0.14, 1.0, 1.3, rot, [0.95, 0.8, 0.1]);
+      box(g, p[0] - Math.cos(rot) * 0.03, y + 2.2, p[2] - Math.sin(rot) * 0.03, 0.14, 0.8, 1.1, rot, [0.08, 0.08, 0.09]); }
     // the dome: a geodesic sphere of steel struts (76 m across, 62 m tall), a museum inside it
     const bio = D.bld.find(b => b[3] === 'Biosphère');
     if (bio) { let cx = 0, cz = 0; for (const p of bio[4]) { cx += p[0]; cz += p[1]; } cx /= bio[4].length; cz /= bio[4].length; mtDome(C, cx, cz); exclPush(cx, cz, 42); }
@@ -740,17 +771,19 @@
     // the single trees OSM has, each on its own spot, before the scattered ones (which keep off them)
     const Ro = rng(1976);
     for (const [x, z] of C.D.trees || []) {
-      const q = near(x, z); if (q.d < 1.5 || C.excluded(x, z)) continue;
-      const h = 8 + Ro() * 6, tone = 0.85 + 0.3 * Ro(); IC[0].add(x, mtGround(x, z) - 0.1, z, Ro() * TAU, h, h, [tone, tone, tone * 0.95]); C.exclPush(x, z, 4); n++;
+      const q = near(x, z); if (q.d < 1.5 || C.excluded(x, z, true)) continue;
+      const h = 8 + Ro() * 6, tone = 0.85 + 0.3 * Ro(), yaw = Ro() * TAU, now = !C.excluded(x, z);   // (now: nothing put up there since)
+      if (now) { IC[0].add(x, mtGround(x, z) - 0.1, z, yaw, h, h, [tone, tone, tone * 0.95]); n++; } C.exclPush(x, z, 4, now ? 0 : 2);
     }
     for (let j = 1; j < G.nz - 1; j += 2) for (let i = 1; i < G.nx - 1; i += 2) {
       const k = j * G.nx + i, kd = G.kind[k]; if (G.wet[k] || kd === 4 || kd === 5 || kd === 7) continue;
       const p = kd === 1 ? 0.5 : kd === 0 ? 0.06 : kd === 6 ? 0.1 : 0.015; if (R() > p) continue;
       const x = G.x0 + i * G.c + (R() - 0.5) * 7, z = G.z0 + j * G.c + (R() - 0.5) * 7, q = near(x, z);
-      if (q.d < 3 || C.excluded(x, z) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
+      if (q.d < 3 || C.excluded(x, z, true) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
       const sd = G.SD[k], sp = sd < 14 && R() < 0.6 ? 2 : R() < 0.12 ? 1 : 0, h = sp === 1 ? 18 + R() * 8 : sp === 2 ? 9 + R() * 5 : 9 + R() * 8;   // (maples and lindens; poplars; willows by the water)
       const tone = 0.85 + 0.3 * R(), col = [tone * (0.95 + 0.1 * R()), tone, tone * (0.9 + 0.1 * R())];
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, R() * TAU, sp === 1 ? h * 0.9 : h, h, col); n++;
+      const yaw = R() * TAU; if (C.excluded(x, z)) continue;
+      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++;
     }
     // the woods four times as dense (the chosen "gozd 1"): the cells the loop above leaves out, woods only, with their own random
     // numbers, so every tree above stays where it was
@@ -759,10 +792,11 @@
       if ((i & 1) && (j & 1)) continue;
       const k = j * G.nx + i; if (G.kind[k] !== 1 || G.wet[k] || Rw() > MT_WOODS * (1 - 0.7 * sstep(220, 420, G.dT[k]))) continue;   // (thinner far from the circuit: the vertices)
       const x = G.x0 + i * G.c + (Rw() - 0.5) * 4.4, z = G.z0 + j * G.c + (Rw() - 0.5) * 4.4, q = near(x, z);
-      if (q.d < 5.5 || C.excluded(x, z) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
+      if (q.d < 5.5 || C.excluded(x, z, true) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
       const sd = G.SD[k], sp = sd < 14 && Rw() < 0.6 ? 2 : Rw() < 0.12 ? 1 : 0, h = sp === 1 ? 17 + Rw() * 8 : sp === 2 ? 8 + Rw() * 5 : 7.5 + Rw() * 8;
       const tone = 0.8 + 0.32 * Rw(), col = [tone * (0.95 + 0.1 * Rw()), tone, tone * (0.9 + 0.1 * Rw())];
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, Rw() * TAU, sp === 1 ? h * 0.9 : h, h, col); n++; nw++;
+      const yaw = Rw() * TAU; if (C.excluded(x, z)) continue;
+      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++; nw++;
     }
     for (const ic of IC) ic.addTo(root, true);
     C.out.treeN = n; C.out.woodsN = nw;
