@@ -14,9 +14,9 @@
        (options 5, 6; 0.7, a short bonnet's less: it stops before the cowl), rel: true (the louvres, bulges and stripe where KOLIBRI's are from
        its front edge, across as wide for its half width), cells: a curved top's (the louvres' panels, their frames and the stripe in that
        many times the cells along it: they follow it; 1), top: [[x, wt, yt, cr] ...] (a bonnet that is a loft of its own, a truck's
-       tilting front: its top's rows from the cowl to the nose, in place of the main loft's K.topY), twin: { z, k, vz } (something stands
+       tilting front: its top's rows from the cowl to the nose, in place of the main loft's K.topY), twin: { z, k, vz, vx } (something stands
        through the bonnet's middle, GOLJAT's blower: the scoops and bulges a pair at +-z, k times as wide; vz: the louvres' middle across
-       in the options that have both, outside the pair), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
+       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
        comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts) }
      zmigavci: { front: { x, y, z, w, h, part, parts: [left, right] }, side: { x, y, z, host, hosts: [left, right] }, rear: { x, y, z, part }, mirror: { x, y, z, w, parts } }: the
@@ -135,13 +135,17 @@
     const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
       return v(2) + v(3) * Math.max(0, Math.min(1, (v(1) - Math.abs(z)) / (v(1) * 0.62))); };
     const T = m.top ? own : (x, z) => K.topY(x, z);
-    const TW = m.twin || null;   // (twin { z, k, vz }: the scoops and bulges a pair at +-z, k as wide; vz: the louvres' middle across beside them)
+    const TW = m.twin || null;   // (twin { z, k, vz, vx }: the scoops and bulges a pair at +-z, k as wide; vz, vx: the louvres' middle across, along, clear of them)
     const rx = (x) => m.rel ? X1 - 1.63 + x : x, rz = (z) => m.rel ? z * W / 0.645 : z;   // (rel: the louvres where KOLIBRI's are from its bonnet's front edge, across as wide for its width)
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
     const pt = (x, z, l) => [x, T(x, z) + l, z];
     // a skin of the bonnet's top over [xa, xb] x [za, zb] (nx by nz cells, col(i, j)), lift off the paint
     // (c2: each cell's two triangles in two shades, alternating: carbon's twill)
-    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    // (knees [x ...]: the top's kinks along x, a loft's sections a skin's cell would bridge under the paint: the skin cut there)
+    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { const kn = m.knees ? m.knees.filter(k => k > xa + 1e-6 && k < xb - 1e-6) : [];
+      if (kn.length) { const c = [xa, ...kn, xb]; for (let s = 0; s + 1 < c.length; s++) top1(c[s], c[s + 1], za, zb, col, lift, Math.max(1, Math.round(nx * (c[s + 1] - c[s]) / (xb - xa))), nz, c2); }
+      else top1(xa, xb, za, zb, col, lift, nx, nz, c2); };
+    const top1 = (xa, xb, za, zb, col, lift, nx, nz, c2) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx, z0 = za + (zb - za) * j / nz, z1 = za + (zb - za) * (j + 1) / nz;
       const A = pt(x0, z0, lift), B = pt(x1, z0, lift), C = pt(x1, z1, lift), D = pt(x0, z1, lift);
       if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
@@ -153,7 +157,9 @@
       top(X0, N[0], -W, W, c1, 0.005, nx(X0, N[0]), NZ, c2); top(N[1], X1, -W, W, c1, 0.005, nx(N[1], X1), NZ, c2);
       top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2); };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid); for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+      if (m.num && !sc) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
+      for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }

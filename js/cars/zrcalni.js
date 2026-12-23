@@ -148,7 +148,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -0.34, w: 0.95, part: 'body', s: 1.5 },
       zarometi: { x: 2.952, y0: 1.36, lean: 0, zc: 0.96, yc: 1.36, s: 0.75, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
-      hauba: { x0: 1.26, x1: 2.84, w: 0.62, rel: true, bulge: 1.1, part: 'hood', paint: K => K.rgb(0x0c0d0f), twin: { z: 0.585, k: 0.42, vz: 0.6 }, num: [1.63, 2.57, 0.47], top: [[1.22, 0.74, 2.06, 0.03], [2.86, 0.74, 2.03, 0.03], [3.03, 0.66, 1.91, 0.01]] },   // (as the KAMEN's: the bonnet's top on the tilting front; the tractor's black, the start number's field left open, the scoops a pair beside it)
+      hauba: { x0: 1.26, x1: 2.84, w: 0.62, rel: true, bulge: 1.1, part: 'hood', paint: K => K.rgb(0x0c0d0f), twin: { z: 0.585, k: 0.42, vz: 0.36, vx: 1.445 }, num: [1.63, 2.57, 0.47], top: [[1.22, 0.74, 2.06, 0.03], [2.86, 0.74, 2.03, 0.03], [3.03, 0.66, 1.91, 0.01]] },   // (as the KAMEN's: the bonnet's top on the tilting front; the tractor's black, the start number's field left open, the scoops a pair beside it, the louvres of the options with both behind it, by the cowl: under the pair they would not show)
     },
     // the first tank on the tractor's fifth wheel (Core: tlDefBad, tlStep), 11 t full; next: the second on the B-dolly's fifth wheel (its kp
     // from the first kingpin: the dolly rigid to the first tank, dax its axles, lim its fold against the first tank); look.mirror: how much of

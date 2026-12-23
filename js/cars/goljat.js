@@ -51,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the front fenders over the flares (under the flames), the rear's on the rear bumper (no mirrors: none on them); the rally lamps on
       // the front bumper, in front of the grille (their tube's feet on the bumper's top), a bar in the bumper's face, on the roof's front
       // edge, a pod on the nose over the grille
-      hauba: { x0: 0.99, x1: 2.44, w: 0.86, rel: true, bulge: 0.5, cells: 2, twin: { z: 0.42, k: 0.5, vz: 0.75 } },
+      hauba: { x0: 0.99, x1: 2.44, w: 0.86, rel: true, bulge: 0.5, cells: 2, knees: [1.72, 2.365], twin: { z: 0.42, k: 0.5, vz: 0.75 } },   // (knees: the loft's sections over the axle and at the arch's front end)
       maska: { x: 2.462, y0: 1.84, lean: 0, yc: 1.84, w: 1.18, h: 0.36, comb: 2 },
       zmigavci: { front: { x: 2.463, y: 1.64, z: 0.84, w: 0.3, h: 0.06, part: 'body' }, side: { x: 2.2, y: 1.83, z: 1.145, host: 'body' }, rear: { x: -2.52, y: 1.43, z: 0.8, part: 'bumperR' } },
       relijske_luci: { bumper: [2.514, 1.43, 0.5], nose: [2.462, 1.84], foot: 1.56, intake: [2.52, 1.455, 1.2, 0.05], roof: [0.37, 0.6], pod: [2.476, 1.62, 2.08, 0.62], part: 'bumperF' },
