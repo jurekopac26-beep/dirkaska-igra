@@ -113,7 +113,8 @@
       const p = { x, z, y: nrGround(x, z) }; if (!free(p, 11, 12)) continue;
       let lo = p.y, hi = p.y; for (let q = 0; q < 24; q++) { const r = q < 12 ? 9.1 : 5, y = nrGround(x + Math.cos(q * PI / 6) * r, z + Math.sin(q * PI / 6) * r); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       if (hi - lo > 1.2) continue; p.y = hi + 0.05;   // (level: on the highest ground under it, its side down to the lowest)
-      const i = nrNear(x, z).i, rot = T.hd[Math.max(0, i)] + 0.6; claim(p, 11, 10.6); pad(x, p.y, z, rot, p.y - lo + 0.1); if (heli) continue;
+      const i = T.nearestIdx(x, z), rot = T.hd[i] + 0.6;   // (nrNear's grid ends before the pads: its i is -1 there)
+      claim(p, 11, 10.6); pad(x, p.y, z, rot, p.y - lo + 0.1); if (heli) continue;
       helicopter(x, p.y, z, rot); heli = true; const q = Math.hypot(T.px[i] - x, T.pz[i] - z), ox = (T.px[i] - x) / q, oz = (T.pz[i] - z) / q; marshal(x + ox * 12, z + oz * 12, -ox, -oz);
     }
 

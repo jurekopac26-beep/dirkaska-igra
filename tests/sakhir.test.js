@@ -121,6 +121,11 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
   const apart = (r) => r.every((w, i) => r.every((v, j) => i === j || v[2] !== w[2] || v[1] <= w[0] || v[0] >= w[1]));
   check('scenery: the concrete walls along the track (OSM) 3.5-4 km, each run on the lap, none over another on its side', sum > 3500 && sum < 4000 && [...W, ...N].every(w => w[0] >= 0 && w[1] > w[0] && w[1] < T.len && Math.abs(w[2]) === 1) && apart([...W, ...N]),
     `${W.length} runs, ${sum} m; the fence alone ${N.reduce((a, w) => a + w[1] - w[0], 0)} m`);
+  // the two helipads (js/world-sakhir-dan.js, from its source): beyond the reach of the world's grid (nrNear: 64 m, its i then -1), so the road
+  // beside them, for their heading and the marshal's place, comes from the full scan (T.nearestIdx)
+  const dan = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-sakhir-dan.js'), 'utf8'), pads = JSON.parse((/of (\[\[121\.9.*?\]\])\)/.exec(dan) || [])[1] || '[]').map(([x, z]) => near(x, z));
+  check('scenery: the two helipads right of the straight before Turn 11 (3.1-3.25 km), 55-75 m from the road, turned by the road beside them (T.nearestIdx, not nrNear(x, z).i)',
+    pads.length === 2 && pads.every(q => q.d > 3100 && q.d < 3250 && q.lat > 0 && q.off > 55 && q.off < 75) && !/nrNear\([^()]*\)\.i\b/.test(dan), pads.map(q => `${Math.round(q.d)} m, ${q.off.toFixed(1)} m off`).join('; '));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, S.map(s => s[8])]);
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors)', !/formula|grand prix|\bgp\b|batelco|gulf air|international|university|victory|first turn|tower/i.test(words));
 }
