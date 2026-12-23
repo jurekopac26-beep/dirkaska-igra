@@ -64,7 +64,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 | 600–800 | park, paviljona, poti | park, mize, fitnes naprava, igrišče brez naprav | stopnice, pomol in naprave igrišča niso narisani; dreves OSM nima |
 | 800–1000 | morje ob nasipu | park do ~0,85 km, morje | **svetilke in kamnit rob: dodano (23. 12., predpostavka)** |
 | 1000–1200 | **mali otoček 1,04–1,08 km: dodan** | morje | **svetilke, kamnit rob: dodano** |
-| 1200–1400 | gozdnati otoček, stavba pri 1260 m | gozd, stavba pri 1220 m | **svetilke, kamnit rob do 1218 in od 1366 m: dodano** |
+| 1200–1400 | gozdnati otoček, stavba pri 1260 m | gozd, stavba pri 1220 m | **svetilke, kamnit rob do 1218 m (levo do 1230 m) in od 1366 m: dodano** |
 | 1400–1600 | morje, od 1540 m gozd | morje, od 1540 m industrijsko območje | **svetilke: dodano** |
 | 1600–1800 | gozd, mangrove | tri hale, odprta tla | **svetilke: dodano**; višine hal niso znane |
 | 1800–2000 | gozd, mangrove | odprta tla, gozd | **svetilke: dodano** |
@@ -92,7 +92,11 @@ Ocene avtorja pregleda (1–5; neodvisni pregled druge seje še manjka):
 Odločeno 23. 12. 2026 (uporabnik; `js/world-realizem15-koror.js`, vožnja enaka):
 
 1. **Ulične svetilke 822–3961 m**: OSM ima `lit=yes`, razmika, strani in oblike ne. **Izbrano A:** 79 svetilk levo, vsakih 40 m (`LAMP`), 1 m za ograjo, splošna oblika igre. Kjer bi svetilka stala v ustju ceste ali v stavbi, je premaknjena za največ 16 m. Razmik, stran in oblika so predpostavka.
-2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. **Izbrano B:** nizek kamnit rob na obeh straneh, na črti, kjer breg preide v vodo (`EDGE`), 0,3–0,45 m nad gladino; kjer se kopno nadaljuje, ga ni. Kamen in višina sta predpostavka. Levo pri ~840–875 m teče rob do ~1 m pred peščeno plitvino.
+2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. **Izbrano B:** nizek kamnit rob na obeh straneh, na črti, kjer breg preide v vodo (`EDGE`), 0,3–0,45 m nad gladino; kjer se kopno nadaljuje, ga ni. Kamen in višina sta predpostavka. Popravljeno 24. 12.: rob sledi narisanim tlom (mreža 6 m), ne računski obali; levo 822–880 m je bil do 1,8 m pred kopnim (sredina 0,7 m), zdaj 0,1 m (en kamen 0,9 m). Levo se nadaljuje čez konec nasipa do ~1230 m, kjer voda ob bregu izgine (prej 12 m brez roba). Odstranjena je osamljena krpa blata ob stavbi pri 1250 m levo: rob otočka se ne riše več čez kopno igre.
+
+Odprto vprašanje (24. 12. 2026):
+
+- **Konci treh stranskih cest**: ulica do hiš na rtu (108 m desno, OSM 181309695) in poti v parku pod mostom (783 m levo, 799 m desno; OSM 655297251, 181309698) se po ~64 m končajo na travi, nadaljujejo se šele na nizkem kopnem ob hišah in v parku; vmes manjka po OSM 48–72 m. **A** (zdaj, po odločitvi 24. 11.): kratki priključki. **B**: podaljšane za 34–62 m po OSM, do roba klanca (širina po razredu, ob hiši ožja). Slika: `docs/kanali/slike/jure.kopac26/koror-stranske-ceste-a-b.webp`.
 
 ## Dan dirke
 
