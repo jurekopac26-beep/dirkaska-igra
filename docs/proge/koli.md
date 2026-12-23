@@ -145,3 +145,25 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 **Slike** pred in po (100, 1805, 1890, 2892, 3535 m): veja `slike/koli-faza-3`, mapa `slike/koli-faza-3/`.
 
 **Ni narejeno**: devet preostalih izpuščenih stavb OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L), ločena naloga; nadaljevanje voda od transformatorja čez cesto (255 m).
+
+## Faza 3 (24. 12. 2026): manj oglišč, pregled vse proge
+
+**Oglišča.** Test `perf` za Koli je padel (837 tisoč, meja testa 799 tisoč). Okolica je razdeljena v kose po 130 m, vsak se riše dvakrat (slika in senca), tudi če je v pogledu samo vogal. `splitDense` (`js/world-koli.js`) kose nad 15 tisoč oglišč razreže na štiri četrti po 65 m, `mergeSparse` združuje samo še kose pod 4 tisoč (prej 9). Trikotniki so isti, zunaj pogleda jih odpade več.
+
+| `perf` (NIZKA, 6 mest) | prej | potem | meja testa |
+|---|---|---|---|
+| največ oglišč | 836–840 tisoč | 722 tisoč | 799 tisoč |
+| povprečje oglišč | 611 tisoč | 516 tisoč | |
+| največ klicev | 269 | 282 | 304 |
+
+**Dokaz, da je drugo enako**: zgoščenke osi, širine, višin, robov trka in tal ob cesti (6, 12 in 20 m) so pred in po enake. Devet parov posnetkov (100, 450, 1250, 1900, 2350, 3150, 3500, 3600, 3850 m; štirje z grafiko NIZKA): razlika 0–0,04 % pikslov.
+
+**Pregled**: vsa proga na ~50 m v obe smeri podnevi (79 in 78 posnetkov), devet mest v dežju in devet ponoči. Lebdenja, lukenj in predmetov na cesti ni. Zamet pri 940–950 m L je zaobljen konec ob priključku (namenoma).
+
+**Slike**: obnovljenih 14 slik `dodelava*.webp` v `docs/slike/koli/` (manjkale so po združitvi).
+
+**Vprašanja** (sliki sta v `docs/slike/koli/`):
+1. **Zasnežene smreke (tykky)**: iz belega stebra štrli trda temno zelena kepa (npr. 3500, 3600 in 3850 m L). Slika [`faza3-smreke-a-b.webp`](../slike/koli/faza3-smreke-a-b.webp) (levo a, desno b). Možnosti: a) pustiti; b) ožje jedro, zelene ostane malo. **Priporočilo: b** (samo videz, oglišč enako).
+2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): mreža tal ima 5 m korak, zato ima strmina gube in nazobčan rob. Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga.
+
+**Potreben golden**: `world` za `koli` (razrez kosov); osveži ga Združevanje. Devet izpuščenih stavb OSM ostaja ločena naloga.
