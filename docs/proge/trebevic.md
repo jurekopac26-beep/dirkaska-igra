@@ -53,7 +53,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 23. 12. 2026, slike za avtom vsakih 100 m od 0 do 4200 m, pred popravki in po njih, primerjane z OpenStreetMap (ceste, stavbe, steza, zidovi, ograje do 60 m od osi) in z višinami Copernicus GLO-30. Črta trka, meje vožnje, os in širina ceste so nespremenjene. Tla, na katera padejo podrti rekviziti, sledijo popravljeni bankini.
 
-- **Ograje in zidovi v lasnicah** (550–700, 1200, 1375, 1780, 2150 m): ograji in zidova obeh krakov se končata v skupnem vogalu; ni več osamelih kosov, trnov brežine in zidu, ki štrli čez ograjo. Levo pri 1400–1452 m je ograja spet vidna.
+- **Ograje in zidovi v lasnicah** (550–700, 1200, 1375, 1780, 2150 m): ograji in zidova obeh krakov se končata v skupnem vogalu; zid ne štrli več čez ograjo. Osameli kosi zidu in trni brežine so bili tu še ostali, odpravljeni so šele v »Popravki po pregledu«. Levo pri 1400–1452 m je ograja spet vidna.
 - **Bob steza** (desno pri 1500 in 2500 m): ravna dela sta zvezen žleb po isti črti iz OpenStreetMap, prej nazobčani kvadri; konec ne sega več čez črto ograje v bankino.
 - **Melišče** (2543–2620 m desno): rob se zlije s travo.
 
@@ -63,7 +63,15 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 - **Dež, noč, pokončni telefon**: pregledano pri 600, 1440 in 2600 m, brez novih napak (pred popravkom žleba).
 - **Poraba**: telefon, ležeče, največ 202 klica risanja in 424 tisoč oglišč na sliko.
-- **Ostane**: na konici vogala droben temen kos zidu (600 m desno) in prelomljen konec ograje (2150 m levo); temna stopnica trave znotraj lasnice pri 1300 m levo (pobočja, #2102). Ruševine po OpenStreetMap desno pri ~1010, 1034, 1428 in 1440 m so v podatkih proge med hišami; izpuščene hiše so naloga #2119.
+- **Ostane**: prelomljen konec ograje v vogalu, kjer sta kraka 4 m narazen po višini (2150 m levo; senca na travi tam je senca te ograje); nazobčan rob zidu v vogalu (1775 m desno), ker brežina spodnjega kraka seka zid zgornjega; temna stopnica trave znotraj lasnice pri 1300 m levo (pobočja, #2102). Ruševine po OpenStreetMap desno pri ~1010, 1034, 1428 in 1440 m so v podatkih proge med hišami; izpuščene hiše so naloga #2119.
+
+**Popravki po pregledu** (23. 12. 2026, samo risanje bankin in zidov v lasnicah te proge)
+
+- Osamljen kos zidu pri 594–606 m desno in pri ~1415 m levo: zid do vogala se nariše samo še tam, kjer se res začne pravi zid; drugje je travnata brežina.
+- Temen trn brežine pri ~1760 m levo ter temne lise brez predmeta (600 in 1775 m desno): bile so trikotniki trave med vogalom in jarkom za njim, ne sence; niso več narisani.
+- Ravna dela žleba bob steze sta zdaj tudi v preverjanju razmika do ograje.
+
+![Popravki po pregledu, prej in potem](../slike/trebevic-faza-2/popravki.webp)
 
 **Nova vprašanja (ni dokazano)**
 

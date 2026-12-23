@@ -202,7 +202,7 @@
     const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
-    { const R2 = rng(LK.seed + 73); for (const run of RAVNI) trough(scen, run, R2); }
+    { const R2 = rng(LK.seed + 73); for (const run of RAVNI) { trough(scen, run, R2); for (const p of run) st.places.push([p.x, p.z, p.w]); } }
     // the start houses: bare broken walls of concrete along their outlines, no roof
     for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.8)), hd = Math.atan2(dz, dx);
       for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; const x = H[k] + dx * (q + 0.5) / n, z = H[k + 1] + dz * (q + 0.5) / n, y = caGround(x, z);

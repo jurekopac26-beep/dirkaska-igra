@@ -765,7 +765,7 @@
       const kon = zanka ? [new Uint8Array(N), new Uint8Array(N)] : null;
       if (zanka) for (const side of [-1, 1]) { const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
         for (const [p, q, x, z, yp, yq] of vogal[si]) for (const [e, dir, y] of [[p, -1, yp], [q, 1, yq]]) {
-          const foot = (i) => bk[si][i] ? bk[si][i].p[1][1] : vp[si][i][2][1]; let s = e; while (Math.abs(s - e) < 6 && s > 0 && s < N - 1 && !(foot(s) < -1.5 && !brezZidu[si][s] && !kn[si][s] && !vZanki[si][s])) s += dir;
+          const foot = (i) => bk[si][i] ? bk[si][i].p[1][1] : vp[si][i][2][1]; let s = e; while (Math.abs(s - e) < 6 && s > 0 && s < N - 1 && !((bk[si][s] ? foot(s) < -1.5 : foot(s) < -2.6) && !brezZidu[si][s] && !kn[si][s] && !vZanki[si][s])) s += dir;   // (from a real wall only: a slope without one gets no end of a wall)
           if (Math.abs(s - e) >= 6 || s <= 0 || s >= N - 1 || kon[si][s]) continue;
           const at = (i) => { const o = bar[i] + 0.42, c = Pt(i, side * o, -0.08); return [c[0], c[1], c[2], Pt(i, side * (o - 3), -1)]; }, L1 = []; for (let i = s; i !== e - dir; i -= dir) L1.push(at(i)); L1.push([x, y - 0.08, z, L1[L1.length - 1][3]]);
           const D = [0]; for (let k = 1; k < L1.length; k++) D.push(D[k - 1] + Math.hypot(L1[k][0] - L1[k - 1][0], L1[k][2] - L1[k - 1][2])); const len = D[D.length - 1]; if (len < 0.1 || len > 16) continue;
@@ -794,12 +794,12 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            const zk = zanka && (vZanki[si][i] || vZanki[si][j]), zz = zk && vZanki[si][i] && vZanki[si][j], bz = zanka && (brezZidu[si][i] || brezZidu[si][j]), kz = zanka && (kon[si][i] || kon[si][j] || zk && [i - 1, i, j, j + 1].some(k => k > 0 && (kon[si][k] || bk[si][k])));
+            const zk = zanka && (vZanki[si][i] || vZanki[si][j]), bz = zanka && (brezZidu[si][i] || brezZidu[si][j]), kz = zanka && (kon[si][i] || kon[si][j] || zk && [i - 1, i, j, j + 1].some(k => k > 0 && (kon[si][k] || bk[si][k])));
             const tz = kz || zanka && !bk[si][i] !== !bk[si][j] && Math.min(qi[2][1], qj[2][1]) < -1;   // (the step between such a wall and the slope beside it: the wall's end closes it)
             const ob = (q) => tz && q[2][1] < -1 ? q[1] : q[2];   // (above such a wall the grass ends at its coping)
-            for (let k = 0; k < 4; k++) { if ((zz || tz) && k > 1) break; const qb = k === 1 ? ob(qi) : qi[k + 1], qc = k === 1 ? ob(qj) : qj[k + 1], a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qb[0], qb[1]), c = Pt(j, side * qc[0], qc[1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+            for (let k = 0; k < 4; k++) { if ((zk || tz) && k > 1) break; const qb = k === 1 ? ob(qi) : qi[k + 1], qc = k === 1 ? ob(qj) : qj[k + 1], a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qb[0], qb[1]), c = Pt(j, side * qc[0], qc[1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && !zk && !bz && !tz && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
+              else { const st = zanka && k === 1 && Math.min(qb[1], qc[1]) < -1.5, uv = (p, m) => st ? [m * T.ds / 10, p[1] / 10] : wuv(p); gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [uv(a, i), uv(b, i), uv(c, j), uv(d, j)]); }   // (L.vergeSoft: a steep grass bank's picture runs down it, not in stripes)
               if ((L.embank || L.vergeSoft) && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep; L.vergeSoft, Trebević: that alone, and the grass right up to a wall's coping)
             const bi = bk[si][i], bj = bk[si][j];
             if ((bi || bj) && !zk && !kz) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
