@@ -55,7 +55,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English: Katu-Yaryk, Chulyshman)
     names: [   // (the places: OSM; the two cliffs are natural=cliff 17 and 39 m from the road)
-      {"n":"Prelaz Katu-Jaryk · 1.206 m","d":500,"say":["Over the edge at Katu-Yaryk! Five hundred metres down to the river!","The Katu-Yaryk pass, and the road drops into the canyon!","Past the viewpoints at the top of Katu-Yaryk. Now hold on!"]},
+      {"n":"Prelaz Katu-Jaryk · 1.209 m","d":500,"say":["Over the edge at Katu-Yaryk! Five hundred metres down to the river!","The Katu-Yaryk pass, and the road drops into the canyon!","Past the viewpoints at the top of Katu-Yaryk. Now hold on!"]},
       {"n":"Pečine pod robom","d":653,"say":["Cliffs right beside the road below the rim!","Rock walls on the edge, keep it tidy here!"]},
       {"n":"Serpentina 1 · 1.173 m","d":1120,"say":["The first hairpin! Brake early, the road is steep!","Hairpin one, seven of them down the face!"]},
       {"n":"Serpentina 2 · 1.133 m","d":1458,"say":["Hairpin two, and the drop just keeps going!","The second hairpin, gravel and a long way down!"]},

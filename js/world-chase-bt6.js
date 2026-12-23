@@ -20,11 +20,22 @@
     const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
+  /* the same patch on steep, creased ground (Katu): between its corners the flat faces hung over the ground's creases, so where one would
+     hang more than 0.15 m over it the whole patch is smaller (down to a quarter); the same random draws */
+  const soilFit = (scen, gH, gx, gz, rr, col, R, lift) => {
+    const k = 7, a0 = R() * TAU, y0 = gH(gx, gz), C = []; for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6); C.push([Math.cos(a) * r, Math.sin(a) * r * 0.75]); }
+    let f = 1; for (const t of [1, 0.75, 0.55, 0.4, 0.25]) { f = t; const Y = C.map(c => gH(gx + c[0] * t, gz + c[1] * t)); let m = 0;
+      for (let q = 0; q < k && m < 0.15; q++) { const c = C[q], d = C[(q + 1) % k], y = Y[q], z = Y[(q + 1) % k];
+        for (const [u, v] of [[0.5, 0], [0.8, 0], [0.5, 0.5], [0.33, 0.33]]) m = Math.max(m, y0 + (y - y0) * u + (z - y0) * v - gH(gx + (c[0] * u + d[0] * v) * t, gz + (c[1] * u + d[1] * v) * t)); }
+      if (m < 0.15) break; }
+    const rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, y0 + up + 0.02, gz], P = C.map(c => { const x = gx + c[0] * f, z = gz + c[1] * f; return [x, gH(x, z) + up, z]; });
+    for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
-     it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws */
-  const fadeSoil = (root) => { const ch = new Map(); return {
-    add(gH, gx, gz, rr, col, R, lift) {
-      const k = 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / 256) + ',' + Math.floor(gz / 256), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+     it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
+     (cell: the meshes' size, m; add's n: the corners, as soilK's of js/world-chase-bt45.js) */
+  const fadeSoil = (root, cell) => { const CE = cell || 256, ch = new Map(); return {
+    add(gH, gx, gz, rr, col, R, lift, n) {
+      const k = n || 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
@@ -194,5 +205,5 @@
     if (soft.done) soft.done();
     return { sopi: n, prst: m };
   };
-  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
+  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, soilFit, fadeSoil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
 })();

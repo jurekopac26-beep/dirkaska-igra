@@ -159,6 +159,8 @@
   };
 
   const L = API.rbLook || {};
-  if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
+  if (L.lusail) chain(L.lusail, (ctx) => { try {   // (its patches with a soft edge, no pentagons on the plain; the same corners and random draws)
+    const F = BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root, 512) : null; soil = F ? (scen, gH, gx, gz, rr, col, R, lift) => F.add(gH, gx, gz, rr, col, R, lift, 5) : soilK(5);
+    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
   if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soil7; tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
 })();

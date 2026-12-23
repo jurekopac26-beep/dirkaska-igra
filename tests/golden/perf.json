@@ -51,9 +51,9 @@
  "katu": {
   "calls": 169,
   "maxCalls": 195,
-  "kverts": 573,
-  "maxKverts": 733,
-  "jsMs": 1.31
+  "kverts": 578,
+  "maxKverts": 742,
+  "jsMs": 0.81
  },
  "harju": {
   "calls": 196,
@@ -116,14 +116,14 @@
   "maxCalls": 291,
   "kverts": 450,
   "maxKverts": 536,
-  "jsMs": 1.8
+  "jsMs": 1.24
  },
  "kagerod": {
   "calls": 226,
   "maxCalls": 256,
   "kverts": 406,
   "maxKverts": 440,
-  "jsMs": 1.4
+  "jsMs": 1.21
  },
  "sosnova": {
   "calls": 199,
@@ -144,7 +144,7 @@
   "maxCalls": 243,
   "kverts": 618,
   "maxKverts": 763,
-  "jsMs": 1.24
+  "jsMs": 1.03
  },
  "kildare": {
   "calls": 230,
@@ -273,11 +273,11 @@
   "jsMs": 0.78
  },
  "lusail": {
-  "calls": 173,
-  "maxCalls": 207,
-  "kverts": 253,
-  "maxKverts": 333,
-  "jsMs": 1.5
+  "calls": 168,
+  "maxCalls": 202,
+  "kverts": 263,
+  "maxKverts": 342,
+  "jsMs": 1.01
  },
  "riohondo": {
   "calls": 187,
@@ -389,7 +389,7 @@
   "maxCalls": 266,
   "kverts": 446,
   "maxKverts": 539,
-  "jsMs": 2.11
+  "jsMs": 1.05
  },
  "aguascalientes": {
   "calls": 204,

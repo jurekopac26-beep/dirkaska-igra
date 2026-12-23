@@ -96,7 +96,7 @@
     const L = LOOK[id], vrLC = o.lc || API.vrLC, vrNear = o.near || API.vrNear, vrWater = o.lc ? o.water : API.vrWater, gH = o.gH || API.vrGround, vrSlope = o.slope || API.vrSlope, st = {};
     if (!L) return st; for (const k of L.st) st[k] = 0;
     if (!vrLC || !gH || !vrNear || !API.T || !ctx.root || !ctx.out || !ctx.out.matV) return st;
-    const { excluded, root } = ctx, soft = softScen(root, ctx.out.matV), riv = L.river ? riverTest(API.T.def) : null;
+    const { excluded, root } = ctx, soft = softScen(root, ctx.out.matV), tla = L.fade && BT.fadeSoil ? BT.fadeSoil(root, 512) : null, riv = L.river ? riverTest(API.T.def) : null;
     const bad = (x, z) => excluded(x, z) || (riv && riv(x, z, 5)) || (vrWater && vrWater(x, z).e > -1) || (o.bad && o.bad(x, z));
     const env = { near: vrNear, excluded: bad }, sl = (x, z) => vrSlope(x, z);
     const wood = (x, z) => { let a = 0; for (const [u, v] of [[12, 0], [-12, 0], [0, 12], [0, -12], [9, 9], [-9, -9], [9, -9], [-9, 9]]) if (vrLC(x + u, z + v) === 1) a++; return a / 8; };
@@ -104,7 +104,7 @@
     const band = (B, seed, step, reach, o0, spread, inner, outer, ox, sc) => walk(env, L.seed + seed, step, reach, o0, (x, z) => {
       const w = B.wood || B === L.far ? wood(x, z) : 0; return B.ok(vrLC(x, z), sl(x, z), x, z, w) * grp(x, z, ox, -ox * 1.7, sc); }, (gx, gz, k, R, free) => {
       const w = B.wood ? wood(gx, gz) : 0;
-      if (B.litter && R() < B.litter && free(gx, gz, 2.5) && (!B.litW || w > 0.3 || vrLC(gx, gz) === 1)) { soil(soft, gH, gx, gz, B.lr[0] + R() * (B.lr[1] - B.lr[0]), vary(L.col[B.lit], R, 0.02), R, 0.05); st[B.ln]++; }
+      if (B.litter && R() < B.litter && free(gx, gz, 2.5) && (!B.litW || w > 0.3 || vrLC(gx, gz) === 1)) { const rr = B.lr[0] + R() * (B.lr[1] - B.lr[0]), cl = vary(L.col[B.lit], R, 0.02); if (tla) tla.add(gH, gx, gz, rr, cl, R, 0.05); else soil(soft, gH, gx, gz, rr, cl, R, 0.05); st[B.ln]++; }
       for (let q = 0, n = B.n[0] + Math.floor(R() * (B.n[1] - B.n[0] + 1)); q < n; q++) {
         const x = gx + (R() - 0.5) * spread, z = gz + (R() - 0.5) * spread, h = R();
         if (!free(x, z, inner) || (outer && free(x, z, outer)) || bad(x, z)) continue;
@@ -113,7 +113,7 @@
     band(L.edge, 1, 1.2, 1.0, 2.2, 3.2, 0.5, 3.5, 30, 21);    // (the strip at the barrier's foot: never past 3.5 m)
     band(L.mid, 2, 1.6, 12, 1.4, 4.5, 1.0, 0, 40, 19);
     band(L.far, 3, 3.5, 24, 6, 5, 4, 0, 110, 27);
-    soft.done();
+    soft.done(); if (tla) tla.done();   // (L.fade: Lusail's patches with a soft edge)
     for (const g of root.children) if (g.isGroup) for (const m of g.children) if (m.userData.rob && m.name === 'rob') m.castShadow = false;   // (knee-high plants: no second draw in the shadow pass)
     ctx.out.rob = st;
     return st;
