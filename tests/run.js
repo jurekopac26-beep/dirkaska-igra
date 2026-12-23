@@ -46,7 +46,7 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 const SECS = {
   'browser/memory.test.mjs': 3365, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
   'browser/smoke.test.mjs': 1348, 'browser/crash.test.mjs': 1343, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 1600,
-  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 1200, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 830,
+  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 1200, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 830,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
   'browser/pitcam.test.mjs': 490, 'browser/okolje.test.mjs': 481, 'browser/pitkit.test.mjs': 418, 'browser/hudcol.test.mjs': 358,
   'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 318, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
@@ -203,7 +203,7 @@ const RELATED = [
   [/^js\/tracks\/|^js\/core\.js$/, ['rivals-n.test.js', 'grid.test.js']],   // (the menu's Opponents: the most rivals each track's start and finish take, def.maxRivals)   // (the menu's tables of the tracks' lengths and heights)
   [/^js\/tracks\/|^js\/geo\.js$|^tools\/menu-globe\.mjs$|^assets\/flags\/|^assets\/geo\/earth-s\.webp$/, ['menu-globe.test.js']],   // (the countries: the flags, the globe's outlines and places)
   [/^js\/tracks\/|^js\/menu-data\.js$|^tools\/menu-corner|^assets\/maps\/corner-/, ['menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (the corner camera: its corners, videos and posters, MENU.corners)
-  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
+  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-spodaj.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
   [/^js\/core\.js$/, ['cisterna.test.js', 'zrcalni.test.js']],   // (the semi-trailer: its joint, its AI, its grid, in a race of six rigs)
   [/^js\/core\.js$|^js\/cars\//, ['rezervna-kolesa.test.js']],   // (the spare wheels: off at 80 % of the damage, docs/deli.md »Rezervno kolo«)
   [/^js\/core\.js$/, ['debris.test.js', 'odpadli-deli.test.js']],   // (the parts a car sheds: how they stop on the road, what they do to the cars; docs/trki-realizem.md »Odpadli deli«)
@@ -245,6 +245,7 @@ const RELATED = [
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
   [/^js\/core\.js$|^js\/data\/voznja\.js$/, ['zgumirana-linija.test.js']],   // (the rubbered-in line by the player's driving: the line itself and the driving not changed, docs/zgumirana-linija.md)
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
+  [/^js\/garaza-dno\.js$/, ['browser/garage-spodaj.test.mjs']],   // (the garage's bottom under the vehicles without their own: the view from below)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)
   [/^js\/game\.js$|^js\/garage\.js$|^js\/missions\.js$/, ['browser/garaza-dirka.test.mjs']],   // (the garage's paint, parts and number on the car in the race, the career off: Matej 5. 12. 2026)
   [/^js\/(tester|game)\.js$|^(index|garaza)\.html$/, ['browser/tester.test.mjs']],   // (Test s prijatelji: sends only with ?tester=<code> and consent, never in a test's browser)
