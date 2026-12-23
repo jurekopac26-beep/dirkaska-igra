@@ -649,8 +649,9 @@
       KN.push(K);
     }
     /* L.mostovi (Bâlea): the road's own bridges over the streams (def.bridges [from, to], metres after the start line) as kn's decks: the verge paved
-       to the deck's edge, no retaining wall's face down to the gully under them (the world's own look draws the deck, its edge beams and abutments) */
-    if (L.mostovi) for (const [a, b] of def.bridges || []) for (let s = sStart + a; s <= sStart + b; s += T.ds / 2) { const i = T.idx(s); kn[0][i] = kn[1][i] = 1; }
+       to the deck's edge, no retaining wall's face down to the gully under them (the world's own look draws the deck, its edge beams and abutments);
+       an array (Medeu): the bridges given here instead, the track's data without them */
+    if (L.mostovi) for (const [a, b] of Array.isArray(L.mostovi) ? L.mostovi : def.bridges || []) for (let s = sStart + a; s <= sStart + b; s += T.ds / 2) { const i = T.idx(s); kn[0][i] = kn[1][i] = 1; }
     let abut = null;   // (the bridges' abutments at the lower road's barriers, [left, right] per sample: railNeed's noRail, kept for out.barKind)
     const railNeed = () => {   // (where a rail or wall stands along each side, [left, right] per sample: the bends' outsides, the drops, the bridges; not near the ends, the pull-ins, the viewpoints)
       const need = [new Uint8Array(N), new Uint8Array(N)];

@@ -378,6 +378,7 @@
     for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const b = side > 0 ? T.br[i] : T.bl[i];
       for (const d of [4, 8, 13, 19, 26]) { const o = side * (b + d);
         if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+    for (const [a, b] of LK.mostovi || []) for (let i = T.idx(T.startS + a); i <= T.idx(T.startS + b); i++) need[0][i] = need[1][i] = 1;   // (the bridge)
     const iS0 = T.idx(T.startS + 30), iS1 = T.idx(T.finishS - 30), byPull = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
     for (const side of [-1, 1]) { const nd = need[side > 0 ? 1 : 0];
       for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || byPull(i)) nd[i] = 0;
