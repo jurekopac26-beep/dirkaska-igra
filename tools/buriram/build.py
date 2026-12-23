@@ -86,7 +86,7 @@ DESC_EN = ('A circuit among the rice fields of north-east Thailand near Buriram:
 # Turn 1, and comes back ~200 m after it; the lane lies 5 m behind the barrier (Core), so WALLS draws its way; the 13 crews' boxes in the middle of the pit building, the player's the 7th; the garages along the lane
 # (OSM: the main grandstand's building ~215 m, its front ~28 m from the centre line, and the building after it) ----
 PIT = [-15, -480, 482, -55, 40]   # (the player's box: the 7th crew's, -60 .. -50 m: Core's crewBoxes, the box centres pitRow[0] + 5 + 10 k)
-PIT_LANES = [45, 75]   # (OSM: the way in leaves the road's edge ~40 m before, the way out is back on it ~75 m after)
+PIT_LANES = [50, 75]   # (OSM: the way in parts from the middle of the road ~40 m before, at -520 m; 10 m more to brake in; the way out is back on the road ~75 m after)
 PIT_ROW = [-120, 0]
 PIT_BOX = [-160, 50, -1]   # (the garages: World's RB_LOOK.buriram.pitBox, as long as the building in OSM, way 442694158: -162 .. +53 m; the crews' 13 open; the main grandstand behind and above them: World's brMain)
 # the barrier between the circuit and the lane, each stretch easing into the next (the ease before its start; the last one's easing out after):
