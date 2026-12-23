@@ -128,7 +128,8 @@
     if (!gb.empty) { const m = new THREE.Mesh(gb.geometry(), new THREE.MeshLambertMaterial({ map: wMap, vertexColors: true })); m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.updateMatrix(); out.root.add(m); verts = m.geometry.attributes.position.count; }
 
     // the stream's bed under the deck and its gully up and down the slope, cut into the ground's tiles (the ground the physics knows stays)
-    const HC = 12, hash = new Map(), hk = (a, b) => (a + 4096) * 8192 + (b + 4096);
+    // (def.stopaPod: two cells round, not one: a barrier 14-16 m out was past the neighbours' reach, ~890 m on Tianmen)
+    const HC = 12, HR = def.stopaPod ? 2 : 1, hash = new Map(), hk = (a, b) => (a + 4096) * 8192 + (b + 4096);
     for (let j = 0; j < N; j++) { const k = hk(Math.floor(T.px[j] / HC), Math.floor(T.pz[j] / HC)); let L = hash.get(k); if (!L) hash.set(k, L = []); L.push(j); }
     const inSpan = (j) => br.list.some(b => j >= b.i0 && j <= b.i1);
     const D = br.list.map(b => { const i = b.bi; return { b, cx: T.px[i], cz: T.pz[i], tx: T.tx[i], tz: T.tz[i], nx: T.nx[i], nz: T.nz[i], A: (b.i1 - i) * ds }; });
@@ -142,7 +143,7 @@
       if (d <= 0) return 0;
       // never under the road's other samples (the legs beside it, the road on either side of the span)
       const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
-      for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
+      for (let a = cx - HR; a <= cx + HR; a++) for (let b = cz - HR; b <= cz + HR; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
         for (const j of L) { if (inSpan(j)) continue; const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j], bj = lt > 0 ? T.br[j] : T.bl[j]; d *= sstep(bj + 3, bj + 9, Math.abs(lt)); if (d <= 0) return 0; } }
       return d; };
@@ -322,7 +323,8 @@
     if (!gMat) return;   // (nothing matched: the builder changed; leave its walls be)
 
     // the road's samples hashed (12 m cells), for the legs below: a slope comes down onto a lower leg, it does not go through it
-    const HC = 12, hash = new Map(), hk = (a, b) => (a + 4096) * 8192 + (b + 4096);
+    // (def.stopaPod: two cells round, not one: a barrier 14-16 m out was past the neighbours' reach, ~890 m on Tianmen)
+    const HC = 12, HR = def.stopaPod ? 2 : 1, hash = new Map(), hk = (a, b) => (a + 4096) * 8192 + (b + 4096);
     for (let j = 0; j < N; j++) { const k = hk(Math.floor(T.px[j] / HC), Math.floor(T.pz[j] / HC)); let L = hash.get(k); if (!L) hash.set(k, L = []); L.push(j); }
     // (def.brezPolice: [from, to, d], metres after the start line; off without it: beside those samples no level fill where the ground lies more than
     // d under the leg's level: the slope goes on down to the ground, as the land does, not a flat shelf out over the drop, ~3200 m on Tianmen)
@@ -331,7 +333,7 @@
     // a lower leg beside the point (x, z) at the height yA: { j, lat, cut: true } in its corridor (its barrier + 2 m) above it; { j, lat, cut: false }
     // within 10 m of that, the point down at its level (the pit between two legs, the terrain there at a third one's level, is filled up to it)
     const lowLeg = (i, x, z, yA, o) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC); let best = null;
-      for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
+      for (let a = cx - HR; a <= cx + HR; a++) for (let b = cz - HR; b <= cz + HR; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
         for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;   // (not the own leg: a sample whose road from here is about as long as the straight line)
           const dx = x - T.px[j], dz = z - T.pz[j], al = dx * T.tx[j] + dz * T.tz[j]; if (Math.abs(al) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j], lim = (lt > 0 ? T.br[j] : T.bl[j]) + 2;
@@ -343,21 +345,27 @@
     // face at its corridor down to its level (land 1), or down at its level near it (land 2); over a pit, then on at that level to the leg's wall (oE)
     // the wall's foot: battered back 8 cm a metre, but never out over a lower leg (its barrier, the blocks' back face 0.57 m out, and 0.4 m more)
     // (def.prostDoOgraje, #1627: the ground behind a leg's barrier is then up to ~1 m under its road, the foot on it still beside that leg)
-    const lowD = def.prostDoOgraje ? 1.5 : 0.3;
+    // (def.stopaPod: the foot that much under the leg's road is still beside it: its ground lay 1.6-3 m under the road ~900 and ~1745 m on Tianmen,
+    // and the wall came up through the barrier's line from there)
+    const lowD = def.stopaPod || (def.prostDoOgraje ? 1.5 : 0.3);
     const inLow = (i, x, z, yF) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
-      for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
+      for (let a = cx - HR; a <= cx + HR; a++) for (let b = cz - HR; b <= cz + HR; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
         for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || yF < T.hy[j] - lowD || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;
-          const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
-          const lt = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + 1) return true; } }
+          const dx = x - T.px[j], dz = z - T.pz[j], lt = dx * T.nx[j] + dz * T.nz[j];
+          // (def.stopaPod: out from a tight bend the samples' cross-sections fan apart, at 15 m past the 0.75 of a step: the gaps between them closed)
+          const fan = def.stopaPod && j > 0 && j < N - 1 ? Math.abs(lt) * 0.5 * Math.abs(T.tx[j - 1] * T.tz[j + 1] - T.tz[j - 1] * T.tx[j + 1]) * 0.75 : 0;
+          if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75 + fan) continue;
+          if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + 1) return true; } }
       return false; };
     // (def.prostDoOgraje: the lowest road of a leg below, at about yRef, whose barrier's line + pad holds (x, z); none: Infinity)
     const lowAt = (i, x, z, pad, yRef) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC); let y = Infinity;
-      for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
+      for (let a = cx - HR; a <= cx + HR; a++) for (let b = cz - HR; b <= cz + HR; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
         for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || T.hy[j] >= y || T.hy[j] < yRef - 3 || T.hy[j] > yRef + 0.5 || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;
           const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + pad) y = T.hy[j]; } }
       return y; };
     const footO = (i, side, hw) => { const bar = barOf(i, side), o0 = bar + 0.3 + 0.08 * hw, yF = T.hy[i] - 0.04 - hw, inC = (o) => { const q = side * o; return inLow(i, T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q, yF); };
+      if (def.stopaPod) { let o = bar + 0.3; while (o < o0 && !inC(o + 0.2)) o += 0.2; return Math.min(o, o0); }   // (the first line met on the way out)
       if (!inC(o0)) return o0; let lo = bar + 0.3, hi = o0; if (inC(lo)) return lo;
       for (let k = 0; k < 6; k++) { const mid = (lo + hi) / 2; if (inC(mid)) hi = mid; else lo = mid; }
       return lo; };

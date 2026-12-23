@@ -42,20 +42,27 @@
     const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) for (const sd of [1, -1]) { const p = pt(s, sd, ex), v = rough(p.x, p.z, 2.5) + Math.abs(p.y - p.ry) + (ok(p, ex * 0.6, 2) ? 0 : 6); if (sd > 0) a += v; else b += v; } return a <= b ? 1 : -1; };   // the leveller side
     const dq = (g, a, b, c, d, col, n) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];   // two faces of one flat quad (n: roughly its normal)
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
+    // (def.stopaPod, 24. 12. 2026) a barrier's or a fence's corners too stand beyond the barrier line of every leg (its middle alone was measured: in a bend an end
+    // reached up to 1 m over the line): the piece moves outwards by at most 0.8 m, or it is left out
+    const beyond = (p, hu, hv) => { if (!T.def.stopaPod) return p;
+      for (let e = 0; e < 0.85; e += 0.1) { const q = e ? pt(p.s, p.side, p.ex + e) : p; let m = 9;
+        for (const u of [-hu, 0, hu]) for (const v of [-hv, hv]) m = Math.min(m, near(q.x + q.tx * u + q.ox * v, q.z + q.tz * u + q.oz * v).dd);
+        if (m >= 0.02) return q; }
+      return null; };
     let nPieces = 0, nStaff = 0, nPins = 0; const at = {};   // (at: where each kind stands, metres after the start)
     const put = (kind, p) => { nPieces++; (at[kind] = at[kind] || []).push(Math.round(p.s - sStart) * p.side); };
 
     /* ---- the pieces ---- */
     const man = (p, col) => { if (!ok(p, 0.5, 1.6) || taken(p.x, p.z, 0.3)) return false; const r = crowdPut(CR, p.x, gy(p.x, p.z), p.z, -p.ox, -p.oz, { col, staff: true, pose: 0 }, 1); if (r) { nStaff++; claim(p, 0.35); (at.staff = at.staff || []).push(Math.round(p.s - sStart) * p.side); } return r; };
     const water = (p, k) => {   // a water-filled barrier, ~1.5 m: a wide foot, a narrower top, red and white in turn
-      if (!ok(p, 0.3) || taken(p.x, p.z, 0.7)) return; const g = G(p.x, p.z), c = k % 2 ? WHITE : RED, y = lowY(p, 0.75) - 0.03;
+      p = beyond(p, 0.75, 0.28); if (!p || !ok(p, 0.3) || taken(p.x, p.z, 0.7)) return; const g = G(p.x, p.z), c = k % 2 ? WHITE : RED, y = lowY(p, 0.75) - 0.03;
       // (def.prostDoOgraje, #2164: behind the hairpins' concrete blocks, 0.8 m, the ground is now held under the road and the barrier would hide behind
       // them: there its top stays at the height of the terrain before that step, fn.gy0, as it stood until then, and its foot reaches down to the ground)
       const yt = T.def.prostDoOgraje && fn.gy0 && fn.bar && fn.bar(p.i, p.side) === 1 ? Math.max(p.y, fn.gy0(p.x, p.z)) : p.y;
       box(g, p.x, y, p.z, 1.5, 0.48 + yt - y, 0.55, p.rot, c, null, true); box(g, p.x, yt + 0.45, p.z, 1.42, 0.32, 0.32, p.rot, c, lite(c, 1.06), true); claim(p, 0.75); put('water', p); };
     const waterRow = (sa, n, side, ex) => { for (let k = 0; k < n; k++) water(pt(sa + k * 1.55, side, ex), k); };
     const fence = (p) => {   // a steel crowd fence: 2 m x 1.1 m of galvanised tube on two flat feet
-      if (!ok(p, 0.3) || taken(p.x, p.z, 0.9)) return; const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
+      p = beyond(p, 1.0, 0.3); if (!p || !ok(p, 0.3) || taken(p.x, p.z, 0.9)) return; const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.0, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.16, p.z, 2.0, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-0.98, 0.98]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.85, y, p.z + s * d * 0.85, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const d = k * 0.26, x0 = p.x + c * (d - 0.02), z0 = p.z + s * (d - 0.02), x1 = p.x + c * (d + 0.02), z1 = p.z + s * (d + 0.02); dq(g, [x0, y + 0.18, z0], [x1, y + 0.18, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [p.ox, p.oz]); }
