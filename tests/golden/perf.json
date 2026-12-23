@@ -22,10 +22,10 @@
  },
  "nring": {
   "calls": 176,
-  "maxCalls": 204,
-  "kverts": 384,
-  "maxKverts": 415,
-  "jsMs": 3.86
+  "maxCalls": 205,
+  "kverts": 383,
+  "maxKverts": 409,
+  "jsMs": 2.78
  },
  "spa": {
   "calls": 190,
@@ -555,12 +555,12 @@
  "gneca-nring": {
   "cars": 101,
   "calls": 162,
-  "maxCalls": 172,
-  "kverts": 445,
-  "maxKverts": 456,
+  "maxCalls": 171,
+  "kverts": 441,
+  "maxKverts": 449,
   "fill": 0,
   "maxFill": 0,
-  "jsMs": 2.24,
+  "jsMs": 1.4,
   "quiet": 89
  },
  "gneca-spa": {
