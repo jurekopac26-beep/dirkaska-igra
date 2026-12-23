@@ -267,7 +267,7 @@ const Core = (function () {
       }
       // gravel traps on their real outlines (def.traps = [[side, [[d, inner, outer], ...]], ...], d in metres after the start line, side -1 left /
       // 1 right, inner and outer in metres from the centre line; closed circuits): trI / trO [left, right] hold the edges per sample, cut 0.7 m
-      // before the barrier (0, 0: no trap). The gravel is there only (see surface), grass before and past it; gravL / gravR say where a trap
+      // before the barrier (0, 0: no trap). For the 'nova' physics the gravel is there only (see surface), grass before and past it; the 'cs' physics keeps the flags (gravW); gravL / gravR say where a trap
       // is, but for def.mown, whose strips keep the flags they had. The barrier's line is not touched; without the field nothing changes
       if (def.kerbs && !open) {   // def.kerbs: the kerbs where the map has them [[from, to, side], ...] (m from the finish line, side -1 left, 1 right): kerbLR [left, right] per sample, curb where either side has one; curb0: the rule's own, for the pit lane's ends (pitJ) and the boards
         const K = this.kerbLR = [new Uint8Array(N), new Uint8Array(N)]; this.curb0 = this.curb; this.curb = new Uint8Array(N);
@@ -1899,7 +1899,7 @@ const Core = (function () {
       const m = a ? (I[i] + O[i]) / 2 : (I[j] + O[j]) / 2;
       return ad >= lerp(a ? I[i] : m, b ? I[j] : m, t) && ad <= lerp(a ? O[i] : m, b ? O[j] : m, t);
     }
-    surface(q, nova) {   // (nova: asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass, see below)
+    surface(q, nova) {   // (nova: true asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass and def.traps and def.kerbs hold, the 'cs' physics has the track without those fields; 'look': by the world's builder, def.traps and def.kerbs as drawn, def.mown's flags as they were)
       if (this._tall) for (const R of this._tall) { const dx = q.x - R.x, dz = q.z - R.z; if (dx * dx + dz * dz < R.ie * R.ie) return 9; }
       const wa = this.wa, d = q.d, ad = Math.abs(d), w = wa ? lerp(wa[q.a], wa[this.open ? Math.min(this.N - 1, q.a + 1) : (q.a + 1) % this.N], q.t) : this.w;
       if (this.free && ad > w + 0.3) return 5;   // (NEW VERSION · TEST 1: off the road the new map's packed gravel and sand, driven as makadam, not a run-off's gravel trap; its paved ways: track.surf2, Car.stepCS)
@@ -1919,10 +1919,10 @@ const Core = (function () {
         if (dl > 0 && dl >= V[a] + (V[b] - V[a]) * t) { if (dl <= V[a + 1] + (V[b + 1] - V[a + 1]) * t) return 0; if (dl <= V[a + 2] + (V[b + 2] - V[a + 2]) * t) return 4; }
       }
       const i = q.a;
-      if ((this.kerbLR ? this.kerbLR[d > 0 ? 1 : 0] : this.curb)[i] && ad <= w + this.curbW) return 1;
+      if ((nova && this.kerbLR ? this.kerbLR[d > 0 ? 1 : 0] : this.curb0 || this.curb)[i] && ad <= w + this.curbW) return 1;
       if (this.gstrip) { const g = this.gstrip[d > 0 ? 1 : 0][i]; if (g > 0 && ad <= w + this.curbW + g) return 3; }
-      if (this.trI && !(this.gmown && this.gmown[d > 0 ? 1 : 0][i])) return this._inTrap(d > 0 ? 1 : 0, i, q.t, ad) ? 3 : 2;   // (def.traps: gravel on the traps' own outlines, grass elsewhere)
-      const grav = (d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
+      if (nova && this.trI && !(this.gmown && this.gmown[d > 0 ? 1 : 0][i])) return this._inTrap(d > 0 ? 1 : 0, i, q.t, ad) ? 3 : 2;   // (def.traps: gravel on the traps' own outlines, grass elsewhere)
+      const grav = (this.gravW ? this.gravW[d > 0 ? 1 : 0][i] : d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova === true && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
       return grav ? (this.def.runoffTarmac ? 4 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
     }
@@ -5321,7 +5321,7 @@ const Core = (function () {
     const wl = T.wa ? lerp(T.wa[i0], T.wa[i1], ft) : T.w;
     let lim = wl - (M.aiEdge || 1.25);   // (M.aiEdge: the formula keeps further in; a road of several widths: its width at the look-ahead)
     const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m)
-    if (kerbOut > 0 && T.curb && (T.kerbLR ? T.kerbLR[rlv > 0 ? 1 : 0] : T.curb)[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
+    if (kerbOut > 0 && T.curb && (T.kerbLR && c.phys === 'nova' ? T.kerbLR[rlv > 0 ? 1 : 0] : T.curb0 || T.curb)[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
       const lin = (T.wa ? T.wa[i0] : T.w) - 1.7, near = clamp((Math.abs(rlv) - lin + 0.8) / 0.8, 0, 1);
       if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - 0.6 - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
     }

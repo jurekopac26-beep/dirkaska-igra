@@ -3915,7 +3915,7 @@ const World = (function () {
     const at = (k) => ((k % N) + N) % N;
     const patch = (i0, len, side, d, hw, cell) => {   // from sample i0 along the road for len m, centred d m out on that side, hw m half wide
       const n = Math.max(2, Math.round(len / 2)), ic = at(i0 + Math.round(len / 2 / ds)), xc = T.px[ic] + T.nx[ic] * d * side, zc = T.pz[ic] + T.nz[ic] * d * side;
-      if (T.surface(T.query(xc, zc, ic, q)) !== 2) return;   // (on the grass only)
+      if (T.surface(T.query(xc, zc, ic, q), 'look') !== 2) return;   // (on the grass only)
       for (const f of [0, 0.5, 1]) { const i = at(i0 + Math.round(f * len / ds)), bar = side > 0 ? T.br[i] : T.bl[i]; if (bar < d + hw + 0.6) return; }   // (clear of the barrier)
       const u0 = (cell % 2) * 0.5 + 0.01, v0 = 1 - Math.floor(cell / 2) * 0.5 - 0.01, a = 0.75 + 0.25 * R();
       for (let k = 0; k <= n; k++) {
@@ -4018,7 +4018,7 @@ const World = (function () {
       const bar = T.br ? (side > 0 ? T.br[i] : (T.bl ? T.bl[i] : T.w + 8)) : T.w + 8, d0 = T.w + 2.0, d1 = Math.min(bar - 0.7, T.w + 13);
       if (d1 < d0 + 0.3) continue;
       const d = d0 + (d1 - d0) * Math.pow(crH(s, side, 6), 1.6), x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
-      if (T.surface(T.query(x, z, i, q)) !== 2 || pitRoadAt(x, z, 1) || (ck && onRoad(x, z))) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions or an access road's strip)
+      if (T.surface(T.query(x, z, i, q), 'look') !== 2 || pitRoadAt(x, z, 1) || (ck && onRoad(x, z))) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions or an access road's strip)
       const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02, u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
       tu.add(x, y, z, u * 26, 0.9 + 0.8 * crH(x, z, 9), 0.34 + 0.3 * crH(x, z, 10), [lc[0] * g, lc[1] * g, lc[2] * g]);
       if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
