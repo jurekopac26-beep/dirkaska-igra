@@ -48,7 +48,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Orodje `spoji-main`: blok zamrznjenih prog v `README.md`, tabele v `.md` | jure.kopac26 | `popravek/orodji-spoj-pravni`, `popravek/spoji-main-union-2312` | #2225, #2249 | Osnutka (23. 12.); #2249 po #2225. |
 | Meni (pregled), čakanje na stanje v testih, svoj tok za živali | jure.kopac26 | `popravek/meni-pregled-2312`, `testi/cakanje-na-stanje-2312`, `popravek/zivali-svoj-tok-2312` | #2243, #2244 | Osnutka (23. 12.); veja za živali še brez PR. |
 | Ponoči: svetlobni krogi tribun in snop žarometov | partyslo | `popravek/svetlobni-krogi`, `popravek/snop-zarometov` | #2245, #2248 | Osnutka (23. 12.). |
-| `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312e` | — | Osnutek (23. 12.). |
+| `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312e` | #2257 | Osnutek (23. 12.). |
 | Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
