@@ -161,12 +161,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const dir = X > 0 ? -1 : 1;
             K.cyl([X, 0.84, -0.74], [X, 0.84, 0.74], 0.08, D, { n: 5, capA: null, capB: null });     // the axle (its ends in the wheels: their inner faces at 0.69)
             K.cyl([X - 0.2, 0.84, 0.12], [X + 0.2, 0.84, 0.12], 0.22, [0.3, 0.3, 0.32], { n: 4 });
-            for (const sd of [-1, 1]) bar([X + dir * 0.04, 0.78, sd * 0.41], [X + dir * 0.95, 1.02, sd * 0.465], 0.04);
+            for (const sd of [-1, 1]) {
+              if (X > 0) bar([X - 0.04, 0.78, sd * 0.37], [0.82, 1.05, sd * 0.1], 0.04); else bar([X + 0.04, 0.78, sd * 0.41], [X + 0.95, 1.02, sd * 0.465], 0.04);   // (the front ones run in to the gearbox: clear of the tyres at full lock, 0.6 rad)
+            }
           }
           K.box(0.6, 0.93, 0, 0.7, 0.29, 0.4, 0, D);                                             // the gearbox (over the front shaft)
           bar([0.0, 0.87, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);
-          const coil = (A, Bp, t0, t1, rs, n) => { const at = (t) => [0, 1, 2].map(i => A[i] + (Bp[i] - A[i]) * t); K.bar(A, Bp, 0.06, CH, { n: 4 }); K.bar(at(t0), at(t1), rs, S, { n }); };
-          for (const sd of [-1, 1]) for (const dx of [-0.24, 0.24]) for (const X of [K.fx, K.rx]) coil([X + dx, 0.9, sd * 0.56], [X + dx * 1.3, 1.95, sd * 0.44], 0, 0.36, 0.11, 5);
+          const coil = (A, Bp, t0, t1, rs, n, rb) => { const at = (t) => [0, 1, 2].map(i => A[i] + (Bp[i] - A[i]) * t); K.bar(A, Bp, rb || 0.06, CH, { n: 4 }); K.bar(at(t0), at(t1), rs, S, { n }); };
+          // (the coils' feet stand on perches welded to the axle; the front pairs close together and inboard, leaning out to the tower: clear of the tyres at full lock)
+          for (const sd of [-1, 1]) {
+            K.box(K.fx, 0.9, sd * 0.305, 0.38, 0.1, 0.16, 0, CHS); K.box(K.rx, 0.83, sd * 0.56, 0.64, 0.07, 0.16, 0, CHS);
+            for (const dx of [-0.1, 0.1]) coil([K.fx + dx, 1.0, sd * 0.312], [K.fx + dx, 1.95, sd * 0.575], 0, 0.3, 0.085, 5, 0.04);
+            for (const dx of [-0.24, 0.24]) coil([K.rx + dx, 0.9, sd * 0.56], [K.rx + dx * 1.3, 1.95, sd * 0.44], 0, 0.36, 0.11, 5);
+            K.bar([K.fx - 0.2, 1.95, sd * 0.575], [K.fx + 0.2, 1.95, sd * 0.575], 0.045, CHS, { n: 4 }); bar([K.fx, 1.08, sd * 0.5], [K.fx, 1.95, sd * 0.55], 0.032);   // (the front tower: a tube over the pair, its post on the rail)
+            K.bar([K.rx - 0.35, 1.95, sd * 0.44], [K.rx + 0.35, 1.95, sd * 0.44], 0.045, CHS, { n: 4 }); bar([K.rx, 1.08, sd * 0.5], [K.rx, 1.95, sd * 0.45], 0.032);   // (the rear tower: a tube over the pair, its post on the rail)
+          }
         });
         // ---- inside (through the glass): the cage, the seat, the helmeted driver; the dashboard; the engine and the radiator under the
         //      bonnet ----
@@ -194,15 +203,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const bar = (a, b, r, col, n) => K.bar(a, b, r, col || CHS, { n: n || 4 });
           const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
           down(-0.9, 0.93, -1.04, 1.04, 1.325, PAN); down(0.93, 2.44, -0.62, 0.62, 1.325, B); down(-2.44, -0.9, -0.62, 0.62, 1.325, PAN);
-          down(0.82, 2.28, -0.38, 0.38, 1.13, AL);                                               // the skid plate: on the middle cross tube, its lip up to the front one
-          K.face([[2.28, 1.13, -0.38], [2.42, 1.27, -0.38], [2.42, 1.27, 0.38], [2.28, 1.13, 0.38]], AL);
+          down(0.82, 2.28, -0.2, 0.2, 1.13, AL);                                               // the skid plate: on the middle cross tube, its lip up to the front one
+          K.face([[2.28, 1.13, -0.2], [2.42, 1.27, -0.2], [2.42, 1.27, 0.2], [2.28, 1.13, 0.2]], AL);
           K.box(0.04, 0.8, 0.12, 0.46, 0.38, 0.26, 0, D);                                        // the transfer case: both shafts come out of it
           for (const x of [0.82, -0.78]) bar([x, 1.08, -0.5], [x, 1.08, 0.5], 0.05);             // the middle cross tubes: the links' ends on them
           for (const X of [K.fx, K.rx]) {
             const dir = X > 0 ? -1 : 1, px = X + dir * 0.31;
             for (const sd of [-1, 1]) bar([X + dir * 0.1, 1.02, sd * 0.2], [X + dir * 0.88, 1.1, sd * 0.28], 0.036);   // the upper links
             K.cyl([X - dir * 0.2, 0.84, 0.12], [X - dir * 0.27, 0.84, 0.12], 0.15, AL, { n: 5, r2: 0.1, capA: null });
-            K.cyl([px - 0.012, 0.846, 0.12], [px + 0.012, 0.846, 0.12], 0.15, ST, { n: 6 });       // the pinion's brake: its disc, its caliper
+            K.cyl([px - 0.012, 0.846, 0.12], [px + 0.012, 0.846, 0.12], X > 0 ? 0.12 : 0.15, ST, { n: 6 });       // the pinion's brake: its disc, its caliper
             K.box(px, 0.79, -0.02, 0.07, 0.11, 0.08, 0, RED);
             bar([X - dir * 0.32, 0.8, -0.34], [X - dir * 0.32, 0.8, 0.34], 0.022, ST, 3);          // the tie rod: short, its arms slanting out to the axle's ends (clear of the tyres at full lock, 0.6 rad)
             for (const sd of [-1, 1]) bar([X - dir * 0.32, 0.8, sd * 0.33], [X, 0.84, sd * 0.54], 0.024, ST, 3);
