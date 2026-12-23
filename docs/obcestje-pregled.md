@@ -21,7 +21,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | chapman | A (»nič«) | **da** (okvir) | ob M6 3 P, 5 Z, 1 R (preveriti, ali na odseku proge) | E |
 | caracoles | A (»nič«) | **da** (okvir) | 1 znak ob Ruti 60 | E |
 | portobelo | C | **da** | pločnik (`sidewalk=left`) na w624771832 ob progi | F |
-| kanaba | B3 | **da** | tabla kraja (`city_limit`) narisana 23. 12. (d ≈ 2486, brez napisa) | – |
+| kanaba | B3 | **da** | tabla kraja (`city_limit`) narisana 23. 12. (d ≈ 2486, napis KANABA) | – |
 | pikes | C | ni preverljivo | pomanjšana trasa, ne leži na cesti v OSM | F |
 | pikesg | C | ni preverljivo | kot pikes | F |
 | hiva | B | da | 6 P, 2 Z, 6 R; v B | — (B) |
