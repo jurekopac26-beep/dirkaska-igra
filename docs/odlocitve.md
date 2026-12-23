@@ -567,3 +567,4 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Senca pod šopi trave: brez.
 - **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
+- **O-23-12 Pet tovornjakov iz #685 gre v igro** (stran Odločitve: »dokončaj in v igro«): TITAN AVTOVOZ, KRILO VETRNICE, HRAST, LASTOVKA in GASILEC so izjema od O-1-14 in O-13-1. Izjema velja samo za teh pet; drugih novih avtov ne začenjamo.

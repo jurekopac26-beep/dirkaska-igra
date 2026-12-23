@@ -236,6 +236,20 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cyl([2.62, 1.98, -0.55], [2.52, 2.12, -0.55], 0.22, [0.1, 0.1, 0.11], { n: 8, inner: true, part: 'body' });
         K.engine(2.05, 0.7, 0, { l: 1.15, w: 0.8, h: 0.5, inner: true });
         K.box(2.88, 1.2, 0, 0.12, 0.7, 1.7, 0, [0.12, 0.12, 0.13], null, false, { inner: true, part: 'body' });
+        // ---- the underside (the garage's view from below; in the body's INNER block, as the TITAN's 'dno': the outer shell as it was; never
+        //      crushed): the floors of the cab and of the equipment body in dark panels, the frame's cross members, the gearbox, the shaft
+        //      to the rear axle, the water tank between the rails, the silencer on the right with its pipe, the air tanks on the left ----
+        K.part('body', () => {
+          const PAN = [0.17, 0.17, 0.18], STL = [0.3, 0.3, 0.32], TNK = [0.44, 0.45, 0.47], EXH = [0.42, 0.4, 0.37];
+          const floor = (x0, x1, y, w) => K.face([[x0, y, -w], [x1, y, -w], [x1, y, w], [x0, y, w]], PAN);
+          floor(X1 + 0.02, X0 - 0.02, YB - 0.006, HW - 0.02); floor(0.92, 2.96, 1.15, 1.18);
+          for (const x of [-2.8, -1.35, -0.35, 0.7]) K.box(x, 0.64, 0, 0.1, 0.13, 0.82, 0, STL);
+          K.cyl([1.42, 0.8, 0], [1.2, 0.8, 0], 0.25, STL, { n: 8, r2: 0.18 }); K.box(1.0, 0.63, 0, 0.42, 0.32, 0.32, 0, TNK);
+          K.cyl([0.8, 0.72, 0], [-1.85, 0.58, 0], 0.05, TNK, { n: 6 });
+          for (const sd of [-1, 1]) { K.box(-0.85, 0.6, sd * 0.24, 0.8, 0.17, 0.26, 0, TNK); K.bar([-1.3, 0.6, sd * 0.45], [-1.98, 0.52, sd * 0.56], 0.03, STL, { n: 4 }); }
+          K.cyl([-0.65, 0.58, 0.8], [0.15, 0.58, 0.8], 0.14, EXH, { n: 8 }); K.bar([0.15, 0.6, 0.74], [1.3, 0.66, 0.34], 0.04, EXH, { n: 5 });
+          for (const x of [-0.75, -0.1]) K.cyl([x, 0.6, -0.8], [x + 0.5, 0.6, -0.8], 0.13, STL, { n: 8 });
+        }, { sub: 'dno', noCrush: true, inner: true });
         for (const id of ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts: none stock)
       },
     },
