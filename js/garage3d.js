@@ -4852,6 +4852,7 @@ const Garage3D = (function () {
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
+      if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
         const wd = winBox(cv, _rc.ray, hit.distance) || (hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
@@ -7415,8 +7416,29 @@ const Garage3D = (function () {
   // (a door or a boot lid on its hinge, as render.js kitLoosen puts it: a lid across at its edge by the car's middle, at its top there, up
   // along its face; a door upright at its front edge on its outer face, outward; the parts on it, the start number on it go with it, the
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
+  // FORMULA ORKAN (K84, 23. 12.): no bonnet to change (its nose is a crash structure, its engine cover one piece of the body behind the
+  // driver: as the real ones), but its engine is looked at as the others': a tap on the engine cover (a mesh of its own, render.js
+  // fPartMeshes' trunk) raises it on its front edge by the airbox, the power unit under it (render.js fEngineGeo, the race's own) shown
+  // while it is up, the bay's camera over it (bayCam). No parts stand in this bay (bayBuild: none for L.bare). The same interface as bonnet()
+  const fCover = (cv) => { const v = cv && cv.v, f = v && cv.M && cv.M.body === 'formula' && v.fp && !v.fp.lm ? v.fp.parts : null; return f && f.trunk && f.trunk.parent ? f.trunk : null; };
+  function fLid(cv) {
+    const m = fCover(cv); if (!m || !Render.fEngineGeo) return null;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const bb = m.geometry.boundingBox, P0 = m.userData.__p0 || (m.userData.__p0 = m.position.clone()), hx = P0.x + bb.max.x, fx = P0.x + bb.min.x, ye = P0.y + bb.max.y, zm = bb.max.z, yb = P0.y + 0.14, Mb = new THREE.Matrix4();
+    const A = new V3(hx, P0.y + bb.min.y + 0.3 * (bb.max.y - bb.min.y), 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
+    eng.position.set(P0.x, P0.y - 0.012, P0.z); eng.visible = false; eng.castShadow = true; m.parent.add(eng);
+    const L = { th: 0, sd: 1, bare: true, hx, fx, z: zm, yb, ye, rm: hx - fx, G: cv.v.body.geometry, Mb, pr: null,
+      loc: (x, y, z) => new V3(x, y, z),
+      bay: (W) => new V3(hx + (fx - hx) * 0.55, yb, 0).applyMatrix4(W),
+      edge: (zq) => new V3(fx, ye, zq),
+      lid: (P, th) => new V3(P[0], P[1], P[2]).sub(A).applyAxisAngle(_fZ, -(th == null ? L.th : th)).add(A),
+      set(th) { L.th = th; m.position.copy(P0).sub(A).applyAxisAngle(_fZ, -th).add(A); m.rotation.z = -th; eng.visible = th > 0.02; shadowDirty = 2; },
+      close() { L.set(0); if (eng.parent) eng.parent.remove(eng); eng.geometry.dispose(); mat.dispose(); } };
+    return L;
+  }
+  const _fZ = new V3(0, 0, 1);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv);
+    if (name === 'hood') return bonnet(cv) || fLid(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7607,7 +7629,7 @@ const Garage3D = (function () {
     while (o.children.length) disposeTree(o.children[0]); for (const q of out) o.add(q);
   }
   function bayBuild(cv, L) {
-    bayDrop(); const b = cv.v.body; if (!L || !L.loc || !b.parent) return;
+    bayDrop(); const b = cv.v.body; if (!L || !L.loc || L.bare || !b.parent) return;   // (bare: FORMULA ORKAN's, its power unit alone, fLid)
     const g = new THREE.Group(), kind = bayKind(cv); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
     for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
       q.o.scale.setScalar(k); q.o.position.set(x, L.yb + (el === 'vzmeti' ? 0.014 : 0) + q.hs.y * k, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); bayMerge(q.o); g.add(q.o); }
