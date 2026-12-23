@@ -333,8 +333,9 @@ def build_world():
         'dem': D, 'lc': LC, 'chm': CHM, 'far': FAR, 'towers': towers,
         'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], park_kind(b), b[7], round(b[8], 1)] for b in J['bld']],
         'out': [[k, v] for k, v in oidx.items()],
-        'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
+        'walls': [[KIND_W.get(w[0], 3), pl(w[3])] + ([w[1]] if w[1] else []) for w in J['walls']],   # (kind, points, OSM's height where it has one)
         'roads': [[r[0], r[1], r[2], r[3], pl(r[8])] for r in J['roads']],
+        'walks': [pl([v for la, lo in w['ll'] for v in ll_xz(la, lo)]) for w in json.load(open(os.path.join(HERE, 'plocniki.json')))['ways']],   # (the pavements by the city street: OSM sidewalk ways the tool leaves out)
         'marks': [[m[0], m[2], m[3], m[4], pl(m[5])] for m in J['landmarks']],
         'pts': [[k, *[round(v, 1) for v in ll_xz(la, lo_)]] for k, la, lo_ in POINTS],
         'stops': [[s[0], s[1], s[2], s[3]] for s in J['stops']],

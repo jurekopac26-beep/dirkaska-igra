@@ -90,7 +90,7 @@
     const mouths = SC && SC.ustja ? SC.ustja : [];
     for (const [a0, b0, side] of mouths) {
       const a = a0 - 0.6, b = b0 + 0.6, len = b - a; if (len < 2 || a < 6 || b > L - 6) continue;
-      const pa = pt(a, side, 3.0); if (!pa || inBld(pa.x, pa.z)) continue;
+      const pa = pt(a, side, 3.0); if (!pa) continue;   // (a mouth partly under a footprint keeps the row on its free part: each piece is checked below)
       let k = 0, last = null;
       for (let s = a + 0.7; s <= b - 0.5; s += 1.25, k++) { const p = pt(s, side, 3.0); if (!p || inBld(p.x, p.z) || nrNear(p.x, p.z).dd < 1.8) continue; water(G(p.x, p.z), p.x, p.z, p.rot, k); last = p; }
       if (!last) continue;
