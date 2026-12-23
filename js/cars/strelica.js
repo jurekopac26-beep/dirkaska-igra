@@ -31,7 +31,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // scuttle (no cap on a side), its exhaust the eight stacks up behind the engine (no tips under a tail), no air filter (the V8's trumpets open)
     mounts: {
       krilo: { x: -1.48, w: 0.2, part: 'cover', front: -1.05 },   // (front: the prototype wing's fin behind the garage's engine cover's scoop)
-      hauba: { x0: -1.34, x1: -0.38, w: 0.2, rel: true, cells: 3, bulge: 0.5, part: 'cover' },   // (the lift-off engine cover's top, from behind the roll hoop to the tail)
+      hauba: { x0: -1.34, x1: -0.38, w: 0.17, rel: true, cells: 3, bulge: 0.5, part: 'cover', knees: [-1.0, -0.62], ribs: [[-1.36, 0.0684], [-1.0, 0.08436], [-0.62, 0.09234], [-0.34, 0.09576]], num: [-0.8, -0.6, 0.1], sx: -0.72, slen: 0.2 },   // (the lift-off engine cover's top, from behind the roll hoop to the tail)
       platisca: {},
       // (sklop 2 · spredaj) the grille at the back of the oval intake (in the nose cone's part: the two slats the stock one's)
       maska: { x: 1.722, y0: 0.3325, lean: 0, yc: 0.3325, w: 0.15, h: 0.115, part: 'nose' },

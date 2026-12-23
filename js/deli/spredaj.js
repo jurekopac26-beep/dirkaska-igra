@@ -136,20 +136,35 @@
       return v(2) + v(3) * Math.max(0, Math.min(1, (v(1) - Math.abs(z)) / (v(1) * 0.62))); };
     const T = m.top ? own : (x, z) => K.topY(x, z);
     const TW = m.twin || null;   // (twin { z, k, vz, vx }: the scoops and bulges a pair at +-z, k as wide; vz, vx: the louvres' middle across, along, clear of them)
+    const SX = m.sx != null ? m.sx : null;   // (sx, slen: the scoops, the bulges and the louvres from sx in place of the front edge, behind what lies on the top there (a start number); the scoops no longer than slen)
     const rx = (x) => m.rel ? X1 - 1.63 + x : x, rz = (z) => m.rel ? z * W / 0.645 : z;   // (rel: the louvres where KOLIBRI's are from its bonnet's front edge, across as wide for its width)
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
-    const pt = (x, z, l) => [x, T(x, z) + l, z];
+    const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
+    const pt = (x, z, l) => [x, T(x, z) + l + L, z];
+    // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
+    // a skin's cell would bridge under a ridge or a crown's edge: the skin's cells cut along them, as at the knees along x)
+    const RB = m.ribs || null;
+    const ribs = (x) => { let i = 0; while (i < RB.length - 2 && x > RB[i + 1][0]) i++; const a = RB[i], b = RB[i + 1] || a, t = b === a ? 0 : Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0])));
+      const o = []; for (let k = a.length - 1; k >= 1; k--) { const v = a[k] + (b[k] - a[k]) * t; if (v > 1e-9) o.push(-v); } for (let k = 1; k < a.length; k++) { const v = a[k] + (b[k] - a[k]) * t; o.push(v > 1e-9 ? v : 0); } return o; };
     // a skin of the bonnet's top over [xa, xb] x [za, zb] (nx by nz cells, col(i, j)), lift off the paint
     // (c2: each cell's two triangles in two shades, alternating: carbon's twill)
     // (knees [x ...]: the top's kinks along x, a loft's sections a skin's cell would bridge under the paint: the skin cut there)
     const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { const kn = m.knees ? m.knees.filter(k => k > xa + 1e-6 && k < xb - 1e-6) : [];
       if (kn.length) { const c = [xa, ...kn, xb]; for (let s = 0; s + 1 < c.length; s++) top1(c[s], c[s + 1], za, zb, col, lift, Math.max(1, Math.round(nx * (c[s + 1] - c[s]) / (xb - xa))), nz, c2); }
       else top1(xa, xb, za, zb, col, lift, nx, nz, c2); };
-    const top1 = (xa, xb, za, zb, col, lift, nx, nz, c2) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const top1 = (xa, xb, za, zb, col, lift, nx, nz, c2) => { if (RB) return topR(xa, xb, za, zb, col, lift, nx, nz, c2); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx, z0 = za + (zb - za) * j / nz, z1 = za + (zb - za) * (j + 1) / nz;
       const A = pt(x0, z0, lift), B = pt(x1, z0, lift), C = pt(x1, z1, lift), D = pt(x0, z1, lift);
       if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
       const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
+    const topR = (xa, xb, za, zb, col, lift, nx, nz, c2) => { const ra = ribs(xa), rb = ribs(xb), keep = ra.map((v, k) => v > za + 1e-4 && v < zb - 1e-4 && rb[k] > za + 1e-4 && rb[k] < zb - 1e-4);
+      const brk = (x) => [za, ...ribs(x).filter((v, k) => keep[k]), zb], bm = brk((xa + xb) / 2), lines = [];   // (the lines across: z at x, along the kinks)
+      for (let s = 0; s + 1 < bm.length; s++) { const ns = Math.max(1, Math.round(nz * (bm[s + 1] - bm[s]) / (zb - za))); for (let j = s ? 1 : 0; j <= ns; j++) lines.push([s, j / ns]); }
+      const zl = (q, x) => { const b = brk(x); return b[q[0]] + (b[q[0] + 1] - b[q[0]]) * q[1]; };
+      for (let i = 0; i < nx; i++) for (let j = 0; j + 1 < lines.length; j++) { const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx;
+        const A = pt(x0, zl(lines[j], x0), lift), B = pt(x1, zl(lines[j], x1), lift), C = pt(x1, zl(lines[j + 1], x1), lift), D = pt(x0, zl(lines[j + 1], x0), lift);
+        if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
+        const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
     // (num [xa, xb, zw]: a start number lying on the bonnet: the panel around its field, not over it)
     const panel = (c1, c2) => { const NX = K.hi ? 10 : 5, NZ = K.hi ? 8 : 4, N = m.num; if (!N) return top(X0, X1, -W, W, c1, 0.005, NX, NZ, c2);
@@ -157,8 +172,8 @@
       top(X0, N[0], -W, W, c1, 0.005, nx(X0, N[0]), NZ, c2); top(N[1], X1, -W, W, c1, 0.005, nx(N[1], X1), NZ, c2);
       top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2); };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
-      if (m.num && !sc) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+      if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
       for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
@@ -166,13 +181,17 @@
       if (K.hi) for (const e of [-1, 1]) top(xc - len / 2, xc + len / 2, z + e * wid / 2 - 0.006, z + e * wid / 2 + 0.006, slat || col, 0.011, NC, 1); } };   // (its frame's sides)
     // a scoop (its black mouth forward, as the stock one) or a closed bulge: xf its front, len back from there, h tall, w its half width
     // (twin: a pair, one either side of what stands through the bonnet's middle)
-    const scoop = (xf, len, h, w, col, mouth) => { w = rz(w) * (TW ? TW.k : 1); for (const zc of TW ? [-TW.z, TW.z] : [0]) { const e = TW ? 0.5 : 1;
+    const scoop = (xf, len, h, w, col, mouth) => { if (SX != null) xf += SX - X1; if (m.slen) len = Math.min(len, m.slen); w = rz(w) * (TW ? TW.k : 1); for (const zc of TW ? [-TW.z, TW.z] : [0]) { const e = TW ? 0.5 : 1;
       const ring = (x, hh, ww) => { const y = T(x, zc); return [[x, y - 0.012, zc - ww], [x, y + hh * 0.72, zc - ww + 0.012 * e], [x, y + hh, zc - ww + 0.05 * e], [x, y + hh, zc + ww - 0.05 * e], [x, y + hh * 0.72, zc + ww - 0.012 * e], [x, y - 0.012, zc + ww]]; };
       const xs = [xf, xf - len * 0.07, xf - len * 0.35, xf - len], hs = mouth ? [h, h * 1.05, h * 0.9, 0.006] : [0.004, h * 0.75, h, 0.006], wk = [1, 0.99, 0.96, 0.85];
       K.skin(xs.map((x, i) => ring(x, hs[i], w * wk[i])), col, mouth ? BP : col, col);
       if (mouth) K.grille(xf + 0.002, T(xf, zc) + h * 0.46, zc, (w - 0.04 * e) * 2, h * 0.62, { slats: K.hi ? 3 : 2, col: BP, slatCol: DK }); } };
     // the quick-release pins at the bonnet's front corners: a chrome disc lying flat, its clip
-    const pins = (clip) => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (W - 0.1), c = pt(x, z, 0.006);
+    // (pin: their z from the middle, on a top narrower than their place; lying on its slope there, not flat)
+    const pins = (clip) => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (m.pin != null ? m.pin : W - 0.1), c = pt(x, z, 0.006);
+      if (m.pin != null) { const e = 0.01, gx = (T(x + e, z) - T(x - e, z)) / (2 * e), gz = (T(x, z + sd * 2 * e) - T(x, z)) / (sd * 2 * e), q = Math.hypot(gx, 1, gz), nn = [-gx / q, 1 / q, -gz / q];
+        disc(K, c, nn, 0.022, 8, K.chrome); disc(K, add3(c, nn, 0.002), nn, 0.009, 6, DK);
+        K.bar(add3(c, nn, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012 + L, z + sd * 0.03], 0.0035, clip, { n: 3 }); continue; }
       disc(K, c, up, 0.022, 8, K.chrome); disc(K, add3(c, up, 0.002), up, 0.009, 6, DK);
       K.bar(add3(c, up, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012, z + sd * 0.03], 0.0035, clip, { n: 3 }); } };
     // a stripe along the middle

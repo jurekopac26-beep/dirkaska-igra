@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -2.0, y: 0.43, z: 0.2, r: 0.035, len: 0.18, part: 'body', drum: 0.38, drumX: -1.7, pipe: 0.36, pipeX: -1.4, mid: 0.225 },   // (the tips out over the diffuser beside the pylons, above the beam wing)
       vlecne_kljuke: { f: [2.502, 0.155, 0], r: [-1.802, 0.27, 0], partF: 'nose', partR: 'cover', behindLip: true },   // (on the nose's tip, on the tail's end)
       antena: { x: 1.05, z: 0.1, fin: [0.85, -0.1], front: [1.15, 0.08], whip: 1.05 },   // (on the tub's top ahead of the cockpit: the cover's crest is the garage's cover top's)
-      hauba: { x0: -1.55, x1: -0.7, w: 0.08, rel: true, cells: 3, bulge: 0.4, part: 'cover' },   // (the lift-off engine cover's spine, from behind the intake to the tail)
+      hauba: { x0: -1.55, x1: -0.7, w: 0.08, rel: true, cells: 3, bulge: 0.4, part: 'cover', knees: [-1.25], ribs: [[-1.55, 0]], pin: 0.045 },   // (the lift-off engine cover's spine, from behind the intake to the tail)
       ogledala: { x: 0.18, y: 0.66, z: 0.43, w: 0.05, h: 0.045, d: 0.11, z0: 0.26 },
       zamasek: { x: -0.8, y: 0.55, z: 0.18, r: 0.04, part: 'cover' },   // (the filler on the cover's right flank)
       // the hidden ones: the snails in the right pod, the battery under the driver's knees, the filter at the airbox, the control box in the pod

@@ -77,10 +77,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.42, w: 0.45, part: 'wing', top: [[-2.46, 0.47, 0.864, 0.05], [-2.12, 0.47, 0.824, 0.05]], front: -2.14 },   // (on the main plane, in place of the flap)
       platisca: {},
       ogledala: { x: 0.2, y: 0.705, z: 0.45, w: 0.06, h: 0.05, d: 0.13, z0: 0.27 },
-      hauba: { x0: -1.8, x1: -0.75, w: 0.08, rel: true, cells: 3, bulge: 0.45, part: 'cover' },   // (the lift-off engine cover's spine, from behind the airbox to the tail)
+      hauba: { x0: -1.72, x1: -0.75, w: 0.08, rel: true, cells: 3, bulge: 0.45, part: 'cover', knees: [-1.3], ribs: [[-1.8, 0]], pin: 0.045 },   // (the lift-off engine cover's spine, from behind the airbox to the tail)
       aero: { xf: 2.865, xr: -2.28, w: 0.98, yf: 0.09, yr: 0.4, sill: [-1.1, 1.2], ws: 0.79, ys: 0.035, canY: 0.06, partF: 'nose', partR: 'body' },   // (on the front wing's edge, along the floor's edges, at the diffuser)
       zadnje_luci: { x: -2.318, zc: 0.05, yc: 0.27, w: 0.16, h: 0.27, s: 0.5 },   // (a pair in the rain light's place, on a carrier under the diffuser's edge)
-      vlecne_kljuke: { f: [2.802, 0.145, 0], r: [-1.952, 0.31, 0], partF: 'nose', partR: 'cover', behindLip: true },   // (on the nose's tip, on the tail's end)
+      vlecne_kljuke: { f: [2.802, 0.145, 0], r: [-1.952, 0.31, 0], partF: 'nose', partR: 'cover', behindLip: true, arrowTop: [2.69, 2.75] },   // (on the nose's tip, on the tail's end)
       antena: { x: 1.2, z: 0.1, fin: [0.98, -0.1], front: [1.3, 0.08], whip: 1.2 },   // (on the tub's top ahead of the cockpit)
       zavore: { s: 1 }, matice: { k: 1, r: 0.2, lock: true },
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.1, 0.22], a: [70, 125] }, dim_gum: { w: 0.41 },

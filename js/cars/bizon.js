@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // megaphones out in the open under the unlined tail (no tips under a floor: no exhaust); no air filter (the stacks open)
     mounts: {
       krilo: { x: -1.9, w: 0.8, part: 'wing' },
-      hauba: { x0: -1.62, x1: -0.6, w: 0.4, rel: true, cells: 3, part: 'cover' },   // (the rear clamshell's deck between the wings' humps, from behind the cockpit to the wing's pylons)
+      hauba: { x0: -1.62, x1: -0.6, w: 0.4, rel: true, cells: 3, part: 'cover', knees: [-1.25, -0.89], lift: 0.003, bulge: 0.5, twin: { z: 0.29, k: 0.5, vz: 0.29, vx: -1.38 } },   // (the rear clamshell's deck between the wings' humps, from behind the cockpit to the wing's pylons)
       platisca: {},
       // (sklop 2 · spredaj) the kit on the nose's and the tail's feet, its skirts between the arches; the grille in the radiator's mouth
       // under the nose's leading edge (in the nose: none stock, the mouth black)
@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.2, 0.4], x: [[0.5, 2.05], [-2.05, -0.62]], fit: true },
       nalepke: { side: [[0.55, 1.45], [0.82, 1.45], [0.2, 0.6]], y: [0.3, 0.62], hood: { x: [0.5, 0.82], z: [0.2, 0.5] } },
       celjusti: { r: [0.1, 0.18], a: [70, 125] },
-      zamasek: { x: 0.125, y: 0.5, z: 0.94, r: 0.045 },   // (the filler of the sill tank on the right flank, between the number's roundel and the fender's decals)
+      zamasek: { x: 0.16, y: 0.5, z: 0.94, r: 0.045 },   // (the filler of the sill tank on the right flank, between the number's roundel and the fender's decals)
       // (sklop 3 · skriti deli) the big-block's bay under the cover: the battery and the control box on the bay's floor between the
       // bulkhead and the block, the turbo low beside the right bank; the struts at the wheels, the bars on the floor
       akumulator: { x: -0.52, y: 0.17, z: -0.24 }, turbo: { x: -0.75, y: 0.3, z: 0.35, twin: [0, 0.095], ic: [-0.61, 0.22, 0.25] }, cip: { x: -0.76, y: 0.55, z: 0.24 },
