@@ -75,8 +75,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
-         # beside the finish's wide verge (4132 m, right)
-         'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
+         # beside the finish's wide verge (4132 m, right); the roads of the plateau past the finish are drawn too (the gantry's circle is 6 m, the
+         # run-off is a kilometre long), and the lamps of the viewpoint's car park, 30-60 m off the line
+         'rastro': dict(izpusti=[(3180, -1), (4132, 1)], cilj=-200.0, luci=70.0),
          # Chapman's Peak: two drives on the mountain's side (1749 m and 3307 m, right), where the game's hillside stands 7 m above the road
          # ten metres behind the barrier's line: a strip that follows the ground would climb a bank no car could
          # (metres after the start line: when a track's start moves, these move with it; 16. 11. 2026: Rio do Rastro -782 m, Chapman's Peak -324 m)
@@ -141,7 +142,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
-PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
+PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0, luci=30.0)   # luci: how far from the centre line a street lamp still counts (m)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
 
@@ -456,7 +457,7 @@ def main():
                 P = clip([p for p in P1 + sh], next((m1 for m, sd, m1 in cfg.get('podaljsaj', []) if sd == o0 and abs(sa - m) < 4), 64.0))   # (longer by hand: PROGE)
                 if op and (s0 < 40 or s0 > L - 40): drop('end'); continue                # the road's own continuation beyond the game's line
                 if sa < cfg['start'][0] or sa > L - cfg['start'][1]: drop('start'); continue   # the start: the wall, the fence and the crowd
-                if op and C.get('cilj') and sa > C['cilj'] - cfg['cilj']: drop('finish'); continue   # an open road's finish: the gantry, the crowd, the run-off
+                if op and C.get('cilj') and (abs(sa - C['cilj']) < 8 or sa > C['cilj'] - cfg['cilj']): drop('finish'); continue   # an open road's finish: the gantry, the crowd, the run-off
                 if any(circ(s0, b) < 24 for b in br) or any(a - 24 < sa < b + 24 for a, b in C.get('brez', [])): drop('bridge'); continue   # no junction on or under a bridge, nor in a gallery
                 if any(a - 30 <= s0 <= b + 30 for a, b in bank): drop('bank'); continue  # nor in a banked corner
                 cls = SIDE_CLASS[hw]; w, ow = side_width(cls, tg, kk_)
@@ -520,9 +521,10 @@ def main():
     for i, tg in tagged.items():
         if tg.get('highway') not in ('street_lamp', 'bus_stop'): continue
         p = xz(i); d, _ = tree.query(p)
-        if d > 45: continue
+        far = cfg['luci'] if tg['highway'] == 'street_lamp' else 30.0
+        if d > far + 15: continue
         Rl, tl = local(tree, D, Qt, qtree, p); p = Rl @ p + tl; d, kk = tree.query(p)
-        if d > 30: continue
+        if d > far: continue
         if tg['highway'] == 'street_lamp': lamps.append([round(float(p[0]), 1), round(float(p[1]), 1)])
         elif any(math.hypot(p[0] - a, p[1] - b) < RS_STOP for a, b in RSS): drop('roadside stop')   # the roadside's own
         else: stops.append([int(round(after(kk * st))), 1 if float(Nr[kk] @ (p - D[kk])) > 0 else -1, round(float(d), 1), 1 if tg.get('shelter') == 'yes' else 0])
@@ -531,6 +533,13 @@ def main():
     print('%s: %d side roads (dropped: %s); the junctions lay %.1f m (median), %.1f m (most) off the line before the last step; %d lamps, %d stops'
           % (C['id'], len(rows), ', '.join('%s %d' % kv for kv in sorted(why.items())) or 'none', np.median(resid) if resid else 0, max(resid) if resid else 0, len(lamps), len(stops)))
     data = [('stranske', rows), ('svetilke', lamps), ('postaje', stops)]
+    # what the builder of a track may draw by hand-written rows (def.izogibalisca, def.vrata): the map's passing places and gates
+    for i, tg in tagged.items():
+        if tg.get('highway') != 'passing_place' and tg.get('barrier') not in ('gate', 'lift_gate', 'swing_gate'): continue
+        p = xz(i); d, _ = tree.query(p)
+        if d > 75: continue
+        Rl, tl = local(tree, D, Qt, qtree, p); p = Rl @ p + tl; d, kk = tree.query(p)
+        if d <= 60: print('  %6d m  %s  %s  %.1f m off  [%.1f, %.1f]' % (after(kk * st), 'right' if float(Nr[kk] @ (p - D[kk])) > 0 else 'left ', tg.get('barrier') or 'passing place', d, p[0], p[1]))
     if not write:
         for k, v in data: print(k + ': ' + json.dumps(v, separators=(',', ':')))
         return
