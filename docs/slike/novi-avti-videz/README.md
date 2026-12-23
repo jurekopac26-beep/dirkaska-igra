@@ -28,4 +28,4 @@ Preostalih 5 cm je enakih pri vseh petih in tudi pri ravnih kolesih; vzrok ni ra
 - **Vožnja je enaka**: podatki `phys` so pri vseh petih enaki na `main` in na veji.
 - **MAMUT, NOSOROG MT, SLON MT**: sprememba je samo videz (in mesta za dodatke iz garaže).
 - **HUDOURNIK 26 in SRŠEN 3 nista samo videz**: pokrov motorja je na veji nov del, ki lahko v trku odpade (`js/cars/hudournik.js:70`, `js/cars/srsen.js:26`). To ni povezano s krilom.
-- HUDOURNIK ima na veji tudi izrisano notranjost odprtega kokpita (`js/cars/hudournik.js:184`); vidi se na slikah iz dirke.
+- HUDOURNIK ima na veji tudi izrisano notranjost odprtega kokpita (`js/cars/hudournik.js:231`); vidi se na slikah iz dirke.
