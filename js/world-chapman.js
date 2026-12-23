@@ -307,7 +307,7 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
-    const SB = stubGeo({ gCol: chGCol, paveC: [0.8, 0.8, 0.81], gravC: [0.74, 0.68, 0.58], shC: [0.74, 0.68, 0.58], line: 'solid' });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder: gc below)
+    const SB = stubGeo({ gCol: chGCol, paveC: [0.8, 0.8, 0.81], gravC: [0.74, 0.68, 0.58], shC: [0.74, 0.68, 0.58], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder: gc below)
     // the verge's profile across the road's side, outwards: [offset from the centre line, height above the road]: the shoulder's edge, three points
     // across the (up to 11 m wide) verge (its colours: the fynbos' mosaic, not one smooth band), the barrier line, the ditch or wall, out onto the ground
     const vMid = (P5) => { const [a, b] = P5; return [a, [lerp(a[0], b[0], 0.25), lerp(a[1], b[1], 0.25)], [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5)], [lerp(a[0], b[0], 0.75), lerp(a[1], b[1], 0.75)], ...P5.slice(1)]; };
@@ -340,7 +340,10 @@
           if (k === 7) return chGCol(x, z);
           const sl = k === 5 ? chSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return chCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      const gut = [0, 1].map(si => { const a = new Uint8Array(N); for (let i = 0; i < N; i++) { let m = -9; for (let k = Math.max(0, i - 4); k <= Math.min(N - 1, i + 4); k++) m = Math.max(m, vp[si][k][7][1]); a[i] = m > 1 && !onBr[i] ? 1 : 0; } return a; });   // (the mountain side: where the ground rises beside the road, over a few samples: the grid's steps)
+      const gut = [0, 1].map(si => { const a = new Uint8Array(N); for (let i = 0; i < N; i++) { let m = -9; for (let k = Math.max(0, i - 4); k <= Math.min(N - 1, i + 4); k++) m = Math.max(m, vp[si][k][7][1]); a[i] = m > 1 && !onBr[i] ? 1 : 0; }
+        // (the gutter runs on: a gap up to 60 m between two runs, where the ground only dips to the road's level, is closed; it stays open at a bridge, a side road's mouth and where the ground falls away)
+        for (let i = 1, p = 0; i < N; i++) if (a[i]) { if (p && i - p > 1 && (i - p) * T.ds <= 60) { let ok = true; for (let k = p + 1; k < i; k++) if (onBr[k] || SB.mouthV[si][k] || vp[si][k][7][1] < -0.2) ok = false; if (ok) a.fill(1, p, i); } p = i; }
+        return a; });   // (the mountain side: where the ground rises beside the road, over a few samples: the grid's steps)
       // the roadside pull-ins of OpenStreetMap (def.osm.parkirisca): gravel laid on the flat verge, from the shoulder's edge out (the game's road is wider than the real one: moved out by as much)
       const pk = [0, 1].map(() => new Float32Array(N));
       for (const [side, ...q] of (def.osm && def.osm.parkirisca) || []) for (let k = 0; k + 1 < q.length; k++) for (let i = T.idx(sStart + q[k][0]); i <= T.idx(sStart + q[k + 1][0]); i++) { const si = side > 0 ? 1 : 0;
@@ -558,6 +561,7 @@
        outside of the sharp bends; a marker post every ~50 m where there is neither (knockable where it fits: caProps) ---- */
     /* ---- the side roads' cones across their mouths, the rails and gates at their ends, the streets' names (stubProps) ---- */
     out.stubStats = stubProps({ scen, out, root, gH: chGround, loc: { closed: 'ROAD CLOSED', gate: 'CLOSED' }, posts: 'none' });
+    const steelAt = (i, side) => ((def.osm && def.osm.odbojna) || []).some(([a, b, sd]) => sd === side && i >= T.idx(sStart + a) && i < T.idx(sStart + b));
     let nRail = 0, nWall = 0, nNet = 0;
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
@@ -575,19 +579,24 @@
         stubRails(nd, side);   // (open across the side roads' mouths)
         nWall += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        const foot = (i, y, e) => { const p = Q(i, y, e); return Q(i, Math.max(-6, Math.min(y, chGround(p[0], p[2]) - T.hy[i] - 0.15)), e); };   // (a wall's or a post's foot: down into the ground where it falls away under the barrier line)
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
           if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn); nRail++;
+          } else if (nd[i] && nd[i + 1] && steelAt(i, side)) {   // the steel crash barrier OpenStreetMap maps (def.osm.odbojna): a W-beam as high as the wall, a front, a back and a top face, a post every 4 m
+            const a = Q(i, 0.42), b = Q(i + 1, 0.42), c = Q(i + 1, 0.75), d = Q(i, 0.75), a2 = Q(i, 0.42, 0.09), b2 = Q(i + 1, 0.42, 0.09), c2 = Q(i + 1, 0.75, 0.09), d2 = Q(i, 0.75, 0.09), inn = Q(i, 0.6, 0.045);
+            g.quadO(a, b, c, d, [0.72, 0.74, 0.76], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.62, 0.64], inn); g.quadO(d, c, c2, d2, [0.74, 0.76, 0.78], inn);
+            if (i % 2 === 0) { const p = foot(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, T.hy[i] + 0.73 - p[1], 0.13, T.hd[i], [0.5, 0.52, 0.54], null, true); }
           } else if (nd[i] && nd[i + 1]) {   // a low wall of rough sandstone blocks with a flat coping
             const k = 0.92 + 0.14 * rpHash(i, 71 + side), col = stone[(i >> 1) % 4].map(v => v * k), top = [0.72 * k, 0.68 * k, 0.6 * k];
-            const a = Q(i, -0.15, -0.05), b = Q(i + 1, -0.15, -0.05), c = Q(i + 1, 0.75, -0.05), d = Q(i, 0.75, -0.05), a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.75, 0.5), d2 = Q(i, 0.75, 0.5), inn = Q(i, 0.3, 0.22);
+            const a = foot(i, -0.15, -0.05), b = foot(i + 1, -0.15, -0.05), c = Q(i + 1, 0.75, -0.05), d = Q(i, 0.75, -0.05), a2 = foot(i, -0.6, 0.5), b2 = foot(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.75, 0.5), d2 = Q(i, 0.75, 0.5), inn = Q(i, 0.3, 0.22);
             g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, col.map(v => v * 0.85), inn); g.quadO(d, c, c2, d2, top, Q(i, -2, 0.22));
           } else if (!nd[i] && !onBr[i] && !vAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => (onBr[i] || need[side > 0 ? 1 : 0][i] ? 1 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet and the low sandstone wall, -1 nothing)
+      out.barKind = (i, side) => (onBr[i] || need[side > 0 ? 1 : 0][i] ? (!onBr[i] && steelAt(i, side) ? 0 : 1) : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet and the low sandstone wall, 0 the steel crash barrier, -1 nothing)
       const kp = caProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp) || hillOut(sp[0], sp[1] > 0 ? 1 : 0)) continue;   // (the knockable ones on the verge; the fixed ones past the barrier line, none on a hill: the cars drive there)
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -611,7 +620,7 @@
        little) 2-5 m behind the barrier line with a wire mesh between them, the anchor ropes up the slope; the rockfall warning sign before each
        run ---- */
     {
-      const nMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false }), ng = new GB(true), steel = [0.42, 0.43, 0.46], nc = [0.5, 0.52, 0.55];
+      const nMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false }), ng = new GB(true), steel = [0.42, 0.43, 0.46], nc = [0.5, 0.52, 0.55];
       const want = [new Uint8Array(N), new Uint8Array(N)];
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], at = (d) => { const o = side * (bar + d); return chGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         if (at(12) > 6 && at(25) > 16) want[side > 0 ? 1 : 0][i] = 1; }   // (the slope rising steeply right behind the road)
@@ -729,7 +738,10 @@
         const sl = chSlope(x, z); if (sl < 0.75) continue;
         const y = chGround(x, z), A = y + base, L = A > 110 ? sand : gran, g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(L[Math.floor(RV() * L.length)], RV, 0.08);
         for (let q = 0; q < n; q++) { const r0 = 1.1 + RV() * 2.2, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || sea(qx, qz)) continue;
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (A > 110 ? 0.6 + RV() * 0.4 : 0.8 + RV() * 0.6), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, A > 110 ? 0.2 : 0.35, A > 110); }
+          // (its foot down to the lowest ground under it, its top lowered by half as much: on these slopes a foot level with the middle hung in the air on the valley side)
+          let lo = qy; for (let k = 0; k < 8; k++) lo = Math.min(lo, chGround(qx + Math.cos(k * TAU / 8) * r0 * 0.95, qz + Math.sin(k * TAU / 8) * r0 * 0.95));
+          const ry = r0 * (A > 110 ? 0.6 + RV() * 0.4 : 0.8 + RV() * 0.6), yb = Math.min(qy + r0 * 0.35 - 0.4 * ry, lo - 0.3), yt = Math.max(qy + r0 * 0.35 + (A > 110 ? ry : 0) - (qy - lo) * 0.5, yb + 0.6);
+          rock(g, qx, yb + 0.4 * (yt - yb), qz, r0, yt - yb, r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, A > 110 ? 0.2 : 0.35, 0.6); }
       }
       // the overhangs: where the road is cut deep into the mountain, ledges of the banded sandstone jut out of the cut face above the verge (as the
       // road's famous overhanging rock), layered slabs, their backs in the slope; at least 400 m apart
@@ -744,8 +756,10 @@
           const rot = Math.atan2(T.tz[i], T.tx[i]), L = 7 + RV() * 6, y0 = T.hy[i] + 3.6 + RV() * 0.6, b0 = vary(sand[Math.floor(RV() * sand.length)], RV, 0.06);
           let u0 = 0;   // (three beds of the sandstone stacked back into the face, each a little higher, its back in the slope; every one of its own length, depth and thickness, broken off elsewhere along the road and turned a little)
           for (let q = 0; q < 3; q++) { const hl = L * (0.3 + RO() * 0.28), hd = (3.1 - q * 0.5) * (0.8 + RO() * 0.35); u0 = clamp(u0 + (RO() < 0.5 ? -1 : 1) * L * (0.12 + RO() * 0.2), -L * 0.35, L * 0.35);
-            const o = Math.max(w + 7 + hd * 0.1, w + 3.75 + hd) + q * 0.9, k = T.idx(s + u0), d = side * o, px = T.px[k] + T.nx[k] * d, pz = T.pz[k] + T.nz[k] * d,
-              yq = Math.max(y0 + q * (0.8 + RO() * 0.6), chGround(px + T.nx[k] * side * 1.8, pz + T.nz[k] * side * 1.8) - 0.2);
+            const k = T.idx(s + u0), gO = (o) => chGround(T.px[k] + T.nx[k] * side * o, T.pz[k] + T.nz[k] * side * o); let o = Math.max(w + 7 + hd * 0.1, w + 3.75 + hd) + q * 0.9;
+            const yq = Math.max(y0 + q * (0.8 + RO() * 0.6), gO(o + 1.8) - 0.2);
+            for (let n = 0; n < 24 && gO(o) < yq - 0.1; n++) o += 0.25;   // (pushed into the face until its middle is in the ground: half of it juts out, none of it hangs in the air)
+            const d = side * o, px = T.px[k] + T.nx[k] * d, pz = T.pz[k] + T.nz[k] * d;
             rock(scen.get(px, pz), px, yq, pz, hl, 0.55 + RO() * 0.75, hd, Math.atan2(T.tz[k], T.tx[k]) + (RO() - 0.5) * 0.3, vary(b0, RO, 0.09), RO, 0.2, true); }
           nOver++; last = s; break;
         }

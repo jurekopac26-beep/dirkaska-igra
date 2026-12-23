@@ -446,7 +446,7 @@
         const shL = 0.6 * sstep(0, 1.5, tt - S.tv[0] - S.lt[0]), shR = 0.6 * sstep(0, 1.5, tt - S.tv[1] - S.lt[1]), us = [-hw - shL, -hw, -hw / 2, 0, hw / 2, hw, hw + shR];
         const fade = tEnd > S.L + 10 ? sstep(S.L + 6, tEnd, tt) : 0, sink = tEnd > S.L + 10 ? sstep(tEnd - 6, tEnd, tt) * 0.12 : 0;   // (the road on past the rail fades into the ground; one ending at a building does not)
         secs.push({ t: tt, pts: us.map((u, j) => { let x = p.x + nx * u, z = p.z + nz * u;
-          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = w + 0.02 - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
+          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = w + (K.seal ? -0.15 : 0.02) - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
           const out = j === 0 || j === 6, y = yAt(x, z, S, tt) + (out ? 0.035 : 0.055) - sink, gc = gC(x, z), s0 = gcol(x, z, sC), c = out ? [lerp(s0[0], gc[0], 0.6), lerp(s0[1], gc[1], 0.6), lerp(s0[2], gc[2], 0.6)] : paved ? pc : gcol(x, z, pc);
           return [x, y, z, [lerp(c[0], gc[0], fade), lerp(c[1], gc[1], fade), lerp(c[2], gc[2], fade)], u, tt]; }) });
         if (tt >= tEnd) break; }
@@ -455,7 +455,12 @@
           const edg = j === 0 || j === 5, g = edg ? GV || G.s : GS, uv = GV && (edg || !paved) ? (P) => vUV(P[0], P[2]) : edg ? (P) => [P[4] / 4, P[5] / 6] : (P) => uvS(P[4], P[5]);
           g.quadUp([p[0], p[1], p[2]], [q[0], q[1], q[2]], [r[0], r[1], r[2]], [s[0], s[1], s[2]], [p[3], q[3], r[3], s[3]], [uv(p), uv(q), uv(r), uv(s)]); } }
       // the two kerb returns: a fan from the corner's apex to its arc
-      for (const C of cor[n]) { const P = [C.V, ...C.A].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : C.UT.map(([t, u]) => uvS(u, t));
+      for (const [ci, C] of cor[n].entries()) { let CA = C.A, CT = C.UT;
+        if (K.seal) {   // (closed up: along the side road's own curved edge from the apex to the arc, not its chord, and the arc's end 15 cm onto the road, as the side road's own sections)
+          const sg = ci ? 1 : -1, eA = [], eT = [], c = Math.ceil(S.lt[ci]); for (let m = 1; m < c; m++) { const t = S.tv[ci] + S.lt[ci] * m / c, p = T.stubPt(k, t, F), u = sg * (hw - 0.03); eA.push([p.x - p.tz * u, p.z + p.tx * u]); eT.push([t, u]); }
+          const q = T.queryLook(C.V[0], C.V[1], S.i0, Q), dv = q.d >= 0 ? 1 : -1, V2 = [C.V[0] - q.nx * dv * 0.17, C.V[1] - q.nz * dv * 0.17], L2 = C.A[C.A.length - 1], ql = T.queryLook(L2[0], L2[1], S.i0, Q), dl = ql.d >= 0 ? 1 : -1;
+          CA = [...eA, ...C.A, [L2[0] - ql.nx * dl * 0.17, L2[1] - ql.nz * dl * 0.17], V2]; CT = [C.UT[0], ...eT, ...C.UT.slice(1), C.UT[C.UT.length - 1], C.UT[0]]; }
+        const P = [C.V, ...CA].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : CT.map(([t, u]) => uvS(u, t));
         const cl = P.map(p => (paved ? pc : gcol(p[0], p[2], pc)));
         for (let m = 1; m + 1 < P.length; m++) { const a = P[0], b = P[m], c = P[m + 1]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) < 1e-3) continue;
           GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); } }
