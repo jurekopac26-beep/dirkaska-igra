@@ -4,7 +4,7 @@
 // at 80 km/h, g), the brakes' own slowing at 100 km/h (full brakes less the same car coasting, g), the braking distance 100-0 km/h and
 // 0-100 km/h. The shares against the dry road must be within 3 % of the user's choice (5. 11. 2026, choice 3):
 //   rain: side grip 0.65, brakes 0.70; winter tarmac: 0.70, 0.70; gravel under snow: 0.45, 0.45 (against the same gravel in the dry).
-// The dry road itself must not change at all: its numbers are in tests/golden/sim.json and cs-handling.test.js, here only that no weather
+// The dry road itself must not change at all: its numbers are in tests/golden/proge/<id>.json (sim) and cs-handling.test.js, here only that no weather
 // leaves the car's grip and its brakes' share at exactly 1. At the end a lap of Spa on the autopilot in the dry, in the rain and in
 // winter: no wall, no rescue, slower by a sensible share.
 //   node tests/oprijem.test.js [--meritve]   (--meritve: the table only, no checks: to measure another version of the game, GAME_ROOT)

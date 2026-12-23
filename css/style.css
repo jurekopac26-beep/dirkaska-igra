@@ -558,6 +558,8 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
 #res-table .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.4); }
 #toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 30; width: max-content; max-width: 80vw; padding: 10px 16px; border-radius: 10px; background: rgba(14,18,25,.92); border: 1px solid var(--panel-edge); font: 600 14px/1.35 var(--f-ui); text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
 #toast.show { opacity: 1; }
+#toast.tap.show { pointer-events: auto; cursor: pointer; }   /* (game.js sndNote: a tap turns the sound on) */
+#toast.col.tap { border-left-color: var(--lcd); background: rgba(10, 14, 20, .82); }
 @media (orientation: landscape) { #toast { max-width: min(80vw, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); } }   /* (on its side: between the steering arrows and the pedals, as #h-radio) */
 /* in a race: the last in the column under the map (game.js hudCol), its width; gone at once; no room yet: it waits */
 #toast.col { background: rgba(10, 14, 20, .45); border-left: 4px solid #3aa0ff; left: auto; right: var(--map-r); bottom: auto; top: calc(var(--map-t) + var(--map-h) + 4px); transform: none; width: var(--map-w); max-width: none; padding: 5px 6px 6px 4px; border-radius: 8px; font-size: 11.5px; line-height: 1.3; overflow-wrap: break-word; text-align: left; transition: none; }

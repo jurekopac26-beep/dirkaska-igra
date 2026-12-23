@@ -1,0 +1,103 @@
+{
+ "sim": {
+  "manchewe/race/cs": {
+   "digest": "6a50d80134022fe217877a71",
+   "lead": 484.5,
+   "car0": [
+    -11.87,
+    -68.91
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "manchewe/demo/cs": {
+   "digest": "e324e33d0e3310a7bf517fe6",
+   "lead": 481,
+   "car0": [
+    -1.94,
+    2.12
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "manchewe/upg/cs": {
+   "digest": "9dda1cfca722275fd210ecab",
+   "lead": 461.6,
+   "car0": [
+    -32.04,
+    -79.6
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "manchewe/crash/cs": {
+   "digest": "78b4f5cd10656d98e8225b63",
+   "lead": 459.2,
+   "car0": [
+    -33.99,
+    -80.93
+   ],
+   "cover": {
+    "dmg": 0.19,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "manchewe/cs": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 60.53,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "c79bd4513436ab24b010dc59"
+  },
+  "manchewe/cs/rain": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 73.77,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "8a2c84546676064395dee36c"
+  }
+ },
+ "world": {
+  "manchewe": {
+   "meshes": 143,
+   "verts": 150953,
+   "instances": 1532,
+   "props": 0,
+   "crowd": 69,
+   "world": "2837d82a",
+   "propsHash": "811c9dc5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "9ddd9698",
+    "-:MeshPhongMaterial": "d3db672f",
+    "reliefWater:MeshPhongMaterial": "7164e804",
+    "-:MeshBasicMaterial": "bfcdc789",
+    "crowd:MeshLambertMaterial": "bb171895",
+    "flags:MeshLambertMaterial": "ea20fb1f",
+    "ao:MeshBasicMaterial": "fb7c4ef6"
+   }
+  }
+ }
+}
