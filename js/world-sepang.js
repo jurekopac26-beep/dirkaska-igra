@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, RB, TAU, box, cone, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
+  const { GB, IChunks, RB, TAU, box, clamp, cone, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
   // the text boards: place names (the district, the state, the country, the towns round the circuit, the federal capital next door), the
   // grandstands' names (def.stands), the start line's (Malay), the DRS boards
   const SP_BAN = [['SEPANG', '#0b1f6b', '#fff', '#f5c400'], ['SELANGOR', '#c8102e', '#fff', '#f5c400'], ['MULA · TAMAT', '#16181c', '#fff', '#c8102e'], ['MALAYSIA', '#0b1f6b', '#f5c400', '#c8102e'],
@@ -81,26 +81,57 @@
     },
   };
 
-  // the service roads round the circuit (def.sk.svc: OSM's highway=service): plain asphalt 5 m wide on the ground, two points across at
-  // every bend of the way and every 8 m between (the terrain under it: the flat estate needs no more), 8 cm over it and drawn over it; not
+  // the height of what lies on top at a point: the terrain, or the builder's grass verge over it from the barrier to 3.2 m past it (rbVerge's last
+  // two rows, between two samples of the track; the asphalt laid on the terrain alone was under that grass)
+  function spTop(x, z) {
+    const y = nrGround(x, z), T = API.T, nn = nrNear(x, z), i = nn.i, d = nn.d, sd = nn.lat > 0 ? 1 : -1; if (i < 0) return y;   // (nrNear's result is one object, written over by the next call)
+    const N = T.px.length, bar = i => sd > 0 ? T.br[i] : T.bl[i]; if (d > bar(i) + 3.3 || d < bar(i)) return y;
+    const u = ((x - T.px[i]) * T.nz[i] - (z - T.pz[i]) * T.nx[i]) / T.ds, j = (i + (u > 0 ? 1 : N - 1)) % N;
+    const h = i => { const b = bar(i), at = (o, k) => Math.max(T.hy[i] - k, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06); return lerp(at(b + 0.8, 0.16), at(b + 3.2, 0.4), clamp((d - b - 0.8) / 2.4, 0, 1)); };
+    return Math.max(y, lerp(h(i), h(j), clamp(Math.abs(u), 0, 1)));
+  }
+
+  // the points of a road's axis, more where the terrain between two rows comes within 3 cm of the asphalt (lift over it) or falls 12 cm more
+  // away from it: the piece halved, down to 0.75 m (a bank under a flat 8 m piece came through the road and cut it into pieces)
+  function spFit(pts, hw, lift) {
+    const at = (a, b, t, o) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return spTop(a[0] + dx * t - dz / l * o, a[1] + dz * t + dx / l * o); };
+    for (let q = 0; q + 1 < pts.length;) {
+      const a = pts[q], b = pts[q + 1]; let bad = false;
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) for (const o of [-hw, 0, hw]) { const y0 = at(a, b, 0, o), y1 = at(a, b, 1, o); for (const t of [0.25, 0.5, 0.75]) { const e = at(a, b, t, o) - lerp(y0, y1, t); if (e > lift - 0.03 || e < -0.12) bad = true; } }
+      if (bad) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++;
+    }
+  }
+
+  // a row across a road: where the terrain between two of its points comes within 4 cm of the asphalt (a crease of the grid), both up, 20 cm at most
+  function spCrease(row) {
+    for (let j = 0; j + 1 < row.length; j++) {
+      const a = row[j], b = row[j + 1]; let e = 0; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < 1) continue;
+      for (const t of [0.25, 0.5, 0.75]) e = Math.max(e, spTop(lerp(a[0], b[0], t), lerp(a[2], b[2], t)) + 0.04 - lerp(a[1], b[1], t));
+      if (e > 0) { e = Math.min(e, 0.2); a[1] += e; b[1] += e; }
+    }
+  }
+  // the service roads round the circuit (def.sk.svc: OSM's highway=service): plain asphalt 5 m wide on the ground, three points across at
+  // every bend of the way and every 8 m between (more where the terrain bends: spFit), 8 cm over it and drawn over it; not
   // inside the barriers nor within 1 m past them (the run-offs are the builder's), the trees and the people off them (as Tuzla's; there
-  // every 4 m and three across: here the two straights side by side show most of the ~10 km of them at once, a third of the vertices)
+  // every 4 m: here the two straights side by side show most of the ~10 km of them at once)
   function spRoads({ root, tex, exclPush, CR, naCesti }, st) {
     const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rb = new RB(true), col = [0.88, 0.88, 0.9], HW = 2.5, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
+      spFit(pts, HW, 0.08);
       let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1 + HW) { prev = -1; continue; }
+        const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd; if (near && dd < 1 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
-        exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, spTop(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        spCrease(row);
+        const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
+        if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        exclPush(x, z, HW + 1.5); if (near && dd < 70) CR.avoid(x, z, HW + 0.5);
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
     }
@@ -116,6 +147,7 @@
   // The roads and paths one mesh, the fences one, the rest in the scenery's chunks
   function spOkolica({ root, tex, scen, exclPush, excluded, CR }, st) {
     const O = API.T.def.okolica; if (!O) return;
+    { const T = API.T; for (let d = T.def.pit[1]; d <= T.def.pit[2]; d += 4) { const p = T.pitAt(T.startS + d), i = T.idx(T.startS + d); if (p) exclPush(T.px[i] + T.nx[i] * p.o * p.sd, T.pz[i] + T.nz[i] * p.o * p.sd, 5.5); } }   // (no random tree on the pit lane or its exit road past the barrier)
     const lines = (S, f) => { for (let k = 0; S && k < S.length;) { const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2; f(p); } };
     const cut = (p, step) => { const r = []; for (let q = 0; q + 1 < p.length; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / step)); for (let t = 0; t < m; t++) r.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); } r.push(p[p.length - 1]); return r; };
     const dirAt = (p, q) => { const a = p[Math.max(0, q - 1)], b = p[Math.min(p.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
@@ -132,12 +164,14 @@
     }));
     const cutLink = p => { const c = cut(p, 7), r = []; c.forEach((a, q) => { const b = c[q + 1]; if (b && (onOther(p, a[0], a[1], 16) || onOther(p, b[0], b[1], 16))) r.push(...cut([a, b], 1).slice(0, -1)); else r.push(a); }); return r; };
     const ribbon = (p, off, col, lift, hw, key) => {
-      const link = key === 'link', pts = link ? cutLink(p) : cut(p, 7); let prev = -1, along = 0;
+      const link = key === 'link', pts = link ? cutLink(p) : cut(p, 7); spFit(pts, hw, lift); let prev = -1, along = 0;
+      const inAt = (q, o) => { if (q < 0 || q >= pts.length) return 0; const [tx, tz] = dirAt(pts, q); return past(pts[q][0] - tz * o, pts[q][1] + tx * o)[2]; };
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], [tx, tz] = dirAt(pts, q); if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        let inn = 0; const row = off.map(o => { const e = past(x - tz * o, z + tx * o); inn += e[2]; return [e[0], nrGround(e[0], e[1]) + lift, e[1]]; });
+        let inn = 0; const row = off.map(o => { const e = past(x - tz * o, z + tx * o); inn += e[2]; return [e[0], spTop(e[0], e[1]) + lift, e[1]]; });
         if (inn === off.length || (key === 'path' && excluded(x, z))) { prev = -1; continue; }   // (a path ends at the road, the building it meets)
-        const r = rb.row(row, link ? col.map((c, j) => c === E && onOther(p, row[j][0], row[j][2], 5.6) ? A : c) : col, off.map(o => [o / 4, along / 4]));
+        spCrease(row);
+        const r = rb.row(row, link ? col.map((c, j) => c === E && (inAt(q - 1, off[j]) || inAt(q, off[j]) || inAt(q + 1, off[j]) || onOther(p, row[j][0], row[j][2], 5.6)) ? A : c) : col, off.map(o => [o / 4, along / 4]));   // (inAt: no edge line where the road ends at the barrier, nor in the rows beside it: a white wedge)
         if (prev >= 0) { rb.link(prev, r, 0, off.length - 1); st[key] += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]); }
         prev = r;
       }
