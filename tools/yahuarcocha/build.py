@@ -73,7 +73,7 @@ DESC_EN = ('A circuit by the lake Yahuarcocha in the Andes north-east of Ibarra,
 # ---- the pits (Core.Track.pitAt): the lane on the right of the main straight, 14 m from the centre line, from the exit of the hairpin by the
 # lake to before the gentle right; the 13 crews' boxes by the pit building in the paddock between the two straights (not in OSM: the
 # garages RB_LOOK.yahuarcocha.pitBox); the pit wall 2.5 m past the road's edge ----
-PIT = [14, -230, 250, 5]
+PIT = [14, -230, 250, 10]
 PIT_ROW = [-55, 65]
 WALLS = [[-230, 250, 1, 2.5]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: a covered one facing the pits, an open one round the left hairpin (not in
@@ -229,7 +229,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd3dde6, sun: 0xfff6e6, sunI: 1.18, sky: 0x8fb4dc, gnd: 0x7c7a5a, hemiI: 0.7, tint: [1.0, 1.0, 0.98], sat: 0.95, sunOff: [30, 95, 40], split: [[0.97, 1.0, 1.04], [1.04, 1.0, 0.95]] },   // the Andes at 2,200 m on the equator: a high strong sun, a clear deep sky
     say: 'Yahuarcocha', rainP: 0.12,
-    grassNat: 0.6, lawn: [1.08, 0.99, 0.74],
+    grassNat: 0.6, lawn: [1.5, 0.98, 1.12],
     zivali: { a: ['cowB', 'horse', 'sheep', 'egret'], t: ['trough'], open: true },
     id: 'yahuarcocha', name: 'Yahuarcocha, Ekvador', theme: 'yahuarcocha', laps: 4, halfWidth: 6,
     desc: %(desc)s,
@@ -243,6 +243,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the corners' apexes: the gentle right, the long right, the right by the fields, the sharp right, the left up the hill, the left hairpin, the right downhill, the right by the wood, the long left (2), the esses (2), the hairpin by the lake
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.yahuarcocha.pitBox)
+    zaslon: { d: -104, side: -1, off: 16 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs yahuarcocha)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the covered one facing the pits, round the left hairpin
     stands: %(stands)s,

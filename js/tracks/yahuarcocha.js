@@ -23,7 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd3dde6, sun: 0xfff6e6, sunI: 1.18, sky: 0x8fb4dc, gnd: 0x7c7a5a, hemiI: 0.7, tint: [1.0, 1.0, 0.98], sat: 0.95, sunOff: [30, 95, 40], split: [[0.97, 1.0, 1.04], [1.04, 1.0, 0.95]] },   // the Andes at 2,200 m on the equator: a high strong sun, a clear deep sky
     say: 'Yahuarcocha', rainP: 0.12,
-    grassNat: 0.6, lawn: [1.08, 0.99, 0.74],
+    grassNat: 0.6, lawn: [1.5, 0.98, 1.12],
     zivali: { a: ['cowB', 'horse', 'sheep', 'egret'], t: ['trough'], open: true },
     id: 'yahuarcocha', name: 'Yahuarcocha, Ekvador', theme: 'yahuarcocha', laps: 4, halfWidth: 6,
     desc: "Dirkališče ob jezeru Yahuarcocha v Andih severovzhodno od Ibarre, 2.200 m nad morjem: 3,6 km, v smeri urinega kazalca. S ciljne ravnine rahli desni in dolgi desni na vrhu, navzdol v desni ob poljih in ostri desni, levi v klanec do leve lasnice, desni navzdol in desni ob gozdu, dolgi levi, ravnina ob jezeru, esa in lasnica ob jezeru. Ob progi suha trava, evkaliptusi in agave, trstičje ob jezeru, na obzorju vulkana Imbabura in Cotacachi; boksi desno ob ciljni ravnini (zapelji vanje in mehaniki ti popravijo avto).",

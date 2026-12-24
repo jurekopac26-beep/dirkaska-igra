@@ -451,6 +451,7 @@
         return lerp(h, hyS(sa + clamp(al, 0, Lp)) - 0.14, f); };
     }
     if (LK.pad) P.pad = LK.pad(P.pad);   // (a world's own shaping of the ground round the circuit: Kågeröd's river bed)
+    if (LK.fit) LK.fit(P);   // (a world's own correction of the finished ground's grid, before anything stands on it: Yahuarcocha's run-offs)
     const PARK = LK.park && def.cp ? cpPrep(P) : null;   // (Crystal Palace: the lakes and the terrace walls cut into the ground)
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
