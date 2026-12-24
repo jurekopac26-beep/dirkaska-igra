@@ -177,3 +177,5 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 Nad rebrasto steno (zgornji krak 3696–3800 m, videti s spodnjega 3600–3690 m) leži gladka zasnežena ploskev (`snowFace` v `js/world-koli.js`): od vrha zameta zgornje ceste do tal ali do zameta spodnje ceste, konca se potopita v tla. Samo narisana, 936 trikotnikov; trk, tla in avti je ne poznajo. Smreke na njej stojijo na snegu, skale ostanejo v tleh pod njo. Slika [`faza3-brezina-pred-po.webp`](../slike/koli/faza3-brezina-pred-po.webp) (3600, 3625 in 3650 m; levo prej, desno potem).
 
 **Dokaz, da je drugo enako**: zgoščenke osi, širin, višin, robov trka in tal so pred in po enake. Ploskev se začne 0,8 m za robom trka zgornje ceste in ostane najmanj 1,6 m za robom spodnje.
+
+**Testi**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; `perf` za Koli uspe (največ 720 tisoč oglišč in 260 klicev; meja 799 in 304). Kratki brskalniški krog 8 od 11; padejo ista preverjanja kot na izhodišču `93a3ca5e`: `world` (golden za Koli), `smoke` (»next race dry«), `perf` (`gneca-killar`, dim in prah 9,8 > 5,5).
