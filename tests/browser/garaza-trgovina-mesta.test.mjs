@@ -2,10 +2,10 @@
 // car's `mounts` (js/cars/<id>.js) is an element of the shop (js/garage-shop.js EL) with four classes of four parts, a name, a price
 // and a picture, and the eight with no drawer or shelf of their own (the rally lights, the tow hooks, the mud flaps, the antenna, the
 // louvres, the wheel nuts, the racing stripes, the sun strip) open by a link out of a neighbour's menu on every car that has them;
-// a car without the place shows no link. The old bodies' parts no tap finds and the bonnet's own menu too. The phone (412 x 915): the
+// a car without the place shows no link. The parts no tap finds on a car and the bonnet's own menu too. The phone (412 x 915): the
 // menu from edge to edge, nothing over the window's edge.
 //   node tests/browser/garaza-trgovina-mesta.test.mjs
-// @run 130 s
+// @run 180 s
 // @run with ^js\/(garage-shop|garage|garage3d)\.js$|^js\/data\/deli\.js$|^js\/cars\/|^css\/garage\.css$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -60,17 +60,21 @@ try {
   T.check('the KOLIBRI: each of the eight opens by its link: its own menu, four classes, four parts with a picture, inside the phone\'s window',
     car === 'kolibri' && B.length === NEW.length && NEW.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
 
-  // 4. the old bodies: what no tap finds on them opens by a link out of the tyres' menu (its rows inside the phone's window); a part the
-  //    car does not show, no link
-  const D = [];
-  for (const [id, els] of [['formula', ['aero', 'filter_zraka']], ['lm', ['aero', 'filter_zraka']], ['truck', ['aero', 'ogledala']]]) {
+  // 4. what no tap finds on a car (no mirrors or bumper as sold, no glass in the doors, no filter in the bay, the grille one with the
+  //    tilting bonnet) opens by a link out of the tyres' menu (its rows inside the phone's window); the list here on its own, not the page's
+  const D = [], LINK = { formula: 'aero filter_zraka', lm: 'aero filter_zraka', truck: 'aero ogledala', muscle: 'aero filter_zraka ogledala', kaze: 'aero filter_zraka ogledala',
+    ev: 'aero filter_zraka ogledala', rally: 'aero filter_zraka ogledala', srsen: 'aero filter_zraka ogledala', hudournik: 'aero ogledala', pescenjak: 'aero ogledala zatemnitev',
+    bizon: 'aero ogledala zatemnitev', goljat: 'ogledala zatemnitev', strelica: 'ogledala zatemnitev', blisk: 'ogledala zatemnitev', titan: 'filter_zraka ogledala', cisterna: 'filter_zraka',
+    slonmt: 'ogledala', nosorogmt: 'ogledala', mamut: 'ogledala', hrosc: 'ogledala', levk: 'zatemnitev', sovadirka: 'zatemnitev', gad: 'zatemnitev', lisica: 'zatemnitev', kamen: 'maska', zrcalni: 'maska' };
+  for (const id in LINK) {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
-    for (const e of els) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
+    for (const e of LINK[id].split(' ')) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
       const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
-      const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }));
+      const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0; }));
       if (n === 1) await b.click();
       D.push(await page.evaluate(([id, e, n, inside]) => ({ id, e, n, inside, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside])); } }
-  T.check('FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: the aero kit, the air filter or the mirrors by a link out of the tyres\' menu', D.length === 6 && D.every(q => q.n === 1 && q.inside && q.car === q.id && q.el === q.e), JSON.stringify(D.filter(q => !(q.n === 1 && q.inside && q.el === q.e))));
+  const okD = (q) => q.n === 1 && q.inside && q.car === q.id && q.el === q.e;
+  T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 48 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
 
   // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
