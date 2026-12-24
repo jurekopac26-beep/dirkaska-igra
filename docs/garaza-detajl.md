@@ -90,91 +90,91 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 
 - **Vrata**: klik na vrata jih zavrti okoli tečaja na sprednjem robu (prtljažna in zadnja na zgornjem); zadaj se vidi notranja stran dela. Zadnja stranska vrata s svojim razponom (`door2L`, `door2R`: predsednik, skobec) se zdaj odprejo; pri zlatici in mrmotu so cel kos lupine (navidezna vrata, podatki `VOZ` v `js/garage-odpiranje.js`).
 - **Izrez samo v garaži** (»(izrez)« in »(drsna)« v tabeli): kjer so zadnja stranska vrata na modelu samo šiv na lupini (kozorog, merjasec, tur, mrozdirka, prometna vozila) ali pa so sprednja in zadnja en del (medved, vran, los4x4), garaža ob prvem odprtju enkrat razreže trikotnike, ki jih seka rob vrat (tudi lok kolesa). Dokler so rezana vrata odprta ali njihova šipa spuščena, se kosi rišejo v eni dodatni mreži (`odpMesh`, največ 2 klica risanja s senco); ko je vse zaprto, je mreža odstranjena in lupina natanko takšna kot prej. Drsna vrata (superkombi, nosorogmt, pdruzinski) gredo 11 cm ven in nazaj vzdolž vozila. Model vozila, dirka in golden se ne spremenijo.
-- **Šipe**: klik na šipo. Stranske v vratih (`DL`, `DR`, `D2L`, `D2R`) se spustijo v vrata; trikotne in zadnje bočne (`TL`, `TR`, `SL`, `SR`) se odklopijo (tečaj spredaj, zadnji rob ~6 cm navzven); zadnja šipa v prtljažnih vratih (`R`, stolpec »Z vrati«) se odpre z vrati. Imena so enaka kot v popisu šip za trke (`sipe`).
+- **Šipe**: klik na šipo. Stranske v vratih (`DL`, `DR`, `D2L`, `D2R`) se spustijo v vrata; trikotne in zadnje bočne (`TL`, `TR`, `SL`, `SR`) se odklopijo (tečaj spredaj, zadnji rob ~6 cm navzven); zadnja šipa v prtljažnih vratih (`R`, stolpec »Z vrati«) se odpre z vrati; pri terencu z bočno obešenimi zadnjimi vrati in prostim steklom nad njimi (vran; stolpec »Šipe: dvig«) se steklo dvigne posebej okoli zgornjega roba (~72°), pri zaprtih ali odprtih vratih. Pri medvedu in los4x4 teče čez steklo lestev, pri prometnem pterencu sega čezenj rezervno kolo, zato gre steklo tam z vrati; drugje (dvižna vrata s tečajem zgoraj, dvokrilna vrata) je ločeno odpiranje neobičajno in gre steklo prav tako z vrati. Imena so enaka kot v popisu šip za trke (`sipe`).
 - **Ostane zaprto, kot v resnici**: vetrobransko steklo (`W`), vlepljeno zadnje steklo (`R` v stolpcu »Šipe zaprte«, `R2`), steklena streha, ozki trakovi (`T`) in bok vetrobrana pri odprtih avtih (`bok`).
 - **Škoda in deli**: razbita šipa se ne premika, odtrgana vrata se ne odprejo; zamenjana vrata, zatemnitev, barva in nalepke se premikajo z delom.
 - **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
 - Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa); avtobus kot vozilo ne obstaja.
 
-| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |
-|---|---|---|---|---|---|---|
-| kaze | – | vsa [stara] | – | – | – | – |
-| vortex (upokojen) | – | vsa [stara] | – | – | – | – |
-| pico (upokojen) | – | vsa [stara] | – | – | – | – |
-| strega (upokojen) | – | vsa [stara] | – | – | – | – |
-| rally | – | vsa [stara] | – | – | – | – |
-| p206 (upokojen) | – | vsa [stara] | – | – | – | – |
-| formula | – | vsa [stara] | – | – | – | – |
-| lm | – | vsa [stara] | – | – | – | – |
-| muscle | – | vsa [stara] | – | – | – | – |
-| ev | – | vsa [stara] | – | – | – | – |
-| truck | – | vsa [stara] | – | – | – | – |
-| miska | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
-| kolibri | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| raketa | leva, desna, prtljažna | – | DL DR | SL SR | R | W T |
-| jezek | leva, desna, prtljažna | – | DL DR | SL SR | R | W R2 streha |
-| sokol | leva, desna, prtljažna | – | DL DR | SL SR | R | W streha |
-| panter | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
-| jelen | leva, desna, prtljažna | – | DL DR | SL SR | R | W T |
-| lisica | leva, desna, prtljažna | – | – | – | – | W bočne (ni) |
-| perun | leva, desna, prtljažna | – | DL DR | – | – | W R streha |
-| skorpijon | leva, desna, prtljažna | – | DL DR | TL SL TR SR | – | R streha |
-| modras | leva, desna, prtljažna | – | DL DR | SL SR | R | W R2 streha |
-| jastreb | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| gad | leva, desna, prtljažna | – | – | – | – | W bočne (ni) |
-| blisk | – | stranska [odprt] | – | – | – | W bok |
-| lev | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| zmaj | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
-| pescenjak | – | stranska [odprt] | – | – | – | W bočne (ni) |
-| medved | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | W R2 |
-| hrosc | leva, desna | – | DL DR | TL SL TR SR | – | W R streha |
-| gozdar | leva, desna, zadnja | – | DL DR | – | – | W R |
-| kozorog | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | – | – | W R streha |
-| tiger | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
-| tornado | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
-| strelica | – | stranska [odprt] | – | – | – | W bok |
-| mravlja | – | stranska [odprt] | – | – | – | bočne (ni) |
-| bizon | – | stranska [odprt] | – | – | – | W bok |
-| titan | leva, desna | – | DL DR | – | – | W R |
-| kamen | leva, desna | vrata zaboja [ne] | DL DR | – | – | W |
-| superkombi | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL TR | R | W |
-| predsednik | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | W R |
-| goljat | leva, desna, zadnja | – | – | – | – | W R bočne (ni) |
-| levs | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| levk | leva, desna, prtljažna | – | – | – | – | W bočne (ni) |
-| osa | leva, desna, prtljažna | – | DL DR | TL SL TR SR | R | W |
-| sakal | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
-| gams | leva, desna, prtljažna | – | DL DR | SL SR | R | W T |
-| orel | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
-| merjasec | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | – | – | W R T |
-| kuna | leva, desna, prtljažna | – | DL DR | TL SL TR SR | R | W |
-| ris | leva, desna, prtljažna | – | DL DR | SL SR | – | W R T |
-| vidra | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
-| tur | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | – | – | W R T |
-| vran | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | W R2 |
-| cisterna | leva, desna | – | DL DR | – | – | W R |
-| zrcalni | leva, desna | – | DL DR | – | – | W |
-| kondor | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha T |
-| zlatica | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | R | W |
-| mrmot | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | W R |
-| skobec | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | – | – | W R |
-| mrozdirka | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | TL TR | – | W R |
-| sovadirka | leva, desna, prtljažna | – | – | – | – | W bok |
-| hudournik | – | stranska [odprt] | – | – | – | bočne (ni) |
-| srsen | – | stranska [odprt] | – | – | – | bočne (ni) |
-| los4x4 | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | W R2 |
-| mamut | leva, desna, zadnja | – | DL DR | SL SR | R | W |
-| nosorogmt | leva, desna, zadnja leva (drsna), zadnja desna (drsna), zadnja | – | DL DR | – | R | W R2 |
-| slonmt | leva, desna, zadnja | – | DL DR | – | – | W R |
-| pmestni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pobli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pkompaktnix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pdruzinski (promet) | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pkompaktni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pmalix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | SL SR | R | W T |
-| postri (promet) | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| pkupex (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pterenec (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pokrogli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
-| pelektricni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W R2 streha |
-| plimuzina (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | W R |
+| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Šipe: dvig | Z vrati | Šipe zaprte |
+|---|---|---|---|---|---|---|---|
+| kaze | – | vsa [stara] | – | – | – | – | – |
+| vortex (upokojen) | – | vsa [stara] | – | – | – | – | – |
+| pico (upokojen) | – | vsa [stara] | – | – | – | – | – |
+| strega (upokojen) | – | vsa [stara] | – | – | – | – | – |
+| rally | – | vsa [stara] | – | – | – | – | – |
+| p206 (upokojen) | – | vsa [stara] | – | – | – | – | – |
+| formula | – | vsa [stara] | – | – | – | – | – |
+| lm | – | vsa [stara] | – | – | – | – | – |
+| muscle | – | vsa [stara] | – | – | – | – | – |
+| ev | – | vsa [stara] | – | – | – | – | – |
+| truck | – | vsa [stara] | – | – | – | – | – |
+| miska | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R |
+| kolibri | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W |
+| raketa | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W T |
+| jezek | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W R2 streha |
+| sokol | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W streha |
+| panter | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R |
+| jelen | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W T |
+| lisica | leva, desna, prtljažna | – | – | – | – | – | W bočne (ni) |
+| perun | leva, desna, prtljažna | – | DL DR | – | – | – | W R streha |
+| skorpijon | leva, desna, prtljažna | – | DL DR | TL SL TR SR | – | – | R streha |
+| modras | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W R2 streha |
+| jastreb | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W |
+| gad | leva, desna, prtljažna | – | – | – | – | – | W bočne (ni) |
+| blisk | – | stranska [odprt] | – | – | – | – | W bok |
+| lev | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W |
+| zmaj | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R |
+| pescenjak | – | stranska [odprt] | – | – | – | – | W bočne (ni) |
+| medved | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | – | R | W R2 |
+| hrosc | leva, desna | – | DL DR | TL SL TR SR | – | – | W R streha |
+| gozdar | leva, desna, zadnja | – | DL DR | – | – | – | W R |
+| kozorog | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | – | – | – | W R streha |
+| tiger | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R |
+| tornado | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R |
+| strelica | – | stranska [odprt] | – | – | – | – | W bok |
+| mravlja | – | stranska [odprt] | – | – | – | – | bočne (ni) |
+| bizon | – | stranska [odprt] | – | – | – | – | W bok |
+| titan | leva, desna | – | DL DR | – | – | – | W R |
+| kamen | leva, desna | vrata zaboja [ne] | DL DR | – | – | – | W |
+| superkombi | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL TR | – | R | W |
+| predsednik | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | – | W R |
+| goljat | leva, desna, zadnja | – | – | – | – | – | W R bočne (ni) |
+| levs | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W |
+| levk | leva, desna, prtljažna | – | – | – | – | – | W bočne (ni) |
+| osa | leva, desna, prtljažna | – | DL DR | TL SL TR SR | – | R | W |
+| sakal | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R streha |
+| gams | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W T |
+| orel | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R streha |
+| merjasec | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | – | – | – | W R T |
+| kuna | leva, desna, prtljažna | – | DL DR | TL SL TR SR | – | R | W |
+| ris | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R T |
+| vidra | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R streha |
+| tur | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | – | – | – | W R T |
+| vran | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | – | W R2 |
+| cisterna | leva, desna | – | DL DR | – | – | – | W R |
+| zrcalni | leva, desna | – | DL DR | – | – | – | W |
+| kondor | leva, desna, prtljažna | – | DL DR | SL SR | – | – | W R streha T |
+| zlatica | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | R | W |
+| mrmot | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | – | W R |
+| skobec | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | – | – | – | W R |
+| mrozdirka | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | TL TR | – | – | W R |
+| sovadirka | leva, desna, prtljažna | – | – | – | – | – | W bok |
+| hudournik | – | stranska [odprt] | – | – | – | – | bočne (ni) |
+| srsen | – | stranska [odprt] | – | – | – | – | bočne (ni) |
+| los4x4 | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | – | R | W R2 |
+| mamut | leva, desna, zadnja | – | DL DR | SL SR | – | R | W |
+| nosorogmt | leva, desna, zadnja leva (drsna), zadnja desna (drsna), zadnja | – | DL DR | – | – | R | W R2 |
+| slonmt | leva, desna, zadnja | – | DL DR | – | – | – | W R |
+| pmestni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pobli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pkompaktnix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pdruzinski (promet) | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pkompaktni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pmalix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | SL SR | – | R | W T |
+| postri (promet) | leva, desna, prtljažna | – | DL DR | SL SR | – | R | W |
+| pkupex (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pterenec (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pokrogli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
+| pelektricni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W R2 streha |
+| plimuzina (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | – | W R |
