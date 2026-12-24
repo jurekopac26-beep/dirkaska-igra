@@ -188,5 +188,55 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     ['px', 'pz', 'hd', 'hy', 'rl', 'bl'].every(same) && dif.length > 0 && dif.every(i => Math.abs(i - i0) * T.ds < 12 && T.br[i] >= T.w + 1.4), `${dif.length} samples`);
 }
 
+// the hill at 4446 to 4488 m on the left (the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«;
+// docs/ograja-hrib.md): the bank up to the upper leg of the hairpin. No rail and no ditch drawn there (js/world-prelaz.js, def.hillAt; the
+// picture: tests/browser/world.test.mjs) and no wall at the barrier line: def.hills (tools/sipka-hribi.mjs; Track.hill), as Chapman's Peak's
+// and Sa Calobra's. Driven into it (three places, 10/20/30 m/s, 10/30/60°): past the line and up the bank, never past the soft limit, no
+// wall's knock and no damage, never rolled over, never under the ground, never thrown into the air, never onto the upper leg of the road;
+// on along it to the hill's end, back down to the road, still rolling, or held against the limit put back on the road (the button)
+{
+  const H = T.hill, A = (def.hillAt || [])[0] || [0, 0, -1], len = (si) => H ? H.on[si].reduce((a, b) => a + b, 0) * T.ds : 0, U = new C.Track(Object.assign({}, def, { hills: undefined, hillAt: undefined }));
+  const inA = (i) => { const m = i * T.ds - T.startS; return m > A[0] - T.ds && m < A[1] + T.ds; };
+  check('hill: one, on the left at 4446 to 4488 m, nowhere else; the axis, the heights, the racing line and both barrier lines the same as without it',
+    !!H && A[0] === 4446 && A[1] === 4488 && A[2] === -1 && (def.hillAt || []).length === 1 && len(1) === 0 && len(0) > 36 && len(0) < 46 && [...H.on[0].keys()].every(i => !H.on[0][i] || inA(i)) && !U.hill
+    && ['px', 'pz', 'hd', 'hy', 'rl', 'bl', 'br'].every(k => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i])), H ? `left ${len(0).toFixed(0)} m, right ${len(1).toFixed(0)} m` : 'no hills');
+  const drive = (sR, deg, v, secs) => {
+    const side = -1, si = 0, orig = Math.random; Math.random = seeded(7);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player, i = T.idx(T.startS + sR), bar = T.bl[i], off = side * (bar - 2.5), h = T.hd[i] + side * deg * Math.PI / 180;
+    P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, {}); P.sPrev = P.q.s; P.dist = sR; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; r.start();
+    const q2 = {}, win = []; let past = -9, over = -9, lift = 0, under = 0, air = 0, resc = null, back = null, rev = null, tS = -1, wall = 0, dmg = 0, roll = 0, inHill = false, g10 = 0, end = null, leg = 0;
+    for (let t = 0; t < secs + 6 && !resc && back == null && end == null && rev == null; t += DT) {
+      P.inThr = tS < 0 ? 0.3 : 0; P.inBrk = tS < 0 ? 0 : 1; P.inSteer = 0; P.inHand = 0; r.step(DT);   // (tS: held against the limit, the driver backs out: the brake held is the reverse gear)
+      win.push([P.vx, P.vz]); if (win.length > 13) win.shift(); if (win.length === 13 && tS < 0) g10 = Math.max(g10, Math.hypot(win[12][0] - win[0][0], win[12][1] - win[0][1]) / (12 * DT) / 9.81);
+      if (Math.abs(P.q.s - T.startS - sR) > 80 || !isFinite(P.x + P.z + P.y)) leg = 1;   // (the upper leg of the hairpin is some 100 m on along the road)
+      if (tS < 0 && (!H.on[si][P.q.i] || !H.on[si][Math.min(T.N - 1, P.q.i + 3)])) { end = t; break; }   // (along the road to the hill's end: the barrier as elsewhere)
+      const q = P.q, ry = T.elevAt(q.s, {}).y, ch = Math.cos(P.h), sh = Math.sin(P.h); lift = Math.max(lift, P.y - ry); under = Math.min(under, P.y - ry);
+      let deep = -9; for (const [cx, cz] of P.corners) { const qq = T.query(P.x + cx * ch - cz * sh, P.z + cx * sh + cz * ch, q.i, q2); if (Math.sign(qq.d) !== side) continue;
+        const o = Math.abs(qq.d) - qq.bl, b = Math.min(T.N - 1, qq.a + 1); deep = Math.max(deep, o); if (o > 0) over = Math.max(over, o - (H.lim[si][qq.a] + (H.lim[si][b] - H.lim[si][qq.a]) * qq.t)); }
+      past = Math.max(past, deep); if (deep > 0) inHill = true; if (P.air) air = Math.max(air, +P.airT || DT);
+      wall = Math.max(wall, P.hitWall || 0); dmg = Math.max(dmg, +P.dmg || 0, (P.dz || []).reduce((a, x) => a + (+x || 0), 0), (P.dents || []).length, P.flat ? 1 : 0); if (P.rl) roll = 1;
+      if (inHill && lift > 0.3 && P.y - ry < 0.05 && deep < 0) back = t;
+      if (tS < 0 && (P.stuckT > 1.5 || t >= secs)) tS = t;
+      if (tS >= 0 && deep < -0.5 && Math.abs(P.y - ry) < 0.05) rev = t - tS;
+      if (tS >= 0 && t - tS > 5) { r.rescue(P); r.step(DT); resc = { d: P.q.d, dy: P.y - T.elevAt(P.q.s, {}).y }; } }
+    Math.random = orig; return { past, over, lift, under, air, resc, back, rev, wall, dmg, roll, g10, end, leg, vEnd: Math.hypot(P.vx, P.vz) };
+  };
+  if (H) {
+    const all = [], f = (x, k) => x.toFixed(k == null ? 1 : k);
+    for (const sR of [4452, 4462, 4472]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, deg, v, 6), { where: sR + ' m', v, deg }));
+    const worst = (k) => all.reduce((a, x) => x[k] > a[k] ? x : a), say = (x) => `${x.where}, ${x.v} m/s at ${x.deg}°`;
+    console.log(all.map(x => `   ${say(x)}: past ${f(x.past, 2)} over ${f(x.over, 3)} lift ${f(x.lift, 2)} under ${f(x.under, 2)} g ${f(x.g10)} wall ${f(x.wall)} dmg ${f(x.dmg)} ${x.end != null ? 'end ' + f(x.end) : x.back != null ? 'back ' + f(x.back) : x.rev != null ? 'backed out in ' + f(x.rev) + ' s' : x.resc ? 'put back' : 'v ' + f(x.vEnd)}`).join('\n'));
+    check('hill: driven into it (three places, 10/20/30 m/s, 10/30/60°) a car goes past the barrier line, never past the soft limit',
+      all.every(x => x.past > 0.4 && x.over < 0.05), `the least past ${f(all.reduce((a, x) => Math.min(a, x.past), 9), 2)} m, the most ${f(worst('past').past, 2)} m, the most over the limit ${f(worst('over').over, 3)} m (${say(worst('over'))})`);
+    check('hill: no wall there (no knock, no damage) and never rolled over', all.every(x => x.wall === 0 && x.dmg === 0 && !x.roll), `wall ${f(worst('wall').wall)} m/s (${say(worst('wall'))}), damage ${f(worst('dmg').dmg)}`);
+    check('hill: never under the ground, never thrown off it (at most 2 m above the road, the hill\'s cap), never onto the upper leg of the road',
+      all.every(x => x.under > -0.05 && x.lift <= 2.05 && !x.leg), `the lowest ${f(all.reduce((a, x) => Math.min(a, x.under), 0), 2)} m, the highest ${f(worst('lift').lift, 2)} m (${say(worst('lift'))})`);
+    const cap = (x) => x.deg === 60 ? x.v + 2 : 20;   // (a steep bank, 2 m up within 3 to 5 m: head on it stops the car within its soft limit, about 1 g per m/s over 0.1 s; along it far less)
+    check('hill: the stop no harder than a steep bank\'s (over 0.1 s at most 20 g at 10° and 30°, head on at 60° about 1 g per m/s)', all.every(x => x.g10 <= cap(x)), `the hardest ${f(worst('g10').g10)} g (${say(worst('g10'))}); at 10° and 30° ${f(all.filter(x => x.deg < 60).reduce((a, x) => Math.max(a, x.g10), 0))} g`);
+    check('hill: never left stuck: on along it to the hill\'s end, back down on the road, or held against the bank it backs out onto the verge by itself (the brake held: reverse), no button needed',
+      all.every(x => x.end != null || x.back != null || x.rev != null), `to its end ${all.filter(x => x.end != null).length}, back down ${all.filter(x => x.back != null).length}, backed out ${all.filter(x => x.rev != null).length} (the longest ${f(all.reduce((a, x) => Math.max(a, x.rev || 0), 0))} s), put back ${all.filter(x => x.resc).length} of ${all.length}`);
+  }
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
