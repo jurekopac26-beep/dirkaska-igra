@@ -1048,6 +1048,17 @@
       for (const [, i, g, a, , t, , , o] of lone.slice().sort((p, q) => q[5] - p[5])) if (t > 0.001 && t < 0.999 && !o.includes(i)) {
         o.splice(o.indexOf(a) + 1, 0, i); for (const r of g.E) { const k = r.indexOf(a); if (k >= 0 && !r.includes(i)) { r.splice(k + 1, 0, i); break; } } }
       if (lone.length) tidy(); edges();
+      // (a gap up to a flue's size between the planes, off by the corners' rounding, takes the flattest one's plane: its edges were drawn as
+      // outer walls, a pale speck in the roof; one inside a single plane is closed already)
+      const nxt = new Map(), left = new Set(out), nF = F.length; for (const e of out) { let l = nxt.get(e[1]); if (!l) nxt.set(e[1], l = []); l.push(e); }
+      for (const e0 of out) { if (!left.has(e0)) continue; const l = [e0]; let k = -1;
+        for (let e = e0; k < 0;) { const A = V[e[1]], B = V[e[2]], turn = (q) => { const C = V[q[2]], ux = B[0] - A[0], uz = B[1] - A[1], vx = C[0] - B[0], vz = C[1] - B[1]; return Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz); };
+          const c = (nxt.get(e[2]) || []).filter(q => left.has(q) && (q === e0 || !l.includes(q))).sort((p, q) => turn(p) - turn(q))[0]; if (!c) break; if (c !== e0) l.push(e = c); k = c === e0 ? 0 : l.findIndex(q => q[1] === c[2]); }
+        if (k < 0) { left.delete(e0); continue; }
+        const g = l.slice(k), r = g.map(q => q[1]), A = areaP(r.map(i => V[i])); for (const q of g) left.delete(q); if (A >= 0 || A < -0.15) continue;
+        const f = g.map(q => F[q[0]]).sort((p, q) => p.gr - q.gr)[0]; r.reverse();
+        F.push({ gx: f.gx, gz: f.gz, gr: f.gr, c: f.c, h: f.h, a: -A, R: g.every(q => q[0] === g[0][0]) ? [] : [r], E: [r] }); }
+      if (F.length > nF) edges();
       // (planes that meet within 0.2 m at a corner get one height there: a slit left open between two of them showed the lit rooms below. A steep
       // one's height is off by its slope times the corners' rounding: a mansard's steep part takes the height of the flatter one over it)
       const at = V.map(() => []); for (const f of F) for (const i of new Set([].concat(...f.R, ...f.E))) at[i].push([f, f.h(i)]);
@@ -1086,7 +1097,7 @@
         const tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, I = [(a[0] + b[0]) / 2 - tz, 0, (a[1] + b[1]) / 2 + tx], P = (t, y) => [a[0] + tx * t, y0 + y, a[1] + tz * t];
         const prof = [], tAt = (i) => (V[i][0] - a[0]) * tx + (V[i][1] - a[1]) * tz; let lo = 1e9, hi = -1e9;
         for (const [q, i, j] of es) { const f = M.F[q], ha = Math.max(1.5, f.h(i)), hb = Math.max(1.5, f.h(j)), fl = f.fl ? 0.45 : 0; prof.push([tAt(i) / len, ha + fl], [tAt(j) / len, hb + fl]); lo = Math.min(lo, ha + fl, hb + fl); hi = Math.max(hi, ha + fl, hb + fl); }
-        const flat = hi - lo < 0.35; if (flat) lo = (lo + hi) / 2;
+        const h0 = prof[0][1], h1 = prof[prof.length - 1][1], flat = hi - lo < 0.35 && prof.every(([t, h]) => Math.abs(h - h0 - (h1 - h0) * t) < 0.05); if (flat) lo = (lo + hi) / 2;
         const bays = Math.max(1, Math.round(len / bay)), pl = len < 2; let g0 = 0; I[1] = y0 + lo / 2;
         if (gf >= 0 && lo > G0 + 1 && !pl) { const row = gf === 4 || ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (gf === 4 ? 4.6 : row === 1 ? 3.8 : bay))); g0 = G0; if (row === 1) nArc++;
           gfl.get(a[0], a[1]).quadO(P(0, -0.5), P(len, -0.5), P(len, G0), P(0, G0), gf === 0 ? col.map(v => Math.min(1, v * 0.97)) : col, I, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
@@ -1094,7 +1105,8 @@
           const [v0, v1] = gRow(4), gb = Math.round(len / 8.6), h = Math.min(lo, g0 + 9); gfl.get(a[0], a[1]).quadO(P(0, g0), P(len, g0), P(len, h), P(0, h), col, I, [[0, v0], [gb, v0], [gb, v1], [0, v1]]);
           for (const y of [g0, h]) { const c = col.map(v => Math.min(1, v * 1.12)), n = (t) => { const q = P(t, y); return [q[0] + tz * 0.5, q[1], q[2] - tx * 0.5]; }; fg.quadUp(P(0, y + 0.1), P(len, y + 0.1), n(len), n(0), [c, c, c, c]); }
           g0 = h; if (lo - g0 < 0.1) g0 = lo - 0.1; }
-        const fl = pl ? 0 : Math.max(1, Math.round((lo - g0) / sh)), u = pl || gf === 4 && g0 > G0 ? 0 : bays; fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, lo), P(0, lo), col, I, [[0, 0], [u, 0], [u, fl], [0, fl]]);
+        const fl = pl ? 0 : Math.max(1, Math.round((lo - g0) / sh)), u = pl || gf === 4 && g0 > G0 ? 0 : bays; const e0 = flat ? h0 : lo, e1 = flat ? h1 : lo;   // (nearly level eaves: the wall's top follows them, no slit under the roof's higher end)
+        fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, e1), P(0, e0), col, I, [[0, 0], [u, 0], [u, fl], [0, fl]]);
         if (flat) return;
         let up = true, uni = true; for (let k = 1; k < prof.length; k++) { const d = prof[k][1] - prof[k - 1][1]; if (d < -0.05) up = false; else if (d > 0.05 && !up) uni = false; if (prof[k][0] - prof[k - 1][0] < 1e-4 && Math.abs(d) > 0.2) uni = false; }
         if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, col, I, bay); }
