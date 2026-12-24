@@ -468,6 +468,21 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
      o: tla(x, z) the ground's height; rob(i, side, d) the verge's height above the road at the sample i, d metres from the centre line;
      ton(i) the main asphalt's tone at its edge; odprta: the track is not a lap; drzava: the lines' rules (CRTE); barva: false leaves
      the mouths without paint (a country whose rules were not found: no stop line and no triangles) */
+  const dolzine = (xy) => { const c = [0]; for (let k = 1; k < xy.length >> 1; k++) c.push(c[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1])); return c; };   // (the lengths along a polyline)
+  // a polyline [x, z, …] cut at the length uE, its corners past the length u0 as arcs of the radius rr (less where the pieces beside a corner are short); null: nothing to round
+  function zaobli(xy, cum, uE, u0, rr) {
+    const n = cum.length, P = []; for (let k = 0; k < n && cum[k] < uE - 0.01; k++) P.push([xy[2 * k], xy[2 * k + 1], cum[k]]);
+    { const b = Math.min(P.length, n - 1), a = b - 1, t = (uE - cum[a]) / (cum[b] - cum[a] || 1); P.push([xy[2 * a] + (xy[2 * b] - xy[2 * a]) * t, xy[2 * a + 1] + (xy[2 * b + 1] - xy[2 * a + 1]) * t, uE]); }
+    const out = [P[0][0], P[0][1]]; let kaj = false;
+    for (let k = 1; k + 1 < P.length; k++) {
+      const p = P[k], a = P[k - 1], b = P[k + 1], la = p[2] - a[2], lb = b[2] - p[2], ax = (p[0] - a[0]) / la, az = (p[1] - a[1]) / la, bx = (b[0] - p[0]) / lb, bz = (b[1] - p[1]) / lb;
+      const th = Math.acos(clamp(ax * bx + az * bz, -1, 1)), t = Math.min(rr * Math.tan(Math.min(th, 2.6) / 2), 0.48 * la, 0.48 * lb, p[2] - u0);
+      if (!(th > 0.1) || !(t > 0.5)) { out.push(p[0], p[1]); continue; }
+      const m = Math.max(2, Math.ceil(th / 0.18)); kaj = true;
+      for (let j = 0; j <= m; j++) { const q = j / m, w0 = (1 - q) * (1 - q), w2 = q * q; out.push(p[0] - ax * t * w0 + bx * t * w2, p[1] - az * t * w0 + bz * t * w2); }
+    }
+    out.push(P[P.length - 1][0], P[P.length - 1][1]); return kaj ? out : null;
+  }
   function stranske(T, ceste, o) {
     o = o || {};
     const N = T.N, ds = T.ds, L = T.len, px = T.px, pz = T.pz, nx = T.nx, nz = T.nz, hy = T.hy, tla = o.tla, rob = o.rob || null, ton = o.ton || (() => 0.8), odprta = !!o.odprta;
@@ -520,9 +535,8 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     for (const [m, s, h] of o.vrata || []) { const si = s > 0 ? 1 : 0; odpri(si, 1, (m - h) / ds, (m + h) / ds); for (let i = Math.ceil((m - h) / ds); i <= Math.floor((m + h) / ds); i++) rez[si][wrap(i)] |= 4; }
     const hs = (px[1] - px[0]) * nz[0] - (pz[1] - pz[0]) * nx[0], E = [-1, -0.5, 0, 0.5, 1], R = [], ustja = [], krogi = [];
     for (let ri = 0; ri < ceste.length; ri++) {
-      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = typeof c[7] === 'number' ? c[7] : 0, np = xy.length >> 1; if (np < 2) continue;
-      const cum = [0]; for (let k = 1; k < np; k++) cum.push(cum[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1]));
-      const U = cum[np - 1];
+      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], znak = typeof c[7] === 'number' ? c[7] : 0; let xy = c[6], np = xy.length >> 1; if (np < 2) continue;
+      let cum = dolzine(xy); const U = cum[np - 1];
       const at = (u) => { let k = 1; while (k < np - 1 && cum[k] < u) k++; const a = k - 1, t = (u - cum[a]) / (cum[k] - cum[a] || 1); return [xy[2 * a] + (xy[2 * k] - xy[2 * a]) * t, xy[2 * a + 1] + (xy[2 * k + 1] - xy[2 * a + 1]) * t]; };   // (the end segments carry on straight)
       const win = Math.max(1, 1.2 * hw), nrm = (u) => { const a = at(u - win), b = at(u + win), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return hs > 0 ? [-dz / l, dx / l] : [dz / l, -dx / l]; };   // (the right-hand normal, as the main road's)
       const ins = (p) => { mr(p[0], p[1]); return Q.d <= Q.w - 0.15; };   // (on the main asphalt: the strip laps 0.15 m over its edge)
@@ -544,13 +558,17 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       if (u0.length < 5) continue;
       // (def.ustje: a track with a fork at a shallow angle gives its roads more than 30 m to the fence line: Chamarel, 3091 m)
       // the opening in the wall: where the two edges cross the fence line; the gap in the edge line: the mouth's two corners
-      const fen = (k) => { const e = E[k], f = (m) => { const p = P(m, e); mr(p[0], p[1]); return Q.d <= Q.bar + 0.3; }; let u = u0[k]; const lim = Math.min(uEnd - 0.5, u0[k] + ((T.def && T.def.ustje) || 30)); while (u < lim && f(u + 0.25)) u += 0.25; if (u >= lim) return NaN; const p = P(bis(f, u, u + 0.25), e); mr(p[0], p[1]); return Q.lat === side ? Q.i + Q.t : NaN; };
+      let uFen = 0;
+      const fen = (k) => { const e = E[k], f = (m) => { const p = P(m, e); mr(p[0], p[1]); return Q.d <= Q.bar + 0.3; }; let u = u0[k]; const lim = Math.min(uEnd - 0.5, u0[k] + ((T.def && T.def.ustje) || 30)); while (u < lim && f(u + 0.25)) u += 0.25; if (u >= lim) return NaN; const p = P(bis(f, u, u + 0.25), e); uFen = Math.max(uFen, u + 0.25); mr(p[0], p[1]); return Q.lat === side ? Q.i + Q.t : NaN; };
       const idx = (p) => { mr(p[0], p[1]); return Q.i + Q.t; }, span = (a, b, m) => { if (b - a > N / 2) b -= N; else if (a - b > N / 2) b += N; return a < b ? [a - m, b + m] : [b - m, a + m]; };
       const wa = fen(0), wb = fen(4); if (!(wa === wa && wb === wb)) continue;
       const zid = span(wa, wb, 0.2), crt = span(idx(P(u0[0], -1)), idx(P(u0[4], 1)), 0.1);
+      // (o.zaobli: the corners of OpenStreetMap's polyline beyond the fence line as arcs; the mouth, the opening and the posts keep their places)
+      let lok = false;
+      if (o.zaobli) { const q = zaobli(xy, cum, uEnd, uFen + win, hw + 4); if (q) { xy = q; np = xy.length >> 1; cum = dolzine(xy); uEnd = cum[np - 1]; lok = true; } }
       // the rows: the mouth's line along the main edge, an apron row 1.2 m on (the stop line), then every ~2.6 m, the last square to the road
       const D = uEnd - u0[2]; if (D < 6) continue;
-      const nn = Math.max(2, Math.round((D - 1.2) / 2.6)), dr = [0, 1.2]; for (let k = 1; k <= nn; k++) dr.push(1.2 + (D - 1.2) * k / nn);
+      const nn = Math.max(2, Math.round((D - 1.2) / (lok ? 1.6 : 2.6))), dr = [0, 1.2]; for (let k = 1; k <= nn; k++) dr.push(1.2 + (D - 1.2) * k / nn);
       const nr = dr.length, V = [], OFF = [], UU = [];
       for (let r = 0; r < nr; r++) { const row = [], off = [], uu = []; for (let k = 0; k < 5; k++) { const u = u0[k] + (uEnd - u0[k]) * dr[r] / D, p = P(u, E[k]); row.push([p[0], 0, p[1]]); off.push(E[k] * hwf(u)); uu.push(u); } V.push(row); OFF.push(off); UU.push(uu); }
       // the heights: on the main road at the mouth (its slope along becomes the strip's tilt across, fading out), then down to the ground;
@@ -572,11 +590,16 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       }
       if (konec === 2) for (let r = 1; r < nr; r++) { const e = D - dr[r], f = 1 - sstep(12, 26, e); if (!(f > 0)) continue;   // (e: metres to the end; the last 7 m go under, each column at its own place: no straight edge)
         for (let k = 0; k < 5; k++) { const p = V[r][k], z = hsh(ri * 5 + k, 11) * 2.5; p[1] = Math.max(lerp(p[1], tla(p[0], p[2]) + 0.1, f) - 0.5 * (1 - sstep(z, z + 4.5, e)), lo(p[0], p[2])); } }
+      // (o.mehko: a road that fades out comes down to the ground over its last mk metres and goes under it, the edges before the middle: no
+      // straight edge across the grass)
+      const mk = o.mehko && !konec ? Math.min(14, 0.55 * D) : 0;
+      if (mk) for (let r = 1; r < nr; r++) { const e = D - dr[r], f = 1 - sstep(0.4 * mk, mk, e); if (!(f > 0)) continue;
+        for (let k = 0; k < 5; k++) { const p = V[r][k], z = mk * (0.34 * E[k] * E[k] + 0.12 * hsh(ri * 5 + k, 11)); p[1] = Math.max(lerp(p[1], tla(p[0], p[2]) + 0.1, f) - 0.4 * (1 - sstep(z, z + 0.3 * mk, e)), lo(p[0], p[2])); } }
       odpri(si, 1, zid[0], zid[1]); odpri(si, 2, crt[0], crt[1]);
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, znak, asf: razred || c[8], barva: Array.isArray(c[7]) ? c[7] : null, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3), ua: !!o.ustjeAsfalt && o.ustjeAsfalt.includes(c[0]) });   // (ua: o.ustjeAsfalt, the metres of the mouths that lead onto a service road drawn in asphalt)
+      R.push({ razred, znak, asf: razred || c[8], barva: Array.isArray(c[7]) ? c[7] : null, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, mk, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3), ua: !!o.ustjeAsfalt && o.ustjeAsfalt.includes(c[0]) });   // (ua: o.ustjeAsfalt, the metres of the mouths that lead onto a service road drawn in asphalt)
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -598,7 +621,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
             if (prev >= 0) g.link(prev, row, 0, 1); prev = row;
           }
         }
-        if (!r.konec) {
+        if (!r.konec && !r.mk) {
           const a = r.V[r.nr - 2][2], b = r.V[r.nr - 1][2], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, dx = (b[0] - a[0]) / l * 2, dz = (b[2] - a[2]) / l * 2;
           const p0 = r.V[r.nr - 1].map(p => [p[0], p[1] - 0.004, p[2]]), p1 = p0.map(p => [p[0] + dx, tla(p[0] + dx, p[2] + dz) - 0.12, p[2] + dz]);
           g.link(g.row(p0, p0.map(p => barva(p[0], p[2])), p0.map(uv)), g.row(p1, p1.map(p => barva(p[0], p[2])), p1.map(uv)), 0, 4);
@@ -614,8 +637,8 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
         const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.barva ? r.barva.slice(0, 3).map(v => v * (0.94 + 0.1 * r.hh)) : r.asf ? [k1, k1, k1 * 1.02] : o.dovoz ? o.dovoz : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         const sr = r.barva && r.barva.length > 3 ? r.barva.slice(3) : null;
         for (let k = 0; k < r.nr; k++) {
-          const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
+          const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.mk ? sstep(r.D - 1.4 * r.mk, r.D - 0.6 * r.mk, d) : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, r.mk ? [gc[0] * 1.7, gc[1] * 1.6, gc[2] * 1.42] : [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }
@@ -724,7 +747,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
         // or give-way line, 1.5 cm over the strip, ending 3 m before a strip that fades out: a centre line on a two-way road 5.5 m wide
         // or more (12 cm on a street, 15 on a bigger road; the country's dash and gap, the first dash at the line), the edge lines (12 cm,
         // 30 cm inside the edge) on a tertiary road or a bigger one; along the strip's rows (dr), across by the row's own half width
-        const s0 = 0.25 + (stop ? C.stop : C.prednost[1]) + 0.6, s1 = r.D - (r.konec ? 1 : 3);
+        const s0 = 0.25 + (stop ? C.stop : C.prednost[1]) + 0.6, s1 = r.D - (r.mk ? 0.8 * r.mk : r.konec ? 1 : 3);
         const YW = [0.9, 0.7, 0.14], col = (c) => (c === 'rumena' ? YW : PW);
         const RO = (rw, o) => { const e = o / (o < 0 ? -r.OFF[rw][0] : r.OFF[rw][4]), cc = clamp((e + 1) * 2, 0, 3.999), k = Math.floor(cc); return mix3(r.V[rw][k], r.V[rw][k + 1], cc - k); };
         const at = (s, o) => { let rw = 0; while (rw < r.nr - 2 && r.dr[rw + 1] < s) rw++; const t = clamp((s - r.dr[rw]) / (r.dr[rw + 1] - r.dr[rw]), 0, 1), a = RO(rw, o), b = RO(rw + 1, o); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + 0.015, lerp(a[2], b[2], t)]; };

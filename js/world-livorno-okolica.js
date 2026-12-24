@@ -748,7 +748,10 @@
           continue;
         }
         const edge = c === 0 ? mul(col, 0.88) : mul(col, 0.93);
-        st.potiM += strip(P, c === 0 && w > 2 ? [[-h, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [h, 0, edge]] : [[-h, 0, edge], [0, 0.01, col], [h, 0, edge]], ok, keep);
+        // (across a cutting's bank steeper than 0.7 the strip would hang on it as a pale upright slab: not drawn there; the trees keep off the whole path all the same)
+        const strmo = P.map(([x, z]) => Math.hypot(nrGround(x + 1, z) - nrGround(x - 1, z), nrGround(x, z + 1) - nrGround(x, z - 1)) / 2 > 0.7), lezi = new Set(P.filter((p, k) => !strmo[k]).map((p) => p[0] + ',' + p[1]));
+        for (const [k, [x, z]] of P.entries()) if (strmo[k] && ok(x, z)) { keep(x, z); st.potiStrmo = (st.potiStrmo || 0) + 1; }
+        st.potiM += strip(P, c === 0 && w > 2 ? [[-h, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [h, 0, edge]] : [[-h, 0, edge], [0, 0.01, col], [h, 0, edge]], (x, z) => ok(x, z) && lezi.has(x + ',' + z), keep);
       }
       const bed = [0.7, 0.66, 0.58], wet = [0.46, 0.47, 0.42], water = [0.36, 0.45, 0.46], reed = [[0.5, 0.56, 0.28], [0.62, 0.6, 0.34], [0.42, 0.5, 0.26]], okS = free(2.4), R = rng(1927);
       const izliv = (x, z, dx, dz) => {   // where a stream ends at the road: a low stone head wall across it with the dark mouth of the pipe (the road runs over it; its look is an estimate)

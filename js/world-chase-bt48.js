@@ -40,7 +40,7 @@
       const y = gT(x, z); if (!(y > T.hy[i] - LIV.drop)) continue;
       const sl = slope(x, z), k = 1 + 0.4 * (off - LIV.from) / (LIV.to - LIV.from);
       if (sl > 1.7) continue;
-      if (sl > 0.9) { soil(soft, gT, x, z, (1.4 + r3 * 1.6) * k, vary(mix3(LIV.sand, LIV.sand2, r4), R, 0.025), R, 0.07); st.pesc++; continue; }   // (the sandstone bare on the steep ground)
+      if (sl > 0.9) { soil(soft, gT, x, z, (0.8 + r3 * 0.8) * k, vary(mix3(LIV.sand2, LIV.earth, 0.3 + r4 * 0.5), R, 0.025), R, 0.07); st.pesc++; continue; }   // (the sandstone bare on the steep ground)
       const dry = P ? sstep(0.4, 0.72, P.n3(x * 0.6 - 70, z * 0.6 + 150)) : 0.5;
       const col = c === 1 ? (r4 < 0.6 ? LIV.needle : LIV.earth) : c === 2 ? (r4 < 0.55 ? LIV.earth : mix3(LIV.straw, LIV.earth, 0.5)) : mix3(LIV.earth, LIV.straw, Math.min(1, dry * 0.8 + r4 * 0.3));
       soil(soft, gT, x, z, (1.3 + r3 * 1.4) * k, vary(col, R, 0.025), R, 0.06); st.pas++;
