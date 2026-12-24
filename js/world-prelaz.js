@@ -1861,7 +1861,7 @@
       const k0 = A.position.length / 3;
       for (const d of SV) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
         put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
-      const F = FLAT && h[1] <= Math.max(h[0], h[2]) ? FLAT : SF;
+      const F = FLAT && h[1] <= 1.4 * Math.max(h[0], h[2]) ? FLAT : SF;
       for (let q = 0; q < F.length; q += 3) if (!top || (F[q] !== 3 && F[q + 1] !== 3 && F[q + 2] !== 3)) idx.push(k0 + F[q], k0 + F[q + 1], k0 + F[q + 2]);
     }
     const g = new THREE.BufferGeometry();
