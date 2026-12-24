@@ -36,13 +36,13 @@ const dirka = async (page) => {
       for (const el of CARS[id][0]) { const a = shot(M, { [el]: 6 }), b = shot(M, { [el]: 15 }); o.seen[el] = Math.min(diff(s0, a), diff(s0, b)); o.two[el] = diff(a, b); }
       for (const el of CARS[id][1]) o.hid[el] = diff(s0, shot(M, { [el]: 6 }));
       const meshes = () => { let n = 0; Render.viewOf(P).grp.traverse(q => { if (q.isMesh && q.visible) n++; }); return n; };
-      o.back = diff(s0, shot(M, {})); const m0 = meshes(); shot(M, { barva: 6, zatemnitev: 6, prtljaznik: 6, dim_gum: 6 }); o.meshes = meshes() - m0; const D = Render.viewOf(P).dl; o.smoke = !!(D && D.smoke && D.smoke(0.5, 1)); shot(M, { luc_pod_avtom: 6 }); o.light = meshes() - m0; out.push(o); }
+      o.back = diff(s0, shot(M, {})); const m0 = meshes(); shot(M, { barva: 6, zatemnitev: 6, prtljaznik: 6, dim_gum: 6 }); o.meshes = meshes() - m0; const D = Render.viewOf(P).dl; o.smoke = !!(D && D.smoke && D.smoke(0.5, 1)); const A = Render.viewOf(P).body.geometry.attributes.aDl; o.dark = A ? [0, -1].map(k => { let n = 0; for (let i = 0; i < A.count; i++) if (A.getX(i) === k) n++; return n; }) : null; shot(M, { luc_pod_avtom: 6 }); o.light = meshes() - m0; out.push(o); }
     R.dispose(); return out; }, DIRKA);
   for (const o of A) { console.log('race', JSON.stringify(o)); const v = (q) => Object.values(q);
     T.check('the race: ' + o.id + ': each part seen from outside is on the car', v(o.seen).every(d => d > 5), JSON.stringify(o.seen));
     T.check('the race: ' + o.id + ': another option, another look', v(o.two).every(d => d > 8), JSON.stringify(o.two));
     T.check('the race: ' + o.id + ': under a shut cover: not drawn; no parts: the car as ever', v(o.hid).every(d => d === 0) && o.back === 0, JSON.stringify([o.hid, o.back]));
-    if (CARS[o.id] === SPO) T.check('the race: ' + o.id + ': the finish, the tint, the lid add no mesh but the overlay\'s one, the light its own one; the smoke has its colour', o.meshes <= 1 && o.light === 1 && o.smoke, JSON.stringify([o.meshes, o.light, o.smoke])); }
+    if (CARS[o.id] === SPO) T.check('the race: ' + o.id + ': the finish, the tint, the lid add no mesh but the overlay\'s one, the light its own one; the smoke has its colour; the tint on the glass alone', o.meshes <= 1 && o.light === 1 && o.smoke && !!o.dark && o.dark[0] > 0 && o.dark[1] > o.dark[0], JSON.stringify([o.meshes, o.light, o.smoke, o.dark])); }
 };
 const todo = ONLY ? [ONLY] : ['dirka', ...Object.keys(CARS)], errs = [];
 const lane = async () => {
