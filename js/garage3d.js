@@ -5128,12 +5128,13 @@ const Garage3D = (function () {
     const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
-      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
+      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.mv = false; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) { user.vy = 0; return; }   // (a pinch: the camera stays where it is)
       if (e.pointerId !== id) return;
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - lastY); lastY = e.clientY;   // (a drag up or down is no tap either)
+      if (moved >= 8) user.mv = true;   // (the car truly turned, no tap: only now may the resolution go down, adrStep)
       user.yaw -= dx * k(); user.vy = -dx * k() * 60 * 0.5; tm = performance.now();
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
@@ -9426,7 +9427,7 @@ const Garage3D = (function () {
     fxScale(); sizePost();
   }
   function adrStep(gap) {
-    if (!(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
+    if (!user.mv || !(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
     if (!ADR.n && !ADR.sum && ADR.k === 1 && ADR.want + ADR.STEP < 1 - 1e-6) adrSet(Math.round((ADR.want + ADR.STEP) * 100) / 100);   // (a turn begun: from a step above the last one's)
     if (++ADR.n <= 0) return;
     ADR.sum += Math.min(gap, 0.1); if (ADR.n < ADR.N) return;

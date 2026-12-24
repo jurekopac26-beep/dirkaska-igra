@@ -216,8 +216,9 @@
     let PEND = null;
     function carPics(step) {
       const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
-      const key = carKeyOf(c); let e = CARS.get(key); if (e) return e;
+      const key = carKeyOf(c);
       if (PEND && PEND.key !== key) { PEND.side.free(); PEND = null; }   // (another car: the one kept let go at once, also while the cars change)
+      let e = CARS.get(key); if (e) return e;
       if (Garage3D.thumbed || Garage3D.swapping || Garage3D.turning) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change; 24. 12.: nor while the finger turns the car)
       // (P848, 16. 12.: by the plan. Left: from before its nose and above (yaw, high), near (dist: the nose bigger), as big as the picture
       // takes. Right: its underbody from straight below, the nose up, what drives it green (under: the car's drive))
