@@ -13,7 +13,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Testne proge
 - **Zamrznitev testnih prog:** odločitev uporabnika 3. 11. 2026. Velja za vse seje vseh računov.
 - **Izbris:** pred izidom 1. 2. 2027, načrtovano ob zamrznitvi funkcij 1. 1. 2027 (O-8-1; prej 23. 12. 2026; odločitev uporabnika 9. 11. 2026 ob 11.36, tabla, komentar 6737933880; zamrznitev prestavljena s 15. 12. na 23. 12. z odločitvijo 9. 11. 2026 ob ~18.30). Sklop 8 orodja za napake (orodje skrito v izdaji) ni več vezan na izbris: o času sklopa 8 odloči uporabnik posebej.
-- **Testne proge** (v meniju na koncu pod »Za izbris · samo za testiranje«; seznam v `tests/golden/testne-proge.json`): Jezero Ring, Riviera, Gorski reli, Monte Carlo, Bakreni gozd, Toskana, Gromski rt, Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain, Uncompahgre, Rio de Janeiro, Vršič, Longford, Mount Hotham, Newcastle, Townsville, Santa Monica Mountains, Detroit, Moki Dugway, Riverside, Mauna Kea, Mount Buller, Toronto, Trois-Rivières, Sani Pass, Bang Saen, Ouninpohja, Great Alpine Road in Zürich; od 9. 11. 2026 še Suzuka in Irohazaka (»Ena proga na državo«, Japonska). Od 24. 11. 2026 še **Longyearbyen, Norveška** (prošnja uporabnika, tabla #382, komentar 7121179904: »zbrisi progo norveska, proga je prevec ravna prav tako ni na ledu ampak na asfaltu«; `--dovoli longyearbyen`, PR #1057); Norveška nima prave proge.
+- **Testne proge** (v meniju na koncu pod »Za izbris · samo za testiranje«; seznam v `tests/golden/testne-proge.json`): Jezero Ring, Riviera, Gorski reli, Monte Carlo, Bakreni gozd, Toskana, Gromski rt, Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain, Uncompahgre, Rio de Janeiro, Vršič, Longford, Mount Hotham, Newcastle, Townsville, Santa Monica Mountains, Detroit, Moki Dugway, Riverside, Mauna Kea, Mount Buller, Toronto, Trois-Rivières, Sani Pass, Bang Saen, Ouninpohja in Great Alpine Road (Zürich je bil na seznamu od 7. 11. do 14. 12. 2026, glej spodaj); od 9. 11. 2026 še Suzuka in Irohazaka (»Ena proga na državo«, Japonska). Od 24. 11. 2026 še **Longyearbyen, Norveška** (prošnja uporabnika, tabla #382, komentar 7121179904: »zbrisi progo norveska, proga je prevec ravna prav tako ni na ledu ampak na asfaltu«; `--dovoli longyearbyen`, PR #1057); Norveška nima prave proge.
 - **Resnične poti med testnimi** (misije na njih ostanejo, dokler jih uporabnik ne uredi):
   - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb.
   - Rio de Janeiro (resnično dirkališče): odločitev 5. 11. 2026 (ena proga na državo).
@@ -21,7 +21,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
   - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01.
   - Longford, Mount Hotham, Newcastle in Townsville: odločitev 6. 11. 2026 (»Vse ostale daj v test«); misije 02, 19, 35 in 48.
   - Great Alpine Road: izbira uporabnika 9. 11. 2026 ob ~2.15 prek Mateja (iz Avstralije ostane Bathurst); misija 47.
-  - Zürich (mestna proga): odločitev uporabnika 7. 11. 2026: »Proga je dobra ampak zgradbe in ceste niso take kot v zurichu. Prestavi progo v test«.
+  - Zürich (mestna proga): odločitev uporabnika 7. 11. 2026: »Proga je dobra ampak zgradbe in ceste niso take kot v zurichu. Prestavi progo v test«. **14. 12. 2026 odmrznjena** z novo traso po uporabnikovi risbi (`docs/proge/zurich.md`, PR #1989); vpis v `tests/golden/testne-proge.json` pride z goldnom (uporabnik 22. 12. 2026: »Vpis prek golden.yml«; vhoda `odmrzni` in `razlog`).
   - Santa Monica Mountains, Detroit, Moki Dugway, Riverside in Mauna Kea: uporabnik 4. 11. 2026: »to progo prestavi v kategorijo test«, »na tej progi ne urejaj ničesar več«.
   - Mount Buller (Avstralija) in Sani Pass (Južna Afrika), resnični gorski cesti, ter Toronto in Trois-Rivières (Kanada) in Bang Saen (Tajska), resnične ulične proge: odločitev 5. 11. 2026, Sani Pass ponovno 7. 11. 2026 (iz Kanade ostane samo Montréal, iz Južne Afrike Chapman's Peak, Tajska nima prave proge); misije 07 (Sani Pass), 17 (Trois-Rivières), 34 (Toronto) in 37 (Bang Saen). Mount Buller je šel v test s PR #379.
   - Ouninpohja: odločitev 8. 11. 2026 ob ~21.20, tabla, komentar 6726783939, dobesedno: »ouninpuhja je premalo zavita skoraj vse lahko spolnim gasom vozis ni zanimivo, naredi novo progo za finsko da bo na sneg«. Igra jo gradi kot druge testne proge; kraji ljudi ob progi in video ovinka v meniju so izbrisani, preizkusi obcestne opreme, ljudi in živali so prestavljeni na prave proge; misija 08.
@@ -40,7 +40,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - Na odločanju (stanje 12. 11. 2026): Medvode (ne šteje med 70), Crystal Palace in London, Marrakesh in Dadès; aktualni seznam v `docs/proge-po-drzavah.md`.
 - **Pravilo:** odločitev uporabnika 3. 11. 2026. Država s progo v igri: dokler uporabnik ne izbere (vprašanja `ena-proga-<država>` na strani Odločitve), nove proge iz nje ne začni; druge proge iste skupine ali koraka naredi.
 - **Država na odločanju:** odločitev uporabnika 8. 11. 2026 ob 22.03, prek Mateja, tabla, komentar 6727185416. **Iz države na odločanju novih prog ne delamo** (8. 11. 2026 ob ~22.00, isti komentar): `pending` že pokriva državo; nova proga, ki je bila ob odločitvi že v delu (London, Dadès), dobi `pending: true`.
-- **Potrditve 13. 11. 2026** (v pogovoru z Matejem; seznam v `docs/nove-proge-1-0.md`, »Potrditve 13. 11. 2026«): ob ~4.10 »Potrjujem 9 načrtovanih novih prog« (Barahona, Chachani, Elmenteita, Viñales odpadejo); ob ~4.30 »Naredi samo 1 okroglo progo in to je mehika in jo potrjujem« (Aguascalientes; Rafaela in Klettwitz odpadeta); ob ~4.30 Švica: ostane Furka, Zürich testna od 7. 11.; ob ~4.35 »Potrjujem finska koli in norveska« (Envalira 1. 12.); ob ~5.00 »Naredi Mujib, Jordanija … Irishtown, Jamajka … ok« (70 od 70, rezervi Chamarel in El Castaño). Proge naredita partyslo in croatiadata.
+- **Potrditve 13. 11. 2026** (v pogovoru z Matejem; seznam v `docs/nove-proge-1-0.md`, »Potrditve 13. 11. 2026«): ob ~4.10 »Potrjujem 9 načrtovanih novih prog« (Barahona, Chachani, Elmenteita, Viñales odpadejo); ob ~4.30 »Naredi samo 1 okroglo progo in to je mehika in jo potrjujem« (Aguascalientes; Rafaela in Klettwitz odpadeta); ob ~4.30 Švica: ostane Furka, Zürich testna od 7. 11. (14. 12. 2026 odmrznjena); ob ~4.35 »Potrjujem finska koli in norveska« (Envalira 1. 12.); ob ~5.00 »Naredi Mujib, Jordanija … Irishtown, Jamajka … ok« (70 od 70, rezervi Chamarel in El Castaño). Proge naredita partyslo in croatiadata.
 - **Ovalne proge:** odločitev uporabnika 13. 11. 2026 ob 0.07 in 0.18 v pogovoru z Matejem; podrobnosti v `docs/proge-po-drzavah.md`, »Nove proge za 1.0«. Oval zamenja progo države, ki jo že ima; prva je Aguascalientes, Mehika (namesto Espinaza del Diablo).
 - **Proge na odločanju** (`pending: true`, prvič pri Avstraliji, odločitev 6. 11. 2026): meni jih pokaže za pravimi in pred testnimi, z oznako PENDING. Varovalo jih ne preverja, zato velja pravilo. Po izbiri izbrana spet postane prava proga (brez `pending`), ostale dobijo `test: true`.
 - **Stanje po državah:**
@@ -568,8 +568,9 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: brez bivolov.
   - Silkeborg in 17 prog: pozimi beli travniki.
   - Senca pod šopi trave: brez.
-- **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
+- **O-23-10 Meje trikotnikov.** HUDOURNIK 26: izjema, zunanja lupina do 1575 trikotnikov, samo za ta avto (uporabnik s klikom 23. 12. ob 4.40). STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
+- **Cesta ponoči: možnost B** (stran Odločitve, `noc-berljivost-23-12`). Na odprtih progah svetijo lastni žarometi do približno 60 m naprej, samo v mraku in ponoči. Noč ostane temna, luč sveti naravnost (v ovinku ne zavija), novih uličnih svetilk ni; krožne proge ostanejo, kot so. Koda: `js/render.js`, `farShow` in `farBeam`; slike: `docs/slike/noc-berljivost/`. Odrezani rob snopa pred avtom je ločen popravek (#2248).
 - **Meni, štiri vprašanja iz #2243** (veja `popravek/meni-odgovori-2312`):
   - Escape zapre posnetek: enako kot Končaj, v »Posnetek do sem« kot Nazaj v dirko, pri uvodu kot Preskoči. V foto načinu Escape najprej zapre foto, nato posnetek; med risanjem oznake in ob odprtem oknu orodja za napake posnetka ne zapre.
   - Rezultati, telefon ležeče: okvir z najboljšim trenutkom je nižji (z 78 na 50 px, manjša slika), v tabeli je vidna ena vrstica več. Pokonci in na namizju enako. Slika: `docs/slike/meni-2312/odgovori-rezultati.webp`.
@@ -585,6 +586,18 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
 - **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.
 
+## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
+
+- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
+- **Vožnja na čas** (odgovor `voznja-na-cas-meni` A): Ouninpohja, Katu-Yaryk, Tapini in Pikes Peak se izbirajo v običajnem meniju kot druge proge, z oznako »Time trial«; dirka na njih je vožnja na čas. Pikes Peak ima z enim dotikom na način tudi »Classic race«.
+- **Giza in Harju** sta do izbrisa (#1756) samo za gumbom NEUPORABNO. V karieri ostaneta, kjer sta: pokala »Dolge proge« (Giza) in »Kronometri« (Harju), dogodek »Dvoboj · Giza« in misija 10 (Harju); pred izbrisom jih je treba zamenjati. Kdor ima eno od njiju shranjeno, dobi ob vsakem zagonu prvo pravo progo, tudi dosedanji igralci.
+- En skupen seznam: `MENU.ohranjene`, `MENU.izbris` in `MENU.stanje(def)` na koncu `js/menu-data.js` (berejo ga igra, meni, orodja in testi). Slike: `docs/slike/meni-ohranjene-proge/`.
+
+## Odločitve 24. 12. 2026 (po odločitvi uporabnika)
+
+- **London, Anglija, gre na `main`** (#1753). Uporabnik: »Ta podalsan london naj gre na main«. To je izrecna odmrznitev Londona (`pending` odpade) in razveljavi »ne« z 21. 12. 2026. Sprejeta znana odstopanja: ostri obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m od ceste. Crystal Palace ostane na odločanju (`pending: true`).
+- **Začetna proga** (`zacetna-proga` = A; #2263): nov igralec začne na progi Chapman's Peak, Južna Afrika. Določena je po imenu (`FIRST` v `js/game.js`), ne več po najkrajši dolžini.
+
 ## Odločitve 23. in 24. 12. 2026, tretji sklop (po odločitvi uporabnika)
 
 - **O-23-20 Cone slabšega oprijema** (23. 12. 2026, `oprijem-klasicna` = A): delujejo samo v »Nova« fiziki; »Klasična« ostane nespremenjena.
@@ -598,4 +611,23 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-28 Llogara, podstavek pri 440 m** (23. 12. 2026, `llogara-podstavek-440` = C; vir: tabla #2098): spodnji del hiše dobi nadstropja po 3 m z okni.
 - **O-23-29 Udrtina in šipe pri čelnem trku** (23. 12. 2026, kartica 606 = možnost 2 in počene šipe; vir: tabla #2098): udrtina na čelu je globlja, ob trku poči šipa; nadomešča omejitev, da steklo ostane celo.
 - **O-23-30 Proge v meniju** (24. 12. 2026 ob približno 0.55). Prošnja uporabnika, dobesedno: »Sedaj vidim da monaco se vedno ni na izbiro v menu. Giza pa je se vedno na voljo. Katere proge se morajo priti v menu in katere so za izbris. Ali lahko to naredia prioritetno?« Izvedba (tabla #2098): v običajni meni gredo ohranjene proge (monaco, london, suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja, zurich); giza in harju gresta iz njega in sta do izbrisa samo še za gumbom NEUPORABNO; izbris prog (#1756) gre na `main` takoj za #2263. Vršič, Jezero in Toskana ostanejo, kot so; Vršič čaka na odgovor uporabnika.
-- **O-23-31 Podaljšani London gre na `main`** (24. 12. 2026 ob približno 1.05, dobesedno: »Ta podalsan london naj gre na main«). London, različica C2 (6,57 km, #1753), je odmrznjen; to razveljavi »ne« z 21. 12. Odstopanja so s tem sprejeta: obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m. Izvedba: London in Zürich prideta v meni z novima različicama (#1753, #1989), ne s starima.
+- **O-23-31 Podaljšani London gre na `main`** (24. 12. 2026 ob približno 1.05, dobesedno: »Ta podalsan london naj gre na main«). London, različica C2 (6,57 km, 2 kroga, #1753), je odmrznjen; to razveljavi »ne« z 21. 12. Odstopanja so s tem sprejeta: obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m. Izvedba: London in Zürich prideta v meni z novima različicama (#1753, #1989), ne s starima.
+- **O-23-32 »Nova« fizika zavija kot »Klasična«** (24. 12. 2026): zavijanje v »Nova« naj bo tako kot v »Klasična«; »Klasična« ostane nespremenjena. Dopolnjuje O-23-4.
+- **O-23-33 Izoard, parkirišča** (24. 12. 2026, izbira B): ostanejo, kot so zdaj.
+- **O-23-34 Canaries, stebri** (24. 12. 2026, izbira A): ostanejo, kot so zdaj.
+- **O-23-35 Koror, stranske ceste** (24. 12. 2026, izbira B): podaljšamo jih.
+- **O-23-36 Buriram, cesta pri 1606 m** (24. 12. 2026, izbira A): sega do ograje, tam so vrata.
+- **O-23-37 Bâlea, rob brežine** (24. 12. 2026, izbira B): rob zabrišemo.
+- **O-23-38 Savusavu, dve ulici** (24. 12. 2026, izbira B): dodamo dve ulici; izjema od pravila o križiščih v 150 m.
+- **O-23-39 Sa Calobra, skale** (24. 12. 2026, izbira B): razbrazdane skale.
+- **O-23-40 Medeu, gozd** (24. 12. 2026, izbira B): mešan gozd do 120 m.
+- **O-23-41 Ujarrás, breg** (24. 12. 2026, `ujarras-breg` = B): položnejši breg.
+- **O-23-42 Ujarrás, grobnice** (24. 12. 2026, `ujarras-grobnice` = A): ostanejo.
+- **O-23-43 Hakone, viadukti** (24. 12. 2026, `hakone-viadukti` = A): narišemo jih.
+- **O-23-44 Hakone, nadhod** (24. 12. 2026, `hakone-nadhod` = A): narišemo ga.
+- **O-23-45 Chapman's Peak, cestninska postaja** (24. 12. 2026, `chapman-cestninska` = A): ostane.
+- **O-23-46 Santo Antão, zid pri 3640 m** (24. 12. 2026, `santoantao-zid-3640` = B): gladek lok.
+- **O-23-47 Quezaltepeque, steza** (24. 12. 2026, `quezaltepeque-steza` = B): stezo narišemo, ni vozna.
+- **O-23-48 Aguascalientes, tlak** (24. 12. 2026, `aguascalientes-tlak` = B): postopno zoženje.
+- **O-23-49 Aguascalientes, črta** (24. 12. 2026, `aguascalientes-crta` = B): gladka krivulja.
+- **O-23-50 Grbine na travi** (24. 12. 2026, `trava-grbine` = B; PR #2027): nizke grbine.

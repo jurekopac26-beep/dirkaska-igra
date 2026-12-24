@@ -26,7 +26,7 @@ try {
     const words = text.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
     const sl = new Set(['je', 'za', 'se', 'pri', 'od', 'ki', 'ni', 'ga', 'tvoj', 'tvoja', 'tvoje', 'proga', 'progo', 'dirka', 'dirko', 'krog', 'kroga', 'krogi', 'krogov', 'mesto', 'nazaj', 'naprej', 'vklop', 'izklop', 'nastavitve',
       'prvenstvo', 'kariera', 'lestvica', 'avto', 'voznik', 'gume', 'dež', 'suho', 'zavora', 'plin', 'kamera', 'začni', 'izberi', 'ponovi', 'glavni', 'meni', 'naj', 'čas', 'rekord', 'točke', 'zmaga', 'cilj']);
-    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))];
+    return [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))];
   }, extra || null);
 
   // 1. the title
@@ -128,7 +128,7 @@ try {
   await startTrack(page, 'jezero');
   const w6 = await page.evaluate(async () => { const g = window.__game, P = g.race.player, raf = () => new Promise(q => requestAnimationFrame(q));
     g.pause(); g.sim(5, true); Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await raf();
-    for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) await raf();   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six)
+    for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) { P.vx = P.vz = 0; await raf(); }   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six; the car held still: with damage »Samo videz« the banner comes only once it stands)
     return { car: P.m.id, title: document.getElementById('h-wreck-t').textContent, btn: document.getElementById('btn-retire').textContent, show: document.getElementById('h-wreck').classList.contains('show') }; });
   const sW = await slovene(['hud']);
   await page.evaluate(() => window.__game.pause()); await page.waitForTimeout(200);
@@ -162,12 +162,12 @@ try {
   // 8. the garage (garaza.html, a page of its own) in English: its top strip (Career / Free / Full game ..., Choose a track, the coins),
   // the car's buttons and labels; no Slovenian word on the page and no Slovenian text through tr() left as it is (the page's Lang.tr watched)
   {
+    await page.close();   // (the game left first, its errors are kept: drawing in the background it took the runner's two cores, garaza.html then did not load in 180 s; docs/nestabilni-testi.md 22)
     const gctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), gp = await gctx.newPage(), gerr = [];
     gp.on('pageerror', (e) => gerr.push(e.message));
     await gp.addInitScript(() => { try { localStorage.setItem('tdgp-settings', JSON.stringify({ lang: 'en', sound: 0 })); } catch (_) {}
       let L; Object.defineProperty(window, 'Lang', { configurable: true, get() { return L; }, set(v) { const o = v.tr; window.__miss = [];
         v.tr = function (s, ...a) { const r = o.call(this, s, ...a); if (v.cur === 'en' && typeof s === 'string' && /[čšžČŠŽ]/.test(s) && r === o.call(this, s) && r.replace(/\{\d\}/g, '') === s.replace(/\{\d\}/g, '') && !/^[A-ZČŠŽ\s.,·\d-]+$/.test(s) && !/^Vršič/.test(s)) window.__miss.push(s); return r; }; L = v; } }); });
-    await page.close();   // (the game is no longer needed: its drawing held the garage's load back past 180 s on the CI)
     await gp.goto(srv.base + '/garaza.html');   // (NAV_MS of lib.mjs's launch: 120 s were too few on 11. 12., two tests at once)
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
@@ -179,7 +179,7 @@ try {
       const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => { const t = a.split(/\s+/).filter(w => !names.has(w)).join(' '); return /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(t); });   // (a car's own name, MIŠKA, is no Slovenian word)
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
-        sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
+        sl: [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
     });
     await gctx.close();
     T.check('the garage in English: Career / Free, Choose a track, "Previous car", no Slovenian word or label on the page, no Slovenian through tr()', g9.lang === 'en' && /Career/.test(g9.modes) && /Free/.test(g9.modes) &&
