@@ -84,12 +84,12 @@ try {
   for (let k = 0; k < n0; k++) { if (await pa.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pa, 'track:1'); }
   await click(pa, 'cam:4'); await pa.waitForTimeout(400);
 
-  // 1. no address: nothing of it
+  // 1. no address: nothing of it (the key is the track's recId: pikes2 since its height profile changed, js/tracks/pikes.js; lestvica.test.js and smoke.test.mjs expect it too)
   const d1 = await pa.evaluate(() => { const g = window.__game; return { on: g.svet.on, key: g.svet.key('pikes'), box: document.getElementById('set-svet').classList.contains('off'), board: !!document.getElementById('sv-box'), w: g.svet.world('pikes', 5) }; });
   const v1 = await view(pa);
   F.key = d1.key || '';
   T.check('1. no server address: nothing of the world leaderboard (no World tab in the Friends view, the Settings box hidden, no world table); the time trial on Pikes Peak has a world key',
-    !d1.on && /^pikes@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
+    !d1.on && /^pikes2@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
 
   // 2. the address set: the tabs, the World before joining
   F.rows = others();

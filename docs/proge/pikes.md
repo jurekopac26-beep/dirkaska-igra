@@ -31,7 +31,7 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 | 1200–1400 | 4 | 4 | 4 | 3 | teren za 31/29 m previsok ali prenizek pri 60 m |
 | 1400–1600 | 4 | 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 1600–1800 | 4 | 3 → 4 | 3 | 3 | teren za 17 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj |
-| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica odstranjena 23. 12. (v OSM je ni), jasa in tabla ostaneta |
+| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica odstranjena 23. 12. (v OSM je ni), jasa in tabla 24. 12. (gozd po OSM) |
 | 2000–2200 | 4 | 4 | 4 | 4 | – |
 | 2200–2400 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 2400–2600 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
@@ -154,7 +154,7 @@ Ni spremenjeno: »črn madež« desno pri 3050 m so sence skal čez cesto; »vrs
 
 Samo asfaltna proga `pikes`, za stikalom proge v `js/render.js` (nastavitev noči): svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal `0x06080b` → `0x0e1420`. Drevesa in tla pod gozdno mejo so ponoči vidna, tundra nad njo se loči od asfalta. Meritev razlike slik ponoči: `pikes` 300 m 12,6 %, 1500 m 14,6 %, 3000 m 2,5 %, 3300 m 37,8 %; `pikesg` 300, 3000, 3300, 4200 m 0 %; Spa 1500 m 0 %; `pikes` podnevi 0 %. Slike prej/potem (kamera za avtom): `docs/slike/pikes-demo-2412/noc-B-izvedeno-300m-prej-potem.webp`, `…-1500m-…`, `…-3000m-…`.
 
-Odprta vprašanja za uporabnika (ni izvedeno): tabla in jasa pri 1959 m ter potok pri 3564 m (slike A in B: »Cela proga proti virom«); **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom).
+Odprto vprašanje za uporabnika (ni izvedeno): potok pri 3564 m (sliki A in B: »Cela proga proti virom«); **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom).
 
 ### Cela proga proti virom (24. 12. 2026)
 
@@ -167,12 +167,12 @@ Od najbolj do najmanj vidne razlike:
 | 1 | Ravne enobarvne ploskve zemlje, trave in grušča na tleh | opazovanje v igri | odstranjene; iste odtenke ima zdaj material tal |
 | 2 | Nad gozdno mejo gola prst namesto lomljene skale (od 3256 m do vrha) | OSM, pot 418797484, `natural=scree` | tla iz lomljenih kamnov v dveh velikostih po poligonu iz OSM, ob cesti pas prsti |
 | 3 | Sneg na soncu ožgan v čisto belo (4300–6100 m) | opazovanje v igri; obseg snega konec junija je **ocena** | sneg na soncu ima spet obliko in sence; dež in noč ohranita prejšnjo belino |
-| 4 | Zameti ob cesti kot betonski nosilci, gladke zaplate za skalami | **ocena**, vira za obliko ni | nižji in svetlejši zameti, nazobčan rob zaplat |
+| 4 | Zameti ob cesti kot betonski nosilci, gladke zaplate za skalami | **ocena**, vira za obliko ni | nižji in svetlejši zameti, nazobčan rob zaplat; v 2. krogu tanki ostanki snega, ki se na koncih stopijo v tla |
 | 5 | Glen Cove brez desnega parkirišča | OSM, asfaltno parkirišče 2799–2849 m, 9 m od ceste | zgrajeno 2828–2872 m, dva uvoza, črte, parkirani avti |
-| 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | **ni spremenjeno**: na mesto so vezani postaja železnice, ploščad, stolp in parkirišče |
+| 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | **ni spremenjeno**: na mesto so vezani postaja železnice, ploščad, stolp in parkirišče; v 2. krogu kamnite stene in okna z okvirji |
 | 7 | Rjav oglat stožec pri 3500 m desno | v virih ga ni | odstranjen |
 | 8 | Potok s prepustom in tablo pri 3564 m | v OSM ga ni (Glen Cove Creek teče levo med 1692 in 2381 m) | vprašanje, sliki A in B |
-| 9 | Obledela tabla in jasa žičnice pri 1959 m | v OSM ju ni | vprašanje, sliki A in B |
+| 9 | Obledela tabla in jasa žičnice pri 1959 m | v OSM ju ni | odstranjeni v 2. krogu, tam je gozd (B) |
 | 10 | Miljniki 8, 9, 12 in 13 na napačnih mestih | OSM, `highway=milestone` | 581, 1094, 2531 in 2892 m; 10 in 11 enakomerno vmes, 14–19 kot prej |
 | 11 | Veliko zastav, šotorov in avtodomov med 3000 in 3400 m | dan dirke, ni v OSM | ni spremenjeno |
 
@@ -195,7 +195,7 @@ Kamera za avtom, levo prej (b2b4d7b06), desno potem:
 | 3500 m | ![dež](../slike/pikes-demo-2412/realizem-3500m-dez-prej-potem.webp) | ![noč](../slike/pikes-demo-2412/realizem-3500m-noc-prej-potem.webp) |
 | 5900 m | ![dež](../slike/pikes-demo-2412/realizem-5900m-dez-prej-potem.webp) | ![noč](../slike/pikes-demo-2412/realizem-5900m-noc-prej-potem.webp) |
 
-**Vprašanji za uporabnika** (ni izvedeno, v igri je A):
+**Vprašanji** (potok: čaka uporabnika, v igri je A; jasa: v 2. krogu izvedena B):
 
 1. Potok pri 3564 m, ki ga v OSM ni. A: potok, prepust in tabla ostanejo. B: suho melišče. Predlog: B, ker resnični kraj potoka tam nima.
 2. Tabla in jasa žičnice pri 1959 m, ki ju v OSM ni. A: ostaneta. B: gozd. Razlika je majhna, tabla se s kamero za avtom na teh mestih ne vidi. Predlog: B.
