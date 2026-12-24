@@ -13,4 +13,4 @@ Posnetki so narejeni z orodjem zunaj igre (odpiranje vrat v garaži še ni na `m
 | levk | podboj vrat in hrbet pregrade za sedeži (prtljažnik) |
 | jelen | stena za sedeži od prtljažnega dna do pod vrh naslonjal |
 
-Vse stene so v zunanji lupini (`part: 'body'`), ker so notranji bloki polni; meje trikotnikov niso spremenjene. Zunanjost, fizika, deli in stekla so nespremenjeni.
+Stene so v zunanji lupini (`part: 'body'`), ker so notranji bloki polni (izjema vidra: v notranjem bloku, ker je zunanja lupina z deli na meji); meje trikotnikov niso spremenjene. Zunanjost, fizika, deli in stekla so nespremenjeni.

@@ -145,7 +145,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const id of ['zmigavci', 'vlecne_kljuke', 'lovilci_blata', 'antena']) K.deli(id, () => {});   // (stock: none)
         // the camera pods for mirrors
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.72, 0.98, sd * 0.97, { col: B, w: 0.1, h: 0.06 }); });
-        for (const sd of [-1, 1]) K.rect(0.992, 0.615, sd * 0.883, 0.165, 0.51, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
+        for (const sd of [-1, 1]) K.rect(0.992, 0.615, sd * 0.883, 0.165, 0.51, [0.1, 0.1, 0.11], { dir: '-x', inner: true, part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [1.05, 0.96, -0.6], [1.05, 0.96, 0.6]);
         K.hinge('trunk', [-2.05, 1.02, -0.6], [-2.05, 1.02, 0.6]);
         K.hinge('doorL', [1.0, 0.42, -0.95], [1.0, 0.88, -0.95]); K.hinge('doorR', [1.0, 0.42, 0.95], [1.0, 0.88, 0.95]);
