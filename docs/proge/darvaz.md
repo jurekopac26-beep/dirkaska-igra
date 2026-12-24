@@ -5,10 +5,17 @@
 Slabe štiri kilometre glavne ceste M41 (РБ04) po desnem bregu reke Panj v soteski gorovja Darvaz, ~35 km gorvodno od Kalaikhumba (začetek 38,37293 s. š., 71,17488 v. d.). Cesta je polica, vsekana v vznožje skalnih sten. Panj teče desno spodaj, na drugem bregu so samo stene. Vozi se gorvodno: čez most na stranskem potoku doline Pšiharv, ob stenah in meliščih do ovinka, kjer soteska zavije proti vzhodu. Ena kartica, štirje načini (`def.modes`):
 
 - **Dirka**: s tekmeci na zaprti cesti (13 avtov, en krog).
-- **Kronometer**: medalje na suhem 1:46 / 1:51 / 2:00, v dežju 2:11 / 2:18 / 2:28, pozimi in na snegu 2:43 / 2:51 / 3:04 (zlato = samodejni voznik × 1,01; izmerjeno 24. 12. 2026 na makadamu, pozimi je makadam zasnežen, zato sta zimska časa enaka).
+- **Kronometer**: medalje na suhem 1:46 / 1:51 / 2:00, v dežju 2:12 / 2:18 / 2:28, pozimi in na snegu 2:44 / 2:52 / 3:05 (zlato = samodejni voznik × 1,01; izmerjeno 24. 12. 2026 na makadamu z reliefom, pozimi je makadam zasnežen, zato sta zimska časa enaka).
 - **Promet**: dvoboj z enim tekmecem na odprti cesti. V obe smeri vozijo tovornjaki, avtomobili in kombiji ter kolesarji (`def.traffic`, 38 vozil). Na ozki polici pazi na tovornjake.
 - **Policija**: beg pred generičnimi patruljnimi avtomobili (`def.police`), cilj »Po soteski«.
 - Oblika: 3,94 km, 828° zavijanja, skoraj ravna na ~1505 m (višine 1504–1507 m, največ 3 % naklona), 4 kontrolne točke. Mesta na zaslonu po vrsti: Most čez Pšiharv, Stena nad Panjem, Soteska Darvaz (vsako s komentarjem).
+- **Relief čez cesto** (24. 12. 2026; želja uporabnika: vse makadamske ceste nagubane kot Killar; `js/makadam-relief.js`, `def.cross` v `js/tracks/darvaz.js`, moč `K: 1.0`, seme 4901; slika `docs/slike/makadam-relief-2412-darvaz.webp`: prej/potem, suho, dež, noč): cesta ima pod kolesi isto vrsto površine kot Killar, **vožnja se zato spremeni prek podatkov proge** (koda fizike je nedotaknjena).
+  - Na cesti je 87 kolotekov, kotanj, grebenov in prečnih žlebov: od −0,36 do +0,21 m, največji nagib površine v srednjih 60 % širine 14,0 % (meja kot na Killarju: 0,36 m in 15 %), več kot 5 cm odmika na 68 % dolžine; prečni nagib se suka okoli sredine ceste, v ovinkih je blag in v ovinek (do 2,3 %), ±10 m ob ovinkih, ostrejših od 60 m, pa raven. Rob ceste ostane na svoji višini.
+  - Relief se umakne (ravno do 3 mm): štart, cilj, kontrolne točke in most čez Pšiharv.
+  - Risanje: ista površina kot pod kolesi (trikotniki ceste se razdelijo, normale se nagnejo s površino, zato je relief osenčen); na telefonu 112 klicev risanja in 328 tisoč oglišč (meji 131 in 403 tisoč). Odmik narisane ceste od fizike na tej veji ni izmerjen (testu manjka `js/data/drzave.js`); isti modul ima na drugih progah največ 5,3 cm.
+  - Vožnja (`node tools/makadam-relief.mjs darvaz`, 80 avtov, suho in dež): vseh 160 voženj pride na cilj brez reševanja, nobena ne zapusti ceste (prej enako), povprečni čas 130,8 s (prej 130,5 s). Dirka 13 avtov in dvoboj v prometu: `tests/darvaz.test.js` (vsi na cilj).
+  - Medalje po meritvi reli avta (105,1 s suho, 130,2 s dež, 162,0 s pozimi; prej 105,0, 130,1 in 161,6 s): dež 2:12 / 2:18 / 2:28 (prej 2:11 / 2:18 / 2:28), zima 2:44 / 2:52 / 3:05 (prej 2:43 / 2:51 / 3:04), suho ostane. Proga še ni na `main`, zato ključ rekordov ostane.
+  - **Predpostavka brez vira:** moč reliefa (kot Killar, nekoliko blažja); številk o globini kolotekov viri ne dajejo.
 
 ## Okolica
 

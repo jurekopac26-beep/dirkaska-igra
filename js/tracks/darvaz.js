@@ -27,8 +27,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Darvaz, Tajikistan', desc: 'The M41 along the Panj in a gorge of the Darvaz range in Tajikistan: just under four kilometres on a ledge cut into the foot of the rock walls, the river forty metres below, guarded by a rail. A bridge over a side stream, screes, bare rock and sparse dry grass, only walls on the far bank. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Up the gorge' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', roadSurface: 'makadam', gradeForce: true, elevSmooth: 6,
     elev: DARVAZ_H.map((h, i) => [i / (DARVAZ_H.length - 1), h / 10]),
+    // the relief across the gravel, as Killar's (js/makadam-relief.js; the user's wish of 24. 12. 2026): ruts, hollows, ridges and a gentle tilt into
+    // the bends, under the wheels and drawn; level at the start, the finish, the checkpoints and on the bridge
+    cross: (t) => typeof MakadamRelief !== 'undefined' ? MakadamRelief.cross({ K: 1.0, seed: 4901 })(t) : null,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (the road is gravel, roadSurface 'makadam', as OpenStreetMap has it; in winter the gravel lies under snow, so the winter's two sets are one, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[106,111,120],wet:{cs:[131,138,148]},winter:{cs:[163,171,184],wet:{cs:[163,171,184]}}},
+    medals: {cs:[106,111,120],wet:{cs:[132,138,148]},winter:{cs:[164,172,185],wet:{cs:[164,172,185]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // trunk road along the river: many lorries, minibuses and cars, a few buses and motorbikes, hardly a cyclist (a touring one now and then)
     traffic: { mix: [0.34, 0.24, 0.06, 0.06, 0.30], bike: 5000 },
