@@ -16,8 +16,8 @@ const LO = 0.17, HI = 0.30, OPTS = [9, 10, 11, 12, 16];
 
 const low = [], none = [], mean = [];
 for (const M of CARS) for (const k of OPTS) {
-  // (an old body has no kit: Render.oldDeli lays the fitted parts over it, the bonnet alone here, so all of that geometry is the part)
-  const O = M.kit ? null : R.oldDeli(M, { hauba: k }, 0xc0392b, true, true), T = M.kit ? R.kitTry(M.id, null, { hauba: k }, false) : null;
+  // (an old body has no kit: Render.oldDeli, without mounts.lupina Render.oldMountDeli, lays the fitted parts over it, the bonnet alone here, so all of that geometry is the part)
+  const O = M.kit ? null : M.def.mounts.lupina ? R.oldDeli(M, { hauba: k }, 0xc0392b, true, true) : R.oldMountDeli(M, { hauba: k }, 0xc0392b), T = M.kit ? R.kitTry(M.id, null, { hauba: k }, false) : null;
   if (M.kit ? !T || T.status !== 'ok' : !O || !O.geo) { none.push(M.id + ' ' + k + ' ' + (T ? T.status : 'none')); continue; }
   const g = M.kit ? T.geo : O.geo, P = g.attributes.position.array, K = g.attributes.color.array; let all = 0, grey = 0, sum = 0;
   for (const [a, b] of M.kit ? (g.userData.deli || {}).hauba || [] : [[0, P.length / 3]]) for (let v = a; v < b; v += 3) { const o = v * 3;

@@ -5386,6 +5386,7 @@ const Garage3D = (function () {
     // (the exact state at the finish (skoda.dirka) is laid by GarazaOsnova below: the wreck only without it (a thumbnail, an older save), never both)
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
+    oldMountFit(v, spec, izWreck);   // (BURJA R7, VIHAR V8, STRELA EV: the shop's parts on the old loft bodies)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
     oldDeliFit(v, spec, izWreck);   // (FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: the shop's other parts on the old body, K110)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
@@ -7240,6 +7241,32 @@ const Garage3D = (function () {
       K2.fan([[xb, ys(xb), -T.wt(xb)], [xb, ys(xb), T.wt(xb)], [xb + 0.08, ys(xb), T.wt(xb)], [xb + 0.08, ys(xb), -T.wt(xb)]], dk, up);
       L.tub = add(K2.geo()); L.tub.visible = false; }
     v.loft = L; return L;
+  }
+  // ---- THE SHOP'S PARTS ON THE OLD LOFT BODIES (BURJA R7, VIHAR V8, STRELA EV; docs/deli/rally.md, muscle.md, ev.md): the places are
+  // the model's (def.mounts, js/core.js OLD_MOUNTS), the options the kits' own, built by Render.oldMountDeli on the body's sections and laid
+  // over the body as one more mesh (the body's material, a tap goes through). OLD_HIDE: the stock detail an option stands in for, by
+  // element, boxes [x0, x1, y0, y1, |z|0, |z|1] in the body's metres: its triangles fold away on this car's own copy of the geometry
+  const OLD_HIDE = {
+    rally: { krilo: [[-2.0, -1.3, 1.3, 1.75, 0, 1.05]], ogledala: [[0.5, 0.9, 0.78, 1.0, 0.9, 1.15]], stresna_zajemalka: [[-0.95, -0.3, 1.385, 1.6, 0, 0.3]], antena: [[-0.05, 0.15, 1.385, 2.2, 0.2, 0.4]],
+      lovilci_blata: [[0.6, 0.645, 0.16, 0.44, 0.7, 0.93], [-1.56, -1.52, 0.16, 0.44, 0.7, 0.93]], auspuh: [[-2.05, -1.94, 0.355, 0.445, 0.29, 0.43]] },   // (the stock flaps behind all four wheels, the two stock tail pipes)
+    muscle: { auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the four stock tail pipes)
+    ev: { zarometi: [[2.295, 2.335, 0.425, 0.493, 0.465, 0.775]] },   // (the stock dark lamp clusters under the light bar)
+  };
+  const OLD_TAIL = { rally: ['zadnje_luci'], muscle: ['zadnje_luci'], ev: ['zadnje_luci'] };   // (the stock tail lamps are a mesh of their own, v.tail: while an option stands in for them it shows the option's lit parts, Render.oldMountDeli's tail)
+  function oldMountFit(v, spec, wreck) {
+    const M = spec.M, b = v.body, G0 = b && b.geometry;
+    if (wreck || !M || M.kit || !M.def || !M.def.mounts || M.def.mounts.lupina || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldMountDeli) return null;   // (lupina: oldDeliFit's bodies)
+    // (the underglow: no shape of the body's, a mesh of its own under the car as a kit car's (DELI.dress), its light v.dl.step's)
+    if (spec.deli.luc_pod_avtom && M.def.mounts.luc_pod_avtom && !v.dl && typeof DELI !== 'undefined' && DELI.glow) { const gw = DELI.glow({ n: spec.deli.luc_pod_avtom, M, grp: v.grp, wf: v.wf, wr: v.wr, wm: v.wm }); if (gw) v.dl = { low: 0, step: gw.step, smoke: null }; }
+    const r = Render.oldMountDeli(M, spec.deli, spec.color, loftDef(M) ? ['hauba'] : null); if (!r) return null;
+    const H = OLD_HIDE[M.id] || {}, boxes = []; for (const id in r.ids) if (H[id]) boxes.push(...H[id]);
+    if (boxes.length) { const G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G; const pa = G.attributes.position.array;
+      for (let i = 0; i < pa.length / 3; i += 3) { const inB = (B) => { for (let j = i; j < i + 3; j++) { const x = pa[j * 3], y = pa[j * 3 + 1], z = Math.abs(pa[j * 3 + 2]); if (x < B[0] || x > B[1] || y < B[2] || y > B[3] || z < B[4] || z > B[5]) return false; } return true; };
+        if (boxes.some(inB)) for (let j = i + 1; j < i + 3; j++) { pa[j * 3] = pa[i * 3]; pa[j * 3 + 1] = pa[i * 3 + 1]; pa[j * 3 + 2] = pa[i * 3 + 2]; } }
+      G.attributes.position.needsUpdate = true; }
+    if (v.tail && (OLD_TAIL[M.id] || []).some(id => r.ids[id])) { if (r.tail) v.tail.geometry = r.tail; else v.tail.visible = false; } else if (r.tail) r.tail.dispose();
+    const o = new THREE.Mesh(r.geo, b.material); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.loft = true; b.parent.add(o);
+    v.oldDeli = { mesh: o, ids: r.ids }; return o;
   }
   // (the loft's bonnet on its hinge: across at the windscreen's foot, the nose up; as bonnet()'s for the bay, the prop and the camera)
   function loftBonnet(cv) {
