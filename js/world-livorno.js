@@ -166,10 +166,29 @@
       const Lc = RL.hash.get(Math.floor(x / 32) + ',' + Math.floor(z / 32)); if (!Lc) return h;
       let lim = h; for (const q of Lc) { const v = q.y - 0.5 + Math.max(0, Math.hypot(q.x - x, q.z - z) - 9); if (v < lim) lim = v; }
       if (lim >= h) return h; const n = nrNear(x, z); return n.i >= 0 && n.dd < 2.5 ? h : lim; };
+    // the inside of a bend and the arms of a hairpin: how far from the axis a sample's strip may reach before it crosses another sample's (FL: the
+    // middle line between the two arms, or the bend's centre), and the height there over the sample (YM: half way to the other arm). In the hairpins
+    // the barrier's offset (13 m) is more than the radius (9-12 m), so the rail and the strip folded back over themselves, and the terrain's 8 m
+    // grid ran from the upper arm over the lower one's asphalt (FC: the samples it is cut down to, P.pad). The look alone: T.bl / T.br stay
+    const FL = [new Float32Array(N).fill(99), new Float32Array(N).fill(99)], YM = [new Float32Array(N), new Float32Array(N)], FC = new Map();
+    { const cell = (v) => Math.floor(v / 32), H = new Map(), put = (M, a, b, v) => { const k = a + ',' + b, l = M.get(k); if (l) l.push(v); else M.set(k, [v]); };
+      for (let i = 0; i < N; i++) put(H, cell(T.px[i]), cell(T.pz[i]), i);
+      for (let i = 0; i < N; i++) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const j of H.get((cell(T.px[i]) + a) + ',' + (cell(T.pz[i]) + b)) || []) {
+        const k = Math.abs(i - j); if (Math.min(k, N - k) < 3) continue; const dx = T.px[j] - T.px[i], dz = T.pz[j] - T.pz[i], d2 = dx * dx + dz * dz; if (d2 > 1000) continue;
+        const v = dx * T.nx[i] + dz * T.nz[i], si = v > 0 ? 1 : 0, R = d2 / (2 * Math.abs(v) + 1e-6); if (R < FL[si][i]) { FL[si][i] = R; YM[si][i] = (T.hy[j] - T.hy[i]) / 2; } }
+      for (const si of [0, 1]) { const f = FL[si], y0 = YM[si].slice(), bar = si ? T.br : T.bl;
+        for (let i = 0; i < N; i++) { if (bridgeAt[i] || f[i] >= bar[i] + 3.2) continue;
+          let sw = 0, sy = 0; for (let k = -4; k <= 4; k++) { const j = (i + k + N) % N; if (f[j] < bar[j] + 3.2) { sw += 5 - Math.abs(k); sy += (5 - Math.abs(k)) * y0[j]; } }
+          YM[si][i] = sy / sw - 0.3; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) put(FC, cell(T.px[i]) + a, cell(T.pz[i]) + b, si ? i : -i - 1); } } }
+    const foldCut = (x, z, h) => { const Lc = FC.get(Math.floor(x / 32) + ',' + Math.floor(z / 32)); if (!Lc) return h;
+      for (const q of Lc) { const i = q < 0 ? -q - 1 : q, dx = x - T.px[i], dz = z - T.pz[i]; if ((dx * T.nx[i] + dz * T.nz[i]) * (q < 0 ? -1 : 1) < -1) continue;
+        const d = Math.hypot(dx, dz) - T.wAt(i); if (d < 11.5) h = Math.min(h, T.hy[i] - 0.35 + 0.1 * Math.max(0, d)); }
+      return h; };
     P.pad = (x, z, h) => {
       const sd = seaD(x, z);
       if (sd > 0) h = Math.min(h, SEA - 0.6 - Math.min(sd, 70) * 0.07);   // the sea's floor, deeper away from the shore
       for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { if (underBridge(nrNear(x, z))) h = Math.min(h, Math.max(nrDem(x, z) - 0.5, SEA - 2)); break; }
+      h = foldCut(x, z, h);
       return RL.cut.length ? railCut(x, z, h) : h; };
     // on a bridge the ground is its deck (between the parapets and 1.2 m past them): the boards, the cameras and whatever falls stand on it
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
@@ -206,10 +225,16 @@
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
     /* ---- the verges between the asphalt, the walls and the terrain (lifted onto the ground where it rises) ---- */
+    const fold = (i, side) => { const si = side > 0 ? 1 : 0; return !bridgeAt[i] && FL[si][i] < (si ? T.br[i] : T.bl[i]) + 0.3; };   // (no rail here: its line lies past the middle)
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       if (bridgeAt[i]) return [[w, 0.0], [w + 0.8, -0.02], [Math.max(w + 1.2, bar - 0.3), -0.03], [bar + 0.6, -0.03], [bar + 0.95, -0.04]];   // (on a bridge the strip is its deck's concrete, whole between the parapets: no sand, nothing past the deck's edge)
-      return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
+      const si = side > 0 ? 1 : 0, m = Math.max(FL[si][i], w + 1);
+      if (m < bar + 3.2) {   // (cut at the middle line, where the two arms' strips meet at one height)
+        const c = (o) => Math.min(o, m), u = lerp(-0.4, YM[si][i], sstep(bar + 3.2, bar + 1.6, m)), o2 = c(Math.max(w + 1.2, bar - 0.3)), o3 = c(bar + 0.8), e = clamp(m - 3, w + 0.8, bar - 0.3), t = (o) => sstep(e, m, o), h = (o, b) => lerp(b, u, t(o));
+        return [[w, 0.0], [w + 0.8, -0.04], lift(o2, h(o2, -0.08)), lift(o3, h(o3, -0.16)), lift(m, u)];
+      }
+      return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -9)];   // (the outer edge on the ground itself: on a steep bank it hung over it as a ledge)
     };
 
     /* ---- the side roads for the look (World.cesta's stranske, LD.side from OpenStreetMap): measured here, before the road and the
@@ -219,7 +244,7 @@
     const wF = (f) => { const a = Math.floor(f), i = ((a % N) + N) % N; return lerp(T.wAt(i), T.wAt((i + 1) % N), f - a); };
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const edgeL = (f, si) => { const w = wF(f); return si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)]; };   // (an edge line's two points)
-    const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
+    const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); const e = pr[pr.length - 1]; return FL[side > 0 ? 1 : 0][i] <= e[0] + 0.01 && d < e[0] + 3 ? e[1] : -9; };
     const SC = World.cesta && World.cesta.stranske && LD.side ? World.cesta.stranske(T, LD.side, { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, drzava: 'Italija' }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     if (SC) { for (const u of SC.ustja) out.cestaRob.push(u); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SC.n; }
@@ -344,7 +369,13 @@
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (the rail and the walls, open at the side roads' mouths)
         const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1;
         for (let q = 0; q < nR; q++) {
-          const f = run[q], k = kindF(f);
+          const f = run[q], k = kindF(f), fi = ((Math.floor(f) % N) + N) % N;
+          if (!k && (fold(fi, side) || (f > Math.floor(f) && fold((fi + 1) % N, side)))) { prev = null; continue; }
+          if (!k && !prev && fold((fi + N - 1) % N, side)) {   // (past a fold: from the last whole piece before it straight here, one clean corner)
+            let g = fi - 1, n = 0; while (n < 60 && fold((g + N) % N, side)) { g--; n++; }
+            const a = PtF((g + N) % N, side * barF(g + N, side), 0), b = PtF(f, side * barF(f, side), 0);
+            if (n < 60 && !kindF(g) && Math.hypot(a[0] - b[0], a[2] - b[2]) < 9) { prev = secRow(gr, (g + N) % N, side, 0); pk = 0; }
+          }
           if (prev && k !== pk) {
             secLink(gr, prev, secRow(gr, f, side, pk)); prev = null;
             if (!pk || !k) wallCap(gr, f, side, pk || k);   // (the wall's end face, where the rail meets it)
@@ -695,13 +726,21 @@
         const np = Math.max(1, Math.ceil(len / 5)), hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
         const ox = -(bz - az) / len * hw, oz = (bx - ax) / len * hw; let py = nrGround(ax, az), was = false;
         for (let p = 0; p < np; p++) {   // (each piece from the ground at its own two ends: no wall hanging over a slope or sunk in it)
-          const x0 = ax + (bx - ax) * p / np, z0 = az + (bz - az) * p / np, x1 = ax + (bx - ax) * (p + 1) / np, z1 = az + (bz - az) * (p + 1) / np, ya = py, yb = nrGround(x1, z1); py = yb;
-          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, nn = nrNear(mx, mz);
+          let x0 = ax + (bx - ax) * p / np, z0 = az + (bz - az) * p / np, x1 = ax + (bx - ax) * (p + 1) / np, z1 = az + (bz - az) * (p + 1) / np, ya = py, yb = nrGround(x1, z1); py = yb;
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, near = (x, z) => Object.assign({}, nrNear(x, z)), nn = near(mx, mz);   // (nrNear gives one object, used again by every call)
           if (nn.i >= 0 && nn.dd < 0.8) {   // (inside the road, which is wider here than the real one: a piece along the road is kept for behind the fence, below)
             if (Math.abs(nn.lat) > 1.5 && Math.abs((x1 - x0) * T.tx[nn.i] + (z1 - z0) * T.tz[nn.i]) > 0.8 * Math.hypot(x1 - x0, z1 - z0)) WPUSH.push([k, wi, x0, z0, x1, z1]);
             was = false; continue;
           }
-          if (nn.i >= 0 && nn.dd < 3.2) for (let e = -1; e <= 1; e++) WOCC.set((nn.lat < 0 ? -1 : 1) * (T.idx(nn.i + e) + 1), wi);
+          {   // (a piece that runs at the road ends behind the fence, at the wall along it, not over the rail: 16.625 km, left)
+            const n0 = near(x0, z0), n1 = near(x1, z1), l = Math.hypot(x1 - x0, z1 - z0), m0 = Math.abs((x1 - x0) * T.tx[n0.i < 0 ? 0 : n0.i] + (z1 - z0) * T.tz[n0.i < 0 ? 0 : n0.i]) < 0.8 * l ? 1.6 : 0.5;
+            for (const e of [0, 1]) { const n = e ? n1 : n0; if (n.i < 0 || n.dd >= m0) continue;
+              let a = 0, b = 1; const at = (t) => e ? nrNear(lerp(x0, x1, t), lerp(z0, z1, t)) : nrNear(lerp(x1, x0, t), lerp(z1, z0, t)); if (at(0).dd < m0) a = b = 0.5;
+              for (let q = 0; q < 8 && b > a; q++) { const t = (a + b) / 2; if (at(t).dd < m0) b = t; else a = t; }
+              if (e) { x1 = lerp(x0, x1, a); z1 = lerp(z0, z1, a); yb = nrGround(x1, z1); } else { x0 = lerp(x1, x0, a); z0 = lerp(z1, z0, a); ya = nrGround(x0, z0); } }
+            if (Math.hypot(x1 - x0, z1 - z0) < 0.3) { was = false; continue; }
+          }
+          if (nn.i >= 0 && nn.dd < 3.2) for (let e = -1; e <= 1; e++) WOCC.set((nn.lat < 0 ? -1 : 1) * ((nn.i + e + N) % N + 1), wi);
           const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
           g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
           for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
