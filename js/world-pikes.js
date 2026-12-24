@@ -2819,6 +2819,7 @@
       for (let k = 0; k < nc; k++) { const a = R() * TAU, d = 0.4 + R() * 1.1; piece(x + Math.cos(a) * d, z + Math.sin(a) * d, false); }
     }
     // stored by 16 m cells (each cell's pieces together), drawn nearest cells first up to CAP
+    if (PK_REDKO && K.ustja) for (let k = L.length - 14; k >= 0; k -= 14) if (K.ustja.some(e => (L[k] - e[0]) ** 2 + (L[k + 2] - e[1]) ** 2 < e[2] * e[2])) L.splice(k, 14);   // (none on the asphalt of a side road's mouth; taken out here: the draws above stay the same)
     const NI = L.length / 14, CS = 16, cells = new Map(), key = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
     for (let k = 0; k < NI; k++) { const c = key(Math.floor(L[k * 14] / CS), Math.floor(L[k * 14 + 2] / CS)); let a = cells.get(c); if (!a) cells.set(c, a = []); a.push(k); }
     const sP = new Float32Array(NI * 4), sS = new Float32Array(NI * 4), sC = new Float32Array(NI * 3), sA = new Float32Array(NI * 3), span = new Map(); let o = 0;
@@ -2994,23 +2995,28 @@
 
     /* ---- laying a side road: its surface (asphalt, gravel or a dirt trail; the mouth flared out to the Highway's edge, the far end fading into the ground
        or widening into a car park), draped on the verge and the ground, merged into the terrain tiles (no shadow, no draw call of its own) ---- */
-    const asphC = [0.26, 0.285, 0.34], gravC = [0.44, 0.39, 0.33], dirtC = [0.4, 0.32, 0.23], W1 = [1, 1, 1];
+    const asphC = [0.26, 0.285, 0.34], asphS = [0.196, 0.2, 0.208], gravC = [0.44, 0.39, 0.33], dirtC = [0.4, 0.32, 0.23], W1 = [1, 1, 1];
     // (the season code snows over grey (saturation < 0.12), soil- and plant-coloured ground: the asphalt a cool slate grey (hue 0.61, saturation 0.13) stays plowed in winter;
     // the gravel roads' two wheel tracks of packed pink grit (hue < 0.04, saturation 0.14) stay dark ruts in the winter's snow)
-    const trkC = [0.4, 0.32, 0.3];
+    const trkC = [0.4, 0.32, 0.3];   // (asphS, Pikes Peak on asphalt: the grey of the Highway, under the season code's darkest grey (lightness 0.25), so it stays plowed too; the slate read as bright blue on the summit)
     const lay = (J, r) => {
       const hm = J.W / 2, F = r.F, sd = r.sd, h0x = (r.P[1][0] - r.P[0][0]) / 2, h0z = (r.P[1][1] - r.P[0][1]) / 2, sa = Math.sin(r.a), ca = Math.abs(Math.cos(r.a));
       const nb = Math.ceil(((hm + J.fl + 0.8) * ca / sa + 1) / 2), P = [], dN = (F.nx * h0x + F.nz * h0z) * sd;   // (nb sections start inside the road: the mouth's corners slide out onto its edge)
       for (let q = nb; q > 0; q--) P.push([r.P[0][0] - h0x * 2 * q, r.P[0][1] - h0z * 2 * q]);
-      P.push(...r.P);
-      const n = P.length, Lf = r.tM + 1, S = [], base = J.dirt ? dirtC : J.gravel ? gravC : J.asph || asphC;
+      P.push(...r.P.map(p => p.slice()));
+      // Pikes Peak on asphalt: the car parks at the end of a side road: the centre line's bends rounded, a section every metre, a point across every ~1.5 m on the highest ground
+      // around it (the wide 2 m sections crossed one another in the bends: a jagged edge, and the slope came through between them)
+      const fin = PK_REDKO && J.lot && !J.gravel, st = fin ? 1 : 2, k0 = nb * 2 / st;
+      if (fin) { const m0 = nb + Math.ceil(r.tM / 2); for (let q = 0; q < 6; q++) { const O = P.map(p => p.slice()); for (let k = m0; k + 1 < P.length; k++) for (const e of [0, 1]) P[k][e] = (O[k - 1][e] + 2 * O[k][e] + O[k + 1][e]) / 4; }
+        for (let k = P.length - 1; k > 0; k--) P.splice(k, 0, [(P[k - 1][0] + P[k][0]) / 2, (P[k - 1][1] + P[k][1]) / 2]); }
+      const n = P.length, Lf = r.tM + 1, S = [], base = J.dirt ? dirtC : J.gravel ? gravC : J.asph || (PK_REDKO ? asphS : asphC), wd = fin ? 4 : 1;
       for (let k = 0; k < n; k++) {
-        const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, mx = -hz, mz = hx, t = (k - nb) * 2;
-        let hw = hm + J.fl * Math.max(0, 1 - Math.max(0, t) / Lf) ** 2; if (J.lot) hw += J.lot * sstep(r.t - 16, r.t - 11, t);
-        const fade = J.lot || J.apron ? 0 : sstep(r.t - 10, r.t, t), us = J.gravel ? [-hw - 0.8, -hw, -hm, -1.06, -0.96, -0.6, -0.5, 0, 0.5, 0.6, 0.96, 1.06, hm, hw, hw + 0.8] : [-hw - 0.8, -hw, -hm, 0, hm, hw, hw + 0.8], ne = us.length - 1;
+        const e = Math.min(wd, k < k0 ? 1 : k - k0 + 1), a = P[Math.max(0, k - e)], b = P[Math.min(n - 1, k + e)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, mx = -hz, mz = hx, t = (k - k0) * st;
+        let hw = hm + J.fl * Math.max(0, 1 - Math.max(0, t) / Lf) ** 2; if (J.lot) hw += J.lot * (fin ? sstep(r.t - 18, r.t - 10, t) : sstep(r.t - 16, r.t - 11, t)); if (fin) hw -= 2.5 * (1 - Math.sqrt(1 - clamp((t - r.t + 2.5) / 2.5, 0, 1) ** 2));
+        const fade = J.lot || J.apron ? 0 : sstep(r.t - 10, r.t, t), us = J.gravel ? [-hw - 0.8, -hw, -hm, -1.06, -0.96, -0.6, -0.5, 0, 0.5, 0.6, 0.96, 1.06, hm, hw, hw + 0.8] : fin ? [-hw - 0.8, ...Array.from({ length: 13 }, (_, j) => hw * (j - 6) / 6), hw + 0.8] : [-hw - 0.8, -hw, -hm, 0, hm, hw, hw + 0.8], ne = us.length - 1;
         const pts = us.map((u, j) => { let x = P[k][0] + mx * u, z = P[k][1] + mz * u; const lt = latOf(x, z, F, sd);
           if (lt < w + 0.03 && dN > 0.2) { x += h0x * (w + 0.03 - lt) / dN; z += h0z * (w + 0.03 - lt) / dN; }   // (slid out along the side road onto the Highway's edge)
-          const edge = j === 0 || j === ne, y = under(x, z) + (edge ? 0.012 : 0.035 + 0.03 * sstep(0, 2, near(x, z).dd)), g = gcol(x, z), trk = J.gravel && Math.abs(Math.abs(u) - 0.78) < 0.2;
+          const edge = j === 0 || j === ne, y = (fin && !edge && lt > w + 1 ? Math.max(under(x, z), under(x - 0.6, z), under(x + 0.6, z), under(x, z - 0.6), under(x, z + 0.6)) : under(x, z)) + (edge ? 0.012 : 0.035 + 0.03 * sstep(0, 2, near(x, z).dd)), g = gcol(x, z), trk = J.gravel && Math.abs(Math.abs(u) - 0.78) < 0.2;
           return [x, y, z, edge ? g : mix(sh(trk ? trkC : base, 0.93 + 0.14 * crH(x, z, 31)), g, J.lot && k === n - 1 ? 0.6 : fade)]; });
         S.push({ t, hx, hz, mx, mz, hw, us, pts });
       }
@@ -3085,7 +3091,7 @@
     const tape = (S, t, hw) => { const q = sec(S, t), rot = Math.atan2(q.mz, q.mx), c0 = at(S, t, 0), g = scen.get(c0[0], c0[2]);   // red and white tape between two stakes
       for (const u of [-hw, hw]) { const p = at(S, t, u); box(g, p[0], p[1] - 0.1, p[2], 0.07, 1.12, 0.07, rot, white, red); }
       rail3(S, t, hw, [0.88], [red, white], 0.075, 0.45); };
-    const marshalCar = (x, z, rot) => { K.carPk(x, z, rot, [0.93, 0.93, 0.92]); const y = gy(x, z), c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);   // white, an orange stripe, a light bar
+    const marshalCar = (x, z, rot, yS) => { K.carPk(x, z, rot, [0.93, 0.93, 0.92], yS, yS === undefined ? undefined : 2); const y = yS === undefined ? gy(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);   // white, an orange stripe, a light bar
       box(g, x, y + 0.6, z, 4.34, 0.14, 1.89, rot, orange, null, true); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 0.32, 0.13, 1.3, rot, [1, 0.62, 0.1], [1, 0.7, 0.2], true); };
     const person = (p, fx, fz, col, staff) => { if (free(p) && !K.excluded(p[0], p[2])) K.putPerson(p[0], p[2], Math.atan2(-fx, fz), col, staff); };   // facing (fx, fz)
     const post2 = (x, z, fx, fz, Wd, H, h0, rc, tilt, col, two) => {   // a board on two posts beside the road (two: a guide board, both faces: face2's side)
@@ -3112,7 +3118,9 @@
       if (J.apron) { const F = frame(J.s); J.L = (J.sd > 0 ? F.br : F.bl) - w + J.apron; J.straight = 1; }
       const r = route(J); if (r.P.length < 3) return null; const ex0 = K.excl.length, exOld = (x, z) => { for (let k = 0; k < ex0; k++) { const e = K.excl[k]; if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; } return false; };
       const S = lay(J, r), hm = J.W / 2, sa = Math.sin(r.a), ca = Math.abs(Math.cos(r.a)); st.roads++;
-      for (const q of S) if (q.t >= r.tM - 3 && q.t % 4 === 0) { const c = at(S, q.t, 0); K.excl.push({ x: c[0], z: c[2], r: q.hw + 1.2 }); }   // keep the trees, the later crowds and scenery off it
+      for (const q of S) if (q.t >= r.tM - 3 && q.t % 4 === 0) { const c = PK_REDKO && J.lot && !J.gravel ? [r.P[q.t / 2][0], 0, r.P[q.t / 2][1]] : at(S, q.t, 0);
+        K.excl.push({ x: c[0], z: c[2], r: PK_REDKO && J.lot && !J.gravel ? hm + J.fl * Math.max(0, 1 - q.t / (r.tM + 1)) ** 2 + J.lot * sstep(r.t - 16, r.t - 11, q.t) + 1.2 : q.hw + 1.2 }); }   // keep the trees, the later crowds and scenery off it (by the route as steered: the draws of what is strewn later stay the same)
+      if (PK_REDKO && !J.gravel && !J.dirt) for (const q of S) if (q.t <= r.tM) for (const u of [-0.5, 0, 0.5]) { const c = at(S, q.t, u * q.hw); (K.ustja = K.ustja || []).push([c[0], c[2], q.hw * 0.5 + 0.3]); }
       if (!J.gravel && !J.dirt) {   // the mouth's paint: the stop line across the lane coming out, STOP, edge lines, the double yellow centre line
         const tS = (1.4 + hm * ca) / sa, tE = Math.min(r.t - 1, tS + 16);
         paint(S, tS, tS + 0.45, -hm + 0.15, -0.12, Wc);
@@ -3127,13 +3135,14 @@
       if (J.close === 'bar') { barricade(S, tC, hc); for (const u of [-hc + 0.5, 0, hc - 0.5]) { const p = at(S, tC - 1.3, u); if (free(p)) cone0(p); } }
       else if (J.close === 'gate') gate(S, tC, hc + 0.2);
       else tape(S, tC, hc + 0.15);
-      if (J.marshal && tC + 8 < r.t) { const c = at(S, tC + 6.5, hm * 0.45); marshalCar(c[0], c[2], Math.atan2(-q.hz, -q.hx)); st.marshals++; }
+      if (J.marshal && tC + 8 < r.t) { const c = at(S, tC + 6.5, hm * 0.45); marshalCar(c[0], c[2], Math.atan2(-q.hz, -q.hx), PK_REDKO ? c[1] : undefined); st.marshals++; }
       if (J.marshal || J.vol) person(at(S, tC + 0.6, hc + 0.9), -q.hx, -q.hz, J.marshal ? vest : vest2, true);
       if (J.marshal && J.vol !== 0) person(at(S, tC + 1.2, -hc - 0.8), -q.hx * 0.7 + q.mx * 0.7, -q.hz * 0.7 + q.mz * 0.7, vest2, true);
       if (J.name && !J.cross) st.signs += guide(J, guideCell(J.name, J.sub, J.col));
       if (J.cars) { let n = 0; for (let t = r.t - 10; t <= r.t - 1.5 && n < J.cars; t += 2.7) for (const sg of [1, -1]) { if (n >= J.cars || R() < 0.2) continue;   // parked across the car park, both rows
         const qq = sec(S, t), u = sg * (qq.hw - 2.6), p = at(S, t, u); if (near(p[0], p[2]).dd < 2.6 || exOld(p[0], p[2]) || pkSlope(p[0], p[2]) > 0.35) continue;
-        K.carPk(p[0], p[2], Math.atan2(qq.mz, qq.mx) + (sg > 0 ? 0 : PI) + (R() - 0.5) * 0.1, vary(carC[Math.floor(R() * carC.length)], R, 0.15)); n++; st.cars++; } }
+        let yS; if (PK_REDKO && !J.gravel) { const ys = [[-1.5, -2], [1.5, -2], [-1.5, 2], [1.5, 2]].map(([a, b]) => at(S, t + a * 0.6, u + b * 0.7)[1]), lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo > 0.4) { R(); R(); continue; } yS = (lo + hi) / 2; }   // (stands on the asphalt, not on the slope under it)
+        K.carPk(p[0], p[2], Math.atan2(qq.mz, qq.mx) + (sg > 0 ? 0 : PI) + (R() - 0.5) * 0.1, vary(carC[Math.floor(R() * carC.length)], R, 0.15), yS); n++; st.cars++; } }
       return { S, r, tC };
     };
     for (const J of JN) {
@@ -4464,8 +4473,8 @@
         const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; if (vrhN >= 0) { vrhN++; continue; } crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
       const [x, z] = onSide((sa + sb) / 2, side, 5), e = { x, z, r: (sb - sa) / 2 + 6 }; excl.push(e); crSoft.add(e);
     };
-    const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z), c = Math.cos(rot), s = Math.sin(rot);   // parked car
-      parkedCar(g, x, y, z, rot, col); };   // (the car: parkedCar in js/world.js)
+    const carPk = (x, z, rot, col, yS, kind) => { const g = scen.get(x, z), y = yS === undefined ? pkGround(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot);   // parked car
+      parkedCar(g, x, y, z, rot, col, kind); };   // (the car: parkedCar in js/world.js)
     const tent = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z); box(g, x, y, z, 3.2, 2.0, 3.2, rot, [0.94, 0.94, 0.92], null, true); gable(g, x, y + 2.0, z, 3.5, 3.5, 1.0, rot, col, col); };
     const bannerQ = (cx, cy, cz, tx, tz, W, H, slot, tilt) => {   // double-sided text board (bottom centre cx, cy, cz), readable from both +t and -t; tilt (rad) leans its top towards +t (a lectern read from -t)
       const v1 = 1 - slot / 8, v0 = v1 - 1 / 8, ux = tz, uz = -tx, ca = Math.cos(tilt || 0), sa = Math.sin(tilt || 0), kx = tx * H * sa, ky = H * ca, kz = tz * H * sa;

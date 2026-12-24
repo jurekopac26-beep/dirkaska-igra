@@ -276,10 +276,11 @@ Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograj
 - **Pešpot** pri 4200 in 4500 m je iz snovi tal, z mehkim robom in drobnim kamenjem.
 - **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m; število je enako.
 - **Noč**: na stavbi na vrhu sveti samo steklo, stolp ima okna z okvirji.
+- **Stranski cesti** pri 310 m in levo za ciljem: gladek rob parkirišča, siv asfalt kot na glavni cesti (prej moder), avti stojijo na asfaltu, na ustju ne raste trava. Na nagnjenem parkirišču za ciljem avta ni več. Slika (prej, potem): [za ciljem](../slike/pikes-demo-2-2412/stranska-cesta-za-ciljem-prej-potem.webp).
 
 **Vir**: lega jase, pešpoti in vrha je iz OSM. Barve, oblika snega, skal in dreves ter razporeditev gledalcev so ocena, ne meritev: odprtih fotografij ni bilo mogoče pregledati (strežnik jih ni dal).
 
-**Znano, ni popravljeno**: stranska cesta za ciljem ima nazobčan rob, siv avto ob njej je do polovice v tleh; zaplate megle pri 4200 m. Potok pri 3564 m čaka odločitev uporabnika.
+**Znano, ni popravljeno**: zaplate megle pri 4200 m. Potok pri 3564 m čaka odločitev uporabnika.
 
 **Meritve** (`tests/browser/perf.test.mjs`): največ 163 klicev risanja in 520 tisoč oglišč na sličico (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) ter `pikesg` (2700 m) so na slikah enaki stanju pred 1. krogom; `pikesg` pri 5900 m ima samo vrnjeno ograjo iz 1. kroga. Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
 
