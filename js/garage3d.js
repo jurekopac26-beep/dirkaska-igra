@@ -7396,6 +7396,17 @@ const Garage3D = (function () {
       for (let i = 0; i + 2 < n; i += 3) { const y = Math.min(cp[i * 3 + 1], cp[i * 3 + 4], cp[i * 3 + 7]), x = (cp[i * 3] + cp[i * 3 + 3] + cp[i * 3 + 6]) / 3;
         if (y < T.y0 || x < T.x0 || keep.some(r => r && i >= r[0] && i < r[1])) continue;
         if ((T.stay || []).some(B => inBox(i, B) && inBox(i + 1, B) && inBox(i + 2, B))) continue; out.push(i, i + 1, i + 2); }
+      // (B712, the review of 24. 12.: a part bought in the garage (its triangles: geo.userData.deli, with its housing id + '+') is never
+      // torn: all of it with the cab or all of it on the frame. The look says which (parts.cab, parts.frame: { id: 1 all its options,
+      // [a, b] the options a .. b }); one it does not name goes where most of it is)
+      const D = U.deli || {}, PQ = T.parts || {}, fit = cv.spec && cv.spec.deli || {}; let sel = null;
+      const said = (L, id) => { const q = L && L[id], o = fit[id]; return !!q && (q === 1 || Array.isArray(q) && o >= q[0] && o <= q[1]); };
+      for (const k in D) { const id = k.replace(/\+$/, ''), R = D[k]; if (!R || !R.length) continue;
+        if (!sel) { sel = new Uint8Array(n); for (const i of out) sel[i] = 1; }
+        let on = said(PQ.cab, id) ? 1 : said(PQ.frame, id) ? 0 : -1;
+        if (on < 0) { let a = 0, t = 0; for (const [s, e] of R) for (let i = s; i < e && i < n; i++) { t++; a += sel[i]; } on = a * 2 > t ? 1 : 0; }
+        for (const [s, e] of R) sel.fill(on, s, Math.min(e, n)); }
+      if (sel) { out.length = 0; for (let i = 0; i < n; i++) if (sel[i]) out.push(i); }
       I = U.__cabI = Uint32Array.from(out); }
     if (!I.length) return null;
     // (the cab's floor from below, in sight only while it is up: the underside's near-black there a bare sheet's grey (T.floor), put back shut)

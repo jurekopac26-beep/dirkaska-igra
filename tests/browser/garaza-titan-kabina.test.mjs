@@ -4,8 +4,9 @@
 //    block is drawn, the budget holds (300 draw calls, 900 thousand vertices).
 // 2. It comes back exactly: on closing, on quick opening and closing, on the menu's exit and on a change of car (positions bit for bit, the draw range).
 // 3. The other cars and trucks are as before (no flag: the bonnet's own way).
+// 4. Every bought part, in all options of its place, is whole on the cab or whole on the frame (the review of 24. 12.).
 //   node tests/browser/garaza-titan-kabina.test.mjs
-// @run 240 s
+// @run 420 s
 // @run with ^js\/(garage|garage3d)\.js$|^js\/cars\/(titan|cisterna|avtovoz|vetrnica)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -86,6 +87,36 @@ try {
     const c = await page.evaluate(() => __garage.G.cabTilts);
     T.check('CISTERNA is as before (no flag)', c === false);
   }
+  // 4. (B712, the review of 24. 12.) Every part bought in the garage, in every option of its place, tips whole with the cab or stays whole on
+  //    the frame: nothing torn, the engine's parts on the engine, the cab's parts on the cab, the bumper's lamps on the bumper; and all back exactly.
+  const CAB = ['krilo', 'zaluzije', 'stresna_zajemalka', 'soncni_pas', 'ogledala', 'maska', 'streha', 'antena'];
+  const FRAME = ['turbo', 'cip', 'filter_zraka', 'akumulator', 'zarometi', 'auspuh', 'zadnje_luci', 'vlecne_kljuke'];
+  const parts = async (id) => {
+    const bad = [], seen = {}; let count = 0;
+    for (let n = 1; n <= 16; n++) {
+      const r = await page.evaluate(([id, n]) => { const G = __garage.G, M = Core.MODELS.find(m => m.id === id), deli = {};
+        for (const el of Object.keys(M.def.mounts)) deli[el] = n;
+        G.show(Object.assign({}, G.cur.spec, { M, deli })); __garage.advance(2);
+        const g = G.cur.v.body.geometry, U = g.userData, p0 = g.attributes.position.array.slice(), dr0 = g.drawRange.count;
+        const ok = G.openPart('hood'); __garage.advance(3); const up = G.cabUp, p = g.attributes.position.array, out = {};
+        for (const k in U.deli || {}) { let tot = 0, mv = 0; for (const [a, e] of U.deli[k]) for (let i = a; i < e; i++) { tot++; if (p[i * 3] !== p0[i * 3] || p[i * 3 + 1] !== p0[i * 3 + 1]) mv++; }
+          out[k] = [mv, tot]; }
+        const i = G.renderer.info.render, calls = i.calls, tris = i.triangles;
+        G.openPart('hood', false); __garage.advance(3); let back = 0; for (let j = 0; j < p0.length; j++) if (p[j] !== p0[j]) back++;
+        return { ok, up, out, back, dr: g.drawRange.count === dr0, down: G.cabUp, calls, tris }; }, [id, n]);
+      if (r.ok !== true || r.up !== 1) bad.push(n + ': the cab did not tip'); if (r.back || !r.dr || r.down !== 0) bad.push(n + ': not back exactly (' + r.back + ')');
+      if (r.calls > 300 || r.tris * 3 > 900000) bad.push(n + ': budget ' + r.calls + ' calls, ' + r.tris + ' triangles');
+      for (const k in r.out) { const [mv, tot] = r.out[k], el = k.replace(/\+$/, ''); if (!tot) continue; count++; seen[el] = 1;
+        if (mv && mv !== tot) bad.push(n + ' ' + k + ': torn ' + mv + '/' + tot);
+        if (CAB.includes(el) && mv !== tot) bad.push(n + ' ' + k + ': not with the cab');
+        if (FRAME.includes(el) && mv) bad.push(n + ' ' + k + ': not on the frame');
+        if (el === 'relijske_luci' && (n <= 4 ? mv !== 0 : mv !== tot)) bad.push(n + ' ' + k + ': the lamps on the wrong side'); } }
+    const miss = CAB.concat(FRAME, ['relijske_luci']).filter(e => !seen[e]);
+    T.check('4. ' + id.toUpperCase() + ': every bought part whole, on its side, and back exactly (16 options)', !bad.length && !miss.length && count > 200, count + ' fitted parts; ' + bad.slice(0, 6).join(' | ') + (miss.length ? ' missing ' + miss : ''));
+  };
+  await page.evaluate(() => __garage.pickCar('titan'));
+  await page.waitForFunction(() => __garage.G.cur && __garage.G.cur.M.id === 'titan', null, { timeout: 120000 });
+  await parts('titan');
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close && srv.close(); }
 T.done();

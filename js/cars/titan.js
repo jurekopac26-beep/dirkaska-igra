@@ -103,6 +103,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // cab (stay: the radiator, its two hoses' ends, the parts between the seats); box: where a separate mesh counts as the cab's)
       cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
         stay: [[2.6, 2.76, 1.19, 1.92, -0.87, 0.87], [2.05, 2.76, 1.1, 1.27, 0.04, 0.58], [2.4, 2.76, 1.1, 1.27, -0.58, -0.15], [1.2, 1.8, 1.19, 1.46, -0.26, 0.3]],
+        parts: { cab: { krilo: 1, zaluzije: 1, stresna_zajemalka: 1, relijske_luci: [5, 16] }, frame: { turbo: 1, cip: 1, filter_zraka: 1, akumulator: 1 } },
         box: [0.66, 3.1, 1.3, 3.2], floor: 0x5a6068, cam: { at: [2.0, 1.45, 0], back: 1, side: -0.2, pitch: 0.5, wide: 1.6, high: 1.9, dist: 4.0 } },
       body: { len: 5.9, wid: 2.5, roofY: 2.69, wz: 0.2,
         //       x     w     yb    ybelt  wt    yt    cr    kind  tuck
