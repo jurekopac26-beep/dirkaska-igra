@@ -2691,7 +2691,7 @@ const Render = (function () {
     if (!c) return groups;
     const isGlass = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
     for (let t = 0; t < p.length / 9; t++) {
-      const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue;
+      const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue; if (c[o + 2] - c[o] < 0.025 && v.car && v.car.m && GLASS_TRIM[v.car.m.body]) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const nx = ay * bz - az * by, nz = ax * by - ay * bx, cx = (p[o] + p[o + 3] + p[o + 6]) / 3;
       const l = Math.hypot(nx, ay * 0 + (az * bx - ax * bz), nz) || 1, ux = nx / l, uz = nz / l;
@@ -2699,6 +2699,10 @@ const Render = (function () {
     }
     return groups;
   }
+  // GLASS_TRIM (#2098 K222): the old bodies whose black trim is near the darker glass's colour (0.056..0.06 a channel, nearly grey: bumpers,
+  // sills, wheel arches, the VIHAR V8's slats, mud flaps, the rack): never a pane, so it neither frosts nor cracks when one breaks. Their
+  // glass is bluer by 0.09. The kits' trim is moved off the glass's colours already (kitOffGlass)
+  const GLASS_TRIM = { coupe: 1, muscle: 1, ev: 1, truck: 1 };
   // a broken pane: frosted glass + crack decal laid on the pane's own triangles, and a spray of shards (a pane with no triangles left (its
   // part gone with them: a kit car's door, tailgate): nothing)
   function breakWindow(v, k, c, x, y, z, h) {

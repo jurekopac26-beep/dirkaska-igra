@@ -17,6 +17,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.05, thr: 0.02, liftP: 0.1, pwr: 0.14, out: 1.35, turn: 1.0, w: 1.0, tv: 1.35 },
     stats: { power: 10, grip: 9, weight: 1, drift: 9 },
     price: 90000, pk: 'open', field: ['vidra'],
+    sipe: [{ id: 'W', g: 0, lx: 0.24, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.43, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.26, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.26, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'ev', hz: 0.9, loud: 0.9 },
     expect: { t100: [2.67, 3.07], vmax: [237, 253], latG: [2.3, 2.4], d100: [23.1, 24.9] },   // (measured 2.87 / 245 / 2.35 / 24.0)
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

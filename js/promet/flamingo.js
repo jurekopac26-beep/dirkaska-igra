@@ -20,6 +20,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.15, coast: -0.1, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 0.95, w: 1.02 },
     stats: { power: 2, grip: 3, weight: 5, drift: 2 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.77, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: 0.22, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.54, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.54, lz: 1, k: 'DR' }],   // (šipe, core.js PANE, predloga P4: vetrobran, zadnje steklo, stekli v vratih; za vrati ni stekla)
     snd: { kind: 'diesel', hz: 0.8, turbo: 0.6, loud: 1.0 },
     partNames: { tailgate: 'tailboard', headL: 'left head lamp', headR: 'right head lamp',
       tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', grille: 'front grille', plateF: 'front number plate', wiperFront: 'windscreen wiper', aerial: 'aerial' },

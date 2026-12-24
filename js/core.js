@@ -2024,6 +2024,22 @@ const Core = (function () {
   ];
   { const C0 = { pico: 'mali', p206: 'mali', kaze: 'sportni', vortex: 'sportni', strega: 'super', rally: 'reli', formula: 'dirkalni', lm: 'dirkalni', muscle: 'klasika', ev: 'elektricni', truck: 'teren' };
     for (const M of MODELS) M.cat = C0[M.id]; }   // (not a Car field: the golden digests never see a model's own keys)
+  // the panes of these eleven (PANE below; #2098 K212): the glass each body has, measured on it (tools/trki/sipe-seznam.mjs): a kit's body its six
+  // panes, each a picture of its own (k); an old body its four groups of glass, a pane each (the renderer breaks a group whole)
+  { const SIPE11 = {
+    kaze: [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.31, lz: 0 }, { id: 'L', g: 2, lx: -0.01, lz: -1 }, { id: 'D', g: 3, lx: -0.01, lz: 1 }],
+    vortex: [{ id: 'W', g: 0, lx: 0.25, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.62, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.1, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.1, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.27, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.27, lz: 1, k: 'QR' }],
+    pico: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.79, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.44, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.44, lz: 1, k: 'QR' }],
+    strega: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.76, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.14, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.14, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.31, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.31, lz: 1, k: 'QR' }],
+    rally: [{ id: 'W', g: 0, lx: 0.31, lz: 0 }, { id: 'R', g: 1, lx: -0.89, lz: 0 }, { id: 'L', g: 2, lx: -0.32, lz: -1 }, { id: 'D', g: 3, lx: -0.32, lz: 1 }],
+    p206: [{ id: 'W', g: 0, lx: 0.31, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.81, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.45, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.45, lz: 1, k: 'QR' }],
+    formula: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.33, lz: 0 }, { id: 'L', g: 2, lx: 0.1, lz: -1 }, { id: 'D', g: 3, lx: 0.1, lz: 1 }],
+    lm: [{ id: 'W', g: 0, lx: 0.35, lz: 0 }, { id: 'R', g: 1, lx: -0.21, lz: 0 }, { id: 'L', g: 2, lx: 0.11, lz: -1 }, { id: 'D', g: 3, lx: 0.11, lz: 1 }],
+    muscle: [{ id: 'W', g: 0, lx: 0.11, lz: 0 }, { id: 'R', g: 1, lx: -0.63, lz: 0 }, { id: 'L', g: 2, lx: -0.13, lz: -1 }, { id: 'D', g: 3, lx: -0.13, lz: 1 }],
+    ev: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.27, lz: 0 }, { id: 'L', g: 2, lx: -0.08, lz: -1 }, { id: 'D', g: 3, lx: -0.08, lz: 1 }],
+    truck: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.33, lz: 0 }, { id: 'L', g: 2, lx: 0, lz: -1 }, { id: 'D', g: 3, lx: 0, lz: 1 }],
+  };
+    for (const M of MODELS) if (SIPE11[M.id] && !M.panes) M.panes = SIPE11[M.id]; }
   // the model that stands for M wherever a stored id or index names it (the game's saves, records, ghosts, an online friend's car; the
   // renderer's look): a retired model's heir (model.heir: a vehicle's id; followed while that one is retired too), else M itself
   function heirOf(M) {
