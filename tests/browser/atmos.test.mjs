@@ -20,7 +20,7 @@ try {
       const a = o.name !== 'jet smoke' && o.geometry && o.geometry.attributes && o.geometry.attributes.color; if (a && n < 400000) { const d = a.array, is = a.itemSize; for (let i = 0; i < d.length && n < 400000; i += is * 7) { g += d[i + 1] - Math.max(d[i], d[i + 2]); lum += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; } }
       for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) if (m.userData && m.map && m.map === m.userData.snowMap) snowMaps++; });
     Render.scene.traverse(o => { if (o.isInstancedMesh && o.name !== 'streaks' && o.material && o.material.blending === THREE.AdditiveBlending) pools = o.count; if (o.isMesh && o.material && o.material.map && o.material.blending === THREE.AdditiveBlending && !o.isInstancedMesh && o.parent && o.parent.type === 'Group') { beams++; if (o.visible) beamOn++; } });
-    return { green: +(g / Math.max(1, n)).toFixed(4), lum: +(lum / Math.max(1, n)).toFixed(4), snowMaps, pools, beams, beamOn, fog: Render.scene.fog.color.getHexString(), atmos: Render.atmos, emissive: Render.scene && (() => { let e = 0; Render.scene.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material.vertexColors && o.material.envMap) e = Math.max(e, o.material.emissive.r); }); return e; })() };
+    return { greenRaw: g / Math.max(1, n), green: +(g / Math.max(1, n)).toFixed(4), lum: +(lum / Math.max(1, n)).toFixed(4), snowMaps, pools, beams, beamOn, fog: Render.scene.fog.color.getHexString(), atmos: Render.atmos, emissive: Render.scene && (() => { let e = 0; Render.scene.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material.vertexColors && o.material.envMap) e = Math.max(e, o.material.emissive.r); }); return e; })() };
   });
 
   // 1. the settings on the track screen, at once on the title demo
@@ -58,8 +58,8 @@ try {
   const s5 = await look();
   await pick('season', 'summer'); await pick('tod', 'day'); await page.waitForTimeout(300);
   const s6 = await look();
-  T.check('dusk: the floodlights on along a real track; summer by day: the colours as built, no lights', s5.atmos.tod === 'dusk' && s5.pools > 50 && s6.atmos.season === 'summer' && s6.atmos.tod === 'day' && Math.abs(s6.green - s0.green) < 1e-4 && s6.snowMaps === 0 && s6.pools === 0 && s6.emissive === 0,
-    JSON.stringify({ s5: { tod: s5.atmos.tod, pools: s5.pools }, s6, s0: { green: s0.green } }));
+  T.check('dusk: the floodlights on along a real track; summer by day: the colours as built, no lights', s5.atmos.tod === 'dusk' && s5.pools > 50 && s6.atmos.season === 'summer' && s6.atmos.tod === 'day' && Math.abs(s6.greenRaw - s0.greenRaw) < 1e-4 && s6.snowMaps === 0 && s6.pools === 0 && s6.emissive === 0,
+    JSON.stringify({ s5: { tod: s5.atmos.tod, pools: s5.pools }, s6, s0: { green: s0.green, greenRaw: s0.greenRaw } }));
 
   // 4. a meadow under the snow keeps no summer tint: Silkeborg's dry grass stayed yellow, its heather purple (a grass picture's
   // vertex colours are tints over it, light ones and above 1; js/render.js seasonCol), and in summer every colour is as built again
