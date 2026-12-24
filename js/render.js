@@ -11989,7 +11989,9 @@ const Render = (function () {
     if (U.kit) v.kit.deadV.set(U.kit); Object.assign(v, U.f); if (v.kit) { v.kit.ver++; if (v.kit.dead) for (const k in v.kit.dead) delete v.kit.dead[k]; }
   }
   function garageState(v, s, o) {   // (o: the garage's car { m, color, num, stripe }: a garage mesh has no race car, nor the race's loose parts yet)
-    if (!v || !v.body) return false; garageUndo(v); if (!s) return true;
+    if (!v || !v.body) return false; const gk = v.gk || 1;
+    if (gk < 1) { garageScale(v, 1 / gk); v.gk = 1; try { return garageState(v, s, o); } finally { garageScale(v, gk); v.gk = gk; } }   // (a scale model, garageCar: laid on and undone in the car's own metres, then back, as garageWreck)
+    garageUndo(v); if (!s) return true;
     const base = v.car || (o && o.m ? { m: o.m, id: 0, isPlayer: true, color: o.color, num: o.num || 0, stripe: o.stripe !== false } : null); if (!base || !base.m) return false;
     if (!v.ownGeo) {   // (once: its body and tail its own copy, as makeView's and garageWreck's: else the dents went into the model's shared body, on every car built after it)
       const sh = sharedCarRes(); for (const g0 of new Set([v.body.geometry, v.kit && v.tail ? v.tail.geometry : null])) { if (!g0) continue; const g1 = g0.clone(); v.grp.traverse(o => { if (o.geometry === g0) o.geometry = g1; }); if (!sh.g.has(g0)) g0.dispose(); } v.ownGeo = true; }
