@@ -607,7 +607,7 @@
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      const wMat = new THREE.MeshPhongMaterial({ map: (L.water || {}).map === false ? null : tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 });
+      const wMat = new THREE.MeshPhongMaterial({ map: (L.water || {}).map === false ? null : tex.water, vertexColors: true, shininess: 70, specular: (L.water || {}).spec || 0x2a3a44 });   // (L.water.spec: the sun's glare on it)
       if (!wMat.map) wMat.customProgramCacheKey = () => 'water|silt';   // (water.map false: a silty river's own colour, not the lake's blue picture; the key: the ambience still hears it)
       for (const Lk of P.lakes) {   // a 4 m grid near the road, 8 m farther out: the glacial lake's deep blue-green, paler at the shore, the sky in it
         const Wc = L.water || {}, deep = Wc.deep || [0.05, 0.2, 0.26], shal = Wc.shal || [0.22, 0.4, 0.4], sky = Wc.sky || [0.5, 0.62, 0.74];   // (L.water: a river's own)
@@ -1357,7 +1357,8 @@
           const ny = 1 / Math.sqrt(1 + sl * sl); if (plSnow(x, z, y0 + base, ny, 0, 0) > 0.35) continue;
           if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.45 + r3 * 0.5, 0.25 + r4 * 0.3, [0.92 + r2 * 0.16, 0.95 + r3 * 0.1, 0.9 + r4 * 0.16]);
           else if (kind === 1) pk[1].add(x, y0 - 0.06, z, r2 * TAU, 0.4 + r3 * 0.6, 0.25 + r4 * 0.25, flowerC[Math.floor(r4 * flowerC.length)]);
-          else { const q = rc[Math.floor(r2 * rc.length)], k = (0.85 + r3 * 0.3) / 0.62; pk[kind].add(x, y0 - (kind === 2 ? 0.15 : 0.04), z, r4 * TAU, kind === 2 ? 0.6 + r3 * 1.8 : 0.8 + r3, kind === 2 ? 0.45 + r4 * 1.2 : 0.8 + r4, [q[0] * k, q[1] * k, q[2] * k]); }
+          else { const q = rc[Math.floor(r2 * rc.length)], k = (0.85 + r3 * 0.3) / 0.62, dp = L.skaleV && kind === 2 ? 1.35 * sl * (0.6 + r3 * 1.8) : 0;   // (L.skaleV: a block on a slope reaches as much deeper, its top where it was)
+            pk[kind].add(x, y0 - (kind === 2 ? 0.15 : 0.04) - dp * 0.45, z, r4 * TAU, kind === 2 ? 0.6 + r3 * 1.8 : 0.8 + r3, (kind === 2 ? 0.45 + r4 * 1.2 : 0.8 + r4) + dp, [q[0] * k, q[1] * k, q[2] * k]); }
           if (++nPlants >= maxT) break grid;
         }
       }
@@ -1376,11 +1377,16 @@
     let nSnow = 0;
     {
       const RV = rng(L.seed + 81), rc = L.rockCols;
+      /* L.skaleV (Darvaz): no rock hangs over a steep slope: each one lies along it. A writer in place of the batch g: every corner of the
+         rock (its centre x, z, its foot yb, its top yt) goes up or down with the ground under it, the foot by all of it and 0.35 m into the
+         ground, the top by three quarters. The same corners, the same random numbers: no vertices or draw calls of its own */
+      const seat = !L.skaleV ? (g) => g : (g, x, z, yb, yt) => { const y0 = caGround(x, z), mv = (p) => { const t = clamp((p[1] - yb) / (yt - yb), 0, 1); return [p[0], p[1] - 0.35 * (1 - t) + (1 - 0.25 * t) * (caGround(p[0], p[2]) - y0), p[2]]; };
+        return { quadO: (a, b, c, d, col, inn) => g.quadO(mv(a), mv(b), mv(c), mv(d), col, mv(inn)), triO: (a, b, c, col) => { a = mv(a); b = mv(b); c = mv(c); g.triO(a, b, c, col, [a[0], Math.min(a[1], b[1], c[1]) - 50, a[2]]); } }; };
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RV() > 0.32) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
-        rock(naSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
+        rock(seat(naSR(x, z) ? off : scen.get(x, z), x, z, y - sz * 0.1, y + sz * 0.58), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
@@ -1388,7 +1394,8 @@
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
+          const go = naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) || (L.skaleV && inLake(qx, qz)) ? off : g, ry = r0 * (0.4 + RV() * 0.3), yc = qy + r0 * 0.15, kr = L.skaleV ? 1 / Math.hypot(1, caSlope(qx, qz)) : 1;   // (L.skaleV: none in the river; as long along the slope as elsewhere on the flat)
+          rock(seat(go, qx, qz, yc - 0.4 * ry, yc + 0.22 * ry), qx, yc, qz, r0 * 1.3 * kr, ry, r0 * (0.8 + RV() * 0.4) * kr, RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles
