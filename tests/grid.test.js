@@ -110,10 +110,10 @@ function grid(T, opts) {
   check('open roads: the finish parking has a slot for each of 22 cars, none past the end of the road, none on another (the field\'s longest car along the road, its widest across), none by the barrier', !fails.length, fails.join(' | ') || rows.join(', '));
 }
 
-// 6. the career's prize: a field of 13 or fewer as ever (the table spread over the places); more: by the place (13th and later 750 coins)
+// 6. the career's prize: a field of 13 or fewer as ever (the table spread over the places); more: by the place (13th and later 1050 coins)
 {
   const d = 8000, P = C.CAREER.place, own = [1, 2, 3, 12, 13, 14, 22].map(p => C.careerPrize(p, 22, d, 1)), big = [1, 5, 13, 50, 100].map(p => C.careerPrize(p, 100, d, 1));
-  check('career prize: 22 or 100 cars pay by the place (15000, 11250, 8750 … from the 13th 750 coins), 13 cars as the table, 7 cars spread over it',
+  check('career prize: 22 or 100 cars pay by the place (21000, 15750, 12250 … from the 13th 1050 coins), 13 cars as the table, 7 cars spread over it',
     own.join() === [P[0], P[1], P[2], P[11], P[12], P[12], P[12]].join() && big.join() === [P[0], P[4], P[12], P[12], P[12]].join() &&
     Array.from({ length: 13 }, (_, i) => C.careerPrize(i + 1, 13, d, 1)).join() === P.join() && C.careerPrize(7, 7, d, 1) === P[12] && C.careerPrize(2, 7, d, 1) === P[2],
     `22 cars: ${own.join(' ')} · 100 cars: ${big.join(' ')}`);

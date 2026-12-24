@@ -5185,6 +5185,8 @@ const Garage3D = (function () {
   const ray = new THREE.Raycaster(), rayAll = new THREE.Raycaster(); rayAll.layers.enableAll();   // (rayAll: the car's small bits too, drawn by the main camera only)
   // where the body is: its box, the height of its top at (x, z), its underside's, the side at (x, y), the front and the back at (y, z)
   // (car space; probeOf: the same on any meshes)
+  // (a body longer than 6.4 m, the coach: the garage's car a scale model of it, Render.garageK its scale; 1 for every other car)
+  const GK = (M) => Render.garageK ? Render.garageK(M) : 1;
   function bodyProbe(v) {
     v.grp.updateMatrixWorld(true);
     const meshes = []; v.bodyG.traverse(o => { if (o.isMesh && o.visible && o !== v.dec && !(v.dec && o.material === v.dec.material) && o !== v.tail) meshes.push(o); });
@@ -5268,11 +5270,11 @@ const Garage3D = (function () {
     if (!v.wr.length) {   // (the rear wheels in the body: where render.js drew them (the body's userData.wr, rearWheel), else as the front ones at the race's rear axle)
       const W = v.body && v.body.geometry && v.body.geometry.userData.wr, Mb = new THREE.Matrix4(); let p = v.body;
       for (; p && p !== v.grp; p = p.parent) { p.updateMatrix(); Mb.premultiply(p.matrix); }
-      const rx = -M.b * (M.len / 4.4) * 0.98;
+      const rx = -M.b * (M.len / 4.4) * 0.98 * GK(M);
       for (const f of out.slice()) { const r = W && p && W.find(q => q.sd === f.sd);
         if (!r) { out.push(Object.assign({}, f, { obj: null, x: rx, front: false, own: false })); continue; }
         const P = v.body.geometry.attributes.position.array, bb = new THREE.Box3(); for (let i = r.a * 3; i < r.b * 3; i += 3) bb.expandByPoint(_rv.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(Mb));
-        const c = new V3(r.x, r.y, r.z).applyMatrix4(Mb), wd = bb.max.z - bb.min.z, dw = (wd - f.wd) / 2;   // (its size as the front one's, its box; its faces as the front one's, from its own sidewall)
+        const c = new V3(r.x, r.y, r.z).multiplyScalar(GK(M)).applyMatrix4(Mb), wd = bb.max.z - bb.min.z, dw = (wd - f.wd) / 2;   // (its size as the front one's, its box; its faces as the front one's, from its own sidewall)
         out.push(Object.assign({}, f, { obj: null, x: c.x, y: c.y, z: c.z, r: (bb.max.y - bb.min.y) / 2, wd, outer: f.sd > 0 ? bb.max.z : bb.min.z, front: false, own: false, wr: r, side: f.side + dw, dish: f.dish + dw, spk: f.spk + dw })); }
     }
     return out;
@@ -7958,7 +7960,7 @@ const Garage3D = (function () {
     let g = null; if (n && !PART_AT.wheels.includes(el) && Render.deliMesh) try { g = Render.deliMesh(cv.M, el, n, cv.spec.color); } catch (_) { g = null; }
     if (g) {   // (deliMesh's own geometry the car's or new and never drawn: left as it is; the halves new: the show's, disposed with the part)
       const w = new THREE.Group(), b = new THREE.Box3();
-      g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, sd); if (!h) return;
+      g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, sd); if (!h) return; if (GK(cv.M) < 1) h.scale(GK(cv.M), GK(cv.M), GK(cv.M));   // (the coach's part: in its scale model's size)
         h.computeBoundingBox(); b.union(h.boundingBox); const m = new THREE.Mesh(h, q.material); m.castShadow = true; w.add(m); });
       const sz = b.getSize(new V3());
       if (w.children.length && sz.length() < (lim || 1.7)) { const c = b.getCenter(new V3()); for (const m of w.children) { m.geometry.translate(-c.x, -c.y, -c.z); m.geometry.computeBoundingSphere(); }
@@ -9541,7 +9543,7 @@ const Garage3D = (function () {
     return c;
   }
   function carShot(cv, sc, w, h, o) {
-    const L = Math.max(4, cv.M.len), ya = o.yaw == null ? Math.atan2(0.95, 1.55) : o.yaw, R = L * 1.818 + (o.back || 0) * 1.82;
+    const L = Math.max(4, cv.M.len * GK(cv.M)), ya = o.yaw == null ? Math.atan2(0.95, 1.55) : o.yaw, R = L * 1.818 + (o.back || 0) * 1.82;
     let cam;
     if (o.top) { cam = new THREE.OrthographicCamera(-L, L, L * h / w, -L * h / w, 0.1, 60); cam.up.set(0, 0, -1); cam.position.set(0, 20, 0); cam.lookAt(0, 0, 0); }
     else if (o.under) { cam = new THREE.OrthographicCamera(-L * w / h, L * w / h, L, -L, 0.1, 60); cam.up.set(1, 0, 0); cam.position.set(0, -20, 0); cam.lookAt(0, 0, 0); }   // (P848: from straight below, its nose up the picture)

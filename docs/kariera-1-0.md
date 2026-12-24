@@ -63,7 +63,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo, enako za vse avte (`GarageShop.upgPrice`, `js/garage-shop.js`); LEV S vse štiri do vrha 14.470.
   - Avto se po dirki obrabi (`careerWear`, `careerCond`, `careerAfter`).
 - **Nagrade** (`Core.careerPrize`, `careerPay`):
-  - Dirka: mesto (15.000 za zmago … 750) × dolžina (razdalja / 8 km, od 0,6 do 2,5) × težavnost (0,7–1,8) × faktor avta `careerCarK` = √(cena / 50.000), od 1 do 5.
+  - Dirka: mesto (21.000 za zmago … 1.050; od 23. 12. 2026 ×1,4, O-23-12) × dolžina (razdalja / 8 km, od 0,6 do 2,5) × težavnost (0,7–1,8) × faktor avta `careerCarK` = √(cena / 50.000), od 1 do 5.
   - Dodatki v dirki: najhitrejši krog 1.250, najboljši štartni položaj (pole) 2.500.
   - Kronometer: medalja 12.500 / 7.500 / 3.750, sicer osebni rekord 5.000, sicer cilj 1.250.
   - Konec prvenstva: 50.000 / 25.000 / 15.000 × težavnost.
