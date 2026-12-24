@@ -4200,7 +4200,7 @@ const World = (function () {
   const OB = {
     // Kranjska Gora: from the start (in the town) past the hotels at Jasna (Jasna is a part of the settlement: one board, struck through after its
     // hotels), the lamps in its two built-up stretches
-    vrsic: { reg: 'SI', town: 50, out: 90, towns: [{ n: 'KRANJSKA GORA', d0: null, d1: 2404, lamps: [[-60, 1196], [1596, 2090]] }] },
+    vrsic: { reg: 'SI', town: 50, out: 90, towns: [{ n: 'KRANJSKA GORA', d0: null, d1: 2475, lamps: [[-60, 2506]] }] },   // (OSM 24. 12.: the town's sign at 2475 m, lit=yes to 2506 m)
     // Medvode (the start in it), Zbilje, Valburga, Smlednik (def.names, OSM); their built-up stretches. The castle hill after Smlednik: out of them
     medvode: { reg: 'SI', town: 50, out: 70, towns: [{ n: 'MEDVODE', d0: null, d1: 1786, lamps: [[-60, 1770]] }, { n: 'ZBILJE', d0: 2052, d1: 3548, lamps: [[2058, 2926]] },
       { n: 'VALBURGA', d0: 4082, d1: 4735, lamps: [[4087, 4727]] }, { n: 'SMLEDNIK', d0: 4751, d1: 5289, lamps: [[4755, 5283]] }] },
