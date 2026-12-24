@@ -13,7 +13,8 @@ no names. A track whose map does not lie on its line (the fit: under 70 % of the
 What stays: the parts within 60 m of the centre line and not on the road (1.5 m beyond its edge; on a circuit fitted to its raceway 4 m:
 the circuit's own walls and fences there are the game's barriers already), runs of 3 m and more, simplified to 0.3 m. By a circuit (fitted
 to its raceway) only the hedges and the dry stone walls: its other walls are the circuit's own, the game's barriers and fences. Where a
-track's own module draws OSM's hedges and walls already (OWN), only what lies beyond its band.
+track's own module draws OSM's hedges and walls already (OWN), only what lies beyond its band; on a track in ZA_OGRAJO only what stands
+behind its barrier.
 
 Rows: [kind, height (m), [x, z, ...]] with kind 0 a hedge, 1 a dry stone wall, 2 a wall (stone or not said), 3 a brick wall, 4 a concrete
 wall; the height is OSM's height= where it is given (0.3 to 4 m), else 0 (the builder's own height for the kind).
@@ -35,6 +36,10 @@ OFF_ROAD, OFF_CIRCUIT, MIN_RUN, SIMPL = 1.5, 4.0, 3.0, 0.3
 OWN = {'cusco': REACH, 'harju': REACH, 'isuna': REACH, 'izoard': REACH, 'luanda': REACH, 'lusail': REACH, 'portomoniz': REACH,
        'quezaltepeque': REACH, 'rastro': REACH, 'sacalobra': REACH, 'sakhir': REACH, 'seoul': REACH, 'silkeborg': REACH, 'sosnova': REACH,
        'eljem': 30.0, 'hiva': 30.0, 'livorno': 30.0, 'mombasa': 30.0, 'portobelo': 30.0, 'chapman': 15.0}
+
+# the tracks where only what stands behind the track's barrier is kept (m beyond it: the rail and its posts); the user's choice of 24. 12. 2026
+# (Vaoala: OSM's hedges stand 6-12 m from the centre line, before the rail and with no collision; docs/proge/vaoala.md)
+ZA_OGRAJO = {'vaoala': 0.8}
 
 def kind_of(t):
     """The kind of a barrier way, or None (not a hedge nor a wall of these)."""
@@ -119,6 +124,10 @@ def track(C, raw):
     D = np.concatenate([Gn[i] + (Gn[i + 1] - Gn[i]) * (np.arange(K) / K)[:, None] for i in range(len(Gn) - 1)]); tree = cKDTree(D)
     hw = np.repeat(W if op else np.append(W, W[:1]), K)[:len(D)]
     off = OFF_CIRCUIT if 'raceway' in kinds else OFF_ROAD
+    bar = None
+    if C['id'] in ZA_OGRAJO:   # (the barrier on each side at the dense points; the side by the line's direction: x east, z south, right = (-dz, dx))
+        bl, br = (np.repeat(b if op else np.append(b, b[:1]), K)[:len(D)] + ZA_OGRAJO[C['id']] for b in map(np.asarray, C['ograja']))
+        dx, dz = np.gradient(D[:, 0]), np.gradient(D[:, 1]); bar = lambda P, j: np.where((P[:, 0] - D[j, 0]) * -dz[j] + (P[:, 1] - D[j, 1]) * dx[j] > 0, br[j], bl[j])
     rows, cnt, drop = [], [0] * 5, {'far': 0, 'road': 0, 'short': 0, 'circuit': 0}
     near = OWN.get(C['id'], 0.0)
     for wid, (refs, kd, h) in sorted(bars.items()):
@@ -127,6 +136,7 @@ def track(C, raw):
         P = osm.dense([tuple(XZ[at[r]]) for r in refs], 1.0); dd, j = tree.query(np.asarray(P))
         if dd.min() > REACH: continue
         ok = (dd <= REACH) & (dd >= np.maximum(hw[j] + off, near))
+        if bar is not None: ok &= dd >= bar(np.asarray(P), j)
         runs, cur = [], []
         for p, k_, di in zip(P, ok, dd):
             if k_: cur.append(p)
