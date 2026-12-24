@@ -78,7 +78,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block's limit, Normalni / Visoki: the cabin, the engine bay and the underbody's parts for the garage's view from below, all in few faces; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1420 }, budgetHi: { inner: 1770 },   // (the inner block's limit, Normalni / Visoki, 20 over every car's 1400 / 1750 for the rear doors' cards, the user's decision 24. 12.: the cabin, the engine bay and the underbody's parts for the garage's view from below, all in few faces; drawn only once a door opens, a pane breaks or a part is off)
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
       body: { engine: [1.4, 0.72],   // (where a burning engine's fire comes from: the cover's top)
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
@@ -428,6 +428,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(0.2, 0.72, z - sd * 0.003, 0.3, 0.035, BELT, Object.assign({ dir }, oo));
             K.rect(0.25, 0.45, z - sd * 0.004, 0.5, 0.1, PL2, Object.assign({ dir }, oo));
             if (K.hi) K.bar([-0.02, 0.74, z - sd * 0.004], [0.03, 0.7, z - sd * 0.04], 0.008, ALU, { n: 3, inner: true, host }); }
+          // the rear doors' cards (the body's: these doors stay shut): the same flat panel, a darker plate low on it, the pull strap
+          for (const sd of [-1, 1]) { const z = sd * 0.775, oo = Object.assign({ dir: sd < 0 ? 'z' : '-z' }, o);
+            K.rect(-0.575, 0.6, z, 0.69, 0.56, PL3, oo); K.rect(-0.575, 0.45, z - sd * 0.004, 0.45, 0.1, PL2, oo); K.rect(-0.42, 0.72, z - sd * 0.003, 0.2, 0.035, BELT, oo); }
           if (K.hi) K.driver(-0.36, 1.04, DZ, { inner: true, r: 0.12, lean: 0.3, hands: [0.22, 0.88, 0.15], suit: [0.14, 0.16, 0.2], helmet: [0.93, 0.93, 0.9] });
           const CG = [0.78, 0.79, 0.82], cy = 1.27, bars = [];
           for (const sd of [-1, 1]) {
