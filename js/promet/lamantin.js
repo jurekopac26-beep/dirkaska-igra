@@ -89,12 +89,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }, { caps: { front: { col: P, low: 'bumperF', high: 'bumperF' }, rear: { col: P, cut: 0.62, low: 'bumperR', high: 'tailgate' } },
           glassBendTop: { gf: [20, 38] }, tubCol: [0.05, 0.05, 0.055] });
         const LD = L.decal;
-        // ---- the glasshouse: one black frame along the side from the tail to the B-pillar, the panes in it (the sliding door's on the
+        // ---- the glasshouse: each side window in its own black frame, the pillars between them in paint: they stay when the panes break (the sliding door's on the
         //      right goes with it); the front doors' windows under the A-pillar; the A-pillar in paint ----
         const PANES = [[-2.6, -1.8], [-1.7, -0.95], [-0.85, -0.16], [0.0, 0.84]];
-        LD.band([[-2.66, 0.03], [0.9, 0.03], [0.9, 0.62], [-2.66, 0.62]], B, null, 0.008);
         for (const [x0, x1] of PANES) for (const sd of [-1, 1]) {
           const o = x0 >= 0 && sd > 0 ? { host: 'quarterR' } : { part: 'body' };
+          LD.band([[x0 - 0.02, 0.03], [x1 + 0.02, 0.03], [x1 + 0.02, 0.62], [x0 - 0.02, 0.62]], B, [sd], 0.008, o);
           LD.band([[x0, 0.06], [x1, 0.06], [x1, 0.59], [x0, 0.59]], G, [sd], 0.011, o);
         }
         for (const sd of [-1, 1]) { const o = { host: sd < 0 ? 'doorL' : 'doorR' };

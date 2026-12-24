@@ -98,12 +98,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
             const xm = q.reduce((a, p) => a + p[0], 0) / q.length; face(q.map(p => map(p, sd)), col, [0, out, sd], o || hostAt(xm, sd < 0 ? 'L' : 'R')); } };
         const bandF = (poly, col, sides, lift, o) => lay(poly, ([x, u], sd) => [x, L.prop(x, 'ybelt') + u * (L.prop(x, 'yt') - L.prop(x, 'ybelt')), sd * (L.prop(x, 'w') + u * (L.prop(x, 'wt') - L.prop(x, 'w')) + lift)], col, sides, lift, o, 0.3);
         const sideF = (poly, col, sides, lift, o) => lay(poly, ([x, y], sd) => [x, y, sd * (L.prop(x, 'w') + lift)], col, sides, lift, o, 0);
-        // ---- the glasshouse: one black frame along the side from the tail to the B-pillar, the panes in it (the sliding door's on the
+        // ---- the glasshouse: each side window in its own black frame, the pillars between them in paint: they stay when the panes break (the sliding door's on the
         //      left goes with it); the front doors' windows under the A-pillar; the A-pillar in paint ----
         const PANES = [[-2.6, -1.8], [-1.7, -0.95], [-0.85, -0.16], [0.0, 0.84]];
-        bandF([[-2.66, 0.03], [0.9, 0.03], [0.9, 0.62], [-2.66, 0.62]], B, null, 0.008);
         for (const [x0, x1] of PANES) for (const sd of [-1, 1]) {
           const o = x0 >= 0 && sd < 0 ? { host: 'quarterL' } : { part: 'body' };
+          bandF([[x0 - 0.02, 0.03], [x1 + 0.02, 0.03], [x1 + 0.02, 0.62], [x0 - 0.02, 0.62]], B, [sd], 0.008, o);
           bandF([[x0, 0.06], [x1, 0.06], [x1, 0.59], [x0, 0.59]], G, [sd], 0.011, o);
         }
         for (const sd of [-1, 1]) { const o = { host: sd < 0 ? 'doorL' : 'doorR' };
