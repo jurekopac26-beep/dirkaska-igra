@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext) return;
-  const API = World.api, { box, cyl, gable, crAt, rng, vary, lerp } = API;
+  const API = World.api, { box, cyl, gable, crAt, rng, vary, lerp, crH } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const PI = Math.PI;
   const C = {
@@ -69,9 +69,17 @@
 
     /* ---- street-side parking: a gravel strip along the barrier line (its outer ring in the ground's own colour: no seam), a few cars nose to tail;
        only on the side OSM has it, where the line has no rail and the ground beyond it is level (else it is left out: st.miss) ---- */
+    // (demo, the paved road only: the gravel wears out unevenly into the ground at its ends and outer rim, in the ground's own mesh and grain, and runs in towards the road; as a plain patch it lay there as a sharp rectangle)
+    const stripM = (d0, d1, side, v0, v1) => { const nu = Math.round(d1 - d0), nv = Math.round((v1 - v0) / 0.6), V = [], ss = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (let a = 0; a <= nu; a++) { const F = fr(d0 + (d1 - d0) * a / nu, side); for (let b = 0; b <= nv; b++) { const v = v0 + (v1 - v0) * b / nv, [x, z] = F.at(0, v), u = Math.min(a, nu - a), n = crH(Math.round(x), Math.round(z), 51), edge = !(a && b && a < nu && b < nv);
+        const k = edge && b ? 0 : ss(0, 4.5, u - 1.6 * n - 1.2 * (v - v0) / (v1 - v0)) * ss(0, 1.2, v1 - v - 0.8 * n) * (b ? 1 : 0.55), g = gcol(x, z), l = 0.92 + 0.14 * n;
+        V.push([[x, gy(x, z) + (edge ? 0.015 : 0.05), z], [0, 1, 2].map(q => g[q] + (C.gravel[q] * l - g[q]) * k), k]); } }
+      for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const i = a * (nv + 1) + b, [p0, p1, p2, p3] = (side > 0 ? [i, i + nv + 1, i + nv + 2, i + 1] : [i + 1, i + nv + 2, i + nv + 1, i]).map(j => V[j]);
+        K.krpa(p0[0], p1[0], p2[0], p3[0], [p0[1], p1[1], p2[1], p3[1]], [p0[2], p1[2], p2[2], p3[2]]); } };
     const strip = (d0, d1, side, v0, v1) => { const nu = Math.max(2, Math.round((d1 - d0) / 2)), nv = Math.max(2, Math.round((v1 - v0) / 1.6)), V = [];
       for (let a = 0; a <= nu; a++) { const F = fr(d0 + (d1 - d0) * a / nu, side); for (let b = 0; b <= nv; b++) { const [x, z] = F.at(0, v0 + (v1 - v0) * b / nv), k = 0.93 + R() * 0.12, edge = !(a && b && a < nu && b < nv);
         V.push([[x, gy(x, z) + 0.06, z], edge ? gcol(x, z) : [C.gravel[0] * k, C.gravel[1] * k, C.gravel[2] * k]]); } }
+      if (T.def.id === 'pikes') return stripM(d0, d1, side, 0.25, v1);
       for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const i = a * (nv + 1) + b, q = side > 0 ? [i, i + nv + 1, i + nv + 2, i + 1] : [i + 1, i + nv + 2, i + nv + 1, i], [p0, p1, p2, p3] = q.map(j => V[j]);
         K.noShadow(p0[0][0], p0[0][2]).quadUp(p0[0], p1[0], p2[0], p3[0], [p0[1], p1[1], p2[1], p3[1]]); } };
     const bay = (name, d, side, L, cars, W) => { let best = null; W = W || 5.4;

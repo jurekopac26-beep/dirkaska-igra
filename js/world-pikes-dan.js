@@ -114,10 +114,10 @@
 
     /* ---- groups ---- */
     // spectators standing in rows behind a fence at 'ex', facing the road
-    const rowsOf = (sa, sb, side, ex, rows, dens) => { let n = 0;
+    const rowsOf = (sa, sb, side, ex, rows, dens) => K.vrste(() => { let n = 0;   // (K.vrste: only small groups of them stay)
       for (let s = sa; s < sb; s += 1.05) for (let r = 0; r < rows; r++) { if (R() > dens - r * 0.12) continue;
         const p = pt(s + (R() - 0.5) * 0.4, side, ex + r * 1.05 + (R() - 0.5) * 0.3); if (hard(p.x, p.z) || taken(p.x, p.z, 0.3) || slope(p.x, p.z) > 0.75) continue; if (fan(p.x, p.z, -p.ox, -p.oz, r === 0 && R() < 0.2)) n++; }
-      return n; };
+      return n; });
     // a camp on the slope: small tents, umbrellas, people sitting and standing in clusters, a cooler
     const camp = (sa, sb, side, tents, groups) => {
       for (let k = 0, t = 0; k < tents * 6 && t < tents; k++) { const p = pt(sa + R() * (sb - sa), side, 6.5 + R() * 11); if (!free(p, 1.6, 4, 1.5) || slope(p.x, p.z) > 0.8) continue; claim(p, 1.6); dome(p, pick(DOMES)); t++; }

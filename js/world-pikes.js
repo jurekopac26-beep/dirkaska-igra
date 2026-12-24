@@ -8,7 +8,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun, cyl, gable,
+    Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun: crowdRun0, cyl, gable,
     hex, ico, lerp, pikesProps, rng, rock, sstep, valueNoise2, vary, waterMat
   } = API;
   let T;   // (World's, for the build under way)
@@ -22,6 +22,20 @@
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
   const pkBliz = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.dd < 15; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };   // (right by the road, where a tree is seen whole and near: its full detail; the caller's last answer of pkNear stays)
   const crowdPut = (C, x, y, z, fx, fz, o, row) => !PK_REDKO ? crowdPut0(C, x, y, z, fx, fz, o, row) : pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
+  /* the rows behind the barriers in small groups (demo, 24. 12., the paved road only): of the people of a run only those round the middle of some 13 m stretches stay
+     (and now and then one alone); the others are noted in CR.pkGone and taken out just before crowdFinish, so that nothing placed after them moves. No shade strips. */
+  const pkSkupina = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), n = pkNear(x, z), i = n.i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return true;
+    const s = i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 2, k = Math.floor(s / 13);
+    return crH(k, sd, 91) < 0.55 && Math.abs(s - (k + 0.3 + 0.4 * crH(k, sd, 92)) * 13) < 1.5 + 2 * crH(k, sd, 93) || crH(x, z, 94) < 0.03; };
+  const pkVrste = (C, fn) => { if (!PK_REDKO) return fn(); const p = C.ppl.put, G = C.pkGone || (C.pkGone = new Set());
+    C.ppl.put = function (x, y, z, ...a) { if (!pkSkupina(x, z)) G.add(x + ',' + z); return p.call(this, x, y, z, ...a); };
+    try { return fn(); } finally { delete C.ppl.put; } };
+  const pkRazredci = (C) => { const G = C.pkGone; if (!G || !G.size) return; C.ppl.cull((x, z) => G.has(x + ',' + z));
+    for (const [k, L] of [...C.sp]) { const M = []; for (let q = 0; q < L.length; q += 2) if (!G.has(L[q] + ',' + L[q + 1])) M.push(L[q], L[q + 1]); if (M.length === L.length) continue; C.n -= (L.length - M.length) / 2; if (M.length) C.sp.set(k, M); else C.sp.delete(k); } };
+  const crowdRun = (C, sa, sb, side, o) => !PK_REDKO ? crowdRun0(C, sa, sb, side, o) : pkVrste(C, () => crowdRun0(C, sa, sb, side, Object.assign({}, o, { strip: false })));
+  // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
+  // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
+  const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
   API.sync.push(() => { ({ T } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; });   // (by its id: this file's material and helpers serve other paved roads too)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
@@ -221,7 +235,7 @@
     }
     if (xs) { const [v, f] = xs, o = nb + na, M = 1 / +pkGMean.toFixed(3);   // (the shader's own rounding of the mean)
       pos.set(v.P, nb * 3); nor.set(v.N, nb * 3); col.set(v.C, nb * 3); uv.set(v.U, nb * 2);
-      if (cov) for (let q = 0; q < na; q++) { const x = v.P[q * 3], z = v.P[q * 3 + 2], c = pkCover(x, z, v.P[q * 3 + 1], v.N[q * 3 + 1]), d = pkNear(x, z).d - PK.vw; cov[(nb + q) * 2] = c[0] * sstep(0.1, 3.2, d); cov[(nb + q) * 2 + 1] = c[1]; }   // (the verge: graded gravel by the road, the slope's own stones at its outer edge)
+      if (cov) for (let q = 0; q < na; q++) { const x = v.P[q * 3], z = v.P[q * 3 + 2], c = pkCover(x, z, v.P[q * 3 + 1], v.N[q * 3 + 1]), d = pkNear(x, z).d - PK.vw; cov[(nb + q) * 2] = c[0] * sstep(0.1, 3.2, d); cov[(nb + q) * 2 + 1] = c[1]; const w = PK.gola && PK.gola.get(Math.fround(x) + ',' + Math.fround(z)); if (w) { cov[(nb + q) * 2] *= 1 - w; cov[(nb + q) * 2 + 1] *= 1 - w; } }   // (the verge: graded gravel by the road, the slope's own stones at its outer edge)
       pos.set(f.P, o * 3); nor.set(f.N, o * 3); for (let q = 0; q < nf * 3; q++) col[o * 3 + q] = f.C[q] * M; stp.fill(2, o); }   // (steep 2: plain, no grit, no relief)
     const idx = nv > 65535 ? new Uint32Array(m * m * 6 + na + nf) : new Uint16Array(m * m * 6 + na + nf); k = 0;
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1; idx[k++] = p; idx[k++] = c; idx[k++] = q; idx[k++] = q; idx[k++] = c; idx[k++] = d; }
@@ -1243,7 +1257,7 @@
         c = hh < -0.08 ? sil : hh < 0.12 ? mud : hh < 0.45 ? mix(mud, bank, sstep(0.12, 0.45, hh)) : mix(bank, gc, sstep(0.45, 1.2, hh));
         return [[x, y, z], c]; }); });
       for (let k = 0; k < NA; k++) { const P = ring[k], Q = ring[(k + 1) % NA], g = K.noShadow(P[2][0][0], P[2][0][2]);   // (the shore lies on the ground: no shadow)
-        for (let q = 0; q < nD - 1; q++) g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]); }
+        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_REDKO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
       // the water: a polar grid out a little under the shore; teal, darker in the deep middle, lighter over the shallows (uv in metres: the texture scrolls, out.dyn.water)
       const wg = new GB(true), WR = [0.12, 0.35, 0.58, 0.77, 0.9, 0.96, 1.0, 1.06], NW = 60, wc = [[0.74, 0.8, 0.8], [0.76, 0.82, 0.82], [0.83, 0.88, 0.87], [0.96, 1.0, 0.95], [1.14, 1.17, 1.02], [1.23, 1.25, 1.05], [1.32, 1.33, 1.08], [1.32, 1.33, 1.08]];
       const WF = [0, 0, 0, 0, 0, 0.5, 1, 1], fm = new Map(), fk = (x, z) => x.toFixed(2) + ',' + z.toFixed(2);   // the foam line along the shore (per ring; looked up per vertex by its position)
@@ -1256,7 +1270,7 @@
       // normal (the sun glints off them), the sky mirrored by a Fresnel term (paler toward the far side, where the view grazes it), a warm sheen towards the low sun
       // where no shadow falls, the foam line lapping at the shore
       const wgm = wg.geometry(), pa = wgm.attributes.position, fo = new Float32Array(pa.count); for (let k = 0; k < pa.count; k++) fo[k] = fm.get(fk(pa.getX(k), pa.getZ(k))) || 0; wgm.setAttribute('foam', new THREE.BufferAttribute(fo, 1));
-      const wmt = new THREE.MeshPhongMaterial({ map: K.tex.water, color: 0x80865c, shininess: 70, specular: 0x5d7a80, vertexColors: true }), f3 = (v) => v.toFixed(3);
+      const wmt = new THREE.MeshPhongMaterial({ map: K.tex.water, color: 0x80865c, shininess: 70, specular: PK_REDKO ? 0x141a1c : 0x5d7a80, vertexColors: true }), f3 = (v) => v.toFixed(3);
       const wav = [[0.8, 0.6, 3.1, 14, 0.028], [-0.5, 0.87, 1.9, 19, 0.018], [0.97, -0.26, 1.2, 29, 0.01], [-0.9, -0.44, 0.75, 41, 0.006]].map(([dx, dz, l, n, a]) => { const f = TAU / l;
         return 'pkG += ' + f3(a * f) + ' * vec2( ' + f3(dx) + ', ' + f3(dz) + ' ) * cos( dot( vLw.xy, vec2( ' + f3(dx * f) + ', ' + f3(dz * f) + ' ) ) + pkPh * ' + n.toFixed(1) + ' );\n'; }).join('');
       wmt.onBeforeCompile = (sh) => {
@@ -1269,17 +1283,18 @@
             'vec3 pkR = reflect( -geometry.viewDir, normal ), pkRw = ( vec4( pkR, 0.0 ) * viewMatrix ).xyz;',
             'float pkF = pow( 1.0 - clamp( dot( normal, geometry.viewDir ), 0.0, 1.0 ), 1.7 );',
             'vec3 pkSky = mix( vec3( 0.86, 0.84, 0.82 ), vec3( 0.55, 0.68, 0.9 ), smoothstep( 0.05, 0.75, pkRw.y ) );',
+            PK_REDKO ? '#ifdef USE_FOG\npkSky = fogColor * mix( vec3( 1.0 ), vec3( 0.62, 0.78, 1.0 ), smoothstep( 0.05, 0.75, pkRw.y ) );\n#endif' : '',   // (the paved road: the sky of the moment; it was as bright at night and in the rain as by day)
             'outgoingLight = mix( outgoingLight, pkSky, clamp( 0.04 + 0.95 * pkF, 0.0, 0.65 ) );',
             '#if NUM_DIR_LIGHTS > 0',
             'vec3 pkU = max( dot( normal, directionalLights[ 0 ].direction ), 0.0 ) * directionalLights[ 0 ].color * diffuseColor.rgb;',
             'float pkSh = clamp( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( dot( pkU, vec3( 1.0 ) ), 1e-4 ), 0.0, 1.0 ), pkSd = max( dot( pkR, directionalLights[ 0 ].direction ), 0.0 );',
-            'outgoingLight += directionalLights[ 0 ].color * pkSh * ( 0.16 * pow( pkSd, 5.0 ) + 1.4 * pow( pkSd, 90.0 ) );',
+            'outgoingLight += directionalLights[ 0 ].color * pkSh * ( ' + (PK_REDKO ? '0.07 * pow( pkSd, 5.0 ) + 0.5 * pow( pkSd, 320.0 )' : '0.16 * pow( pkSd, 5.0 ) + 1.4 * pow( pkSd, 90.0 )') + ' );',
             '#endif',
             'float pkFo = smoothstep( 0.45, 0.95, vFoam + 0.14 * sin( pkPh * 9.0 + vLw.x * 0.9 + vLw.y * 1.3 ) ) * ( 0.7 + 0.3 * sin( vLw.x * 3.1 - vLw.y * 2.3 ) );',
             'vec3 pkL = ( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse ) / max( diffuseColor.rgb, vec3( 0.03 ) );',
-            'outgoingLight = mix( outgoingLight, vec3( 0.8, 0.82, 0.8 ) * pkL, 0.85 * pkFo );'].join('\n'));
+            'outgoingLight = mix( outgoingLight, vec3( 0.8, 0.82, 0.8 ) * pkL, ' + (PK_REDKO ? '0.3' : '0.85') + ' * pkFo );'].join('\n'));
       };
-      wmt.customProgramCacheKey = () => 'pkLake';
+      { const key = PK_REDKO ? 'pkLake2' : 'pkLake'; wmt.customProgramCacheKey = () => key; }
       const wm = new THREE.Mesh(wgm, wmt);
       wm.receiveShadow = true; wm.matrixAutoUpdate = false; K.root.add(wm); K.out.dyn.water = K.tex.water;
       // the spillway where the dam's outer face drops the most (towards the valley): a concrete lip at the water, a slab across the crest, the chute with its
@@ -1502,9 +1517,9 @@
       const C = 8, M = 80, nx = Math.ceil((x1 - x0 + 2 * M) / C) + 1, nz = Math.ceil((z1 - z0 + 2 * M) / C) + 1, bx = x0 - M, bz = z0 - M;
       const env = new Float32Array(nx * nz), gy = new Float32Array(nx * nz);
       for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {
-        const x = bx + a * C, z = bz + b * C, y = pkGround(x, z); let e = 0;
-        for (const r of rs) { if (!r[3]) continue; const d = Math.hypot(x - r[0], z - r[1]); if (d < 78) e = Math.max(e, r[3] * sstep(78, 38, d) * sstep(-45, -18, y - r[2]) * sstep(60, 30, y - r[2])); }
-        env[b * nx + a] = e * sstep(0.9, 0.45, pkSlope(x, z)); gy[b * nx + a] = Math.max(y, pkGround(x + 5, z), pkGround(x - 5, z), pkGround(x, z + 5), pkGround(x, z - 5));   // (the highest ground around: the blanket stays clear of bumps between its vertices)
+        const x = bx + a * C, z = bz + b * C, y = pkGround(x, z); let e = 0, dm = 99;
+        for (const r of rs) { if (!r[3] && !PK_REDKO) continue; const d = Math.hypot(x - r[0], z - r[1]); dm = Math.min(dm, d); if (d < 78) e = Math.max(e, r[3] * sstep(78, 38, d) * sstep(-45, -18, y - r[2]) * sstep(60, 30, y - r[2])); }
+        env[b * nx + a] = e * sstep(0.9, 0.45, pkSlope(x, z)) * (PK_REDKO ? sstep(14, 40, dm) : 1); gy[b * nx + a] = Math.max(y, pkGround(x + 5, z), pkGround(x - 5, z), pkGround(x, z + 5), pkGround(x, z - 5));   // (the highest ground around: the blanket stays clear of bumps between its vertices)
       }
       const pos = [], ae = [], al = [], idx = [];
       for (let L = 0; L < 2; L++) {
@@ -1524,7 +1539,7 @@
             'vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
           fragmentShader: 'uniform sampler2D uTex; ' + (lit ? 'uniform vec3 uCol; ' : '') + 'varying vec2 vA, vB; varying float vE, vL;\n#include <fog_pars_fragment>\n' +
             'void main() { float n = texture2D(uTex, vA).r * 0.65 + texture2D(uTex, vB).r * 0.35; float c = smoothstep(0.6 - 0.2 * vE, 0.78 - 0.1 * vE, n);\n' +
-            'gl_FragColor = vec4(mix(vec3(0.74, 0.77, 0.82), vec3(0.97, 0.98, 1.0), smoothstep(0.45, 0.85, n))' + (lit ? ' * uCol' : '') + ', c * vE * (vL > 0.5 ? 0.55 : 0.72));\n#include <fog_fragment>\n}' });
+            'gl_FragColor = vec4(mix(vec3(0.74, 0.77, 0.82), vec3(0.97, 0.98, 1.0), smoothstep(0.45, 0.85, n))' + (lit ? ' * uCol' : '') + ', c * vE * (vL > 0.5 ? ' + (lit ? '0.3 : 0.4' : '0.55 : 0.72') + '));\n#include <fog_fragment>\n}' });
         cm = new THREE.Mesh(g, mat); cm.renderOrder = 5; cm.matrixAutoUpdate = false; cm.name = 'pkCloudRidge'; root.add(cm);
       }
     }
@@ -2697,7 +2712,7 @@
       if (R() < 0.35) { const [dx, dz] = L(0.8 + R(), 1.1), a = R() * TAU, sit = R() < 0.5; if (!hard(dx, dz)) dog(dx, dz, sit ? fx : Math.cos(a), sit ? fz : Math.sin(a), sit); }
       if (R() < 0.6) {   // the photographer, a few metres nearer the road
         for (const u of [-1, 1.5, 3]) { const w = v - 2.4, [px, pz] = L(u, w), tr = R() < 0.35; if (pkNear(px, pz).dd < 1.6 || hard(px, pz) || busy(px, pz, 0.8)) continue;
-          const lk = (R() - 0.5) * 0.8, p = pers(px, pz, fx + tx * (lk + (tr ? 0 : 0.4)), fz + tz * (lk + (tr ? 0 : 0.4)), false); if (p) camera(px, pz, p, tr); break; }
+          const lk = (R() - 0.5) * 0.8, p = pers(px, pz, fx + tx * (lk + (tr ? 0 : 0.4)), fz + tz * (lk + (tr ? 0 : 0.4)), false); if (p && !pkRedko(px, pz)) camera(px, pz, p, tr); break; }
       }
       if (withBan) { const [bx, bz] = L((R() - 0.5) * 2, -2.6 - R()); banner(bx, bz, fx, fz, 3.6 + R() * 1.2); }
       K.excl.push({ x, z, r: 3.3 }); nCamp++; return true;
@@ -3013,16 +3028,17 @@
       for (let k = 0; k < n; k++) {
         const e = Math.min(wd, k < k0 ? 1 : k - k0 + 1), a = P[Math.max(0, k - e)], b = P[Math.min(n - 1, k + e)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, mx = -hz, mz = hx, t = (k - k0) * st;
         let hw = hm + J.fl * Math.max(0, 1 - Math.max(0, t) / Lf) ** 2; if (J.lot) hw += J.lot * (fin ? sstep(r.t - 18, r.t - 10, t) : sstep(r.t - 16, r.t - 11, t)); if (fin) hw -= 2.5 * (1 - Math.sqrt(1 - clamp((t - r.t + 2.5) / 2.5, 0, 1) ** 2));
-        const fade = J.lot || J.apron ? 0 : sstep(r.t - 10, r.t, t), us = J.gravel ? [-hw - 0.8, -hw, -hm, -1.06, -0.96, -0.6, -0.5, 0, 0.5, 0.6, 0.96, 1.06, hm, hw, hw + 0.8] : fin ? [-hw - 0.8, ...Array.from({ length: 13 }, (_, j) => hw * (j - 6) / 6), hw + 0.8] : [-hw - 0.8, -hw, -hm, 0, hm, hw, hw + 0.8], ne = us.length - 1;
+        const izt = PK_REDKO && (J.gravel || J.dirt) && !J.lot && !J.apron, tp = izt ? 1 - 0.7 * sstep(r.t - Math.min(15, r.t * 0.4), r.t, t + 5 * (crH(k, r.t, 41) - 0.5)) : 1;   // (izt: the far end runs out, narrower and into the ground's colour)
+        const fade = J.lot || J.apron ? 0 : izt ? sstep(r.t - Math.min(17, r.t * 0.5), r.t - 1, t) : sstep(r.t - 10, r.t, t), us0 = J.gravel ? [-hw - 0.8, -hw, -hm, -1.06, -0.96, -0.6, -0.5, 0, 0.5, 0.6, 0.96, 1.06, hm, hw, hw + 0.8] : fin ? [-hw - 0.8, ...Array.from({ length: 13 }, (_, j) => hw * (j - 6) / 6), hw + 0.8] : [-hw - 0.8, -hw, -hm, 0, hm, hw, hw + 0.8], us = tp < 1 ? us0.map(u => u * tp) : us0, ne = us.length - 1;
         const pts = us.map((u, j) => { let x = P[k][0] + mx * u, z = P[k][1] + mz * u; const lt = latOf(x, z, F, sd);
           if (lt < w + 0.03 && dN > 0.2) { x += h0x * (w + 0.03 - lt) / dN; z += h0z * (w + 0.03 - lt) / dN; }   // (slid out along the side road onto the Highway's edge)
-          const edge = j === 0 || j === ne, y = (fin && !edge && lt > w + 1 ? Math.max(under(x, z), under(x - 0.6, z), under(x + 0.6, z), under(x, z - 0.6), under(x, z + 0.6)) : under(x, z)) + (edge ? 0.012 : 0.035 + 0.03 * sstep(0, 2, near(x, z).dd)), g = gcol(x, z), trk = J.gravel && Math.abs(Math.abs(u) - 0.78) < 0.2;
-          return [x, y, z, edge ? g : mix(sh(trk ? trkC : base, 0.93 + 0.14 * crH(x, z, 31)), g, J.lot && k === n - 1 ? 0.6 : fade)]; });
+          const edge = j === 0 || j === ne, y = (fin && !edge && lt > w + 1 ? Math.max(under(x, z), under(x - 0.6, z), under(x + 0.6, z), under(x, z - 0.6), under(x, z + 0.6)) : under(x, z)) + (edge ? 0.012 : 0.035 + 0.03 * sstep(0, 2, near(x, z).dd)), g = gcol(x, z), trk = J.gravel && Math.abs(Math.abs(us0[j]) - 0.78) < 0.2;
+          return [x, y, z, edge ? g : mix(sh(trk ? trkC : base, 0.93 + 0.14 * crH(x, z, 31)), g, J.lot && k === n - 1 ? 0.6 : fade), edge ? 0 : 1 - fade]; });
         S.push({ t, hx, hz, mx, mz, hw, us, pts });
       }
       for (let k = 0; k + 1 < n; k++) { const A = S[k].pts, B = S[k + 1].pts;
         for (let j = 0; j + 1 < A.length; j++) { const a = A[j], b = A[j + 1], c = B[j + 1], d = B[j]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) + Math.hypot(d[0] - c[0], d[2] - c[2]) < 0.02) continue;
-          K.noShadow(a[0], a[2]).quadUp(a, b, c, d, [a[3], b[3], c[3], d[3]]); } }
+          if (PK_REDKO && (J.gravel || J.dirt)) pkKrpa(K, a, b, c, d, [a[3], b[3], c[3], d[3]], [a[4], b[4], c[4], d[4]]); else K.noShadow(a[0], a[2]).quadUp(a, b, c, d, [a[3], b[3], c[3], d[3]]); } }
       return S;
     };
     const sec = (S, t) => { let k = 0; while (k + 1 < S.length && Math.abs(S[k + 1].t - t) < Math.abs(S[k].t - t)) k++; return S[k]; };
@@ -4470,7 +4486,7 @@
     const crowd = (sa, sb, side, rows, dens0, extra) => {   // spectators on the ground behind the barrier, facing the road
       for (let s = sa; s < sb; s += 1.1) for (let row = 0; row < rows; row++) { if (R() > dens0 - row * 0.12) continue;
         const ex = (extra || 2.6) + row * 1.1 + (R() - 0.5) * 0.4 + (hOn(T.idx(s), side) ? 0.9 : 0), [x, z] = onSide(s, side, ex); if (pkNear(x, z).dd < 1.2) continue;
-        const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; if (vrhN >= 0) { vrhN++; continue; } crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
+        const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; if (vrhN >= 0) { vrhN++; continue; } pkVrste(CR, () => crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2)); }
       const [x, z] = onSide((sa + sb) / 2, side, 5), e = { x, z, r: (sb - sa) / 2 + 6 }; excl.push(e); crSoft.add(e);
     };
     const carPk = (x, z, rot, col, yS, kind) => { const g = scen.get(x, z), y = yS === undefined ? pkGround(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot);   // parked car
@@ -4648,7 +4664,8 @@
     yield;
 
     /* ---- the real course's landmarks and race-day details (each in its own function above, on its own random stream: R is not drawn from) ---- */
-    const K = { root, out, tex, dens, N, w, P, scen, noShadow, flatAt, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, osmV, mk,
+    PK.gola = new Map();
+    const K = { krpa: (...a) => pkKrpa(K, ...a), vrste: (fn) => pkVrste(CR, fn), root, out, tex, dens, N, w, P, scen, noShadow, flatAt, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, osmV, mk,
       mats: { tMat, aMat, sMat, matV },
       putPerson: (x, z, ro, col, staff) => crowdPut(CR, x, pkGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col, staff }, 1) };   // (staff: a marshal or a photographer, kept on the real tracks: World's fansOn)   // a spectator facing ro (no draws from R)
     pkLandmarks(K);
@@ -4892,7 +4909,7 @@
         m.setIndex(new THREE.BufferAttribute(idx, 1)); m.computeBoundingSphere(); add(m); }
       for (const f of flat.values()) add(pkTileGeo(0, 0, 0, f)); }   // (on a tile that is not built: a mesh of its own)
     ban.addTo(new THREE.MeshLambertMaterial({ map: pkAtlas(cpAlt), side: THREE.FrontSide }));
-    crowdFinish(CR, root, out);
+    pkRazredci(CR); crowdFinish(CR, root, out);
     { // the spectators in smaller cells than the shared layer's 128 m chunks: a view only ~60 m across sees a tenth of such a chunk's people in the W's, and the vertices are paid per chunk
       const grp = root.getObjectByName('crowds'), C = 40, m4 = new THREE.Matrix4(), c3 = new THREE.Color();
       for (const im of grp.children.slice()) {
