@@ -321,7 +321,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dLimuzina = (m, v) => { dSkupno(m, v); Object.assign(m.antena, { fin: [-1.15, 0], part: 'aerial' }); };   // (its fin aerial is a part of its own: plimuzina-x.js)
   const dElektricni = (m, v) => { const { N, w, wt, xScr, xRoofR } = v; dSkupno(m, v);
     for (const id of ['turbo', 'filter_zraka', 'auspuh', 'streha', 'stresna_zajemalka', 'prtljaznik', 'antena', 'zaluzije']) delete m[id];   // (no engine; the glass roof and the glass hatch: no rack, no scoop, no lid, its aerial the fin)
-    m.zarometi.s = 0.33;
+    m.zarometi.s = 0.33; delete m.nalepke.roof; m.nalepke.side[0][0] = r3(m.nalepke.side[0][0] + 0.45);   // (no stickers on the glass roof)
     m.relijske_luci.roof[0] = r3(xScr + 0.006);   // (the bar's feet on the header before the glass roof)
     m.zamasek = { x: r3(-v.b - 0.05), y: 0.92, z: r3(-(w + 0.002)), r: 0.05 }; };
   const dMestni = (m, v) => { const { N, w, ybE } = v;

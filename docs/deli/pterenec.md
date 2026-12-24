@@ -1,4 +1,4 @@
-# PTERENEC: deli iz garaže
+# TERENEC (`pterenec`): deli iz garaže
 
 Kategorija: Promet (vozila v prometu). Skupni dogovor: [`docs/deli.md`](../deli.md); skupna mesta delov prometnih vozil nastanejo v `mk()` v `js/cars/promet.js` (zastavica `deli` v vrstici vozila), popravki tega vozila so v njegovi vrstici ali v `js/cars/pterenec-x.js`.
 

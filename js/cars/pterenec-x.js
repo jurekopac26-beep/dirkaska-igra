@@ -43,14 +43,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // the garage's parts (docs/deli.md, docs/deli/pterenec.md): the places from the row (mk(), deli: 1), set here for this shell and its own
   // pieces: the round lamps and the grille in the upright face, the steel bars for bumpers, the tall corner lamps, the big mirrors.
   // None: krilo, prtljaznik (the spare wheel on the side-hinged tailgate), streha, stresna_zajemalka (the roof rack over the whole roof)
-  if (def.mounts) { const m = def.mounts, C = 2 * Math.PI / 14;
+  if (def.mounts) { const m = def.mounts, C = 2 * Math.PI / 8;
     for (const id of ['krilo', 'prtljaznik', 'streha', 'stresna_zajemalka']) delete m[id];
     Object.assign(m, {
       zarometi: { x: r3(N + 0.006), y0: hlY, lean: 0, zc: hlZ, yc: hlY, s: 0.53, hosts: ['headL', 'headR'], socket: 'host',
-        shape: Array.from({ length: 14 }, (_, i) => [r3(hlR * Math.cos(i * C)), r3(hlR * Math.sin(i * C))]), bulge: 0.02, ringW: 0.018 },
+        shape: Array.from({ length: 8 }, (_, i) => [r3(hlR * Math.cos(i * C)), r3(hlR * Math.sin(i * C))]), bulge: 0.02, ringW: 0.018 },
       aero: { xf: r3(N + 0.045), xr: r3(T - 0.03), w: r3(w - 0.14), yf: 0.42, yr: 0.52, ws: r3(w + 0.035), partF: 'bumperF', partR: 'bumperR', canY: 0.46, exh: [r3(-(w - 0.32)), 0.032] },
       hauba: { x0: r3(xCowl + 0.05), x1: r3(N - 0.1), w: r3(w - 0.16), rel: true },
-      maska: { x: r3(N + 0.004), y0: hlY, lean: 0, yc: hlY, w: 0.9, h: 0.24 },
+      maska: { x: r3(N + 0.004), y0: hlY, lean: 0, yc: hlY, w: 0.9, h: 0.24, comb: 1.6 },   // (comb: a tall grille's cells larger, within the room for one part)
+      soncni_pas: { x: [r3(xScr + 0.01), r3(xScr + 0.11)] },
       zmigavci: { front: { x: r3(N + 0.005), y: hlY, z: 0.79, w: 0.07, h: 0.12, parts: ['headL', 'headR'] }, side: { x: r3(a - 0.1), y: 0.98, z: r3(w + 0.006), host: 'body' },
         rear: { x: r3(T - 0.031), y: 0.57, z: 0.52, part: 'bumperR' }, mirror: { x: r3(xCowl - 0.0895), y: r3(B + 0.05), z: r3(w + 0.07), w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [r3(N + 0.046), 0.52, 0.4], nose: [r3(N - 0.02), 0.86], intake: [r3(N + 0.046), 0.595, 0.9, 0.04], roof: [r3(xScr - 0.05), 0.5],
