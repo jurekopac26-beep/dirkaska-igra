@@ -35,6 +35,16 @@
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
   for (const e of DATA.elementi) { const S = SHOWN[e.id]; if (!S) continue;
     EL[e.id] = { n: S[0], k: S[1], c: e.kategorije.map(k => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], m.cena_eur, [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
+  // THE PARTS IN THE AIR (odločitev 24. 12.: the garage's wind tunnel plays when such a part is bought, js/garage.js): ONE list for every
+  // element of the game's list of parts (the ones the garage does not sell yet too, and what is added to it later) and every vehicle.
+  // A row: the element ('*': any of them), the words in an option's Slovenian name and what it gives (none: every option of the element):
+  // the wings and the spoilers, the aero kits (the front spoiler, the sills, the diffuser, the bumpers), the roof scoops, a bonnet with
+  // vents or a scoop, a grille with slats; of any element an option with a spoiler, a diffuser, a deflector, sills, a bumper or less drag
+  const ZRAK = [['krilo'], ['aero'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/],
+    ['*', /spojler|difuzor|deflektor|manj upora|\b(prag|pragi|pragovi)\b|odbijač(?![a-zčšž])/]];
+  const AIR = {}; for (const e of DATA.elementi) AIR[e.id] = e.kategorije.map(k => k.moznosti.map(m => { const s = ((m.ime || '') + ' · ' + (m.kaj_nudi || '')).toLowerCase();
+    return ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));
+  const zrak = (el, t, j) => !!(AIR[el] && AIR[el][t] && AIR[el][t][j]);   // (el: the element, t: its tab, j: its place)
   // the service's four (the menu's tiles): [sl, en] name, what it is ([sl, en])
   const SERVICE = [[['Pranje', 'Wash'], ['Pena, voda, vosek', 'Foam, water, wax']], [['Karoserija', 'Bodywork'], ['Praske in udrtine', 'Scratches and dents']],
     [['Motor in olje', 'Engine and oil'], ['Olje, filtri, svečke', 'Oil, filters, spark plugs']], [['Popoln servis', 'Full service'], ['Vse troje, −15 %', 'All three, −15 %']]];
@@ -98,7 +108,7 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
 /* The parts a car already has, in the game's upgrade screen (the user's answer d14-cene-ponovno, A, 25. 12. 2026: a part or an upgrade once
    bought, taken off and put back, is fitted free; the first purchase at the full price). Which parts are the car's: the garage's list of
