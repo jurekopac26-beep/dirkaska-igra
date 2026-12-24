@@ -1649,7 +1649,7 @@
         nTrees++; }
       clump.addTo(root, true); }
     const lt = World.rastje ? World.rastje.listje(def, tk) : null;   // (Realizem G: the measured hue on the spruce's and the mats' green vertices)
-    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2))));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
+    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), L.treeShLo)); if (L.treeLodHi) out.treeLodHi = L.treeLodHi;   // (L.shrubShadow 0: the dwarf pine and the juniper cast none; L.treeShLo, Llogara's: their shadows from the coarser copies above NIZKA too; L.treeLodHi: treeLod below)
     treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
@@ -1703,6 +1703,7 @@
       for (let k = 0; k < q.length; k += ca.itemSize) if (q[k + 1] > q[k]) { q[k] *= PLT[0]; q[k + 1] *= PLT[1]; q[k + 2] *= PLT[2]; } ca.needsUpdate = true; }
     if (PLT || lt) out.rastje = { moc: World.rastje.MOC, tla: PLT, drevesa: lt };
     for (const t of pk) t.addTo(root, false);
+    if (L.plantLodHi && LOD.tier > 0) { const n = out.treeLod; out.treeLodHi = L.plantLodHi; treeLod(root, out, pMat, true); out.treeLod += n; out.treeLodHi = L.treeLodHi; }   // (L.plantLodHi, Llogara's: the cushions, the boulders and the stones above NIZKA with the light shape from so many metres on, as the trees)
 
     /* ---- the slopes: blocks at the foot of the cuts, crags and slabs where the slope rises steep beside the road, old snow in the shady gullies high up ---- */
     let nSnow = 0;
@@ -1835,7 +1836,7 @@
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
   const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
   const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
-  function treeLite(base) {   // the light shape of an IChunks base (indexed or not), the same attributes
+  function treeLite(base, top) {   // the light shape of an IChunks base (indexed or not), the same attributes (top: of each lump only the upper half, for what lies on the ground)
     const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
     const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
     const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
@@ -1853,20 +1854,21 @@
       const k0 = A.position.length / 3;
       for (const d of OCT_V) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
         put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
-      for (const f of OCT_F) idx.push(k0 + f);
+      for (let q = 0; q < OCT_F.length; q += 3) if (!top || (OCT_F[q] !== 3 && OCT_F[q + 1] !== 3 && OCT_F[q + 2] !== 3)) idx.push(k0 + OCT_F[q], k0 + OCT_F[q + 1], k0 + OCT_F[q + 2]);
     }
     const g = new THREE.BufferGeometry();
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
     g.setIndex(idx); return g;
   }
-  function treeLod(root, out, mat) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
+  function treeLod(root, out, mat, top) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
     out.treeLod = 0;
-    if (!root || LOD.tier !== 0 || frozen() || treeLodOff()) return;
+    const D = LOD.tier === 0 ? TREE_LOD_D : out.treeLodHi || 0;   // (L.treeLodHi, Llogara's: the light shape above NIZKA too, from so many metres on; a pass without it: NIZKA alone)
+    if (!root || !D || frozen() || treeLodOff()) return;
     const lite = new Map(), L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
       const g = m.geometry, key = g.attributes.position;
-      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g)));
+      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g, top)));
       const lg = lite.get(key), lo = API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
         lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
       const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
@@ -1882,7 +1884,7 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       const px = cam.position.x, pz = cam.position.z;
-      for (const c of L) { const g = nearer(c, TREE_LOD_D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+      for (const c of L) { const g = nearer(c, D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
     };
   }
 
