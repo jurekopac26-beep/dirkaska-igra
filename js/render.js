@@ -7906,6 +7906,7 @@ const Render = (function () {
     }
     v.parts = parts; v.under = under;
     v.glassTris = findGlass(v); v.winBroken = [0, 0, 0, 0]; v.paneB = []; v.xpK = null; v.roofStep = 0;
+    if (v.glassTris) oldPanes(v, M);   // (K162: an old body's panes read here, off the body as built: the garage's car (garageWreck) and the next start's with the kept damage are dented before their first updateParts)
     // head lamp lenses (they go dark when smashed); tail lamps get a dark cover when smashed
     v.lens = []; v.lightBroken = [0, 0, 0, 0];
     const lz = dB.lens || [0.11, 0.28];   // (the new bodies: their own lens, or a round one)
