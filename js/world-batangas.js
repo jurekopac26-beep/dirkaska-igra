@@ -288,11 +288,23 @@
 
   // the ground of the pit complex (LK.pitBox's level pad, js/world-rbring.js: up to 70 m beside the main straight) only on the straight's own
   // side: the leg from Turn 4 to the three lefts runs 62-78 m from the straight, and the pad laid the grass up to 1.7 m over its asphalt and its
-  // right barrier (1.39-1.62 km). Where another leg is the nearest, the pad starts 2 m behind that leg's barrier and is whole 9 m behind it
+  // right barrier (1.39-1.62 km). Where another leg is the nearest, the pad starts 2 m behind that leg's barrier and is whole 9 m behind it.
+  // LOW: at 2.66 km the barriers of two legs stand 2 m apart and the other road is 1.4 m higher; the ground between them took its height from
+  // the higher one, so its slope lay up to 0.2 m over the lower road's right kerb. the ground there now starts 0.1 m under the lower road and rises from its barrier
   function btPad(pad0) {
+    const LOW = [2640, 2670];
     const T = API.T, mod = (v) => ((v % T.len) + T.len) % T.len, FROM = -300, SPAN = 480;   // (the straight and its two ends: -300 ... 180 m from the start line)
-    return (x, z, h) => {
-      const p = pad0(x, z, h); if (p === h) return h;
+    const i0 = T.idx(T.startS + LOW[0]), i1 = T.idx(T.startS + LOW[1]), low = (x, z, h) => {
+      for (let i = i0; i <= i1; i++) {
+        const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+        const l = dx * T.nx[i] + dz * T.nz[i], dd = Math.max(0, l - T.br[i]); if (l > 0 && dd < 6) h = Math.min(h, T.hy[i] - 0.1 + 0.12 * dd * dd);
+      }
+      return h;
+    };
+    // the verge of the upper of two such legs ends before the lower road's barrier (2 m away): it ran on over it, half burying its rail
+    const UP = [[690, 732], [2144, 2276]].map((q) => q.map((m) => T.idx(T.startS + m))); T.robRe = (i, side) => side > 0 && UP.some((q) => i >= q[0] && i <= q[1]) ? 1.6 : 3.2;
+    return (x, z, h0) => {
+      const h = low(x, z, h0), p = pad0(x, z, h); if (p === h) return h;
       const n = nrNear(x, z), dd = n.dd; if (n.i < 0) { n.dd = 999; return p; }   // (nrNear's one shared answer: left as js/world.js nrH leaves it)
       if (mod(n.i * T.ds - T.startS - FROM) <= SPAN) return p;
       return lerp(h, p, sstep(2, 9, dd));

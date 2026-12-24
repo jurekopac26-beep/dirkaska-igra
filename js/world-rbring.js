@@ -458,7 +458,7 @@
   // The props' floor passes -0.4 itself: what a knocked post lands on is the same as before)
   function rbVerge(i, side, dno = T.robDno == null ? -0.4 : T.robDno) {
     const w = T.w, bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = T.bank ? (q) => nrBankY(i, q) : () => 0, lift = (o, h) => { const q = side * o; return [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y - bk(q))]; };   // (bk: a banked corner's tilt, Zandvoort: the rows are above the banked surface, Pt adds it)
-    return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, dno)];
+    return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + (T.robRe && dno < -9 ? T.robRe(i, side) : 3.2), dno)];   // (robRe: a track's own reach of the last row, where another leg's barrier stands closer; js/world-batangas.js)
   }
   // knockable props: posts every 95-130 m and tyre walls at the corner exits, on level verge only; not on the grid and the pit straight, not
   // on the run-offs (their tarmac is drawn above the verge), nor where the pit lane leaves and joins
