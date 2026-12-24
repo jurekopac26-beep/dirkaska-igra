@@ -15,7 +15,7 @@
                    mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
                    w: its half width (none: out to the top's crease, wt; a pane in a frame narrower than the loft's top, GAD's) }
-       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
+       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, tilt, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
        celjusti    the brake calipers behind the rims' spokes (in the body: they never spin; a steered wheel turns past them a little);
                    with a brake kit (zavore) none of their own: the kit's caliper in their colour (DELI.calColour(n), js/deli/bok.js);
                    mounts.celjusti { r: [r0, r1] (m from the hub), a: [a0, a1] (degrees from forward, up) }
@@ -268,7 +268,7 @@
   }
 
   // ================================================================ zamasek: the fuel cap on the side (in place of the stock one)
-  // m { x, y, z: its middle on the side (z > 0 the right one), r: its radius }; each option: a flap or a cap, its ring, its details
+  // m { x, y, z: its middle on the side (z > 0 the right one), r: its radius, tilt: the side's dz/dx there (a quarter tapering in plan) }; each option: a flap or a cap, its ring, its details
   const ZAM = { 1: { flap: [0.1, 0.1, 0.11] }, 2: { flap: [0.1, 0.1, 0.11], lock: true }, 3: { flap: 'p' }, 4: { flap: CHR },
     5: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], grip: 6 }, 6: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], bolts: 6 }, 7: { cap: [0.82, 0.12, 0.12], ring: [0.55, 0.06, 0.06], grip: 6 }, 8: { cap: [0.15, 0.35, 0.85], ring: [0.08, 0.18, 0.5], grip: 6 },
     9: { cap: 's', ring: BLK, grip: 4 }, 10: { cap: [0.78, 0.79, 0.82], ring: BLK, bolts: 8, lever: [0.82, 0.12, 0.12] }, 11: { cap: [0.68, 0.69, 0.72], ring: [0.86, 0.87, 0.9], lever: [0.15, 0.15, 0.16], big: 1.2 },
@@ -276,7 +276,9 @@
     15: { cap: [0.55, 0.56, 0.6], ring: [0.36, 0.37, 0.4], bolts: 8 }, 16: { cap: [0.86, 0.6, 0.12], ring: BLK, bolts: 8, lever: BLK, big: 1.35, quick: true } };
   function zamasek(K, n, m) {
     const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y, z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
-    const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
+    // (tilt: the side's dz/dx where it tapers in plan (z > 0 side): the cap laid on that plane, its layers out along its normal)
+    const ta = m.tilt ? Math.atan(m.tilt) : 0, tc = Math.cos(ta), ts = Math.sin(ta);
+    const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : m.tilt ? (u, v, l) => [x + u * tc - l * ts, y + v, z0 + sd * (u * ts + l * tc)] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
