@@ -6,8 +6,9 @@ the vertex colours, no textures).
   node tools/znamenitost/hinboun-tla.mjs /tmp/tla.json
   python -I tools/znamenitost/hinboun.py /tmp/tla.json        (python with bpy: pip install bpy)
 
-The model: a field of sharp, fluted grey spires of weathered limestone (5-22 m, in clusters, leaning a little, darker at the foot, with
-green shrubs in the clefts and at their feet), none nearer than 14 m to the road's centre line, and a plain lookout where OSM has the viewpoint, ~22 m from the road: a stone
+The model: a field of grey towers of weathered limestone (5-22 m, in clusters), each of 2-4 upright blades of unlike height with near-vertical
+walls, fluted, stepped in at the bedding planes and broken off in sharp crests, with green shrubs in the clefts and at their feet, all of it at
+least 1.5 m beyond the road's barrier (the car drives up to the barrier) and 14 m from the centre line, and a plain lookout where OSM has the viewpoint, ~22 m from the road: a stone
 platform with a low wall and an open timber shelter under a tiled roof. No inscriptions, no flags, no statues.
 The far level: fewer, coarser spires and the shelter's roof, nothing smaller.
 Coordinates: the game's (x, y, z) with y up and metres above the sea, relative to the stone forest's centre (x, z) (the game puts the
@@ -19,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'assets', 'landmarks')
 D = json.load(open(sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else sys.argv[1]))
 CX, CZ = D['FC']
-X0, Z0, ST, NX, NZ, H, DR = D['x0'], D['z0'], D['st'], D['nx'], D['nz'], D['h'], D['d']
+X0, Z0, ST, NX, NZ, H, DR, DB = D['x0'], D['z0'], D['st'], D['nx'], D['nz'], D['h'], D['d'], D['b']
 
 # the materials: the game's colours (js/world-hinboun.js, the fallback spires)
 MATS = [('lime', (0.92, 0.91, 0.86)), ('lime_dark', (0.64, 0.64, 0.60)), ('lime_top', (0.98, 0.97, 0.93)), ('shrub', (0.24, 0.40, 0.19)),
@@ -37,6 +38,8 @@ def grid(A, x, z):
 
 ground = lambda x, z: grid(H, x, z)
 road = lambda x, z: grid(DR, x, z)
+beyond = lambda x, z: grid(DB, x, z)   # (metres beyond the road's barrier)
+CLEAR = 1.5   # (m: nothing of the model nearer to the barrier)
 
 
 class Mesh:
@@ -65,40 +68,60 @@ class Mesh:
         s.face([P(a, b, ly) for a, b in q], top or mat, (x, y - 1, z))
 
 
-def spire(G, rnd, x, z, r0, h, n, rows):
-    """one karst spire: rings of n points, narrowing upwards with a fluted, jagged outline, leaning a little, its foot below the ground;
-    the lower rings dark (wet, mossy), the upper pale; a sharp point slightly off the axis"""
-    gy = min(ground(x + dx, z + dz) for dx, dz in ((r0, 0), (-r0, 0), (0, r0), (0, -r0), (0, 0))) - 1.6
-    lean, la = rnd.uniform(0, 0.12), rnd.uniform(0, 2 * math.pi)
-    phase = rnd.uniform(0, 2 * math.pi)
-    jit = [rnd.uniform(0.6, 1.3) if i % 2 else rnd.uniform(0.45, 0.8) for i in range(n)]   # (flutes: every other point drawn in)
-    rings, prev = [], [1e9] * n
-    for k in range(rows + 1):
-        t = k / rows
-        y = gy + (h + 1.6) * (t ** 0.9) * 0.93
-        r = r0 * (1 - t) ** 0.75 * (1 + 0.1 * math.sin(t * 9 + phase))
-        ox, oz = math.cos(la) * lean * (y - gy), math.sin(la) * lean * (y - gy)
+def blade(G, rnd, x, z, rx, rz, ang, gy, h, n, rows, reach):
+    """one blade of a karst tower: an upright, slightly flattened block (rx, rz: its half axes, turned by ang) with near-vertical walls, stepped in
+    at the bedding planes (rows: (height share, width share)), fluted from top to bottom (every other corner drawn in, those walls darker) and
+    broken off in a sharp crest. reach(px, pz): keeps a point inside the tower's foot"""
+    ph = rnd.uniform(0, 2 * math.pi)
+    jit = [rnd.uniform(0.56, 0.72) if i % 2 else rnd.uniform(0.9, 1.1) for i in range(n)]
+    cut = [rnd.uniform(0.0, 0.2) + (0.06 if i % 2 else 0) for i in range(n)]; cut[2 * rnd.randrange(n // 2)] = 0   # (the crest: every rib broken off at its own height, one at the full)
+    ca, sa = math.cos(ang), math.sin(ang)
+    lx, lz = rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05)
+    rings = []
+    for (t, w) in rows:
+        tt = t if t in (0.0, 1.0) else min(0.97, t + rnd.uniform(-0.025, 0.025))
         ring = []
         for i in range(n):
-            a = 2 * math.pi * i / n + phase + 0.25 * math.sin(k * 1.7 + i)
-            rr = min(r * jit[i] * (0.75 + 0.5 * rnd.random() if k else 1.0), prev[i] * 0.97)   # (never wider than below: no faces down)
-            prev[i] = rr
-            ring.append((x + ox + math.cos(a) * rr, y, z + oz + math.sin(a) * rr))
+            y = gy + h * (1 - cut[i] if t == 1.0 else tt)
+            a = 2 * math.pi * i / n + ph; q = jit[i] * w
+            u, v = math.cos(a) * rx * q, math.sin(a) * rz * q
+            px, pz = reach(x + u * ca - v * sa + lx * h * tt, z + u * sa + v * ca + lz * h * tt)
+            ring.append((px, y, pz))
         rings.append(ring)
-    top = (x + math.cos(la) * lean * (h + 1.6) + rnd.uniform(-0.3, 0.3) * r0, gy + h + 1.6, z + math.sin(la) * lean * (h + 1.6) + rnd.uniform(-0.3, 0.3) * r0)
-    for k in range(rows):
-        t = k / rows
-        mat = 'lime_dark' if t < 0.3 else ('lime_top' if t > 0.7 else 'lime')
-        if rnd.random() < 0.15: mat = 'lime_dark'
-        cy = (rings[k][0][1] + rings[k + 1][0][1]) / 2
-        ref = (x + math.cos(la) * lean * (cy - gy), cy, z + math.sin(la) * lean * (cy - gy))
+    mid = lambda ring: (sum(p[0] for p in ring) / n, sum(p[2] for p in ring) / n)
+    for k in range(len(rows) - 1):
+        ledge = rows[k + 1][0] - rows[k][0] < 0.05
         for i in range(n):
-            a, b = rings[k][i], rings[k][(i + 1) % n]
-            c, d = rings[k + 1][(i + 1) % n], rings[k + 1][i]
-            G.face([a, b, c, d], mat, ref)
-    ref = (top[0], rings[-1][0][1] - 1, top[2])
+            j = (i + 1) % n
+            mat = 'lime_top' if ledge else ('lime_dark' if i % 2 or rnd.random() < 0.12 else 'lime')
+            if k == 0 and not ledge and rnd.random() < 0.5: mat = 'lime_dark'   # (the damp foot)
+            m = mid(rings[k]); G.face([rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], mat, (m[0], rings[k][0][1] - (2 if ledge else 0), m[1]))
+    m = mid(rings[-1]); top = (m[0], gy + h * 0.8, m[1])   # (hollowed between the ribs)
     for i in range(n):
-        G.face([rings[-1][i], rings[-1][(i + 1) % n], top], 'lime_top', ref)
+        G.face([rings[-1][i], rings[-1][(i + 1) % n], top], 'lime_top', (m[0], gy, m[1]))
+
+
+# the walls' profile (height share, width share): upright beds, a narrow ledge between them
+NEAR_ROWS = [(0.0, 1.0), (0.38, 0.93), (0.4, 0.82), (0.72, 0.72), (1.0, 0.34)]
+FAR_ROWS = [(0.0, 1.0), (0.7, 0.76), (1.0, 0.34)]
+
+
+def tower(G, rnd, x, z, r0, h, detail):
+    """one tower of the stone forest: blades of unlike height side by side along the same joint, all within r0 of (x, z), the foot below the
+    ground; returns the ground's height at its foot"""
+    gy = min(ground(x + dx, z + dz) for dx, dz in ((r0, 0), (-r0, 0), (0, r0), (0, -r0), (0, 0))) - 1.6
+    ang = 0.6 + rnd.uniform(-0.35, 0.35)   # (the joints run much the same way over the field)
+    nb = rnd.randint(2, 4) if detail else 2
+
+    def reach(px, pz):
+        d = math.hypot(px - x, pz - z)
+        return (px, pz) if d <= r0 else (x + (px - x) * r0 / d, z + (pz - z) * r0 / d)
+    for k in range(nb):
+        o = (k - (nb - 1) / 2) * r0 * (1.15 / nb) if nb > 1 else 0
+        hh = (h + 1.6) * (1.0 if k == nb // 2 else rnd.uniform(0.45, 0.88))
+        side = rnd.uniform(-0.18, 0.18) * r0
+        bx, bz = x + math.cos(ang) * o - math.sin(ang) * side, z + math.sin(ang) * o + math.cos(ang) * side
+        blade(G, rnd, bx, bz, r0 * rnd.uniform(0.42, 0.54), r0 * rnd.uniform(0.6, 0.78), ang, gy, hh, 10 if detail else 6, NEAR_ROWS if detail else FAR_ROWS, reach)
     return gy + 1.6
 
 
@@ -115,7 +138,7 @@ def shrub(G, rnd, x, y, z, r, n):
 
 
 def place(detail, look):
-    """the spires' feet: clusters inside 46 m of the centre, none nearer than 14 m to the road's centre line nor on the lookout's
+    """the spires' feet: clusters inside 46 m of the centre, none nearer than 14 m to the road's centre line, their whole foot CLEAR beyond the barrier, nor on the lookout's
     platform (look: its centre), so the lookout keeps its view"""
     rnd = random.Random(8)
     heads = [(rnd.uniform(-38, 38), rnd.uniform(-38, 38)) for _ in range(9)]
@@ -126,6 +149,7 @@ def place(detail, look):
         x, z = CX + hx + rnd.gauss(0, 9), CZ + hz + rnd.gauss(0, 9)
         if math.hypot(x - CX, z - CZ) > 46 or road(x, z) < 14: continue
         r0 = rnd.uniform(2.0, 4.4)
+        if beyond(x, z) < r0 + CLEAR: continue
         if math.hypot(x - look[0], z - look[1]) < r0 + 6: continue
         if any(math.hypot(x - a, z - b) < (r0 + c) * 0.9 for a, b, c, _ in out): continue
         far = min(1.0, (road(x, z) - 14) / 30)
@@ -185,11 +209,11 @@ def build(detail):
     look = lookout_pos()
     sp = place(detail, look)
     for (x, z, r0, h) in sp:
-        gy = spire(G, rnd, x, z, r0, h, 8 if detail else 5, 7 if detail else 3)
+        gy = tower(G, rnd, x, z, r0, h, detail)
         if detail:
             for _ in range(rnd.randint(1, 3)):
-                a = rnd.uniform(0, 2 * math.pi); sx, sz = x + math.cos(a) * (r0 + 0.6), z + math.sin(a) * (r0 + 0.6)
-                if road(sx, sz) > 12 and math.hypot(sx - look[0], sz - look[1]) > 5.5: shrub(G, rnd, sx, ground(sx, sz), sz, rnd.uniform(0.9, 1.8), 6)
+                a = rnd.uniform(0, 2 * math.pi); sx, sz = x + math.cos(a) * (r0 + 0.6), z + math.sin(a) * (r0 + 0.6); q = rnd.uniform(0.9, 1.8)
+                if beyond(sx, sz) > q * 1.15 + CLEAR and math.hypot(sx - look[0], sz - look[1]) > 5.5: shrub(G, rnd, sx, ground(sx, sz), sz, q, 6)
             if h > 12 and rnd.random() < 0.5:   # a tuft in a cleft half way up
                 t = rnd.uniform(0.35, 0.55); a = rnd.uniform(0, 2 * math.pi); rr = r0 * (1 - t) ** 0.75
                 shrub(G, rnd, x + math.cos(a) * rr, gy + h * t, z + math.sin(a) * rr, rnd.uniform(0.6, 1.0), 5)

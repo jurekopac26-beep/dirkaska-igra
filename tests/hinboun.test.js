@@ -44,6 +44,22 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     k.length ? `centre ${k[0].toFixed(0)}, ${k[1].toFixed(0)} at s ${k[3].toFixed(0)}, ${dr.toFixed(0)} m from the road` : 'no kras in js/data/hinboun.js');
 }
 
+// the stone forest behind the barrier (the car drives up to it): every vertex of the model, near and far, outside Core's barriers
+{
+  const data = fs.readFileSync(path.join(__dirname, '..', 'js', 'data', 'hinboun.js'), 'utf8'), K = /"kras":\s*\[([^\]]+)\]/.exec(data)[1].split(',').map(Number);
+  for (const f of ['hinboun.glb', 'hinboun-far.glb']) {
+    const b = fs.readFileSync(path.join(__dirname, '..', 'assets', 'landmarks', f)), jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl)), o = 28 + jl; let mn = 1e9, nv = 0;
+    for (const p of j.meshes.flatMap(m => m.primitives)) {
+      const a = j.accessors[p.attributes.POSITION], v = j.bufferViews[a.bufferView], st = v.byteStride || 12;
+      for (let i = 0; i < a.count; i++) {
+        const q = o + (v.byteOffset || 0) + (a.byteOffset || 0) + i * st, x = b.readFloatLE(q) + K[0], z = b.readFloatLE(q + 8) + K[1]; nv++;
+        for (let k = 0; k < T.N; k++) { const dx = x - T.px[k], dz = z - T.pz[k], d = Math.hypot(dx, dz) - (dx * T.nx[k] + dz * T.nz[k] > 0 ? T.br[k] : T.bl[k]); if (d < mn) mn = d; }
+      }
+    }
+    check(`landmark: ${f}: nothing of it on the road's side of the barrier (at least 1 m beyond it), under 60 thousand vertices`, mn >= 1 && nv < 60000, `${nv} vertices, nearest ${mn.toFixed(2)} m beyond the barrier`);
+  }
+}
+
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);

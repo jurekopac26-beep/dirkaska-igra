@@ -68,6 +68,7 @@
     nrPrep();
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
+    P.pad = (x, z, h) => { const q = nrNear(x, z), dd = q.dd; if (q.i < 0) q.dd = 999; return dd === 0 ? h - 0.6 : h; };   // (the terrain's 8 m grid kept under the verges between the barriers: over a crest it came through them)
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -95,7 +96,7 @@
       const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.7 * k, se * 0.5); g = lerp(g, 0.62 * k, se * 0.5); b = lerp(b, 0.52 * k, se * 0.5);
       const rk = sstep(0.9, 0.66, ny) * 0.95;   // (the grey limestone of the steep banks)
       r = lerp(r, 0.66 + q * 0.06, rk); g = lerp(g, 0.65 + q * 0.05, rk); b = lerp(b, 0.62 + q * 0.04, rk);
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.7, t); g = lerp(g, 0.6, t); b = lerp(b, 0.48, t); }
+      if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.35; r = lerp(r, 0.7, t); g = lerp(g, 0.6, t); b = lerp(b, 0.48, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(hbGroundTex()), vertexColors: true });
     const tiles = [];
@@ -145,12 +146,38 @@
        fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
+    // where the wall stands: WE[side][i] = [the way to it from the road's centre (x, z), how far]. On the inside of a tight bend the offsets of
+    // T.bl / T.br fold back over the road: those points (nearer to another part of the road than its own barrier, or running backwards) are left
+    // out and the wall goes straight on between its neighbours. Only the drawing: Core's barriers stay as they are
+    const WE = {}, wq = {};
+    for (const side of [-1, 1]) {
+      const B = side > 0 ? T.br : T.bl, X = new Float64Array(N), Z = new Float64Array(N), ok = new Uint8Array(N), D = new Float64Array(N), C = new Float64Array(N), E = WE[side] = new Array(N); let lx = 0, lz = 0, last = -1;
+      for (let i = 0; i < N; i++) {
+        const x = X[i] = T.px[i] + T.nx[i] * side * (B[i] + 0.1), z = Z[i] = T.pz[i] + T.nz[i] * side * (B[i] + 0.1); let free = 1;
+        for (let j = Math.max(0, i - 60); free && j <= Math.min(N - 1, i + 60); j++) { const dx = x - T.px[j], dz = z - T.pz[j], q = dx * T.nx[j] + dz * T.nz[j]; if (Math.hypot(dx, dz) < (q > 0 ? T.br[j] : T.bl[j]) - 0.25) free = 0; }
+        if (free && last >= 0 && (x - lx) * T.tx[i] + (z - lz) * T.tz[i] <= 0) free = 0;
+        if (free) { ok[i] = 1; lx = x; lz = z; last = i; }
+      }
+      for (let i = 0, a = -1; i < N; i++) {
+        if (ok[i]) a = i; let b = i; while (b < N && !ok[b]) b++;
+        if (!ok[i]) { const u = a < 0 ? b : a, v = b >= N ? a : b, t = u === v ? 0 : (i - u) / (v - u); X[i] = X[u] + (X[v] - X[u]) * t; Z[i] = Z[u] + (Z[v] - Z[u]) * t; }
+        const dx = X[i] - T.px[i], dz = Z[i] - T.pz[i], d = Math.hypot(dx, dz) || 1, ex = dx / d, ez = dz / d;
+        // (straight on may lie metres behind Core's barrier where the road widens in the bend: the wall stands where a car going that way meets it)
+        let h = i, a0 = 2, b0 = d; const past = (o) => { T.queryRoute(T.px[i] + ex * o, T.pz[i] + ez * o, h, wq); return side * wq.d >= (side > 0 ? wq.br : wq.bl); };
+        for (let o = 2; o < d; o += 0.25) { if (past(o)) { b0 = o; break; } h = wq.i; a0 = o; }
+        if (b0 < d) for (let k = 0; k < 6; k++) { const m = (a0 + b0) / 2; if (past(m)) b0 = m; else a0 = m; }
+        E[i] = [ex, ez, 0]; C[i] = b0; D[i] = Math.min(d, b0 + 0.25);
+      }
+      for (let k = 0; k < 3; k++) { let p = D[0]; for (let i = 1; i < N - 1; i++) { const c = D[i]; if (c > C[i] + 0.2 || C[i] < C[i - 1] - 0.3 || C[i] < C[i + 1] - 0.3) D[i] = clamp((p + 2 * c + D[i + 1]) / 4, C[i] + 0.1, C[i] + 0.6); p = c; } }   // (its corners rounded, never in front of the barrier)
+      for (let i = 0; i < N; i++) E[i][2] = D[i] - 0.1;
+    }
+    const PtW = (i, side, o, y) => { const e = WE[side][i]; return [T.px[i] + e[0] * o, T.hy[i] + y, T.pz[i] + e[1] * o]; };   // (o: metres from the centre line towards the wall)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    const conc = [0.62, 0.61, 0.56], concD = [0.44, 0.44, 0.38], concT = [0.68, 0.67, 0.62], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, i, side, k) => {
-      const bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.1), o2 = side * (bar + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
+      const bar = WE[side][i][2], o = bar + 0.1, o2 = bar + 0.5, h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
       const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
-      let p = [Pt(i, o, -0.5), Pt(i, o, h - 0.08), Pt(i, o, h), Pt(i, o2, h)], c = [c0, c1, c2, c2];
+      let p = [PtW(i, side, o, -0.5), PtW(i, side, o, h - 0.08), PtW(i, side, o, h), PtW(i, side, o2, h)], c = [c0, c1, c2, c2];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -174,16 +201,17 @@
     {   // the catch fence along the white walls at the start and the finish
       const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), gf = new RB(true);
       for (const [d0, d1] of [[-110, 140], [dFin - 100, L - sStart - 2]]) for (const side of [-1, 1]) { let pr = -1, acc = 0;
-        for (let d = d0; d <= d1; d += 2) { const i = T.idx(sAt(d)), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.15);
-          let p = [Pt(i, o, 1.1), Pt(i, o, 3.8)]; if (side < 0) p = p.reverse();
+        for (let d = d0; d <= d1; d += 2) { const i = T.idx(sAt(d)), o = WE[side][i][2] + 0.15;   // (on the drawn wall)
+          let p = [PtW(i, side, o, 1.1), PtW(i, side, o, 3.8)]; if (side < 0) p = p.reverse();
           const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; acc += 2; } }
       addM(gf, fMat);
     }
 
     /* ---- the verges between the asphalt, the barriers and the terrain (lifted onto the ground where it rises) ---- */
-    const vergeRow = (i, side) => {
-      const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
+    const vergeRow = (i, side) => {   // [the point, how much of the ground's own look (0: the gravel along the asphalt)]
+      const w = T.wAt(i), bar = WE[side][i][2], y = T.hy[i], ed = Math.max(w + 1.6, bar - 0.3);
+      const lift = (o, h, k) => { const p = PtW(i, side, o, h); p[1] = Math.max(p[1], nrGround(p[0], p[2]) + 0.06); return [p, k]; };
+      return [[Pt(i, side * w, 0), 0], [Pt(i, side * (w + 0.7), -0.03), 0.15], lift(lerp(w, ed, 0.3), -0.05, 0.75), lift(lerp(w, ed, 0.65), -0.07, 1), lift(ed, -0.08, 1), lift(bar + 0.8, -0.16, 1), lift(bar + 3.2, -0.9, 1)];
     };
 
     /* ---- the spectators' context ---- */
@@ -192,19 +220,19 @@
 
 
     /* ---- the stone forest by the lookout: the simple one (one mesh) until the model of assets/landmarks/hinboun.glb has loaded
-       (World.znamenitost): grey pointed pinnacles of limestone on the ground, taller towards the middle ---- */
+       (World.znamenitost): grey towers of limestone on the ground, taller towards the middle, none over the barrier ---- */
     if (KR) {
       const gK = new GB(), RK = rng(1679), lime = [0.7, 0.7, 0.66], limeD = [0.5, 0.5, 0.47];
       for (let k = 0; k < 26; k++) {
         const a = RK() * TAU, rr = Math.sqrt(RK()) * KRR * 0.85, x = KR[0] + Math.cos(a) * rr, z = KR[1] + Math.sin(a) * rr;
-        if (nrDist(x, z) < 14) continue;
-        const h = 6 + (1 - rr / KRR) * 12 + RK() * 6, r0 = 1.8 + RK() * 2.4, y = nrGround(x, z) - 2;
-        cone(gK, x, y, z, r0, h + 2, 7, vary(limeD, RK, 0.06), vary(lime, RK, 0.06), RK() * TAU);
+        const h = 6 + (1 - rr / KRR) * 12 + RK() * 6, r0 = 1.8 + RK() * 2.4, y = nrGround(x, z) - 2, ro = RK() * TAU, cw = vary(limeD, RK, 0.06), ct = vary(lime, RK, 0.06);
+        if (nrDist(x, z) < 14 || nrNear(x, z).dd < r0 + 1.5) continue;
+        cyl(gK, x, y, z, r0 * 0.8, (h + 2) * 0.7, 6, cw); cone(gK, x, y + (h + 2) * 0.7, z, r0 * 0.8, (h + 2) * 0.3, 6, cw, ct, ro);
       }
       const km = new THREE.Mesh(gK.geometry(), matV); km.castShadow = km.receiveShadow = true; km.matrixAutoUpdate = false; root.add(km);
       exclPush(KR[0], KR[1], KRR + 4); nStone++;
       out.kras = km; out.marks = { 'Kamniti gozd': [KR[0], KR[1]] };
-      if (World.znamenitost) World.znamenitost.add('hinboun', root, { x: KR[0], z: KR[1], fallback: km, out });
+      if (World.znamenitost) World.znamenitost.add('hinboun', root, { x: KR[0], z: KR[1], fallback: km, out, far: Math.round(Math.hypot(420, nrGround(KR[0], KR[1]))) });   // (far: 420 m along the ground; the loader measures from the height 0, and the stone forest stands ~450 m above the sea: with its own 420 m the near model never showed)
     }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
@@ -325,10 +353,10 @@
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(q => q[0]), cols = vr.map(([p, t], k) => { if (k === 0) return vw; const gc = k > 4 ? API.nrGCol(p[0], p[2]) : P.colFn(p[0], p[2], 1, 9, 0.35, [0, 0, 0]); return [lerp(vg[0], gc[0], t), lerp(vg[1], gc[1], t), lerp(vg[2], gc[2], t)]; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
+            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = rv;
           }
         }
         addM(gv, gMat);
