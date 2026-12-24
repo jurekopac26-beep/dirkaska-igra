@@ -42,13 +42,13 @@
   // last, after World.peopleSteps (the last to read the woods, finish in js/world.js), the way World.life cuts a glade: the instance scaled
   // to nothing and its record dropped; on Styria alone. In the water: within 1.2 m of a brook's line (the water and its banks) or
   // inside the pond's outline. The same for the trees on the public roads beyond ~70 m (LK.ceste of js/world-rbring-obcestje.js: x, z,
-  // half width, every 4 m), with 1 m of verge.
+  // half width, every 4 m) and on the ways round the circuit (LK.poti: their whole lines, also where a way is not drawn), with 1.4 m of verge.
   const inWater = (x, z) => { if (inPond(x, z)) return true;
     for (const P of POTOKI) for (let k = 0; k + 3 < P.length; k += 2) { const dx = P[k + 2] - P[k], dz = P[k + 3] - P[k + 1], t = Math.max(0, Math.min(1, ((x - P[k]) * dx + (z - P[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
       if (Math.hypot(x - P[k] - t * dx, z - P[k + 1] - t * dz) < 1.2) return true; }
     return false; };
   const onRoad = () => {   // (a hash of 16 m cells: the woods have thousands of trees)
-    const H = new Map(), C = LK.ceste || [];
+    const H = new Map(), C = (LK.ceste || []).concat(LK.poti ? LK.poti() : []);
     for (let k = 0; k < C.length; k += 3) { const key = Math.floor(C[k] / 16) + ',' + Math.floor(C[k + 1] / 16); let L = H.get(key); if (!L) H.set(key, L = []); L.push(k); }
     return (x, z) => { const i = Math.floor(x / 16), j = Math.floor(z / 16);
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const k of H.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(x - C[k], z - C[k + 1]) < C[k + 2] + 1.4) return true;

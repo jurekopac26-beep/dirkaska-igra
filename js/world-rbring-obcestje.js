@@ -319,6 +319,9 @@
     return r;
   }
 
+  // the lines of the ways, whole (x, z, half width, every 2.5 m), also where a way is not drawn (by the pits): js/world-rbring-kraj.js takes the trees on them out
+  LK.poti = () => { const C = []; for (const W of WAYS) { const P = along(W, 2.5), hw = WK[W[0]][0]; for (let k = 0; k < P.length; k += 2) C.push(P[k], P[k + 1], hw); } return C; };
+
   function seeded(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const inside = (Q, x, z) => { let c = false; for (let k = 0, j = Q.length - 2; k < Q.length; j = k, k += 2) if ((Q[k + 1] > z) !== (Q[j + 1] > z) && x < (Q[j] - Q[k]) * (z - Q[k + 1]) / (Q[j + 1] - Q[k + 1]) + Q[k]) c = !c; return c; };
   // points every `step` m along [kind, x0, z0, ...]
