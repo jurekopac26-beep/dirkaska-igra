@@ -8,10 +8,18 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut, crowdRun, cyl, gable,
+    Chunks, GB, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun, cyl, gable,
     hex, ico, lerp, pikesProps, rng, rock, sstep, valueNoise2, vary, waterMat
   } = API;
   let T;   // (World's, for the build under way)
+  /* a prototype for a question to the user (off unless the address says ?pkredko=1; docs/proge/pikes.md): a thinner crowd between 2700 and 3450 m of the race:
+     every second fans' camp on the W's is left out (tent, flag, car, group) and every second spot of the other spectators there stays empty (hashed by the
+     place); marshals, crews and photographers stay. Every caller goes on as if the fan stood there and the random numbers are drawn as before, so the
+     spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
+  let pkSkip = false;
+  const PK_REDKO = (() => { try { return /[?&]pkredko=1\b/.test(location.search); } catch (_) { return false; } })();
+  const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
+  const crowdPut = !PK_REDKO ? crowdPut0 : (C, x, y, z, fx, fz, o, row) => pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
   API.sync.push(() => { ({ T } = API); });
 
   /* ================= PIKES PEAK (theme 'pikes') =================
@@ -1234,12 +1242,13 @@
         if (camps.some(c => (c[0] - x) ** 2 + (c[1] - z) ** 2 < 15 * 15)) continue;
         const ri = nn.i, rx = T.px[ri], rz = T.pz[ri], yaw = face(x, z, rx, rz), rot = Math.atan2(rz - z, rx - x) + PI / 2;   // (tents and cars side-on to the road)
         camps.push([x, z]);
-        if (free(x, z, 2.2)) { K.tent(x, z, rot, K.fans[Math.floor(R() * K.fans.length)]); K.CR.block(x, z, 3.6, 3.6, rot); }
-        const fx = x + Math.cos(rot) * 2.8, fz = z + Math.sin(rot) * 2.8; if (free(fx, fz, 0.5)) flag(fx, fz, 5.2 + R() * 1.5);
+        const off = PK_REDKO && camps.length % 2 === 0;   // (the prototype of a thinner crowd: this camp is left out; its random numbers are drawn and its place is kept all the same)
+        if (free(x, z, 2.2)) { const tc = K.fans[Math.floor(R() * K.fans.length)]; if (!off) K.tent(x, z, rot, tc); K.CR.block(x, z, 3.6, 3.6, rot); }
+        const fx = x + Math.cos(rot) * 2.8, fz = z + Math.sin(rot) * 2.8; if (free(fx, fz, 0.5)) { if (off) { R(); R(); } else flag(fx, fz, 5.2 + R() * 1.5); }
         const cxp = x - Math.cos(rot) * 5.2, czp = z - Math.sin(rot) * 5.2;
-        if (R() < 0.6 && pkSlope(cxp, czp) < 0.3 && free(cxp, czp, 2.6)) { K.carPk(cxp, czp, rot, vary(K.fans[Math.floor(R() * K.fans.length)], R, 0.2)); K.CR.block(cxp, czp, 4.8, 2.4, rot); }
+        if (R() < 0.6 && pkSlope(cxp, czp) < 0.3 && free(cxp, czp, 2.6)) { const cc = vary(K.fans[Math.floor(R() * K.fans.length)], R, 0.2); if (!off) K.carPk(cxp, czp, rot, cc); K.CR.block(cxp, czp, 4.8, 2.4, rot); }
         const tx = x + (rx - x) * 0.25, tz = z + (rz - z) * 0.25;   // the group: between the tent and the road, facing it
-        for (let k = 0, n = 3 + Math.floor(R() * 5); k < n; k++) { const qx = tx + (R() - 0.5) * 5, qz = tz + (R() - 0.5) * 5; if (pkNear(qx, qz).dd < 1.6) continue; guy(qx, qz, yaw + (R() - 0.5) * 0.8); }
+        for (let k = 0, n = 3 + Math.floor(R() * 5); k < n; k++) { const qx = tx + (R() - 0.5) * 5, qz = tz + (R() - 0.5) * 5; if (pkNear(qx, qz).dd < 1.6) continue; pkSkip = off; guy(qx, qz, yaw + (R() - 0.5) * 0.8); pkSkip = false; }
         ex(x, z, 5.5);
       }
       for (let s = a0 + 5; s < a1; s += 23) { const side = R() < 0.5 ? 1 : -1, [x, z] = fr(s, side).at(0, 2.2 + R() * 2); if (free(x, z, 0.6) && pkSlope(x, z) < 0.8) flag(x, z, 4.6 + R() * 1.2); }   // single flags by the barriers
@@ -4274,7 +4283,7 @@
     const crowd = (sa, sb, side, rows, dens0, extra) => {   // spectators on the ground behind the barrier, facing the road
       for (let s = sa; s < sb; s += 1.1) for (let row = 0; row < rows; row++) { if (R() > dens0 - row * 0.12) continue;
         const ex = (extra || 2.6) + row * 1.1 + (R() - 0.5) * 0.4, [x, z] = onSide(s, side, ex); if (pkNear(x, z).dd < 1.2) continue;
-        const sc = fans[Math.floor(R() * fans.length)]; R(); crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
+        const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
       const [x, z] = onSide((sa + sb) / 2, side, 5), e = { x, z, r: (sb - sa) / 2 + 6 }; excl.push(e); crSoft.add(e);
     };
     const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z), c = Math.cos(rot), s = Math.sin(rot);   // parked car
@@ -4461,7 +4470,7 @@
     /* ---- more spectators (instanced, hashed: no draws from R): both sides of every hairpin, the insides of the forest bends, the "W's" ladder,
        more rows at the checkpoints, the start and the finish, small groups on the high side along the ridge; only where the ground is not below the road ---- */
     {
-      const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // huts, pads, car parks
+      const hard = (x, z) => { if (pkRedko(x, z)) return true; for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // huts, pads, car parks
       const M = { first: 2.8, gap: 1.05, below: 0.6, maxSlope: 0.55, excluded: hard, sit: 0.3, flag: 0.08, keepBar: 1.6 };
       const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, sStart + 70), Math.min(sb, sFin - 50), side, Object.assign({}, M, o));
       for (const c of T.corners) { if (c.sev < 3) continue; const sm = (c.i0 + c.i1) / 2 * T.ds; for (const sd of [-1, 1]) run(sm - 20, sm + 20, sd, { rows: 3, dens: 0.6, flag: 0.2, label: 'PK hairpin ' + Math.round(sm - sStart) }); }
