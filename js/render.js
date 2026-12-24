@@ -4870,8 +4870,8 @@ const Render = (function () {
       const M = v.car.m, pl = !!v.car.isPlayer, g = new THREE.PlaneGeometry(BEAM_W, BEAM_L, pl ? 16 : 8, pl ? 11 : 6); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + BEAM_L / 2 - 0.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
       const mat = new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       mat.onBeforeCompile = beamShader; mat.customProgramCacheKey = () => 'beam';
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(M.len * 0.5 + BEAM_L / 2 - 0.5, 0.08, 0), Math.hypot(BEAM_L, 9) / 2); g.attributes.position.setUsage(THREE.DynamicDrawUsage);   // (the sphere for the view's culling, fixed (the points move each frame): the one the flat 9 m sheet had, which holds all of the fan that has any light, so a fan is drawn exactly when it was before)
-      v.beam = new THREE.Mesh(g, mat); v.beam.odd = beamN++ & 1;
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(M.len * 0.5 + BEAM_L / 2 - 0.5, 0.08, 0), Math.hypot(BEAM_L, BEAM_W, 4) / 2); g.attributes.position.setUsage(THREE.DynamicDrawUsage);   // (the sphere for the view's culling, fixed (the points move each frame): all of the grid, its corners too, and 2 m up or down for the ground it is laid on)
+      v.beam = new THREE.Mesh(g, mat); v.beam.odd = beamN++ & 1; v.beam.base = Float32Array.from(g.attributes.position.array);   // (base: the flat sheet's points, which beamFit lifts)
       v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
@@ -4880,25 +4880,29 @@ const Render = (function () {
   // the fan on the ground: each of its points at the height of the road, the verge or the side road under it (as the props' floor, Core's
   // propStep, and the banked bends the cars stand on), 8 cm over it. A flat sheet in the car's own plane sank under a road that climbs ahead
   // or leans, and under a verge higher than the road: the depth test then cut the light off in a straight line (the road's edge, a crest)
-  const _bmq = {}, _bmk = { dy: 0, sl: 0 }; let beamN = 0;
+  const _bmq = {}, _bme = {}, _bmk = { dy: 0, sl: 0 }; let beamN = 0;
   function beamFit(v) {
     const b = v.beam; if (!b || !v.beamOn) return;
-    const e = v.grp.matrixWorld.elements, uy = e[5];
-    if (!(uy > 0.5)) { b.visible = false; return; }   // (on its side or its roof: its lamps light no road)
+    const e = v.grp.matrixWorld.elements;
+    if (!(e[5] > 0.5)) { b.visible = false; return; }   // (on its side or its roof: its lamps light no road)
     b.visible = true;
     const T = curRace && curRace.track; if (!T || !T.query) return;
-    const F = curRace.propFloor, P = b.geometry.attributes.position, A = P.array, n = P.count, cols = (b.geometry.parameters.widthSegments | 0) + 1, oz = b.position.z;
-    if (!T.hasElev && !F && !T.bank && !T.stubs && !T.def.ringH) { if (b.fit) { for (let k = 0; k < n; k++) A[k * 3 + 1] = 0.08; P.needsUpdate = true; b.fit = false; } return; }   // (a flat world: the sheet as it was made)
+    const F = curRace.propFloor, P = b.geometry.attributes.position, A = P.array, B = b.base, n = P.count, cols = (b.geometry.parameters.widthSegments | 0) + 1, oz = b.position.z;
+    if (!T.hasElev && !F && !T.bank && !T.stubs && !T.def.ringH) { if (b.fit) { A.set(B); P.needsUpdate = true; b.fit = false; } return; }   // (a flat world: the sheet as it was made)
     const c = v.car; if (!c.isPlayer && b.fit && (b.odd ^= 1)) return;   // (a rival's every other frame, half of them each frame: the ground under its fan a frame old is within centimetres)
     let hr = c.q && c.q.i >= 0 && c.q.i < T.N ? c.q.i : -1, h = hr;   // (each point's search starts at its neighbour's: the row's first at the row before's, that at the car's)
     for (let k = 0; k < n; k++) {
-      const lx = A[k * 3], lz = A[k * 3 + 2] + oz, x = e[0] * lx + e[8] * lz + e[12], z = e[2] * lx + e[10] * lz + e[14];
+      const lx = B[k * 3], lz = B[k * 3 + 2] + oz, x = e[0] * lx + e[8] * lz + e[12], z = e[2] * lx + e[10] * lz + e[14];   // (the point of the car's own plane, in the world)
       if (k % cols === 0) h = hr;
       const q = T.query(x, z, h, _bmq); h = q.i; if (k % cols === 0) hr = h;
-      let y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q) : 0);
+      // (a side road: its own height. Else the road's there and, beside it, the verge's (the props' floor); the banking's tilt once: the floor's
+      // table gives it on the asphalt itself and has it in its verge rows, so bankAt only where there is no floor)
+      let y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s, _bme).y : 0) + (F ? F(q) : T.bank ? T.bankAt(q.s, q.d, _bmk).dy : 0);
       if (T.def.ringH) y = T.ringY(x, z, y);
-      if (T.bank) y += T.bankAt(q.s, q.d, _bmk).dy;
-      A[k * 3 + 1] = (y + 0.08 - (e[1] * lx + e[9] * lz + e[13])) / uy;
+      // lifted straight up in the world from the car's plane, not along the car's own up: a car leaning in a banked bend or pitched on a
+      // crest would else slide the point sideways onto ground of another height
+      const dy = y + 0.08 - (e[1] * lx + e[9] * lz + e[13]);
+      A[k * 3] = lx + e[1] * dy; A[k * 3 + 1] = e[5] * dy; A[k * 3 + 2] = lz - oz + e[9] * dy;
     }
     P.needsUpdate = true; b.fit = true;
   }

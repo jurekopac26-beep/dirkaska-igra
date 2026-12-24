@@ -74,7 +74,7 @@ const SECS = {
   'browser/pitexit.test.mjs': 52, 'browser/rivals.test.mjs': 52, 'browser/shramba.test.mjs': 52, 'browser/profil.test.mjs': 60, 'browser/medvode-castle.test.mjs': 51,
   'browser/napake-posnetek.test.mjs': 51, 'browser/nalaganje-vmes.test.mjs': 60, 'browser/denar.test.mjs': 50, 'browser/drag.test.mjs': 50, 'browser/medvode-props.test.mjs': 50,
   'browser/nvheli.test.mjs': 50, 'browser/pitswing.test.mjs': 50, 'browser/saver.test.mjs': 48, 'browser/fire.test.mjs': 47,
-  'browser/hud.test.mjs': 47, 'browser/pitsound.test.mjs': 45, 'browser/aipits.test.mjs': 44, 'browser/ostrenje.test.mjs': 44,
+  'browser/hud.test.mjs': 47, 'browser/pitsound.test.mjs': 45, 'browser/aipits.test.mjs': 44, 'browser/ostrenje.test.mjs': 44, 'browser/soj.test.mjs': 40,
   'browser/pitstop.test.mjs': 43, 'browser/hakone.test.mjs': 42, 'browser/napake-samodejno.test.mjs': 42, 'browser/tower.test.mjs': 41,
   'browser/m29.test.mjs': 40, 'browser/pitout.test.mjs': 40, 'browser/napake-zastavice.test.mjs': 39, 'browser/townsville.test.mjs': 39, 'browser/mombasa-stavbe.test.mjs': 39,
   'browser/vecer.test.mjs': 39, 'browser/m40.test.mjs': 38, 'browser/nvride.test.mjs': 38, 'browser/missions.test.mjs': 36,
@@ -192,6 +192,7 @@ const RELATED = [
   [/^js\/game\.js$|^js\/tracks\/(harju|silkeborg|kagerod|koli)\.js$|^tests\/browser\/lib\.mjs$/, ['browser/sever.test.mjs']],   // (winter by default on the tracks of the north, the player's pick kept per track)
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
+  [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the head lamps' fan on the ground: beamFit)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
