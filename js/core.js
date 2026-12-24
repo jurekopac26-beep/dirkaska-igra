@@ -2398,11 +2398,14 @@ const Core = (function () {
     if (!c || !c.dmgMode) return null;
     const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r3(e.amt)]).filter(e => e[2] > 0);
     const lo = (c.lightOut || []).map(v => v ? 1 : 0), wo = (c.winOut || []).map(v => v ? 1 : 0), rf = r2(c.roofDmg || 0);
-    return d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 ? { d, lo, wo, lost, rf } : null;
+    const po = c.pane ? panesOf(c.m).filter((q, i) => c.pane.out[i] && !wo[q.g]).map(q => q.id) : [];   // (the panes out one by one, PANE: by their names; a whole group's are in wo)
+    if (!(d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 || po.length)) return null;
+    const w = { d, lo, wo, lost, rf }; if (po.length) w.po = po; return w;
   }
   function wreckWear(c, w) {
     const PT = partsOf(c.m);
     for (let k = 0; k < 4; k++) { if (w.lo && w.lo[k]) c.lightOut[k] = 1; if (w.wo && w.wo[k]) c.winOut[k] = 1; }
+    if (Array.isArray(w.po) && w.po.length) { const PL = panesOf(c.m), Q = c.pane && c.pane.out.length === PL.length ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }); PL.forEach((q, i) => { if (w.po.indexOf(q.id) >= 0) Q.out[i] = 1; }); }
     c.roofDmg = Math.max(c.roofDmg || 0, clamp(num(w.rf), 0, 1));
     for (const n of Array.isArray(w.lost) ? w.lost : []) if (keptOff(PT[n])) c.lost[n] = 1;   // (no c.detach: no piece on the road)
   }
@@ -3963,6 +3966,8 @@ const Core = (function () {
   const PANE = { big: 3, d0: 0.5, d1: 0.72 };
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
   const panesOf = (M) => (M && M.panes) || PANES0;
+  // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
+  const paneG = (c) => { const g = [0, 0, 0, 0].map((v, k) => c.winOut && c.winOut[k] ? 1 : 0); if (c.pane) panesOf(c.m).forEach((q, i) => { if (c.pane.out[i]) g[q.g] = 1; }); return g; };
   function paneStep(c, amt, lx, lz) {
     const PL = panesOf(c.m), n = PL.length, Q = c.pane && c.pane.out.length === n ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }), po = Q.out;
     let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
@@ -10393,7 +10398,7 @@ const Core = (function () {
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();
 
