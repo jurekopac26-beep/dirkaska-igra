@@ -83,7 +83,8 @@ try {
       const out = { id: P.m.id, rule: !!(W && W.rule), kt: !!P.kt }; if (!out.rule) return out;
       g.sim(9, true); P.dmg = 0; P.dz = [0, 0, 0, 0]; P.cd = [0, 0, 0, 0];
       const v = Render.viewOf(P), span = (e) => { const pa = v.body.geometry.attributes.position.array; let lo = 1e9, hi = -1e9; for (let i = e.a; i < e.b; i++) { lo = Math.min(lo, pa[i * 3 + 1]); hi = Math.max(hi, pa[i * 3 + 1]); } return hi - lo; };
-      const wr = v.body.geometry.userData.wr || [], span0 = wr.map(span);
+      const wr = v.body.geometry.userData.wr || [], span0 = wr.map(span), pa0 = v.body.geometry.attributes.position.array;
+      out.own = wr.every(e => { for (let i = e.a; i < e.b; i++) if (Math.hypot(pa0[i * 3] - e.x, pa0[i * 3 + 1] - e.y) > e.r + 0.05) return false; return e.b > e.a; });   // (those triangles the wheel's own, the dense body's too: not a piece of the roof, 24. 12. 2026)
       P.dmg = 0.79; Core.applyDamage(P, 0.03, hx * P.m.len * 0.5, -0.3 * P.m.wid); Core.applyDamage(P, 0.012, hx * P.m.len * 0.5, -0.3 * P.m.wid);   // (the tyre on fire, then the knock that takes its wheel)
       P.dmg = Math.min(P.dmg, 0.6); P.dz = P.dz.map(d => Math.min(d, 0.6));
       g.resume(); await frames(5); g.pause();
@@ -96,7 +97,7 @@ try {
     }, hx);
     T.check(`one of the 11 older cars (${id}): its own tyres (Car.kt) and the wheel rule`, r.id === id && r.rule && r.kt, JSON.stringify(r));
     T.check(`${id}: the wheel seen off (${hx > 0 ? 'a front one' : 'a rear one'}): hidden, the other of its axle on, its piece on the road, the bare hub, the body down on the corner; KONEC IGRE`,
-      r.n === 1 && r.off[r.k] === 1 && (hx > 0 ? r.k < 2 : r.k >= 2) && r.gone && r.rest && r.piece && r.hub && r.sag && r.over && r.out && errors.length === 0, JSON.stringify(r) + ' ' + errors.slice(0, 2).join(' | '));
+      r.n === 1 && r.own && r.off[r.k] === 1 && (hx > 0 ? r.k < 2 : r.k >= 2) && r.gone && r.rest && r.piece && r.hub && r.sag && r.over && r.out && errors.length === 0, JSON.stringify(r) + ' ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
 } finally {
