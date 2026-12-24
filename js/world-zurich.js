@@ -735,6 +735,9 @@
         fg.quadO(Pt(q0, y0), Pt(q1, y0), Pt(q1, y1), Pt(q0, y1), col, inn, [[0, 0], [n, 0], [n, 1], [0, 1]]);
         if (q0 - s0[0] > 1e-4) fg.quadO(Pt(s0[0], y0), Pt(q0, y0), Pt(q0, y1), Pt(s1[0], y1), col, inn, [[0, 0], [0, 0], [0, 1], [0, 1]]);
         if (s0[1] - q1 > 1e-4) fg.quadO(Pt(q1, y0), Pt(s0[1], y0), Pt(s1[1], y1), Pt(q1, y1), col, inn, [[0, 0], [0, 0], [0, 1], [0, 1]]);
+        for (const e of [0, 1]) {   // (and up to the top where it bends, or stands upright at the base's end, between the two rows: no gap under the roof)
+          let c = [s1[e], y1]; for (const p of e ? prof : prof.slice().reverse()) if ((e ? p[0] >= s1[1] && p[0] <= s0[1] + 1e-9 : p[0] <= s1[0] && p[0] >= s0[0] - 1e-9) && p[1] > y0 + 0.01 && p[1] < y1) {
+            fg.triO(Pt(s0[e], y0), Pt(...c), Pt(...p), col, inn, col, col, [0, 0], [0, (c[1] - y0) / FHt], [0, (p[1] - y0) / FHt]); c = p; } }
         y0 = y1; s0 = s1; nAttW += n;
       }
       if (!s0) return;
