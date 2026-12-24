@@ -75,6 +75,31 @@ try {
   const okD = (q) => q.n === 1 && q.inside && q.car === q.id && q.el === q.e;
   T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 59 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
 
+  // 4b. FORMULA, LM and TRUCK: the rims (and the first two the wing) in the shop without a mount, and every part the car already has,
+  //     mount or not: its menu by a tap's own way (a tap on the car, a drawer, a shelf: onTap) or by the links, changed and back to stock
+  const F = [], VSI = { formula: 'platisca krilo', lm: 'platisca krilo', truck: 'platisca krilo' };
+  for (const id in VSI) F.push(await page.evaluate(async ([id, VSI]) => { const g = __garage, G = g.G, S = g.S, EL = GarageShop.EL, o = { id, bad: [], n: 0 };
+    const settle = async () => { let i = 0; do { G.skip(); G.frame(0.12, true); for (let q = 0; q < 6; q++) await null; if (i % 10 === 9) await new Promise(r => setTimeout(r)); i++; } while ((G.busy || G.cur.M.id !== S.car) && i < 1500); };
+    S.money = 1e9; g.closeMenu(); g.pickCar(id); const c = S.cars[id]; c.own = true; c.parts = {}; await settle();
+    const click = (q) => { const b = document.querySelector('#g-menu ' + q); if (!b || b.disabled) return false; b.click(); return true; };
+    // (the ways a player has: a pick's own part, a shelf's, a drawer's, the wheels, a panel; else a link out of a menu that opens so itself)
+    const P = {}; for (const v of [0, 1, 2]) { if (v) { G.view(v); for (let i = 0; i < 36; i++) { G.skip(); G.frame(0.1, true); await null; } }
+      for (let y = 90; y < 830; y += 8) for (let x = 3; x < 412; x += 8) { const h = G.pick(x, y); if (!h || h.kind === 'mq' || h.kind === 'col') continue;
+        const e = h.kind === 'drw' || h.key === 'car:el' ? h.el : h.lamp != null ? 'zarometi' : { 'car:wheel': 'gume', 'car:win': 'zatemnitev', 'car:door': 'vrata', 'car:trunk': 'prtljaznik', 'car:hood': 'hauba' }[h.key] || (h.name && g.REGAL[h.name] ? g.REGAL[h.name][0] : null); if (e) P[e] = 1; } }
+    const way = (e, d = 0) => !!P[e] || d < 2 && Object.keys(EL).some(h => g.relOf(h, id).includes(e) && g.shows(h, id) && way(h, d + 1));
+    const change = async (e, own) => { o.n++; c.parts = own ? { [e]: [0, 0] } : {}; g.closeMenu();
+      if (!g.shows(e, id) || !way(e)) { o.bad.push(e + ': no way'); return; }
+      const open = () => { g.closeMenu(); g.openMenu({ el: e, key: null, car: true }); return !!g.menu && g.menu.el === e; };
+      if (!open()) { o.bad.push(e + ': no menu'); return; } if (!g.D4[e]) click('[data-tab="0"]');
+      click(g.D4[e] ? '[data-d4="2"]' : '[data-tile="0,2"]'); click('.buy'); await settle(); const v = c.parts[e]; if (!v || own && !v[0] && !v[1]) { o.bad.push(e + ': not changed'); return; }
+      if (!open()) { o.bad.push(e + ': no menu after'); return; } if (g.D4[e]) { click('[data-d4="0"]'); click('.buy'); } else click('[data-mact="stock"]'); await settle();
+      if (c.parts[e]) o.bad.push(e + ': not back to stock'); };
+    for (const e of VSI.split(' ')) await change(e, false);
+    c.parts = {}; o.hid = Object.keys(EL).filter(e => e !== 'barva' && !g.shows(e, id)); for (const e of o.hid) await change(e, true);
+    c.parts = {}; o.again = o.hid.filter(e => g.shows(e, id) || Object.keys(EL).some(h => g.relOf(h, id).includes(e))); g.closeMenu(); return o; }, [id, VSI[id]]));
+  T.check(`FORMULA, LM, TRUCK: the rims and the wing changed and back to stock (${F.map(q => q.id + ' ' + q.n).join(', ')} parts with the owned ones)`, F.length === 3 && F.every(q => !q.bad.some(b => /^(platisca|krilo):/.test(b)) && !q.hid.includes('platisca') && !q.hid.includes('krilo')), JSON.stringify(F.map(q => [q.id, q.bad, q.hid])));
+  T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => q.hid.length && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
+
   // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
     const at = () => { const L = []; for (let y = 90; y < 830; y += 6) for (let x = 3; x < 412; x += 6) { const h = G.pick(x, y); if (h && h.key === 'car:hood' && h.part === 'hood') L.push([x, y]); } return L[L.length >> 1]; };

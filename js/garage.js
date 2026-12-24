@@ -76,8 +76,12 @@
   // draws; an old body without mounts every part, as before)
   // (the user's choice, K195 24. 12. 2026: FORMULA ORKAN, TAIFUN LM and SAMUM 4x4 offer the tyres, the brakes and the aero kit as any other
   // car, with a mount for them or without: their effect and the garage's own look of the level (js/garage3d.js partsFor))
-  const VEDNO = { formula: 1, lm: 1, truck: 1 }, VEDNO_EL = ['gume', 'zavore', 'aero'];
-  const shows = (el, id) => { const Mm = model(id || S.car); if (Mm && VEDNO[Mm.id] && VEDNO_EL.includes(el)) return true; if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
+  // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the rims on the three and the wing on the two that have no mount for it too,
+  // as before their mounts; and on every car a part it already has, mount or not: to change it or take it off, owned())
+  const VEDNO = { formula: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], lm: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], truck: ['gume', 'zavore', 'aero', 'platisca'] };
+  const owned = (el, id) => { const k = S.cars[id || S.car]; return !!(k && k.parts && k.parts[el]); };
+  const place = (el, id) => { const Mm = model(id || S.car); if (Mm && VEDNO[Mm.id] && VEDNO[Mm.id].includes(el)) return true; if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
+  const shows = (el, id) => place(el, id) || owned(el, id);
   const findOpt = (el, en) => { const E = EL[el]; for (let t = 0; t < 4; t++) { const j = E.c[t][1].findIndex(o => o[0][1] === en); if (j >= 0) return [t, j]; } return null; };
   // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
   const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
@@ -100,7 +104,7 @@
     zatemnitev: ['levk', 'goljat', 'strelica', 'pescenjak', 'sovadirka', 'gad', 'blisk', 'bizon', 'lisica'], maska: ['kamen', 'zrcalni'],
     streha: ['muscle', 'kaze', 'ev', 'rally'], stresna_zajemalka: ['muscle', 'kaze', 'ev', 'rally', 'jelen', 'tiger'] };
   const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el)
-    .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && REL_GUME[e].includes((model(id || S.car) || {}).id) && shows(e, id)) : []);
+    .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && (REL_GUME[e].includes((model(id || S.car) || {}).id) ? shows(e, id) : owned(e, id) && !place(e, id))) : []);   // (a part it has with no place for it: to change it or take it off)
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
   // (an option's price: the drawer's own, else the shop's, GarageShop.price: the tyres on the regal on offer, 20 % off)
