@@ -16,6 +16,7 @@
     "@capacitor/android": "8.3.7",
     "@capacitor/cli": "8.3.7",
     "@capacitor/core": "8.3.7",
+    "esbuild": "0.28.2",
     "peer": "1.0.2",
     "playwright": "1.63.0"
   }

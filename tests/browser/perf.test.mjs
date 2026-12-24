@@ -288,10 +288,12 @@ const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)
 const srv = await serve();
 const browser = await launch();
 const out = {};
+let allIds = [];
 if (process.argv.includes('--h0')) { try { await h0(); } finally { await browser.close(); await srv.close(); } process.exit(0); }
 try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345 });
   await page.evaluate(WRAP);   // count every WebGL draw (all render passes)
+  allIds = await trackIds(page, true);   // (the test tracks too: those not measured keep their references on --update)
   // (Jezero too, a test track trackIds leaves out: tests/browser/fleet.test.mjs reads its budget from here)
   const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
   if (tezke) {
@@ -336,10 +338,9 @@ try {
   await browser.close(); await srv.close();
 }
 // ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
-const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
 if (!update && povzetek.length && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona (844 × 390, NIZKA, sence): ${napake.length ? `presežena na ${napake.length} od ${povzetek.length} prog` : `v meji na vseh ${povzetek.length} progah`}`, '',
   '| Proga | Klici risanja (povprečje / največ) | Oglišča (povprečje / največ) | Meja telefona (klici / oglišča) | Referenca proge (največ) | Stanje |',
   '|---|---|---|---|---|---|', ...povzetek, '', ...napake.map(m => '- ' + m), ''].join('\n'));
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(Object.fromEntries(Object.entries(golden).filter(([k]) => (allIds.includes(k) || k.startsWith('izjema-')) && !(k in out))), out), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();

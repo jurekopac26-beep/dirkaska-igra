@@ -17,7 +17,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-const tracks = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+const tracks = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).filter(id => id !== 'glave').sort();   // (glave: the tracks' heads in one file, not a track; tools/glave-prog.js)
 // the frozen tracks (test: true or pending: true) wait to be deleted (CLAUDE.md, tests/testne-proge.test.js): their words stay in js/lang.js, no file
 const frozen = tracks.filter(id => /\b(test|pending):\s*true\b/.test(read('js/tracks/' + id + '.js')));
 const files = fs.readdirSync(path.join(ROOT, 'js', 'lang')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();

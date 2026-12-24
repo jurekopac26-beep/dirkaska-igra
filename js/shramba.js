@@ -62,6 +62,19 @@ const Shramba = (function () {
     return ok;
   }
 
+  // the truck depot's race in the career (career.depo, js/game.js depoStart: { avto: its truck, prej: the player's car before, and with the
+  // truck lent as the rented car (career.rent) lent: 1, najem: the car rented in the garage before, paid and not used yet }): the lent truck
+  // given back, that rent back in its place, once (lent and najem go, avto and prej stay for the game). true when the rent was settled; a
+  // broken note goes, the rest of the career as it was. The game and the garage (js/garage.js careerRead) both read the career through it
+  function depoNajem(c) {
+    const d = c.depo; if (d === undefined) return false;
+    if (!d || typeof d !== 'object' || typeof d.avto !== 'string') { delete c.depo; return false; }
+    if (!d.lent) return false;
+    const r = c.rent && typeof c.rent === 'object' ? c.rent.id : null, n = d.najem;
+    if (!r || r === d.avto) { if (typeof n === 'string' && n && !(Array.isArray(c.cars) && c.cars.includes(n))) c.rent = { id: n }; else delete c.rent; }
+    delete d.lent; delete d.najem; return true;
+  }
+
   // how full the storage is: { used (characters, keys and values), quota, share 0..1 }
   function usage() {
     const L = LS(); let used = 0;
@@ -182,6 +195,6 @@ const Shramba = (function () {
   function set(o) { hooks = Object.assign({}, hooks, o || {}); }
   function use(s) { store = s || null; asked = null; state.persisted = null; state.freed = 0; }   // (tests: a store of their own)
 
-  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, snap, daily, list, get, set, use, state };
+  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, depoNajem, snap, daily, list, get, set, use, state };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Shramba;

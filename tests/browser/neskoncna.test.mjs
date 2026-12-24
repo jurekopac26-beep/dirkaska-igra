@@ -75,7 +75,8 @@ try {
       return { low: document.getElementById('h-en-ckw').classList.contains('low'), msg: document.getElementById('h-msg').textContent, ck: document.getElementById('h-en-ck').textContent };
     });
     T.check('under 5 s: the clock red, ČAS SE IZTEKA!', s2.low && s2.msg === 'ČAS SE IZTEKA!' && /^4,\d$/.test(s2.ck), JSON.stringify(s2));
-    const m = await page.evaluate(async () => { const g = window.__game, E = g.race.en; E.clock = 0.05; g.sim(0.1, true); await new Promise(r => requestAnimationFrame(r)); return { msg: document.getElementById('h-msg').textContent, why: E.over && E.over.why }; });
+    // (the clock runs slower the faster the car goes, so 0.1 s may leave a few hundredths of it: the end comes in one of the next frames, its message the frame after)
+    const m = await page.evaluate(async () => { const g = window.__game, E = g.race.en; E.clock = 0.05; g.sim(0.1, true); for (let i = 0; i < 10 && !(E.over && g.phase !== 'racing'); i++) await new Promise(r => requestAnimationFrame(r)); return { msg: document.getElementById('h-msg').textContent, why: E.over && E.over.why }; });
     await drive(page, 8);
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 30000 });
     const s3 = await results(page, 1);
