@@ -2,7 +2,7 @@
 // the range C went by a guess, a lamp at z 0 with a host, which took both of OREL's talon lamps (drawn round z 0 by o.pts) with it: broken,
 // they stayed lit, and the garage's wing 2 lost its red line on it). Now only a lamp that says o.third is one.
 //  1. the built tail meshes (Render.kitTry): OREL has no range C, KARAVAN and ENOPROSTOREC have one on the tailgate beside both sides' lamps;
-//     with a garage's wing it sits on the rear window (glass), and the chase camera sees all of it under each of the 16 wings (K233)
+//     with a garage's wing it sits on the rear window (glass), and the chase camera sees all of it under each of the 16 wings, also with each of the 16 louvres (K233)
 //  2. the garage's wing 2 (krilo: 2), its red line: on OREL (no third light of its own), not on KARAVAN and ENOPROSTOREC (one lamp only)
 //  3. OREL in a race: both tail lamps broken (the core's lightOut) go out, the renderer's lightBroken set; the part they sit on lost: out too
 //  4. KARAVAN in a race: the side lamps broken go out and the third stays lit; the tailgate lost: the third out, the sides lit, their
@@ -32,13 +32,14 @@ try {
     const V3 = THREE.Vector3, rc = new THREE.Raycaster(), side = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), RT = [30, 0.63, 8.5], PT = [36.14, 0.686, 13];
     const cams = [RT, PT].flatMap(([D, p, a]) => [1.1, 1.4].map(z => new V3(a - D * z * Math.cos(p), D * z * Math.sin(p), 0)));
     out.seen = {}; for (const id of ['pkompaktni', 'pdruzinski']) { const o = out.seen[id] = { n: 0, hidden: [], gap: [9, -9] };
-      for (let n = 1; n <= 16; n++) { const B = Render.kitTry(id, null, { krilo: n }, false); if (!B || B.status !== 'ok') continue; o.n++;
+      for (let n = 1; n <= 32; n++) { const lv = n > 16, B = Render.kitTry(id, null, lv ? { krilo: 2, zaluzije: n - 16 } : { krilo: n }, false);   // (17..32: the louvres 1..16 with the lowest wing, 2)
+        if (!B || B.status !== 'ok') continue; o.n++;
         const m = new THREE.Mesh(B.geo, side), a = B.tail.attributes ? B.tail.attributes.position.array : B.tail.geometry.attributes.position.array, q = B.tail.userData.tail.C, b = [9, 9, 9, -9, -9, -9];
         for (let i = q[0]; i < q[1]; i++) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], a[i * 3 + k]); b[k + 3] = Math.max(b[k + 3], a[i * 3 + k]); }
         const x = b[0] - 0.002, zm = (b[2] + b[5]) / 2, ym = (b[1] + b[4]) / 2, hit = (p, d) => { rc.set(p, d); return rc.intersectObject(m, false)[0]; };
         for (const [y, z] of [[b[1], b[2]], [b[1], b[5]], [b[4], b[2]], [b[4], b[5]], [ym, zm]]) { const p = new V3(x, y, z);
-          cams.forEach((c, i) => { if (hit(p, c.clone().sub(p).normalize())) o.hidden.push([n, i, +y.toFixed(3), +z.toFixed(2)]); }); }
-        const h = hit(new V3(-6, ym, zm), new V3(1, 0, 0)), gap = h ? h.point.x - b[0] : 9; o.gap = [Math.min(o.gap[0], gap), Math.max(o.gap[1], gap)]; m.geometry.dispose(); } }
+          cams.forEach((c, i) => { if (hit(p, c.clone().sub(p).normalize())) o.hidden.push([lv ? 'zaluzije ' + (n - 16) : n, i, +y.toFixed(3), +z.toFixed(2)]); }); }
+        if (!lv) { const h = hit(new V3(-6, ym, zm), new V3(1, 0, 0)), gap = h ? h.point.x - b[0] : 9; o.gap = [Math.min(o.gap[0], gap), Math.max(o.gap[1], gap)]; } m.geometry.dispose(); } }
     // 3., 4. in a race: the player as that vehicle (the test's shortcut, as fleet-telo.mjs: the model swapped, the views built again)
     const F = () => Render.frame(0, 1, P, 'chase', { noFx: true });
     const put = (id, deli) => { P.m = Core.MODELS.find(m => m.id === id); P.deli = deli || 0; R.repairCar(P); Render.attachRace(R); F(); return Render.viewOf(P); };
@@ -67,8 +68,8 @@ try {
     T.check(`${name}${k === 'wing' ? ' with the wing 2' : ''}: a third light of its own on the tailgate, a lamp on each side`, B[id][k].status === 'ok' && B[id][k].n.every(n => n > 0) && B[id][k].host.C === 'trunk' && B[id][k].host.L === 'tailL' && B[id][k].host.R === 'tailR', J(B[id][k]));
   for (const [id, name] of [['pkompaktni', 'KARAVAN'], ['pdruzinski', 'ENOPROSTOREC']]) { const S = r.seen[id];
     T.check(`${name}'s third light: on the rear window only with a garage's wing`, B[id].stock.glass === 0 && B[id].wing.glass === 1, J([B[id].stock.glass, B[id].wing.glass]));
-    T.check(`${name}: with each wing the third light is on the glass (its face up to 3 cm out of it)`, S.n === 16 && S.gap[0] > 0 && S.gap[1] < 0.03, J([S.n, S.gap]));
-    T.check(`${name}: with each wing the chase camera sees all of the third light`, S.n === 16 && !S.hidden.length, `${S.hidden.length} rays blocked ${J(S.hidden.slice(0, 6))}`); }
+    T.check(`${name}: with each wing the third light is on the glass (its face up to 3 cm out of it)`, S.n === 32 && S.gap[0] > 0 && S.gap[1] < 0.03, J([S.n, S.gap]));
+    T.check(`${name}: with each wing, and each of the louvres, the chase camera sees all of the third light`, S.n === 32 && !S.hidden.length, `${S.hidden.length} rays blocked ${J(S.hidden.slice(0, 6))}`); }
   // 2.
   T.check('the wing 2: its red line on OREL', B.orel.wing.red > 0 && B.orel.stock.red === 0, 'red corners ' + B.orel.wing.red);
   T.check('the wing 2: no red line on KARAVAN and ENOPROSTOREC (their own third light: one lamp only)', B.pkompaktni.wing.red === 0 && B.pdruzinski.wing.red === 0, `red corners ${B.pkompaktni.wing.red}, ${B.pdruzinski.wing.red}`);

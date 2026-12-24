@@ -508,9 +508,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(N + 0.0015, hlY, sd * hlZ, hlW + 0.03, hlH + 0.02, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(T - 0.002, tlY, sd * tlZ, 0.36, 0.14, [0.05, 0.05, 0.055], { dir: '-x', part: 'body' }); }
         // (under its own spoiler's lip; with the garage's wing there is no lip to carry it: then on the tailgate's glass, low
-        // enough to be seen under every wing from the chase camera)
+        // enough to be seen under every wing from the chase camera; the garage's louvres, zaluzije, over it: on their slats' edges)
         if (!(K.fitted && K.fitted.krilo)) K.tailLamp(xRoofR - 0.205, 1.35, 0, 0.32, 0.022, { host: 'trunk', third: true });
-        else K.tailLamp(r3(xRoofR - 0.017), 1.21, 0, 0.32, 0.022, { host: 'trunk', third: true, glass: true });   // (on the glass: out when it breaks; both go with the tailgate)
+        else K.tailLamp(r3(xRoofR - (K.fitted.zaluzije ? 0.082 : 0.017)), 1.21, 0, 0.32, 0.022, { host: 'trunk', third: true, glass: true });   // (on the glass: out when it breaks; both go with the tailgate)
         // the spoiler over the tailgate's glass (the row's own: the garage's wing, krilo, in its place and in the tailgate's part)
         K.part('trunk', () => { c.fit.krilo = K.deli('krilo', () => K.wingPlank(xRoofR + 0.06, c.H - 0.08, xRoofR - 0.2, c.H - 0.13, 0.03, -(c.wt - 0.04), c.wt - 0.04, P)); });
         // Visoki: the outside's small things (no new parts, regions or lamps: only faces on the ones there)
