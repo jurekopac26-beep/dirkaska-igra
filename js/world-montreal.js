@@ -139,6 +139,10 @@
   const mtFan = (g, F, col, m) => { const uv = (p) => m ? [p[0] / m, -p[2] / m] : [0, 0];   // (4 corners at a time)
     for (let k = 1; k + 1 < F.length; k += 2) { const q = [F[0], F[k], F[k + 1], F[Math.min(k + 2, F.length - 1)]]; const n0 = g.N.length; g.quadUp(q[0], q[1], q[2], q[3], [col, col, col, col], q.map(uv));
       for (let i = n0; i < g.N.length; i += 3) { g.N[i] = g.N[i + 2] = 0; g.N[i + 1] = 1; } } };   // (one even shade: the ground's facets do not show on it)
+  // a flat piece F ([x, y, z] corners) cut along the circuit's barrier: only what lies more than `off` m behind its face is left
+  const mtBehind = (near, F, off) => { const E = F.map(p => near(p[0], p[2]).d - off), O = [];
+    for (let k = 0; k < F.length; k++) { const q = (k + 1) % F.length, u = E[k], v = E[q]; if (u >= 0) O.push(F[k]); if ((u > 0 && v < 0) || (u < 0 && v > 0)) O.push(F[k].map((w, i) => w + (F[q][i] - w) * u / (u - v))); }
+    return O; };
   const mtKind = (x, z) => { const G = MG, i = Math.round((x - G.x0) / G.c), j = Math.round((z - G.z0) / G.c); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? 3 : G.wet[j * G.nx + i] ? 3 : G.kind[j * G.nx + i]; };
 
   /* Realizem G (docs/realizem/paket-g.md, docs/proge/montreal.md): the band 8-60 m from the road as tools/proga-podatki.py `cover` measured it
@@ -318,7 +322,7 @@
       for (const [a, b, c] of tris) { const A = pts[a], B = pts[b], Cc = pts[c], m = [(A.x + B.x + Cc.x) / 3, (A.y + B.y + Cc.y) / 3];
         const dm = near(m[0], m[1]).d, cut = dm < 0.5 + Math.max(...[A, B, Cc].map(p => Math.hypot(p.x - m[0], p.y - m[1])));   // (cut along the circuit's barrier, not dropped whole)
         mtDrape([[A.x, A.y], [B.x, B.y], [Cc.x, Cc.y]], 0.04, key === 'sand' ? WL + 0.02 : -1.2, F => {
-          if (cut) { const E = F.map(p => near(p[0], p[2]).d - 0.5), O = []; for (let k = 0; k < F.length; k++) { const q = (k + 1) % F.length, u = E[k], v = E[q]; if (u >= 0) O.push(F[k]); if ((u > 0 && v < 0) || (u < 0 && v > 0)) O.push(F[k].map((w, i) => w + (F[q][i] - w) * u / (u - v))); } F = O; }
+          if (cut) F = mtBehind(near, F, 0.5);
           if (F.length > 2) mtFan(g.get(m[0], m[1]), F, o[1], o[2]); }, cut); }
     }
     for (const k in ov) { const o = OV[k]; ov[k].addTo(grp, new THREE.MeshLambertMaterial({ map: o[0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false, true); }
@@ -708,8 +712,8 @@
             const a = run[Math.max(0, k - 1)], b = run[Math.min(run.length - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, p = run[k];
             if (k) acc += Math.hypot(p[0] - run[k - 1][0], p[1] - run[k - 1][1]);
             const Lp = [p[0] + nx * half, p[1] + nz * half], Rp = [p[0] - nx * half, p[1] - nz * half];
-            if (prevL) { const g = tgt.get(p[0], p[1]);
-              mtDrape([prevR, Rp, Lp, prevL], up, WL + 0.05, F => mtFan(g, F, col, 8));
+            if (prevL) { const g = tgt.get(p[0], p[1]), Qd = [prevR, Rp, Lp, prevL], cut = Qd.some(q => near(q[0], q[1]).d < 0.5);   // (a road coming to the circuit at an angle: its corners cut along the barrier)
+              mtDrape(Qd, up, WL + 0.05, F => { if (cut) F = mtBehind(near, F, 0.5); if (F.length > 2) mtFan(g, F, col, 8); }, cut);
               if (!isPath && half >= 3.5 && Math.floor(acc / 4) % 3 === 0) { const q0 = run[k - 1], ml = mark.get(p[0], p[1]);
                 mtDrape([[q0[0] + nx * 0.07, q0[1] + nz * 0.07], [q0[0] - nx * 0.07, q0[1] - nz * 0.07], [p[0] - nx * 0.07, p[1] - nz * 0.07], [p[0] + nx * 0.07, p[1] + nz * 0.07]], up + 0.012, WL + 0.05, F => mtFan(ml, F, yel)); }
               if (!isPath && Math.floor(acc / 38) !== Math.floor((acc - 4) / 38)) lampAt.push([p[0] + nx * (half + 1.2), p[1] + nz * (half + 1.2), Math.atan2(-nz, -nx)]); }
