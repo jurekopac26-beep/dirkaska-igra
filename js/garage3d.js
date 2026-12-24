@@ -77,7 +77,7 @@ const Garage3D = (function () {
   function* par(...gs) { const L = gs.filter(Boolean).map(g => ({ g, done: false })); let dt = 0; for (;;) { let all = true; for (const x of L) if (!x.done) { if (x.g.next(dt).done) x.done = true; else all = false; } if (all) return; dt = yield; } }
   /* ---------------- work in steps (24. 12. 2026, uporabnik: »garaža se še vedno malo zatika«): a car, a tile's picture, the hologram are
      built by generators, a step a yield, in tasks of their own between the drawn frames, so no frame waits for a whole car. rank: 0 what a
-     tap waits for, 1 the tiles' and the buttons' pictures, 2 the wall's screens, 2.5 the other cars' pictures, 3 the hologram; all but 0 rest while the finger turns the car. yield 1:
+     tap waits for, 0.5 the numbers on the wall's screens (another car's), 1 the tiles' and the buttons' pictures, 2 the wall's screens, 2.5 the other cars' pictures, 3 the hologram; from 1 on they rest while the finger turns the car. yield 1:
      on only after the next frame; yield 2: waiting (the graphics card, a worker), asked again a few ms later. With the clock held by the
      tests (__garage.hold) and in a frame not drawn everything is done at once ---------------- */
   const WK = { jobs: [], on: false, sync: false, still: false };
@@ -95,7 +95,7 @@ const Garage3D = (function () {
   // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late
   function workStep() {
     WK.on = false; const t0 = performance.now(), tc = touching();
-    for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank) && (!j || q.rank < j.rank)) j = q;
+    for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank >= 1) && (!j || q.rank < j.rank)) j = q;
       if (!j) break; j.step(); if (performance.now() - t0 > (j.rank && (busy || user.drag) ? 14 : 22)) break; }
     if (WK.jobs.length && !tc && !busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 5); }
   }

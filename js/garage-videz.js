@@ -369,9 +369,10 @@
       st.carKey = car ? car.key : null; st.own = !!car;
     }
     function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
-    // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another)
+    // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another; the numbers also while
+    // the finger turns the car: the old car's never stay beside the new one, their car's pictures wait)
     function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null, key = c && c.spec && Garage3D.carKey ? Garage3D.carKey(c.spec) : null;
-      const go = (car) => { const w = Garage3D.work(applyG(car), 2, () => { st.carKey = car ? car.key : null; }); w.key = key; w.id = id; w.drv = drvOf(); w.car = !!car; AP = w.done ? null : w; };
+      const go = (car) => { const w = Garage3D.work(applyG(car), car ? 2 : 0.5, () => { st.carKey = car ? car.key : null; }); w.key = key; w.id = id; w.drv = drvOf(); w.car = !!car; AP = w.done ? null : w; };
       if (AP && (AP.done || AP.id !== id || AP.drv !== drvOf() || (AP.car && AP.key !== key))) { AP.stop(); AP = null; }
       if (!st.screens.length || AP) { /* being painted */ }
       else if (st.again && id === st.carId && drvOf() === st.drv) { st.again = false; go(st.own ? carPics(true) || null : null); }   // (a picture of the screens' loaded)

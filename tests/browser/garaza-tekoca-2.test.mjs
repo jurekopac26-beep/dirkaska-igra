@@ -1,6 +1,7 @@
 // The garage's work done in steps (24. 12. 2026), what it must not break: found by the review of »garaža šteka«.
 //  1. A part's preview shut and another part's menu opened at once, before the real car is back: shut too, the car is the player's own
 //     again, no part on it that was not bought.
+//  2. Another car picked and the finger turning it at once: the wall's screens show its numbers, not the old car's till the turn stops.
 //   node tests/browser/garaza-tekoca-2.test.mjs
 // @run 200 s
 // @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
@@ -23,6 +24,13 @@ try {
       tap('ogledala'); g.closeMenu(); await wait(() => !G.previewing && G.idle); await wait(() => G.idle);
       return { own, wing, mid, end: on(), pv: G.previewing }; });
     T.check('a part\'s preview shut and another part\'s opened at once: shut too, the player\'s own car again, no part on it that was not bought', r.wing !== r.own && r.mid === r.wing && r.end === r.own && !r.pv, JSON.stringify(r)); }
+  // another car, the finger turning it: its numbers on the screens
+  { const r = await page.evaluate(async () => { const g = __garage, G = Garage3D, st = GarageVidez.mon.st, u = G._dbg.user, fr = () => new Promise(requestAnimationFrame), from = G.cur.M.id;
+      const px = () => st.screens.map(pm => { const c = pm.material.map.image; return c.getContext ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data.reduce((a, b) => (a * 31 + b) | 0, 7) : 0; }), m0 = px(), k0 = st.carKey;   // (carKey: set once both are painted)
+      u.drag = true; g.pickCar('strelica'); let n = 0; while (G.cur.M.id === from && n++ < 3000) await fr(); const to = G.cur.M.id;
+      let k = 0; for (; k < 240 && !(st.carId === to && st.carKey !== k0); k++) { u.yaw += 0.01; await fr(); }
+      const o = { from, to, screens: st.carId, frames: k, turning: G.turning, painted: px().filter((m, i) => m !== m0[i]).length, n: st.screens.length }; u.drag = false; return o; });
+    T.check('another car picked and turned at once: the screens show its numbers while the finger still turns it', r.to !== r.from && r.n > 0 && r.turning && r.screens === r.to && r.frames < 240 && r.painted === r.n, JSON.stringify(r)); await rest(page); }
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();
