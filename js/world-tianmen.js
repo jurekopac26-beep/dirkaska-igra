@@ -842,8 +842,16 @@
           if (excluded(x, z)) continue;
           // (the trees' heights, 23. 12. 2026: 5-12 m, half of them under ~7 m, as the canopy height model has the low forest of these slopes
           // (High Resolution Canopy Height Maps, Meta and World Resources Institute 2024; before 8-21 m). The crowns as wide as the trees are tall by 0.62-0.84)
-          if (kind === 0) { const ht = 5 + 7 * Math.pow(r4, 1.8); pk[0].add(x, y0 - 0.2, z, r2 * TAU, ht * (0.62 + r3 * 0.22), ht, [0.85 + r2 * 0.3, 0.88 + r3 * 0.24, 0.85 + r4 * 0.2]); }
-          else if (kind === 1) { const ht = 5.5 + 6.5 * Math.pow(r4, 1.6); pk[1].add(x, y0 - 0.2, z, r2 * TAU, ht * (0.5 + r3 * 0.16), ht, [0.88 + r2 * 0.2, 0.9 + r3 * 0.16, 0.9]); }
+          let xt = x, zt = z, yt = y0;
+          if (def.stopaPod && kind < 2 && nn.i >= 0) {   // (24. 12. 2026) a crown under 2.6 m above the road stays beyond the barrier line: the tree moves outwards by the difference, or it is left out (the high crowns still lean over)
+            const ht = kind ? 5.5 + 6.5 * Math.pow(r4, 1.6) : 5 + 7 * Math.pow(r4, 1.8), rc = kind ? ht * (0.5 + r3 * 0.16) * 0.3 : ht * (0.62 + r3 * 0.22) * 0.44;
+            if (nn.dd < rc && y0 + ht * (kind ? 0.62 : 0.3) < T.hy[nn.i] + 2.6) {
+              const o = (nn.lat > 0 ? 1 : -1) * (rc + 0.1 - nn.dd); xt = x + T.nx[nn.i] * o; zt = z + T.nz[nn.i] * o;
+              if (vrNear(xt, zt).dd < rc || excluded(xt, zt) || tmSlope(xt, zt) > 2.5) continue;
+              yt = tmGround(xt, zt); }
+          }
+          if (kind === 0) { const ht = 5 + 7 * Math.pow(r4, 1.8); pk[0].add(xt, yt - 0.2, zt, r2 * TAU, ht * (0.62 + r3 * 0.22), ht, [0.85 + r2 * 0.3, 0.88 + r3 * 0.24, 0.85 + r4 * 0.2]); }
+          else if (kind === 1) { const ht = 5.5 + 6.5 * Math.pow(r4, 1.6); pk[1].add(xt, yt - 0.2, zt, r2 * TAU, ht * (0.5 + r3 * 0.16), ht, [0.88 + r2 * 0.2, 0.9 + r3 * 0.16, 0.9]); }
           else if (kind === 2) pk[2].add(x, y0 - 0.1, z, r2 * TAU, 2.2 + r3 * 1.3, 5 + r4 * 5, [0.9 + r2 * 0.2, 0.95 + r3 * 0.1, 0.9]);
           else if (kind === 3) pk[3].add(x, y0 - 0.1, z, r2 * TAU, 1.2 + r3 * 1.6, 1.0 + r4 * 1.3, [0.88 + r2 * 0.24, 0.9 + r3 * 0.2, 0.88]);
           else { const k = 0.85 + r3 * 0.3; pk[4].add(x, y0 - 0.15, z, r4 * TAU, 0.6 + r3 * 1.6, 0.5 + r4 * 1.0, [k, k, k]); }
