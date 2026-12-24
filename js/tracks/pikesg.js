@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // The track menu shows it as a choice on the Pikes Peak card (game.js: Cesta asfalt / makadam), not as a card of its own.
   // Its own (docs/proge/pikesg.md, »Kraj«): the roadside plants under the road's dust and the washed-off gravel (js/world-pikesg.js), the rain of the
   // summer afternoon storms (rainP), the commentator's gravel lines (comm, names[].say), the animals and things by the road (zivali).
-  const P = TRACK_DEFS.find(d => d.id === 'pikes'); if (!P) return;
+  const P = TRACK_DEFS.find(d => d.id === 'pikes' && !d.head); if (!P) return;
   // the commentator's lines at the named places, on the gravel (the places and their distances are the asphalt road's: P.names)
   const SAY = {
     'Crystal Reservoir': ['Past Crystal Reservoir, and the gravel starts to bite!', 'Crystal Reservoir, the dust already hanging behind us!', 'Along Crystal Reservoir, loose stones on the road!'],

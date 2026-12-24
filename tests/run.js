@@ -45,7 +45,7 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 // on 27. 11. 2026, each part under 15 min: its share of the 1374 s by the parts' own times on a cloud session, 342, 312 and 344 s; 322 checks as before)
 if (!SUITES.browser.includes('browser/seoul-okolica.test.mjs')) SUITES.browser.push('browser/seoul-okolica.test.mjs');   // (Seoul's wall, shelters and pavements; until the suites come from the folders)
 const SECS = {
-  'browser/memory.test.mjs': 3365, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
+  'browser/memory.test.mjs': 3365, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544, 'browser/sw.test.mjs': 90,
   'browser/smoke.test.mjs': 1348, 'browser/crash.test.mjs': 1343, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
   'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
@@ -53,7 +53,7 @@ const SECS = {
   'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 318, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
   'browser/pauseinfo.test.mjs': 309, 'browser/online.test.mjs': 267, 'browser/nova.test.mjs': 510, 'browser/pitahead.test.mjs': 242,
   'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227,
-  'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 216, 'browser/look.test.mjs': 213,
+  'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 216, 'browser/spletna-prenos.test.mjs': 40, 'browser/depo-prenos.test.mjs': 60, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 199, 'browser/radio.test.mjs': 193,
   'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 172, 'browser/onchamp.test.mjs': 171,
   'browser/ljudje.test.mjs': 162, 'browser/pitrain.test.mjs': 151, 'browser/pad.test.mjs': 150, 'browser/sound.test.mjs': 148,
@@ -165,6 +165,7 @@ const RELATED = [
   [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
+  [/^sw\.js$/, ['browser/sw.test.mjs', 'browser/app.test.mjs']],   // (the service worker: what it saves first, the lazy scripts later, offline, updates)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
@@ -198,6 +199,7 @@ const RELATED = [
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
   [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
+  [/^js\/(net|leno)\.js$/, ['browser/spletna-prenos.test.mjs']],   // (a failed download in the online race)
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],
   [/^js\/sfx\.js$/, ['browser/sound.test.mjs', 'browser/zvok-dirka.test.mjs', 'browser/zvok-telefon.test.mjs', 'browser/zvok-izklopljen.test.mjs', 'browser/okolje.test.mjs']],
   [/^js\/world-zivali\.js$|^tools\/zvoki-pasovi\.mjs$|^js\/comm\.js$/, ['browser/okolje.test.mjs']],   // (the sounds by the road: their zones from the woods and the herds, js/sfx-okolje.js; the commentator cuts the announcer)
@@ -205,7 +207,9 @@ const RELATED = [
   [/^index\.html$|^tests\/lang-proge\.test\.js$|^tests\/lib\/lang-vir\.js$/, ['lang-proge.test.js']],   // (js/lang/<id>.js: a file a track, loaded before js/lang.js)
   [/^js\/lang(\.js$|\/)|^js\/tracks\/|^assets\/tracks\//, ['meni-jeziki.test.js']],   // (every real track's menu pictures and its texts in both languages, O-2-22)
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
+  [/^js\/tracks\/|^js\/core\.js$|^js\/leno\.js$|^index\.html$|^tools\/glave-prog\.js$|^tests\/lib\/core\.js$/, ['glave-prog.test.js']],   // (the heads of the lazy tracks, js/tracks/glave.js: I17 korak 4)
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
+  [/^js\/(game|missions|kariera-mesta)\.js$/, ['browser/depo-prenos.test.mjs']],   // (a race whose track does not load: the lent truck back, no first race's or mission's options left)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
   [/^js\/kariera(-mesta(-[a-z]+)?)?\.js$|^css\/kariera-mesta\.css$|^js\/tracks\//, ['kariera-mesta.test.js']],   // (Kariera Atlas: the truck depot and the airfield, their windows and the map's hook, PR #1573)
   [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
@@ -262,6 +266,8 @@ const RELATED = [
   [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
   [/^js\/(garage|game)\.js$|^garaza\.html$/, ['browser/denarnica.test.mjs']],   // (the garage's real profile: the career's coins, cars and upgrades, shared with the game)   // (the tyre marks of the last runs and a friend's: Render.setOldMarks)
   [/^js\/nv(boat|water)\.js$/, ['browser/nvwater.test.mjs', 'browser/newver.test.mjs']],   // (the water course's bed, its jet skis at the pier, driving on the water)
+  [/^js\/world[\w-]*\.js$|^js\/data\/|^index\.html$|^tools\/(svet-odvisnosti|nova-proga|razdeli-proge)\.mjs$|^js\/tracks\/|^tests\/golden\/testne-proge\.json$/, ['svet-odvisnosti.test.js']],   // (the worlds loaded only when needed: the lazy links in index.html as the tool works them out, I17 step 5)
+  [/^js\/(world|game|render)\.js$|^index\.html$|^tools\/svet-odvisnosti\.mjs$/, ['browser/svet-nalaganje.test.mjs']],   // (each real track built with only its lazy files, World.need)
   [/^js\/(core|game|lang)\.js$|^index\.html$/, ['zaviranje.test.js']],   // (Samodejno zaviranje: Core.autoBrake, the game's abStep on the player's pedals, its row in the settings)
   [/^assets\/landmarks\/|^tools\/znamenitost\/|^js\/vendor\/three/, ['znamenitost.test.js', 'browser/znamenitost-asfalt.test.mjs']],   // (the landmarks made in Blender: their budget, no pictures, their faces turned outwards, the game's reader)
   [/^js\/(znamenitost|world-hiva)\.js$/, ['browser/znamenitost-asfalt.test.mjs']],   // (no landmark, nor the simple one drawn until it comes, on the asphalt)
