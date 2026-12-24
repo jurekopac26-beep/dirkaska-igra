@@ -7367,6 +7367,7 @@ const Garage3D = (function () {
     const D = loftDef(spec.M), b = v.body, G0 = b && b.geometry; if (!D || wreck || !G0 || G0.index || !G0.attributes.normal || !G0.attributes.color || typeof DELI === 'undefined' || !DELI.build) return null;
     const n = spec.deli ? Math.round(+spec.deli.hauba || 0) : 0, fit = n >= 1 && n <= 16; if (!fit && !D.open) return null;
     const G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G;   // (this car's own: freed with it, Render.garageFree)
+    if (!v.kit) v.ownGeo = true;   // (the race's state laid on it (Render.garageState) dents this copy: no other made, the bonnet's stays the body's)
     const pa = G.attributes.position.array, ca = G.attributes.color.array, T = loftTop(D.m.top), tris = loftLidTris(G, D);
     // (the paint as the body has it there: the top's most common colour)
     const cnt = new Map(); let paint = null, pn = 0;
@@ -7400,8 +7401,16 @@ const Garage3D = (function () {
     const v = cv.v, F = v.loft, b = v.body; if (!F || !F.D.open || !F.tub || b.geometry !== F.G) return null;
     const G = F.G, D = F.D, R = D.m.top, T = loftTop(R), pa = G.attributes.position.array, na = G.attributes.normal.array, hx = R[0][0], fx = R[R.length - 1][0], ye = T.y(hx, 0), zm = D.open.z, yb = D.open.yb;
     const idx = []; for (const i of F.tris) idx.push(i, i + 1, i + 2);
-    const C = F.C || (F.C = { P: idx.map(i => [pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]]), N: idx.map(i => [na[i * 3], na[i * 3 + 1], na[i * 3 + 2]]) });
-    const back = () => idx.forEach((i, k) => { pa.set(C.P[k], i * 3); na.set(C.N[k], i * 3); });
+    // (the race's bonnet panel on it (the car as the race left it, Render.garageState: v.parts.hood): lost, the bonnet does not open)
+    const pan = () => v.parts && v.parts.hood && v.parts.hood.isMesh && !v.fp ? v.parts.hood : null;
+    if (pan() && !pan().visible) return null;
+    // (the bonnet shut, as the body has it now: taken anew whenever the body was written by another since the last set (the race's knocks laid
+    // on it, the repair's undo: Render.garageState; always with the bonnet shut in the arrays), so a dent on the bonnet turns with it and a repair stays)
+    const take = () => ({ P: idx.map(i => [pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]]), N: idx.map(i => [na[i * 3], na[i * 3 + 1], na[i * 3 + 2]]) });
+    const mark = () => { const W = F.W || (F.W = new Float32Array(idx.length * 3)); idx.forEach((i, k) => { W[k * 3] = pa[i * 3]; W[k * 3 + 1] = pa[i * 3 + 1]; W[k * 3 + 2] = pa[i * 3 + 2]; }); };
+    const ours = () => { const W = F.W; if (!W) return false; for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (W[k * 3] !== pa[i * 3] || W[k * 3 + 1] !== pa[i * 3 + 1] || W[k * 3 + 2] !== pa[i * 3 + 2]) return false; } return true; };
+    let C = F.C; if (!C || !ours()) { const d0 = C && C.dec; C = F.C = take(); if (d0) C.dec = d0; mark(); }
+    const back = () => { if (!ours()) { const d0 = C.dec; C = F.C = take(); if (d0) C.dec = d0; } idx.forEach((i, k) => { pa.set(C.P[k], i * 3); na.set(C.N[k], i * 3); }); };
     b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), Ua = new V3(0, 0, 1), Av = new V3(hx, ye, 0);
     const lidM = (t) => Mb.clone().multiply(new THREE.Matrix4().makeTranslation(hx, ye, 0)).multiply(new THREE.Matrix4().makeRotationAxis(Ua, t)).multiply(new THREE.Matrix4().makeTranslation(-hx, -ye, 0)).multiply(Mi);
     const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
@@ -7418,8 +7427,14 @@ const Garage3D = (function () {
           pa[i * 3] = hx + qx * cs - qy * sn; pa[i * 3 + 1] = ye + qx * sn + qy * cs; na[i * 3] = nx * cs - ny * sn; na[i * 3 + 1] = nx * sn + ny * cs; }
         G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true;
         const Lb = lidM(th);
+        mark();
         if (F.lid) { F.lid.matrixAutoUpdate = false; F.lid.matrix.copy(Lb).multiply(Mb); F.lid.matrixWorldNeedsUpdate = true; }
         F.tub.visible = th > 0;
+        // (the race's panel over the bonnet and its under-part turn with it: else the panel stayed over the open bay)
+        { const P = pan(), u = P && v.under && v.under.hood; for (const o of [P, u]) { if (!o) continue;
+          if (th > 0) { const g = o.parent; g.updateMatrixWorld(true); b.parent.updateMatrixWorld(true); const Gp = b.parent.matrixWorld.clone().invert().multiply(g.matrixWorld);   // (its parent's frame in the body's parent's)
+            o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixAutoUpdate = false; o.matrix.premultiply(Gp.clone().invert().multiply(Lb).multiply(Gp)); o.matrixWorldNeedsUpdate = true; }
+          else if (!o.matrixAutoUpdate) { o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixWorldNeedsUpdate = true; } } }
         for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
           else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } }
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, th).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, th)); } } },
