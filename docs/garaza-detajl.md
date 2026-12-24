@@ -34,10 +34,11 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 - Shrani ga `js/game.js` ob koncu karierne dirke za avto, ki ga je vozil igralec: `career.skoda[<id>]` v obstoječi shrambi kariere. Nepopravljena škoda se sešteva (največja vrednost cone, unija delov).
 - V garaži ga bere `js/garage.js` (`spec.skoda`); servis »Karoserija« ali gumb »Popravi« ga izbriše.
+- Zrcalo samo za videz (24. 12.): `localStorage['tdgp-skoda'] = { <id>: zapis }`. Igra ga zapiše po vsaki končani dirki (cilj, odstop ali KONEC IGRE; enkrat na dirko; ne v spletu, izzivu in šoli) za vsak avto, tudi nekupljen ali najet; za lasten avto kariere je kopija `career.skoda[<id>]`. Garaža iz njega nariše nekupljene avte (način igre) in vse avte poskusnih profilov; »Popravi« in »Pranje« sta tam brezplačna. Na lastništvo, denar, kariero in vožnjo ne vpliva. Shrani se tudi najrahlejši udarec ali praska.
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
-`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
+`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), red?: [[koliko udarcev prej, del, biti]], lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`red`: kdaj med udarci se je del razmajal ali se je streha vdala, `#streha`; brez njega vse po zadnjem udarcu; krilni deli avtov z aerodinamiko samo po njem, ker imajo v dirki svoje cone; `char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
 - Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
 - Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
 - **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
