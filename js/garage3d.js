@@ -7410,6 +7410,8 @@ const Garage3D = (function () {
   function oldDeliFit(v, spec, wreck) {
     const M = spec.M, b = v.body, G0 = b && b.geometry;
     if (wreck || !M || M.kit || !M.def || !M.def.mounts || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldDeli) return null;
+    // (the underglow: no shape of the body's, a mesh of its own under the car as a kit car's (DELI.dress), its light v.dl.step's)
+    if (spec.deli.luc_pod_avtom && M.def.mounts.luc_pod_avtom && !v.dl && typeof DELI !== 'undefined' && DELI.glow) { const gw = DELI.glow({ n: spec.deli.luc_pod_avtom, M, grp: v.grp, wf: v.wf, wr: v.wr, wm: v.wm }); if (gw) v.dl = { low: 0, step: gw.step, smoke: null }; }
     const r = Render.oldDeli(M, spec.deli, spec.color, loftDef(M) ? ['hauba'] : null); if (!r) return null;
     const H = OLD_HIDE[M.id] || {}, boxes = []; for (const id in r.ids) if (H[id]) boxes.push(...H[id]);
     if (boxes.length) { const G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G; const pa = G.attributes.position.array;

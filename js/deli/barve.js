@@ -397,7 +397,7 @@
     P.push(0, 0.02, 0); C.push(0, 0, 0); seg.push(-1);
     for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, hl * 0.82, hwd * 0.78), p1 = sq(a, hl + 0.6, hwd + 0.55); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N, a0 = 1 + i * 2, a1 = 1 + j * 2; I.push(0, a1, a0, a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
-    if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * ((E.W.w || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
+    if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * (((E && E.W && E.W.w) || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push(w.position.x + Math.cos(a) * rr, w.position.y + Math.sin(a) * rr, zf, w.position.x + Math.cos(a) * (rr + 0.035), w.position.y + Math.sin(a) * (rr + 0.035), zf); C.push(0, 0, 0, 0, 0, 0); seg.push(-3, -3); }
       for (let i = 0; i < n; i++) { const j = (i + 1) % n, a0 = base + i * 2, a1 = base + j * 2; I.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1, a0, a1 + 1, a1, a0, a0 + 1, a1 + 1); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
@@ -406,23 +406,13 @@
     return { mesh, seg, N };
   }
 
-  // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
-  DELI.dress = function (o) {
-    const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;
-    const out = { low: 0, step: null, smoke: null }, geo = o.body.geometry, dirty = !!(o.mat && o.mat.userData && o.mat.userData.dirt);   // (the shared matCar (noDirt): never touched)
-    for (const id of Object.keys(D)) { const e = DELI.effect(id, D[id]); if (e && e.lower) out.low += e.lower; }
-    if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
-    const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
-    const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
-    let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
-    let G = null, gl = null;
-    if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
-    const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;
-    let tt = 0, brk = 0;
-    out.step = (dt, car, t, nk, braking) => {
-      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
-      if (!gl) return;
+  // the underglow of one car: its mesh (added to o.grp) and its light each frame, lit(dt, car, tt, nk, braking); o { M, E (a kit's entry or
+  // null: an old body), grp, wf, wr, wm, show }
+  function glowOf(o, G) {
+    const gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh);
+    const cols = G.c ? G.c.map(hex3) : null, col = gl.mesh.geometry.attributes.color;
+    let brk = 0;
+    return { mesh: gl.mesh, lit(dt, car, tt, nk, braking) {
       brk += ((braking ? 1 : 0) - brk) * Math.min(1, (dt || 0) * 10);
       const I = (G.k || 1) * (o.show ? 0.9 : 0.42 + 0.7 * Math.max(0, Math.min(1, nk || 0))), A = col.array, s = (car && car.delta) || 0;
       for (let v = 0; v < gl.seg.length; v++) {
@@ -439,6 +429,32 @@
         A[v * 3] = c[0] * I * k; A[v * 3 + 1] = c[1] * I * k; A[v * 3 + 2] = c[2] * I * k;
       }
       col.needsUpdate = true;
+    } };
+  }
+  // the underglow alone, on a car with no kit (BURJA R7, VIHAR V8, STRELA EV: the garage's, js/garage3d.js oldDeliFit): o { n (the option),
+  // M, grp, wf, wr, wm, show }; returns { mesh, step(dt, car, t, night, braking) } as DELI.dress's, or null: none fitted
+  DELI.glow = function (o) {
+    const G = GLOW[o.n]; if (!G) return null;
+    const gl = glowOf({ M: o.M, E: null, grp: o.grp, wf: o.wf, wr: o.wr, wm: o.wm, show: o.show }, G); let tt = 0;
+    const step = (dt, car, t, nk, braking) => { tt = Number.isFinite(t) ? t : tt + (dt || 0); gl.lit(dt, car, tt, nk, braking); };
+    step(0, null, 0, 0, false); return { mesh: gl.mesh, step };
+  };
+
+  // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
+  DELI.dress = function (o) {
+    const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;
+    const out = { low: 0, step: null, smoke: null }, geo = o.body.geometry, dirty = !!(o.mat && o.mat.userData && o.mat.userData.dirt);   // (the shared matCar (noDirt): never touched)
+    for (const id of Object.keys(D)) { const e = DELI.effect(id, D[id]); if (e && e.lower) out.low += e.lower; }
+    if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
+    const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
+    const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
+    let night = null;
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    const G = D.luc_pod_avtom && GLOW[D.luc_pod_avtom] ? GLOW[D.luc_pod_avtom] : null, gl = G ? glowOf(o, G) : null;
+    let tt = 0;
+    out.step = (dt, car, t, nk, braking) => {
+      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
+      if (gl) gl.lit(dt, car, tt, nk, braking);
     };
     out.step(0, null, 0, 0, false);
     if (D.dim_gum && DELI.dim) { const S = DELI.dim(D.dim_gum); out.smoke = (k, t) => S.at(k, t); }

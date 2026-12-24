@@ -10186,7 +10186,7 @@ const Core = (function () {
       aero: {xf: 2.31, xr: -2.31, w: 0.88, yf: 0.28, yr: 0.3, sill: [-1.01, 1.101], ws: 0.965, ys: 0.25, lipF: [2.25, 0.24, 0.13, 0.05, 1.584], lipR: [-2.25, 0.26, 0.13, 0.045, 1.575], exh: [-0.42, 0.03]},
       hauba: {x0: 1.15, x1: 1.76, w: 0.792}, maska: {x: 2.31, y0: 0.465, lean: 0, yc: 0.465, w: 0.744, h: 0.14},
       zmigavci: {front: {x: 2.313, y: 0.42, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.981, y: 0.586, z: 0.936, host: 'body'}, rear: {x: -2.314, y: 0.44, z: 0.675, part: 'bumperR'}},
-      relijske_luci: {bumper: [2.31, 0.36, 0.36], nose: [2.29, 0.5], intake: [2.313, 0.34, 0.92, 0.1], roof: [0.28, 0.551], pod: [2.3, 0.42, 0.79, 0.66], part: 'bumperF'}, zadnje_luci: {x: -2.321, zc: 0.7, yc: 0.712, w: 0.3, h: 0.12},
+      relijske_luci: {bumper: [2.31, 0.36, 0.36], nose: [2.29, 0.5], intake: [2.313, 0.34, 0.92, 0.1], roof: [0.28, 0.551], pod: [2.3, 0.36, 0.56, 0.45], part: 'bumperF'}, zadnje_luci: {x: -2.321, zc: 0.7, yc: 0.712, w: 0.3, h: 0.12},
       prtljaznik: {x: [-2.28, -2.275], glass: -1.28, w: 0.608, part: 'trunk'}, vlecne_kljuke: {f: [2.313, 0.34, 0.528], r: [-2.313, 0.38, 0.54]},
       lovilci_blata: {x: [1.111, -1.82], z: [0.77, 0.97], y: [0.276, 0.075], sill: [-1.02, 1.091, 0.26, 0.965], part: 'body'}, streha: {x0: -0.18, x1: 0.32, xf: 0.28, xr: 0.05}, stresna_zajemalka: {x: 0.24, z: 0},
       antena: {x: -0.05, z: 0.348, fin: [-0.15, 0], front: [0.2, 0.406]}, zaluzije: {x0: -1.28, y0: 0.97, x1: -0.3, y1: 1.13, w: 0.534},
