@@ -44,7 +44,7 @@ try {
   // the build's own ids: its vehicles, the career's first car, a championship, a real track (none hard-coded: the test outlives a renamed one)
   let meta;
   { const ctx = await browser.newContext(); const page = await ctx.newPage(); await page.goto(srv.base + '/index.html', { timeout: 180000 }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
-    meta = await page.evaluate(() => { const live = Core.MODELS.filter(m => !m.retired), real = Core.TRACKS.filter(d => !d.test && !d.pending && !d.variantOf && !d.timeTrial);
+    meta = await page.evaluate(() => { const live = Core.MODELS.filter(m => !m.retired), real = Core.TRACKS.filter(d => !window.MENU.stanje(d) && !d.variantOf && !d.timeTrial);
       const ret = Core.MODELS.find(m => m.retired && !Core.heirOf(m).retired);
       return { car0: Core.CAREER.car0, cars: live.map(m => m.id), idx: Core.MODELS.map(m => m.id), ret: ret ? { id: ret.id, heir: Core.heirOf(ret).id } : null,
         upg: Core.UPG.map(u => u.id), cup: Core.CHAMPS.find(c => c.tracks.some(id => real.some(d => d.id === id))).id, track: real[real.length - 1].id }; });
