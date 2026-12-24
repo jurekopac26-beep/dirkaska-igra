@@ -38,7 +38,7 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
-`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
+`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), red?: [[koliko udarcev prej, del, biti]], lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`red`: kdaj med udarci se je del razmajal ali se je streha vdala, `#streha`; brez njega vse po zadnjem udarcu; krilni deli avtov z aerodinamiko samo po njem, ker imajo v dirki svoje cone; `char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
 - Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
 - Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
 - **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
