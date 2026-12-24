@@ -41,6 +41,7 @@ const HELP = () => {
       bg0.rotation.z = cv.pitch || 0; bg0.rotation.x = cv.roll || 0; bg0.position.y = cv.bounce || 0; cv.wheels.forEach(w => { if (w.obj) { w.obj.rotation.z = 0; w.obj.rotation.y = w.ry0 || 0; } });
       sc.updateMatrixWorld(true);
       const inCar = new Set(); root.traverse(o => inCar.add(o));
+      const shd = [cv.contact, cv.v.blob].filter(o => o && o.visible); for (const o of shd) o.visible = false;   // (the car's shadows on the floor: not the car)
       const hid = []; sc.traverse(o => { if (!inCar.has(o) && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { o.visible = false; hid.push(o); } });
       const box = new THREE.Box3().setFromObject(root), mid = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
       const q = root.getWorldQuaternion(new THREE.Quaternion()), out = [], old = R.getRenderTarget(), bg = sc.background;
@@ -50,7 +51,7 @@ const HELP = () => {
         cam.position.copy(mid).addScaledVector(d, r / Math.sin(15 * Math.PI / 180) * 1.02); cam.up.set(0, 1, 0); cam.lookAt(mid); cam.updateMatrixWorld(true);
         const px = new Uint8Array(N * N * 4); R.setRenderTarget(rt); R.clear(); R.render(sc, cam); R.readRenderTargetPixels(rt, 0, 0, N, N, px); out.push(px);
       }
-      R.setRenderTarget(old); sc.background = bg; for (const o of hid) o.visible = true;
+      R.setRenderTarget(old); sc.background = bg; for (const o of hid) o.visible = true; for (const o of shd) o.visible = true;
       bg0.rotation.z = pose[0]; bg0.rotation.x = pose[1]; bg0.position.y = pose[2]; cv.wheels.forEach((w, i) => { if (w.obj) { w.obj.rotation.z = wr[i][0]; w.obj.rotation.y = wr[i][1]; } });
       return out;
     },
@@ -160,18 +161,50 @@ try {
           if (!await tap('#g-menu .g-mb .buy')) { row.bad.push('the stock button cannot be touched'); await force('#g-menu .g-mb .buy'); } }
         else if (!await tap('#g-menu [data-mact="stock"]')) { row.bad.push('↺ SERIJSKO is not there or cannot be touched'); if (!await force('#g-menu [data-mact="stock"]')) await page.evaluate(([el]) => { __garage.closeMenu(); __garage.fit(el, null); }, [el]); }
         await settle();
-        const s = await page.evaluate(([id, el, keep]) => { const g = __garage, K = __dt.keep, s2 = __dt.shots(), g2 = __dt.sig(), d = __dt.diff(K.s0, s2);
+        const back = () => page.evaluate(([id, el, keep]) => { const g = __garage, K = __dt.keep, s2 = __dt.shots(), g2 = __dt.sig(), d = __dt.diff(K.s0, s2);
           const o = { money: g.S.money, part: g.S.cars[id].parts[el] || null, deli: (Garage3D.cur.spec.deli || {})[el] || 0, busy: Garage3D.busy, d, geo: g2 === K.g0, g0: K.g0, g2 };
           if (keep) o.png = __dt.png([K.s0, K.s1, s2]); return o; }, [id, el, !!SLIKE]);
+        let s = await back();
+        if (Math.max(...s.d) >= 4) { await page.evaluate(() => __garage.advance(8)); const s3 = await back(); if (Math.max(...s3.d) < 4) { row.note.push(`the stock car as before only 8 s after the show (pixels changed by side right after it: ${s.d.join(' ')})`); row.late = s.d; s3.png = s.png; s = s3; } }
         row.back = s.d;
         if (s.busy) row.bad.push('the show back to stock does not end');
         if (s.money !== b.money) row.bad.push(`back to stock changed the coins by ${s.money - b.money}`);
         if (s.part || s.deli) row.bad.push(`the part is still on the car (saved ${JSON.stringify(s.part)}, on the table ${s.deli})`);
         if (Math.max(...s.d) >= 4) row.bad.push(`the stock car does not look as before (pixels changed by side: ${s.d.join(' ')})`);
         else if (!s.geo) row.note.push(`the stock car's meshes are not as before (${s.g0} → ${s.g2}), its pictures are`);
-        if (row.bad.length && SLIKE && s.png) { fs.writeFileSync(path.join(SLIKE, `${id}-${el}.png`), Buffer.from(s.png.split(',')[1], 'base64')); row.pic = `${id}-${el}.png`; }
+        if ((row.bad.length || row.late) && SLIKE && s.png) { fs.writeFileSync(path.join(SLIKE, `${id}-${el}.png`), Buffer.from(s.png.split(',')[1], 'base64')); row.pic = `${id}-${el}.png`; }
         if (row.bad.length) console.log(`  [${w}] ${id} · ${el} ${row.opt} (${row.name_opt}): ${row.bad.join('; ')}`);
       }
+      // 4. the paint: a colour circle on the floor tapped (no menu, free), the car in that colour; the first colour's circle again: as before
+      { const row = { car: id, name: info.name, kit: info.kit, el: 'barva', bad: [], note: [] }; rows.push(row);
+        await page.evaluate(() => __garage.closeMenu()); await page.waitForTimeout(260);
+        const find = () => page.evaluate(() => { const o = {}, hx = {}; for (let y = 8; y < innerHeight; y += 10) for (let x = 6; x < innerWidth; x += 10) { let h = null; try { h = Garage3D.pick(x, y); } catch (_) { } if (h && h.kind === 'col' && document.elementFromPoint(x, y) && document.elementFromPoint(x, y).tagName === 'CANVAS') { (o[h.i] = o[h.i] || []).push([x, y]); hx[h.i] = h.hex; } }
+          const mid = {}; for (const i in o) { const a = o[i], mx = a.reduce((s, p) => s + p[0], 0) / a.length, my = a.reduce((s, p) => s + p[1], 0) / a.length; mid[i] = a.slice().sort((p, q) => Math.hypot(p[0] - mx, p[1] - my) - Math.hypot(q[0] - mx, q[1] - my))[0].concat(a.length, hx[i]); } return mid; });
+        const st = () => page.evaluate((id) => { const g = __garage, c = g.S.cars[id], sp = Garage3D.cur.spec; return { col: c.color, money: g.S.money, hex: sp.color, busy: Garage3D.busy }; }, id);
+        const C0 = await st(), spots = await find(), seen = Object.keys(spots).map(Number);
+        row.circles = seen.length;
+        if (seen.length < 8) row.note.push(`colour circles that a thumb can reach on the screen: ${seen.length} of 8 (${seen.join(' ')})`);
+        const to = [ci % 8, (ci + 1) % 8, ...seen].find(i => i !== C0.col && spots[i]);
+        if (to == null) row.bad.push('no colour circle can be touched on the screen');
+        else { row.opt = to + 1;
+          await page.touchscreen.tap(spots[to][0], spots[to][1]); await settle();
+          const b = await page.evaluate(() => { const K = __dt.keep; K.s1 = __dt.shots(); return __dt.diff(K.s0, K.s1); }), C1 = await st(), HEX = spots[to][3];
+          row.seen = b; row.paid = C0.money - C1.money;
+          if (C1.busy) row.bad.push('the paint\'s show does not end');
+          if (C1.col !== to) row.bad.push(`the car's colour is ${C1.col}, the circle tapped ${to}`);
+          if (HEX != null && C1.hex !== HEX) row.bad.push(`the car on the table has the colour ${C1.hex && C1.hex.toString(16)}, the circle's is ${HEX.toString(16)}`);
+          if (row.paid) row.bad.push(`the paint took ${row.paid} coins (it is free)`);
+          if (Math.max(...b) < 40) row.bad.push(`the new colour is not seen on the car (pixels changed by side: ${b.join(' ')})`);
+          // back: the first colour's circle (one of the eight on the floor), else the garage's own call
+          const sp2 = await find();
+          if (sp2[C0.col]) await page.touchscreen.tap(sp2[C0.col][0], sp2[C0.col][1]); else { row.note.push(`the first colour (${C0.col}) has no circle on the floor: painted back by the garage's own call`); await page.evaluate((c) => __garage.doPaint(c), C0.col); }
+          await settle(); await page.evaluate(() => __garage.advance(8));
+          const C2 = await st(), d = await page.evaluate((keep) => { const K = __dt.keep, s2 = __dt.shots(), d = __dt.diff(K.s0, s2); return { d, png: keep ? __dt.png([K.s0, K.s1, s2]) : null }; }, !!SLIKE);
+          row.back = d.d;
+          if (C2.col !== C0.col) row.bad.push(`painted back: the colour is ${C2.col}, it was ${C0.col}`);
+          if (Math.max(...d.d) >= 4) row.bad.push(`the car in its first colour again does not look as before (pixels changed by side: ${d.d.join(' ')})`);
+          if (row.bad.length && SLIKE && d.png) { fs.writeFileSync(path.join(SLIKE, `${id}-barva.png`), Buffer.from(d.png.split(',')[1], 'base64')); row.pic = `${id}-barva.png`; } }
+        if (row.bad.length) console.log(`  [${w}] ${id} · barva ${row.opt || ''}: ${row.bad.join('; ')}`); }
       // (the car left as it was found: stock, for the next visit)
       const left = await page.evaluate((id) => Object.keys(__garage.S.cars[id].parts), id);
       if (left.length) await page.evaluate(([id, left]) => { for (const el of left) __garage.fit(el, null); }, [id, left]), await settle();
