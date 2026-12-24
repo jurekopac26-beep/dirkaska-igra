@@ -19,8 +19,8 @@
 //  - vlecne_kljuke: a hook on the other side of the middle (either is a right place); under 0.2 m back at the front, 0.4 m at the rear
 //  - turbo, akumulator, filter_zraka, maska: a vehicle with no stock one drawn (the turbo: two in three); with one: a shift inside the stock
 //    one's box, or up to the limits past it (OB_SERIJSKEM, DRUGJE in tests/lib/deli-mesto.js; up to 0.07 m for the grille)
-//  - cip, zaluzije, zmigavci, soncni_pas: no comparison with the stock ones (few vehicles have them): GAMS's chip 0.23 m ahead, TIGER's
-//    louvres 0.2 m ahead, SOKOL's indicators 0.195 m ahead, GAMS's sun strip 0.3 m back all pass
+//  - cip, zaluzije, zmigavci (the side ones), soncni_pas: no comparison with the stock ones (few vehicles have them): GAMS's chip 0.23 m ahead, TIGER's
+//    louvres 0.2 m ahead, SOKOL's side indicators 0.195 m ahead, GAMS's sun strip 0.3 m back all pass
 //  - lovilci_blata: the front ones' x under 0.06 m, or under about 0.2 m where there are no stock ones in front
 // ZNANE: known faults of the game, each printed (ZNANO) and still checked: one that is gone, or a new one, fails.
 // Four processes at once (a kitTry is ~25 ms: 16 a vehicle, all elements with one option's number at once; SAM: once more without the others).
