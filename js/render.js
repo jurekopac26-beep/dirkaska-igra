@@ -2388,13 +2388,14 @@ const Render = (function () {
     const grp = new THREE.Group(); grp.name = 'deli:old'; grp.userData.ids = ids;
     const g = kitRecolour(E.geo.clone(), color == null ? 0xc0392b : color, true, 0), U = g.userData.deli || {}, keep = [];
     for (const id of ids) for (const r of (U[id] || []).concat(U[id + '+'] || [])) keep.push(r);
-    let N = 0; for (const [a, b] of keep) N += b - a;
+    let N = 0; const rng = {};   // (rng: each part's vertices in the mesh kept, [from, to): the garage turns the ones on the bonnet with it)
+    for (const id of ids) for (const r of (U[id] || []).concat(U[id + '+'] || [])) { (rng[id] || (rng[id] = [])).push([N, N + r[1] - r[0]]); N += r[1] - r[0]; }
     if (N) { const out = new THREE.BufferGeometry();
       for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
         for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
         out.setAttribute(at, new THREE.BufferAttribute(arr, s)); }
       out.computeBoundingSphere(); out.computeBoundingBox();
-      grp.add(new THREE.Mesh(out, matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 }))); }
+      grp.userData.main = new THREE.Mesh(out, matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 })); grp.userData.rng = rng; grp.add(grp.userData.main); }
     g.dispose(); E.geo.dispose();
     if ((E.tail.userData.dl || []).length && E.tail.attributes.position && E.tail.attributes.position.count) { const t = new THREE.Mesh(E.tail, matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 })); grp.add(t); grp.userData.tail = t; } else E.tail.dispose();
     if (ids.some(id => id === 'platisca' || id === 'gume' || KIT_WHEEL_DELI.includes(id))) {

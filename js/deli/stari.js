@@ -29,7 +29,7 @@
       hauba: { x0: 1.0, x1: 2.15, w: 0.7, rel: true, cells: 2, bulge: 0.7, knees: [1.75] },
       maska: { x: 2.2, y0: 0.435, lean: 0, yc: 0.435, w: 0.56, h: 0.13 },
       zmigavci: { front: { x: 2.183, y: 0.375, z: 0.5, w: 0.16, h: 0.04, part: 'bumperF' }, side: { x: 1.62, y: 0.6, z: 0.884, host: 'body' },
-        rear: { x: -2.183, y: 0.44, z: 0.72, part: 'bumperR' }, mirror: { x: 0.822, y: 0.94, z: 0.83, w: 0.11 } },
+        rear: { x: -2.183, y: 0.44, z: 0.72, part: 'bumperR' }, mirror: { x: 0.822, y: 0.81, z: 0.96, w: 0.11 } },
       relijske_luci: { bumper: [2.2, 0.45, 0.3], nose: [2.2, 0.5], intake: [2.183, 0.37, 0.9, 0.05], roof: [0.24, 0.58], pod: [2.19, 0.6, 0.74, 0.66], part: 'bumperF' },
       zadnje_luci: { x: -2.218, zc: 0.504, yc: 0.575, w: 0.42, h: 0.15, bar: { x: -2.185, y: 0.575, w: 0.29, part: 'trunk' } },
       auspuh: { x: -2.25, y: 0.3, z: 0.46, r: 0.035, len: 0.2, part: 'body' },
@@ -41,7 +41,8 @@
       stresna_zajemalka: { x: 0.22, z: 0, back: -0.28 },
       antena: { x: -0.2, z: 0.42, fin: [-0.27, 0], front: [0.22, 0.45], whip: 0.1 },
       zaluzije: { x0: -1.02, y0: 0.88, x1: -0.3, y1: 1.25, w: 0.6 },
-      ogledala: { x: 0.75, y: 0.94, z: 0.83, w: 0.14, h: 0.1, d: 0.12, z0: 0.76 },
+      // (the stock mirror, render.js carGeometry: a box 0.14 x 0.1 x 0.12 on the belt by the windscreen's foot, its middle 0.96 out)
+      ogledala: { x: 0.75, y: 0.81, z: 0.96, w: 0.14, h: 0.1, d: 0.12, z0: 0.89 },
       vrata: { x: [-0.2, 0.86], y: [0.42, 0.87], handle: [-0.08, 0.8, 0.893, 0.13, 0.026] },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
@@ -49,14 +50,16 @@
       nalepke: { side: [[-0.18, 0.84], [-0.85, -0.22]], y: [0.5, 0.86], hood: { x: [1.05, 2.1], z: [0.32, 0.62] }, roof: { x: [-0.27, 0.27] } },
       soncni_pas: { x: [0.3, 0.42] }, zamasek: { x: -1.52, y: 0.74, z: 0.888, r: 0.045 },
       celjusti: { r: [0.085, 0.16], a: [70, 125] },
+      // (the springs and the dampers: where the garage's bottom draws the stock strut (js/garaza-dno.js corner: 0.19 m in from the wheel's
+      // middle, up to 0.29 m over its axle), the damper beside the spring; fitted, that stock one is not drawn: garage3d.js dnoOf)
       filter_zraka: { x: 1.5, y: 0.52, z: -0.45 }, akumulator: { x: 1.2, y: 0.46, z: 0.5 }, turbo: { x: 1.85, y: 0.42, z: 0.2 }, cip: { x: 1.12, y: 0.62, z: 0.2 },
-      vzmeti: { in: 0.14, top: 0.7 }, amortizerji: { in: 0.14, top: 0.7 }, stabilizatorji: { in: 0.14, floor: 0.25 }, dim_gum: {},
+      vzmeti: { in: 0.29, top: 0.6 }, amortizerji: { in: 0.395, top: 0.58 }, stabilizatorji: { in: 0.14, floor: 0.25 }, dim_gum: {},
     },
     // (in the mounts, not drawn: the parts in the wheels (the old model's rear wheels are the body's own triangles, the front ones the
     // shared old wheel) and DELI.dress's (the paint's finish, the tint, the glow: a kit's materials); their effect and price as ever)
     undrawn: ['platisca', 'gume', 'zavore', 'matice', 'celjusti', 'barva', 'zatemnitev', 'luc_pod_avtom'],
     hide: {   // (the old body's own pieces, render.js carGeometry: the wing, the mirrors, the lamps, the grille; the wheels with the rims)
-      krilo: [[-2.1, -1.7, 0.77, 1.2, 0, 1]], ogledala: [[0.66, 0.84, 0.88, 1.0, 0.76, 0.9]],
+      krilo: [[-2.1, -1.7, 0.77, 1.2, 0, 1]], ogledala: [[0.66, 0.84, 0.75, 0.87, 0.895, 1.03]],
       zarometi: [[2.09, 2.22, 0.4, 0.58, 0.3, 0.68]], maska: [[2.11, 2.22, 0.35, 0.52, 0, 0.3]] },
     look: {
       hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
@@ -69,7 +72,7 @@
         K.part('trunk', () => { K.deli('krilo', none); K.deli('prtljaznik', none); K.deli('zaluzije', none); });   // (the wing stands on the boot lid)
         K.deli('antena', none);
         // (the part table's mirrors need some geometry of their own: a speck inside the old body's mirror, never kept, render.js oldDeli)
-        for (const sd of [-1, 1]) K.part(sd < 0 ? 'mirrorR' : 'mirrorL', () => K.box(0.75, 0.94, sd * 0.83, 0.02, 0.02, 0.02, 0, K.paint));
+        for (const sd of [-1, 1]) K.part(sd < 0 ? 'mirrorR' : 'mirrorL', () => K.box(0.75, 0.8, sd * 0.96, 0.02, 0.02, 0.02, 0, K.paint));
       },
     },
   };

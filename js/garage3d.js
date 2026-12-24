@@ -5490,6 +5490,7 @@ const Garage3D = (function () {
     for (const s of cv.head) { s.material.opacity = head * 0.9 * GLOW.lamp; s.visible = s.material.opacity > 0.01; }
     for (const s of cv.tailG) { s.material.opacity = tail * 0.85 * GLOW.lamp; s.visible = s.material.opacity > 0.01; }
     cv.v.tail.material = tail > 0.6 ? cv.tailOn : cv.tailOff;
+    { const dt = cv.parts.deli && cv.parts.deli.userData.tail; if (dt) dt.material = cv.v.tail.material; }   // (K143: an old model's fitted lamps lit with them)
     if (LT.id && cv.M && cv.M.id === LT.id) LT.v.forEach((v, i) => { if (v != null) lampOne(cv, i, v); });
   }
   // the car's pose each frame: the body's pitch, roll, bounce and shake on its springs, the wheels' spin
@@ -5696,9 +5697,15 @@ const Garage3D = (function () {
   // lamps, the grille) folded away in a copy of the body's geometry, this car's only (the race's and the other cars' stays whole))
   const oldOf = (cv) => typeof DELI !== 'undefined' && DELI.old && cv.M && !cv.M.kit && DELI.old[cv.M.id] || null;
   function kzParts(cv) {
-    const O = oldOf(cv), b = cv.v && cv.v.body; if (!O || !b || !cv.spec || !cv.spec.deli || !Render.oldDeli) return null;
+    const O = oldOf(cv), b = cv.v && cv.v.body; if (!O || !b) return null;
+    if (cv.v.tail) cv.v.tail.visible = true;
+    if (!cv.spec || !cv.spec.deli || !Render.oldDeli) return null;
     const ca = b.geometry.attributes.color, C = kzOf(cv), i0 = C ? C.T[0] : 0, col = ca ? new THREE.Color(ca.array[i0], ca.array[i0 + 1], ca.array[i0 + 2]).getHex() : cv.spec.color;
     const grp = Render.oldDeli(cv.M, cv.spec.deli, col, ['hauba'].concat(O.undrawn || [])); if (!grp) return null;
+    // (K143) fitted tail lamps: the old ones (a mesh of their own, not the body's triangles) not drawn under them; the stripes and the
+    // stickers on the bonnet: a mesh of their own, turned with it (kzLid's set, as the bonnet's skin)
+    if (cv.v.tail && grp.userData.ids.includes('zadnje_luci')) cv.v.tail.visible = false;
+    kzOnLid(cv, grp);
     grp.traverse(o => { if (o.isMesh) { o.raycast = () => { }; o.castShadow = true; } });
     const boxes = []; for (const id of grp.userData.ids) for (const q of (O.hide && O.hide[id]) || []) boxes.push(q);
     if (boxes.length && !b.geometry.index) {
@@ -5707,6 +5714,17 @@ const Garage3D = (function () {
       G.userData = b.geometry.userData; b.geometry = G; const own = new THREE.Mesh(G); grp.userData.extra = [own]; }   // (freed with the group: dropParts)
     grp.userData.lv = 1; grp.userData.kind = 'deli'; grp.userData.items = [];
     grp.matrixAutoUpdate = false; b.updateMatrix(); grp.matrix.copy(b.matrix); cv.v.bodyG.add(grp); return grp;
+  }
+  function kzOnLid(cv, grp) {
+    const m = grp.userData.main, R = grp.userData.rng; if (!m || !R || !kzOf(cv)) return;
+    const A = m.geometry.attributes, pa = A.position.array, na = A.normal.array, ca = A.color.array, e = 0.02, P = [], N = [], Cc = [];
+    for (const id of ['crte', 'nalepke']) for (const [a, c] of R[id] || []) for (let i = a * 3; i + 9 <= c * 3; i += 9) { let ok = true;
+      for (let k = 0; ok && k < 9; k += 3) ok = pa[i + k] > KZ.x0 - e && pa[i + k] < KZ.x1 + e && Math.abs(pa[i + k + 2]) < KZ.w + e && pa[i + k + 1] > 0.6;
+      if (!ok) continue;
+      for (let k = 0; k < 9; k++) { P.push(pa[i + k]); N.push(na[i + k]); Cc.push(ca[i + k]); }
+      pa[i + 3] = pa[i + 6] = pa[i]; pa[i + 4] = pa[i + 7] = pa[i + 1]; pa[i + 5] = pa[i + 8] = pa[i + 2]; }
+    if (!P.length) return;
+    const q = kzMesh(P, N, Cc, m.material); q.matrixAutoUpdate = false; grp.add(q); grp.userData.lid = q;
   }
   // a part group coming on (k 0 -> 1) or going off (1 -> 0): each item from its own way (dropped from above, slid in from a side ...)
   function partsK(grp, k, zone) {
@@ -7455,6 +7473,7 @@ const Garage3D = (function () {
         if (th > 0 && !X && b.parent) X = kzInside(cv, C); else if (!(th > 0) && X) { disposeTree(X); X = null; }
         if (X) { X.userData.lid.matrix.copy(T); X.userData.lid.matrixWorldNeedsUpdate = true; }
         const sk = cv.parts && cv.parts.hauba; if (sk) { sk.matrix.copy(Mb).multiply(T); sk.matrixWorldNeedsUpdate = true; }
+        const dl = cv.parts && cv.parts.deli && cv.parts.deli.userData.lid; if (dl) { dl.matrix.copy(T); dl.matrixWorldNeedsUpdate = true; }   // (K143: the stripes and the stickers on it, in the parts' group: the body's frame already)
         for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
           else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } } },
       close() { L.set(0); } };
@@ -9520,10 +9539,11 @@ const Garage3D = (function () {
   // (no bottom of its own: the garage's, built from the car's drive, axles and exhaust (js/garaza-dno.js) as it is first lifted, in the
   // plate's place while the car is up; on the floor, where neither is seen, the plate again: two triangles)
   function plateOf(cv, und) { if (!cv || !cv.under || cv.ownUb == null) return; const dno = !cv.ownUb && dnoOf(cv), up = lift > 0.01; if (dno) dno.visible = up; cv.under.visible = !(dno && up) && !(cv.ownUb && (und || cv.ownOut)); }
+  const dnoFit = (cv, id) => !!(oldOf(cv) && cv.parts.deli && cv.parts.deli.userData.ids.includes(id));   // (K143: an old model's fitted springs, dampers: drawn in the stock ones' place)
   function dnoOf(cv) {
     if (cv.dno !== undefined) return cv.dno; cv.dno = null; if (!window.GarageDno) return null; const K = cv.kit, s = cv.wheels.filter(w => w.z);
     const g = GarageDno.build(cv.M, { x0: K.rear + (K.front - K.rear) * 0.035, x1: K.front - (K.front - K.rear) * 0.035, hz: dnoHalf(cv), y: K.bottom, tips: cv.M.ev ? [] : exhaustTips(cv).map(t => [t.x, t.y, t.z]),
-      wheels: s.map(w => ({ x: w.x, z: w.z, r: w.r, hw: w.wd / 2, front: !!w.front })) });
+      wheels: s.map(w => ({ x: w.x, z: w.z, r: w.r, hw: w.wd / 2, front: !!w.front })), noCoil: dnoFit(cv, 'vzmeti'), noStrut: dnoFit(cv, 'amortizerji') });
     const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 22, specular: 0x2a2c30 })); m.material.userData.own = true; m.castShadow = false; cv.v.bodyG.add(m); return (cv.dno = m); }
   // (how wide the floor is: the sills between the axles, a little in from the shell's side at its lowest)
   function dnoHalf(cv) { const K = cv.kit, xm = (K.wfx + K.wrx) / 2; let h = 1e9; for (const x of [xm, lerp(xm, K.wfx, 0.35), lerp(xm, K.wrx, 0.35)]) { const z = cv.probe.side(x, K.bottom + 0.06, 1); if (z != null) h = Math.min(h, z); }

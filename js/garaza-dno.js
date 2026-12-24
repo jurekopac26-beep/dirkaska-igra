@@ -73,7 +73,7 @@
     function corner(x, z, r, inner, steer, drv) { const s = Math.sign(z), zo = z - s * 0.1, zi = s * inner, y = Math.max(F - 0.035, Math.min(r * 0.62, F + 0.02));
       disc(x, z, r); for (const d of [-0.17, 0.13]) { rod([x + d * S, y + 0.01, zi], [x, y, zo], 0.021, C.arm, 0.017); rod([x + d * S - 0.03, y + 0.01, zi], [x + d * S + 0.03, y + 0.01, zi], 0.027, C.rub); }
       box(x - 0.01, y + 0.004, (zi * 0.42 + zo * 0.58), 0.13 * S, 0.012, Math.abs(zo - zi) * 0.42, C.arm); ball(x, y, zo, 0.029, C.iron);
-      rod([x, y + 0.03, zo - s * 0.05], [x, r + 0.3, zo - s * 0.12], 0.02, C.bolt); coil(x, r + 0.03, r + 0.29, zo - s * 0.09, 0.052, spr);
+      if (!o.noStrut) rod([x, y + 0.03, zo - s * 0.05], [x, r + 0.3, zo - s * 0.12], 0.02, C.bolt); if (!o.noCoil) coil(x, r + 0.03, r + 0.29, zo - s * 0.09, 0.052, spr);   // (K143: not under an old model's fitted ones, garage3d.js dnoOf)
       if (steer) { rod([x - 0.13 * S, y + 0.055, s * inner * 0.7], [x - 0.11, y + 0.045, zo], 0.0105, C.bolt); ball(x - 0.11, y + 0.045, zo, 0.018, C.rub); rod([x - 0.13 * S, y + 0.055, s * inner * 0.45], [x - 0.13 * S, y + 0.055, s * inner * 0.82], 0.024, C.rub, 0.015); }
       if (drv) half1(x, r, s, inner * 0.55, z); }
     function half1(x, r, s, zi, z) { const y = r - 0.015, zo = z - s * 0.12; rod([x, y, s * zi], [x, r, zo], 0.0135, C.shaft); for (const [q, d] of [[zi, 1], [Math.abs(zo), -1]]) { rod([x, y, s * q], [x, y, s * (q + d * 0.085)], 0.043, C.rub, 0.018); for (const k of [0.016, 0.036, 0.055]) rod([x, y, s * (q + d * k)], [x, y, s * (q + d * (k + 0.007))], 0.045 - k * 0.24, C.rub); } }
