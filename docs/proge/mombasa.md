@@ -115,3 +115,16 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Posnetki pred/po:** veja `slike/mombasa-faza-3`.
 - **Golden:** osvežiti je treba samo eno dirko, `mombasa/cs` v `tests/golden/proge/mombasa.json` (zmagovalni čas enak, 86,88 s; spremeni jo premik roba trka, pred njim je bila enaka). Druge štiri dirke, sedem voženj v `golden.test.js` in dirke na 77 drugih progah so enake. Do osvežitve je `races.test.js` pri tej dirki rdeč.
 - **Meritev:** 155 klicev risanja (največ 235), 350 tisoč oglišč na sliko (največ 422 tisoč); prej 156, 236 in 352 tisoč.
+
+## Tretja faza: pregled po vsej progi (23. in 24. 12. 2026, postopek na #2098)
+
+- **Pregled:** posnetki za avtom na ~50 m v obe smeri (136 podnevi, 9 v dežju, 9 ponoči), primerjava stranskih cest z OSM. Višine niso merjene znova (primerjava z GLO-30 je v popisu iz prejšnjih faz).
+- **Popravljeno, pesek v zobcih na asfaltu za ograjo** (očitna napaka v risanju), dva vzroka:
+  1. Bankina je segala do 3,2 m za ograjo in ležala do 8 cm nad asfaltom nasprotnega vozišča, dovozov in parkirišč. Kjer je tam položen asfalt, gre njen zunanji rob zdaj pod tla 1,4 m za ograjo (`vergeRis` v `js/world-mombasa.js`, `polozeno` v `js/world-mombasa-obcestje.js`).
+  2. Rob parkirišč je sledil stopničasti razdalji do ograje (najbolj viden desno pri 1034–1100 m). Zdaj sledi črti ograje, kot nasprotno vozišče (`fBar`). Zapora za rastline ostane po starem robu, sicer se premešajo vse rastline za tem mestom.
+- **Meritev:** bankina nad asfaltom prej v 3332 od 4069 točk, zdaj v 421 od 4180; večji ostanki so ustja stranskih cest (asfalt na asfaltu), drugje do 5 cm. Skoki roba asfalta nad 0,3 m: prej 18, zdaj 4 (258, 942, 1004 in 1302 m, ob ustjih). Os, višine, širina in rob trka so v vseh vzorcih enaki, drevesa, robne rastline in gledalci prav tako.
+- **Preverjeno, ni napaka:** kratka pot s kavljem pri 1162 m L (OSM 1023253389 se tam res konča); balkoni so na pregledanih posnetkih pripeti na stene (v kodi ni preverjeno).
+- **Ostane odprto:** stavbi `LD.bld` 78 in 79; črte in promet na nasprotnem vozišču; raven konec tlaka pri 1350 m (približek).
+- **Risanje** (telefon, prej in zdaj enako): povprečno 136 klicev na sliko (največ 209), 305 tisoč oglišč (največ 360 tisoč).
+- **Posnetki pred/po:** veja `slike/mombasa-faza-3-2412`. Novega vira ni.
+- **Golden:** ta pregled spremeni samo svet (`world` v `tests/golden/proge/mombasa.json`: mreži asfalta in bankine; `world.test.mjs` je bil pri progi rdeč že pred tem, od prejšnjih faz). Os in rob trka sta enaka, zato se vožnja in dirke ne spremenijo (golden dirk tu ni pognan). Osveži ga nočni golden.
