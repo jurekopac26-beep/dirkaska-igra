@@ -3803,7 +3803,7 @@ const World = (function () {
     const at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N), HYi = (i) => (T.hasElev ? T.hy[i] : 0);
     // (a stage of several widths and surfaces, Track.wa / sf (Harju): its own width at each sample, and only its tarmac worn, not the gravel or the cobbles)
     const iOd = slediOdI() + (T.def.slediOd != null ? Math.ceil(2 / ds) : 0);   // (2 m past the zone's start: a strip across the road, turned a little, does not reach back over it)
-    const wAt = (i) => (T.wa ? T.wa[i] : w), limAt = (i) => (T.wa ? T.wa[i] - 0.6 : lim), bare = (s) => at(Math.round(s / ds)) < iOd || (!!T.sf && T.sf[at(Math.round(s / ds))] !== 0) || (!!T.def.wearPaved && !T.pavedAt[at(Math.round(s / ds))]) || (!!o.wearBare && o.wearBare(s));   // (o.wearBare: a world whose road is not asphalt everywhere for the look alone, js/world-hiva.js)
+    const wAt = (i) => (T.wa ? T.wa[i] : w), limAt = (i) => (T.wa ? T.wa[i] - 0.6 : lim), bare = (s) => at(Math.round(s / ds)) < iOd || (!!T.sf && T.sf[at(Math.round(s / ds))] !== 0) || (!!T.def.wearPaved && !T.pavedAt[at(Math.round(s / ds))]) || (!!o.wearBare && o.wearBare(at(Math.round(s / ds)) * ds));   // (o.wearBare: the world's own stretches without tarmac, js/world-hiva.js)
     const sp = T.sf ? 0.5 : 1;   // (and a stage through a town, its streets patched and cracked twice as often)
     const deck = (i) => { for (const c of T.cross || []) { const d = Math.abs(i - c.up); if (Math.min(d, N - d) * ds < c.upZ + 30) return true; } return false; };   // (Suzuka's bridge fades out while the car drives under it)
     const WC = o.wearCell || 256;   // (o.wearCell: bigger cells, fewer draws, where the phone's budget of draws is short: js/world-rbring.js, LK.wearCell)

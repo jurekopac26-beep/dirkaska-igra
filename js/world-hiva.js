@@ -152,7 +152,7 @@
     // For the look only: the grip and the shape of the road stay as they were
     const surf = (i) => (API.hvSurf ? API.hvSurf(wrapI(i) * ds) : 0), pMat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), sMat = [aMat, pMat, gMat], sTile = [tileL, 5, 14];
     if (CL) for (let i = 0; i < N; i++) if (surf(i)) CL[i] = 0;
-    out.wearBare = (s) => !!surf(Math.round(s / ds));   // (no asphalt patches or sealed cracks on the paving stones and the unpaved stretch: js/world.js, roadWear)
+    out.wearBare = (s) => [-2, 0, 2].some(d => surf(Math.round((s + d) / ds)) !== 0);   // (no asphalt patches and sealed cracks there: js/world.js, roadWear)
     const shadeS = (k, i, o, w) => {
       if (!k) return shade(i, o, w);
       const q = Pt(i, o, 0), e = Math.abs(o) / w;
