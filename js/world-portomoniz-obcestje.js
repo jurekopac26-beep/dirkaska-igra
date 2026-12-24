@@ -181,7 +181,7 @@
   const base = LK.extra;
   LK.extra = function (o) { const r = base.call(this, o); const mine = lay(o); if (o.out.portomoniz) o.out.portomoniz.roadside = mine; else o.out.portomonizRoadside = mine; return r; };
 
-  function lay({ scen, vergeAt }) {
+  function lay({ scen, root, vergeAt }) {
     const st = { zebras: 0, sidewalk: 0, bins: 0, bed: 0, views: 0, square: 0, cobbles: 0, steps: 0, lamps: 0, poles: 0, wires: 0, beds: 0, wall: 0, taps: 0, ways: 0, park: 0, pools: 0, charge: 0 }, R = rng(5310 + 977);
     const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
     const wall = (A, B, C, D, col, ins) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadO(A, B, C, D, col, ins);
@@ -250,10 +250,14 @@
         cyl(g, x, y - 0.6, z, 0.17, h + 0.6, 6, c, c, 0.11); box(g, x, y + h - 0.5, z, 1.9, 0.12, 0.12, rot, c);
         for (const o of [-0.85, 0, 0.85]) cyl(g, x - uz * o, y + h - (o ? 0.38 : 0), z + ux * o, 0.06, 0.22, 5, [0.62, 0.55, 0.48], null);
         H.push(y + h); st.poles++; }
-      const SEG = 14, SAG = L * 0.012;
+      const SEG = 14, SAG = L * 0.012, far = [];
       for (const o of [-0.85, 0, 0.85]) { const p = (f) => [P[0][0] + dx * f - uz * o, H[0] + (H[1] - H[0]) * f - SAG * 4 * f * (1 - f) + (o ? -0.16 : 0.22), P[0][1] + dz * f + ux * o];
-        for (let k = 0; k < SEG; k++) { const a = p(k / SEG), b = p((k + 1) / SEG); ouRod(scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), a, b, 0.022, [0.2, 0.2, 0.21], 3); }
-        st.wires++; } }
+        for (let k = 0; k < SEG; k++) { const a = p(k / SEG), b = p((k + 1) / SEG); ouRod(scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), a, b, 0.022, [0.2, 0.2, 0.21], 3); far.push(...a, ...b); }
+        st.wires++; }
+      // (from afar a wire is thinner than a pixel and its rod broke up into dots: a line through the same points, never thinner than one pixel, keeps
+      // it whole; near by it lies inside the rod; unlit, so nearly black, or it would stand out from the night sky)
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(far, 3));
+      const m = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x08090b })); m.matrixAutoUpdate = false; m.name = 'pmWires'; root.add(m); }
     // the two beds by the finish: as the roundabout's, sparser
     for (const Q of BEDS2) { cells(Q, false, (x, z) => { const g = scen.get(x, z), y = caGround(x, z); box(g, x, y - 0.3, z, 1.0, 0.46, 1.0, 0, basalt, [0.3, 0.23, 0.17], true);
         if (R2() < 0.6) ico(g, x + (R2() - 0.5) * 0.4, y + 0.3, z + (R2() - 0.5) * 0.4, 0.32 + R2() * 0.16, 0.7, [0.24, 0.42 + R2() * 0.06, 0.2], R2, 0.08); }); st.beds++; }
@@ -302,13 +306,24 @@
     st.ways = Math.round(st.ways);
     // the car parks: asphalt in 1 m cells cut at the lot's outline and at the road's strip or sidewalk, so both edges run clean; where
     // the outline stands over the ground (the slope falls away under it) a low stone face closes it down into the ground
-    { const p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [], rim = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[2].toFixed(2);
+    // a car park is levelled ground: past the road's barrier its surface rises at most PAD_SLOPE in a metre from its highest places down (laid over every
+    // bump of the slope it had steps, a cell missing where they were steepest, and an outer edge curling down); only ever higher than the drawn
+    // ground, and by the road, where a car can come, as it was
+    const PAD_SLOPE = 0.15, levelled = (pts) => { const top = pts.map(([x, z]) => [x, z, lotY(x, z)]), done = new Map();
+      return (x, z) => { const k = x.toFixed(2) + ',' + z.toFixed(2); let h = done.get(k); if (h != null) return h;
+        h = lotY(x, z); const n = near(x, z), free = n ? Math.abs(n.lat) - bar(n.i, n.sd) : 1e9;
+        if (free > 0) { let up = h; for (const [u, v, y] of top) up = Math.max(up, y - PAD_SLOPE * Math.hypot(u - x, v - z)); h = Math.min(up, h + free); }
+        done.set(k, h); return h; }; };
+    { const p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [], lot = [], rim = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[2].toFixed(2);
         for (let k = 0; k < Q.length; k += 2) { q.push([Q[k], Q[k + 1]]); x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
         for (let x = Math.floor(x0); x < x1; x++) for (let z = Math.floor(z0); z < z1; z++) {
           let c = cut(cut(cut(cut(q, (p) => p[0] - x), (p) => x + 1 - p[0]), (p) => p[1] - z), (p) => z + 1 - p[1]); if (c.length < 3) continue;
           c = cut(c, past); if (c.length < 3) continue;
           let ar = 0; for (let a = 0; a < c.length; a++) { const b = c[(a + 1) % c.length]; ar += c[a][0] * b[1] - b[0] * c[a][1]; } if (Math.abs(ar) < 0.02) continue; if (ar < 0) c.reverse();
-          const V = c.map(([u, v]) => [u, lotY(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 0.9) continue;
+          lot.push([x, z, c]); }
+        const padY = levelled(lot.flatMap((e) => e[2]));
+        for (const [x, z, c] of lot) {
+          const V = c.map(([u, v]) => [u, padY(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 0.9) continue;
           const k = 0.36 + 0.03 * rpHash(Math.floor(x / 3), Math.floor(z / 3) + 7), col = [k, k, k + 0.01]; for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.park++;
           V.forEach((A, a) => { const B = V[(a + 1) % V.length], ka = key(A), kb = key(B), e = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (ka !== kb) rim.set(e, rim.has(e) ? null : [A, B, V]); }); }
         for (const e of rim.values()) { if (!e) continue; const [A, B, V] = e, ga = topY(A[0], A[2]), gb = topY(B[0], B[2]); if (Math.max(A[1] - ga, B[1] - gb) < 0.12) continue;   // (an edge of one cell only: the outline)
