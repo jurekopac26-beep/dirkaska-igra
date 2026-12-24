@@ -2396,10 +2396,10 @@ const Render = (function () {
   const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map();
   const oldDeliSecs = (M) => { const L = M.def.mounts.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
   const oldDeliHas = (M) => !!(M && !M.kit && M.def && M.def.mounts && M.def.mounts.lupina && oldDeliSecs(M));
-  function oldDeliEntry(M, deli) {
+  function oldDeliEntry(M, deli, lo) {
     if (!oldDeliHas(M) || typeof DELI === 'undefined') return null;
     const cl = DELI.clean(deli, M), dk = DELI.key(cl, M); if (!dk) return null;
-    const key = M.id + '|' + dk; let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
+    const key = M.id + '|' + dk + (lo ? '|n' : ''); let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
     const L = M.def.mounts.lupina, secs = oldDeliSecs(M);
     const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, wz: L.wz != null ? L.wz : 0.1, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
       wheels: Object.assign({ style: 'std', arch: false }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
@@ -2408,7 +2408,7 @@ const Render = (function () {
         for (const id in K.fitted) { if (OLD_HIDDEN.indexOf(id) >= 0) K.part('body', () => K.deli(id, () => { }), { inner: true }); else K.deli(id, () => { }); }
       } };
     E = null;
-    try { const r = kitBuild(M, look, false, true, cl), U = r.geo.userData, D = U.deli || {}, ids = Object.keys(D), tl = r.tail.userData;
+    try { const r = kitBuild(M, look, false, !lo, cl), U = r.geo.userData, D = U.deli || {}, ids = Object.keys(D), tl = r.tail.userData;
       E = { key, geo: r.geo, tail: r.tail, deli: D, outerN: U.outerN, tris: {} };
       for (const id of ids) { let n = 0; for (const [a, b] of D[id]) n += (Math.min(b, U.outerN) - Math.min(a, U.outerN)) / 3; E.tris[id] = n; }
       E.tailN = (tl.tail.L[1] - tl.tail.L[0] + tl.tail.R[1] - tl.tail.R[0]) / 3; }
@@ -2427,9 +2427,10 @@ const Render = (function () {
   }
   // (the garage's car: every fitted part's outer triangles as one geometry (the hidden parts' none: under the skin), the tail lamps' lit
   // faces as a second; the caller owns both)
-  function oldDeli(M, deli, color, stripe) {
+  // (lo: at the Normal detail, the phone's (the tests' count); the garage draws its one car at the High)
+  function oldDeli(M, deli, color, stripe, lo) {
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
-    const E = oldDeliEntry(M, deli); if (!E) return null;
+    const E = oldDeliEntry(M, deli, lo); if (!E) return null;
     const keep = []; for (const id in E.deli) for (const [a, b] of E.deli[id]) { const a1 = Math.min(a, E.outerN), b1 = Math.min(b, E.outerN); if (b1 > a1) keep.push([a1, b1]); }
     const geo = oldDeliCut(E, keep, color, stripe), tail = E.tailN ? E.tail.clone() : null; if (!geo && !tail) return null;
     return { geo, tail, tris: Object.assign({}, E.tris), tailTris: E.tailN };
