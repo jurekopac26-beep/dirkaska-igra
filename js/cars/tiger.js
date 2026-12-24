@@ -213,8 +213,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => K.deli('antena', () => {}));   // (the garage's aerials on the roof: none stock)
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         // ---- the hinges: the bonnet at the cowl, the boot lid at the rear glass, the doors at their front edges, the bumpers at their tops ----
-        for (const sd of [-1, 1]) { const a = [0.06, sd * 0.82], b = [0.246, sd * 0.921], q = sd < 0 ? [b, a] : [a, b];   // (the doors' pillars, from the firewall's ends forward and out to the doors' front edges: with a door open nothing shows past the firewall into the engine bay; behind the closed door's card)
-          K.face([[q[0][0], 0.19, q[0][1]], [q[1][0], 0.19, q[1][1]], [q[1][0], 0.87, q[1][1]], [q[0][0], 0.87, q[0][1]]], [0.1, 0.1, 0.11], { part: 'body' }); }
+        for (const sd of [-1, 1]) { const a = [0.06, sd * 0.82], b = [0.2023, sd * 0.885];   // (the doors' pillars, from the firewall's ends forward and out towards the doors' front edges: with a door open the engine bay is closed past the firewall, but for a strip along the skin; behind the closed door's card. 40 mm inside the skin (outer ends, feet, tops under the belt line): nearer, they show as dotted lines through the hairline joints of the skin's panels)
+          const q = [[a[0], 0.2, a[1]], [b[0], 0.2, b[1]], [b[0], 0.84, b[1]], [a[0], 0.84, a[1]]]; K.face(sd > 0 ? q : q.reverse(), [0.1, 0.1, 0.11], { part: 'body' }); }
         K.hinge('hood', [0.07, 0.885, -0.6], [0.07, 0.885, 0.6]);
         K.hinge('trunk', [-1.9, 0.965, -0.6], [-1.9, 0.965, 0.6]);
         for (const s of [-1, 1]) K.hinge(s < 0 ? 'doorL' : 'doorR', [0.25, 0.25, s * 0.93], [0.25, 0.85, s * 0.93]);
