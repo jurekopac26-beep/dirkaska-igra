@@ -19,6 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.12, pwr: 0.07, out: 1.05, turn: 1.0, w: 0.97, tv: 0.9 },   // (the MR layer, calmer: a tall light truck)
     stats: { power: 2, grip: 3, weight: 2, drift: 2 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.79, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: 0.19, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.52, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.52, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: 0.33, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: 0.33, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i3', hz: 1.2, turbo: 0, loud: 0.85 },
     partNames: { grille: 'front grille', tailgate: 'tailgate', sideL: 'left drop side', sideR: 'right drop side', headL: 'left head lamp', headR: 'right head lamp',
       tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wiper', guard: 'cab guard' },
