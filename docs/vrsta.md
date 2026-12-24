@@ -19,7 +19,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | partyslo | razne | #1077, #1081, #1191, #1314, #1917 | Ready 1, osnutkov 4 (22. 12.). |
 | Igra: avti, promet, načini in meni | croatiadata | razne | #1067 | Ready (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Zbirni PR | biketraveler | `zbirna/*` | #758, #1584, #1622, #1815 | Ready 0, osnutkov 4 (22. 12.). |
-| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2267, #2271, #2274, #2280, #2309 | Ready 2, osnutkov 7 (22. 12.). |
+| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2267, #2271, #2274, #2280, #2309 | Ready 3, osnutkov 6 (22. 12.). |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1585, #1701 | Ready 0, osnutkov 3 (22. 12.). |
 | Sedem prog iz #1356 in šest iz #1369 gre v igro (uporabnik 24. 12.) | jure.kopac26 | `zbirna/proge-15-a`, `zbirna/proge-15-b`, `popravek/1356-pregled-2412`, `popravek/1369-pregled-2412` | #1356, #1369 | Pregled DA; čaka #2309 (24. 12.). Popravki po pregledu prog so na vejah `popravek/*-pregled-2412` (biketraveler, brez PR); partyslo nanju ne potiska. |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
@@ -146,12 +146,12 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
 | biketraveler | 36 | 12 | 24 |
-| jure.kopac26 | 21 | 7 | 14 |
+| jure.kopac26 | 22 | 8 | 14 |
 | partyslo | 84 | 7 | 77 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 59 | 1 | 58 |
+| — (brez oznake) | 58 | 1 | 57 |
 
-Skupaj 204 odprtih (28 Ready, 176 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 204 odprtih (29 Ready, 175 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
