@@ -74,7 +74,9 @@
   // (the user's choice »Skrij neprikazljive«, #1766 17. 12. 2026: a car that draws its own kit (M.kit) is offered only the parts it draws
   // (its def's mounts ∩ DELI.has: a mount added later, the part's menu there by itself); a part DELI never draws (the service) as before;
   // a car without a kit (its parts the garage's own levels) every part)
-  const shows = (el, id) => { const Mm = model(id || S.car); if (!Mm || !Mm.kit || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); return !!(mt && mt[el]); };
+  // (K110, 24. 12. 2026: an old body without a kit that has mounts of its own (js/deli/stara.js: its def.mounts.lupina) the same: only what it
+  // draws; an old body without mounts every part, as before)
+  const shows = (el, id) => { const Mm = model(id || S.car); if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
   const findOpt = (el, en) => { const E = EL[el]; for (let t = 0; t < 4; t++) { const j = E.c[t][1].findIndex(o => o[0][1] === en); if (j >= 0) return [t, j]; } return null; };
   // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
   const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
