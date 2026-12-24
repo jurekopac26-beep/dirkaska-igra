@@ -65,6 +65,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${(def.bld || []).length} buildings, ${(def.pulls || []).length} car parks`);
 }
 
+// 3b. the side road on the right at the foot of the climb: the whole of OpenStreetMap's way 160137645 to its dead end above the shore, its corners
+// rounded (no bend sharper than 30 degrees at a point), within 3 m of the map's corners
+{
+  const r = def.stranske.find(q => q[1] > 0), g = r[6], P = []; for (let k = 0; k < g.length; k += 2) P.push([g[k], g[k + 1]]);
+  const osm = [[-725.2, -296.4], [-704.8, -316.6], [-703.1, -344.0], [-695.2, -358.6], [-629.2, -459.1]];
+  const seg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1]); };
+  const off = Math.max(...osm.map(p => Math.min(...P.slice(1).map((b, k) => seg(p, P[k], b))))); let bend = 0;
+  for (let k = 1; k + 1 < P.length; k++) bend = Math.max(bend, Math.abs(wrap(Math.atan2(P[k + 1][1] - P[k][1], P[k + 1][0] - P[k][0]) - Math.atan2(P[k][1] - P[k - 1][1], P[k][0] - P[k - 1][0]))) * 180 / Math.PI);
+  check('side road: the whole of the map\'s road to its dead end, its corners rounded', off < 3 && bend < 30, `${off.toFixed(1)} m off the map's corners at most, sharpest bend ${bend.toFixed(0)} degrees`);
+}
+
 // 4. the open road's traffic: cars, vans and buses both ways, cyclists; vehicles on their own (right) halves of the road (Oman drives on the right)
 {
   const orig = Math.random; Math.random = seeded(3);
