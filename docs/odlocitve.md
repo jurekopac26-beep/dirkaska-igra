@@ -595,6 +595,13 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Cesta ponoči: možnost B** (stran Odločitve, `noc-berljivost-23-12`). Na odprtih progah svetijo lastni žarometi do približno 60 m naprej, samo v mraku in ponoči. Noč ostane temna, luč sveti naravnost (v ovinku ne zavija), novih uličnih svetilk ni; krožne proge ostanejo, kot so. Koda: `js/render.js`, `farShow` in `farBeam`; slike: `docs/slike/noc-berljivost/`. Odrezani rob snopa pred avtom je ločen popravek (#2248).
 - **O-24-1 Žareči zavorni diski: miren obroč** (24. 12. 2026, #1768 = C): tanjši in pol manj močan obroč se kaže samo pri močnejšem zaviranju in mehko ugasne v nekaj desetinkah, brez utripanja; v posnetku enako. Samo videz.
 
+## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
+
+- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
+- **Vožnja na čas** (odgovor `voznja-na-cas-meni` A): Ouninpohja, Katu-Yaryk, Tapini in Pikes Peak se izbirajo v običajnem meniju kot druge proge, z oznako »Time trial«; dirka na njih je vožnja na čas. Pikes Peak ima z enim dotikom na način tudi »Classic race«.
+- **Giza in Harju** sta do izbrisa (#1756) samo za gumbom NEUPORABNO. V karieri ostaneta, kjer sta: pokala »Dolge proge« (Giza) in »Kronometri« (Harju), dogodek »Dvoboj · Giza« in misija 10 (Harju); pred izbrisom jih je treba zamenjati. Kdor ima eno od njiju shranjeno, dobi ob vsakem zagonu prvo pravo progo, tudi dosedanji igralci.
+- En skupen seznam: `MENU.ohranjene`, `MENU.izbris` in `MENU.stanje(def)` na koncu `js/menu-data.js` (berejo ga igra, meni, orodja in testi). Slike: `docs/slike/meni-ohranjene-proge/`.
+
 ## Odločitve 24. 12. 2026 (po odločitvi uporabnika)
 
 - **London, Anglija, gre na `main`** (#1753). Uporabnik: »Ta podalsan london naj gre na main«. To je izrecna odmrznitev Londona (`pending` odpade) in razveljavi »ne« z 21. 12. 2026. Sprejeta znana odstopanja: ostri obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m od ceste. Crystal Palace ostane na odločanju (`pending: true`).
