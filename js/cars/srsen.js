@@ -87,7 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the stripes along the cover's spine, the tub's top ahead of the cockpit and the nose's (clear of its start number); the decals on the
       // nose's, the pods' and the cover's flanks (clear of the pods' numbers) and on the tub's top beside the stripes
       crte: { z: [0.05, 0.13], x: [[-1.75, -0.4], [0.74, 1.72], [1.98, 2.45]], fit: true, dy: -0.26, slash: 0.75, sx: [-1.35, 1.3] },
-      nalepke: { side: [[-0.08, 0.44], [0.6, 1.3], [-1.2, -0.66]], y: [0.29, 0.51], hood: { x: [0.9, 1.3], z: [0.03, 0.13] } },
+      nalepke: { side: [[-0.06, 0.28], [0.6, 1.3], [-1.2, -0.66]], y: [0.29, 0.51], hood: { x: [0.9, 1.3], z: [0.03, 0.13] } },
       // the hidden ones: the snails in the right pod, the battery under the driver's knees, the filter at the airbox, the control box in the pod
       turbo: { x: -0.15, y: 0.16, z: 0.44, twin: [-0.04, 0.04], ic: [-0.3, 0.26, 0] }, akumulator: { x: 0.7, y: 0.14, z: 0 }, filter_zraka: { x: -0.78, y: 0.4, z: 0 }, cip: { x: -0.44, y: 0.2, z: 0.38 },
       vzmeti: { in: 0.7, top: 0.45, seat: 0.24 }, amortizerji: { in: 0.7, top: 0.44 }, stabilizatorji: { in: 0.7, floor: [0.2, 0.33] },
