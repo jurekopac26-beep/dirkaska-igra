@@ -118,7 +118,10 @@ try {
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
     const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5);
     const v = Garage3D.cur.v, b = v.body, G = b.geometry, p = G.attributes.position.array, n = G.attributes.normal.array, c = G.attributes.color.array, U = G.userData, p0 = Float32Array.from(p), n0 = Float32Array.from(n);
-    const calls = () => { Garage3D.renderer.info.reset && Garage3D.renderer.info.reset(); g.advance(0.02); return Garage3D.renderer.info.render.calls; };
+    // (the draw calls with nothing left out at the edge of the picture: the camera sways a little at rest, and a thing of the room at the
+    // edge came and went with it, 71 or 70 calls with the same doors)
+    let top = b; while (top.parent) top = top.parent;
+    const calls = () => { const off = []; top.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); Garage3D.renderer.info.reset(); g.advance(0.02); const k = Garage3D.renderer.info.render.calls; for (const o of off) o.frustumCulled = true; return k; };
     R.car = Garage3D.cur.M.id; R.c0 = calls(); for (let k = 0; k < 12; k++) { await adv(0.5); const k1 = calls(); if (k1 === R.c0) break; R.c0 = k1; }   // (the car just put on the table: the scene at rest first)
     R.ws = Object.keys(Garage3D.winState); R.R = GarOdp.popis(p0, c, U.ranges, Garage3D.cur.M).sipe.filter(s => s.id === 'R').map(s => s.nacin);
     const r = U.ranges.tailgate, gl = []; for (let i = r.o[0]; i < r.o[1]; i += 3) if (GarOdp.isGl(c, i * 3) && GarOdp.isGl(c, i * 3 + 3) && GarOdp.isGl(c, i * 3 + 6)) gl.push(i); R.gl = gl.length;
