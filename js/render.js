@@ -3850,7 +3850,7 @@ const Render = (function () {
   const SH_PC = (() => { try { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })();
   function applySettings(s) {
     settings = Object.assign(settings, s);
-    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
+    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3], showArgs[4]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
     const dpr = window.devicePixelRatio || 1;
     basePR = settings.quality === 'retro' ? 0.5 : settings.quality === 'normal' ? 1 : Math.min(dpr, 2);
     renderer.domElement.style.imageRendering = settings.quality === 'retro' ? 'pixelated' : 'auto';
@@ -6787,47 +6787,70 @@ const Render = (function () {
   function rdMaterial() {   // glossy paint for the traffic, the instance's colour where the vertices carry the code (see crewMaterial)
     const m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x3a3a3a });
     m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  { vec3 c0 = color.rgb; vColor.rgb = c0;\n    if (c0.g < 0.002 && abs(c0.r - c0.b) < 0.002 && c0.r > 0.004) vColor.rgb = instanceColor.rgb * c0.r;\n  }\n#endif')
-      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nvarying vec4 vRd;\n#include <common>')
+      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nvarying vec4 vRd;\nvarying vec3 vRe;\n#include <common>')
       .replace('#include <beginnormal_vertex>', RD_CRUSH_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed = rdOut ? vec3(0.0, 1.0, 0.0) : transformed + rdOff;')
       .replace('#include <project_vertex>', RD_CRUSH_Z);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec4 vRd;\n#include <common>').replace('#include <color_fragment>', '#include <color_fragment>\n' + RD_CRUSH_C)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec4 vRd;\nvarying vec3 vRe;\n#include <common>').replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n  if (vRd.y > 2.5) specularStrength = 0.0;').replace('#include <color_fragment>', '#include <color_fragment>\n' + RD_CRUSH_C)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + RD_CRUSH_F); };
     m.extensions = { derivatives: true }; m.defaultAttributeValues = { aPart: [0] };   // (WebGL 1's own; a mesh without marked parts: all paint)
-    m.customProgramCacheKey = () => 'road-paint-crush-3'; return m;
+    m.customProgramCacheKey = () => 'road-paint-crush-6'; return m;
   }
   // a vehicle of the traffic hit, on its shell (the instanced meshes; the Core's v.dz: front, rear, left, right): the struck end pushed in,
   // its low half most (the bumper's height), more on the side that was struck, the bonnet folded up, all of it crumpled and its facets lit
   // as such (RD_CRUSH_F); a struck side stove in round the blow. aCrush: how deep each (the mesh's units; updateRoad's put); aDim: its half
-  // length, its half width, its lost parts (bit k - 1: RD_PART's k), and packed (rdSkew) which side of its front and rear took more and where
-  // along it its side was struck. aPart: RD_PART's part, a pane (crazed where it bends) or a wheel (never bent). A lost bumper or wheel is
+  // length, its half width, its lost parts (bit k - 1: RD_PART's k; over them, where a bus's or a truck's face is dented to the eye only, v.ud,
+  // RD_EYE x (1 + where across it, 0 left .. 30 right, + 31 x how deep, in cm, odd: the glass out): a hollow round there, the windscreen
+  // crazed or (Realistična, RD_GONE) gone, and that side's front window where it was struck off its middle), and packed (rdSkew) which side of its front and rear took more and where
+  // along it its side was struck, over them (32768, 65536) its left and right front window once out (v.ud[3]: a deeper knock on the other side leaves it out). aPart: RD_PART's part, a pane (crazed where it bends: RD_GL; the windscreen RD_WS, the front windows of its left and right RD_WL, RD_WL + 1; + where in the pane, rdHitShell) or a wheel (never bent). A lost bumper or wheel is
   // gone, a lost lamp, grille or bonnet a dark hole. All moved by the place of the point alone, so nothing tears; the lamps, the grille and
   // the panes, millimetres before the paint, drawn a little nearer than they are (RD_CRUSH_Z). x ahead, y up, z to the right. No call more:
   // thirty crushed cost what thirty whole do. The shadow: the whole one's
-  const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
-    'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z);',
+  const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdGone = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
+    'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z); vRe = vec3(0.0);',
     'if (aDim.z > 0.5 && aPart > 0.5 && aPart < 12.5 && mod(floor(aDim.z / floor(exp2(floor(aPart + 0.5) - 1.0) + 0.5)), 2.0) > 0.5) { if (rdTop) { vRd.y = 1.0; if (aPart < 6.5) rdOff.x -= 0.04 * sign(position.x); } else rdOut = true; }',
-    'if (aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 && (aPart < 8.5 || aPart > 13.5)) {',
+    'if ((aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 || aDim.z > 4095.5) && (aPart < 8.5 || aPart > 13.5)) {',
     '  float w = clamp(position.z / max(aDim.y, 0.001), -1.0, 1.0), h = 1.0 - 0.8 * smoothstep(0.6, 2.0, position.y), up = smoothstep(0.7, 1.0, position.y) * (1.0 - smoothstep(1.3, 1.7, position.y));',
-    '  vec3 q = vec3(mod(aDim.w, 32.0), mod(floor(aDim.w / 32.0), 32.0), floor(aDim.w / 1024.0)) / 15.0 - 1.0;',
+    '  vec3 q = vec3(mod(aDim.w, 32.0), mod(floor(aDim.w / 32.0), 32.0), mod(floor(aDim.w / 1024.0), 32.0)) / 15.0 - 1.0;',
     '  vec2 d = max(vec2(aDim.x - position.x, aDim.x + position.x), 0.0), a = aCrush.xy * h * (1.0 - 0.45 * q.xy * w), e = min(0.5 + 1.6 * aCrush.xy, vec2(0.95 * aDim.x));',
     '  vec2 f = a * (1.0 - smoothstep(vec2(0.0), max(e, vec2(0.001)), d));',
     '  float s = (position.x - q.z * aDim.x) / 1.6, b = exp(-s * s), l = aCrush.z * b * smoothstep(0.15, 1.0, -w), g = aCrush.w * b * smoothstep(0.15, 1.0, w);',
+    '  float rdP = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
+    '  if (aDim.z > 4095.5) { float z = floor(aDim.z / 4096.0) - 1.0, u = floor(z / 31.0) * 0.01, t = (z - 31.0 * floor(z / 31.0)) / 15.0 - 1.0, c = (w - t) / 0.6;',
+    '    f.x = max(f.x, u * (1.0 - 0.8 * smoothstep(0.9, 2.2, position.y)) * exp(-c * c) * (1.0 - smoothstep(0.0, min(0.5 + 1.6 * u, 0.95 * aDim.x), d.x)));',
+    '    if (aPart > 20.5 && (aPart < 21.5 || (aPart < 22.5 ? t < -0.3 : t > 0.3))) { rdP = max(rdP, min(1.0, 1.5 * u)); rdGone = mod(floor(z / 31.0), 2.0) > 0.5; }',
+    '    if (aPart > 21.5 && mod(floor(aDim.w / (aPart < 22.5 ? 32768.0 : 65536.0)), 2.0) > 0.5) rdGone = true; }',
     '  rdK = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
     '  rdOff += vec3(f.y - f.x, 0.4 * up * (f.x * sin(3.1416 * min(1.0, d.x / 0.9)) + f.y * sin(3.1416 * min(1.0, d.y / 0.9))), l - g);',
     '  rdOff += rdK * vec3(0.09 * sin(position.y * 9.0 + position.z * 5.3), 0.07 * sin(position.z * 7.0 + position.x * 4.1), 0.06 * sin(position.x * 8.0 + position.y * 6.1 + position.z * 3.7));',
-    '  vRd.x = rdK;', '}', '#include <beginnormal_vertex>'].join('\n');
+    '  vRd.x = aPart > 19.5 ? rdP : rdK; if (aPart > 21.5) vRd.w = position.x;',
+    '  if (rdGone) { float n = floor(aPart), m = floor((aPart - n) * 2400.0 + 0.5); mat4 M = modelMatrix * instanceMatrix; vec3 e = position - (cameraPosition - M[3].xyz) * mat3(M);',
+    '    vRd = vec4(floor(m / 33.0) / 32.0, n < 21.5 ? 3.0 : 4.0, mod(m, 33.0) / 32.0, 0.0); vRe = n < 21.5 ? vec3(e.z, e.y, -e.x) : vec3(e.x, e.y, n < 22.5 ? e.z : -e.z); }',
+    '}', '#include <beginnormal_vertex>'].join('\n');
   const RD_CRUSH_Z = ['#include <project_vertex>', 'if (rdTop && rdK > 0.0 && mvPosition.z < -1.0) { vec4 rq = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (aPart > 13.5 && aPart < 19.5 ? 0.3 : 0.35) * rdK, 1.0); gl_Position.z = rq.z / rq.w * gl_Position.w; }'].join('\n');
-  const RD_CRUSH_C = ['if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
+  // (a pane broken out, vRd.y 3 the windscreen, 4 a front side window; vRd.xz where in it, 0..1; vRe the look into it: along it, up, inwards): an
+  // opening: slivers left in its frame, behind it the dashboard and the wheel, the seats' backs, the cab's dark back, each at its own depth)
+  const RD_CRUSH_C = ['if (vRd.y > 2.5) {', '  bool fr = vRd.y < 3.5; vec2 S = fr ? vec2(2.2, 1.3) : vec2(1.0, 1.1), p = vRd.xz * S, m = min(p, S - p), r = vRe.xy / max(vRe.z, 0.05 * length(vRe));',
+    '  float s = (m.x < m.y ? p.y + 3.0 : p.x) * 5.5, i = floor(s), h = fract(sin(i * 12.99 + 1.3) * 43.76), f = s - i, e = 0.2 + 0.6 * fract(h * 7.3), j = f < e ? f / e : (1.0 - f) / (1.0 - e);',
+    '  if (min(m.x, m.y) < 0.012 + 0.15 * j * h * h) diffuseColor.rgb = mix(vec3(0.2, 0.25, 0.28), vec3(0.46, 0.54, 0.58), fract(h * 3.7) * 0.6 + 0.4 * j);',
+    '  else { vec2 a = p + r * 0.5, b = p + r * 1.1, c = p + r * 1.9; vec3 k = c.y > S.y + 0.15 ? vec3(0.1, 0.1, 0.105) : vec3(0.035, 0.036, 0.04);',
+    '    vec2 q = fr ? vec2(abs(b.x - 0.5 * S.x) - 0.55, b.y) : vec2(b.x - 0.35, b.y);',
+    '    if (abs(q.x) < 0.27 && q.y < 0.5 || abs(q.x) < 0.14 && q.y < 0.72) k = vec3(0.17, 0.18, 0.21) * (abs(q.x) < 0.2 ? 1.0 : 0.75);',
+    '    if (fr && a.y < 0.0) k = vec3(0.13, 0.13, 0.135); if (fr && abs(length(p + r * 0.42 - vec2(0.55, 0.05)) - 0.22) < 0.022) k = vec3(0.015);',
+    '    diffuseColor.rgb = k; }', '} else if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
     '  float c = min(abs(sin(p.x * 8.0 + 2.1 * sin(p.y * 3.1))), min(abs(sin(p.y * 9.0 + 1.7 * sin(p.x * 2.7 + 1.0))), abs(sin((p.x + p.y) * 6.0 + 1.3 * sin((p.x - p.y) * 4.0)))));',
     '  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.62, 0.67, 0.7), vec3(0.2, 0.23, 0.25), smoothstep(0.02, 0.16, c)), k * 0.9);',
     '} else if (vRd.y > 0.5) diffuseColor.rgb = vec3(0.03, 0.03, 0.033);', 'else diffuseColor.rgb *= 1.0 - 0.35 * vRd.x;'].join('\n');
   const RD_CRUSH_F = ['{ vec3 fx = vec3(dFdx(vViewPosition.x), dFdx(vViewPosition.y), dFdx(vViewPosition.z)), fy = vec3(dFdy(vViewPosition.x), dFdy(vViewPosition.y), dFdy(vViewPosition.z)), fn = cross(fx, fy); float fl = length(fn);',
-    '  if (vRd.x > 0.0 && fl > 0.0) normal = normalize(mix(normal, fn / fl, min(1.0, 3.0 * vRd.x))); }'].join('\n');
+    '  if (vRd.x > 0.0 && vRd.y < 2.5 && fl > 0.0) normal = normalize(mix(normal, fn / fl, min(1.0, 3.0 * vRd.x))); }'].join('\n');
   const rdSkew = (c) => {   // (aDim's last: a Car's corners FL, FR, RL, RR and its last blow on a side; each -1..1 in 31 steps, 0: neither)
     if (!c) return 15855; const q = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 15 + 15), k = c.cd, hl = c.m.len / 2, hw = c.m.wid / 2; let x = 0;
     for (const d of c.dents) if (Math.abs(d.lz) / hw > Math.abs(d.lx) / hl) x = d.lx / hl;
     return q((k[0] - k[1]) / Math.max(k[0], k[1], 0.01)) + 32 * q((k[2] - k[3]) / Math.max(k[2], k[3], 0.01)) + 1024 * q(x); };
-  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
+  // (a bus or a truck struck in its face by a car: the Core's dent to the eye, v.ud, where its damage is too small to show; without a Car its
+  // side from there)
+  const rdSeen = (v) => v.ud && v.ud[0] > 0 ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[1] * 15) + 32 * 15 + 1024 * 15, RD_EYE = 4096, RD_GONE = 0.2;   // (RD_GONE: so deep (m), ~40 km/h, the glass falls out)
+  const rdGone = (U) => U[2] > 0 && U[0] >= RD_GONE;
+  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20, RD_WS = 21, RD_WL = 22;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
   // the tail; coarse along the middle), by the edge alone, so its two triangles agree; the wheels as they are. hl: its half length
@@ -6836,10 +6859,13 @@ const Render = (function () {
     const lim = (a, b) => Math.min(2.6, (a[0] + b[0] > 0 ? 0.62 : 0.95) + 0.9 * Math.max(0, hl - Math.max(Math.abs(a[0]), Math.abs(b[0])) - 0.7));
     const put = (a, b, c, k) => { let m = null, w = 1;
       if (k < RD_PART.wheelFL || k > RD_WH) for (const t of [[a, b, c], [b, c, a], [c, a, b]]) { const r = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1], t[0][2] - t[1][2]) / lim(t[0], t[1]); if (r > w + 1e-6) { w = r; m = t; } }
-      if (!m) { for (const p of [a, b, c]) { G.P.push(p[0], p[1], p[2]); G.N.push(p[3], p[4], p[5]); G.C.push(p[6], p[7], p[8]); K.push(k); } return; }
+      if (!m) { for (const p of [a, b, c]) { G.P.push(p[0], p[1], p[2]); G.N.push(p[3], p[4], p[5]); G.C.push(p[6], p[7], p[8]); K.push(uv(k, p)); } return; }
       const h = m[0].map((v, i) => (v + m[1][i]) / 2); put(m[0], h, m[2], k); put(h, m[1], m[2], k); };
+    // (the panes that break out: each one's box, x0, x1, y0, y1, z0, z1, and on its points where in it they are, in 32nds: RD_CRUSH_C)
+    const W = {}; for (const [a, b, k] of A) if (k >= RD_WS) { const w = W[k] || (W[k] = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]); for (let i = a; i < b; i++) for (let j = 0; j < 3; j++) { w[j * 2] = Math.min(w[j * 2], P[i * 3 + j]); w[j * 2 + 1] = Math.max(w[j * 2 + 1], P[i * 3 + j]); } }
+    const uv = (k, p) => { const w = W[k]; if (!w) return k; const f = (j) => Math.round(clamp((p[j] - w[j * 2]) / (w[j * 2 + 1] - w[j * 2]), 0, 1) * 32); return k + (f(k === RD_WS ? 2 : 0) * 33 + f(1)) / 2400; };
     for (let i = 0, n = P.length / 3; i < n; i += 3) { const q = A.find(r => i >= r[0] && i < r[1]); put(V(i), V(i + 1), V(i + 2), q ? q[2] : 0); }
-    const o = G.geometry(); o.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 1)); return o;
+    const o = G.geometry(); o.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 1)); o.userData.panes = W; return o;
   }
   // (the traffic-only vehicles hit: of their full Cars the PM_VIEWS nearest the camera drawn whole as the race's cars (on the lowest
   // tier: PM_VIEWS_L; with twelve race cars and more one fewer), the others, and every other kind, crushed on their shells; within PM_VIEW_D (m),
@@ -7085,11 +7111,11 @@ const Render = (function () {
     const ring = s => { const a = [[s.x, s.yb, s.w * 0.93], [s.x, s.yb + (s.yl - s.yb) * 0.42, s.w], [s.x, s.yl, s.w], [s.x, s.yt, s.wt], [s.x, s.yt + s.cr * 0.6, s.wt * 0.86], [s.x, s.yt + s.cr, s.wt * 0.4]];
       return a.concat(a.map(p => [p[0], p[1], -p[2]]).reverse()); };
     const R = S.map(ring), L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    const wf = S.findIndex(s => s.k === 'gf'), pn = (col, f) => { if (col === GL) rdPt(g, RD_GL, f); else f(); };   // (pn: a pane marked as one)
+    let pg = RD_GL; const wf = S.findIndex(s => s.k === 'gf'), pn = (col, f) => { if (col === GL) rdPt(g, pg, f); else f(); };   // (pn: a pane marked as one, the kind pg)
     const mid = i => [(S[i].x + S[i + 1].x) / 2, (S[i].yb + Math.min(S[i].yt, S[i + 1].yt)) / 2, 0], isG = i => S[i].k === 'gf' || S[i].k === 'gr';
     for (let i = 0; i < n - 1; i++) { const A = R[i], Bv = R[i + 1], gl = isG(i), ins = mid(i);
       for (let e = 0; e < 11; e++) { const G = gl && e >= 4 && e <= 6, hd = o.hood && i > wf && e >= 3 && e <= 7, f = () => g.quadO(A[e], Bv[e], Bv[e + 1], A[e + 1], G ? GL : e === 0 || e === 10 ? B2 : B, ins);
-        if (G) rdPt(g, RD_GL, f); else if (hd) rdPt(g, RD_PART.hood, f); else f(); } }
+        if (G) rdPt(g, i === wf ? RD_WS : RD_GL, f); else if (hd) rdPt(g, RD_PART.hood, f); else f(); } }
     // a patch on the stretch i's band e (u along it, t across it), d off the surface; SD: on a side's band (0 the sill, 1 the lower side,
     // 2 the windows, 3 the roof's edge), t from its bottom
     const pt = (i, e, u, t) => L(L(R[i][e], R[i + 1][e], u), L(R[i][e + 1], R[i + 1][e + 1], u), t);
@@ -7105,7 +7131,7 @@ const Render = (function () {
     else rdPt(g, RD_TR, () => {
       if (ri.length) { const x0 = S[ri[0]].x + 0.06, x1 = S[ri[ri.length - 1] + 1].x - 0.06, xm = (x0 + x1) / 2, cut = o.win || (x1 - x0 > 1.5 ? [[x0, xm - 0.06], [xm + 0.06, x1]] : [[x0, x1]]);
         const band = (rng, t0, t1, col, d) => { for (const i of ri) { const a = S[i].x, b = S[i + 1].x;
-          for (const [c0, c1] of rng) { const u0 = Math.max(0, (c0 - a) / (b - a)), u1 = Math.min(1, (c1 - a) / (b - a)); if (u1 > u0) for (const sd of [-1, 1]) SD(i, sd, 2, u0, u1, t0, t1, col, d); } } };
+          for (const [c0, c1] of rng) { const u0 = Math.max(0, (c0 - a) / (b - a)), u1 = Math.min(1, (c1 - a) / (b - a)); if (u1 > u0) for (const sd of [-1, 1]) { pg = o.fw ? RD_WL + (sd > 0 ? 1 : 0) : RD_GL; SD(i, sd, 2, u0, u1, t0, t1, col, d); pg = RD_GL; } } } };
         band(o.frame || cut.map(c => [c[0] - 0.035, c[1] + 0.035]), Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); band(cut, wy[0], wy[1], GL, 0.011); }
       if (o.quarter) for (let i = 0; i < n - 1; i++) { if (!isG(i) || S[i + 1].x - S[i].x < 0.4) continue; const f = S[i].k === 'gf';   // (the door's glass on under a raked screen)
         for (const sd of [-1, 1]) { SD(i, sd, 2, f ? 0 : 0.36, f ? 0.7 : 1, Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); SD(i, sd, 2, f ? 0 : 0.42, f ? 0.64 : 1, wy[0], wy[1], GL, 0.011); } }
@@ -7191,8 +7217,8 @@ const Render = (function () {
     rdShell(g, S, { B, win, frame: [[-5.43, 4.23]], wy: [0.2, 0.9], rear: [2.05, 2.95], lf: 0.72, lr: 0.82, tall: true, seams: [-1.9, -0.6, 0.7, 2.0] });
     rdPt(g, RD_TR, () => { for (const sd of [-1, 1]) { const z = sd * hw;
       g.quadO([-2.38, 0.99, z], [2.9, 0.99, z], [2.9, 1.015, z], [-2.38, 1.015, z], K, [0, 1, 0]);   // (the luggage bays' top edge)
-      if (sd < 0) rdPt(g, RD_GL, () => g.quadO([4.35, 1.44, z], [5.4, 1.44, z], [5.4, 2.94, z], [4.35, 2.94, z], GL, [4.8, 2, 0]));   // (the driver's window)
-      else { rdPt(g, RD_GL, () => g.quadO([4.3, 1.02, z], [5.25, 1.02, z], [5.25, 2.94, z], [4.3, 2.94, z], GL, [4.8, 2, 0]));   // (the door: glass, its lower part dark, the seam between its leaves)
+      if (sd < 0) rdPt(g, RD_WL, () => g.quadO([4.35, 1.44, z], [5.4, 1.44, z], [5.4, 2.94, z], [4.35, 2.94, z], GL, [4.8, 2, 0]));   // (the driver's window)
+      else { rdPt(g, RD_WL + 1, () => g.quadO([4.3, 1.02, z], [5.25, 1.02, z], [5.25, 2.94, z], [4.3, 2.94, z], GL, [4.8, 2, 0]));   // (the door: glass, its lower part dark, the seam between its leaves)
         g.quadO([4.3, 0.44, sd * 1.17], [5.25, 0.44, sd * 1.17], [5.25, 1.02, z], [4.3, 1.02, z], [0.14, 0.15, 0.17], [4.8, 0.6, 0]);
         g.quadO([4.76, 1.02, z + 0.004], [4.79, 1.02, z + 0.004], [4.79, 2.94, z + 0.004], [4.76, 2.94, z + 0.004], K, [4.8, 2, 0]); }
       rdRod(g, [5.7, 2.75, sd * 1.15], [6.12, 2.6, sd * 1.3], 0.05, K); World.box(g, 6.12, 2.0, sd * 1.3, 0.08, 0.6, 0.18, 0, K);
@@ -7220,7 +7246,7 @@ const Render = (function () {
   const RD_TRLR = [0.9, 0.9, 0.88], RD_TRLRT = [0.83, 0.83, 0.81];   // (the trailer's white box, its roof)
   function rdTruckGeo(hit) {
     const g = new GB(), B = RD_MG, W = 2.55, hw = W / 2, K = [0.1, 0.1, 0.11], FR = [0.2, 0.21, 0.23], SL = [0.6, 0.62, 0.66], AL = [0.66, 0.67, 0.7], PL = [0.93, 0.93, 0.9], AMB = [1, 0.55, 0.05], R = RD_PART, ax = [7.3, 5.0, 3.85, -4.7, -5.95, -7.2], tr = f => rdPt(g, RD_TR, f);
-    rdShell(g, RD_CAB_S, { B, win: [[6.95, 7.9]], back: false, bump: false, lf: 0.64, gr: [0.82, 1.42], seams: [{ x: 6.88, lo: 0.3, sill: false }, { x: 7.97, lo: 0.3, sill: false }], handles: [7.02] });
+    rdShell(g, RD_CAB_S, { B, win: [[6.95, 7.9]], fw: true, back: false, bump: false, lf: 0.64, gr: [0.82, 1.42], seams: [{ x: 6.88, lo: 0.3, sill: false }, { x: 7.97, lo: 0.3, sill: false }], handles: [7.02] });
     rdShell(g, RD_DEF_S, { B, bare: true });
     rdPt(g, R.bumperF, () => { World.box(g, 8.19, 0.28, 0, 0.1, 0.34, W - 0.05, 0, [0.3, 0.31, 0.34]);   // (the bumper, its plate and lamps; the visor over the windscreen, its marker lamps)
     g.quadO([8.246, 0.4, -0.26], [8.246, 0.4, 0.26], [8.246, 0.52, 0.26], [8.246, 0.52, -0.26], PL, [0, 0.4, 0]); });
@@ -7263,10 +7289,10 @@ const Render = (function () {
     const g = new GB(), B = RD_MG, W = 2.45, hw = W / 2, K = [0.08, 0.08, 0.09], GL = [0.12, 0.16, 0.21], TR = [0.88, 0.88, 0.86], cz = hw - 0.025, R = RD_PART;
     World.box(g, 0, 0.55, 0, 7.4, 0.3, W - 0.6, 0, K);   // (the chassis)
     World.box(g, 3.05, 0.6, 0, 1.9, 2.25, W - 0.05, 0, B, [0.92, 0, 0.92]);
-    rdPt(g, RD_GL, () => g.quadO([4.005, 1.65, -hw * 0.86], [4.005, 1.65, hw * 0.86], [4.005, 2.65, hw * 0.86], [4.005, 2.65, -hw * 0.86], GL, [3, 2, 0]));
+    rdPt(g, RD_WS, () => g.quadO([4.005, 1.65, -hw * 0.86], [4.005, 1.65, hw * 0.86], [4.005, 2.65, hw * 0.86], [4.005, 2.65, -hw * 0.86], GL, [3, 2, 0]));
     rdPt(g, R.grille, () => World.box(g, 4.0, 0.62, 0, 0.08, 0.72, W * 0.7, 0, [0.7, 0.72, 0.75])); rdPt(g, R.bumperF, () => World.box(g, 4.0, 0.3, 0, 0.14, 0.32, W - 0.05, 0, K));
     for (const sd of [-1, 1]) { const r = sd > 0 ? 1 : 0; rdPt(g, R.headL + r, () => World.box(g, 4.04, 0.72, sd * 0.9, 0.04, 0.18, 0.32, 0, [1, 0.97, 0.82])); rdPt(g, R.tailL + r, () => World.box(g, -4.04, 0.62, sd * 1.05, 0.04, 0.3, 0.16, 0, [0.72, 0.06, 0.05]));
-      rdPt(g, RD_GL, () => g.quadO([3.0, 1.65, sd * cz], [3.85, 1.65, sd * cz], [3.85, 2.5, sd * cz], [3.0, 2.5, sd * cz], GL, [3, 2, 0]));
+      const wz = sd * (cz + 0.006); rdPt(g, RD_WL + r, () => g.quadO([3.0, 1.65, wz], [3.85, 1.65, wz], [3.85, 2.5, wz], [3.0, 2.5, wz], GL, [3, 2, 0]));
       rdPt(g, R.wheelFL + r, () => wheelInto(g, 3.0, 0.48, sd * (hw - 0.2), 0.48, 0.3, K, [0.6, 0.62, 0.65])); rdPt(g, R.wheelRL + r, () => wheelInto(g, -1.7, 0.48, sd * (hw - 0.25), 0.48, 0.44, K, [0.6, 0.62, 0.65])); }
     World.box(g, -0.9, 1.0, 0, 6.2, 2.6, W, 0, TR, [0.82, 0.82, 0.8]); World.box(g, -0.9, 0.82, 0, 6.2, 0.18, W - 0.1, 0, [0.22, 0.22, 0.24]);
     rdPt(g, R.bumperR, () => World.box(g, -4.05, 0.32, 0, 0.12, 0.26, W - 0.1, 0, K));   // (the rear bumper)
@@ -7618,25 +7644,27 @@ const Render = (function () {
     // the vehicles
     const V = Q.V, KT = Q.KT, cnt = new Map(); let nv = 0, nyl = 0, nind = 0, ncr = 0; const cg = new Map();
     const put = (im, v, col, roll, lift) => { const i = cnt.get(im) || 0; if (i >= im.instanceMatrix.count) return false; cnt.set(im, i + 1);
-      const D = v.dmg > 0 ? v.dz : null, c = D ? v.car : null, O = c && !v.pm ? c.lost : null, wF = O ? (O.wheelFL || 0) + (O.wheelFR || 0) : 0, wR = O ? (O.wheelRL || 0) + (O.wheelRR || 0) : 0;   // (a van, a bus or a truck without a wheel: down on that corner)
+      const D = v.dmg > 0 ? v.dz : null, U = rdSeen(v), c = D ? v.car : null, O = c && !v.pm ? c.lost : null, wF = O ? (O.wheelFL || 0) + (O.wheelFR || 0) : 0, wR = O ? (O.wheelRL || 0) + (O.wheelRR || 0) : 0;   // (a van, a bus or a truck without a wheel: down on that corner)
       const pitch = (v.st === 0 ? Math.atan((T.grade ? T.grade[v.i] || 0 : 0) * v.dir) : 0) - (wF - wR) * 0.1 / v.len, y = (world && world.groundH && v.st > 0 ? Math.max(v.y, world.groundH(v.x, v.z)) : v.y) + (lift || 0) - (wF + wR) * 0.05;
       _re.set((roll || 0) + (O ? ((O.wheelFR || 0) + (O.wheelRR || 0) - (O.wheelFL || 0) - (O.wheelRL || 0)) * 0.1 / v.wid : 0), -v.h, pitch, 'YZX'); _rq.setFromEuler(_re); _rv.set(v.x, y, v.z); _rm.compose(_rv, _rq, _rs); im.setMatrixAt(i, _rm); im.setColorAt(i, _pc.setHex(col));
       const A = im.geometry.attributes.aCrush; if (A) { const hl = v.len / 2, hw = v.wid / 2, a = A.array, b = im.geometry.attributes.aDim.array, C = RD_CRUSH, big = v.p === 2 || v.p > 4 ? C.big : 1;   // (hit: crushed, rdMaterial; a bus or a truck, little of it by its mass: shown more)
         const kx = D ? Math.min(C.x * hl, C.xm) / _rs.x : 0, kz = D ? Math.min(C.z * hw, C.zm) / _rs.z : 0;
         for (let k = 0; k < 4; k++) a[i * 4 + k] = D ? (k < 2 ? kx : kz) * Math.min(1, D[k] * big) : 0;
         let lost = 0; if (O) for (const k in O) if (RD_PART[k]) lost += 2 ** (RD_PART[k] - 1);
-        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = rdSkew(c); if (D) ncr++; }
+        if (U) lost += RD_EYE * (1 + Math.round(U[1] * 15 + 15) + 31 * (2 * Math.min(63, Math.round((v.p > 4 ? Math.min(U[0], 0.9 - 0.65 * Math.abs(U[1])) : U[0]) / _rs.x * 50)) + (rdGone(U) ? 1 : 0)));   // (a truck's wheel close behind its corner: no deeper there)
+        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = (c || !U ? rdSkew(c) : rdSkewU(U)) + (U ? 32768 * (U[3] >> 1) : 0); if (D || U) ncr++; }
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
     // (the endless drive: a vehicle outside the sun's shadow box, as the last shadow pass had it, in its mesh's twin without the shadow; the
     // margin: half its length, its shadow and a frame's way)
     const TW = Q.tw, FR = Q.far, sc = sun.shadow.camera, shOn = TW.size > 0 && renderer.shadowMap.enabled && sun.castShadow;
-    const sw = (im, v) => { if (v.dmg > 0 && Q.VH.has(im)) return Q.VH.get(im); if (!shOn) return im; _rdSh.set(v.x, v.y, v.z).applyMatrix4(sc.matrixWorldInverse); const m = v.len / 2 + 6;
+    const sw = (im, v) => { if ((v.dmg > 0 || rdSeen(v)) && Q.VH.has(im)) return Q.VH.get(im); if (!shOn) return im; _rdSh.set(v.x, v.y, v.z).applyMatrix4(sc.matrixWorldInverse); const m = v.len / 2 + 6;
       return _rdSh.x > sc.left - m && _rdSh.x < sc.right + m && _rdSh.y > sc.bottom - m && _rdSh.y < sc.top + m ? im : TW.get(im); };
     const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc);   // (a traffic-only vehicle: near its shell, far the shared box at its size)
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
+      if (v.ud && rdGone(v.ud)) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
       if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
       if (kt && Q.hit.has(v)) { nv++; continue; }   // (knocked: a full car of its type, rdHits)
@@ -7892,7 +7920,17 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0 }; for (let i = 0; i < m.count; i++) { o.lost.push(a[i * 4 + 2]); for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
+  // the glass knocked out of a bus or a truck (rdGone), once a pane (v.ud[3]: bit 0 the windscreen, 1 and 2 the left and the right front window; put back with the vehicle, Core's _whole):
+  // the race cars' own spray and shards (xGlassFall), before the face and beside the cab
+  function rdGlassOut(T, v, m) {
+    const W = m && m.geometry.userData.panes, ch = Math.cos(v.h), sh = Math.sin(v.h), t = v.ud[1], s = v.st > 0 ? 0 : v.v || 0, vx = v.st > 0 ? v.vx || 0 : ch * s, vz = v.st > 0 ? v.vz || 0 : sh * s; if (!W) return;
+    for (const [k, b, on] of [[RD_WS, 1, true], [RD_WL, 2, t < -0.3], [RD_WL + 1, 4, t > 0.3]]) { const w = W[k]; if (!w || !on || v.ud[3] & b) continue; v.ud[3] |= b;
+      const sd = k === RD_WS ? 0 : k === RD_WL ? -1 : 1, x = sd ? (w[0] + w[1]) / 2 : v.len / 2, out = sd ? [-sh * sd, ch * sd] : [ch, sh];
+      for (const z of sd ? [sd * v.wid / 2] : [w[4] * 0.6, 0, w[5] * 0.6]) { const wx = v.x + ch * x - sh * z, wz = v.z + sh * x + ch * z;
+        const i = v.i, E = v.alt ? null : T.elevAt(v.s + (wx - v.x) * T.tx[i] + (wz - v.z) * T.tz[i]);   // (the road under the pane, metres on from the vehicle's middle, and its slope; on a lane of its own round, the vehicle's height)
+        xGlassFall(sd ? 30 : 15, wx, E ? E.y : v.y, wz, (w[2] + w[3]) / 2, out, vx, vz, rRnd, E && [E.grade * T.tx[i], E.grade * T.tz[i]]); } }
+  }
+  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0], gone: 0 }; for (let i = 0; i < m.count; i++) { const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, q = Math.floor(e / 31), u = (q - q % 2) / 100; if (e >= 0 && u > o.eye[0]) { o.eye = [u, (e % 31) / 15 - 1]; o.gone = q % 2; } for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
     return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count + road.VH.get(road.V.box).count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
@@ -8175,7 +8213,7 @@ const Render = (function () {
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
-    else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
+    else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { if (!rk) udRed(v, c, UD_STREHA); v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
     if (v.roofStep !== r0 || v.crackDirty) { for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].length && (v.roofStep !== r0 || v.crackDirty[k])) ownRnd(() => crackDecal(v, k)); v.crackDirty = null; }   // (a broken pane's glass moved since its crack decal was laid (the roof sank, a dent): laid again on it, never hanging in the air)
     const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * (rk ? 0.05 : 0.25) >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
@@ -8233,7 +8271,7 @@ const Render = (function () {
     for (const name in U.ranges) {
       if (name === 'body' || K.dead[name]) continue;
       const P = PT[name]; if (!P) continue;
-      if (!K.ajar[name] && P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th) kitLoosen(v, c, name);   // (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
+      if (!K.ajar[name] && P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th) { udRed(v, c, name); kitLoosen(v, c, name); }   // (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
       if (c.lost[name] && !kept(name)) { kitDetach(v, c, name, x, y, z, h, nOff); nOff = -Math.abs(nOff); }   // (negative: the frame's flash is out)
     }
     if (K.sagV !== K.ver && v.wheelOff.some(Boolean)) kitSag(v);   // (a wheel off and the body changed: a part loose or gone, a dent (applyDent before this))
@@ -9823,9 +9861,13 @@ const Render = (function () {
     geo.attributes.color.needsUpdate = true; if (gone) geo.attributes.position.needsUpdate = true;
     // the shards: a spray that flies (the particles), and the glass that lies on the road after (more where the pane fell out)
     const rnd = v.kit ? rRnd : Math.random, ch = Math.cos(h), sh = Math.sin(h), wx = x + Pn.cx * ch - Pn.cz * sh, wz = z + Pn.cx * sh + Pn.cz * ch;
-    for (let n = 0; n < (gone ? 30 : 18); n++) particles.emit(wx, y + Pn.cy, wz, c.vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, c.vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = Pn.side ? [-sh * Pn.side, ch * Pn.side] : [ch * Math.sign(Pn.cx || 1), sh * Math.sign(Pn.cx || 1)];   // (outwards from the pane's side)
-    xShards(gone ? 30 : 18, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
+    xGlassFall(gone ? 30 : 18, wx, y, wz, Pn.cy, out, c.vx, c.vz, rnd);
+  }
+  // n pieces of a pane at wx, wz, cy over the road (y): the spray and the shards on the road, out from it (a race car's, a bus's or a truck's: rdGlassOut)
+  function xGlassFall(n, wx, y, wz, cy, out, vx, vz, rnd, sl) {
+    for (let i = 0; i < n; i++) particles.emit(wx, y + cy, wz, vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+    xShards(n, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, vx, vz, null, sl);
   }
   // xBody: the first side blow knocks that side's mirror off: it lies on the road beside the car, there for the rest of the race (a render
   // piece of its own, cleared with the next race: xGroundReset; the core's part may come off later, its piece then has nothing to draw)
@@ -9873,7 +9915,7 @@ const Render = (function () {
   // XSH_N, enough to keep every piece of a race on the road (only past that the oldest go first); a new race clears it
   const XSH_N = 6000; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
   const XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
-  function xShards(n, wx, wy, wz, out, vx, vz, col) {
+  function xShards(n, wx, wy, wz, out, vx, vz, col, sl) {   // (sl: the road's slope there along x and z, the pieces lie on it)
     if (!scene) return;
     if (!xSh) ownRnd(() => xShardsMake());
     if (!xSh) return;
@@ -9882,6 +9924,7 @@ const Render = (function () {
     for (let i = 0; i < n; i++) {
       const a = rRnd() * Math.PI * 2, r = 0.15 + Math.pow(rRnd(), 0.7) * 1.4, fw = rRnd() * Math.min(1.5, sp * 0.06);   // (round the pane, out from it, some carried on with the car)
       _xv.set(wx + Math.cos(a) * r * 0.7 + out[0] * r * 0.6 + vx / sp * fw, wy + 0.012 + rRnd() * 0.006, wz + Math.sin(a) * r * 0.7 + out[1] * r * 0.6 + vz / sp * fw);
+      if (sl) _xv.y += (_xv.x - wx) * sl[0] + (_xv.z - wz) * sl[1];
       _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6));
       xSh.setMatrixAt(xSh.k, _xm.compose(_xv, _xq, _xs)); xSh.setColorAt(xSh.k, col || XSH_GLASS); xShSpot(xSh.k, _xv.x, _xv.y, _xv.z, k);
       xSh.k = (xSh.k + 1) % XSH_N; xSh.count = Math.min(XSH_N, xSh.count + 1);
@@ -10378,7 +10421,7 @@ const Render = (function () {
     }
     for (let k = 0; k < 2; k++) { if (!hit[k]) continue;
       if (time - S.t[k] > XT_SCR.gapT) { S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev); S.n[k]++;   // (a new graze: scratched, and dented in a little there)
-        if (c.dmgMode && (c.isPlayer || tierNow > 0)) { const f = Math.pow(XT_SCR.dk, S.dn[k]++), d = { lx: clamp(at[k], -0.6 * hl, 0.6 * hl), lz: (k ? 1 : -1) * hw, amt: XT_SCR.dent * f, sc: f }; if (v.xOn) xDent(v, d); else applyDent(v, d); } }
+        if (c.dmgMode && (c.isPlayer || tierNow > 0)) { const f = Math.pow(XT_SCR.dk, S.dn[k]++), d = { lx: clamp(at[k], -0.6 * hl, 0.6 * hl), lz: (k ? 1 : -1) * hw, amt: XT_SCR.dent * f, sc: f }; udLog(v, d); if (v.xOn) xDent(v, d); else applyDent(v, d); } }
       S.a[k] = Math.min(1, S.a[k] + dt * hit[k] * XT_SCR.m); S.t[k] = time; }
   }
   // a blow on the Kolibri's flank (the core's dent, a side zone, xtZone) scuffs that side as a graze does, unless xtScrape counted that
@@ -11983,9 +12026,9 @@ const Render = (function () {
     }
     showFloor = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); showScene.add(showFloor);
   }
-  function setShowCar(model, color, num, deli) {   // (deli: the garage's parts fitted, car.deli)
+  function setShowCar(model, color, num, deli, skoda) {   // (deli: the garage's parts fitted, car.deli; skoda: the race's damage kept on it till it is repaired, career.skoda[id].dirka: as the garage draws it, garageState)
     if (!showScene) initShowroom();
-    showArgs = [model, color, num, deli];
+    showArgs = [model, color, num, deli, skoda];
     const prev = showCar;
     const fake = { m: model, color, num, stripe: true, isPlayer: false, deli };
     showCar = makeCarMesh(fake, { noMarker: true, show: true });
@@ -12001,6 +12044,11 @@ const Render = (function () {
     showFr.k = k; showFr.dy = hr / 2 - 0.7 * k; showCar.h = h;
     const ring = Math.max(4.2, L / 2 + 0.9) / 4.2; showFloor.scale.set(ring, 1, ring);
     if (prev) { showScene.remove(prev.grp); disposeCarMesh(prev); }   // (after the new car exists: its shaders are reused, not compiled again)
+    if (skoda && typeof skoda === 'object' && particles) {   // (framed as the whole car; its bits and shards muted, as garageWreck)
+      particles.mute = sparkP.mute = glows.mute = true;
+      try { garageState(showCar, skoda, { m: model, color, num, stripe: true }); } finally { particles.mute = sparkP.mute = glows.mute = false; }
+    }
+    setShowCar.car = showCar;   // (for the tests: the turntable's car as drawn)
   }
   // (maketa-delov/index.html) the showroom's picture moved and zoomed for a page of its own: { cx, cy, x, y, s }: the point (cx, cy) of the
   // garage's framing (CSS pixels, Render.showRect) drawn at (x, y), s times as big (the camera's view offset); null: the garage's own framing
@@ -12136,28 +12184,38 @@ const Render = (function () {
   // knocks in their order the race's way (applyDent; a roof's knock on the Kolibri), the lamps, the glass, the parts and the roof through
   // updateParts with the core's state saved (s.lost, s.luc, s.okna, s.wl, s.roof), the dirt and the scratches as they were; garageState(v, null)
   // undoes it (the body's arrays, what it hid, swapped or added), for the garage's repair and wash
+  // A dent goes by where the metal is, and a loose part hangs where the dents before it left its hinge: so the order counts too. udRed: when, among
+  // the knocks (i: how many before it), each part came loose and the roof sank a step (UD_STREHA), and which end of each side was more battered
+  // by then (kitLoosen's hiR; bits 1, 2); garageState does each at its place. Without it (an older save): all after the last knock, as before
+  const UD_STREHA = '#streha';
+  function udRed(v, c, name) {
+    if (!v.car || !v.car.isPlayer || v.gsUndo) return; const cd = c.cd || c.dz || [0, 0, 0, 0];
+    (v.udR || (v.udR = [])).push([(v.udLog || []).length, name, (cd[1] >= cd[0] ? 1 : 0) | (cd[3] >= cd[2] ? 2 : 0)]);
+  }
   const UD_MAX = 96, r3 = (x) => Math.round(x * 1000) / 1000, rA = (x) => Math.max(0.001, r3(x));   // (rA, a knock's force: the lightest touch dents 3.5 cm too (applyDent), never rounded to none)
   function udLog(v, d) {
-    if (!v.car || !v.car.isPlayer || !Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0)) return;
-    const L = v.udLog || (v.udLog = []), e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc && d.sc !== 1) e.sc = r3(d.sc);
+    if (!v.car || !v.car.isPlayer || !Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0) || d.sc < 0.02) return;   // (d.sc: a graze's dent, xtScrape; the last ones of many: nothing to see)
+    const L = v.udLog || (v.udLog = []), e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc);
     if (L.length < UD_MAX) { L.push(e); return; }
-    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); }
+    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); for (const q of v.udR || []) if (q[0] > j) q[0]--; }
   }
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null;
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.map(r3) : null,   // (scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
-      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), xOn: !!v.xOn,
+      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), red: (v.udR || []).map(q => q.slice()), xOn: !!v.xOn,
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
   // (the knocks of the last steps before the finish, not drawn yet: the core's c.dents wait for the next frame; read, not taken)
   function udCaka(v, c) { const L = []; if (!c.isPlayer || v.rep) return L;
-    for (const d of c.dents || []) if (Number.isFinite(d.lx) && Number.isFinite(d.lz) && d.amt > 0) { const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc && d.sc !== 1) e.sc = r3(d.sc); L.push(e); }
+    for (const d of c.dents || []) if (Number.isFinite(d.lx) && Number.isFinite(d.lz) && d.amt > 0) { const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc); L.push(e); }
     return L.slice(0, Math.max(0, UD_MAX - (v.udLog || []).length)); }
   function garageUndoRec(v) {   // (what garageState changes, kept once to undo it)
     const geos = new Map(), vis = [], mats = [], kids = new Set();
     v.grp.traverse(o => { kids.add(o); vis.push([o, o.visible]); if (o.isMesh) mats.push([o, o.material]);
       const g = o.geometry; if (g && !geos.has(g) && g.attributes && g.attributes.position) { const a = {}; for (const n of ['position', 'color', 'normal']) if (g.attributes[n]) a[n] = g.attributes[n].array.slice(); geos.set(g, { a, dr: g.drawRange.count }); } });
-    return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null, f: { lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
+    return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null,
+      lights: (v.lights || []).map(L => L.clone()), dec: v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null,
+      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
@@ -12166,7 +12224,12 @@ const Render = (function () {
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
     U.geos.forEach((r, g) => { for (const n in r.a) { g.attributes[n].array.set(r.a[n]); g.attributes[n].needsUpdate = true; } g.setDrawRange(0, r.dr); g.computeBoundingSphere(); });
+    if (v.xtR) v.xtR = undefined;   // (the Kolibri's default roof field: afresh, as a repair's, xtRoof: else the next state's roof stayed as built)
     if (U.kit) v.kit.deadV.set(U.kit); Object.assign(v, U.f); if (!v.kit && !v.wOld) v.sagQ = v.sagP = null; if (v.kit) { v.kit.ver++; if (v.kit.dead) for (const k in v.kit.dead) delete v.kit.dead[k]; }
+    // (what a loose or lost part took with it: its lamp's glow, the start number on it; nothing hangs, no tail lamp is out, no spare swung: else
+    // the next state laid on this car, as when its detailed model loads (js/garaza-detajl/osnova.js), left them as they were)
+    U.lights.forEach((L, i) => v.lights[i].copy(L)); if (U.dec) { v.dec.position.copy(U.dec[0]); v.dec.quaternion.copy(U.dec[1]); }
+    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.sagV = undefined; if (v.kit.wob) v.kit.wob = {}; }
   }
   function garageState(v, s, o) {   // (o: the garage's car { m, color, num, stripe }: a garage mesh has no race car, nor the race's loose parts yet)
     if (!v || !v.body) return false; garageUndo(v); if (!s) return true;
@@ -12175,13 +12238,22 @@ const Render = (function () {
       const sh = sharedCarRes(); for (const g0 of new Set([v.body.geometry, v.kit && v.tail ? v.tail.geometry : null])) { if (!g0) continue; const g1 = g0.clone(); v.grp.traverse(o => { if (o.geometry === g0) o.geometry = g1; }); if (!sh.g.has(g0)) g0.dispose(); } v.ownGeo = true; }
     if (!v.parts) { const c0 = v.car; v.car = base; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = 0; v.wheelFix = 0;
       try { ownRnd(() => buildParts(v)); } catch (e) { if (window.console) console.warn('garageState: ' + e.message); } v.car = c0; if (!v.parts) return false; }   // (once: kept, as the race builds them, makeView)
-    v.gsUndo = garageUndoRec(v);
+    // (the panels and lenses of a car without a kit (v.det) only while there is damage: the whole car of the garage has none, so the repair's undo hides them, and dirt alone shows none)
+    if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v);
     const M = base.m, lost = {}, wl = s.wl | 0; for (const n of s.lost || []) if (typeof n === 'string') lost[n] = 1;
+    if (v.det) v.det.visible = s.dmg > 0.005 || s.roof > 0 || wl > 0 || [s.lost, s.udarci, s.char].some(L => !!L && L.length > 0) || [s.luc, s.okna].some(L => !!L && L.some(Boolean));
     const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: (s.dz || [0, 0, 0, 0]).slice(), cd: (s.cd || s.dz || [0, 0, 0, 0]).slice(), roofDmg: s.roof || 0,
       lost, lightOut: (s.luc || [0, 0, 0, 0]).slice(), lamp1: s.lamp1 | 0, winOut: (s.okna || [0, 0, 0, 0]).slice(), wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
     const car0 = v.car; v.car = c;
     try {
-      for (const d of s.udarci || []) { if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz)) continue; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); }
+      const red = Array.isArray(s.red) ? s.red : [], cd = c.cd, rn = v.kit ? v.body.geometry.userData.ranges || {} : {}; let ri = 0;
+      if (Array.isArray(s.red) && M.aero) { c.aeroK0 = M.aero; c.wings = { z: [0, 0, 0, 0] }; }   // (a part that carries downforce goes by its own zones, Core.partDz, not kept: loose as the order says, not by the car's)
+      const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
+        if (n === UD_STREHA) { if (!XT_MIN.has(M.id) && c.roofDmg >= (v.roofStep + 1) * 0.25 - 1e-9 && v.roofStep < 4) { v.roofStep++; crumpleRoof(v, 0.25); } }
+        else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n); c.cd = cd; } } };
+      (s.udarci || []).forEach((d, i) => { doRed(i); if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
+      doRed(Infinity);
+      if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR);   // (the Kolibri's default body: its knocks into the roof drawn, as the race's frame does after them)
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
       ownRnd(() => updateParts(v, c, 0, 0, 0, 0));
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
@@ -12209,6 +12281,7 @@ const Render = (function () {
       updateParts(v, c, 0, 0, 0, 0); }
     finally { particles.mute = sparkP.mute = glows.mute = false; if (c0) v.car = c0; else delete v.car; }
   }
+  function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
   function garageCar(model, color, num, stripe, deli) { return makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true }); }   // (deli: the garage's parts fitted, car.deli)
   // the paint's sun glint and the tint of the sky in it (as cgSet): the garage's key lamp (direction, colour, strength) and the room's tint
   function garageLight(dir, col, k, env) { CGU.sun.value.set(dir.x, dir.y, dir.z).normalize(); CGU.sunC.value.setHex(col).multiplyScalar(k); CGU.env.value.setHex(env == null ? 0xffffff : env); }
@@ -12225,12 +12298,13 @@ const Render = (function () {
   function info() { return renderer ? renderer.info : null; }
   const dbg = { noSmoke: false, allCars: false, allCast: false };
   function setDebug(o) { Object.assign(dbg, o); }
-  function fxStats() { let n = 0, sp = 0; for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) n++; for (let i = 0; i < sparkP.max; i++) if (sparkP.life[i] > 0) sp++; // fill: how much of the screen the live puffs cover, in screens (1 = every pixel once; the see-through sprites over each other are what a
+  function fxStats() { let n = 0, sp = 0; for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) n++; for (let i = 0; i < sparkP.max; i++) if (sparkP.life[i] > 0) sp++; // fill: how much of the screen the live puffs cover, in screens, only what of each is on the screen (1 = every pixel once; the see-through sprites over each other are what a
     // phone's graphics chip pays for in a big field: tests/browser/perf.test.mjs, gneča)
-    let fill = 0; const e = camera.matrixWorldInverse.elements, us = particles.mat.uniforms.uScale.value, P = particles.pos;
-    for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) { const d = -(e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]); if (d > 1.5) { const px = Math.min(2048, particles.size[i] * us / d); fill += px * px * 0.785; } }
-    const cv = renderer.domElement;
-    return { cars: views.length, quiet: views.filter(v => v.fxD > fx2 && !v.car.isPlayer).length, alive: n, emitted: particles.cur, sparks: sp, total: particles.n, sparksN: sparkP.n, fill: +(fill / Math.max(1, cv.width * cv.height)).toFixed(2) }; }   // (sparks: alive now; total / sparksN: how many particles / sparks were ever emitted)
+    let fill = 0; const e = camera.matrixWorldInverse.elements, us = particles.mat.uniforms.uScale.value, P = particles.pos, cv = renderer.domElement, W = cv.width, H = cv.height, pm = camera.projectionMatrix.elements;
+    for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) { const d = -(e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]); if (d > 1.5) { const h = Math.min(2048, particles.size[i] * us / d) / 2;
+      const x = ((e[0] * P[i * 3] + e[4] * P[i * 3 + 1] + e[8] * P[i * 3 + 2] + e[12]) * pm[0] / d + 1) * W / 2, y = ((e[1] * P[i * 3] + e[5] * P[i * 3 + 1] + e[9] * P[i * 3 + 2] + e[13]) * pm[5] / d + 1) * H / 2;
+      fill += Math.max(0, Math.min(W, x + h) - Math.max(0, x - h)) * Math.max(0, Math.min(H, y + h) - Math.max(0, y - h)) * 0.785; } }
+    return { cars: views.length, quiet: views.filter(v => v.fxD > fx2 && !v.car.isPlayer).length, alive: n, emitted: particles.cur, sparks: sp, total: particles.n, sparksN: sparkP.n, fill: +(fill / Math.max(1, W * H)).toFixed(2) }; }   // (sparks: alive now; total / sparksN: how many particles / sparks were ever emitted)
   function winCount() { let n = 0; if (world && world.root) world.root.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.userData && m.userData.win) n++; }); return n; }   // (tests: the materials with the lit windows)
   function lookInfo() {   // (tests) the look of the moment: the night's lights, the post pass's glow, the stars, the crowd's excitement
     let win = 0; if (world && world.root) world.root.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.userData && m.userData.win) win++; });
@@ -12250,6 +12324,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageCar, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
