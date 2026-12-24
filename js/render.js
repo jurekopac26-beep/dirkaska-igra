@@ -6941,7 +6941,7 @@ const Render = (function () {
     for (const [c, w] of PV) if (!W.has(c)) { const k = views.indexOf(w); if (k >= 0) views.splice(k, 1); disposeView(w, debrisRes()); PV.delete(c); }   // (its loose panels on the road stay drawable)
     for (const c of W) if (!PV.has(c)) { const w = ownRnd(() => makeView(c)); views.push(w); PV.set(c, w); break; }
   }
-  // the shaders a wreck in the traffic shows first (its body's with the panes cut out, its cracked glass's, its charred wheels', the shards'),
+  // the shaders a wreck in the traffic shows first (its body's with the side scrapes (every traffic vehicle has a scrFrame) and the panes cut out, its cracked glass's, its charred wheels', the shards'),
   // each in a degenerate triangle in the race's first frame, as crackWarm, and never freed: a wreck's own materials go with its view and took
   // their programs along, so every hit compiled them again, in its own frame
   let rdWarmG = null;
@@ -6949,7 +6949,7 @@ const Render = (function () {
     if (!rdWarmG) ownRnd(() => {
       const g = new THREE.BufferGeometry(), cv = document.createElement('canvas'); cv.width = cv.height = 1; rdWarmG = new THREE.Group();
       for (const [k, n] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(new Float32Array(3 * n), n));
-      for (const m of [dirtyCarMat(true), xtGlassMat(new THREE.CanvasTexture(cv)), matWheel.clone()]) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.onAfterRender = () => { rdWarmG.userData.drawn = true; }; rdWarmG.add(o); }
+      for (const m of [dirtyCarMat(true, true), xtGlassMat(new THREE.CanvasTexture(cv)), matWheel.clone()]) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.onAfterRender = () => { rdWarmG.userData.drawn = true; }; rdWarmG.add(o); }
       if (!xSh) xShardsMake(); });
     rdWarmG.userData.drawn = false; scene.add(rdWarmG); if (xSh.parent !== scene) scene.add(xSh);
   }
