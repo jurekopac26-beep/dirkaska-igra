@@ -47,6 +47,9 @@
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
   const HEATH = new Set(['silkeborg']);
+  // (Kildare: the grazed grassland round the circuit, ESA WorldCover 2021, the class most of its open land is in; skylarks across the grassland of the
+  // same county: Kildare County Council, The Curragh Plains Conservation Management Plan, 2024; docs/proge/kildare.md; a line of its own)
+  HEATH.add('kildare');
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];

@@ -176,6 +176,13 @@
     }
     return out;
   }
+  // (popis #1627, faza 3) the parts of a convex piece outside another one ([x, z] corners each); the piece itself where the two do not overlap
+  function kdMinus(p, h) {
+    const area = (q) => q.reduce((s, c, k) => { const d = q[(k + 1) % q.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0) / 2, g = area(h) > 0 ? 1 : 0, out = [];
+    let r = p; for (let k = 0; k < h.length && r; k++) { const a = h[k], b = h[(k + 1) % h.length], dx = b[0] - a[0], dz = b[1] - a[1]; if (dx * dx + dz * dz < 1e-8) continue;
+      const S = kdSplit(r, a[0], a[1], dx, dz); if (S[1 - g]) out.push(S[1 - g]); r = S[g]; }
+    return r && Math.abs(area(r)) > 1e-3 ? out : [p];
+  }
   function kdCut(R0) {
     const T = API.T, N = T.N, rings = [];
     const near = (x, z) => { for (const [sf, p] of R0) { const r = KD_RACE_HW(sf) + 1.5;
@@ -243,7 +250,13 @@
           if ((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2 < r * r) return true; } }
       return false;
     };
-    for (let ri = 0; ri < R0.length; ri++) { const [sf, pts] = R0[ri];
+    // (popis #1627, faza 3) the gravel ends at the edge of the tarmac: where a gravel raceway runs into an asphalt one or along it (OSM's ways
+    // meet on the centre lines) the two ribbons lay on each other at one height and flickered. The asphalt first, its quads kept (TAR, with
+    // their boxes); the gravel's pieces then without what lies on them
+    const TAR = [], tarBy = (q) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+      return TAR.filter(h => h.x0 < x1 && h.x1 > x0 && h.z0 < z1 && h.z1 > z0); };
+    const offTar = (q) => { let P = [q]; for (const h of tarBy(q)) P = P.flatMap(p => kdMinus(p, h.q)); return P; };
+    for (const ri of [...R0.keys()].sort((a, b) => (R0[a][0] === 5) - (R0[b][0] === 5))) { const [sf, pts] = R0[ri];
       const gv = sf === 5, hw = KD_RACE_HW(sf), C = gv ? CG : CA, col = gv ? GRV : ASP, UVK = gv ? 6 : 8;
       const P = []; for (let k = 0; k + 1 < pts.length; k += 2) P.push([pts[k], pts[k + 1]]);
       const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
@@ -279,7 +292,7 @@
         a = b;
       }
       // the quads the straight ends run through, cut along them, and those on the verge (in eighths, on its rows); the rest in spans, as they are
-      const part = (G, q, dy, c, k) => { for (const f of cut(q.map(v => [v[0], v[2]])).parts) { const v = f.map(e => [e[0], kdFloor(e[0], e[1]) + dy, e[1]]);
+      const part = (G, q, dy, c, k) => { for (const f of cut(q.map(v => [v[0], v[2]])).parts.flatMap(p => gv ? offTar(p) : [p])) { const v = f.map(e => [e[0], kdFloor(e[0], e[1]) + dy, e[1]]);
         for (let e = 2; e < v.length; e++) { const w = [v[0], v[e - 1], v[e]]; if (Math.abs((w[1][0] - w[0][0]) * (w[2][2] - w[0][2]) - (w[1][2] - w[0][2]) * (w[2][0] - w[0][0])) < 0.002) continue;
           G.get(q[0][0], q[0][2]).triUp(w[0], w[1], w[2], [c, c, c], w.map(u => uv(u, k))); } } };
       const quads = (A, B) => { const q = []; for (let a = 0; a + 1 < NA; a++) q.push([A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]].map(e => [e.x, e.y, e.z])); return q; };
@@ -289,7 +302,10 @@
       const high = (q) => sub(q, 2, 4).some(e => { const x = (e[0][0] + e[2][0]) / 2, z = (e[0][2] + e[2][2]) / 2; return !inside(x, z) && kdFloor(x, z) > nrGround(x, z) + 0.065; });
       const runs = [[]];
       for (let s = 0; s < secs.length; s++) { const A = secs[s], B = secs[s + 1]; runs[runs.length - 1].push(A);
-        if (!A || !B || A.rd > 60) continue; const Q = quads(A, B), H = Q.map(high); if (!H.some(h => h) && !Q.some(q => cut(q.map(v => [v[0], v[2]])).hit)) continue;
+        if (!A || !B) continue; const Q = quads(A, B), xz = (q) => q.map(v => [v[0], v[2]]);
+        if (!gv) { const c = [Q[0][0], Q[0][1], Q[NA - 2][2], Q[NA - 2][3]].map(v => [v[0], v[2]]), X = c.map(v => v[0]), Z = c.map(v => v[1]); TAR.push({ q: c, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }); }
+        const tar = gv && Q.some(q => { const p = xz(q), P = offTar(p); return P.length !== 1 || P[0] !== p; });
+        if (A.rd > 60 && !tar) continue; const H = Q.map(high); if (!tar && !H.some(h => h) && !Q.some(q => cut(q.map(v => [v[0], v[2]])).hit)) continue;
         Q.forEach((q, a) => { for (const e of H[a] ? sub(q, 2, 4) : [q]) part(C, e, 0, col, UVK); st.race++; });
         for (const q of lines(A, B)) for (const e of H.some(h => h) ? sub(q, 2, 1) : [q]) part(CA, e, 0.03, LINE, 8);
         runs.push([]); }

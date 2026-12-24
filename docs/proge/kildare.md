@@ -31,7 +31,7 @@ Popis po 200 m: #1627, komentar 7975254684. Narejeno v datotekah proge, vsako v 
 
 - **Popis 1:** robnih črt drugih postavitev ni več tam, kjer ležijo na asfaltu druge poti (`kdRace`); osamljen kos, krajši od 4 m, med asfaltoma dveh drugih poti (desno pri ~740 m) se ne nariše. **Popis 2:** deli poti kroga, ki jih krog ne prevozi, so narisani (priključki pri 62, 194–254 in 446–505 m se ne odtrgajo več; `tools/kildare/build.py`, 28 kosov). **Popis 6:** servisne poti OSM 87185965, 88611291 in 1323583462 so asfalt (`js/world-kildare-obcestje.js`; prvi dve v notranjih 66 m enako v `js/world-realizem15.js`). **Popis 4:** živali se držijo 6 m od roba asfalta drugih postavitev (`lifeAvoid`). **Popis 7:** posameznih dreves na odprtem ni več (`KD_WOODS.p`); drevesa pri 1000–1141 m levo ostanejo.
 - **Tribuna:** ena ravna stavba postrani po obrisu iz OSM (`sk.stand`, riše `kdStand` v `js/world-kildare.js`), po odločitvi dvobarvni sedeži. Na slikah za avtom (20–50 m) so sedeži enobarvno oranžni: barve in njihov razpored izbere skupni `js/world-ljudje.js`, ne ta proga. Višina je neznana (7 m, predpostavka). Južni vogal obrisa je 19,5 m od osi, ograja igre (črta trka) pa 24,4 m: vrste, ki bi segle čez ograjo ali bliže kot 1,5 m od nje, so izpuščene (v štirih od osmih polj 7, 6, 5 in 3 vrste od 13, skupaj 21 od 104 delov vrst, okoli 19 % tlorisa). Napisa, zastav in zvoka gledalcev na tribuni ni več (riše jih skupni graditelj samo za `def.stands`).
-- **Samo zapisano (skupne datoteke):** vozila dneva dirke na asfaltu drugih postavitev (popis 5, #1719); dvojni ključ `comm` (popis 10). Popis 8 in 9 (raba tal nad 150 m, stavbe nad 60 m) nista narejena.
+- **Samo zapisano (skupne datoteke):** vozila dneva dirke na asfaltu drugih postavitev (popis 5, #1719); dvojni ključ `comm` (popis 10). Popis 8 in 9 (raba tal nad 150 m, stavbe nad 60 m) sta narejena pozneje, v fazah spodaj.
 - **Neznano (v virih ni):** barva in starost asfalta, črte, robniki, bankine, jarki, ograje, smerniki, svetilke, barve in odprtine stavb, višina tribune, globina useka.
 
 Ocene po drugem krogu (C cesta, P predmeti ob cesti, S stavbe, R rastje in teren; prej → zdaj):
@@ -55,7 +55,7 @@ Postopek: #1627, komentar 7981880751. Krog prevožen v pogledu za avtom na 23 me
 - **Popis 4, živali:** vsa mesta skupnega `js/world-zivali.js` (do ~30 m od osi) ležijo znotraj meje prizorišča (OSM 86127389), zato so konj, govedo in ovca umaknjeni s seznama proge (`zivali.a`: lisica, zajec). Govedo levo ob 950 m ni več.
 - **Popis 10:** mrtvi prvi ključ `comm` (prepisan z drugim) je odstranjen iz predloge v `build.py`; besedila v igri so enaka.
 - **Gradnja:** `build.py` ohrani ročno dodani blok `stranske` (prej ga je nova gradnja izbrisala).
-- **Samo zapisano:** kombi ob notranji ograji (~140 in ~650 m desno) in poltovornjak na asfaltu druge postavitve (~300 m desno): skupna koda, #1719. Stika servisnih poti desno pri 215 in 245 m segata pod ograjo (ograj ta faza ne spreminja). Popis 8 (raba tal nad 150 m) ni narejen.
+- **Samo zapisano:** kombi ob notranji ograji (~140 in ~650 m desno) in poltovornjak na asfaltu druge postavitve (~300 m desno): skupna koda, #1719. Stika servisnih poti desno pri 215 in 245 m segata pod ograjo (ograj ta faza ne spreminja). Popis 8 (raba tal nad 150 m): glej »Cel krog v obe smeri«.
 - **Meritev** (`node tools/robot.mjs kildare`, telefon, en krog): največ 145 klicev risanja, 530 tisoč oglišč; prej 145 in 531. Pari zdaj/potem na 13 mestih: razlika 0,01–0,59 % slike (živali in drobni predmeti ob njih).
 
 Vprašanja (slike: veja `slike/kildare-faza-2`, mapa `kildare-faza-2/`; odgovori v »Tretji fazi«):
@@ -90,3 +90,14 @@ Odločitev uporabnika O-23-19 (kartica `boksi-kildare`, možnost B »Z boksi«).
 - **Znano:** tekmeca z istim boksom (12 boksov za tekmece: `i` in `i + 12`) se v boksu lahko prekrivata, ker zasedenost preverja samo ena od poti v `js/core.js`; pri 25 tekmecih se je to zgodilo v vseh 12 merjenih dirkah (ni popravljeno).
 - **Predpostavke:** vir za boksarsko stezo je OSM, za postanke v reli krosu vira ni (izbira uporabnika).
 - **Poraba** (`node tools/robot.mjs kildare`): največ 168 klicev risanja, 570 tisoč oglišč (24. 12. 2026, postavitev A); pred boksi 148 in 552. Potreben golden: `kildare` (ni osvežen).
+
+## Cel krog v obe smeri, dež in noč (24. 12. 2026)
+
+Postopek: #2098, komentar 8012211423. Krog prevožen v pogledu za avtom po 50 m v obe smeri, na izbranih mestih še v dežju, ponoči in ponoči v dežju. Slike pred in po: veja `slike/kildare-faza-3-2412`. Vožnja, os, širina, višine, ograje in rob trka so enaki; v `js/tracks/kildare.js` je drugačna samo vrstica `lc`.
+
+- **Makadam in asfalt drugih postavitev (~300 m desno, tudi ~280 in ~550 m):** poti iz OSM se stikajo na sredinskih črtah, zato sta trakova makadama in asfalta ležala drug na drugem v isti višini in se prebijala (napaka risanja). Makadam se zdaj konča ob robu asfalta (`kdMinus`, `offTar` v `kdRace`, `js/world-kildare.js`). Da je zgoraj asfalt, je domneva: OSM ima samo površino poti, ne reda plasti.
+- **Popis 8, raba tal od 150 do 600 m:** `tools/kildare/raba.py` podaljša mreže `lc`, `lu` in `chm` (OSM, ESA WorldCover 2021, višina krošenj Meta/WRI); celice do 150 m ostanejo stare. V igri (celice po 16 m, do 560 m) je zdaj 215 celic dreves (prej 34), 802 njiv (prej 8) in 186 pozidanih (prej 31). V pogledu za avtom se to na preverjenih mestih (100, 300, 650 in 900 m) ne vidi: kamera gleda navzdol in ne seže tako daleč.
+- **Popis 9, stavbe nad 60 m:** vseh sedem naštetih je dodanih že v drugi fazi; nič ni odprto.
+- **Zvok okolice:** škrjanec (`HEATH` v `js/sfx-okolje.js`), zato je `tests/browser/okolje.test.mjs` brez izjeme za Kildare. Odprta tla ob progi so po ESA WorldCover 2021 večinoma travinje. Škrjance na travinju istega okrožja navaja načrt [Curragh Plains Conservation Management Plan](https://kildarecoco.ie/AllServices/PublicRealm/ConservationPlans/CurraghPlains-ConservationManagementPlan-December2024/Curragh%20Conservation%20Management%20Plan.pdf) (Kildare County Council, 2024). **Omejitvi:** načrt je bil prebran samo v povzetku iskanja (strežnik iz seje ni dosegljiv), popisa ptic prav ob dirkališču pa nismo našli. Cerkve do 600 m in naselja do 400 m v OSM ni, zato zvonov in vasi ni.
+- **Gradnja:** ročno popravljena paleta (`look`) je prenesena v predlogo v `tools/kildare/build.py`; prej bi jo nova gradnja razveljavila.
+- **Meritev** (`node tools/robot.mjs kildare`): največ 173 klicev risanja, 602 tisoč oglišč; prej 168 in 570. Potreben golden: `kildare` (ni osvežen).
