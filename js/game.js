@@ -75,7 +75,7 @@
   try { if (!localStorage.getItem('tdgp-defaults-v6')) { S.crV = 5; S.debris = 1; localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
   // one-time move to the short race (Dolžina dirke: Kratka, the default from 24. 12. 2026 on, by the user's decision; it was Običajna, so nearly
   // everybody has it without having chosen it); a length picked later stays
-  try { if (!localStorage.getItem('tdgp-defaults-v7')) { S.length = 'short'; localStorage.setItem('tdgp-defaults-v7', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
+  try { if (!localStorage.getItem('tdgp-defaults-v8')) { S.length = 'short'; localStorage.setItem('tdgp-defaults-v8', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
   if (![0, 1, 2].includes(+S.tower)) S.tower = 1;
   // one camera, behind the car, on a phone held either way (the isometric, kino and cockpit cameras are gone): an old setting moves to it
   S.camera = 'chase';
@@ -2327,7 +2327,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { for (const k in old) localStorage.removeItem(k); for (const k in o.data) localStorage.setItem(k, o.data[k]); }
       catch (_) { try { for (const k of profKeys()) localStorage.removeItem(k); for (const k in old) localStorage.setItem(k, old[k]); } catch (e) { } toast(tr('Profila ni bilo mogoče shraniti (premalo prostora).'), 3600); return; }   // (the old one back)
       if (isObj(o.extra)) for (const k of Shramba.EXTRA) if (typeof o.extra[k] === 'string') Shramba.keep(k, o.extra[k]);   // (the missions' records, when the file has them)
-      try { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v7', '1'); } catch (_) { }
+      try { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v8', '1'); } catch (_) { }
       stHold = true; location.reload();
     };
     Promise.race([Shramba.snap('uvoz').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)

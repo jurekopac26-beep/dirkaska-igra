@@ -488,7 +488,7 @@ Na progah z boksi (Gozd, Toskana, Gromski rt, Spa, Štajerska, Longford) imajo a
 
 ## Gorivo in dolžina dirke
 
-Na zaslonu **Izberi progo** je vrstica **Dolžina dirke**: **Kratka** (pol krogov), **Običajna**, **Dolga** (dvakrat več krogov) in **Vzdržljivostna** (trikrat več krogov, glej spodaj). Velja za dirke na krožnih progah (tudi v prvenstvu); kronometri in dirke na vrh ostanejo enaki. Na dolgi in vzdržljivostni dirki na progah z boksi tekmeci vozijo po različnih strategijah, brez goriva pa se gume obrabljajo hitreje (glej **Strategije tekmecev** v razdelku **Gume in postanki v boksih**). Privzeta je **Kratka** (od 24. 12. 2026, odločitev uporabnika; obstoječim igralcem se enkrat prestavi, `tdgp-defaults-v7`). Najboljši čas dirke na krožni progi se shrani le za običajno dolžino, na odprti cesti vedno; najboljše mesto in rekord kroga pa za vsako.
+Na zaslonu **Izberi progo** je vrstica **Dolžina dirke**: **Kratka** (pol krogov), **Običajna**, **Dolga** (dvakrat več krogov) in **Vzdržljivostna** (trikrat več krogov, glej spodaj). Velja za dirke na krožnih progah (tudi v prvenstvu); kronometri in dirke na vrh ostanejo enaki. Na dolgi in vzdržljivostni dirki na progah z boksi tekmeci vozijo po različnih strategijah, brez goriva pa se gume obrabljajo hitreje (glej **Strategije tekmecev** v razdelku **Gume in postanki v boksih**). Privzeta je **Kratka** (od 24. 12. 2026, odločitev uporabnika; obstoječim igralcem se enkrat prestavi, `tdgp-defaults-v8`). Najboljši čas dirke na krožni progi se shrani le za običajno dolžino, na odprti cesti vedno; najboljše mesto in rekord kroga pa za vsako.
 
 Z vrstico **Gorivo** (Vklop) na progah z boksi (Bakreni gozd, Toskana, Gromski rt, Spa, Štajerska, Longford) šteje gorivo:
 
