@@ -208,6 +208,32 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  function chPlantFar(kind, very) {   // the same plants from afar (a chunk's instances drawn with this shape beyond ~70 m from the camera): the same size, colours and
+    // outline from a third of the faces. A restio of four broad stems, the bushes one five-sided dome open at the foot with the flowers' colour on its crown, a stone
+    // pine's trunk and one flat dome, two of the three stones; very: beyond ~170 m, where a bush is a few points high, a ridge of six faces
+    const g = new GB(), R = rng(790 + kind);
+    if (kind === 0) { const base = [0.36, 0.4, 0.2], tip = [0.6, 0.46, 0.26];
+      const nS = very ? 2 : 4; for (let k = 0; k < nS; k++) { const a = k / nS * TAU + R() * 0.6, lean = 0.14 + R() * 0.14, hh = 0.78 + R() * 0.2, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * (very ? 0.13 : 0.075), oz = Math.cos(a) * (very ? 0.13 : 0.075);
+        g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
+    } else if (kind === 4) { const C = [[0.6, 0.59, 0.56], [0.54, 0.41, 0.3], [0.66, 0.5, 0.36]], tent = (x, z, a, b, h, c0, c1) => { const p = [[-a, -b], [a, -b * 0.8], [a * 0.8, b], [-a * 0.9, b * 0.8]].map(([u, v]) => [x + u, -0.05, z + v]), t = p.map(q => [x + (q[0] - x) * 0.62, h * (0.85 + R() * 0.3), z + (q[2] - z) * 0.62]), inn = [x, 0, z];
+        for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.quadO(p[k], t[k], t[j], p[j], c0, inn); } g.quadO(t[0], t[1], t[2], t[3], c1, inn); };   // (a cobble and the flat block at the places of the full shape's; the pebble is too small to see)
+      const Q = rng(764), w0 = 0.2 + Q() * 0.05, a1 = Q() * TAU; tent(0, 0, w0, w0 * 0.9, 0.16, [0.52, 0.51, 0.49], C[0]); tent(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.11, 0.14, C[1], C[2]);
+    } else {
+      if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);
+      // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
+      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [-0.04, -0.03, 0.76, 0.4, 0.17, [0.19, 0.29, 0.16], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.36, 0.2], [0.62, 0.46, 0.42]]
+        : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.24, 0.32, 0.18], [0.64, 0.33, 0.5]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.4, 0.22], [0.72, 0.52, 0.18]];
+      const ring = (y, k0, ph) => { const L = []; for (let k = 0; k < 5; k++) { const a = (k + ph) / 5 * TAU + (R() - 0.5) * 0.3, q = rr * k0 * (0.88 + R() * 0.24); L.push([cx + Math.cos(a) * q, cy + y * ry, cz + Math.sin(a) * q]); } return L; };
+      const lo = ring(-0.75, 0.78, 0), mi = ring(0.3, 0.98, 0.5), top = [cx, cy + ry * 1.02, cz], inn = [cx, cy, cz];
+      const nn = (p) => { const x = (p[0] - cx) / rr, y = (p[1] - cy) / ry * (rr / ry), z = (p[2] - cz) / rr, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+      const col = (p) => { const u = (p[1] - cy) / ry * 0.5 + 0.5, k = 0.82 + 0.3 * u, f = F ? clamp((u - 0.62) / 0.38, 0, 1) * 0.8 : 0; return [0, 1, 2].map(i => (C[i] + (F ? (F[i] - C[i]) * f : 0)) * k); };
+      const tri = (a, b, c) => g.triON(a, b, c, nn(a), nn(b), nn(c), inn, col(a), col(b), col(c));
+      if (very && kind !== 5) { const a = [cx - rr * 0.9, cy - ry * 0.7, cz - rr * 0.72], b = [cx + rr * 0.95, cy - ry * 0.7, cz - rr * 0.62], c = [cx + rr * 0.85, cy - ry * 0.7, cz + rr * 0.75], d = [cx - rr * 0.8, cy - ry * 0.7, cz + rr * 0.68], e = [cx - rr * 0.45, cy + ry * 0.95, cz + rr * 0.06], f = [cx + rr * 0.48, cy + ry * 0.85, cz - rr * 0.05];
+        tri(a, b, f); tri(a, f, e); tri(c, d, e); tri(c, e, f); tri(d, a, e); tri(b, c, f);
+      } else for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; tri(lo[k], lo[j], mi[k]); tri(lo[j], mi[j], mi[k]); tri(mi[k], mi[j], top); }
+    }
+    return g.geometry();
+  }
   function chBaboonGeo() {   // a chacma baboon sitting (x forward, ~0.75 m): grey-brown body leaning forward, the long dark muzzle, arms on the ground, the tail's arch
     const g = new GB(), F = [0.52, 0.47, 0.39], D = [0.3, 0.27, 0.24], R = rng(3001);
     API.ROCK_SMOOTH = true; ico(g, -0.05, 0.3, 0, 0.24, 1.2, F, R, 0.1); ico(g, 0.14, 0.58, 0, 0.13, 1.0, F, R, 0.08); API.ROCK_SMOOTH = false;
@@ -727,10 +753,10 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, k === 4 ? 64 : 120));
+    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, k === 4 ? 64 : k === 3 ? 200 : 120));
     let nPlants = 0;
-    {
-      const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(3041), SP = 3.0 / Math.sqrt(dens);
+    {   // (maxT is a safety stop, above what the whole track plants, ~92000: at 70000 the tiles ran out at 3.7 km and the last kilometre before the finish stood bare)
+      const G = P.G, Lt = VRC * VRT, maxT = Math.round(120000 * dens), RT = rng(3041), SP = 3.0 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -805,7 +831,18 @@
       const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
-    for (const t of pk) t.addTo(root, false);
+    { // the chunks farther than ~70 m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls
+      const sw = [], D = [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
+      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry] }); });
+      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
+        for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
+      const prev = out.dyn.afterCam;
+      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld);
+        for (const e of sw) { const m = e.m, d = Math.hypot(v.x - m.position.x, v.z - m.position.z) - e.g[0].boundingSphere.radius; let L = 0;
+          while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
+          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; } } };
+      out.plantLod = sw;
+    }
 
     /* ---- the cliffs: crags where the slope beside the road is steep (granite boulders low down, the orange sandstone higher up) ---- */
     {
