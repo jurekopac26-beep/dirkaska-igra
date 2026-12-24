@@ -426,8 +426,8 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
     await ready(page); await click(page, 'single');
-    const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
-    T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify(TT));
+    const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !d.variantOf && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
+    T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('pikesg') && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify({ TT, inl }));
     // (the quick list, searched by the track's name: its row's tag and its card's head, then Select)
     const pick = async (id, q) => {
       await page.click('.trow .flag button'); await page.waitForFunction(() => MenuIzbor.isOpen(), null, { timeout: 15000 });
