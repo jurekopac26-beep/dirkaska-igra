@@ -149,9 +149,9 @@
     // where the wall stands: WE[side][i] = [the way to it from the road's centre (x, z), how far]. On the inside of a tight bend the offsets of
     // T.bl / T.br fold back over the road: those points (nearer to another part of the road than its own barrier, or running backwards) are left
     // out and the wall goes straight on between its neighbours. Only the drawing: Core's barriers stay as they are
-    const WE = {};
+    const WE = {}, wq = {};
     for (const side of [-1, 1]) {
-      const B = side > 0 ? T.br : T.bl, X = new Float64Array(N), Z = new Float64Array(N), ok = new Uint8Array(N), E = WE[side] = new Array(N); let lx = 0, lz = 0, last = -1;
+      const B = side > 0 ? T.br : T.bl, X = new Float64Array(N), Z = new Float64Array(N), ok = new Uint8Array(N), D = new Float64Array(N), C = new Float64Array(N), E = WE[side] = new Array(N); let lx = 0, lz = 0, last = -1;
       for (let i = 0; i < N; i++) {
         const x = X[i] = T.px[i] + T.nx[i] * side * (B[i] + 0.1), z = Z[i] = T.pz[i] + T.nz[i] * side * (B[i] + 0.1); let free = 1;
         for (let j = Math.max(0, i - 60); free && j <= Math.min(N - 1, i + 60); j++) { const dx = x - T.px[j], dz = z - T.pz[j], q = dx * T.nx[j] + dz * T.nz[j]; if (Math.hypot(dx, dz) < (q > 0 ? T.br[j] : T.bl[j]) - 0.25) free = 0; }
@@ -161,8 +161,15 @@
       for (let i = 0, a = -1; i < N; i++) {
         if (ok[i]) a = i; let b = i; while (b < N && !ok[b]) b++;
         if (!ok[i]) { const u = a < 0 ? b : a, v = b >= N ? a : b, t = u === v ? 0 : (i - u) / (v - u); X[i] = X[u] + (X[v] - X[u]) * t; Z[i] = Z[u] + (Z[v] - Z[u]) * t; }
-        const dx = X[i] - T.px[i], dz = Z[i] - T.pz[i], d = Math.hypot(dx, dz) || 1; E[i] = [dx / d, dz / d, d - 0.1];
+        const dx = X[i] - T.px[i], dz = Z[i] - T.pz[i], d = Math.hypot(dx, dz) || 1, ex = dx / d, ez = dz / d;
+        // (straight on may lie metres behind Core's barrier where the road widens in the bend: the wall stands where a car going that way meets it)
+        let h = i, a0 = 2, b0 = d; const past = (o) => { T.queryRoute(T.px[i] + ex * o, T.pz[i] + ez * o, h, wq); return side * wq.d >= (side > 0 ? wq.br : wq.bl); };
+        for (let o = 2; o < d; o += 0.25) { if (past(o)) { b0 = o; break; } h = wq.i; a0 = o; }
+        if (b0 < d) for (let k = 0; k < 6; k++) { const m = (a0 + b0) / 2; if (past(m)) b0 = m; else a0 = m; }
+        E[i] = [ex, ez, 0]; C[i] = b0; D[i] = Math.min(d, b0 + 0.25);
       }
+      for (let k = 0; k < 3; k++) { let p = D[0]; for (let i = 1; i < N - 1; i++) { const c = D[i]; if (c > C[i] + 0.2 || C[i] < C[i - 1] - 0.3 || C[i] < C[i + 1] - 0.3) D[i] = clamp((p + 2 * c + D[i + 1]) / 4, C[i] + 0.1, C[i] + 0.6); p = c; } }   // (its corners rounded, never in front of the barrier)
+      for (let i = 0; i < N; i++) E[i][2] = D[i] - 0.1;
     }
     const PtW = (i, side, o, y) => { const e = WE[side][i]; return [T.px[i] + e[0] * o, T.hy[i] + y, T.pz[i] + e[1] * o]; };   // (o: metres from the centre line towards the wall)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -194,8 +201,8 @@
     {   // the catch fence along the white walls at the start and the finish
       const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), gf = new RB(true);
       for (const [d0, d1] of [[-110, 140], [dFin - 100, L - sStart - 2]]) for (const side of [-1, 1]) { let pr = -1, acc = 0;
-        for (let d = d0; d <= d1; d += 2) { const i = T.idx(sAt(d)), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.15);
-          let p = [Pt(i, o, 1.1), Pt(i, o, 3.8)]; if (side < 0) p = p.reverse();
+        for (let d = d0; d <= d1; d += 2) { const i = T.idx(sAt(d)), o = WE[side][i][2] + 0.15;   // (on the drawn wall)
+          let p = [PtW(i, side, o, 1.1), PtW(i, side, o, 3.8)]; if (side < 0) p = p.reverse();
           const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; acc += 2; } }
       addM(gf, fMat);
     }
