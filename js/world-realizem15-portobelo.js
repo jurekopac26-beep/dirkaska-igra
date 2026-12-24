@@ -11,7 +11,7 @@
 //     stretches from 0.8 m behind the barriers to 60 m from the road: a narrow ribbon of water between two low banks, on the ground as it is;
 //   - (21. 12.) the car park on the bay's side of the first bend (way 668843829: amenity=parking, parking=surface), of dirt as the service road
 //     through it (way 668843826: surface=dirt); the concrete steps to the view point as far as the fort's wall (way 113896860:
-//     surface=concrete, no handrail); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
+//     surface=concrete, no handrail), from the asphalt's edge: flat over the verge, treads from where it ends (24. 12.); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
 //     are mapped as absent) and the net of the volleyball pitch.
 // Kept open (a hook in js/world-portobelo.js, World.api.pbFree): the track's world plants trees by the land cover; none stands on the pitch, on
 //   the squares, on the volleyball pitch (way 668708899) or in a stream's bed. The buildings that OpenStreetMap maps are not touched.
@@ -98,7 +98,7 @@
 
   function add(out) {
     if (!out || !out.root || !out.matV) return;
-    const ch = new Chunks(512), R = rng(15507), bld = typeof PB_DATA !== 'undefined' && PB_DATA.bld || [];
+    const T = A.T, ch = new Chunks(512), R = rng(15507), bld = typeof PB_DATA !== 'undefined' && PB_DATA.bld || [];
     const clear = (x, z) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= 0.8; };   // (nothing on the road: at least 0.8 m behind the barrier)
     const B = bld.map(([bx, bz, Lb, Wb, ang]) => [bx, bz, Lb / 2, Wb / 2, Math.cos(ang), Math.sin(ang)]);
     const bldD = (x, z) => { let d = 1e9; for (const [bx, bz, hl, hw, ca, sa] of B) { const dx = x - bx, dz = z - bz; d = Math.min(d, Math.hypot(Math.max(Math.abs(dx * ca + dz * sa) - hl, 0), Math.max(Math.abs(dz * ca - dx * sa) - hw, 0))); } return d; };   // (metres to the nearest mapped building)
@@ -196,9 +196,30 @@
     // the steps: a tread of concrete every 0.9 m along the line, each level across, its front down to the one below
     {
       const P = every(STEPS, 0.9), mk = typeof PB_DATA !== 'undefined' && (PB_DATA.marks || []).find(m => m[1] === 'castle' && m[4].length > 7), fort = mk ? mk[4].reduce((o, v, k, f) => (k % 2 || k + 1 >= f.length ? o : [...o, [v, f[k + 1]]]), []) : null;   // (the fort's outline: the steps end at its wall)
+      // the same line's first metres, from the asphalt's edge over the verge (OSM's steps begin at the road): flat concrete 8 cm over it, only
+      // drawn (the barrier's line stays as it is); where the verge ends above the ground, the first treads go down from it, 20 cm each
+      const verge = (x, z) => {   // the verge's height at a point right of the road, between the road's samples; null: none there, or the asphalt
+        let i = 0, d = 1e9; for (let k = 0; k < T.N; k++) { const e = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (e < d) { d = e; i = k; } }
+        const dx = x - T.px[i], dz = z - T.pz[i], tx = T.px[i + 1] - T.px[i], tz = T.pz[i + 1] - T.pz[i], dl = Math.hypot(tx, tz), al = (dx * tx + dz * tz) / dl, la = dx * T.nx[i] + dz * T.nz[i];
+        const y0 = out.robY(i, 1, la), y1 = out.robY(i + (al > 0 ? 1 : -1), 1, la), w = Math.min(1, Math.abs(al) / dl);
+        return la < T.wAt(i) + 0.05 || y0 < T.hy[i] - 5 || y1 < T.hy[i] - 5 ? null : y0 * (1 - w) + y1 * w; };
+      const top = CONCRETE.map((v) => v * 0.97); let pr = null, yv = null, kv = -1;   // (yv: the height the path ends at; kv: the line's point there)
+      for (let k = 0; out.robY && k + 1 < P.length && len(P[0], P[k]) < 25; k++) {
+        const a = P[k], b = P[k + 1], l = len(a, b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+        for (const t of [0, 0.5]) {
+          const r = [-0.8, 0, 0.8].map((o) => { const x = a[0] + (b[0] - a[0]) * t - uz * o, z = a[1] + (b[1] - a[1]) * t + ux * o, v = verge(x, z); return v === null ? null : [x, v + 0.08, z]; });
+          if (t === 0 && r.every((p) => p) && (kv < 0 || kv === k - 1) && r[1][1] > nrGround(a[0], a[1])) { kv = k; yv = r[1][1]; }
+          if (r.some((p) => !p) || (kv >= 0 && (kv < k || (t > 0 && !verge(b[0] - uz * 0.8, b[1] + ux * 0.8)) || (t > 0 && !verge(b[0] + uz * 0.8, b[1] - ux * 0.8))))) continue;
+          if (pr) { const g = ch.get(a[0], a[1]);
+            for (const j of [0, 1]) g.quadUp(pr[j], pr[j + 1], r[j + 1], r[j], [top, top, top, top]);
+            for (const j of [0, 2]) g.quadO(pr[j], r[j], [r[j][0], r[j][1] - 0.3, r[j][2]], [pr[j][0], pr[j][1] - 0.3, pr[j][2]], CONCRETE_EDGE, [pr[1][0], pr[1][1] - 0.15, pr[1][2]]); }
+          pr = r;
+        }
+      }
       for (let k = 0; k + 1 < P.length; k++) {
         const a = P[k], b = P[k + 1], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (!clear(x, z) || nrDist(x, z) > 60 || bldD(x, z) < 1 || (fort && (inPoly(fort, x, z) || areaD(fort, x, z) < 1))) continue;
-        const y = Math.max(nrGround(a[0], a[1]), nrGround(b[0], b[1]), nrGround(x, z)); box(ch.get(x, z), x, y - 0.35, z, 0.92, 0.42, 1.6, Math.atan2(b[1] - a[1], b[0] - a[0]), CONCRETE_EDGE, vary(CONCRETE, R2, 0.06), true);
+        const col = vary(CONCRETE, R2, 0.06), y = Math.max(nrGround(a[0], a[1]), nrGround(b[0], b[1]), nrGround(x, z)); if (k < kv) continue;   // (under the path on the verge)
+        const yt = kv < 0 ? y + 0.07 : Math.max(y + 0.07, yv - 0.2 * (k - kv)); box(ch.get(x, z), x, y - 0.35, z, 0.92, yt - y + 0.35, 1.6, Math.atan2(b[1] - a[1], b[0] - a[0]), CONCRETE_EDGE, col, true);
       }
     }
 
