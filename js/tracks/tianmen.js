@@ -48,7 +48,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [153.95, 327.71], finish: [-34.3,830.3], cps: [[219.9,408.7],[-54.5,484.1],[5.0,659.5],[-240.4,540.8]],
     // the barrier on the left round bends 81 and 82 (2025-2280 m): at the road's edge as on its straights (def.side), not out across the 16 m
     // run-off the bends would give it: OpenStreetMap (way 275868570, 2 lanes) has nothing beside the road there but the stream under it at ~2200 m (decision of 4. 12. 2026)
-    walls: [[2040, 2265, -1, 2.0, 15]],
+    // and on the right where the upper road's wall (the loop, 3282-3316 m, 14 m higher) stands on this road's run-off, 3144-3192 m: at the wall's drawn
+    // foot, 8.1 m from the middle and 5.9 m at its fold at 3184 m, not 15 m out behind it (the user's decision of 24. 12. 2026)
+    walls: [[2040, 2265, -1, 2.0, 15], [3144, 3180, 1, 3.6, 4], [3182, 3182, 1, 2.6, 2], [3184, 3184, 1, 1.4, 2], [3186, 3186, 1, 1.65, 2], [3188, 3188, 1, 2.3, 2],
+      [3190, 3190, 1, 3.2, 2], [3192, 3192, 1, 4.25, 2]],
     runoff: 0.55, inner: 2.0, side: 2.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 8,
     elev: TIANMEN_H.map((h, i) => [i / (TIANMEN_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
