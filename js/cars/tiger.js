@@ -68,6 +68,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 2 · streha) no sunroof and no roof scoop (the roof 0.53 m short); the aerials on the roof, the louvres on the fastback's glass
       antena: { x: -0.9, z: 0.45, fin: [-1.1, -0.28], side: true, front: [-0.72, 0.4], whip: -0.7 },
       zaluzije: { x0: -1.8, y0: 0.9986, x1: -1.3, y1: 1.1458, w: 0.4, part: 'trunk' },
+      // (K115) the short roof's hatch and scoop (back, wr: no longer or wider than the 0.53 m roof), the deck lid under the wing, the
+      // road filler's cap on the right rear quarter (the quick-fill valves on the sails stay)
+      streha: { x0: -1.15, x1: -0.62, xf: -0.64, xr: -1.0, back: -1.12, wr: 0.5 },
+      stresna_zajemalka: { x: -0.66, z: 0, back: -1.12, wr: 0.5 },
+      prtljaznik: { x: [-2.28, -1.92], w: 0.72, part: 'trunk' },
+      zamasek: { x: -1.0, y: 0.74, z: 0.975, r: 0.04 },
       // (sklop 2 · bok) the mirrors on their stalks, the doors (the start number on them stays; no glass of
       // the garage's: the stock windows curve with the tumblehome), the brakes, the nuts (a centre lock)
       ogledala: { x: 0.0, y: 0.95, z: 1.0, w: 0.17, h: 0.07, d: 0.12, z0: 0.92 },
@@ -211,6 +217,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.bar([0.04, 0.935, -0.52], [0.0, 0.95, 0.22], 0.01, B, { n: 4, part: 'wiperFront' });
         K.part('trunk', () => K.deli('zaluzije', () => {}));   // (the garage's louvres on the glass: none stock)
         K.part('body', () => K.deli('antena', () => {}));   // (the garage's aerials on the roof: none stock)
+        K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); K.deli('zamasek', () => {}); });   // (K115: none stock)
+        K.part('trunk', () => K.deli('prtljaznik', () => {}));
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         // ---- the hinges: the bonnet at the cowl, the boot lid at the rear glass, the doors at their front edges, the bumpers at their tops ----
         K.hinge('hood', [0.07, 0.885, -0.6], [0.07, 0.885, 0.6]);

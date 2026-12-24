@@ -64,6 +64,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       streha: { x0: -0.5, x1: 0.45, xf: 0.42, xr: -0.52, back: -0.5, wr: 0.7 },
       antena: { x: -0.45, z: 0.6, fin: [-0.5, -0.44], side: true, front: [0.42, 0.5], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.725, y0: 1.5, x1: -0.683, y1: 2.04, w: 0.7, part: 'body' },
+      // (K115) the bed's tailgate as the lid (face: its upright panel between the lamps), a wing on the tailgate's top edge (the roof
+      // carries the rack)
+      prtljaznik: { x: [-3.05, -3.05], face: [-3.048, 0.82, 1.34], w: 0.78, part: 'tailgate' },
+      krilo: { x: -2.97, w: 0.9, part: 'tailgate', s: 1.3, front: -2.6 },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },
       vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25] },
@@ -165,6 +169,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.flare = (x, r0, r1, z0, z1, col, o) => flare(x, r0, r1, z0, z1, col, Object.assign({}, o, { n: 4 }));
           try { K.deli(id, () => {}); } finally { K.cyl = cyl; K.flare = flare; } };
         K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        K.part('tailgate', () => { K.deli('prtljaznik', () => {}); K.deli('krilo', () => {}); });   // (K115: none stock)
         for (const id of ['crte', 'nalepke']) K.deli(id, () => {});   // (outside the body part: each on the panel under it, the bonnet's lift with it)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin (the driver's place left); the
         //      V8 in the bay. Nothing stands higher than the old plain seats' backs did (front 1.60, the bench 1.52) and nothing hangs

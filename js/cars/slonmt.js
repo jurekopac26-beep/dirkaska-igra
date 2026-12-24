@@ -57,6 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       stresna_zajemalka: { x: 0.2, z: 0, back: -0.3, part: 'body' },
       antena: { x: -0.1, z: 0.62, fin: [-0.32, 0], front: [0.12, 0.66], whip: 0.2, part: 'body' },
       zaluzije: { x0: -1.58, y0: 2.291, x1: -0.57, y1: 2.849, w: 0.8, part: 'body' },
+      ogledala: { x: 0.95, y: 2.42, z: 1.31, w: 0.12, h: 0.2, d: 0.16, z0: 1.12 },   // (K115: none stock; on the doors' shoulders ahead of the side windows)
       // (js/deli/bok.js) the doors inside their shut lines, their stock handles, the glass from the B-pillar to the windscreen's
       vrata: { netIn: 0.009, x: [-0.66, 1.02], y: [1.39, 2.18], handle: [-0.5, 2.1, 1.157, 0.18, 0.04], win: [[-0.5, 0.06], [0.3, 0.06], [0.3, 0.88], [-0.5, 0.88]], rub: 1.55, crease: [1.5, 1.6] },
       zavore: { s: 1 }, matice: { k: 8, r: 0.24 },
@@ -155,7 +156,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.6, 2.38, 0, 0.5, 0.05, 0.56, 0, S, null, true);
           K.rect(1.912, 2.27, 0, 0.5, 0.12, B, { dir: 'x' });
         }); }));
-        K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
+        K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); K.deli('ogledala', () => {}); });
         for (const id of ['relijske_luci', 'vlecne_kljuke', 'antena', 'zaluzije', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- the flares over all four wheels ----
         K.part('body', () => { for (const sd of [-1, 1]) {
