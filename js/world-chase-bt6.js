@@ -14,7 +14,7 @@
   const side = (T, s, sd, o) => { const i = T.idx(s), d = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; };
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-  const tuft = (g, x, y, z, w, h, col, R, n) => cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
+  const tuft = (g, x, y, z, w, h, col, R, n) => API.chaseBt && API.chaseBt.snop ? API.chaseBt.snop(g, x, y, z, w, h, col, R) : cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
   const cushion = (g, x, y, z, w, h, col, R) => API.chaseBt && API.chaseBt.bush ? API.chaseBt.bush(g, x, y, z, w, h, col, R) : cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], R() * TAU);   // a low wide shrub (chaseBt.bush: a track's own shape while its world is built, js/world-chapman.js)
   const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
@@ -39,7 +39,7 @@
      ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
   const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
     add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
-      if (O) col = mix3(O.tone(gx, gz), col, O.mix);
+      if (O) col = mix3(O.tone(gx, gz), col, O.mix); else if (API.chaseBt && API.chaseBt.vTla) col = API.chaseBt.vTla(col, gx, gz);   // (vTla: Chapman's, while its world is built)
       const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
       const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);

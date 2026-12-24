@@ -72,9 +72,18 @@ Okolica:
     - Slike 7–9: `docs/slike/chapman-krog-3-pecina-prej-zdaj.webp` (150, 350, 950 m podnevi), `chapman-krog-3-dez-prej-zdaj.webp` (50, 650, 950, 4550 m), `chapman-krog-3-noc-prej-zdaj.webp` (150, 350, 950 m).
     - **Preklop oblik med vožnjo** (posnetki pred preklopom in po njem, slika 960 × 540): visoka podrobnost največ 427 vidno spremenjenih točk (2338 m; pod 0,1 % slike), pri 780–820 m nič; najbližji preklop 55 m od kamere. Nizka podrobnost: največ 2505 točk (344 m, pod 0,5 %).
     - **Odprto v skupni kodi**: ponoči je snop žarometov ravna ploskev in se na prelomu klanca odreže v ravni črti (50, 250, 350, 1450, 2950, 3250, 3550, 3650 m; `js/render.js`, `beams`; velja za vse proge, tu ni spremenjeno).
-    - **Odprto**: otok ob stranski cesti (30 in 2805 m) je še travnato zelen; stena pri 1150 m je ponoči temna; blizu kamere so robovi polic oglati.
+    - **Odprto**: blizu kamere so robovi polic oglati (otoka pri 30 in 2805 m ter stena pri 1150 m: peti krog).
     - **Meritve** (vsakih 100 m, en avto): nizka podrobnost največ 713 tisoč oglišč (900 m) in 194 klicev (500 m). Visoka največ 281 klicev (4200 m; prej 310 pri 4250 m) in 1023 tisoč oglišč (1300 in 4200 m; meja 900 tisoč velja za nizko). Klici 22 avtov so v skupni kodi in niso posebej izmerjeni.
     - **Viri**: OpenStreetMap (ODbL); opis obnove in mrež: canadianconsultingengineer.com/features/chapman-s-peak-drive, l2b.co.za (Chapman's Peak Drive reconstruction starts), westerncape.gov.za/gc-news/70/5500; kamnine: science.uct.ac.za/node/412323, sanparks.org (Table Mountain, geology), Wikipedia »Geology of Cape Town« (CC BY-SA). Spletna stran ceste same ni bila dosegljiva.
+  - **Peti krog: rastje, tla in konci cest** (24. 12. 2026; samo risanje; slike prej/zdaj iz kamere za avtom: `docs/slike/chapman-krog-5-suho-prej-zdaj.webp` 30, 900, 3790 in 4300 m, `chapman-krog-5-dez-prej-zdaj.webp` in `chapman-krog-5-noc-prej-zdaj.webp` 900, 2805 in 4300 m). Razlike od najbolj vidne:
+    1. **Grmi ob cesti** so bili gladke, svetle kepe, podobne mahovnatim kamnom. Zdaj imajo temno nizko sredico in snope ozkih listov, šopi trave so redkejši in neenaki (fynbos: grmi z ozkimi trdimi listi in šopi trav; sanparks.org).
+    2. **Otoka ob stranskih cestah** (30 in 2805 m) in pobočja sta bila travnato zelena. Zdaj so tla suha in peščena z redkim rastjem; pri 30 m je otok nekoliko bolj zelen (naravna pestrost, ne izmerjena razlika).
+    3. **Jarek pod cesto** (3750–3870 m) je bil napaka risanja terena; pobočje je zdaj zvezno. Hribi za vožnjo so enaki (`node tools/chapman-hribi.mjs --check`).
+    4. **Skalni pomoli Graafwater** (3790 m) so bili vijolični. Zdaj so preperelo rjavordeči (tanke rdečkaste plasti med granitom in peščenjakom, gl. »Kraj«).
+    5. **Cvetovi vresja** so bili živo rožnate zvezde, zdaj so drobni in zamolklo rožnati.
+    6. **Konec asfalta za zapornicama** (30 in 2805 m) je bil raven rez, zdaj je neenakomerno okrušen.
+    7. **Stena pri 1150 m ponoči** je bila skoraj črna, zdaj se v mesečini vidi oblika skale.
+    - **Meritve** (vsakih 200 m, en avto): nizka podrobnost največ 695 tisoč oglišč (800 m) in 179 klicev (0 m); visoka največ 1009 tisoč oglišč in 271 klicev (4200 m). Gneča 22 avtov v tem krogu ni ponovno izmerjena.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
