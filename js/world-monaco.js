@@ -186,6 +186,16 @@
         if (kind === 1) { cyl(g, x, y, z, 0.3, 6, 4, [0.5, 0.4, 0.28], null, 0.2); cone(g, x, y + 5.6, z, 2.4, 1.8, 5, vary(c, R, 0.15), null, R() * TAU); }
         else cone(g, x, y + (kind === 2 ? 3 : 0.4), z, 2.6 + R() * 1.4, kind === 2 ? 5 : 6.5, 5, vary(c, R, 0.18), null, R() * TAU); } }
     for (let k = 0; k + 1 < D.lamps.length; k += 2) { const x = D.lamps[k] / 10, z = D.lamps[k + 1] / 10; if (dg(x, z) < 160 && inB(x, z, 0) && clr(x, z) > 0.8 && !inBld(x, z, 0) && gy(x, z) > 0.7) lamp(x, z); }
+    // drobni inventar ulice, samo kartirane točke OSM: 0 stebriček, 1 klop, 2 postajališče, 3 drog zastave, 4 vodnjak, 5 kip na podstavku
+    if (D.furn) for (let k = 0; k + 2 < D.furn.length; k += 3) { const x = D.furn[k] / 10, z = D.furn[k + 1] / 10, kind = D.furn[k + 2];
+      if (dg(x, z) > 150 || !inB(x, z, 0) || clr(x, z) < 0.8 || overTun(x, z, 38) || inBld(x, z, 0) || gy(x, z) < 0.7) continue;
+      const g = scen.get(x, z), y = gy(x, z), n = nearest(x, z), rot = n.i >= 0 ? Math.atan2(T.nz[n.i], T.nx[n.i]) : 0;
+      if (kind === 0) cyl(g, x, y, z, 0.11, 0.9, 5, [0.3, 0.31, 0.33]);
+      else if (kind === 1) { box(g, x, y + 0.42, z, 1.7, 0.08, 0.45, rot, [0.5, 0.36, 0.22]); box(g, x, y + 0.2, z, 1.5, 0.4, 0.08, rot, [0.3, 0.3, 0.32]); }
+      else if (kind === 2) { box(g, x, y + 2.45, z, 4.2, 0.1, 1.6, rot, [0.62, 0.66, 0.7]); box(g, x, y + 1.2, z, 4.0, 2.4, 0.06, rot, [0.6, 0.72, 0.78]); excl.push({ x, z, r: 2.4 }); }
+      else if (kind === 3) cyl(g, x, y, z, 0.07, 8, 5, [0.86, 0.86, 0.88]);
+      else if (kind === 4) { cyl(g, x, y, z, 2.2, 0.5, 10, [0.78, 0.75, 0.68], [0.35, 0.62, 0.78]); cyl(g, x, y, z, 0.35, 1.3, 6, [0.78, 0.75, 0.68]); excl.push({ x, z, r: 2.6 }); }
+      else { box(g, x, y + 0.6, z, 0.9, 1.2, 0.9, rot, [0.74, 0.72, 0.68]); cyl(g, x, y + 1.2, z, 0.28, 1.6, 5, [0.36, 0.42, 0.38], null, 0.16); } }
     // palme in svetilke tik za ograjo po vsem krogu (kot prej; razpored ni iz OSM), ne v stavbah in ne v predoru
     for (const side of [-1, 1]) for (let s0 = 0, k = 0; s0 < T.len; s0 += 17 + R() * 6, k++) {
       if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
