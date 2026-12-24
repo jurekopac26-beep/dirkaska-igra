@@ -164,10 +164,16 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 
 **Vprašanja** (sliki sta v `docs/slike/koli/`):
 1. **Zasnežene smreke (tykky)**: iz belega stebra štrli trda temno zelena kepa (npr. 3500, 3600 in 3850 m L). Slika [`faza3-smreke-a-b.webp`](../slike/koli/faza3-smreke-a-b.webp) (levo a, desno b). Možnosti: a) pustiti; b) ožje jedro, zelene ostane malo. **Priporočilo: b** (samo videz, oglišč enako). **Odgovor uporabnika 24. 12.: b, narejeno** (`tykky`: jedro 0,11 višine namesto 0,15; slika [`faza3-smreke-pred-po.webp`](../slike/koli/faza3-smreke-pred-po.webp), levo prej, desno potem).
-2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): rebrasto steno riše zunanji rob zameta zgornje ceste, ki pade naravnost do tal (`js/world-gore.js`, `vProf`). Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga.
+2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): rebrasto steno riše zunanji rob zameta zgornje ceste, ki pade naravnost do tal (`js/world-gore.js`, `vProf`). Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga. **Odgovor uporabnika 24. 12.: b, narejeno** (glej »Brežina«).
 
 **Potreben golden**: `world` za `koli` (razrez kosov); osveži ga Združevanje. Devet izpuščenih stavb OSM ostaja ločena naloga.
 
 **Testi**: test Koli 14/14, povezani lokalni 5/5, `perf` za Koli uspe. Kratki brskalniški krog za Koli: 8 od 11; `world` (golden za Koli), `smoke` (»next race dry« po dežju v meniju) in `perf` (`gneca-killar`, dim in prah) padejo enako na izhodišču `93a3ca5e` brez te spremembe.
 
 **Testi po smrekah**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; kratki brskalniški krog za Koli 8 od 11, padejo `world`, `smoke` in `perf`, torej isti trije testi kot na izhodišču; ali padejo z istimi preverjanji, v tem krogu ni izpisano.
+
+### Brežina med krakoma zadnjega ovinka (24. 12.)
+
+Nad rebrasto steno (zgornji krak 3696–3800 m, videti s spodnjega 3600–3690 m) leži gladka zasnežena ploskev (`snowFace` v `js/world-koli.js`): od vrha zameta zgornje ceste do tal ali do zameta spodnje ceste, konca se potopita v tla. Samo narisana, 936 trikotnikov; trk, tla in avti je ne poznajo. Smreke na njej stojijo na snegu, skale ostanejo v tleh pod njo. Slika [`faza3-brezina-pred-po.webp`](../slike/koli/faza3-brezina-pred-po.webp) (3600, 3625 in 3650 m; levo prej, desno potem).
+
+**Dokaz, da je drugo enako**: zgoščenke osi, širin, višin, robov trka in tal so pred in po enake. Ploskev se začne 0,8 m za robom trka zgornje ceste in ostane najmanj 1,6 m za robom spodnje.

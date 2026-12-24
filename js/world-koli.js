@@ -597,8 +597,53 @@
     return P;
   }
 
+  /* The hairpin's bank between its two legs (the upper one at 3696-3800 m, the wall up to 9 m high; the user's answer of 24. 12. 2026): the upper road's ploughed snow used
+     to fall from its crest straight to the ground, a ribbed grey wall. Over it a smooth snow face, drawn only: from the crest, rounded, down to
+     the ground or to the lower road's bank, its foot running out. The ground, the road, the barrier's line and the cars know nothing of it. */
+  function snowFace(ctx, A) {
+    const T = A.T || World.api.T, gH = A.vrGround, side = 1, EDGE = [0, 0.8, 1.85, 2.3], M = 10, off = (R, m) => m < 4 ? EDGE[m] : EDGE[3] + (R - EDGE[3]) * (m - 3) / (M - 4);
+    const a = T.idx(T.startS + 3696), b = T.idx(T.startS + 3800), n = b - a + 1, clampV = (v, p, q) => Math.max(p, Math.min(q, v));
+    const at = (i, o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], bar = (i) => T.br[i];
+    // (the lower leg's own frame: its bank is ground for the face; the foot stops on that bank's crest, 1.4 m behind its barrier)
+    const l0 = T.idx(T.startS + 3540), l1 = T.idx(T.startS + 3684);
+    const low = (x, z) => { let bi = l0, bd = 1e9; for (let i = l0; i <= l1; i++) { const d = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [bi, (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi]]; };
+    const under = (x, z) => { const [i, o] = low(x, z), g = gH(x, z); return o > 0 && o < T.br[i] + 3.6 ? Math.max(g, ctx.vergeY(i, 1, o)) : g; };
+    const O0 = 0.8, yC = [], drop = [], lim = [], run = [];
+    for (let k = 0; k < n; k++) { const i = a + k, o0 = bar(i) + O0; yC[k] = ctx.vergeY(i, side, o0) + 0.05;
+      const p = at(i, bar(i) + 3.7); drop[k] = yC[k] - under(p[0], p[1]);
+      let f = 3, L = 11; for (let q = 1.2; q <= 11; q += 0.2) { const [x, z] = at(i, o0 + q), [j, o] = low(x, z); if (o < T.br[j] + 1.5) { L = q - 0.2; break; } }
+      for (; f < L; f += 0.2) { const [x, z] = at(i, o0 + f); if (under(x, z) >= yC[k] - 1.05 * f) break; }
+      lim[k] = L; run[k] = Math.min(f, L); }
+    const soft = (v, r) => v.map((_, k) => { let s = 0, w = 0; for (let q = -r; q <= r; q++) { const j = clampV(k + q, 0, n - 1), c = r + 1 - Math.abs(q); s += v[j] * c; w += c; } return s / w; });
+    const R1 = soft(run, 4).map((v, k) => Math.max(2.9, Math.min(v, lim[k]))), W = soft(drop.map(d => clampV((d - 0.5) / 0.7, 0, 1)), 3).map((v, k) => Math.min(v, k / 6, (n - 1 - k) / 6));   // (its two ends sink into the ground)
+    const V = [], y1 = [];
+    for (let k = 0; k < n; k++) { const i = a + k, o0 = bar(i) + O0, foot = at(i, o0 + R1[k]); y1[k] = under(foot[0], foot[1]); }
+    for (let k = 0; k < n; k++) { const i = a + k, o0 = bar(i) + O0; V.push(Array.from({ length: M }, (_, m) => { const d = off(R1[k], m), u = d / R1[k], o = o0 + d, [x, z] = at(i, o), s = 0.35 * u + 0.65 * u * u * (3 - 2 * u), g = under(x, z);
+      let y = yC[k] + (y1[k] - yC[k]) * s; if (m === M - 1) y = g - 0.12;
+      else { const own = o < bar(i) + 3.6 ? ctx.vergeY(i, side, o) : -1e9; y = Math.max(y, own + 0.1, g + 0.05); y = m ? g - 0.15 + (y - g + 0.15) * W[k] : y; }
+      return [x, y, z]; })); }
+    // (rows at the old bank's own breaks, EDGE, so its edge does not show through) smooth normals over the whole face, up and out
+    const nr = V.map((r, k) => r.map((p, m) => { const A0 = V[Math.max(0, k - 1)][m], A1 = V[Math.min(n - 1, k + 1)][m], B0 = r[Math.max(0, m - 1)], B1 = r[Math.min(M - 1, m + 1)];
+      const e = [A1[0] - A0[0], A1[1] - A0[1], A1[2] - A0[2]], f = [B1[0] - B0[0], B1[1] - B0[1], B1[2] - B0[2]]; let q = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+      const l = (Math.hypot(...q) || 1) * (q[1] < 0 ? -1 : 1); return q.map(v => v / l); }));
+    const nq = nr.map((r, k) => r.map((_, m) => { const s = [0, 0, 0]; for (let q = -2; q <= 2; q++) { const v = nr[clampV(k + q, 0, n - 1)][m]; for (let c = 0; c < 3; c++) s[c] += v[c]; } s[1] += 0.9; const l = Math.hypot(...s); return s.map(v => v / l); }));
+    const col = (k, m) => { const t = 0.965 + 0.035 * nq[k][m][1] + 0.012 * Math.sin(k * 0.7 + m * 1.9); return SNOWC.map(v => v * t); };
+    let faces = 0;
+    for (let k = 0; k < n - 1; k++) { if (W[k] <= 0 && W[k + 1] <= 0) continue;
+      for (let m = 0; m < M - 1; m++) { const p = V[k][m], q = V[k + 1][m], r = V[k + 1][m + 1], s = V[k][m + 1], g = ctx.scen.get(p[0], p[2]), inn = [(p[0] + r[0]) / 2 - nq[k][m][0] * 5, (p[1] + r[1]) / 2 - nq[k][m][1] * 5, (p[2] + r[2]) / 2 - nq[k][m][2] * 5];
+        g.triON(p, q, r, nq[k][m], nq[k + 1][m], nq[k + 1][m + 1], inn, col(k, m), col(k + 1, m), col(k + 1, m + 1));
+        g.triON(p, r, s, nq[k][m], nq[k + 1][m + 1], nq[k][m + 1], inn, col(k, m), col(k + 1, m + 1), col(k, m + 1)); faces += 2; } }
+    // the face's height at (x, z), for what stands on it (NaN off it)
+    const tri = (p, q, r, x, z) => { const d = (q[2] - r[2]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[2] - r[2]); if (Math.abs(d) < 1e-9) return NaN; const u = ((q[2] - r[2]) * (x - r[0]) + (r[0] - q[0]) * (z - r[2])) / d, v = ((r[2] - p[2]) * (x - r[0]) + (p[0] - r[0]) * (z - r[2])) / d, w = 1 - u - v; return u < 0 || v < 0 || w < 0 ? NaN : u * p[1] + v * q[1] + w * r[1]; };
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const r of V) for (const p of r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
+    const yAt = (x, z) => { if (x < x0 || x > x1 || z < z0 || z > z1) return NaN; let y = NaN;
+      for (let k = 0; k < n - 1; k++) { if (W[k] <= 0 && W[k + 1] <= 0) continue; for (let m = 0; m < M - 1; m++) for (const v of [tri(V[k][m], V[k + 1][m], V[k + 1][m + 1], x, z), tri(V[k][m], V[k + 1][m + 1], V[k][m + 1], x, z)]) if (v === v && !(y >= v)) y = v; } return y; };
+    return { faces, yAt, info: V.map((r, k) => [((a + k) * T.ds - T.startS).toFixed(0), W[k].toFixed(2), drop[k].toFixed(1), lim[k].toFixed(1), R1[k].toFixed(1), (yC[k] - y1[k]).toFixed(1)].join(' ')) };
+  }
+
   function extra(ctx) {
-    const { scen, out } = ctx, A = World.api, gH = A.vrGround, R = A.rng(27172);
+    const { scen, out } = ctx, A = World.api, face = snowFace(ctx, A), R = A.rng(27172);
+    const gH = (x, z) => { const y = face.yAt(x, z), g = A.vrGround(x, z); return y > g ? y : g; };   // (the trees on the snow face stand on its snow, the rocks stay in the ground under it)
     const P = PLAN || { rock: [], tyk: [], bir: [], cliff: [] };
     let slabs = 0;
     for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, R, A);
@@ -609,20 +654,20 @@
     const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
     for (const [x, z, h] of P.bir) { const o = under(x, z); birch(o ? NONE : scen.get(x, z), x, gH(x, z), z, h, R, A); if (o) cut++; }
     for (const [x, z, h, H] of P.cliff || []) {   // (the cliff: a tall slab, its face to the road's side, bare grey, the snow on its top)
-      const col = QZ[Math.floor(R() * QZ.length)]; slab(scen.get(x, z), [x, gH(x, z) + H * 0.25, z], 4.4 + R(), 1.6 + R(), H, h, 0.12 + R() * 0.15, col, SNOWC); slabs++;
+      const col = QZ[Math.floor(R() * QZ.length)]; slab(scen.get(x, z), [x, A.vrGround(x, z) + H * 0.25, z], 4.4 + R(), 1.6 + R(), H, h, 0.12 + R() * 0.15, col, SNOWC); slabs++;
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A),
       steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
-    out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
+    out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
     let cutB = 0;
     for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
-    World.ext.koli.plan = P;   // (for the checks: tests/browser)
+    World.ext.koli.face = face; World.ext.koli.plan = P;   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)
