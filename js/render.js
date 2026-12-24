@@ -926,12 +926,13 @@ const Render = (function () {
                place, its piece the model's own wheel; the body sags onto that corner by 0.6 rw, turning about the diagonal through the two
                corners next to it, no point of the shell left on it lower than 1 cm over the road (a low splitter, a skirt, a long
                overhang's corner keeps it up: the sag is scaled back) (the lamps' glow and the cockpit's eye stay with the car); its hub
-               sparks while the car moves (and can set it on fire: fire); the marshals' refit (c.wreck.fix) puts them back; a pit repair
+               sparks while the car moves (and can set it on fire once it is out and stands: fire); the marshals' refit (c.wreck.fix) puts them back; a pit repair
                undoes it all bit by bit (repairStep), then builds the car afresh
        fire    (every vehicle: engineFx; the renderer decides, fireScan, and tells game.js's commentator and sfx's crackle: Render.burning)
-               only once the car is wrecked and barely drives: a wheel off, its hub dragging on the road in sparks (faster than 2 m/s, on the
-               ground) for 1.5 s (sooner the faster it drags) with dmg >= 0.6, which lights it on that corner's side of the engine; or a
-               total wreck, dmg >= 0.99 (Core.wreckCar). Damage off: never. 20 s of
+               never while the car still drives (the user's, 19. 12. 2026): only once it is out of the race for good (c.wreck.dnf) and
+               stands, and then if its hub dragged on the road in sparks (a wheel off, faster than 2 m/s, on the ground) for 1.5 s (sooner
+               the faster it dragged) with dmg >= 0.6, which lights it on that corner's side of the engine; or it is a total wreck,
+               dmg >= 0.99 (Core.wreckCar). Damage off: never. 20 s of
                race time of flames out of the shell over body.engine (the bonnet, the cover, a cab's top; the bared engine), black smoke
                over them, a glow, then heavy black smoke thinning out over the next 40 s; soot spreads from the engine over the whole body
                (dirtyCarMat's char; the wheels, bare hubs and the 11's panels and under-parts with it; a piece already on the road keeps the
@@ -3358,7 +3359,7 @@ const Render = (function () {
   }
 
   /* ---------------- module state ---------------- */
-  let envTex = null, renderer, scene, camera, sun, hemi, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null;
+  let envTex = null, renderer, scene, camera, sun, hemi, farL, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null;
   const EXT = {};   // (other files' parts of the renderer: EXT.vecer, the evening races' lights, js/render-vecer.js)
   const DUST0 = { rate: 1, life: 1, size: 1, s0: 1, rise: 1, alpha: 1, drag: 1, col: [0.84, 0.69, 0.48] };
   const SNOW_DUST = [0.93, 0.95, 0.99];   // (winter: the powder snow off a gravel road)   // the dust cloud off gravel and dirt (a track's def.dust overrides it)
@@ -3391,11 +3392,12 @@ const Render = (function () {
     renderer.shadowMap.type = THREE.PCFShadowMap;   // (SOFT_SHADOW: the spread of its samples)
     // what is drawn only into the shadow map (a kit car's hull on the lowest tier, the player's wheels' stand-ins: kitShadows): shown while it is drawn
     // (three.js draws it after it has picked what the camera draws, so the camera never draws them), hidden again after
-    { const sm = renderer.shadowMap, r0 = sm.render, show = (on) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
+    { const sm = renderer.shadowMap, r0 = sm.render, show = (on, cam) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
-      sm.render = function (...a) { show(true); try { return r0.apply(this, a); } finally { show(false); } }; }
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
+        castCut(on, cam); };   // (SREDNJA: the plants whose shadow can be seen)
+      sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
     hemi = new THREE.HemisphereLight(0xd8ebff, 0x5d6b35, 0.66); scene.add(hemi);
@@ -3405,6 +3407,7 @@ const Render = (function () {
     const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80; sc.near = 10; sc.far = 320;
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = SOFT_SHADOW.high;
     scene.add(sun); scene.add(sun.target);
+    farL = new THREE.SpotLight(0xffe9c6, 0, 95, 0.42, 0.9, 1); farL.visible = false; scene.add(farL); scene.add(farL.target);   // (farBeam)
     tex = Tex.all(renderer.capabilities.getMaxAnisotropy());
     matCar = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 });
     envTex = makeEnv(); matCar.envMap = envTex; matCar.combine = THREE.MixOperation; matCar.reflectivity = 0.2;   // glossy paint: sky + bright horizon band
@@ -3479,7 +3482,7 @@ const Render = (function () {
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
     applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1;   // (the weather again on the new world's road)
-    curTrack = track; seasonWorld(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
+    curTrack = track; seasonWorld(); farShow(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
     if (dryLn) { scene.remove(dryLn); dryLn.geometry.dispose(); dryLn.material.dispose(); dryLn = null; }
     if (pud) { scene.remove(pud); pud.geometry.dispose(); pud.material.dispose(); pud = null; } splash.clear();
     birds.reset(!!(track.def && (track.def.sea || track.def.theme === 'monaco')));   // (gulls by the sea)
@@ -4434,7 +4437,20 @@ const Render = (function () {
     applyTheme(themeId); todLights(atmos.tod !== was);
   }
   // the lights of the time of day: the floodlights (from late dusk; a real track's from sunset: lampK), the pits' (from dusk), the windows, the headlight beams and the cars' glow (by todK); build: the floodlights and the pits' again
-  function todLights(build) { if (build || (lampK() > 0) !== !!flood) floodlights(); floodLook(); rsGlowAll();
+  // dusk and night on an open road, where no street lamps light it: the far light of the followed car's own head lamps, ~10-60 m ahead (beams, the glow
+  // on the ground right before the car, ends at 22 m). One light without a shadow, from a little above and behind the car, so that the road is lit
+  // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
+  // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit)
+  const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending);
+  function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
+  function farBeam(car) {
+    if (!farL.visible) return;
+    const v = views.find(w => w.car === car), LB = v && v.lightBroken, n = !v || v.lampsOut || (v.kit && v.kit.noHeadGlow) ? 0 : LB ? (LB[0] ? 0 : 1) + (LB[1] ? 0 : 1) : 2;
+    farL.intensity = 3 * sstep(0.2, 1, todK) * (n === 2 ? 1 : n ? 0.55 : 0); if (!n) return;
+    const g = v.grp.position; _pv.set(1, 0, 0).applyQuaternion(v.grp.quaternion);
+    farL.position.copy(g).addScaledVector(_pv, -4); farL.position.y += 7; farL.target.position.copy(g).addScaledVector(_pv, 34);
+  }
+  function todLights(build) { farShow(); if (build || (lampK() > 0) !== !!flood) floodlights(); floodLook(); rsGlowAll();
     if (build || (todK > 0.2) !== !!pitL) pitLights(); if (pitL) pitL.mesh.material.opacity = pitK(); litWindows(); for (const v of views) { beams(v); carGlow(v); } pieceGlow(); }
   function carGlow(v) { const e = 0.16 * sstep(0.5, 1, todK), m = v.body && v.body.material; if (m && m.emissive) m.emissive.setScalar(e); if (v.far) farMat.emissive.setScalar(e); if (v.tlB) v.tlB.material.emissive.setScalar(e); }   // (at night the cars stay in sight under the floodlights; the far rivals too)
   // the pieces off a car (pieceMat: their own copies of its body's material, the glow of the moment they came off): the night's glow as the
@@ -4768,14 +4784,61 @@ const Render = (function () {
     const LB = v.lightBroken, nOk = v.lampsOut ? 0 : LB ? (LB[0] ? 0 : 1) + (LB[1] ? 0 : 1) : 2;   // (the head lamps still working: a smashed one (lightOut), one gone with its part or burnt out throws no light)
     const on = todK > 0.2 && !(v.kit && v.kit.noHeadGlow) && nOk > 0;   // (a kit vehicle without head lamps (a kart): no beam either)
     if (!on) { if (v.beam) v.beam.visible = false; return; }
+    const flat = frozenT();
+    if (v.beam && v.beam.userData.flat !== flat) { v.grp.remove(v.beam); v.beam.geometry.dispose(); v.beam.material.dispose(); v.beam = null; }   // (the same car on the other kind of track)
     if (!v.beam) {
       if (!beamTex) beamTex = beamTexture();
-      const M = v.car.m, g = new THREE.PlaneGeometry(9, 22); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
+      const M = v.car.m, g = flat ? new THREE.PlaneGeometry(9, 22) : new THREE.PlaneGeometry(9, 22, 4, 8); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead; nine rows along it, five vertices across each: beamFit; a frozen track: the one stiff plane it had)
+      if (!flat) { g.computeBoundingSphere(); g.boundingSphere.radius += 8; }   // (its rows move up and down with the road, beamFit: the view's culling still finds it)
       v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      v.beam.renderOrder = 1; v.grp.add(v.beam);
+      v.beam.userData.flat = flat; v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
     v.beam.position.z = nOk === 2 ? 0 : (LB[0] ? 1 : -1) * v.car.m.wid * 0.22;   // (one lamp left: half the light, on its side)
+  }
+  // the beam lies on the road: each of its nine rows (2.75 m apart) at the road's height under it, not in the car's own plane: where the slope
+  // changes within the 22 m a stiff plane dived under the road (cut off with a sharp straight edge) or floated over a crest. The road's height
+  // under a row: the centre line's profile at the line's nearest point to the row's middle (found from sample to sample out from the car's own,
+  // so on the car's own level of a bridge and at the bend's height where the beam runs straight off a hairpin); the row leans across as the
+  // road does between 1.5 m either side of its middle (in a tight bend the road rises faster on its inside). A road with its own relief across
+  // (Track.bank: a banked bend, Killar's ruts): each of the row's five vertices at the surface's height under it (Track.bankAt), less the lean
+  // the car itself has from the surface under it (c.bankSl, as updateCars' bankT). On a level road or an even slope: the plane it was. In the air: on the road under the car. Off the road's own surface (a side road, a roundabout's zone, a hillside, a fall):
+  // the car's plane, as before. (y: the car's own height)
+  const _bfE = {}, _bfK = {}, _bfI = [0, 0, 0, 0, 0];
+  function beamS(T, x, z, i) {   // (the s of the centre line's nearest point to (x, z), sought from sample i; _bfE.i: the sample found)
+    const px = T.px, pz = T.pz, N = T.N, open = T.open; let d = (x - px[i]) * (x - px[i]) + (z - pz[i]) * (z - pz[i]);
+    for (let g = 0; g < 16; g++) {
+      const a = open ? Math.min(N - 1, i + 1) : (i + 1) % N, da = (x - px[a]) * (x - px[a]) + (z - pz[a]) * (z - pz[a]); if (da < d) { i = a; d = da; continue; }
+      const b = open ? Math.max(0, i - 1) : (i + N - 1) % N, db = (x - px[b]) * (x - px[b]) + (z - pz[b]) * (z - pz[b]); if (db < d) { i = b; d = db; continue; }
+      break;
+    }
+    _bfE.i = i; _bfE.d = (x - px[i]) * T.nx[i] + (z - pz[i]) * T.nz[i]; const al = (x - px[i]) * T.tx[i] + (z - pz[i]) * T.tz[i];
+    return i * T.ds + Math.max(-T.ds, Math.min(T.ds, al));
+  }
+  function beamY(T, x, z, i, ds) { const s = beamS(T, x, z, i); let y = T.elevAt(s + ds, _bfE).y; if (T.bank) y += T.bankAt(s, _bfE.d, _bfK).dy; return y; }
+  function beamFit(v, c, h, y) {
+    if (v.beam.userData.flat !== frozenT()) beams(v);
+    if (v.beam.userData.flat) return;
+    const T = curTrack, B = v.beam, P = B.geometry.attributes.position, A = P.array, q = c.q, n = A.length / 15;
+    const fit = T && T.hasElev && q && !(q.k >= 0 && q.fb > 0) && !T.def.ringH && !(c.hl && c.hl.on) && !(c.fall && c.fall.b) && !v.fb;
+    let ch = false;
+    if (fit) {
+      const g = v.grp, rz = g.rotation.z, sp = Math.sin(rz), cp = Math.cos(rz), k = 1 / Math.max(0.5, cp * Math.cos(g.rotation.x)), fx = Math.cos(h), fz = Math.sin(h), bank = !!T.bank;
+      const s0 = T.def.barrier ? T.hs(q) : q.s, y0 = T.elevAt(s0, _bfE).y + (bank ? T.bankAt(q.s, q.d, _bfK).dy : 0), ds = s0 - q.s, up = c.air ? Math.max(0, g.position.y - c.roadY) : g.position.y - y;   // (up: the car over the road, in a jump; on a jack, a kerb, a bit of debris)
+      const bx = c.bnx != null ? c.bnx : q.nx, bz = c.bnz != null ? c.bnz : q.nz, sl = bank && c.bankSl && !c.air ? c.bankSl * (bz * fx - bx * fz) : 0, i0 = T.idx(q.s);   // (sl: the car's own lean with the surface, m up per m to its +z side)
+      for (let u = 0; u < 5; u++) _bfI[u] = i0;
+      for (let j = 0; j < n; j++) {
+        const o = j * 15, lx = A[o], cx = g.position.x + lx * cp * fx, cz = g.position.z + lx * cp * fz, yc = beamY(T, cx, cz, _bfI[2], ds), m = 0.08 + (yc - y0 - up - lx * sp) * k; _bfI[2] = _bfE.i;
+        let t = 0;
+        if (!bank) { const ya = beamY(T, cx - 1.5 * fz, cz + 1.5 * fx, _bfI[0], ds); _bfI[0] = _bfE.i; const yb = beamY(T, cx + 1.5 * fz, cz - 1.5 * fx, _bfI[4], ds); _bfI[4] = _bfE.i; t = Math.max(-0.6, Math.min(0.6, (ya - yb) * 1.5)) / 4.5; }   // (per metre across; the ends 4.5 m out at most 0.6 m off the middle)
+        for (let u = 0; u < 5; u++) {
+          const a = o + u * 3 + 1, lz = A[a + 1]; let ly = m;
+          if (u !== 2) { if (bank) { const yu = beamY(T, cx - lz * fz, cz + lz * fx, _bfI[u], ds); _bfI[u] = _bfE.i; ly += Math.max(-0.6, Math.min(0.6, yu - yc - sl * lz)) * k; } else ly += t * lz * k; }
+          if (Math.abs(ly - A[a]) > 0.002) { A[a] = ly; ch = true; }
+        }
+      }
+    } else for (let a = 1; a < A.length; a += 3) if (A[a] !== 0.08) { A[a] = 0.08; ch = true; }
+    if (ch) P.needsUpdate = true;
   }
   // winter: snowflakes instead of the rain's streaks (a box of flakes around the view centre, drifting down)
   class Snow {
@@ -4927,8 +4990,9 @@ const Render = (function () {
     if (detailDist === Infinity || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const cast1 = castOn();   // (SREDNJA: the casting ones too, castCut)
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
+      if (m.visible && m.userData.vb && (!m.castShadow || cast1) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
@@ -4938,6 +5002,32 @@ const Render = (function () {
     let B = m.userData.vbw; if (!B) { m.updateWorldMatrix(true, false); B = m.userData.vbw = m.userData.vb.map(b => b.clone().applyMatrix4(m.matrixWorld)); }
     for (let k = 0; k < B.length; k++) if (fr.intersectsBox(B[k])) return true;
     return false;
+  }
+  // SREDNJA: a plant chunk that casts goes out of the view like the others (above), and in the shadow pass only those are drawn whose shadow
+  // can be seen: one of its boxes (a chunk without them: its sphere) in the sun's shadow box, and not wholly outside a side of the view the
+  // light does not lead it into (the sun's ray from it goes away from that side: its shadow is outside too). The same picture to the bit,
+  // up to 40 % fewer vertices (tests/browser/senca.test.mjs; setDebug({ allCast: true }): as before, drawn whole). NIZKA has its shadow
+  // copies (show), VISOKA is as it was
+  const CAST_M = 1, _cL = new THREE.Vector3(), _cFr = new THREE.Frustum(), _cSp = new THREE.Sphere(), castFl = [];   // (CAST_M: spare metres past the side of the view, the soft edge of a shadow)
+  let castN = 0; const castPl = [];
+  const castOn = () => tierNow === 1 && !dbg.allCast;
+  function boxPast(b, pl) { const n = pl.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + pl.constant < -CAST_M; }
+  function castSeen(m, fr) {
+    if (m.userData.vb) {
+      if (!boxesIn(m, fr)) return false;
+      next: for (const b of m.userData.vbw) { if (!fr.intersectsBox(b)) continue; for (let k = 0; k < castN; k++) if (boxPast(b, castPl[k])) continue next; return true; }
+      return false;
+    }
+    const s = m.geometry.boundingSphere; if (!m.frustumCulled || !s) return true;
+    _cSp.copy(s).applyMatrix4(m.matrixWorld); for (let k = 0; k < castN; k++) if (castPl[k].distanceToPoint(_cSp.center) < -_cSp.radius - CAST_M) return false;
+    return true;
+  }
+  function castCut(on, cam) {   // (round the shadow map's pass, show: what it turned is turned back after it)
+    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; return; }
+    if (cam !== camera || !castOn() || !world || !world.cull) return;
+    sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum(); _cL.subVectors(sun.target.position, sun.position); castN = 0;
+    _cFr.setFromProjectionMatrix(_vPm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const p of _cFr.planes) if (p.normal.dot(_cL) <= 0) castPl[castN++] = p;
+    for (const c of world.cull) { const m = c.m; if (!m.castShadow) continue; const v = (m.visible || !!m.userData.ov) && castSeen(m, fr); if (v !== m.visible) { m.visible = v; castFl.push(m); } }
   }
   function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
@@ -7732,6 +7822,7 @@ const Render = (function () {
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
+      if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }
       else { v.lazy = false; v.bodyG.rotation.set(v.roll, 0, v.pitch); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
@@ -10166,16 +10257,21 @@ const Render = (function () {
 
   /* ---------------- the engine: its smoke, its fire, the char (stage B2: every vehicle, render only, from the core's state) ----------------
      - smoke: a damaged engine (dmg > 0.45) smokes from over its seat (fireSeat: the body's engine, at the vehicle's own height; fireSpot:
-       where it comes out of the body), grey turning black, black once wrecked (dmg 0.96)
-     - fire: only a car wrecked and barely driving catches fire (damage on; the renderer decides, fireScan, every frame for every view,
-       drawn or not, and tells the others: Render.burning, game.js's commentator and sfx's crackle):
+       where it comes out of the body): a wisp at first (SMOKE_THIN: a quarter of its puffs to dmg 0.6, all of them at 1), light grey
+       to dmg 0.7, mid grey at 1; black only once the car is out of the race (c.wreck.dnf; a wreck of the traffic, c.tfv.wreck) from dmg 0.93 (the user's, 19. 12. 2026: a
+       car that still drives wears down more slowly to the eye, it never looks burnt)
+     - fire: NEVER while the car still drives (the user's, 19. 12. 2026): only a car out of the race for good and standing (stood:
+       c.wreck.dnf and c.wreck.stop, retired and parked: its own retirement, the wheel rule's game over, a rival's; a patrol car out of the chase, c.pol.mode 'out', or a total wreck where it waits: Core's police takes that one out the moment it would chase; a wreck of the traffic, c.tfv.wreck, that has slid to a stop, c.tfv.st 2: it never drives again; on the ground, slower than FIRE_STOOD_V, 0.5 m/s)
+       catches fire (damage on; the renderer decides, fireScan, every frame for every view, drawn or not, and tells the others:
+       Render.burning, game.js's commentator and sfx's crackle). Once alight it burns on (pushed by another car too). Standing so:
          (a) its hub's sparks: a kit car with a wheel off (v.wheelOff), on the ground (not c.air), moving faster than FIRE_HUB_V (2) m/s,
-             gathers ignition, dt x clamp(speed / 12, 0.3, 1.5) a second (dt: the race's time since the last frame, at most 0.25 s; a
-             replay's and a paused frame's none): at FIRE_IGN (1.5) with dmg >= FIRE_HUB_DMG (0.6) it catches fire, its seat FIRE_SIDE
-             (15 %) of the car's width over to the dragging corner's side (F.side);
-         (b) a total wreck: dmg >= FIRE_WRECK (0.99) (Core.wreckCar), at once;
+             gathered ignition while it drove, dt x clamp(speed / 12, 0.3, 1.5) a second (dt: the race's time since the last frame, at
+             most 0.25 s; a replay's and a paused frame's none; F.hub: the corner that dragged): with FIRE_IGN (1.5) gathered and dmg >=
+             FIRE_HUB_DMG (0.6) it catches fire, its seat FIRE_SIDE (15 %) of the car's width over to the dragging corner's side (F.side);
+         (b) a total wreck: dmg >= FIRE_WRECK (0.99) (Core.wreckCar);
          (c) the wheel rule's car (c.wreck.rule) neither way: only when its rule lights it (Core wheelRule: rule.fn, rule.burn; the user's,
-             9. 11. 2026: a wheel off and the game is over; a total wreck, Core.wreckCar, with a wheel gone too): the whole car at once
+             9. 11. 2026: a wheel off and the game is over; a total wreck, Core.wreckCar, with a wheel gone too), and it has stopped
+             (the rule retires it there): the whole car at once
              (F.lvl 2: flames out of three spots along it, ruleSpots, from 30 % to all of them over FIRE_SPREAD s, its soot from the
              corner that lost its wheel over the car in 6 s; a hard hit's, two wheels or more at once, from the middle in 8 s).
        Its record (fireMem, the car's: a view built afresh takes it over): the ignition gathered, t0 the race's time it caught fire; a
@@ -10187,13 +10283,16 @@ const Render = (function () {
        nothing is emitted (and in a replay, dt > 0, no glow either); a hidden car (a test's, a tool's picture) no glow. The car the cockpit
        camera sits in: its smoke faint, no glow (the driver still sees out). Burnt a while (the char's spread w >= 0.6, some 8 s): the
        panes' crack decals gone (the glass burnt out of the frames, black with the rest) and every lamp out (lampsBurnt)
-     - char: v.charU (dirtyCarMat's uChar: xyz the seat, w its spread, 7 w metres: 0.3 at dmg 1 before any fire (from dmg 0.8), over the
-       fire's first 18 s to 1: all of the car): soot over the body, its pieces on the road too (they share its material); the 11's
+     - char: v.charU (dirtyCarMat's uChar: xyz the seat, w its spread, 7 w metres: none before a fire (a car that drives is never
+       sooted), 0.3 as it catches fire, over the fire's first 18 s to 1: all of the car): soot over the body, its pieces on the road too (they share its material); the 11's
        separate panels darken with it (charParts)
      The renderer's own random numbers (rRnd), but the 11's damage smoke: Math.random, as it always drew it (the same draws, emitted or not:
      the browser tests' races run as before) */
   const FIRE_T = 20, FIRE_EMIT = 6, FIRE_SMOKE = 60, SOOT = new THREE.Color(0.06, 0.055, 0.05), _fsv = new THREE.Vector3();   // (FIRE_SMOKE: how long the black smoke goes on after it, thinning out)
   const FIRE_IGN = 1.5, FIRE_HUB_V = 2, FIRE_HUB_DMG = 0.6, FIRE_WRECK = 0.99, FIRE_SIDE = 0.15;   // (when a car catches fire: see above)
+  // out of the race for good and standing: only then may a car catch fire (never while it still drives)
+  const FIRE_STOOD_V = 0.5, stood = (c) => !!((c.wreck && c.wreck.dnf && c.wreck.stop) || (c.pol && (c.pol.mode === 'out' || c.dmg >= FIRE_WRECK)) || (c.tfv && c.tfv.wreck && c.tfv.st === 2)) && !c.air && Math.abs(c.speed) < FIRE_STOOD_V;   // (wreck.stop: parked for good; a retired car on its way to the run-off, Core's retireControl, still drives)
+  const SMOKE_THIN = 0.25;   // (the damaged engine's smoke: that share of its puffs up to dmg 0.6, all of them at 1)
   // the wheel rule's car (Core wheelRule: c.wreck.rule): only its rule sets it on fire, each time the rule counts one more (rule.fn) while it
   // says it burns (rule.burn 2: the whole car's, F.lvl 2); never from its hub's sparks nor at 99 % (the user's: it never burns before a
   // wheel is off). FIRE_SPREAD: s for the whole car's flames to grow from 30 % to all of them
@@ -10264,17 +10363,17 @@ const Render = (function () {
     return F;
   }
   // on fire (Render.burning: game.js's commentator, sfx's crackle): from the moment it caught fire until a repair builds it afresh; a total
-  // wreck at once (before a frame of it is drawn); damage off never
+  // wreck out of the race and standing at once (before a frame of it is drawn); a car that still drives never; damage off never
   function burning(c) {
     if (!c || !(c.dmgMode > 0)) return false;
-    if (c.dmg >= FIRE_WRECK && !ruleOf(c)) return true;
+    if (c.dmg >= FIRE_WRECK && !ruleOf(c) && stood(c)) return true;
     const F = fireRec(c, false); return !!(F && F.t0 != null && !F.done);
   }
   // (fireScan) a car catching fire: its record once it is on fire, else null. d: the race's time since the last scan
   function fireCatch(v, c, now, d) {
-    let F = fireRec(c, false); const Q = ruleOf(c);
-    if (Q) {   // (the rule's car: a fire of its own each time the rule lights one, the whole car's from the corner that lost its wheel)
-      if (Q.burn && (Q.fn || 0) > (F ? F.fn || 0 : 0)) { const W = c.wreck; F = F || fireRec(c, true);
+    let F = fireRec(c, false); const Q = ruleOf(c), st = stood(c);
+    if (Q) {   // (the rule's car: a fire of its own each time the rule lights one, the whole car's from the corner that lost its wheel; once it stands)
+      if (st && Q.burn && (Q.fn || 0) > (F ? F.fn || 0 : 0)) { const W = c.wreck; F = F || fireRec(c, true);
         Object.assign(F, { fn: Q.fn, t0: now, r: 0, rule: 1, lvl: 2, hk: W.nL === 1 ? [0, 1, 2, 3].find(j => W.wl & (1 << j)) ?? -1 : -1, done: false, burst: 0, side: 0 }); }
       return F && F.t0 != null ? F : null;
     }
@@ -10283,9 +10382,10 @@ const Render = (function () {
     if (off && d > 0 && !c.air && c.speed > FIRE_HUB_V) for (let j = 0; j < 4 && k < 0; j++) if (off[j]) k = j;
     if (k >= 0) {   // (a hub dragging in sparks, emitFx's)
       F = F || fireRec(c, true);
-      if (F.at !== now) { F.at = now; F.ign += d * clamp(c.speed / 12, 0.3, 1.5); }   // (once a scan, however many views)
-      if (F.ign >= FIRE_IGN && c.dmg >= FIRE_HUB_DMG) { F.t0 = now; F.side = k % 2 ? 1 : -1; return F; }
+      if (F.at !== now) { F.at = now; F.ign += d * clamp(c.speed / 12, 0.3, 1.5); F.hub = k; }   // (once a scan, however many views)
     }
+    if (!st) return null;   // (it still drives, or stands in the race: no fire)
+    if (F && F.ign >= FIRE_IGN && c.dmg >= FIRE_HUB_DMG) { F.t0 = now; F.side = F.hub % 2 ? 1 : -1; return F; }
     if (c.dmg >= FIRE_WRECK) { F = F || fireRec(c, true); F.t0 = now; return F; }
     return null;
   }
@@ -10306,11 +10406,11 @@ const Render = (function () {
   function engineFx(v, c, dt, x, y, z, h, opt, now) {
     const M = c.m, F = v.fire, live = !(opt && opt.noFx) && !dbg.noSmoke, S0 = v.seat || (v.seat = fireSeat(v)), ch = Math.cos(h), sh = Math.sin(h);
     const S = F && F.rule ? ruleSeat(v, F, S0) : F && F.side ? v.seatF || (v.seatF = [S0[0], S0[1], F.side * FIRE_SIDE * M.wid]) : S0;   // (a hub's fire: on its side of the engine; the wheel rule's: ruleSeat)
-    // the char: from dmg 0.8 (0.3 at 1) round the seat; a fire spreads it over the car in 18 s. In the box (rk: the repair's bodywork, in
+    // the char: none without a fire (a car that drives is never sooted); a fire spreads it over the car in 18 s. In the box (rk: the repair's bodywork, in
     // its steps: charParts not every frame) the soot cleaned off, the smoke thinning out, a fire put out
     const rk = v.rep ? v.rep.kb : 0, e = F ? Math.max(0, now - F.t0) : 0;
     const fc = !F ? 0 : !F.rule ? 0.3 + 0.7 * Math.min(1, e / 18) : F.hk >= 0 ? 0.14 + 0.86 * Core.sstep(0, 6, e) : 0.3 + 0.7 * Core.sstep(0, 8, e);   // (the wheel rule's: from the corner that lost its wheel over the car in 6 s, from the middle in 8)
-    const cw = Math.max(0.3 * Core.sstep(0.8, 1, c.dmg || 0), fc) * (1 - rk);
+    const cw = fc * (1 - rk);
     if (v.charU && (v.charU.value.w !== cw || v.charU.value.x !== S[0] || v.charU.value.z !== S[2])) { v.charU.value.set(S[0], S[1], S[2], cw); charParts(v, cw); }
     if (!F && !(c.dmg > 0.45)) return;
     // where the smoke and the flames come out, in the world (with the body's roll, pitch and sag: after updateParts)
@@ -10321,11 +10421,13 @@ const Render = (function () {
     // the damaged engine's smoke (the 11's: their draws of Math.random as ever; a car on fire: the fire's smoke instead, below)
     if (c.dmg > 0.45 && !(opt && opt.noFx) && !dbg.noSmoke) {
       v.smokeAcc += (c.dmg - 0.4) * (10 + 16 * (c.inThr || 0)) * dt;
-      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.5, 0.95, c.dmg), wk = Core.sstep(0.93, 0.98, c.dmg), gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
+      const rnd = v.kit ? rRnd : Math.random, dark = Core.sstep(0.7, 1, c.dmg), wk = (c.wreck && c.wreck.dnf) || (c.tfv && c.tfv.wreck) ? Core.sstep(0.93, 0.98, c.dmg) : 0, gc = (0.84 - 0.4 * dark) * (1 - wk) + 0.1 * wk;
+      const thin = SMOKE_THIN + (1 - SMOKE_THIN) * Core.sstep(0.6, 1, c.dmg);   // (a wisp at first: that share of the puffs, counted, no draw of its own)
       const ks = v.kit ? clamp(M.wid / 1.8, 0.6, 1.4) : 1;   // (a kit vehicle's puffs by its size: a kart's small, a truck's big; the 11's as ever)
       while (v.smokeAcc >= 1) {
         v.smokeAcc -= 1;
         const r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd(), r6 = rnd(), r7 = rnd(); if (F || r7 < rk) continue;   // (thinned out by the repair: the same draws as ever)
+        if ((v.smokeTh = (v.smokeTh || 0) + thin) < 1) continue; v.smokeTh -= 1;
         particles.emit(sx + (r1 - 0.5) * 0.5, sy + 0.25, sz + (r2 - 0.5) * 0.5, c.vx * 0.35 + (r3 - 0.5) * 0.6, 0.9 + r4 * 0.6, c.vz * 0.35 + (r5 - 0.5) * 0.6, 1.7 + r6 * 0.9, 0.7 * ks, (3.8 + r7 * 1.6) * ks, gc, gc, gc * 1.02, 0.52 + dark * 0.2, -0.3, 0.9, y);
       }
     }
@@ -11567,7 +11669,7 @@ const Render = (function () {
     { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
       skyStep(on); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
-    asStep();
+    asStep(); farBeam(target);
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -11873,7 +11975,7 @@ const Render = (function () {
     if (fov) { showCam.fov = f; showCam.updateProjectionMatrix(); }
   }
   function info() { return renderer ? renderer.info : null; }
-  const dbg = { noSmoke: false, allCars: false };
+  const dbg = { noSmoke: false, allCars: false, allCast: false };
   function setDebug(o) { Object.assign(dbg, o); }
   function fxStats() { let n = 0, sp = 0; for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) n++; for (let i = 0; i < sparkP.max; i++) if (sparkP.life[i] > 0) sp++; // fill: how much of the screen the live puffs cover, in screens (1 = every pixel once; the see-through sprites over each other are what a
     // phone's graphics chip pays for in a big field: tests/browser/perf.test.mjs, gneča)
