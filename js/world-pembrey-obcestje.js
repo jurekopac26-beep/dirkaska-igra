@@ -91,6 +91,9 @@
   const WSEG = WAYS.map(W => { const S = []; for (let k = 2; k + 3 < W.length; k += 2) { const vx = W[k + 2] - W[k], vz = W[k + 3] - W[k + 1]; S.push([W[k], W[k + 1], vx, vz, vx * vx + vz * vz || 1]); } return S; });
   const GPOLY = LAWNS.map(Q => pairs(Q, 0)), within = (PS) => (x, z, m) => PS.some(P => A.inPoly(P, x, z) || A.polyDist(P, x, z) < m);
   LK.lawn = within(GPOLY); LK.link = within(LPOLY); LK.sand = within(SANDS.map(Q => pairs(Q, 0)));
+  // the user, 24. 12. 2026 (both B): no knockable post on the asphalt of a link's mouth (rh < 0.2: the posts only, the tyre walls stay where
+  // they are), and the builder's photographers not on a closed link but on the grass before it, still behind the barrier (js/world-rbring.js)
+  LK.propSkip = (x, z, rh) => rh < 0.2 && LK.link(x, z, 0.3); LK.photoOff = (x, z) => LK.link(x, z, 1);
   const lotOk0 = LK.lotOk;
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 

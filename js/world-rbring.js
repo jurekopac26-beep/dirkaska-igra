@@ -467,7 +467,7 @@
     out.propFloor = T.bank ? propFloorTable(null, (i, side) => rbVerge(i, side, -0.4).map(([o, h]) => [o, h + nrBankY(i, side * o)]), { cap: (i, side, o) => 0.3 + Math.max(0, nrBankY(i, side * o)) })   // (a banked corner: the floor rides with it, as the Karussell's)
       : propFloorTable(null, (i, side) => rbVerge(i, side, -0.4));
     return out.propStats = roadsideProps(out.props, { post: per ? [150, 200] : [95, 130], postEdge: [1.6, 2.2], exits: per ? 0 : 8, apexes: per ? 0 : 2, wallEdge: [1.6, 2.2], stacks: [5, 7], rows2: 0.3,   // (per: the period look, no tyre stacks)
-      floor: out.propFloor, skip: (i, side) => skip(i, side) || !!(T.gravW ? T.gravW[side > 0 ? 1 : 0][i] : side > 0 ? T.gravR[i] : T.gravL[i]) });
+      floor: out.propFloor, skip: (i, side, x, z, rh) => skip(i, side, x, z, rh) || !!(T.gravW ? T.gravW[side > 0 ? 1 : 0][i] : side > 0 ? T.gravR[i] : T.gravL[i]) });
   }
 
   function* buildRbring(scene, tex, opts) {   // (a generator: it pauses (yield) between its parts, World.begin/step; a wrapper on its world: API.extThen)
@@ -1641,8 +1641,13 @@
       for (const k of LK.photo) {
         const tn = def.turns && def.turns[k]; if (!tn) continue;
         const i0 = T.nearestIdx(tn[0], tn[1]), out1 = T.k[i0] > 0 ? -1 : 1;
-        for (const [off, side] of [[-14, -out1], [-9, -out1], [-4, -out1], [18, out1], [24, out1], [44, out1]]) {
-          const s = i0 * ds + off, [x, z, i] = onSide(s, side, 2.1); if (excluded(x, z) || nrSlope(x, z) > 0.45 || (side === PSD && PD && T.pitAt(s))) continue;
+        // (LK.photoOff(x, z), Pembrey: true where no photographer may stand, the closed link's asphalt. A side's group with one of its spots
+        // there stands 10-30 m back along the lap, the first step that leaves every spot free; nothing changes on the other tracks)
+        const PG = [[-14, -out1], [-9, -out1], [-4, -out1], [18, out1], [24, out1], [44, out1]], nazaj = {};
+        if (LK.photoOff) for (const sd of [-1, 1]) { const on = (b) => PG.some(([off, side]) => { if (side !== sd) return false; const [x, z] = onSide(i0 * ds + off - b, sd, 2.1); return LK.photoOff(x, z); });
+          if (on(0)) for (let b = 10; b <= 30; b += 2) if (!on(b)) { nazaj[sd] = b; break; } }
+        for (const [off, side] of PG) {
+          const s = i0 * ds + off - (nazaj[side] || 0), [x, z, i] = onSide(s, side, 2.1); if (excluded(x, z) || nrSlope(x, z) > 0.45 || (side === PSD && PD && T.pitAt(s))) continue;
           const y = nrGround(x, z), g = scen.get(x, z), fx = -T.nx[i] * side, fz = -T.nz[i] * side, px = -fz, pz = fx, rot = Math.atan2(fz, fx), kn = RX() < 0.35, tb = TB[Math.floor(RX() * 3)], h = kn ? 0.42 : 0;
           if (kn) { box(g, x - fx * 0.12, y, z - fz * 0.12, 0.5, 0.45, 0.34, rot, dk, null, true); }   // (kneeling: the legs folded under)
           else for (const sd of [-1, 1]) box(g, x + px * sd * 0.1, y, z + pz * sd * 0.1, 0.15, 0.88, 0.15, rot, dk, null, true);
@@ -1767,7 +1772,10 @@
     const PK = { root, tex, scen, exclPush, CR, out, matV }, parkSt = PARK ? cpPark(PK) : null;   // (Crystal Palace: the lakes, the sculptures, the terraces, the mast, the houses)
     const xScen = garZ.length ? Object.assign(Object.create(scen), { get(x, z) { for (let k = 0; k < garZ.length; k += 2) if ((x - garZ[k]) ** 2 + (z - garZ[k + 1]) ** 2 < 49) return xScen.off || (xScen.off = new GB()); return scen.get(x, z); } }) : scen;   // (not where a garage stands: Batangas' OSM pit building, its front 0.8 m before the player's garage; the piece is built and dropped)
     const ziC0 = ZI ? new Map([...scen.map].map(([k, g]) => [k, g.C.length])) : null, ziR0 = ZI ? root.children.length : 0;   // (winter: what the world's own scenery adds is snowed in below)
-    const xSt = LK.extra ? LK.extra({ root, tex, scen: xScen, exclPush, excluded, CR, out, matV, naCesti, vergeAt }) : null;   // (a world's own scenery, before the crowds and the trees keep clear of it: Silkeborg's mounds, buildings, fences)
+    // (LK.standKot: the build's keep-out circles stay at a moved stand's old place until the trees are in (below), so what a look's extra strews by them
+    //  (lawn patches, tufts) must leave the stand's new footprint out itself, after its own random draws: the same circles as below, r: a margin)
+    const naTribuni = standNov.length ? (x, z, r) => { for (const [sx, sz, h] of standNov) if ((x - sx) ** 2 + (z - sz) ** 2 < (h + 6 + (r || 0)) ** 2) return true; return false; } : null;
+    const xSt = LK.extra ? LK.extra({ root, tex, scen: xScen, exclPush, excluded, CR, out, matV, naCesti, vergeAt, naTribuni }) : null;   // (a world's own scenery, before the crowds and the trees keep clear of it: Silkeborg's mounds, buildings, fences)
     if (ZI) {   // the snow blanket over what LK.extra put on the land (roadside tufts, flowers, leaf litter, soil and field patches): what lies flat is snow, what stands shows as dry stalks through it (only the plants' greens and, lying flat, the soil's and the litter's browns and the heather's purple: not walls, posts, boards)
       const sn = [0, 0, 0], snow = (x, z, up, c, o, low) => { const r = c[o], g = c[o + 1], b = c[o + 2]; if (!((g > r * 1.08 && g > b * 1.15) || (low && r < 0.85 && r > b * 1.4 && g > b * 1.3 && g > r * 0.8) || (up && r > b * 1.25 && g > b * 1.1 && g > r * 0.62) || (up && r > g * 1.2 && r < 0.7 && g < 0.45 && b > g * 0.7))) return false; snowC(x, z, sn); const k = up ? 1 : 0.93, d = up ? 1 : 0.97; c[o] = lerp(c[o], sn[0] * d, k); c[o + 1] = lerp(c[o + 1], sn[1] * d, k); c[o + 2] = lerp(c[o + 2], sn[2] * d * 0.985, k); return up; },
         deep = (x, y, z) => y - nrGround(x, z) < 0.3;   // (what lies flat on the ground, soil and litter and low heather, is under the blanket: sunk out of sight, its snow would be a plate of another white on the ground's; low: the dry straw of the tufts up to the blanket's 0.9 m)
@@ -1930,7 +1938,7 @@
 
     yield;
     const vUstju = (i, side) => { if (PH) for (let o = -3; o <= 3; o++) if (PHO[side > 0 ? 1 : 0][((i + o) % N + N) % N]) return true; if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
-    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
+    rbringProps(out, (i, side, x, z, rh) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side) || !!(LK.propSkip && LK.propSkip(x, z, rh)); }, PER);   // (LK.propSkip(x, z, rh), Pembrey: no post on the asphalt of the circuit's other loops)
     for (const [m, side] of LK.brezStebrov || []) {   // (LK.brezStebrov: [metres after the start, side] of single verge posts a world leaves out; the others stay where they were)
       let kP = -1, dP = 15; out.props.forEach((p, k) => { if (p.kind !== 'post') return; const q = nrNear(p.x, p.z), e = Math.abs(dS(q.i * ds) - m); if (q.i >= 0 && q.lat * side > 0 && e < dP) { dP = e; kP = k; } });
       if (kP >= 0) { out.props.splice(kP, 1); out.propStats.posts--; } }

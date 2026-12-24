@@ -1310,6 +1310,16 @@ const Core = (function () {
         for (const [a, b, side, off, e0] of this.def.walls) { const arr = side > 0 ? BR : BL, e = e0 || 20;
           for (let d = a - e; d <= b + e; d += ds) { const i = open ? clamp(i0 + Math.round(d / ds), 0, N - 1) : ((i0 + Math.round(d / ds)) % N + N) % N, f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); arr[i] = lerp(arr[i], (wa ? wa[i] : w) + off, f); } }
       }
+      // def.barLine = [[from, to, side (-1 left, 1 right)], ...], metres after the start line (Spa: the tyre wall on the inside of the last
+      // chicane's second bend, the user's decision of 24. 12. 2026): between the two the barrier stands on the straight line from its place
+      // at `from` to its place at `to` (each sample's offset: where its own normal meets that line), no closer to the asphalt than anywhere else
+      if (this.def.barLine && !BB && !open) {
+        const i0 = this.def.start ? this.nearestIdx(this.def.start[0], this.def.start[1]) : 0, at = (d) => ((i0 + Math.round(d / ds)) % N + N) % N;
+        for (const [a, b, side] of this.def.barLine) { const arr = side > 0 ? BR : BL, sg = side > 0 ? 1 : -1, ia = at(a), ib = at(b), n = ((ib - ia) % N + N) % N;
+          const ax = px[ia] + sg * nx[ia] * arr[ia], az = pz[ia] + sg * nz[ia] * arr[ia], ex = px[ib] + sg * nx[ib] * arr[ib] - ax, ez = pz[ib] + sg * nz[ib] * arr[ib] - az;
+          for (let q = 1; q < n; q++) { const i = (ia + q) % N, dx = sg * nx[i], dz = sg * nz[i], det = ex * dz - dx * ez; if (Math.abs(det) < 1e-6) continue;
+            const u = (ex * (az - pz[i]) - ez * (ax - px[i])) / det; if (u > 0) arr[i] = Math.max(u, (wa ? wa[i] : w) + minB, minA); } }
+      }
       this.bl = BL; this.br = BR;
       // the roundabouts (def.rings: c, r the ring's centre-line radius, hw its road's half width; zr: the zone round it where the route's barrier
       // does not hold, ri: the island's solid radius): inside the zone a car goes where it likes, both ways round the island, which is the only
