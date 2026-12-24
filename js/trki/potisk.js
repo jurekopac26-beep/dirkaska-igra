@@ -18,7 +18,7 @@ var TRKI_POTISK = (function () {
   var T_UDAR = 0.12;    // s od prvega sunka, do katerih je to udarec
   var T_POLNO = 0.20;   // s od prvega sunka, od katerih je potiskanje polno omiljeno
   var T_RAZMIK = 0.35;  // s brez sunka, po katerih je potiskanja konec
-  var NAJ = 0.25;       // delež zasuka pri polnem potiskanju
+  var NAJ = 0.4;        // delež zasuka pri polnem potiskanju (0,25: PIT 60 km/h, 8 m/s brez plina zavrti samo 50°, tests/trki.test.js zahteva nad 60°)
   var K_NOV = 1.3, V_NAJ = 2;   // sunek nad K_NOV-kratnikom najtršega doslej (šteto vsaj V_NAJ m/s) je nov udarec
   var PARI = new WeakMap();     // avto -> [{ o: drugi avto, t: s od prvega sunka, g: s od zadnjega, v: najtrši sunek }]
   function st(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }

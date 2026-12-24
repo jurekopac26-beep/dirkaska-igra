@@ -25,7 +25,7 @@ check('stran brez js/trki/potisk.js: jedro se naloži (varovalka typeof)', !!bre
 { const c = {}, a = {}, b = {}; let f = P.sunek(c, a, 4), t = 0, zadnji = 1, pada = f === 1, udarec = true;
   while (t < 0.5) { P.korak(c, DT); t += DT; f = P.sunek(c, a, 1); if (t < P.T_UDAR - 1e-9 && f !== 1) udarec = false; if (f > zadnji + 1e-12) pada = false; zadnji = f; }
   check('do T_UDAR cel zasuk (udarec), nato zvezno do NAJ', udarec && pada && Math.abs(f - P.NAJ) < 1e-9, `${P.T_UDAR} s, ${P.T_POLNO} s, ${P.NAJ}`);
-  check('drug avto: njegov prvi sunek je cel, prvi par ostane omiljen', P.sunek(c, b, 1) === 1 && P.sunek(c, a, 1) < 0.3 && c.potN === 2);
+  check('drug avto: njegov prvi sunek je cel, prvi par ostane omiljen', P.sunek(c, b, 1) === 1 && P.sunek(c, a, 1) < P.NAJ + 1e-9 && c.potN === 2);
   check('trši sunek od vseh v potiskanju je nov udarec (cel)', P.sunek(c, a, 4 * P.K_NOV) === 1 && P.sunek(c, a, 1) === 1);
   let n = 0; while (c.potN > 0 && n < 1000) { P.korak(c, DT); n++; }
   check('brez sunka je potiskanja konec po T_RAZMIK', Math.abs(n * DT - P.T_RAZMIK) < 0.02 && P.sunek(c, a, 1) === 1, (n * DT).toFixed(2) + ' s'); }
@@ -38,7 +38,7 @@ for (const phys of ['cs', 'nova']) {
   const po = T(C, phys), pr = T(brez.C, phys), ud = po.filter(r => !r.push), ok = (n) => Math.abs(n);
   check(`${phys}: en sam udarec do zadnje števke kot brez modula (${ud.length} vrstic)`, ud.length > 30 && ud.every(r => js(r) === js(pr.find(q => q.name === r.name))));
   const hudi = po.filter(r => r.push && ok(pr.find(q => q.name === r.name).kM) > 30 && r.place !== 'pocez');
-  check(`${phys}: potiskanje, ki je avto zavrtelo nad 30°, ga zdaj vsaj četrtino manj`, hudi.length >= 2 && hudi.every(r => ok(r.kM) < 0.76 * ok(pr.find(q => q.name === r.name).kM)), hudi.map(r => `${r.name.replace('-potisk', '')} ${ok(pr.find(q => q.name === r.name).kM).toFixed(0)} -> ${ok(r.kM).toFixed(0)}°`).join(', '));
+  check(`${phys}: potiskanje, ki je avto zavrtelo nad 30°, ga zdaj vsaj 15 % manj (skupaj vsaj četrtino)`, hudi.length >= 2 && hudi.every(r => ok(r.kM) < 0.85 * ok(pr.find(q => q.name === r.name).kM)) && hudi.reduce((v, r) => v + ok(r.kM), 0) < 0.75 * hudi.reduce((v, r) => v + ok(pr.find(q => q.name === r.name).kM), 0), hudi.map(r => `${r.name.replace('-potisk', '')} ${ok(pr.find(q => q.name === r.name).kM).toFixed(0)} -> ${ok(r.kM).toFixed(0)}°`).join(', '));
   check(`${phys}: nobena vrstica ni za več kot 3° slabša`, po.every(r => ok(r.kM) < ok(pr.find(q => q.name === r.name).kM) + 3)); }
 
 // ---- drugi načini trkov (cv 1–5): nič se ne spremeni
