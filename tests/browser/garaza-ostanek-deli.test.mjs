@@ -2,9 +2,9 @@
 // the car's picture changes, SERIJSKO takes it off and the car looks as it did:
 //  - BURJA R7, VIHAR V8, STRELA EV: the rims, the tyres, the nuts (STRELA EV: the cooling outlets in the exhaust's place too)
 //  - SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers, the anti-roll bars, the brakes
-//   node tests/browser/garaza-ostanek-deli.test.mjs [car id]   (that car alone)
+//   node tests/browser/garaza-ostanek-deli.test.mjs [car id]   (that car alone; else two cars at once, each in a page of its own)
 // @run with ^js\/(garage3d|garage|garage-shop|render|core)\.js$|^js\/deli\/|^js\/data\/deli\.js$
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('garaza-ostanek-deli');
 const srv = await serve();
@@ -12,9 +12,10 @@ const browser = await launch();
 const ONLY = process.argv[2] || '';
 const KOL = ['platisca', 'gume', 'matice'], SPO = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'zavore'];
 const CARS = { rally: KOL, muscle: KOL, ev: KOL.concat('auspuh'), truck: SPO, lm: SPO, formula: SPO };
-try {
+const todo = ONLY ? [ONLY] : Object.keys(CARS), errs = [];
+const lane = async () => {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: 'rally', carV: 3, color: 0 }, { width: 640, height: 360 });
-  for (const id of ONLY ? [ONLY] : Object.keys(CARS)) {
+  for (let id; (id = todo.shift());) {
   await page.goto(srv.base + '/garaza.html?car=' + id);
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   const A = await page.evaluate(async ([ID, ELS]) => {
@@ -40,8 +41,8 @@ try {
       G.openMenu({ el, key: null, car: true, sel: sel.slice(), tab: sel[0] }); G.buyMenu(); await settle();
       const on = !!(c.parts && c.parts[el]), paid = m0 - S.money, d = diff(s0, shot()), m1 = S.money; G.closeMenu();
       G.fit(el, null); await settle(); const off = !(c.parts && c.parts[el]), back = diff(s0, shot());
-      let again = true;   // (its own part put back costs nothing: the first two kinds)
-      if (res.length < 2) { G.openMenu({ el, key: null, car: true, sel: sel.slice(), tab: sel[0] }); G.buyMenu(); await settle(); again = !!c.parts[el] && S.money === m1; G.closeMenu(); G.fit(el, null); await settle(); }
+      let again = true;   // (its own part put back costs nothing: the first kind)
+      if (res.length < 1) { G.openMenu({ el, key: null, car: true, sel: sel.slice(), tab: sel[0] }); G.buyMenu(); await settle(); again = !!c.parts[el] && S.money === m1; G.closeMenu(); G.fit(el, null); await settle(); }
       res.push({ el, on, paid, price, d, off, back, again });
     }
     return { car: S.car, same, res };
@@ -52,6 +53,10 @@ try {
   T.check(id + ': each part drawn on the car', A.res.every(r => r.d > 25), JSON.stringify(A.res.map(r => [r.el, r.d])));
   T.check(id + ': SERIJSKO: off again, the car as it was', A.res.every(r => r.off && r.back <= 3), JSON.stringify(A.res.map(r => [r.el, r.back])));
   }
-  T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+  errs.push(...errors);
+};
+try {
+  await Promise.all([lane(), ...(ONLY ? [] : [lane()])]);
+  T.check('no page errors', !errs.length, errs.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

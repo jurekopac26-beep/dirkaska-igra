@@ -14,5 +14,5 @@ Skupni dogovor in elementi: [`docs/deli.md`](../deli.md), razdelek »Stare karos
   - `platisca` (#2283), `matice`, `celjusti`, `gume`, `dim_gum`: stara kolesa niso kitova.
   - `barva`, `luc_pod_avtom`: samo prek kitovega materiala in svetlobe.
 - **Namesto tega:** videz se spreminja s `crte`, `nalepke` in `antena`; učinki skritih delov veljajo kot pri drugih avtih.
-- **Trikotniki** (največ med 16 možnostmi, Normalni in Visoki enako): `antena` 120, `crte` 178, `nalepke` 166, `akumulator` 44, `vzmeti` 712, `amortizerji` 460, `stabilizatorji` 248.
+- **Trikotniki** (največ med 16 možnostmi, Normalni in Visoki enako): `antena` 120, `crte` 178, `nalepke` 166, `akumulator` 44, `vzmeti` 712, `amortizerji` 504, `stabilizatorji` 248.
 - **Klici risanja:** +1 (ena mreža z materialom karoserije).

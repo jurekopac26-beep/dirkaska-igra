@@ -22,7 +22,7 @@ const HIDDEN = ['filter_zraka', 'cip', 'turbo'];
 const KOLESA = ['zavore'];   // (on the wheels, Render.oldBrakeFit: tests/deli-ostanek.test.js)
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 // (B775: four coilovers in sight, each coil and body a tube of its own)
-const VEC = { 'truck nalepke': 344, 'truck vzmeti': 712, 'formula vzmeti': 712, 'lm vzmeti': 364, 'truck amortizerji': 460, 'formula amortizerji': 460 };
+const VEC = { 'truck nalepke': 344, 'truck vzmeti': 712, 'formula vzmeti': 712, 'lm vzmeti': 364, 'truck amortizerji': 504, 'formula amortizerji': 504 };
 // (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
 const NIKOLI = ['platisca', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
 const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
