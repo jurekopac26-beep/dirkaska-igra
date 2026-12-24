@@ -1,6 +1,7 @@
-/* Special mission 10 · Pobegla čreda · Ujarrás, Kostarika (js/missions.js; the kit: js/missions/kit.js, MisKit.skin, herd, rails, tags). Nine
-   cows have got out of the farm onto the road through the forest (from K.C0 m past the pickup's start); the farmer's pickup
-   (MisKit.skin over the off-roader's physics, its own limiter) starts behind them (K.END m before the finish, on the level stretch past the lookout; all of K's metres along the road from there, so the
+/* Special mission 10 · Pobegla čreda · Tatev, Armenija (js/missions.js; the kit: js/missions/kit.js, MisKit.skin, herd, rails, tags). Nine
+   cows have got out of the farm onto the road between the meadows and the woods (from K.C0 m past the pickup's start); the farmer's pickup
+   (MisKit.skin over the off-roader's physics, its own limiter) starts behind them (K.END m before the finish, on the straight climb between two
+   hairpins above the gorge, 5500 m from the track's start; all of K's metres along the road from there, so the
    road's length before it doesn't matter) and drives them along the road, »the path« below, to their pen beside
    it (K.PEN m: a fence of rails on the path's right with a gate at the path's edge). The cows in the path's frame (s along, d across):
    they walk on away from the pickup when it follows them (within K.PUSH m: along the path, back toward its middle), shy from it close
@@ -13,7 +14,7 @@
   if (typeof Missions === 'undefined') return;
   const KIT = typeof MisKit !== 'undefined' ? MisKit : require('./kit.js');
   const tr = (s, ...a) => (typeof Lang !== 'undefined' ? Lang.tr(s, ...a) : s);
-  const K = { N: 9, END: 1359, C0: 32, C1: 80, PEN: 272, PL: 12, PD: 13, GATE: 5, VMAX: 60, FLEE: 13, PUSH: 40, SCAT: 18, VFAST: 7,
+  const K = { N: 9, END: 1656, C0: 32, C1: 80, PEN: 272, PL: 12, PD: 13, GATE: 5, VMAX: 60, FLEE: 13, PUSH: 40, SCAT: 18, VFAST: 7,
     WOOD: 5, LURE: 22, HAY: 1.6, WALK: 1.2, RUN: 3.5, BOLT: 4.5, DRIFT: 0.28, LOSE: 2 };
   const GRN = 0x2a5a3a, BLK = 0x1b1d21, GLS = 0x1d2733;
   // where the pickup starts (m along the track): K's metres from here
@@ -33,8 +34,10 @@
   }
 
   Missions.add({
-    id: '10', title: 'Pobegla čreda', track: 'ujarras', limit: 300, stars: [180, 235], K,
-    story: 'S kmetije je pobegnilo devet krav. Razkropile so se po cesti skozi gozd.',
+    // the times as measured on Tatev's section (tests/m10.test.js): 8 m behind the herd 174 s (3 stars), 11-28 m behind 180-184 s (2 stars);
+    // the limit leaves about two minutes more
+    id: '10', title: 'Pobegla čreda', track: 'tatev', limit: 300, stars: [180, 235], K,
+    story: 'S kmetije nad sotesko Vorotan je pobegnilo devet krav. Razkropile so se po cesti med travniki in gozdom.',
     goal: 'S poltovornjakom zaženi pobegle krave nazaj v ogrado.',
     hint: 'Prehitro jih razpršiš, prepočasi pobegnejo v gozd.',
     rows: [{ k: 'pen', label: 'V OGRADI', bar: true, col: '#3fbf6a' }, { k: 'lost', label: 'V GOZDU' }, { k: 'gate', label: 'DO OGRADE' }],

@@ -1,5 +1,5 @@
 // Special mission 10 · Pobegla čreda (js/missions/m10.js, the kit js/missions/kit.js) in the browser, upright (360 x 640, touch): ?misija=10
-// on Ujarrás by day; the panel (V OGRADI, V GOZDU, DO OGRADE), no timing tower; in the scene the pickup's own body (the car's hidden), the
+// on Tatev by day; the panel (V OGRADI, V GOZDU, DO OGRADE), no timing tower; in the scene the pickup's own body (the car's hidden), the
 // nine cows (one draw), the pen with its gate; slowly behind the herd, waiting at the pen: all nine in, done. A second run fast into the
 // herd: scattered into the forest, failed. Back to the title: the cows and the pen gone. No errors on the page.
 //   node tests/browser/m10.test.mjs
@@ -20,7 +20,7 @@ try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=10', {}, { width: 360, height: 640 }, { touch: true });
   await ready(page); await page.waitForTimeout(300);
   let s = await st(page);
-  T.check('?misija=10: Ujarrás', s.track === 'ujarras', s.track);
+  T.check('?misija=10: Tatev', s.track === 'tatev', s.track);
   T.check('the panel: V OGRADI 0 / 9, V GOZDU 0 / 3, DO OGRADE in m; no timing tower', s.rows[0] === 'V OGRADI 0 / 9' && s.rows[1] === 'V GOZDU 0 / 3' && /^DO OGRADE \d+ m$/.test(s.rows[2]) && !s.tower, JSON.stringify(s.rows));
   const S = await page.evaluate(() => { const r = Missions.run, has = (o) => !!o && !!Render.scene.getObjectById(o.id), v = Render.viewOf(r.P);
     return { skin: !!r.skin && !!r.skin.parent, body: v.body.visible, cows: has(r.herd.g) && r.herd.g.count === 9, pen: has(r.penMesh), ids: [r.herd.g.id, r.penMesh.id] }; });
