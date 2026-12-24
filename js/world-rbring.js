@@ -652,10 +652,17 @@
       // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
       // the verge; the drawing only, the ground the cars drive on is Core's as before; RND 0, every other track: the straight taper)
       const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return Math.sqrt(1 - (k / RND) * (k / RND)); return 0; };
+      // LK.gbSoft (m, Río Hondo, the user's choice of 24. 12. 2026), the green band only: it leaves the white line this far before a kerb and comes back this
+      // far after it along a curve without a kink (the kerb widened by the length, then averaged twice over a quarter of it: full beside the whole kerb)
+      const gbSoft = (kb) => {
+        const q = Math.max(1, Math.round(LK.gbSoft / 4 / ds)), avg = (f) => { const o = new Float32Array(N); for (let i = 0; i < N; i++) { let a = 0; for (let k = -q; k <= q; k++) a += f[(i + k + N) % N]; o[i] = a / (2 * q + 1); } return o; };
+        const m = new Float32Array(N); for (let i = 0; i < N; i++) if (kb[i]) for (let k = -2 * q; k <= 2 * q; k++) m[(i + k + N) % N] = 1;
+        return avg(avg(m)).map((v) => lerp(0.05, T.curbW, v));
+      };
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         if (LK.pasGladek) { pasGladek(rc, gb, side, flag, bar, kerb[side > 0 ? 1 : 0], roC, grn); continue; }
-        const kb = kerb[side > 0 ? 1 : 0], gE = LK.gbEase ?? 12, gw = gE ? Math.max(1, Math.round(gE / ds)) : 0, ez = (i) => { let k = 0; for (let q = -gw; q <= gw; q++) k += kb[(i + q + N) % N] ? 1 : 0; return kb[i] ? T.curbW : Math.max(0.05, T.curbW * Math.min(1, 2 * k / (2 * gw + 1))); };   // (LK.gbEase, m, 12 unless the look says otherwise, 0: a step: the band swings round a kerb's end over this length, no step; never on the kerb)
+        const kb = kerb[side > 0 ? 1 : 0], gE = LK.gbEase ?? 12, gw = gE ? Math.max(1, Math.round(gE / ds)) : 0, soft = LK.gbSoft ? gbSoft(kb) : null, ez = (i) => { if (soft) return soft[i]; let k = 0; for (let q = -gw; q <= gw; q++) k += kb[(i + q + N) % N] ? 1 : 0; return kb[i] ? T.curbW : Math.max(0.05, T.curbW * Math.min(1, 2 * k / (2 * gw + 1))); };   // (LK.gbEase, m, 12 unless the look says otherwise, 0: a step: the band swings round a kerb's end over this length, no step; never on the kerb)
         const rn = LK.roEnd ? Math.max(1, Math.round(LK.roEnd / ds)) : 0, reach = (i) => { if (flag[i]) return 1; for (let q = 1; q < rn; q++) if (flag[(i + q) % N] || flag[(i - q + N) % N]) return 1 - q / rn; return 0; };   // (LK.roEnd, m: the outer edge slants from the barrier to the track over this length past either end; colour only, the grip stays the flag's)
         for (let i = 0; i < N; i++) {
           if (RT) { const k = (i + 1) % N; if (flag[i] || flag[k]) roSeg(RT, i, k, side); continue; }

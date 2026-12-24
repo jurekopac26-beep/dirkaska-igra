@@ -76,7 +76,7 @@ try {
     const via = (W.marks.viadukti || []).map(m => { let on = 0; for (const [x, z, th, wd, a] of m.sup) for (const u of [-1, 0, 1]) for (const v2 of [-1, 0, 1]) {
       const q = A.vrNear(x + Math.cos(a) * u * th / 2 - Math.sin(a) * v2 * wd / 2, z + Math.sin(a) * u * th / 2 + Math.cos(a) * v2 * wd / 2); if (q.i >= 0 && (q.dd < 0.5 || q.d < Tr.wAt(q.i) + 1)) on++; }
       return Object.assign({ s: m.s0, len: m.len, sup: m.sup.length, on }, under(m.s0, m.s1)); });
-    const foot = W.marks.nadhod ? Object.assign({ len: +(W.marks.nadhod.u1 - W.marks.nadhod.u0).toFixed(1) }, under(170, 215)) : null;
+    const foot = W.marks.nadhod ? Object.assign({ len: +(W.marks.nadhod.u1 - W.marks.nadhod.u0).toFixed(1) }, under(170, 215)) : null, foot2 = W.marks.nadhod2 ? Object.assign({ len: +(W.marks.nadhod2.u1 - W.marks.nadhod2.u0).toFixed(1) }, under(70, 115)) : null;
     let fuji = null, farTris = 0, farN = 0; W.root.traverse(o => { if (o.name === 'hkFuji') fuji = o; if (o.name === 'hkFar') { farTris += o.geometry.index.count / 3; farN++; } });
     // the hairpins (17.78-19.95 km): the ground from the middle to the barrier, every 2 m on both sides, over the road's height (an upper leg's
     // bank spilled up to 9 m over the verge and the white line, 23. 12. 2026)
@@ -98,7 +98,7 @@ try {
     let teeth = 0, teethAt = 0; for (const [m0, m1, sd] of [[450, 540, 1], [4900, 5060, -1], [5550, 5650, -1]]) for (let m = m0; m <= m1; m += 10) { let tv = 0, h0 = null, h1 = null;
       for (let k = 0; k <= 15; k++) { const i = Tr.idx(Tr.startS + m + k * 2), o = sd * ((sd > 0 ? Tr.br[i] : Tr.bl[i]) + 8), h = A.vrGround(Tr.px[i] + Tr.nx[i] * o, Tr.pz[i] + Tr.nz[i] * o) - Tr.hy[i]; if (h1 == null) h0 = h; else tv += Math.abs(h - h1); h1 = h; }
       const sw = tv - Math.abs(h1 - h0); if (sw > teeth) { teeth = sw; teethAt = m; } }
-    return { S, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot,
+    return { S, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot, foot2,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
@@ -120,6 +120,7 @@ try {
   T.check('the expressway\'s three viaducts over the road (19.50, 19.64, 20.20 km): each drawn across it, its underside 5.5 m above the asphalt at least, held up by supports that all stand behind the barrier line',
     r.via.length === 3 && r.via.every(v => v.n >= 3 && v.lo >= 5.45 && v.lo < 12 && v.sup >= 2 && v.on === 0 && v.len > 60), JSON.stringify(r.via));
   T.check('the covered footbridge by the station (0.19 km): across the road, its underside 5.5 m above the asphalt at least', !!r.foot && r.foot.n >= 3 && r.foot.lo >= 5.45 && r.foot.lo < 9 && r.foot.len > 15, JSON.stringify(r.foot));
+  T.check('the second covered footbridge by the station (0.09 km): across the road, its underside 5.5 m above the asphalt at least', !!r.foot2 && r.foot2.n >= 3 && r.foot2.lo >= 5.45 && r.foot2.lo < 9 && r.foot2.len > 15, JSON.stringify(r.foot2));
   T.check('the hairpins (17.78-19.95 km): the ground under the asphalt and no more than 0.3 m over the road inside the barriers (no upper leg\'s bank over the verge)', r.hpR < 0 && r.hpV <= 0.3,
     `${r.hpV.toFixed(2)} m over the road at most, ${r.hpR.toFixed(2)} on the asphalt ${JSON.stringify(r.hpBad)}`);
   T.check('the small things of the map (phone boxes, boards, shelters) and the traffic signals\' posts beside the asphalt, none on it; every signal\'s head over its own half of the road',
