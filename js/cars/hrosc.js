@@ -58,7 +58,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // out behind the engine in the stinger's place (the silencer against the crank's pulley, the pipes from under the crankcase); no
       // lid (the front trunk's lid is the bonnet's), no flaps (the wheels open); the tow points on the cage's tube bumpers (the front
       // arrow on the nose's face, none at the rear: the bare engine)
-      zadnje_luci: { x: -1.45, zc: 0.71, yc: 0.86, w: 0.14, h: 0.3, s: 0.25, shape: [[-0.035, -0.035], [0.035, -0.035], [0.035, 0.035], [-0.035, 0.035]], hosts: ['tailL', 'tailR'], bar: { x: -1.57, y: 0.8, w: 0.19, h: 0.03, part: 'cover' } },
+      zadnje_luci: { x: -1.473, zc: 0.71, yc: 0.86, w: 0.14, h: 0.3, s: 0.25, shape: [[-0.035, -0.035], [0.035, -0.035], [0.035, 0.035], [-0.035, 0.035]], hosts: ['tailL', 'tailR'], bar: { x: -1.57, y: 0.8, w: 0.19, h: 0.03, part: 'cover' } },
       auspuh: { x: -1.94, y: 0.52, z: 0.2, r: 0.045, len: 0.16, part: 'body', drum: 0.45, drumX: -1.81, pipe: 0.3, pipeX: -1.62 },
       vlecne_kljuke: { f: [1.962, 0.6, 0.12], r: [-1.962, 0.36, 0.3], tube: [1.82, null], partF: 'body', partR: 'body' },
       // (js/deli/streha.js) the louvres over the small rear window; on the roof between the cage's tubes (behind the front hoop, ahead of
@@ -165,7 +165,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }, { hinge: [[-1.45, 0.9, sd * 0.52], [-0.6, 0.9, sd * 0.52]] });
           // (the tail lamp a part of its own with its pod, on the rear wing: tailL, tailR)
           const tp = sd < 0 ? 'tailL' : 'tailR';
-          K.cyl([-1.33, 0.86, sd * 0.71], [-1.465, 0.86, sd * 0.71], 0.058, B, { n: 5, capA: null, capB: B, host: tp });   // the tail lamp's pod on the wing's tail
+          K.cyl([-1.33, 0.86, sd * 0.71], [K.fitted && K.fitted.zadnje_luci ? -1.489 : -1.465, 0.86, sd * 0.71], 0.058, B, { n: 5, capA: null, capB: B, host: tp });   // the tail lamp's pod on the wing's tail (under the garage's lamp to the wing's tip, so the glass clears the wing)
         }
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-1.47, 0.86, sd * 0.71, 0.1, 0.1, { round: true, host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's on the pods: mounts.zadnje_luci)
         // (the head lamps on the pods: parts of their own, headL, headR, on the wings; the garage's in their place: K.deli, mounts.zarometi)

@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // foot, the window up to the roof's edge (in pieces: a blanked window over the step under the glass, not a flat sheet 2.4 cm off it),
       // the black band across it; the tow points on the bumpers' faces (the front one between the radiator's mouth and the brake duct);
       // the flaps behind the flares' feet, the guards on the sills between them (inside the aero kit's skirts)
-      zadnje_luci: { x: -2.322, zc: 0.77, yc: 0.81, w: 0.14, h: 0.3, shape: [[-0.06, -0.21], [0.06, -0.21], [0.06, 0.21], [-0.06, 0.21]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.325, zc: 0.77, yc: 0.81, w: 0.14, h: 0.3, shape: [[-0.06, -0.21], [0.06, -0.21], [0.06, 0.21], [-0.06, 0.21]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.334, y: 0.81, w: 0.58, h: 0.04, part: 'trunk' } },
       auspuh: { x: -2.37, y: 0.32, z: 0.22, r: 0.05, len: 0.2, valve: true, part: 'bumperR' },
       prtljaznik: { x: [-2.33, -2.29], glass: -2.19, w: 0.64, face: [-2.33, 0.58, 1.05], cells: 4, part: 'trunk', garnish: [-2.334, 0.81, 1.2, 0.17] },

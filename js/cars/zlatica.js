@@ -56,7 +56,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 1.953, y: 0.45, z: 0.62, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.95, y: 0.68, z: 0.893, host: 'body' },
         rear: { x: -1.953, y: 0.42, z: 0.6, part: 'bumperR' }, mirror: { x: 0.7455, y: 0.95, z: 0.885, w: 0.07, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [1.95, 0.33, 0.3], nose: [1.915, 0.70], intake: [1.953, 0.34, 0.8, 0.12], roof: [0.2, 0.5], pod: [1.939, 0.56, 0.75, 0.42], part: 'bumperF' },
-      zadnje_luci: { x: -1.904, zc: 0.715, yc: 0.76, w: 0.14, h: 0.3, s: 0.38, shape: [[-0.088, -0.055], [0.083, -0.055], [0.083, 0.055], [-0.088, 0.055]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -1.91, zc: 0.715, yc: 0.76, w: 0.14, h: 0.3, s: 0.38, shape: [[-0.088, -0.055], [0.083, -0.055], [0.083, 0.055], [-0.088, 0.055]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.924, y: 0.79, w: 0.5, part: 'trunk' } },
       auspuh: { x: -1.945, y: 0.24, z: -0.42, r: 0.045, len: 0.2, part: 'body', drum: 0.186, pipe: 0.214 },
       prtljaznik: { x: [-1.925, -1.92], glass: -1.78, w: 0.56, part: 'trunk' },

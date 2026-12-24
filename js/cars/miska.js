@@ -50,7 +50,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         foot: 0.36, part: 'bumperF' },
       // (the rear: the tail lamps' room either side of the tail's face, the band between them; the exhaust out under the tail on the left;
       // the tow points on the right overriders, the front arrow none with the rally lamps over it; the flaps behind the arches)
-      zadnje_luci: { x: -1.463, zc: 0.45, yc: 0.47, w: 0.14, h: 0.3, s: 0.57, shape: [[-0.045, -0.085], [0.045, -0.085], [0.045, 0.085], [-0.045, 0.085]],
+      zadnje_luci: { x: -1.47, zc: 0.45, yc: 0.47, w: 0.14, h: 0.3, s: 0.57, shape: [[-0.045, -0.085], [0.045, -0.085], [0.045, 0.085], [-0.045, 0.085]],
         hosts: ['tailL', 'tailR'], bar: { x: -1.484, y: 0.47, w: 0.36, h: 0.03, part: 'body' } },
       auspuh: { x: -1.545, y: 0.2, z: 0.16, r: 0.042, len: 0.23, part: 'body', drum: 0.185 },   // (drum: the silencer up against the bay's floor; len: the tips into it)
       vlecne_kljuke: { f: [1.5355, 0.33, 0.25], r: [-1.5305, 0.33, 0.26], underLamps: true },   // (on the right overriders: the straps clear of aero 5-8's lip and the tips, the arrows on the chrome; the rally lamps cover the front one's)

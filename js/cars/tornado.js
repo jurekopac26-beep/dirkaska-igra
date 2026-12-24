@@ -54,7 +54,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 2 · zadaj) the tail lamps in the place of the stock ones in the black panel; no exhaust at the tail (its pipes out of the
       // right side ahead of the rear wheel); the tow points on the nose's face and the rear
       // bumper; the flaps behind the wheels (no sills' guards: the side pipes)
-      zadnje_luci: { x: -2.511, zc: 0.52, yc: 0.8, w: 0.14, h: 0.3, s: 0.8, shape: [[-0.23, -0.05], [-0.23, 0.05], [0.23, 0.05], [0.23, -0.05]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -2.52, zc: 0.52, yc: 0.8, w: 0.14, h: 0.3, s: 0.8, shape: [[-0.23, -0.05], [-0.23, 0.05], [0.23, 0.05], [0.23, -0.05]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [2.472, 0.36, 0.3], r: [-2.533, 0.4, 0.4], behindLamps: true },
       lovilci_blata: { x: [1.0, -1.78], z: [0.75, 0.98], y: [0.4, 0.1], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       // (sklop 2 · streha) no sunroof or roof scoop (the roof carries the number and the flaps); the aerials on the roof's back by the

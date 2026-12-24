@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (in the body); the exhaust's tips where the stock four are (between each side's pair); no boot lid: the deck is the glass engine
       // cover (the V10 seen through it); the tow points on the faces (in front over the middle intake, behind on the black bumper); the
       // mudflaps behind the wheels, the sills' guards between the arches
-      zadnje_luci: { x: -2.245, zc: 0.6, yc: 0.848, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.2, -0.075], [0.19, -0.075], [0.19, 0.074], [-0.2, 0.074]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.248, zc: 0.6, yc: 0.848, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.2, -0.075], [0.19, -0.075], [0.19, 0.074], [-0.2, 0.074]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.265, y: 0.848, w: 0.34, h: 0.05, part: 'body' } },
       auspuh: { x: -2.31, y: 0.4, z: 0.24, r: 0.046, len: 0.14, part: 'bumperR', valve: true, drumX: -2.13, pipeX: -1.65 },
       vlecne_kljuke: { f: [2.263, 0.26, -0.15], r: [-2.263, 0.62, 0.4], behindLamps: true },

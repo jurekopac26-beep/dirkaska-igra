@@ -49,7 +49,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/zadaj.js) the tail lamps in the stock ones' places, the band over the light bar between them; the boot lid's short strip
       // between the rear glass and the ducktail, the garnish under the light bar; the tow points at the intake's end and low on the tail;
       // the mudflaps behind the wheels, the sills' guards between the arches
-      zadnje_luci: { x: -2.412, zc: 0.76, yc: 0.86, w: 0.14, h: 0.3, s: 0.3, shape: [[-0.12, -0.04], [0.12, -0.04], [0.12, 0.04], [-0.12, 0.04]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.415, zc: 0.76, yc: 0.86, w: 0.14, h: 0.3, s: 0.3, shape: [[-0.12, -0.04], [0.12, -0.04], [0.12, 0.04], [-0.12, 0.04]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.436, y: 0.86, w: 0.63, part: 'trunk' } },
       prtljaznik: { x: [-2.24, -2.1], w: 0.68, part: 'trunk', garnish: [-2.434, 0.76, 1.2, 0.05] },
       vlecne_kljuke: { f: [2.433, 0.4, -0.5], r: [-2.433, 0.42, 0.5] },

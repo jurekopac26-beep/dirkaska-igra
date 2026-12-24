@@ -50,7 +50,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 2.073, y: 0.4, z: 0.74, w: 0.07, h: 0.045, part: 'bumperF' }, side: { x: 0.87, y: 0.7, z: 0.912, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.067, y: 0.5, z: 0.53, part: 'bumperR' }, mirror: { x: 0.79, y: 1.0, z: 0.94, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.07, 0.38, 0.36], nose: [2.052, 0.6], intake: [2.073, 0.38, 1.24, 0.22], roof: [0.05, 0.5], pod: [2.058, 0.45, 0.7, 0.45], part: 'bumperF' },   // (pod: on the mouth's face; roof: the bar behind the windscreen's top edge)
-      zadnje_luci: { x: -2.052, zc: 0.56, yc: 0.84, w: 0.14, h: 0.3, shape: [[-0.17, -0.045], [0.17, -0.045], [0.17, 0.045], [-0.17, 0.045]], hosts: ['tailL', 'tailR'], bar: { x: -2.071, y: 0.84, w: 0.37, part: 'trunk' } },   // (in the stock clusters, the strip between them)
+      zadnje_luci: { x: -2.053, zc: 0.56, yc: 0.84, w: 0.14, h: 0.3, shape: [[-0.17, -0.045], [0.17, -0.045], [0.17, 0.045], [-0.17, 0.045]], hosts: ['tailL', 'tailR'], bar: { x: -2.071, y: 0.84, w: 0.37, part: 'trunk' } },   // (in the stock clusters, the strip between them)
       auspuh: { x: -2.085, y: 0.2, z: 0.43, r: 0.042, len: 0.18, part: 'bumperR', drum: 0.21, drumX: -1.93, pipe: 0.27 },   // (drum, drumX, pipe: the silencer under the boot floor, clear of the bumper)
       prtljaznik: { face: [-2.067, 0.47, 0.755], x: [-2.067, -2.066], glass: -1.705, w: 0.56, cells: 6, part: 'trunk' },   // (the tail's upright panel under the lamps, between them and the bumper; the glass's frame above)
       vlecne_kljuke: { f: [2.073, 0.31, 0.56], r: [-2.067, 0.4, 0.42] },

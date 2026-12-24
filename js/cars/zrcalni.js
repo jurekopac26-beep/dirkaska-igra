@@ -153,7 +153,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 3.033, y0: 1.55, lean: 0, yc: 1.55, w: 1.24, h: 0.6, comb: 2.6, part: 'hood' },
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' }, rear: { x: -3.052, y: 1.06, z: 0.56, part: 'body' } },
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
-      zadnje_luci: { x: -3.033, zc: 0.86, yc: 1.06, w: 0.26, h: 0.16, s: 0.9, shape: [[-0.12, -0.07], [0.12, -0.07], [0.12, 0.07], [-0.12, 0.07]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -3.036, zc: 0.86, yc: 1.06, w: 0.26, h: 0.16, s: 0.9, shape: [[-0.12, -0.07], [0.12, -0.07], [0.12, 0.07], [-0.12, 0.07]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [3.12, 0.93, 0.42], r: [-3.13, 0.93, 0.3] },
       lovilci_blata: { x: [1.24, -2.98], z: [0.82, 1.24], y: [1.42, 0.32], part: 'body' },
       streha: { x0: -0.1, x1: 0.75, xf: 0.6, xr: 0.1, back: -0.38, part: 'body' },
@@ -308,7 +308,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.box(-3.0, 0.94, 0, 0.1, 0.24, 2.3, 0, D);
         for (const sd of [-1, 1]) { const h = { host: sd < 0 ? 'tailL' : 'tailR' };
           K.rect(-3.052, 1.06, sd * 0.86, 0.3, 0.2, B, { dir: '-x', host: h.host });
-          if (!zm) K.rect(-3.056, 1.0, sd * 0.86, 0.16, 0.05, K.rgb(0xf29a1a), { dir: '-x', host: h.host });
+          if (!zm && !(K.fitted && K.fitted.zadnje_luci)) K.rect(-3.056, 1.0, sd * 0.86, 0.16, 0.05, K.rgb(0xf29a1a), { dir: '-x', host: h.host });   // (under the garage's lamp none: it would cut through the lamp's glass; the lamp has its own indicator)
         }
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-3.055, 1.08, sd * 0.86, 0.2, 0.1, { host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's on the black plates: mounts.zadnje_luci)
         // ---- the rear bumper bar across the frame's end, the towing hitch, the reflectors ----

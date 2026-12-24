@@ -51,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/zadaj.js) the tail lamps' room on the face, where the stock lenses' lit parts are (upright: the face leans in 1.5 cm, so
       // the room's foot 2 mm off the housing; its design's up out to the corner, as RAKETA's), the band across the garnish; the exhaust as
       // stock; the boot lid the deck from its trailing edge to the hoops; the tow points; the flaps behind the arches
-      zadnje_luci: { x: -1.89, zc: 0.5, yc: 0.79, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.155, 0.065], [-0.07, -0.07], [0.08, -0.07], [0.08, 0.065]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -1.893, zc: 0.5, yc: 0.79, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.155, 0.065], [-0.07, -0.07], [0.08, -0.07], [0.08, 0.065]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.906, y: 0.79, w: 0.3, h: 0.05, part: 'body' } },
       auspuh: { x: -1.95, y: 0.27, z: 0.48, r: 0.035, len: 0.12, part: 'bumperR', drum: 0.23, valve: true },
       prtljaznik: { x: [-1.88, -0.93], w: 0.56, part: 'trunk' },

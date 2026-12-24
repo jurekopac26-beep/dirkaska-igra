@@ -53,7 +53,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [1.871, 0.3, 0.25], nose: [1.873, 0.6], intake: [1.871, 0.305, 0.8, 0.2], roof: [0.13, 0.53], pod: [1.873, 0.44, 0.66, 0.5], part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room where the almonds face back (their tips on the tailgate's corners), the garnish across the
       // tailgate; the exhaust as stock (on the rear bumper); the tailgate's upright panel and its glass; the tow points; the flaps behind the arches
-      zadnje_luci: { x: -1.857, zc: 0.45, yc: 0.835, w: 0.14, h: 0.3, s: 0.4, shape: [[-0.045, -0.06], [0.045, -0.06], [0.045, 0.06], [-0.045, 0.06]], hosts: ['tailL', 'tailR'], bar: { x: -1.884, y: 0.86, w: 0.31, h: 0.04, part: 'trunk' } },
+      zadnje_luci: { x: -1.868, zc: 0.45, yc: 0.835, w: 0.14, h: 0.3, s: 0.4, shape: [[-0.045, -0.06], [0.045, -0.06], [0.045, 0.06], [-0.045, 0.06]], hosts: ['tailL', 'tailR'], bar: { x: -1.884, y: 0.86, w: 0.31, h: 0.04, part: 'trunk' } },
       auspuh: { x: -1.93, y: 0.27, z: 0.48, r: 0.035, len: 0.12, part: 'bumperR', drum: 0.23, valve: true },
       prtljaznik: { x: [-1.889, -1.876], glass: -1.765, w: 0.3, part: 'trunk', garnish: [-1.884, 0.86, 0.62, 0.04] },
       vlecne_kljuke: { f: [1.871, 0.24, 0.36], r: [-1.93, 0.33, 0.2] },

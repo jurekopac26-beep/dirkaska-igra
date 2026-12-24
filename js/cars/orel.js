@@ -60,7 +60,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 2.494, y0: 0.27, lean: 0, yc: 0.27, w: 0.66, h: 0.2, comb: 1.25, part: 'bumperF' },
       zmigavci: { front: { x: 2.4945, y: 0.337, z: 0.6, w: 0.2, h: 0.02, part: 'bumperF' }, side: { x: 2.02, y: 0.5, z: 0.985, hosts: ['fenderL', 'fenderR'] }, rear: { x: -2.132, y: 0.6, z: 0.75, part: 'body' } },
       relijske_luci: { bumper: [2.494, 0.27, 0.3], nose: [2.48, 0.6], intake: [2.494, 0.27, 0.66, 0.2], roof: [0.15, 0.5], pod: [2.44, 0.5, 0.6, 0.62], foot: 0.44, feet: 0.38, part: 'bumperF' },
-      zadnje_luci: { x: -2.1115, zc: 0.745, yc: 0.78, w: 0.14, h: 0.3, s: 0.5, shape: [[-0.17, -0.07], [0.17, -0.07], [0.17, 0.07], [-0.17, 0.055]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -2.1145, zc: 0.745, yc: 0.78, w: 0.14, h: 0.3, s: 0.5, shape: [[-0.17, -0.07], [0.17, -0.07], [0.17, 0.07], [-0.17, 0.055]], hosts: ['tailL', 'tailR'] },
       auspuh: { x: -2.16, y: 0.6, z: 0.26, r: 0.05, len: 0.12, valve: true, pipeX: -1.95, drum: 0.54, pipe: 0.54, part: 'body' },
       vlecne_kljuke: { f: [2.494, 0.3, -0.42], r: [-2.13, 0.41, 0.6], behindLamps: true },
       lovilci_blata: { x: [1.02, -1.66], z: [0.68, 0.95], y: [0.34, 0.07], sill: [-0.7, 1.0, 0.31, 0.95], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
