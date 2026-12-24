@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Jebel Hafeet',
     zivali: { a: ['goatW', 'camel'], t: ['waterTank', 'signPost'], open: true },   // (the wild goats on the ledges, a camel or two by the foot of the ridge)
     recId: 'hafit2',   // (the left barrier 2.4 m further out, beyond the downhill lane drawn since 24. 12. 2026: its records and ghost apart from 'hafit')
+    parkedLight: true,   // (the parked cars beside the road: the lighter paints, no black roofs; js/world.js, PC_STARO)
     id: 'hafit', pending: true, name: 'Džebel Hafit, Združeni arabski emirati', theme: 'hafit', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Musandam's
     desc: 'Džebel Hafit, osamljen apnenčast greben na meji z Omanom južno od Al Aina: 4,8 km najbolj ovinkastega dela gorske ceste na njegov severni konec. Od vznožja grebena na 380 m skozi prvi niz lasnic na golem pobočju nad prodnato ravnino, po zaseku v apnenčasti steni in skozi zadnje ovinke do 770 m. Cesta ima dva vozna pasova navzgor in ločen pas navzdol; od prepada jo ves čas loči jeklena ograja.',
