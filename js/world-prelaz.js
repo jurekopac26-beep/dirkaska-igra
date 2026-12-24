@@ -1788,6 +1788,7 @@
 
     API.vergeTop = vergeTop;   // (for L.extra and the edge files chained after it only)
     if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.farLod) L.farLod({ root, out, pMat, wMat, big: pk[2].base });   // (Sa Calobra's, NIZKA: the pasture's small stones and tufts lighter far away, the roadside's tufts hidden as far as the pasture's are: js/world-sacalobra.js)
     API.vergeTop = null;
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */

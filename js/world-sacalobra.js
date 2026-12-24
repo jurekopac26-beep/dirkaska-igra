@@ -283,7 +283,7 @@
   }
 
   // the crags and the big blocks by the road (js/world-prelaz.js builds them: L.crag gives it this in place of World's plain 7-sided
-  // block, for a stone at least 1.9 m in half-width within 60 m of the road). The user's choice b, 24. 12. 2026: broken rock. The plain
+  // block, for a stone at least 1.9 m in half-width within 22 m of the road: CRAG_R, CRAG_D). The user's choice b, 24. 12. 2026: broken rock. The plain
   // block's three rings (the same random numbers in the same order: all else stays where it stood), then between each two points of a
   // ring one more, the middle of the edge drawn in toward the stone's axis (two of the seven sides deep: cracks, dark down the stone), a
   // ledge between the middle ring and the top, the top's edge uneven. No point outside the plain block's outline
@@ -398,6 +398,58 @@
     });
   }
 
+  // NIZKA, the vertex budget (900 thousand; a review's whole lap, 24. 12. 2026: over it at the knot). Three things no eye tells at their
+  // distance, this track's alone: 1. the pasture's small stones and cushions (js/world-prelaz.js, the plants' material; not its boulders) past 60 m each an
+  // octahedron in its box, with the trees' own LOD (API.treeLod: a chunk wholly past 60 m of the camera; a stone of 0.2 to 0.6 m is a
+  // few pixels there); 2. the pasture's tufts of grass past the same 60 m with three blades for nine, each three times as wide at its
+  // foot (the same area of grass); 3. the roadside's tufts and cushions (js/world-chase-bt6.js softScen: 256 m chunks named 'rob', never
+  // hidden) in the list Render hides by distance, as the pasture's tufts beside them are: a chunk gone only when all of it is past the
+  // detail's distance (its own sphere). FAR: the chunks of each, in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
+  const FAR = { stones: 0, tufts: 0, rob: 0 }, FAR_D = 60, TUFT_N = 3;
+  const tuftFar = (g) => {   // (a blade: six vertices, its two sides; the foot's two points at y 0)
+    const P = g.attributes.position, nB = P.count / 6; if (g.index || nB !== Math.round(nB) || nB < TUFT_N * 2) return null;
+    const lo = new THREE.BufferGeometry(), st = Math.round(nB / TUFT_N);
+    for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, A = new a.array.constructor(TUFT_N * 6 * s);
+      for (let b = 0; b < TUFT_N; b++) A.set(a.array.subarray(b * st * 6 * s, (b * st + 1) * 6 * s), b * 6 * s);
+      lo.setAttribute(n, new THREE.BufferAttribute(A, s, a.normalized)); }
+    const Q = lo.attributes.position.array;
+    for (let b = 0; b < TUFT_N; b++) { let mx = 0, mz = 0, n = 0; for (let k = b * 6; k < b * 6 + 6; k++) if (Q[k * 3 + 1] < 1e-6) { mx += Q[k * 3]; mz += Q[k * 3 + 2]; n++; }
+      if (!n) continue; mx /= n; mz /= n;
+      for (let k = b * 6; k < b * 6 + 6; k++) if (Q[k * 3 + 1] < 1e-6) { Q[k * 3] = mx + (Q[k * 3] - mx) * st; Q[k * 3 + 2] = mz + (Q[k * 3 + 2] - mz) * st; } }
+    lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo;
+  };
+  LOOK.farLod = ({ root, out, pMat, wMat, big }) => {
+    FAR.stones = FAR.tufts = FAR.rob = 0;
+    if (!LOD || LOD.tier !== 0) return;
+    const on = !(typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || ''));
+    if (API.treeLod) { const trees = out.treeLod || 0, pos = big && big.attributes.position;   // (the boulders, up to a few metres, keep their shape: held out of the swap)
+      const held = root.children.filter(m => m.isInstancedMesh && m.material === pMat && m.geometry.attributes.position === pos);
+      for (const m of held) m.material = wMat; API.treeLod(root, out, pMat); for (const m of held) m.material = pMat;
+      FAR.stones = out.treeLod || 0; out.treeLod = trees; }
+    const lite = new Map(), L = [];
+    if (on) for (const m of root.children) {
+      if (!m.isInstancedMesh || m.material !== wMat || !m.count) continue;
+      const g = m.geometry; if (!lite.has(g.attributes.position)) lite.set(g.attributes.position, API.ownRnd(() => tuftFar(g)));
+      const lo = lite.get(g.attributes.position); if (!lo) continue;
+      const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+      L.push({ m, full: g, lo, xz });
+    }
+    FAR.tufts = L.length;
+    if (L.length) { const prevCam = out.dyn.afterCam, d2 = FAR_D * FAR_D;
+      out.dyn.afterCam = (cam, car) => {
+        if (prevCam) prevCam(cam, car);
+        const px = cam.position.x, pz = cam.position.z;
+        for (const c of L) { const Q = c.xz; let g = c.lo; for (let k = 0; k < Q.length; k += 2) { const dx = Q[k] - px, dz = Q[k + 1] - pz; if (dx * dx + dz * dz < d2) { g = c.full; break; } }
+          if (c.m.geometry !== g) c.m.geometry = g; }
+      }; }
+    if (API.cullAdd) root.traverse(m => {
+      if (!m.isMesh || m.name !== 'rob' || !m.userData.rob) return;
+      const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++;
+    });
+  };
+
   const prev = LOOK.extra;
   LOOK.extra = function (ctx) {
     if (prev) prev(ctx);
@@ -407,6 +459,7 @@
     cliffs(scen, st); knot(scen, st);
     terraces(scen, st); walls(scen, st);   // (the user's choice b, 23. 11. 2026: the 72 terraces and the 9 walls with the cliffs)
     for (const k of ['faceM', 'terraceM', 'wallM']) st[k] = Math.round(st[k]);
+    st.far = FAR;   // (NIZKA: the chunks of small stones and of tufts with a far shape, the roadside's chunks hidden by distance)
     st.crag = CRAG;   // (the crags and blocks of broken rock, the plain ones, the triangles of the former)
     out.sacalobra = st;   // (what was built: Render.world.sacalobra in the page, for tools/shot.mjs and a check by hand)
   };

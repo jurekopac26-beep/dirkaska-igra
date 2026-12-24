@@ -130,3 +130,14 @@ Velike skale ob cesti niso več gladke in ravno odrezane. [560 m](../slike/sacal
 - **Poenostavljeno zaradi meje risanja**: prva izvedba (vsi balvani do 60 m, 14 točk na obroč) je imela na najtežjem mestu 966 tisoč oglišč (meja 900 tisoč). Zdaj balvan 243 oglišč (prej 99), samo ob cesti. Manjši in bolj oddaljeni balvani ostajajo gladki.
 - Obremenitev (šest vzorcev, telefon, pred → po): klici povprečno 211 → 215, največ 234 → 237; oglišča povprečno 750k → 770k, največ 872k → 889k.
 - Oblika polic in razpok je približek brez vira za posamezno skalo; lege in višine pečin so iz OSM in višinskega modela kot prej. Fizika, trki, os, višina in širina ceste so nespremenjeni.
+
+## Meja risanja pri vozlu 24. 12. 2026 (nizke podrobnosti)
+
+Pregled celega kroga je pri vozlu z mostom nameril več kot 900 tisoč oglišč. Lažje je samo to, česar se na tej razdalji ne vidi; stikalo `L.farLod` v `js/world-prelaz.js`, samo Sa Calobra, samo nizke podrobnosti. [200 m](../slike/sacalobra-faza-3-2412/vozel-200m-pred-po.webp), [220 m](../slike/sacalobra-faza-3-2412/vozel-220m-pred-po.webp)
+
+- **Drobno kamenje in blazinice pašnika**: kos, ki je v celoti dlje kot 60 m od kamere, ima vsak kamen kot oktaeder v svojem okviru (isti prehod kot pri drevesih, `API.treeLod`). 213 kosov. Balvani pašnika (do nekaj metrov) ostanejo, kot so.
+- **Šopi trave pašnika**: dlje kot 60 m tri bilke namesto devetih, vsaka trikrat širša ob tleh. 60 kosov.
+- **Šopi in blazinice ob cesti** (`rob`, kosi po 256 m): prej niso bili nikoli skriti, zdaj jih risanje skrije, ko je ves kos dlje od razdalje podrobnosti (165 m), kot šope pašnika ob njih. 62 kosov.
+- **Izmerjeno** (844 × 390, kamera za avtom, suho, pred → po): cel krog na 100 m največ 891k → 794k oglišč pri 200 m, klici 241 → 227; okoli vozla na 20 m največ 915k → 813k pri 220 m (ponoči 810k). Šest vzorcev preizkusa: klici največ 237 → 231, oglišča povprečno 770k → 708k, največ 889k → 806k. Posnetki pred/po pri 200, 220, 1950 in 3700 m: razlika največ 0,01 % pikslov.
+- Pregledova meritev (955k pri 200 m) je bila višja od moje na isti glavi (891k); razlika v načinu merjenja ni pojasnjena. Zmanjšanje pri vozlu je okoli 100k.
+- Velike skale ob cesti, pečine, zidovi, drevesa, cesta, fizika in trki so nespremenjeni. Pri srednjih in visokih podrobnostih ni spremembe.
