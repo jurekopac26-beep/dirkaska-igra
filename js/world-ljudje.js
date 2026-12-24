@@ -1971,7 +1971,8 @@
         if (dT != null) { for (let k = -1; k <= 1; k++) bakeAt(L.portaloo(0x2f63c9), p.x - fx * o0 + p.tx * k * 1.35, p.z - fz * o0 + p.tz * k * 1.35, Math.atan2(fx, fz)); clear(p.x - fx * o0, p.z - fz * o0, 3.5); } }
       // the path off the middle of the concourse to its gate, as long as it keeps clear of the road
       if (big) { const p = along(blen / 2), l = Math.hypot(p.fx, p.fz) || 1, fx = p.fx / l, fz = p.fz / l, s0 = wo + AR.apron, pts = [[p.x - fx * s0, p.z - fz * s0]]; let s = s0;
-        while (s < s0 + AR.gate) { s += 2; const x = p.x - fx * s, z = p.z - fz * s; if (A.clearance(x, z) < 4 || !free(x, z, 2.6)) break; pts.push([x, z]); }
+        while (s < s0 + (def.standGate || AR.gate)) { s += 2;   // (def.standGate: a track's own length of the path, where a road runs behind a stand)
+          const x = p.x - fx * s, z = p.z - fz * s; if (A.clearance(x, z) < 4 || !free(x, z, 2.6)) break; pts.push([x, z]); }
         if (pts.length > 5) {
           way(pts, AR.path, AR_COL.pave);
           const [gx, gz] = pts[pts.length - 1], g0 = gr(gx, gz, p.y - 3), ax = -fz, az = fx;   // (across the path)

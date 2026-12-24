@@ -101,6 +101,23 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   check('scenery: terrain and land cover 300 m and more round the whole track; 2 grandstands (LAS TERMAS, SANTIAGO) on the left (outside) of Turns 1-2, where the barriers are moved out, SANTIAGO roofed',
     inGrid(def.dem) && inGrid(def.lc) && S.map(s => s[7]).join() === 'LAS TERMAS,SANTIAGO' && S.every(s => s[2] === -1 && s[0] >= W[0] && s[1] <= W[1]) && W[2] === -1 && S[1][4] === 1,
     S.map(s => `${s[7]} ${s[0]}-${s[1]} m`).join(', '));
+  // straight, on OSM's front lines (24. 12. 2026), clear of OSM's service roads: the edge of a 5 m road 1 m and more from the front and from
+  // all of the 13 m behind it; the paving before SANTIAGO and the path to its gate end before the roads on both its sides
+  const sg = (x, z, a, b, c, d) => { const ex = c - a, ez = d - b, t = Math.max(0, Math.min(1, ((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - a - ex * t, z - b - ez * t); };
+  const svcD = (x, z) => { let m = 1e9; for (let k = 0; k < sk.svc.length;) { const c = sk.svc[k]; for (let q = 0; q + 1 < c; q++) m = Math.min(m, sg(x, z, ...sk.svc.slice(k + 1 + q * 2, k + 5 + q * 2))); k += 1 + c * 2; } return m; };
+  const L4 = S.map(s => s[9] || [0, 0, 0, 0]), long = L4.map(l => Math.hypot(l[2] - l[0], l[3] - l[1]));
+  const gaps = L4.map((l, j) => { let m = 1e9; const tx = (l[2] - l[0]) / long[j], tz = (l[3] - l[1]) / long[j];
+    for (let u = 0; u <= 104; u += 2) for (let v = 0; v <= 13; v++) m = Math.min(m, svcD(l[0] + tx * u + tz * v, l[1] + tz * u - tx * v) - 2.5); return m; });   // ((tz, -tx): to the left, away from the road)
+  const W1 = (def.standWalk || [])[0] || [0, 0, [[0, 9]]];
+  check('scenery: both grandstands straight, 102-107 m long (OSM), 1 m and more clear of the edges of the service roads; the paving before SANTIAGO 1.4 m, the paths to the gates 20 m',
+    long.every(v => v > 102 && v < 107) && gaps.every(v => v >= 1) && W1[0] <= S[1][0] && W1[1] >= S[1][1] && W1[2][0][1] === 1.4 && def.standGate === 20,
+    `${long.map(v => v.toFixed(1)).join(', ')} m long, ${gaps.map(v => v.toFixed(1)).join(', ')} m clear`);
+  // the marshals' hut at 200 m on the left: off the real pit lane's asphalt (js/world-realizem15-riohondo.js: LANE) and off the service road
+  const js = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), mv = /postMv: \{ 200: \[([-\d.]+), ([-\d.]+)\] \}/.exec(js('world-riohondo.js'));
+  const lane = JSON.parse(/const LANE = (\[\[[\s\S]*?\]\]),/.exec(js('world-realizem15-riohondo.js'))[1]), hi = T.idx(T.startS + 200 + (mv ? +mv[1] : 0)), ho = T.bl[hi] + (mv ? +mv[2] : 2.4);
+  let laneD = 1e9, wayD = 1e9; for (const [a, b] of [[-1.2, -1.1], [1.2, -1.1], [1.2, 1.1], [-1.2, 1.1]]) { const x = T.px[hi] + T.tx[hi] * a - T.nx[hi] * (ho + b), z = T.pz[hi] + T.tz[hi] * a - T.nz[hi] * (ho + b);
+    for (const l of lane) for (let q = 0; q + 3 < l.length; q += 2) laneD = Math.min(laneD, sg(x, z, ...l.slice(q, q + 4)) - 2.5); wayD = Math.min(wayD, svcD(x, z) - 2.5); }
+  check('scenery: the marshals\' hut at 200 m on the left 0.5 m and more clear of the edges of the real pit lane and of the service road (until 24. 12. 2026 it stood in the pit lane)', laneD >= 0.5 && wayD >= 0.5, `pit lane ${laneD.toFixed(1)} m, service road ${wayD.toFixed(1)} m`);
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { if (past(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]) < 0) inb++; np++; } k += 1 + m * 2; }
   check('scenery: 4 or more service roads (OSM), each of 2 points or more, at most 15 % of their points inside the barriers (where the game\'s run-offs are wider: the world leaves those bits out)',
