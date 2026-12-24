@@ -2,8 +2,8 @@
   python3 tools/monaco/fetch_osm.py <raw>/osm; python3 tools/monaco/osm_merge.py <raw>/osm <raw>/monaco-osm.json
   node tools/monaco/proga.js . <raw>/track.json; python3 tools/monaco/os_osm.py <raw>/monaco-osm.json <raw>/track.json <raw>/os-osm.json
   python3 tools/monaco/build.py <raw> js/data/monaco.js [check.png]        (<raw>/dem/glo30.tif: the DEM tile N43 E007)
-The game's road is a sketch of the circuit, so the real town is bent onto it (warp.py); near the road every point keeps its real side of the
-road and its real distance from it. Houses are moved whole. Nothing may stand in the road: what would is moved off it or left out."""
+The game's road follows the circuit's mapped line (os_igra.py), smoothed: at most 3.5 m beside it. The town is shifted by that small
+difference (warp.py), so near the road every point keeps its real side of the road and its real distance from it. Houses are moved whole. Nothing may stand in the road: what would is moved off it or left out."""
 import base64, json, math, os, sys, zlib
 import numpy as np
 from scipy.spatial import cKDTree
@@ -11,6 +11,7 @@ from scipy.interpolate import griddata
 from scipy.ndimage import grey_opening, gaussian_filter
 from shapely.geometry import Polygon, LineString, Point, MultiPolygon, MultiLineString, box as sbox
 from shapely.strtree import STRtree
+from shapely.ops import unary_union
 from shapely import affinity
 import rasterio
 from PIL import Image, ImageDraw
@@ -196,33 +197,60 @@ steps = [(float(t.get('width', 2)) if str(t.get('width', '')).replace('.', '').i
 WK = {'wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'city_wall': 4}
 walls = [(v, P) for v, P, t in lines(lambda t: WK.get(t.get('barrier')) if not under(t) else None, 300)] + [(5, P) for v, P, t in lines(lambda t: 5 if t.get('natural') == 'cliff' else None, 400)]
 def polys(sel, maxd, simp=0.8, cut=None):
-    o = []
-    for k, wv in WAYS.items():
-        v = sel(wv['t'])
-        if v is None or len(wv['n']) < 4 or wv['n'][0] != wv['n'][-1]: continue
-        P = xy(wv['n'])
+    o = []; areas = [(wv['t'], xy(wv['n']), []) for wv in WAYS.values() if len(wv['n']) > 3 and wv['n'][0] == wv['n'][-1] and sel(wv['t']) is not None]
+    for rv in RELS.values():      # multipolygons whose rings are closed ways (Place du Casino): the outer rings with the holes in them
+        if rv['t'].get('type') != 'multipolygon' or rv['t'].get('building') or sel(rv['t']) is None: continue
+        rg = {'outer': [], 'inner': []}
+        for ty, ref, role in rv['m']:
+            wv = WAYS.get(str(ref))
+            if ty == 'way' and role in rg and wv and len(wv['n']) > 3 and wv['n'][0] == wv['n'][-1]: rg[role].append(xy(wv['n']))
+        areas += [(rv['t'], P, rg['inner']) for P in rg['outer']]
+    for t, P, holes in areas:
+        v = sel(t)
         if len(P) < 4 or gdist(to_game(P[[0, len(P) // 2]])).min() > maxd + 150: continue
         g = Polygon(to_game(dens(P, 8))).buffer(0)
+        for h in holes: g = g.difference(Polygon(to_game(dens(h, 8))).buffer(0))
         if cut is not None: g = g.difference(cut)
         for q in (g.geoms if isinstance(g, MultiPolygon) else [g]):
             q = q.simplify(simp)
-            if isinstance(q, Polygon) and q.area > 6 and q.distance(AX) < maxd: o.append((v, q, wv['t']))
+            if isinstance(q, Polygon) and q.area > 6 and q.distance(AX) < maxd: o.append((v, q, t))
     return o
-GK = lambda t: 2 if t.get('natural') in ('wood', 'scrub') or t.get('landuse') == 'forest' else 1 if t.get('leisure') in ('park', 'garden') or t.get('landuse') in ('grass', 'village_green', 'flowerbed', 'recreation_ground') or t.get('natural') == 'grassland' else 3 if t.get('natural') in ('beach', 'sand') else 4 if t.get('natural') in ('bare_rock', 'scree') else None
+GK = lambda t: 2 if t.get('natural') in ('wood', 'scrub') or t.get('landuse') == 'forest' else 1 if t.get('leisure') in ('park', 'garden') or t.get('landuse') in ('grass', 'village_green', 'flowerbed', 'recreation_ground') or t.get('natural') in ('grassland', 'shrubbery') else 3 if t.get('natural') in ('beach', 'sand') else 4 if t.get('natural') in ('bare_rock', 'scree') else None
 greens = polys(GK, 650, 1.0, COR)
 pools = [(v, q) for v, q, t in polys(lambda t: 1 if t.get('leisure') == 'swimming_pool' and not under(t) else None, 330, 0.5, COR4) if not in_house(q.centroid.coords[0]) and q.area > 20]
 # the ground's surfaces beside the road: 1 asphalt (car parks, service yards), 2 stone paving (pedestrian areas, squares), 3 sports grounds and playgrounds
 def PK(t):
     if under(t) or t.get('building') or t.get('parking') in ('underground', 'multi-storey', 'rooftop'): return None
     if t.get('amenity') == 'parking' or (t.get('highway') in ('service', 'residential', 'unclassified', 'tertiary') and t.get('area') == 'yes'): return 1
-    if t.get('highway') in ('pedestrian', 'footway') or t.get('place') == 'square': return 2
+    if t.get('highway') in ('pedestrian', 'footway') or t.get('place') == 'square': return 1 if t.get('surface') == 'asphalt' else 2      # (the esplanade by the harbour is asphalt)
     if t.get('leisure') in ('pitch', 'playground'): return 3
     return None
 paved = []
+TUNP = LineString(G[int(TUN[0]) - 4:int(TUN[1]) + 4]).buffer(44, cap_style=2)      # the hill over the tunnel has its own surface
 for v, q, t in polys(PK, 230, 0.5, COR):
-    q = q.difference(seaP)
+    q = q.difference(seaP).difference(TUNP)
     for g in (q.geoms if isinstance(q, MultiPolygon) else [q]):
-        if isinstance(g, Polygon) and g.area > 25: paved.append((v, Polygon(g.exterior)))
+        if isinstance(g, Polygon) and g.area > 25: paved.append((v, Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area > 12])))
+# mapped pavements (footway=sidewalk): lines, 2 m wide unless tagged; within 90 m of the road, clear of the streets, the houses, the quay's own strip and what is paved already
+walk = []
+for wv in WAYS.values():
+    t = wv['t']
+    if t.get('footway') != 'sidewalk' or t.get('surface') == 'asphalt' or under(t) or len(wv['n']) < 2: continue
+    P = to_game(dens(xy(wv['n']), 6))
+    if gdist(P).min() < 90: walk.append(LineString(P).buffer((float(t['width']) if str(t.get('width', '')).replace('.', '').isdigit() else 2.0) / 2, cap_style=2, join_style=2))
+walk = unary_union(walk).intersection(AX.buffer(90)).difference(COR).difference(seaP.buffer(13)).difference(unary_union([LineString(P).buffer(max(3.2, w) / 2 + 0.2) for w, P in roads] + [k[0].buffer(0.05) for k in kept] + [q for v, q in paved] + [TUNP]))
+nw = 0
+for g in walk.geoms:
+    g = g.buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.25)
+    for q in (g.geoms if isinstance(g, MultiPolygon) else [g]):
+        if q.area > 8: paved.append((2, Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area > 4]))); nw += q.area
+print('sidewalks m2', round(nw))
+# basins of fountains and small ponds: water at the ground's level (the square before the casino)
+basins = [q for v, q, t in polys(lambda t: 1 if (t.get('amenity') == 'fountain' or t.get('natural') == 'water') and not under(t) else None, 160, 0.3, COR4) if 8 < q.area < 900 and not in_house(q.centroid.coords[0])]
+# the paddock side: the outline mapped for the pit building (put up for some weeks a year) and the lines of the pit lane and its exit
+pit_h = [Polygon(to_game(xy(wv['n']))) for wv in WAYS.values() if wv['t'].get('line') == 'yes' and 'pit lane' in wv['t'].get('name', '').lower() and wv['n'][0] == wv['n'][-1]]
+pit_l = [LineString(to_game(dens(xy(wv['n']), 6))).simplify(0.1) for wv in WAYS.values() if wv['t'].get('highway') == 'raceway' and 'stands' in wv['t'].get('name', '')]
+print('basins', [round(b.area) for b in basins], 'pit', [round(p.area) for p in pit_h], [round(l.length) for l in pit_l], 'pit to road', [round(p.distance(COR), 1) for p in pit_h])
 paved.sort(key=lambda a: (a[0] != 2, -a[1].area))      # drawn in this order: paving first, then asphalt and sports grounds over it
 if os.environ.get('MC_LIST'):
     for v, q in paved:
@@ -277,7 +305,7 @@ for k, t in NT.items():
         p = to_game(NODES[k])[0]
         if gdist(p)[0] < 400 and not COR.contains(Point(p)): lamps.append((p[0], p[1]))
 mapped = len(trees)
-# ---- street furniture, mapped points only: 0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue on a plinth ----
+# ---- street furniture, mapped points only: 0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue on a plinth, 6 litter bin, 7 planter ----
 furn = []
 def fkind(t):
     if t.get('barrier') == 'bollard': return 0
@@ -286,6 +314,8 @@ def fkind(t):
     if t.get('man_made') == 'flagpole': return 3
     if t.get('amenity') == 'fountain': return 4
     if t.get('tourism') == 'artwork' and t.get('artwork_type', 'statue') in ('statue', 'sculpture', 'bust'): return 5
+    if t.get('amenity') == 'waste_basket': return 6
+    if t.get('man_made') == 'planter': return 7
     if t.get('historic') == 'memorial' and t.get('memorial', 'statue') in ('statue', 'bust', 'stele'): return 5
     return None
 for k, t in NT.items():
@@ -293,7 +323,7 @@ for k, t in NT.items():
     if fk is None: continue
     p = to_game(NODES[k])[0]
     if gdist(p)[0] < 160 and not COR.buffer(0.5).contains(Point(p)) and not seaP.contains(Point(p)) and not in_house(p): furn.append((p[0], p[1], fk))
-print('furniture', len(furn), [sum(1 for f in furn if f[2] == i) for i in range(6)])
+print('furniture', len(furn), [sum(1 for f in furn if f[2] == i) for i in range(8)])
 # ---- zebra crossings on the circuit's own road: mapped crossing nodes within 4 m of the real axis, as metres along the game's lap from the start line ----
 cross = []
 for k, t in NT.items():
@@ -359,7 +389,9 @@ D['roads'] = [[q1(w), flat(P)] for w, P in roads]
 D['steps'] = [[q1(w), flat(P)] for w, P in steps]
 D['walls'] = [[v, flat(P)] for v, P in walls]
 D['pools'] = [flat(ring_of(q)) for v, q in pools]
-D['paved'] = [[v, flat(ring_of(q))] for v, q in paved]
+D['paved'] = [[v, flat(ring_of(q))] + [flat(np.array(h.coords)[:-1]) for h in q.interiors] for v, q in paved]
+D['basins'] = [flat(ring_of(q)) for q in basins]
+D['pit'] = dict(h=[flat(ring_of(p)) for p in pit_h], l=[flat(l.coords) for l in pit_l])
 D['piers'] = [[k, flat(ring_of(p))] for k, p in piers]
 D['boats'] = [v for b in boats for v in (q1(b[0]), q1(b[1]), q1(b[2]), int(round(math.degrees(b[3]))))]
 D['trees'] = [v for t in trees for v in (q1(t[0]), q1(t[1]), t[2])]
@@ -369,11 +401,11 @@ D['cross'] = [int(round(c)) for c in cross]
 D['far'] = dict(na=NA, r=FR[:-1], lo=0, step=fstp, base=0, b64=base64.b64encode(np.clip(np.round(FH / fstp), 0, 255).astype(np.uint8).tobytes()).decode())
 D['ring'] = dict(x=round(float(ctr[0]), 1), z=round(float(ctr[1]), 1), na=NA, t=[round(r, 4) for r in ring])
 HEAD = """/* Monte Carlo (theme 'monaco'): the town round the road for js/world-monaco.js. GENERATED by tools/monaco/build.py (docs/proge/monaco.md):
-   OpenStreetMap (ODbL) bent onto the game's road, Copernicus DEM GLO-30 for the ground. Lengths in decimetres, x east, z south.
+   OpenStreetMap (ODbL) shifted by at most a few metres to the game's smoothed road, Copernicus DEM GLO-30 for the ground. Lengths in decimetres, x east, z south.
    dem: the ground (bytes * step m above the sea, 14 m cells); lc: land cover (7 m cells, run-length: 0 town, 1 lawns and gardens, 2 woods,
    3 beach, 4 rock); sea: the sea's outline; bld [x0, z0, height, kind (0 house, 1 church, 2 tower, 3 roof, 4 diving tower; +8 over the tunnel), outline from
-   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; paved [1 asphalt yard or parking, 2 stone paving, 3 pitch or playground, ring]; piers
-   [1 breakwater, outline]; boats x, z, length, heading (degrees); trees x, z, kind (0 broadleaf, 1 palm, 2 pine); lamps x, z; furn x, z, kind (0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue); cross: zebra crossings, whole metres along the lap from the start line; ring: the
+   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; paved [1 asphalt yard or parking, 2 stone paving, 3 pitch or playground, ring, holes...]; piers
+   [1 breakwater, outline]; boats x, z, length, heading (degrees); trees x, z, kind (0 broadleaf, 1 palm, 2 pine); lamps x, z; furn x, z, kind (0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue, 6 litter bin, 7 planter); basins: water of fountains and ponds; pit: h the outline mapped for the pit building, l the pit lane's lines; cross: zebra crossings, whole metres along the lap from the start line; ring: the
    horizon (the tangent of the highest ground's angle by direction, from x, z). */
 """
 open(out, 'w').write(HEAD + 'var MC_DATA = ' + json.dumps(D, separators=(',', ':')) + ';\n')
