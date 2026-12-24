@@ -488,6 +488,17 @@
   // in hauba se zapre.«: hoodView: the bonnet up and the camera over the bay with no menu; a part or the bonnet tapped: its menu)
   let hoodView = false;
   function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) G.bayCam(false); }   // (#1766, 19. 12.: the camera back, the bonnet stays up till tapped)
+  // (24. 12. 2026: a menu's first laying out takes several times the next ones' time (its styles, its fonts, each word's shape): done
+  // ahead once the garage stands still, one part's words a step (G.work, resting while the finger turns the car), in a stand-in not seen
+  // and not read out)
+  function* menuPrep() {
+    const M = $('g-menu'), d = document.createElement('div'); d.className = 'g-menu bot'; d.setAttribute('aria-hidden', 'true'); d.style.visibility = 'hidden';
+    const lay = (h) => { d.innerHTML = h; M.parentNode.insertBefore(d, M); void d.offsetHeight; d.remove(); };
+    yield 1; if (menu) return; lay('<div class="g-mb"><button class="back">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy ok">' + esc(tr('NAMEŠČENO ✓')) + '</button><button class="buy">' + esc(tr('KUPI IN NAMESTI · {0}', eur(0))) + '</button></div>');
+    for (const el of new Set([...PV_EL, ...Object.keys(EL)])) { const E = EL[el]; if (!E || !E.c || D4[el] || !shows(el)) continue;
+      yield 1; if (menu) return; lay('<div class="g-mt">' + E.c.map((q, i) => '<button><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div><div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mx g-rel"><button>' + esc(L2(E.n)) + ' ›</button></div>');
+      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' + eur(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
+  }
   function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
@@ -985,6 +996,7 @@
   }
 
   let last = 0, hold = false, skip = 0, odd = false;   // (hold: the tests step the clock themselves, advance)
+  let mpOn = false;   // (the menu laid out ahead: menuPrep)
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
   /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
@@ -1073,6 +1085,7 @@
     // while a picture on the screen is waited for, up to 0.2 s)
     if (!hold && G.calm && ((skip += dt) < 1 / 31 || (!G.idle && ((odd = !odd) || (skip < 0.2 && G.urgent))))) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
+    if (!mpOn && !hold && G.ready && G.calm) { mpOn = true; G.work(menuPrep(), 1); }
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
     // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait

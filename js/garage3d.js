@@ -4886,6 +4886,21 @@ const Garage3D = (function () {
     if (DIM.hi) { DIM.mat.uniforms.uK.value = 1; camera.layers.set(DIM_H); renderer.render(scene, camera); } renderer.autoClear = ac;   // (N22: r 0.5 bright, 1 bright and outlined)
     scene.background = bg; scene.overrideMaterial = ov; camera.layers.mask = ly; renderer.shadowMap.enabled = sh; renderer.setClearColor(cc, ca);
   }
+  // (24. 12. 2026: the shader programs the first tap on a car needs, linked ahead once the garage is shown, one a step, while nothing
+  // is touched (a job of rank 1): the first tap no slower than the next ones. A triangle of no size drawn with each material: nothing
+  // seen; the programs stay (PROG_KEEP).)
+  function* tapPrep() {
+    yield 1; const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3));
+    const o = new THREE.Mesh(g, null); o.raycast = () => {}; o.frustumCulled = false;
+    try {
+      o.material = litMat(); scene.add(mainOnly(o)); yield 1; scene.remove(o); yield 1;
+      if (POST.on && POST.rt && !DIM.on) { o.layers.set(DIM_L); o.layers.enable(DIM_O); scene.add(o); const q = DIM.only; DIM.only = q || {}; try { dimMask(); } finally { DIM.only = q; scene.remove(o); } }
+    } finally { scene.remove(o); g.dispose(); }
+    // (what a tap runs, run once on the car shown, all shut again in the same step, so nothing of it is drawn: a tap's look for the part,
+    // then a door open a hair and shut (the body's bytes as they were))
+    yield 1; if (!cur || busy) return; pick(innerWidth / 2, innerHeight / 2);
+    yield 1; if (!cur || busy || OPN.cv) return; const L = hinged(cur, 'doorL'); if (L) { L.set(0.01); L.close(); }
+  }
   function tapMark(blue, orange, car, only) { tapMarkOff(); DIM.only = car && only || null; if (DIM.only && DIM.only.part !== 'hood') blue = orange = null;   // (a part of the car tapped: no marks on the shelves, only the part bright (maketa, 18. 12.))
     const M = tapMats(); let rg = false, dw = null; const add = (g, m, ro) => { const o = new THREE.Mesh(g, m); o.renderOrder = ro; o.frustumCulled = false; o.userData.rgl = rg; drwMark(o, dw); scene.add(mainOnly(o)); TAPM.list.push(o); };
     for (const k of orange || []) { const it = tapOf(k); rg = !!it && it.bay != null; dw = it ? it.drw : null; if (it && k !== blue) add(tapGeo(it), M.orange, 6); }
@@ -9556,7 +9571,7 @@ const Garage3D = (function () {
     puffs = new Puffs(1400, false); sparks = new Puffs(900, true); scene.add(puffs.pts, sparks.pts); buildSvc(); buildFlames();
     Render.garageLight(new V3(1, 0.35, 0.1).normalize(), 0xffe2bc, 0.3, 0xffffff);   // (the glint on the paint and the glass, its fresnel rim: from the sunny right door, warm, low; overhead the rear glass seen from behind went white)
     bindInput(canvas);
-    ready = true; work(sndPrep(), 1); if (PST.want) poster(PST.want);
+    ready = true; work(sndPrep(), 1); work(tapPrep(), 1); if (PST.want) poster(PST.want);
   }
   /* (24. 12. 2026) The picture's resolution while the finger turns the car: lowered a little, in small steps (STEP, not under MIN of
      the page's own), ONLY on a device measured slow at the turn (the frames' mean gap over a window of N above LIM); the full one

@@ -11,8 +11,9 @@
 //     counted a frame); it does follow the car.
 //  6. No car built whole in one go: the work of one callback counted by its Math calls (a part's menu, a tile, the menu shut, another car),
 //     a car built whole the measure; no picture packed on the page's thread (toDataURL).
+//  7. The first tap on an old car's door: no program linked at the tap, all prepared ahead while nothing is touched.
 //   node tests/browser/garaza-tekoca.test.mjs
-// @run 180 s
+// @run 240 s
 // @run with ^js\/(garage|garage3d|garage-videz|garage-anim-deli)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -23,7 +24,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(() => { const N = window.__n = { link: 0, read: 0, ray: 0 };
+  await ctx.addInitScript(() => { const N = window.__n = { link: 0, read: 0, ray: 0 };
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) { if (!C) continue; const P = C.prototype, l = P.linkProgram, r = P.readPixels;
       P.linkProgram = function (...a) { N.link++; return l.apply(this, a); }; P.readPixels = function (...a) { N.read++; return r.apply(this, a); }; } });
   // (the guide of the first visit seen: it comes 0.4 s after the page is ready and would lie over the car, the taps caught by it)
@@ -104,6 +105,15 @@ try {
     await act('car', () => { __garage.S.cars.ris && (__garage.S.cars.ris.own = true); __garage.pickCar('ris'); });
     const L = ['menu', 'tile', 'shut', 'car'].map(k => r[k]);
     T.check('a part\'s menu, a tile, the menu shut, another car: cars built, never one whole in one go (a callback under 0.8 of a car\'s work), no picture packed on the page\'s thread', r.whole > 1000 && L[0][1] > r.whole && L[3][1] > r.whole && L.every(q => q[0] < r.whole * 0.8 && q[2] === 0), JSON.stringify(r)); }
+  // the first tap on an old car's door after the garage opens: its work prepared while nothing is touched (js/garage3d.js tapPrep), no program linked at the tap
+  { await page.close(); const pg = await ctx.newPage(); pg.on('pageerror', e => errors.push(e.message));
+    await pg.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'ev', lang: 'sl', sound: true, guide: 1, flag: '', cars: { ev: { own: true } } })));
+    await pg.goto(srv.base + '/garaza.html'); await pg.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+    await pg.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 120000 });
+    const at = await pg.evaluate(() => { const b = document.getElementById('g-gl').getBoundingClientRect(); for (let y = 270; y < 440; y += 8) for (let x = 40; x < 380; x += 8) { const hit = (dx) => { const h = Garage3D.pick(x + dx, y); return h && h.key === 'car:door'; }; if (hit(0) && hit(6) && hit(-6)) return [b.left + x, b.top + y]; } return null; });
+    const n0 = await pg.evaluate(() => __n.link); if (at) await pg.mouse.click(at[0], at[1]);
+    const r = await pg.evaluate((n0) => new Promise(res => { let n = 0; const f = () => (++n < 4 ? requestAnimationFrame(f) : res({ el: (__garage.menu || {}).el || null, link: __n.link - n0 })); f(); }), n0);
+    T.check('the first tap on an old car\'s door: its menu opens, no shader program linked at the tap and the two frames after it (prepared ahead)', !!at && r.el === 'vrata' && r.link === 0, JSON.stringify({ at, ...r })); }
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();
