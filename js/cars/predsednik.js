@@ -96,9 +96,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       soncni_pas: { x: [0.81, 0.92], lift: 0.004 }, zamasek: { x: -2.35, y: 0.8, z: 0.97, r: 0.04 },
       celjusti: { r: [0.09, 0.16], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay (no floor): the filter on its shelf on the block's left (its duct to the
-      // left bank), the battery against the firewall, the turbo on the block's front, left of the belt (its pipe into the left head),
+      // left bank), the battery against the firewall, the turbo against the block's front (its pipe back to the lug on the left head),
       // the control box on the valley behind the intake; the struts up to the wheel wells' liners, the bars over the floor
-      filter_zraka: { x: 1.9, y: 0.45, z: -0.45 }, akumulator: { x: 1.252, y: 0.3, z: -0.55, back: true }, turbo: { x: 2.594, y: 0.45, z: -0.15, twin: [-0.1, 0.07] }, cip: { x: 1.8, y: 0.71, z: 0 },
+      filter_zraka: { x: 1.9, y: 0.45, z: -0.45 }, akumulator: { x: 1.252, y: 0.3, z: -0.55, back: true }, turbo: { x: 2.61, y: 0.45, z: -0.2 }, cip: { x: 1.8, y: 0.71, z: 0 },
       vzmeti: { in: 0.15, top: 0.785 }, amortizerji: { in: 0.15, top: 0.76 }, stabilizatorji: { in: 0.15, floor: [0.28, 0.27] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, the three boxes (the long bonnet, the cabin under a long flat roof,
