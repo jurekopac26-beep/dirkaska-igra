@@ -1,14 +1,16 @@
 // @run 600 s
-// @run with ^js/(garage|garage-shop|garage3d|garage-anim-deli|deli)\.js$|^js/deli/|^js/data/deli\.js$|^garaza\.html$
+// @run with ^js/(garage|garage-shop|garage3d|garage-anim-deli|deli|render|core)\.js$|^js/(deli|cars)/|^js/data/deli\.js$|^garaza\.html$
 // The garage's parts changed on a phone (412 × 915, touch, deviceScaleFactor 1; K164, 24. 12. 2026), for every part a car's garage offers
 // (__garage.shows; GarageShop.EL without the paint, which has no menu):
 //  - the menu opens, its tile and its buy button are tapped as on a phone (a real touch on the button's middle)
 //  - the price: the tile's, the buy button's and the coins taken are the same, and the garage's own (__garage.price)
 //  - after the buy the car on the table has the part (Garage3D.cur.spec.deli) and it is seen: the car alone, drawn from five sides
 //    (front left, rear right, the side, from above, from below), differs from the stock car's pictures; a part seen from no side but
-//    with the car's meshes changed (under the bonnet, behind the rims) is noted apart
+//    with the car's meshes changed (under the bonnet, behind the rims) is noted apart. Neither: a failure on a car with a kit of its own
+//    (M.kit), only listed on the cars without one (K186, K195, K201 and jure's KAZE give them their parts)
 //  - ↺ SERIJSKO (a light drawer: its stock tile and the button) is tapped: no coins taken or given back, the car has no part, its
-//    pictures are the stock car's again
+//    pictures are the stock car's again: a failure if not, on every car (the head lamps only listed until K223 is in, see K223 below)
+//  - the garage's price other than the list's: a note only (the list itself is checked by the Node tests of the garage's shop)
 // The option bought turns with the car and the part, so that the cars together try all sixteen.
 // By default three cars (KOLIBRI: draws every part; MRAVLJA: the fewest; KAZE: no kit of its own). All the cars, as for the report of
 // 24. 12. 2026 (docs/deli-telefon.md): DELI_AVTI=vsi (or a list: DELI_AVTI=kolibri,levs), in DELI_STRANI pages at once (4), the
@@ -23,6 +25,8 @@ const WANT = (process.env.DELI_AVTI || 'kolibri,mravlja,kaze').split(',').map(s 
 const PAGES = Math.max(1, +process.env.DELI_STRANI || (WANT[0] === 'vsi' ? 4 : 3)), SLIKE = process.env.DELI_SLIKE || '', IZPIS = process.env.DELI_IZPIS || '';
 const BREZ = (process.env.DELI_BREZ || '').split(',').filter(Boolean), DELI = (process.env.DELI_DELI || '').split(',').filter(Boolean);   // (cars left out of »vsi«; only these parts (barva: the paint))
 const VIEW = { width: 412, height: 915 };
+// (↺ SERIJSKO of the head lamps leaves them lit until K223 (garaza/zarometi-serijsko-2412) is merged: its test's file tells, no edit here then)
+const K223 = fs.existsSync(new URL('./garaza-zarometi-serijsko.test.mjs', import.meta.url));
 const srv = await serve();
 const browser = await launch();
 const rows = [], errors = [];
@@ -158,7 +162,7 @@ try {
         if (row.paid !== m.gar) row.bad.push(`coins taken ${row.paid}, the price ${m.gar}`);
         if (!b.part || b.part[0] !== t || b.part[1] !== j || b.deli !== row.opt) row.bad.push(`the car does not have the part (saved ${JSON.stringify(b.part)}, on the table ${b.deli})`);
         const px = Math.max(...b.d);
-        if (px < 4) { if (b.geo) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else row.vis.push('not seen on the car (no picture and no mesh of the car changed)'); }
+        if (px < 4) { if (b.geo) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else (info.kit ? row.bad : row.vis).push('not seen on the car (no picture and no mesh of the car changed)'); }
         // 3. back to stock
         await page.evaluate(([el]) => { __garage.closeMenu(); __garage.openMenu({ el }); }, [el]);
         await page.evaluate(() => __garage.advance(0.6)); await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 15000 }).catch(() => {});
@@ -177,7 +181,7 @@ try {
         if (s.busy) row.bad.push('the show back to stock does not end');
         if (s.money !== b.money) row.bad.push(`back to stock changed the coins by ${s.money - b.money}`);
         if (s.part || s.deli) row.bad.push(`the part is still on the car (saved ${JSON.stringify(s.part)}, on the table ${s.deli})`);
-        if (Math.max(...s.d) >= 4) row.vis.push(`the stock car does not look as before (pixels changed by side: ${s.d.join(' ')})`);
+        if (Math.max(...s.d) >= 4) (el === 'zarometi' && !K223 ? row.vis : row.bad).push(`the stock car does not look as before (pixels changed by side: ${s.d.join(' ')})`);
         else if (!s.geo) await page.evaluate(() => { __dt.keep.g0 = __dt.sig(); });   // (the same pictures, the meshes' sums moved a little: the next part measured from here)
         if ((row.bad.length || row.vis.length || row.late) && SLIKE && s.png) { fs.writeFileSync(path.join(SLIKE, `${id}-${el}.png`), Buffer.from(s.png.split(',')[1], 'base64')); row.pic = `${id}-${el}.png`; }
         if (row.bad.length || row.vis.length) console.log(`  [${w}] ${id} · ${el} ${row.opt} (${row.name_opt}): ${row.bad.concat(row.vis).join('; ')}`);
@@ -201,7 +205,7 @@ try {
           if (C1.col !== to) row.bad.push(`the car's colour is ${C1.col}, the circle tapped ${to}`);
           if (HEX != null && C1.hex !== HEX) row.bad.push(`the car on the table has the colour ${C1.hex && C1.hex.toString(16)}, the circle's is ${HEX.toString(16)}`);
           if (row.paid) row.bad.push(`the paint took ${row.paid} coins (it is free)`);
-          if (Math.max(...b) < 40) row.vis.push(`the new colour is not seen on the car (pixels changed by side: ${b.join(' ')})`);
+          if (Math.max(...b) < 40) (info.kit ? row.bad : row.vis).push(`the new colour is not seen on the car (pixels changed by side: ${b.join(' ')})`);
           // back: the first colour's circle (one of the eight on the floor), else the garage's own call
           const sp2 = await find();
           if (sp2[C0.col]) await page.touchscreen.tap(sp2[C0.col][0], sp2[C0.col][1]); else { row.note.push(`the first colour (${C0.col}) has no circle on the floor: painted back by the garage's own call`); await page.evaluate((c) => __garage.doPaint(c), C0.col); }
@@ -209,7 +213,7 @@ try {
           const C2 = await st(), d = await page.evaluate((keep) => { const K = __dt.keep, s2 = __dt.shots(), d = __dt.diff(K.s0, s2); return { d, png: keep ? __dt.png([K.s0, K.s1, s2]) : null }; }, !!SLIKE);
           row.back = d.d;
           if (C2.col !== C0.col) row.bad.push(`painted back: the colour is ${C2.col}, it was ${C0.col}`);
-          if (Math.max(...d.d) >= 4) row.vis.push(`the car in its first colour again does not look as before (pixels changed by side: ${d.d.join(' ')})`);
+          if (Math.max(...d.d) >= 4) row.bad.push(`the car in its first colour again does not look as before (pixels changed by side: ${d.d.join(' ')})`);
           if ((row.bad.length || row.vis.length) && SLIKE && d.png) { fs.writeFileSync(path.join(SLIKE, `${id}-barva.png`), Buffer.from(d.png.split(',')[1], 'base64')); row.pic = `${id}-barva.png`; } }
         if (row.bad.length || row.vis.length) console.log(`  [${w}] ${id} · barva ${row.opt || ''}: ${row.bad.concat(row.vis).join('; ')}`); }
       // (the car left as it was found: stock, for the next visit)
@@ -225,9 +229,8 @@ try {
   if (IZPIS) fs.writeFileSync(IZPIS, JSON.stringify(rows, null, 1));
   for (const id of cars) { const R = rows.filter(r => r.car === id), bad = R.filter(r => r.bad.length);
     T.check(`${id}: ${R.length} changes (parts and the paint) tapped, at the garage's price, on the car, back to stock`, R.length > 0 && !bad.length, bad.map(r => `${r.el}${r.opt ? ' ' + r.opt : ''}: ${r.bad.join('; ')}`).join(' | ')); }
-  // (what is seen: listed, not a failure here: the cars without a kit of their own draw few of their parts, the head lamps stay lit after
-  // their change; the list of 24. 12. 2026 is in docs/deli-telefon.md)
-  const vis = rows.filter(r => r.vis.length); console.log(`seen on the car, to look at: ${vis.length} of ${rows.length} changes` + (vis.length ? ' (' + [...new Set(vis.map(r => r.car))].join(' ') + ')' : ''));
+  // (listed, no failure: the parts not drawn on the cars without a kit of their own, the head lamps left lit until K223; docs/deli-telefon.md)
+  const vis = rows.filter(r => r.vis.length); console.log(`seen on the car, to look at (no failure): ${vis.length} of ${rows.length} changes` + (vis.length ? ' (' + [...new Set(vis.map(r => r.car))].join(' ') + ')' : ''));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
