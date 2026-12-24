@@ -1,34 +1,20 @@
 /* =========================================================================
-   LJUDJE OB PROGI 4: pet večjih skupin gledalcev z rekviziti (izbira uporabnika 17. in 18. 11. 2026,
-   docs/ljudje-predlogi.md, »Skupine gledalcev in dejavnosti v ozadju v slikah«): osem starodobnikov,
-   iz prtljažnikov in kesonov, na hlodih, terasa na zabojnikih, balon na vroč zrak.
-   Po ena skupina na vsaki pravi progi, ki ni dirkališče (SITES spodaj, mesta iz tools/ljudje/mesta.mjs).
-   Sledi gum od ceste do vozil, fotografi (osebje) na zabojnikih in ob ograji, balon ~40 m od ceste.
+   LJUDJE OB PROGI 4: večje skupine gledalcev z rekviziti (izbira uporabnika 17. in 18. 11. 2026,
+   docs/ljudje-predlogi.md, »Skupine gledalcev in dejavnosti v ozadju v slikah«): iz prtljažnikov in kesonov,
+   na hlodih, terasa na zabojnikih. Samo na štirih progah (odločitev uporabnika 24. 12. 2026; SITES spodaj,
+   mesta iz tools/ljudje/mesta.mjs). Sledi gum od ceste do vozil, fotografi (osebje) na zabojnikih in ob ograji.
    Na World.peopleKit kot js/world-ljudje3.js; brez imen, napisov in znamk.
    ========================================================================= */
 (function () {
   'use strict';
   const K = World.peopleKit; if (!K) return;
-  const { S, L, ITEMX, POSEX, MOTION, RATE, SITES, STAFF_SCENES, HATX, rnd, pick, box, cyl, sph, grp, bar, pal } = K;
+  const { S, L, ITEMX, POSEX, RATE, SITES, rnd, pick, box, cyl, grp, bar } = K;
   const site = (id, list) => { (SITES[id] || (SITES[id] = [])).push(...list); };
-    const TAU = Math.PI * 2, PI2 = Math.PI / 2, TYRE = 0x16171a;
+    const PI2 = Math.PI / 2, TYRE = 0x16171a;
     const MAT = new Map(), lamOf = (c) => { let m = MAT.get(c); if (!m) MAT.set(c, m = new THREE.MeshLambertMaterial({ color: c })); return m; };
     const shade = (c, f) => (Math.min(255, Math.round(((c >> 16) & 255) * f)) << 16) | (Math.min(255, Math.round(((c >> 8) & 255) * f)) << 8) | Math.min(255, Math.round((c & 255) * f));
-    const tri2 = (A, B, C3, col) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...A, ...B, ...C3, ...A, ...C3, ...B], 3)); return new THREE.Mesh(g, lamOf(col)); };
-    const quad2 = (A, B, C3, D, col) => grp(tri2(A, B, C3, col), tri2(A, C3, D, col));
-    const smokeAt = (n, h, col, op, spread, x, y, z) => { const o = new THREE.Object3D(); o.userData.smoke = { n, h, col, op, spread }; o.position.set(x || 0, y || 0, z || 0); return o; };
-    const wheelX = (r, w, x, y, z, hub) => grp(cyl(r, r, w, 12, TYRE, x, y, z, { rz: PI2 }), cyl(r * 0.52, r * 0.52, w + 0.03, 8, hub || 0xb9bec6, x, y, z, { rz: PI2 }));   // (its axle along x)
-    const wheelZ = (r, w, x, y, z, hub) => grp(cyl(r, r, w, 12, TYRE, x, y, z, { rx: PI2 }), cyl(r * 0.52, r * 0.52, w + 0.03, 8, hub || 0xb9bec6, x, y, z, { rx: PI2 }));   // (its axle along z)
     const at = (g, x, y, z, ry) => { g.position.set(x || 0, y || 0, z || 0); if (ry) g.rotation.y = ry; return g; };
     const P_ = (base, extra) => Object.assign({}, base, extra);
-    // a line of little flags from A to B (it sags), in the colours
-    function bunting(A, B, cols, sag, step) {
-      const g = grp(), L0 = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), n = Math.max(2, Math.round(L0 / (step || 0.4)));
-      const Pt = (u) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u - (sag == null ? 0.25 : sag) * 4 * u * (1 - u), A[2] + (B[2] - A[2]) * u];
-      for (let k = 0; k < n; k++) { const p = Pt(k / n), q = Pt((k + 1) / n); g.add(bar(p, q, 0.014, 0x3a3d42)); g.add(tri2(p, q, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 0.3, (p[2] + q[2]) / 2], cols[k % cols.length])); }
-      return g;
-    }
-    const BUNT = [0xd8262a, 0xf2c21a, 0x2f63c9, 0xf2f2ee, 0x2f9a48];
     const SITB = { hy: 0.5, hp: [1.5, 1.5], kn: [1.5, 1.5] };
     // sitting and watching: a wave, both arms up, pointing, a flag waved, binoculars (on the head: at the eyes)
     POSEX.m_sitWave = (t, s) => P_(SITB, { lean: -0.05, shz: [0.12, 2.35 + 0.25 * s], shx: [0.35, 0.2], el: [0.9, 0.55] });
@@ -41,7 +27,6 @@
     Object.assign(RATE, { m_sitWave: 7.5, m_sitCheer: 6.5, m_sitFlagWave: 6.5 });
     POSEX.m_sitNazdrav = (t, s) => P_(SITB, { lean: -0.04, shz: [0.12, 0.45], shx: [0.35, 2.25 + 0.12 * s], el: [0.9, 0.3] });
     Object.assign(RATE, { m_sitNazdrav: 5 });
-    const strip = (x, w, y1, z1, y2, z2, col, t) => { const dy = y2 - y1, dz = z2 - z1; return box(w, t || 0.04, Math.hypot(dy, dz) + 0.02, col, x, (y1 + y2) / 2, (z1 + z2) / 2, { rx: -Math.atan2(dy, dz) }); };
     // flat shapes on the ground in the scene's frame (as js/world-ljudje3.js): a prop at a0, b0 whose child undoes its place
     const _M = new THREE.Matrix4(), _P = new THREE.Vector3(), _Q = new THREE.Quaternion(), _E = new THREE.Euler(), _S1 = new THREE.Vector3(1, 1, 1);
     function ground(C, F, a0, b0, parts) {
@@ -74,12 +59,7 @@
       });
       ground(C, F, 0, 1, [{ col: RUT, tris: t1 }, { col: RUT2, tris: t2 }]);
     }
-    ITEMX.m_krpa = () => grp(box(0.13, 0.04, 0.17, 0xf0c22e, 0, -0.04, 0.03));
-    POSEX.m_vozi = (t, s) => P_(SITB, { lean: 0.04, shz: [0.15, 0.15], shx: [1.05, 1.05], el: [0.45, 0.45], shy: [-0.2, -0.2], tw: 0.06 * s });
-    Object.assign(MOTION, { m_vozi: { rate: 1.6 } });
-    POSEX.m_tlaCheer = (t, s) => ({ hy: 0.14, hp: [1.45, 1.45], kn: [0.25, 0.25], lean: -0.05, shz: [2.5 + 0.1 * s, 2.55 - 0.1 * s], shx: [0.25, 0.25], el: [0.3, 0.35] });
-    Object.assign(RATE, { m_tlaCheer: 6.5 });
-    const NEAR = { look: 'car' }, SK = pal.SKIN, X = (...o) => Object.assign({}, ...o);
+    const NEAR = { look: 'car' }, X = (...o) => Object.assign({}, ...o);
     const SH = [0xd23a2c, 0xf0c22e, 0x2f63c9, 0x2f9a48, 0xefefea, 0x8a3b8c, 0xf07a1c, 0x22848f, 0x262a33, 0xb8bcc4, 0xd8a8c8, 0x7c4a2e, 0x4a78b0, 0xe6d3a0, 0x2f5a3a];
     const PA = [0x2f3f63, 0x1d1f25, 0x47494f, 0x5b5040, 0x3a4a3a, 0x31406e, 0x8a3b3b, 0xcfc6ad];
     const HR = ['short', 'long', 'pony', 'short', 'bald', 'long', 'short', 'pony'];
@@ -123,101 +103,19 @@
       ice: { kid: true, act: 'sitEat', hold: [['icecream', 1]], up: true, fen: 'jump' },
       kflag: { kid: true, act: 'sit', hold: [['mflag', 1, { c: fl[1] }]], fen: 'm_sitFlagWave' },
     });
-    // a pole and a line of little flags to the next pole (the last one: its end pole too)
-    const POLE = 0xdedede;
-    const buntSeg = (Lx, h, cols, last) => { const g = grp(cyl(0.035, 0.045, h + 0.1, 5, POLE, -Lx / 2, (h + 0.1) / 2, 0), bunting([-Lx / 2, h, 0], [Lx / 2, h, 0], cols || BUNT, 0.35, 0.44));
-      if (last) g.add(cyl(0.035, 0.045, h + 0.1, 5, POLE, Lx / 2, (h + 0.1) / 2, 0)); return g; };
-    // a folding camping chair (its seat's top 0.435), a high director's chair (0.655), a sun lounger (its feet +z, the seat 0.325), a beach windbreak
+    // a folding camping chair (its seat's top 0.435), a high director's chair (0.655)
     const campChair = (col) => { const D = 0x3a3d42; return grp(box(0.5, 0.03, 0.46, col, 0, 0.42, 0.02), box(0.5, 0.42, 0.03, col, 0, 0.7, -0.24, { rx: -0.12 }),
       bar([-0.25, 0, 0.22], [-0.25, 0.9, -0.26], 0.025, D), bar([0.25, 0, 0.22], [0.25, 0.9, -0.26], 0.025, D), bar([-0.25, 0, -0.2], [-0.25, 0.44, 0.24], 0.025, D), bar([0.25, 0, -0.2], [0.25, 0.44, 0.24], 0.025, D),
       box(0.04, 0.02, 0.44, D, -0.27, 0.62, 0), box(0.04, 0.02, 0.44, D, 0.27, 0.62, 0)); };
     const dirChair = (col) => { const W = 0x8a6a45; return grp(box(0.5, 0.03, 0.42, col, 0, 0.64, 0), box(0.5, 0.26, 0.03, col, 0, 1.0, -0.22),
       bar([-0.27, 0, 0.2], [-0.27, 0.86, -0.2], 0.035, W), bar([0.27, 0, 0.2], [0.27, 0.86, -0.2], 0.035, W), bar([-0.27, 0, -0.2], [-0.27, 0.86, 0.2], 0.035, W), bar([0.27, 0, -0.2], [0.27, 0.86, 0.2], 0.035, W),
       box(0.045, 0.03, 0.46, W, -0.27, 0.87, 0), box(0.045, 0.03, 0.46, W, 0.27, 0.87, 0), box(0.5, 0.03, 0.1, W, 0, 0.26, 0.2), bar([-0.27, 0.86, -0.2], [-0.27, 1.14, -0.22], 0.03, W), bar([0.27, 0.86, -0.2], [0.27, 1.14, -0.22], 0.03, W)); };
-    const lounger = (c1, c2) => { const D = 0xdedede, g = grp(box(0.62, 0.05, 1.25, c1, 0, 0.3, 0.37), box(0.62, 0.05, 0.78, c1, 0, 0.3 + 0.39 * Math.sin(0.75), -0.25 - 0.39 * Math.cos(0.75), { rx: 0.75 }));
-      for (const x of [-0.27, 0.27]) for (const z of [-0.2, 0.9]) g.add(box(0.04, 0.28, 0.04, D, x, 0.14, z));
-      for (let k = 0; k < 3; k++) g.add(box(0.63, 0.054, 0.14, c2, 0, 0.3, k * 0.42));
-      g.add(bar([0, 0.02, -0.78], [0, 0.74, -0.74], 0.03, D)); return g; };
-    const windbreak = (Lx, cols) => { const g = grp(), n = Math.round(Lx / 1.0); for (let k = 0; k <= n; k++) g.add(cyl(0.02, 0.025, 1.3, 4, 0xc9a56a, -Lx / 2 + k * Lx / n, 0.65, 0));
-      for (let k = 0; k < n; k++) cols.forEach((c, j) => g.add(box(Lx / n, 0.3, 0.012, c, -Lx / 2 + (k + 0.5) * Lx / n, 0.3 + j * 0.3, 0))); return g; };
-    const blanket = (c1, c2) => grp(box(1.9, 0.015, 1.5, c1, 0, 0.012, 0), box(1.9, 0.017, 0.2, c2, 0, 0.013, -0.4), box(1.9, 0.017, 0.2, c2, 0, 0.013, 0.4), box(0.2, 0.019, 1.5, c2, -0.5, 0.014, 0), box(0.2, 0.019, 1.5, c2, 0.5, 0.014, 0));
-    const lightsOn = (Lx, h) => grp(L.stringLights(Lx, h - 0.05), cyl(0.03, 0.04, h, 5, 0x8a6a45, -Lx / 2, h / 2, 0), cyl(0.03, 0.04, h, 5, 0x8a6a45, Lx / 2, h / 2, 0));
-    // lying on a lounger (reading, a drink), waving from it; a low seat (the knees up)
-    const LEZ = { hy: 0.14, hp: [1.5, 1.4], kn: [0.1, 0.35] };
-    POSEX.m_lezi = () => P_(LEZ, { lean: -0.8, shz: [0.25, 0.25], shx: [0.9, 0.9], el: [1.6, 1.6], shy: [-0.3, -0.3], nod: 0.5 });
-    POSEX.m_leziPije = () => P_(LEZ, { lean: -0.8, shz: [0.2, 0.3], shx: [0.2, 0.5], el: [0.4, 2.2], nod: 0.5 });
-    POSEX.m_leziMaha = (t, s) => P_(LEZ, { lean: -0.45, shz: [0.15, 2.3 + 0.25 * s], shx: [0.3, 0.2], el: [0.6, 0.5], nod: 0.2 });
-    POSEX.m_leziNazdrav = (t, s) => P_(LEZ, { lean: -0.5, shz: [0.15, 0.45], shx: [0.3, 2.25 + 0.12 * s], el: [0.6, 0.3], nod: 0.25 });
+    // a low seat (the knees up)
     POSEX.m_nizko = () => ({ hy: 0.5, hp: [1.85, 1.85], kn: [1.95, 1.95], lean: 0.1, shz: [0.15, 0.15], shx: [0.8, 0.8], el: [0.6, 0.6] });
     POSEX.m_nizkoMaha = (t, s) => ({ hy: 0.5, hp: [1.85, 1.85], kn: [1.95, 1.95], lean: 0, shz: [0.12, 2.35 + 0.25 * s], shx: [0.5, 0.2], el: [0.9, 0.55] });
-    Object.assign(RATE, { m_leziMaha: 7.5, m_leziNazdrav: 5, m_nizkoMaha: 7.5 });
+    Object.assign(RATE, { m_nizkoMaha: 7.5 });
     const GL = 0x27313c, DKv = 0x1d1f25, ear = [['delavci_glusniki']], phone = [['phone', 1]];
-    const cup = [['cup', 1]], can = [['can', 1]], WD = 0xa67c52, WDD = 0x6b4a2e, STEEL = 0x9aa0a8, DK = 0x3a3d42;
-    /* ---------------- 9b. OSEM STARODOBNIKOV ---------------- */
-    function oldCar(col, o) {   // generic cars of the early days, lighter than the first round's: the front +z; o.type roadster | tourer | saloon | pickup (the seats' top 1.11, the floor 0.5)
-      o = o || {}; const g = grp(), T = o.type || 'roadster', DKc = 0x1d1f25, CH = 0xc8c9cc, LE = o.leather || 0x6b3f22, FN = o.fender || 0x15171c, HUB = o.hub || 0xe9e0c4, GL = 0x27313c, RF = o.roof || 0x1d1f25, WD = 0xa67c52;
-      for (const x of [-0.74, 0.74]) for (const z of [1.2, -1.15]) { g.add(cyl(0.36, 0.36, 0.13, 8, TYRE, x, 0.36, z, { rz: PI2 })); g.add(cyl(0.19, 0.19, 0.15, 6, HUB, x, 0.36, z, { rz: PI2 })); }
-      g.add(box(1.0, 0.12, 3.5, DKc, 0, 0.44, 0));
-      g.add(box(0.78, 0.5, 1.5, col, 0, 0.77, 0.93)); g.add(box(0.5, 0.06, 1.5, col, 0, 1.04, 0.93)); g.add(box(0.74, 0.62, 0.07, CH, 0, 0.8, 1.7));
-      for (const x of [-0.5, 0.5]) g.add(cyl(0.1, 0.1, 0.12, 7, CH, x, 0.9, 1.66, { rx: PI2 }));
-      g.add(box(1.2, 0.05, 0.05, CH, 0, 0.5, 1.82));
-      for (const x of [-0.76, 0.76]) { g.add(strip(x, 0.24, 0.56, 0.72, 0.8, 1.05, FN)); g.add(strip(x, 0.24, 0.8, 1.05, 0.6, 1.68, FN)); g.add(strip(x, 0.24, 0.5, 0.72, 0.5, -0.62, FN)); g.add(strip(x, 0.24, 0.5, -0.62, 0.8, -0.95, FN)); g.add(strip(x, 0.24, 0.8, -0.95, 0.6, -1.64, FN)); }
-      const screen = (z) => { g.add(box(1.08, 0.4, 0.012, 0xa9c4cf, 0, 1.25, z, { rx: -0.19 })); g.add(box(1.12, 0.03, 0.03, CH, 0, 1.46, z - 0.04)); };
-      if (T === 'roadster') {
-        g.add(box(1.24, 0.52, 1.35, col, 0, 0.76, -0.47)); g.add(box(1.04, 0.16, 0.5, LE, 0, 1.03, -0.62)); g.add(box(1.04, 0.42, 0.13, LE, 0, 1.22, -0.93, { rx: -0.15 })); screen(0.16);
-        g.add(box(1.1, 0.42, 0.72, col, 0, 0.74, -1.45)); g.add(cyl(0.3, 0.3, 0.12, 8, TYRE, 0, 0.86, -1.88, { rx: PI2 })); g.add(cyl(0.16, 0.16, 0.14, 6, HUB, 0, 0.86, -1.88, { rx: PI2 }));
-      } else if (T === 'tourer') {
-        g.add(box(1.3, 0.55, 2.17, col, 0, 0.775, -0.865)); screen(0.16);
-        for (const z of [-0.45, -1.4]) { g.add(box(1.1, 0.16, 0.46, LE, 0, 1.03, z)); g.add(box(1.1, 0.4, 0.1, LE, 0, 1.24, z - 0.28, { rx: -0.12 })); }
-        g.add(box(1.3, 0.2, 0.3, 0x2a2018, 0, 1.17, -1.9));
-      } else {
-        const zc = T === 'saloon' ? -0.86 : -0.34, Lc = T === 'saloon' ? 2.15 : 1.1;   // (the closed cabin)
-        g.add(box(1.3, 0.55, Lc, col, 0, 0.775, zc)); g.add(box(1.2, 0.5, Lc - 0.12, GL, 0, 1.3, zc)); g.add(box(1.34, 0.07, Lc + 0.06, RF, 0, 1.585, zc));
-        for (const x of [-0.62, 0.62]) for (const z of T === 'saloon' ? [zc + Lc / 2 - 0.05, zc, zc - Lc / 2 + 0.05] : [zc + Lc / 2 - 0.05, zc - Lc / 2 + 0.05]) g.add(box(0.07, 0.5, 0.08, col, x, 1.3, z));
-        if (T === 'pickup') { g.add(box(1.3, 0.06, 1.1, WD, 0, 0.73, -1.42)); for (const x of [-0.63, 0.63]) g.add(box(0.05, 0.34, 1.1, WD, x, 0.93, -1.42)); g.add(box(1.3, 0.34, 0.05, WD, 0, 0.93, -1.95)); }
-        else g.add(box(1.0, 0.3, 0.22, col, 0, 0.72, -2.0));
-      }
-      for (const x of [-0.48, 0.48]) g.add(box(0.1, 0.07, 0.03, 0xb01515, x, 0.82, T === 'roadster' ? -1.82 : -2.0));
-      return g;
-    }
-    S.m_staro8 = { seed: 933, r: 30, clear: [[-8, 5, 9], [0, 5, 9], [8, 5, 9]],
-      build(C, F, K2) {
-        const fl = K2.flag, D = [-0.28, -1], flag = [['flag', 1, { cols: fl }]], cup = [['cup', 1]];
-        const CARS = [['roadster', 0x1f4a33, {}], ['tourer', 0xe9e0c4, { leather: 0x8a2a22, hub: 0xb9bec6 }], ['saloon', 0x7a1f26, {}], ['pickup', 0x23375e, { hub: 0xd23a2c }],
-          ['roadster', 0x1d1f25, { leather: 0x8a2a22, hub: 0xd23a2c }], ['tourer', 0x7fa6c4, { leather: 0xd8c9a8 }], ['saloon', 0x2f4f3a, { roof: 0xe9e0c4 }], ['pickup', 0xb5312a, {}]];
-        const ca = (i) => -9.45 + i * 2.7;
-        CARS.forEach(([type, col, o], i) => C.prop(oldCar(col, X(o, { type })), ca(i), 5.3, D, 'c' + i));
-        ruts(C, F, -15, 1.4, CARS.map((c, i) => [ca(i), 5.3, D, 1.2, 0.74, 2.35]));   // (they backed in from the gate at the left end)
-        for (let k = 0; k < 3; k++) C.prop(buntSeg(6.6, 3.3, BUNT, k === 2), -6.6 + k * 6.6, 8.1, null);
-        // at the cars: one polishes his bonnet, a couple in the open tourer, one leans on his saloon, one in the pickup's bed, one stands in his car,
-        // a boy at the wheel and his mother who takes his picture, one on the running board, one looks under the bonnet
-        C.man(lk(2, { vest: 0x47494f, hat: 'flat', hatCol: 0x6a6f78, long: true }), { act: { on: 'c0', a: 0.8, b: 0.95, y: 0, yaw: -PI2, pose: 'fixHood', hold: [['m_krpa', 1]] }, bliza: { pose: 'stand', look: 'car' }, run: false, fence: { on: 'c0', a: 0.85, b: 1.0, y: 0, pose: 'wave2', hold: [['m_krpa', 1]], look: 'car' } });
-        se(C, 5, -0.3, -0.42, { on: 'c1', y: 0.66, act: 'm_vozi', fen: 'm_sitWave', lk: { hat: 'flat', hatCol: 0x7a5232, long: true } });
-        se(C, 8, 0.3, -0.42, { on: 'c1', y: 0.66, act: 'sit', fen: 'm_sitCheer', lk: { hat: 'straw', hatCol: 0xe6d3a0, hair: 'long' } });
-        st(C, 11, -1.05, 0.5, { on: 'c2', y: 0, yaw: 0.2, act: 'arms', fen: 'thumbs', fyaw: 0.2 });
-        st(C, 14, 0, -1.2, { on: 'c3', y: 0.76, act: 'fence', fen: 'fenceWave' });
-        st(C, 17, -0.3, -0.3, { on: 'c4', y: 0.5, act: 'hips', fen: 'cheer', lk: { hat: 'flat', hatCol: 0x47494f } });
-        se(C, 20, -0.3, -0.42, { on: 'c5', kid: true, y: 0.83, act: 'm_vozi', up: [-0.3, -0.42, 1.11], fen: 'jump', lk: { hat: 'cap', hatCol: 0xd23a2c } });
-        st(C, 23, ca(5) + 1.0, 3.1, { act: 'phone', hold: [['phone', 1]], face: [-0.7, 1], fen: 'phoneUp', lk: { hair: 'long' } });
-        se(C, 26, 0.82, -0.1, { on: 'c6', y: 0.07, yaw: PI2, act: 'sitDrink', hold: cup, fen: 'm_sitWave', fhold: [['cup', 0]] });
-        st(C, 29, -0.9, 1.0, { on: 'c7', y: 0, yaw: PI2, act: 'bend', fen: 'point', fyaw: 0.3, lk: { hair: 'bald', long: true } });
-        // in front of the cars: two picnic tables, a lady under her sunshade
-        const tbl = (c) => grp(L.table(1.3, 0.8), box(1.34, 0.012, 0.84, c, 0, 0.746, 0));
-        C.prop(tbl(0xd23a2c), -6.4, 2.3, null); C.prop(L.chair(0x2f63c9), -7.35, 2.35, [1, -0.5]); C.prop(L.chair(0x2f63c9), -5.45, 2.35, [-1, -0.5]);
-        se(C, 32, -7.35, 2.35, { h: 0.44, face: [1, -0.5], fface: [0.3, -1], act: 'sitEat', hold: [['plate', 1]], fen: 'm_sitWave', fhold: [] });
-        se(C, 35, -5.45, 2.35, { h: 0.44, face: [-1, -0.5], fface: [-0.3, -1], act: 'sitDrink', hold: cup, fen: 'm_sitCheer', fhold: [] });
-        C.prop(tbl(0x2f63c9), 2.6, 2.3, null); C.prop(L.chair(0xf2f2ee), 1.65, 2.35, [1, -0.5]); C.prop(L.chair(0xf2f2ee), 3.55, 2.35, [-1, -0.5]); C.prop(L.parasol(0xefe6cf, 0xd23a2c), 2.6, 3.15);
-        se(C, 38, 1.65, 2.35, { h: 0.44, face: [1, -0.5], fface: [0.3, -1], act: 'sitDrink', hold: cup, fen: 'm_sitNazdrav', lk: { hat: 'flat', hatCol: 0x6a6f78, long: true } });
-        se(C, 41, 3.55, 2.35, { h: 0.44, face: [-1, -0.5], act: 'sitEat', hold: [['plate', 1]], up: [3.5, 1.45, 0], fen: 'wave', fhold: [], lk: { hat: 'straw', hatCol: 0xe6d3a0, hair: 'long', long: true } });
-        C.prop(L.chair(0xf2f2ee), -2.3, 2.4, [-0.2, -1]); C.prop(L.parasol(0xd8a8c8, 0xf2f2ee), -1.55, 2.95);
-        se(C, 44, -2.3, 2.4, { h: 0.44, face: [-0.2, -1], act: 'sitDrink', hold: cup, up: [-2.45, 1.55, 0], fen: 'wave', fhold: [['cup', 0]], lk: { shirt: 0xd8a8c8, long: true, pants: 0xefe6cf, hat: 'straw', hatCol: 0xe6d3a0, hair: 'long' } });
-        // the photographer, a couple at the fence, a father and his boy with a little flag, one with the big flag, one who comes from the cars
-        C.man(lk(47, { hair: 'short' }), { act: { a: -9.9, b: 3.0, pose: 'crouchCam', hold: [['camera', 1]], face: [1, 0.9] }, bliza: NEAR, run: false, fence: { a: -9.9, b: 3.0, pose: 'cam', hold: [['camera', 1]], look: 'car' } });
-        st(C, 50, 0.1, 1.05, { act: 'talk', face: [1, 0.2], fen: 'wave' }); st(C, 53, 0.85, 1.1, { act: 'hips', face: [-1, 0.1], fen: 'cheer', lk: { hair: 'long' } });
-        st(C, 56, -4.2, 1.1, { act: 'point', face: [0.3, -1], fen: 'point' }); st(C, 59, -3.55, 0.95, { kid: true, act: 'relax', hold: [['mflag', 1, { c: fl[1] }]], fen: 'flagWave' });
-        st(C, 62, 7.3, 1.1, { act: 'flagHold', hold: flag, fen: 'flagWave' });
-        st(C, 65, 5.9, 2.5, { act: 'hips', face: [0.2, 1], fen: 'thumbs', to: [5.8, 1.15], f: 0.35 });
-      } };
+    const cup = [['cup', 1]], can = [['can', 1]], WD = 0xa67c52, STEEL = 0x9aa0a8, DK = 0x3a3d42;
 
     /* ---------------- 11. IZ PRTLJAŽNIKOV IN KESONOV ---------------- */
     // generic boxy vehicles, their rear +z (to the road): no marks, plain colours
@@ -376,64 +274,12 @@
         C.prop(L.cooler(0xd23a2c), A[0] + 1.5, 3.25, [0.2, -1]); C.prop(L.crates(2), A[0] + 2.6, 3.3, [-0.2, -1]);
       } };
 
-    /* ---------------- 19. BALON NA VROČ ZRAK ---------------- */
-    const BY = 3.0;   // (the basket's floor above the ground: the balloon hovers on its ropes)
-    function balloon(cols) {
-      const g = grp(), PR = [[0.9, 6.4], [3.2, 8.3], [5.0, 10.3], [6.0, 12.3], [6.3, 14.3], [5.8, 16.3], [4.6, 18.0], [2.9, 19.3], [0.9, 20.0]], N = 12;
-      const pt = (k, j) => { const [r, y] = PR[k], t = j / N * TAU; return [r * Math.cos(t), y, r * Math.sin(t)]; };
-      for (let k = 0; k < PR.length - 1; k++) for (let j = 0; j < N; j++) g.add(quad2(pt(k, j), pt(k, j + 1), pt(k + 1, j + 1), pt(k + 1, j), cols[(j + k) % cols.length]));
-      for (let j = 0; j < N; j++) g.add(tri2(pt(PR.length - 1, j), pt(PR.length - 1, j + 1), [0, 20.15, 0], cols[0]));
-      // the basket, the burner on its frame, the cords to the envelope's mouth
-      g.add(box(1.5, 0.08, 1.2, WDD, 0, BY - 0.04, 0));
-      for (const z of [-0.6, 0.6]) { g.add(box(1.5, 1.05, 0.06, WD, 0, BY + 0.525, z)); g.add(box(1.56, 0.07, 0.1, WDD, 0, BY + 1.07, z)); }
-      for (const x of [-0.75, 0.75]) { g.add(box(0.06, 1.05, 1.2, WD, x, BY + 0.525, 0)); g.add(box(0.1, 0.07, 1.2, WDD, x, BY + 1.07, 0)); }
-      for (const x of [-0.7, 0.7]) for (const z of [-0.55, 0.55]) g.add(bar([x, BY + 1.05, z], [x * 0.55, BY + 2.75, z * 0.55], 0.025, STEEL));
-      g.add(box(0.9, 0.05, 0.7, STEEL, 0, BY + 2.75, 0)); g.add(box(0.3, 0.3, 0.3, DK, 0, BY + 2.95, 0)); g.add(cyl(0.02, 0.22, 0.7, 6, 0xf59a2a, 0, BY + 3.45, 0, { basic: true }));
-      for (let j = 0; j < 8; j++) { const t = (j + 0.5) / 8 * TAU; g.add(bar([0.42 * Math.cos(t), BY + 2.75, 0.33 * Math.sin(t)], [0.9 * Math.cos(t), 6.4, 0.9 * Math.sin(t)], 0.012, DK)); }
-      return g;
-    }
-    POSEX.m_gorilnik = () => ({ shz: [0.15, 2.9], shx: [0.1, 0.15], el: [0.2, 0.1] });
-    POSEX.m_gorilnikMaha = (t, s) => ({ shz: [2.3 + 0.25 * s, 2.9], shx: [0.2, 0.15], el: [0.55, 0.1] });
-    RATE.m_gorilnikMaha = 7.5;
-    S.m_balon = { seed: 954, r: 34, clear: [[0, 40, 14], [-7, 5, 8], [7, 5, 8]],
-      build(C, F, K2) {
-        const fl = K2.flag, KD = kinds(fl), BA = 0.5, BB = 40, ROPE = 0xe8e2c8, CREW = { shirt: 0xd23a2c, hat: 'cap', hatCol: 0xd23a2c, pants: 0x2a2f3a };
-        C.cb = BB / 2;   // (the people's middle: between the fence and the balloon)
-        const g = balloon([0xd23a2c, 0xf0c22e, 0x2f63c9, 0xf2f2ee]);
-        // the ropes: to the crew's pickup, to a stake in front, to a stake behind
-        g.add(bar([-0.75, BY, 0.6], [-4.4, 0.95, 0.5], 0.02, ROPE)); g.add(bar([0.75, BY, 0.6], [5.5, 0.05, 2.0], 0.02, ROPE)); g.add(bar([0, BY, -0.6], [0.5, 0.05, -6.5], 0.02, ROPE));
-        g.add(box(0.07, 0.4, 0.07, WDD, 5.5, 0.2, 2.0)); g.add(box(0.07, 0.4, 0.07, WDD, 0.5, 0.2, -6.5));
-        // the fan that filled it
-        g.add(cyl(0.55, 0.55, 0.3, 10, DK, 3.6, 0.7, -1.4, { rx: PI2 })); g.add(cyl(0.45, 0.45, 0.32, 8, 0xb9bec6, 3.6, 0.7, -1.4, { rx: PI2 })); g.add(box(0.9, 0.12, 0.6, 0xd23a2c, 3.6, 0.1, -1.4));
-        C.prop(g, BA, BB, null, 'bl');
-        C.prop(ute(0xf2f2ee), -6.5, BB - 0.5, [1, 0], 'ut'); C.prop(L.gasBottle(), -4.9, BB - 2.0); C.prop(L.gasBottle(), -4.5, BB - 2.2); C.prop(L.gasBottle(), -5.3, BB - 2.3);
-        // in the basket: three passengers and the pilot at the burner
-        st(C, 1, -0.48, 0.28, { on: 'bl', y: BY, act: 'fence', fen: 'fenceWave' }); st(C, 4, 0.0, 0.3, { on: 'bl', y: BY, act: 'phone', hold: phone, fen: 'phoneUp', lk: { hair: 'long' } });
-        st(C, 7, 0.48, 0.28, { on: 'bl', y: BY, act: 'point', fen: 'cheer' });
-        C.man(X(lk(10), CREW), { act: { on: 'bl', a: 0.05, b: -0.25, y: BY, pose: 'm_gorilnik' }, bliza: NEAR, run: false, fence: { on: 'bl', a: 0.05, b: -0.25, y: BY, pose: 'm_gorilnikMaha', look: 'car' } });
-        // the crew: at the pickup with a radio, at the front rope, under the basket
-        C.man(X(lk(13), CREW), { act: { a: -3.4, b: BB - 1.3, pose: 'radio', face: [1, 0.6] }, bliza: NEAR, run: false, fence: { a: -3.4, b: BB - 1.3, pose: 'wave2', look: 'car' } });
-        C.man(X(lk(16), CREW), { act: { a: 6.3, b: BB - 2.2, pose: 'carry', face: [-1, 0.5] }, bliza: NEAR, run: false, fence: { a: 6.3, b: BB - 2.2, pose: 'thumbs', look: 'car' } });
-        C.man(X(lk(19), CREW), { act: { a: 2.6, b: BB - 1.9, pose: 'direct', face: [-0.7, 1] }, bliza: NEAR, run: false, fence: { a: 2.6, b: BB - 1.9, pose: 'wave', look: 'car' } });
-        // the onlookers along the fence: they watch the balloon, then the car
-        st(C, 22, -8.6, 1.1, { act: 'point', face: [0.6, 1], fen: 'cheer' }); st(C, 25, -7.7, 1.2, { act: 'phoneUp', hold: phone, face: [0.5, 1], fen: 'phoneUp', lk: { hair: 'long' } });
-        C.prop(blanket(0x2f63c9, 0xf2f2ee), -5.0, 2.9, null);
-        C.man(lk(28), { act: { a: -5.45, b: 2.9, pose: 'sitGround' }, bliza: NEAR, run: false, fence: { a: -5.45, b: 2.9, pose: 'm_tlaCheer', look: 'car' } });
-        C.man(lk(31, { hair: 'pony' }), { act: { a: -4.55, b: 2.95, pose: 'sitGround' }, bliza: NEAR, run: false, fence: { a: -4.55, b: 2.95, pose: 'm_tlaCheer', look: 'car' } });
-        st(C, 34, -3.0, 1.3, { kid: true, act: 'point', face: [0.4, 1], fen: 'jump' }); st(C, 37, -2.2, 1.2, { act: 'relax', face: [0.3, 1], fen: 'wave' });
-        st(C, 40, 1.0, 1.1, { act: 'fence', fen: 'fenceWave' }); st(C, 43, 1.9, 1.15, { act: 'hips', fen: 'cheer' });
-        st(C, 46, 4.6, 1.2, { act: 'cam', hold: [['camera', 1]], face: [-0.4, 1], fen: 'cam' });
-        st(C, 49, 7.0, 1.1, { act: 'm_dalj', head: [['m_dalj']], face: [-0.6, 1], fen: 'm_dalj', lk: { hat: 'flat', hatCol: 0x6a6f78, long: true } });
-        C.prop(campChair(0x2f63c9), 8.6, 2.5, null); C.prop(campChair(0xd23a2c), 9.4, 2.5, null); C.prop(L.cooler(0xf2f2ee), 10.2, 2.6, [-0.2, -1]);
-        se(C, 52, 8.6, 2.5, X(KD.cup, { h: 0.435 })); se(C, 55, 9.4, 2.5, X(KD.flag, { h: 0.435, up: [9.4, 1.3, 0] }));
-      } };
-
-  // their places: one group a track at most, none on a circuit (the user, 18. 11. 2026), found with tools/ljudje/mesta.mjs (seen from the chase
-  // camera, 250 m from the other groups, no buildings or other roads in the way, the ground falling at most 2.2 m across the place). 24. 12. 2026,
-  // on the tracks as they are now: Katu, Harju, Chapman's Peak and Rio do Rastro have no such place left (slopes of 4-5 m, trees), so they have none
-  // and m_staro8 and m_balon wait for a place (docs/ljudje-predlogi.md)
+  // their places: one group a track, on these four tracks only (the user, 24. 12. 2026), found with tools/ljudje/mesta.mjs (seen from the chase
+  // camera, 250 m from the other groups, no buildings or other roads in the way, the ground falling at most 2.2 m across the place). The tool
+  // doesn't see boulders and animals on the place: look at the pictures too (on the gravel Pikes Peak the stacks stand clear of both here, and
+  // the tool's 36 rays there hit only the drifting mist above the place)
   site('pikes', [['m_prtljazniki', 2368, -1]]);
-  site('pikesg', [['m_hlodi', 4672, 1]]);
+  site('pikesg', [['m_hlodi', 4428, -1]]);
   site('caracoles', [['m_zabojniki', 5664, 1]]);
   site('balea', [['m_hlodi', 1456, -1]]);
 })();

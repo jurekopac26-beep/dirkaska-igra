@@ -1606,7 +1606,7 @@
     baldy: US, beartooth: US, bigsur: US, detroit: US, maunakea: US, moki: US, monterey: US, mulholland: US, palomar: US, pikes: US, pikesg: US, riverside: US, uncompahgre: US,
     montreal: CA, toronto: CA, troisrivieres: CA, rastro: BR, rio: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA, sani: ZA,
     katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' }, marrakesh: { flag: [0xc1272d, 0x006233, 0xc1272d], house: 'sud' },
-    bangsaen: { flag: [0xa51931, 0xf4f5f8, 0x2d2a4a, 0xf4f5f8, 0xa51931], house: 'sud' },
+    bangsaen: { flag: [0xa51931, 0xf4f5f8, 0x2d2a4a, 0xf4f5f8, 0xa51931], house: 'sud' }, balea: { flag: vert([0x002b7f, 0xfcd116, 0xce1126]), house: 'alp' },
   };
   const geoOf = (D) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); if (D.N) g.setAttribute('normal', new THREE.Float32BufferAttribute(D.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 3)); g.attributes.color.noSeason = true; g.computeBoundingSphere(); return g; };   // (noSeason: the season's paint (js/render.js seasonWorld) leaves their colours: no snow-white faces, no autumn leaves on a green shirt)
 
