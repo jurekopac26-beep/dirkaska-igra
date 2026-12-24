@@ -60,6 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki: vzdržljivost in videz uničenja | partyslo | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1790 | Ready (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Garaža: deli in pogledi | biketraveler | `garaza/*` | #1854, #1857, #1868, #1880, #1881, #1883, #1884 | Ready 7, osnutkov 0 (22. 12.). |
+| Garaža: OSTRI in KUPE X, krilo z žaluzijami in zajemalka z anteno, oba dela vidna (K182, odločitev B) | biketraveler | `garaza/ostri-kupex-oba-2412` | brez PR | v delu 24. 12.; nad `garaza/deli-promet-2-b-2412` (K149), slike na `slike/ostri-kupex-oba-2412`. |
 | Zamenljivi deli v garaži za 12 avtov (B1–B12: KUNA, OSA, VRAN, TUR, RIS, VIDRA, MERJASEC, ŠAKAL, OREL, GAMS, ZRCALNI, MRAVLJA) | biketraveler | `deli/mesta-<id>` | #2106 | Zbirni osnutek; na `main` po #2085 (#1766 je na `main`). |
 | Realizem: popravki po progah | biketraveler | `realizem-popravek/*` | #1833, #1842 | Ready 2, osnutkov 0 (22. 12.). |
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #2111, #2112 | Ready 0, osnutkov 2 (22. 12.). |

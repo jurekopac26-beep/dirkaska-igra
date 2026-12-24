@@ -170,7 +170,7 @@
     const puck = (x, z, r, h, col) => { const y = TY(x, z), q = DELI.seg(K, 12);
       K.cyl([x, y - 0.003, z], [x, y + h * 0.6, z], r, col, { n: q, r2: r * 0.92, capA: null, capB: null });
       K.cyl([x, y + h * 0.6, z], [x, y + h, z], r * 0.92, col, { n: q, r2: r * 0.55, capA: null, capB: col }); };
-    const wg = K.fitted.krilo, FX = m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
+    const wg = K.fitted.krilo, sc = m.scoop && K.fitted.stresna_zajemalka, FX = m.fin[0], FZ = m.fin[1] + (sc ? m.scoop : wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already; scoop: a roof scoop fitted, the rear ones this far to the right, beside it)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)
       case 2: rod(F[0], F[1], 0.11, 20, 0.006, 0.005, BLK, K.chrome, K.chrome); break;                       // (short, at the roof's front right, a chrome tip)

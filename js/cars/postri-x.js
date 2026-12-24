@@ -18,10 +18,10 @@
   if (d.mounts) { const m = d.mounts;
     m.aero.lipF = [N - 0.075, clr + 0.04, 0.21, 0.03, 1.4];
     m.zamasek = { x: -0.86, y: 0.72, z: w + 0.012, r: 0.045 };
-    m.antena = Object.assign({}, m.antena, { x: -1.18, z: 0.3, fin: [-1.42, 0] });
+    m.antena = Object.assign({}, m.antena, { x: -1.18, z: 0.3, fin: [-1.42, 0], scoop: 0.3 });
     m.zarometi.s = 0.55;   // (the lamps' details within its low lamps)
     m.relijske_luci.nose[0] = N - 0.012; m.relijske_luci.pod[0] = N - 0.014;
-    m.krilo = { x: T + 0.1, w: w - 0.14, part: 'trunk', front: T + 0.4 };   // (on the tail, where its own wing stands)
+    m.krilo = { x: T + 0.1, w: w - 0.14, part: 'trunk', front: T + 0.4, lok: 0.6, zal: 0.52, zalX: T + 0.125 };   // (on the tail, where its own wing stands)
     const r3 = (v) => Math.round(v * 1000) / 1000; m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; }
   d.look.build = function (K) {
     b0.call(this, K); const on = K.deliOn || {};

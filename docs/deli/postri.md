@@ -8,6 +8,7 @@ Kategorija: Promet. Skupni dogovor: [`docs/deli.md`](../deli.md); mesta daje sku
 - `aero`: ustnica pod svojim nosom (`lipF`); svoj cepilnik, pragovi in difuzor z rebri se umaknejo; `archIn` 0.
 - `hauba`: svoje reže se umaknejo; `zamasek` na mestu svoje lopute; `auspuh`: druga cev se umakne.
 - `antena`: plavut na strehi, palica 30 cm iz sredine; notranjost luči, letve maske in smerniki na ogledalih se umaknejo vgrajenim delom.
+- **Oba dela vidna** (24. 12. 2026, K182, odločitev B): z `zaluzije` stojita nosilca krila ob robu, mimo žaluzij (`krilo.zal` 0,52 m; prototipno krilo 16 dobi dva nosilca namesto plavuti po sredini), rob in račji rep (1, 2) se začneta za vznožjem žaluzij (`zalX`), nizko krilo (7, 8) stoji 3,5 cm višje; s `stresna_zajemalka` stojijo zadnje antene 30 cm desno, ob zajemalki (`antena.scoop`). Krilo ali antena sama sta kot prej. Lok (3, 4): `lok` 0,6, nogi na karoseriji.
 - `akumulator` / `filter_zraka`: svoja kosa v motornem prostoru se umakneta vgrajenima.
 - **Kar ni mogoče**: Nič: kupe z motorjem spredaj ima vse dele. Krilo na robu strehe na tem kupeju ni mogoče (streha se spusti naravnost v šipo prtljažnih vrat); vse možnosti krila zato stojijo na repu.
 
