@@ -17,6 +17,7 @@
   const tuft = (g, x, y, z, w, h, col, R, n) => cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
   const cushion = (g, x, y, z, w, h, col, R) => cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], R() * TAU);   // a low wide shrub
   const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
+    const kp = API.chaseBt && API.chaseBt.krpa; if (kp) { rr *= kp.k; col = kp.col(col, gx, gz); }   // (a world's own switch, only while it is built: js/world-katu.js, smaller patches nearer the ground's colour; the same random draws)
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
     const h = API.chaseBt && API.chaseBt.mehka; if (h) return h(ctr, P, col);   // (a world with soft-edged patches of its own: js/world-cusco.js, only while it is built)
@@ -24,6 +25,7 @@
   /* the same patch on steep, creased ground (Katu): between its corners the flat faces hung over the ground's creases, so where one would
      hang more than 0.15 m over it the whole patch is smaller (down to a quarter); the same random draws */
   const soilFit = (scen, gH, gx, gz, rr, col, R, lift) => {
+    const kp = API.chaseBt && API.chaseBt.krpa; if (kp) { rr *= kp.k; col = kp.col(col, gx, gz); }
     const k = 7, a0 = R() * TAU, y0 = gH(gx, gz), C = []; for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6); C.push([Math.cos(a) * r, Math.sin(a) * r * 0.75]); }
     let f = 1; for (const t of [1, 0.75, 0.55, 0.4, 0.25]) { f = t; const Y = C.map(c => gH(gx + c[0] * t, gz + c[1] * t)); let m = 0;
       for (let q = 0; q < k && m < 0.15; q++) { const c = C[q], d = C[(q + 1) % k], y = Y[q], z = Y[(q + 1) % k];
@@ -34,14 +36,15 @@
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
      (o: a number over 1 is the meshes' size, m, else an object, C.fade itself, with cell; add's n: the corners, as soilK's of js/world-chase-bt45.js)
+     (Ella, odločitev 24. 12.): o.en: every patch without the middle ring, as many triangles as the hard-edged one had
      (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
   /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
      ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
-  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
+  const fadeSoil = (root, o) => { const { ro, skip, cell, en } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
     add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
       if (O) col = mix3(O.tone(gx, gz), col, O.mix);
       const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
-      const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const small = en || rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = O && len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = O && len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);

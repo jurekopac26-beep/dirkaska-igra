@@ -120,7 +120,9 @@
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, k = R(), a = R(), cc = nrLC(x, z);
         if (!(cc === 0 || cc === 1) || !rbClear(excluded, x, z, 9)) { R(); continue; }
         const col = vary(mix3(straw, pale, Math.min(1, q0 * (0.5 + a * 0.7))), R, 0.03);   // (four-sided: the track is near its vertex budget)
-        API.cone(scen.get(x, z), x, nrGround(x, z) - 0.08, z, 0.5 + k * 0.6, 0.34 + k * 0.44, 4, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU); n++; }
+        // (odločitev 24. 12., samo videz: lower tufts of separate blades, API.peSop of js/world-pembrey.js, instead of the four-sided cones; one draw from R as the cone's)
+        if (API.peSop) API.peSop(scen.get(x, z), x, nrGround(x, z), z, 0.62 + k * 0.7, 0.3 + k * 0.32, col, R);
+        else API.cone(scen.get(x, z), x, nrGround(x, z) - 0.08, z, 0.5 + k * 0.6, 0.34 + k * 0.44, 4, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU); n++; }
     }
     API.ROCK_SMOOTH = smooth0; st.sopi = n; st.prst = m;
   }]);
