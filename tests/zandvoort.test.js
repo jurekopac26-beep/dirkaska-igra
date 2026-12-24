@@ -241,8 +241,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       for (const w of ways) road = Math.min(road, far(x, z, w) - w[4]);
       for (const [wx, wz] of wet) pond = Math.min(pond, Math.hypot(Math.max(wx - x, 0, x - wx - def.sk.pond.cell), Math.max(wz - z, 0, z - wz - def.sk.pond.cell)));
       gap = Math.min(gap, Math.abs(q.lat) > (q.lat > 0 ? T.br : T.bl)[q.i] ? c : -c); } }
-  const only = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && /\b(postMv: \{ \d|gantryPit: true)/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
-  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall; the switches Zandvoort\'s only', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
+  // (gantryPit is Kildare's too since its pit lane, 23. 12. 2026: the start gantry's leg on the pit wall; postMv stays Zandvoort's only)
+  const uses = (re) => fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && re.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
+  const only = uses(/\bpostMv: \{ \d/), gPit = uses(/\bgantryPit: true/);
+  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall; the huts\' moves Zandvoort\'s only, the gantry\'s switch Zandvoort\'s and Kildare\'s', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js' && gPit === 'world-kildare.js,world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}; ${gPit}`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
