@@ -1,0 +1,170 @@
+{
+  "id": "matebeng",
+  "about": "Matebeng, Lesoto (id matebeng): the chosen section of the Matebeng Pass road (w427583355, s 0-8590 of the whole road): the hamlet Khoiting Likotase, the western hairpins, the ford of the Matebeng, the saddle Lekhalo la Matebeng, the eastern hairpins (the user's choices of 29. 11. and 3. 12. 2026, docs/proge/matebeng.md)",
+  "box": [
+    -29.892,
+    28.925,
+    -29.852,
+    28.992
+  ],
+  "closed": false,
+  "drive": [
+    "track"
+  ],
+  "route": [
+    [
+      -29.8615245,
+      28.9394402,
+      "Matebeng Pass",
+      "s 0 m (whole road)"
+    ],
+    [
+      -29.8641908,
+      28.9435565,
+      "Matebeng Pass",
+      "s 501 m (whole road)"
+    ],
+    [
+      -29.8663191,
+      28.9471605,
+      "Matebeng Pass",
+      "s 987 m (whole road)"
+    ],
+    [
+      -29.868917,
+      28.9506063,
+      "Matebeng Pass",
+      "s 1503 m (whole road)"
+    ],
+    [
+      -29.8706942,
+      28.9552483,
+      "Matebeng Pass",
+      "s 2000 m (whole road)"
+    ],
+    [
+      -29.8724072,
+      28.9575939,
+      "Matebeng Pass",
+      "s 2524 m (whole road)"
+    ],
+    [
+      -29.8738761,
+      28.9607688,
+      "Matebeng Pass",
+      "s 2989 m (whole road)"
+    ],
+    [
+      -29.8748974,
+      28.9653094,
+      "Matebeng Pass",
+      "s 3440 m (whole road)"
+    ],
+    [
+      -29.8731554,
+      28.9669529,
+      "Matebeng Pass",
+      "s 3800 m (whole road)"
+    ],
+    [
+      -29.8758401,
+      28.9684797,
+      "Matebeng Pass",
+      "s 4300 m (whole road)"
+    ],
+    [
+      -29.8720088,
+      28.9698589,
+      "Matebeng Pass",
+      "s 4800 m (whole road)"
+    ],
+    [
+      -29.8750104,
+      28.9699632,
+      "Matebeng Pass",
+      "s 5300 m (whole road)"
+    ],
+    [
+      -29.8769249,
+      28.9739303,
+      "Matebeng Pass",
+      "s 5800 m (whole road)"
+    ],
+    [
+      -29.8745221,
+      28.9767451,
+      "Matebeng Pass",
+      "s 6300 m (whole road)"
+    ],
+    [
+      -29.8757501,
+      28.9766527,
+      "Matebeng Pass",
+      "s 6800 m (whole road)"
+    ],
+    [
+      -29.8768148,
+      28.9773708,
+      "Matebeng Pass",
+      "s 7300 m (whole road)"
+    ],
+    [
+      -29.8792885,
+      28.9740524,
+      "Matebeng Pass",
+      "s 7800 m (whole road)"
+    ],
+    [
+      -29.8801338,
+      28.9762356,
+      "Matebeng Pass",
+      "s 8300 m (whole road)"
+    ],
+    [
+      -29.8811828,
+      28.9777277,
+      "Matebeng Pass",
+      "s 8590 m (whole road)"
+    ]
+  ],
+  "prefer": [
+    "Matebeng Pass"
+  ],
+  "geoRoads": [
+    "Matebeng Pass"
+  ],
+  "geoWater": [],
+  "marks": [
+    [
+      "Lekhalo la Matebeng",
+      "Matebeng Saddle",
+      "compound",
+      [
+        "w1179822191",
+        "w1179822194",
+        "w1179822193",
+        "w1179822192"
+      ]
+    ],
+    [
+      "Gola skala na sedlu",
+      "Bare rock on the saddle",
+      "rock",
+      [
+        "w1179822190"
+      ]
+    ]
+  ],
+  "places": [
+    [
+      "Brod Matebenga",
+      "2983365567",
+      null
+    ],
+    [
+      "Lekhalo la Matebeng",
+      "10958028948",
+      null
+    ]
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "id": "gako",
+  "about": "Gako, Ruanda (id gako): 7.8 km of red-earth gravel in Bugesera (Gashora), from the valley west of Lake Rumira along the lake, up the climb to the ridge north of it and on along the dirt roads over the ridge and down to the lake's northern bay; point to point: the whole of OSM track w924401724 (the grid on its first ~150 m), then the unclassified roads north (the user's choice A, 3. 12. 2026: 5-10 km)",
+  "box": [
+    -2.232,
+    30.195,
+    -2.16,
+    30.25
+  ],
+  "closed": false,
+  "drive": [
+    "track"
+  ],
+  "route": [
+    [
+      -2.218592,
+      30.214174,
+      null,
+      "start (the grid on the first ~150 m) | track w924401724 at its junction with the unpaved road w374620989, in the valley west of Lake Rumira"
+    ],
+    [
+      -2.214877,
+      30.214522,
+      null,
+      "track w924401724, s 426 m"
+    ],
+    [
+      -2.213053,
+      30.217405,
+      null,
+      "track w924401724, s 808 m"
+    ],
+    [
+      -2.210107,
+      30.219647,
+      null,
+      "track w924401724, s 1225 m"
+    ],
+    [
+      -2.20704,
+      30.22157,
+      null,
+      "track w924401724, s 1629 m"
+    ],
+    [
+      -2.205618,
+      30.22479,
+      null,
+      "track w924401724, s 2024 m"
+    ],
+    [
+      -2.20363,
+      30.226505,
+      null,
+      "track w924401724, s 2406 m"
+    ],
+    [
+      -2.201713,
+      30.223529,
+      null,
+      "track w924401724, s 2815 m"
+    ],
+    [
+      -2.200105,
+      30.220531,
+      null,
+      "track w924401724, s 3204 m"
+    ],
+    [
+      -2.198172,
+      30.217647,
+      null,
+      "track w924401724, s 3607 m"
+    ],
+    [
+      -2.196929,
+      30.214979,
+      null,
+      "end of w924401724 at the top of the climb, by Gashora (the finish up to 3. 12. 2026)"
+    ],
+    [
+      -2.194475,
+      30.217537,
+      null,
+      "unclassified road north from the top of the climb (after the residential road w676856138), s 4365 m"
+    ],
+    [
+      -2.190879,
+      30.218405,
+      null,
+      "unclassified road north down the ridge, s 4780 m"
+    ],
+    [
+      -2.1875,
+      30.22035,
+      null,
+      "unclassified road north, s 5225 m"
+    ],
+    [
+      -2.184975,
+      30.222861,
+      null,
+      "unclassified road north-east, s 5675 m (past the sharp right at ~5555 m)"
+    ],
+    [
+      -2.184909,
+      30.227626,
+      null,
+      "unclassified road, the sharp left at the junction, s 6205 m"
+    ],
+    [
+      -2.181375,
+      30.226654,
+      null,
+      "unclassified road north along the ridge, s 6610 m"
+    ],
+    [
+      -2.177947,
+      30.226145,
+      null,
+      "unclassified road north, s 7010 m (past the bend at ~6960 m)"
+    ],
+    [
+      -2.174329,
+      30.224921,
+      null,
+      "unclassified road down to the bay, s 7455 m"
+    ],
+    [
+      -2.171759,
+      30.223858,
+      null,
+      "finish | unclassified road at the northern bay of Lake Rumira"
+    ]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [
+    "Lake Rumira",
+    "Lac Rumira",
+    "Lake Mirayi"
+  ],
+  "marks": [],
+  "places": [
+    [
+      "Gashora",
+      "277545685",
+      null
+    ]
+  ],
+  "dist": {
+    "grid": 150
+  }
+}

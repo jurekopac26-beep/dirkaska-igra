@@ -3,6 +3,7 @@
 - Zastava Bosne in Hercegovine (`assets/flags/bosnia-and-herzegovina.svg`): narisana za igro po javni državni zastavi.
 - Zastava Angole v meniju (`assets/flags/angola.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Zastava Madagaskarja v meniju (`assets/flags/madagascar.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Ruande v meniju (`assets/flags/rwanda.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Zastava Paname v meniju (`assets/flags/panama.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Zastava Tunizije v meniju (`assets/flags/tunisia.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Zastava Butana v meniju (`assets/flags/bhutan.svg`): poenostavljena po uradnem opisu zastave (državni simbol, javna domena).

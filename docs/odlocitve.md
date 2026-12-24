@@ -171,6 +171,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Manj sklopov** (odločitev uporabnika 11. 11. 2026 ob ~12.55, prek Mateja, tabla #382, komentar 6795249505, dobesedno: »Uporabi vse varcevalne ukrepe ki si jih predlagal«): seja s kodo se ob pripravljenem PR ustavi, PR do `main` vodi seja Združevanje računa; pregled z več agenti enkrat na zbirno vejo; vseh 8 ukrepov v `docs/varcevanje.md`, »Manj sklopov«.
 
 - **4 proge s prepadom:** odločitev uporabnika 13. 11. 2026 ob ~4.30 v pogovoru z Matejem: Kali Gandaki (Nepal), Musandam (Oman), Limalimo (Etiopija) in Darvaz (Tadžikistan) so izjema od izletne cone. Padec čez rob ostane samo na Killarju, zato imajo ograjo na strani prepada.
+- **15 novih prog (29. 11. 2026):** odločitev uporabnika 29. 11. 2026 ob ~2.40 (biketraveler, v pogovoru): »zacni z izdelavo vseh 15 prog, vsaka proga v svoji seji in vsaka naj ima drugacnega graditelja proge naj bodo cimbolj podobne pravim«. Seznam, dolžina 3–8 km (izjema od 1–5 km samo za te proge), makadam na vseh celinah razen Severne Amerike in Avstralije, organizacija sej: `docs/proge-15.md`.
 
 ### Tabla med računi (issue #2098)
 - **Od 22. 12. 2026 je tabla #2098**, ker je #382 polna (meja GitHuba 2500 komentarjev); #382 ostane samo za branje. Kjer starejše besedilo pravi, da se piše na #382, velja #2098; skupni seznam nalog je povezan v opisu #2098.

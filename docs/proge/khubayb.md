@@ -1,0 +1,15 @@
+# Khubayb ar Rim, Savdova Arabija
+
+[← Vse proge](../../README.md#proge) · proga `khubayb` (`js/tracks/khubayb.js`, okolica `js/world-khubayb.js` na skupnem graditelju `js/world-rbring.js`; načrt v [`docs/proge-15.md`](../proge-15.md), #4)
+
+Stalno dirkališče v puščavi na planoti ~80 km zahodno od Rijada, 6 km jugovzhodno od vasi Khubayb ar Rim (ime po najbližjem kraju iz OSM; imena dirkališča v igri ni). V pravi postavitvi in merilu: **3,0 km** (3.001 m na naši črti), v **nasprotni smeri urinega kazalca** (OSM `oneway`), **3 krogi**, z boksi. Odprti viri navajajo 3,8 km; krog v OSM (edina postavitev z vsemi vozlišči) meri 3,0 km, zato velja ta. Potek iz OpenStreetMap, višine iz Copernicus GLO-30: start je 700,7 m nad morjem, planota je skoraj ravna (696–703 m, na naši zglajeni cesti 5,8 m razpona).
+
+- **Krog:** ciljna ravnina proti jugu (~0,6 km) mimo boksov na desni, **levi na koncu ravnine**, **ostri levi na jugu**, **hitri desni**, **levi proti severu**, dolga pot na sever s **hitrim levim pregibom** in **dolgim desnim** do **desne lasnice** in **leve lasnice** (najostrejši zavoj, ~140°), zadnja ravnina do **levega na koncu zadnje ravnine**, **desni pregib**, **levi pregib** in **zadnji levi** (najožji, polmer ~20 m) na **ciljno ravnino**. 12 zavojev: 9 levih, 3 desni.
+- **Cesta in boksi:** asfalt širine 14 m, rdeče-beli robniki samo v ostrih zavojih; asfaltne izletne cone, za njimi gramoz in pesek. V OSM ni zidov, ograj ali stavb do 30 m od proge (izletna cona proge ne ustavi). Boksi desno ob ciljni ravnini (od 195 m pred črto do 470 m za njo), 13 garaž, zid boksov 2,5 m od ceste, trinadstropna stavba za boksi (OSM), senčnice za avte.
+- **Znamenitosti sredi kroga (izbira uporabnika):** štirje odcepi notranjih povezav (krajše postavitve dirkališča iz OSM) na ~1,27, 1,54, 1,69 in 1,95 km; povezave so asfaltne, 12 m široke.
+- **Okolica (do ~60 m):** oranžno-rožnat pesek planote z valovi in kamenčki (`khGround`), gramoz, redko grmičevje, šopi trave in posamezne akacije; kartodrom z lastnimi boksi in robniki, rjava zemljena steza za motokros, parkirišča in servisne ceste (vse OSM); kamele v odprti puščavi. Transparenti samo z imeni krajev in pokrajin (KHUBAYB AR RIM, RIYADH, MUZAHIMIYAH, NAJD, TUWAIQ), zastave Savdove Arabije brez napisa.
+- **Dlje:** teren iz višin, suha meglica in nizko obzorje planote.
+- **Imena:** samo zemljepisna in opisna; imena dirkališča, rezervata, podjetij in prireditev iz OSM niso v igri.
+- **Približki:** vogali v vozliščih OSM zaobljeni (Gauss 3 m), višine zglajene (strmine do 12 %). Stranske ceste so preproste asfaltne površine brez križišč s talnimi črtami.
+- **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (`tools/khubayb/config.json`) in `tools/khubayb/build.py`.
+- **Test:** `tests/khubayb.test.js` (ime, dolžina, smer, ovinki po vrsti in smeri, temena, višine, boksi, štirje odcepi sredi kroga, okolica, kamele, imena, dirka v suhem in v dežju).
