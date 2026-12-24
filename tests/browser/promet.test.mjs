@@ -66,19 +66,27 @@ try {
   // a bus and a semi struck in the face by a car at 50 and 80 km/h: the face pushed in to the eye (v.ud, tests/promet-udrtina.test.js), the
   // windscreen crazed (not Realistična here): the fine lines in its picture (the camera before it) many more than the whole one's, as many as when the damage
   // itself is that deep; the front side window (the camera beside it, farther than its near plane, 4 m) only on the side struck; struck in the tail: as deep as its damage
-  const eye = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, C = Render.camera, U = C.updateMatrixWorld, out = [];
+  // (their pictures always at the same place, whatever the race did in real time before: the player's car stood on the straightest, flattest 90 m of the
+  // road, the vehicle 40 m ahead of it; else another place each run, so other light, shade and ground in the picture; its paint and its pitch, the road's
+  // there, set too; and 2 s let go by before each picture, the hit's chips in the air gone: some flew between the camera and the glass. Back after it)
+  await page.evaluate(() => { window.__stage = () => { const P = window.__game.race.player, T = window.__game.race.track, m = Math.round(90 / T.ds), was = { x: P.x, y: P.y, z: P.z, h: P.h, vx: P.vx, vz: P.vz }; let at = 0, best = 1e9;
+    for (let i = 0; i + m < T.px.length; i += 5) { let c = 0; for (let k = 5; k <= m; k += 5) c = Math.max(c, Math.hypot(T.tx[i + k] - T.tx[i], T.tz[i + k] - T.tz[i]) + Math.abs(T.hy[i + k] - T.hy[i]) / 20); if (c < best) { best = c; at = i; } }
+    Object.assign(P, { x: T.px[at], y: T.hy[at], z: T.pz[at], h: Math.atan2(T.tz[at], T.tx[at]), vx: 0, vz: 0 }); Render.resetCam(); for (let i = 0; i < 12; i++) Render.frame(0.25, 1, P, 'chase', {});
+    window.__pose = (v) => { const d = 40 + v.len / 2, i = at + Math.round(d / T.ds); window.__game.race.tf._whole(v); Object.assign(v, { st: 0, v: 0, hb: 0, dir: -1, col: 0.3, i, h: P.h + Math.PI, x: P.x + Math.cos(P.h) * d, z: P.z + Math.sin(P.h) * d, y: T.hy[i] }); };
+    window.__at = [at, +best.toFixed(3)]; return () => { Object.assign(P, was); Render.resetCam(); }; }; });
+  const eye = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, back = __stage(), C = Render.camera, U = C.updateMatrixWorld, out = [];
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 56; const x2 = cv.getContext('2d', { willReadFrequently: true }), src = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
     for (const v of tf.pmCars.slice()) tf._whole(v);
     for (const [p, y, name] of [[2, 1.7, 'bus'], [5, 2.2, 'truck']]) { const v = tf.veh.find(o => o.p === p && !o.pm); if (!v) continue;
-      const pose = () => { tf._whole(v); v.st = 0; v.v = 0; v.hb = 0; v.h = P.h + Math.PI; v.x = P.x + Math.cos(P.h) * (40 + v.len / 2); v.z = P.z + Math.sin(P.h) * (40 + v.len / 2); v.y = P.y || v.y; };
+      const pose = () => __pose(v);
       for (const o of tf.veh) if (o !== v) { o.s = (P.dist + g.race.track.len * 1.5) % g.race.track.len; tf._pose(o, 0); tf._whole(o); }
-      const look = (sd) => { const yy = sd ? y + 0.65 : y, xw = sd ? 40 : 128, n = [Math.cos(v.h), Math.sin(v.h)], d = v.len / 2, e = p === 2 ? 4.87 : 7.2, Q = sd ? [e, sd * (v.wid / 2 + 5.5), e, 0] : [d + 5, 0, d, 0], X = (a, b) => v.x + n[0] * a - n[1] * b, Z = (a, b) => v.z + n[1] * a + n[0] * b;
+      const look = (sd) => { const yy = sd ? (p === 2 ? 2.35 : 2.05) : y, xw = sd ? 40 : 128, n = [Math.cos(v.h), Math.sin(v.h)], d = v.len / 2, e = p === 2 ? 4.87 : 7.5, Q = sd ? [e, sd * (v.wid / 2 + 5.5), e, 0] : [d + 5, 0, d, 0], X = (a, b) => v.x + n[0] * a - n[1] * b, Z = (a, b) => v.z + n[1] * a + n[0] * b;
         C.updateMatrixWorld = function (k) { this.position.set(X(Q[0], Q[1]), v.y + yy, Z(Q[0], Q[1])); this.lookAt(X(Q[2], Q[3]), v.y + yy, Z(Q[2], Q[3])); return U.call(this, k); };
-        for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, 'chase', {}); const w = src.width, h = src.height; x2.drawImage(src, w / 2 - xw / 2, sd ? h / 2 - 28 : h * (p === 2 ? 0.42 : 0.44), xw, 56, 0, 0, xw, 56); delete C.updateMatrixWorld;
+        for (const d of [1 / 60, 2, 1 / 60, 1 / 60]) Render.frame(d, 1, P, 'chase', {}); const w = src.width, h = src.height; x2.drawImage(src, w / 2 - xw / 2, sd ? h / 2 - 28 : h * (p === 2 ? 0.42 : 0.44), xw, 56, 0, 0, xw, 56); delete C.updateMatrixWorld;
         const D = x2.getImageData(0, 0, 128, 56).data; let s = 0, m = 0; for (let y = 1; y < 55; y++) for (let x = 1; x < xw - 1; x++) { const L = (i, j) => { const o = ((y + j) * 128 + x + i) * 4; return D[o] + D[o + 1] + D[o + 2]; }; s += Math.abs(4 * L(0, 0) - L(1, 0) - L(-1, 0) - L(0, 1) - L(0, -1)); m++; } return +(s / m).toFixed(2); };
       const at = (f, k, z = 0) => { pose(); const c = Math.cos(v.h), s = Math.sin(v.h), a = v.len / 2 * f; tf._dent(v, k / 3.6, v.x + c * a - s * z, v.z + s * a + c * z, 1300); const l = look(), I = Render.roadInfo().sh[name], o = { l, deep: +I.deep.toFixed(3), eye: I.eye.map(q => +q.toFixed(2)), gone: I.gone, ud: v.ud ? +v.ud[0].toFixed(3) : 0 }; if (f > 0 && k === 50) o.win = [look(-1), look(1)]; return o; };
       pose(); const whole = look(), win = [look(-1), look(1)], a = at(1, 50), b = at(1, 80), t = at(-1, 50), L = at(1, 50, -0.8), R = at(1, 50, 0.8); pose(); v.dmg = 0.5; v.dz = [0.31, 0, 0, 0]; const hurt = look(); pose(); out.push({ name, whole, win, a, b, t, L, R, hurt }); }
-    return out; });
+    back(); return out; });
   // the same in Realistična (Core cv 6): from ~40 km/h the glass falls out (sh.gone), its pieces on the road before the vehicle and on the
   // side struck, on the road's own height, once a pane; at 35 it cracks only; whole again: the panes back
   const out = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, T = g.race.track, o2 = []; Core.setTest({ cv: 6 });
@@ -89,18 +97,18 @@ try {
     Core.setTest(null); return o2; });
   // a pane once out stays out: struck in the face on one side (50 km/h), then deeper on the other (80): the front side window that fell out first is
   // still an opening (the picture of its middle, the camera beside it: like the one just fallen out, not like the whole pane's), whole again: the pane back
-  const keep = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, C = Render.camera, U = C.updateMatrixWorld, o3 = []; Core.setTest({ cv: 6 });
+  const keep = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, away = __stage(), C = Render.camera, U = C.updateMatrixWorld, o3 = []; Core.setTest({ cv: 6 });
     const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24; const x2 = cv.getContext('2d', { willReadFrequently: true }), src = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-    for (const [p, y, e, name] of [[2, 2.4, 4.87, 'bus'], [5, 2.8, 7.2, 'truck']]) { const v = tf.veh.find(o => o.p === p && !o.pm); if (!v) continue;
+    for (const [p, y, e, name] of [[2, 2.4, 4.87, 'bus'], [5, 2.05, 7.5, 'truck']]) { const v = tf.veh.find(o => o.p === p && !o.pm); if (!v) continue;
       for (const o of tf.veh) if (o !== v) { o.s = (P.dist + g.race.track.len * 1.5) % g.race.track.len; tf._pose(o, 0); tf._whole(o); }
-      const pose = () => { tf._whole(v); v.st = 0; v.v = 0; v.h = P.h + Math.PI; v.x = P.x + Math.cos(P.h) * (40 + v.len / 2); v.z = P.z + Math.sin(P.h) * (40 + v.len / 2); v.y = P.y || v.y; };
+      const pose = () => __pose(v);
       const hit = (k, z) => { const c = Math.cos(v.h), s = Math.sin(v.h), a = v.len / 2; tf._dent(v, k / 3.6, v.x + c * a - s * z, v.z + s * a + c * z, 1300); };
       const look = (sd) => { const c = Math.cos(v.h), s = Math.sin(v.h), X = (a, b) => v.x + c * a - s * b, Z = (a, b) => v.z + s * a + c * b, q = sd * (v.wid / 2 + 5.5);
         C.updateMatrixWorld = function (k) { this.position.set(X(e, q), v.y + y, Z(e, q)); this.lookAt(X(e, 0), v.y + y, Z(e, 0)); return U.call(this, k); };
-        for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, 'chase', {}); x2.drawImage(src, src.width / 2 - 12, src.height / 2 - 12, 24, 24, 0, 0, 24, 24); delete C.updateMatrixWorld; return x2.getImageData(0, 0, 24, 24).data; };
+        for (const d of [1 / 60, 2, 1 / 60, 1 / 60]) Render.frame(d, 1, P, 'chase', {}); x2.drawImage(src, src.width / 2 - 12, src.height / 2 - 12, 24, 24, 0, 0, 24, 24); delete C.updateMatrixWorld; return x2.getImageData(0, 0, 24, 24).data; };
       const df = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return +(s / a.length).toFixed(1); };
       for (const sd of [-1, 1]) { pose(); const W = look(sd); hit(50, 0.8 * sd); const G = look(sd); hit(80, -0.8 * sd); const K = look(sd), t = v.ud[1]; pose(); const B = look(sd); o3.push({ name, sd, t, out: df(G, W), kept: df(K, W), as: df(K, G), back: df(B, W) }); } }
-    Core.setTest(null); return o3; });
+    away(); Core.setTest(null); return o3; });
   T.check('twelve hit at once: all of them damaged at the front, pieces on the road', many.n === 12 && many.hurt === 12 && many.pieces > 0, JSON.stringify(many));
   T.check('the nearest of them full views, at most four, the others crushed shells, their pieces drawn too', c.views >= 1 && c.views <= 4 && c.crush >= many.n - c.views && c.bits > 0, JSON.stringify(c));
   T.check('a van, a bus and a semi head-on: crushed shells without the parts that came off, those on the road', big.kinds.length === 3 && big.parts.every(n => n > 5) && big.before.every(n => n === 0) && big.lost.every(n => n > 0) && big.deep.every(x => x > 0.1) && big.off.every(n => n >= 3) && big.pieces >= 9, JSON.stringify(big));
