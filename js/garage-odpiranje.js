@@ -62,7 +62,7 @@
     P.plosce.push({ k: 'doorR', s: 1, m: 1.1, a: [4.75, 5.235], y: [0.4, 2.885], vrsta: 'vrata', tx: 5.23, sg: 1 }, { k: 'door2R', s: 1, m: 1.1, a: [4.265, 4.75], y: [0.4, 2.885], vrsta: 'vrata', tx: 4.27, sg: -1 });
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) P.plosce.push({ k: 'S' + (i + 1) + (s < 0 ? 'L' : 'R'), s, m: 1.14, a: [x0 + (6 - i) * w + 0.03, x0 + (7 - i) * w - 0.03], y, vrsta: 'odklop', zt: 1.185 });
     P.plosce.push({ k: 'VL', s: -1, m: 1.14, a: [4.32, 5.26], y: [1.63, 2.75], vrsta: 'dol' });
-    for (const s of [-1, 1]) BOKS.forEach((a, i) => P.plosce.push({ k: 'PR' + (i + 1) + (s < 0 ? 'L' : 'R'), s, m: 1.24, a, y: [0.55, 1.35], vrsta: 'loputa', zt: 1.27 }));   // (prtljažni prostor med šivi na boku; pokrov motorja zadaj)
+    for (const s of [-1, 1]) BOKS.forEach((a, i) => P.plosce.push({ k: 'PR' + (i + 1) + (s < 0 ? 'L' : 'R'), s, m: 1.24, a, y: [0.55, 1.35], vrsta: 'loputa', zt: 1.245 }));   // (prtljažni prostor med šivi na boku; pokrov motorja zadaj)
     P.plosce.push({ k: 'MOT', s: 0, m: -5.97, a: [-0.82, 0.82], y: [0.66, 1.36], vrsta: 'loputa', zt: 6 });
     const Q = VOZ.gasilec = { plosce: [] };   // (gasilsko vozilo: po tri rolete na bok, ena zadaj; med vodiloma, do ohišja zvitka; spodaj po dve omari, pokrov odprt je stopnica)
     for (const s of [-1, 1]) [[-0.25, 0.65], [-1.35, -0.45], [-2.8, -1.7]].forEach((a, i) => Q.plosce.push({ k: 'RO' + (i + 1) + (s < 0 ? 'L' : 'R'), s, m: 1.21, a, y: [1.55, 2.29], vrsta: 'gor' }));
@@ -313,20 +313,24 @@
     // (gasilsko vozilo: predali za roletami: om [x0, x1, |z| zadnje stene], y [dno, strop], zunaj |z| stene; zad: črpalka zadaj; odp: kaj odpre pogled)
     gasilec: { odp: /^(RO|OM)/, om: [[-0.27, 0.67, 0.66], [-1.37, -0.43, 0.66], [-2.82, -1.68, 0.86]], y: [1.535, 2.32], pol: [1.79, 2.05], z: 1.216, zad: [-2.946, -2.6, 0.82],
       sp: OMSP, spy: [0.83, 1.25], spz: 0.66 },   // (spodnje omare)
-    // (potovalni avtobus: prtljažni prostori pod potniki, y in |z| zadnje stene; zadaj prostor motorja [x zadnje ploskve, x stene, polovica širine, y])
-    lastovka: { odp: /^(PR|MOT)/, boks: BOKS, y: [0.55, 1.35], zi: 0.3, z: 1.268, mot: [-5.998, -4.55, 0.82, 0.56, 1.36] },
+    // (potovalni avtobus: prtljažni prostori pod potniki, y in |z| zadnje stene; prag: pod to višino gre bok noter, |z| na dnu; zadaj prostor motorja [x zadnje ploskve, x stene, polovica širine, y])
+    lastovka: { odp: /^(PR|MOT)/, boks: BOKS, y: [0.55, 1.35], zi: 0.3, z: 1.245, prag: [0.64, 1.206], mot: [-5.998, -4.55, 0.82, 0.56, 1.36] },
   };
   const NB = { tla: [0.34, 0.34, 0.35], pred: [0.25, 0.25, 0.26], obl: [0.31, 0.31, 0.33], vlo: [0.42, 0.42, 0.44], nasl: [0.36, 0.35, 0.35], kov: [0.58, 0.59, 0.61], ura: [0.76, 0.77, 0.74], sed: [0.28, 0.28, 0.3], vol: [0.24, 0.24, 0.25], zasl: [0.26, 0.36, 0.48] };   // (dark greys, none of them black)
   /* (predali gasilskega vozila: stene, polici in preprosta oprema brez napisov; oglišča gledajo proti odprtini) */
   const OB = { zel: [0.3, 0.46, 0.34], pes: [0.7, 0.6, 0.44], mod2: [0.34, 0.36, 0.52], stena: [0.6, 0.61, 0.62], dno: [0.46, 0.47, 0.48], polica: [0.72, 0.73, 0.74], cev: [0.78, 0.74, 0.62], cev2: [0.74, 0.3, 0.2], spoj: [0.66, 0.67, 0.69], rum: [0.86, 0.68, 0.2], rdec: [0.72, 0.18, 0.14], mod: [0.26, 0.42, 0.62], ura: [0.9, 0.9, 0.87], rocka: [0.36, 0.36, 0.38] };
   // (notranja stran pokrova: krilo z obrobo in ročajem; own: pokrov, s katerim gre; zadaj isto po x)
-  function pokrov(quad, box, k, s, a, y, f, col, c2) {
+  // (prag [višina, |z| na dnu]: spodnji del krila gre z bokom noter)
+  function pokrov(quad, box, k, s, a, y, f, col, c2, prag) {
     const B = (a0, a1, y0, y1, d0, d1, c) => { const g0 = Math.min(s * (f - d0), s * (f - d1)), g1 = Math.max(s * (f - d0), s * (f - d1)); if (k[0] === 'M') box(g0, g1, y0, y1, a0, a1, c, k, 'x'); else box(a0, a1, y0, y1, g0, g1, c, k, s < 0 ? 'z' : 'Z'); };
-    B(a[0] + 0.004, a[1] - 0.004, y[0] + 0.004, y[1] - 0.004, 0.003, 0.028, col); B(a[0] + 0.09, a[1] - 0.09, y[0] + 0.07, y[1] - 0.07, 0.028, 0.036, c2);
+    const n = prag ? 0.032 : 0.028;   // (globlje od notranje plasti lupine)
+    if (prag) { const x0 = a[0] + 0.004, x1 = a[1] - 0.004, p = (x, g, d) => [x, g ? prag[0] : y[0] + 0.004, s * ((g ? f : prag[1]) - d)], q = (A, B, C, D) => s > 0 ? quad(A, B, C, D, col, k) : quad(D, C, B, A, col, k), o = 0.003;
+      q(p(x0, 0, n), p(x0, 1, n), p(x1, 1, n), p(x1, 0, n)); q(p(x0, 0, n), p(x1, 0, n), p(x1, 0, o), p(x0, 0, o)); q(p(x0, 0, n), p(x0, 0, o), p(x0, 1, o), p(x0, 1, n)); q(p(x1, 0, o), p(x1, 0, n), p(x1, 1, n), p(x1, 1, o)); }
+    B(a[0] + 0.004, a[1] - 0.004, prag ? prag[0] : y[0] + 0.004, y[1] - 0.004, 0.003, n, col); B(a[0] + 0.09, a[1] - 0.09, y[0] + 0.07, y[1] - 0.07, n, n + 0.008, c2);
   }
-  // (škatla prostora z eno odprto stranjo (open); stranice gledajo noter)
-  function celica(quad, x0, x1, y0, y1, z0, z1, open) {
-    const c = (x, y, z) => [x ? x1 : x0, y ? y1 : y0, z ? z1 : z0];
+  // (škatla prostora z eno odprto stranjo (open); stranice gledajo noter; zd: |z| odprtega roba na dnu)
+  function celica(quad, x0, x1, y0, y1, z0, z1, open, zd) {
+    const c = (x, y, z) => [x ? x1 : x0, y ? y1 : y0, zd && !y && open === (z ? 'Z' : 'z') ? (z ? zd : -zd) : z ? z1 : z0];
     if (open !== 'x') quad(c(0, 0, 0), c(0, 1, 0), c(0, 1, 1), c(0, 0, 1), OB.stena); if (open !== 'X') quad(c(1, 0, 0), c(1, 0, 1), c(1, 1, 1), c(1, 1, 0), OB.stena);
     if (open !== 'z') quad(c(0, 0, 0), c(1, 0, 0), c(1, 1, 0), c(0, 1, 0), OB.stena); if (open !== 'Z') quad(c(0, 0, 1), c(0, 1, 1), c(1, 1, 1), c(1, 0, 1), OB.stena);
     quad(c(0, 0, 0), c(0, 0, 1), c(1, 0, 1), c(1, 0, 0), OB.dno); quad(c(0, 1, 0), c(1, 1, 0), c(1, 1, 1), c(0, 1, 1), OB.stena);
@@ -336,7 +340,7 @@
   function prtljaga(D, quad, box) {
     const [y0, y1] = D.y;
     for (const s of [-1, 1]) D.boks.forEach((a, i) => { const [x0, x1] = a, z = (u, v) => s < 0 ? [-v, -u] : [u, v], far = s < 0 ? 'Z' : 'z', ne = s < 0 ? 'z' : 'Z';
-      celica(quad, x0, x1, y0, y1, ...z(D.zi, D.z), ne); pokrov(quad, box, 'PR' + (i + 1) + (s < 0 ? 'L' : 'R'), s, a, D.y, D.z, OB.polica, OB.stena);
+      celica(quad, x0, x1, y0, y1, ...z(D.zi, D.z), ne, D.prag[1]); pokrov(quad, box, 'PR' + (i + 1) + (s < 0 ? 'L' : 'R'), s, a, D.y, D.z, OB.polica, OB.stena, D.prag);
       PRTL[s < 0 ? (i + 1) % 3 : i].forEach(([dx, w, h, col], q) => { const zf = D.z - 0.12 - 0.05 * q, xa = x0 + dx, xb = xa + w, yt = y0 + 0.02 + h; box(xa, xb, y0 + 0.02, yt, ...z(zf - 0.5, zf), OB[col], null, 'y' + far);
         const xm = (xa + xb) / 2; box(xm - 0.07, xm + 0.07, yt - 0.1, yt - 0.075, ...z(zf, zf + 0.018), OB.rocka, null, far); box(xa + 0.03, xb - 0.03, y0 + 0.02 + h * 0.42, y0 + 0.02 + h * 0.46, ...z(zf, zf + 0.008), OB.rocka, null, far + 'xX'); }); });
     const [x0, x1, w, ya, yb] = D.mot; celica(quad, x0, x1, ya, yb, -w, w, 'x'); pokrov(quad, box, 'MOT', -1, [-w, w], [0.66, yb], -x0, OB.polica, OB.rocka);

@@ -193,7 +193,7 @@ Pet vozil ima za vrati prazno lupino: **nosorogmt, slonmt, los4x4, mrozdirka, ma
 - **Obloga vrat** pripada svojim vratom in se vrti ali drsi z njimi (ista preslikava kot vrata); ostalo miruje.
 - **Cena**: 494 do 838 trikotnikov in en klic risanja več, samo dokler so odprta katera vrata ali zadnja vrata (prtljažnik); mreža ne meče sence in ni klikljiva. Ko so vsa vrata zaprta, mreže ni in zaprto stanje je enako kot prej.
 - **Omare gasilca** (`GarOdp.NOTR.gasilec`): police, zvite cevi, zaboji, orodje in zadaj priključki črpalke, v spodnjih omarah zaboji in orodje; 1726 trikotnikov (meja 1750) v isti eni dodatni mreži, samo dokler je odprta katera roleta ali omara.
-- **Prtljaga in motor lastovke** (`GarOdp.NOTR.lastovka`): kovčki v šestih prtljažnih prostorih, motor za zadnjim pokrovom in notranje strani pokrovov; 680 trikotnikov, isto pravilo.
+- **Prtljaga in motor lastovke** (`GarOdp.NOTR.lastovka`): kovčki v šestih prtljažnih prostorih, motor za zadnjim pokrovom in notranje strani pokrovov; 728 trikotnikov, isto pravilo.
 - **Pasovi in črte na boku**: kar je v isti ravnini kot izrezana lupina, gre ob odprtju v isti mesh (`plosceCut`), zato se rdeče-bele črtice na pasu gasilca ob odprtih roletah ne pokažejo več.
 - **Oblika** je verjetna za vrsto vozila (pošastni tovornjak, terenec, dirkalnik), brez znamk in napisov; barve so temno sive, nobena ni črna.
 - Podatki so mere v koordinatah modela (tla, armatura, volan, sedeži, notranja stran vrat); če se model spremeni, se popravijo v `NOTR`. Preizkus: `tests/garage-odpiranje.test.js`, `tests/browser/garage-odpiranje.test.mjs` (točka 4). Slike prej in potem: `docs/slike/notranjost-pet-2412/`.

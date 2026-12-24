@@ -108,6 +108,28 @@ check('zadnje steklo gre z vrati pri vseh vozilih, tudi pri bočno obešenih zad
   const A = ob(G.popis(p1, c, U, M)), B = ob(G.popis(Float32Array.from(p1, x => x * k), c, U, M, null, k));
   check(`lastovka v merilu garaže (${k.toFixed(2)}): ista vrata in šipe kot v naravni velikosti`, k < 0.6 && A === B && /door2R\+,doorR\+/.test(A), A + ' // ' + B); }
 
+/* Pokrovi lastovke in gasilca (24. 12., pregled), v naravni velikosti in v merilu garaže: odprt pokrov ostane ob svojem robu (zunanji
+   rob ob tečaju se premakne za manj kot 1,5 cm, prosti rob za velikost pokrova); kar je v isti ravnini kot izrezani trikotnik (pasovi,
+   črte), je v isti mreži; dno, stene in notranja stran pokrova ne gledajo iz boka */
+for (const id of ['lastovka', 'gasilec']) { const M = C.MODELS.find(m => m.id === id), geo = R.kitTry(M.id, M.def.look).geo, p1 = geo.attributes.position.array, c = geo.attributes.color.array, U = geo.userData.ranges;
+  for (const k of [1, R.garageK(M)].filter((v, i, a) => a.indexOf(v) === i)) { const p = k === 1 ? p1 : Float32Array.from(p1, x => x * k), W = G.sipeOf(p, c, U, id, null, k), sl = [], im = [], zr = []; let X = null, rob = 0;
+    for (const D of G.VOZ[id].plosce) { if (!/^(loputa|stopnica)$/.test(D.vrsta)) continue; const S = W.s[D.k]; im.push(D.k); if (!S || !S.cut || !S.mv) { sl.push(D.k + ' ni izreza'); continue; } X = S.cut;
+      const V = []; for (let i = 0; i < X.T.length; i++) if (X.gk[i] === D.k) { const o = X.src[X.T[i]] * 9; for (let q = 0; q < 3; q++) V.push([0, 1, 2].map(d => X.W[i * 9 + q * 3] * p[o + d] + X.W[i * 9 + q * 3 + 1] * p[o + 3 + d] + X.W[i * 9 + q * 3 + 2] * p[o + 6 + d])); }
+      const st = D.vrsta === 'stopnica', Y = V.map(v => v[1]), yt = D.y[st ? 0 : 1] * k, yp = st ? Math.max(...Y) : Math.min(...Y), ven = (v) => D.s ? v[2] * D.s : -v[0], mv = S.mv(1), pot = (y) => { const E = V.filter(v => Math.abs(v[1] - y) < 0.002 * k), m = Math.max(...E.map(ven)); return Math.max(0, ...E.filter(v => ven(v) > m - 0.003 * k).map(v => { const q = v.slice(); mv(q, 0, false); return Math.hypot(q[0] - v[0], q[1] - v[1], q[2] - v[2]) / k; })) * (E.length ? 1 : NaN); };
+      const r0 = pot(yt), r1 = pot(yp), h = Math.abs(yt - yp) / k; rob = Math.max(rob, r0); if (!(r0 < 0.015) || !(r1 > h * 1.2 && r1 < h * 1.8)) sl.push(D.k + ' ' + r0.toFixed(3) + ' ' + r1.toFixed(3)); }
+    check(`${id} (merilo ${k.toFixed(2)}): odprt pokrov ostane ob svojem robu (${im.join(', ')}; največ ${(rob * 100).toFixed(1)} cm)`, im.length > 3 && !sl.length, sl.join('; '));
+    // (ravnine izrezanih trikotnikov; vsak trikotnik lupine v kateri od njih mora biti v izrezu)
+    const rez = new Set(); X.T.forEach((j, i) => { if (X.gk[i] || X.own[i]) rez.add(X.src[j]); }); const rv = [], rav = (t) => { const o = t * 9, u = [0, 1, 2].map(d => p[o + 3 + d] - p[o + d]), w = [0, 1, 2].map(d => p[o + 6 + d] - p[o + d]), m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...m); return l < 1e-7 ? null : [m[0] / l, m[1] / l, m[2] / l, (m[0] * p[o] + m[1] * p[o + 1] + m[2] * p[o + 2]) / l]; };
+    const naR = (m, t, tol) => { for (let o = t * 9; o < t * 9 + 9; o += 3) if (Math.abs(m[0] * p[o] + m[1] * p[o + 1] + m[2] * p[o + 2] - m[3]) > tol) return false; return true; };
+    for (const t of rez) { const m = rav(t); if (m && !rv.some(q => naR(q, t, 0.0004))) rv.push(m); } let cel = 0;
+    for (const r of [U.body.o, U.body.i]) if (r) for (let t = r[0] / 3; t < r[1] / 3; t++) if (!rez.has(t) && rv.some(m => naR(m, t, 0.001))) { cel++; if (!X.ix.has(t)) zr.push(t); }
+    check(`${id} (merilo ${k.toFixed(2)}): ploskve v ravnini izreza so v isti mreži (${cel} celih trikotnikov ob ${rez.size} izrezanih)`, cel > 0 && !zr.length, zr.length + ' zunaj izreza: ' + zr.slice(0, 5).join()); }
+  if (id === 'lastovka') { const D = G.notr(id), N = G.NOTR[id], B = []; let nv = 0, naj = -1; for (const r of [U.body.o, U.body.i]) if (r) for (let o = r[0] * 3; o < r[1] * 3; o += 9) B.push(o);
+    // (|z| boka na (x, y): najbolj zunanja ploskev lupine na premici vzdolž z)
+    const bok = (x, y, s) => { let m = 0; for (const o of B) { const x0 = p1[o], y0 = p1[o + 1], ax = p1[o + 3] - x0, ay = p1[o + 4] - y0, bx = p1[o + 6] - x0, by = p1[o + 7] - y0, d = ax * by - ay * bx; if (Math.abs(d) < 1e-9) continue; const u = ((x - x0) * by - (y - y0) * bx) / d, w = (ax * (y - y0) - ay * (x - x0)) / d; if (u < 0 || w < 0 || u + w > 1) continue; m = Math.max(m, s * (p1[o + 2] + u * (p1[o + 5] - p1[o + 2]) + w * (p1[o + 8] - p1[o + 2]))); } return m; };
+    for (let i = 0; i < D.n; i++) { const x = D.pos[i * 3], y = D.pos[i * 3 + 1], z = D.pos[i * 3 + 2], b = N.boks.find(q => x > q[0] - 0.001 && x < q[1] + 0.001); if (!b || Math.abs(z) < 1.1) continue; nv++; naj = Math.max(naj, Math.abs(z) - bok(Math.min(b[1] - 0.01, Math.max(b[0] + 0.01, x)), y, Math.sign(z))); }
+    check(`lastovka: dno, stene in notranja stran pokrovov prtljažnih prostorov ne gledajo iz boka (${nv} oglišč, najbolj zunaj ${(naj * 100).toFixed(1)} cm)`, nv > 100 && naj < 0.003, String(naj)); } }
+
 const TAB = ['| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |', '|---|---|---|---|---|---|---|'].concat(rows).join('\n');
 if (process.argv.includes('--tabela')) console.log(TAB);
 { const PET = ['los4x4', 'mamut', 'mrozdirka', 'nosorogmt', 'slonmt'];
