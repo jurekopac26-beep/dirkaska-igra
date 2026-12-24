@@ -30,7 +30,7 @@ async function shoot(root) {   // the pictures of one copy of the game: {id: [{u
       let u = 0; while (Core.PM.amt(u, G.mass, 1300) < 0.033) u += 0.1;   // (a car's closing speed that makes a big knock)
       const hit = (a, b) => { const lx = a * v.len / 2, lz = b * v.wid / 2, c = Math.cos(v.h), s = Math.sin(v.h); tf._dent(v, u, v.x + lx * c - lz * s, v.z + lx * s + lz * c, 1300); };
       take('celo vozilo'); hit(1, 0); take('po 1. trku'); hit(0.95, -0.95); take('po 2. trku');
-      const W = [[0.9, 1], [0.4, -1], [0, -1], [-0.4, -1], [-0.8, -1], [0.1, -1], [0.6, 1], [0.4, 1], [0, 1], [-0.4, 1], [-0.8, 1], [0.1, 1], [-1, 0]]; for (let i = 2; i < N; i++) hit(...W[i - 2]);
+      const W = [[0.9, 1], [0.6, -1], [0.4, -1], [0, -1], [-0.4, -1], [-0.8, -1], [0.1, -1], [0.6, 1], [0.4, 1], [0, 1], [-0.4, 1], [-0.8, 1], [0.1, 1], [-1, 0]]; for (let i = 2; i < N; i++) hit(...W[i - 2]);
       take(`po ${N}. trku`); return out;
     }, id);
     if (errors.length) console.log('napake strani:', errors.slice(0, 5).join(' | ')); await page.close(); }
