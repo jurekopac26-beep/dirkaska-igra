@@ -571,13 +571,19 @@ try {
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
         return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) } }; }, m);
       // (»Skrij neprikazljive« 17. 12.: a car that draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
-      // »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
+      // the tyres' »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
       // back as they were, the menus there by themselves)
       const own = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
-      const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
-      const nw = await hit({ key: 'car:wheel' });
-      T.check('Merjasec without the door\'s and the tyres\' mounts: their tap no menu, »tega dela nima«',
-        own && !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ own, nd: nd.menu, nw: nw.menu, ndT }));
+      // (24. 12.: every door opens in the garage, one the shop sells nothing for too: its tap opens it, the next one shuts it, no menu and
+      // no word; the tyres do not open: the word stays)
+      const word = () => page.evaluate(() => document.getElementById('g-toast').textContent), noWord = () => page.evaluate(() => { const el = document.getElementById('g-toast'); el.textContent = ''; el.className = 'g-toast'; });
+      const all0 = await page.evaluate(() => Garage3D.openAll);
+      await noWord(); const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await word();
+      const ns = await hit({ key: 'car:door', part: 'doorR' }), nsT = await word(), nsA = await page.evaluate(() => Garage3D.openAll);
+      T.check('Merjasec without the door\'s mounts: a tap on the door opens it, the next one shuts it; no menu, no veil, no »tega dela nima«',
+        own && !('doorR' in all0) && !nd.menu && !nd.dim && nd.open && nd.open.name === 'doorR' && nd.open.k > 0.95 && ndT === '' && !ns.menu && !ns.dim && !('doorR' in nsA) && nsT === '', JSON.stringify({ own, all0, nd, ndT, ns, nsT, nsA }));
+      await noWord(); const nw = await hit({ key: 'car:wheel' }), nwT = await word();
+      T.check('Merjasec without the tyres\' mounts: their tap no menu, »tega dela nima«', own && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, nw: nw.menu, nwT }));
       await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
       T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
