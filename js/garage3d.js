@@ -7418,31 +7418,37 @@ const Garage3D = (function () {
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
   // FORMULA ORKAN (K84, 23. 12.): no bonnet to change (its nose is a crash structure, its engine cover one piece of the body behind the
   // driver: as the real ones), but its engine is looked at as the others': a tap on the engine cover (a mesh of its own, render.js
-  // fPartMeshes' trunk) lifts it off and tips it up at its front edge by the airbox (K126), the power unit under it (render.js fEngineGeo, the race's own) shown
+  // fPartMeshes' trunk) takes it off and puts it down beside the car (K155), the power unit under it (render.js fEngineGeo, the race's own) shown
   // while it is up, the bay's camera over it (bayCam). No parts stand in this bay (bayBuild: none for L.bare). The same interface as bonnet()
   const fCover = (cv) => { const v = cv && cv.v, f = v && cv.M && cv.M.body === 'formula' && v.fp && !v.fp.lm ? v.fp.parts : null; return f && f.trunk && f.trunk.parent ? f.trunk : null; };
   function fLid(cv) {
     const m = fCover(cv); if (!m || !Render.fEngineGeo) return null;
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     const bb = m.geometry.boundingBox, P0 = m.userData.__p0 || (m.userData.__p0 = m.position.clone()), hx = P0.x + bb.max.x, fx = P0.x + bb.min.x, ye = P0.y + bb.max.y, zm = bb.max.z, yb = P0.y + 0.14, Mb = new THREE.Matrix4();
-    // (K126, 24. 12.: taken off as the real one, not swung on a hinge low on its front edge (its top went 0.45 m through the airbox towards
-    // the driver): lifted off its seat (UP, in the first 20 degrees: its tail then passes over the rear wing's pylon and main plane, not
-    // through them) and tipped up about the top of its front edge, where it meets the airbox: nothing of it goes forward of that edge, into
-    // the airbox or the cockpit; its front rim held clear over the power unit and the rear wishbones)
-    let yh = -Infinity; { const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getX(i) > bb.max.x - 1e-3) yh = Math.max(yh, pa.getY(i)); }
-    const UP = 0.3, up = (th) => { const k = Math.min(1, Math.max(0, th / 0.35)); return UP * k * k * (3 - 2 * k); };
-    const A = new V3(hx, P0.y + yh, 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
+    // (K155, 24. 12.: taken off and put down, as the real ones' (K126 held it tipped up in the air over the power unit, on nothing): lifted
+    // straight up off its seat (UP: its rim over the power unit, the airbox, the rear wing and the rear wheel), carried across to the car's
+    // side (ZR: clear of the rear wheel) and set down on a mat on the floor there, upright as it sat on the car; th (0 to the bonnets' 55
+    // degrees, openStep's) is how far along that way it is, not an angle; nothing of it turns. The power unit is drawn once the cover's rim
+    // is over it: the cover's waist is narrower than the unit, the two as built cross while one is in the other)
+    const UP = 0.72, ZR = 1.72, TH = 55 * Math.PI / 180, sm = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+    m.parent.updateWorldMatrix(true, false); cv.root.updateWorldMatrix(true, false);
+    // (the floor under the car, in the body's frame; the mat's top. The car up on the lift (a service with the cover off): the cover and
+    // its mat stay on the floor, taken anew as the body rises (obr, before each picture))
+    const gy = () => cv.root.matrixWorld.elements[13] - m.parent.matrixWorld.elements[13] + 0.035, yr = P0.y + bb.min.y, obr = m.onBeforeRender; let yf = gy();
+    const at = (th, o) => { const q = th / TH, a = sm(q / 0.4), d = sm((q - 0.66) / 0.34); return o.set(0, UP * a * (1 - d) + (yf - yr) * d, ZR * sm((q - 0.36) / 0.34)); }, _o = new V3();
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat), mm = new THREE.MeshLambertMaterial({ color: 0x23262b }), pad = new THREE.Mesh(new THREE.BoxGeometry(hx - fx + 0.16, 0.03, 2 * zm + 0.16), mm);
     eng.position.set(P0.x, P0.y - 0.012, P0.z); eng.visible = false; eng.castShadow = true; m.parent.add(eng);
+    pad.position.set((hx + fx) / 2, yf - 0.017, ZR); pad.frustumCulled = false; pad.visible = false; pad.receiveShadow = true; m.parent.add(pad);
     const L = { th: 0, sd: 1, bare: true, hx, fx, z: zm, yb, ye, rm: hx - fx, G: cv.v.body.geometry, Mb, pr: null,
       loc: (x, y, z) => new V3(x, y, z),
       bay: (W) => new V3(hx + (fx - hx) * 0.55, yb, 0).applyMatrix4(W),
       edge: (zq) => new V3(fx, ye, zq),
-      lid: (P, th) => { const q = th == null ? L.th : th, p = new V3(P[0], P[1], P[2]).sub(A).applyAxisAngle(_fZ, -q).add(A); p.y += up(q); return p; },
-      set(th) { L.th = th; m.position.copy(P0).sub(A).applyAxisAngle(_fZ, -th).add(A); m.position.y += up(th); m.rotation.z = -th; eng.visible = th > 0.02; shadowDirty = 2; },
-      close() { L.set(0); if (eng.parent) eng.parent.remove(eng); eng.geometry.dispose(); mat.dispose(); } };
+      lid: (P, th) => new V3(P[0], P[1], P[2]).add(at(th == null ? L.th : th, _o)),
+      set(th) { L.th = th; yf = gy(); m.position.copy(P0).add(at(th, _o)); pad.position.y = yf - 0.017; pad.visible = th > 0.02; eng.visible = _o.y > UP - 0.06 || _o.z > 1; shadowDirty = 2; },
+      close() { L.set(0); m.onBeforeRender = obr; for (const o of [eng, pad]) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } mat.dispose(); mm.dispose(); } };
+    m.onBeforeRender = () => { if (L.th > 0 && Math.abs(gy() - yf) > 2e-3) L.set(L.th); };
     return L;
   }
-  const _fZ = new V3(0, 0, 1);
   function hinged(cv, name) {
     if (name === 'hood') return bonnet(cv) || fLid(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
