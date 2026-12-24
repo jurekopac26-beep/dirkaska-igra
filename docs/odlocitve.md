@@ -588,7 +588,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 
 ## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
 
-- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
+- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba; Ouninpohja brez spletne sobe, ker je vožnja na čas tam izključena, `netTracks` v `js/game.js`), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
 - **Vožnja na čas** (odgovor `voznja-na-cas-meni` A): Ouninpohja, Katu-Yaryk, Tapini in Pikes Peak se izbirajo v običajnem meniju kot druge proge, z oznako »Time trial«; dirka na njih je vožnja na čas. Pikes Peak ima z enim dotikom na način tudi »Classic race«.
 - **Giza in Harju** sta do izbrisa (#1756) samo za gumbom NEUPORABNO. V karieri ostaneta, kjer sta: pokala »Dolge proge« (Giza) in »Kronometri« (Harju), dogodek »Dvoboj · Giza« in misija 10 (Harju); pred izbrisom jih je treba zamenjati. Kdor ima eno od njiju shranjeno, dobi ob vsakem zagonu prvo pravo progo, tudi dosedanji igralci.
 - En skupen seznam: `MENU.ohranjene`, `MENU.izbris` in `MENU.stanje(def)` na koncu `js/menu-data.js` (berejo ga igra, meni, orodja in testi). Slike: `docs/slike/meni-ohranjene-proge/`.
@@ -631,3 +631,26 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-48 Aguascalientes, tlak** (24. 12. 2026, `aguascalientes-tlak` = B): postopno zoženje.
 - **O-23-49 Aguascalientes, črta** (24. 12. 2026, `aguascalientes-crta` = B): gladka krivulja.
 - **O-23-50 Grbine na travi** (24. 12. 2026, `trava-grbine` = B; PR #2027): nizke grbine.
+
+## Odločitve 24. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **Demo različica:** Monaco, Pikes Peak (asfalt), Zürich in Chapman's Peak. Dodelajo se v več krogih in imajo prednost pred drugimi progami; prva proga za novega igralca je Chapman's Peak.
+- **Proge v meniju:** Monaco, Hafit, Rio, Ouninpohja in Vršič se smejo posodobiti; Suzuka, Dadès, Kudowa in Sogeri ostanejo zamrznjene, kot so.
+- **Monaco:** prava os in višine po OpenStreetMap; ob progi oprema dneva dirke (šotori in rešilec).
+- **Rio:** kartodrom se odstrani.
+- **Ouninpohja:** višine po viru.
+- **Hafit:** razgledišče B. Spust ima en pas, ker je tako v OSM (uporabnik: dva pasova samo, če je tako v resnici).
+- **Pikes Peak:** 127 gledalcev v skupinah, teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
+- **Zürich:** stene B, slika menija B, voda kot zdaj.
+- **Chapman's Peak:** rjave skale s plastmi, morje in zaliv se vidita.
+- **Vse proge:** kjer je ob cesti hrib, ni ograje (niti nevidnega zidu).
+- **Makadam:** vse makadamske ceste dobijo relief čez cesto kot Killar (`js/makadam-relief.js`). Izjema od pravila o fiziki velja samo prek podatkov proge (`def.cross`), koda fizike se ne spreminja; nov `recId` in medalje po meritvi.
+- **Garaža:** pri vseh vozilih se odprejo vsa vrata in vse šipe, tudi zadnja vrata in okno nad njimi; vsi deli so zamenljivi na vseh vozilih.
+- **Poškodbe po dirki:** avto je v garaži in v meniju poškodovan, tudi če dirko zapustiš pred ciljem; avto v meniju je enak avtu v garaži.
+- **Šipe:** tudi na avtobusu, tovornjaku in zabojniku počijo in odpadejo.
+- **Boksi:** drugi avto počaka za zasedenim mestom.
+- **Skupine gledalcev z dejavnostmi:** samo Pikes Peak, Los Caracoles in Bâlea.
+- **Proge iz #1356 in #1369:** vseh sedem iz #1356 in vseh šest iz #1369 gre v igro zdaj (izjema od O-1-14 in O-13-1); #1369 ni več nedotakljiv.
+- **Bâlea:** podaljšek na 4,96 km.
+- **Río Hondo:** drevesa ob progi ostanejo, zeleni pas ob robnikih je gladek.
+- **Hakone:** prvi viadukt ostane, doda se drugi pokriti nadhod pri 90 m.
