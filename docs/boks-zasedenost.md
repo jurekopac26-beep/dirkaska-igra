@@ -44,7 +44,7 @@ Za poškodbo, vreme in počeno gumo je dokaz samo branje kode; popravek velja za
 - Do 12 tekmecev je vse enako (`_gridN <= 13` takoj vrne 0). Fizika vožnje in odločitve o postanku so nespremenjene.
 - Pri 21 tekmecih in privzetem semenu brez goriva in strategije ni bilo čakanja na nobeni od 19 prog. Z gorivom in strategijo se dirka spremeni na vseh 19: Aguascalientes, Batangas, Bathurst, Bikernieki, Buriram, Kagerod, Lombok, Lusail, Montreal, Pembrey, Quezaltepeque, Rbring, Riohondo, Sakhir, Sepang, Silkeborg, Spa, Tuzla, Zandvoort.
 - V zgornjih dirkah pridejo vsi na cilj, število postankov je enako; čas zmagovalca se spremeni za −4 do +4 s, zadnjega za −1 do +29 s.
-- Golden (560 dirk, samo primerjava): 553 enakih, 7 drugačnih, vse Zürich. Koda brez popravka da na Zürichu iste izvlečke, torej razlika ni od tod.
+- Golden (samo primerjava): 553 od 560 enakih, `races.test.js` 395 od 400; vseh 12 razlik je Zürich. Koda brez popravka da na Zürichu iste izvlečke, torej razlika ni od tod.
 
 ## Kaj ostane
 - Prvi po končanem delu počasi odpelje; takrat je lahko čakajoči za sekundo ali dve do ~0,6 m v avtu iz **sosednjega** boksa (Montreal do 2,6 m, skupaj 3,9 s).
