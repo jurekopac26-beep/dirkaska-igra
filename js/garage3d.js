@@ -1,6 +1,6 @@
 /* =========================================================================
    GARAGE 3D — the garage (garaza.html): the workshop, the car on its turntable with the single-post lift behind it, the parts of its
-   upgrades, and an animation for every change (a new car drives in, a part is fitted, the car is washed, mended, serviced, painted).
+   upgrades, and an animation for every change (a part is fitted, the car is washed, mended, serviced, painted).
    The cars are the race's own meshes (Render.garageCar); the room is a scene of its own, drawn with the renderer Render.init made.
    Car space: x forward, y up, z to the right (as the race's). The car stands on the turntable at the room's centre, its nose to +x (the
    table no longer turns nor rises: the camera goes round the car, the lift raises it).
@@ -578,7 +578,6 @@ const Garage3D = (function () {
       else if (bx.distanceToPoint(c) < p.near + 0.15 * h) want = true;
       else for (const q of _cp) if (hides(bx, c, q)) { want = true; break; }
       if (p.stay && want) want = bx.distanceToPoint(c) < 0.05;   // (a show at it (the arm at the regal's part): it stays, the camera in it only takes it away)
-      if (p.away) want = true;   // (a stand a wide car cannot go round: aside while it passes, laneWay)
       p.want = want; p.k = want ? Math.min(1, p.k + dt * 5) : Math.max(0, p.k - dt * 5);
       p.u.value = p.k; if ((p.k < 0.999) !== p.root.visible) { p.root.visible = !p.root.visible; shadowDirty = 2; }   // (gone or back: its shadow too)
       for (const m of p.fades) m.opacity = m.userData.op * (1 - p.k);
@@ -2998,7 +2997,6 @@ const Garage3D = (function () {
   // starts at once; cv.lpG while it is measured (a lift asked for meanwhile waits for it); given up when the car goes or its parts change)
   // (then, the same way, its body's heights for the robots' plans: gridG)
   function planAhead(cv) {
-    if (cv) laneAhead(cv);   // (and the lane's fixtures, its way out if it is a wide one)
     if (!cv || (cv.lp && cv.hgrid) || cv.lpG) return; const tk = cv.lpG = {}, g = cv.lp ? null : planG(cv, 3), gg = cv.hgrid ? null : gridG(cv, 3);
     spawn((function* () { yield; for (;;) { if (cv.lpG !== tk || cv !== cur) break;
       if (!cv.lp && g) { const r = g.next(); if (r.done) cv.lp = r.value; } else if (!cv.hgrid && gg) { const r = gg.next(); if (r.done) { cv.hgrid = r.value; break; } } else break; yield; }
@@ -3910,7 +3908,7 @@ const Garage3D = (function () {
     rglWall();
   }
   // (the wings' paint in the car's colour: the car on the table's, written again when it changes)
-  function rglColor(hex, rgb) { RGL.col = hex; const A = RGL.mesh.geometry.attributes, C = A.color.array, Y = A.position.array, c = rgb || hexRgb(hex);
+  function rglColor(hex) { RGL.col = hex; const A = RGL.mesh.geometry.attributes, C = A.color.array, Y = A.position.array, c = hexRgb(hex);
     for (const [v0, v1] of RGL.body) for (let v = v0; v < v1; v++) { const f = aoK(Y[v * 3 + 1]); C[v * 3] = c[0] * f; C[v * 3 + 1] = c[1] * f; C[v * 3 + 2] = c[2] * f; }
     sendRange(A.color, RGL.body[0][0], RGL.body[RGL.body.length - 1][1]); }
   // THE OLD WALL behind the regal (the concept's version 3: grey concrete blocks with old steel conduits): the blocks (one set again,
@@ -4074,29 +4072,14 @@ const Garage3D = (function () {
     if (o.dryer != null) setDryer(o.dryer); if (o.heat != null) { DRY.want = DRY.heat = clamp(o.heat, 0, 1); heatCoils(); dryHum(); } stepFixtures(0); }
   const fxRest = () => { armsRest(); fxSet({ chamber: 0, col: null, dryer: 0, heat: 0 }); };
   const fxParked = () => armsParked() && CH.k === 0 && DRY.k === 0;
-  // everything back to its place (a show cut short, a car to drive in): the chamber up, meanwhile the arms' tools put away, the arms parked
-  function* fxPark(s) { s = s || 1; svcStop(); yield* par(chamberTo(0, 3.2 * s), armsPark(1 / s), dryerTo(0, 1.2 * s)); }
   // the fixtures each frame: what moved posed again, the chamber, the regal's parts in the car's colour
   function stepFixtures(dt, dts) {
     for (const A of RB) if (A.dirty) poseArm(A.i);
     if (CH.dirty) poseChamber(); stepDryer(dts == null ? dt : dts);
     stepFront(dt); stepDrawers(dt);
-    if (WC.on) {   // (P847: the wings and the drawer's caliper turn to the next car's colour from the tap till it stands)
-      if (WC.u >= 0) { if (WC.p0 < 0) WC.p0 = WC.p; WC.p = Math.max(WC.p, WC.p0 + (1 - WC.p0) * WC.u); }
-      else WC.p = busy ? Math.min(0.5, WC.p + (dts == null ? dt : dts) / 2.4) : 1;   // (till it starts in: slowly, half way at most; no show running: done)
-      const k = WC.p, c = WC.from.map((a, i) => a + (WC.to[i] - a) * k), end = k >= 1; WC.now = c; if (end) WC.on = false;
-      if (RGL.mesh) rglColor(end ? WC.hex : -2, c); if (DRW.meshes.length) drwColor(end ? WC.hex : -2, c);
-    } else {
-      if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
-      if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
-    }
+    if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
+    if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
   }
-  // (P847, uporabnik 16. 12.: »prehod barve spojlerjev naj bo počasen in tekoč: začne se takoj ob kliku na naslednji avto in se konča točno
-  // takrat, ko se novi avto ustavi«: from: the colour shown at the tap; u: how far in the car of that colour is (-1: not started))
-  const WC = { on: false, hex: -1, from: null, to: null, now: null, p: 0, p0: -1, u: -1 };
-  function wingTo(hex) { const have = WC.on ? WC.hex : (cur ? cur.spec.color : -1); if (hex === have || !RGL.mesh) return;
-    WC.from = (WC.on && WC.now ? WC.now : hexRgb(RGL.col >= 0 ? RGL.col : hex)).slice(); WC.to = hexRgb(hex); WC.hex = hex; WC.p = 0; WC.p0 = -1; WC.u = -1; WC.on = true; }
-  function wingIn(hex, u) { if (WC.on && WC.hex === hex) WC.u = Math.max(WC.u, u); }
   // the ring under the ceiling and its arms: hidden while nothing plays (the shelves up behind them free), out for a part's show
   function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; if (CH.glass) CH.glass.visible = CH.frame.visible = on; shadowDirty = 2; }   // (B11: the ring, the arms with their bridge and the chamber only while the machine works)
   function* buildFixturesG() {
@@ -4559,7 +4542,7 @@ const Garage3D = (function () {
     it.pts = []; for (let i = 0; i < 8; i++) { const y = i & 2 ? G.t : G.b, z = i & 4 ? z1 : z0; it.pts.push(new V3(pcX(G.sx[i & 1], y, z), y, z).applyMatrix4(MFC)); }
     it.box.setFromPoints(it.pts); }
   // (the body-colour caliper in the car's colour; a drawer at s metres out, its marks with it)
-  function drwColor(hex, rgb) { const D = DRW; D.col = hex; if (!D.cal) return; const a = D.meshes[0].geometry.attributes.color, c = rgb || hexRgb(hex); for (let v = D.cal[0]; v < D.cal[1]; v++) a.array.set(c, v * 3); sendRange(a, D.cal[0], D.cal[1]); }
+  function drwColor(hex) { const D = DRW; D.col = hex; if (!D.cal) return; const a = D.meshes[0].geometry.attributes.color, c = hexRgb(hex); for (let v = D.cal[0]; v < D.cal[1]; v++) a.array.set(c, v * 3); sendRange(a, D.cal[0], D.cal[1]); }
   function drwPlace(i, s) { const D = DRW, dv = (D.geo[i] && D.geo[i].zt && D.geo[i].zt.dir) || D.dir, dx = dv.x * s, dy = dv.y * s, dz = dv.z * s;      // (ZT33: dy)
     D.meshes.forEach((m, j) => { const [v0, v1] = D.ranges[i][j]; if (v1 <= v0) return; const a = m.geometry.attributes.position, P = a.array, B = D.base[j];
       for (let v = v0 * 3; v < v1 * 3; v += 3) { P[v] = B[v] + dx; P[v + 1] = B[v + 1] + dy; P[v + 2] = B[v + 2] + dz; } sendRange(a, v0, v1); });
@@ -5048,7 +5031,7 @@ const Garage3D = (function () {
   let HV = HOME;
   const rig = Object.assign({}, HOME), user = { yaw: 0, vy: 0, zoom: 1 };
   const ZOOM = [0.55, 1.3];   // (no longer set by the user (#1766: no zoom by wheel or pinch); kept at 1, only _dbg moves it: a factor on every view's distance; in: close to the car (odlocitve 30. 10.: »bolj približam«), out: the room's walls step aside)
-  // (a factor on every view's distance and a lift of its height for the car on the table: k, dy now (eased while a new car drives in),
+  // (a factor on every view's distance and a lift of its height for the car on the table: k, dy now (eased),
   // kw, dyw the car's own (the plans' views); every car as far (camFit))
   const CAM = { k: 1, dy: 0, kw: 1, dyw: 0 }, SHIFT = { y: 0, free: 1, short: 0, dn: 0, dw: 0, zm: 1 };   // (dn: the picture lowered by so many px, toward dw: drop(); zm: fitShift)
   // (a picture narrower than AREF (the phone upright, the garage over the whole screen): as wide a view across as at AREF, more of it up
@@ -5499,7 +5482,7 @@ const Garage3D = (function () {
     v.bodyG.rotation.z = cv.pitch + (sh ? (Math.random() - 0.5) * 0.004 * sh : 0);
     v.bodyG.rotation.x = cv.roll + (sh ? (Math.random() - 0.5) * 0.006 * sh : 0);
     v.bodyG.position.y = cv.bounce + (sh ? (Math.random() - 0.5) * 0.004 * sh : 0);
-    for (const w of cv.wheels) if (w.obj) { w.obj.rotation.z = -cv.spin * (cv.M.rw / Math.max(0.2, w.r)); if (cv.steer || w.obj.rotation.y !== w.ry0) w.obj.rotation.y = w.ry0 + (cv.steer || 0); }   // (steer: a wide car crabbing round the lane's fixtures, laneWay)
+    for (const w of cv.wheels) if (w.obj) { w.obj.rotation.z = -cv.spin * (cv.M.rw / Math.max(0.2, w.r)); if (w.obj.rotation.y !== w.ry0) w.obj.rotation.y = w.ry0; }
     const hy = v.grp.position.y; cv.contact.material.opacity = 0.85 * (1 - smooth(0, 0.07, hy));   // (up on the lift: the tyres off the floor)
     const k = smooth(0, 0.9, hy), pl = cv.parts.motor && cv.parts.motor.userData.pool;
     if (v.blob) { v.blob.position.y = 0.012 - hy; v.blob.material.opacity = 0.9 * (1 - 0.65 * k); v.blob.scale.set(1 + 0.2 * k, 1, 1 + 0.3 * k); }   // (its shadow stays on the floor, softer and fainter the higher it is)
@@ -6134,7 +6117,7 @@ const Garage3D = (function () {
   }
   // the exhaust's smoke while the engine runs: blue-grey and heavy when it is worn (its condition under half)
   // the car on the table always running (odlocitve 30. 10.): its engine idling (its sound, a light shake, a wisp from its exhaust now and
-  // then: idleSmoke), its lamps on; after every show and when it is shown, and while it drives in and out
+  // then: idleSmoke), its lamps on; after every show and when it is shown
   function idleOn(cv) { if (!cv || cv !== cur) return; if (!eng.on || eng.M !== cv.M) engStart(cv.M); eng.locked = true; eng.speed = 0; eng.thr = 0; eng.rev = 0; lamps(cv, 0, 0); cv.shake = 0.35; }   // (N6, 15. 12.: standing in the garage: the engine running, the lamps out)
   function idleSmoke(cv, dt) {
     if (!eng.on || cv !== cur || cv.M.ev) return;
@@ -6143,288 +6126,20 @@ const Garage3D = (function () {
     puffSmoke(cv, 1, bad);
   }
 
-  /* ---------------- the cars' way in and out: a wide one's (the monster truck's wheels, a lorry's mirrors) round what stands by the lane ----------------
-     The lane's fixtures as slices along it (6 cm) and bands up (10 cm) see them: the nearest to the lane's middle on the near side (+z)
-     and on the far side (-z), each stand (FREE: it may step aside, dissolving as when the camera looks through it) on its own, the rest
-     (the lift's column and arms, the robots parked, the room) together. A car's slices and bands (its body, its parts, its wheels). Its
-     way: how far across (s) it may be at each place along the lane, clear by LN.m; a way through those limits, as near the middle as
-     they let it and across only where they make it, crabbing at most LN.k across per metre along (on the table it first crabs across
-     as far as the way starts: the monster truck's wheels stand round the lift's column); none (straight) for a car narrow enough. A
-     stand it cannot go round (the tyre towers first: the monster truck between them and ORODJA), or one on the near side it passes
-     nearer than LN.fv (a lorry by the tyre towers), steps aside while it passes */
-  const LN = { st: 0.06, bh: 0.1, nb: 40, x0: -9.6, x1: 9.6, zr: 2.4, m: 0.06, fv: 0.3, k: 0.5, oh: 3.4, obs: null };   // (fv: a stand on the near side, the home view's, it passes nearer than this steps aside too: never seen as driven through)
-  // (the lane's fixtures measured once, with all of them parked and nothing up: in the background while the garage rests (laneAhead), a
-  // few milliseconds a frame (begun again if a show starts meanwhile), or at once when a wide car goes before that)
-  const laneQuiet = () => fxParked() && !LIFT.on && LIFT.s < 1e-3 && lift < 1e-3;
-  function laneObs() { if (!LN.obs) { const g = LN.gen || laneObsG(1e9); LN.gen = null; let r; do r = g.next(); while (!r.done); } return LN.obs; }
-  function* laneObsG(ms) {
-    const st = LN.st, nb = LN.nb, nx = Math.round((LN.x1 - LN.x0) / st), G = new Map(), soft = new Map(), PR = new Set(pieces.map(p => p.root));
-    for (const k in FREE) if (FREE[k] && FREE[k].root) soft.set(FREE[k].root, k);
-    const grp = (k) => { let g = G.get(k); if (!g) G.set(k, g = { zp: new Float32Array(nx * nb).fill(9), zn: new Float32Array(nx * nb).fill(-9) }); return g; };
-    const lane = new THREE.Box3(new V3(LN.x0, 0.03, -LN.zr), new V3(LN.x1, nb * LN.bh, LN.zr)), bx = new THREE.Box3(), M = new THREE.Matrix4(), a = new V3(), b = new V3(), c = new V3(), L = [];
-    scene.updateMatrixWorld(true);
-    const visit = (o, key) => { if (o.userData.cv || (!o.visible && !PR.has(o))) return;   // (the cars; what is hidden (a piece stepped aside now still counts))
-      if (soft.has(o)) key = soft.get(o); if (o.isMesh && o.geometry && o.geometry.attributes.position) L.push([o, key]); for (const ch of o.children) visit(ch, key); };
-    visit(scene, 'hard');
-    let t0 = performance.now();
-    for (const [o, key] of L) { const geo = o.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const P = geo.attributes.position, I = geo.index, cnt = I ? I.count : P.count;
-      for (let q = 0; q < (o.isInstancedMesh ? o.count : 1); q++) { if (o.isInstancedMesh) { o.getMatrixAt(q, M); M.premultiply(o.matrixWorld); } else M.copy(o.matrixWorld);
-        bx.copy(geo.boundingBox).applyMatrix4(M); if (!bx.intersectsBox(lane)) continue; const g = grp(key);
-        for (let j = 0; j + 2 < cnt; j += 3) { a.fromBufferAttribute(P, I ? I.getX(j) : j).applyMatrix4(M); b.fromBufferAttribute(P, I ? I.getX(j + 1) : j + 1).applyMatrix4(M); c.fromBufferAttribute(P, I ? I.getX(j + 2) : j + 2).applyMatrix4(M);
-          if (!(j % 3000) && performance.now() - t0 > ms) { yield; t0 = performance.now(); }
-          const x0 = Math.min(a.x, b.x, c.x), x1 = Math.max(a.x, b.x, c.x), y0 = Math.min(a.y, b.y, c.y), y1 = Math.max(a.y, b.y, c.y), z0 = Math.min(a.z, b.z, c.z), z1 = Math.max(a.z, b.z, c.z);
-          if (x1 < LN.x0 || x0 > LN.x1 || y1 < 0.03 || y0 > nb * LN.bh || z1 < -LN.zr || z0 > LN.zr) continue;
-          // (its slices and bands, one more each way: the margin along and up)
-          const i0 = Math.max(0, Math.floor((x0 - LN.x0) / st) - 1), i1 = Math.min(nx - 1, Math.floor((x1 - LN.x0) / st) + 1), k0 = Math.max(0, Math.floor(y0 / LN.bh) - 1), k1 = Math.min(nb - 1, Math.floor(y1 / LN.bh) + 1);
-          // (one across the middle: that band shut; over the lane (the lamps, the doors' rolled curtains, from 3.46 m up): a group of its own, its
-          // own band and up only: a car goes under it or not, no way round)
-          const mid = z0 <= 0 && z1 >= 0, over = key === 'hard' && y0 > LN.oh && z0 < 1.2 && z1 > -1.2, h = over ? grp('over') : g;
-          for (let i = i0; i <= i1; i++) for (let k = over ? Math.floor(y0 / LN.bh) : k0; k <= k1; k++) { const e = i * nb + k;
-            if (mid) { h.zp[e] = Math.min(h.zp[e], 0); h.zn[e] = Math.max(h.zn[e], 0); } else if (z0 > 0) { if (z0 < h.zp[e]) h.zp[e] = z0; } else if (z1 > h.zn[e]) h.zn[e] = z1; } } } }
-    LN.obs = { nx, G };
-  }
-  // (in the background: the lane's fixtures, then the way out of the car on the table if it is a wide one (cv.way, kept while its parts stay))
-  const wideCar = (cv) => Math.max(cv.M.wid / 2, cv.kit.hw) + LN.m >= 1.3, wayKey = (cv) => JSON.stringify(cv.spec.upg);
-  function laneAhead(cv) {
-    if (LN.obs && (!wideCar(cv) || (cv.way && cv.way.key === wayKey(cv)))) return;
-    spawn((function* () { yield;
-      while (!LN.obs) { if (cv !== cur) { LN.gen = null; return; } if (!laneQuiet()) { LN.gen = null; yield; continue; } const g = LN.gen || (LN.gen = laneObsG(3)); if (g.next().done) LN.gen = null; yield; }
-      if (cv === cur && wideCar(cv) && laneQuiet()) cv.way = { key: wayKey(cv), w: laneWay(cv, 1) }; })(), true);
-  }
-  // (a car's slices and bands in its own frame (its root's, on the table): the lowest and the highest z of what it has there; its
-  // triangles' boxes, two looks: how long it is, then into its slices)
-  function carLane(cv) {
-    const st = LN.st, nb = LN.nb, inv = new THREE.Matrix4(), M = new THREE.Matrix4(), L = [];
-    cv.root.updateMatrixWorld(true); inv.copy(cv.root.matrixWorld).invert();
-    cv.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; for (let q = o; q && q !== cv.root; q = q.parent) if (!q.visible) return;
-      const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, V = new Float32Array(P.count * 3), e = M.multiplyMatrices(inv, o.matrixWorld).elements;
-      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); V[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; V[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
-      L.push([V, I ? I.array : null, n]); });
-    let xa = 9, xb = -9; for (const [V] of L) for (let i = 0; i < V.length; i += 3) { if (V[i + 1] < 0.03) continue; if (V[i] < xa) xa = V[i]; if (V[i] > xb) xb = V[i]; }
-    const x0 = Math.floor(xa / st) * st, ns = Math.floor((xb - x0) / st) + 1, lo = new Float32Array(ns * nb).fill(9), hi = new Float32Array(ns * nb).fill(-9);
-    for (const [V, I, n] of L) for (let j = 0; j + 2 < n; j += 3) { const a = (I ? I[j] : j) * 3, b = (I ? I[j + 1] : j + 1) * 3, c = (I ? I[j + 2] : j + 2) * 3;
-      const y1 = Math.max(V[a + 1], V[b + 1], V[c + 1]); if (y1 < 0.03) continue;   // (its shadow, the tyres' patches on the floor)
-      const tx0 = Math.min(V[a], V[b], V[c]), tx1 = Math.max(V[a], V[b], V[c]), y0 = Math.min(V[a + 1], V[b + 1], V[c + 1]), z0 = Math.min(V[a + 2], V[b + 2], V[c + 2]), z1 = Math.max(V[a + 2], V[b + 2], V[c + 2]);
-      for (let i = Math.max(0, Math.floor((tx0 - x0) / st)), i1 = Math.min(ns - 1, Math.floor((tx1 - x0) / st)); i <= i1; i++)
-        for (let k = Math.max(0, Math.floor(y0 / LN.bh)), k1 = Math.min(nb - 1, Math.floor(y1 / LN.bh)); k <= k1; k++) { const f = i * nb + k; if (z0 < lo[f]) lo[f] = z0; if (z1 > hi[f]) hi[f] = z1; } }
-    return { x0, ns, lo, hi };
-  }
-  // (the limits across for a car along the lane (dir 1: out to the right, its root's x from the table on; -1: in from the left onto the
-  // table), each group of fixtures on its own: lo and hi at each place, j steps of st from the table)
-  function laneLims(C, dir, n) {
-    const O = laneObs(), st = LN.st, nb = LN.nb, a0 = Math.round((C.x0 - LN.x0) / st), out = new Map();
-    for (const [key, g] of O.G) { const lo = new Float32Array(n).fill(-9), hi = new Float32Array(n).fill(9); out.set(key, { lo, hi });
-      if (!g.any) { g.any = new Uint8Array(O.nx); for (let a = 0; a < O.nx; a++) for (let k = 0; k < nb; k++) if (g.zp[a * nb + k] < 9 || g.zn[a * nb + k] > -9) { g.any[a] = 1; break; } }
-      for (let j = 0; j < n; j++) { const da = a0 + dir * j;
-        for (let i = 0; i < C.ns; i++) { const a = da + i; if (a < 0 || a >= O.nx || !g.any[a]) continue;
-          for (let k = 0; k < nb; k++) { const e = i * nb + k; if (C.hi[e] < C.lo[e]) continue; const f = a * nb + k, p = g.zp[f], q = g.zn[f];
-            if (p < 9 && p - C.hi[e] - LN.m < hi[j]) hi[j] = p - C.hi[e] - LN.m; if (q > -9 && q - C.lo[e] + LN.m > lo[j]) lo[j] = q - C.lo[e] + LN.m; } } } }
-    return out;
-  }
-  function laneWay(cv, dir) {
-    if (!cv || !wideCar(cv)) return null;   // (narrow enough: straight, as ever)
-    if (dir > 0 && cv.way && cv.way.key === wayKey(cv)) return cv.way.w;   // (made while it stood)
-    const C = carLane(cv), st = LN.st, n = Math.ceil((dir > 0 ? LN.x1 - C.x0 : C.x0 + C.ns * st - LN.x0) / st) + 2, LL = laneLims(C, dir, n), keys = [...LL.keys()], soft = keys.filter(k => k !== 'hard' && k !== 'over');
-    const solve = (ks) => { const k = LN.k * st, a = new Float32Array(n).fill(-9), b = new Float32Array(n).fill(9);
-      for (const key of ks) { const L = LL.get(key); for (let j = 0; j < n; j++) { if (L.lo[j] > a[j]) a[j] = L.lo[j]; if (L.hi[j] < b[j]) b[j] = L.hi[j]; } }
-      for (let j = 1; j < n; j++) { a[j] = Math.max(a[j], a[j - 1] - k); b[j] = Math.min(b[j], b[j - 1] + k); }
-      for (let j = n - 2; j >= 0; j--) { a[j] = Math.max(a[j], a[j + 1] - k); b[j] = Math.min(b[j], b[j + 1] + k); }
-      for (let j = 0; j < n; j++) if (a[j] > b[j] + 1e-6) return null;
-      // (from where it starts (out: the table; in: the door) in the middle, then across only where its way makes it (no weaving))
-      const s = new Float32Array(n), j0 = dir > 0 ? 0 : n - 1, d = dir > 0 ? 1 : -1; s[j0] = Math.min(b[j0], Math.max(a[j0], 0));
-      for (let j = j0 + d; j >= 0 && j < n; j += d) s[j] = Math.min(b[j], Math.max(a[j], s[j - d])); return s; };
-    let s = null, used = null;
-    // (too tall for what is overhead (a high wing on a monster truck): still clear of all beside it, as any other)
-    const under = keys.filter(k => k !== 'over'), noT = (ks) => ks.filter(k => k !== 'towers');
-    for (const ks of [keys, noT(keys), keys.filter(k => k === 'hard' || k === 'over'), under, noT(under), ['hard']]) { s = solve(ks); if (s) { used = ks; break; } }
-    if (s && keys.includes('over') && !used.includes('over')) console.warn('garage: ' + cv.M.id + ' is taller than the lamps and the doors\' curtains');
-    if (!s) { s = new Float32Array(n); used = ['hard']; console.error('garage: no clear way for ' + cv.M.id); }
-    const fade = soft.filter(k => { const L = LL.get(k), e = LN.fv - LN.m; for (let j = 0; j < n; j++) if (s[j] > L.hi[j] - e || s[j] < L.lo[j] - 1e-6) return true; return false; });
-    let mx = 0; for (let j = 0; j < n; j++) mx = Math.max(mx, Math.abs(s[j]));
-    return mx < 0.005 && !fade.length ? null : { dir, n, s, fade, max: mx };
-  }
-  // (where across a car on its way is when its root is at x along the lane)
-  const laneAt = (w, x) => { if (!w) return 0; const u = Math.min(w.n - 1, Math.max(0, x * w.dir / LN.st)), j = Math.min(w.n - 2, Math.floor(u)); return w.s[j] + (w.s[j + 1] - w.s[j]) * (u - j); };
-  // (a car on its way at x along the lane: across as its way says, its wheels turned along it (crabbing: the body stays straight), rolling)
-  function laneStep(cv, w, x) { const p = cv.root.position, z = laneAt(w, x), dx = x - p.x, dz = z - p.z, sl = (laneAt(w, x + 0.15 * w.dir) - z) / (0.15 * w.dir);
-    cv.spin += Math.sign(dx || 1) * Math.hypot(dx, dz) / cv.M.rw; p.z = z; cv.steer = lerp(cv.steer || 0, clamp(-Math.atan(sl), -0.6, 0.6), 0.25); }
-  // (a wide car crabbing across at the table (its wheels turned as far as they go, the monster truck's four-wheel steering) from z0 to z1)
-  function* crab(cv, z0, z1) { const d = z1 - z0, p = cv.root.position; if (Math.abs(d) < 0.005) { p.z = z1; return; } const a = -Math.sign(d) * 0.9;
-    yield* tween(0.3, (k) => { cv.steer = a * k; }, EZ.io);
-    yield* tween(0.35 + Math.abs(d) * 1.5, (k) => { const z = z0 + d * k; cv.spin += Math.abs(z - p.z) / cv.M.rw; p.z = z; }, EZ.io);
-    yield* tween(0.3, (k) => { cv.steer = a * (1 - k); }, EZ.io); }
-
-  // (a show's part cut short the moment stop() is true)
-  function* unless(stop, g) { let dt = 0; for (;;) { if (stop() || g.next(dt).done) return; dt = yield; } }
-  // (N25/N26, 15. 12.: uporabnik: »stari avto ne sme izginiti, dokler je še v vidnem polju kamere … pelje naprej ven po poti … če hitro
-  // zamenja 10 avtov, naj se ven pelje 10 avtov eden za drugim«: the cars driving out are no part of the swap's show any more. Each drives
-  // on along the road outside the right door (GONE, the first out first; its lamps lit), never nearer than 2 m to the one behind it
-  // (pushed on by it if need be), and is freed only once it is out of the camera's frame or behind the wall beside the door (goneSeen))
-  const GONE = [], _gb = new THREE.Box3(), _gf = new THREE.Frustum(), _gm = new THREE.Matrix4();
-  function goneSeen(cv) {
-    cv.root.updateMatrixWorld(); _gb.copy(cv.bb).applyMatrix4(cv.root.matrixWorld);
-    _gf.setFromProjectionMatrix(_gm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    if (!_gf.intersectsBox(_gb)) return false;
-    const c = camera.position, X = ROOM.x1; if (c.x >= X - 0.3 || _gb.min.x < X + 0.3) return true;   // (the camera out there too, or the car still in the doorway)
-    // (from inside: seen only through the doorway: a line from the eye to any of its box's corners or its middle through the opening)
-    for (let i = 0; i < 9; i++) { const px = i === 8 ? (_gb.min.x + _gb.max.x) / 2 : i & 1 ? _gb.max.x : _gb.min.x, py = i === 8 ? (_gb.min.y + _gb.max.y) / 2 : i & 2 ? _gb.max.y : _gb.min.y,
-      pz = i === 8 ? (_gb.min.z + _gb.max.z) / 2 : i & 4 ? _gb.max.z : _gb.min.z, k = (X - c.x) / (px - c.x);
-      if (Math.abs(c.z + (pz - c.z) * k) < ROOM.door + 0.4 && c.y + (py - c.y) * k < ROOM.doorH + 0.4) return true;
-      // (N31: or through the open front (N27): the road bends round to the right, past it)
-      if (OPENF && pz > ROOM.z1 && c.z < ROOM.z1) { const q = (ROOM.z1 - c.z) / (pz - c.z), xi = c.x + (px - c.x) * q; if (xi > ROOM.x0 - 0.4 && xi < ROOM.x1 + 0.4 && c.y + (py - c.y) * q < ROOM.h + 0.4) return true; } }
-    return false;
-  }
-  // (N31, 16. 12.: uporabnik: »stari avto hitro spelje, da naredi prostor novemu; nato vozi po cesti s polnim plinom tako hitro, kot gre
-  // ta avto. Ves čas vozi po progi in zavije desno, ker gre proga desno. Hitrejši avti vozijo hitreje in prehitevajo počasnejše«: out of
-  // the door each car is on its own: flat out by its own data (its power against its mass and the air, its top speed: Core's own sums,
-  // the driving's physics untouched; flat out through the bend too, as asked), along the road's middle line
-  // (the ground's own: straight to 36 m, then away to the right) in the right lane; one catching a slower one pulls out to the left,
-  // passes and comes back in; behind one it cannot pass it holds its gap. In the hall and the doorway as before (N25/N26): one after the
-  // other, the one behind pushing the one ahead on)
-  const GLOD = 10;   // (h: m from the camera: a car driving away drawn in less from there on (its engine's and brakes' parts at once), goneStep)
-  const ROADX = 36, ROADK = 0.011, GLANE = 1.45, GX0 = 12, zRoad = (x) => { const b = Math.max(x - ROADX, 0); return ROADK * b * b; }, slRoad = (x) => 2 * ROADK * Math.max(x - ROADX, 0);
-  function gonePerf(cv) { const M = cv.M, pw = Core.PWR_MULT * M.kw * 1000 * 0.88 / M.mass, kD = Core.SW_DRAG * (M.cDrag || 0.42) / 0.42, vG = M.redline / (9.5493 * M.gears[M.gears.length - 1] * M.final) * M.rw;
-    const gr = Math.min(M.gripF || 1, M.gripR || 1);
-    return { pw, kD, top: Math.min(Math.cbrt(pw / kD), vG), at: 9.81 * gr * (M.drive === 'AWD' ? 1 : 0.82), hw: Math.max(0.7, (cv.bb.max.z - cv.bb.min.z) / 2) }; }
-  function goneStep(dt) {
-    if (!GONE.length || !(dt > 0)) return;
-    const n = GONE.length, hall = (g) => g.x < GX0, front = (g) => g.s + g.cv.bb.max.x, rear = (g) => g.s + g.cv.bb.min.x;
-    for (const g of GONE) if (g.x == null) { const p = g.cv.root.position; g.x = g.s = p.x; g.o = p.z; g.ln = 1; g.P = gonePerf(g.cv); }
-    // (the lanes: out to the left behind a slower one once the left is free beside and ahead, back in once the right is free)
-    const slow = (g) => { let b = null; for (const d of GONE) if (d !== g && d.s > g.s && Math.abs(d.o - GLANE) < 1.3 && d.v < g.P.top - 1 && d.v <= g.v + 0.5 && rear(d) - front(g) < 6 + Math.max(0, g.v - d.v) * 1.2 && (!b || d.s < b.s)) b = d; return b; };
-    const free = (g, o, back, fwd) => !GONE.some(d => d !== g && (Math.abs(d.o - o) < 1.3 || d.ln * o > 0 && !hall(d)) && front(d) > rear(g) - back && rear(d) < front(g) + fwd + Math.max(0, g.v - d.v) * 1.2);
-    for (const g of GONE) { if (hall(g)) continue;
-      if (g.ln > 0) { if (slow(g) && free(g, -GLANE, 3 + g.v * 0.1, 5)) g.ln = -1; }
-      else if (!slow(g) && free(g, GLANE, 3, 3)) g.ln = 1; }
-    for (let i = n - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv, p = cv.root.position, P = g.P, x0 = g.x; g.t += dt;
-      const kap = g.x > ROADX ? 2 * ROADK / Math.pow(1 + Math.pow(slRoad(g.x), 2), 1.5) : 0;
-      let a = g.t < g.ta && hall(g) ? g.acc : g.v >= P.top ? Math.max(-60, (P.top - g.v) * 6) :   // (out of the hall faster than it goes (N25: pulled away as hard as the swap took): down to its own top speed
-         Math.min(P.at, P.pw / Math.max(g.v, 3)) - P.kD * g.v * g.v;
-      {   // (behind one in its way: its gap; P864: the one ahead slowing to its own top speed, its slowing this step counted, braking as hard)
-        if (!hall(g)) for (const d of GONE) { if (d === g || d.s <= g.s || Math.abs(d.o - g.o) > P.hw + d.P.hw + 0.3) continue;
-          const gap = rear(d) - front(g), lim = d.v + (d.v > d.P.top ? Math.max(-60, (d.P.top - d.v) * 6) * dt : 0) + (gap - 2) * 1.5; if (g.v + a * dt > lim) a = Math.max(-60, (lim - g.v) / dt); } }
-      let ds = Math.max(0, g.v * dt + 0.5 * a * dt * dt); g.v = Math.max(0, g.v + a * dt);
-      const f = i + 1 < n ? GONE[i + 1] : null;   // (the one behind it still in the hall: never nearer than 2 m, pushed on by it)
-      if (f && hall(f)) { const need = front(f) + 2 - cv.bb.min.x - g.s; if (ds < need) { g.v = Math.max(g.v, f.v); ds = need; } }
-      const sl = slRoad(g.x), q = Math.sqrt(1 + sl * sl); g.x += ds / q; g.s += ds;
-      // (across: a wide one's way round the lane's fixtures in the hall, its lane on the road)
-      const o0 = g.o; if (g.w && g.x < GX0) g.o = laneAt(g.w, g.x); else { const tl = g.x < GX0 ? g.o : g.ln * Math.min(GLANE, 2.95 - P.hw), r = Math.min(g.ln < 0 ? 4.5 : 3, 0.4 + 0.12 * g.v) * dt; g.o += clamp(tl - g.o, -r, r); }   // (N31: out to pass quicker, never beside the slower one at under 1.7 m)
-      const sl1 = slRoad(g.x), q1 = Math.sqrt(1 + sl1 * sl1), nx = g.x - g.o * sl1 / q1, nz = zRoad(g.x) + g.o / q1, yaw = Math.atan(sl1) + (ds > 1e-4 ? Math.atan((g.o - o0) / ds) : 0);
-      cv.spin += ds / cv.M.rw; p.x = nx; p.z = nz; cv.root.rotation.y = -yaw;
-      cv.steer = g.w && g.x < GX0 ? lerp(cv.steer || 0, clamp(-Math.atan((g.o - o0) / Math.max(ds, 1e-4)), -0.6, 0.6), 0.25) : lerp(cv.steer || 0, -Math.atan((cv.M.a + cv.M.b || 2.6) * kap) - clamp((g.o - o0) / Math.max(ds, 1e-4), -0.2, 0.2), 0.25);
-      cv.roll = -clamp(g.v * g.v * kap * 0.0035, 0, 0.05);
-      cv.pitch = g.k * 0.035 * Math.exp(-g.t * 5) * (1 - Math.exp(-g.t * 33));
-      if (!g.lit && g.t > 0.08) { g.lit = true; lamps(cv, 1, 0.5); }
-      if (g.k && g.t < 0.25 && Math.random() < 0.35) puffSmoke(cv, 1, false);
-      // (out through the door: no shadow of it and none of it in the floor's mirror from there on: a queue of ten within the draw calls)
-      if (!g.out && x0 + cv.bb.min.x > ROOM.x1 + 1) { g.out = true; shadowDirty = 2; cv.root.traverse(o => { if (o.isMesh || o.isSprite) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); else o.visible = false; } }); }   // (its small bits, the main camera's only, not drawn out there)
-      // (predaja 18. 12., h: LOD po razdalji: further than GLOD from the camera, what cannot be seen from there is not drawn: its tyres'
-      // patches, its underside's plate, the engine's and the brakes' parts (under the bonnet, behind the rims): fewer draws and vertices
-      // with a queue of cars on the road; a car driving away never comes back, so this is for good)
-      if (!g.lod0) { g.lod0 = true; const v = cv.v; cv.root.traverse(o => { if (o.isMesh && o !== v.body && o !== v.wf && o !== v.wr && o !== v.wm) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); } }); shadowDirty = 2;   // (only its body and wheels cast a shadow while it drives away, and only they in the floor's mirror: the draw calls under 300 lying, 18. 12.)
-        for (const k of ['motor', 'zavore']) { const q = cv.parts[k]; if (q) { q.visible = false; for (const e of q.userData.extra || []) e.visible = false; } } }   // (its bonnet shut: at once)
-      if (!g.lod && g.out && camera.position.distanceTo(p) > GLOD) { g.lod = true; for (const o of [cv.contact, cv.under]) if (o) o.visible = false; }
-      // (h: never through the camera: the camera inside its box (or under 0.8 m from it), the car not drawn till it is past)
-      cv.root.updateMatrixWorld(); _gb.copy(cv.bb).applyMatrix4(cv.root.matrixWorld).expandByScalar(0.8);
-      const hid = _gb.containsPoint(camera.position); if (hid !== !!g.hid) { g.hid = hid; cv.root.visible = !hid; } }
-    for (let i = GONE.length - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv;
-      if (g.x > 150 || (cv.root.position.x + cv.bb.min.x > ROOM.x1 + 0.5 && !GONE.keep && cv !== cur && !goneSeen(cv))) { GONE.splice(i, 1); lamps(cv, 0, 0); freeCar(cv); shadowDirty = 2; } }
-  }
-  // a new car: the one on the table starts, drives out to the right; the new one comes in through the left door and stops on the table
-  // (N26: every tap its own swap, one after the other (swapQ: those waiting); a car still rolling in when the next is asked for does not
-  // stop on the table: it drives on through and out (vx: its speed then), the next one in behind it)
+  // a new car (K148, uporabnik 24. 12.; instead of P848 and P864): it stands on the table in the old one's place in the first frame after
+  // the tap: nothing drives out or in, no engine pulling away. Taps before that frame are one swap, the last one's car (swapQ: the swaps
+  // waiting; a show playing runs to its end at once)
   const swapQ = [];
-  let swapT = -1e9;   // (P864, 17. 12.: the last tap's time: the cars' pictures wait while the taps come quick (Garage3D.swapping))
+  let swapT = -1e9;   // (the last tap's time: the cars' pictures wait while the taps come quick (Garage3D.swapping))
   function swap(spec) {
-    swapT = performance.now(); if (busy && !swapQ.length && !(cur && cur.vx)) speed = 14;   // (19. 12., uporabnik: »avto predolgo rabi, da spelje; takoj hitro naj spelje, ko zamenjam avto«: a show playing runs to its end at once)
-    const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
+    swapT = performance.now(); if (busy && !swapQ.length) speed = 14;
+    const q = swapQ[swapQ.length - 1]; if (q && q.seq === playN) { q.spec = q.spec.again ? Object.assign({}, spec, { again: true }) : spec; return q.p; }
+    const e = { spec, seq: 0, p: null }; swapQ.push(e);
     e.p = play(function* () {
-      const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); speed = 1; svcStop(); openShut();
-      if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) {   // (again: shown as it is now)
-        if (cur.vx) { const cv = cur, xa = cv.root.position.x, Tr = Math.max(0.15, 2.2 * -xa / cv.vx); cv.vx = 0;   // (still rolling in: it stops on the table after all)
-          yield* tween(Tr, (k, u) => { const x = xa * Math.pow(1 - u, 2.2); cv.spin += (x - cv.root.position.x) / cv.M.rw; cv.root.position.x = x; });
-          cv.pitch = 0; hud('arrived', cv.spec); idleOn(cv); planAhead(cv); }
-        if (spec.again) show(spec); return; }
-      const old = cur, nw = makeCar(spec), run = !!(old && old.vx);   // (run: the old one still rolling in)
-      // (the new car's shaders are made now, while the old one still stands: no stutter when it rolls in)
-      nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);
-      let wIn = LN.obs ? laneWay(nw, -1) : undefined;   // (a wide one's way in: in the frame it is made in, when the lane's fixtures are measured)
-      // away at once: the car pulls out the instant the arrow is tapped, the camera easing home (the lift is down and its arms stowed:
-      // every show ends so; after one cut short the robots park first (what they hold back on the car), then the car comes down)
-      if (!run && !fxParked()) yield* fxPark(0.25);   // (the robots parked: their tools in their nests, folded over their carriages)
-      if (!run && (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3)) yield* liftDown(old, false, 0.35);
-      // (a wide car's way round the lane's fixtures (none: straight), the stands it cannot go round stepped aside while it passes)
-      const wOut = run ? null : laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
-      // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
-      // nov avto«: the lamps lit and the car off the instant the arrow is tapped, the new one coming in through the left door behind it while
-      // it drives out, not after it)
-      // (N7, 15. 12.: quicker: the old one out in 0.9 s, the new one in in 1.1 s; N21 below: quicker still)
-      // (N21, 15. 12.: uporabnik: »avti naj se zamenjajo hitreje, tako ko klikneš na gumb za avto, se že pojavi avto iz leve, ki prihaja«:
-      // the new one in in 0.6 s, started the instant of the tap)
-      // (N25, 15. 12.: uporabnik: »pri 0,3 s je novi avto tik za starim«: about a car's length (gap) stays between the old one's tail and
-      // the new one's nose all the way: the old one pulls away as hard as that takes (accN, from where it is and as fast as it goes now:
-      // xa, va) while the new one comes in, then rolls on at that speed; the new one from further back (D) only behind one still far back)
-      const T = 0.6, gap = old ? clamp(old.bb.max.x - old.bb.min.x, 3.4, 5) : 0, xa = old ? old.root.position.x : 0, va = run ? old.vx : 0;
-      const off = old ? gap + nw.bb.max.x - old.bb.min.x : 0, acc0 = old ? 10 + (old.M.kw || 250) / 70 : 0;   // (19. 12.: off harder, at once)
-      // (the new one from further back (D) while keeping ahead of it would take more than a car can pull away with: one still rolling in, slower than the new one comes)
-      const need = (D, T) => { let a = 0; for (let t = 1 / 60; t <= T; t += 1 / 120) a = Math.max(a, (off - D * Math.pow(1 - t / T, 2.2) - xa - va * t) / (0.5 * t * t)); return a; };
-      let D = Math.max(15, off - xa + 0.05), accN = old ? need(D, T) : 0; while (old && run && accN > 130 && D < 45) { D += 1; accN = need(D, T); }
-      // (P848, 16. 12.: uporabnik: »ob speljevanju se sliši samo zvok avta, ki spelje; izhod enako hiter kot prej; naslednji avto se
-      // pripelje takoj po odhodu«: the car on the table pulls away as on main (acc0 for T0 = 1.25 s, its engine alone heard), the new one
-      // starts in the instant that is over (ts), in in T. One still rolling through (run) as before: the new one in behind it at once)
-      const T0 = 1.25, acc = run ? Math.max(acc0, accN * 1.02) : acc0;
-      const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
-      // (P864, 17. 12.: uporabnik: »trenutni avto odpelje tako kot zdaj na main; naslednji avto se pripelje takoj za njim: že ob kliku
-      // se z leve pojavi v kadru; brez praznega vmesnega časa«: the new one starts in the instant of the tap (after a wide one's crab), the
-      // old one pulling away as on main (acc0): the new one's time in (Ti) as long as keeps it a gap behind the old one's tail)
-      const ts = old && !run ? tc : 0; let Ti = T; if (old && !run) while (need(D, Ti) > acc0 && Ti < 4) Ti += 0.05;
-      const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
-        LT.id = null; lamps(old, 1, 1);   // (N6: its lamps lit as it pulls away, a tapped lamp's state forgotten)
-        if (!run) { engStart(old.M); old.shake = 0.6; eng.locked = false; eng.thr = 1; puffSmoke(old, 3, old.spec.cond.engine < 0.5); }
-        aside(wOut, true); if (wOut) yield* crab(old, 0, dOut);   // (first across, off the lift's column)
-        old.vx = 0; old.steer = 0; GONE.push({ cv: old, v: va, acc, ta: run ? T : T0, t: 0, w: wOut, k: run ? 0 : 1, lit: false });   // (from here on its own: goneStep)
-      })();
-      // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
-      // (P864: the engine heard: the leaving car's (the one whose engine runs), its revs with its speed, till it is out of the hall; then quiet)
-      const heard = () => { if (!eng.on || eng.M === nw.M && !GONE.some(q => q.cv.M === eng.M)) return; const g = GONE.find(q => q.cv.M === eng.M && q.cv.root.position.x + q.cv.bb.min.x <= ROOM.x1 + 0.5);
-        if (g) { eng.locked = false; eng.speed = g.v; eng.rpm = g.cv.M.idle + (g.cv.M.redline - g.cv.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } else engStop(); };
-      const canThru = !wIn && !wideCar(nw); let thru = false;
-      // (P864: on through only once the one ahead (pulling away from standing, acc0) goes at least as fast: else it would run into it)
-      const ahead = (v) => { const g = old && GONE.find(q => q.cv === old); return !g || g.v >= v || old.root.position.x + old.bb.min.x > ROOM.x1 + 0.5; };
-      const tin = (function* () {
-        // (till then the engine heard is the leaving car's: its revs up with its speed, as on main)
-        for (let t = 0; t < ts; t += yield) { const g = GONE.find(q => q.cv === old); if (g && old.root.position.x + old.bb.min.x > ROOM.x1 + 0.5) break;   // (out of the hall sooner: the next one in at once; till cur is the new one the old one is not freed, goneStep)
-          if (g) { eng.speed = g.v; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } }
-        PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); lamps(nw, 1, 0.5);
-        // (P864, 17. 12.: uporabnik: »slišati se sme samo vozilo, ki spelje, ne pa vozilo, ki prihaja«: the engine heard stays the
-        // leaving car's (its revs with its speed) till it is out of the hall; then quiet till the new one stands (idleOn))
-        if (!old) engStop();
-        aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
-        for (let t = 0; ;) { const u = Math.min(1, t / Ti);
-          const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
-          const vel = 2.2 * D / Ti * Math.pow(1 - u, 1.2);
-          if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
-          heard();
-          nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
-          lamps(nw, 1, u > 0.4 ? 1 : 0.5); wingIn(spec.color, wIn ? u * 0.7 : u);
-          if (u >= 1) break;
-          if (canThru && t >= 0.2 && more() && ahead(vel)) { nw.vx = vel; nw.pitch = 0; thru = true; return; }   // (N26: the next one asked for: this one drives on through)
-          t += yield; }
-        nw.root.position.x = 0; if (wIn) { nw.steer = 0; const z0 = nw.root.position.z, cg = crab(nw, z0, 0);   // (P847: the wings' colour on with it, by how far across it is)
-          for (let d = 0; !cg.next(d).done; d = yield) wingIn(spec.color, 0.7 + 0.3 * (1 - Math.min(1, Math.abs(nw.root.position.z) / Math.max(1e-3, Math.abs(z0))))); }   // (then across onto the table)
-      })();
-      yield* par(out, tin);   // (N21, 15. 12.: the car's button leaves the camera as it is: not sent home, no sway with the car coming in)
-      aside(wOut, false); aside(wIn, false); if (thru) return;
-      wingIn(spec.color, 1); hud('arrived', nw.spec);
-      // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
-      yield* unless(() => swapQ.length > 0, (function* () {
-        // (N6/N7, 15. 12.: stopped: the lamps go out at once while it settles (short), the engine stays running)
-        yield* par(settle(nw, 0.025, 0.45), tween(0.35, (k) => { heard(); lamps(nw, 1 - k, 0.5 * (1 - k)); nw.shake = 1 - 0.65 * k; }));
-      })());
-      nw.bounce = 0; nw.pitch = 0; nw.roll = 0; if (eng.on && eng.M !== nw.M) engStop();
-      idleOn(nw);
-      planAhead(nw);   // (where the lift's pads go under it, measured while it stands: its first lift starts at once)
-    }, true); e.seq = playN; return e.p;
+      const spec = e.spec; swapQ.splice(swapQ.indexOf(e), 1); speed = 1;
+      if (!spec.again && cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) { svcStop(); openShut(); return; }   // (the same car: it stays)
+      show(spec, true); hud('arrived', cur.spec);
+    }, true, true); e.seq = playN; return e.p;
   }
 
   // an upgrade fitted (or taken off): the camera goes round to the place (the tyres and the brakes: the car up on the lift), the old parts
@@ -6724,8 +6439,8 @@ const Garage3D = (function () {
   // new, fitWheels): the lift's plan and the robots' look at its body kept, else (a part on the body, fitPart) measured again)
   function fitSwap(cv, nw, same) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
-    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake', 'steer']) nw[k] = cv[k];
-    if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } nw.way = cv.way; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); undSame(cv, nw); planAhead(nw); idleOn(nw);
+    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake']) nw[k] = cv[k];
+    if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); undSame(cv, nw); planAhead(nw); idleOn(nw);
     // (N28, 16. 12.: under the car with a part's menu open: the car built anew with the chosen option (partsPreview) stays up with the
     // camera under it, its underside's parts built on the new one)
     if (same && UND.on && UND.cv === cv && !busy && undOk(nw)) { const k = UND.k, e = UND.e, t = UND.t, sl = UND.slow; undBuild(nw); UND.k = k; UND.e = e; UND.slow = sl; UND.t = t; UND.on = true; }
@@ -6762,7 +6477,7 @@ const Garage3D = (function () {
   // hidden then); unstageCar: all of it drawn again (for fitSwap))
   function stageCar(cv, nw) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
-    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'steer']) nw[k] = cv[k];
+    for (const k of ['spin', 'pitch', 'bounce', 'roll']) nw[k] = cv[k];
     const keep = new Set(), wh = new Set(), hid = nw.staged = [];
     for (const w of nw.wheels) if (w.obj) { wh.add(w.obj); for (let q = w.obj; q && q !== tt; q = q.parent) keep.add(q); }
     const walk = (p) => { for (const c of p.children) { if (keep.has(c) && !wh.has(c)) walk(c); else if (c.visible) { c.visible = false; hid.push(c); } } };
@@ -7591,10 +7306,11 @@ const Garage3D = (function () {
   }
   // A PANEL OPENED BY A TAP (the garage's menu of the hood, the doors, the boot lid, garage.js onTap): of a car drawn from a kit the range a
   // vertex of its body is in: [the tap's key, the range's name] (a boot lid or a tailgate: car:trunk); null: none of those (or no kit)
-  const OPEN_KEY = { hood: 'car:hood', doorL: 'car:door', doorR: 'car:door', trunk: 'car:trunk', tailgate: 'car:trunk' };
+  const OPEN_KEY = { hood: 'car:hood', doorL: 'car:door', doorR: 'car:door', door2L: 'car:door', door2R: 'car:door', trunk: 'car:trunk', tailgate: 'car:trunk' };   // (24. 12.: the rear side doors too, garage-odpiranje.js)
   function partAt(cv, vi) {
     const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !U.kit || !U.ranges || G.index) return null;
     const inR = (R) => R && ((vi >= R.o[0] && vi < R.o[1]) || (R.i && vi >= R.i[0] && vi < R.i[1]));
+    { const vd = U.__vd; if (vd) for (const n in vd) if (inR(vd[n]) || vd[n].x.some(q => vi >= q[0] && vi < q[1])) return ['car:door', n]; }   // (24. 12.: a door that is no range of its own (GarOdp.virt): found once, winOf)
     for (const n in OPEN_KEY) if (inR(U.ranges[n])) return [OPEN_KEY[n], n];
     if (lidName(U, cv) === 'cover' && inR(U.ranges.cover)) return ['car:hood', 'hood'];
     for (const n in U.ranges) { const e = rangeEl(n); if (e && inR(U.ranges[n])) return ['car:el', e]; }   // (a part the shop sells: its element)
@@ -7670,17 +7386,17 @@ const Garage3D = (function () {
   LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
     if (name === 'hood') return bonnet(cv) || loftBonnet(cv) || lidOld(cv);
-    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
-    if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
+    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && (U.__vd && U.__vd[name] || U.ranges[name]);   // (24. 12.: U.__vd, a door picked by its triangles: its runs o and x, its hinge, the part that carries it (src))
+    if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal || (v.kit && v.kit.dead && v.kit.dead[R.src || name])) return null;   // (a panel torn off does not open)
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
-    const rs = [R.o]; if (R.i && R.i[1] > R.i[0]) rs.push(R.i); for (const n in U.ranges) if (PT[n] && PT[n].on === name && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o); if (Q.i) rs.push(Q.i); }
+    const rs = [R.o].concat(R.x || []); if (R.i && R.i[1] > R.i[0]) rs.push(R.i); for (const n in U.ranges) if (PT[n] && PT[n].on === (R.on || name) && !dead[n] && (!R.keep || R.keep(U.ranges[n]))) { const Q = U.ranges[n]; rs.push(Q.o); if (Q.i) rs.push(Q.i); }
     const H = U.__hg || (U.__hg = {}); let C = H[name]; if (!C) C = H[name] = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) };
     const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } winIn(cv, name, pa); };   // (#1766: a door's window as it stands, lowered or up, turns with it)
     back();
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, cz = 0; const N = [0, 0, 0], no = R.o[1] - R.o[0];
     for (let i = R.o[0]; i < R.o[1]; i++) { const px = pa[i * 3], py = pa[i * 3 + 1], pz = pa[i * 3 + 2]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
       cz += pz / no; N[0] += na[i * 3]; N[1] += na[i * 3 + 1]; N[2] += na[i * 3 + 2]; }
-    const door = name === 'doorL' || name === 'doorR', sd = cz < 0 ? -1 : 1, zo = sd < 0 ? z0 : z1, xin = Math.abs(x0) < Math.abs(x1) ? x0 : x1;
+    const door = /^door/.test(name), sd = cz < 0 ? -1 : 1, zo = sd < 0 ? z0 : z1, xin = Math.abs(x0) < Math.abs(x1) ? x0 : x1;
     let A, B; if (R.hinge) { A = R.hinge[0]; B = R.hinge[1]; }
     else if (door) { A = [x1, y0, zo]; B = [x1, y1, zo]; }
     else { let ye = -1e9; for (let i = R.o[0]; i < R.o[1]; i++) if (Math.abs(pa[i * 3] - xin) < 0.06 && pa[i * 3 + 1] > ye) ye = pa[i * 3 + 1]; A = [xin, ye, -1]; B = [xin, ye, 1]; }
@@ -8161,6 +7877,7 @@ const Garage3D = (function () {
       const S = W.s[sd] || (W.s[sd] = { v: [], y: [], box: [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], a: 0 });
       for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]);
         for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
+    if (typeof GarOdp !== 'undefined') { GarOdp.panes(W, p, c, R || null, cv.M && cv.M.id); if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p); }   // (24. 12.: the panes outside the doors, each its own (S.pop: it tilts out); the doors that are no range, U.__vd; found here, the body as built)
     W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
     return (U.__win = W);
   }
@@ -8169,6 +7886,7 @@ const Garage3D = (function () {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
     const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
+    else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
   // (the windows' tint as the car's parts have it (zatemnitev: lets through 1 - tint of the light): the glass darker; none: as built)
@@ -8181,6 +7899,7 @@ const Garage3D = (function () {
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
   function winTap(sd) {
     const W = winOf(cur); if (!W || !W.s[sd]) return null;   // (#1766: an open door stays open, its window goes down in it)
+    if (typeof GarOdp !== 'undefined' && cur.v.winBroken && cur.v.winBroken[GarOdp.glassIx(sd)]) return null;   // (24. 12.: a broken pane does not move)
     if (WST.id !== cur.M.id) Object.assign(WST, { id: cur.M.id, k: {}, to: {} });
     WST.to[sd] = (WST.to[sd] != null ? WST.to[sd] : WST.k[sd] || 0) > 0.5 ? 0 : 1; if (WST.k[sd] == null) WST.k[sd] = 0; return WST.to[sd];
   }
@@ -9755,14 +9474,14 @@ const Garage3D = (function () {
   // (the sparks', puffs' and motes' sizes by the view's height)
   function fxScale() { const sc = H * renderer.getPixelRatio() / (2 * Math.tan(tallFov(HV.fov) * Math.PI / 360));
     puffs.mat.uniforms.uScale.value = sparks.mat.uniforms.uScale.value = motes.material.uniforms.uScale.value = sc; }
-  // the car shown first: no drive-in, it stands there
-  function show(spec) {
+  // the car shown at once: it stands there (sw: a swap's: the camera's place stays as it is)
+  function show(spec, sw) {
+    undDrop();   // (seen from under it on the lift: back home at once)
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
-    for (const k in FREE) if (FREE[k]) FREE[k].away = false;   // (a stand stepped aside for a swap cut short: back)
     if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
-    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, true); idleOn(cur);
+    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
     renderer.compile(scene, camera);   // (the shaders of what is hidden for now too: the lamps' glows, the sparks; no stutter when they show)
     planAhead(cur);
   }
@@ -9770,7 +9489,7 @@ const Garage3D = (function () {
     if (!ready) return;
     dt = Math.min(dt, 0.05); time += dt; THB.n++;
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
-    for (let k = 0; k < ns; k++) { runTasks(dts); goneStep(dts); }
+    for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
     openStep(dt); wheelsOut(dt); winStep(dt); pvStep(dt);
@@ -9785,7 +9504,7 @@ const Garage3D = (function () {
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
-    const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0 || GONE.length > 0;   // (a show, a move, a piece gone or back)
+    const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
     // the mirror first, with the last frame's shadow map; then the main pass draws the shadow map when it is due (with the main camera's
     // layers: what is kept out of the mirror still casts) and the room. From the second reset on: what the page's test counts
@@ -9798,7 +9517,7 @@ const Garage3D = (function () {
     if (post) postPass();
     STATS.post = ri.calls - STATS.main - STATS.shadow;
   }
-  // (every car's root knows its car: the frame poses them all, the one driving out too)
+  // (every car's root knows its car: the frame poses them all)
   const live = new Set();
   function liveCars() { live.clear(); tt.traverse(o => { if (o.userData.cv) live.add(o.userData.cv); }); return live; }
 
@@ -10003,7 +9722,7 @@ const Garage3D = (function () {
   }
 
   // (P848, 16. 12. 2026) the selected track's poster on the back wall right of the regal (behind the lift and the tyre trolley as the home
-  // view sees them): the menu's picture of the track (assets/tracks/<id>.webp, in the rain <id>-rain.webp), a black frame, a white mat,
+  // view sees them): the menu's picture of the track (MENU.slika: assets/tracks/<id>.webp, in the rain <id>-rain.webp), a black frame, a white mat,
   // the track's name »Kraj, Država« under it; one canvas, one mesh. poster({ id, name, rain }); null or no id: no poster
   const PST = { mesh: null, c: null, t: null, key: '', want: null, W: 0.9, H: 0.78, x: 4.5, y: 2.62, z: -4.96 };
   function posterDraw(img, name) { const c = PST.c, g = c.getContext('2d'), w = c.width, h = c.height;
@@ -10020,7 +9739,7 @@ const Garage3D = (function () {
       const m = PST.mesh = new THREE.Mesh(new THREE.PlaneGeometry(PST.W, PST.H), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color().setScalar(0.62) })); m.material.userData.noCube = true; m.userData.poster = true; m.position.set(PST.x, PST.y, PST.z); WALLS.back.root.add(m); }
     PST.mesh.visible = !!q; shadowDirty = 2; if (!q) return;
     posterDraw(null, q.name);
-    const load = (rain) => { const im = new Image(); im.onload = () => { if (PST.key === key) posterDraw(im, q.name); }; im.onerror = () => { if (rain && PST.key === key) load(false); }; im.src = 'assets/tracks/' + q.id + (rain ? '-rain' : '') + '.webp'; };
+    const load = (rain) => { const im = new Image(); im.onload = () => { if (PST.key === key) posterDraw(im, q.name); }; im.onerror = () => { if (rain && PST.key === key) load(false); }; im.src = window.MENU && MENU.slika ? MENU.slika(q.id, rain) : 'assets/tracks/' + q.id + (rain ? '-rain' : '') + '.webp'; };
     load(q.rain);
   }
   // (js/garage-anim-deli.js: the parts with no show of their own till 21. 12. 2026 (the roof's, the tail's and the nose's small parts by the
@@ -10072,11 +9791,11 @@ const Garage3D = (function () {
     underMarks,
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    partThumb, carCanvas: thumbCanvas, carKey, get wingFade() { return { on: WC.on, p: WC.p, hex: WC.hex, now: WC.now, col: RGL.col }; },
+    partThumb, carCanvas: thumbCanvas, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
-    // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: cars waiting, one still rolling through, or a tap in the last 0.4 s:
+    // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
-    get swapping() { return swapQ.length > 0 || !!(cur && cur.vx) || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
+    get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get idle() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
@@ -10111,8 +9830,7 @@ const Garage3D = (function () {
           return { s: Object.fromEntries(Object.entries(A.s).map(([k, q]) => [k, +q.toFixed(3)])), tool: A.tool, rest: A.rest, low: +low.toFixed(3), tip: A.J.tipA.toArray().map(q => +q.toFixed(3)), lane: +lane.toFixed(3), cast: R.mesh.castShadow }; }); },
       get bridge() { const r = (v) => +v.toFixed(3); return { phi: r(BRG.phi), c: [r(BRG.c.x), r(BRG.c.z)], a: [r(BRG.a.x), r(BRG.a.z)], b: [r(BRG.b.x), r(BRG.b.z)], len: r(BRG.len), free: BRG.free }; },   // (the bridge: its turn, hub, ends)
       get dryer() { const R = DRY.R; return { k: +DRY.k.toFixed(3), heat: +DRY.heat.toFixed(3), top: +(DRY.H * DRY.k - DRY.H + 2.5).toFixed(3), drawn: !!(R && R.mesh.visible), cast: !!(R && R.mesh.castShadow), x: DRY.x, z: DRY.z }; },   // (the drying column: out (k), hot, its top's height, drawn)
-      get user() { return user; }, set goneKeep(b) { GONE.keep = !!b; },   // (N31, the test's: the cars driving away kept though out of sight)
-      get gone() { return GONE.map(g => ({ id: g.cv.M.id, x: +(g.x == null ? g.cv.root.position.x : g.x).toFixed(2), z: +g.cv.root.position.z.toFixed(2), s: +(g.s || 0).toFixed(2), o: +(g.o || 0).toFixed(2), v: +g.v.toFixed(2), top: g.P ? +g.P.top.toFixed(2) : 0, ln: g.ln || 0, yaw: +g.cv.root.rotation.y.toFixed(3) })); },   // (N31: the cars driving away)
+      get user() { return user; },
       get fx() { const R = this.arms; return { arms: R, lane: Math.min(...R.map(r => r.lane)), parked: fxParked(), tools: FX.tools.filter(m => m.visible).length, pnd: SVU.uPnD.value.toArray().map(v => +v.toFixed(2)), ph: PAINT_C.h }; },   // (pnd: the fresh paint's fronts, sheen, heat)
       // (any pose at once, for the pictures: { arms: [state | { tool, tip, dir } | 'rest' | 'keep', ...], chamber, col })
       armsPose(o) { fxSet(o); },
@@ -10153,15 +9871,6 @@ const Garage3D = (function () {
           loops: Object.keys(SV.loops).filter(k => SV.loops[k] > 0), lampLit: r2(SV.lampLit) }; },
       svcPlans(items) { SV.P = {}; for (const it of items) svcPlan(cur, it); return this.svc.plans; },
       castAxis: (meshes, o, d) => castAxis(rayAll, meshes, o, d, 20),
-      // (the car on the table's way out (dir 1) and in (-1): how far across at each place along the lane (s, every 6 cm from the table),
-      // the stands that step aside; the time it took; ms0: the lane's fixtures measured (once))
-      laneWay(dir) { const t0 = performance.now(), had = !!LN.obs; laneObs(); const t1 = performance.now(), w = laneWay(cur, dir), t2 = performance.now();
-        return { ms0: had ? 0 : Math.round(t1 - t0), ms: Math.round(t2 - t1), way: w && { n: w.n, max: +w.max.toFixed(3), fade: w.fade, s: Array.from(w.s, v => +v.toFixed(3)) }, st: LN.st, m: LN.m }; },
-      laneRaw(dir) { const C = carLane(cur), n = Math.ceil((dir > 0 ? LN.x1 - C.x0 : C.x0 + C.ns * LN.st - LN.x0) / LN.st) + 2, LL = laneLims(C, dir, n), o = {}; for (const [k, L] of LL) o[k] = { lo: Array.from(L.lo, v => +v.toFixed(2)), hi: Array.from(L.hi, v => +v.toFixed(2)) }; return o; },
-      // (what the robots keep clear of, as boxes: the stands' (each with its stand's key and how far it has stepped aside now) and the lift's
-      // column (the tests' own look at a car's way in and out))
-      get obstBoxes() { return FX.obst.map(q => ({ k: q.k, gone: RGL.P ? +RGL.P.k.toFixed(3) : 0, min: q.b.min.toArray(), max: q.b.max.toArray() })); },
-      get laneObs() { const O = laneObs(); return { nx: O.nx, nb: LN.nb, st: LN.st, bh: LN.bh, x0: LN.x0, keys: [...O.G.keys()] }; },   // (the probes' fast ray, for the tests' look against three.js's)
       // (the plans as a show makes them, a frame's share at a time: the time each item's took, its longest step (a frame held up), its steps)
       svcRun(items, o) { if (cur) setCond(cur, o && o.worn || { clean: 0.15, body: 0.3, engine: 0.3 }); return service(items, { clean: 1, body: 1, engine: 1 }); },
       svcFace(x, z, R, mn) { return svcPts(cur).face(x, z, R, 0, null, null, mn); }, svcPts() { return svcPts(cur); },   // (a turning tool's face laid on the top there: the plans' look at a bonnet)
