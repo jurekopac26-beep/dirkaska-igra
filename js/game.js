@@ -222,7 +222,7 @@
     try { const a = JSON.parse(localStorage.getItem('apex-garage') || 'null'); for (const q of Object.keys(a.cars)) if (heirId(q) === id && isObj(a.cars[q])) a.cars[q].color = k; Shramba.keep('apex-garage', JSON.stringify(a)); } catch (_) { }
   }
   const makCar = (id) => maketa && Object.prototype.hasOwnProperty.call(maketa, id) ? maketa[id] : null;
-  const vidCar = (id) => makCar(id) || garCar(id);   // (the car as the garage shows it)
+  const vidCar = (id) => rentId() !== id && makCar(id) || garCar(id);   // (the car as the garage shows it; the career's rented car takes nothing of a test profile, neither its colour, number, stripes nor parts)
   // the car's look from the garage without its effects (parts, stripes off: Core.lookRead; null: the stock look), docs/novosti-e.md Novost 1
   const scOf = (g) => Number.isInteger(g.sc) && g.sc >= 0 && g.sc < PLAYER_COLORS.length ? PLAYER_COLORS[g.sc] : undefined;   // (the stripes' own colour from the garage, index into PLAYER_COLORS; none: auto, white or blue)
   const lookOf = (id) => { const g = bought(id) && vidCar(id); return g ? Core.lookRead(Core.lookWire({ deli: isObj(g.deli) ? g.deli : null, stripe: g.stripe !== false, sc: scOf(g) })) : null; };
@@ -1980,15 +1980,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerSkoda(P, id) {
     if (!isObj(career.skoda)) career.skoda = {};
     const st = typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null;
-    const s = skodaOf(P, career.skoda[id], st); if (s) career.skoda[id] = s; else delete career.skoda[id];
+    const s = skodaOf(P, Shramba.skodaCista(career.skoda[id]), st); if (s) career.skoda[id] = s; else delete career.skoda[id];
     if (!Object.keys(career.skoda).length) delete career.skoda;
   }
   // outside the career (off, or none yet: a new one kept off) the player's own car (the garage's: the career's cars, the first one at least)
   // brings its damage and dirt home too, for the garage to show till Popravi, the wash or the service (Matej 5. 12. 2026, garaza-dirka-0512);
-  // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice)
+  // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice). A test profile's car
+  // (makCar): the look's record alone, reckoned on its own; the career off keeps its own damage as it was, neither changed nor copied out
   function skodaBrez() {
     const P = race && race.player; if (inCareer() || !P || race.skBrez || (mp && mp.race) || race.chal || school) return;
-    const id = P.m.id; if (career ? !career.cars.includes(id) : id !== Core.CAREER.car0) { skodaVid(P, id); return; }
+    const id = P.m.id; if (makCar(id) || (career ? !career.cars.includes(id) : id !== Core.CAREER.car0)) { skodaVid(P, id); return; }
     race.skBrez = true; if (!career) { career = careerNew(); career.on = false; }
     // (its cond too: the garage's Pranje and SERVIS are offered by it, js/garage.js srvPrice; the paint, parts and number as they were)
     const G0 = isObj(career.garage) ? career.garage : (career.garage = { car: id, cars: {} }); if (!isObj(G0.cars)) G0.cars = {};
@@ -2004,15 +2005,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const SKV = 'tdgp-skoda', skodaVidi = () => { try { const v = JSON.parse(localStorage.getItem(SKV) || 'null'); return isObj(v) ? v : {}; } catch (_) { return {}; } };
   function skodaVid(P, id, s) {
     if (!P || race.skVid || (mp && mp.race) || race.chal || school) return; race.skVid = true;
-    const V = skodaVidi(); if (s === undefined) s = skodaOf(P, V[id], typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
+    const V = skodaVidi(); if (s === undefined) s = skodaOf(P, Shramba.skodaCista(V[id]), typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
     if (s) V[id] = s; else delete V[id]; Shramba.keep(SKV, JSON.stringify(V));
   }
   // KONEC IGRE (a wheel off: the race is over) keeps the damage as the results do, whatever is chosen there (Ponovi igro, Na naslov,
   // Rezultati: once a race); the career's rented car is given back at the results as ever, here its look alone
   function skodaKonec() { const P = race && race.player; if (!P) return; if (!inCareer()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(); }
   // the car screen's turntable shows it too (Render.setShowCar): the car as its last race left it, till it is repaired or washed (as the
-  // garage: js/garage.js skodaJe); a car of the career its own record, any other the look's
-  const skodaKaze = (id) => { const s = !makCar(id) && career && isObj(career.skoda) && Array.isArray(career.cars) && career.cars.includes(id) ? career.skoda[id] : skodaVidi()[id]; return isObj(s) && isObj(s.dirka) ? s.dirka : null; };
+  // garage: js/garage.js skodaJe); a car of the career its own record (with a test profile chosen too while the career is on: the race is
+  // driven with that damage, js/garage.js karIn), any other and a test profile's with the career off the look's
+  const skodaKaze = (id) => { const kar = career && Array.isArray(career.cars) && career.cars.includes(id) && (career.on || !makCar(id)), s = Shramba.skodaCista(kar ? isObj(career.skoda) && career.skoda[id] : skodaVidi()[id]); return s && s.dirka || null; };
   // outside the career the car starts a race of its own as the menu shows it: the dents and the dirt of its last race still on it (the user,
   // 24. 12. 2026: »barva, deli in poškodbe iz garaže veljajo povsod«). Drawn alone (P.dents old: no sound, no debris, not kept twice, dirkaOf;
   // P.dirt0): the car's damage, parts and driving are a new car's; in the career careerCond brings the wear itself

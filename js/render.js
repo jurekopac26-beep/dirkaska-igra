@@ -11997,9 +11997,9 @@ const Render = (function () {
     if (!v.parts) { const c0 = v.car; v.car = base; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = 0; v.wheelFix = 0;
       try { ownRnd(() => buildParts(v)); } catch (e) { if (window.console) console.warn('garageState: ' + e.message); } v.car = c0; if (!v.parts) return false; }   // (once: kept, as the race builds them, makeView)
     v.gsUndo = garageUndoRec(v);
-    const M = base.m, lost = {}, wl = s.wl | 0; for (const n of s.lost || []) if (typeof n === 'string') lost[n] = 1;
-    const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: (s.dz || [0, 0, 0, 0]).slice(), cd: (s.cd || s.dz || [0, 0, 0, 0]).slice(), roofDmg: s.roof || 0,
-      lost, lightOut: (s.luc || [0, 0, 0, 0]).slice(), lamp1: s.lamp1 | 0, winOut: (s.okna || [0, 0, 0, 0]).slice(), wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
+    const M = base.m, lost = {}, wl = s.wl | 0, a4 = (a) => Array.isArray(a) ? a.slice() : null; for (const n of Array.isArray(s.lost) ? s.lost : []) if (typeof n === 'string') lost[n] = 1;   // (a broken save's field of a wrong type: as none, Shramba.skodaCista)
+    const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: a4(s.dz) || [0, 0, 0, 0], cd: a4(s.cd) || a4(s.dz) || [0, 0, 0, 0], roofDmg: s.roof || 0,
+      lost, lightOut: a4(s.luc) || [0, 0, 0, 0], lamp1: s.lamp1 | 0, winOut: a4(s.okna) || [0, 0, 0, 0], wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
     const car0 = v.car; v.car = c;
     try {
       const red = Array.isArray(s.red) ? s.red : [], cd = c.cd, rn = v.kit ? v.body.geometry.userData.ranges || {} : {}; let ri = 0;
@@ -12007,7 +12007,7 @@ const Render = (function () {
       const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
         if (n === UD_STREHA) { if (!XT_MIN.has(M.id) && c.roofDmg >= (v.roofStep + 1) * 0.25 - 1e-9 && v.roofStep < 4) { v.roofStep++; crumpleRoof(v, 0.25); } }
         else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n); c.cd = cd; } } };
-      (s.udarci || []).forEach((d, i) => { doRed(i); if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
+      (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
       doRed(Infinity);
       if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR);   // (the Kolibri's default body: its knocks into the roof drawn, as the race's frame does after them)
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
