@@ -353,6 +353,13 @@
     const offRoad = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + 0.15; };
     const free = (x, z, h) => { const n = A.vrNear(x, z); return (n.i < 0 || n.dd > h + 1) && !A.vrStubAt(x, z, h * 0.5) && !inP2(x, z, 0); };
     const tone = (c, x, z) => { const k = 0.94 + 0.12 * hash(Math.round(x), Math.round(z)); return [c[0] * k, c[1] * k, c[2] * k]; };
+    // the knockable post the builder put into the mouth of the service road at 2680 m (every 50 m along the verge, it knows no such ways): moved on along
+    // the road, as far from it as before, to 0.6 m beside the mouth's edge (the user's choice, 24. 12. 2026). Its place in the list stays, so do all the others
+    { const [, , x0, z0, x1, z1] = WAYS.find(W => W[0] === 'r'), l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l, nz = (x1 - x0) / l, off = (x, z) => Math.abs((x - x0) * nx + (z - z0) * nz), need = WAYC.r[0] / 2 + 0.6;
+      const p = ctx.out.props.find(q => q.kind === 'post' && Math.hypot(q.x - x0, q.z - z0) < 8 && off(q.x, q.z) < need);
+      if (p) { const lat = (p.x - T.px[p.i]) * T.nx[p.i] + (p.z - T.pz[p.i]) * T.nz[p.i];
+        const at = (m) => { const f = p.i + m / T.ds, i = Math.floor(f), t = f - i, X = (k) => T.px[k] + T.nx[k] * lat, Z = (k) => T.pz[k] + T.nz[k] * lat; return [X(i) + (X(i + 1) - X(i)) * t, Z(i) + (Z(i + 1) - Z(i)) * t, Math.round(f)]; };
+        for (let m = 0.1; m <= 6; m += 0.1) { const q = [at(m), at(-m)].find(([x, z]) => off(x, z) >= need); if (q) { [p.x, p.z, p.i] = q; p.yaw = T.hd[p.i]; break; } } } }
     for (const W of WAYS) {
       if (W[0] === 's') continue;
       // (paved: the asphalt service roads: up to the race's own asphalt and into P2, no soft edges)
