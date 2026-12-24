@@ -574,3 +574,9 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Trak pri progi: Medium ostane med črtami z manjšimi črkami (13,5 px na zaslonih do 429 px širine), enako »65 %« in ime dirke. Širši zasloni in namizje enako. Slika: `docs/slike/meni-2312/odgovori-trak.webp`.
   - Dvojni naslov »Controls« ostane.
 - **Garaža, višina vrat** (veja `popravek/garaza-vrata-390-2312`): zavesa vrat je dvignjena s 3,47 na 3,90 m, da gre visoko krilo pod njo. Običajni pogled v garažo je skoraj enak, vožnja je enaka. Sliki: `docs/slike/garaza-visina-vrat/prej-potem-vrata.webp` in `prej-potem-obicajno.webp`.
+
+## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
+
+- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, London, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Zürich so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo.
+- **Giza in Harju** sta do izbrisa (#1756) samo za gumbom NEUPORABNO. V karieri ostaneta, kjer sta: pokala »Dolge proge« (Giza) in »Kronometri« (Harju), dogodek »Dvoboj · Giza« in misija 10 (Harju); pred izbrisom jih je treba zamenjati.
+- En skupen seznam: `MENU.ohranjene`, `MENU.izbris` in `MENU.stanje(def)` na koncu `js/menu-data.js` (berejo ga igra, meni, orodja in testi). Slike: `docs/slike/meni-ohranjene-proge/`.

@@ -17,7 +17,7 @@ import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
-  const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !d.test && !d.pending, race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
+  const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !window.MENU.stanje(d), race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
   // (opened on its own, before the title's page below: two pages share the browser's one GPU process, and on a loaded machine the drawing of
   // the first made the second's start, its shaders, about twice as long or more: docs/nestabilni-testi.md 20)
   {   // (a fresh player, no track saved: the game's own default track is that one, firstTrackId in js/game.js)
@@ -68,10 +68,10 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       return { kind: map ? 'map' : top && top.querySelector('img') ? 'model' : 'none', files: top ? [...top.querySelectorAll('img, image')].map(e => e.getAttribute('src') || e.getAttribute('href')) : [] };`;
     // a mode's tracks in the menu's order: the real ones; behind NEUPORABNO (nu) the hidden ones, those awaiting the user's choice first, then the test tracks
     const expList = ([gm, nu]) => {
-      const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && Core.ways(d).includes(gm) && !!(d.test || d.pending) === nu);   // (Core.ways: a circuit's time trial too, Kronometer na vseh progah)
-      const rk = (d) => d.test ? 2 : d.pending ? 1 : 0;   // (the real ones, the ones awaiting the user's choice, the test tracks)
+      const L = window.MENU.lens, st = window.MENU.stanje, ds = Core.TRACKS.filter(d => !d.variantOf && Core.ways(d).includes(gm) && !!st(d) === nu);   // (Core.ways: a circuit's time trial too, Kronometer na vseh progah)
+      const rk = (d) => ({ test: 2, pending: 1 })[st(d)] || 0;   // (the real ones, the ones awaiting the user's choice, the test tracks)
       ds.sort((a, b) => (rk(a) - rk(b)) || (L[a.id] - L[b.id]) || (a.id < b.id ? -1 : 1));
-      return { ids: ds.map(d => d.id), roads: ds.filter(d => d.open && !d.test && !d.rally && !d.descent && !d.vehicle).length, lens: ds.every(d => L[d.id] > 0) };
+      return { ids: ds.map(d => d.id), roads: ds.filter(d => d.open && st(d) !== 'test' && !d.rally && !d.descent && !d.vehicle).length, lens: ds.every(d => L[d.id] > 0) };
     };
     // every track of the list on the stage in turn (camera 2), round to the first again: its picture, its head (key: the list, lists[key])
     const walk = async (key, mode, exp) => {
@@ -133,13 +133,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // every track's pictures in cameras 1 and 3: the map from above where the track has a route (routes.js), else its model; the corner's
     // video in a loop, muted, where MENU.corners has it (every real track, and Vršič: a test track since 6. 11. 2026 without a model), else (a
     // test track) its model
-    const cx = await page.evaluate(() => ({ routes: Object.keys(window.ROUTES || {}), corners: window.MENU.corners || [], tests: Core.TRACKS.filter(d => d.test).map(d => d.id), tanker: Core.TRACKS.filter(d => d.vehicle).map(d => d.id) }));
+    const cx = await page.evaluate(() => ({ routes: Object.keys(window.ROUTES || {}), corners: window.MENU.corners || [], tests: Core.TRACKS.filter(d => d.test && !window.MENU.ohranjene.includes(d.id)).map(d => d.id), tanker: Core.TRACKS.filter(d => d.vehicle).map(d => d.id) }));
     const cbad = Object.entries(cams).filter(([id, c]) => c.c1.kind !== (cx.routes.includes(id) ? 'map' : 'model') || c.c3.kind !== (cx.corners.includes(id) ? 'corner' : 'model') || (c.c3.kind === 'corner' && !(c.c3.loop && c.c3.files[0] === 'assets/maps/corner-' + id + '.webp' && c.c3.files[1] === 'assets/maps/corner-' + id + '.webm'))).map(([id, c]) => id + ':' + c.c1.kind + '/' + c.c3.kind);
     const real0 = Object.keys(cams).filter(id => !cx.tests.includes(id) && !cx.tanker.includes(id)), nocorner = real0.filter(id => !cx.corners.includes(id));
-    T.check(`every track (${Object.keys(cams).length}): camera 1 its map (else its model), camera 3 its corner's video in a loop with its poster (else its model); every real track (${real0.length}) has its corner's video, but the tanker's roads`, Object.keys(cams).length >= 47 && !cbad.length && !nocorner.length && cx.corners.every(id => !cx.tests.includes(id) || id === 'vrsic'), JSON.stringify({ cbad, nocorner }));
+    T.check(`every track (${Object.keys(cams).length}): camera 1 its map (else its model), camera 3 its corner's video in a loop with its poster (else its model); every real track (${real0.length}) has its corner's video, but the tanker's roads`, Object.keys(cams).length >= 47 && !cbad.length && !nocorner.length && cx.corners.every(id => !cx.tests.includes(id) || ['vrsic', 'harju'].includes(id)), JSON.stringify({ cbad, nocorner }));
     // every track of every mode: its height graph under the back arrow in camera 2 (the flyover, or the model where a track has none), its
     // no words in it (the length only on the selected card, #1012; the climb the graph tells); its country gold on the head's globe
-    const tests = await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id)), H = Object.values(heads);
+    const tests = await page.evaluate(() => Core.TRACKS.filter(d => window.MENU.stanje(d) === 'test').map(d => d.id)), H = Object.values(heads);
     const nograph = H.filter(x => !x.graph || x.graph.length !== 0).map(x => x.id + ':' + JSON.stringify(x.graph));
     T.check(`every track of every mode (${H.length}) has its height graph, no words in it`, H.length >= 90 && !nograph.length, nograph.join(', '));
     // the counter at the picture's bottom left: the track's place among the real tracks of its mode's list (1 / 26 ...), a test track TEST
@@ -149,7 +149,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check(`every track with a country (${withC.length} of ${H.length}: the test tracks Copper Forest and Thunder Cape have none) has its globe in the head, that country gold on it`, withC.length >= 90 && withC.length >= H.length - 4 && !noglobe.length, noglobe.join(', '));
     // the yard's road sign: TEST on a test track, PENDING on one awaiting the user's choice (pending: none since the user chose Bathurst on
     // 9. 11. 2026, Australia's other one a test track; the sign stays for a next choice), neither on a real one
-    const pend = await page.evaluate(() => Core.TRACKS.filter(d => d.pending).map(d => d.id));
+    const pend = await page.evaluate(() => Core.TRACKS.filter(d => window.MENU.stanje(d) === 'pending').map(d => d.id));
     const badSign = H.filter(x => pend.includes(x.id) ? !/PENDING$/.test(x.sign) : tests.includes(x.id) ? !/TEST$/.test(x.sign) : /(PENDING|TEST)$/.test(x.sign)).map(x => x.id + ':' + x.sign);
     T.check(`the yard's sign: TEST on every test track, PENDING on every track awaiting the choice (${pend.length}), neither on a real one`, (!pend.length || H.some(x => pend.includes(x.id))) && !badSign.length, JSON.stringify(badSign));
     // the wide maps: for every track in MENU.wideMaps the painted land (dry, rain) is the map and a margin all round it (the margin in the map's

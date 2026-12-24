@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 global.window = global;
 require(path.join(ROOT, 'js', 'menu-data.js'));
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'menu-corners.json'), 'utf8')), LIST = global.MENU.corners || [];
-const defs = C.TRACKS.filter(d => !d.variantOf), real = defs.filter(d => !d.test), tests = defs.filter(d => d.test).map(d => d.id);
+const defs = C.TRACKS.filter(d => !d.variantOf), KEPT = global.MENU.ohranjene, real = defs.filter(d => !d.test || KEPT.includes(d.id)), tests = defs.filter(d => d.test && !KEPT.includes(d.id)).map(d => d.id);
 // the tanker's roads (def.vehicle, docs/proge-cisterna.md) have no corner video yet: it shows the AI cars racing, and on them only the
 // tanker drives, alone against the clock (the menu shows their model); the other real tracks every one
 const filmed = real.filter(d => !d.vehicle);

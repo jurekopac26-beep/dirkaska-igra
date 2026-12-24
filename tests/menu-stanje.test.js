@@ -1,0 +1,31 @@
+// The one list of what the menu does with a frozen track (js/menu-data.js: MENU.ohranjene, MENU.izbris, MENU.stanje; the user, 24. 12.
+// 2026): the kept tracks are shown and chosen as real ones though their files still say test or pending, Giza and Harju only behind
+// NEUPORABNO, every other track by its own flags; the flags themselves (the career, the cups, the race) untouched.
+//   node tests/menu-stanje.test.js
+// @run 5 s
+// @run with ^js/tracks/|^js/(menu-data|menu|game)\.js$
+'use strict';
+const fs = require('fs'), path = require('path');
+const { loadCore, ROOT } = require('./lib/core.js');
+
+const C = loadCore();
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+global.window = global;
+require(path.join(ROOT, 'js', 'menu-data.js'));
+const M = global.MENU, KEEP = ['monaco', 'london', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja', 'zurich'], GONE = ['giza', 'harju'];
+const by = (id) => C.TRACKS.find(d => d.id === id), flag = (d) => d.test ? 'test' : d.pending ? 'pending' : '';
+
+check('the kept tracks: the ten the user keeps, each in the game, still frozen by its own flag', JSON.stringify([...M.ohranjene].sort()) === JSON.stringify([...KEEP].sort()) && M.ohranjene.every(id => by(id) && flag(by(id))),
+  M.ohranjene.filter(id => !by(id) || !flag(by(id))).join(', '));
+check('shown as real ones: neither TEST nor PENDING', KEEP.every(id => M.stanje(by(id)) === ''));
+const gone = GONE.filter(by);   // (deleted by #1756: then no longer in the game)
+check(`Giza and Harju (${gone.length} still in the game) hidden behind NEUPORABNO`, M.izbris.every(id => GONE.includes(id)) && gone.every(id => M.stanje(by(id)) === 'test'));
+const other = C.TRACKS.filter(d => !KEEP.includes(d.id) && !GONE.includes(d.id)), off = other.filter(d => M.stanje(d) !== flag(d)).map(d => d.id);
+check(`every other track (${other.length}) by its own flags; Vršič, Jezero and Toskana stay hidden`, !off.length && ['vrsic', 'jezero', 'toskana'].every(id => !by(id) || M.stanje(by(id))), off.join(', '));
+const game = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), menu = fs.readFileSync(path.join(ROOT, 'js', 'menu.js'), 'utf8');
+check('the game and the menu ask the one list', /MENU\.stanje\(/.test(game) && /\.stanje\(/.test(menu));
+check('the cups go by the flags themselves: the same series as before', /champHid = [^\n]*d\.test \|\| !!d\.pending/.test(game));
+
+console.log(`\n${n - bad}/${n} passed`);
+process.exit(bad ? 1 : 0);
