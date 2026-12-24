@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.08, pwr: 0.06, out: 1.15, turn: 0.9, w: 0.95, tv: 1.15 },   // (the MR layer: quick turn-in, lift rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 7, grip: 4, weight: 5, drift: 9 },
     price: 55000, pk: 'ppo', field: ['pescenjak'],
+    // (its one pane (the windscreen; a tube frame, open sides, no rear window); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }],
     snd: { kind: 'v8', hz: 0.85, loud: 1.2 },
     expect: { t100: [3.75, 4.4], vmax: [181, 192], latG: [1.98, 2.08], d100: [25.9, 28.6] },
     partNames: { nose: 'front panel', cover: 'engine cover', spareL: 'spare wheel', spareR: 'spare wheel', snorkel: 'snorkel', headL: 'left head lamps', headR: 'right head lamps',
