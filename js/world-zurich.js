@@ -1379,6 +1379,7 @@
     { const SD = ZD.street || {}, PG = [0.42, 0.44, 0.45], HD = [0.13, 0.13, 0.14], LN = [[0.36, 0.1, 0.08], [0.42, 0.31, 0.08], [0.1, 0.3, 0.22]], BO = [0.36, 0.37, 0.38], BOt = [0.55, 0.55, 0.54],
         GV = [0.6, 0.61, 0.62], PC = [0.6, 0.6, 0.58], PCt = [0.68, 0.68, 0.66];
       const off = (x, z, m) => { if (nrDist(x, z) > 150 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < m) && !inDeck(nn); };
+      const offN = (x, z, m) => nrDist(x, z) <= 90 && off(x, z, m);   // (the small things, drawn without a shadow: bollards, bicycle stands, bins, post boxes, signs, hydrants; beyond 90 m from the race they are under a pixel or two, and with them the frame at 5100 m had 20 thousand vertices more)
       const sigAt = (x, z, ux, uz) => { const y = nrGround(x, z), g = scen.get(x, z), a = Math.atan2(uz, ux);   // (ux, uz: along the street; the head's faces across it)
         cyl(g, x, y - 0.1, z, 0.07, 3.55, 6, PG, PG); box(g, x, y + 2.35, z, 0.26, 0.95, 0.32, a, HD, HD);
         for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const yy = y + 3.0 - k * 0.3, fx = x + ux * sd * 0.135, fz = z + uz * sd * 0.135, vx = -uz * 0.09, vz = ux * 0.09;
@@ -1390,9 +1391,9 @@
         // (a side street's: at its two edges, OSM's width or its lanes'; else 3.6 m off the node)
         const sa = sideAt(x, z), ux = sa ? sa[2][1] : Math.cos(a), uz = sa ? -sa[2][0] : Math.sin(a), cx = sa ? sa[1][0] : x, cz = sa ? sa[1][1] : z, o = sa ? sa[0].W + 0.6 : 3.6;
         for (const sd of [-1, 1]) { const px = cx - uz * sd * o, pz = cz + ux * sd * o; if (freeAt(px, pz, 0.3) && off(px, pz, 0.9)) sigAt(px, pz, ux, uz); } }
-      const B = SD.boll || []; for (let k = 0; k + 1 < B.length; k += 2) { const x = B[k], z = B[k + 1]; if (!off(x, z, 0.9)) continue;
+      const B = SD.boll || []; for (let k = 0; k + 1 < B.length; k += 2) { const x = B[k], z = B[k + 1]; if (!offN(x, z, 0.9)) continue;
         cyl(scenN.get(x, z), x, nrGround(x, z) - 0.1, z, 0.1, 0.95, 6, BO, BOt); CR.avoid(x, z, 0.3); nBoll++; }
-      for (const [x, z, a, n] of SD.bike || []) { const c = Math.cos(a), s = Math.sin(a), L = (n - 1) * 0.9; if (!off(x, z, 0.9) || onSideSt(x, z) || !off(x + c * L / 2, z + s * L / 2, 0.9) || !off(x - c * L / 2, z - s * L / 2, 0.9)) continue;
+      for (const [x, z, a, n] of SD.bike || []) { const c = Math.cos(a), s = Math.sin(a), L = (n - 1) * 0.9; if (!offN(x, z, 0.9) || onSideSt(x, z) || !offN(x + c * L / 2, z + s * L / 2, 0.9) || !offN(x - c * L / 2, z - s * L / 2, 0.9)) continue;
         const g = scenN.get(x, z);
         for (let q = 0; q < n; q++) { const u = q * 0.9 - L / 2, px = x + c * u, pz = z + s * u, y = nrGround(px, pz);   // (a hoop across the row: its two legs, its top)
           for (const v of [-0.33, 0.33]) box(g, px - s * v, y - 0.05, pz + c * v, 0.05, 0.85, 0.05, a, GV, GV, true);
@@ -1416,12 +1417,12 @@
       // nearest way, no lettering) and the give way and stop signs (a plain red-rimmed white triangle point down, a plain red octagon with a white
       // rim, no lettering; on a grey post at the right edge of the street the traffic it faces comes along, its back grey)
       const BN = [0.44, 0.47, 0.46], BNt = [0.17, 0.18, 0.18], PY = [0.95, 0.77, 0.12], PYt = [0.98, 0.84, 0.3], RD = [0.74, 0.1, 0.1], WH = [0.94, 0.94, 0.92], BK = [0.5, 0.51, 0.52];
-      const BI = SD.bin || []; for (let k = 0; k + 1 < BI.length; k += 2) { const x = BI[k], z = BI[k + 1]; if (!off(x, z, 0.9) || onSideSt(x, z)) continue;
+      const BI = SD.bin || []; for (let k = 0; k + 1 < BI.length; k += 2) { const x = BI[k], z = BI[k + 1]; if (!offN(x, z, 0.9) || onSideSt(x, z)) continue;
         const y = nrGround(x, z), g = scenN.get(x, z); cyl(g, x, y - 0.1, z, 0.035, 0.55, 4, BK); cyl(g, x, y + 0.35, z, 0.22, 0.62, 6, BN, BNt); CR.avoid(x, z, 0.4); nBin++; }
-      for (const [x, z, a] of SD.post || []) { if (!off(x, z, 0.9) || onSideSt(x, z)) continue;
+      for (const [x, z, a] of SD.post || []) { if (!offN(x, z, 0.9) || onSideSt(x, z)) continue;
         const y = nrGround(x, z), g = scenN.get(x, z); cyl(g, x, y - 0.1, z, 0.04, 1.0, 4, BK); box(g, x, y + 0.85, z, 0.42, 0.55, 0.32, a, PY, PYt); CR.avoid(x, z, 0.4); nPost++; }
       for (const [x0, z0, kd, a] of SD.sign || []) { const ux = Math.cos(a), uz = Math.sin(a), rx = -uz, rz = ux, sa = sideAt(x0, z0), c = sa ? sa[1] : [x0, z0], o = sa ? sa[0].W + 0.5 : 3.5;
-        const x = c[0] + rx * o, z = c[1] + rz * o; if (!off(x, z, 0.9) || !freeAt(x, z, 0.3) || onSideSt(x, z)) continue;
+        const x = c[0] + rx * o, z = c[1] + rz * o; if (!offN(x, z, 0.9) || !freeAt(x, z, 0.3) || onSideSt(x, z)) continue;
         const y = nrGround(x, z), g = scenN.get(x, z), yc = y + 2.05, P = (r, t, b) => [x + rx * Math.cos(t) * r - ux * b, yc + Math.sin(t) * r, z + rz * Math.cos(t) * r - uz * b];
         cyl(g, x + ux * 0.04, y - 0.1, z + uz * 0.04, 0.035, 2.15, 4, BK);
         const ring = (n, t0, r1, r2, b, cOut, cIn) => { for (let q = 0; q < n; q++) { const ta = t0 + q / n * TAU, tb = t0 + (q + 1) / n * TAU, inn = [x + ux, yc, z + uz];
@@ -1432,7 +1433,7 @@
       // the fire hydrants (OSM's pillar ones, ZD.street.hyd; OSM's colour grey, two light grey): a column 0.85 m on a flange, its domed cap, its
       // two outlets across it along the street (a plain generic pillar, no lettering)
       const HY = [[0.56, 0.57, 0.58], [0.7, 0.71, 0.72]];
-      for (const [x, z, a, k] of SD.hyd || []) { if (!off(x, z, 0.6) || !freeAt(x, z, 0.2) || onSideSt(x, z)) continue;
+      for (const [x, z, a, k] of SD.hyd || []) { if (!offN(x, z, 0.6) || !freeAt(x, z, 0.2) || onSideSt(x, z)) continue;
         const y = nrGround(x, z), g = scenN.get(x, z), c = HY[k] || HY[0], ct = c.map(v => v * 0.85);
         cyl(g, x, y - 0.05, z, 0.14, 0.12, 6, ct, ct); cyl(g, x, y + 0.07, z, 0.1, 0.72, 6, c); cyl(g, x, y + 0.79, z, 0.125, 0.16, 6, ct, ct, 0.05);
         box(g, x, y + 0.5, z, 0.36, 0.1, 0.1, a, ct, ct, true); CR.avoid(x, z, 0.3); nHyd++; }
