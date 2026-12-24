@@ -198,7 +198,7 @@
     }
     {
       const s1 = sFin, sd = calmer(s1 + 6, Math.min(sMax, s1 + 40), 6);
-      toilets(Math.min(sMax, s1 + 20), Math.min(sMax, s1 + 60), 2, sd, [4.5, 6, 7.5]);
+      toilets(Math.min(sMax, s1 + 34), Math.min(sMax, s1 + 70), 2, sd, [4.5, 6, 7.5]);   // (past the summit sign at 24 m, not in front of it)
       const p = spot(s1 - 40, s1 - 12, -sd, [5.5, 7.5, 9.5], 2.3, 3, 1.1); if (p) canopy(p, TENTS[3]);
       conesRow(s1 + 8, 3, 1, 0.35, 2.4); conesRow(s1 + 8, 3, -1, 0.35, 2.4);
       for (let k = 0; k < 3; k++) marshal(pt(Math.min(sMax, s1 + 14 + k * 1.6), -sd, 1.8), k);

@@ -363,7 +363,7 @@
       x.beginPath(); x.arc(90, y + 50, 30, 0, TAU); x.fill(); x.beginPath(); x.moveTo(64, y + 64); x.lineTo(116, y + 64); x.lineTo(90, y + 112); x.fill(); x.fillStyle = '#d8261e'; x.beginPath(); x.arc(90, y + 50, 12, 0, TAU); x.fill();
       txt('CP' + (k + 1), 300, y + 68, 96, '#fff', 300); txt(a, 700, y + 68, 88, '#fff', 520); });
     x.fillStyle = '#5a3a22'; x.fillRect(0, 768, 1024, 128); x.strokeStyle = '#efe3c8'; x.lineWidth = 8; x.strokeRect(8, 776, 1008, 112);
-    txt('PIKES PEAK SUMMIT', 512, 812, 58, '#f3ead6', 900); txt('14,115 FT  ·  4301 m', 512, 862, 46, '#f3ead6', 900);
+    txt('PIKES PEAK SUMMIT', 512, 812, 70, '#fff6e2', 940); txt('14,115 FT  ·  4301 m', 512, 864, 50, '#fff6e2', 900);
     x.fillStyle = '#1d4f9a'; x.fillRect(0, 896, 1024, 128); txt('VZPON NA PIKES PEAK', 512, 964, 84, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (pkATex = t);
   }
@@ -4476,11 +4476,11 @@
     const carPk = (x, z, rot, col, yS, kind) => { const g = scen.get(x, z), y = yS === undefined ? pkGround(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot);   // parked car
       parkedCar(g, x, y, z, rot, col, kind); };   // (the car: parkedCar in js/world.js)
     const tent = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z); box(g, x, y, z, 3.2, 2.0, 3.2, rot, [0.94, 0.94, 0.92], null, true); gable(g, x, y + 2.0, z, 3.5, 3.5, 1.0, rot, col, col); };
-    const bannerQ = (cx, cy, cz, tx, tz, W, H, slot, tilt) => {   // double-sided text board (bottom centre cx, cy, cz), readable from both +t and -t; tilt (rad) leans its top towards +t (a lectern read from -t)
+    const bannerQ = (cx, cy, cz, tx, tz, W, H, slot, tilt, col) => {   // double-sided text board (bottom centre cx, cy, cz), readable from both +t and -t; tilt (rad) leans its top towards +t (a lectern read from -t)
       const v1 = 1 - slot / 8, v0 = v1 - 1 / 8, ux = tz, uz = -tx, ca = Math.cos(tilt || 0), sa = Math.sin(tilt || 0), kx = tx * H * sa, ky = H * ca, kz = tz * H * sa;
       for (const f of [-1, 1]) { const ox = tx * ca * 0.04 * f, oy = -sa * 0.04 * f, oz = tz * ca * 0.04 * f, hw = W / 2 * f;
         const A = [cx + ox - ux * hw, cy + oy, cz + oz - uz * hw], B = [cx + ox + ux * hw, cy + oy, cz + oz + uz * hw], C = [B[0] + kx, B[1] + ky, B[2] + kz], D = [A[0] + kx, A[1] + ky, A[2] + kz];
-        ban.quadO(A, B, C, D, W1, [cx + kx / 2 - tx * ca * f, cy + ky / 2 + sa * f, cz + kz / 2 - tz * ca * f], [[0, v0], [1, v0], [1, v1], [0, v1]]); }
+        ban.quadO(A, B, C, D, col || W1, [cx + kx / 2 - tx * ca * f, cy + ky / 2 + sa * f, cz + kz / 2 - tz * ca * f], [[0, v0], [1, v0], [1, v1], [0, v1]]); }
     };
     const arch = (s, slot, postCol, beamCol) => {   // gantry over the road: two posts at the barriers, a beam, a text board both ways; returns [x, y, z, i]
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
@@ -4553,7 +4553,7 @@
       const [sx, sz, si] = onSide(sFin + 24, 1, 5.4), sy = pkGround(sx, sz), gs = scen.get(sx, sz), tl = 0.95, W2 = 9, H2 = W2 / 8;
       for (const o of [-3.8, 3.8]) { const px = sx + T.nx[si] * o, pz = sz + T.nz[si] * o; box(gs, px, sy, pz, 0.28, 1.3, 0.28, T.hd[si], [0.36, 0.24, 0.14]); box(gs, px + T.tx[si] * H2 * Math.sin(tl), sy, pz + T.tz[si] * H2 * Math.sin(tl), 0.28, 1.25 + H2 * Math.cos(tl), 0.28, T.hd[si], [0.36, 0.24, 0.14]); }
       box(gs, sx + T.tx[si] * 0.35, sy - 0.3, sz + T.tz[si] * 0.35, 1.6, 0.65, W2 + 1.2, T.hd[si], [0.5, 0.46, 0.43], [0.58, 0.54, 0.5]);   // stone plinth
-      bannerQ(sx, sy + 1.2, sz, T.tx[si], T.tz[si], W2, H2, 6, tl);
+      bannerQ(sx, sy + 1.2, sz, T.tx[si], T.tz[si], W2, H2, 6, tl, [2.2, 2.2, 2.2]);   // (brighter: the sun stands behind the board, and in its shade the letters could not be read)
       // parked cars and visitors on the summit car park
       const hh = T.hd[iE], c = Math.cos(hh), sn = Math.sin(hh);
       for (let k = 0; k < 10; k++) { const a = -14 + (k % 5) * 6.5, b = k < 5 ? -12 : -1, px = padE.x + c * b - sn * a, pz = padE.z + sn * b + c * a; if (pkNear(px, pz).dd < 1.5) continue; carPk(px, pz, hh + Math.PI / 2, vary(fans[(k * 3) % fans.length], R, 0.2)); }
@@ -4891,7 +4891,7 @@
         for (const g of L) { const I = g.index.array; for (let q = 0; q < I.length; q++) idx[oi++] = I[q] + o; o += g.attributes.position.count; g.dispose(); }
         m.setIndex(new THREE.BufferAttribute(idx, 1)); m.computeBoundingSphere(); add(m); }
       for (const f of flat.values()) add(pkTileGeo(0, 0, 0, f)); }   // (on a tile that is not built: a mesh of its own)
-    ban.addTo(new THREE.MeshLambertMaterial({ map: pkAtlas(cpAlt), side: THREE.FrontSide }));
+    ban.addTo(new THREE.MeshLambertMaterial({ map: pkAtlas(cpAlt), vertexColors: true, side: THREE.FrontSide }));
     crowdFinish(CR, root, out);
     { // the spectators in smaller cells than the shared layer's 128 m chunks: a view only ~60 m across sees a tenth of such a chunk's people in the W's, and the vertices are paid per chunk
       const grp = root.getObjectByName('crowds'), C = 40, m4 = new THREE.Matrix4(), c3 = new THREE.Color();

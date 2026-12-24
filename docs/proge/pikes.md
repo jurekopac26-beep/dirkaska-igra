@@ -129,7 +129,7 @@ Dodano 24. 12. po prvem pregledu:
 
 - **Napisi na makadamu** (`pikesg`): table s kraticami radijske postaje in izmišljenih lokalov so zamenjane s splošnimi (»HOT COFFEE«, »TV«, »LIVE«, »SATELLITE«, »RESULTS · CLASS A«).
 - **Slika v meniju** (`assets/tracks/pikes.webp`, `pikes-rain.webp`) je narejena na novo iz sedanje igre (sivkast granit, tundra, zaplate snega). Po združitvi #1581 jo je treba ponoviti zaradi gozdne meje.
-- **Redkejša množica** med Glen Cove in The W's (2700–3450 m), odločitev uporabnika 24. 12. (možnost B: redkeje, gledalci v skupinah; samo asfalt, makadam ostane, kot je): vsak drugi tabor brez šotora, zastave in avta, približno polovica gledalcev v pasu izostane, osebje ostane. Parametra `?pkredko=1` ni več. Štetje v igri (teren po višinskem modelu): v pasu 127 gledalcev (pred odločitvijo in pred terenom 186), vseh na asfaltu 662 (prej 685), na makadamu 436 (prej 438). Teren po modelu je sam odprl več prostora nad cesto na grebenu (3700–4450 m, desno) in ob lasnici pri 4842 m; tam je gostota vrst zmanjšana (0,3 → 0,1 in 0,6 → 0,42), da gledalcev ni več kot prej. Kjer vrsta gledalcev izostane, se lahko pojavi skala ali izgine kos njihove ograje. Golden seznam gledalcev posodobi Združevanje prek `golden.yml`.
+- **Redkejša množica** med Glen Cove in The W's (2700–3450 m), odločitev uporabnika 24. 12. (možnost B: redkeje, gledalci v skupinah; samo asfalt, makadam ostane, kot je): vsak drugi tabor brez šotora, zastave in avta, približno polovica gledalcev v pasu izostane, osebje ostane. Parametra `?pkredko=1` ni več. Štetje v igri (teren po višinskem modelu): v pasu 127 gledalcev (pred odločitvijo in pred terenom 186), vseh na asfaltu 642 po 1. krogu (prej 685), na makadamu 428 (prej 438); po 2. krogu (skupine ob cilju, jasa pri 1959 m) na asfaltu 663, na makadamu 428. Teren po modelu je sam odprl več prostora nad cesto na grebenu (3700–4450 m, desno) in ob lasnici pri 4842 m; tam je gostota vrst zmanjšana (0,3 → 0,1 in 0,6 → 0,42), da gledalcev ni več kot prej. Kjer vrsta gledalcev izostane, se lahko pojavi skala ali izgine kos njihove ograje. Golden seznam gledalcev posodobi Združevanje prek `golden.yml`.
 
 | | A, sedanje | B, redkeje |
 |---|---|---|
@@ -268,7 +268,7 @@ Slike (prej, potem): [6112 m](../slike/pikes-demo-2412/vrh-osm-6112m-prej-potem.
 
 ## Drugi krog videza (24. 12. 2026, veja `proge/pikes-demo-2-2412`)
 
-Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograje in vsi podrtljivi predmeti so enaki kot po 1. krogu (primerjan seznam vseh 332).
+Os, višina in širina ceste, fizika vožnje, narisane ograje in vsi podrtljivi predmeti so enaki kot po 1. krogu (primerjan seznam vseh 332). Pri trkih je novo samo, da ob hribih ni več nevidne stene (»Ograje v teren« zgoraj). Popravki videza veljajo za asfalt (`pikes`), hribi in tabla na vrhu za obe cesti.
 
 - **Gozd pri 1959 m**: jase in table v OSM ni, zato je tam gozd.
 - **Drevesa** do 15 m od ceste imajo veje in krošnje iz šopov, dlje so preprostejša. Tla v gozdu: iglice, suha trava, zelene in svetle lise.
@@ -276,7 +276,8 @@ Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograj
 - **Skale** blizu ceste so lomljene, s ploskvami različnih tonov. Od okoli 5370 m do vrha nekatere stojijo drugje kot prej, ker se umaknejo gledalcem.
 - **Rob asfalta** prehaja v tla brez ostrega rjavega traku. Luž in ledu, ki so bili videti kot nalepke (4820–5500 m), ni več.
 - **Pešpot** pri 4200 in 4500 m je iz snovi tal, z mehkim robom in drobnim kamenjem.
-- **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m; število je enako.
+- **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m. Na vsej progi jih je 663 (po 1. krogu 642), na makadamu 428 (enako).
+- **Tabla »PIKES PEAK SUMMIT« za ciljem** (obe cesti): plošča je obrnjena stran od sonca, zato črk ni bilo mogoče brati; zdaj je svetlejša in črke so večje. Na makadamu sta stranišči stali pred njo, zdaj stojita za njo. Slika (prej, potem; zgoraj makadam, spodaj asfalt): [vrh](../slike/pikes-demo-2-2412/tabla-vrh-prej-potem.webp).
 - **Noč**: na stavbi na vrhu sveti samo steklo, stolp ima okna z okvirji.
 - **Stranski cesti** pri 310 m in levo za ciljem: gladek rob parkirišča, siv asfalt kot na glavni cesti (prej moder), avti stojijo na asfaltu, na ustju ne raste trava. Na nagnjenem parkirišču za ciljem avta ni več. Slika (prej, potem): [za ciljem](../slike/pikes-demo-2-2412/stranska-cesta-za-ciljem-prej-potem.webp).
 
@@ -284,6 +285,6 @@ Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograj
 
 **Znano, ni popravljeno**: zaplate megle pri 4200 m. Potok pri 3564 m čaka odločitev uporabnika.
 
-**Meritve** (`tests/browser/perf.test.mjs`): največ 163 klicev risanja in 520 tisoč oglišč na sličico (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) ter `pikesg` (2700 m) so na slikah enaki stanju pred 1. krogom; `pikesg` pri 5900 m ima samo vrnjeno ograjo iz 1. kroga. Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
+**Meritve** (`tests/browser/perf.test.mjs`): največ 164 klicev risanja in 519 tisoč oglišč na sličico na asfaltu, 144 in 522 tisoč na makadamu (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) sta na slikah enaka stanju pred 1. krogom. `pikesg` se razlikuje pri 2700 m (3,25 % slike: ograje pod hribom ni več, grmi in skale so malo premaknjeni) in pri 5900 m (1,13 %). Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
 
 Slike (prej = 1. krog pri 5b883a01e, potem): suho [150 m](../slike/pikes-demo-2-2412/150m-prej-potem.webp), [900 m](../slike/pikes-demo-2-2412/900m-prej-potem.webp), [2000 m](../slike/pikes-demo-2-2412/2000m-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-prej-potem.webp), [4200 m](../slike/pikes-demo-2-2412/4200m-prej-potem.webp), [4500 m](../slike/pikes-demo-2-2412/4500m-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-prej-potem.webp), [5700 m](../slike/pikes-demo-2-2412/5700m-prej-potem.webp), [5980 m](../slike/pikes-demo-2-2412/5980m-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-prej-potem.webp); dež [900 m](../slike/pikes-demo-2-2412/900m-dez-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-dez-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-dez-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-dez-prej-potem.webp); noč [900 m](../slike/pikes-demo-2-2412/900m-noc-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-noc-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-noc-prej-potem.webp).
