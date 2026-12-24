@@ -1,7 +1,7 @@
 /* The garage's parts on the three old bodies (K110): FORMULA ORKAN, TAIFUN LM, SAMUM 4x4. They have no kit (no look, no file in
    js/cars/): their shapes are render.js's own (formulaGeometry, lmGeometry, truckGeometry). Each gets its mounts here, as a patch of its
    model (core.js, registerVehicles): where a part of docs/deli.md goes on it, in metres (x forward, y up, z right; measured from the
-   body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
+   body's geometry). Only what such a vehicle has or a stand-in for it: what it has not is left out, with the reason in docs/deli/<id>.md.
 
    Who draws: the garage (js/garage3d.js, oldDeliFit) and the race (Render's view): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
    body (mounts.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
@@ -60,6 +60,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: TRUCK_D, out: 'body' }, amortizerji: { ends: TRUCK_D, out: 'body' },
     stabilizatorji: { roll: [{ x: 2.3, y: 0.56, h: 0.7, to: [2.0, 0.56, 0.7] }, { x: -2.36, y: 1.3, h: 0.66, to: [-2.08, 1.25, 0.66], c: 0.4, ft: 1.243 }], r: 1.5, out: 'body' },
     zavore: { s: 1.12 },
+    // (B845) the paint's finish, the cab's glass, the light under the car and the tyres' smoke (js/deli/barve.js; Render's oldBodyFit); the
+    // bed's hard cover over the spare wheel, inside the cage (js/deli/zadaj.js: its own profile and walls down to the bed's floor)
+    barva: {}, zatemnitev: {}, luc_pod_avtom: {}, dim_gum: {},
+    prtljaznik: { x: [-2.24, -1.24], w: 0.57, top: [[-2.24, 1.5, 0.57, 0.03], [-2.12, 1.605, 0.57, 0.03], [-1.24, 1.605, 0.57, 0.03]], flat: 0.85, cells: 8, tail: true, skirt: 1.243, part: 'trunk' },
     // (their look alone, B799: videz) the rims, the tyres, the nuts (six studs) and the calipers on the stock wheels: Render.oldLupinaWheels
     platisca: { videz: true }, gume: { videz: true }, matice: { k: 6, r: 0.42, key: true, videz: true }, celjusti: { videz: true },
   } });
@@ -92,6 +96,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: LM_D, out: 'body', hatch: LM_H }, amortizerji: { ends: LM_D, out: 'body', hatch: LM_H },
     stabilizatorji: { roll: [{ x: 1.93, y: 0.452, h: 0.24, to: [1.8, 0.475, 0.24], c: 0.12, ft: 0.43 }], out: 'body', hatch: { x: [1.86, 2.0], w: 0.26, y0: 0.455, y1: 0.427 } },
     zavore: { s: 1.1 },
+    // (B845) as SAMUM's; for a boot lid the engine cover's own over the tail (lid: in the cover's mesh, v.fp's trunk: Render's oldBodyFit),
+    // both sides of the fin
+    barva: {}, zatemnitev: {}, luc_pod_avtom: {}, dim_gum: {},
+    prtljaznik: { x: [-2.36, -1.08], w: 0.26, top: [[-2.4, 0.645, 0.155, 0.034], [-2.1, 0.705, 0.195, 0.042], [-1.6, 0.785, 0.235, 0.05], [-1.0, 0.875, 0.275, 0.06]], flat: 0.7, lift: 0.004, cells: 5, tail: true, lid: true, part: 'trunk' },
     // (their look alone, B799: videz) the wheel parts on the stock wheels (one centre nut): Render.oldLupinaWheels
     platisca: { videz: true }, gume: { videz: true }, matice: { lock: true, key: true, videz: true }, celjusti: { videz: true },
   } });
@@ -120,6 +128,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: FORMULA_D, out: 'body' }, amortizerji: { ends: FORMULA_D, out: 'body' },
     stabilizatorji: { roll: [{ x: 1.62, y: 0.58, h: 0.24, to: [1.76, 0.5, 0.24], c: 0.07, ft: 0.545 }, { x: -1.93, y: 0.44, h: 0.32, to: [-1.74, 0.38, 0.32] }], r: 1.1, out: 'body' },
     zavore: { s: 1.15 },
+    // (B845) as SAMUM's; no windows: the tint goes on the helmet's visor and a small screen on the cockpit's front rim; for a boot lid the
+    // engine cover's own (lid: in the cover's mesh, v.fp's trunk: Render's oldBodyFit), both sides of the shark fin
+    barva: {}, zatemnitev: { vizir: true, vetrobran: { x: 0.44, y: 0.63, w: 0.23, h: 0.09, back: 0.07 } }, luc_pod_avtom: {}, dim_gum: {},
+    prtljaznik: { x: [-2.0, -0.92], w: 0.12, top: [[-2.05, 0.522, 0.08, 0.049], [-1.75, 0.63, 0.078, 0.06], [-1.3, 0.78, 0.098, 0.06], [-0.86, 0.912, 0.12, 0.06]], flat: 0.5, lift: 0.004, cells: 5, tail: true, lid: true, part: 'trunk' },
     // (their look alone, B799: videz) the wheel parts on the stock wheels (one centre nut; the brakes' calipers on the inner face, the covers closed): Render.oldLupinaWheels
     platisca: { videz: true }, gume: { videz: true }, matice: { lock: true, key: true, videz: true }, celjusti: { videz: true },
   } });

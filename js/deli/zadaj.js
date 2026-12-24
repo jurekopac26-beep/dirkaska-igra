@@ -186,18 +186,22 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
+  // (top: a lid by its own profile, [x, y, half width, how far the edge falls] from the rear, the flat middle to flat of the half width;
+  // lift: over it; tail: the lip along the rear edge; skirt: a box's cover, its walls down to that height)
   function prtljaznik(K, n, m) {
+    const TP = m.top, at = (x, q) => { let i = 0; while (i < TP.length - 2 && x > TP[i + 1][0]) i++; const a = TP[i], b = TP[i + 1], t = (x - a[0]) / (b[0] - a[0]); return a[q] + (b[q] - a[q]) * t; };
+    const tY = (x, z) => TP ? at(x, 1) - at(x, 3) * Math.max(0, (Math.abs(z) / m.w - m.flat) / (1 - m.flat)) : K.topY(x, z);
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
     const xs = (t) => t <= 1 ? X0 + (X1 - X0) * t : X1 + ((XG || X1) - X1) * (t - 1);
-    const nrm = (t) => { if (F && t <= 1) return [-1, 0]; const a = xs(Math.max(F ? 1 : 0, t - 0.02)), b = xs(Math.min(XG ? 2 : 1, t + 0.02)), dx = b - a, dy = K.topY(b, 0) - K.topY(a, 0), l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
-    const pt = (t, z, lift) => { const k = lift || 0.004; if (F && t <= 1) return [F[0] - k, F[1] + (F[2] - F[1]) * t, z];
-      const x = xs(t), nn = nrm(t); return [x + nn[0] * k, K.topY(x, z) + nn[1] * k, z]; };
+    const nrm = (t) => { if (F && t <= 1) return [-1, 0]; const a = xs(Math.max(F ? 1 : 0, t - 0.02)), b = xs(Math.min(XG ? 2 : 1, t + 0.02)), dx = b - a, dy = tY(b, 0) - tY(a, 0), l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+    const pt = (t, z, lift) => { const k = (lift || 0.004) + (m.lift || 0); if (F && t <= 1) return [F[0] - k, F[1] + (F[2] - F[1]) * t, z];
+      const x = xs(t), nn = nrm(t); return [x + nn[0] * k, tY(x, z) + nn[1] * k, TP ? z * at(x, 2) / W : z]; };
     // a patch of the top (t0..t1, z0..z1), in pieces across where the crown bends; out: the side it faces (up the normal)
     const patch = (t0, t1, z0, z1, col, lift) => { const nc = m.cells ? Math.max(1, Math.round((t1 - t0) * m.cells)) : 1;   // (cells: a curved lid in pieces along it)
       if (nc > 1) { for (let j = 0; j < nc; j++) patch1(t0 + (t1 - t0) * j / nc, t0 + (t1 - t0) * (j + 1) / nc, z0, z1, col, lift); return; } patch1(t0, t1, z0, z1, col, lift); };
-    const patch1 = (t0, t1, z0, z1, col, lift) => { const zs = [z0], zb = m.crease || 0.38 * W; for (const z of [-zb, zb]) if (z > z0 + 0.01 && z < z1 - 0.01) zs.push(z); zs.push(z1);
+    const patch1 = (t0, t1, z0, z1, col, lift) => { const zs = [z0], zb = (TP && m.flat * W) || m.crease || 0.38 * W; for (const z of [-zb, zb]) if (z > z0 + 0.01 && z < z1 - 0.01) zs.push(z); zs.push(z1);
       for (let i = 0; i < zs.length - 1; i++) { const a = pt(t0, zs[i], lift), b = pt(t0, zs[i + 1], lift), c = pt(t1, zs[i + 1], lift), d = pt(t1, zs[i], lift), nn = nrm((t0 + t1) / 2);
         const q = [a, b, c, d], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], cx = u[1] * v[2] - u[2] * v[1], cy = u[2] * v[0] - u[0] * v[2];
         K.face(cx * nn[0] + cy * nn[1] < 0 ? q.reverse() : q, typeof col === 'function' ? col(i) : col); } };
@@ -215,7 +219,7 @@
     const rivets = (col) => { if (!XG) return; for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) { const p = pt(1.12 + i * 0.24, sd * (W - 0.03), 0.007); K.rect(p[0], p[1], p[2], 0.012, 0.012, col, { dir: '-x' }); } };
     // its lip spoiler at the lid's front edge (a hatch: the window's foot), across, its ends tapered
     const lip = (col, big) => { if (m.wing && K.fitted && K.fitted.krilo) return;   // (wing: the garage's wing stands over the lid's edge: with one fitted, no lip)
-      const k = big ? 1.6 : 1.2, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(0.97, z, 0.002), nn = nrm(0.97), up = [-nn[1], nn[0]];
+      const k = big ? 1.6 : 1.2, tl = m.tail ? 0.07 : 0.97, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(tl, z, 0.002), nn = nrm(tl), up = [-nn[1], nn[0]];
       return [[b[0] + up[0] * 0.02, b[1] + up[1] * 0.02], [b[0] + nn[0] * 0.05 * k * e, b[1] + nn[1] * 0.05 * k * e + 0.012 * k], [b[0] + nn[0] * 0.044 * k * e + up[0] * 0.03 * k, b[1] + nn[1] * 0.044 * k * e + up[1] * 0.03 * k], [b[0] + up[0] * 0.045, b[1] + up[1] * 0.045]].map(([x, y]) => [x, y, z]); });
       K.skin(rings, col, col, col); };
     // the quick-release pins: a disc and its clip at the lid's lower corners (and the window's upper ones)
@@ -232,7 +236,12 @@
     const woodie = () => { const A = [0.6, 0.4, 0.21], B = [0.5, 0.32, 0.16]; grid(1, 8, (i, j) => j % 2 ? A : B); frame((i) => i % 2 ? A : B, 0.06); };
     const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
       if (m.wing && K.fitted && K.fitted.krilo) return;
-      lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+      lip(col, true); for (const sd of [-1, 1]) { const p = pt(m.tail ? 0.07 : 0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    // (skirt: the walls of a box's cover, along its profile both sides, across its two ends)
+    const walls = (col) => { const y0 = m.skirt, w = (p) => [[p[0], y0], [p[0], p[1]]], q4 = (q, o) => { const u = [0, 1, 2].map(i => q[1][i] - q[0][i]), v = [0, 1, 2].map(i => q[3][i] - q[0][i]), c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        K.face(c[0] * o[0] + c[2] * o[2] < 0 ? q.reverse() : q, col); };
+      for (const sd of [-1, 1]) for (let i = 0; i < TP.length - 1; i++) { const a = TP[i], b = TP[i + 1]; q4([[a[0], y0, sd * a[2]], [b[0], y0, sd * b[2]], [b[0], b[1] - b[3], sd * b[2]], [a[0], a[1] - a[3], sd * a[2]]], [0, 0, sd]); }
+      for (const [p, o] of [[TP[0], -1], [TP[TP.length - 1], 1]]) q4([[p[0], y0, -p[2]], [p[0], y0, p[2]], [p[0], p[1], p[2]], [p[0], p[1], -p[2]]], [o, 0, 0]); };
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded
@@ -252,6 +261,7 @@
         case 15: carbon(); frame(BLK, 0.075); rivets(AL); pins(); break;                                             // ultralahek: the lexan's black border, riveted
         case 16: carbon(); blank(CF, true); louvres(0.14, 2, 3, BLK, AL2); pins(); big(CF); garnish(RED); break;     // motošport: blanked, vents, ducktail
       }
+      if (m.skirt != null) walls(n < 3 ? [0.4, 0.41, 0.43] : n === 3 ? P : n === 4 ? [0.5, 0.32, 0.16] : n < 7 ? AL : n < 9 ? AL2 : CF2);
     });
   }
 

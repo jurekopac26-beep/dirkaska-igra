@@ -26,7 +26,7 @@
        luc_pod_avtom   the underglow: a mesh of its own (additive, no texture) under the car, its colours and modes each frame
        gume        the tyres' look: tread blocks, a band round the outer wall (DELI.tyreLook: render.js kitBuild lays it over the wheels)
    DELI.dress(o) (render.js makeCarMesh, a car with parts): the material's finish and tint, the stripes' and decals' sheen (an attribute
-   aDl: 1 paint, 0.66 stripe, 0.33 a reflective decal), the underglow, the body lowered (vzmeti), the tyre smoke's colour (dim_gum:
+   aDl: 1 paint, 0.66 stripe, 0.33 a reflective decal, -1 no pane however dark), the underglow, the body lowered (vzmeti), the tyre smoke's colour (dim_gum:
    js/deli/skriti.js); returns { low, step(dt, car, t, night, braking), smoke(k, t) } */
 (function () {
   'use strict';
@@ -390,7 +390,7 @@
           'if (uDlB.x * dlP > 0.0) diffuseColor.rgb = max(dlHue(diffuseColor.rgb, (dlF * 2.4 - 0.5) * uDlB.x), vec3(0.0));',
           'float dlM = uDlA.z * dlP + uDlS.y * dlS; diffuseColor.rgb *= mix(1.0, 1.28 - 0.62 * dlF, dlM);',
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
-          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
+          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif', 'dlGl *= step(-0.5, vDl);',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
@@ -492,5 +492,13 @@
 
   // ---- the elements (DELI.add): those drawn in the body, those that are only the car's look (nothing to draw) ----
   for (const [id, b] of [['crte', crte], ['nalepke', nalepke], ['soncni_pas', soncni_pas], ['celjusti', celjusti], ['zamasek', zamasek]]) DELI.add(id, b);
-  for (const id of ['barva', 'zatemnitev', 'luc_pod_avtom', 'gume']) DELI.add(id, () => {});
+  for (const id of ['barva', 'luc_pod_avtom', 'gume']) DELI.add(id, () => {});
+  // zatemnitev: the material's (dressMat); an open cockpit (the mount's vetrobran: { x, y, w, h, back }) gets a small screen on its front rim,
+  // bowed in five panes and leaning back, in the glass's colour, so the tint shows on it; a thin edge along its top
+  DELI.add('zatemnitev', (K, n, m) => {
+    const S = m && m.vetrobran; if (!S) return;
+    const N = 5, p = (i, t) => { const u = i / N * 2 - 1, q = Math.abs(u) > 0.99 ? 0.5 : 1; return [S.x - S.back * u * u - 0.55 * S.h * t * q, S.y + S.h * t * q, S.w * u * (1 - 0.1 * t)]; };
+    K.part(S.part || 'body', () => { for (let i = 0; i < N; i++) { const a = p(i, 0), b = p(i + 1, 0), c = p(i + 1, 1), d = p(i, 1), e = p(i + 1, 1.12), f = p(i, 1.12);
+      for (const [q, col] of [[[a, b, c, d], K.GLASS], [[d, c, e, f], [0.6, 0.61, 0.64]]]) { K.face(q.slice(), col); K.face(q.slice().reverse(), col); } } });
+  });
 })();
