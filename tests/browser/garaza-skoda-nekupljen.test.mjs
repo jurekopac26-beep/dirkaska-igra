@@ -8,9 +8,11 @@
 //  3. left in the middle (Ponovi dirko, Glavni meni): nothing kept; KONEC IGRE (a wheel torn off): kept at once, whichever button follows,
 //     once a race (Rezultati after it changes nothing)
 //  4. the career's own car at KONEC IGRE: kept at once, worn once (Rezultati does not wear it again)
+//  5. the menu's yard (the car in 3D beside the track): the race's damage of 1. on it; the record changed while the menu is open (repaired):
+//     the car built again, whole; the KOLIBRI, KAZE RS, TITAN and MRAVLJA too
 //   node tests/browser/garaza-skoda-nekupljen.test.mjs
 // @run 420 s
-// @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game)\.js$|^garaza\.html$
+// @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game|menu-car)\.js$|^garaza\.html$
 import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
 
 const T = checker('garaza-skoda-nekupljen');
@@ -44,6 +46,7 @@ const seen = (page) => page.evaluate(() => { let a = null; try { a = JSON.parse(
   localStorage.setItem('apex-garage', JSON.stringify(Object.assign(a || { v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, demo: false, flag: '' }, { guide: 1 }))); });
 const srv = await serve();
 const browser = await launch();
+let zapis = null;   // (the record of 1., for 5.)
 try {
   // 1. a new player, the car not bought
   { const { page, errors } = await open();
@@ -52,7 +55,7 @@ try {
     T.check('1. the race: a real crash (the barrier), the car damaged', kn.dmg > 0.08 && kn.n > 0, JSON.stringify(kn));
     await driveToResults(page, { max: 300 });
     await page.waitForTimeout(500);
-    const r = await kept(page);
+    const r = await kept(page); zapis = r.vid;
     T.check('1. the finish: the car\'s damage kept for the look (tdgp-skoda), its knocks too', r.vid && r.vid.dmg > 0 && r.n > 0, JSON.stringify({ dmg: r.vid && r.vid.dmg, n: r.n }));
     T.check('1. the finish: no career made, nothing bought', !r.kar || (!(r.kar.cars || []).includes(ID) && !r.kar.sk), JSON.stringify(r.kar));
     const scr = await page.evaluate(async (id) => { const g = window.__game, a = [], f0 = Render.setShowCar; Render.setShowCar = function () { a.push(Array.from(arguments)); return f0.apply(this, arguments); };
@@ -138,6 +141,27 @@ try {
     const c = await kept(page);
     T.check('4. Rezultati after KONEC IGRE: the car worn once, the money and the cars the career\'s own', JSON.stringify(c.kar.cond) === JSON.stringify(b.kar.cond) && JSON.stringify(c.kar.sk) === JSON.stringify(b.kar.sk) && c.kar.cars.length === 2, JSON.stringify([b.kar.cond, c.kar.cond, c.kar.money, c.kar.cars]));
     T.check('4. no errors on the pages', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await page.context().close(); }
+
+  // 5. the menu's yard
+  { const SET = { sound: 0, comm: 0, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: ID, color: 4 };
+    const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init: 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + J(SET) + '); }' });
+    const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/jezero.webp');
+      await page.evaluate(([id, rec, set]) => { localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); if (rec) localStorage.setItem('tdgp-skoda', JSON.stringify({ [id]: rec })); else localStorage.removeItem('tdgp-skoda'); }, [id, rec, SET]);
+      await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 180000 }); };
+    const look = async (id) => { await page.waitForFunction((id) => window.MenuCar && MenuCar.info().drawn && MenuCar.look() && MenuCar.look().id === id, id, { timeout: 60000 }).catch(() => null); return page.evaluate(() => MenuCar.look()); };
+    const yard = async (id, rec) => { await put(id, rec); await page.click('[data-act="single"] >> visible=true'); return look(id); };
+    const cel = await yard(ID, null), ud = await yard(ID, zapis);
+    T.check('5. the yard: the car with the race\'s damage on it (its body dented), without a record whole', !!cel && !!ud && !!zapis && Math.abs(cel.sum - ud.sum) > 0.01, JSON.stringify([cel && cel.sum, ud && ud.sum]));
+    await page.evaluate(() => localStorage.removeItem('tdgp-skoda'));
+    await page.evaluate(() => window.__game.onAction('to-title')); await page.waitForTimeout(400);
+    await page.click('[data-act="single"] >> visible=true'); await page.waitForTimeout(800);
+    const po = await look(ID);
+    T.check('5. the yard: repaired meanwhile, the car whole again without the page loaded anew', !!po && !!cel && Math.abs(po.sum - cel.sum) < 0.01, JSON.stringify([po && po.sum, cel && cel.sum]));
+    const REC = { dmg: 0.2, cona: {}, lost: [], kolesa: [false, false, false, false], praske: 0.1, dirka: { k: 0, blato: 0, scr: 0, udarci: [{ lx: 0.2, lz: 0.75, amt: 0.5 }, { lx: 1.6, lz: 0.2, amt: 0.5 }], lost: [], luc: [0, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0.2, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] } };
+    for (const id of ['kolibri', 'kaze', 'titan', 'mravlja']) { const a = await yard(id, null), b = await yard(id, REC);
+      T.check('5. the yard: ' + id + ' damaged as its record says', !!a && !!b && a.id === id && Math.abs(a.sum - b.sum) > 0.01, JSON.stringify([a && a.sum, b && b.sum])); }
+    T.check('5. no errors on the pages', errors.length === 0, errors.slice(0, 3).join(' | '));
     await page.context().close(); }
 } finally { await browser.close(); await srv.close(); }
 T.done();
