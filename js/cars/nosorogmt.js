@@ -15,9 +15,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
     price: 250000, pk: 'open', field: ['nosorogmt'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
     expect: { t100: [4.45, 4.95], vmax: [150, 158], latG: [1.89, 1.99], d100: [28.2, 31.2] },   // (measured 4.71 / 152 / 1.94 / 29.7)
-    // (its four panes (the windscreen, the rear doors' windows as one, the two door windows; a panel van, no side glass behind the doors); core.js PANE: a big knock breaks the one
+    // (its five panes (the windscreen, the twin rear doors' two windows, each its own (#2098 K227: RL, RR, 0.4 m left and right of the middle), the two door windows; a panel van, no side glass behind the doors); core.js PANE: a big knock breaks the one
     // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
-    sipe: [{ id: 'W', g: 0, lx: 0.49, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.99, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.21, lz: -0.67, k: 'DL' }, { id: 'DR', g: 3, lx: 0.21, lz: 0.67, k: 'DR' }],
+    sipe: [{ id: 'W', g: 0, lx: 0.49, lz: 0, k: 'W' }, { id: 'RL', g: 1, lx: -0.99, lz: -0.25, k: 'RL' }, { id: 'RR', g: 1, lx: -0.99, lz: 0.25, k: 'RR' }, { id: 'DL', g: 2, lx: 0.21, lz: -0.67, k: 'DL' }, { id: 'DR', g: 3, lx: 0.21, lz: 0.67, k: 'DR' }],
     snd: { kind: 'v8s', hz: 0.74, loud: 1.4 },
     partNames: { tailgate: 'rear doors', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.28, y0: 1.2,
