@@ -120,7 +120,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // tilted, never past the soft limit (short of the net), no wall's knock (no damage, no sparks), never a stop at once (the even stop the room
 // leaves: at most 20 g over a tenth of a second, a wall takes it in a step), not rolled over; down from the hill again (the slope's pull), or held
 // against it with the throttle, stuck and put back (the button, Race.rescue). On the sea side the wall stays; no other track has hills
-// but Sa Calobra (where no wall is drawn: tests/sacalobra.test.js)
+// but Sa Calobra (where no wall is drawn: tests/sacalobra.test.js) and Shipka (the bank at 4446 to 4488 m: tests/sipka.test.js)
 {
   const H = T.hill, on = (sR, si) => !!(H && H.on[si][T.idx(S0 + sR)]), len = (si) => H ? H.on[si].reduce((a, b) => a + b, 0) * T.ds : 0;
   check('hills: on the mountain side at the reports\' places (521, 893, 2133 m on the left) and the rock at 2133 m on the right, not on the sea side at 893 m; no other track has hills (but Sa Calobra and def.hillAt)',

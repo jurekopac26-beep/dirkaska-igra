@@ -5,8 +5,8 @@
 // vozi.«), the car stops, out: then the whole car on fire from the corner that lost the wheel: KONEC IGRE with a
 // big PONOVI IGRO (no results first; the HUD and the controls off; under the title: a wheel came off). PONOVI IGRO: the question of Zadnji
 // posnetki (Ne), the same race again, the car whole; no ZAMENJAJ KOLO (no button, no spare on the roof); a hard hit: two off, once stopped the
-// whole car on fire from its middle, KONEC IGRE; Rezultati: the results, the player retired. One of the ten cars without parts that come off (KAZE
-// RS): its own tyres, no wheel rule. On its side the left column (the place, the speed, the tyres) stays above the steering arrows.
+// whole car on fire from its middle, KONEC IGRE; Rezultati: the results, the player retired. One of the 11 older cars without parts that come off (KAZE
+// RS, the truck): its own tyres and the wheel rule too (24. 12. 2026), the wheel seen off. On its side the left column (the place, the speed, the tyres) stays above the steering arrows.
 // Upright (360 x 640) and on its side (640 x 360), in English too.
 //   node tests/browser/wheels.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -71,13 +71,38 @@ try {
     T.check(`${tag}: no errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  // one of the ten cars without parts that come off: its own tyres, no wheel rule (its wheels never come off)
-  {
-    const { ctx, page } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, damage: 2 }, undefined, { seed: 77 });
-    await page.evaluate(() => { window.__game.S.car = 0; });
+  // one of the 11 older cars without parts that come off (the user's, 24. 12. 2026: »Da, tudi ti izgubijo kolo«): its own tyres and the
+  // wheel rule; the wheel seen off (a front one: its mesh hidden; a rear one, drawn in the body: its triangles a point), its piece on the
+  // road, the bare hub, the body down on that corner; KONEC IGRE. The truck in Trki · Realistično too (xBody: the dense body, its triangles
+  // moved, 24. 12. 2026): the wheel's own go, not a piece of the roof, and stay gone after the next knock
+  for (const [id, hx, xb] of [['kaze', 1, 0], ['truck', -1, 0], ['truck', -1, 1]]) {
+    const nm = id + (xb ? ', Realistično' : '');
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', damage: 2, radio: 0, ...(xb ? { xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: 'normal' } : {}) }, undefined, { seed: 77 });
+    await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, id);
     await startTrack(page, 'spa');
-    const r = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, rule: !!(P.wreck && P.wreck.rule), kt: !!P.kt }; });
-    T.check('one of the ten cars without parts that come off (KAZE RS): its own tyres (Car.kt), no wheel rule', r.id === 'kaze' && !r.rule && r.kt, JSON.stringify(r));
+    const r = await page.evaluate(async (hx) => {
+      const g = window.__game, P = g.race.player, W = P.wreck, frames = async (n) => { for (let i = 0; i < n; i++) await new Promise(q => requestAnimationFrame(q)); };
+      const out = { id: P.m.id, rule: !!(W && W.rule), kt: !!P.kt }; if (!out.rule) return out;
+      g.sim(9, true); P.dmg = 0; P.dz = [0, 0, 0, 0]; P.cd = [0, 0, 0, 0];
+      for (let i = 0; i < 2; i++) Render.frame(0.016, 1, P, 'chase', {});
+      const v = Render.viewOf(P), span = (e) => { const pa = v.body.geometry.attributes.position.array; let lo = 1e9, hi = -1e9; for (let i = e.a; i < e.b; i++) { lo = Math.min(lo, pa[i * 3 + 1]); hi = Math.max(hi, pa[i * 3 + 1]); } return hi - lo; };
+      const wr = v.body.geometry.userData.wr || [], span0 = wr.map(span), pa0 = v.body.geometry.attributes.position.array;
+      out.own = wr.every(e => { for (let i = e.a; i < e.b; i++) if (Math.hypot(pa0[i * 3] - e.x, pa0[i * 3 + 1] - e.y) > e.r + 0.05) return false; return e.b > e.a; });   // (those triangles the wheel's own, the dense body's too: not a piece of the roof, 24. 12. 2026)
+      P.dmg = 0.79; Core.applyDamage(P, 0.03, hx * P.m.len * 0.5, -0.3 * P.m.wid); Core.applyDamage(P, 0.012, hx * P.m.len * 0.5, -0.3 * P.m.wid);   // (the tyre on fire, then the knock that takes its wheel)
+      P.dmg = Math.min(P.dmg, 0.6); P.dz = P.dz.map(d => Math.min(d, 0.6));
+      g.resume(); await frames(5); g.pause();
+      const k = [0, 1, 2, 3].find(j => W.wl >> j & 1), sd = k % 2 ? 1 : -1, piece = g.race.debris.find(d => /^wheel/.test(d.part));
+      Object.assign(out, { k, n: W.nL, off: v.wheelOff.slice(), hub: !!(v.hubs[k] && v.hubs[k].visible), sag: !!v.sagQ, piece: !!(piece && piece.mesh && piece.mesh !== true),
+        gone: k < 2 || v.wr.length ? !(k < 2 ? v.wf : v.wr).find(w => Math.sign(w.position.z) === sd).visible : span(wr.find(e => Math.sign(e.z) === sd)) < 1e-6,
+        rest: k < 2 || v.wr.length ? (k < 2 ? v.wf : v.wr).find(w => Math.sign(w.position.z) === -sd).visible : span(wr.find(e => Math.sign(e.z) === -sd)) > 0.3, span0 });
+      g.sim(5, true); await frames(6); out.over = document.getElementById('s-over').classList.contains('show'); out.out = g.race.isOut(P);
+      out.dense = v.body.geometry.userData.xd || 0; out.still = true;
+      if (out.dense) { Core.applyDamage(P, 0.1, hx * P.m.len * 0.4, 0.35 * P.m.wid); for (let i = 0; i < 3; i++) Render.frame(0.016, 1, P, 'chase', {}); out.still = span(wr.find(e => Math.sign(e.z) === sd)) < 1e-6; }   // (the next knock beside it)
+      return out;
+    }, hx);
+    T.check(`one of the 11 older cars (${nm}): its own tyres (Car.kt) and the wheel rule`, r.id === id && r.rule && r.kt, JSON.stringify(r));
+    T.check(`${nm}: the wheel seen off (${hx > 0 ? 'a front one' : 'a rear one'}): hidden, the other of its axle on, its piece on the road, the bare hub, the body down on the corner; KONEC IGRE`,
+      r.n === 1 && r.own && r.still && !!r.dense === !!xb && r.off[r.k] === 1 && (hx > 0 ? r.k < 2 : r.k >= 2) && r.gone && r.rest && r.piece && r.hub && r.sag && r.over && r.out && errors.length === 0, JSON.stringify(r) + ' ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
 } finally {

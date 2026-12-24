@@ -7,10 +7,15 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | osnutek 22. 12.; misija 10 tu na Ujarrásu, nadomesti jo Tatev (naslednja vrstica) |
+| Misija 10 »Pobegla čreda« na progi Tatev, Armenija (uporabnik 24. 12., B668) | biketraveler | `popravek/misija-10-tatev-2412` (nad `zamrznitev/harju-2`) | brez | pripravljeno 24. 12.: slike v `docs/slike/misija-10-tatev/` |
 | Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 (osnutek) | pripravljeno za pregled 24. 12.: na svežem `main` (po #2275 in #1753); samo garaža, modeli in dirka nespremenjeni. |
+| Garaža: zadnja stranska in drsna vrata, izrezana iz lupine samo v garaži (drugi del) | jure.kopac26 | `garaza/vrata-sipe-2-2412` | še ni PR | v delu 24. 12.: nad #2279; vsako vozilo z zadnjimi vrati jih odpre posebej, šipa v njih se spusti. |
 | Biķernieki, Latvija: ograje parka, zidovi, drevoredi in drobne stvari po OSM (do ~62 m) | jure.kopac26 | `dodelava/bikernieki-resnica` | #1832 (osnutek) | v delu 21. 12.: samo nove datoteke; trasa, obcestje in golden so v #1267, #1534 in #1548 |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
+| Garaža: lebdeči deli (K167): zadnje luči 2 in 3, krilo 3 in 4, pokrov 14 | biketraveler | `garaza/deli-lebdeci-2412` | brez PR | končano 24. 12., slike na `slike/deli-lebdeci-2412`; nosilec krila za OSTRI (`lok: 0.6`) čaka na `garaza/deli-promet-2-b-2412` |
+| Nočni ostanki 24. 12.: `share` šteje proge kot igra, `deli` v šestih delih in hitreje | partyslo | `popravek/nocni-ostanki-2412` | brez PR | pripravljeno 24. 12.: samo testi; PR odpre jure.kopac26 |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
@@ -80,6 +85,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zamrznjena proga Harju, Finska | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (22. 12.). |
 | Kanaba, Uganda: dodelava realizma (B276) | biketraveler | `dodelava/kanaba-odgovori` (nad #2056) | – | narejeno 23. 12., brez PR; ostaneta ograja pri 2384 L (#2119) in konec zidu pri 4540 L (po #2058). |
 | Kanaba, Uganda: druga faza realizma (B381) | biketraveler | `dodelava/kanaba-faza-2` (nad `dodelava/kanaba-odgovori`) | – | narejeno 23. 12., brez PR: ustji 2384 L in 4700 D, vrzel 4681 D; vprašanja v `docs/proge/kanaba.md`. |
+| K178: notranjosti pri odprtih vratih, sveženj 3 (13 vozil iz tabele »Manjše« popisa) | biketraveler | `grafika/notranjost-3-2412` | brez (PR se ne odpira) | 24. 12.: luknje pri nogah, pragu in ohišjih koles zaprte v okviru meje trikotnikov; slike pred/po v `docs/slike/notranjost-3/`. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
