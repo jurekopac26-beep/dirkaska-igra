@@ -7204,6 +7204,7 @@ const Garage3D = (function () {
   const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; return d; };
   function oldDeliFit(v, spec, wreck) {
     const b = v.body, d = oldDeliOf(spec); if (!d || wreck || !b || !b.parent) return null;
+    if (Render.oldWingOff) Render.oldWingOff(v, spec.M, d);   // (a wing fitted: the stock one off)
     if (Render.oldBrakeFit) Render.oldBrakeFit(v, spec.M, d);   // (the brakes: on the wheels)
     const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe, false, d.hauba && loftDef(spec.M) ? ['hauba'] : null); if (!r) return null;   // (the bonnet: LOFT_HOOD's, on the body's own top)
     const add = (g, mat) => { const o = new THREE.Mesh(g, mat); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.oldDeli = true; b.parent.add(o); return o; };

@@ -141,7 +141,8 @@ var DELI = (function () {
         const f = foil(X(0.1), Y0 + h + LIFT, (n >= 15 ? 0.27 : 0.23) * k, 7, 0.028 * k), te = f[4];
         const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
-        if (proto && !zal) { const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
+        if (proto && !zal && !m.legs) {   // (legs: a body with a fin of its own there, TAIFUN's: two pylons)
+          const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
           K.endplate([[xf, RY(xf, 0) - 0.004], [X(0.04), RY(X(0.04), 0) - 0.004], [X(-0.06), lowerAt(f, X(-0.06)) + 0.006 * k], [X(0.095), lowerAt(f, X(0.095)) + 0.006 * k]], 0, 0.014 * k, P);
           K.box(XF(0.24) - 0.06 * k, RY(XF(0.24) - 0.06 * k, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * PZ(0.28 * kz), XF(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : proto ? P : AL, 0.016 * k);
