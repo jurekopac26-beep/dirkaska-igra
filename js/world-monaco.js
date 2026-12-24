@@ -96,7 +96,7 @@
     const inBld = (x, z, m) => { const a = bGrid.get(bKey(Math.floor(x / BC), Math.floor(z / BC))); if (!a) return false; for (const p of a) if (x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m && (inPoly(p.pts, x, z) || (m > 0 && (inPoly(p.pts, x + m, z) || inPoly(p.pts, x - m, z) || inPoly(p.pts, x, z + m) || inPoly(p.pts, x, z - m))))) return true; return false; };
     const WALLC = [[0.95, 0.9, 0.78], [0.93, 0.8, 0.58], [0.93, 0.77, 0.69], [0.96, 0.95, 0.92], [0.89, 0.83, 0.71], [0.96, 0.88, 0.68], [0.9, 0.86, 0.8]];
     const convex = (pts) => { let sg = 0; const n = pts.length; for (let k = 0; k < n; k++) { const a = pts[k], b = pts[(k + 1) % n], c = pts[(k + 2) % n], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(cr) < 1e-6) continue; if (sg && Math.sign(cr) !== sg) return false; sg = Math.sign(cr); } return true; };
-    for (const p of polys) { const n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3) continue;
+    for (const p of polys) { const n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
       const k = p.kind & 7, inT = !!(p.kind & 8), near = dd < 120 && inB(p.cx, p.cz, 0);
       let g0 = 1e9, g1 = -1e9; for (const [x, z] of p.pts) { const y = gy(x, z); g0 = Math.min(g0, y); g1 = Math.max(g1, y); }
       let bot = g0 - (near ? 0.8 : 4), top = Math.max(gy(p.cx, p.cz), (g0 + g1) / 2, g1 - 1) + p.h;
@@ -136,13 +136,18 @@
 
     /* ---- obala: rob obale s steno do vode (pokrije stopničasti rob mreže tal) ---- */
     { const S = P.sea, n = S.length, [bx0, bz0, bx1, bz1] = P.sb, onB = (q) => Math.abs(q[0] - bx0) < 3 || Math.abs(q[0] - bx1) < 3 || Math.abs(q[1] - bz0) < 3 || Math.abs(q[1] - bz1) < 3;
-      for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n]; if (onB(a) && onB(b)) continue;
-        const ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez); if (L < 0.2) continue; let nx = -ez / L, nz = ex / L; if (inSea(a[0] + ex / 2 + nx * 2.5, a[1] + ez / 2 + nz * 2.5)) { nx = -nx; nz = -nz; }   // (nx, nz): proti kopnemu
-        const m = Math.max(1, Math.ceil(L / 6)); let prev = null;
-        for (let s = 0; s <= m; s++) { const x = a[0] + ex * s / m, z = a[1] + ez * s / m; let w = 11.6; while (w > 1 && (clr(x + nx * w, z + nz * w) < 0.8 || inSea(x + nx * w, z + nz * w))) w -= 2.1;
+      // normala v vsakem oglišču obroča (povprečje sosednjih robov, proti kopnemu): trak je sklenjen tudi v vogalih
+      const en = []; for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1; let nx = -ez / L, nz = ex / L; if (inSea(a[0] + ex / 2 + nx * 2.5, a[1] + ez / 2 + nz * 2.5)) { nx = -nx; nz = -nz; } en.push([nx, nz]); }
+      const vn = []; for (let e = 0; e < n; e++) { const p = en[(e + n - 1) % n], q = en[e]; let nx = p[0] + q[0], nz = p[1] + q[1]; const L = Math.hypot(nx, nz); if (L < 0.3) { nx = q[0]; nz = q[1]; } else { nx /= L; nz /= L; } vn.push([nx, nz]); }
+      let prev = null;
+      for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n]; if (onB(a) && onB(b)) { prev = null; continue; }
+        const ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez); if (L < 0.2) continue;
+        const m = Math.max(1, Math.ceil(L / 6));
+        for (let s = e && prev ? 1 : 0; s <= m; s++) { const t = s / m, x = a[0] + ex * t, z = a[1] + ez * t; let nx = lerp(vn[e][0], vn[(e + 1) % n][0], t), nz = lerp(vn[e][1], vn[(e + 1) % n][1], t); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+          let w = 9.5; while (w > 1 && (clr(x + nx * w, z + nz * w) < 0.8 || inSea(x + nx * w, z + nz * w))) w -= 2.1;
           const yc = Math.max(1.4, H(x + nx * 1.2, z + nz * 1.2)) + 0.05, yi = Math.max(1.4, H(x + nx * w, z + nz * w)) + 0.05, rock = yc > 9 || lcAt(x + nx * 4, z + nz * 4) === 4;
           const cur = { o: [x - nx * 1.6, yc, z - nz * 1.6], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 760 };
-          if (prev && prev.ok && cur.ok) { const g = far.get(x, z), ct = rock ? [0.66, 0.62, 0.56] : [0.82, 0.79, 0.72], cw = rock ? [0.58, 0.54, 0.48] : [0.66, 0.64, 0.6];
+          if (prev && prev.ok && cur.ok) { const g = far.get(x, z), ct = rock ? [0.66, 0.62, 0.56] : [0.76, 0.73, 0.66], cw = rock ? [0.58, 0.54, 0.48] : [0.64, 0.62, 0.58];
             g.quadUp(prev.o, cur.o, cur.i, prev.i, [ct, ct, ct, ct]); g.quadO(prev.o, cur.o, cur.b, prev.b, cw, [x + nx * 6, 0, z + nz * 6]); }
           prev = cur; } } }
 
