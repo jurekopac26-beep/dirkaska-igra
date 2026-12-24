@@ -25,15 +25,17 @@ try {
       r.clear = Math.min(r.clear, Math.abs(of) - (of > 0 ? T.br[i] : T.bl[i])); r.gap = Math.max(r.gap, Math.abs(a.getY(k) - G(x, z) - 0.07));
       cell.set(Math.floor(x) + ',' + Math.floor(z), 1);
     }
-    W.root.traverse(o => { if (!o.isInstancedMesh || o.parent.name === 'verge') return; const e = o.instanceMatrix.array; let n = 0;
-      for (let k = 0; k < o.count; k++) if (cell.has(Math.floor(e[k * 16 + 12]) + ',' + Math.floor(e[k * 16 + 14]))) n++;
-      if (n) { r.on += n; r.onBy.push([o.name, o.parent.name, o.geometry.attributes.position.count, n]); } });
+    // (each mesh stands at its chunk's middle: matrixWorld added; the trees a glade cut away have no size, the verge's tufts are grass)
+    W.root.updateMatrixWorld(true); const on = (x, z) => cell.has(Math.floor(x) + ',' + Math.floor(z)), hit = (o, n, all) => { r.seen += all; if (n) { r.on += n; r.onBy.push([o.name, o.parent.name, o.geometry.attributes.position.count, n]); } }; r.seen = 0; r.life = 0;
+    W.root.traverse(o => { if (!o.isMesh || o.parent.name === 'verge') return; const m = o.matrixWorld.elements; let n = 0, all = 0;
+      if (o.isInstancedMesh) { const e = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = k * 16; if (!(Math.hypot(e[q + 4], e[q + 5], e[q + 6]) > 0)) continue; all++; if (on(e[q + 12] + m[12], e[q + 14] + m[14])) n++; } hit(o, n, all); }
+      else if (o.name === 'life' && o.parent.name === 'life') { const v = o.geometry.attributes.position, p = new THREE.Vector3(); for (let k = 0; k < v.count; k++) { p.fromBufferAttribute(v, k).applyMatrix4(o.matrixWorld); r.life++; if (on(p.x, p.z)) n++; } hit(o, n, 0); } });
     return r;
   });
   T.check('the ground between the barriers nowhere more than 2 cm above its own road (both sides, the whole lap)', q.above === 0, JSON.stringify([q.above, q.top, q.at]));
   T.check('no pit by the barrier on the right along the long left and the lake straight (2.69-3.17 km): at most 1.2 m under the road', q.pit > -1.2, String(q.pit));
   T.check('the motocross track laid on the ground (within 5 cm), at least 3 m outside the barriers', q.verts > 1000 && q.gap < 0.05 && q.clear >= 3, JSON.stringify([q.verts, q.gap, q.clear]));
-  T.check('nothing instanced (trees, agaves, animals) stands on it', q.on === 0, JSON.stringify(q.onBy));
+  T.check('nothing instanced (trees, agaves, animals) stands on it', q.seen > 1000 && q.life > 1000 && q.on === 0, JSON.stringify([q.seen, q.life, q.onBy]));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));

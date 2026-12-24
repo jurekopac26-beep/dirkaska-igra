@@ -91,7 +91,7 @@
     637.5, -32.1, 655.7, -61.8, 748.3, -133.0, 751.2, -147.5, 747.1, -169.2, 730.6, -189.9, 684.1, -240.9, 667.1, -242.4, 656.0, -235.6, 609.7, -160.6, 577.5, -137.1, 492.4, -104.8,
     440.4, -31.8, 497.8, -4.6, 541.9, 66.3, 588.5, 103.1, 627.0, 106.1, 663.2, 131.3, 683.5, 159.5, 730.6, 177.0, 744.1, 194.1, 745.9, 226.8, 742.3, 251.7, 771.5, 268.9, 773.6, 292.6,
     796.0, 300.9], YA_MOTO_W = 5, YA_MOTO_B = 6.5;
-  function yaMoto(o, st) {   // a ribbon of trodden earth laid on the ground, its edges ragged into the grass; the trees and the agaves keep off it
+  function yaMoto(o, st) {   // a ribbon of trodden earth laid on the ground, its edges ragged into the grass; no tree, no agave on it (out.brez, asked only after their random draws: the rest stay where they were)
     const M = YA_MOTO, n = M.length / 2, L = [], g = new GB(), noise = API.nrPN(32, 3650), W = YA_MOTO_W / 2;
     let P = []; for (let k = 0; k < n; k++) P.push([M[k * 2], M[k * 2 + 1]]);
     for (let q = 0; q < 2; q++) P = P.flatMap((a, k) => { const b = P[(k + 1) % P.length]; return [[lerp(a[0], b[0], 0.2), lerp(a[1], b[1], 0.2)], [lerp(a[0], b[0], 0.8), lerp(a[1], b[1], 0.8)]]; });   // (the mapped corners rounded)
@@ -107,12 +107,13 @@
     }
     const N = L.length, O = [-1, -0.5, 0, 0.5, 1], C = [[0.5, 0.43, 0.27], [0.5, 0.4, 0.27], [0.58, 0.47, 0.33], [0.5, 0.4, 0.27], [0.5, 0.43, 0.27]], rows = L.map(([x, z], k) => {
       const a = L[(k + N - 1) % N], b = L[(k + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, v = 0.88 + 0.24 * noise(k / N * 7, 0.3);
-      if (k % 2 === 0) { o.exclPush(x, z, W + 2.5); o.CR.avoid(x, z, W + 1); }
+      if (k % 2 === 0) o.CR.avoid(x, z, W + 1);
       return O.map((f, e) => { const w = W * f * (Math.abs(f) === 1 ? 0.85 + 0.3 * crH(k, e, 3651) : 1), px = x + nx * w, pz = z + nz * w; return [[px, nrGround(px, pz) + 0.07, pz], C[e].map(c => c * v)]; });
     });
     for (let k = 0; k < N; k++) for (let e = 0; e < 4; e++) { const A = rows[k], B = rows[(k + 1) % N]; g.quadO(A[e][0], A[e + 1][0], B[e + 1][0], B[e][0], null, [A[e][0][0], A[e][0][1] - 50, A[e][0][2]], null, [A[e][1], A[e + 1][1], B[e + 1][1], B[e][1]]); }
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.name = 'motokros'; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m); st.moto = N;
+    o.out.brez = (x, z) => { for (const p of L) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < (W + 2.5) ** 2) return true; return false; };
   }
 
   function yaExtra(o) {
@@ -137,7 +138,7 @@
       if (!keep(x, z) || (excluded && excluded(x, z)) || nrLCf(x, z, 0) < 0.6 || sea.d(x, z) > -4) continue;
       for (let q = 0, n = 1 + Math.floor(R() * 3); q < n; q++) {
         const ax = x + (R() - 0.5) * 6, az = z + (R() - 0.5) * 6, s = 1.0 + R() * 0.8, cv = 0.9 + R() * 0.15;
-        ac.add(ax, nrGround(ax, az) - 0.05, az, R() * TAU, s * 1.1, s, [cv, cv, cv]); exclPush(ax, az, s + 0.8); CR.avoid(ax, az, s + 0.5); st.agaves++;
+        const rot = R() * TAU; if (!out.brez(ax, az)) ac.add(ax, nrGround(ax, az) - 0.05, az, rot, s * 1.1, s, [cv, cv, cv]); exclPush(ax, az, s + 0.8); CR.avoid(ax, az, s + 0.5); st.agaves++;
       }
     }
     ac.addTo(root, true);
@@ -177,7 +178,8 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     yahuarcocha: { ban: YA_BAN, at: YA_AT, nums: 0, shirts: YA_SHIRTS, smoke: false, camps: 0, seC: [1.04, 1.0, 0.9], gravel: true, noVid: true,
       pitBox: [-62, 72, 1], vg: [1.5, 0.98, 1.12], edge: [1.05, 0.98, 0.9], mow: 0.35,   // (the pit building on the right of the straight; the verges dry, faint stripes)
-      woods: YA_WOODS, extra: yaExtra, pad: (p0) => API.rbSea.pad(p0), fit: yaFit, lane: true, fl: { ec: EC }, ck: 2,   // (lane: the pit lane's asphalt past the pit building too; ck: chunks twice as big: fewer draws)
+      woods: YA_WOODS, extra: yaExtra, pad: (p0) => API.rbSea.pad(p0), fit: yaFit, tla: (s) => s < 3000,   // (tla: the verges the motocross cuts and yaFit lowers stay ground for the animals, as they were; the last chunks, by the start, were not taken for it before either)
+      lane: true, fl: { ec: EC }, ck: 2,   // (lane: the pit lane's asphalt past the pit building too; ck: chunks twice as big: fewer draws)
       flags: { stand: [{ ec: 0.75, tm: 0.25 }, { ec: 0.6, tm: 0.25, or: 0.15 }], ga: { ec: 0.65, tm: 0.25, or: 0.1 }, camp: { ec: 0.7, tm: 0.3 }, pole: 'ec', podium: 'ec' },
       vid: [], poles: [-90, 60, -1], runoff: ['YAHUARCOCHA', 'ECUADOR', 'IBARRA'], straight: [-220, 160, -1],
       farm: { wall: [0.92, 0.9, 0.84], roof: [0.66, 0.34, 0.24], end: [0.9, 0.88, 0.82], barn: [0.74, 0.62, 0.48], barnRoof: [0.6, 0.6, 0.58], barnEnd: [0.72, 0.6, 0.46] },   // white walls under clay tiles, an adobe shed under sheeting
