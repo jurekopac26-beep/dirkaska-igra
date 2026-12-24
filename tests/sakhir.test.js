@@ -113,10 +113,38 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
     nr >= 10 && !short && inb / np <= 0.15 && na >= 5 && drag >= 1, `${nr} roads, ${np} points, ${inb} inside the barriers; ${na} ways of the other layouts, ${drag} of the drag strip`);
   check('scenery: 100 or more floodlight masts, 200 or more palms, 3 ponds (OSM)', sk.mast.length / 2 >= 100 && sk.trees.length / 2 >= 200 && sk.lakes.length === 3,
     `${sk.mast.length / 2} masts, ${sk.trees.length / 2} palms, ${sk.lakes.length} ponds`);
-  {   // the gravel bed on the outside of Turn 4 (OSM natural=shingle; sakhir-prod B): part of its outline inside the left barrier at 1380-1440 m, drawn only: the run-off there drives as before (4, as asphalt)
+  {   // the gravel bed on the outside of Turn 4 (OSM natural=shingle; sakhir-prod B): part of its outline inside the left barrier at 1380-1440 m, drawn (js/world-sakhir.js skProd) and,
+    // since the user's choice of 24. 12. 2026 (»Vozi se kot po produ«), driven as gravel (def.sand; 3): on the drawn bed only (its edges as skProd finds them, within 0.5 m), the rest
+    // of the run-off as asphalt as before (4), the road, the kerbs and every other place of the lap as without the field
     const P = sk.prod || [], p = P[0] || [], pts = []; for (let k = 0; k + 1 < p.length; k += 2) pts.push(near(p[k], p[k + 1]));
-    const inside = pts.filter(q => q.lat < 0 && q.d > 1370 && q.d < 1445 && -q.lat < T.bl[q.i]).length, i = T.idx(T.startS + 1415), off = -(T.bl[i] - 4), sf = T.surface(T.query(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, i, {}));
-    check('scenery: one gravel bed (OSM), some of its outline inside the left barrier at Turn 4; the run-off there still drives as asphalt', P.length === 1 && pts.length >= 10 && inside >= 5 && sf === 4, `${P.length} bed, ${pts.length} points, ${inside} inside the barrier; surface ${sf}`);
+    const inside = pts.filter(q => q.lat < 0 && q.d > 1370 && q.d < 1445 && -q.lat < T.bl[q.i]).length;
+    const sfAt = (TT, i, o, t) => { const j = (i + 1) % T.N, f = t || 0; return TT.surface(TT.query(T.px[i] + (T.px[j] - T.px[i]) * f - T.nx[i] * o, T.pz[i] + (T.pz[j] - T.pz[i]) * f - T.nz[i] * o, i, {})); };   // (o metres left of the centre line)
+    const i = T.idx(T.startS + 1415), S = def.sand || [], e = S[0] || [];
+    check('scenery: one gravel bed (OSM), some of its outline inside the left barrier at Turn 4; one zone driven as gravel on the same outline (def.sand, sandOwn), 0.7 m short of the barrier; gravel in its middle, the run-off beside it and the kerb as before',
+      P.length === 1 && pts.length >= 10 && inside >= 5 && S.length === 1 && e[2] === -1 && e[4] === 0.7 && def.sandOwn === true && JSON.stringify(e[3]) === JSON.stringify(p) && sfAt(T, i, T.bl[i] - 6) === 3 && sfAt(T, i, T.bl[i] - 0.4) === 4 && sfAt(T, i, T.w + T.curbW + 3) === 4 && sfAt(T, i, T.w + 0.5) === 1 && sfAt(T, i, 0) === 0,
+      `${P.length} bed, ${pts.length} points, ${inside} inside the barrier; surfaces ${[T.bl[i] - 6, T.bl[i] - 0.4, T.w + T.curbW + 3, T.w + 0.5, 0].map(o => sfAt(T, i, o)).join('/')}`);
+    // the drawn bed, as skProd lays it: per sample from the first to the last point of the outline between 2.6 m past the kerb and 0.7 m before the barrier (0.5 m steps, the edges halved in)
+    const inP = (x, z) => { let c = false; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) if ((p[a + 1] > z) !== (p[b + 1] > z) && x < (p[b] - p[a]) * (z - p[a + 1]) / (p[b + 1] - p[a + 1]) + p[a]) c = !c; return c; };
+    const row = new Array(T.N).fill(null);
+    for (let k = 0; k < T.N; k++) { if (!T.gravL[k]) continue; const inn = T.w + T.curbW + 2.6, outr = T.bl[k] - 0.7, ins = (o) => inP(T.px[k] - T.nx[k] * o, T.pz[k] - T.nz[k] * o); let o0 = -1, o1 = -1;
+      for (let o = inn; o <= outr + 1e-6; o += 0.5) if (ins(o)) { if (o0 < 0) o0 = o; o1 = o; }
+      if (o0 < 0) continue;
+      if (o0 > inn) { let lo = o0 - 0.5, hi = o0; for (let q = 0; q < 5; q++) { const m = (lo + hi) / 2; if (ins(m)) hi = m; else lo = m; } o0 = hi; }
+      if (o1 < outr - 0.5) { let lo = o1, hi = o1 + 0.5; for (let q = 0; q < 5; q++) { const m = (lo + hi) / 2; if (ins(m)) lo = m; else hi = m; } o1 = lo; } else o1 = outr;
+      if (o1 - o0 > 0.3) row[k] = [o0, o1]; }
+    const G = T.sand ? T.sand[0] : [], on = []; let edge = 0, extra = 0;
+    for (let k = 0; k < T.N; k++) { if (row[k]) { on.push(k); edge = Math.max(edge, Math.abs(G[2 * k] - row[k][0]), Math.abs(G[2 * k + 1] - row[k][1])); } else if (G[2 * k + 1] > G[2 * k]) extra++; if (T.sand && T.sand[1][2 * k + 1] > T.sand[1][2 * k]) extra++; }
+    // every surface of the lap against the track without the field: changed (asphalt of the run-off, 4, to gravel, 3) inside the drawn sheet only, a point where the two differ at most 0.5 m from its edge
+    const d0 = Object.assign({}, def); delete d0.sand; delete d0.sandOwn; const T0 = new C.Track(d0); let ch = 0, drugo = 0, miss = 0, worst = 0;
+    const sheet = (k, t) => { const a = row[k], c = row[(k + 1) % T.N]; if (!a && !c) return null; const m = (r) => [(r[0] + r[1]) / 2, (r[0] + r[1]) / 2], A = a || m(c), B = c || m(a); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; };
+    for (let k = 0; k < T.N; k++) { const fine = on.length && k >= on[0] - 3 && k <= on[on.length - 1] + 3;
+      for (let t = 0.1; t < 1; t += fine ? 0.2 : 0.45) for (const sd of [-1, 1]) for (let o = 0, bar = sd > 0 ? T.br[k] : T.bl[k]; o < bar - 0.02; o += fine ? 0.1 : 1) {
+        const j = (k + 1) % T.N, x = T.px[k] + (T.px[j] - T.px[k]) * t + T.nx[k] * sd * o, z = T.pz[k] + (T.pz[j] - T.pz[k]) * t + T.nz[k] * sd * o, q = T.query(x, z, k, {}), a = T.surface(q), b = T0.surface(T0.query(x, z, k, {}));
+        const ad = Math.abs(q.d), D = q.d < 0 ? sheet(q.a, q.t) : null, inD = !!D && ad > D[0] && ad < D[1];   // (the sheet: straight from sample to sample, as it is drawn)
+        if (a !== b) { ch++; if (a !== 3 || b !== 4) drugo++; } if ((a !== b) !== inD) { miss++; worst = Math.max(worst, D ? Math.min(Math.abs(ad - D[0]), Math.abs(ad - D[1])) : 99); } } }
+    check('the gravel bed: driven on the drawn sheet only (its edges within 0.5 m of the drawn ones at each of its samples, no other zone); round the whole lap nothing else changed against the track without the field (asphalt, kerbs, the other run-offs)',
+      on.length >= 20 && edge < 0.5 && !extra && ch > 500 && !drugo && worst < 0.5 && T0.len === T.len && T0.w === T.w && [...T0.bl].join() === [...T.bl].join() && [...T0.br].join() === [...T.br].join(),
+      `${on.length} samples (${on.length ? Math.round(dS(on[0] * T.ds)) + '-' + Math.round(dS(on[on.length - 1] * T.ds)) : '-'} m), edges within ${edge.toFixed(2)} m, ${ch} points changed (${drugo} other than 4 to 3), ${miss} at an edge, at most ${worst.toFixed(2)} m from it`);
   }
   let lOut = 0; for (let k = 0; k < sk.lamp.length; k += 2) if (past(sk.lamp[k], sk.lamp[k + 1]) >= 1.5) lOut++;
   check('scenery: 250 or more street lamps (OSM) by the service roads, nine in ten of them past the barriers', sk.lamp.length / 2 >= 250 && lOut >= 0.9 * sk.lamp.length / 2, `${sk.lamp.length / 2} lamps, ${lOut} past the barriers`);
@@ -135,20 +163,56 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors)', !/formula|grand prix|\bgp\b|batelco|gulf air|international|university|victory|first turn|tower/i.test(words));
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
+const onBed = (q) => { const G = T.sand[0], a = 2 * q.a, b = 2 * ((q.a + 1) % T.N), o = Math.abs(q.d); return G[a + 1] > 0 && G[b + 1] > 0 && o > G[a] + (G[b] - G[a]) * q.t && o < G[a + 1] + (G[b + 1] - G[a + 1]) * q.t; };   // (on the gravel bed of Turn 4: Core, Track.surface)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
   try {
     const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, rain });
-    r.start(); const P = r.player; let t = 0, k = 0, resc = 0;
-    while (t < 900 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
+    r.start(); const P = r.player; let t = 0, k = 0, resc = 0, bed = 0;
+    while (t < 900 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } for (const c of r.cars) if (!c.finished && c.q.d < 0 && onBed(c.q)) bed++; }
     const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishTime - b.finishTime);
-    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc };
+    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc, bed };
   } finally { Math.random = orig; }
 };
 {
   const d = race(0), w = race(1);
   check('race: 13 cars, 2 laps, all to the finish, no rescue; the winner in 3.5-5.5 min', d.fin === 13 && d.cars === 13 && !d.resc && d.win > 210 && d.win < 330, `${d.fin}/${d.cars}, winner ${d.win && d.win.toFixed(2)} s, ${d.resc} rescues`);
+  check('the same two races: no car on the gravel bed of Turn 4 (it lies 8 m and more past the kerb: the racing line and the lap times are as without it)', d.bed === 0 && w.bed === 0, `${d.bed} steps on it in the dry, ${w.bed} in the rain`);
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
+}
+
+// the gravel bed of Turn 4 under a car (def.sand; the user's choice of 24. 12. 2026): one car on its own. From a standstill in the middle of the bed, turned away from
+// the road, it drives itself back to the road at each of five places along it; rolling across it without throttle it loses more speed than over the same ground of the track
+// without the field (the game's gravel, no figure of its own); running wide off the road at 40 m/s under the brakes it stays inside the barrier
+{
+  const orig = Math.random;
+  try {
+    const d0 = Object.assign({}, def); delete d0.sand; delete d0.sandOwn; const T0 = new C.Track(d0);
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), G = T.sand[0], on = []; for (let i = 0; i < T.N; i++) if (G[2 * i + 1] - G[2 * i] > 1) on.push(i);
+    const solo = (TT) => { Math.random = seeded(3); const r = new C.Race(TT, { numAI: 0, playerGrid: 1, laps: 9, playerModel: C.MODELS[4], assist: 0, phys: 'cs', seed: 11, difficulty: 1, damage: 0 }), P = r.player; r.start(); let k = 0;
+      const step = (st, thr, brk) => { Math.random = seeded(5000 + (++k)); P.digitalSteer = false; P.inSteer = st; P.inThr = thr; P.inBrk = brk; P.inHand = 0; r.step(DT); };
+      while (r.state !== 'race' && k < 2000) step(0, 0, 1);
+      const put = (x, z, h, v, i) => { P.place(x, z, h); P.q = TT.query(x, z, i, {}); P.y = P.py = P.roadY = TT.yAt(P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.w = 0; P.stuckT = P.wrongT = 0; };
+      return { P, step, put, V: () => Math.hypot(P.vx, P.vz) }; };
+    const A = solo(T), rs = [];
+    for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) { const i = on[Math.round(f * (on.length - 1))], mid = (G[2 * i] + G[2 * i + 1]) / 2, x = T.px[i] - T.nx[i] * mid, z = T.pz[i] - T.nz[i] * mid, P = A.P;
+      A.put(x, z, T.hd[i] - 0.5, 2, i); const kod = T.surface(P.q); let t = 0, far = -99;
+      while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); A.step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), A.V() < 12 ? 0.8 : 0, 0); far = Math.max(far, Math.abs(P.q.d) - T.bl[P.q.a]); t += DT; }
+      rs.push({ m: Math.round(dS(i * T.ds)), kod, t, far }); }
+    check('the gravel bed: gravel (3) under a car standing in its middle at five places along it; from there it drives itself back to the road within 25 s, never past the barrier',
+      on.length >= 15 && rs.every(x => x.kod === 3 && x.t < 25 && x.far < 0), rs.map(x => `${x.m} m: ${x.kod}, ${x.t.toFixed(1)} s`).join('; '));
+    // rolling along the bed's middle line without throttle for 1.5 s from 25 m/s: on the bed and on the same ground of the track without it
+    const roll = (TT) => { const S = solo(TT), P = S.P, i = on[2], j = on[on.length - 3], o = (k) => (G[2 * k] + G[2 * k + 1]) / 2, x = T.px[i] - T.nx[i] * o(i), z = T.pz[i] - T.nz[i] * o(i), h = Math.atan2(T.pz[j] - T.nz[j] * o(j) - z, T.px[j] - T.nx[j] * o(j) - x);
+      S.put(x, z, h, 25, i); let t = 0, g = 0, n = 0; while (t < 1.5) { S.step(0, 0, 0); t += DT; n++; if (TT.surface(P.q) === 3) g++; } return { v: S.V(), g: g / n }; };
+    const a = roll(T), b = roll(T0);
+    check('the gravel bed: a car rolling along it without throttle from 25 m/s loses more speed in 1.5 s than on the same line of the track without the field (there asphalt, as before)', a.g > 0.5 && b.g === 0 && a.v < b.v - 1 && b.v > 20,
+      `${a.v.toFixed(1)} m/s after the bed (${Math.round(a.g * 100)} % of the way on gravel), ${b.v.toFixed(1)} m/s without it`);
+    // running wide: from the road's left edge level with the bed's start, 40 m/s, aimed at the bed's middle, full brakes
+    { const S = solo(T), P = S.P, i = on[0], j = on[Math.round(on.length / 2)], o = (G[2 * j] + G[2 * j + 1]) / 2, x = T.px[i] - T.nx[i] * (T.w - 1), z = T.pz[i] - T.nz[i] * (T.w - 1), h = Math.atan2(T.pz[j] - T.nz[j] * o - z, T.px[j] - T.nx[j] * o - x);
+      S.put(x, z, h, 40, i); let t = 0, far = -99, g = 0; while (t < 12 && S.V() > 0.5) { S.step(0, 0, 1); t += DT; far = Math.max(far, Math.abs(P.q.d) - T.bl[P.q.a]); if (T.surface(P.q) === 3) g++; }
+      let back = 0; while (back < 30 && Math.abs(P.q.d) > T.w - 1) { const la = T.idx(P.q.s + 25), hh = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); S.step(Math.max(-1, Math.min(1, wrap(hh - P.h) * 2.5)), S.V() < 12 ? 0.8 : 0, 0); back += DT; }
+      check('the gravel bed: a car running wide off the road at 40 m/s under the brakes crosses onto the gravel, stays inside the barrier and drives back to the road', g > 0 && far < 0.5 && back < 30, `${(g * DT).toFixed(1)} s on the gravel, at most ${far.toFixed(1)} m past the barrier's line, back on the road in ${back.toFixed(1)} s`); }
+  } finally { Math.random = orig; }
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

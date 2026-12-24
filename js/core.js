@@ -569,14 +569,15 @@ const Core = (function () {
     _stubRamp(bar) { return Math.max(bar + 2, this.w + 12); }
     // def.sand: sand traps inside the barriers by their outlines ([[from, to (m), side, [x, z, ...]]]): on each side at each sample how far from the
     // centre line the sand begins and ends (sand[side][2 i], [2 i + 1]; begins = ends: none), closed to a point at its two ends. surface()
-    // answers gravel there (3); js/world-rbring.js draws the same figures
+    // answers gravel there (3); js/world-rbring.js draws the same figures (def.sandOwn: the track's own builder draws the bed, not it).
+    // An entry's fifth number: the bed ends that many metres before the barrier (Sakhir: as its drawn gravel bed, js/world-sakhir.js skProd)
     _buildSand(list) {
       const N = this.N, g = this.sand = [new Float32Array(2 * N), new Float32Array(2 * N)];
       const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[i]) * (z - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; };
-      for (const [a, b, side, P] of list) {
+      for (const [a, b, side, P, cut] of list) {
         const G = g[side > 0 ? 1 : 0], i0 = this.idx(this.startS + a), n = Math.round((b - a) / this.ds), on = [];
         for (let k = 0; k <= n; k++) { const i = (i0 + k) % N, bar = (side > 0 ? this.br : this.bl)[i]; let lo = -1, hi = -1;
-          for (let o = this.w + this.curbW; o <= bar + 1e-3; o += 0.1) if (inP(P, this.px[i] + this.nx[i] * side * o, this.pz[i] + this.nz[i] * side * o)) { if (lo < 0) lo = o; hi = o; }
+          for (let o = this.w + this.curbW; o <= bar - (cut || 0) + 1e-3; o += 0.1) if (inP(P, this.px[i] + this.nx[i] * side * o, this.pz[i] + this.nz[i] * side * o)) { if (lo < 0) lo = o; hi = o; }
           if (hi > lo) { G[2 * i] = lo; G[2 * i + 1] = hi; on.push(i); } }
         if (on.length) for (const [i, j] of [[on[0], (on[0] + N - 1) % N], [on[on.length - 1], (on[on.length - 1] + 1) % N]]) G[2 * j] = G[2 * j + 1] = (G[2 * i] + G[2 * i + 1]) / 2;
       }

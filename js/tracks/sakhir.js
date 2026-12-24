@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street
   // lamps along the service roads (lamp: the same: OSM), the ponds in
   // the infield (lakes: [name, x, z, ...]: OSM), the gravel bed in the run-off on the outside of Turn 4 (prod: [[x, z, ...]]: OSM natural=shingle,
-  // way 881756724; drawn only, the run-off drives as asphalt as before: js/world-sakhir.js skProd); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
+  // way 881756724; drawn by js/world-sakhir.js skProd and driven as gravel: sand below); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -41,6 +41,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: "Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju: 5,4 km v smeri urinega kazalca, 15 zavojev (9 desnih in 6 levih). Ciljna ravnina mimo glavne tribune pod belimi šotorskimi strehami, boksi na desni, desna lasnica na koncu ravnine, vzpon do desnega na vrhu, hitri esi navzdol do lasnice v dolini, dolgi in ostri levi, ravnina ob stezi za pospeševanje, dolgi levi in hitri desni navkreber, desni na vrhu in dolga ravnina do zadnjih dveh desnih. Popoldansko sonce v suhi meglici, pesek in kamenje puščave, mlada drevesa in palme, visoki stebri reflektorjev ob progi, tribune in boksi (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Sakhir, Bahrain', desc: "A circuit in the desert of the south of the island of Bahrain by Sakhir: 5.4 km, clockwise, 15 turns (9 right, 6 left). The main straight past the main grandstand under its white tent roofs, the pits on the right, the right hairpin at the end of the straight, the climb to the right at the top, the fast esses down to the hairpin in the valley, the long and the tight left, the straight by the drag strip, the long left and the fast right uphill, the right at the top and the long straight to the last two rights. An afternoon sun in a dry haze, the desert's sand and stones, young trees and palms, the tall floodlight masts by the track, grandstands and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.2, inner: 4.6, side: 6.5, gradeForce: true, elevSmooth: 10, realKm: 5.412, runoffTarmac: true, offSurface: 'gravel',
+    // the gravel bed of Turn 4 is driven as gravel too (the user's choice of 24. 12. 2026, »Vozi se kot po produ«: the one exception here to the rule that the driving stays as it
+    // is; Core: Track._buildSand, the game's own gravel as in any trap): [from, to (m), side, outline, metres before the barrier where it ends]. The outline is sk.prod's (OSM
+    // way 881756724), the range and the 0.7 m those of the drawn bed (js/world-sakhir.js skProd); sandOwn: drawn by skProd only, not again by js/world-rbring.js
+    sand: [[1384, 1434, -1, [772.0,-315.5,770.5,-314.5,769.0,-313.5,767.5,-312.5,766.0,-311.0,762.0,-306.0,760.5,-307.5,762.0,-311.5,779.5,-335.0,830.5,-366.5,837.0,-370.5,843.0,-375.5,848.5,-381.0,853.0,-387.0,856.5,-393.5,859.5,-400.5,861.5,-407.5,862.5,-415.5,892.0,-410.0,890.0,-405.5,890.0,-405.5,884.5,-390.5,881.5,-384.0,877.5,-378.0,873.0,-373.5,868.0,-369.0,862.5,-365.0,856.5,-362.5,836.5,-352.5,818.0,-342.5,817.5,-342.0,816.0,-341.5,815.0,-341.5,814.0,-341.5,813.0,-341.5,812.5,-341.0,811.5,-341.0,811.0,-340.5,798.0,-332.0,793.0,-328.5,785.5,-324.0,780.5,-320.0], 0.7]], sandOwn: true,
     elev: SK_H.map((h, i) => [i / SK_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
