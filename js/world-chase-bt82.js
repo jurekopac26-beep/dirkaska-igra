@@ -76,8 +76,9 @@
     const own = (x, z, i, sd) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(q.i - i) * ds < 6 && q.lat * sd > 0; };
     // the road's surface (js/world-seoul.js: the asphalt at +0.02, the lines' paint at +0.034); the verge's top from the kerb to the blocks
     // (vergeRow: +0.05 at w + 0.5, then on the ground, lifted to it)
-    const asph = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? T.hy[q.i] : nrGround(x, z); };
-    const top = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? Math.max(T.hy[q.i] + 0.05, nrGround(x, z) + 0.06) : nrGround(x, z) + 0.06; };
+    // (q.hn: the road's height between the samples; the nearest sample's own steps on the climb and folds a slab)
+    const asph = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? q.hn : nrGround(x, z); };
+    const top = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? Math.max(q.hn + 0.05, nrGround(x, z) + 0.06) : nrGround(x, z) + 0.06; };
     const step = Math.max(1, Math.round(3 / ds));
     for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const s = i * ds; if (nearCross(s, 9)) continue;
@@ -98,7 +99,7 @@
         if (vw > 0.8 && r3 < 0.7) for (let k = 0; k < 2; k++) { const o = w + 0.6 + R() * vw, [x, z] = at(i, sd, o, (R() - 0.5) * 3);
           if (!own(x, z, i, sd) || noTree(x, z)) continue;
           const u = R(), col = C_(R, u < 0.45 ? SE.paveL : u < 0.8 ? SE.paveD : SE.paveR, 0.01), sz = 0.5 + R() * 0.4;
-          slab(scen.get(x, z), top, x, z, T.tx[i], T.tz[i], sz * (1 + R()), sz, col, null, 0.012); st.plosce++; }
+          slab(scen.get(x, z), top, x, z, T.tx[i], T.tz[i], sz * (1 + R()), sz, col, null, 0.03); st.plosce++; }
       } else if (c === 2 || c === 0) {   // the park's lawns and the open grass: clover-green tufts at the blocks' foot
         if (r2 < 0.35 && bar - w > 1.6) { const [x, z] = at(i, sd, bar - 0.45 - R() * 0.25, a);
           if (own(x, z, i, sd) && !noTree(x, z)) { const h = R(); tuft(scen.get(x, z), x, top(x, z) - 0.02, z, 0.22 + h * 0.18, 0.18 + h * 0.18, C_(R, SE.clover, 0.025), R, 5); st.sopi++; } }
