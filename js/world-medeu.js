@@ -557,6 +557,7 @@
         const w = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
         w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
     st.trees = nT;
+    if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; on: decision C)
     out.medeu = st;   // (what was built: the tests)
   };
 
