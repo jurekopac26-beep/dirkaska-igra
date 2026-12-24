@@ -92,7 +92,11 @@
     zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
   const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
-  const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el);
+  // (24. 12. 2026: the old bodies' own (js/deli/stara.js) that no tap finds on them (no kit's bumper or mirrors to tap, no parts in FORMULA
+  // ORKAN's and TAIFUN LM's bays): by a link too, out of the tyres' menu)
+  const REL_STARA = { formula: ['aero', 'filter_zraka'], lm: ['aero', 'filter_zraka'], truck: ['aero', 'ogledala'] };
+  const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el)
+    .concat(el === 'gume' ? (REL_STARA[(model(id || S.car) || {}).id] || []).filter(e => EL[e] && shows(e, id)) : []);
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
   // (an option's price: the drawer's own, else the shop's, GarageShop.price: the tyres on the regal on offer, 20 % off)
@@ -686,7 +690,9 @@
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
     // (#1766, 19. 12.: the doors, the boot lid and the bonnet each on its own, any of them open at once; an open one stays open whatever
     // else is tapped (a menu shut, back), it shuts only when tapped itself; the camera home again)
-    if ((h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
+    // (N20, 24. 12. again: the bonnet up with the camera over the bay and no menu, tapped: its menu (the car's that has one); tapped again: shut)
+    const hoodMenu = h.key === 'car:hood' && hoodView && !menu && shows('hauba');
+    if (!hoodMenu && (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
       closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
     let m = null;

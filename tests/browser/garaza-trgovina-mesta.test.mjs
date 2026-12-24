@@ -2,9 +2,10 @@
 // car's `mounts` (js/cars/<id>.js) is an element of the shop (js/garage-shop.js EL) with four classes of four parts, a name, a price
 // and a picture, and the eight with no drawer or shelf of their own (the rally lights, the tow hooks, the mud flaps, the antenna, the
 // louvres, the wheel nuts, the racing stripes, the sun strip) open by a link out of a neighbour's menu on every car that has them;
-// a car without the place shows no link. The phone (412 x 915): the menu from edge to edge, nothing over the window's edge.
+// a car without the place shows no link. The old bodies' parts no tap finds and the bonnet's own menu too. The phone (412 x 915): the
+// menu from edge to edge, nothing over the window's edge.
 //   node tests/browser/garaza-trgovina-mesta.test.mjs
-// @run 100 s
+// @run 130 s
 // @run with ^js\/(garage-shop|garage|garage3d)\.js$|^js\/data\/deli\.js$|^js\/cars\/|^css\/garage\.css$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -27,7 +28,8 @@ try {
   const A = await page.evaluate(([NEW, WAIT]) => { const EL = GarageShop.EL, miss = [], noWay = [], extra = [], cars = [];
     for (const M of Core.MODELS) { const mt = M.def && M.def.mounts; if (!mt) continue; cars.push(M.id);
       const links = {}; for (const h in EL) for (const e of __garage.relOf(h, M.id)) links[e] = (links[e] || 0) + (__garage.shows(h, M.id) ? 1 : 0);
-      for (const e in mt) if (mt[e] && !EL[e] && !WAIT.includes(e)) miss.push(M.id + ':' + e);
+      for (const e in mt) if (mt[e] && e !== 'lupina' && !EL[e] && !WAIT.includes(e))   // (`lupina`: the old bodies' own outline for the ghost, js/deli/stara.js: no part, nothing to sell)
+        miss.push(M.id + ':' + e);
       for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e]) extra.push(M.id + ':' + e); } }
     const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 4 || E.c.some(q => q[1].length !== 4 || q[1].some(o => !(o[1] > 0) || !o[0])); });
     return { cars: cars.length, n: Object.keys(EL).length, miss, noWay, extra, bad, rel: Object.keys(__garage.REL).sort().join() === NEW.slice().sort().join() }; }, [NEW, WAIT]);
@@ -57,6 +59,25 @@ try {
   const car = await page.evaluate(() => { __garage.closeMenu(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.tabs === 4 && b.tiles === 4 && b.pics === 4 && b.in;
   T.check('the KOLIBRI: each of the eight opens by its link: its own menu, four classes, four parts with a picture, inside the phone\'s window',
     car === 'kolibri' && B.length === NEW.length && NEW.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
+
+  // 4. the old bodies: what no tap finds on them opens by a link out of the tyres' menu (its rows inside the phone's window); a part the
+  //    car does not show, no link
+  const D = [];
+  for (const [id, els] of [['formula', ['aero', 'filter_zraka']], ['lm', ['aero', 'filter_zraka']], ['truck', ['aero', 'ogledala']]]) {
+    await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
+    for (const e of els) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
+      const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
+      const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }));
+      if (n === 1) await b.click();
+      D.push(await page.evaluate(([id, e, n, inside]) => ({ id, e, n, inside, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside])); } }
+  T.check('FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: the aero kit, the air filter or the mirrors by a link out of the tyres\' menu', D.length === 6 && D.every(q => q.n === 1 && q.inside && q.car === q.id && q.el === q.e), JSON.stringify(D.filter(q => !(q.n === 1 && q.inside && q.el === q.e))));
+
+  // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
+  const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
+    const at = () => { const L = []; for (let y = 90; y < 830; y += 6) for (let x = 3; x < 412; x += 6) { const h = G.pick(x, y); if (h && h.key === 'car:hood' && h.part === 'hood') L.push([x, y]); } return L[L.length >> 1]; };
+    const tap = async () => { const q = at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [g.menu ? g.menu.el : null, !!G.isOpen('hood')].join(); };
+    g.closeMenu(); g.pickCar('kolibri'); await run(150); g.closeMenu(); await run(10); return [await tap(), await tap(), await tap()]; });
+  T.check('the KOLIBRI\'s bonnet: a tap raises it with no menu, the next opens the bonnet\'s menu, the next shuts it', H.join('|') === ',true|hauba,true|,false', H.join('|'));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
