@@ -226,7 +226,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
           // the carpet over the floor, the drive tunnel up the middle (rear drive: a tall one)
-          face([[-1.75, 0.315, 0.87], [0.95, 0.315, 0.87], [0.95, 0.315, -0.87], [-1.75, 0.315, -0.87]], CARP, [0, 1, 0], IN);
+          face([[-1.75, 0.315, 0.95], [0.95, 0.315, 0.95], [0.95, 0.315, -0.95], [-1.75, 0.315, -0.95]], CARP, [0, 1, 0], IN);
           K.box(0.1, 0.31, 0, 1.7, 0.145, 0.28, 0, CARP, CARP, true, IN);
           // the dashboard: one skin across, its face falling to the knees; the binnacle over the two dials on the driver's side (left:
           // their needles), the screen in the middle with the two vents (Visoki: the heater's three knobs under them), the round
