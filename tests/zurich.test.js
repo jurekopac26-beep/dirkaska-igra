@@ -152,6 +152,8 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   check('the world: a pitched roof stands over its house\'s own outline, not over the yard in the outline\'s box (at most 20 houses with a face 5 m over a yard\'s ground)',
     yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit + out.stats.realRoofs >= 1300,
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
+  check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
+    `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));
