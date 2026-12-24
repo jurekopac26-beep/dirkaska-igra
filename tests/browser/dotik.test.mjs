@@ -39,7 +39,7 @@ const LAYOUT = ([drive, taps]) => {
 
 for (const [w, h] of SIZES) {
   const tag = `${w}x${h}`;
-  // (an open road, named: its flying start hands the car over at speed. The game's own first track is the shortest one, now a circuit:
+  // (an open road, named: its flying start hands the car over at speed. A circuit has
   // the race weekend's calendar first (menu-2 5a) and a standing start, on which the wheels spin at full throttle for seconds)
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'ghoufi' }, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
   const cdp = await ctx.newCDPSession(page);

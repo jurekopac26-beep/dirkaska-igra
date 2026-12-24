@@ -127,8 +127,9 @@
      A hidden track chosen there opens the track step of the hidden tracks (nuOn): its list, its quick list (NEUPORABNO again), its Earth */
   const hidden = (t) => !!t && (t.test || !!t.def.pending);
   let nuOn = false;
-  // the track the game stands on; a hidden one only behind NEUPORABNO (else the first real track: a new player's, js/game.js firstTrackId)
-  const gameTrack = () => { const c = trackById(G.baseId(G.S.track)); return c && (!hidden(c) || nuOn) ? c : TR.find(t => !hidden(t) && inMode(t)) || TR.find(t => !hidden(t)) || TR[0]; };   // (the mode's first real one)
+  // the track the game stands on; a hidden one only behind NEUPORABNO (else a new player's: js/game.js firstTrackId; where the mode
+  // does not have it, the mode's first real one)
+  const gameTrack = () => { const c = trackById(G.baseId(G.S.track)); if (c && (!hidden(c) || nuOn)) return c; const f = G.firstTrack && trackById(G.firstTrack()); return f && !hidden(f) && inMode(f) ? f : TR.find(t => !hidden(t) && inMode(t)) || TR.find(t => !hidden(t)) || TR[0]; };
   const carImg = (m, ci) => 'assets/cars/img/' + m.id + '-' + ci + '.webp';
   const HAS_CAR_IMG = ['kaze', 'vortex', 'pico', 'strega', 'rally', 'formula'];
   const shownId = (t) => t.id === 'pikes' && G.S.pkRoad === 'pikesg' ? 'pikesg' : t.id;
