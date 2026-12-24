@@ -106,6 +106,8 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [1.72, 0.21, 0.2, 0.37, 0.085, 0.55, 0.001, 'b'], [2.1, 0.14, 0.205, 0.31, 0.055, 0.43, 0.001, 'b'], [2.4, 0.1, 0.19, 0.27, 0.037, 0.36, 0.001, 'b'], [2.62, 0.06, 0.18, 0.235, 0.022, 0.29, 0.001, 'b']] },
     // (the aero kit: on the front wing's leading edge and endplates, along the floor's edges beside the sidepods, under the gearbox (wr); no
     // arches: open wheels; the wing stands in for the stock one (Render's oldWingOff), its legs on the gearbox's top)
+    aero: { xf: 2.7, xr: -2.44, w: 0.9, wr: 0.45, yf: 0.1, yr: 0.2, sill: [-0.6, 0.55], ws: 0.72, ys: 0.16, arch: [], canY: 0.12, partF: 'bumperF', partR: 'body', videz: true },
+    krilo: { x: -2.3, w: 0.48, s: 1.4, front: -1.6, top: [[-2.44, 0.1, 0.42, 0], [-2.05, 0.2, 0.52, 0], [-1.32, 0.3, 0.78, 0]], part: 'bumperR', videz: true },
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.6, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },

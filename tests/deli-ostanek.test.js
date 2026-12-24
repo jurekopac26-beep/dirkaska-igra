@@ -28,7 +28,7 @@ for (const id of ['rally', 'muscle', 'ev']) { const M = model(id);
 { const M = model('ev'); all16('ev: the exhaust\'s place: the cooling outlets, every option its own', (k) => { const r = R.oldMountDeli(M, { auspuh: k }, 0xc0392b); return r ? sign([r.geo]) : ''; }); }
 
 for (const id of ['truck', 'lm', 'formula']) { const M = model(id);
-  for (const el of ['filter_zraka', 'cip', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
+  for (const el of ['filter_zraka', 'cip', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'aero', 'krilo']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
     all16(`${id}: ${el}: in the outer layer, every option its own`, (k) => { const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true); if (!r || !r.geo) return ''; most = Math.max(most, r.geo.attributes.position.count / 3); return sign([r.geo]); }, () => `most ${most} triangles`); }
   // (the wheels as built: two in front, the rear ones too or in the body)
   const car = () => { const r = id === 'truck' ? 0.46 : 0.35, wh = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.36, 16).rotateX(Math.PI / 2)); m.position.set(x, r, z); return m; }, body = new THREE.Mesh(wh(0, 0).geometry.toNonIndexed());

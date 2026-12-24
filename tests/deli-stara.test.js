@@ -17,7 +17,7 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 15, lm: 23, truck: 33 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 17, lm: 23, truck: 33 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['turbo'];
 const KOLESA = ['zavore', 'platisca', 'gume', 'matice', 'celjusti'];   // (on the wheels, Render.oldLupinaWheels: tests/deli-ostanek.test.js)
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
