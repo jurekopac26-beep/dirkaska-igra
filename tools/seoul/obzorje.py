@@ -23,7 +23,7 @@ def tile(e):
     n = 'Copernicus_DSM_COG_10_N37_00_E%d_00_DEM' % e; p = os.path.join(DIR, n + '.tif')
     if not os.path.exists(p):
         os.makedirs(DIR, exist_ok=True); urllib.request.urlretrieve(URL % (n, n), p)
-    return tifffile.imread(p).astype(np.float32)   # (3600 x 3600, row 0 = 38 N, col 0 = e E; 1 arc second)
+    return tifffile.imread(p).astype(np.float32)   # (3600 x 3600, the centre of row 0 = 38 N, of col 0 = e E; 1 arc second)
 
 def main():
     A = np.hstack([tile(126), tile(127)]); A[A < -50] = 0   # lat 37..38, lon 126..128
@@ -34,7 +34,7 @@ def main():
     P = np.array(J['line']).reshape(-1, 2); cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean())
     def at(x, z):   # the tool's frame (x east, z south, from lat0 lon0) to the tiles' rows and columns
         lat = lat0 - math.degrees(z / M); lon = lon0 + math.degrees(x / Nr)
-        return int((38 - lat) * 3600), int((lon - 126) * 3600)
+        return math.floor((38 - lat) * 3600 + 0.5), math.floor((lon - 126) * 3600 + 0.5)   # (the nearest pixel's centre)
     hb, cb = bytearray(), bytearray()
     for k, r1 in enumerate(RINGS):
         r0 = RINGS[k - 1] if k else R0

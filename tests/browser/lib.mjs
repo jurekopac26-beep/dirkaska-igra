@@ -101,8 +101,10 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
   // (tdgp-nostartcam: no camera before the start, the race's chase view and its 1.3 s intro as the tests were written for; opts.startCam: on)
   // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's Jezero stays the game's track)
-  await page.addInitScript(([raw, adapt, sc, tips]) => { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
-    if (!tips) localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1 })); }, [raw, !!opts.adaptive, !!opts.startCam, !!opts.tips]);
+  // (tdgp-nosever: no winter by default on the tracks of the north (Sever v snegu, js/game.js seaSync), the one season of the settings on
+  // every track as the tests were written for; opts.sever: as the game, tests/browser/sever.test.mjs)
+  await page.addInitScript(([raw, adapt, sc, tips, sever]) => { if (!sever) localStorage.setItem('tdgp-nosever', '1'); localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
+    if (!tips) localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1 })); }, [raw, !!opts.adaptive, !!opts.startCam, !!opts.tips, !!opts.sever]);
   // (tdgp-zvok-told: the note that the game's sound is off already shown this visit, the tests race with it off; opts.sndNote: not yet)
   if (!opts.sndNote) await page.addInitScript(() => { try { sessionStorage.setItem('tdgp-zvok-told', '1'); } catch (_) { /* no storage */ } });
   // opts.seed: Math.random becomes a seeded generator. (The game still runs in real time, so this alone does not make a
@@ -115,6 +117,11 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
   await opening.step('window.__game', () => page.waitForFunction(() => window.__game, null, { timeout: 180000 }));
   opening.stop();
+  // (the worlds loaded only when needed, World.need, I17 step 5: all of them now, so a test can build any track's world at once, as before;
+  // opts.lazy: only what the game itself loads, tests/browser/svet-nalaganje.test.mjs)
+  if (!opts.lazy) await page.evaluate(() => typeof World !== 'undefined' && World.needAll ? World.needAll() : null);   // (World je const, ne window.World)
+  // (and the whole tracks, I17 lazy tracks: a test reads any track's data at once; in the game a track loads when its card is seen or picked)
+  if (!opts.lazy) await page.evaluate(() => typeof Core !== 'undefined' && Core.loadTracks ? Core.loadTracks(Core.TRACKS.map(d => d.id)) : null);
   return { ctx, page, errors };
 }
 
@@ -160,7 +167,9 @@ export function startTrack(page, id, mode) {
   return page.evaluate(async ([id, mode]) => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
-    const card = document.querySelector(`[data-track="${id}"]`); if (!card) throw new Error('no track card ' + id);
+    // (a page opened again by the test itself has its lazy tracks as heads: a card shows from its head, the track itself loads when picked)
+    let card = null; for (let k = 0; k < 600 && !(card = document.querySelector(`[data-track="${id}"]`)); k++) await wait(100);
+    if (!card) throw new Error('no track card ' + id);
     card.click(); await wait(150);
     if (mode) { const b = document.querySelector(`[data-track="${id}"] [data-set="mode"] [data-v="${mode}"]`); if (!b) throw new Error('no way ' + mode + ' on ' + id); b.click(); await wait(150); }
     g.onAction('start');

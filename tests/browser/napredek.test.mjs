@@ -14,7 +14,8 @@ const srv = await serve();
 const browser = await launch();
 const errors = [];
 // the progress (the keys a player would miss); the device's own and the flags of the one-time moves aside
-const PROG = /^(tdgp-(settings|records|career|stats|champ|school|tips|prvi|marks|ocene|chal|lp|lp-me|ctrl|ghost-|fghost-|pklegend-)|rra-|apex-garage|tdgp-x-)/;
+// (rra-nalaganje-sw / -net, index.html: the files' size at the last start for the loading bar, a measurement of the device, not progress)
+const PROG = /^(tdgp-(settings|records|career|stats|champ|school|tips|prvi|marks|ocene|chal|lp|lp-me|ctrl|ghost-|fghost-|pklegend-)|rra-(?!nalaganje-)|apex-garage|tdgp-x-)/;
 // a page on its own browser profile, the fixture put in once (not again when the page is loaded again: that is the update)
 async function open(fixture) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

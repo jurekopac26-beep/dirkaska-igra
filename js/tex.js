@@ -307,7 +307,7 @@ const Tex = (function () {
     const t = mk(c, true); t.wrapT = THREE.ClampToEdgeWrapping; t.standKit = STAND_KIT; kitC = t; return t;
   }
 
-  // the sponsors on the boards: all invented (no real brand, no name of a real person or place: check a new one before adding it)
+  // the boards of the frozen tracks: all invented names (the other tracks: the places round them, KRAJI)
   const SPONSORS = [
     ['HITROLET', '#101418', '#ffd23f'], ['KAZE OIL', '#d8342a', '#fff'], ['GRIP+', '#1b4fd6', '#fff'], ['KOLOTEK TYRES', '#f5f5f0', '#111'],
     ['KRESILO', '#1a1a1a', '#6df26d'], ['RADIO JEZERO', '#2aa6e0', '#fff'], ['BENCINKO', '#ff8a1c', '#141414'], ['ŠUMKA COLA', '#b3122e', '#fff3c4'],
@@ -702,6 +702,46 @@ const Tex = (function () {
     return mk(c, true);
   }
 
+  // the boards along a track's walls and fences: the places round it (villages, corners, rivers, the region, the country; from the track's own
+  // data and OSM), no brand and no person's name. Every track that is not frozen; the frozen ones (test, pending) keep the picture of
+  // SPONSORS above. A track without a line here shows the two parts of its own name ("Kraj, Država")
+  const KRAJI = {
+    spa: 'STAVELOT|EAU ROUGE|RAIDILLON|LES COMBES|MALMEDY|BLANCHIMONT|LA SOURCE|FAGNES',
+    nring: 'HATZENBACH|FLUGPLATZ|FUCHSRÖHRE|BREIDSCHEID|BERGWERK|HOHE ACHT|BRÜNNCHEN|PFLANZGARTEN',
+    rbring: 'SPIELBERG|MURTAL|STEIERMARK|ÖSTERREICH|ZELTWEG|KNITTELFELD|FLATSCHACH|FOHNSDORF',
+    harju: 'HARJU|JYVÄSKYLÄ|JYVÄSJÄRVI|TUOMIOJÄRVI|YLIOPISTONKATU|PITKÄKATU|HARJUN PUISTO|SUOMI',
+    montreal: 'MONTRÉAL|QUÉBEC|ÎLE NOTRE-DAME|SAINT-LAURENT|CANADA|ÎLE SAINTE-HÉLÈNE|MONTRÉAL|QUÉBEC',
+    bathurst: 'BATHURST|KELSO|RAGLAN|EGLINTON|DUNKELD|MOUNT RANKIN|LLANARTH|NEW SOUTH WALES',
+    silkeborg: 'SILKEBORG|SKELLERUP|RESENBRO|HÅRUP|GUDENÅ|JYLLAND|DANMARK|SILKEBORG',
+    pembrey: 'PEMBREY|PEN-BRE|BURRY PORT|LLANELLI|CARMARTHEN|SIR GÂR|WALES|CYMRU',
+    bikernieki: 'BIĶERNIEKI|MEŽCIEMS|PURVCIEMS|LINEZERS|RĪGA|VIDZEME|LATVIJA|BIĶERNIEKI',
+    sosnova: 'SOSNOVÁ|ČESKÁ LÍPA|DUBICE|PLOUČNICE|SEVERNÍ ČECHY|LIBEREC|ČESKO|SOSNOVÁ',
+    kagerod: 'KÅGERÖD|SVALÖV|RÖSTÅNGA|VEGE Å|SÖDERÅSEN|SKÅNE|SVERIGE|KÅGERÖD',
+    lombok: 'LOMBOK|KUTA|PRAYA|PUJUT|SEGER|SENGKOL|GERUPUK|RINJANI',
+    kildare: 'KILDARE|CILL DARA|NAAS|CARAGH|LEINSTER|ÉIRE|IRELAND|KILDARE',
+    riohondo: 'RÍO HONDO|LAS TERMAS|SANTIAGO|TUCUMÁN|LORETO|LA BANDA|GRAN CHACO|ARGENTINA',
+    sepang: 'SEPANG|DENGKIL|SALAK TINGGI|BANTING|NILAI|SELANGOR|PUTRAJAYA|MALAYSIA',
+    zandvoort: 'ZANDVOORT|BLOEMENDAAL|HAARLEM|KENNEMERLAND|NOORD-HOLLAND|NOORDZEE|NEDERLAND|ZANDVOORT',
+    lusail: 'LUSAIL|DOHA|AL KHOR|AL DAAYEN|UMM SALAL|AL RAYYAN|AL WAKRAH|QATAR',
+    tuzla: 'TUZLA|AKFIRAT|ORHANLI|İSTANBUL|KOCAELİ|MARMARA|ANADOLU|TÜRKİYE',
+    sakhir: 'SAKHIR|AWALI|ZALLAQ|RIFFA|MANAMA|MUHARRAQ|BAHRAIN|SAKHIR',
+    quezaltepeque: 'QUEZALTEPEQUE|NEJAPA|APOPA|OPICO|LOURDES|EL PLAYÓN|SAN SALVADOR|EL SALVADOR',
+    buriram: 'BURIRAM|ISAN|NANG RONG|PHANOM RUNG|SATUEK|KRASANG|KHORAT|THAILAND',
+    batangas: 'BATANGAS|LIPA|IBAAN|ROSARIO|TAYSAN|MALVAR|SAN JUAN|LUZON',
+  };
+  const KRAJI_BARVE = [['#f3efe8', '#1f3f8c'], ['#d8342a', '#ffffff'], ['#1b4fd6', '#ffffff'], ['#f5c332', '#2b2b2b'], ['#2f7a4a', '#ffffff'], ['#f3efe8', '#c8261f'], ['#2aa6e0', '#ffffff'], ['#ff8a1c', '#2b2b2b']];
+  function krajiOf(def) {   // the eight boards of a track as [text, ground, ink], as SPONSORS
+    if (!def || def.test || def.pending) return SPONSORS;
+    const L = KRAJI[def.id] ? KRAJI[def.id].split('|') : String(def.name || def.id).toUpperCase().split(/,\s*/);
+    return KRAJI_BARVE.map(([bg, fg], k) => [L[k % L.length], bg, fg]);
+  }
+  let krajiT = null;   // (the last track's picture: a world asks for it more than once; a new track draws its own)
+  function krajiTex(def) {
+    const L = krajiOf(def); if (L === SPONSORS) return all().sponsors;
+    if (!krajiT || krajiT.id !== def.id) krajiT = { id: def.id, t: boards8(L) };
+    return krajiT.t;
+  }
+
   let cache = null;
   function all(maxAniso) {
     if (cache) return cache;
@@ -714,6 +754,6 @@ const Tex = (function () {
     cache.wear = wear();
     return cache;
   }
-  return { all, number, crowdPic, crowdHi, crowdSeats, standKit, STAND_KIT, SPONSORS, marbles, rubber };
+  return { all, number, crowdPic, crowdHi, crowdSeats, standKit, STAND_KIT, SPONSORS, KRAJI, krajiOf, krajiTex, marbles, rubber };
 })();
 

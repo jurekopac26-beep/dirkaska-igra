@@ -15,8 +15,11 @@
   const STEP = 1 / 120;
   const LAPS = 3, NUM_AI = 21, CH_AI = 19, PLAYER_GRID = 999, RIV_MAX = 100;   // (RIV_MAX: the most rivals the menu's Opponents offers; a track whose start or finish takes fewer: def.maxRivals)   // (NUM_AI: a Circuit race's rivals, 22 cars, the career's too; CH_AI: a championship round's, 20 cars; PLAYER_GRID: without qualifying the player starts at the back of the grid: Core.Race puts the player at min(the field, it), the last slot of any field, the Nordschleife's 100 too)
   const PLAYER_COLORS = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x5c6168, 0x2fa84f, 0xff7a1a, 0x8e3bd6,
-    0xb8bcc2, 0x7d8288, 0x4a78b5, 0xa83248, 0x1fb5b0, 0xf06aa8, 0xa6d62b, 0xb07a3c];   // (the last eight: docs/novosti-e.md Novost 1, V3 (16 colours, none very dark); an older phone draws an index it does not know as the first, as ever; index 4 was black 0x1a1a1f, now graphite: a stored index keeps its place)
-  const OLD_BLACK = 0x1a1a1f, colFix = (c) => typeof c !== 'number' ? PLAYER_COLORS[0] : c === OLD_BLACK ? PLAYER_COLORS[4] : c;   // (a ghost file or a friend's challenge from before: its old black as the graphite)
+    0xb8bcc2, 0x7d8288, 0x4a78b5, 0xa83248, 0x1fb5b0, 0xf06aa8, 0xa6d62b, 0xb07a3c,   // (these eight: docs/novosti-e.md Novost 1, V3; an older phone draws an index it does not know as the first, as ever; index 4 was black 0x1a1a1f)
+    0x8fa9c4, 0xc9cdd2, 0xa0a5ab];   // (steel, silver, grey: offered instead of graphite, silver and grey at 4, 8, 9, which stay for the players who have them (user 23. 12. 2026, barve-avtov-1622 = B): a stored index never changes its colour, a new one goes to the end)
+  // the colours offered (indices), none dark (tests/barve-avtov.test.js); colOffer: with the car's own one, k, when it is no longer offered
+  const COLOR_OFFER = [0, 1, 2, 3, 16, 5, 6, 7, 17, 18, 10, 11, 12, 13, 14, 15], colOffer = (k) => k == null || k < 0 || COLOR_OFFER.includes(k) ? COLOR_OFFER : COLOR_OFFER.concat(k);
+  const OLD_BLACK = 0x1a1a1f, colFix = (c) => typeof c !== 'number' ? PLAYER_COLORS[0] : c === OLD_BLACK ? PLAYER_COLORS[4] : c;   // (a ghost file or a friend's challenge from before: its old black as graphite)
   const DRIVE_TXT = { FR: 'Zadnji pogon', AWD: 'Štirikolesni pogon', FF: 'Prednji pogon', MR: 'Motor na sredini', RR: 'Motor zadaj' };
   const DRIVE_TAG = { FR: 'FR', AWD: '4WD', FF: 'FF', MR: 'MR', RR: 'RR' };
   const CTRL_HELP = {
@@ -38,16 +41,20 @@
      player's track, the championships, the leaderboard, the host's tracks online, the achievements. The frozen tracks that are kept count as real
      ones there, the ones about to be deleted (Giza, Harju) as hidden: MENU.stanje, js/menu-data.js; the championships go by the flags alone (champHid) */
   function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending); }
-  // the first real track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest:
-  // MENU.lens, tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
+  // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
+  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
+  // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
+  const FIRST = 'chapman';
   function firstTrackId() {
     const L = (window.MENU && MENU.lens) || {}, ds = Core.TRACKS.filter(d => !d.variantOf && !nuTrack(d));
     const inRace = ds.filter(d => (d.modes || [d.timeTrial ? 'tt' : 'race']).indexOf('race') >= 0), list = inRace.length ? inRace : ds;   // (modesOf below, without the novelties)
+    if (list.some(d => d.id === FIRST)) return FIRST;
     list.sort((a, b) => ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return (list[0] || Core.TRACKS[0]).id;
   }
 
   /* ---------------- settings ---------------- */
+  const phoneSh = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;   // (a phone or a tablet: the cheaper shadows, shadowLite)
   const lowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3);
   const DEF = { phys: 'cs', slide: 0, teza: 0, control: 'buttons', camera: 'chase', zoom: 1.4, assist: 2, difficulty: 1, autoGas: 0, autoBrake: 0, notes: 1, quality: lowEnd ? 'normal' : 'high', detail: 'auto', shadows: 1, sound: 1, vibrate: 2, camShake: 0, camLand: 0, camKerb: 0, camMis: 0, tiltSens: 22, tiltInvert: 0, car: 0, color: 0, track: firstTrackId(), comm: 1, codrv: 1, damage: 1, weather: 'dry', season: 'summer', tod: 'day', mode: 'race', ghost: 1, quali: 0, cmp: 'auto', pitCmp: 'auto', name: 'Igralec', lang: 'sl', saver: 'off', amb: 1, tower: 1, length: 'normal', fuel: 0, faults: 1, slip: 1, radio: 1, engV: 1, hlv: 1, line: 0, intro: 0, music: 1, menuCam: 1, rivals: -1, carLow: 0, carDet: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'normal' : 'high', lastTrack: '', xBody: 0, xGlass: 0, xPaint: 0, xRoll: 0, xBump: 0, xAi: 0, xParts: 0, xDrag: 0, xDust: 0, xShake: 0, xHandle: 0, crV: 5, debris: 1, crTf: 0, tAiSpr: 0, tAiFol: 0, tAiPush: 0, tAiSide: 0, tAiKerb: 0, crPm: 0, crE: 0, crMu: 0, crYaw: 0, crGl: 0, crSl: 0, crFx: 0, zbIzz: 1, zbSpomin: 1, zbGold: 0, zbDrag: 0 };   // (carDet: Detajli avtov, the cars' small details (Visoki on a computer, Normalni on a phone) and Razbijanje · nov način's dense bodies: Normalni the player's only, Visoki every car's)
   let S = Object.assign({}, DEF), carIn = false;   // (carIn: the stored settings have a car index of their own; the car's migration below)
@@ -97,6 +104,19 @@
   if (!['dry', 'rain', 'random', 'change', 'storm'].includes(S.weather)) S.weather = 'dry';
   for (const k of ['cmp', 'pitCmp']) if (!['auto', 'S', 'M', 'H'].includes(S[k])) S[k] = 'auto';   // (the slicks: for the start, for a pit stop)
   if (!['summer', 'autumn', 'winter'].includes(S.season)) S.season = 'summer';
+  // Sever v snegu (docs/dez-sneg.md, »Privzeta zima na severu«): a track of the north (its def.defSeason 'winter': Harju, Silkeborg, Kågeröd,
+  // Koli) opens in winter, its look and its grip. S.season stays the season of the track at hand (the menu's, or the one a race is on): the
+  // season the player picked on a track of the north is kept for that track (S.seaN[id]: summer again), the one picked anywhere else is
+  // S.seaOwn (every other track's, as before). seaSync(id): S.season for that track (true: it changed)
+  const SEAS = ['summer', 'autumn', 'winter'];
+  if (!SEAS.includes(S.seaOwn)) S.seaOwn = S.season;   // (a save from before: its season is every other track's)
+  if (!S.seaN || typeof S.seaN !== 'object' || Array.isArray(S.seaN)) S.seaN = {};
+  let seaOff = false; try { seaOff = localStorage.getItem('tdgp-nosever') === '1'; } catch (_) { }   // (tests/browser/lib.mjs: the tests were written for one season on every track; opts.sever: as the game)
+  const seaDef = (id) => { const d = seaOff ? null : Core.TRACKS.find(x => x.id === id); return d && SEAS.includes(d.defSeason) ? d.defSeason : null; };
+  const seaOf = (id) => { const n = seaDef(id); return n ? (SEAS.includes(S.seaN[id]) ? S.seaN[id] : n) : S.seaOwn; };
+  let seaTrk = null;   // (the menu's track S.season was last set for: save() follows S.track)
+  function seaSync(id) { const s = seaOf(id); if (s === S.season) return false; S.season = s; return true; }
+  function seaKeep(id) { if (seaDef(id)) S.seaN[id] = S.season; else S.seaOwn = S.season; }   // (the season just picked: kept for the track, or for all the others)
   if (!['day', 'dusk', 'night', 'dawn'].includes(S.tod)) S.tod = 'day';
   if (!['race', 'tt', 'traffic', 'police', 'elim', 'lov', 'endless', 'drag'].includes(S.mode)) S.mode = 'race';   // (Vršič: the race against the rivals, the time trial, the duel in the traffic, the run from the police)
   S.difficulty = Number.isFinite(+S.difficulty) ? clamp(Math.round(+S.difficulty), 0, 3) : DEF.difficulty;   // (lahka, srednja, težka, super težka: the police all four, a race takes the last as težka)
@@ -164,9 +184,15 @@
   try { if (!localStorage.getItem('tdgp-pikes-w7')) { const o = records.tracks.pikes; if (isObj(o) && (o.bestTime || (o.board && o.board.length))) { records.tracks['pikes-ozka'] = o; delete records.tracks.pikes; saveRecords(); } localStorage.setItem('tdgp-pikes-w7', '1'); } } catch (_) { }
   // the career (Kariera, Core.CAREER): money, the cars bought, their upgrades (bought, kept apart from the free game's); career.on: playing it
   let career = null;
+  // the save's key: the real career, or the TEST one (18. 12., the user: the capsule »Kariera · 0 % · nadaljuj« at 0 % opens a test career
+  // ~30 %, careerTest; a page reload or »Nova kariera« brings the real one back, never touched)
+  let careerKey = 'tdgp-career';
+  // (the championship and its titles are kept apart too: champKey, champRecord; the garage in the page asks which career is open: js/garage.js)
+  const careerIsTest = () => careerKey !== 'tdgp-career';
+  window.__careerKey = () => careerKey;
   // (read again when the garage in the page is closed: it keeps its buys in the career, js/garage.js toCareer)
   function careerLoad() {
-  try { career = JSON.parse(localStorage.getItem('tdgp-career') || 'null'); } catch (_) { career = null; }
+  try { career = JSON.parse(localStorage.getItem(careerKey) || 'null'); } catch (_) { career = null; }
   if (!isObj(career) || ![1, 2].includes(career.v)) career = null;
   else {
     const ids = Core.MODELS.map(m => m.id), num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
@@ -190,8 +216,22 @@
   }
   careerLoad();
   const careerNew = () => Object.assign(Kariera.novo({ on: true, money: Core.CAREER.start, cars: [Core.CAREER.car0], upg: { [Core.CAREER.car0]: upgNorm(null) }, earned: 0, races: 0, wins: 0 }), { v: 1 });   // (with the path, career.pot; v 1 on disk: careerLoad)
-  function careerSave() { Shramba.keep('tdgp-career', JSON.stringify(career)); }
+  function careerSave() { if (careerKey === 'tdgp-career') Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
+  // the TEST career: SCHOOL stages 1 and 2 done (CIRCUIT and OPEN ROADS open), the first 40 % of each one's events with a place (~30 % of the stars), under its own key
+  function careerTest() {
+    depoBack(); careerKey = 'tdgp-career-test'; try { localStorage.removeItem('tdgp-champ-test'); } catch (_) { }   // (a fresh test career: no championship of the one before)
+    const c = careerNew(), p = c.pot; c.money = Core.CAREER.start * 4; c.races = 6; c.wins = 2; p.diffIzbran = true;
+    for (let i = 0; i < 6; i++) p.sola[i] = i % 3 ? 75 : 100;
+    for (const k of ['krog', 'cesta']) { const red = (KP[k] && KP[k].red) || []; red.slice(0, Math.round(red.length * 0.4)).forEach((id, j) => { p.pokali[id] = j % 2 + 1; }); }
+    career = c; careerSave(); careerLoad(); if (!career) { careerKey = 'tdgp-career'; careerLoad(); champSwap(); return false; }
+    champSwap();
+    S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
+  }
+  // back to the real career (the test one's key left as it is)
+  function careerReal() { if (!careerIsTest()) return false; depoBack(); careerKey = 'tdgp-career'; careerLoad(); champSwap(); return true; }
   const inCareer = () => !!(career && career.on);
+  // a SCHOOL task's place (js/nvmenu.js record: the road licence 'c'), kept in the career's path too (Kariera.solaZapis)
+  function careerSola(l, i, place) { if (l !== 'c' || !inCareer()) return; career = Kariera.solaZapis(career, i, place); careerSave(); }
   // the career's cars: bought (career.cars), or rented for one race (the garage's RENT A CAR: career.rent = { id }; driven as it is, stock,
   // no championship with it, its wear not kept: careerAfter gives it back after the race)
   const bought = (id) => !inCareer() || career.cars.includes(id);
@@ -275,12 +315,26 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const GUMA_BREZ = { suzuka: 1, medvode: 1 };
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
-      const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
+      const d = Core.TRACKS.find(x => x.id === id) || Core.TRACKS[0];
+      if (d.head) throw new Error('track not loaded: ' + d.id + ' (Core.loadTrack first)');   // (a lazy track's head, js/tracks/glave.js: no road in it)
+      const T = new Core.Track(d);
       if (!d.test && !d.pending && !GUMA_BREZ[d.id] && typeof VOZNJA_PROFILI !== 'undefined') T.voznjaLinija(VOZNJA_PROFILI.filter(p => p.proga === d.id).concat(typeof VOZNJA_SLOG !== 'undefined' && VOZNJA_SLOG ? [VOZNJA_SLOG] : []));
       trackCache.set(id, T);
     }
     return trackCache.get(id);
   };
+  // I17 korak 4 (docs/hitro-nalaganje.md): a real track may be only its head until its file is loaded (Core.loadTrack). What the menus read
+  // of a track without driving it (its length, its race's, the qualifying lap's run-up, its corners) comes from the head's hd, the same
+  // numbers its built track gives (tests/glave-prog.test.js); a track without one is built as before
+  const trackInfo = (id) => { const d = Core.TRACKS.find(x => x.id === id) || Core.TRACKS[0], h = d.hd; return h ? { def: d, len: h.len, raceLen: h.race, qualiBack: () => h.qb, corners: { length: h.nc }, cpS: { length: h.cp } } : getTrack(id); };
+  const trackErr = () => toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.'), 3500);
+  // a screen that needs whole tracks: false when they are all loaded; else their files are loaded, then `again` (the screen anew), and true
+  function needTracks(ids, again) {
+    const h = ids.filter(id => !Core.trackLoaded(id));
+    if (!h.length) return false;
+    Core.loadTracks(h).then(() => again(), trackErr);
+    return true;
+  }
   // The car: S.car (an index into Core.MODELS) is what the game uses while it runs (the tests set it too). Stored as carId, the
   // vehicle's id, and as car, an index an older build of the game (the first 11 vehicles) understands: the index itself up to 10, else
   // the rally car's (an older copy on the same address lands on the rally car instead of failing). carV 3, read back: a known id wins,
@@ -290,6 +344,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (number 7, blue livery). A retired model (by its id or its index): the vehicle that took its place (Core.heirOf), saved as that one
   const LEGACY_N = 11, RALLY = Core.MODELS.findIndex(m => m.id === 'rally'), legacy = (k) => k >= 0 && k < LEGACY_N ? k : RALLY;
   function save() {
+    if (seaTrk !== null && S.track !== seaTrk) { seaTrk = S.track; if (!race && seaSync(S.track) && track) Render.setAtmos({ season: S.season, tod: S.tod }); }   // (another track in the menus: its season, Sever v snegu)
     const M = Core.MODELS[S.car] || Core.MODELS[RALLY], o = Object.assign({}, S, { carId: M.id, car: legacy(S.car), carV: 3 });
     Shramba.keep('tdgp-settings', JSON.stringify(o));
   }
@@ -302,6 +357,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const M = Core.MODELS[S.car]; if (M && M.retired) { const H = Core.heirOf(M); S.car = H.retired ? RALLY : Core.MODELS.indexOf(H); mig = true; }
     delete S.carId; S.carV = 3; if (mig) save();
   }
+  // a depot race's note (career.depo) not of a race in this page: the game was closed or loaded again in it, or on its results. At the start
+  // the rent from before it and the player's car back, saved, so only once; else (the career read again after the garage: the note is another
+  // tab's, its race still on) only out of this tab's career, the saved one left to that tab
+  function depoZapis(start) {
+    if (!career || career.depo === undefined) return;
+    Shramba.depoNajem(career); const d = career.depo; delete career.depo;
+    if (!start) return;
+    if (d && Core.MODELS[S.car].id === heirId(d.avto)) {   // (another car chosen since: it stays)
+      let k = Core.MODELS.findIndex(m => m.id === heirId(d.prej));
+      if (k < 0 || !owned(Core.MODELS[k].id)) k = owned(Core.MODELS[S.car].id) ? S.car : Core.MODELS.findIndex(m => m.id === career.cars[0]);
+      S.car = k; save();
+    }
+    careerSave();
+  }
+  depoZapis(true);
   // Vibracija: Izklop / Osnovno / Vse (0, 1, 2: Input's level) since vibV 2; stored before it as Izklop / Vklop (0, 1), and Vklop played
   // every pattern: Vse now (an old saved setting or an imported profile, once; never in DEF, or a stored one without it would pass as new)
   if (S.vibV !== 2) { S.vibrate = +S.vibrate ? 2 : 0; S.vibV = 2; save(); }
@@ -344,11 +414,17 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let cornerSeen = -1, cornerShow = false;   // tracks with named places: the last name shown under the clock (lap * 1000 + index), and whether it is still up
   let fbT = 0, prevGear = 1, prevAir = 0;
   let tiltWarned = false;
-  // adaptive quality (see adaptive()): pending = shadows go off at the next pause or race start; slowAvg = frame time that decided it;
-  // check = windows until the effect is measured; restore = no faster without shadows, so they come back; keep = never switch them off again
-  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false };
+  // adaptive quality (see adaptive()): pending = what the shadows do at the next pause or race start ('lite' the cheaper ones, 'off' none,
+  // 'up' a step back, 'back' the step undone); slowAvg = frame time that decided it; check = windows until the effect is measured;
+  // restore = no faster without shadows, so they come back; keep = never switch them off again; best = the shortest window (the screen's
+  // own frame time, ~16.7 ms at 60 Hz); need = good windows before a step back up (doubled when one fails at once); w, upW = the window's
+  // number, the last step up's; streak = good windows in a row; trial = windows till a step up of the shadows is judged, upFrom = from what;
+  // upLock = no more steps up of the shadows this visit
+  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false, best: Infinity, need: 3, w: 0, upW: -9, streak: 0, trial: 0, upFrom: '', upLock: false };
   let autoNoShadows = false;   // shadows switched off by adaptive() for this visit only (never saved: S.shadows keeps the player's choice)
+  let autoShLite = false;   // the cheaper shadows chosen by adaptive() for this visit only (Render's settings.shadowLite)
   let noAdapt = false; try { noAdapt = localStorage.getItem('tdgp-noadapt') === '1'; } catch (_) { }   // automated tests: resolution and shadows stay as set
+  let hzCap = !noAdapt; try { hzCap = hzCap || localStorage.getItem('tdgp-hzcap') === '1'; } catch (_) { }   // (the 60 fps cap over 100 Hz, see vs: off in automated tests, whose own clock hands out every frame; tdgp-hzcap: on, tools/zatikanje-start.mjs)
   let autoDrive = false;   // automated tests: the player's car drives itself (window.__game.autoDrive)
 
   /* ---------------- championship (Prvenstvo): a series of races with points (the rules in Core: CHAMPS, champTable) ----------------
@@ -369,13 +445,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (Atlas: the class cups' stages by the price of each class's cheapest car on sale, Core.CAREER.car; a retired model none)
   const KP_CENE = {}; for (const M of Core.MODELS) { const p = Core.CAREER.car[M.id]; if (!M.retired && M.cat && Number.isFinite(p) && !(KP_CENE[M.cat] <= p)) KP_CENE[M.cat] = p; }
   const KP = Kariera.pot(Core.TRACKS, Core.CATS, KP_CENE);
-  const KPC = KP.vse.filter(c => c.tracks.length).map(c => Object.assign({}, c, { pot: true, desc: '' }));
+  const KPC = KP.vse.concat(KP.krog ? KP.krog.vse : [], KP.cesta ? KP.cesta.vse : []).filter(c => c.tracks.length).map(c => Object.assign({}, c, { pot: true, desc: '' }));
   const champCup = (id) => CHAMPS.find(c => c.id === id) || KPC.find(c => c.id === id) || null;
   const ownedCats = () => inCareer() ? [...new Set(career.cars.map(id => (Core.MODELS.find(m => m.id === id) || {}).cat).filter(Boolean))] : [];
   const CH_KEYS = Core.champKeys(CH_AI);   // (every championship's drivers: an older one's 12 are the first of them)
+  const CH_KEYS_K = Core.champKeys(NUM_AI), chKeys = () => champ && champ.n > CH_AI ? CH_KEYS_K : CH_KEYS;   // (CIRCUIT's cups: 22 drivers, NUM_AI; the same keys first)
   const champN = () => champ && Number.isInteger(champ.n) ? champ.n : CH_AI;   // (how many AI drivers race its rounds)
   const champDef = () => champ ? champCup(champ.id) : null;
   const ttCupPlace = (rounds) => clamp(Math.round(rounds.reduce((a, r) => a + (Number.isInteger(r.medal) && r.medal >= 0 ? r.medal + 1 : 4), 0) / Math.max(1, rounds.length)), 1, 4);   // (a time trial cup's place: its medals' mean, none 4)
+  // a career cup's picked cars still good for it: the player's own, of the class of a class cup, at most as many as it takes (time trial 1, single race 2, cup 4)
+  const kAvOk = (cup, a) => Array.isArray(a) ? [...new Set(a)].filter(x => { const m = Core.MODELS.find(q => q.id === x); return m && bought(x) && !(cup.cat && !cup.krog && m.cat !== cup.cat); })
+    .slice(0, cup.kind === 'pokal' || !cup.krog ? 4 : cup.vrsta === 'tt' || cup.kind === 'kronometer' ? 1 : 2) : [];
+  // the cup being raced for the career's menu (NADALJUJ): its races driven, the player's points and place in the standings so far
+  const kTek = () => { const L = champ.rounds, T = L.length ? Core.champTable(chKeys(), L) : [], i = T.findIndex(r => r.key === Core.PLAYER_KEY);
+    return Object.assign({ id: champ.id, done: L.length, diff: champ.diff, wx: champ.wx }, i >= 0 ? { tocke: T[i].pts, mesto: i + 1 } : null); };
   const champDone = () => { const d = champDef(); return !!d && champ.rounds.length >= d.tracks.length; };
   // a round of the career's path on a track driven more ways (def.modes): its own way, a time trial event's or cup's the time trial, the
   // others' the race (S.mode, as a challenge sets it; the menu's choice not)
@@ -384,20 +467,37 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the last event of the path just ended (Atlas: the valley's result screen, MenuBridge.karieraIzid): its id, the place, the stars before
   // and now, the rewards, the stage before and now; null when shown or a new one started
   let kIzid = null;
+  // CIRCUIT's single races (cards k-dirka-, k-cas-): the weather rolled when the card is opened (the track's chance of rain, rainPOf), kept
+  // until its race starts (then in champ.wx); a cup's rounds: Kariera.vreme at the cup's start
+  const kWx = {}, kRot = {};
   // a TRUCK DEPOT race of the Atlas (js/kariera-mesta.js, #1573): its id, track, the stage's pace (diff) and the player's car before (S.car),
-  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed)
+  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed).
+  // What it gives back is in the career too (career.depo, Shramba.depoNajem), for a page closed or loaded again in the middle: depoZapis
   let kDepo = null;
   const depoNow = () => !!kDepo && !!race && !!track && kDepo.track === track.def.id && !race.champ;
   // a round as kept: every driver at most once (a big vehicle's field races fewer than its 19 rivals, an older championship 12), the player in it
   const roundOk = (r, t) => { if (!isObj(r) || r.track !== t || !Array.isArray(r.order) || (r.dnf != null && !Array.isArray(r.dnf))) return false;
-    const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS.length && new Set(all).size === all.length && all.every(k => CH_KEYS.includes(k)) && all.includes(Core.PLAYER_KEY); };
+    const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS_K.length && new Set(all).size === all.length && all.every(k => CH_KEYS_K.includes(k)) && all.includes(Core.PLAYER_KEY); };
+  // the championship as kept, each career its own: the real one's 'tdgp-champ', the TEST one's 'tdgp-champ-test' (a cup of the test career
+  // must never pay the real one)
+  const champKey = () => careerIsTest() ? 'tdgp-champ-test' : 'tdgp-champ';
+  function champLoad() {
+  champ = null;
   try {
-    const j = JSON.parse(localStorage.getItem('tdgp-champ') || 'null'), d = isObj(j) && champCup(j.id);
+    const j = JSON.parse(localStorage.getItem(champKey()) || 'null'), d = isObj(j) && champCup(j.id);
+    // (one kept with the drivers' names before the nicknames: the same drivers by their names now)
+    if (d && Array.isArray(j.rounds)) for (const r of j.rounds) if (isObj(r)) for (const k of ['order', 'dnf']) if (Array.isArray(r[k])) r[k] = r[k].map(Core.nameNow);
     if (d && j.v === 1 && [0, 1, 2].concat(d.pot ? [3] : []).includes(j.diff) && Array.isArray(j.rounds) && j.rounds.length <= d.tracks.length && j.rounds.every((r, i) => roundOk(r, d.tracks[i])))
       champ = { v: 1, id: d.id, diff: j.diff, car: typeof j.car === 'string' && Core.MODELS.some(m => m.id === j.car) ? heirId(j.car) : Core.MODELS[S.car].id,   // (one kept before the car was: the car chosen now; a retired one: its heir)
-        n: Number.isInteger(j.n) && j.n >= 1 && j.n <= CH_AI ? j.n : 12,   // (one kept before the field size was: its 12 drivers to the end)
-        rounds: j.rounds.map(r => Object.assign({ track: r.track, order: r.order.slice(), rain: r.rain ? 1 : 0 }, r.dnf && r.dnf.length ? { dnf: r.dnf.slice() } : null, Number.isInteger(r.medal) ? { medal: r.medal } : null)) };   // (a time trial cup's round: its medal, 0 gold .. 2 bronze, -1 none)
+        n: Number.isInteger(j.n) && j.n >= 1 && j.n <= (d.krog ? NUM_AI : CH_AI) ? j.n : 12,   // (one kept before the field size was: its 12 drivers to the end)
+        rounds: j.rounds.map(r => Object.assign({ track: r.track, order: r.order.slice(), rain: r.rain ? 1 : 0 }, r.dnf && r.dnf.length ? { dnf: r.dnf.slice() } : null, Number.isInteger(r.medal) ? { medal: r.medal } : null)) };
+    if (champ && d.pot && Array.isArray(j.cars)) { const A = [...new Set(j.cars.filter(id => Core.MODELS.some(m => m.id === id)).map(heirId))].slice(0, 4); if (A.length) champ.cars = A; }   // (a career cup's picked cars, driven by turns)
+    if (champ && d.krog && Array.isArray(j.wx) && j.wx.length === d.tracks.length && j.wx.every(w => w === 'dez' || w === 'suho')) champ.wx = j.wx.slice();   // (CIRCUIT: each round's weather)   // (a time trial cup's round: its medal, 0 gold .. 2 bronze, -1 none)
   } catch (_) { champ = null; }
+  }
+  champLoad();
+  // the career changed (careerTest, careerReal): its own championship, nothing of the other's on the way (the last result, the cards' weather, the cars' turns)
+  function champSwap() { champLoad(); champRun = false; kIzid = null; for (const o of [kWx, kRot]) for (const k in o) delete o[k]; }
   // the championship's rivals: the field of the car it was started with, in every round, its qualifying and its standings (the player may
   // change cars between the rounds). A one-make class (the formula, the prototype) has no field of its own and Core.Race takes one only
   // from the player's car, so a championship started in one hands the race a field of that class alone (champField): its rivals stay in
@@ -405,7 +505,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const champCar = () => champ && champ.car ? Core.MODELS.find(m => m.id === champ.car) || null : null;
   const champField = () => { const M = champCar(); return M && M.oneMake && !(M.field && M.field.length) ? { id: M.id, name: M.name, field: [M.id] } : M; };
   const fieldFor = (pm, fm) => pm.oneMake ? null : fm || pm;   // (the vehicle whose field a race's rivals drive: Core.Race's rule)
-  function champSave() { if (champ) Shramba.keep('tdgp-champ', JSON.stringify(champ)); else try { localStorage.removeItem('tdgp-champ'); } catch (_) { } }
+  function champSave() { if (champ && !careerIsTest()) Shramba.keep(champKey(), JSON.stringify(champ)); else try { if (champ) localStorage.setItem(champKey(), JSON.stringify(champ)); else localStorage.removeItem(champKey()); } catch (_) { } }
 
   /* ---------------- statistics and achievements (Dosežki): the player's own numbers over all races, and the achievements ----------------
      st (kept in the browser, tdgp-stats): the km and the time driven, races, wins, podiums, poles, fastest laps, time trials run, medals, titles,
@@ -523,7 +623,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!(Number.isInteger(r.best) && r.best > 0)) delete r.best; if (!(Number.isInteger(r.titles) && r.titles > 0)) delete r.titles; }
 
   /* ---------------- helpers ---------------- */
-  const hexCss = (h) => '#' + h.toString(16).padStart(6, '0');
+  const _hexCss = new Map(), hexCss = (h) => { let s = _hexCss.get(h); if (s === undefined) { s = '#' + h.toString(16).padStart(6, '0'); if (_hexCss.size < 512) _hexCss.set(h, s); } return s; };   // (memoized: the minimap asks for each rival's colour every frame, drawMinimapOpen; a new string each time fed the garbage collector)
   function fmt(t, pad) {
     if (!(t >= 0) || !isFinite(t)) return pad ? '--:--.---' : '-:--.---';
     const m = Math.floor(t / 60), s = t - m * 60;
@@ -656,6 +756,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const rivMax = (d) => Math.min(RIV_MAX, d && d.maxRivals || RIV_MAX);
   const rivSet = (d) => S.rivals >= 0 && !inCareer() ? Math.min(S.rivals, rivMax(d)) : -1;
   function shadowsOn() { return !!S.shadows && !autoNoShadows; }
+  // the cheaper shadows (Render.applySettings' shadowLite: five look-ups into a 1024 map instead of PCF's 17 into Visoka's 2048): on a
+  // phone (a coarse pointer) from the start, elsewhere a step adaptive() takes before none at all. Tests set tdgp-noadapt and keep the full ones
+  function shadowLite() { return shadowsOn() && !noAdapt && (phoneSh || autoShLite); }
   // adaptive graphics detail (LOD): the tier the world is built at. 0 = NIZKA (the phone budget, up to ~300 draw calls and ~900k vertices),
   // 1 = SREDNJA, 2 = VISOKA (today's full detail, a no-op). 'Samodejno' picks a tier from the device (autoTier, set at start-up and nudged by
   // adaptive()). Tests set tdgp-noadapt and so freeze 'Samodejno' to VISOKA, keeping the golden worlds the full-detail reference.
@@ -685,7 +788,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function initAutoTier() { try { const t = gpuTier(); autoTier = t != null ? t : (lowEnd ? 1 : 2); } catch (_) { autoTier = lowEnd ? 1 : 2; } }
   // the picture's settings to the renderer only when they change (it builds every shader again: a language or a sound switch must not)
   let rsKey = '';
-  function renderSettings() { const rs = { quality: S.quality, shadows: shadowsOn(), camera: S.camera, carDetail: S.carDet }, k = JSON.stringify(rs); if (k !== rsKey) { rsKey = k; Render.applySettings(rs); } Render.setSaver(saverOn()); applyDetailDist(); }
+  function renderSettings() { const rs = { quality: S.quality, shadows: shadowsOn(), shadowLite: shadowLite(), camera: S.camera, carDetail: S.carDet }, k = JSON.stringify(rs); if (k !== rsKey) { rsKey = k; Render.applySettings(rs); } Render.setSaver(saverOn()); applyDetailDist(); }
   // the battery saver (Varčevanje z baterijo): 30 frames a second and a lower resolution; 'auto' while the battery is at 20 % or less and not
   // charging (where the browser tells: Chrome; elsewhere 'auto' stays off)
   let batLow = false;
@@ -759,8 +862,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       return; }
     const num = ['crV', 'debris', 'crTf', 'tAiSpr', 'tAiFol', 'tAiPush', 'tAiSide', 'tAiKerb', 'crPm', 'crE', 'crMu', 'crYaw', 'crGl', 'crSl', 'crFx', 'slide', 'teza', 'zoom', 'assist', 'difficulty', 'autoGas', 'autoBrake', 'notes', 'shadows', 'sound', 'amb', 'vibrate', 'camShake', 'camLand', 'camKerb', 'camMis', 'comm', 'codrv', 'damage', 'ghost', 'quali', 'tower', 'fuel', 'line', 'faults', 'slip', 'radio', 'engV', 'hlv', 'intro', 'music', 'menuCam', 'rivals', 'carLow', 'xBody', 'xGlass', 'xPaint', 'xRoll', 'xBump', 'xAi', 'xParts', 'xDrag', 'xDust', 'xShake', 'xHandle', 'zbIzz', 'zbSpomin', 'zbGold', 'zbDrag'];
     S[key] = num.includes(key) ? +v : v;
+    if (key === 'season') { if (!SEAS.includes(S.season)) S.season = 'summer'; const id = race ? race.track.def.id : S.track; seaKeep(id); if (!race) seaTrk = S.track; }   // (kept for the track at hand: a track of the north its own, Sever v snegu)
     if (key === 'lang') Lang.set(S.lang);   // (before the settings apply: what they write is in the new language)
-    if (key === 'shadows') { autoNoShadows = false; perf.pending = perf.restore = false; perf.keep = true; }   // the player's own choice wins for the rest of the visit
+    if (key === 'shadows') { autoNoShadows = autoShLite = false; perf.pending = perf.restore = false; perf.keep = perf.upLock = true; perf.trial = 0; }   // the player's own choice wins for the rest of the visit
     if (key === 'saver') { perf.sum = perf.n = 0; perf.good = perf.slow = 0; }   // (the frame times measured again from now)
     if (key === 'tower') { twCls(); if (tw) { tw.html = ''; tw.at = 0; } }
     if (key === 'line') Render.setLine(!!race && lineWant());
@@ -773,7 +877,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (key === 'codrv' && race && race.player) codrvInit();   // (the co-driver switched during a race: off, the captions, the voice; from the next call on)
     if (key === 'weather' && demo) { demo.setRain(demoRain()); if (!race) Render.setStorm(S.weather === 'storm'); }   // (a race keeps its weather; the next one gets the new setting)
     if (key === 'season' || key === 'tod') Render.setAtmos({ season: S.season, tod: S.tod });   // (the season and the time of day: at once, also on the title demo)
-    if (key === 'season' && track && Render.worldStale) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one)
+    if (key === 'season' && track && Render.worldStale && !ldFiles) ensureTrack(track.def.id, () => { });   // (a world painted for the season (Vršič): built again in the new one; not while another track loads: that one is built in it)
     if ((key === 'weather' || key === 'mode' || key === 'length' || key === 'pkGhost' || key === 'pkRoad') && screen === 'track' && !menuOn) buildTrackScreen();   // (a time trial's records in the rain are its own, and a race's: the cards show them)
     if (key === 'control' && v === 'tilt') enableTilt(false);
   }
@@ -886,7 +990,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       nb.dataset.act = !own ? 'car-buy' : ch ? 'car-champ' : 'to-track'; nb.textContent = !own ? tr('Kupi · {0}', eur(pr)) : ch ? tr('Izberi') : tr('Naprej'); nb.classList.toggle('poor', !own && career.money < pr);
       $('car-back').dataset.act = ch ? 'car-champ' : 'to-title';   // (from the championship: back to it)
       $('btn-upg').classList.toggle('off', !bought(M.id)); }
-    $('car-colors').innerHTML = PLAYER_COLORS.map((c, i) => '<button data-col="' + i + '" class="' + (i === colOf(M.id) ? 'sel' : '') + '" style="background:' + hexCss(c) + '" aria-label="' + tr('Barva {0}', i + 1) + '"></button>').join('');
+    $('car-colors').innerHTML = colOffer(colOf(M.id)).map((c, i) => '<button data-col="' + c + '" class="' + (c === colOf(M.id) ? 'sel' : '') + '" style="background:' + hexCss(PLAYER_COLORS[c]) + '" aria-label="' + tr('Barva {0}', i + 1) + '"></button>').join('');
     buildCarNav(M);
     Render.setShowCar(M, PLAYER_COLORS[colOf(M.id)], carNum(), undefined, skodaKaze(M.id));
     refreshSegs(); carTapLay();
@@ -935,7 +1039,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     garOn = false; garF.classList.add('off'); garF.setAttribute('aria-hidden', 'true'); try { window.focus(); } catch (_) { }
     Sfx.resume();   // (back from the garage, its own sound: the game's ready again)
     if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
-    careerLoad(); last = performance.now();
+    careerLoad(); if (!kDepo) depoZapis(false); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
   };
   // (on the menus, after the screen's first picture, the device idle: loaded then, its scene built when not yet; not in a race)
@@ -1826,7 +1930,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- career ---------------- */
   // the rivals' characters (Race opts.chars, Core.driverChar): in words
   const chrWords = (k) => { const d = Core.driverChar(k); return [d.agg >= 0.7 ? 'agresivna vožnja' : d.agg <= 0.35 ? 'previdna vožnja' : 'uravnotežena vožnja', d.err >= 0.55 ? 'popušča pod pritiskom' : d.err <= 0.2 ? 'mirna kri' : ''].filter(Boolean).map(w => tr(w)).join(', '); };
-  const commName = (c) => String(c.name).split(/\s+/).pop();   // (the commentator: the surname)
+  const commName = (c) => String(c.name).split(/\s+/).pop();   // (the commentator: the nickname, one word)
   function buildCareerScreen() {
     const on = inCareer(), C = Core.CAREER, rv = career && career.rival;
     $('career-rival').textContent = !career ? '' : rv ? tr('Stalni tekmec: {0} ({1}) · ti {2}, tekmec {3}.', Core.DRIVER_NAMES[rv.k], chrWords(rv.k), rv.me, rv.him) : tr('Stalni tekmec: izbran bo po prvi dirki v karieri.');
@@ -1854,7 +1958,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!inCareer() || !(sum > 0) || (mp && mp.race)) return '';
     const car = race && race.player ? race.player.m.id : Core.MODELS[S.car].id; sum = Math.round(sum * Core.careerCarK(car) / 50) * 50;
     career.money += sum; career.earned += sum; careerSave();
-    if (career.earned >= 100000) achGet('rich');
+    if (career.earned >= 100000 && !careerIsTest()) achGet('rich');
     return tr(' {0}: +{1} (imaš {2}).', tr(what), eur(sum), eur(career.money));
   }
   // the path's rewards (js/kariera.js poPokalu, poDirki: a cup's place, a stage opened, the first win on a track, a class goal): paid as they
@@ -1867,7 +1971,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     for (const n of o.nagrade || []) { if (!(n.amount > 0)) continue; career.money += n.amount; career.earned += n.amount;
       txt += tr(' {0}: +{1} (imaš {2}).', Lang.cur === 'en' ? n.en : n.name, eur(n.amount), eur(career.money)); }
     careerSave();
-    if (career.earned >= 100000) achGet('rich');
+    if (career.earned >= 100000 && !careerIsTest()) achGet('rich');
     return txt;
   }
   // a career race's end for the path (Kariera.poDirki): the track, the place (0: out), the car and its class, the km driven, a time trial's medal
@@ -1884,7 +1988,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerAfter() {
     const P = race && race.player; if (!inCareer() || !P || (mp && mp.race)) return;
     const id = P.m.id;
-    if (rentId() === id) { skodaVid(P, id); delete career.rent; careerSave(); return; }
+    if (rentId() === id) {   // (the depot's own lent truck: the garage's rent from before it, not used yet, back at once)
+      skodaVid(P, id); if (!Shramba.depoNajem(career)) delete career.rent;
+      careerSave(); return;
+    }
     if (race.chal || school) return;
     if (!career.cars.includes(id)) { skodaVid(P, id); return; }
     if (race.skKar) return; race.skKar = true;   // (once a race: KONEC IGRE keeps it already, its Rezultati not again)
@@ -2031,17 +2138,34 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     g.fillStyle = '#111'; g.fillRect(x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2); g.fillStyle = '#fff';
     for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2 === 0) g.fillRect(x - r + a * r * 2 / 3, y - r + b * r * 2 / 3, r * 2 / 3, r * 2 / 3);
   }
+  // the cards' drawings: a track that is here at once; one whose file is not (js/tracks/glave.js) when its card comes into view, the chosen
+  // one first, two files at a time (never every lazy track at once: ~3 MB); without its file (offline) a card has no drawing
+  let miniIO = null;
+  function trackMinis(list) {
+    const draw = (el) => drawTrackMini(el.querySelector('canvas'), getTrack(el.dataset.track)), todo = [];
+    let busy = 0;
+    const next = () => {
+      while (busy < 2 && todo.length) {
+        const el = todo.shift(); if (!el.isConnected) continue;
+        busy++; Core.loadTrack(el.dataset.track).then(() => { if (el.isConnected) draw(el); }).catch(() => { }).then(() => { busy--; next(); });
+      }
+    };
+    if (miniIO) miniIO.disconnect();
+    miniIO = new IntersectionObserver((es, io) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); if (e.target.classList.contains('sel')) todo.unshift(e.target); else todo.push(e.target); } next(); });
+    list.querySelectorAll('.track-card').forEach(el => { if (Core.trackLoaded(el.dataset.track)) draw(el); else miniIO.observe(el); });
+  }
   function buildTrackScreen() {
     const list = $('track-list'), sd = Core.TRACKS.find(d => d.id === S.track);
     $('cmp-row').classList.toggle('off', !(sd && sd.pit && !isTT(sd)));   // (tyres: the circuits with pits)
     let sepDone = false, pendDone = false;
+    const jumps = (d) => d.hd ? d.hd.sk : (d.bumps || []).length;
     const kind = (d) => window.MENU && MENU.stanje ? MENU.stanje(d) : d.test ? 'test' : d.pending ? 'pending' : '', rank = (d) => ({ test: 2, pending: 1 })[kind(d)] || 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
-    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = getTrack(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
+    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = trackInfo(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
       const climb = (d.realKm ? tr(' (pravih {0} km)', Lang.dec(d.realKm)) : '') + (d.alt && (d.alt[0] !== d.alt[1] || (d.altTop || 0) > d.alt[0]) ? (d.alt[1] < d.alt[0] && d.alt[0] - d.alt[1] >= (d.altTop || 0) - d.alt[0] ? tr(' · spust {0} m', numDot(d.alt[0] - d.alt[1])) : tr(' · vzpon {0} m', numDot((d.altTop || d.alt[1]) - d.alt[0]))) : '');
       const md = modeOf(d);
       let meta = md === 'traffic' ? kmTxt(T.raceLen, 1) + ' km' + climb + tr(' · dvoboj z enim tekmecem v prometu') + (r.bestRace ? tr(' · rekord {0}', fmt(r.bestRace, true)) : '') :
         md === 'police' ? kmTxt(T.raceLen, 1) + ' km' + climb + tr(' · beg pred policijo') + (r.bestRace ? tr(' · najhitrejši pobeg {0}', fmt(r.bestRace, true)) : '') :
-        upRace(d) ? kmTxt(T.raceLen, 1) + ' km' + climb + tr(' · dirka z {0} tekmeci', rivN(d)) + (r.bestRace ? tr(' · rekord {0}', fmt(r.bestRace, true)) : '') : isTT(d) && lapTT(d) ? kmTxt(T.len, 2) + ' km · ' + lapWord(lapsOf(d)).toLowerCase() + tr(' · kronometer') + (r.bestTime ? tr(' · rekord {0}', fmt(r.bestTime, true)) : '') : isTT(d) ? kmTxt(T.raceLen, 1) + ' km' + climb + (isRally(d) && d.bumps ? ' · ' + jumpWord(d.bumps.length) : '') + ' · ' + cpWord(T.cpS.length) + tr(' · kronometer') + (r.bestTime ? tr(' · rekord {0}', fmt(r.bestTime, true)) : '')
+        upRace(d) ? kmTxt(T.raceLen, 1) + ' km' + climb + tr(' · dirka z {0} tekmeci', rivN(d)) + (r.bestRace ? tr(' · rekord {0}', fmt(r.bestRace, true)) : '') : isTT(d) && lapTT(d) ? kmTxt(T.len, 2) + ' km · ' + lapWord(lapsOf(d)).toLowerCase() + tr(' · kronometer') + (r.bestTime ? tr(' · rekord {0}', fmt(r.bestTime, true)) : '') : isTT(d) ? kmTxt(T.raceLen, 1) + ' km' + climb + (isRally(d) && jumps(d) ? ' · ' + jumpWord(jumps(d)) : '') + ' · ' + cpWord(T.cpS.length) + tr(' · kronometer') + (r.bestTime ? tr(' · rekord {0}', fmt(r.bestTime, true)) : '')
         : kmTxt(T.len, 2) + ' km · ' + tr('{0} ovinkov', T.corners.length) + ' · ' + lapWord(lapsOf(d)).toLowerCase() + (r.bestLap ? tr(' · rekord {0}', fmt(r.bestLap, true)) : '');
       if (wetRec(d) || winRec(d)) meta = meta.replace(tr(' · kronometer'), tr(' · kronometer') + condTxt(d));
       if (isTT(d) && medalOf(d, r.bestTime) >= 0) meta += ' ' + MEDAL_ICON[medalOf(d, r.bestTime)];
@@ -2052,7 +2176,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (pkRoads(d0).length) return sep + pkRoadCard(d0, d, sel, desc, modeSeg);   // (Pikes Peak: the road, asphalt or the historic gravel, and the way to drive it)
       if (W.length > 1) return sep + '<div class="track-card modes' + sel + '" data-track="' + d.id + '" role="button" tabindex="0"><canvas></canvas><div class="tc-head"><h3>' + Lang.of(d, 'name') + '</h3>' + modeSeg + '</div>' + desc + '</div>';
       return sep + '<button class="track-card' + sel + '" data-track="' + d.id + '"><canvas></canvas><h3>' + Lang.of(d, 'name') + '</h3>' + desc + '</button>'; }).join('');
-    requestAnimationFrame(() => list.querySelectorAll('.track-card').forEach(el => drawTrackMini(el.querySelector('canvas'), getTrack(el.dataset.track))));
+    requestAnimationFrame(() => trackMinis(list));
     fitSegs();   // (the tyres' row comes and goes with the track)
   }
   // a track loaded: its world built and its shaders compiled while the loading screen is up. The title demo on it is made only when a menu
@@ -2077,29 +2201,69 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
-  function ensureTrack(id, cb0) {
-    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
-    if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
+  // asked again before the last request was done (a tap during loading, a friend's next race): only the newest one counts. An older one's cb0 is
+  // never called, its fail at once; its files, when they come, build no world and leave the newer one's loading screen alone
+  // (tests/browser/spletna-prenos). The build itself is never broken off (its world is half in the scene, World's state is one for all): the newest
+  // request waits for its end (ldNext) and is asked again then: the same track is ready only now, another one is built after it (tests/browser/nalaganje-vmes)
+  let ldReq = 0, ldNext = null, ldBad = false;   // (the newest request's number; the one waiting for the build; the last build failed: its world is not whole)
+  let ldDrop = null, ldFiles = false;   // (what tells the newest one's caller it is dropped; its files still loading, its world not built yet)
+  function ensureTrack(id, cb0, fail, own) {   // (fail: its files could not be loaded, the player already told so, or a newer request came; own: the caller set the season itself, a replay's)
+    const no = ++ldReq, old = () => no !== ldReq, drop = ldDrop;
+    ldDrop = fail || null; ldFiles = ldWait = false;
+    if (drop) drop();
+    if (old()) return;   // (the dropped one's caller asked for another track)
+    if (ldBusy) { ldNext = [id, cb0, fail, own]; return; }
+    const cb = () => { ldWait = true; prometThen(track.def, () => { if (old()) return; ldWait = false; ldDrop = null; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+    if (!own && seaSync(id)) Render.setAtmos({ season: S.season, tod: S.tod });   // (the track's season before its world: a track of the north in winter, Sever v snegu)
+    if (track && track.def.id === id && !Render.worldStale && !ldBad) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
-    $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
-    $('loading').classList.remove('off');
-    if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
-      NaloziPodatke.nalozi(id).then(() => ensureTrack(id, cb), () => { $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
-      return;
-    }
-    setTimeout(() => {
-      const t0 = performance.now();
-      track = getTrack(id);
-      Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
-      applyDetailDist();   // the new world's far-vegetation cull distance for this tier
-      Render.precompile();
-      demo = null;
-      mm.img = null; mm.w = 0;
-      loadMs = performance.now() - t0;
-      cb();   // (the loading screen off once the traffic vehicles are in too)
-    }, 40);
+    const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
+    $('ld-msg').textContent = msg;
+    $('loading').classList.remove('off'); ldFiles = true;
+    // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
+    // for many seconds; now its bar moves between the steps and the message counts them. The world as before: the same calls in the same order
+    // (the new track and its world set in one step, so no frame sees the one without the other), the race's own set-up (cb) a step of its own
+    // The world itself over several frames too (Render.buildWorldSteps: World.build's heavy pieces one per frame, the world the same bit for bit);
+    // a step that returns true has more to do and runs again after the next frame
+    let gw = null;
+    const steps = [
+      () => { if (!gw) { track = getTrack(id); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
+        if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
+      () => Render.precompile(),
+    ];
+    let k = 0;
+    const again = () => { const q = ldNext; ldNext = null; if (q) { ldDrop = null; ensureTrack(...q); } return !!q; };   // (the newest request, asked during this build)
+    const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (as nvStart: a frame drawn, then the next step)
+    const next = () => {
+      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      ldBusy = false;
+      if (!again()) cb();   // (the loading screen off once the traffic vehicles are in too)
+    };
+    const go = () => setTimeout(() => { if (old()) return; ldFiles = false; loadMs = 0; ldBusy = true; ldBad = false; next(); }, 40);
+    trackFiles(id).then(go, () => { if (old()) return; ldDrop = null; ldFiles = false; $('loading').classList.add('off'); trackErr(); if (fail) fail(); });
   }
-  let loadMs = 0;   // (tests: how long the last track took to load)
+  // the track's world files, loaded only when a track needs them (docs/hitro-nalaganje.md step 5: World.need; the eager ones are there)
+  // the track's scenery data still in <link rel="x-lazy-script" data-tema> (js/data/<theme>.js that a file loaded at start needs, js/nalozi-podatke.js)
+  function needData(id) { return typeof NaloziPodatke === 'undefined' || NaloziPodatke.nalozeno(id) ? Promise.resolve() : NaloziPodatke.nalozi(id); }
+  function needWorld(id) { const d = Core.TRACKS.find(x => x.id === id); return World.need ? World.need(d ? d.theme : '') : Promise.resolve(); }
+  // all a track needs before it is built: its file first (a lazy track, js/tracks/glave.js), then its world's (World.need), then its data
+  const trackFiles = (id) => (Core.trackLoaded(id) ? Promise.resolve() : Core.loadTrack(id)).then(() => needWorld(id)).then(() => needData(id));
+  let loadMs = 0, ldBusy = false;   // (tests: how long the last track took to load)
+  // a track where it never snows (def.noWinter: true, docs/tropi-brez-zime.md): no winter on it. The menu does not offer it
+  // (js/menu.js nwT); a winter chosen elsewhere is set aside when such a track is loaded (the summer instead) and comes back with the
+  // next track that has one. A challenge driven in winter (an old link): its season the summer too
+  const noWinter = (d) => !!(d && d.noWinter);
+  let winterHeld = false;
+  function seasonGuard(id) {
+    const d = Core.TRACKS.find(x => x.id === id), nw = noWinter(d);
+    if (nw && S.season === 'winter') { winterHeld = true; S.season = 'summer'; } else if (!nw && winterHeld) { winterHeld = false; if (S.season === 'summer') S.season = 'winter'; } else return;
+    save(); applySettings(); Render.setAtmos({ season: S.season, tod: S.tod });
+  }
+  // (the guard around every load, ensureTrack itself as it was: before it, so the world is built out of winter, and again before the race,
+  // so a season the load itself sets for the track is guarded too; not while another world is being built (ldBusy): its season stays, the
+  // request waits (ldNext) and comes through here again)
+  const loadTrack = ensureTrack;
+  ensureTrack = function (id, cb, ...more) { if (!ldBusy) seasonGuard(id); loadTrack(id, () => { seasonGuard(id); cb(); }, ...more); };
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
     demo = new Core.Race(track, Object.assign({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: physOf(), rain: demoRain() }, demoField()));   // (the AI in the field of the demo's category: demoField)
@@ -2298,7 +2462,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   async function packStr(s) { if (typeof CompressionStream !== 'function') return null; return b64u(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); }
   async function unpackStr(p) { const b = atob(p.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
-  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nostartcam' && k !== 'tdgp-startcam') a.push(k); } return a; };
+  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nostartcam' && k !== 'tdgp-nosever' && k !== 'tdgp-startcam') a.push(k); } return a; };
   // (app: 'apex-racing' in the profile, ghost and challenge files and links is the game's first name: kept, so the ones saved or sent before still load)
   // (extra: the progress kept outside the tdgp- keys, the missions' records (Shramba.extras); an older game reads only data)
   function profExport() {
@@ -2446,7 +2610,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function chalImport(o) {   // a challenge from its link: the friend's ghost kept for its track (as a shared ghost), the challenge waiting, shown
     const c = chalOf(o); if (!c) return false;
     if ((c.ghost && !Shramba.keep('tdgp-fghost-' + c.track, JSON.stringify({ name: c.name, time: c.time, ghost: o.ghost }))) || !Shramba.keep(CHAL_KEY, JSON.stringify(o))) { toast(tr('Izziva ni bilo mogoče shraniti (premalo prostora).'), 3200); return false; }
-    chal = c; const d = Core.TRACKS.find(x => x.id === c.track); if (!c.lap) mkFriendPut(d, o.marks, c.cond.season);   // (the friend's tyre marks, as many as came with the link)
+    chal = c; const d = Core.TRACKS.find(x => x.id === c.track); if (noWinter(d) && c.cond.season === 'winter') c.cond.season = 'summer'; if (!c.lap) mkFriendPut(d, o.marks, c.cond.season);   // (the friend's tyre marks, as many as came with the link)
     S.track = d.id; if (Core.ways(d).length > 1) S.mode = c.lap ? 'race' : 'tt'; save(); refreshSegs(); chalBtn();
     if (bg !== 'race' || screen !== 'none') chalShow();
     return true;
@@ -2469,6 +2633,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function chalGo() {   // the challenge's run: its track and way, then alone with the friend's ghost (newRace 'chal')
     if (!chal) return;
     const C = chal, d = Core.TRACKS.find(x => x.id === C.track); S.track = d.id; if (Core.ways(d).length > 1) S.mode = C.lap ? 'race' : 'tt'; save();
+    if (noWinter(d) && C.cond.season === 'winter') C.cond.season = 'summer';   // (a saved challenge: no winter on this track)
     if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null;
     ensureTrack(C.track, () => newRace('chal'));
   }
@@ -2545,14 +2710,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function lpBound(k, build) {   // the fastest a key's run could be (s); 0 while not known (build: the track built for it, else only one built already)
     if (lpB.has(k)) return lpB.get(k);
-    const I = lpTable().get(k); if (!I || (!build && !trackCache.has(I.id))) return 0;
+    const I = lpTable().get(k); if (!I || (!build && !trackCache.has(I.id)) || !Core.trackLoaded(I.id)) return 0;
     const b = LPX.bound(getTrack(I.id), I, Core.MODELS); lpB.set(k, b); return b;
+  }
+  const lpLoading = new Set();
+  function lpLoad(k) {   // a key's track not loaded yet: load it, then show the Leaderboard again if it is still on that track
+    const I = lpTable().get(k); if (!I || Core.trackLoaded(I.id) || lpLoading.has(I.id)) return;
+    lpLoading.add(I.id);
+    Core.loadTrack(I.id).then(() => { lpLoading.delete(I.id); if (screen === 'board' && !lpList && recKey(boardId) === k) buildBoardScreen(); }, () => lpLoading.delete(I.id));
   }
   function lpRowsOf(k, build) {   // the table of a key: the friends' times and the player's, the fastest first ([{ id, name, ms, day, car, me }]);
     // build false: a track not built yet is not built for it, its friends' times wait for the check (the rows' wait)
     const S0 = lpS(), m = lpMine()[k], any = Object.keys(S0.friends).some(id => S0.friends[id].t[k]), me = m ? { name: S.name, ms: m[0], day: m[1], car: m[2] } : null;
     const b = any ? lpBound(k, build !== false) : 0;
-    if (any && build === false && !lpB.has(k)) return Object.assign(LPX.rows({ friends: {} }, k, me, 0), { wait: true });
+    // (also build true while its track is not loaded yet (I17): load it, the Leaderboard on show again after; never the unchecked times)
+    if (any && !lpB.has(k)) { if (build !== false) lpLoad(k); return Object.assign(LPX.rows({ friends: {} }, k, me, 0), { wait: true }); }
     return LPX.rows(S0, k, me, b);
   }
   // the menu's Friends view of a track in the way it is driven now: { n (friends' times), friends, place: { at, n } (the player's, with a
@@ -2581,7 +2753,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return '<div class="lp-box"><p class="ltab-h">' + tr('Prijatelji · {0}', esc(Lang.of(d, 'name'))) + condTxt(d) + '</p>' + (rs.some(r => !r.me)
       ? '<table class="ltab lp"><thead><tr><th>#</th><th>' + tr('Voznik') + '</th><th>' + tr('Avto') + '</th><th>' + tr('Čas') + '</th><th>' + tr('Zaostanek') + '</th><th>' + tr('Datum') + '</th></tr></thead><tbody>' +
         rs.map((r, i) => '<tr class="' + (r.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td><td class="nm">' + esc(lpCar(r.car) || '–') + '</td><td>' + fmt(r.ms / 1000, true) + '</td><td>' + (i ? sgn((r.ms - first) / 1000) : '') + '</td><td>' + lpDate(r.day) + '</td></tr>').join('') + '</tbody></table>'
-      : '<p class="desc small">' + tr(nf ? 'Prijatelji na tej progi še nimajo časov.' : 'Na lestvici še ni prijateljev. Pošlji jim svoje čase: ko ti pošljejo svoje, jih vidiš tukaj.') + '</p>') +
+      : '<p class="desc small">' + (rs.wait ? tr('Nalagam progo…') : tr(nf ? 'Prijatelji na tej progi še nimajo časov.' : 'Na lestvici še ni prijateljev. Pošlji jim svoje čase: ko ti pošljejo svoje, jih vidiš tukaj.')) + '</p>') +
       '<div class="btns horiz gh-btns"><button class="btn mini" data-act="lp-send">' + tr('Pošlji svoje čase') + '</button>' + (nf ? '<button class="btn mini" data-act="lp-list">' + tr('Prijatelji ({0})', nf) + '</button>' : '') + '</div></div>';
   }
   /* ---------------- the world leaderboard (Svetovna lestvica, docs/svetovna-lestvica.md, »V igri«): js/svet.js sends a new best time trial
@@ -2890,7 +3062,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // three amber start lights on at once (#h-lights.cd3, the gantry's lamps amber too), one out every SC_STEP s, the green light after the
   // last; the camera far and high behind the car closing in on it ever slower until it is the chase view at the green light. Not online
   // (both phones keep the host's 1.3 s and the five lights), not in a time trial, qualifying or the school, nor in the run from the police;
-  // from a flying start (an open road, e.g. the default Ghoufi, or a big field on a circuit) without the lights, the field rolling (scFly). Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
+  // from a flying start (an open road, e.g. the default Chapman's Peak, or a big field on a circuit) without the lights, the field rolling (scFly). Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
   // they ask (window.__game.startCamForce(1))
   const SC_STEP = 1.0, SC_N = 3;
   let scV = 0, scForce = 0, scFly = 0;   // (scFly: from a flying start, an open road or a big field on a circuit: no lights, the race under way, the same 3 s)
@@ -2905,6 +3077,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
     Napake.pusti();   // (the race before, if any: kept among Zadnji posnetki when over the finish, js/napake.js)
+    try { const sw = typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller; if (sw) sw.postMessage('leno-vse'); } catch (e) { }   // (sw.js: the first race has begun, the rest of the lazy files are saved in the background now, also on mobile data; docs/hitro-nalaganje.md, korak 8)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();   // (a time trial over the finish: among Najboljše vožnje when valid, js/najboljse.js)
     if (repro) repro.R = Core.rng((repro.seed * 2731 + 19) >>> 0);   // (the test mode: this race's draws from its seed, from the start)
     const ch = mode === 'chal' && chal && chal.track === track.def.id && !(mp && mp.race) ? chal : null;   // a friend's challenge: alone, with the friend's car and conditions
@@ -2920,11 +3093,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (cr < 0) champRun = false;
     const FM = cr >= 0 ? champField() : null;   // (a championship round: the rivals in the field of the car it was started with)
     const quali = mode === 'quali' && qualiOn(track.def), nAI = tt || chase ? 0 : duel ? 1 : cr >= 0 ? (cd.pot ? Math.min(champN(), track.def.raceRivals || track.def.rivals || CH_AI, rivMax(track.def)) : champN()) : pick >= 0 ? pick : track.def.raceRivals || track.def.rivals || NUM_AI;   // (a championship round: its own 19 in every round; the Nordschleife's race its 99)
-    if (quali && !(qual && qual.id === track.def.id && qual.cr === cr && !qual.res)) { const W = weatherOf(track.def); qual = { id: track.def.id, cr, seed: repro ? repro.seed : (Math.random() * 1e6) | 0, rain: W.rain, wx: W.wx, storm: !!W.storm, nAI: Core.fieldSize(fieldFor(M, FM), nAI), pm: M, fm: FM, back: track.qualiBack(), diff: cr >= 0 ? champ.diff : S.difficulty, phys: physOf(), sims: null, lap: 0, res: null }; }   // (as many rivals as the race will have: a big vehicle's field is smaller)
+    const kWxR = cr >= 0 && cd.krog && !wxNext && Array.isArray(champ.wx) && champ.wx[cr] ? { rain: champ.wx[cr] === 'dez' ? 1 : 0, wx: null, storm: false } : null;   // (CIRCUIT: the round's weather fixed at the cup's start, Kariera.vreme)
+    if (quali && !(qual && qual.id === track.def.id && qual.cr === cr && !qual.res)) { const W = kWxR || weatherOf(track.def); qual = { id: track.def.id, cr, seed: repro ? repro.seed : (Math.random() * 1e6) | 0, rain: W.rain, wx: W.wx, storm: !!W.storm, nAI: Core.fieldSize(fieldFor(M, FM), nAI), pm: M, fm: FM, back: track.qualiBack(), diff: cr >= 0 ? champ.diff : S.difficulty, phys: physOf(), sims: null, lap: 0, res: null }; }   // (as many rivals as the race will have: a big vehicle's field is smaller)
     const Q = !quali && !on && !tt && qual && qual.res && qual.id === track.def.id && qual.cr === cr ? qual : null;   // the race after qualifying
     if (!quali && !Q) qual = null;
     if (quali) { qual.lapShown = false; qual.wait = false; }
-    const W = ch ? { rain: ch.cond.rain, wx: null, storm: false } : quali || Q ? { rain: qual.rain, wx: qual.wx, storm: qual.storm } : weatherOf(track.def);   // (qualifying: the weather at the start of the race to come, no change during the lap)
+    const W = ch ? { rain: ch.cond.rain, wx: null, storm: false } : quali || Q ? { rain: qual.rain, wx: qual.wx, storm: qual.storm } : kWxR || weatherOf(track.def);   // (qualifying: the weather at the start of the race to come, no change during the lap)
     wxWet = null;   // (the start of a changing day, rolled in the menu, is for this start only: not left over, unused by a challenge, the race after qualifying or another weather, for a later start)
     const solo = tt || quali || !!ch, lapRun = !!ch && !tt;   // (alone: a time trial, qualifying, a challenge: its time trial or a circuit's flying lap)
     const vnosOk = typeof Vnos !== 'undefined' && solo && !on && !school && !nv && !MS.cur && !(prvi && prvi.race);   // (Svetovna lestvica: a run alone is repeatable and its input recorded, js/vnos.js)
@@ -2941,14 +3115,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     } else if (school) {   // the driving school: alone, the lesson's car, dry; the braking lesson from the start of the straight
       school = { L: school.L, on: 0, all: 0, D: { pts: 0, chain: 0, calm: 0, best: 0, lost: 0 } };
       race = new Core.Race(track, schoolOpts(school.L));
-      if (school.L.id === 'brake') placeAt(race.player, track, BRAKE_S0); else if (school.L.id === 'drift') placeAt(race.player, track, DRIFT_S0);   // (the drift: before Štajerska's turn 4)
+      if (school.L.id === 'k') { ksPlace(race.player, track, KS[school.L.k]); ksInit(school, track); } else if (school.L.id === 'brake') placeAt(race.player, track, BRAKE_S0); else if (school.L.id === 'drift') placeAt(race.player, track, DRIFT_S0);   // (the drift: before Štajerska's turn 4)
     } else if (nv) {   // NEW VERSION · TEST 1: alone, no laps to count (free driving), dry
       race = new Core.Race(track, Object.assign(mine, { numAI: 0, playerGrid: 1, laps: 999, fuel: false, damage: +S.damage, phys: physOf(), rain: 0, weather: null, tyres: false, compounds: false, flags: false, chars: false, slip: false, faults: false, radio: false, launch: false }));   // (no lights: no start reaction)
       race.nv = true;
     } else race = new Core.Race(track, Object.assign(mine, {   // time trial: alone on the start line, one run to the finish; qualifying: alone, one flying lap
       numAI: solo ? 0 : nAI, numSet: !solo && pick >= 0 || undefined, playerGrid: solo || chase ? 1 : duel ? 2 : Q ? Q.res.grid : PLAYER_GRID, aiOrder: Q ? Q.res.order : undefined, qualiBack: quali ? qual.back : lapRun ? track.qualiBack() : 0,
-      laps: ch && ch.laps ? ch.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.laps ? cd.laps : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps)
-      fuel: !solo && !!S.fuel, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && LEN_K[S.length] > 1, flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
+      laps: ch && ch.laps ? ch.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.krogi && cd.krogi[cd.krog ? cr : track.def.id] ? cd.krogi[cd.krog ? cr : track.def.id] : cr >= 0 && cd.laps ? cd.laps : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps; the career's stages: Kariera KROGI, by the track; CIRCUIT, OPEN ROADS: by the round)
+      fuel: !solo && (!!S.fuel || (cr >= 0 && !!cd.krog && !!track.def.pit)), fuelTank: cr >= 0 && cd.krog ? 0.6 : undefined, fuelDnf: cr >= 0 && !!cd.krog,   // (CIRCUIT: a tank for 60 % of the race, one stop a must, dry = out)
+      aiLevel: cr >= 0 && cd.krog && typeof Kariera !== 'undefined' && Kariera.krogAI ? Kariera.krogAI(cd.id, champ.diff) : undefined, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && LEN_K[S.length] > 1, flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
       traffic: duel, police: chase, flying: flyGo && !Q ? FLY_T : 0, chars: !solo, slip: !solo && (+S.slip === 2 ? 2 : !!S.slip), faults: !solo && !!S.faults, radio: !solo && !school && !!S.radio, rival: !solo && inCareer() && career.rival ? career.rival.k : undefined,
       tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch)
       voznja: solo || chase || duel ? undefined : voznjaOf(track.def)   // (the rivals on the player's driving: a race with rivals)
@@ -2966,14 +3141,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.setStorm(race.storm);
     race.endu = !on && !solo && !school && !track.def.open && S.length === 'endurance';   // an endurance race: from the afternoon into the night (enduStep)
     Render.setLine(lineWant());   // (the racing line helper: the setting, or the school's lesson of it)
-    Render.setMarks(school && school.L.id === 'brake' ? [150, 100, 50].map(m => ({ s: BRAKE_S0 + BRAKE_RUN - m, kind: 'board', label: String(m) })).concat([{ s: BRAKE_S0 + BRAKE_RUN, kind: 'stop', label: 'STOP' }]) : null);
-    Input.setOptions({ autoGas: !!S.autoGas && !(school && school.L.id === 'start') });   // (the start lesson: the throttle is the player's own, the reaction counts)
+    Render.setMarks(school && school.L.id === 'k' ? ksMarks(KS[school.L.k]) : school && school.L.id === 'brake' ? [150, 100, 50].map(m => ({ s: BRAKE_S0 + BRAKE_RUN - m, kind: 'board', label: String(m) })).concat([{ s: BRAKE_S0 + BRAKE_RUN, kind: 'stop', label: 'STOP' }]) : null);
+    Input.setOptions({ autoGas: !!S.autoGas && !(school && (school.L.id === 'start' || school.L.id === 'k')) });   // (the start lesson: the throttle is the player's own, the reaction counts)
     $('hud').classList.toggle('school', !!school); $('res-school').classList.add('off'); $('res-replay').classList.remove('off');
     if (race.endu) { Render.setTodK(0); enduK = 0; } else Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     Render.resetCam();
-    Render.precompile(true);   // (the cars' shaders and every picture on the GPU now, before the intro: not in the first frames after the green light, docs/zatikanje-start.md)
+    Render.precompile(true, race.endu);   // (an endurance race: also the night's lights, js/render.js nightRehearsal) (the cars' shaders and every picture on the GPU now, before the intro: not in the first frames after the green light, docs/zatikanje-start.md)
     adaptBreak();
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
     introLen = 1.3; endPodium();
@@ -3046,14 +3221,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const bar = box.querySelector('#nv-bar'), pct = box.querySelector('#nv-pct'); let f = 0;
     const setP = (v) => { f = Math.max(f, Math.min(1, v)); bar.style.width = (f * 100).toFixed(1) + '%'; pct.textContent = Math.round(f * 100) + ' %'; };
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (the bar drawn before the next step of the build)
-    const done = () => { box.remove(); paused = false; nv.loading = false; Input.reset(); };
+    const done = () => { box.remove(); paused = false; nv.loading = false; Input.reset();
+      if (Number.isInteger(nv.task) && nv.built && typeof NVSchool !== 'undefined') { const t = nv.task; nv.task = null; setTimeout(() => { if (nv && nv.built) NVSchool.start('c', t); }, 400); } };   // (SCHOOL on the career's map, 17. 12.: its task at once)
     const fail = (e) => { nv.err = String(e && e.message || e); console.error('the new map failed', e); toast(tr('Nove mape ni bilo mogoče naložiti.'), 3000); done(); };
     // the build in steps (window.MK.hub4G: a step each yield), the bar by each step's share of the whole (NV_STEPS: measured), then the rest after it
     const build = () => {
       let g = null, H = null, k = 0; nv.times = window.__nvT = []; let t0 = performance.now();
       const tick = (name) => { const t = performance.now(); nv.times.push([name, Math.round(t - t0)]); t0 = t; };
       const hooks = () => { const H3 = H.H3; track.ground2 = H3.tun ? (x, z, y) => H3.tun.groundL(x, z, y) : (x, z) => H3.ground(x, z); if (H3.tun) track.wall2 = (x, z, y, out) => H3.tun.wall(x, z, y, out); if (H3.bankR) track.bank2 = (x, z, out) => H3.bankR.tilt(x, z, out); if (H3.mxIn) track.rough2 = H3.mxIn; track.free = [-350, 411, -400, 314]; if (window.MK.surfGrid) track.surf2 = window.MK.surfGrid();
-        if (typeof NVMenu !== 'undefined') NVMenu.init(H3, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVWalls !== 'undefined') NVWalls.init(H3); if (typeof NVHeli !== 'undefined') NVHeli.init(H3, track, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVRide !== 'undefined') NVRide.init(H3, track, { player: race.player }); if (typeof NVWater !== 'undefined') NVWater.init(H3, track); };
+        if (typeof NVMenu !== 'undefined') NVMenu.init(H3, { car: () => (race.player.m && race.player.m.name) || '', onRecord: careerSola }); if (typeof NVWalls !== 'undefined') NVWalls.init(H3); if (typeof NVHeli !== 'undefined') NVHeli.init(H3, track, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVRide !== 'undefined') NVRide.init(H3, track, { player: race.player }); if (typeof NVWater !== 'undefined') NVWater.init(H3, track); };
       const bake = () => { if (typeof NVBake !== 'undefined') nv.bake = NVBake.bake(Render.scene, { world: Render.world }); nv.built = true; const p = race.player; nv.home = { x: p.x, z: p.z, h: p.h }; Render.resetCam(); };
       const tail = () => { try { hooks(); tick('hooks'); } catch (e) { fail(e); return; } setP(NV_STEPS.hooks); paint(() => { try { bake(); tick('bake'); } catch (e) { fail(e); return; } setP(1); paint(done); }); };
       const step = () => { let r; try { r = g.next(); } catch (e) { fail(e); return; } tick(r.done ? 'end' : r.value); k++;
@@ -3066,7 +3242,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const load = (k, next) => { const tag = document.querySelector('link[data-lazy="' + k + '"]'), sc = document.createElement('script');
       sc.src = tag ? tag.getAttribute('href') : 'js/' + k + '.js'; sc.onload = () => { setP(f + NV_STEPS.load / 4); next(); }; sc.onerror = () => { nv.err = 'load'; toast(tr('Nove mape ni bilo mogoče naložiti.'), 3000); done(); };
       document.head.appendChild(sc); };
-    load('newmap', () => load('nvpark', () => load('nvbase', () => load('nvsite', () => load('nvedge', () => load('nvboat', () => load('nvmenu', () => load('nvschool', () => load('nvbake', () => load('nvwalls', () => load('nvheli', () => load('nvride', () => load('nvwater', () => load('nvfair', later))))))))))))));   // (the map, its park, its rescue base and lot, its course for jet skis, its garages' menus, the driving school's tasks, the merging of its still meshes for the phones, its walls of fence the car pushes, its helicopter that flies, the rides the car rides)
+    misLoad(() => load('newmap', () => load('nvpark', () => load('nvbase', () => load('nvsite', () => load('nvedge', () => load('nvboat', () => load('nvmenu', () => load('nvschool', () => load('nvbake', () => load('nvwalls', () => load('nvheli', () => load('nvride', () => load('nvwater', () => load('nvfair', later)))))))))))))), () => { nv.err = 'load'; toast(tr('Nove mape ni bilo mogoče naložiti.'), 3000); done(); });   // (the missions first: their kit, MisKit, the new map's jet skis and fire engine)   // (the map, its park, its rescue base and lot, its course for jet skis, its garages' menus, the driving school's tasks, the merging of its still meshes for the phones, its walls of fence the car pushes, its helicopter that flies, the rides the car rides)
   }
   // the wait bar: where it stands after loading the scripts, after each step of the build (hub4G's yields), after the map's hooks; from the build's times (nv.times)
   const NV_STEPS = { load: 0.06, y0: 0.086, y1: 0.087, y2: 0.095, y3: 0.096, y4: 0.104, y5: 0.156, y5a: 0.157, y5b: 0.171, y5c: 0.173, y5d: 0.177, y5e: 0.18, y5f: 0.182, y5g: 0.183, h0: 0.185, h1: 0.188, h2: 0.191, h3: 0.219, y6: 0.219, y7: 0.226, y8: 0.244, y9: 0.489, y10: 0.516, y11: 0.523, y12: 0.68, y13: 0.68, y14: 0.705, y15: 0.735, y16: 0.738, y17: 0.742, y18: 0.746, y19: 0.747, y20: 0.747, y21: 0.825, y22: 0.878, end: 0.88, hooks: 0.899 };
@@ -3117,6 +3293,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     paused = false; phase = 'none'; race = null; bg = 'demo'; Comm.stop(); Comm.setRadioMode(false); rdOn = false; radioReset(); ghRec = ghPlay = ghLap = ghFr = null; qual = null; Render.setGhost(null, true); Render.setGhostF(null, true);
     school = null; prvi = null; Render.setLine(false); Render.setMarks(null); Input.setOptions({ autoGas: !!S.autoGas }); $('hud').classList.remove('school'); MS.stop(); ZB.stop();
     Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
+    seaSync(S.track); seaTrk = S.track;   // (the menu's track again: its season, Sever v snegu)
     demoShow(); Render.resetCam(); Render.setStorm(S.weather === 'storm'); Render.setAtmos({ season: S.season, tod: S.tod }, true);   // (after an endurance race: the time of day of the setting again)
     setLights(0, false);
     showScreen('title'); refreshSegs();
@@ -3221,6 +3398,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     requestAnimationFrame(() => { const tb = $('board-tabs'), se = tb.querySelector('.sel'); if (!se) return; const a = se.getBoundingClientRect(), b = tb.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) tb.scrollTop += a.top - b.top - 4; });   // (the chosen track's tab in sight in the scrolling strip)
     if (lpList && LPX) { $('board-body').innerHTML = lpListHTML(); $('board-body').scrollTop = 0; return; }   // (Prijatelji: the friends on the leaderboard)
     let h;
+    if (isTT(d) && needTracks([d.id], buildBoardScreen)) return;   // (a time trial's checkpoints)
     if (isTT(d)) {
       const board = Array.isArray(r.board) ? r.board : [], T = getTrack(d.id);
       if (!board.length) h = '<p class="board-empty">' + tr(lapTT(d) ? 'Na tej progi še ni časov. Odpelji kronometer in postavi prvi rekord!' : isRally(d) ? 'Na tej progi še ni časov. Odpelji preizkušnjo in postavi prvi rekord!' : 'Na tej progi še ni časov. Odpelji vzpon in postavi prvi rekord!') + '</p>';
@@ -3287,7 +3465,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (b > 0.2 && v > 8 && !P.air) { D.chain += v * b * dt * 10; D.calm = 0; }
     else if (D.chain > 0 && (D.calm += dt) > 0.6) { D.pts += D.chain; D.best = Math.max(D.best, D.chain); D.chain = 0; D.calm = 0; }
   }
-  const schoolOpts = (L) => L.id === 'prvi' ? prviOpts1() : ({ numAI: 0, playerGrid: 1, laps: L.id === 'line' ? 1 : 99, playerModel: modelById(SCHOOL_CAR), playerUpg: upgNorm(null), playerSetup: { wing: 1, gear: 1 }, playerColor: PLAYER_COLORS[colNow()], playerNum: carNum(),
+  const schoolOpts = (L) => L.id === 'prvi' ? prviOpts1() : ({ numAI: 0, playerGrid: 1, laps: L.id === 'line' ? 1 : 99, playerModel: modelById(L.car || SCHOOL_CAR), playerUpg: upgNorm(null), playerSetup: { wing: 1, gear: 1 }, playerColor: PLAYER_COLORS[colNow()], playerNum: carNum(),
     seed: 1, difficulty: 1, assist: S.assist, damage: 0, phys: physOf(), teza: S.teza, rain: 0, launch: L.id === 'start' });   // (the start's reaction and its wheelspin: in the start lesson only)
   function placeAt(c, T, s, R = race) {   // (the braking and the drift lessons: the car standing at s on the ideal line; R: its race)
     const i = T.idx(s), off = T.rl[i];
@@ -3316,6 +3494,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function schoolMedal(L, v) { if (v == null || !Number.isFinite(v)) return -1; const m = schoolMedals(L), lo = schoolLower(L); for (let k = 0; k < 3; k++) if (lo ? v <= m[k] : v >= m[k]) return k; return -1; }
   const schoolVal = (L, v) => !Number.isFinite(v) ? '–' : L.id === 'start' ? Lang.dec(v.toFixed(2)) + ' s' : L.id === 'brake' ? Lang.dec(v.toFixed(2)) + ' m' : L.id === 'line' ? Math.round(v) + ' %' : numDot(Math.round(v)) + tr(' točk');
   function buildSchoolScreen() {
+    if (needTracks([...new Set(SCHOOL.map(L => L.track))], buildSchoolScreen)) return;   // (each lesson's medals: the autopilot drives it)
     $('school-list').innerHTML = SCHOOL.map(L => { const m = schoolMedals(L), R = schoolRec(L), lo = schoolLower(L);
       return '<div class="sch' + (R.medal === 0 ? ' gold' : '') + '"><div class="sch-h"><b>' + esc(tr(L.name)) + '</b><span class="sch-m">' + (R.medal >= 0 ? MEDAL_ICON[R.medal] : '') + '</span></div>' +
         '<p>' + esc(tr(L.goal)) + '</p><p class="sch-t">' + m.map((x, k) => MEDAL_ICON[k] + ' ' + (lo ? '\u2264 ' : '\u2265 ') + schoolVal(L, x)).join(' \u00b7 ') + '</p>' +
@@ -3328,6 +3507,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function schoolStep(P, dt, inp) {   // (after each physics step)
     const s = school, L = s.L, T = track; if (s.done) return;
+    if (L.id === 'k') { if (phase === 'racing') ksStep(s, P, dt); return; }   // (the career's SCHOOL task)
     if (phase === 'lights' && L.id === 'start' && inp && inp.thr > 0.5) { schoolEnd(null, tr('Prehiter štart: plin je bil pritisnjen, preden so ugasnile luči.')); return; }
     if (phase !== 'racing') return;
     if (s.s0 == null) s.s0 = P.q.s;
@@ -3359,6 +3539,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function schoolHUD() {   // the lesson's line at the top: what to do, how it goes
     const s = school, L = s && s.L; if (!L) return;
+    if (L.id === 'k') { setText('h-school', ksHUD(s)); return; }
     const v = s.live, txt = L.id === 'start' ? (phase === 'racing' ? tr('ŠTART · {0} s · {1} m', Lang.dec(race.time.toFixed(2)), Math.max(0, Math.round(v || 0))) : tr('ŠTART · plin šele, ko ugasnejo luči')) :
       L.id === 'brake' ? tr('ZAVIRANJE · do črte STOP {0} m', v == null ? BRAKE_RUN : Math.max(0, Math.round(v))) : L.id === 'line' ? tr('LINIJA · na liniji {0} %', Math.round(v == null ? 100 : v)) :
       L.id === 'prvi' ? tr('POSKUSNA VOŽNJA · še {0} s', Math.max(0, Math.ceil(v == null ? PRVI_T : v))) :
@@ -3382,6 +3563,138 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('res-table').querySelector('tbody').innerHTML = M.map((x, k) => '<tr' + (k === m ? ' class="me"' : '') + '><td>' + MEDAL_ICON[k] + ' ' + tr(['Zlato', 'Srebro', 'Bron'][k]) + '</td><td>' + (lo ? '\u2264 ' : '\u2265 ') + schoolVal(L, x) + '</td></tr>').join('') +
       '<tr><td>' + tr('Tvoj rezultat') + '</td><td>' + schoolVal(L, v) + '</td></tr><tr><td>' + tr('Tvoj najboljši') + '</td><td>' + schoolVal(L, cur.best) + '</td></tr>';
     $('res-restart').dataset.act = 'restart'; $('res-restart').textContent = tr('Ponovi vajo'); $('res-replay').classList.add('off'); $('res-school').classList.remove('off');
+    showScreen('results');
+  }
+
+  /* ---------------- SCHOOL of the career (18. 12.): the road licence's 12 tasks (Kariera.SOLA, the same order) on real tracks, each
+     in its own car (the table the user confirmed on 18. 12.: »Naloga · Proga · AVTO«), in the driving school's frame (school.L.id 'k').
+     A task: its place on the track (s0, d0: the start along the road and across it, +d right; h0: the heading off the road's), its
+     objects (cones, parked cars, boxes, lines: p metres on from s0, d across) and its stages in order (st). The checks are logical (the
+     car's place against the objects, no new solids); a cone touched +2 s, a parked car touched ends the task. val: what is graded,
+     lower is better (time: s with the cones' penalty; gap: m to the line; dist: the stopping distance, m; touch: the cones touched),
+     lim: the 1st, 2nd and 3rd place (Kariera.solaZapis: 1st-3rd passes). The roundabout of Luanda: no roundabout on the track by OSM
+     (the nearest 277 m off, Avenida da Praia do Bispo), so one of cones on the seafront (Marginal, s 3700) ---------------- */
+  const KS_SL = (p0, n, step, d = 0) => Array.from({ length: n }, (_, k) => [p0 + k * step, d]);
+  const KS_GATE = (p, lo, hi) => [[p, lo - 0.25], [p, hi + 0.25]];
+  const KS = [
+    { track: 'pembrey', car: 'kolibri', s0: -60, d0: 2, val: 'time', lim: [95, 110, 130], cones: [582, 1164, 1746, 2329].flatMap(p => KS_GATE(p + 60, -5, 5)),
+      st: [1, 2, 3].map(k => ({ t: 'gate', p: 60 + k * 582, lo: -5.5, hi: 5.5 })).concat([{ t: 'gate', p: 2389, lo: -5.5, hi: 5.5 }]), go: 'Odpelji krog skozi 4 vrata iz stožcev' },
+    { track: 'bikernieki', car: 'jezek', s0: 1400, d0: 2, val: 'time', lim: [6, 8, 11], boxes: [{ p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0, col: '#f2c200' }],
+      st: [{ t: 'box', p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0 }], go: 'Speljí in se ustavi v rumenem okvirju' },
+    { track: 'lusail', car: 'miska', s0: 4990, d0: 2, val: 'gap', lim: [1, 3, 6], lines: [{ p: 310 }],
+      st: [{ t: 'line', p: 310, vmin: 50, max: 15 }], go: 'Do 50 km/h, nato se ustavi pred belo črto' },
+    { track: 'zandvoort', car: 'kuna', s0: 95, d0: 0, h0: 0, val: 'time', lim: [14, 18, 25], cones: KS_SL(35, 6, 15), lines: [{ p: 140 }],
+      st: [{ t: 'slalom', ps: [35, 50, 65, 80, 95, 110], d: 0 }, { t: 'end', p: 140 }], go: 'Slalom: 6 stožcev izmenično, nobenega ne zadeni' },
+    { track: 'buriram', car: 'ris', s0: 1100, d0: 1, val: 'time', lim: [35, 45, 60], cones: [[50, -4], [64, -4]],
+      st: [{ t: 'eight', a: [50, -4], b: [64, -4], need: 3.6 * Math.PI }], go: 'Osmica: dvakrat okoli obeh stožcev, okoli vsakega v svojo smer' },
+    { track: 'sakhir', car: 'levs', s0: -20, d0: 2.5, val: 'time', lim: [25, 35, 50], boxes: [{ p: 60, d: -4.5, len: 5, wid: 2.7, rot: Math.PI / 2, col: '#ffffff' }], cars: [[60 - 3.1, -4.5, Math.PI / 2], [60 + 3.1, -4.5, Math.PI / 2]],
+      st: [{ t: 'box', p: 60, d: -4.5, len: 5, wid: 2.7, rot: Math.PI / 2, back: true }], go: 'Vzvratno parkiraj v prosti prostor med avtoma' },
+    { track: 'livorno', car: 'raketa', s0: 40, d0: 2.5, val: 'time', lim: [25, 35, 50], boxes: [{ p: 93, d: 4.7, len: 6.5, wid: 2.3, rot: 0, col: '#ffffff' }], cars: [[93 - 5.6, 4.7, 0], [93 + 5.6, 4.7, 0]],
+      st: [{ t: 'box', p: 93, d: 4.7, len: 6.5, wid: 2.3, rot: 0 }], go: 'Vzporedno parkiraj ob robniku med avtoma' },
+    { track: 'seoul', car: 'vidra', s0: 605, d0: 3.6, h0: -1.1, val: 'time', lim: [8, 11, 15],
+      st: [{ t: 'lane', p0: 12, p1: 50, side: 1 }, { t: 'end', p: 50, al: true }], go: 'Zavij desno na cesto, v svoj pas' },
+    { track: 'chapman', car: 'osa', s0: 1420, d0: -2.7, val: 'dist', lim: [36, 42, 50],
+      st: [{ t: 'emerg', p0: 120, p1: 240, v: 75, dist: 50 }], go: 'Do 80 km/h; ko se prižge rdeča tabla, se ustavi pred njo' },
+    { track: 'luanda', car: 'levk', s0: 3620, d0: 2.3, val: 'time', lim: [20, 26, 35], cones: Array.from({ length: 8 }, (_, k) => [80 + 1.6 * Math.cos(k * Math.PI / 4), 1.6 * Math.sin(k * Math.PI / 4)]),
+      st: [{ t: 'wind', p: 80, d: 0, need: -2.5 * Math.PI, exit: 120 }], go: 'Enkrat okoli otoka (otok na levi), nato naprej' },
+    { track: 'hakone', car: 'merjasec', s0: 120, d0: 2.4, val: 'touch', lim: [0, 1, 2], cones: [[105, 0.3, 5], [125, -5, -0.3], [135, -5, -0.3], [155, 0.3, 5], [165, 0.3, 5]].flatMap(([p, lo, hi]) => KS_GATE(p, lo, hi)),
+      st: [{ t: 'gate', p: 105, lo: 0.3, hi: 5.2, vmin: 45 }, { t: 'gate', p: 125, lo: -5.2, hi: -0.3 }, { t: 'gate', p: 135, lo: -5.2, hi: -0.3 }, { t: 'gate', p: 155, lo: 0.3, hi: 5.2 }, { t: 'gate', p: 165, lo: 0.3, hi: 5.2 }, { t: 'end', p: 180 }],
+      go: 'Pri 50 km/h med stožci v levi pas in nazaj' },
+    { track: 'portomoniz', car: 'sokol', s0: 1100, d0: 2, val: 'time', lim: [70, 80, 90], cones: KS_SL(50, 5, 18), lines: [{ p: 370 }], boxes: [{ p: 580, d: 3.4, len: 6, wid: 2.4, rot: 0, col: '#ffffff' }],
+      st: [{ t: 'slalom', ps: [50, 68, 86, 104, 122], d: 0 }, { t: 'line', p: 370, vmin: 40, max: 6 }, { t: 'box', p: 580, d: 3.4, len: 6, wid: 2.4, rot: 0 }], go: 'Slalom, zaviranje do črte in parkiranje pri razgledišču' },
+  ];
+  const ksL = (i) => ({ id: 'k', k: i, track: KS[i].track, car: KS[i].car, name: Kariera.SOLA[i].en });
+  function ksXZ(T, s, d) { const f = ((s % T.len) + T.len) % T.len / T.ds, i = Math.floor(f) % T.N; return { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, h: T.hd[i], i }; }   // (as Render.setMarks puts them)
+  function ksPlace(c, T, K) {   // the car standing at the task's start
+    const w = ksXZ(T, K.s0, K.d0); c.place(w.x, w.z, w.h + (K.h0 || 0)); if (T.hasElev) c.y = c.py = T.hy[w.i];
+    c.q = T.query(c.x, c.z, w.i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; if (race && race.putBack) race.putBack(c);
+  }
+  function ksMarks(K, extra) {   // the task's objects for Render.setMarks
+    const s = (p) => K.s0 + p, L = [];
+    for (const [p, d] of K.cones || []) L.push({ s: s(p), d, kind: 'cone' });
+    for (const [p, d, rot] of K.cars || []) L.push({ s: s(p), d, rot, kind: 'car' });
+    for (const b of K.boxes || []) L.push({ s: s(b.p), d: b.d, len: b.len, wid: b.wid, rot: b.rot, col: b.col, kind: 'box' });
+    for (const l of K.lines || []) L.push({ s: s(l.p), kind: 'line' });
+    return extra ? L.concat(extra) : L;
+  }
+  function ksInit(s, T) {   // the task's state at the start (newRace)
+    const K = KS[s.L.k], obj = (p, d) => { const w = ksXZ(T, K.s0 + p, d); return { x: w.x, z: w.z, h: w.h }; };
+    Object.assign(s, { K, k: 0, prog: 0, pen: 0, nTouch: 0, vmax: 0, side: 0, sl: 0, wa: 0, wb: 0, wq: null, still: 0,
+      cones: (K.cones || []).map(([p, d]) => Object.assign(obj(p, d), { hit: false })), cars: (K.cars || []).map(([p, d, rot]) => Object.assign(obj(p, d), { rot })) });
+  }
+  const ksAng = (x, z, o) => Math.atan2(z - o.z, x - o.x);
+  const ksDA = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  function ksStep(s, P, dt) {   // (schoolStep: after each physics step in the race)
+    const K = s.K, T = track, St = K.st[s.k]; if (!St) return;
+    const dp = wrapD(P.q.s - (s.sq == null ? P.q.s : s.sq), T.len); s.sq = P.q.s; s.prog += dp;
+    const v = Math.abs(P.speed), f = { x: Math.cos(P.h), z: Math.sin(P.h) }, d = P.q.d, front = s.prog + P.m.a + 0.9; s.vmax = Math.max(s.vmax, v);
+    for (const c of s.cones) if (!c.hit && Math.hypot(P.x - c.x, P.z - c.z) < 1.15) { c.hit = true; s.pen += 2; s.nTouch++; showMsg(tr('STOŽEC +2 s'), 'slow', 1); Sfx.beep(330, 0.08, 0.1); }
+    for (const c of s.cars) {   // (a parked car: its box 4.4 × 1.9 m, the player's ~1 m round)
+      const a = (c.h + c.rot), ux = P.x - c.x, uz = P.z - c.z, lx = ux * Math.cos(a) + uz * Math.sin(a), lz = -ux * Math.sin(a) + uz * Math.cos(a);
+      if (Math.abs(lx) < 2.2 + 1.2 && Math.abs(lz) < 0.95 + 0.85) return ksEnd(null, tr('Dotik parkiranega avta.'));
+    }
+    const at = (p) => s.prog >= p, ii = T.idx(P.q.s), tdot = Math.cos(P.h - T.hd[ii]), ndot = f.x * T.nx[ii] + f.z * T.nz[ii];   // (tdot: along the road, ndot: across, to the right)
+    if (race.time > (K.val === 'time' ? K.lim[2] * 2 + 20 : 120)) return ksEnd(null, tr('Prepočasi.'));
+    const next = () => { s.k++; s.still = 0; if (!K.st[s.k]) ksDone(); };
+    if (St.t === 'gate') {
+      if (at(St.p)) { if (St.vmin && v * 3.6 < St.vmin) return ksEnd(null, tr('Prepočasi: {0} km/h, potrebnih je vsaj {1}.', Math.round(v * 3.6), St.vmin)); if (d < St.lo || d > St.hi) return ksEnd(null, tr('Mimo vrat iz stožcev.')); next(); }
+    } else if (St.t === 'slalom') {
+      const p = St.ps[s.sl]; if (p != null && at(p)) { const sd = Math.sign(d - St.d); if (!sd || sd === s.side) return ksEnd(null, tr('Slalom: stožec {0} na napačni strani.', s.sl + 1)); s.side = sd; s.sl++; }
+      if (s.sl >= St.ps.length) next();
+    } else if (St.t === 'line') {
+      const toGo = St.p - front;
+      if (toGo < 0) return ksEnd(null, tr('Čez črto: zaviraj prej.'));
+      if (v < 0.3 && s.vmax * 3.6 >= St.vmin) { if (toGo > St.max) return ksEnd(null, tr('Ustavil si se {0} m pred črto, preveč.', Math.round(toGo))); s.gap = toGo; next(); }
+    } else if (St.t === 'box') {
+      const b = obj2(T, K, St), ux = P.x - b.x, uz = P.z - b.z, a = b.h + St.rot, lx = ux * Math.cos(a) + uz * Math.sin(a), lz = -ux * Math.sin(a) + uz * Math.cos(a);
+      const inside = Math.abs(lx) < St.len / 2 - 0.4 && Math.abs(lz) < St.wid / 2 - 0.2, ok = St.rot ? (St.back ? ndot * Math.sign(-St.d) > 0.85 : Math.abs(ndot) > 0.85) : Math.abs(tdot) > 0.94;
+      if (s.vmax > 1 && v < 0.3 && inside && ok) { if ((s.still += dt) > 0.4) next(); } else s.still = 0;
+      if (St.rot === 0 && front > St.p + St.len / 2 + 25) return ksEnd(null, tr('Mimo okvirja: ustavi se v njem.'));
+    } else if (St.t === 'lane') {
+      if (s.prog >= St.p0 && s.prog <= St.p1 && d * St.side < 0.2) return ksEnd(null, tr('Čez sredino ceste: ostani v svojem pasu.'));
+      if (s.prog > St.p1) next();
+    } else if (St.t === 'end') {
+      if (at(St.p)) { if (St.al && tdot < 0.9) return ksEnd(null, tr('Avto ni poravnan s cesto.')); next(); }
+    } else if (St.t === 'wind' || St.t === 'eight') {
+      const A = St.t === 'wind' ? obj2(T, K, { p: St.p, d: St.d, rot: 0 }) : obj2(T, K, { p: St.a[0], d: St.a[1], rot: 0 }), B = St.t === 'eight' ? obj2(T, K, { p: St.b[0], d: St.b[1], rot: 0 }) : null;
+      const qa = ksAng(P.x, P.z, A), qb = B ? ksAng(P.x, P.z, B) : 0;
+      if (s.wq) { s.wa += ksDA(s.wq[0], qa); s.wb += ksDA(s.wq[1], qb); } s.wq = [qa, qb];
+      if (St.t === 'wind') { if (s.wa * Math.sign(-St.need) > 0.5 * Math.PI) return ksEnd(null, tr('Napačna smer: otok mora biti na levi.')); if (s.wa * Math.sign(St.need) >= Math.abs(St.need) && at(St.exit)) next(); }
+      else if (Math.abs(s.wa) >= St.need && Math.abs(s.wb) >= St.need && Math.sign(s.wa) !== Math.sign(s.wb)) next();
+    } else if (St.t === 'emerg') {
+      if (s.board == null) {
+        if (s.prog > St.p1) return ksEnd(null, tr('Prepočasi: do table je treba {0} km/h.', 80));
+        if (s.prog >= St.p0 && v * 3.6 >= St.v) { s.board = front + St.dist; s.trig = s.prog; Render.setMarks(ksMarks(K, [{ s: K.s0 + s.board, kind: 'red', label: 'STOP' }])); Sfx.beep(880, 0.15, 0.15); showMsg(tr('ZAVIRAJ!'), 'slow', 1.2); }
+      } else {
+        if (front > s.board) return ksEnd(null, tr('Čez rdečo tablo: zaviraj takoj.'));
+        if (v < 0.3) { s.gap = s.prog - s.trig; next(); }
+      }
+    }
+    s.live = race.time + s.pen;
+  }
+  function obj2(T, K, o) { const w = ksXZ(T, K.s0 + o.p, o.d); return { x: w.x, z: w.z, h: w.h }; }
+  function ksDone() { const s = school, K = s.K, v = K.val === 'time' ? race.time + s.pen : K.val === 'touch' ? s.nTouch : s.gap; ksEnd(v, ksVal(K, v) + (s.pen && K.val === 'time' ? ' ' + tr('(stožci +{0} s)', s.pen) : '')); }
+  const ksVal = (K, v) => !Number.isFinite(v) ? '–' : K.val === 'time' ? Lang.dec(v.toFixed(1)) + ' s' : K.val === 'touch' ? String(v) + ' ' + tr('stožcev') : Lang.dec(v.toFixed(1)) + ' m';
+  const ksPlaceOf = (K, v) => v == null || !Number.isFinite(v) ? 4 : v <= K.lim[0] ? 1 : v <= K.lim[1] ? 2 : v <= K.lim[2] ? 3 : 4;
+  function ksHUD(s) {
+    const K = s.K; if (!K) return '';
+    const St = K.st[s.k] || {}, t = phase === 'racing' ? Lang.dec((race.time + s.pen).toFixed(1)) + ' s' : '';
+    const what = St.t === 'line' ? tr('do črte {0} m', Math.max(0, Math.round(St.p - s.prog - (race.player.m.a || 0) - 0.9))) : St.t === 'emerg' ? (s.board == null ? tr('{0} km/h', Math.round(race.player.speed * 3.6)) : tr('ZAVIRAJ')) : tr(K.go);
+    return (s.L.name + ' · ' + what + (t ? ' · ' + t : '')).toUpperCase();
+  }
+  function ksEnd(v, note) {
+    const s = school, K = s.K, L = s.L; if (s.done) return; s.done = true;
+    phase = 'done'; Sfx.setRunning(false); Input.setOptions({ autoGas: !!S.autoGas });
+    const place = ksPlaceOf(K, v); careerSola('c', L.k, place);
+    showMsg(place <= 3 ? tr('OPRAVLJENO!') : tr('NEUSPEŠNO'), place <= 3 ? 'gold' : 'slow', 2); Sfx.beep(place <= 3 ? 990 : 330, 0.2, 0.14);
+    $('res-head').classList.remove('tt'); $('res-tt').classList.add('off'); $('res-laps').classList.add('off');
+    $('res-pos').textContent = place <= 3 ? place + '.' : '\u2013';
+    $('res-title').textContent = place <= 3 ? tr('Naloga opravljena') : tr('Naloga ni opravljena');
+    $('res-sub').textContent = L.name + ' · ' + (track.def.name || K.track) + ': ' + note;
+    $('res-table').querySelector('thead').innerHTML = '<tr><th>' + tr('Mesto') + '</th><th>' + tr('Cilj') + '</th></tr>';
+    $('res-table').querySelector('tbody').innerHTML = K.lim.map((x, k) => '<tr' + (k + 1 === place ? ' class="me"' : '') + '><td>' + (k + 1) + '.</td><td>\u2264 ' + ksVal(K, x) + '</td></tr>').join('') +
+      '<tr><td>' + tr('Tvoj rezultat') + '</td><td>' + ksVal(K, v) + '</td></tr>';
+    $('res-restart').dataset.act = 'restart'; $('res-restart').textContent = tr('Ponovi nalogo'); $('res-replay').classList.add('off'); $('res-school').classList.add('off');
     showScreen('results');
   }
 
@@ -3428,8 +3741,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null;
     S.track = PRVI_TRACK; save(); refreshSegs();
-    prvi = { race: true };
-    ensureTrack(PRVI_TRACK, () => newRace());
+    const p = prvi = { race: true };
+    ensureTrack(PRVI_TRACK, () => newRace(), () => { if (prvi === p) prvi = null; });   // (not loaded: the next race is not the first one's, prviOpts)
   }
   function prviSkip() { prviDone(); if (race) toTitle(); else showScreen('title'); }
   // the results of the first race: what comes next
@@ -3649,6 +3962,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const pkLegKey = (c, w, d) => 'tdgp-pklegend-' + (d.id !== 'pikes' ? d.id + '-' : '') + c + '-' + pkLegCar(d, c) + w;   // (the car in the key: a new legend car makes a new run; the road: the gravel's runs apart, the asphalt's keep their old keys; w as pkW, the summer's keys as before)
   const pkLegTrk = (T) => Math.round(T.len * 10) + '/' + T.N;   // (the road it was driven on)
   function pkLegGet(c, w, d) {   // the legend's run on road d, or null when it is not made yet
+    if (!Core.trackLoaded(d.id)) return null;   // (not made yet: the road's file is not here, js/tracks/glave.js)
     const key = pkLegKey(c, w, d), T = getTrack(d.id), gold = pkMedW(d, w)[c][0];
     if (pkLeg.mem[key]) return pkLeg.mem[key];
     let o = null; try { o = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; }
@@ -3693,7 +4007,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const pkLegIs = (J, c, w, d) => !!J && J.c === c && J.w === w && J.d === d;
   function pkLegWarm(c, w, d) {   // the menus: make the legend in the background (8 ms slices), unless it is there or on the way
-    if (pkLegGet(c, w, d) || pkLegIs(pkLeg.job, c, w, d)) return;
+    if (!Core.trackLoaded(d.id) || pkLegGet(c, w, d) || pkLegIs(pkLeg.job, c, w, d)) return;   // (a road not loaded: made when it is)
     const J = pkLegJob(c, w, d);
     const go = () => { if (pkLeg.job !== J) return; if (bg === 'race' && phase !== 'done') { setTimeout(go, 500); return; } if (!pkLegRun(J, 8)) setTimeout(go, 24); };   // (never during a race)
     setTimeout(go, 60);
@@ -3788,7 +4102,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const ch = race.champ;
     if (ch) {   // a championship round: counted now; the points in the table, the standings behind the button
       champRecord();
-      const d = champDef(), t = champ ? Core.champTable(CH_KEYS, champ.rounds) : [], mi = t.findIndex(e => e.key === Core.PLAYER_KEY), last = champDone(), pts = out ? 0 : Core.champPoints(pos);
+      const d = champDef(), t = champ ? Core.champTable(chKeys(), champ.rounds) : [], mi = t.findIndex(e => e.key === Core.PLAYER_KEY), last = champDone(), pts = out ? 0 : Core.champPoints(pos);
       if (d && mi >= 0) {
         $('res-sub').textContent += (out ? tr(' {0}: brez točk, skupaj {1} in {2} mesto', Lang.of(d, 'name'), t[mi].pts, Lang.ord(mi + 1)) : tr(' {0}: +{1} {2}, skupaj {3} in {4} mesto', Lang.of(d, 'name'), pts, ptsWord(pts), t[mi].pts, Lang.ord(mi + 1))) + (last ? tr(' v končni razvrstitvi.') : tr(' po {0} dirki.', Lang.ord(champ.rounds.length)));   // (retired: no points)
         if (last) Comm.say(mi === 0 ? 'champWin' : 'champEnd', { pos: Comm.ordinal(mi + 1) }, 5);
@@ -3893,7 +4207,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a driver of the standings: the rivals' cars as in the next round (the field of the championship's car; a one-make class the player
   // drives: its own cars)
   const champDriver = (key) => { const M = Core.MODELS[S.car]; if (key === Core.PLAYER_KEY) return { name: S.name, car: M.name, color: PLAYER_COLORS[colNow()] };
-    const F = fieldFor(M, champField()), a = Core.aiDriver(Math.max(0, CH_KEYS.indexOf(key) - 1), F, Core.fieldSize(F, champN())); return { name: a.name, car: (M.oneMake ? M : a.model).name, color: a.color }; };
+    const F = fieldFor(M, champField()), a = Core.aiDriver(Math.max(0, CH_KEYS_K.indexOf(key) - 1), F, Core.fieldSize(F, champN())); return { name: a.name, car: (M.oneMake ? M : a.model).name, color: a.color }; };
   // how many rivals the next round has (CH_AI, an older championship its 12; a big vehicle's field with no fill fewer), and what they drive (one kind: its name and how many)
   const champRivals = () => { const M = Core.MODELS[S.car], F = fieldFor(M, champ ? champField() : M), n = Core.fieldSize(F, champN());
     const names = new Set(); for (let k = 0; k < n; k++) names.add((M.oneMake ? M : Core.aiModel(k, F, n)).name);
@@ -3906,7 +4220,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     champ.rounds.push(Object.assign({ track: race.track.def.id, order: res.filter(r => !r.dnf).map(key), rain: race.rain ? 1 : 0 }, dnf.length ? { dnf } : null, race.timeTrial ? { medal: Number.isInteger(medal) ? medal : -1 } : null));
     race.champ.done = true; champSave();
     if (champDone()) {
-      let pos = Core.champTable(CH_KEYS, champ.rounds).findIndex(e => e.key === Core.PLAYER_KEY) + 1;
+      let pos = Core.champTable(chKeys(), champ.rounds).findIndex(e => e.key === Core.PLAYER_KEY) + 1;
       if (d.pot) {   // a cup of the career's path: its place (a time trial cup: the mean of its medals, gold 1 .. bronze 3, none 4), its reward (Kariera.poPokalu, flat)
         if (d.vrsta === 'tt') pos = ttCupPlace(champ.rounds);
         race.champ.place = pos;
@@ -3914,6 +4228,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         kIzid = r ? { id: champ.id, mesto: pos, prej: r.zvezdice.prej, zdaj: r.zvezdice.zdaj, nagrade: r.nagrade.map(n => ({ id: n.id, name: n.name, en: n.en, amount: n.amount })), stopnja: Object.assign({}, r.stopnja) } : null;
         race.champ.line = r ? careerGift(r) : '';
       }
+      if (careerIsTest()) return;   // (the TEST career: no titles, no best places, no achievements of the player's)
       const R0 = records.champ[champ.id] || (records.champ[champ.id] = {});
       if (!R0.best || pos < R0.best) R0.best = pos;
       if (pos === 1) { R0.titles = (R0.titles || 0) + 1; st.titles++; achGet('champ'); if (champ.id === 'legende') achGet('legend'); stSave(); }
@@ -3921,7 +4236,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }
   }
   function openChamp() {
+    const R = race && race.champ;
     if (bg === 'race' || race) toTitle();   // (from the results or the pause menu: the race off the screen, the title demo behind)
+    if (R && R.done && champ && champ.cars && !champDone()) {   // (a career cup's round driven: the next of the picked cars, as karieraStart; Izberi avto there still changes it)
+      const id = champ.cars[champ.rounds.length % champ.cars.length], k = Core.MODELS.findIndex(m => m.id === id);
+      if (k >= 0 && bought(id)) { S.car = k; champ.car = id; save(); champSave(); }
+    }
     champQuitT = 0; buildChampScreen(); showScreen('champ');
   }
   function buildChampScreen() {
@@ -3936,7 +4256,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       $('ch-title').textContent = tr('Prvenstvo'); $('ch-tag').textContent = tr('točke 25, 18, 15 …');
       $('ch-diff').textContent = (S.difficulty > 2 ? tr('Težavnost: {0} (super težka je samo za beg pred policijo; spremeniš v Nastavitvah)', tr(DIFF_NAME[raceDiff()])) : tr('Težavnost: {0} (spremeniš v Nastavitvah)', tr(DIFF_NAME[raceDiff()]))) + riv;
       $('ch-body').innerHTML = '<div class="ch-cards">' + CH.map(c => {
-        const R0 = records.champ[c.id] || {}, km = c.tracks.reduce((a, id) => { const T = getTrack(id); return a + T.len * lapsOf(T.def); }, 0);
+        const R0 = records.champ[c.id] || {}, km = c.tracks.reduce((a, id) => { const T = trackInfo(id); return a + T.len * lapsOf(T.def); }, 0);
         return '<button class="ch-card' + (c.id === champPick ? ' sel' : '') + '" data-champ="' + c.id + '"><h3>' + esc(Lang.of(c, 'name')) + '</h3><div class="tmeta">' + raceWord(c.tracks.length) + ' · ' + kmTxt(km, 0) + ' km</div>' +
           '<div class="ttracks">' + c.tracks.map(id => esc(trackName(id))).join(' · ') + '</div><div class="tdesc">' + esc(Lang.of(c, 'desc')) + '</div>' +
           (R0.best ? '<div class="trec">' + (R0.titles ? tr('Prvak {0}×', R0.titles) : tr('Najboljše: {0} mesto', Lang.ord(R0.best))) + '</div>' : '') + '</button>'; }).join('') + '</div>';
@@ -3945,7 +4265,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }
     // the standings: the drivers of the next round (a big vehicle's field: fewer) and any who raced a round before
     const seen = new Set(); for (const r of champ.rounds) for (const k of r.order.concat(r.dnf || [])) seen.add(k);
-    const t = Core.champTable(CH_KEYS, champ.rounds).filter(e => e.key === Core.PLAYER_KEY || seen.has(e.key) || (!done && CH_KEYS.indexOf(e.key) - 1 < R.n));
+    const t = Core.champTable(chKeys(), champ.rounds).filter(e => e.key === Core.PLAYER_KEY || seen.has(e.key) || (!done && CH_KEYS_K.indexOf(e.key) - 1 < R.n));
     const next = champ.rounds.length, mi = t.findIndex(e => e.key === Core.PLAYER_KEY), lastR = champ.rounds[next - 1];
     $('ch-title').textContent = Lang.of(d, 'name'); $('ch-tag').textContent = done ? tr('končano') : tr('dirka {0}/{1}', next + 1, d.tracks.length);
     $('ch-diff').textContent = tr('Težavnost: {0}', tr(DIFF_NAME[champ.diff])) + riv;
@@ -3969,7 +4289,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // least that much brake, the throttle down to the assist's), only an input: the car's physics are the same with it on or off. Off:
   // nothing is touched. Not in the driving school's braking lesson (the stop is the player's own)
   const abO = { brk: 0, thr: 1 };
-  const abWant = () => !!+S.autoBrake && !(school && school.L.id === 'brake');
+  const abWant = () => !!+S.autoBrake && !(school && (school.L.id === 'brake' || school.L.id === 'k'));
   function abStep(P) {
     if (!abWant() || phase !== 'racing') return;
     const o = Core.autoBrake(P, race, abO);
@@ -4139,7 +4459,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const rdCall = (u, kind) => kind === 'moto' ? [tr('MOTORIST {0}', u), 'Motorist ' + u, 'Bike ' + u] : kind === 'uc' ? [tr('CIVILNA {0}', u), 'Civilna ' + u, 'Unmarked ' + u] : kind === 'van' || !u ? [tr('KOMBI'), 'Kombi', 'Van'] : ['KG-' + u, 'Kranjska Gora ' + u, 'Kranyska Gora ' + u];   // (the labels on the page in its language)
   // the player's car as the police describe it: the colour (the formula is feminine), the model ([Slovenian, English])
   const RD_COL = [['rdeč', 'rdeča', 'red'], ['bel', 'bela', 'white'], ['moder', 'modra', 'blue'], ['rumen', 'rumena', 'yellow'], ['grafiten', 'grafitna', 'graphite'], ['zelen', 'zelena', 'green'], ['oranžen', 'oranžna', 'bright orange'], ['vijoličen', 'vijolična', 'purple'],
-    ['srebrn', 'srebrna', 'silver'], ['siv', 'siva', 'grey'], ['srednje moder', 'srednje modra', 'mid-blue'], ['bordo', 'bordo', 'burgundy'], ['turkizen', 'turkizna', 'turquoise'], ['roza', 'roza', 'pink'], ['limetno zelen', 'limetno zelena', 'lime green'], ['bronast', 'bronasta', 'bronze']];
+    ['srebrn', 'srebrna', 'silver'], ['siv', 'siva', 'grey'], ['srednje moder', 'srednje modra', 'mid-blue'], ['bordo', 'bordo', 'burgundy'], ['turkizen', 'turkizna', 'turquoise'], ['roza', 'roza', 'pink'], ['limetno zelen', 'limetno zelena', 'lime green'], ['bronast', 'bronasta', 'bronze'],
+    ['jeklen', 'jeklena', 'steel'], ['srebrn', 'srebrna', 'silver'], ['siv', 'siva', 'grey']];
   // the lines: key -> its variants [Slovenian, English] ({at} where, {to} which way, {dir} heading for, {v} km/h, {car} the player's car, {U} the
   // unit spoken to, {sacc} / {sgen} / {sloc} into / out of / in a side road, {dead} its dead end)
   const RL = {
@@ -4630,8 +4951,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       el.innerHTML = on ? tr(P.m.ev ? 'BATERIJA {0}%' : 'GORIVO {0}%', left) + '<i style="width:' + left + '%"></i>' + (!P.finished && need > 0 && need < 100 ? '<b style="left:' + need + '%"></b>' : '') : ''; }
     if (!on || phase !== 'racing' || P.finished) return;
     if (P.fuel < rest * 1.03 && P.fuel < track.len * P.fuelPm * 1.3 && !fuelTold.low && !P.inPit) { fuelTold.low = true; toast(tr(P.m.ev ? 'Baterija je skoraj prazna: zapelji v bokse, mehaniki jo napolnijo.' : 'Malo goriva: zapelji v bokse, mehaniki natočijo gorivo.'), 4200); Comm.say(P.m.ev ? 'batteryLow' : 'fuelLow', null, 3); }
+    if (race.fuelDnf && P.fuel < 0.15 && P.fuel > 0 && !fuelTold.k15 && !P.inPit) { fuelTold.k15 = true; showMsg(tr(P.m.ev ? 'Malo baterije — v boks!' : 'Malo goriva — v boks!'), 'warn', 3); vibrate(40); }   // (CIRCUIT: 15 % left, a must: dry is out)
     if (P.fuel <= 0 && !fuelTold.out) { fuelTold.out = true; showMsg(tr(P.m.ev ? 'PRAZNA BATERIJA!' : 'BREZ GORIVA!'), 'slow', 2.6); Comm.say(P.m.ev ? 'batteryOut' : 'fuelOut', null, 4); }
-    if (P.fuel > 0.9) fuelTold.low = fuelTold.out = false;   // (filled up again)
+    if (P.fuel > 0.9) fuelTold.low = fuelTold.out = fuelTold.k15 = false;   // (filled up again)
   }
   // BOKSI (BOX; before: BOKSI TA KROG; a race with fuel or with the slicks' compounds, on a track with pits; whatever the team radio's setting): on the lap the
   // stop must be made for them a blue pill, as the sign at the way in (upright under the stack at the left, on its side under the clock); the
@@ -5636,7 +5958,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (pk.on) pkSplitHUD(k, t, d, has); else   // (Pikes Peak: the TV pill instead of the big popup)
       showMsg('CP' + k + (has ? ' ' + sgn(d) : ''), has ? (d < 0 ? 'fast' : 'warn') : 'gold', 1.5);
       Sfx.beep(has && d < 0 ? 990 : 740, 0.12, 0.12);
-      if (!has) Comm.say(ttLine(track.def, 'cpFirst'), { cp: k, time: spkTime(t) }, 2);
+      if (!has) Comm.say(ownLine(track.def, ttLine(track.def, 'cpFirst')), { cp: k, time: spkTime(t) }, 2);
       else Comm.say(Math.abs(d) < 0.005 ? 'cpEven' : d < 0 ? 'cpFast' : 'cpSlow', { cp: k, delta: spkDelta(d) }, 3);
     }
   }
@@ -6132,7 +6454,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const k = (tw.n.get(c) || 0) - 1; if (k < 0 || k >= (tw.n.get(L) || 0)) return null;
     return tw.t.get(c)[k] - tw.t.get(L)[k];
   }
-  const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (M. Kovač -> KOV)
+  const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (Plazma -> PLA)
   function twHUD(dt) {
     if (!tw || !S.tower || (tw.at -= dt) > 0) return; tw.at = 0.25;
     const O = race.order && race.order.length === race.cars.length ? race.order : race.cars.slice().sort((a, b) => b.dist - a.dist), L = O[0], P = race.player, pi = O.indexOf(P);
@@ -6252,14 +6574,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     cs.wasAir = !!P.air;
     commWreck(P);
     // knocked-over trackside props
-    if (P.propKnock) { const k = P.propKnock, key = k === 'cone' ? 'propCone' : k === 'tyre' || k === 'tstack' ? 'propTyre' : k === 'bale' || k === 'bstack' || k === 'rbale' || k === 'rbstack' ? 'propBale' : k === 'pylon' ? 'propPylon' : k === 'post' || k === 'dpost' || k === 'rssign' || k === 'rschev' || k === 'rsboard' || k === 'isign' || k === 'iboard' || k === 'tbollard' || k === 'mlamp' || k === 'msign' || k === 'bsign' || k === 'nsign' || k === 'zaprta' || k === 'vboard' || k === 'flagp' || k === 'cflag' ? 'propPost' : k === 'signal' || k === 'signalm' ? 'propSignal' : k === 'crate' ? 'propCrate' : k === 'bboard' ? 'propBoard' : 'propStreet';   // (Medvode's bollards, lamps, signs, flags, the open roads' delineators, signs and boards: a post's lines; its bench: the street furniture's; a braking board its own)
+    if (P.propKnock) { const k = P.propKnock, key = k === 'cone' ? 'propCone' : k === 'tyre' || k === 'tstack' ? 'propTyre' : k === 'bale' || k === 'bstack' || k === 'rbale' || k === 'rbstack' ? 'propBale' : k === 'pylon' ? 'propPylon' : k === 'post' || k === 'dpost' || k === 'rssign' || k === 'rschev' || k === 'rsboard' || k === 'isign' || k === 'iboard' || k === 'tbollard' || k === 'mlamp' || k === 'msign' || k === 'bsign' || k === 'nsign' || k === 'zaprta' || k === 'vboard' || k === 'flagp' || k === 'cflag' ? 'propPost' : k === 'signal' || k === 'signalm' ? 'propSignal' : k === 'crate' ? 'propCrate' : k === 'bboard' || k === 'bboards' ? 'propBoard' : 'propStreet';   // (Medvode's bollards, lamps, signs, flags, the open roads' delineators, signs and boards: a post's lines; its bench: the street furniture's; a braking board its own)
       P.propKnock = null; if (P.propKnockV > 7 && cool('prop', 12) && Math.random() < 0.75) Comm.say(key, null, 1); }
     // crashes and contact
     if (cev.wall > 6 && cool('crash', 8)) Comm.say('crash', null, 2);
     else if (cev.car > 5 && cool('contact', 18)) Comm.say('contact', null, 1);
     cev.wall = 0; cev.car = 0;
-    // off the road (grass, gravel, city paving)
-    let off = 0; for (let k = 0; k < 4; k++) { const sf = P.ws[k]; if (sf === 2 || sf === 3 || sf === 4) off++; }
+    // off the road (grass, gravel, city paving; def.runoffEarth's earth run-off areas, 5: a makadam road elsewhere is the road itself)
+    let off = 0; for (let k = 0; k < 4; k++) { const sf = P.ws[k]; if (sf === 2 || sf === 3 || sf === 4 || (sf === 5 && race.track.def.runoffEarth)) off++; }
     if (off >= 3 && P.speed > 8 && !P.air) cs.offT += dt; else cs.offT = 0;
     if (cs.offT > 0.8 && cool('off', 22)) { Comm.say('offtrack', null, 1); cs.offT = 0; }
     if (P.wrongT > 1.1 && !race.nv && cool('wrong', 10)) Comm.say('wrong', null, 3);   // (NEW VERSION · TEST 1: free driving, no wrong way)
@@ -6436,6 +6758,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const NET_ERR = {
     'peer-unavailable': 'Sobe s to kodo ni. Preveri kodo (prijatelj mora imeti sobo odprto).',
     'browser-incompatible': 'Ta brskalnik ne podpira dirke s prijateljem. Odpri igro v Chromu ali Safariju.',
+    load: 'Dirke s prijateljem ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.',
     timeout: 'Povezava ni uspela. Preveri kodo in internetno povezavo.',
     full: 'Ta soba je polna (v njej so že štirje).',
     version: 'Na telefonih sta različni različici igre. Na obeh igro zapri in znova odpri, nato poskusi znova.',
@@ -6482,10 +6805,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('on-pick').classList.remove('off'); $('on-room').classList.add('off'); $('on-go').classList.add('off');
     $('on-name').value = S.name; privOpen(false);
     showScreen('online');
-    onErr(Net.available() ? '' : netErr('browser-incompatible'));
+    netLoad(() => { if (screen === 'online' && !mp) onErr(Net.available() ? '' : netErr('browser-incompatible')); });   // (peerjs and net.js come only now: I17, step 6)
   }
+  const netLoad = (next) => lazyJs('spletna', next, () => onErr(netErr('load')));   // (not here: the download failed, not the browser; the next tap tries again)
   function privOpen(on) { $('on-priv').classList.toggle('off', !on); $('on-priv-btn').setAttribute('aria-expanded', on ? 'true' : 'false'); }
   function netStart(role) {   // 'quick' (wait for whoever comes: up to 22), or a private room (up to four): 'host' (with a new code) / 'guest' (with the friend's code)
+    if (!Leno.keys('spletna-').every(Leno.has)) { netLoad(() => { if (screen === 'online' && !mp) netStart(role); }); return; }   // (a tap before the online code arrived: the same tap once it is here, if Spletna is still up and in no room)
     const code = role === 'guest' ? Net.normCode($('on-code').value) : '';
     if (role === 'guest' && code.length !== 4) { onErr(tr('Vpiši kodo sobe (4 znaki), ki ti jo je poslal prijatelj.')); return; }
     if (!Net.available()) { onErr(netErr('browser-incompatible')); return; }
@@ -6548,7 +6873,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         if (host) break;
         if (screen !== 'online' || race || !netTracks().some(d => d.id === m.track)) Net.send({ t: 'busy', no: m.no }); else netPrepare(m);
         break;
-      case 'busy': if (host && mp.setup && m.no === mp.setup.no) { const p = pById(id); if (p) p.in = false; netSkip([id]); } break;
+      case 'busy':   // (err: in the room, but the track did not load there)
+        if (host && mp.setup && m.no === mp.setup.no) { const p = pById(id); if (p) { if (m.err) toast(tr('Igralcu {0} proge ni bilo mogoče naložiti.', p.name), 3600); else p.in = false; } netSkip([id]); } break;
       case 'cancel': if (!host && mp.setup && m.no === mp.setup.no) { mp.setup = null; buildRoom(); } break;
       case 'ready': if (host && mp.setup && m.no === mp.setup.no) { mp.setup.ready.add(id); netMaybeGo(); } break;
       case 'go':   // (also late, e.g. after the app was in the background: that phone just starts late)
@@ -6683,7 +7009,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Object.assign(s, netBeg(s));   // (beg s prijatelji: the traffic and the patrol car)
     for (const id of grid) if (id !== 'h') Net.sendTo(id, { t: 'setup', no, track: s.track, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, hold: s.hold, cv: s.cv, grid, roster: s.roster, tf: s.tf, seed: s.seed, pol: s.pol });
     Net.hold(NET_PREP); buildRoom();
-    ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); });
+    ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); }, () => { if (mp && mp.setup === s) netCancel(); });   // (the host's own track did not load: off at once, not after the 45 s)
     setTimeout(() => {
       if (!mp || mp.setup !== s || mp.race) return;
       if (mp.quick && s.ready.has('h') && s.ready.size >= 2) { netSkip(s.grid.filter(id => !s.ready.has(id)), true); return; }   // (a quick match: the race starts with those who are ready)
@@ -6728,7 +7054,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     ensureTrack(m.track, () => {
       let n = 0; const ready = () => { if (!mp || !mp.setup || mp.setup.no !== m.no) return; if (Net.synced) Net.send({ t: 'ready', no: m.no }); else if (++n < 450) setTimeout(ready, 100); };   // (without the host's clock the start would be wrong: rather none, the host gives up after 45 s)
       ready();
-    });
+    }, () => { if (!mp || !mp.setup || mp.setup.no !== m.no) return; mp.setup = null; Net.send({ t: 'busy', no: m.no, err: 1 }); buildRoom(); });   // (the host hears it at once, not after its 45 s)
   }
   function netRace(at) {
     const s = mp.setup; mp.setup = null;
@@ -7154,10 +7480,26 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (rest.race !== race) { rest.race = race; rest.t = race.time; }
     return race.time - rest.t >= 3;
   };
+  // a screen over 60 Hz (O-3-3, docs/telefon-enakomerne-slicice.md): at most ~60 frames a second, every k-th of the screen's (120 Hz: every
+  // other, 144 Hz: 72, 240 Hz: every fourth; 90 Hz as it is: every other would be 45). Less work a second, a phone less hot and less throttled;
+  // the race the same (fixed STEP: twice the steps a frame). The screen's rate from the browser's callbacks (the lower quarter of 30: the
+  // skipped ones come at the screen's rate); a phone too slow for it (no callback skipped) draws every one of them again. adaptive() is
+  // given the frame time it would have had without the cap: a frame held back (a callback skipped before it) as one of the screen's
+  const vs = { t: 0, d: [], ms: 1000 / 60, k: 1, spare: false };
+  function vsync(now) {
+    const d = now - vs.t; vs.t = now;
+    if (d > 2 && d < 50) vs.d.push(d);
+    if (vs.d.length < 30) return;
+    vs.d.sort((a, b) => a - b); vs.ms = vs.d[7]; vs.d.length = 0;
+    vs.k = vs.ms < 1000 / 100 ? Math.max(1, Math.floor(1000 / 60 / vs.ms + 0.25)) : 1;
+  }
   function frame(now) {
-    requestAnimationFrame(frame); fr.raf++;
+    requestAnimationFrame(frame); fr.raf++; vsync(now);
     if (garOn) { last = now; return; }   // (the garage over the game: its picture still)
+    if (ldBusy) { last = now; return; }   // (a track loading in steps, ensureTrack: nothing stepped or drawn between them, as when it was one task; only the loading screen moves)
     if (saverOn() && now - last < 1000 / 30 - 3) return;   // the battery saver: 30 frames a second (every other one at 60 Hz, every fourth at 120 Hz)
+    if (hzCap && vs.k > 1 && now - last < (vs.k - 0.5) * vs.ms) { vs.spare = true; return; }   // (over 60 Hz: too soon, see vs)
+    const spare = vs.spare; vs.spare = false;
     fr.drawn++; PH.tick(now); Napake.okvir(now, bg === 'race' && !!race && race.state === 'racing' && screen === 'none' && !paused && !replay);   // (Orodje za napake: a hitch in the race, under 20 frames a second for over 1 s)
     let dt = (now - last) / 1000; last = now;
     if (!(dt > 0)) dt = 0.001;
@@ -7221,7 +7563,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (race.nv && nv && nv.built && typeof NVHeli !== 'undefined') NVHeli.frame(dt, acc / STEP, race.player, !paused && screen === 'none' && phase === 'racing');   // (NEW VERSION · TEST 1: the helicopter between the steps, its menu, its button, its height and speed, js/nvheli.js)
       ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) });
       if (PH.on) PH.r += performance.now() - pr0;
-      adaptive(dt);
+      adaptive(spare && vs.k > 1 ? Math.min(dt, vs.ms / 1000) : dt);   // (held back by the cap: as without it, see vs)
     } else {
       if (mp && mp.race) netFrame(true);
       hudCol(0); Sfx.setDuck(Comm.talking());
@@ -7232,7 +7574,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (screen === 'settings') updateTiltLive();
     }
   }
-  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.55). If the game is still
+  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.6, in a crowd of 12 cars or more x0.8). If the game is still
   // under ~42 fps there for 6 s, the shadow pass (about 40 % of the drawing) goes off for this visit: at the next pause or race
   // start, never mid-corner (the shaders compile again, which stalls a frame). If it is no faster without shadows (a frame-rate
   // cap such as a battery saver, not a heavy scene), they come back at the next break and are not switched off again.
@@ -7241,30 +7583,53 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (noAdapt || saverOn()) return;   // (the battery saver draws fewer frames at a lower resolution by choice)
     perf.sum += dt; perf.n++;
     if (perf.sum < 2) return;
-    const avg = perf.sum / perf.n * 1000; perf.sum = 0; perf.n = 0;
+    const avg = perf.sum / perf.n * 1000; perf.sum = 0; perf.n = 0; perf.w++;
+    // good: as fast as the screen shows (Telefon: samodejna kakovost, O-3-15 10a). Till 3. 12. only under 15.5 ms (over 64 frames a second),
+    // which a 60 Hz phone never reaches: once lowered, its resolution never came back. Now within 8 % of the shortest window yet (best)
+    if (avg < perf.best) perf.best = Math.max(4, avg);
+    const goodT = Math.min(18.5, Math.max(15.5, perf.best * 1.08)), good = avg < goodT;   // (at most 18.5 ms, 54 frames a second: a device slow all along has a slow best too)
+    perf.streak = good ? perf.streak + 1 : 0;
+    const down = () => { if (perf.w - perf.upW <= 2) perf.need = Math.min(24, perf.need * 2); perf.good = 0; perf.slow = 0; perf.streak = 0; };   // (a step down right after one up: wait longer before the next)
     if (perf.check && --perf.check === 0 && avg > perf.slowAvg * 0.85) perf.restore = true;   // (the 2nd window without shadows: first one may hold the stall)
+    // a step up of the shadows on trial: judged in its 2nd window (the 1st holds the shaders' compile); clearly slower again, it is undone
+    // at the next break and not tried again this visit
+    if (perf.trial && --perf.trial === 0 && avg > Math.max(20, goodT * 1.15)) { perf.pending = 'back'; perf.upLock = true; }
     const k = Render.getDynScale(), fl = Render.getFxLevel();
+    // the resolution's floor: x0.6, in a crowd (12 cars or more) x0.8 (O-1-13, 1. 12. 2026: a pack drawn too coarse reads badly)
+    const kMin = race && race.cars && race.cars.length >= 12 ? 0.8 : 0.6, atMin = k <= kMin + 1e-6;
+    if (k < kMin - 1e-6) { Render.setDynScale(kMin); return; }   // (left lower by a smaller field before: up to the crowd's floor at once)
     // (gneča, 25. 11. 2026) the cheapest lever first: under 50 frames/s fewer cars smoke and cast a shadow, shorter puffs (Render.setFxLevel);
     // it comes back last, once the resolution is whole again
-    if (avg > 20 && fl < 2) { Render.setFxLevel(fl + 1); perf.good = 0; perf.slow = 0; }
-    else if (avg > 21 && k > 0.6) { Render.setDynScale(k - 0.1); perf.good = 0; perf.slow = 0; }
-    else if (avg < 15.5) { perf.slow = 0; if (++perf.good >= 3 && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(k + 0.05); else Render.setFxLevel(fl - 1); perf.good = 0; } }
+    if (avg > 20 && fl < 2) { Render.setFxLevel(fl + 1); down(); }
+    else if (avg > 21 && !atMin) { Render.setDynScale(Math.max(kMin, k - 0.1)); down(); }
+    else if (good) { perf.slow = 0; if (++perf.good >= perf.need && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(Math.min(1, k + 0.05)); else Render.setFxLevel(fl - 1); perf.good = 0; perf.upW = perf.w; } }
     else {
       perf.good = 0;
-      if (avg > 24 && k <= 0.6 && shadowsOn() && !perf.keep && !perf.pending) {
-        if (++perf.slow >= 3) { perf.slow = 0; perf.pending = true; perf.slowAvg = avg; toast(tr('Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).'), 4200); }
+      // still slow at the lowest resolution: first the cheaper shadows (no message: the picture hardly changes), then none (at the next
+      // pause or race start, never mid-corner: the shaders compile again, which stalls a frame)
+      if (avg > 24 && atMin && shadowsOn() && !perf.keep && !perf.pending) {
+        if (++perf.slow >= 3) { perf.slow = 0; perf.slowAvg = avg;
+          if (!shadowLite()) perf.pending = 'lite';
+          else { perf.pending = 'off'; toast(tr('Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).'), 4200); } }
       } else perf.slow = 0;
     }
+    // the shadows a step back up (off → the cheaper ones → the full ones; a phone stays at the cheaper ones) once everything else is back
+    // (the whole resolution, every effect, the far plants) and the screen's frame rate has held for 20 s: at the next break, on trial
+    if ((autoNoShadows || autoShLite && !phoneSh) && S.shadows && !perf.upLock && !perf.pending && !perf.check && perf.streak >= 10 && k >= 1 && fl === 0 && detailDistK >= 1) { perf.pending = 'up'; perf.streak = 0; }
     // adaptive graphics detail (LOD), the deepest lever: once the resolution is at its floor and the shadows are already off and it is still
     // slow, pull the far-vegetation cull distance in; when the frame rate recovers, let it back out. Only on the lower tiers (VISOKA never culls).
     if (detailTier() < 2) {
-      if (avg > 24 && k <= 0.6 && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
-      else if (avg < 15.5 && detailDistK < 1) { detailDistK = Math.min(1, detailDistK + 0.05); applyDetailDist(); }
+      if (avg > 24 && atMin && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
+      else if (good && detailDistK < 1) { detailDistK = Math.min(1, detailDistK + 0.05); applyDetailDist(); }
     }
   }
   // a pause or a race start: carry out what adaptive() decided
   function adaptBreak() {
-    if (perf.pending) { perf.pending = false; autoNoShadows = true; perf.check = 2; applyShadows(); }
+    const p = perf.pending; perf.pending = false;
+    if (p === 'lite') { autoShLite = true; applyShadows(); }
+    else if (p === 'off') { autoNoShadows = true; perf.check = 2; applyShadows(); }
+    else if (p === 'up') { perf.upFrom = autoNoShadows ? 'off' : 'lite'; if (autoNoShadows) autoNoShadows = false; else autoShLite = false; perf.trial = 2; perf.upW = perf.w; applyShadows(); }
+    else if (p === 'back') { if (perf.upFrom === 'off') autoNoShadows = true; else autoShLite = true; perf.trial = 0; applyShadows(); }
     else if (perf.restore) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
   }
   function applyShadows() { renderSettings(); refreshSegs(); }
@@ -7325,7 +7690,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'upg-done': buildCarScreen(); showScreen('car'); break;
       case 'upg-reset': S.upg[Core.MODELS[S.car].id] = upgNorm(null); save(); buildUpgScreen(); break;
       case 'to-board': boardId = S.track; lpList = false; buildBoardScreen(); showScreen('board'); break;
-      case 'to-missions': if (MS.openList) MS.openList(); break;   // (the title's MISSIONS tile: the missions by garage, js/missions.js)
+      case 'to-missions': misLoad(() => { if (MS.openList) MS.openList(); }); break;   // (the title's MISSIONS tile: the missions by garage, js/missions.js)
       case 'to-stats': buildStatsScreen(); showScreen('stats'); break;
       case 'to-school': if (race) toTitle(); buildSchoolScreen(); showScreen('school'); break;
       case 'school-go': schoolGo(el && el.dataset.lesson); break;
@@ -7370,8 +7735,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'to-champ-nu': champNu = true; openChamp(); break;   // (the menu's NEUPORABNO: Domači pokal and Kratke proge)
       case 'to-career': buildCareerScreen(); showScreen('career'); break;
       case 'career-toggle': careerToggle(); break;
-      case 'career-reset':   // a second tap within 4 s starts a new career
-        if (Date.now() - careerResetT < 4000) { career = careerNew(); careerSave(); careerResetT = 0; S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); buildCareerScreen(); refreshSegs(); toast(tr('Nova kariera: {0}.', eur(career.money))); }
+      case 'career-reset':   // a second tap within 4 s starts a new career (in the TEST career: the real one back, nothing lost)
+        if (careerReal()) { careerResetT = 0; buildCareerScreen(); refreshSegs(); toast(tr('Prava kariera.')); }
+        else if (Date.now() - careerResetT < 4000) { career = careerNew(); careerSave(); careerResetT = 0; S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); buildCareerScreen(); refreshSegs(); toast(tr('Nova kariera: {0}.', eur(career.money))); }
         else { careerResetT = Date.now(); if (el) el.textContent = tr('Res začnem znova?'); toast(tr('Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).'), 3400); }
         break;
       case 'car-buy': carBuy(); break;
@@ -7489,18 +7855,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
-    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
-    S.car = T; save();
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car };
+    career.depo = { avto: Core.MODELS[T].id, prej: Core.MODELS[S.car].id };   // (the garage's rent, if any, kept in it and given back in careerAfter, depoBack or depoZapis)
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.depo.lent = 1; if (isObj(career.rent) && typeof career.rent.id === 'string') career.depo.najem = career.rent.id; career.rent = { id: Core.MODELS[T].id }; }
+    careerSave(); S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
-    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
+    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false;
+    const d = kDepo; ensureTrack(x.tracks[0], startRace, () => { if (kDepo === d) depoBack(); }); return true;   // (the track did not load, or another race was asked first: the truck back; a newer depot race keeps its own)
   }
   // the player's own car back (the race over or left); the lent truck's rent ended
   function depoBack() {
     if (!kDepo) return;
-    const k = kDepo.car, prej = kDepo.rent; kDepo = null;
-    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id && career.rent !== prej) { if (prej) career.rent = prej; else delete career.rent; careerSave(); }
+    const k = kDepo.car; kDepo = null;
     if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
+    if (career && career.depo !== undefined) { Shramba.depoNajem(career); delete career.depo; careerSave(); }   // (a new career begun meanwhile has none)
   }
   /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single
      race of stage 2). The race filmed: the loaded track, the player's car (its model and colour) and 7 rivals, all on the autopilot
@@ -7583,12 +7951,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.setShot(null); if (bg === 'film') bg = 'demo';
   }
   const MenuBridge = {
+    lazy: (k, ok, no) => lazyJs(k, ok, no),   // (the menu's map data come with the track step: I17, step 6)
     get S() { return S; },
     defs: () => Core.TRACKS,
     nuCups: () => CHAMPS.filter(c => c.nu).map(c => (c.en && c.en.name) || c.name),   // (the cups behind NEUPORABNO, by their English names: the menu's)
-    track: (id) => getTrack(id),
+    track: (id) => trackInfo(id),   // (the menu: a track's length and corners; js/tracks/glave.js)
+    load: (id) => Core.loadTrack(id),
+    firstTrack: firstTrackId,   // (a new player's track; the menu's instead of a hidden one)
     baseId: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d && d.variantOf ? d.variantOf : id; },   // (Pikes Peak on its gravel road is Pikes Peak)
     shown: (d) => pkRoadDef(d),
+    noWinter,
     modeOf: (d) => modeOf(d),
     lapsOf: (d) => lapsOf(d),
     setup: (id) => setupOf(id),
@@ -7670,26 +8042,57 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // 38 m/s on average; the qualifying lap with its run-up from the straight)
     qualiCan: (d) => !isTT(d) && !d.open,
     weekend(d) {
-      const T = getTrack(d.id), laps = lapsOf(d), best = rec(d.id).bestLap, lap = best > 0 ? best : T.len / 38;
+      const T = trackInfo(d.id), laps = lapsOf(d), best = rec(d.id).bestLap, lap = best > 0 ? best : T.len / 38;
       return { cars: 1 + rivN(d), laps, quali: lap + T.qualiBack() / 38, race: lap * laps * 1.04 + 8 };
     },
     // NEW VERSION · TEST 1 (the title's button): Toskana, alone and free, the new map over it (nvStart)
-    newVer() { const d = Core.TRACKS.find(x => x.id === 'toskana'); if (!d) return; S.track = d.id; save(); refreshSegs(); nv = { built: false }; this.launch((start) => start()); },
+    newVer(task) { const d = Core.TRACKS.find(x => x.id === 'toskana'); if (!d) return; S.track = d.id; save(); refreshSegs(); nv = { built: false, task: Number.isInteger(task) ? task : null }; this.launch((start) => start()); },
+    // SCHOOL on the career's map (17. 12.): a road licence task (0-11) driven on the new map, its place kept in the career (careerSola)
+    karieraSola(i) { if (!inCareer() || !Number.isInteger(i) || i < 0 || i >= Kariera.SOLA.length || !KS[i]) return false; const L = ksL(i); nv = null; Comm.unlock(); champRun = false; qual = null; ensureTrack(L.track, () => { school = { L }; newRace(); }); return true; },   // (18. 12.: on its own track in its own car, KS; newVer stays for the new map)
+    // the difficulty picked once (after SCHOOL's stage 1 and the first race): the game's setting (Nastavitve), the career remembers it was picked
+    karieraDiff(v) { if (!inCareer() || !Number.isInteger(v) || v < 0 || v > 3) return false; setOption('difficulty', v); career = Kariera.diffIzbran(career); careerSave(); return true; },
     act: (a, el) => onAction(a, el),
     // the career's path of 1.0 (js/kariera.js; the menu shows it, part C): its view (null outside the career), and a cup started or
     // continued on the championship's engine (false: not now, a toast says why)
-    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats()), { mesta: karieraMesta() }) : null,
-    karieraStart(id) {
-      const cup = KPC.find(c => c.id === id), M = Core.MODELS[S.car];
-      if (!inCareer() || !cup) return false;
+    karieraTest: () => careerTest(),   // (the capsule at 0 %: the TEST career, js/menu.js kktest)
+    karieraPrava: () => careerReal(),
+    get karieraTestna() { return careerIsTest(); },
+    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats(), champ && !champDone() && KPC.some(c => c.krog && c.id === champ.id) ? kTek() : null, kWx), { mesta: karieraMesta() }) : null,   // (CIRCUIT: the cup being raced, NADALJUJ)
+    karieraVreme(id) {   // (a CIRCUIT card opened: its weather rolled once, 'dez' or 'suho'; a cup's: none here)
+      const cup = KPC.find(c => c.id === id); if (!cup || !cup.krog || cup.kind === 'pokal') return null;
+      return kWx[id] || (kWx[id] = Math.random() < rainPOf(cup.tracks[0]) ? 'dez' : 'suho');
+    },
+    // a cup on the way (a race driven) whose picked cars are kept: NADALJUJ goes straight to the next race, no picker (js/menu.js kAvOdpri)
+    karieraTece(id) { const cup = inCareer() && champ && champ.id === id && champ.rounds.length && !champDone() ? KPC.find(c => c.id === id) : null; return !!cup && kAvOk(cup, champ.cars).length > 0; },
+    karieraStart(id, diff, cars) {   // (diff: a CIRCUIT/OPEN ROADS cup at a new start, else the player's own (Nastavitve, 17. 12.: no pick in the menu); NADALJUJ keeps the championship's)
+      const cup0 = KPC.find(c => c.id === id);   // (cars: the player's own picked cars, 19. 12.: time trial 1, single race 2, cup 4 different; the races go by turns; not the opponents)
+      if (!inCareer() || !cup0) return false;
+      const fresh = !champ || champ.id !== id || champDone(), pick = kAvOk(cup0, cars), old = !fresh && kAvOk(cup0, champ.cars);
+      const L = pick.length ? pick : old && old.length ? old : null;
+      if (L) { const one = cup0.tracks.length === 1, r = one ? kRot[id] | 0 : 0; if (one && fresh) kRot[id] = r + 1;   // (a single race: the next car at a repeat)
+        const k = Core.MODELS.findIndex(m => m.id === L[((fresh ? 0 : champ.rounds.length) + r) % L.length]);
+        if (k >= 0 && k !== S.car) { S.car = k; save(); } }
+      const cup = cup0, M = Core.MODELS[S.car];
       if (Kariera.stanje(career.pot, cup, KP, ownedCats()).stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
       if (!bought(M.id)) { toast(tr('Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.'), 3000); return false; }   // (a rented car: one race, no cup)
-      if (cup.cat && M.cat !== cup.cat) { toast(tr('Za ta pokal izberi avto njegovega razreda.'), 3000); return false; }   // (a class cup: in a car of the class)
+      if (cup.cat && !cup.krog && M.cat !== cup.cat) { toast(tr('Za ta pokal izberi avto njegovega razreda.'), 3000); return false; }   // (a class cup: in a car of the class; CIRCUIT and OPEN ROADS any car, 17. 12.)
       if (champ && champ.id !== id && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-      if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: cup.diff, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] }; champSave(); }   // (a duel: one rival)
+      if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: cup.krog ? (Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : S.difficulty) : cup.diff, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
+        if (cup.krog) { champ.wx = Array.isArray(cup.vreme) && cup.vreme.length === cup.tracks.length ? cup.vreme.slice() : cup.tracks.map(t => kWx[id] || (Math.random() < rainPOf(t) ? 'dez' : 'suho')); delete kWx[id]; }   // (the weather fixed now: the cup's by its seed, a card's as rolled when opened)
+        champSave(); }   // (a duel: one rival)
+      if (L) { champ.cars = L; champ.car = M.id; champSave(); }
       if (S.control === 'tilt') enableTilt(true);
       kIzid = null; potMode(cup, cup.tracks[champ.rounds.length]);
       nv = null; Comm.unlock(); school = null; qual = null; champRun = true; ensureTrack(cup.tracks[champ.rounds.length], startRace); return true;
+    },
+    // the career's car picker (CIRCUIT, OPEN ROADS; maketa P862 v19t, 17. 12.): every vehicle of every class (no traffic), any in every cup;
+    // own: bought (else locked, its price), col: its colour's index (PLAYER_COLORS); karieraAvto: the car chosen (and its colour, k)
+    karieraAvti: () => ORDER.filter(i => cOf(Core.MODELS[i]) !== 'promet').map(i => { const M = Core.MODELS[i]; return { id: M.id, name: M.name, cat: catName(M), c: M.cat, own: bought(M.id), price: priceOf(M.id), col: colOf(M.id), sel: i === S.car }; }),
+    karieraBarve: () => PLAYER_COLORS.slice(),
+    karieraAvto(id, k) {
+      const i = Core.MODELS.findIndex(m => m.id === id); if (i < 0) return false;
+      S.car = i; if (Number.isInteger(k) && k >= 0 && k < PLAYER_COLORS.length) { const g = garCar(id); if (g) { g.color = k; careerSave(); } else S.color = k; }
+      save(); return true;
     },
     // the last event's result for the valley (null: none); clear: shown, forgotten
     karieraIzid(clear) { if (clear) { kIzid = null; return null; } return kIzid; },
@@ -7701,10 +8104,24 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   };
 
   // the special missions (js/missions.js): a mission's race on its track (no menu, no qualifying), the game's actions for its buttons
-  const MS = typeof Missions !== 'undefined' ? Missions : { opts: () => null, made() {}, begin() {}, step() {}, over: () => false, stop() {}, init() {} };
+  // the lazy scripts (I17 step 6): a group of index.html's <link rel="x-lazy-script" data-lazy="<k>-<file>"> (js/leno.js loads each once,
+  // from its stamped href): all asked at once, run in the page's order (async=false); next() once all have run, fail() if one could not
+  // be loaded (the next call tries again)
+  function lazyJs(k, next, fail) {
+    const ks = Leno.keys(k + '-');
+    if (ks.every(Leno.has)) { next(); return; }
+    Promise.all(ks.map(Leno.load)).then(() => next(), () => { if (fail) fail(); });
+  }
+  // the special missions (js/missions.js, js/missions/): loaded on opening them (the MISSIONS tile, ?misija=, the new map's kit), till then
+  // the stand-in below (no mission chosen)
+  function misLoad(next, fail) {
+    if (typeof Missions !== 'undefined' && MS === Missions) { next(); return; }
+    lazyJs('misije', () => { if (MS !== Missions) { MS = Missions; MS.init(MisBridge); } next(); }, fail || (() => toast(tr('Misij ni bilo mogoče naložiti.'), 3000)));
+  }
+  let MS = typeof Missions !== 'undefined' ? Missions : { opts: () => null, made() {}, begin() {}, step() {}, over: () => false, stop() {}, init() {} };
   const ZB = typeof Zabava !== 'undefined' ? Zabava : { init() {}, modes: () => [], opts: () => null, made() {}, begin() {}, hold: () => false, step() {}, over: () => null, cls: () => '', rows: () => [], outWord: () => '', noPodium: () => false, finish: () => false, net() {}, room() {}, netSetup() {}, netRes: () => null, resBase() {}, resPay: () => '', resEnd() {}, stop() {} };   // (Zabava: the novelties, js/zabava.js)
   const MisBridge = {
-    start(id) { nv = null; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null; ensureTrack(id, () => newRace()); },
+    start(id, fail) { nv = null; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; qual = null; ensureTrack(id, () => newRace(), fail); },
     act: (a) => onAction(a), fmt: (t) => fmt(t, true), msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms) => toast(t, ms), click: () => { Sfx.resume(); Sfx.click(); },
     get phase() { return phase; },
   };
@@ -7799,7 +8216,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // Dirka s prijateljem: the host's track and laps, the room code (Enter joins)
     $('on-track').addEventListener('change', netPick);
     $('on-laps').addEventListener('change', netPick);
-    $('on-code').addEventListener('input', (e) => { const v = Net.normCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
+    $('on-code').addEventListener('input', (e) => { if (typeof Net === 'undefined') return; const v = Net.normCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
     $('on-code').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); netStart('guest'); } });   // (typing is not driving: arrows move the cursor)
     $('on-code').addEventListener('keyup', (e) => e.stopPropagation());
   }
@@ -7828,7 +8245,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null; pkF.fresh = true;
     repro = { seed: q.seed || 1, R: null };   // (the test mode for the visit: repeatable races)
-    ensureTrack(S.track, () => { newRace(); pkFlySkip(); if (q.t > 0) quickRun(q.t); else quick.done = true; });
+    ensureTrack(S.track, () => { newRace(); pkFlySkip(); if (q.t > 0) quickRun(q.t); else quick.done = true; }, () => { quick.done = true; });
   }
   // the quick entry's tekmeci=<n>: a race on its track with n rivals, as the menu's Opponents for the visit (newRace's pick: at most what the
   // track takes, rivMax; more than the game's own 21 from the flying start; the Nordschleife's 100 cars against 22 or 1 on the same road);
@@ -7856,10 +8273,27 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
 
   /* ---------------- boot ---------------- */
-  function boot() {
+  // the quick entry's track when it races there (quickGo's own conditions: a track, not a friend's challenge or ghost, the car the player's):
+  // boot builds it at once instead of the title's world, and makes no title demo (docs/hitro-nalaganje.md step 3); quickGo's ensureTrack
+  // then has it ready, and the title after the race runs its demo on it (demoShow). A start without one keeps its title as it was
+  function quickTrack() {
+    const q = Core.quickArgs(location.search);
+    if (!q || !q.track || /[#&](izziv|duh)=/.test(location.hash)) return null;
+    return owned(q.car && owned(q.car) ? q.car : Core.MODELS[S.car].id) ? q.track : null;
+  }
+  function boot(first) {   // (first: the track whose world is built, its files loaded; without it: they are loaded, then boot again)
     if (typeof THREE === 'undefined') { $('ld-msg').textContent = tr('Knjižnice za 3D grafiko ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); return; }
+    // the first track's files first (the track's own, its world's, its scenery data: trackFiles). One that does not come (offline, no copy
+    // here): the title's track in place of a quick entry's, then the default track, Jezero (in the page): tests/browser/svet-nalaganje
+    if (typeof first !== 'string') {
+      const get = (ids) => trackFiles(ids[0]).then(() => ids[0], () => ids.length > 1 ? get(ids.slice(1)) : ids[0]);
+      get([...new Set([quickTrack() || S.track, S.track, Core.TRACK_DEF.id])]).then(id => { if (id !== quickTrack()) S.track = id; boot(id); });
+      return;
+    }
     try {
-      track = getTrack(S.track);
+      const qt = first === quickTrack();   // (the quick entry's race, not the title's track in its place)
+      seaSync(first); seaTrk = S.track;   // (the season of the track the game opens on: a track of the north in winter, Sever v snegu)
+      track = getTrack(first);
       Render.init($('gl'));
       try { document.fonts.load('800 italic 20px ApexMenu'); } catch (e) { }   // (the HUD's face before the first race: its rows and clock laid out in it from the first frame)
       initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
@@ -7877,12 +8311,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       Render.setStorm(S.weather === 'storm');
       Input.onPad = (id, wheel) => toast(tr(!wheel ? 'Igralni plošček je povezan: leva palica krmili, RT plin, LT zavora, Start pavza. V menijih izbiraš s palico in A, B je nazaj.' : ctl.pads[id] ? 'Volan je povezan.' : 'Volan je povezan. Pedale nastaviš v Nastavitvah: Kontrole.'), 5200);
       applySettings();
-      demoMake(6); demoAt = demo;
-      Render.attachRace(demo);
+      if (qt) Render.precompile();   // (the race's track: its shaders compiled under the loading screen, as ensureTrack does)
+      else { demoMake(6); demoAt = demo; Render.attachRace(demo); }
       bindUI();
       refreshSegs();
       if (menuOn) Menu.init(MenuBridge);
-      MS.init(MisBridge); ZB.init(ZbBridge);
+      if (typeof Missions !== 'undefined') MS.init(MisBridge); else if (new URLSearchParams(location.search).has('misija')) misLoad(() => {}); ZB.init(ZbBridge);   // (?misija=: the missions loaded now, their quick entry starts it)
       showScreen('title');
       $('loading').classList.add('off');
       last = performance.now();
@@ -7895,10 +8329,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (prviCan()) { Shramba.keep('tdgp-prvi', '0'); prviShow(); }   // (Prvič na cesti: a new player's first start; shown again at the next start until skipped or the first race is driven)
       // offline play and the newest version when online (sw.js); a service worker needs http(s), not a local file
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(g => g.update()).catch(() => { });   // (update: register alone does not ask the server for a newer sw.js, and the browser's own check can wait for many visits)
-      window.__game = { skodaOf, get startCam() { return { v: scV, t: Render.startCam.t, T: Render.startCam.T, k: Render.startCamK() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
+      window.__game = { skodaOf, lazy: (k) => new Promise((ok, no) => lazyJs(k, ok, no)), get startCam() { return { v: scV, t: Render.startCam.t, T: Render.startCam.T, k: Render.startCamK() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get detailTier() { return detailTier(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo, hz: Math.round(1000 / vs.ms), k: vs.k }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
-        get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), auto: autoNoShadows, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
+        get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
         get net() { if (!mp) return null; const R = mp.race, F = R && [...R.cars.values()][0];   // (theirs, left, got: the first of the others)
           return { role: mp.role, code: mp.code, open: Net.open, synced: Net.synced, peer: mp.peer, me: mp.me, players: mp.players.map(p => ({ id: p.id, name: p.name, car: p.car, in: p.in !== false })), track: mp.track, laps: mp.laps,
             quick: !!mp.quick, locked: Net.locked, setup: mp.setup && { grid: mp.setup.grid.slice() },
@@ -7906,7 +8340,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, get chal() { return chal && Object.assign({}, chal); }, chalPack: (o) => packStr(JSON.stringify(o)),
         lp: { get on() { return !!LPX; }, get store() { return LPX ? lpS() : null; }, key: (id) => recKey(id), open: (z) => lpOpen(z), send: () => lpSend(), mine: () => LPX ? lpMine() : null, bound: (k) => LPX ? lpBound(k, true) : 0, friends: (id) => lpFriends(Core.TRACKS.find(d => d.id === id)) },   // (tests: Lestvica prijateljev)
         svet: { get on() { return svOk(); }, key: (id) => svKey(id), res: () => { svRes(); const e = $('res-svt'); return e && !e.classList.contains('off') ? e.textContent : ''; }, get race() { return race && race.sv ? Object.assign({}, race.sv) : null; }, world: (id, n) => svWorld(Core.TRACKS.find(d => d.id === id), n), join: () => svJoin(), erase: () => svErase(), report: (id, nm) => svReport(id, nm), nick: (n) => svNick(n), set: () => { svSet(); return $('svet-body').innerHTML; } },   // (tests: Svetovna lestvica)
-        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get wxWet() { return wxWet; }, rollWet: () => MenuBridge.rollWet(), get career() { return career; }, kariera: () => MenuBridge.kariera(), karieraStart: (id) => MenuBridge.karieraStart(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
+        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get wxWet() { return wxWet; }, rollWet: () => MenuBridge.rollWet(), get career() { return career; }, kariera: () => MenuBridge.kariera(), karieraStart: (id, d, c) => MenuBridge.karieraStart(id, d, c), karieraTece: (id) => !!(champ && champ.id === id && !champDone()), karieraTest: () => MenuBridge.karieraTest(), get karieraTestna() { return MenuBridge.karieraTestna; }, karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get replay() { return replay && { t: replay.t, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
         get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)
         rpFalls,   // (tools/posnetek.mjs, tests: the falls over an edge the recording holds)
@@ -7925,9 +8359,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message);
     }
   }
-  window.addEventListener('load', () => setTimeout(() => {   // (the first track's scenery data first, when it has its own: js/nalozi-podatke.js)
-    if (typeof NaloziPodatke === 'undefined' || typeof Core === 'undefined' || NaloziPodatke.nalozeno(S.track)) { boot(); return; }
-    NaloziPodatke.nalozi(S.track).then(boot, () => { $('ld-msg').textContent = tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'); });
-  }, 30));
+  window.addEventListener('load', () => setTimeout(() => boot(), 30));
 })();
 

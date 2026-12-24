@@ -1,4 +1,4 @@
-// A track's world built in Node, no browser: js/world.js, js/tex.js and every js/world-*.js of index.html in a context of their own, with a canvas
+// A track's world built in Node, no browser: js/data/drzave.js, js/world.js, js/tex.js and every js/world-*.js of index.html in a context of their own, with a canvas
 // that draws nothing (the textures are blank, the geometry is the game's). For the tests of what stands where (tests/zurich.test.js).
 //   const { T, scene, out, THREE, ctx } = buildWorld(C, 'zurich');
 'use strict';
@@ -18,13 +18,14 @@ function buildWorld(C, id, opts) {
     set: (t, k, v) => { t[k] = v; return true; },
   });
   const canvas = () => ({ width: 300, height: 150, style: {}, getContext() { return this.g || (this.g = g2d()); } });
-  const ctx = { THREE, Core: C, console, setTimeout, performance: { now: () => Date.now() }, requestAnimationFrame() {}, atob: b => Buffer.from(b, 'base64').toString('binary'),
+  const ctx = { THREE, Core: C, TRACK_DEFS: C.TRACKS, console, setTimeout, performance: { now: () => Date.now() }, requestAnimationFrame() {}, atob: b => Buffer.from(b, 'base64').toString('binary'),
     document: { createElement: canvas }, window: { innerWidth: 844, innerHeight: 390, addEventListener() {} } };
   for (const k of ['Math', 'JSON', 'Date', 'Map', 'Set', 'WeakMap', 'Array', 'Object', 'Number', 'String', 'Error', 'RegExp', 'isFinite', 'parseFloat', 'parseInt', 'Promise', 'ArrayBuffer', 'DataView',
     'Float32Array', 'Float64Array', 'Uint32Array', 'Uint16Array', 'Uint8Array', 'Uint8ClampedArray', 'Int32Array', 'Int16Array', 'Int8Array']) ctx[k] = global[k];
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   const run = (f, tail) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8') + (tail || ''), ctx, { filename: f });
+  run('js/data/drzave.js'); // the countries' road look, read by js/world-cesta.js as it loads
   run('js/world.js', '\n;globalThis.World = World;');
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);

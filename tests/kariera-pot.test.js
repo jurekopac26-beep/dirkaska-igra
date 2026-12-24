@@ -32,7 +32,7 @@ const catName = (id) => C.CATS.find(c => c.id === id).name;
 function pravilo(Q, tracks, cats) {
   const err = [], T = (tracks || []).filter(K.prava), D = new Map(T.map(d => [d.id, d])), L = new Map(T.map(d => [d.id, K.km(d)]));
   const leg = (id) => K.LEGENDE.includes(id), ord = (a, b) => L.get(a) - L.get(b) || (a < b ? -1 : 1);
-  const kmOf = (c) => Math.round(c.tracks.reduce((s, id) => s + (L.get(id) || 0) * Math.max(1, c.laps || (D.get(id) || {}).laps || 1), 0) * 10) / 10;
+  const kmOf = (c) => Math.round(c.tracks.reduce((s, id) => s + (L.get(id) || 0) * Math.max(1, (c.krogi && c.krogi[id]) || c.laps || (D.get(id) || {}).laps || 1), 0) * 10) / 10;
   // every real track in one cup at most (the final aside), else a single race; nothing else on the path; the ids unique
   const cnt = new Map();
   for (const c of Q.pokali) if (c.vrsta !== 'finale') for (const id of c.tracks) cnt.set(id, (cnt.get(id) || 0) + 1);
@@ -100,13 +100,13 @@ function pravilo(Q, tracks, cats) {
     }
   }
   // the class cups: one a class (its index: its own tracks), up to RAZRED_N of the pool (rally and off-road: the roads; racing cars and
-  // trucks: the circuits; the rest: both; shorter than DOLGA, no Legends, no time trials), the goals; the stage by the class's order (no
+  // trucks: the circuits; the rest: both; shorter than DOLGA, no Legends, no time trials, no ice track), the goals; the stage by the class's order (no
   // prices given: RAZRED_RED, then the id), as many in each stage
   const cs = cats || [], red = (id) => { const i = K.RAZRED_RED.indexOf(id); return i < 0 ? K.RAZRED_RED.length : i; };
   const rank = cs.map(c => c.id).sort((a, b) => red(a) - red(b) || (a < b ? -1 : 1));
   if (Q.razredi.length !== cs.length) err.push('class cups: ' + Q.razredi.length + ' for ' + cs.length);
   Q.razredi.forEach((r, i) => {
-    const c = cs[i] || {}, pool = T.filter(d => K.vrsta(d) !== 'tt' && L.get(d.id) < K.DOLGA && !leg(d.id)
+    const c = cs[i] || {}, pool = T.filter(d => K.vrsta(d) !== 'tt' && !d.ice && L.get(d.id) < K.DOLGA && !leg(d.id)
       && (['reli', 'teren'].includes(c.id) ? K.vrsta(d) === 'cesta' : ['dirkalni', 'tovornjaki'].includes(c.id) ? K.vrsta(d) === 'krog' : true));
     if (r.id !== 'r-' + c.id || r.cat !== c.id || r.stopnja !== 1 + Math.floor(rank.indexOf(c.id) * S.length / cs.length) || r.vrsta !== 'razred' || r.kind !== 'razred' || r.diff !== 1 || r.name !== 'Pokal razreda · ' + c.name || !/^Class Cup · ./.test(r.en.name)) err.push(r.id + ': its fields');
     if (r.tracks.length !== Math.min(K.RAZRED_N, pool.length) || new Set(r.tracks).size !== r.tracks.length || !r.tracks.every(id => pool.some(d => d.id === id))) err.push(r.id + ': tracks ' + r.tracks);
@@ -177,7 +177,7 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
   const at = (km, o) => Object.assign({ id: 'x', realKm: km }, o);
   check('the stage bounds: circuits ≤ ' + K.MEJE.krog.join(' / ≤ ') + ' km, roads ≤ ' + K.MEJE.cesta.join(' / ≤ ') + ' km, from ' + K.DOLGA + ' km stage 4; a time trial and a Legend stage 4 at any length',
     [[2.6, 1], [2.61, 2], [4.7, 2], [4.71, 3], [7.99, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km)) === s)
-    && [[2.2, 1], [2.21, 2], [3.7, 2], [3.71, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km, { open: true })) === s)
+    && [[3, 1], [3.01, 2], [3.7, 2], [3.71, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km, { open: true })) === s)
     && K.stopnjaProge(at(1, { timeTrial: true, open: true })) === 4 && K.stopnjaProge(at(1, { id: 'spa' })) === 4);
   check('the kind (a time trial before a road, a road before a circuit); test, pending tracks and nothing are not real',
     K.vrsta({ timeTrial: true, open: true }) === 'tt' && K.vrsta({ open: true }) === 'cesta' && K.vrsta({}) === 'krog' && !K.prava(null) && !K.prava({ test: true }) && !K.prava({ pending: true }) && K.prava({}));
@@ -190,7 +190,8 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 function velikost(Q, st, i) {
   const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
   const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+  const led = Q.posamezne.filter(e => e.stopnja === st.n && (byId.get(e.tracks[0]) || {}).ice).length;   // (an ice track takes a place of its own beside the leftovers)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + led + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
 }
 
 /* ---- the real path ---- */
@@ -235,8 +236,17 @@ function velikost(Q, st, i) {
     none.every(x => x === true) && Qc.razredi.length === C.CATS.length && Qc.razredi.every(x => !x.tracks.length && x.km === 0), J(none.map(String)));
   const dolga = { id: 'x-dolga', name: 'X, Italija', en: { name: 'X, Italy' }, realKm: 9, laps: 3 }, kratka = { id: 'x-kratka', name: 'Y, Italija', en: { name: 'Y, Italy' }, realKm: 2, laps: 3 };
   const Q = K.pot([dolga, kratka]);
-  check('a cup\'s km: the long tracks\' cup once round (a 9 km track of 3 laps: 9 km, not 27: fixed), a circuit its laps (2 km × 3)',
-    cupIn(Q, 's4-dolge').km === 9 && cupIn(Q, 's1-krog').km === 6 && cupIn(Q, 's4-finale').km === 6, Q.pokali.map(c => c.id + ' ' + c.km).join(', '));
+  check('a cup\'s km: the long tracks\' cup once round (a 9 km track of 3 laps: 9 km, not 27: fixed), a circuit its stage\'s laps (KROGI: 2 km × 4 in stage 1, × 7 in the final)',
+    cupIn(Q, 's4-dolge').km === 9 && cupIn(Q, 's1-krog').km === 8 && cupIn(Q, 's4-finale').km === 14 && cupIn(Q, 's1-krog').krogi['x-kratka'] === 4 && !cupIn(Q, 's4-dolge').krogi, Q.pokali.map(c => c.id + ' ' + c.km).join(', '));
+  // the circuits' laps (the user 16. 12.): stage 1 1–4, stage 5 4–8, no stage fewer than the one before, a longer circuit never more
+  const kr = [1, 2, 3, 4, 5].map(st => [0.5, 1, 2, 3, 4, 5, 6, 7, 7.9].map(x => K.krogov(x, st)));
+  check('a circuit\'s laps: stage 1 4 … 1, stage 5 8 … 4; within a stage fewer on a longer circuit, a later stage never fewer (no jumps over 1 a stage)',
+    kr[0][0] === 4 && kr[0][8] === 1 && kr[4][0] === 8 && kr[4][8] === 4 && kr.every(r => r.every((n, i) => i === 0 || n <= r[i - 1]))
+      && kr.every((r, si) => si === 0 || r.every((n, i) => n >= kr[si - 1][i] && n - kr[si - 1][i] <= 1)), J(kr));
+  const ev = P.vse.filter(c => c.krogi);
+  check('the real path: every circuit of a race, cup or class cup has its laps (krogi), a single event\'s laps the same; time trials and the long tracks none',
+    ev.length > 5 && ev.every(c => c.tracks.every(id => !c.krogi[id] || c.krogi[id] === K.krogov(K.km(byId.get(id)), c.stopnja)) && (c.tracks.length > 1 || c.laps === c.krogi[c.tracks[0]]))
+      && P.vse.every(c => !c.krogi || (c.vrsta !== 'tt' && c.kind !== 'kronometer' && c.vrsta !== 'dolge')), ev.map(c => c.id).join());
   const T7 = C.TRACKS.concat(kopije('kildare', 7, 'nova-k')), Q7 = K.pot(T7, C.CATS), p = { stopnja: 2, pokali: { 's1-krog': 1, 's1-cesta': 2 } };
   check('a stage opened before new tracks split a cup (s1-krog → s1-krog-1 …): open still (the saved stage); the old cup\'s place stays in the save, the new parts open',
     Q7.stopnje[0].pokali.length > P.stopnje[0].pokali.length && K.odprta(p, Q7) === 2 && K.view({ pot: p }, Q7, []).stopnje[1].odprta && K.stanje(p, cupIn(Q7, 's1-krog-1'), Q7).stanje === 'odprt', Q7.stopnje[0].pokali.join());
@@ -386,7 +396,7 @@ function velikost(Q, st, i) {
   check('a v1 save has no path: a pot in it ignored, a new path (the game keeps v 1 on disk and passes v 2 when its save has the pot)', m1.v === 2 && m1.money === 5 && J(m1.pot) === J(K.novaPot()));
   const m2 = K.migrate({ v: 2, money: 5, pot: { stopnja: 2.7, pokali: { a: 2.9, b: '1', c: 0, d: 0.5 }, cilji: { g: 'yes', h: 0, i: null }, prve: 'kildare', km: { mali: 1.23456, reli: '1e400', x: 0, y: -2 } } });
   check('a broken path cleaned: stage 2.7 → 2, places floored (2.9 → 2; "1", 0, 0.5 dropped), goals true, prve not a list → [], km to 3 decimals (too big, 0, negative dropped)',
-    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 } }), J(m2.pot));
+    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 }, sola: [] }), J(m2.pot));
   const st = [0, Infinity, 'x', -3, '3', null].map(s => K.migrate({ v: 2, pot: { stopnja: s } }).pot.stopnja);
   check('a stage of no use (0, Infinity, "x", -3, "3", null): stage 1', st.every(x => x === 1), J(st));
   const shapes = [[], 'x', 5, null, true].map(p => J(K.migrate({ v: 2, pot: p }).pot)).concat([[1, 2], 'x', 5, null].map(x => J(K.migrate({ v: 2, pot: { pokali: x, cilji: x, km: x, prve: x } }).pot)));

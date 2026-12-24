@@ -80,14 +80,14 @@ function grid(T, opts) {
     names.size === 99 && nums.size === 100 && Math.min(...nums) === 1 && Math.max(...nums) === 100 && cols.every((c, i) => !i || c !== cols[i - 1]), `${names.size} names, ${nums.size} numbers, ${new Set(cols).size} colours`);
 }
 
-// 4. the rosters: every driver a name, a surname (the commentator), a three-letter code (the timing tower) and a championship key of its own;
+// 4. the rosters: every driver a nickname of one word (the commentator says it), a three-letter code (the timing tower) and a championship key of its own;
 // a character and a colour each; the first 20 as they always were
 {
   const N = C.DRIVER_NAMES, code = (s) => (String(s).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase(), sur = (s) => String(s).split(/\s+/).pop();
   const uniq = (a) => new Set(a).size === a.length, keys = C.champKeys(99);
-  check('rosters: 99 drivers or more, names, surnames, tower codes and championship keys (champKeys(99)) all different',
-    N.length >= 99 && uniq(N) && uniq(N.map(sur)) && uniq(N.map(code)) && uniq(keys) && keys.length === 100, `${N.length} drivers`);
-  check('rosters: the first 20 as they were (M. Kovač first, V. Andersen 20th), every driver of 99 a character of its own range', N[0] === 'M. Kovač' && N[19] === 'V. Andersen' &&
+  check('rosters: 100 drivers, nicknames of one word (2 to 10 letters, no initials), tower codes and championship keys (champKeys(99)) all different',
+    N.length === 100 && uniq(N) && N.every(n => /^\p{Lu}\p{Ll}{1,9}$/u.test(n) && sur(n) === n) && uniq(N.map(code)) && uniq(keys) && keys.length === 100, `${N.length} drivers`);
+  check('rosters: the first 20 as they were (Plazma first, Netopir 20th), every driver of 99 a character of its own range', N[0] === 'Plazma' && N[19] === 'Netopir' &&
     Array.from({ length: 99 }, (_, k) => C.driverChar(k)).every(c => c.agg >= 0 && c.agg <= 1 && c.err >= 0 && c.err <= 1));
 }
 

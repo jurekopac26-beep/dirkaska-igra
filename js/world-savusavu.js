@@ -9,7 +9,8 @@
 //   - the reeds round the two ponds OpenStreetMap maps by the road (def.lakes);
 //   - the two mangrove areas across the bay (OpenStreetMap 1184782367 on Nawi island and 1184782368, natural=wetland, wetland=mangrove), 400-550 m
 //     from the main road (OSM; ~220 m from the nearest side street), drawn over their whole mapped area: a low, dense, dark crown
-//     standing in the sea on its roots, seen from the town's slope and the finish.
+//     standing in the sea on its roots, seen from the town's slope and the finish;
+//   - the mangroves along the shore left of the road, 2800-3290 m, from ESA WorldCover 2021 (SHORE; the user's word of 23. 12. 2026);
 //   - the houses OpenStreetMap maps in an L, a U or longer than 34 m: on their outline instead of the rectangle round them (OUTLINE).
 // Where each plant stands is not the real place of a plant (OSM maps no single tree here): they are spread by the land cover, the slope and
 // a hash, as the shared world's trees are; the palms' and the tulip trees' share is an assumption, said in the pull request.
@@ -34,6 +35,13 @@
       -194, -2679, -221, -2714, -263, -2739, -286, -2751, -315, -2750, -352, -2759, -399, -2801, -441, -2838, -461, -2836],
     [-622, -2432, -608, -2440, -573, -2436, -548, -2429, -540, -2417, -550, -2401, -579, -2392, -623, -2407, -622, -2432]];
 
+  // the mangroves along the shore left of the road, 2800-3290 m, which OpenStreetMap does not map: the cells of ESA WorldCover 2021 v200 (class
+  // 95, CC BY 4.0; tools/savusavu/lc.png, 10 m) at most 125 m from the road, as runs of cells: z, the first and the last cell's x (the
+  // middles, in the game's metres)
+  const SHORE = [
+    -2435, 285, 435, -2425, 275, 305, -2425, 385, 435, -2415, 255, 295, -2415, 395, 435, -2405, 245, 295, -2405, 395, 425, -2395, 235, 255, -2395, 295,
+    295, -2395, 415, 415, -2385, 235, 245, -2355, 175, 195, -2345, 25, 65, -2345, 125, 195, -2335, 25, 195, -2325, 55, 195, -2315, 105, 185, -2305,
+    145, 175];
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const PALM = [0.27, 0.5, 0.14], PALM2 = [0.5, 0.58, 0.2], PALMDRY = [0.56, 0.46, 0.24], PTRUNK = [0.45, 0.39, 0.31], NUT = [0.36, 0.4, 0.12];
   const FERN = [0.22, 0.44, 0.12], FERN2 = [0.34, 0.54, 0.17], TRUNK = [0.25, 0.18, 0.12];
@@ -54,6 +62,13 @@
     const l = [m[0] + px * wid, m[1], m[2] + pz * wid], r = [m[0] - px * wid, m[1], m[2] - pz * wid], b = [x, y, z];
     leafTri(g, b, l, m, cb, cb); leafTri(g, b, m, r, cb, cb); leafTri(g, l, t, m, cb, ct); leafTri(g, m, t, r, cb, ct);
   }
+  // a frond's underside, 0.15 m under it (the same kite in two triangles): the shadow map draws a surface's back faces alone, so a frond of one
+  // sheet facing up casts no shade; with it the palm's crown does
+  function under(g, x, y, z, a, len, wid, rise, fall, col) {
+    const c = Math.cos(a), s = Math.sin(a), px = -s * wid, pz = c * wid, mx = x + c * len * 0.5, mz = z + s * len * 0.5, y0 = y - 0.15;
+    const l = [mx + px, y0 + rise, mz + pz], r = [mx - px, y0 + rise, mz - pz], inn = [mx, y + 9, mz];
+    g.triO([x, y0, z], l, r, col, inn); g.triO(l, [x + c * len, y0 - fall, z + s * len], r, col, inn);
+  }
   // a coconut palm: a grey trunk in four segments, leaning away (angle a) and curving back up, a crown of ten long drooping fronds (the
   // lowest one or two dry), the bunch of nuts under it
   function palm(g, x, y, z, h, a, lean, q, r_) {
@@ -72,7 +87,9 @@
     const px = ring[4][0], pz = ring[4][2], top = ring[4][1];
     for (let k = 0; k < 10; k++) {
       const dry = k >= 8 && q > 0.35, an = (k + q) / 10 * 6.283 + 0.3 * rpHash(k, q * 113), len = 4 + 1.2 * rpHash(k, q * 59);
-      frond(g, px, top, pz, an, len, 0.5, 0.5, dry ? 2.6 : 1.5 + 0.5 * rpHash(k, q * 71), dry ? PALMDRY : PALM, dry ? PALMDRY : PALM2);
+      const fall = dry ? 2.6 : 1.5 + 0.5 * rpHash(k, q * 71);
+      frond(g, px, top, pz, an, len, 0.5, 0.5, fall, dry ? PALMDRY : PALM, dry ? PALMDRY : PALM2);
+      under(g, px, top, pz, an, len, 0.5, 0.5, fall, sh(dry ? PALMDRY : PALM, 0.7));
     }
     ico(g, px + 0.3, top - 0.4, pz, 0.34, 0.9, NUT, r_, 0.1);
   }
@@ -360,6 +377,12 @@
           if (inside(px, pz)) clump(px, pz, h);
         }
       });
+      // and the shore's by the road: a clump a cell, off its middle by up to 3 m
+      for (let j = 0; j < SHORE.length; j += 3) for (let cx = SHORE[j + 1]; cx <= SHORE[j + 2]; cx += 10) {
+        const h = rpHash(cx, SHORE[j]), x = cx + (h - 0.5) * 6, z = SHORE[j] + (rpHash(SHORE[j], cx) - 0.5) * 6;
+        if (excluded(x, z) || !clearOf(x, z, 7) || nearHouse(x, z, 5)) continue;
+        clump(x, z, h);
+      }
     }
     if (k.out) k.out.savusavu = st;
   };

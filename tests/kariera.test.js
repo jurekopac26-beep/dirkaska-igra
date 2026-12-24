@@ -25,7 +25,8 @@ check('no test or pending track on the path or in a class cup', !nu.length, nu.j
 // (PRVENSTVA: and room for the tracks left over from its championships, a single race each; one more when none has medals)
 const velikost = (s, i) => { const ob = s.pokali.length + P.razredi.filter(r => r.stopnja === s.n).length, cupT = new Set(P.pokali.filter(c => c.vrsta !== 'finale').flatMap(c => c.tracks));
   const ost = P.posamezne.filter(e => e.stopnja === s.n && !cupT.has(e.tracks[0]) && !byId.get(e.tracks[0]).ice && !P.posamezne.some(x => x.stopnja < s.n && x.tracks[0] === e.tracks[0]));
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
+  const led = P.posamezne.filter(e => e.stopnja === s.n && byId.get(e.tracks[0]).ice).length;   // (an ice track takes a place of its own beside the leftovers)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + led + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
 check('5 stages of ' + K.VELIKOST.join('/') + ' events at least (' + P.vse.length + '), room for 3 single events, stages 1–4 with 2 cups at least, stage 5 the final', P.stopnje.length === 5
   && P.vse.length === P.stopnje.reduce((a, s) => a + s.dogodki.length, 0)
   && P.stopnje.every((s, i) => s.dogodki.length === velikost(s, i) && (s.n === 5 ? s.pokali.join() === 's4-finale' : s.pokali.length >= 2)), P.stopnje.map(s => s.dogodki.length + ':' + s.pokali.length).join('/'));
@@ -221,7 +222,7 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
       car.money += C.careerPrize(1, 8, km * 1000, diff, id); wins++;
       take(K.poDirki(car, { track, pos: 1, car: id, cat: catOf(id), km }, P)); buy();
     };
-    const lapsKm = (c, id) => K.km(byId.get(id)) * (c.laps || Math.max(1, byId.get(id).laps || 1));
+    const lapsKm = (c, id) => K.km(byId.get(id)) * ((c.krogi && c.krogi[id]) || c.laps || Math.max(1, byId.get(id).laps || 1));
     const classCups = () => {
       if (strategy !== 'cheap') return;
       for (const id of car.cars.slice()) {

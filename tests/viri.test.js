@@ -18,7 +18,7 @@ const rest = readme.slice(from + 1);
 const end = rest.indexOf('\n## ', 3);
 const lines = (end < 0 ? rest : rest.slice(0, end)).split('\n').filter(l => l.startsWith('- '));
 
-const HAND_DRAWN = new Set(['pikes']);   // (ročno narisana postavitev in višine, brez OSM in višinskega modela: docs/proge/pikes.md)
+const HAND_DRAWN = new Set([]);   // (ročno narisana postavitev in višine, brez OSM in višinskega modela; Pikes Peak ima od 3. 12. 2026 višine iz Copernicus DEM po črti OSM: docs/proge/pikes-profil.md)
 // višinski modeli, ki jih Zasluge poznajo (Copernicus DEM GLO-30, SRTM, 3DEP, ArcticDEM, avstrijski DGM, valonski MNT, lidar, Terrain Tiles)
 const DEM = /copernicus dem|copernicus worlddem|srtm|3dep|arcticdem|digitales gelandemodell|modele numerique de terrain|lidar|terrain tiles/;
 
@@ -55,7 +55,7 @@ for (const t of real) {
 }
 check('vsaka prava proga je v »Zaslugah« imenovana', !noLine.length, noLine.join(', '));
 // vse proge iz js/tracks/ (tudi zamrznjene in ročno narisane): vsaj ena vrstica v »Zaslugah«
-const files = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => /\.js$/.test(f)).map(f => f.slice(0, -3));
+const files = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => /\.js$/.test(f)).map(f => f.slice(0, -3)).filter(id => id !== 'glave');   // (glave: the tracks' heads in one file, not a track; tools/glave-prog.js)
 const noTrack = files.filter(id => !byId[id]);
 check('vsaka datoteka js/tracks/<id>.js je proga v igri', !noTrack.length, noTrack.join(', '));
 const noLineAll = C.TRACKS.filter(t => !mentions(t).length).map(t => t.id);

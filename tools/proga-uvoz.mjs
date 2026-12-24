@@ -17,6 +17,7 @@
 // Možnosti (prepišejo proge.json uvoz): --pred <m> (start toliko pred začetkom odseka, cesta se po potrebi podaljša), --grid <m> (narisana cesta
 // pred startom), --izt <m> (iztek za ciljem), --hw <m> (polovična širina asfalta), --hwG <m> (na makadamu), --polmer <m>, --naklon <delež>, --sveze,
 // --dvig <m> (vsa cesta toliko više ali niže glede na teren, naklon ostane: kjer jo omejeni naklon dvigne nad višinski model, npr. Tapini).
+// V proge.json samo: uvoz.reke false (brez riverBeds: svet proge riše reko sam, npr. js/world-ghoufi.js).
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -40,9 +41,9 @@ async function get(u, opt = {}, tries = 4) {
   for (let k = 0; ; k++) {
     try {
       const r = await fetch(u, opt);
-      if (!r.ok && r.status !== 206) throw new Error(r.status + ' ' + r.statusText + ' ' + u);
+      if (!r.ok && r.status !== 206) throw Object.assign(new Error(r.status + ' ' + r.statusText + ' ' + u), { status: r.status });
       return Buffer.from(await r.arrayBuffer());
-    } catch (e) { if (k >= tries - 1) throw e; await new Promise(res => setTimeout(res, 2000 * 2 ** k)); }
+    } catch (e) { if (k >= tries - 1 || e.status === 404) throw e; await new Promise(res => setTimeout(res, 2000 * 2 ** k)); }
   }
 }
 async function cached(file, u, fresh) {
@@ -107,7 +108,10 @@ async function cogOpen(u, dir) {
   const W = tags[256][0], H = tags[257][0], tw = tags[322][0], th = tags[323][0], comp = tags[259][0], pred = tags[317] ? tags[317][0] : 1, bps = tags[258][0], fmt = tags[339] ? tags[339][0] : 1;
   if (comp !== 8 && comp !== 32946) throw new Error('COG: compression ' + comp + ' not supported (only DEFLATE)');
   const scale = tags[33550], tie = tags[33922];   // ModelPixelScale, ModelTiepoint: [i, j, k, X, Y, Z]
-  const C = { u, W, H, tw, th, bps, fmt, pred, offs: tags[324], cnts: tags[325], ntx: Math.ceil(W / tw), x0: tie[3] - tie[0] * scale[0], y0: tie[4] + tie[1] * scale[1], dx: scale[0], dy: scale[1], tiles: new Map(), dir };
+  // x0, y0: the outer corner of the first pixel. GeoKey 1025 (GTRasterType) says what the tiepoint is: 1 (PixelIsArea, WorldCover) that corner,
+  // 2 (PixelIsPoint, Copernicus DEM) the first pixel's centre, half a pixel further in (~15 m; read as a corner, the terrain sat that far off)
+  const gk = tags[34735] || [], half = gk.some((v, q) => q >= 4 && q % 4 === 0 && v === 1025 && gk[q + 1] === 0 && gk[q + 3] === 2) ? 0.5 : 0;
+  const C = { u, W, H, tw, th, bps, fmt, pred, offs: tags[324], cnts: tags[325], ntx: Math.ceil(W / tw), x0: tie[3] - (tie[0] + half) * scale[0], y0: tie[4] + (tie[1] + half) * scale[1], dx: scale[0], dy: scale[1], tiles: new Map(), dir };
   return C;
 }
 async function cogTile(C, ti, tj) {
@@ -141,26 +145,41 @@ async function cogBox(C, lat0, lon0, lat1, lon1) {
   const i0 = Math.max(0, Math.floor((Math.min(lon0, lon1) - C.x0) / C.dx) - 2), i1 = Math.min(C.W - 1, Math.ceil((Math.max(lon0, lon1) - C.x0) / C.dx) + 2);
   const j0 = Math.max(0, Math.floor((C.y0 - Math.max(lat0, lat1)) / C.dy) - 2), j1 = Math.min(C.H - 1, Math.ceil((C.y0 - Math.min(lat0, lat1)) / C.dy) + 2);
   for (let tj = Math.floor(j0 / C.th); tj <= Math.floor(j1 / C.th); tj++) for (let ti = Math.floor(i0 / C.tw); ti <= Math.floor(i1 / C.tw); ti++) await cogTile(C, ti, tj);
-  const at = (i, j) => { i = Math.max(0, Math.min(C.W - 1, i)); j = Math.max(0, Math.min(C.H - 1, j)); const t = C.tiles.get(Math.floor(j / C.th) * C.ntx + Math.floor(i / C.tw)); return t ? t[(j % C.th) * C.tw + (i % C.tw)] : NaN; };
-  return {
+  const out = (i, j) => i < 0 || j < 0 || i >= C.W || j >= C.H;
+  // (a pixel beyond the raster's edge: beyond(lat, lon), the neighbouring raster's value at its centre, set by mosaic; without one the edge pixel again)
+  const at = (i, j) => { if (out(i, j) && box.beyond) { const v = box.beyond(C.y0 - (j + 0.5) * C.dy, C.x0 + (i + 0.5) * C.dx); if (v != null) return v; }
+    return edge(i, j); };
+  const edge = (i, j) => { i = Math.max(0, Math.min(C.W - 1, i)); j = Math.max(0, Math.min(C.H - 1, j)); const t = C.tiles.get(Math.floor(j / C.th) * C.ntx + Math.floor(i / C.tw)); return t ? t[(j % C.th) * C.tw + (i % C.tw)] : NaN; };
+  const box = {
+    C, beyond: null, has: (lat, lon) => !out(Math.floor((lon - C.x0) / C.dx), Math.floor((C.y0 - lat) / C.dy)),
     near: (lat, lon) => at(Math.floor((lon - C.x0) / C.dx), Math.floor((C.y0 - lat) / C.dy)),
+    row: (lat, lon) => { const fx = (lon - C.x0) / C.dx - 0.5, i = Math.floor(fx + 1e-6), u = Math.max(0, fx - i), j = Math.floor((C.y0 - lat) / C.dy); return u < 1e-6 ? at(i, j) : at(i, j) * (1 - u) + at(i + 1, j) * u; },
     lin: (lat, lon) => { const fx = (lon - C.x0) / C.dx - 0.5, fy = (C.y0 - lat) / C.dy - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
       return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; },
   };
+  return box;
 }
 // Copernicus DEM GLO-30: 1 x 1 degree tiles, named by their south-west corner
 const copUrl = (la, lo) => { const n = 'Copernicus_DSM_COG_10_' + (la >= 0 ? 'N' : 'S') + String(Math.abs(la)).padStart(2, '0') + '_00_' + (lo >= 0 ? 'E' : 'W') + String(Math.abs(lo)).padStart(3, '0') + '_00_DEM';
   return 'https://copernicus-dem-30m.s3.amazonaws.com/' + n + '/' + n + '.tif'; };
 // ESA WorldCover 2021 v200: 3 x 3 degree tiles
 const wcUrl = (la, lo) => 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_' + (la >= 0 ? 'N' : 'S') + String(Math.abs(la)).padStart(2, '0') + (lo >= 0 ? 'E' : 'W') + String(Math.abs(lo)).padStart(3, '0') + '_Map.tif';
-// a sampler over a box from tiles of a grid (deg: the tiles' size); f(lat, lon) picks the tile
+// a sampler over a box from tiles of a grid (deg: the tiles' size). Between two tiles (the last pixel's centre of one and the first of the next, ~30 m
+// at a whole degree in the Copernicus model) it is bilinear too: the tiles next to the box's own are read where the box comes that close to the edge
 async function mosaic(urlOf, deg, lat0, lon0, lat1, lon1, dir) {
-  const parts = [];
-  for (let la = Math.floor(Math.min(lat0, lat1) / deg) * deg; la < Math.max(lat0, lat1); la += deg) for (let lo = Math.floor(Math.min(lon0, lon1) / deg) * deg; lo < Math.max(lon0, lon1); lo += deg) {
-    const C = await cogOpen(urlOf(la, lo), dir), b = await cogBox(C, Math.max(la, Math.min(lat0, lat1)), Math.max(lo, Math.min(lon0, lon1)), Math.min(la + deg, Math.max(lat0, lat1)), Math.min(lo + deg, Math.max(lon0, lon1)));
-    parts.push({ la, lo, b });
+  const s = Math.min(lat0, lat1), n = Math.max(lat0, lat1), w = Math.min(lon0, lon1), e = Math.max(lon0, lon1), parts = [], next = new Map();
+  const add = async (la, lo) => { const C = await cogOpen(urlOf(la, lo), dir); parts.push({ la, lo, b: await cogBox(C, Math.max(la, s), Math.max(lo, w), Math.min(la + deg, n), Math.min(lo + deg, e)) }); };
+  for (let la = Math.floor(s / deg) * deg; la < n; la += deg) for (let lo = Math.floor(w / deg) * deg; lo < e; lo += deg) await add(la, lo);
+  for (const { la, lo, b: { C } } of parts) {   // (the box within half a pixel of this tile's edge, or over it: the tile beyond is needed)
+    const X = [0], Y = [0];
+    if (w < C.x0 + C.dx / 2) X.push(-deg); if (e > C.x0 + (C.W - 0.5) * C.dx) X.push(deg);
+    if (n > C.y0 - C.dy / 2) Y.push(deg); if (s < C.y0 - (C.H - 0.5) * C.dy) Y.push(-deg);
+    for (const y of Y) for (const x of X) if (!parts.some(p => p.la === la + y && p.lo === lo + x) && la + y >= -90 && la + y < 90 && lo + x >= -180 && lo + x < 180) next.set((la + y) + ',' + (lo + x), [la + y, lo + x]);
   }
-  const pick = (lat, lon) => { for (const p of parts) if (lat >= p.la && lat < p.la + deg && lon >= p.lo && lon < p.lo + deg) return p.b; return parts[0].b; };
+  for (const [la, lo] of next.values()) try { await add(la, lo); } catch (err) { if (err.status !== 404) throw err; }   // (no tile there: the open sea)
+  const over = (lat, lon) => parts.find(p => p.b.has(lat, lon)), pick = (lat, lon) => (over(lat, lon) || parts.find(p => lat >= p.la && lat < p.la + deg && lon >= p.lo && lon < p.lo + deg) || parts[0]).b;
+  // (the neighbour's row there, linear along it: north of 50 degrees its pixels may be wider than this tile's)
+  for (const p of parts) p.b.beyond = (lat, lon) => { const q = over(lat, lon); return q && q !== p ? q.b.row(lat, lon) : null; };
   return { near: (lat, lon) => pick(lat, lon).near(lat, lon), lin: (lat, lon) => pick(lat, lon).lin(lat, lon) };
 }
 
@@ -493,7 +512,7 @@ async function main() {
     if (L0 < 45 || (kind0 === 1 && L0 < 80) || /driveway|parking_aisle|drive-through|alley|emergency_access/.test(w.tags.service || '')) continue;   // (the side roads that matter: no driveways, no stubs too short to drive into)
     const j = near(p[0][0], p[0][1], 40); if (j.i < 0 || j.d > 6) continue; const i = j.i, s = mS(i);
     if ((iS - i) * ds > 55 || (i - iF) * ds > 200 || (n - 1 - i) * ds < 30 || Math.abs(i - iS) * ds < 30 || Math.abs(i - iF) * ds < 30 || cps.some(c => Math.abs(i - c) * ds < 25)) continue;   // (within the race, as tests/junctions.test.js wants; clear of the gantries)
-    if (bd.some(b => Math.abs(b.s - (i0 + i) * ds) < 40)) continue;
+    if (!U.sideBends && bd.some(b => Math.abs(b.s - (i0 + i) * ds) < 40)) continue;   // (uvoz.sideBends: also inside the hairpins, odločitev 23. 11.: Cusco)
     const q = resample(p, 3); let e = Math.min(q.length - 1, 5); const dx = q[e][0] - q[0][0], dz = q[e][1] - q[0][1], dl = Math.hypot(dx, dz) || 1;
     const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), tx = S[b][0] - S[a][0], tz = S[b][1] - S[a][1], tl = Math.hypot(tx, tz) || 1, ux = tx / tl, uz = tz / tl;
     const sd = Math.sign(dx * -uz + dz * ux) || 1, cosA = (dx * ux + dz * uz) / dl; let ang = Math.acos(Math.max(-1, Math.min(1, cosA))) * 180 / Math.PI;
@@ -544,7 +563,7 @@ async function main() {
     bends: bRace, elevSmooth: 12, elevDm: H5, surf, widths,
     dem: { x0, z0, nx: dnx, nz: dnz, cell, base: +base.toFixed(2), tr: ED.tr, rows: ED.rows, res: ED.res },
     lc: { x0, z0, nx: lnx, nz: lnz, cell: lcell, rle: rleLC(lc) },
-    zones, lifts, bld, lakes, riverBeds: rivers, pulls, vistas, trees, sideRoads: SR, points: P5,
+    zones, lifts, bld, lakes, riverBeds: E.uvoz && E.uvoz.reke === false ? [] : rivers, pulls, vistas, trees, sideRoads: SR, points: P5,
   };
   let gmax = 0; for (let i = iS; i < iF; i++) gmax = Math.max(gmax, Math.abs(HT.h[i + 1] - HT.h[i]) / ds);
   console.log(`zapis: dirka ${data.realKm} km, ${data.alt[0]} -> ${data.alt[1]} m (najstrmeje ${(gmax * 100).toFixed(1)} %), ovinkov ${bRace.length} (serpentin ${bRace.filter(b => b[3] > 140).length}), ` +

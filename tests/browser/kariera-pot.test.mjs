@@ -7,7 +7,7 @@
 //      car not owned, a car of another class
 //   4. a save of v 2 with a damaged path: cleaned (the places whole from 1, the goals true, the first wins strings once, the km over 0, the
 //      junk gone); v 1 in memory, the save on the disk as it was; the view: stage 2 open (kept), the cups won, the goal done, the km
-//   5. a class cup (Pokal razreda · Mali avti) started from the bridge in the LEV S: its championship saved; its first round (Ghoufi) driven
+//   5. a class cup (Pokal razreda · Mali avti) started from the bridge in the LEV S: its championship saved; its first round (the cup's shortest road) driven
 //      to the finish: the path is Kariera.poDirki's of the career before the race and this race (the class km past 100: that goal and its
 //      reward whatever the place; a win: the first win on the track too), the rewards paid as they are (the money and the earnings) and on
 //      the results screen, the race counted, the save v 1 (it was v 2) with the path, the championship with its round
@@ -46,7 +46,7 @@ try {
   await reload(old);
   const a = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a career of before 1.0 (v 1, no path): the path added in stage 1, nothing won; still v 1 in memory, the save on the disk as it was',
-    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
+    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [] }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
   const va = a.view;
   const ev1 = (v, n) => v.stopnje[n - 1].pokali.filter(c => c.kind !== 'razred');
   T.check('its view: stage 1 open (its events open, none won; 9★ open the next), stage 2 locked (its class cup Športni avti too, the kaze owned); stage 1\'s class cups by the cars owned (Mali avti: the LEV S; no racing car), Superavti locked; the money; no first win',
@@ -67,7 +67,7 @@ try {
   await reload(dmg);
   const b = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a save of v 2 with a damaged path: cleaned (the places whole from 1, the goals true, the first wins strings once, the km over 0, the junk gone); v 1 in memory, the save on the disk as it was',
-    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 } }) && b.disk === JSON.stringify(dmg),
+    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 }, sola: [] }) && b.disk === JSON.stringify(dmg),
     JSON.stringify({ v: b.v, pot: b.pot, disk: b.disk }));
   const vb = b.view, gm = (id) => ((cupIn(vb, 'r-mali') || {}).cilji || []).find(x => x.id === id) || {};
   T.check('its view: stage 2 open (kept, though only 4★ of the 9), its events open, stage 3 locked (20★, Matej 9. 12.: 9/20/33/46, not scaled, at most the stars of the stages before); the cups won (2nd); Športni avti locked (no sports car now); the class goals (the win done, the km 99 of 100); one first win',
@@ -79,11 +79,12 @@ try {
   const go = await page.evaluate(() => {
     const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs');
     const before = JSON.parse(JSON.stringify(g.career)), ok = g.karieraStart('r-mali');
-    return { ok, before, champ: JSON.parse(localStorage.getItem('tdgp-champ') || 'null') };
+    const prva = (Kariera.pot(Core.TRACKS, Core.CATS).razredi.find(c => c.id === 'r-mali') || { tracks: [] }).tracks[0];   // (its first round: the shortest road, so it changes with the tracks)
+    return { ok, before, prva, champ: JSON.parse(localStorage.getItem('tdgp-champ') || 'null') };
   });
   T.check('the class cup Mali avti started from the bridge in the LEV S: its championship saved (its difficulty, the car, 19 rivals, no round yet)',
     go.ok === true && !!go.champ && go.champ.id === 'r-mali' && go.champ.diff === 1 && go.champ.car === 'levs' && go.champ.n === 19 && go.champ.rounds.length === 0, JSON.stringify(go.champ));
-  await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.track.def.id === 'ghoufi' && g.race.champ); }, null, { timeout: 90000 });
+  await page.waitForFunction((id) => { const g = window.__game; return !!(g.race && g.race.track.def.id === id && g.race.champ); }, go.prva, { timeout: 90000 });
   await driveToResults(page);
   const r = await page.evaluate((before) => {
     const g = window.__game, c = g.career, R = g.race, P = R.player, tk = R.track, disk = JSON.parse(localStorage.getItem('tdgp-career'));
@@ -94,14 +95,14 @@ try {
       races: c.races - before.races, wins: c.wins - before.wins, sub: document.getElementById('res-sub').textContent, v: disk.v, disk: disk.pot, champ: JSON.parse(localStorage.getItem('tdgp-champ') || 'null') };
   }, go.before);
   const ids = r.exp.nagrade.map(n => n.id), sum = r.exp.nagrade.reduce((s, n) => s + n.amount, 0), won = r.ev.pos === 1, km = ((cupIn(r.view, 'r-mali') || {}).cilji || []).find(x => x.id === 'mali-km') || {};
-  T.check('round 1 (Ghoufi) driven to the finish: the path is Kariera.poDirki\'s of the career before the race and this race (the Mali avti km past 100: that goal done, in the view too; a win: the first on the track; the class win done before: not again)',
-    canon(r.pot) === canon(r.exp.career.pot) && r.ev.track === 'ghoufi' && r.ev.car === 'levs' && r.ev.cat === 'mali' && r.ev.km > 0.1 && r.pot.km.mali >= 100 && r.pot.cilji['mali-km'] === true && km.done === true && km.progress === 100
-    && r.pot.prve.includes('ghoufi') === won && ids.includes('cilj:mali-km') && ids.includes('prva:ghoufi') === won && !ids.includes('cilj:mali-zmaga'), JSON.stringify({ ev: r.ev, pot: r.pot, exp: r.exp }));
+  T.check('round 1 (' + go.prva + ') driven to the finish: the path is Kariera.poDirki\'s of the career before the race and this race (the Mali avti km past 100: that goal done, in the view too; a win: the first on the track; the class win done before: not again)',
+    canon(r.pot) === canon(r.exp.career.pot) && r.ev.track === go.prva && r.ev.car === 'levs' && r.ev.cat === 'mali' && r.ev.km > 0.1 && r.pot.km.mali >= 100 && r.pot.cilji['mali-km'] === true && km.done === true && km.progress === 100
+    && r.pot.prve.includes(go.prva) === won && ids.includes('cilj:mali-km') && ids.includes('prva:' + go.prva) === won && !ids.includes('cilj:mali-zmaga'), JSON.stringify({ ev: r.ev, pot: r.pot, exp: r.exp }));
   T.check('its rewards paid as they are (the money and the earnings alike, over the race\'s own prize), each on the results screen; the race counted (a win only for the first place)',
     r.money === r.earned && r.money >= sum && sum >= 20000 && r.exp.nagrade.every(n => r.sub.includes(n.name + ': +')) && r.sub.includes('Mali avti · 100 km: +') && r.races === 1 && r.wins === (won ? 1 : 0),
     JSON.stringify({ money: r.money, earned: r.earned, sum, races: r.races, wins: r.wins, sub: r.sub }));
-  T.check('the save after the race: v 1 (it was v 2), with the path; the championship with its first round (Ghoufi)',
-    r.v === 1 && canon(r.disk) === canon(r.pot) && !!r.champ && r.champ.id === 'r-mali' && r.champ.rounds.length === 1 && r.champ.rounds[0].track === 'ghoufi',
+  T.check('the save after the race: v 1 (it was v 2), with the path; the championship with its first round (' + go.prva + ')',
+    r.v === 1 && canon(r.disk) === canon(r.pot) && !!r.champ && r.champ.id === 'r-mali' && r.champ.rounds.length === 1 && r.champ.rounds[0].track === go.prva,
     JSON.stringify({ v: r.v, disk: r.disk, champ: r.champ && { id: r.champ.id, rounds: r.champ.rounds.map(x => x.track) } }));
 
   // 6. another cup while that one runs

@@ -19,13 +19,13 @@
      face in ribs and screes with the maquis's dark clumps and the dry grass going gold between them, the sea a kilometre below; Albania's road
      markings (white, the centre line dashed 4 m / 8 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.llogara = {
-    seed: 4820, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
+    seed: 4820, eaves: 1, bkSmooth: 1, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
     grass: [0.44, 0.46, 0.27], grassDry: [0.56, 0.52, 0.37], grassLush: [0.34, 0.45, 0.22], shrub: [0.18, 0.25, 0.13],
     rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.56], lichen: [0.46, 0.46, 0.41], scree: [0.57, 0.56, 0.53],
     sat: 0.45, satV: 1.0, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.66, 0.64, 0.6], [0.72, 0.7, 0.65], [0.58, 0.57, 0.54], [0.76, 0.73, 0.68], [0.62, 0.59, 0.54], [0.54, 0.54, 0.52]],   // (the limestone: pale grey, a little warm, weathered)
     centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 70,
-    chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.58, 0.56, 0.52],
+    shoulder: [0.58, 0.56, 0.52],
     fans: [[0.86, 0.1, 0.1], [0.1, 0.1, 0.12], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
     roofs: [[0.62, 0.28, 0.18], [0.55, 0.24, 0.16], [0.36, 0.36, 0.36], [0.48, 0.22, 0.15]],

@@ -4132,7 +4132,7 @@ const Garage3D = (function () {
      orange plate with an arrow on the lift's carriage: a tap lifts the car and lets it down. Each a thing to tap (FRONT.items, with the
      regal's: pick), its outline for the marks (mark). The words in English (generic) ---------------- */
   const FRONT = { ry: 0.3, items: [], cache: new Map(), cars: [null, null, null], keys: [null, null, null], names: ['', '', ''], lit: 0, lock: [false, false, true], price: ['450 \u{1FA99}', ''], mesh: null, signs: null, glow: null, sprites: [], tex: null, cv: null, cc: null, plate: null, lamps: [], ring: null };
-  const CIRC_COLS = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x5c6168, 0x2fa84f, 0xff7a1a, 0x8e3bd6];   // (the game's first eight colours, as garage.js's COLORS: the floor's wells; the paint menu has all 16)
+  const CIRC_COLS = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x8fa9c4, 0x2fa84f, 0xff7a1a, 0x8e3bd6], CIRC_IX = [0, 1, 2, 3, 16, 5, 6, 7];   // (the first eight colours offered and their indices in garage.js's COLORS: the floor's wells)
   // (a thing to tap: its key, its kind, its box in the world, its outline (positions, normals) for the marks)
   function tapItem(key, kind, P, N, extra) { const b = new THREE.Box3(); for (let i = 0; i < P.length; i += 3) b.expandByPoint(_tv.set(P[i], P[i + 1], P[i + 2])); const it = Object.assign({ key, kind, box: b, P, N }, extra || {}); FRONT.items.push(it); return it; }
   const _tv = new V3(), _yAx = new V3(0, 1, 0);
@@ -4607,7 +4607,7 @@ const Garage3D = (function () {
     // turns), the colours in the plans' order (white, black, yellow, orange, red, purple, blue, green), each a steel rim round a glowing disc
     { const C = new World.GB(), ORD = [1, 4, 3, 6, 0, 7, 2, 5], WK = TTD.lay ? TTD.k : 1, wellP = (i, a, r) => { if (!TTD.lay) return new V3(Math.sin(a) * r, 0, Math.cos(a) * r).applyMatrix4(MF); let u, v; if (TTD.lay === 'row') { u = (i - 3.5) * (TTD.s || 0.457); v = TTD.zz || 1.97; } else if (TTD.lay === 'grid') { u = ((i % 4) - 1.5) * (TTD.s || 0.5); v = (TTD.zz || 1.6) + (i < 4 ? 0 : (TTD.r || 0.5)); } else { const t = (i - 3.5) * (TTD.s || 0.198), Rr = TTD.r || 2.52; u = Math.sin(t) * Rr; v = Math.cos(t) * Rr; } return new V3(u, 0, v).applyMatrix4(M4(TTD.x, 0, TTD.z, 0, 0.3, 0)); }; ORD.forEach((ci, i) => { const a = -0.53 + 1.06 * i / 7, r = 3.24 /* (mirror: one row at the back) */, p = wellP(i, a, r), v0 = C.P.length / 3, col = hexRgb(CIRC_COLS[ci]);
         gAdd(C, new THREE.TorusGeometry(0.189 * WK, 0.022 * WK, 8, 36).rotateX(Math.PI / 2), M4(p.x, 0.008, p.z), [0.8, 0.82, 0.86]);
-        const [P, N] = gbSlice(C, v0, C.P.length / 3); tapItem('col' + ci, 'col', P, N, { i: ci, hex: CIRC_COLS[ci] });
+        const [P, N] = gbSlice(C, v0, C.P.length / 3); tapItem('col' + ci, 'col', P, N, { i: CIRC_IX[ci], hex: CIRC_COLS[ci] });
         annulus(L, p.x, 0.006, p.z, 0, 0.176 * WK, 32, col.map(v => v * 0.92)); annulus(L, p.x, 0.0065, p.z, 0.098 * WK, 0.116 * WK, 32, col.map(v => Math.min(1.25, v * 0.6 + 0.5))); });
       const cm = F.cc = new THREE.Mesh(C.geometry(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x8a8a8a })); cm.receiveShadow = true; scene.add(cm); }
     const lg = L.geometry(); lg.attributes.color.setUsage(THREE.DynamicDrawUsage); F.glow = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ vertexColors: true })); scene.add(mainOnly(F.glow));
@@ -7496,7 +7496,10 @@ const Garage3D = (function () {
     cat: { sportni: 'sport', super: 'sport', dirkalni: 'sport', teren: 'big', tovornjaki: 'big', posebni: 'big', elektricni: 'ev' },
     col: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 }, order: ['hauba', 'filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti'], hull: {} };
   function bayKind(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return k && BAY.lay[k] ? k : 'small'; }
-  function baySpots(cv) { return BAY.lay[bayKind(cv)] || BAY.spots; }
+  // (K83, LEV S: its short lid's raised edge and the air filter stood in front of the battery by the hinge; here the battery stands
+  // in the nose ahead of the arch, as in the car itself (mounts.akumulator), and the filter beside the engine behind it)
+  const BAY_LEVS = [['turbo', 0.62, 0.68], ['filter_zraka', 0.34, -0.5], ['akumulator', 0.68, -0.68], ['cip', 0.3, 0.46], ['vzmeti', 0.4, 0.82], ['vzmeti', 0.4, -0.82]];
+  function baySpots(cv) { if (cv && cv.M && cv.M.id === 'levs') return BAY_LEVS; return BAY.lay[bayKind(cv)] || BAY.spots; }
   // (a bonnet hinged at the nose (its free edge by the cabin): the bay's things and the parts' places laid out from the cabin to the
   // nose all the same (u: 0 by the cabin, 1 at the nose), so the radiator and its fans stand at the nose as in a real car, not by the
   // cabin. One entry a car, each on a line of its own)

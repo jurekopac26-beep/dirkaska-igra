@@ -1012,7 +1012,7 @@
    "kbps": 700,
    "places": [
     {
-     "n": "Katu-Yaryk Pass · 1,206 m",
+     "n": "Katu-Yaryk Pass · 1,209 m",
      "d": 500
     },
     {
@@ -1267,11 +1267,11 @@
     },
     {
      "n": "Ravin du Col d'Izoard",
-     "d": 2300
+     "d": 2273
     },
     {
      "n": "Hairpin 15 · 2,287 m",
-     "d": 3996
+     "d": 3969
     }
    ],
    "alt": [
@@ -1311,12 +1311,12 @@
    "places": [
     {
      "n": "Hairpin 1",
-     "d": 1726
+     "d": 3716
     }
    ],
    "alt": [
-    158,
-    306
+    131,
+    308
    ]
   }
  ],
@@ -1770,13 +1770,13 @@
      "d": 1600
     },
     {
-     "n": "The East Shore",
-     "d": 2250
+     "n": "The Cascajal Valley",
+     "d": 3100
     }
    ],
    "alt": [
     4,
-    9
+    10
    ]
   }
  ],
@@ -2039,11 +2039,19 @@
     {
      "n": "Forest above Vaoala",
      "d": 1250
+    },
+    {
+     "n": "Tiapapata",
+     "d": 1910
+    },
+    {
+     "n": "Forest above Tiapapata",
+     "d": 2700
     }
    ],
    "alt": [
     306,
-    480
+    592
    ]
   }
  ],

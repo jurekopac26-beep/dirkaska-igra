@@ -82,7 +82,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 En postopek velja za predelavo 15 prog in za vse nove proge. Je nov korak v `tools/proga-podatki.py`, nastavitve so v `tools/<id>/config.json`, zato je vsak korak ponovljiv.
 
 **Koraki postopka:**
-1. **Podatki.** Iz Overture Maps (javna shramba S3) pridejo ceste, stavbe, ograje in zidovi, infrastruktura (svetilke, postajališča, mostovi) in pokrovnost tal. Stavbe z virom Google (Google Open Buildings) se izločijo. Zraven pridejo ESA WorldCover (10 m) in barve tal iz Sentinel-2.
+1. **Podatki.** Iz Overture Maps (javna shramba S3) pridejo ceste, stavbe, ograje in zidovi, infrastruktura (svetilke, postajališča, mostovi) in pokrovnost tal. Stavbe iz drugih zbirk (Google Open Buildings, Microsoft …), ki so že v igri, ostanejo z navedenim virom (O-23-1); `tools/proga/proga.py` pri novem zajemu še vedno vzame samo stavbe iz OSM. Zraven pridejo ESA WorldCover (10 m) in barve tal iz Sentinel-2.
 2. **Poravnava.** Podatki se premaknejo in zasučejo na progo v igri: po cestah, pri dirkališčih po stavbah. Premik se zapiše v `config.json`.
 3. **Stavbe v pasu 60 m.**
    - Pravi tlorisi, poenostavljeni.
@@ -105,6 +105,21 @@ En postopek velja za predelavo 15 prog in za vse nove proge. Je nov korak v `too
 9. **Obremenitev in slike.** `perf.test.mjs` dovoli do ~300 klicev risanja in ~900 tisoč oglišč. Druge proge ne smejo zrasti. Slike pred in po se posnamejo s kamere za avtom.
 
 **Nove proge.** Seja nove proge požene isti korak pri pripravi podatkov, kar doda ~0,75 seje na progo (s stranskimi cestami in črtami). Proge, ki se šele začnejo (A12–A19, Koli …), imajo stranske ceste in črte od začetka. Postopek bo nared ~17. 11. pri dveh računih oziroma ~23. 11. pri enem. Proge, ki se začnejo prej, se zgradijo po starem in gredo med predelave (vsaka +~1 seja).
+
+## Podrobna posodobitev (23. 12.)
+
+Po odločitvi uporabnika (O-23-3) so proge posodobljene bolj podrobno, čim bolj podobno pravim. Velja za vse nezamrznjene proge. Meje ene ure ni; ena proga = ena seja = en PR. Če zmanjka konteksta, nova seja nadaljuje na isti veji.
+
+1. **Popis** po odsekih 200 m, levo in desno do 60 m: kaj je tam po virih, kaj je v igri, kje je odstopanje. Zapis v `docs/proge/<id>.md`.
+2. **Cesta:** vrsta in barva asfalta, robne in sredinske črte, bankine, jarki, robniki, križišča, stranske ceste.
+3. **Ob cesti:** prave ograje in zidovi, smerniki, svetilke, drogovi, mostovi, predori, oporni zidovi.
+4. **Stavbe:** pravi tlorisi, višine, strehe in barve; tik ob cesti tudi okna po nadstropjih, balkoni in napušči.
+5. **Rastje in tla:** vrste, gostota in višina dreves po podatkih, polja, skale, voda, barva tal po državi.
+6. **Teren:** brežine, useki, nasipi in pečine iz javnega višinskega modela; nič ne lebdi in ni zakopano.
+7. **Preverjanje:** vsak odsek pred in po s kamero za avtom, nato drugi krog za največja preostala odstopanja. Ocene 1–5 za cesto, predmete, stavbe in rastje. Končano je, ko je vsaka **vsaj 4** ali je zapisano, zakaj viri tega ne omogočajo.
+8. **Neodvisen pregled** druge seje, šele nato golden.
+
+**Viri:** javni viri z licenco, navedeni v »Zaslugah« (O-23-2); nikoli Google Maps, Earth ali Street View. Česar v virih ni, se ne izmišlja, ampak zapiše kot neznano. **Meje ostanejo:** vožnja, os in širina ceste nespremenjene, omejitve izrisa, brez znamk in osebnih imen, brez zamrznjenih prog.
 
 ## Paketi
 
@@ -240,14 +255,17 @@ V vrsti so pred novimi progami (vrstice v »Načrtovano«, `docs/vrsta.md`), E p
 | Načrt in odločitve | `docs/realizem-paketi`, #540 | potrjen 8. 11. 2026; ta dokument |
 | E0, prvi kos: obraba asfalta in črte | `realizem/e0-crte-asfalt` | končano 10. 11. 2026; uporabnikov »ok« na slikah (`docs/realizem/e0-*.jpg`) 10. 11. ob ~03.30, na `main` od 11. 11. 2026 s PR #622 (squash `244f7cd7`); jure.kopac26, odločitev uporabnika 10. 11. 2026 ob ~01.40 v pogovoru z Matejem, izbira »Cesta in predmeti E0«; opis v razdelku »E0, prvi kos« |
 | E0, drugi kos: rob ceste, oznake čez cesto, Pikes Peak | `realizem/e0-crte-asfalt` (isti PR #622, ločeni commiti) | končano 10. 11. 2026, uporabnikov »ok« na slikah (`docs/realizem/e0-rob.jpg`, `e0-oznake.jpg`, `e0-pikes.jpg`) 10. 11. ob ~12.30; na `main` od 11. 11. 2026 s PR #622 (squash `244f7cd7`); opis v razdelku »E0, drugi kos« |
+| S0, prvi kos: sestavni deli stavb (atlas fasad, graditelj, kompleti po državah, hiše na Spaju, dovozi in poti do hiš iz OSM z `tools/dovozi-osm.mjs`; orodje za podatke stavb iz OSM še manjka) | `realizem/s0-stavbe` | PR #668 (osnutek), **popravki videza po odgovoru uporabnika »2 · Popravi videz« (13. 11. 2026) so v kodi** (hiše po pravilu tal, nič izmišljenega, dovozi in poti do hiš samo iz OSM, zavoji poti v loku: `docs/realizem/paket-s.md`, »Predaja 3«); nove slike prej/potem so na strani Odločitve (vprašanje `realizem-s0-spa`), čaka uporabnikov »ok«; jure.kopac26, odločitev uporabnika 12. 11. 2026 ob ~18.00 v pogovoru z Matejem, izbira »Da, S0 Stavbe«; opis in predaja v `docs/realizem/paket-s.md`, »S0, prvi kos« |
 | E, stranske ceste samo za videz (Livorno prvi) | `realizem/e-cesta-predmeti`, #657 (osnutek, v vrsti za `main`) | Livorno pripravljen 12. 11. 2026 (jure.kopac26, ena seja): 118 stranskih cest (graditelj `World.cesta.stranske`), 146 svetilk in 47 postaj iz OSM; ob cesti jeklena odbojna ograja z dvojnim valom namesto kamnitega zidu, na ustjih prekinjena, čez odprtine 451 oranžnih stebričkov brez napisov (odločitvi uporabnika 12. 11. 2026 v seji); obremenitev 141 klicev risanja in 311 tisoč oglišč na sličico; uporabnikov »Ok, na main« 12. 11. 2026 ob ~21.05; druge prave proge v novi seji po prenosu OSM (gostitelj je odobren, prenos še ni narejen); opis in predaja v `docs/realizem/paket-e.md`, »E, stranske ceste samo za videz« |
 | Kamera za avtom, skupina 1 (Nürburg, Pikes Peak, Tianmen): Tianmen | `realizem-kamera-skupina1`, #798 | osnutek 19. 11. 2026: pod naloženimi kraki betonski oporni zid in brežina do terena namesto golih sten do 126 m, pri ~2200 m (padec 57–64 m) zid samo zgornjih 6 m, pod njim porasla kraška stena; mostova pri ~1090 in ~1690 m (OSM), Pikes Peak sneg in granit nad gozdno mejo (`js/world-realizem1.js`, slike `docs/realizem/kamera1-*.jpg`); pri ~2390 m noga zidu, ki gre naravnost v teren, vsaj 0,6 m pod njim (prej stopničaste temne ploskve mehkega senčenja ob vznožju); 21. 11.: brežina, katere vznožje bi bilo več kot 60 m pod cesto ali bi imela pred spodnjim krakom več kot 20 m široko ravno zasutje, se ne gradi več (nasip ali usek ni gora), zid gre tam naravnost v teren višinskega modela: grapa pri ~1500 m ter pobočja pri ~1000, 1730, 2600, 2716 in 3480 m so spet teren po Copernicus DEM kot na `main` (prej po ena ravna ploskev s krakov 86–94 in 124–133 m nad spodnjim krakom in ravno zasutje čez grapo). Odprto: pri ~2420–2434 m (in drugje na zmernih nasipih, enako na `main`) zareza pod ograjo in greben za njo v osnovnem robu proge (`vProf`, `js/world-tianmen.js`); Nürburg brez spremembe (`nrH`, `js/world.js`). |
+| Plastni rob ceste, proge L–Ž (Matej 4. 12. »realizem-rob: vse«) | `realizem/izvedba-rob-2` (brez PR) | osnutek 4. 12. 2026: `js/world-rob.js` (`World.rob`), samo z `?rob=a` (bankina in pokošen pas), `?rob=b` (in jarek), `?rob=c` (in grmovje); privzeto izklopljeno. Tip pokrajine iz `def.lc` (WorldCover 2021, OSM jezera, naklon) v 16-m celicah; samo odprte nezamrznjene proge z `def.lc`, ne čez mostove, samo do ograje; največ +2 klica risanja, +30–75 tisoč oglišč (korak 3 m). Brez `def.lc` (ni po virih): Livorno, Luanda, Mombasa, Montreal, Pikes Peak (obe), Portobelo, Seul. Čaka na izbiro na slikah. |
 | Stari sneg poleti na prelazih s snežno mejo videza (Furka, Bâlea, Izoard, Gudauri, Medeu): »Sneg 2« | `realizem/izvedba-sneg` (osnutek) | odločitev uporabnika 6. 12. 2026: sneg samo tam, kjer ga kaže raba tal (jasen poletni posnetek Sentinel-2 L2A, ESA WorldCover; `README.md`, »Zasluge«), zaplat po snežni meji videza ni več, ker zanje ni javnega vira (Bâlea 2120 m). S kamere za avtom razlike ni (Bâlea 36 mest, Furka 12 mest: 0 spremenjenih pikslov); golden osvežen 7. 12. (samo Bâlea, Furka, Katu-Jaryk); slike zdaj/potem `docs/realizem/sneg2-balea-1500m.jpg`, `sneg2-balea-3300m.jpg`, `sneg2-furka-110m.jpg`; pred `main` uporabnikov »ok« na slikah. |
-| E0 (ostalo), E1–E4, S0–S2, G0–G4, P1–P6 | `realizem/<korak>` | čaka na tedenski načrt (pon. 9. 11.); E prvi, E1 najprej slike na strani Odločitve; P po #460, #480 in #516 |
+| Grbine v travi ob asfaltu in kamenčki na makadamskem robu (samo videz, samo VISOKA) | `grafika/trava-grbine-2`, #2027 (osnutek) | **Višina najvišje grbine 0,3 m (`GRB.A`, `js/world.js`) je domneva, ne podatek iz vira**: javnega vira za višino grbin v travi ob cesti nismo našli (iskanje 23. 12. 2026); o višini odloči uporabnik (vprašanje na #2098). Grbin ni, kjer na travi leži druga površina (izletni pas, barvan pas, makadam, poti); vožnja se ne spremeni |
+| E0 (ostalo), E1–E4, S0 (ostalo), S1–S2, G0–G4, P1–P6 | `realizem/<korak>` | čaka na tedenski načrt (pon. 9. 11.); E prvi, E1 najprej slike na strani Odločitve; P po #460, #480 in #516 |
 
 ## Viri
 
-- **Overture Maps** (izdaja 2026-10-21.0, javna shramba S3): stavbe, ceste, ograje, infrastruktura, pokrovnost tal. Stavbe iz vira Google (Google Open Buildings) so izločene.
+- **Overture Maps** (izdaja 2026-10-21.0, javna shramba S3): stavbe, ceste, ograje, infrastruktura, pokrovnost tal. Stavbe iz Google Open Buildings in drugih zbirk, ki so že v igri, ostanejo z navedenim virom (O-23-1, `docs/viri-prog.md`).
 - **OpenStreetMap** (ODbL 1.0), tudi prek Overture. Izpeljani podatki v datotekah prog so prav tako pod ODbL 1.0.
 - **ESA WorldCover 10 m** (CC BY 4.0) in **Sentinel-2** (Copernicus).
 - **Copernicus DEM** in Terrain Tiles za poravnavo podatkov na proge.

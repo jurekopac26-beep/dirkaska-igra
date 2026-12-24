@@ -15,7 +15,7 @@
    }
   },
   "tapini/demo/cs": {
-   "digest": "0b585323566394f3a073cf73",
+   "digest": "65fbd65ecb9ace38e4e79225",
    "lead": 750.1,
    "car0": [
     141.98,
@@ -153,21 +153,21 @@
  },
  "world": {
   "tapini": {
-   "meshes": 294,
-   "verts": 453401,
-   "instances": 5562,
+   "meshes": 356,
+   "verts": 484088,
+   "instances": 6106,
    "props": 0,
    "crowd": 57,
-   "world": "afaaa155",
+   "world": "2142c65f",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "20208ded",
+    "-:MeshLambertMaterial": "a0a58fbe",
     "-:MeshPhongMaterial": "78b3f48e",
     "-:MeshBasicMaterial": "fe38a663",
     "crowd:MeshLambertMaterial": "7b4f5ce8",
     "flags:MeshLambertMaterial": "adea57f2",
-    "ao:MeshBasicMaterial": "69e62abc"
+    "ao:MeshBasicMaterial": "e708a279"
    }
   }
  }
