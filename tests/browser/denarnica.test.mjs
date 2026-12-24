@@ -60,13 +60,13 @@ try {
     v.mode === 'vet' && v.money === v.vm && v.vm >= 2000000 && c3.money === 27500 && c3.cars.join() === 'levs,kaze' && g.money === 27500 && g.kaze && JSON.stringify(g.turbo) === JSON.stringify(g.want) && g.sel.join() === 'game', JSON.stringify({ v, c3, g }));
 
   // 4b. a veteran saved before 9. 11. 2026 (248.500, no vm) opened again: the new test money (the user need not clear the browser's
-  // data); a veteran saved since (vm 2) keeps what it has left; the career untouched both times; then back to Kariera
+  // data); a veteran saved since (vm 3: B718) keeps what it has left; the career untouched both times; then back to Kariera
   const vet = (money, vm) => page.evaluate(([money, vm]) => { const s = JSON.parse(localStorage.getItem('apex-garage')); s.mode = 'vet'; s.money = money; if (vm) s.vm = vm; else delete s.vm;
     localStorage.setItem('apex-garage', JSON.stringify(s)); }, [money, vm]);
   await page.evaluate(() => document.querySelector('#g-modes [data-mode="vet"]').click()); await run();
   await vet(248500, 0); await garage();
   const o1 = await S(), vm1 = await page.evaluate(() => __garage.vetMoney());
-  await vet(5000, 2); await garage();
+  await vet(5000, 3); await garage();
   const o2 = await S(), c3b = await career();
   await page.evaluate(() => document.querySelector('#g-modes [data-mode="game"]').click()); await run();
   T.check('a veteran saved before (248.500) opened again: the new test money; one saved since keeps its 5.000; the career untouched (27.500)',
