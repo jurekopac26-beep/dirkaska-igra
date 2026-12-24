@@ -21,6 +21,10 @@
   LK.cragSit = 1; LK.bkEnd = 1; LK.wlEnd = 0.5; LK.footSteep = 1.2; LK.archFoot = 1;
   // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd, wlEnd: a wall between the legs runs out into the
   // ground at its ends; archFoot: a gantry's post and a finish flag's pole past a wall stand on the ground below it)
+  // (the user's decisions of 24. 12. 2026) railWall: along a high retaining wall that stands within 1.6 m of the low stone wall no low wall is
+  // drawn, as far as the high one is within 2.6 m; chevIn: the hairpins' arrows stand on the verge before the low wall, 0.45 m on the road's
+  // side of the barrier line. The look only: the barrier line stays, nothing meets the arrows
+  LK.railWall = [1.6, 2.6]; LK.chevIn = 0.45;
   // no crag of the slope on the car park, on the viewpoints' plots nor where the rescue van and the tow truck wait halfway
   // (js/world-kotor-dan.js; one stood through them)
   { const pre0 = LK.pre; let keep = [];
