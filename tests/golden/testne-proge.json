@@ -447,7 +447,7 @@
   "docs/proge/longyearbyen.md": "a3569c493ec86657",
   "docs/proge/maunakea.md": "33366d4f471bfe3e",
   "docs/proge/moki.md": "3bec1d9cce43253d",
-  "docs/proge/monaco.md": "5032a21b06a8bcb0",
+  "docs/proge/monaco.md": "04fc3307f911c4fa",
   "docs/proge/monterey.md": "d73389fb5cea3ba9",
   "docs/proge/mountbuller.md": "aeb82462e7c402a4",
   "docs/proge/mulholland.md": "72f18c4ce9b13795",
@@ -546,7 +546,7 @@
   "js/world-maunakea.js": "5998d618684893c7",
   "js/world-moki.js": "9d0b27c9a65a8ebf",
   "js/world-monaco-dan.js": "11964870d16790c5",
-  "js/world-monaco.js": "81d891ac540925a2",
+  "js/world-monaco.js": "c88465ece1b7497e",
   "js/world-monterey.js": "daeac3332ff8a5bd",
   "js/world-mountbuller.js": "989d8466538bd67f",
   "js/world-mulholland.js": "f7a5900740bccc8b",
@@ -1034,6 +1034,11 @@
    "datum": "2026-12-24",
    "proga": "monaco",
    "razlog": "posodobitev Monaka po izrecnem naročilu uporabnika 24. 12. 2026 (tla ob predoru, manj klicev risanja, posnetek iz helikopterja)"
+  },
+  {
+   "datum": "2026-12-24",
+   "proga": "monaco",
+   "razlog": "Uporabnik je odobril posodobitev Monaka (B: prava os in višine po OSM in javnem višinskem modelu); odobritev je sporočila koordinacijska seja, 24. 12. 2026"
   },
   {
    "datum": "2026-12-24",
