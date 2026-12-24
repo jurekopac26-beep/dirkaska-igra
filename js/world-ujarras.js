@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — Ujarrás, Kostarika (theme 'ujarras'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style; its own
-   things in S.extra: the lookout over the Orosi valley on the inside of the big left-hander, a third of the way up (OpenStreetMap's viewpoint, a
+   things in S.extra: the lookout over the Orosi valley on the inside of the big left-hander, about halfway up (OpenStreetMap's viewpoint, a
    park round it): a terrace of terracotta tiles on a stone retaining wall, a white balustrade along its valley side and its ends, an open
    shelter of timber posts under a hipped roof of clay tiles with picnic tables in its shade, benches facing the valley, a small kiosk (no sign),
    a coin telescope, bougainvillea in planters by the entrance, two flowering trees and a palm. Generic: no names, signs, plaques or art.
@@ -16,7 +16,7 @@
   const API = World.api;
   const { TAU, box, cyl, puff, rng, rock, vrGround, vrNear } = API;
 
-  const MIRADOR = [-751.3, -315.9];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 1051)
+  const MIRADOR = [-1113.1, -192.8];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 2045, 1855 m into the race)
   const W = 15, D = 9;   // (the terrace: along the road, out towards the valley, m)
 
   // the lookout, in its own frame: u along the road, v out towards the valley (from the nearest point of the road to the viewpoint)
@@ -256,26 +256,72 @@
     return { nodes: n, wet: wet.reduce((a, b) => a + b, 0), walls, filled: addI.length / 6, gh };
   }
 
+  // the patches of bare earth on the verges (js/world-chase-bt6.js soil(), laid by World.ext.goreRob: seven triangles round one centre, the rim a
+  // shade of the centre's colour): smaller and paler, the user's choice (»zaplate: manjše, bolj blede«). Each keeps its centre and lies in the
+  // same planes, so it neither sinks nor floats; its colour goes most of the way to the ground's own
+  const PATCH = { size: 0.6, pale: 0.7 };
+  function paler(ctx) {
+    let n = 0;
+    ctx.root.traverse((m) => {
+      if (!m.isMesh || !m.userData.rob || !m.geometry || m.geometry.index) return;
+      const pa = m.geometry.attributes.position, ca = m.geometry.attributes.color; if (!pa || !ca) return;
+      const p = pa.array, c = ca.array, w = ca.itemSize, N = pa.count; let hit = 0;
+      const at = (a, b) => Math.abs(p[3 * a] - p[3 * b]) < 1e-3 && Math.abs(p[3 * a + 1] - p[3 * b + 1]) < 1e-3 && Math.abs(p[3 * a + 2] - p[3 * b + 2]) < 1e-3;
+      const rimOf = (v, o) => Math.abs(c[w * v] - c[w * o] * 0.9 - 0.05) < 0.004 && Math.abs(c[w * v + 1] - c[w * o + 1] * 0.9 - 0.07) < 0.004 && Math.abs(c[w * v + 2] - c[w * o + 2] * 0.9 - 0.03) < 0.004;
+      for (let v = 0; v + 21 <= N;) {
+        let ok = true; for (let q = 0; q < 7 && ok; q++) ok = at(v, v + 3 * q) && rimOf(v + 3 * q + 1, v) && rimOf(v + 3 * q + 2, v);
+        if (!ok) { v += 3; continue; }
+        const x = p[3 * v], y = p[3 * v + 1], z = p[3 * v + 2], g = ctx.gColAt(x, z);
+        for (let k = v; k < v + 21; k++) {
+          if ((k - v) % 3) { p[3 * k] = x + (p[3 * k] - x) * PATCH.size; p[3 * k + 1] = y + (p[3 * k + 1] - y) * PATCH.size; p[3 * k + 2] = z + (p[3 * k + 2] - z) * PATCH.size; }
+          for (let q = 0; q < 3; q++) c[w * k + q] += (g[q] - c[w * k + q]) * PATCH.pale;
+        }
+        hit++; v += 21;
+      }
+      if (hit) { pa.needsUpdate = ca.needsUpdate = true; n += hit; }
+    });
+    return n;
+  }
+  // the edge lines white, the centre line yellow (the user's choice; js/world-gore.js paints both in road.line's colour)
+  function whiteEdges(ctx) {
+    const Y = [0.93, 0.74, 0.12], WH = [0.95, 0.95, 0.92], e = API.T.w; let n = 0;
+    ctx.root.traverse((m) => {
+      if (!m.isMesh || !m.geometry) return; const pa = m.geometry.attributes.position, ca = m.geometry.attributes.color; if (!pa || !ca) return;
+      const p = pa.array, c = ca.array, w = ca.itemSize; let hit = 0;
+      for (let v = 0; v < pa.count; v++) {
+        if (Math.abs(c[w * v] - Y[0]) > 0.004 || Math.abs(c[w * v + 1] - Y[1]) > 0.004 || Math.abs(c[w * v + 2] - Y[2]) > 0.004) continue;
+        const nr = vrNear(p[3 * v], p[3 * v + 2]), o = Math.abs(nr.lat); if (nr.i < 0 || o < e - 0.8 || o > e) continue;
+        c[w * v] = WH[0]; c[w * v + 1] = WH[1]; c[w * v + 2] = WH[2]; hit++;
+      }
+      if (hit) { ca.needsUpdate = true; n += hit; }
+    });
+    return n;
+  }
+
   const near = (p, x, z, r) => Math.hypot(x - p[0], z - p[1]) < r;
   World.ext.ujarras = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 2020, snow: 'none',
-    ground: { grass: [0.38, 0.52, 0.24], forest: [0.24, 0.32, 0.16], shrub: [0.34, 0.42, 0.2], built: [0.54, 0.52, 0.48], rock: [0.52, 0.48, 0.42], dry: [0.56, 0.52, 0.34] },
+    ground: { grass: [0.38, 0.52, 0.24], forest: [0.24, 0.32, 0.16], shrub: [0.34, 0.42, 0.2], built: [0.54, 0.52, 0.48], rock: [0.52, 0.48, 0.42], dry: [0.56, 0.52, 0.34], woodSteep: 0.9 },   // (woodSteep, trees.steep: ESA WorldCover has forest on 94-100 % of the steep slope right of the road at 200-500 m, no bare ground)
     road: { line: 'yellow' },
-    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18] },   // (the coffee country's shade trees and the forest on the valley's slopes)
+    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18], steep: 2.6 },   // (the coffee country's shade trees and the forest on the valley's slopes)
     skiers: 0, nets: false, snowbanks: false, lifts: false, poles: null,
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#1d5c3a', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     animals: [{ kind: 'parrot', n: 6 }],
+    // the houses along the road (def.bld): light plaster under sheet metal; no source gives their colours
+    bld: { walls: [[0.9, 0.88, 0.82], [0.86, 0.8, 0.66], [0.8, 0.84, 0.82], [0.88, 0.76, 0.66], [0.78, 0.8, 0.74]], roofs: [[0.62, 0.64, 0.66], [0.52, 0.28, 0.22], [0.56, 0.58, 0.58], [0.46, 0.34, 0.28]] },
     clear: [[MIRADOR[0], MIRADOR[1], 16]],   // (no trees or rocks of the land cover on the lookout)
     ownBld: (x, z) => near(MIRADOR, x, z, 22),
     extra: (ctx) => {
       const { scen, out } = ctx;
       const far = farView(ctx);
       out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
-      // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1145-1314 m frost and snow
+      // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1026-1314 m frost and snow
       // come only to Costa Rica's highest peaks (Chirripo, over ~3000 m); the game's winter (December to February) is here the dry season,
       // so the render paints it as summer and the rain stays rain. The physics' cold tarmac of winter (def.medals.winter) is untouched.
       out.noSnow = true;
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'ujarras');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
+      out.ujarras.patches = paler(ctx); out.ujarras.edge = whiteEdges(ctx);
+      if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
     },
   });
 })();

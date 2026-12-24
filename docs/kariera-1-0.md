@@ -54,13 +54,13 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - `careerLoad`, `careerNew` in `careerSave` (~173) shranijo kariero v `tdgp-career` prek `Shramba.keep`.
   - Polja: `{v: 1, on, money, cars, upg, earned, races, wins}`, poleg njih še `rival`, `rent` in `garage.cars` (deli, barva, stanje).
   - Kariero vklopiš in izklopiš s `careerToggle`. Izklopljena kariera pomeni prosto vožnjo z vsemi avti, brez nagrad.
-- **Začetek**: 10.000 🪙 in PICO TURBO (`CAREER.start`, `car0` v `js/core.js` ~9070; 1 🪙 = 1 EUR, odločitev 3. 11.).
+- **Začetek**: 10.000 🪙 in LEV S (`CAREER.start`, `car0` v `js/core.js` ~9070; 1 🪙 = 1 EUR, odločitev 3. 11.).
 - **Avti**:
   - 55 dejavnih avtov stane od 7.500 (MRAVLJA) do 1,4 mio. (ŠKORPIJON H), skupaj ~17,4 mio.
   - Cene so v `CAREER.car`. Deset novejših avtov ima ceno samo v `d.price`.
   - Nakup je v `carBuy`.
   - Najem za eno dirko stane 5 % cene, najmanj 1.000 (`rentOf` v `js/garage.js`).
-  - Nadgradnje stanejo 4.000, 7.000 in 12.000 na stopnjo (`CAREER.upg`, `careerUpgPrice`).
+  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo, enako za vse avte (`GarageShop.upgPrice`, `js/garage-shop.js`); LEV S vse štiri do vrha 14.470.
   - Avto se po dirki obrabi (`careerWear`, `careerCond`, `careerAfter`).
 - **Nagrade** (`Core.careerPrize`, `careerPay`):
   - Dirka: mesto (15.000 za zmago … 750) × dolžina (razdalja / 8 km, od 0,6 do 2,5) × težavnost (0,7–1,8) × faktor avta `careerCarK` = √(cena / 50.000), od 1 do 5.

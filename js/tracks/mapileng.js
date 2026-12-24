@@ -42,6 +42,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.26, 0.16, 0.08, 0.44, 0.06], bike: 5000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'CẢNH SÁT', band: '#1c3f8c', text: '#f6f2e4' }, escTo: 'Do prelaza Mã Pí Lèng',   // (and the results of an escape: 'Do prelaza Mã Pí Lèng v ...')
+    // beside the road, by hand from OpenStreetMap (ODbL), not from tools/kratke/build.py: the lane down to the hamlet under the start (way 906442312,
+    // highway=residential; the map has neither its width nor its surface: 4.2 m and concrete, as the tool takes them; the hook at its mouth, ~3 m, cut off; lanes [width, dirt, x, z, ...])
+    // and the paved area round the memorial (way 1570160262, highway=pedestrian, area=yes; its paving unknown: pale concrete; plazas [x, z, ...])
+    lanes: [[4.2, 0, 24.1, 41.6, 31.4, 46.8, 32.4, 50, 31, 53.9, 29.7, 58.4, 28.2, 64.7, 27.3, 66.6, 25.6, 69.5, 23.8, 71.4, 23.1, 73.5, 23.1, 76, 22.2, 80.2, 19.3, 86.3, 19, 89.4, 19.7, 95.1, 20.4, 105.2, 19.6, 113.8, 19.3, 119.9]],
+    plazas: [[459.3, 56.8, 469.6, 66.4, 472.5, 69.1, 454.9, 85.9, 439.8, 93, 429.5, 94.2, 417.2, 87.3, 414.5, 81.3, 420, 74.9, 428.8, 70.6, 436.2, 70.1, 446.4, 73, 449.1, 72.9]],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Planota Đồng Văn · 1.184 m", "d": 40.0, "say": ["Up from Đồng Văn, the grey karst all round!", "The Đồng Văn plateau, limestone and maize as far as you can see!", "Đồng Văn behind you, the climb to the pass starts here!"]},

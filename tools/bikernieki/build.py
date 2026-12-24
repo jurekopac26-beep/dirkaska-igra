@@ -43,7 +43,9 @@ NAMES = [
     ('Desni v gozdu', 940, ['The right in the woods!', 'Right, deep in the forest!', 'Round the right among the pines!']),
     ('Spust k jezeru', 1230, ['Down towards the lake!', 'Over the crest and down to the water!', 'Dropping down to the lake!']),
     ('Levi ob jezeru', 1335, ['The left by the lake!', 'Hard left, the lake beside us!', 'Round the left by the water!']),
+    ('Jezero Linezers', 1480, ['The lake on the left, reeds along the shore!', 'Past the lake, benches and picnic tables by the water!', 'Calm water beside us, no time to look!']),
     ('Klanec od jezera', 1640, ['Up the hill from the lake!', 'The steep climb away from the water!', 'Climbing hard up the dunes!']),
+    ('Peščene sipine', 1760, ['Up on the sand dunes, the tall pines all round!', 'The top of the dunes, the highest part of the lap!', 'Over the old sand dunes!']),
     ('Zahodni ovinek', 1920, ['The west corner, a long right!', 'Right round the west corner!', 'Holding it through the west corner!']),
     ('Gozdna ravnina', 2150, ['Flat out down the forest straight!', 'The long straight through the woods!', 'Pines on both sides, flat out!']),
     ('Severni ovinek', 2390, ['The north corner, right and long!', 'Right round the north corner!', 'Through the north corner, the far end of the lap!']),
@@ -76,12 +78,15 @@ PIT = [-14, -120, 240, 10]   # (the player's box: the 7th crew's, in front of th
 PIT_ROW = [-55, 65]
 PIT_BOX = [-55, 75, -1]   # (the garages: World's RB_LOOK.bikernieki.pitBox)
 WALLS = [[-120, 240, -1, 2.5]]   # the pit wall along the lane
-# grandstands [from, to, side, rows, roof, sections, orange, name]: OSM's on the left of the main straight before the start line (the
+# grandstands [from, to, side, rows, roof, sections, orange, name, front]: OSM's on the left of the main straight before the start line (the
 # main stands, roofed), the bleachers on the left of the right before the straight and along the straight's run to the hairpin
-STANDS = [[-394, -314, -1, 5, 0, 2, 0, 'MEŽCIEMS'], [-290, -132, -1, 8, 1, 3, 0, 'BIĶERNIEKI'],
-          [262, 370, -1, 5, 0, 2, 0, 'RĪGA'], [380, 460, -1, 5, 0, 1, 0, 'LATVIJA'], [472, 540, -1, 5, 0, 1, 0, 'VIDZEME']]
+STANDS = [[-395, -385, -1, 5, 0, 1, 0, '', 15], [-380, -360, -1, 5, 0, 1, 0, '', 15], [-360, -310, -1, 5, 0, 1, 0, 'MEŽCIEMS', 15],
+          [-295, -265, -1, 8, 1, 1, 0, '', 22], [-255, -200, -1, 8, 1, 1, 0, 'BIĶERNIEKI', 23.5], [-195, -110, -1, 8, 1, 1, 0, '', 22.5],
+          [262, 370, -1, 5, 0, 2, 0, 'RĪGA'], [380, 460, -1, 5, 0, 1, 0, 'LATVIJA'], [472, 540, -1, 5, 0, 1, 0, 'VIDZEME'], [545, 555, -1, 5, 0, 1, 0, '', 18.5]]
 SECTORS = [1230, 2400]
 REAL_KM = 3.65
+# the course flyover (render.js pkFly, before the lights; one lap from the start line): [metres after the start line (-1: back at the line), caption]
+FLY = [[0, 'START'], [560, 'Lasnica'], [940, 'Borov gozd'], [1480, 'Jezero Linezers'], [1760, 'Peščene sipine'], [2390, 'Severni ovinek'], [2960, 'Spust s sipin'], [-1, 'CILJ']]
 
 # the reedbeds on the lake's shore (OSM natural=wetland, wetland=reedbed: ways 688089979 and 688089993; [x, z, ...], 0.5 m)
 REEDS = [[-349.5, -163.5, -349.0, -159.0, -352.5, -138.5, -354.0, -137.0, -353.0, -122.5, -353.0, -110.0, -347.0, -121.5, -345.0, -129.0, -344.5, -160.5, -347.5, -171.5, -350.5, -178.0],
@@ -223,9 +228,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: %(desc)s,
     en: { name: 'Biķernieki, Latvia', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
+    // the course flyover's places (render.js pkFly: one lap from the start line)
+    fly: %(fly)s,
     elev: BK_H.map((h, i) => [i / BK_H.length, h / 10]),
-    // the commentator's own lines (Comm, game.js ownLine): a race of one lap, the time trial's welcome and start; the facts as in docs/proge/bikernieki.md
+    // the commentator's own lines (Comm, game.js ownLine): the race's welcome and start, a race of one lap, the time trial's welcome and start; the facts as in docs/proge/bikernieki.md
     comm: {
+      intro: ["Welcome to {track}! {cars} cars in the pine woods on the edge of Riga, {run} ahead, and you start {grid}.", "Here we are at {track}: the lake, the sand dunes and the pines. {run} to go, and you line up {grid}.", "Welcome to the forest park! {rivals} rivals round the dunes, {run}, and you start {grid}."],
+      go: ["And away they go, down the main straight to the hairpin!", "And they're off! {cars} cars into the pines!", "The race is on, the hairpin first!"],
       introOne: ["Welcome to {track}, in the pine woods on the east side of Riga! One lap, and you start {grid}.", "Here we are in the forest park of Riga. One lap of three point six five kilometres, clockwise, and you line up {grid}.", "Welcome to {track}! Pines, sandy dunes and the lake. One lap, and you start {grid}."],
       introTT: ["Welcome to {track}, a fast lap through the pine woods of Riga!", "Three point six five kilometres, clockwise, over the dunes and down to the lake. Just you and the clock!", "Here we are in the forest park on the east side of Riga. One lap against the clock!"],
       goTT: ["Green light! Down the main straight to the hairpin!", "Go! The clock is running, the hairpin ahead!", "And you're away! Into the pines!"],
@@ -234,10 +243,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
-    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome)
-    comm: {
-      introOne: ['Welcome to {track}, in the pine woods on the east side of Riga! One lap of three and a half kilometres, and you start {grid}.', 'Here we are at {track}. One lap, clockwise, down to the lake and up over the dunes, and you line up {grid}.', 'Welcome to {track}! {cars} cars, one lap through the forest park, and you start {grid} on the main straight.'],
-    },
     turns: %(turns)s,   // the corners' apexes: the right kink, the hairpin, the left after it, the right in the woods, the right before the lake, the left by the lake, the west corner, the north corner, the right on the climb, the left on the top, the right before the straight, the left onto it
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)
@@ -252,7 +257,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (LEN / 1000), bkh=bkh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+''' % dict(km='%.2f' % (LEN / 1000), bkh=bkh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, fly=json.dumps(FLY, ensure_ascii=False), names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'bikernieki.js'); open(path, 'w').write(src)

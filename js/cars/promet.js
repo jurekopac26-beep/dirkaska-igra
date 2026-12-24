@@ -211,10 +211,25 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.hinge('doorL', [x0, 0.4, -w], [x0, s.B - 0.1, -w]); K.hinge('doorR', [x0, 0.4, w], [x0, s.B - 0.1, w]);
           // inside: the seats, the dashboard, the transverse engine in the bay
           const SC = s.seatCol ? K.rgb(s.seatCol) : undefined;   // (s.seatCol: the seats' colour, else the kit's)
+          // the car's underside (seen on its roof: a strip from the tail to the nose between the wheels, a wide plate between the axles) and
+          // the wall between the engine bay and the cabin (seen without the bonnet): flat faces of the inner block, drawn once a part is off
+          const IN = { inner: true, part: 'body' }, yF = s.clr + 0.09, UN = [0.11, 0.11, 0.115], zN = r3(K.hw - K.wheels.w / 2 - 0.055), zW = r3(w * 0.93 - 0.03);
+          const under = (xa, xb, z, y) => K.face([[xa, y, -z], [xb, y, -z], [xb, y, z], [xa, y, z]], UN, IN);
+          under(T + 0.1, N - 0.1, zN, yF); under(XA + 0.01, XB - 0.01, zW, yF - 0.008);
+          // (the wall: at the cowl, never into the engine; between the wheel tubs, wider over them; its cabin side the part between the tubs)
+          const xW = r3(Math.min(xCowl - 0.03, a + (s.snd === 'ev' ? -0.2 : 0.09))), yW = hd - 0.05, yT = K.arches[0].y + K.arches[0].r + 0.01, zT = w - 0.17;
+          K.face([[xW, yF, zN], [xW, yF, -zN], [xW, yT, -zN], [xW, yW, -zT], [xW, yW, zT], [xW, yT, zN]], K.shade(P, 0.45), IN);
+          K.face([[xW, yF, -zN], [xW, yF, zN], [xW, yW, zN], [xW, yW, -zN]], DK, IN);
           if (!s.ownCabin) {   // (ownCabin 1: the row's own file draws the cabin; off for every other row)
-            for (const sd of [-1, 1]) K.seat(xB + 0.32, s.clr + 0.3, sd * 0.37, { w: 0.5, back: 0.7, col: SC });
-            K.seat(xB - 0.5, s.clr + 0.27, 0, { w: 1.25, back: 0.6, col: SC });
-            K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' }); }
+            // (the seats as K.seat's, their cushions down to the floor; the dashboard without its front and its bottom: the wall is before it)
+            const seat = (x, y, z, sw, back) => { const x1 = x - 0.2, y1 = y - 0.02, x2 = x1 - Math.sin(0.22) * back, y2 = y1 + Math.cos(0.22) * back, h = sw / 2, c = SC || [0.21, 0.2, 0.19];
+              K.box(x, yF + 0.005, z, 0.5, y - yF - 0.005, sw, 0, c, null, true, IN);
+              K.plate([[x1, y1, z - h], [x2, y2, z - h + 0.03], [x2, y2, z + h - 0.03], [x1, y1, z + h]], 0.1, c, IN); };
+            for (const sd of [-1, 1]) seat(xB + 0.32, s.clr + 0.3, sd * 0.37, 0.5, 0.7);
+            seat(xB - 0.5, s.clr + 0.27, 0, 1.25, 0.6);
+            const d0 = xCowl - 0.4, d1 = Math.min(xW, xCowl - 0.1), e0 = s.clr + 0.42, e1 = s.clr + 0.66;
+            K.rect(d0, (e0 + e1) / 2, 0, 1.5, 0.24, DK, { dir: '-x', ...IN }); K.face([[d0, e1, 0.75], [d1, e1, 0.75], [d1, e1, -0.75], [d0, e1, -0.75]], DK, IN);
+            for (const sd of [-1, 1]) K.rect((d0 + d1) / 2, (e0 + e1) / 2, sd * 0.75, d1 - d0, 0.24, DK, { dir: sd < 0 ? '-z' : 'z', ...IN }); }
           K.engine(a + 0.35, s.clr + 0.18, 0, { l: 0.5, w: 0.62, h: 0.46 });
           // s.x (a vehicle's own details, in its row of C): called last with the places above
           if (s.x) s.x(K, { s, N, T, H, w, wt, hd, rw: s.rw, B: s.B, tailH: s.tailH, hlH: s.hlH, LINE, nh, ybE, ybM, hlY, hlZ, hlW, tlY, tlZ, xCowl, xScr, xRoofR, x0, xB, xRD, XA, XB, a, b, P, ROOF, CH, BL, DK, CLAD, Lf, DC });
@@ -288,7 +303,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       }));
     }
     K.part('body', () => K.inner(() => {
-      K.cyl([0.4, 0.8, -0.37], [0.43, 0.83, -0.37], 0.17, DASH, { n: 10 });
+      K.cyl([0.4, 0.83, -0.37], [0.43, 0.8, -0.37], 0.17, DASH, { n: 10 });
       K.cyl([0.43, 0.81, -0.37], [0.76, 0.7, -0.37], 0.025, DASH, { n: 5, capA: null, capB: null });
       K.box(0.5, 0.3, 0, 0.55, 0.2, 0.22, 0, INT);
       K.cyl([0.36, 0.5, 0], [0.33, 0.62, 0], 0.012, DASH, { n: 4 });

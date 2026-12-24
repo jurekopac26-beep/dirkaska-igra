@@ -1,0 +1,80 @@
+// The garage: every door and every window opened by a tap (js/garage-odpiranje.js, 24. 12. 2026; docs/garaza-detajl.md, »Vrata in šipe«).
+// Nine vehicles of different kinds (a small car, a five-door hatch with rear doors cut out of the shell, a saloon with rear doors of its
+// own, a car with quarter lights, an off-roader, two lorries, a van, a car whose rear doors stay shut):
+//  1. every door of the list opens and every window goes down or pops out; a door that stays shut has its reason; the draw calls stay
+//     the same, opened or shut; all shut again, every vertex of the body is exactly where it was
+//  2. real taps: a tap on a rear door opens it and a tap on a pop-out window opens it (the garage's own onTap), another tap shuts it
+//  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
+//  Zero page errors.
+//   node tests/browser/garage-odpiranje.test.mjs
+// @run 300 s
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog)\.js$|^garaza\.html$
+import { serve, launch, checker } from './lib.mjs';
+
+const T = checker('garage-odpiranje');
+const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog'];
+const srv = await serve();
+const browser = await launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  await page.goto(srv.base + '/garaza.html');
+  await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+  await page.evaluate(() => { document.querySelector('#g-guide').className = 'g-guide'; __garage.closeMenu(); __garage.hold = true; __garage.advance(1); });
+
+  // 1. every vehicle: all of it opened, then shut
+  for (const id of IDS) {
+    const r = await page.evaluate((id) => { const M = Core.MODELS.find(m => m.id === id); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M })); __garage.advance(0.5);
+      const cv = Garage3D.cur, G = cv.v.body.geometry, U = G.userData, p = G.attributes.position.array, p0 = Float32Array.from(p), calls0 = Garage3D.renderer.info.render.calls;
+      const P = GarOdp.popis(p, G.attributes.color.array, U.ranges, M), out = { doors: {}, shut: [], wins: {}, moved: {} };
+      for (const v of P.vrata) { if (v.odpre) out.doors[v.ime] = Garage3D.openPart(v.ime); else out.shut.push([v.ime, !!v.razlog]); }
+      const ws0 = Garage3D.winState, keys = Object.keys(ws0).filter(k => k !== 'tint'); for (const k of keys) out.wins[k] = Garage3D.win(k);
+      __garage.advance(2.5); out.open = Garage3D.openAll; out.ws = Garage3D.winState; out.calls1 = Garage3D.renderer.info.render.calls; out.calls0 = calls0;
+      let mv = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) mv++; out.mv = mv;
+      out.sipe = P.sipe.filter(s => s.nacin === 'spust' || s.nacin === 'odklop').length; out.keys = keys.length;
+      Garage3D.openPart(null); for (const k of keys) if (Garage3D.winState[k] > 0) Garage3D.win(k); __garage.advance(3);
+      let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; out.diff = diff; out.ws2 = Garage3D.winState; out.open2 = Garage3D.openAll; out.calls2 = Garage3D.renderer.info.render.calls;
+      return out; }, id);
+    const dn = Object.keys(r.doors), wn = Object.keys(r.wins);
+    T.check(`${id}: every door opens (${dn.join(', ')})${r.shut.length ? '; shut with a reason: ' + r.shut.map(s => s[0]).join(', ') : ''}`, dn.length >= 2 && dn.every(n => r.doors[n] === true && r.open[n] === 1) && r.shut.every(s => s[1]), JSON.stringify([r.doors, r.open, r.shut]));
+    T.check(`${id}: every window opens (${wn.join(', ')}), as many as the list has`, wn.length >= 2 && wn.every(k => r.wins[k] === 1 && r.ws[k] === 1) && r.keys === r.sipe && r.mv > 100, JSON.stringify([r.wins, r.ws, r.keys, r.sipe, r.mv]));
+    T.check(`${id}: the draw calls the same, opened and shut (${r.calls0})`, r.calls1 === r.calls0 && r.calls2 === r.calls0, `${r.calls0} ${r.calls1} ${r.calls2}`);
+    T.check(`${id}: all shut again, every vertex where it was`, r.diff === 0 && Object.keys(r.ws2).every(k => k === 'tint' || r.ws2[k] === 0) && !Object.values(r.open2).some(k => k > 0), JSON.stringify([r.diff, r.ws2, r.open2]));
+  }
+
+  // 2. real taps on the Zlatica: a rear door (cut out of the shell), a pop-out rear side window
+  const tp = await page.evaluate(async () => { const g = __garage; g.S.cars.zlatica.own = true; g.pickCar('zlatica');   // (the garage's own car on the table: a part's menu previews the garage's car)
+    const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
+    const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+    const R = {}; await adv(1.5);
+    const tap = async (f) => { g.closeMenu(); await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2); return { key: h.key, part: h.part }; };
+    const rear = (h) => h.key === 'car:door' && /^door2/.test(h.part || ''), pop = (h) => h.key === 'car:win' && /^S[LR]$/.test(h.part || '');
+    R.car = Garage3D.cur.M.id; R.d1 = await tap(rear); R.o1 = Garage3D.openAll; R.menu1 = g.menu ? g.menu.el : null;
+    g.closeMenu(); Garage3D.openPart(null); await adv(2); R.o2 = Garage3D.openAll;
+    R.w1 = await tap(pop); R.s1 = Garage3D.winState; R.w2 = await tap(pop); R.s2 = Garage3D.winState;
+    g.closeMenu(); await adv(1); return R; });
+  T.check('a tap on a rear door of the Zlatica: the door opens (the garage\'s own tap), shut again by openPart()', tp.car === 'zlatica' && !!tp.d1 && tp.o1[tp.d1.part] === 1 && !Object.values(tp.o2).some(k => k > 0), JSON.stringify([tp.d1, tp.o1, tp.menu1, tp.o2]));
+  T.check('a tap on a rear side window: it pops out, a second tap shuts it', !!tp.w1 && tp.s1[tp.w1.part] === 1 && !!tp.w2 && tp.s2[tp.w1.part] === 0, JSON.stringify([tp.w1, tp.s1, tp.w2, tp.s2]));
+
+  // 3. damage and parts
+  const dm = await page.evaluate(() => { const g = __garage, cv = Garage3D.cur, v = cv.v, G = v.body.geometry, p = G.attributes.position.array, c = G.attributes.color.array, R = {};
+    const p0 = Float32Array.from(p); v.winBroken = v.winBroken || [0, 0, 0, 0]; const b0 = v.winBroken[2]; v.winBroken[2] = 1;
+    R.brokenL = [Garage3D.win('doorL'), Garage3D.win('door2L'), Garage3D.win('SL')]; R.okR = Garage3D.win('SR'); g.advance(1.5); v.winBroken[2] = b0; R.sr = Garage3D.winState.SR; Garage3D.win('SR'); g.advance(1.5);
+    const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.doorL; dead.doorL = 1; R.deadL = Garage3D.openPart('doorL'); R.liveR = Garage3D.openPart('doorR'); dead.doorL = d0; g.advance(2); Garage3D.openPart(null); g.advance(2.5);
+    let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; R.diff = diff;
+    // (the tint: the glass darkened; a window moved and back, the colours of the glass as they were with the tint on)
+    let nm = 0; for (let n = 1; n <= 16 && !nm; n++) { const f = DELI.effect('zatemnitev', n); if (f && f.tint > 0.3) nm = n; }
+    if (nm) { Garage3D.show(Object.assign({}, cv.spec, { deli: Object.assign({}, cv.spec.deli, { zatemnitev: nm }) })); g.advance(0.5); const c2 = Garage3D.cur, cc = c2.v.body.geometry.attributes.color.array, c1 = Float32Array.from(cc);
+      Garage3D.win('door2L'); Garage3D.win('SL'); g.advance(1.5); const up = [Garage3D.winState.door2L, Garage3D.winState.SL]; Garage3D.win('door2L'); Garage3D.win('SL'); g.advance(1.5);
+      let cd = 0; for (let i = 0; i < cc.length; i++) if (cc[i] !== c1[i]) cd++; R.tint = { nm, cd, up, on: Garage3D.winState.tint }; }
+    return R; });
+  T.check('a broken window does not move (the left side broken: its three windows stay, the right one opens)', dm.brokenL.every(x => x == null) && dm.okR === 1 && dm.sr === 1, JSON.stringify(dm));
+  T.check('a torn-off door does not open, the other does; all shut, every vertex where it was', dm.deadL === false && dm.liveR === true && dm.diff === 0, JSON.stringify([dm.deadL, dm.liveR, dm.diff]));
+  T.check('the tinted glass: its windows open, the tint stays on the glass moved and put back', !!dm.tint && dm.tint.on > 0.2 && dm.tint.up[0] === 1 && dm.tint.up[1] === 1 && dm.tint.cd === 0, JSON.stringify(dm.tint || null));
+
+  T.check('zero page errors', !errors.length, errors.slice(0, 3).join(' | '));
+} finally { await browser.close(); await srv.close(); }
+T.done();

@@ -55,8 +55,12 @@ function run(r, sec) {
   check('passing: the careful drivers seldom go alongside into a corner (only when much quicker), the aggressive ones three times as often', aggr > careful * 3 && careful < 0.08, `alongside in the corners: careful ${f2(careful * 100)} %, aggressive ${f2(aggr * 100)} % of the time`);
   const defA = cars.filter(x => x.c.chr.agg >= 0.5).reduce((q, x) => q + x.s.def, 0), defC = cars.filter(x => x.c.chr.agg < 0.5).reduce((q, x) => q + x.s.def, 0);
   check('defending: with a car close behind before a braking zone the aggressive ones cover the inside, the careful ones hardly ever (in a duel with the player)', defA >= 5 && defC * 10 <= defA, `covered the inside ${defA} times (aggressive), ${defC} (careful)`);
-  const mis = R.flatMap(x => x.o.ev.filter(e => e.k === 'mistake')), nerv = mis.filter(e => e.c.chr.err >= 0.5).length, cool = mis.filter(e => e.c.chr.err < 0.25).length;
-  check('mistakes under pressure: now and then (a few a race) a driver with someone right behind gets a braking zone wrong, the nervous ones more than the cool ones', mis.length >= 3 && mis.length <= 24 && nerv > cool, `${mis.length} mistakes: ${nerv} by the nervous, ${cool} by the cool (${mis.map(e => e.c.name).join(', ')})`);
+  // the mistakes in 24 races, 4 to 9 a race (over the three races above it was at most 24, 8 a race: hardly more than the mean, and the number is
+  // mostly chance). Measured 22. 12. 2026 in 120 races: 7.1 a race, give or take 2.2 (before the ~100 knocks a car lasts 7.9): three races met
+  // the old limit in 76 % of the draws (before 58 %), 24 races meet this one in 99 %; with 1.4 times the mistakes 6 % (the old one 14 %)
+  const M = R.map(x => x.o.ev); for (let rs = 41; rs <= 61; rs++) M.push(run(mk(T, { chars: true, rs, difficulty: 2 }), 500).ev);
+  const mis = M.flatMap(ev => ev.filter(e => e.k === 'mistake')), nerv = mis.filter(e => e.c.chr.err >= 0.5).length, cool = mis.filter(e => e.c.chr.err < 0.25).length, per = mis.length / M.length;
+  check('mistakes under pressure: now and then (a few a race) a driver with someone right behind gets a braking zone wrong, the nervous ones more than the cool ones', M.length === 24 && per >= 4 && per <= 9 && nerv > 1.5 * cool, `${f2(per)} mistakes a race in ${M.length} races: ${nerv} by the nervous, ${cool} by the cool`);
   const du = R.flatMap(x => x.o.ev.filter(e => e.k === 'duel')), de = R.flatMap(x => x.o.ev.filter(e => e.k === 'duelEnd'));
   check('a duel with the player (within 25 m for 15 s, not in the start\'s crowd) and its end, each duel ended once', du.length >= 1 && de.length === du.length && du.every(e => e.t > 40), `${du.length} duels (${du.map(e => e.c.name + ' at ' + f2(e.t) + ' s').join(', ')}), ${de.length} ended`);
   check('all to the line in every race', R.every(x => x.r.cars.every(c => c.finished)), R.map(x => f2(x.o.t) + ' s').join(', '));

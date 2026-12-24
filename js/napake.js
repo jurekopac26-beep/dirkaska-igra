@@ -1126,7 +1126,7 @@ const Napake = (function () {
     const kaz = pzCilj ? l.filter(o => o.fin) : l;
     if (!kaz.length) { box.innerHTML = '<span class="nk-hint">Nobena shranjena igra ni prišla do cilja. Gumb Samo do cilja pokaže vse.</span>'; return; }
     box.innerHTML = kaz.map(o => {
-      const its = (o.zb && o.zb.items) || [], b0 = its.length && its[0].img, u = b0 ? URL.createObjectURL(b0) : 'assets/tracks/' + encodeURIComponent(o.track) + (/dez/.test(o.wx || '') ? '-rain' : '') + '.webp';   // (the first moment's picture, else the track's of the menu)
+      const its = (o.zb && o.zb.items) || [], b0 = its.length && its[0].img, u = b0 ? URL.createObjectURL(b0) : window.MENU && MENU.slika ? MENU.slika(encodeURIComponent(o.track), /dez/.test(o.wx || '')) : 'assets/tracks/' + encodeURIComponent(o.track) + (/dez/.test(o.wx || '') ? '-rain' : '') + '.webp';   // (the first moment's picture, else the track's of the menu)
       if (b0) pzUrls.push(u);
       const ime = o.tname || o.track, opis = datum(new Date(o.date)) + ' · ' + nacinOf(o.mode) + (o.laps > 1 ? ' · ' + krogov(o.laps) : '') + ' · ' + minSek(o.dur) + (o.pos ? ' · ' + o.pos + '. mesto' : '');
       return '<div class="nk-pzi">' + vrstica({ a: 'odpri', id: o.id, u, cap: ime + ' · ' + datum(new Date(o.date)) + (o.car ? ' · ' + o.car : '') + (o.fin ? (o.time > 0 ? ' · ' + cas(o.time) : ' · do cilja') : ' · ni do cilja'), cls: o.fin ? 'cilj' : '',
