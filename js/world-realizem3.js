@@ -33,10 +33,14 @@
     'float k3Rock( vec2 p, float warm, float dist ) {',   // p: along the face (m), height (m); a brightness around 1
     '  float near = 1.0 - smoothstep( 40.0, 150.0, dist ), mid = 1.0 - smoothstep( 100.0, 300.0, dist );',
     // the sandstone: thin beds, pale and dark; ledges every 3-4 m (not all of them), joints across them here and there, not straight
-    '  float b = p.y * 2.1 + 0.5 * sin( p.x * 0.07 + p.y * 0.05 ), c = p.y * 0.27 + 0.3 * sin( p.x * 0.05 ), C = floor( c ), cf = c - C;',
+    // (the beds of unequal thickness, 0.3-0.9 m, with thin laminae inside them, each bed's top edge in a soft shade and its tone drifting along the face: beds
+    // of one thickness and one flat tone each read from the chase camera at the finish as wide flat-shaded stripes)
+    '  float b = p.y * 2.1 + 0.5 * sin( p.x * 0.07 + p.y * 0.05 ) + 0.55 * sin( p.y * 1.7 + 0.4 * sin( p.x * 0.09 ) ), c = p.y * 0.27 + 0.3 * sin( p.x * 0.05 ), C = floor( c ), cf = c - C, bi = floor( b ), bf = b - bi;',
+    '  float b2 = p.y * 7.3 + 1.1 * sin( p.x * 0.13 + p.y * 0.21 ), lam = mix( 1.0, mix( 0.94, 1.05, k3H( floor( b2 ) + 57.0 ) ), near );',
+    '  float bed = mix( 0.86, 1.12, k3H( bi ) ) * lam * ( 1.0 - 0.12 * smoothstep( 0.8, 1.0, bf ) * near ) * mix( 0.94, 1.05, 0.5 + 0.5 * sin( p.x * 0.23 + 2.0 * sin( p.y * 0.31 + p.x * 0.05 ) ) );',
     '  float ledge = 1.0 - ( 0.34 * smoothstep( 0.86, 0.97, cf ) - 0.12 * ( 1.0 - smoothstep( 0.0, 0.08, cf ) ) ) * step( 0.35, k3H( C + 11.0 ) ) * near;',
     '  float jx = p.x * 0.2 + 0.25 * sin( p.y * 0.8 ) + k3H( C ) * 7.0, J = floor( jx ); vec2 jh = k3H2( vec2( C, J ) );',
-    '  float sand = mix( 1.0, mix( 0.8, 1.16, k3H( floor( b ) ) ) * mix( 0.92, 1.08, jh.y ), mid ) * ledge * ( 1.0 - 0.32 * smoothstep( 0.93, 0.99, jx - J ) * step( 0.45, jh.x ) * near );',
+    '  float sand = mix( 1.0, bed * mix( 0.92, 1.08, jh.y ), mid ) * ledge * ( 1.0 - 0.32 * smoothstep( 0.93, 0.99, jx - J ) * step( 0.45, jh.x ) * near );',
     // the granite: massive, in blocks wider than they are tall (the sheet joints), of all shapes: cells of three kinds, the joint between two of a
     // kind only a hairline, so most blocks are two or three cells; the joints dark, the rock just under one in its shade, just over one lit
     // (the cell grid is warped so that no joint runs straight and they do not meet like a honeycomb; in patches the joints fade out, the
