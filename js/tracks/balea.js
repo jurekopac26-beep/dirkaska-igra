@@ -39,7 +39,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: BALEA_H.map((h, i) => [i / (BALEA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
-    medals: { cs: [111, 117, 126], wet: { cs: [135, 141, 152] }, winter: { cs: [130, 137, 147], wet: { cs: [162, 170, 182] } } },
+    medals: { cs: [159, 166, 179], wet: { cs: [191, 201, 216] }, winter: { cs: [185, 195, 209], wet: { cs: [230, 241, 259] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer tourist road: cars and campers, very many motorbikes, a few coaches, hardly any trucks
     traffic: { mix: [0.5, 0.17, 0.04, 0.27, 0.02], bike: 2200 },
