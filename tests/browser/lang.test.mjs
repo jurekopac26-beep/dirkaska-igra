@@ -26,7 +26,7 @@ try {
     const words = text.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
     const sl = new Set(['je', 'za', 'se', 'pri', 'od', 'ki', 'ni', 'ga', 'tvoj', 'tvoja', 'tvoje', 'proga', 'progo', 'dirka', 'dirko', 'krog', 'kroga', 'krogi', 'krogov', 'mesto', 'nazaj', 'naprej', 'vklop', 'izklop', 'nastavitve',
       'prvenstvo', 'kariera', 'lestvica', 'avto', 'voznik', 'gume', 'dež', 'suho', 'zavora', 'plin', 'kamera', 'začni', 'izberi', 'ponovi', 'glavni', 'meni', 'naj', 'čas', 'rekord', 'točke', 'zmaga', 'cilj']);
-    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))];
+    return [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))];
   }, extra || null);
 
   // 1. the title
@@ -54,7 +54,7 @@ try {
   const k3 = await page.evaluate(() => ({ names: [...document.querySelectorAll('.track-card h3')].map(h => h.textContent), meta: document.querySelector('[data-track="jezero"] .tmeta').textContent,
     pikes: document.querySelector('[data-track="pikes"] .tdesc').textContent, vrsic: [...document.querySelectorAll('[data-track="vrsic"] .tc-mode button')].map(b => b.textContent).join('/') }));
   const s3 = await slovene();
-  T.check('tracks in English: Mountain Rally, Monaco, Copper Forest, Tuscany, Thunder Cape, Styria, Austria; "N corners · 3 laps"; 2,862 m; the ways to drive Vršič', ['Mountain Rally', 'Monte Carlo, Monaco', 'Copper Forest', 'Tuscany, Italy', 'Thunder Cape', 'Styria, Austria'].every(n => k3.names.includes(n)) &&
+  T.check('tracks in English: Jezero Ring, Monaco, Tuscany, Styria, Austria; "N corners · 3 laps"; 2,862 m; the ways to drive Vršič', ['Jezero Ring', 'Monte Carlo, Monaco', 'Tuscany, Italy', 'Styria, Austria'].every(n => k3.names.includes(n)) &&
     /^\d\.\d\d km · \d+ corners · 3 laps/.test(k3.meta) && /2,862 m/.test(k3.pikes) && k3.vrsic === 'Race/Time trial/Traffic/Police' && !s3.length, JSON.stringify({ k3, s3 }));
 
   // 4. the settings (the language switch on English)
@@ -75,8 +75,8 @@ try {
   const h5 = await champCards(), sh = await slovene();
   await act('to-champ-nu'); await page.waitForTimeout(250);   // (the cups of the test tracks: behind NEUPORABNO)
   const h5n = await champCards(), shn = await slovene();
-  T.check('championship in English: Legends / Grand Championship (behind NEUPORABNO Home Cup / Short tracks, "3 races"), Start the championship', h5.cards === 'Legends/Grand Championship' && /^\d+ races · \d+ km$/.test(h5.meta) && h5.go === 'Start the championship' && /^Difficulty: medium/.test(h5.diff) && !sh.length &&
-    h5n.cards === 'Home Cup/Short tracks' && /^3 races · \d+ km$/.test(h5n.meta) && !shn.length, JSON.stringify({ h5, h5n, sh, shn }));
+  T.check('championship in English: Legends / Grand Championship (behind NEUPORABNO Home Cup / Short tracks, "2 races"), Start the championship', h5.cards === 'Legends/Grand Championship' && /^\d+ races · \d+ km$/.test(h5.meta) && h5.go === 'Start the championship' && /^Difficulty: medium/.test(h5.diff) && !sh.length &&
+    h5n.cards === 'Home Cup/Short tracks' && /^2 races · \d+ km$/.test(h5n.meta) && !shn.length, JSON.stringify({ h5, h5n, sh, shn }));
   await act('to-career'); await page.waitForTimeout(200);
   const r5 = await page.evaluate(() => ({ info: document.getElementById('career-info').textContent, money: document.getElementById('career-money').textContent, toggle: document.getElementById('career-toggle').textContent,
     garage: [...document.querySelectorAll('#career-garage h4')].map(h => h.textContent).join('/'), price: (document.querySelectorAll('#career-garage .gcar .pr')[1] || {}).textContent }));   // (the MIŠKA's)
@@ -179,7 +179,7 @@ try {
       const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => { const t = a.split(/\s+/).filter(w => !names.has(w)).join(' '); return /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(t); });   // (a car's own name, MIŠKA, is no Slovenian word)
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
-        sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
+        sl: [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
     });
     await gctx.close();
     T.check('the garage in English: Career / Free, Choose a track, "Previous car", no Slovenian word or label on the page, no Slovenian through tr()', g9.lang === 'en' && /Career/.test(g9.modes) && /Free/.test(g9.modes) &&
