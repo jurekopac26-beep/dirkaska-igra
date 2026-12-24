@@ -91,16 +91,16 @@ const Garage3D = (function () {
     j.stop = () => { if (!j.done) { off(); g.return(); } };   // (let go: what it made so far is freed by its own finally)
     if (held()) j.run(); else WK.jobs.push(j); return j;
   }
-  // a task's share: the most urgent job's steps, 22 ms, 14 ms for the pictures during a show; the next share after the next frame, with
+  // a task's share: the most urgent job's steps, 22 ms, 14 ms for the pictures (a step more may take as long again on a slow phone); the next share after the next frame, with
   // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late. What a tap
   // waits for goes on at once, one share after another (only while the finger turns the car after the next frame)
   function workStep() {
     WK.on = false; const t0 = performance.now(), tc = touching();
     for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank >= 1) && (!j || q.rank < j.rank)) j = q;
-      if (!j) break; j.step(); if (performance.now() - t0 > (j.rank && (busy || user.drag) ? 14 : 22)) break; }
+      if (!j) break; j.step(); if (performance.now() - t0 > (j.rank ? 14 : 22)) break; }
     if (tc || !WK.jobs.length) return;
     if (WK.jobs.some(j => !j.rank && j.at < THB.n && j.t <= performance.now())) { WK.on = true; setTimeout(workStep, 0); }
-    else if (!busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 5); }
+    else if (!busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 3); }
   }
   // the render target just drawn read into px: by WebGL 2 into a buffer, fetched when the graphics are done with it (no wait in a frame)
   function* readG(rt, W, H, px, back) {
