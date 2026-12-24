@@ -1014,16 +1014,45 @@
         while (nr--) { let m = nx(); const r = []; while (m--) { if (nv > 90) r.push(nx()); else { r.push(rfN('#' + s[k], 0)); k++; } } R3.push(r); }
         F.push({ gx, gz, gr: Math.hypot(gx, gz), h: V.map(() => 0), R: R3, c: h - gx * x0 - gz * z0 }); }
       // the edges: a face's own ring's, its inside on the left (sg); E: a|b -> its faces
-      const E = new Map(); let aF = 0, aS = 0, aA = 0;
-      F.forEach((f, q) => { f.h = (i) => f.gx * V[i][0] + f.gz * V[i][1] + f.c; f.a = 0;
-        f.R.forEach((r, w) => { const A = areaP(r.map(i => V[i])); f.a += w ? -Math.abs(A) : Math.abs(A); const o = (A > 0) === (w === 0) ? r : r.slice().reverse();
-          for (let j = 0; j < o.length; j++) { const a = o[j], b = o[(j + 1) % o.length], key = a < b ? a * 8192 + b : b * 8192 + a, e = E.get(key); if (e) e.push([q, a, b]); else E.set(key, [[q, a, b]]); } });
+      let aF = 0, aS = 0, aA = 0; const out = [], inn = [];
+      const edges = () => { const E = new Map(); out.length = inn.length = 0; F.forEach((f, q) => (f.E || f.R).forEach((r, w) => { const o = (areaP(r.map(i => V[i])) > 0) === (w === 0) ? r : r.slice().reverse();
+        for (let j = 0; j < o.length; j++) { const a = o[j], b = o[(j + 1) % o.length], key = a < b ? a * 8192 + b : b * 8192 + a, e = E.get(key); if (e) e.push([q, a, b]); else E.set(key, [[q, a, b]]); } }));
+        for (const e of E.values()) if (e.length === 1) out.push(e[0]); else inn.push(e); };
+      F.forEach((f) => { f.h = (i) => f.gx * V[i][0] + f.gz * V[i][1] + f.c; f.a = 0;
+        f.R.forEach((r, w) => { const A = Math.abs(areaP(r.map(i => V[i]))); f.a += w ? -A : A; });
         aA += f.a; if (f.gr < 0.08) aF += f.a; else if (f.gr > 1.1) aS += f.a; });
-      const out = [], inn = []; for (const e of E.values()) if (e.length === 1) out.push(e[0]); else inn.push(e);
+      edges();
       for (const [, i, j] of out) { const A = V[i], B = V[j]; if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.15) { B[0] = A[0]; B[1] = A[1]; } }   // (an edge too short for a wall of its own closed up: no gap at the corner)
-      // (planes that meet within 0.2 m at a corner get one height there: a slit left open between two of them showed the lit rooms below)
-      const at = V.map(() => []); for (const f of F) for (const i of new Set([].concat(...f.R))) at[i].push([f, f.h(i)]);
-      at.forEach((l, i) => { l.sort((p, q) => p[1] - q[1]); for (let k = 0, j; k < l.length; k = j) { let t = 0; for (j = k; j < l.length && l[j][1] - l[k][1] < 0.2; j++) t += l[j][1]; for (let q = k; q < j; q++) (l[q][0].wh = l[q][0].wh || new Map()).set(i, t / (j - k)); } });
+      // (the corners closed up above, and those that fell together when the data was rounded, out of the rings: triangulateShape drops a ring's
+      // last point when it equals the first, and every index after it would name the wrong corner; a hole with nothing left in it goes too)
+      // (a spike too, where the rounded ring runs out and back along one line: its sides cross and the triangles spill over the neighbour's roof)
+      const spike = (A, B, C) => { const ax = A[0] - B[0], az = A[1] - B[1], cx = C[0] - B[0], cz = C[1] - B[1]; const p = Math.hypot(ax, az), q = Math.hypot(cx, cz); return ax * cx + az * cz > 0 && Math.abs(ax * cz - az * cx) < 0.12 * Math.max(p, q); };
+      const side = (A, B, C) => (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]), crosses = (A, B, C, D) => side(A, B, C) * side(A, B, D) < -1e-9 && side(C, D, A) * side(C, D, B) < -1e-9;
+      const tidy = () => { const at = new Map(), id = V.map((p, i) => { const k = p[0] + ',' + p[1]; if (!at.has(k)) at.set(k, i); return at.get(k); });   // (one index a place; f.E: the rings with their spikes still on, as the neighbour has the same corners: the edges' own)
+        const one = (r) => r.map(i => id[i]).filter((i, k) => { const A = V[i], B = V[r[(k + 1) % r.length]]; return A[0] !== B[0] || A[1] !== B[1]; });
+        for (const f of F) f.E = (f.E || f.R).map(one).filter(r => r.length > 1), f.R = f.R.map(r => { r = one(r);
+        for (let k = 0; k < r.length && r.length > 2; k++) { const m = r.length, A = V[r[(k + m - 1) % m]], B = V[r[k]], C = V[r[(k + 1) % m]]; if (A[0] === B[0] && A[1] === B[1] || spike(A, B, C) && !r.some((i, j) => crosses(A, C, V[i], V[r[(j + 1) % m]]))) { r.splice(k, 1); k = -1; } }
+        return r; }).filter(r => r.length > 2 && Math.abs(areaP(r.map(i => V[i]))) > 0.02); };
+      tidy();
+      // (a steep plane's corner that no other face has, beside a flatter one's edge: onto that edge, else the steep part's own jagged line leaves
+      // notches under the roof over it (a mansard's: up to 0.8 m deep))
+      const use = V.map(() => 0), lone = []; for (const f of F) for (const r of f.R) for (const i of r) use[i]++;
+      for (const f of F) if (f.gr > 1.1) for (const r of f.R) for (const i of r) { if (use[i] !== 1) continue; const p = V[i], hp = f.h(i); let bd = 0.3, bq = null;
+        for (const g of F) if (g.gr < f.gr * 0.5) for (const o of g.R) for (let k = 0; k < o.length; k++) { const a = o[k], b = o[(k + 1) % o.length], A = V[a], B = V[b], dx = B[0] - A[0], dz = B[1] - A[1], l = dx * dx + dz * dz; if (l < 0.01) continue;
+          const t = clamp(((p[0] - A[0]) * dx + (p[1] - A[1]) * dz) / l, 0, 1), x = A[0] + dx * t, z = A[1] + dz * t, e = Math.hypot(p[0] - x, p[1] - z);
+          if (e < bd && Math.abs(g.h(a) + (g.h(b) - g.h(a)) * t - hp) < Math.min(1, f.gr * 0.35)) { bd = e; bq = [f, i, g, a, b, t, x, z, o]; } }
+        if (bq) lone.push(bq); }
+      for (const [, i, , , , , x, z] of lone) V[i] = [x, z];
+      // (and that edge gets them too, so that it is one shared edge and no wall is drawn along it)
+      for (const [, i, g, a, , t, , , o] of lone.slice().sort((p, q) => q[5] - p[5])) if (t > 0.001 && t < 0.999 && !o.includes(i)) {
+        o.splice(o.indexOf(a) + 1, 0, i); for (const r of g.E) { const k = r.indexOf(a); if (k >= 0 && !r.includes(i)) { r.splice(k + 1, 0, i); break; } } }
+      if (lone.length) tidy(); edges();
+      // (planes that meet within 0.2 m at a corner get one height there: a slit left open between two of them showed the lit rooms below. A steep
+      // one's height is off by its slope times the corners' rounding: a mansard's steep part takes the height of the flatter one over it)
+      const at = V.map(() => []); for (const f of F) for (const i of new Set([].concat(...f.R, ...f.E))) at[i].push([f, f.h(i)]);
+      const tol = (f) => clamp(f.gr * 0.25, 0.2, 0.8);
+      at.forEach((l, i) => { l.sort((p, q) => p[1] - q[1]); for (let k = 0, j; k < l.length; k = j) { let t = 0, w = 0, m = 0; for (j = k; j < l.length && l[j][1] - l[k][1] < Math.max(m, tol(l[j][0]), 0.2); j++) { const c = 1 / (0.05 + l[j][0].gr * l[j][0].gr); t += l[j][1] * c; w += c; m = Math.max(m, tol(l[j][0])); } for (let q = k; q < j; q++) (l[q][0].wh = l[q][0].wh || new Map()).set(i, t / w); } });
+      const hw = (g, i) => { const v = g.wh && g.wh.get(i); return v === undefined ? g.h(i) : v; }; for (const [f, i, g, a, b, t] of lone) { const h = hw(g, a) + (hw(g, b) - hw(g, a)) * t; for (const e of [f, g]) if (e.wh) e.wh.set(i, h); }
       for (const f of F) { const h = f.h; f.h = (i) => { const v = f.wh.get(i); return v === undefined ? h(i) : v; }; }
       const flat = aF > aA * 0.6; for (const f of F) f.fl = f.gr < 0.08 && (flat || f.a > 12);   // (a corner's small level piece on a tiled roof has no parapet)
       return { V, F, out, inn, flat, man: aS > aA * 0.15, area: aA };
@@ -1085,7 +1114,8 @@
       for (const [[p, a, b], [q]] of M.inn) { const f = M.F[p], g = M.F[q], d = Math.min(f.h(a) - g.h(a), f.h(b) - g.h(b)), e = Math.max(f.h(a) - g.h(a), f.h(b) - g.h(b)); if (d > 1.5) g.foot = true; else if (e < -1.5) f.foot = true; }
       const covT = cov.map(v => v * 0.55);   // (a narrow terrace between the parapet and the wall behind it: hardly any sky; the shadow map also lets the sun in along a wall's foot)
       M.F.forEach((f, q) => {
-        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R), ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.fl, fz = f.gr < 0.08, ex = fz ? 1 : f.gz / -f.gr, ez = fz ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
+        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R); if (!cs.length) return;
+        const ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.fl, fz = f.gr < 0.08, ex = fz ? 1 : f.gz / -f.gr, ez = fz ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
         let lo = 1e9, hi = -1e9; for (const i of ids) { const h = f.h(i); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const sd = 0.96 + 0.08 * crH(V[ids[0]][0], V[ids[0]][1], 60), at = (i) => [V[i][0], y0 + f.h(i), V[i][1]], uv = fl ? (i) => [V[i][0] / 8, V[i][1] / 8] : fz ? (i) => tu(V[i][0], V[i][1]) : (i) => tu(V[i][0] * ex + V[i][1] * ez, (V[i][0] * f.gx + V[i][1] * f.gz) / f.gr * sl);
         const c = fl ? () => f.slim && f.foot ? covT : cov : (i) => { const k = sd * (0.88 + 0.16 * (f.h(i) - lo) / Math.max(0.5, hi - lo)); return [rc[0] * k, rc[1] * k, rc[2] * k]; }, g = fl ? fr : rg;

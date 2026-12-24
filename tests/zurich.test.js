@@ -67,7 +67,18 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
 
 // ---- 2. the world (built here, tests/lib/svet.js): the flat roofs there, nothing upright in front of the race's barriers ----
 {
+  // (every polygon cut into triangles, as its caller reads the answer: the indices name the corners as they were handed over. THREE's r128 drops a
+  // ring's last point when it equals the first, so a doubled corner shifts every index after it: 248 roof faces lay wrong on 24. 12. 2026)
+  const SU = require('../js/vendor/three.r128.min.js').ShapeUtils, cut0 = SU.triangulateShape, cuts = { n: 0, dbl: 0, off: [] };
+  const areaR = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  SU.triangulateShape = function (con, holes) {
+    const R = [con, ...holes].map(r => r.slice()), P = [].concat(...R), ix = cut0.call(SU, con, holes), want = R.reduce((a, r, k) => k ? a - areaR(r) : areaR(r), 0); let got = 0;
+    for (const t of ix) got += areaR(t.map(i => P[i]));
+    cuts.n++; if (R.some(r => r.length > 1 && r[0].x === r[r.length - 1].x && r[0].y === r[r.length - 1].y)) cuts.dbl++;
+    if (Math.abs(got - want) > Math.max(0.5, want * 0.02)) cuts.off.push([got - want, want]);
+    return ix; };
   const { T: W, scene, out, ctx } = buildWorld(C, 'zurich'), ZD = require('vm').runInContext('ZH_DATA', ctx), CELL = 20;
+  SU.triangulateShape = cut0;
   const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map(), flat = new Map();
   for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
   const near = (x, z) => { let q = 1e9, j = -1; const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
@@ -134,6 +145,10 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     `${roofed} of ${houses.length}; none over ${houses.filter(h => !h.up.some(y => y > h.lo + 2.5)).map(h => h.n).join(', ') || '-'}`);
   // (the halls with their own outline whose roof the yard's points fall under count too: 10 on 24. 12. 2026, 108 houses while a pitched roof stood on the outline's box)
   const hung = new Set(yards.filter(h => h.hi > h.lo + 5).map(h => h.n));
+  cuts.off.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
+  check('the world: the triangles of every roof and square cover its outline, no ring with a doubled corner (THREE would shift the indices after it), at most 25 off',
+    cuts.n > 9000 && !cuts.dbl && cuts.off.length <= 25,   // (16 on 24. 12. 2026: 12 of them outlines in pieces, which js/world-zurich.js sees itself and cuts again piece by piece)
+    `${cuts.n} polygons, ${cuts.dbl} with a doubled corner, ${cuts.off.length} off: ${cuts.off.slice(0, 6).map(([d, w]) => d.toFixed(1) + ' of ' + w.toFixed(0) + ' m²').join(', ') || '-'}`);
   check('the world: a pitched roof stands over its house\'s own outline, not over the yard in the outline\'s box (at most 20 houses with a face 5 m over a yard\'s ground)',
     yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit + out.stats.realRoofs >= 1300,
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
