@@ -306,5 +306,34 @@ function drive(K, tid, secs) {
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
 }
 
+// 7. K214 (#2098): the traffic-only vehicles (Core.PROMET; PM_SIPE, measured on each built body) and the traffic's van (PM.GEN[1], tf1)
+{
+  const P = C.PROMET || [], BIG = C.PANE.big + 0.2, sig = {}, badL = [], first = [], side = [], all = [];
+  for (const M of P) {
+    const L = M.panes || [], I = L.map(q => q.id), by = {}; for (const q of L) by[q.id] = q;
+    sig[I.join(' ')] = (sig[I.join(' ')] || 0) + 1;
+    if (!M.panes || I[0] !== 'W' || L.some(q => q.k !== q.id || q.g !== (q.id === 'W' ? 0 : q.id === 'R' ? 1 : q.id[1] === 'L' ? 2 : 3) || q.lz !== (q.g < 2 ? 0 : q.g === 2 ? -1 : 1)) ||
+      ['D', 'E', 'Q'].some(k => !!by[k + 'L'] !== !!by[k + 'R'] || (by[k + 'L'] && by[k + 'L'].lx !== by[k + 'R'].lx)) || (by.R && by.R.lx >= by.W.lx) || (by.DL && by.EL && by.EL.lx >= by.DL.lx)) badL.push(M.id);   // (Q: the fixed side glass, behind the rear door or, a narrow one, between the doors)
+    const N = L.length, hit = (u, w) => { const c = car(C, M); knock(C, c, BIG, u, w); return C.panesOf(M)[c.pane.out.indexOf(1)].id; };
+    if (hit(1, 0) !== 'W' || (by.R && by.R.lx < -0.5 && hit(-1, 0) !== 'R')) first.push(M.id);
+    if (by.DL && (hit(by.DL.lx, -1) !== 'DL' || hit(by.DL.lx, 1) !== 'DR')) side.push(M.id);
+    for (const [u, w] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const c = car(C, M); let k = 0, one = true; while (out(c) < N && k < N) { const o0 = out(c); knock(C, c, BIG, u, w); k++; if (out(c) !== o0 + 1) one = false; }
+      if (!one || out(c) < N || c.dmg >= PM_WRECK || wheelOff(c)) all.push(`${M.id} ${u}/${w}: ${out(c)}/${N} at ${(c.dmg * 100).toFixed(0)} %`); }
+  }
+  check(`K214, ${P.length} vehicles of the traffic: each names its own panes, a pane picture each (W, R, D, E, Q as the body has them), left and right alike`, P.length >= 184 && !badL.length, few(badL));
+  check('K214: five kinds of body by their glass', Object.keys(sig).length === 5 && sig['W R DL QL DR QR'] === 112 && sig['W R DL EL QL DR ER QR'] === 43 && sig['W R DL DR'] === 10 && sig['W R DL EL DR ER'] === 18 && sig.W === 1, JSON.stringify(sig));
+  check('K214: a blow at the nose the windscreen, at the tail the rear window', !first.length, few(first));
+  check('K214: a blow at a front door that door\'s glass, left and right', !side.length, few(side));
+  check('K214: as many big knocks as panes from the nose, the tail and each side: one pane a knock, all out, far from a wreck, no wheel off', !all.length, few(all));
+  const V = ((C.PM && C.PM.GEN) || {})[1], VL = V ? V.panes || [] : [], hit = (u, w) => { const c = car(C, V); knock(C, c, BIG, u, w); return VL[c.pane.out.indexOf(1)].id; };
+  check('the traffic\'s van: seven panes (windscreen, a door\'s window and the small glass ahead of it a side, the two rear doors\' windows)', VL.map(q => q.id + q.g).join(' ') === 'W0 VL2 TL2 VD3 TD3 RL1 RD1', VL.map(q => q.id + q.g).join(' '));
+  check('the van: at the nose the windscreen, at a door its window, at the tail\'s left and right that rear door\'s window', VL.length === 7 && [hit(1, 0), hit(0.4, -1), hit(0.4, 1), hit(-1, -0.5), hit(-1, 0.5)].join(' ') === 'W VL VD RL RD');
+  const vb = []; if (VL.length) for (const [u, w] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const c = car(C, V); let k = 0, one = true; while (out(c) < 7 && k < 7) { const o0 = out(c); knock(C, c, BIG, u, w); k++; if (out(c) !== o0 + 1) one = false; }
+    if (!one || out(c) < 7 || c.dmg >= PM_WRECK || wheelOff(c)) vb.push(`${u}/${w}: ${out(c)}/7 at ${(c.dmg * 100).toFixed(0)} %`); }
+  check('the van: seven big knocks, a pane each, all out before the wreck', VL.length === 7 && !vb.length, few(vb));
+  const c = V ? car(C, V) : null, S = spots(9, 3000); let k = 0; if (c) while (c.dmg < PM_WRECK - 0.02 && k < 3000 && !wheelOff(c)) { knock(C, c, 0.5, S[k][0], S[k][1]); k++; }
+  check('the van, small knocks alone: every pane out before the wreck', !!c && out(c) === 7, c ? out(c) + '/7' : '');
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

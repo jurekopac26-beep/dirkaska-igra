@@ -6675,6 +6675,7 @@ const Render = (function () {
   // thirty crushed cost what thirty whole do. The shadow: the whole one's
   const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
     'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z);',
+    'if (aPart > 20.5 && aDim.z > 4095.5 && mod(floor(floor(aDim.z / 4096.0) / floor(exp2(floor(aPart + 0.5) - 21.0) + 0.5)), 2.0) > 0.5) vRd.y = 3.0;',   // (a van's pane out, RD_PANE0: its own bit)
     'if (aDim.z > 0.5 && aPart > 0.5 && aPart < 12.5 && mod(floor(aDim.z / floor(exp2(floor(aPart + 0.5) - 1.0) + 0.5)), 2.0) > 0.5) { if (rdTop) { vRd.y = 1.0; if (aPart < 6.5) rdOff.x -= 0.04 * sign(position.x); } else rdOut = true; }',
     'if (aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 && (aPart < 8.5 || aPart > 13.5)) {',
     '  float w = clamp(position.z / max(aDim.y, 0.001), -1.0, 1.0), h = 1.0 - 0.8 * smoothstep(0.6, 2.0, position.y), up = smoothstep(0.7, 1.0, position.y) * (1.0 - smoothstep(1.3, 1.7, position.y));',
@@ -6687,7 +6688,9 @@ const Render = (function () {
     '  rdOff += rdK * vec3(0.09 * sin(position.y * 9.0 + position.z * 5.3), 0.07 * sin(position.z * 7.0 + position.x * 4.1), 0.06 * sin(position.x * 8.0 + position.y * 6.1 + position.z * 3.7));',
     '  vRd.x = rdK;', '}', '#include <beginnormal_vertex>'].join('\n');
   const RD_CRUSH_Z = ['#include <project_vertex>', 'if (rdTop && rdK > 0.0 && mvPosition.z < -1.0) { vec4 rq = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (aPart > 13.5 && aPart < 19.5 ? 0.3 : 0.35) * rdK, 1.0); gl_Position.z = rq.z / rq.w * gl_Position.w; }'].join('\n');
-  const RD_CRUSH_C = ['if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
+  const RD_CRUSH_C = ['if (vRd.y > 2.5) {', '  vec2 p = vec2(vRd.w + vRd.z * 0.6, vRd.z);', '  float s = sin(p.x * 7.0 + 1.9 * sin(p.y * 5.0)) * sin(p.y * 9.0 + 2.3 * sin(p.x * 4.0 + 0.7));',
+    '  diffuseColor.rgb = mix(vec3(0.022, 0.022, 0.026), vec3(0.66, 0.71, 0.74), smoothstep(0.8, 0.86, s) * 0.85);',   // (a pane out: the dark of the cab, a few shards left in the frame)
+    '} else if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
     '  float c = min(abs(sin(p.x * 8.0 + 2.1 * sin(p.y * 3.1))), min(abs(sin(p.y * 9.0 + 1.7 * sin(p.x * 2.7 + 1.0))), abs(sin((p.x + p.y) * 6.0 + 1.3 * sin((p.x - p.y) * 4.0)))));',
     '  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.62, 0.67, 0.7), vec3(0.2, 0.23, 0.25), smoothstep(0.02, 0.16, c)), k * 0.9);',
     '} else if (vRd.y > 0.5) diffuseColor.rgb = vec3(0.03, 0.03, 0.033);', 'else diffuseColor.rgb *= 1.0 - 0.35 * vRd.x;'].join('\n');
@@ -6697,7 +6700,7 @@ const Render = (function () {
     if (!c) return 15855; const q = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 15 + 15), k = c.cd, hl = c.m.len / 2, hw = c.m.wid / 2; let x = 0;
     for (const d of c.dents) if (Math.abs(d.lz) / hw > Math.abs(d.lx) / hl) x = d.lx / hl;
     return q((k[0] - k[1]) / Math.max(k[0], k[1], 0.01)) + 32 * q((k[2] - k[3]) / Math.max(k[2], k[3], 0.01)) + 1024 * q(x); };
-  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
+  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20, RD_PANE0 = 21, RD_PANE_BIT = 4096;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
   // the tail; coarse along the middle), by the edge alone, so its two triangles agree; the wheels as they are. hl: its half length
@@ -7036,6 +7039,18 @@ const Render = (function () {
   // their stripes (rdPolVanGeo), col: its paint (else the colour code)
   const RD_VAN_S = rdSecs([[-2.65, 0.97, 0.36, 1.0, 0.95, 1.98, 0.03, 'b'], [-2.6, 1.0, 0.33, 1.02, 0.98, 2.0, 0.05, 'r'], [1.4, 1.0, 0.33, 1.02, 0.98, 2.0, 0.05, 'gf'],
     [2.05, 1.0, 0.33, 1.02, 0.95, 1.12, 0.03, 'b'], [2.55, 0.98, 0.35, 0.98, 0.92, 1.0, 0.02, 'b'], [2.65, 0.95, 0.38, 0.9, 0.88, 0.92, 0.01, 'b']]);
+  // the van's panes each a part of its own (#2098 K214; Core's PM.GEN[1].panes, in their order: W, VL, TL, VD, TD, RL, RD): the shell's
+  // glass, marked as one (RD_GL), told apart by where each triangle stands and faces; a pane out drawn as such on the same shell (aDim's
+  // third: its bit over the parts'; RD_CRUSH_C), no mesh and no draw call more
+  function rdVanPanes(g) {
+    const A = g.rdA || [], P = g.P, o = [];
+    for (const q of A) { if (q[2] !== RD_GL) { o.push(q); continue; }
+      for (let i = q[0]; i < q[1]; i += 3) { const a = i * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
+        const nz = ux * vy - uy * vx, nl = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, nz) || 1, cx = (P[a] + P[a + 3] + P[a + 6]) / 3, cz = (P[a + 2] + P[a + 5] + P[a + 8]) / 3;
+        const k = Math.abs(nz / nl) > 0.45 ? (cz < 0 ? 1 : 3) + (cx > 1.4 ? 1 : 0) : cx > 0 ? 0 : cz < 0 ? 5 : 6;
+        o.push([i, i + 3, RD_PANE0 + k]); } }
+    g.rdA = o;
+  }
   function rdVanGeo(col, hit) {
     const g = new GB(), B = col || RD_MG, S = RD_VAN_S, K = [0.1, 0.1, 0.11], CH = [0.78, 0.8, 0.84], xe = -2.65;
     rdShell(g, S, { B, hood: true, win: [[0.74, 1.4]], quarter: true, rear: [1.3, 1.9], split: true, lf: 0.62, lr: 0.78, tall: true,
@@ -7048,6 +7063,7 @@ const Render = (function () {
     g.quadO([xe - 0.016, 1.0, 0.03], [xe - 0.016, 1.0, 0.065], [xe - 0.016, 1.16, 0.065], [xe - 0.016, 1.16, 0.03], CH, [0, 1.1, 0]); });
     for (let i = 0; i < 5; i++) World.box(g, -2.2 + i * 0.62, 2.03, 0, 0.05, 0.03, 1.6, 0, B.map(c => c * 0.9), B, true);   // (the roof's ribs)
     rdAxles(g, S, [1.75, -1.85], 0.36, 0.24);
+    if (hit) rdVanPanes(g);
     return hit ? rdHitShell(g, 2.65) : g.geometry();
   }
   // a coach (11.8 x 2.5 m): a long band of windows in one dark frame, the raked windscreen with its divider and a blank panel over it, the
@@ -7495,6 +7511,7 @@ const Render = (function () {
         const kx = D ? Math.min(C.x * hl, C.xm) / _rs.x : 0, kz = D ? Math.min(C.z * hw, C.zm) / _rs.z : 0;
         for (let k = 0; k < 4; k++) a[i * 4 + k] = D ? (k < 2 ? kx : kz) * Math.min(1, D[k] * big) : 0;
         let lost = 0; if (O) for (const k in O) if (RD_PART[k]) lost += 2 ** (RD_PART[k] - 1);
+        if (c && v.p === 1 && !v.pm) { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, wo = c.winOut; for (let k = 0; k < PL.length; k++) if ((po && po[k]) || (wo && wo[PL[k].g])) lost += RD_PANE_BIT * 2 ** k; }   // (the van's panes out: K214)
         b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = rdSkew(c); if (D) ncr++; }
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
@@ -7762,7 +7779,7 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0 }; for (let i = 0; i < m.count; i++) { o.lost.push(a[i * 4 + 2]); for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
+  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], panes: [], deep: 0 }; for (let i = 0; i < m.count; i++) { o.lost.push(a[i * 4 + 2] % RD_PANE_BIT); o.panes.push(Math.floor(a[i * 4 + 2] / RD_PANE_BIT)); for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
     return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count + road.VH.get(road.V.box).count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,

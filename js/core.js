@@ -5782,7 +5782,11 @@ const Core = (function () {
   { const pmSide = (g, sd) => [-0.78, -0.51, -0.24, 0.03, 0.31, 0.58].map((lx, i) => ({ id: (sd < 0 ? 'L' : 'D') + (i + 1), g, lx, lz: sd }));
     const pmCab = (w, d) => [{ id: 'W', g: 0, lx: w, lz: 0 }, { id: 'VL', g: 2, lx: d, lz: -1 }, { id: 'VD', g: 3, lx: d, lz: 1 }];
     PM_GEN[2].panes = [{ id: 'W', g: 0, lx: 0.98, lz: 0 }, { id: 'R', g: 1, lx: -0.98, lz: 0 }].concat(pmSide(2, -1), [{ id: 'VL', g: 2, lx: 0.83, lz: -1 }], pmSide(3, 1), [{ id: 'VD', g: 3, lx: 0.81, lz: 1 }]);
-    PM_GEN[5].panes = pmCab(0.96, 0.9); PM_GEN[6].panes = pmCab(1, 0.86); }
+    PM_GEN[5].panes = pmCab(0.96, 0.9); PM_GEN[6].panes = pmCab(1, 0.86);
+    // the van (#2098 K214; rdVanGeo, a panel van: no glass in its sides behind the doors): the windscreen, a door's window and the small
+    // glass ahead of it a side, the two rear doors' windows (7). The renderer's shell has them in this order (RD_VAN_PANES)
+    PM_GEN[1].panes = [{ id: 'W', g: 0, lx: 0.65, lz: 0 }, { id: 'VL', g: 2, lx: 0.4, lz: -1 }, { id: 'TL', g: 2, lx: 0.6, lz: -1 }, { id: 'VD', g: 3, lx: 0.4, lz: 1 }, { id: 'TD', g: 3, lx: 0.6, lz: 1 },
+      { id: 'RL', g: 1, lx: -1, lz: -0.4 }, { id: 'RD', g: 1, lx: -1, lz: 0.4 }]; }
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
@@ -10395,13 +10399,77 @@ const Core = (function () {
     return defBad(e) || (MODELS.some(m => m.id === d.id) || PROMET.some(m => m.id === d.id) ? 'id ' + d.id + ' taken' : BODY_KEYS.indexOf(d.id) >= 0 ? 'id ' + d.id + ' is a body name' : '');
   }
   // (again after a region's scripts came in, the game's prometLoad: only the defs pushed since the last time; the node tests have them all at once)
+  // the panes of the traffic-only vehicles (#2098 K214; Core.PANE's format, panesOf): a pane for each pane picture the renderer cuts from the
+  // vehicle's own body (js/render.js xtPanes: W windscreen, R rear window, DL DR front doors' glass, EL ER rear doors' glass, QL QR the fixed
+  // side glass behind), so each breaks as its own piece at its place. PM_SIPE: the middle of each along the vehicle, a fraction of its half
+  // length, measured on the built body: [W, R, D, E, Q], null or left out: the body has no such glass (a pickup's cab, a van's blind
+  // sides: docs/sipe-tabela.md). A small glass or a third window in the same part of the body breaks with that part's pane. A def with
+  // its own sipe keeps it. A sliver of glass under 0.05 m2 (a pillar's: pasavec, vilorog, sova, bobak) is no pane
+  const PM_SIPE = {
+    adaks: [0.41, -0.98, 0.29], agama: [0.27, -0.17, 0.14, null, -0.09], aguti: [0.28, -0.92, 0.11, null, -0.4], aksolotl: [0.29, -1, 0.13, -0.25, -0.79],
+    aligator: [0.41, -1, 0.39], alpaka: [0.28, -0.92, 0.11, null, -0.4], anoa: [0.26, -0.39, 0.14, null, -0.2], ara: [0.29, -0.7, 0.12, -0.26, -0.52],
+    argali: [0.21, -0.86, -0.02, null, -0.48], arui: [0.26, -0.39, 0.14, null, -0.2], bandikut: [0.23, -0.94, 0.1, null, -0.4], banteng: [0.27, -0.21, 0.15, null, -0.11],
+    baribal: [0.26, -0.39, 0.14, null, -0.2], belka: [0.45, -0.98, 0.14, null, 0.44], binturong: [0.63, -0.98, 0.5, null, -0.29], bivol: [0.29, -0.96, 0.19, null, -0.43],
+    bobak: [0.3, -0.62, 0.13, -0.23], bober: [0.23, -0.95, 0.07, null, -0.45], bongo: [0.28, -0.38, 0.14, null, -0.19],
+    bubal: [0.25, -0.38, 0.14, null, -0.19], caplja: [0.3, -0.96, 0.14, -0.25, -0.67], cebelar: [0.27, -0.95, 0.14, -0.23, -0.64],
+    cital: [0.28, -0.93, 0.08, -0.39, -0.54], damjak: [0.28, -0.59, 0.14, -0.19], delfin: [0.24, -0.63, 0.13, -0.21],
+    detel: [0.45, -0.98, 0.14, null, 0.41], dihur: [0.3, -0.9, 0.14, -0.26, -0.57], dikdik: [0.3, -0.94, 0.08, -0.35, -0.62],
+    dingo: [0.27, -0.94, 0.14, -0.26, -0.62], dromedar: [0.45, -0.98, 0.14, null, 0.41], droplja: [0.51, -1, 0.49, null, -0.33],
+    dugong: [0.78, -0.98, 0.51, null, -0.18], duhec: [0.27, -0.95, 0.11, null, -0.48], dzejran: [0.25, -0.92, 0.13, -0.22, -0.51],
+    dzeren: [0.23, -0.94, 0.1, null, -0.39], ehidna: [0.27, -0.39, 0.14, null, -0.2], elend: [0.27, -0.38, 0.14, null, -0.19], emu: [0.3, -0.94, 0.12, null, -0.4],
+    fazan: [0.21, -0.62, 0.1, null, -0.28], fenek: [0.28, -0.92, 0.08, -0.39, -0.54], flamingo: [0.77, 0.22, 0.54], fosa: [0.3, -0.96, 0.08, -0.35, -0.63],
+    galago: [0.3, -0.96, 0.08, -0.35, -0.63], galeb: [0.39, -0.98, 0.13, null, 0.39], gaur: [0.36, -0.96, 0.17, null, -0.46],
+    gavial: [0.33, -0.67, 0.13, null, -0.29], gazela: [0.24, -0.63, 0.13, -0.21], gekon: [0.28, -0.94, 0.08, -0.39, -0.53],
+    geneta: [0.27, -0.89, 0.14, -0.26, -0.59], gepard: [0.33, -0.93, 0.09, -0.34, -0.58], gibon: [0.45], gnu: [0.29, -0.18, 0.13, null, -0.12],
+    goral: [0.28, -0.92, 0.11, null, -0.4], grizli: [0.23, -0.94, 0.07, null, -0.45], gvanako: [0.27, -0.39, 0.14, null, -0.2], harza: [0.28, -0.92, 0.11, null, -0.4],
+    hermelin: [0.28, -0.92, 0.08, -0.39, -0.54], hijena: [0.41, -0.99, 0.13, null, -0.53], hrcek: [0.23, -0.95, 0.07, null, -0.45],
+    ibis: [0.24, -0.63, 0.13, -0.21], iguana: [0.29, -0.7, 0.13, -0.25], impala: [0.3, -0.96, 0.08, -0.35, -0.63], irbis: [0.26, -0.59, 0.13, -0.19],
+    irvas: [0.28, -0.96, 0.08, -0.39, -0.64], jak: [0.79, 0.19, 0.51, null, 0.23], jazbec: [0.32, -0.89, 0.12, -0.36, -0.17], kajman: [0.3, -0.09, 0.13],
+    kakadu: [0.24, -0.63, 0.13, -0.21], kameleon: [0.23, -0.94, 0.1, null, -0.4], kamosika: [0.27, -0.95, -0.03, null, -0.51], kanja: [0.3, -0.59, 0.14, -0.21],
+    kapibara: [0.3, -0.96, 0.06, null, -0.5], karakal: [0.23, -0.94, 0.1, null, -0.4], karibu: [0.23, -0.6, 0.07, null, -0.29], kazuar: [0.23, -0.94, 0.1, null, -0.4],
+    kenguru: [0.29, -0.39, 0.15, null, -0.2], kiang: [0.23, -0.94, 0.07, null, -0.45], kljunas: [0.23, -0.94, 0.1, null, -0.4],
+    klopotaca: [0.23, -0.95, 0.07, null, -0.45], koala: [0.23, -0.94, 0.1, null, -0.4], koati: [0.25, -0.94, 0.12, -0.25, -0.56],
+    kojot: [0.27, -0.39, 0.14, null, -0.2], korsak: [0.8, 0.08, 0.48, null, 0.13], krt: [0.25, -0.9, 0.1, null, -0.38], kudu: [0.28, -0.94, 0.15, null, -0.46],
+    kukabura: [0.29, -1, 0.13, -0.25, -0.8], kulan: [0.28, -0.59, 0.14, -0.19], kuskus: [0.29, -0.96, 0.19, null, -0.43],
+    kvezal: [0.24, -0.39, 0.14, null, -0.2], kvol: [0.23, -0.94, 0.1, null, -0.4], labod: [0.45, -0.98, 0.14, null, 0.37], lama: [0.3, -0.94, 0.09, null, -0.45],
+    lamantin: [0.51, -1, 0.49, null, -0.33], langur: [0.24, -0.67, 0.13, -0.21], lasica: [0.29, -0.7, 0.13, -0.25],
+    leming: [0.27, -0.94, 0.14, -0.26, -0.62], lemur: [0.37, -0.93, 0.09, -0.35, -0.59], lenivec: [0.31, -0.96, 0.05, null, -0.52],
+    lori: [0.74, -0.97, 0.56, null, -0.28], los: [0.21, -0.89, 0.1, null, -0.4], luskavec: [0.23, -0.95, 0.07, null, -0.45], magot: [0.28, -0.95, 0.08, -0.39, -0.53],
+    makak: [0.36, -0.96, 0.17, null, -0.41], manakin: [0.28, -0.93, 0.11, null, -0.4], mandarinka: [0.33, -0.96, 0.16, null, -0.41],
+    manul: [0.24, -0.94, 0.12, -0.25, -0.59], marabu: [0.3, -0.9, 0.08, -0.35, -0.58], maral: [0.25, -0.69, 0.13, -0.19], medvedjica: [0.54, -1, 0.49],
+    mocerad: [0.23, -0.6, 0.07, null, -0.29], mosusar: [0.24, -0.63, 0.13, -0.21], mravljincar: [0.5, -0.97, 0.2, -0.23, -0.71],
+    mroz: [0.45, -0.98, 0.14, null, 0.37], muflon: [0.29, -0.94, 0.12, null, -0.44], mungo: [0.28, -0.92, 0.11, null, -0.45],
+    muntzak: [0.29, -0.7, 0.12, -0.26, -0.52], nandu: [0.28, -0.92, 0.08, -0.39, -0.53], nilgaj: [0.24, -0.63, 0.13, -0.21],
+    njala: [0.3, -0.62, 0.08, -0.33, -0.15], nosan: [0.79, 0.19, 0.52, null, 0.23], nosorog: [0.26, -0.39, 0.14, null, -0.2], numbat: [0.26, -0.39, 0.14, null, -0.2],
+    ocelot: [0.23, -0.94, 0.07, null, -0.45], okapi: [0.33, -0.93, 0.09, -0.35, -0.58], oposum: [0.23, -0.95, 0.07, null, -0.45],
+    oribi: [0.3, -0.95, 0.08, -0.35, -0.63], oriks: [0.24, -0.97, 0.1, null, -0.4], orka: [0.23, -0.95, 0.07, null, -0.45], orongo: [0.23, -0.94, 0.1, null, -0.4],
+    papiga: [0.3, -0.96, 0.15, null, -0.41], pasavec: [0.32, -0.19, 0.1], pavian: [0.32, -0.93, 0.09, -0.35, -0.59], pekari: [0.3, -0.09, 0.13],
+    pizmovka: [0.23, -0.94, 0.07, null, -0.45], podlasica: [0.45, -0.98, 0.14, null, -0.46], polh: [0.3, -0.96, 0.15, null, -0.41],
+    poskok: [0.45, -0.98, 0.14, null, -0.49], rakun: [0.23, -0.95, 0.07, null, -0.45], ratel: [0.28, -0.91, 0.08, -0.35, -0.58],
+    rosomah: [0.29, -0.94, 0.12, null, -0.45], rusevec: [0.27, -0.39, 0.14, null, -0.2], sajga: [0.8, -0.97, 0.48, null, -0.36], scurek: [0.28, -0.95, -0.03, null, -0.51],
+    serau: [0.36, -0.96, 0.1, null, -0.41], serval: [0.3, -0.91, 0.08, -0.35, -0.59], siamang: [0.23, -0.94, 0.1, null, -0.4],
+    sinica: [0.3, -0.96, 0.15, null, -0.41], skunk: [0.23, -0.6, 0.07, null, -0.29], slon: [0.29, -0.94, 0.15, null, -0.46],
+    sobolj: [0.23, -0.96, 0.12, -0.25, -0.64], sova: [0.45, -0.98, 0.13], sraka: [0.23, -0.95, 0.1, null, -0.4], srna: [0.23, -0.92, 0.1, null, -0.4],
+    storklja: [0.31, -0.94, 0.12, -0.35, -0.63], surikata: [0.34, -0.95, 0.09, -0.39, -0.57], suslik: [0.3, -0.96, 0.15, null, -0.41],
+    svizec: [0.32, -0.94, 0.13, -0.37, -0.51], tajpan: [0.23, -0.94, 0.1, null, -0.4], takin: [0.23, -0.94, 0.1, null, -0.4], tanuki: [0.79, 0.19, 0.52, null, 0.32],
+    tapir: [0.29, -0.94, 0.12, null, -0.45], tekunica: [0.3, -0.96, 0.15, null, -0.41], tetrev: [0.21, -0.86, -0.02, null, -0.48],
+    tinamu: [0.25, -0.94, 0.12, -0.25, -0.62], tjulenj: [0.24, -0.67, 0.13, -0.21], topi: [0.29, -0.62, 0.08, -0.34, -0.15],
+    tukan: [0.27, -0.94, 0.14, -0.26, -0.62], tupaja: [0.28, -0.59, 0.14, -0.19], valabi: [0.23, -0.94, 0.1, null, -0.4],
+    varan: [0.29, -0.94, 0.12, null, -0.44], veverica: [0.25, -0.9, 0.1, null, -0.38], vihuhol: [0.25, -0.92, 0.12, -0.22, -0.51],
+    vikunja: [0.23, -0.94, 0.1, null, -0.4], vilorog: [0.26, -0.16, 0.07], volk: [0.24, -0.63, 0.13, -0.21], vombat: [0.23, -0.94, 0.1, null, -0.4],
+    vrabec: [0.36, -0.95, 0.13, null, -0.34], wapiti: [0.23, -0.94, 0.07, null, -0.45], zajec: [0.24, -0.94, 0.07, null, -0.45], zebra: [0.58, -0.92, 0.56],
+    zelva: [0.29, -0.96, 0.19, null, -0.43], zirafa: [0.51, -1, 0.49, null, -0.33], zuber: [0.23, -0.93, 0.1, null, -0.4], zvizgac: [0.31, -0.96, 0.05, null, -0.52],
+  };
+  const pmSipe = (q) => { const L = [], add = (id, g, lx, lz) => { if (lx != null) L.push({ id, g, lx, lz, k: id }); };
+    add('W', 0, q[0], 0); add('R', 1, q[1], 0); for (const [s, g, lz] of [['L', 2, -1], ['R', 3, 1]]) { add('D' + s, g, q[2], lz); add('E' + s, g, q[3], lz); add('Q' + s, g, q[4], lz); }
+    return L; };
   let pmDefsN = 0;
   function registerPromet() {
     const DS = typeof PROMET_DEFS !== 'undefined' ? PROMET_DEFS : [], add = DS.slice(pmDefsN); pmDefsN = DS.length;
     for (const d of add) {
       const why = prometBad(d);
       if (why) { PROMET_SKIPPED.push({ id: d && d.id, why }); if (typeof console !== 'undefined') console.warn('traffic vehicle ' + (d && d.id) + ' skipped: ' + why); continue; }
-      const M = modelOf(d, true); M.traffic = d.traffic; M.colors = d.colors.slice(); M.field = null; PROMET.push(M);
+      const M = modelOf(d, true); if (!M.panes && PM_SIPE[d.id]) M.panes = pmSipe(PM_SIPE[d.id]); M.traffic = d.traffic; M.colors = d.colors.slice(); M.field = null; PROMET.push(M);
     }
   }
   registerPromet();
