@@ -361,6 +361,11 @@
     }
   }
   API.rbLook.aguascalientes.build = agBuild;
+  // the paving in front of the grandstands (js/world-ljudje.js, slab: laid at yardH + 0.14 m, in pieces 1 m across and up to 4 m along) on the ground as drawn: the verge
+  // past the barrier lies up to 7 cm over the terrain there, and its grass came through the flat strip in a ragged edge along the whole stand
+  API.rbLook.aguascalientes.extra = ({ out, vergeAt }) => { const T = API.T; out.yardFront = 4;
+    out.yardH = (x, z) => { const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
+      return Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, lat > 0 ? 1 : -1, Math.abs(lat))) - 0.08; }; };   // (- 0.08: the paving 6 cm over it, as over the terrain before)
   API.rbLook.aguascalientes.lotOk = (x, z) => { for (let k = 0; k < agInd.length; k += 3) if (Math.hypot(agInd[k] - x, agInd[k + 1] - z) < agInd[k + 2]) return false; return true; };   // (no fans' lots on the estates)
   // the horizon's colours by height (m a.s.l.) and distance: the dry plain, the scrub on the low hills, the oak woods higher up, the haze
   function agFarCol(h, d) {

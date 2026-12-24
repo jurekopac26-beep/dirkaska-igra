@@ -1301,7 +1301,7 @@ const World = (function () {
       if ((B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]) < 0) [A, B, C, D] = [B, A, D, C];
       const r0 = g.row([A, B], [col, col], uv ? [U(A), U(B)] : undefined), r1 = g.row([D, C], [col, col], uv ? [U(D), U(C)] : undefined); g.link(r0, r1, 0, 1); };
     const strip = (g, d0, d1, a0, b0, a1, b1, y, col, uv) => quad(g, pt(d0, a0, y), pt(d0, b0, y), pt(d1, b1, y), pt(d1, a1, y), col, uv);
-    const uA = (d, inn) => (inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
+    const uA = (d, inn) => (T.def.pitEdge ? Math.max(0, (T.pitEdge(d) - w - 0.1) / 7) : inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
     for (const [d0, d1, P0, inn] of [[J.a, J.ga, P[1], true], [J.gb, J.b, P[2], false]]) {
       const cut = []; for (let d = d0; ; ) { cut.push(d); if (d >= d1) break; let n = Math.min(d1, d + (d < J.a + J.ta || d >= J.b - J.tb ? 1 : 2)); if (d < P0 && n > P0) n = P0; d = n; }   // (1 m steps in the tapers, 2 m along the rest; one ends where the pit lane starts / ends)
       for (let k = 0; k + 1 < cut.length; k++) {

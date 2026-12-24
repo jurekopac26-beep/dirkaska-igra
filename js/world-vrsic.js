@@ -33,7 +33,7 @@
   function vrPrep() {
     const def = T.def, N = T.N, M = 460; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
-    const P = VR = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, pads: [], gul: [], lakes: [], rivers: [] };
+    const P = VR = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, breg: [], pads: [], gul: [], lakes: [], rivers: [] };
     P.sea = def.sea && def.sea.y != null ? def.sea.y - def.dem.base : null;   // (by the sea, def.sea.y: its level above the road's zero; the land below it under the water, vrFar)
     x0 -= M; x1 += M; z0 -= M; z1 += M; P.x0 = x0; P.z0 = z0;
     // every 2nd road sample (and the last one) in a hash grid
@@ -91,7 +91,33 @@
     // terrain height grid (filled lazily, NaN = not computed yet) and the distance beyond the nearest barrier at each vertex
     const G = P.G = { x0, z0 }; G.ntx = Math.ceil((x1 - x0) / (VRC * VRT)); G.ntz = Math.ceil((z1 - z0) / (VRC * VRT)); G.nx = G.ntx * VRT + 1; G.nz = G.ntz * VRT + 1;
     G.h = new Float32Array(G.nx * G.nz).fill(NaN); G.dd = new Float32Array(G.nx * G.nz); G.on = new Uint8Array(G.ntx * G.ntz);
+    P.breg = (def.breg || []).map(vrBregPrep);
     vrStubs();   // (the side roads: the terrain levelled under them, vrStubH)
+  }
+  // def.breg [[from, to, side], ...] (metres after the start line, side 1 right, -1 left; off unless the track's file sets it, and then no line
+  // of it runs): where the real land climbs far above the road, vrBlend's rise 9-20 m beyond the barrier is a wall (Ujarrás, 76-79 degrees). There
+  // the land climbs evenly instead, from BR0 beyond the barrier (more than a terrain cell's diagonal, so the ground inside the barriers and right behind
+  // them stays) over the next BRW metres up to the real land. For each road sample: a the distance from the axis where the bank starts, e where it
+  // ends (no farther than halfway to another stretch of the road, so the two sides of a ridge between them still meet), fa and fe the real land there; w fades
+  // the bank out over the last 25 m at both ends, and where the ridge is so narrow (e - a under 13 m) that the even bank would be the steeper one
+  const BR0 = 7.1, BRW = 31;
+  function vrBregPrep([from, to, side]) {
+    const i0 = T.idx(T.startS + from), i1 = T.idx(T.startS + to), n = i1 - i0 + 1, R = { i0, i1, side, a: new Float32Array(n), e: new Float32Array(n), fa: new Float32Array(n), fe: new Float32Array(n), w: new Float32Array(n) }, m = new Float32Array(n);
+    const at = (i, d) => [T.px[i] + T.nx[i] * side * d, T.pz[i] + T.nz[i] * side * d], K = Math.round(8 / T.ds);
+    for (let k = 0; k < n; k++) { const i = i0 + k, a = R.a[k] = (side > 0 ? T.br[i] : T.bl[i]) + BR0; let e = a;
+      while (e < a + BRW && Math.abs(vrNear(...at(i, e + 0.5)).i - i) * T.ds < 12) e += 0.5;
+      m[k] = e; }
+    const low = m.map((_, k) => { let v = 1e9; for (let j = Math.max(0, k - K); j <= Math.min(n - 1, k + K); j++) v = Math.min(v, m[j]); return v; });   // (the lowest, then the mean over the same window: smooth and never past m)
+    for (let k = 0; k < n; k++) { let q = 0, c = 0; for (let j = Math.max(0, k - K); j <= Math.min(n - 1, k + K); j++) { q += low[j]; c++; }
+      R.e[k] = Math.max(R.a[k] + 1, q / c); R.fa[k] = vrFar(...at(i0 + k, R.a[k])); R.fe[k] = vrFar(...at(i0 + k, R.e[k]));
+      R.w[k] = sstep(0, 25, k * T.ds) * sstep(0, 25, (n - 1 - k) * T.ds) * sstep(6, 13, R.e[k] - R.a[k]); }
+    return R;
+  }
+  function vrBreg(x, z, n, hr, h) {   // the height h at (x, z) on such a bank (n: vrNear there, hr: the road's own height)
+    for (const R of VR.breg) { const k = n.i - R.i0; if (k < 0 || n.i > R.i1 || n.lat * R.side <= 0 || !(R.w[k] > 0)) continue;
+      const a = R.a[k], e = R.e[k], h0 = lerp(hr, R.fa[k], vrBlend(BR0));
+      if (n.d > a) h = lerp(h, n.d < e ? lerp(h0, R.fe[k], (n.d - a) / (e - a)) : vrFar(x, z), R.w[k]); }
+    return h;
   }
   function vrDist(x, z) {   // distance to the road centre line (bilinear on the chamfer grid)
     const P = VR, gx = clamp((x - P.x0) / P.dc, 0, P.dnx - 1.001), gz = clamp((z - P.z0) / P.dc, 0, P.dnz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = P.dnx, a = P.dist;
@@ -155,7 +181,7 @@
   function vrH(x, z) {   // terrain height
     const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn; let h;
     if (i < 0) h = vrFar(x, z);
-    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), vrBlend(dd)); }
+    else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), vrBlend(dd)); if (VR.breg.length && !vrStaro && dd > BR0) h = vrBreg(x, z, n, hr, h); }
     const pads = VR.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k], d = Math.hypot(x - p.x, z - p.z), pb = p.b || 12; if (d < p.r + pb) h = lerp(p.h, h, sstep(p.r, p.r + pb, d)); }   // level plots: the huts, the car park at the pass
     for (const b of VR.gul) {   // a gully under a bridge: a stream bed bw wide with steep banks, out to 60 m either side (only where that bridge's own stretch is the nearest road)
       if (i < 0 || Math.abs(i - b.i) * T.ds > b.half + 30) continue;
@@ -239,7 +265,7 @@
     // both stand where they always did (the posts on the verge can be knocked over: the verge drives the same whatever the slope behind the barrier);
     // gh, hAt: a world's own height at a grid vertex (kept) and at a point (Los Caracoles', Tianmen's)
     const G = VR.G, d = T.def, st = d.test || d.pending, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, O = G.rail || (G.rail = new Map());
-    const at = (a, b) => { const h = gh(a, b), k = b * G.nx + a, dd = G.dd[k]; if (st || dd <= 9 || dd >= 42) return h; let o = O.get(k);
+    const at = (a, b) => { const h = gh(a, b), k = b * G.nx + a, dd = G.dd[k]; if (st || dd <= (VR.breg.length ? BR0 : 9) || dd >= 42) return h; let o = O.get(k);
       if (o === undefined) { vrStaro = true; try { o = hAt(G.x0 + a * VRC, G.z0 + b * VRC); } finally { vrStaro = false; } O.set(k, o); } return o; };
     if (u + v <= 1) { const a = at(i, j); return a + u * (at(i + 1, j) - a) + v * (at(i, j + 1) - a); }
     const e = at(i + 1, j + 1); return e + (1 - u) * (at(i, j + 1) - e) + (1 - v) * (at(i + 1, j) - e);

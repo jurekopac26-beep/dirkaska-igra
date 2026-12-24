@@ -1798,10 +1798,11 @@
     const OFF = o.paveOff || [], offAt = (x, z) => OFF.some(P => inPoly(P, x, z));
     const cut = (p, q) => { if (!OFF.length || !offAt(p[0], p[2])) return 0; const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1; for (let d = 0.1; d < l; d += 0.1) if (!offAt(p[0] + (q[0] - p[0]) * d / l, p[2] + (q[2] - p[2]) * d / l)) return Math.min(1, (d + 0.1) / l); return 1; };
     // a piece of paving a b c d (around) on the ground: one flat quad, or, where the world gives the drawn ground's height (o.yardH: Spa), pieces
-    // of at most 1 m on it: no grass through them and no edge in the air on a slope
-    const slab = (gb, a, b, c, d, uv) => {
-      if (!o.yardH) { gb.quad(a, b, c, d, up, AR_COL.pave, null, uv); return; }
-      const H2 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), n = Math.max(1, Math.ceil(Math.max(H2(a, b), H2(d, c)))), m = Math.max(1, Math.ceil(Math.max(H2(a, d), H2(b, c)))), mix = (A0, B0, C0, D0, u, v) => (A0 * (1 - u) + B0 * u) * (1 - v) + (D0 * (1 - u) + C0 * u) * v;
+    // of at most 1 m on it: no grass through them and no edge in the air on a slope (o.yardFront, m: only the strip in front of the stands so,
+    // its pieces up to that long along it: Aguascalientes)
+    const slab = (gb, a, b, c, d, uv, front) => {
+      if (!o.yardH || o.yardFront && !front) { gb.quad(a, b, c, d, up, AR_COL.pave, null, uv); return; }
+      const H2 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), n = Math.max(1, Math.ceil(Math.max(H2(a, b), H2(d, c)) / (o.yardFront || 1))), m = Math.max(1, Math.ceil(Math.max(H2(a, d), H2(b, c)))), mix = (A0, B0, C0, D0, u, v) => (A0 * (1 - u) + B0 * u) * (1 - v) + (D0 * (1 - u) + C0 * u) * v;
       const at = (u, v) => { const x = mix(a[0], b[0], c[0], d[0], u, v), z = mix(a[2], b[2], c[2], d[2], u, v); return [x, o.yardH(x, z) + 0.14, z]; }, tex = (u, v) => [0, 1].map(k => mix(uv[0][k], uv[1][k], uv[2][k], uv[3][k], u, v));
       for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const Q = [[i / n, j / m], [(i + 1) / n, j / m], [(i + 1) / n, (j + 1) / m], [i / n, (j + 1) / m]]; gb.quad(...Q.map(e => at(...e)), up, AR_COL.pave, null, Q.map(e => tex(...e))); }
     };
@@ -1914,7 +1915,7 @@
             for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const u0 = a / nu, u1 = (a + 1) / nu, v0 = b / nv, v1 = (b + 1) / nv, d0 = (prev.d + (cur.d - prev.d) * u0) / 4, d1 = (prev.d + (cur.d - prev.d) * u1) / 4;
               gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, AR_COL.pave, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
           } else
-          if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
+          if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]], true);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
               let g2 = 0; for (let q2 = 1; q2 <= 14; q2 += 1) { if (A.clearance(x + fx * q2, z + fz * q2) < 0.5) break; g2 = q2; } if (g2 >= 1) clear(x + fx * g2 / 2, z + fz * g2 / 2, g2 / 2 + 2.5); } }
