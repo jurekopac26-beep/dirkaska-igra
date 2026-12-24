@@ -439,6 +439,9 @@
       board(mx - T.tx[i] * (wd / 2 + 0.05), y + 6.62, mz - T.tz[i] * (wd / 2 + 0.05), T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
       exclPush(mx, mz, L / 2 + 6);
     }
+    // (on the road down in a cutting, or within m of its edge: the roadside plants keep off it on both sides of the track)
+    const naSpodnji = (x, z, m) => { for (const b of P.br) { const dx = x - b.x, dz = z - b.z, l = dx * b.nx + dz * b.nz; if (Math.abs(dx * b.tx + dz * b.tz) < 3.6 + m && l > -b.r0 - m && l < b.r1 + m) return true; } return false; };
+    const bankine = [];
     for (const b of P.br) {   // the track on a bridge over a road: the deck under the road and its verges, the abutments, and the road down in its cutting (nrH)
       const i = b.i, hd = T.hd[i], Wd = T.bl[i] + T.br[i] + 7, off = (T.br[i] - T.bl[i]) / 2, cx = b.x + b.nx * off, cz = b.z + b.nz * off, g = scen.get(cx, cz);
       let y = 1e9; for (let k = -4; k <= 4; k++) y = Math.min(y, T.hy[(i + k + N) % N]);   // (the deck stays under the road on a gradient: its top at the lowest point of the span)
@@ -458,13 +461,22 @@
             if (q === 5) g.quadO(V(B.a, lo), V(B.c, lo), V(B.c, B.top), V(B.a, B.top), bt, M); } }
         for (let al = -12; al <= 12; al += 3) { const [x, z] = Q(al, l0 + sl * 1); nrLate.push([x, z, 2.6]); }
       }
-      const rb = new RB(true), e = [0.95, 0.95, 0.92], m = [0.74, 0.74, 0.76]; let pr = -1;
-      for (let l = -b.r0; l <= b.r1 + 0.01; l += 4) {   // (rows across the road, from +t to -t: up-facing as the rows advance along +n)
-        const pts = [3.6, 3.2, -3.2, -3.6].map(a => { const px = b.x + b.nx * l + b.tx * a, pz = b.z + b.nz * l + b.tz * a; return [px, nrGround(px, pz) + 0.1, pz]; });
-        const r = rb.row(pts, [e, m, m, e], [3.6, 3.2, -3.2, -3.6].map(a => [(a + 3.6) / 8, l / 8])); if (pr >= 0) rb.link(pr, r, 0, 3); pr = r;
-        if (Math.round(l) % 12 === 1) exclPush(b.x + b.nx * l, b.z + b.nz * l, 8);
+      // the road: level across, on the smoothed upper envelope of the 8 m terrain (the foot of the cutting's slopes reaches into its width: laid on the ground
+      // itself its edge had teeth); a paler edge, and a grass shoulder down into the ground on both sides
+      const Q = (al, l) => [b.x + b.nx * l + b.tx * al, b.z + b.nz * l + b.tz * al], nR = Math.round((b.r0 + b.r1) / 2), dl = (b.r0 + b.r1) / nR;
+      const okno = (A, f) => A.map((_, k) => f(A.slice(Math.max(0, k - 4), k + 5)));
+      const top = []; for (let k = 0; k <= nR; k++) { let m = -1e9; for (let al = -3.9; al <= 3.91; al += 0.6) m = Math.max(m, nrGround(...Q(al, k * dl - b.r0))); top.push(m); }
+      const sred = v => v.reduce((p, q) => p + q, 0) / v.length, S = okno(top, sred), dv = okno(okno(top.map((h, k) => Math.max(0, h - S[k])), v => Math.max(...v)), sred), Y = S.map((h, k) => h + dv[k]);   // (the mean, lifted by the highest bump about it: never under the ground, and no higher on the ramps)
+      const rb = new RB(true), gb = [], e = [0.95, 0.95, 0.92], m = [0.74, 0.74, 0.76]; let pr = -1;
+      for (let k = 0; k <= nR; k++) {   // (rows across the road, from +t to -t: up-facing as the rows advance along +n)
+        const l = k * dl - b.r0, y = Y[k] + 0.08, at = (al, h) => { const [x, z] = Q(al, l); return [x, h, z]; };
+        const r = rb.row([3.6, 3.2, -3.2, -3.6].map(al => at(al, y)), [e, m, m, e], [3.6, 3.2, -3.2, -3.6].map(al => [(al + 3.6) / 8, l / 8])); if (pr >= 0) rb.link(pr, r, 0, 3); pr = r;
+        const rob = (f) => { let w = 5; const h = () => y - 0.1 - (w - 4.4) * 0.6; while (w < 11 && h() > nrGround(...Q(f * w, l)) - 0.15) w += 0.5; return [at(f * w, h()), at(f * 4.4, y - 0.1), at(f * 3.55, y - 0.01)]; };   // (the shoulder: 1 : 1.7 down until it is under the ground)
+        gb.push([...rob(1), ...rob(-1).reverse()]);
       }
-      addM(rb, aMat);
+      for (let l = -b.r0; l <= b.r1 + 0.01; l += 4) if (Math.round(l) % 12 === 1) exclPush(...Q(0, l), 8);   // (the trees keep off; l < 0 never matches: there nrLate, so that the forest's draws stay)
+      for (let l = -b.r0; l < 0; l += 12) nrLate.push([...Q(0, l), 8]);
+      addM(rb, aMat).userData.rob = true; bankine.push(gb);   // (rob: lies on the ground, no roof to the animals' test of a free place; the shoulders are coloured with the terrain, after the forest)
     }
 
     /* ---- marshal posts, km boards, corner-name boards, braking boards, chevrons ---- */
@@ -842,6 +854,11 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (const V of bankine) {   // (the grass shoulders of the roads under the track)
+        const gb = new RB(true); let pg = -1;
+        for (const pts of V) { const q = gb.row(pts, pts.map(p => nrGCol(p[0], p[2])), pts.map(p => [p[0] / 14, -p[2] / 14])); if (pg >= 0) { gb.link(pg, q, 0, 2); gb.link(pg, q, 3, 5); } pg = q; }
+        addM(gb, gMat);
+      }
       const vg = [0.96, 1.0, 0.9], dirt = [1.1, 0.84, 0.72];   // the mown verge; worn to earth along the road edge in patches
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new RB(true), pv = [-1, -1];
@@ -870,7 +887,7 @@
     }
     yield;
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5), hide: (x, z) => naSpodnji(x, z, 0.8) || !!(OK && OK.on(x, z, 0.8)) });   // (the roadside ground: js/world-chase-bt17.js; hide: drawn but not shown on the roads under the track and on the asphalt round the houses, so that the plants elsewhere stay where they are)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     if (HS) HS.addTo(sceneryGroup);   // (the builder's houses: one material, the façade atlas)
