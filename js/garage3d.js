@@ -9385,8 +9385,9 @@ const Garage3D = (function () {
         yield* tween(0.3, () => mist(6));   // (the mist first: the roof the colour under it)
         yield* tween(1.7, (k, u) => { const h = lerp(h0, h1, EZ.sine(u)); cut(h); mist(3); if (h < K.top - 0.15 && h > 0.15) drip(h, 2); }); })());
       sLoop('paint', 'bandpass', 3800, 0.6, 0); PAINT_C.h = -9;
-      // the swap: the new car takes the old one's place (its own wheels, its parts moved over)
-      cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh) o.visible = true; }); nw.contact.visible = true;
+      // the swap: the new car takes the old one's place (its own wheels, its parts moved over): what was hidden above only, the body's
+      // own hidden parts (a tub under a shut bonnet: loftBonnet) stay so
+      cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = true; }); nw.contact.visible = true;
       if (!spec.num) { nw.v.dec.visible = false; nw.v.bodyG.traverse(o2 => { if (o2.isMesh && o2.material === nw.v.dec.material) o2.visible = false; }); }
       nw.clip.set(new V3(-1, 0, 0), 1e4);
       for (const k in nw.parts) nw.parts[k].visible = true;
@@ -9995,7 +9996,7 @@ const Garage3D = (function () {
     // (the paint's way with a new body, for a film: the new car's body alone over the old one, cut at a height h, then in its place)
     built, bodyOver(cv, nw) { nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; }); for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false; cv.root.add(nw.root); nw.root.position.set(0, 0, 0); },
     cutAt(cv, nw, h) { const g = cv.v.grp, o = new V3(), up = new V3(); g.updateMatrixWorld(true); o.setFromMatrixPosition(g.matrixWorld); up.set(0, 1, 0).transformDirection(g.matrixWorld); const c = up.dot(o) + h; cv.clip.set(up.clone().negate(), c); nw.clip.set(up.clone(), -c); },
-    takeOver(cv, nw) { cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh) o.visible = true; }); nw.contact.visible = true;
+    takeOver(cv, nw) { cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = true; }); nw.contact.visible = true;
       if (!nw.spec.num) { nw.v.dec.visible = false; nw.v.bodyG.traverse(o => { if (o.isMesh && o.material === nw.v.dec.material) o.visible = false; }); }
       nw.clip.set(new V3(-1, 0, 0), 1e4); for (const k in nw.parts) nw.parts[k].visible = true;
       tt.add(nw.root); nw.root.position.copy(cv.root.position); cur = nw; tt.remove(cv.root); nw.lp = cv.lp; planAhead(nw); idleOn(nw); freeCar(cv); } };

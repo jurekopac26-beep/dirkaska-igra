@@ -6,8 +6,9 @@
 //     not a small share of its building after each.
 //  4. The sound made after the first touch only: before it the browser refuses it and warns about it, a warning for every voice. Then in
 //     steps, so the touch does not wait for all of it.
+//  5. A car painted, or a film put on it: the new body's own hidden parts stay hidden (a tub under the shut bonnet).
 //   node tests/browser/garaza-tekoca-2.test.mjs
-// @run 200 s
+// @run 320 s
 // @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -43,6 +44,15 @@ try {
         return { id, ms, n, ok: G.cur !== from }; }, id)); await rest(page); }
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); const m = L.map(a => a.n).sort((a, b) => a - b)[2];
     T.check('another car on a slow phone: on the table after at most two pictures of the stage (the median of five cars)', L.every(a => a.ok) && m <= 2, JSON.stringify(L)); }
+  // painted and filmed: the same meshes shown as before
+  for (const [id, film] of [['ev', true], ['truck', false]]) {
+    const r = await page.evaluate(async ([id, film]) => { const G = Garage3D, wait = (f) => new Promise(res => { const t0 = performance.now(), q = () => (f() || performance.now() - t0 > 90000 ? res() : setTimeout(q, 20)); q(); }), from = G.cur;
+      __garage.pickCar(id); await wait(() => G.cur !== from && !G.busy && G.idle);
+      const see = () => { const L = []; G.cur.v.grp.traverse(o => { if (o.isMesh) L.push(o.visible ? 1 : 0); }); return L.join(''); }, tub = () => G.cur.v.loft.tub.visible, a = see(), out = { id: G.cur.M.id, tub: [tub()], same: [] };
+      const did = async (p) => { const c = G.cur; await p; await wait(() => G.cur !== c && !G.busy && G.idle); out.same.push(G.cur !== c && see() === a); out.tub.push(tub()); };
+      await did(G.paint('#1e88e5', G.cur.spec.stripe)); if (film) await did(G.fitPart('zatemnitev', Object.assign({}, G.cur.spec, { deli: Object.assign({}, G.cur.spec.deli, { zatemnitev: 1 }) }), { from: 0, to: 1 }));
+      return out; }, [id, film]);
+    T.check(id + ' painted' + (film ? ' and a film put on' : '') + ': the tub under its shut bonnet still hidden, every other mesh as before', r.id === id && r.same.length === (film ? 2 : 1) && r.same.every(Boolean) && r.tub.every(t => t === false), JSON.stringify(r)); await rest(page); }
   // the sound: none before the first touch, both contexts running after it, never made in one piece
   { await page.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 } }), warn = []; c2.on('console', m => { if (/AudioContext/.test(m.text())) warn.push(m.text()); });
     await c2.addInitScript(() => { const A = window.AudioContext, L = window.__ac = [], F = window.__fr = []; window.AudioContext = class extends A { constructor(o) { super(o); L.push(this); this.fr0 = F.length; } };
