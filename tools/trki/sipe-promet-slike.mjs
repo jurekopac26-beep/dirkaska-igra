@@ -36,9 +36,9 @@ try {
       const sl = PL.filter(q => q.lz < 0).sort((a, b) => a.lx - b.lx)[0]; big(sl ? sl.lx : -0.5, -1); take('2 večja trka (zadaj, levo zadaj)');
       let n = 2; const seq = [[-0.2, 1], [0.1, -1], [1, 0], [0.1, 1], [-0.6, 1], [-0.6, -1]]; while (nOut() < PL.length && n < 12) { const s = seq[(n - 2) % seq.length]; big(s[0], s[1]); n++; }
       take(n + ' večjih trkov: vse šipe');
-      const tw = 960, th = 540, c = document.createElement('canvas'); c.width = tw * 2; c.height = 4 * (th + 26); const x = c.getContext('2d'); x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
-      out.forEach((o, i) => { const X = 0, Y = i * (th + 26); x.drawImage(o.c, X, Y + 26, tw, th); x.drawImage(o.d, tw, Y + 26, tw, th); x.fillStyle = '#e8eef4'; x.font = 'bold 17px sans-serif'; x.fillText(M.name + ' · ' + o.label, X + 6, Y + 19); });
-      return { ms: Math.round(performance.now() - T0), sheet: c.toDataURL('image/webp', 0.8), labels: out.map(o => o.label), n, all: nOut() === PL.length, dmg: P.dmg, wheel: ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'].some(w => P.lost[w]) };
+      const tw = 640, th = 360, c = document.createElement('canvas'); c.width = tw * 2; c.height = 4 * (th + 26); const x = c.getContext('2d'); x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
+      out.forEach((o, i) => { const X = 0, Y = i * (th + 26); x.drawImage(o.c, X, Y + 26, tw, th); x.drawImage(o.d, tw, Y + 26, tw, th); x.fillStyle = '#e8eef4'; x.font = 'bold 13px sans-serif'; x.fillText(M.name + ' · ' + o.label, X + 6, Y + 19); });
+      return { ms: Math.round(performance.now() - T0), sheet: c.toDataURL('image/webp', 0.72), labels: out.map(o => o.label), n, all: nOut() === PL.length, dmg: P.dmg, wheel: ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'].some(w => P.lost[w]) };
     });
     fs.writeFileSync(path.join(OUT, id + '.webp'), Buffer.from(res.sheet.split(',')[1], 'base64'));
     console.log(id, res.ms + ' ms', res.labels.join(' | '), res.all ? '' : 'NISO VSE', res.wheel ? 'KOLO' : '', errors.length ? 'NAPAKE: ' + errors.slice(0, 2).join(' ; ') : '');
