@@ -608,6 +608,13 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
+    // the night's street lamps (js/render.js floodlights: a pole every 30 m by the road): none where its foot would stand on the road's other leg
+    // (the tight turn's two legs, ~12 m apart); the zones between those places keep theirs
+    { const Z = [], L = T.len; let a = -1;
+      for (let k = 0, n = Math.floor(L / 30); k < n; k++) { const s = k * 30 + 10, i = T.idx(s), sd = k % 2 ? 1 : -1, d = sd * (Math.max(T.w, Math.min(sd > 0 ? T.br[i] : T.bl[i], T.w + 6)) + 1.2);
+        const q = nrNear(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d), di = Math.abs(q.i - i);
+        if (q.i >= 0 && q.dd < 0.6 && Math.min(di, T.N - di) > 10) { Z.push([a, s - T.startS - 5]); a = s - T.startS + 5; } }
+      Z.push([a, L + 1]); out.lampZones = Z; }
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, bridges: nBridge, quays: nQuay, lamps: nLamp, boats: nBoat, fans: nFans };   // (read by the tests)
     return out;
   }
