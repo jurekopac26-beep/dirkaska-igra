@@ -4021,6 +4021,9 @@ const Core = (function () {
   // 'S' a glass roof, streha; without one its group's); h (a glass roof's) how far above the blows it lies (the same measure as lz: it is the
   // nearest pane to no blow from the front, the tail or a side, so it goes after the windows there).
   // A vehicle without a list: the four groups, one pane each (PANES0).
+  // A vehicle with no glass at all (a kart, an open single-seater: no glass triangle on its body) says so with an empty list, sipe: []
+  // (#2098 K219): no pane, none counted (c.pane.n stays 0), no group out for the garage's list or the sounds (paneG), whatever its zones'
+  // damage wrote into c.winOut (that old state stays as it was, to the last bit: nothing draws it there).
   // A big knock (one of PANE.big mean knocks of that model or more, hitsOf) breaks one whole pane more, the one nearest to the blow; by the
   // damage alone (many small knocks, a hard landing, the wear a car starts with) they go one by one from PANE.d0 to PANE.d1 of it, all of
   // them by then: before the traffic's wreck at 75 % (PM_WRECK), the windows' old 92 % and the wreck's 96 %. A wheel torn off (the end of the
@@ -4032,9 +4035,10 @@ const Core = (function () {
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
   const panesOf = (M) => (M && M.panes) || PANES0;
   // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
-  const paneG = (c) => { const g = [0, 0, 0, 0].map((v, k) => c.winOut && c.winOut[k] ? 1 : 0); if (c.pane) panesOf(c.m).forEach((q, i) => { if (c.pane.out[i]) g[q.g] = 1; }); return g; };
+  const paneG = (c) => { if (!panesOf(c.m).length) return [0, 0, 0, 0]; const g = [0, 0, 0, 0].map((v, k) => c.winOut && c.winOut[k] ? 1 : 0); if (c.pane) panesOf(c.m).forEach((q, i) => { if (c.pane.out[i]) g[q.g] = 1; }); return g; };
   function paneStep(c, amt, lx, lz) {
     const PL = panesOf(c.m), n = PL.length, Q = c.pane && c.pane.out.length === n ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }), po = Q.out;
+    if (!n) return;   // (no glass at all: nothing to break, nothing counted)
     let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
     let need = Math.ceil(n * clamp((c.dmg - PANE.d0) / (PANE.d1 - PANE.d0), 0, 1) - 1e-9);
     if (lx != null && amt * hitsOf(c.m) >= PANE.big) { Q.n++; need = Math.max(need, out + 1); }
@@ -4043,7 +4047,7 @@ const Core = (function () {
     const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
     while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : PL[i].h ? Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h) : Math.hypot(PL[i].lx - u, PL[i].lz - w); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
   }
-  const sipeBad = (v) => { if (!Array.isArray(v) || v.length < 1 || v.length > 24) return 'sipe: a list of 1-24 panes';
+  const sipeBad = (v) => { if (!Array.isArray(v) || v.length > 24) return 'sipe: a list of 0-24 panes (an empty one: no glass at all)';
     for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'].indexOf(q.k) < 0)
       || (q.h != null && !isNum(q.h, 0, 2)) || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k', 'h'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR EL ER S, h? 0..2 }';
     return ''; };

@@ -17,6 +17,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.04, thr: 0.01, liftP: 0.05, pwr: 0.03, out: 0.9, turn: 1.3, w: 1.05, tv: 0.65 },   // (the RR layer: the engine behind the rear axle, a pendulum on a lift; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 1, grip: 10, weight: 10, drift: 2 },
     price: 5000, pk: 'ta1', field: ['mravlja'],
+    sipe: [],   // (a kart: no glass at all, no screen either: no pane, none counted, no glass on the garage's list; core.js PANE)
     snd: { kind: 'kart2t', hz: 1.6, loud: 0.9 },
     expect: { t100: [3.1, 3.64], vmax: [130, 138], latG: [2.51, 2.61], d100: [19.8, 21.8] },
     partNames: { nose: 'front fairing', podL: 'left side pod', podR: 'right side pod' },
