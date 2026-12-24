@@ -77,10 +77,64 @@ Proga prevožena s kamero `chase` pri 20, 100, 200, …, 900 in 950 m ter primer
 - **Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`): 139 klicev (največ 155), 513 tisoč oglišč (največ 598 tisoč).
 - **Golden ni pognan**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3`, `docs/kanali/slike/partyslo/tapini-faza-3-pari.webp`.
 
+## Pregled od blizu: temne police in viseča drevesa (24. 12. 2026, veja `proge/tapini-faza-3-2412`)
+
+Vsa proga prevožena s kamero `chase` na 50 m v obe smeri podnevi; pri 0, 350 in 500 m še v dežju in ponoči. V cesti ni predmetov, v konzoli ni napak.
+
+- **Temne police na bregu** (levo pri 0–50 m in ~500 m): stične sence (`aoWorld`) so strm teren in rjave krpe jemale za zidove in ob njih risale temen pas z ostrim robom. Pasovi na naklonu nad 0,9 so izpuščeni (`brezPolic()`): 153 → 123, na strmini 30 → 0.
+- **Viseča drevesa**: visoka drevesa z oporniki so na nižji strani pobočja visela nad tlemi (1621 od 4006 za več kot 0,3 m, največ 5,0 m; druga 8 od 2035). Noga gre zdaj do najnižjih tal pod robom korenin (`foot`), viseče ni nobeno.
+- **Skupna koda**: `trees.foot` v slogu `js/world-gore.js` ima samo Tapini; brez njega je globina kot prej (0,15 m).
+- **Dokaz** (pred in po v brskalniku): vseh 26 polj proge (os, višine, širina, rob trka) enakih, število mrež in oglišč enako. Kontrola `isuna`: polja in svet enaki.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 159, enako na osnovi, kjer je zaradi reference 157 test prav tako rdeč), 565 → 562 tisoč oglišč (največ 651 → 650 tisoč).
+- **Golden ni posodobljen** (`golden.test.js` za `tapini` ima 1 od 7 scenarijev rdeč že na osnovi); po združitvi sta potrebna `world` in `perf`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-faza-3-2412-pari.webp`.
+
+## Strmejši breg ob cesti (24. 12. 2026, ista veja)
+
+Odločitev uporabnika 24. 12. 2026: **B**, breg se začne ~5 m od osi in se enakomerno dviga (prej ravna polica do ~12 m, nato skoraj navpičen breg). Model Copernicus GLO-30 cesto in vkop zgladi (celica 30 m), zato resnične oblike vkopa ne pove.
+
+- **Narejeno** (`breg()` v `js/world-tapini.js`): na strani navzgor se teren od 5 do 20 m od osi enakomerno dvigne do pravega terena; dolinska stran ostane. Dvignjenih je 559 vozlišč mreže. Višina nad cesto levo na 9, 12 in 16 m od osi: pri 0 m prej 0,2, 1,5 in 7,7 m, zdaj 4,1, 8,9 in 16,6 m; pri 490 m prej 1,4, 3,1 in 13,9 m, zdaj 7,5, 15,2 in 28,9 m. Na 25 m je razlika do 0,7 m.
+- **Skupna koda**: `vergeCut` v slogu `js/world-gore.js` ima samo Tapini; pod bregom gre zunanji del travnatega pasu pod teren (sicer je nazobčano gledal iz brega). Brez njega je pas kot prej.
+- **Vožnja in trk nespremenjena**: vseh 26 polj proge enakih; šest voženj po 10 s z zavijanjem v rob da enake lege in hitrosti na štiri decimalke; teren med robovoma trka ni višji kot prej. Kamera `chase` na 161 mestih: breg avta nikjer ne zakrije, odmik enak kot prej. Kontrola `isuna`: polja in svet enaki.
+- **Posledica**: na bregu pri 0–60 m je manj dreves, rastje je bliže cesti, senc na cesti na startu je manj.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156, prej 159, test je spet zelen), 556 tisoč oglišč (največ 622 tisoč).
+- **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-breg-b-2412.webp`.
+
+### Rastje na strmem bregu, zavetje in redar (24. 12. 2026, po neodvisnem pregledu)
+
+- **Viseče rastje**: grmi in praprot so stali vodoravno na višini svojega središča, zato so na strmem bregu na nižji strani viseli. Zdaj listi sledijo tlom, na strmini je rastlina manjša (do polovice), kjer tla tudi pod najmanjšo padejo za več kot 0,85 m, je ni (`lay()`, `dy()` v `js/world-tapini.js`). Koliko je stojišče rastline nad najnižjimi tlemi pod njenim dosegom (pred strmejšim bregom → s strmejšim bregom → zdaj):
+
+  | Stran | nad 1 m | največ |
+  |---|---|---|
+  | levo do 12 m od osi | 9 → 242 → **0** od 1841 | 2,47 → 6,57 → **0,79 m** |
+  | levo, vse | 194 → 490 → **0** od 2119 | 8,66 → 6,57 → **0,88 m** |
+  | desno do 12 m od osi | 22 → 8 → **0** od 1946 | 3,45 → 1,68 → **0,77 m** |
+  | desno, vse | 58 → 55 → **0** od 2039 | 3,76 → 3,16 → **0,78 m** |
+
+  Praprot na steblu in sadike imajo krošnjo više, steblo pa stoji v tleh. Mlado rastje graditelja (`js/world-gore.js`) ni spremenjeno: stojišče v krogu 0,6 m največ 0,97 m nad tlemi. Posledica: na najbolj strmih delih brega na levi (0–60 in 350–500 m) je podrasti manj (do 12 m od osi je ostalo 83 od 109 in 169 od 222 rastlin), višje na steni je ni; dopolnjeno, glej »Goli levi breg«.
+- **Gledalci**: levo na startu jih je 6 namesto 108, ker graditelj na naklon nad 0,55 ne postavlja ljudi, breg pa je zdaj bolj strm. Ostane tako.
+- **Startno zavetje**: levo zanj ni več ravnih tal, zato stoji desno 66 m za startom, streha 1,6 m za črto ograje. Vsak steber sega 0,15 m pod svoja tla. Zavetji sta spet dve (drugo levo pred ciljem).
+- **Redar** s 434 m je na 426 m, 1,0 m za črto ograje: s ceste je z 15–35 m viden cel, s 50 m 16 od 17 točk višine (prej 2 do 6 od 17).
+- **Dokaz**: vseh 26 polj proge (os, višine, širina, rob trka) enakih.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156), 554 tisoč oglišč (največ 619 tisoč).
+- **Golden ni posodobljen**. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-rastje-2412.webp`.
+
+### Goli levi breg (24. 12. 2026, veja `popravek/tapini-breg-2412`)
+
+- **Vir**: ESA WorldCover ima levo pri 0–60 m povsod gozd (razred 1), karta višine krošenj tam sklenjen gozd (glej »Druga faza«). Posnetka samega brega ni, zato so vrste in barve iste kot na sosednjem bregu, novih ni.
+- **Vzrok**: drevesa so, manjkala pa sta podrast in mlado rastje. Tla so pri 6–18 m od osi povsod strmejša od 1,2; graditelj tam mladega rastja ne sadi, `lay()` pa podrast izpusti, ker bi visela.
+- **Narejeno** (`rob()` v `js/world-tapini.js`): praprot, grmi in drevesaste praproti levo od 12 m pred startom do 60 m; naprej glej »Nadaljevanje«. Rastline ležijo v ravnini tal, zato ne visijo; drevesasta praprot stoji navpično s steblom v tleh. Gostota je na m² površine strmine; med 6,4 in 22 m od osi je določena na oko. Senc ne mečejo.
+- **Dokaz** (pred in po v brskalniku): os, višine, smer in `recId` enaki, nobena obstoječa mreža ni spremenjena, nova je ena (10 tisoč trikotnikov), najbližje osi ceste 4,18 m.
+- **Nadaljevanje (60–460 m)**: isto rastje v isti gostoti še levo pri 60–460 m in desno pri 80–460 m, na tleh, strmejših od 1,2. Vir: WorldCover ima levo pri 60–440 m povsod gozd, pri 440–460 m v 137 od 144 točk; desno večinoma gozd, na odprtih zaplatah rastja ni. Podatka o zemeljskem vseku ali plazu tu nismo našli.
+- **Pas ob cesti**: od 74 m naprej novo rastje ne sega bližje kot 6,4 m od osi (izmerjeno najmanj 6,47 m); pri 0–60 m ostane kot prej, 60–74 m je prehod. Zato je ob vznožju ponekod ozek gol pas (npr. pri 430 m).
+- **Dokaz nadaljevanja** (proti 9475ba4c): os, višine, smer, start, cilj in `recId` enaki; obstoječe mreže enake, le mreža rastja z 0–60 m je zdaj razdeljena na kose po 65 m. Rastje na 194 mestih (0–480 m, obe smeri) avta kameri ne zakrije.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156), 589 tisoč oglišč (največ 667 tisoč). Na NIZKI je rastje v kosih podrasti, zato klicev ne doda.
+- **Ni narejeno**: 460–560 m levo je po WorldCover večinoma odprto in ostane napol zaraščeno (pri 460 m je meja vidna); desno pri 660–965 m je strmega 11–35 %, večinoma skrito pod robom ceste.
+- **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: `docs/kanali/slike/partyslo/tapini-goli-breg-pred-po.webp` in `tapini-strmine-pred-po.webp`.
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
 
-V igri (možnost A, privzeta): rdeče-bel trak na kolih na startu, cilju in v vsakem drugem ovinku; debla in skale na začetku ceste; dve zavetji iz kolov s slamnato streho; svetel pikap za ciljem; 17 ljudi (večinoma redarji). Vse za črto ograje, brez trkov, v obstoječih kosih (obremenitev 136 → 138 klicev, 605,7 → 613,6 tisoč oglišč). Možnosti B in C: kartica `tapini-dan-dirke` v `docs/vprasanja.md`.
+V igri (možnost A, privzeta): rdeče-bel trak na kolih na startu, cilju in v vsakem drugem ovinku; debla in skale na začetku ceste; dve zavetji iz kolov s slamnato streho (od 24. 12. startno na desni strani); svetel pikap za ciljem; 17 ljudi (večinoma redarji). Vse za črto ograje, brez trkov, v obstoječih kosih (obremenitev 136 → 138 klicev, 605,7 → 613,6 tisoč oglišč). Možnosti B in C: kartica `tapini-dan-dirke` v `docs/vprasanja.md`.
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js tapini`): pregrada do 3 m od roba asfalta na 100 % dolžine (levo 100 %, desno 100 %, obe 100 %; povprečno 1,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
 - **Zvoki okolja** (`js/sfx-okolje.js`, dodelava 9. 12. 2026): prava lega (8,42° J, najnižja točka 515 m, cilj; proge ni v `GEO`, zato je prej veljalo privzetih 45° S) da tropsko podnebje: podnevi škržati, ponoči murni. Lastni ptici kraja pred splošnimi: rajska ptica raggiana (narodna ptica Papue Nove Gvineje, nižinski in spodnji gorski gozd; vrsta glasnih hripavih klicev »vau vau vau«, vsak glasnejši in višji) in golob vompu v krošnjah (na Novi Gvineji nizek grlen dvozvok »huvá-hu«). Vse sintetizirano, brez posnetkov; viri opisov: PNG Birds (pngbirds.myspecies.info), xeno-canto (posnetki iz Varirate, provinca Central, 486 in 850 m), samo opisi.
