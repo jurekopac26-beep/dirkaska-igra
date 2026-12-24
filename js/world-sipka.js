@@ -132,8 +132,9 @@
      start line). A car park is a surface only: its outline the way's, cut off at the asphalt's edge, laid 5 cm over the ground's own triangles (the terrain's
      5 m cells and the verge's strips, each piece in one triangle's plane: no gap under it, nothing through it); nothing stands on it and no car is parked.
      The surface: w82651381 is surface=sett in OpenStreetMap; the other four have no surface tag: asphalt is a GUESS (they lie against the road).
-     A wall is barrier=wall with no height and no material in OpenStreetMap: 1.0 m of grey stone 0.45 m thick is a GUESS. No car reaches a wall: w228197124's
-     near end is moved out to stand just past the model's own limit there (by at most ~1.3 m), and of w228197120 only what lies past the limit is built ---- */
+     A wall is barrier=wall with no height and no material in OpenStreetMap: 1.0 m of grey stone 0.45 m thick is a GUESS. w228197124's
+     near end is moved out to stand just past the model's own limit there (by at most ~1.3 m). w228197120 is built whole (`full`; the user, 24. 12. 2026: »Zgradi, z oviro«):
+     its last 13.7 m stand inside the barrier's line, from 1.6 m off the asphalt, and are solid for the cars (def.solids in js/tracks/sipka.js, the same way's points) ---- */
   const PARKS = [
     { way: 82651381, sett: 1, s: [3290, 3480], p: [[719.55, 1891.97], [712.33, 1857.44], [691.03, 1807.04], [681.15, 1776.93], [672.37, 1751.96], [661.57, 1757.58], [649.39, 1764.06], [669.72, 1811.35], [681.44, 1840.75], [676.62, 1842.69], [684.53, 1858.71], [688.35, 1857.33], [693.81, 1872.0], [702.54, 1893.57], [706.05, 1898.01]] },
     { way: 301965552, s: [3452, 3520], p: [[734.45, 1893.68], [743.56, 1913.15], [748.28, 1923.33], [746.27, 1924.04], [742.69, 1923.7], [729.44, 1908.29], [725.61, 1890.81], [731.82, 1888.32]] },
@@ -147,7 +148,7 @@
     if (ia) q.push(a); if (ia !== ib) { const t = (X - a[0]) / (b[0] - a[0]); q.push([X, +(a[1] + t * (b[1] - a[1])).toFixed(2)]); } } pk.p = q; }
   const WALLS = [
     { way: 228197124, s: [3536, 3612], p: [[774.08, 1947.85], [776.85, 1948.72], [780.7, 1947.98], [785.53, 1944.13], [799.28, 1930.54], [803.08, 1927.27], [809.3, 1922.57], [813.84, 1920.79], [816.2, 1920.5]] },
-    { way: 228197120, s: [4590, 4624], p: [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]] },
+    { way: 228197120, full: 1, s: [4590, 4624], p: [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]] },
   ];
   const WALL_H = 1.0, WALL_T = 0.45;   // (a guess: OpenStreetMap gives no height)
   function parks({ scen, root, out, T, vp, addM, settTex, sStart }) {
@@ -211,9 +212,14 @@
       const lim = (n) => (n.lat > 0 ? T.br[n.i] : T.bl[n.i]) + WALL_T / 2 + 0.15, pts = [];
       for (let k = 0; k + 1 < wl.p.length; k++) { const [ax, az] = wl.p[k], [bx, bz] = wl.p[k + 1], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 1.5));
         for (let e = k ? 1 : 0; e <= m; e++) pts.push([ax + (bx - ax) * e / m, az + (bz - az) * e / m]); }
-      const ok = pts.map(([x, z]) => { const n = near(x, z, i0, i1); return wl.way === 228197124 ? (() => { const o = lim(n); if (Math.abs(n.lat) >= o) return [x, z]; const sg = n.lat < 0 ? -1 : 1, i = n.i; return o - Math.abs(n.lat) < 1.6 ? [x + T.nx[i] * sg * (o - Math.abs(n.lat)), z + T.nz[i] * sg * (o - Math.abs(n.lat))] : null; })() : Math.abs(n.lat) >= lim(n) ? [x, z] : null; });
+      const ok = pts.map(([x, z]) => { if (wl.full) return [x, z]; const n = near(x, z, i0, i1); return wl.way === 228197124 ? (() => { const o = lim(n); if (Math.abs(n.lat) >= o) return [x, z]; const sg = n.lat < 0 ? -1 : 1, i = n.i; return o - Math.abs(n.lat) < 1.6 ? [x + T.nx[i] * sg * (o - Math.abs(n.lat)), z + T.nz[i] * sg * (o - Math.abs(n.lat))] : null; })() : Math.abs(n.lat) >= lim(n) ? [x, z] : null; });
+      // (the ground under a wall: the terrain's; under a whole one (`full`), which comes in over the verge, the verge's own strips where it lies on them)
+      const gr = !wl.full ? caGround : (x, z) => { const n = near(x, z, i0, i1), i = n.i, si = n.lat > 0 ? 1 : 0, q = vp[si], d = Math.abs(n.lat);
+        const dx = T.px[i + 1] - T.px[i], dz = T.pz[i + 1] - T.pz[i], t = Math.max(0, Math.min(1, ((x - T.px[i]) * dx + (z - T.pz[i]) * dz) / (dx * dx + dz * dz || 1)));
+        const at = (m) => { const e = q[m]; if (d < e[0][0] || d > e[4][0]) return null; let k = 0; while (k < 3 && d > e[k + 1][0]) k++; const f = (d - e[k][0]) / (e[k + 1][0] - e[k][0] || 1); return T.hy[m] + e[k][1] + (e[k + 1][1] - e[k][1]) * f; };
+        const y0 = at(i), y1 = at(i + 1); return y0 === null || y1 === null ? caGround(x, z) : y0 + (y1 - y0) * t; };
       for (let k = 0; k + 1 < ok.length; k++) { const a = ok[k], b = ok[k + 1]; if (!a || !b) continue;
-        const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const ya = caGround(a[0], a[1]), yb = caGround(b[0], b[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, lo = Math.min(ya, yb, caGround(mx, mz)) - 0.35;
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const ya = gr(a[0], a[1]), yb = gr(b[0], b[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, lo = Math.min(ya, yb, gr(mx, mz)) - 0.35;
         box(scen.get(mx, mz), mx, lo, mz, WALL_T, (ya + yb) / 2 + WALL_H - lo, L + 0.06, Math.atan2(-(b[0] - a[0]), b[1] - a[1]), vary(stoneD, RW, 0.03), vary(stone, RW, 0.03)); len += L; }
       st.walls.push(+len.toFixed(1));
     }
