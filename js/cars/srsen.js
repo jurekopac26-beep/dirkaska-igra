@@ -5,6 +5,49 @@
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
+  // The garage's layers (crte, nalepke) on a car without a loft, as HUDOURNIK's (js/cars/hudournik.js): K.mainDecal, K.decal and K.topY for their build, over the skins' own rings (8 points: the
+  // sides' faces 0-1-2 and 4-5-6, the top's 2-3-4). A layer's polygon is cut at each face and laid on its plane, lifted along its normal.
+  // Up the sides v runs about each skin's own middle line (v 0.4 on it): a band follows the falling pods and the cover over them.
+  function skinLayer(K, R) {
+    const MID = 0.4, pods = [-1, 1].map(s => R.podRings(s)), lerp = (a, b, t) => a + (b - a) * t;
+    const span = (S, x) => { const A = S[0][0][0] > S[S.length - 1][0][0] ? S.slice().reverse() : S; let i = 0; while (i < A.length - 2 && x > A[i + 1][0][0]) i++;
+      return [A[i], A[i + 1], Math.max(0, Math.min(1, (x - A[i][0][0]) / (A[i + 1][0][0] - A[i][0][0])))]; };
+    const topSkin = (x) => x >= 1.35 ? R.NOSE : x > -0.355 ? R.TUB : R.COVER;
+    const at = (x, i, c) => { const [a, b, t] = span(topSkin(x), x); return lerp(a[i][c], b[i][c], t); };   // (a ring's point at x)
+    const topY = (x, z) => lerp(at(x, 3, 1), at(x, 4, 1), Math.min(1, Math.abs(z) / at(x, 4, 2)));
+    const prop = (x, key) => key === 'yt' ? at(x, 3, 1) : key === 'ybelt' ? at(x, 4, 1) : key === 'cr' ? 0 : at(x, 4, 2) - (key === 'w' ? 0.012 : 0);   // (w: the mirrors' feet, 12 mm out from it, on the edge)
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const clip = (P, U) => { const sg = Math.sign((U[1][0] - U[0][0]) * (U[2][1] - U[0][1]) - (U[1][1] - U[0][1]) * (U[2][0] - U[0][0]));   // (P cut to the convex U)
+      for (let i = 0; i < U.length && P.length; i++) { const a = U[i], b = U[(i + 1) % U.length], f = (p) => sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])), out = [];
+        for (let j = 0; j < P.length; j++) { const p = P[j], q = P[(j + 1) % P.length], fp = f(p), fq = f(q); if (fp >= 0) out.push(p); if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)]); } }
+        P = out; } return P; };
+    const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+    // one flat face of a skin: V its corners, U the same in the layer's plane, out its outside
+    const lay = (poly, V, U, out, col, lift, part) => { const pc = clip(poly, U); if (pc.length < 3 || area(pc) < 2e-6) return;
+      const e1 = sub(V[1], V[0]), e2 = sub(V[2], V[0]), n0 = cross(e1, e2), k = (dot(n0, out) < 0 ? -1 : 1) / Math.hypot(...n0), n = n0.map(q => q * k);
+      const ux = U[1][0] - U[0][0], uy = U[1][1] - U[0][1], vx = U[2][0] - U[0][0], vy = U[2][1] - U[0][1], det = ux * vy - uy * vx;
+      const Q = pc.map(([p, q]) => { const dx = p - U[0][0], dy = q - U[0][1], a = (dx * vy - dy * vx) / det, b = (ux * dy - uy * dx) / det; return [0, 1, 2].map(i => V[0][i] + e1[i] * a + e2[i] * b + n[i] * lift); });
+      let m = [0, 0, 0]; for (let i = 1; i < Q.length - 1; i++) { const c = cross(sub(Q[i], Q[0]), sub(Q[i + 1], Q[0])); m = m.map((q, j) => q + c[j]); }
+      K.face(dot(m, n) < 0 ? Q.reverse() : Q, col, { part }); };
+    // a face of four corners: whole when it is flat to 1.5 mm, else in the two triangles the skin draws
+    const quad = (poly, V, toU, out, col, lift, part) => { const n = cross(sub(V[1], V[0]), sub(V[2], V[0])), off = Math.abs(dot(n, sub(V[3], V[0]))) / Math.hypot(...n);
+      for (const T of off < 0.0015 ? [V] : [[V[0], V[1], V[2]], [V[0], V[2], V[3]]]) lay(poly, T, T.map(toU), out, col, lift, part); };
+    const each = (S, e, fn) => { for (let k = 0; k < S.length - 1; k++) { const A = S[k], B = S[k + 1]; fn([A[e], B[e], B[e + 1], A[e + 1]], A, B); } };
+    const LD = { prop, topY,
+      side(poly, col, sides, lift) {
+        for (const sd of sides || [-1, 1]) for (const [S, part] of [[R.NOSE, 'nose'], [R.TUB, 'body'], [pods[sd < 0 ? 0 : 1], sd < 0 ? 'podL' : 'podR'], [R.COVER, 'cover']])
+          for (const e of sd < 0 ? [0, 1] : [4, 5]) each(S, e, (V, A, B) => {
+            if (S === R.TUB && A[0][0] < 0.5) return;   // (the tub beside the pods: hidden)
+            const up = S === R.COVER ? 0.1 : 0, mid = (x) => lerp(A[1][1], B[1][1], (x - A[0][0]) / (B[0][0] - A[0][0])) + up;   // (the cover's line over the pods)
+            const P = S === R.TUB ? half(poly, 0.54, 1) : S === R.COVER ? half(poly, -0.62, -1) : S === R.NOSE ? poly : half(half(poly, -0.5, 1), 0.48, -1);
+            if (P.length >= 3) quad(P, V, (p) => [p[0], p[1] - mid(p[0]) + MID], [0, 0, sd], col, lift, part); }); },
+      top(poly, col, lift) { for (const [S, part] of [[R.NOSE, 'nose'], [R.TUB, 'body'], [R.COVER, 'cover']]) for (const e of [2, 3]) each(S, e, (V) => {
+        const P = S === R.TUB ? half(poly, 0.45, 1) : poly;   // (the tub's top ahead of the cockpit; it and the nose in the second colour: the stripes there in the paint)
+        if (P.length >= 3) quad(P, V, (p) => [p[0], p[2]], [0, 1, 0], S !== R.COVER && col === K.strp ? K.paint : col, lift, part); }); },
+    };
+    const half = (P, x, d) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = d * (a[0] - x), fb = d * (b[0] - x); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) out.push([x, lerp(a[1], b[1], fa / (fa - fb))]); } return out; };
+    return { mainDecal: () => LD, decal: () => LD, topY, body: Object.assign({}, K.body, { secs: [-1.8, -1.25, -0.62, -0.36, 0.45, 0.8, 1.35, 1.85, 2.25, 2.5].map(x => [x]) }) };   // (K's own for the layers' build only: the other parts as before)
+  }
   VEHICLE_DEFS.push({
     id: 'srsen', name: 'SRŠEN 3', cat: 'dirkalni', ord: 10, drive: 'MR',
     desc: 'Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik.',
@@ -41,6 +84,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hauba: { x0: -1.55, x1: -0.7, w: 0.08, rel: true, cells: 3, bulge: 0.4, part: 'cover', knees: [-1.25], ribs: [[-1.55, 0]], pin: 0.045 },   // (the lift-off engine cover's spine, from behind the intake to the tail)
       ogledala: { x: 0.18, y: 0.66, z: 0.43, w: 0.05, h: 0.045, d: 0.11, z0: 0.26 },
       zamasek: { x: -0.8, y: 0.55, z: 0.18, r: 0.04, part: 'cover' },   // (the filler on the cover's right flank)
+      // the stripes along the cover's spine, the tub's top ahead of the cockpit and the nose's (clear of its start number); the decals on the
+      // nose's, the pods' and the cover's flanks (clear of the pods' numbers) and on the tub's top beside the stripes
+      crte: { z: [0.05, 0.13], x: [[-1.75, -0.4], [0.74, 1.72], [1.98, 2.45]], fit: true, dy: -0.26, slash: 0.75, sx: [-1.35, 1.3] },
+      nalepke: { side: [[-0.08, 0.44], [0.6, 1.3], [-1.2, -0.66]], y: [0.29, 0.51], hood: { x: [0.9, 1.3], z: [0.03, 0.13] } },
       // the hidden ones: the snails in the right pod, the battery under the driver's knees, the filter at the airbox, the control box in the pod
       turbo: { x: -0.15, y: 0.16, z: 0.44, twin: [-0.04, 0.04], ic: [-0.3, 0.26, 0] }, akumulator: { x: 0.7, y: 0.14, z: 0 }, filter_zraka: { x: -0.78, y: 0.4, z: 0 }, cip: { x: -0.44, y: 0.2, z: 0.38 },
       vzmeti: { in: 0.7, top: 0.45, seat: 0.24 }, amortizerji: { in: 0.7, top: 0.44 }, stabilizatorji: { in: 0.7, floor: [0.2, 0.33] },
@@ -259,6 +306,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const z of [-0.36, -0.18, 0.18, 0.36]) for (const sd of [-1, 1]) face([[-1.2, 0.045, z], [-2.03, 0.045, z], [-2.03, 0.33, z]], CF2, [0, 0, sd]);
         }, { inner: true, sub: 'dno', noCrush: true });
         for (const id of ['celjusti', 'dim_gum', 'vlecne_kljuke']) K.deli(id, () => {});
+        // (the garage's stripes and decals: none stock; laid on the skins' own faces, each in its skin's part)
+        { const pr = (s, x, yb, yt, zi, zo, k) => { const zc = (zi + zo) / 2, hw = (zo - zi) / 2; return ring(x, yb, yt, hw, hw * k, s * zc); };
+          const LY = skinLayer(K, { NOSE: [ring(1.35, 0.205, 0.545, 0.185, 0.155), ring(1.85, 0.17, 0.45, 0.15, 0.12), ring(2.25, 0.13, 0.33, 0.1, 0.08), ring(2.5, 0.1, 0.21, 0.055, 0.045)],
+            TUB: [ring(1.35, 0.2, 0.55, 0.19, 0.16), ring(0.8, 0.11, 0.61, 0.27, 0.23), ring(0.3, 0.1, 0.63, 0.33, 0.28), ring(-0.35, 0.1, 0.64, 0.36, 0.31)],
+            COVER: [ring(-0.36, 0.12, 0.98, 0.1, 0.33), ring(-0.62, 0.12, 0.85, 0.22, 0.33), ring(-1.25, 0.14, 0.55, 0.16, 0.21), ring(-1.8, 0.18, 0.38, 0.08, 0.1)],
+            podRings: (s) => [pr(s, 0.5, 0.26, 0.58, 0.3, 0.6, 0.75), pr(s, 0.3, 0.15, 0.61, 0.3, 0.68, 0.5), pr(s, -0.5, 0.1, 0.46, 0.28, 0.6, 0.55), pr(s, -1.15, 0.1, 0.28, 0.22, 0.36, 0.75)] });
+          K.part('body', () => wr(LY, () => { for (const id of ['crte', 'nalepke']) K.deli(id, () => {}); })); }
         // (the garage's exhaust: its pipes no further forward than the turbo's place under the cover)
         { const kc = K.cyl, cx = (p) => [Math.min(p[0], -1.4), p[1], p[2]]; wr({ cyl: (a, b, ...q) => kc(cx(a), cx(b), ...q) }, () => K.deli('auspuh', () => {})); }
         // (the garage's aero: no arches to flare on this car; its rear pieces no wider than the diffuser)
