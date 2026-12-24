@@ -8,6 +8,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 - **Hauba**: v garaži jo riše `kzSkin` (`js/garage3d.js`, z odpiranjem pokrova), v dirki mesto `hauba` (`oldMountFit`).
 - Serijsko krilo, ogledali in drugi deli, ki jih nov del zamenja, se skrijejo (`OLD_HIDE`), svetli del zadnjih luči zamenja nova luč (`OLD_TAIL`).
 - Deli so sloj nad staro karoserijo, v garaži in v dirki: z izgubljenim delom karoserije gredo z avta, po popravilu se vrnejo.
+- **Plošče v dirki** (`OLD_PLATE`, `oldPlates` v `js/render.js`): dirka čez staro karoserijo položi svoje plošče (hauba, prtljažnik, odbijača, krili), garaža ne. Plošča se zloži, ko je na njenem mestu del iz garaže, zato so tudi zmigavci, vlečne kljuke, maska, relijske luči in karbonska hauba v dirki vidni kot v garaži. Izgubljena hauba, odbijač ali krilo vzame s seboj dele na sebi, popravilo jih vrne. Brez dodatkov ostanejo vse plošče kot prej. Znana meja: na cesti obleži serijska plošča v barvi avta, tudi če je bila hauba karbonska.
 - `barva` (sijaj laka), `zatemnitev` in `vzmeti` (znižanje, samo v dirki) delujejo na stari karoseriji in na delih.
 - Mehanik ima v roki pravi del, ne sivega kvadrata (`oldMountMesh`; od zdaj tudi pri BURJI R7, VIHARJU V8 in STRELI EV).
 - Imena, cene in vrednosti fizike so nespremenjene.

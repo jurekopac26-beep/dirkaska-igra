@@ -2581,22 +2581,48 @@ const Render = (function () {
     if (v.tail && (OLD_TAIL[M.id] || []).some(id => r.ids[id])) { if (r.tail) v.tail.geometry = r.tail; else v.tail.visible = false; } else if (r.tail) r.tail.dispose();
     oldDl(r.geo, b.material, r.ids, deli);
     const m = new THREE.Mesh(r.geo, b.material); m.position.copy(b.position); m.quaternion.copy(b.quaternion); m.scale.copy(b.scale); m.castShadow = false; m.raycast = () => { }; m.userData.loft = true; b.parent.add(m);
-    v.oldDeli = { mesh: m, ids: r.ids, folded: boxes.length > 0, rest: o.own ? r.geo.attributes.position.array.slice() : null, off: {} }; return m;
+    v.oldDeli = { mesh: m, ids: r.ids, folded: boxes.length > 0, rest: o.own ? r.geo.attributes.position.array.slice() : null, off: {}, cut: null, gone: {} }; return m;
   }
   // a race's layer with its car's bodywork: a part of the body lost (its panel off: updateParts) takes the options it hosts (def.mounts'
   // part) with it, a pit repair that puts the part back gives them back (repPart); a dent's field moves the layer's vertices as the
   // body's (applyDent), the repair lerps them home (repBody). The look only
+  // OLD_PLATE: a race lays its own plates over a loft body (buildParts: the bonnet, the boot lid, the bumpers, the wings), the garage's car
+  // has none, and the places in def.mounts are on the body itself, so a plate hid the options under it (KAZE RS: every indicator, the tow
+  // points, a grille, a bonnet but its bulge). by: with one of these options fitted the plate is folded away (its panel still there for
+  // the core: lost, on the road, repaired), the car then as in the garage. cut: what goes with that panel when it is lost, by option: a box
+  // [x0, x1, y0, y1, z0, z1] its triangles' middles lie in, or true: all of it (an option with a part of its own in def.mounts goes by
+  // that). A car without a row, or with none of the options: its plates as ever
+  const OLD_PLATE = (() => {
+    const F = [2, 9, -9, 9, -9, 9], B = [-9, -2, -9, 9, -9, 9], H = [1.04, 2.04, 0.6, 9, -0.66, 0.66], T = [-2.06, -1.33, 0.6, 9, -0.69, 0.69], L = [0.71, 1.72, 0.54, 0.7, -9, -0.8], R = [0.71, 1.72, 0.54, 0.7, 0.8, 9];
+    const ends = ['maska', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'zarometi', 'aero', 'zadnje_luci', 'auspuh', 'prtljaznik', 'nalepke', 'crte'], wing = ['zmigavci', 'nalepke', 'crte', 'aero'], lid = ['krilo', 'prtljaznik', 'crte', 'nalepke'];
+    return { kaze: { hood: { by: ['hauba', 'crte', 'nalepke', 'relijske_luci'], cut: { hauba: true, crte: H, nalepke: H } }, trunk: { by: lid, cut: { crte: T, nalepke: T } },
+      bumperF: { by: ends, cut: { zmigavci: F, vlecne_kljuke: F, aero: F } }, bumperR: { by: ends, cut: { zmigavci: B, vlecne_kljuke: B, aero: B } },
+      fenderL: { by: wing, cut: { zmigavci: L, nalepke: L, crte: L } }, fenderR: { by: wing, cut: { zmigavci: R, nalepke: R, crte: R } } } };
+  })();
+  function oldPlates(v, M) {   // (after buildParts: v.parts)
+    const O = v.oldDeli, T = O && O.rest && v.parts && OLD_PLATE[M.id]; if (!T) return;
+    O.cut = {}; const a = O.rest, mid = (i, q) => (a[i * 3 + q] + a[i * 3 + 3 + q] + a[i * 3 + 6 + q]) / 3;
+    for (const n in T) {
+      if (v.parts[n] && T[n].by.some(id => O.ids[id])) v.parts[n].scale.setScalar(1e-3);
+      const C = O.cut[n] = [];
+      for (const id in T[n].cut) for (const [i0, i1] of O.ids[id] || []) { const b = T[n].cut[id]; if (b === true) { C.push([i0, i1]); continue; }
+        for (let i = i0; i < i1; i += 3) { const x = mid(i, 0), y = mid(i, 1), z = mid(i, 2); if (x < b[0] || x > b[1] || y < b[2] || y > b[3] || z < b[4] || z > b[5]) continue;
+          const e = C[C.length - 1]; if (e && e[1] === i && i > i0) e[1] = i + 3; else C.push([i, i + 3]); } }
+    }
+  }
   function oldDeliPart(v, name, on) {
     const O = v.oldDeli, MO = O && O.rest && v.car && v.car.m.def && v.car.m.def.mounts; if (!MO) return;
     const A = O.mesh.geometry.attributes.position, a = A.array;
-    for (const id in O.ids) { if (!MO[id] || !(MO[id].part === name || (id === 'ogledala' && (name === 'mirrorL' || name === 'mirrorR'))) || !!O.off[id] === !on) continue; O.off[id] = !on;
-      for (const [i0, i1] of O.ids[id]) for (let k = i0; k < i1; k++) for (let q = 0; q < 3; q++) a[k * 3 + q] = on ? O.rest[k * 3 + q] : O.rest[i0 * 3 + q]; }
+    const put = (L) => { for (const [i0, i1] of L) for (let k = i0; k < i1; k++) for (let q = 0; q < 3; q++) a[k * 3 + q] = on ? O.rest[k * 3 + q] : O.rest[i0 * 3 + q]; };
+    for (const id in O.ids) { if (!MO[id] || !(MO[id].part === name || (id === 'ogledala' && (name === 'mirrorL' || name === 'mirrorR'))) || !!O.off[id] === !on) continue; O.off[id] = !on; put(O.ids[id]); }
+    if (O.cut && O.cut[name] && !!O.gone[name] === !!on) { O.gone[name] = !on; put(O.cut[name]); }   // (OLD_PLATE's cut)
     A.needsUpdate = true;
   }
   function oldDeliHome(v, R, k) {
     const O = v.oldDeli; if (!O || !O.rest) return; const A = O.mesh.geometry.attributes.position, a = A.array, MO = v.car.m.def.mounts;
     R.oD = R.oD || a.slice(); const skip = new Uint8Array(a.length / 3);
     for (const id in O.off) if (O.off[id]) for (const [i0, i1] of O.ids[id] || []) skip.fill(1, i0, i1);
+    for (const n in O.gone) if (O.gone[n]) for (const [i0, i1] of O.cut[n]) skip.fill(1, i0, i1);
     const tr = new Set(); for (let i = 0; i < skip.length; i++) { if (skip[i]) continue; let ch = false; for (let q = 0; q < 3; q++) { const j = i * 3 + q, d = R.oD[j], w = d + (O.rest[j] - d) * k; if (a[j] !== w) { a[j] = w; ch = true; } } if (ch) tr.add((i / 3) | 0); }
     if (tr.size) { A.needsUpdate = true; refacet(O.mesh.geometry, tr); }
   }
@@ -5645,6 +5671,7 @@ const Render = (function () {
     v.grp.rotation.order = 'YXZ';   // yaw first, then pitch about the car's own lateral axis (slopes/jumps)
     buildParts(v);
     if (v.oldDeli && v.oldDeli.ids.ogledala && v.parts) for (const n of ['mirrorL', 'mirrorR']) if (v.parts[n]) v.parts[n].scale.setScalar(1e-3);   // (the garage's mirrors stand in for the race's stock housings, as in the garage, where the body has none)
+    oldPlates(v, c.m);   // (KAZE RS: the plates over the garage's parts away, OLD_PLATE)
     if (atmos.tod !== 'day') beams(v);
     carGlow(v);
     if (curTrack && curTrack.def.theme === 'pikes') pkCarDress(v);   // Pikes Peak: dust + morning glint on the paint
@@ -12296,6 +12323,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageCar, oldDeli, oldMountDeli, oldMountFit, oldDl, oldHood, fEngineGeo, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageCar, oldDeli, oldMountDeli, oldMountFit, oldPlates, oldDl, oldHood, fEngineGeo, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
