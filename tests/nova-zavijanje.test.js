@@ -27,6 +27,10 @@
 //   jerks: the side acceleration changes by at most 0.15 g from one step to the next (before: up to 0.58 g on the grass with the low
 //   assist, 0.38 g on the makadam with the trailer)
 // - the low assist in the dry, full lock at 40-160 km/h: the path rate, each case 0.7-1.25 x cs's, the median within 10 %
+// - the wheel let go on the throttle with the low assist (the six cars, the MUSCLE, the SRSEN and the TIGER at 40-120 km/h, full lock 0.5 s
+//   and 2.5 s, the throttle at 70 and 100 %, the dry and the rain): 2 s later the car goes straight, the path and the nose under 8 deg/s
+//   (before: up to 49 deg/s, it kept its slide and went round in a circle with no steer); with the wheel held over, the throttle still
+//   brings the tail out further than with the high assist
 // The whole fleet (every model in MODELS, 80), in the dry at 80 km/h (or 0.7 of its top speed): full lock 2.5 s, let go 2 s, then the
 // brakes with full lock: nothing NaN, no spin (the slide under 50 deg), the steady path rate within 25 % of cs's and the first second's
 // angle 0.85-1.3 x, the path rate steady in the held corner (no twitching: its ripple under 6 % of the rate), straight again after it
@@ -210,6 +214,28 @@ for (const cn of Object.keys(COND)) {
     }
   }
   set('the dry, the six cars at 40-160 km/h, the low assist', CARS, 0, [40, 60, 80, 120, 160], 0, 0.7, 1.25, 0.1);
+}
+
+// ---- the low assist, the wheel let go on the throttle: straight again; the wheel held: the throttle brings the tail out ----
+{
+  const IDS = [...CARS, 'muscle', 'srsen', 'tiger'];
+  function letGo(id, cn, kmh, hold, thr, assist) {
+    setup(H.nova, cn); const c = H.nova.mkCar(id, { v: kmh, digital: true, assist }); let sl = 0, ph = c.h, nose = 0;
+    const i1 = N(0.3) + N(hold), n = i1 + N(2);
+    for (let i = 0; i < n; i++) { H.nova.step(c, i < N(0.3) ? { st: 0, thr: 'hold' } : { st: i < i1 ? 1 : 0, thr });
+      nose = Math.abs(Math.atan2(Math.sin(c.h - ph), Math.cos(c.h - ph))) / DT; ph = c.h; if (i < i1) sl = Math.max(sl, Math.abs(c.beta || 0) * D); }
+    return { w: Math.max(Math.abs(c._om), nose) * D, sl };
+  }
+  for (const cn of ['the dry', 'the rain']) {
+    let wo = [0, ''], n = 0, nan = 0, round = 0; const sL = [], sH = [];
+    for (const id of IDS) for (const kmh of [40, 60, 80, 120]) { if (kmh > 0.92 * (top[id] || 999)) continue;
+      for (const hold of [0.5, 2.5]) for (const thr of [0.7, 1]) { const a = letGo(id, cn, kmh, hold, thr, 0); n++;
+        if (!Number.isFinite(a.w)) nan++; if (a.w >= 8) round++; if (a.w > wo[0]) wo = [a.w, `${id} ${kmh} km/h, ${hold} s, ${f(thr * 100, 0)} %`];
+        if (hold === 2.5 && thr === 1) { sL.push(a.sl); sH.push(letGo(id, cn, kmh, hold, thr, 2).sl); } } }
+    ok(`${cn}, the low assist, the wheel let go on the throttle: 2 s later every car goes straight (under 8 deg/s)`, !nan && !round, `${round} of ${n} go round, the most ${f(wo[0], 1)} deg/s (${wo[1]})`);
+    ok(`${cn}, the wheel held over on full throttle: the low assist lets the tail out further than the high one (the median)`, med(sL) > med(sH) + 1, `${f(med(sL), 1)} and ${f(med(sH), 1)} deg`);
+  }
+  setup(H.nova, 'the dry');
 }
 
 let bad = 0;

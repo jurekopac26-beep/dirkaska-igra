@@ -2570,8 +2570,8 @@ const Core = (function () {
     rMax: 3.2,         // yaw rate cap (rad/s)
     slipX: 1.5,        // the wheels are not turned past this x the front tyres' peak slip (on the brakes or sliding wide more lock only pushes the nose on)
     yawTb: 0.15, yawTw: 0.05, yawAcc: 8, yawPw: 0.5,   // the yaw follow (cs's own law: the body turns with the path and toward the slide the steer asks for): the slide
-                       // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys); not on the handbrake,
-                       // in the air or spun past ~30 deg; below the highest assist it lets go as the drive passes yawPw of the rear's grip (NA.yp;
+                       // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys while the wheel is turned); not on the handbrake,
+                       // in the air or spun past ~30 deg; below the highest assist, the wheel turned, it lets go as the drive passes yawPw of the rear's grip (NA.yp;
                        // not on loose ground: there every assist follows as the highest one does)
     brkS: 1.0,         // on the brakes with the steer on, this share of the front's extra brake share (brkF, NA.bb) is given back: the nose keeps its side grip
     tlI: 1.5, tlMax: 0.6, tlLag: 1.3, attD: [0.12, 0.35], attC: 0.4, attLag: 0.05, attLo: 0.1, dragK: 1, brP: 2,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
@@ -3891,8 +3891,10 @@ const Core = (function () {
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
       const att = bSA - beta;   // (the slide beyond the steady one of the turn the car is in)
+      const sT = Math.min(1, sA * 4);   // (below the highest assist the yaw follow eases off, ys and yp, only as far as the wheel is turned: with it back in the middle
+                                        // it follows whole, or a car let go of on the throttle kept its slide and went round in a circle)
       if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * NA.k * ex * this.I * lo * (1 - gK);
-        Mz += clamp((this.wPath - att / K.yawTb - this.w) / K.yawTw, -K.yawAcc, K.yawAcc) * this.I * lo * nYs * (1 - hb) * (1 - gl) * (1 - sstep(0.5, 1, ab)) * (1 - (1 - nYp) * sstep(K.yawPw, K.yawPw + 0.2, FxR / exR)); }   // (the yaw follow, K.yawTb)
+        Mz += clamp((this.wPath - att / K.yawTb - this.w) / K.yawTw, -K.yawAcc, K.yawAcc) * this.I * lo * (1 - (1 - nYs) * sT) * (1 - hb) * (1 - gl) * (1 - sstep(0.5, 1, ab)) * (1 - (1 - nYp) * sT * sstep(K.yawPw, K.yawPw + 0.2, FxR / exR)); }   // (the yaw follow, K.yawTb)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
       else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
