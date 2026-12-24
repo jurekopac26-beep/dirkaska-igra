@@ -5,6 +5,8 @@
  *   2. STRELA EV: the exhaust's place has the drive's cooling outlets (docs/deli/ev.md)
  *   3. SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the air filter, the chip, the battery, the springs, the dampers and the anti-roll bars in the outer layer
  *   4. the same three: the brakes on every wheel (Render.oldBrakeFit), the discs turning with it, the calipers still; none on the stock car
+ *   5. (B799) the same three: the rims, the tyres, the nuts, the calipers, the aero parts, the wing; STRELA EV: the cabin's air filter; VIHAR V8: the
+ *      race's bonnet; the tyres are told apart on the garage's rims too
  * That they are seen on the car (pictures): tests/browser/garaza-ostanek-deli.test.mjs
  * node tests/deli-ostanek.test.js
  */
@@ -26,6 +28,9 @@ for (const id of ['rally', 'muscle', 'ev']) { const M = model(id);
       g.traverse(o => { if (o.isMesh) { gs.push(o.geometry); const b = new THREE.Box3().setFromObject(o); out = Math.max(out, b.max.z, -b.min.z); } }); return sign(gs); });
     check(`${id}: ${el}: the wheels within the car's width`, out > M.wid * 0.4 && out <= M.wid * 0.5 + 0.08, `${out.toFixed(3)} of ${(M.wid / 2).toFixed(3)}`); } }
 { const M = model('ev'); all16('ev: the exhaust\'s place: the cooling outlets, every option its own', (k) => { const r = R.oldMountDeli(M, { auspuh: k }, 0xc0392b); return r ? sign([r.geo]) : ''; }); }
+for (const [id, el] of [['ev', 'filter_zraka'], ['muscle', 'hauba']]) { const M = model(id); all16(`${id}: ${el}: every option its own`, (k) => { const r = R.oldMountDeli(M, { [el]: k }, 0xc0392b); return r && r.geo ? sign([r.geo]) : ''; }); }
+{ const M = model('ev'), all = R.oldMountDeli(M, { filter_zraka: 6, maska: 6 }, 0xc0392b), road = R.oldMountDeli(M, { filter_zraka: 6, maska: 6 }, 0xc0392b, Object.keys(M.def.mounts).filter(id => M.def.mounts[id].hatch));
+  check('ev: the air filter behind its hatch: not on the road', !!M.def.mounts.filter_zraka.hatch && !!all.ids.filter_zraka && !road.ids.filter_zraka && !!road.ids.maska); }
 
 for (const id of ['truck', 'lm', 'formula']) { const M = model(id);
   for (const el of ['filter_zraka', 'cip', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'aero', 'krilo']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
@@ -37,6 +42,8 @@ for (const id of ['truck', 'lm', 'formula']) { const M = model(id);
     all16(`${id}: ${el}: on the wheels, every option its own`, (k) => { const v = car(), o = R.oldBrakeFit(v, M, { [el]: k }, 0xc0392b), gs = []; if (!o || !o.length) return ''; if (o.length !== 4) four = false;
       let t = 0; for (const w of o) w.traverse(q => { if (q.isMesh) { gs.push(q.geometry); const p = q.geometry.attributes.position; if (p) t += (q.geometry.index || p).count / 3; } }); most = Math.max(most, t); return sign(gs); }, () => `most ${most} triangles`);
     check(`${id}: ${el}: on all four wheels`, four); }
+  { const g = (d) => { const o = R.oldBrakeFit(car(), M, d, 0xc0392b), gs = []; for (const w of o || []) w.traverse(q => { if (q.isMesh) gs.push(q.geometry); }); return sign(gs); }, none = g({ platisca: 6 });   // (3: the stock tyre)
+    all16(`${id}: the tyres on the garage's rims, every option its own`, (k) => { const s = g({ platisca: 6, gume: k }); return s === none && k !== 3 ? '' : s; }); }
   let four = true, still = true;
   all16(`${id}: the brakes: every option its own`, (k) => { const v = car(), o = R.oldBrakeFit(v, M, { zavore: k }); if (!o || !o.length) return ''; if (o.length !== 4) four = false; const gs = [];
     for (const w of o) { gs.push(w.geometry); if (!w.children.length) still = false; for (const c of w.children) gs.push(c.geometry); }

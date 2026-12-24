@@ -4,7 +4,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 
 **BURJA R7 na ravni KOLIBRIJA** (24. 12. 2026): 37 od 38 elementov (prej 0).
 
-- `hauba`: lastni pokrov BURJE riše samo garaža (`HAUBA_OLD`, `js/garage3d.js`); med mesti (`OLD_MOUNTS`) ga ni, v dirki se ne riše. Ponujena sta tudi `filter_zraka` in `turbo` v motornem prostoru.
+- `hauba`: lastni pokrov BURJE riše v garaži `HAUBA_OLD` (`js/garage3d.js`), v dirki `Render.oldHood`; med mesti (`OLD_MOUNTS`) ga ni. V dirki se serijska plošča pokrova umakne izbranemu pokrovu, črtam in nalepkam (`OLD_PANEL`, `js/render.js`); brez delov ostane. Ponujena sta tudi `filter_zraka` in `turbo` v motornem prostoru.
 - Serijsko krilo, ogledali, strešna zajemalka, antena, lovilci blata in izpušni cevi se ob vgradnji novega dela skrijejo (`OLD_HIDE`), da dela nista dva; serijski zadnji luči zamenja svetli del nove (`OLD_TAIL`, K150).
 
 Velja za vsa tri stara vozila (24. 12. 2026, biketraveler, K109):

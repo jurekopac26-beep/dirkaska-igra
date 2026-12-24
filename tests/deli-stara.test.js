@@ -1,7 +1,7 @@
 // @run with ^js/deli/|^js/data/deli\.js$|^js/render\.js$|^js/core\.js$|^docs/deli/(formula|lm|truck)\.md$
 /* The garage's parts on the three old bodies (K110; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md): FORMULA ORKAN, TAIFUN LM,
  * SAMUM 4x4 have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body, in the
- * garage alone.
+ * garage and (B799; without those behind a shut hatch) in a race.
  *   1. each has its mounts (the outline lupina and the elements its record lists: the counts below), and stays without a kit
  *   2. every mounted element has a builder; DELI.key of each of its 16 options is not empty
  *   3. every visible element's 16 options build (geometry of their own, finite); a hidden one's (under the skin) draw no outer triangle

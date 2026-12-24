@@ -2,9 +2,9 @@
 
 Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_MOUNTS` (staro vozilo nima datoteke v `js/cars`); risanje v garaži: `Render.oldMountDeli` in `Render.oldMountFit` (`js/render.js`), `oldMountFit` (`js/garage3d.js`). Slike pred/po: [`vihar-v8-pred-po.webp`](../slike/garaza-deli-stari/vihar-v8-pred-po.webp).
 
-**VIHAR V8 na ravni KOLIBRIJA** (24. 12. 2026): 37 od 38 elementov (prej 0).
+**VIHAR V8 na ravni KOLIBRIJA** (24. 12. 2026): 38 od 38 elementov (prej 0).
 
-- `hauba`: lastni pokrov VIHARJA riše samo garaža (`HAUBA_OLD`, `js/garage3d.js`); med mesti (`OLD_MOUNTS`) ga ni, v dirki se ne riše.
+- `hauba`: v garaži jo riše lastni pokrov VIHARJA (`HAUBA_OLD`, `js/garage3d.js`), v dirki mesto `OLD_MOUNTS.muscle.hauba` (samo videz, B799). V dirki se serijska plošča pokrova umakne izbranemu pokrovu, črtam in nalepkam (`OLD_PANEL`, `js/render.js`); brez delov ostane.
 - Serijski izpušni cevi se ob vgradnji `auspuh` skrijeta (`OLD_HIDE`, K150).
 - `zaluzije` ležijo nad serijskimi žaluzijami zadnjega stekla; serijske ostanejo (steklo pod njimi je del lupine).
 
