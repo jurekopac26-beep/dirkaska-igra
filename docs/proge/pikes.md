@@ -232,6 +232,8 @@ Slika (prej, potem): [ograja desno pri 5900 m](../slike/pikes-demo-2412/ograja-5
 
 Lega roba trka je povsod ista. Spremeni se samo snov, ki jo ob trku upoštevata odziv in zvok.
 
+**Podrtljivi količki**: na obeh cestah jih je 33 manj (vseh podrtljivih predmetov je 332, prej 365; na `main` pred prenovo 350). Splošno pravilo jih ne postavi tja, kjer stoji ograja, ta pa je na teh mestih spet narisana. Drugi predmeti so ostali na istem mestu.
+
 ### Vrh po OSM (24. 12. 2026)
 
 Samo asfalt (`pikes`); makadam ima vrh v prejšnji postavitvi. Mere so metri od ciljne črte naprej in levo ali desno od smeri ceste na cilju.
@@ -243,3 +245,24 @@ Samo asfalt (`pikes`); makadam ima vrh v prejšnji postavitvi. Mere so metri od 
 - **Napis nad cesto pri 6060 m** je bil »GLEN COVE«, zdaj je »SUMMIT«. Glen Cove je pri okoli 2850 m.
 
 Slike (prej, potem): [6112 m](../slike/pikes-demo-2412/vrh-osm-6112m-prej-potem.webp), [v slabem vremenu](../slike/pikes-demo-2412/vrh-osm-6112m-dez-prej-potem.webp), [ponoči](../slike/pikes-demo-2412/vrh-osm-6112m-noc-prej-potem.webp), [vrh od zgoraj](../slike/pikes-demo-2412/vrh-osm-zrak-prej-potem.webp).
+
+## Drugi krog videza (24. 12. 2026, veja `proge/pikes-demo-2-2412`)
+
+Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograje in vsi podrtljivi predmeti so enaki kot po 1. krogu (primerjan seznam vseh 332).
+
+- **Gozd pri 1959 m**: jase in table v OSM ni, zato je tam gozd.
+- **Drevesa** do 15 m od ceste imajo veje in krošnje iz šopov, dlje so preprostejša. Tla v gozdu: iglice, suha trava, zelene in svetle lise.
+- **Sneg**: nasipi in zameti (4950–5900 m) so v snovi tal, z mehkim, raztrganim robom; nad okoli 335 m višine v igri leži star sneg tudi na nekaterih skalah.
+- **Skale** blizu ceste so lomljene, s ploskvami različnih tonov. Od okoli 5370 m do vrha nekatere stojijo drugje kot prej, ker se umaknejo gledalcem.
+- **Rob asfalta** prehaja v tla brez ostrega rjavega traku. Luž in ledu, ki so bili videti kot nalepke (4820–5500 m), ni več.
+- **Pešpot** pri 4200 in 4500 m je iz snovi tal, z mehkim robom in drobnim kamenjem.
+- **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m; število je enako.
+- **Noč**: na stavbi na vrhu sveti samo steklo, stolp ima okna z okvirji.
+
+**Vir**: lega jase, pešpoti in vrha je iz OSM. Barve, oblika snega, skal in dreves ter razporeditev gledalcev so ocena, ne meritev: odprtih fotografij ni bilo mogoče pregledati (strežnik jih ni dal).
+
+**Znano, ni popravljeno**: stranska cesta za ciljem ima nazobčan rob, siv avto ob njej je do polovice v tleh; zaplate megle pri 4200 m. Potok pri 3564 m čaka odločitev uporabnika.
+
+**Meritve** (`tests/browser/perf.test.mjs`): največ 163 klicev risanja in 520 tisoč oglišč na sličico (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) ter `pikesg` (2700 m) so na slikah enaki stanju pred 1. krogom; `pikesg` pri 5900 m ima samo vrnjeno ograjo iz 1. kroga. Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
+
+Slike (prej = 1. krog pri 5b883a01e, potem): suho [150 m](../slike/pikes-demo-2-2412/150m-prej-potem.webp), [900 m](../slike/pikes-demo-2-2412/900m-prej-potem.webp), [2000 m](../slike/pikes-demo-2-2412/2000m-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-prej-potem.webp), [4200 m](../slike/pikes-demo-2-2412/4200m-prej-potem.webp), [4500 m](../slike/pikes-demo-2-2412/4500m-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-prej-potem.webp), [5700 m](../slike/pikes-demo-2-2412/5700m-prej-potem.webp), [5980 m](../slike/pikes-demo-2-2412/5980m-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-prej-potem.webp); dež [900 m](../slike/pikes-demo-2-2412/900m-dez-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-dez-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-dez-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-dez-prej-potem.webp); noč [900 m](../slike/pikes-demo-2-2412/900m-noc-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-noc-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-noc-prej-potem.webp).
