@@ -52,7 +52,7 @@ check('no heights in the table for a track that has a route map, or is not in th
 // the real tracks' shapes and corners (node tools/menu-lens.js): the start line first, the finish last (a circuit: its start again), the
 // longer side 200 (the simplification may leave out the very corner of the box: at least 196), integers in the box; the corners as
 // the game's Track counts them
-const SH = window.MENU.shapes || {}, NC = window.MENU.ncorners || {}, reals = C.TRACKS.filter(d => !d.variantOf && !d.test), soff = [];
+const SH = window.MENU.shapes || {}, NC = window.MENU.ncorners || {}, reals = C.TRACKS.filter(d => !d.variantOf && (!d.test || window.MENU.ohranjene.includes(d.id))), soff = [];
 for (const d of reals) {
   const T = built.get(d.id), s = SH[d.id];
   if (NC[d.id] !== T.corners.length) soff.push(d.id + ': ' + NC[d.id] + ' corners (the game: ' + T.corners.length + ')');
