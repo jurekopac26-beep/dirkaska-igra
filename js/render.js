@@ -7947,13 +7947,12 @@ const Render = (function () {
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
     // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
     // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
-    // frosted glass: its group's with the first of its panes; Razbijanje · nov način: one pane of its group a pane
+    // frosted glass: its group's with the first of its panes; Razbijanje · nov način: none here, the blow itself breaks its pane (xGlassHit, xTabHit)
     { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
       for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !((po && po[i]) || c.winOut[g])) continue; pb[i] = 1;
         if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
         else if (!XC.glass) { if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } }
-        else if (v.xt) { for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) xtGlass(v, c, key, 0.5, x, y, z, h, null); }
-        else if (v.glassTris) { const Pn = xPanes(v).find(P => P.k === g && !P.broken); if (Pn) xBreakPane(v, Pn, c, x, y, z, h, null); } } }
+        } }   // (Razbijanje · nov način: its own pane a blow, xGlassHit and the damage table's xTabHit, by the dent; the core's pane is not a second one)
     for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
     if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
