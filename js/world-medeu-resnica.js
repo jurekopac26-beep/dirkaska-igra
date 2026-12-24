@@ -103,7 +103,8 @@
 
   /* ---- after the terrain: the drawing ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (T) o.out.medeuResnica = lay(o); return r; };
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuResnica = lay(o);
+    const ex = o.excluded; o.excluded = (x, z) => (ex ? !!ex(x, z) : false) || ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + 1.2); return r; };   // (the roadside's later tufts and ribs keep off the lanes, as js/world-chase-bt6.js widens it for the side roads)
 
   function lay({ scen, out, P, excl, CR }) {
     const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
@@ -148,10 +149,13 @@
         G(m[0], m[1]).triUp(Y(a), Y(b), Y(c), [col, col, col]); st.square++; };
       for (const f of F) split([V[f[0]].x, V[f[0]].y], [V[f[1]].x, V[f[1]].y], [V[f[2]].x, V[f[2]].y], 3); }
 
-    // the escape lanes: a ribbon of asphalt four cells wide, over the verge at its own height (world-medeu-obcestje.js's rule, without the culvert)
-    const yAt = (x, z) => { const g = caGround(x, z), n = near(x, z); if (!n) return g + 0.07; const a = Math.abs(n.lat), w = T.w, ry = at(n.s, 0)[2]; if (a > bar(n.i, n.sd) + 1.9) return g + 0.07; if (a <= w) return null; return Math.max(g, PF ? ry + PF({ d: n.lat, i: n.i, s: -1 }, true) : g) + 0.07; };
-    for (const [W, Q0] of ESCAPE) { const Q = walk(Q0, 2.5), R = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = []; for (let m = 0; m <= 4; m++) { const e = (m / 4 - 0.5) * W, x = p[0] - (b[1] - a[1]) / L * e, z = p[1] + (b[0] - a[0]) / L * e; r.push([x, yAt(x, z), z]); } return r; });
-      for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < 4; m++) { const q = [R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]; if (q.some((v) => v[1] === null)) continue; const w = 0.95 + 0.08 * rpHash(j >> 2, 77), c = ASPH.map((v) => v * w); G(q[0][0], q[0][2]).quadUp(q[0], q[1], q[2], q[3], [c, c, c, c]); st.escape++; } }
+    // the escape lanes: a ribbon of asphalt six cells wide, over the verge at its own height and in under the road's edge (world-medeu-obcestje.js's
+    // rule, without the culvert); its rows 0.5 m apart within the road's room (the verge's ditch has folds that narrow), 1.5 m past it
+    const yAt = (x, z) => { const g = caGround(x, z), n = near(x, z); if (!n) return [g + 0.07, 0]; const a = Math.abs(n.lat), w = T.wAt ? T.wAt(n.i) : T.w, ry = at(n.s, 0)[2]; if (a > bar(n.i, n.sd) + 1.9) return [g + 0.07, 0];
+      if (a <= w - 0.3) return [ry - 0.06, 1]; if (a <= w) return [ry + 0.02, 0]; const f = clamp(n.s / T.ds, 0, T.N - 1), i = Math.min(T.N - 2, Math.floor(f)), v = (d) => PF({ d, i, s: -1 }, true) * (1 - f + i) + PF({ d, i: i + 1, s: -1 }, true) * (f - i); if (!PF) return [g + 0.07, 0];
+      let y = v(n.lat); for (const e of [0.5, 1]) y = Math.max(y, Math.min(v(n.sd * Math.max(w, a - e)), v(n.lat + n.sd * e))); return [Math.max(g, ry + y) + 0.07, 0]; };   // (the ditch filled under the lane)
+    for (const [W, Q0] of ESCAPE) { const M = 6, Q = walk(Q0, 0.5).filter((p, j, A) => j % 3 === 0 || j === A.length - 1 || past(p[0], p[1]) < OUT + W), R = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = []; for (let m = 0; m <= M; m++) { const e = (m / M - 0.5) * W, x = p[0] - (b[1] - a[1]) / L * e, z = p[1] + (b[0] - a[0]) / L * e, y = yAt(x, z); r.push([x, y[0], z, y[1]]); } return r; });
+      for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < M; m++) { const q = [R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]; if (q.every((v) => v[3])) continue; const w = 0.95 + 0.08 * rpHash(j >> 4, 77), c = ASPH.map((v) => v * w); G(q[0][0], q[0][2]).quadUp(q[0].slice(0, 3), q[1].slice(0, 3), q[2].slice(0, 3), q[3].slice(0, 3), [c, c, c, c]); st.escape++; } }
 
     // the rows' trees: broadleaved, a trunk and three clumps of leaves
     let jt = 0; ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const y = caGround(x, z), g = G(x, z), h = 6.5 + 2.5 * rpHash(k, 51), c = LEAF[k % 3]; cyl(g, x, y - 0.3, z, 0.17, h * 0.5, 5, BARK, null, 0.11);

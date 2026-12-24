@@ -1,0 +1,5 @@
+# GAMS RH: zamenljivi deli iz garaže
+
+Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/cars/gams.js`, polje `mounts`.
+
+**GAMS RH na ravni KOLIBRIJA** (22. 12. 2026): 37 od 38 elementov. Brez strehe (zajemalka, zelena luč in številka jo zapolnijo do krila). Spredaj: aero, hauba, maska, žarometi, smerniki, relijske luči. Zadaj: krilo, luči v svojem polju (`shape`), izpuh z vezno cevjo, prtljažnik, žaluzije, vlečne kljuke, lovilci blata. Streha: zajemalka, antena. Bok: ogledala, vrata (mreža samo v zadnjem delu stekla, ker je sprednji izbočen), zamašek. Kolesa: platišča, zavore, matice, čeljusti, gume. Barve: barva, zatemnitev, luč pod avtom, črte, nalepke, sončni pas. Skriti: filter, akumulator, turbo, čip, vzmeti, amortizerji, stabilizatorji, dim gum. Serijski avto je trikotnik za trikotnikom enak; pregled delov 15/15.

@@ -39,11 +39,11 @@ GUESS = {
     'livorno': (43.51202, 10.3188882, 150),
     'furka': (46.5704, 8.3962, 300),        # the start above Gletsch by the Muttbach (docs/proge/furka.md)
     'gudauri': (42.4594, 44.4849, 300),     # the start at the lower edge of Gudauri (docs/proge/gudauri.md)
-    'koror': (7.3629003, 134.5061099, 300),   # the Babeldaob end of the Koror-Babeldaob Bridge (tools/koror/koror.json)
+    'koror': (7.363799, 134.508178, 300),   # the start on Babeldaob before the Koror-Babeldaob Bridge (tools/koror/koror.json moved by the shift that lays its line on the game's)
     'kotor': (42.40309, 18.77908, 400),      # the lower serpentines above the bay (tools/kotor/config.json)
-    'llogara': (40.20679, 19.585, 400),      # the northern hairpins below the pass (tools/llogara/config.json)
+    'llogara': (40.230637, 19.574991, 300),   # the start line in the pine forest (tools/llogara/obala.py, ORIGIN)
     'lombok': (-8.8957935, 116.3032175, 300),   # the start / finish (tools/lombok/lombok.json)
-    'luanda': (-8.8199022, 13.2168586, 300),    # the shore road of the western bay (tools/luanda/luanda.json)
+    'luanda': (-8.8266423, 13.2148354, 300),    # the road by Samba Bay, 120 m before the start (tools/luanda/luanda.json)
     'lusail': (25.4890496, 51.4497373, 300),    # the start / finish (tools/lusail/lusail.json)
     'mapileng': (23.252294, 105.3888758, 300),  # the QL4C up from Đồng Văn (tools/mapileng/mapileng.json)
     'ghoufi': (35.0544, 6.1652, 300),       # the start on the canyon's rim road (tools/predogled/proge.json, sec); its place held by HOLD
@@ -61,7 +61,7 @@ GUESS = {
     # where the game's origin is the finish line (Río Hondo, Sakhir) or the start line (Santo Antão) and not the tool's first point; Ujarrás
     # the izhodišče of js/tracks/ujarras.js (tools/proga-uvoz.mjs); Sa Calobra the start of tools/proga/proge.json)
     'riohondo': (-27.5112241, -64.9184831, 150), 'sakhir': (26.0319536, 50.5104695, 150), 'sepang': (2.7607601, 101.7383513, 150),
-    'sosnova': (50.6586349, 14.5396599, 150), 'seoul': (37.5451544, 126.9977111, 150), 'sacalobra': (39.83166, 2.81636, 150),
+    'sosnova': (50.6586349, 14.5396599, 150), 'seoul': (37.5492814, 126.9988285, 150), 'sacalobra': (39.83166, 2.81636, 150),
     'santoantao': (17.1488609, -25.0850683, 150), 'savusavu': (-16.798366, 179.3391367, 150), 'ujarras': (9.835612, -83.838903, 150),
     'vaoala': (-13.8788811, -171.7664507, 150),
     'kanaba': (-1.2561077, 29.8021448, 300),
@@ -95,6 +95,7 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         'canaries': {'lat0': 13.9059485, 'lon0': -61.0656915, 'rot': 0.0}, 'eljem': {'lat0': 35.2900942, 'lon0': 10.7008579, 'rot': 0.0},
         'ella': {'lat0': 6.8544098, 'lon0': 81.0595108, 'rot': 0.0},
         # (Cusco's game line laid on the route of tools/cusco/config.json, 1.27 km of its 2.25 km: 2 m off, turned 0.5°, here not turned)
+        'koror': {'lat0': 7.363799, 'lon0': 134.508178, 'rot': 0.0},   # (the game's line on the line of tools/koror/koror.json, 1-3 m off, no turn)
         'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0},
         # (series 2 of kamera 1, 8. 12.: the game frames known (their GUESS): the game's line on the line of tools/<id>/<id>.json 0.05-0.4 m
         # off, no turn; Sa Calobra's start 0.3 m from Overture's roads (geo_roads.py), Ujarrás's line the same as def.points)
@@ -104,7 +105,7 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         # (croatiadata, kamere serija 1, 8. 12.: the same; Lombok, Mã Pí Lèng, Ngorongoro and Quezaltepeque moved by the shift that lays the game's
         # line on the line of tools/<id>/<id>.json (150, 220, 190 and 260 m, 0.2 m off, no turn); Porto Moniz has no such file: laid on the route
         # of tools/portomoniz/config.json, 10 m off)
-        'lombok': {'lat0': -8.8954160, 'lon0': 116.3045765, 'rot': 0.0}, 'luanda': {'lat0': -8.8199022, 'lon0': 13.2168586, 'rot': 0.0},
+        'lombok': {'lat0': -8.8954160, 'lon0': 116.3045765, 'rot': 0.0}, 'luanda': {'lat0': -8.8266423, 'lon0': 13.2148354, 'rot': 0.0},
         'lusail': {'lat0': 25.4890496, 'lon0': 51.4497373, 'rot': 0.0}, 'mapileng': {'lat0': 23.2503916, 'lon0': 105.3895004, 'rot': 0.0},
         'mombasa': {'lat0': -4.0618471, 'lon0': 39.6680345, 'rot': 0.0}, 'ngorongoro': {'lat0': -3.1549614, 'lon0': 35.4758717, 'rot': 0.0},
         'pembrey': {'lat0': 51.7058825, 'lon0': -4.3238681, 'rot': 0.0}, 'portobelo': {'lat0': 9.5471944, 'lon0': -79.6718176, 'rot': 0.0},
