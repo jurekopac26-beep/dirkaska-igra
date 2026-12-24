@@ -135,6 +135,24 @@ Hiše, ki še manjkajo (iste skupine kot v preglednici druge faze, prej / zdaj):
 
 Od sedmih zunaj preglednice se vrnejo štiri (dve pred startom, dve za 4000 m).
 
+## Četrti pregled (24. 12. 2026): kamni, sence in poti na strmini
+
+Prevožena vsa proga v pogledu za avtom, posnetek na ~50 m v obe smeri podnevi (162 slik), na šestih mestih še v dežju in ponoči. Popravljene so tri napake v risanju, vse samo za to progo:
+
+- **Skale so visele v zraku** (`cragSit` v `js/world-portomoniz.js`, ista napaka kot pri Sa Calobri): kamen je stal na višini tal pod svojo sredino. Od 554 kamnov jih je spodnja stran 397 visela za več kot 1 m, 156 za več kot 4 m, največ 21,6 m. Zdaj stoji na najnižjih tleh pod svojim obrisom. Najbolj vidno pri 1050, 1150, 1300, 1850, 2800 in 2900 m.
+- **Odrezane sence dreves** (`sunDist: 200` v `js/tracks/portomoniz.js`): drevesa višje na pobočju so bila za začetkom kamere senc, zato so bile njihove sence raztrgane v srpe. Pri 1950 m so sence cele, pri 2900 m ostane nekaj majhnih srpov. Smer in moč sonca sta enaki, cesta pod gozdom pa je zato bolj v senci (vprašanje spodaj).
+- **Ulice in poti pod terenom** (`drape` v `js/world-portomoniz-obcestje.js`): kos poti je bil raven, tla pod njim pa prelomljena. Zdaj je razrezan po trikotnikih terena; pod tlemi je 0,9 m² namesto 19,4 m² (od 3605 m²). Na slikah je razlika majhna.
+
+**Vožnja je enaka**: vseh 41 številskih podatkov proge (os, višine, širina, rob levo in desno, start in cilj) je pred spremembo in po njej enakih. **Obremenitev** (telefon, šest mest): največ 233 klicev in 869 tisoč oglišč, prej 234 in 875 tisoč. Slike pred/po: veja `slike/portomoniz-faza-3-2412`.
+
+Primerjave z OpenStreetMap in modelom višin ta pregled ni ponovil; velja popis po odsekih in druga faza zgoraj. Novih virov ni.
+
+**Vprašanje: sence dreves na cesti** (sliki `1950-f.webp` in `1950-b.webp` na veji slik). **A (priporočeno, zdaj v kodi):** cele sence, cesta pri ~1950 m je v senci gozda. **B:** kot prej: svetlejša cesta, sence raztrgane (izbriše se `sunDist`).
+
+Najdeno, a nespremenjeno (domneve ali skupna koda):
+- svetle ravne krpe podrasti na strmih brežinah (3600 m, 3750 m nazaj) riše skupna koda za več prog;
+- pas za kupom ob stranski ulici pri 3750 m ima na daljni strani zobat rob.
+
 ## Dan dirke (23. 12. 2026)
 
 Uporabnik je izbral možnost C (polno). Ob progi so zdaj redarji, gume in bale na zunanji strani ovinkov, trak, šotor, servisni kombiji, reševalno in gasilski vozili, oder za kamero in ograje pred ciljem. Vse stoji za robom trka, vožnja je enaka, novih gledalcev ni. Največ 273 klicev in 860 tisoč oglišč. Koda `js/world-portomoniz-dan.js`, izklop za primerjavo `?dd=0`; viri, seznam opreme in meritve: `docs/proge/portomoniz-dan-dirke.md`.

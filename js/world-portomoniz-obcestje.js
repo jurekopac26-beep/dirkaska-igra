@@ -280,6 +280,12 @@
     // a way ends at a car park: its pieces on the asphalt are not drawn (both lay at nearly the same height and showed through each other), a piece
     // over the outline dips under it
     const onLot = (x, z) => PARKS.some((Q) => inPoly(Q, x, z)), wayTop = (x, z) => (onLot(x, z) ? lotY(x, z) - 0.12 : wayY(x, z));
+    // a piece cut along the terrain's own triangles (its cells and their diagonals): laid flat over an edge of the steep ground it dipped under it
+    // and only pale splinters of it showed
+    const drape = (P) => { const G = API.VR.G, c = API.VRC; let L = [P.map(([x, z]) => [(x - G.x0) / c, (z - G.z0) / c])];
+      for (const g of [(p) => p[0], (p) => p[1], (p) => p[0] + p[1]]) { const v = L.flat().map(g), hi = Math.max(...v);
+        for (let k = Math.floor(Math.min(...v)) + 1; k < hi; k++) L = L.flatMap((p) => [cut(p, (q) => g(q) - k), cut(p, (q) => k - g(q))].filter((p) => p.length > 2)); }
+      return L.map((p) => p.map(([u, v]) => [G.x0 + u * c, G.z0 + v * c])); };
     // each way in runs without a gap, cut at the road's edge; a run under 4 m left over by the wider road or a wall is not drawn
     { let run = [], len = 0, last = -1; const flush = () => { if (len >= 4) { for (const [V, col] of run) for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.ways += len; } run = []; len = 0; };
       alongWays((q, x, z, dx, dz, corner, first) => { const [kind, w] = WAYS[q], c = WAYC[kind], m = Math.max(1, Math.round(w / 1.6)), row = [];
@@ -289,7 +295,7 @@
           for (let a = 0; a < m && d + w > 0.05; a++) { let P = [pv[a], pv[a + 1], row[a + 1], row[a]].filter((v, i, L) => { const u = L[(i + 1) % L.length]; return Math.hypot(v[0] - u[0], v[1] - u[1]) > 0.02; });
             if (P.length < 3) continue; P = cut(P, past); if (P.length < 3) continue; if (P.every(([u, v]) => onLot(u, v))) { lot = true; continue; }
             const V = P.map(([u, v]) => [u, wayTop(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 1.4) continue;   // (over a wall's edge: no strip)
-            run.push([V, col]); any = true; }
+            for (const p of drape(P)) run.push([p.map(([u, v]) => [u, wayTop(u, v), v]), col]); any = true; }
           if (any) len += d; else if (!lot) flush(); }
         pv = row; pv.x = x; pv.z = z; });
       flush(); }
