@@ -98,7 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // paint, the bumper, deflector and skirts' stripes in the stripe colour; the start number on the deflector and on both doors (K.number)
     look: {
       // (B664, the user 24. 12.: »Cela kabina se nagne naprej, vidi se motor«: the garage turns the whole cab forward on the hinge across
-      // its front foot (garage3d.js cabTilt; this truck alone, the trucks built on its cab have their own look). The cab: all of the body
+      // its front foot (garage3d.js cabTilt; the trucks built on its cab carry their own cabTilt in their own looks, B712). The cab: all of the body
       // from its rear wall (x0) at or over its foot (y0), but the bumper's parts (keep) and the engine's pieces that stand up into the
       // cab (stay: the radiator, its two hoses' ends, the parts between the seats); box: where a separate mesh counts as the cab's)
       cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],

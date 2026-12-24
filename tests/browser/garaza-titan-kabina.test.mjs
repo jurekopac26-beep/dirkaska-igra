@@ -3,14 +3,15 @@
 // 1. A tap on the engine's place tips the cab about its front hinge: the cab's vertices move forward and up, none below the floor, the inner
 //    block is drawn, the budget holds (300 draw calls, 900 thousand vertices).
 // 2. It comes back exactly: on closing, on quick opening and closing, on the menu's exit and on a change of car (positions bit for bit, the draw range).
-// 3. The other cars and trucks are as before (no flag: the bonnet's own way).
+// 3. The other cars are as before (no flag: the bonnet's own way).
 // 4. Every bought part, in all options of its place, is whole on the cab or whole on the frame (the review of 24. 12.).
+// 5. CISTERNA, AVTOVOZ and VETRNICA tip their cabs the same way (the user's decision of 24. 12.): the same checks, 4. too.
 //   node tests/browser/garaza-titan-kabina.test.mjs
-// @run 420 s
+// @run 600 s
 // @run with ^js\/(garage|garage3d)\.js$|^js\/cars\/(titan|cisterna|avtovoz|vetrnica)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
-const T = checker('TITAN: the cab tips forward over the engine');
+const T = checker('TITAN, CISTERNA, AVTOVOZ, VETRNICA: the cab tips forward over the engine');
 const noise = (t) => /GL Driver|readback|willReadFrequently/.test(t);
 const srv = await serve();
 const browser = await launch();
@@ -20,7 +21,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !noise(m.text())) errors.push(m.text().slice(0, 200)); });
   await page.addInitScript(() => { if (localStorage.getItem('apex-garage')) return;
-    localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 5000000, cars: ['titan', 'cisterna'], upg: {}, earned: 0, races: 0, wins: 0, garage: { car: 'titan', cars: {} } }));
+    localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 5000000, cars: ['titan', 'cisterna', 'avtovoz', 'vetrnica'], upg: {}, earned: 0, races: 0, wins: 0, garage: { car: 'titan', cars: {} } }));
     localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'titan', lang: 'sl', sound: false, demo: false, guide: 1, flag: '' })); });
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready && __garage.G.cur, null, { timeout: 240000 });
@@ -81,12 +82,6 @@ try {
     s = await page.evaluate(() => { const G = __garage.G, g = G.cur.v.body.geometry, p = g.attributes.position.array; let n = 0; for (let i = 0; i < __kab0.p.length; i++) if (p[i] !== __kab0.p[i]) n++; return { n, dr: g.drawRange.count, outer: g.userData.outerN, up: G.cabUp, open: G.isOpen('hood') }; });
     T.check('after a change of car TITAN stands shut and whole', s.n === 0 && s.dr === s.outer && s.up === 0 && !s.open, JSON.stringify(s));
   }
-  { // 3.
-    await page.evaluate(() => __garage.pickCar('cisterna'));
-    await page.waitForFunction(() => __garage.G.cur && __garage.G.cur.M.id === 'cisterna', null, { timeout: 120000 });
-    const c = await page.evaluate(() => __garage.G.cabTilts);
-    T.check('CISTERNA is as before (no flag)', c === false);
-  }
   // 4. (B712, the review of 24. 12.) Every part bought in the garage, in every option of its place, tips whole with the cab or stays whole on
   //    the frame: nothing torn, the engine's parts on the engine, the cab's parts on the cab, the bumper's lamps on the bumper; and all back exactly.
   const CAB = ['krilo', 'zaluzije', 'stresna_zajemalka', 'soncni_pas', 'ogledala', 'maska', 'streha', 'antena'];
@@ -114,9 +109,36 @@ try {
     const miss = CAB.concat(FRAME, ['relijske_luci']).filter(e => !seen[e]);
     T.check('4. ' + id.toUpperCase() + ': every bought part whole, on its side, and back exactly (16 options)', !bad.length && !miss.length && count > 200, count + ' fitted parts; ' + bad.slice(0, 6).join(' | ') + (miss.length ? ' missing ' + miss : ''));
   };
-  await page.evaluate(() => __garage.pickCar('titan'));
-  await page.waitForFunction(() => __garage.G.cur && __garage.G.cur.M.id === 'titan', null, { timeout: 120000 });
-  await parts('titan');
+  // 5. (B712, the user's decision of 24. 12.) CISTERNA, AVTOVOZ and VETRNICA tip their cabs the same way (the same code, each its own
+  //    hinge and bounds in js/cars/<id>.js): the engine is drawn, an open door shuts and goes with the cab, all comes back exactly, the budget holds.
+  for (const id of ['titan', 'cisterna', 'avtovoz', 'vetrnica']) {
+    await page.evaluate((id) => __garage.pickCar(id), id);
+    await page.waitForFunction((id) => __garage.G.cur && __garage.G.cur.M.id === id, id, { timeout: 120000 });
+    await page.waitForTimeout(300);
+    if (id !== 'titan') {
+      const r = await page.evaluate(() => { const G = __garage.G; __garage.advance(1); const g = G.cur.v.body.geometry, U = g.userData, flag = G.cabTilts, p0 = g.attributes.position.array.slice(), dr0 = g.drawRange.count;
+        // (B664: the cab turns as built: an open door shuts first, none opens while the cab is up)
+        const door = G.openPart('doorL'); __garage.advance(3); let dOpen = 0; { const q = g.attributes.position.array; for (let j = 0; j < q.length; j++) if (q[j] !== p0[j]) dOpen++; }
+        const ok = G.openPart('hood'); __garage.advance(3); const p = g.attributes.position.array, up = G.cabUp, dr = g.drawRange.count, i = G.renderer.info.render, calls = i.calls, tris = i.triangles;
+        const dShut = !G.isOpen('doorL'), dNo = G.openPart('doorL'); __garage.advance(1);
+        let n = 0, minY = 9, maxX = -9, dn = 0, dm = 0, eng = 0; for (let j = 0; j < p.length; j += 3) if (p[j] !== p0[j] || p[j + 1] !== p0[j + 1]) { n++; if (p[j + 1] < minY) minY = p[j + 1]; if (p[j] > maxX) maxX = p[j]; }
+        // (the shut door's place on the tipped cab: every vertex of it the cab's turn of its place as built)
+        const T = G.cur.M.def.look.cabTilt, a = T.deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = U.ranges.doorL;
+        for (const k of ['o', 'i']) if (R && R[k]) for (let j = R[k][0]; j < R[k][1]; j++) { dn++; const x = p0[j * 3] - T.hinge[0], y = p0[j * 3 + 1] - T.hinge[1];
+          if (Math.abs(p[j * 3] - (T.hinge[0] + x * c + y * s)) < 1e-3 && Math.abs(p[j * 3 + 1] - (T.hinge[1] - x * s + y * c)) < 1e-3 && p[j * 3 + 2] === p0[j * 3 + 2]) dm++; }
+        // (the engine under the cab: the inner block's still vertices over the frame, between the rails, where the cab stood)
+        for (let j = U.outerN; j < U.N; j++) if (p[j * 3] === p0[j * 3] && p[j * 3 + 1] === p0[j * 3 + 1] && p0[j * 3] > 1 && p0[j * 3] < 2.7 && p0[j * 3 + 1] > 0.75 && p0[j * 3 + 1] < 1.5 && Math.abs(p0[j * 3 + 2]) < 0.6) eng++;
+        G.openPart('hood', false); __garage.advance(3); let back = 0; for (let j = 0; j < p.length; j++) if (p[j] !== p0[j]) back++;
+        return { flag, door, dOpen, dShut, dNo, ok, up, n, minY, maxX, dn, dm, eng, all: dr === U.N, calls, tris, back, dr: g.drawRange.count === dr0, down: G.cabUp }; });
+      const U = id.toUpperCase();
+      T.check('5. ' + U + ' carries the flag and its cab tips forward', r.flag === true && r.ok === true && r.up === 1 && r.n > 1500 && r.maxX > 3.4 && r.minY > 0.3, JSON.stringify(r));
+      T.check('5. ' + U + ': the engine is drawn under the cab', r.all && r.eng > 150, r.eng + ' vertices');
+      T.check('5. ' + U + ': an open door shuts, goes whole with the cab, none opens while it is up', r.door === true && r.dOpen > 100 && r.dShut && r.dNo === false && r.dn > 20 && r.dm === r.dn, r.dm + ' of ' + r.dn);
+      T.check('5. ' + U + ': the budget holds with the cab up', r.calls <= 300 && r.tris * 3 <= 900000, r.calls + ' calls, ' + r.tris + ' triangles');
+      T.check('5. ' + U + ': the cab comes back exactly', r.back === 0 && r.dr && r.down === 0, JSON.stringify([r.back, r.dr, r.down]));
+    }
+    await parts(id);
+  }
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close && srv.close(); }
 T.done();

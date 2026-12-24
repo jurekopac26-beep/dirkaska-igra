@@ -422,6 +422,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the TITAN's small things on its engine and the rig's own on its gear, rig(K))
       // (its inner block, drawn only once a door opens, a pane breaks or a part is off: the TITAN's cab and engine at the Normalni's detail
       // (1133), the cab's own, the rig's own gear on that engine, rig(K), the underside's own; Visoki: more of the cab's and the rig's)
+      // (B712, 24. 12., the user's decision: its cab tips forward over the engine like the TITAN's, garage3d.js cabTilt; its own hinge and
+      // bounds: the cab is the TITAN's, so are they; parts: the bought parts that go whole with the cab, or stay whole on the frame)
+      cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
+        stay: [[2.6, 2.76, 1.19, 1.92, -0.87, 0.87], [2.05, 2.76, 1.1, 1.27, 0.04, 0.58], [2.4, 2.76, 1.1, 1.27, -0.58, -0.15], [1.2, 1.8, 1.19, 1.46, -0.26, 0.3]],
+        parts: { cab: { krilo: 1, zaluzije: 1, stresna_zajemalka: 1, relijske_luci: [5, 16] }, frame: { turbo: 1, cip: 1, filter_zraka: 1, akumulator: 1 } },
+        box: [0.66, 3.1, 1.3, 3.2], floor: 0x5a6068, cam: { at: [2.0, 1.45, 0], back: 1, side: -0.2, pitch: 0.5, wide: 1.6, high: 1.9, dist: 4.0 } },
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block's limit: the cab, the engine and the underside cut to it)
       build(K) {
         // (the TITAN's look at the Normalni's detail on the Visoki too: its engine's small things would fill the inner block's limit, the

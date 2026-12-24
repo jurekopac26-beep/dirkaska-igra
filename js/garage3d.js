@@ -6112,6 +6112,7 @@ const Garage3D = (function () {
     if (LN.obs && (!wideCar(cv) || (cv.way && cv.way.key === wayKey(cv)))) return;
     spawn((function* () { yield;
       while (!LN.obs) { if (cv !== cur) { LN.gen = null; return; } if (!laneQuiet()) { LN.gen = null; yield; continue; } const g = LN.gen || (LN.gen = laneObsG(3)); if (g.next().done) LN.gen = null; yield; }
+      while (cv === cur && tiltUp(cv)) yield;   // (B712: not measured with its cab tipped forward: the way out is the shut truck's)
       if (cv === cur && wideCar(cv) && laneQuiet()) cv.way = { key: wayKey(cv), w: laneWay(cv, 1) }; })(), true);
   }
   // (a car's slices and bands in its own frame (its root's, on the table): the lowest and the highest z of what it has there; its
@@ -7378,7 +7379,7 @@ const Garage3D = (function () {
     return L;
   }
   // THE CAB TILTED FORWARD (B664, the user's choice 24. 12. on the page Odločitve: »Cela kabina se nagne naprej, vidi se motor«): a truck with
-  // the cab over its engine (its look's cabTilt, TITAN alone) has no bonnet: a tap on the cab turns the whole cab forward on the hinge
+  // the cab over its engine (its look's cabTilt: TITAN and, B712, CISTERNA, AVTOVOZ, VETRNICA) has no bonnet: a tap on the cab turns the whole cab forward on the hinge
   // across its front foot, as such trucks do, the engine under it in sight. The cab is every triangle of the body (the paint and the
   // inside) wholly at or over the cab's foot (y0) from its rear wall on (x0), but the look's parts that stay with the chassis (keep, by
   // their ranges) and the engine's own pieces that stand up into the cab (stay: boxes, a triangle wholly in one). Set by its vertices as
