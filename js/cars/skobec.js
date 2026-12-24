@@ -283,6 +283,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const CARP = [0.075, 0.075, 0.08], BLK = [0.04, 0.04, 0.045], BK = [-1, 0, 0], inn = (x) => Object.assign({ n: 4 }, IN, x);
           K.face([[-1.65, 0.265, 0.78], [0.78, 0.265, 0.78], [0.78, 0.265, -0.78], [-1.65, 0.265, -0.78]], CARP, IN);
           K.box(0.05, 0.265, 0, 1.1, 0.12, 0.26, 0, CARP, CARP, true, IN);
+          K.rect(0.8, 0.447, 0, 1.5, 0.365, CARP, Object.assign({ dir: '-x' }, IN));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
           const prof = (z) => [[0.9, 0.91], [0.66, 0.875], [0.55, 0.85], [0.51, 0.77], [0.54, 0.63], [0.72, 0.59], [0.88, 0.65]].map(([x, y]) => [x, y, z]);
           K.skin([-0.78, -0.14, 0.14, 0.78].map(prof), (k, e) => e === 2 || e === 3 ? PL2 : PL, PL, PL, IN);
           const DZ = -0.36;

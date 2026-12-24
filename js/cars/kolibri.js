@@ -304,6 +304,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the carpet over the floor, the tunnel up the middle
           K.face([[-1.52, 0.217, 0.65], [0.68, 0.217, 0.65], [0.68, 0.217, -0.65], [-1.52, 0.217, -0.65]], CARP, IN);
           K.box(0.05, 0.215, 0, 1.0, 0.11, 0.24, 0, CARP, CARP, true, IN);
+          K.rect(0.68, 0.41, 0, 1.3, 0.39, CARP, Object.assign({ dir: '-x' }, IN));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
           // the dashboard: one skin across, its face falling to the knees, its top under the cowl's; the binnacle over the two dials on the
           // driver's side (left: their rims, the scales' ticks, the needles), the vents, the radio with its lit display and knobs, the
           // heater's three knobs, the round vents at the ends, the glovebox's lid

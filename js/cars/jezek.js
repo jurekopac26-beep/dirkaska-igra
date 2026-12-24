@@ -286,6 +286,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[0.8, 0.31, DZ - 0.05], [0.8, 0.31, DZ + 0.04], [0.82, 0.38, DZ + 0.04], [0.82, 0.38, DZ - 0.05]], ALU, [-0.9, 0.3, 0], CI);
           face([[0.8, 0.27, DZ + 0.09], [0.8, 0.27, DZ + 0.14], [0.83, 0.39, DZ + 0.14], [0.83, 0.39, DZ + 0.09]], ALU, [-0.9, 0.3, 0], CI);
           face([[0.76, 0.24, DZ - 0.28], [0.76, 0.24, DZ - 0.19], [0.85, 0.36, DZ - 0.19], [0.85, 0.36, DZ - 0.28]], PL3, [-0.9, 0.3, 0], CI);
+          K.rect(0.9, 0.446, 0, 1.5, 0.43, CARP, Object.assign({ dir: '-x' }, CI));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
           // the cards inside the two doors' skins (each going with its door's part): the cloth insert over a cyan line, the arm rest, the
           // pull, the pocket, the speaker's grille
           for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.83, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z', r = (x, y, lift, w, h, col) => K.rect(x, y, z - sd * lift, w, h, col, Object.assign({ dir }, oo));

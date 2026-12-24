@@ -297,6 +297,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([-0.06, 0.5, 0.06], [-0.26, 0.57, 0.06], 0.013, PL3, inn());
           // the pedals (no interior mirror: hanging from the roof it would hold the roof up, crash.test.mjs's roof field)
           for (const dz of [-0.1, 0, 0.1]) face([[0.82, 0.37, DZ + dz - 0.03], [0.82, 0.37, DZ + dz + 0.03], [0.84, 0.45, DZ + dz + 0.03], [0.84, 0.45, DZ + dz - 0.03]], [0.5, 0.5, 0.53], [-0.9, 0.3, 0], IN);
+          K.rect(0.93, 0.49, 0, 1.2, 0.37, CARP, Object.assign({ dir: '-x' }, IN));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
           // the doors' cards (inside each long door, going with it): a yellow insert, the arm rest with its switches, the pull, the speaker
           for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.84, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z';
             K.rect(0.03, 0.67, z, 1.3, 0.44, PL, Object.assign({ dir }, oo));

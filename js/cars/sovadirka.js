@@ -199,6 +199,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (the bulkhead behind the seats stands on the rear arch's end, its ring raised to the arch: under it, outside the tub's inner wall,
         // a gap to the floor; closed here, facing the cockpit)
         for (const sd of [-1, 1]) K.face(sd > 0 ? [[-0.706, 0.19, 0.78], [-0.706, 0.19, 0.54], [-0.706, 0.335, 0.54], [-0.706, 0.335, 0.78]] : [[-0.706, 0.19, -0.54], [-0.706, 0.19, -0.78], [-0.706, 0.335, -0.78], [-0.706, 0.335, -0.54]], K.lining, { part: 'body' });
+        // (the doors open, user 24. 12. 2026: each door's card going with it, leather with a darker pull strap; the scuttle's wall facing the
+        // cockpit, from the floor up behind the dashboard between the tub's walls: no seeing past the hinge into the engine bay; the wall
+        // between the cockpit and the boot behind the seats. The inner block's, drawn with a door open)
+        for (const sd of [-1, 1]) { const od = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
+          K.rect(-0.16, 0.485, sd * 0.775, 0.74, 0.33, IN, od); K.rect(-0.16, 0.56, sd * 0.772, 0.5, 0.03, D, od); }
+        K.rect(0.27, 0.47, 0, 1.56, 0.52, D, { dir: '-x', inner: true, part: 'body' });
+        K.rect(-0.7, 0.47, 0, 1.08, 0.56, K.lining, { dir: 'x', inner: true, part: 'body' });
         // ---- the hinges: the bonnet at the aeroscreen, the boot lid at the deck, the doors at their front edges, the fairing, the screen ----
         K.hinge('hood', [0.28, 0.83, -0.6], [0.28, 0.83, 0.6]);
         K.hinge('trunk', [-1.1, 0.88, -0.6], [-1.1, 0.88, 0.6]);

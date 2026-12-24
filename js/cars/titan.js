@@ -212,6 +212,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the seats on their boxes down to the floor (1.2); no hidden face: the seats without a bottom, the dashboard without its front and bottom
           for (const z of [DZ, -DZ]) { K.box(2.0, 1.2, z, 0.5, 0.42, 0.55, 0, D, SEAT, true, IN);
             K.plate([[1.8, 1.6, z - 0.275], [1.636, 2.332, z - 0.245], [1.636, 2.332, z + 0.245], [1.8, 1.6, z + 0.275]], 0.1, SEAT, IN); }
+          // the doors' cards (inside each door, going with it, user 24. 12. 2026: a bare door once it is open): the panel and its arm rest
+          for (const sd of [-1, 1]) { const od = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
+            K.rect(1.76, 1.57, sd * 1.19, 1.4, 0.72, SEAT, od); K.rect(1.7, 1.52, sd * 1.187, 1.0, 0.1, BLK, od); }
           // the dashboard, its face leaning back; on it (dt: up the face 0..1) the driver's dark panel with two lit dials, the middle's screen
           const dt = (t, z, q) => [2.36 + 0.11 * t - 0.958 * q, 1.6 + 0.37 * t + 0.285 * q, z], BK = [-0.958, 0.285, 0];
           const pane = (z, w, t0, t1, q, col) => F([dt(t0, z - w / 2, q), dt(t0, z + w / 2, q), dt(t1, z + w / 2, q), dt(t1, z - w / 2, q)], col, BK);

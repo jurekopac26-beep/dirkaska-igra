@@ -266,7 +266,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, (k) => k === 2 ? WH : [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, ALU, inn({ n: 3 }));
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.042, PL, inn({ n: 6, capA: [0.25, 0.25, 0.27], capB: null }));
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.042, PL, inn({ n: 5, capA: [0.25, 0.25, 0.27], capB: null }));
             K.bar(at(0, 0, 0.02), [0.5, 0.75, DZ], 0.028, PL, inn()); }
           // the front seats: buckets (the cushion between its bolsters, the back with its shoulder wings, the head's part in one piece
           // with it), the harness's two red straps over the back
@@ -292,6 +292,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the pedals (three drilled plates) (no interior mirror: hanging from the roof it would hold the
           // roof up, crash.test.mjs's roof field)
           for (const dz of [-0.1, 0, 0.1]) face([[0.74, 0.34, DZ + dz - 0.03], [0.74, 0.34, DZ + dz + 0.03], [0.76, 0.43, DZ + dz + 0.03], [0.76, 0.43, DZ + dz - 0.03]], ALU, [-0.9, 0.3, 0], IN);
+          K.rect(0.85, 0.445, 0, 1.5, 0.29, CARP, Object.assign({ dir: '-x' }, IN));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
           // the doors' cards (inside each door, going with it): the cloth insert, the arm rest, the pull, the pocket, the speaker
           for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.83, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z';
             K.rect(0.02, 0.66, z, 1.18, 0.36, PL, Object.assign({ dir }, oo));

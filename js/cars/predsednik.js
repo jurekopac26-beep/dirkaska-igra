@@ -292,6 +292,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the pedals: the parking brake's (far left), the wide brake pedal, the accelerator hinged at the floor
           { const PED = [0.3, 0.3, 0.32], ped = (x, y0, y1, z0, z1) => face([[x, y0, z0], [x, y0, z1], [x + (y1 - y0) * 0.3, y1, z1], [x + (y1 - y0) * 0.3, y1, z0]], PED, [-0.9, 0.3, 0], IN);
             ped(1.08, 0.36, 0.43, DZ - 0.07, DZ + 0.05);
+            K.rect(1.2, 0.436, 0, 1.6, 0.35, CARP, Object.assign({ dir: '-x' }, IN));   // (the footwell's front wall, from the carpet up into the dashboard: no seeing under it through the bay and out of the far wheel arch)
             ped(1.1, 0.275, 0.43, DZ + 0.11, DZ + 0.165);
             ped(1.1, 0.44, 0.5, -0.8, -0.73); }
           // the partition: chrome along its top on both faces, a burl panel, the clock and a cabinet between the jump seats; the rear
