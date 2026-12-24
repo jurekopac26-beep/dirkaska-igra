@@ -136,4 +136,18 @@ Dodano 24. 12. po prvem pregledu:
 | 3050 m | ![A](../slike/pikes-demo-2412/mnozica-3050m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3050m-b-redkeje.webp) |
 | 3200 m | ![A](../slike/pikes-demo-2412/mnozica-3200m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3200m-b-redkeje.webp) |
 
+### Neodvisni ogled, točke 1–5 (24. 12. 2026)
+
+Samo videz, samo asfaltna proga (stikalo `PK_REDKO` v `js/world-pikes.js`); makadamska proga podnevi enaka (razlika slik pri 2700 in 3300 m: 0 %).
+
+| Točka | Prej → potem | Slika |
+|---|---|---|
+| 1. Skoraj črna pobočja v senci (3250–3300 m levo, 2550 m desno, 2850 m) | Senčna stran pobočij dobi ob močnem soncu dopolnilno svetlobo neba (jakost 2,0, topel odtenek); dež in noč nespremenjena. Slika v meniju je narejena na novo. | `docs/slike/pikes-demo-2412/ogled-1-pobocje-3300m-prej-potem.webp` |
+| 2. Reševalno vozilo na rjavem kvadru (3050 m) | Vozila iščejo ravno mesto v ±60, 90, 150, 220 m (razlika višin do 0,25 m). Nova mesta: 664, 1948, 2936, 4406, 5360 m od starta; razlika višin 0,12–0,23 m (prej do 0,97 m). | `ogled-2-vozilo-3050m-prej-2936m-potem.webp` |
+| 3. Megla 2700–3000 m čez asfalt | Megle ni do 9 m od osi, polna šele pri 30 m; prosojnost 0,36/0,44 → 0,20/0,24; barva svetlejša; ponoči ×0,3. | `ogled-3-megla-2700m-prej-potem.webp` |
+| 4. Podvojena tabla z imenom ceste na startu | Tabla na strehi vhodne postaje s stebričkoma je odstranjena, ostane napis na čelu nadstreška. | `ogled-4-start-prej-potem.webp` |
+| 5. Svetli poševni trakovi (3250–4950 m) | Prašni delci: velikost 4–8 → 2,2–4,2, prosojnost 0,3 → 0,13; ponoči svetlost ×0,12, ob mraku ×0,7. | v slikah točk 1 in 3 |
+
+Ni spremenjeno: »črn madež« desno pri 3050 m so sence skal čez cesto; »vrste bež kock čez cesto« za startom v pogledu kamere za avtom nismo našli. Nočna zatemnitev prašnih delcev velja tudi za makadamsko progo (podnevi je enaka). Meritev na telefonu (844×390): `pikes` 134 klicev risanja (največ 170), 389 tisoč oglišč (največ 486 tisoč); `pikesg` 131 (143), 458 tisoč (524 tisoč); meje iz `tests/golden/perf.json` so izpolnjene. Golden posnetke je treba obnoviti prek `golden.yml`.
+
 Odprta vprašanja za uporabnika (ni izvedeno): ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni; **noč 0–3900 m** (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom). B ni izveden: nočna svetloba je v skupnem `js/render.js` in velja za vse proge, zato bi jo po odločitvi dodali z zastavico proge.
