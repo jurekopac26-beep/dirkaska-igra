@@ -121,7 +121,7 @@ Proga prevožena v pogledu za avtom na 40 mestih (0–3900 m, vsakih 100 m) in p
 1. **Izpuščene stavbe OSM** (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L) in **spodnja postaja vzpenjače** (3554 D; tir je, stavbe ni): riše jih skupni `js/world-gore.js`. Slike `stavbe-345m.png`, `postaja-3545m.png`. Možnosti: a) pustiti; b) ločena naloga v skupnem graditelju. **Priporočilo: b**, najprej postaja vzpenjače (vidna s ceste).
 2. **Vmesni drogovi in žica na dolgih razponih** (364 m pred štartom do 210 m, 173 m in 469 m med 1678 in 2312 m, 478 m do 2895 m): zemljevid ima vod, vmesnih drogov pa ne. Slike `vod-285m.jpg`, `vod-1655m.jpg`, `razpon-1805m.jpg`. Možnosti: a) samo kartirani drogovi (zdaj); b) vmesni drogovi na ~50 m po črti voda (domneva). **Priporočilo: a** (b ni po viru).
 3. **Transformatorji** (`power=transformer`: 2895 m D 15,5 m od osi, 1247 m D 51 m): zemljevid ne da oblike. Slika `transformator-2885m.png`. Možnosti: a) brez; b) transformator na dveh drogovih pri 2895 m (običajna oblika, a domneva). **Priporočilo: a**, dokler ni vira za obliko.
-4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga.
+4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga. **Odgovor uporabnika 24. 12.: b**, na svoji veji.
 5. **Znak »stop«** (`highway=stop`, 499 m D, 2,9 m od osi): znake dela #1537; samo vpisano, da se ne podvaja.
 
 ## Tretja faza: odgovori uporabnika (23. 12. 2026)
@@ -163,9 +163,11 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 **Slike**: obnovljenih 14 slik `dodelava*.webp` v `docs/slike/koli/` (manjkale so po združitvi).
 
 **Vprašanja** (sliki sta v `docs/slike/koli/`):
-1. **Zasnežene smreke (tykky)**: iz belega stebra štrli trda temno zelena kepa (npr. 3500, 3600 in 3850 m L). Slika [`faza3-smreke-a-b.webp`](../slike/koli/faza3-smreke-a-b.webp) (levo a, desno b). Možnosti: a) pustiti; b) ožje jedro, zelene ostane malo. **Priporočilo: b** (samo videz, oglišč enako).
-2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): mreža tal ima 5 m korak, zato ima strmina gube in nazobčan rob. Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga.
+1. **Zasnežene smreke (tykky)**: iz belega stebra štrli trda temno zelena kepa (npr. 3500, 3600 in 3850 m L). Slika [`faza3-smreke-a-b.webp`](../slike/koli/faza3-smreke-a-b.webp) (levo a, desno b). Možnosti: a) pustiti; b) ožje jedro, zelene ostane malo. **Priporočilo: b** (samo videz, oglišč enako). **Odgovor uporabnika 24. 12.: b, narejeno** (`tykky`: jedro 0,11 višine namesto 0,15; slika [`faza3-smreke-pred-po.webp`](../slike/koli/faza3-smreke-pred-po.webp), levo prej, desno potem).
+2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): rebrasto steno riše zunanji rob zameta zgornje ceste, ki pade naravnost do tal (`js/world-gore.js`, `vProf`). Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga.
 
 **Potreben golden**: `world` za `koli` (razrez kosov); osveži ga Združevanje. Devet izpuščenih stavb OSM ostaja ločena naloga.
 
 **Testi**: test Koli 14/14, povezani lokalni 5/5, `perf` za Koli uspe. Kratki brskalniški krog za Koli: 8 od 11; `world` (golden za Koli), `smoke` (»next race dry« po dežju v meniju) in `perf` (`gneca-killar`, dim in prah) padejo enako na izhodišču `93a3ca5e` brez te spremembe.
+
+**Testi po smrekah**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; kratki brskalniški krog za Koli 8 od 11, padejo `world`, `smoke` in `perf`, torej isti trije testi kot na izhodišču; ali padejo z istimi preverjanji, v tem krogu ni izpisano.

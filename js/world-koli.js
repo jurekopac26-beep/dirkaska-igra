@@ -456,10 +456,10 @@
     return k;
   }
 
-  // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a green core showing between them, a white cap
+  // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a narrow green core just showing between them, a white cap
   function tykky(g, x, y, z, h, R, A) {
     const la = R() * A.TAU, lean = R() * 0.05, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
-    A.ico(g, x + lx * h * 0.3 + (R() - 0.5) * h * 0.08, y + h * 0.36, z + lz * h * 0.3 + (R() - 0.5) * h * 0.08, h * 0.15, 2.4, R() < 0.5 ? NEEDLE : NEEDLE2, R, 0.3);
+    A.ico(g, x + lx * h * 0.3 + (R() - 0.5) * h * 0.08, y + h * 0.36, z + lz * h * 0.3 + (R() - 0.5) * h * 0.08, h * 0.11, 2.9, R() < 0.5 ? NEEDLE : NEEDLE2, R, 0.3);
     for (let k = 0; k < 4; k++) {
       const f = 0.18 + k * 0.2, r = h * (0.2 - k * 0.035), w = 0.95 + R() * 0.05, col = k === 1 && R() < 0.4 ? RIME : SNOWC;
       A.ico(g, x + lx * h * f, y + h * f, z + lz * h * f, r, 1.25, [col[0] * w, col[1] * w, col[2] * w], R, 0.35);
