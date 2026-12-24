@@ -121,9 +121,10 @@ try {
   const off = await run({}, () => { const P = window.__game.race.player, I = Render.crashInfo(), me = I.cars.find(q => q.player);
     Core.applyDamage(P, 0.12, P.m.len / 2, 0); Render.frame(0.016, 1, P, 'chase', {});
     const I2 = Render.crashInfo(), me2 = I2.cars.find(q => q.player);
-    return { XC: I.XC, XR: Object.assign({}, Core.XR), xOn: me.xOn, xd: me.xd, dense: I.cars.filter(q => q.xd).length, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, cl: me2.cl.length, shards: I2.shards, ground: I2.ground }; });
+    return { XC: I.XC, XR: Object.assign({}, Core.XR), xOn: me.xOn, xd: me.xd, dense: I.cars.filter(q => q.xd).length, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, cl: me2.cl.length, shards: I2.shards, ground: I2.ground, panes: Core.panesOf(P.m).filter((q, i) => P.pane.out[i]).map(q => q.id).join(' '), win: Render.viewOf(P).winBroken.join(''), pic: Object.keys(Render.viewOf(P).xpK || {}).join(' ') }; });
   T.check('off by default: no switch on (Core: roll, bump, ai, handle, glass; Render: body, glass, paint, parts, drag, dust), no car dense, the body as the kit built it', JSON.stringify(off.r.XR) === '{"roll":0,"bump":0,"ai":0,"handle":0,"glass":0}' && !off.r.XC.parts && !off.r.XC.drag && !off.r.XC.dust && !off.r.XC.body && !off.r.XC.glass && !off.r.XC.paint && !off.r.xOn && off.r.dense === 0 && off.r.outerN === off.r.kit, JSON.stringify(off.r));
-  T.check('off: a dent the old way (no clusters), nothing on the road', off.r.cl === 0 && off.r.shards === 0 && off.r.ground === 0, JSON.stringify(off.r));
+  T.check('off: a dent the old way (no clusters), nothing lying on the road; the big knock at the nose breaks one pane, the windscreen (Core.PANE, #2098 K103): its picture alone, its shards in the air',
+    off.r.cl === 0 && off.r.ground === 0 && off.r.panes === 'W' && off.r.win === '1000' && off.r.pic === 'W' && off.r.shards > 0 && off.r.shards <= 40, JSON.stringify(off.r));
   T.check('off: no page errors', !off.errors.length, off.errors.slice(0, 3).join(' | '));
 
   // 2.-5. on (Normalni)
@@ -304,9 +305,9 @@ try {
   T.check('Kolibri: no page errors', !kt.errors.length, kt.errors.slice(0, 3).join(' | '));
   // the table only the Kolibri's, only with its switches on
   const ko = await run({ carId: 'kolibri' }, () => { const P = window.__game.race.player, v = Render.viewOf(P); Core.applyDamage(P, 0.3, P.m.len / 2, 0); for (let k = 0; k < 6; k++) Render.frame(0.05, 1, P, 'chase', {});
-    return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: v.body.material.customProgramCacheKey(), mesh: !!v.xtO }; });
+    return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: v.body.material.customProgramCacheKey(), mesh: !!v.xtO, panes: Core.panesOf(P.m).filter((q, i) => P.pane.out[i]).map(q => q.id).join(' '), pic: Object.keys(v.xpK || {}).join(' '), win: v.winBroken.join('') }; });
   const tt = await run({ xBody: 1, xGlass: 1 }, () => { const P = window.__game.race.player; return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: Render.viewOf(P).body.material.customProgramCacheKey() }; });
-  T.check('Kolibri off (the default): no table, the body\'s material as ever but for its side scrapes and its broken panes cut out (dirtyCarCgXS: XC.pane, on by default since 14. 12.; kolibri.test.mjs); another car with the switches on: no table either', ko.r.xt === null && ko.r.key === 'dirtyCarCgXS' && !ko.r.mesh && tt.r.xt === null && tt.r.key === 'dirtyCarCg' && !ko.errors.length && !tt.errors.length, JSON.stringify({ off: ko.r, tornado: tt.r }));
+  T.check('Kolibri off (the default): no table, the body\'s material as ever but for its side scrapes and its broken panes cut out (dirtyCarCgXS: XC.pane, on by default since 14. 12.; kolibri.test.mjs), the big knock at its nose one pane, the picture of the windscreen alone (Core.PANE, #2098 K103); another car with the switches on: no table either', ko.r.xt === null && ko.r.key === 'dirtyCarCgXS' && ko.r.mesh && ko.r.panes === 'W' && ko.r.pic === 'W' && ko.r.win === '1000' && tt.r.xt === null && tt.r.key === 'dirtyCarCg' && !ko.errors.length && !tt.errors.length, JSON.stringify({ off: ko.r, tornado: tt.r }));
 
   // 10. the cars being reworked (the Medved, the Kozorog, the Lev R): the table theirs too (the spoiler: a wing where the car has one);
   // a crushed end caves the roof in, the harder the knock the deeper (the roof's own top, what lies on it left out)

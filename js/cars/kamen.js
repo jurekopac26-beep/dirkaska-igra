@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.07, thr: -0.015, liftP: 0, pwr: 0.03, out: 1.1, turn: 0.7, w: 0.9, tv: 1.25 },   // (the AWD layer: steady, straightens quickly; its own bx, coast, thr, pwr, out, turn, w, tv)
     stats: { power: 10, grip: 1, weight: 1, drift: 10 },
     price: 70000, pk: 'open', field: ['kamen'], fieldN: 5, fill: ['miska', 'kolibri'],   // (5 of its own: its field and 40 of its pieces in view within the phone's budget; a bigger race: the rest these two, about its pace)
+    // (its three panes (the cab's windscreen and its two door windows; no window in the cab's back wall); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.34, lz: 0, k: 'W' }, { id: 'DL', g: 2, lx: 0.18, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: 0.18, lz: 0.9, k: 'DR' }],
     snd: { kind: 'diesel', hz: 0.85, turbo: 0.7, loud: 1.3 },
     expect: { t100: [6.01, 7.06], vmax: [135, 143], latG: [1.79, 1.89], d100: [33.7, 37.3] },
     partNames: { spareL: 'spare wheel', spareR: 'spare wheel', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps', wiperFront: 'windscreen wipers' },

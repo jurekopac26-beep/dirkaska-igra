@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.03, out: 0.95, turn: 1.1, w: 0.98 },   // (the AWD layer: steady, straightens quickly; its own turn, w)
     stats: { power: 10, grip: 10, weight: 4, drift: 4 },
     price: 150000, pk: 'unl', field: ['skorpijon'],
+    // (its panes, core.js PANE, #2098 K133: the canopy's windscreen, the rear window, each door's glass and each side's fixed canopy glass (ahead of the door and behind it: one pane, one picture); a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.22, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.3, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.07, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.07, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: 0.1, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: 0.1, lz: 1, k: 'QR' }],
     snd: { kind: 'hybrid', hz: 1, loud: 1.1 },
     expect: { t100: [2.07, 2.43], vmax: [302, 321], latG: [2.48, 2.58], d100: [20.2, 22.3] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail light', tailR: 'right tail light' },
