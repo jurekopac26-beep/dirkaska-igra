@@ -114,7 +114,7 @@ const [KOS, KOSOV] = (process.env.DELI_KOS || '1/3').split('/').map(Number);
 const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)).filter((m, i) => i % KOSOV === KOS - 1), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];   // (js/deli/skriti.js: drawn in the inner block, under the bonnet and in the arches)
 // a car whose shell has its stock suspension part drawn and leaves it out for the garage's (K.fitted): only there may the shell be smaller, never larger
-const SWAPS = { skobec: ['vzmeti', 'amortizerji', 'stabilizatorji'] };
+const SWAPS = { skobec: ['vzmeti', 'amortizerji', 'stabilizatorji'], bizon: ['filter_zraka'] };   // (BIZON: a filter fitted takes the eight open stacks' place)
 for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   for (const id of Object.keys(mo).filter(id => D.has(id))) for (let k = 1; k <= 16; k++) {   // (every element drawn that it has a mount for: sklop 2's too)
     const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k, swap = (SWAPS[M.id] || []).includes(id), shell = (n, n0) => swap ? n <= n0 : n === n0;

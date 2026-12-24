@@ -67,7 +67,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
 
 // ---- 2. the world (built here, tests/lib/svet.js): the flat roofs there, nothing upright in front of the race's barriers ----
 {
-  const { T: W, scene, ctx } = buildWorld(C, 'zurich'), ZD = require('vm').runInContext('ZH_DATA', ctx), CELL = 20;
+  const { T: W, scene, out, ctx } = buildWorld(C, 'zurich'), ZD = require('vm').runInContext('ZH_DATA', ctx), CELL = 20;
   const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map(), flat = new Map();
   for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
   const near = (x, z) => { let q = 1e9, j = -1; const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
@@ -76,6 +76,19 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   // the houses tagged with a flat roof in OSM, by the cell of their centre (the world leaves out outlines under 20 m²)
   const houses = ZD.bld.filter((b, k) => ZD.roof[k] === '4' && b[2] * b[3] >= 20).map(b => ({ x: b[0], z: b[1], lo: 1e9, up: [] }));
   for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
+  // the yards: the points in the box of a house with its own outline (ZD.out) that stand 2.5 m or more off every house's outline; no roof belongs over them
+  const outOf = new Map(ZD.out.map(([n, f]) => [n, Array.from({ length: f.length / 2 }, (_, k) => [f[2 * k], f[2 * k + 1]])])), yard = new Map(), yards = [], byCell = new Map();
+  const foot = ZD.bld.map((b, n) => outOf.get(n) || [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([u, v]) => [b[0] + Math.cos(b[4]) * u * b[2] / 2 - Math.sin(b[4]) * v * b[3] / 2, b[1] + Math.sin(b[4]) * u * b[2] / 2 + Math.cos(b[4]) * v * b[3] / 2]));
+  const off = (P, x, z) => { let q = 1e9, ins = false;   // (how far off an outline, 0 inside it)
+    for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, za] = P[a], [xb, zb] = P[b], dx = xb - xa, dz = zb - za; if ((za > z) !== (zb > z) && x < xa + (z - za) / dz * dx) ins = !ins;
+      const t = Math.max(0, Math.min(1, ((x - xa) * dx + (z - za) * dz) / (dx * dx + dz * dz || 1))); q = Math.min(q, Math.hypot(x - xa - dx * t, z - za - dz * t)); }
+    return ins ? 0 : q; };
+  ZD.bld.forEach((b, n) => { const r = Math.hypot(b[2], b[3]) / 2 + 3;
+    for (let u = Math.floor((b[0] - r) / CELL); u <= Math.floor((b[0] + r) / CELL); u++) for (let v = Math.floor((b[1] - r) / CELL); v <= Math.floor((b[1] + r) / CELL); v++) (byCell.get(u + ',' + v) || byCell.set(u + ',' + v, []).get(u + ',' + v)).push(n); });
+  for (const [n] of outOf) { const b = ZD.bld[n], co = Math.cos(b[4]), si = Math.sin(b[4]);
+    for (let u = -b[2] / 2 + 1.5; u < b[2] / 2 - 1; u += 3) for (let v = -b[3] / 2 + 1.5; v < b[3] / 2 - 1; v += 3) { const x = b[0] + co * u - si * v, z = b[1] + si * u + co * v, k = key(x, z);
+      if ((byCell.get(k) || []).some(m => off(foot[m], x, z) < 2.5)) continue;
+      const h = { x, z, n, lo: 1e9, hi: -1e9 }; yards.push(h); (yard.get(k) || yard.set(k, []).get(k)).push(h); } }
   const front = new Map(), kerbs = new Map(), KERB = [[0.72, 0.71, 0.68], [0.36, 0.36, 0.35], [0.47, 0.46, 0.44]];   // (a side street's kerb: its granite, face and setts, js/world-zurich.js)
   const place = (i, lat) => Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left');
   scene.traverse(m => {
@@ -95,6 +108,11 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
       if (Math.abs(ny) / l > 0.6) {   // (a face that covers a house's centre: the lowest is the ground, a level one well above it its roof)
         const x0 = Math.floor(Math.min(A[0], B[0], D[0]) / CELL), x1 = Math.floor(Math.max(A[0], B[0], D[0]) / CELL), z0 = Math.floor(Math.min(A[2], B[2], D[2]) / CELL), z1 = Math.floor(Math.max(A[2], B[2], D[2]) / CELL);
         if ((x1 - x0) * (z1 - z0) > 100) continue;
+        for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) for (const h of yard.get(a + ',' + b) || []) {
+          const s = (P, Q) => (Q[0] - P[0]) * (h.z - P[2]) - (Q[2] - P[2]) * (h.x - P[0]), u = s(A, B), v = s(B, D), w = s(D, A), sum = u + v + w;
+          if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) || Math.abs(sum) < 1e-9) continue;
+          const y = (v * A[1] + w * B[1] + u * D[1]) / sum; h.lo = Math.min(h.lo, y); h.hi = Math.max(h.hi, y);
+        }
         for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) for (const h of flat.get(a + ',' + b) || []) {
           const s = (P, Q) => (Q[0] - P[0]) * (h.z - P[2]) - (Q[2] - P[2]) * (h.x - P[0]), u = s(A, B), v = s(B, D), w = s(D, A);
           if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0)) continue;
@@ -112,6 +130,10 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   });
   const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
   check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
+  // (the halls with their own outline whose roof the yard's points fall under count too: 10 on 24. 12. 2026, 108 houses while a pitched roof stood on the outline's box)
+  const hung = new Set(yards.filter(h => h.hi > h.lo + 5).map(h => h.n));
+  check('the world: a pitched roof stands over its house\'s own outline, not over the yard in the outline\'s box (at most 20 houses with a face 5 m over a yard\'s ground)',
+    yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit >= 350, `${hung.size} houses over ${yards.length} yard points, ${out.stats.roofsFit} roofs cut to the outline`);
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));
