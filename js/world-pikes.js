@@ -12,15 +12,15 @@
     hex, ico, lerp, pikesProps, rng, rock, sstep, valueNoise2, vary, waterMat
   } = API;
   let T;   // (World's, for the build under way)
-  /* a prototype for a question to the user (off unless the address says ?pkredko=1; docs/proge/pikes.md): a thinner crowd between 2700 and 3450 m of the race:
-     every second fans' camp on the W's is left out (tent, flag, car, group) and every second spot of the other spectators there stays empty (hashed by the
-     place); marshals, crews and photographers stay. Every caller goes on as if the fan stood there and the random numbers are drawn as before, so the
-     spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
+  /* the thinner crowd between 2700 and 3450 m of the race (the user's choice of 24. 12. 2026, docs/proge/pikes.md; the paved road only, the gravel one
+     keeps its own): every second fans' camp on the W's is left out (tent, flag, car, group) and every second spot of the other spectators there stays
+     empty (hashed by the place); marshals, crews and photographers stay. Every caller goes on as if the fan stood there and the random numbers are
+     drawn as before, so the spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
   let pkSkip = false;
-  const PK_REDKO = (() => { try { return /[?&]pkredko=1\b/.test(location.search); } catch (_) { return false; } })();
+  let PK_REDKO = false;   // (set for the build under way, below)
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
-  const crowdPut = !PK_REDKO ? crowdPut0 : (C, x, y, z, fx, fz, o, row) => pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
-  API.sync.push(() => { ({ T } = API); });
+  const crowdPut = (C, x, y, z, fx, fz, o, row) => !PK_REDKO ? crowdPut0(C, x, y, z, fx, fz, o, row) : pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
+  API.sync.push(() => { ({ T } = API); PK_REDKO = !!(T && T.def) && T.def.roadSurface !== 'makadam'; });
 
   /* ================= PIKES PEAK (theme 'pikes') =================
      An open 6.3 km mountain road (s = 0 at the bottom, T.len at the summit) that climbs ~440 m. Only a corridor around the road is built.
@@ -1246,7 +1246,7 @@
         if (camps.some(c => (c[0] - x) ** 2 + (c[1] - z) ** 2 < 15 * 15)) continue;
         const ri = nn.i, rx = T.px[ri], rz = T.pz[ri], yaw = face(x, z, rx, rz), rot = Math.atan2(rz - z, rx - x) + PI / 2;   // (tents and cars side-on to the road)
         camps.push([x, z]);
-        const off = PK_REDKO && camps.length % 2 === 0;   // (the prototype of a thinner crowd: this camp is left out; its random numbers are drawn and its place is kept all the same)
+        const off = PK_REDKO && camps.length % 2 === 0;   // (the thinner crowd: this camp is left out; its random numbers are drawn and its place is kept all the same)
         if (free(x, z, 2.2)) { const tc = K.fans[Math.floor(R() * K.fans.length)]; if (!off) K.tent(x, z, rot, tc); K.CR.block(x, z, 3.6, 3.6, rot); }
         const fx = x + Math.cos(rot) * 2.8, fz = z + Math.sin(rot) * 2.8; if (free(fx, fz, 0.5)) { if (off) { R(); R(); } else flag(fx, fz, 5.2 + R() * 1.5); }
         const cxp = x - Math.cos(rot) * 5.2, czp = z - Math.sin(rot) * 5.2;
@@ -4477,11 +4477,11 @@
       const hard = (x, z) => { if (pkRedko(x, z)) return true; for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // huts, pads, car parks
       const M = { first: 2.8, gap: 1.05, below: 0.6, maxSlope: 0.55, excluded: hard, sit: 0.3, flag: 0.08, keepBar: 1.6 };
       const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, sStart + 70), Math.min(sb, sFin - 50), side, Object.assign({}, M, o));
-      for (const c of T.corners) { if (c.sev < 3) continue; const sm = (c.i0 + c.i1) / 2 * T.ds; for (const sd of [-1, 1]) run(sm - 20, sm + 20, sd, { rows: 3, dens: 0.6, flag: 0.2, label: 'PK hairpin ' + Math.round(sm - sStart) }); }
+      for (const c of T.corners) { if (c.sev < 3) continue; const sm = (c.i0 + c.i1) / 2 * T.ds; for (const sd of [-1, 1]) run(sm - 20, sm + 20, sd, { rows: 3, dens: Math.abs(sm - sStart - 4842) < 30 ? 0.42 : 0.6, flag: 0.2, label: 'PK hairpin ' + Math.round(sm - sStart) }); }   // (4842 m: the ground after the height model leaves more room above the road there; thinner, so that no more people stand there than before)
       for (const d of [306, 546, 810, 1312, 1404]) { const c = T.corners.find(q => Math.abs(q.s0 - sStart - d) < 20); if (c) run(c.s0 - 8, c.s0 + 46, c.dir, { rows: 3, dens: 0.6, label: 'PK bend ' + d }); }
       for (const sd of [-1, 1]) run(sStart + 2640, sStart + 3400, sd, { rows: 2, dens: 0.2, clump: 0.8, label: "PK W's" });
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 26, s0 + 22, side, { first: 4.9, rows: 2, dens: 0.6, label: 'PK cp+' }); run(s0 - 22, s0 + 18, -side, { first: 3.8, rows: 2, dens: 0.5, label: 'PK cp-' }); });
-      for (const sd of [-1, 1]) run(sStart + 3700, sStart + 4450, sd, { rows: 2, dens: 0.3, clump: 0.95, below: 0.2, label: 'PK ridge' });
+      for (const sd of [-1, 1]) run(sStart + 3700, sStart + 4450, sd, { rows: 2, dens: sd > 0 ? 0.1 : 0.3, clump: 0.95, below: 0.2, label: 'PK ridge' });   // (the right side: after the height model it is the high side for longer; thinner, so that the groups stay as few as they were)
       for (const sd of [-1, 1]) { crowdRun(CR, sStart + 60, sStart + 120, sd, Object.assign({}, M, { rows: 3, dens: 0.55, label: 'PK after start' })); crowdRun(CR, sFin - 90, sFin - 40, sd, Object.assign({}, M, { rows: 3, dens: 0.6, label: 'PK before finish' })); crowdRun(CR, sFin - 40, sFin + 12, sd, Object.assign({}, M, { first: 6.2, rows: 2, dens: 0.55, label: 'PK finish back' })); }
     }
 

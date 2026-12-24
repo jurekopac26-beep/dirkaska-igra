@@ -129,11 +129,11 @@ Dodano 24. 12. po prvem pregledu:
 
 - **Napisi na makadamu** (`pikesg`): table s kraticami radijske postaje in izmišljenih lokalov so zamenjane s splošnimi (»HOT COFFEE«, »TV«, »LIVE«, »SATELLITE«, »RESULTS · CLASS A«).
 - **Slika v meniju** (`assets/tracks/pikes.webp`, `pikes-rain.webp`) je narejena na novo iz sedanje igre (sivkast granit, tundra, zaplate snega). Po združitvi #1581 jo je treba ponoviti zaradi gozdne meje.
-- **Prototip redkejše množice** med Glen Cove in The W's (2700–3450 m), privzeto izklopljen, vklop z `?pkredko=1`: vsak drugi tabor brez šotora, zastave in avta, približno polovica gledalcev v pasu izostane, osebje ostane. Štetje: vseh gledalcev 685 → 626, v pasu 186 → 127, drugod enako. Risanje na štirih mestih: sedanje največ 127 klicev in 408 tisoč oglišč, redkeje 126 in 418 tisoč. Kjer vrsta gledalcev izostane, se lahko pojavi skala ali izgine kos njihove ograje. Odloči uporabnik; do odločitve je igra brez parametra nespremenjena.
+- **Redkejša množica** med Glen Cove in The W's (2700–3450 m), odločitev uporabnika 24. 12. (možnost B: redkeje, gledalci v skupinah; samo asfalt, makadam ostane, kot je): vsak drugi tabor brez šotora, zastave in avta, približno polovica gledalcev v pasu izostane, osebje ostane. Parametra `?pkredko=1` ni več. Štetje v igri (teren po višinskem modelu): v pasu 127 gledalcev (pred odločitvijo in pred terenom 186), vseh na asfaltu 662 (prej 685), na makadamu 436 (prej 438). Teren po modelu je sam odprl več prostora nad cesto na grebenu (3700–4450 m, desno) in ob lasnici pri 4842 m; tam je gostota vrst zmanjšana (0,3 → 0,1 in 0,6 → 0,42), da gledalcev ni več kot prej. Kjer vrsta gledalcev izostane, se lahko pojavi skala ali izgine kos njihove ograje. Golden seznam gledalcev posodobi Združevanje prek `golden.yml`.
 
 | | A, sedanje | B, redkeje |
 |---|---|---|
 | 3050 m | ![A](../slike/pikes-demo-2412/mnozica-3050m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3050m-b-redkeje.webp) |
 | 3200 m | ![A](../slike/pikes-demo-2412/mnozica-3200m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3200m-b-redkeje.webp) |
 
-Odprta vprašanja za uporabnika (ni izvedeno): ali je navijaških šotorov, zastav in gledalcev med Glen Cove in The W's (2700–3450 m) preveč glede na pravilo »gledalcev čim manj« (sliki A/B zgoraj); ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni.
+Odprta vprašanja za uporabnika (ni izvedeno): ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni.
