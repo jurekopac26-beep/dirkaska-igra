@@ -280,9 +280,15 @@
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
+    // (a mount standing 6 mm to 4 cm off the main loft's side, a car whose side falls away under it: a dark neck from the body out to the
+    // flap or the ring, so neither hangs in the air; a mount on the side: none)
+    let neck = 0; try { const LD = K.mainDecal(), g = (k) => LD.prop(x, k), w = g('w'), yl = g('ybelt'), off = Math.abs(z0) - (y <= yl ? w : w + (g('wt') - w) * Math.min(1, (y - yl) / Math.max(0.01, g('yt') - yl)));
+      if (off > 0.006 && off < 0.04) neck = off + 0.003; } catch (e) { neck = 0; }
+    const collar = (uv, col) => { if (neck) uv.forEach((a, i) => { const b = uv[(i + 1) % uv.length], pts = [P(a[0], a[1], -neck), P(b[0], b[1], -neck), P(b[0], b[1], 0.0015), P(a[0], a[1], 0.0015)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); }); };
     if (o.flap) {   // (a flap: a rounded square over the filler, a thin dark gap round it, a lock's barrel)
-      const h = r * 1.15; quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
+      const h = r * 1.15; collar([[-h - 0.006, -h - 0.006], [h + 0.006, -h - 0.006], [h + 0.006, h + 0.006], [-h - 0.006, h + 0.006]], BLK); quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
       if (o.lock) disc(r * 0.28, 0.0045, CHR, 10, h * 0.5, 0); return; }
+    collar(Array.from({ length: K.hi ? 16 : 10 }, (_, i) => { const t = i / (K.hi ? 16 : 10) * Math.PI * 2; return [Math.cos(t) * r * 1.25, Math.sin(t) * r * 1.25]; }), K.shade(c(o.ring), 0.6));
     disc(r * 1.25, 0.0015, c(o.ring), 16); disc(r, o.flush ? 0.003 : 0.008, c(o.cap), 16);
     if (!o.flush) for (let i = 0; i < (K.hi ? 8 : 6); i++) { const a0 = i / (K.hi ? 8 : 6) * Math.PI * 2, a1 = (i + 1) / (K.hi ? 8 : 6) * Math.PI * 2;   // (the cap's raised edge)
       const pts = [P(Math.cos(a0) * r, Math.sin(a0) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.008), P(Math.cos(a0) * r, Math.sin(a0) * r, 0.008)]; K.face(sd > 0 ? pts : pts.slice().reverse(), K.shade(c(o.cap), 0.7), host); }
