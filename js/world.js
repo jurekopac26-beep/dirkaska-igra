@@ -5617,6 +5617,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, begin, step, afterBuild, need, needAll, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, need, needAll, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 
