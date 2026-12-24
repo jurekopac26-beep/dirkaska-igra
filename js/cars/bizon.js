@@ -32,13 +32,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the rear deck, in the wing's part (in place of the high wing on its
-    // tall struts); the rims. No head lamps (an open sports-racer: none), so no place for the garage's. 25 of the 38 (docs/deli.md,
-    // Dirkalni): no lamps or indicators in front, no bonnet (the nose's deck carries the start number and the outlet), no roof, doors
+    // tall struts); the rims. No head lamps (an open sports-racer: none), so no place for the garage's. 26 of the 38 (docs/deli.md,
+    // Dirkalni): no lamps or indicators in front, no bonnet in front (the nose's deck carries the start number and the outlet; the garage's cover top on the rear clamshell's deck: hauba), no roof, doors
     // (the tub's flanks one piece with it), boot lid or windows (the screen a hand high: no tint, no sun strip), no aerial, no rally
     // lamps; no air filter (the stacks open). The mirrors (none stock) on the shoulders beside the screen, the fuel cap on the tub's
     // flank, the exhaust's tips where the megaphones end
     mounts: {
       krilo: { x: -1.9, w: 0.8, part: 'wing' },
+      hauba: { x0: -1.62, x1: -0.6, w: 0.4, rel: true, cells: 3, part: 'cover', knees: [-1.25, -0.89], lift: 0.003, bulge: 0.5, twin: { z: 0.29, k: 0.5, vz: 0.29, vx: -1.38 } },   // (the rear clamshell's deck between the wings' humps, from behind the cockpit to the wing's pylons)
       platisca: {},
       // (sklop 2 · spredaj) the kit on the nose's and the tail's feet, its skirts between the arches; the grille in the radiator's mouth
       // under the nose's leading edge (in the nose: none stock, the mouth black)
@@ -143,6 +144,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           return [[x, topY(x, zi) - 0.012, sd * zi], [x, topY(x, z1) + h, sd * z1], [x, topY(x, z2) + h * 0.85, sd * z2], [x, pr(x, 'ybelt') - 0.015, sd * zo]]; }), P, null, capB || null);
         for (const sd of [-1, 1]) K.part(sd < 0 ? 'fenderL' : 'fenderR', () => bulge(sd, 0.6, [[0.55, 0], [0.95, 0.095], [1.42, 0.095], [2.08, 0]]));
         K.part('cover', () => { for (const sd of [-1, 1]) bulge(sd, 0.58, [[-0.62, 0], [-1.05, 0.12], [-1.6, 0.13], [-2.1, 0.09]], P); });
+        K.part('cover', () => { const o = K.topY; K.topY = topY; try { K.deli('hauba', () => {}); } finally { K.topY = o; } });   // (the garage's engine cover top on the rear clamshell's deck: mounts.hauba; none stock)
         // the radiator's outlet on the nose's deck ahead of the screen, the brake ducts in the nose's front corners, the chin lip
         Dc.top([[0.84, -0.24], [1.06, -0.24], [1.06, 0.24], [0.84, 0.24]], B, 0.005);
         { const xs = L.secs.map(q => q.x).filter(x => x > 0.48 && x < 2.1).concat([0.48, 2.1]).sort((a, b) => a - b);   // (the stripe down the nose: a piece in each segment)

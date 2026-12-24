@@ -199,7 +199,7 @@ try {
       JSON.stringify({ cats: S6.cats, strip: S6.strip, arrows: S6.arrows, panel: S6.panel, next: S6.next }));
     T.check('360×640: the car\'s tap there too, clear of the panel', garOk(S6), JSON.stringify({ gar: S6.gar, mid: S6.mid, hint: S6.hint, panel: S6.panel, on: S6.garOn }));
     await resize(page, 390, 844);
-    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices by class
+    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices the garage's, the same for every class
     const car = await page.evaluate(async () => {
       const g = window.__game;
       g.onAction('to-career'); g.onAction('career-toggle'); await window.__settled('career');
@@ -220,8 +220,8 @@ try {
       JSON.stringify(car.kids.slice(0, 8)));
     T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
-    T.check('the career\'s upgrade prices by class: the LEV S as before (4.000 coins, all three levels 23.000 coins), the MRAVLJA (5.000 coins) no cheaper than it (×1), the TITAN ×2 (8.000 coins; its real price over 100.000), ŠKORPIJON H ×2 (8.000 coins; all three levels 46.000 coins)',
-      /4\.000/.test(car.levs[1]) && /23\.000/.test(car.levs[3]) && /8\.000/.test(car.titan[1]) && /4\.000/.test(car.mravlja[1]) && /23\.000/.test(car.mravlja[3]) && /8\.000/.test(car.skorpijon[1]) && /46\.000/.test(car.skorpijon[3]),
+    T.check('the career\'s upgrade prices the garage\'s (B488), the same for every class: the LEV S, the MRAVLJA, the TITAN and the ŠKORPIJON H 580 coins for the engine\'s first level, 3.070 coins for its third',
+      [car.levs, car.titan, car.mravlja, car.skorpijon].every(c => /^Stopnja 1580\s/.test(c[1]) && /^Dirkalni3\.070\s/.test(c[3])),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
     T.check('no page errors (390×844)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
