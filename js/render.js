@@ -7968,6 +7968,32 @@ const Render = (function () {
     // itself never drawn, its matrices never updated (remerge reads its pieces' own)
     if (v.det && !c.isPlayer && !v.xOn) { v.mrg = true; v.det.updateMatrixWorld = () => {}; ownRnd(() => remerge(v)); }
   }
+  // THE ORKAN'S PANES (#2098 K209; Core.PANE, the model's panes ML and MR): an open cockpit under a halo has no windscreen, the car's only
+  // glass is its two mirrors'. Each mirror's glass is a piece of its own on the housing's rear face (the side the camera behind the car
+  // sees): eight triangles round the point it cracks from (nearer the car's middle, the two sides mirrored), the last 24 points of the
+  // mirror's geometry (userData.mg: the first of them). Its pane out (fMirStep, a frame's look at the car's panes: a big knock's nearest
+  // one, the damage's, a side's old group): five of the eight fall out (the dark housing behind them), three stay, frosted; glass shards
+  // fly from the mirror while it is on the car (the renderer's own random numbers: the race in the browser as it was). The crew's repair
+  // (the core's panes whole again): the glass as built. A rival's parts in one mesh (remerge): built again with it (detDirty)
+  const F_MIR = { hole: [0.03, 0.03, 0.035], frost: [0.8, 0.84, 0.88], out: [1, 1, 0, 1, 1, 0, 1, 0] };
+  function fMirGlass(g, sd) {
+    const n0 = g.P.length / 3, x = -0.0468, y0 = -0.06, y1 = -0.005, z0 = -0.078, z1 = 0.078, c = [x, -0.036, -sd * 0.022];
+    const R = [[y0, z0], [y0, 0.01 * sd], [y0, z1], [-0.028, z1], [y1, z1], [y1, -0.015 * sd], [y1, z0], [-0.04, z0]].map(([y, z]) => [x, y, z]);
+    for (let k = 0; k < 8; k++) g.triO(c, R[k], R[(k + 1) % 8], KIT_MIRROR, [0, -0.0325, 0]);
+    return n0;
+  }
+  function fMirStep(v, c, x, y, z, h) {
+    const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, B = v.fMirB || (v.fMirB = {});
+    for (let i = 0; i < PL.length; i++) { const id = PL[i].id, name = id === 'ML' ? 'mirrorL' : id === 'MR' ? 'mirrorR' : null, m = name && v.parts[name], n0 = m && m.geometry.userData.mg;
+      if (n0 == null) continue; const out = !!((po && po[i]) || c.winOut[PL[i].g]); if (out === !!B[id]) continue; B[id] = out;
+      const col = m.geometry.attributes.color;
+      for (let t = 0; t < 8; t++) { const q = !out ? KIT_MIRROR : F_MIR.out[t] ? F_MIR.hole : F_MIR.frost; for (let j = 0; j < 3; j++) col.setXYZ(n0 + t * 3 + j, q[0], q[1], q[2]); }
+      col.needsUpdate = true; v.detDirty = true;
+      if (!out || !m.visible || c.lost[name]) continue;   // (a mirror already off: its glass went with it)
+      const sx = m.position.x - 0.05, sz = m.position.z, ch = Math.cos(h), sh = Math.sin(h), wx = x + sx * ch - sz * sh, wz = z + sx * sh + sz * ch;
+      for (let n = 0; n < 10; n++) particles.emit(wx, y + m.position.y - 0.03, wz, c.vx * 0.5 + (rRnd() - 0.5) * 4, 0.8 + rRnd() * 2.2, c.vz * 0.5 + (rRnd() - 0.5) * 4, 0.7 + rRnd() * 0.5, 0.14, 0.09, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+    }
+  }
   // the formula's parts, built with the car's mesh (the garage and the ghost show them too): front wing (bumperF), nose (hood), rear wing with the
   // DRS flap (bumperR), engine cover (trunk), mirrors, bargeboards (fenderL/R). Each is centred on its own origin (a loose one tumbles about
   // its middle; its geometry's .parameters say how it lies on the track)
@@ -7982,7 +8008,8 @@ const Render = (function () {
     add('trunk', fCoverGeo(P, S), matCar, -1.45, 0.5, 0);
     for (const [name, sd] of [['mirrorL', -1], ['mirrorR', 1]]) {   // the housing on its stalk (one mesh: small parts are cheap draws, and cast no shadow)
       const g = new GB(); World.box(g, 0, -0.0325, 0, 0.09, 0.065, 0.17, 0, P); World.box(g, 0.02, -0.185, -sd * 0.04, 0.025, 0.17, 0.025, 0, FK);
-      add(name, fPartGeo(g, 0, 0, 0.09, 0.065, 0.17), matCar, 0.34, 0.74, sd * 0.56, true);
+      const mg = fMirGlass(g, sd);   // (its glass: the car's pane ML / MR, Core.PANE)
+      add(name, fPartGeo(g, 0, 0, 0.09, 0.065, 0.17), matCar, 0.34, 0.74, sd * 0.56, true).geometry.userData.mg = mg;
     }
     for (const [name, sd] of [['fenderL', -1], ['fenderR', 1]]) add(name, new THREE.BoxGeometry(0.42, 0.22, 0.02), paint, 0.86, 0.3, sd * 0.63, true);
     return { parts, flap };
@@ -8049,6 +8076,7 @@ const Render = (function () {
         else if (!XC.glass) { if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } }
         } }   // (Razbijanje · nov način: its own pane a blow, xGlassHit and the damage table's xTabHit, by the dent; the core's pane is not a second one)
     for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    if (v.fp) fMirStep(v, c, x, y, z, h);   // (the ORKAN: its two mirrors' glass, K209)
     if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)

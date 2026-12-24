@@ -1971,6 +1971,7 @@ const Core = (function () {
     gears: [4.3, 3.55, 2.95, 2.48, 2.1, 1.78, 1.5, 1.25], final: 4.2, rw: 0.36,
     gripF: 1.22, gripR: 1.28, cDrag: 0.95, down: 1.2, brake: 16, steerMax: 0.46,
     driftLoss: 0.2, len: 5.2, wid: 1.96, body: 'formula', aero: 0.00014, brakeK: 1.3, tracK: 1.4, loose: 0.7, engHz: 1.6, spinK: 0.08, oneMake: true, aiGap: 5, aiPass: 3.8, aiEdge: 1.6,
+    panes: [{ id: 'ML', g: 2, lx: 0.13, lz: -0.57 }, { id: 'MR', g: 3, lx: 0.13, lz: 0.57 }],   // (#2098 K209, PANE: an open cockpit under a halo, no windscreen; its only glass the two mirrors', each its own pane where its mirror is: the renderer's fMirGlass)
     stats: { power: 10, grip: 10, weight: 10, drift: 2 } });
   // Le Mans prototype (closed cockpit, every track): long, low and wide, a big rear wing. Like the formula it races its own class (oneMake:
   // every rival in one too) on wings (aero), carbon brakes and slicks, with less downforce but far less drag: quicker down the straights,
