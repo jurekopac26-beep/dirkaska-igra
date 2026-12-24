@@ -1,6 +1,6 @@
 # Vprašanja s slikami A in B (24. 12.)
 
-Kamera za avtom, v vsakem paru isti kader. Slike sprememb so iz začasnih lokalnih poskusov: koda ni na nobeni veji, končna izvedba se lahko v podrobnostih razlikuje. **Pozor: pri Izoardu in Buriramu je A sprememba in B zdajšnje stanje; pri vseh drugih je A zdajšnje stanje.**
+Kamera za avtom, v vsakem paru isti kader. Slike sprememb so iz začasnih lokalnih poskusov: koda ni na nobeni veji, končna izvedba se lahko v podrobnostih razlikuje. **Pozor: pri Izoardu, Buriramu in Hakonah je A sprememba in B zdajšnje stanje; pri vseh drugih je A zdajšnje stanje.** Slike A pri Hakonah so skice in so tako označene.
 
 ## izoard-parkirisca: Izoard, parkirišča na vrhu
 **Vprašanje:** Ali naj bodo parkirišča ob cesti asfaltna?
@@ -58,8 +58,29 @@ Kamera za avtom, v vsakem paru isti kader. Slike sprememb so iz začasnih lokaln
 - **Priporočilo:** B, tako je na zemljevidu. Hitrost risanja z več drevesi še ni izmerjena.
 - Slike: `medeu-gozd-a.webp`, `medeu-gozd-b.webp` (1700 m); `medeu-gozd-2-a.webp`, `medeu-gozd-2-b.webp` (1800 m)
 
+## ujarras-breg: Ujarrás, strmi breg desno
+**Vprašanje:** Ali naj bo strma stena desno od ceste (150–550 m od starta) položnejši breg?
+- **A:** ostane kot zdaj, za ravno polico se stena dvigne skoraj navpično (76–79°) in ima oster rob.
+- **B:** stena je raztegnjena v enakomeren breg od roba police do 45 m od osi ceste (približno 53–60°).
+- **Priporočilo:** B, ker je bližje modelu višin (Copernicus GLO-30 ima tam do 48°) in ostri rob izgine. Breg ostane temen, ker je obrnjen stran od sonca. Na sliki B je trava ob cesti ponekod ožja kot zdaj.
+- Slike: `ujarras-breg-a.webp`, `ujarras-breg-b.webp` (400 m, pogled nazaj, breg je na levi); `ujarras-breg-2-a.webp`, `ujarras-breg-2-b.webp` (340 m, breg je na desni)
+
+## hakone-viadukti: Hakone, trije viadukti čez cesto
+**Vprašanje:** Ali naj narišemo tri viadukte hitre ceste, ki na zemljevidu prečkajo cesto?
+- **A:** narisani so pri približno 19,50, 19,64 in 20,20 km, dvignjeni toliko, da je pod njimi dovolj prostora.
+- **B:** ostane kot zdaj, brez viaduktov.
+- **Priporočilo:** A, ker so v OpenStreetMap in dajo temu delu proge značaj. Cesta je v igri tam višja od prave, zato višina viaduktov ne bo resnična. Kadar je viadukt med kamero in avtom, ga igra zbledi. Hitrost risanja še ni izmerjena.
+- Slike: `hakone-viadukti-a.webp`, `hakone-viadukti-b.webp` (19,44 km); `hakone-viadukti-2-a.webp`, `hakone-viadukti-2-b.webp` (19,61 km); `hakone-viadukti-3-a.webp`, `hakone-viadukti-3-b.webp` (20,16 km). Slike A so skice: kot, širina, stebri in višina (spodnji rob 5,4 m nad cesto) so ocenjeni; pravi potek bi pred izvedbo vzeli iz OpenStreetMap.
+
+## hakone-nadhod: Hakone, pokriti nadhod pri postaji
+**Vprašanje:** Ali naj narišemo pokriti nadhod za pešce čez cesto pri postaji Hakone-Yumoto (približno 0,19 km)?
+- **A:** nadhod je narisan z ocenjeno višino.
+- **B:** ostane kot zdaj, brez nadhoda.
+- **Priporočilo:** A, ker je nadhod v OpenStreetMap; ocenjena je samo višina, kar bi zapisali v opis proge.
+- Slike: `hakone-nadhod-a.webp`, `hakone-nadhod-b.webp` (165 m). Slika A je skica: videz in višina (spodnji rob 5,2 m nad cesto) sta ocenjena.
+
 ## izoard-prizidek: vprašanje odpade
 Prizidek pri ~3930 m ne manjka. Njegov obris v IGN BD TOPO (višina 8,7 m) v celoti leži znotraj velike hiše, ki je v igri že zgrajena (višina 9,2 m). Slik A in B zato ni.
 
 ---
-Viri: © OpenStreetMap (ODbL), IGN BD TOPO (Licence Ouverte 2.0).
+Viri: © OpenStreetMap (ODbL), IGN BD TOPO (Licence Ouverte 2.0), Copernicus GLO-30 (© DLR e.V. 2010–2014 in © Airbus Defence and Space GmbH 2014–2018, na voljo v okviru programa Copernicus, EU in ESA).
