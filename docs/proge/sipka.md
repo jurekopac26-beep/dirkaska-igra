@@ -21,6 +21,8 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Hiše**: obrisi iz OpenStreetMap ob prelazu, generične; brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m), spodaj v meglici ravnina proti Gabrovu.
 - **Cesta**: bela prekinjena sredinska črta (3 m / 6 m, v ostrih ovinkih neprekinjena) na glavni cesti in na dvopasovnem začetku stare ceste za prelazom; ~88 m kamnite kocke tik za prelazom (km 3,51–3,60, OSM `surface=sett`; samo videz, oprijem ostane cestni) brez črt; naprej od km 3,64 (v OSM stranska cesta brez pasov) samo robne črte. Opozorilni trikotniki in rdeče-bele table s puščicami v ostrih ovinkih, jeklene varnostne ograje, kjer teren pada.
+- **Glavna cesta naprej čez sedlo** (24. 12. 2026): kjer proga pri km 3,48 zavije na staro cesto, gre glavna cesta (iz OpenStreetMap, `def.sideRoads`, `tools/stranske-ceste.mjs`) naprej proti jugu, samo za videz in za pregrado (`sideClosed`, `sideLook`); robna črta je ob ustju odprta, odbojnik se konča pred njo (`L.mouthLine`).
+- **Bankine v lasnicah in skale** (24. 12. 2026): bankina je osvetljena kot teren ob njej, brez svetlih nazobčanih lis (`L.vergeN`); skale na strminah so manjše in pogreznjene v pobočje (`L.cragK`).
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarneyju).
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026: `node tools/izletna-cona.js sipka`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je. V OpenStreetMap ni stavbe do 3 m od asfalta (najbližja ~4 m, ob prelazu).
 - **Živali**: srne in lisice v gozdu, zajci, konji na pašnikih grebena.
@@ -36,5 +38,6 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Stolp**: višina (~31 m) je iz besedilnih virov, oblika poenostavljena (kvadraten stolp, rahlo ožji proti vrhu).
 - **Obcestno znamenje (km 4,2)**: na potrjenem seznamu zanimivosti, a OpenStreetMap ob cesti nima nobenega (*wayside_shrine*, *wayside_cross*), zato ga v svetu ni (ni izmišljeno). Izvir je zdaj iz OSM (točka ob cesti km 2,2; drug izvir je 72 m od ceste, predaleč).
 - **Topovi baterije**: smer cevi (proti zahodu) je ocenjena; OSM smeri nima.
+- **Česar ob cesti ni v igri, v OpenStreetMap pa je**: parkirišča ob prelazu in pod vrhom (km 3,43, 3,51, 3,59, 4,48, 4,61), kratke dovozne ceste, dva zidova (km 3,54 levo, km 4,61 desno), klopi pri km 4,59 in majhno pokopališče pri km 4,10 levo. O tem odloči uporabnik.
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py sipka --zapisi`, samo višine `--visine`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
