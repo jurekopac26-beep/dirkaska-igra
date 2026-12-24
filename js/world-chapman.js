@@ -151,7 +151,7 @@
     txt("HOUT BAY  →  CHAPMAN'S PEAK", 512, 938, 56, '#fff', 960); txt('HILL CLIMB', 512, 990, 42, '#f2c21b', 900);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (chATex = t);
   }
-  const CH_BOARDS = [['HOUT BAY', '#6b3f22'], ['EAST FORT', '#6b3f22'], ['NOORDHOEK  →', '#1f5a3a'], ['THE SENTINEL', '#6b3f22']];
+  const CH_BOARDS = [['HOUT BAY', '#7d4a28'], ['EAST FORT', '#7d4a28'], ['NOORDHOEK  →', '#1f5a3a'], ['THE SENTINEL', '#7d4a28']];
   function chAtlas2() {   // the small signs: row 0, two chevrons (black and white) and the rockfall warning (a red triangle, falling rocks, no words); rows 4-5,
     // the brown place boards and the green direction board (two a row, 512 x 128)
     if (chA2Tex) return chA2Tex;
@@ -338,8 +338,9 @@
     // main road, whose edge then pulled the asphalt askew, 2946 m): drawing only, S.Lend is put back at once
     const stubFin = (S) => { const F = {}, Q = {}; for (let t = S.L + 1; t <= S.Lend; t += 0.5) { const p = T.stubPt(S.k, t, F); if (T.queryLook(p.x, p.z, T.stubHint(S.k, t), Q).k !== S.k) return t - 1;
         for (const u of [-S.hw - 0.6, S.hw + 0.6]) { const q = T.queryLook(p.x - p.tz * u, p.z + p.tx * u, S.i0, Q); if (!q.deep && Math.abs(q.d) < w + 0.5) return t - 1; } } return S.Lend; };
-    const stubFins = (T.stubs || []).map(S => { const e = stubFin(S); return e > S.L + 12 || S.Lend < S.L + 10 ? [Math.max(e, Math.min(S.Lend, S.L + 10)), 1] : [S.Lend, 0]; });   // ([end, the ground laid over it])
-    const stubEnd = (S, E, g, uv) => { const F = {}, Q = {}, t0 = Math.max(S.L + 1.2, E - 8), rows = [];
+    const stubFins = (T.stubs || []).map(S => { const e = stubFin(S); if (e < S.Lend && e > S.L + 12) return [S.L + 10, 1, 1];
+      return e > S.L + 12 || S.Lend < S.L + 10 ? [Math.max(e, Math.min(S.Lend, S.L + 10)), 1] : [S.Lend, 0]; });   // ([end, the ground laid over it])
+    const stubEnd = (S, E, g, uv, near) => { const F = {}, Q = {}, t0 = Math.max(S.L + 1.2, E - (near ? 3 : 8)), rows = [];
       const nrm = (v) => { const a = chGround(v[0] - 1.5, v[2]) - chGround(v[0] + 1.5, v[2]), b = chGround(v[0], v[2] - 1.5) - chGround(v[0], v[2] + 1.5), l = Math.hypot(a, 3, b); return [a / l, 3 / l, b / l]; };   // (lit as the terrain round it: no bright or dark rim)
       for (const [t, h] of [[t0, -0.04], [t0 + 0.7, 0.1], [(t0 + 0.7 + E) / 2, 0.12], [E + 0.4, 0.1], [E + 2.6, null]]) { const us = [-S.hw - 2, -S.hw - 0.8, -S.hw / 2, 0, S.hw / 2, S.hw + 0.8, S.hw + 2];
         rows.push(us.map((u, j) => { const a = h !== null && h < 0 ? Math.sin(j * 2.3 + S.k) * 0.35 : 0, p = T.stubPt(S.k, t + a, F), x = p.x - p.tz * u, z = p.z + p.tx * u, e = chGround(x, z);
@@ -418,7 +419,7 @@
         }
         const Le = (T.stubs || []).map(S => S.Lend); (T.stubs || []).forEach((S, n) => { S.Lend = stubFins[n][0]; });
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
-        (T.stubs || []).forEach((S, n) => { S.Lend = Le[n]; if (stubFins[n][1] && S.end !== 2 && S.i0 >= c0 && S.i0 < c0 + 60) stubEnd(S, stubFins[n][0], gv, wuv); });
+        (T.stubs || []).forEach((S, n) => { S.Lend = Le[n]; if (stubFins[n][1] && S.end !== 2 && S.i0 >= c0 && S.i0 < c0 + 60) stubEnd(S, stubFins[n][0], gv, wuv, stubFins[n][2]); });
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
       }
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
@@ -498,7 +499,11 @@
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
       const nm = (n) => T.names.find(q => q.n.startsWith(n));   // the brown place boards and the green one at the end of the road
-      for (const [n, k, o] of [['Hout Bay', 0, 30], ['East Fort', 1, -30], ['Razgledišče · The Sentinel', 3, -40]]) { const q = nm(n); if (!q) continue; const [bx, bz, bi] = onSide(sStart + q.d + o, -1, Math.max(1.4, hillOut(T.idx(sStart + q.d + o), 0) + 0.5)); if (excluded(bx, bz)) continue;   // (on a hill past its soft limit, as the signs)
+      for (const [n, k, o] of [['Hout Bay', 0, 30], ['East Fort', 1, -30], ['Razgledišče · The Sentinel', 3, -40]]) { const q = nm(n); if (!q) continue;
+        // (not in a rockfall net: the board stood in the mesh at 2848 m, dark behind it; moved along the road to the nearest place the slope does not rise steeply behind the edge, as the nets' own rule below)
+        const steepL = (i) => { const at = (d) => { const f = -(T.bl[i] + d); return chGround(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f) - T.hy[i]; }; return at(12) > 6 && at(25) > 16; };
+        let oo = o; for (const d of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60]) { const i = T.idx(sStart + q.d + o + d); if (!steepL(i) && !steepL(Math.max(0, i - 3)) && !steepL(Math.min(N - 1, i + 3))) { oo = o + d; break; } }
+        const bOff = Math.max(1.4, hillOut(T.idx(sStart + q.d + oo), 0) + 0.5), [bx, bz, bi] = onSide(sStart + q.d + oo, -1, steepL(T.idx(sStart + q.d + oo)) ? Math.min(bOff, 2.2) : bOff); /* (no free place within 60 m: in front of the net, which stands 3 m out or more) */ if (excluded(bx, bz)) continue;   // (on a hill past its soft limit, as the signs)
         const by = chGround(bx, bz), [bv0, bv1, bu0, bu1] = board(k); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, bv0, bv1, bu0, bu1, ban2); exclPush(bx, bz, 2); }
       { const [bx, bz, bi] = onSide(T.len - 60, -1, 1.4), by = chGround(bx, bz), [bv0, bv1, bu0, bu1] = board(2); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, bv0, bv1, bu0, bu1, ban2); exclPush(bx, bz, 2); }
     }
@@ -588,9 +593,11 @@
         for (const [x, z] of q0) { const n = vrNear(x, z); if (n.i < 0) continue; const sd = n.lat > 0 ? 1 : -1, m = Math.max(0.9, hillOut(n.i, sd > 0 ? 1 : 0) + 0.4) + 0.3 - n.dd; if (m > mv) { mv = m; ux = T.nx[n.i] * sd; uz = T.nz[n.i] * sd; } }
         const q = q0.map(([x, z]) => [x + ux * mv, z + uz * mv]);   // (the whole outline out past the barrier line, not a piece of it cut off)
         // the ruins: rough stone walls of uneven height, broken through here and there
-        strip(q.concat([q[0]]), 1.3, (x, z, L, a) => { if (!farOk(x, z, 0.9)) return; const h = round ? 0.8 : RO() < 0.14 ? 0.25 : 0.9 + RO() * 1.7, col = vary([0.74, 0.69, 0.6], RO, 0.14), y = lohi(x, z, 0.4), yc = chGround(x, z);
+        const yTop = Math.max.apply(null, q.map(([x, z]) => chGround(x, z))) + 1.1;   // (one top line for the whole wall, the downhill side stands taller)
+        strip(q.concat([q[0]]), 1.3, (x, z, L, a) => { if (!farOk(x, z, 0.9)) return; const yc = chGround(x, z), top = Math.min(yTop, yc + 3) - yc, h = round ? 0.8 : RO() < 0.14 ? Math.max(0.4, top - 1.1) : Math.max(0.9, top - 0.3 + RO() * 0.3), col = vary([0.68, 0.65, 0.59], RO, 0.08), y = lohi(x, z, 0.4);
           if (y[1] - y[0] > 1.6) return;   // (a cut the terrain model has here, no ground for a wall)
-          box(scen.get(x, z), x, y[0] - 0.4, z, L + 0.05, Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4, 0.55, a, col, col.map(v => v * 1.12), true); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
+          const H = Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4, hc = round || H < 1.5 ? H : H * (0.5 + 0.2 * RO()), c2 = col.map(v => v * (0.86 + 0.2 * RO()));   // (two courses of stone, the upper one set back a little and of another shade)
+          box(scen.get(x, z), x, y[0] - 0.4, z, L + 0.05, hc, 0.62, a, col, col.map(v => v * 1.1), true); if (hc < H) box(scen.get(x, z), x, y[0] - 0.4 + hc, z, L * 0.9, H - hc, 0.5, a, c2, c2.map(v => v * 1.12), true); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
       for (const q of OSM.stopnice || []) strip(q, 0.45, (x, z, L, a) => { if (farOk(x, z, 0.8)) { box(scen.get(x, z), x, chGround(x, z) - 0.5, z, L * 0.9, 0.62, 1.3, a, [0.56, 0.5, 0.42], [0.68, 0.63, 0.54], true); exclPush(x, z, 0.9); } });
       if (OSM.brv) {   // the footbridge: a deck of planks on posts, a handrail on each side
         const pt = []; strip(OSM.brv, 1.5, (x, z) => { const n = vrNear(x, z); if (n.i >= 0) { const i = n.i, sd = n.lat > 0 ? 1 : -1, need = Math.max(0.9, hillOut(i, sd > 0 ? 1 : 0) + 0.5) + 1; if (n.dd < need) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + need); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; } } if (!onStub(x, z, 1) && !sea(x, z)) pt.push([x, lohi(x, z, 0.8)[1] + 0.3, z]); });
@@ -912,7 +919,8 @@
     scen.addTo(sceneryGroup, matV, true, true);
     fac.addTo(sceneryGroup, ouCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: chAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
-    const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
+    const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), emissive: 0x262626, emissiveMap: chAtlas2(), side: THREE.FrontSide }), true);   // (reflective sheeting: the boards and signs read in the cliffs' shade too)
+    if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     /* the fynbos shrubs of the roadside bands (js/world-chase-bt15.js, -bt25.js, -bt71.js) were six-sided cones: from the camera behind
        the car pointed pyramids, all of one shape. Here each is a low rounded bush: an uneven ring on the ground, a narrower ring at its
