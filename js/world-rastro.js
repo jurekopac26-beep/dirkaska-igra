@@ -146,6 +146,7 @@
   // the knockable roadside posts: white with a black top
   function rrProps(out, spots, prof) {
     out.propR = 150;
+    out.floodLook = { k: 0.5 };   // (Render.floodLook: the street lamps' pools at half strength; whole, they add up with the headlights' beam to a near-white spot on the wet road at night)
     out.propFloor = propFloorTable(null, prof);
     const sA = T.startS + 30, sB = T.finishS - 30;
     return out.propStats = roadsideProps(out.props, { spots, postEdge: [1.2, 1.6], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
