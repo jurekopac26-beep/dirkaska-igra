@@ -22,7 +22,7 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 
 - Na cesti je 24 kolotekov, kotanj, grebenov in prečnih žlebov: od −0,23 do +0,08 m, prečni nagib v srednjih 60 % širine do 15 % (meja kot na Killarju), več kot 5 cm odmika na 47 % dolžine. Širine oblik so pomanjšane s širino ceste (4 m proti 9 m na Killarju). Prečni nagib (do 2,3 %) se vrti okoli sredine ceste; ob ovinkih s polmerom pod 30 m je cesta prečno ravna. Vzdolžne grbine (`def.bumps`) ostanejo.
 - Relief se umakne (0 mm) na štartu, cilju in kontrolnih točkah; v ovinkih s polmerom pod 30 m ni prečnih žlebov in kotanj.
-- Risanje: ista površina kot pod kolesi, merjeno tudi med oglišči in do roba ceste (odmik največ 1,7 cm); normale ceste sledijo površini, zato relief vidita sonce in žarometi. Na telefonu 139 klicev risanja in 564 tisoč oglišč (meji 159 in 651 tisoč).
+- Risanje: ista površina kot pod kolesi, merjeno tudi med oglišči in do roba ceste (odmik največ 1,7 cm); normale ceste sledijo površini, zato relief vidita sonce in žarometi. Na telefonu 139 klicev risanja in 564 tisoč oglišč (na najbolj polnem mestu 159 in 651 tisoč; meja 300 klicev in 900 tisoč oglišč).
 - Vožnja (`node tools/makadam-relief.mjs tapini`, 80 avtov, suho in dež): vseh 160 voženj na cilj brez reševanja (prej enako), povprečni čas 38,5 s (prej 38,6 s), največ 0,2 m čez rob (prej 0,3 m), padcev 0.
 - Rekordi: nov ključ `recId: 'tapini3'`. Medalje nespremenjene (časi so se spremenili za manj kot pol sekunde).
 - **Predpostavka brez vira:** moč reliefa; številk o globini kolotekov viri ne dajejo.

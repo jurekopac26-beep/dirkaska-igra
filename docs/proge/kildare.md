@@ -30,7 +30,7 @@ Kratka proga za reli kros na dirkališču v grofiji Kildare (irsko Cill Dara) na
 Želja uporabnika: vse makadamske ceste nagubane kot Killar. `js/makadam-relief.js`, `def.cross` v `js/tracks/kildare.js` (moč `K: 1.0`, seme 4501); slika `docs/slike/makadam-relief-2412-kildare.webp` (prej/potem, suho, dež, noč). **Vožnja se spremeni prek podatkov proge**, koda fizike je nedotaknjena.
 
 - Relief je samo na obeh makadamskih odsekih (`def.surf`, 308 m od 1141 m kroga): koloteki po vsej dolžini, na daljšem odseku še 5 kotanj in grebenov (od −0,26 do +0,26 m, prečni nagib do 11,6 %), več kot 5 cm odmika na 38 % makadama. Asfalt ostane gladek (0,0 mm); relief se umakne 15 m pred stikom podlag.
-- Risanje: ista površina kot pod kolesi, merjeno tudi med oglišči in do roba ceste (odmik največ 2,2 cm); normale ceste sledijo površini, zato relief vidita sonce in žarometi. Na telefonu 198 klicev risanja in 537 tisoč oglišč (meji 222 in 635 tisoč).
+- Risanje: ista površina kot pod kolesi, merjeno tudi med oglišči in do roba ceste (odmik največ 2,2 cm); normale ceste sledijo površini, zato relief vidita sonce in žarometi. Na telefonu 198 klicev risanja in 537 tisoč oglišč (na najbolj polnem mestu 222 in 635 tisoč; meja 300 klicev in 900 tisoč oglišč).
 - Vožnja (`node tools/makadam-relief.mjs kildare`, 80 avtov, suho in dež, en krog): vseh 160 voženj na cilj (prej enako), povprečni čas 47,8 s (prej 47,8 s), največ 11,4 m čez rob (prej 12,5 m), voženj z več kot 2 m čez rob 1 (prej 1), padcev 0.
 - Rekordi: nov ključ `recId: 'kildare2'`. Medalj proga nima.
 - **Predpostavka brez vira:** moč reliefa. Dirka s polnim poljem na reliefu je preverjena samo s `tests/kildare.test.js`.

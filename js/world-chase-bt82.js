@@ -145,18 +145,8 @@
     const slope = o.slope || ((x, z) => { const d = 1.0, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); });
     const skip = (c) => c === 3 || c === 4 || c === 5, st = { rob: 0, kamni: 0 };
     const rY = (x, z) => { const q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, oo = Math.abs(q.lat); return oo < w ? T.hy[q.i] + 0.02 : Math.max(gT(x, z), T.hy[q.i] - 0.02); };
-    // the edge: the loose gravel the wheels throw out and the coarser stones in short streaks just inside it
-    {
-      const R = rng(82201), soft = softScen(ctx.root, out.matV);
-      for (let i = 0; i < N; i += Math.max(1, Math.round(3 / ds))) for (const sd of [-1, 1]) {
-        const w = T.wAt ? T.wAt(i) : T.w, a = (R() - 0.5) * 2.4, r0 = R(), r1 = R();
-        const at = (oo) => [T.px[i] + T.nx[i] * sd * oo + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * oo + T.tz[i] * a];
-        const ok = (x, z) => { const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * ds >= 6 || q.lat * sd <= 0 || ex(x, z)) return false; const c = lc ? lc(x, z) : 0; return !(c === 3); };
-        if (r0 < 0.6) { const [x, z] = at(w - 0.15 - R() * 0.2); if (ok(x, z)) { streak(soft.get(x, z), rY, x, z, T.tx[i], T.tz[i], 1.4 + R() * 2.6, 0.25 + R() * 0.25, C_(R, PG.loose), R, 0.012, 3); st.rob++; } }
-        if (r1 < 0.3) { const [x, z] = at(w - 0.45 - R() * 0.5); if (ok(x, z)) { streak(soft.get(x, z), rY, x, z, T.tx[i], T.tz[i], 0.8 + R() * 1.4, 0.14 + R() * 0.12, C_(R, PG.coarse, 0.02), R, 0.014, 2); st.kamni++; } }
-      }
-      soft.done();
-    }
+    // (the edge: the flat streaks of loose gravel and coarser stones just inside it are gone: they lay flat over the gravel's relief and read as stickers;
+    //  the loose gravel at the edge is the windrow the road's own builder lays, js/world-pikes.js, wrH)
     // past the barrier line from ~1.5 to ~60 m: what stands on the ground
     const R = rng(82202), soft = softScen(ctx.root, out.matV), pas = {};
     for (let i = 0; i < N; i += Math.max(1, Math.round(4 / ds))) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
