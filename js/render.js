@@ -2471,13 +2471,15 @@ const Render = (function () {
     if (!deli || typeof DELI === 'undefined' || !oldDeliHas(M) || !OLD_BRAKES[M.id]) return null;
     const cl = DELI.clean(deli, M), on = {}; let k = 0; for (const id of OLD_WHEEL_IDS) if (cl[id]) { on[id] = cl[id]; k++; } return k ? on : null;
   }
+  // (the tyre option's look; on a body whose stock tyre has blocks already a plain block tyre gets the raised pale outline of its wall's lettering: else the change is not seen)
+  const oldTyreLook = (M, n) => { const T = DELI.tyreLook(n); if (OLD_BRAKES[M.id].K.knob && T.knob && !T.band) { T.band = [0.7, 0.67, 0.6]; T.bandR = [0.855, 0.88]; } return T; };
   const oldPaintOf = (M, id, paint) => Object.assign({ paint }, M.def.mounts[id]);
   function oldOverGeo(M, on, deli, r, wd, paint) {
     const B = OLD_BRAKES[M.id], g = new GB(), st = new GB(), h2 = wd / 2, p = (a, z, q) => [Math.cos(a) * q, Math.sin(a) * q, z], parts = [], stills = [];
     const flat = (G, L, zd, sq, turn) => { if (!G.P.length) return; const q = G.geometry(); q.translate(0, 0, -zd); q.scale(1, 1, sq); q.translate(0, 0, zd); if (turn) q.scale(-1, 1, -1); L.push(q); };   // (turn: turned round to the inner face)
     const put = (id, rr, zd, sq, turn) => { const G = new GB(), S = new GB();
       DELI.build({ full: true, hi: true, vis: true, still: S, g: G, r, rr, zd, out: [0, 0, -5], fitted: deli, p }, id, on[id], oldPaintOf(M, id, paint), M); flat(G, parts, zd, sq, turn); flat(S, stills, zd, sq, turn); };
-    if (on.gume) { const G = new GB(); oldTyreInto(G, DELI.tyreLook(on.gume), on.gume, r, h2, B.wall, p); flat(G, parts, 0, 1, false); }
+    if (on.gume) { const G = new GB(); oldTyreInto(G, oldTyreLook(M, on.gume), on.gume, r, h2, B.wall, p); flat(G, parts, 0, 1, false); }
     if (on.zavore) put('zavore', r * B.rr, B.zd(h2), B.sq || 1, B.in);
     if (on.celjusti && !on.zavore) put('celjusti', r * B.rr, B.zd(h2), B.sq || 1, B.in);   // (a brake kit's own calipers wear the option's colour)
     if (on.matice) put('matice', r * B.nr, B.nz(h2), 1, false);
@@ -2500,7 +2502,7 @@ const Render = (function () {
     }
   }
   function oldRimSet(M, on, deli, color, hubs) {   // (the kit wheels with the garage's rims: a function of the compound's band, { f, r }; hubs: [the front's r, wd, the rear's])
-    const B = OLD_BRAKES[M.id], paint = colArr(color == null ? 0xc0392b : color), w = Object.assign({}, B.K, { w: hubs[1], wR: hubs[3] }, DELI.wheel(on.platisca), on.gume && B.K.knob ? Object.assign({ knob: false }, DELI.tyreLook(on.gume)) : null); if (w.segHi) w.seg = w.segHi;
+    const B = OLD_BRAKES[M.id], paint = colArr(color == null ? 0xc0392b : color), w = Object.assign({}, B.K, { w: hubs[1], wR: hubs[3] }, DELI.wheel(on.platisca), on.gume && B.K.knob ? Object.assign({ knob: false }, oldTyreLook(M, on.gume)) : null); if (w.segHi) w.seg = w.segHi;
     w.deliW = ['zavore', 'celjusti', 'matice'].filter(id => on[id] && !(id === 'celjusti' && on.zavore)).map(id => [id, on[id], oldPaintOf(M, id, paint), M, true, deli]); if (!w.deliW.length) delete w.deliW;
     const E = { key: M.id + '|old|' + OLD_WHEEL_IDS.map(id => on[id] || 0).join('.') + (on.celjusti ? '|' + paint.map(q => q.toFixed(3)).join() : ''), W: w, M: { rw: hubs[0] }, rr: hubs[2] };
     return (col) => kitWheels(E, true, col);

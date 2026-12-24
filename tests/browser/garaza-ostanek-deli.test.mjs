@@ -1,27 +1,56 @@
 // The parts that were bought and not seen on the old bodies (B775; docs/deli/<id>.md), each bought in the garage: its price paid once,
 // the car's picture changes, SERIJSKO takes it off and the car looks as it did:
 //  - BURJA R7, VIHAR V8, STRELA EV: the rims, the tyres, the nuts (STRELA EV: the cooling outlets in the exhaust's place too)
-//  - SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers, the anti-roll bars, the brakes
-//   node tests/browser/garaza-ostanek-deli.test.mjs [car id]   (that car alone; else two cars at once, each in a page of its own)
+//  - STRELA EV: the cabin's air filter in the bonnet's open hatch (B799)
+//  - SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers, the anti-roll bars, the brakes; the rims, the tyres, the
+//    nuts, the calipers, the aero parts, the air filter, the chip (B799)
+// And in a race (B799): each part that is seen from outside changes the player's car, a part behind a shut hatch does not, no parts: the car as ever
+//   node tests/browser/garaza-ostanek-deli.test.mjs [car id | dirka]   (that car, or the race, alone; else two at once, each in a page of its own)
 // @run with ^js\/(garage3d|garage|garage-shop|render|core)\.js$|^js\/deli\/|^js\/data\/deli\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('garaza-ostanek-deli');
 const srv = await serve();
 const browser = await launch();
 const ONLY = process.argv[2] || '';
-const KOL = ['platisca', 'gume', 'matice'], SPO = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'zavore'];
-const CARS = { rally: KOL, muscle: KOL, ev: KOL.concat('auspuh'), truck: SPO, lm: SPO, formula: SPO };
-const todo = ONLY ? [ONLY] : Object.keys(CARS), errs = [];
+const KOL = ['platisca', 'gume', 'matice'], SPO = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'zavore'], DRUGI = ['celjusti', ...KOL, 'filter_zraka', 'cip', 'aero'];   // (DRUGI: bought one onto another, all off at the end)
+const CARS = { rally: KOL, muscle: KOL, ev: KOL.concat('auspuh', 'filter_zraka'), truck: SPO, lm: SPO, formula: SPO };
+const SE = { truck: DRUGI, lm: DRUGI.concat('krilo'), formula: DRUGI.concat('krilo') };
+// (the race: [seen from outside, behind a shut hatch])
+const DIRKA = { rally: [['hauba', 'krilo', 'platisca'], ['cip']], muscle: [['hauba', 'crte', 'platisca'], ['cip']], ev: [['hauba', 'nalepke', 'platisca'], ['filter_zraka']],
+  truck: [['hauba', 'filter_zraka', 'cip', 'akumulator', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore', 'aero'], ['turbo']],
+  lm: [['krilo', 'aero', 'nalepke', 'platisca', 'matice', 'zavore'], ['filter_zraka', 'cip', 'akumulator', 'vzmeti']],
+  formula: [['krilo', 'aero', 'nalepke', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore'], ['filter_zraka', 'cip', 'akumulator']] };
+const dirka = async (page) => {
+  await startTrack(page, 'jezero');
+  const A = await page.evaluate((CARS) => {
+    const race = __game.race, P = race.player, N = 260, R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }), gl = R.getContext(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200), out = []; R.setSize(N, N);
+    const shot = (M, deli) => { P.m = M; P.deli = deli; P.color = 0xc0392b; P.stripe = true; Render.attachRace(race);
+      const g = Render.viewOf(P).grp, par = g.parent, sc = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 0.6), im = []; l.position.set(3, 6, 4); sc.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.8), l, g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.visible = true;
+      for (const d of [[0.85, 0.5, 0.7], [-0.85, 0.5, -0.7], [0.02, 1, 0.02]]) { cam.position.set(...d).normalize().multiplyScalar(10); cam.position.y += 0.5; cam.lookAt(0, 0.5, 0); R.render(sc, cam); const px = new Uint8Array(N * N * 4); gl.readPixels(0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, px); im.push(px); }
+      if (par) par.add(g); return im; };
+    const diff = (A, B) => { let n = 0; A.forEach((a, v) => { const b = B[v]; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 20) n++; }); return n; };
+    for (const id in CARS) { const M = Core.MODELS.find(m => m.id === id), s0 = shot(M, null), o = { id, seen: {}, two: {}, hid: {} };
+      for (const el of CARS[id][0]) { const a = shot(M, { [el]: 6 }), b = shot(M, { [el]: 15 }); o.seen[el] = Math.min(diff(s0, a), diff(s0, b)); o.two[el] = diff(a, b); }
+      for (const el of CARS[id][1]) o.hid[el] = diff(s0, shot(M, { [el]: 6 }));
+      o.back = diff(s0, shot(M, {})); out.push(o); }
+    R.dispose(); return out; }, DIRKA);
+  for (const o of A) { console.log('race', JSON.stringify(o)); const v = (q) => Object.values(q);
+    T.check('the race: ' + o.id + ': each part seen from outside is on the car', v(o.seen).every(d => d > 5), JSON.stringify(o.seen));
+    T.check('the race: ' + o.id + ': another option, another look', v(o.two).every(d => d > 8), JSON.stringify(o.two));
+    T.check('the race: ' + o.id + ': under a shut cover: not drawn; no parts: the car as ever', v(o.hid).every(d => d === 0) && o.back === 0, JSON.stringify([o.hid, o.back])); }
+};
+const todo = ONLY ? [ONLY] : ['dirka', ...Object.keys(CARS)], errs = [];
 const lane = async () => {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: 'rally', carV: 3, color: 0 }, { width: 640, height: 360 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: 'rally', carV: 3, color: 0 }, { width: 320, height: 180 });
   for (let id; (id = todo.shift());) {
+  if (id === 'dirka') { await dirka(page); continue; }
   await page.goto(srv.base + '/garaza.html?car=' + id);
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  const A = await page.evaluate(async ([ID, ELS]) => {
+  const A = await page.evaluate(async ([ID, ELS, ON]) => {
     const G = __garage, S = G.S, N = 200, R = Garage3D.renderer, rt = new THREE.WebGLRenderTarget(N, N), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200); G.hold = true; G.longFit = false; G.closeMenu(); G.pickCar(ID);
     // (a show starts from a promise: the page needs a breath between the steps, or nothing of it ever runs)
-    const settle = async () => { for (let i = 0; i < 80; i++) { G.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (i > 1 && !Garage3D.busy) break; } };
+    const draw = R.render, settle = async () => { R.render = () => {}; for (let i = 0; i < 80; i++) { G.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (i > 1 && !Garage3D.busy) break; } R.render = draw; };   // (the steps between are not drawn: only the pictures compared are)
     await settle();   // (the short fitting: the arms' show has its own tests, garage-anim-deli)
     const c = S.cars[ID]; c.own = true; S.money = 9e6;
     // (the shown car alone, still, from the front quarter, the rear quarter and above)
@@ -45,12 +74,17 @@ const lane = async () => {
       if (res.length < 1) { G.openMenu({ el, key: null, car: true, sel: sel.slice(), tab: sel[0] }); G.buyMenu(); await settle(); again = !!c.parts[el] && S.money === m1; G.closeMenu(); G.fit(el, null); await settle(); }
       res.push({ el, on, paid, price, d, off, back, again });
     }
+    let s1 = s0;   // (one onto another: each changes the picture there was)
+    for (const el of ON) { const m0 = S.money, price = G.price(el, 1, 1); G.openMenu({ el, key: null, car: true, sel: [1, 1], tab: 1 }); G.buyMenu(); await settle();
+      const s2 = shot(); res.push({ el, on: !!(c.parts && c.parts[el]), paid: m0 - S.money, price, d: diff(s1, s2), off: true, back: 0, again: true }); s1 = s2; G.closeMenu(); }
+    if (ON.length) { for (const el of ON) G.fit(el, null); await settle(); const last = res[res.length - 1]; last.off = !ON.some(el => c.parts && c.parts[el]); last.back = diff(s0, shot()); }
     return { car: S.car, same, res };
-  }, [id, CARS[id]]);
+  }, [id, CARS[id], SE[id] || []]);
   console.log(id, JSON.stringify(A));
   T.check(id + ' in the garage, its picture steady', A.car === id && A.same === 0, JSON.stringify([A.car, A.same]));
   T.check(id + ': each part bought: paid for once, on the car', A.res.every(r => r.on && r.price > 0 && r.paid === r.price && r.again), JSON.stringify(A.res.filter(r => !(r.on && r.price > 0 && r.paid === r.price && r.again))));
-  T.check(id + ': each part drawn on the car', A.res.every(r => r.d > 25), JSON.stringify(A.res.map(r => [r.el, r.d])));
+  // (the steady picture differs by nothing; a racer's one nut a wheel and a tyre's thin band are a few points)
+  T.check(id + ': each part drawn on the car', A.res.every(r => r.d > (r.el === 'gume' || r.el === 'matice' ? 10 : 25)), JSON.stringify(A.res.map(r => [r.el, r.d])));
   T.check(id + ': SERIJSKO: off again, the car as it was', A.res.every(r => r.off && r.back <= 3), JSON.stringify(A.res.map(r => [r.el, r.back])));
   }
   errs.push(...errors);
