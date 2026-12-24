@@ -71,6 +71,7 @@ Stavbe in rastje ostajajo pri oceni 3 iz popisa: izpuščene hiše so naloga #21
 Druga faza (23. 12. 2026, vsa proga s kamero za avtom, slike na 100 m, primerjava z OpenStreetMap in Copernicus DEM GLO-30):
 
 - **Popravljeno: viseči rob jarka.** Zunanji rob jarka za ograjo je ostal 0,3 m pod cesto tudi tam, kjer pobočje pada, zato je na robu visel temen nazobčan greben. Zdaj na padajočem pobočju sledi tlom; kjer so tla ravna, je jarek tak kot prej. Izmerjeno na narisani geometriji: točk roba več kot 0,8 m nad tlemi je bilo 686, zdaj jih je 44; več kot 0,35 m 2058, zdaj 564.
+- **Ograja pred hribom (odločitev 24. 12. 2026, »Da«).** Na 16 odsekih (686 m, zunanje strani serpentin; seznam `docs/ograja-hrib.md`), kjer je jeklena ograja stala tik pred bregom, ograje in jarka ni več, z njo pa tudi ne nevidnega zidu: bankina teče v breg in avto zapelje vanj (mehka meja, kjer je breg visok 2 m: 0,7 do 2,4 m za črto ograje). Zapis `def.hills` naredi `node tools/caracoles-hribi.mjs` (pravilo kot pri Chapmanu); znaki za ovinek stojijo za dosegom avta, skal, rastlin in gledalcev tam ni. Drugod ograja in zid kot prej. Fizika vožnje ni spremenjena.
 - **Popravljeno: skala skozi zid** pri ~600 m desno: ob zidovih iz OpenStreetMap ni več balvanov. Druge skale so ostale na istih mestih.
 - **Brez popravka:** višine ceste se z modelom ujemajo v okviru njegove natančnosti (srednje odstopanje 2,5 m, največ 6,9 m pri 4800, 7300 in 9200 m). »Ploskvice nad tlemi« iz popisa (640–664 m desno) ležijo na ravni bankini, ne v zraku.
 
