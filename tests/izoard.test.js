@@ -12,6 +12,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { hillTests } = require('./lib/ograja-hrib.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -177,6 +178,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
     nc && +nc[1] === 4879 && cyc === '-160 2365 1, 2365 3527 -1, 3527 3545 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
 }
+
+// the hills without a rail (def.hillAt): tests/lib/ograja-hrib.js
+hillTests({ C, T, def, opts, check, seeded, DT }, [0, 46]);
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

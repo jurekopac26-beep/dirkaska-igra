@@ -566,9 +566,16 @@
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += ds / 2) onBr[T.idx(s)] = 1;
+    // def.hillAt (the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): [[from, to (m after the start line),
+    // side]], the only stretches where a hill may stand behind the barrier line (HW, per side); hOn: where def.hills has one there (Track.hill): no
+    // rail drawn; holds: what stands past the line, [x, z, radius]: the soft limits stop short of it (hillProbe below, tools/ograja-hribi.mjs)
+    const HW = def.hillAt ? [new Uint8Array(N), new Uint8Array(N)] : null, holds = [], hold = (x, z, r) => { if (HW) holds.push([x, z, r]); };
+    if (HW) for (const [a, b, sd] of def.hillAt) for (let s = sStart + a; s <= sStart + b; s += ds / 2) HW[sd > 0 ? 1 : 0][T.idx(s)] = 1;
+    const hOn = (i, si) => !!(HW && T.hill && HW[si][i] && T.hill.on[si][i]);
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
+      if (HW && HW[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (def.hillAt: no ditch, the verge runs on into the slope)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     yield;
@@ -662,6 +669,10 @@
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }   // close short gaps
         const open = SC ? SC.rez[si] : null; if (open) for (let i = 0; i < N; i++) if (open[i] & 1) nd[i] = 0;   // open across the side roads' mouths
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 8) for (let k = i; k < j; k++) nd[k] = 0; i = j; }   // drop tiny bits
+        if (HW && HW[si].some((v, i) => nd[i] && hOn(i, si))) {   // (def.hillAt: no rail on a hill, nor a stub under 6 samples left beside it)
+          for (let i = 0; i < N; i++) if (hOn(i, si)) nd[i] = 0;
+          for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6 && ((i > 0 && hOn(i - 1, si)) || (j < N && hOn(j, si)))) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
+        }
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N; i++) {
@@ -673,7 +684,7 @@
             const a = Q(i, 0.45), b = Q(j, 0.45), c = Q(j, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
             g.quadO(a, b, c, d, white, ins); g.quadO(a, b, c, d, whiteB, ino);
             if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, 1.13, 0.13, T.hd[i], postC, null, true); }
-          } else if (!onBr[i] && i % 25 === 0 && !(open && open[i] & 1)) {   // a delineator post (none in a mouth)
+          } else if (!onBr[i] && i % 25 === 0 && !(open && open[i] & 1) && !hOn(i, si)) {   // a delineator post (none in a mouth, none on a hill)
             const o = side * (bar[i] + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], gp = scen.get(p[0], p[2]);
             box(gp, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(gp, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.9, 0.5, 0.1], null, true);
           }
@@ -812,7 +823,7 @@
           cyl(g, px, y - 0.3, pz, 0.17, 10.8, 6, pc, null, 0.13);
           box(g, px, top - 0.9, pz, 0.14, 0.14, 1.9, hd, [0.5, 0.5, 0.5]);
           if (rpHash(Math.round(s), side) < 0.25) cyl(g, px - T.nx[i] * side * 0.45, top - 3.4, pz - T.nz[i] * side * 0.45, 0.32, 1.2, 6, [0.6, 0.61, 0.62], [0.5, 0.5, 0.5]);
-          exclPush(px, pz, 1.2); nPoles++;
+          exclPush(px, pz, 1.2); hold(px, pz, 0.2); nPoles++;
           const tips = [-0.8, 0, 0.8].map(u => [px - Math.sin(hd) * u, top - 0.8, pz + Math.cos(hd) * u]);   // (along the cross arm, across the road)
           tips.push([px, top - 4.2, pz]);
           if (prev && s - prev.s < 40) for (let k = 0; k < 4; k++) sag(prev.tips[k], tips[k], k === 3 ? 0.5 : 0.7, 4);
@@ -1137,7 +1148,7 @@
         else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? (r1 < 0.3 ? [0.86, 1.02, 0.9] : r1 < 0.7 ? [1, 1, 1] : [1.1, 1.08, 1.0]) : (r1 < 0.35 ? [1.2, 1.25, 1.1] : r1 < 0.7 ? [1, 1, 1] : [0.8, 0.7, 0.8]); }
         else if (sp === 2) { hg = clamp(hm * 0.9, 5, 11); wd = hg * (1.0 + r2 * 0.25); col = MAPLE[Math.floor(r3 * 997) % MAPLE.length]; }
         else { hg = 8 + r2 * 7; wd = hg * (0.42 + r1 * 0.12); col = [0.95 + r1 * 0.1, 1, 0.95]; }
-        tk[sp === 3 ? 3 : sp].add(x, y - 0.15, z, r1 * 70, wd, hg, col); if (sp === 0) nCedar++; return true;
+        tk[sp === 3 ? 3 : sp].add(x, y - 0.15, z, r1 * 70, wd, hg, col); if (sp === 0) nCedar++; if (dd < 7) hold(x, z, sp === 0 ? 0.6 : 0.4); return true;
       };
       for (let k = 0; k < H.n; k++) if (plant(H.tx[k], H.tz[k], H.th[k])) nTrees++;
       const G = P.G, Lt = VRC * VRT, SP = 6.4, RT = rng(4447);
@@ -1175,6 +1186,9 @@
     scen.addTo(sceneryGroup, matV, true, true);
     if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); g.computeBoundingSphere();
       const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1c1d1f })); m.matrixAutoUpdate = false; m.name = 'hkWires'; root.add(m); }
+    if (HW) out.hillProbe = { holds, skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(!HW[si][i] || onBr[i] || (SC && SC.rez[si][i] & 1)); },   // (the ground a car finds past the barrier line, o m from the centre line: the verge as drawn, the terrain past it)
+      g: (i, side, o) => { const v = vp[side > 0 ? 1 : 0][i]; if (o <= v[v.length - 1][0]) { let k = 1; while (k < v.length - 1 && o > v[k][0]) k++; const [o0, y0] = v[k - 1], [o1, y1] = v[k]; return y0 + (y1 - y0) * Math.max(0, Math.min(1, (o - o0) / Math.max(1e-6, o1 - o0))); }
+        const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; } };
     crowdFinish(CR, root, out);
     yield;
     if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)

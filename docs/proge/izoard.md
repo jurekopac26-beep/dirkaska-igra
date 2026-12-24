@@ -129,3 +129,7 @@ Prevožena vsa proga v obe smeri, posnetek na 50 m (198 slik), izbrana mesta še
 - **Vprašanja za uporabnika**:
   1. **Prizidek ob veliki hiši** (~3930 m, lahka gradnja, 8,7 m) je v BD TOPO, v igri ga ni. **A** doda se (priporočeno; nova stavba ima tudi trk, a je za ograjo); **B** ostane brez. Slika zdaj: `stavbe-visine-4000-pred-po.webp`.
   2. **Parkirišča ob cesti** iz OpenStreetMap (1884–1905 m, 3861–3942 m L, 4874–4909 m, 4922–4959 m) niso narisana kot utrjena ploskev. **A** narišejo se ravne ploskve, samo videz (priporočeno); **B** ostane trava in pesek. Slika zdaj: `vprasanje-parkirisca.webp`.
+
+## Brez ograje, kjer je hrib (24. 12. 2026)
+
+- Desno 872–918 m (46 m). Odločitev uporabnika: kjer je hrib, ograja ni potrebna, avto zapelje v hrib. Na teh odsekih ni ne ograje ne jarka ne nevidne stene; ustavi ga mehka meja hriba (`def.hillAt` in `def.hills`), največ do 2,0 m v breg. Os, višina in širina ceste ter vožnja po cesti so nespremenjene. Podatke zapiše `node tools/ograja-hribi.mjs izoard` (`--check` primerja). Slike pred in potem: `docs/slike/ograja-hrib-jure/izoard-pred-po.webp`.
