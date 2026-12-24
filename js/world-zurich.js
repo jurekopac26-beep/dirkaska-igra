@@ -44,7 +44,7 @@
 
   // ---- the trees (unit height 1, instanced; OSM's leaf_type, genus / species: tools/zurich/side.py's kinds): 0 a broadleaved tree (a lime's,
   // a maple's crown: a main mass and three lobes on a clear trunk), 1 a plane (wider and flatter, lighter leaves, a pale mottled trunk),
-  // 2 a conifer (three stacked cones), 3 a maple (genus Acer: a round, full, darker crown, set low), 4 a horse chestnut (Aesculus: a tall broad
+  // 2 a conifer (five stacked skirts of boughs), 3 a maple (genus Acer: a round, full, darker crown, set low), 4 a horse chestnut (Aesculus: a tall broad
   // dome of dark leaves nearly down to the ground on a short thick trunk) ----
   function zhTreeGeo(kind) {
     const g = new GB(), R = rng(1218 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
@@ -55,7 +55,8 @@
     else if (kind === 3) { cyl(g, 0, -0.02, 0, 0.03, 0.55, 4, [0.34, 0.31, 0.27], null, 0.022); lobes([0.25, 0.39, 0.16], 0.62, 0.35, 1.02, 3, 0.12, 0.27, 0.5, 0.9); }
     else if (kind === 4) { cyl(g, 0, -0.02, 0, 0.042, 0.5, 4, [0.33, 0.28, 0.24], null, 0.032); lobes([0.21, 0.34, 0.14], 0.6, 0.36, 1.08, 4, 0.2, 0.25, 0.42, 1); }
     else { cyl(g, 0, -0.02, 0, 0.03, 0.2, 4, [0.33, 0.27, 0.22], null, 0.02); const c = [0.16, 0.29, 0.17];
-      for (const [y, r, h] of [[0.14, 0.3, 0.42], [0.4, 0.23, 0.36], [0.64, 0.14, 0.38]]) cyl(g, 0, y, 0, r, h, 6, [c[0] * (0.8 + y * 0.4), c[1] * (0.8 + y * 0.4), c[2] * (0.8 + y * 0.4)], null, 0); }
+      // (five skirts of boughs, each a smooth cone of eight sides turned against the one below, darker under and lighter at the tips: a spruce's stepped outline, no prism)
+      for (const [y, r, h, q] of [[0.12, 0.31, 0.3, 0], [0.27, 0.27, 0.28, 1], [0.42, 0.22, 0.26, 0], [0.57, 0.165, 0.25, 1], [0.72, 0.105, 0.3, 0]]) { const k = 0.78 + y * 0.42; cone(g, 0, y, 0, r, h, 8, [c[0] * k, c[1] * k, c[2] * k], [c[0] * k * 1.3, c[1] * k * 1.25, c[2] * k * 1.2], q * TAU / 16); } }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -686,6 +687,7 @@
           [tu(-L / 2, Ls * t0), tu(-L / 2, Ls * t1), tu(L / 2, Ls * t1), tu(L / 2, Ls * t0)]);
       }
       if (fg && bay && ZH_ATT) { const pf = [[0, 0], [0.5, h], [1, 0]]; atticW(fg, b0, b3, pf, colEnd || col, inn, bay); atticW(fg, b1, b2, pf, colEnd || col, inn, bay); }
+      else if (fg) { const ce = colEnd || col, u0 = [0, 0], u1 = [0, h / 2.8]; fg.triO(b0, b3, r0, ce, inn, ce, ce, u0, u0, u1); fg.triO(b1, r1, b2, ce, inn, ce, ce, u0, u1, u0); }   // (the gable ends in the facade's own plaster: its pier's column of the texture, no bare triangle in the roof's chunk)
       else { g.triO(b0, b3, r0, colEnd || col, inn); g.triO(b1, r1, b2, colEnd || col, inn); }
       if (L * D > 70 && L > 5 && hr() < 0.6) {   // (gable()'s chimney: on one slope near the ridge, its top black with soot)
         const lx = (hr() - 0.5) * L * 0.6, sd = hr() < 0.5 ? -1 : 1, t = 0.72, lz = sd * D / 2 * (1 - t), w = 0.55 + hr() * 0.3, br = hr() < 0.5 ? [0.56, 0.31, 0.24] : (colEnd || col).map(v => v * 0.86), q = P(lx, 0, lz);
@@ -809,8 +811,9 @@
             const j = (i + 1) % Q.length, p = Q[i], r = Q[j], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (Math.max(hs[i], hs[j]) < 0.05 || l < 0.05 || !onEdge((p[0] + r[0]) / 2, (p[1] + r[1]) / 2)) continue;
             const sg = ar > 0 ? 1 : -1, inn = W3((p[0] + r[0]) / 2 - (r[1] - p[1]) / l * sg, hs[i] / 2, (p[1] + r[1]) / 2 + (r[0] - p[0]) / l * sg);
             if (fg && bay && ZH_ATT) atticW(fg, W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), [[0, Math.max(0, hs[i])], [1, Math.max(0, hs[j])]], wall, inn, bay);
-            else if (hs[i] < 0.05) g.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], wall, inn); else if (hs[j] < 0.05) g.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[i], wall, inn);
-            else g.quadO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], V[i], wall, inn); } };
+            else { const wg = fg || g, u0 = [0, 0], ui = [0, hs[i] / 2.8], uj = [0, hs[j] / 2.8];   // (in the facade's plaster, as the gable ends)
+              if (hs[i] < 0.05) wg.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], wall, inn, wall, wall, u0, u0, uj); else if (hs[j] < 0.05) wg.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[i], wall, inn, wall, wall, u0, u0, ui);
+              else wg.quadO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], V[i], wall, inn, [u0, u0, uj, ui]); } } };
         const Q = cutQ(Pl, q, mu, mv), ar = Q.length > 2 ? areaP(Q) : 0; if (Math.abs(ar) < 0.2) continue;
         const tr = tri2(Q); let sum = 0, ok = true;   // (an outline with a yard can come out of the cut in pieces joined along the plane's edge: then piece by piece)
         for (const [i, j, k] of tr) { const ta = Math.abs((Q[j][0] - Q[i][0]) * (Q[k][1] - Q[i][1]) - (Q[k][0] - Q[i][0]) * (Q[j][1] - Q[i][1])) / 2; sum += ta;
@@ -839,8 +842,8 @@
     function flatR(g, fg, pts, y, col, bx, bz, oc, st) {
       const P = cleanP(pts); if (P.length < 3) return false;
       const I = insetP(P, 0.35); if (!I) return false;
-      const R2 = rng((Math.round(bx * 10) * 73856093) ^ (Math.round(bz * 10) * 19349663)), fh = crH(bx, bz, 35), gs = st === 3 ? 0.45 : st === 0 ? 0.35 : 0.15, fk = oc ? 0 : fh < gs ? 1 : fh < gs + (st === 3 ? 0.2 : 0.12) ? 2 : 0, fr = flC.get(bx, bz);
-      const sg = areaP(P) > 0 ? 1 : -1, cop = [0.66, 0.65, 0.62], grv = oc || vary([0.61, 0.6, 0.56], R2, 0.05), cov = fk === 1 ? vary([0.53, 0.56, 0.4], R2, 0.06) : fk === 2 ? vary([0.76, 0.77, 0.77], R2, 0.03) : grv, cw = col.map(v => v * 0.92), ci = col.map(v => v * 0.8);
+      const R2 = rng((Math.round(bx * 10) * 73856093) ^ (Math.round(bz * 10) * 19349663)), fh = crH(bx, bz, 35), gs = st === 3 ? 0.45 : st === 0 ? 0.35 : 0.15, big = Math.abs(areaP(P)) > 1500, fk = oc ? 0 : fh < gs && !big ? 1 : fh < gs + (st === 3 ? 0.2 : 0.12) ? 2 : 0, fr = flC.get(bx, bz);   // (a roof over 1500 m2: gravel or foil, no sedum: a green plane that size reads as a lawn)
+      const sg = areaP(P) > 0 ? 1 : -1, cop = [0.66, 0.65, 0.62], grv = oc || vary([0.61, 0.6, 0.56], R2, 0.05), cov = fk === 1 ? vary([0.5, 0.5, 0.41], R2, 0.05) : fk === 2 ? vary([0.76, 0.77, 0.77], R2, 0.03) : grv, cw = col.map(v => v * 0.92), ci = col.map(v => v * 0.8);
       nFlatK[fk]++;
       for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], a1 = I[k], b1 = I[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const nx = -(b[1] - a[1]) / l * sg, nz = (b[0] - a[0]) / l * sg, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, inIn = [mx + nx, y, mz + nz], inOut = [mx - nx, y + 0.4, mz - nz];
