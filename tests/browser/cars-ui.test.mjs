@@ -12,8 +12,8 @@
 // - the retired model never listed: not in the display order, the strip, the garage (the LEV S there once)
 // - the career: the upgrade prices by the car's class; the title demo: one category's field
 // - a championship started with the TITAN: its rivals TITANs in the race, in the standings, in the qualifying and the race of the next
-//   round after "Izberi avto" took the player to the PICO TURBO and back; one started in the FORMULA ORKAN (a one-make class): formulas
-//   still when the player drives the PICO TURBO
+//   round after "Izberi avto" took the player to the LEV S and back; one started in the FORMULA ORKAN (a one-make class): formulas
+//   still when the player drives the LEV S
 // - a destroyed car (the KAZE RS: no parts that come off, so no wheel rule): VOZILO UNIČENO with Odstopi (two taps), not seen through
 //   the pause (its buttons there are the pause's); the results with Odstop (no record), Ogled vozila (close, from over the road, upright
 //   too); in the
@@ -92,11 +92,11 @@ try {
       Math.abs(L.cats.l - 12) <= 1 && Math.abs(L.cats.t - 8) <= 1 && L.cats.h === 34 && Math.abs(L.strip.b - (L.vh - 8)) <= 1 && L.strip.h === 44 && Math.abs(L.cats.r - (L.panel.l - 12)) <= 1 && Math.abs(L.strip.r - (L.panel.l - 12)) <= 1,
       JSON.stringify({ cats: L.cats, strip: L.strip, panel: L.panel }));
     T.check('844×390: nothing off the screen, the rows clear of the panel and the arrows; the panel as it was (its parts all in it, Nazaj / Naprej on the screen), the category under the name',
-      !L.overflow && !overlap(L.cats, L.panel) && !overlap(L.strip, L.panel) && L.arrows.every(a => !overlap(a, L.cats) && !overlap(a, L.strip)) && L.panelIds && L.next.b <= L.vh && L.next.r <= L.vw && L.back.l >= L.panel.l && /^Športni · 2\/9$/.test(L.cat),
+      !L.overflow && !overlap(L.cats, L.panel) && !overlap(L.strip, L.panel) && L.arrows.every(a => !overlap(a, L.cats) && !overlap(a, L.strip)) && L.panelIds && L.next.b <= L.vh && L.next.r <= L.vw && L.back.l >= L.panel.l && /^Športni · 2\/8$/.test(L.cat),
       JSON.stringify({ overflow: L.overflow, arrows: L.arrows, next: L.next, cat: L.cat }));
     T.check('844×390: the car is the garage\'s button (over its place, left of the panel, between the categories and the strip), its hint under it "Tapni avto za garažo"', garOk(L), JSON.stringify({ gar: L.gar, mid: L.mid, hint: L.hint, txt: L.hintTxt, on: L.garOn }));
     T.check('844×390: 11 category chips (Promet the last), the car\'s chosen and in view; its category\'s cars in the strip (cheapest first), the chosen one in view; no chip with an arrow\'s data-act',
-      L.nCats === 11 && L.catSel === 'sportni' && L.catIn && L.stripIds.join() === 'lisica,kaze,sokol,vortex,ris,merjasec,panter,sakal,jelen' && L.carIn && L.chipActs === 0 && L.acts.filter(a => /car-(next|prev)$/.test(a)).sort().join() === 'car-next,car-prev',
+      L.nCats === 11 && L.catSel === 'sportni' && L.catIn && L.stripIds.join() === 'lisica,kaze,sokol,ris,merjasec,panter,sakal,jelen' && L.carIn && L.chipActs === 0 && L.acts.filter(a => /car-(next|prev)$/.test(a)).sort().join() === 'car-next,car-prev',
       JSON.stringify({ nCats: L.nCats, catSel: L.catSel, catIn: L.catIn, strip: L.stripIds, carIn: L.carIn, acts: L.acts }));
 
     // 2. switching by touch: a category (its first car, later the one last looked at there), a car of the strip
@@ -119,7 +119,7 @@ try {
     await press(5); const rb = await now(); await press(4); const lb = await now();
     await press(12); const up = await page.evaluate(() => { const f = document.querySelector('.pad-focus'); return f ? f.dataset.act || f.dataset.v || f.dataset.col || f.textContent.trim() : ''; });
     T.check('gamepad: Start shows the car screen with the highlight on "Naprej"; Y the next category (Tovornjaki → Električni → Posebni), X the one before; RB the next car, LB back; up leaves "Naprej"',
-      f0.screen === 'car' && f0.focus === 'to-track' && y1.sel === 'elektricni' && y1.id === 'jezek' && y2.sel === 'posebni' && x1.sel === 'elektricni' && rb.id === 'vidra' && lb.id === 'jezek' && up && up !== 'to-track',
+      f0.screen === 'car' && f0.focus === 'to-track' && y1.sel === 'elektricni' && y1.id === 'jezek' && y2.sel === 'posebni' && x1.sel === 'elektricni' && rb.id === 'mrozdirka' && lb.id === 'jezek' && up && up !== 'to-track',
       JSON.stringify({ f0, y1: y1.id, y2: y2.id, x1: x1.id, rb: rb.id, lb: lb.id, up }));
 
     // 4. one order everywhere: the rule's, every car in turn on the arrows (forwards and back), the strip a slice of it
@@ -135,8 +135,8 @@ try {
     T.check('the display order: by category (Core.CATS, then Promet), the cheapest first, then by id; the arrows visit every car in it and come round again, the other way back',
       ord.want.length === ord.n && ord.n >= 42 && ord.game.join() === ord.want.join() && ord.seen.join() === ord.want.join() && ord.wrap === ord.want[0] && ord.back.join() === ord.want.slice().reverse().join(),
       JSON.stringify({ n: ord.want.length, game: ord.game.slice(0, 8), seen: ord.seen.slice(0, 8), wrap: ord.wrap }));
-    T.check('the retired model at index 5 never listed: not in the display order, never reached by the arrows either way',
-      ord.retired.join() === 'p206' && ord.retired.every(id => !ord.game.includes(id) && !ord.seen.includes(id) && !ord.back.includes(id)) && ord.game.includes('levs'), JSON.stringify(ord.retired));
+    T.check('the retired models (index 5, the VORTEX, PICO and STREGA) never listed: not in the display order, never reached by the arrows either way',
+      ord.retired.join() === 'vortex,pico,strega,p206' && ord.retired.every(id => !ord.game.includes(id) && !ord.seen.includes(id) && !ord.back.includes(id)) && ord.game.includes('levs'), JSON.stringify(ord.retired));
 
     // 5. the online picker in the same order (a room made without the network: Net stood in for, one friend in it): the arrows, every
     //    vehicle in turn round the whole order, X / Y on the pad the category before / after; the friend told each time (the host sends
@@ -149,20 +149,20 @@ try {
     });
     const told = () => page.evaluate(() => window.__sent.filter(m => m.t === 'roster' || m.t === 'me').map(m => m.t === 'me' ? m.car : (m.list.find(p => p.id === 'h') || {}).car));
     const net = await page.evaluate(() => {
-      const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); window.__sent.length = 0; const ids = [];
+      const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); window.__sent.length = 0; const ids = [];
       for (let k = 0; k < 6; k++) { g.onAction('net-car-next'); ids.push(Core.MODELS[g.S.car].id); }
       g.onAction('net-car-prev'); const prev = Core.MODELS[g.S.car].id, shown = document.getElementById('on-mycar').textContent;
       const all = []; for (let k = 0; k < g.carOrder.length; k++) { g.onAction('net-car-next'); all.push(Core.MODELS[g.S.car].id); }   // (round the whole order once)
       return { ids, prev, shown, n: g.carOrder.length, every: all.slice().sort().join() === g.carOrder.slice().sort().join(), round: Core.MODELS[g.S.car].id === prev };
     });
     const netSent = await told();
-    await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); window.__sent.length = 0; });
+    await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); window.__sent.length = 0; });
     const onCat = () => page.evaluate(() => ({ id: Core.MODELS[window.__game.S.car].id, cat: Core.MODELS[window.__game.S.car].cat, shown: document.getElementById('on-mycar').textContent, name: Core.MODELS[window.__game.S.car].name }));
     await press(3); const ny = await onCat(); await press(2); const nx = await onCat(); const padSent = await told();
     await page.evaluate(() => { const g = window.__game, K = window.__netKeep; g.onAction('net-leave'); Object.assign(Net, { available: K.available, host: K.host, send: K.send, sendTo: K.sendTo, close: K.close }); Object.defineProperty(Net, 'ids', K.ids); });
-    const netWant = await page.evaluate((src) => { const want = (0, eval)('(' + src + ')')(), i = want.indexOf('pico'); return [1, 2, 3, 4, 5, 6].map(k => want[(i + k) % want.length]); }, expectOrder.toString());
+    const netWant = await page.evaluate((src) => { const want = (0, eval)('(' + src + ')')(), i = want.indexOf('levs'); return [1, 2, 3, 4, 5, 6].map(k => want[(i + k) % want.length]); }, expectOrder.toString());
     const netPrev = await page.evaluate((id) => Core.MODELS.find(m => m.id === id).name, netWant[4]);
-    T.check('the online picker: the same order (from the PICO TURBO: the next six of the display order, then one back), every vehicle in turn round the whole order, the friend told each time',
+    T.check('the online picker: the same order (from the LEV S: the next six of the display order, then one back), every vehicle in turn round the whole order, the friend told each time',
       net.ids.join() === netWant.join() && net.prev === netWant[4] && net.shown === netPrev && net.every && net.round && net.n >= 42 && netSent.slice(0, 7).join() === net.ids.concat([netWant[4]]).join() && netSent.length === 7 + net.n,
       JSON.stringify({ net, netWant, sent: netSent.slice(0, 8) }));
     T.check('the online picker on the pad: Y the next category\'s car (Mali avti → Športni), X back (Mali avti); the friend told',
@@ -173,8 +173,8 @@ try {
       for (let k = 0; k < 3; k++) { g.onAction('champ-car-next'); ids.push(id()); } g.onAction('champ-car-prev'); ids.push(id());
       return { ids, shown: document.getElementById('ch-mycar').textContent }; });
     await press(3); const chY = await page.evaluate(() => ({ id: Core.MODELS[window.__game.S.car].id, shown: document.getElementById('ch-mycar').textContent }));
-    T.check('the championship\'s picker: the same order (from the OSA R, the dearest small car: LISICA → KAZE RS → SOKOL, back to KAZE RS); Y on the pad: the next category\'s car (STREGA MR)',
-      chp.ids.join() === 'lisica,kaze,sokol,kaze' && chp.shown === 'KAZE RS' && chY.id === 'strega' && chY.shown === 'STREGA MR', JSON.stringify({ chp, chY }));
+    T.check('the championship\'s picker: the same order (from the OSA R, the dearest small car: LISICA → KAZE RS → SOKOL, back to KAZE RS); Y on the pad: the next category\'s car (MODRAS V10, the cheapest supercar: the STREGA MR retired)',
+      chp.ids.join() === 'lisica,kaze,sokol,kaze' && chp.shown === 'KAZE RS' && chY.id === 'modras' && chY.shown === 'MODRAS V10', JSON.stringify({ chp, chY }));
     T.check('no page errors (844×390)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }
@@ -188,7 +188,7 @@ try {
       L.cats.t === 8 && L.cats.b === 42 && L.strip.t === 48 && L.strip.b === 92 && L.cats.l === 10 && L.cats.r === L.vw - 10 && L.strip.l === 10 && L.strip.r === L.vw - 10, JSON.stringify({ cats: L.cats, strip: L.strip }));
     T.check('390×844: nothing off the screen, the rows clear of the panel and the arrows, the panel as it was, the chosen chips in view (Dirkalni, TIGER GT)',
       !L.overflow && !overlap(L.cats, L.panel) && !overlap(L.strip, L.panel) && L.arrows.every(a => a.t >= L.strip.b && !overlap(a, L.cats)) && L.panelIds && L.next.b <= L.vh && L.catSel === 'dirkalni' && L.catIn && L.carIn &&
-      L.stripIds.join() === 'mravlja,kozorog,strelica,tornado,bizon,orel,tiger,lm,formula' && /^Dirkalni · 7\/9$/.test(L.cat),
+      L.stripIds.join() === 'mravlja,kozorog,strelica,srsen,tornado,hudournik,bizon,orel,tiger,lm,formula' && /^Dirkalni · 9\/11$/.test(L.cat),
       JSON.stringify({ panel: L.panel, arrows: L.arrows, catSel: L.catSel, catIn: L.catIn, carIn: L.carIn, strip: L.stripIds, cat: L.cat }));
     T.check('390×844: the car is the garage\'s button (over its place, under the strip, over the panel), its hint under it', garOk(L), JSON.stringify({ gar: L.gar, mid: L.mid, hint: L.hint, panel: L.panel, on: L.garOn }));
     // a short phone (360×640): the same rows, the arrows still below the strip, Naprej on the screen
@@ -199,16 +199,16 @@ try {
       JSON.stringify({ cats: S6.cats, strip: S6.strip, arrows: S6.arrows, panel: S6.panel, next: S6.next }));
     T.check('360×640: the car\'s tap there too, clear of the panel', garOk(S6), JSON.stringify({ gar: S6.gar, mid: S6.mid, hint: S6.hint, panel: S6.panel, on: S6.garOn }));
     await resize(page, 390, 844);
-    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices by class
+    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices the garage's, the same for every class
     const car = await page.evaluate(async () => {
       const g = window.__game;
       g.onAction('to-career'); g.onAction('career-toggle'); await window.__settled('career');
       const kids = [...document.getElementById('career-garage').children].map(e => e.tagName === 'H4' ? '#' + e.textContent : e.dataset.g + ':' + e.querySelector('b').textContent);
-      g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the career gave the PICO TURBO: back to the TIGER GT)
+      g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the career gave the LEV S: back to the TIGER GT)
       const chips = [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent);
       const price = (id) => { g.S.car = Core.MODELS.findIndex(m => m.id === id); g.career.cars.push(id); g.career.upg[id] = { motor: 0, gume: 0, zavore: 0, aero: 0 }; g.onAction('to-upg');
         const t = [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent); g.onAction('upg-done'); return t; };
-      return { kids, chips, pico: price('pico'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
+      return { kids, chips, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
     });
     const wantKids = await page.evaluate((src) => { const want = (0, eval)('(' + src + ')')(), out = [];
       const k = (m) => m.def && m.def.traffic ? 'promet' : m.cat;
@@ -220,9 +220,9 @@ try {
       JSON.stringify(car.kids.slice(0, 8)));
     T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
-    T.check('the career\'s upgrade prices by class: the PICO TURBO as before (4.000 coins, all three levels 23.000 coins), the MRAVLJA (5.000 coins) no cheaper than it (×1), the TITAN ×2 (8.000 coins; its real price over 100.000), ŠKORPIJON H ×2 (8.000 coins; all three levels 46.000 coins)',
-      /4\.000/.test(car.pico[1]) && /23\.000/.test(car.pico[3]) && /8\.000/.test(car.titan[1]) && /4\.000/.test(car.mravlja[1]) && /23\.000/.test(car.mravlja[3]) && /8\.000/.test(car.skorpijon[1]) && /46\.000/.test(car.skorpijon[3]),
-      JSON.stringify({ pico: car.pico, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
+    T.check('the career\'s upgrade prices the garage\'s (B488), the same for every class: the LEV S, the MRAVLJA, the TITAN and the ŠKORPIJON H 580 coins for the engine\'s first level, 3.070 coins for its third',
+      [car.levs, car.titan, car.mravlja, car.skorpijon].every(c => /^Stopnja 1580\s/.test(c[1]) && /^Dirkalni3\.070\s/.test(c[3])),
+      JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
     T.check('no page errors (390×844)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }
@@ -284,7 +284,7 @@ try {
   }
 
   // 8. a championship started with the TITAN: its rivals the TITAN's field (fieldN TITANs, the rest its fill's cars); after "Izberi avto" to
-  //    the PICO TURBO, still that field in the next round's qualifying and race; the standings show them
+  //    the LEV S, still that field in the next round's qualifying and race; the standings show them
   {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana', carV: 3, carId: 'titan', quali: 0, damage: 1 }, { width: 480, height: 270 }, { init: SETTLE });
     const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
@@ -304,14 +304,14 @@ try {
     T.check(`a championship with the TITAN: round 1 against its full field (${fm.own} TITANs, the rest ${fm.fill.join(' and ')}); the standings: 20 drivers in those cars; the car kept with the championship`,
       /tekmeci: različni avti/.test(pick0) && r1.champ && r1.n === 20 && r1.cars.split(',').sort().join() === fm.ids && s1.rows.length === 20 && s1.rows.filter(c => c === 'TITAN').length === fm.own + 1 && ofField(s1.rows) && s1.saved.car === 'titan' && s1.saved.rounds[0].order.length + (s1.saved.rounds[0].dnf || []).length === 20,
       JSON.stringify({ pick0, r1, s1 }));
-    // Izberi avto: the car screen (its button "Izberi", Nazaj back to the championship), the PICO TURBO picked, back
+    // Izberi avto: the car screen (its button "Izberi", Nazaj back to the championship), the LEV S picked, back
     await act('champ-car'); await settle(page, 'car');
     const cs = await page.evaluate(() => ({ screen: window.__game.screen, next: document.getElementById('car-next').dataset.act + ':' + document.getElementById('car-next').textContent, back: document.getElementById('car-back').dataset.act }));
-    await page.evaluate(() => { document.querySelector('#car-cats [data-cat="mali"]').click(); document.querySelector('#car-strip [data-car="' + Core.MODELS.findIndex(m => m.id === 'pico') + '"]').click(); }); await settle(page, 'car');
+    await page.evaluate(() => { document.querySelector('#car-cats [data-cat="mali"]').click(); document.querySelector('#car-strip [data-car="' + Core.MODELS.findIndex(m => m.id === 'levs') + '"]').click(); }); await settle(page, 'car');
     await page.evaluate(() => document.getElementById('car-next').click()); await settle(page, 'champ');
     const s2 = await st();
-    T.check('"Izberi avto": the car screen with "Izberi" (Nazaj back too), then the championship again with the PICO TURBO; its rivals still the TITAN\'s field (the standings: its TITANs and fill cars, "tekmeci: različni avti")',
-      cs.screen === 'car' && cs.next === 'car-champ:Izberi' && cs.back === 'car-champ' && s2.mycar === 'PICO TURBO' && s2.rows.filter(c => c === 'TITAN').length === fm.own && s2.rows.includes('PICO TURBO') && ofField(s2.rows.filter(c => c !== 'PICO TURBO')) && /tekmeci: različni avti/.test(s2.diff) && await page.evaluate(() => window.__game.screen) === 'champ',
+    T.check('"Izberi avto": the car screen with "Izberi" (Nazaj back too), then the championship again with the LEV S; its rivals still the TITAN\'s field (the standings: its TITANs and fill cars, "tekmeci: različni avti")',
+      cs.screen === 'car' && cs.next === 'car-champ:Izberi' && cs.back === 'car-champ' && s2.mycar === 'LEV S' && s2.rows.filter(c => c === 'TITAN').length === fm.own && s2.rows.includes('LEV S') && ofField(s2.rows.filter(c => c !== 'LEV S')) && /tekmeci: različni avti/.test(s2.diff) && await page.evaluate(() => window.__game.screen) === 'champ',
       JSON.stringify({ cs, s2: { rows: s2.rows, mycar: s2.mycar, diff: s2.diff } }));
     // round 2 with qualifying: sized and driven by the championship's TITAN field, the race too
     await page.evaluate(() => { window.__game.S.quali = 1; });
@@ -322,29 +322,31 @@ try {
     // (Orodje za napake · Zadnji posnetki: a lap left once its recording has 2 s, js/napake.js RRP.min, asks first whether to keep it: Ne.
     // The 3 s simulated here end about there, so it asks or not by how long the frames after it took)
     const qb = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)); g.pause(); g.sim(3, true); g.race.player.dmg = 0.99; g.resume(); for (let i = 0; i < 6; i++) await raf();
-      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), o = { show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
+      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), P0 = g.race.player, drive = { show: el.classList.contains('show'), v: +P0.speed.toFixed(1) };
+      for (let i = 0; i < 8; i++) { P0.vx = P0.vz = 0; await raf(); }   // (»Samo videz«: the banner only once the car stands)
+      const o = { drive, show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
       b.click(); const no = document.querySelector('#nk-vpr [data-v="ne"]'); if (no) no.click(); await raf();
       return Object.assign(o, { ask: !!no, quali: g.race.quali, dmg: g.race.player.dmg, back: Math.round(-g.race.player.dist), run: g.race.opts.qualiBack, banner: el.classList.contains('show') }); });
-    T.check('qualifying: a destroyed car gets "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
-      qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
+    T.check('qualifying, damage "Samo videz": a destroyed car still driving gets no banner; once it stands "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
+      !qb.drive.show && qb.drive.v > 3 && qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 300 && g.phase !== 'done'; i++) g.sim(1, true); g.resume(); });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 120000 });
     const qr = await page.evaluate(() => [...document.querySelectorAll('#res-table tbody tr')].map(r => r.children[2].textContent));
     await act('quali-go'); await page.waitForFunction(() => { const r = window.__game.race; return !!(r && r.champ && !r.quali); }, null, { timeout: 90000 });
     const r2 = await rivals();
-    T.check('round 2 in the PICO TURBO: qualifying with the TITAN\'s full field (sized and driven by the championship\'s car), the race after it the same field',
-      q0 === 19 && qr.length === 20 && qr.filter(c => c === 'TITAN').length === fm.own && qr.includes('PICO TURBO') && ofField(qr.filter(c => c !== 'PICO TURBO')) && r2.n === 20 && r2.cars.split(',').sort().join() === fm.ids && r2.me === 'pico', JSON.stringify({ q0, qr, r2 }));
+    T.check('round 2 in the LEV S: qualifying with the TITAN\'s full field (sized and driven by the championship\'s car), the race after it the same field',
+      q0 === 19 && qr.length === 20 && qr.filter(c => c === 'TITAN').length === fm.own && qr.includes('LEV S') && ofField(qr.filter(c => c !== 'LEV S')) && r2.n === 20 && r2.cars.split(',').sort().join() === fm.ids && r2.me === 'levs', JSON.stringify({ q0, qr, r2 }));
     // a championship started in the FORMULA ORKAN (a one-make class, no field of its own; kept after round 1) and the next round in the
-    // PICO TURBO: still its nineteen formulas (the standings, "tekmeci: 19× FORMULA ORKAN", the race)
+    // LEV S: still its nineteen formulas (the standings, "tekmeci: 19× FORMULA ORKAN", the race)
     await page.evaluate(() => localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, car: 'formula', n: 19, rounds: [{ track: 'jezero', order: Core.champKeys(19), rain: 0 }] })));
     await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
-    await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); }); await act('to-champ'); await settle(page, 'champ');
+    await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); }); await act('to-champ'); await settle(page, 'champ');
     const s3 = await st();
     await act('champ-go');
     await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'gora'); }, null, { timeout: 90000 });
     const r3 = await rivals();
-    T.check('a championship started in the FORMULA ORKAN, round 2 in the PICO TURBO: its rivals still formulas (the standings: nineteen, "tekmeci: 19× FORMULA ORKAN"; the race: nineteen)',
-      s3.mycar === 'PICO TURBO' && /tekmeci: 19× FORMULA ORKAN/.test(s3.diff) && s3.rows.filter(c => c === 'FORMULA ORKAN').length === 19 && r3.n === 20 && r3.cars === 'formula' && r3.me === 'pico',
+    T.check('a championship started in the FORMULA ORKAN, round 2 in the LEV S: its rivals still formulas (the standings: nineteen, "tekmeci: 19× FORMULA ORKAN"; the race: nineteen)',
+      s3.mycar === 'LEV S' && /tekmeci: 19× FORMULA ORKAN/.test(s3.diff) && s3.rows.filter(c => c === 'FORMULA ORKAN').length === 19 && r3.n === 20 && r3.cars === 'formula' && r3.me === 'levs',
       JSON.stringify({ s3: { rows: s3.rows, mycar: s3.mycar, diff: s3.diff }, r3 }));
     T.check('no page errors (championship)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
@@ -364,8 +366,8 @@ try {
       Core.detachPart(P, 'doorL'); g.sim(0.5, true);
       const near = r.cars.filter(c => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
       Core.detachPart(near[0], 'wheelFR'); g.sim(0.5, true);
-      near[1].dmg = 0.99; g.sim(0.5, true);   // (a total wreck: on fire at once, Render.burning; a hub's sparks need frames drawn, fire.test.mjs)
       r.retire(near[2]); g.sim(0.5, true);
+      near[1].dmg = 0.99; r.retire(near[1]); near[1].wreck.stop = true; near[1].vx = near[1].vz = 0; g.sim(0.5, true);   // (a total wreck, out and parked: on fire, Render.burning, never while it drives; its retirement's line rests, cool('rivalWreck'))
       return { names: near.slice(0, 3).map(c => c.name), d: near.slice(0, 3).map(c => Math.round(Math.hypot(c.x - P.x, c.z - P.z))) };
     });
     const k1 = await said();
@@ -406,8 +408,8 @@ try {
       return { car: P.m.id, show: el.classList.contains('show') && getComputedStyle(el).display !== 'none', title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent,
         rule: !!(P.wreck && P.wreck.rule), said: window.__said.map(s => s.k) };
     });
-    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck and the fire said',
-      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && w.said.includes('fireMe'), JSON.stringify(w));
+    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck said, no fire while it still drives',
+      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && !w.said.includes('fireMe'), JSON.stringify(w));
     const p0 = await page.evaluate(() => { window.__game.pause(); const b = document.getElementById('pause-retire'); const v = !b.classList.contains('off'); window.__game.resume(); return v; });
     // the pause over it (a phone 667×375 on its side: the banner's Odstopi sat right under the pause's "Ponovi dirko", which took the tap):
     // no banner seen through the pause; back in the race it is there again

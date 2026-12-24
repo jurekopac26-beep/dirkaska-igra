@@ -748,6 +748,8 @@
     sani: { kind: 'eland', n: 8, with: ['baboon', 'herd', 5], live: 1 },   // (elands, a troop of baboons)
     beartooth: { kind: 'bison', n: 10, live: 2 },   // (a herd of bison)
     rio: { kind: 'capybara', n: 8, with: ['caiman', 'herd', 2], pond: true },   // (capybaras and caimans at the water)
+    eljem: [{ kind: 'camel', n: 1, m: 3730, side: -1, b: 19 }, { kind: 'camel', n: 3, m: 4210, side: -1, b: 16 },   // (the camels on the plain, where they stood before its olive groves were thinned out to their real density)
+      { kind: 'stork', n: 2, m: 2960, side: 1, b: 6 }, { kind: 'donkey', n: 3, m: 3350, side: 1, b: 9 }, { kind: 'stork', n: 3, m: 3960, side: 1, b: 6 }, { kind: 'donkey', n: 2, m: 4480, side: -1, b: 9 }],   // (the storks back beside the road, the donkeys added: the user, 23. 12. 2026)
     // six more (the user, 3. 11. 2026: »6 slik različnih živali z različnimi elementi«; the black bear with her cubs at Uncompahgre went when the
     // US tracks but Pikes Peak became test tracks, the user, 5. 11. 2026), each with things of its own: things [{ t: the thing, a, b
     // (from the spot: along the road, away from it), ry (its turn from facing the road), on: animals perched on it [kind, its x, y, z, scale,
@@ -893,6 +895,7 @@
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
       const wantThing = Z.t.length && R() < 0.34, kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
+      if (!kind) continue;   // (a null in the track's list: that share of the spots stays empty; Buriram, without its buffalo)
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
       if (cl(x, z) < rr + 2.5) continue;   // (not on another part of the road, its verges or barriers)

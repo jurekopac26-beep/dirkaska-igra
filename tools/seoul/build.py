@@ -135,6 +135,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    recId: 'seoul2',   // (the road made longer, %(km)s km: its records and ghost apart from the old 2.48 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
     en: { name: 'Seoul, South Korea', desc: %(desc_en)s, escTo: 'Into the city' },
@@ -303,17 +304,39 @@ def build_world():
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
+    # the canopy by the road (Meta / WRI Canopy Height, the tool's grid 'chm'): on 16 m cells within 272 m of the road, one byte a cell:
+    # the height of the trees (the 75th percentile of the samples of 2 m and more, whole metres, 0-31) * 8 + the share of such samples (0-7)
+    cx0 = math.floor((P[:, 0].min() - 272) / 16) * 16; cz0 = math.floor((P[:, 1].min() - 272) / 16) * 16
+    cnx = int(math.ceil((P[:, 0].max() + 272 - cx0) / 16)); cnz = int(math.ceil((P[:, 1].max() + 272 - cz0) / 16))
+    sub = []
+    for fz in (-0.375, -0.125, 0.125, 0.375):
+        for fx in (-0.375, -0.125, 0.125, 0.375):
+            X, Z = np.meshgrid(cx0 + (np.arange(cnx) + 0.5 + fx) * 16, cz0 + (np.arange(cnz) + 0.5 + fz) * 16)
+            sub.append(sample(g3, a3, X, Z, False).astype(np.float32))
+    sub = np.sort(np.stack(sub), 0); tall = sub >= 2; nt = tall.sum(0)   # (ascending: the tall samples are the last nt of the 16)
+    kq = np.clip(16 - nt + np.floor(nt * 0.75).astype(int), 0, 15)
+    hq = np.where(nt > 0, np.take_along_axis(sub, kq[None], 0)[0], 0)
+    CHM = dict(x0=cx0, z0=cz0, nx=cnx, nz=cnz, cell=16, b64=b64bytes(np.clip(np.round(hq), 0, 31).astype(np.uint8) * 8 + np.round(nt / 16 * 7).astype(np.uint8)))
     FAR, towers = far_city()
     pl = lambda fl: [round(v, 1) for v in fl]
     KIND_W = {'wall': 0, 'city_wall': 5, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
+    # the park's small structures by their OSM tags (read 23. 12. 2026, the survey by 200 m): [the tool's s, side (+ right), kind]. 11: open, a roof
+    # on posts (amenity=shelter, tourism=viewpoint, building=roof); 12: a single-storey building (amenity=toilets, tourism=information)
+    PARK = [(485, -1, 11), (645, -1, 12), (1048, -1, 11), (1407, 1, 11), (1426, 1, 11), (1517, 1, 11), (1647, 1, 11), (1684, -1, 12), (1730, 1, 12)]
+    def park_kind(b):
+        for s_, sd, k in PARK:
+            if abs(b[7] - s_) <= 2 and b[8] * sd > 0 and abs(b[8]) < 60: return k
+        return b[6]
+    assert sum(1 for b in J['bld'] if park_kind(b) != b[6]) == len(PARK)
     data = {
-        'dem': D, 'lc': LC, 'far': FAR, 'towers': towers,
-        'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], b[6], b[7], round(b[8], 1)] for b in J['bld']],
+        'dem': D, 'lc': LC, 'chm': CHM, 'far': FAR, 'towers': towers,
+        'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], park_kind(b), b[7], round(b[8], 1)] for b in J['bld']],
         'out': [[k, v] for k, v in oidx.items()],
-        'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
+        'walls': [[KIND_W.get(w[0], 3), pl(w[3])] + ([w[1]] if w[1] else []) for w in J['walls']],   # (kind, points, OSM's height where it has one)
         'roads': [[r[0], r[1], r[2], r[3], pl(r[8])] for r in J['roads']],
+        'walks': [pl([v for la, lo in w['ll'] for v in ll_xz(la, lo)]) for w in json.load(open(os.path.join(HERE, 'plocniki.json')))['ways']],   # (the pavements by the city street: OSM sidewalk ways the tool leaves out)
         'marks': [[m[0], m[2], m[3], m[4], pl(m[5])] for m in J['landmarks']],
         'pts': [[k, *[round(v, 1) for v in ll_xz(la, lo_)]] for k, la, lo_ in POINTS],
         'stops': [[s[0], s[1], s[2], s[3]] for s in J['stops']],

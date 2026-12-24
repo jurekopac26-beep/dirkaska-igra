@@ -36,6 +36,7 @@
     <canvas id="g-gl"></canvas>
     <div class="g-chip" id="g-chip"></div>
     <div class="g-steps" id="g-steps"><span class="d"></span><div class="bx"><b class="l"></b><span class="pr"><i></i></span></div><button class="sk" data-act="skip">PRESKOČI ›</button></div>   <!-- (a show's bar as it runs (the plates' an_common): its stages, the step now as a sentence and its line; PRESKOČI: to its end at once) -->
+    <button class="g-popravi" id="g-popravi" data-act="popravi" hidden>Popravi</button>   <!-- (the car came from a race damaged: the bodywork service from here) -->
     <button class="g-pp" id="g-pp" data-act="pp">PREJ</button>   <!-- (PREJ/POTEM after a part or the paint: the car before, then again now) -->
     <div class="g-load" id="g-load"><div class="g-spin"></div><p>Odpiram garažo …</p></div>
   </div>
@@ -44,9 +45,10 @@
     <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
     <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
   </header>
+  <button class="g-pod" id="g-pod" data-act="under" aria-label="Pogled od spodaj" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 11V8.6l3-.8L8 4.5h6.5l3 3.2 4 1V11h-2.2a2.3 2.3 0 0 0-4.4 0H9.1a2.3 2.3 0 0 0-4.4 0z" fill="currentColor"/><path d="M12 21v-6.5M8.8 17.2 12 14l3.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <div class="g-low" id="g-low">
-    <div class="g-namerow"><h2 id="g-name">PICO TURBO</h2><small id="g-sub"></small></div>
+    <div class="g-namerow"><h2 id="g-name">LEV S</h2><small id="g-sub"></small></div>
     <div class="g-cars2">
       <button class="g-cb prev" data-act="prev" id="g-prev" aria-label="Prejšnji avto"><b>«</b><span class="th"></span><i class="nm"></i></button>
       <button class="g-cb next" data-act="next" id="g-next" aria-label="Naslednji avto"><i class="nm"></i><span class="th"></span><b>»</b></button>
@@ -121,11 +123,23 @@
 <script src="js/cars/zlatica.js"></script>
 <script src="js/cars/mrmot.js"></script>
 <script src="js/cars/skobec.js"></script>
+<script src="js/cars/mrozdirka.js"></script>
+<script src="js/cars/sovadirka.js"></script>
+<script src="js/cars/hudournik.js"></script>
+<script src="js/cars/srsen.js"></script>
+<script src="js/cars/los4x4.js"></script>
+<script src="js/cars/mamut.js"></script>
+<script src="js/cars/nosorogmt.js"></script>
+<script src="js/cars/slonmt.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tex.js"></script>
 <script src="js/world.js"></script>
 <script src="js/render.js"></script>
 <script src="js/sfx.js"></script>
+<script src="js/garage-anim-deli.js"></script>
+<script src="js/garaza-dno.js"></script>
+<script src="js/garaza-detajl/seznam.js"></script>
+<script src="js/garaza-detajl/osnova.js"></script>
 <script src="js/garage3d.js"></script>
 <script src="js/garage-videz.js"></script>
 <script src="js/garage-shop.js"></script>
