@@ -44,6 +44,34 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check('a new car: all panes whole, no big knock counted', out(c) === 0 && c.pane.n === 0 && c.pane.out.length === C.panesOf(c.m).length);
 }
 
+// 1b. the cars of #2098 K133 (their glass counted on their own bodies: six panes, or four where the body has no window behind the doors),
+// each pane a picture of its own (k), the left the mirror of the right; the order by where the blow lands
+{
+  const K133 = { panter: 6, perun: 4, skorpijon: 6, modras: 6, gozdar: 4, gams: 6, jelen: 6, zmaj: 6, vran: 6, miska: 6, lev: 6, los4x4: 6, mamut: 6, predsednik: 6 };
+  const list = [], mirror = [], dir = [], side = [], rowN = [];
+  for (const id in K133) {
+    const M = C.MODELS.find(m => m.id === id), PL = M && M.panes, N = K133[id];
+    if (!PL || PL.length !== N || PL.map(q => q.id).join(' ') !== (N === 6 ? 'W R DL DR QL QR' : 'W R DL DR') || PL.some(q => q.k !== q.id) || PL.some(q => q.g !== ({ W: 0, R: 1 })[q.id] && q.g !== (q.id[1] === 'L' ? 2 : 3))) { list.push(id); continue; }
+    const by = (k) => PL.find(q => q.id === k);
+    if (by('W').lz !== 0 || by('R').lz !== 0 || !(by('W').lx > by('R').lx) || ['D', 'Q'].some(a => by(a + 'L') && (by(a + 'L').lx !== by(a + 'R').lx || by(a + 'L').lz !== -1 || by(a + 'R').lz !== 1)) || (by('QL') && !(by('QL').lx < by('DL').lx) && id !== 'skorpijon')) mirror.push(id);
+    // (one big knock on a whole car: the pane that goes)
+    const one = (u, w) => { const c = car(C, M); knock(C, c, C.PANE.big + 0.2, u, w); return PL[c.pane.out.indexOf(1)].id; };
+    const got = [one(1, 0), one(-1, 0), one(by('DL').lx, -1), one(by('DR').lx, 1)].concat(N === 6 ? [one(by('QL').lx, -1), one(by('QR').lx, 1)] : []).join(' ');
+    if (got !== PL.map(q => q.id).join(' ')) dir.push(id + ': ' + got);
+    // (knock after knock on the left flank: the left panes first, the right ones last; on the nose: the windscreen first, every pane out with the
+    // N-th knock, the car not a wreck, its wheels on)
+    const c = car(C, M), seq = []; for (let k = 0; k < N; k++) { const o0 = c.pane.out.slice(); knock(C, c, C.PANE.big + 0.2, 0, -1); seq.push(PL[c.pane.out.findIndex((v, i) => v && !o0[i])].id); }
+    const nL = N === 6 ? 2 : 1; if (seq.slice(0, nL).some(k => k[1] !== 'L') || seq.slice(N - nL).some(k => k[1] !== 'R') || new Set(seq).size !== N) side.push(id + ': ' + seq.join(' '));
+    const d = car(C, M); let first = ''; for (let k = 0; k < N; k++) { knock(C, d, C.PANE.big + 0.2, 1, 0); if (!k) first = PL[d.pane.out.indexOf(1)].id; if (out(d) !== k + 1) first = 'count'; }
+    if (first !== 'W' || out(d) !== N || d.dmg >= PM_WRECK || wheelOff(d)) rowN.push(`${id} ${first} ${out(d)}/${N} at ${(d.dmg * 100).toFixed(0)} %`);
+  }
+  check(`K133, ${Object.keys(K133).length} cars: each names its panes (six, or four with no window behind the doors), each pane its own picture and group`, !list.length, few(list));
+  check('K133: the windscreen ahead of the rear window, the left panes the mirror of the right', !mirror.length, few(mirror));
+  check('K133: a blow on the nose the windscreen, on the tail the rear window, at a side pane that pane', !dir.length, few(dir));
+  check('K133: knocks on the left flank break the left panes first and the right ones last, each pane once', !side.length, few(side));
+  check('K133: knocks on the nose: the windscreen first, one pane a knock, all out with as many knocks as panes, the car not a wreck', !rowN.length, few(rowN));
+}
+
 // 2. the knocks
 {
   const BIG = C.PANE.big + 0.2, S = spots(5, 400);

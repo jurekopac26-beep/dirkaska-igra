@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.13, coast: -0.075, thr: -0.01, liftP: 0, pwr: 0.05, out: 1, turn: 1.08, w: 1 },   // (the AWD layer: steady, straightens quickly; its own bx, coast, thr, pwr, out, turn, w)
     stats: { power: 9, grip: 8, weight: 8, drift: 5 },
     price: 75000, pk: 'open', field: ['zmaj'],
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the rear window, each door's glass and the quarter window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.1, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.51, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.33, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.33, lz: 1, k: 'QR' }],
     snd: { kind: 'i5', hz: 1, turbo: 1, loud: 1.2 },
     expect: { t100: [2.4, 2.82], vmax: [244, 259], latG: [2.3, 2.4], d100: [21.7, 24] },
     partNames: { grille: 'radiator grille', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate' },

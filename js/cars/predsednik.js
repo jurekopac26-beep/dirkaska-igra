@@ -17,6 +17,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.06, pwr: 0.05, out: 1.25, turn: 0.75, w: 0.92, tv: 1.18 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 7, grip: 3, weight: 1, drift: 9 },
     price: 40000, pk: 'open', field: ['predsednik'], fieldN: 9, fill: ['blisk', 'hrosc', 'kolibri'],   // (a bigger race: 9 of its own through the field, the rest these three, its pace together)
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the rear window, each front door's glass and each side's rear glass (the fixed middle window and the rear door's: one pane, one picture); a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.33, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.64, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.23, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.23, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.22, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.22, lz: 1, k: 'QR' }],
     snd: { kind: 'v8', hz: 0.7, loud: 0.8 },
     expect: { t100: [4.95, 5.81], vmax: [167, 177], latG: [1.91, 2.01], d100: [29.3, 32.3] },
     partNames: { door2L: 'rear left door', door2R: 'rear right door', flagL: 'left flag', flagR: 'right flag', headL: 'left head lamps', headR: 'right head lamps',
