@@ -499,7 +499,7 @@
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
     vrPrep(); plPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
-    const holds = L.hills ? [] : null, hold = (x, z, r) => { if (holds) holds.push([x, z, r]); };   // (L.hills: what stands near the road past its barrier line, [x, z, radius]: the soft limits there stop short of it, tools/sacalobra-hribi.mjs)
+    const holds = L.hills || def.hillAt ? [] : null, hold = (x, z, r) => { if (holds) holds.push([x, z, r]); };   // (L.hills: what stands near the road past its barrier line, [x, z, radius]: the soft limits there stop short of it, tools/sacalobra-hribi.mjs)
     P.c1 = valueNoise2(L.seed + 11, 140); P.c2 = valueNoise2(L.seed + 12, 60); P.c3 = valueNoise2(L.seed + 13, 190); P.c4 = valueNoise2(L.seed + 14, 110); P.c5 = valueNoise2(L.seed + 15, 24);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
     // the buildings (def.bld [x, z, length, width, angle, height, kind 0 a hut / 1 a stall or shed / 2 a big house]), clear of the road
@@ -553,6 +553,7 @@
     // L.bankS [s0, s1] (m after the start line; Šipka's last hairpins): there the ground between two close legs has no stepped edge the 5 m grid sticks out of:
     // the wall begins where the lower leg is 1.6 m down (not 4), elsewhere the earth bank of L.embank, no ditch; nothing changes outside it
     const bankS = (i) => !!L.bankS && i * T.ds >= sStart + L.bankS[0] && i * T.ds <= sStart + L.bankS[1], ebAt = (i) => L.embank || (bankS(i) ? 0.9 : 0);
+    const flatV = (i, side) => !!L.flatV && L.flatV.some(([a, b, sd]) => sd === side && i * T.ds >= sStart + a && i * T.ds <= sStart + b);   // (L.flatV: [[from, to, side], ...] in m after the start line: no ditch beside a car park, the verge at the road's level, Šipka's; the look only)
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
@@ -707,7 +708,13 @@
         for (let i = 0; i < N; i++) if (noRail[side > 0 ? 1 : 0][i] || (L.view && nearV(i))) nd[i] = 0;   // (L.view: the viewpoints' plots open to the road, their gaps not closed)
       }
       return need; };
-    const RN = L.hills ? railNeed() : null;   // (L.hills: known here already, the verge without its ditch where no rail stands, the hills' soft limits there)
+    const RN = L.hills ? railNeed() : null;
+    // def.hillAt (Šipka; the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): [[from, to (m after the start
+    // line), side]], the only stretches where a hill may stand behind the barrier line of a road without L.hills. HW: those samples per side
+    // (hillProbe below, tools/sipka-hribi.mjs), no ditch drawn there (vProf: the verge runs on into the slope); hOn: where def.hills has a hill there (Track.hill): no rail drawn
+    const HW = !L.hills && def.hillAt ? [new Uint8Array(N), new Uint8Array(N)] : null;
+    if (HW) for (const [a, b, sd] of def.hillAt) for (let i = Math.max(0, T.idx(sStart + a)); i <= Math.min(N - 1, T.idx(sStart + b)); i++) HW[sd > 0 ? 1 : 0][i] = 1;
+    const hOn = (i, si) => !!(HW && T.hill && HW[si][i] && T.hill.on[si][i]);   // (L.hills: known here already, the verge without its ditch where no rail stands, the hills' soft limits there)
     // the side roads (def.sideRoads, from OpenStreetMap; def.sideLook: only for the look, closed at the barrier, the cars never in one): their mouths
     // and surfaces in the road's chunks below, the verge at their surface across the mouths (stubVerge), the edge line broken there
     const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none', lap: L.mouthLap });
@@ -729,7 +736,7 @@
       { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms; }   // (a side road's mouth: no ditch, the verge at its surface)
       if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03, bankS(i) ? overMid(gAt, o0, d) : -99)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      if (RN || bankS(i)) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (RN || bankS(i) || flatV(i, side) || (HW && HW[side > 0 ? 1 : 0][i])) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank || L.bankS ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // L.embank: the verge and its bank lie on the ground. The strip and the terrain's 5 m triangles are two surfaces: where the ground is no lower than the ditch
@@ -766,6 +773,11 @@
     const bankN = (i, si) => { const side = si ? 1 : -1, at = (m, k) => Pt(m, side * vp[si][m][k][0], vp[si][m][k][1]), i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2), p = at(i0, 2), q = at(i1, 2), t = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], d = [0, 0, 0];   // (L.bankS: the bank's light over five sections, so its facets do not show as triangles)
       for (let m = i0; m <= i1; m++) { if (bk[si][m]) continue; const u = at(m, 2), v = at(m, 4); for (let c = 0; c < 3; c++) d[c] += v[c] - u[c]; }
       const n = [t[1] * d[2] - t[2] * d[1], t[2] * d[0] - t[0] * d[2], t[0] * d[1] - t[1] * d[0]], l = Math.hypot(n[0], n[1], n[2]); if (l < 1e-6) return [0, 1, 0]; const f = (n[1] < 0 ? -1 : 1) / l; return n.map(v => v * f); };
+    // L.vergeN (Šipka): the verge is lit as the terrain where it runs into it (within 6 cm of its triangles: their light; 0.5 m above or below: its own), so no
+    // pale patches with straight edges show where the two surfaces cross. Per section and point: the terrain's normal and how much of it
+    const vergeN = L.vergeN ? [-1, 1].map((side, si) => vp[si].map((q, i) => (bk[si][i] || kn[si][i] || q[2][1] < -2.6 ? null : q.map(([o, y], k) => { if (!k) return null;
+      const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, f = 1 - sstep(0.06, 0.5, Math.abs(T.hy[i] + y - caGround(x, z))); if (f <= 0) return null;
+      const gx = (caGround(x + 4, z) - caGround(x - 4, z)) / 8, gz = (caGround(x, z + 4) - caGround(x, z - 4)) / 8, l = Math.hypot(gx, 1, gz); return [-gx / l, 1 / l, -gz / l, f]; })))) : null;
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     let wallG = null, wallMat = null;   // (the walls' masonry: one mesh, finished after the stone parapets where there are any)
     const FB = KN.length ? { gr: new GB(true), gl: new GB(), gs: new GB(true), gv: new GB(true), gw: new GB(true) } : null;   // (the bridges' deck, verges, masonry and parapets: their own meshes, they fade)
@@ -844,7 +856,7 @@
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
-          if (!SR && lines) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
+          if (!SR && lines) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of L.mouthLine ? (SB.edgeOn(o0a > 0 ? 1 : 0, i, j) ? [[o0a, o1a]] : []) : SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; L.mouthLine, Šipka: open on the mouth's own side; SR: def.stranske elsewhere)
           if (lines > 1) { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
             if (!noC.some(([a, b]) => sm >= sStart + a && sm < sStart + b) && (solid(sm) || ph < L.dash[0])) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
           for (const [a, b, sd, off, wd, on, gap] of L.cycle || []) {   // (the cycle lane's broken line: [from, to (m after the start line), side, m from the edge line, its width, dash, gap])
@@ -860,7 +872,11 @@
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[e1], cj[e1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if (k < 2 && ebAt(i)) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
-              if (k > 1 && bankS(i)) { const ni = bankN(i, si), nj = bankN(j, si), q0 = gv.N.length - 18; for (let v = q0; v < q0 + 18; v += 3) { const x = gv.P[v], z = gv.P[v + 2], n = (x === a[0] && z === a[2]) || (x === b[0] && z === b[2]) ? ni : nj; for (let c = 0; c < 3; c++) gv.N[v + c] = n[c]; } } if (e1 === 3) k = Math.max(k, 2); }
+              if (k > 1 && bankS(i)) { const ni = bankN(i, si), nj = bankN(j, si), q0 = gv.N.length - 18; for (let v = q0; v < q0 + 18; v += 3) { const x = gv.P[v], z = gv.P[v + 2], n = (x === a[0] && z === a[2]) || (x === b[0] && z === b[2]) ? ni : nj; for (let c = 0; c < 3; c++) gv.N[v + c] = n[c]; } }
+              if (vergeN && vergeN[si][i] && vergeN[si][j]) { const R = [[a, vergeN[si][i][k]], [b, vergeN[si][i][e1]], [c, vergeN[si][j][e1]], [d, vergeN[si][j][k]]];
+                for (let v = gv.N.length - 18; v < gv.N.length; v += 3) { const r = R.find(([p]) => p[0] === gv.P[v] && p[1] === gv.P[v + 1] && p[2] === gv.P[v + 2]), t = r && r[1]; if (!t) continue; let l = 0;
+                  for (let m = 0; m < 3; m++) l += (gv.N[v + m] = lerp(gv.N[v + m], t[m], t[3])) ** 2; l = Math.sqrt(l) || 1; for (let m = 0; m < 3; m++) gv.N[v + m] /= l; } }
+              if (e1 === 3) k = Math.max(k, 2); }
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
             if (bkF && bkF[si][i] && bkF[si][j]) bankFine(gv, si, i, j);
@@ -1125,6 +1141,13 @@
       const need0 = RN || railNeed(), need = SR ? need0.map((a, si) => { const b = a.slice(), r = SR.rez[si]; for (let i = 0; i < N; i++) if (r[i] & 1) b[i] = 0;   // (a side road's mouth: no rail across it, nor a stub under 6 samples beside it)
         for (let i = 0; i < N;) { if (!b[i]) { i++; continue; } let j = i; while (j < N && b[j]) j++; if (j - i < 6 && ((i > 0 && r[i - 1] & 1) || (j < N && r[j] & 1))) for (let k = i; k < j; k++) b[k] = 0; i = j; }
         return b; }) : need0;
+      // (L.mouthLine: no rail standing on a side road's asphalt or shoulder, where the barrier line crosses it past its mouth)
+      if (L.mouthLine && T.stubs) { const sp = {}; need.forEach((nd, si) => { for (const S of T.stubs) if ((S.side > 0 ? 1 : 0) === si) for (let i = Math.max(0, S.i0 - 80); i <= Math.min(N - 1, S.i0 + 80); i++) { const o = (si ? T.br[i] : -T.bl[i]);
+        if (nd[i] && T._stubProj(S, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, sp) && sp.t > 0 && sp.t < S.L && Math.abs(sp.u) <= T.stubHw(S, sp.t, sp.u) + 1.2) nd[i] = 0; } }); }
+      // (def.hillAt: no rail on a hill, nor a stub under 6 samples left beside it; needS: the rails as without the hills, for the delineator posts below: their places and the props' random numbers as before)
+      const needS = HW ? need.map(a => a.slice()) : need;
+      if (HW) need.forEach((b, si) => { let cut = 0; for (let i = 0; i < N; i++) if (b[i] && hOn(i, si)) { b[i] = 0; cut = 1; } if (!cut) return;
+        for (let i = 0; i < N;) { if (!b[i]) { i++; continue; } let j = i; while (j < N && b[j]) j++; if (j - i < 6 && ((i > 0 && hOn(i - 1, si)) || (j < N && hOn(j, si)))) for (let k = i; k < j; k++) b[k] = 0; i = j; } });
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.5, 0.52, 0.54], stone = L.rail === 'stone' && wallG, wallG0 = wallG;
       const near = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
       for (const side of [-1, 1]) {
@@ -1170,7 +1193,7 @@
       }
       out.propR = 150; out.propFloor = propFloorTable(null, (i, side) => { const si = side > 0 ? 1 : 0, b = bk[si][i], q = vp[si][i]; return b ? [q[0], q[1], q[2], [b.p[1][0] + 0.01, b.p[1][1]], ...(b.bank ? [b.bank[1]] : []), [b.o1, b.hl - T.hy[i] - 0.35]] : q; });   // (at a wall between the legs: down its face (and its bank) to the shelf)
       const spots = [];
-      for (let i = T.idx(sStart + 30); i < T.idx(sFin - 30); i += 25) for (const side of [-1, 1]) if (!need[side > 0 ? 1 : 0][i] && !near(i) && !(SR && SR.rez[side > 0 ? 1 : 0][i] & 1) && !SB.mouthV[side > 0 ? 1 : 0][i]) spots.push([i, side]);   // (white delineator posts where there is no rail)
+      for (let i = T.idx(sStart + 30); i < T.idx(sFin - 30); i += 25) for (const side of [-1, 1]) if (!needS[side > 0 ? 1 : 0][i] && !near(i) && !(SR && SR.rez[side > 0 ? 1 : 0][i] & 1) && !SB.mouthV[side > 0 ? 1 : 0][i]) spots.push([i, side]);   // (white delineator posts where there is no rail)
       out.propStats = roadsideProps(out.props, { spots, postEdge: [1.2, 1.6], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
         floor: out.propFloor, skip: (i, side, x, z) => { const s = i * T.ds; return s < sStart + 30 || s > sFin - 30 || (x !== undefined && naSR(x, z)); } });
     }
@@ -1451,7 +1474,11 @@
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = (2 + RV() * 4) * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : 0); if (vrNear(qx, qz).dd < r0 + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
+        for (let q = 0; q < n; q++) { const rF = 2 + RV() * 4, r0 = rF * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : 0); if (vrNear(qx, qz).dd < (L.cragSeat ? rF : r0) + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
+          if (L.cragSeat) {   // (L.cragSeat, Šipka's: the same crags stand as at full size (the same draws: nothing else moves), and each sits down to the lowest ground under it, no gap on its lower side)
+            const ry = r0 * (0.4 + RV() * 0.3), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, col = vary(b0, RV, 0.06), rr = Math.max(r0 * 1.3, rz) * 0.95; let lo = 1e9;
+            for (let k = 0; k < 8; k++) lo = Math.min(lo, caGround(qx + Math.cos(k * PI / 4) * rr, qz + Math.sin(k * PI / 4) * rr));
+            rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, Math.min(qy + r0 * 0.15, lo + ry * 0.6 - 0.1), qz, r0 * 1.3, ry, rz, rot, col, RV, 0.22); continue; }
           rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
@@ -1507,7 +1534,7 @@
       addM(gS, sMat2, false); out.setts = L.setts.length;
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, T, vp, addM, settTex: plSettTex });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
@@ -1533,10 +1560,11 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: plAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: plAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (RN) out.hillProbe = { holds, rail: RN, bk, kn,   // (L.hills: the ground a car finds past the barrier line, o m from the centre line: the verge as drawn, the terrain past it; where no hill may be; tools/sacalobra-hribi.mjs)
-      g: (i, side, o) => { const si = side > 0 ? 1 : 0, v = vp[si][i]; if (o <= v[v.length - 1][0]) { let k = 1; while (k < v.length - 1 && o > v[k][0]) k++; const [o0, y0] = v[k - 1], [o1, y1] = v[k]; return y0 + (y1 - y0) * Math.max(0, Math.min(1, (o - o0) / Math.max(1e-6, o1 - o0))); }
-        const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; },
+    const hpG = (i, side, o) => { const si = side > 0 ? 1 : 0, v = vp[si][i]; if (o <= v[v.length - 1][0]) { let k = 1; while (k < v.length - 1 && o > v[k][0]) k++; const [o0, y0] = v[k - 1], [o1, y1] = v[k]; return y0 + (y1 - y0) * Math.max(0, Math.min(1, (o - o0) / Math.max(1e-6, o1 - o0))); }
+        const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; };
+    if (RN) out.hillProbe = { holds, rail: RN, bk, kn, g: hpG,   // (L.hills: the ground a car finds past the barrier line, o m from the centre line: the verge as drawn, the terrain past it; where no hill may be; tools/sacalobra-hribi.mjs)
       skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(RN[si][i] || bk[si][i] || kn[si][i] || vp[si][i][2][1] < -2.6); } };
+    if (HW) out.hillProbe = { holds, g: hpG, skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(!HW[si][i] || bk[si][i] || kn[si][i] || SB.mouthV[si][i] || vp[si][i][2][1] < -2.6); } };   // (def.hillAt: tools/sipka-hribi.mjs)
     out.stats = { sideRoads: SB.n, trees: nTrees, plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), snow: nSnow, sheep: nSheep, pylons: nPyl, poles: nPole, lakes: P.lakes.length, pulls: pulls.length, sat: !!SAT };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb, stops: nStop });
     return out;

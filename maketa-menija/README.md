@@ -270,6 +270,8 @@ node flow.mjs                                    # odigra današnjo dirko, vse t
 
 Maketa sveta, ki ima teren le ob cesti (koridor): kar ostane odprto, pokrije podlaga v barvi `fillCol` (v vrstici `proge_igra.json`); daljni pogled, ki brez kamere stoji na svojem mestu v tančici, skrije `hide` z imeni njegovih mrež (Hakone: `["hkFar", "hkFuji"]`, podlaga v barvi gozda).
 
+Polje `pre` v vrstici `proge_igra.json` je skripta iz kopije igre, ki jo orodje naloži, preden zgradi svet: za to, kar riše samo maketa (Zürich: `tools/zurich/zurich-maketa.js`, obrisi hiš iz OSM dlje od 140 m od proge, znotraj kroga; naredi jo `tools/zurich/maketa.py`, igra je ne naloži).
+
 Zemljevidi prog potrebujejo igro z Vršičem v `maketa-menija/game_vrsic/` in ffmpeg z VP9 (paket `imageio-ffmpeg`):
 
 ```

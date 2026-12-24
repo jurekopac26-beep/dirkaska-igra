@@ -285,6 +285,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc([[0.93, 0.487, sd * 0.13], [1.035, 0.64, sd * 0.13], [1.035, 0.64, sd * 0.87], [0.93, 0.487, sd * 0.87]], MAT, [-0.8, 0.6, 0]);
           }
           K.box(0.07, 0.47, 0, 1.92, 0.12, 0.26, 0, CP, null, true, IN);
+          // the rear wheels' housings in the load bay (the rear doors open: no way through to the wheels beside the bench): the wall to the
+          // door, the wall to the load, the shelf over the wheel
+          for (const sd of [-1, 1]) { const z0 = sd * 0.62, z1 = sd * 0.9;
+            fc([[-0.9, 0.485, z0], [-0.9, 0.485, z1], [-0.9, 0.85, z1], [-0.9, 0.85, z0]], PL, [1, 0, 0]);
+            fc([[-2.08, 0.485, z0], [-0.9, 0.485, z0], [-0.9, 0.85, z0], [-2.08, 0.85, z0]], PL, [0, 0, -sd]);
+            fc([[-2.08, 0.85, z0], [-0.9, 0.85, z0], [-0.9, 0.85, z1], [-2.08, 0.85, z1]], MAT, UP); }
           fc([[1.036, 0.47, -0.88], [1.036, 0.47, 0.88], [1.036, 0.82, 0.88], [1.036, 0.82, -0.88]], PL, BK);
           // the dashboard under the upright windscreen: a flat face, the wood band along it, a padded brow; its middle a shade lighter
           const prof = (z) => [[1.04, 0.8], [0.84, 0.8], [0.74, 0.88], [0.725, 1.0], [0.72, 1.08], [0.745, 1.165], [0.84, 1.195], [1.04, 1.195]].map(([x, y]) => [x, y, z]);
@@ -308,16 +314,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { K.rect(0.7195, 1.04, sd * 0.75, 0.15, 0.05, BLK, Object.assign({ dir: '-x' }, IN)); K.rect(0.7185, 1.04, sd * 0.75, 0.15, 0.006, AL, Object.assign({ dir: '-x' }, IN)); }
           fc([[0.7365, 0.895, 0.24], [0.7365, 0.895, 0.8], [0.7245, 0.99, 0.8], [0.7245, 0.99, 0.24]], PL3, BK);
           K.rect(0.7225, 0.975, 0.52, 0.06, 0.014, AL, Object.assign({ dir: '-x' }, IN));
-          K.bar([0.685, 1.04, 0.3], [0.685, 1.04, 0.62], 0.012, PL, inn());
+          K.bar([0.685, 1.04, 0.3], [0.685, 1.04, 0.62], 0.012, PL, inn({ n: 3 }));
           for (const z of [0.3, 0.62]) K.bar([0.724, 1.04, z], [0.685, 1.04, z], 0.01, AL, inn({ n: 3 }));
           // the wheel: a thick rim on three spokes, a padded hub, the column into the binnacle, the two stalks
           { const C = [0.6, 1.2, SZ], ax = [0.94, -0.34], R = 0.185, rr = 0.018, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.08, 0.08, 0.085], null, null, IN);
-            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, AL, inn());
+            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, AL, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capA: PL2 }));
-            K.cyl(at(0, 0, 0.02), at(0, 0, 0.2), 0.03, PL2, inn({ n: 6 }));
+            K.cyl(at(0, 0, 0.02), at(0, 0, 0.2), 0.03, PL2, inn({ n: 5 }));
             for (const s of [-1, 1]) K.bar(at(0, 0, 0.07), at(0, s * 0.15, 0.05), 0.008, PL3, inn({ n: 3 })); }
           // the seats: tan leather, darker bolsters; the base, the cushion between its bolsters, the back (its panel, the belt across it), the headrest, the buckle at the console
           const back = (x0, tl, h) => (t, z, off) => [x0 - Math.sin(tl) * h * t + Math.cos(tl) * (off || 0), 0.93 + Math.cos(tl) * h * t + Math.sin(tl) * (off || 0), z];
@@ -350,7 +356,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.53, 0.98, 0, 0.05, 0.045, 0.045, 0, PL, PL3, false, IN);
           K.bar([0.45, 0.8, 0.06], [0.43, 0.9, 0.06], 0.009, AL, inn({ n: 3 }));
           K.box(0.43, 0.895, 0.06, 0.04, 0.035, 0.04, 0, RED, null, false, IN);
-          K.bar([0.33, 0.815, -0.07], [0.46, 0.875, -0.07], 0.015, PL, inn());
+          K.bar([0.33, 0.815, -0.07], [0.46, 0.875, -0.07], 0.015, PL, inn({ n: 3 }));
           // the pedals (the clutch, the brake, the accelerator) on their arms from under the dashboard, the foot rest beside them
           for (const [dz, w, h] of [[-0.13, 0.07, 0.07], [0, 0.08, 0.07], [0.13, 0.05, 0.12]]) { const z = SZ + dz;
             fc([[0.93, 0.6, z - w / 2], [0.93, 0.6, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z - w / 2]], PL3, [-0.9, 0.3, 0]);
