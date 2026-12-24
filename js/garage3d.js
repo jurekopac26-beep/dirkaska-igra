@@ -6127,8 +6127,12 @@ const Garage3D = (function () {
     const m = new THREE.Mesh(geo, mat); m.renderOrder = 7; m.frustumCulled = false; g.add(m); g.userData.mat = mat; cv.v.bodyG.add(g); return g;
   }
   // (its show: the camera round to the tunnel's view, the smoke over the car for s seconds, the car pressed down a little; lv: the aero level)
-  const WIND = { n: 0, st: null };
+  // (WIND.want: this show's part is one in the air, bought now (o.wind; js/garage-shop.js, ZRAK): the smoke once in it, where the show
+  // has its place for it (the wing, the lip, the kit's level), else at its end (windTail); n: how many times it has played)
+  const WIND = { n: 0, st: null, want: false };
+  function* windTail() { if (WIND.want && cur) { yield* windShow(cur, cur.spec.upg.aero || 1, 1.9); yield* home(1.2); } WIND.want = false; }
   function* windShow(cv, lv, s, parts) {
+    WIND.want = false;
     yield* goZone(cv, 'aero', 'tunnel', s < 2.6 ? 0.8 : 1.0);
     const st = makeWind(cv, parts), U = st.userData.mat.uniforms; WIND.n++;
     SFX.whoosh(1.4); sLoop('wind', 'bandpass', 700, 0.5, 0.18);
@@ -6537,7 +6541,7 @@ const Garage3D = (function () {
           yield* partsIn(cv, nw, kind, zone === 'rear' ? 1.0 : 0.7, zone);
           yield* wait(0.25);
         }
-        if (up) yield* windShow(cv, lv, 2.6, [nw]);   // the wind tunnel: the flow over the new parts
+        if (WIND.want) yield* windShow(cv, lv || 1, 2.6, [nw]);   // the wind tunnel: the flow over the new parts
       }
       if (old) dropParts(old);
       cv.parts[kind] = nw;
@@ -9001,17 +9005,17 @@ const Garage3D = (function () {
     // the snap, the look from behind, KONČANO); else the look at the lip from before the car, KONČANO)
     if (sillA) { yield* fitPart('aero', spec, { np: sillA, sill: true, cartAt: true, from: o.to, to: o.to, more: !!wingA }); if (!wingA) return; }   // (paket Sport: its sill next, then its wing)
     if (o.sill && o.more) { yield* wait(0.3); return; }   // (the sill on: the wing's show next, the trolley with it)
-    if (wingA) { yield* fitPart('krilo', spec, { np: wingA, op: wingO, from: 0, to: 0, up: o.up, cartAt: true, wind: true }); return; }
-    // (a wing, a lip, a kit bought: the smoke over it before the way home; back to SERIJSKO: none)
-    const tunnel = function* (on) { if (on) yield* windShow(cur, cur.spec.upg.aero || 1, 1.9); };
+    if (wingA) { yield* fitPart('krilo', spec, { np: wingA, op: wingO, from: 0, to: 0, up: o.up, cartAt: true }); return; }
+    // (a wing, a lip, a kit bought: the smoke over it before the way home; one the car has fitted again, back to SERIJSKO: none)
+    const tunnel = function* () { if (WIND.want) yield* windShow(cur, cur.spec.upg.aero || 1, 1.9); };
     if (lvA || o.sill) { const kd = np.kind || 'lip', lookA = function* () { yield* camTo(zoneView(cur, 'aero', kd === 'skirt' ? 'side' : kd === 'rear' ? 'rear' : 'front'), 1.1); SFX.ping(1760); hud('done', { kind: el });
         for (let k = 0; k < 5; k++) { const gy = G.position.y; glintC(kd === 'skirt' ? new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, rnd(0.05, 0.95)), K.bottom + gy + rnd(0.02, 0.08), sd * (K.hw + 0.03)) : kd === 'rear' ? new V3(K.rear - rnd(-0.05, 0.08), K.bottom + gy + rnd(0.04, 0.12), rnd(-1, 1) * K.hw * 0.7)
           : new V3(K.front + rnd(-0.05, 0.08), K.frontLow + gy + rnd(-0.02, 0.06), rnd(-1, 1) * K.hw * 0.8), 0.3, 0xffffff); yield* wait(0.12); }
-        yield* wait(0.2); yield* tunnel(!!o.to); yield* home(1.4); };
+        yield* wait(0.2); yield* tunnel(); yield* home(1.4); };
       yield* par(lookA(), armRest(i, 1.2), cartOut); return; }
     if (wing) { const lookW = function* () { if (!put) yield* camTo(VH, 1.0); SFX.ping(1760); hud('done', { kind: el });
         for (let k = 0; k < 6; k++) { glint(new V3(cT.x + rnd(-0.12, 0.12), cT.y + rnd(-0.05, 0.1), rnd(-1, 1) * Math.max(hs.x, hs.z) * 0.9), 0.3, 0xffffff); yield* wait(0.15); }
-        yield* tunnel(!!o.to || o.wind); yield* home(1.4); };
+        yield* tunnel(); yield* home(1.4); };
       yield* par(lookW(), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null, waitFor(() => wing.off, 6)); return; }
     if (exS) { yield* par(waitFor(() => exS.end, 30), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null, waitFor(() => exS.off, 6)); return; }   // (the exhaust: its end runs since the swap)
     if (tb) { const shut = function* () { if (!LG) { yield* wait(0.5); yield* camTo(VB, 0.6); } yield* lidDown(); SFX.ping(1760); done();
@@ -9937,9 +9941,9 @@ const Garage3D = (function () {
       nw.clip.set(new V3(-1, 0, 0), 1e4); for (const k in nw.parts) nw.parts[k].visible = true;
       tt.add(nw.root); nw.root.position.copy(cv.root.position); cur = nw; tt.remove(cv.root); nw.lp = cv.lp; planAhead(nw); idleOn(nw); freeCar(cv); } };
   return {
-    init, initG, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
+    init, initG, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { WIND.want = !!(o && o.wind); yield* fitWheels(el, spec, o || {}); yield* windTail(); }); },
     partsPreview, get previewing() { return !!PP.real; }, get pvLit() { return { n: PVL.over.length, t: PVL.t, a: PVL.mat ? +PVL.mat.opacity.toFixed(3) : 0 }; },
-    fitPart(el, spec, o) { return play(function* () { if (GAD && GAD.film(el)) yield* GAD.show(GX, el, spec, o || {}); else yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
+    fitPart(el, spec, o) { return play(function* () { WIND.want = !!(o && o.wind); if (GAD && GAD.film(el)) yield* GAD.show(GX, el, spec, o || {}); else yield* fitPart(el, spec, o || {}); yield* windTail(); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)
     // (the page: the picture raised by px (lying down: free, the part of its height free between the page's buttons); what a tap hits;
