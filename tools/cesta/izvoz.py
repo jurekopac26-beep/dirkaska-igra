@@ -150,7 +150,12 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # bus stops (docs/realizem.md: those are for the 15 tracks of main)
          'atitlan': dict(predmeti=False), 'mujib': dict(predmeti=False), 'sanssouci': dict(predmeti=False),   # (Sanssouci: the track comes with #538)
          # group Proge 3 (19. 11. 2026): the other tracks of #788, side roads only; Cromwell a circuit, fitted to its own line (raceway)
-         'cromwell': dict(kinds={'raceway'}, predmeti=False), 'livingstone': dict(predmeti=False), 'atimpoku': dict(predmeti=False, izpusti=[(2141, 1), (2346, 1), (3278, 1)]),
+         'cromwell': dict(kinds={'raceway'}, predmeti=False),
+         # livingstone: the service road at 4256 m left is a loop that comes back to the road at 4318 m (OpenStreetMap: both its nodes on the
+         # road): the 64 m of the rule cut it off in the grass, so both its mouths by hand, met on the straight after the loop's far corner
+         'livingstone': dict(predmeti=False, zanke={(4256, -1): [
+             [4256, -1, 0, 5.4, 0, 1, [-1666.3, 1609.9, -1678.6, 1621.3, -1687.9, 1618.1, -1701.3, 1609.0, -1718.7, 1592.0, -1718.1, 1587.8]],
+             [4318, -1, 0, 5.4, 0, 1, [-1715.2, 1570.8, -1716.6, 1577.7, -1718.1, 1587.8]]]}), 'atimpoku': dict(predmeti=False, izpusti=[(2141, 1), (2346, 1), (3278, 1)]),
          'hinboun': dict(predmeti=False), 'vinales': dict(predmeti=False)}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
@@ -532,6 +537,9 @@ def main():
             if dist(Pc[i], keep[-1]) >= 0.8 or i == len(Pc) - 1: keep.append(Pc[i])
         rows.append([int(round(e['sa'])), e['side'], e['razred'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]])
         print('  %6d m  %s  class %d  %.1f m  %2d m%s  %s' % (e['sa'], 'right' if e['side'] > 0 else 'left ', e['razred'], e['w'], e['cut'] - 1, (' joins' if e['end'] else '') + (' at a house' if e['hs'] else ''), e['tags']))
+    for (m, sd), zr in cfg.get('zanke', {}).items():   # a short loop with both its mouths, by hand (PROGE)
+        rows = [q for q in rows if not (q[1] == sd and any(abs(q[0] - z[0]) < 4 for z in zr))] + zr
+    rows.sort(key=lambda q: q[0])
     # street lamps and bus stops within 30 m of the centre line, each laid on the game's line as the junctions are
     lamps, stops = [], []
     for i, tg in tagged.items():

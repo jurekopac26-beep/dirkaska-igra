@@ -70,6 +70,8 @@
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    const tirP = new Map();   // (the railway's points, hashed the same: a crown of the radius rc never reaches over the track, 2 m clear of its middle)
+    const nadTirom = (x, z, rc) => { const q = rc + 2, a0 = Math.floor(x / EHC), b0 = Math.floor(z / EHC); for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) for (const e of tirP.get(a + ',' + b) || []) if ((x - e[0]) ** 2 + (z - e[1]) ** 2 < q * q) return true; return false; };
 
     // ---- the bridge (def.bridges): its weight per sample (1 on the span, fading out over 10 m past the abutments), its box; the ground under
     //      the deck is the gorge of the heights (P.pad: not the corridor's fill up to the road) ----
@@ -128,7 +130,6 @@
        guardrail and the edge lines, the verges around the mouths (no country rules for Zambia: no colours of the lines) ---- */
     const fA = (f) => Math.min(N - 2, Math.max(0, Math.floor(f)));
     const PtF = (f, o, y) => { const a = fA(f), t = clamp(f - a, 0, 1); if (t < 1e-4) return Pt(a, o, y); if (t > 1 - 1e-4) return Pt(a + 1, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };
-    const barF = (f, side) => { const a = fA(f), t = clamp(f - a, 0, 1), B = side > 0 ? T.br : T.bl; return t < 1e-4 ? B[a] : t > 1 - 1e-4 ? B[a + 1] : lerp(B[a], B[a + 1], t); };
     const wF = (f) => { const a = fA(f), t = clamp(f - a, 0, 1); return t < 1e-4 ? T.wAt(a) : t > 1 - 1e-4 ? T.wAt(a + 1) : lerp(T.wAt(a), T.wAt(a + 1), t); };
     const edgeL = (f, si) => { const w = wF(f); return si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)]; };
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
@@ -172,16 +173,27 @@
     // the railway on the old bridge (OpenStreetMap: one track of Cape gauge in the deck beside the road's centre line): two rails flush
     // with the asphalt, at the offset of the OSM line from the road at each sample on the bridge (only a look: the car drives over them)
     const railO = new Float32Array(N).fill(NaN), rlH = [0.56, 0.56, 0.57], rlS = [0.36, 0.31, 0.27];
-    for (const B of BR) for (let i = B.i0; i <= B.i1; i++) {
-      let best = 8, o = NaN;
-      for (const r of (LD.rail || [])) if (r[0]) { const p = r[2]; for (let k = 0; k + 3 < p.length; k += 2) {
-        const ax = p[k], az = p[k + 1], ex = p[k + 2] - ax, ez = p[k + 3] - az, u = clamp(((T.px[i] - ax) * ex + (T.pz[i] - az) * ez) / Math.max(1e-6, ex * ex + ez * ez), 0, 1);
-        const qx = ax + ex * u, qz = az + ez * u, dd = Math.hypot(qx - T.px[i], qz - T.pz[i]);
-        if (dd < best) { best = dd; o = (qx - T.px[i]) * T.nx[i] + (qz - T.pz[i]) * T.nz[i]; } } }
-      if (o === o) railO[i] = clamp(o, -(T.wAt(i) - 1.0), T.wAt(i) - 1.0);
-    }
+    // (tirO: the track's offset from the road at every sample where it lies within 40 m of it, by the whole OSM line: on the bridge and beside it)
+    const tirO = new Float32Array(N).fill(NaN);
+    for (const r of (LD.rail || [])) { const p = r[2]; for (let k = 0; k + 3 < p.length; k += 2) {
+      const ax = p[k], az = p[k + 1], ex = p[k + 2] - ax, ez = p[k + 3] - az;
+      for (let i = 0; i < N; i++) {
+        const qx = ax - T.px[i], qz = az - T.pz[i]; if (Math.abs(qx) + Math.abs(qz) > 60 + Math.abs(ex) + Math.abs(ez)) continue;
+        const ta = qx * T.tx[i] + qz * T.tz[i], tb = ta + ex * T.tx[i] + ez * T.tz[i]; if ((ta <= 0) === (tb <= 0)) continue;
+        const u = ta / (ta - tb), o = (qx + ex * u) * T.nx[i] + (qz + ez * u) * T.nz[i]; if (Math.abs(o) < 40 && !(Math.abs(o) >= Math.abs(tirO[i]))) tirO[i] = o;
+      } } }
+    for (const B of BR) for (let i = B.i0 - 1; i <= B.i1 + 1; i++) if (tirO[i] === tirO[i]) railO[i] = clamp(tirO[i], -(T.wAt(i) - 1.0), T.wAt(i) - 1.0);
+    // where the guardrail is drawn (only a look: Core's T.bl / T.br stay): never on the track's bed. The track outside the barrier: the
+    // guardrail at the barrier; the track along it or inside it: the guardrail behind the track; an opening where the one passes into the other
+    const TIR = 2.3, ogrO = [Float32Array.from(T.bl), Float32Array.from(T.br)], ogrV = [new Uint8Array(N), new Uint8Array(N)];   // (ogrV: 0 at the barrier, 1 the opening, 2 behind the track)
+    for (let i = 0; i < N; i++) { const o = tirO[i]; if (!(o === o) || railO[i] === railO[i]) continue;
+      const si = o > 0 ? 1 : 0, bar = ogrO[si][i], a = Math.abs(o); if (a > bar + TIR) continue;
+      if (a > bar + 1) ogrV[si][i] = 1; else if (a + TIR > bar) { ogrV[si][i] = 2; ogrO[si][i] = a + TIR; } else ogrV[si][i] = 2; }
+    for (const V of ogrV) for (let i = 0; i < N; i++) if (V[i] === 1) {   // (the track only passes near and never crosses the guardrail, 2206-2224 m left: no opening, the guardrail runs on)
+      let j = i; while (j < N && V[j] === 1) j++; if ((i ? V[i - 1] : 0) !== 2 && (j < N ? V[j] : 0) !== 2) V.fill(0, i, j); i = j; }
+    const ogrF = (f, side) => { const a = fA(f), t = clamp(f - a, 0, 1), B = ogrO[side > 0 ? 1 : 0]; return t < 1e-4 ? B[a] : t > 1 - 1e-4 ? B[a + 1] : lerp(B[a], B[a + 1], t); };
     const wallRow = (gr, f, side, k) => {   // (f: a station, fractional at the side roads' mouths)
-      const bar = barF(f, side), o = side * (bar + 0.1);
+      const bar = ogrF(f, side), o = side * (bar + 0.1);
       let p, c;
       if (k === 1) { const o2 = side * (bar + 0.5); p = [PtF(f, o, -0.5), PtF(f, o, 1.07), PtF(f, o, 1.15), PtF(f, o2, 1.15)]; c = [whD, wh, wh, wh]; }
       else if (k === 2) { const o2 = side * (bar + 0.22); p = [PtF(f, o, 0.98), PtF(f, o, 1.12), PtF(f, o2, 1.12), PtF(f, o2, 0.98)]; c = [brSD, brS, brS, brSD]; }
@@ -194,7 +206,7 @@
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1;
         for (const f of run) {
-          const k = kindAt(Math.min(N - 1, Math.round(f)));
+          const i = Math.min(N - 1, Math.round(f)), k = kindAt(i); if (ogrV[side > 0 ? 1 : 0][i] === 1) { prev = -1; continue; }   // (the railway passes)
           if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
@@ -209,8 +221,8 @@
       addM(gr, rMat, true);
     }
     for (let s = 2; s < L - 2; s += 4) for (const side of [-1, 1]) {   // the guardrail's posts (every 4 m; on the bridge the railing's every 2 m: the fallback's)
-      const i = T.idx(s); if (kindAt(i) !== 0 || (SR && SR.rez[side > 0 ? 1 : 0][i] & 1)) continue;
-      const [x, z] = atSf(s, side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.2)); box(scen.get(x, z), x, T.hy[i] - 0.4, z, 0.14, 1.12, 0.12, T.hd[i], [0.6, 0.6, 0.6]);
+      const i = T.idx(s); const si = side > 0 ? 1 : 0; if (kindAt(i) !== 0 || ogrV[si][i] === 1 || (SR && SR.rez[si][i] & 1)) continue;
+      const [x, z] = atSf(s, side * (ogrO[si][i] + 0.2)); box(scen.get(x, z), x, T.hy[i] - 0.4, z, 0.14, 1.12, 0.12, T.hd[i], [0.6, 0.6, 0.6]);
     }
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
@@ -277,33 +289,39 @@
     }
 
     /* ---- the railway beside the road (OpenStreetMap, one track of Cape gauge, 15-50 m from the road for most of the way): a bed of ballast
-       on the ground and two rails, where it is within ~70 m of the road; where it runs into the road (the bridge's ends) only the rails, at
-       the road's height. On the bridge itself it lies in the deck (the rails with the barriers above). Only a look: nothing to hit ---- */
+       on the ground and two rails, where it is within ~70 m of the road; where it runs into the road (the bridge's ends) the bed goes
+       up to the asphalt's edge, the rails on over it at the road's height. On the bridge itself it lies in the deck (the rails with the barriers above). Only a look: nothing to hit ---- */
     {
       const bal = [0.43, 0.4, 0.36], balT = [0.5, 0.47, 0.42], GA = 0.535;
       let gr = null, nRow = 0, prevB = -1, prevR = [-1, -1];
       const flush = () => { if (gr) addM(gr, rMat); gr = null; nRow = 0; prevB = -1; prevR = [-1, -1]; };
-      for (const r of (LD.rail || [])) { if (r[0]) continue; const p = r[2];
+      for (const r of (LD.rail || [])) { const p = r[2];   // (OSM's bridge way too: it begins a little off the deck's end)
         for (let k = 0; k + 3 < p.length; k += 2) {
           const ax = p[k], az = p[k + 1], ex = p[k + 2] - ax, ez = p[k + 3] - az, l = Math.hypot(ex, ez); if (l < 0.01) continue;
-          const nx = -ez / l, nz = ex / l, n = Math.ceil(l / 4);
+          const nx = -ez / l, nz = ex / l, n = Math.ceil(l);   // (rows every 4 m, every metre where the track runs up to the road)
           for (let q = (k ? 1 : 0); q <= n; q++) {
             const x = ax + ex * q / n, z = az + ez * q / n;
+            if (q % 4 === 0) { const c = Math.floor(x / EHC) + ',' + Math.floor(z / EHC); if (!tirP.has(c)) tirP.set(c, []); tirP.get(c).push([x, z]); }
             if (nrDist(x, z) > 70) { flush(); continue; }
-            const nn = nrNear(x, z), ni = nn.i;
-            if (ni >= 0 && onBr[ni] && nn.d < 12) { flush(); continue; }   // (on the bridge: the rails in the deck, above)
-            const onRoad = ni >= 0 && nn.d < T.wAt(ni) + 4, yR = onRoad ? nn.hn : 0;
+            const nn = nrNear(x, z), ni = nn.i, d = ni >= 0 ? nn.d : 1e9, wR = ni >= 0 ? T.wAt(ni) : 0, hR = nn.hn;
+            if (ni >= 0 && onBr[ni] && d < 12 && BR.some(B => ni > B.i0 + 1 && ni < B.i1 - 1)) { flush(); continue; }   // (on the bridge: the rails in the deck, above; lapped over its first metres)
+            if (q % 4 && q < n && d > wR + 16) continue;
+            const kR = sstep(wR + 1, wR + 10, d);   // (0 at the asphalt: the bed and the rails flush with the road; 1 on its own bed)
             if (!gr) gr = new RB();
-            const Q = (o, dy) => { const qx = x + nx * o, qz = z + nz * o; return [qx, (onRoad ? yR : nrGround(qx, qz)) + dy, qz]; };
-            if (!onRoad) {
-              const yT = Math.max(nrGround(x, z), nrGround(x + nx * 1.5, z + nz * 1.5), nrGround(x - nx * 1.5, z - nz * 1.5)) + 0.32;
-              const rb = gr.row([Q(-2.7, -0.2), [x - nx * 1.5, yT, z - nz * 1.5], [x + nx * 1.5, yT, z + nz * 1.5], Q(2.7, -0.2)], [bal, balT, balT, bal]);
-              if (prevB >= 0) gr.link(prevB, rb, 0, 3); prevB = rb; exclPush(x, z, 3.5);
-              [-GA, GA].forEach((e, j) => { const ox = x + nx * e, oz = z + nz * e, rr = gr.row([[ox - nx * 0.04, yT, oz - nz * 0.04], [ox - nx * 0.035, yT + 0.16, oz - nz * 0.035], [ox + nx * 0.035, yT + 0.16, oz + nz * 0.035], [ox + nx * 0.04, yT, oz + nz * 0.04]], [rlS, rlH, rlH, rlS]); if (prevR[j] >= 0) gr.link(prevR[j], rr, 0, 3); prevR[j] = rr; });
-            } else {
-              prevB = -1;
-              [-GA, GA].forEach((e, j) => { const rr = gr.row([Q(e - 0.04, -0.01), Q(e - 0.035, 0.035), Q(e + 0.035, 0.035), Q(e + 0.04, -0.01)], [rlS, rlH, rlH, rlS]); if (prevR[j] >= 0) gr.link(prevR[j], rr, 0, 3); prevR[j] = rr; });
-            }
+            const Q = (o, dy) => { const qx = x + nx * o, qz = z + nz * o; return [qx, nrGround(qx, qz) + dy, qz]; };
+            const yG = Math.max(nrGround(x, z), nrGround(x + nx * 1.5, z + nz * 1.5), nrGround(x - nx * 1.5, z - nz * 1.5)) + 0.32, yT = kR < 1 ? lerp(hR + 0.012, Math.max(yG, hR - 0.1), kR) : yG;
+            // the bed's row, cut off along the asphalt's edge
+            const zun = (o) => { const m = nrNear(x + nx * o, z + nz * o); return m.i < 0 || m.d > T.wAt(m.i) + 0.02; };
+            let a = -2.7, b = 2.7; const za = d > wR + 4 || zun(a), zb = d > wR + 4 || zun(b);
+            if (za || zb) {
+              if (!za || !zb) { let i = za ? a : b, o = za ? b : a; for (let t = 0; t < 10; t++) { const m = (i + o) / 2; if (zun(m)) i = m; else o = m; } if (za) b = i; else a = i; }
+              const R0 = (o) => { const oo = clamp(o, a, b), p = Q(oo, -0.2); if (Math.abs(oo) <= 1.5 || kR < 1) p[1] = Math.abs(oo) <= 1.5 ? yT : lerp(hR - 0.12, p[1], kR); return p; };
+              const rb = gr.row([R0(-2.7), R0(-1.5), R0(1.5), R0(2.7)], [bal, balT, balT, bal]);
+              if (prevB >= 0) gr.link(prevB, rb, 0, 3); prevB = rb;
+            } else prevB = -1;
+            if (d > wR) exclPush(x, z, 3.5);
+            const yB = yT - (kR < 1 ? 0.02 * (1 - kR) : 0), h = lerp(0.035, 0.16, kR);   // (the rails: 3.5 cm proud on the road as on the bridge, 16 cm on the bed)
+            [-GA, GA].forEach((e, j) => { const ox = x + nx * e, oz = z + nz * e, rr = gr.row([[ox - nx * 0.04, yB, oz - nz * 0.04], [ox - nx * 0.035, yB + h, oz - nz * 0.035], [ox + nx * 0.035, yB + h, oz + nz * 0.035], [ox + nx * 0.04, yB, oz + nz * 0.04]], [rlS, rlH, rlH, rlS]); if (prevR[j] >= 0) gr.link(prevR[j], rr, 0, 3); prevR[j] = rr; });
             if (++nRow >= 128) { flush(); q--; }   // (a mesh every ~500 m, the far ones culled; this sample again as the next one's first)
           }
         }
@@ -400,12 +418,13 @@
           const hgt = sp === 0 ? 6 + hq * 4 : sp === 1 ? 6 + hq * 5 : sp === 2 ? 10 + hq * 6 : 1.3 + hq * 1.6;
           const wid = sp === 0 ? hgt * (1.3 + hs * 0.3) : sp === 1 ? hgt * (0.8 + hs * 0.2) : sp === 2 ? hgt * (1.0 + hs * 0.2) : hgt * 1.2;
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 3) continue;   // (no crown over the barriers)
+          if (nadTirom(x, z, wid * (sp === 3 ? 0.65 : 0.5))) continue;   // (nor over the railway)
           plant(sp, x, z, hgt, wid, col);
         }
       }
       for (const [x, z] of LD.trees || []) {   // OSM's single trees
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
-        const hgt = 9 + crH(x, z, 28) * 5; plant(1, x, z, hgt, hgt * 0.9, [0.95, 1, 0.95]);
+        const hgt = 9 + crH(x, z, 28) * 5; if (nadTirom(x, z, hgt * 0.45)) continue; plant(1, x, z, hgt, hgt * 0.9, [0.95, 1, 0.95]);
       }
     }
     for (const t of TK) t.addTo(root, true);
@@ -475,7 +494,7 @@
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          if (onBr[i]) { pv[0] = pv[1] = -1; continue; }
+          if (BR.some(B => i >= B.i0 && i <= B.i1)) { pv[0] = pv[1] = -1; continue; }   // (up to the deck's ends, a sample past the bridge's)
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
@@ -486,6 +505,18 @@
         }
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RC, N), API.nrGCol);
         addM(gv, gMat);
+      }
+      // the bridge's abutments: where the verge ends at the deck its earth is held by a stone wall down to the gorge's side, and by wing walls
+      // along the verge's outer edge as far as it stands above the ground
+      for (const B of BR) for (const [i, dir] of [[B.i0 - 1, -1], [B.i1 + 1, 1]]) {
+        const st = [0.5, 0.46, 0.42], gw = scen.get(T.px[i], T.pz[i]), tl = (p) => nrGround(p[0], p[2]);
+        const zid = (p, q, inn) => { const yp = Math.min(tl(p) - 1.5, p[1] - 0.1), yq = Math.min(tl(q) - 1.5, q[1] - 0.1); gw.quadO([p[0], yp, p[2]], [q[0], yq, q[2]], q, p, st, inn); };
+        for (const side of [-1, 1]) {
+          const v = vergeRow(i, side).map(([o, h]) => Pt(i, side * o, h - 0.02));
+          for (let k = 0; k + 1 < v.length; k++) zid(v[k], v[k + 1], Pt(i + 2 * dir, side * 8, -2));
+          for (let j = i, n = 0; n < 12; n++, j += dir) { const e = (jj) => { const vr = vergeRow(jj, side), [o, h] = vr[vr.length - 1]; return Pt(jj, side * o, h - 0.02); }, p = e(j), q = e(j + dir); if (p[1] - tl(p) < 0.1 && q[1] - tl(q) < 0.1) break; zid(p, q, Pt(j, 0, -2)); }
+        }
+        zid(Pt(i, -T.wAt(i), -0.02), Pt(i, T.wAt(i), -0.02), Pt(i + 2 * dir, 0, -2));
       }
       if (SR) { const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } }   // (before the ground colours go)
       G.col = G.cov = P.edge = null;   // (build only)
