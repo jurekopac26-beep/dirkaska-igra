@@ -9617,7 +9617,7 @@ const Garage3D = (function () {
   }
 
   // (P848, 16. 12. 2026) the selected track's poster on the back wall right of the regal (behind the lift and the tyre trolley as the home
-  // view sees them): the menu's picture of the track (assets/tracks/<id>.webp, in the rain <id>-rain.webp), a black frame, a white mat,
+  // view sees them): the menu's picture of the track (MENU.slika: assets/tracks/<id>.webp, in the rain <id>-rain.webp), a black frame, a white mat,
   // the track's name »Kraj, Država« under it; one canvas, one mesh. poster({ id, name, rain }); null or no id: no poster
   const PST = { mesh: null, c: null, t: null, key: '', want: null, W: 0.9, H: 0.78, x: 4.5, y: 2.62, z: -4.96 };
   function posterDraw(img, name) { const c = PST.c, g = c.getContext('2d'), w = c.width, h = c.height;
@@ -9634,7 +9634,7 @@ const Garage3D = (function () {
       const m = PST.mesh = new THREE.Mesh(new THREE.PlaneGeometry(PST.W, PST.H), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color().setScalar(0.62) })); m.material.userData.noCube = true; m.userData.poster = true; m.position.set(PST.x, PST.y, PST.z); WALLS.back.root.add(m); }
     PST.mesh.visible = !!q; shadowDirty = 2; if (!q) return;
     posterDraw(null, q.name);
-    const load = (rain) => { const im = new Image(); im.onload = () => { if (PST.key === key) posterDraw(im, q.name); }; im.onerror = () => { if (rain && PST.key === key) load(false); }; im.src = 'assets/tracks/' + q.id + (rain ? '-rain' : '') + '.webp'; };
+    const load = (rain) => { const im = new Image(); im.onload = () => { if (PST.key === key) posterDraw(im, q.name); }; im.onerror = () => { if (rain && PST.key === key) load(false); }; im.src = window.MENU && MENU.slika ? MENU.slika(q.id, rain) : 'assets/tracks/' + q.id + (rain ? '-rain' : '') + '.webp'; };
     load(q.rain);
   }
   // (js/garage-anim-deli.js: the parts with no show of their own till 21. 12. 2026 (the roof's, the tail's and the nose's small parts by the
