@@ -883,7 +883,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       $('btn-upg').classList.toggle('off', !bought(M.id)); }
     $('car-colors').innerHTML = PLAYER_COLORS.map((c, i) => '<button data-col="' + i + '" class="' + (i === colOf(M.id) ? 'sel' : '') + '" style="background:' + hexCss(c) + '" aria-label="' + tr('Barva {0}', i + 1) + '"></button>').join('');
     buildCarNav(M);
-    Render.setShowCar(M, PLAYER_COLORS[colOf(M.id)], carNum());
+    Render.setShowCar(M, PLAYER_COLORS[colOf(M.id)], carNum(), undefined, skodaKaze(M.id));
     refreshSegs(); carTapLay();
   }
   // the car on the turntable: a tap opens the garage with it (garageOpen). Its button over the car's place on the screen for a whole turn
@@ -1954,6 +1954,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if ((P.repairN || 0) > 0) delete g.wreck;   // (repaired in this race's pits: the career's older dents are gone too)
     careerSkoda(P, id); careerSave();
   }
+  // the car screen's turntable shows it too (Render.setShowCar): the player's own car as the race left it, till it is repaired (as the garage: js/garage.js skodaJe)
+  const skodaKaze = (id) => { const s = career && isObj(career.skoda) && Array.isArray(career.cars) && career.cars.includes(id) ? career.skoda[id] : null; return isObj(s) && isObj(s.dirka) ? s.dirka : null; };
   function carBuy() {
     const M = Core.MODELS[S.car], pr = Core.CAREER.car[M.id] || 0;
     if (!inCareer() || bought(M.id) || M.retired) return;   // (a retired model is never for sale; a rented one is)
