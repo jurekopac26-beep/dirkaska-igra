@@ -1,6 +1,8 @@
 # Tabela šip vseh vozil (K163)
 
 Meritev 24. 12. 2026 na veji `zbirna/sipe-2412` (e575610), skript `tests/sipe-tabela.js` (samo bere jedro, kode igre ne spreminja).
+Izjema: vrstica NOSOROG MT je izmerjena z istim skriptom na veji `sipe/nosorogmt-zadaj-2412` (ab1c40c7, po K227b), kjer ima dve
+ločeni zadnji stekli (RL, RR), skupaj 5 šip namesto 4; ostale vrstice so z e575610.
 Pravilo uporabnika: »ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem večjem trku še ena; vse šipe vozila so razbite,
 preden je vozilo uničeno in ni več vozno«.
 
@@ -67,7 +69,7 @@ vozilo uniči (točka 1), ali morajo biti razbite vsaj en trk prej.
 ## Tabele
 
 Stolpci: število šip; seznam (W vetrobran, R zadnja, DL/DR vrata, QL/QR zadnji stranski, VL/VD voznikova in sovoznikova, L1–L6 in
-D1–D6 stranska okna avtobusa, SL/SR stranska dela vetrobrana); šip po prvem večjem trku; ali vsak naslednji razbije natanko eno;
+D1–D6 stranska okna avtobusa, SL/SR stranska dela vetrobrana, RL/RR stekli dvojnih zadnjih vrat); šip po prvem večjem trku; ali vsak naslednji razbije natanko eno;
 število večjih trkov do vseh razbitih in škoda takrat; nato hudi in zelo hudi trki ter drobni udarci (škoda ob prvi in zadnji šipi).
 
 ### Igralčeva vozila (uničeno: 96 % škode ali odtrgano kolo)
@@ -140,7 +142,7 @@ D1–D6 stranska okna avtobusa, SL/SR stranska dela vetrobrana); šip po prvem v
 | SRŠEN 3 (`srsen`) | 4* | W R L D | 1 / 1 | da | 4 / 4 | 17 % / 17 % | da (4. udarec, 52 %) | **ne** (3/4 pred 3. udarcem, škoda) | **ne** (3/4 pred 3. udarcem, kolo) | 50 % → 67 % |
 | LOS 4x4 (`los4x4`) | 6 | W R DL DR QL QR | 1 / 1 | da | 6 / 6 | 19 % / 19 % | da (6. udarec, 60 %) | da (3. udarec, 75 %) | da (3. udarec, 75 %) | 51 % → 69 % |
 | MAMUT (`mamut`) | 6 | W R DL DR QL QR | 1 / 1 | da | 6 / 6 | 14 % / 14 % | da (6. udarec, 43 %) | da (4. udarec, 71 %) | da (4. udarec, 71 %) | 50 % → 69 % |
-| NOSOROG MT (`nosorogmt`) | 4 | W R DL DR | 1 / 1 | da | 4 / 4 | 9 % / 9 % | da (4. udarec, 29 %) | da (4. udarec, 71 %) | da (4. udarec, 71 %) | 50 % → 67 % |
+| NOSOROG MT (`nosorogmt`) | 5 | W RL RR DL DR | 1 / 1 | da | 5 / 5 | 11 % / 11 % | da (5. udarec, 36 %) | da (3. udarec, 54 %) | da (3. udarec, 54 %) | 50 % → 68 % |
 | SLON MT (`slonmt`) | 4 | W R DL DR | 1 / 1 | da | 4 / 4 | 9 % / 9 % | da (4. udarec, 29 %) | da (4. udarec, 71 %) | da (4. udarec, 71 %) | 50 % → 67 % |
 | MESTNI (`pmestni`) | 6 | W R DL DR QL QR | 1 / 1 | da | 6 / 6 | 19 % / 19 % | da (6. udarec, 60 %) | da (3. udarec, 75 %) | da (3. udarec, 75 %) | 51 % → 69 % |
 | OBLI (`pobli`) | 6 | W R DL DR QL QR | 1 / 1 | da | 6 / 6 | 19 % / 19 % | da (6. udarec, 60 %) | da (3. udarec, 75 %) | da (3. udarec, 75 %) | 51 % → 69 % |
