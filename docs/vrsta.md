@@ -93,6 +93,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Sveženj P2 (skupna koda): #1647, #1660, #1878 | partyslo | `zbirna/svezenj-p2-skupna-koda` | #2063 | Osnutek 22. 12.; čaka golden; #1660 na `main` pred #1877. |
 | Zamrznjena proga Harju, Finska | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (22. 12.). |
 | K189 Trki: ograja pred hribom, Los Caracoles (16 mest, odločitev 24. 12.) | biketraveler | `trki/ograja-hrib-caracoles-2412` | brez | narejeno, čaka pregled; nad `dodelava/caracoles-odgovori-2312`. |
+| K197 Trki: breg brez ograje in zdrs nazaj, Los Caracoles (22 odsekov, odločitvi B 24. 12.) | biketraveler | `trki/ograja-hrib-caracoles-2-2412` | brez | narejeno, čaka pregled; nad `trki/ograja-hrib-caracoles-2412`. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

@@ -602,7 +602,7 @@
             const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
             g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
             if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, 1.13, 0.13, T.hd[i], postC, null, true); }
-          } else if (!nd[i] && !onBr[i] && !galAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
+          } else if (!nd[i] && !hillOn(i, side) && !onBr[i] && !galAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
       out.barKind = (i, side) => (onBr[i] || galAt[i] ? 1 : need[side > 0 ? 1 : 0][i] && !hillOn(i, side) ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet, a gallery's wall and parapet, 0 the W-beam, -1 nothing)
