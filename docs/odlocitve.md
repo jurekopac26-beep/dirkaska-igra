@@ -654,3 +654,63 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Bâlea:** podaljšek na 4,96 km.
 - **Río Hondo:** drevesa ob progi ostanejo, zeleni pas ob robnikih je gladek.
 - **Hakone:** prvi viadukt ostane, doda se drugi pokriti nadhod pri 90 m.
+
+## Odločitve 24. 12. 2026, četrti sklop (po odločitvi uporabnika; zapisi s table)
+
+Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor uporabnika; številka v oklepaju je komentar na tabli #2098 (kjer piše #2308, na tabli #2308). Zapisano je samo, česar zgornji razdelki še nimajo; kjer poznejši odgovor spremeni prejšnjega, velja poznejši.
+
+### Postopek
+
+- jure.kopac26 od zdaj vodi samo združevanje in pot PR na `main` (CI, golden, odpiranje in zapiranje PR); vse drugo delo prevzameta biketraveler in partyslo, novih sej s kodo jure ne zaganja (#2308, 8032451348).
+- Kdo združuje ob meji računa: za zdaj samo jure.kopac26; drug račun prevzame šele po objavi »PREDAJA ZDRUŽEVANJA« ali ko to uporabnik sam pove v njegovi seji. partyslo (rezerva biketraveler) je v komentarju predlog (#2308, 8032619487).
+- Menjava vseh delov na vseh vozilih v garaži gre med prvimi na `main` (8016387709).
+- #1275 se zapre, ko je #1756 na `main` (`zapri-1275` 1; 8011174178).
+
+### Garaža, vozila in deli
+
+- Menjava avta: nič ne odpelje (8016313284); prehod je preliv 0,16 s (C; 8020953443).
+- Pogled od spodaj: A, kamera pod dvigalom gleda naravnost navzgor, izbrani del je oranžen, drugi zamenljivi deli modri, seznam delov ob strani (8017599341). Prvi tap takoj odpre meni (B), vlečenje pogleda ne obrača (A; 8020953443).
+- Vrata brez dela v trgovini se odprejo namerno (8022204208).
+- Dvigalo z dvema rokama se dokonča (8019101960).
+- TITAN: ob kliku na motor se cela kabina nagne naprej (8019101960); enak nagib dobijo še CISTERNA, AVTOVOZ in VETRNICA (8021757654).
+- MRAVLJA: kamera se samo približa motorju (8019101960), brez pokanja (A; 8020953443).
+- PREDSEDNIK: dno gre v notranji del (8019101960); novo mesto turba potrjeno (8019128688); vseh 8 šip je posebej (8018473883).
+- MRMOT in ZLATICA: meja notranjega bloka 1420, Visoki 1770 (prej 1400 / 1750), za obloge zadnjih vrat; samo za ti dve vozili (8020953443, 8021413434).
+- TIGER: stebriček v barvi karoserije zapre ozek pas do roba vrat (B; 8021223198).
+- OSTRI in KUPE X: kupljena dela sta vidna oba (B; 8019074616). KUPE X: zavihek ostane, krilo se dvigne (B), krilo 3 s prtljažnikom s spojlerjem kot pri OSTREM (A). MALI X: antena 30 cm desno (B). KARAVAN: tretja zavorna luč in krilo oba vidna (B; 8020953443).
+- FORMULA, LM in TRUCK: gume, zavore in aero se pokažejo v meniju (B). BURJA R7, VIHAR V8 in STRELA EV: deli tudi na dirki (B). FORMULA: pokrov se zapre pred servisom (A). BLISK 30: pokrov cel na tečaju (A). MEDVED: skupna imena anten (A). Opis zajemalke v trgovini ostane (A; 8020953443).
+- FORMULA: odloženi pokrov leži na podlogi na tleh (8018473883).
+- Karbonska hauba je pri vseh avtih temno siva (`burja-hauba` A; 8017592207).
+- Dražji avti imajo dražje nadgradnje; vgradijo se cenejši deli po ceni in videz se spremeni (8019101960). Tudi deli samo za videz so pri dražjih avtih dražji (8021757654).
+- Vetrovnik se predvaja ob nakupu delov, ki vplivajo na zrak (8019101960), tudi ob zračnem filtru z zajemalko; oglasi se na koncu vgradnje. Aero 2 ne odklene kompleta RACE (8021757654).
+
+### Šipe, trki in fizika
+
+- Vsa vozila so z vsemi šipami razbita en udarec pred uničenjem, ne z istim udarcem (8018473883).
+- ORKAN: ščitnik poči ob drugem večjem trku (B). BURJA R7 in TAIFUN LM dobita narisano zadnje steklo (B), SRŠEN in HUDOURNIK majhen vetrobranski ščitnik (B). Kupeji: pri čelnem trku poči zadnje steklo vedno zadnje (B). LEVK, PEŠČENJAK in GOLJAT: po šipah pokajo žarometi ali ogledala (B). Uničujoč prvi udarec razbije samo šipe na strani udarca (B; 8020953443).
+- Promet: vsako pravo okno je svoja šipa (B), pri avtobusu vsako od 16 oken posebej (A), ko je udrtina na `main` (8020953443). Šipe avtobusa, tovornjaka in zabojnika se razbijejo, delci padejo na tla kot pri dirkalnih avtih (8019128688).
+- Razbito okno se ne spušča (8021757654).
+- Tudi 11 starejših avtov ob trku izgubi kolo (konec dirke; 8019101960); tekmecem odtrgano kolo ostane, pri »Samo videz« je prav tako konec dirke (8021757654). Goreča guma pri »Samo videz« ne vpliva na oprijem (8019101960).
+- Potiskanje-manj (veja `trki/potiskanje-manj-2412`): potrjeno. Predrtje in prevračanje sta enaka pri vseh ograjah (8019128688).
+- »Nova« fizika se začne šele, ko so trki na `main` (8019101960; začetek po trkih potrjen še s kartico `nova-zacetek`, 8021628628).
+- Tekmec, rešen iz zastoja na Tianmenu, se postavi približno 10 m nazaj (`zastoj-tianmen` 1; 8011174178).
+- #605: eno število po razredih (A), Chapman linija potrjena (A). Razlika med »super težka« in »težka« je v redu (A; 8020953443).
+
+### Proge
+
+- Boksi za postanke: Sosnová 7 (`boksi-sosnova` B; 8011501309), Kildare 13 (`boksi-kildare` B; 8011684285). Kildare: uvoz v bokse kot prej (A; 8016759304).
+- Spa: LOD po mediani treh razdalj in ista meja (`lod-spa-merilo` 1; 8011174178), test 101 po mediani treh dirk (`spa-101-test` A; 8011501309). Elektrėnai: medalje se omilijo. rbring: šotori 2,5 m od poti (8011174178).
+- Odgovori s kartic (8016759304): soj žarometov leži na cesti (B); Spa servisne ceste po OSM (B); Sosnová zaplate in Ella krpe z mehkim robom (B); Sepang tribuni na nasipih po zemljevidu (B); Río Hondo nižji šopi trave (B); Hinboun jeklena ograja (B); Katu-Yaryk razbrazdana skala ter manjše in temnejše krpe (B); Mapileng narisana voda (B); Pembrey količke odstranimo, fotografe prestavimo na travo (B); Viñales hiše ostanejo 2–3 etaže (A); Darvaz makadam kot v OSM, novi časi medalj (B).
+- Ostane, kot je: Luanda zelen blok, Cusco rumena sredinska črta in drevo, Sakhir table, Ghoufi hiše in votline (8019101960); Envalira, Porto Moniz in Silkeborg kot v veji (8019128688).
+- Livingstone: ograja za tirom (A). Atimpoku: dvignjen betonski pločnik na mostu. Ghoufi: preprostejša terasa. Trebević: preprostejše sence dreves (8019101960).
+- Sakhir: prod v 4. ovinku tudi slabše drži; Biķernieki: pesek tudi slabše drži (8019101960). Biķernieki: stari pas peska ostane trava, izletne cone se narišejo kot prod (8021757654).
+- Misija 10 je Tatev, Armenija (namesto Ujarrása; 8019101960).
+- Trebević VISOKA: pod približno 0,9 milijona oglišč (8018473883).
+- Llogara: nove sence. Dalbeattie ostane v #1356 (8019128688).
+- Popravki po odgovorih s kartic (8019128688): Kågeröd dvorana za ograjo; Portobelo cesta 78 m; Lombok potoček in klinaste izletne cone; Tuzla asfalt do ograje; Koli ožje zeleno jedro in brežina; Krasnahorka stebriček; Kotor zidec in puščice; Tapini strmejši breg; Tianmen rob trka k vznožju zidu; Zandvoort stavba in trije podhodi; Pikes (makadam) brez bele črte; Livorno ograja.
+- Krasnahorka: stebriček pri 2680 m stoji ob robu ustja servisne ceste (8019349491). Tianmen: rob trka je ob zidu (8019405747). Tuzla: asfalt notranje servisne ceste pri 3,84–3,87 km sega do vznožja ograje (8019338446).
+- Los Caracoles: nevidni zid se odstrani še na 6 odsekih brega brez ograje; avto ob mehki meji zdrsne nazaj na cesto (B; 8021223198).
+- Šipka: dodajo se parkirišča (km 3,43, 3,51, 3,59, 4,48, 4,61) in dva zidova iz OSM (A), brez klopi, dovozov in pokopališča (8018875480); manjkajočih 9 m zidu se zgradi z oviro (8021757654).
+- Isuna: gozd se razredči po virih. Yahuarcocha: trava slamnato olivna (8021757654).
+- Rastro: nočne cestne luči (`rastro-luci-2312` 1, `rastro-razmik-luci-2312` 1; 8020775333), videz potrjen (8021674909).
+- Killar v dežju: redkejša megla (`killar-megla-dez` B). Spa: raven zid iz gum (`spa-zid-gume` B; 8017592207).
