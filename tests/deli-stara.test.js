@@ -17,13 +17,13 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 10, lm: 16, truck: 27 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 10, lm: 17, truck: 28 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 const VEC = { 'truck nalepke': 344 };
-// (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
-const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
-const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
+// (never on an old body: the wheels' parts are the kit wheels', the paint the kit's material, the glow the kit's; the glass's tint (LOOK) on the bodies with a glass, by its colour, no shape: K224, K240)
+const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'], LOOK = ['zatemnitev'];
+const SVOJE = { formula: ['zatemnitev', 'krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
   lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
 
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
@@ -33,7 +33,7 @@ for (const id of Object.keys(STARA)) {
   const nob = els.filter(e => !D.element(e)), nokey = [], fails = [], over = [], inner = []; let top = ['', 0];
   for (const el of els) for (let k = 1; k <= 16; k++) {
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }
-    const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true), hid = HIDDEN.includes(el);
+    const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true), hid = HIDDEN.includes(el) || LOOK.includes(el);
     if (hid) { if (r && r.geo) inner.push(el + k); if (r && r.geo) r.geo.dispose(); continue; }
     if (!r || !r.geo) { fails.push(el + k); continue; }
     const p = r.geo.attributes.position, t = p.count / 3 + r.tailTris; let fin = true; for (let i = 0; i < p.array.length; i++) if (!isFinite(p.array[i])) { fin = false; break; }

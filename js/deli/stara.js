@@ -12,6 +12,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   // SAMUM 4x4 (truckGeometry): the cab from x -0.8 to 0.9, the bonnet to 2.6, the open bed with its cage behind; the sides at |z| 1.01,
   // the flares to 1.12, the floor 0.62 up. Its roof carries the stock light bar (x 0.2 to 0.6), the right A-pillar the snorkel
   VEHICLE_DEFS.push({ id: 'truck', patch: true, lupina: {}, mounts: {
+    zatemnitev: {},   // (the glass's tint, no shape of its own: DELI.dress by the glass's colour (K224), js/deli/barve.js)
     // (js/deli/spredaj.js) the bonnet's top as the garage's own (garage3d.js LOFT_HOOD.truck: it draws it), the grille between the lamps,
     // the indicators on the nose's corners, the fenders and the tail, the extra lamps on the nose and the bumper
     hauba: { x0: 1.07, x1: 2.5, w: 0.7, top: [[1.02, 0.95, 1.30, 0.03], [2.06, 0.95, 1.20, 0.03], [2.60, 0.89, 1.08, 0.02]], knees: [2.06], rel: true, slen: 0.4 },
@@ -54,6 +55,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [0.22, 0.98, 0.12, 0.5, 0.285, 1.07, 0.001, 'gf'], [0.8, 0.99, 0.12, 0.55, 0.25, 0.97, 0.001, 'b'], [1.28, 1.0, 0.36, 0.55, 0.25, 0.6, 0.001, 'b'],
       [1.3, 1.0, 0.4, 0.5, 0.308, 0.545, 0.001, 'b'], [1.8, 1.0, 0.3, 0.4, 0.266, 0.465, 0.001, 'b'], [2.2, 0.98, 0.12, 0.33, 0.22, 0.37, 0.001, 'b'], [2.52, 0.9, 0.16, 0.26, 0.14, 0.26, 0.001, 'b']] },
     mounts: {
+    zatemnitev: {},   // (as the truck's)
     zmigavci: { front: { x: 2.452, y: 0.21, z: 0.68, w: 0.2, h: 0.03, part: 'body' }, side: { x: 1.75, y: 0.6, z: 1.002, host: 'body' }, rear: { x: -2.425, y: 0.45, z: 0.8, part: 'body' } },
     auspuh: { x: -2.44, y: 0.42, z: -0.22, r: 0.04, len: 0.15, part: 'body' },
     vlecne_kljuke: { f: [2.525, 0.17, 0.1], r: [-2.445, 0.25, 0.2], partF: 'body', partR: 'body' },

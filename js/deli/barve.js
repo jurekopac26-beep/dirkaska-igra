@@ -347,10 +347,11 @@
   // crte: the stripes' sheen (spec, metal, pearl, refl: they glow back at night)
   const SFIN = { 7: { spec: 1.3, metal: 0.8 }, 8: { refl: 1 }, 9: { spec: 1.3 }, 10: { spec: 1.3 }, 11: { spec: 1.4, metal: 0.9 }, 12: { spec: 1.4, pearl: 1 }, 13: { spec: 1.3 }, 15: { spec: 1.6 }, 16: { spec: 1.8, metal: 0.4 } };
   // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle)
+  // (13, the clear ceramic film: lets the light through, a faint pale blue sheen: with a 0.12 of a near-glass colour it was seen on no car, K224 24. 12. 2026)
   const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.03, 0.035, 0.04], a: 0.65 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
     5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.55, 0.57, 0.6], a: 0.65, mirror: 1.2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
     9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.32, 0.16, 0.42], a: 0.55, mirror: 0.6, cham: 1 },
-    13: { c: [0.08, 0.1, 0.14], a: 0.12 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
+    13: { c: [0.1, 0.17, 0.24], a: 0.35, mirror: 0.3 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
   // luc_pod_avtom: the colours (hex), the mode (steady, duo: front and rear, brake: brighter red when braking, breath, cycle, rainbow, run:
   // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright)
   const GLOW = { 1: { c: [0x2a6dff] }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo' }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
@@ -362,7 +363,8 @@
   const hex3 = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 
   // the finish and the tint in the car's own material (dirtyCarMat's copy: render.js), after what it already does
-  function dressMat(mat, fin, sfin, tint, decals) {
+  // (tol: how near the glass's colour is glass; none: 0.05)
+  function dressMat(mat, fin, sfin, tint, decals, tol) {
     const A = { value: [fin.spec || 1, fin.matte || 0, fin.metal || 0, fin.pearl || 0] }, B = { value: [fin.cham || 0, sfin.refl || 0, 0, 0] }, S = { value: [sfin.spec || 1, sfin.metal || 0, sfin.pearl || 0, 0] };
     const G = { value: tint ? [tint.c[0], tint.c[1], tint.c[2], tint.a] : [0, 0, 0, 0] }, G2 = { value: [tint ? tint.mirror || 0 : 0, tint ? tint.cham || 0 : 0, 0, 0] }, N = { value: 0 };
     const ob = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
@@ -377,12 +379,13 @@
           'if (uDlB.x * dlP > 0.0) diffuseColor.rgb = max(dlHue(diffuseColor.rgb, (dlF * 2.4 - 0.5) * uDlB.x), vec3(0.0));',
           'float dlM = uDlA.z * dlP + uDlS.y * dlS; diffuseColor.rgb *= mix(1.0, 1.28 - 0.62 * dlF, dlM);',
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
-          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
+          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(' + (tol || 0.05).toFixed(3) + ', min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
+        .replace(/specularStrength \* cgR/g, 'min(1.0, specularStrength * cgR)')   // (the sky's share in render.js's CG_ENV: the mirror film's shine, × 2.8, took it past 1: vivid blue patches on the glass (K236))
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
     };
-    mat.customProgramCacheKey = () => key0 + '|DL';
+    mat.customProgramCacheKey = () => key0 + '|DL' + (tol || '');
     if (fin.env != null) mat.reflectivity = (mat.reflectivity || 0.2) * fin.env;
     return N;
   }
@@ -451,6 +454,10 @@
 
   // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
   DELI.dress = function (o) {
+    if (!o.E) {   // (a body without a kit, TAIFUN LM's: the glass's tint alone, by the glass's colour (0.02: its black parts, 0.036 from the dark glass, stay black); its geometry has no ranges of the paint's (K224))
+      const T = TINT[o.car.deli.zatemnitev]; if (!T || !(o.mat && o.mat.userData && o.mat.userData.dirt)) return null;
+      dressMat(o.mat, {}, {}, T, [], 0.02); return { low: 0, step: () => {}, smoke: null };
+    }
     const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;
     const out = { low: 0, step: null, smoke: null }, geo = o.body.geometry, dirty = !!(o.mat && o.mat.userData && o.mat.userData.dirt);   // (the shared matCar (noDirt): never touched)
     for (const id of Object.keys(D)) { const e = DELI.effect(id, D[id]); if (e && e.lower) out.low += e.lower; }

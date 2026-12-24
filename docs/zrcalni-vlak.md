@@ -13,7 +13,7 @@ Vir opisa: seja session_01QiZPCZFYZECemerxaNXvMZ (»Kamion s cisternama - 6 verz
 ## Sklopi
 | Sklop | Kaj | Stanje |
 |---|---|---|
-| a | Model: črna kabina, dve zrcalni cisterni, dolly | narejeno |
+| a | Model: kabina v barvi igralca (do 24. 12. 2026 vedno črna, K224), dve zrcalni cisterni, dolly | narejeno |
 | b | Fizika dveh zgibov (sedlo + dolly): lomljenje, potiskanje, škarje, trki, padec | narejeno (odprti vprašanji spodaj) |
 | c | Tekmeci in promet z dolgim vozilom, kamera, posnetek, več telefonov | narejeno (duh 9 kanalov; brskalniški test z drugo cisterno) |
 | d | Testi vozila, obremenitev telefona, README, reference | narejeno: `tests/zrcalni.test.js`, `tests/browser/zrcalni.test.mjs`, flota z obremenitvijo, README, kazalo, `docs/igra.md` |
@@ -60,7 +60,7 @@ Veja `cisterna/zrcalni-vlak`, osnutek #322 (na `main` za #304). Vse je potisnjen
 - Meji zgibov: zgib 1 `TLK.lim`, zgib 2 `next.lim` = 1,0 rad (57°).
 - Nova aritmetika teče samo pri `T.next`, `T.xt`, `T.lim` ali `T.par`, zato je TITAN bit za bitom enak: golden brez razlik, `cisterna.test.js` 14/14 z enakimi števili.
 
-**Model** (`js/cars/zrcalni.js`): vlačilec je narejen po KAMNU, črn. Cisterni sta `build1` in `build2`, dolly je v `build1`.
+**Model** (`js/cars/zrcalni.js`): vlačilec je narejen po KAMNU, v barvi, izbrani v garaži (do 24. 12. 2026 je bil vedno črn, zato se izbrana barva ni videla; K224). Cisterni sta `build1` in `build2`, dolly je v `build1`.
 
 **Zrcalo**: `look.mirror { k, uv }`. V `tlBuild` je to `MeshLambertMaterial` z `envMap: envTex`, `MixOperation` in `specularMap`, ki je bel samo na plašču in dnih. V teksturo je vpečen odsev neba, obzorja in tal. Klicev risanja ni več: vsaka cisterna jih ima 4, kot TITAN.
 
