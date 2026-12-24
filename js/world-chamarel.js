@@ -19,7 +19,7 @@
      slopes, the brighter green of the cane and the grass round the village, the red-brown volcanic earth in the banks and the cuttings, dark
      basalt; the trade-wind clouds over the plateau, the sea's haze below ---- */
   const LOOK = API.PL_LOOK.chamarel = {
-    seed: 7810, bkSmooth: 1, board: 'CHAMAREL', sub: 'MAURITIUS', banner: ['CASE NOYALE · CHAMAREL', '34 M → 373 M · 5.0 KM'], trop: 1,
+    seed: 7810, eaves: 1, bkSmooth: 1, board: 'CHAMAREL', sub: 'MAURITIUS', banner: ['CASE NOYALE · CHAMAREL', '34 M → 373 M · 5.0 KM'], trop: 1,
     grass: [0.3, 0.5, 0.18], grassDry: [0.46, 0.5, 0.26], grassLush: [0.2, 0.45, 0.14], shrub: [0.12, 0.28, 0.1],
     rock: [0.3, 0.29, 0.28], rockWarm: [0.5, 0.33, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.52, 0.36, 0.26],
     sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.55, 0.32, 0.22],   // (the banks: the red-brown earth of the weathered basalt)

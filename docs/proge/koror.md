@@ -97,3 +97,9 @@ Odločeno 23. 12. 2026 (uporabnik; `js/world-realizem15-koror.js`, vožnja enaka
 ## Dan dirke
 
 Svoj graditelj `js/world-koror-dan.js` (kartica `dd-koror` v `docs/vprasanja.md`; privzeto C po odločitvi 9. 12., `?dd=A|B|C|0`). Kot ob zaporah cest v Palau (objave o maratonu in začasnih zaporah: pas zaprt s stožci, policija usmerja peš, policijski avto ob strani): stožci čez cesto pod štartom in na koncu ceste za ciljem (~180 m, za mesti, kjer avti po cilju parkirajo), policist ob robu, bel policijski avto z modrim pasom; rešilec je visok kombi gasilske in reševalne službe (fotografije v javni domeni na Wikimedia Commons). Redarji v odsevnih jopičih ob štartu, cilju in ostrih ovinkih, samo na suhem; v B trak, enobarvni šotori in dežniki (tropsko podnebje s plohami). C doda črtaste pregrade in sode (ameriški vzorec, brez vira za Palau), gasilsko vozilo s kabino nad motorjem, ograje, stranišča in oder za kamero. Nič na mostu in nasipih, nič v morju; vse je mirujoče okolje za črto ograje, brez trkov. Barve vozil niso preverjene na fotografijah (odprto).
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.koror`, `js/world-prelaz.js`): svetel pas v senci hiš pri 3749 m izgine.
+- Hiš s to streho: 388; +2328 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 3749 m](../slike/realizem/strehe-koror-3749-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `koror` je treba osvežiti (`golden.yml`).

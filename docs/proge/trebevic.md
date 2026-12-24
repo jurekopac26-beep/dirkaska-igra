@@ -112,3 +112,9 @@ Uporabnik je 23. 12. na strani Odločitve izbral (kartice 329–331); narejeno j
 - **Živali: 81, vsaj 78 (O-22-6; `Render.world.lifeStats`, VISOKA).** Vzrok padca na 42, izmerjen: #2102 (`vrBlend` v `js/world-vrsic.js`) ima pravi teren že 20 m od ograje (prej 42 m), pobočja ob cesti so bolj strma in meja naklona jas (`js/world-zivali.js`: 0,55 živali, 0,32 predmeti) zavrne več mest. Ista veja s starim `vrBlend`: 78; z novim: 42. Meja naklona ni spremenjena. Samo Trebević ima v `zivali` gostejše poskuse (`gost: 1,92`), manjši delež predmetov (`stvari: 0,22`, da klad in piknik mest ni bistveno več: 24, prej 22) in `tok: 1`; živali zato stojijo na drugih, položnejših mestih. Število je odvisno od semena: ob spremembi terena ali gozda ob cesti ga je treba izmeriti znova.
 - **Smreke v koritu bob steze: 0 (prej 10 z deblom do 1,5 m od osi korita).** `LK.tree` v `js/world-trebevic-obcestje.js` izpusti smreko, ki bi imela deblo do polširine korita + 0,6 m od njegove osi (17 dreves; desno pri ~1480, ~1950, ~2470–2500 m in ob drugih kosih korita). Brez svojih žrebov: vsa druga drevesa, grmi in mreže okolice so na istih mestih (primerjava primerkov pred/po: 17 odstranjenih, 0 novih, mreže enake). Grmi ostanejo.
 - **Golden**: ni osvežen; po združitvi potreben za `trebevic`, samo prek `golden.yml`.
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.trebevic`, `js/world-trebevic.js`): svetel pas v senci hiš pri 36 m izgine.
+- Hiš s to streho: 349; +2094 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 36 m](../slike/realizem/strehe-trebevic-36-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `trebevic` je treba osvežiti (`golden.yml`).

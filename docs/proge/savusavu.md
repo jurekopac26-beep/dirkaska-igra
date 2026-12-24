@@ -128,7 +128,7 @@ Obala levo od ceste med 2670 in 3330 m je zdaj po OpenStreetMap (`natural=coastl
 
 Cela proga prevožena s kamero za avtom: naprej posnetek na 50 m, nazaj na devetih mestih, v dežju in ponoči na petih. Spremenjen je samo videz; potek, višine, širina, trki in teren so isti.
 
-- **Svetel pas v senci hiš** (500, 650, 850, 2100, 2350 in 2550 m levo): napušč strehe (0,4 m) je bil brez spodnje strani, senčna karta pa riše samo hrbtne strani ploskev, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.savusavu`, `js/world-prelaz.js`; stikalo samo za to progo). Pasu ni več na nobenem od šestih mest.
+- **Svetel pas v senci hiš** (500, 650, 850, 2100, 2350 in 2550 m levo): napušč strehe (0,4 m) je bil brez spodnje strani, senčna karta pa riše samo hrbtne strani ploskev, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.savusavu`, `js/world-prelaz.js`; stikalo je vklopljeno še na progah chamarel, izoard, kanaba, koror, llogara, sipka in trebevic). Pasu ni več na nobenem od šestih mest.
 - **Sence palm**: listi so bili iz enega sloja in iz istega vzroka brez sence. Zdaj imajo spodnjo stran (`under` v `js/world-savusavu.js`), krošnje mečejo senco.
 - **Slike pred/po:** [500 m](../slike/savusavu/faza3-senca-500m-pred-po.webp), [850 m](../slike/savusavu/faza3-senca-850m-pred-po.webp).
 - **Stavbe**: vseh 227 stavb iz OpenStreetMap do 60 m od ceste je v progi; mediana odmika središča 0,2 m, nobena nad 3 m, površina nobene ne odstopa za več kot 25 %.

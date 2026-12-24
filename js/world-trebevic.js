@@ -20,7 +20,7 @@
   /* ---- the look: Trebević in early summer (Sentinel-2, 2 July 2025): the dense beech and fir forest of the north slope, the meadows of the
      ridge, pale grey limestone in the cuttings and the quarry, the brown forest earth in the banks; the haze over the Sarajevo basin ---- */
   const LOOK = API.PL_LOOK.trebevic = {
-    seed: 4318, bkSmooth: 1, board: 'TREBEVIĆ', sub: 'BOSNA I HERCEGOVINA', banner: ['DOLOVI · DRAGULJAC', '813 M → 1114 M · 4.3 KM'],
+    seed: 4318, eaves: 1, bkSmooth: 1, board: 'TREBEVIĆ', sub: 'BOSNA I HERCEGOVINA', banner: ['DOLOVI · DRAGULJAC', '813 M → 1114 M · 4.3 KM'],
     grass: [0.34, 0.5, 0.22], grassDry: [0.5, 0.52, 0.3], grassLush: [0.24, 0.46, 0.16], shrub: [0.16, 0.3, 0.12],
     rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.54], lichen: [0.5, 0.52, 0.46], scree: [0.7, 0.68, 0.64],
     sat: 0.6, satV: 1.2, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.42, 0.34, 0.26],   // (the banks: the brown earth of the forest)
