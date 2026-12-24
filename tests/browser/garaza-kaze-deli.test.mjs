@@ -6,7 +6,8 @@
 //  3. the race's own plates (buildParts: the bonnet, the boot lid, the bumpers, the wings) hide none of them: every option of the elements
 //     that stand under one is seen from round the car as it is without the plates (until 24. 12. 2026 no indicator, tow point, grille 1, 14
 //     or carbon bonnet was), on the car as a race builds it and option by option; a lost panel takes its parts along, a pit repair
-//     brings them back
+//     brings them back; the same on a car that is not the player's (a friend's, a replay's: its plates are one mesh, made without them
+//     once, not every frame); no stock head lamp is left before a bought one
 //   node tests/browser/garaza-kaze-deli.test.mjs [garaza|dirka]   (a word: that part alone)
 // @run with ^js\/(garage3d|garage|garage-shop|render|core)\.js$|^js\/deli\/|^js\/data\/deli\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -79,15 +80,19 @@ try {
     const W = new THREE.MeshBasicMaterial({ color: 0xffffff, side: 2 }), K = new THREE.MeshBasicMaterial({ color: 0, side: 2 });
     const DIR = [[1, .25, 0], [-1, .25, 0], [.7, .35, .7], [.7, .35, -.7], [-.7, .35, .7], [-.7, .35, -.7], [0, .3, 1], [.45, 1, 0], [-.45, 1, 0]];
     // the points of the layer (or of ranges of it) seen round the car, all else black
-    const seen = (mesh, rg) => { grp.updateMatrixWorld(true); inv.copy(grp.matrixWorld).invert(); while (sc.children.length) sc.remove(sc.children[0]);
+    const seen = (mesh, rg, w = v) => { const grp = w.grp; grp.updateMatrixWorld(true); inv.copy(grp.matrixWorld).invert(); while (sc.children.length) sc.remove(sc.children[0]);
       const put = (geo, mat, o) => { const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(inv, o.matrixWorld); sc.add(m); };
-      grp.traverseVisible(o => { if (!o.isMesh || o === v.blob || (o.material.transparent && !o.material.depthWrite)) return; if (o !== mesh) return put(o.geometry, K, o); if (!rg) return put(o.geometry, W, o);
+      grp.traverseVisible(o => { if (!o.isMesh || o === w.blob || (o.material.transparent && !o.material.depthWrite)) return; if (o !== mesh) return put(o.geometry, K, o); if (!rg) return put(o.geometry, W, o);
         const pa = o.geometry.attributes.position.array, on = new Uint8Array(pa.length / 9), cut = (f) => { const a = []; for (let t = 0; t < on.length; t++) if (!!on[t] === f) for (let i = t * 9; i < t * 9 + 9; i++) a.push(pa[i]); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); return q; };
         for (const [a, b] of rg) on.fill(1, a / 3, b / 3); put(cut(true), W, o); put(cut(false), K, o); });
       let n = 0; for (const d of DIR) { cam.position.set(...d).normalize().multiplyScalar(12); cam.position.y += .5; cam.lookAt(0, .5, 0); cam.updateMatrixWorld(true); R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.render(sc, cam); R.readRenderTargetPixels(rt, 0, 0, N, N, px); for (let i = 0; i < px.length; i += 4) if (px[i] > 127) n++; } return n; };
     const both = (mesh, rg) => { const a = seen(mesh, rg), vis = {}; for (const k in v.parts) { vis[k] = v.parts[k].visible; v.parts[k].visible = false; } const b = seen(mesh, rg); for (const k in v.parts) v.parts[k].visible = vis[k]; return [a, b]; };
     // the car as the race built it
     const O = v.oldDeli, car = {}; for (const id in O.ids) car[id] = both(O.mesh, O.ids[id]);
+    // the same car as a friend's (not the player's), built by the race itself: what is seen of each part, its plates' mesh over three frames more
+    const f = g.race.cars.find(c => !c.isPlayer), frF = () => Render.frame(1 / 60, 1, P, g.S.camera, {}); f.m = P.m; f.deli = Object.assign({}, P.deli); f.color = P.color; f.repairN = (f.repairN || 0) + 1; frF();
+    const w = Render.viewOf(f), friend = { one: !!w.mrg && !!w.partsM, seen: {} }; w.grp.visible = true; for (const id in w.oldDeli.ids) friend.seen[id] = [seen(w.oldDeli.mesh, w.oldDeli.ids[id], w), car[id][1]];
+    const pm = w.partsM.geometry; for (let i = 0; i < 3; i++) frF(); friend.still = w.partsM.geometry === pm; w.grp.visible = false;
     // its panels lost, repaired: the triangles of an element still there, [front, rear, left, right]
     const tri = (id) => { const a = O.mesh.geometry.attributes.position.array, r = O.rest, n = [0, 0, 0, 0]; for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i += 3) { let d = 0; for (let q = 0; q < 3; q++) d += Math.abs(a[i * 3 + q] - a[i * 3 + 3 + q]) + Math.abs(a[i * 3 + q] - a[i * 3 + 6 + q]); if (d < 1e-7) continue; n[r[i * 3] > 0 ? 0 : 1]++; n[r[i * 3 + 2] < 0 ? 2 : 3]++; } return n; };
     const all = () => { const o = {}; for (const id in O.ids) o[id] = tri(id); return o; }, fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -95,16 +100,23 @@ try {
     P.pitState = 'repair'; P.pitDur = 4; for (const t of [0, 1, 2, 3, 3.9]) { P.pitT = t; fr(); } const back = all(), shown = Object.keys(v.parts).every(n => v.parts[n].visible);
     g.race.repairCar(P); P.pitState = 'done'; fr(); P.pitState = null; fr(); const v2 = Render.viewOf(P), left = v2.oldDeli ? Object.keys(v2.parts).filter(n => v2.parts[n].visible && v2.parts[n].scale.x > 0.5) : ['no layer'];
     // every option of the elements under a plate, one at a time on a body of its own
-    const G0 = v.body.geometry, res = {}; O.mesh.visible = false;
+    const G0 = v.body.geometry, res = {}, lamp = []; O.mesh.visible = false;
     for (const id of ['hauba', 'maska', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'zarometi', 'aero']) { res[id] = [];
       for (let n = 1; n <= 16; n++) { v.body.geometry = G0.clone(); v.body.geometry.userData = Object.assign({}, G0.userData); v.oldDeli = null; for (const k in v.parts) v.parts[k].scale.setScalar(1);
         const m = Render.oldMountFit(v, M, { [id]: n }, P.color, { own: true }); if (!m) { res[id].push([0, 0]); continue; } if (Render.oldPlates) Render.oldPlates(v, M);
-        res[id].push(both(m)); m.parent.remove(m); m.geometry.dispose(); } }
-    return { car, t0, lose, back, shown, left, res };
+        res[id].push(both(m));
+        if (id === 'zarometi') { const A = v.body.geometry.attributes.position.array, a0 = seen(m); let left = 0;   // (the stock lamp, OLD_LAMP's box in js/garage3d.js, what is left of it taken away)
+          for (let i = 0; i < A.length; i += 9) { let inn = true; for (let q = i; q < i + 9; q += 3) { const z = Math.abs(A[q + 2]); if (A[q] < 2.089 || A[q] > 2.211 || A[q + 1] < 0.404 || A[q + 1] > 0.576 || z < 0.309 || z > 0.673) inn = false; }
+            if (!inn || (A[i] === A[i + 3] && A[i + 1] === A[i + 4] && A[i + 2] === A[i + 5])) continue; left++; for (let q = 3; q < 9; q++) A[i + q] = A[i + q % 3]; }
+          v.body.geometry.attributes.position.needsUpdate = true; lamp.push([left, a0, left ? seen(m) : a0]); }
+        m.parent.remove(m); m.geometry.dispose(); } }
+    return { car, friend, lamp, t0, lose, back, shown, left, res };
   });
   const bad = (L) => L.map((q, i) => [i + 1, ...q]).filter(q => !(q[2] > 0 && q[1] >= 0.95 * q[2]));
   T.check('the race: the fitted parts seen as without the race\'s plates', Object.values(B.car).every(q => q[1] > 0 && q[0] >= 0.95 * q[1]), JSON.stringify(B.car));
   for (const id in B.res) T.check('the race: ' + id + ', every option clear of the plates', B.res[id].length === 16 && !bad(B.res[id]).length, JSON.stringify(bad(B.res[id])));
+  T.check('the race: a friend\'s car, its plates one mesh, its parts seen as the player\'s; that mesh not made again every frame', B.friend.one && B.friend.still && Object.keys(B.friend.seen).length === Object.keys(B.car).length && Object.values(B.friend.seen).every(q => q[1] > 0 && q[0] >= 0.95 * q[1]), JSON.stringify(B.friend));
+  T.check('no stock head lamp left before a bought one, all 16', B.lamp.length === 16 && B.lamp.every(q => q[0] === 0 && q[1] > 0), JSON.stringify(B.lamp));
   const Z = B.t0, X = B.lose, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   T.check('a lost bonnet takes the shop\'s one and the graphics on it', X.hood.off && Z.hauba[0] > 0 && eq(X.hood.hauba, [0, 0, 0, 0]) && X.hood.crte[0] < Z.crte[0] && eq(X.hood.zmigavci, Z.zmigavci) && eq(X.hood.maska, Z.maska), JSON.stringify([Z, X.hood]));
   T.check('a lost bumper takes its indicators and tow point', X.bumperF.off && X.bumperF.vlecne_kljuke[0] === 0 && X.bumperF.vlecne_kljuke[1] === Z.vlecne_kljuke[1] && X.bumperF.zmigavci[0] < Z.zmigavci[0] && X.bumperF.zmigavci[0] > 0 && X.bumperR.vlecne_kljuke[1] === 0 && X.bumperR.zmigavci[1] === 0, JSON.stringify([Z, X.bumperF, X.bumperR]));

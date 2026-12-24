@@ -2509,10 +2509,10 @@ const Render = (function () {
   // (a race's view), else a copy is made before a triangle folds. Returns the layer's mesh (v.oldDeli { mesh, ids, rest }), or null
   const OLD_HIDE = {
     rally: { krilo: [[-2.0, -1.3, 1.3, 1.75, 0, 1.05]], ogledala: [[0.5, 0.9, 0.78, 1.0, 0.9, 1.15]], stresna_zajemalka: [[-0.95, -0.3, 1.385, 1.6, 0, 0.3]], antena: [[-0.05, 0.15, 1.385, 2.2, 0.2, 0.4]],
-      lovilci_blata: [[0.6, 0.645, 0.16, 0.44, 0.7, 0.93], [-1.56, -1.52, 0.16, 0.44, 0.7, 0.93]], auspuh: [[-2.05, -1.94, 0.355, 0.445, 0.29, 0.43]] },   // (the stock flaps behind all four wheels, the two stock tail pipes)
+      lovilci_blata: [[0.6, 0.645, 0.16, 0.44, 0.7, 0.93], [-1.56, -1.52, 0.16, 0.44, 0.7, 0.93]], auspuh: [[-2.05, -1.94, 0.355, 0.445, 0.29, 0.43]], zarometi: [[1.91, 2.0, 0.495, 0.655, 0.335, 0.665]] },   // (the stock flaps behind all four wheels, the two stock tail pipes, the stock lamps)
     muscle: { auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the four stock tail pipes)
     ev: { zarometi: [[2.295, 2.335, 0.425, 0.493, 0.465, 0.775]] },   // (the stock dark lamp clusters under the light bar)
-    kaze: { krilo: [[-2.09, -1.7, 0.77, 1.16, 0, 0.82]], ogledala: [[0.66, 0.84, 0.74, 0.9, 0.88, 1.04]], zarometi: [[2.08, 2.22, 0.47, 0.65, 0.31, 0.68]], maska: [[2.1, 2.22, 0.35, 0.52, 0, 0.3]] },   // (the stock wing on its two posts, the mirrors, the lamp boxes, the grille)
+    kaze: { krilo: [[-2.09, -1.7, 0.77, 1.16, 0, 0.82]], ogledala: [[0.66, 0.84, 0.74, 0.9, 0.88, 1.04]], zarometi: [[2.08, 2.22, 0.4, 0.65, 0.3, 0.68]], maska: [[2.1, 2.22, 0.35, 0.52, 0, 0.3]] },   // (the stock wing on its two posts, the mirrors, the lamp boxes, the grille)
   };
   const OLD_TAIL = { rally: ['zadnje_luci'], muscle: ['zadnje_luci'], ev: ['zadnje_luci'], kaze: ['zadnje_luci'] };
   // ---- the wheel parts (the rims, the tyres, the brakes, the calipers, the nuts) on an old loft body (OLD_WHEELS; KAZE RS, docs/deli/kaze.md): the kits'
@@ -2607,7 +2607,7 @@ const Render = (function () {
     const O = v.oldDeli, T = O && O.rest && v.parts && OLD_PLATE[M.id]; if (!T) return;
     O.cut = {}; const a = O.rest, mid = (i, q) => (a[i * 3 + q] + a[i * 3 + 3 + q] + a[i * 3 + 6 + q]) / 3;
     for (const n in T) {
-      if (v.parts[n] && T[n].by.some(id => O.ids[id])) v.parts[n].scale.setScalar(1e-3);
+      if (v.parts[n] && v.parts[n].scale.x !== 1e-3 && T[n].by.some(id => O.ids[id])) { v.parts[n].scale.setScalar(1e-3); v.detDirty = true; }   // (detDirty: another car's plates are one mesh, remerge)
       const C = O.cut[n] = [];
       for (const id in T[n].cut) for (const [i0, i1] of O.ids[id] || []) { const b = T[n].cut[id]; if (b === true) { C.push([i0, i1]); continue; }
         for (let i = i0; i < i1; i += 3) { const x = mid(i, 0), y = mid(i, 1), z = mid(i, 2); if (x < b[0] || x > b[1] || y < b[2] || y > b[3] || z < b[4] || z > b[5]) continue;
@@ -5674,8 +5674,9 @@ const Render = (function () {
     v.car = c; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = c.repairN || 0; v.wheelFix = c.wreck ? c.wreck.fix : 0;
     v.grp.rotation.order = 'YXZ';   // yaw first, then pitch about the car's own lateral axis (slopes/jumps)
     buildParts(v);
-    if (v.oldDeli && v.oldDeli.ids.ogledala && v.parts) for (const n of ['mirrorL', 'mirrorR']) if (v.parts[n]) v.parts[n].scale.setScalar(1e-3);   // (the garage's mirrors stand in for the race's stock housings, as in the garage, where the body has none)
+    if (v.oldDeli && v.oldDeli.ids.ogledala && v.parts) for (const n of ['mirrorL', 'mirrorR']) if (v.parts[n]) { v.parts[n].scale.setScalar(1e-3); v.detDirty = true; }   // (the garage's mirrors stand in for the race's stock housings, as in the garage, where the body has none)
     oldPlates(v, c.m);   // (KAZE RS: the plates over the garage's parts away, OLD_PLATE)
+    if (v.mrg && v.detDirty) ownRnd(() => remerge(v));   // (another car's, a friend's or a replay's: its one mesh made without them, once, before its far mesh)
     if (atmos.tod !== 'day') beams(v);
     carGlow(v);
     if (curTrack && curTrack.def.theme === 'pikes') pkCarDress(v);   // Pikes Peak: dust + morning glint on the paint
