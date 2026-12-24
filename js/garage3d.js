@@ -75,6 +75,86 @@ const Garage3D = (function () {
   function* wait(s) { let t = 0; while (t < s) t += yield; }
   function* tween(s, f, ez) { let t = 0; for (;;) { const u = s > 0 ? Math.min(1, t / s) : 1; f(ez ? ez(u) : u, u); if (u >= 1) return; t += yield; } }
   function* par(...gs) { const L = gs.filter(Boolean).map(g => ({ g, done: false })); let dt = 0; for (;;) { let all = true; for (const x of L) if (!x.done) { if (x.g.next(dt).done) x.done = true; else all = false; } if (all) return; dt = yield; } }
+  /* ---------------- work in steps (24. 12. 2026, uporabnik: »garaža se še vedno malo zatika«): a car, a tile's picture, the hologram are
+     built by generators, a step a yield, in tasks of their own between the drawn frames, so no frame waits for a whole car. rank: 0 what a
+     tap waits for, 1 the tiles' and the buttons' pictures, 2 the wall's screens, 2.5 the other cars' pictures, 3 the hologram; all but 0 rest while the finger turns the car. yield 1:
+     on only after the next frame; yield 2: waiting (the graphics card, a worker), asked again a few ms later. With the clock held by the
+     tests (__garage.hold) and in a frame not drawn everything is done at once ---------------- */
+  const WK = { jobs: [], on: false, sync: false, still: false };
+  const held = () => WK.still || !!(window.__garage && window.__garage.hold), touching = () => !!user.drag || Math.abs(user.vy) > 0.2;
+  function runAll(g) { const o = WK.sync; WK.sync = true; try { let r = g.next(); while (!r.done) r = g.next(); return r.value; } finally { WK.sync = o; } }
+  function work(g, rank, then) {
+    const j = { rank, at: -1, t: 0, done: false, v: null, k: null }, off = () => { j.done = true; const i = WK.jobs.indexOf(j); if (i >= 0) WK.jobs.splice(i, 1); };
+    const end = (v) => { off(); j.v = v; if (then) then(v); };
+    j.step = () => { let r; try { r = g.next(); } catch (e) { console.error(e); end(null); return; } if (r.done) end(r.value); else if (r.value === 2) j.t = performance.now() + 6; else if (r.value) j.at = THB.n; };
+    j.run = () => { if (j.done) return j.v; let v = null; try { v = runAll(g); } catch (e) { console.error(e); } end(v); return v; };   // (the rest at once)
+    j.stop = () => { if (!j.done) { off(); g.return(); } };   // (let go: what it made so far is freed by its own finally)
+    if (held()) j.run(); else WK.jobs.push(j); return j;
+  }
+  // a task's share: the most urgent job's steps, 14 ms for the pictures, 22 ms for a tap; the next share after the next frame, with
+  // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late
+  function workStep() {
+    WK.on = false; const t0 = performance.now(), tc = touching();
+    for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank) && (!j || q.rank < j.rank)) j = q;
+      if (!j) break; j.step(); if (performance.now() - t0 > (j.rank ? 14 : 22)) break; }
+    if (WK.jobs.length && !tc && !busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 5); }
+  }
+  // the render target just drawn read into px: by WebGL 2 into a buffer, fetched when the graphics are done with it (no wait in a frame)
+  function* readG(rt, W, H, px, back) {
+    const gl = renderer.getContext();
+    if (WK.sync || !renderer.capabilities.isWebGL2) { renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); back(); return; }
+    const b = gl.createBuffer(); let f = null;
+    try {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, px.length, gl.STREAM_READ); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); back(); yield 2;
+      for (const t0 = performance.now(); f && !WK.sync && performance.now() - t0 < 2000 && gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED;) yield 2;
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    } finally { if (f) gl.deleteSync(f); gl.deleteBuffer(b); }
+  }
+  // the pixels read (rows from the bottom up) put on a canvas, a strip a step
+  function* putG(x, px, W, H) {
+    for (let y = 0; y < H; y += 128) { const n = Math.min(128, H - y), im = x.createImageData(W, n); for (let i = 0; i < n; i++) im.data.set(px.subarray((H - 1 - y - i) * W * 4, (H - y - i) * W * 4), i * W * 4); x.putImageData(im, 0, y); yield; }
+  }
+  // a canvas as a PNG's address (the page's img): packed by a worker, off the page's thread (toBlob waits for the page's idle time: a
+  // second and more while it draws); no worker: by toBlob
+  let pngW = null, pngN = 0; const pngs = new Map();
+  function pngWorker() {
+    if (pngW !== null) return pngW; pngW = false;
+    try { if (!window.Worker || !window.OffscreenCanvas || !OffscreenCanvas.prototype.convertToBlob) return pngW;
+      const u = URL.createObjectURL(new Blob(['onmessage=async e=>{const [n,w,h,d]=e.data;try{const c=new OffscreenCanvas(w,h);c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d),w,h),0,0);'
+        + 'postMessage([n,new FileReaderSync().readAsDataURL(await c.convertToBlob({type:"image/png"}))])}catch(_){postMessage([n,null])}}'], { type: 'text/javascript' }));
+      pngW = new Worker(u); URL.revokeObjectURL(u);
+      pngW.onmessage = (e) => { const f = pngs.get(e.data[0]); pngs.delete(e.data[0]); if (f) f(e.data[1]); };
+      pngW.onerror = () => { pngW = false; for (const f of pngs.values()) f(null); pngs.clear(); };
+    } catch (_) { pngW = false; }
+    return pngW;
+  }
+  function* urlG(c) {
+    if (!WK.sync && pngWorker()) { let u, done = false; const n = ++pngN, W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data.buffer; yield;
+      if (pngW) { pngs.set(n, (v) => { u = v; done = true; }); pngW.postMessage([n, W, H, d], [d]); while (!done && !WK.sync) yield 2; pngs.delete(n); if (u) return u; } }
+    if (WK.sync || !c.toBlob || !window.FileReader) return c.toDataURL('image/png'); let u = null, bad = false;
+    try { c.toBlob(b => { if (!b) { bad = true; return; } const r = new FileReader(); r.onload = () => { u = r.result; }; r.onerror = () => { bad = true; }; r.readAsDataURL(b); }, 'image/png'); } catch (_) { bad = true; }
+    while (!u && !bad && !WK.sync) yield 2; return u || c.toDataURL('image/png');
+  }
+  // a canvas's new picture sent to its texture a strip a step (the same size as before; else, or at once: whole, with the next frame)
+  function* texG(t, c, x) {
+    const p = renderer.properties.get(t), W = c.width, H = c.height, gl = renderer.getContext(), S = 144;
+    if (WK.sync || !p.__webglTexture || p.__version !== t.version || t._wh !== W + 'x' + H) { t._wh = W + 'x' + H; t.needsUpdate = true; yield 1; return; }
+    for (let y = 0; y < H; y += S) { const n = Math.min(S, H - y), d = x.getImageData(0, y, W, n).data;
+      renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, t.flipY); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); yield; }
+    if (t.generateMipmaps) { renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); } yield;
+  }
+  // a loaded picture (img) unpacked off the page's thread, kept (the last 4); not possible: the img itself, unpacked when drawn
+  const BMP = new Map();
+  function* bmpG(im) {
+    if (WK.sync || !im.src || im.naturalWidth === undefined || !window.createImageBitmap || !window.fetch) return im;
+    let e = BMP.get(im); if (!e) { BMP.set(im, e = { b: null }); fetch(im.src).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { e.b = b.width === im.naturalWidth && b.height === im.naturalHeight ? b : im; }).catch(() => { e.b = im; }); }
+    while (!e.b && !WK.sync) yield 2; while (BMP.size > 4) BMP.delete(BMP.keys().next().value);   // (not closed: another job may be drawing it)
+    return e.b || im;
+  }
+  // (in a show: the car built in steps while the show stands still a moment)
+  function* built(spec) { const j = work(makeCarG(spec), 0); while (!j.done) yield; return j.v || makeCar(spec); }
   // one show at a time: a change asked for while another plays waits for it
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
@@ -83,7 +163,7 @@ const Garage3D = (function () {
   // machine (ring, arms, chamber, their shadow); only the parts' shows (ringN) bring it down)
   let ringN = 0;
   // (keep: the plain view from below's own shows; any other show first leaves that view)
-  function play(mk, bare, keep) { if (SPV.on && !keep) { const m = mk; SPV.on = false; mk = function* () { yield* underOut(cur); yield* m(); }; } playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
+  function play(mk, bare, keep) { if (PP.job) PP.job.run(); if (SPV.on && !keep) { const m = mk; SPV.on = false; mk = function* () { yield* underOut(cur); yield* m(); }; } playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -2756,23 +2836,27 @@ const Garage3D = (function () {
   // kept meanwhile, the old hologram on the screen until all are there), none while the finger turns the car; the first hologram and
   // a frame not drawn (the tests' clock) make it at once as before)
   const bigTurn = (i) => ({ w: 300, h: 155, yaw: i / BIG.N * TAU, bare: true });
-  const bigTop = (cv, o) => thumbCanvas(cv.spec, 700, 350, Object.assign({ top: true, bare: true }, o));   // (the top: 1400 x 700, the turns 600 x 310)
+  const bigTop = (cv, o) => thumbCanvasG(cv.spec, 700, 350, Object.assign({ top: true, bare: true }, o));   // (the top: 1400 x 700, the turns 600 x 310)
   function bigTint(im) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
     g.fillStyle = 'rgba(40,140,255,0.45)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(180,230,255,0.18)'; for (let y = 0; y < c.height; y += 6) g.fillRect(0, y, c.width, 1.5); return c; }
+  function* bigG(cv) {
+    const q = yield* bigTop(cv, { hold: true }); q.more = [];
+    try { while (q.more.length < BIG.N) { const im = yield* q.shotG(bigTurn(q.more.length)); q.more.push(bigTint(im)); yield; } } finally { q.free(); }
+    return yield* bigMakeG(cv, q);
+  }
   function bigStep(all) {
     const J = big && big.job; if (!J) return;
-    if (!cur || !cur.spec || carKey(cur.spec) !== J.k) { J.q.free(); big.job = null; return; }   // (another car meanwhile: this one's views dropped)
-    if (!all && (user.drag || Math.abs(user.vy) > 0.2)) return;
-    while (J.q.more.length < BIG.N) { J.q.more.push(bigTint(J.q.shot(bigTurn(J.q.more.length)))); if (!all) return; }
-    J.q.free(); big.job = null; big.key = J.k; big.F = bigMake(J.cv, J.q);   // (all there: put together in a frame of its own)
+    if (!cur || !cur.spec || carKey(cur.spec) !== J.k) { J.stop(); big.job = null; return; }   // (another car meanwhile: this one's views dropped)
+    if (all) J.run();
   }
-  function bigMake(cv, q) {
+  const bigMake = (cv, q) => runAll(bigMakeG(cv, q));
+  function* bigMakeG(cv, q) {
     const M = cv.M, drive = M.drive || 'FF', C = BIG.C, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     const tr = (s) => typeof Lang !== 'undefined' ? Lang.tr(s) : s, font = (px) => 'italic 900 ' + px + 'px Roboto, Arial, sans-serif';
     const fr = q.more;
-    const TW = q.width, TH = q.height, d = q.getContext('2d').getImageData(0, 0, TW, TH).data; let x0 = TW, x1 = 0, y0 = TH, y1 = 0;
-    for (let y = 0; y < TH; y += 2) for (let x = 0; x < TW; x += 2) if (d[(y * TW + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const TW = q.width, TH = q.height; let [x0, x1, y0, y1] = q.box;
     if (x1 <= x0) { x0 = 0; x1 = TW; y0 = 0; y1 = TH; }
+    yield;
     const MX = (x0 + x1) / 2, MY = (y0 + y1) / 2, px = (u) => MX + u * (x1 - x0) / 2, py = (v) => MY + v * (y1 - y0) / 2 * 0.82;   // (its nose to the right: +)
     const W = { fl: [px(0.66), py(-1)], fr: [px(0.66), py(1)], rl: [px(-0.66), py(-1)], rr: [px(-0.66), py(1)] };
     const eng = drive === 'MR' ? px(-0.3) : drive === 'RR' ? px(-0.8) : px(0.75), on = drive === 'AWD' ? ['fl', 'fr', 'rl', 'rr'] : drive === 'FF' ? ['fl', 'fr'] : ['rl', 'rr'];
@@ -2790,7 +2874,7 @@ const Garage3D = (function () {
     word(tr(DRV), 80, 300, 52, C.or); word(tr(drive === 'MR' ? 'MOTOR NA SREDINI' : drive === 'RR' ? 'MOTOR ZADAJ' : 'MOTOR SPREDAJ'), 80, 380, 52, C.red);
     [['KOLESA S POGONOM', C.or], ['PROSTA KOLESA', C.cy], ['ZAVORE', C.yel]].forEach(([s, col], i) => { const y = 520 + i * 42 * 1.55;
       g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.beginPath(); g.arc(80 + 17, y - 14, 15, 0, TAU); g.fill(); g.shadowBlur = 0; word(tr(s), 80 + 46, y, 42, C.wh); });
-    g.save(); g.beginPath(); g.rect(2180, 40, 680, 720); g.clip(); g.strokeStyle = C.or; g.lineWidth = 4; g.strokeRect(2190, 60, 660, 680); word(tr('POGON'), 2220, 130, 56, C.or);
+    yield; g.save(); g.beginPath(); g.rect(2180, 40, 680, 720); g.clip(); g.strokeStyle = C.or; g.lineWidth = 4; g.strokeRect(2190, 60, 660, 680); word(tr('POGON'), 2220, 130, 56, C.or);
     g.translate(ox, oy); g.scale(K, K);
     const xr = mk(TW, TH), xg = xr.getContext('2d'); xg.drawImage(q, 0, 0); xg.globalCompositeOperation = 'source-atop'; xg.fillStyle = 'rgba(56,189,248,0.55)'; xg.fillRect(0, 0, TW, TH);
     g.globalAlpha = 0.55; g.drawImage(xr, 0, 0); g.globalAlpha = 1;
@@ -2805,8 +2889,8 @@ const Garage3D = (function () {
   function drawBig(t) {
     if (!big) return; const cv = cur;
     if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want) { big.want = k; big.at = t; }
-      else if (!big.F) { big.key = k; const q = bigTop(cv, { more: Array.from({ length: BIG.N }, (_, i) => bigTurn(i)) }); q.more = q.more.map(bigTint); big.F = bigMake(cv, q); }
-      else if (t - big.at > 0.6 && !big.job) { const q = bigTop(cv, { hold: true }); q.more = []; big.job = { k, cv, q }; } } }   // (made once the car on the table stays a moment)
+      else if (!big.F) { big.key = k; const q = runAll(bigTop(cv, { more: Array.from({ length: BIG.N }, (_, i) => bigTurn(i)) })); q.more = q.more.map(bigTint); big.F = bigMake(cv, q); }
+      else if (t - big.at > 0.6 && !big.job && !touching()) { const j = work(bigG(cv), 3, (F) => { big.job = null; big.key = k; if (F) big.F = F; }); if (!j.done) { j.k = k; big.job = j; } } } }   // (made once the car on the table stays a moment)
     const g = big.g, F = big.F, C = BIG.C;
     if (!F) { g.fillStyle = '#081530'; g.fillRect(0, 0, 1440, 400); big.t.needsUpdate = true; return; }
     g.drawImage(F.S, 0, 0); g.save(); g.scale(0.5, 0.5); const hx = BIG.hx, hy = BIG.hy;
@@ -4646,7 +4730,8 @@ const Garage3D = (function () {
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
       if (!spec) { sp.visible = false; F.keys[i] = null; continue; }
       const k = carKey(spec) + '|' + (i === 0 ? 'lit' : ''); if (F.keys[i] === k) continue;
-      let c = F.cache.get(k); if (!c) { if (THB.at === THB.n) return; c = thumbCanvas(spec, 200, 100, { yaw: 0.62, lit: i === 0 }); }
+      let c = F.cache.get(k); if (!c) { if (THB.at === THB.n || (F.job && !F.job.done)) return;   // (24. 12.: built in steps, the last one seen till it is done)
+        F.job = work(thumbCanvasG(spec, 200, 100, { yaw: 0.62, lit: i === 0 }), 2, (v) => { if (v) F.cache.set(k, v); else F.keys[i] = k; }); c = F.cache.get(k); if (!c) return; }
       F.cache.delete(k); F.cache.set(k, c); if (F.cache.size > 9) F.cache.delete(F.cache.keys().next().value);
       F.keys[i] = k; if (sp.material.map) sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true; sp.visible = !F.hide; } }
   // each frame: the YOUR CAR maquette shakes a little (a running engine) and puffs a wisp now and then; the lift's plate
@@ -5393,19 +5478,23 @@ const Garage3D = (function () {
     cv.mats = map;
   }
   const LAMP_C = [0xfff3d6, 0xfff1c4, 0xf4f6fa, 0xf4f6fa, 0xfff1c4, 0xe8f2ff, 0xffd23f, 0xb9ae94, 0xe8f2ff, 0xcfe3ff, 0xb9ae94, 0xcfe3ff, 0xe8f2ff, 0xbfe0ff, 0xb9ae94, 0x9fd0ff, 0x9fd0ff];
-  function makeCar(spec) {
-    const M = spec.M, v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli);
+  const makeCar = (spec) => runAll(makeCarG(spec));
+  // (in steps; let go half built: what is there of it is freed)
+  function* makeCarG(spec) { const X = {}; let ok = false; try { const cv = yield* carSteps(spec, X); ok = true; return cv; } finally { if (!ok) { if (X.cv) freeCar(X.cv); else if (X.v) Render.garageFree(X.v); } } }
+  function* carSteps(spec, X) {
+    if (Render.garagePrep) yield* Render.garagePrep(spec.M, spec.deli);
+    const M = spec.M, v = X.v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli); yield;
     // (the exact state at the finish (skoda.dirka) is laid by GarazaOsnova below: the wreck only without it (a thumbnail, an older save), never both)
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
-    const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck };
-    const pb = bodyProbe(v); cv.probe = pb; cv.bb = pb.bb;
+    const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck }; X.cv = cv;
+    const pb = bodyProbe(v); cv.probe = pb; cv.bb = pb.bb; yield;
     winTint(cv);   // (the glass as its tint has it; its windows found before)
-    cv.wheels = wheelsOf(v, M); root.userData.cv = cv;
-    carMats(cv); carDiet(cv, v.grp, false);
+    cv.wheels = wheelsOf(v, M); root.userData.cv = cv; yield;
+    carMats(cv); carDiet(cv, v.grp, false); yield;
     if (v.blob) { v.blob.material.map = TX.under; v.blob.material.opacity = 0.9; v.blob.scale.set(1, 1, 1); v.blob.position.y = 0.012; v.blob.userData.floor = true; mainOnly(v.blob); }
     // where the tyres stand: a dark patch under each (one mesh, on the floor: it stays when the body moves on its springs; it fades
     // when the car goes up on the lift, poseCar)
@@ -5424,13 +5513,14 @@ const Garage3D = (function () {
     cv.head = v.noHead ? [] : [gl(v.lights[0], hc, 0.9), gl(v.lights[1], hc, 0.9)];
     cv.tailG = [gl(v.lights[2], 0xff2a14, 0.6), gl(v.lights[3], 0xff2a14, 0.6)];
     for (const s of cv.head) { s.position.x += 0.04; glowNear(s, 1); } for (const s of cv.tailG) { s.position.x -= 0.04; glowNear(s, -1); }
-    cv.kit = kitOf(cv);
+    yield; cv.kit = kitOf(cv); yield;
     { const P = surfacePoints(cv, 32).sort((a, b) => a.x - b.x); cv.svPts = new Float32Array(P.length * 3); P.forEach((q, j) => q.toArray(cv.svPts, j * 3)); }   // (its glints' places, rear to front: sparkle)
+    yield;
     // the underside: a dark plate under the body, seen only from below (in the floor's mirror the car stands on its own shadow)
     const ub = new THREE.Mesh(new THREE.PlaneGeometry((cv.kit.front - cv.kit.rear) * 0.92, cv.kit.hw * 1.7), new THREE.MeshBasicMaterial({ color: 0x050608 }));
     ub.material.userData.own = true; ub.rotation.x = Math.PI / 2; ub.position.set((cv.kit.front + cv.kit.rear) / 2, Math.max(0.1, cv.kit.bottom * 0.9), 0); v.bodyG.add(ub); cv.under = ub;
-    buildParts(cv);
-    setCond(cv, spec.cond, true);
+    buildParts(cv); yield;
+    setCond(cv, spec.cond, true); yield;
     // the detailed model and the damage of the last race (the garage only: js/garaza-detajl/osnova.js, docs/garaza-detajl.md); not on a thumbnail
     if (!spec.brezDetajla && typeof GarazaOsnova !== 'undefined') GarazaOsnova.dodaj(THREE, cv, { plast: NOREFL });
     return cv;
@@ -5439,11 +5529,11 @@ const Garage3D = (function () {
     if (!cv) return; flamesOf(cv);
     if (typeof GarazaOsnova !== 'undefined') GarazaOsnova.odstrani(cv);
     if (cv.root.parent) cv.root.parent.remove(cv.root);
-    for (const s of cv.head.concat(cv.tailG)) s.material.dispose();
-    cv.contact.geometry.dispose(); cv.contact.material.dispose();
+    for (const s of (cv.head || []).concat(cv.tailG || [])) s.material.dispose();
+    if (cv.contact) { cv.contact.geometry.dispose(); cv.contact.material.dispose(); }
     for (const k in cv.parts) dropParts(cv.parts[k]);
     if (cv.dno) { cv.dno.geometry.dispose(); cv.dno.material.dispose(); }
-    Render.garageFree(cv.v); cv.tailOn.dispose();
+    Render.garageFree(cv.v); if (cv.tailOn) cv.tailOn.dispose();
   }
   function disposeTree(o) { if (!o) return; o.traverse(x => { if (x.geometry && !x.geometry.userData.keep) x.geometry.dispose(); if (x.material && x.material.userData && x.material.userData.own) x.material.dispose(); }); if (o.parent) o.parent.remove(o); }
   const _dirtC = new THREE.Color();
@@ -6146,13 +6236,17 @@ const Garage3D = (function () {
   const swapQ = [];
   let swapT = -1e9;   // (the last tap's time: the cars' pictures wait while the taps come quick (Garage3D.swapping))
   function swap(spec) {
+    if (PP.job) { PP.job.stop(); PP.job = null; if (cur && cur.spec === PP.real) PP.real = null; }
     swapT = performance.now(); if (busy && !swapQ.length) speed = 14;
     const q = swapQ[swapQ.length - 1]; if (q && q.seq === playN) { q.spec = q.spec.again ? Object.assign({}, spec, { again: true }) : spec; return q.p; }
     const e = { spec, seq: 0, p: null }; swapQ.push(e);
     e.p = play(function* () {
+      // (the new car built in steps, the old one standing meanwhile; another car tapped before it is there: that one instead)
+      const same = (spec) => !spec.again && cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec);
+      let nw = null; while (!same(e.spec)) { const q = e.spec, j = work(makeCarG(q), 0); while (!j.done && e.spec === q) yield; if (e.spec === q) { nw = j.v; break; } if (j.done) freeCar(j.v); else j.stop(); }
       const spec = e.spec; swapQ.splice(swapQ.indexOf(e), 1); speed = 1;
-      if (!spec.again && cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) { svcStop(); openShut(); return; }   // (the same car: it stays)
-      show(spec, true); hud('arrived', cur.spec);
+      if (!nw && same(spec)) { svcStop(); openShut(); return; }   // (the same car: it stays)
+      show(spec, true, nw); hud('arrived', cur.spec);
     }, true, true); e.seq = playN; return e.p;
   }
 
@@ -6463,13 +6557,18 @@ const Garage3D = (function () {
   }
   // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
   // in the old one's place as it stands, no show); the car as it is back at once with null; refused (false) while a show plays
-  const PP = { real: null };
-  function partsPreview(spec, el) {
-    const cv = cur; if (!cv || busy) return false; previewOff(); pvLit(null);
-    if (!spec) { if (!PP.real) return true; spec = PP.real; PP.real = null; } else if (!PP.real) PP.real = cv.spec;
-    const nw = makeCar(spec); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2;
-    if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
-    if (PP.real && el && !(DIM.on && DIM.lit && DIM.only)) pvLit(el);
+  // (the car built in steps, the one on the table standing meanwhile; previewing at once; then(): once it stands there; back before that:
+  // the build let go, nothing changed)
+  const PP = { real: null, job: null };
+  function partsPreview(spec, el, then) {
+    const cv = cur; if (!cv || busy) return false; previewOff(); pvLit(null); if (PP.job) { PP.job.stop(); PP.job = null; }
+    if (!spec) { if (!PP.real) return true; spec = PP.real; PP.real = null; if (cv.spec === spec) return true; } else if (!PP.real) PP.real = cv.spec;
+    const j = work(makeCarG(spec), 0, (nw) => {
+      PP.job = null; if (!nw) return; previewOff(); tt.add(nw.root); fitSwap(cur, nw, true); shadowDirty = 2;
+      if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
+      if (PP.real && el && !(DIM.on && DIM.lit && DIM.only)) pvLit(el);
+      if (then) then(); });
+    PP.job = j.done ? null : j;
     return true;
   }
   // (#1766 point 15, 19. 12.: the previewed part (e.g. the wide body) was hard to see on the car, white on a white car: the same shapes
@@ -6879,7 +6978,7 @@ const Garage3D = (function () {
     yield* wheelsIn();
     spawn(rglRestock());
     const pcs = o.src && RGL.pcs && RGL.pcs[o.src], regal = !!(pcs && pcs.length), bay = regal ? RGL.bays[pcs[0].bay] : null;
-    const nw = makeCar(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
+    const nw = yield* built(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
     stageCar(cv, nw);
     const DN = [0, -1, 0], UP = new V3(0, 1, 0), XA = new V3(1, 0, 0), HP = Math.PI / 2, PC = FIT.pace;   // (PC: the arms' moves' times, times this)
     const E = { up: false, near: false, grab: false, swap: false, n: 0, tot: 0, own: 0, vr: 0, vt: 0, whole: false };
@@ -8246,7 +8345,7 @@ const Garage3D = (function () {
     const tb = BAY_EL.includes(el) ? bonnet(cv) : null;
     const arm2 = !regal && (el === 'aero' || (el === 'krilo' && !!o.cartAt) || !!tb);
     const i = regal || arm2 ? 1 : 0, tool = regal || arm2 ? 'reach' : 'gripper', sd = regal || arm2 ? -1 : 1, pc = regal ? pcs[0] : null, S = partSpot(cv, el, sd), K = cv.kit; let up = S.out.y > 0.7;
-    const nw = makeCar(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
+    const nw = yield* built(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
     // (a head lamp: the car's own as it draws it, the old car's and the new one's (lampPart: a car with lamp parts of their own); else the
     // option's part or a case)
     // (the front's other drawer parts by the headlamp's template (podaljšek, docs/garaza-animacije.md): the indicators and the grille, the
@@ -9154,7 +9253,7 @@ const Garage3D = (function () {
       finally { svcStop(); }
       // (point 16 A: the race's dents, broken glass and lamps, lost parts stay till the body's service: then the car built anew without them)
       if (items.includes('body') && cur === cv && cv.spec.wreck && !cv.izWreck) cv.spec.wreck = null;   // (drawn from the exact state: undone already, svcFar)
-      if (items.includes('body') && cur === cv && cv.spec.wreck) { const nw = makeCar(Object.assign({}, cv.spec, { wreck: null })); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2; }
+      if (items.includes('body') && cur === cv && cv.spec.wreck) { const nw = yield* built(Object.assign({}, cv.spec, { wreck: null })); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2; }
     });
   }
 
@@ -9185,7 +9284,7 @@ const Garage3D = (function () {
       const drip = (h, n) => { for (let j = 0; j < n; j++) { const sd = Math.random() < 0.5 ? -1 : 1, p = carPt(cv, rnd(x1 + 0.2, x0 - 0.2), h - 0.02, sd * K.hw * 1.01); puffs.emit(p.x, p.y, p.z, 0, rnd(-0.5, -0.25), 0, rnd(0.25, 0.5), 0.025, 0.04, col, 0.85, 0.2, 0.4, 0); } };
       hud('paint', { step: 'spray' });
       const spec = Object.assign({}, cv.spec, { color, stripe, wreck: null, skoda: null, cond: Object.assign({}, cv.spec.cond, { clean: 1, body: 1 }) });
-      const nw = makeCar(spec);
+      const nw = yield* built(spec);
       // the new body only (its wheels, shadow and parts stay the old car's), cut the other way
       nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; });
       for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false;
@@ -9517,18 +9616,18 @@ const Garage3D = (function () {
   function fxScale() { const sc = H * renderer.getPixelRatio() / (2 * Math.tan(tallFov(HV.fov) * Math.PI / 360));
     puffs.mat.uniforms.uScale.value = sparks.mat.uniforms.uScale.value = motes.material.uniforms.uScale.value = sc; }
   // the car shown at once: it stands there (sw: a swap's: the camera's place stays as it is)
-  function show(spec, sw) {
-    undDrop();   // (seen from under it on the lift: back home at once)
+  function show(spec, sw, nw) {
+    if (PP.job) { PP.job.stop(); PP.job = null; } undDrop();   // (seen from under it on the lift: back home at once)
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
-    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
+    cur = nw || makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
     renderer.compile(scene, camera);   // (the shaders of what is hidden for now too: the lamps' glows, the sparks; no stutter when they show)
     planAhead(cur);
   }
   function frame(dt, noDraw) {
-    if (!ready) return;
+    if (!ready) return; WK.still = !!noDraw;
     if (!noDraw) adrStep(dt);
     dt = Math.min(dt, 0.05); time += dt; THB.n++;
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
@@ -9542,9 +9641,12 @@ const Garage3D = (function () {
     motes.material.uniforms.uT.value = time;
     ringGlow.material.uniforms.uK.value = GLOW.ring * (0.16 + 0.03 * Math.sin(time * 1.6));   // (the ring's halo breathing: within about 0.4 m)
     if (signGlow) signGlow.material.userData.op = GLOW.sign * (0.94 + 0.08 * Math.sin(time * 2.3));
-    if ((time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
-    if ((time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
+    const tc = touching() && !noDraw;   // (the finger turning the car: the screens' and the hologram's pictures stand still, nothing of theirs sent to the graphics)
+    if (!tc && (time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
+    if (!tc && (time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
     if (big && big.job) bigStep(noDraw);   // (after it: a frame not drawn leaves no car of the hologram's behind)
+    if (noDraw) while (WK.jobs.length) WK.jobs[0].run();
+    WK.still = false; if (WK.jobs.length && !WK.on) { WK.on = true; setTimeout(workStep, 0); }   // (the steps of what is being built: in a task of their own after this frame)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
@@ -9571,23 +9673,23 @@ const Garage3D = (function () {
   // (P847, 16. 12.: the same car seen more than once in one go (o.more: a list of { w, h, ...o }, their canvases in c.more) for the
   // garage's two screens. o.top: from straight above, its front to the right; o.fit: the car (its body and wheels, without the floor's
   // shadow: o.bare) fills this share of the picture; o.pts: c.wheels its wheels' places in the canvas (px: x, y on the floor, r, front))
-  function thumbCanvas(spec, w, h, o) {
-    o = o || {}; THB.at = THB.n; const cv = makeCar(Object.assign({ cond: { clean: 1, body: 1, engine: 1 }, upg: {} }, spec, { brezDetajla: true, skoda: null })), sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight(0xe8efff, 0x40444c, 0.8)); const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(3, 6, 4); sc.add(d);
-    const r = new THREE.DirectionalLight(0x9fc8ff, 0.4); r.position.set(-4, 2, -5); sc.add(r);
-    sc.add(cv.root); cv.v.blob && (cv.v.blob.material.opacity = 0.85); if (o.lit) lamps(cv, 1, 1);
-    const g0 = GROUND.value; GROUND.value = 0;   // (its shadows too; on the floor)
-    const shot = (W, H, O) => { if (!O.under) return carShot(cv, sc, W, H, O);   // (P848: from below, its underbody built for the picture only, lit from below)
-      const uk = underKit(cv, O.under), ul = new THREE.DirectionalLight(0xffffff, 0.55); ul.position.set(0.5, -6, 0.8); cv.v.grp.add(uk); sc.add(ul);
-      const q = carShot(cv, sc, W, H, O); cv.v.grp.remove(uk); sc.remove(ul); disposeTree(uk); return q; };
-    const c = shot(w, h, o); if (o.more) c.more = o.more.map(m => shot(m.w, m.h, m));
-    GROUND.value = g0;
-    if (o.hold) {   // (the car kept for more views in later frames: c.shot(o) one more, c.free() the car let go)
-      c.shot = (m) => { THB.at = THB.n; const g1 = GROUND.value; GROUND.value = 0; const q = shot(m.w, m.h, m); GROUND.value = g1; return q; }; c.free = () => freeCar(cv); return c; }
-    freeCar(cv);
-    return c;
+  const thumbCanvas = (spec, w, h, o) => runAll(thumbCanvasG(spec, w, h, o));
+  function* thumbCanvasG(spec, w, h, o) {
+    o = o || {}; THB.at = THB.n; const cv = yield* makeCarG(Object.assign({ cond: { clean: 1, body: 1, engine: 1 }, upg: {} }, spec, { brezDetajla: true, skoda: null })), sc = new THREE.Scene(); let kept = false;
+    try {
+      sc.add(new THREE.HemisphereLight(0xe8efff, 0x40444c, 0.8)); const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(3, 6, 4); sc.add(d);
+      const r = new THREE.DirectionalLight(0x9fc8ff, 0.4); r.position.set(-4, 2, -5); sc.add(r);
+      sc.add(cv.root); cv.v.blob && (cv.v.blob.material.opacity = 0.85); if (o.lit) lamps(cv, 1, 1);
+      const shot = function* (W, H, O) { if (!O.under) return yield* carShotG(cv, sc, W, H, O);   // (P848: from below, its underbody built for the picture only, lit from below)
+        const uk = underKit(cv, O.under), ul = new THREE.DirectionalLight(0xffffff, 0.55); ul.position.set(0.5, -6, 0.8); cv.v.grp.add(uk); sc.add(ul); yield;
+        try { return yield* carShotG(cv, sc, W, H, O); } finally { cv.v.grp.remove(uk); sc.remove(ul); disposeTree(uk); } };
+      const c = yield* shot(w, h, o); if (o.more) { c.more = []; for (const m of o.more) c.more.push(yield* shot(m.w, m.h, m)); }
+      if (o.hold) {   // (the car kept for more views in later frames: c.shot(o) one more (c.shotG: in steps), c.free() the car let go)
+        c.shotG = (m) => shot(m.w, m.h, m); c.shot = (m) => runAll(c.shotG(m)); c.free = () => freeCar(cv); kept = true; }
+      return c;
+    } finally { if (!kept) freeCar(cv); }
   }
-  function carShot(cv, sc, w, h, o) {
+  function* carShotG(cv, sc, w, h, o) {
     const L = Math.max(4, cv.M.len), ya = o.yaw == null ? Math.atan2(0.95, 1.55) : o.yaw, R = L * 1.818 + (o.back || 0) * 1.82;
     let cam;
     if (o.top) { cam = new THREE.OrthographicCamera(-L, L, L * h / w, -L * h / w, 0.1, 60); cam.up.set(0, 0, -1); cam.position.set(0, 20, 0); cam.lookAt(0, 0, 0); }
@@ -9606,24 +9708,27 @@ const Garage3D = (function () {
       e = ext(); cam.setViewOffset(w, h, ((e[0] + e[1]) / 4 + (cam.view.offsetX / w)) * w, (-(e[2] + e[3]) / 4 + (cam.view.offsetY / h)) * h, w, h); cam.updateProjectionMatrix();
     }
     cam.updateMatrixWorld(true);
-    const rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { format: THREE.RGBAFormat }); const old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
-    const px = new Uint8Array(w * 2 * h * 2 * 4), W2 = w * 2, H2 = h * 2;
-    const draw = () => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, W2, H2, px); };
-    draw();
+    const W2 = w * 2, H2 = h * 2, rt = new THREE.WebGLRenderTarget(W2, H2, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
+    const px = new Uint8Array(W2 * H2 * 4), box = [W2, -1, H2, -1];   // (box: where its pixels are, px's rows)
+    const back = () => { renderer.setRenderTarget(null); renderer.setClearColor(old, oa); };
+    // (its shadows on the floor too: the floor's height 0 while it is drawn)
+    const draw = function* () { const g0 = GROUND.value; GROUND.value = 0; THB.at = THB.n; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); GROUND.value = g0; yield* readG(rt, W2, H2, px, back); };
+    const seen = function* (y0) { box[0] = W2; box[1] = -1; box[2] = H2; box[3] = -1; for (let y = y0; y < H2; y += 2) { for (let x = 0; x < W2; x += 2) if (px[(y * W2 + x) * 4 + 3] > 40) { if (x < box[0]) box[0] = x; if (x > box[1]) box[1] = x; if (y < box[2]) box[2] = y; if (y > box[3]) box[3] = y; } if ((y & 127) > 125) yield; } };
+    const c = document.createElement('canvas');
+    try {
+    yield* draw();
     if (o.dist && o.fit && cam.view) {   // (P848: framed by what the picture shows of it (its wing too): where its pixels are, then once more, in the middle and as big as asked)
-      let x0 = W2, x1 = -1, y0 = H2, y1 = -1; for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) if (px[(y * W2 + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      yield* seen(0); const [x0, x1, y0, y1] = box;
       if (x1 > x0 && y1 > y0) { const cx = (x0 + x1) / W2 - 1, cy = (y0 + y1) / H2 - 1, k = o.fit / Math.max((x1 - x0) / W2, (y1 - y0) / H2, 0.05);   // (px rows run up: cy as the camera's y)
-        const vx = cam.view.offsetX, vy = cam.view.offsetY; cam.zoom *= k; cam.setViewOffset(w, h, k * (cx * w / 2 + vx), k * (-cy * h / 2 + vy), w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); draw(); } }
-    renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
-    const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'), img = g.createImageData(w * 2, h * 2);
-    for (let y = 0; y < h * 2; y++) img.data.set(px.subarray((h * 2 - 1 - y) * w * 2 * 4, (h * 2 - y) * w * 2 * 4), y * w * 2 * 4);
-    g.putImageData(img, 0, 0); rt.dispose();
+        const vx = cam.view.offsetX, vy = cam.view.offsetY; cam.zoom *= k; cam.setViewOffset(w, h, k * (cx * w / 2 + vx), k * (-cy * h / 2 + vy), w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); yield* draw(); } }
+    if (o.top) { yield* seen(1); c.box = box[1] < 0 ? [W2, 0, H2, 0] : [box[0], box[1], H2 - 1 - box[3], H2 - 1 - box[2]]; }   // (the hologram's plan: the car's place in it)
+    c.width = W2; c.height = H2; yield* putG(c.getContext('2d'), px, W2, H2);
     if (o.pts) { const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
       c.wheels = cv.wheels.map(k => { cv.v.grp.localToWorld(p.set(k.x, o.top || o.under ? k.y : 0, k.z)); const far = p.z, c0 = p.clone(); q.copy(p); q.x += k.r; p.project(cam); q.project(cam); const a = P(p), b = P(q);
         // (ring: a circle of the wheel's radius on the floor round its foot, as the picture sees it)
         const ring = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; ring.push(P(q.set(c0.x + Math.cos(t) * k.r, c0.y, c0.z + Math.sin(t) * k.r).project(cam))); }
         return { x: a[0], y: a[1], r: Math.hypot(b[0] - a[0], b[1] - a[1]), wd: k.wd / k.r, front: !!k.front, z: far, ring }; }); }
-    fl.forEach((m, i) => { m.visible = fv[i]; });
+    } finally { rt.dispose(); fl.forEach((m, i) => { m.visible = fv[i]; }); }
     return c;
   }
   // (P848, 16. 12.: the car's underbody for the right screen's picture, by the plan (assets/garaza/zaslon-desno-<pogon>.webp): the floor
@@ -9681,7 +9786,7 @@ const Garage3D = (function () {
     end();
     return g;
   }
-  const thumb = (spec, w, h, o) => thumbCanvas(spec, w, h, o).toDataURL('image/png');
+  const thumb = (spec, w, h, o) => runAll(thumbG(spec, w, h, o)); function* thumbG(spec, w, h, o) { const c = yield* thumbCanvasG(spec, w, h, o); return yield* urlG(c); }
   // (N12: a part option's own picture for its menu tile: option n of element el as the car draws it (Render.deliMesh), of a pair the near
   // one, of the wheels' parts one wheel; null: nothing to draw (the icon stays). N14, 15. 12. 2026: a car with no kit (no part of its own
   // to draw alone, no bonnet to open): the car itself in its colour, the picture on the place the part goes (its nose, its tail, its
@@ -9690,19 +9795,19 @@ const Garage3D = (function () {
   // own 3D part (a tyre, a rim, a mirror, a door, a wing, a glass ...) as a kit car's (the Kolibri's) deliMesh draws it, in the car's colour;
   // nothing so to draw (its option 0, an element no kit has): the car itself at the part's place, as before (N14))
   // (N14, 18. 12.: a car without a kit gets no other car's parts: garage.js shows its sign »v izdelavi«)
-  function partThumb(M, el, n, color, s) {
-    return partThumb0(M, el, n, color, s);
-  }
+  const partThumb = (M, el, n, color, s) => runAll(partThumbG(M, el, n, color, s));
+  // (in steps (24. 12.); what it built is freed at its end or when it is let go)
+  function* partThumbG(M, el, n, color, s) { const X = { own: [], cv: null, rt: null }; try { return yield* partThumb0(M, el, n, color, s, X); } finally { for (const h of X.own) h.dispose(); if (X.cv) freeCar(X.cv); if (X.rt) X.rt.dispose(); } }
   // (the tyres, the glass' film: no kit draws them alone; every car's own, from the car built with the option: the near front wheel alone, the side's windows)
   const OWN_PIC = ['gume', 'zatemnitev'];
-  function partThumb0(M, el, n, color, s) {
+  function* partThumb0(M, el, n, color, s, X) {
     const whole = !M.kit || OWN_PIC.includes(el);
-    if (!Render.deliMesh || (!n && !whole)) return null; s = s || 88; let sc0 = null;   // (n 0: the car's own part, P861)
-    let g = null; if (!whole) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
-    let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el) || el === 'gume', wheel = !whole ? PART_AT.wheels.includes(el) : onWheel;
+    if (!Render.deliMesh || (!n && !whole)) return null; s = s || 88;   // (n 0: the car's own part, P861)
+    let g = null; if (!whole) { if (Render.garagePrep) yield* Render.garagePrep(M, n ? { [el]: n } : null, true); try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; yield; }
+    let w = new THREE.Group(); const b = new THREE.Box3(), own = X.own, onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el) || el === 'gume', wheel = !whole ? PART_AT.wheels.includes(el) : onWheel;
     if (whole) {
-      let cv = null; try { cv = makeCar({ M, color, deli: n ? { [el]: n } : {}, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
-      sc0 = cv; w = cv.root; w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); w.updateMatrixWorld(true); if (cv.v.blob) cv.v.blob.visible = false;
+      let cv = null; try { cv = yield* makeCarG({ M, color, deli: n ? { [el]: n } : {}, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
+      X.cv = cv; w = cv.root; w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); w.updateMatrixWorld(true); if (cv.v.blob) cv.v.blob.visible = false;
       const B = new THREE.Box3().setFromObject(cv.v.body || w), L = B.max.x - B.min.x, H = B.max.y - B.min.y, rw = M.rw || 0.32;
       // (18. 12.: a wheel's part (the tyres, the rims ...): the near front wheel alone, the rest of the car hidden, as a kit's own wheel)
       const wq = onWheel ? (cv.wheels || []).filter(q => q.obj).sort((p, q) => (q.front - p.front) || (new THREE.Box3().setFromObject(q.obj).max.z - new THREE.Box3().setFromObject(p.obj).max.z))[0] : null;
@@ -9718,15 +9823,15 @@ const Garage3D = (function () {
     else g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, 1); if (!h) return;
       h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, q.material)); });
     if (el === 'vrata' && M.kit) {   // (a door's trim alone says little: the door's own panel with it, from the car built with this option)
-      let cv = null; try { cv = makeCar({ M, color, deli: { vrata: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; }
+      let cv = null; try { cv = yield* makeCarG({ M, color, deli: { vrata: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; }
       const B = cv && cv.v.body, G = B && B.geometry, U = G && G.userData, P = G && !G.index && G.attributes.position;
       if (P && U && U.ranges) for (const nm of ['doorL', 'doorR']) { const R = U.ranges[nm]; if (!R || !(R.o[1] > R.o[0]) || P.getZ(R.o[0]) + P.getZ(R.o[1] - 1) < 0) continue;
         for (const r of [R.o, R.i]) { if (!r || !(r[1] > r[0])) continue; const h = new THREE.BufferGeometry();
           for (const k of ['position', 'normal', 'color']) { const A = G.attributes[k]; if (A) h.setAttribute(k, new THREE.BufferAttribute(A.array.slice(r[0] * A.itemSize, r[1] * A.itemSize), A.itemSize, A.normalized)); }
           h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, B.material)); } }
-      if (cv) { sc0 = cv; }
+      X.cv = cv; yield;
     }
-    if (!w.children.length || b.isEmpty()) { for (const h of own) h.dispose(); if (sc0) freeCar(sc0); return null; }
+    if (!w.children.length || b.isEmpty()) return null;
     const c = b.getCenter(new V3()), sz = b.getSize(new V3()), R = Math.max(0.06, sz.length() * 0.5), sc = new THREE.Scene();
     // (18. 12.: more 3D: a dimmer sky, a strong key light from the side and above, a cool rim light from behind; P: the picture drawn
     // 2x larger and scaled down (sharp, smooth edges), a soft shadow under the part, a thin dark outline)
@@ -9745,27 +9850,26 @@ const Garage3D = (function () {
     // (the part a little smaller in its picture: room for its shadow and outline)
     if (ty) { cam.left *= 0.78; cam.right *= 0.78; cam.top = k * 1.02; cam.bottom = -k * 0.54; }   // (the tyres: their upper part near, the tread and the sidewall's band large)
     else { cam.left *= 1.12; cam.right *= 1.12; cam.top *= 1.12; cam.bottom *= 1.12; cam.top -= k * 0.1; cam.bottom -= k * 0.1; } cam.updateProjectionMatrix();
-    const W = s * 4, rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
+    yield; const W = s * 4, rt = X.rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(), px = new Uint8Array(W * W * 4);
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
-    const px = new Uint8Array(W * W * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, W, px); renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
-    const cn = document.createElement('canvas'); cn.width = cn.height = W; const x2 = cn.getContext('2d'), img = x2.createImageData(W, W); let seen = 0;
-    for (let y = 0; y < W; y++) img.data.set(px.subarray((W - 1 - y) * W * 4, (W - y) * W * 4), y * W * 4);
+    yield* readG(rt, W, W, px, () => { renderer.setRenderTarget(null); renderer.setClearColor(old, oa); });
+    const cn = document.createElement('canvas'); cn.width = cn.height = W; const x2 = cn.getContext('2d'); let seen = 0; yield* putG(x2, px, W, W);
     for (let i = 3; i < px.length; i += 4) if (px[i] > 40) seen++;
-    x2.putImageData(img, 0, 0); rt.dispose(); for (const h of own) h.dispose(); if (sc0) freeCar(sc0);
-    if (!(seen > W * W * 0.004)) return null;
+    if (!(seen > W * W * 0.004)) return null; const al = (x, y) => px[((W - 1 - y) * W + x) * 4 + 3]; yield;
     // (the part's lowest row and its width there: the shadow's place)
-    let y1 = 0, xa = W, xb = 0; for (let y = W - 1; y >= 0 && !y1; y--) for (let x = 0; x < W; x++) if (img.data[(y * W + x) * 4 + 3] > 60) { y1 = y; break; }
-    for (let y = Math.max(0, y1 - W * 0.25 | 0); y <= y1; y++) for (let x = 0; x < W; x++) if (img.data[(y * W + x) * 4 + 3] > 60) { if (x < xa) xa = x; if (x > xb) xb = x; }
-    const O = s * 2, out = document.createElement('canvas'); out.width = out.height = O; const o2 = out.getContext('2d'), f = O / W; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';
+    let y1 = 0, xa = W, xb = 0; for (let y = W - 1; y >= 0 && !y1; y--) for (let x = 0; x < W; x++) if (al(x, y) > 60) { y1 = y; break; }
+    for (let y = Math.max(0, y1 - W * 0.25 | 0); y <= y1; y++) for (let x = 0; x < W; x++) if (al(x, y) > 60) { if (x < xa) xa = x; if (x > xb) xb = x; }
+    yield; const O = s * 2, out = document.createElement('canvas'); out.width = out.height = O; const o2 = out.getContext('2d'), f = O / W; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';
     if (xb > xa) { const cx = (xa + xb) / 2 * f, rx = Math.max(8, (xb - xa) * f * 0.55), ry = Math.max(3, rx * 0.16), cy = Math.min(O - ry - 1, y1 * f + ry * 0.2);
       const gr = o2.createRadialGradient(cx, cy, 0, cx, cy, rx); gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       o2.save(); o2.translate(cx, cy); o2.scale(1, ry / rx); o2.translate(-cx, -cy); o2.fillStyle = gr; o2.beginPath(); o2.arc(cx, cy, rx, 0, Math.PI * 2); o2.fill(); o2.restore(); }
+    yield;
     // (the outline: the part's silhouette in dark, a pixel round it, under the part)
     const sil = document.createElement('canvas'); sil.width = sil.height = O; const s2 = sil.getContext('2d'); s2.imageSmoothingQuality = 'high'; s2.drawImage(cn, 0, 0, O, O);
     s2.globalCompositeOperation = 'source-in'; s2.fillStyle = 'rgba(8,10,16,0.85)'; s2.fillRect(0, 0, O, O);
     const ow = Math.max(1, O / 140); for (const [ox, oy] of [[ow, 0], [-ow, 0], [0, ow], [0, -ow], [ow * 0.7, ow * 0.7], [-ow * 0.7, ow * 0.7], [ow * 0.7, -ow * 0.7], [-ow * 0.7, -ow * 0.7]]) o2.drawImage(sil, ox, oy);
-    o2.drawImage(cn, 0, 0, O, O);
-    return out.toDataURL('image/png');
+    o2.drawImage(cn, 0, 0, O, O); yield;
+    return yield* urlG(out);
   }
 
   // (P848, 16. 12. 2026) the selected track's poster on the back wall right of the regal (behind the lift and the tyre trolley as the home
@@ -9795,7 +9899,7 @@ const Garage3D = (function () {
   const GX = GAD && { THREE, V3, wait, tween, par, spawn, camTo, view: viewC, idleOn, home, hud, fitLog, FIT, SFX, EZ, HOME, DRY, rnd, lerp, clamp, smooth, glint, sparkle, settle, lamps, carPt, chamberTo, chamberColor, dryerTo, dryerHeat, armsPark, liftDown, wheelsIn, makeCar, fitSwap, previewOff, sLoop, deliKey,
     get cur() { return cur; }, get tt() { return tt; }, liftOn: () => lift > 1e-3 || LIFT.on || LIFT.s > 1e-3, puff: (...a) => puffs.emit(...a), spark: (...a) => sparks.emit(...a),
     // (the paint's way with a new body, for a film: the new car's body alone over the old one, cut at a height h, then in its place)
-    bodyOver(cv, nw) { nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; }); for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false; cv.root.add(nw.root); nw.root.position.set(0, 0, 0); },
+    built, bodyOver(cv, nw) { nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; }); for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false; cv.root.add(nw.root); nw.root.position.set(0, 0, 0); },
     cutAt(cv, nw, h) { const g = cv.v.grp, o = new V3(), up = new V3(); g.updateMatrixWorld(true); o.setFromMatrixPosition(g.matrixWorld); up.set(0, 1, 0).transformDirection(g.matrixWorld); const c = up.dot(o) + h; cv.clip.set(up.clone().negate(), c); nw.clip.set(up.clone(), -c); },
     takeOver(cv, nw) { cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh) o.visible = true; }); nw.contact.visible = true;
       if (!nw.spec.num) { nw.v.dec.visible = false; nw.v.bodyG.traverse(o => { if (o.isMesh && o.material === nw.v.dec.material) o.visible = false; }); }
@@ -9838,7 +9942,7 @@ const Garage3D = (function () {
     underMarks,
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    partThumb, carCanvas: thumbCanvas, carKey,
+    partThumb, partThumbG, thumbG, work, texG, bmpG, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
@@ -9846,7 +9950,7 @@ const Garage3D = (function () {
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get turning() { return !!user.drag || Math.abs(user.vy) > 0.2; },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
-    get idle() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !WK.jobs.length && !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)

@@ -9,9 +9,11 @@
 //  4. Turning alone (the pointer down and moved): the car turns, no ray cast, no shadow pass, no program made.
 //  5. The hologram of a car changed (a part previewed): its 25 views one a frame, not all in the one frame it changes in (readPixels
 //     counted a frame); it does follow the car.
+//  6. No car built whole in one go: the work of one callback counted by its Math calls (a part's menu, a tile, the menu shut, another car),
+//     a car built whole the measure; no picture packed on the page's thread (toDataURL).
 //   node tests/browser/garaza-tekoca.test.mjs
-// @run 120 s
-// @run with ^js\/(garage|garage3d|garage-videz)\.js$
+// @run 180 s
+// @run with ^js\/(garage|garage3d|garage-videz|garage-anim-deli)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-tekoca');
@@ -63,11 +65,27 @@ try {
   { await frames(4); await still();
     const r = await page.evaluate(() => new Promise(res => { const g = __garage; g.openMenu({ el: 'gume', key: null, car: true });
       const m = g.menu, k0 = Garage3D._dbg.big.key; g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 2) % 4);
-      const r0 = __n.read, key = Garage3D.carKey(Garage3D.cur.spec); let last = r0, max = 0, n = 0, jobs = 0;
-      const f = () => { const b = Garage3D._dbg.big; max = Math.max(max, __n.read - last); last = __n.read; jobs += b.job ? 1 : 0;
-        if (b.key === key || ++n > 900) { g.closeMenu(); res({ prev: key !== k0, made: b.key === key, max, read: last - r0, jobs, n }); } else requestAnimationFrame(f); };
+      const r0 = __n.read; let key = k0, last = r0, max = 0, n = 0, jobs = 0;
+      const f = () => { const b = Garage3D._dbg.big; key = Garage3D.carKey(Garage3D.cur.spec); max = Math.max(max, __n.read - last); last = __n.read; jobs += b.job ? 1 : 0;
+        if ((key !== k0 && b.key === key) || ++n > 900) { g.closeMenu(); res({ prev: key !== k0, made: b.key === key, max, read: last - r0, jobs, n }); } else requestAnimationFrame(f); };
       requestAnimationFrame(f); }));
     T.check('the hologram of the car with the part previewed: made (its 25 views), at most a few pictures a frame', r.prev && r.made && r.read >= 25 && r.jobs >= 24 && r.max <= 8, JSON.stringify(r)); }
+  // no car built whole in one go: the work of a callback counted by its Math calls (a car's shapes are all sines and roots), a car built whole the measure (227 thousand; a callback 162 thousand at most, before the steps 204 to 446 thousand)
+  { await frames(4); await still();
+    const r = await page.evaluate(() => { const W = window.__w = { n: 0, max: 0, sum: 0, on: false, png: 0 };
+      const end = () => { W.max = Math.max(W.max, W.n); W.sum += W.n; W.n = 0; W.on = false; };
+      for (const k of ['sin', 'cos', 'sqrt', 'hypot', 'abs', 'max', 'min']) { const f = Math[k]; Math[k] = function () { W.n++; if (!W.on) { W.on = true; queueMicrotask(end); } return f.apply(this, arguments); }; }
+      const u = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (...a) { W.png++; return u.apply(this, a); };
+      const g = __garage, n0 = W.n; g.hold = true; Garage3D.carCanvas({ ...Garage3D.cur.spec, M: Core.MODELS.find(m => m.id === 'kozorog') }, 400, 200, {}); g.hold = false;
+      { const p = performance.now.bind(performance); let c = 0; performance.now = () => p() + (c += 6); }   // (the page's clock hurried: a callback's time is up after a few steps on a fast computer too)
+      return { whole: W.n - n0 }; });
+    const act = async (nm, f, a) => { await page.evaluate(() => new Promise(r => setTimeout(() => { __w.max = __w.sum = __w.png = 0; r(); }, 0))); await page.evaluate(f, a); await frames(6); await still();
+      await page.waitForFunction(() => Garage3D.idle && !(Garage3D._dbg.big || {}).job, null, { timeout: 15000 }).catch(() => { }); r[nm] = await page.evaluate(() => [__w.max, __w.sum, __w.png]); };
+    await act('menu', () => __garage.openMenu({ el: 'krilo', key: null, car: true }));
+    await act('tile', () => __garage.tile(0, 1)); await act('shut', () => __garage.closeMenu());
+    await act('car', () => { __garage.S.cars.ris && (__garage.S.cars.ris.own = true); __garage.pickCar('ris'); });
+    const L = ['menu', 'tile', 'shut', 'car'].map(k => r[k]);
+    T.check('a part\'s menu, a tile, the menu shut, another car: cars built, never one whole in one go (a callback under 0.8 of a car\'s work), no picture packed on the page\'s thread', r.whole > 1000 && L[0][1] > r.whole && L[3][1] > r.whole && L.every(q => q[0] < r.whole * 0.8 && q[2] === 0), JSON.stringify(r)); }
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();
