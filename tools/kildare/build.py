@@ -113,21 +113,17 @@ DESC_EN = ('A short rallycross track at the circuit in County Kildare in the eas
 # circuit's grandstand by the gravel right after the start is one straight building askew to the bend (OSM: left of the straight, 31 m
 # from the line): its OSM box goes into sk.stand, and the track's own world draws it where it stands (kdStand in js/world-kildare.js)
 STANDS = []
-# the pit wall (Core: def.walls [from, to, side, metres past the road's edge, ease], game s): right of the finish straight, the pit lane
+# the pit wall (Core: def.walls [from, to, side, metres past the road's edge, ease], data s): right of the finish straight, the pit lane
 # behind it (OSM: its middle 11 m from ours; js/world-kildare.js draws it), to where the lane comes in after the line
-# (the pit lane's way in leaves the track right before its start, see PIT_ROOM below)
-WALLS = [[-200, 9.6, 1, 1.2, 20]]
-# ... its start over 42 m (popis #1627, tretja faza: from the same -248 m), its end over 20 m as before. An ease holds for both ends of one entry, so
-# the wall is written in two that overlap: the second from -78.2 m on, as ever (Core steps each entry from its own start: the barrier
-# after the line stays exactly where it was)
-WALL_EASE, WALL_CUT = 42, (121.8, 133.7)
+WALLS = [[-200, 8, 1, 1.2, 20]]
+# ... its start over 48 m (popis #1627, tretja faza; 20 m before), its end over 20 m as before. An ease holds for both ends of one entry, so the wall
+# is written in two that overlap: the second from 128.1 m on, a whole number (64) of the lap's samples, as Core steps each from its own start:
+# the barrier after the line stays exactly where it was
+WALL_EASE, WALL_CUT = 48, (128.1, 140)
 def two(a, b, side, off, e): return [[a, round(a + WALL_CUT[1], 1), side, off, WALL_EASE], [round(a + WALL_CUT[0], 1), b, side, off, e]]
 # ... and the barriers on the insides of the tight bends ([from, to, side, metres past the edge, ease], game s: metres after the start line):
 # pulled in so that none folds back on itself (Core's barrier on the inside of a bend tighter than its offset; as js/tracks/sosnova.js)
 IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
-# ... and room on the outside of the way out of the north hairpin, 14 m past the road's edge (game s, after the pit wall, so that it holds): with a
-# full field a car knocked wide there on its way into the pits met the barrier in every other race
-PIT_ROOM = [[-246, -204, 1, 14, 4]]
 SECTORS = [300, 700]
 REAL_KM = 1.2
 LAPS = 8
@@ -361,7 +357,7 @@ def build_track():
     turns = '[' + ','.join('[%s,%s]' % tuple(f1(v) for v in at(sn(s))) for s in TURNS) + ']'
     surf = [[sn(a), sn(b), 'makadam'] for a, b in GRAVEL]
     stands = [[sn(st[0]), sn(st[1])] + st[2:] for st in STANDS]
-    walls = [p for w in WALLS for p in two(*w)] + IN_WALLS + PIT_ROOM
+    walls = [p for w in WALLS for p in two(round(sm(sn(w[0])), 1), round(sm(sn(w[1])), 1), *w[2:])] + IN_WALLS
     D, LC, SK = scenery(); FAR = far_rings()
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     src = '''/* Track definition 'kildare'. index.html loads the track files before js/core.js, in the order of the track menu. */
@@ -421,13 +417,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: %(stands)s,
-    walls: %(walls)s,   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back; last the room outside the way out of the north hairpin, 14 m past the edge up to the pit wall
+    walls: %(walls)s,   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
     // the pits as OpenStreetMap maps them (13 boxes): the circuit's pit lane behind the pit wall, its centre 10 to 14 m right of the centre line (Core keeps
     // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
     // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
-    // -206 m, right before the wall: from -225 m a car knocked wide in the hairpin on its way in met the barrier there in every other race of 26 cars.
-    // Its length (18 m) and place also put the drawn wall's end ramp clear of the lane (tests/browser/pitjoin.test.mjs)
-    pit: [11.7, -206, 34, -120, 18], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
+    // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
+    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)

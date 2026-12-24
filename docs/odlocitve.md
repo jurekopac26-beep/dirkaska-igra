@@ -576,4 +576,4 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Ghoufi: dan dirke C (polno).
   - Hakone: z živalmi, izjema od pravila »dirkališča brez živali«.
   - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
-- **O-23-19 Kildare dobi bokse za postanke** (uporabnik, 26. 11. 2026, #1163, in znova 23. 12. 2026 ob 23.41, stran Odločitve, kartica `boksi-kildare`, možnost B »Z boksi«): 13 boksov, steza ob garažah, ekipe in postanki. Ograja `ograja-916` ostane na izbranem mestu, odpre se samo na uvozu. Podrobnosti: `docs/proge/kildare.md`.
+- **O-23-19 Kildare dobi bokse za postanke** (uporabnik, 26. 11. 2026, #1163, in znova 23. 12. 2026 ob 23.41, stran Odločitve, kartica `boksi-kildare`, možnost B »Z boksi«): 13 boksov, steza ob garažah, ekipe in postanki. Ograja `ograja-916` ostane na izbranem mestu, odpre se samo na uvozu (potrjeno 24. 12. 2026, kartica `kildare-uvoz-boksi`, možnost A »Kot prej«: poskus z odmaknjeno ograjo in krajšim uvozom je razveljavljen). Podrobnosti: `docs/proge/kildare.md`.
