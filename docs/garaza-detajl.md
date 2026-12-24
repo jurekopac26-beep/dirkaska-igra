@@ -96,6 +96,22 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 - **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
 - Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa); avtobus kot vozilo ne obstaja.
 
+### Stare karoserije brez kita (24. 12. 2026)
+Karoserije iz enega kosa (`[stara]` v spodnji tabeli, ki je izpis preizkusa in ostane tak) se v garaži zdaj odprejo z izrezom. Koda: `js/garage-odpiranje-stare.js` (`GarStare`: okvirji vrat, izrez, notranjost, motorni prostor) in kavlji v `js/garage3d.js` (`stareVd`, `stareLid`, `partAt`, `partGuess`, `winOf`, `odpHit`, `LID_OLD.formula`). Izrez se zgradi ob prvem odprtju; zaprto stanje je bitno enako (preizkus primerja položaje in normale), dirka datoteke ne naloži, `js/cars/` in `js/render.js` sta nespremenjena. Ker je za vrati lupina prazna, garaža ob odprtju doda preprosto notranjost (tla, sedeža, armatura, volan, obloga) in pod pokrovom motor (pri električnem korito).
+
+| Vozilo | Vrata | Pokrov | Šipe |
+|---|---|---|---|
+| kaze, rally, muscle, truck | leva in desna (izrez, notranjost) | pokrov motorja spredaj (izrez, motor) | šipi vrat se spustita |
+| ev | leva in desna (izrez, notranjost) | sprednji pokrov (izrez, korito) | šipi vrat se spustita |
+| lm | boka kupole (izrez, približek) | pokrov motorja zadaj (kot prej) | šipi vrat se spustita |
+| formula | nima vrat | obloga motorja se dvigne | nima stranskih šip |
+| vortex, pico, strega, p206 | v garaži se rišejo s kitom: vrata delujejo že prej | pokrov deluje že prej | po zgornji tabeli |
+| kamen | vrata zaboja ostanejo `[ne]` (zadnja stena je del razpona lupine) | – | – |
+
+Klici risanja z vsem odprtim (kader avta): +5 do +6 pri petih, +9 pri formuli, +29 pri lm (večino doda že prej dvignjeni pokrov z motorjem). Preizkusa: `tests/garage-odpiranje-stare.test.js`, `tests/browser/garage-odpiranje-stare.test.mjs`.
+
+![kaze](slike/vrata-stare-2412/kaze.webp) ![rally](slike/vrata-stare-2412/rally.webp) ![muscle](slike/vrata-stare-2412/muscle.webp) ![ev](slike/vrata-stare-2412/ev.webp) ![truck](slike/vrata-stare-2412/truck.webp) ![lm](slike/vrata-stare-2412/lm.webp) ![formula](slike/vrata-stare-2412/formula.webp)
+
 | Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |
 |---|---|---|---|---|---|---|
 | kaze | – | vsa [stara] | – | – | – | – |
