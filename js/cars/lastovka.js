@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -4.3, z: 0.7, fin: [-4.6, -0.78], side: true, front: [2.8, 0.6], whip: -4.0, part: 'body' },   // (the fins beside the start number, on the left)
       // the stripes and the decals on the long flat sides and on the roof's free rear end; the fuel cap on the right side behind the front wheel; the calipers
       crte: { z: [0.3, 0.5], x: [[-5.8, -3.6]], dy: 0.25, sx: [-5.8, 4.2], base: 0.58 },   // (base: the roof is white on every paint, the stripes on a panel in the paint)
-      nalepke: { lift: 0.0045, side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-5.2, -3.9], z: [0.56, 1.0] }, roof: { x: [-4.08, -3.7] } },   // (lift: over the white sweep; hood: on the roof's free rear end, each side of the start number; roof: ahead of it),
+      nalepke: { lift: 0.0045, side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-4.95, -4.25], z: [0.56, 1.0] }, roof: { x: [-4.08, -3.7] } },   // (lift: over the white sweep; hood: on the roof's free rear end, each side of the start number; roof: ahead of it),
       zamasek: { x: 2.45, y: 0.95, z: 1.272, r: 0.06 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },
       // (hidden: round the engine at the rear; the springs and the dampers over the axles, the bars under the floor)
