@@ -18,6 +18,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.8, kv: 2.1, rmin: 4.1 },
     csp: { bx: 0.16, coast: -0.05, thr: 0.02, liftP: 0.12, pwr: 0.14, out: 1.35, turn: 1.08, w: 1.0, tv: 1.35 },
     stats: { power: 10, grip: 8, weight: 6, drift: 10 },
+    // (its six panes, core.js PANE, where they are on the body: a coupe: the windscreen, the fastback's rear glass, each door's window, each side's fixed glass (the quarter light ahead of the door and the one behind it: one pane of the renderer's); a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.26, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.64, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.1, lz: -0.82, k: 'DL' }, { id: 'DR', g: 3, lx: 0.1, lz: 0.82, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.28, lz: -0.79, k: 'QL' }, { id: 'QR', g: 3, lx: -0.28, lz: 0.79, k: 'QR' }],
     price: 85000, pk: 'open', field: ['ris'],
     snd: { kind: 'i4', hz: 1.05, turbo: 1, loud: 1.2 },
     expect: { t100: [2.7, 3.08], vmax: [236, 252], latG: [2.23, 2.33], d100: [21.9, 23.7] },   // (measured 2.88 / 244 / 2.28 / 22.8)

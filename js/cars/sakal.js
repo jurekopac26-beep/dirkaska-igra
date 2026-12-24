@@ -20,6 +20,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.76, kv: 2.0, rmin: 3.9 },
     csp: { bx: 0.18, coast: -0.035, thr: 0.04, liftP: 0.18, pwr: 0.16, out: 1.5, turn: 1.08, w: 1.04, tv: 1.25 },
     stats: { power: 10, grip: 7, weight: 6, drift: 10 },
+    // (its six panes, core.js PANE, where they are on the body: a coupe: the windscreen, the rear window, each door's window and the one behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.24, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.64, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.06, lz: -0.78, k: 'DL' }, { id: 'DR', g: 3, lx: 0.06, lz: 0.78, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.28, lz: -0.76, k: 'QL' }, { id: 'QR', g: 3, lx: -0.28, lz: 0.76, k: 'QR' }],
     price: 180000, pk: 'unl', field: ['sakal'],
     snd: { kind: 'i6', hz: 1.1, turbo: 1, loud: 1.15 },
     expect: { t100: [3.05, 3.45], vmax: [246, 262], latG: [2.2, 2.3], d100: [21.6, 23.4] },   // (measured 3.27 / 257 / 2.25 / 22.1)

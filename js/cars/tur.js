@@ -19,6 +19,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.66, kv: 1.85, rmin: 6.4 },
     csp: { bx: 0.14, coast: -0.04, thr: 0.02, liftP: 0.1, pwr: 0.14, out: 1.35, turn: 0.85, w: 0.95, tv: 1.55 },
     stats: { power: 10, grip: 5, weight: 1, drift: 10 },
+    // (its six panes, core.js PANE, where they are on the body: a truck, the glass on its cab alone: the windscreen, the cab's rear window, each door's window and the cab's side glass behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.39, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.23, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.23, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: 0.23, lz: 0.9, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.08, lz: -0.9, k: 'QL' }, { id: 'QR', g: 3, lx: -0.08, lz: 0.9, k: 'QR' }],
     price: 80000, pk: 'open', field: ['tur'], fieldN: 9, fill: ['medved', 'pescenjak'],   // (a bigger race: 9 of its own through the field, the rest these two off-roaders of its pace (3.46 s / 190 and 4.08 s / 187 km/h): 99 of its own would not fit the phone's budget)
     snd: { kind: 'v8', hz: 0.8, loud: 1.3 },
     expect: { t100: [3.27, 3.67], vmax: [180, 196], latG: [1.97, 2.07], d100: [26.2, 28.0] },   // (measured 3.47 / 188 / 2.02 / 27.1)

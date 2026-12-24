@@ -15,6 +15,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.86, kv: 2.4, rmin: 4.6 },
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1.1, w: 1, tv: 0.85 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight; its own turn, w, tv)
     stats: { power: 7, grip: 10, weight: 7, drift: 3 },
+    // (its six panes, core.js PANE, where they are on the body: a touring car: the windscreen, the rear window, each door's window and the one behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.19, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.57, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -0.82, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 0.82, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.26, lz: -0.81, k: 'QL' }, { id: 'QR', g: 3, lx: -0.26, lz: 0.81, k: 'QR' }],
     price: 55000, pk: 'ppo', field: ['kozorog'],
     snd: { kind: 'i4', hz: 1.2, turbo: 0.8, loud: 1.1 },
     expect: { t100: [2.61, 3.06], vmax: [225, 239], latG: [2.45, 2.55], d100: [20.9, 23.1] },

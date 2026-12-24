@@ -23,6 +23,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.80, kv: 2.05, rmin: 3.8 },
     csp: { bx: 0.14, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.03, out: 0.95, turn: 1.1, w: 1 },
     stats: { power: 7, grip: 8, weight: 7, drift: 5 },
+    // (its six panes, core.js PANE, where they are on the body: a hatchback: the windscreen, the upright rear window on the hatch, each door's window and the long one behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.32, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.95, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.12, lz: -0.86, k: 'DL' }, { id: 'DR', g: 3, lx: 0.12, lz: 0.86, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.44, lz: -0.86, k: 'QL' }, { id: 'QR', g: 3, lx: -0.44, lz: 0.86, k: 'QR' }],
     price: 500000, pk: 'open', field: ['zlatica'],
     snd: { kind: 'i4', hz: 1.05, turbo: 0.86, loud: 1.1 },
     expect: { t100: [2.4, 3.1], vmax: [215, 240], latG: [2.25, 2.45], d100: [21.5, 25] },

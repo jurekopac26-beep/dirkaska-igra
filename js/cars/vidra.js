@@ -16,6 +16,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.84, kv: 2.1, rmin: 4.4 },
     csp: { bx: 0.15, coast: -0.05, thr: 0.02, liftP: 0.1, pwr: 0.14, out: 1.35, turn: 1.0, w: 1.0, tv: 1.35 },
     stats: { power: 10, grip: 9, weight: 1, drift: 9 },
+    // (its six panes, core.js PANE, where they are on the body: a saloon under one glass roof: the windscreen, the roof's glass down to the tail in one piece, each door's window and the small one behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.24, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.43, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.02, lz: -0.82, k: 'DL' }, { id: 'DR', g: 3, lx: 0.02, lz: 0.82, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.26, lz: -0.8, k: 'QL' }, { id: 'QR', g: 3, lx: -0.26, lz: 0.8, k: 'QR' }],
     price: 90000, pk: 'open', field: ['vidra'],
     snd: { kind: 'ev', hz: 0.9, loud: 0.9 },
     expect: { t100: [2.67, 3.07], vmax: [237, 253], latG: [2.3, 2.4], d100: [23.1, 24.9] },   // (measured 2.87 / 245 / 2.35 / 24.0)

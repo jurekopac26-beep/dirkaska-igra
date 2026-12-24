@@ -15,6 +15,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.72, kv: 2, rmin: 4 },
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.06, out: 1.3, turn: 1.08, w: 1 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, turn)
     stats: { power: 2, grip: 7, weight: 9, drift: 7 },
+    // (its one pane, core.js PANE: an open two-seater, no roof, no rear glass, the doors without windows: the windscreen alone; the first big
+    // knock breaks it, wherever it lands)
+    sipe: [{ id: 'W', g: 0, lx: 0.17, lz: 0, k: 'W' }],
     price: 18000, pk: 'ta1', field: ['lisica'],
     snd: { kind: 'i4', hz: 1.15, loud: 0.9 },
     expect: { t100: [3.54, 4.16], vmax: [187, 199], latG: [2.19, 2.29], d100: [22.8, 25.2] },

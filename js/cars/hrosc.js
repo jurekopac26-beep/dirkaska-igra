@@ -15,6 +15,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.55, kv: 1.85, rmin: 4.6 },
     csp: { bx: 0.15, coast: -0.04, thr: 0.01, liftP: 0.2, pwr: 0.07, out: 1.3, turn: 1.08, w: 1, tv: 1.12 },   // (the RR layer: the engine behind the rear axle, a pendulum on a lift; its own out, tv)
     stats: { power: 2, grip: 4, weight: 10, drift: 9 },
+    // (its six panes, core.js PANE, where they are on the body: a buggy with a small cabin: the windscreen, the small rear window, each door's window and the fixed glass round it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.53, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.06, lz: -0.69, k: 'DL' }, { id: 'DR', g: 3, lx: 0.06, lz: 0.69, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.19, lz: -0.68, k: 'QL' }, { id: 'QR', g: 3, lx: -0.19, lz: 0.68, k: 'QR' }],
     price: 16000, pk: 'ta1', field: ['hrosc'],
     snd: { kind: 'flat4', hz: 1.05, loud: 1 },
     expect: { t100: [3.36, 3.94], vmax: [174, 185], latG: [1.98, 2.08], d100: [24.8, 27.4] },

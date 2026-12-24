@@ -99,6 +99,32 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check('the wear spread over the body (no blow), up to a half: no pane by it, no big knock counted', !wear.length, few(wear));
 }
 
+// 2b. the vehicles described one by one (#2098 K134): the panes each of them really has (measured on its body: the renderer's panes, their
+// middles), the order they go in by where the blow lands
+{
+  const K134 = { tiger: 6, ris: 6, lisica: 1, kuna: 6, vidra: 6, jezek: 6, merjasec: 6, medved: 6, hrosc: 6, kozorog: 6, tur: 6, sakal: 6, zlatica: 6, mrmot: 6 };
+  const BIG = C.PANE.big + 0.2, G = Object.keys(K134).map(id => C.MODELS.find(M => M.id === id)), seq = (M, u, w) => { const c = car(C, M), L = [], PL = C.panesOf(M);
+    for (let k = 0; k < PL.length; k++) { const o = c.pane.out.slice(); knock(C, c, BIG, u, w); const nw = PL.filter((q, i) => c.pane.out[i] && !o[i]); L.push(nw.length === 1 ? nw[0].id : '?' + nw.length); }
+    return { L, c }; };
+  check('K134: the 14 vehicles are there, each names its own panes', G.every(M => M && M.panes), Object.keys(K134).filter((id, i) => !G[i] || !G[i].panes).join(', '));
+  const L = G.filter(M => M && M.panes);
+  const cnt = L.filter(M => M.panes.length !== K134[M.id] || new Set(M.panes.map(q => q.k)).size !== M.panes.length || M.panes.some(q => !q.k)).map(M => M.id);
+  check('K134: the count of each (the open LISICA its windscreen alone, the others six), every pane the renderer\'s own one (a big knock more is a pane more to see)', !cnt.length, few(cnt));
+  const six = L.filter(M => M.panes.length === 6), side = six.filter(M => M.panes.some(q => (q.lz < 0) !== (q.g === 2) && q.g >= 2) || M.panes.some(q => q.g < 2 && q.lz !== 0)
+    || M.panes.find(q => q.id === 'W').lx <= M.panes.find(q => q.id === 'R').lx || ['L', 'R'].some(sd => M.panes.find(q => q.id === 'D' + sd).lx <= M.panes.find(q => q.id === 'Q' + sd).lx)).map(M => M.id);
+  check('K134: the windscreen ahead of the rear window, a door\'s window ahead of the one behind it, the left ones on the left', !side.length, few(side));
+  const ord = [];
+  for (const M of six) for (const [nm, u, w, want] of [['nose', 1, 0, ['W']], ['tail', -1, 0, ['R']], ['left', 'D', -1, ['DL', 'QL']], ['right', 'D', 1, ['DR', 'QR']], ['left rear', -0.6, -1, ['QL', 'DL']], ['right rear', -0.6, 1, ['QR', 'DR']]]) {
+    const r = seq(M, u === 'D' ? M.panes.find(q => q.id === 'DL').lx : u, w); if (want.some((id, i) => r.L[i] !== id) || new Set(r.L).size !== 6) ord.push(`${M.id}/${nm}: ${r.L.join(' ')}`); }
+  check('K134: a blow on the nose the windscreen first, on the tail the rear window, on a door its window and then the one behind it (from the rear quarter the other way round; the TUR's cab is far forward, so the door's own place along the body), every knock one pane more', !ord.length, few(ord));
+  const LI = L.find(M => M.id === 'lisica'), one = LI ? [[1, 0], [-1, 0], [0, -1], [0, 1]].filter(([u, w]) => seq(LI, u, w).L[0] !== 'W') : [[0]];
+  check('K134: the LISICA: its windscreen with the first big knock, wherever it lands', !one.length, JSON.stringify(one));
+  const late = [];
+  for (const M of L) for (const [u, w] of [[1, 0], [-1, 0], [0, -1], [0, 1], [0.7, 0.7], [-0.7, -0.7]]) { const r = seq(M, u, w), c = r.c;
+    if (out(c) < M.panes.length || c.dmg >= PM_WRECK || wheelOff(c) || (c.wreck && c.wreck.done)) late.push(`${M.id} ${out(c)}/${M.panes.length} at ${(c.dmg * 100).toFixed(0)} %`); }
+  check('K134: as many big knocks as panes, from six sides: all of them out, the vehicle not yet a wreck (below 75 %), no wheel off', !late.length, few(late));
+}
+
 // 3. the looks only
 // everything the car drives by and the damage shows, after a row of knocks (the panes' own state is not in it)
 const state = (c) => JSON.stringify([c.dmg, c.dz, c.cd, c.winOut, c.lightOut, c.roofDmg, Object.keys(c.lost).sort(), c.detach, c.dents.length, c.wreck && c.wreck.wl, c.wreck && c.wreck.nL, c.aeroK, c.glassN, c.lamp1,

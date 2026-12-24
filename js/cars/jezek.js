@@ -15,6 +15,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.74, kv: 2.1, rmin: 4.2 },
     csp: { bx: 0.15, coast: -0.095, thr: -0.04, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight; its own thr)
     stats: { power: 4, grip: 7, weight: 6, drift: 4 },
+    // (its six panes, core.js PANE, where they are on the body: a small hatchback with a glass roof: the windscreen, the rear window on the hatch with the roof's glass (one pane of the renderer's), each door's window and the one behind it; a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.34, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.5, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.11, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: 0.11, lz: 0.9, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.41, lz: -0.9, k: 'QL' }, { id: 'QR', g: 3, lx: -0.41, lz: 0.9, k: 'QR' }],
     price: 22000, pk: 'ta1', field: ['jezek'],
     snd: { kind: 'ev', hz: 1, loud: 0.7 },
     expect: { t100: [3.14, 3.69], vmax: [194, 206], latG: [2.22, 2.32], d100: [22.9, 25.3] },

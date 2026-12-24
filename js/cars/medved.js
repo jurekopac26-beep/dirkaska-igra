@@ -17,6 +17,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.56, kv: 1.85, rmin: 5.6 },
     csp: { bx: 0.12, coast: -0.07, thr: -0.015, liftP: 0, pwr: 0.03, out: 1.05, turn: 0.85, w: 0.95, tv: 1.15 },   // (the AWD layer: steady, straightens quickly; its own coast, turn, out, w, tv)
     stats: { power: 9, grip: 4, weight: 1, drift: 8 },
+    // (its six panes, core.js PANE, where they are on the body: an off-roader, upright glass: the windscreen, the tailgate's window, each front door's window, each side's windows behind it (the rear door's and the load bay's: one pane of the renderer's); a big knock breaks the one nearest to it, all of them
+    // broken before the vehicle is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.39, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.9, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.02, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: 0.02, lz: 0.9, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.62, lz: -0.9, k: 'QL' }, { id: 'QR', g: 3, lx: -0.62, lz: 0.9, k: 'QR' }],
     price: 50000, pk: 'open', field: ['medved'],
     snd: { kind: 'v8', hz: 0.8, loud: 1.1 },
     expect: { t100: [3.18, 3.73], vmax: [184, 195], latG: [1.99, 2.09], d100: [25.8, 28.5] },
