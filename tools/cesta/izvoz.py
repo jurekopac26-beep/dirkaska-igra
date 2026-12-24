@@ -156,7 +156,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'livingstone': dict(predmeti=False, zanke={(4256, -1): [
              [4256, -1, 0, 5.4, 0, 1, [-1666.3, 1609.9, -1678.6, 1621.3, -1687.9, 1618.1, -1701.3, 1609.0, -1718.7, 1592.0, -1718.1, 1587.8]],
              [4318, -1, 0, 5.4, 0, 1, [-1715.2, 1570.8, -1716.6, 1577.7, -1718.1, 1587.8]]]}), 'atimpoku': dict(predmeti=False, izpusti=[(2141, 1), (2346, 1), (3278, 1)]),
-         'hinboun': dict(predmeti=False), 'vinales': dict(predmeti=False)}
+         'hinboun': dict(predmeti=False),
+         # Viñales: the main road (secondary, the national road) goes straight on ~110 m after the line, where the race turns right into the valley
+         'vinales': dict(start=(100, 330), predmeti=False)}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
