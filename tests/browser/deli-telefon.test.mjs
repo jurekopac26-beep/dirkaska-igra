@@ -41,7 +41,7 @@ const HELP = () => {
       bg0.rotation.z = cv.pitch || 0; bg0.rotation.x = cv.roll || 0; bg0.position.y = cv.bounce || 0; cv.wheels.forEach(w => { if (w.obj) { w.obj.rotation.z = 0; w.obj.rotation.y = w.ry0 || 0; } });
       sc.updateMatrixWorld(true);
       const inCar = new Set(); root.traverse(o => inCar.add(o));
-      const shd = [cv.contact, cv.v.blob].filter(o => o && o.visible); for (const o of shd) o.visible = false;   // (the car's shadows on the floor: not the car)
+      const shd = [cv.contact, cv.v.blob, cv.under].filter(o => o && o.visible); for (const o of shd) o.visible = false;   // (the car's shadows on the floor and its flat bottom plate, whose picture the garage draws later: not the parts)
       const hid = []; sc.traverse(o => { if (!inCar.has(o) && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { o.visible = false; hid.push(o); } });
       const box = new THREE.Box3().setFromObject(root), mid = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
       const q = root.getWorldQuaternion(new THREE.Quaternion()), out = [], old = R.getRenderTarget(), bg = sc.background;
@@ -62,13 +62,17 @@ const HELP = () => {
       sets.forEach((S, r) => S.forEach((px, i) => { const im = g.createImageData(N, N); for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); g.putImageData(im, i * N, r * N); }));
       return c.toDataURL('image/png'); },
     // the car's meshes: how many, their vertices, a sum of their places and colours (the same car: the same number)
-    sig() { const cv = Garage3D.cur; let n = 0, v = 0, s = 0; cv.root.updateMatrixWorld(true); const inv = cv.root.matrixWorld.clone().invert(), m = new THREE.Matrix4();
-      cv.root.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; let p = o, vis = true; while (p && p !== cv.root.parent) { if (!p.visible) vis = false; p = p.parent; } if (!vis) return;
+    sig() { const cv = Garage3D.cur; let n = 0, v = 0, s = 0;
+      const bg0 = cv.v.bodyG, pose = [bg0.rotation.z, bg0.rotation.x, bg0.position.y], wr = cv.wheels.map(w => w.obj ? [w.obj.rotation.z, w.obj.rotation.y] : null);
+      bg0.rotation.z = 0; bg0.rotation.x = 0; bg0.position.y = 0; cv.wheels.forEach(w => { if (w.obj) { w.obj.rotation.z = 0; w.obj.rotation.y = w.ry0 || 0; } });
+      cv.root.updateMatrixWorld(true); const inv = cv.root.matrixWorld.clone().invert(), m = new THREE.Matrix4();
+      cv.root.traverse(o => { if (o === cv.contact || o === cv.v.blob || !o.isMesh || !o.geometry || !o.geometry.attributes.position) return; let p = o, vis = true; while (p && p !== cv.root.parent) { if (!p.visible) vis = false; p = p.parent; } if (!vis) return;
         n++; const a = o.geometry.attributes.position, c = o.geometry.attributes.color; v += a.count; m.multiplyMatrices(inv, o.matrixWorld);
         let q = 0; for (let i = 0; i < a.array.length; i += 7) q += a.array[i] * (1 + (i % 13)); if (c) for (let i = 0; i < c.array.length; i += 5) q += c.array[i] * (1 + (i % 11));
         const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const M of ms) { if (M.color) q += M.color.getHex() / 1e5; q += (M.opacity == null ? 1 : M.opacity) * 3; }
         s += q + m.elements[12] * 3 + m.elements[13] * 5 + m.elements[14] * 7 + m.elements[0] + m.elements[5]; });
-      return n + ':' + v + ':' + s.toFixed(2); },
+      bg0.rotation.z = pose[0]; bg0.rotation.x = pose[1]; bg0.position.y = pose[2]; cv.wheels.forEach((w, i) => { if (w.obj) { w.obj.rotation.z = wr[i][0]; w.obj.rotation.y = wr[i][1]; } });
+      return n + ':' + v + ':' + s.toFixed(1); },
     keep: {},
   };
 };
