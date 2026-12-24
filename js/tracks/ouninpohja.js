@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the Finnish names spelt so an English voice can say them); hud: false = a place of the added section, said but not shown under the clock
     names: [
       { n: 'Hämepohja', d: 80, say: ['The first corner already! Plenty have gone off right here.', 'Out of Hamay-pohya and into the first corner!'] },
-      { n: 'Naarajärvi', d: 820, say: ['Along the shore of Lake Naara-yarvi!', 'The long right-hander by the lake, and a big crest coming up!', 'Naara-yarvi, the water on the right!'] },
+      { n: 'Naarajärvi', d: 820, say: ['Along the shore of Lake Naara-yarvi!', 'The long right-hander by the lake, and a big crest coming up!', 'Naara-yarvi, the water on the left!'] },
       { n: 'Ouni', d: 1656, say: ['Right through the farmyard at Ouni!', 'Through the Ouni farm, the fans are close!', 'Ouni farm, bends through the fields!'] },
       { n: 'Keltainen talo', d: 2192, say: ['Here comes the Yellow House! Hold it flat!', 'The famous Yellow House jump! Fifty metres through the air!', 'Past the Yellow House, and over the big one!'] },
       { n: 'Mutanen', d: 3000, say: ['Down the steps to Moo-tanen, hard left!', 'Moo-tanen junction! It gets faster now!', 'Tight left at Moo-tanen, and now it gets faster!'] },
@@ -52,28 +52,28 @@ var TRACK_DEFS = TRACK_DEFS || [];
       { n: 'Vrh za vasjo', d: 6589, hud: false, say: ['Out of the village and over the big crest!', 'Hold it flat over the crest out of the village!'] },
       { n: 'Fast Crest', d: 8001, say: ['The Fast Crest jump! A crest over a left-hander!', 'Careful over the Fast Crest jump, it turns left in the air!'] },
       { n: 'Kakaristo', d: 8729, say: ['Kakaristo! The biggest crowd of the stage!', 'Into the Kakaristo hairpin, the fans are going wild!', 'Kakaristo junction, a tight hairpin in the fields!'] },
-      { n: 'Liisanmutka', d: 9101, say: ['Lee-san-mootka, the narrow road through the fields!', 'Through Lee-san-mootka, rough and narrow!'] },
+      { n: 'Liisanmutka', d: 9101, say: ['Lee-san-mootka, the narrow road through the forest!', 'Through Lee-san-mootka, rough and narrow!'] },
       { n: 'Hassintie', d: 9437, say: ['Out onto Hassin-tee-eh, the flying finish is close!', 'Onto the wide Hassin-tee-eh, flat out to the finish!'] },
     ],
     // scenery (metres after the start line): fields [s0, s1, side, depth from the centre line], lakes [s0, s1, side, gap, depth, water level]
     // (side -1 left / 1 right), islands [lake, s, gap, radius], buildings [kind, s, side, offset from the centre line, angle to the road]: house, house2
     // (two storeys), barn, aitta (storehouse), lato (grey hay barn), sauna (with a jetty), yellow (the Yellow House), tent (the marquee at Kakaristo),
     // shop (the village shop), hall (the village hall), school, bus (a bus stop shelter)
-    fields: [[-70,110,-1,70],[-70,80,1,55],[1590,2070,-1,120],[1600,2060,1,100],[2190,2520,-1,55],[2390,2540,1,50],[3000,3130,1,50],[6060,6720,-1,90],[6080,6700,1,75],[8626,9416,1,150],[8646,9406,-1,130],[9426,9736,-1,80]],
-    lakes: [[850,1120,1,26,125,-6.2],[5570,5870,1,28,110,-4.6],[8476,8621,1,40,85,-2.8]],
+    fields: [[-70,110,-1,70],[-70,80,1,55],[1590,2070,-1,120],[1600,2060,1,100],[2190,2520,-1,55],[2390,2540,1,50],[2950,3080,-1,50],[6060,6720,-1,90],[6080,6700,1,75],[8626,9100,1,150],[8646,9100,-1,130],[9426,9736,-1,80]],
+    lakes: [[850,1120,-1,26,125,-6.2],[5570,5870,1,28,110,-4.6],[8476,8621,1,40,85,-2.8]],
     islands: [[0,1010,92,13]],
     farms: [
-      ['house', -35, -1, 24, 0], ['barn', -20, 1, 30, 0.1], ['house2', 45, 1, 25, 0], ['aitta', 60, -1, 20, 0.2], ['sauna', 985, 1, 30, 0.05], ['house', 1690, -1, 16, 0],
+      ['house', -35, -1, 24, 0], ['barn', -20, 1, 30, 0.1], ['house2', 45, 1, 25, 0], ['aitta', 60, -1, 20, 0.2], ['sauna', 985, -1, 30, 0.05], ['house', 1690, -1, 16, 0],
       ['barn', 1712, 1, 17, 0], ['aitta', 1745, -1, 14, 0.05], ['house2', 1660, 1, 22, 0.1], ['lato', 1840, -1, 60, 0.4], ['lato', 1950, 1, 55, -0.3], ['lato', 1780, 1, 80, 0.2],
       ['yellow', 2240, -1, 16, 0], ['house', 2455, 1, 21, 0.1], ['house', 2490, -1, 24, -0.1], ['aitta', 2470, 1, 32, 0.3], ['house', 3100, 1, 30, 0.35], ['sauna', 5720, 1, 26, 0.1],
       ['house', 6135, -1, 20, 0], ['house2', 6160, 1, 21, 0.05], ['house', 6200, -1, 22, -0.05], ['shop', 6245, 1, 17, 0], ['bus', 6275, -1, 12.5, 0], ['house', 6290, 1, 22, 0.1],
       ['hall', 6425, 1, 20, 0], ['house2', 6445, -1, 21, 0], ['school', 6520, -1, 22, 0], ['house', 6560, 1, 20, 0.05], ['house', 6600, -1, 24, -0.1], ['aitta', 6615, 1, 28, 0.2],
       ['lato', 6230, -1, 60, 0.3], ['lato', 6480, 1, 55, -0.2], ['house2', 8786, -1, 32, 0.2], ['barn', 8846, -1, 34, 0.1], ['tent', 8771, 1, 38, 0], ['lato', 9026, 1, 70, 0.1],
-      ['lato', 9196, -1, 60, -0.2], ['lato', 9306, 1, 85, 0.5], ['house', 9536, -1, 26, 0.1],
+      ['house', 9536, -1, 26, 0.1],
     ],
     // the countryside: power lines [s0, s1, side, beyond the barrier, span], fences [s0, s1, side, style: 0 roundpole, 1 white pickets],
     // log piles [s, side], the fans' parking [s0, s1, side, from, to], extra crowds [s0, s1, side, rows, density], moose signs [s, side] and moose [s, side, off, angle, wading]
-    lines: [[1570,2080,1,40,46],[6060,6300,-1,14,40],[8616,9426,1,100,50],[9416,9761,-1,16,44]], fences: [[-60,100,-1,0],[-60,72,1,0],[1600,2055,-1,0],[1610,2045,1,0],[6125,6300,-1,1],[6150,6300,1,1],[6330,6600,1,1],[6330,6600,-1,1],[8656,9401,1,0],[8666,9391,-1,0]],
+    lines: [[1570,2080,1,40,46],[6060,6300,-1,14,40],[8616,9110,1,100,50],[9416,9761,-1,16,44]], fences: [[-60,100,-1,0],[-60,72,1,0],[1600,2055,-1,0],[1610,2045,1,0],[6125,6300,-1,1],[6150,6300,1,1],[6330,6600,1,1],[6330,6600,-1,1],[8656,9085,1,0],[8666,9085,-1,0]],
     logs: [[380,1],[1240,-1],[2860,1],[3480,-1],[3990,1],[4660,-1],[5160,1],[7150,-1],[7700,1],[8336,-1],[9246,-1]], parks: [[2420,2525,1,24,46],[6680,6760,-1,22,40],[8871,8981,1,42,66]],
     crowds: [[6120,6300,-1,2,0.55],[6120,6300,1,2,0.55],[6330,6560,-1,2,0.5],[6330,6560,1,2,0.5]],
     moose: { signs: [[4420,1],[7020,1],[9076,1]], animals: [[4870,-1,8,0.9],[5655,1,2,-0.5,1]] },
