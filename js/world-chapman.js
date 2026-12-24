@@ -88,6 +88,10 @@
     R = lerp(R, 0.22, tr * 0.8); G = lerp(G, 0.3, tr * 0.8); B = lerp(B, 0.17, tr * 0.8);
     const hm = CHT || CH1; R *= hm[0]; G *= hm[1]; B *= hm[2];   // (the fynbos and the ground under the trees; not the gardens, the rock, the sand and the trodden verge below)
     R = lerp(R, 0.4, se * 0.6); G = lerp(G, 0.5, se * 0.6); B = lerp(B, 0.28, se * 0.6);
+    // by the road the bushes stand each on its own (js/world-chase-bt15.js, js/world-rastje.js), so the ground is what lies between them: the fynbos' dry, thin litter on grey-yellow
+    // sand, not the shrubland's colour as a whole (that reads from afar); in it the flat ground beside the side roads was a mown lawn (30, 2805 m)
+    if (dd < 70) { const t = sstep(70, 28, dd) * sstep(0.58, 0.78, ny) * (1 - sa) * clamp(0.76 + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.6, 0.5, 0.92), q = sstep(0.3, 0.7, f), lt = 1 + (fine - 0.5) * 0.36, w = tr * 0.75;   // (w: under the trees their brown litter)
+      R = lerp(R, lerp(lerp(0.46, 0.55, q), 0.42, w) * lt, t); G = lerp(G, lerp(lerp(0.43, 0.5, q), 0.375, w) * lt, t); B = lerp(B, lerp(lerp(0.3, 0.39, q), 0.265, w) * lt, t); }
     const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.76 + 0.18 * band + 0.06 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
       let rr = lerp(0.52, 0.55, ss) * k, rg = lerp(0.51, 0.46, ss) * k, rb = lerp(0.49, 0.39, ss) * k;   // granite / sandstone, the sandstone's layers
@@ -1122,11 +1126,12 @@
             const h = l0 * q[1] + l1 * q[4] + l2 * q[7] + 0.06; if (h > top[i] && h < y[i] + 1) top[i] = h; } } });
       for (let i = 0; i < P.count; i++) P.setY(i, top[i]); P.needsUpdate = true; };
     { const moon = new THREE.DirectionalLight(0xa4b8ff, 0); moon.position.set(-117, 52, -57); moon.name = 'chMoon'; root.add(moon); out.dyn.moon = moon;   // (west by north-west, 22 degrees up: the road's sea side looks between west and north here, so all its cuts but the one at 1.2 km face it)
+      const mf = new THREE.DirectionalLight(0x8ea6e8, 0); mf.position.set(104, 58, 66); mf.name = 'chMoonFill'; root.add(mf);   // (that one, by night: the moonlight thrown back by the bay and the slopes across it, a third of the moon's own)
       const prev = out.dyn.afterCam, fc = new THREE.Color();
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
-        moon.intensity = 0.62 * nk * (1 - 0.65 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk);
+        moon.intensity = 0.62 * nk * (1 - 0.65 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.5 * rk);
         if (nk > 0.25) { moon.color.setHex(0xa4b8ff); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
         out.dyn.seaNight(nk); if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
         const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; if (tn.visible && !tn.userData.laid) { tn.userData.laid = true; chLay(tn, root); } tn.material.color.setScalar(nk);
