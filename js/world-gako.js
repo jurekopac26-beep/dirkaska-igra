@@ -176,13 +176,30 @@
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const bank = [0.6, 0.37, 0.26], bankT = [0.44, 0.46, 0.25], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     // (inside a bend tighter than its offset a line beside the road crosses itself, and the loop between would stand as a loose end of the bank or a
-    // fold of the verge: per sample of the loop the point where the line is cut, else null, as El Jem's. Only the drawing; T.bl / T.br stay)
+    // fold of the verge: per sample of the loop the point where the line crosses itself, and where it only runs back a little without a crossing the
+    // point on the straight line across, else null, as Matebeng's. Only the drawing; T.bl / T.br stay)
     const zanke = (side, odmik) => {
-      const Q = [], cut = new Array(N).fill(null), str = (a, b, c) => (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
+      const Q = [], cut = new Array(N).fill(null);
       for (let i = 0; i < N; i++) Q.push(Pt(i, side * odmik(i), 0));
       for (let i = 0; i + 3 < N; i++) {
-        let h = -1; for (let j = i + 2; j < Math.min(N - 1, i + 40); j++) if (str(Q[i], Q[i + 1], Q[j]) * str(Q[i], Q[i + 1], Q[j + 1]) < 0 && str(Q[j], Q[j + 1], Q[i]) * str(Q[j], Q[j + 1], Q[i + 1]) < 0) h = j;
-        if (h > 0) { const m = [0, 1, 2].map(c => (Q[i][c] + Q[h + 1][c]) / 2); for (let k = i + 1; k <= h; k++) cut[k] = m; i = h; }
+        const ax = Q[i + 1][0] - Q[i][0], az = Q[i + 1][2] - Q[i][2];
+        for (let j = Math.min(N - 2, i + 39); j > i + 1; j--) {
+          const bx = Q[j + 1][0] - Q[j][0], bz = Q[j + 1][2] - Q[j][2], q = ax * bz - az * bx; if (Math.abs(q) < 1e-9) continue;
+          const cx = Q[j][0] - Q[i][0], cz = Q[j][2] - Q[i][2], t = (cx * bz - cz * bx) / q, u = (cx * az - cz * ax) / q; if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          const m = [Q[i][0] + ax * t, (Q[i][1] + Q[j + 1][1]) / 2, Q[i][2] + az * t]; for (let k = i + 1; k <= j; k++) Q[k] = cut[k] = m;
+          i = j - 1; break;
+        }
+      }
+      for (let p = 1; p + 1 < N; p++) {
+        const back = (i) => (Q[i + 1][0] - Q[i][0]) * T.tx[i] + (Q[i + 1][2] - Q[i][2]) * T.tz[i] < -1e-6; if (!back(p)) continue;
+        let l = p, r = p + 1; while (r + 1 < N && back(r)) r++;
+        for (let k = 0; k < 12; k++) {
+          const dx = Q[r][0] - Q[l][0], dz = Q[r][2] - Q[l][2], d = Math.hypot(dx, dz), bend = (i) => { const ex = Q[i + 1][0] - Q[i][0], ez = Q[i + 1][2] - Q[i][2]; return ex * dx + ez * dz < 0.7 * d * Math.hypot(ex, ez); };
+          const bl = l > 0 && (d < 0.5 || bend(l - 1)), br = r + 1 < N && (d < 0.5 || bend(r)); if (!bl && !br) break;
+          if (bl) l--; if (br) r++;
+        }
+        const A = Q[l], B = Q[r]; for (let k = l + 1; k < r; k++) { const t = (k - l) / (r - l); Q[k] = cut[k] = [0, 1, 2].map(c => lerp(A[c], B[c], t)); }
+        p = r - 1;
       }
       return cut;
     };
@@ -329,9 +346,14 @@
         for (let k = 0; k + 1 < sm.length; k++) {
           const [x0, z0] = sm[k], [x1, z1] = sm[k + 1], dx = x1 - x0, dz = z1 - z0, dl = Math.hypot(dx, dz) || 1, ox = -dz / dl * hw, oz = dx / dl * hw;
           if (nrDist(x0, z0) > 150 || nrDist(x1, z1) > 150) continue;
-          const n0 = nrNear(x0, z0), n1 = nrNear(x1, z1); if ((n0.i >= 0 && n0.dd < 8) || (n1.i >= 0 && n1.dd < 8) || inLake(x0, z0)) continue;   // (to the bank, not over it)
-          const Y = (x, z) => nrGround(x, z) + 0.05, cq = vary(col, R, 0.05);
-          gp.quadUp([x0 + ox, Y(x0 + ox, z0 + oz), z0 + oz], [x0 - ox, Y(x0 - ox, z0 - oz), z0 - oz], [x1 - ox, Y(x1 - ox, z1 - oz), z1 - oz], [x1 + ox, Y(x1 + ox, z1 + oz), z1 + oz], [cq, cq, cq, cq]);
+          const roadD = (x, z) => { const n = nrNear(x, z); return n.i >= 0 ? n.dd : 1e9; }, d0 = roadD(x0, z0), d1 = roadD(x1, z1); if (inLake(x0, z0)) continue;
+          const Y = (x, z) => nrGround(x, z) + 0.05, strip = (xa, za, xb, zb, cq) => gp.quadUp([xa + ox, Y(xa + ox, za + oz), za + oz], [xa - ox, Y(xa - ox, za - oz), za - oz], [xb - ox, Y(xb - ox, zb - oz), zb - oz], [xb + ox, Y(xb + ox, zb + oz), zb + oz], [cq, cq, cq, cq]);
+          if (d0 < 8 || d1 < 8) {   // (the last metres to the foot of the bank, not over it: the piece cut 2.5 m behind the barrier's line)
+            if (Math.max(d0, d1) <= 2.5) continue;
+            let a = 0, b = 1; if (Math.min(d0, d1) < 2.5) { let u = d0 < d1 ? 1 : 0, v = 1 - u; for (let q = 0; q < 8; q++) { const m = (u + v) / 2; if (roadD(lerp(x0, x1, m), lerp(z0, z1, m)) > 2.5) u = m; else v = m; } if (d0 < d1) a = u; else b = u; }
+            strip(lerp(x0, x1, a), lerp(z0, z1, a), lerp(x0, x1, b), lerp(z0, z1, b), col); continue;
+          }
+          strip(x0, z0, x1, z1, vary(col, R, 0.05));
           exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 1);
         }
       }

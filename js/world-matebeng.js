@@ -150,7 +150,7 @@
 
     /* ---- the water at the fords: a shallow sheet over the road (6 m along it), the stream on from OSM's line either side, pebbles at its
        banks; and OSM's other streams near the road as thin ribbons on the ground ---- */
-    const wMat = new THREE.MeshPhongMaterial({ color: 0x5d6c70, vertexColors: true, transparent: true, opacity: 0.66, shininess: 70, specular: 0x8a9498, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const wMat = new THREE.MeshPhongMaterial({ color: 0x5d6c70, vertexColors: true, transparent: true, opacity: 0.66, shininess: 70, specular: 0x2a2e30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const scen = new Chunks(256), BAS = [[0.36, 0.34, 0.32], [0.42, 0.39, 0.35], [0.3, 0.29, 0.28], [0.46, 0.42, 0.37]];
     {
       const gw = new GB(false, true), WA = (a) => [1, 1, 1, a];   // (the alpha of each vertex: the water thins out to nothing at its banks, no straight edge across the gravel)
@@ -250,9 +250,10 @@
       return { x, z, at };
     }), on = (ln, i, side, h) => { const l = ln[side > 0 ? 1 : 0], j = l.at[i]; return [l.x[i], T.hy[j] + h(j), l.z[i]]; };   // (a point of such a line, h(j) over the road)
     const bermLn = [-0.45, 0.05, 0.7, 1.6].map((e) => along((i, side) => cap(i, side, Math.max(T.wAt(i) + 0.05, barAt(i, side) + e))));
+    const panels = LD.panels.map(flat2), inPanel = (i, side) => { const l = bermLn[1][side > 0 ? 1 : 0]; return panels.some((q) => [-1.5, 0, 1.5].some((dx) => [-1.5, 0, 1.5].some((dz) => inPoly(q, l.x[i] + dx, l.z[i] + dz)))); };   // (the saddle's solar panels stand over the barrier's line: the berm runs out into the ground before them)
     const bermRow = (gr, i, side) => {
       const tone = 0.92 + crH(i >> 3, side, 82) * 0.14, hN = (j) => (0.3 + 0.4 * crH(j >> 2, side, 81)) * clamp((cap(j, side, barAt(j, side) + 1.6) - T.wAt(j)) / 1.2, 0, 1);
-      let p = [() => -0.08, hN, (j) => hN(j) * 0.85, () => -0.3].map((h, k) => on(bermLn[k], i, side, h));
+      const sunk = inPanel(i, side) ? () => -0.6 : null; let p = [() => -0.08, hN, (j) => hN(j) * 0.85, () => -0.3].map((h, k) => on(bermLn[k], i, side, sunk || h));
       let c = [BERM.map(v => v * tone), BERMT.map(v => v * tone), BERMT.map(v => v * tone * 0.96), BERM.map(v => v * tone * 0.9)];
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
@@ -520,7 +521,16 @@
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
           }
         }
-        addM(gv, gMat);
+        const vm = addM(gv, gMat);
+        if (vm) {   // (at a hairpin's inner tip the rows cross and some of the triangles lie face down: their normals turned up, else dark slivers fan out over the bank)
+          const I = gv.I, V = gv.P, nr = vm.geometry.attributes.normal, S = new Float64Array(gv.n * 3), turned = new Uint8Array(gv.n);
+          for (let k = 0; k < I.length; k += 3) {
+            const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, ux = V[c] - V[b], uy = V[c + 1] - V[b + 1], uz = V[c + 2] - V[b + 2], wx = V[a] - V[b], wy = V[a + 1] - V[b + 1], wz = V[a + 2] - V[b + 2];
+            const ny = uz * wx - ux * wz, f = ny < 0 ? -1 : 1, nx = (uy * wz - uz * wy) * f, nz = (ux * wy - uy * wx) * f;
+            for (const q of [a, b, c]) { S[q] += nx; S[q + 1] += ny * f; S[q + 2] += nz; if (f < 0) turned[q / 3] = 1; }
+          }
+          for (let q = 0; q < gv.n; q++) if (turned[q]) { const l = Math.hypot(S[q * 3], S[q * 3 + 1], S[q * 3 + 2]) || 1; nr.setXYZ(q, S[q * 3] / l, S[q * 3 + 1] / l, S[q * 3 + 2] / l); }
+        }
       }
       G.col = G.cov = P.edge = null;   // (build only)
     }
