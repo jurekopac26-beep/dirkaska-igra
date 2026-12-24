@@ -3,6 +3,7 @@
 //    its body has painted and striped vertices as the KAMEN's, and no near-black panel stands in for the paint
 //  - every one of the 16 window tints changes the glass (DELI.look.TINT: the glass's colour moved or a mirror on it; the clear ceramic
 //    film, 13, was a 0.12 of a near-glass colour and was seen on no car)
+//  - the sky mixed into the glass is never more than all of it (K236: blue patches on the mirror film, 7)
 //   node tests/garaza-barva-zatemnitev.test.js
 'use strict';
 const fs = require('fs');
@@ -66,6 +67,23 @@ check('NOSOROG MT, SKAKAČ, TIGER and ŠKORPIJON H have glass the tint finds (th
   check('and nothing without a tint, nor on the shared material', dress({ barva: 5 }, mk()) === null && dress({ zatemnitev: 4 }, m0) === null && m0.onBeforeCompile === k0);
   check('render.js dresses a body without a kit when it has a tint', /car\.deli && \(KE \? KE\.deli : car\.deli\.zatemnitev\)/.test(fs.readFileSync(path.join(ROOT, 'js/render.js'), 'utf8')));
 }
+
+// ---- the sky mixed into the glass: never more than all of it (K236) ----
+// (the mirror film (7) lifts the specular strength to × 2.8; mix(colour, sky, 2.8 × cgR) went past 1 and took red and green under 0: vivid
+// blue patches on the screen in the garage (TAIFUN LM, STRELA EV, KAZE RS, VIHAR V8). The real shader text is built here, render.js's sky
+// (CG_ENV) and then the car's dress, and the sky's share in every blend of it is worked out for the strongest shine)
+{ const m = /const CG_ENV = (\(\(\) => \{[\s\S]*?\}\)\(\));/.exec(fs.readFileSync(path.join(ROOT, 'js/render.js'), 'utf8')), sky = m ? vm.runInNewContext(m[1], { THREE }) : '';
+  const M = C.MODELS.find(m => m.id === 'lm'), over = [], seen = [];
+  for (let k = 1; k <= 16; k++) { const mat = new THREE.MeshPhongMaterial({ vertexColors: true }); mat.userData.dirt = { value: 0 };
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', sky); };
+    D.dress({ car: { deli: { zatemnitev: k } }, M, E: null, mat, body: null, bodyG: null, grp: null });
+    const sh = { uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>\n#include <specularmap_fragment>\n#include <envmap_fragment>' }; mat.onBeforeCompile(sh);
+    // (the three ways three.js blends the sky: mix(a, b, share), and + envColor.xyz * share)
+    const shares = [...sh.fragmentShader.matchAll(/(?:envColor\.xyz(?: \* specularStrength)?, |\+= envColor\.xyz \* )(.*?)( \);|;)/g)].map(x => x[1].trim());
+    const S = T[k].mirror ? 1 + T[k].mirror * 1.5 : 1 - 0.7 * T[k].a; seen.push(shares.length);
+    for (const e of shares) for (const cgR of [0.2, 0.6, 1]) { let v; try { v = vm.runInNewContext(e, { min: Math.min, max: Math.max, clamp: (x, a, b) => Math.min(b, Math.max(a, x)), specularStrength: S, cgR }); } catch (_) { v = NaN; }
+      if (!(v >= 0 && v <= 1)) over.push(`${k}: ${e} = ${v}`); } }
+  check('the sky\'s share in the glass stays within 0 to 1 at every one of the 16 tints (over 1: blue patches on the mirror film, 7)', seen.length === 16 && seen.every(c => c === 3) && !over.length, over.slice(0, 2).join(' | ') || `${seen[0]} blends`); }
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

@@ -373,6 +373,7 @@
           '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(' + (tol || 0.05).toFixed(3) + ', min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
+        .replace(/specularStrength \* cgR/g, 'min(1.0, specularStrength * cgR)')   // (the sky's share in render.js's CG_ENV: the mirror film's shine, × 2.8, took it past 1: vivid blue patches on the glass (K236))
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
     };
     mat.customProgramCacheKey = () => key0 + '|DL' + (tol || '');
