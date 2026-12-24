@@ -58,6 +58,25 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -6.012, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       barva: {}, luc_pod_avtom: {}, gume: {},
+      // (K105, to the KOLIBRI's level where a coach really has the part: docs/deli/lastovka.md) the indicators under the head lamps, on
+      // the sides ahead of the door's line and on the rear bumper; the extra lamps on the bumper and over it; the tow points on the
+      // bumpers' faces; the flaps behind the front wheels and behind the tag axle; the exhaust's tip under the rear bumper on the left
+      zmigavci: { front: { x: 6.032, y: 0.74, z: 0.88, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 5.5, y: 1.2, z: 1.262, host: 'body' }, rear: { x: -6.032, y: 0.62, z: 0.95, part: 'bumperR' } },
+      relijske_luci: { bumper: [6.03, 0.56, 0.4], nose: [6.03, 0.9], intake: [6.032, 0.62, 1.36, 0.18], roof: [5.2, 0.8], pod: [6.0, 1.1, 1.5, 0.9], foot: 1.08, part: 'bumperF' },
+      vlecne_kljuke: { f: [6.03, 0.5, 0.95], r: [-6.03, 0.56, 0.5] },
+      lovilci_blata: { x: [2.76, -5.19], z: [0.92, 1.24], y: [0.62, 0.24], parts: ['body', 'body', 'body', 'body'] },
+      auspuh: { x: -6.06, y: 0.43, z: 0.8, r: 0.05, len: 0.25, part: 'body' },
+      // the roof's free rear end between the rack and the wing: a roof hatch (streha), the aerials; a stub between the rack and the air conditioning
+      streha: { x0: -5.3, x1: -3.65, xf: -3.8, xr: -4.6, back: -5.3, part: 'body' },
+      antena: { x: -4.3, z: 0.7, fin: [-4.6, 0], front: [2.8, 0.6], whip: -4.0, part: 'body' },
+      // the stripes and the decals on the long flat sides and on the roof's free rear end; the fuel cap on the right side behind the front wheel; the calipers
+      crte: { z: [0.3, 0.5], x: [[-5.8, -3.6]], dy: 0.25, sx: [-5.8, 4.2] },
+      nalepke: { side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-5.3, -4.55], z: [0.3, 0.7] }, roof: { x: [-4.45, -3.7] } },   // (hood: on the roof's free rear end, the main loft),
+      zamasek: { x: 2.45, y: 0.95, z: 1.272, r: 0.06 },
+      celjusti: { r: [0.15, 0.27], a: [70, 125] },
+      // (hidden: round the engine at the rear; the springs and the dampers over the axles, the bars under the floor)
+      filter_zraka: { x: -5.5, y: 0.62, z: -0.75 }, akumulator: { x: -4.92, y: 0.62, z: -0.8 }, turbo: { x: -5.3, y: 0.62, z: 0.7, ic: [-5.24, 0.66, 0.7] }, cip: { x: -5.3, y: 1.21, z: 0.25 },
+      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.47 }, dim_gum: {},
     },
     look: {
       body: { len: 12.0, wid: 2.55, roofY: 3.52,
@@ -92,6 +111,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(5.5, 3.25, 0, 1.6, 0.18, [0.02, 0.02, 0.02], { dir: 'x' });   // the route display (dark, no lettering)
           K.box(4.1, 3.45, 0, 2.0, 0.18, 1.7, 0, WH);   // the air conditioning on the roof's front
           K.deli('krilo', () => {});   // (the garage's wing on the roof's rear edge: mounts.krilo; none stock)
+          for (const id of ['streha', 'antena']) K.deli(id, () => {});   // (the garage's roof hatch and aerials on the roof's free rear end: mounts.streha, mounts.antena; none stock)
           // the rack: the slats across the roof, a rail round them on short posts
           for (let x = RACK.x0 + 0.25; x < RACK.x1; x += 1.1) K.box(x, RACK.y - 0.05, 0, 0.06, 0.05, RACK.hz * 2, 0, RK);
           for (const sd of [-1, 1]) {
@@ -125,6 +145,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-6.012, 1.3, sd * 1.05, 0.14, 0.7, { host: sd < 0 ? 'tailL' : 'tailR' }); });
         // the tag axle's tyres (the body's own, 6 cm off the road: the body leans and sinks with them, down on them with its wheels off)
         for (const sd of [-1, 1]) K.tyre(TAG, K.M.rw + 0.06, sd * K.hw, { axis: 'z', face: sd, hi: true, style: 'truck', w: 0.32 });
+        // (the garage's parts with no stock piece: mounts.zmigavci ...)
+        for (const id of ['zmigavci', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'auspuh', 'crte', 'nalepke', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- inside (seen once a part is off): the driver's seat, the dashboard, the wheel; the rows of double seats either side of the
         // aisle; the engine at the rear ----
         const IN = { inner: true, part: 'body' };
@@ -133,6 +155,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cyl([5.24, 1.76, -0.62], [5.16, 1.88, -0.62], 0.23, [0.1, 0.1, 0.11], { n: 8, inner: true, part: 'body' });
         for (let x = 3.0; x > -4.5; x -= 1.2) for (const sd of [-1, 1]) K.seat(x, 1.72, sd * 0.68, { w: 0.92, back: 0.75, col: [0.22, 0.34, 0.5] });
         K.engine(-5.2, 0.6, 0, { l: 1.0, w: 0.9, h: 0.6, inner: true });
+        for (const id of ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts: none stock)
       },
     },
   });

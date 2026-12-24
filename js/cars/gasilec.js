@@ -57,7 +57,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 3.152, y: 1.0, z: 0.94, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 2.82, y: 0.98, z: 1.24, host: 'bumperF' },
         rear: { x: X1 - 0.006, y: 0.92, z: 0.66, part: 'body' } },
       relijske_luci: { bumper: [3.144, 0.56, 0.25], nose: [3.0, 1.36], intake: [3.003, 1.58, 1.86, 0.62], roof: [2.735, 0.6], pod: [2.98, 1.86, 1.36, 0.6], foot: 1.18, part: 'bumperF' },
-      // (streha) none: the light bar and the ladder over the cab's roof, the turntable and the hoses on the body's; no rear window
+      // (streha) the aerial on the cab's roof beside the ladder, behind the light bar (its radio's); no roof panel, scoop or louvres: the
+      // light bar and the ladder over the cab's roof, the turntable and the hoses on the body's; no rear window
+      antena: { x: 1.5, z: 0.85, fin: [1.35, 0.85], front: [1.95, 0.85], whip: 1.3, side: true, part: 'body' },
       // (zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); no exhaust of
       // the garage's and no boot; the tow points in place of the towing eye and under the rear step; the flaps behind the front wheels and
       // behind the rear ones
@@ -185,7 +187,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
           shutter(0, 1.7, X1 - 0.004, '-x', -1);                                                // the rear shutter
           for (let i = 0; i < 8; i++) K.rect(X1 - 0.004, 1.24, -1.05 + i * 0.3, 0.3, 0.36, i % 2 ? YEL : RED, { dir: '-x' });   // the chevrons under it (red and yellow fields)
-          K.deli('krilo', () => {});   // (the garage's wing on the roof's rear edge: mounts.krilo; none stock)
+          K.deli('krilo', () => {}); K.deli('antena', () => {});   // (the garage's wing on the roof's rear edge: mounts.krilo; none stock)
           // the turntable over the rear axle: its ring, the pedestal, the operator's stand, the lifting ram; the ladder's cradle behind the cab
           K.cyl([TX, YT + 0.05, 0], [TX, YT + 0.2, 0], 0.72, D, { n: 14 });
           K.box(TX - 0.2, YT + 0.2, 0, 0.9, 0.36, 0.9, 0, P);

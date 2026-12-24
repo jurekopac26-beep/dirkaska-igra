@@ -64,6 +64,7 @@ const inTyre = (p) => { let best = 0; for (const [hx, hz, front] of hubs) for (c
   if (Math.abs(lz) <= TW / 2 && q <= RW && RW - q > best) best = RW - q; } return best; };
 const ELS = Object.keys(MO).filter(id => D.has(id)), alone = {}, fails = [], floats = [], deep = [], bay = [], glass = [], tyres = [], parts = [], none = [];
 const mm = (v) => (v * 1000).toFixed(0) + ' mm';
+const REACH = KO.a + KO.b > 5 ? 14 : 4;   // (the rays' reach: 4 m; a coach 12 m long: its whole length, its front wall is the shell ahead of the engine's room)
 for (const id of ELS) { alone[id] = [];
   for (let k = 1; k <= 16; k++) {
     const O = L.optionGeo(R, VID, { [id]: k }, id, true), tag = id + k;
@@ -92,10 +93,10 @@ for (const id of ELS) { alone[id] = [];
     // its corners: how deep inside the shell (all six rays hit it), outside it (the bonnet's hidden parts), in a tyre's room
     const seen = new Set(); let dIn = 0, dOut = 0, ty = 0;
     for (const p of L.corners(O.P, O.part)) { const key = p.map(v => Math.round(v * 2e4)).join(); if (seen.has(key)) continue; seen.add(key);
-      const enc = DIRS.every(d => G.ray(p, d, 4) < Infinity), d = G.dist(p, 0.5).d;
+      const enc = DIRS.every(d => G.ray(p, d, REACH) < Infinity), d = G.dist(p, 0.5).d;
       // (the bay's hidden parts are drawn with the inner block: inside the shell with it, a car whose floor pan is in it (LEV R, ZMAJ 85 ...)
       // or whose bay has no lining (LEV S: its floor, the engine))
-      const encB = enc || (BAY.includes(id) && DIRS.every(q => GA.ray(p, q, 4) < Infinity));
+      const encB = enc || (BAY.includes(id) && DIRS.every(q => GA.ray(p, q, REACH) < Infinity));
       if (enc && d > dIn) dIn = d; if (!encB && d > dOut) dOut = d; if (!HID.includes(id)) ty = Math.max(ty, inTyre(p)); }
     if (!HID.includes(id) && dIn > DEEP) deep.push(tag + ' ' + mm(dIn));
     if (BAY.includes(id) && dOut > 0) bay.push(tag + ' ' + mm(dOut) + ' out');

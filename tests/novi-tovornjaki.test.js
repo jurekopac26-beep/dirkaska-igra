@@ -39,7 +39,7 @@ check('lastovka: one body of 12 m, no trailer, its mounts its own (the garage sh
   COACH.len === 12 && !COACH.trailer && Object.keys(COACH.def.mounts || {}).length >= 8, `${COACH.len} m, ${Object.keys(COACH.def.mounts || {}).length} mounts`);
 { const F = M('gasilec'), PT = C.partsOf(F), mt = Object.keys(F.def.mounts || {}).length;   // (the fire engine, the fiftieth car: docs/titan-cisterna.md, »GASILEC«)
   check('gasilec: one body under the garage\'s door (3.3 m), no trailer, its ladder and its light bar parts of its own, a mount for every part the TITAN has one for',
-    F.len <= 6.4 && F.def.parts.ht < 3.3 && !F.trailer && !!PT.ladder && !!PT.lightbar && mt === Object.keys(M('titan').def.mounts).length, `${F.len} m long, ${F.def.parts.ht} m tall, ${mt} mounts`); }
+    F.len <= 6.4 && F.def.parts.ht < 3.3 && !F.trailer && !!PT.ladder && !!PT.lightbar && mt >= Object.keys(M('titan').def.mounts).length, `${F.len} m long, ${F.def.parts.ht} m tall, ${mt} mounts`); }
 
 // the trailer's kingpin against the tractor's fifth wheel (m)
 const pinGap = (c) => { const T = c.tl, k = T.D.kp[0]; return Math.hypot(c.x + Math.cos(c.h) * k - (T.x - Math.cos(T.h) * T.cx), c.z + Math.sin(c.h) * k - (T.z - Math.sin(T.h) * T.cx)); };
