@@ -1,5 +1,4 @@
-// Slike šip prometnih vozil (#2098 K214): kombi (tf1, skupna lupina) in prometna vozila s svojo karoserijo (js/promet/*.js), po eno za vsako
-// predlogo šip, ki jo ima promet na progi. Kamera za avtom (vozilo povečano v kotu): celo vozilo, po 1. in 2. večjem trku ter ko so razbite vse šipe.
+// Slike šip prometa (#2098 K214): kombi (tf1, skupna lupina); z --ids še prometna vozila s svojo karoserijo (js/promet/*.js), ki so na progi. Kamera za avtom (vozilo povečano v kotu): celo vozilo, po 1. in 2. večjem trku ter ko so razbite vse šipe.
 //   node tools/trki/sipe-promet.mjs [--proga caracoles] [--out mapa] [--ids id,id]
 // V mapi (privzeto docs/slike/sipe-promet): <id>.webp (list 2 × 2) in izpis: razbite šipe po vsakem trku in poškodbe.
 import fs from 'node:fs';
@@ -15,7 +14,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase', damage: 2, weather: 'dry' }, { width: 960, height: 540 }, { seed: 7 });
   await startTrack(page, proga, 'traffic');
   const list = await page.evaluate((want) => { const g = window.__game, tf = g.race.tf, seen = {}, L = ['tf1'];
-    for (const M of tf.pm) { const k = Core.panesOf(M).map(q => q.id).join(' '); if (want.length ? want.includes(M.id) : !seen[k]) { seen[k] = 1; L.push(M.id); } } return L; }, want);
+    for (const M of tf.pm) { const k = Core.panesOf(M).map(q => q.id).join(' '); if (want.includes(M.id)) { seen[k] = 1; L.push(M.id); } } return L; }, want);
   fs.mkdirSync(OUT, { recursive: true });
   for (const id of list) {
     const res = await page.evaluate(async (id) => {
