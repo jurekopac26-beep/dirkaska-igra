@@ -467,7 +467,7 @@
       if (k === 3 && pitZone(bx, bz)) continue;   // (the pit building on the pit straight is the pit lane's garages, below)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, dnH = 1e9, riH = -1;   // (dnH, riH: how far beyond the road's barrier the house stands, the nearest sample)
-      for (const [cx, cz] of corners.concat([[bx, bz]])) { if (nearDD(cx, cz) < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
+      for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; if (n.i >= 0 && n.dd < dnH) { dnH = n.dd; riH = n.i; } y0 = Math.min(y0, nrGround(cx, cz)); }
       if (def.bldDeli && def.bldDeli[bi]) {   // (a house in its own parts, each as the map's outline and the LiDAR's roofs have it: none of the world's draws, so that all else stays where it was)
         if (!clash) { for (let q = 0; q < 4; q++) R(); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 3); }   // (the draws and the clearing of the house that stood here)
         for (const [x, z, l, w, h, kind, o] of def.bldDeli[bi]) {
