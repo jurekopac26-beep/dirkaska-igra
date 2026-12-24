@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(CARS).filter(f => f.endsWith('.js'))) {
 }
 // the traffic's vehicles (js/cars/promet.js, a row each: ['<id>', '<NAME>', …]): a record of theirs is checked by rule 2 as a car's
 const promet = new Map();
-for (const m of fs.readFileSync(path.join(CARS, 'promet.js'), 'utf8').matchAll(/^\s*\['(p[a-z]+)', '([^']+)', '/gm)) promet.set(m[1], m[2]);
+for (const m of fs.readFileSync(path.join(CARS, 'promet.js'), 'utf8').matchAll(/^\s*\['(p[a-z0-9]+)', '([^']+)', '/gm)) promet.set(m[1], m[2]);
 const datoteke = fs.readdirSync(DELI).filter(f => f.endsWith('.md')), zapisi = datoteke.map(f => f.slice(0, -3));
 
 const napake = [];
