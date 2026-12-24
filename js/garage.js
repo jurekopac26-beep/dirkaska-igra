@@ -88,6 +88,9 @@
     luc_pod_avtom: [[['Brez', 'None']], [['Enobarvna', 'One colour'], 'Blue', 2000], [['Barvna RGB', 'RGB'], 'RGB strips', 4000], [['Tekoča mavrica', 'Running rainbow'], 'Running rainbow', 6000]],
     zadnje_luci: [[['Žarnice', 'Bulbs']], [['LED', 'LED'], 'LED', 3000], [['LED-trak', 'LED strip'], 'LED strip', 6000], [['OLED', 'OLED'], 'OLED', 9000]],
     zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
+  // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
+  const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
+  const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el);
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
   // (an option's price: the drawer's own, else the shop's, GarageShop.price: the tyres on the regal on offer, 20 % off)
@@ -297,6 +300,15 @@
     prtljaznik: (t) => '<svg viewBox="0 0 44 44"><path d="M3 31v-6l6-2 6-7h12l8 6 6 2v7z" fill="#9aa2ae"/><path d="M9 23L4 12 1 13l5 11z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><circle cx="11" cy="32" r="4" fill="#1d1f24"/><circle cx="33" cy="32" r="4" fill="#1d1f24"/></svg>',
     zatemnitev: (t, j) => '<svg viewBox="0 0 44 44"><path d="M6 34V18l10-10h22v26z" fill="#8fc3ef"/><path d="M6 34V18l10-10h22v26z" fill="' + ['#1d1f24', '#6b7380', '#2b2e35', '#3a4a5c'][t] + '" opacity="' + [0.2, 0.4, 0.6, 0.8][j] + '"/><path d="M6 34V18l10-10h22v26z" fill="none" stroke="#c8ced8" stroke-width="2.5"/></svg>',   // (a window, darker tile by tile; A2 15. 12.)
     ogledala: (t) => '<svg viewBox="0 0 44 44"><path d="M6 30l6-4h4v6h-6z" fill="#6b7380"/><path d="M14 12h20a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H18a8 8 0 0 1-8-8v-6a4 4 0 0 1 4-4z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><path d="M16 15h17a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H19a5 5 0 0 1-5-5v-5a2 2 0 0 1 2-2z" fill="#8fc3ef"/></svg>',   // (the mirrors: a housing in the tab's shade, its glass; garaza-klik-deli, 24. 11.)
+    // (the rest of a car's mounts, 24. 12. 2026: the tab's tone on each)
+    relijske_luci: (t) => '<svg viewBox="0 0 44 44"><rect x="3" y="27" width="38" height="5" rx="2.5" fill="#4a5160"/>' + [9, 22, 35].map(x => '<circle cx="' + x + '" cy="19" r="6.5" fill="#fff1c4" stroke="' + TONE[t] + '" stroke-width="2.6"/>').join('') + '</svg>',
+    vlecne_kljuke: (t) => '<svg viewBox="0 0 44 44"><rect x="3" y="14" width="8" height="16" rx="2" fill="#4a5160"/><path d="M11 22h9" stroke="#7b8594" stroke-width="5"/><circle cx="29" cy="22" r="9" fill="none" stroke="' + TONE[t] + '" stroke-width="5"/></svg>',
+    lovilci_blata: (t) => '<svg viewBox="0 0 44 44"><circle cx="16" cy="22" r="13" fill="#1d1f24"/><circle cx="16" cy="22" r="6" fill="#9aa2ae"/><rect x="31" y="12" width="9" height="26" rx="1.5" fill="' + TONE[t] + '"/></svg>',
+    antena: (t) => '<svg viewBox="0 0 44 44"><path d="M4 37q18-9 36 0" fill="none" stroke="#7b8594" stroke-width="4" stroke-linecap="round"/><path d="M19 31L32 6" stroke="' + TONE[t] + '" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="31" r="4" fill="#1d1f24"/></svg>',
+    zaluzije: (t) => '<svg viewBox="0 0 44 44"><path d="M11 7h22l7 30H4z" fill="#8fc3ef"/>' + [13, 20, 27, 34].map((y, k) => '<path d="M' + (9.5 - k * 1.6) + ' ' + y + 'h' + (25 + k * 3.2) + '" stroke="' + TONE[t] + '" stroke-width="3.6" stroke-linecap="round"/>').join('') + '</svg>',
+    matice: (t) => '<svg viewBox="0 0 44 44"><path d="M22 4l15.6 9v18L22 40 6.4 31V13z" fill="' + TONE[t] + '"/><circle cx="22" cy="22" r="8" fill="#1d1f24"/><circle cx="22" cy="22" r="8" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/></svg>',
+    crte: (t, j, hex) => '<svg viewBox="0 0 44 44"><rect x="9" y="4" width="26" height="36" rx="8" fill="' + CSS(hex || 0x3b78d8) + '" stroke="#d6dde8" stroke-width="1.5"/><path d="M18 5v34M26 5v34" stroke="' + ['#eef0f3', '#ffc21a', '#ff8a1a', '#d8261d'][t] + '" stroke-width="4.4"/></svg>',
+    soncni_pas: (t) => '<svg viewBox="0 0 44 44"><path d="M12 10h20l5 24H7z" fill="#8fc3ef"/><path d="M12 10h20l1.7 8H10.3z" fill="' + TONE[t] + '"/><path d="M12 10h20l5 24H7z" fill="none" stroke="#c8ced8" stroke-width="2.5"/></svg>',
     celjusti: (t, j, hex) => { const c = [['#d8261d', '#ffc21a', '#d9a520', ''], ['#d8261d', '#ffc21a', '#d9a520', ''], ['#d8261d', '#ffc21a', '#d9a520', '#d8261d'], ['#e0362c', '#2f7fe0', '#e0b030', '#e0e4ea']][t][j] || CSS(hex || 0x3b78d8);
       return '<svg viewBox="0 0 44 44"><circle cx="22" cy="25" r="15" fill="#7b8594"/><circle cx="22" cy="25" r="5" fill="#4a5160"/><path d="M8 19.5a15 15 0 0 1 28 0l-6 2.6a8.6 8.6 0 0 0-16 0z" fill="' + c + '"/>' +
         (t === 2 && j === 3 ? '<path d="M22 10a15 15 0 0 1 14 9.5l-6 2.6A8.6 8.6 0 0 0 22 16.4z" fill="#1d1f24"/>' : '') + '</svg>'; },
@@ -502,6 +514,9 @@
       }
       if (c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
     }
+    {   // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the parts with no drawer, shelf or sure place to tap on the car, by a link out of their neighbour's menu; only those the car has, shows())
+      const rel = el !== 'servis' ? relOf(el) : [];
+      if (rel.length) html += '<div class="g-mx g-rel">' + rel.map(e => '<button data-mact="el:' + e + '">' + esc(L2(EL[e].n)) + ' ›</button>').join('') + '</div>'; }
     html += '<div class="g-mb"><button class="back" data-mact="close">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy' + (ok ? ' ok' : '') + '" data-mact="' + (D4[el] && m.stk ? 'stock' : 'buy') + '"' + (can ? '' : ' disabled') + '>' + esc(buy) + (note ? '<small>' + esc(note) + '</small>' : '') + '</button></div>';
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
@@ -766,7 +781,7 @@
       if (t.dataset.sc) { G.sound(S.sound); doStripe(t.dataset.sc === 'off' ? 'off' : +t.dataset.sc); return; }
       if (t.dataset.num) { G.sound(S.sound); doNum(+t.dataset.num); return; }
       if (t.dataset.tile) { G.sound(S.sound); const [a, b] = t.dataset.tile.split(',').map(Number); tile(a, b); return; }
-      if (t.dataset.mact) { G.sound(S.sound); if (t.dataset.mact === 'close') closeMenu(); else if (t.dataset.mact === 'buy') buyMenu(); else if (t.dataset.mact === 'stock') stock(); else if (t.dataset.mact === 'aero') { menu = null; openMenu({ el: 'aero', key: null, car: true }); } return; }
+      if (t.dataset.mact) { G.sound(S.sound); if (t.dataset.mact === 'close') closeMenu(); else if (t.dataset.mact === 'buy') buyMenu(); else if (t.dataset.mact === 'stock') stock(); else if (t.dataset.mact === 'aero') { menu = null; openMenu({ el: 'aero', key: null, car: true }); } else if (t.dataset.mact.slice(0, 3) === 'el:' && EL[t.dataset.mact.slice(3)]) { const e = t.dataset.mact.slice(3); menu = null; openMenu({ el: e, key: null, car: true }); } return; }
       if (t.dataset.mode) { const g = S.guide, fl = S.flag; S = t.dataset.mode === 'game' ? fromCareer() : profile(t.dataset.mode); S.demo = true; S.guide = g; S.flag = fl; save(); closeMenu(); markMode(); render(); carAgain(); return; }
     });
     document.addEventListener('pointerdown', () => G.sound(S.sound), { once: true });
@@ -1069,7 +1084,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { shows, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { shows, REL, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

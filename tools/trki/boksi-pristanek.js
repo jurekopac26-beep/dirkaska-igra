@@ -590,13 +590,19 @@ function netRun(name, lag, netPlace, o) {
   const v0 = { ax: A.vx, az: A.vz, bx: B.vx, bz: B.vz }; let pre = null, gapAt = null;
   const frames = Math.round(3.2 * 60), GA = lag ? ghost(S.B) : null, GB = lag ? ghost(S.A) : null, bufA = [], bufB = [], wire = [];   // (GA: B's car on A's phone)
   let sendT = -1e9;
+  // Realistična (c10, js/trki/splet.js): the grid numbers (A's phone decides), the ghosts moved on to now for the reckoning (zamik), and the
+  // pushes one phone decides taken by the other lat ms later (as the message of c11 will carry them)
+  const TS = C.TRKI_SPLET, hits = []; R.udarcev = 0;
+  if (lag && TS) { A.grid = GB.grid = 1; B.grid = GA.grid = 2; TS.zamik(GA, lag / 1000); TS.zamik(GB, lag / 1000); TS.oddaj(); }
   for (let fr = 0; fr < frames; fr++) {
     for (let s = 0; s < 2; s++) {
       const t = (fr * 2 + s + 1) * DT, bA = snap(A), bB = snap(B); if (t1 == null) pre = { ax: A.vx, az: A.vz, bx: B.vx, bz: B.vz, hA: A.h, hB: B.h };
       H.step(A, drive(A, S.A, t, t1)); H.step(B, drive(B, S.B, t, t1));
       const cA = snap(A), cB = snap(B); if (t1 == null && !R.u) { const cl = Math.hypot(A.vx - B.vx, A.vz - B.vz) || 1; R.u0 = [(A.vx - B.vx) / cl, (A.vz - B.vz) / cl, cl]; }
       if (!lag) { C.carCollide(A, B); }
-      else { C.carCollide(A, GA); C.carCollide(GB, B); }   // (the pair in the grid's order on both phones: A's car first)
+      else { if (TS) TS.korak(null, DT); C.carCollide(A, GA); C.carCollide(GB, B); }   // (the pair in the grid's order on both phones: A's car first)
+      if (lag && TS) { for (const u of TS.oddaj()) { R.udarcev++; hits.push({ at: t * 1000 + lat, u }); }
+        while (hits.length && hits[0].at <= t * 1000) { const u = hits.shift().u; C.netTake({ cars: u.za === 1 ? [A, GA] : [GB, B] }, u); } }
       const hitA = changed(A, cA), hitB = changed(B, cB);
       if ((hitA || hitB) && !R.u) R.u = R.u0;   // (u: the way A closed on B before the first touch, and that closing speed)
       if (R.u) { R.jA += (A.vx - cA[2]) * R.u[0] + (A.vz - cA[3]) * R.u[1]; R.jB += (B.vx - cB[2]) * R.u[0] + (B.vz - cB[3]) * R.u[1]; R.wA += Math.abs(A.w - cA[4]); R.wB += Math.abs(B.w - cB[4]); }
@@ -625,12 +631,15 @@ function netSpa(lag, netPlace, vA, vB) {
   const rA = mk(1), rB = mk(2), A = rA.player, B = rB.player, GA = rA.remotes[0], GB = rB.remotes[0], ch = Math.cos(T.hd[i]), sh = Math.sin(T.hd[i]);
   placeCar(A, T, T.px[i] - ch * 12, T.pz[i] - sh * 12, T.hd[i], vA / 3.6); placeCar(B, T, T.px[i], T.pz[i], T.hd[i], vB / 3.6);
   const bufA = [], bufB = [], wire = []; let sendT = -1e9, t1 = null, pre = null, end = null, nA = 0, nB = 0; const lat = 30;
+  const TS = C.TRKI_SPLET, hits = []; if (TS) { TS.zamik(GA, lag / 1000); TS.zamik(GB, lag / 1000); }   // (c10: as in netRun, here through the races' own queues)
   for (let fr = 0; fr < 3.2 * 60; fr++) {
     const now0 = fr * 1000 / 60; if (fr === 0) { bufA.push(netMsg(B, now0 - 200), netMsg(B, now0 - 100)); bufB.push(netMsg(A, now0 - 200), netMsg(A, now0 - 100)); for (const [buf, c] of [[bufA, B], [bufB, A]]) { buf[0].x = r2(c.x - c.vx * 0.2); buf[0].z = r2(c.z - c.vz * 0.2); buf[1].x = r2(c.x - c.vx * 0.1); buf[1].z = r2(c.z - c.vz * 0.1); } netPlace(GA, bufA, now0, lag); netPlace(GB, bufB, now0, lag); }
     for (let s = 0; s < 2; s++) {
       const t = (fr * 2 + s + 1) * DT; if (t1 == null) pre = { a: sp(A), b: sp(B) };
       for (const c of [A, B]) { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; c.hitCar = 0; }
+      if (TS) while (hits.length && hits[0].at <= t * 1000) { const w = hits.shift(); TS.prejmi(w.to, w.u); }
       rA.step(DT); rB.step(DT);
+      if (TS) { for (const u of TS.oddaj(rA)) hits.push({ at: t * 1000 + lat, to: rB, u }); for (const u of TS.oddaj(rB)) hits.push({ at: t * 1000 + lat, to: rA, u }); }
       if (A.hitCar > 0) nA++; if (B.hitCar > 0) nB++;
       if ((A.hitCar > 0 || B.hitCar > 0) && t1 == null) t1 = t;
       if (t1 != null && end == null && t - t1 >= 1.0) end = { a: sp(A), b: sp(B) };

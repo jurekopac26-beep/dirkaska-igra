@@ -28,13 +28,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         bumperR: { m: 3, f: 0.12 },
       },
     },
-    // where the garage's parts go (js/deli.js): 10 of the 38 (docs/deli.md, Dirkalni): the wing on the rear bumper, the exhaust's rear
+    // where the garage's parts go (js/deli.js): 11 of the 38 (docs/deli.md, Dirkalni): the wing on the rear bumper, the exhaust's rear
     // silencer and tips, the rims, the brakes and the nuts on its wheels, the calipers, the paint's finish, the underglow, the tyres and
     // their smoke. Left out: what lies on a body's loft (a kart has none: bonnet, stripes, decals, sun strip, roof and its scoop, doors,
     // mirrors, boot, tinted glass, louvres, mudflaps), the grille and the lamps (none on a kart; the sets are a car's in size), the aerial
     // (a roof's fins), the aero kit (a lip or a diffuser under a bumper 5 cm off the ground would be in it), the tow hooks (the nose ends
     // in a 2 cm edge), the fuel cap (the tank's is on its top, between the driver's legs), the parts under a bonnet (nothing to hide them:
-    // the engine, the airbox and the battery in full view) and the springs, dampers and bars (the frame is the suspension)
+    // the engine, the airbox and the battery in full view) and the springs and dampers (the frame is the suspension). The bars: a kart's
+    // torsion bars, one across the front under the nose between the bumper's lower bars (ahead of the pedals and the track rods), one across the rear between the rails' ends behind the axle (clear of the chain's guard, the disc and the pump; none stock)
     mounts: {
       // (zadaj) the wing on the rear bumper's top, as a superkart's, small; the exhaust's tips by the stock chamber's
       // end, the rear silencer across behind the seat (a centre exit's right of the middle: its silencer on the chamber's end)
@@ -43,6 +44,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       platisca: {},
       zavore: { s: 1 }, matice: { k: 3, r: 0.2 },
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.035, 0.07], a: [70, 125] }, dim_gum: { w: 0.2 },
+      stabilizatorji: { in: 0.2, floor: [0.05, 0.06], at: [[0.77, 0.078, 0.155, 0.052], [-0.65, 0.068, 0.282]] },
     },
     // the look: no loft (a kart is tubes and plastic): every piece drawn in an explicit part (KIT API v1, render.js): the frame, the floor
     // tray, the seat, the steering, the engine with its exhaust and the driver in 'body' (its underbody for the garage's view from below in the inner block); the front fairing with its front panel ('nose'), the
@@ -329,7 +331,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bar([0.3, 0.173, -0.05], [0.24, 0.2, -0.09], 0.004, HOSE2); bar([0.24, 0.2, -0.09], [0.225, 0.08, -0.115], 0.004, HOSE2);   // the tank's breather
         });
         K.part('bumperR', () => K.deli('krilo', () => {}));   // (the garage's wing on the rear bumper: none stock)
-        for (const id of ['celjusti', 'dim_gum']) K.deli(id, () => {});   // (the garage's calipers, the tyre smoke: none stock)
+        for (const id of ['celjusti', 'dim_gum', 'stabilizatorji']) K.deli(id, () => {});   // (the garage's calipers, the tyre smoke: none stock)
       },
     },
   });
