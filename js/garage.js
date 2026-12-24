@@ -621,7 +621,10 @@
   // the ones lit by a tap too, and the tail lamps' glow of that test. The car whose lamps went back to stock, null: none waiting)
   let lampsOut = null;
   function lampsStock() { const id = lampsOut, cv = G.cur; lampsOut = null; if (!id || id !== S.car || !cv || !cv.M || cv.M.id !== id || C().parts.zarometi) return;
-    (cv.head || []).forEach((s, i) => { if (G.lampT && G.lampT(i)) G.lamp(i, false); s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); });
+    // (K231, 24. 12.: lamps lit by a tap: that tap forgotten, not kept as »put out by a tap«, which would keep the next lamps bought dark
+    // through their own test. Garage3D forgets a car's taps when the lamps of another id are set: here for that one call a car of no id)
+    if (G.lampT && [0, 1].some(i => G.lampT(i))) { const M0 = cv.M; cv.M = Object.assign({}, M0, { id: null }); try { G.lamp(0, false); } finally { cv.M = M0; } }
+    (cv.head || []).forEach((s) => { s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); });
     for (const s of cv.tailG || []) { s.material.opacity = 0; s.visible = false; } }   // (the tail lamps' faint glow of the lamps' test too)
   // PREJ/POTEM (the plates' common end): when the show is over, a button shows the car as it was before the part or the paint and
   // again as it is now (at once, the same view); gone with the next show, a menu or another car (the car as it is now back first)
