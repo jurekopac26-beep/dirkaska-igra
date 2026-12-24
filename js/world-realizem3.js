@@ -115,7 +115,7 @@
   const wetHook = (out, K3W) => {
     if (!out.dyn || out.dyn.wet) return false;   // (a world with its own: leave it)
     const nop = { setScalar() {}, setHex() {} };
-    out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { K3W.value = Math.min(1, Math.max(0, (1 - v) / 0.2)); } } }, base: { sh: 0, sp: 0 } };
+    out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { K3W.value = Math.min(1, Math.max(0, (1 - v) / 0.2)); if (out.dyn.seaWet) out.dyn.seaWet(K3W.value); } } }, base: { sh: 0, sp: 0 } };
     return true;
   };
 

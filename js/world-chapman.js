@@ -57,8 +57,16 @@
     if (h !== h) { h = chH(G.x0 + i * VRC, G.z0 + j * VRC); if (T.def.prostDoOgraje) h = API.vrClear(G.x0 + i * VRC, G.z0 + j * VRC, h); G.h[k] = h; G.dd[k] = CAN.i >= 0 ? CAN.dd : 999; }   // (def.prostDoOgraje: js/world-vrsic.js vrClear)
     return h;
   }
+  function chDia(i, j) {   // a steep cell cut along its other diagonal, where that one runs along the edge of the cliff (one diagonal everywhere cut a cliff that runs along the other into a row of teeth).
+    // Only below the road and 40 m or more from it: the hill beside the road stays as it was measured for the driving (def.hills, tools/chapman-hribi.mjs)
+    const G = API.VR.G, D = G.dia || (G.dia = new Int8Array(G.nx * G.nz)), k = clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1); if (D[k]) return D[k] > 0;
+    const a = chGH(i, j), b = chGH(i + 1, j), c = chGH(i, j + 1), d = chGH(i + 1, j + 1), u = Math.abs(b - c); let f = u > 2 && Math.abs(a - d) < u - 0.5;
+    if (f && G.dd[k] < 40) { const o = Object.assign({}, CAN), n = caNear(G.x0 + (i + 0.5) * VRC, G.z0 + (j + 0.5) * VRC); f = n.i >= 0 && Math.max(a, b, c, d) < n.h + 0.5; Object.assign(CAN, o); }   // (CAN is shared: a caller may still be reading its own)
+    D[k] = f ? 1 : -1; return f;
+  }
   function chGround(x, z) {   // height of the terrain mesh surface (the same two triangles per cell as the tiles)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+    if (chDia(i, j)) { const a = chGH(i, j), d = chGH(i + 1, j + 1); if (u >= v) { const b = chGH(i + 1, j); return a + u * (b - a) + v * (d - b); } const c = chGH(i, j + 1); return a + v * (c - a) + u * (d - c); }
     if (u + v <= 1) { const a = chGH(i, j); return a + u * (chGH(i + 1, j) - a) + v * (chGH(i, j + 1) - a); }
     const d = chGH(i + 1, j + 1); return d + (1 - u) * (chGH(i, j + 1) - d) + (1 - v) * (chGH(i + 1, j) - d);
   }
@@ -104,19 +112,30 @@
   function chGNor(x, z) {   // the terrain tiles' own smooth normal at (x, z) (bilinear over the grid vertices, as chGCol)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
     for (const [a, b, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const ii = i + a, jj = j + b;
-      const nx = (chGH(ii - 1, jj) - chGH(ii + 1, jj)) / (2 * VRC), nz = (chGH(ii, jj - 1) - chGH(ii, jj + 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz); o[0] += nx / l * w; o[1] += w / l; o[2] += nz / l * w; }
+      let nx = (chGH(ii - 1, jj) - chGH(ii + 1, jj)) / (2 * VRC), nz = (chGH(ii, jj - 1) - chGH(ii, jj + 1)) / (2 * VRC); const q = chCliffN(ii, jj, nx, nz); if (q) { nx = q[0]; nz = q[1]; } const l = Math.hypot(nx, 1, nz); o[0] += nx / l * w; o[1] += w / l; o[2] += nz / l * w; }
     const l = Math.hypot(o[0], o[1], o[2]); return [o[0] / l, o[1] / l, o[2] / l];
   }
   function chTileOn(ti, tj) {   // 0: none, 1: full tile (5 m cells), 2: coarse outer ring (10 m cells, in the haze); round the start wider (the beach of Hout Bay)
     const G = API.VR.G, L = VRC * VRT, x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = vrDist(x, z), df = Math.hypot(x - API.VR.st[0], z - API.VR.st[1]);
     return d < 300 ? 1 : d < 430 || df < 560 ? 2 : 0;
   }
+  // the cliff below the road: its foot and edge run obliquely over the 5 m grid, so neighbouring vertices fall by turns on the verge and on the drop and
+  // the grid's own normals drew it as a row of dark and light teeth (the worst in the moonlight). Its light from the mean slope of 25 m of the face
+  // (heights untouched): -> [nx, nz] of the slope blended by the weight, or null away from such a face
+  function chCliffN(i, j, nx, nz) {
+    const G = API.VR.G, dd = G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]; if (!(dd > 2.5 && dd < 60) || Math.hypot(nx, nz) < 0.35) return null;
+    const n = caNear(G.x0 + i * VRC, G.z0 + j * VRC); if (n.i < 0) return null;
+    const w = sstep(2.5, 6, dd) * sstep(60, 45, dd) * sstep(0.8, 2.5, n.h - chGH(i, j)); if (w <= 0) return null;
+    let a = 0, b = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { a += chGH(i + u - 1, j + v) - chGH(i + u + 1, j + v); b += chGH(i + u, j + v - 1) - chGH(i + u, j + v + 1); }
+    return [lerp(nx, a / (50 * VRC), w), lerp(nz, b / (50 * VRC), w)];
+  }
   function chTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by chCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = chGH(i, j);
-      let nx = -(chGH(i + st, j) - chGH(i - st, j)) / (2 * VRC * st), nz = -(chGH(i, j + st) - chGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
+      let nx = -(chGH(i + st, j) - chGH(i - st, j)) / (2 * VRC * st), nz = -(chGH(i, j + st) - chGH(i, j - st)) / (2 * VRC * st); { const q = st === 1 ? chCliffN(i, j, nx, nz) : null; if (q) { nx = q[0]; nz = q[1]; } }
+      const l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = chCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
@@ -127,7 +146,7 @@
       if (nb(ti, tj - 1) === 2) fix(0, 1); if (nb(ti, tj + 1) === 2) fix(m * n, 1); if (nb(ti - 1, tj) === 2) fix(0, n); if (nb(ti + 1, tj) === 2) fix(m, n);
     }
     const idx = new Uint16Array(m * m * 6); k = 0;
-    for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1; idx[k++] = p; idx[k++] = c; idx[k++] = q; idx[k++] = q; idx[k++] = c; idx[k++] = d; }
+    for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1, f = st === 1 && chDia(i0 + a, j0 + b); idx[k++] = p; idx[k++] = c; idx[k++] = f ? d : q; idx[k++] = f ? p : q; idx[k++] = f ? d : c; idx[k++] = f ? q : d; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -328,6 +347,11 @@
       }
       for (const [a, b, c2, d2] of [[X0 - 3000, Z0 - 3000, X0, Z1 + 3000], [X0, Z1, X1 + 3000, Z1 + 3000]]) {   // the open ocean beyond the model: west and south of it
         const A = [a, seaY, b], B = [c2, seaY, b], C = [c2, seaY, d2], E = [a, seaY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
+      // in the rain the sea mirrors the grey overcast instead of the blue sky: its colour drawn towards a grey green, the sun's glitter gone (js/world-realizem3.js hands over the water on the road, 0..1)
+      { const W = { value: 0 }, sp = wMat.specular.clone(); out.dyn.seaWet = (w) => { W.value = w; wMat.specular.copy(sp).multiplyScalar(1 - 0.75 * w); };
+        wMat.onBeforeCompile = (sh) => { sh.uniforms.chWet = W; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 1.03, 1.02 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.95 + 0.02 ), 0.72 * chWet );'); };
+        wMat.customProgramCacheKey = () => 'chSea'; }
       sc.addTo(root, wMat, false, true); out.dyn.water = tex.water; out.sea = seaY;
       // the haze over the bay: 4 x the reach of the track's own (about 750 m instead of 190 m), so that from the road 25-135 m above the
       // water the blue surface shows wherever it is in the frame and fades into a soft horizon (with the short haze the whole right side
@@ -346,7 +370,7 @@
           const y = seaY + 0.06, q = 0.6 * rpHash(Math.round(x0), Math.round(z0)), A = [x0, y, z0], B = [x0 + cs, y, z0], C = [x0 + cs, y, z0 + cs], E = [x0, y, z0 + cs], c = F(al * (0.7 + q));
           const gq = fc.get(x0, z0); gq.A = true; gq.quadUp(A, B, C, E, [c, c, c, c], [uv(x0 * 3, z0 * 3), uv((x0 + cs) * 3, z0 * 3), uv((x0 + cs) * 3, (z0 + cs) * 3), uv(x0 * 3, (z0 + cs) * 3)]);
         }
-        fc.addTo(root, fm, false, false); }
+        out.dyn.foam = fm; fc.addTo(root, fm, false, false); }
       // the land beyond the corridor (the bay's shores, The Sentinel, the mountain behind): a coarse 32 m mesh of the model, sunk under the corridor's tiles
       const fg = new GB(true), fc = (x, z, h) => { const c = chCol(x, z, h, 0.8, 999); return [c[0] * 0.92, c[1] * 0.94, c[2] * 0.98]; }, cs = D.cell;
       const fh = (x, z) => chFar(x, z) - 40 * sstep(480, 380, vrDist(x, z));
@@ -1042,6 +1066,7 @@
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.62 * nk * (1 - 0.65 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk);
         if (nk > 0.25) { moon.color.setHex(0xa4b8ff); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
+        if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
         const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; tn.material.color.setScalar(nk); } }; }
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
