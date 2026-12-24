@@ -33,6 +33,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the barrier on the right drawn in past the spring (its trough 1.6 m from the asphalt, js/world-sipka.js), 1.45 m from the edge, so that
     // no car, a long one along the road either, reaches into the stone; the road, its line and its width as they are (tests/sipka.test.js)
     walls: [[2162, 2173, 1, 1.45, 5]],
+    // (hillAt: the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«. The one such place here (docs/ograja-hrib.md): 4446 to 4488 m
+    // after the start on the left, the bank up to the upper leg of the hairpin (the ground behind the barrier line 0.3 to 2.7 m up at 3 m, 2.2 to 6.1 m at 6 m; DEM). No rail and
+    // no ditch there (js/world-prelaz.js), the car runs up into the bank: def.hills, written by tools/sipka-hribi.mjs from the terrain inside these stretches only)
+    hillAt: [[4446, 4488, -1]],
+    hills: { n: 2585, d: [0.3,1.2,2.1,3,4,5,6], L: [[2302,"10699A9V10006MNa1267787p10068BMv10047FMq254677Cr8415IJJs17GHIIIqHDBDFFEm997BMMMh43MQSSTZ5DIKMMARIFBACGIJD88AELOEG538QPPA643MTTT8629RTUS922HOSRSA12KOQRM511NOHDDB12FDDEEQ"]], R: [] },
     elev: SIPKA_H.map((h, i) => [i / (SIPKA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {cs:[159,167,180],wet:{cs:[194,203,219]},winter:{cs:[188,197,212],wet:{cs:[231,243,261]}}},
