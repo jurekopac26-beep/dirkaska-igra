@@ -138,7 +138,9 @@
   }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function pkTreeline(x, z) {   // ragged; ~45 % of the climb (Realizem G: where the measured share of trees beside the real road puts it, pkPasovi)
-    if (PKB) return pkTab(PKB.tl, pkU(PKB.q1, pkTn(x, z))) + 5; return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }
+    if (PKB) return pkTab(PKB.tl, pkU(PKB.q1, pkTn(x, z))) + 5; return pkTreeline0(x, z); }
+  // the game's own line, without the measurement: the people and what stands with them (round 5, round 4b's verge) keep to it, so the measured line does not change their number
+  function pkTreeline0(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }
   // the measured line's raggedness: a fifth of the old noise (tongues ~65 m) and two finer ones (~38 m, ~18 m), so that every twentieth of the road has
   // enough tongues and gaps beside it for its measured share (with the old noise alone the W's, two belts, lay in one gap: 42 % wooded for 70 %)
   const pkTn = (x, z) => 0.2 * PK.n1(x * 1.7, z * 1.7) + 0.4 * PK.n2(x, z) + 0.4 * PK.n4(x * 1.3 + 17, z * 1.3 - 9);
@@ -2338,7 +2340,7 @@
     const free = (x, z, d) => pkNear(x, z).dd >= (d == null ? 1.5 : d) && !K.excluded(x, z);
     // (an exclusion circle that cannot move a tree: the forest draws its random stream per accepted tree, so one tree less would re-roll the whole forest;
     // only where no tree can grow: above the treeline, within 3 m of the barrier, or where the circles already there keep them off)
-    const safeEx = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, w]) => [x + u * r, z + w * r]).every(([a, b]) => gy(a, b) > pkTreeline(a, b) + 13 || pkNear(a, b).dd < 3 || K.excluded(a, b));
+    const safeEx = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, w]) => [x + u * r, z + w * r]).every(([a, b]) => gy(a, b) > pkTreeline0(a, b) + 13 || pkNear(a, b).dd < 3 || K.excluded(a, b));
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     const lowY = (x, z, r) => Math.min(gy(x, z), gy(x + r, z), gy(x - r, z), gy(x, z + r), gy(x, z - r));
     const stoneC = [[0.52, 0.46, 0.42], [0.45, 0.43, 0.41], [0.57, 0.51, 0.46], [0.4, 0.38, 0.36], [0.6, 0.53, 0.47]];
@@ -2354,7 +2356,7 @@
     /* ---- stones and rock debris on the verge: fallen from the cuts on the high side, pushed off the road by the graders; more above the treeline ---- */
     let nSt = 0;
     for (const side of [-1, 1]) for (let s = sStart + 20; s < sFin + 30; s += 9 + R() * 10) {
-      const [x0, z0, i] = fr(s, side, 0), up = gy(...fr(s, side, 8)) > T.hy[i] + 1, bare = T.hy[i] > pkTreeline(x0, z0), p = (bare ? 0.75 : 0.45) * (up ? 1.2 : 0.8);
+      const [x0, z0, i] = fr(s, side, 0), up = gy(...fr(s, side, 8)) > T.hy[i] + 1, bare = T.hy[i] > pkTreeline0(x0, z0), p = (bare ? 0.75 : 0.45) * (up ? 1.2 : 0.8);
       if (R() > p) continue;
       const v = 1.8 + R() * 2.4, [x, z] = fr(s, side, v); if (!free(x, z) || pkSlope(x, z) > 1.1) continue;
       const col = stoneC[Math.floor(R() * stoneC.length)], gc = pkGCol(x, z), c = [lerp(col[0], gc[0], 0.25), lerp(col[1], gc[1], 0.25), lerp(col[2], gc[2], 0.25)];
@@ -2462,7 +2464,7 @@
     const hard = (x, z) => { for (const e of K.excl) if (!K.crSoft.has(e) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };   // buildings, pads, landmarks (not the crowds' tree-only circles)
     // (an exclusion circle that cannot move a tree: the forest draws its random stream per accepted tree, so one tree less would re-roll the whole forest;
     // only where no tree can grow: above the treeline, within 3 m of the barrier, or where the circles already there keep them off)
-    const safeEx = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, w]) => [x + u * r, z + w * r]).every(([a, b]) => gy(a, b) > pkTreeline(a, b) + 13 || pkNear(a, b).dd < 3 || K.excluded(a, b));
+    const safeEx = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, w]) => [x + u * r, z + w * r]).every(([a, b]) => gy(a, b) > pkTreeline0(a, b) + 13 || pkNear(a, b).dd < 3 || K.excluded(a, b));
     const busy = (x, z, r) => { const L = CR.ppl.map.get(Math.floor(x / CR.ppl.size) + ',' + Math.floor(z / CR.ppl.size)); if (!L) return false; for (let q = 0; q < L.length; q += 9) if ((L[q] - x) ** 2 + (L[q + 2] - z) ** 2 < r * r) return true; return false; };
     const fr = (s, side, v) => { const q = crAt(s), o = side * ((side > 0 ? q.br : q.bl) + v); return [q.px + q.nx * o, q.pz + q.nz * o, q.i]; };
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
