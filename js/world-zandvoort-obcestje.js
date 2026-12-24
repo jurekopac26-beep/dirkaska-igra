@@ -107,7 +107,7 @@
     // what is laid on the ground goes into a mesh per material (0 asphalt, 1 sand, 2 grass) and 240 m square (fewer draws; the frame still leaves out most), so three.js leaves out of
     // the frame what is out of view (one mesh over the whole circuit was drawn every frame: ~90k indices more at every place on the lap)
     const TILE = 240, tiles = new Map();
-    const rbAt = (mt, x, z) => { const key = mt + ',' + Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(key); if (!t) tiles.set(key, t = { mt, rb: new RB(true) }); return t.rb; };
+    const rbAt = (mt, x, z) => { const key = mt + ',' + Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(key); if (!t) tiles.set(key, t = { mt, rb: new RB(true, mt === 3) }); return t.rb; };   // (3: the trampled fields, sand fading out at the edge)
 
     // the car parks are laid in 4 m cells (PC, their triangles straight between the corners), the ways in 2.5 m rows: over a car park a way
     // lies on the car park's own triangles (parkY), or it sank under them here and there and showed in pieces
@@ -122,13 +122,62 @@
     // the ponds' cells (js/world-zandvoort.js: API.zvPond, OSM natural=water on 5 m cells): a path OSM leads through one ends at its shore
     const wet = (x, z) => { const P = A.zvPond && A.zvPond(); return !!P && P.f(x, z) > 0.15; };
 
-    // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; cut where they run inside the barriers;
+    // a cell by the barriers cut along the line 1.5 m past them (whole cells left out made a saw's edge) and 0.6 m past the pit lane's outer
+    // edge (the field right of the pit entry lay over half the lane, ~4070-4130 m)
+    const sd = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
+    const free = (x, z, m = 1.5, g = 0.6) => {   // (m: how far past the barrier, g: past the pit lane)
+      const n = nrNear(x, z), i = n.i; if (i < 0) return 1; if (n.dd < m) return 0; if (!T.def.pit) return 1;
+      const s = i * T.ds, u = T.pitLead(s), p = u < 0 ? T.pitAt(s) : null, hi = u >= 0 ? T.w + 0.1 + 7 * u : p ? p.lout : 0;
+      if (!hi) return 1; const o = ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd; return o > 0 && o < hi + g ? 0 : 1; };
+    const edge = (P, m, g) => {
+      const n = P.length / 2, F = []; let q = 0; for (let k = 0; k < n; k++) q += F[k] = free(P[2 * k], P[2 * k + 1], m, g);
+      if (q === n) return P; if (!q) return null;
+      const R = [];
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n, ax = P[2 * k], az = P[2 * k + 1], bx = P[2 * j], bz = P[2 * j + 1];
+        if (F[k]) R.push(ax, az);
+        if (F[k] !== F[j]) { let t0 = 0, t1 = 1; for (let it = 0; it < 7; it++) { const t = (t0 + t1) / 2; if (free(ax + (bx - ax) * t, az + (bz - az) * t, m, g) === F[k]) t0 = t; else t1 = t; } R.push(ax + (bx - ax) * t0, az + (bz - az) * t0); }
+      }
+      return R.length < 6 ? null : R;
+    };
+    // where the game's barrier stands wider than the real one and runs over a way beside it for a stretch, the way goes round just past it (as the
+    // marshals' huts do), at most ASIDE m off its line, easing in and out; a way that goes deeper (onto the circuit, or a corner of it) keeps its line
+    const ASIDE = 6, aside = (pts, hw) => {
+      const n = pts.length / 2, m = hw + 1.25, D = [], q = [];
+      for (let k = 0; k < n; k++) { const o = nrNear(pts[2 * k], pts[2 * k + 1]), i = o.i, l = i < 0 ? 0 : (pts[2 * k] - T.px[i]) * T.nx[i] + (pts[2 * k + 1] - T.pz[i]) * T.nz[i]; D.push(i < 0 ? 1e9 : Math.abs(l) - (l > 0 ? T.br[i] : T.bl[i])); q.push([i, l > 0 ? 1 : -1]); }
+      const G = new Float64Array(n);
+      for (let a = 0; a < n;) {
+        if (D[a] >= m + 2) { a++; continue; }
+        let b = a, lo = 1e9; while (b < n && D[b] < m + 2) lo = Math.min(lo, D[b++]);
+        if (lo < m && m - lo <= ASIDE && a && b < n) for (let k = a; k < b; k++) { const t = m - D[k]; G[k] = t > 2 ? t : (t + 2) * (t + 2) / 8; }
+        a = b;
+      }
+      const RW = 5, M = G.map((_, k) => Math.max(...G.subarray(Math.max(0, k - RW), k + RW + 1)));   // (the widest within RW rows, then their mean: an even bend, nowhere less than G)
+      for (let k = 1; k < n - 1; k++) {
+        const r = Math.min(RW, k, n - 1 - k); let g = 0; for (let j = k - r; j <= k + r; j++) g += M[j] / (2 * r + 1);
+        const [i, sd] = q[k]; if (g > 0 && i >= 0) { pts[2 * k] += T.nx[i] * sd * g; pts[2 * k + 1] += T.nz[i] * sd * g; }
+      }
+    };
+    // a way's end that meets no other way and no car park (in OSM the way simply ends there): rounded, not cut square
+    const loose = (W, x, z) => !inPark(x, z) && !WAYS.some((V) => { if (V === W) return false; const r = WK[V[0]][0] + 1; for (let q = 1; q + 3 < V.length; q += 2) { const ax = V[q], az = V[q + 1], ux = V[q + 2] - ax, uz = V[q + 3] - az, t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < r) return true; } return false; });
+
+    // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; where they run onto the circuit cut along the
+    // barrier's own line (BAR m past it: the way goes under it, no square end in the grass before it);
     // a stretch goes into the tile of the row it ends at (the row before it copied there when the tile changes)
+    const BAR = 0.3;
     for (const W of WAYS) {
       const [hw, mt, col] = WK[W[0]], U = mt ? 4 : 3, up = mt ? 0.1 : 0.13, pts = [], lift = [];   // (up: the asphalt over the sand where two ways cross)
       for (let q = 1; q + 3 < W.length; q += 2) {
         const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2.5));
         for (let t = q > 1 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
+      }
+      aside(pts, hw);
+      const wd = [];   // (the half width of the rows of a rounded end)
+      for (const e of [0, 1]) {
+        const L = pts.length, i0 = e ? L - 2 : 0, x = pts[i0], z = pts[i0 + 1], j = e ? L - 4 : 2, ux = pts[j] - x, uz = pts[j + 1] - z, l = Math.hypot(ux, uz); if (l < 1 || !loose(W, x, z)) continue;
+        const R = Math.min(hw, l * 0.9), add = [0.12, 0.35, 0.65, 1].map(t => [x + ux / l * R * t, z + uz / l * R * t, hw * Math.sqrt(1 - (1 - t) * (1 - t))]);
+        if (e) { const n = L / 2 - 1; pts.splice(L - 2, 0, ...add.reverse().flatMap(p => [p[0], p[1]])); add.forEach((p, k) => { wd[n + k] = p[2]; }); wd[n + 4] = 0.05; }
+        else { pts.splice(2, 0, ...add.flatMap(p => [p[0], p[1]])); wd[0] = 0.05; add.forEach((p, k) => { wd[1 + k] = p[2]; }); }
       }
       const nrm = (k) => { const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1; return [-dz / dl, dx / dl]; };
       for (let k = 0; k + 2 < pts.length; k += 2) {   // (over a car park: how far its triangles rise over the way's between these two rows)
@@ -144,14 +193,26 @@
       }
       const W1 = []; for (let k = 0; k < pts.length; k += 2) W1.push(wet(pts[k], pts[k + 1]) ? 1 : 0);
       for (let a = 0; a < W1.length;) { let b = a; while (b < W1.length && W1[b] === W1[a]) b++; if (!W1[a] && b - a < 6 && b - a < W1.length) W1.fill(1, a, b); a = b; }   // (no piece under 15 m left at the water)
-      let prev = null, pi = -1, prb = null, along = 0, pAl = 0;
+      const toBar = (p, q) => {
+        const a = nrm(p), b = nrm(q), ha = wd[p / 2] ?? hw, hb = wd[q / 2] ?? hw, L = Math.hypot(pts[q] - pts[p], pts[q + 1] - pts[p + 1]), v0 = along - (q === cur ? L : 0);
+        const P = edge([pts[p] - a[0] * ha, pts[p + 1] - a[1] * ha, pts[p] + a[0] * ha, pts[p + 1] + a[1] * ha, pts[q] + b[0] * hb, pts[q + 1] + b[1] * hb, pts[q] - b[0] * hb, pts[q + 1] - b[1] * hb], BAR, 0.1); if (!P) return;
+        const rb = rbAt(mt, (pts[p] + pts[q]) / 2, (pts[p + 1] + pts[q + 1]) / 2), n = P.length / 2, b0 = rb.n, dx = (pts[q] - pts[p]) / (L || 1), dz = (pts[q + 1] - pts[p + 1]) / (L || 1);
+        for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1], u = x - pts[p], w = z - pts[p + 1], al = u * dx + w * dz, t = Math.min(1, Math.max(0, al / (L || 1)));
+          rb.row([[x, nrGround(x, z) + up + (lift[p] || 0) * (1 - t) + (lift[q] || 0) * t, z]], [col], [[(w * dx - u * dz) / U, (v0 + al) / U]]); }
+        for (let k = 1; k + 1 < n; k++) rb.I.push(b0, b0 + k, b0 + k + 1);
+        exclPush((pts[p] + pts[q]) / 2, (pts[p + 1] + pts[q + 1]) / 2, hw + 1); st.bar = (st.bar || 0) + 1;
+      };
+      let prev = null, pi = -1, prb = null, along = 0, pAl = 0, cur = 0;
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
-        if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, hw + 1.2)) { prev = null; continue; }
+        cur = k; if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
+        const sw = wd[k / 2] ?? hw;
+        if (!past(x, z, hw + 1.2)) {   // (by the barrier: this piece and the one before it as far as the barrier's line)
+          if (!W1[k / 2]) { if (k && !W1[k / 2 - 1]) toBar(k - 2, k); if (k + 2 < pts.length && !W1[k / 2 + 1] && past(pts[k + 2], pts[k + 3], hw + 1.2)) toBar(k, k + 2); }
+          prev = null; continue; }
         if (W1[k / 2]) { prev = null; exclPush(x, z, hw + 1); if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4); continue; }
-        const [nx, nz] = nrm(k), row = [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + up + (lift[k] || 0), z + nz * f]);
-        const cols = [col, col], uvs = [[-hw / U, along / U], [hw / U, along / U]], rb = rbAt(mt, x, z);
+        const [nx, nz] = nrm(k), row = [-sw, sw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + up + (lift[k] || 0), z + nz * f]);
+        const cols = [col, col], uvs = [[-sw / U, along / U], [sw / U, along / U]], rb = rbAt(mt, x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
         if (prev) { rb.link(pi, r, 0, 1); st.wayM += along - pAl; } else st.ways++;
@@ -176,24 +237,6 @@
         if (R.length < 6) return null; P = R;
       }
       return P;
-    };
-    // a cell by the barriers cut along the line 1.5 m past them (whole cells left out made a saw's edge) and 0.6 m past the pit lane's outer
-    // edge (the field right of the pit entry lay over half the lane, ~4070-4130 m)
-    const sd = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
-    const free = (x, z) => {
-      const n = nrNear(x, z), i = n.i; if (i < 0) return 1; if (n.dd < 1.5) return 0; if (!T.def.pit) return 1;
-      const s = i * T.ds, u = T.pitLead(s), p = u < 0 ? T.pitAt(s) : null, hi = u >= 0 ? T.w + 0.1 + 7 * u : p ? p.lout : 0;
-      if (!hi) return 1; const o = ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd; return o > 0 && o < hi + 0.6 ? 0 : 1; };
-    const edge = (P) => {
-      const n = P.length / 2, F = []; let q = 0; for (let k = 0; k < n; k++) q += F[k] = free(P[2 * k], P[2 * k + 1]);
-      if (q === n) return P; if (!q) return null;
-      const R = [];
-      for (let k = 0; k < n; k++) {
-        const j = (k + 1) % n, ax = P[2 * k], az = P[2 * k + 1], bx = P[2 * j], bz = P[2 * j + 1];
-        if (F[k]) R.push(ax, az);
-        if (F[k] !== F[j]) { let t0 = 0, t1 = 1; for (let it = 0; it < 7; it++) { const t = (t0 + t1) / 2; if (free(ax + (bx - ax) * t, az + (bz - az) * t) === F[k]) t0 = t; else t1 = t; } R.push(ax + (bx - ax) * t0, az + (bz - az) * t0); }
-      }
-      return R.length < 6 ? null : R;
     };
     const drape = (mt, Q, C, colAt, lift, U, onCell) => {
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
@@ -221,7 +264,10 @@
     };
     for (const Q of PARK) {
       const asp = Q[0] === 0 || PARK_B;
-      drape(asp ? 0 : 1, Q.slice(1), PC, asp ? asphaltAt : fieldAt, 0.08, asp ? 3 : 4, (x, z) => { exclPush(x, z, 3); st.parkCells++; });
+      // (a field has no edge of its own on the ground: OSM's outline is where the trampled sand has faded into the grass, FADE m wide, uneven)
+      const P = Q.slice(1), FADE = 7, inD = (x, z) => { let d = 1e9; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length, ux = P[j] - P[k], uz = P[j + 1] - P[k + 1], t = Math.min(1, Math.max(0, ((x - P[k]) * ux + (z - P[k + 1]) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(P[k] + ux * t - x, P[k + 1] + uz * t - z)); } const n = nrNear(x, z); return n.i < 0 ? d : Math.min(d, n.dd - 1.5); };
+      const soft = (x, z) => { const t = Math.min(1, Math.max(0, inD(x, z) / FADE * (0.6 + 0.8 * patch(x + 200, z)))); return [...fieldAt(x, z), t * t * (3 - 2 * t)]; };
+      drape(asp ? 0 : 3, P, PC, asp ? asphaltAt : soft, 0.08, asp ? 3 : 4, (x, z) => { exclPush(x, z, 3); st.parkCells++; });
     }
     for (const Q of GOLF) drape(2, Q.slice(1), 2, () => GOLF_C[Q[0]], 0.06, 2, (x, z) => { exclPush(x, z, 1.6); st.golfCells++; });
 
@@ -235,10 +281,10 @@
       exclPush(x, z, 4); CR.avoid(x, z, 3); st.tower = 1;
     }
 
-    const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-sand'], [tex.grass, 'roadside-grass']], mats = [];
+    const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-sand'], [tex.grass, 'roadside-grass'], [tex.sand, 'roadside-field']], mats = [];
     for (const { mt, rb } of tiles.values()) {
       if (rb.empty) continue;
-      const mat = mats[mt] || (mats[mt] = new THREE.MeshLambertMaterial({ map: MAT[mt][0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
+      const mat = mats[mt] || (mats[mt] = new THREE.MeshLambertMaterial({ map: MAT[mt][0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, ...(mt === 3 ? { transparent: true, depthWrite: false } : {}) }));
       const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = MAT[mt][1]; root.add(m); st.meshes++;
     }
     st.wayM = Math.round(st.wayM);
