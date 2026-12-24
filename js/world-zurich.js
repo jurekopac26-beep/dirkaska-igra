@@ -89,8 +89,8 @@
   // casements (no shutters), hist the 19th century's blocks (ashlar lines, tall windows under a cornice, sills on brackets), com the shops' and
   // offices' stone piers between wide windows; gnd the ground floors, GR rows of 64 px (clamped: one storey): 0 a shop front (a stone
   // fascia and piers, a wide window), 1 an arcade's arch (the shop's window inside it in the shade), 2 rusticated stone with an arched
-  // window, 3 a house's ground floor (a stone plinth, a smaller window); 4 the main station's upper wall: a great half-round window with stone
-  // mullions under an ashlar arch and a cornice ----
+  // window, 3 a house's ground floor (a stone plinth, a smaller window); 4 the main station's upper wall: a great half-round window (plain glass:
+  // no source shows its bars) under an ashlar arch with a keystone and a cornice ----
   const GR = 8, gRow = (k) => [1 - (k + 1) / GR + 0.002, 1 - k / GR - 0.002];   // (gnd's rows, 512 px; a row's v)
   function zhFacadeTex() {
     const mk = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rng(1230 + h + w);
@@ -138,7 +138,6 @@
       f('#efeade', 0, 256, 64, 64); speck(f, r, 90, 0.035, 256, 64); for (let y = 256 + 9; y < 320; y += 6) f('rgba(0,0,0,0.09)', 0, y, 64, 1);
       const arc = (R, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(32 - R, 256 + 44); x.arc(32, 256 + 44, R, Math.PI, 0); x.closePath(); x.fill(); };
       arc(29, '#f6f1e6'); arc(25, '#8f8876'); arc(23.5, '#5d748e'); f('#7f97b0', 14, 256 + 32, 10, 8);
-      for (const a of [20, 31, 42]) f('#d9d2c2', a, 256 + 19, 2, 25); f('#d9d2c2', 10, 256 + 32, 44, 1);
       f('#f6f1e6', 29, 256 + 13, 6, 7); f('#f6f1e6', 4, 256 + 44, 56, 3); f('rgba(0,0,0,0.25)', 4, 256 + 47, 56, 2);
       f('#f8f4ea', 0, 256, 64, 5); f('rgba(0,0,0,0.3)', 0, 256 + 5, 64, 2);
     }, false);
@@ -1103,7 +1102,7 @@
       return n3;
     }
     // (the main station, OSM's building=train_station by the Bahnhofquai: its sandstone, arcades, great half-round windows and dark sheet-metal hall
-    // roof as on the photographs listed in README's credits)
+    // roof as on the CC0 photograph listed in README's credits)
     const HBF = ZD.bld.findIndex(b => Math.hypot(b[0] + 410, b[1] + 1413) < 8 && b[2] > 140);
     out.roofAt = new Map();   // (the houses with their measured roof: how far each stands back from its place; tests/zurich.test.js)
     let nRf = 0, nRfB = 0; const GUT = [0.3, 0.29, 0.27];
