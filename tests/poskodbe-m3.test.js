@@ -33,7 +33,7 @@ const run = (mid, mode, hurt, sec) => withRnd(7, () => { const r = race(mid, mod
 
 // ---- 1. Samo videz and Izklop: a crushed car drives as a whole one (Spa, 30 s, every step) ----
 {
-  const wings = (P) => { smash(P); for (const nm of ['bumperF', 'bumperR']) if (!P.lost[nm] && C.partOf(P.m, nm)) C.detachPart(P, nm); };
+  const wings = (P) => { smash(P); for (const nm of ['bumperF', 'bumperR']) if (!P.lost[nm] && C.partsOf(P.m)[nm]) C.detachPart(P, nm); };
   const CASES = [['rally', smash, 'older, no parts'], ['kaze', smash, 'older, no parts'], ['formula', wings, 'both wings off'], ['miska', smash, 'with parts'], ['sokol', smash, 'with parts'], ['skorpijon', smash, 'with parts and aero']];
   const rows = [];
   let all = true, v2 = true, older = true;
