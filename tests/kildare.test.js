@@ -1,7 +1,7 @@
 // Kildare, Ireland: the rallycross lap of the circuit in County Kildare north-west of Naas, tarmac and gravel (1.14 km, clockwise;
 // docs/proge/kildare.md). The layout clockwise, almost flat; its corners by plain descriptions in their order round the lap, each turning
-// its way; the heights; the gravel (def.surf): its two runs where OSM has them, no kerbs on them and less grip; no pits (a rallycross race
-// has no stops), the pit wall along the finish straight and the barriers nowhere folding back on themselves (def.walls on the insides of
+// its way; the heights; the gravel (def.surf): its two runs where OSM has them, no kerbs on them and less grip; the pits as
+// OSM maps them (13 boxes), the pit wall along the finish straight and the barriers nowhere folding back on themselves (def.walls on the insides of
 // the tight bends); the run-offs grass (def.noGravel); the scenery data (terrain, land cover, the grandstand, the footbridge over the lap,
 // the pit garages and the tower by the line, the circuit's other raceways, the power lines, the hills on the horizon); a whole AI race in
 // the dry and in the rain.
@@ -77,14 +77,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     runs.length === 2 && Math.abs(runs[0][0] - 58) < 6 && Math.abs(runs[0][1] - 130) < 6 && Math.abs(runs[1][0] - 582) < 6 && Math.abs(runs[1][1] - 817) < 6 && kerb === 0 && g < a && g > 0.7,
     runs.map(r => `${Math.round(r[0])}-${Math.round(r[1])} m`).join(', ') + `, ${kerb} kerb samples, grip ${g} (tarmac ${a})`);
 }
-// 5. no pits (a rallycross race has no stops): the pit wall on the right of the finish straight 1.2 m past the road's edge, from before the
+// 5. pits as OpenStreetMap maps them (def.pit on the right, the lane behind the pit wall; def.pitRow: 13 boxes along it): the pit wall on the right of the finish straight 1.2 m past the road's edge, from before the
 // start line to past it; the run-offs grass (def.noGravel), the barriers more than 3 m past the asphalt along more than 80 % of the lap
 // (both sides); nowhere the barrier folds back on itself (def.walls on the insides of the five tight bends)
 {
   const pws = def.walls.filter(w => w[2] === 1 && w[3] === 1.2), pw = pws.length && [Math.min(...pws.map(w => w[0])), Math.max(...pws.map(w => w[1]))];   // (in two pieces, each with its own ease)
   let wallOk = !!pw; if (pw) for (let d = pw[0] + 2; d <= pw[1] - 2; d += T.ds) if (Math.abs(T.br[T.idx(T.startS + d)] - T.w - 1.2) > 0.05) wallOk = false;
-  check('pits: none (no def.pit, a rallycross race has no stops); the pit wall on the right of the finish straight 1.2 m past the road\'s edge, from 200 m and more before the line to past it',
-    !def.pit && !!pw && pw[0] <= -200 && pw[1] > 0 && wallOk, pw ? `${pw[0]} .. ${pw[1]} m` : 'no pit wall');
+  const P = def.pit, nBox = T.crewBoxes().length;
+  check('pits: the OSM pit lane (def.pit) on the right behind the pit wall, 13 boxes (def.pitRow) along it; the pit wall on the right of the finish straight 1.2 m past the road\'s edge, from 200 m and more before the line to past it',
+    !!P && P[0] > 0 && !!pw && P[1] <= pw[0] && P[2] >= pw[1] && nBox === 13 && pw[0] <= -200 && pw[1] > 0 && wallOk,
+    `${P ? `pit ${P.join(' ')}, ${nBox} boxes` : 'no def.pit'}; ${pw ? `wall ${pw[0]} .. ${pw[1]} m` : 'no pit wall'}`);
   let all = 0, wide = 0; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { all++; if (b - T.w > 3) wide++; }
   const folds = [];
   for (const [nm, s, B] of [['left', -1, T.bl], ['right', 1, T.br]]) for (let i = 0; i < T.N; i++) {
@@ -107,6 +109,17 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 0 && sd.length === 5 && sd[2] > 35 && sd[3] > 10 && st.lat < -15 && st.d >= 45 && st.d < 80 && b7.length % 7 === 0
       && gar.length === 1 && gar[0].lat > 15 && gar[0].d > 900 && tow.length === 1 && tow[0].lat > 15 && (tow[0].d > T.len - 40 || tow[0].d < 20),
     `${b7.length / 7} buildings, the grandstand at ${Math.round(st.d)} m (${Math.round(st.lat)} m), the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
+  // the boxes past the end of the OSM garages (LK.pitGaps in js/world-kildare.js, with LK.pitOwn in js/world-rbring.js): a box whose middle has no
+  // building behind it gets no team band (it would hang in the air) and its line ends at the apron's edge; every other box keeps both
+  { const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+    const m = /pitGaps: (\[\[[^;]*?\]\]),/.exec(rd('world-kildare.js')), G = m ? JSON.parse(m[1]) : [], rb = rd('world-rbring.js');
+    let g4 = -1; for (let j = 0; j < b7.length; j += 7) if (b7[j + 6] === 4) g4 = j;
+    const rot = b7[g4 + 4] * Math.PI / 180, ends = [-1, 1].map(e => { const d = near(b7[g4] + Math.cos(rot) * e * b7[g4 + 2] / 2, b7[g4 + 1] + Math.sin(rot) * e * b7[g4 + 2] / 2).d; return d > T.len / 2 ? d - T.len : d; }).sort((a, b) => a - b);
+    const noGar = (q) => G.some(([a, b]) => q > a && q < b), mids = []; for (let q = def.pitRow[0]; q <= def.pitRow[1]; q += 10) mids.push(q + 5);
+    const wrong = mids.filter(q => noGar(q) !== !(q > ends[0] && q < ends[1]));
+    check('pits: the boxes with no OSM garage behind their middle (LK.pitGaps) and only those are without a team band, their lines end at the apron\'s edge (LK.pitOwn)',
+      g4 >= 0 && G.length === 1 && wrong.length === 0 && mids.filter(noGar).length === 5 && Math.abs(G[0][0] - ends[1]) < 3 && /if \(LK\.pitOwn && out\.pitBoxes\[out\.pitBoxes\.length - 1\]\.gap\) out\.pitBoxes\[out\.pitBoxes\.length - 1\]\.noBand = true/.test(rb) && /LK\.pitOwn && noGar\(q\) \? Math\.min\(base \+ 9, bw\(s0\) \+ F\)/.test(rb),
+      `garages ${ends.map(e => e.toFixed(1)).join(' .. ')} m, pitGaps ${JSON.stringify(G)}, ${mids.filter(noGar).length} boxes without a garage${wrong.length ? ', wrong: ' + wrong.join() : ''}`); }
   const [x0, z0, x1, z1] = sk.foot[0]; let fb = { off: 1e9 }; for (let t = 0; t <= 1; t += 0.01) { const q = near(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (q.off < fb.off) fb = q; }
   let grav = null; for (const [sf, p] of sk.race) if (sf === 5) for (let k = 0; k < p.length; k += 2) { const q = near(p[k], p[k + 1]); if (!grav || q.off < grav.off) grav = q; }
   let pole = 1e9; for (const [, p] of sk.power) for (let k = 0; k < p.length; k += 3) pole = Math.min(pole, near(p[k], p[k + 1]).off);
