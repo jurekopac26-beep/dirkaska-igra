@@ -77,6 +77,7 @@
   }
   function caGroundRail(x, z, gh = caGH, hAt = caH) { return API.vrGroundRail(x, z, gh, hAt); }   // the ground as the rule for the rails and the marker posts reads it (js/world-vrsic.js), on this world's terrain
   function caSlope(x, z) { const a = caGround(x - 2.5, z), b = caGround(x + 2.5, z), c = caGround(x, z - 2.5), d = caGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
+  function caSlopeRail(x, z) { const g = caGroundRail, a = g(x - 2.5, z), b = g(x + 2.5, z), c = g(x, z - 2.5), d = g(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }   // (the slope of caGroundRail's ground: whether a stone by the road stands there, js/world-prelaz.js)
   function caSnow(x, z, A, ny, sz) {   // how much of the old summer snow lies at (x, z) (A: metres above the sea, ny / sz: the ground's up and south
     // components): above ~3350 m on the sunny north faces, from ~2690 m on the shady south faces (the southern hemisphere), in patches and in the
     // hollows, off the steepest faces; and the snowfields WorldCover maps (lc 4)
@@ -921,7 +922,7 @@
     return out;
   }
 
-  Object.assign(API, { CAN, CA_SNC, caCar, caCondorGeo, caCondors, caGCol, caGH, caGround, caGroundRail, caH, caNear, caPlantGeo, caProps, caSlope, caTileGeo, caTileOn });   // (what World and the other worlds use of this one)
+  Object.assign(API, { CAN, CA_SNC, caCar, caCondorGeo, caCondors, caGCol, caGH, caGround, caGroundRail, caH, caNear, caPlantGeo, caProps, caSlope, caSlopeRail, caTileGeo, caTileOn });   // (what World and the other worlds use of this one)
   World.keep('VR', 'caracoles');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.caracoles = (scene, tex, opts) => { try { return buildCaracoles(scene, tex, opts); } finally { CAT = null; } };   // (Realizem G: the hue stays
   // this track's: the other worlds' caCol, caGCol and caTileGeo calls get the game's own colours)
