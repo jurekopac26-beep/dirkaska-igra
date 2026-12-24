@@ -82,7 +82,10 @@ var DELI = (function () {
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
         break; }
       case 3: case 4: {   // lok: a bow-shaped blade over the roof's edge on two swept legs (karbonski: in carbon, a red line on its legs)
-        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(0.07), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
+        // m.spoj { z, dy }: a lid with a spoiler of its own fitted (prtljaznik 2, 6, 8, 10, 14, 16): the legs out at |z| beside it, the blade dy
+        // higher over it (the bow and the lid's spoiler both there, as OSTRI's)
+        const sp = m.spoj && K.fitted && [2, 6, 8, 10, 14, 16].includes(K.fitted.prtljaznik) ? m.spoj : null;
+        const col = n === 4 ? CF : P, zl = sp ? sp.z : Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(0.07) + (sp ? sp.dy : 0), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
         wing(f, zl, col, { arch: 0.035 * k });
         for (const sd of [-1, 1]) { const z = sd * zl;
           plate([[X(0.26), RY(X(0.24), z) - 0.004], [X(0.02), RY(X(0.02), z) - 0.004], [X(-0.17), yb - 0.035 * k], [X(-0.19), yb + 0.03 * k], [X(0.02), yb + 0.03 * k]], z, col, 0.02 * k);

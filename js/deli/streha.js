@@ -173,7 +173,7 @@
     const wg = K.fitted.krilo, sc = m.scoop && K.fitted.stresna_zajemalka, FX = m.fin[0], FZ = m.fin[1] + (sc ? m.scoop : wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already; scoop: a roof scoop fitted, the rear ones this far to the right, beside it)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)
-      case 2: rod(F[0], F[1], 0.11, 20, 0.006, 0.005, BLK, K.chrome, K.chrome); break;                       // (short, at the roof's front right, a chrome tip)
+      case 2: rod(F[0], m.scoopF != null && K.fitted.stresna_zajemalka ? m.scoopF : F[1], 0.11, 20, 0.006, 0.005, BLK, K.chrome, K.chrome); break;                       // (short, at the roof's front right, a chrome tip)
       case 3: rod(FX + 0.05, FZ, 0.16, 50, 0.007, 0.006, CF2, CF); break;                                    // (short, carbon, on the roof's rear middle)
       case 4: rod(m.whip || -0.6, F[1], 0.62, 80, 0.0028, 0.002, [0.55, 0.56, 0.6], BLK, RED); break;                 // (racing: a thin steel whip mid-roof on the right, its red tip)
       case 5: fin(FX, FZ, 0.17, 0.058, 0.032, BLK); break;                                                   // (the classic fin)
