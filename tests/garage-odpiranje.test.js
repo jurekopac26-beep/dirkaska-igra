@@ -9,6 +9,8 @@
 //  - kar ostane zaprto, je natanko to, kar je tu zapisano (ZAPRTA): sprememba modela se pokaže
 //  - garaža kodo uporablja (garage3d.js: OPEN_KEY z door2, winOf -> GarOdp.panes, winSet -> GarOdp.pop, hinged z U.__vd), skripta je
 //    v garaza.html pred garage3d.js; tabelo za dokument izpiše node tests/garage-odpiranje.test.js --tabela (test dokumenta ne bere)
+//  - notranjost samo za garažo (GarOdp.NOTR, GarOdp.notr): pet vozil s prazno lupino dobi tla, armaturo, volan, sedeže in oblogo vrat;
+//    vse je znotraj lupine, barve niso črne, obloga pripada vratom, ki jih vozilo res odpira; druga vozila je nimajo
 //   node tests/garage-odpiranje.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -105,6 +107,22 @@ check('zadnje steklo se dvigne posebej samo pri terencu z bočno obešenimi zadn
 
 const TAB = ['| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Šipe: dvig | Z vrati | Šipe zaprte |', '|---|---|---|---|---|---|---|---|'].concat(rows).join('\n');
 if (process.argv.includes('--tabela')) console.log(TAB);
+{ const PET = ['los4x4', 'mamut', 'mrozdirka', 'nosorogmt', 'slonmt'];
+  check('notranjost za garažo: natanko pet vozil (' + PET.join(', ') + ')', Object.keys(G.NOTR).sort().join() === PET.join(), Object.keys(G.NOTR).join());
+  check('notranjost za garažo: vozilo brez podatkov je nima (miska, kozorog)', G.notr('miska') === null && G.notr('kozorog') === null);
+  for (const id of PET) { const M = C.MODELS.find(m => m.id === id), K = M && R.kitTry(M.id, M.def.look), geo = K && K.geo, D = G.notr(id); if (!geo || !D) { check(`${id}: notranjost se zgradi`, false); continue; }
+    const p = geo.attributes.position.array, P = G.popis(p, geo.attributes.color.array, geo.userData.ranges, M), odp = P.vrata.filter(v => v.odpre && /^door/.test(v.ime)).map(v => v.ime).sort();
+    let x0 = 1e9, x1 = -1e9, y1 = -1e9, zm = 0; for (let i = 0; i < p.length; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y1 = Math.max(y1, p[i + 1]); zm = Math.max(zm, Math.abs(p[i + 2])); }
+    let fin = D.pos.length === D.n * 3 && D.nor.length === D.n * 3 && D.col.length === D.n * 3 && D.own.length === D.n && D.n === D.tri * 3, ins = true, cmin = 9, nl = true, deg = 0;
+    for (let i = 0; i < D.n * 3; i++) if (!isFinite(D.pos[i]) || !isFinite(D.nor[i]) || !isFinite(D.col[i])) fin = false;
+    for (let i = 0; i < D.n; i++) { const x = D.pos[i * 3], y = D.pos[i * 3 + 1], z = D.pos[i * 3 + 2]; if (x < x0 || x > x1 || y > y1 || y < 0 || Math.abs(z) > zm) ins = false;
+      cmin = Math.min(cmin, Math.max(D.col[i * 3], D.col[i * 3 + 1], D.col[i * 3 + 2])); if (Math.abs(Math.hypot(D.nor[i * 3], D.nor[i * 3 + 1], D.nor[i * 3 + 2]) - 1) > 1e-3) nl = false; }
+    for (let t = 0; t < D.tri; t++) { const q = (k) => [D.pos[t * 9 + k * 3], D.pos[t * 9 + k * 3 + 1], D.pos[t * 9 + k * 3 + 2]]; if (area(q(0), q(1), q(2)) < 1e-7) deg++; }
+    const own = [...new Set(D.own.filter(Boolean))].sort();
+    check(`${id}: notranjost za garažo (${D.tri} trikotnikov): končne vrednosti, znotraj lupine, enotske normale, brez izrojenih`, fin && ins && nl && deg === 0 && D.tri > 300 && D.tri < 1200, JSON.stringify([fin, ins, nl, deg, D.tri]));
+    check(`${id}: barve notranjosti niso črne (najtemnejša ${cmin.toFixed(2)})`, cmin >= 0.22, String(cmin));
+    check(`${id}: obloga pripada natanko vratom, ki se odprejo (${odp.join(', ')})`, own.join() === odp.join(), own.join() + ' / ' + odp.join());
+    const N = G.NOTR[id]; check(`${id}: sedež, volan in armatura so med tlemi in streho, volan pred sedežem`, N.sed.every(s => s[1] > N.fl && s[1] + s[5] < y1 + 0.05) && N.vol[0] > N.sed[0][0] && N.vol[0] < N.arm[1] && N.vol[1] < y1 && N.arm[2] >= N.fl, JSON.stringify([N.fl, y1])); } }
 { const src = fs.readFileSync(path.join(ROOT, 'js/garage3d.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'garaza.html'), 'utf8');
   check('garage3d.js: zadnja stranska vrata so vrata (OPEN_KEY door2L, door2R)', /OPEN_KEY = \{[^}]*door2L: 'car:door', door2R: 'car:door'/.test(src));
   check('garage3d.js: šipe zunaj vrat in navidezna vrata se najdejo v winOf (GarOdp.panes, GarOdp.virtAll)', /GarOdp\.panes\(W, p, c, R \|\| null, cv\.M && cv\.M\.id, U\)/.test(src) && /GarOdp\.virtAll\(/.test(src));
@@ -113,6 +131,7 @@ if (process.argv.includes('--tabela')) console.log(TAB);
   check('garage3d.js: tečaj za navidezna vrata (U.__vd) in odtrgan del se ne odpre', /U\.__vd\) && U\.__vd\[name\] \|\| U\.ranges\[name\]/.test(src) && /dead\[R\.src \|\| name\]/.test(src));
   check('garage3d.js: izrez se riše v eni dodatni mreži samo, ko je kaj rezanega odprto (odpMesh, GarOdp.cutApply)', /function odpMesh\(cv\)/.test(src) && /GarOdp\.cutApply\(/.test(src) && /if \(R\.cut\) odpMesh\(cv\)/.test(src) && /if \(S\.cut && !Q\) odpMesh\(cv\)/.test(src));
   const a = html.indexOf('js/garage-odpiranje.js'), b = html.indexOf('js/garage3d.js'); check('garaza.html: js/garage-odpiranje.js pred js/garage3d.js', a > 0 && a < b);
+  check('garage3d.js: notranjost je ena dodatna mreža brez sence, samo ob odprtih vratih (notrMesh, GarOdp.notr)', /function notrMesh\(cv, name, mv\)/.test(src) && /notrMesh\(cv, name, mv\);/.test(src) && /GarOdp\.notr\(cv\.M\.id\)/.test(src) && /castShadow = false/.test(src.slice(src.indexOf('function notrMesh'), src.indexOf('function notrMesh') + 2600)));
   for (const f of ['index.html', 'js/game.js', 'js/render.js']) { const t = fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : ''; check(`${f}: dirka kode za odpiranje ne naloži`, !/garage-odpiranje|GarOdp/.test(t)); } }
 
 console.log(`\n${n - bad}/${n} ok`);

@@ -12,15 +12,19 @@
 //  2d. a real tap on the boot door of five cars the shop sells no other boot door for: it opens (no word), a second tap shuts it
 //  2e. the rear doors of the Zlatica and the Mrmot open with every aero kit that has sills (the sills cross the doors' edge)
 //  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
+//  4. the five vehicles whose shell is empty behind the doors (two monster trucks, a fire engine, an off-roader, a race car): an
+//     interior for the garage only, one mesh more while a door is open (one draw call), its door trim turns with the door, gone when
+//     all is shut; a vehicle with an interior of its own gets none
 //  Zero page errors.
 //   node tests/browser/garage-odpiranje.test.mjs
 // @run 600 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran|mrozdirka|tur|mrmot)\.js$|^garaza\.html$
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran|mrozdirka|tur|mrmot|nosorogmt|slonmt|los4x4)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje');
-const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog', 'superkombi', 'medved'];
-const CUT = ['kozorog', 'superkombi', 'medved'];
+const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog', 'superkombi', 'medved', 'nosorogmt', 'slonmt', 'los4x4', 'mrozdirka'];
+const CUT = ['kozorog', 'superkombi', 'medved', 'los4x4', 'mrozdirka'];
+const NOTR = ['nosorogmt', 'slonmt', 'los4x4', 'mrozdirka', 'mamut'];   // (an interior built for the garage only: one more mesh without a shadow while a door is open)
 const srv = await serve();
 const browser = await launch();
 try {
@@ -35,23 +39,27 @@ try {
 
   // 1. every vehicle: all of it opened, then shut
   for (const id of IDS) {
-    const r = await page.evaluate((id) => { const M = Core.MODELS.find(m => m.id === id); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M })); __garage.advance(0.5);
+    const r = await page.evaluate((id) => { const M = Core.MODELS.find(m => m.id === id); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M })); __garage.advance(id === 'mrozdirka' ? 3.5 : 0.5);   // (the race car: one draw call of its own goes within 3 s of the show, doors or no doors; counted after it)
       const cv = Garage3D.cur, G = cv.v.body.geometry, U = G.userData, p = G.attributes.position.array, p0 = Float32Array.from(p), calls0 = Garage3D.renderer.info.render.calls;
       const P = GarOdp.popis(p, G.attributes.color.array, U.ranges, M), out = { doors: {}, shut: [], wins: {}, moved: {} };
       for (const v of P.vrata) { if (v.odpre) out.doors[v.ime] = Garage3D.openPart(v.ime); else out.shut.push([v.ime, !!v.razlog]); }
       const ws0 = Garage3D.winState, keys = Object.keys(ws0).filter(k => k !== 'tint'); for (const k of keys) out.wins[k] = Garage3D.win(k);
       __garage.advance(2.5); out.open = Garage3D.openAll; out.ws = Garage3D.winState; out.calls1 = Garage3D.renderer.info.render.calls; out.calls0 = calls0;
+      { const S = U.__notr, m = S && S.mesh, D = S && S.D; out.notr = !m ? null : { tri: m.geometry.attributes.position.count / 3, par: m.parent === cv.v.body, mat: m.material === cv.v.body.material, sh: m.castShadow, mov: Object.keys(S.mov).filter(k => /^door/.test(k)).sort().join(','), bk: Object.keys(S.mov).filter(k => !/^door/.test(k)).join(','), own: [...new Set(D.own.filter(Boolean))].sort().join(','),
+        trn: (() => { const a = m.geometry.attributes.position.array; let k = 0, s = 0; for (let i = 0; i < D.n; i++) { const d = Math.hypot(a[i * 3] - D.pos[i * 3], a[i * 3 + 1] - D.pos[i * 3 + 1], a[i * 3 + 2] - D.pos[i * 3 + 2]); if (D.own[i]) { if (d > 0.02) k++; } else if (d > 0) s++; } return [k, D.own.filter(Boolean).length, s]; })() }; }
       let mv = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) mv++; out.mv = mv;
       out.sipe = P.sipe.filter(s => s.nacin === 'spust' || s.nacin === 'odklop' || s.nacin === 'dvig').length; out.keys = keys.length;
       Garage3D.openPart(null); for (const k of keys) if (Garage3D.winState[k] > 0) Garage3D.win(k); __garage.advance(3);
       let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; out.diff = diff; out.ws2 = Garage3D.winState; out.open2 = Garage3D.openAll; out.calls2 = Garage3D.renderer.info.render.calls;
       out.cut = !!U.__cut; out.left = cv.v.body.children.filter(m => m.isMesh && m.geometry && m.geometry.attributes.aIn && m.material === cv.v.body.material).length; out.vd = Object.keys(U.__vd || {});
       return out; }, id);
-    const dn = Object.keys(r.doors), wn = Object.keys(r.wins);
+    const dn = Object.keys(r.doors), wn = Object.keys(r.wins), nx = NOTR.includes(id) ? 1 : 0;
     T.check(`${id}: every door opens (${dn.join(', ')})${r.shut.length ? '; shut with a reason: ' + r.shut.map(s => s[0]).join(', ') : ''}`, dn.length >= 2 && dn.every(n => r.doors[n] === true && r.open[n] === 1) && r.shut.every(s => s[1]), JSON.stringify([r.doors, r.open, r.shut]));
     T.check(`${id}: every window opens (${wn.join(', ')}), as many as the list has`, wn.length >= 2 && wn.every(k => r.wins[k] === 1 && r.ws[k] === 1) && r.keys === r.sipe && r.mv > 100, JSON.stringify([r.wins, r.ws, r.keys, r.sipe, r.mv]));
-    T.check(`${id}: the draw calls the same, opened and shut (${r.calls0}${r.cut ? '; the cut doors open: ' + r.calls1 : ''})`, (r.cut ? r.calls1 > r.calls0 && r.calls1 <= r.calls0 + 2 : r.calls1 === r.calls0) && r.calls2 === r.calls0 && r.cut === CUT.includes(id) && !r.left, `${r.calls0} ${r.calls1} ${r.calls2} ${r.cut} ${r.left}`);
+    T.check(`${id}: the draw calls the same, opened and shut (${r.calls0}${r.cut ? '; the cut doors open: ' + r.calls1 : ''})`, (r.cut ? r.calls1 - nx > r.calls0 && r.calls1 - nx <= r.calls0 + 2 : r.calls1 - nx === r.calls0) && r.calls2 === r.calls0 && r.cut === CUT.includes(id) && !r.left, `${r.calls0} ${r.calls1} ${r.calls2} ${r.cut} ${r.left}`);
     if (CUT.includes(id)) T.check(`${id}: the rear doors open on their own (door2L, door2R)`, r.doors.door2L === true && r.doors.door2R === true && r.vd.includes('door2L') && r.ws.door2L === 1 && r.ws.door2R === 1, JSON.stringify([r.doors, r.vd, r.ws]));
+    if (nx) T.check(`${id}: an interior for the garage while the doors are open (${r.notr && r.notr.tri} triangles, one draw call), the trim turns with its door`, !!r.notr && r.notr.tri > 300 && r.notr.tri < 1200 && r.notr.par && r.notr.mat && !r.notr.sh && r.notr.own === dn.filter(n => /^door/.test(n)).sort().join(',') && r.notr.mov === r.notr.own && r.notr.trn[0] > r.notr.trn[1] * 0.9 && r.notr.trn[2] === 0, JSON.stringify(r.notr));
+    else T.check(`${id}: no interior added (it has its own)`, r.notr === null, JSON.stringify(r.notr));
     T.check(`${id}: all shut again, every vertex where it was`, r.diff === 0 && Object.keys(r.ws2).every(k => k === 'tint' || r.ws2[k] === 0) && !Object.values(r.open2).some(k => k > 0), JSON.stringify([r.diff, r.ws2, r.open2]));
   }
 

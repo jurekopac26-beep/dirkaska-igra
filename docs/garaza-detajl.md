@@ -178,3 +178,12 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 | pokrogli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W |
 | pelektricni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | R | W R2 streha |
 | plimuzina (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | – | W R |
+
+## Notranjost samo za garažo (24. 12. 2026)
+Pet vozil ima za vrati prazno lupino: **nosorogmt, slonmt, los4x4, mrozdirka, mamut**. Ob prvem odprtju vrat jim garaža zgradi notranjost kot **eno dodatno mrežo na vozilo** (`GarOdp.NOTR` in `GarOdp.notr` v `js/garage-odpiranje.js`, kavelj `notrMesh` v `js/garage3d.js`, klican iz `hinged` tako kot `odpMesh`). Dirka, `js/cars/` in `js/render.js` so nespremenjeni.
+
+- **Kaj dobi vozilo**: tla s predpražniki, armatura z dvema urama in stikali (los4x4 celo armaturo, mrozdirka zaslon in sredinsko konzolo), volan na drogu, stranske opore sedežev (dirkalni sedež z oporo za čelado pri vozilih z voznikom na sredini, zadnja klop pri los4x4 in mrozdirka), obloga vsakih vrat (vložek, naslon za roko, žep, ročaj).
+- **Obloga vrat** pripada svojim vratom in se vrti ali drsi z njimi (ista preslikava kot vrata); ostalo miruje.
+- **Cena**: 494 do 838 trikotnikov in en klic risanja več, samo dokler so odprta katera vrata ali zadnja vrata (prtljažnik); mreža ne meče sence in ni klikljiva. Ko so vsa vrata zaprta, mreže ni in zaprto stanje je enako kot prej.
+- **Oblika** je verjetna za vrsto vozila (pošastni tovornjak, terenec, dirkalnik), brez znamk in napisov; barve so temno sive, nobena ni črna.
+- Podatki so mere v koordinatah modela (tla, armatura, volan, sedeži, notranja stran vrat); če se model spremeni, se popravijo v `NOTR`. Preizkus: `tests/garage-odpiranje.test.js`, `tests/browser/garage-odpiranje.test.mjs` (točka 4). Slike prej in potem: `docs/slike/notranjost-pet-2412/`.
