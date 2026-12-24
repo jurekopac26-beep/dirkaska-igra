@@ -188,5 +188,116 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     ['px', 'pz', 'hd', 'hy', 'rl', 'bl'].every(same) && dif.length > 0 && dif.every(i => Math.abs(i - i0) * T.ds < 12 && T.br[i] >= T.w + 1.4), `${dif.length} samples`);
 }
 
+// the hill at 4446 to 4488 m on the left (the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«;
+// docs/ograja-hrib.md): the bank up to the upper leg of the hairpin. No rail and no ditch drawn there (js/world-prelaz.js, def.hillAt; the
+// picture: tests/browser/world.test.mjs) and no wall at the barrier line: def.hills (tools/sipka-hribi.mjs; Track.hill), as Chapman's Peak's
+// and Sa Calobra's. Driven into it (three places, 10/20/30 m/s, 10/30/60°): past the line and up the bank, never past the soft limit, no
+// wall's knock and no damage, never rolled over, never under the ground, never thrown into the air, never onto the upper leg of the road;
+// on along it to the hill's end, back down to the road, still rolling, or held against the limit put back on the road (the button)
+{
+  const H = T.hill, A = (def.hillAt || [])[0] || [0, 0, -1], len = (si) => H ? H.on[si].reduce((a, b) => a + b, 0) * T.ds : 0, U = new C.Track(Object.assign({}, def, { hills: undefined, hillAt: undefined }));
+  const inA = (i) => { const m = i * T.ds - T.startS; return m > A[0] - T.ds && m < A[1] + T.ds; };
+  check('hill: one, on the left at 4446 to 4488 m, nowhere else; the axis, the heights, the racing line and both barrier lines the same as without it',
+    !!H && A[0] === 4446 && A[1] === 4488 && A[2] === -1 && (def.hillAt || []).length === 1 && len(1) === 0 && len(0) > 36 && len(0) < 46 && [...H.on[0].keys()].every(i => !H.on[0][i] || inA(i)) && !U.hill
+    && ['px', 'pz', 'hd', 'hy', 'rl', 'bl', 'br'].every(k => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i])), H ? `left ${len(0).toFixed(0)} m, right ${len(1).toFixed(0)} m` : 'no hills');
+  const drive = (sR, deg, v, secs) => {
+    const side = -1, si = 0, orig = Math.random; Math.random = seeded(7);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player, i = T.idx(T.startS + sR), bar = T.bl[i], off = side * (bar - 2.5), h = T.hd[i] + side * deg * Math.PI / 180;
+    P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, {}); P.sPrev = P.q.s; P.dist = sR; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; r.start();
+    const q2 = {}, win = []; let past = -9, over = -9, lift = 0, under = 0, air = 0, resc = null, back = null, rev = null, tS = -1, wall = 0, dmg = 0, roll = 0, inHill = false, g10 = 0, end = null, leg = 0;
+    for (let t = 0; t < secs + 6 && !resc && back == null && end == null && rev == null; t += DT) {
+      P.inThr = tS < 0 ? 0.3 : 0; P.inBrk = tS < 0 ? 0 : 1; P.inSteer = 0; P.inHand = 0; r.step(DT);   // (tS: held against the limit, the driver backs out: the brake held is the reverse gear)
+      win.push([P.vx, P.vz]); if (win.length > 13) win.shift(); if (win.length === 13 && tS < 0) g10 = Math.max(g10, Math.hypot(win[12][0] - win[0][0], win[12][1] - win[0][1]) / (12 * DT) / 9.81);
+      if (Math.abs(P.q.s - T.startS - sR) > 80 || !isFinite(P.x + P.z + P.y)) leg = 1;   // (the upper leg of the hairpin is some 100 m on along the road)
+      if (tS < 0 && (!H.on[si][P.q.i] || !H.on[si][Math.min(T.N - 1, P.q.i + 3)])) { end = t; break; }   // (along the road to the hill's end: the barrier as elsewhere)
+      const q = P.q, ry = T.elevAt(q.s, {}).y, ch = Math.cos(P.h), sh = Math.sin(P.h); lift = Math.max(lift, P.y - ry); under = Math.min(under, P.y - ry);
+      let deep = -9; for (const [cx, cz] of P.corners) { const qq = T.query(P.x + cx * ch - cz * sh, P.z + cx * sh + cz * ch, q.i, q2); if (Math.sign(qq.d) !== side) continue;
+        const o = Math.abs(qq.d) - qq.bl, b = Math.min(T.N - 1, qq.a + 1); deep = Math.max(deep, o); if (o > 0) over = Math.max(over, o - (H.lim[si][qq.a] + (H.lim[si][b] - H.lim[si][qq.a]) * qq.t)); }
+      past = Math.max(past, deep); if (deep > 0) inHill = true; if (P.air) air = Math.max(air, +P.airT || DT);
+      wall = Math.max(wall, P.hitWall || 0); dmg = Math.max(dmg, +P.dmg || 0, (P.dz || []).reduce((a, x) => a + (+x || 0), 0), (P.dents || []).length, P.flat ? 1 : 0); if (P.rl) roll = 1;
+      if (inHill && lift > 0.3 && P.y - ry < 0.05 && deep < 0) back = t;
+      if (tS < 0 && (P.stuckT > 1.5 || t >= secs)) tS = t;
+      if (tS >= 0 && deep < -0.5 && Math.abs(P.y - ry) < 0.05) rev = t - tS;
+      if (tS >= 0 && t - tS > 5) { r.rescue(P); r.step(DT); resc = { d: P.q.d, dy: P.y - T.elevAt(P.q.s, {}).y }; } }
+    Math.random = orig; return { past, over, lift, under, air, resc, back, rev, wall, dmg, roll, g10, end, leg, vEnd: Math.hypot(P.vx, P.vz) };
+  };
+  if (H) {
+    const all = [], f = (x, k) => x.toFixed(k == null ? 1 : k);
+    for (const sR of [4452, 4462, 4472]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, deg, v, 6), { where: sR + ' m', v, deg }));
+    const worst = (k) => all.reduce((a, x) => x[k] > a[k] ? x : a), say = (x) => `${x.where}, ${x.v} m/s at ${x.deg}°`;
+    console.log(all.map(x => `   ${say(x)}: past ${f(x.past, 2)} over ${f(x.over, 3)} lift ${f(x.lift, 2)} under ${f(x.under, 2)} g ${f(x.g10)} wall ${f(x.wall)} dmg ${f(x.dmg)} ${x.end != null ? 'end ' + f(x.end) : x.back != null ? 'back ' + f(x.back) : x.rev != null ? 'backed out in ' + f(x.rev) + ' s' : x.resc ? 'put back' : 'v ' + f(x.vEnd)}`).join('\n'));
+    check('hill: driven into it (three places, 10/20/30 m/s, 10/30/60°) a car goes past the barrier line, never past the soft limit',
+      all.every(x => x.past > 0.4 && x.over < 0.05), `the least past ${f(all.reduce((a, x) => Math.min(a, x.past), 9), 2)} m, the most ${f(worst('past').past, 2)} m, the most over the limit ${f(worst('over').over, 3)} m (${say(worst('over'))})`);
+    check('hill: no wall there (no knock, no damage) and never rolled over', all.every(x => x.wall === 0 && x.dmg === 0 && !x.roll), `wall ${f(worst('wall').wall)} m/s (${say(worst('wall'))}), damage ${f(worst('dmg').dmg)}`);
+    check('hill: never under the ground, never thrown off it (at most 2 m above the road, the hill\'s cap), never onto the upper leg of the road',
+      all.every(x => x.under > -0.05 && x.lift <= 2.05 && !x.leg), `the lowest ${f(all.reduce((a, x) => Math.min(a, x.under), 0), 2)} m, the highest ${f(worst('lift').lift, 2)} m (${say(worst('lift'))})`);
+    const cap = (x) => x.deg === 60 ? x.v + 2 : 20;   // (a steep bank, 2 m up within 3 to 5 m: head on it stops the car within its soft limit, about 1 g per m/s over 0.1 s; along it far less)
+    check('hill: the stop no harder than a steep bank\'s (over 0.1 s at most 20 g at 10° and 30°, head on at 60° about 1 g per m/s)', all.every(x => x.g10 <= cap(x)), `the hardest ${f(worst('g10').g10)} g (${say(worst('g10'))}); at 10° and 30° ${f(all.filter(x => x.deg < 60).reduce((a, x) => Math.max(a, x.g10), 0))} g`);
+    check('hill: never left stuck: on along it to the hill\'s end, back down on the road, or held against the bank it backs out onto the verge by itself (the brake held: reverse), no button needed',
+      all.every(x => x.end != null || x.back != null || x.rev != null), `to its end ${all.filter(x => x.end != null).length}, back down ${all.filter(x => x.back != null).length}, backed out ${all.filter(x => x.rev != null).length} (the longest ${f(all.reduce((a, x) => Math.max(a, x.rev || 0), 0))} s), put back ${all.filter(x => x.resc).length} of ${all.length}`);
+  }
+}
+
+// the stone wall across the verge at 4606 m on the right (OpenStreetMap way 228197120; the user, 24. 12. 2026: »Zgradi, z oviro«): drawn whole by
+// js/world-sipka.js (WALLS, the picture: docs/slike/sipka-zid-9m/), its last 13.7 m inside the barrier's line, where a car gets to them, so solid in
+// the core (def.solids, Track.solids, solidCollide): the boxes on the way's own points, none on the road or right by the asphalt; a car thrown at
+// it (two cars, five places, twelve headings, three speeds) never gets into the stone or through it; the field of 39 passes it clear; the road, its
+// line, its width, the heights and the barriers as without it
+{
+  const WAY = [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]], B = T.solids || [], iW = T.idx(T.startS + 4606);
+  const ends = B.map(S => [[S[0] - Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] - Math.sin(S[2]) * (S[3] - 0.45) / 2], [S[0] + Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] + Math.sin(S[2]) * (S[3] - 0.45) / 2]]);
+  const off = Math.max(...ends.map((e, k) => Math.max(Math.hypot(e[0][0] - WAY[k][0], e[0][1] - WAY[k][1]), Math.hypot(e[1][0] - WAY[k + 1][0], e[1][1] - WAY[k + 1][1]))));
+  let lo = 1e9, hi = 0; for (let k = 0; k + 1 < WAY.length; k++) for (let e = 0; e <= 20; e++) { const x = WAY[k][0] + (WAY[k + 1][0] - WAY[k][0]) * e / 20, z = WAY[k][1] + (WAY[k + 1][1] - WAY[k][1]) * e / 20, d = T.query(x, z, iW, {}).d; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+  check('wall: four boxes on the way\'s own points (within 0.05 m), 0.45 m thick; on the right from 1.6 m off the asphalt out past the barrier\'s line, nothing on the road',
+    B.length === 4 && off < 0.05 && B.every(S => S[4] === 0.45) && lo - 0.225 >= T.w + 1.6 && hi > T.br[iW] + 5, `ends off ${off.toFixed(3)} m, ${lo.toFixed(2)} to ${hi.toFixed(2)} m from the middle, the barrier at ${T.br[iW].toFixed(2)} m`);
+  const inside = (c) => { let k = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), hl = c.m.len / 2, hw = c.m.wid / 2;
+    for (let a = -1; a <= 1; a += 0.25) for (let b = -1; b <= 1; b += 0.5) { const x = c.x + a * hl * ch - b * hw * sh, z = c.z + a * hl * sh + b * hw * ch;
+      for (const S of B) { const dx = x - S[0], dz = z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); if (Math.abs(dx * cl + dz * sl) < S[3] / 2 - 0.12 && Math.abs(-dx * sl + dz * cl) < S[4] / 2 - 0.12) k++; } } return k; };
+  const S2 = B[2], uw = (c) => [(c.x - S2[0]) * Math.cos(S2[2]) + (c.z - S2[1]) * Math.sin(S2[2]), -(c.x - S2[0]) * Math.sin(S2[2]) + (c.z - S2[1]) * Math.cos(S2[2])];
+  let thrown = 0, into = 0, through = 0, wild = 0, hits = 0;
+  for (const m of [C.MODELS[4], C.MODELS.find(m => m.id === 'truck')]) for (const tg of [[935.06, 2347.42], [932.6, 2351.8], [930.9, 2354.9], [938.06, 2349.42], [936.56, 2348.42]]) for (let ang = -150; ang <= 180; ang += 30) for (const v of [10, 25, 45]) {
+    const h = ang * Math.PI / 180, x = tg[0] - Math.cos(h) * 9, z = tg[1] - Math.sin(h) * 9, q = T.query(x, z, iW, {}); if (Math.abs(q.d) > (q.d > 0 ? q.br : q.bl) - 1.5) continue;   // (from the ground a car gets to)
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: m })), P = r.player; r.start(); for (let k = 0; k < 600; k++) r.step(DT);
+    P.place(x, z, h); P.y = P.py = T.hy[q.i]; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; if (inside(P)) continue;
+    thrown++; let w0 = uw(P)[1], hit = 0;
+    for (let k = 0; k < 300; k++) { r.step(DT); if (inside(P)) into++; if (!isFinite(P.x + P.z + P.vx + P.vz + P.h + P.w) || Math.hypot(P.vx, P.vz) > v + 3) wild++; hit = Math.max(hit, P.hitWall || 0);
+      const [u, w] = uw(P); if (Math.abs(u) < S2[3] / 2 - 1 && Math.abs(w) < 6) { if (Math.abs(w0) > 0.5 && Math.abs(w) > 0.5 && w * w0 < 0) through++; w0 = w; } else w0 = w; }
+    if (hit > 1) hits++;
+  }
+  check('wall: a car thrown at it (the rally car and the truck; its end by the road, its corner, its middle, where it meets the barrier; every 30 degrees; 10, 25 and 45 m/s) is never in the stone, never through it, never thrown faster',
+    thrown > 150 && hits > 60 && !into && !through && !wild, `${thrown} throws, ${hits} hit it, ${into} steps in the stone, ${through} through, ${wild} wild`);
+  {
+    const r = new C.Race(T, opts({ numAI: 39, playerGrid: 40, seed: 3 })), s0 = T.startS + 4580, s1 = T.startS + 4630; r.start(); let near = 1e9, past = 0, lat = -1e9;
+    for (let k = 0; k < 120 * 320 && past < 39; k++) { r.step(DT); past = 0; for (const c of r.cars) { if (c.isPlayer) continue; if (c.q.s >= s1 || c.finished) past++; if (c.q.s > s0 && c.q.s < s1) { lat = Math.max(lat, c.q.d);
+      for (const S of B) { const dx = c.x - S[0], dz = c.z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); near = Math.min(near, Math.hypot(Math.max(0, Math.abs(dx * cl + dz * sl) - S[3] / 2), Math.max(0, Math.abs(-dx * sl + dz * cl) - S[4] / 2))); } } } }
+    check('wall: the field of 39 drives past it, no car\'s middle within 2 m of the stone', past === 39 && near > 2, `${past} past, the nearest ${near.toFixed(2)} m, the farthest right ${lat.toFixed(2)} m from the middle`);
+  }
+  {   // (the semi-trailers, Race._tlStep: tlSolid. A rig backed at the wall's long side from the ground a car gets to: its tank, a road train's second one too, is held as the tractor is)
+    const tin = (c) => { let k = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), hl = c.m.len / 2, hw = c.m.wid / 2;   // (as inside, the points along its length closer: a tank is 12 m)
+      for (let a = -1; a <= 1; a += 0.125) for (let b = -1; b <= 1; b += 0.5) { const x = c.x + a * hl * ch - b * hw * sh, z = c.z + a * hl * sh + b * hw * ch;
+        for (const S of B) { const dx = x - S[0], dz = z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); if (Math.abs(dx * cl + dz * sl) < S[3] / 2 - 0.12 && Math.abs(-dx * sl + dz * cl) < S[4] / 2 - 0.12) k++; } } return k; };
+    const free = (c) => { const q = T.query(c.x, c.z, iW, {}); return Math.abs(q.d) <= (q.d > 0 ? q.br : q.bl) - 1.5; };
+    let backed = 0, tInto = 0, tThrough = 0, tWild = 0, tHits = 0;
+    for (const m of C.MODELS.filter(m => m.trailer)) for (const tg of [[932.6, 2351.8], [930.9, 2354.9], [934, 2349.3], [929, 2358]]) for (const side of [1, -1]) for (const da of [-20, 0, 20]) for (const v of [3, 8, 15]) {
+      const h = S2[2] + side * Math.PI / 2 + da * Math.PI / 180;   // (its nose away from the wall, square to it or 20 degrees off)
+      const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: m })), P = r.player; r.start(); for (let k = 0; k < 600; k++) r.step(DT);
+      const R = P.tl, R2 = R.next, E = R2 || R; let dist = 30; P.place(tg[0] + Math.cos(h) * dist, tg[1] + Math.sin(h) * dist, h);
+      dist -= Math.hypot(E.x - Math.cos(E.h) * E.m.len / 2 - tg[0], E.z - Math.sin(E.h) * E.m.len / 2 - tg[1]) - 3; P.place(tg[0] + Math.cos(h) * dist, tg[1] + Math.sin(h) * dist, h);   // (its tail 3 m from the stone)
+      if (!free(P) || !free(E) || inside(P) || tin(R) || (R2 && tin(R2))) continue;
+      P.y = P.py = T.hy[T.query(P.x, P.z, iW, {}).i]; for (const o of R2 ? [P, R, R2] : [P, R]) { o.vx = -Math.cos(h) * v; o.vz = -Math.sin(h) * v; }
+      backed++; let w0 = uw(E)[1], hit = 0, thr = 0;
+      for (let k = 0; k < 300; k++) { r.step(DT); if (tin(R) || (R2 && tin(R2))) tInto++; hit = Math.max(hit, P.hitWall || 0);
+        if (!isFinite(P.x + P.z + P.vx + P.vz + P.h + P.w + R.x + R.z + R.h + R.w) || Math.hypot(P.vx, P.vz) > v + 3) tWild++;
+        const [u, w] = uw(E); if (Math.abs(u) < S2[3] / 2 - 1 && Math.abs(w) < 8 && Math.abs(w0) > 0.5 && Math.abs(w) > 0.5 && w * w0 < 0) thr = 1; if (Math.abs(w) > 0.5) w0 = w; }
+      tThrough += thr; if (hit > 1) tHits++;
+    }
+    check('wall: a rig backed at it (the tanker and the road train; four places along it, from both sides, square and 20 degrees off; 3, 8 and 15 m/s): no tank ever in the stone or through it, never thrown faster',
+      backed >= 30 && tHits >= 25 && !tInto && !tThrough && !tWild, `${backed} backed at it, ${tHits} hit it, ${tInto} steps in the stone, ${tThrough} through, ${tWild} wild`);
+  }
+  const U = new C.Track(Object.assign({}, def, { solids: undefined })), same = (k) => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i]);
+  check('wall: the axis, the heights, the racing line and the barriers of both sides the same with and without it; no other track has def.solids',
+    ['px', 'pz', 'hd', 'hy', 'rl', 'bl', 'br'].every(same) && T.w === U.w && U.solids === null && C.TRACKS.every(d => d.id === 'sipka' || !d.solids));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
