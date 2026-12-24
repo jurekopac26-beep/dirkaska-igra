@@ -147,7 +147,7 @@ for (let i = 0; i < VIS.length; i++) for (let j = i + 1; j < VIS.length; j++) { 
     const h = Math.max(cross(SA, SB, under), cross(SB, SA, under)); if (h > lim) pairBad.push(`${A}${a} + ${B}${b} ${mm(h)}`); } }
 check('two parts at once: the pairs that cross by over 2 cm built alone, fitted together, within 2 cm over the shell (the diffuser\'s cut-outs 3 cm)',
   !pairBad.length && (tried > 0 || VID !== 'kolibri'), pairBad.slice(0, 4).join(', ') || `${tried} pairs of options (${pairSeen.join(', ')})`);
-// (every pair that fails, one a line: the check's line above names the first four; docs/deli/popis-presekov-2412.md is made of these)
+// (every pair that fails, one a line: the check's line above names the first four; docs/deli-popis-presekov-2412.md is made of these)
 for (const p of pairBad) console.log(`     PAIR ${VID} ${p}`);
 
 // ---- 3. the wheels as drawn: kitWheelGeo's helper h at DELI.build (the face: the wheel's triangles before the first wheel part) ----
