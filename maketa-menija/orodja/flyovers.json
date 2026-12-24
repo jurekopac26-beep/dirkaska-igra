@@ -1694,15 +1694,15 @@
    "places": [
     {
      "n": "Old Town",
-     "d": 520
+     "d": 514
     },
     {
      "n": "Fortress",
-     "d": 1130
+     "d": 1104
     },
     {
      "n": "Likoni Channel",
-     "d": 2300
+     "d": 2868
     }
    ],
    "alt": [
@@ -2194,6 +2194,130 @@
     {
      "n": "The Curragh",
      "d": 800
+    }
+   ]
+  }
+ ],
+ [
+  "medeu",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Medeu",
+     "d": 150
+    },
+    {
+     "n": "Kishi Almaty",
+     "d": 3500
+    }
+   ],
+   "alt": [
+    1669,
+    1966
+   ]
+  }
+ ],
+ [
+  "silkeborg",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Silkeborg",
+     "d": 200
+    }
+   ]
+  }
+ ],
+ [
+  "tapini",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tapini Highway",
+     "d": 20
+    },
+    {
+     "n": "Loloipa Valley",
+     "d": 260
+    },
+    {
+     "n": "Towards Kone Bridge",
+     "d": 600
+    },
+    {
+     "n": "Loloipa River",
+     "d": 860
+    }
+   ],
+   "alt": [
+    637,
+    537
+   ]
+  }
+ ],
+ [
+  "tatev",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Vorotan",
+     "d": 3000
+    },
+    {
+     "n": "Tatev",
+     "d": 6900
+    }
+   ],
+   "alt": [
+    1215,
+    1440
+   ]
+  }
+ ],
+ [
+  "trebevic",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Dolovi",
+     "d": 150
+    },
+    {
+     "n": "Trebević",
+     "d": 3800
+    }
+   ],
+   "alt": [
+    813,
+    1114
+   ]
+  }
+ ],
+ [
+  "tuzla",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tuzla",
+     "d": 200
+    }
+   ]
+  }
+ ],
+ [
+  "zandvoort",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Zandvoort",
+     "d": 200
     }
    ]
   }

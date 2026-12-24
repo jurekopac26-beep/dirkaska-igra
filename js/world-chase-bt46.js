@@ -117,7 +117,8 @@
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
-    const badP = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
+    const tal = API.lbTal || (() => false), redAt = (x, z) => !API.lbTal || tal(x, z, 2);   // (js/world-lombok.js: nothing on the bare grey belt nor the stands' concrete; the red earth only where Sentinel-2 has it)
+    const badP = (x, z) => { if (excluded(x, z) || tal(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     // the asphalt run-offs (T.gravL / gravR, tapering in and out): nothing on them nor within ~30 m of their ends
     const ro = (i, sd) => { const gv = sd > 0 ? T.gravR : T.gravL; if (!gv) return false; const m = Math.round(30 / ds);
       for (let d = -m; d <= m; d += Math.max(1, Math.round(4 / ds))) if (gv[(i + d + N) % N]) return true; return false; };
@@ -157,13 +158,13 @@
       put: (soft, gT, x, y, z, o, R, c) => { const u = R();
         if (o < 3.2) return null;   // (the builder's own verge runs 3.2 m past the fence)
         if (u < 0.65) { const v = R(), Pp = c === 2 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.1)
-            : v < 0.35 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.2) : v < 0.7 ? P(R, LB.straw[0], LB.straw[1], 0.9, 1.2) : P(R, LB.red[0], LB.red[1], 0.6, 0.9);
+            : v < 0.35 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.2) : v < 0.7 || !redAt(x, z) ? P(R, LB.straw[0], LB.straw[1], 0.9, 1.2) : P(R, LB.red[0], LB.red[1], 0.6, 0.9);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'breg'; }
         const h = R(); tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.18, 0.3 + h * 0.26, T_(R, LB.tuft[0], LB.tuft[1]), R, 5); return 'bregSopi'; } }, {});
     // out to ~55 m: a sparse band of wide low patches, so the plain past the fences reads as ground, not one colour
     const pas = outer(root, matV, nrGround, nrNear, nrLC, badP, 46203, { loop: true, step: 6, n: 1, share: 0.5, from: 9, to: 55, drop: 4, maxSl: 1.0, skipLC,
       put: (soft, gT, x, y, z, o, R, c) => { const u = R(), k = 1 + 0.5 * Math.min(1, (o - 9) / 46);
-        const Pp = u < 0.4 ? P(R, LB.straw[0], LB.straw[1], 1.6 * k, 1.6 * k) : u < 0.78 ? P(R, LB.strawG[0], LB.strawG[1], 1.6 * k, 1.6 * k) : P(R, LB.red[0], LB.red[1], 1.2 * k, 1.0 * k);
+        const Pp = u < 0.4 ? P(R, LB.straw[0], LB.straw[1], 1.6 * k, 1.6 * k) : u < 0.78 || !redAt(x, z) ? P(R, LB.strawG[0], LB.strawG[1], 1.6 * k, 1.6 * k) : P(R, LB.red[0], LB.red[1], 1.2 * k, 1.0 * k);
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
     if (ctx.out) { ctx.out.robBt46 = st; ctx.out.bregBt46 = breg; ctx.out.pasBt46 = pas; }
   };

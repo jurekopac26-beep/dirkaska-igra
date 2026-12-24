@@ -19,7 +19,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { box, gable, cyl, rock, caGround, rng, vary, vrDist, vrNear } = API;
+  const { box, gable, cyl, rock, caGround, rng, vary, vrDem, vrDist, vrFar, vrNear } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
 
@@ -36,10 +36,14 @@
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed 3 m / 6 m, solid through the hairpins)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
+    cragFar: -1,   // (the shared builder's flat slabs off: the schist's own outcrops here, outcrops())
+    mostovi: 1,   // (the road's bridges, def.bridges: their decks drawn here, js/world-prelaz.js leaves out its retaining walls there)
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
     roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
-    sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
+    deckTone: 0.45,   // (the bridges' verges in the verge's own colour, a little greyer, and that ends in patches: js/world-prelaz.js)
+    bkFine: 1,   // (the steep banks between the legs in seven rows with a pattern that is not drawn out down them)
+    embank: 0.8, bkCap: 2.5, bkGrass: [0.5, 0.53, 0.33], sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
   };
 
   /* ---- the roadside from OpenStreetMap (game metres: x east, z south from the start line) ---- */
@@ -74,6 +78,198 @@
 
   let PP = null, st = null, own = [];
 
+  /* ---- the stream beds under the bridges: where a stream of the map (def.streams) passes under one of the longer bridges (def.bridges, 15 m
+     and more) its bed follows the stream's own line, not vrPrep's straight gully across the road: ~4 m wide at the gully's depth under the
+     deck (vrPrep's: 3-6.5 m below the road), its banks up to the road's ends of the bridge, the bed rising to ~1 m in the ground 25-60 m up
+     and down the stream and fading out by 70 m; only where the bridge's own stretch is the nearest road (no other leg of the hairpins
+     undercut). The bridges with no stream on the map keep vrPrep's gully ---- */
+  let BEDS = [];
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function bedOf(g) {
+    const ST = T.def.streams || [], n = Math.ceil((g.half + 6) / T.ds), N = T.N;
+    for (const S of ST) { const q = S.p;
+      for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3];
+        for (let i = Math.max(0, g.i - n); i < Math.min(N - 1, g.i + n); i++) {
+          const cx = T.px[i], cz = T.pz[i], dx = T.px[i + 1] - cx, dz = T.pz[i + 1] - cz, ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex;
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((ax - cx) * ez - (az - cz) * ex) / den, u = ((ax - cx) * dz - (az - cz) * dx) / den;
+          if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          const pts = [], cum = []; let L = 0, u0 = 0;   // (the stream's whole line, 2 m apart, and the distance along it)
+          for (let m = 0; m + 3 < q.length; m += 2) { const sx = q[m], sz = q[m + 1], fx = q[m + 2], fz = q[m + 3], l = Math.hypot(fx - sx, fz - sz), c = Math.max(1, Math.ceil(l / 2));
+            if (m === k) u0 = L + u * l;
+            for (let j = m ? 1 : 0; j <= c; j++) { pts.push([sx + (fx - sx) * j / c, sz + (fz - sz) * j / c]); cum.push(L + l * j / c); } L += l; }
+          const X = cx + dx * t, Z = cz + dz * t, depth = T.hy[g.i] - g.y, keep = pts.map((_, j) => Math.abs(cum[j] - u0) < 74);
+          const P2 = pts.filter((_, j) => keep[j]), C2 = cum.filter((_, j) => keep[j]);
+          let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P2) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+          return { pts: P2, cum: C2, u0, cx: X, cz: Z, tx: g.tx, tz: g.tz, half: g.half, y: g.y, bw: 4,
+            bank: Math.min(1.2, Math.max(0.35, depth / Math.max(1, g.half - 4))), x0: x0 - 60, x1: x1 + 60, z0: z0 - 60, z1: z1 + 60 };
+        } } }
+    return null;
+  }
+  function bedFix(x, z, h, dd) {
+    for (const B of BEDS) {
+      if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
+      const p = B.pts; let r2 = 1e18, bu = 0;
+      for (let k = 0; k + 1 < p.length; k++) { const ax = p[k][0], az = p[k][1], ex = p[k + 1][0] - ax, ez = p[k + 1][1] - az, l2 = ex * ex + ez * ez || 1;
+        const t = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / l2)), qx = ax + ex * t - x, qz = az + ez * t - z, d2 = qx * qx + qz * qz;
+        if (d2 < r2) { r2 = d2; bu = B.cum[k] + (B.cum[k + 1] - B.cum[k]) * t; } }
+      const r = Math.sqrt(r2), au = Math.abs(bu - B.u0); if (r > 60 || au > 72) continue;
+      const al = Math.abs((x - B.cx) * B.tx + (z - B.cz) * B.tz), k = dd < 12 && al > B.half + 2 ? sstep(4, 12, dd) : 1;
+      if (k <= 0) continue;
+      const bed = B.y + (h - sstep(70, 50, au) - B.y) * sstep(25, 60, au), tg = bed + Math.max(0, r - B.bw / 2) * B.bank;
+      if (tg < h) h += (tg - h) * k;
+    }
+    return h;
+  }
+
+  /* ---- the outer slope of 1625-1985 m (right): vrH takes 42 m from the road's level to the real terrain, so a flat shelf ~15 m wide stood
+     beyond the barrier where the land falls away at once (Copernicus DEM GLO-30: 10-17 m below the road 10 m out). Here an embankment of
+     ~40 degrees from 2.5 m beyond the barrier down to the real terrain; only lower than vrH's, never by a level plot, never inside the barrier ---- */
+  const SLOPE = [1625, 1985, 0.85];
+  function slopeFix(P, x, z, h, dd) {
+    if (dd < 2.5 || dd > 42) return h;
+    const n = vrNear(x, z); if (n.i < 0 || n.lat < 0) return h;
+    const r = n.i * T.ds - T.startS, f = sstep(SLOPE[0], SLOPE[0] + 25, r) * sstep(SLOPE[1], SLOPE[1] - 25, r); if (f <= 0) return h;
+    for (const p of P.pads) if (Math.hypot(x - p.x, z - p.z) < p.r + (p.b || 12)) return h;
+    const tg = Math.max(vrFar(x, z), vrDem(x, z) - 0.8, n.hn - 0.3 - (dd - 2.5) * SLOPE[2]);
+    return tg < h ? h + (tg - h) * f : h;
+  }
+
+  function slopeBox() {   // (the slope's bounds, for the terrain grid)
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let s = SLOPE[0]; s <= SLOPE[1]; s += 10) { const i = Math.round((T.startS + s) / T.ds), x = T.px[i], z = T.pz[i];
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { x0: x0 - 65, x1: x1 + 65, z0: z0 - 65, z1: z1 + 65 };
+  }
+
+  /* ---- the rock of the cirque from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/skale.py): the scree and the bare rock (natural=scree,
+     bare_rock: the cirque's headwall under the ridge, the slopes over the valley; OpenStreetMap's polygons from the CORINE land cover) and the
+     walls (natural=cliff, arete: the ridge from the Paltinu to the Iezerul's saddle, the crags over the lake). Game metres; the polygons'
+     outlines, the walls' lines, [kind (0 cliff, 1 arete), x, z, ...] ---- */
+  const SCREE = [
+    [-2174, 2481, -2190, 2451, -2155, 2464, -2096, 2433, -2151, 2480, -2162, 2517, -2119, 2541, -2074, 2501, -2138, 2479, -2090, 2439, -1988, 2396, -1954, 2500, -1973, 2541, -1892, 2548, -1878, 2490, -1905, 2442, -1898, 2395, -1868, 2361, -1910, 2312, -1879, 2279, -1970, 2337, -1964, 2361, -2039, 2379, -2150, 2454, -2246, 2426, -2213, 2467],
+    [-1515, 1348, -1480, 1344, -1524, 1199, -1471, 1009, -1312, 854, -1209, 825, -1118, 710, -1076, 705, -1028, 741, -1130, 881, -1128, 944, -1024, 982, -947, 906, -966, 821, -925, 800, -830, 897, -806, 1018, -713, 1061, -587, 1047, -462, 1125, -495, 1178, -638, 1233, -685, 1304, -655, 1406, -657, 1500, -692, 1605, -742, 1644, -758, 1688, -852, 1711, -963, 1774, -1202, 1770, -1235, 1752, -1230, 1721, -1269, 1717, -1120, 1421, -1106, 1310, -1121, 1269, -1160, 1251, -1207, 1271, -1385, 1506, -1417, 1653, -1573, 1756, -1633, 1886, -1747, 2026, -1848, 2107, -1846, 2139, -1876, 2142, -1852, 2182, -1864, 2220, -1922, 2205, -1875, 2251, -1879, 2279, -1970, 2337, -1964, 2361, -2039, 2379, -2150, 2454, -2246, 2426, -2381, 2227, -2338, 2206, -2236, 2277, -2175, 2232, -2153, 2155, -2303, 1930, -2348, 1817, -2385, 1564, -2311, 1431, -2253, 1410, -2186, 1467, -2062, 1469, -1987, 1395, -1883, 1399, -1797, 1350, -1775, 1274, -1784, 1188, -1722, 1101, -1683, 1093, -1592, 1141, -1573, 1184, -1598, 1272, -1698, 1275, -1705, 1333, -1638, 1355],
+    [-210, 1026, -172, 999, -148, 1022, -147, 1102, -121, 1118, -83, 1117, -15, 1067, 109, 1051, 219, 1136, 297, 1151, 408, 1081, 464, 933, 561, 918, 620, 956, 532, 1016, 530, 1053, 583, 1211, 572, 1250, 398, 1245, 296, 1335, -152, 1420, -275, 1424, -366, 1388, -371, 1281, -455, 1203, -362, 1172, -373, 1114, -252, 1068],
+    [1628, 1255, 1589, 1283, 1528, 1268, 1415, 1156, 1408, 1090, 1450, 1023, 1565, 1003, 1747, 1019, 1773, 969, 1676, 879, 1641, 792, 1666, 714, 1653, 659, 1614, 633, 1619, 598, 1589, 524, 1489, 505, 1466, 456, 1492, 406, 1518, 383, 1650, 385, 1779, 279, 1803, 300, 1820, 532, 1836, 551, 1868, 525, 1977, 236, 2030, 258, 2033, 399, 2073, 422, 2117, 347, 2153, 359, 2247, 315, 2270, 290, 2252, 247, 2283, 162, 2342, 133, 2389, 134, 2462, 175, 2444, 394, 2411, 422, 2431, 537, 2411, 599, 2260, 704, 2097, 681, 2082, 698, 2121, 755, 2114, 783, 1957, 892, 1848, 928, 1850, 972, 1879, 1043, 2294, 1012, 2298, 1077, 2199, 1146, 2016, 1178, 1894, 1133, 1714, 1173, 1649, 1215],
+    [1721, 1306, 1816, 1340, 2019, 1309, 2101, 1399, 2174, 1566, 2138, 1613, 1990, 1617, 1916, 1578, 1761, 1662, 1642, 1672, 1611, 1640, 1608, 1535, 1661, 1473, 1631, 1391]];
+  const CLIFFS = [
+    [0, [-869, 628, -915, 635, -928, 659, -908, 678, -911, 708, -957, 694, -930, 727, -954, 737]],
+    [0, [-1425, 1504, -1480, 1649, -1606, 1753, -1735, 1910, -1855, 2006, -1920, 2266, -2091, 2411, -2261, 2506, -2386, 2517, -2571, 2562, -2755, 2682, -2846, 2771, -2930, 2920, -3004, 2982, -3329, 3067, -3392, 3133, -3488, 3179]],
+    [0, [27, 1345, -192, 1396, -288, 1374, -345, 1376, -377, 1367, -400, 1376]],
+    [1, [1464, 854, 1491, 876, 1572, 887, 1618, 903, 1692, 947, 1713, 979, 1741, 986]],
+    [0, [425, 1116, 336, 1161, 328, 1191, 304, 1224, 324, 1290, 305, 1287, 275, 1304, 206, 1291, 163, 1316, 136, 1306, 101, 1324, 80, 1324, 29, 1285, -39, 1297, -89, 1271, -139, 1309, -293, 1308, -334, 1316]],
+    [0, [-353, 1295, -356, 1267, -389, 1235, -413, 1187, -435, 1176]]];
+
+  /* ---- the paths from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/poti.py): highway=path, footway, steps, track, service (not the parking aisles) within ~480 m of the road
+     (the hikers' paths up to the ridge and round the lake, the old works' tracks), without the tunnel's and the bridges' pieces; Douglas-Peucker
+     1.5 m. [kind (0 path, 1 faint path: trail_visibility or informal, 2 track, 3 paved footway, 4 asphalt service lane, 5 gravel driveway), x, z, ...] in game metres ---- */
+  const PATHS = [
+    [0, -443.2, 1165.7, -439.8, 1163.3, -428.6, 1165.1, -421.9, 1170.6, -416.0, 1171.6, -413.9, 1169.5, -421.4, 1159.5, -428.5, 1155.8, -428.9, 1149.5, -403.9, 1151.9, -389.2, 1155.9, -383.7, 1153.7, -404.9, 1119.3, -414.1, 1094.6, -410.8, 1085.3, -414.1, 1071.3, -411.9, 1048.2, -400.9, 1040.9],
+    [0, 375.4, 690.6, 382.4, 683.5, 403.0, 682.0, 423.6, 671.7, 419.5, 686.5, 430.2, 683.2, 429.0, 691.2, 434.4, 689.4, 438.7, 693.1, 433.9, 698.8, 438.7, 699.0, 438.3, 705.2, 453.7, 696.3, 456.4, 728.1, 453.3, 732.1, 458.6, 734.0, 458.3, 743.1, 464.2, 747.3, 464.8, 758.6, 461.4, 766.0, 469.1, 771.7, 467.6, 776.9, 475.3, 778.5, 471.2, 782.4, 465.6, 797.6, 479.0, 804.8, 502.2, 801.4, 501.3, 809.3, 504.7, 812.2, 528.1, 816.2, 530.6, 820.8, 528.7, 828.1, 516.5, 837.6, 513.8, 842.3, 513.9, 850.6, 516.7, 856.2, 539.7, 854.5, 554.0, 851.0, 557.3, 852.7, 557.3, 875.4, 560.0, 880.8, 563.8, 882.3, 566.7, 880.5, 571.4, 873.1, 590.3, 855.7, 597.2, 850.4, 601.9, 850.5, 605.4, 865.4, 612.8, 875.4, 620.4, 895.3, 620.8, 914.6, 625.5, 938.5],
+    [3, 339.4, 716.0, 317.9, 734.0],
+    [0, -58.9, 867.1, -61.2, 830.8, -60.9, 777.6, -55.8, 771.2],
+    [0, 375.4, 690.6, 376.0, 709.8, 384.8, 740.3, 396.4, 764.2, 395.0, 783.5, 402.0, 793.3, 399.1, 806.5, 405.3, 838.5, 414.8, 856.4, 416.2, 877.0, 414.1, 889.3, 418.0, 924.7, 415.9, 937.3, 397.3, 967.4, 389.1, 999.1, 375.5, 1038.4, 336.9, 1097.4, 301.3, 1117.2, 280.6, 1132.2, 271.8, 1146.6, 250.3, 1155.3, 234.9, 1165.5, 212.7, 1186.8, 177.0, 1196.2, 160.5, 1205.3, 119.5, 1216.4],
+    [0, 119.5, 1216.4, 103.3, 1227.4, 54.6, 1234.9, 39.3, 1241.1, 23.8, 1240.5, 9.9, 1247.0, -27.2, 1250.5, -78.9, 1260.6, -126.0, 1264.5, -151.3, 1270.1, -184.6, 1269.4, -197.1, 1263.7, -214.1, 1261.5, -277.8, 1239.3, -299.4, 1219.9, -343.3, 1200.6, -368.0, 1184.6, -373.4, 1193.6, -377.7, 1186.6, -391.5, 1179.1, -411.4, 1179.2, -443.2, 1165.7],
+    [0, 196.2, 609.2, 197.6, 624.4, 205.2, 641.5, 204.6, 651.5, 198.2, 664.4],
+    [0, 836.3, 226.5, 816.1, 233.9],
+    [0, -6.9, 865.4, 26.0, 849.6, 60.4, 842.9, 68.4, 834.3, 72.5, 822.8, 72.6, 815.4, 69.9, 809.2, 129.6, 744.0, 140.9, 743.5, 176.5, 750.6, 187.8, 747.2, 200.4, 738.1, 217.2, 714.9, 220.1, 703.8, 217.0, 693.6, 207.2, 684.4, 208.3, 672.0, 214.0, 660.9],
+    [0, -400.9, 1040.9, -416.4, 1020.0, -440.5, 1014.3, -466.9, 997.9, -482.1, 996.7, -498.7, 998.8, -509.1, 1002.7],
+    [0, -523.3, 959.4, -516.5, 955.3, -491.9, 921.7, -490.5, 904.4, -508.2, 855.3, -520.7, 838.5, -526.0, 825.4, -533.6, 819.9],
+    [0, -48.0, 885.0, -6.9, 865.4],
+    [1, 795.0, 137.7, 802.1, 125.7, 812.3, 117.1, 826.8, 111.1, 856.5, 83.2],
+    [0, 795.0, 137.7, 773.4, 140.7, 764.7, 147.0, 737.0, 154.6, 728.5, 164.5, 700.3, 187.9, 686.0, 229.5, 675.9, 238.5, 660.8, 267.8, 654.0, 291.2, 634.2, 315.3, 630.0, 328.8, 627.8, 357.2, 632.3, 368.2, 630.1, 388.2, 625.2, 402.1, 628.1, 440.5, 621.9, 452.8, 602.5, 471.5, 563.4, 494.0, 541.9, 517.3, 535.6, 532.3, 528.9, 541.3, 512.4, 549.5, 499.8, 558.9, 478.6, 568.0, 462.8, 581.3, 444.6, 605.5, 420.7, 628.0, 410.5, 648.3, 385.6, 669.7, 375.4, 690.6],
+    [0, -202.6, 813.1, -205.1, 806.1, -244.9, 773.1, -272.9, 739.7, -274.2, 706.8, -250.7, 657.6, -242.8, 651.3, -236.1, 632.5, -206.4, 590.4, -196.3, 558.3, -194.7, 531.4, -173.9, 537.0, -157.0, 534.7, -159.5, 517.4, -151.1, 503.9],
+    [4, -55.8, 817.7, -43.3, 814.8, -37.8, 810.7, -17.6, 775.9, -12.7, 771.5, -7.2, 768.6, 3.4, 767.9, 34.5, 776.4, 60.0, 758.5, 129.5, 723.8, 163.5, 683.1, 172.2, 676.1, 198.2, 664.4, 233.5, 658.5],
+    [0, 346.4, 700.7, 375.4, 690.6],
+    [4, 233.5, 658.5, 261.9, 656.4, 294.1, 660.2],
+    [4, 306.4, 663.1, 329.0, 666.6],
+    [4, -23.4, 680.6, -22.0, 761.2, -17.6, 775.9],
+    [0, 282.1, 591.1, 271.4, 594.7, 266.3, 599.2, 258.8, 614.9, 246.6, 631.8, 212.7, 654.8, 206.8, 662.4],
+    [0, -400.9, 1040.9, -393.6, 1043.3, -387.9, 1050.6, -386.2, 1066.6, -379.9, 1066.8, -375.8, 1076.0, -358.0, 1077.1, -352.0, 1068.2, -352.2, 1057.4, -343.6, 1041.6, -339.4, 1019.7, -330.3, 1013.3, -295.2, 1019.6, -284.8, 1018.8, -272.7, 1009.6, -245.9, 1016.2, -232.9, 1015.0, -223.9, 1010.8, -216.4, 1000.0, -226.2, 968.9, -225.4, 962.8, -220.8, 958.7, -196.3, 951.8, -196.2, 938.7, -175.3, 919.1, -163.0, 919.9],
+    [0, 38.3, 1390.5, 7.0, 1378.2, -31.9, 1381.9, -84.5, 1392.0],
+    [2, -303.2, -461.2, -303.1, -447.1, -297.4, -438.8, -294.9, -426.0, -297.8, -409.9, -296.5, -396.0, -285.4, -331.9, -280.6, -318.7, -268.6, -301.3, -254.1, -258.3, -245.2, -213.1, -241.0, -167.1, -243.4, -110.8, -225.9, -84.6, -219.1, -54.0, -219.0, -30.5, -223.6, -11.7, -221.1, 4.4],
+    [2, -241.0, -167.1, -259.7, -215.0, -316.6, -305.9, -335.7, -346.3, -367.7, -386.4],
+    [2, -241.0, -167.1, -233.6, -143.7, -192.5, -103.8, -163.5, -55.5],
+    [2, -230.2, -258.5, -220.6, -231.9, -214.9, -152.8, -211.6, -140.3, -192.5, -103.8],
+    [2, -230.2, -258.5, -210.8, -240.8, -185.6, -174.3, -163.3, -145.3, -104.0, -92.8, -63.7, -68.6],
+    [0, -285.2, 132.5, -294.3, 130.2, -313.3, 130.4, -318.8, 125.0, -335.5, 125.2, -335.0, 115.0, -320.0, 105.0, -316.2, 96.8, -310.4, 101.8, -279.4, 76.8, -277.3, 68.8, -278.8, 49.9, -287.5, 41.8, -287.3, 31.6, -283.4, 23.4, -271.9, 28.9, -252.4, 17.8, -236.5, -17.4, -219.0, -30.5],
+    [2, -151.1, 503.9, -176.0, 471.6, -198.2, 426.1, -204.1, 379.8, -213.5, 352.1, -212.2, 301.8, -229.6, 254.9, -224.2, 220.7, -230.6, 193.4, -285.2, 132.5],
+    [2, -379.6, 184.1, -371.0, 197.5, -362.4, 200.0, -336.1, 197.1, -312.8, 200.0, -298.8, 213.7, -260.8, 218.5, -255.7, 224.2, -252.6, 238.3, -257.0, 268.6, -241.7, 321.8, -219.1, 365.8, -195.1, 388.1, -178.7, 433.7, -171.3, 443.7, -166.0, 448.6, -156.1, 452.3, -141.3, 453.9],
+    [2, -393.2, 301.5, -395.1, 291.1, -406.2, 280.1, -446.5, 256.1, -455.5, 236.3, -462.7, 205.6, -461.6, 200.6, -435.2, 234.0, -425.8, 238.1, -433.2, 226.3, -444.2, 124.3, -439.8, 112.8, -432.9, 122.4, -432.3, 165.6, -422.7, 196.4, -408.5, 216.2, -376.9, 231.1, -367.0, 230.0, -327.7, 246.3, -322.3, 257.7, -326.5, 278.0, -340.0, 296.1, -337.3, 308.4, -279.8, 388.7, -246.1, 407.0, -182.9, 482.5, -163.9, 500.2, -151.1, 503.9],
+    [0, -303.2, -461.2, -298.1, -488.9, -287.8, -490.1, -283.4, -484.1, -277.7, -484.3, -277.3, -489.2, -287.0, -515.4],
+    [0, 371.0, 599.3, 371.7, 591.0, 378.2, 582.9, 397.8, 565.8, 402.1, 565.9, 406.8, 562.6, 408.9, 556.2, 406.8, 542.4, 411.4, 528.0, 417.6, 512.6, 426.5, 507.1],
+    [0, 140.5, 214.0, 149.9, 217.8, 179.1, 238.1, 176.6, 242.0, 121.9, 257.4, 118.8, 260.4, 120.3, 266.9, 155.9, 287.8, 158.0, 293.9, 156.6, 297.6, 143.7, 307.4, 146.6, 314.9, 173.4, 320.3, 197.6, 313.8, 202.7, 304.6, 206.1, 304.4, 207.8, 312.3, 209.1, 308.2, 211.9, 308.8, 210.7, 318.5, 213.1, 324.4, 221.8, 335.4, 244.4, 355.8, 278.4, 371.7, 302.9, 378.6, 322.0, 377.6, 357.7, 384.5, 385.4, 383.8, 401.1, 396.5, 405.0, 404.4, 406.5, 418.3, 411.1, 424.6, 419.9, 425.2, 420.6, 429.8],
+    [0, 795.0, 137.7, 809.9, 144.3, 820.3, 145.7, 812.7, 176.5, 816.1, 233.9],
+    [2, -268.6, -301.3, -230.2, -258.5],
+    [2, -303.2, -461.2, -305.5, -484.2, -315.6, -504.8],
+    [0, 211.9, 308.8, 219.4, 306.7, 235.0, 324.8, 255.4, 327.8, 276.4, 327.3, 292.9, 322.3, 332.7, 318.2, 337.4, 328.9, 368.0, 352.0, 381.3, 354.8, 382.1, 378.7, 388.3, 385.0],
+    [0, 420.6, 429.8, 419.7, 454.5, 426.2, 463.1, 442.8, 473.1, 435.9, 486.8],
+    [0, 342.5, 657.9, 353.9, 650.4, 364.5, 631.4, 369.7, 613.6, 369.1, 602.9, 371.0, 599.3],
+    [4, 329.0, 666.6, 336.5, 669.9, 342.4, 678.1, 346.4, 700.7],
+    [4, 346.4, 700.7, 339.4, 716.0],
+    [0, 435.9, 486.8, 463.5, 488.8, 466.3, 490.9, 456.3, 505.0, 449.7, 521.2, 407.7, 569.6, 403.7, 570.0, 400.7, 565.9],
+    [2, -138.7, 834.9, -127.4, 832.1, -118.7, 837.0],
+    [0, -221.0, 984.9, -229.8, 982.9, -244.9, 959.5, -235.2, 869.9, -223.1, 833.6, -218.1, 828.6, -210.5, 830.2],
+    [5, -138.5, 910.3, -139.1, 896.4, -134.4, 869.6, -138.7, 834.9, -152.3, 829.4, -162.0, 829.4, -173.5, 835.1, -180.2, 835.3, -186.1, 831.5, -188.8, 825.1, -186.5, 810.5, -187.0, 808.0, -191.4, 806.6, -202.6, 813.1, -210.5, 830.2],
+    [5, -163.0, 919.9, -158.1, 914.9, -138.5, 910.3, -118.0, 917.8, -93.9, 918.2, -86.4, 916.1, -70.0, 905.4],
+    [0, 123.2, 620.5, 161.5, 638.2, 173.0, 638.3, 204.6, 651.5],
+    [0, 342.5, 657.9, 355.9, 660.6, 361.8, 664.8, 366.4, 664.3, 380.4, 647.2, 385.1, 630.8, 383.3, 621.2, 371.0, 599.3],
+    [0, 329.0, 666.6, 342.5, 657.9],
+    [1, 339.4, 716.0, 352.9, 731.1, 354.1, 739.7, 345.9, 761.6, 339.7, 771.2, 330.4, 776.5, 326.6, 792.7, 327.3, 808.5, 318.4, 840.7, 305.0, 874.2, 303.1, 888.4, 284.0, 907.8, 260.0, 922.5, 227.3, 962.3, 198.9, 978.1, 191.3, 998.7],
+    [0, 180.6, 594.5, 177.9, 599.7, 178.3, 607.0, 188.0, 629.7, 189.2, 645.3],
+    [5, -70.0, 905.4, -56.0, 896.8, -48.0, 885.0],
+    [1, 888.9, 336.2, 893.1, 345.9, 890.2, 376.3, 894.5, 382.3, 897.9, 426.4, 895.5, 435.7, 881.5, 449.2, 879.8, 454.4, 887.9, 477.5, 889.6, 495.4, 886.7, 504.6, 897.0, 524.4, 909.1, 557.8],
+    [0, 151.4, 698.7, 171.8, 702.8, 183.2, 710.5],
+    [0, 764.7, 147.0, 772.1, 159.6, 779.5, 180.1, 793.9, 237.9, 800.5, 244.2, 811.3, 240.7, 816.1, 233.9],
+    [0, 79.6, 748.8, 96.0, 752.2, 110.3, 765.1],
+    [0, 79.6, 748.8, 71.4, 769.5, 69.9, 809.2],
+    [0, 69.9, 809.2, 47.0, 825.8, 26.0, 849.6],
+    [1, 1.7, 861.3, 7.9, 877.2, 7.0, 881.7, -1.6, 887.2, -14.0, 925.7, -7.1, 925.7, 3.6, 956.3, -1.2, 956.8, -0.6, 973.4, -29.4, 1005.2, -31.8, 1016.8, -40.5, 1020.2, -55.4, 1018.3, -64.2, 1022.2, -87.8, 1003.3, -98.5, 1005.0, -107.7, 1002.3, -128.2, 989.8, -136.4, 990.4, -149.4, 979.7, -147.7, 975.2, -151.4, 938.9, -148.3, 935.1, -126.0, 930.1, -118.0, 917.8],
+    [0, 23.7, 850.7, 29.5, 860.3, 41.7, 864.1, 63.7, 857.0, 71.1, 858.7, 89.2, 857.5, 98.9, 851.1],
+    [0, 60.4, 842.9, 53.9, 859.7, 62.3, 871.6, 66.2, 884.3, 81.1, 894.2, 87.8, 904.4, 89.8, 912.7],
+    [0, 60.4, 842.9, 75.3, 845.0, 83.1, 856.9],
+    [0, 98.1, 753.4, 129.6, 744.0],
+    [0, 196.7, 605.2, 196.2, 609.2],
+    [1, -96.1, 1025.4, -113.6, 998.0],
+    [1, 816.1, 233.9, 826.9, 220.9],
+    [0, 513.8, 842.3, 487.0, 816.7, 479.0, 804.8]];
+  const SCREE_BB = SCREE.map(p => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); } return [x0, x1, z0, z1]; });
+  function inScree(x, z) {   // inside one of the scree polygons (even-odd)
+    for (let q = 0; q < SCREE.length; q++) { const b = SCREE_BB[q]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue;
+      const p = SCREE[q], n = p.length; let ins = false;
+      for (let a = 0, c = n - 2; a < n; c = a, a += 2) { const xa = p[a], za = p[a + 1], xc = p[c], zc = p[c + 1]; if ((za > z) !== (zc > z) && x < xa + (z - za) / (zc - za) * (xc - xa)) ins = !ins; }
+      if (ins) return true; }
+    return false;
+  }
+  const CL = { d: 0, x: 0, z: 0, ux: 1, uz: 0 };
+  function cliffAt(x, z) {   // the nearest wall: its distance, the nearest point on it, its direction there (CL, reused)
+    let best = 1e9;
+    for (const [, p] of CLIFFS) for (let a = 0; a + 3 < p.length; a += 2) { const ax = p[a], az = p[a + 1], dx = p[a + 2] - ax, dz = p[a + 3] - az, l2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz);
+      if (d < best) { best = d; const l = Math.sqrt(l2); CL.x = qx; CL.z = qz; CL.ux = dx / l; CL.uz = dz / l; } }
+    CL.d = best; return CL;
+  }
+  const hash2 = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function demSlope(x, z) { const D = API.vrDem; return Math.hypot(D(x + 16, z) - D(x - 16, z), D(x, z + 16) - D(x, z - 16)) / 32; }
+  // the land cover (16 m cells: the shared builder's ground colours, plants and stones read it) under OpenStreetMap's rock: its grass, where
+  // the slope is steep, bare rock (4); less steep, scree (7, in patches); under the walls the rock, below them the scree fanning out; the
+  // flat floors of the cirque stay pasture, the road's own 25 m too
+  function rockCover(P) {
+    const L = P.L, lc = P.lc; let nR = 0, nS = 0;
+    for (let j = 0; j < L.nz; j++) for (let i = 0; i < L.nx; i++) {
+      const k = j * L.nx + i; if (lc[k] !== 0) continue;
+      const x = L.x0 + (i + 0.5) * L.cell, z = L.z0 + (j + 0.5) * L.cell; if (vrDist(x, z) < 25) continue;
+      const sc = inScree(x, z), cl = cliffAt(x, z); if (!sc && cl.d > 40) continue;
+      const sl = demSlope(x, z), r = hash2(i, j); let c = 0;
+      if (cl.d < 12 && sl > 0.35) c = 4;
+      else if (cl.d < 40 && API.vrDem(x, z) < API.vrDem(cl.x, cl.z) - 3 && r < 0.75) c = 7;
+      else if (sc && sl > 0.75) c = 4;
+      else if (sc && sl > 0.4 && r < 0.7) c = 7;
+      if (c) { lc[k] = c; if (c === 4) nR++; else nS++; }
+    }
+    st.lcRock = nR; st.lcScree = nS;
+  }
+
   /* ---- before the terrain: out of the shared builder's buildings the ones drawn here (all of them); the room of the small things ---- */
   LOOK.pre = ({ P, exclPush, blds }) => {
     PP = P; own = blds.splice(0, blds.length);
@@ -81,8 +277,21 @@
     for (const [x, z] of MASTS) exclPush(x, z, 4);
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
-    st = { spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
-      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0 };
+    for (const { o } of PARKS) {   // (nothing grows or lies on the car parks and the lay-bys)
+      for (let x = -81; x < 25; x += 6) for (let z = 819; z < 969; z += 6) if (inPoly(o, x, z)) exclPush(x, z, 4.5); }
+    for (const q of PATHS) if (q[0] === 4 || q[0] === 2) for (let k = 1; k + 3 < q.length; k += 2) { const dx = q[k + 2] - q[k], dz = q[k + 3] - q[k + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 4));   // (nor on the lanes and the tracks in sight of the road)
+      for (let i = 0; i < m; i++) { const x = q[k] + dx * i / m, z = q[k + 1] + dz * i / m; if (vrDist(x, z) < 120) exclPush(x, z, q[0] === 4 ? 2.8 : 1.6); } }
+    for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
+    st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
+      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
+      paths: 0, gravel: 0, crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
+    BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
+    { const was = P.hfix; P.hfix = (x, z, h, dd) => bedFix(x, z, slopeFix(P, x, z, was ? was(x, z, h, dd) : h, dd), dd); }
+    // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds and the slope are read again)
+    const G = P.G, C = API.VRC;
+    for (const B of BEDS.concat(slopeBox())) for (let j = Math.max(0, Math.floor((B.z0 - G.z0) / C)); j <= Math.min(G.nz - 1, Math.ceil((B.z1 - G.z0) / C)); j++)
+      for (let i = Math.max(0, Math.floor((B.x0 - G.x0) / C)); i <= Math.min(G.nx - 1, Math.ceil((B.x1 - G.x0) / C)); i++) G.h[j * G.nx + i] = NaN;
+    rockCover(P);   // (the cirque's rock and scree of OpenStreetMap in the land cover, before the terrain's colours)
   };
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
@@ -182,7 +391,7 @@
     st.station++;
   }
 
-  LOOK.extra = ({ scen, root, out }) => {
+  LOOK.extra = ({ scen, root, out, P, excluded, inLake, onSide, vergeAt }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), lake = lakeOf();
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
@@ -312,17 +521,127 @@
           if (vrDist(x, z) < 9 || near(x, z)) continue;
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
-    brook(root, out);
+    decks(scen);
+    brook(root, out, scen);
+    paths(root, P, inLake, topOf(T, vergeAt));
+    outcrops(scen, T, excluded, inLake, onSide);
     out.balea = st;   // (what was planted and built: the tests)
   };
+
+  /* ---- the far view (def.farDem, 250 m): its nodes on OpenStreetMap's scree and bare rock and by its walls the schist's grey (the snow stays) ---- */
+  LOOK.farPost = (F) => {
+    const a = F.mesh.geometry.attributes.color, P0 = F.P0, n = Math.min(a.count, P0.length / 3), R = [0.46, 0.45, 0.42];   // (the schist, a little darker than the far view's high ground: the haze lightens it)
+    let m = 0;
+    for (let k = 0; k < n; k++) {
+      const x = P0[k * 3], z = P0[k * 3 + 2], sc = inScree(x, z), d = sc ? 0 : cliffAt(x, z).d; if (!sc && d > 160) continue;
+      const r = a.getX(k), gg = a.getY(k), b = a.getZ(k); if (r > 0.8 && b > 0.8) continue;
+      const w = sc ? 0.72 : 0.8 * (1 - d / 160), q = (hash2(k, 7) - 0.5) * 0.07;
+      a.setXYZ(k, r + (R[0] + q - r) * w, gg + (R[1] + q - gg) * w, b + (R[2] + q - b) * w); m++;
+    }
+    a.needsUpdate = true; if (st) st.farRock = m;
+  };
+
+  /* ---- the schist's outcrops: not boulders lying on the slope but the rock coming out of it, long along the contour, the downhill face high,
+     the uphill side under the turf (the foliation of the crystalline schist; js/world-prelaz.js's flat slabs are off here, LOOK.cragFar -1).
+     By the road where the slope is steep (as the shared ones), on the terrain's tiles over OpenStreetMap's rock and scree, in rows along
+     its walls. In the scenery's batches: no draw calls of their own ---- */
+  function crag(g, x, z, len, wid, hgt, ang, col, R) {
+    const G = caGround, c = Math.cos(ang), s = Math.sin(ang), vx = -s, vz = c, down = G(x + vx * 4, z + vz * 4) < G(x - vx * 4, z - vz * 4) ? 1 : -1;
+    const n = 7, B = [], U = [], ph = R() * 6.2832; let ym = 0, cx = 0, cy = 0, cz = 0;
+    for (let k = 0; k < n; k++) {
+      const a = ph + k / n * 6.2832 + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), f = 0.85 + R() * 0.3;
+      const u = ca * len * f, v = sa * wid * f, bx = x + c * u + vx * v, bz = z + s * u + vz * v, by = G(bx, bz) - 0.6;
+      const dn = (down * sa + 1) / 2, tu = u * 0.8, tv = v * 0.8 - down * wid * 0.12, tx = x + c * tu + vx * tv, tz = z + s * tu + vz * tv;
+      const ty = Math.max(G(tx, tz) + hgt * (0.25 + 0.75 * dn) * (0.9 + R() * 0.2), by + 0.7);
+      B.push([bx, by, bz]); U.push([tx, ty, tz]); ym += ty; cx += bx + tx; cy += by + ty; cz += bz + tz;
+    }
+    const top = [x, ym / n, z], cen = [cx / (2 * n), cy / (2 * n), cz / (2 * n)];
+    for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.76 + R() * 0.12, tf = 1 + R() * 0.08;
+      g.quadO(B[k], B[m], U[m], U[k], null, cen, null, [[col[0] * f, col[1] * f, col[2] * f], [col[0] * f, col[1] * f, col[2] * f], [col[0] * tf, col[1] * tf, col[2] * tf], [col[0] * tf, col[1] * tf, col[2] * tf]]);
+      g.triO(top, U[k], U[m], [col[0] * 1.05, col[1] * 1.05, col[2] * 1.03], cen, [col[0] * tf, col[1] * tf, col[2] * tf], [col[0] * tf, col[1] * tf, col[2] * tf]); }
+  }
+  function outcrops(scen, T, excluded, inLake, onSide) {
+    const R = rng(LOOK.seed + 131), G = caGround, rc = LOOK.rockCols, P = PP, LOD = API.LOD;
+    const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];
+    const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3 || pathNear(x, z) < r * 0.6 + 1);
+    const put = (x, z, len, wid, hgt, ang) => {   // (no taller than half their length: the schist's outcrops low, layered)
+      if (!ok(x, z, len)) return false; crag(scen.get(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, vary(rc[Math.floor(R() * rc.length)], R, 0.05), R); return true; };
+    const contour = (x, z) => { const [gx, gz] = grad(x, z); return Math.atan2(gx, -gz) + (R() - 0.5) * 0.6; };
+    // by the road: where the slope is steep or the land cover rock (as the shared crags, 8-88 m off the road)
+    for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
+      if (R() < 0.4) continue;
+      const [x, z] = onSide(s, side, 8 + R() * 80); if (vrDist(x, z) > LOD.cap(130)) continue;
+      const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6; if (sl < 0.6 && API.vrLC(x, z) !== 4) continue;
+      const n = 1 + Math.floor(R() * 3);
+      for (let q = 0; q < n; q++) { const qx = x + (R() - 0.5) * 12, qz = z + (R() - 0.5) * 12, len = 2.5 + R() * 4.5;
+        if (put(qx, qz, len, len * (0.4 + R() * 0.25), 0.7 + R() * 1.3 + Math.min(1.2, sl * 0.8), contour(qx, qz))) st.crags++; }
+    }
+    // the terrain's tiles over OpenStreetMap's rock and scree
+    const Gt = P.G, Lt = API.VRC * API.VRT;
+    for (let tj = 0; tj < Gt.ntz; tj++) for (let ti = 0; ti < Gt.ntx; ti++) {
+      const on = API.vrTileOn(ti, tj); if (!on) continue;
+      const M = LOD.count(on === 1 ? 40 : 16);
+      for (let q = 0; q < M; q++) { const x = Gt.x0 + (ti + R()) * Lt, z = Gt.z0 + (tj + R()) * Lt, c = API.vrLC(x, z), r = R();
+        if (!(c === 4 && r < 0.7) && !(c === 7 && r < 0.18)) continue;
+        const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6, big = on === 1 ? 1 : 1.5, len = (3 + R() * 5) * big;
+        if (put(x, z, len, len * (0.3 + R() * 0.25), (0.9 + R() * 1.5 + Math.min(1.5, sl)) * big, contour(x, z))) st.cragsRock++; }
+    }
+    // in rows along the walls (on the terrain's tiles: beyond them the far view's grey)
+    for (const [, p] of CLIFFS) for (let a = 0; a + 3 < p.length; a += 2) {
+      const ax = p[a], az = p[a + 1], dx = p[a + 2] - ax, dz = p[a + 3] - az, l = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
+      for (let t = R() * 9; t < l; t += 7 + R() * 5) { const x = ax + dx * t / l, z = az + dz * t / l;
+        if (!API.vrTileOn(Math.floor((x - Gt.x0) / Lt), Math.floor((z - Gt.z0) / Lt))) continue;
+        const len = 4 + R() * 5; if (put(x, z, len, len * (0.4 + R() * 0.2), 2.5 + R() * 3.5, ang + (R() - 0.5) * 0.3)) st.cragsWall++; }
+    }
+  }
+
+  /* ---- the road's bridges (def.bridges, OpenStreetMap: bridge=yes, layer 1; the DN7C's over the streams of the cirque): a reinforced
+     concrete slab, its edge beams' faces ~1.1 m deep along both sides from the paved verge's edge (js/world-prelaz.js: the verge ends there,
+     the steel rail on the barrier line), its underside, at each end the abutment's wall down to the ground, under the longer ones piers
+     ~22 m apart across the deck (their number an assumption: OpenStreetMap maps no piers). In the scenery's batches: no draw calls of their own ---- */
+  function decks(scen) {
+    const DK = [0.7, 0.69, 0.66], SOF = [0.5, 0.5, 0.48], AB = [0.62, 0.61, 0.58], E = 0.42, Y0 = -0.08, Y1 = -1.2;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    for (const [a, b] of T.def.bridges || []) {
+      const i0 = T.idx(T.startS + a), i1 = T.idx(T.startS + b), lo = Math.min(i0, i1), hi = Math.max(i0, i1);
+      for (let i = lo; i < hi; i++) { const j = i + 1, g = scen.get(T.px[i], T.pz[i]), oL = -(T.bl[i] + E), oR = T.br[i] + E, pL = -(T.bl[j] + E), pR = T.br[j] + E;
+        for (const [oi, oj] of [[oL, pL], [oR, pR]]) g.quadO(Pt(i, oi, Y0), Pt(j, oj, Y0), Pt(j, oj, Y1), Pt(i, oi, Y1), DK, Pt(i, 0, -0.6));
+        g.quadO(Pt(i, oL, Y1), Pt(j, pL, Y1), Pt(j, pR, Y1), Pt(i, oR, Y1), SOF, Pt(i, 0, 0)); }
+      const wall = (i, w) => { const c = Pt(i, (T.br[i] - T.bl[i]) / 2, 0), W = T.bl[i] + T.br[i] + 2 * E - 0.2, ang = Math.atan2(T.tz[i], T.tx[i]);
+        let yg = 1e9; for (const o of [-T.bl[i], 0, T.br[i]]) { const q = Pt(i, o, 0); yg = Math.min(yg, caGround(q[0], q[2])); }
+        const top = T.hy[i] + Y1 - 0.02; if (top - yg < 0.4) return false;
+        box(scen.get(c[0], c[2]), c[0], yg - 0.6, c[2], w, top - yg + 0.6, W * (w > 1.1 ? 1 : 0.8), ang, AB, null, true); return true; };
+      wall(lo, 1.2); wall(hi, 1.2);
+      const len = Math.abs(b - a), np = Math.floor(len / 22);
+      for (let k = 1; k <= np; k++) if (wall(Math.round(lo + (hi - lo) * k / (np + 1)), 1.0)) st.piers++;
+      st.decks++;
+    }
+  }
+
+  /* ---- a culvert where a stream of def.streams passes under the road and no bridge of def.bridges carries the road there (OpenStreetMap: its
+     line crosses the DN7C's; a culvert is how a mountain road takes a brook under it, mapped or not, as the one tunnel=culvert by the lake's
+     outflow): a low concrete headwall across the stream's end ~2.8 m wide and 0.35 m thick, ~0.35 m above the ground behind it, 0.5 to 1.2 m
+     above the stream's (it holds the bank, no slab standing free: the survey of 23. 12. 2026), the pipe's dark round mouth (~1 m at the most,
+     OpenStreetMap gives no size: an assumption) at its foot facing down (or up) the stream. In the scenery's batches: no draw calls of their own ---- */
+  function culvert(scen, x, z, ux, uz) {
+    const g = scen.get(x, z), yg = caGround(x, z), back = Math.max(caGround(x - ux * 1.2, z - uz * 1.2), caGround(x - ux * 2.4, z - uz * 2.4));
+    const top = yg + Math.min(1.2, Math.max(0.5, back - yg + 0.35)), ang = Math.atan2(uz, ux), CON = [0.64, 0.63, 0.6], DARK = [0.1, 0.11, 0.11];
+    const cx = x - ux * 0.5, cz = z - uz * 0.5;   // (the wall a little back towards the road, the ribbon's end at its face)
+    box(g, cx, yg - 0.6, cz, 0.35, top - yg + 0.6, 2.8, ang, CON, [0.7, 0.69, 0.66], true);
+    const mx = cx + ux * 0.19, mz = cz + uz * 0.19, R = Math.min(0.5, top - yg - 0.15), sd = 10, ca = Math.cos(ang + Math.PI / 2), sa = Math.sin(ang + Math.PI / 2), P = [];
+    for (let k = 0; k <= sd; k++) { const a = Math.PI * k / sd; P.push([mx + ca * Math.cos(a) * R, yg + 0.05 + Math.sin(a) * R, mz + sa * Math.cos(a) * R]); }
+    const c0 = [mx, yg + 0.05, mz]; for (let k = 0; k < sd; k++) g.triO(c0, P[k], P[k + 1], DARK, [cx - ux, yg + 0.3, cz - uz]);
+    st.culverts++;
+  }
 
   /* ---- the brook: the Pârâul Bâlea out of the lake down the valley and the rills into it (OpenStreetMap's waterway=stream, def.streams):
      a ribbon of water ~2.2 m wide on the ground (a stream in OpenStreetMap is one a man can jump over: its width an assumption within that),
      each edge on its own ground, in the water's texture; one mesh named 'brook': the sounds by the road hear a brook all along it
      (js/sfx-okolje.js), whatever its tilt across a slope (the line crosses the elevation model's slopes, its gully finer than the grid:
-     its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Not on the road (its culverts), not in the
+     its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Under the road's bridges it goes on (where the
+     ground is 1.6 m and more below the deck), elsewhere it ends at the road (its culverts, none within 12 m of a bridge); not in the
      lake, only within 600 m of the road (the near terrain); clear grey-green over the schist, whiter where it falls steeply ---- */
-  function brook(root, out) {
+  function brook(root, out, scen) {
     if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
     const lakes = (T.def.lakes || []).map(l => { const p = []; for (let k = 1; k + 1 < l.length; k += 2) p.push([l[k], l[k + 1]]); return p; });
     const inLake = (x, z) => lakes.some(p => { let c = false;
@@ -335,10 +654,20 @@
       for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
       const y = pts.map(([x, z]) => caGround(x, z));
-      let prev = -1;
+      let prev = -1, last = -1, cut = false, run0 = 0, from = false;
+      // (the nearest road at one of its bridges, m metres round it)
+      const atBridge = (n, m) => { if (n.i < 0) return false; const r = n.i * T.ds - T.startS; return (T.def.bridges || []).some(([a, b]) => r > a - m && r < b + m); };
+      const under = (x, z) => { const n = vrNear(x, z); return atBridge(n, 1) && (n.dd > 0 || T.hy[n.i] - caGround(x, z) > 1.6); };
+      const mouth = (i, j) => { const [x, z] = pts[i], [ox, oz] = pts[j], l = Math.hypot(ox - x, oz - z) || 1; if (!atBridge(vrNear(x, z), 12)) culvert(scen, x, z, (ox - x) / l, (oz - z) / l); };
       for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i], d = vrDist(x, z);
-        if (d < 7 || d > 600 || inLake(x, z)) { prev = -1; continue; }
+        const [x, z] = pts[i], d = vrDist(x, z), road = d < 7 || (d < 40 && vrNear(x, z).dd < 3.6);   // (the road, its verge and barrier: 1.9 m past the barrier line, the ribbon's half width beyond)
+        if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4) && !under(x, z)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
+          if (road && from && prev >= 0 && idx.length - run0 < 18 && atBridge(vrNear(x, z), 12)) { idx.length = run0; prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
+          if (road && prev >= 0 && last > 0) mouth(last, last - 1);   // (the run ends at the road: a culvert's inlet)
+          cut = road; prev = -1; continue; }
+        if (prev < 0) { run0 = idx.length; from = cut; }
+        if (prev < 0 && cut && i + 1 < pts.length) mouth(i, i + 1);   // (it comes out from under the road: the outlet)
+        cut = false; last = i;
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
         const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
         const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
@@ -355,6 +684,152 @@
     const mat = new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     const m = new THREE.Mesh(geo, mat); m.name = 'brook'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
     out.dyn.water = TEX.water;
+  }
+
+  /* ---- the paths and tracks (PATHS): an earth ribbon on the ground, its width and colour by the kind (OSM gives no width: a path ~0.9 m,
+     a faint one ~0.6 m, a track ~2.8 m with its grassy middle, the paved footway ~1.6 m); one mesh, off the road, the lake and the buildings ---- */
+  // the distance from a point to the nearest path's or lane's edge (its half width by the kind as paths() draws it), hashed: no rock on them
+  const PHW = [0.45, 0.3, 1.4, 0.8, 2.6, 1.3];
+  let PH = null;
+  function pathNear(x, z) {
+    const C = 24;
+    if (!PH) { PH = new Map();
+      for (const q of PATHS) for (let k = 1; k + 3 < q.length; k += 2) { const sg = [q[k], q[k + 1], q[k + 2], q[k + 3], PHW[q[0]]];
+        for (let a = Math.floor((Math.min(sg[0], sg[2]) - 2) / C); a <= Math.floor((Math.max(sg[0], sg[2]) + 2) / C); a++)
+          for (let b = Math.floor((Math.min(sg[1], sg[3]) - 2) / C); b <= Math.floor((Math.max(sg[1], sg[3]) + 2) / C); b++) { const key = a + ',' + b; let L = PH.get(key); if (!L) PH.set(key, L = []); L.push(sg); } } }
+    let best = 1e9;
+    for (let a = Math.floor(x / C) - 1; a <= Math.floor(x / C) + 1; a++) for (let b = Math.floor(z / C) - 1; b <= Math.floor(z / C) + 1; b++) {
+      const L = PH.get(a + ',' + b); if (!L) continue;
+      for (const [ax, az, bx, bz, hw] of L) { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+        best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t) - hw); } }
+    return best;
+  }
+
+  // the colour a gravel or an earth is to have, over the shared gravel texture's own brown: the Făgăraș's crystalline schists crumble grey
+  const tint = (r, g, b) => [r / 0.57, g / 0.48, b / 0.38];
+
+  // the drawn ground: by the road the verge (js/world-prelaz.js: vergeAt), which lies over the terrain's mesh; the terrain everywhere else
+  const topOf = (T, vergeAt) => (x, z) => {
+    const g = caGround(x, z); if (!vergeAt || vrDist(x, z) > 24) return g;
+    const n = vrNear(x, z), i = n.i, lat = n.lat, a = Math.abs(lat); if (i < 1 || i > T.N - 2 || a > (lat > 0 ? T.br : T.bl)[i] + 1.9) return g;
+    const tx = T.px[i + 1] - T.px[i - 1], tz = T.pz[i + 1] - T.pz[i - 1], l2 = tx * tx + tz * tz || 1, t = Math.max(-0.5, Math.min(0.5, ((x - T.px[i]) * tx + (z - T.pz[i]) * tz) / l2));
+    return Math.max(g, T.hy[i] + (T.hy[i + 1] - T.hy[i - 1]) * t + vergeAt(i, lat > 0 ? 1 : -1, a));
+  };
+
+  /* ---- the car parks by the lake (OpenStreetMap: amenity=parking, the outlines; the first surface=gravel, the second without a surface, drawn
+     the same) with their aisles, and the lay-bys (highway=rest_area, nodes: metres after the start line, the length and the depth by eye):
+     gravel sheets on the ground, cut along the outline and the asphalt's edge ---- */
+  const PARKS = [
+    { o: [-37.1, 901.1, -43.6, 883.8, -47.3, 870, -50.5, 852.9, -51.5, 840.4, -51.3, 834.4, -46.5, 828.1, -37.5, 820.2, -33.8, 820, -22.2, 829.2, -7.4, 840.8, -1.5, 845.4, 4.5, 847.3, 11.7, 848.1, 19.6, 848.6, 24.2, 854.2, 16.9, 858.8, 5.8, 866.5, -3.4, 873.2, -10.5, 880.5, -17, 888, -24.5, 896.3, -28.9, 900.3],
+      a: [-49.4, 816.8, -44.2, 823.8, -38.3, 827.8, -6.9, 849.3, 6.9, 858.8] },
+    { o: [-80.9, 912.3, -48.9, 898.9, -37.2, 924.8, -23.4, 953.6, -57.5, 968.4],
+      a: [-70, 905.4, -57.9, 932.3, -54.1, 941.1, -50.8, 944.5, -47, 944.5, -42.6, 943.7, -39.7, 941.5, -38.3, 938.4, -38.2, 935, -56, 896.8] }];
+  const inPoly = (o, x, z) => { let c = false; for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) if ((o[i + 1] > z) !== (o[j + 1] > z) && x < (o[j] - o[i]) * (z - o[i + 1]) / (o[j + 1] - o[i + 1]) + o[i]) c = !c; return c; };
+  const LAYBYS = [[1428, 1], [1502, 1], [1658, 1], [3226, 1], [3438, 1]];
+  function gravel(B, T, P, top) {
+    const E = T.w + 0.12, H = (x, z) => P.n2(x * 0.21 + 9, z * 0.21 - 4);
+    const segs = (L, x, z) => { let best = 1e9; for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-9))); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
+    const cut = (p, k, v, sg) => {   // (Sutherland-Hodgman against one side of a cell)
+      const r = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[k] - v) * sg, db = (b[k] - v) * sg; if (da >= 0) r.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
+    const sheet = (poly, aisle) => {
+      const p = [];
+      for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));   // (the outline in short steps, slightly ragged; never on the asphalt)
+        for (let i = 0; i < m; i++) { let x = a[0] + (b[0] - a[0]) * i / m, z = a[1] + (b[1] - a[1]) * i / m; const j = (H(x * 3, z * 3) - 0.5) * 0.9; x += j; z -= j;
+          if (vrDist(x, z) < E + 6) { const n = vrNear(x, z), q = n.i; if (q >= 0 && q < T.N - 1 && Math.abs(n.lat) < E) { const d = (n.lat > 0 || (aisle && aisle.right) ? E : -E) - n.lat; x += T.nx[q] * d; z += T.nz[q] * d; } }
+          p.push([x, z]); } }
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const C = API.VRC, G = P.G, cell = (ax, az, c) => {
+        let q = cut(cut(cut(cut(p, 0, ax, 1), 0, ax + c, -1), 1, az, 1), 1, az + c, -1); q = q.filter((v, i) => { const w = q[(i + 1) % q.length]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-3; });
+        if (q.length < 3) return;
+        const v0 = B.pos.length / 3;
+        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; { const a = vrDist(x, z); B.pos.push(x, top(x, z) + (a > 20 ? 0.08 : a > T.w + 1.5 ? 0.17 : 0.06), z); } B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(q.map(v => new THREE.Vector2(v[0], v[1])), [])) B.idx.push(v0 + a, v0 + b, v0 + d); };
+      for (let j = Math.floor((z0 - G.z0) / C); j * C + G.z0 < z1; j++) for (let i = Math.floor((x0 - G.x0) / C); i * C + G.x0 < x1; i++) {
+        const ax = G.x0 + i * C, az = G.z0 + j * C;
+        if (vrDist(ax + C / 2, az + C / 2) > 18) cell(ax, az, C); else for (const u of [0, 1, 2]) for (const v of [0, 1, 2]) cell(ax + u * C / 3, az + v * C / 3, C / 3); }
+      st.gravel++;
+    };
+    for (const { o, a } of PARKS) { const q = []; for (let k = 0; k < o.length; k += 2) q.push([o[k], o[k + 1]]); sheet(q, { l: a, right: o === PARKS[1].o }); }
+    for (const [s, sd] of LAYBYS) { const q = [], L = 13, at = (u, d) => { const i = Math.round((T.startS + s + u) / T.ds); return [T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d]; };
+      const i = Math.round((T.startS + s) / T.ds), D = Math.min(T.w + 4.2, (sd > 0 ? T.br : T.bl)[i] - 0.5);
+      for (let u = -L; u <= L; u += 2) q.push(at(u, E)); for (let u = L - 2; u > -L; u -= 2) { const e = Math.min(1, (L - Math.abs(u)) / 8); q.push(at(u, E + (D - E) * e * e * (3 - 2 * e))); }
+      sheet(q, null); }
+  }
+
+  function paths(root, P, inLake, top) {
+    if (!TEX || !TEX.makadam || !PATHS.length) return;
+    const STEP = 3, TAPER = 12, DIRT = tint(0.42, 0.385, 0.33), FAINT = tint(0.39, 0.38, 0.29), RUT = tint(0.45, 0.42, 0.365), MID = tint(0.33, 0.36, 0.21), PAVE = tint(0.5, 0.48, 0.44), LANE = [0.78, 0.78, 0.78], WORN = [0.62, 0.61, 0.58], GRIT = tint(0.49, 0.465, 0.42), PALE = tint(0.6, 0.56, 0.49);
+    const PROF = [   // (the cross-sections: few vertices, the phone's budget; a: on the asphalt's own mesh; y: the lift, the lanes over the paths that cross them)
+      { o: [-0.45, 0.45], c: [DIRT, DIRT] },
+      { o: [-0.3, 0.3], c: [FAINT, FAINT] },
+      { o: [-1.4, -0.3, 0.3, 1.4], c: [RUT, MID, MID, RUT] },
+      { o: [-0.8, 0.8], c: [PAVE, PAVE] },
+      { o: [-2, -1.7, 0, 1.7, 2], c: [WORN, LANE, LANE, LANE, WORN], a: 1, y: 0.12 },
+      { o: [-1.3, 0, 1.3], c: [GRIT, GRIT, GRIT], y: 0.1 }];
+    const segD = (x, z, skip) => {   // (the distance to the nearest other line: where a path ends on another one, it goes on)
+      let best = 1e9;
+      for (const q of PATHS) { if (q === skip) continue;
+        for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], dx = q[k + 2] - ax, dz = q[k + 3] - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+          best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } }
+      return best;
+    };
+    // (what a path stops at: the asphalt of a side road to its edge, the buildings' own footprints (not the plants' round room about
+    // them: a lane runs by a house's wall, a path up to its door), the weather station's fence and the kiosk; the bridge's deck lies on it)
+    const onStub = (x, z) => { const r = API.vrStubAt && API.vrStubAt(x, z, 0.3); return !!r && Math.abs(r.u) < r.hw + 0.2; };
+    // (the mouth of a side road from def.stranske: the track goes on where it fades out)
+    const onSide2 = (x, z) => (T.def.stranske || []).some(r => { const g = r[6]; let l = 0, tot = 0; for (let k = 2; k + 1 < g.length; k += 2) tot += Math.hypot(g[k] - g[k - 2], g[k + 1] - g[k - 1]);
+      for (let k = 2; k + 1 < g.length; k += 2) { const ax = g[k - 2], az = g[k - 1], dx = g[k] - ax, dz = g[k + 1] - az, L = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1 && l + L * t < tot - 5) return true; l += L; }
+      return false; });
+    const solid = (x, z) => Math.hypot(x - METEO[0], z - METEO[1]) < 5.5 || Math.hypot(x - KIOSK[0], z - KIOSK[1]) < 4.5 ||
+      own.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang);
+        return Math.abs(c * dx + s * dz) < b.L / 2 + 0.6 && Math.abs(-s * dx + c * dz) < b.W / 2 + 0.6; });
+    const G = [{ pos: [], col: [], uv: [], idx: [] }, { pos: [], col: [], uv: [], idx: [] }];
+    for (const q of PATHS) {
+      const pr = PROF[q[0]], n = pr.o.length, pts = [], B = G[pr.a && TEX.asphalt ? 1 : 0];
+      for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
+        for (let i = k > 1 ? 1 : 0; i <= m; i++) { const x = ax + (bx - ax) * i / m, z = az + (bz - az) * i / m, l = pts[pts.length - 1];
+          if (l && Math.min(vrDist(x, z), vrDist(l[0], l[1])) < 16) for (const t of [1 / 3, 2 / 3]) pts.push([l[0] + (x - l[0]) * t, l[1] + (z - l[1]) * t]);   // (by the road in steps of a metre: over the verge)
+          pts.push([x, z]); } }
+      const D = [0]; for (let i = 1; i < pts.length; i++) D.push(D[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      // why each point is out: 0 in, 1 it meets something (the asphalt's edge, the side road, the water, a building or the bridge), 2 the far ground
+      const why = pts.map(([x, z]) => { const d = vrDist(x, z);
+        if (d > 380) return 2;
+        if ((d < 30 && vrNear(x, z).d < T.w + 0.25) || onStub(x, z) || onSide2(x, z) || inLake(x, z) || solid(x, z) || (!pr.a && PARKS.some(p => inPoly(p.o, x, z)))) return 1;
+        return 0; });
+      for (let i0 = 0; i0 < pts.length; i0++) {
+        if (why[i0]) continue;
+        let i1 = i0; while (i1 + 1 < pts.length && !why[i1 + 1]) i1++;
+        if (i1 > i0) {   // (a run: its ends go on where they meet the road, a lane, the water, a building or another path; else the path fades out in the grass, as the real ones do)
+          const open = (i, o) => { const j = i + o; if (j >= 0 && j < pts.length) return why[j] !== 1; return segD(pts[i][0], pts[i][1], q) > 2.5; };
+          const o0 = open(i0, -1), o1 = open(i1, 1), len = D[i1] - D[i0], wide = (i, o) => { const p = pts[i + o]; return !!p && (pr.a ? onStub(p[0], p[1]) : onSide2(p[0], p[1])); }, w0 = wide(i0, -1), w1 = wide(i1, 1);
+          let prev = -1, ps = -1;
+          for (let i = i0; i <= i1; i++) {
+            const [x, z] = pts[i], e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
+            const mo = Math.max(w0 ? 1 - (D[i] - D[i0]) / (pr.a ? 12 : 24) : 0, w1 ? 1 - (D[i1] - D[i]) / (pr.a ? 12 : 24) : 0, 0), pale = pr.a ? 0 : mo;
+            const fa = o0 ? Math.min(1, (D[i] - D[i0]) / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (D[i1] - D[i]) / Math.min(TAPER, len / 2)) : 1, f = (0.2 + 0.8 * Math.min(fa, fb)) * (1 + (pr.a ? 0.2 : 0.35) * mo);   // (a lane widens to the junction's asphalt, a track to its mouth, whose pale gravel wears off along it)
+            const v0 = B.pos.length / 3;
+            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); }
+            if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += D[i] - D[i - 1]; }
+            prev = v0;
+            if (pr.a) {   // (the lane's gravel shoulders, under it)
+              const S = G[0], s0 = S.pos.length / 3;
+              for (const sd of [-1, 1]) for (const w of [1.85, 2.45 + 0.35 * P.n2(x * 0.3 + sd * 7, z * 0.3)]) { const o = sd * f * w, ex = x + nx * o, ez = z + nz * o; S.pos.push(ex, top(ex, ez) + 0.06, ez); S.col.push(...GRIT); S.uv.push(ex / 4, -ez / 4); }
+              if (ps >= 0) for (const k of [0, 2]) S.idx.push(ps + k, ps + k + 1, s0 + k + 1, ps + k, s0 + k + 1, s0 + k); ps = s0; }
+          }
+        }
+        i0 = i1;
+      }
+    }
+    gravel(G[0], T, P, top);
+    G.forEach((B, a) => {
+      if (!B.idx.length) return;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); geo.setIndex(B.idx); geo.computeVertexNormals();
+      const mat = new THREE.MeshPhongMaterial({ map: a ? TEX.asphalt : TEX.makadam, vertexColors: true, shininess: 4, specular: 0x0d0c0a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      const m = new THREE.Mesh(geo, mat); m.name = a ? 'lanes' : 'paths'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+    });
   }
 
   let TEX = null;   // (the build's textures: the brook's water)

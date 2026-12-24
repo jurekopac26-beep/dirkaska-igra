@@ -29,6 +29,13 @@ try {
     return { screen: g.screen, ui: !ui.classList.contains('off'), auto: ui.classList.contains('auto'), cap: cap.classList.contains('off') ? '' : cap.textContent,
       shown: [...ui.querySelectorAll('.rp-bar button')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.act), rec: g.hlv.rec, vid: g.hlv.vid }; });
 
+  // (Skip as soon as more than s seconds of the moment are recorded, seen and tapped in the same frame: asked for by a second call to the page,
+  // on a loaded runner the recording could be seconds further by then, 3.15 s where 0.3 s was meant; the seconds recorded at the tap. With "till":
+  // up to 5 more frames, while the recording is shorter than that: one frame can count for 2 s, and a recording of one frame has no picture in it)
+  const skipAt = (s, till = 0) => page.evaluate(([s, till]) => new Promise((res) => { const none = performance.now() + 120000; let more = 5;
+    const step = () => { const g = window.__game, r = g.hlv.rec, d = r ? r.dur : 0;
+      if (d > s && (d >= till || !more--)) { g.onAction('rp-skip'); res(+d.toFixed(2)); } else if (performance.now() > none) res(null); else requestAnimationFrame(step); }; step(); }), [s, till]);
+
   // 1. the race over: the best moment plays by itself, recorded
   await startTrack(page, 'jezero');
   const ph = await race();
@@ -85,9 +92,9 @@ try {
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.phase !== 'done' && g.screen === 'none'; }, null, { timeout: 60000 });
   const cleared = await page.evaluate(() => ({ card: !document.getElementById('res-vid').classList.contains('off'), vid: window.__game.hlv.vid }));
   await race();
-  await page.waitForFunction(() => { const r = window.__game.hlv.rec; return r && r.dur > 4; }, null, { timeout: 120000 });
+  await page.waitForFunction(() => { const r = window.__game.hlv.rec; return r && r.dur > 0.5; }, null, { timeout: 120000 });
   const p2 = await playing(), skipTxt = await page.evaluate(() => document.getElementById('rp-skip').textContent);
-  await act('rp-skip');
+  await skipAt(4);
   const s2 = await page.evaluate(() => ({ screen: window.__game.screen, ui: !document.getElementById('replay-ui').classList.contains('off') }));
   await page.waitForFunction(() => window.__game.hlv.vid, null, { timeout: 15000 });
   const v2 = await page.evaluate(() => ({ vid: window.__game.hlv.vid, shown: !document.getElementById('res-vid').classList.contains('off'), head: document.querySelector('#res-vid b').textContent, share: document.getElementById('res-vid-share').textContent }));
@@ -99,11 +106,10 @@ try {
   await act('restart');
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.phase !== 'done' && g.screen === 'none'; }, null, { timeout: 60000 });
   await race();
-  await page.waitForFunction(() => { const r = window.__game.hlv.rec; return r && r.dur > 0.3; }, null, { timeout: 60000 });
-  await act('rp-skip');
+  const d3 = await skipAt(0.3, 2.4);
   await page.waitForTimeout(1500);
   const s3 = await page.evaluate(() => ({ screen: window.__game.screen, vid: window.__game.hlv.vid, card: !document.getElementById('res-vid').classList.contains('off') }));
-  T.check('Skip at once (under 3 s): the results, no video', s3.screen === 'results' && !s3.vid && !s3.card, JSON.stringify(s3));
+  T.check('Skip at once (under 3 s): the results, no video', d3 !== null && s3.screen === 'results' && !s3.vid && !s3.card, JSON.stringify({ d3, s3 }));
 
   // 8. switched off: the results straight away, no video (the setting kept)
   await page.evaluate(() => { const g = window.__game; g.onAction('to-settings'); document.querySelector('[data-set="hlv"] button[data-v="0"]').click(); document.querySelector('[data-set="lang"] button[data-v="sl"]').click(); g.onAction('settings-done'); });

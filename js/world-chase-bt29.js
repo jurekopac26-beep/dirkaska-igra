@@ -75,7 +75,7 @@
         const bad = o && o.bad ? (x, z) => ex(x, z) || o.bad(x, z) : ex;
         if (out && API.T) {
           if (id === 'cusco') { out.robBt29 = verge(ctx.root, out.matV, gT, 29101, muted(CUV)); out.bregBt29 = bank(ctx.root, out.matV, gT, bad, 29102, muted(CUB)); }
-          else { out.robBt29 = verge(ctx.root, out.matV, gT, 29201, muted(ELV)); out.bregBt29 = bank(ctx.root, out.matV, gT, bad, 29202, muted(ELB)); }
+          else { out.robBt29 = verge(ctx.root, out.matV, gT, 29201, muted(ELV), ctx.inSR); out.bregBt29 = bank(ctx.root, out.matV, gT, bad, 29202, muted(ELB)); }
         }
       } catch (e) { console.error('chase-bt29 (' + id + '):', e); }
       return r;

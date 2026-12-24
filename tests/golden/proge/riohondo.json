@@ -1,0 +1,192 @@
+{
+ "sim": {
+  "riohondo/race/cs": {
+   "digest": "472779c73c92505906817681",
+   "lead": 2443.5,
+   "car0": [
+    779.26,
+    -832.96
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/demo/cs": {
+   "digest": "95b3e5dda8f22fca2f086712",
+   "lead": 2603.7,
+   "car0": [
+    726.27,
+    -605.09
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/upg/cs": {
+   "digest": "8dbef642d6d3347b2010eb44",
+   "lead": 2610.4,
+   "car0": [
+    728.21,
+    -597.66
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/crash/cs": {
+   "digest": "06753ce3aec116dd1d4b22cf",
+   "lead": 7558.7,
+   "car0": [
+    566.89,
+    -821.75
+   ],
+   "cover": {
+    "dmg": 0.63,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "riohondo/formula/cs": {
+   "digest": "08bcc2bdf62da4a579f618e8",
+   "lead": 9374.6,
+   "car0": [
+    697.41,
+    -305.76
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 8,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "riohondo/lm/cs": {
+   "digest": "a6d6016fd606af7f4cefc8d0",
+   "lead": 9285.1,
+   "car0": [
+    662.45,
+    -352.76
+   ],
+   "cover": {
+    "dmg": 0.75,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "riohondo/car/cs": {
+   "digest": "52f5e2ff18dd564e0f542718",
+   "lead": 7928,
+   "car0": [
+    622.25,
+    -860.53
+   ],
+   "cover": {
+    "dmg": 0.6,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "riohondo/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 223.29,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "a668b18077c24afe0dec95a6"
+  },
+  "riohondo/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 262.62,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "bfda3893630bea5d280fa4f1"
+  },
+  "riohondo/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 190.49,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "26c99c315119e6b301fb8692"
+  },
+  "riohondo/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 193.08,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "177b1c05f6c2de1c3f52af92"
+  },
+  "riohondo/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 229.08,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "d5bf7cae5a2d791bdfc9d966"
+  }
+ },
+ "world": {
+  "riohondo": {
+   "meshes": 735,
+   "verts": 867612,
+   "instances": 6484,
+   "props": 70,
+   "crowd": 186,
+   "world": "d16971f5",
+   "propsHash": "fb5fac24",
+   "floor": "32c58a94/9632",
+   "groups": {
+    "-:MeshLambertMaterial": "931daada",
+    "-:MeshBasicMaterial": "31e3e01b",
+    "roadside-streets:MeshLambertMaterial": "bd59b6e",
+    "riohondo service roads:MeshLambertMaterial": "9e852c65",
+    "riohondo lake:MeshPhongMaterial": "630a19ec",
+    "-:MeshPhongMaterial": "c944c85c",
+    "rsFar:MeshBasicMaterial": "ce2a70b3",
+    "osmWays:MeshLambertMaterial": "c7c154b6",
+    "rob:MeshLambertMaterial": "3b6e8253",
+    "crowd:MeshLambertMaterial": "b7dc7dff",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "dfc57196",
+    "ao:MeshBasicMaterial": "a1626cf6",
+    "roadwear:MeshLambertMaterial": "f567bece",
+    "worn:MeshLambertMaterial": "cd114c0a",
+    "brakeBoards:MeshLambertMaterial": "6789670b",
+    "life:MeshLambertMaterial": "44d559c5",
+    "lifeShadow:MeshBasicMaterial": "b7446600",
+    "life:MeshBasicMaterial": "e6b3d9fb",
+    "people:MeshLambertMaterial": "27a1e2fe",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "914a8b43",
+    "zaslon-okvir:MeshLambertMaterial": "f245f283",
+    "zaslon-slika:MeshBasicMaterial": "ad0e146d"
+   }
+  }
+ }
+}

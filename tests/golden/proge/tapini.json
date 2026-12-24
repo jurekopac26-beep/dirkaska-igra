@@ -1,0 +1,174 @@
+{
+ "sim": {
+  "tapini/race/cs": {
+   "digest": "4598606a290c47a513e1e5ab",
+   "lead": 1048.3,
+   "car0": [
+    154.94,
+    -779.04
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/demo/cs": {
+   "digest": "0b585323566394f3a073cf73",
+   "lead": 750.1,
+   "car0": [
+    141.98,
+    -494.9
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/upg/cs": {
+   "digest": "268e5a78e32b365d30427068",
+   "lead": 1047.2,
+   "car0": [
+    155.68,
+    -778.17
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/crash/cs": {
+   "digest": "b78ba2ea6407438fbe8d11aa",
+   "lead": 1048.3,
+   "car0": [
+    154.94,
+    -779.04
+   ],
+   "cover": {
+    "dmg": 0.3,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/formula/cs": {
+   "digest": "405c41651902fadcb22004b4",
+   "lead": 1047.8,
+   "car0": [
+    155.83,
+    -779.17
+   ],
+   "cover": {
+    "dmg": 0.28,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/lm/cs": {
+   "digest": "6f6cca669b0628721c00d99d",
+   "lead": 1048.4,
+   "car0": [
+    155.11,
+    -779.37
+   ],
+   "cover": {
+    "dmg": 0.55,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/car/cs": {
+   "digest": "a81a329be6e16cd2f2b8809d",
+   "lead": 1048.6,
+   "car0": [
+    154.73,
+    -779.26
+   ],
+   "cover": {
+    "dmg": 0.29,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "tapini/cs": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 33.62,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "2f11ba2f278f090aaf2b8033"
+  },
+  "tapini/cs/rain": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 38.9,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "b76c20268ceef92311631c0c"
+  },
+  "tapini/cs/formula": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 35.34,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "6ca5d1cc64ce9f2649980bec"
+  },
+  "tapini/cs/lm": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 35.68,
+   "spins": 0,
+   "walls": 3,
+   "rescues": 0,
+   "nan": false,
+   "digest": "b00b908b97eda6402842dc51"
+  },
+  "tapini/cs/car": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 33.27,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "e06eb6b99ea2f48e5f0a6a6c"
+  }
+ },
+ "world": {
+  "tapini": {
+   "meshes": 294,
+   "verts": 453401,
+   "instances": 5562,
+   "props": 0,
+   "crowd": 57,
+   "world": "afaaa155",
+   "propsHash": "811c9dc5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "20208ded",
+    "-:MeshPhongMaterial": "78b3f48e",
+    "-:MeshBasicMaterial": "fe38a663",
+    "crowd:MeshLambertMaterial": "7b4f5ce8",
+    "flags:MeshLambertMaterial": "adea57f2",
+    "ao:MeshBasicMaterial": "69e62abc"
+   }
+  }
+ }
+}
