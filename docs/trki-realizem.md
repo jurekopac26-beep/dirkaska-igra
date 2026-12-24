@@ -2609,13 +2609,17 @@ Ista statistika na treh jedrih (`tests/lib/core.js` z `GAME_ROOT`): `main` 7642d
 
 ## Krog 24. 12. 2026: dolgo potiskanje omiljeno (izbor na kartici `trki-potiskanje-2312`)
 
-»Naj se zavrti manj.« (odstopanje 10). Samo »Realistična« (cv 6), trk avto–avto, `js/trki/potisk.js`: v istem potiskanju (sunki istega avta z razmikom do 0,35 s) po 0,12–0,20 s vrtenje dobi četrtino zasuka, hitrost (odriv) ostane cela; precej trši sunek je nov udarec. En sam udarec, cv 1–5, splet in vožnja brez dotika so enaki do zadnje števke. Vrednosti so ocena. Meritev: `node tools/trki/potiskanje.js`; največji zasuk v 3 s, zdaj → potem (sam udarec):
+»Naj se zavrti manj.« (odstopanje 10). Samo »Realistična« (cv 6), trk avto–avto, `js/trki/potisk.js`: v istem potiskanju (sunki istega avta z razmikom do 0,35 s) po 0,12–0,20 s vrtenje dobi 0,4 zasuka, hitrost (odriv) ostane cela; precej trši sunek je nov udarec. En sam udarec, cv 1–5, splet in vožnja brez dotika so enaki do zadnje števke. Vrednosti so ocena. Meritev: `node tools/trki/potiskanje.js`; največji zasuk v 3 s, zdaj → potem (sam udarec):
 
 | Zadnji bok, bočno | klasična fizika vožnje | nova fizika vožnje |
 |---|---|---|
-| 60 km/h, 6 m/s | 65 → 30° (19°) | 90 → 46° (30°) |
-| 60 km/h, 8 m/s | 76 → 39° (33°) | 98 → 74° (40°) |
-| 100 km/h, 8 m/s | 58 → 42° (29°) | 38 → 24° (26°) |
-| 160 km/h, 8 m/s | 21 → 11° (9°) | 12 → 10° (10°) |
+| 60 km/h, 6 m/s | 65 → 36° (19°) | 90 → 46° (30°) |
+| 60 km/h, 8 m/s | 76 → 44° (33°) | 98 → 76° (40°) |
+| 100 km/h, 8 m/s | 58 → 48° (29°) | 38 → 25° (26°) |
+| 160 km/h, 8 m/s | 21 → 13° (9°) | 12 → 10° (10°) |
 
 Kjer odloči prvi udarec (počez v stoječ avto), se skoraj nič ne spremeni.
+
+Delež 0,25 bi avto zavrtel še manj (30/39/42/11°), a potem PIT brez plina (60 km/h, 8 m/s) zavrti samo 50°; `tests/trki.test.js` zahteva nad 60° (zdaj 62°, prej 97°), zato 0,4. Med 125 preizkušenimi kombinacijami nobena ne da hkrati te meje in vsaj četrtine manj v vsaki vrstici.
+
+**Referenca `tests/golden/trki.json`:** 12 od 150 vnosov, vsi `knock/…/real`, ima nov odtis; ni zapisana, osveži jo `golden.yml` (vhod `trki`). Vsem se odtis spremeni že zaradi novega polja `potN` na avtu; brez njega so `stand`, `tbone-rear-60`, `head-off-120` in `rear-off-120` enaki do zadnje števke, drugi se razidejo šele 0,15 s ali več po prvem dotiku.
