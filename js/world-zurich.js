@@ -74,6 +74,16 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  function zhTurfTex() {   // a mown lawn under the green vertex colours (256 px = 8 m, tileable): soft mottles, short blades, no joints
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1240), img = x.createImageData(S, S), d = img.data;
+    const wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; }, n1 = valueNoise2(1241, 36), n2 = valueNoise2(1242, 9);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, a = wr(n1, i, j), b = wr(n2, i, j), k = 0.72 + a * 0.16 + b * 0.16 + (r() - 0.5) * 0.16;
+      d[o] = 178 * k * (0.94 + a * 0.1); d[o + 1] = 200 * k; d[o + 2] = 138 * k; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0); x.lineWidth = 1;
+    for (const [st, n] of [['rgba(60,84,40,0.35)', 900], ['rgba(206,220,150,0.3)', 700]]) { x.strokeStyle = st; x.beginPath();
+      for (let q = 0; q < n; q++) { const a = r() * (S - 6) + 3, b = r() * (S - 6) + 3; x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 3, b - 1 - r() * 3); } x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   // ---- the facades (64 px = one window bay by one storey, tileable; near white, tinted by the walls' vertex colours; the glass bluish, so that
   // Render's litWindows lights some of it at night: out.winMaps): alt the old town's plaster with sandstone window surrounds and white
   // casements (no shutters), hist the 19th century's blocks (ashlar lines, tall windows under a cornice, sills on brackets), com the shops' and
@@ -200,6 +210,11 @@
     // night mesh below). Both come on with the windows (out.nightK from Render's litWindows: 0 by day, when nothing of it shows), no light of three.js
     const uCity = { value: 0 }, NL = []; let nightM = null;
     out.nightK = (k) => { uCity.value = k; if (nightM) nightM.visible = k > 0.02; };
+    // (the ground's one material: where its vertex colour is green, a lawn's texture instead of the paving's joints)
+    const turf = (m, t) => { m.onBeforeCompile = (sh) => { sh.uniforms.uTurf = { value: t };
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uTurf;').replace('#include <map_fragment>',
+          'vec4 zhT = mix( mapTexelToLinear( texture2D( map, vUv ) ), mapTexelToLinear( texture2D( uTurf, vUv * 1.7 ) ), smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ) );\ndiffuseColor *= zhT;'); };
+      m.customProgramCacheKey = () => 'zhTurf'; return m; };
     const nightLit = (m, k, mode) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uCity = uCity;
         const f = mode === 1 ? 'exp( - max( vUv.y, 0.0 ) * 0.5 )' : mode === 2 ? 'mix( 1.0, 0.4, smoothstep( 0.0, 0.08, diffuseColor.g - diffuseColor.r ) )' : '1.0';
@@ -290,7 +305,7 @@
       r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32, gr);
       if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.79, t); b = lerp(b, 0.76, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(zhGroundTex()), gMat = nightLit(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), 0.13, 2);
+    const gTex = ownTex(zhGroundTex()), gMat = nightLit(turf(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), ownTex(zhTurfTex())), 0.13, 2);
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -994,6 +1009,7 @@
           for (let j = 0; j < o.length; j++) { const a = o[j], b = o[(j + 1) % o.length], key = a < b ? a * 8192 + b : b * 8192 + a, e = E.get(key); if (e) e.push([q, a, b]); else E.set(key, [[q, a, b]]); } });
         aA += f.a; if (f.gr < 0.08) aF += f.a; else if (f.gr > 1.1) aS += f.a; });
       const out = [], inn = []; for (const e of E.values()) if (e.length === 1) out.push(e[0]); else inn.push(e);
+      for (const [, i, j] of out) { const A = V[i], B = V[j]; if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.15) { B[0] = A[0]; B[1] = A[1]; } }   // (an edge too short for a wall of its own closed up: no gap at the corner)
       const flat = aF > aA * 0.6; for (const f of F) f.fl = f.gr < 0.08 && (flat || f.a > 12);   // (a corner's small level piece on a tiled roof has no parapet)
       return { V, F, out, inn, flat, man: aS > aA * 0.15, area: aA };
     }

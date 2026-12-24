@@ -140,17 +140,54 @@ def encode(b, M, g0):
     return s, len(V), len(F)
 
 def one(a):
+    """the roofs of one house, part by part, and its ground height"""
     import shapely
     b, parts, d = a; g0 = 1e9; M = []
     near = d < 30
     for bb, clip in parts:
         gs = [p[2] for k, rs in bb['s'] if k == 'G' for p in rs[0]]
         try: m = model(faces_of(bb), clip, 2.5 if near else 8, 0.4 if near else 0.8)
-        except shapely.errors.GEOSException: print('left out', bb['id']); return '', 0, 0
-        if m: M += m; g0 = min([g0, *gs])
-    if not M or g0 > 1e8: return '', 0, 0
-    try: return encode(b, M, g0)
+        except shapely.errors.GEOSException: print('left out', bb['id']); return [], 0
+        if m: M.append(m); g0 = min([g0, *gs])
+    return ([], 0) if g0 > 1e8 else (M, g0)
+
+def coded(b, M, g0):
+    if not M: return '', 0, 0
+    try: return encode(b, [f for m in M for f in m], g0)
     except AssertionError: return '', 0, 0
+
+GAP, LAP = 0.6, 0.12
+def joined(R):
+    """each outline was simplified on its own, so a row's houses stand up to 0.6 m apart and the sky shows between their roofs: a corner that near to the
+    next house goes to its wall and a hand's breadth into it, first the smaller house's corners, then the larger one's"""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import nearest_points, unary_union
+    from shapely.strtree import STRtree
+    ms = [m for M, _ in R for m in M]; hull = lambda m: unary_union([q.buffer(0.01, join_style=2) for q, _ in m])
+    U = [hull(m) for m in ms]; A = [u.area for u in U]; tr = STRtree(U); n = 0
+    for big in (0, 1):
+        for i in sorted(range(len(ms)), key=lambda i: A[i]):
+            N = [int(j) for j in tr.query(U[i].buffer(GAP)) if j != i and ((A[j], j) > (A[i], i)) != big and U[j].distance(U[i]) < GAP]
+            if not N: continue
+            to = {}; rim = U[i].boundary
+            for q, _ in ms[i]:
+                for r in (q.exterior, *q.interiors):
+                    for c in r.coords:
+                        if c in to: continue
+                        p = Point(c); to[c] = c
+                        if rim.distance(p) > 0.05: continue
+                        d, j = min((U[j].distance(p), j) for j in N)
+                        if d >= GAP or any(U[j].buffer(-LAP / 2).covers(p) for j in N): continue
+                        e = nearest_points(U[j], p)[0]; k = LAP / d if d > 0.02 else 0
+                        if k: to[c] = (e.x + (e.x - c[0]) * k, e.y + (e.y - c[1]) * k)
+                        else:   # (on its wall already: towards the house's inside)
+                            f = nearest_points(U[j].buffer(-LAP), p)[0]
+                            if f.distance(p) < 3 * LAP: to[c] = (f.x, f.y)
+            if all(k == v for k, v in to.items()): continue
+            new = [[Polygon([to[c] for c in q.exterior.coords], [[to[c] for c in r.coords] for r in q.interiors]), pl] for q, pl in ms[i]]
+            if not all(q.is_valid and q.area > 0.3 for q, _ in new): continue
+            ms[i][:] = new; U[i] = hull(new); n += sum(k != v for k, v in to.items())
+    print(n, 'corners put to the next house')
 
 def apart(jobs, Ps, B):
     """no ground under two houses at once (their walls would stand in each other's rooms, their roofs flicker): what two of them claim goes to the one
@@ -205,6 +242,7 @@ def strehe(files):
         jobs.append((b, parts if cov > 0.6 and abs(b[8]) - min(b[2], b[3]) / 2 < FAR else [], abs(b[8]) - min(b[2], b[3]) / 2)); Ps.append(P)
     apart(jobs, Ps, B)
     with multiprocessing.Pool(4) as pool: R = pool.map(one, jobs, 16)
+    joined(R); R = [coded(j[0], *r) for j, r in zip(jobs, R)]
     json.dump([r[0] for r in R], open(os.path.join(HERE, 'zurich-stavbe.json'), 'w'), separators=(',', ':'))
     print(len(R), 'buildings,', sum(1 for r in R if r[0]), 'with a roof;', sum(r[1] for r in R), 'vertices,', sum(r[2] for r in R), 'faces,', sum(len(r[0]) for r in R) // 1024, 'KB; shares cut/whole', n)
 
