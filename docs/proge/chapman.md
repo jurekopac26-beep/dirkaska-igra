@@ -99,6 +99,7 @@ Okolica:
     2. **Visoka podrobnost**: lažje oblike rastlin se rišejo od 40 in 105 m (prej 62 in 150 m); pri 640 × 360 razlike z očesom ni. Nizka in srednja podrobnost sta nespremenjeni.
     - **Meritve** (vsakih 50 m, en avto, suho, visoka podrobnost): naprej največ 980 tisoč oglišč (850 m) in 292 klicev (450 m); avto obrnjen nazaj največ 1165 tisoč (4450 m, prej 1217) in 322 klicev (1500 m, prej 329). Mejo 300 klicev in 900 tisoč oglišč drži nizka podrobnost; visoka je brez vidne izgube ne doseže.
     - **Ni napaka**: temna pasova na steni pri 4221 in 4262 m ponoči sta senci dveh skal nad njima (nočna luč s senco stoji skoraj navpično).
+    - **Podatki o ogradah** (`js/data/ograje.js`) obnovljeni z orodjem: 2 vzorca (1860 in 1861, desno) sta zdaj »nič« namesto zidu, kot je narisano. Fizika oba bere kot beton, zato so trki enaki.
     - **Ostaja**: isto kot v šestem krogu.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
