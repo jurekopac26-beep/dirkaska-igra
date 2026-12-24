@@ -5490,10 +5490,7 @@ const Garage3D = (function () {
     if (v.blob) { v.blob.position.y = 0.012 - hy; v.blob.material.opacity = 0.9 * (1 - 0.65 * k); v.blob.scale.set(1 + 0.2 * k, 1, 1 + 0.3 * k); }   // (its shadow stays on the floor, softer and fainter the higher it is)
     if (pl) { pl.position.y = 0.016 - hy; pl.material.color.copy(pl.userData.c0).multiplyScalar(1 - 0.55 * k); pl.scale.set(1 + 0.2 * k, 1 + 0.3 * k, 1); }   // (the electric car's light under it: on the floor too, wider and fainter)
     const gp = cv.parts.gume; if (gp) for (const it of gp.userData.items) { const w = it.o.userData.wheel; if (w && !w.own) it.o.rotation.z = -cv.spin * w.sd; }   // (the rear wheels are in the body: their lettering turns)
-    // (K181: a swap's car grows into its place in POP s, there from the first frame; its shadow with it)
-    if (cv.pop < 1) { cv.pop = Math.min(1, cv.pop + dt / POP); cv.root.scale.setScalar(1 - 0.14 * Math.pow(1 - cv.pop, 3)); shadowDirty = 2; }
   }
-  const POP = 0.16;
 
   /* ---------------- the parts of the upgrades on a car ---------------- */
   // the kit's places on this car: measured on its own body (so every car gets them where they fit)
@@ -9041,6 +9038,23 @@ const Garage3D = (function () {
     if (POST.rt.isWebGLMultisampleRenderTarget) POST.rt.samples = w * h > 0.6e6 ? 2 : Math.min(4, renderer.capabilities.maxSamples);
     POST.rt.setSize(w, h); POST.bA.setSize(bw, bh); POST.bB.setSize(bw, bh); POST.px.set(1 / w, 1 / h); POST.bpx.set(1 / bw, 1 / bh);
   }
+  // (K193, uporabnik 24. 12.: ob menjavi se stari avto v 0,16 s prelije v novega: the last picture of the old car (the room's target as
+  // it stands, before the composite) is kept at the swap and laid over the new car's, fading out in FADE.T s; nothing grows or flashes)
+  const FADE = { k: 0, T: 0.16, rt: null };
+  function fadeHold() {
+    const rt = POST.on && POST.rt; if (!rt) return;
+    if (!FADE.rt) { FADE.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: rt.texture.type, depthBuffer: false, stencilBuffer: false }); FADE.rt.texture.generateMipmaps = false;
+      const fs = 'uniform sampler2D tD; uniform float uK; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(tD, vUv).rgb, uK); }';
+      FADE.cp = fsMat({ tD: { value: rt.texture }, uK: { value: 1 } }, fs);
+      FADE.mx = fsMat({ tD: { value: FADE.rt.texture }, uK: { value: 0 } }, fs);   // (over the room's colour only: its alpha and depth stay)
+      Object.assign(FADE.mx, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); }
+    if (FADE.rt.width !== rt.width || FADE.rt.height !== rt.height) FADE.rt.setSize(rt.width, rt.height);
+    fsPass(FADE.cp, FADE.rt); FADE.k = 1;
+  }
+  function fadePass(dt) {
+    FADE.k -= dt / FADE.T; if (!(FADE.k > 0)) { FADE.k = 0; return; }
+    FADE.mx.uniforms.uK.value = FADE.k; const ac = renderer.autoClear; renderer.autoClear = false; fsPass(FADE.mx, POST.rt); renderer.autoClear = ac;
+  }
   function postPass() {
     POST.vol.ivp.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); POST.vol.cam.copy(camera.position);   // (the air light's rays)
     fsPass(POST.bright, POST.bA);
@@ -9197,9 +9211,10 @@ const Garage3D = (function () {
     undDrop();   // (seen from under it on the lift: back home at once)
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
+    if (cur && sw) fadeHold();
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
-    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur); if (sw) { cur.pop = 0; cur.root.scale.setScalar(0.86); }
+    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
     renderer.compile(scene, camera);   // (the shaders of what is hidden for now too: the lamps' glows, the sparks; no stutter when they show)
     planAhead(cur);
   }
@@ -9231,6 +9246,7 @@ const Garage3D = (function () {
     if (N27M.length) { camera.updateMatrixWorld(); N27F.setFromProjectionMatrix(N27X.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const v = n27seen(); for (const m of N27M) m.visible = v; }
     renderer.setRenderTarget(post ? POST.rt : null); renderer.render(scene, camera);
     STATS.main = ri.calls - STATS.shadow; STATS.tris = ri.triangles - shT;
+    if (post && FADE.k > 0) fadePass(dt);
     if (post && DIM.on) dimMask();
     if (post) postPass();
     STATS.post = ri.calls - STATS.main - STATS.shadow;
@@ -9516,7 +9532,7 @@ const Garage3D = (function () {
     get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
-    get idle() { return !busy && !(cur && cur.pop < 1) && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !busy && !(FADE.k > 0) && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
