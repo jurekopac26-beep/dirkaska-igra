@@ -29,24 +29,33 @@
     const people = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) if (CR.sp.has(a + ',' + b)) return true; return false; };
     const busy = (x, z, r) => excluded(x, z) || people(x, z, r) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.4;
     const FERN = [0.22, 0.44, 0.15], SHRUB = [0.2, 0.37, 0.14], YOUNG = [0.3, 0.46, 0.17], STEM = [0.27, 0.21, 0.15], up = [0, 1, 0];
+    // The plants lie on the ground they grow from (24. 12. 2026): every leaf goes up or down with the ground under it. 'lay' says how large a plant (r: its
+    // reach) may be at (x, z): so large that the ground under its lower edge is at most DROP below its foot, to half its size; 0: too steep, no plant.
+    const DROP = 0.85, lay = (x, z, r) => { const h = vrGround(x, z);
+      for (const k of [1, 0.8, 0.65, 0.5]) { let lo = h; for (let a = 0; a < 16; a++) { const c = Math.cos(a * TAU / 16) * r * k, e = Math.sin(a * TAU / 16) * r * k; lo = Math.min(lo, vrGround(x + c, z + e), vrGround(x + c / 2, z + e / 2)); } if (h - lo <= DROP) return k; }
+      return 0; };
+    // the ground at (x + dx, z + dz) over that at (x, z), the rise held to 35 degrees (the leaves do not climb a wall)
+    const dy = (x, z, dx, dz) => Math.min(vrGround(x + dx, z + dz) - vrGround(x, z), 0.7 * Math.hypot(dx, dz));
     // a fern: a rosette of fronds arching out from the top of a stem h tall (0: a ground fern), each frond two triangles, length ~L
-    const fern = (g, x, y, z, h, L, col) => {
+    const fern = (g, x, y, z, h, L, col, k0) => {   // (k0: how much smaller, from 'lay')
       const n = L < 0.95 ? 5 : 6, a0 = R() * TAU, c0 = [col[0] * 0.6, col[1] * 0.66, col[2] * 0.6], yt = y + h;
       if (g && h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * k0 * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
         const r0 = [x, yt + 0.02, z], m1 = [x + ca * l * 0.55 - sa * w, yt + l * (0.3 + R() * 0.12), z + sa * l * 0.55 + ca * w], m2 = [x + ca * l * 0.55 + sa * w, m1[1], z + sa * l * 0.55 - ca * w];
-        const tp = [x + ca * l, yt + l * 0.04, z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
-        if (g) { g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
+        for (const m of [m1, m2]) m[1] += dy(x, z, m[0] - x, m[2] - z);
+        const tp = [x + ca * l, yt + l * 0.04 + dy(x, z, ca * l, sa * l), z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
+        if (g) { inn[1] = Math.min(inn[1], tp[1] - 0.6); g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
       if (g) st.ferns++;
     };
     // a shrub: one soft clump of leaves on the ground, r across and squat; a sapling: two clumps on a thin stem
-    const clump = (g, x, y, z, r, sy, col) => {   // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
+    const clump = (g, x, y, z, r, sy, col, low) => {   // (low: on the ground, the ring lies on it)
+        // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
       const n = 5, a0 = R() * TAU, top = [x + (R() - 0.5) * r * 0.4, y + r * sy, z + (R() - 0.5) * r * 0.4], bot = [x, y - r * 0.5, z], cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); if (low) ring[k][1] += dy(x, z, ring[k][0] - x, ring[k][2] - z); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
       if (g) for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
-    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16)); if (g) st.shrubs++; };
-    const sapling = (g, x, y, z, h, col) => { cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
-      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); st.saplings++; };
+    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16), true); if (g) st.shrubs++; };
+    const sapling = (g, x, y, z, h, col) => { if (g) cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
+      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); if (g) st.saplings++; };
 
     /* ---- the slope's bare earth: which sub-triangles of the terrain's cells are brown ---- */
     const cl = []; for (let s = s0 + SLOPE[0] - 16; s <= s0 + SLOPE[1] + 16; s += 2) { const q = crAt(clamp(s, 2, sMax)); cl.push([q.px, q.pz, q.nx, q.nz, s - s0, q.bl]); }
@@ -96,9 +105,9 @@
         const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3)), need = EDGE + 1.2 * size;
         let px = x, pz = z, d = vrNear(x, z).d;
         for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
-        const g = d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
-        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN);
-        else shrub(g, px, y, pz, size, SHRUB);
+        const kl = lay(px, pz, 1.2 * size), g = kl && d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
+        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN, kl);
+        else shrub(g, px, y, pz, size * kl, SHRUB);
       }
     }
 
@@ -108,8 +117,8 @@
         const px = x + R() * 3.2, pz = z + R() * 3.2, r1 = R(), r2 = R(), r3 = R(), f = onSlope(px, pz);
         if (f <= 0.2 || busy(px, pz, 0.6)) continue;
         if (r1 > (isBare(px, pz) ? 0.1 : 0.62)) continue;
-        const g = und.get(px, pz), y = vrGround(px, pz) - 0.06; st.slopePlants++;
-        if (r2 < 0.4) shrub(g, px, y, pz, 0.45 + r3 * 0.6, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, 0.7 + r3 * 0.4, FERN); else sapling(g, px, y, pz, 1.6 + r3 * 1.8, YOUNG);
+        const size = r2 < 0.4 ? 0.45 + r3 * 0.6 : r2 < 0.75 ? 0.7 + r3 * 0.4 : 1.6 + r3 * 1.8, kl = lay(px, pz, size * (r2 < 0.75 ? 1.2 : 0.35)), g = kl ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06; if (g) st.slopePlants++;
+        if (r2 < 0.4) shrub(g, px, y, pz, size * kl, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, size, FERN, kl); else sapling(g, px, y, pz, size * kl, YOUNG);
       } }
     const n0 = root.children.length;
     API.ownRnd(() => und.addTo(root, out.matV, API.LOD.tier > 0, true));   // (NIZKA: the undergrowth casts no shadow)
@@ -173,6 +182,40 @@
     const lod0 = out.treeLod || 0;
     API.ownRnd(() => { for (const t of by.values()) t.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + lod0; } });
   }
+  /* The bank over the road (the user's choice B of 24. 12. 2026, docs/proge/tapini.md): the shared terrain (js/world-vrsic.js vrH) keeps a flat shelf
+     to ~12 m from the centre line and then a nearly upright wall; here the ground on the uphill side rises evenly from FOOT m to the real terrain
+     TOP m out. Only the heights of the terrain's 5 m grid are raised, before anything reads them; the road, its heights and its barrier's line
+     (js/core.js, which reads no terrain) stay. No triangle of the grid may come up through the road: at every metre of it, from barrier to barrier,
+     the raised vertices of the triangle there are held down until it is CLEAR m under the road (or as it was, where it was already higher). */
+  let bregUp = null;   // per side (0 left, 1 right) and sample: 0 no bank there .. 1 the whole bank
+  function breg() {
+    const P = API.VR, G = P.G, VRC = API.VRC, FOOT = 5, TOP = 20, CLEAR = 0.1, N = T.N, st = World.ext.tapini.breg = { raised: 0, most: 0 };
+    // how much each side of the road is an uphill one: the real terrain 25 m out, its mean along ~20 m (no knoll on the valley's side)
+    const up = [-1, 1].map((sd) => { const a = new Float32Array(N), b = new Float32Array(N);
+      for (let i = 0; i < N; i++) a[i] = sstep(5, 12, API.vrDem(T.px[i] + T.nx[i] * sd * 25, T.pz[i] + T.nz[i] * sd * 25) - T.hy[i]);
+      for (let i = 0; i < N; i++) { let m = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(N - 1, i + 5); k++) { m += a[k]; c++; } b[i] = m / c; }
+      return b; });
+    bregUp = up;
+    const add = new Map();
+    for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
+      const x = G.x0 + i * VRC, z = G.z0 + j * VRC; if (vrDist(x, z) > 40) continue;
+      const n = vrNear(x, z); if (n.i < 0 || n.d <= FOOT || n.d > 30) continue;
+      const w = up[n.lat > 0 ? 1 : 0][n.i], d = n.d, y = n.hn - 0.3; if (w <= 0) continue;
+      const h = API.vrGH(i, j), a = (lerp(y, API.vrFar(x, z), clamp((d - FOOT) / (TOP - FOOT), 0, 1)) - h) * w;
+      if (a > 0.02) add.set(j * G.nx + i, a);
+    }
+    const at = (i, j) => add.get(j * G.nx + i) || 0;
+    for (let s = 0; s < (N - 1) * T.ds; s += 0.5) { const q = crAt(s), k = T.idx(s), y = T.hy[k] + T.grade[k] * (s - k * T.ds);
+      for (let o = -T.bl[k]; o <= T.br[k] + 0.01; o += 0.5) {
+        const gx = (q.px + q.nx * o - G.x0) / VRC, gz = (q.pz + q.nz * o - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+        const V = u + v <= 1 ? [[i, j, 1 - u - v], [i + 1, j, u], [i, j + 1, v]] : [[i + 1, j + 1, u + v - 1], [i, j + 1, 1 - u], [i + 1, j, 1 - v]];   // (the same two triangles of a cell as vrGround)
+        let sum = 0, old = 0; for (const [a, b, c] of V) { sum += c * at(a, b); old += c * API.vrGH(a, b); }
+        const room = Math.max(0, y - CLEAR - old); if (sum <= room) continue;
+        for (const [a, b] of V) { const e = at(a, b); if (e) add.set(b * G.nx + a, e * room / sum); }
+      } }
+    for (const [k, a] of add) if (a > 0.02) { G.h[k] += a; st.raised++; st.most = Math.max(st.most, a); }
+  }
+
   let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
 
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
@@ -187,6 +230,8 @@
     rocks: { cols: [[0.29, 0.3, 0.27], [0.27, 0.27, 0.24], [0.32, 0.32, 0.29], [0.25, 0.26, 0.24]], moss: [0.11, 0.19, 0.07] },   // (the Odločitve card "skale" 1: dark, wet, mossy boulders that do not stand out of the forest; the colours are an estimate)
     rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
     boards: { banner: 'TIME TRIAL' },
+    pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
+    vergeCut: (i, side) => bregUp[side > 0 ? 1 : 0][i] > 0.1,
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
     extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); strmina(c, c.S.trees, opts.density || 1); brezPolic(c.root); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
