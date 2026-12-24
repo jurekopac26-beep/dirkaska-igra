@@ -113,8 +113,8 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
   - `portobelo-cesta-2260` = **B, narejeno**: leva stranska cesta teče po OSM do konca (78 m, betonska, prej 16 m), široka 4,8 m (**ocena**, prej 9 m), brez napisa in stop črte. Samo videz (`stranske` v `js/tracks/portobelo.js`); zapora in ograja na ustju ostaneta. Slika pred/po: `cesta-2260.webp`.
   - `portobelo-napis` = **A**: STOP ostane, dokler ni zanesljivega vira. Posredni viri navajajo, da je v Panami ALTO; besedila pravilnika (Decreto Ejecutivo 640 iz 2006) nisem mogel odpreti. Za ALTO bi bilo treba spremeniti vrstico Paname v `js/data/drzave.js` in dodati črko L v skupni `js/world-cesta.js`.
 - **Vožnja nespremenjena:** v `js/tracks/portobelo.js` je spremenjena samo ena stranska cesta (videz); `T.px`, `T.pz`, `T.hy`, `T.hd`, `T.bl`, `T.br` in normali prej in potem enaki (16 624 vrednosti).
-- **Risanje** (telefon 844×390): prej in potem 119 klicev (največ 134), 326 tisoč oglišč (največ 407 tisoč). Meji 300 in 900 tisoč. `perf.test.mjs` pade že brez te spremembe: 407 tisoč nad dovoljenimi 387 tisoč iz stare reference.
-- **Testi:** `portobelo`, `stamp`, `testne-proge`, `razdelitev`, `viri`, `zasluge` in `fleet` (406 preverjanj) zeleni. Brskalniški povezani testi (`gfx`, `world`) tečejo v CI, tu niso bili pognani.
+- **Risanje** (telefon 844×390): prej in potem 119 klicev (največ 134); oglišč prej 326 tisoč (največ 407 tisoč), potem 327 tisoč (408 tisoč). Meji 300 in 900 tisoč.
+- **Testi:** od 36 povezanih jih je 35 zelenih (`gfx`, `menu` in `fleet` vključeni). `world` pade samo na primerjavi z golden, `perf.test.mjs` pa na stari referenci (408 tisoč nad dovoljenimi 387 tisoč oglišči); oba enako padeta že na izhodišču veje.
 - **Golden** ni osvežen (naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
 
