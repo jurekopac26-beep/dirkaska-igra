@@ -33,7 +33,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // the places of the swappable parts (js/deli.js, docs/deli.md). Left out: aero (the shell stands 1.3 m up on the tube chassis: no
     // bumper's chin, sill or diffuser near the road), the mud flaps (the 0.9 m wide tyres stand outside the shell: nothing to hang them
-    // from), the mirrors (none stock, no parts of their own)
+    // from). The mirrors: none stock, the garage's on the doors (K115)
     mounts: {
       platisca: {},
       // the wing on the boot lid in place of the stock lip, before the fastback's glass; the head lamps in their black surrounds

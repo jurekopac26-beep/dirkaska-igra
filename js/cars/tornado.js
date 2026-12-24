@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -2.511, zc: 0.52, yc: 0.8, w: 0.14, h: 0.3, s: 0.8, shape: [[-0.23, -0.05], [-0.23, 0.05], [0.23, 0.05], [0.23, -0.05]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [2.472, 0.36, 0.3], r: [-2.533, 0.4, 0.4], behindLamps: true },
       lovilci_blata: { x: [1.0, -1.78], z: [0.75, 0.98], y: [0.4, 0.1], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
-      // (sklop 2 · streha) no sunroof or roof scoop (the roof carries the number and the flaps); the aerials on the roof's back by the
+      // (sklop 2 · streha) the sunroof and the roof scoop ahead of the flaps (K115, below); the aerials on the roof's back by the
       // flaps, the louvres on the rear glass
       antena: { x: -0.8, z: 0.5, fin: [-0.85, 0.42], front: [-0.2, 0.5], whip: -0.25 },
       zaluzije: { x0: -1.62, y0: 1.0671, x1: -1.3, y1: 1.2043, w: 0.55, part: 'body' },

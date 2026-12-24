@@ -78,7 +78,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // edge), in the hatch's part
       antena: { x: -0.75, z: 0.58, fin: [-0.5, 0], front: [-0.12, 0.57], whip: -0.25, part: 'body' },
       zaluzije: { x0: -1.78, y0: 0.9731, x1: -0.9, y1: 1.1832, w: 0.55, part: 'trunk' },
-      prtljaznik: { x: [-1.835, -1.82], glass: -0.92, w: 0.55, cells: 8, wing: true, part: 'trunk' },   // (K115: the glass hatch is the lid: its foot, the window's frame; the deck behind it carries the wing)
+      prtljaznik: { x: [-2.1, -1.85], w: 0.46, cells: 4, wing: true, part: 'trunk' },   // (K115: the deck behind the glass hatch, under the wing, is the lid)
 
       // (js/deli/bok.js) the mirrors (the stock pods' places), the doors (inside their shut lines, the sill to the belt; the handle; the
       // glass from the B-pillar to the A-pillar's foot, its front short of where the side glass twists out over the cowl; its frame), the

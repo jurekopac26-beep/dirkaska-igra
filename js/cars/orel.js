@@ -49,8 +49,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, look units): the wing on the engine cover's lip, in the wing's part (in place of the wing on
     // its swan necks); the head lamps in the place of the slim slanting lamps (every option in their outline, SLANT, in their black frame),
     // in the lamps' parts; the rims
-    // (the other places after them; none for the boot lid (an engine cover, the wing's necks stand on it), the roof's spoiler and scoop
-    // (the duct on the spine is there) and the rear window's louvres (the duct runs over the window's middle))
+    // (the other places after them; K115: the engine cover as the lid, a sunroof and a scoop on the cab's roof (the scoop in place of
+    // the duct on the spine); none for the rear window's louvres (the duct runs over the window's middle))
     mounts: {
       krilo: { x: -2.06, w: 0.86, part: 'wing' },
       zarometi: { x: 2.492, y0: 0.4, lean: 0, zc: 0.6, yc: 0.4, s: 0.33, hosts: ['headL', 'headR'], shape: SLANT, bulge: 0, ringW: 0.008 },

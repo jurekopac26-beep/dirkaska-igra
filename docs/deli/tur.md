@@ -8,6 +8,6 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/cars/tur.js`, polje `mo
 
 KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; serijski avto je enak (odtis `tools/deli-odtis.js`).
 
-- Mest: 35 → 37 od 38.
-- Dodano: `prtljaznik` (zadnja stranica kesona je pokrov, `face`: njena pokončna ploskev med lučmi), `krilo` (na zgornjem robu zadnje stranice; streha kabine nosi nosilec).
-- Ne more biti: `stresna_zajemalka`. Na sprednjem robu strehe stoji svetlobna letev, za njo strešni nosilec, zrak za motor zajema dihalka ob desnem stebričku; ustje zajemalke bi stalo tik za letvijo. Predlog namesto nje (čaka na odločitev): različice dihalke (glava, višina, predfilter).
+- Mest: 35 → 36 od 38.
+- Dodano: `prtljaznik` (zadnja stranica kesona je pokrov, `face`: njena pokončna ploskev med lučmi).
+- Ne more biti: `krilo` (keson je odprt, zgornji rob zadnje stranice je širok 4 cm: noge krila bi visele nad kesonom; streha kabine nosi nosilec) in `stresna_zajemalka`. Na sprednjem robu strehe stoji svetlobna letev, za njo strešni nosilec, zrak za motor zajema dihalka ob desnem stebričku; ustje zajemalke bi stalo tik za letvijo. Predlog namesto nje (čaka na odločitev): različice dihalke (glava, višina, predfilter) in loka za kabino.
