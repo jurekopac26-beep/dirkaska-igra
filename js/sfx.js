@@ -1216,7 +1216,7 @@ const Sfx = (function () {
         }
         if (best) dEv.push([c, 'clang', best[0], best[1], cnt]);
       }
-      let g = 0; const wo = Core.panesOf && !Core.panesOf(c.m).length ? null : c.winOut; if (wo) for (let k = 0; k < 4; k++) if (wo[k] && !S.win[k]) { S.win[k] = 1; g++; }
+      let g = 0; const wo = c.winOut; if (wo) for (let k = 0; k < 4; k++) if (wo[k] && !S.win[k]) { S.win[k] = 1; g++; }
       if (g) dEv.push([c, 'glass', '', g, g]);
       if (W) { const nw = W.wl & ~S.wl; S.wl = W.wl; if (nw) { let b = 0; for (let k = 0; k < 4; k++) if (nw & (1 << k)) b++; dEv.push([c, 'wheel', '', b, b]); } }
       if (!S.crunch && c.dmg >= 0.98) { S.crunch = true; dEv.push([c, 'crunch', '', 1, 1]); }
