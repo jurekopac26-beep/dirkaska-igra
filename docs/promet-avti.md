@@ -26,10 +26,10 @@ Delaj na ločeni veji promet-avti-osnova s svojim osnutkom PR v promet-avti. Gne
 
 Odločitev uporabnika: ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem še ena; vse šipe so razbite, preden je vozilo uničeno. Skupna koda je v `js/core.js` (`PANE`, `paneStep`), vozilo ima svoj seznam `sipe` (tabela `SIPE` v `js/cars/promet.js`: sredina šipe vzdolž avta, izmerjena na zgrajeni karoseriji skupaj z datoteko `-x.js`).
 
-- Vsako od 12 vozil ima šest šip, po eno za vsako sliko šipe, ki jo izris pozna: `W` vetrobran, `R` zadnja šipa, `DL`/`DR` šipi sprednjih vrat, `QL`/`QR` zadnje stransko steklo.
+- Vsako od 12 vozil ima šest šip (ELEKTRICNI sedem, glej stekleno streho spodaj), po eno za vsako sliko šipe, ki jo izris pozna: `W` vetrobran, `R` zadnja šipa, `DL`/`DR` šipi sprednjih vrat, `QL`/`QR` zadnje stransko steklo.
 - Vrstni red: poči šipa, ki je najbližje udarcu (v nos vetrobran, nato sprednja vrata; v zadek zadnja šipa, nato zadnji stranski; v bok najprej ta stran).
 - Popis po resnici in kaj se zdaj razbije skupaj (izris ima samo šest slik šip, `xtPanes` v `js/render.js`):
   - majhno fiksno steklo pred sprednjimi vrati (vsi razen MALI X in OSTRI; pri ENOPROSTORCU in TERENCU večje) se razbije s sliko `QL`/`QR`;
   - zadnja vrata in tretje stransko okno (ENOPROSTOREC, KARAVAN, TERENEC, LIMUZINA) sta ena slika `QL`/`QR`;
-  - steklena streha vozila ELEKTRICNI: sprednji del se razbije z vetrobranom, zadnji z zadnjo šipo.
+  - steklena streha vozila ELEKTRICNI je svoja, sedma šipa `S` (strešno okno, K220): leži nad udarci (`h` 1,4 m), zato poči zadnja od spredaj in od zadaj; zadnja šipa poči sama. Izris jo vzame iz stekla po obliki (povezan kos z normalo navzgor) in jo nariše v isti sliki razbitih šip, brez novega klica risanja.
 - Fizika vožnje, škoda in meje trkov so nespremenjene (`tests/sipe-vsa-vozila.test.js`, razdelka 2b in 3). Slike: `docs/slike/sipe-k136/`.

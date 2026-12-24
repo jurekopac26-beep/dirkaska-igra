@@ -33,7 +33,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check(`the core has ${C.MODELS.length} cars and ${(C.PROMET || []).length} vehicles of the traffic, none skipped`, C.MODELS.length >= 60 && !(C.DEFS_SKIPPED || []).length, JSON.stringify(C.DEFS_SKIPPED || []).slice(0, 200));
   const none = ALL.filter(M => !(C.panesOf(M).length >= 1)).map(M => M.id);
   check(`all ${ALL.length} vehicles have a pane or more`, !none.length, few(none));
-  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'];   // (EL, ER: a rear door's own glass, the Predsednik's)
+  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'];   // (EL, ER: a rear door's own glass, the Predsednik's; S: a glass roof, the ELEKTRICNI's)
   const wrong = ALL.filter(M => { const L = C.panesOf(M); return L.length > 24 || L.some(q => typeof q.id !== 'string' || [0, 1, 2, 3].indexOf(q.g) < 0 || !(Math.abs(q.lx) <= 1) || !(Math.abs(q.lz) <= 1.2) || (q.k != null && KEYS.indexOf(q.k) < 0)) || new Set(L.map(q => q.id)).size !== L.length; }).map(M => M.id);
   check('every list: 1-24 panes, each its own id, a group 0..3 and a place on the body', !wrong.length, few(wrong));
   const own = ALL.filter(M => M.panes).map(M => M.id), KO = C.MODELS.find(M => M.id === 'kolibri');
@@ -146,28 +146,37 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
 
 // 2b. the traffic's twelve everyday cars (js/cars/promet.js and their -x.js files, #2098 K136): each its own list of six panes (one for each
 // pane picture: the windscreen, the rear window, a front door window and the rear side glass a side), in the order they stand along the car;
-// the order they break in goes by the blow's direction; all six out after six big knocks, the vehicle far from a wreck
+// the order they break in goes by the blow's direction; all six out after six big knocks, the vehicle far from a wreck. The ELEKTRICNI's
+// glass roof is a seventh pane of its own (#2098 K220: S; it broke with the rear window before): the rear window goes alone, the roof after
+// the windows nearer to the blow, all seven out after seven big knocks
 {
+  const ROOF = { pelektricni: 1 }, SIX = 'W0W R1R DL2DL DR3DR QL2QL QR3QR';
   const IDS = ['pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina'];
   const L = IDS.map(id => C.MODELS.find(M => M.id === id)), BIG = C.PANE.big + 0.2, by = (M) => { const o = {}; for (const q of M.panes) o[q.id] = q; return o; };
   check('the traffic\'s twelve cars are in the game', L.every(Boolean), IDS.filter((id, i) => !L[i]).join(' '));
   const G = L.filter(Boolean);
-  const list = G.filter(M => !(M.panes && M.panes.length === 6 && M.panes.map(q => q.id + q.g + q.k).join(' ') === 'W0W R1R DL2DL DR3DR QL2QL QR3QR')).map(M => M.id);
-  check('each of them names its six panes, a pane picture each', !list.length, few(list));
-  const ok = G.filter(M => M.panes && M.panes.length === 6);
+  const list = G.filter(M => !(M.panes && M.panes.length === (ROOF[M.id] ? 7 : 6) && M.panes.map(q => q.id + q.g + q.k).join(' ') === SIX + (ROOF[M.id] ? ' S1S' : ''))).map(M => M.id);
+  check('each of them names its six panes, a pane picture each (a glass roof: a seventh)', !list.length, few(list));
+  const ok = G.filter(M => M.panes && M.panes.length === (ROOF[M.id] ? 7 : 6));
   const place = ok.filter(M => { const q = by(M); return !(q.W.lx > q.DL.lx && q.DL.lx > q.QL.lx && q.QL.lx > q.R.lx && q.W.lx > 0 && q.W.lx < 0.6 && q.R.lx < -0.5 && q.W.lz === 0 && q.R.lz === 0 &&
     q.DL.lz === -1 && q.QL.lz === -1 && q.DR.lz === 1 && q.QR.lz === 1 && q.DL.lx === q.DR.lx && q.QL.lx === q.QR.lx); }).map(M => M.id);
   check('their panes stand as on the car: windscreen, front doors, rear side glass, rear window; left and right alike', !place.length, few(place));
   // six big knocks at one place: the order the panes go in
-  const order = (M, u, w) => { const c = car(C, M), o = []; for (let k = 0; k < 6; k++) { knock(C, c, BIG, u, w); const i = c.pane.out.findIndex((v, j) => v && o.indexOf(j) < 0); if (i < 0 || out(c) !== k + 1) return { o: o.map(j => M.panes[j].id).join(' ') + ' ?', c }; o.push(i); } return { o: o.map(j => M.panes[j].id).join(' '), c }; };
-  const wrong = [], hurt = [];
+  const order = (M, u, w) => { const c = car(C, M), o = []; for (let k = 0; k < M.panes.length; k++) { knock(C, c, BIG, u, w); const i = c.pane.out.findIndex((v, j) => v && o.indexOf(j) < 0); if (i < 0 || out(c) !== k + 1) return { o: o.map(j => M.panes[j].id).join(' ') + ' ?', c }; o.push(i); } return { o: o.map(j => M.panes[j].id).join(' '), c }; };
+  const wrong = [], hurt = [], roof = [];
   for (const M of ok) {
     const T = [[1, 0, /^W D[LR] D[LR] (Q[LR] Q[LR] R|R Q[LR] Q[LR])$/], [-1, 0, /^R Q[LR] Q[LR] (W D[LR] D[LR]|D[LR] D[LR] W)$/], [0.3, -1, /^DL QL (W R|R W) DR QR$/], [0.3, 1, /^DR QR (W R|R W) DL QL$/], [-0.9, -1, /^QL (R DL|DL R) /], [0.9, 1, /^(W DR|DR W) /]];
-    for (const [u, w, re] of T) { const r = order(M, u, w); if (!re.test(r.o)) wrong.push(`${M.id} (${u}, ${w}): ${r.o}`);
-      if (out(r.c) < 6 || r.c.dmg >= PM_WRECK || wheelOff(r.c)) hurt.push(`${M.id} (${u}, ${w}): ${out(r.c)}/6 at ${(r.c.dmg * 100).toFixed(0)} %`); }
+    for (const [u, w, re] of T) { const r = order(M, u, w), N = M.panes.length; if (!re.test(r.o.replace(/ S\b/, ''))) wrong.push(`${M.id} (${u}, ${w}): ${r.o}`);
+      if (ROOF[M.id] && !(w === 0 ? / S$/ : /^[A-Z]+ [A-Z]+ [A-Z]+ [A-Z]+ S /).test(r.o)) roof.push(`${M.id} (${u}, ${w}): ${r.o}`);   // (from the nose or the tail the last; from a side after that side's windows, the windscreen and the rear window)
+      if (out(r.c) < N || r.c.dmg >= PM_WRECK || wheelOff(r.c)) hurt.push(`${M.id} (${u}, ${w}): ${out(r.c)}/${N} at ${(r.c.dmg * 100).toFixed(0)} %`); }
   }
   check('the order by the blow: at the nose the windscreen and the front doors first, at the tail the rear window and the rear side glass first, at a side that side first', !wrong.length, few(wrong));
-  check('six big knocks: all six panes out, the vehicle still far from a wreck, no wheel off', !hurt.length, few(hurt));
+  check('six big knocks (seven with a glass roof): all the panes out, the vehicle still far from a wreck, no wheel off', !hurt.length, few(hurt));
+  check('a glass roof: a pane of its own, after the windows nearer to the blow', !roof.length, few(roof));
+  { const M = L.find(m => m && m.id === 'pelektricni'), c = M && car(C, M); if (c) knock(C, c, BIG, -1, 0);
+    check('the ELEKTRICNI: a blow at the tail breaks the rear window alone, the glass roof whole', !!c && M.panes.filter((q, i) => c.pane.out[i]).map(q => q.id).join(' ') === 'R', c ? JSON.stringify(c.pane.out) : 'no model');
+    const bad = C.MODELS.concat(C.PROMET || []).filter(m => m.id !== 'pelektricni' && C.panesOf(m).some(q => q.k === 'S' || q.h != null)).map(m => m.id);
+    check('no other vehicle names a glass roof', !bad.length, few(bad)); }
 }
 
 // 3. the looks only

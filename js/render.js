@@ -8048,7 +8048,7 @@ const Render = (function () {
         if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
         else if (!XC.glass) { if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } }
         } }   // (Razbijanje · nov način: its own pane a blow, xGlassHit and the damage table's xTabHit, by the dent; the core's pane is not a second one)
-    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R', 'S'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
     if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
@@ -9797,7 +9797,20 @@ const Render = (function () {
      drawn one pane a frame (a rival's: one over all of them), the player's car never waiting on a rival's */
   const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);   // (the cars being reworked: the table theirs first, the others later)
   const xTab = (c) => !!(XC.glass || XC.body) && !!c && !!c.m && XT_CARS.has(c.m.id) && !!c.m.kit;
-  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight)
+  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight; S: a glass roof, the ELEKTRICNI's)
+  // a glass roof's triangles (a vehicle whose list of panes names one, k 'S'): of the windscreen's and the rear window's groups (findGlass
+  // deals a roof's glass between the two), the joined pieces that face up (the mean normal of the piece: a sliver of a raked windscreen
+  // may face up too, its piece does not)
+  function xtRoofGlass(G, p) {
+    const par = new Map(), find = (a) => { while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; }, key = (i) => Math.round(p[i] * 500) + ',' + Math.round(p[i + 1] * 500) + ',' + Math.round(p[i + 2] * 500);
+    const L = G[0].concat(G[1]), K = L.map(t => [0, 1, 2].map(q => key(t * 9 + q * 3)));
+    for (const ks of K) { for (const a of ks) if (!par.has(a)) par.set(a, a); par.set(find(ks[1]), find(ks[0])); par.set(find(ks[2]), find(ks[0])); }
+    const C = new Map(), out = new Set();
+    L.forEach((t, j) => { const r = find(K[j][0]), c = C.get(r) || C.set(r, { n: [0, 0, 0], t: [] }).get(r), o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+      c.n[0] += ay * bz - az * by; c.n[1] += az * bx - ax * bz; c.n[2] += ax * by - ay * bx; c.t.push(t); });
+    for (const c of C.values()) if (c.n[1] / (Math.hypot(c.n[0], c.n[1], c.n[2]) || 1) > 0.95) for (const t of c.t) out.add(t);
+    return out;
+  }
   const XT_ROWS = {
     FC: [{ g: { W: 0.5 } }, { g: { W: 0.7, DL: 0.5, DR: 0.5 }, hang: ['bumperF'], lamp: [0, 1], rg: 0.5 }, { g: { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }, hang: ['hood'], off: ['bumperF', 'headL', 'headR'], lamp: [0, 1], rg: 1 }],
     FL: [{ g: { W: 0.5 } }, { g: { W: 0.7, DL: 0.5 }, hang: ['bumperF'], lamp: [0], rg: 0.4 }, { g: { W: 1, DL: 0.75, DR: 0.5, QL: 0.5 }, hang: ['hood'], off: ['bumperF', 'headL'], lamp: [0], rg: 0.8 }],
@@ -9836,10 +9849,10 @@ const Render = (function () {
     if (v.xtP) return v.xtP;
     const geo = v.body.geometry, U = geo.userData, p = (v.xc && v.xc.rest) || geo.attributes.position.array, col = geo.attributes.color.array, T = {};
     const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
-    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER');
-    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
-    const S = xtSize(v), cw = S / 2, chh = S / (T.EL || T.ER ? 4 : 3), glass = new Set(v.glassTris.flat());
-    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return;
+    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER'), RF = Core.panesOf(v.car.m).some(q => q.k === 'S') ? xtRoofGlass(v.glassTris, p) : null;
+    v.glassTris.forEach((G, k) => { for (const t of G) { const key = RF && RF.has(t) ? 'S' : k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
+    const S = xtSize(v), cw = S / 2, E4 = T.EL || T.ER ? 1 : 0, chh = S / (3 + E4 + (T.S ? 1 : 0)), glass = new Set(v.glassTris.flat());   // (the picture: two panes a row; a row more for the rear doors' glass, one more for a glass roof)
+    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return; if (key === 'S' && !E4) slot = 6;
       let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;
       for (const t of P.tris) { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
         nx += ay * bz - az * by; ny += az * bx - ax * bz; nz += ax * by - ay * bx; for (let q = 0; q < 3; q++) { cx += p[o + q * 3]; cy += p[o + q * 3 + 1]; cz += p[o + q * 3 + 2]; } }
@@ -10099,6 +10112,7 @@ const Render = (function () {
       const s = d.amt < 0.1 ? 0 : d.amt < 0.22 ? 1 : 2, f = [0.5, 0.7, 1][s], sd = d.lz < 0 ? 'L' : 'R';
       for (const key of ['W', 'D' + sd, 'Q' + sd]) { const P = xtPanes(v)[key]; if (P && P.st >= f) bump(key); else G(key, f); }
       if (s === 2) { G('R', 0.5); G('D' + (sd === 'L' ? 'R' : 'L'), 0.5); }
+      G('S', f);   // (a glass roof: on the road with it)
       return;
     }
     const pk = xtPick(c.m, d), zone = pk.zone, Z = S.z[zone] || (S.z[zone] = { n: 0, t: -1e9, s: -1 }), again = time - Z.t < 0.35; Z.t = time;
