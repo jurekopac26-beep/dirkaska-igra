@@ -7430,21 +7430,23 @@ const Garage3D = (function () {
     // side (ZR: clear of the rear wheel) and set down on a mat on the floor there, upright as it sat on the car; th (0 to the bonnets' 55
     // degrees, openStep's) is how far along that way it is, not an angle; nothing of it turns. The power unit is drawn once the cover's rim
     // is over it: the cover's waist is narrower than the unit, the two as built cross while one is in the other)
-    const UP = 0.72, ZR = 1.72, TH = 55 * Math.PI / 180, sm = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+    // (K179: ZR 1.72 -> 1.66 and the mat's margin 8 -> 5 cm: the mat's far corner inside the turntable's rim (R 3.0), short of the colour
+    // wells, and thin, its underside over the floor's flat rings and marks (drawn 1 cm up) instead of through them; XR: set down that far forward (carried there once clear of the airbox), beside the side pod, whole in the home view of a narrow screen; the mat is laid only with the cover on it (none under a cover still on its way, none for a cover lost in a race))
+    const UP = 0.72, ZR = 1.66, XR = 0.45, TH = 55 * Math.PI / 180, sm = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
     m.parent.updateWorldMatrix(true, false); cv.root.updateWorldMatrix(true, false);
     // (the floor under the car, in the body's frame; the mat's top. The car up on the lift (a service with the cover off): the cover and
     // its mat stay on the floor, taken anew as the body rises (obr, before each picture))
     const gy = () => cv.root.matrixWorld.elements[13] - m.parent.matrixWorld.elements[13] + 0.035, yr = P0.y + bb.min.y, obr = m.onBeforeRender; let yf = gy();
-    const at = (th, o) => { const q = th / TH, a = sm(q / 0.4), d = sm((q - 0.66) / 0.34); return o.set(0, UP * a * (1 - d) + (yf - yr) * d, ZR * sm((q - 0.36) / 0.34)); }, _o = new V3();
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat), mm = new THREE.MeshLambertMaterial({ color: 0x23262b }), pad = new THREE.Mesh(new THREE.BoxGeometry(hx - fx + 0.16, 0.03, 2 * zm + 0.16), mm);
+    const at = (th, o) => { const q = th / TH, a = sm(q / 0.4), d = sm((q - 0.66) / 0.34); return o.set(XR * sm((q - 0.52) / 0.3), UP * a * (1 - d) + (yf - yr) * d, ZR * sm((q - 0.36) / 0.34)); }, _o = new V3();
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat), mm = new THREE.MeshLambertMaterial({ color: 0x23262b }), pad = new THREE.Mesh(new THREE.BoxGeometry(hx - fx + 0.10, 0.016, 2 * zm + 0.10), mm);
     eng.position.set(P0.x, P0.y - 0.012, P0.z); eng.visible = false; eng.castShadow = true; m.parent.add(eng);
-    pad.position.set((hx + fx) / 2, yf - 0.017, ZR); pad.frustumCulled = false; pad.visible = false; pad.receiveShadow = true; m.parent.add(pad);
+    pad.position.set((hx + fx) / 2 + XR, yf - 0.009, ZR); pad.frustumCulled = false; pad.visible = false; pad.receiveShadow = true; m.parent.add(pad);
     const L = { th: 0, sd: 1, bare: true, hx, fx, z: zm, yb, ye, rm: hx - fx, G: cv.v.body.geometry, Mb, pr: null,
       loc: (x, y, z) => new V3(x, y, z),
       bay: (W) => new V3(hx + (fx - hx) * 0.55, yb, 0).applyMatrix4(W),
       edge: (zq) => new V3(fx, ye, zq),
       lid: (P, th) => new V3(P[0], P[1], P[2]).add(at(th == null ? L.th : th, _o)),
-      set(th) { L.th = th; yf = gy(); m.position.copy(P0).add(at(th, _o)); pad.position.y = yf - 0.017; pad.visible = th > 0.02; eng.visible = _o.y > UP - 0.06 || _o.z > 1; shadowDirty = 2; },
+      set(th) { L.th = th; yf = gy(); m.position.copy(P0).add(at(th, _o)); pad.position.y = yf - 0.009; pad.visible = m.visible && _o.z > ZR - 0.01; eng.visible = _o.y > UP - 0.06 || _o.z > 1; shadowDirty = 2; },
       close() { L.set(0); m.onBeforeRender = obr; for (const o of [eng, pad]) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } mat.dispose(); mm.dispose(); } };
     m.onBeforeRender = () => { if (L.th > 0 && Math.abs(gy() - yf) > 2e-3) L.set(L.th); };
     return L;
@@ -9166,6 +9168,7 @@ const Garage3D = (function () {
   function service(items, cond) {
     return play(function* () {
       const cv = cur; items = ['clean', 'body', 'engine'].filter(k => (items || []).includes(k)); if (!cv || !items.length) return;
+      { const H = opnHood(); if (H && H.L.bare) openPart('hood', false); }   // (K179: FORMULA's cover back on before a service: set down beside the car it stood in the wash gate's and the near arm's way)
       yield* svcBegin(cv, items);
       try { yield* par(svcClock(), svcMain(cv, items, cond || { clean: 1, body: 1, engine: 1 }), svcNear(cv, items), svcFar(cv, items)); }
       finally { svcStop(); }
