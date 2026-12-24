@@ -173,7 +173,7 @@
   }
   function chLedge(m, st, cols) {   // a rock ledge (st: stations of a rounded section, six points from the back of its top over the nose to the back of its underside, then a point inside; cols: the face's colour at each station) added to a terrain tile's mesh
     if (!m) return;
-    const g = m.geometry, n0 = g.attributes.position.count, K = 6, P3 = [], N3 = [], C3 = [], U2 = [], S1 = [], I = [], F = [0.84, 0.84, 0.87, 0.87, 0.76, 0.68], nr = st.map(() => F.map(() => [0, 0, 0]));
+    const g = m.geometry, n0 = g.attributes.position.count, K = 6, P3 = [], N3 = [], C3 = [], U2 = [], S1 = [], I = [], F = [1.0, 1.02, 1.0, 0.92, 0.74, 0.62], SP = [0.4, 0.4, 0.55, 1, 1, 1], nr = st.map(() => F.map(() => [0, 0, 0]));
     // (one skin with its normals smoothed both ways: three flat strips with hard edges between them read from the chase camera as boards leaned on the face)
     for (let n = 0; n < st.length - 1; n++) for (let a = 0; a < K - 1; a++) {
       const A = st[n][a], B = st[n + 1][a], E = st[n][a + 1], D = st[n + 1][a + 1], u = [0, 1, 2].map(c => B[c] + D[c] - A[c] - E[c]), v = [0, 1, 2].map(c => E[c] + D[c] - A[c] - B[c]);
@@ -182,8 +182,8 @@
       for (const w of [n, n + 1]) for (const e of [a, a + 1]) for (let c = 0; c < 3; c++) nr[w][e][c] += N[c];
       const p = n0 + n * K + a, t = [p, p + K, p + 1, p + K, p + K + 1, p + 1]; if (flip) t.reverse(); I.push(...t);
     }
-    st.forEach((S, n) => F.forEach((f, e) => { const V = S[e], q = nr[n][e], l = Math.hypot(...q) || 1; P3.push(...V); const fn = cols[n].n, u = q.map((c, a) => fn ? c / l * 0.25 + fn[a] * 0.75 : c / l), ul = Math.hypot(...u) || 1; N3.push(...u.map(c => c / ul));   // (leaned to the face's own normal: its top, turned to the sky, was paler than the wall it stands in)
-      C3.push(...cols[n].map(c => c * f)); U2.push(V[0] / 10, -V[2] / 10); S1.push(1); }));
+    st.forEach((S, n) => F.forEach((f, e) => { const V = S[e], q = nr[n][e], l = Math.hypot(...q) || 1; P3.push(...V); const fn = cols[n].n, u = q.map((c, a) => fn ? c / l * 0.4 + fn[a] * 0.6 : c / l), ul = Math.hypot(...u) || 1; N3.push(...u.map(c => c / ul));   // (leaned to the face's own normal: its top, turned to the sky, was paler than the wall it stands in)
+      const fv = f * (1 + 0.07 * Math.sin(V[0] * 1.9 + e * 2.3) * Math.sin(V[2] * 1.3 + n * 1.7)); C3.push(...cols[n].map(c => c * fv)); U2.push(V[0] / 10, -V[2] / 10); S1.push(SP[e]); }));
     const add = (k, A, w) => { const o = g.attributes[k].array, r = new Float32Array(o.length + A.length); r.set(o); r.set(A, o.length); g.setAttribute(k, new THREE.BufferAttribute(r, w)); };
     add('position', P3, 3); add('normal', N3, 3); add('color', C3, 3); add('uv', U2, 2); add('steep', S1, 1);
     const o = g.index.array, r = new Uint16Array(o.length + I.length); r.set(o); r.set(I, o.length); g.setIndex(new THREE.BufferAttribute(r, 1)); g.computeBoundingSphere();
@@ -953,8 +953,8 @@
       const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
-    { // the chunks farther than ~70 m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls
-      const sw = [], D = [LOD.radius(70), LOD.radius(170)].map(r => LOD.tier > 1 ? r * 0.88 : r), v = new THREE.Vector3();
+    { // the chunks farther than ~70 m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
+      const sw = [], D = LOD.tier > 1 ? [40, 105] : [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
       pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry] }); });
       API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
