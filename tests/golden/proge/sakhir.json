@@ -1,7 +1,7 @@
 {
  "sim": {
   "sakhir/race/cs": {
-   "digest": "d3b4dcff71c729e12e9ced9d",
+   "digest": "03773e325607a17629cad4fd",
    "lead": 2209.9,
    "car0": [
     263.37,
@@ -15,7 +15,7 @@
    }
   },
   "sakhir/demo/cs": {
-   "digest": "d7b2ed9873f1d0cf7e343e78",
+   "digest": "a2d2a0977c1804d2cf777009",
    "lead": 2362,
    "car0": [
     292.63,
@@ -29,7 +29,7 @@
    }
   },
   "sakhir/upg/cs": {
-   "digest": "5a53495a2d9a6cdfc803ae8c",
+   "digest": "c82e2d2b4a07ad580f9b34b5",
    "lead": 2346.5,
    "car0": [
     290.89,
@@ -43,7 +43,7 @@
    }
   },
   "sakhir/crash/cs": {
-   "digest": "0a634959b1be08900006470b",
+   "digest": "a9ad7442df25613ff690f089",
    "lead": 8027.1,
    "car0": [
     518.37,
@@ -57,7 +57,7 @@
    }
   },
   "sakhir/formula/cs": {
-   "digest": "3f58d4a194f045ce28b29419",
+   "digest": "fb1871e5ab4f95a261a05942",
    "lead": 10155.7,
    "car0": [
     240.2,
@@ -71,7 +71,7 @@
    }
   },
   "sakhir/lm/cs": {
-   "digest": "b942be764aa5dcd4332b268c",
+   "digest": "5e9a4787f7d65094e10fc15e",
    "lead": 10086.3,
    "car0": [
     286.11,
@@ -85,7 +85,7 @@
    }
   },
   "sakhir/car/cs": {
-   "digest": "73912de9db789c8f13a15cc9",
+   "digest": "6a6bd302a2accedfc3b4809a",
    "lead": 8551.2,
    "car0": [
     635.93,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e68db48d9635c53edf47c3dd"
+   "digest": "457fd0097d9a9dd358bf00f9"
   },
   "sakhir/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c7ae2893fe06c53127bc37ae"
+   "digest": "4df9d97c3fffa0ed7c3e4dc9"
   },
   "sakhir/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7f661dc14850eaf35b99da1a"
+   "digest": "208ff181fe2427e690b13f90"
   },
   "sakhir/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1c9b11127517f8d39bcf3baf"
+   "digest": "2334b794c6c87d67684eae08"
   },
   "sakhir/cs/car": {
    "finished": 13,
@@ -148,42 +148,40 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "06c49e8de1c035e628e998ef"
+   "digest": "914d794e2a9a6b08ff822f7c"
   }
  },
  "world": {
   "sakhir": {
-   "meshes": 870,
-   "verts": 1094640,
-   "instances": 2954,
-   "props": 75,
-   "crowd": 63,
-   "world": "b3548dc",
-   "propsHash": "130da315",
+   "meshes": 682,
+   "verts": 1065204,
+   "instances": 2034,
+   "props": 82,
+   "crowd": 60,
+   "world": "c7e0a6e6",
+   "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "3c349f7f",
+    "-:MeshLambertMaterial": "4770eb05",
     "-:MeshBasicMaterial": "a6539ec3",
-    "osmFences:MeshLambertMaterial": "23714e0e",
-    "sakhir ways:MeshLambertMaterial": "643e595a",
+    "osmFences:MeshLambertMaterial": "f615f130",
+    "sakhir ways:MeshLambertMaterial": "d9fb101c",
     "sakhir ponds:MeshPhongMaterial": "e1684832",
     "-:MeshPhongMaterial": "f69af0ba",
-    "sakhir grandstand crowd:MeshLambertMaterial": "a6950710",
-    "sakhir grandstand names:MeshLambertMaterial": "bd38fb44",
+    "sakhir prod:MeshLambertMaterial": "f257f264",
+    "sakhir grandstand crowd:MeshLambertMaterial": "d275600",
+    "sakhir grandstand names:MeshLambertMaterial": "97f1313d",
     "rsFar:MeshBasicMaterial": "6aa86d4",
-    "rob:MeshLambertMaterial": "56cf81b9",
-    "crowd:MeshLambertMaterial": "fd3d565c",
+    "rob:MeshLambertMaterial": "dc2de53e",
+    "crowd:MeshLambertMaterial": "fcc545cf",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "3f7dace5",
-    "ao:MeshBasicMaterial": "be291254",
+    "flags:MeshLambertMaterial": "700ad8cf",
+    "ao:MeshBasicMaterial": "3172477f",
     "roadwear:MeshLambertMaterial": "85918bf3",
-    "brakeBoards:MeshLambertMaterial": "6a43abd6",
-    "life:MeshLambertMaterial": "d6cb3d64",
-    "lifeShadow:MeshBasicMaterial": "6556358f",
-    "life:MeshBasicMaterial": "3385e7e",
-    "people:MeshLambertMaterial": "94d0b108",
+    "brakeBoards:MeshLambertMaterial": "7bf63420",
+    "people:MeshLambertMaterial": "65170a4d",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "c6dd106f",
+    "standSteps:MeshLambertMaterial": "4312d1be",
     "zaslon-okvir:MeshLambertMaterial": "83a3db8b",
     "zaslon-slika:MeshBasicMaterial": "a9dabaef"
    }

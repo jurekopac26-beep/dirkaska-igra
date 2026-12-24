@@ -56,6 +56,9 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** `node tools/shot.mjs <id> --m <s> --lezece --pred origin/main` (repozitorij jih ne hrani).
 - **Kartica `chamarel-1264`** (PR #1264, Chamarel, Mavricij): prej in potem pri 3620 m (vas pred križiščem, ležeče), razlika 0,54 % (cerkev za drevesi levo). Novo: bela cerkev z zvonikom iz obrisa OSM, 13 imen pod uro (do 60 m od ceste), zvonovi in tropski zvoki okolja; fizika nespremenjena.
 
+### chamarel-pas, chamarel-zid · Chamarel, Mavricij
+- **Odgovorjeno 23. 12.:** `chamarel-pas` izbira C (širši pokošen pas), `chamarel-zid` izbira A (en zid v lasnicah). Izvedeno na veji `dodelava/chamarel-odgovori-2312`, opis in slike v `docs/proge/chamarel.md` (»Odgovora 23. 12. 2026«).
+
 ### Zaprto / zastarelo
 - Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
@@ -175,6 +178,33 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `ptice-podrobnost-1060`
+
+Ptice so zdaj ploščat trikotnik s kriloma (3 trikotniki). Tri podrobnejše oblike, vse v enem klicu risanja, največ 16 ptic (oglišča največ 384 / 672 / 1056); barve so zaenkrat odtenki sedanje barve, barve vrst pridejo po virih. PR #1060.
+
+1. A: 8 trikotnikov (trup, glava, rep, krilo v 2 delih).
+2. **B: 14 trikotnikov (še kljun, krilo v 3 delih, senčenje) (priporočeno).**
+3. C: 22 trikotnikov (še prsti peruti, vrat, širši rep).
+4. Pusti sedanjo ptico.
+
+Odgovor (uporabnik, 24. 11.): **3 · C, 22 trikotnikov.** Izvedeno na veji PR #1060.
+
+### `ptice-skorci-1060`, `ptice-viri-1060`
+
+Odgovora (uporabnik, 25. 11.): škorci **a** (navadna ptica, brez oblaka in novega razreda); viri **1** (gostitelji iz `docs/ptice.md` naj bodo dovoljeni v okolju; seja jih javi koordinaciji).
+
+### `ptice-vrste-1060`
+
+Slike zdaj/potem: žerjavi v klinu (Kågeröd), črni jastrebi v kroženju (Aguascalientes). Možnosti: 1 · ok, na `main` (priporočeno); 2 · popravi; 3 · brez vrst. 
+
+Odgovor (uporabnik, 26. 11.): **1 · Ok, tako na main.**
+
+### `tuzla-oglisca` (#1099, 29. 11.)
+Tuzla: svet ima zdaj 1.079.219 oglišč (bilo 1.147.660, `main` 1.094.621). Krpe imajo 5 oglov namesto 7 (kot Lusail), sopi so redkejši in malo večji, rastje 8–55 m je redkejše, klicev risanja ni več. Meja 900 tisoč velja za oglišča v enem posnetku na telefonu (test perf): Tuzla ima 568 tisoč, največ 713 tisoč. Test sveta skupnih oglišč ne omejuje (Pikes Peak 1,9 M, Hakone 4,5 M). Spust pod 900 tisoč skupnih oglišč pomeni približno pol rastja ob progi.
+1. **Ok, tako (priporočeno).**
+2. Vseeno pod 900 tisoč skupnih oglišč (redkejše rastje in krpe za ograjami).
+3. Odstrani še tretjino sopov za ograjami, drugo naj ostane.
+
 ### `dd-ghoufi`
 
 Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, raziskava `docs/proge/ghoufi-dan-dirke.md`). Dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Alžiriji: žandarmerija in betonski bloki na obeh koncih (cesta je tam končana), rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo civilne zaščite na startu, pred razgledno točko in na cilju. Barve vozil so predpostavka. Slike s kamere za avtom pri 60 m (start) in 615 m (razgledna točka): `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-615.webp`, `B-60.webp`, `B-615.webp`, `C-60.webp`, `C-615.webp`. V kodi je privzeta B. Kaj naj bo?
@@ -185,15 +215,17 @@ Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, razisk
 4. Ne, brez dneva dirke.
 
 ### `seoul-dan-dirke`
-
 Seul, dan dirke (UKAZ 15.55, PR #1686, `js/world-seoul-dan.js`): stranske ulice zaprte ~2,5 m za lovilno ograjo z vrsto rdeče-belih vodnih ovir, stožci z belimi pasovi in rumenim trakom, ob zapori policist v rumeno-zelenem jopiču; ob startu in cilju beli šotori 3 × 3 m, nekaj modrih, prenosna stranišča, bela ambulanta z rdeče-oranžnim pasom in svetel kombi; redarji v oranžnem na ~220 m; ljudi malo. Vse za ograjo, nič ne trči, brez napisov in znakov; obremenitev največ 144 → 145 klicev, 806,7 → 810,3 tisoč oglišč. Slike: `docs/slike/seoul-dan-dirke/` (480 m: zapora pri stranski ulici; 2955 m: cilj; `-a`, `-b`, `-c`).
-
 Odločeno 22. 12. 2026: **A** (najbližje virom), privzeto A; nadomešča odločitev 9. 12. 2026, 17.35 (»C (polno)«, na tej kartici B). B in C ostaneta za slike (`?seouldan=B`).
-
 1. **A: zapore, beli šotori 3 × 3 m, ambulanta, redarji (najbližje virom) — izbrano, privzeto.**
 2. B: gosteje ob startu in cilju (večji beli piramidni šotori, zastavice brez napisov, več ljudi).
 3. C: samo zapore stranskih ulic in redarji.
-
+### `portobelo-dan-dirke`
+Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev (C, 23. 12.): največ 144 klicev, 406 tisoč oglišč. Kaj naj bo?
+1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (25 oseb).
+2. **B · služba in mesto (priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (47 oseb).
+3. **C · več ljudi (odločeno 23. 12.; privzeto v kodi)**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (79 oseb).
+Odločeno: C (23. 12., zapis na #1627).
 ### `dd-mapileng`
 
 Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `docs/proge/mapileng-dan-dirke.md`): avtomobilske dirke na prelazu javno ni (čezenj tečejo le cestni teki), zato je zapora narejena tako, kot jo za teke v Vietnamu naredi prometna policija (bel avto z modrimi črtami in beli motorji, policisti v rumenem, plastične ovire z vodo in stožci, rdeče-bel trak, redarji v jopičih z gasilnikom, reševalno vozilo na startu, pri spomeniku in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/mapileng-dan-dirke/A-0.webp`, `A-960.webp`, `B-0.webp`, `B-960.webp`, `C-0.webp`, `C-960.webp`. Kaj naj bo?
@@ -204,6 +236,10 @@ Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `d
 4. Ne, brez dneva dirke.
 
 Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
+
+### `cusco-crte` (23. 12. 2026, odgovorjeno 23. 12. 2026: B, izvedeno na `dodelava/cusco-odgovori-2312`)
+
+Cusco, Peru, barva črt na cesti: odločitev B, bele črte. Izvedeno: robni črti beli, sredinska črta ostane rumena; lega in širina črt enaki (`docs/proge/cusco.md`, »Odgovori 23. 12. 2026«, slike `docs/slike/cusco-odgovori-2312/`).
 
 ### `sacalobra-dan-dirke`
 
@@ -221,69 +257,58 @@ Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cus
 2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.
 3. C · praznik: B + senčniki s hrano in gledalci na treh serpentinah.
 ### `promet-oce-stari` (#1414) — odgovorjeno 9. 12. 2026: vsi trije pod 1400 (`promet-zbirna-regije-0812`)
-
 Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
-
 1. **Vsi trije pod 1400.** KOALA 1394 (brez strešnih nosilcev, zaščite pod odbijačem, izpuha); VOMBAT 1446 brez nosilcev, stopnic, zaščite in izpuha, rezervno kolo ostane, še manj segmentov obrob koles; KENGURU 1594 brez zaščitnega loka, snorkla, loka čez keson, nosilcev in stopnic, še preprostejše obrobe in keson. KENGURU izgubi avstralsko opremo in je podoben NUMBATU.
 2. **Izjema za vse tri.** Ostanejo, kot so; izjemo zapišem v `docs/promet-oce.md`. Okoli 950 trikotnikov več na komplet treh vozil.
 3. **Mešano (priporočeno).** KOALA in VOMBAT pod 1400 kot pri 1; KENGURU izjema (2070), ker je edini z avstralsko opremo (zaščitni lok, snorkel) in najbolj prodajana vrsta.
-
 ### `promet-zbirna-regije` (8. 12. 2026, zbirna veja `promet/regije-zbirna`: #1402, #1403–#1414)
-
 1. **Živali nad 1400 (#1414):** na veji je že commit `8b3dbf8`: KENGURU 1399, KOALA 1366, VOMBAT 1393 (manj zaobljenih robov, nalepke kot trakovi). Kartica `promet-oce-stari` je še odprta. Izbire: (1) ok, vsi trije pod 1400, kot je na veji (priporočeno, kartica se zapre); (2) KENGURU nazaj na 2070 kot izjema (možnost 3 s kartice).
 2. **#1413 (Južna Azija):** odprto samo vozilo #6 avtoriksa (tri kolesa), kartica `avtoriksa-1413`. Izbire: (1) brez avtorikše, #1413 je končan (priporočeno za 1.0); (2) avtoriksa kot novo vozilo po odločitvi s kartice.
 3. **#1412 (Vzhodna Azija), vozili 3 in 4:** 3 = FAZAN (ŽERJAV je tovornjak v garaži, #1173); 4 = enoprostorec z drsnimi vrati brez imena (PANDA je ime modela avta). Izbire: (1) FAZAN ok, 4 = SERAU (japonski serau; priporočeno, ime še ni rabljeno, LORI je že v #1413); (2) FAZAN ok, 4 izpade iz seznama do odločitve; (3) drugo ime (v opombo).
 - **Odgovor** (9. 12. 2026, Matej na strani Odločitve): **1**, vse po priporočilu. Živali ostanejo pod 1400, #1413 brez avtorikše, #1412 FAZAN in SERAU (SERAU narejen 9. 12., #1649).
 4. **Opomba:** VAZ 18 (limuzina, ki je v `regija-vaz` imela isti id `dzejran` kot žival v `regija-kav`) je zdaj `mosusar` MOŠUSAR. Golden na veji je kot na `main`; osvežitev samo z `golden.yml` v Actions.
-
 ### `aguascalientes-dan-dirke`
-
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
-
 1. **Poln (odločeno 14. 12. na strani Odločitve; privzeto v kodi):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
 2. Zmerno (B, 9. 12., nadomeščeno 14. 12.): samo reševalci, zapore in redarji.
 3. Brez (kot prej).
+### `aguascalientes-realizem-2312`
+
+Aguascalientes, druga faza (23. 12. 2026). Javni viri ne odločijo. **Odločeno 23. 12. 2026: 1 A, 2 A.** Koda se ne spremeni: oboje je že tako.
+
+1. **Portala predora pri ~670 m** (`docs/slike/aguascalientes/predor-655m-pred-po.webp`, spodaj zdaj). A: betonski škatli na ravnih tleh, kot zdaj. B: čez škatli zemeljski nasip s travo, vidna ostane samo odprtina (priporočeno: prosto stoječa škatla je videti nenavadno).
+2. **Mehaniki na prekinjeni črti boksov, ~1230–1340 m** (`docs/slike/aguascalientes/mehaniki-1300m.webp`). A: ostanejo, kot so. B: umaknejo se s črte k ograji (priporočeno; samo videz; postavlja jih skupna koda `js/world-rbring.js`, zato bi sprememba veljala samo za to progo).
+
 ### `dd-kanaba`
-
 Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-dirke.md`): zaprta cesta z zaporami, policijo, rešilcem, redarji v odsevnih jopičih in trakom na evkaliptovih kolih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/kanaba-dan-dirke/A-10.webp`, `A-2465.webp`, `B-10.webp`, `B-2465.webp`, `C-10.webp`, `C-2465.webp` (start in Vas Kanaba). Kaj naj bo?
-
 1. **B srednje (priporočeno):** trak na startu, cilju in pri vaseh, šotori, varnostni avto z zvočniki, redar in gasilni aparat pred vsakim ostrim ovinkom (37 ljudi, 41 predmetov).
 2. A skromno: samo zapore, policija, rešilec in redar pred vsako drugo serpentino (11 ljudi, 13 predmetov).
 3. C polno: kot B, še minibusi ekip, boda-bode in nekaj majhnih skupin za trakom (44 ljudi, 46 predmetov).
 4. Ne, brez dneva dirke.
-
 Odločeno 9. 12. 2026: **C**. Vklopljeno na veji `dodelava/kanaba-dan-dirke`, slika `docs/slike/kanaba-dan-dirke/C-1.webp`.
-
 Odprto (viri ne odločijo, `docs/proge/kanaba-dan-dirke.md`): trak **A rdeče-bel (priporočeno)** / B rumen / C oranžen; varnostni avto **A svetel pikap (priporočeno)** / B policijski / C oba; rešilec **A bel z rdečim pasom (priporočeno)** / B bel s fluorescentnimi polji / C rumen.
+
+### `kanaba-mesta`
+
+Kanaba, mesta 2, 3 in 4 (ograja levo 4300 m, brežina in zid levo 4400 m, pobočje desno 4600 m). Odločeno 23. 12. 2026: **A**, zgladimo, vožnja enaka. Izvedeno na veji `dodelava/kanaba-odgovori-2312`, slika `docs/slike/kanaba/odgovori-2312-pred-po.webp`; podrobnosti `docs/proge/kanaba.md`, »Odgovori 23. 12., K39«.
 ### `rastro-dan-dirke`
-
 Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 2026): zapora ceste, trak, stožci, redarji, gasilsko in reševalno vozilo, šotori; vse za ograjo, brez novih gledalcev, +1 klic risanja. Kartica na strani 2, slike `docs/slike/rastro-dan-dirke/` (start 15 m, cilj 4160 m, ležeče). Preizkus v igri: `?rrdan=A|B|C`.
-
 1. **A · ok, tako (priporočeno, najbližje virom):** trak, stožci, pregrade, rdeče gasilsko in belo reševalno vozilo, beli šotori.
 2. B · bolj dirkalno: jeklene ograje, bele vreče v ovinkih, zastavice (manj virov).
 3. C · najmanj: trak, stožci in redarji.
 ### `quezaltepeque-dan-dirke` (9. 12. 2026, PR #1634, jure.kopac26, UKAZ 15.55)
-
 Dan dirke na Quezaltepequeju (`js/world-quezaltepeque-dan.js`, samo ta proga; po fotografijah El Jabalíja na Wikimedia Commons, samo za zgled): paddock za boksi (šotori, prikolice z dirkalniki, pick-upi, gume, agregati), stožci in redarji ob uvozu in izvozu boksov, gasilsko vozilo in rešilec ob 1. ovinku (pri B gasilsko za izvozom boksov), ljudje za ograjo zunaj 1. ovinka, parkirišče na travi (vrste, napol zakopane gume, rumen trak). Vse za ograjo, brez trkov; brez napisov, znamk in emblemov. Slike: `docs/slike/quezaltepeque-dan-dirke/<a|b|c>-170m.webp` (izvoz boksov) in `<a|b|c>-390m.webp` (1. ovinek); stikalo `?qzdan=a|b|c`.
-
 1. **A: po virih (priporočeno, privzeto v kodi).** 6 ekip, šotori beli, rdeči, temno sivi; mrežna ograja na zelenih stebrih, 12 ljudi, 3 senčniki; 24 avtov na parkirišču. 266 klicev, 572 tisoč oglišč (največ; prej 265, 542 tisoč).
 2. B: polnejše. 9 ekip z dvojnimi šotori v več barvah, gasilsko vozilo za izvozom boksov, jeklene ograje in zastavice, 22 ljudi še ob lasnici; 40 avtov.
 3. C: najmanj. 4 ekipe brez šotorov, stožci, redarji, gasilsko vozilo in rešilec; brez ljudi za ograjo in brez parkirišča.
-
 Odgovor: en »ok« = A.
-
 ### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26) — odgovorjeno: A (8. 12.)
-
 Odgovor (kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): **A**, izmerjeni odtenek privzet, brez stikala; B odstranjena 9. 12. (PR #1582).
-
 Realizem G za Quezaltepeque (rastje po meritvah; `docs/proge/quezaltepeque.md`). Meritev ob progi: 42 % dreves, v igri 7 % (grmičevje namesto njih). Kaj naj bo?
-
 1. **A: samo odtenek (priporočeno, če naj proračun ostane do pike enak).** Trava in listje dobita izmerjeni odtenek (manj živo zelena, bolj olivna); lava in tla ob hišah ostanejo. 235 klicev, 424 tisoč oglišč, kot prej.
 2. **B: odtenek in drevesa po izmerjeni višini krošenj.** Kjer je v igri grmičevje in so krošnje izmerjeno 5 m in več (56 % celic ob progi), namesto grmov stojijo drevesa 5–11 m; na lavi ostanejo grmi. 238 klicev, 433 tisoč oglišč (+3, +9 tisoč).
 3. Ne, Quezaltepeque ostane brez paketa G.
-
 Slike zdaj in potem (niso v repozitoriju): `node tools/shot.mjs quezaltepeque --m 100,400,700,1500,2800 --lezece --velika --pred origin/zbirna/realizem-g --out <mapa>` (A) in isto z `--q qzb=1` (B). Opomba: CLAUDE.md pravi »paketi samo 15 pravih prog«, Quezaltepeque ni med njimi; naloga ga je izrecno dodelila.
-
 ### `tapini-dan-dirke`
 
 Tapini, Papua Nova Gvineja: dan dirke ob makadamu (`js/world-tapini-dan.js`, PR #1691). Rdeče-bel trak na lesenih kolih na startu, cilju in v ovinkih, redarji v modrih srajcah, malo ljudi na notranji brežini; brez napisov in znamk, vse za črto ograje, +2 klica risanja (138 od 300, 614 tisoč oglišč). Slike: `docs/slike/tapini-dan-dirke/moznost-a.webp`, `-b.webp`, `-c.webp` (levo start, desno cilj) in `tapini-start-pred-po.webp`, `tapini-cilj-pred-po.webp`. Kaj naj bo?
@@ -322,6 +347,14 @@ Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1
 1. **Ok, a (privzeto, po virih).**
 2. b: lažje (krajša ograja ob sipinah, samo stranišča in redarji, brez stojnic in koles).
 3. c: polneje (dvakrat več koles, navijaška cona z velikim zaslonom za nagnjenim zadnjim ovinkom, stojnice za vsemi tribunami).
+### `spa-odgovori-2312`
+
+Spa, Belgija (#2230), odločeno 23. 12. 2026, izvedeno na veji `dodelava/spa-odgovori-2312`:
+
+1. Pokošeni pasovi, enaki šopi trave in reklamne table brez vira: **odstranjeno**.
+2. Zidovi po OpenStreetMap: **dodano** (5335–5627 m desno).
+3. Pesek po OpenStreetMap: **širši, ograja dlje ven** (5190–5640 m levo, 5690–6340 m desno; spremeni vožnjo, nov `recId`).
+
 ### `spa-dan-dirke`
 
 Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče; raziskava v `docs/proge/spa.md`, »Dan dirke«). Ob redarskih postajah gasilni aparati pod belo tablo z rdečim gasilnikom (tako jih označuje proga), metle, koš in vreče posipa; kjer sta postaji več kot 300 m narazen, vmes dodatna gasilna točka (11). Okoli kroga 8 vozil z redarjem v oranžnem: štirje sivi karavani za hitro posredovanje (voznik, gasilec, zdravnik; po eden na četrtino kroga), srebrn gasilski pick-up, tovornjak z dvigalom; na dostopnih cestah za odprtinami v ograji (po OSM) ali ob postaji. Vse za ograjo, brez trkov, brez napisov; na celem krogu +13 tisoč oglišč (C +20 tisoč), meje risanja ostanejo. Kaj naj bo?
@@ -349,6 +382,12 @@ Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom
 4. Ne, brez dneva dirke.
 
 En »ok« = B. **Odločeno 9. 12.: C** (#1621); privzeto v kodi je C.
+
+### `koror-svetilke`, `koror-rob` (23. 12. 2026, PR #2197) — **odločeno 23. 12.**
+
+- Svetilke 822–3961 m: **A**, 79 svetilk levo, vsakih 40 m.
+- Rob nasipov 822–1218 in 1366–1540 m: **B**, nizek kamnit rob ob vodi. Vožnja je enaka. Podrobno: `docs/proge/koror.md`.
+
 ### `bathurst-dan-dirke`
 
 Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
@@ -368,6 +407,10 @@ Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, razisk
 4. Ne, brez dneva dirke.
 
 Odločeno 9. 12. (Matej, #1626): **C**, vklopljeno v #1718.
+
+### `santoantao-realizem-2312`
+
+Santo Antão, primerjava z resnico (23. 12. 2026; `docs/proge/santoantao.md`): 1. ograja v notranjosti ostrih zavojev, 2. višina ceste proti modelu višin, 3. temni podporni zidovi. **Odločeno 23. 12. 2026: 1 B, 2 B, 3 B** (sklenjen zid; cesta bliže modelu, spremeni vožnjo; svetlejši kamen). Izvedeno na veji `dodelava/santoantao-odgovori-2312`.
 ### `dd-hakone`
 
 Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?
@@ -386,6 +429,10 @@ Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/wo
 3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
 
 **Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
+### `ngorongoro-pobocje`
+
+Ngorongoro, pobočje desno med 1.100 in 1.700 m: v igri položnejše kot v Copernicus DEM GLO-30 (30 m od osi 3–11 m nad cesto proti 16–21 m). **Odločeno 23. 12. 2026 (#2098): B, strmejše proti modelu; cesta ostane, vožnja enaka.** Izvedeno na veji `dodelava/ngorongoro-odgovori-2312` (`ngPobocje`); meritve in slike: `docs/proge/ngorongoro.md`.
+
 ### `kagerod-dan-dirke`
 
 Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
@@ -514,6 +561,26 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
 
+### `koli-podaljsava` (9. 12. 2026, PR #1683, odgovorjeno: možnost 2)
+
+- Seja »Podaljšava koli« (`session_01Ck3D3RSFThmWoH9XFiwuw7`, jure.kopac26), po odločitvi Mateja 9. 12. (proge pod 1:30 na ~1:30).
+- Vprašanje: Koli zdaj vozi vso cesto Ylä-Kolintie (5040) od križišča s cesto 504 do vasi Ylä-Koli: 2,0 → 3,27 km, zlata 53 → 75 s. Za ciljem je le ~60 m dovozne poti, zato ~1:30 po isti cesti ni mogoče. Ali naj start seže še na cesto 504 (Kolintie, proti Merilänranti)?
+- Možnosti:
+  1. ostane 3,27 km in 75 s (priporočeno; samo prava pot ceste 5040)
+  2. start še ~0,7 km po cesti 504 pred križiščem (okoli 3,9 km, zlata ~85 s; ravnejši odsek ob polju, nova seja)
+- **Odgovor** (Matej, 9. 12.): možnost 2, zlata ~1:30. Narejeno v #1683: start ~0,7 km po cesti 504 (Merilänrannantie) skozi vas Koli, 3,93 km med črtama, zlata 90 s.
+
+### `dd-koli` (9. 12. 2026, PR #1683, odgovorjeno: C)
+
+- Dan dirke na Koliju (`js/world-koli-dan.js`, opis `docs/proge/koli-dan-dirke.md`, slike `docs/slike/koli-dan-dirke/`).
+- Možnosti: **A** skromno (zapori, policija, eno reševalno vozilo, redarji na štartu, cilju in lasnicah); **B** po virih (A, radijske točke, trak in mreža na lasnicah, merilci časa, drugo reševalno vozilo; priporočeno, privzeto); **C** polno (B, vozila uradnih oseb, redar na vsakem ostrem ovinku, nekaj ljudi več).
+- **Odgovor** (uporabnik, 14. 12., potrjeno 22. 12.): C.
+
+### `koli-1683` (21. 12. 2026, PR #1683, odgovorjeno: A)
+
+- Dodelavi dneva dirke: V1 zaščitna mreža z ljudmi na »Serpentini 2« za ciljem; V2 zapornica s 68 m na 186 m pred štart.
+- **Odgovor** (uporabnik, 22. 12.): A, obe dodelavi. Narejeno v #1683.
+
 ## eljem-dan-dirke
 
 9. 12. 2026, jure.kopac26 (UKAZ 15.55, PR #1679, veja `podaljsava/eljem`). Kaj je ob cesti na dan dirke na progi El Jem? Slike (kamera za avtom): `docs/slike/eljem-dan-dirke/<A|B|C>-505.webp` (ovinek ob stranski ulici), `-778.webp` (glavno križišče), `-4500.webp` (cilj).
@@ -537,6 +604,8 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+- **`hiva-krizisca` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, križišča pri ~35 m, 2.922 m in 2.956 m levo so narisana.
+- **`hiva-ograja-23-12` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, nizka betonska ograja ob cesti ostane; vira v OSM nima (približek).
 
 ### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
 
@@ -576,10 +645,38 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 1. **Ella, črno-bel zid** (200–3800 m): barva je brez vira. **A** ostane; **B** drugače (seja pripravi slike).
 2. **Ella, ustja za ciljem** (4039 L, 4104 D, 4133 L; vir OSM): **A** ostanejo nenarisana, ker tam stojijo avti in gledalci (priporočeno); **B** narišemo.
-3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata.
+3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`.
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `riohondo-realizem` (23. 12. 2026, jure.kopac26)
+
+Prevoz cele proge (posnetek na 100 m) in primerjava z OSM. Slike: `docs/slike/riohondo-realizem/`. Fizika se pri nobeni možnosti ne spremeni.
+
+1. **Servisna cesta znotraj kroga** (OSM w385349333; `servisna-cesta-220.webp`): v OSM je neprekinjena, v igri se ravno odreže na štirih mestih (okoli 220, 1150–1230, 2030 in 4560–4610 m levo), ker je naša izletna cona širša od prostora do ceste. **A** ostane; **B** neprekinjena: ob coni se odmakne za ograjo (priporočeno; lega tam ni več točno po OSM). **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravek popisa: pri 1150–1230 m je bila cesta že prej neprekinjena, siva zanka pri 4560–4610 m pa je boksarski pas (OSM 677314876), ne ta cesta.
+2. **Začetki in konci asfaltnih izletnih con** (`servisna-cesta-in-cona-2030.webp`; npr. 700, 1230, 2030, 3200 in 4200 m): rob je odrezan ravno počez, vira za obliko nimamo. **A** ostane; **B** rob poševno steče v travo (samo barva, oprijem ostane, zato se videz in oprijem na nekaj metrih ne ujemata); **priporočeno A**. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravljen je tudi zelen trikotnik pri ~400 m (napaka risanja).
+### `canaries-ustje-81`, `canaries-skale`, `canaries-sopi`, `canaries-hise` (23. 12. 2026, PR #2224, jure.kopac26) — **odločeno 23. 12.: B, B, B, A**
+Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. `canaries-zid-zavetisce` **C** (23. 12.): majhno zavetišče levo pri ~2.570 m odstranjeno, kamniti zid levo pri 4.200 m ostane.
+
+### `gudauri-pot-luci` (odgovor 23. 12. 2026, biketraveler)
+
+Uporabnik je izbral **C (luči in pot do stavbe)**. Narejeno na veji `dodelava/gudauri-odgovori-2312`: 8 svetilk na 0–304 m (razmik 40 m in stran sta ocena, OSM pove samo `lit=yes`), pot w390817589 narisana do sten stavbe. Podrobnosti in slike: `docs/proge/gudauri.md`, »Odgovori 23. 12. 2026«.
+
+
+### `luanda-brv` (23. 12. 2026, biketraveler)
+
+Odločeno 23. 12. 2026, 17.50: **C**: stavba, brv (866–896 m desno) in tlakovan trg (130–460 m levo), po OSM; tlak je označen kot približek, vožnja enaka. Izvedeno na veji `dodelava/luanda-odgovori-2312`; opis in ocene v `docs/proge/luanda.md` (»Stavbi, brv in tlakovan trg«), slike `docs/slike/luanda-odgovori-2312/`. Narisana je tudi druga pisarniška stavba, na katero se brv v OSM naslanja (pot 159803748). Odprto: ali naj se 13 dodanih hiš s tlakovanega trga odstrani.
+
+### `sakhir-prod` (odgovorjeno 23. 12. 2026 ob 17.50: B, prod po zemljevidu; veja `dodelava/sakhir-odgovori-2312`)
+
+Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1382–1434 m; OSM w881756724). Samo videz, vožnja je nespremenjena. Slika: `docs/slike/realizem/sakhir-prod.webp`.
+
+### `sakhir-prod-oprijem` (23. 12. 2026, biketraveler)
+
+1. **Prod pri ovinku 4, vožnja:** zdaj je prod samo narisan, iztek se vozi kot asfalt. **A** ostane samo videz (priporočeno; fizika vožnje se ne spreminja); **B** prod se vozi kot prod (manj oprijema v tem kosu izteka; spremeni vožnjo in čase umetne pameti ob izletu).
+2. **Pesek desno pri 2410–2441 m** (OSM w1359423141, 18–44 m od osi, znotraj ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
+3. **Pesek levo pri 1292–1336 m** (OSM w1487574426, `natural=sand`, 21–32 m od osi, znotraj leve ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
 
 ### `srednja-sencna-skatla` (23. 12. 2026, jure.kopac26, veja `popravek/srednja-obremenitev-2312`)
 Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 321 m; izreza katu in izoard 1877 m): `docs/slike/srednja-obremenitev/skatla-{a,b}.webp` in `skatla-{a,b}-izrez.webp`.
@@ -587,6 +684,66 @@ Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 3
 - **B** tesna škatla okoli vidnega dela, kot na nizki stopnji: sence segajo dlje v daljavo in so nekoliko ostrejše, daleč na pobočju so progaste. Spremeni se do 12 % slikovnih točk, oglišč je v povprečju samo še za okoli 2 % manj. V gibanju ni preverjeno.
 
 Krajša razdalja risanja rastlinja (320 → 240 m) prihrani do 6 %, a na medeu spremeni 176 točk slike; ni predlagana.
+
+## Izoard: odločitve 23. 12. 2026
+Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo; kraka 17 m narazen namesto pravih 10,6 m, ker je cesta v igri široka 10 m; nove medalje in rekordi): veja `dodelava/izoard-serpentina-2312`. Vse štiri odločitve so izvedene.
+### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26) — **odločeno 23. 12.: B**
+Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike/popis-2312/savusavu-obala-A-B.webp` (podrobnosti: `docs/proge/savusavu.md`, »Druga faza 23. 12. 2026«).
+1. **A**: ostane, kot je; morje je na večini mest 20–85 m bliže cesti kot v OpenStreetMap.
+2. **B**: po OpenStreetMap; spremeni se teren (`dem`) levo od ceste, potreben je golden.
+### `sacalobra-visine` (23. 12. 2026, po PR #2228, jure.kopac26) — **odločeno 23. 12.: B**
+Cesta na 1950–4100 m niže po višinskem modelu Copernicus GLO-30 (A: ostane). Izvedeno, vožnja je drugačna. V vprašanju navedenih 17 m je bilo narobe izmerjenih, pravih je 8,7 m (podrobnosti: `docs/proge/sacalobra.md`, »Višine po modelu«).
+### `lusail-servisne-ceste` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+Servisne ceste so se končale 4 m pred ograjo, v OSM tečejo naprej. **B** podaljšane do ograje, brez podvozov. Izvedeno na veji `dodelava/lusail-odgovori-2312` (podrobnosti v `docs/proge/lusail.md`).
+### `lusail-robnik` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+4 m dolg drobec robnika levo pri 2632–2636 m (popis #1627, brez vira). **B** odstranjen. Izvedeno na veji `dodelava/lusail-odgovori-2312`, samo slika; oprijem in trk sta enaka (podrobnosti v `docs/proge/lusail.md`).
+## sosnova-realizem
+Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Odgovorjeno 23. 12. (1 A, 2 B, 3 B, 4 B, 5 B). Ortofoto ČÚZK je CC BY 4.0 (dokaz v `docs/proge/sosnova.md`, »Pravica do ortofota«). Vse izvedeno na veji `dodelava/sosnova-odgovori-2312`: 2 B in 3 B (spremenita vožnjo; širok asfalt po ortofotu 1.632–1.691 in 0–90 m, tribuna levo 14–44 m, lega dokazana z ortofotom), 4 B in 5 B (samo videz).
+1. **Ortofoto ČÚZK kot vir:** **A** seja poišče pisne pogoje; če dovolijo rabo z navedbo, ga vpiše v zasluge in po njem popravi točke, kjer izbereš B (priporočeno); **B** ga ne uporabljamo, točke 2–5 ostanejo, kot so.
+2. **Pesek v ovinkih** (`vprasanje-pesek-100m.webp`; spremeni vožnjo): **A** ostane v skoraj vseh ovinkih; **B** samo levo pri 505–610, 718–755, 918–985 in 1.548–1.590 m, drugod trava (priporočeno, če je 1 A).
+3. **Desno ob startu, 1.620–1.690 in 0–100 m** (`vprasanje-tribuna-1680m.webp`; asfalt spremeni vožnjo): **A** trava in tribuna ostaneta; **B** širok asfalt (12–20 m), tribuna drugam; njeno pravo mesto (morda levo, 5–35 m) ni dokazano.
+4. **Povezave dirkališča čez notranjost** (`vprasanje-povezava-1200m.webp`: kos asfalta desno se konča v travi): **A** ostanejo samo kosi iz OSM zunaj pregrad (odločitev 21. 12.); **B** dorišemo manjkajoče po ortofotu, samo videz (priporočeno, če je 1 A).
+5. **Stavbe in ograje** (`vprasanje-stavbe-1600m.webp`): **A** ostane; **B** bele strehe treh hal levo pri 1.590–1.690 m, pregrade iz gum levo pri 1.060–1.210 in 1.500–1.600 m, rumena oziroma rumeno-modra ograja levo pri 610–810 m (priporočeno, če je 1 A).
+
+### `medeu-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/medeu-odgovori-2312` (nad `popravek/medeu-zaplate`, #2204), slika `docs/slike/medeu-odgovori-2312.webp`.
+
+1. **Most 4691–4753 m**: izbrano **B**, pravi most z vkopano strugo in vodo pod cesto; cesta in rob trka enaka, bela smernika na mostu nadomesti ograja.
+
+### `katu-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/katu-odgovori-2312` (nad #2205), slika `docs/slike/katu-odgovori-2312.webp`.
+
+1. **Parapet**: izbrano **B**, siv betonski robni zidec brez prog; lega, višina in rob trka enaki.
+2. **Brežina desno pri 2180 in 4180 m**: izbrano **B**, skale (do 26 na mesto, samo videz).
+
+### `pembrey-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odgovori-2312.webp`.
+
+1. **Steber v travi desno pri ~608 m**: izbrano **B**, odstranjen.
+2. **Šopi trave in drevesa**: izbrano **B**, preoblikovani samo na Pembreyju; največ 850 tisoč oglišč (prej 778), klici risanja enaki.
+3. **Izletni trikotnik desno pri 170–185 m** (`pembrey-pesek`): izbrano **B**, pesek namesto trave, rdeči avto prestavljen; zunaj dosega avtov (razen konice, širine 0,7 m), vožnja enaka. Slika `docs/slike/pembrey-pesek-2312.webp`.
+4. **Robnik pri 1071–1088 m** (`pembrey-robnik`): izbrano **A**, brez robnika, kot zdaj.
+
+### `hakone-2312` (23. 12. 2026, PR #2251, jure.kopac26) — **odločeno 23. 12.**
+
+**Izbira uporabnika:** višina ceste **B** (popravljena po japonskem javnem modelu GSI; spremeni vožnjo, novi rekordi `hakone2`); tir pri ~7,5 in ~26,4 km desno **B** (za ograjo, brez prekinitev); ustje predora pri ~2,0 km levo **A** (ostane). Izvedba: veja `dodelava/hakone-odgovori-2312`, opis in slike v `docs/proge/hakone.md`.
+
+### `killar-realizem` (23. 12. 2026, PR #2221, jure.kopac26) — odgovorjeno 23. 12. 2026
+
+Odgovor (veja `dodelava/killar-odgovori-2312`; podrobnosti `docs/proge/killar.md`): **1B** cesta na 1850–3650 m nižje po modelu višin (spremeni vožnjo, `recId: 'killar2'`); **2B** mehkejše zaplate; **3B** oster vzorec na strmini; strmina v barvi drugih skal.
+
+### `mapileng-odgovori` (23. 12. 2026, PR #2202, jure.kopac26) — **odgovorjeno in izvedeno 23. 12.**
+
+Mã Pí Lèng, tri vprašanja iz opisa PR #2202:
+
+1. Stena pri 620–660 m desno in goli ploskvi pri 500 m levo in 800 m desno: **A kot zdaj (izbrano)**; B kamnita tekstura.
+2. Napis prelaza: A 1.256 m (vrh modelirane ceste); **B 1.254 m po OSM (izbrano)**.
+3. Drugo ustje obračališča pri 1400 m levo: A brez; **B dodati po OSM (izbrano)**. V OSM se ta krak konča ~20 m pred glavno cesto, zato je narisan brez ustja na progo.
+
+Slike pred/po: `docs/slike/mapileng/odgovori-napis-824m-primerjava.webp`, `odgovori-1395m-primerjava.webp`, `odgovori-1410m-primerjava.webp`; podrobnosti `docs/proge/mapileng.md`.
 
 ### `ella-hise-strmina` (23. 12. 2026, jure.kopac26)
 

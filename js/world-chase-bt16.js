@@ -33,7 +33,7 @@
      grmičevje v puščavi (po rabi tal)«. Behind the fences the plain was a smooth colour from the camera behind the car. So on it (the
      land cover's class 0, never the lawns 1 nor the paved 3) the low grey scrub in loose groups, darker gravel lying in low patches, and
      on the drifts of sand (class 2) paler patches of the sand and fewer, smaller scrub. */
-  LOOK.lusail = { seed: 16201, st: ['grmicevje', 'prod', 'pesek'],
+  LOOK.lusail = { seed: 16201, fade: 1, st: ['grmicevje', 'prod', 'pesek'],
     edge: { ok: (c) => c === 0 ? 0.5 : c === 2 ? 0.3 : 0, n: [1, 2],
       put: (S, x, y, z, h, R) => { cushion(S.g(x, z), x, y, z, 0.3 + h * 0.25, 0.16 + h * 0.14, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R); S.st.grmicevje++; } },
     mid: { ok: (c) => c === 0 ? 0.6 : c === 2 ? 0.4 : 0, n: [2, 3], litter: 0.45, lit: 'pebble', lr: [1.0, 2.2], ln: 'prod',

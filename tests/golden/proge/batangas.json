@@ -1,7 +1,7 @@
 {
  "sim": {
   "batangas/race/cs": {
-   "digest": "0c94aa5895bde8bcb501bb6b",
+   "digest": "210e2fe75afbd3bd35e362e5",
    "lead": 2105.3,
    "car0": [
     -98.61,
@@ -15,7 +15,7 @@
    }
   },
   "batangas/demo/cs": {
-   "digest": "aa9a34b7efb94e9c7d71d151",
+   "digest": "9d029e3d5ac3734c44f2f5fe",
    "lead": 2295.8,
    "car0": [
     -342.54,
@@ -29,7 +29,7 @@
    }
   },
   "batangas/upg/cs": {
-   "digest": "fc9fcc8834712114a6913741",
+   "digest": "59d13d8007651768275f082f",
    "lead": 2279.5,
    "car0": [
     -308.39,
@@ -43,7 +43,7 @@
    }
   },
   "batangas/crash/cs": {
-   "digest": "1285096af87892ae78d523a8",
+   "digest": "391f7fa05edd9afcf1a4d510",
    "lead": 4915.1,
    "car0": [
     -325.34,
@@ -57,7 +57,7 @@
    }
   },
   "batangas/formula/cs": {
-   "digest": "40762b7dcdee260290cb8cd4",
+   "digest": "12345673a39cd9af4f4fe090",
    "lead": 6029.9,
    "car0": [
     -36.26,
@@ -71,7 +71,7 @@
    }
   },
   "batangas/lm/cs": {
-   "digest": "0c3e6060ae3fa741f27c24f6",
+   "digest": "34a6d8d3961c9493d33d2c7e",
    "lead": 5983,
    "car0": [
     -165.91,
@@ -85,7 +85,7 @@
    }
   },
   "batangas/car/cs": {
-   "digest": "6e50aecc6c950d0b3ee759d3",
+   "digest": "5400cf0bab0b1212eb967eb5",
    "lead": 5276.8,
    "car0": [
     45.18,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5050e4185a435be20a2dfd79"
+   "digest": "b3115af9dd567612274c9fce"
   },
   "batangas/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0d7698df783f1fb9823b12f7"
+   "digest": "22ab9e508fc42f6b1242e6b6"
   },
   "batangas/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "58b3d2b3ed47eb16474a55ea"
+   "digest": "518f91290609fe3d6cb34abb"
   },
   "batangas/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0c0c6405dc145c4320d52a11"
+   "digest": "76816f239366e61ca5f980c9"
   },
   "batangas/cs/car": {
    "finished": 13,
@@ -148,40 +148,40 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0799d5b6ada39cfc79273ad9"
+   "digest": "ecd42fa2569ad923cc8e136e"
   }
  },
  "world": {
   "batangas": {
-   "meshes": 409,
-   "verts": 485259,
-   "instances": 7788,
-   "props": 53,
+   "meshes": 374,
+   "verts": 505463,
+   "instances": 7791,
+   "props": 64,
    "crowd": 15,
-   "world": "f50f1c09",
-   "propsHash": "39305b14",
+   "world": "acdddcd7",
+   "propsHash": "48eae7a3",
    "floor": "da8cfc7f/7196",
    "groups": {
-    "-:MeshLambertMaterial": "b8025017",
+    "-:MeshLambertMaterial": "45e7bc24",
+    "batangas run-off:MeshLambertMaterial": "4418faa2",
     "-:MeshBasicMaterial": "6ad8f5c7",
     "roadside-orchard:MeshLambertMaterial": "927fd400",
-    "batangas service roads:MeshLambertMaterial": "97e693e9",
-    "batangas link:MeshLambertMaterial": "9aa19a47",
+    "batangas service roads:MeshLambertMaterial": "c252c111",
+    "batangas dirt tracks:MeshLambertMaterial": "d8c149de",
+    "batangas link:MeshLambertMaterial": "9968b44",
     "rsFar:MeshBasicMaterial": "f645b73b",
-    "batangas secondary road, underpass mouths:MeshLambertMaterial": "6a97e583",
+    "batangas secondary road:MeshLambertMaterial": "83f6fa58",
     "crowd:MeshLambertMaterial": "b5067e87",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "ddfd266b",
-    "ao:MeshBasicMaterial": "da5c8a2b",
+    "ao:MeshBasicMaterial": "cda0d11f",
     "roadwear:MeshLambertMaterial": "4ba775ef",
     "worn:MeshLambertMaterial": "22b595e7",
-    "brakeBoards:MeshLambertMaterial": "cca82653",
-    "life:MeshLambertMaterial": "341280db",
-    "lifeShadow:MeshBasicMaterial": "539d94dc",
-    "life:MeshBasicMaterial": "7e15c13a",
+    "brakeBoards:MeshLambertMaterial": "e162d1bc",
+    "life:MeshLambertMaterial": "ba0fd647",
     "people:MeshLambertMaterial": "ae8c68e4",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "a1394cc7",
+    "standSteps:MeshLambertMaterial": "147efc53",
     "zaslon-okvir:MeshLambertMaterial": "e1e23b75",
     "zaslon-slika:MeshBasicMaterial": "95df7319"
    }

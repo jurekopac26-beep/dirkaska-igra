@@ -26,7 +26,7 @@
   const far = (root, matV, gT, bad, seed, C) => {
     const T = API.T, near = API.vrNear, st = { dal: 0, dalSopi: 0, dalGrmi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), N = T.px.length, span = C.reach - C.from;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && BT.fadeSoil ? BT.fadeSoil(root) : null, N = T.px.length, span = C.reach - C.from;
     const slope = (x, z) => { const d = 1.2, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -40,12 +40,12 @@
         if (!(dy > -0.6) && !(C.fall && dy > -C.drop)) continue;
         const sl = slope(x, z); if (sl > C.maxSl) continue;
         const kk = 1 + 0.6 * u;   // (wider further out: the same patch reads smaller there)
-        if (r0 < C.share) { const p = C.patch(R, sl, i); soil(soft, gT, x, z, p.r * kk, p.col, R, 0.06); st.dal++; }
+        if (r0 < C.share) { const p = C.patch(R, sl, i); if (tla) tla.add(gT, x, z, p.r * kk, p.col, R, 0.06); else soil(soft, gT, x, z, p.r * kk, p.col, R, 0.06); st.dal++; }
         else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(i))) { const h = R(); cushion(soft.get(x, z), x, y, z, (0.5 + h * 0.5) * kk, 0.3 + h * 0.3, C.bush(R, i), R); st.dalGrmi++; }
         else if (u < 0.45) { const h = R(); tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.2, 0.3 + h * 0.28, C.tuft(R, i), R, 5); st.dalSopi++; }
       }
     }
-    soft.done();
+    soft.done(); if (tla) tla.done();
     return st;
   };
   BT.far = far;   // (for the later groups: the same band on another road)
@@ -57,7 +57,7 @@
      scree in its three colours in wide flat patches, the pale ash rarer, the darker rock bands where it is steep; the coirón's tufts near,
      on the upper third the llareta's cushions, else the low grey-olive shrubs (sparse: the climb is 10.8 km). */
   const CA = { n: 0 };
-  const CAF = { step: 6, n: 3, from: 9, reach: 55, share: 0.72, maxSl: 1.5, sl: 0.8, bushShare: 0.35, fall: false,
+  const CAF = { fade: true, step: 6, n: 3, from: 9, reach: 55, share: 0.72, maxSl: 1.5, sl: 0.8, bushShare: 0.35, fall: false,
     patch: (R, sl) => { const r = R();
       return sl > 0.9 && r < 0.4 ? P(R, [0.46, 0.43, 0.4], [0.5, 0.46, 0.42], 1.4, 1.6)   // (darker rock bands on the steep parts)
         : r < 0.35 ? P(R, [0.57, 0.55, 0.51], [0.61, 0.58, 0.53], 1.6, 1.8)   // (grey scree)

@@ -9,14 +9,14 @@
    the builder's instanced crowd as staff.
    Three options (docs/vprasanja.md, dd-ghoufi): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape, a marshal
    at every bend, the canopies at the start and the finish), C full (B, more canopies, toilets, the crews' cars, a few
-   spectators at the viewpoint). GD_DEF is the one closest to the sources; ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
+   spectators at the viewpoint). GD_DEF is the user's choice (23. 12. 2026: C, before it B); ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrGround, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const GD_ON = true, GD_DEF = 'B';
+  const GD_ON = true, GD_DEF = 'C';
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
