@@ -21,6 +21,12 @@
 //   (before: the nose 0.72-0.87 x, the slide 0.6 x, 13-19 deg back)
 // - the grass, full lock from 80 km/h: the path rate and the speed left after 4 s, the median within 15 % and 10 % of cs's (before:
 //   0.65 x and 1.5 x: the car kept its speed in the slide and ran wide). The formula is the furthest (0.73 x, 1.31 x)
+// - the heavy cars on loose ground (the lorry and the lorry with a trailer, the grass, the sand and the makadam, 40 and 60 km/h, full lock
+//   on the buttons, the drift assist high and low): the path rate's mean from 2 to 5 s, each case 0.7-1.25 x cs's, the median within 20 %
+//   (before: down to 0.04 x, they all but stopped turning). The same for the six cars at 40-120 km/h, the median within 12 %, and nothing
+//   jerks: the side acceleration changes by at most 0.15 g from one step to the next (before: up to 0.58 g on the grass with the low
+//   assist, 0.38 g on the makadam with the trailer)
+// - the low assist in the dry, full lock at 40-160 km/h: the path rate, each case 0.7-1.25 x cs's, the median within 10 %
 // The whole fleet (every model in MODELS, 80), in the dry at 80 km/h (or 0.7 of its top speed): full lock 2.5 s, let go 2 s, then the
 // brakes with full lock: nothing NaN, no spin (the slide under 50 deg), the steady path rate within 25 % of cs's and the first second's
 // angle 0.85-1.3 x, the path rate steady in the held corner (no twitching: its ripple under 6 % of the rate), straight again after it
@@ -177,6 +183,33 @@ for (const cn of Object.keys(COND)) {
   ok('the handbrake let go: the nose does not swing back (the median at most 5 deg more than cs\'s, each case at most 15 deg more)', med(bk) <= 5 && wB[0] <= 15, `the median ${f(med(bk), 1)} deg, the most ${f(wB[0], 1)} deg (${wB[1]})`);
   ok('the grass, full lock from 80 km/h: the path rate after 4 s: the median within 15 % of cs\'s, each car 0.65-1.15 x', Math.abs(med(gO) - 1) <= 0.15 && gO.every(x => x >= 0.65 && x <= 1.15), `${f(med(gO))} x, the furthest ${f(wO[0])} x (${wO[1]})`);
   ok('the grass, full lock from 80 km/h: the speed left after 4 s: the median within 10 % of cs\'s, each car 0.8-1.4 x', Math.abs(med(gV) - 1) <= 0.1 && gV.every(x => x >= 0.8 && x <= 1.4), `${f(med(gV))} x, the furthest ${f(wV[0])} x (${wV[1]})`);
+}
+
+// ---- loose ground and the low assist: full lock on the buttons, the path rate's mean from 2 to 5 s into the corner ----
+{
+  function held(h, id, sf, kmh, assist) {
+    h.surf(sf); h.wear(null); const c = h.mkCar(id, { v: kmh, digital: true, assist }), om = []; let pa = null, jmp = 0;
+    for (let i = 0; i < N(5.3); i++) { h.step(c, { st: i * DT < 0.3 ? 0 : 1, thr: 'hold' }); om.push(c._om);
+      const ay = c._om * c._v / G; if (pa !== null && i * DT > 1) jmp = Math.max(jmp, Math.abs(ay - pa)); pa = ay; }
+    h.surf(0); return { om: Math.abs(mean(om, N(2.3), N(5.3))), jmp, bad: !Number.isFinite(c.x + c.z + c.h + c.w) };
+  }
+  const LV = { high: 2, low: 0 };
+  function set(name, ids, sf, speeds, assist, lo, hi, mTol, jMax) {
+    const q = []; let nan = 0, wo = [1, ''], jm = [0, ''];
+    for (const id of ids) for (const kmh of speeds) { if (kmh > 0.92 * top[id]) continue;
+      const a = held(H.nova, id, sf, kmh, assist), b = held(H.cs, id, sf, kmh, assist), x = a.om / b.om; if (a.bad) nan++; q.push(x);
+      if (!(Math.abs(Math.log(x)) <= Math.abs(Math.log(wo[0])))) wo = [x, `${id} ${kmh}`]; if (a.jmp > jm[0]) jm = [a.jmp, `${id} ${kmh}`]; }
+    ok(`${name}: the path rate's mean from 2 to 5 s: the median within ${f(mTol * 100, 0)} % of cs's, each case ${lo}-${hi} x${jMax ? `, no jerk over ${jMax} g a step` : ''}`,
+      !nan && Math.abs(med(q) - 1) <= mTol && q.every(x => x >= lo && x <= hi) && (!jMax || jm[0] <= jMax),
+      `${q.length} cases, ${f(med(q))} x, the furthest ${f(wo[0])} x (${wo[1]})${jMax ? `, up to ${f(jm[0])} g a step (${jm[1]})` : ''}`);
+  }
+  for (const lv of ['high', 'low']) {
+    for (const [g, sf] of [['the grass', 2], ['the sand', 3], ['the makadam', 5]]) {
+      set(`${g}, the heavy cars (the lorry, the lorry with a trailer) at 40 and 60 km/h, the ${lv} assist`, ['titan', 'cisterna'], sf, [40, 60], LV[lv], 0.7, 1.25, 0.2, 0.15);
+      set(`${g}, the six cars at 40-120 km/h, the ${lv} assist`, CARS, sf, [40, 60, 80, 120], LV[lv], 0.7, 1.25, 0.12, 0.15);
+    }
+  }
+  set('the dry, the six cars at 40-160 km/h, the low assist', CARS, 0, [40, 60, 80, 120, 160], 0, 0.7, 1.25, 0.1);
 }
 
 let bad = 0;

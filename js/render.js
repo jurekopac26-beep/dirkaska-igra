@@ -10937,9 +10937,9 @@ const Render = (function () {
   function chaseStep(c, dt, h, spd, pitZ, k2, x, z) {
     // in a drift, look along the direction of travel, with a lazy swing (arcade physics: the view reads the drift along the
     // travel, so a sliding car shows its angle)
-    // (the new physics, Car.stepNova: the car slides into a quick corner itself, NVK.attT, and the view follows the travel closely, 0.08 s
-    // behind: the car ~22 deg against the view above 50 deg/s of its turn, three quarters of it the car's own slide, as the reference video
-    // shows; the user's choice; the classic one as before)
+    // (the new physics, Car.stepNova: the car slides into a quick corner itself, by cs's own law, Car.nvAt, and the view follows the travel closely, 0.08 s
+    // behind: the car seen turned against the view by about its own slide, 10-30 deg in a held quick corner, as in the reference video;
+    // the user's choice; the classic one as before)
     const nv = c.phys === 'nova', LK = cam.look;
     let hv = h + clamp(c.beta || 0, -1.2, 1.2) * (nv ? 1 : 0.85);
     if (LK && LK.k > 0) hv += wrapPi(Math.atan2(LK.z - z, LK.x - x) - hv) * LK.k;   // (a special mission's target, cam.look { x, z, k }: the view behind the car turned toward it by k, js/missions/kit.js look)
