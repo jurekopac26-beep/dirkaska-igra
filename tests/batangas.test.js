@@ -195,6 +195,21 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let leg = 0, str = 9; if (pad) { for (let s = 1390; s <= 1620; s += 5) for (const o of [-6, 0, 6]) leg = Math.max(leg, at(s, o)); for (let s = -170; s <= 30; s += 10) str = Math.min(str, at(s, 20)); }
   check('the pit complex\'s level ground: not over the road at 1.39-1.62 km, whole beside the straight', !!pad && /\bpad: btPad\b/.test(src) && leg === 0 && Math.abs(str - 1.7) < 1e-9, `${leg} m over the road, ${str} m beside the straight`);
 }
+// 5a1. two legs side by side at 2.64-2.67 km (barriers 2 m apart, the other road 1.4 m higher): the ground is held under the lower road's kerb and
+// barrier, a height of 0 stays 0 (0 is the builder's sign for no pad: where trees may stand), and the upper leg's verge ends before the lower barrier
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), src = rd('world-batangas.js');
+  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src);
+  const pad = fn && new Function('API', 'nrNear', 'lerp', 'sstep', `${fn[0]}; return btPad;`)({ T }, () => ({ i: -1, dd: 999 }), null, null)((x, z, h) => h);
+  let over = -9, zero = 0, left = 0, n = 0;
+  if (pad) for (let s = 2641; s <= 2669; s += 2) { const i = T.idx(T.startS + s); for (let o = 0.5; o <= T.br[i] + 0.3; o += 0.5) {
+    const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; n++;
+    over = Math.max(over, pad(x, z, T.hy[i] + 1.4) - T.hy[i]); if (pad(x, z, 0) !== 0) zero++;
+    if (pad(T.px[i] - T.nx[i] * o, T.pz[i] - T.nz[i] * o, T.hy[i] + 1.4) !== T.hy[i] + 1.4) left++; } }
+  const re = (s, side) => T.robRe(T.idx(T.startS + s), side), own = !!T.robRe && [690, 716, 732, 2144, 2200, 2276].every(s => re(s, 1) === 1.6 && re(s, -1) === 3.2) && [600, 760, 1130, 2100, 2300, 2656].every(s => re(s, 1) === 3.2);
+  check('two legs side by side: the ground under the lower one\'s kerb, no height where there was none, the upper one\'s verge short of the lower barrier',
+    n > 100 && over <= -0.08 && zero === 0 && left === 0 && own && /T\.robRe && dno < -9 \? T\.robRe\(i, side\) : 3\.2/.test(rd('world-rbring.js')), `${n} points, ${over.toFixed(3)} m from the road, ${zero} zeros lost, ${left} changed on the left`);
+}
 // 5a2. the third phase (the user's answers, #1627; js/world-batangas.js run here on the track itself): the trenches to the underpass wholly
 // outside the barriers (their outer walls 0.2 m behind the nearest one at least), btCutGeo takes just their area out of a drawn ground mesh
 // and keeps the heights; the light yard behind the pits past every barrier, also the one of the leg behind it; the garages in three groups (LK.pitGaps)
