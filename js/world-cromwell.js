@@ -317,7 +317,7 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)];
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if ((!flag[i] && !flag[j]) || onDeck(i)) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] ? T.curbW : 0.05), inJ = w + (K[j] ? T.curbW : 0.05);
+          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, kk = K[i] && K[j], inI = w + (kk ? T.curbW : 0.05), inJ = w + (kk ? T.curbW : 0.05);   // (up to the edge line right to a kerb's end: no wedge of grass there)
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           if (outI < inI + 0.05 && outJ < inJ + 0.05) continue;
           const uvp = (p) => [p[0] / 8, -p[2] / 8], a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028);
