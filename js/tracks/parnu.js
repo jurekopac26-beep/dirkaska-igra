@@ -51,7 +51,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [14, -150, 300, 0],   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-65, 55],   // the first and the last of the 13 crews' boxes (the middle garages of the pit building: js/world-parnu.js)
     zaslon: { d: -49, side: -1, off: 22 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs parnu)
-    walls: [[-150, 300, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
+    walls: [[-150, 300, 1, 2.5], [1032, 1066, -1, 21, 4], [1788, 1822, 1, 21, 4]],   // the pit wall 2.5 m past the road's edge along the lane; the two gravel traps
+    // with an S bend in them (the esses, the twists) as wide there as on either side, so their barrier runs on behind the gravel (21 m, the widest run-off)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the small covered one facing the pits
     stands: [[-45,45,-1,6,1,3,0,"PÄRNU"]],
     sectors: [1100, 2150],   // the three sectors of the timing screens: the hairpin, the west straight and the chicane; the south loop, the east straight and the twists; the north hairpin and the run home

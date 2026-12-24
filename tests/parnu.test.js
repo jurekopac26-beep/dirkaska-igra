@@ -73,6 +73,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 85 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.85 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
+  // the two gravel run-offs where the barrier used to pinch in and cross itself: far out and unbroken gravel all the way (js/world-parnu.js
+  // cuts the loop the barrier's offset makes on the inside of the bend)
+  const G = [[1034, 1064, -1], [1790, 1820, 1]].map(([a, b, s]) => { let m = 1e9; for (let i = 0; i < T.N; i++) if (i * T.ds >= a && i * T.ds <= b) m = Math.min(m, (s > 0 ? T.br : T.bl)[i]); return m; });
+  check('the gravel run-offs at 1.05 km (left) and 1.80 km (right): the barrier at least 24 m from the axis all along, no pinch', G.every(m => m >= 24), G.map(m => m.toFixed(1) + ' m').join(', '));
 }
 // 5. the scenery data (tools/parnu/build.py): terrain and land cover round the track, mostly the coastal meadows, with pine woods, fields and
 // built-up land; the grandstand (PÄRNU, covered, facing the pits along the boxes); the buildings by the pit lane (OSM) and the glass
