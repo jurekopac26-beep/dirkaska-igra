@@ -21,3 +21,28 @@ Dirkališče Jacarepaguá v zahodnem delu Ria de Janeira, na nekdanjem močvirju
 - **Svetlobni stolp z vrstnim redom** v slogu 1980-ih za glavno tribuno (175 m za ciljno črto): na črni tabli rumene številke avtomobilov (izmišljene) in na vrhu števec krogov.
 - **Tribune:** pokrita tribuna nasproti boksov in dolge betonske tribune ob zadnji ravnini za 5. zavojem (tam SRTM iz leta 2000 kaže stavbe), polne navijačev v rumenem in zelenem, z brazilskimi zastavami (približek). Na tablah so samo zemljepisna imena (RIO DE JANEIRO, JACAREPAGUA, BRASIL), oglasi na zidovih in velikih panojih ob zadnji ravnini so izmišljene znamke igre (brez tobaka in pravih sponzorjev).
 - **Vreme:** močno tropsko sonce visoko na severu (kratke sence); v suhem dnevu se nad dolgima ravninama v daljavi trese vroč zrak (asfalt 50–500 m pred teboj se zasveti v barvi neba kot fatamorgana). Zjutraj (Jutro) leži nad laguno megla v dveh mehkih plasteh, ki se redči proti obali, v dežju in ob mraku tanjša. Pri vremenu Naključno ali Menljivo dežuje skoraj v vsaki drugi dirki (marec je v Riu deževen), Nevihta prinese tropski naliv s strelami.
+
+## Posodobitev 24. 12. 2026: meritve po OpenStreetMap
+
+Vir: OpenStreetMap (© sodelavci OpenStreetMap, ODbL 1.0): današnje stanje okolice in celotna zgodovina izbrisanih poti dirkališča (izbris 26. 9. 2012, changeset 13261160, 136 izbrisov), prebrano 24. 12. 2026; koordinate preračunane v metre od ciljne črte. **Koda ni spremenjena**: pregled ni našel napake, ki bi bila dokazana z virom, in nobene napake risanja. Os, širina, višine ceste in fizika so nespremenjene. Slike: [zemljevid meritev](../slike/rio/rio-osm-zgodovina.webp), [stanje podnevi, v dežju in ponoči](../slike/rio/rio-stanje-2412.webp).
+
+Pregledano: 98 posnetkov naprej (na 50 m) in 49 nazaj (na 100 m) s kamero za avtom podnevi, po 9 v dežju in ponoči. Brez lebdečih predmetov, lukenj, predmetov na cesti in vidnega ponavljanja. Temni trikotni senci na ciljni ravnini pred štartom sta senci preleta letal (skupni del igre), ne napaka.
+
+Izmerjeno:
+
+- **Os**: sredinske poti cestne proge iz zgodovine (ways 48442084, 48442127, 48442189, 164447824, 164447825) se z osjo igre v vozliščih ujemajo na ≤ 3,6 m (zglajena črta, kot je zapisano zgoraj).
+- **Oval** (ways 164447826–164447828: ravnina čez notranji del ~320 m južno od ciljne ravnine, nagnjena zavoja 32–183 m zunaj današnje osi) je poznejši od postavitve 1981–1989 in ga v igri pravilno ni. Športna dvorana iz leta 2007 (way 175059717) stoji čez progo igre pri ~1.500–1.900 m, kar se ujema s tem, da je bila prvotna proga tam pozneje odrezana; v igri je pravilno ni.
+- **Laguna**: obris v igri (2012) proti današnji laguni (relacija 5492124), 111 vozlišč ob progi: mediana 7,9 m, 90 % pod 21,4 m, največ 46,7 m. Brez popravka.
+- **Kongresni center**: 4 od 5 dvoran se z današnjimi stavbami ujemajo na 3,7–6,5 m; prva je danes razdeljena na dve stavbi z istim obrisom. Brez popravka.
+- **Servisna cesta v notranjost** (ways 48442201, 48442196, 48442198; skupaj ~520 m): od obodne ceste na jugu proti severu, 51–54 m desno od osi pri ~3.900–4.030 m, z mostom (133 m, `bridge=yes`) čez ravnino ovala; konča se ~150 m južno od ciljne črte. To podpira (ne dokazuje) sklep, da so bili boksi na južni strani. Most je prečkal oval, zato za 1980-ta leta ni dokazan; cesta ni narisana (vprašanje 1).
+- **Okolica danes**: avenija 96–145 m severno od zadnje ravnine (~1.780–2.800 m), kanal 150–220 m severozahodno od 6. in 7. zavoja in obodna cesta na jugovzhodu (v OpenStreetMap od leta 2012). Stanje v 1980-ih iz odprtih virov ni dokazljivo, zato niso narisani (vprašanje 3).
+
+Poraba (nizka kakovost, 17 mest po krogu): 93–230 klicev risanja in 339–758 tisoč oglišč na sličico; največ na ciljni ravnini (0 m nazaj 230 klicev in 758 tisoč, 4.750 m 221 in 744 tisoč). Meji ~300 klicev in ~900 tisoč oglišč nista preseženi. Test `perf` za to progo nima svoje meje (preveri samo, da stran nima napak: v redu).
+
+Vprašanja za uporabnika (nič od tega ni spremenjeno):
+
+1. **Servisna cesta z mostom** v notranjem delu (zgodovina OpenStreetMap 2010–2012): A ne risati (kot zdaj; most je iz časa ovala), B narisati cesto po tleh brez mostu (teče čez območje izmišljenega kartodroma, glej 2).
+2. **Kartodrom** je izmišljen in stoji prav v pasu, kjer sta v letih 2010–2012 tekli servisna cesta in ravnina ovala: A pustiti, B prestaviti na drug travnik, C odstraniti.
+3. **Avenija in kanal severno** od zadnje ravnine: A ne risati (ni dokaza za 1980-ta leta), B narisati po današnjem stanju.
+
+Nepreverjeno: stanje okolice v 1980-ih (stavbe, ceste, parkirišča), stran boksov (samo podprta s servisno cesto), oblika in lega kartodroma, katere dvorane kongresnega centra so takrat stale, višine proti višinskemu modelu (niso bile ponovno izračunane), svetilke (v zgodovini OpenStreetMap jih ni; nočne luči so skupni nočni način igre). Varovalka `tests/testne-proge.test.js` je zaradi novih slik te zamrznjene proge rdeča; ni obidena (urejanje je uporabnik naročil 24. 12.).
