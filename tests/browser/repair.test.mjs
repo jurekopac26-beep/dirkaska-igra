@@ -26,7 +26,8 @@ try {
     const r = await page.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
-      g.sim(1, true); Core.wreckCar(P); g.sim(0.5, true); for (let i = 0; i < 3; i++) fr();
+      g.sim(1, true); Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; g.sim(0.5, true);   // (out and parked: only then on fire and sooted, render.js stood)
+      for (let i = 0; i < 3; i++) fr();
       const v0 = Render.viewOf(P), kit = !!v0.kit;
       const meshes = (v) => { let n = 0; v.grp.traverseVisible(o => { if (o.isMesh) n++; }); return n; };
       const off = (v) => kit ? Object.keys(v.kit.dead).length : Object.keys(v.parts).filter(n => !v.parts[n].visible).length;

@@ -353,7 +353,7 @@ try {
       const keepLit = ['L', 'R'].filter(s => tr1[s] && tr1[s][1] > tr1[s][0] && TH[s] !== 'bumperR'), lit1 = lit();
       const one = { bumperR: !!PT.bumperR, host: TH, lit: lit1, keep: keepLit, tailOk: keepLit.every(s => lit1.includes(s)), wheel: !!(PT.wheelFL && v.wheelOff[0]), fl: corner()[0], sag: !!v.sagQ, low: live(!!v.sagQ), rest: live(false) };   // (no sag at all: its lowest point already 1 cm over the road, a kart's floor)
       // the wreck: every part off (the wheels too: damage on), the pieces thrown at the next step, then drawn
-      const f0 = Render.fxStats(); Core.wreckCar(P); g.sim(1 / 120, true); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
+      const f0 = Render.fxStats(); Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; g.sim(1 / 120, true); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });   // (out and parked on the grid: only then on fire, render.js stood)
       const f1 = Render.fxStats(); v = Render.viewOf(P); const full = geo.drawRange.count === U.N;
       const lost = Object.keys(P.lost), dead = [], notOne = [], pieces = [], pkey = (o) => (o && o.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? o.customProgramCacheKey() : ''); let frozen = null;
       for (const n of lost) { const p = PT[n]; if (p.wh != null || p.tl) continue; const Rr = U.ranges[n]; if (!v.kit.dead[n]) dead.push(n);   // (a trailer's part, tl: its look's, not the kit's)
@@ -480,7 +480,7 @@ try {
       // A car under the wheel rule (every vehicle with parts since 1. 11. 2026, its own tyres): the whole car's fire grows from its middle
       // over render.js FIRE_SPREAD (3 s), so it burns 3 s first
       Render.setShot(null); run(2, 'chase', false);
-      Core.wreckCar(P); run(P.wreck && P.wreck.rule ? 30 : 6, 'chase', true);
+      Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; run(P.wreck && P.wreck.rule ? 30 : 6, 'chase', true);   // (out and parked: only then on fire, render.js stood)
       // the wreck from the chase camera, then the same frame without the particles (the flames, the smoke, the bits: what they add is what
       // shows of them, not what burns inside the body)
       Render.setShot(shot); run(6, 'chase', true); v = Render.viewOf(P); const B = pic('chase', 'wreck'), f1 = Render.fxStats();
@@ -521,7 +521,7 @@ try {
       const g = window.__game; let seed = 2024; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('restart'); g.pause();
       const R = g.race, P = R.player, step = (n) => { for (let i = 0; i < n; i++) { for (let j = 0; j < 12; j++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } R.step(1 / 120); } Render.frame(0.1, 1, P, 'chase', {}); } };
-      step(2); for (const c of R.cars) Core.wreckCar(c);
+      step(2); for (const c of R.cars) { Core.wreckCar(c); R.retire(c); c.wreck.stop = true; }   // (each out and parked: only then on fire, render.js stood)
       step(20);   // (2 s: the bits of the wrecks over, every fire up)
       const f0 = Render.fxStats(); step(10); const f1 = Render.fxStats();
       const V = R.cars.map(c => Render.viewOf(c)).filter(Boolean), burning = V.filter(v => v.fire), emit = V.filter(v => v.fireEmit), cp = Render.camera.position, d = (v) => Math.hypot(v.car.x - cp.x, v.car.z - cp.z);
@@ -558,9 +558,9 @@ try {
       Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
       const pc = R.pol.cars[0], out = { cars: R.pol.cars.length };
       if (pc) {
-        Core.wreckCar(pc); g.sim(1 / 120, true); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
+        Core.wreckCar(pc); g.sim(1 / 120, true); pc.vx = pc.vz = 0; Render.frame(1 / 60, 1, P, 'chase', { noFx: true });   // (out of the chase, c.pol.mode 'out', and standing: only then on fire, render.js stood)
         const mine = R.debris.filter(d => d.car === pc.id), drawn = mine.filter(d => d.mesh && d.mesh.isObject3D), freed = [], pv = Render.viewOf(pc);
-        Object.assign(out, { fire: !!(pv && pv.fire), bar: pv && pv.polBar ? pv.polBar.visible : null, roof: pv ? pv.roofStep : null });
+        Object.assign(out, { fire: !!(pv && pv.fire), mode: pc.pol.mode, v: +pc.speed.toFixed(2), bar: pv && pv.polBar ? pv.polBar.visible : null, roof: pv ? pv.roofStep : null });
         for (const d of drawn) d.mesh.traverse(o => { if (o.geometry) o.geometry.addEventListener('dispose', () => freed.push('g')); if (o.material) o.material.addEventListener('dispose', () => freed.push('m')); });
         R.pol.cars.splice(R.pol.cars.indexOf(pc), 1); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
         Object.assign(out, { lost: Object.keys(pc.lost).length, pieces: mine.length, drawn: drawn.length, gone: !Render.viewOf(pc), freedAtGone: freed.length });

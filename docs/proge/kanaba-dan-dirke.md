@@ -45,7 +45,7 @@ Slike (kamera za avtom, start in Vas Kanaba): `docs/slike/kanaba-dan-dirke/A-10.
 ## Dopolnitev raziskave (9. 12. 2026, zvečer)
 
 - **Redarji**: dopolnilni pravilnik reli prvenstva v Ugandi 2025 navaja oranžen odsevni jopič za varnostne redarje (v igri oranžni in rumeni: ostane).
-- **Trak**: pravila ugandske zveze 2025 pravijo, da so križišča »zalepljena z varnostnim trakom« in jih varujeta redar in policija; **barva traku ni navedena**.
+- **Trak**: pravila ugandske zveze 2025 pravijo, da so križišča »zalepljena z varnostnim trakom« in jih varujeta redar in policija; **barva traku ni navedena**. Od 23. 12. 2026 je trak tudi čez ustje stranske ceste pri 4700 m desno.
 - **Rešilec**: državni normativ za reševalna vozila v Ugandi dovoljuje belo ali rumeno karoserijo; bel dobi fluorescentne oznake (znakov in napisov v igri ni).
 - **Varnostni avto**: pred hitrostno preizkušnjo vozita varnostna avta s sireno, zvočniki in lučmi, eden je policijski; **vrsta in barva vozila nista navedeni**.
 - **Policija**: uniforme so kaki (prometna policija kaki z belimi rokavi); v igri so policisti le v vozilih.

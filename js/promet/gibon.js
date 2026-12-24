@@ -20,7 +20,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 2, grip: 3, weight: 2, drift: 3 },
     price: 0, pk: 'ta1',
     snd: { kind: 'diesel', hz: 0.85, turbo: 0, loud: 1.0 },
-    partNames: { hood: 'bonnet', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
+    partNames: { hood: 'bonnet', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
       wiperFront: 'windscreen wiper' },
     // the truck's set without its doors (a jeepney's cab is open at the sides): the bumpers, the mirrors; its own: the bonnet, each lamp,
     // the plate on the rear bumper, the wipers
@@ -29,6 +29,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         hood: { lx: 0.73 },
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.12, h: 0.08, lx: 0.97, lz: -0.65, y: 0.97 },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.12, h: 0.08, lx: 0.97, lz: 0.65, y: 0.97 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.33, h: 0.04, lx: 0.97, lz: 0, y: 0.95 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.14, h: 0.05, lx: -0.99, lz: -0.86, y: 0.95 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.14, h: 0.05, lx: -0.99, lz: 0.86, y: 0.95 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.0, lz: 0, y: 0.53, on: 'bumperR' },
@@ -55,6 +56,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
       regions: (std) => {
         const R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [1.2, 1.7], y: [1.2, 1.65], side: s, out: true, points: true });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [2.9, 2.92], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.9, 2.92], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [2.4066, 3.1], bands: ['tuck', 'side'], y: [-1, 0.72] }, { part: 'bumperF', x: [2.92, 3.1], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-3.1, -2.1066], bands: ['tuck', 'side'], y: [-1, 0.62] });
         R.push({ part: 'hood', x: [1.45, 2.9], bands: ['window', 'edge', 'crown'], top: true });   // (the bonnet ends at the lamp face's top)
@@ -67,6 +71,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half, fz = (sd) => sd < 0 ? '-z' : 'z', zin = (sd) => sd < 0 ? 'z' : '-z';
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         const N = (y) => 2.92 - (y - 0.74) / 0.42 * 0.02;   // (the lamp face's x at height y)
         // ---- the shell: paint; the window band open from the tail to the windscreen (no glass: the posts stand in it), the windscreen;
         //      the sills a shade darker between the arches ----
@@ -103,9 +108,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: round head lamps in chrome rings (parts of their own), the tall chrome grille between them ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.97, x = N(y);
           K.headLamp(x + 0.004, y, sd * 0.6, 0.1, { ring: CR, host: hz });
-          K.discX(x - 0.002, y, sd * 0.6, 0.1, 8, [0.05, 0.05, 0.055], 1, { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(N(0.8) + 0.003, 0.8, sd * 0.62, 0.12, 0.06, AMB, { host: hz }); } });
-        K.deli('maska', () => K.grille(N(0.95) + 0.004, 0.95, 0, 0.66, 0.36, { slats: 5, col: B, slatCol: CR }));
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 2.92 - (y - 0.74) * 0.0476 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.705, 1.16, 0.775, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.841, 0.946, 1.051]) face(hq(y, y + 0.022, 0.53, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(N(0.95) + 0.004, 0.95, 0, 0.66, 0.36, { slats: 5, col: B, slatCol: CR, part: 'grille' }); });
         // ---- the front bumper: a deep chrome bar, the plate on it ----
         K.part('bumperF', () => { K.box(2.985, 0.49, 0, 0.07, 0.18, 1.84, 0, CR, CR, false);
           K.rect(3.0205, 0.58, 0, 0.36, 0.11, WH); });
@@ -185,7 +194,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.deli('akumulator', () => K.box(1.7, 0.85, 0.48, 0.26, 0.2, 0.17, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
           K.deli('filter_zraka', () => K.box(1.72, 0.88, -0.48, 0.3, 0.18, 0.22, 0, [0.1, 0.1, 0.11], [0.14, 0.14, 0.15], true, o));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
-          K.rect(2.84, 0.9, 0, 1.5, 0.6, K.shade(P, 0.62), od('x'));
+          K.rect(2.84, 0.9, 0, 1.5, 0.6, [0.08, 0.08, 0.085], od('x'));   // (sega za masko in luci: temna, ne v barvi)
           K.box(2.8, 0.62, 0, 0.05, 0.48, 1.1, 0, [0.42, 0.44, 0.47], null, true, o);
           for (const y of [0.7, 0.8, 0.9, 1.0]) K.rect(2.8265, y, 0, 1.06, 0.016, [0.12, 0.12, 0.13], od('x'));
           K.rect(-2.93, 0.54, 0, 1.7, 0.16, K.shade(P, 0.62), od('-x')); }

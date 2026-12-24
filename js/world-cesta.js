@@ -475,7 +475,8 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
 
   /* ---- side roads for the look only (package E, docs/realizem/paket-e.md) ----
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
-     one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …], optional sign (OpenStreetMap's, at the mouth:
+     one-way, end (0 fades into the terrain, 1 joins another of these roads, 2 sinks into the terrain: on a cross slope, where a strip level
+     across would stand above the ground and end in a wall, the last 26 m take the ground's own tilt and the end goes under it), [x, z, …], optional sign (OpenStreetMap's, at the mouth:
      1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class)]; the side and the place of the mouth are taken
      from the geometry. Nothing here is part of the track's model: nobody drives on these strips (the barrier on the fence line stays),
      they are the picture of a junction. Two phases, as a builder needs them:
@@ -535,6 +536,9 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       }
       return runs.filter(r => r.length > 1);
     };
+    // (o.vrata: a track's closed gates in its barrier, [metre, side (-1 left, 1 right), half its width]: the drawn barrier stops there as at a
+    // mouth, flag 4 beside it: the track's world draws the gate; the barrier of the track's model stays)
+    for (const [m, s, h] of o.vrata || []) { const si = s > 0 ? 1 : 0; odpri(si, 1, (m - h) / ds, (m + h) / ds); for (let i = Math.ceil((m - h) / ds); i <= Math.floor((m + h) / ds); i++) rez[si][wrap(i)] |= 4; }
     const hs = (px[1] - px[0]) * nz[0] - (pz[1] - pz[0]) * nx[0], E = [-1, -0.5, 0, 0.5, 1], R = [], ustja = [], krogi = [];
     for (let ri = 0; ri < ceste.length; ri++) {
       const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = c[7] || 0, np = xy.length >> 1; if (np < 2) continue;
@@ -559,8 +563,9 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       const top = Math.min(uEnd - 0.5, uc + 25), u0 = [];
       for (let k = 0; k < 5; k++) { const e = E[k], f = (m) => ins(P(m, e)); let u = top; if (f(u)) break; while (u > uc - 25 && !f(u - 0.25)) u -= 0.25; if (u <= uc - 25) break; u0.push(bis(f, u - 0.25, u)); }
       if (u0.length < 5) continue;
+      // (def.ustje: a track with a fork at a shallow angle gives its roads more than 30 m to the fence line: Chamarel, 3091 m)
       // the opening in the wall: where the two edges cross the fence line; the gap in the edge line: the mouth's two corners
-      const fen = (k) => { const e = E[k], f = (m) => { const p = P(m, e); mr(p[0], p[1]); return Q.d <= Q.bar + 0.3; }; let u = u0[k]; const lim = Math.min(uEnd - 0.5, u0[k] + 30); while (u < lim && f(u + 0.25)) u += 0.25; if (u >= lim) return NaN; const p = P(bis(f, u, u + 0.25), e); mr(p[0], p[1]); return Q.lat === side ? Q.i + Q.t : NaN; };
+      const fen = (k) => { const e = E[k], f = (m) => { const p = P(m, e); mr(p[0], p[1]); return Q.d <= Q.bar + 0.3; }; let u = u0[k]; const lim = Math.min(uEnd - 0.5, u0[k] + ((T.def && T.def.ustje) || 30)); while (u < lim && f(u + 0.25)) u += 0.25; if (u >= lim) return NaN; const p = P(bis(f, u, u + 0.25), e); mr(p[0], p[1]); return Q.lat === side ? Q.i + Q.t : NaN; };
       const idx = (p) => { mr(p[0], p[1]); return Q.i + Q.t; }, span = (a, b, m) => { if (b - a > N / 2) b -= N; else if (a - b > N / 2) b += N; return a < b ? [a - m, b + m] : [b - m, a + m]; };
       const wa = fen(0), wb = fen(4); if (!(wa === wa && wb === wb)) continue;
       const zid = span(wa, wb, 0.2), crt = span(idx(P(u0[0], -1)), idx(P(u0[4], 1)), 0.1);
@@ -586,11 +591,13 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
         const b = Math.max(raw[r], lerp(V[0][2][1], Math.max(base[r], raw[r]), sstep(0, 12, dr[r])));
         for (let k = 0; k < 5; k++) { const p = V[r][k]; p[1] = Math.max(b + gr[r] * OFF[r][k], lo(p[0], p[2])); }
       }
+      if (konec === 2) for (let r = 1; r < nr; r++) { const e = D - dr[r], f = 1 - sstep(12, 26, e); if (!(f > 0)) continue;   // (e: metres to the end; the last 7 m go under, each column at its own place: no straight edge)
+        for (let k = 0; k < 5; k++) { const p = V[r][k], z = hsh(ri * 5 + k, 11) * 2.5; p[1] = Math.max(lerp(p[1], tla(p[0], p[2]) + 0.1, f) - 0.5 * (1 - sstep(z, z + 4.5, e)), lo(p[0], p[2])); } }
       odpri(si, 1, zid[0], zid[1]); odpri(si, 2, crt[0], crt[1]);
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, znak, asf: razred || c[8], hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
+      R.push({ razred, znak, asf: razred || c[8], hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3), ua: !!o.ustjeAsfalt && o.ustjeAsfalt.includes(c[0]) });   // (ua: o.ustjeAsfalt, the metres of the mouths that lead onto a service road drawn in asphalt)
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -625,10 +632,10 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       const B = new Map();
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
-        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         for (let k = 0; k < r.nr; k++) {
-          const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec ? 0 : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]); return mix3(v, [gc[0] * 1.2, gc[1] * 1.2, gc[2] * 1.2], fd); });
+          const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }
