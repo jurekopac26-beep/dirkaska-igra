@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (K115) the roof hatch and scoop ahead of the roof flaps (back) and between the roof rails (wr), the deck lid ahead of the blade
       streha: { x0: -1.1, x1: -0.1, xf: -0.13, xr: -0.55, back: -0.8, wr: 0.5 },
       stresna_zajemalka: { x: -0.15, z: 0, back: -0.8, wr: 0.5 },
-      prtljaznik: { x: [-2.4, -1.7], w: 0.78, part: 'trunk' },
+      prtljaznik: { x: [-2.4, -1.7], w: 0.78, wing: true, part: 'trunk' },
       // (sklop 2 · bok) the mirrors, the doors (no glass of the garage's: the nets in the windows), the brakes and the nuts
       ogledala: { x: 0.4, y: 0.97, z: 0.975, w: 0.08, h: 0.065, d: 0.11 },
       vrata: { x: [-0.56, 0.55], y: [0.3, 0.86], handle: [-0.45, 0.8, 0.995, 0.1, 0.02], win: null },

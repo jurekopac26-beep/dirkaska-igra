@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (K115) the roof hatch and scoop (the number goes with a hatch: render.js), the short lid behind the glass under the wing's uprights
       streha: { x0: -0.98, x1: 0.1, xf: 0.07, xr: -0.45, back: -0.95, wr: 0.52 },
       stresna_zajemalka: { x: 0.05, z: 0, back: -0.95, wr: 0.52 },
-      prtljaznik: { x: [-2.2, -1.86], w: 0.7, part: 'trunk' },
+      prtljaznik: { x: [-2.2, -1.86], w: 0.7, wing: true, part: 'trunk' },
       // the mirrors, the doors (their start number stays; no glass of the garage's: the windows lean in with the tumblehome), the fuel
       // cap on the left quarter behind the wheel, the brakes, the nuts
       ogledala: { x: 0.66, y: 0.92, z: 1.0, w: 0.14, h: 0.09, d: 0.12, z0: 0.9 },

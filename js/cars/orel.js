@@ -67,8 +67,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -0.45, z: 0.38, fin: [-0.62, 0.34], front: [0.08, 0.42], whip: -0.4, part: 'body' },
       // (K115) the roof hatch ahead of the spine duct's mouth (back), the garage's scoops in the stock duct's place (its mouth; back: the
       // duct's end on the engine cover), the engine cover as the lid
-      streha: { x0: -0.72, x1: 0.2, xf: 0.17, xr: -0.1, back: -0.27, wr: 0.5 },
-      stresna_zajemalka: { x: -0.3, z: 0, back: -1.12 },
+      streha: { x0: -0.72, x1: 0.2, xf: 0.07, xr: -0.2, back: -0.27, wr: 0.5 },
+      stresna_zajemalka: { x: 0, z: 0, back: -0.27, wr: 0.5 },
       prtljaznik: { x: [-2.05, -1.2], w: 0.8, cells: 4, part: 'trunk' },
       ogledala: { x: 0.74, y: 0.99, z: 1.04, w: 0.16, h: 0.07, d: 0.12, z0: 0.95 },
       vrata: { x: [-0.25, 0.9], y: [0.35, 0.83], handle: [-0.14, 0.79, 0.9605, 0.12, 0.025], win: [[-0.24, 0.07], [0.2, 0.07], [0.2, 0.93], [-0.24, 0.93]], rub: 0.40 },

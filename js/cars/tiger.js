@@ -72,7 +72,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // road filler's cap on the right rear quarter (the quick-fill valves on the sails stay)
       streha: { x0: -1.15, x1: -0.62, xf: -0.64, xr: -1.0, back: -1.12, wr: 0.5 },
       stresna_zajemalka: { x: -0.66, z: 0, back: -1.12, wr: 0.5 },
-      prtljaznik: { x: [-2.28, -1.92], w: 0.72, part: 'trunk' },
+      prtljaznik: { x: [-2.28, -1.92], w: 0.72, wing: true, part: 'trunk' },
       zamasek: { x: -1.0, y: 0.74, z: 0.975, r: 0.04 },
       // (sklop 2 · bok) the mirrors on their stalks, the doors (the start number on them stays; no glass of
       // the garage's: the stock windows curve with the tumblehome), the brakes, the nuts (a centre lock)

@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -0.8, z: 0.3, fin: [-0.72, 0.45], front: [-0.45, 0.55], whip: -0.35 },
       zaluzije: { x0: -1.5, y0: 1.015, x1: -1.05, y1: 1.29, w: 0.55, part: 'body' },
       // (K115) the roof hatch and scoop ahead of the fin (back: its front end), the boot lid under the wing
-      streha: { x0: -0.98, x1: 0, xf: -0.03, xr: -0.4, back: -0.53 },
+      streha: { x0: -0.98, x1: 0, xf: -0.18, xr: -0.46, back: -0.53 },
       stresna_zajemalka: { x: -0.05, z: 0, back: -0.53 },
       prtljaznik: { x: [-1.95, -1.53], w: 0.74, part: 'trunk' },
       // (sklop 2 · bok) the mirrors, the front doors (no glass of the garage's: the stock ones' in the loft), the brakes, the centre lock
