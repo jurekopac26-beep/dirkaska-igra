@@ -48,6 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.05, 0.13], x: [[-1.3, -0.38], [0.48, 1.18]], fit: true, dy: -0.36, sx: [-0.34, 1.15] },
       nalepke: { side: [[-1.4, -0.76], [0.5, 1.15]], y: [0.16, 0.36], hood: { x: [0.76, 1.12], z: [0.05, 0.15] } },
       celjusti: { r: [0.1, 0.187], a: [70, 125] },
+      zamasek: { x: 0.66, y: 0.639, z: 0, r: 0.045, top: true, part: 'body' },   // (the filler on the scuttle ahead of the screen: the garage's cap lying on it, face up)
       // (sklop 3 · skriti deli) the V8's bay under the cover: the battery on the floor beside the block, the turbo high beside the heads,
       // the control box on the block's rear end; the struts at the wheels, the bars on the floor
       akumulator: { x: 1.23, y: 0.15, z: 0, back: true }, turbo: { x: -0.55, y: 0.2, z: 0.235, twin: [-0.43, 0], ic: [-0.39, 0.17, 0] }, cip: { x: -0.98, y: 0.37, z: 0 },
@@ -120,7 +121,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const tp = [[-0.07, 0.125], [-0.068, 0.12], [-0.06, 0.1], [-0.04, 0.06]].map(([dx, dy], i) => [b[i][0] + dx, b[i][1] + dy, b[i][2]]);
           for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const q = [b[i], b[i + 1], tp[i + 1], tp[i]].map(p => [p[0], p[1], sd * p[2]]), c = mid(q); face(q, G, [2 * c[0] - 0.1, c[1], 2 * c[2]]); }
           const fy = L.topY(0.66, 0) + 0.004, oc = []; for (let i = 0; i < 8; i++) oc.push([0.66 + Math.cos(i * Math.PI / 4) * 0.045, fy, Math.sin(i * Math.PI / 4) * 0.045]);
-          face(oc, CH, [0.66, 2, 0]);   // (the fuel filler on the scuttle)
+          K.deli('zamasek', () => face(oc, CH, [0.66, 2, 0]));   // (the fuel filler on the scuttle; the garage's cap in its place: mounts.zamasek)
         });
         // ---- the cockpit (an open car's: in the outer block, in sight from above): the alloy dashboard under the scuttle (the big rev counter
         //      in the middle, two small dials a side, the ignition switch and the starter button under them), the wheel's three alloy spokes, hub and column, the seat's leather edge

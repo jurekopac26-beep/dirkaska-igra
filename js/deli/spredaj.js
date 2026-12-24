@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   if (typeof DELI === 'undefined') return;
-  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], CFW = [0.094, 0.097, 0.106], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], GR = [0.16, 0.16, 0.17];
+  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], GR = [0.16, 0.16, 0.17];
   const RED = [0.78, 0.09, 0.07], AMB = [1, 0.6, 0.1], AMB2 = [0.62, 0.34, 0.05], WHITE = [1, 1, 1], ICE = [0.78, 0.9, 1];
   const seg = (K, k) => DELI.seg(K, k);
   // a flat convex polygon facing out (its winding turned to the side out points to)
@@ -163,18 +163,22 @@
 
   // ================================================================ hauba: the bonnet's top in its own material, its vents, scoops and pins
   // (in place of the stock scoop; in the bonnet's part, it opens and flies off with it)
+  const HCF = [0.195, 0.2, 0.215], HCW = [0.225, 0.232, 0.25];   // (a carbon bonnet's weave: its two shades of dark grey, card 454 A)
   // ---- a cab-over's front flap (mounts.hauba.hatch: no bonnet, the engine under the cab; x: the cab's front face, y: the panel over the
   // grille, low: the one under it, w: their half width; in the grille's part, the flap they tilt with): the two panels' skins with their
   // shut lines, in steel and aluminium, glass fibre, carbon, racing (vents, a bulge, a stripe, handles, pins, pull tabs)
+  // (its carbon the same dark grey as every carbon bonnet's: card 454 A)
   function haubaHatch(K, n, m) {
     const H = m.hatch, X = H.x, W = H.w, P = K.paint, C = 'cf';
     const O = { 1: [P, ''], 2: [P, 'handles'], 3: [AL, ''], 4: [ALB, 'vents'], 5: [P, 'bulge'], 6: [P, 'vents'], 7: [P, 'stripe'], 8: [P, 'bulge vents'],
       9: [C, ''], 10: [C, 'stripe'], 11: [C, 'vents'], 12: [C, 'bulge'], 13: [P, 'pins'], 14: [BP, 'pins vents'], 15: [C, 'pins tabs'], 16: [C, 'pins vents bulge tabs'] }[n];
     if (!O) return;
-    const col = O[0], has = (w) => O[1].split(' ').includes(w), flat = col === C ? CF : col;
+    const col = O[0], has = (w) => O[1].split(' ').includes(w), flat = col === C ? HCF : col;
     K.part(m.part || 'body', () => { [H.y, H.low].forEach(([y0, y1], j) => { const yc = (y0 + y1) / 2, h = y1 - y0;
-      K.rect(X + 0.004, yc, 0, W * 2 + 0.012, h + 0.012, col === BP ? GR : BP);   // (the shut line round it)
-      if (col === C) for (let i = 0; i < 12; i++) K.rect(X + 0.007, yc, -W + (i + 0.5) * W / 6, W / 6, h, (i + j) % 2 ? CF : CF2); else K.rect(X + 0.007, yc, 0, W * 2, h, col);
+      // (the shut line round it: a sheet behind the panel; behind the carbon only its edges, no black sheet under the grey weave)
+      if (col !== C) K.rect(X + 0.004, yc, 0, W * 2 + 0.012, h + 0.012, col === BP ? GR : BP);
+      else for (const s of [-1, 1]) { K.rect(X + 0.004, yc + s * (h / 2 + 0.002), 0, W * 2 + 0.012, 0.008, BP); K.rect(X + 0.004, yc, s * (W + 0.002), 0.008, h, BP); }
+      if (col === C) for (let i = 0; i < 12; i++) K.rect(X + 0.007, yc, -W + (i + 0.5) * W / 6, W / 6, h, (i + j) % 2 ? HCF : HCW); else K.rect(X + 0.007, yc, 0, W * 2, h, col);
       if (has('stripe')) K.rect(X + 0.0095, yc, 0, 0.3, h, K.strp);
       if (has('pins')) for (const sd of [-1, 1]) { disc(K, [X + 0.0105, yc, sd * (W - 0.06)], [1, 0, 0], 0.016, 6, AL); K.rect(X + 0.012, yc, sd * (W - 0.06), 0.008, 0.008, BP); }
       if (!j) { const bz = has('bulge') ? 0.26 : 0;
@@ -197,7 +201,10 @@
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
     // (tone { w, dry, line }: on a near-black bonnet the options' dark patterns a little lighter, else they are not seen: the weave's second
     // shade, the dry carbon's two shades, the racing stripe)
-    const TN = m.tone || {}, CW = TN.w || CFW, DRY = TN.dry || [[0.12, 0.125, 0.135], [0.085, 0.088, 0.096]];
+    // (24. 12. 2026, the user, card 454 A: a carbon bonnet is dark grey, not black, on every car: its weave's two shades around 0.21 where
+    // they were around 0.08, the dry one's pair wider apart around the same; a car's own tone only where it is lighter still)
+    const TN = m.tone || {}, lt = (a, b) => a && a[1] > b[1] ? a : b, HC = HCF, CW = lt(TN.w, HCW);
+    const DRY = [lt(TN.dry && TN.dry[0], [0.25, 0.257, 0.277]), lt(TN.dry && TN.dry[1], [0.17, 0.175, 0.19])];
     const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
     const pt = (x, z, l) => [x, T(x, z) + l + L, z];
     // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
@@ -274,14 +281,14 @@
       case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P, null, 1); break;                // z režami
       case 7: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); break;                                                       // z zajemalko (a tall one)
       case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P, null, 1); break;                  // z režami in zajemalko
-      case 9: panel(CF, CW); break;                                                                                 // karbonska
-      case 10: panel(CF, CW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
-      case 11: panel(CF, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
+      case 9: panel(HC, CW); break;                                                                                 // karbonska
+      case 10: panel(HC, CW); vents(1.4, 0.22, 0.42, 0.18, 5, HC); break;                                             // karbonska z režami
+      case 11: panel(HC, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, HC, true); break;                                 // karbonska z zajemalko
       case 12: panel(DRY[0], DRY[1]); break;                                          // karbonska, suha (glossier, its weave crisper)
       case 13: stripe(0.2, TN.line || BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
       case 14: vents(1.36, 0.3, 0.38, 0.22, 7, GR); pins(RED); break;                                             // dirkalna z režami: the big extractors
       case 15: scoop(X1 - 0.12, 0.5, 0.11, 0.27, BP, true); pins(RED); break;                                        // dirkalna z zajemalko
-      case 16: panel(CF, CW); vents(1.3, 0.26, 0.4, 0.16, 6, CF, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
+      case 16: panel(HC, CW); vents(1.3, 0.26, 0.4, 0.16, 6, HC, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, HC, true); pins(RED); break;   // motošport
     }
   }
 

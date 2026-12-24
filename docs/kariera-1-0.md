@@ -60,7 +60,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Cene so v `CAREER.car`. Deset novejših avtov ima ceno samo v `d.price`.
   - Nakup je v `carBuy`.
   - Najem za eno dirko stane 5 % cene, najmanj 1.000 (`rentOf` v `js/garage.js`).
-  - Nadgradnje stanejo 4.000, 7.000 in 12.000 na stopnjo (`CAREER.upg`, `careerUpgPrice`).
+  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo, enako za vse avte (`GarageShop.upgPrice`, `js/garage-shop.js`); LEV S vse štiri do vrha 14.470.
   - Avto se po dirki obrabi (`careerWear`, `careerCond`, `careerAfter`).
 - **Nagrade** (`Core.careerPrize`, `careerPay`):
   - Dirka: mesto (21.000 za zmago … 1.050; od 23. 12. 2026 ×1,4, O-23-12) × dolžina (razdalja / 8 km, od 0,6 do 2,5) × težavnost (0,7–1,8) × faktor avta `careerCarK` = √(cena / 50.000), od 1 do 5.

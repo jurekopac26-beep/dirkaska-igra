@@ -4,6 +4,7 @@
 // borrow: the AVTOVOZ's and the KRILO's breaking parts and the garage's mounts are the TITAN's, the HRAST's the ZRCALNI VLAK's, and so
 // are its driving numbers but for its limiter (their files keep a copy, read when first asked for); none carries a spare tyre
 // (docs/avti-kolibri.md); the blade's overhang (trailer.tail, the look's only) is in the grid's step and in the AI's look behind.
+// The coach's length: someone on foot at its nose or tail is hit, its field stands clear on the grid.
 // Then each in a race of its own field (the player on the autopilot, its fieldN rivals) for 120 s on Bathurst (a circuit, the grid) in
 // both driving physics (classic cs and nova), the KRILO on Caracoles too (an open road, the flying start): every number finite, every
 // trailer on its kingpin (within 5 cm), its fold within its stop (TLK.lim), every vehicle gone on, few rescues, few contacts. Then
@@ -90,6 +91,37 @@ for (const [id, tid] of RACES) for (const phys of ['cs', 'nova']) {
       `${mine.toFixed(0)} m, ${slow.toFixed(0)} m, ${rescues} rescues, ${hits} contacts`);
   } finally { Math.random = orig; }
 }
+
+// ---- the coach's nose and tail: someone on foot in its outline is hit there too (Traffic._hitPeds: its reach was 4 m from a vehicle's middle, the
+// coach's nose is at 6), nobody beside or beyond it; a car's reach stays the 4 m (its corners are nearer) ----
+{ const T = new C.Track(C.TRACKS.find(x => x.id === 'bathurst'));
+  const stand = (id, along, across) => { const orig = Math.random; Math.random = S.seeded(7); try {
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: M(id), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, endless: true }); r.start();
+    const P = r.player, tf = r.tf; tf.win.dens = 0; for (const q of tf.veh) q.off = true; for (const q of tf.ped) q.off = true;
+    const p = tf._ped(0, P.q.s + 60, 1, 'walk'), i = T.idx(p.s), h = Math.atan2(T.tz[i], T.tx[i]), ch = Math.cos(h), sh = Math.sin(h);
+    P.x = P.px = p.x - ch * along + sh * across; P.z = P.pz = p.z - sh * along - ch * across; P.h = P.ph = h; P.vx = ch * 15; P.vz = sh * 15; P.w = 0;
+    tf.cl.length = 0; tf.cl.push(P); tf._hitPeds(); return p.st !== 'walk';
+  } finally { Math.random = orig; } };
+  const hl = COACH.len / 2, hw = COACH.wid / 2, IN = [[hl - 0.1, 0], [hl - 0.1, hw - 0.1], [hl - 0.1, 0.1 - hw], [4.5, 0], [0, 0], [-4.5, 0], [0.1 - hl, 0], [0.1 - hl, hw - 0.1], [0.1 - hl, 0.1 - hw]];
+  const OUT = [[hl + 0.4, 0], [-hl - 0.4, 0], [hl - 0.1, hw + 0.4], [0.1 - hl, -hw - 0.4], [0, hw + 0.4]], miss = IN.filter(a => !stand('lastovka', ...a)), ghost = OUT.filter(a => stand('lastovka', ...a));
+  check('lastovka: someone on foot at its nose, tail and four corners is hit, nobody 0.4 m beyond its outline', !miss.length && !ghost.length, `missed ${JSON.stringify(miss)}, hit outside ${JSON.stringify(ghost)}`);
+  const R = M('rally'), rl = R.len / 2; check('rally: the same at a car\'s nose and tail', stand('rally', rl - 0.1, 0) && stand('rally', 0.1 - rl, 0) && !stand('rally', rl + 0.4, 0) && !stand('rally', -rl - 0.4, 0));
+  const far = C.MODELS.filter(m => Math.hypot(m.len / 2 + 0.22, (m.wid || 1.9) / 2 + 0.22) > 4).map(m => m.id);
+  check('only the coach reaches further than 4 m (every other model as before)', same(far, ['lastovka']), far.join(', ')); }
+
+// ---- a field of coaches on the grid: no two bodies overlap (a slot's step is 7.5 m, two columns; where the road is too narrow for two abreast or
+// bends, the slot further back: Race._tlSlots); where they stood clear already, the usual step; a field of any other single vehicle never takes those slots ----
+{ const box = (c) => [c.x, c.z, c.h, c.m.len / 2, c.m.wid / 2];
+  const over = (A, B) => { let d = 1e9; const dx = B[0] - A[0], dz = B[1] - A[1], r = (P, ux, uz) => P[3] * Math.abs(Math.cos(P[2]) * ux + Math.sin(P[2]) * uz) + P[4] * Math.abs(Math.cos(P[2]) * uz - Math.sin(P[2]) * ux);
+    for (const P of [A, B]) for (const [ux, uz] of [[Math.cos(P[2]), Math.sin(P[2])], [-Math.sin(P[2]), Math.cos(P[2])]]) d = Math.min(d, r(A, ux, uz) + r(B, ux, uz) - Math.abs(dx * ux + dz * uz)); return d; };
+  const grid = (id, m) => new C.Race(new C.Track(C.TRACKS.find(x => x.id === id)), { numAI: 12, playerGrid: 99, playerModel: M(m), laps: 3, assist: 2, seed: 3, difficulty: 1, damage: 1 });
+  for (const id of ['nring', 'tianmen', 'balea', 'medvode'].filter(k => C.TRACKS.some(t => t.id === k))) {
+    const r = grid(id, 'lastovka'); let w = -1e9; for (let a = 0; a < r.cars.length; a++) for (let b = 0; b < a; b++) w = Math.max(w, over(box(r.cars[a]), box(r.cars[b])));
+    check(`lastovka on ${id}: ${r.cars.length} coaches on the grid, none in another`, r.cars.length === COACH.def.fieldN + 1 && r.cars.every(c => c.m === COACH) && w < 0, `the nearest two ${(-w).toFixed(2)} m apart, the last ${Math.max(...r.cars.map(c => -c.dist)).toFixed(1)} m behind the line`); }
+  const b = grid('bathurst', 'lastovka').cars.map(c => -c.dist).sort((p, q) => p - q);
+  check('lastovka on bathurst: the usual step, 9 m behind the line and 7.5 m apart', b.every((d, k) => Math.abs(d - 9 - 7.5 * k) < 1e-6), b.map(d => d.toFixed(1)).join(', '));
+  const T = new C.Track(C.TRACKS.find(x => x.id === 'nring')), tl = C.MODELS.filter(m => !m.trailer && new C.Race(T, { numAI: 12, playerGrid: 99, playerModel: m, laps: 3, assist: 2, seed: 3 })._gTl).map(m => m.id);
+  check('no other single vehicle\'s field takes the long ones\' slots', same(tl, ['lastovka']), tl.join(', ')); }
 
 // ---- each rig alone on the flat test plane (tests/lib/handling.js, both physics): 90 km/h straight, into a bend (the wheel at 0.6, the
 // speed held), then full brakes with the wheel still turned: folded (the long trailers' fold grows little, the tanker's short one's more:

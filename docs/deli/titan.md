@@ -55,3 +55,9 @@ Zgornjih 7 mest je zdaj **v igri** z delom vlačilca (odločitev uporabnika: vsa
 | `crte` | `deck` | črte po vrhu deflektorja, izrezane okoli startne številke; bočne črte na vratih | `js/deli/barve.js` |
 
 Popravki po pregledu: `nalepke.hood.z` [1,24, 1,40] (možnosti 5, 6, 8, 11, 14, 16 niso več odrezane spodaj); nalepki 13 in 14 imata plasti na ločenih dvigih (ne migotata); `tests/novi-tovornjaki.test.js` spet primerja imena mest GASILCA s TITANOVIMI z izrecnim seznamom izjem. Imena možnosti v garaži so skupna (avtomobilska).
+
+## Osvežitev na kodo iz #685 (B742, 24. 12. 2026, veja `garaza/titan-kabina-motor-c-2412`)
+
+- Vsebina je nespremenjena: nagib kabine, motor pod njo, žaluzije, krilo in strešna zajemalka z nagnjeno kabino, na TITANU, CISTERNI, TITAN AVTOVOZU in KRILU VETRNICE.
+- **`laneAhead` in ostalo čakanje na voznem pasu je izpuščeno.** Od K148 avto ob menjavi ne odpelje in ne pripelje; menjava najprej zapre vse odprto (`show` → `openShut`), zato nagnjena kabina ne more v odhod ali prihod.
+- Karbonska servisna loputa (`hauba.hatch`, možnosti 9–12, 15, 16) ima temno sivo tkanje kot vse karbonske haube (odločitev 454 A; `tests/deli-hauba-karbon.test.js`), prej skoraj črno.
