@@ -185,13 +185,14 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
 }
 
 // Realizem E (docs/realizem/paket-e.md, #1025): the side roads from OpenStreetMap (def.stranske, World.cesta.stranske, drawn by js/world-mapileng.js since 9. 12.)
-// only for the look: the track's model the same without it (the line, the heights, the barriers' lines), the road from its mouth at most
-// ~60 m into the land, at their real width (tracks or drives: 3.5 m)
+// only for the look: the track's model the same without it (the line, the heights, the barriers' lines), the roads from their mouths ~60 m
+// into the land (the one to the memorial ~205 m: OSM way 455836279), at their real width (tracks or drives: 3.5 m)
 {
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   const len = (def.stranske || []).map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
-  check('road: the two side roads from OpenStreetMap (Realizem E) only for the look: the model the same without them, at most ~60 m from the road, 3.5 m wide',
-    len.length === 2 && same && len.every(l => l > 5 && l < 70) && def.stranske.every(r => r[3] === 3.5), `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
+  check('road: the two side roads from OpenStreetMap (Realizem E) only for the look: the model the same without them, the one to the memorial ~205 m along its line in the map (it ended cut off on the open slope before), the other at most ~60 m, 3.5 m wide',
+    len.length === 2 && same && len[0] > 195 && len[0] < 215 && len[1] > 5 && len[1] < 70 && def.stranske.every(r => r[3] === 3.5), `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
+  check('the canyon under the road: mapileng in js/world-dolina-bt.js (no hole between the near ground and the far view)', /const IDS = \[[^\]]*'mapileng'/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'world-dolina-bt.js'), 'utf8')));
   // (the road's own world draws them: before 9. 12. only js/world-kratke.js had the block, so the roads stayed in the data, unseen)
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-mapileng.js'), 'utf8');
   check('road: js/world-mapileng.js lays the side roads (World.cesta.stranske: their strips, shoulders, mouths and posts)',
