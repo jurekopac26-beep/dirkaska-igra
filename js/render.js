@@ -8408,7 +8408,8 @@ const Render = (function () {
     let lx = k < 2 ? M.a : -M.b, ly = M.rw, lz = sd * (M.wid * 0.5 - 0.1);
     if (w) { w.visible = false; lx = w.position.x; ly = w.position.y; lz = w.position.z; }
     else if (e) { const A = v.body.geometry.attributes.position, pa = A.array; lx = e.x; ly = e.y; lz = e.z;
-      for (let i = e.a; i < e.b; i++) { pa[i * 3] = lx; pa[i * 3 + 1] = ly; pa[i * 3 + 2] = lz - sd * 0.12; } A.needsUpdate = true; }
+      for (let i = e.a; i < e.b; i++) { pa[i * 3] = lx; pa[i * 3 + 1] = ly; pa[i * 3 + 2] = lz - sd * 0.12; } A.needsUpdate = true;
+      if (v.xc) (v.xc.nd || (v.xc.nd = new Uint8Array(v.xc.rest.length / 3))).fill(1, e.a, e.b); }   // (a later dent leaves it gone, as a pane: xBreakPane)
     const src = w || v.wf[0]; if (src && !was) (v.loose || (v.loose = {}))[KIT_WHEEL[k]] = { wheel: true, shared: true, geo: src.geometry, mat: src.material, k };
     if (!v.hubs[k] || !v.hubs[k].parent) { const hb = v.hubs[k] = new THREE.Mesh(kitHubGeo(OLD_HUB[M.id] || (OLD_HUB[M.id] = { M })), vMat(v, v.lampsOut ? matLensBroken : matWheel)); hb.geometry.userData.keep = true; hb.position.set(lx, ly, lz - sd * 0.04); v.bodyG.add(hb); }
     v.hubs[k].visible = true;
@@ -8417,7 +8418,7 @@ const Render = (function () {
   }
   function oldBack(v) {   // (every wheel back on: the rear ones drawn in the body as the model's, v.src)
     const g = v.body.geometry, S = v.src && v.src.attributes.position, A = g.attributes.position;
-    if (v.wOld && S && S.count === A.count) { for (const e of g.userData.wr || []) if (v.wOld >> (e.z > 0 ? 3 : 2) & 1) A.array.set(S.array.subarray(e.a * 3, e.b * 3), e.a * 3); A.needsUpdate = true; }
+    if (v.wOld && S && S.count === A.count) { for (const e of g.userData.wr || []) if (v.wOld >> (e.z > 0 ? 3 : 2) & 1) { A.array.set(S.array.subarray(e.a * 3, e.b * 3), e.a * 3); if (v.xc && v.xc.nd) v.xc.nd.fill(0, e.a, e.b); } A.needsUpdate = true; }
     v.wOld = 0; v.sagQ = v.sagP = null;
   }
   // (kitSag's plane for a car without a kit: through the hubs' feet, a corner with no wheel 0.6 rw down; scaled back to keep the body, but
@@ -8923,6 +8924,7 @@ const Render = (function () {
         return { i: Uint32Array.from(I), k: Float32Array.from(K) }; };
       U.paint = list(U0.paint); U.strp = list(U0.strp);
     } else if (U0.tris != null) U.tris = total / 3;
+    if (U0.wr) U.wr = U0.wr.map(e => Object.assign({}, e, { a: rv(e.a), b: rv(e.b) })); if (U0.ex) U.ex = U0.ex.map(rr);   // (one of the 11: its rear wheels, its exhaust drawn in the body, oldWheelOff)
     U.xd = h; U.xst = st; U.xBase = base; geo.userData = U;   // (xBase: the body as built, the shadow's: makeView)
     geo.computeBoundingBox(); geo.computeBoundingSphere(); if (kit) geo.setDrawRange(0, nO);
     return geo;
