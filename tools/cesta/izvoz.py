@@ -76,7 +76,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # right, would run into the house at 844 m (moved off the game's wider road), and the street at 3493 m, right, runs along a slope
          # that tilts more and more: from ~30 m on the strip, level across, would stand 1.5-4 m over it and end in a wall, so it stops at
          # 44 m and sinks into the ground there (potoni: end 2)
-         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)], sirina=[(2981, 10.0)]),
+         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(1698, 1), (3664, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)], sirina=[(2981, 10.0)]),
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
