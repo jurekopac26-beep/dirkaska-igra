@@ -525,6 +525,7 @@
     /* ---- the strips of terrain along both sides of the road (KTSW; on the ladder across to the other leg): their cross-sections from the verge's edge
        out (exact: ktHx), each point's normal (from its neighbours across and along) and colour; the grid's vertices under them marked (G.sm: pushed
        down) before the tiles are made ---- */
+    let tipFill = null;   // (the bank on the inside of a hairpin: drawn with the barriers)
     const SK = 9, sX = [[], []];   // (SK: the points over the first KTSW of a cross-section; a wider one, across the ladder, one more every 3 m or less)
     {
       const G = P.G;
@@ -651,6 +652,23 @@
       return [[w + 0.6, -0.03], [Math.max(w + 1.2, bar - 0.7), clamp(ex(Math.max(w + 1.2, bar - 0.7)) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)],
         [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    // the verge round the side roads' mouths (OpenStreetMap's tracks and camp roads): one flat quad across it stood up to 40 cm over the side road, or let it through in shreds. Under the
+    // side road each point 3 cm below the surface the cars drive on (it is drawn 5.5 cm over it), elsewhere eased between it, the road's shoulder and the verge 16 m on (the side road
+    // leaves level, the road falls 10%: a bank up to 0.9 m high): mG[side][i][n], the heights over the road at n / MM of the way from the verge's first point to its second
+    const MM = 13, MW = 8, mG = [[], []];
+    [-1, 1].forEach((side, si) => { const Q = {}, on = (i) => i >= 0 && i < N && SB.mouthV[si][i];
+      for (let a = 0; a < N; a++) { if (!on(a)) continue; let b = a; while (on(b + 1)) b++;
+        const i0 = Math.max(0, a - MW), i1 = Math.min(N - 1, b + MW), H = [], F = [];
+        const sf = (i, o) => { T.queryLook(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, i, Q); return Q.k >= 0 ? T.yAt(Q) - 0.03 : null; };
+        for (let i = i0; i <= i1; i++) { const q = vp[si][i], h = [], f = [];
+          for (let n = 0; n <= MM; n++) { const l = T.hy[i] + lerp(q[0][1], q[1][1], n / MM), y = n && on(i) ? sf(i, lerp(q[0][0], q[1][0], n / MM)) : null; h.push(y === null ? l : y); f.push(y !== null || n === 0 || i === i0 || i === i1); }
+          H.push(h); F.push(f); }
+        for (let it = 0; it < 300; it++) for (let r = 1; r < H.length - 1; r++) for (let n = 1; n <= MM; n++) if (!F[r][n]) H[r][n] = n < MM ? (H[r - 1][n] + H[r + 1][n] + H[r][n - 1] + H[r][n + 1]) / 4 : (H[r - 1][n] + H[r + 1][n] + H[r][n - 1]) / 3;
+        for (let i = i0; i <= i1; i++) { const q = vp[si][i], h = mG[si][i] = H[i - i0].map(y => y - T.hy[i]), d = h[MM] - q[1][1], bar = side > 0 ? T.br[i] : T.bl[i]; q[1][1] = h[MM];
+          if (!on(i)) { q[2][1] += d * 0.6; q[3][1] += d * 0.3; continue; }   // (the ditch: as deep, its end as the strip beyond it)
+          if (sf(i, bar + 1.9) === null) q[4][1] = ktVergeEnd(i, side);
+          for (const k of [2, 3]) if (sf(i, q[k][0]) === null) q[k][1] = lerp(q[1][1], q[4][1], (q[k][0] - q[1][0]) / (q[4][0] - q[1][0])); }
+        a = b; } });
     {
       const tileL = 7, grav = [1.03, 0.97, 0.9];
       const cols = (i) => { const rl = clamp((T.gl || T.rl)[i], -w + 2.3, w - 2.3); return [-w, -w + 0.5, rl - 1.7, rl - 1.2, rl - 0.7, rl - 0.25, rl + 0.25, rl + 0.7, rl + 1.2, rl + 1.7, w - 0.5, w]; };
@@ -667,6 +685,26 @@
           if (k === 4) { const X = sX[si][i]; return X ? [X[0][7], X[0][8], X[0][9]] : ktGCol(x, z); }   // (as the strip's own first point)
           const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(0, 3); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // the inside of a hairpin: the wall under the upper leg ends where the lower one's begins, and the verge winds round the bend's centre between the
+      // two: the slope of the same ground from the wall's last section (E) to the verge's edge (B), a fan with no gap, seen from both sides
+      tipFill = (i0, i1, side) => { const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl, X = sX[si]; let u = i0, l = i1; const m = (i0 + i1) >> 1;
+        for (u = l = m; u > i0 - 12 && !X[u];) u--; while (l < i1 + 12 && !X[l]) l++; if (!X[u] || !X[l] || l - u < 2) return;
+        const E = X[u].map(p => [p[0], p[1], p[2]]).concat(X[l].map(p => [p[0], p[1], p[2]]).reverse()), B = [];
+        for (let i = u; i <= l; i++) { const q = vp[si][i], o = Math.min(bar[i] + 0.12, q[4][0]); let k = 0; while (k < 3 && q[k + 1][0] < o) k++;
+          B.push(Pt(i, side * o, lerp(q[k][1], q[k + 1][1], clamp((o - q[k][0]) / Math.max(1e-6, q[k + 1][0] - q[k][0]), 0, 1)) - 0.04)); }
+        const run = (P) => { const a = [0]; for (let k = 1; k < P.length; k++) a.push(a[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1], P[k][2] - P[k - 1][2])); return a.map(d => d / Math.max(1e-6, a[a.length - 1])); };
+        const eR = run(E), bR = run(B), g = new GB(true), uv = (p) => [(p[0] + p[2]) / 10, p[1] / 10];
+        const put = (a, b, c) => { let n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])], h = Math.hypot(n[0], n[1], n[2]); if (h < 1e-5) return;
+          if (n[1] < 0) h = -h; n = [n[0] / h * 0.4, n[1] / h * 0.4 + 0.6, n[2] / h * 0.4]; h = Math.hypot(n[0], n[1], n[2]); n = n.map(v => v / h);
+          const [ca, cb, cc] = [a, b, c].map(p => ktCol(p[0], p[2], p[1], 0.75, 1).slice(0, 3));
+          g.triN(a, b, c, n, n, n, ca, cb, cc, uv(a), uv(b), uv(c)); g.triN(a, c, b, n, n, n, ca, cc, cb, uv(a), uv(c), uv(b)); };
+        for (let e = 0, b = 0; e < E.length - 1 || b < B.length - 1;) { if (b === B.length - 1 || (e < E.length - 1 && eR[e + 1] <= bR[b + 1])) { put(E[e], E[e + 1], B[b]); e++; } else { put(E[e], B[b + 1], B[b]); b++; } }
+        addM(g, gMat); };
+      // the verge across a side road's mouth, from the shoulder to its second point (up to 10 m, the barrier line is far out there; mG below): 13 quads across, each point its own height
+      const mouthV = (gv, i, j, side, qi, qj, ci, cj) => { const si = side > 0 ? 1 : 0;
+        const at = (i, q, c, n) => { const f = n / MM, h = mG[si][i]; return { p: Pt(i, side * lerp(q[0][0], q[1][0], f), h ? h[n] : lerp(q[0][1], q[1][1], f)), c: [0, 1, 2].map(m => lerp(c[0][m], c[1][m], f)) }; };
+        for (let n = 0; n < MM; n++) { const a = at(i, qi, ci, n), b = at(i, qi, ci, n + 1), c = at(j, qj, cj, n + 1), d = at(j, qj, cj, n);
+          gv.quadUp(a.p, b.p, c.p, d.p, [a.c, b.c, c.c, d.c], [wuv(a.p), wuv(b.p), wuv(c.p), wuv(d.p)]); } };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -676,7 +714,8 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gv.quadUp(Pt(i, side * w, 0.01), Pt(i, side * qi[0][0], qi[0][1]), Pt(j, side * qj[0][0], qj[0][1]), Pt(j, side * w, 0.01), [shC, shC, shC, shC], [wuv(Pt(i, side * w, 0)), wuv(Pt(i, side * qi[0][0], 0)), wuv(Pt(j, side * qj[0][0], 0)), wuv(Pt(j, side * w, 0))]);
-            for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+            const mo = mG[si][i] || mG[si][j]; if (mo) mouthV(gv, i, j, side, qi, qj, ci, cj);
+            for (let k = mo ? 1 : 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if (T.k[i] * side > 1 / 20) for (let n = gv.N.length - 18; n < gv.N.length; n += 3) {   // the inside of a hairpin: thin, twisted slivers round the bend's centre, lit as one slope and not each on its own
                 const x = gv.N[n] * 0.2, y = gv.N[n + 1] * 0.2 + 0.8, z = gv.N[n + 2] * 0.2, l = Math.hypot(x, y, z); gv.N[n] = x / l; gv.N[n + 1] = y / l; gv.N[n + 2] = z / l; } }
@@ -922,11 +961,7 @@
         // own earth stands between them (only what is drawn: the barrier itself, need and the posts stay as they are)
         const tp = tip[side > 0 ? 1 : 0];
         for (let i = 0; i < N - 1; i++) { const a = Q(i, 0, 0.35), b = Q(i + 1, 0, 0.35); if (nd[i] && nd[i + 1] && (b[0] - a[0]) * T.tx[i] + (b[2] - a[2]) * T.tz[i] < 0.3 * T.ds) tp[i] = 1; }
-        for (let i = 0; i < N;) { if (!tp[i]) { i++; continue; } let j = i, cx = 0, cz = 0; while (j < N - 1 && tp[j]) j++;
-          for (let k = i; k <= j; k++) { const o = side * (bar[k] + 1.2) / (j - i + 1); cx += T.px[k] / (j - i + 1) + T.nx[k] * o; cz += T.pz[k] / (j - i + 1) + T.nz[k] * o; }
-          const g = scen.get(cx, cz), yT = (T.hy[i] + T.hy[j]) / 2 + 0.9, top = [cx, yT, cz], low = [cx, yT - 6, cz], cT = ktCol(cx, cz, yT, 0.9, 2).slice();
-          for (let k = i; k < j; k++) { const a = Q(k, -0.35, -0.1), b = Q(k + 1, -0.35, -0.1), c = ktCol(a[0], a[2], a[1], 0.7, 1).slice(); g.triO(a, b, top, c, low, c, cT); }
-          i = j; }
+        for (let i = 0; i < N;) { if (!tp[i]) { i++; continue; } let j = i; while (j < N - 1 && tp[j]) j++; tipFill(i, j, side); i = j; }
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
           if (tp[i]) continue;
