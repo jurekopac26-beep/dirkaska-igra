@@ -97,6 +97,13 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check('a wheel torn off (the end of the race): every pane out with it', !wh.length, few(wh));
   const wear = ALL.filter(M => { const c = car(C, M); C.applyDamage(c, 0.5 / (M.dmgK || 1)); return c.dmg > 0.5 + 1e-9 ? false : out(c) > c.winOut.filter(v => v).length * 6 || c.pane.n > 0 || (out(c) > 0 && !c.winOut.some(v => v)); }).map(M => M.id);
   check('the wear spread over the body (no blow), up to a half: no pane by it, no big knock counted', !wear.length, few(wear));
+  // the wear kept for the garage and the next start (wreckOf, wreckWear) carries the panes by their names; the garage's groups (paneG)
+  const KO = C.MODELS.find(M => M.id === 'kolibri') || C.MODELS[0], a = car(C, KO); knock(C, a, C.PANE.big + 0.2, 0.05, -1);
+  const w = C.wreckOf(a), b = car(C, KO); if (w) C.wreckWear(b, JSON.parse(JSON.stringify(w)));
+  check('the kept wear: the pane out by its name, the same pane out on the car that takes it; no old group by it', !!w && Array.isArray(w.po) && w.po.length === 1 && !w.wo.some(v => v) && b.pane.out.join('') === a.pane.out.join('') && !b.winOut.some(v => v), JSON.stringify(w && w.po));
+  check('the garage\'s groups (paneG): the group of that pane, no other', C.paneG(a).join('') === [0, 1, 2, 3].map(g => C.panesOf(KO)[a.pane.out.indexOf(1)].g === g ? 1 : 0).join('') && C.paneG(car(C, KO)).join('') === '0000');
+  const whole = car(C, KO); knock(C, whole, 0.5, 1, 0);
+  check('a car with no pane out: its kept wear has no panes (as before)', !C.wreckOf(whole) || C.wreckOf(whole).po === undefined);
 }
 
 // 2b. the vehicles described one by one (#2098 K134): the panes each of them really has (measured on its body: the renderer's panes, their
