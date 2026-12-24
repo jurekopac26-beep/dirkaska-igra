@@ -226,9 +226,16 @@
 
     /* ---- the verges between the asphalt, the walls and the terrain (lifted onto the ground where it rises) ---- */
     const fold = (i, side) => { const si = side > 0 ? 1 : 0; return !bridgeAt[i] && FL[si][i] < (si ? T.br[i] : T.bl[i]) + 0.3; };   // (no rail here: its line lies past the middle)
-    const vergeRow = (i, side) => {
+    /* the hills behind the barrier line (def.hills by tools/livorno-hribi.mjs, Track.hill; the user, 24. 12. 2026: »Tam kjer je hrib ni treba da je
+       ograja saj avto zapelje v hrib«): no rail there, the verge runs on up the hill's foot as the cars find it. hillIn: a point (nrNear) nearer
+       the road than a car gets there and 0.6 m (no tree there); hold: a solid thing by the road, [x, z, radius], which the hill's soft limit
+       stops short of (out.hillProbe.holds, read by the tool) */
+    const onHill = (i, side) => !!(T.hill && T.hill.on[side > 0 ? 1 : 0][i]), HOLDS = [], hold = (x, z, r) => HOLDS.push([x, z, r]);
+    const hillIn = (nn) => { if (nn.i < 0 || !onHill(nn.i, nn.lat)) return false; const lm = T.hill.lim[nn.lat > 0 ? 1 : 0]; let m = 0; for (let k = -2; k <= 2; k++) m = Math.max(m, lm[(nn.i + k + N) % N]); return nn.dd < m + 0.6; };
+    const vergeRow = (i, side, bare) => {   // (bare: without the hills)
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       if (bridgeAt[i]) return [[w, 0.0], [w + 0.8, -0.02], [Math.max(w + 1.2, bar - 0.3), -0.03], [bar + 0.6, -0.03], [bar + 0.95, -0.04]];   // (on a bridge the strip is its deck's concrete, whole between the parapets: no sand, nothing past the deck's edge)
+      if (!bare && onHill(i, side)) { const Y = T.hill.y[side > 0 ? 1 : 0], D = T.hill.d, b = i * T.hill.k; return [[w, 0.0], lift(Math.max(w + 0.4, bar - 0.05), -0.02), [bar + D[0], Y[b]], [bar + D[1], Y[b + 1]], [bar + D[2], Y[b + 2]]]; }   // (2.1 m past the line; the terrain on up the hill)
       const si = side > 0 ? 1 : 0, m = Math.max(FL[si][i], w + 1);
       if (m < bar + 3.2) {   // (cut at the middle line, where the two arms' strips meet at one height)
         const c = (o) => Math.min(o, m), u = lerp(-0.4, YM[si][i], sstep(bar + 3.2, bar + 1.6, m)), o2 = c(Math.max(w + 1.2, bar - 0.3)), o3 = c(bar + 0.8), e = clamp(m - 3, w + 0.8, bar - 0.3), t = (o) => sstep(e, m, o), h = (o, b) => lerp(b, u, t(o));
@@ -244,7 +251,7 @@
     const wF = (f) => { const a = Math.floor(f), i = ((a % N) + N) % N; return lerp(T.wAt(i), T.wAt((i + 1) % N), f - a); };
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const edgeL = (f, si) => { const w = wF(f); return si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)]; };   // (an edge line's two points)
-    const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); const e = pr[pr.length - 1]; return FL[side > 0 ? 1 : 0][i] <= e[0] + 0.01 && d < e[0] + 3 ? e[1] : -9; };
+    const vergeAt = (i, side, d, bare) => { const pr = vergeRow(i, side, bare); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); const e = pr[pr.length - 1]; return FL[side > 0 ? 1 : 0][i] <= e[0] + 0.01 && d < e[0] + 3 ? e[1] : -9; };
     const SC = World.cesta && World.cesta.stranske && LD.side ? World.cesta.stranske(T, LD.side, { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, drzava: 'Italija' }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     if (SC) { for (const u of SC.ustja) out.cestaRob.push(u); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SC.n; }
@@ -299,6 +306,13 @@
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     out.barKind = (i) => (kindAt(i) ? 1 : 0);   // (Render: what stands on the barrier line at sample i: 0 the steel guard rail, 1 masonry or concrete, the white wall at the start and the bridges' parapets: a wall strike breaks grit off 1 only)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
+    if (T.hill) { const bk1 = out.barKind; out.barKind = (i, side) => (onHill(i, side) ? -1 : bk1(i, side)); }   // (nor on a hill)
+    // (tools/livorno-hribi.mjs reads the ground behind the barrier line from here to write def.hills: g, the ground's height above the road o m out
+    // from the centre line; skip, where no hill may be: the bridges, the start's walls, the side roads' mouths, a hairpin's arms so near each
+    // other that their strips meet; mid, how far past the line the middle to the other arm lies; holds, filled below)
+    out.hillProbe = { g: (i, side, o) => { const q = side * o; return nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; },
+      skip: (i, side) => { const si = side > 0 ? 1 : 0; for (let k = -2; k <= 2; k++) if (bridgeAt[(i + k + N) % N]) return true; return startArea(i) || !!(SC && SC.rez[si][i] & 1) || FL[si][i] < (si ? T.br[i] : T.bl[i]) + 0.6; },
+      mid: (i, side) => FL[side > 0 ? 1 : 0][i] - (side > 0 ? T.br[i] : T.bl[i]), holds: HOLDS };
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const stone = [0.8, 0.72, 0.6], stoneT = [0.86, 0.8, 0.7], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72], par = [0.82, 0.8, 0.76];
     const wallRow = (gr, f, side, k) => {   // (the start's white wall, k 1, and a bridge's parapet, k 2)
@@ -370,11 +384,12 @@
         const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1;
         for (let q = 0; q < nR; q++) {
           const f = run[q], k = kindF(f), fi = ((Math.floor(f) % N) + N) % N;
+          if (!k && onHill(fi, side)) { prev = null; continue; }   // (a hill behind the line: no rail)
           if (!k && (fold(fi, side) || (f > Math.floor(f) && fold((fi + 1) % N, side)))) { prev = null; continue; }
           if (!k && !prev && fold((fi + N - 1) % N, side)) {   // (past a fold: from the last whole piece before it straight here, one clean corner)
             let g = fi - 1, n = 0; while (n < 60 && fold((g + N) % N, side)) { g--; n++; }
             const a = PtF((g + N) % N, side * barF(g + N, side), 0), b = PtF(f, side * barF(f, side), 0);
-            if (n < 60 && !kindF(g) && Math.hypot(a[0] - b[0], a[2] - b[2]) < 9) { prev = secRow(gr, (g + N) % N, side, 0); pk = 0; }
+            if (n < 60 && !kindF(g) && !onHill((g + N) % N, side) && Math.hypot(a[0] - b[0], a[2] - b[2]) < 9) { prev = secRow(gr, (g + N) % N, side, 0); pk = 0; }
           }
           if (prev && k !== pk) {
             secLink(gr, prev, secRow(gr, f, side, pk)); prev = null;
@@ -382,7 +397,7 @@
           }
           const r = secRow(gr, f, side, k); if (prev) secLink(gr, prev, r); prev = r; pk = k;
           if (!k) {   // (the rail's posts: at its ends by the mouths and every 4 m between)
-            const e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
+            const e0 = (q === 0 && run.z0) || onHill((fi + N - 1) % N, side), e1 = (q === nR - 1 && run.z1) || onHill((fi + 1) % N, side);
             if (e0 || e1 || (f === Math.floor(f) && f % 2 === 0 && f < cE)) railPost(gr, f + (e0 ? 0.05 : e1 ? -0.05 : 0), side);
           }
         }
@@ -435,6 +450,7 @@
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, ck = castleAt(bx, bz);
       const kind = ck === 'castle' ? 3 : ck === 'tower' ? 2 : k0 === 0 && area > 240 ? 9 : k0;
       nBld++; CR.block(bx, bz, Lb, Wb, ang); BLD.push([bx, bz, Lb / 2, Wb / 2, ca, sa]);
+      if (nrNear(bx, bz).dd < 40) for (let u = 0; u < 1; u += 1 / Math.ceil((Lb + Wb) / 1.5)) for (const sd of [-1, 1]) for (const [a, b] of [[(u - 0.5) * Lb, sd * Wb / 2], [sd * Lb / 2, (u - 0.5) * Wb]]) hold(bx + ca * a - sa * b, bz + sa * a + ca * b, 0.15);   // (its walls)
       if (OK && OK.hisa(g, bi, LD.bld[bi], kind, y0, area)) continue;
       if (kind === 3 || kind === 2 || kind === 8) {   // stone: a castle block, a tower, a ruin
         const sc = vary([0.74, 0.66, 0.55], R, 0.08), hh = kind === 2 ? Math.max(Hb, 13 + hk * 5) : grad ? yHi - yLo + 1 : kind === 3 ? Math.max(Hb, 9 + hk * 4) : 2.5 + hk * 2;
@@ -590,12 +606,12 @@
             }); }
           for (const [h, a] of ARM) { beam(g, at(0, -a, h), at(0, a, h), 0.28, st, 4);
             for (const sd of [-1, 1]) { beam(g, at(0, sd * a, h), at(0, sd * 0.5, h + 2), 0.1, stD, 3); beam(g, at(0, sd * a, h), at(0, sd * a, h - 1.2), 0.14, iz, 3); } }
-          exclPush(o.x, o.z, 5);
+          exclPush(o.x, o.z, 5); hold(o.x, o.z, 3);
         } else {   // (a pole with its cross arm; a bend of a minor line that OSM maps with no support stands on a pole too)
           const h = o.cl ? 13 : 9, a = o.cl ? 1.1 : 0.6, ang = Math.atan2(o.ez, o.ex);
           box(g, o.x, o.y - 0.6, o.z, o.cl ? 0.34 : 0.24, h + 0.6, o.cl ? 0.34 : 0.24, ang, o.cl ? pc : [0.42, 0.33, 0.24]);
           box(g, o.x, o.y + h - 0.82, o.z, 0.12, 0.12, a * 2 + 0.2, ang, stD);
-          exclPush(o.x, o.z, 1.4);
+          exclPush(o.x, o.z, 1.4); hold(o.x, o.z, 0.2);
         }
       }
       const att = (o, cl, n7) => {   // ([across, above the ground] of a span's wires at a support)
@@ -690,7 +706,7 @@
           const cl = nrLC(x, z), h1 = crH(x, z, 24), park = terrace && inPoly(terrace.pts, x, z);
           const p = park ? 0.3 : cl === 1 ? 0.86 : cl === 2 ? 0.5 : cl === 3 ? 0.07 : 0.025;
           if (h1 > p) continue;
-          const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3) continue;
+          const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 3 || hillIn(nn))) continue;
           if (excluded(x, z) || seaD(x, z) > -2 || (PK && PK.on(x, z, 1.5))) continue;   // (not on a service road or a car park)
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           const coastal = seaD(x, z) > -450 || nrGround(x, z) < 70;
@@ -707,7 +723,7 @@
         }
       }
       for (const [x, z, k] of LD.trees) {   // OSM's single trees
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue; hold(x, z, 0.3);
         const hq = crH(x, z, 28), sp = k === 'c' ? 2 : k === 'p' ? 0 : 1, hgt = sp === 2 ? 10 + hq * 5 : sp === 0 ? 12 + hq * 5 : 6 + hq * 4, wid = sp === 2 ? hgt * 0.17 : sp === 0 ? hgt * 0.85 : hgt * 0.9;
         plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]);
       }
@@ -742,6 +758,7 @@
           }
           if (nn.i >= 0 && nn.dd < 3.2) for (let e = -1; e <= 1; e++) WOCC.set((nn.lat < 0 ? -1 : 1) * ((nn.i + e + N) % N + 1), wi);
           const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
+          if (nn.i >= 0 && nn.dd < 12) for (const t of [0, 0.25, 0.5, 0.75, 1]) hold(lerp(x0, x1, t), lerp(z0, z1, t), hw);
           g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
           for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
           if (!was) g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x0, z0, 1, ya - 0.5), P(x0, z0, -1, ya - 0.5), col, inn);
@@ -829,20 +846,20 @@
           if (n.dd < 0.9) { const o = sg * ((sg > 0 ? T.br[i] : T.bl[i]) + 1.0); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; }   // (one that would stand inside the fence goes behind it: 0.6 m or so, less on the inside of a bend)
           for (let k = 0; k < 6 && !(ok = spot(x, z, 0)); k++) { x -= sg * T.nx[i] * 0.5; z -= sg * T.nz[i] * 0.5; }   // (out of a house: towards the road)
           if (!ok || LP.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 36)) continue;
-          LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); nLamp++;
+          LP.push([x, z]); hold(x, z, 0.15); World.cesta.svetilka(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); nLamp++;
         }
         for (const [sd, side, dist, shel] of LD.stops || []) {
           for (const k of [0, 3, -3, 6, -6, 9, -9]) {   // (off a side road's mouth: a few metres along the road)
             const i = T.idx(sAt(sd) + k * ds), o = side * Math.max(dist, (side > 0 ? T.br[i] : T.bl[i]) + (shel ? 1.3 : 1.0)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
             if (!spot(x, z, shel ? 0.3 : 0) || (shel && !(spot(x + T.tx[i] * 1.8, z + T.tz[i] * 1.8, 0) && spot(x - T.tx[i] * 1.8, z - T.tz[i] * 1.8, 0)))) continue;
-            World.cesta.postaja(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-side * T.nz[i], -side * T.nx[i]), shel); STP.push([x, z]); nStop++; break;
+            World.cesta.postaja(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-side * T.nz[i], -side * T.nx[i]), shel); STP.push([x, z]); hold(x, z, shel ? 0.8 : 0.2); if (shel) for (const e of [-1.8, 1.8]) hold(x + T.tx[i] * e, z + T.tz[i] * e, 0.8); nStop++; break;
           }
         }
         /* OSM's street lamps 30 to 60 m from the line (LV_OBC.luci: on the side streets and the squares), where they stand in OSM; the arm
            towards the lap's road (OSM has no direction). Counted apart from the ones by the road. */
         for (const [x, z] of LV_OBC.luci) {
           const n = nrNear(x, z), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0 || !spot(x, z, 0) || excluded(x, z) || LP.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 36)) continue;
-          LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); nLampFar++;
+          LP.push([x, z]); hold(x, z, 0.15); World.cesta.svetilka(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); nLampFar++;
         }
         /* The walls and hedges that OSM has along the real road's edge. The road here is wider than the real one, so those lines fall inside
            it and were left out; each piece along the road now stands behind the fence instead (1.6 m, a hedge 2.0 m: an approximation of
@@ -851,7 +868,7 @@
            (the terrain, or the verge's strip over it where the road runs on a bank) is not where the piece's own base is: more than 0.5 m
            higher or lower at an end or the middle, on the axis or at either face (it would be dug into the bank, or its foot would hang
            over the slope). A piece left out so still takes its place and its draw, so every other piece stays as it was. */
-        const drawnY = (x, z) => { const n = nrNear(x, z), g = nrGround(x, z); if (n.i < 0) return g; const i = n.i, v = vergeAt(i, n.lat < 0 ? -1 : 1, Math.abs(n.lat)); return v > -9 ? Math.max(g, T.hy[i] + v) : g; };
+        const drawnY = (x, z) => { const n = nrNear(x, z), g = nrGround(x, z); if (n.i < 0) return g; const i = n.i, v = vergeAt(i, n.lat < 0 ? -1 : 1, Math.abs(n.lat), true); return v > -9 ? Math.max(g, T.hy[i] + v) : g; };
         const stays = (x, z) => !(CR.ppl.fans && CR.ppl.fans.has(x + ',' + z)) || crH(Math.floor(x / 30), Math.floor(z / 30), 77) < 0.07;   // (crowdLayer's own rule, js/world.js: of a circuit's spectators only a few groups stay, CR_KEEPC)
         const fanAt = (x0, z0, x1, z1, r) => {   // (a spectator who stays, within r of the piece's axis; CR.sp: the crowd's own 0.8 m cells)
           const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1;
@@ -876,6 +893,7 @@
           const fan = fanAt(x0, z0, x1, z1, hw);
           if (off0 > 0.5 || fan) { pe = null; continue; }
           const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
+          for (const t of [0, 0.25, 0.5, 0.75, 1]) hold(lerp(x0, x1, t), lerp(z0, z1, t), hw);
           g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
           for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
           if (!pe || pe[0] !== w || (pe[1] - x0) ** 2 + (pe[2] - z0) ** 2 > 0.01) g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x0, z0, 1, ya - 0.5), P(x0, z0, -1, ya - 0.5), col, inn);
