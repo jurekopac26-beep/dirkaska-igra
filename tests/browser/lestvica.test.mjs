@@ -55,19 +55,19 @@ const best = async (p) => {
 };
 try {
   // 1. Lisica's times as a link
-  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica', track: 'spa', mode: 'race' }, { width: 360, height: 640 }, { menu: true, init: recs({ 'spa@cs': { bestLap: 136.8 } }) });
+  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica', track: 'spa', mode: 'race' }, { width: 360, height: 640 }, { menu: true, init: recs({ 'spa2@cs': { bestLap: 136.8 } }) });
   const pa = A.page;
   const a1 = await send(pa), z1 = zOf(a1.link), aId = await pa.evaluate(async () => (await Lestvica.me(false)).id);
   T.check('1. Lisica sends the times: a link of the game (#lestvica=...), under 16 000 characters, with a key of its own made for it',
     a1.link && a1.link.startsWith(srv.base + '/index.html#lestvica=') && /^[\w-]+$/.test(z1) && z1.length <= 16000 && /^[\w-]{12}$/.test(aId || ''), J({ how: a1.how, len: z1.length, aId }));
 
   // 2. a fresh profile opens it; the nickname; the link back; the Friends view upright and on its side
-  const B = await openGame(browser, a1.link, { track: 'spa', mode: 'race', quali: 1 }, { width: 360, height: 640 }, { menu: true, init: recs({ 'spa@cs': { bestLap: 137.57 } }) });
+  const B = await openGame(browser, a1.link, { track: 'spa', mode: 'race', quali: 1 }, { width: 360, height: 640 }, { menu: true, init: recs({ 'spa2@cs': { bestLap: 137.57 } }) });
   const pb = B.page;
   await pb.waitForFunction(() => window.__game.screen === 'lp', null, { timeout: 60000 });
   const b1 = await lpScreen(pb), f1 = await friends(pb);
   T.check('2. the link opened in a fresh profile: Lisica kept with the time as sent; "Nov prijatelj na lestvici: Lisica. Časov: 1, boljših od tvojih: 1. Pošlješ svoje nazaj?" (Pošlji svoje, Pozneje)',
-    b1.msg === 'Nov prijatelj na lestvici: Lisica. Časov: 1, boljših od tvojih: 1. Pošlješ svoje nazaj?' && !b1.nick && b1.go === 'Pošlji svoje' && f1.F.length === 1 && f1.F[0].id === aId && f1.F[0].name === 'Lisica' && J(f1.F[0].t) === J({ 'spa@cs': [136800, 0, null] }), J({ b1, f1 }));
+    b1.msg === 'Nov prijatelj na lestvici: Lisica. Časov: 1, boljših od tvojih: 1. Pošlješ svoje nazaj?' && !b1.nick && b1.go === 'Pošlji svoje' && f1.F.length === 1 && f1.F[0].id === aId && f1.F[0].name === 'Lisica' && J(f1.F[0].t) === J({ 'spa2@cs': [136800, 0, null] }), J({ b1, f1 }));
   await pb.click('#lp-go'); await pb.waitForTimeout(300);
   const b2 = await lpScreen(pb), l2 = await pb.evaluate(() => window.__game.lpLink);
   T.check('Pošlji svoje with the default name: the nickname asked first ("Vpiši vzdevek, ne pravega imena"), no link yet', b2.screen === 'lp' && b2.nick && b2.go === 'Pošlji' && /Vpiši vzdevek, ne pravega imena\./.test(b2.msg) && !l2, J(b2));
@@ -76,7 +76,7 @@ try {
   const b3 = await pb.evaluate(async (z1) => { const g = window.__game, z = g.lpLink.split('#lestvica=')[1], L = await Lestvica.readLink(z), raw = JSON.parse(await Lestvica.unpack(z)).p, a = JSON.parse(await Lestvica.unpack(z1)).p[0];
     return { link: g.lpLink, name: g.S.name, screen: g.screen, p: L && L.packets.map(p => [p.name, p.t]), fwd: raw.length === 2 && raw[1][0] === a[0] && raw[1][1] === a[1] }; }, z1);
   T.check('the nickname kept as the driver\'s name; the link back: Tina\'s packet first, then Lisica\'s exactly as Lisica signed it; then the track step on Spa',
-    b3.name === 'Turbo Tina' && b3.screen === 'track' && J(b3.p) === J([['Turbo Tina', { 'spa@cs': [137570, 0, null] }], ['Lisica', { 'spa@cs': [136800, 0, null] }]]) && b3.fwd, J(b3));
+    b3.name === 'Turbo Tina' && b3.screen === 'track' && J(b3.p) === J([['Turbo Tina', { 'spa2@cs': [137570, 0, null] }], ['Lisica', { 'spa2@cs': [136800, 0, null] }]]) && b3.fwd, J(b3));
   const ROWS = J([['1', 'Lisica', '–', '2:16.800', ''], ['2', 'Turbo Tina', '–', '2:17.570', '+0.770']]), BEST = J([['1', 'Lisica', '2:16.800'], ['2', 'Turbo Tina', '2:17.570']]);
   for (const [w, h, how] of [[360, 640, 'upright'], [640, 360, 'on its side']]) {
     await pb.setViewportSize({ width: w, height: h }); await pb.waitForTimeout(700);

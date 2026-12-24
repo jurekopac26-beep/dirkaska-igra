@@ -1,7 +1,7 @@
 // Gudauri: an open road with four ways to drive it on one card, as Bâlea (def.modes: the race, the time trial, the duel in the traffic and the
 // run from the police). The road: the real line of the Georgian Military Road up through the ski village of Gudauri (Georgia, the Greater
 // Caucasus), at full scale and about 4.8 km: from ~1953 m up four hairpins (def.curves, the game's numbering from the bottom) on the open slopes
-// above the White Aragvi's valley, through the hotels of the upper village to ~2213 m before the first avalanche gallery. Its data as
+// above the White Aragvi's valley, through the hotels of the upper village to ~2207 m before the first avalanche gallery. Its data as
 // tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length
 // code (8 classes: the meadows, the planted pine, the village), the satellite colours, the village's buildings (the hotels and the apartment
 // blocks among them), the ski slopes' chair lifts, the power line across the road with its towers, the far view's grid. The open road's traffic
@@ -24,7 +24,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.name === 'Gudauri, Gruzija' && def.en.name === 'Gudauri, Georgia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1953 m up to the gallery (~2213 m), 4.7-4.85 km', Math.abs(def.alt[0] - 1953) < 15 && Math.abs(def.alt[1] - 2213) < 10 && T.raceLen > 4700 && T.raceLen <= 4850 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~1953 m up to the gallery (~2207 m), 4.7-4.85 km', Math.abs(def.alt[0] - 1953) < 15 && Math.abs(def.alt[1] - 2207) < 10 && T.raceLen > 4700 && T.raceLen <= 4850 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('gudauri'));
 
@@ -38,7 +38,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
   check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 4, the view over the Aragvi, the village, the gallery at the finish)',
     T.names.filter(q => /^Serpentina \d+ · \d\.\d{3} m$/.test(q.n)).length === 4 && T.names.some(q => q.n === 'Razgled na dolino Aragvija' && q.say) && T.names.some(q => q.n === 'Gudauri' && q.say) &&
-    /^Pred plazovno galerijo · 2\.21\d m$/.test(T.names[T.names.length - 1].n),
+    /^Pred plazovno galerijo · 2\.20\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
   // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them; nowhere steeper than ~10.5 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;

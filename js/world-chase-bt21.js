@@ -41,16 +41,17 @@
      coastal grass was one even face. So the coastal grass in tufts along the fence's foot (pale where it is dry); under the pines the
      needle litter with low cushions of young birch; out past the lawns the dry patches' pale straw tussocks and the damp patches' dark
      rushes, with bare sandy patches between them. */
+  const sopPe = (...a) => (API.peSop || tuft)(...a);   // (Pembrey's tufts of separate blades: js/world-pembrey.js)
   LOOK.pembrey = { seed: 21201, st: ['trava', 'locje', 'blazine', 'iglice', 'pesek'],
     edge: { ok: (c, sl) => sl >= 0.9 ? 0 : c === 0 || c === 2 ? 0.95 : c === 1 ? 0.8 : 0, n: [5, 8],
-      put: (S, x, y, z, h, R) => { if (R() < 0.25) { tuft(S.g(x, z), x, y, z, 0.3 + h * 0.22, 0.6 + h * 0.4, vary(S.c.rush, R, 0.03), R, 5); S.st.locje++; }
-        else { tuft(S.g(x, z), x, y, z, 0.4 + h * 0.28, 0.46 + h * 0.36, vary(mix3(S.c.grass, S.c.pale, 0.4 + R() * 0.6), R, 0.03), R, 5); S.st.trava++; } } },
+      put: (S, x, y, z, h, R) => { if (R() < 0.25) { sopPe(S.g(x, z), x, y, z, 0.3 + h * 0.22, 0.6 + h * 0.4, vary(S.c.rush, R, 0.03), R, 5); S.st.locje++; }
+        else { sopPe(S.g(x, z), x, y, z, 0.4 + h * 0.28, 0.46 + h * 0.36, vary(mix3(S.c.grass, S.c.pale, 0.4 + R() * 0.6), R, 0.03), R, 5); S.st.trava++; } } },
     mid: { ok: (c, sl, x, z, w) => sl > 1.0 ? 0 : c === 1 ? 0.7 : Math.max(c === 2 ? 0.55 : 0, 0.6 * open(c, x, z)), n: [3, 5], litter: 0.45, lit: 'needle', lr: [1.0, 2.2], ln: 'iglice', wood: true, litW: true,
       put: (S, x, y, z, h, R, w) => { if (w > 0.3 && R() < 0.4) { cushion(S.g(x, z), x, y, z, 0.4 + h * 0.4, 0.16 + h * 0.14, vary(mix3(S.c.birch, S.c.grass, R()), R, 0.03), R); S.st.blazine++; }
-        else { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.36 + h * 0.34, vary(mix3(S.c.grass, S.c.pale, R()), R, 0.03), R, 5); S.st.trava++; } } },
+        else { sopPe(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.36 + h * 0.34, vary(mix3(S.c.grass, S.c.pale, R()), R, 0.03), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl, x, z, w) => sl > 0.9 ? 0 : Math.max(c === 2 ? 0.5 : 0, 0.65 * open(c, x, z) * (1 - w * 0.5)), n: [3, 5], litter: 0.3, lit: 'sand', lr: [1.0, 2.0], ln: 'pesek',
-      put: (S, x, y, z, h, R) => { if (R() < 0.35) { tuft(S.g(x, z), x, y, z, 0.3 + h * 0.24, 0.6 + h * 0.4, vary(S.c.rush, R, 0.03), R, 5); S.st.locje++; }
-        else { tuft(S.g(x, z), x, y, z, 0.4 + h * 0.34, 0.4 + h * 0.36, vary(mix3(S.c.grass, S.c.pale, 0.4 + R() * 0.6), R, 0.03), R, 5); S.st.trava++; } } },
+      put: (S, x, y, z, h, R) => { if (R() < 0.35) { sopPe(S.g(x, z), x, y, z, 0.3 + h * 0.24, 0.6 + h * 0.4, vary(S.c.rush, R, 0.03), R, 5); S.st.locje++; }
+        else { sopPe(S.g(x, z), x, y, z, 0.4 + h * 0.34, 0.4 + h * 0.36, vary(mix3(S.c.grass, S.c.pale, 0.4 + R() * 0.6), R, 0.03), R, 5); S.st.trava++; } } },
     col: { grass: [0.42, 0.53, 0.25], pale: [0.7, 0.66, 0.42], rush: [0.34, 0.45, 0.21], birch: [0.4, 0.52, 0.24], needle: [0.48, 0.36, 0.22], sand: [0.72, 0.66, 0.5] } };
 
   /* each look's own LK.extra chained (after js/world-realizem-bt.js's): the bands on the shared builder's ground, never on the pits'

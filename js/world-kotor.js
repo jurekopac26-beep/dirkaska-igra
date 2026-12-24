@@ -12,6 +12,12 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kotor || !World.api.buildPrelaz) return;
   const API = World.api, LK = API.PL_LOOK.kotor;
+  // The retaining walls between the legs: masonry the whole height, from under the upper leg's verge down to the lower leg (the user's
+  // decision of 23. 12. 2026, »kamnit zid po vsej višini do spodnje ceste, brez brežine in grmov«). The shared look kept them 4 m high with a
+  // bank of rock and scrub below (bkCap); its bushes and oaks reached out over the lower leg's asphalt. Without it the shared builder
+  // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
+  // in js/world-prelaz.js.
+  LK.bkCap = 0;
 
   // the bay's grid (tools/proga/kotor-zaliv.py): heights above the sea, 0.5 m steps from -50 m, big-endian uint16 in base64; wet: runs of
   // dry and wet nodes in row order (the sea: the coastline's side near the shore, the model's flat 0 m away from it)

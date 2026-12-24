@@ -1,5 +1,6 @@
 // The cars' colours in a new profile (js/garage.js COLOR0, color0): every car keeps its own.
-//  - the 56 cars from before 23. 12. 2026 have exactly the colours they had then, the eight added that day theirs
+//  - the 56 cars from before 23. 12. 2026 have exactly the colours they had then, the eight added that day theirs; only graphite,
+//    silver and grey are the lighter ones offered since (user 23. 12. 2026, barve-avtov-1622 = B: 16, 17, 18 for 4, 8, 9)
 //  - every car of the garage (garaza.html) is written in the table, so a new car, the cheapest or the dearest, changes nobody's
 //  - every colour of the garage is one of the game's (js/game.js PLAYER_COLORS, the same order), none black or very dark
 //   node tests/garaza-barve.test.js
@@ -25,6 +26,8 @@ const OLD = {
 };
 const NEW = { mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10, slonmt: 10, hudournik: 8, srsen: 14 };
 
+const LIGHTER = { 4: 16, 8: 17, 9: 18 }, now = (k) => LIGHTER[k] != null ? LIGHTER[k] : k;
+
 const src = fs.readFileSync(path.join(ROOT, 'js', 'garage.js'), 'utf8');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + a); return s.slice(i, j); };
 // the garage's own lines: its colours, the order of its cars and each car's colour, for the models and prices given
@@ -32,7 +35,7 @@ const code = cut(src, 'const COLORS = [[', 'const model = (id)') + cut(src, 'con
 const garage = (Core, MODELS, PRICE) => new Function('Core', 'MODELS', 'PRICE', code)(Core, MODELS, PRICE);
 
 const Core = loadCore(path.join(ROOT, 'garaza.html')), PRICE = Core.CAREER.car, G = garage(Core, Core.MODELS, PRICE);
-const wrong = (g, T) => Object.keys(T).filter(id => !g.ORDER.includes(id) || g.color0(id) !== T[id]).map(id => `${id}: ${g.color0(id)}, not ${T[id]}`);
+const wrong = (g, T) => Object.keys(T).filter(id => !g.ORDER.includes(id) || g.color0(id) !== now(T[id])).map(id => `${id}: ${g.color0(id)}, not ${now(T[id])}`);
 check(`the ${Object.keys(OLD).length} older cars have their colours`, Object.keys(OLD).length === 56 && !wrong(G, OLD).length, wrong(G, OLD).join('; '));
 check('the eight cars of 23. 12. 2026 have theirs', !wrong(G, NEW).length, wrong(G, NEW).join('; '));
 const none = G.ORDER.filter(id => !Object.prototype.hasOwnProperty.call(G.COLOR0, id));
@@ -46,7 +49,7 @@ for (const [what, price] of [['cheapest', 1], ['dearest', 1e9]]) {
 
 const hex = (c) => '0x' + c.toString(16).padStart(6, '0'), luma = (c) => 0.299 * (c >> 16 & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255);
 const cols = G.COLORS.map(c => c[0]);
-const game = (cut(fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), 'const PLAYER_COLORS = [', '];').match(/0x[0-9a-f]{6}/gi) || []).map(Number);
+const game = (cut(fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), 'const PLAYER_COLORS = [', '];').replace(/\/\/.*/g, '').match(/0x[0-9a-f]{6}/gi) || []).map(Number);
 check('the garage\'s colours are the game\'s, in the same order', cols.join() === game.join(), `${cols.map(hex)} / ${game.map(hex)}`);
 const dark = G.ORDER.filter(id => { const c = cols[G.color0(id)]; return c == null || luma(c) < LUMA_MIN; });
 check(`no car's colour is black or very dark (luma >= ${LUMA_MIN})`, !dark.length, dark.join(', '));
