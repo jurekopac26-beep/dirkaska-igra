@@ -162,11 +162,15 @@ const Render = (function () {
         F(x + 0.003, y, w, h, o.col || black); for (let i = 1; i <= k; i++) F(x + 0.006, y - h / 2 + h * i / (k + 1), w * 0.96, 0.014, o.slatCol || [0.16, 0.16, 0.17]); } };
     return DELI.build(K, 'hauba', n, m, null);
   }
+  // (its body's sections on model M, and the option on them as the body draws it: a bare one (aluminium, carbon) lies lower, no stripes under it; oldMountMesh's too)
+  const RALLY_W = [0.95, 0.95, 0.96], RALLY_BARE = [3, 4, 9, 10, 11, 12, 16];
+  const rallySecs = (M) => { const def = BODIES.rally, sx = M.len / def.len, sz = M.wid / def.wid; return def.secs.map(q => ({ x: q[0] * sx, w: q[1] * sz, yb: q[2], ybelt: q[3], wt: q[4] * sz, yt: q[5], cr: q[6], k: q[7] })); };
+  const rallyHoodOn = (g, secs, M, n) => rallyHood(g, secs, M.len / BODIES.rally.len, M.wid / BODIES.rally.wid, n, carHi, RALLY_W, RALLY_BARE.includes(n) ? 0 : 0.014);   // (a painted one's vents, stripe and pins just over the stripes' decals)
   function rallyGeometry(M, color, band, hood) {
     const def = BODIES.rally, sx = M.len / def.len, sz = M.wid / def.wid;
-    const W = [0.95, 0.95, 0.96], K = [0.07, 0.07, 0.08], GLASS = [0.04, 0.05, 0.08];
+    const W = RALLY_W, K = [0.07, 0.07, 0.08], GLASS = [0.04, 0.05, 0.08];
     let B = colArr(color); if (B[0] * 0.3 + B[1] * 0.59 + B[2] * 0.11 > 0.78) B = [0.1, 0.26, 0.74];
-    const secs = def.secs.map(q => ({ x: q[0] * sx, w: q[1] * sz, yb: q[2], ybelt: q[3], wt: q[4] * sz, yt: q[5], cr: q[6], k: q[7] }));
+    const secs = rallySecs(M);
     const ring = (q) => [[q.x, q.yb, q.w * 0.93], [q.x, q.yb + 0.14, q.w], [q.x, q.ybelt, q.w], [q.x, q.yt, q.wt], [q.x, q.yt + q.cr, q.wt * 0.38], [q.x, q.yt + q.cr, -q.wt * 0.38], [q.x, q.yt, -q.wt], [q.x, q.ybelt, -q.w], [q.x, q.yb + 0.14, -q.w], [q.x, q.yb, -q.w * 0.93]];
     const g = new GB();
     // ---- body shell: white paint, whole glass panes (no small facets -> no sparkle), black louvred engine cover ----
@@ -231,11 +235,11 @@ const Render = (function () {
     glassBand(-1.45, -1.12, W);
     // hood: V-stripes from the front corners toward the windscreen, plus a black vent
     // (hood: the garage's bonnet in the stock one's place, oldHood: a painted one keeps the stripes, a bare one (aluminium, carbon) has none; the black vent is the stock bonnet's)
-    const bare = [3, 4, 9, 10, 11, 12, 16].includes(hood);
+    const bare = RALLY_BARE.includes(hood);
     if (!bare) topD([[1.86, 0.50], [1.86, 0.74], [0.76, 0.40], [0.76, 0.18]], B);
     if (!bare) topD([[1.86, -0.50], [1.86, -0.74], [0.76, -0.40], [0.76, -0.18]], B);
     if (!hood) topD([[1.28, -0.24], [1.28, 0.24], [1.02, 0.24], [1.02, -0.24]], K);
-    else rallyHood(g, secs, sx, sz, hood, carHi, W, bare ? 0 : 0.014);   // (a painted one's vents, stripe and pins just over the stripes' decals)
+    else rallyHoodOn(g, secs, M, hood);
     // roof: blue band at the back and diagonal side flashes
     topD([[-1.44, -0.62], [-1.44, 0.62], [-0.98, 0.62], [-0.98, -0.62]], B);
     topD([[0.30, 0.44], [0.30, 0.62], [-0.30, 0.62], [-0.05, 0.44]], B);
@@ -2369,6 +2373,7 @@ const Render = (function () {
   function deliMesh(M, id, n, color, own) {
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
     if (M && oldDeliHas(M)) return oldDeliMesh(M, id, n, color, own);   // (an old body: its ghost's)
+    if (M && !M.kit && M.def && M.def.mounts) return oldMountMesh(M, id, n, color, own);   // (an old loft body with places: BURJA R7, VIHAR V8, STRELA EV)
     if (!M || !M.kit || typeof DELI === 'undefined') return null;
     const E = kitEntry(M, true, { [id]: n }); if (!E.deli) return null;
     const grp = new THREE.Group(); grp.name = 'deli:' + id + n;
@@ -2450,7 +2455,7 @@ const Render = (function () {
   // stand-in look of the body's own sections (BODIES[M.body].secs, its axles where the old wheels stand) and only their triangles kept
   // (K.deli's tags, as deliMesh): one geometry to lay over the old body, the garage's (js/garage3d.js oldMountFit; the bodies with mounts.lupina are Render.oldDeli's, above). skip: elements drawn
   // elsewhere (the bonnet: LOFT_HOOD). Returns { geo, tail, ids: { id: [[a, b], ...] } } (vertex ranges per element), or null: nothing fitted
-  function oldMountDeli(M, deli, color, skip) {
+  function oldMountDeli(M, deli, color, skip, own) {   // (own: the options' triangles alone, without the housing round them, as deliMesh's)
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
     const B = M && !M.kit && BODIES[M.body], MO = M && M.def && M.def.mounts;
     if (!B || !B.secs || !MO || MO.lupina || typeof DELI === 'undefined' || !deli) return null;
@@ -2468,7 +2473,7 @@ const Render = (function () {
     } };
     let r; try { r = kitBuild(Mx, look, false, true, fit); } catch (e) { if (typeof console !== 'undefined') console.warn('oldMountDeli ' + M.id + ': ' + (e && e.message)); return null; }
     const g = kitRecolour(r.geo, color == null ? 0xc0392b : color, true, 0), D = g.userData.deli || {}, ids = {}; let N = 0;
-    const keep = []; for (const id in fit) { ids[id] = []; for (const [a, b] of (D[id] || []).concat(D[id + '+'] || [])) { ids[id].push([N, N + b - a]); keep.push([a, b]); N += b - a; } if (!ids[id].length) delete ids[id]; }
+    const keep = []; for (const id in fit) { ids[id] = []; for (const [a, b] of (D[id] || []).concat(own ? [] : D[id + '+'] || [])) { ids[id].push([N, N + b - a]); keep.push([a, b]); N += b - a; } if (!ids[id].length) delete ids[id]; }
     const out = new THREE.BufferGeometry();
     for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
       for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
@@ -2478,6 +2483,17 @@ const Render = (function () {
     // (tail: the lit parts of the option's tail lamps, the stand-in's tail mesh, for the garage to show in place of the stock lamps; the caller's to dispose)
     const tail = r.tail && ids.zadnje_luci && r.tail.attributes.position && r.tail.attributes.position.count ? r.tail : null; if (r.tail && !tail) r.tail.dispose();
     return { geo: out, ids, tris: N / 3, tail };
+  }
+  // (deliMesh of these three: option n of part id alone, the triangles oldMountDeli lays on the car, in the body's frame; BURJA R7's bonnet,
+  // which its own body draws (oldHood), by rallyHood on the same sections. New geometry at each call: the caller's. null: no shape of its own
+  // there: the wheels' parts, the looks (paint, tint, underglow), an option the car has no place for)
+  function oldMountMesh(M, id, n, color, own) {
+    if (typeof DELI === 'undefined') return null;
+    const grp = new THREE.Group(), body = () => matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 }), hood = id === 'hauba' ? oldHood(M, { hauba: n }) : 0; grp.name = 'deli:' + id + n;
+    if (hood) { const g = new GB(); rallyHoodOn(g, rallySecs(M), M, hood); grp.add(new THREE.Mesh(carAO(smoothNormals(g.geometry(), 38)), body())); }
+    else { const cl = DELI.clean({ [id]: n }, M), r = cl && cl[id] ? oldMountDeli(M, { [id]: cl[id] }, color, null, own) : null; if (!r) return null;
+      grp.add(new THREE.Mesh(r.geo, body())); if (r.tail) grp.add(new THREE.Mesh(r.tail, matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 }))); }
+    return grp;
   }
   // ---- the parts on the old loft bodies, laid on a car's mesh (makeCarMesh's v): the garage's (js/garage3d.js oldMountFit) and the race's
   // (makeView), one way. OLD_HIDE: the stock detail an option stands in for, by element, boxes [x0, x1, y0, y1, |z|0, |z|1] in the body's
