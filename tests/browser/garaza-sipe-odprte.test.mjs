@@ -8,7 +8,9 @@
 //  3. all shut, the windows up: the cracks exactly where they were laid
 // Only the garage's picture: nothing of the race, the core or the saved state is touched.
 //   node tests/browser/garaza-sipe-odprte.test.mjs [id,id ...]      (SIPE_SLIKE=<dir>: a picture of each named car, its panels open)
-// @run 240 s
+// Four parts for the time limit (a car takes some 25 s with a software GL): this file every fourth vehicle from the first, -2, -3, -4 the
+// others (SIPE_DEL=1..4; SIPE_DEL=0: all of them in one, some 30 min).
+// @run 540 s
 // @run with ^js\/(garage|garage3d|render)\.js$|^js\/garaza-detajl\/|^garaza\.html$
 import fs from 'fs';
 import { serve, launch, checker } from './lib.mjs';
@@ -30,8 +32,9 @@ try {
     localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: ids[0], lang: 'sl', sound: false, demo: false, flag: '', guide: 1 })); });
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  const order = (await page.evaluate(() => __garage.ORDER)).filter(id => !ONLY || ONLY.includes(id));
-  T.check('the garage: its vehicles listed', order.length > (ONLY ? 0 : 40), String(order.length));
+  const DEL = ONLY ? 0 : +(process.env.SIPE_DEL || 1), all = await page.evaluate(() => __garage.ORDER);
+  const order = all.filter((id, i) => ONLY ? ONLY.includes(id) : !DEL || i % 4 === DEL - 1);
+  T.check('the garage: its vehicles listed', all.length > 40 && order.length > (ONLY ? 0 : 10), `${order.length} of ${all.length}`);
   // (in the page: the car's cracks against its glass. gap: the farthest a crack vertex is from 1.4 cm off its glass vertex; moved: glass and
   // crack triangles more than 1 cm from where p0 / c0 had them)
   await page.evaluate(() => { window.__sipe = {
@@ -44,9 +47,9 @@ try {
           if (dg > 0.01) glass++; if (dc > 0.01) crack++; } });
       return { gap: +gap.toFixed(4), glass, crack, n, bad }; },
   }; });
-  const settle = async (ms) => { await page.waitForTimeout(ms); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+  const HIT = +(process.env.SIPE_HIT || 1), settle = async (ms) => { ms = ms * HIT; await page.waitForTimeout(ms); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
   const PARTS = ['doorL', 'doorR', 'trunk', 'tailgate', 'hood'], sum = { n: 0, withGlass: 0, carried: 0, panels: 0, bad: [], noCrack: [], windows: 0 };
-  for (const id of order) {
+  for (const id of order) { const t0 = Date.now();
     await page.evaluate(id => __garage.pickCar(id), id);
     const ok = await page.waitForFunction(id => { const c = __garage.G.cur; return c && c.M.id === id && c.v && c.v.body && !__garage.G.busy; }, id, { timeout: 90000 }).then(() => true, () => false);
     if (!ok) { sum.bad.push(id + ': not shown'); continue; }
@@ -74,13 +77,13 @@ try {
     await page.evaluate(() => __garage.G.openPart(null)); await page.waitForFunction(() => !__sipe.cmp(__s0).glass, null, { timeout: 15000 }).catch(() => {}); await settle(100);
     const z = await page.evaluate(() => { const c = __sipe.cmp(__s0), st = __garage.G.winState || {}; return Object.assign(c, { up: !(st.doorL > 0) && !(st.doorR > 0) }); });
     if (z.bad || z.gap > 0.002 || z.glass || z.crack || !z.up) sum.bad.push(`${id} shut again: ${JSON.stringify(z)}`);
-    console.log('  ' + JSON.stringify(row));
+    row.ms = Date.now() - t0; console.log('  ' + JSON.stringify(row));
   }
   T.check('every vehicle shown with its broken glass', sum.n === order.length, `${sum.n} of ${order.length}`);
   T.check('the cracks lie on the glass as laid, with every panel open, a window down, and all shut again', sum.bad.length === 0, sum.bad.slice(0, 12).join(' | '));
   if (!ONLY) {
-    T.check('panels opened across the garage, many with broken glass of their own', sum.panels > 60 && sum.carried > 20, JSON.stringify({ panels: sum.panels, carried: sum.carried, withCracks: sum.withGlass, noCracks: sum.noCrack }));
-    T.check('door windows lowered with their cracks', sum.windows > 10, String(sum.windows));
+    T.check('panels opened across the garage, many with broken glass of their own', sum.panels > 30 && sum.carried > 12, JSON.stringify({ panels: sum.panels, carried: sum.carried, withCracks: sum.withGlass, noCracks: sum.noCrack }));
+    T.check('door windows lowered with their cracks', sum.windows > 8, String(sum.windows));
   }
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
