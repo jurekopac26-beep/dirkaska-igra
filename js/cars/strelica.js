@@ -48,6 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.05, 0.13], x: [[-1.3, -0.38], [0.48, 1.18]], fit: true, dy: -0.36, sx: [-0.34, 1.15] },
       nalepke: { side: [[-1.4, -0.76], [0.5, 1.15]], y: [0.16, 0.36], hood: { x: [0.76, 1.12], z: [0.05, 0.15] } },
       celjusti: { r: [0.1, 0.187], a: [70, 125] },
+      zamasek: { x: 0.66, y: 0.639, z: 0, r: 0.045, top: true, part: 'body' },   // (the filler on the scuttle ahead of the screen: the garage's cap lying on it, face up)
       // (sklop 3 · skriti deli) the V8's bay under the cover: the battery on the floor beside the block, the turbo high beside the heads,
       // the control box on the block's rear end; the struts at the wheels, the bars on the floor
       akumulator: { x: 1.23, y: 0.15, z: 0, back: true }, turbo: { x: -0.55, y: 0.2, z: 0.235, twin: [-0.43, 0], ic: [-0.39, 0.17, 0] }, cip: { x: -0.98, y: 0.37, z: 0 },
@@ -120,7 +121,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const tp = [[-0.07, 0.125], [-0.068, 0.12], [-0.06, 0.1], [-0.04, 0.06]].map(([dx, dy], i) => [b[i][0] + dx, b[i][1] + dy, b[i][2]]);
           for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const q = [b[i], b[i + 1], tp[i + 1], tp[i]].map(p => [p[0], p[1], sd * p[2]]), c = mid(q); face(q, G, [2 * c[0] - 0.1, c[1], 2 * c[2]]); }
           const fy = L.topY(0.66, 0) + 0.004, oc = []; for (let i = 0; i < 8; i++) oc.push([0.66 + Math.cos(i * Math.PI / 4) * 0.045, fy, Math.sin(i * Math.PI / 4) * 0.045]);
-          face(oc, CH, [0.66, 2, 0]);   // (the fuel filler on the scuttle)
+          K.deli('zamasek', () => face(oc, CH, [0.66, 2, 0]));   // (the fuel filler on the scuttle; the garage's cap in its place: mounts.zamasek)
         });
         // ---- the cockpit (an open car's: in the outer block, in sight from above): the alloy dashboard under the scuttle (the big rev counter
         //      in the middle, two small dials a side, the ignition switch and the starter button under them), the wheel's three alloy spokes, hub and column, the seat's leather edge
@@ -198,7 +199,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // hoses along the frame, the oil tank over the gearbox, the starter and the oil filter on the block's flanks, the tubes of the space frame around it.
         // The garage's places stay free: the control unit behind the carburettors in the valley, the turbos on the flanks ahead of the starter, the
         // intercooler ahead of the block, the battery low in the nose.
-        K.part('body', () => K.inner(() => {
+        // (bay: true: the car's own engine bay behind the cockpit; the garage lifts the engine cover over it as others' bonnet)
+        K.part('body', () => {
           const EN = [0.45, 0.46, 0.48], CAM = [0.55, 0.12, 0.09];   // (the block, the cam covers in red crackle)
           const ALU = [0.66, 0.67, 0.69], BRASS = [0.72, 0.56, 0.24], RUB = [0.12, 0.12, 0.13], COP = [0.7, 0.42, 0.25], BAK = [0.33, 0.17, 0.1], FR = [0.36, 0.38, 0.41], CAN = [0.85, 0.8, 0.62];
           const rod = (a, b, r, col, n) => K.bar(a, b, r, col, { n: n || 3 }), pipe = (pts, r, col) => K.sweep(dia(r), pts, col);
@@ -239,8 +241,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([-1.14, 0.29, -0.145], [-1.14, 0.36, -0.145], 0.024, BRASS, { n: 6, capA: null });   // (the fuel pump on the box, its line to the rail)
             rod([-1.14, 0.36, -0.145], [-1.03, 0.5, -0.06], 0.005, COP); rod([-1.03, 0.5, -0.06], [-0.96, 0.507, 0], 0.005, COP);
           }
-        }));
-        K.box(-1.28, 0.16, 0, 0.42, 0.2, 0.24, 0, [0.42, 0.43, 0.45], null, false, { inner: true, part: 'body' });
+          K.box(-1.28, 0.16, 0, 0.42, 0.2, 0.24, 0, [0.42, 0.43, 0.45]);   // (the gearbox)
+        }, { inner: true, bay: true });
         // ---- the underside (the garage's view from below), all of it under the loft's floor and above the sills' lower edge, in the
         //      inner block: the riveted alloy undertray from the front cross-member to the seat's bulkhead, the seat tank's belly in its
         //      cut-out on two straps; behind the bulkhead the bay open: the frame's lower tubes and cross tubes, the dry sump, the bell

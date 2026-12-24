@@ -8,7 +8,7 @@ import { menuTest } from './menu-lib.mjs';
 await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 6. the layouts: upright (360 x 640 and 412 x 915), on its side (915 x 412 and 640 x 360): the menu, the track step, the quick list, the Earth
   for (const [w, h] of [[360, 640], [412, 915], [915, 412], [640, 360]]) {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič, a test track since 6. 11. 2026, has none)
+    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič has none)
     await page.emulateMedia({ reducedMotion: 'reduce' });   // (the slide-in of a screen is off: it would still be on its way, and the screen 8 px low, when measured)
     await ready(page);
     const title = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const b = [...root.querySelectorAll(".title-panel button")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, w: innerWidth, h: innerHeight, over: b.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length };');
@@ -17,7 +17,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const md8 = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const c = [...root.querySelectorAll(".t-sub .mode")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, h: innerHeight, cut: c.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length, n: c.length };');
     T.check(`${w}x${h}: the eight modes fit their panel`, md8.top >= -0.5 && md8.bottom <= md8.h + 0.5 && md8.cut === 0 && md8.n === 8, JSON.stringify(md8));
     await click(page, 'mode:race'); await page.click('.thead [data-act="back"]');
-    await nuPick(page, 'vrsic');   // (Vršič, a test track since 6. 11. 2026: behind NEUPORABNO, the longest hidden track, its list's last)
+    await page.evaluate(() => { __game.S.track = 'vrsic'; }); await click(page, 'single');   // (Vršič, in the ordinary list again since 24. 12. 2026: a long open road with its map and heights)
     await click(page, 'cam:2');   // (the flyover)
     await page.waitForTimeout(500);
     // the track step: upright the picture from the top of the screen (the head over it) to the row, then the row, the yard, the neighbours
@@ -62,7 +62,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       (side ? Math.abs(g.gr.l - g.st.l - e8) < 0.6 && Math.abs(g.gr.t - g.st.t - e8) < 0.6 : Math.abs(g.gr.l - g.hb.l) < 0.5 && Math.abs(g.gr.w - (g.H > 700 ? 78 : 64)) < 0.5 && g.gr.w < g.hb.w && g.gr.t >= g.hb.b + 8), JSON.stringify({ gr: g.gr, st: g.st, hb: g.hb, grw: g.grw, wx: g.wx }));
 
     // the whole route and the names of its flags inside the picture; the neighbours (on its side their cards) at the same place on the next track. (An open road's map
-    // turned to run up the frame: on Pikes Peak, below. Vršič, a test track since 6. 11. 2026 (behind NEUPORABNO), is drawn as the test tracks are, not turned)
+    // turned to run up the frame: on Pikes Peak, below.)
     const MEASURE = `
       const c = (e) => { const r = e.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
       const st = root.querySelector("#track-stage"), pic = st.querySelector(".dio"), svg = st.querySelector(".topmap svg");
@@ -101,12 +101,12 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], tight = [], shape = []; let maps = 0, pk = null, fr = null;
     for (let k = 0; k < ids.length; k++) {
       const id = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
-      if (await page.evaluate((id) => !!(window.ROUTES || {})[id] && !Core.TRACKS.find(d => d.id === id).test, id)) {   // (the test tracks aside)
+      if (await page.evaluate((id) => !!(window.ROUTES || {})[id] && window.MENU.stanje(Core.TRACKS.find(d => d.id === id)) !== 'test', id)) {   // (the test tracks aside)
         await page.waitForTimeout(300);
         const m = await ev(page, MEASURE);
         if (id === 'pikes') { pk = m; fr = await ev(page, 'const st = root.querySelector("#track-stage"), g = st.querySelector(".hgraph"); return g ? { c: getComputedStyle(g).boxShadow, v: getComputedStyle(st).getPropertyValue("--vc").trim(), k: [...st.classList].find(c => /^v-/.test(c)) || "" } : null;'); }   // (the height graph's frame, checked below)
         if (side && m.names) {   // (on its side, camera 1: an open road's map turned in its card, every card its size)
-          const open = await page.evaluate((id) => { const d = Core.TRACKS.find(x => x.id === id), R = (window.ROUTES || {})[id]; return !d.test && !d.rally && !d.descent && !!d.open && !!(R && R.open); }, id);
+          const open = await page.evaluate((id) => { const d = Core.TRACKS.find(x => x.id === id), R = (window.ROUTES || {})[id]; return window.MENU.stanje(d) !== 'test' && !d.rally && !d.descent && !!d.open && !!(R && R.open); }, id);
           if (m.tall !== open) tallBad.push(id);
           if (m.tall) { talls.push(id); if (m.hit.length) (m.tight && m.hit.join() === 'weather' ? tight : hits).push(id + ': ' + m.hit.join(' ')); }
           if (Math.abs(m.st.h - 236 * g.k) > 1 || Math.abs(m.st.w - 384 * g.k) > 1) shape.push(id);
@@ -132,7 +132,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // the quick list (sklop 8): upright a sheet from the bottom the screen's width, on its side a panel at the right the screen's height;
     // its buttons big enough for a finger, the flags and the countries' names not cut; a country's tracks and a track's card in it, the
     // card's Select and Race! in sight without scrolling. (21. 12. 2026: Italy, Livorno and Toskana made real here with a place, as in
-    // menu-2's quick list: no country has two tracks any more)
+    // menu-2's quick list)
     await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });
     await page.click('.trow .flag button');
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });   // (on: slid in)
@@ -275,10 +275,11 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the Earth opened in a turn: the turn done at once (the next track), no old screen left; the screen rests under the Earth',
       e1.from === 'spa' && e1.mid.turning && e1.mid.id === 'spa' && e1.id === next && idle(e1.ring) && e1.scr === 1 && zr, JSON.stringify({ e1, zOk, zr }));
     await page.keyboard.press('Escape'); await zem(page, 0).catch(() => null); await page.waitForTimeout(300);
-    // a track picked in the quick list (Japan, its only track Hakone: the card at once, Select): its card turns in from its side
+    // a track picked in the quick list (Japan, Hakone, Select): its card turns in from its side
     await page.click('.trow .flag button');
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });
     await page.click('.izb-c[data-c="Japan"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
+    await page.click('.izb-t[data-t="hakone"]'); await page.waitForFunction(() => MenuIzbor.depth() === 3, null, { timeout: 10000 });
     const w6 = await tap('.izb-sel');
     const izOff = await page.waitForFunction(() => !MenuIzbor.isOpen(), null, { timeout: 10000 }).then(() => true).catch(() => false);
     T.check('a track picked in the quick list (Hakone): its card turns in from its side, then rests; the list closed',
@@ -503,7 +504,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // a track with only its map (the shortest such circuit of the game): its point at the flyovers' even 326 m/s all the way, at the finish
     // straight on into a new lap (no wait; the user's choice 10. 11. 2026: »Da, povsod enako«); its trail the loop's: the last 1500 m behind
     // the point (round the start line), its further half narrowing to nothing
-    const mo = await page.evaluate(() => Menu.debug().list.filter(id => { const R = window.ROUTES[id], d = Core.TRACKS.find(x => x.id === id); return R && !R.fly && !R.open && d && !d.test && !d.pending; }).sort((a, b) => window.ROUTES[a].len - window.ROUTES[b].len)[0]);
+    const mo = await page.evaluate(() => Menu.debug().list.filter(id => { const R = window.ROUTES[id], d = Core.TRACKS.find(x => x.id === id); return R && !R.fly && !R.open && d && !window.MENU.stanje(d); }).sort((a, b) => window.ROUTES[a].len - window.ROUTES[b].len)[0]);
     if (mo) {   // (none once every real circuit has its flyover: then nothing to check here)
       const wayM = await page.evaluate((id) => { const d = Menu.debug(), n = d.list.length, f = (d.list.indexOf(id) - d.trackIdx + n) % n; return f <= n - f ? 'track:1' : 'track:-1'; }, mo);
       for (let k = 0; k < 80 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) !== mo; k++) await click(page, wayM);

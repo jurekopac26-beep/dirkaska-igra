@@ -169,6 +169,7 @@ try {
 
   // 6b. rain: the weather row on the track screen; a race at Spa in the rain (every car on rain tyres: the wet grip, a little less as they wear; the streaks drawn, spray behind
   //     the cars), the title demo follows the setting; back to dry, the next race is dry again
+  //     (no birds in either: Spa is a circuit, World.noAnimals, the user's choice of 4. 12. 2026, docs/ptice.md; a road's birds, gone in the rain and back in the dry, in 6c)
   if (DVA) {
     const row = await page.evaluate(() => [...document.querySelectorAll('[data-set="weather"] button')].map(b => b.textContent + (b.classList.contains('sel') ? '*' : '')).join(' | '));
     T.check('weather row: Suho (selected) | Dež | Naključno | Menljivo | Nevihta', row === 'Suho* | Dež | Naključno | Menljivo | Nevihta', row);
@@ -190,7 +191,7 @@ try {
       // (every car on slicks with the dry grip of its compound, Core.TYRE_CMP: the soft's a little more than 1, the medium's 1, the hard's less)
       const dryGrip = (c) => { const K = c.ty && c.ty.k === 'dry' ? Core.TYRE_CMP[c.ty.c] : null; return !!K && Math.abs(c.wet - K.g * (1 - K.loss * c.ty.wear)) < 1e-9; };
       return { rain: window.__game.race.rain, wet: window.__game.race.cars.every(dryGrip), drawn: Render.raining, birds: Render.birds.mesh.visible, clouds: Render.world.dyn.clouds.K.value, marks }; });
-    T.check('title demo in the rain with the setting, dry again without it; the next race dry (slicks with their dry grip, birds, cloud shadows, tyre marks)', d.demo === 1 && d.drawn && d2.demo === 0 && !d2.drawn && r2.rain === 0 && r2.wet && !r2.drawn && r2.birds && r2.clouds > 0.1 && r2.marks > 5 && errors.length === e0, JSON.stringify({ d, d2, r2 }));
+    T.check('title demo in the rain with the setting, dry again without it; the next race dry (slicks with their dry grip, cloud shadows, tyre marks; no birds over a circuit)', d.demo === 1 && d.drawn && d2.demo === 0 && !d2.drawn && r2.rain === 0 && r2.wet && !r2.drawn && !r2.birds && r2.clouds > 0.1 && r2.marks > 5 && errors.length === e0, JSON.stringify({ d, d2, r2 }));
   }
 
   // 6. a Pikes Peak time trial to the finish: the record is stored under 'pikes2@cs'
@@ -228,7 +229,7 @@ try {
       `"${r.sub}", Yellow House record ${r.rec && r.rec.jumpRec} m, ${r.calls} co-driver calls`);
   }
 
-  // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs,
+  // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs, no birds,
   //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
   if (DVA) {
     const r = await page.evaluate(async () => {
@@ -239,18 +240,18 @@ try {
       g.onAction('start');
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'ouninpohja'); k++) await wait(100);
       await frame();
-      const W = Render.world.dyn.wet, drawn = !!(g.race.rain && Render.raining && W && W.puddles.visible);
+      const W = Render.world.dyn.wet, drawn = !!(g.race.rain && Render.raining && W && W.puddles.visible), birdsWet = Render.birds.mesh.visible;
       g.sim(2, true); const onRoad = g.race.track.inRain === true;
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await wait(0); }
       await wait(800);
-      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
+      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); document.querySelector('[data-set="weather"] button[data-v="dry"]').click(); await wait(600); await frame();
-      out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible;
+      out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible; out.birdsDry = Render.birds.mesh.visible;
       return out;
     });
-    T.check('Ouninpohja in the rain: puddles drawn and on the road, finishes, its own record in the rain, back to dry',
-      r.drawn && r.onRoad && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && / v dežju/.test(r.sub) && r.dry,
-      `puddles drawn ${r.drawn}, on the road ${r.onRoad}, time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}", dry again ${r.dry}`);
+    T.check('Ouninpohja in the rain: puddles drawn and on the road, finishes, its own record in the rain, back to dry; no birds in the rain, back in the dry',
+      r.drawn && r.onRoad && !r.birdsWet && r.birdsDry && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && / v dežju/.test(r.sub) && r.dry,
+      `puddles drawn ${r.drawn}, on the road ${r.onRoad}, time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}", dry again ${r.dry}, birds in the rain ${r.birdsWet}, in the dry ${r.birdsDry}`);
   }
 
   // 6d. Vršič: one card, four ways to drive it (the switch Dirka / Kronometer / Promet / Policija on the card). Kronometer: the time trial alone

@@ -7,9 +7,15 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | osnutek 22. 12.; misija 10 tu na Ujarrásu, nadomesti jo Tatev (naslednja vrstica) |
+| Misija 10 »Pobegla čreda« na progi Tatev, Armenija (uporabnik 24. 12., B668) | biketraveler | `popravek/misija-10-tatev-2412` (nad `zamrznitev/harju-2`) | brez | pripravljeno 24. 12.: slike v `docs/slike/misija-10-tatev/` |
+| Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 (osnutek) | pripravljeno za pregled 24. 12.: na svežem `main` (po #2275 in #1753); samo garaža, modeli in dirka nespremenjeni. |
+| Garaža: zadnja stranska in drsna vrata, izrezana iz lupine samo v garaži (drugi del) | jure.kopac26 | `garaza/vrata-sipe-2-2412` | še ni PR | v delu 24. 12.: nad #2279; vsako vozilo z zadnjimi vrati jih odpre posebej, šipa v njih se spusti. |
 | Biķernieki, Latvija: ograje parka, zidovi, drevoredi in drobne stvari po OSM (do ~62 m) | jure.kopac26 | `dodelava/bikernieki-resnica` | #1832 (osnutek) | v delu 21. 12.: samo nove datoteke; trasa, obcestje in golden so v #1267, #1534 in #1548 |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
+| Garaža: lebdeči deli (K167): zadnje luči 2 in 3, krilo 3 in 4, pokrov 14 | biketraveler | `garaza/deli-lebdeci-2412` | brez PR | končano 24. 12., slike na `slike/deli-lebdeci-2412`; nosilec krila za OSTRI (`lok: 0.6`) čaka na `garaza/deli-promet-2-b-2412` |
+| Nočni ostanki 24. 12.: `share` šteje proge kot igra, `deli` v šestih delih in hitreje | partyslo | `popravek/nocni-ostanki-2412` | brez PR | pripravljeno 24. 12.: samo testi; PR odpre jure.kopac26 |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
@@ -18,7 +24,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | partyslo | razne | #1077, #1081, #1191, #1314, #1917 | Ready 1, osnutkov 4 (22. 12.). |
 | Igra: avti, promet, načini in meni | croatiadata | razne | #1067 | Ready (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Zbirni PR | biketraveler | `zbirna/*` | #758, #1584, #1622, #1815, #2260 | Ready 0, osnutkov 5 (22. 12.). |
-| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2259, #2262, #2263, #2264, #2266, #2267 | Ready 4, osnutkov 6 (22. 12.). |
+| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2259, #2262, #2263, #2264, #2266, #2267, #2275 | Ready 4, osnutkov 6 (22. 12.); #2275 (havbe 2) osnutek 24. 12.. |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1356, #1369, #1585, #1701 | Ready 0, osnutkov 5 (22. 12.). |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
 | Realizem | biketraveler | `realizem/*` | #1490, #1581, #1816 | Ready 1, osnutkov 2 (22. 12.). |
@@ -39,6 +45,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Posodobitev vseh 67 nezamrznjenih prog po resničnosti (uporabnik 22. 12.; ena proga = en PR) | partyslo | `dodelava/*-resnica`, `resnicnost/*` | #2089, #2093 | Osnutki 22. 12.; čakajo golden. Popisi na #1627. |
 | Popravki `main` in vožnje | biketraveler | `popravek*/…` | #1394 | Ready (23. 12.). |
 | Popravki `main` in vožnje | jure.kopac26 | `popravek*/…` | #1342, #2087, #2113, #2159 | Ready 0, osnutkov 4 (22. 12.). |
+| Ohranjene zamrznjene proge v meniju, Giza in Harju za NEUPORABNO (uporabnik 24. 12.) | jure.kopac26 | `popravek/meni-ohranjene-proge-2412` | #2272 | Osnutek (24. 12.). |
 | Popravki `main` in vožnje | partyslo | `popravek*/…` | #2100, #2107, #2114, #2164 | Ready 0, osnutkov 4 (22. 12.). |
 | Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2117, #2118, #2119, #2120, #2121, #2122, #2129, #2132, #2136, #2138, #2146, #2150, #2152, #2160, #2163, #2194, #2234, #2251 | Ready 0, osnutkov 21 (22. 12.). #2163 vsebuje #2117 in #2190, #2120 vsebuje #2077. |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2127, #2130, #2131, #2137, #2144, #2149, #2236 | Ready 1, osnutkov 6 (22. 12.). |
@@ -66,7 +73,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki C: izboljšave trkov (#1627): ogrodje, podatki o snovi, prikolica, beg, drsenje ob ograji | partyslo | `trki/c0-*`, `c1-*`, `c4-*`, `c5-*`, `c6-*` | #2148, #2151, #2153, #2157, #2171 | Osnutki (23. 12.), veriga nad #2148. |
 | Trki C2: odziv ograje po snovi (jeklo, beton, gume) | partyslo | `trki/c2-snov-odziv` | #2166 | Osnutek (23. 12.) na #2153; čaka pregled in c1. |
 | Trki C3: čelni trk v začetek zidu | partyslo | `trki/c3-celo-zidu` | #2169, #2252 | Osnutka (23. 12.); čaka #2153. |
-| Trki C7: Realistična v boksih (`KR_PIT`) | partyslo | `trki/c7-boksi` | #2162 | Osnutek (23. 12.); čaka #2151 in odgovor na kartico `trki-c-boksi-2312`. |
+| Trki C7: Realistična v boksih (`KR_PIT`) | partyslo | `trki/c7-boksi` | #2162 | Osnutek (23. 12.); kartica 72 odgovorjena (prosojni avti ostanejo), čaka #2151 in ponovni pregled. |
 | Trki C10: jedro za delitev udarca po spletu | partyslo | `trki/c10-splet-jedro` | #2155 | Osnutek (23. 12.), v igri še izklopljeno; čaka #2148 in c11. |
 | Trki C11: sporočilo o trku med telefonoma po spletu | partyslo | `trki/c11-splet-sporocilo` | #2167 | Osnutek (23. 12.) na #2155; čaka c10 in kartico `trki-c-splet-2312`. |
 | Trki C8: v Novi se zadeti avto v Realistični bolj zasuka | partyslo | `trki/c8-nova-zasuk` | #2208 | Osnutek (23. 12.) na #2157. |
@@ -78,6 +85,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zamrznjena proga Harju, Finska | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (22. 12.). |
 | Kanaba, Uganda: dodelava realizma (B276) | biketraveler | `dodelava/kanaba-odgovori` (nad #2056) | – | narejeno 23. 12., brez PR; ostaneta ograja pri 2384 L (#2119) in konec zidu pri 4540 L (po #2058). |
 | Kanaba, Uganda: druga faza realizma (B381) | biketraveler | `dodelava/kanaba-faza-2` (nad `dodelava/kanaba-odgovori`) | – | narejeno 23. 12., brez PR: ustji 2384 L in 4700 D, vrzel 4681 D; vprašanja v `docs/proge/kanaba.md`. |
+| K178: notranjosti pri odprtih vratih, sveženj 3 (13 vozil iz tabele »Manjše« popisa) | biketraveler | `grafika/notranjost-3-2412` | brez (PR se ne odpira) | 24. 12.: luknje pri nogah, pragu in ohišjih koles zaprte v okviru meje trikotnikov; slike pred/po v `docs/slike/notranjost-3/`. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

@@ -17,7 +17,8 @@
 //    while a car is on its way out of the lane and another comes along the circuit to where they meet (within 4 s of it), its cloth gone
 //    otherwise; the light red while the safety car comes past the way out.
 // 3. 87 the car's dirt: on the grass it builds up (four wheels, a second: more than 0.012), its colour halfway to the mud's (dirtW ~0.55),
-//    on gravel a light dust (0.15), through a puddle or in the rain mud (1); not on the asphalt or the cobbles.
+//    on gravel a light dust (0.15), through a puddle or in the rain mud (1); the grass and the gravel, soft, three times as fast as a
+//    puddle or a makadam road (soft in js/render.js, #2140: a car back from them is dirtier); not on the asphalt or the cobbles.
 // 4. 5a the player's flag: the profile name's first three letters, letters only (»7 Žan-Luka« ŽAN); no name: IGR.
 //   node tests/browser/pitkit.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -151,8 +152,8 @@ try {
       for (let k = 0; k < 30; k++) Render.frame(1 / 30, 1, P, 'chase', {}); const r = [+v.dirtU.value.toFixed(4), +v.dirtW.value.toFixed(2)]; for (let k = 0; k < 4; k++) P.ws[k] = ws[k]; return r; };
     out.asphalt = run(0); out.grass = run(2); out.gravel = run(3); out.puddle = run(6); out.cobbles = run(7); Render.scene.visible = true;
     return out; });
-  T.check('87 the dirt: on the grass it builds up (more than 0.012 a second on four wheels, standing), halfway to mud\'s colour; gravel a light dust, a puddle mud; none on the asphalt or the cobbles',
-    D.asphalt[0] === 0 && D.cobbles[0] === 0 && D.grass[0] > 0.012 && Math.abs(D.grass[1] - 0.55) < 0.02 && Math.abs(D.gravel[1] - 0.15) < 0.02 && Math.abs(D.puddle[1] - 1) < 0.02 && D.puddle[0] > D.grass[0] * 0.99, JSON.stringify(D));
+  T.check('87 the dirt: on the grass it builds up (more than 0.012 a second on four wheels, standing), halfway to mud\'s colour; gravel a light dust, a puddle mud (it too more than 0.012); the grass and the gravel three times as fast as the puddle (#2140); none on the asphalt or the cobbles',
+    D.asphalt[0] === 0 && D.cobbles[0] === 0 && D.grass[0] > 0.012 && Math.abs(D.grass[1] - 0.55) < 0.02 && Math.abs(D.gravel[1] - 0.15) < 0.02 && Math.abs(D.puddle[1] - 1) < 0.02 && D.puddle[0] > 0.012 && [D.grass, D.gravel].every(d => Math.abs(d[0] / D.puddle[0] - 3) < 0.05), JSON.stringify(D));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran through', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' '));
