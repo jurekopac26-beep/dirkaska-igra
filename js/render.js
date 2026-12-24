@@ -2752,6 +2752,47 @@ const Render = (function () {
     return [sx, sy, sz];
   }
 
+  // THE OLD BODIES' PANES (#2098 K138; Core.PANE, the lists in js/core.js PANES_OLD): each pane of an old model's own body on its own
+  // glass, so one pane a big knock frosts and cracks, not its whole group. A pane: [x0, x1, y0, y1, |z| at most (0: any), a second
+  // group its glass is also found in (-1: none)]: the glass triangles (findGlass, the pane's group) with every corner inside x0..x1
+  // and y0..y1 (car frame, metres, the body as built) and their middle on the pane's side; the dark trim the colours also find (the
+  // floor, a scoop, the light bar, a snorkel) is no pane's and stays as it is. Read once a view, before its body is dented
+  const OLD_PANES = {
+    kaze: { W: [0.3, 0.98, 0.84, 1.27, 0.67, -1], R: [-1.02, -0.3, 0.86, 1.25, 0.67, -1], D: [-0.3, 0.98, 0.74, 1.24, 0, -1], Q: [-1.02, -0.3, 0.74, 1.24, 0, -1] },
+    rally: { W: [0.36, 0.75, 0.93, 1.4, 0.67, -1], D: [-0.83, 0.75, 0.8, 1.39, 0, -1], Q: [-1.91, -0.83, 0.8, 1.39, 0, -1] },
+    formula: { W: [-0.03, 0.3, 0.83, 0.86, 0.3, -1] },
+    lm: { W: [0.22, 1.28, 0.58, 1.07, 0, -1], D: [-0.45, 0.8, 0.76, 1.07, 0, -1] },
+    muscle: { W: [-0.12, 0.62, 0.93, 1.33, 0, -1], R: [-1.9, -1.08, 0.97, 1.24, 0, -1], D: [-0.12, 0.62, 0.85, 1.3, 0, -1], Q: [-1.02, -0.12, 0.85, 1.3, 0, -1] },
+    ev: { W: [0.34, 1.1, 0.77, 1.16, 0, -1], S: [-0.3, 0.34, 1.13, 1.18, 0, 0], R: [-1.28, -0.3, 0.97, 1.18, 0, -1], D: [-0.3, 1.1, 0.71, 1.15, 0, -1], Q: [-1.28, -0.3, 0.71, 1.15, 0, -1] },
+    truck: { W: [0.34, 1.02, 1.3, 1.79, 0.75, -1], R: [-0.88, -0.83, 1.3, 1.62, 0, -1], D: [-0.8, 1.02, 1.18, 1.76, 0, -1] },
+  };
+  // a view's panes on its glass: T[i][k] the triangles of pane i in group k (null: not one of these bodies, or a list that is not its own)
+  function oldPanes(v, M) {
+    const B = OLD_PANES[M.id], PL = M.panes; v.op = { gt: v.glassTris, T: null, c: [null, null, null, null] };
+    if (!B || !PL || v.kit) return null;
+    const p = v.body.geometry.attributes.position.array, e = 0.015, T = [];
+    for (const q of PL) { const b = B[q.id] || B[q.id.slice(0, -1)], t4 = [[], [], [], []]; T.push(t4); if (!b) return null;
+      for (const k of b[5] >= 0 ? [q.g, b[5]] : [q.g]) for (const t of v.glassTris[k]) { let ok = true, cz = 0;
+        for (let n = 0; n < 3; n++) { const i = t * 9 + n * 3; if (p[i] < b[0] - e || p[i] > b[1] + e || p[i + 1] < b[2] - e || p[i + 1] > b[3] + e) ok = false; cz += p[i + 2] / 3; }
+        if (ok && !(b[4] && Math.abs(cz) > b[4]) && !(q.g === 2 && cz > 0) && !(q.g === 3 && cz < 0)) t4[k].push(t); } }
+    return (v.op.T = T);
+  }
+  // group k's crack decal over its broken panes alone (crackDecal lays it on the group's v.glassTris: those of the broken panes for the call)
+  function oldCrack(v, k, own) {
+    const T = v.op.T, pb = v.paneB, all = v.glassTris[k], L = []; for (let i = 0; i < T.length; i++) if (pb[i]) for (const t of T[i][k]) L.push(t);
+    v.glassTris[k] = L; try { return own ? ownRnd(() => crackDecal(v, k)) : crackDecal(v, k); } finally { v.glassTris[k] = all; v.op.c[k] = v.crack[k]; }
+  }
+  // pane i breaks: its own glass frosted (breakWindow's frost), its group's decal over the broken ones, the shards from its middle
+  function oldBreak(v, i, c, x, y, z, h) {
+    const T = v.op.T[i], geo = v.body.geometry, col = geo.attributes.color.array, p = geo.attributes.position.array; let sx = 0, sy = 0, sz = 0, m = 0;
+    for (let k = 0; k < 4; k++) { if (!T[k].length) continue;
+      for (const t of T[k]) for (let q = 0; q < 3; q++) { const j = t * 9 + q * 3; col[j] = col[j] * 0.55 + 0.42 * 0.45; col[j + 1] = col[j + 1] * 0.55 + 0.46 * 0.45; col[j + 2] = col[j + 2] * 0.55 + 0.5 * 0.45; sx += p[j]; sy += p[j + 1]; sz += p[j + 2]; m++; }
+      const first = !v.winBroken[k]; v.winBroken[k] = 1; oldCrack(v, k, !first); }   // (the group's first: named as breakWindow's decal ever was, the next ones without Math.random)
+    if (!m) return; geo.attributes.color.needsUpdate = true; sx /= m; sy /= m; sz /= m;
+    const ch = Math.cos(h), sh = Math.sin(h), wx = x + sx * ch - sz * sh, wz = z + sx * sh + sz * ch;
+    for (let n = 0; n < 18; n++) particles.emit(wx, y + sy, wz, c.vx * 0.5 + (Math.random() - 0.5) * 5, 1 + Math.random() * 3, c.vz * 0.5 + (Math.random() - 0.5) * 5, 0.8 + Math.random() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+  }
+
   // clone of the shared car paint + a dirt uniform (dust/mud climbs up from the sills), the scratches (uScr) and the char (uChar: CHAR_GLSL;
   // userData.char, the view's charU). A kit body's inside (its attribute aIn: 128 / 255 on the lining, the cabin, the engine bay) gets no
   // dirt and no scratches and is matte (no clear coat's sky, no glint, no highlight: it stays dark; the char it gets). A body without aIn
@@ -7945,6 +7986,10 @@ const Render = (function () {
       if (v.xOn || XC.glass) { const ox = k < 2 ? ch : -ch, oz = k < 2 ? sh : -sh; xShards(12, wx + ox * 0.35, y, wz + oz * 0.35, [ox, oz], c.vx, c.vz, k < 2 ? XSH_LENS : XSH_TAIL); }   // (Razbijanje · nov način: the lamp's pieces on the road, lit: a tail lamp's red)
     }
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
+    // (K138: an old body with its own list, the frosted glass: each pane on its own glass, oldBreak; marked in paneB, so the loop below passes it)
+    const OP = !v.kit && !v.xp && !XC.glass && c.m.panes && OLD_PANES[c.m.id] && v.glassTris ? (v.op && v.op.gt === v.glassTris ? v.op.T : oldPanes(v, c.m)) : null;
+    if (OP) { const PL = c.m.panes, po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
+      for (let i = 0; i < PL.length; i++) if (!pb[i] && ((po && po[i]) || c.winOut[PL[i].g])) { pb[i] = 1; oldBreak(v, i, c, x, y, z, h); } }
     // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
     // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
     // frosted glass: its group's with the first of its panes; Razbijanje · nov način: one pane of its group a pane
@@ -7961,6 +8006,7 @@ const Render = (function () {
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
     else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
     if (v.roofStep !== r0 || v.crackDirty) { for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].length && (v.roofStep !== r0 || v.crackDirty[k])) ownRnd(() => crackDecal(v, k)); v.crackDirty = null; }   // (a broken pane's glass moved since its crack decal was laid (the roof sank, a dent): laid again on it, never hanging in the air)
+    if (OP) for (let k = 0; k < 4; k++) if (v.crack[k] && v.crack[k] !== v.op.c[k]) oldCrack(v, k, true);   // (K138: a decal laid again over the whole group: over its broken panes alone)
     const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * (rk ? 0.05 : 0.25) >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
     if (v.kit) return;

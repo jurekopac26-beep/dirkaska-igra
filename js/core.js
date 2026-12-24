@@ -2021,6 +2021,25 @@ const Core = (function () {
   ];
   { const C0 = { pico: 'mali', p206: 'mali', kaze: 'sportni', vortex: 'sportni', strega: 'super', rally: 'reli', formula: 'dirkalni', lm: 'dirkalni', muscle: 'klasika', ev: 'elektricni', truck: 'teren' };
     for (const M of MODELS) M.cat = C0[M.id]; }   // (not a Car field: the golden digests never see a model's own keys)
+  // THE PANES of the old models (#2098 K138; they have no file in js/cars, so their lists are here, read as a def's `sipe` is: model.panes,
+  // Core.PANE below): every pane the body really has, by the body as it is drawn (js/render.js OLD_PANES lays each on its own glass).
+  // KAZE RS and VIHAR V8: windscreen, rear window, a door window and a quarter window a side; BURJA R7: windscreen, a door window and
+  // the long rear side window a side (its tailgate has no glass); STRELA EV: windscreen, the glass roof (S), rear window, a front and a
+  // rear door window a side; SAMUM 4x4: windscreen, the cab's rear window, one window a side; TAIFUN LM: windscreen and one window a
+  // side (no rear window); FORMULA ORKAN: its small aero screen alone. The retired four (vortex, pico, strega, p206) are drawn and
+  // driven as their heirs (heirOf): after registerVehicles they take the heir's list, whatever that vehicle names
+  { const sd = (id, lx, lz, k) => [{ id: id + 'L', g: 2, lx, lz: -lz, k: k + 'L' }, { id: id + 'R', g: 3, lx, lz, k: k + 'R' }];
+    const W = (lx) => ({ id: 'W', g: 0, lx, lz: 0, k: 'W' }), R = (lx) => ({ id: 'R', g: 1, lx, lz: 0, k: 'R' });
+    const PANES_OLD = {
+      kaze: [W(0.29), R(-0.3)].concat(sd('D', 0.15, 0.85, 'D'), sd('Q', -0.3, 0.85, 'Q')),
+      rally: [W(0.28)].concat(sd('D', 0, 0.9, 'D'), sd('Q', -0.69, 0.9, 'Q')),
+      formula: [W(0.05)],
+      lm: [W(0.3)].concat(sd('D', 0.07, 0.45, 'D')),
+      muscle: [W(0.1), R(-0.63)].concat(sd('D', 0.1, 0.85, 'D'), sd('Q', -0.24, 0.85, 'Q')),
+      ev: [W(0.31), { id: 'S', g: 1, lx: 0.01, lz: 0 }, R(-0.34)].concat(sd('D', 0.17, 0.8, 'D'), sd('Q', -0.34, 0.8, 'Q')),
+      truck: [W(0.26), R(-0.33)].concat(sd('D', 0.04, 0.9, 'D')),
+    };
+    for (const M of MODELS) if (PANES_OLD[M.id]) M.panes = PANES_OLD[M.id]; }
   // the model that stands for M wherever a stored id or index names it (the game's saves, records, ghosts, an online friend's car; the
   // renderer's look): a retired model's heir (model.heir: a vehicle's id; followed while that one is retired too), else M itself
   function heirOf(M) {
@@ -10314,6 +10333,7 @@ const Core = (function () {
     }
   }
   registerVehicles();
+  for (const M of MODELS) if (M.retired && !M.panes) { const H = heirOf(M); if (H !== M && H.panes) M.panes = H.panes; }   // (K138: a retired model's panes are its heir's)
   /* ---------------------------------------------------------------------
      TRAFFIC-ONLY VEHICLES (docs/promet-juzna-amerika.md): js/promet/<id>.js, loaded before this file as the cars. Each pushes one def onto
      PROMET_DEFS: a vehicle def as a car's (the same checks, defBad: its physics, part table, look) with traffic: 'ja' (the set: 'ja' the

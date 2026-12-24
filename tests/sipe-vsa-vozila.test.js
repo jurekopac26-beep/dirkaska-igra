@@ -145,5 +145,33 @@ function drive(K, tid, secs) {
   if (!BASE) console.log('     (SIPE_BASE not set: the copy from before the panes is not compared here)');
 }
 
+// The older models with no file in js/cars (#2098 K138: KAZE RS, BURJA R7, FORMULA ORKAN, TAIFUN LM, VIHAR V8, STRELA EV, SAMUM 4x4): each
+// names the panes its drawn body has; the retired four (PIKA 206, VORTEX GT, PICO RS, STREGA V12) are driven and drawn as their heirs.
+{
+  const OLD = { kaze: 'W R DL DR QL QR', rally: 'W DL DR QL QR', formula: 'W', lm: 'W DL DR', muscle: 'W R DL DR QL QR', ev: 'W S R DL DR QL QR', truck: 'W R DL DR' };
+  const ids = (M) => C.panesOf(M).map(p => p.id).join(' '), first = (M, u, w) => { const c = car(C, M); knock(C, c, C.PANE.big + 0.2, u, w); const i = c.pane.out.findIndex(Boolean); return out(c) === 1 ? C.panesOf(M)[i].id : '?'; };
+  const lists = [], dirs = [], wrecks = [], sides = [];
+  for (const id of Object.keys(OLD)) {
+    const M = C.MODELS.find(m => m.id === id), P = M && M.panes;
+    if (!P || ids(M) !== OLD[id]) { lists.push(`${id}: ${M ? ids(M) : 'no model'}`); continue; }
+    const has = (x) => P.some(p => p.id === x);
+    for (const p of P) if ((p.g === 2 && !(p.lz < 0)) || (p.g === 3 && !(p.lz > 0)) || (p.g < 2 && p.lz !== 0) || (p.g === 0 && p.id !== 'W')) sides.push(`${id} ${p.id}`);
+    // the order by the blow: the nose takes the windscreen, a side its door's glass, the tail the rear window (or, with none, a pane of the rear half)
+    const f = first(M, 0.95, 0), l = first(M, 0.1, -0.95), r = first(M, 0.1, 0.95), b = first(M, -0.95, 0);
+    if (f !== 'W') dirs.push(`${id} nose ${f}`);
+    if (has('DL') && (l !== 'DL' || r !== 'DR')) dirs.push(`${id} sides ${l} ${r}`);
+    if (has('R') ? b !== 'R' : P.length > 1 && b === 'W') dirs.push(`${id} tail ${b}`);
+    // every pane out before the wreck: big knocks around the body, one pane each, the count of panes reached under the wreck's damage
+    const c = car(C, M); let k = 0, seq = true; for (const [u, w] of spots(11, 40)) { if (out(c) === P.length) break; const o = out(c); knock(C, c, C.PANE.big + 0.2, u, w); k++; if (out(c) !== o + 1 && !wheelOff(c)) seq = false; }
+    if (out(c) !== P.length || !seq || k !== P.length || c.dmg >= PM_WRECK || wheelOff(c)) wrecks.push(`${id} ${out(c)}/${P.length} after ${k}, ${(c.dmg * 100).toFixed(0)} %`);
+  }
+  check('the 7 older models name their own panes (the windscreen, the rear window, the doors, the rear quarters, the glass roof: what the drawn body has)', !lists.length, few(lists));
+  check('their panes sit on their side: the left ones left, the right ones right, the windscreen and the rear window in the middle', !sides.length, few(sides));
+  check('the order by the blow: the nose breaks the windscreen first, a side its door glass, the tail the rear window (with none, a pane of the rear)', !dirs.length, few(dirs));
+  check('one pane per big knock, all of them out before the wreck', !wrecks.length, few(wrecks));
+  const R = C.MODELS.filter(m => m.retired), rb = R.filter(M => { const H = C.heirOf(M); return H === M || C.panesOf(M) !== C.panesOf(H); }).map(m => m.id);
+  check(`the ${R.length} retired models (drawn as their heirs) break the heir's panes`, R.length >= 4 && !rb.length, few(rb));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
