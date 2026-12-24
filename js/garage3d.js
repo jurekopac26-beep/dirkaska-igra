@@ -7339,7 +7339,8 @@ const Garage3D = (function () {
   // vertex of its body is in: [the tap's key, the range's name] (a boot lid or a tailgate: car:trunk); null: none of those (or no kit)
   const OPEN_KEY = { hood: 'car:hood', doorL: 'car:door', doorR: 'car:door', door2L: 'car:door', door2R: 'car:door', trunk: 'car:trunk', tailgate: 'car:trunk' };   // (24. 12.: the rear side doors too, garage-odpiranje.js)
   function partAt(cv, vi) {
-    const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !U.kit || !U.ranges || G.index) return null;
+    const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; { const sv = U && !U.kit && !G.index && stareOn(cv) && (winOf(cv), U.__vd); if (sv) for (const n in sv) if (sv[n].stara && [sv[n].o].concat(sv[n].x).some(q => vi >= q[0] && vi < q[1])) return [n === 'hood' ? 'car:hood' : 'car:door', n]; }   // (24. 12.: a body with no kit, its door or bonnet cut out of the shell, js/garage-odpiranje-stare.js)
+    if (!U || !U.kit || !U.ranges || G.index) return null;
     const inR = (R) => R && ((vi >= R.o[0] && vi < R.o[1]) || (R.i && vi >= R.i[0] && vi < R.i[1]));
     { const vd = U.__vd; if (vd) for (const n in vd) if (inR(vd[n]) || vd[n].x.some(q => vi >= q[0] && vi < q[1])) return ['car:door', n]; }   // (24. 12.: a door that is no range of its own (GarOdp.virt): found once, winOf)
     for (const n in OPEN_KEY) if (inR(U.ranges[n])) return [OPEN_KEY[n], n];
@@ -7364,6 +7365,7 @@ const Garage3D = (function () {
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   function partGuess(cv, P) {
     const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U, cv) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
+    if (!U.kit && stareOn(cv)) { winOf(cv); const q = b.worldToLocal(_pk.copy(P)), n = GarStare.at(cv.M.id, U, q.x, q.y, q.z); if (n) return [n === 'hood' ? 'car:hood' : 'car:door', n]; }   // (24. 12.: a body with no kit: the door or the bonnet cut out of its shell at that point)
     const g = partZone(b, G, P); if (g && g[0] === 'car:hood' && cv.v.loft && cv.v.loft.tub) return ['car:hood', 'hood'];   // (a loft's bonnet that opens: loftBonnet)
     return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
@@ -7384,7 +7386,7 @@ const Garage3D = (function () {
   // while it is up, the bay's camera over it (bayCam). No parts stand in this bay (bayBuild: none for L.bare). The same interface as bonnet()
   const fCover = (cv) => { const v = cv && cv.v, f = v && cv.M && cv.M.body === 'formula' && v.fp && !v.fp.lm ? v.fp.parts : null; return f && f.trunk && f.trunk.parent ? f.trunk : null; };
   function fLid(cv) {
-    const m = fCover(cv); if (!m || !Render.fEngineGeo) return null;
+    const m = fCover(cv); if (!m || !m.visible || !Render.fEngineGeo) return null;   // (the cover lost in the race: nothing to open, as LID_OLD.formula)
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     const bb = m.geometry.boundingBox, P0 = m.userData.__p0 || (m.userData.__p0 = m.position.clone()), hx = P0.x + bb.max.x, fx = P0.x + bb.min.x, ye = P0.y + bb.max.y, zm = bb.max.z, yb = P0.y + 0.14, Mb = new THREE.Matrix4();
     const A = new V3(hx, P0.y + bb.min.y + 0.3 * (bb.max.y - bb.min.y), 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
@@ -7403,7 +7405,8 @@ const Garage3D = (function () {
   // bay's parts and tags), opened by a tap as a kit's bonnet (lidOldAt: the tap's part), the camera over it (bayCam)
   const LID_OLD = {};
   const lidOld = (cv) => { const f = cv && cv.M && LID_OLD[cv.M.body]; return f ? f(cv) : null; };
-  function lidOldAt(cv, o) { if (!cv || !cv.M || !LID_OLD[cv.M.body]) return null; const f = LID_OLD[cv.M.body]; for (let q = o; q && q !== cv.v.grp; q = q.parent) if ((q.userData && q.userData.lidOld) || (f.is && f.is(cv, q))) return ['car:hood', 'hood']; return null; }
+  function lidOldAt(cv, o) { if (cv && cv.v) for (let q = o; q && q !== cv.v.grp; q = q.parent) if (q.userData && q.userData.stare) return q.userData.stare === 'bay' ? ['car:hood', 'hood'] : ['car:door', isOpen('doorL') ? 'doorL' : 'doorR'];   // (24. 12.: the plain cabin or bay of a body with no kit: its open door's, its bonnet's)
+    if (!cv || !cv.M || !LID_OLD[cv.M.body]) return null; const f = LID_OLD[cv.M.body]; for (let q = o; q && q !== cv.v.grp; q = q.parent) if ((q.userData && q.userData.lidOld) || (f.is && f.is(cv, q))) return ['car:hood', 'hood']; return null; }
   // ---- TAIFUN LM (body lm): a prototype has no bonnet at the front (its nose is one piece with the crash box, nothing under it to
   // see): its engine is behind the cabin under the engine cover with the fin, a panel the crew lifts off whole and lays down beside the
   // car. The cover (the body's own mesh, v.fp.parts.trunk) up over the wing's plates and down flat by the car's side away from the lift's column; under it the
@@ -7435,11 +7438,34 @@ const Garage3D = (function () {
       close() { L.set(0); disposeTree(eng); lid.position.copy(p0); lid.rotation.copy(r0); } };
     return L;
   };
+  // (the open-wheeler has no doors: its engine cover lifts off the same way, a plain engine and gearbox under it; 24. 12.)
+  LID_OLD.formula = function (cv) {
+    const v = cv.v, lid = v.fp && v.fp.parts && v.fp.parts.trunk; if (!lid || !lid.parent || !lid.visible) return null;
+    const p0 = lid.position.clone(), r0 = lid.rotation.clone();
+    const bb = new THREE.Box3(); lid.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); } });
+    const own = (m) => { m.userData.own = true; return m; }, eng = new THREE.Group(); eng.userData.lidOld = true; eng.visible = false;
+    const iron = own(new THREE.MeshPhongMaterial({ color: 0x6a6d72, specular: 0x555555, shininess: 30 }));
+    const B = (w, h, d, m, x, y, z) => { const o = mesh(bx(w, h, d), m, x, y, z, eng); o.castShadow = false; o.userData.lidOld = true; return o; };
+    B(1.1, 0.03, 0.42, PM.carbonFlat, -1.06, 0.13, 0);                                              // the floor under it
+    B(0.56, 0.2, 0.26, iron, -0.92, 0.26, 0);                                                      // the block
+    for (const sd of [-1, 1]) { const h = B(0.52, 0.1, 0.13, iron, -0.92, 0.39, sd * 0.11); h.rotation.x = -sd * 0.6; const c = B(0.5, 0.03, 0.12, PM.red, -0.92, 0.45, sd * 0.14); c.rotation.x = -sd * 0.6; }   // a bank, its cover
+    B(0.36, 0.07, 0.16, PM.carbonFlat, -0.9, 0.52, 0);                                             // the airbox
+    B(0.4, 0.2, 0.2, iron, -1.38, 0.27, 0); B(0.14, 0.15, 0.15, iron, -1.62, 0.27, 0);             // the gearbox, its end
+    v.bodyG.add(eng);
+    const side = Math.max(cv.kit && cv.kit.hw || 1, 1) + 0.55, yr = 0.012 - bb.min.y, top = 1.45 - bb.min.y;
+    const L = { old: true, th: 0, sd: 1, hx: -1.6, fx: -0.5, z: 0.4, yb: 0.15, ye: 0.6, rm: 1.1, G: v.body.geometry, Mb: new THREE.Matrix4(),
+      loc: (x, y, z) => new V3(x, y, z), bay: (W) => new V3(-1.0, 0.3, 0).applyMatrix4(W), edge: (zq) => new V3(-0.5, 0.6, zq), lid: (P) => new V3(P[0], P[1], P[2]),
+      set(th) { L.th = th; const e = clamp(th / (55 * Math.PI / 180), 0, 1), up = clamp(e / 0.4, 0, 1), out = clamp((e - 0.3) / 0.5, 0, 1), dn = clamp((e - 0.7) / 0.3, 0, 1), sm = (k) => k * k * (3 - 2 * k);
+        lid.position.set(p0.x + 0.25 * sm(out), lerp(lerp(p0.y, top, sm(up)), yr, sm(dn)), p0.z + side * sm(out)); lid.rotation.set(r0.x, r0.y - 0.18 * sm(out), r0.z); eng.visible = e > 0.12; },
+      close() { L.set(0); disposeTree(eng); lid.position.copy(p0); lid.rotation.copy(r0); } };
+    return L;
+  };
+  LID_OLD.formula.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv) || fLid(cv) || lidOld(cv) || loftBonnet(cv);
-    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && ((U.kit && winOf(cv), U.__vd) && U.__vd[name] || U.ranges[name]);   // (24. 12.: U.__vd, a door picked by its triangles: its runs o and x, its hinge, the part that carries it (src))
-    if (!U || !U.kit || !R || (!(R.o[1] > R.o[0]) && !R.cut) || G.index || !G.attributes.normal || (v.kit && v.kit.dead && v.kit.dead[R.src || name])) return null;   // (a panel torn off does not open)
+    if (name === 'hood') { const q = bonnet(cv) || fLid(cv) || lidOld(cv) || loftBonnet(cv); if (q || !stareVd(cv, 'hood')) return q; }
+    const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, st = stareVd(cv, name), R = st || U && U.ranges && ((U.kit && winOf(cv), U.__vd) && U.__vd[name] || U.ranges[name]);   // (24. 12.: U.__vd, a door picked by its triangles: its runs o and x, its hinge, the part that carries it (src))
+    if (!U || (!U.kit && !st) || !R || (!(R.o[1] > R.o[0]) && !R.cut) || G.index || !G.attributes.normal || (v.kit && v.kit.dead && v.kit.dead[R.src || name])) return null;   // (a panel torn off does not open)
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
     const rs = [R.o].concat(R.x || []); if (R.i && R.i[1] > R.i[0]) rs.push(R.i); for (const n in U.ranges) if (PT[n] && PT[n].on === (R.on || name) && !dead[n] && (!R.keep || R.keep(U.ranges[n]))) { const Q = U.ranges[n]; rs.push(Q.o); if (Q.i) rs.push(Q.i); }
     const H = U.__hg || (U.__hg = {}); let C = H[name]; if (!C) C = H[name] = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) };
@@ -7471,6 +7497,41 @@ const Garage3D = (function () {
         G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
+    return st ? stareLid(cv, L, st, name) : L;
+  }
+  // ---- A BODY WITH NO KIT (kaze, rally, muscle, ev, truck, lm; 24. 12.): its doors and its bonnet are cut out of the one shell
+  // (js/garage-odpiranje-stare.js, GarStare: U.__vd, U.__cut, found with the windows in winOf), in the garage only and at the first
+  // opening; shut, the mesh is the bytes it was. The shell's paint is one-sided, so with a panel open the shell's inside is drawn too
+  // (the same geometry, back faces, a plain dark grey) and behind a door a plain cabin (floor, two seats, the dash, the wheel), under
+  // the bonnet a plain engine: boxes in one mesh each, gone when the last panel shuts.
+  const stareOn = (cv) => typeof GarStare !== 'undefined' && !!(cv && cv.M && GarStare.SPEC[cv.M.id]);
+  function stareVd(cv, name) { const G = cv && cv.v && cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || U.kit || G.index || typeof GarStare === 'undefined' || !cv.M || !GarStare.SPEC[cv.M.id]) return null;
+    if (name === 'hood' && cv.v.parts && cv.v.parts.hood && !cv.v.parts.hood.visible) return null;   // (the bonnet lost in the race: nothing to open, as loftBonnet)
+    winOf(cv); const R = U.__vd && U.__vd[name]; return R && R.stara ? R : null; }
+  function stareLid(cv, L, R, name) {
+    const b = cv.v.body, G = b.geometry, U = G.userData, ST = U.__st || (U.__st = { open: new Set(), g: null, mat: null, mi: null, m: {} }), set = L.set, hood = name === 'hood', k = hood ? 'bay' : 'cab';
+    const own = (m) => { m.userData.own = true; return m; }, noHit = () => {};
+    const show = () => {
+      if (!ST.g || ST.g.parent !== b) { ST.g = new THREE.Group(); ST.mat = own(new THREE.MeshLambertMaterial({ color: 0x5a5d64, emissive: 0x1c1d20, side: THREE.BackSide })); ST.mi = own(new THREE.MeshLambertMaterial({ vertexColors: true })); ST.m = {};
+        const q = new THREE.Mesh(G, ST.mat); q.raycast = noHit; q.castShadow = false; q.frustumCulled = false; ST.g.add(q); b.add(ST.g); }
+      if (!ST.m[k]) { const list = hood ? GarStare.bay(R) : GarStare.cabin(cv.M.id); if (list) { const B = GarStare.boxes(list), g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(B.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(B.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(B.col, 3));
+          const m = new THREE.Mesh(g, ST.mi); m.castShadow = false; m.userData.stare = k; ST.g.add(m); ST.m[k] = m; } }
+      const cm = U.__cut && U.__cut.mesh; if (cm && (!cm.userData.stL || cm.userData.stL.material !== ST.mat)) { if (cm.userData.stL) cm.remove(cm.userData.stL); const q = new THREE.Mesh(cm.geometry, ST.mat); q.raycast = noHit; q.castShadow = false; q.frustumCulled = false; cm.add(q); cm.userData.stL = q; } };
+    const hide = () => { ST.open.delete(name); const others = Array.from(ST.open).some(n => (n === 'hood') === hood);
+      if (ST.m[k] && !others) { ST.g.remove(ST.m[k]); ST.m[k].geometry.dispose(); delete ST.m[k]; }
+      if (!ST.open.size && ST.g) { if (ST.g.parent) ST.g.parent.remove(ST.g); for (const n in ST.m) ST.m[n].geometry.dispose(); ST.mat.dispose(); ST.mi.dispose();
+        const cm = U.__cut && U.__cut.mesh; if (cm && cm.userData.stL) { cm.remove(cm.userData.stL); cm.userData.stL = null; } ST.g = null; ST.m = {}; } shadowDirty = 2; };
+    // (the race's panel over the bonnet and its under-part turn with it, as loftBonnet's: else the panel stayed over the open bay)
+    const pan = (th) => { const v = cv.v; for (const o of [v.parts && v.parts.hood, v.under && v.under.hood]) { if (!o || !o.isObject3D) continue;
+      if (th > 0) { const g = o.parent; g.updateMatrixWorld(true); b.updateMatrixWorld(true); const Gp = b.matrixWorld.clone().invert().multiply(g.matrixWorld), [xa, , , hy] = R.box;
+        const Lb = new THREE.Matrix4().makeTranslation(xa, hy, 0).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(-xa, -hy, 0));
+        o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixAutoUpdate = false; o.matrix.premultiply(Gp.clone().invert().multiply(Lb).multiply(Gp)); o.matrixWorldNeedsUpdate = true; }
+      else if (!o.matrixAutoUpdate) { o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixWorldNeedsUpdate = true; } } };
+    L.set = (th) => { set(th); if (hood) pan(th); if (th > 0) { ST.open.add(name); show(); } };
+    L.close = () => { set(0); if (hood) pan(0); hide(); }; L.drop = hide;
+    if (hood) { const [xa, xb, , hy, zh] = R.box, at = (x, y, z) => { const t = L.th * (L.akuK || 1), dx = x - xa, dy = y - hy; return new V3(xa + dx * Math.cos(t) - dy * Math.sin(t), hy + dx * Math.sin(t) + dy * Math.cos(t), z); };
+      Object.assign(L, { old: true, sd: 1, hx: xa, fx: xb, z: zh, yb: hy - 0.45, ye: hy, rm: xb - xa, Mb: new THREE.Matrix4(), loc: (x, y, z) => new V3(x, y, z), bay: (W) => new V3((xa + xb) / 2, hy - 0.28, 0).applyMatrix4(W), edge: (zq) => at(xb, hy, zq), lid: (P) => at(P[0], P[1], P[2]) }); }
     return L;
   }
   // (the open ones (#1766, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them at once; a part
@@ -7501,7 +7562,7 @@ const Garage3D = (function () {
   function akuLid(cv, L) { const d = AKU_LID[cv && cv.M && cv.M.id]; if (!(d > 55) || L.akuK) return; const set = L.set; L.akuK = d / 55; L.set = (th) => set(th * L.akuK); }
   function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
   function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
-    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); delete OPN.P[name]; shadowDirty = 2; }
+    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); else if (Q.L.drop) Q.L.drop(); delete OPN.P[name]; shadowDirty = 2; }
   function openShut() { for (const n of Object.keys(OPN.P)) openDrop(n); bayDrop(); OPN.cv = null; }
   // (the same car built anew with another option (a part's preview, fitSwap same: another tab or tile in the menu): every open panel open
   // on the new one as far as it was, no swing again (the user 19. 12.: »ko uporabnik klikne drug zavihek/stran, naj odprta vrata ostanejo
@@ -7918,6 +7979,7 @@ const Garage3D = (function () {
     const G = cv && cv.v && cv.v.body && cv.v.body.geometry; if (!G || G.index || !G.attributes.color) return null;
     const U = G.userData || (G.userData = {}); if (U.__win) return U.__win;
     const p = G.attributes.position.array, c = G.attributes.color.array, R = U.kit && U.ranges, W = { tri: new Map(), s: {}, gl: [], c0: null };
+    const SG = !R && !U.kit && typeof GarStare !== 'undefined' && cv.M && GarStare.SPEC[cv.M.id] && GarStare.SPEC[cv.M.id].door ? cv.M.id : null;   // (24. 12.: a body with no kit and doors cut out of its shell: a door's glass is the side glass along that door)
     const inR = (r, i) => !!r && ((i >= r.o[0] && i < r.o[1]) || (!!r.i && i >= r.i[0] && i < r.i[1]));
     if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, L = Math.max(0.5, bb.max.x - bb.min.x);
     for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!isGl(c, o) || !isGl(c, o + 3) || !isGl(c, o + 6)) continue;
@@ -7926,13 +7988,14 @@ const Garage3D = (function () {
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1; if (Math.abs(nz / l) < 0.45) continue;
       const cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3; let sd = null;
       if (R) { for (const n in R) if (/^door/.test(n) && inR(R[n], t * 3)) { sd = n; break; } }
-      else { const fx = ((p[o] + p[o + 3] + p[o + 6]) / 3 - bb.min.x) / L; if (fx > 0.25 && fx < 0.72) sd = cz < 0 ? 'doorL' : 'doorR'; }
+      else { const cx = (p[o] + p[o + 3] + p[o + 6]) / 3, fx = (cx - bb.min.x) / L; if (SG ? GarStare.glass(SG, cx, (p[o + 1] + p[o + 4] + p[o + 7]) / 3) : fx > 0.25 && fx < 0.72) sd = cz < 0 ? 'doorL' : 'doorR'; }
       if (!sd) continue; W.tri.set(t, sd);
       const S = W.s[sd] || (W.s[sd] = { v: [], y: [], box: [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], a: 0 });
       for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]);
         for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
-    if (typeof GarOdp !== 'undefined') { if (R) { const gap = cv.M && cv.M.def && cv.M.def.look && cv.M.def.look.wheels && cv.M.def.look.wheels.gap || 0.05, v = cv.v;
-        GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, tubs: [].concat(v.wf || [], v.wr || [], v.wm || []).filter(w => w.position.z < 0).map(w => ({ x: w.position.x, y: w.position.y, r: w.position.y + gap })) }); }
+    if (typeof GarOdp !== 'undefined') { const gap = cv.M && cv.M.def && cv.M.def.look && cv.M.def.look.wheels && cv.M.def.look.wheels.gap || 0.05, v = cv.v, tubs = () => [].concat(v.wf || [], v.wr || [], v.wm || []).filter(w => w.position.z < 0).map(w => ({ x: w.position.x, y: w.position.y, r: w.position.y + gap }));
+      if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, tubs: tubs() });
+      else if (typeof GarStare !== 'undefined' && cv.M && !U.kit) GarStare.build(cv.M.id, U, p, { c, tubs: tubs(), tri: W.tri });   // (a body with no kit: its doors and bonnet cut out of the shell)
       GarOdp.panes(W, p, c, R || null, cv.M && cv.M.id, U); }   // (24. 12.: the panes outside the doors, each its own (S.pop: it tilts out); the doors that are no range, U.__vd; found here, the body as built)
     W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
     return (U.__win = W);
@@ -7981,7 +8044,7 @@ const Garage3D = (function () {
   function odpHit(cv, hit) {
     if (typeof GarOdp === 'undefined' || hit.faceIndex == null) return null; winOf(cv); const b = cv.v.body, X = b && b.geometry && b.geometry.userData.__cut; if (!X) return null;
     let i = -1; if (hit.object === X.mesh) i = hit.faceIndex; else if (hit.object === b && X.ix.has(hit.faceIndex)) { const q = b.worldToLocal(_pk.copy(hit.point)); i = GarOdp.cutAt(X, hit.faceIndex, q.x, q.y, q.z); }
-    return i < 0 ? null : X.gk[i] ? ['car:win', X.gk[i]] : X.own[i] ? ['car:door', X.own[i]] : ['src', X.src[X.T[i]]];
+    return i < 0 ? null : X.gk[i] ? ['car:win', X.gk[i]] : X.own[i] ? [X.own[i] === 'hood' ? 'car:hood' : 'car:door', X.own[i]] : ['src', X.src[X.T[i]]];
   }
 
   // (the windows' tint as the car's parts have it (zatemnitev: lets through 1 - tint of the light): the glass darker; none: as built)
