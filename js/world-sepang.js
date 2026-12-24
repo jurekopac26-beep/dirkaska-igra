@@ -564,6 +564,7 @@
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(9137), st = { road: 0, buildings: 0, trees: 0 };
+    o.out.paveFine = 1.5;   // (the paving in front of the stands in cells of 1.5 m, each corner on the ground: before PUTRAJAYA, on its bank, one slab lay from 0.9 m under the grass to 1.8 m over it; js/world-ljudje.js)
     spRoads(o, st); spOkolica(o, st);
     const b6 = (sk.bld || []).concat((API.T.def.okolica || {}).bld || []), WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.84, 0.85, 0.86], [0.72, 0.74, 0.77]], ROOF = [[0.42, 0.44, 0.47], [0.24, 0.34, 0.52], [0.6, 0.26, 0.18]];
     for (let k = 0; k < b6.length; k += 6) {

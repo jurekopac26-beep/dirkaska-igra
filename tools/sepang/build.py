@@ -99,7 +99,8 @@ WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5], [4450
 # and before Turn 7 (OSM grandstands), open stands on the grassy banks (OSM's hillstands) inside Turn 5, outside Turns 10-11 and outside
 # Turn 13. Their names: places round the circuit (OSM's are letters and numbers). The two covered ones stand where OSM's outlines (ways
 # 107364100 and 107364038) have them: their front from the centre line, PUTRAJAYA's 54-85 m (64 in the middle), NILAI's 34-26 m (30)
-STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [646, 698, -1, 10, 1, 1, 0, 'PUTRAJAYA', 64], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING'],
+# BANTING stands on its bank (OSM's grass hillstand begins 30-33 m from the centre line there, the service road runs in front at 19-22 m): 32 m
+STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [646, 698, -1, 10, 1, 1, 0, 'PUTRAJAYA', 64], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING', 32],
           [2428, 2568, -1, 9, 1, 2, 0, 'NILAI', 30], [3360, 3460, -1, 7, 0, 2, 0, 'DENGKIL'], [4080, 4170, -1, 7, 0, 2, 0, 'SALAK TINGGI'],
           [4440, 4960, -1, 12, 1, 4, 0, 'SELANGOR']]
 # the rear edges of those two outlines (their roofs: sk.gs)
