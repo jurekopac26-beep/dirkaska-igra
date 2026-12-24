@@ -18,7 +18,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | partyslo | razne | #1077, #1081, #1191, #1314, #1917 | Ready 1, osnutkov 4 (22. 12.). |
 | Igra: avti, promet, načini in meni | croatiadata | razne | #1067 | Ready (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Zbirni PR | biketraveler | `zbirna/*` | #758, #1584, #1622, #1815, #2260 | Ready 0, osnutkov 5 (22. 12.). |
-| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2259, #2262, #2263, #2264, #2266, #2267, #2275 | Ready 4, osnutkov 6 (22. 12.); #2275 (havbe 2) osnutek 24. 12.. |
+| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2259, #2262, #2263, #2264, #2266, #2267, #2275, #2278 | Ready 4, osnutkov 6 (22. 12.); #2275 (havbe 2) osnutek 24. 12. #2278 (`zbirna/vsi-deli-2412`, vsi deli na vseh vozilih, sveženj A) osnutek 24. 12.: vsebuje #2275 in K106, druge veje delov ob oceni DA. |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1356, #1369, #1585, #1701 | Ready 0, osnutkov 5 (22. 12.). |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
 | Realizem | biketraveler | `realizem/*` | #1490, #1581, #1816 | Ready 1, osnutkov 2 (22. 12.). |
