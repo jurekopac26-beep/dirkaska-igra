@@ -1010,7 +1010,8 @@ const Render = (function () {
                                a wheel arch: e 0 / 8 are then the arch's ledge) }. o: { glass(k, e, kind, at): a glass panel (no lining), lining:
                                false, floor: false, arches: false | [{ x, r?, y? }] (default: every axle, wheels.mid's too: the lower edge follows the arch, a
                                ledge at its rim, a dark tub over the tyre), tubs: false, tubCol, caps: false | { front, rear: false | { col,
-                               colLow, cut (y), low (part), high (part) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
+                               colLow, cut (y), low (part), high (part), win: [[z0, z1, y0, y1] ...] (openings over the cut, left to
+                               right, of one height: windows whose glass the author lays over them) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
                                up] (degrees: the side glass (glass panels e 2 / 6) shaded as if curved: its normals turned down at its foot,
                                up at its top: it mirrors the ground below, the sky above; no triangle more), glassBendTop: { kind: [down,
                                up] } (the same for a glass panel of the top, e 3..5, of a segment of that kind: a windscreen ('gf') or a rear
@@ -1491,10 +1492,24 @@ const Render = (function () {
       };
       const fan = (pts, c, inn, rev) => { if (pts.length < 3) return; const m = [0, 0, 0]; for (const p of pts) for (let i = 0; i < 3; i++) m[i] += p[i] / pts.length;
         for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; if (rev) g.triO(m, p, q, c, [2 * m[0] - inn[0], m[1], m[2]]); else g.triO(m, p, q, c, inn); } };
+      // (C.win: the cap's part above the cut with openings in it (the twin windows of a van's rear doors): the paint and its lining round them, the
+      // openings' edges between the two; the windows' own glass is the author's, over them, so a broken one shows the cabin)
+      const capWin = (pts, pin, ccol, win, x, dir) => {
+        const clip = (L, ax, v, sg) => { const out = []; L.forEach((p, i) => { const q = L[(i + 1) % L.length], a = (p[ax] - v) * sg, b = (q[ax] - v) * sg; if (a >= -1e-9) out.push(p);
+          if ((a > 1e-9 && b < -1e-9) || (a < -1e-9 && b > 1e-9)) { const t = a / (a - b), r = p.map((c, k) => c + (q[k] - c) * t); r[ax] = v; out.push(r); } }); return out; };
+        const pieces = (L) => { if (!win.length) return [L]; const [, , y0, y1] = win[0], M = clip(clip(L, 1, y0, 1), 1, y1, -1), R = [clip(L, 1, y0, -1), clip(L, 1, y1, 1)]; let z = null;
+          for (const w of win) { R.push(clip(z == null ? M : clip(M, 2, z, 1), 2, w[0], -1)); z = w[1]; } R.push(clip(M, 2, z, 1)); return R; };
+        const poly = (L, col, inn) => { for (let i = 1; i + 1 < L.length; i++) g.triO(L[0], L[i], L[i + 1], col, inn); };
+        const xi = x - dir * d, inn = [x - dir * 0.4, s.yb + 0.3, 0];
+        for (const L of pieces(pts)) poly(L, ccol, inn);
+        if (lining) kx.scope('pr', Object.assign({}, kx.pr, { inner: !ev }), () => { const O = pieces(pts); pieces(pin).forEach((L, k) => { if (L.length === O[k].length) L.forEach((p, i) => twin(p, O[k][i])); poly(L, KIT_LINE, [xi + dir * 0.4, s.yb + 0.3, 0]); }); });
+        for (const [z0, z1, y0, y1] of win) { const m = [x, (y0 + y1) / 2, (z0 + z1) / 2], c = [[y0, z0], [y0, z1], [y1, z1], [y1, z0]];
+          c.forEach((p, i) => { const q = c[(i + 1) % 4], e = [x, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; g.quadO([x, ...p], [x, ...q], [xi, ...q], [xi, ...p], KIT_LINE, e.map((v, k) => 2 * v - m[k])); }); }
+      };
       for (const below of [true, false]) {
         const part = below ? low : high, ccol = below && C && C.colLow ? C.colLow : cc, pts = half(rg, below), pin = half(ri.map(p => [p[0] - dir * d, p[1], p[2]]), below);
         if (lining && pts.length >= 3 && pin.length === pts.length) { pin.forEach((p, i) => twin(p, pts[i])); twin(mean(pin), mean(pts)); }
-        const go = () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
+        const go = C && C.win ? () => capWin(pts, pin, ccol, below ? [] : C.win, s.x, dir) : () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
         if (explicit) go(); else kx.scope('pr', { part, sub: '' }, go);
       }
     };

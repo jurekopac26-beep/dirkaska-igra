@@ -95,7 +95,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           if (kind === 'gf') return e >= 3 && e <= 5 ? G : P;
           if (k === 2 && (e === 2 || e === 6)) return G;
           return P;
-        }, { floor: false, arches: [AF, { x: K.rx }], caps: { front: { col: P, colLow: CH, cut: 1.56, low: 'bumperF', high: 'body' }, rear: { col: P, colLow: P, cut: 1.62, low: 'body', high: 'tailgate' } },
+        }, { floor: false, arches: [AF, { x: K.rx }], caps: { front: { col: P, colLow: CH, cut: 1.56, low: 'bumperF', high: 'body' }, rear: { col: P, colLow: P, cut: 1.62, low: 'body', high: 'tailgate', win: [[-0.7, -0.1, 2.38, 2.82], [0.1, 0.7, 2.38, 2.82]] } },
           regions: [{ part: 'doorL', x: [0.2, 1.62], bands: ['side', 'window'], side: 'L' }, { part: 'doorR', x: [0.2, 1.62], bands: ['side', 'window'], side: 'R' },
             { part: 'hood', x: [1.62, 2.7], bands: ['edge', 'crown'], top: true }] });
         K.body.wz = wz;
@@ -118,7 +118,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.4, 2.2, sd * 1.157, 0.18, 0.04, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (the front doors' handles)
         K.hinge('hood', [1.64, 2.31, -0.9], [1.64, 2.31, 0.9]);
         K.hinge('tailgate', [-2.47, 2.1, -0.98], [-2.47, 2.9, -0.98]);
-        // ---- the hatch: its window, the handle; the tail lamps upright on its corners (their black surrounds on it) ----
+        // ---- the hatch: its two windows (each a pane of its own over its opening in the cap), the handle; the tail lamps upright on its corners (their black surrounds on it) ----
         for (const sd of [-1, 1]) K.rect(-2.487, 2.6, sd * 0.4, 0.62, 0.46, G, { dir: '-x', part: 'tailgate' });
         K.rect(-2.487, 2.15, 0, 0.02, 1.6, LINE, { dir: '-x', part: 'tailgate' });
         K.rect(-2.488, 2.1, 0.1, 0.14, 0.05, B, { dir: '-x', part: 'tailgate' });
@@ -192,7 +192,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cage([[[0.22, 3.02, -0.8], [0.22, 3.02, 0.8]], [[0.22, 3.02, -0.8], [0.88, 3.02, -0.82]], [[0.22, 3.02, 0.8], [0.88, 3.02, 0.82]]],
         0.035, CHS, { n: 5, noCrush: true, noDent: true, part: 'body' });
         K.inner(() => K.part('body', () => { for (const [x, z, d] of [[0.66, 0, 'x'], [0.24, 0, '-x'], [0.45, 0.21, 'z'], [0.45, -0.21, '-z']]) K.rect(x, 1.675, z, 0.42, 0.69, D, { dir: d });   // (the seat's stand: its four sides)
-          K.box(1.4, 2.0, 0, 0.28, 0.29, 1.9, 0, SEAT); }));
+          for (const [x, y, z, w, h, d] of [[1.26, 2.145, 0, 1.9, 0.29, '-x'], [1.4, 2.145, 0.95, 0.28, 0.29, 'z'], [1.4, 2.145, -0.95, 0.28, 0.29, '-z'], [1.4, 2.29, 0, 0.28, 1.9, 'y'], [1.4, 2.0, 0, 0.28, 1.9, '-y']]) K.rect(x, y, z, w, h, SEAT, { dir: d }); }));   // (the dashboard: without its side against the firewall)
+        K.rect(-1.13, 2.03, 0, 2.6, 2.08, [0.04, 0.04, 0.045], { dir: 'y', part: 'body' });   // (the load floor behind the seat, over the shocks' towers: seen through a broken rear window)
         K.seat(0.45, 2.14, 0, { w: 0.56, l: 0.48, back: 0.8, tilt: 0.16, inner: false, col: SEAT, part: 'body' });
         K.part('body', () => {
           const hx = 0.53, hy = 2.86, HC = [0.95, 0.95, 0.93], V = [0.2, 0.2, 0.21], SU = [0.22, 0.22, 0.24];
@@ -211,8 +212,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         { const o = { inner: true, part: 'body' }, oo = (x) => Object.assign(x, o), od = (d) => Object.assign({ dir: d }, o), hi = !!K.hi;
           const IRON = [0.24, 0.26, 0.3], ALU = [0.5, 0.51, 0.54], RED = [0.62, 0.1, 0.08], ST = [0.4, 0.41, 0.43], RUB = [0.1, 0.1, 0.11], CORE = [0.42, 0.44, 0.47], FIN = [0.12, 0.12, 0.13],
             TANK = [0.17, 0.17, 0.17], PLA = [0.8, 0.82, 0.78], WALL = [0.27, 0.27, 0.29], HDR = [0.56, 0.5, 0.44];
-          K.rect(1.59, 1.99, 0, 1.24, 0.5, WALL, od('x')); K.rect(1.59, 1.54, 0, 0.84, 0.4, WALL, od('x'));                                                    // the firewall, between the tubs
-          K.rect(1.59, 2.08, -0.8, 0.36, 0.32, WALL, od('x')); K.rect(1.59, 2.08, 0.8, 0.36, 0.32, WALL, od('x'));   // (over the tubs)
+          K.rect(1.59, 1.83, 0, 1.24, 0.18, WALL, od('x')); K.rect(1.59, 1.54, 0, 0.84, 0.4, WALL, od('x'));                                                    // the firewall, between the tubs
+          K.rect(1.59, 2.105, 0, 1.96, 0.37, WALL, od('x'));   // (its upper part over the tubs too)
           // (a box's sides that show: the ones against the firewall or under the next piece are left out)
           const slab = (cx, y, sx, sy, sz, col, dirs) => { for (const d of dirs) K.rect(cx + (d === 'x' ? sx / 2 : d === '-x' ? -sx / 2 : 0), y + (d === 'y' ? sy : sy / 2), d === 'z' ? sz / 2 : d === '-z' ? -sz / 2 : 0, d === 'x' || d === '-x' ? sz : sx, d === 'y' ? sz : sy, col, od(d)); };
           slab(1.41, 1.33, 0.35, 0.67, 0.62, SEAT, ['-x', 'z', '-z', 'y']);                                     // the cover over the engine's back, in the cab under the dashboard
