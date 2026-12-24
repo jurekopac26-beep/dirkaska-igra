@@ -8455,6 +8455,21 @@ const Core = (function () {
     _boxD(c) { const P = this.track.def.pit; return !P || c.sc || c.net || (c.fl && c.fl.rq && !this._inStop(c)) ? null : c.isPlayer ? (P[3] != null ? P[3] : null) : this._aiBox(c); }   // (the red flag's queue: no box, a stop under way finished first)
     _inStop(c) { return !!c.inPit && (c.pitState === 'stop' || c.pitState === 'repair' || !!c.pitDone); }   // (a stop under way: braking into the box, at work, done and not out of the lane yet)
 
+    // a shared box (a field over 13: more AI cars than crews): how far behind its box an AI car waits, a car's length and 0.3 m for every
+    // car of the same box ahead of it in the lane (on its way in, at work, or done and not pulled out yet), whatever brought either in: two
+    // cars never stand in one box, ghosts as they are on the pit road (0.3: the boxes are 10 m apart, a metre more and its tail stood in the car in the
+    // next box behind; docs/boks-zasedenost.md)
+    _boxWait(c, bd) {
+      if ((this._gridN || 0) <= 13 || c.isPlayer) return 0;
+      const T = this.track, x = T.boxX(c.q.s, bd); let w = 0, sh = 0;   // (sh: how far short of the box the one at it stands)
+      for (const o of this.cars) {
+        if (o === c || o.isPlayer || !o.inPit || dnf(o) || this._boxD(o) !== bd) continue;
+        const g = (c.m.len + o.m.len) * 0.5 + 0.3, xo = T.boxX(o.q.s, bd);
+        if (xo < g && (o.pitState === 'repair' || o.pitDone || xo > x || (xo === x && o.grid < c.grid))) { w += g; if (o.pitState === 'repair' || o.pitDone) sh = Math.max(sh, -xo); }
+      }
+      return w && w + sh;
+    }
+
     // speed profile for the AI (on the racing line); an upgraded player's autopilot brakes later with better brakes (its own profile).
     // Rain and winter: the corners as much slower as the grip is lower, the braking as the brakes (see Car, wxB). A formula race: the formula's profile (its
     // grip against the road cars' ~1.8, the wings' grip growing with speed, its brakes, its path-rate cap)
@@ -9157,10 +9172,13 @@ const Core = (function () {
       if (!c.pitDone && bd != null) {   // pull up at the box: a braking curve that ends right at it (the player's box, or the AI car's own)
         const L = T.len; let ds = (T.startS + bd) - q.s; ds = ((ds % L) + L) % L; if (ds > L / 2) ds -= L;
         if (ds < 60 && ds > -5) vmax = Math.min(vmax, Math.sqrt(BAY.v * BAY.v + 13 * Math.max(0, ds - BAY.inL)));   // (the box on the apron: down to BAY.v for the S onto it)
-        if (ds < 40 && ds > -5) {
-          vmax = Math.min(vmax, Math.sqrt(2 * 6.5 * Math.max(0, ds - 0.2)));
+        const bw = ds < 60 && ds > -5 ? this._boxWait(c, bd) : 0;   // (its box taken: pulled up behind it until the car there has gone)
+        if (ds < 40 + bw && ds > -5) {
+          vmax = Math.min(vmax, Math.sqrt(2 * 6.5 * Math.max(0, ds - bw - 0.2)));
           if (!c.pitState) { c.pitState = 'stop'; c.pitEv = 'box'; }
-          if (sp < 1.5 && Math.abs(ds) < 4 && (q.d * pz.sd > pz.lout + Math.min(1, T.bayDim().o * 0.5) || sp < 0.3)) {   // (its drive holds ~0.9 m/s against the stop curve at part throttle; in the box on the apron, or stopped short of it)
+          if (bw) { c.boxW = true; if (ds - bw < 0.5 && sp < 1.5) { c.vx = c.vz = 0; c.w = 0; } }
+          else if (sp < 1.5 && Math.abs(ds) < (c.boxW ? 1 : 4) && (q.d * pz.sd > pz.lout + Math.min(1, T.bayDim().o * 0.5) || sp < 0.3)) {   // (its drive holds ~0.9 m/s against the stop curve at part throttle; in the box on the apron, or stopped short of it)
+            if (c.boxW) c.boxW = false;   // (it waited: all the way up to its box, not from where it stood)
             c.pitState = 'repair'; c.pitT = 0; c.pitDur = stopDur(c, this, c.pitPlan); c.vx = c.vz = 0; c.w = 0; c.pitEv = 'repair';
           }
         }
