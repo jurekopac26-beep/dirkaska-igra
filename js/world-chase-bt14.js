@@ -34,11 +34,11 @@
      the grass in loose groups. Nothing on the sandstone's steep faces, in the built-up places or the water. */
   LOOK.isalo = { seed: 14201, st: ['trava', 'grm', 'prst'],
     edge: { ok: (c, sl) => (c === 0 || c === 2) && sl < 0.9 ? 0.7 : c === 1 && sl < 0.9 ? 0.4 : 0, n: [2, 3],
-      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.28 + h * 0.22, 0.38 + h * 0.32, vary(mix3(S.c.gold, S.c.pale, R()), R, 0.03), R, 5); S.st.trava++; } },
+      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.28 + h * 0.22, 0.38 + h * 0.32, S.sop(vary(mix3(S.c.gold, S.c.pale, R()), R, 0.03), x, z, 0.6), R, 5); S.st.trava++; } },
     mid: { ok: (c, sl) => (c === 0 || c === 2) && sl < 1.0 ? 0.75 : c === 1 && sl < 1.0 ? 0.45 : 0, n: [2, 4], litter: 0.4, lit: 'earth', lr: [0.9, 1.8], ln: 'prst',
       put: (S, x, y, z, h, R) => { if (R() < 0.25) { cushion(S.g(x, z), x, y, z, 0.45 + h * 0.45, 0.35 + h * 0.3, vary(S.c.scrub, R, 0.025), R); S.st.grm++; }
-        else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.48 + h * 0.36, vary(mix3(S.c.gold, S.c.pale, R()), R, 0.03), R, 5); S.st.trava++; } } },
+        else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.48 + h * 0.36, S.sop(vary(mix3(S.c.gold, S.c.pale, R()), R, 0.03), x, z, 0.6), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl) => (c === 0 || c === 2) && sl < 0.85 ? 0.45 : 0, n: [2, 4],
-      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.45 + h * 0.3, 0.6 + h * 0.4, vary(S.c.gold, R, 0.03), R, 5); S.st.trava++; } },
+      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.45 + h * 0.3, 0.6 + h * 0.4, S.sop(vary(S.c.gold, R, 0.03), x, z, 0.6), R, 5); S.st.trava++; } },
     col: { gold: [0.96, 0.8, 0.44], pale: [1.0, 0.9, 0.6], scrub: [0.6, 0.6, 0.34], earth: [0.8, 0.48, 0.32] } };
 })();

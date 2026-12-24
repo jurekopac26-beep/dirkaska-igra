@@ -40,7 +40,7 @@
      The asphalt's edge and the shoulder: every ~3 m on each side by chance a short streak just inside the edge (K.rim, K.worn) and one on
      the shoulder (K.grit, K.stone); only where this leg's road is the nearest. */
   const edge = (ctx, E, seed, K) => {
-    const T = API.T, st = { rob: 0, gramoz: 0 }, { near, gT, rY, bad, wet } = E;
+    const T = API.T, st = { rob: 0, gramoz: 0 }, ton = K.ton || ((c) => c), { near, gT, rY, bad, wet } = E;
     if (!T || !T.br || !near || !gT) return st;
     const N = T.px.length, ds = T.ds, R = rng(seed), soft = softScen(ctx.root, ctx.matV);
     for (let i = 0; i < N; i += Math.max(1, Math.round(3 / ds))) for (const sd of [-1, 1]) {
@@ -48,9 +48,9 @@
       const at = (o) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
       const ok = (x, z) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * ds < 6 && q.lat * sd > 0 && !bad(x, z) && !(gT(x, z) < T.hy[i] - 3) && !wet(x, z); };
       if (r0 < K.rim) { const [x, z] = at(w - 0.12 - r1 * 0.12);
-        if (ok(x, z)) { streak(soft, rY, x, z, T.tx[i], T.tz[i], 0.8 + R() * 1.8, 0.1 + R() * 0.12, C_(R, K.worn), R, 0.01); st.rob++; } }
+        if (ok(x, z)) { streak(soft, rY, x, z, T.tx[i], T.tz[i], 0.8 + R() * 1.8, 0.1 + R() * 0.12, ton(C_(R, K.worn), x, z), R, 0.01); st.rob++; } }
       if (r2 < K.grit) { const [x, z] = at(w + 0.05 + R() * K.sh);
-        if (ok(x, z)) { streak(soft, rY, x, z, T.tx[i], T.tz[i], 0.6 + R() * 1.4, 0.18 + R() * 0.22, C_(R, K.stone, 0.02), R, 0.012); st.gramoz++; } }
+        if (ok(x, z)) { streak(soft, rY, x, z, T.tx[i], T.tz[i], 0.6 + R() * 1.4, 0.18 + R() * 0.22, ton(C_(R, K.stone, 0.02), x, z), R, 0.012); st.gramoz++; } }
     }
     soft.done();
     return st;
@@ -124,17 +124,18 @@
     const rY = (x, z) => { const q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, a = Math.abs(q.lat), y = T.hy[q.i];
       return a < w ? y + 0.02 : a < w + 0.8 ? Math.max(gT(x, z) + 0.06, y - 0.04 * (a - w) / 0.8) : gT(x, z) + 0.06; };
     const E = { near, gT, rY, lc, bad, wet: (x, z) => (lc ? lc(x, z) === 5 : false), slope: o.slope };
+    const tla = o.tla, lisa = tla ? (soft, ...a) => tla.add(...a) : soil, ton = tla ? (c, x, z) => tla.barva(c, x, z, 0.6) : (c) => c;   // (js/world-isalo.js: soft-edged patches and the tufts in the ground's own colour)
     const m = { root: ctx.root, matV: out.matV, excluded: ctx.excluded };
-    out.robBt72 = edge(m, E, 72201, { rim: 0.35, grit: 0.4, sh: 0.6, worn: NR.worn, stone: NR.stone });
+    out.robBt72 = edge(m, E, 72201, { rim: 0.35, grit: 0.4, sh: 0.6, worn: NR.worn, stone: NR.stone, ton });
     // past the thirty-first group's low earth bank (~4 m) out to ~60 m
     out.pasBt72 = outer(m, E, 72202, { step: 5, n: 2, share: 0.62, from: 4.5, to: 60, pw: 1.1, drop: 12, maxSl: 1.2,
       put: (soft, g, x, y, z, d, R, c, sl) => { const u = R(), h = R(), k = 1 + 0.6 * Math.min(1, (d - 4.5) / 55);
         if (rock(c) || sl > 0.85) {   // where the sandstone comes out: its weathered blocks and the sand between
           if (u < 0.5) { cushion(soft.get(x, z), x, y + 0.05, z, (0.35 + h * 0.6) * k, 0.25 + h * 0.35, C_(R, NR.block, 0.02), R); return 'bloki'; }
-          soil(soft, g, x, z, (1.0 + R() * 1.2) * k, C_(R, NR.sand), R, 0.05); return 'pesek'; }
-        if (u < 0.5) { const v = R(); soil(soft, g, x, z, (1.3 + R() * 1.6) * k, C_(R, v < 0.4 ? NR.earth : v < 0.75 ? NR.gold : NR.sand), R, 0.06); return 'zaplate'; }
+          lisa(soft, g, x, z, (1.0 + R() * 1.2) * k, C_(R, NR.sand), R, 0.05); return 'pesek'; }
+        if (u < 0.5) { const v = R(); lisa(soft, g, x, z, (1.3 + R() * 1.6) * k, C_(R, v < 0.4 ? NR.earth : v < 0.75 ? NR.gold : NR.sand), R, 0.06); return 'zaplate'; }
         if (u < 0.66 || c === 2 && u < 0.8) { cushion(soft.get(x, z), x, y, z, (0.5 + h * 0.6) * k, 0.3 + h * 0.35, C_(R, NR.scrub, 0.025), R); return 'grmi'; }
-        tuft(soft.get(x, z), x, y, z, (0.35 + h * 0.35) * k, 0.4 + h * 0.4, C_(R, NR.tuft, 0.03), R, 5); return 'sopi'; } }, {});
+        tuft(soft.get(x, z), x, y, z, (0.35 + h * 0.35) * k, 0.4 + h * 0.4, ton(C_(R, NR.tuft, 0.03), x, z), R, 5); return 'sopi'; } }, {});
   };
   if (World.ext && World.ext.goreRob) {
     const base = World.ext.goreRob;

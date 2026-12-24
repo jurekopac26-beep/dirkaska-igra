@@ -25,6 +25,9 @@
   const P = (R, a, b, r0, r1) => ({ col: mute(vary(mix3(a, b, R()), R, 0.015)), r: r0 + R() * r1 });
   const T_ = (R, a, b) => mute(vary(mix3(a, b, R()), R, 0.03), 0.95);
 
+  /* C.tla (only Isalo, js/world-isalo.js): the builder's own patches with a soft edge in the ground's colour, and the tufts' colour toned to it */
+  const leze = (tla) => (soft, ...a) => tla.add(...a), sop = (C, c, x, z) => C.tla ? C.tla.barva(c, x, z, 0.6) : c;
+
   /* the verge's height at (x, z): the nearest sample's cross-section (C.prof(i, side) gives its points [offset, height above the road]) */
   const profAt = (Q, o) => { let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
   const vergeH = (T, near, C) => {
@@ -46,13 +49,13 @@
       const g = (x, z) => gV(x, z, i);
       if (r0 < C.share) {   // a patch on the strip
         const o = e0 + r1 * (e1 - e0), [x, z] = at(o, (R() - 0.5) * C.step), Pp = C.patch(R, i, x, z), rr = Math.min(Pp.r, (e1 - e0) * 0.55, o - e0 + 0.4, e1 - o + 0.4);
-        if (rr > 0.3 && own(x, z) && !sunk(x, z) && !(C.skip && C.skip(x, z))) { soil(soft, g, x, z, rr, Pp.col, R, 0.04); st.zaplate++; }
+        if (rr > 0.3 && own(x, z) && !sunk(x, z) && !(C.skip && C.skip(x, z))) { (C.tla ? leze(C.tla) : soil)(soft, g, x, z, rr, Pp.col, R, 0.04); st.zaplate++; }
       }
       if (r2 < C.foot) {   // low tufts at the strip's outer edge
         const n = 1 + Math.floor(r3 * 2);
         for (let q = 0; q < n; q++) { const o = e1 - 0.1 - R() * 0.45, [x, z] = at(o, (R() - 0.5) * 2.4);
           if (!own(x, z) || sunk(x, z) || (C.skip && C.skip(x, z))) continue;
-          const h = R(); tuft(soft.get(x, z), x, g(x, z), z, 0.22 + h * 0.16, 0.24 + h * 0.22, C.tuft(R, i), R, 5); st.sopi++; }
+          const h = R(); tuft(soft.get(x, z), x, g(x, z), z, 0.22 + h * 0.16, 0.24 + h * 0.22, sop(C, C.tuft(R, i), x, z), R, 5); st.sopi++; }
       }
     }
     soft.done();
@@ -63,7 +66,7 @@
      tufts and low cushions (C.bush), on the steep faces up to C.maxSl only C.rock's patches (lying on the face) and at a face's foot a few
      stones (C.stone); not where the ground falls away from the road, not where another leg is nearer. C.h(x, z, i) the height there. */
   const face = (root, matV, T, near, gT, slope, bad, seed, C) => {
-    const st = { breg: 0, skala: 0, sopi: 0, grmi: 0, kamni: 0 }, R = rng(seed), soft = softScen(root, matV), N = T.px.length, rock = API.rock, lay = C.fit && BT.soilFit || soil;   // (C.fit: the patches smaller where the ground is creased)
+    const st = { breg: 0, skala: 0, sopi: 0, grmi: 0, kamni: 0 }, R = rng(seed), soft = softScen(root, matV), N = T.px.length, rock = API.rock, lay = C.tla ? leze(C.tla) : C.fit && BT.soilFit || soil;   // (C.fit: the patches smaller where the ground is creased)
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], o0 = C.o0(bar);
       for (let k = 0; k < C.n; k++) {
@@ -83,7 +86,7 @@
         }
         if (r0 < C.share) { const Pp = C.patch(R, sl, i, x, z); lay(soft, g, x, z, Pp.r, Pp.col, R, 0.05); st.breg++; }
         else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(x, z))) { const h = R(); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, C.bush(R, x, z), R); st.grmi++; }
-        else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.24 + h * 0.18, 0.28 + h * 0.26, C.tuft(R, x, z), R, 5); st.sopi++; }
+        else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.24 + h * 0.18, 0.28 + h * 0.26, sop(C, C.tuft(R, x, z), x, z), R, 5); st.sopi++; }
       }
     }
     soft.done();
@@ -157,9 +160,9 @@
       out.robBt31 = strip(ctx.root, out.matV, T, near, gT, 31101, Object.assign(C, { skip: bad }));
       const B = KTB(o.lc); out.bregBt31 = face(ctx.root, out.matV, T, near, gT, slope, bad, 31102, B);
     } else if (id === 'isalo') {
-      const prof = NR_PROF(T, gT), C = Object.assign({}, NRV, { prof, e0: (i) => (T.wAt ? T.wAt(i) : T.w) + 0.9, skip: bad });
+      const prof = NR_PROF(T, gT), C = Object.assign({}, NRV, { prof, e0: (i) => (T.wAt ? T.wAt(i) : T.w) + 0.9, skip: bad, tla: o.tla });
       out.robBt31 = strip(ctx.root, out.matV, T, near, gT, 31201, C);
-      const hV = vergeH(T, near, { prof }), B = Object.assign(NRB(o.lc), { h: (x, z, i) => { const q = near(x, z), b = q.i >= 0 ? (q.lat > 0 ? T.br[q.i] : T.bl[q.i]) : 0;
+      const hV = vergeH(T, near, { prof }), B = Object.assign(NRB(o.lc), { tla: o.tla, h: (x, z, i) => { const q = near(x, z), b = q.i >= 0 ? (q.lat > 0 ? T.br[q.i] : T.bl[q.i]) : 0;
         return Math.abs(q.lat) < b + 4.2 ? hV(x, z, i) : gT(x, z); } });   // (on the bank its own cross-section, past it the ground)
       out.bregBt31 = face(ctx.root, out.matV, T, near, gT, slope, bad, 31202, B);
     }

@@ -247,7 +247,7 @@
       const qm = new THREE.Mesh(gQ.geometry(), matV); qm.castShadow = qm.receiveShadow = true; qm.matrixAutoUpdate = false; root.add(qm);
       exclPush(QX, QZ, QR); nStone++;
       out.queen = qm; out.marks = { 'Kraljica Isala': QUEEN.slice() };
-      if (World.znamenitost) World.znamenitost.add('isalo', root, { x: QX, z: QZ, fallback: qm, out });
+      if (World.znamenitost) World.znamenitost.add('isalo', root, { x: QX, z: QZ, y, fallback: qm, out });
     }
 
     const pachy = [];
@@ -519,7 +519,14 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
+    /* the roadside patches and tufts of the chase groups (bt14, bt31, bt72) in the ground's own colour: a colour of theirs, brought to the
+       ground's brightness at (x, z), goes only part of the way (k) from it, and the patches thin out at the rim (BT.fadeSoil). With fixed
+       bright colours and a hard rim they lay on the grass as orange and yellow polygons (docs/proge/isalo.md, »Lise ob cesti«). */
+    const BT = API.chaseBt, F = BT && BT.fadeSoil ? BT.fadeSoil(root, 512) : null, svet = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const barva = (c, x, z, k) => { const t = tlaC(x, z, 0).map((v, q) => v * TEXM[q]), f = svet(t) / 0.64; return t.map((v, q) => v + (c[q] * f - v) * k); };
+    const tla = F && { barva, add: (gH, x, z, r, c, R, lift) => F.add(gH, x, z, r, barva(c, x, z, 0.5), R, lift) };
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, tla });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
+    if (F) F.done();
     out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
