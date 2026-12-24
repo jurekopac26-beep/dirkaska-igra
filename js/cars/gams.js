@@ -59,7 +59,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.124, 0.39, -0.56], r: [-2.09, 0.38, 0.35] },
       lovilci_blata: { x: [0.86, -1.76], z: [0.67, 0.89], y: [0.32, 0.06], sill: [-0.9, 0.8, 0.28, 0.86], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
       // (js/deli/streha.js) the scoop in its part, up to the green lamp; the aerials beside the start number; the louvres on the
-      // rear glass. No streha: the scoop, the green lamp and the start number fill the short roof up to the wing
+      // rear glass; the sunroof behind the green lamp (the start number under it), short of the wing over the roof's rear edge
+      streha: { x0: -1.6, x1: -0.66, xf: -0.7, xr: -1.2, back: -1.6 },
       stresna_zajemalka: { x: -0.06, z: 0, back: -0.58, part: 'scoop' },
       antena: { x: -1.42, z: 0.4, fin: [-1.3, -0.29], side: true, front: [-0.14, 0.46], part: 'body' },
       zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },
@@ -180,6 +181,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // calipers, the chip and the suspension
         K.part('hood', () => K.deli('hauba', () => {}));
         K.part('trunk', () => { K.deli('prtljaznik', () => {}); K.deli('zaluzije', () => {}); });
+        K.part('body', () => K.deli('streha', () => {}));   // (stock: none; the garage's sunroof behind the green lamp: mounts.streha)
         K.part('body', () => K.deli('antena', () => {}));
         for (const id of ['zmigavci', 'relijske_luci', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.hinge('hood', [0.82, 0.97, -0.6], [0.82, 0.97, 0.6]);

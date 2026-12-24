@@ -83,8 +83,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -1.6, z: 0.7, fin: [-1.7, -0.39], side: true, front: [0.55, 0.55], whip: -0.6, part: 'body' },
       zaluzije: { x0: -2.14, y0: 1.046, x1: -1.8, y1: 1.425, w: 0.48, part: 'body' },
       // (js/deli/bok.js) the stock mirrors at the A-pillars' feet, the front doors inside their shut lines (the glass from the B-pillar's
-      // chrome to the A-pillar's, its rubbing strip on the chrome line; the rear doors keep theirs). No brakes (zavore) nor nuts (matice):
-      // the stock wheels are full chrome hubcaps, a cone over the whole face (render.js 'retro'), that hide them
+      // chrome to the A-pillar's, its rubbing strip on the chrome line; the rear doors keep theirs). The brakes (zavore) and the nuts (matice)
+      // show behind the garage's rims only (cover): the stock wheels are full chrome hubcaps, a cone over the whole face (render.js 'retro')
+      zavore: { s: 1, cover: true },
+      matice: { k: 5, r: 0.2, cover: true },
       ogledala: { x: 1.1, y: 1.0, z: 0.975, w: 0.07, h: 0.075, d: 0.09, z0: 0.88 },
       vrata: { x: [0.194, 1.226], y: [0.3, 0.928], handle: [0.33, 0.83, 0.979, 0.17, 0.035], win: [[0.2, 0.05], [1.236, 0.05], [1.236, 0.145], [0.8, 0.9], [0.8, 0.945], [0.2, 0.945]], rub: 0.611, crease: [0.48, 0.76], netIn: 0.003 },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet, the roof and the boot lid (not over the glass), the side ones

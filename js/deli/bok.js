@@ -204,6 +204,7 @@
   function zavore(h, n, m) {
     if (!h.full || !h.still) return;
     const pl = h.fitted && h.fitted.platisca; if (pl && FIXED.includes(pl)) return;   // (behind a steel wheel or a cover: unseen)
+    if (m.cover && !pl) return;   // (the car's stock wheels are full covers: seen behind the garage's rims only)
     const IRON = [0.42, 0.42, 0.43], IRON2 = [0.3, 0.3, 0.31], CER = [0.3, 0.285, 0.27], CC = [0.1, 0.1, 0.105], HOLE = [0.05, 0.05, 0.055], STOCK = [0.2, 0.2, 0.21];
     // rd: the disc's outer radius (rim radii), hat: its hat (two-piece: its colour), slots, holes (rings of drilled holes), bob (bobbins),
     // cal: the caliper's colour, span (degrees), deep (its depth in rim radii), pad: the pads' colour, win: its window over the pads
@@ -273,6 +274,7 @@
   // 45 degrees on), from 1 cm over the dish to 3.4 cm; a centre-lock rim (platisca 12, 14, 16; the car's own with lock): one big nut in the middle
   function matice(h, n, m) {
     if (!h.full) return;
+    if (m.cover && !(h.fitted && h.fitted.platisca)) return;   // (under the car's stock full covers: unseen)
     const RB = [[0.2, 0.32, 0.85], [0.55, 0.2, 0.62], [0.85, 0.62, 0.2]], TI = [0.6, 0.58, 0.54];   // (burnt titanium: blue, purple, gold)
     // col, top (its top's colour), sides (6 a hex, 12 a spline), r (its radius in rim radii), tall, lock (one nut a lock: its colour),
     // flange (a washer at its foot), open (open-ended: the stud's end showing), burnt (a gradient up it)

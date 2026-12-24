@@ -70,11 +70,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.083, 0.28, -0.5], r: [-2.123, 0.36, 0.3] },
       lovilci_blata: { x: [0.8, -1.42], z: [0.65, 0.89], y: [0.37, 0.07], sill: [-0.5, 0.62, 0.245, 0.81], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
 
-      // (js/deli/streha.js) no sunroof and no roof scoop: the roof is short (0.86 m between the glasses) and full (the cage's rails under
-      // it, the start number, the vent; the longest scoops are longer than the roof); the aerials beside the number, the rods and the
+      // (js/deli/streha.js) the sunroof on the short roof (0.86 m between the glasses) ahead of the vent (back: none past the vent's
+      // mouth), the garage's scoop in the stock vent's place (its mouth behind the windscreen, back to the roof's rear edge: a longer one
+      // shortened to it); the aerials beside the number, the rods and the
       // whip mid-roof (raked back, they end short of the roof's rear edge: the louvres' blade over it), a stub behind the windscreen;
       // the louvres on the rear glass in place of the stock ones (the wing stands behind it, on the boot lid; their line 6 mm under the
       // glass's middle: the straight frame meets the crowned glass along its bars)
+      streha: { x0: -0.7, x1: -0.06, xf: -0.1, xr: -0.5, back: -0.7 },
+      stresna_zajemalka: { x: -0.1, z: 0, back: -0.93 },
       antena: { x: -0.5, z: 0.42, fin: [-0.5, 0.42], front: [-0.2, 0.5], whip: -0.28 },
       zaluzije: { x0: -1.245, y0: 0.994, x1: -0.92, y1: 1.324, w: 0.62, part: 'body' },
 
@@ -202,7 +205,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }), { noCrush: true, noDent: true, hinge: [[-1.8, 0.98, -0.5], [-1.8, 0.98, 0.5]] });   // (it swings back about the pylons' feet)
         // ---- the roof vent (a scoop at the roof's rear, its mouth forward), the louvres over the rear glass ----
         const sc = (x, h, w) => [[x, 1.322, -w], [x, 1.322, w], [x, 1.322 + h, w - 0.02], [x, 1.322 + h, -w + 0.02]];
-        K.skin([sc(-0.93, 0.004, 0.15), sc(-0.8, 0.045, 0.19), sc(-0.71, 0.052, 0.2)], S, null, B);
+        K.part('body', () => { K.deli('stresna_zajemalka', () => K.skin([sc(-0.93, 0.004, 0.15), sc(-0.8, 0.045, 0.19), sc(-0.71, 0.052, 0.2)], S, null, B));   // (the garage's scoop in the vent's place: mounts.stresna_zajemalka)
+          K.deli('streha', () => {}); });   // (the garage's sunroof ahead of the vent: mounts.streha; stock: none)
         let zl = 0; K.part('body', () => { zl = K.deli('zaluzije', () => {}); });   // (the garage's louvres in place of these: mounts.zaluzije)
         if (!zl) for (let i = 0; i < 4; i++) { const x0 = -1.215 + i * 0.075, x1 = x0 + 0.038, w0 = DC.prop(x0, 'wt') - 0.012, w1 = DC.prop(x1, 'wt') - 0.012;   // (each ends 12 mm inside the glass's edge, slanted along it)
           for (const [a0, a1, b0, b1] of [[-w0, -w1, -0.24, -0.24], [-0.24, -0.24, 0.24, 0.24], [0.24, 0.24, w0, w1]]) DC.top([[x0, a0], [x1, a1], [x1, b1], [x0, b0]], B, 0.012); }
