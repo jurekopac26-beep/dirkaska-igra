@@ -385,7 +385,7 @@
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
     // (a prototype's switch, off unless the address asks: ?zhatt=1 the gables' ends and the walls up to a cut roof in the house's plaster with
     // attic windows, atticW; ?zhfar=1 generated houses beyond OSM's outlines, for the menu's picture; questions for the user, docs/slike/zurich-demo-2-2412/)
-    const ZQ = typeof location !== 'undefined' && location.search || '', ZH_ATT = /[?&]zhatt=1/.test(ZQ), ZH_FAR = /[?&]zhfar=1/.test(ZQ); let nAttW = 0, nFar = 0;
+    const ZQ = typeof location !== 'undefined' && location.search || '', ZH_ATT = /[?&]zhatt=1/.test(ZQ), ZH_FAR = /[?&]zhfar=1/.test(ZQ), ZH_VODA = /[?&]zhvoda=1/.test(ZQ); let nAttW = 0, nFar = 0;
     let nBld = 0, nPolyR = 0, nFitR = 0, nMark = 0, nCan = 0, nEnd = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
     /* ---- the quays: stone walls along the Limmat and the lake within ~90 m of the road, a paved strip behind them over the terrain's slope ---- */
@@ -1579,18 +1579,30 @@
 
     /* ---- the lake and the river to the horizon ---- */
     {
-      const WO = { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      // (?zhvoda=1, a prototype for a question: one calm grey-green without the picture's drawn waves, the same on the open water and along the quays, so no
+      // seam between the two; darker and greyer in the rain: World.update's race.rain through out.dyn.ext)
+      const WO = ZH_VODA ? { plain: true, len: 2.2, amp: 0.6, refl: 0.5, shal: 0, lap: 0.3, surf: 0 } : { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
+      // (with it the open water is a grid, 250 m by the town and wide beyond, not one 40 km quad: the view and the world position, interpolated over one, are
+      // too coarse there and the waves and the sky's mirror step against the band's)
+      if (ZH_VODA) { const xs = [-20000, -6000, -3000], zs = [-20000, -12000, -9200], pos = [], uv = [], nr = [], idx = [];
+        for (let v = -2000; v <= 2500; v += 250) xs.push(v); xs.push(4000, 8000, 20000); for (let v = -8500; v <= -4250; v += 250) zs.push(v); zs.push(-3000, 0, 6000, 20000);
+        for (const z of zs) for (const x of xs) { pos.push(x, 0, z); nr.push(0, 1, 0); uv.push(x / 40000 + 0.5, 0.5 - z / 40000); }
+        const nx = xs.length; for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const q = j * nx + i; idx.push(q, q + nx, q + 1, q + 1, q + nx, q + nx + 1); }
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere(); }
+      const WDRY = 0x566e62, WWET = 0x3d4f4a, wMats = [];
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: ZH_VODA ? WDRY : 0x4f8a9e }, WO))); wMats.push(sea.material); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       // the band along the quay walls where the lake comes within 250 m of the road (the water lapping at the stone: little foam)
-      const WB = Object.assign({}, WO, { surf: 0.15, lap: 0.35 });
+      const WB = Object.assign({}, WO, ZH_VODA ? { lap: 0.25 } : { surf: 0.15, lap: 0.35 });
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const e of ED) if (e[0] >= x - 40 && e[0] < x + 552 && e[1] >= z - 40 && e[1] < z + 552 && nrDist(e[0], e[1]) < 250) { near = true; break; }
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, LAKE + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, LAKE), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WB);
+        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) { const bm = addShore(root, band, ZH_VODA ? { map: tex.water, color: sea.material.color } : sea.material, WB); if (bm) wMats.push(bm.material); }
       }
+      if (ZH_VODA) { const c0 = new THREE.Color(WDRY), c1 = new THREE.Color(WWET); let last = -1;
+        out.dyn.ext = (t, car, cam, race) => { const r = clamp(race ? +race.rain || 0 : 0, 0, 1); if (r === last) return; last = r; for (const m of wMats) m.color.copy(c0).lerp(c1, r); }; }
     }
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the town on the hills round the lake ---- */
