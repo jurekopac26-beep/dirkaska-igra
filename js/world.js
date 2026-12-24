@@ -3777,6 +3777,7 @@ const World = (function () {
     const decal = (s, lo, hl, hw, rot, u0, v0, u1, v1, col) => {   // centre (s, lo), half length and width along and across the road, turned by rot; an atlas cell
       const cs = Math.cos(rot), sn = Math.sin(rot), Q = [[-hl, -hw, u0, v0], [hl, -hw, u1, v0], [hl, hw, u1, v1], [-hl, hw, u0, v1]].map(([a, b, u, v]) => [pt(s + a * cs - b * sn, lo + a * sn + b * cs), [u, v]]);
       if (T._tall && Q.some(q => onTall(q[0]))) return;
+      if (o.wearPinch) { const D = (a, b) => Math.hypot(Q[a][0][0] - Q[b][0][0], Q[a][0][2] - Q[b][0][2]), r = (a, b) => Math.min(a, b) / Math.max(a, b, 1e-6); if (Math.min(r(D(0, 1), D(3, 2)), r(D(1, 2), D(0, 3))) < o.wearPinch) return; }   // (o.wearPinch: where the sections crowd on the inside of a hairpin, a patch squeezed on one side under this share of the other is not drawn)
       const c = chunk(Q[0][0]), k = Q.map(q => vtx(c, q[0], col, q[1])); face(c, k[0], k[1], k[2]); face(c, k[0], k[2], k[3]); };
     // patches, every 40-100 m, more often in a wheel track than not
     for (let s = R() * 50; s < len - 6; s += (40 + R() * 60) * sp / Math.sqrt(kw)) {

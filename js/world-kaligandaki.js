@@ -12,6 +12,7 @@
   API.sync.push(() => { ({ T } = API); });
 
   L.mostovi = 1;    // (def.bridges: the deck drawn here, no retaining wall under it)
+  L.wearPinch = 0.65;   // (no patch or crack of the asphalt crumpled into a hairpin's pin: js/world.js, roadWear)
   L.kraki = 24;     // (a retaining wall runs on to the hairpin's tip and slopes down over 24 m at its other end: no bare upright end)
   L.fansK = 0.4;    // (fewer spectators: the user's word on the roads of #788)
   L.etaze = 1;      // (the houses on a slope stand lower in it, with a storey under the floor, not on a blank plinth)
