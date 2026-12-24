@@ -7,7 +7,18 @@
 //  - on the body's surface, or under it (the hidden parts under the bonnet)
 //  - the parts on a wheel (zavore, matice), in the wheel's own axes: round the hub, inside the rim, at the face's plane
 //  - the check itself: on seven different vehicles the parts moved by 1.5 m and 0.4 m and put on the wrong side must be seen
+//  - the def's mount against the vehicle, as a wrong mount moves the drawing with it: the stock exhaust's end and side, filler cap, air
+//    filter and front flaps (what leaves the stock body when the element is fitted), the stock mirror, the body's ends for the tow hooks
 // Not seen: a part under about 10 cm off, a symmetric part mirrored or a pair swapped whole (the same picture).
+// Nor a wrong mount where the vehicle has nothing to hold it against:
+//  - auspuh: the side, where the stock one has a tip on each side or in the middle (SUPERKOMBI); its place, where the stock one ends at the
+//    side or far up (GAD, SKORPIJON, KAMEN, SOVA DIRKA)
+//  - zamasek: a vehicle with no stock cap (SUPERKOMBI's van side): anywhere on the body's skin passes, on either side too
+//  - krilo: along the roof or the deck, as long as it stands on it, where there is no stock wing (KAMEN's on its cab: 0.2 m back, 0.4 m
+//    forward); with one: anywhere along the stock one
+//  - vlecne_kljuke: a hook on the other side of the middle (either is a right place); under 0.2 m back at the front, 0.4 m at the rear
+//  - filter_zraka: along the axes in DRUGJE (tests/lib/deli-mesto.js), where the def has it elsewhere than the stock one
+//  - lovilci_blata: the front ones' x under 0.06 m, or under about 0.2 m where there are no stock ones in front
 // ZNANE: known faults of the game, each printed (ZNANO) and still checked: one that is gone, or a new one, fails.
 // Four processes at once (a kitTry is ~25 ms: 16 a vehicle, all elements with one option's number at once; SAM: once more without the others).
 //   node tests/deli-mesto.test.js [vehicle id ...]
@@ -18,13 +29,17 @@ const { fork } = require('child_process');
 const { loadCore } = require('./lib/core.js');
 const { loadRender } = require('./lib/deli-geo.js');
 const { samoAvti } = require('./lib/avti.js');
-const { vozilo, mesto, kolo, PRAVILA, ENOSTRANSKI } = require('./lib/deli-mesto.js');
+const { vozilo, mesto, kolo, STRAN, PRAVILA, ENOSTRANSKI } = require('./lib/deli-mesto.js');
 
 const KOLO = ['zavore', 'matice'];
 // elements with no triangles of their own on the body: nothing to place
 const BREZ = { platisca: 'the wheel itself', gume: 'the wheel itself', barva: 'the paint', zatemnitev: 'the windows\' tint', luc_pod_avtom: 'a light, no body' };
-// known faults of the game: 'vehicle element option': why (none today)
+// known faults of the game: 'vehicle element option': [the one rule that sees it, why]; what any other rule says of that part still fails.
+// The exhaust's options with one tip: js/deli/zadaj.js (auspuh) draws it across from the mount's z (the stock pipe on the left; z < 0: on the
+// right), these defs give the stock pipe's own z, so the garage's one tip comes out on the other side than the stock one.
 const ZNANE = {};
+const PROMET = ['pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'pokrogli', 'plimuzina'];
+for (const id of ['kozorog', ...PROMET]) for (const k of [1, 2, 5, 6, 7, 8, 9]) ZNANE[`${id} auspuh ${k}`] = [STRAN, `the sign of mounts.auspuh.z in js/cars/${id === 'kozorog' ? 'kozorog' : 'promet'}.js`];
 const SAM = ['vlecne_kljuke', 'streha'];   // (fitted without the others: those leave the front hook out, or no room for the window)
 const VZOREC = ['kolibri', 'gad', 'bizon', 'tur', 'mamut', 'srsen', 'hrosc'];   // (the check itself: a small car, a coupe, an open racer, three axles, a monster truck, open wheels, a van)
 
@@ -34,13 +49,26 @@ const move = (P, j, d) => { const Q = Float32Array.from(P); for (let o = j; o < 
 const side = (P) => { const Q = Float32Array.from(P); for (let o = 0; o < Q.length; o += 9) if (P[o + 2] + P[o + 5] + P[o + 8] < 0) for (let v = 2; v < 9; v += 3) Q[o + v] *= -1; return Q; };
 const PREMIKI = { '1.5 m': [[0, 1.5], [0, -1.5], [1, 1.5], [2, 1.5]], '0.4 m': [[0, 0.4], [0, -0.4], [1, 0.4], [1, -0.4], [2, 0.4], [2, -0.4]] };
 
+// the stock pieces the garage's replace: the triangles that leave the stock body P when the element is fitted and draws nothing itself
+const ZAMENJA = ['auspuh', 'zamasek', 'filter_zraka', 'lovilci_blata'];
+function stock(R, D, M, P) {
+  const name = (Q, o) => { let t = ''; for (let v = o; v < o + 9; v++) t += Math.round(Q[v] * 1e4) + ','; return t; }, rep = {}, build = D.build; let all = null;
+  for (const id of ZAMENJA) { if (!M.def.mounts[id] || !D.has(id, 1)) continue;
+    let e; D.build = () => true; try { e = R.kitTry(M.id, null, { [id]: 1 }, false); } finally { D.build = build; } if (!e || e.status !== 'ok') continue;
+    if (!all) { all = []; for (let o = 0; o < P.length; o += 9) all.push(name(P, o)); }
+    const Q = e.geo.attributes.position.array, left = new Map(), q = []; for (let o = 0; o < Q.length; o += 9) { const t = name(Q, o); left.set(t, (left.get(t) || 0) + 1); }
+    all.forEach((t, i) => { const n = left.get(t); if (n) left.set(t, n - 1); else for (let v = i * 9; v < i * 9 + 9; v++) q.push(P[v]); });
+    rep[id] = Float32Array.from(q); e.geo.dispose(); }
+  return rep;
+}
+
 function avto(C, X, M, out) {
   const R = X.Render, D = X.DELI, m = M.def.mounts, wh = M.def.look.wheels || {}, probe = VZOREC.includes(M.id);
   const s = R.kitTry(M.id, null, {}, false); if (!s || s.status !== 'ok') { out.bad.push([M.id, 'body', 0, 'stock body: ' + (s ? s.status : 'none')]); return; }
   const P = s.geo.attributes.position.array, U = s.geo.userData, parts = {}, shell = P.slice(0, U.outerN * 3), wings = [];
   for (const p in U.ranges) { const [a, b] = U.ranges[p].o; parts[p] = shell.subarray(a * 3, b * 3); if (['wing', 'spoiler', 'deflector'].includes(p)) wings.push([a, b]); }
   let v0 = 0; const rest = []; for (const [a, b] of wings.sort((p, q) => p[0] - q[0])) { rest.push([v0, a]); v0 = b; } rest.push([v0, U.outerN]);
-  const V = vozilo({ id: M.id, a: M.a, b: M.b, rw: M.rw, hw: s.body.hw, mid: wh.mid == null ? null : wh.mid * M.len / (M.def.look.body.len || M.len), shell, skin: cut(shell, rest), parts, tail: s.tail.attributes.position.array, mounts: m });
+  const V = vozilo({ id: M.id, a: M.a, b: M.b, rw: M.rw, hw: s.body.hw, mid: wh.mid == null ? null : wh.mid * M.len / (M.def.look.body.len || M.len), shell, skin: cut(shell, rest), parts, rep: stock(R, D, M, P), tail: s.tail.attributes.position.array, mounts: m });
   const seen = (what, el, bad) => { const S = out.probe[el] = out.probe[el] || {}, q = S[what] = S[what] || [0, 0]; q[1]++; if (bad.length) q[0]++; };
   for (const id in m) if (D.has(id, 1) && !PRAVILA[id] && !KOLO.includes(id) && !BREZ[id]) out.bad.push([M.id, id, 0, 'no rule for it in tests/lib/deli-mesto.js and no reason in BREZ']);
   const EL = Object.keys(m).filter(id => PRAVILA[id] && D.has(id, 1)); out.el.push(...EL);
@@ -93,9 +121,12 @@ if (process.argv[2] === '--kos') {   // (a share of the vehicles, in a process o
   for (const id in ENOSTRANSKI) if (el.includes(id)) console.log(`  not mirrored: ${id} (${ENOSTRANSKI[id]})`);
   const ne = {}; for (const [c, id, k] of none) (ne[id] = ne[id] || {})[k] = ((ne[id] || {})[k] || 0) + 1;
   check('every option has triangles to look at', !none.length, Object.keys(ne).map(id => `${id}, options ${Object.keys(ne[id]).map(k => k + ' (' + ne[id][k] + ' vehicles)').join(', ')}`).join('; '));
-  const at = (b) => `${b[0]} ${b[1]} ${b[2]}`, stand = new Set(B.map(at));
-  for (const b of B) if (ZNANE[at(b)]) console.log(`ZNANO ${at(b)}: ${b[3]} — ${ZNANE[at(b)]}`);
-  const novo = B.filter(b => !ZNANE[at(b)]), gone = Object.keys(ZNANE).filter(z => CARS.includes(z.split(' ')[0]) && !stand.has(z));
+  const at = (b) => `${b[0]} ${b[1]} ${b[2]}`, stand = new Set(), znano = {}, novo = [];
+  for (const b of B) { const z = ZNANE[at(b)], F = b[3].split('; '), rest = z ? F.filter(f => !f.startsWith(z[0])) : F;
+    if (rest.length < F.length) { stand.add(at(b)); const q = `${b[0]} ${b[1]}: ${z[0]}: ${z[1]}`; (znano[q] = znano[q] || []).push(b[2]); }
+    if (rest.length) novo.push([b[0], b[1], b[2], rest.join('; ')]); }
+  for (const q in znano) console.log(`ZNANO ${q}, options ${znano[q].join(', ')}`);
+  const gone = Object.keys(ZNANE).filter(z => CARS.includes(z.split(' ')[0]) && !stand.has(z));
   for (const id of [...el, ...new Set(novo.map(b => b[1]).filter(q => !el.includes(q)))]) { const F = novo.filter(b => b[1].split(' ')[0] === id); check(`${id}: every option in its place`, !F.length, F.length ? `${F.length} not: ` + F.slice(0, 12).map(b => `${b[0]} ${b[2]}: ${b[3]}`).join(' | ') : ''); }
   check('no known fault gone (take it out of ZNANE)', !gone.length, gone.join(', '));
 
