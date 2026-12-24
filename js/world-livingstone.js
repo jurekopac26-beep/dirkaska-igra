@@ -189,6 +189,8 @@
     for (let i = 0; i < N; i++) { const o = tirO[i]; if (!(o === o) || railO[i] === railO[i]) continue;
       const si = o > 0 ? 1 : 0, bar = ogrO[si][i], a = Math.abs(o); if (a > bar + TIR) continue;
       if (a > bar + 1) ogrV[si][i] = 1; else if (a + TIR > bar) { ogrV[si][i] = 2; ogrO[si][i] = a + TIR; } else ogrV[si][i] = 2; }
+    for (const V of ogrV) for (let i = 0; i < N; i++) if (V[i] === 1) {   // (the track only passes near and never crosses the guardrail, 2206-2224 m left: no opening, the guardrail runs on)
+      let j = i; while (j < N && V[j] === 1) j++; if ((i ? V[i - 1] : 0) !== 2 && (j < N ? V[j] : 0) !== 2) V.fill(0, i, j); i = j; }
     const ogrF = (f, side) => { const a = fA(f), t = clamp(f - a, 0, 1), B = ogrO[side > 0 ? 1 : 0]; return t < 1e-4 ? B[a] : t > 1 - 1e-4 ? B[a + 1] : lerp(B[a], B[a + 1], t); };
     const wallRow = (gr, f, side, k) => {   // (f: a station, fractional at the side roads' mouths)
       const bar = ogrF(f, side), o = side * (bar + 0.1);
