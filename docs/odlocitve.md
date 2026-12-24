@@ -543,6 +543,12 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
 
+## Odločitve 23. 12. 2026 (po odločitvi uporabnika)
+
+- **O-23-1 Stavbe, ki niso iz OSM, ostanejo.** Velja za stavbe iz Google Open Buildings, Microsoft ML Buildings, Esri Community Maps, zbirke Zenodo 8174931 in IGN España (prek Overture). Vir se navede v »Zaslugah«. To je izjema od pravila »samo OSM«. Števila po progah: `docs/viri-prog.md`.
+- **O-23-2 Dovoljeni so javni viri z licenco**, navedeni v »Zaslugah«: ESA WorldCover, Sentinel-2, višine dreves (Meta/WRI in ETH), javni LiDAR, Overture in TUMFTM. Google Maps, Earth in Street View ostanejo prepovedani.
+- **O-23-3 Proge se posodabljajo bolj podrobno**, čim bolj podobno pravim, in zanje se vzame več časa. Postopek: `docs/realizem.md`, »Podrobna posodobitev (23. 12.)«. Za posodobitve prog meja ene ure na nalogo (O-22-3, točka 5) ne velja; ena proga ostane ena seja in en PR.
+
 ## Odločitve 23. 12. 2026
 
 - **O-23-1 Bolj resnične višine ceste na treh progah (#2058): potrjene vse tri** (izbira A, stran Odločitve, `visine_2058_2312`). Pikes Peak, asfalt in makadam (`pikes`, `pikesg`): prvi kilometer skoraj raven, sredina bolj strma, 4,3 km po štartu 48 m više kot prej, nato kratek spust; cilj ostane pri 440 m. Kanaba: zadnjih 1,25 km do 21 m niže. Vožnja se zato na teh treh progah spremeni; pravila fizike ostanejo enaka. Golden za te tri proge posodobi Združevanje.
@@ -568,7 +574,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: brez bivolov.
   - Silkeborg in 17 prog: pozimi beli travniki.
   - Senca pod šopi trave: brez.
-- **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
+- **O-23-10 Meje trikotnikov.** HUDOURNIK 26: izjema, zunanja lupina do 1575 trikotnikov, samo za ta avto (uporabnik s klikom 23. 12. ob 4.40). STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
 - **Meni, štiri vprašanja iz #2243** (veja `popravek/meni-odgovori-2312`):
   - Escape zapre posnetek: enako kot Končaj, v »Posnetek do sem« kot Nazaj v dirko, pri uvodu kot Preskoči. V foto načinu Escape najprej zapre foto, nato posnetek; med risanjem oznake in ob odprtem oknu orodja za napake posnetka ne zapre.
@@ -584,3 +590,5 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
 - **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
 - **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.
+- **O-23-13 Popravek testa zamrznjene proge Sani dovoljen** (stran Odločitve, `sani-pico-23-12`: »A · Dovoli samo to«). Velja samo za `tests/sani.test.js` (avto po id `pico`; manjkajoč avto podre test). Proga, videz in vožnja ostanejo enaki; proga ostane zamrznjena.
+- **Cesta ponoči: možnost B** (stran Odločitve, `noc-berljivost-23-12`). Na odprtih progah svetijo lastni žarometi do približno 60 m naprej, samo v mraku in ponoči. Noč ostane temna, luč sveti naravnost (v ovinku ne zavija), novih uličnih svetilk ni; krožne proge ostanejo, kot so. Koda: `js/render.js`, `farShow` in `farBeam`; slike: `docs/slike/noc-berljivost/`. Odrezani rob snopa pred avtom je ločen popravek (#2248).

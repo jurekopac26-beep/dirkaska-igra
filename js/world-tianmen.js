@@ -741,7 +741,7 @@
       for (const [e, k] of [[0, 1], [S.length - 1, S.length - 2]]) scen.get(S[e][0], S[e][1]).quadO(Q(e, -1.1, -0.4), Q(e, 1.1, -0.4), Q(e, 1.1, 0), Q(e, -1.1, 0), con, Q(k, 0, -0.2));   // (the deck's two ends)
     }
 
-    /* ---- the town in the valley (def.town: OpenStreetMap footprints, within the far mountains' ring): pale blocks of flats and houses, instanced ---- */
+    /* ---- the town in the valley (def.town: footprints mostly from the East Asian buildings dataset, Zenodo 8174931, the rest from OpenStreetMap, both via Overture Maps; within the far mountains' ring): pale blocks of flats and houses, instanced ---- */
     let nTown = 0;
     {
       const ug = new THREE.BoxGeometry(1, 1, 1); ug.translate(0, 0.5, 0); const tw = new IChunks(ug, new THREE.MeshLambertMaterial({ vertexColors: false }), 512), RT = rng(3961);

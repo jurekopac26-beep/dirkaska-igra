@@ -1,0 +1,153 @@
+// Kariera CIRCUIT (P862, 17. 12.; orodja/maketa.html v19l): only real circuits (22 tracks; the Nordschleife OPEN ROADS), 5 cups (Asia, America, Europe, Electric, World),
+// 22 drivers, the cups' stars 10/8/…/1 (World double), the laps of a cup's race for 7–10 minutes, the mandatory pit at ≥ 2 laps where the track
+// has a pit lane, World open after Asia, America and Europe, the button START / NADALJUJ · X km / Y km / ZNOVA / ZAKLENJENO, an older save's
+// places on CIRCUIT tracks to the cards.
+'use strict';
+const { loadCore } = require('./lib/core.js');
+const C = loadCore();
+const K = require('../js/kariera.js');
+
+let n = 0, bad = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const byId = new Map(C.TRACKS.map(d => [d.id, d]));
+const P = K.pot(C.TRACKS, C.CATS), R = P.krog;
+
+check('22 CIRCUIT tracks, all in the game, none frozen (test, pending)', K.KROG_PROGE.length === 22 && !K.KROG_PROGE.includes('nring') && K.KROG_PROGE.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending));
+check('Hakone, Livorno, Pikes, Nordschleife: OPEN ROADS; Hiva: STREET RACE (not CIRCUIT)', ['hakone', 'livorno', 'pikes', 'nring', 'hiva'].every(id => !K.KROG_PROGE.includes(id))
+  && ['hakone', 'livorno', 'pikes', 'nring'].every(id => R.kategorije.find(k => k.id === 'open').tracks.includes(id)) && R.kategorije.find(k => k.id === 'street').tracks.join() === 'hiva');
+check('CIRCUIT and OPEN ROADS are on', R.kategorije.filter(k => k.on).map(k => k.id).join() === 'circuit,open');
+check('5 cups', R.pokali.map(c => c.id).join() === 'k-asia,k-america,k-europe,k-electric,k-world');
+check('World: all 22 tracks; the cups\' tracks together: the 22; no Nordschleife in a cup', R.pokali.find(c => c.id === 'k-world').tracks.length === 22 && R.pokali.every(c => !c.tracks.includes('nring'))
+  && new Set(R.pokali.filter(c => c.id !== 'k-world').flatMap(c => c.tracks)).size === 22);
+check('Electric: the electric class', R.pokali.find(c => c.id === 'k-electric').cat === 'elektricni' && C.CATS.some(c => c.id === 'elektricni'));
+check('22 drivers (21 rivals) in every cup', R.pokali.every(c => c.n === 21) && K.KROG_VOZNIKOV === 22);
+check('the cups\' stars: 10/8/7/6/5/4/3/2/1, World double', R.pokali.every(c => c.zv.join() === (c.id === 'k-world' ? '20,16,14,12,10,8,6,4,2' : '10,8,7,6,5,4,3,2,1')));
+check('the stars by the place', K.zvezdice(R.pokali[0], 1) === 10 && K.zvezdice(R.pokali[0], 9) === 1 && K.zvezdice(R.pokali[0], 10) === 0 && K.zvezdice(R.pokali[4], 2) === 16);
+const len = (id) => K.km(byId.get(id));
+const hand = (c, t) => { const k = K.KROG_POKALI.find(x => x.id === c.id); return !!(k.mesto && k.mesto[t] != null); };
+check('a cup\'s tracks longest first (but a place set by hand)', R.pokali.every(c => c.tracks.filter(t => !hand(c, t)).every((t, j, a) => !j || len(a[j - 1]) >= len(t))));
+const eu = R.pokali.find(c => c.id === 'k-europe');
+check('Europe: Envalira the 4th race; its laps by the rule (no laps set by hand)', eu.tracks[3] === 'envalira' && K.KROG_POKALI.every(c => !c.krogi), eu.tracks.join() + ' ' + eu.krogi.join());
+// 17. 12. (the user): a cup's race 3–7 minutes at the class' speed (120 km/h; 2 km/min), a lap over 7 min: 1 lap; World as before (7–10 min)
+check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+  return c.id === 'k-world' ? (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10) : lap > 7 ? c.krogi[j] === 1 : m >= 3 - 1e-9 && m <= 7 + 1e-9 || (lap * 2 > 7 && m < 3); })),
+  R.pokali.map(c => c.krogi.join(',')).join(' | '));
+check('the rule at 2 km/min: 2 km 5 laps, 1 km 10, 3,1 km 3, 13 km 1, 16 km (8 min) 1', [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join() === '5,10,3,1,1',
+  [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join());
+check('the mandatory pit: every track with a pit lane', R.pokali.every(c => c.tracks.every((t, j) => c.boks[j] === !!byId.get(t).pit)));
+check('no pit lane on Sosnova, Kildare, Envalira', ['sosnova', 'kildare', 'envalira'].every(id => { const c = R.pokali.find(x => x.id === 'k-world'), j = c.tracks.indexOf(id); return c.brezBoksov[j] && !c.boks[j]; }));
+check('a cup\'s km: its rounds', R.pokali.every(c => Math.abs(c.km - c.kmKrog.reduce((a, b) => a + b, 0)) < 0.011));
+check('the prize: (6000 + 55 km) × 1,6 for World, by 500', R.pokali.every(c => c.nagrada === Math.round((6000 + 55 * c.km) * (c.id === 'k-world' ? 1.6 : 1) / 500) * 500));
+check('a card per track: race or time trial', R.kartice.length === 22 && R.kartice.every(k => k.id === (K.KROG_TT.includes(k.tracks[0]) ? 'k-cas-' : 'k-dirka-') + k.tracks[0]));
+check('a time trial: 3–10 laps as a race, no rivals', R.kartice.filter(k => k.kind === 'kronometer').every(k => k.laps === K.KROG_KROGI(len(k.tracks[0])) && k.n === 0));
+check('Sepang\'s card: more than 1 lap', R.kartice.find(k => k.tracks[0] === 'sepang').laps >= 3);
+check('a race card: 3–10 laps by the length (long 3, short more); the pit at ≥ 2 laps', R.kartice.filter(k => k.kind === 'dirka').every(k => k.laps >= 3 && k.laps <= 10 && k.laps === K.KROG_KROGI(len(k.tracks[0])) && k.boks[0] === !!byId.get(k.tracks[0]).pit));
+check('the list: 27 events, World last, Asia second', R.red.length === 27 && R.red[26] === 'k-world' && R.red[1] === 'k-asia');
+check('the stars\' max: the cups\' firsts + 3 per card', R.max === 10 * 4 + 20 + 22 * 3);
+check('Single race laps: Spa 3, Kildare 10', K.KROG_KROGI(len('spa')) === 3 && K.KROG_KROGI(len('kildare')) === 10);
+check('the cards\' thresholds: v19l in the list\'s order (5, 5, 5, 5, 6 … 82)', R.red.map(id => R.vse.find(e => e.id === id)).filter(x => !x.zv).map(x => x.prag).join() === K.KROG_PRAGOVI.join() && K.KROG_PRAGOVI.length === 22);
+check('the names are places only (no comma)', R.vse.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
+
+/* ---- 17. 12.: the AI by the cup, the weather ---- */
+check('the AI: Asia < America < Europe < Electric < World at every difficulty', [0, 1, 2, 3].every(d => { const a = ['k-asia', 'k-america', 'k-europe', 'k-electric', 'k-world'].map(id => K.krogAI(id, d)); return a.every((x, i) => !i || x > a[i - 1]); }));
+check('the AI: World one level higher, at most 3', K.krogAI('k-world', 0) === 1 && K.krogAI('k-world', 2) === 3 && K.krogAI('k-world', 3) === 3 && K.krogAI('k-asia', 1) === 1);
+check('the weather: fixed by the cup and the round', R.pokali.every(c => c.vreme.length === c.tracks.length && c.vreme.every((w, j) => w === K.vreme(c.id, j, byId.get(c.tracks[j]).rainP))) && K.vreme('k-asia', 0, 0) === 'suho' && K.vreme('k-asia', 0, 1) === 'dez');
+check('the weather: some rain among the cups', R.pokali.some(c => c.vreme.includes('dez')) && R.pokali.some(c => c.vreme.includes('suho')));
+
+/* ---- the view and the buttons ---- */
+let car = K.novo({ on: true, money: 0, cars: [] });
+let v = K.view(car, P, ['mali']).krog;
+const cup = (v, id) => v.dogodki.find(e => e.id === id);
+check('new: 0 stars, World locked 0/3', v.zvezdice.done === 0 && cup(v, 'k-world').stanje === 'zaklenjen' && cup(v, 'k-world').gumb.text === 'ZAKLENJENO · 0/3 pokalov');
+check('new: START · the cup\'s km', cup(v, 'k-asia').gumb.text === 'START · ' + K.kmf(R.pokali[0].km) + ' km');
+check('a round: the pit as text', cup(v, 'k-europe').dirke.every(r => ['obvezen', 'brez', 'zelja'].includes(r.boks)));
+const karte = v.dogodki.filter(e => !e.zv);
+check('new: every card needs at least 5 ★ (19. 12.), the first »potrebuješ 5 ★«', karte.every(k => k.stanje === 'zaklenjen' && k.prag >= 5) && karte[0].gumb.text === 'potrebuješ 5 ★');
+check('the difficulty: 4 (lahka … super težka), no pick in CIRCUIT any more (17. 12.)', v.tezavnosti.map(t => t.diff).join() === '0,1,2,3' && v.tezavnosti[3].name === 'super težka'
+  && v.dogodki.every(e => !e.izbiraDiff));
+{ // SCHOOL (17. 12.): 12 tasks in 4 stages, stage 1 opens CIRCUIT, 1 and 2 OPEN ROADS, 3 and 4 optional; the difficulty once after stage 1 and the first race
+  let c = { money: 0, races: 0 }, w = K.view(c, P, ['mali']);
+  check('SCHOOL new: 12 tasks, 0 ★, CIRCUIT and OPEN ROADS locked, 3 + 6 missing', w.sola.naloge.length === 12 && w.sola.zvezdice === 0 && !w.sola.krog && !w.sola.cesta
+    && w.sola.manjka.krog.length === 3 && w.sola.manjka.cesta.length === 6 && w.sola.stopnje.map(x => x.neobvezna).join() === 'false,false,true,true', JSON.stringify(w.sola.manjka));
+  for (const i of K.SOLA.filter(t => t.stopnja === 1).map(t => t.i)) c = K.solaZapis(c, i, i === 0 ? 0 : 1);
+  w = K.view(c, P, ['mali']);
+  check('SCHOOL stage 1 (one at 4th, 0 %): CIRCUIT still locked, 1 task missing', !w.sola.krog && w.sola.manjka.krog.length === 1 && w.sola.manjka.krog[0].i === 0);
+  c = K.solaZapis(c, 0, 3); c = K.solaZapis(c, 0, 1); c = K.solaZapis(c, 0, 2); w = K.view(c, P, ['mali']);
+  check('SCHOOL stage 1 done: CIRCUIT open, OPEN ROADS not; the best kept (1st, then 2nd)', w.sola.krog && !w.sola.cesta && w.sola.naloge[0].best === 100);
+  check('the difficulty not offered before the first race', !w.tezavnost.ponudi && w.tezavnost.izbire.length === 4);
+  c = Object.assign({}, c, { races: 1 }); w = K.view(c, P, ['mali']);
+  check('the difficulty offered after SCHOOL stage 1 and the first race', w.tezavnost.ponudi);
+  c = K.diffIzbran(c); w = K.view(c, P, ['mali']);
+  check('the difficulty picked once: not offered again', !w.tezavnost.ponudi && w.tezavnost.izbrana);
+  for (const t of K.SOLA.filter(t => t.stopnja === 2)) c = K.solaZapis(c, t.i, 1);
+  w = K.view(c, P, ['mali']);
+  check('SCHOOL stage 2 done: OPEN ROADS open', w.sola.cesta && w.sola.manjka.cesta.length === 0);
+  const m = K.migrate(Object.assign(JSON.parse(JSON.stringify(c)), { v: 2 }));
+  check('SCHOOL kept in the save (migrate), the pick too', K.view(m, P, ['mali']).sola.zvezdice === w.sola.zvezdice && !K.view(m, P, ['mali']).tezavnost.ponudi);
+}
+const am = R.pokali.find(c => c.id === 'k-america');
+v = K.view(car, P, ['mali'], { id: 'k-america', done: 2, diff: 3 }).krog;
+check('NADALJUJ keeps the cup\'s difficulty, no pick', cup(v, 'k-america').diff === 3 && !cup(v, 'k-america').izbiraDiff);
+check('the cup on the way: NADALJUJ · X km / Y km', cup(v, 'k-america').gumb.text === 'NADALJUJ · ' + K.kmf(am.kmKrog[0] + am.kmKrog[1]) + ' km / ' + K.kmf(am.km) + ' km', cup(v, 'k-america').gumb.text);
+let r = K.poPokalu(car, 'k-asia', 2, P, []);
+check('Asia 2nd: 8 ★ and money', r.zvezdice.zdaj === 8 && r.nagrade.length >= 1 && r.nagrade[0].amount > 0);
+car = r.career;
+car = K.poPokalu(car, 'k-america', 5, P, []).career;
+v = K.view(car, P, ['mali']).krog;
+check('13 stars: the cards to 10 ★ open, 14 ★ not', (() => { const k = v.dogodki.filter(e => !e.zv); return k.filter(e => e.prag <= 13).every(e => e.stanje !== 'zaklenjen') && k.filter(e => e.prag > 13).every(e => e.stanje === 'zaklenjen'); })());
+check('2 cups: World 2/3, Asia ZNOVA', cup(v, 'k-world').gumb.text === 'ZAKLENJENO · 2/3 pokalov' && cup(v, 'k-asia').gumb.tip === 'znova' && v.zvezdice.done === 8 + 5);
+car = K.poPokalu(car, 'k-europe', 9, P, []).career;
+v = K.view(car, P, ['mali']).krog;
+check('Asia, America and Europe: World open', cup(v, 'k-world').stanje === 'odprt' && cup(v, 'k-world').gumb.tip === 'start');
+r = K.poPokalu(car, 'k-europe', 3, P, []);
+check('a better place: the difference of the money', r.zvezdice.prej === 1 && r.zvezdice.zdaj === 7 && r.nagrade[0].amount === cup(v, 'k-europe').kovanci[6] - cup(v, 'k-europe').kovanci[0]);
+
+/* ---- an older save ---- */
+const old = { v: 2, on: true, money: 5, pot: { stopnja: 3, pokali: { 'e2-dirka-spa': 2, 'e5-kronometer-bathurst': 1, 'e3-dirka-bathurst': 1, 'e1-dirka-hakone': 1 }, cilji: {}, prve: [], km: {} } };
+const m = K.migrate(old);
+check('an older save: Spa\'s place to its card, Bathurst\'s time trial to its card', m.pot.pokali['k-dirka-spa'] === 2 && m.pot.pokali['k-cas-bathurst'] === 1 && !m.pot.pokali['k-dirka-bathurst'] && !m.pot.pokali['k-dirka-hakone']);
+check('the old places stay, the save not changed in place', m.pot.pokali['e2-dirka-spa'] === 2 && m.pot.stopnja === 3 && !old.pot.pokali['k-dirka-spa'] && m.money === 5);
+check('migrate twice: the same', JSON.stringify(K.migrate(m)) === JSON.stringify(m));
+check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 2);
+
+// OPEN ROADS (17. 12., the user): one cup a continent (5), World last with all 39; each track in exactly one continent's cup; one run each
+{
+  const O = P.cesta, cup = (id) => O.pokali.find(c => c.id === id), oe = cup('o-europe'), CEL = ['o-europe', 'o-asia', 'o-oceania', 'o-america', 'o-africa'];
+  check('OPEN ROADS: 5 continents and World, 39 tracks, 78 races, all in the game, none frozen, no Hill Climb', O.pokali.map(c => c.id).join() === CEL.concat('o-world').join() && O.proge.length === 39
+    && O.pokali.reduce((a, c) => a + c.tracks.length, 0) === 78 && !cup('o-climb') && O.proge.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending && byId.get(id).open || ['nring', 'livorno', 'hakone'].includes(id)), O.proge.length + '');
+  const kolikrat = O.proge.map(id => CEL.filter(c => cup(c).tracks.includes(id)).length);
+  check('OPEN ROADS: every one of the 39 in exactly one continent\'s cup', kolikrat.every(n => n === 1), O.proge.filter((id, i) => kolikrat[i] !== 1).join());
+  check('OPEN ROADS: the Caucasus, Katu-Jaryk, Madeira in Europe; Palau, Fiji, Samoa in Oceania', ['gudauri', 'tatev', 'katu', 'portomoniz'].every(id => oe.tracks.includes(id))
+    && ['koror', 'savusavu', 'vaoala'].join() === cup('o-oceania').tracks.join());
+  check('OPEN ROADS Europe: Nürburg the 3rd, Livorno the last; World: all 39 after the five', oe.tracks[2] === 'nring' && oe.tracks[oe.tracks.length - 1] === 'livorno'
+    && cup('o-world').tracks.length === 39 && new Set(cup('o-world').tracks).size === 39 && cup('o-world').need.join() === CEL.join(), oe.tracks.join());
+  check('OPEN ROADS: an open road (def.open) one run in every cup (Koli, Trebević, Pikes too), no pits',
+    O.pokali.every(c => c.tracks.every((t, j) => !byId.get(t).open || c.krogi[j] === 1) && c.boks.every(b => !b)) && ['koli', 'trebevic', 'pikes'].every(id => byId.get(id).open)
+    && O.pokali.every(c => c.vrsta === 'cesta'));
+  check('OPEN ROADS: Nürburg, Hakone, Livorno closed (3–7 min by the rule), World 1 lap each', ['nring', 'hakone', 'livorno'].every(id => !byId.get(id).open)
+    && O.pokali.every(c => c.tracks.every((t, j) => byId.get(t).open || c.krogi[j] === (c.id === 'o-world' ? 1 : K.pokalKrogi(len(t), 2)))),
+    O.pokali.map(c => c.id + ':' + c.krogi.join(',')).join(' '));
+  const v = K.view({ on: true, pot: K.novaPot() }, P, []).cesta;
+  check('OPEN ROADS view: 6 cups, World locked, the rest open, a START each', v && v.kat === 'open' && v.pokali === 6 && v.proge === 39 && v.dirk === 78 && v.dogodki.find(e => e.id === 'o-world').stanje === 'zaklenjen'
+    && v.dogodki.filter(e => e.id !== 'o-world').every(e => e.stanje === 'odprt' && e.gumb.tip === 'start'));
+  check('OPEN ROADS: the rivals\' pace by the cup', K.krogAI('o-asia', 1) < K.krogAI('o-europe', 1) && K.krogAI('o-world', 1) === 2);
+}
+
+// the rivals' pace in Core (Race opts.aiLevel): without it DIFF as ever; with it rising with the level, over težka for the World cup
+{
+  const T = new C.Track(byId.get('toskana')), rc = (o) => new C.Race(T, Object.assign({ numAI: 3, playerGrid: 4, laps: 2, playerModel: C.MODELS[4], phys: 'cs', seed: 5 }, o)).diff;
+  const d1 = rc({ difficulty: 1 }), a1 = rc({ difficulty: 1, aiLevel: 1 }), lv = [0, 0.2, 0.4, 0.6, 1, 1.4, 2, 2.6, 3].map(x => rc({ aiLevel: x }));
+  check('Core: aiLevel 1 = srednja (the same row as without aiLevel); the pace (slowest, fastest skill) rising with the level up to the World cup\'s 3',
+    JSON.stringify(a1) === JSON.stringify(d1) && lv.every((d, i) => !i || (d[0] > lv[i - 1][0] && d[1] > lv[i - 1][1])), lv.map(d => d[1].toFixed(3)).join(' '));
+}
+
+// both laps rules side by side (game.js picks by `krog`): the stages' events by the track (KROGI), CIRCUIT and OPEN ROADS by the round
+{
+  const st = P.vse.filter(c => c.krogi), kr = P.krog.vse.concat(P.cesta.vse);
+  check('laps: the stages\' events { track: laps } without `krog`, the CIRCUIT and OPEN ROADS events one number a round with `krog`',
+    st.length > 0 && P.vse.every(c => !c.krog) && st.every(c => !Array.isArray(c.krogi) && Object.keys(c.krogi).every(id => c.tracks.includes(id) && c.krogi[id] >= 1))
+      && kr.length > 0 && kr.every(c => c.krog && Array.isArray(c.krogi) && c.krogi.length === c.tracks.length && c.krogi.every(x => x >= 1)), st.length + ' + ' + kr.length);
+}
+
+console.log(`\n${n - bad}/${n} OK`);
+process.exit(bad ? 1 : 0);
