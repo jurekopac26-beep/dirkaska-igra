@@ -1020,8 +1020,9 @@
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
-    if (thumbQ.length) thumbStep();
-    if (pthQ.length) partStep();
+    // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait
+    // in their queues and come once the turn stops)
+    if (!G.turning) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); }
     requestAnimationFrame(loop);
   }
   // (hidden, the device idle: the maquettes on the cabinet (one a frame) and the buttons' car pictures drawn ahead, one a step, so the

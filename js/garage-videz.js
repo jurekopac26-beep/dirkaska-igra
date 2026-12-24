@@ -211,16 +211,24 @@
     // canvas. Classic: the same car as a blue outline picture)
     const PIC = 540, CW = 1600, UW = 600, CARS = new Map(), LV = { yaw: 0.6, high: 0.45, dist: 0.85, fit: 0.74 };
     const carKeyOf = (c) => Garage3D.carKey(c.spec) + '|' + drvOf();
-    function carPics() {
+    // (24. 12. 2026, the garage stuttering: called from watch() (step) the two pictures are drawn in two frames, the car built for them
+    // kept between (PEND); the screens change once both are there, as before)
+    let PEND = null;
+    function carPics(step) {
       const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
       const key = carKeyOf(c); let e = CARS.get(key); if (e) return e;
-      if (Garage3D.thumbed || Garage3D.swapping) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change)
+      if (Garage3D.thumbed || Garage3D.swapping || Garage3D.turning) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change; 24. 12.: nor while the finger turns the car)
       // (P848, 16. 12.: by the plan. Left: from before its nose and above (yaw, high), near (dist: the nose bigger), as big as the picture
       // takes. Right: its underbody from straight below, the nose up, what drives it green (under: the car's drive))
-      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true, more: [{ w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.95, bare: true, pts: true }] });
+      const SIDE = { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true }, UNDER = { w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.95, bare: true, pts: true };
+      if (PEND && PEND.key !== key) { PEND.side.free(); PEND = null; }
+      let side, late = false;
+      if (PEND) { side = PEND.side; PEND = null; side.more = [side.shot(UNDER)]; side.free(); late = !!step; }   // (late: the screens painted a frame on)
+      else if (step) { PEND = { key, side: Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, Object.assign({ hold: true }, SIDE)) }; return null; }
+      else side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, Object.assign({ more: [UNDER] }, SIDE));
       e = { key: Garage3D.carKey(c.spec), side, top: side.more[0] }; side.more = null; CARS.set(key, e);
       while (CARS.size > 3) CARS.delete(CARS.keys().next().value);
-      return e;
+      return late ? null : e;
     }
     // the car's outline from above along the picture: for each column the first row with the car in it (-1: none)
     function ridge(c) {
@@ -349,7 +357,9 @@
     function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
     // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another)
     function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null, key = c && c.spec && Garage3D.carKey ? Garage3D.carKey(c.spec) : null;
-      if (st.screens.length && (drvOf() !== st.drv || id !== st.carId || (key !== st.carKey && !Garage3D.thumbed && !Garage3D.swapping))) apply(); requestAnimationFrame(watch); }
+      if (st.screens.length && (drvOf() !== st.drv || id !== st.carId)) apply();
+      else if (st.screens.length && key !== st.carKey && !Garage3D.thumbed && !Garage3D.swapping && !Garage3D.turning && (!c.M || carPics(true))) apply();
+      requestAnimationFrame(watch); }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
     // a tap at (x, y) css px on the canvas: on a monitor (its screen, bezel, housing, neck or base)?
     function hit(x, y) {
