@@ -59,6 +59,18 @@
     const P = (p, su, sv) => [p[0] + ux * su + vx * sv, p[1] + vy * sv, p[2] + uz * su + vz * sv], inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     for (const [s1, t1, s2, t2] of [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]]) g.quadO(P(a, s1, t1), P(a, s2, t2), P(b, s2, t2), P(b, s1, t1), col, inn);
   }
+  // the plant room on a big flat roof: half the footprint's box, whole inside the footprint (an L or a U has its box's centre over the yard or the road):
+  // the nearest place to the centre where it fits, else a smaller one, else none
+  function roofBox(pts, o) {
+    const c = Math.cos(o.ang), s = Math.sin(o.ang), P = pts.map(([x, z]) => [(x - o.x) * c + (z - o.z) * s, (z - o.z) * c - (x - o.x) * s]);
+    const fits = (u, v, l, w) => { const n = 8;   // every point round its edge inside the footprint, no corner of the footprint inside it
+      for (let k = 0; k <= n; k++) { const a = (k / n * 2 - 1); if (!inPoly(P, u + a * l, v - w) || !inPoly(P, u + a * l, v + w) || !inPoly(P, u - l, v + a * w) || !inPoly(P, u + l, v + a * w)) return false; }
+      return !P.some(([a, b]) => Math.abs(a - u) < l && Math.abs(b - v) < w); };
+    for (const f of [0.5, 0.35, 0.25]) { const l = o.L * f / 2, w = o.W * f / 2; let best = null, bd = 1e9; if (Math.min(l, w) < 1) break;
+      for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { const u = a / 6 * (o.L / 2 - l), v = b / 6 * (o.W / 2 - w), d = u * u + v * v; if (d < bd && fits(u, v, l, w)) { bd = d; best = [u, v]; } }
+      if (best) return { x: o.x + best[0] * c - best[1] * s, z: o.z + best[0] * s + best[1] * c, L: l * 2, W: w * 2 }; }
+    return null;
+  }
   function flatRoof(g, pts, y, col) {   // a flat roof over any footprint (triangulated)
     let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []); } catch (e) { return; }
     for (const [a, b, c] of tris) g.triUp([pts[a][0], y, pts[a][1]], [pts[b][0], y, pts[b][1]], [pts[c][0], y, pts[c][1]], [col, col, col]);
@@ -440,7 +452,7 @@
       const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && (kind === 5 || kind === 6 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.0 : 3.6, shop);
       const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz);
-      if (area > 500 || !small && crH(bx, bz, 15) < 0.6) { flatRoof(rg, pts, y0 + H - 0.8, [0.46, 0.46, 0.47]); if (area > 900) box(rg, o.x, y0 + H - 0.8, o.z, o.L * 0.5, 2.6, o.W * 0.5, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
+      if (area > 500 || !small && crH(bx, bz, 15) < 0.6) { flatRoof(rg, pts, y0 + H - 0.8, [0.46, 0.46, 0.47]); if (area > 900) { const b = roofBox(pts, o); if (b) box(rg, b.x, y0 + H - 0.8, b.z, b.L, 2.6, b.W, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); } }
       else gable(rg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, Math.min(5, o.W * 0.3), o.ang, vary(SLATE, R, 0.05), col);
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
