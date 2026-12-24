@@ -629,10 +629,10 @@
     const rob = World.ext.goreRob, LK = rob && rob.LOOK;
     if (LK && LK.koli && !LK.koliCist) LK.koliCist = cleanLook(LK.koli, A);
     if (rob) rob(ctx, LK && LK.koliCist ? 'koliCist' : 'koli');
-    out.koli.merged = mergeSparse(scen, 9000);
+    out.koli.merged = mergeSparse(scen, 4000); out.koli.split = splitDense(scen, 15000);
   }
 
-  // the scenery's sparse 130 m chunks (a few slabs or a tykky on their own, under 9000 vertices) put into their fullest neighbour: the same
+  // the scenery's sparse 130 m chunks (a few slabs or a tykky on their own, under 4000 vertices) put into their fullest neighbour: the same
   // things, two draw calls fewer each (the chunk and its shadow); the phone budget's 300 at the busiest place (#1683)
   function mergeSparse(ch, lim) {
     let n = 0;
@@ -645,6 +645,23 @@
       }
       if (!best) continue;
       for (const f of ['P', 'N', 'C', 'U']) if (g[f]) { const d = best[f]; for (let i = 0; i < g[f].length; i++) d.push(g[f][i]); g[f] = []; }
+      n++;
+    }
+    return n;
+  }
+
+  // the fullest chunks (over lim vertices: the fell's top with its tykky and quartzite) cut into their four 65 m quarters, so what lies outside the
+  // view or the shadow's box is left out quarter by quarter; the same triangles, up to six draw calls more for each
+  function splitDense(ch, lim) {
+    let n = 0;
+    for (const [k, g] of [...ch.map]) {
+      if (g.P.length / 3 <= lim) continue;
+      const [cx, cz] = k.split(',').map(Number), mx = (cx + 0.5) * ch.size, mz = (cz + 0.5) * ch.size, P = g.P, F = [['P', 9], ['N', 9], ['C', 9], ['U', 6]].filter(([f]) => g[f]), Q = [0, 1, 2, 3].map(() => ({ P: [], N: [], C: [], U: [] }));
+      for (let t = 0; t < P.length / 9; t++) {
+        const q = Q[(P[t * 9] + P[t * 9 + 3] + P[t * 9 + 6] > 3 * mx ? 1 : 0) + (P[t * 9 + 2] + P[t * 9 + 5] + P[t * 9 + 8] > 3 * mz ? 2 : 0)];
+        for (const [f, w] of F) for (let i = 0; i < w; i++) q[f].push(g[f][t * w + i]);
+      }
+      Q.forEach((q, i) => { let o = g; if (i) ch.map.set(k + '/' + i, o = Object.assign(Object.create(Object.getPrototypeOf(g)), g)); for (const [f] of F) o[f] = q[f]; });
       n++;
     }
     return n;
