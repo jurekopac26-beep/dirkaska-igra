@@ -403,19 +403,20 @@ function drive(K, tid, secs) {
     const rowF = (K, M, seed, withPanes) => { const c = car(K, M), r = seeded(seed), L = []; let k = 0;
       while (c.dmg < WRECK && k < 3000) { const a = r() * Math.PI * 2, f = 0.2 + r() * r() * 6; knock(K, c, f, Math.cos(a) * 0.95, Math.sin(a) * 0.95); k++; if (k % 5 === 0) L.push(withPanes ? full(K, c) : state(c)); }
       L.push(withPanes ? full(K, c) : state(c)); return { k, s: L.join('\n') }; };
+    const OWN = ['nosorogmt', 'pelektricni'];   // (their lists of panes changed for themselves (B781): the driving and the damage as before, their panes in their own checks)
     const ids = (K) => K.MODELS.concat(K.PROMET || []).map(M => M.id).join(' ');
     check(`K219, the copy before: the same ${ALL.length} vehicles in the same order`, ids(C) === ids(B) && ALL.length === BALL.length);
-    const defs = ALL.filter(M => BREZ.indexOf(M.id) < 0).filter(M => { const M2 = byId(B, M.id); return !M2 || JSON.stringify(M) !== JSON.stringify(M2) || JSON.stringify(C.panesOf(M)) !== JSON.stringify(B.panesOf(M2)) || JSON.stringify(C.partsOf(M)) !== JSON.stringify(B.partsOf(M2)); }).map(M => M.id);
-    check(`K219: the other ${ALL.length - BREZ.length} vehicles: the model (every field), its panes and its parts the same as before`, !defs.length, few(defs));
+    const defs = ALL.filter(M => BREZ.indexOf(M.id) < 0 && OWN.indexOf(M.id) < 0).filter(M => { const M2 = byId(B, M.id); return !M2 || JSON.stringify(M) !== JSON.stringify(M2) || JSON.stringify(C.panesOf(M)) !== JSON.stringify(B.panesOf(M2)) || JSON.stringify(C.partsOf(M)) !== JSON.stringify(B.partsOf(M2)); }).map(M => M.id);
+    check(`K219: the other ${ALL.length - BREZ.length - OWN.length} vehicles: the model (every field), its panes and its parts the same as before`, !defs.length, few(defs));
     const defs4 = B4.filter(M => { const M2 = byId(B, M.id), a = Object.assign({}, M), b = Object.assign({}, M2); delete a.panes; delete b.panes; if (a.def) { a.def = Object.assign({}, a.def); delete a.def.sipe; } return JSON.stringify(a) !== JSON.stringify(b) || M2.panes !== undefined; }).map(M => M.id);
     check('K219: the three without glass: the model the same as before but for the empty list (before: no list, the four old groups)', !defs4.length, few(defs4));
     const diff = [], hits = [], diff4 = [], hits4 = [], was = []; let tot = 0, tot4 = 0;
     for (const M of ALL) for (const seed of [3, 17, 29]) {
-      const M2 = byId(B, M.id); if (!M2) { diff.push(M.id); break; } const bare = BREZ.indexOf(M.id) >= 0, a = rowF(C, M, seed, !bare), b = rowF(B, M2, seed, !bare);
+      const M2 = byId(B, M.id); if (!M2) { diff.push(M.id); break; } const bare = BREZ.indexOf(M.id) >= 0, own = OWN.indexOf(M.id) >= 0, a = rowF(C, M, seed, !bare && !own), b = rowF(B, M2, seed, !bare && !own);
       if (bare) { tot4 += a.k; if (a.s !== b.s) diff4.push(M.id); if (a.k !== b.k) hits4.push(`${M.id} ${a.k}/${b.k}`); }
       else { tot += a.k; if (a.s !== b.s) diff.push(M.id); if (a.k !== b.k) hits.push(`${M.id} ${a.k}/${b.k}`); }
     }
-    check(`K219: the other ${ALL.length - BREZ.length} vehicles, three rows of knocks to the wreck each (${tot} knocks): the damage, the zones, the parts, each pane, the big knocks counted, the garage's groups and the kept wear the same as before to the last bit`, !diff.length, few(diff));
+    check(`K219: the other ${ALL.length - BREZ.length} vehicles, three rows of knocks to the wreck each (${tot} knocks): the damage, the zones, the parts, each pane, the big knocks counted, the garage's groups and the kept wear (${OWN.join(', ')}: without the panes) the same as before to the last bit`, !diff.length, few(diff));
     check('K219: the others: the same count of knocks to the wreck', !hits.length, few(hits));
     check(`K219: the three without glass (${tot4} knocks): the damage, the zones, the corners, the parts and the old groups the same as before to the last bit`, !diff4.length, few(diff4));
     check('K219: the three without glass: wrecked by the same count of knocks as before', !hits4.length && tot4 > 0, few(hits4));
