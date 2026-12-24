@@ -120,7 +120,7 @@
 
   /* ---- Llogara: the far band (as js/world-chase-bt67.js's, in the builder's own chunks): every C.step m on both sides C.n places
      from C.from to C.reach m past the barrier line, denser near; only this leg's ground, not steeper than C.maxSl, not far below the road ---- */
-  const far = (scen, gT, bad, seed, C) => {
+  const far = (scen, gT, bad, seed, C, tla) => {
     const T = API.T, near = API.vrNear, st = { dal: 0, dalSopi: 0, dalGrmi: 0 };
     if (!T || !T.br || !near || !scen) return st;
     const R = rng(seed), N = T.px.length, span = C.reach - C.from;
@@ -137,7 +137,7 @@
         if (!(dy > -C.drop)) continue;
         const sl = slope(x, z); if (sl > C.maxSl) continue;
         const kk = 1 + 0.6 * u;
-        if (r0 < C.share) { const p = C.patch(R, sl, i, x, z); soil(scen, gT, x, z, p.r * kk, p.col, R, 0.06); st.dal++; }
+        if (r0 < C.share) { const p = C.patch(R, sl, i, x, z); if (tla) tla.add(gT, x, z, p.r * kk, p.col, R, 0.06); else soil(scen, gT, x, z, p.r * kk, p.col, R, 0.06); st.dal++; }
         else if (sl < C.sl && r3 < C.bushShare && C.bushAt(i)) { const h = R(); cushion(scen.get(x, z), x, y, z, (0.5 + h * 0.5) * kk, 0.3 + h * 0.3, C.bush(R), R); st.dalGrmi++; }
         else if (u < 0.4) { const h = R(); tuft(scen.get(x, z), x, y, z, 0.28 + h * 0.2, 0.32 + h * 0.3, C.tuft(R, i), R, 5); st.dalSopi++; }
       }
@@ -163,6 +163,7 @@
     let top = 0; for (let i = 1; i < T.hy.length; i++) if (T.hy[i] > T.hy[top]) top = i;
     LG.top = Math.max(0, top - Math.round(40 / T.ds));
     const bad = (x, z) => { if (ex(x, z)) return true; const c = lc ? lc(x, z) : 0; return c === 3 || c === 5; };
-    ctx.out.dalBt69 = far(ctx.scen, gT, bad, 69201, LGF);
+    ctx.out.dalBt69 = far(ctx.scen, gT, bad, 69201, LGF, ctx.tlaLlogara);
+    if (ctx.tlaLlogara) ctx.tlaLlogara.konec();   // (the last of the four layers: their one mesh goes into the world here)
   });
 })();
