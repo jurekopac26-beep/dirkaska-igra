@@ -93,7 +93,7 @@
     ghoufi:  { fog: 0xa59c90, fogK: 0.42, near: 0.92, far: 0.88, sun: 0.36, hemi: 1.0, sheen: 0.6 },
     santoantao: { fog: 0xb4bdbf, fogK: 0.58, near: 0.58, far: 0.6, sun: 0.3, hemi: 1.15, sheen: 0.6 },
     ujarras: { fog: 0x7f8b86, fogK: 0.52, near: 0.78, far: 0.74, sun: 0.28, hemi: 0.95, sheen: 0.85 },
-    killar:  { fog: 0x969c9f, fogK: 0.45, near: 0.82, far: 0.8, sun: 0.34, hemi: 1.05, sheen: 0.35 },
+    killar:  { fog: 0x969c9f, fogK: 0.45, near: 1.64, far: 1.6, sun: 0.34, hemi: 1.05, sheen: 0.35 },
     canaries: { fog: 0x84928c, fogK: 0.5, near: 0.88, far: 0.84, sun: 0.36, hemi: 1.0, sheen: 0.85, sea: [0x51666a, 0.65] },
     koror:   { fog: 0x76848a, fogK: 0.5, near: 0.8, far: 0.74, sun: 0.28, hemi: 0.92, sheen: 0.85, sea: [0x4f6a6c, 0.7] },
     savusavu: { fog: 0x7a868c, fogK: 0.5, near: 0.86, far: 0.8, sun: 0.3, hemi: 0.9, sheen: 0.85, sea: [0x55686a, 0.6] },
@@ -175,7 +175,7 @@
     if (!scene.userData.dez) { const pre = scene.onBeforeRender, post = scene.onAfterRender; scene.userData.dez = true;
       scene.onBeforeRender = function (renderer, sc, camera) { pre.apply(this, arguments);
         (CAM[camD] || (CAM[camD] = new THREE.Vector3())).copy(U.dzC.value); camD++; if (camera) U.dzC.value.setFromMatrixPosition(camera.matrixWorld);
-        if (S && S.scene === this) before(S, this, renderer); };
+        if (S && S.scene === this) before(S, this, renderer, camera); };
       scene.onAfterRender = function (renderer) { post.apply(this, arguments); after(this, renderer); if (camD > 0) U.dzC.value.copy(CAM[--camD]); }; }
     return o;
   };
@@ -190,9 +190,9 @@
 
   // for one picture: render.js's values kept (K), this place's rain on them, then K put back after the picture (a picture inside a picture,
   // e.g. a screen's own view drawn in its object's hook, only counted: the outer one sets and puts back)
-  const K = { on: false, depth: 0, sun: 0, hemi: 0, near: 0, far: 0, fog: new THREE.Color(), hor: new THREE.Color(), clear: new THREE.Color(), alpha: 1, sea: [] };
+  const K = { on: false, depth: 0, sun: 0, hemi: 0, near: 0, far: 0, cam: null, camFar: 0, fog: new THREE.Color(), hor: new THREE.Color(), clear: new THREE.Color(), alpha: 1, sea: [] };
   let sun = null, hemi = null, lightsOf = null;
-  function before(st, scene, renderer) {
+  function before(st, scene, renderer, camera) {
     if (lightsOf !== scene) { lightsOf = scene; sun = hemi = null;   // (render.js's own: the scene's first of each)
       for (const n of scene.children) { if (n.isDirectionalLight && !sun) sun = n; else if (n.isHemisphereLight && !hemi) hemi = n; } }
     const L = st.L, r = st.r, f = scene.fog, W = World.waterSky;
@@ -202,7 +202,9 @@
     if (hemi) { K.hemi = hemi.intensity; hemi.intensity *= 1 + (L.hemi - 1) * r; }
     if (f) {
       K.fog.copy(f.color); f.color.lerp(_d.setHex(L.fog), L.fogK * r);
-      if (f.isFog) { K.near = f.near; K.far = f.far; f.near *= 1 + (L.near - 1) * r; f.far *= 1 + (L.far - 1) * r; }
+      if (f.isFog) { K.near = f.near; K.far = f.far; f.near *= 1 + (L.near - 1) * r; f.far *= 1 + (L.far - 1) * r;
+        if (L.far > 1 && st.o.farClip && camera && camera.isPerspectiveCamera) { const cf = Math.min(700, f.far + 40);   // (a thinner haze in the rain, Killar: render.js's far clip follows the dry haze, so it would cut the slopes off in sight; this picture's reaches the rain's own)
+          if (cf > camera.far + 6) { K.cam = camera; K.camFar = camera.far; camera.far = cf; camera.updateProjectionMatrix(); } } }
       if (W && W.hor) { K.hor.copy(W.hor.value); W.hor.value.copy(f.color); }   // (the horizon the water mirrors: the haze, as render.js sets it)
       if (!scene.background) { renderer.getClearColor(K.clear); K.alpha = renderer.getClearAlpha(); renderer.setClearColor(f.color, 1); }   // (the sky behind)
       U.dzSky.value.copy(f.color).multiplyScalar(1.06);   // (what the road mirrors: the low sky, a little brighter than the haze)
@@ -219,6 +221,7 @@
     if (f) {
       f.color.copy(K.fog);
       if (f.isFog) { f.near = K.near; f.far = K.far; }
+      if (K.cam) { K.cam.far = K.camFar; K.cam.updateProjectionMatrix(); K.cam = null; }
       if (W && W.hor) W.hor.value.copy(K.hor);
       if (!scene.background) renderer.setClearColor(K.clear, K.alpha);
     }

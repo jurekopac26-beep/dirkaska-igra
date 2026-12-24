@@ -35,7 +35,7 @@
      laterna zemlja ob robu ceste … potoki, ob bregovih grmičevje«. At the barrier's foot the wet hills' tall green grass in dense tufts;
      the red laterite bare between them; under the trees and at the forest's edge ferns and broad-leaved undergrowth; the streams' banks
      shrubby. Nothing in the tea gardens' rows or the fields (both the build's), in the town or in a stream's bed. */
-  LOOK.ella = { seed: 12201, st: ['trava', 'praprot', 'laterit'],
+  LOOK.ella = { fade: { cell: 256, en: 1 }, seed: 12201, st: ['trava', 'praprot', 'laterit'],
     edge: { ok: (c, sl) => (c === 0 || c === 1 || c === 2) && sl < 0.9 ? 0.8 : c === 6 && sl < 0.9 ? 0.4 : 0, n: [3, 4],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.5 + h * 0.45, vary(mix3(S.c.gr, S.c.gr2, R()), R, 0.03), R, 5); S.st.trava++; } },
     mid: { ok: (c, sl, x, z, w) => (c === 0 || c === 1 || c === 2) && sl < 1.1 ? (w > 0.25 || c === 1 ? 0.9 : 0.5) : 0, n: [2, 4], litter: 0.3, lit: 'lat', lr: [0.8, 1.5], ln: 'laterit', wood: true,

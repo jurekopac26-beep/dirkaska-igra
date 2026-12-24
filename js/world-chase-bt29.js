@@ -50,13 +50,13 @@
      the grass, the forest's dark litter under the trees, green tufts and, where it is gentle, ferns' low cushions. Nothing in a stream's
      bed (the builder's bad), in the tea rows, the fields or the town (land cover 6, 7, 5). */
   const lc = (x, z) => (API.vrLC ? API.vrLC(x, z) : 0);
-  const ELV = { step: 3.4, share: 0.5, foot: 0.32,
+  const ELV = { fade: { cell: 256, en: 1 }, step: 3.4, share: 0.5, foot: 0.32,
     patch: (R) => { const r = R();
       return r < 0.4 ? P(R, [0.52, 0.34, 0.24], [0.56, 0.37, 0.26], 0.7, 0.9)   // (red laterite)
         : r < 0.8 ? P(R, [0.3, 0.46, 0.17], [0.36, 0.5, 0.2], 0.8, 1.0)   // (short wet grass)
         : P(R, [0.27, 0.27, 0.17], [0.31, 0.3, 0.19], 0.7, 0.9); },   // (dark forest litter)
     tuft: (R) => vary(mix3([0.3, 0.5, 0.17], [0.4, 0.55, 0.21], R()), R, 0.03) };
-  const ELB = { step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.35,
+  const ELB = { fade: { cell: 256, en: 1 }, step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.35,
     patch: (R, sl) => { const r = R();
       return sl > 0.9 && r < 0.45 ? P(R, [0.47, 0.45, 0.42], [0.52, 0.5, 0.46], 0.7, 0.9)   // (grey gneiss grit)
         : r < 0.35 ? P(R, [0.52, 0.34, 0.24], [0.56, 0.37, 0.26], 0.9, 1.1)   // (laterite of the cuts)

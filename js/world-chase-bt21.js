@@ -23,7 +23,7 @@
      lawns' stripes reached the horizon. So the late summer's grass in tufts (green going to straw) along the fence's foot; under the pines
      the rusty needle litter with low cushions of young birch; out past the lawns the meadow in looser, taller tufts, white patches of
      yarrow and stems tipped purple with knapweed among them. */
-  LOOK.sosnova = { seed: 21101, st: ['trava', 'cvetje', 'blazine', 'iglice', 'rman'],
+  LOOK.sosnova = { fade: true, seed: 21101, st: ['trava', 'cvetje', 'blazine', 'iglice', 'rman'],
     edge: { ok: (c, sl) => sl >= 0.9 ? 0 : c === 0 || c === 2 ? 0.95 : c === 1 ? 0.8 : 0, n: [5, 8],
       put: (S, x, y, z, h, R) => { if (R() < 0.18) { cushion(S.g(x, z), x, y, z, 0.24 + h * 0.2, 0.16 + h * 0.1, vary(R() < 0.7 ? S.c.yarrow : S.c.knap, R, 0.03), R); S.st.rman++; }
         else { tuft(S.g(x, z), x, y, z, 0.38 + h * 0.26, 0.46 + h * 0.36, vary(mix3(S.c.grass, S.c.straw, 0.35 + R() * 0.6), R, 0.03), R, 5); S.st.trava++; } } },

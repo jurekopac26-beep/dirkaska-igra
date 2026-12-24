@@ -126,8 +126,10 @@
     const q2 = { i: -1, lat: 0 }, near = (x, z) => { const q = near0(x, z); q2.i = q.i;
       q2.lat = q.i >= 0 ? (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i] : 1e9; return q2; };
     const R = rng(85200), soft = softScen(ctx.root, ctx.out.matV), st = {};
-    band(soft, near, gT, slope, lc, bad, R, ELF, st);
-    soft.done(); return st;
+    // (odločitev 24. 12.: the patches' rims fade into the grass, BT.fadeSoil through the band's C.soil; the same random draws)
+    const tla = BT.fadeSoil ? BT.fadeSoil(ctx.root, { cell: 256, en: 1 }) : null;
+    band(soft, near, gT, slope, lc, bad, R, tla ? Object.assign({}, ELF, { soil: (s, ...a) => tla.add(...a) }) : ELF, st);
+    soft.done(); if (tla) tla.done(); return st;
   };
   if (World.ext && World.ext.goreRob) {
     const base = World.ext.goreRob;
