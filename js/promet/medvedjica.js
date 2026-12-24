@@ -100,8 +100,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           LD.band([[1.42, 0.07], [1.79, 0.16], [1.46, 0.86], [1.42, 0.86]], G, [sd], 0.011, o); }
         // ---- the rear doors (one part: the tailgate): a window in each, black-framed, the paint between them; the shut line down the
         //      middle, the hinges on the outer edges ----
-        K.part('tailgate', () => { K.rect(-2.843, 1.8, 0, 1.36, 0.6, B, { dir: '-x' }); K.rect(-2.845, 1.8, 0, 1.28, 0.52, G, { dir: '-x' });
-          K.rect(-2.8458, 1.8, 0, 0.12, 0.62, P, { dir: '-x' }); K.rect(-2.8465, 1.38, 0, 0.012, 1.96, D, { dir: '-x' });
+        K.part('tailgate', () => { for (const z of [-0.37, 0.37]) { K.rect(-2.843, 1.8, z, 0.62, 0.6, B, { dir: '-x' }); K.rect(-2.845, 1.8, z, 0.54, 0.52, G, { dir: '-x' }); }   // (vsako okno v svojem okvirju: steber med njima je lak vrat, ne steklo)
+          K.rect(-2.8465, 1.38, 0, 0.012, 1.96, D, { dir: '-x' });
           for (const z of [-0.8, 0.8]) for (const y of [0.9, 1.6, 2.2]) K.rect(-2.8462, y, z, 0.05, 0.1, D, { dir: '-x' }); });
         // ---- the roof's edges rounded: a bead in paint along each crease of the roof, down its brow to the windscreen's top; the cowl's
         //      black scuttle panel; the roof's ribs across (pressed into the panel, a shade darker) ----
@@ -252,7 +252,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           seat(1.04, -0.42, 0.5); seat(1.04, 0.36, 0.86);
           for (const z of [-0.42, 0.18, 0.54]) K.plate([[0.71, 1.52, z - 0.1], [0.71, 1.52, z + 0.1], [0.69, 1.62, z + 0.095], [0.69, 1.62, z - 0.095]], 0.06, SEAT2, IN);
           K.box(0.6, 0.62, 0, 0.03, 1.74, 1.72, 0, PL2, PL2, true, IN);
-          K.rect(0.635, 1.95, 0, 0.7, 0.24, G, { dir: 'x', inner: true, part: 'body' });
+          K.rect(0.635, 1.95, 0, 0.7, 0.24, [0.16, 0.18, 0.21], { dir: 'x', inner: true, part: 'body' });   // (ne steklo G: v iskanju stekla bi stelo k vetrobranskemu)
           // the front doors' cards and the sliding door's (inside each, going with it): the panel, the arm rest, the pull
           for (const [sd, xc, host] of [[-1, 1.38, 'doorL'], [1, 1.38, 'doorR'], [1, 0.42, 'quarterR']]) {
             const z = sd * 0.87, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z';
