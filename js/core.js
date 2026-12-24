@@ -3944,6 +3944,7 @@ const Core = (function () {
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
   // The parts that carry downforce (partDz) break as before the ~100 knocks (docs/igra.md, »Luči in maska«): c.wings.z, their own zones, take a
   // knock's whole strength, wk times amt (a direct blow: 1), the car itself only its share
+  const SIPE = typeof TRKI_SIPE !== 'undefined' && TRKI_SIPE && typeof TRKI_SIPE.udarec === 'function' ? TRKI_SIPE : null;   // (js/trki/sipe.js; brez nje: šipe kot prej)
   function applyDamage(c, amt, lx, lz, wk) {
     if (!c.dmgMode || !(amt > 0) || !pitDm(c)) return;   // (on the pit road: no damage, see Race.pitStep; Realistična: as anywhere, pitDm)
     if (c.dmgK) amt *= c.dmgK;   // (the run from the police: the patrol cars' reinforced bumpers, the player's car a little tougher)
@@ -3951,13 +3952,14 @@ const Core = (function () {
     const d0 = c.dmg;
     c.dmg = Math.min(1, c.dmg + amt);
     const wz = c.wings ? c.wings.z : null, aw = amt * (wk || 1);
-    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
+    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } if (SIPE) SIPE.udarec(c, amt >= GLASS.amt); c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
     if (c.kt) ktHit(c, amt, lx, lz, d0);   // (the Kolibri's tyres)
     const M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
     c.dz[zone] = Math.min(1, c.dz[zone] + amt * 1.7); if (wz) wz[zone] = Math.min(1, wz[zone] + aw * 1.7);
     if (c.dents.length < 24) c.dents.push({ lx, lz, amt });
     dLog(c, { lx, lz, amt: Math.min(amt, 1 - d0) });   // (the race's dents kept for the garage: point 16 A; what the knock added to the damage)
+    if (SIPE) SIPE.udarec(c, amt >= GLASS.amt, lx, lz);   // (šipe, skupno pravilo: js/trki/sipe.js)
     if (XR.glass && amt >= GLASS.amt && (c.glassN || 0) < GLASS.perCar) {   // (Razbijanje: šipe: a pane broken by it, its glass on the road there: Race._glassStep)
       c.glassN = (c.glassN || 0) + 1; const gh = Math.cos(c.h), gs = Math.sin(c.h); (c.glassReq || (c.glassReq = [])).push(c.x + lx * gh - lz * gs, c.z + lx * gs + lz * gh); }
     // corner damage (FL, FR, RL, RR): a solid hit on a corner breaks that corner's light (a breakable vehicle, kitParts: the reach of a
