@@ -1918,7 +1918,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       s.dmg = Math.max(s.dmg, r2(prej.dmg)); s.praske = Math.max(s.praske, r2(prej.praske)); for (const k in s.cona) s.cona[k] = Math.max(s.cona[k], r2(pc[k]));
       if (Array.isArray(prej.lost)) for (const n of prej.lost) if (typeof n === 'string' && n.length < 40) lost.push(n);
       if (Array.isArray(prej.kolesa)) for (let k = 0; k < 4; k++) if (prej.kolesa[k]) kolesa[k] = true; }
-    s.lost = lost.filter((n, i) => lost.indexOf(n) === i).sort();
+    const brezS = !!Core.panesOf && !Core.panesOf(P.m).length;   // (a vehicle with no glass at all, Core.PANE: no glass on its list, an older save's neither)
+    s.lost = lost.filter((n, i) => lost.indexOf(n) === i && !(brezS && SK_STEKLO.indexOf(n) >= 0)).sort();
     const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
     const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
     if (nic && !(d && d.k >= 0.005)) return null; if (d) s.dirka = d; return s;
