@@ -221,6 +221,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
         if (!(a >= foot)) { foot = a; where = `${x.toFixed(1)}, ${z.toFixed(1)}`; } if (!(b >= edge)) edge = b; } } }
   check('the big buildings stand on the ground: every wall\'s foot at least 0.3 m under the ground all along it, the plinth\'s edge over the ground', ready && st.buildings === 4 && walls >= 16 && foot >= 0.3 && edge > 0,
     `${walls} walls, the shallowest foot ${foot.toFixed(2)} m under the ground (at ${where}), the plinth's edge at least ${edge.toFixed(2)} m over it`);
+  // 6b2. the small building and the three portals (the user's choice of 24. 12. 2026): past the barrier and the pit lane, their foot under the ground
+  const GS = new Map(), s2 = W.World.ext.zandvoortStavbe({ scen: { get: (x, z) => { const key = x + ',' + z; if (!GS.has(key)) GS.set(key, new W.World.GB()); return GS.get(key); } }, exclPush() {}, CR: { avoid() {} } }), sm = [...GS.values()].slice(-4).map(q => q.P), TT = A.T;
+  let clr = 1e9, deep = 1e9; const sAt = [];
+  sm.forEach((P, k) => { let lo = 1e9, gr = 1e9, q = null;
+    for (let i = 0; i < P.length; i += 3) { q = TT.query(P[i], P[i + 2], k ? TT.idx(TT.startS + [223, 3655, 4021][k - 1]) : TT.idx(TT.startS + 4098), {}); const p = k ? null : TT.pitAt(q.s);
+      clr = Math.min(clr, k ? -q.d - TT.bl[TT.idx(q.s)] : q.d - Math.max(TT.br[TT.idx(q.s)], p ? p.lout : 0)); lo = Math.min(lo, P[i + 1]); gr = Math.min(gr, A.nrGround(P[i], P[i + 2])); }
+    deep = Math.min(deep, gr - lo); sAt.push(Math.round(q.s - TT.startS)); });
+  check('the small building at 4098 m and the three underpasses\' portals stand past the barrier and the pit lane, their foot under the ground', s2.small === 4 && sm.length === 4 && clr > 1 && deep > 0, `at ${sAt.join(', ')} m, the nearest ${clr.toFixed(2)} m past them, the shallowest foot ${deep.toFixed(2)} m under the ground`);
   // 6c. the three jets before the start (48 m up, over the chase camera's frame) cast no shadow: until 23. 12. 2026 three sharp shadows with nothing above them ran over the pit entry (~4100 m)
   const X = W.World.ext, rb = X.rbring, jets = [0, 1, 2].map(() => ({ castShadow: true })); let w;
   X.rbring = () => ({ air: { jets } }); try { w = X.zandvoort(); } finally { X.rbring = rb; }
