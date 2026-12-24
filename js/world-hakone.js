@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, RB, TAU, VRC, VRT, atSf, box, clamp, cone, crowdCtx, crowdFinish, crowdRun, cyl, gable, ico, lerp, ouCutMat, pkGroundMat,
-    rng, rpHash, sstep, starCone, vary, vrDist, vrGH, vrGritTex, vrGround, vrLCf, vrNear, vrPrep, vrSlope, vrWater
+    rng, rpHash, sstep, starCone, vary, vrDem, vrDist, vrGH, vrGritTex, vrGround, vrLCf, vrNear, vrPrep, vrSlope, vrWater
   } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); HKR = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
@@ -73,7 +73,8 @@
     r = lerp(r, 0.26 + m * 0.05, sc * 0.85); g = lerp(g, 0.4 + m * 0.05, sc * 0.85); b = lerp(b, 0.13, sc * 0.85);
     if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.56, 0.36, gs), se * 0.75); g = lerp(g, lerp(0.55, 0.48, gs), se * 0.75); b = lerp(b, lerp(0.51, 0.22, gs), se * 0.75); }
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9); r = lerp(r, 0.47 + m * 0.06, st); g = lerp(g, 0.43 + m * 0.05, st); b = lerp(b, 0.37 + m * 0.05, st);
-    r = lerp(r, 0.2, wa); g = lerp(g, 0.29, wa); b = lerp(b, 0.33, wa);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
+    let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
+    r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45; r = lerp(r, su ? 0.4 : 0.5, t); g = lerp(g, su ? 0.5 : 0.47, t); b = lerp(b, su ? 0.24 : 0.3, t); }
     HKC[0] = r; HKC[1] = g; HKC[2] = b; return HKC;
   }
@@ -117,8 +118,42 @@
   function hkFix(x, z, h, dd) {
     if (dd > 60 && API.vrLC(x, z) === 5 && Math.abs(API.vrDem(x, z) - HKR.lakeY) < 8) return HKR.lakeY - 0.15;   // (Lake Ashi in the corridor: its surface flat, the land's made-up relief off it)
     if (dd < 1.2) return h;
-    const r = hkBench(x, z, h, dd);
+    const r = hkBench(x, z, HKV ? hkDig(x, z, h, dd) : h, dd);
     return dd > 30 && HKR.hills.length ? hkHill(x, z, r) : r;
+  }
+  /* ---- the Hayakawa's bed beside the road (~440-530 m): where OSM has the river's surface (HK_OKOLICA.river's mapped widths) and it runs within
+     60 m of the road, the ground is dug to the river's level in the real terrain (the lowest ground across the bed, never rising downstream);
+     the road's own levelling had filled it to the barriers. Only ever lower, with a bank up to the road's edge; assumed: the water 0.5 m deep ---- */
+  let HKV = null, HKX = null;   // [{ x, z, l, r, y }] downstream; the box round it
+  const HKB = { y: 0, e: 0 };
+  function hkBeds() {
+    HKV = null; const O = window.HK_OKOLICA; if (!O) return;
+    for (const rv of O.river) {
+      let a = -1, b = -1; const n = (rv.length - 1) / 4, at = (k, c) => rv[1 + 4 * k + c] / 10;
+      for (let k = 0; k < n; k++) if (at(k, 2) && at(k, 3)) { const q = vrNear(at(k, 0), at(k, 1)); if (q.i >= 0 && q.dd < 60 && (q.i * T.ds - T.startS) < 600 && q.i * T.ds > T.startS) { if (a < 0) a = k; b = k; } }
+      if (a < 0 || b - a < 4) continue;
+      const S = []; for (let k = a; k <= b; k++) S.push({ x: at(k, 0), z: at(k, 1), l: at(k, 2), r: at(k, 3) });
+      for (let k = 1; k < S.length; k++) if (!S[k].l) { let j = k; while (!S[j].l) j++; const p = S[k - 1], q = S[j], f = 1 / (j - k + 1); S[k].l = lerp(p.l, q.l, f); S[k].r = lerp(p.r, q.r, f); }   // (a point or two without a width: between its neighbours')
+      let y = 1e9;
+      S.forEach((s, k) => { const p = S[Math.max(0, k - 1)], q = S[Math.min(S.length - 1, k + 1)], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, nx = -(q.z - p.z) / l, nz = (q.x - p.x) / l; let lo = 1e9;
+        for (let c = 0; c <= 8; c++) { const o = -s.l + (s.l + s.r) * c / 8; lo = Math.min(lo, vrDem(s.x + nx * o, s.z + nz * o)); }
+        s.y = y = Math.min(y, lo); });
+      HKV = S; HKX = [1e9, 1e9, -1e9, -1e9]; for (const s of S) { HKX[0] = Math.min(HKX[0], s.x - 40); HKX[1] = Math.min(HKX[1], s.z - 40); HKX[2] = Math.max(HKX[2], s.x + 40); HKX[3] = Math.max(HKX[3], s.z + 40); }
+      return;
+    }
+  }
+  function hkBed(x, z) {   // the river at (x, z): its level y, and e: metres past its bank line (negative: in the bed); null farther than 14 m from it
+    if (x < HKX[0] || z < HKX[1] || x > HKX[2] || z > HKX[3]) return null;
+    let bd = 1e9, bk = 0, bt = 0;
+    for (let k = 0; k + 1 < HKV.length; k++) { const a = HKV[k], b = HKV[k + 1], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < bd) { bd = d; bk = k; bt = t; } }
+    if (bd > 40) return null;
+    const a = HKV[bk], b = HKV[bk + 1], sd = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x), w = sd > 0 ? lerp(a.r, b.r, bt) : lerp(a.l, b.l, bt);   // (r: along (-dz, dx), as js/world-hakone-okolica.js)
+    HKB.e = bd - w; HKB.y = lerp(a.y, b.y, bt); return HKB.e > 14 ? null : HKB;
+  }
+  function hkDig(x, z, h, dd) {
+    const v = hkBed(x, z); if (!v) return h;
+    // (straight slopes, longer than the ground's 5 m cells, or the water's edge comes out saw-toothed)
+    return Math.min(h, lerp(h, v.y - 0.5, clamp(1 - v.e / 14, 0, 1) * clamp((dd - 1.2) / 5, 0, 1)));
   }
   // a line's far end (where the data of the line stops, ~95-170 m from the road): the hill it runs into, a tunnel's portal at its foot; the land
   // raised behind the portal (not in front of it) to 8 m over the rails, back to the land 20 m to either side and 26-42 m on
@@ -136,11 +171,15 @@
   }
   function hkBench(x, z, h, dd) {
     const L = HKR.cells.get(Math.floor(x / 16) * 65536 + Math.floor(z / 16)); if (!L) return h;
-    let best = 1e9, y = 0;
+    let best = 1e9, y = 0, bx = x, bz = z;
     for (let k = 0; k < L.length; k++) { const s = L[k], ex = s[3] - s[0], ez = s[4] - s[1], l2 = ex * ex + ez * ez, t = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (l2 || 1), 0, 1), px = s[0] + ex * t - x, pz = s[1] + ez * t - z, d = px * px + pz * pz;
-      if (d < best) { best = d; y = s[2] + (s[5] - s[2]) * t; } }
+      if (d < best) { best = d; y = s[2] + (s[5] - s[2]) * t; bx = x + px; bz = z + pz; } }
     const d = Math.sqrt(best); if (d > 10.6) return h;
-    return lerp(y - 0.32, h, sstep(2.6, 10.6, d) * sstep(1.2, 4, dd));
+    // (nothing at the barrier: the bed's height there would lift the road's verge into teeth, ~490-510 m; with room up to the track the rise starts
+    // farther out, so that the ground's 5 m cells do not carry it in over the barrier; the room is the track's own distance past the barrier, so that
+    // the bank beyond the track stays whole)
+    const q = vrNear(bx, bz), e = clamp(q.i >= 0 ? q.dd - 0.6 : 8.5, 4, 8.5);
+    return lerp(h, y - 0.32, (1 - sstep(2.6, 10.6, d)) * sstep(Math.max(1.2, e - 3), e, dd));
   }
 
   /* ---- the unit plants (height 1; the instances scale and tint them): 0 Japanese cedar (sugi: a straight trunk, a tall narrow crown in drooping
@@ -391,7 +430,8 @@
         const dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz) || 1, e = { x: p.x, y: p.y, z: p.z, tx: dx / l, tz: dz / l, far: vrDist(p.x, p.z) > 95 };
         ends.push(e); if (e.far) hills.push(e);
       }
-      HKR = { cells, all, segs, ends, hills, lakeY: D.far.lakeH - base }; P.hfix = hkFix;
+      HKR = { cells, all, segs, ends, hills, lakeY: D.far.lakeH - base }; P.hfix = hkFix; hkBeds();
+      out.riverBed = HKV ? hkBed : null;   // (js/world-hakone-okolica.js lays the water in it)
     }
 
     /* ---- terrain tiles ---- */
@@ -543,6 +583,8 @@
           }
         }
       }
+      out.barKind = (i, side) => (onBr[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 a bridge's concrete parapet, 0 the white W-beam, -1 nothing)
+      if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     }
 
     /* ---- the buildings (HK_DATA.bld, OpenStreetMap's within 60 m): each moved back off the road where it stood inside the barrier line (its side
@@ -785,6 +827,8 @@
       gpv.addTo(root, pMat, false, true);
     }
 
+    if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
+
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
        tie beam ---- */
     if (D) for (const gt of D.gates) if (!gt[4]) {
@@ -797,6 +841,7 @@
       exclPush(x, z, hw + 2); out.marks.torii = [x, z];
     }
 
+    if (World.ext.hakoneDan) World.ext.hakoneDan.build({ scen, CR, exclPush, excluded: (x, z) => excluded(x, z) || inRect(x, z), onBr, sStart, at, railD: hkRailD, krogi: SC ? SC.krogi : [], ustja: SC ? SC.ustja : [] });   // the race day (js/world-hakone-dan.js; off until the »ok«)
     /* ---- spectators: the start, a few groups at the Ōhiradai hairpin, the summit, the Seven Bends and Sanmaibashi (CLAUDE.md: few on the real tracks) ---- */
     {
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: (x, z) => excluded(x, z) || inRect(x, z), sit: 0.25, flag: 0.1, keepBar: 1.6 };

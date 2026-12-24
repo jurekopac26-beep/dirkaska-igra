@@ -42,6 +42,27 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): kar pride s squashem na main. Vrednosti v tests/golden/** zapiše samo
+  # golden.yml (O-1-32), naslov in opis nimata imen modelov (CLAUDE.md); stari commiti veje so samo opozorilo. Na osnutku ne teče, kot vsi drugi posli
+  # (odločitev uporabnika 22. 12. 2026: posel osnutka zasede strežnik v vrsti); preveri ob »Ready for review« in ob vsakem potisku po njem.
+  zascite:
+    name: Zaščite
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none   # (commiti in drevesa; vsebine datotek golden, ki jih rabi, prinese skripta)
+      - run: node tools/ci-zascite.js "$OSNOVA" "$GLAVA"
+        env:
+          OSNOVA: origin/${{ github.event.pull_request.base.ref }}   # (main zdaj; base.sha je lahko starejši od main, ki je že spojen v vejo)
+          GLAVA: ${{ github.event.pull_request.head.sha }}
+          PR_NASLOV: ${{ github.event.pull_request.title }}   # (besedilo iz pull requesta samo v env, nikoli v ukaz)
+          PR_OPIS: ${{ github.event.pull_request.body }}
+
   # razvrstitev spremembe (vrsta: dokumenti, proge ali vse; ob napaki vse) in prstni odtis kode: ali je ista koda že prestala svoj krog
   # (artefakt iz teka tega repozitorija, ne iz forka; ob napaki pri iskanju tečejo vsi posli njene vrste)
   koda:
@@ -58,6 +79,8 @@ jobs:
       vrsta: ${{ steps.r.outputs.vrsta }}
       proge: ${{ steps.r.outputs.proge }}
       datoteke: ${{ steps.r.outputs.datoteke }}
+      deli: ${{ steps.d.outputs.deli }}
+      delov: ${{ steps.d.outputs.delov }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -83,6 +106,18 @@ jobs:
             echo "$DOGODEK$([ "$DOGODEK" = push ] && echo ' (zadnjega uspešnega kroga na main ni)'): celoten nabor" > krog.txt
           fi
           { echo 'Razvrstitev (`tests/run.js --krog`):'; echo '```'; cat krog.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # golden ne gre v PR (spori v istih datotekah ustavljajo združevanje): Združevanje ga osveži enkrat na sveženj z golden.yml
+      # (docs/varcevanje.md, točka 5). Samo opozorilo; zadnji commit iz golden.yml (»golden: osvežitev (Actions)«) je izjema.
+      - name: Golden v PR
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          base=$(git rev-parse --verify --quiet HEAD^1) || exit 0
+          g=$(git diff --name-only "$base" HEAD -- tests/golden/)
+          [ -n "$g" ] || exit 0
+          zadnji=$(git log -1 --format=%s HEAD^2 2>/dev/null || true)
+          if [ "$zadnji" = 'golden: osvežitev (Actions)' ]; then echo "golden osvežil golden.yml: $(echo $g)"; exit 0; fi
+          for f in $g; do echo "::warning file=$f::PR spreminja golden ($f): golden osveži Združevanje enkrat na sveženj (golden.yml); iz PR ga odstrani (git checkout origin/main -- tests/golden/). Meje v tests/golden/perf.json ostanejo."; done
+          { echo '**Opozorilo: PR spreminja golden**'; echo; for f in $g; do echo "- \`$f\`"; done; echo; echo 'Golden osveži Združevanje enkrat na sveženj z `golden.yml` (docs/varcevanje.md, točka 5); v PR ga ne commitaj.'; } >> "$GITHUB_STEP_SUMMARY"
       - id: k
         name: Prstni odtis
         env:
@@ -113,11 +148,44 @@ jobs:
             esac
             echo "Koda $odtis: tečejo $posli." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      # koliko strežnikov rabi Hitri krog pull requesta (22. 12. 2026: prej vedno 8, tudi za en test): najmanj delov, pri katerih najdaljši
+      # del po SECS (tests/run.js --shard) ne preseže 20 min ali, če je en sam test daljši, najdaljšega dela pri osmih. Potisk na main in
+      # vsaka napaka: 8 delov. 12 delov (23. 12. 2026, izbris 35 prog #1756: 76 min pri osmih, posel ima 60), v obeh primerih: kadar je
+      # najdaljši del pri osmih nad 30 min in pri dvanajstih vsaj 5 min krajši (en sam dolg test se ne razdeli: ostane po starem).
+      - id: d
+        name: Deli Hitrega kroga
+        env:
+          DOGODEK: ${{ github.event_name }}
+        run: |
+          najdaljsi() {   # (minute najdaljšega dela pri $1 delih; prazno ob napaki)
+            node tests/run.js --related --files "$datoteke" --shard "1/$1" --list | sed -n 's/.*(the shares: \([0-9, ]*\) min).*/\1/p' | tr -d ' ' | tr ',' '\n' | sort -n | tail -n 1
+          }
+          delov=8
+          datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -) || datoteke=
+          meja= ; meja12=
+          if [ -n "$datoteke" ]; then meja=$(najdaljsi 8) || meja=; fi
+          if [ -n "$meja" ]; then
+            if [ "$meja" -gt 30 ]; then meja12=$(najdaljsi 12) || meja12=; fi
+            if [ -n "$meja12" ] && [ "$((meja12 + 5))" -le "$meja" ]; then
+              delov=12
+            elif [ "$DOGODEK" = pull_request ]; then
+              if [ "$meja" -lt 20 ]; then meja=20; fi
+              for n in 1 2 3 4 5 6 7; do
+                m=$(najdaljsi "$n") || m=
+                if [ -n "$m" ] && [ "$m" -le "$meja" ]; then delov=$n; break; fi
+              done
+            fi
+          fi
+          echo "delov=$delov" >> "$GITHUB_OUTPUT"
+          echo "deli=[$(seq -s, 1 "$delov")]" >> "$GITHUB_OUTPUT"
+          echo "Hitri krog (če teče): delov $delov." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "${datoteke:-}" ]; then node tests/run.js --related --files "$datoteke" --list | grep '(AVTI)' | tee -a "$GITHUB_STEP_SUMMARY" || true; fi
 
   node:
     name: Fizika, AI in dirke
     needs: koda
-    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
+    # (Matej 10. 12. 2026: na pull requestu ne teče; povezane teste spremenjenih datotek poganja Hitri krog, celoten nabor teče na main in ponoči)
+    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     # (nabor traja na CI 19–21, 27–33 ali 37–42 min, odvisno od stroja, ki ga dodeli GitHub (3. 11. 2026: počasni stroji več kot polovica
     # tekov); pri 40 min je počasen stroj prekinil main in več pull requestov tik pred koncem ali po njem, vsaka nova proga doda 2–3 min.
@@ -136,6 +204,7 @@ jobs:
           TEST_TIMEOUT_MIN: 45   # (omejitev enega testa; privzeto 15 min, races.test.js na počasnem stroju 13–14 min, s 29 novimi progami 20 min in raste z vsako progo)
           TEST_SLOW: 2   # (ali dvakratni čas testa iz NODE_SECS v tests/run.js, če je daljši: races.test.js 23 min 19. 11. z 68 progami, meja 46 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-node.txt   # (imena padlih testov za posel Vzrok)
+          TEST_JOBS: 2   # (dva testa hkrati: stroj ima 4 procesorje, test node po enega; ~25 min namesto ~45, races.test.js ~23 min je spodnja meja)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
@@ -165,11 +234,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium   # (testi tečejo v Chromium headless shell: celotnega Chromiuma ne rabijo)
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:browser -- --shard ${{ matrix.shard }}/10
         env:
           TEST_TIMEOUT_MIN: 30   # (omejitev enega testa; privzeto 15 min, smoke in memory gresta čez vse proge)
-          TEST_SLOW: 2   # (ali dvakratni čas testa iz SECS, če je daljši; privzeto 4 za počasnejši stroj oblačne seje)
+          TEST_SLOW: 3   # (ali trikratni čas testa iz SECS, če je daljši; privzeto 4 za počasnejši stroj oblačne seje)
+          TEST_JOBS: 2   # (test node teče poleg brskalniškega)
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden: 12. 12. 2026 krog 48867331708, dva hkrati na 4 procesorjih: telefon 2,9 fps (meja 4), denar, lang in menu-2 page.goto čez 30–120 s; isti testi sami zeleni)
           TEST_PADLI: padli-brskalnik-${{ matrix.shard }}.txt
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
@@ -184,7 +255,7 @@ jobs:
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
+    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min, od 23. 12. 2026 v treh delih, in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -192,11 +263,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:fleet
         env:
-          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, browser/fleet 36 min; privzeto 4 za oblačno sejo)
+          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, deli browser/fleet do ~20 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-vozila.txt
+          TEST_JOBS: 2   # (testi node tečejo poleg brskalniškega, brskalniški po eden)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
@@ -226,6 +298,7 @@ jobs:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 25
+          TEST_JOBS: 2
 
   kratek-brskalnik:
     name: Kratek krog (brskalnik ${{ matrix.shard }}/3)
@@ -244,22 +317,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/3
         env:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
-          TEST_SLOW: 2
+          TEST_SLOW: 3
+          TEST_JOBS: 2
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden, kot v brskalniških delih)
 
   # Hitri krog (O-8-8, Matej 8. 12. 2026): pull request in potisk na main ne poženeta celotnega brskalniškega nabora (10 strojev) in
   # Vozil, samo povezane teste spremenjenih datotek (tests/run.js --related --files); celoten nabor teče ponoči in ob ročnem zagonu na main.
   hitri:
-    name: Hitri krog (povezani testi)
+    # v osmih delih (11. 12. 2026, main 65ad11e, #1252 Furka: 38 povezanih testov na enem stroju ~140 min, dvakrat prekinjeno pri 90 min; spremenjena skupna
+    # koda (index.html, js/sfx.js, js/world-prelaz.js) požene world, gfx in menu na vseh progah): --shard po SECS, vsak del do ~23 min na GitHubu
+    # (hitri krog največ 30 min); del brez testov ne namešča ničesar. Od 22. 12. 2026 ima pull request toliko delov, kot jih rabi (1–8,
+    # posel Koda, korak »Deli Hitrega kroga«), potisk na main 8; oba 12, kadar je najdaljši del pri osmih nad 30 min. Spremenjene samo datoteke avtov (js/cars/<id>.js) in dokumenti: testi čez
+    # vse avte (deli, vozila, garaža) samo za te avte (AVTI, tests/lib/avti.js; izbere tests/run.js), vsi avti ponoči; ena proga: posli »proge«
+    name: Hitri krog (povezani testi ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }})
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60   # (en del ~23 min na srednjem stroju, na počasnem do 2-krat; pri 45 min je 22. 12. 2026 prekinilo del 2 pri zadnjem od 12 testov)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.koda.outputs.deli || '[1,2,3,4,5,6,7,8]') }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -268,15 +352,37 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: |
+      - id: del
+        run: |
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
-          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke"; fi
+          echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
+          # (seznam v svoji vrstici, brez cevi in brez || true: napaka v tests/run.js ustavi posel, sicer bi bil zelen z 0 testi)
+          n=0
+          if [ -n "$datoteke" ]; then
+            seznam=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list)
+            n=$(printf '%s\n' "$seznam" | grep -cE '^[^ ]+\.test\.m?js$' || true)   # (grep brez zadetka konča z 1)
+          fi
+          echo "testov v tem delu: $n"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npm ci
+      - if: ${{ steps.del.outputs.n != '0' }}
+        uses: actions/cache@v4   # (Playwrightov brskalnik; ob zadetku ga ukaz install ne prenese znova, doda samo sistemske knjižnice)
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: node tests/run.js --related --quiet --files "$DATOTEKE" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }}
         env:
+          DATOTEKE: ${{ steps.del.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
-          TEST_SLOW: 2
+          TEST_SLOW: 3
+          TEST_MEJA_MIN: 38   # (18. 12. 2026: noben test čez 38 min, da ga ustavi run.js in izpiše njegove zadnje vrstice, preden posel ustavi GitHub pri 45 min)
+          TEST_JOBS: 2   # (test node teče poleg brskalniškega)
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden, kot v brskalniških delih)
 
   # en rezultat za brskalniške teste, pod istim imenom kot prej: zelen, ko so zeleni vsi deli kroga, ki je tekel (celoten nabor ali kratek
   # krog), ali je ista koda že prestala svoj krog, ali so spremenjeni samo dokumenti

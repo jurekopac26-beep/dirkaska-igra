@@ -102,6 +102,11 @@ const HP = def.hairpins || [];
 check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 97.3 m) and the land cover (lc, 16 m cells) cover the whole lap',
   def.dem && def.dem.cell === 32 && Math.abs(def.dem.base - BASE) < 0.05 && def.lc && def.lc.cell === 16 &&
   T.px.every((x, i) => x > def.dem.x0 && x < def.dem.x0 + def.dem.nx * 32 && T.pz[i] > def.dem.z0 && T.pz[i] < def.dem.z0 + def.dem.nz * 32), `dem ${def.dem.nx} x ${def.dem.nz}, lc ${def.lc.nx} x ${def.lc.nz}`);
+{ // the altitudes the HUD, the splits and the flyover show (def.alt on a closed lap: the start line's and the height above it, 1:1)
+  const a0 = T.altAt(T.hy[T.startIdx]), aTop = T.altAt(T.hy[T.idx(at(13372))]), aBot = T.altAt(Math.min(...T.hy));
+  check('altitudes: the start line 97 m, the top of road 1 (13.4 km) 874 m +-10, the lowest point 85 m (def.altBot), the menu\'s climb 777 m', def.alt[0] === 97 && def.alt[1] === 97 && def.altTop === 874 &&
+    Math.abs(a0 - 97) < 0.5 && Math.abs(aTop - 874) < 10 && def.altBot === 85 && Math.abs(aBot - 85) < 2, `start ${a0.toFixed(1)} m, top ${aTop.toFixed(1)} m, lowest ${aBot.toFixed(1)} m`);
+}
 
 // 8. the game's Circuit race: 100 cars from the flying start's column (FLY_T 3 s), the player at its back on the autopilot (rescued when stuck, as
 // a player would press the button); every car home, no NaN, the player never rescued, the whole field down the Seven Bends

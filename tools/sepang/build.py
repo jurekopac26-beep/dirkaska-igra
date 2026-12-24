@@ -91,15 +91,19 @@ PIT = [15, -260, 450, 145]   # (the player's box: the 7th crew's, 5 .. 15 m: Cor
 PIT_ROW = [80, 200]
 PIT_BOX = [-30, 300, 1]   # (the garages: World's RB_LOOK.sepang.pitBox)
 # the walls by the road: the pit wall along the lane; on the left of both straights the wall in front of the big grandstand between them
-# (OSM: its front 10-11 m from the centre line of either straight)
-WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5]]
-# grandstands [from, to, side, rows, roof, sections, orange, name]: the big covered grandstand between the straights (OSM building=
+# (OSM: its front 10-11 m from the centre line of either straight); on the right of the back straight the wall of the second pit lane
+# (OSM: the lane's middle 13-15 m from the centre line from 4470 to 4840 m; js/world-sepang.js draws it, okolica.link)
+WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5], [4450, 4846, 1, 3.1]]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the big covered grandstand between the straights (OSM building=
 # grandstand, ~600 m: its seats face the main straight on one side and the back straight on the other), the covered stands outside Turn 1
 # and before Turn 7 (OSM grandstands), open stands on the grassy banks (OSM's hillstands) inside Turn 5, outside Turns 10-11 and outside
-# Turn 13. Their names: places round the circuit (OSM's are letters and numbers)
-STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [600, 720, -1, 10, 1, 2, 0, 'PUTRAJAYA'], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING'],
-          [2420, 2530, -1, 9, 1, 2, 0, 'NILAI'], [3360, 3460, -1, 7, 0, 2, 0, 'DENGKIL'], [4080, 4170, -1, 7, 0, 2, 0, 'SALAK TINGGI'],
+# Turn 13. Their names: places round the circuit (OSM's are letters and numbers). The two covered ones stand where OSM's outlines (ways
+# 107364100 and 107364038) have them: their front from the centre line, PUTRAJAYA's 54-85 m (64 in the middle), NILAI's 34-26 m (30)
+STANDS = [[-240, 320, -1, 14, 1, 5, 0, 'SEPANG'], [646, 698, -1, 10, 1, 1, 0, 'PUTRAJAYA', 64], [1810, 1890, -1, 7, 0, 2, 0, 'BANTING'],
+          [2428, 2568, -1, 9, 1, 2, 0, 'NILAI', 30], [3360, 3460, -1, 7, 0, 2, 0, 'DENGKIL'], [4080, 4170, -1, 7, 0, 2, 0, 'SALAK TINGGI'],
           [4440, 4960, -1, 12, 1, 4, 0, 'SELANGOR']]
+# the rear edges of those two outlines (their roofs: sk.gs)
+STAND_REAR = [[-740.9, 72.9, -742.6, 48.7, -744.4, 24.2, -739.1, -7.5, -725.4, -36.1, -703.7, -58.9, -691.4, -71.5, -681.6, -86.3], [482, -137, 572.3, -9.6]]
 SECTORS = [1700, 3620]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 60 m before Turn
 # 14, open from 100 m after it down the back straight to Turn 15; detection 150 m before Turn 15, open from 80 m after it along the main
@@ -190,7 +194,17 @@ def scenery():
     for x, z, kind in J['trees']:
         s, d = sd(x, z); yard = d < 0 and (s > 5300 or s < 330 or 4400 < s < 5000)
         tr += [round(x, 1), round(z, 1), 0 if yard else 1]
-    return D, LC, dict(bld=bld, svc=svc, tr=tr)
+    # the big grandstand between the straights (OSM building=grandstand, one outline round both stands and the courtyard): the rear edge of
+    # each stand's roof, towards the courtyard (a band 35 m from the road with a bay 8 m deeper every 50 m): gs: [[x, z, ...] behind the back
+    # straight, [x, z, ...] behind the main straight]; the round end inside the last hairpin: gsr: [x, z, radius]
+    go = max((o for _, o in J['bldOutline']), key=len); gp = [(go[k], go[k + 1]) for k in range(0, len(go), 2)]
+    gq = [sd(x, z) for x, z in gp]; gs = [[], []]
+    for (x, z), (s, d) in zip(gp, gq):
+        if d < -30: gs[0 if 4400 < s < 5100 else 1] += [round(x, 1), round(z, 1)]
+    rim = np.array([p for p, (s, d) in zip(gp, gq) if 5050 < s < 5250 and d > -30])   # (the round end: a circle through its outline)
+    A = np.c_[2 * rim, np.ones(len(rim))]; cx, cz, c0 = np.linalg.lstsq(A, (rim ** 2).sum(1), rcond=None)[0]
+    gsr = [round(float(cx), 1), round(float(cz), 1), round(float(math.sqrt(c0 + cx * cx + cz * cz)), 1)]
+    return D, LC, dict(bld=bld, svc=svc, tr=tr, gs=gs + STAND_REAR, gsr=gsr)
 
 def svc_iter(a):
     k = 0
@@ -224,7 +238,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the finish line), land cover (lc, 16 m cells: 0 the lawns and the grass, 1 the oil palms, 2 the other trees, 3 the car parks, the
   // airport's and the town's grounds: ESA WorldCover and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle (deg),
   // height]: OSM outlines as boxes), the service roads round it (svc: [points, x, z, ...]: OSM) and the lone trees (tr: [x, z, kind (0 a
-  // palm, 1 a broadleaved tree)]: OSM).
+  // palm, 1 a broadleaved tree)]: OSM), the rear edges of the grandstands' roofs (gs) and its round end inside the last hairpin
+  // (gsr: [x, z, radius]): OSM.
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -236,10 +251,40 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Sepang',
     grassNat: 0.75, lawn: [0.93, 1.02, 0.86],
     zivali: { a: ['macaque', 'egret', 'buffalo'], t: ['waterTank', 'signPost'] },
+    // the commentator's own lines for a race here (Comm: intro, introOne for a race of one lap, go and rain; js/game.js ownLine), by docs/proge/sepang.md: the oil palm estates
+    // of the Selangor lowland, the heat and the damp of the tropics, the afternoon thunderstorms of the inter-monsoon months
+    comm: {
+      intro: ["Welcome to {track}! {laps} laps among the oil palms of Selangor, {cars} cars, and you start {grid}.", "Good afternoon from {track}, hot and humid as ever down here in the tropics. {laps} laps, and you line up {grid}.", "Here we are at {track}, between the palm estates and the airport. {cars} cars, {laps} laps, and you start {grid}."],
+      introOne: ["Welcome to {track}! One lap of five and a half kilometres among the oil palms, and you start {grid}.", "Here we are south of Kuala Lumpur, in the tropical heat. Fifteen turns, one lap, and you line up {grid}.", "Welcome to {track}! Down into the valley, up over the hill and back along the two long straights. One lap, and you start {grid}."],
+      go: ["Lights out, and away they go into the heat!", "And they're off, down the wide main straight towards Turn 1!", "Green light! The pack charges down to the tightening right!"],
+      rain: ["And here comes the tropical rain! A thunderstorm over the palms, the track is soaking.", "The afternoon storm has arrived! Standing water on a slippery track.", "It's pouring down! Typical for the tropics: the clouds build up over the afternoon, and then the heavens open."],
+    },
     id: 'sepang', name: 'Sepang, Malezija', theme: 'sepang', laps: 2, halfWidth: 7.5,
     desc: %(desc)s,
     en: { name: 'Sepang, Malaysia', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.2, inner: 4.5, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
+    // the gravel traps (def.gravelStrips: [from, to, side (-1 left, 1 right), width, metres from the kerb's outer edge to the gravel]; metres after
+    // the finish line): OpenStreetMap's gravel and sand areas beside the circuit, measured every 5 m across our centre line (docs/proge/sepang.md);
+    // between the kerb and the gravel, and wherever the map has none, mown grass (runoffGrass), for the cars as for the eye
+    runoffGrass: true, gravelStrips: [
+      [620, 625, -1, 7, 5], [625, 630, -1, 11, 6], [630, 635, -1, 13.5, 8], [635, 640, -1, 13, 10], [640, 645, -1, 11, 12], [645, 655, -1, 7.5, 15.5],
+      [655, 690, -1, 7, 16], [690, 700, -1, 10, 13], [700, 715, -1, 12, 9], [715, 720, -1, 12, 7], [895, 915, -1, 5, 3], [915, 930, -1, 8, 4],
+      [930, 940, -1, 11, 4], [940, 955, -1, 12, 4.5], [955, 960, -1, 10, 4], [960, 970, -1, 7, 4], [970, 995, -1, 6, 4], [995, 1005, -1, 8.5, 5],
+      [1005, 1035, -1, 12, 5], [1035, 1170, -1, 12, 6], [1170, 1180, -1, 9, 6], [1180, 1190, -1, 6, 6], [1190, 1195, -1, 3.5, 5.5],
+      [1590, 1595, -1, 10.5, 10.5], [1595, 1600, -1, 8.5, 14.5], [1600, 1630, -1, 3.5, 18.5], [1795, 1865, 1, 4, 3.5], [1865, 1875, 1, 5, 6],
+      [1875, 1880, 1, 5.5, 8], [1880, 1885, 1, 6, 10], [1885, 1890, 1, 7.5, 11.5], [1890, 1900, 1, 7.5, 13.5], [1900, 1915, 1, 5, 17],
+      [1915, 1920, 1, 2.5, 19], [1955, 1990, 1, 4, 19], [1990, 2015, 1, 7.5, 15], [2015, 2035, 1, 8.5, 14], [2035, 2040, 1, 5.5, 17], [2125, 2135, -1, 4.5, 5],
+      [2135, 2140, -1, 7, 5], [2140, 2145, -1, 10, 5], [2145, 2150, -1, 12, 6], [2150, 2285, -1, 15, 6], [2285, 2295, -1, 11, 7], [2295, 2300, -1, 8.5, 7],
+      [2300, 2305, -1, 6, 7], [2305, 2310, -1, 3.5, 7], [2580, 2615, -1, 6, 15], [2615, 2655, -1, 6.5, 14], [2655, 2715, -1, 7, 14.5],
+      [2715, 2720, -1, 4.5, 15], [3155, 3165, 1, 14, 5], [3165, 3170, 1, 17, 4], [3170, 3175, 1, 15, 7], [3275, 3285, -1, 5.5, 0], [3285, 3290, -1, 8.5, 0],
+      [3290, 3295, -1, 11.5, 0], [3295, 3300, -1, 15, 0], [3300, 3305, -1, 18, 0], [3305, 3345, -1, 20, 1], [3345, 3360, -1, 15.5, 2],
+      [3360, 3425, -1, 13.5, 3], [3425, 3475, -1, 16.5, 4], [3475, 3530, -1, 17.5, 5], [3530, 3580, -1, 12.5, 8.5], [3580, 3585, -1, 7, 11],
+      [3585, 3590, -1, 5, 11], [3835, 3840, 1, 5.5, 0], [3840, 3845, 1, 9, 1], [3845, 3850, 1, 13, 2], [3850, 3855, 1, 16, 3], [3855, 3860, 1, 17, 5],
+      [3860, 3865, 1, 16, 7], [3865, 3870, 1, 13, 10], [3870, 3875, 1, 10, 13], [3875, 3880, 1, 6, 17], [3965, 3980, -1, 8.5, 8], [3980, 3990, -1, 10.5, 9],
+      [3990, 4030, -1, 10.5, 11], [4030, 4060, -1, 5.5, 15], [4060, 4075, -1, 3, 18], [4225, 4230, -1, 5, 18], [4230, 4235, -1, 8, 15],
+      [4235, 4240, -1, 11, 12], [4240, 4245, -1, 14, 9], [4245, 4250, -1, 15.5, 6.5], [4250, 4270, -1, 15.5, 4], [4270, 4280, -1, 13, 4],
+      [4280, 4285, -1, 10, 4.5], [4285, 4290, -1, 7.5, 4.5], [4290, 4300, -1, 5.5, 4], [4300, 4305, -1, 2.5, 4], [5095, 5105, 1, 3, 6], [5105, 5110, 1, 5, 7],
+      [5110, 5115, 1, 9, 7], [5115, 5170, 1, 12, 9], [5170, 5175, 1, 11, 12], [5175, 5180, 1, 8, 15]],
     elev: SP_H.map((h, i) => [i / SP_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
@@ -248,8 +293,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the apexes of Turns 1-15 (their number boards): the tightening right, the left hairpin, the fast right in the valley, the sharp right at the top, the fast left and right, the double right (2), the hairpin at the bottom, the right up the hill, the right at the top, the left down the hill, the long right, the right onto the back straight, the last hairpin
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sepang.pitBox)
-    walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane; the walls in front of the big grandstand on the left of both straights
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the big grandstand between the straights (facing the main straight and, from its other side, the back straight), the covered stands outside Turn 1 and before Turn 7, the open stands on the banks inside Turn 5, outside Turns 10-11 and outside Turn 13
+    walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane; the walls in front of the big grandstand on the left of both straights; the wall between the back straight and the second pit lane (okolica.link), 3.1 m past the edge
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the big grandstand between the straights (facing the main straight and, from its other side, the back straight), the covered stands outside Turn 1 and before Turn 7, the open stands on the banks inside Turn 5, outside Turns 10-11 and outside Turn 13
     stands: %(stands)s,
     zaslon: { d: -247, side: -1, off: 16.6 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs sepang)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the back straight from Turn 14 to Turn 15, the main straight from Turn 15 to Turn 1

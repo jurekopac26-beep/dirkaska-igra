@@ -62,6 +62,7 @@
     if (i >= 0) h = Math.min(h, n.env);
     const B = API.caBank; if (B && B.T === T) h = B.f(x, z, h);   // (the shared world of the passes: the ground kept under its banks between the hairpins' legs, js/world-prelaz.js)
     if (API.STG) h = API.vrStubH(x, z, h, i >= 0 ? dd : 999);   // the side roads: the ground levelled under them
+    if (API.VR.hfix) h = API.VR.hfix(x, z, h, i >= 0 ? dd : 999);   // a world's own shaping of the ground after vrPrep (as vrH; Bâlea: the streams' beds under its bridges)
     return h;
   }
   function caGH(i, j) {   // terrain height at grid vertex (i, j), computed once (VR.G: the same grid as Vršič's)
@@ -258,8 +259,8 @@
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(711, 150); P.c2 = valueNoise2(712, 64); P.c3 = valueNoise2(713, 210); P.c4 = valueNoise2(714, 120); P.c5 = valueNoise2(715, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
-    // the galleries ([from, to, the mountain's side], metres after the start line) per sample
-    const galAt = new Int8Array(N), GAL = (def.galleries || []).map(([a, b, sd]) => ({ s0: sStart + a, s1: sStart + b, sd }));
+    // the galleries ([from, to, the mountain's side, the closed middle's from, to], metres after the start line) per sample
+    const galAt = new Int8Array(N), GAL = (def.galleries || []).map(([a, b, sd, c, d]) => ({ s0: sStart + a, s1: sStart + b, sd, c0: c == null ? -1 : sStart + c, c1: c == null ? -1 : sStart + d }));
     for (const G of GAL) for (let s = G.s0; s <= G.s1; s += T.ds / 2) galAt[T.idx(s)] = G.sd;
     // the buildings (def.bld [x, z, length, width, angle, height, kind, name]: kind 0 a building, 1 the hotel, 3 a shed): clear of the road and the
     // lakes; the big unnamed blocks cut down to a size that reads as one building; the named ones get a level plot
@@ -413,7 +414,7 @@
     const truckCols = [[0.85, 0.85, 0.83], [0.72, 0.12, 0.1], [0.12, 0.28, 0.6], [0.9, 0.62, 0.12], [0.16, 0.16, 0.18], [0.24, 0.45, 0.28], [0.95, 0.95, 0.94]];
     const trailerCols = [[0.86, 0.86, 0.84], [0.74, 0.74, 0.72], [0.22, 0.32, 0.5], [0.55, 0.15, 0.12], [0.88, 0.88, 0.86], [0.3, 0.42, 0.3]];
 
-    /* ---- the buildings: the yellow Hotel Portillo by the lake, the Octagon, the lodges, staff houses and ski huts of Portillo (plastered walls with
+    /* ---- the buildings: the yellow hotel by the lake, the Octagon, the lodges, staff houses and ski huts of Portillo (plastered walls with
        windows, metal roofs in red oxide, green or grey), corrugated sheds, the road camp by the river ---- */
     let nBld = 0;
     {
@@ -421,7 +422,7 @@
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       for (const b of blds) {
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b), y = b.pad ? b.pad.h : hi;
-        if (b.name === 'Hotel Portillo') {   // the long yellow block (five storeys on a stone plinth), white bands between the floors, a dark low roof, a wing at the back
+        if (b.name === 'hotel') {   // the long yellow block (five storeys on a stone plinth), white bands between the floors, a dark low roof, a wing at the back
           const c = Math.cos(b.ang), s = Math.sin(b.ang), F = fac.get(b.x, b.z), yel = [1.1, 0.84, 0.27], fl = 5, H = fl * 3.1, yb = y + 0.4, lk = P.lakes.reduce((a, q) => (!a || q.area > a.area ? q : a), null);
           const fs = lk && (lk.cx - b.x) * -s + (lk.cz - b.z) * c < 0 ? -1 : 1, fx = -s * fs, fz = c * fs;   // (fx, fz: out of the long side that looks at the lake)
           box(g, b.x, lo - 0.5, b.z, b.L + 0.4, yb - lo + 0.5, b.W + 0.4, b.ang, [0.52, 0.5, 0.47], null, true);
@@ -507,14 +508,15 @@
     }
 
     /* ---- the two avalanche galleries over the road: a concrete wall against the mountain, the roof on a row of pillars on the valley side with a low
-       parapet between them, portal frames at both ends; the roof covered in scree. The roof, the pillars and the portals fade while the followed car
-       is inside (dyn.tunnel: its ranges) ---- */
+       parapet between them, portal frames at both ends; the roof covered in scree. In the middle of each (OpenStreetMap: tunnel) the valley side is
+       closed too, a blank concrete wall instead of the pillars. The roof, the pillars, the closed valley wall and the portals fade while the followed
+       car is inside (dyn.tunnel: its ranges) ---- */
     const galG = new GB(), galRanges = [];
     {
       const conc = [0.66, 0.65, 0.61], concD = [0.5, 0.49, 0.47], top = [0.6, 0.53, 0.46], H = 6.4, th = 0.9;
       for (const G of GAL) {
         galRanges.push([G.s0, G.s1]);
-        const i0 = T.idx(G.s0), i1 = T.idx(G.s1), msd = G.sd, Q = (i, side, o, y) => { const bar = side > 0 ? T.br[i] : T.bl[i], d = side * (bar + o); return [T.px[i] + T.nx[i] * d, T.hy[i] + y, T.pz[i] + T.nz[i] * d]; };
+        const i0 = T.idx(G.s0), i1 = T.idx(G.s1), c0 = G.c0 < 0 ? -1 : T.idx(G.c0), c1 = G.c0 < 0 ? -1 : T.idx(G.c1), msd = G.sd, Q = (i, side, o, y) => { const bar = side > 0 ? T.br[i] : T.bl[i], d = side * (bar + o); return [T.px[i] + T.nx[i] * d, T.hy[i] + y, T.pz[i] + T.nz[i] * d]; };
         for (let i = i0; i < i1; i++) {
           const j = i + 1, g = scen.get(T.px[i], T.pz[i]), inn = [T.px[i], T.hy[i] + H / 2, T.pz[i]];
           // the wall against the mountain (opaque: it stays) and its inner face
@@ -525,6 +527,11 @@
           const ta = Q(i, -msd, 0.7, H + th), tja = Q(j, -msd, 0.7, H + th), tb = Q(i, msd, 2.5, H + th + 1.4), tjb = Q(j, msd, 2.5, H + th + 1.4);
           galG.quadO(ta, tja, tjb, tb, top, [inn[0], inn[1], inn[2]]);
           galG.quadO(ia, ja, tja, ta, conc, inn);
+          if (i >= c0 && i < c1) {   // the closed middle: the valley wall, its outer face and its inner face
+            galG.quadO(Q(i, -msd, 0.6, -0.3), Q(j, -msd, 0.6, -0.3), Q(j, -msd, 0.6, H), Q(i, -msd, 0.6, H), conc, inn);
+            galG.quadO(Q(i, -msd, 0.1, -0.3), Q(j, -msd, 0.1, -0.3), Q(j, -msd, 0.1, H), Q(i, -msd, 0.1, H), concD, Q(i, -msd, 3, H / 2));
+            continue;
+          }
           if (i % 3 === 0) { const p = Q(i, -msd, 0.35, -0.3); box(galG, p[0], p[1], p[2], 0.7, H + 0.3, 0.9, T.hd[i], conc, null, true); }   // a pillar every 6 m
           { const a = Q(i, -msd, 0.1, -0.2), b = Q(j, -msd, 0.1, -0.2), c2 = Q(j, -msd, 0.1, 1.0), d = Q(i, -msd, 0.1, 1.0), a2 = Q(i, -msd, 0.6, -0.2), b2 = Q(j, -msd, 0.6, -0.2), c3 = Q(j, -msd, 0.6, 1.0), d2 = Q(i, -msd, 0.6, 1.0);
             galG.quadO(a, b, c2, d, conc, Q(i, -msd, 3, 0.4)); galG.quadO(a2, b2, c3, d2, concD, inn); galG.quadO(d, c2, c3, d2, conc, Q(i, -msd, 0.35, -1)); }   // the parapet between the pillars
@@ -578,6 +585,7 @@
           } else if (!nd[i] && !onBr[i] && !galAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
+      out.barKind = (i, side) => (onBr[i] || galAt[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet, a gallery's wall and parapet, 0 the W-beam, -1 nothing)
       const kp = caProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), tall = altAt(i) > 2760 ? 1.9 : 1;

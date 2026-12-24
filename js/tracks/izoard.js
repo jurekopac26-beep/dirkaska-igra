@@ -27,14 +27,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d8ea, sun: 0xfff2dc, sunI: 1.26, sky: 0xa8c8f2, gnd: 0x505a36, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-86, 84, 44], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Izoard: a clear, dry summer afternoon in the Hautes-Alpes, the sun from the west-south-west over Clot la Cime (the hairpins in its light, the larches lit from the side)
     say: "the Col d'Izoard",
+    zivali: { a: ['chamois'], t: ['signPost'], open: true, gost: 0.5 },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM); half the glades (the vertex budget, #1248)
     id: 'izoard', name: 'Izoard, Francija', theme: 'izoard', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line over the col
     desc: 'Severna stran ceste čez prelaz Izoard v francoskih Alpah: osemnajst serpentin skozi macesnov in borov gozd do prelaza na 2.360 m. Zadnjih 5 km ceste D902 nad zaselkom Le Laus, od 1.973 m čez potoke in alpske pašnike do melišč pod prelazom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Izoard, France', desc: "The north side of the road over the Col d'Izoard in the French Alps: eighteen hairpins through the larch and pine forest to the col at 2,360 m. The last 5 km of the D902 above the hamlet of Le Laus, from 1,973 m over mountain streams and alpine pastures to the scree under the col. A race against rivals, a time trial, a duel in the traffic and a run from the police.", escTo: 'To the pass' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: IZOARD_H.map((h, i) => [i / (IZOARD_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [186, 196, 210], wet: { cs: [223, 234, 251] } },
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    medals: { cs: [186, 196, 210], wet: { cs: [223, 234, 251] }, winter: { cs: [216, 227, 244], wet: { cs: [266, 279, 300] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer road over a famous col: cars and campers, many motorbikes, hardly a coach or a truck, and cyclists all the way up
     traffic: { mix: [0.52, 0.16, 0.02, 0.28, 0.02], bike: 600 },
@@ -42,6 +43,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#203c80', text: '#f4f6f0' }, escTo: 'Na prelaz',   // (and the results of an escape: 'Na prelaz v ...')
     // the col's obelisk (OpenStreetMap: historic=memorial, memorial=obelisk; [x, z], ~28 m east of the road at the top): a plain stone obelisk, no inscription
     obelisk: [1038.8, 1912.5],
+    // the flyover before the lights (render.js pkFly): [metres after the start line (-1: the finish), caption]; flyTL: the tree line, metres over the start (~2250 m: docs/proge/izoard.md)
+    fly: [[0, 'START'], [286, 'Serpentina 1'], [2300, "Ravin du Col d'Izoard"], [2909, 'Serpentina 12'], [3996, 'Serpentina 15'], [-1, 'CILJ']], flyTL: 277,
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Ravin d'Izoard", "d": 140.0, "say": ["Over the Ravin d'Izoard and into the forest!", "Across the stream, the hairpins start here!"]},

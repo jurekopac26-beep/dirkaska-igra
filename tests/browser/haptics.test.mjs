@@ -46,7 +46,13 @@ try {
       if (!near) break;
       const in0 = P.inPit;
       let v0 = P.speed;
-      if (!in0 && !rep && pz && pz.gap && P.q.d * pz.sd - pz.wall > -3 && P.speed < 27.8) { const k = 27.8 / Math.max(1, P.speed); P.vx *= k; P.vz *= k; s.fast = true; v0 = 27.8; }   // (100 km/h from 3 m before the line till over it, however steep or shallow the autopilot's way in: else it may brake under the lane's limit first)
+      if (!in0 && !rep && pz && pz.gap && P.q.d * pz.sd - pz.wall > -3 && P.speed < 27.8) {
+        // (100 km/h from 3 m before the line till over it, however steep or shallow the autopilot's way in: else it may brake under the lane's
+        // limit first. Raised along the road only, its own speed across it kept: behind slow rivals it turns in at up to 45°, and the whole of
+        // its speed raised threw it over the lane into the outer barrier and back out over the line)
+        const i = P.q.i, nx = Tk.nx[i], nz = Tk.nz[i], vn = P.vx * nx + P.vz * nz, vt = Math.sqrt(27.8 * 27.8 - vn * vn);
+        P.vx = Tk.tx[i] * vt + nx * vn; P.vz = Tk.tz[i] * vt + nz * vn; s.fast = true; v0 = 27.8;
+      }
       g.sim(0.05, true);
       if (!in0 && P.inPit && s.vIn == null) s.vIn = +v0.toFixed(2);   // (its speed just before the line)
       Render.scene.visible = false; Render.frame(0.05, 1, P, 'chase', {}); Render.scene.visible = true;

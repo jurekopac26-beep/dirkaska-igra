@@ -49,8 +49,11 @@
      trava v suhih in vlažnih lisah«. So tufts of that grass stand in groups within ~32 m of the fences: pale and straw-coloured where
      the ground's own colour is dry and sandy, darker and taller (the rushes) where it is damp (the same noise as the look's colMod),
      the plain green tussock between; clear of the gorse and the buildings (the build's own excluded). */
-  chainRb('pembrey', (L, { scen, excluded }, st) => {
+  chainRb('pembrey', (L, { scen, excluded, naCesti }, st) => {
     const { nrGround, nrLC, NR: P } = API; if (!T || !P || !nrGround) return;
+    // tarmac under a tuft (not only at its group's station): the pit lane and the lanes into and out of it, a side road (def.stranske)
+    const ps = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0, asf = (x, z) => { if (naCesti && naCesti(x, z, 0)) return true; const q = API.nrNear(x, z);
+      return q.i >= 0 && Math.sign(q.lat) === ps && (!!T.pitAt(q.i * T.ds) || (T.pitLead ? T.pitLead(q.i * T.ds) >= 0 : false)); };
     const R = rng(9391), smooth0 = API.ROCK_SMOOTH, pale = [0.68, 0.64, 0.4], rush = [0.36, 0.47, 0.22], mid = [0.44, 0.54, 0.25]; let n = 0;
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 5) for (const side of [-1, 1]) {
@@ -60,7 +63,7 @@
       if (r0 > 0.22 + 0.45 * Math.max(dry, wet) || nrLC(gx, gz) !== 0 || !rbClear(excluded, gx, gz, 2.5)) continue;
       for (let q = 0, cnt = 3 + Math.floor(R() * 4); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, k = R(), a = R();
-        if (nrLC(x, z) !== 0 || !rbClear(excluded, x, z, 2.4)) { R(); continue; }
+        if (nrLC(x, z) !== 0 || !rbClear(excluded, x, z, 2.4) || asf(x, z)) { R(); continue; }
         const isRush = wet > dry && a < 0.3 + 0.6 * wet, col = isRush ? rush : mix3(mid, pale, Math.min(1, dry * (0.6 + a * 0.6) + a * 0.2));
         tuft(scen.get(x, z), x, nrGround(x, z), z, isRush ? 0.45 + k * 0.3 : 0.5 + k * 0.55, isRush ? 0.6 + k * 0.4 : 0.32 + k * 0.34, vary(col, R, 0.03), R); n++; }
     }
@@ -124,9 +127,10 @@
      lie among short tussocks, and where it is pale with cow parsley, taller stems tipped white stand in groups. */
   chainRb('kagerod', (L, ctx, st) => {
     const P = API.NR; if (!T || !P || !API.nrGround) return;
-    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84];
+    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84], dry = [0.46, 0.38, 0.27];
     [st.sopi, st.cvetje] = rbMeadow(ctx, 9419, 5, (gx, gz) => {
       const yf = sstep(0.58, 0.78, P.n3(gx * 0.9 + 90, gz * 0.9 - 40)), wf = sstep(0.62, 0.82, P.n1(gx * 1.3 - 210, gz * 1.3 + 75));
+      if (L.winter) return { k: Math.max(yf, wf), at: (k) => ({ col: dry, w: 0.3 + k * 0.25, h: 0.2 + k * 0.16 }) };   // (js/world-kagerod.js, winter: no flowers in December, the tussocks dead and low)
       return { k: Math.max(yf, wf), at: (k, a) => a > 0.7 ? { col: grn, w: 0.35 + k * 0.3, h: 0.24 + k * 0.2 }
         : wf > yf ? { col: grn, tip: wht, w: 0.3 + k * 0.25, h: 0.5 + k * 0.3 } : { col: yel, blob: true, w: 0.28 + k * 0.3, h: 0.24 } };
     });
@@ -137,8 +141,9 @@
      the ground's own colour is burnt straw-yellow (most of what is seen: the heath hardly reaches the track); where the heath
      (land cover 2) does come within ~55 m, low cushions of heather lie in groups, purple where the ground's own colour is in bloom
      and brown where it is old, with a patch of the pale sand now and then. */
-  chainRb('silkeborg', (L, { scen, excluded }, st) => {
+  chainRb('silkeborg', (L, { scen, excluded: ex, naCesti }, st) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!T || !P || !nrGround) return;
+    const excluded = (x, z) => ex(x, z) || (naCesti ? naCesti(x, z, 0) : false);   // (nor on the side road by the south loop: js/world-chase-bt6.js widens the test only for the files after it)
     const R = rng(9421), smooth0 = API.ROCK_SMOOTH, bloom = [0.5, 0.3, 0.5], old = [0.4, 0.3, 0.22], straw = [0.72, 0.66, 0.4], grn = [0.4, 0.5, 0.24], sand = [0.8, 0.73, 0.54]; let n = 0, h = 0, m = 0;
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 6) for (const side of [-1, 1]) {
@@ -234,12 +239,13 @@
      loose bands of low clumps, the lawn's own greens; the mown strips, the run-offs and the service roads stay as they are. */
   const rbLush = (id, seed, cols) => chainRb(id, (L, ctx, st) => {
     const P = API.NR, { nrGround, nrLC } = API, { scen } = ctx; if (!T || !P || !nrGround) return; let n = 0;
+    const H = id === 'buriram' && World.buriramHooks, D = H && typeof H.grass === 'function' ? H.grass() : null, cs = D ? cols.map(c => D.tint(c)) : cols;   // (Buriram's dry season, js/world-realizem9.js: the tall grass yellowed too; else js/world-buriram.js's calmer grass)
     rbWalk(ctx, seed, 3.5, 7, 25, (gx, gz, R, clear) => {
       if (nrLC(gx, gz) !== 0) return;
       const k = sstep(0.5, 0.72, P.n1(gx * 0.9 + 310, gz * 0.9 - 150)); if (!(k > 0.1) || R() > 0.25 + 0.7 * k) return;
       for (let q = 0, cnt = 5 + Math.floor(R() * 6); q < cnt; q++) { const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, h = R(), a = R();
         if (nrLC(x, z) !== 0 || !clear(x, z, 5)) { R(); continue; }
-        tuft(scen.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cols[Math.floor(a * cols.length)], R, 0.03), R); n++; }
+        tuft(scen.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cs[Math.floor(a * cs.length)], R, 0.03), R); n++; }
     });
     st.sopi = n;
   });

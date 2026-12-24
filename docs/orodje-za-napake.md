@@ -101,6 +101,7 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
   - pri vsaki zbirki in pri vsakem posnetku (Zadnji posnetki) sta ime avta igralca in čas vožnje, zeleno, če je prišel do cilja (`KOLIBRI · 1:23.456`), sicer »ni do cilja« (sklop 21); posnetki do cilja imajo zelen rob, v Zadnjih posnetkih jih pokaže gumb »Samo do cilja«;
   - slika v obeh seznamih in v zapisu se z dotikom poveča čez celo okno (zapre jo dotik, Esc ali Zapri); dotik besedila odpre zapis oziroma posnetek;
   - Zgodovina napak je samo slike napak z besedilom; **posnetki dirk za prenos (.rrp) so v Zadnjih posnetkih** (povezava v Nastavitvah orodja in v Zgodovini napak); zapis, katerega posnetek je še med njimi, ima gumba Odpri posnetek in Shrani .rrp.
+  - Najboljše vožnje niso del orodja (Nastavitve igre, `docs/najboljse-voznje.md`): posnetke veljavnih voženj na čas hranijo v svoji bazi `rra-najboljse`, z isto shrambo in zapisom posnetka (`Napake.shramba`, `Napake.rrp`).
 - **Nastavitve → Orodje za napake:**
   - Vklop;
   - Ob koncu (Vprašaj / Deli / Shrani);
@@ -112,10 +113,12 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
 **Besedilo za pogovor** (Kopiraj besedilo; isto besedilo je tudi spodaj na sliki):
 
 ```
-RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina>
+RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina> zvok=<vklop ali izklopljen>,<stanje>,<vzorčenje>Hz,ura=<čas>s×<hitrost>,jakost=<vse>/<dirka>/<pod govorom>,vrh=<najglasneje>/<zadnji>,obnovljen=<n>[/<vzrok>][,napaka=<zadnja>],sfx=<žig js/sfx.js>
 #1 00:18.2 K1 s=412m modra »Tekmeci vozijo v koloni preveč skupaj« v_krogu=[tekmec#3, tekmec#5]
 #2 00:41.327 K2 s=1284m rdeča »Sledi gum sredi ravnine« v_krogu=[sledi_gum, cesta:412-431]
 ```
+
+`zvok` je tudi v glavi posnetka (`.rrp`, polje `zvok`) in v izpisu `tools/posnetek.mjs`: stanje zvoka dirke ob shranjevanju; `sfx` je žig, ki ga je stran zahtevala.
 
 `s` je razdalja od štarta po progi (`T.idx` / `T.ds` v `Core`), `v_krogu` doda sklop 10. Zapis beležke (sklop 20) je od 4. 11. 2026 zapis svoje barve, z `v_krogu` (prazen, če te barve ni kroga): `#1 00:18.2 K1 s=412m rdeča »Ves zaslon utripa / Predlog: manj megle« v_krogu=[]` (vrstice zapisa so združene z » / «). Trenutki, shranjeni prej, imajo še vrstico `beležka »…«` pred barvami.
 

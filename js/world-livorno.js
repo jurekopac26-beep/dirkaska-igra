@@ -15,7 +15,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
-    ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
+    ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T;   // (World's, for the build under way)
@@ -119,7 +119,8 @@
       r = lerp(r, 0.8 + q * 0.08, rk); g = lerp(g, 0.68 + q * 0.06, rk); b = lerp(b, 0.54 + q * 0.04, rk);
       if (sd > -16 && h < 2.0) { const t = sstep(-16, -6, sd) * sstep(2.0, 1.1, h); r = lerp(r, 1.12, t); g = lerp(g, 1.04, t); b = lerp(b, 0.84, t); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.82, t); b = lerp(b, 0.72, t); }
-      o[0] = r; o[1] = g; o[2] = b; return o; };
+      o[0] = r; o[1] = g; o[2] = b; if (OK) OK.tla(x, z, o); return o; };   // (OSM's beaches, rocks and quarry: js/world-livorno-okolica.js)
+    let OK = null;
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(lvGroundTex()), vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
@@ -190,6 +191,8 @@
     const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
+    out.barKind = (i) => (kindAt(i) ? 1 : 0);   // (Render: what stands on the barrier line at sample i: 0 the steel guard rail, 1 masonry or concrete, the white wall at the start and the bridges' parapets: a wall strike breaks grit off 1 only)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const stone = [0.8, 0.72, 0.6], stoneT = [0.86, 0.8, 0.7], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72], par = [0.82, 0.8, 0.76];
     const wallRow = (gr, f, side, k) => {   // (the start's white wall, k 1, and a bridge's parapet, k 2)
@@ -269,13 +272,17 @@
         for (let k = 0; k < n; k++) { const t = (k + 0.5) / n - 0.5, ax = alongX ? lx + t * len : lx, az = alongX ? lz : lz + t * len;
           box(g, x + c * ax - s * az, y, z + s * ax + c * az, 0.7, 0.8, 0.7, ang, col, null, true); } }
     };
-    for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
-      const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
+    // the surroundings from OpenStreetMap (js/world-livorno-okolica.js): the houses with their real outlines and windows, paths, streams, the ground
+    if (World.ext.livornoOkolica) OK = World.ext.livornoOkolica({ root, out, scen, matV, exclPush, CR, LD, T, BLD, krogi: SC ? SC.krogi : [], vergeAt, sea: seaD, ROOF, WALL, SHUT });
+    for (let bi = 0; bi < LD.bld.length; bi++) {
+      const [bx, bz, Lb, Wb, ang, Hb, k0] = LD.bld[bi], obr = OK && k0 !== 1 && k0 !== 2 && k0 !== 3 && k0 !== 8 && !castleAt(bx, bz) ? OK.obris(bi) : null;
+      const ca = Math.cos(ang), sa = Math.sin(ang), corners = obr || [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, ck = castleAt(bx, bz);
       const kind = ck === 'castle' ? 3 : ck === 'tower' ? 2 : k0 === 0 && area > 240 ? 9 : k0;
       nBld++; CR.block(bx, bz, Lb, Wb, ang); BLD.push([bx, bz, Lb / 2, Wb / 2, ca, sa]);
+      if (OK && OK.hisa(g, bi, LD.bld[bi], kind, y0, area)) continue;
       if (kind === 3 || kind === 2 || kind === 8) {   // stone: a castle block, a tower, a ruin
         const sc = vary([0.74, 0.66, 0.55], R, 0.08), hh = kind === 2 ? Math.max(Hb, 13 + hk * 5) : kind === 3 ? Math.max(Hb, 9 + hk * 4) : 2.5 + hk * 2;
         box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, sc, vary(sc, R, 0.05), true);
@@ -373,6 +380,8 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+
+    if (OK) OK.poti();
 
     /* ---- the trees, within 60 m of the road only: umbrella and maritime pines, holm oaks and cypresses in the woods (pines by the sea, more oaks up
        on the hills), the macchia's bushes on the scrub, garden trees between the houses, umbrella pines in the park by the seafront terrace,
@@ -477,7 +486,7 @@
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 3 ? [0.82, 0.76, 0.62] : [lerp(0.5, 0.3, t) * k, lerp(0.52, 0.42, t) * k, lerp(0.38, 0.26, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);

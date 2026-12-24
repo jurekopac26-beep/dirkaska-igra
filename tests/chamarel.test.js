@@ -35,9 +35,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // sign's height the road's own metres (def.alt: the finish to a tenth, so the climb between start and finish is not scaled: altAt); the grades
 {
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
-  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Case Noyale', 'Gozd', 'Serpentine', 'Razgledišče', 'Chamarel', 'Proti Plaine Champagne'];
-  check('names: the HUD and the commentator know them (Case Noyale, the forest, the switchbacks, the viewpoint, Chamarel, toward Plaine Champagne), in order, each height the road\'s, no person\'s or firm\'s name',
-    nm.length === 6 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
+  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Case Noyale', 'Gozd', 'Grmovje', 'Serpentine', 'Druga serpentina', 'Tretja serpentina', 'Razgledišče', 'Pešpot', 'Chamarel', 'Cerkev', 'Postajališče', 'Proti Plaine Champagne', 'Gozd nad Rivière Noire'];
+  check('names: the HUD and the commentator know them (Case Noyale, the forest, the scrub, three hairpins, the viewpoint, the footpath, Chamarel, the church, the lay-by, toward Plaine Champagne, the forest of the gorges), in order, each height the road\'s, no person\'s or firm\'s name',
+    nm.length === 13 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
     nm.join(' | '));
   // the grades: up to ~13 % in the hairpins, down to ~9 % into the village; ~339 m up from the start to the line
   let gmax = -1, gmin = 1; for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); }
@@ -61,6 +61,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes`);
   check('data: the map\'s buildings (OpenStreetMap\'s own: tools/proga-podatki.py keeps no others: the houses of Chamarel by the road) and the car parks', (def.bld || []).length >= 40 && (def.pulls || []).length >= 1,
     `${(def.bld || []).length} buildings, ${(def.pulls || []).length} car parks`);
+  // the village church (js/world-chamarel.js CHURCH_S: the one map footprint within 45 m of the road at s 3667 is drawn as the church): exactly
+  // one there, ~25 m off the left side by the junction, a big footprint; the HUD's »Cerkev« at the same place
+  const ci = T.idx(T.startS + 3667), near = (def.bld || []).filter(b => Math.hypot(b[0] - T.px[ci], b[1] - T.pz[ci]) < 45);
+  const cq = near.length === 1 ? T.query(near[0][0], near[0][1], ci, {}) : null, cs = cq ? cq.s - T.startS : NaN, cn = T.names.find(q => q.n === 'Cerkev');
+  check('data: the church, one map footprint by the junction (~25 m off the left side), the HUD\'s name at the same place',
+    near.length === 1 && Math.abs(cs - 3667) < 30 && cq.d < -15 && cq.d > -40 && near[0][2] * near[0][3] > 150 && !!cn && Math.abs(cn.d - cs) < 60,
+    `${near.length} footprint(s) within 45 m${cq ? `, at ${cs.toFixed(0)} m, ${cq.d.toFixed(1)} m off, ${near[0][2]}x${near[0][3]} m` : ''}, »Cerkev« at ${cn ? cn.d : '-'} m`);
 }
 
 // 4. the open road's traffic: cars, vans and buses both ways, cyclists; vehicles on their own (left) halves of the road (Mauritius drives on the left)
@@ -130,6 +137,24 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
+}
+
+// 9. the far forest lighter on NIZKA (O-3-14, js/world-chamarel.js farLod): only on the phones' tier, the new geometries in World's own numbers
+// (API.ownRnd: the seeded race as it was), the frame's other afterCam kept, each lump an octahedron with ico()'s 12 draws of R (the same trees
+// after it); the counts per frame: tests/browser/perf.test.mjs, the pictures: tools/shot.mjs --nizka
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-chamarel.js'), 'utf8'), f = src.slice(src.indexOf('function farLod'));
+  check('far forest LOD: NIZKA only, ownRnd, afterCam chained, 12 draws a lump', /LOD\.tier !== 0\) return/.test(f) && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
+    /if \(prev\) prev\(cam, car\)/.test(f) && /for \(let q = 0; q < 12; q\+\+\) ks\.push/.test(src), `${(f.match(/FAR\.\w+/g) || []).length} kinds`);
+}
+
+// 10. the map's roads that meet the track (def.stranske, look only) and the two car parks (def.pulls, drawn by js/world-chamarel.js carParks):
+// every junction starts on the road at its own distance; both car parks stand clear of the asphalt, each with an access road beside it
+{
+  const S = def.stranske || [], q = (x, z) => T.query(x, z, -1, {}), off = S.map(r => { const a = q(r[6][0], r[6][1]); return Math.max(Math.abs(a.d), Math.abs(a.s - T.startS - r[0]) / 2); });
+  check('side roads: the 13 of the map, the track to the right at 3066 m and the road that forks off at 3091 m among them, each from the road at its own distance', S.length === 13 && [3066, 3079].every(m => S.some(r => r[0] === m && r[1] === 1)) && off.every(v => v < 2), `${S.length}, off by up to ${Math.max(...off).toFixed(1)} m`);
+  const gap = def.pulls.map(([x, z]) => Math.abs(q(x, z).d) - T.w), near = def.pulls.map(([x, z, r]) => Math.min(...S.map(c => { let m = 1e9; for (let k = 0; k < c[6].length; k += 2) m = Math.min(m, Math.hypot(c[6][k] - x, c[6][k + 1] - z)); return m - r; })));
+  check('car parks: two, clear of the asphalt, an access road within 40 m', def.pulls.length === 2 && gap.every(g => g > 8) && near.every(d => d < 40), `clear ${gap.map(g => g.toFixed(1)).join(' / ')} m, access ${near.map(d => d.toFixed(0)).join(' / ')} m`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

@@ -10,6 +10,7 @@
 // far (its plate, the timeline ending at ZDAJ, Nazaj v dirko for Končaj), the race standing; the timeline (a tap, a drag), 5 s back and on, a
 // frame back and on, the times; the spectators on its timeline (back and on again: as they were, paused: still); the buttons (with Označi, js/napake.js) in one row on a phone on its side, in two upright; the key I back: every car exactly as the race
 // left it, 3 · 2 · 1, then the race goes on; I in the race: the replay at once; the pause in the count: the pause screen.
+// Esc closes the replay (to the results, or back to the race's count), in Foto only the photos.
 //   node tests/browser/replay.test.mjs
 import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
 
@@ -74,6 +75,11 @@ try {
   const k2 = await page.evaluate(() => { window.__game.onAction('rp-exit'); return window.__cars(); });
   T.check('the replay poses the rivals (near the start), "Končaj" puts every car back as the race left it', k1.some((v, j) => v !== k0[j]) && k2.every((v, j) => v === k0[j]), JSON.stringify({ k0, k1, k2 }));
 
+  // Esc: as "Končaj" (the user, 23. 12. 2026), every car back too
+  await act('replay'); await frames(3); const x0 = await st();
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300); const x1 = await st(), k3 = await page.evaluate(() => window.__cars());
+  T.check('Esc in the replay: back to the results, every car as the race left it', x0.screen === 'none' && x0.ui && x1.screen === 'results' && !x1.ui && k3.every((v, j) => v === k0[j]), JSON.stringify({ x0: [x0.screen, x0.ui], x1: [x1.screen, x1.ui] }));
+
   // the highlights: from the results
   const hl = () => page.evaluate(() => { const g = window.__game, P = g.replay, el = (id) => document.getElementById(id), H = P && P.hl;
     return { screen: g.screen, on: !!H, i: H ? H.i : -1, n: H ? H.clips.length : 0, lbl: H ? H.clips[H.i].lbl : '', k: P ? P.k : -1, want: H ? H.clips[H.i].k : -2, t: P ? P.t : NaN, t0: H ? H.clips[H.i].t0 : NaN,
@@ -119,7 +125,10 @@ try {
   T.check('Foto: the replay stands, its controls hidden, the camera round the followed car (in the middle)', ph.screen === 'photo' && !ph.ui && ph.shot && !ph.play && Math.abs(ph.x) < 0.03 && Math.abs(ph.y) < 0.03, JSON.stringify(ph));
   await B.act('ph-exit'); await B.frames(2); const b5 = await B.st(), shot5 = await B.page.evaluate(() => !!Render.cam.shot);
   T.check('Nazaj: the replay again, behind the car', b5.screen === 'none' && b5.ui && !shot5 && chaseView(b5), JSON.stringify(b5));
-  await B.act('rp-exit'); await B.page.waitForTimeout(300);
+  await B.act('rp-photo'); await B.frames(2); const e0 = await B.st();
+  await B.page.keyboard.press('Escape'); await B.frames(2); const e1 = await B.st();
+  await B.page.keyboard.press('Escape'); await B.page.waitForTimeout(300); const e2 = await B.st();
+  T.check('Esc in Foto: only back to the replay; Esc again: the results', e0.screen === 'photo' && e1.screen === 'none' && e1.ui && e2.screen === 'results' && !e2.ui, JSON.stringify([e0, e1, e2].map(v => [v.screen, v.ui])));
   T.check('no page errors (upright)', B.errors.length === 0, B.errors.slice(0, 5).join(' | '));
   await B.page.context().close();
 
@@ -224,6 +233,10 @@ try {
     await Q.keyboard.press('Escape'); await qf(2); const c2 = await rs();
     T.check('"Nazaj v dirko", then the pause key in the count: the count stops, the pause screen (the race waiting)', /^[123]$/.test(c1.count) && c2.count === '' && c2.screen === 'pause' && c2.paused, JSON.stringify({ c1: c1.count, c2: { count: c2.count, screen: c2.screen, paused: c2.paused } }));
     await qa('resume'); await qf(4);
+    // Esc in the replay: as "Nazaj v dirko" (the count, not the pause screen by the same key)
+    await Q.keyboard.press('KeyI'); await qf(2); const d0 = await rs();
+    await Q.keyboard.press('Escape'); await qf(1); const d1 = await rs();
+    T.check('Esc in Posnetek do sem: back to the race, 3 · 2 · 1, not the pause screen', d0.rp && d0.rp.here && !d1.rp && !d1.ui && d1.screen === 'none' && /^[123]$/.test(d1.count), JSON.stringify({ d0: { rp: d0.rp, screen: d0.screen }, d1: { rp: d1.rp, screen: d1.screen, count: d1.count } }));
     T.check('no page errors (Posnetek do sem)', QE.length === 0, QE.slice(0, 5).join(' | '));
     await Q.context().close();
   }

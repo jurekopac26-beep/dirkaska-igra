@@ -488,14 +488,24 @@ const Napake = (function () {
     return { car, fin, time: fin && c.ft > 0 ? +(+c.ft).toFixed(3) : 0 };
   }
   const cas = (t) => { const u = Math.max(0, Math.round(t * 1000)); return Math.floor(u / 60000) + ':' + p2(Math.floor(u / 1000) % 60) + '.' + String(u % 1000).padStart(3, '0'); };   // (1:23.456, as the game's clock)
+  const zvokV = () => { const F = Z.rec && Z.rec.file, z = F ? F.zvok : zvok(); return typeof z === 'string' && z ? ' zvok=' + ena(z) : ''; };   // (an opened file: how the sound stood where it was driven)
   // everything the report says: the moments, the race's flags not marked (where the player was), the race, the device, the text's lines
   const ena = (t) => String(t).replace(/\s*\n\s*/g, ' / ');   // (a note in one line of the text: its lines joined by " / ")
+  // the race's sound, always (Sfx.health), so that a phone without it says why: on or off in the settings, the state of the sound's context, its
+  // sample rate and clock (its time, and how fast it went in the race: 1 as it should), the gains during the race (all/race/under the commentator), the
+  // loudest at the way out / the last one there, how many times it was built anew and why, the last refusal, the stamp of js/sfx.js the page asked
+  // for. In the report's text and in the recording's header (.rrp). A report without zvok= comes from an old js/sfx.js
+  function zvok() {
+    let h = null; try { h = Sfx.health(); } catch (_) { }
+    if (!h) return '';
+    return (h.on ? 'vklop' : 'izklopljen') + ',' + h.state + ',' + h.hz + 'Hz,ura=' + h.time + 's×' + (h.rate < 0 ? '?' : h.rate) + ',jakost=' + (h.out || '?') + ',vrh=' + h.top + '/' + (h.peak < 0 || h.peak !== h.peak ? '?' : h.peak) + ',obnovljen=' + h.rebuilt + (h.why ? '/' + h.why : '') + (h.err ? ',napaka=' + h.err : '') + ',sfx=' + verIgre('sfx');
+  }
   function porocilo() {
     if (!Z.meta && G) { Z.meta = G.meta(); Z.map = G.map(); }
     const items = Z.items, meta = Z.meta || {}, d0 = Z.d0 || new Date();
     const done = pokrite(), zast = G ? G.flags().map((f, j) => ({ t: f.t, n: j + 1 })).filter(f => !done.has(f.n - 1)).map(f => Object.assign(f, G.where(f.t) || {})) : [];
     const w = items.length ? items[0].w : window.innerWidth, h = items.length ? items[0].h : window.innerHeight;
-    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : '');   // (an opened file: the device it was driven on)
+    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : '') + zvokV();   // (an opened file: the device it was driven on)
     const vrstice = items.map(it => {
       const pre = '#' + it.n + ' ' + clock(it.t, 3) + ' K' + it.lap + ' s=' + it.s + 'm', car = it.car && it.car !== 'ti' ? ' avto=' + it.car : '';
       const l = (it.belezka && it.belezka.text ? [pre + ' beležka »' + ena(it.belezka.text) + '«' + car] : []).concat(it.zapisi.map(z => pre + ' ' + z.barva + ' »' + ena(z.text) + '«' + car + ' v_krogu=[' + (z.v || []).join(', ') + ']'));
@@ -802,7 +812,7 @@ const Napake = (function () {
   // a file's header: the recording's (js/game.js rrpOf), the device it was driven on, its date (ms), the log of its race
   function rrpGlava(rec, H, date) {
     const F = rec.file, dn = ((F && F.dn) || []).concat(D.l.filter(e => e[REC] === rec).map(e => { const o = Object.assign({}, e); delete o.old; return o; }));   // (the log of this race)
-    return Object.assign(H, { dev: F ? F.dev : devKoda(), devIme: F ? F.devIme : devIme(), date, dn });
+    return Object.assign(H, { dev: F ? F.dev : devKoda(), devIme: F ? F.devIme : devIme(), date, dn, zvok: F ? F.zvok : zvok() });   // (zvok: how the race's sound stood)
   }
   const stampOf = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes());
   const rrpIme = (track, d) => 'posnetek_' + (track || 'proga') + '_' + stampOf(d) + '.rrp';
@@ -830,7 +840,7 @@ const Napake = (function () {
         if (value && value.length) { const w = new Uint8Array(u.length + value.length); w.set(u); w.set(value, u.length); u = w; }
         if (u.length >= 8) {
           if (String.fromCharCode(u[0], u[1], u[2], u[3]) !== RRP.mag) return null;
-          const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(4, true); if (hl > 4194304) return null;   // (a header over 4 MB: not one of the game's)
+          const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(4, true); if (hl > ((typeof Vnos !== 'undefined' && Vnos.MAXH) || 16777216)) return null;   // (a header over 16 MB: not one of the game's; a full input record fits, js/vnos.js)
           if (u.length >= 8 + hl) return JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl)));
         }
         if (done) return null;
@@ -871,7 +881,7 @@ const Napake = (function () {
   }
   // the game's version: js/game.js's stamp, which the publish step puts on the page (tools/stamp.js); a page without stamps (the repository's,
   // e.g. on a local server): 'lokalno' (a recording of such a game is of no known version: no warning when it is opened)
-  const verIgre = () => { const e = document.querySelector('script[src^="js/game.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')); return m ? m[1] : 'lokalno'; };
+  const verIgre = (f = 'game') => { const e = document.querySelector('script[src^="js/' + f + '.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')); return m ? m[1] : 'lokalno'; };
 
   /* ---------------- Zadnji posnetki: the recordings of the last 10 races kept in the game (IndexedDB rra-posnetki), each with the collection
      marked on it, so that a race is opened and marked again later, one after another. A race whose player reached the finish is kept by
@@ -883,12 +893,18 @@ const Napake = (function () {
   const PZ_DB = 'rra-posnetki', PZ_S = 'posnetki', PZ_MAX = 10;
   const PZ = new WeakMap();   // (a recording of the game kept: { id, date, fin, blob, nF (the samples in blob), nQ (the samples of the last write asked), o (its record as last written) })
   const PZ_ASK = new WeakMap();   // (the question at leaving answered for a recording: 'da' / 'ne')
-  let pzDbP = null, pzQ = Promise.resolve(), pzWait = null, pzT = 0;   // (pzQ: the writes, one after another; pzWait: a recording of the list being opened)
-  function pzDb() {
-    if (!pzDbP) pzDbP = new Promise((res, rej) => { try { const r = indexedDB.open(PZ_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(PZ_S, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
-    pzDbP.catch(() => { pzDbP = null; }); return pzDbP;
+  let pzQ = Promise.resolve(), pzWait = null, pzT = 0;   // (pzQ: the writes, one after another; pzWait: a recording of the list being opened)
+  // a store of records by their id in IndexedDB, opened at its first use: (mode, fn) runs fn(store) in one transaction, its request's result
+  // once done (Zadnji posnetki; js/najboljse.js: Najboljše vožnje)
+  function shramba(ime, st) {
+    let p = null;
+    const db = () => {
+      if (!p) { p = new Promise((res, rej) => { try { const r = indexedDB.open(ime, 1); r.onupgradeneeded = () => r.result.createObjectStore(st, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); p.catch(() => { p = null; }); }
+      return p;
+    };
+    return (mode, fn) => db().then(d => new Promise((res, rej) => { const t = d.transaction(st, mode), out = fn(t.objectStore(st)); t.oncomplete = () => res(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => rej(t.error || new Error('shranjevanje ni uspelo')); }));
   }
-  const pzDo = (mode, fn) => pzDb().then(d => new Promise((res, rej) => { const t = d.transaction(PZ_S, mode), out = fn(t.objectStore(PZ_S)); t.oncomplete = () => res(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => rej(t.error || new Error('shranjevanje ni uspelo')); }));
+  const pzDo = shramba(PZ_DB, PZ_S);
   const pzAll = () => pzDo('readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => b.date - a.date));
   const pzGet = (id) => pzDo('readonly', s => s.get(id));
   const pzDel = (id) => pzDo('readwrite', s => s.delete(id));
@@ -1109,7 +1125,7 @@ const Napake = (function () {
     const kaz = pzCilj ? l.filter(o => o.fin) : l;
     if (!kaz.length) { box.innerHTML = '<span class="nk-hint">Nobena shranjena igra ni prišla do cilja. Gumb Samo do cilja pokaže vse.</span>'; return; }
     box.innerHTML = kaz.map(o => {
-      const its = (o.zb && o.zb.items) || [], b0 = its.length && its[0].img, u = b0 ? URL.createObjectURL(b0) : 'assets/tracks/' + encodeURIComponent(o.track) + (/dez/.test(o.wx || '') ? '-rain' : '') + '.webp';   // (the first moment's picture, else the track's of the menu)
+      const its = (o.zb && o.zb.items) || [], b0 = its.length && its[0].img, u = b0 ? URL.createObjectURL(b0) : window.MENU && MENU.slika ? MENU.slika(encodeURIComponent(o.track), /dez/.test(o.wx || '')) : 'assets/tracks/' + encodeURIComponent(o.track) + (/dez/.test(o.wx || '') ? '-rain' : '') + '.webp';   // (the first moment's picture, else the track's of the menu)
       if (b0) pzUrls.push(u);
       const ime = o.tname || o.track, opis = datum(new Date(o.date)) + ' · ' + nacinOf(o.mode) + (o.laps > 1 ? ' · ' + krogov(o.laps) : '') + ' · ' + minSek(o.dur) + (o.pos ? ' · ' + o.pos + '. mesto' : '');
       return '<div class="nk-pzi">' + vrstica({ a: 'odpri', id: o.id, u, cap: ime + ' · ' + datum(new Date(o.date)) + (o.car ? ' · ' + o.car : '') + (o.fin ? (o.time > 0 ? ' · ' + cas(o.time) : ' · do cilja') : ' · ni do cilja'), cls: o.fin ? 'cilj' : '',
@@ -1356,7 +1372,10 @@ const Napake = (function () {
     // header; cas: a time as the lists show it)
     cilj, pusti, izhod, padKey, zadnji, pz: { vsi: () => pzAll(), odpri: pzOdpri, put: pzPut, MAX: PZ_MAX, cakaj: () => pzQ, igralec: igralecH, cas },
     // the recording as a file (the tests, tools/posnetek.mjs): write, read, open; pojdi: the replay to t (k the car followed, cam), slika: its picture
-    rrp: { pisi: rrpPisi, beri: rrpBeri, odpri: rrpOdpri, shrani: rrpShrani, pack: rrpPack, unpack: rrpUnpack,
+    // (js/najboljse.js, Najboljše vožnje: shramba, the store; packKos, the packing in slices; gzip (back: unpacked); pocakaj, a slice's wait;
+    // prenesi, a file to the downloads; canShare, coarse, the share sheet; stamp, a date as in the files' names)
+    shramba, pocakaj, prenesi, canShare, coarse,
+    rrp: { pisi: rrpPisi, beri: rrpBeri, odpri: rrpOdpri, shrani: rrpShrani, pack: rrpPack, unpack: rrpUnpack, packKos: rrpPackKos, gzip, stamp: stampOf,
       pojdi: (t, k, cam) => { if (!G || !G.replay()) return false; G.view(k == null ? -1 : k, cam); G.seek(t); return true; },
       kje: (t, k) => (G ? G.where(t, k) : null),
       slika: (max) => { const c = G && G.replay() && G.shot(max || 1280); return c ? c.toDataURL('image/png') : null; } },

@@ -5,8 +5,10 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl): the trees of the Danish plantations (Norway spruce, Scots pine, silver
    birch: js/world-harju.js's hjTreeGeo), blocks of one kind as they were planted, low pines and birches on the heath; the heather in bloom
    and the sand round the circuit in the ground's colours (def.sk.sand: OSM natural=sand); the three burial mounds of the Bronze Age by
-   the circuit (def.sk.mounds), the buildings round it and its fences (def.sk.bld, def.sk.fence: OpenStreetMap); the Danish flag among
-   the fans' flags. Only place names on its boards (no names of the circuit, its people, races or sponsors).
+   the circuit (def.sk.mounds), the buildings round it and its fences (def.sk.bld, def.sk.fence: OpenStreetMap); the circuit's asphalt off
+   the lap (def.sk.pads: the short cuts of its other layouts, LK.pads), the dirt tracks and paths round it (def.sk.poti) and the open gate
+   on the side road (def.sk.vrata; OpenStreetMap: tools/silkeborg/okolica.py); the Danish flag among the fans' flags. Only
+   place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
   'use strict';
@@ -23,6 +25,50 @@
   let SAND = () => 0;   // (the sand's mask of the build under way: colMod makes it, the verges use it)
   API.skSand = (x, z) => SAND(x, z);   // (the sand's mask for the roadside tufts of js/world-chase-bt47.js: nothing grows on the sand)
   const SK_SANDC = [2.1, 1.46, 2.3];   // (the sand's colour over the grass picture: pale, not green, so the grass shader leaves it)
+  const SK_TARC = [1.04, 0.79, 1.5];   // (the asphalt's colour over the grass picture: a neutral grey)
+  const SK_PADK = [0.9, 0.74];   // (the asphalt off the lap: the circuit's own a little paler than the lap, the service roads worn grey)
+  // is (x, z) on one of the lines ([[kind, half width, [x, z, ...]], ...]), m metres wider: the lines' own boxes first
+  function onLines(L) {
+    const Q = (L || []).map(([, hw, p]) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); } return { hw, p, x0, z0, x1, z1 }; });
+    return (x, z, m) => Q.some(({ hw, p, x0, z0, x1, z1 }) => {
+      const r = hw + m; if (x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) return false;
+      for (let k = 2; k < p.length; k += 2) { const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return true; }
+      return false;
+    });
+  }
+  // a line of points [x, z, half width] with its corners rounded (each cut twice, by up to 6 m): a ribbon's inner edge stays smooth round OSM's nodes
+  const rounded = (p) => {
+    for (let t = 0; t < 2; t++) { const q = [p[0]], n = p.length;
+      for (let k = 1; k + 1 < n; k++) for (const j of [k - 1, k + 1]) { const a = p[k], b = p[j], u = Math.min(0.25, 6 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)); q.push(a.map((v, i) => v + (b[i] - v) * u)); }
+      q.push(p[n - 1]); p = q; }
+    return p;
+  };
+  // the asphalt off the lap ([[kind, half width, [x, z, ...]], ...]) as LK.pads' ribbons: the pieces of a kind that meet end to end run on as one,
+  // so there is no notch at the join; where a narrower one meets a wider one it widens to it over 15 m
+  function ribbons(L) {
+    const S = 15, same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5, end = (p) => p[p.length - 1];
+    let Q = L.map(([kind, hw, p]) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push([p[k], p[k + 1], hw]); return { kind, hw, p: o }; });
+    const widen = (p, w) => { const [a, b] = p, d = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(1, S / d); return [[a[0], a[1], w], ...(t < 1 ? [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2]]] : []), ...p.slice(1)]; };
+    Q = Q.map(({ kind, hw, p }, i) => {
+      for (let e = 0; e < 2; e++) { const w = Math.max(hw, ...Q.filter((q, j) => j !== i && q.kind === kind && (same(q.p[0], p[0]) || same(end(q.p), p[0]))).map(q => q.hw)); if (w > hw) p = widen(p, w); p = p.slice().reverse(); }
+      return { kind, p };
+    });
+    for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) {
+      const a = Q[i], b = Q[j]; if (a.kind !== b.kind) continue;
+      if (same(a.p[0], b.p[0]) || same(a.p[0], end(b.p))) a.p.reverse();
+      if (!same(end(a.p), b.p[0])) { if (!same(end(a.p), end(b.p))) continue; b.p.reverse(); }
+      a.p = a.p.concat(b.p.slice(1)); Q.splice(j, 1); j = i;
+    }
+    return Q.map(({ kind, p }) => {
+      if (p.length > 3 && same(p[0], end(p))) {   // (a ring: its seam in the middle of its longest straight, not in a corner)
+        const n = p.length - 1; let m = 0, D = 0; for (let k = 0; k < n; k++) { const d = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1]); if (d > D) { D = d; m = k; } }
+        const c = p[m].map((v, i) => (v + p[m + 1][i]) / 2); p = [c, ...p.slice(m + 1, n), ...p.slice(0, m + 1), c];
+      }
+      p = rounded(p);
+      return { p: p.flatMap(q => [q[0], q[1]]), w: p.map(q => q[2]), hw: Math.max(...p.map(q => q[2])), k: SK_PADK[kind] };
+    });
+  }
+  let TAR = () => false;   // (the circuit's asphalt off the lap, of the build under way: LK.pads makes it, the verges use it)
   const nordic = (f, c, u0, u1, v0, v1) => ({ grid: [[0, u0, u1, 1], [0, v0, v1, 1], [[f, c, f], [c, c, c], [f, c, f]]] });   // (a Nordic cross: World.flagMesh's grid, the cross c from u0 to u1 along the flag (0 at the pole) and from v0 to v1 down it, the field f)
   const DK = nordic([0.78, 0.06, 0.16], [0.95, 0.95, 0.94], 12 / 37, 16 / 37, 12 / 28, 16 / 28);   // the Danish flag: a white Nordic cross on red
 
@@ -62,10 +108,12 @@
   };
 
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines as boxes), its fences (chain link
-  // on posts; not where they would stand in the circuit's barriers or run-offs, open where a side road goes through: def.stranske); before
+  // on posts; not where they would stand in the circuit's barriers or run-offs, open where a side road, the asphalt or a path goes through), the dirt
+  // tracks and paths (one mesh) and the open gate; before
   // the crowds and the trees, which keep clear of them
-  function skExtra({ root, tex, scen, exclPush, CR, naCesti }) {
-    const T = API.T, sk = T.def.sk || {}, R = rng(5611), st = { mounds: 0, buildings: 0, fence: 0 };
+  function skExtra(ctx) {
+    const { root, tex, scen, exclPush, CR, naCesti } = ctx;
+    const T = API.T, sk = T.def.sk || {}, R = rng(5611), st = { mounds: 0, buildings: 0, fence: 0, poti: 0, vrata: 0 };
     for (const [x, z, r, h] of sk.mounds || []) {   // a mound: a low dome, 16 sides, turf and heather in rings, sunk a little into the ground
       const g = scen.get(x, z), y = nrGround(x, z) - 0.25, S = 16, RG = 5, col = (q) => [lerp(0.33, 0.4, q), lerp(0.4, 0.33, q), lerp(0.2, 0.3, q)];   // (grass round its foot, heather on its top)
       const ring = (q) => { const rr = r * Math.cos(q * Math.PI / 2), yy = y + (h + 0.25) * Math.sin(q * Math.PI / 2); return [...Array(S)].map((_, k) => { const a = k / S * TAU; return [x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr]; }); };
@@ -81,6 +129,33 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    const pg = new API.RB(true), DIRT = [[0.92, 1.0, 0.9], [0.74, 0.84, 0.72]];   // the dirt tracks and paths: ribbons on the ground, a row every 2 m, sandy; the grass track two worn ruts; ending at the barriers
+    const path = (p, hw, c, o) => {
+      let prev = -1, v = 0; const pts = [];
+      for (let k = 2; k < p.length; k += 2) { const dx = p[k] - p[k - 2], dz = p[k + 1] - p[k - 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 2)); for (let q = k > 2 ? 1 : 0; q <= n; q++) pts.push([p[k - 2] + dx * q / n, p[k - 1] + dz * q / n]); }
+      pts.forEach(([x, z], j) => {
+        const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, i = T.nearestIdx(x, z), d = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
+        if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / 3;
+        if (Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) + hw + 0.8 || (naCesti && naCesti(x, z, 0)) || tar(x, z, 0)) { prev = -1; return; }
+        const w = hw * (0.9 + 0.2 * API.NR.n1(x * 9 + 70, z * 9)), k = 0.94 + 0.12 * API.NR.n3(x * 5, z * 5 + 30), E = [o - w, o, o + w].map(q => [x + nx * q, z + nz * q]);   // (its edges a little uneven)
+        const r = pg.row(E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.05, ez]), [0.92, 1.04, 0.92].map(q => c.map(u => u * k * q)), [-w, 0, w].map(q => [q / 3, v]));
+        if (prev >= 0) { pg.link(prev, r, 0, 2); st.poti += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]); } prev = r;
+        exclPush(x, z, 1.6);   // (no trees on it)
+      });
+    };
+    const tar = onLines(sk.pads), dirt = onLines(sk.poti);
+    for (const [kind, hw, p] of sk.poti || []) for (const o of kind ? [-0.75, 0.75] : [0]) path(p, hw, DIRT[kind], o);
+    if (!pg.empty) { const m = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'poti'; root.add(m); }
+    st.poti = Math.round(st.poti);
+    for (const [x, z, deg, hw] of sk.vrata || []) {   // the gate on the side road: a galvanised tube leaf swung open along the road's edge, on its post; the shutting post on the other side
+      const a = deg * Math.PI / 180, tx = Math.cos(a), tz = Math.sin(a), e = hw + 0.7, C = [0.6, 0.62, 0.64], L = 2 * hw + 0.8, hx = x - tz * e, hz = z + tx * e, y = nrGround(hx, hz), ye = nrGround(hx + tx * L, hz + tz * L), g = scen.get(x, z);
+      box(g, hx, y - 0.3, hz, 0.14, 1.6, 0.14, a, C); box(g, x + tz * e, nrGround(x + tz * e, z - tx * e) - 0.3, z - tx * e, 0.14, 1.6, 0.14, a, C);
+      const yy = Math.max(y, ye);
+      for (const h of [0.2, 0.62, 1.1]) box(g, hx + tx * (L / 2 + 0.1), yy + h, hz + tz * (L / 2 + 0.1), L, 0.05, 0.05, a, C);
+      for (const q of [0.12, L / 2, L]) box(g, hx + tx * (q + 0.08), yy + 0.2, hz + tz * (q + 0.08), 0.05, 0.95, 0.05, a, C);
+      exclPush(x, z, 3); st.vrata++;
+    }
+    const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
     const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds); };
     for (const f of sk.fence || []) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m
       let acc = 0;
@@ -88,7 +163,7 @@
         const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3));
         for (let q = 0; q < n; q++) {
           const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n, d = L / n;
-          if (!keep(x0, z0) || !keep(x1, z1) || (naCesti && (naCesti(x0, z0, 0.3) || naCesti(x1, z1, 0.3) || naCesti((x0 + x1) / 2, (z0 + z1) / 2, 0.3)))) { acc += d; continue; }
+          if (!keep(x0, z0) || !keep(x1, z1) || open(x0, z0) || open(x1, z1) || open((x0 + x1) / 2, (z0 + z1) / 2)) { acc += d; continue; }
           const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
           fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [1, 1, 1], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
           box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, Math.atan2(bz - az, bx - ax), [0.58, 0.6, 0.62]);
@@ -98,13 +173,16 @@
     }
     if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
+    if (World.ext.silkeborgDan) st.dan = World.ext.silkeborgDan(ctx);   // the race day round the circuit (js/world-silkeborg-dan.js)
     return st;
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true,
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
-      woods: SK_WOODS, extra: skExtra, fl: { dk: DK }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
+      woods: SK_WOODS, extra: skExtra,
+      pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return ribbons(L); },   // the asphalt off the lap
+      fl: { dk: DK }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ dk: 0.7, tm: 0.3 }, { dk: 0.55, tm: 0.25, rb: 0.2 }], ga: { dk: 0.6, tm: 0.25, rb: 0.15 }, camp: { dk: 0.7, tm: 0.3 }, pole: 'dk', podium: 'dk' },
       vid: [], poles: [-150, 150, -1], runoff: ['SILKEBORG', 'JYLLAND', 'DANMARK'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.84, 0.58], roof: [0.6, 0.24, 0.16], end: [0.91, 0.82, 0.56], barn: [0.56, 0.2, 0.15], barnRoof: [0.22, 0.22, 0.24], barnEnd: [0.54, 0.19, 0.14] },   // a yellow farmhouse under red tiles, a red barn under a dark roof
@@ -125,7 +203,9 @@
       },
       verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers sandy where OSM has sand there (the run-offs without a sand trap of the game's)
         const T = API.T;
-        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], sa = SAND(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!(sa > 0)) continue;
+        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z);
+          if (TAR(x, z, 0.4)) { cols[k] = SK_TARC; continue; }   // (grey where the circuit's asphalt off the lap joins the road; only the colour)
+          if (!(sa > 0)) continue;
           const c = cols[k]; cols[k] = [lerp(c[0], SK_SANDC[0], sa), lerp(c[1], SK_SANDC[1], sa), lerp(c[2], SK_SANDC[2], sa)]; }
       } },
   });

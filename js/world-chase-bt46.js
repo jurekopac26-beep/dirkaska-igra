@@ -66,7 +66,7 @@
     const wood = (c) => c === 1, rock = (c) => c === 4 || c === 7;
     const st = { zaplate: 0, sopi: 0 };
     // the verge between the asphalt and the barrier line (as the twenty-fourth group's strip, js/world-chase-bt24.js: its height the verge's profile)
-    { const R = rng(46101), soft = softScen(root, matV), e0 = w + 0.9, step = 2.8;
+    { const R = rng(46101), soft = softScen(root, matV), e0 = w + 0.9, step = 4.5;
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) {
         const r0 = R(), r1 = R(), r2 = R(), r3 = R(), bar = sd > 0 ? T.br[i] : T.bl[i], e1 = bar - 0.35;
         if (!(e1 - e0 > 0.9)) continue;
@@ -77,14 +77,14 @@
         const gV = (x, z) => { const q = near(x, z), j = q.i >= 0 ? q.i : i, o = Math.abs(q.lat);
           const t = clamp((o - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)), 0, 1); return T.hy[j] - 0.02 - 0.1 * t; };
         const [bx, bz] = at(bar + 4), c = lc ? lc(bx, bz) : 0; if (c === 3 || c === 5) continue;   // (the land behind: the wood, the pasture or the rock)
-        if (r0 < 0.5) {
+        if (r0 < 0.35) {
           const o = e0 + r1 * (e1 - e0), [x, z] = at(o), u = R();
           const Pp = wood(c) ? (u < 0.45 ? P(R, IZ.needle[0], IZ.needle[1], 0.8, 1.0) : u < 0.7 ? P(R, IZ.forest[0], IZ.forest[1], 0.8, 1.0) : P(R, IZ.grit[0], IZ.grit[1], 0.6, 0.8))
             : u < 0.4 ? P(R, IZ.grit[0], IZ.grit[1], 0.7, 0.9) : u < 0.6 ? P(R, IZ.ochre[0], IZ.ochre[1], 0.6, 0.8) : u < 0.85 ? P(R, IZ.gold[0], IZ.gold[1], 0.8, 1.1) : P(R, IZ.dry[0], IZ.dry[1], 0.8, 1.0);
           const rr = Math.min(Pp.r, (e1 - e0) * 0.5, o - e0 + 0.4, e1 - o + 0.4);
           if (rr > 0.3 && own(x, z) && !sunk(x, z)) { soil(soft, gV, x, z, rr, Pp.col, R, 0.05); st.zaplate++; }
         }
-        if (r2 < 0.26) for (let q = 0, n = 1 + Math.floor(r3 * 3); q < n; q++) {   // (straw tufts at the barrier's foot; greener under the larches)
+        if (r2 < 0.18) for (let q = 0, n = 1 + Math.floor(r3 * 3); q < n; q++) {   // (straw tufts at the barrier's foot; greener under the larches)
           const o = e1 - 0.15 - R() * 0.4, [x0, z0] = at(o), x = x0 + T.tx[i] * (R() - 0.5) * 2.4, z = z0 + T.tz[i] * (R() - 0.5) * 2.4;
           if (!own(x, z) || sunk(x, z)) continue;
           const h = R(); tuft(soft.get(x, z), x, gV(x, z), z, 0.2 + h * 0.16, 0.24 + h * 0.24, wood(c) ? T_(R, IZ.tuftW[0], IZ.tuftW[1]) : T_(R, IZ.tuft[0], IZ.tuft[1]), R, 5); st.sopi++;
@@ -92,7 +92,8 @@
       }
       soft.done(); }
     // ~18 to ~60 m past the barriers (the seventh group's band ends at ~24 m): wide low patches, so the slope reads as ground out to the horizon
-    const pas = outer(root, matV, gT, near, lc, ex, 46102, { step: 6, n: 1, share: 0.55, from: 18, to: 60, drop: 14, maxSl: 1.2, skipLC: (c) => c === 3 || c === 5,
+    // (the verge every 4.5 m with fewer patches and tufts, this band every 11 m: #1248, the world within the vertex budget of tests/golden/perf.json)
+    const pas = outer(root, matV, gT, near, lc, ex, 46102, { step: 11, n: 1, share: 0.45, from: 18, to: 60, drop: 14, maxSl: 1.2, skipLC: (c) => c === 3 || c === 5,
       put: (soft, g, x, y, z, o, R, c) => { const u = R(), k = 1 + 0.5 * Math.min(1, (o - 18) / 42);
         const Pp = wood(c) ? (u < 0.6 ? P(R, IZ.needle[0], IZ.needle[1], 1.6 * k, 1.4 * k) : P(R, IZ.forest[0], IZ.forest[1], 1.6 * k, 1.4 * k))
           : rock(c) ? (u < 0.7 ? P(R, IZ.scree[0], IZ.scree[1], 1.6 * k, 1.6 * k) : P(R, IZ.ochre[0], IZ.ochre[1], 1.4 * k, 1.4 * k))
@@ -116,7 +117,8 @@
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
-    const badP = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
+    const tal = API.lbTal || (() => false), redAt = (x, z) => !API.lbTal || tal(x, z, 2);   // (js/world-lombok.js: nothing on the bare grey belt nor the stands' concrete; the red earth only where Sentinel-2 has it)
+    const badP = (x, z) => { if (excluded(x, z) || tal(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     // the asphalt run-offs (T.gravL / gravR, tapering in and out): nothing on them nor within ~30 m of their ends
     const ro = (i, sd) => { const gv = sd > 0 ? T.gravR : T.gravL; if (!gv) return false; const m = Math.round(30 / ds);
       for (let d = -m; d <= m; d += Math.max(1, Math.round(4 / ds))) if (gv[(i + d + N) % N]) return true; return false; };
@@ -156,13 +158,13 @@
       put: (soft, gT, x, y, z, o, R, c) => { const u = R();
         if (o < 3.2) return null;   // (the builder's own verge runs 3.2 m past the fence)
         if (u < 0.65) { const v = R(), Pp = c === 2 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.1)
-            : v < 0.35 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.2) : v < 0.7 ? P(R, LB.straw[0], LB.straw[1], 0.9, 1.2) : P(R, LB.red[0], LB.red[1], 0.6, 0.9);
+            : v < 0.35 ? P(R, LB.strawG[0], LB.strawG[1], 0.9, 1.2) : v < 0.7 || !redAt(x, z) ? P(R, LB.straw[0], LB.straw[1], 0.9, 1.2) : P(R, LB.red[0], LB.red[1], 0.6, 0.9);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'breg'; }
         const h = R(); tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.18, 0.3 + h * 0.26, T_(R, LB.tuft[0], LB.tuft[1]), R, 5); return 'bregSopi'; } }, {});
     // out to ~55 m: a sparse band of wide low patches, so the plain past the fences reads as ground, not one colour
     const pas = outer(root, matV, nrGround, nrNear, nrLC, badP, 46203, { loop: true, step: 6, n: 1, share: 0.5, from: 9, to: 55, drop: 4, maxSl: 1.0, skipLC,
       put: (soft, gT, x, y, z, o, R, c) => { const u = R(), k = 1 + 0.5 * Math.min(1, (o - 9) / 46);
-        const Pp = u < 0.4 ? P(R, LB.straw[0], LB.straw[1], 1.6 * k, 1.6 * k) : u < 0.78 ? P(R, LB.strawG[0], LB.strawG[1], 1.6 * k, 1.6 * k) : P(R, LB.red[0], LB.red[1], 1.2 * k, 1.0 * k);
+        const Pp = u < 0.4 ? P(R, LB.straw[0], LB.straw[1], 1.6 * k, 1.6 * k) : u < 0.78 || !redAt(x, z) ? P(R, LB.strawG[0], LB.strawG[1], 1.6 * k, 1.6 * k) : P(R, LB.red[0], LB.red[1], 1.2 * k, 1.0 * k);
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
     if (ctx.out) { ctx.out.robBt46 = st; ctx.out.bregBt46 = breg; ctx.out.pasBt46 = pas; }
   };

@@ -20,6 +20,23 @@
     const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
+  /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
+     it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
+     o (C.fade itself, if an object: Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
+  const fadeSoil = (root, o) => { const ch = new Map(), { ro, skip } = o || {}; return {
+    add(gH, gx, gz, rr, col, R, lift) {
+      if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q < 8; q++) R(); return; }
+      const k = 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / 256) + ',' + Math.floor(gz / 256), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
+      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
+      if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
+      else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
+    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; if (ro) m.renderOrder = ro; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      root.add(grp); } }; };
+  /* a disc of radius r at (x, z) reaches a side road's asphalt (its mouth's rounded corners too) */
+  const onSide = (x, z, r) => { const T = API.T, sp = { t: 0, u: 0 }; return (T.stubs || []).some(S => T._stubProj(S, x, z, sp) && sp.t > -r && sp.t < S.L + r && Math.abs(sp.u) < T.stubHw(S, sp.t, sp.u) + r); };
   /* a rib of limestone: a low sharp ridge of rock out of the ground (six faces), `len` long along (ax, az), `w` wide, `h` high, its crest
      off the middle and uneven, lighter above and darker at the foot */
   const rib = (g, gH, x, z, ax, az, len, w, h, col, R) => {
@@ -47,7 +64,7 @@
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
      tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, true, true);
+  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const chain = (L, fn) => { const base = L.extra; L.extra = function (ctx) { const r = base ? base.call(this, ctx) : null; try { fn(ctx, r); } catch (e) { console.error('chase-bt6:', e); } return r; }; };
   /* the side roads (World.cesta.stranske, def.stranske: ctx.naCesti, the circles that keep the trees off a side road's strip): every edge
@@ -59,7 +76,7 @@
 
   /* ---- the passes: the karst by the road. The slope's way (the contour) from the ground itself, so the ribs lie along the hillside ---- */
   const karst = (ctx, seed, C) => {
-    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV) : scen;
+    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
     const ok = (x, z) => { const c = vrLC(x, z), sl = caSlope(x, z); if (c === 3 || c === 5 || c === 6 || sl > C.maxSl) return 0; return C.share(c, x, z); };
@@ -75,7 +92,7 @@
           const wob = (R() - 0.5) * 0.5, c0 = Math.cos(wob), s0 = Math.sin(wob);
           rib(scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
       }
-      if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { soil(scen, caGround, gx, gz, 1.5 + R() * 2, vary(C.bare, R, 0.025), R, 0.09); st.plosce++; }   // the bare ground
+      if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { const rr = 1.5 + R() * 2, cl = vary(C.bare, R, 0.025); if (tla) tla.add(caGround, gx, gz, rr, cl, R, 0.09); else soil(scen, caGround, gx, gz, rr, cl, R, 0.09); st.plosce++; }   // the bare ground
       if (c === 1 && !C.woodTufts) return;
       for (let q = 0, cnt = C.tufts + Math.floor(R() * 3); q < cnt; q++) {   // the dry grass, a dark cushion of scrub among it
         const x = gx + (R() - 0.5) * 6.5, z = gz + (R() - 0.5) * 6.5, h = R(), a = R();
@@ -84,7 +101,7 @@
         else { tuft(soft.get(x, z), x, caGround(x, z), z, 0.42 + h * 0.5, 0.3 + h * 0.4, vary(mix3(C.dry, C.gold, a), R, 0.03), R, C.sides); st.sopi++; }
       }
     });
-    if (soft.done) soft.done();
+    if (soft.done) soft.done(); if (tla) tla.done();
     return st;
   };
   /* Kotor: docs/proge/kotor.md: »Svetlo siv apnenec v rebrih, ploščah in golih kraških tleh, med njimi suho kraško grmovje (temno),
@@ -181,5 +198,5 @@
     if (soft.done) soft.done();
     return { sopi: n, prst: m };
   };
-  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
+  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, onSide, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
 })();

@@ -4,14 +4,16 @@
 //    (stran Odločitve 3, lp-povezava 2), as many as fit in 16 000 characters, the friend heard from last first
 // 2. the signature: a changed character of a packet, a cut link, another player's signature, a packet of another kind or version, a
 //    link of another kind: not taken; a broken friend's packet in a good link is left out, the rest taken
-// 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/races.json: the usual
+// 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/proge/<id>.json, races: the usual
 //    field, the formulas, the prototypes, the newer road car) is more than 1.2 times slower, and the bound at least 0.35 times the
 //    winner's time; the run from the police to the building at the top shorter than the whole road
 // 4. merging: each time the best its owner ever sent; the same link twice changes nothing; an older packet after a newer one spoils
 //    nothing (the nickname of the newest); the player's own link; a hidden friend (and the player's yes); times faster than the bound
 //    dropped; at most 40 friends (the one heard from longest ago goes) and 1000 times
-// 5. the size: every record of every track (both physics, the rain, every way to drive) in one link: at most 12 000 characters (10 000 until
-//    28. 11. 2026, 8 000 until 18. 11.: 70 tracks and 670 times take ~10 200; MAX_LINK is 16 000)
+// 5. the size: every record of every track (both physics, the rain, every way to drive) in one link: at most 15 000 characters (8 000 until
+//    18. 11. 2026: 68 tracks and 592 times take ~9 100; 10 000 until 23. 11. 2026; 28. 11.: 70 tracks with every circuit's time trial,
+//    870 times, ~12 700; 14 000 until 13. 12. 2026: main's tracks with Kronometer na vseh progah (#1643), 922 times, ~14 400;
+//    MAX_LINK is 16 000)
 // 6. the nickname: printable, at most 16 characters; two players with one nickname: (2); the player's own times from the records
 //    (the time, its day and car as first seen) and the record keys as the game makes them
 //   node tests/lestvica.test.js
@@ -20,7 +22,7 @@ const path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { trackIds } = require('./lib/sim.js');
 const L = require(path.join(__dirname, '..', 'js', 'lestvica.js'));
-const GOLD = require(path.join(__dirname, 'golden', 'races.json'));
+const GOLD = require('./lib/golden.js').beri('races');
 
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -190,7 +192,7 @@ const repack = (o) => L.pack(J(o));
     const table = L.keyTable(C.TRACKS.filter(d => !d.test)), t = {}, cars = C.MODELS.map(m => m.id); let i = 0;   // (the real tracks: the test ones go before the release, CLAUDE.md)
     for (const k of table.keys()) { t[k] = [60000 + Math.floor(Math.random() * 600000), 300 + (i % 20), cars[i % cars.length]]; i++; }
     const P = await player('Turbo Tina', t), l = await L.link(P.pk, []);
-    check(`every record of every track (${Object.keys(t).length} times) in one link: at most 12 000 characters`, l.z.length <= 12000 && l.n === 0, l.z.length + ' characters');
+    check(`every record of every track (${Object.keys(t).length} times) in one link: at most 15 000 characters`, l.z.length <= 15000 && l.n === 0, l.z.length + ' characters');
     check('...and it opens with all of them', ((await L.readLink(l.z, NOW)) || { packets: [{ t: {} }] }).packets[0].t && Object.keys((await L.readLink(l.z, NOW)).packets[0].t).length === Object.keys(t).length);
   }
 
@@ -206,8 +208,8 @@ const repack = (o) => L.pack(J(o));
     check('the table: the fastest first, the player in it; their place, who is ahead and by how much', rs.map(r => r.name).join() === 'lisica (2),Lisica,Tina,Kapitan K' && pl.at === 3 && pl.n === 4 && pl.ahead.name === 'Lisica' && pl.gap === 1000, J(rs.map(r => [r.name, r.ms])));
     check('an equal time: the player first; not in the table without a time', L.place(L.rows(S, 'spa@cs', { name: 'Tina', ms: 134000 })).at === 2 && L.place(L.rows(S, 'spa@cs', null)) === null);
     const table = L.keyTable(C.TRACKS);
-    const has = ['spa@cs', 'spa@nova', 'vrsic@cs', 'vrsic-tt@cs', 'vrsic-tt-wet@nova', 'vrsic-traffic@cs', 'vrsic-police@cs', 'pikes@cs', 'pikes-wet@cs', 'pikes-race@cs', 'pikesg-race@nova', 'ouninpohja2@cs', 'ouninpohja2-wet@cs', 'balea2-tt-winter@cs', 'balea2-tt-winter-wet@nova', 'pikes-winter@cs', 'pikes-winter-wet@cs', 'vrsic-tt-winter@cs', 'katu-winter@cs'];
-    const not = ['ouninpohja@cs', 'spa-wet@cs', 'vrsic-race@cs', 'pikes-tt@cs', 'vrsic-wet@cs', 'balea2-winter@cs', 'balea-tt-winter@cs', 'spa-winter@cs', 'vrsic-winter@cs', 'pikes-race-winter@cs', 'pikes-wet-winter@cs'];
+    const has = ['spa@cs', 'spa@nova', 'vrsic@cs', 'vrsic-tt@cs', 'vrsic-tt-wet@nova', 'vrsic-traffic@cs', 'vrsic-police@cs', 'pikes@cs', 'pikes-wet@cs', 'pikes-race@cs', 'pikesg-race@nova', 'ouninpohja2@cs', 'ouninpohja2-wet@cs', 'balea3-tt-winter@cs', 'balea3-tt-winter-wet@nova', 'pikes-winter@cs', 'pikes-winter-wet@cs', 'vrsic-tt-winter@cs', 'katu-winter@cs'];
+    const not = ['ouninpohja@cs', 'spa-wet@cs', 'vrsic-race@cs', 'pikes-tt@cs', 'vrsic-wet@cs', 'balea3-winter@cs', 'balea-tt-winter@cs', 'spa-winter@cs', 'vrsic-winter@cs', 'pikes-race-winter@cs', 'pikes-wet-winter@cs'];
     check('the record keys as the game makes them (recId, the way to drive, the winter and the rain of a time trial, the physics)', has.every(k => table.has(k)) && not.every(k => !table.has(k)), has.filter(k => !table.has(k)).concat(not.filter(k => table.has(k))).join());
     check('which time each key is', table.get('spa@cs').kind === 'lap' && table.get('vrsic@cs').kind === 'up' && table.get('vrsic-tt@cs').kind === 'tt' && table.get('vrsic-police@cs').kind === 'police' && table.get('vrsic-traffic@cs').kind === 'traffic' && table.get('pikes@cs').kind === 'tt' && table.get('pikes-race@cs').kind === 'up' && table.get('ouninpohja2@cs').kind === 'tt');
     const day0 = L.dayOf(NOW), St = { friends: {}, hidden: [], mine: {}, seen: false };

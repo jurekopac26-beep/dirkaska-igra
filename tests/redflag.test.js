@@ -97,7 +97,13 @@ const finished = (S) => S.r.cars.filter(c => !S.out.includes(c)).every(c => c.fi
 // again a second pile-up (two more cars): no red flag again, the safety car
 const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
 {
-  const S = run('bathurst', { at: 60, hook: (r) => pileUp(r, 2, 2), lapped: true, again: true });
+  // (at 75 s: the two wrecks stop 7 m apart and block the road; at 80, 85 and 90 s (50 to 77 m apart) every check below holds as well. Since
+  // the parts a car sheds stop as sheet metal does (docs/trki-realizem.md »Odpadli deli«) a wreck is no longer held back by its own parts and
+  // rolls on. Measured 5. 12. 2026: at 70 s one wreck rolls on, more than RED.near (100 m) from the other, and only the safety car comes; at
+  // 50 and 60 s (76 and 95 m apart) the red flag comes, but the field is not whole: at 60 s two more cars stand fully damaged beside the
+  // wrecks when it comes out (9 cars racing on the road, the check wants 10), at 50 s a damaged car stops 13.7 m behind the one ahead (the
+  // check wants under 12 m). The user's, 10. 11. 2026 (the board #382, comment 6776676151): »Redkejša zastava je ok«)
+  const S = run('bathurst', { at: 75, hook: (r) => pileUp(r, 2, 2), lapped: true, again: true });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {}, i = S.ks.indexOf('red');
   // (the safety car may come out a moment before it, for the first car stopped: it goes in at once, and the race's safety car is still to come)
   check('Bathurst: two cars wrecked together bring out the red flag within 15 s (a safety car out a moment before it goes in, the race\'s still to come)', !!S.red && S.red.t - S.hooked < 15 && S.ks.slice(0, i).every(k => k === 'sc') && R0.scUsed === false && R0.sc !== 'out',
@@ -119,7 +125,12 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
 
 // 2. Marrakesh (no pit lane), a pile-up of three (one of them wrecked): the queue on the start straight; a yellow zone on the way to it
 {
-  const S = run('marrakesh', { at: 50, hook: (r) => pileUp(r, 3, 1), yel: 500 });
+  // (at 55 s: a moment in the middle of a run of them where every check below holds. Measured 22. 12. 2026 at each second from 35 to 75, with the
+  // rivals' look-ahead (AIF: they see a much slower car from further off, so the field, and who is in the pile-up, differ from before it) and,
+  // in brackets, without it: 48 to 57 (53 to 57 with it). At 50 s one of the three now rolls 132 m from the others, more than RED.near, and
+  // only the safety car comes; no red flag for such a reason at 8 of the 41 moments (7). Who overtakes: two cars side by side as the flag comes
+  // out change order by under a metre in its first 0.6 s (no pass by the rules, Race._flags), nobody passes a running car later)
+  const S = run('marrakesh', { at: 55, hook: (r) => pileUp(r, 3, 1), yel: 500 });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {};
   check('Marrakesh: three cars stopped together, one of them wrecked: the red flag, the queue on the start straight (no pit lane)', !!S.red && R0.pit === false && R0.rq === R0.run && R0.run === 10, `${S.ks.join(', ')}; pit ${R0.pit}, ${R0.rq} of ${R0.run}`);
   check('... the hold: every running car standing on the road, the leader at the line', H.n === 10 && H.standing === H.n && H.inLane === 0 && Math.abs(H.head) < 6, JSON.stringify(H));
@@ -127,6 +138,36 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
     `top ${S.vMax.toFixed(1)} m/s, in the zone ${S.vZone.toFixed(1)} (${S.nZone} samples); ${S.passes} passes, damage ${G.dmg != null ? G.dmg.toFixed(3) : '-'}`);
   check('... the restart from the grid in a queue (4-12 m from car to car), green at the line, every car not wrecked finishes', !!G.gaps && Math.max(...G.gaps) < 12 && Math.min(...G.gaps) > 4 && seq(S.ks, RESTART) && finished(S),
     `${G.gaps && G.gaps.map(g => g.toFixed(1)).join(', ')}; ${S.ks.join(', ')}`);
+}
+
+// 2b. Marrakesh, the red flag out (by hand) with a car out of the race standing where the barrier leaves it, partly on the asphalt (retiredOff)
+// and in the way of the racing line, for over 30 s (no incident any more: its fl.stopT is 0, Race._flags): the queue goes around it as around
+// a stopped car. (Before 22. 12. 2026 the first car that came up to it stopped behind it, no overtaking under the red flag, until the marshals
+// were done, and the cars behind went past both)
+{
+  Math.random = seeded(3);
+  const T = track('marrakesh'), r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flags: true, damage: 2 });
+  r.start();
+  let k = 0, t = 0; const step = () => { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT); t += DT; };
+  while (t < 42) step();
+  const A = r.order[0], Z = r.order.filter(c => !c.isPlayer).pop(), hw = Z.m.wid / 2;
+  let at = null;   // (the first such spot 150 m or more ahead of the leader: its middle under 2.6 m from the racing line, at most 0.7 m of it on the asphalt)
+  for (let d = 150; d < T.len / 2 && !at; d += 2) for (const sd of [-1, 1]) {
+    const i = T.idx(A.q.s + d), w = T.wAt(i), o = Math.min(w + hw + 1.6, (sd > 0 ? T.br[i] : T.bl[i]) - hw - 0.4);
+    if (!at && o - hw >= w - 0.7 && o - hw < w && o - sd * T.rl[i] < 2.6) at = { d, i, sd, o: sd * o };
+  }
+  if (at) {
+    Z.place(T.px[at.i] + T.nx[at.i] * at.o, T.pz[at.i] + T.nz[at.i] * at.o, T.hd[at.i]); Z.y = Z.py = T.hy[at.i];
+    Z.q = T.query(Z.x, Z.z, at.i, Z.q); Z.sPrev = Z.q.s; Z.dist = A.dist + at.d; Z.lap = A.lap; Z.vx = Z.vz = 0; Z.locked = true;
+    r.retire(Z); Z.wreck.side = at.sd; Z.wreck.dnfT = r.time - 31;
+  }
+  const z0 = [Z.x, Z.z], Q = r.cars.filter(c => c !== Z), dmg = Q.map(c => c.dmg), past = new Set(); let vA = Infinity;   // (vA: the leader's lowest speed over the last 40 m to it)
+  r._redOut([A]);
+  for (const t1 = t + 30; at && t < t1 && past.size < Q.length;) { step(); for (const c of Q) { const g = Z.dist - c.dist; if (g < -10) past.add(c); else if (c === A && g < 40) vA = Math.min(vA, c.speed); } }
+  const moved = Math.hypot(Z.x - z0[0], Z.z - z0[1]), hit = Math.max(...Q.map((c, i) => c.dmg - dmg[i]));
+  check('Marrakesh: a car out of the race for over 30 s, partly on the asphalt at the barrier: under the red flag the queue goes around it, its head without slowing down',
+    !!at && past.size === Q.length && vA > RED.v * 0.75, at ? `${past.size} of ${Q.length} past it, the head of the queue at ${vA.toFixed(1)} m/s or more` : 'no such spot');
+  check('… and nobody drives into it', !!at && moved < 1 && hit < 0.02, `moved ${moved.toFixed(2)} m, damage ${hit.toFixed(3)}`);
 }
 
 // 3. Bathurst, the red flag out (by hand) while a car is at its box (another one on its way in): it finishes its stop, the other one goes

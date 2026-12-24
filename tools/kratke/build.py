@@ -35,14 +35,14 @@ A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 # farR, farCell (if given) the far view's reach round the road's middle and its step (11700 m, 300 m; within far.png's reach), farBox (if
 # given) its reach [west, north, east, south] instead (Atitlán's: the volcanoes ~20 km south, far.png's with config farBox); resid the
 # weight of OSM's residential land in the land cover (1.2: a village among trees stays trees where WorldCover sees them, less); lanes: the
-# village's lanes and drives that meet the road (def.lanes, from the data's other roads); hpDeg the least turn of a hairpin (135 deg)
+# village's lanes and drives that meet the road (def.lanes, from the data's other roads); rows: OSM's tree rows into def.trees; hpDeg the least turn of a hairpin (135 deg)
 PAR = {
-    'mapileng': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.6),
+    'mapileng': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.6, farCell=150, farFill=False, farRivers=1),   # (the far view on a 150 m grid, its valleys as they are: the canyon of the Nho Quế ~800 m below the road, not filled up by the ridges round it)
     'mujib': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.4, sea=False),   # (no sea: the canyon falls below the sea's level towards the Dead Sea)
     'sanssouci': dict(gmax=0.13, gtip=0.5, ncp=2, bare=0.8, resid=0.3, lanes=True),   # (the village's houses among the rainforest's trees: OSM's residential land a third of the corridor)
     'banaue': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8),
     'atitlan': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8, farBox=(14000, 9000, 9000, 22500), lanes=True, hpDeg=130),   # (the lake and its three volcanoes south of the road, ~3-20 km; the streets of Sololá and the hospital's drives; the second hairpin turns 133 deg, 8.8 m round)
-    'tatev': dict(gmax=0.12, gtip=0.5, ncp=3, bare=0.6, sea=False),   # (Armenia: no sea; the gorge's rock faces and scree on the steeper slopes)
+    'tatev': dict(gmax=0.12, gtip=0.5, ncp=3, bare=0.6, sea=False, rows=True),   # (Armenia: no sea; the gorge's rock faces and scree on the steeper slopes)
 }[ID]
 GMAX, GTIP = PAR['gmax'], PAR['gtip']
 
@@ -72,7 +72,8 @@ def obb(P):   # the least-area rectangle round points P (n x 2): cx, cz, length,
     return best[1:]
 
 WORSHIP = ('place_of_worship', 'monastery')
-def bkind(t):   # 0 a house (or any building), 1 a temple, shrine or church, 2 a shop, a school or a hall (all generic in the game)
+def bkind(t):   # 0 a house (or any building), 1 a temple, shrine or church, 2 a shop, a school or a hall, 3 a ruin: low broken walls, no roof (all generic in the game)
+    if t.get('building') == 'ruins' or t.get('ruins') == 'yes': return 3
     if t.get('amenity') in WORSHIP or t.get('building') in ('temple', 'shrine', 'church', 'chapel', 'mosque', 'pagoda', 'religious'): return 1
     if t.get('building') in ('school', 'commercial', 'retail', 'public', 'civic', 'hotel', 'office', 'kiosk', 'hospital') or t.get('amenity') in ('school', 'restaurant', 'cafe', 'hospital'): return 2
     return 0
@@ -110,7 +111,7 @@ def osm_extra(raw):
         if not len(a): return np.zeros((0, 2))
         x, z = xz(a[:, 0], a[:, 1]); return np.stack([x, z], 1)
     flat = lambda P: [v for p in P for v in (r1(p[0]), r1(p[1]))]
-    bld, paths, fields, woods, water, power, pitches, eat = [], [], [], [], [], [], [], []
+    bld, paths, fields, woods, scrub, water, power, pitches, eat = [], [], [], [], [], [], [], [], []
     for wid, (ns, t) in W.items():
         P = pts(ns)
         if len(P) < 2: continue
@@ -119,6 +120,9 @@ def osm_extra(raw):
                 cx, cz, L, Wd, a = obb(P[:-1] if np.allclose(P[0], P[-1]) else P)
                 bld.append([r1(cx), r1(cz), r1(max(L, 3.5)), r1(max(Wd, 3)), round(a, 3), bheight(t), bkind(t)])
                 if t.get('amenity') in ('restaurant', 'cafe', 'fast_food') and near(P).min() < 120: eat.append([r1(cx), r1(cz)])   # (a restaurant's house within 120 m: its middle; generic, no name)
+        elif t.get('historic') == 'ruins' and len(P) >= 4:   # (an old ruin that is no building in OSM, within 120 m: kind 3)
+            if near(P).min() < 120:
+                cx, cz, L, Wd, a = obb(P[:-1] if np.allclose(P[0], P[-1]) else P); bld.append([r1(cx), r1(cz), r1(max(L, 3.5)), r1(max(Wd, 3)), round(a, 3), 0, 3])
         elif t.get('highway') in ('footway', 'path', 'track', 'steps'):   # the paths within 80 m
             m = near(P) < 80
             if m.sum() >= 2: paths.append(flat(P[m]))
@@ -126,6 +130,8 @@ def osm_extra(raw):
             if near(P).min() < 600: fields.append(flat(P))
         elif (t.get('natural') == 'wood' or t.get('landuse') == 'forest') and len(ns) >= 4:
             if near(P).min() < 600: woods.append(flat(P))
+        elif t.get('natural') == 'scrub' and len(ns) >= 4:
+            if near(P).min() < 600: scrub.append(flat(P))
         elif (t.get('natural') == 'water' or t.get('landuse') in ('reservoir', 'basin')) and len(ns) >= 4:   # the lakes (Atitlán's) within 15 km
             if near(P).min() < 15000: water.append(flat(P))
         elif t.get('power') in ('line', 'minor_line'):   # the power lines within 400 m: [cables (0 = not in OSM), x, z, ...] their towers (the way's nodes), as far as 900 m from the road
@@ -163,18 +169,27 @@ def osm_extra(raw):
                  else 'museum' if tg.get('tourism') == 'museum' else 'cafe' if tg.get('amenity') in ('cafe', 'restaurant', 'fast_food') else 'flag' if tg.get('man_made') == 'flagpole'
                  else 'trail' if tg.get('highway') == 'trailhead' or (tg.get('tourism') == 'attraction' and 'trail' in (tg.get('name:en') or tg.get('name') or '').lower()) else None)
             if k: marks.append([r1(x), r1(z), k])
+    marks = [m for m in marks if not (m[2] == 'shrine' and any(b[6] == 3 and math.hypot(b[0] - m[0], b[1] - m[1]) < 10 for b in bld))]   # (a place of worship that is a ruin: the ruin is drawn, no shrine)
+    gates = []   # the lift gates on the roads that meet it (barrier=lift_gate or gate on a highway way, within 60 m): [x, z, the way's heading there (rad, atan2 of its z and x)]
+    for wid, (ns, t) in W.items():
+        if 'highway' not in t: continue
+        for k, n in enumerate(ns):
+            tg = N[n][2] if n in N and len(N[n]) > 2 and N[n][2] else {}
+            if tg.get('barrier') not in ('lift_gate', 'gate'): continue
+            P = pts(ns[max(0, k - 1):k + 2]); x, z = xz(N[n][0], N[n][1])
+            if len(P) >= 2 and near([[float(x), float(z)]])[0] < 60: gates.append([r1(x), r1(z), round(math.atan2(P[-1][1] - P[0][1], P[-1][0] - P[0][0]), 2)])
     for sx, sz in shops:   # (the house with the shop's node in it, or the nearest within 8 m: kind 2)
         best = min(range(len(bld)), key=lambda k: math.hypot(bld[k][0] - sx, bld[k][1] - sz), default=None)
         if best is not None and math.hypot(bld[best][0] - sx, bld[best][1] - sz) < 8: bld[best][6] = 2
     out = {'about': '%s: OSM extras for tools/kratke/build.py (© OpenStreetMap contributors, ODbL 1.0), in the frame of %s.json (metres from its '
                     'first route point, x east, z south): bld [x, z, length, width, angle, height (0 = not in OSM), kind (0 a house, 1 a temple or a '
-                    'shrine, 2 a shop, a school or a hall)] (within 450 m), paths [[x, z, ...]] (footways, paths and tracks within 80 m), fields '
-                    '[[x, z, ...]] (fields, orchards and paddies within 600 m), woods [[x, z, ...]] (within 600 m), water [[x, z, ...]] (the lakes '
+                    'shrine, 2 a shop, a school or a hall, 3 a ruin)] (within 450 m), paths [[x, z, ...]] (footways, paths and tracks within 80 m), fields '
+                    '[[x, z, ...]] (fields, orchards and paddies within 600 m), woods and scrub [[x, z, ...]] (within 600 m), water [[x, z, ...]] (the lakes '
                     'within 15 km), views [x, z] (viewpoints within 90 m), boards [x, z] (information boards within 60 m), marks [x, z, kind] (the '
                     'monuments, shrines, museums, cafés and trailheads within 120 m), power [[cables, x, z, ...]] (the power lines within 400 m, their '
                     'towers), pitches [[sport (1 football, 2 basketball, 0 other), x, z, ...]] (within 120 m), eat [[x, z]] (the restaurants\' and the cafés\' '
-                    'houses within 120 m: their middles); a house with a shop\'s node in it is a shop (kind 2)' % (CFG['about'].split(' (id')[0], ID),
-           'bld': bld, 'paths': paths, 'fields': fields, 'woods': woods, 'water': water, 'views': views, 'boards': boards, 'marks': marks, 'power': power, 'pitches': pitches, 'eat': eat}
+                    'houses within 120 m: their middles), gates [x, z, heading] (the lift gates on the roads that meet it, within 60 m); a house with a shop\'s node in it is a shop (kind 2)' % (CFG['about'].split(' (id')[0], ID),
+           'bld': bld, 'paths': paths, 'fields': fields, 'woods': woods, 'scrub': scrub, 'water': water, 'views': views, 'boards': boards, 'marks': marks, 'power': power, 'pitches': pitches, 'eat': eat, 'gates': gates}
     json.dump(out, open(os.path.join(TD, 'extra.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     log('extra.json: %d houses, %d paths, %d fields, %d woods, %d lakes, %d viewpoints, %d boards, %d landmarks %s, %d power lines, %d pitches, %d restaurants' % (
         len(bld), len(paths), len(fields), len(woods), len(water), len(views), len(boards), len(marks), sorted(set(m[2] for m in marks)), len(power), len(pitches), len(eat)))
@@ -311,6 +326,7 @@ def landcover(X, Z, ox, oz):
     votes[4] += 3 * ((b == 11) & (sl > PAR['bare']))   # (OSM's bare rock where it is steep: below that the ground's own cover)
     E = json.load(open(os.path.join(TD, 'extra.json')))
     votes[6] += 3 * poly_mask(E['fields'], ox, oz, x0, z0, nx, nz, cell); votes[1] += 3 * poly_mask(E['woods'], ox, oz, x0, z0, nx, nz, cell)
+    if E.get('scrub'): votes[2] += 3 * poly_mask(E['scrub'], ox, oz, x0, z0, nx, nz, cell)
     votes[5] += 4 * poly_mask(E['water'], ox, oz, x0, z0, nx, nz, cell)
     cls = votes.argmax(0).astype(np.uint8)
     cnt = np.bincount(cls.ravel(), minlength=8)
@@ -331,13 +347,15 @@ def far(X, Z, ox, oz):
     GX, GZ = np.meshgrid(x0 + np.arange(n) * cell, z0 + np.arange(nz) * cell)
     h = bilin(H, g, GX + ox, GZ + oz); acc = h.copy(); wet = (bilin(H, g, GX + ox, GZ + oz, 0) <= 0.05) if PAR.get('sea', True) else np.zeros(h.shape, bool)
     E = json.load(open(os.path.join(TD, 'extra.json')))
-    if E['water']:   # (the lakes: the nodes inside their outlines; drawn at the lake's level, def.far.lake)
+    if E['water'] or (PAR.get('farRivers') and E.get('rivers')):   # (the lakes: the nodes inside their outlines; drawn at the lake's level, def.far.lake)
         im = Image.new('L', (n, nz), 0); dr = ImageDraw.Draw(im)
         for p in E['water']:
             P = np.array(p).reshape(-1, 2)
             if len(P) >= 3 and (P[:, 0].max() - P[:, 0].min()) + (P[:, 1].max() - P[:, 1].min()) > 600: dr.polygon([((a - ox - x0) / cell, (b - oz - z0) / cell) for a, b in P], fill=1)
+        for p in (E.get('rivers', []) if PAR.get('farRivers') else []):   # (the rivers on the canyon's floor: Mã Pí Lèng's Nho Quế, its line wet, at the model's own heights)
+            P = np.array(p).reshape(-1, 2); dr.line([((a - ox - x0) / cell, (b - oz - z0) / cell) for a, b in P], fill=1, width=PAR['farRivers'])
         wet |= np.array(im, bool)
-    for dx, dz in [(-90, 0), (90, 0), (0, -90), (0, 90)]: acc = np.maximum(acc, bilin(H, g, GX + dx + ox, GZ + dz + oz))
+    for dx, dz in ([(-90, 0), (90, 0), (0, -90), (0, 90)] if PAR.get('farFill', True) else []): acc = np.maximum(acc, bilin(H, g, GX + dx + ox, GZ + dz + oz))   # (PAR farFill False: no ridges kept, the canyons as deep as they are)
     h = np.where(wet, np.where(h > 0.05, h, 0), 0.5 * h + 0.5 * acc)
     lo = int(math.floor(h.min() / 10) * 10); v = np.clip(np.round((h - lo) * 2), 0, 65535).astype('>u2')
     w = wet.ravel(); runs = []; cur = False; k = 0
@@ -349,8 +367,13 @@ def far(X, Z, ox, oz):
     return {'x0': float(x0), 'z0': float(z0), 'nx': n, 'nz': nz, 'cell': cell, 'lo': lo, 'b64': b64(v.tobytes()), 'lake': runs}
 
 # ================= the scenery =================
+def frame_check(E):   # extra.json must be in the frame of <id>.json, not already from the start line (Tatev's was: its houses, paths and woods ~200 m off): the houses both have must lie on each other
+    if len(J['bld']) < 3 or len(E['bld']) < 3: return
+    d = cKDTree([b[:2] for b in E['bld']]).query([b[:2] for b in J['bld']])[0]
+    if np.median(d) > 10: sys.exit('extra.json: the houses lie %.0f m (median) from those of %s.json: another frame? (run with --osm RAW again)' % (np.median(d), ID))
+
 def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of the game's 1 m samples s; i0: the start line's)
-    E = json.load(open(os.path.join(TD, 'extra.json')))
+    E = json.load(open(os.path.join(TD, 'extra.json'))); frame_check(E)
     T = cKDTree(np.stack([X, Z], 1)); out = {}
     sh = lambda p: [r1(v - (ox if k % 2 == 0 else oz)) for k, v in enumerate(p)]
     out['views'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in E['views']]
@@ -359,7 +382,8 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
     out['paths'] = [sh(p) for p in E['paths']]
     out['power'] = [[p[0]] + sh(p[1:]) for p in E.get('power', [])]   # (the power lines and their towers, the pitches: only where the data has some)
     out['pitches'] = [[p[0]] + sh(p[1:]) for p in E.get('pitches', [])]
-    out['eat'] = [sh(p) for p in E.get('eat', [])]   # (the restaurants' houses: their middles)
+    out['eat'] = [sh(p) for p in E.get('eat', [])]
+    out['gates'] = [[r1(v[0] - ox), r1(v[1] - oz), v[2]] for v in E.get('gates', [])]   # (the lift gates: only where the data has some)   # (the restaurants' houses: their middles)
     # the houses (all generic: the game names none): [x, z, length, width, angle, height (0 = not in OSM), kind]
     out['bld'] = [[r1(b[0] - ox), r1(b[1] - oz), b[2], b[3], b[4], b[5], b[6]] for b in E['bld']]
     # the rock outcrops by the road (OSM's bare rock outlines within 120 m) and the cliffs (the lower side on the right)
@@ -371,6 +395,10 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
     out['rocks'] = rocks
     out['cliffs'] = [sh(c) for c in J['cliffs']]
     out['trees'] = [[r1(t[0] - ox), r1(t[1] - oz)] for t in J['trees']]
+    if PAR.get('rows'):   # (OSM's tree rows, a tree every ~7 m: [x, z, 1], 1: one of a row, let nearer the road)
+        for _, p in J['treeRows']:
+            P = np.array(p).reshape(-1, 2) - [ox, oz]; c = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); q = np.linspace(0, c[-1], int(round(c[-1] / 7)) + 1)
+            out['trees'] += [[r1(a), r1(b), 1] for a, b in zip(np.interp(q, c, P[:, 0]), np.interp(q, c, P[:, 1]))]
     # the bus stops by the road (the data's [s, side, distance, shelter]) as the game reads them (def.stops [d: metres after the start line, side
     # (+ right of the travel), name (none: the game names none), shelter]), and their distance from the centre line (m) after; the bridges of the
     # road (the data's [s0, s1]) as def.bridges [from, to] (metres after the start line)
@@ -421,7 +449,7 @@ def main():
             'cps': cps, 'curves': curves, 'dem': terrain(X, Z, ox, oz, base), 'lc': landcover(X, Z, ox, oz), 'farDem': far(X, Z, ox, oz)}
     data.update(scenery(X, Z, ox, oz, u, s, i0))
     data['points'] = pts
-    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks', 'cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
+    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks', 'cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat', 'gates') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
     A, B = '    // ---- podatki (tools/kratke/build.py) ----\n', '    // ---- konec podatkov ----\n'
     blk = A + ''.join('    %s: %s,\n' % (k_, jsval(data[k_])) for k_ in keys) + B
     src = open(TRACK).read(); i, j = src.index(A), src.index(B) + len(B); src = src[:i] + blk + src[j:]

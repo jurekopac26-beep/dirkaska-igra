@@ -20,7 +20,7 @@ function izbrane(ids) {
 const najmanj = (n) => progeEnv().length || n;
 const trackIds = (C) => izbrane(C.TRACKS.filter(d => !d.test).map(d => d.id));   // every real track the game has (a new track file is tested
 // automatically; PROGE: only those); not the test tracks (test: true): frozen until they are deleted before Google Play, nothing is checked on them (CLAUDE.md »Testne proge«)
-const PHYSICS = ['cs'];   // (one driving physics: Circuit Superstars)
+const PHYSICS = ['cs'];   // (one driving physics: the arcade physics)
 
 // Park-Miller generator (the same one the physics comparisons used during development)
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -77,8 +77,9 @@ const SETUPS = {
 // (Ella's formula 4: from 6 s it only grazes the verge, no panel off; its truck 5.5 (zbirna N5, Ella's car is the truck there): from 6 s
 // it only rubs the verge, no panel off; at 5.5 s it hits the bank, three panels off)
 // (Porto Moniz prototype 4: at 6 s it only dents the car, no panel off)
-// (Seoul's rally car 5 and muscle car 6.5: from 6 s the left lock only dents them against the concrete blocks, no panel off; its truck 5 (zbirna N6,
-// Seoul's car is the truck there): at 4-4.5 s and at 6-6.5 s it only dents or rubs the blocks, no panel off; at 5 s one panel off)
+// (Seoul's rally car: 6 s again, 23. 12. 2026: on the road as built since #2059 it loses panels there, at 5 s it only dents)
+// (Seoul's rally car 5 (until #2059) and muscle car 6.5: from 6 s the left lock only dents them against the concrete blocks, no panel off; its truck 5 (zbirna N6,
+// Seoul's car is the truck there): at 4-4.5 s and at 6-6.5 s it only dents or rubs the blocks, no panel off; at 5 s one panel off; its electric car, the road car since later tracks, 5.5 after the gentler smoothing at the Sowol-ro junction, #1337: from 6 s and at 4-4.5 s no panel off)
 // (Espinazo del Diablo's rally 5: from 6 s the left lock only dents the car against the guardrail, no panel off)
 // (Killar ev 7:
 // with Hakone before it in the list the electric car, from 5 to 6.5 s it only dents the car, from 4 s a rescue; Zürich rally 5.5: from 6 s the car only dents itself on the Limmatquai's blocks;
@@ -105,10 +106,30 @@ const SETUPS = {
 // (Moldo-Ashuu, 29. 11. 2026: the muscle car 14 (from 6 s, and at 7-10 s, it mostly only dents against the slope or the guardrail, no panel off;
 // 14 s: two panels off); tried 4-14 s)
 // (Gako formula 7.5, 29. 11. 2026: from 4 to 6.5 s the left lock only dents it on the gravel's verge, no panel off; 7-10 s each loses one)
+// (14. 12. 2026, the rivals now brake behind a slow car and below 70 % only the doors come off: 17 set-ups only dented at their old time, no panel off
+// (Silkeborg's rally car a wreck before the pits); tried from 4 to 16 s in half seconds, the nearest time that loses a panel: Hafit rally 6.5, Silkeborg rally 9.5,
+// Furka prototype 5, Ella prototype and electric car 6.5, Porto Moniz rally and muscle car 5.5, Seoul electric car 5.5, Lombok truck 5, Killar rally 12, prototype 6.5
+// and muscle car 7.5, Mapileng formula 6.5, the Canaries' and Vaoala's prototype 5.5 and 6.5, Krásna Hôrka rally 6.5, Tatev truck 5.5)
+// (16. 12. 2026, with the crashes' core of main, cv 6: Irishtown's muscle car at 6 s 18 % and seven panels loose, none off: 6.5)
+// (22. 12. 2026, a car in the lane beside the car ahead counts again (aiLaneBusy), the pack moves a little otherwise: Tuzla's prototype from 6 s
+// only dents, no panel off; tried 4-8 s in half seconds, every other time loses panels: 6.5)
+// (Ujarrás, 22. 12. 2026: the start 1 km lower on the road, its newer road car is the truck: from 6 s it only dents, no panel off; tried 4-14 s in half seconds,
+// every one from 10 to 14 s knocks a panel off: 12)
+// (Killar's road after the real one, #1853, 22. 12. 2026: at the old times the muscle car (7) and the formula (7.5) only dent, no panel off; tried 4-16 s in half
+// seconds: muscle car 10.5 (from 8.5 to 11 s every time loses one), formula 5.5 (5, 5.5 and 6 s each lose one))
+// (Bâlea's heights after the elevation model, 23. 12. 2026: at the old times (4 and 4.5) no panel off; tried 4-14 s in half seconds: rally car 8 (7 to 9.5 s each lose one), truck 12 (9 to 14 s))
+// (Krásna Hôrka, 23. 12. 2026, the heights after the corrected import, #2100: at 6-6.5 s the formula only dents, no panel off; tried 4-8 s in half
+// seconds: 4-5.5 s each loses 2-8 panels, from 7 s one)
+// (23. 12. 2026, both together, the new road and the rivals that brake: Killar's rally car at 12 s only dents, no panel off; tried 6.5-14 s in half seconds: 11.5)
+// (Ujarrás, 23. 12. 2026: the road from 200 to 2000 m raised after the height model, up to 15 %: the rally car at 6 s only dents, damage 0.19; tried 4-16 s in half
+// seconds: 8 (0.54, two panels off; 7 to 9 s all lose one). The truck stays at 12)
 const CRASH_STEER = { envalira: 1, 'envalira/lm': -1, 'envalira/muscle': -1 };
-const CRASH_AT = { 'matebeng/muscle': 10, matebeng: 12, envalira: 12, 'gako/formula': 7.5, 'envalira/lm': 6, 'envalira/muscle': 14, 'izoard/truck': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 7, 'ghoufi/muscle': 8.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 6.5, katu: 4.5, 'balea/rally': 4, 'balea/truck': 4.5, toronto: 6.5, montreal: 7, uncompahgre: 6.5, riverside: 6.5, 'tianmen/rally': 4, 'tianmen/muscle': 7, 'sani/rally': 4.5, 'sani/formula': 8.5, 'sani/lm': 9.5, 'sani/truck': 4, 'nring/rally': 4.5, 'chapman/ev': 8, 'chapman/rally': 9, 'chapman/formula': 8, 'chapman/lm': 5, 'maunakea/truck': 6.5, 'riverside/formula': 6, 'riverside/lm': 4, 'detroit/truck': 5, 'detroit/rally': 4, 'rastro/rally': 4.5, 'baldy/muscle': 4, 'uncompahgre/ev': 4, 'newcastle/truck': 4, 'seoul/muscle': 6.5, 'seoul/rally': 5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'silkeborg/rally': 9, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 10, 'ella/formula': 4, 'ella/truck': 5.5, 'espinazo/rally': 5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/rally': 15.5, 'killar/formula': 7.5, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 8, 'ghoufi/ev': 9, 'portobelo/truck': 6.5, canaries: 5, 'canaries/formula': 6, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'irishtown/ev': 5, 'irishtown/rally': 8, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7, 'moldoashuu/muscle': 14 };
+// (Šipka, 26. 11. 2026: rally 9 (from 3 to 8 s only dents, no panel off), truck 6.5 (at 4-8 s otherwise no panel off); rally tried 3-15 s; 9. 12. 2026: the road car of this track is the ev (index in TRACKS), 9 s: 3 panels off, from 3 to 8 s none; 23. 12. 2026, the heights after the model: truck 12, its 12 s with the car setup too)
+const CRASH_AT = { 'matebeng/muscle': 10, matebeng: 12, 'gako/formula': 7.5, 'moldoashuu/muscle': 14, 'krasnahorka/formula': 5, envalira: 12, 'envalira/lm': 6, 'envalira/muscle': 14, 'izoard/truck': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 10.5, 'ghoufi/muscle': 8.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 6.5, katu: 4.5, 'balea/rally': 8, 'balea/truck': 12, toronto: 6.5, montreal: 7, uncompahgre: 6.5, riverside: 6.5, 'tianmen/rally': 4, 'tianmen/muscle': 7, 'sani/rally': 4.5, 'sani/formula': 8.5, 'sani/lm': 9.5, 'sani/truck': 4, 'nring/rally': 4.5, 'chapman/ev': 8, 'chapman/rally': 9, 'chapman/formula': 8, 'chapman/lm': 5, 'maunakea/truck': 6.5, 'riverside/formula': 6, 'riverside/lm': 4, 'detroit/truck': 5, 'detroit/rally': 4, 'rastro/rally': 4.5, 'baldy/muscle': 4, 'uncompahgre/ev': 4, 'newcastle/truck': 4, 'seoul/muscle': 6.5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'silkeborg/rally': 9.5, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 10, 'ella/formula': 4, 'ella/truck': 5.5, 'espinazo/rally': 5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/rally': 11.5, 'killar/formula': 5.5, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 8, 'ghoufi/ev': 9, 'portobelo/truck': 6.5, canaries: 5, 'canaries/formula': 6, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'irishtown/ev': 5, 'irishtown/rally': 8, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7, 'hafit/rally': 6.5, 'ella/lm': 6.5, 'furka/lm': 5, 'ella/ev': 6.5, 'portomoniz/rally': 5.5, 'portomoniz/muscle': 5.5, 'seoul/ev': 5.5, 'killar/lm': 6.5, 'mapileng/formula': 6.5, 'canaries/lm': 5.5, 'lombok/truck': 5, 'vaoala/lm': 6.5, 'krasnahorka/rally': 6.5, 'tatev/truck': 5.5, 'irishtown/muscle': 6.5, 'tuzla/lm': 6.5, 'sipka/rally': 9, 'sipka/truck': 12, 'sipka/ev': 9, 'ujarras/truck': 12, 'ujarras/rally': 8 };
 function crashDrive(C, race, k) {
   const P = race.player, t = k * DT, stuck = P.stuckT > 3 || P.wrongT > 3, id = race.track.def.id, t0 = CRASH_AT[id + '/' + P.m.id] || CRASH_AT[id] || 6, st = CRASH_STEER[id + '/' + P.m.id] || CRASH_STEER[id] || -1;
+  for (const c of race.cars) c.dmgK = 1;   // (14. 12. 2026, ~100 knocks to a wreck: one crash is a few per cent, no panel off. The crash set-ups' cars take
+  // their knocks whole, as a run from the police has them (c.dmgK: knockK 1), so the one deliberate crash still loosens panels and needs the pit repair)
   if (stuck) race.rescue(P);
   if (t >= t0 && t < t0 + 2.5) { P.inSteer = st; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; }
   else { if (t >= t0 + 2.5 && race.track.def.pit) P.pitWant = !P.repairN || P.inPit; P.digitalSteer = false; C.aiControl(P, race, DT); }
@@ -167,4 +188,4 @@ function runScenario(C, tid, setupName, phys, every = 10) {
   } finally { Math.random = orig; }
 }
 
-module.exports = { DT, trackIds, izbrane, najmanj, PHYSICS, SETUPS, NEW_CARS, seeded, withRandom, makeRace, stepRace, stateLine, raceState, runScenario };
+module.exports = { CRASH_AT, CRASH_STEER, DT, trackIds, izbrane, najmanj, PHYSICS, SETUPS, NEW_CARS, seeded, withRandom, makeRace, stepRace, stateLine, raceState, runScenario };

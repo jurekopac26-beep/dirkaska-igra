@@ -1,11 +1,12 @@
 # Orodje za podatke proge (docs/nove-proge.md): iz odprtih virov pripravi podatke za js/tracks/<id>.js.
-#   python3 tools/proga/proga.py <id> [--zapisi]
+#   python3 tools/proga/proga.py <id> [--zapisi | --visine | --samo-visine]
 # Nastavitve proge so v tools/proga/proge.json (opis polj v tools/proga/README.md). Brez --zapisi samo izpiše povzetek in shrani
 # tools/proga/raw/<id>.json; z --zapisi zamenja blok med vrsticama »// ---- podatki (tools/proga) ----« in »// ---- konec podatkov ----«
 # v js/tracks/<id>.js (vse drugo v datoteki proge je ročno: imena, komentator, opis).
+# Z --visine zapiše samo višine (<ID>_H, alt, curves, dem.base): os, teren in podatki OSM ostanejo; če os ali teren nista enaka, ne zapiše nič.
 # Viri: OpenStreetMap prek Overture Maps (ceste, voda, stavbe; ODbL), Copernicus DEM GLO-30 (višine), ESA WorldCover 2021 (raba tal,
 # CC BY 4.0), Sentinel-2 L2A (raba tal in barve tal; Contains modified Copernicus Sentinel data), Meta/WRI krošnje (CC BY 4.0).
-import heapq, json, math, os, sys
+import heapq, json, math, os, re, sys
 import numpy as np
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter1d
@@ -220,7 +221,22 @@ def profile(h, s, C, bends, s0=0.0):
             t2 = np.sum(g2 * step); g2 = np.clip(g2 * (np.sum(g * step) / (t2 if abs(t2) > 1e-9 else 1e-9)), -gmax, gmax)
     else: g2 = np.clip(g2, -gmax, gmax)   # (over a pass, up and down: rescaling to the net climb would push both ways to the limit)
     out = sm[0] + np.concatenate([[0], np.cumsum((g2[1:] + g2[:-1]) / 2 * step)])
-    return out
+    return closer(h, s, C, bends, out) if V.get('blizje') else out
+
+def closer(h, s, C, bends, low):
+    """visine `blizje` (a road that climbs all the way, Bâlea): the profile `low` raised where it lies under the model. The rescaled grades of
+    profile() leave the road under the model on the long legs; here the smooth line nearest to the model (least squares on 4 m steps, the
+    change of the grade weighed by `blizje`), climbing all the way and never steeper than `naklon` (less through the hairpins, as profile()), and
+    the road the higher of the two, rounded (10 m) where they meet."""
+    from scipy.optimize import lsq_linear
+    V = C['visine']; E = 4; q = np.arange(0, s[-1] + 0.1, E); n = len(q); step = s[1] - s[0]
+    med = np.interp(q, s, ndimage.median_filter(h, size=int(V.get('blizje_mediana', 30) / step) | 1, mode='nearest'))
+    lim = np.full(n - 1, V.get('naklon', 0.12)); m = (q[1:] + q[:-1]) / 2
+    for sa, tot, r in bends:
+        if abs(tot) > math.radians(C.get('lasnica', 150)): lim *= 1 - (1 - V.get('serpentine', 0.6)) * np.exp(-((m - sa) / V.get('serpentine_m', 18)) ** 2)
+    A = np.hstack([np.ones((n, 1)), np.tril(np.ones((n, n - 1)), -1) * E]); B = np.zeros((n - 2, n)); k = np.arange(n - 2); B[k, k + 1] = -1; B[k, k + 2] = 1
+    r = lsq_linear(np.vstack([A, V['blizje'] * B]), np.concatenate([med, np.zeros(n - 2)]), (np.r_[-1e5, np.zeros(n - 1)], np.r_[1e5, lim]))
+    return np.interp(s, q, gaussian_filter1d(np.maximum(A @ r.x, np.interp(q, s, low)), 10 / E, mode='nearest'))
 
 def knot(hp, s, cross, K):
     """The heights through a crossing (def `kriz`: {"dy": the least height between the two legs' road surfaces at the crossing (m),
@@ -241,7 +257,20 @@ def knot(hp, s, cross, K):
     return out
 
 # ---------------- the terrain grids (the forms js/world-vrsic.js vrPrep reads) ----------------
-def grids(C, G, X, Z, D, base):
+class Ground:
+    """def `tla` (a folder of tools/proga-podatki.py's output, e.g. "tools/savusavu"): the ground under the woods and the buildings for the
+    terrain grid, its dem.png (20 m: Copernicus DEM GLO-30 less 0.8 x the canopy, Meta / WRI, and 0.8 x the buildings, OSM), bilinear;
+    sample(lat, lon) as CopDEM's. The road's heights and the far land stay on the surface model (the road's median already cuts the canopy)."""
+    def __init__(self, folder):
+        from PIL import Image
+        d = os.path.join(ROOT, folder); tid = os.path.basename(os.path.normpath(folder)); J = json.load(open(os.path.join(d, tid + '.json')))
+        self.g = J['grids']['dem']; self.F = Geo(J['lat0'], J['lon0'])
+        self.P = np.asarray(Image.open(os.path.join(d, self.g['file'])), np.float64) / 10 - 100
+    def sample(self, la, lo):
+        x, z = self.F.to_xz(la, lo); c = self.g['cell']
+        return ndimage.map_coordinates(self.P, [(np.asarray(z) - self.g['z0']) / c - 0.5, (np.asarray(x) - self.g['x0']) / c - 0.5], order=1, mode='nearest')
+
+def grids(C, G, X, Z, D, base, keep=None):   # keep: the rows' spans of an earlier dem (tools/proga/tla.py: lc, col fit them)
     M = 460; cell = 32; x0 = math.floor((X.min() - M) / cell) * cell; z0 = math.floor((Z.min() - M) / cell) * cell
     nx = int(math.ceil((X.max() + M - x0) / cell)) + 1; nz = int(math.ceil((Z.max() + M - z0) / cell)) + 1
     gx = x0 + np.arange(nx) * cell; gz = z0 + np.arange(nz) * cell; GX, GZ = np.meshgrid(gx, gz)
@@ -261,9 +290,11 @@ def grids(C, G, X, Z, D, base):
     T = cKDTree(np.stack([X[::4], Z[::4]], 1)); dr, _ = T.query(np.stack([GX.ravel(), GZ.ravel()], 1)); dr = dr.reshape(nz, nx)
     rows = []; res = bytearray(); clip = 0
     for j in range(nz):
-        on = np.where(dr[j] < 650)[0]
-        if not len(on): rows.append([0, 0]); continue
-        a, b = int(on[0]), int(on[-1]) + 1; rows.append([a, b - a])
+        if keep: a, b = keep[j][0], keep[j][0] + keep[j][1]
+        else:
+            on = np.where(dr[j] < 650)[0]; a, b = (int(on[0]), int(on[-1]) + 1) if len(on) else (0, 0)
+        if b <= a: rows.append([0, 0]); continue
+        rows.append([a, b - a])
         r = np.round(H[j, a:b] - TB[j, a:b]); clip += int(np.sum(np.abs(r) > 127)); res += bytes((np.clip(r, -128, 127) + 128).astype(np.uint8))
     dem = {'x0': float(x0), 'z0': float(z0), 'nx': nx, 'nz': nz, 'cell': cell, 'base': round(float(base), 2),
            'tr': {'f': f, 'nx': tnx, 'nz': tnz, 'lo': lo_, 'step': 0.1, 'b64': b64(tv.tobytes())}, 'rows': rows, 'res': b64(res)}
@@ -454,8 +485,34 @@ def trees(C, G, X, Z):
 def jsval(v):
     return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
+def heights_only(tid):
+    """--samo-visine: only the heights again, along the line that is in the track file (its points, terrain and scenery stay): the H array, alt and
+    the hairpins' altitudes in `curves`. The zero stays the terrain's (dem.base)."""
+    import re
+    C = CFG[tid]; p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read(); G = Geo(*C.get('izhodisce', C['start']))
+    grab = lambda key: json.loads(re.search(r'^    %s: (\[.*\]),$' % key, src, re.M).group(1))
+    pts = np.array(grab('points'), float); base = float(re.search(r'^    dem: \{.*?"?base"?: ?([\d.]+)', src, re.M).group(1))
+    start = json.loads(re.search(r'^    start: (\[[^\]]*\])', src, re.M).group(1)); fin = grab('finish'); curves = grab('curves')
+    x, z, s = resample(pts[:, 0], pts[:, 1], 1.0); la, lo = G.to_ll(x, z); pad = 0.02
+    D = CopDEM(float(la.min()) - pad, float(lo.min()) - pad * 1.4, float(la.max()) + pad, float(lo.max()) + pad * 1.4)
+    i0 = int(np.argmin(np.hypot(x - start[0], z - start[1]))); i1 = int(np.argmin(np.hypot(x - fin[0], z - fin[1]))); bends, k = turns(x, z, s)
+    h = D.sample(la, lo); hp = profile(h, s, C, bends, s[i0]); V = C.get('ime_h', tid.upper() + '_H'); hA = '  const %s = [' % V
+    i = src.index(hA) + len(hA); j = src.index('];', i); old = np.array(json.loads('[' + src[i:j] + ']')) / 10 + base; fr = np.linspace(0, s[-1], len(old)); new = np.interp(fr, s, hp)
+    m = (fr >= s[i0]) & (fr <= s[i1]); mod = np.interp(fr, s, h)
+    for nm, y in (('before', old), ('now', new)):
+        d = (y - mod)[m]; g = np.diff(y)[m[1:]] / fr[1]
+        log('%s: %.1f -> %.1f m, off the model %.2f m on average (mean %+.2f, %.1f under, %.1f over at most), grade %.1f to %.1f %%' % (nm, y[m][0], y[m][-1], np.abs(d).mean(), d.mean(), -d.min(), d.max(), g.min() * 100, g.max() * 100))
+    log('raised by %.2f m on average, %.1f at most' % ((new - old)[m].mean(), (new - old)[m].max()))
+    alt = [int(round(hp[i0])), int(C.get('vrh', round(hp[i1])))]
+    curves = [[c[0], int(round(float(np.interp(s[i0] + c[0], s, hp)))), c[2]] for c in curves]; log('alt', alt, 'curves', curves)
+    if '--zapisi' in sys.argv:
+        src = src[:i] + ','.join(str(int(v)) for v in np.round((new - base) * 10)) + src[j:]
+        for key, v in (('alt', alt), ('curves', curves)): src = re.sub(r'^    %s: \[.*\],$' % key, lambda _: '    %s: %s,' % (key, jsval(v)), src, count=1, flags=re.M)
+        open(p, 'w').write(src); log('written', p)
+
 def main():
-    tid = sys.argv[1]; C = CFG[tid]; write = '--zapisi' in sys.argv
+    if '--samo-visine' in sys.argv: return heights_only(sys.argv[1])
+    tid = sys.argv[1]; C = CFG[tid]; write = '--zapisi' in sys.argv; only_h = '--visine' in sys.argv   # (--visine: only the heights written, the line and the rest of the data as they are)
     box = C['okvir']; name = tid
     G0 = Geo(*C['start'])
     seg = overture('transportation', 'segment', box, ['id', 'names', 'subtype', 'class', 'road_surface', 'road_flags', 'width_rules', 'connectors', 'geometry', 'sources'], name)
@@ -492,7 +549,7 @@ def main():
     X1 = crossings(x, z) if C.get('kriz') else []
     if X1: hp = knot(hp, s, X1, C['kriz'])
     base = hp[i0]; alt = [int(round(hp[i0])), int(C.get('vrh', round(hp[i1])))]   # (vrh: the top's official height, when the cleaned profile is a metre or two off it)
-    if C.get('desetinka'): alt[1] = int(round(hp[i0])) + round(float(hp[i1] - hp[i0]), 1)   # (the finish to a tenth: the game's heights between scale by the climb, altAt; Llogara)
+    if C.get('desetinka'): alt[1] = round(int(round(hp[i0])) + round(float(hp[i1] - hp[i0]), 1), 1)   # (the finish to a tenth: the game's heights between scale by the climb, altAt; Llogara)
     g = np.gradient(hp, s)
     log('heights: %d -> %d m (model %d -> %d), steepest %.1f %%, the model off the road by %.1f m on average' % (alt[0], alt[1], h[i0], h[i1], np.abs(g[i0:i1]).max() * 100, np.mean(np.abs(h - hp))))
     nE = int(round(s[-1] / 4)); fr = np.linspace(0, s[-1], nE + 1); HE = np.round((np.interp(fr, s, hp) - base) * 10).astype(int).tolist()
@@ -505,7 +562,7 @@ def main():
         cps.append([round(float(x[best]), 1), round(float(z[best]), 1)])
     curves = [[round(float(sa - s[i0]), 1), int(round(float(np.interp(sa, s, hp)))), 1 if tot > 0 else -1] for sa, tot, r in hairs]
     # the corridor's data
-    dem, geo = grids(C, G, x, z, D, base)
+    dem, geo = grids(C, G, x, z, Ground(C['tla']) if C.get('tla') else D, base)   # (def tla: the terrain on the ground under the woods)
     bld, lakes, streams, cables, pyl, pulls, power, poles = osm(C, G, box, x, z, name)
     scene = C.get('s2'); meta = None
     if scene:
@@ -524,6 +581,15 @@ def main():
            'origin': [round(float(la_s), 7), round(float(lo_s), 7)]}
     json.dump(out, open(os.path.join(RAW, tid + '.json'), 'w'))
     log('curves', curves); log('cps', cps, 'finish', out['finish'], 'origin', out['origin'])
+    if only_h:
+        p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read()
+        line = lambda k_: re.search(r'^    %s: (.*),$' % k_, src, re.M)
+        if json.loads(line('points')[1]) != pts: raise SystemExit('--visine: the line is not the one in ' + p + ' (another OpenStreetMap?): nothing written')
+        d0 = json.loads(line('dem')[1])
+        if {**d0, 'base': 0} != {**dem, 'base': 0}: raise SystemExit('--visine: the terrain is not the one in ' + p + ': nothing written')
+        for k_ in ('alt', 'curves', 'dem'): m = line(k_); src = src[:m.start(1)] + jsval(out[k_]) + src[m.end(1):]
+        hA = '  const %s = [' % C.get('ime_h', tid.upper() + '_H'); i = src.index(hA); j = src.index('];', i); src = src[:i] + hA + ','.join(map(str, HE)) + src[j:]
+        open(p, 'w').write(src); log('heights written', p)
     if write:
         p = os.path.join(ROOT, 'js', 'tracks', tid + '.js'); src = open(p).read()
         A, B = '    // ---- podatki (tools/proga) ----\n', '    // ---- konec podatkov ----\n'

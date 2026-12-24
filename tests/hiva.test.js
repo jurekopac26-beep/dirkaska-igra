@@ -14,7 +14,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'hiva'), T = new C.Track(def), N = T.N;
 const root = path.join(__dirname, '..');
-const lang = fs.readFileSync(path.join(root, 'js', 'lang.js'), 'utf8');
+const lang = require('./lib/lang-vir.js')();
 
 // 1. the track
 check('track: »Hiva, Uzbekistan« (English »Khiva, Uzbekistan«), a closed lap, 3 laps, its own world (theme hiva), a real track (not test, not pending)',
@@ -31,7 +31,7 @@ check('track: the lap 2.95-3.1 km (realKm 3.05)', T.len > 2950 && T.len < 3100, 
 }
 {
   const ws = (def.widths || []).map(w => w[1]);
-  // (5.8 m: the lane past the east gate, s 1896-1961, as OSM draws it: the gate stands beside it, not on it; Matej 22. 11.)
+  // (5.8 m: the lane past the east gate, s 1896-1961, as OSM draws it: the gate stands beside it, not on it; 22. 11.)
   check('road: the race widths of the streets 8.8-10.4 m, the lane past the east gate 5.8 m', ws.length > 0 && ws.every(w => (w >= 4.4 && w <= 5.2) || w === 2.9), ws.join(' '));
   const ns = def.names.map(q => q.n || q[0]), ds = T.names.map(q => ((q.d - T.startS) % T.len + T.len) % T.len);
   check('road: the places on the HUD in the order of the lap, each with its English in js/lang.js, the four gates and the minaret among them',

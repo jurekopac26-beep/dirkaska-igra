@@ -133,9 +133,8 @@ def scenery():
         if s < 100 and 20 < d < 35: continue                      # (the pit building)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
-    # the fences round the circuit and the spectators' banks (OSM barrier=fence, within 30 m): [x, z, ...]
-    fence = [pl(w[3]) for w in J['walls'] if w[0] == 'fence']
-    return D, LC, dict(sand=sand, mounds=mounds, bld=bld, fence=fence)
+    # the fences, the asphalt off the lap, the dirt tracks and paths, the gate (within 62 m: tools/silkeborg/okolica.py, okolica.json)
+    return D, LC, dict(sand=sand, mounds=mounds, bld=bld, **json.load(open(os.path.join(HERE, 'okolica.json'))))
 
 def build_track():
     hk = H[::2]; skh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
@@ -163,7 +162,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // 3 built-up and car parks; the plantations only OSM's landuse=forest and natural=wood, the rest OSM and ESA WorldCover),
   // and sk: the sand round the circuit ([x, z, ...] outlines: OSM natural=sand), the
   // three burial mounds of the Bronze Age ([x, z, radius, height]: OSM historic=archaeological_site), the buildings by the circuit ([x, z,
-  // length, width, angle (deg), height]: OSM outlines as boxes, not the pit building and the grandstands, which the builder makes), the fences.
+  // length, width, angle (deg), height]: OSM outlines as boxes, not the pit building and the grandstands, which the builder makes),
+  // the asphalt off the lap (pads [[0 the circuit's own, 1 a service road, half width, [x, z, ...]], ...]), the dirt (poti: 0 a track or path, 1 the
+  // grass track's two ruts), the gate on the side road (vrata [x, z, the road's direction (deg), its half width]) and the fences ([x, z, ...]), all
+  // within 62 m of the lap (OSM; the widths estimated: tools/silkeborg/okolica.py).
   // The names: plain descriptions only (no names of people, firms, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -181,6 +183,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Silkeborg, Denmark', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: SK_H.map((h, i) => [i / SK_H.length, h / 10]),
+    // the commentator's own lines for the start (Comm: def.comm, js/game.js ownLine; docs/proge/silkeborg-raziskava.md): the heath, the plantations, the burial mounds
+    comm: {
+      intro: ["Welcome to {track}, out on the sandy heath of Jutland! {laps} laps, {cars} cars, and you line up {grid}.", "Here we are at {track}. A short, twisty lap between the pines and the heather, {laps} times round, and you start {grid}.", "Welcome to {track}! Two point three kilometres, sixteen corners and hardly a straight. {laps} laps, and you start {grid}."],
+      go: ["Lights out, and they charge for the double left!", "And they're off, down to the double left!", "Green light! {cars} cars into the first corner on the heath!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s

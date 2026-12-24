@@ -1645,6 +1645,7 @@
   // middle). A steep one (a wall of people) keeps its surface with empty seats painted (Tex.crowdSeats), nobody on it
   const SEAT_W = 0.55, BENCH = { back: 0.06, depth: 0.42, h: 0.44, rest: 0.4 }, BLOCK = 15, AISLE = 1.2, KIT = Tex.STAND_KIT;
   const STAND_TEMP = new Set(['newcastle', 'toronto', 'townsville', 'montreal', 'detroit', 'bangsaen', 'troisrivieres', 'monterey', 'marrakesh', 'riverside']);   // (put up for the race, or bleachers: on scaffolding)
+  const STAND_SLOPE = new Set(['rbring']);   // (stands along a slope: the half steps in their aisles from the lower tread's height at the aisle, not at the stand's middle; the other tracks with such stands once their reference world is refreshed)
   const STAND_BENCH = { longford: 'wood', cpalace: 'wood', riverside: 'wood', monterey: 'alu', troisrivieres: 'alu' };   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
   const BENCH_COL = { wood: [0.6, 0.46, 0.3], alu: [0.8, 0.82, 0.85] }, DECK_COL = { wood: [0.62, 0.52, 0.4], alu: [0.72, 0.74, 0.77] };
   const SEAT_COLS = [[0.12, 0.28, 0.6], [0.64, 0.12, 0.11], [0.46, 0.48, 0.52], [0.1, 0.42, 0.22], [0.88, 0.4, 0.07], [0.86, 0.66, 0.08], [0.84, 0.84, 0.82], [0.18, 0.52, 0.78]];   // blue, red, grey, green, orange, yellow, white, sky
@@ -1824,14 +1825,15 @@
       if (big) for (const [e0, e1, s] of [[Fr[0], B[0], -1], [Fr[Fr.length - 1], B[B.length - 1], 1]]) {   // (from in front of it, not past the barrier: at most a metre off it)
         let d = 1.5; while (d > -1 && A.clearance(e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d) < 1.0) d -= 0.5;
         way([[e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d], [e1.p[0] + tx * s * 2.6 - e1.f[0] * wo, e1.p[2] + tz * s * 2.6 - e1.f[1] * wo]], 4, AR_COL.pave); }
-      // the strip in front: paved from the stand's front to a metre off the barrier (the vendors' walkway)
-      { let prev = null, d = 0;
+      // the strip in front: paved from the stand's front to a metre off the barrier (the vendors' walkway); a look's standFront: false = the
+      // ground stays as it is there (Biķernieki: grass, OSM)
+      { let prev = null, d = 0; const paved = !(A.rbLook && A.rbLook[def.id] && A.rbLook[def.id].standFront === false);
         for (let k = 0; k < Fr.length; k++) {
           const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= 14; s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }
           if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
           const cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d } : null;
           if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear((cur.i[0] + cur.o[0]) / 2, (cur.i[2] + cur.o[2]) / 2, gap / 2 + 1.5); }
-          if (cur && prev && !e.gap) sbAt(e.p[0], e.p[2]).quad(prev.i, cur.i, cur.o, prev.o, up, AR_COL.pave, null, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
+          if (paved && cur && prev && !e.gap) sbAt(e.p[0], e.p[2]).quad(prev.i, cur.i, cur.o, prev.o, up, AR_COL.pave, null, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
               let g2 = 0; for (let q2 = 1; q2 <= 14; q2 += 1) { if (A.clearance(x + fx * q2, z + fz * q2) < 0.5) break; g2 = q2; } if (g2 >= 1) clear(x + fx * g2 / 2, z + fz * g2 / 2, g2 / 2 + 2.5); } }
@@ -2042,7 +2044,7 @@
     }
   }
   function standBuild(o, A, hsh, def, circles) {
-    const t0 = performance.now(), seats = [], flat = new Map(), cells = new Map(), feet = [], standWays = [], temp = STAND_TEMP.has(def.id), tier = A.LOD.tier, gH = o.groundH;
+    const t0 = performance.now(), seats = [], flat = new Map(), cells = new Map(), feet = [], standWays = [], temp = STAND_TEMP.has(def.id), slope = STAND_SLOPE.has(def.id), tier = A.LOD.tier, gH = o.groundH;
     const sbAt = (x, z) => { const k = Math.floor(x / 128) + ',' + Math.floor(z / 128); let g = cells.get(k); if (!g) cells.set(k, g = new SB()); return g; };   // (128 m pieces: only those in view drawn)
     const FLU = kq(KIT.plain, 0, 1, 0.5, 0.5), bench = STAND_BENCH[def.id] || null, conc = bench ? DECK_COL[bench] : temp ? ST_DECK : ST_CONC, wall = bench === 'wood' ? DECK_COL.wood : ST_CONC, H2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]), tq = {}, trackD = (p) => { A.T.query(p[0], p[2], -1, tq); return Math.abs(tq.d); };
     o.root.updateMatrixWorld(true);
@@ -2143,7 +2145,8 @@
         const aisleRec = new Map();   // (the treads drawn in each aisle where its handrail runs, for the walkers' ways: aisleRec)
         rows.forEach((row, ri) => {
           const { part, vf, vb } = row, Q = part.Q, U = part.U, prev = ri > 0 ? rows[ri - 1] : null, Qb = (u) => { const p = Q(u, vb); return p && [p[0], p[1] + row.dy, p[2]]; };   // (Qb: the back edge, the row's tread)
-          const yPrev = (u, F) => row.flat ? (row.dyP != null ? F[1] + row.dyP : prev && prev.yb < row.yb - 0.05 ? prev.yb : null) : F[1];   // (the tread in front of its riser)
+          const treadY = (r, u, F) => { const p = slope && r.part.Q(u, r.vb); return p && H2(p, F) < 0.5 ? p[1] + r.dy : r.yb; };   // (STAND_SLOPE: the tread's height here)
+          const yPrev = (u, F) => row.flat ? (row.dyP != null ? F[1] + row.dyP : prev && prev.yb < row.yb - 0.05 ? treadY(prev, u, F) : null) : F[1];   // (the tread in front of its riser)
           // the back edge's length along u (the seats' places), each block's seats (centred, whole ones)
           const D = [0]; for (let j = 1; j < U.length; j++) { const a = Q(U[j - 1], vb), b = Q(U[j], vb); D.push(D[j - 1] + (a && b ? H2(a, b) : (U[j] - U[j - 1]) * len / (uB - uA))); }
           const dAt = (u) => { let j = 0; while (j < U.length - 2 && U[j + 1] < u) j++; return D[j] + (D[j + 1] - D[j]) * (u - U[j]) / ((U[j + 1] - U[j]) || 1); };

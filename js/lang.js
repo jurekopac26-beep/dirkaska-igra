@@ -6,6 +6,17 @@
   // tr(sl, ...args): the text in the chosen language. The Slovenian text is the key into EN; {0}, {1} ... take the args.
   // A text EN does not know stays as it is (a name, a number). Every voice (the commentator, the co-driver, the engineer, the police radio)
   // speaks English in both languages: only what is written follows the language.
+  // the tracks' own words: js/lang/<id>.js, one file a track (its places on the HUD, its escape). On the page each loads before this file
+  // (index.html) and leaves its table in LangProge; in node (the tests) they are read from js/lang/ here. ...P(id) keeps each table where its
+  // lines stood in this dictionary, so the order of the keys stays; a track not named here (a new one) comes after the rest (below).
+  const G = typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : {};
+  let PROGE = G.LangProge;
+  if (!PROGE && typeof module !== 'undefined' && typeof require === 'function' && typeof __dirname === 'string') {
+    PROGE = {}; const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'lang');
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.js')) PROGE[f.slice(0, -3)] = require(path.join(dir, f));
+  }
+  PROGE = PROGE || {};
+  const NAMED = new Set(), P = (id) => { NAMED.add(id); return PROGE[id] || {}; };
   const EN = {
     /* ---- the page (index.html): buttons, labels, the HUD ---- */
     '● POSNETEK': '● REPLAY', 'Foto': 'Photo', 'Končaj': 'Done', 'MESTO': 'POS', 'NAJ': 'BEST', 'ZAVORA': 'BRAKE', 'PLIN': 'GAS', 'NAGIB': 'TILT',
@@ -31,15 +42,21 @@
     'Koliko prostora tekmec pusti avtu ob sebi, ko vozita vštric. Manj prostora: bolj se drgnejo in je več stikov': 'How much room a rival leaves a car alongside when they drive side by side. Less room: they rub more and there are more contacts',
     'Vožnja čez robnike': 'Driving over kerbs', 'Ne': 'No', 'Do 1,2 m': 'Up to 1.2 m', 'Do 2,2 m': 'Up to 2.2 m',
     'Ali tekmeci na vrhu in izhodu ovinka zapeljejo čez robnik (nikoli bližje ograji kot pol avta in 0,6 m)': 'Whether the rivals drive over the kerb at the apex and the exit of a corner (never nearer a barrier than half a car and 0.6 m)',
-    /* Trki med avti: the versions (Nastavitve, the pause), the rows of Preizkus over their numbers */
-    'Simulacija': 'Simulation', 'Arkadna': 'Arcade', 'Mehka': 'Soft', 'Kaskaderska': 'Stunt', 'Stara': 'Old',
-    'Kako se avta odzoveta, ko se zaletita drug v drugega. Simulacija (privzeto): kot v simulacijah. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej, za primerjavo. Velja takoj; izbereš jo lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno privzeta. Vrstice v Preizkusu (Trki med avti) jo spremenijo': 'How two cars react when they run into each other. Simulation (the default): as in the simulators. Arcade: as in arcade games. Soft: a soft contact. Stunt: hard knocks. Old: the knocks as before, to compare. It applies at once; you can also pick it in the pause during a race. In a race with a friend the default always applies. The rows in Test (Car knocks) change it',
-    'Različica trkov med avti; velja takoj. Opis vsake je v Nastavitvah': 'The version of the knocks between cars; it applies at once. Each one is described in Settings',
-    'Kot v simulacijah: vsak avto s svojo pravo težo, malo odboja, drgnjenje ob stiku, zasuk po mestu udarca; udarec v zadnji vogal te lahko zavrti.': 'As in the simulators: every car with its real weight, a little bounce, the bodies rub at the contact, the turn by where the knock lands; a knock on a rear corner can spin you.',
+    /* Trki: Realistično / Kot zdaj (Nastavitve, the pause), the older versions (Preizkus: Starejše različice), the rows of Preizkus over their numbers; Odpadli deli, Trk s prometom */
+    'Trki': 'Knocks', 'Realistično': 'Realistic', 'Kot zdaj': 'As now', 'Starejše različice': 'Older versions', 'Arkadna': 'Arcade', 'Mehka': 'Soft', 'Kaskaderska': 'Stunt', 'Stara': 'Old',
+    'Kako se avto odzove ob trku z drugim avtom, ograjo ali predmetom ob progi. Realistično (privzeto): kot pravi trk. Kot zdaj: trki, kot so bili do zdaj (različica Simulacija). Velja takoj; izbereš lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno Kot zdaj. Starejše različice (Arkadna, Mehka, Kaskaderska, Stara) so v Preizkusu (Trki med avti)': 'How the car reacts when it hits another car, a barrier or an object by the track. Realistic (the default): as a real crash. As now: the knocks as they have been so far (the Simulation version). It applies at once; you can also pick it in the pause during a race. In a race with a friend As now always applies. The older versions (Arcade, Soft, Stunt, Old) are in Test (Car knocks)',
+    'Trki: Realistično ali Kot zdaj; velja takoj. Opis je v Nastavitvah': 'Knocks: Realistic or As now; it applies at once. Described in Settings',
+    'Starejše različice trkov med avti, za primerjavo. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej. Velja takoj; nazaj z vrstico Trki zgoraj (Realistično ali Kot zdaj)': 'The older versions of the knocks between cars, to compare. Arcade: as in arcade games. Soft: a soft contact. Stunt: hard knocks. Old: the knocks as before. It applies at once; back with the Knocks row above (Realistic or As now)',
+    'Izbrana je starejša različica iz Preizkusa ({0}).': 'An older version from Test is chosen ({0}).',
+    'Trki kot do zdaj (različica Simulacija): vsak avto s svojo pravo težo, malo odboja, drgnjenje ob stiku, zasuk po mestu udarca; udarec v zadnji vogal te lahko zavrti.': 'The knocks as they have been so far (the Simulation version): every car with its real weight, a little bounce, the bodies rub at the contact, the turn by where the knock lands; a knock on a rear corner can spin you.',
     'Kot v arkadnih igrah: tvoj avto šteje 1,7-krat svojo težo, tekmeci se umaknejo, več odboja, gladki boki, tebe trk le malo zasuka.': 'As in arcade games: your car counts 1.7 times its weight, the rivals give way, more bounce, slippery flanks, a knock turns you only a little.',
     'Mehak stik: malo odboja in zasuka, avta se drgneta, težko te zavrti.': 'A soft contact: little bounce and turn, the cars rub, you hardly ever spin.',
     'Močni trki: več odboja in zasuka, avti se hitro zavrtijo, oprijem se vrne pozneje.': 'Hard knocks: more bounce and turn, the cars spin easily, the grip comes back later.',
     'Trki kot prej (za primerjavo): okrogla konca, velik sunek smeri ob vsakem dotiku.': 'The knocks as before (to compare): round ends, a big jolt of direction at every touch.',
+    'Kot pravi trk: udarec avto zavrti, kamorkoli ga zadene, po hudem trku dlje drsi vstran, od ograje se odbije kot togo telo, lahek predmet (stožec, guma, bala) ga upočasni po svoji masi.': 'As a real crash: a knock spins the car wherever it lands, after a hard one the car slides sideways for longer, it bounces off a barrier as a rigid body, a light object (a cone, a tyre, a bale) slows it by its own mass.',
+    'Odpadli deli': 'Debris', 'Deli, ki ob trku odpadejo z avtov (odbijači, vrata, pokrov motorja, kolesa). Vklop (privzeto): obležijo na cesti; avto, ki jih zadene ali povozi, upočasnijo in zamajejo. Izklop: odletijo enako, a se jih noben avto ne dotakne; ko obležijo, izginejo s ceste. Velja takoj. V dirki s prijateljem vedno Vklop': 'The parts that come off the cars in a crash (bumpers, doors, the bonnet, wheels). On (the default): they stay lying on the road; they slow and shake a car that hits or runs over them. Off: they fly off the same, but no car touches them; once they lie still they vanish from the road. It applies at once. In a race with a friend always On',
+    'Trk s prometom': 'Traffic crashes', 'Po masah': 'By weight', 'Tovornjak izbit od 120 km/h': 'Truck knocked off from 120 km/h', 'Stari dotik': 'Old touch',
+    'Kako se pri trkih Realistično ob dotiku odzovejo vozila v prometu. Po masah (privzeto): kot trk dveh avtov, po teži obeh; tovornjak s polpriklopnikom (32 t) ostane na svojem pasu, tudi če ga zadeneš od zadaj pri 120 km/h. Tovornjak izbit od 120 km/h: enako, le da tovornjak pri hitrosti približevanja 120 km/h ali več izbije s pasu kot prej. Stari dotik: promet kot pri drugih različicah trkov. Velja takoj, samo pri trkih Realistično. V dirki s prijateljem ne velja': 'How the vehicles of the traffic react to a touch with the Realistic knocks. By weight (the default): as a crash of two cars, by the weight of both; a truck with a semi-trailer (32 t) stays in its lane even when you hit it from behind at 120 km/h. Truck knocked off from 120 km/h: the same, but at a closing speed of 120 km/h or more the truck is knocked off its lane as before. Old touch: the traffic as with the other versions of the knocks. It applies at once, only with the Realistic knocks. Not in a race with a friend',
     'Izbrana je različica Stara (trki kot prej): vrstice spodaj ne veljajo.': 'The Old version is chosen (the knocks as before): the rows below do not apply.',
     'Vrstice spodaj spremenijo izbrano različico ({0}); Privzeto pusti njeno vrednost.': 'The rows below change the chosen version ({0}); Default keeps its own value.',
     'Zdrs po trku in Ujem gum veljata le pri klasični fiziki (Nova to naredi s svojimi gumami).': 'Slide after a knock and Tyre catch apply to the classic physics only (the New one does that with its own tyres).',
@@ -56,13 +73,16 @@
     'Ujem gum': 'Tyre catch', 'Hiter': 'Quick', 'Realen': 'Real', 'Počasen': 'Slow',
     'Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami': 'How quickly the tyres catch a push sideways after a knock: Quick in 0.6 of the real time, Real in the real time, Slow in 1.6 times it (the car slides sideways for longer). Classic physics only: the New one does that with its own tyres',
     'Iskre ob trku': 'Sparks in a knock', 'Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)': 'Whether a knock between two cars throws sparks and dust (the scratches on the body stay)',
+    'Teža vozil': 'Vehicle weight', 'Teža vozil velja od naslednje dirke.': 'The vehicle weight applies from the next race.',
+    'Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej': 'Every vehicle in the race, yours and the rivals\', is heavier: slower to accelerate, longer to stop, slower to turn in, and a knock moves it less. Normal: the vehicles as before',
     'Slog nove fizike': 'New physics style', 'Običajen': 'Normal', 'Drseč': 'Sliding',
     'Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi': 'For the new physics. Sliding: the car slides further sideways in a quick corner, the tail goes out first',
     'Položaj avta (nižje)': 'Car position (lower)', 'Običajno': 'Normal',
     'Avto je v sliki bolj zadaj in nižje, da vidiš več ceste pred seboj (velja za kamero za avtom; ves avto vedno ostane na zaslonu)': 'The car sits further back and lower in the frame, so you see more road ahead (applies to the chase camera; the whole car always stays on the screen)',
-    'Nizka': 'Low', 'Srednja': 'Medium', 'Visoka': 'High', 'Težavnost': 'Difficulty', 'Lahka': 'Easy', 'Težka': 'Hard', 'Samodejni plin': 'Auto throttle',
+    'Nizka': 'Low', 'Srednja': 'Medium', 'Visoka': 'High', 'Težavnost': 'Difficulty', 'Lahka': 'Easy', 'Težka': 'Hard', 'Samodejni plin': 'Auto throttle', 'Samodejno zaviranje': 'Auto braking', 'Pred ovinkom zavre namesto tebe; volan ostane tvoj': 'Brakes for you before corners; the steering stays yours', 'Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)': 'For beginners: brakes for you before corners (only the pedal, the car\'s physics stay the same)',
     'Opozorila za ovinke': 'Corner warnings', 'Duh najboljše vožnje': 'Ghost of the best run', 'Komentator (angleščina)': 'Commentator (English)',
     '▶ Preizkusi glas': '▶ Test the voice', 'Sovoznik': 'Co-driver', 'Napis': 'Captions', 'Glas in napis': 'Voice and captions', 'Poškodbe avtov': 'Car damage', 'Zgoraj': 'At the top', 'Ob zemljevidu': 'By the map', 'Samo videz': 'Looks only',
+    'Zvok igre je izklopljen. Dotakni se tukaj za vklop.': 'The game\'s sound is off. Tap here to turn it on.', 'Zvok igre je vklopljen.': 'The game\'s sound is on.',
     'Grafika': 'Graphics', 'Normalno': 'Normal', 'Visoko': 'High', 'Podrobnosti': 'Detail', 'Detajli avtov': 'Car detail', 'Normalni': 'Normal', 'Visoki': 'High', 'Drobni detajli tvojega avta in avta v garaži (znaki, kljuke, letvice, reže med paneli, okrogle gume); pri razbijanju gosta karoserija samo za tvoj avto (Normalni) ali za vse avte (Visoki). Visoki je za računalnik, Normalni za telefon.': 'Small details of your car and the car in the garage (badges, handles, trims, panel gaps, round tyres); for crashes, a dense body for your car only (Normal) or for every car (High). High is for a computer, Normal for a phone.', 'Koliko podrobnosti ob progi (gledalci, drevesa, čeri, props …). Samodejno izbere glede na napravo in sproti prilagaja, da igra teče gladko; Nizka je za šibkejše telefone.': 'How much trackside detail (spectators, trees, cliffs, props …). Auto picks it from your device and adjusts on the fly to keep the game smooth; Low is for weaker phones.', 'Sence': 'Shadows', 'Zvok': 'Sound', 'Zvoki okolja': 'Ambient sounds', 'Tiho': 'Quiet', 'Glasno': 'Loud', 'Vibracija': 'Vibration', 'Osnovno': 'Basic', 'Vse': 'All', 'Osnovno: kratki sunki ob trkih in pristankih, v boksih le postanek, izpust in VOZIŠ TI!. Vse: v boksih še vsak trenutek dela mehanikov ter pot v bokse in iz njih.': 'Basic: short pulses on crashes and landings, in the pits only the stop, the release and YOU DRIVE!. All: in the pits also every moment of the crew\'s work and the way in and out.', 'Končano': 'Done',
     'Razbijanje: nove poškodbe karoserije': 'Crashes: new body damage', 'Razbijanje: šipe': 'Crashes: glass', 'Razbijanje: prevračanje': 'Crashes: rollovers', 'Približno vsak deseti močan bočni trk avto prevrne: zavrti se enkrat ali dvakrat in pristane na kolesih, izgubiš okoli sekundo': 'About one hard knock on the side in ten rolls the car over: it turns once or twice and lands on its wheels, about a second lost', 'Razbijanje: odrgnjena barva in rja': 'Crashes: scraped paint and rust',
     'Razbijanje: odboji in vrtenje ob trku': 'Crashes: knocks and spins', 'Udarec avto zavrti, kolikor je bil močan; za trenutek izgubi oprijem. Udarec v zadnji vogal ga lahko zavrti naokoli. Velja samo s Trki med avti: Stara (druge različice to delajo same)': 'A knock turns the car as hard as it was; for a moment it loses grip. A knock on a rear corner can spin it round. Only with Car knocks: Old (the other versions do this themselves)',
@@ -158,7 +178,7 @@
     /* ---- Pikes Peak on its historic gravel road (the road a choice on its card) ---- */
     'Cesta': 'Road', 'Asfalt': 'Tarmac', 'Makadam': 'Gravel', 'Današnja asfaltna cesta': 'Today\u2019s paved road', 'Zgodovinska makadamska cesta (do 2011)': 'The historic gravel road (until 2011)',
     'Cesta: makadam (zgodovinska, do 2011)': 'Road: gravel (historic, until 2011)',
-    'Prelet proge pred startom (Pikes Peak, Katu-Jaryk)': 'Course flyover before the start (Pikes Peak, Katu-Yaryk)', 'Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)': 'Pikes Peak: who you race against (the legend: the autopilot in the fastest car of the class, on the gold time)',
+    'Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)': 'Course flyover before the start (Pikes Peak, Katu-Yaryk, Kotor)', 'Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)': 'Pikes Peak: who you race against (the legend: the autopilot in the fastest car of the class, on the gold time)',
     'GORIVO {0}%': 'FUEL {0}%', 'BATERIJA {0}%': 'BATTERY {0}%', 'Baterija je skoraj prazna: zapelji v bokse, mehaniki jo napolnijo.': 'The battery is nearly flat: come into the pits, the mechanics will charge it.', 'PRAZNA BATERIJA!': 'BATTERY FLAT!', 'Malo goriva: zapelji v bokse, mehaniki natočijo gorivo.': 'Low on fuel: come into the pits, the mechanics will fill the tank.', 'BREZ GORIVA!': 'OUT OF FUEL!', 'VEČER': 'EVENING', 'PADA NOČ': 'NIGHT FALLS',
     'POLNO': 'TANK FULL', ' · POLNO': ' · TANK FULL', 'BATERIJA POLNA': 'BATTERY FULL', ' · BATERIJA POLNA': ' · BATTERY FULL',
     'Baterija ne bo zdržala do cilja.': 'The battery will not last to the finish.', 'Baterija za {0} kroga.': 'Battery for {0} laps.',
@@ -214,7 +234,7 @@
     'Dirka': 'Race', 'Kronometer': 'Time trial', 'Promet': 'Traffic',
     'Srebrna medalja': 'Silver medal', 'Bronasta medalja': 'Bronze medal', 'Brez medalje': 'No medal',
     ' · do brona {0} ({1})': ' · bronze at {0} ({1})', ' · do srebra {0} ({1})': ' · silver at {0} ({1})', ' · do zlata {0} ({1})': ' · gold at {0} ({1})',
-    'Ponovi vzpon': 'Climb again', 'Ponovi preizkušnjo': 'Run the stage again', 'Ponovi spust': 'Descend again', 'Ponovi krog': 'Drive the lap again', 'Ponovi beg': 'Run again',
+    'Ponovi vzpon': 'Climb again', 'Ponovi preizkušnjo': 'Run the stage again', 'Ponovi spust': 'Descend again', 'Ponovi kronometer': 'Run the time trial again', 'Ponovi krog': 'Drive the lap again', 'Ponovi beg': 'Run again',
     'Višina': 'Altitude', 'Razdalja': 'Distance',
     ' · dež': ' · rain', ' · morda dež': ' · maybe rain', ' · menljivo vreme': ' · changing weather', ' · jesen': ' · autumn', ' · zima': ' · winter', ' · večer': ' · evening', ' · noč': ' · night',
     'Proga: {0}': 'Track: {0}', ' (osebni rekord {0})': ' (personal best {0})', ' (še brez časa)': ' (no time yet)', ' · kronometer · brez nasprotnikov': ' · time trial · no rivals',
@@ -256,13 +276,15 @@
     '{0} ovinkov': '{0} corners', 'Način vožnje': 'Driving mode', 'Nalagam progo {0}…': 'Loading {0}…',
     'Zaostanek': 'Gap', 'Najboljši štartni položaj!': 'Pole position!', 'Tvoj krog {0}': 'Your lap {0}', ' (nov rekord proge)': ' (new track record)',
     '. Na štartu boš {0} od {1}.': '. You will start {0} of {1}.', ' {0}, dirka {1}/{2}.': ' {0}, race {1}/{2}.', 'Na štart': 'To the grid', 'Za prvo štartno mesto': 'For pole position',
-    'ČASI TEKMECEV …': 'RIVALS’ TIMES …', 'POLICIJA': 'POLICE', ' · DEŽ': ' · RAIN', 'POLNI PLIN!': 'FLAT OUT!', 'VZPON NA VRH!': 'CLIMB TO THE TOP!', 'SPUST V DOLINO!': 'DOWN TO THE VALLEY!',
+    'ČASI TEKMECEV …': 'RIVALS’ TIMES …', 'POLICIJA': 'POLICE', ' · DEŽ': ' · RAIN', 'POLNI PLIN!': 'FLAT OUT!', 'VZPON NA VRH!': 'CLIMB TO THE TOP!', 'KRONOMETER!': 'TIME TRIAL!', 'SPUST V DOLINO!': 'DOWN TO THE VALLEY!',
     'DIRKA {0}/{1} · ': 'RACE {0}/{1} · ', 'KVALIFIKACIJE': 'QUALIFYING', 'POLICIJA TE LOVI!': 'THE POLICE ARE AFTER YOU!', 'DVOBOJ V PROMETU!': 'DUEL IN TRAFFIC!', 'DIRKA NA VRH!': 'RACE TO THE TOP!',
     'CILJ': 'FINISH', 'Datum': 'Date', 'Povprečno': 'Average', 'Točke': 'Points', 'Nov osebni rekord!': 'New personal best!', 'Cilj': 'Finish',
     'Prejšnji rekord {0} ({1}).': 'Previous record {0} ({1}).', 'Prvi čas na tej progi.': 'The first time on this track.', '{0} za rekordom (rekord {1}).': '{0} behind the record (record {1}).',
     ' v dežju': ' in the rain', ' pozimi': ' in winter', ' v snegu': ' in the snow', '{0} mesto na lestvici.': '{0} on the leaderboard.', 'izven prvih 10.': 'outside the top 10.',
     'Nagrada za medaljo': 'Medal prize', 'Nagrada za osebni rekord': 'Prize for a personal best', 'Nagrada': 'Prize', 'Vmesni časi': 'Split times', 'Točka': 'Point', 'Rekord': 'Record',
     'Lestvica · {0}': 'Leaderboard · {0}', 'Na tej progi še ni časov. Odpelji vzpon in postavi prvi rekord!': 'No times on this track yet. Drive the climb and set the first record!',
+    'Na tej progi še ni časov. Odpelji kronometer in postavi prvi rekord!': 'No times on this track yet. Drive the time trial and set the first record!',
+    'Najboljši krog {0}': 'Best lap {0}', ' (nov rekord kroga)': ' (new lap record)', 'Čas kroga': 'Lap time', 'naj. krog {0}': 'best lap {0}', ' in krožne proge v načinu Kronometer': ' and the circuits in Time trial mode',
     'Na tej progi še ni časov. Odpelji preizkušnjo in postavi prvi rekord!': 'No times on this track yet. Drive the stage and set the first record!',
     'Najboljših 10 · {0} · kronometer': 'Top 10 · {0} · time trial', 'Osebni rekord {0} · vmesni časi': 'Personal best {0} · split times', 'Rekordi · {0} · {1}': 'Records · {0} · {1}',
     'dirka na vrh': 'race to the top', 'Najboljši krog': 'Best lap', 'Najboljša dirka': 'Best race', 'Najboljše mesto': 'Best place',
@@ -314,7 +336,7 @@
     'Vroče zavore slabše zavirajo: zaviraj prej in nežneje, na ravnini se ohladijo.': 'Hot brakes stop the car less well: brake earlier and more gently, they cool down on the straights.',
     'Vroč motor ima manj moči: popusti plin, v hitri vožnji se ohladi.': 'A hot engine has less power: ease off the throttle, it cools down at speed.',
     'Okvare': 'Failures', 'Okvare (predrta guma, vroče zavore in motor)': 'Failures (punctures, hot brakes and engine)',
-    'Zavetrje': 'Slipstream', 'Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte': 'Behind the car ahead there is less air drag, so you catch it on a straight and pass it; off: no slipstream for any car',
+    'Zavetrje': 'Slipstream', 'Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte; samo s polnim plinom: zavetrja ni, ko plin spustiš ali zaviraš': 'Behind the car ahead there is less air drag, so you catch it on a straight and pass it; off: no slipstream for any car; full throttle only: no slipstream once you lift off or brake', 'Samo s polnim plinom': 'Full throttle only',
     // Kontrole: the keys, the gamepad and the wheel
     'Kontrole': 'Controls', 'Tipke, plošček in volan': 'Keys, gamepad and wheel', 'Tipkovnica': 'Keyboard', 'Plošček in volan': 'Gamepad and wheel', 'Ponastavi': 'Reset',
     'Levo': 'Left', 'Desno': 'Right', 'Plin': 'Throttle', 'Zavora': 'Brake', 'Drift': 'Drift', 'Nazaj na progo': 'Back on the track', 'Plošček': 'Gamepad', 'Zamenjaj': 'Switch',
@@ -443,104 +465,85 @@
     'Prvi ovinek': 'First Curve', 'Zanka': 'The Loop', 'Tianmenska jama': 'Tianmen Cave', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight', 'Zadnji ovinek': 'Final Corner',
     'Soteska Uncompahgre': 'Uncompahgre Gorge', 'Slap Bear Creek': 'Bear Creek Falls', 'Velik plaz': 'Avalanche Slide', 'Galerija Riverside': 'Riverside Snow Shed', 'ZGRMEL SI V PREPAD!': 'OVER THE EDGE!', 'PREDALEČ OD CESTE!': 'TOO FAR OFF THE ROAD!',   // (Uncompahgre; Killar: a road with no barriers, too far off it)
     'Lesoto': 'Lesotho',   // (Sani Pass: the top; Mkhomazana, Drakensberg and Twelve Apostles stay as they are)
-    'Prelaz Katu-Jaryk': 'Katu-Yaryk Pass', 'Sedem serpentin': 'Seven Hairpins', 'Prečka nad Čulišmanom': 'Traverse above the Chulyshman', 'Dolina Čulišmana': 'Chulyshman Valley',   // (Katu-Jaryk: the HUD, the flyover)
+    ...P('katu'),
     'Spodnje razgledišče': 'Valley Lookout', 'Razgledišče na grebenu': 'Ridge Lookout', 'Smučišče': 'Ski Runs', 'Smučarska vas': 'Ski Village',   // (Mount Hotham: the lookouts, the ski runs; the mountains stay as they are)
     'Šikana': 'Chicane',   // (Marrakesh: Turns 4-5)
-    'Vrh': 'Summit', 'Jezero Shōjin': 'Lake Shōjin', 'Sedem ovinkov': 'Seven Bends',   // (Hakone: the HUD; the names of the places stay as they are)
-    'Terasa ob morju': 'Seafront Terrace', 'Pod železnico': 'Under the Railway', 'Lasnice Savolano': 'Savolano Hairpins', 'Stolp Castellaccio': 'Castellaccio Tower', 'Vzhodna lasnica': 'East Hairpin', 'Lasnici nad Romitom': 'Romito Hairpins', 'Grad Antignano': 'Antignano Castle',   // (Livorno: the descriptive names on the HUD; the rest are places)
-    'Hitri S-zavoji': 'Fast Esses', 'Dolgi desni': 'Long Right', 'Kratki levi': 'Short Left', 'Dvojni desni': 'Double Right', 'Ovinek ob pristanišču': 'Harbour Corner', 'Ovinek pri zbiralniku': 'Reservoir Bend',   // (Nürburg, Spa, Suzuka, Monte Carlo, Pikes Peak: corners named after people, a bar or the commentary box get the plain names from the menu)
+    ...P('hakone'),
+    ...P('livorno'),
+    'Hitri S-zavoji': 'Fast Esses', 'Dolgi desni': 'Long Right', 'Kratki levi': 'Short Left', 'Dvojni desni': 'Double Right', 'Ovinek ob pristanišču': 'Harbour Corner', 'Ovinek pri zbiralniku': 'Reservoir Bend', 'Ovinek pod vrhom': 'Summit Bend',   // (Nürburg, Spa, Suzuka, Monte Carlo, Pikes Peak: corners named after people, a bar or the commentary box get the plain names from the menu)
     'Postajališče': 'Turnout',   // (Palomar Mountain: the turnout; Serpentina N and the heights by the rules of Lang.place)
     'Vodni stolp': 'Water Tower', 'Viadukt': 'Viaduct', 'Most čez South Esk': 'South Esk Bridge', 'Nivojski prehod': 'Level Crossing', 'Ravnina pri strojarni': 'Tannery Straight',
     'Ovinek pri strojarni': 'Tannery Corner', 'Dolgi most': 'Long Bridge', 'Leteča milja': 'Flying Mile',   // (Longford: the HUD)
     'Razgledišče': 'Viewpoint', 'Cestninska postaja': 'Toll Plaza',   // (the viewpoints and the toll plaza above Hout Bay; the viewpoint of the Santa Monica Mountains road)
-    'Borov gozd': 'Pine Wood', 'Mestno obzidje': 'City Wall', 'Pod stolpom': 'Below the Tower', 'V mesto': 'Into the City',   // (Seoul: the HUD, the results of an escape; Razgledišče and Dvojni desni are in the dictionary already, Namsan and Huam-dong stay as they are)
+    ...P('seoul'),
     'Dolina Rock Creek': 'Rock Creek Valley', 'Vrh serpentin': 'Top of the Switchbacks',   // (Beartooth: Serpentina N and the heights by the rules of Lang.place)
-    'Most čez kanal': 'Channel Bridge', 'Nasipi ob laguni': 'Lagoon Causeways', 'Gozdnati grič': 'Wooded Hill', 'Do Kororja': 'To Koror',   // (Koror: the HUD, the results of an escape)
-    'Valea Bâlii': 'Bâlea Valley', 'Lacul Bâlea': 'Bâlea Lake', 'Do jezera': 'To the lake',   // (Bâlea: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Dvojni levi': 'Double Left', 'Hitri desni': 'Fast Right', 'Ovinek pri tribunah': 'Grandstand Corner', 'Gozdni ovinek': 'Forest Corner', 'Ovinek pri gomili': 'Barrow Corner', 'Ovinek ob resavi': 'Heath Corner', 'Ciljna ravnina': 'Finish Straight',   // (Silkeborg: its corners by plain descriptions, the burial mound and the heath by them)
-    'Hitri levi': 'Fast Left', 'Levi pod klancem': 'Left Below the Hill', 'Klanec': 'The Climb', 'Lasnica na vrhu': 'Hilltop Hairpin', 'Levi na spustu': 'Downhill Left', 'Desni nad reko': 'Right over the River',
-    'Levi za boksi': 'Left after the Pits', 'Ob vlečni stezi': 'By the Drag Strip', 'Severni levi': 'North Left', 'S-zavoj': 'S-Bend', 'Esi v notranjosti': 'Infield Esses', 'Zahodni levi': 'West Left',   // (Arifjan: its corners by plain descriptions, the drag strip by them)
-    'Levi ob reki': 'River Left',   // (Kågeröd: its corners by plain descriptions, the river by them)
-    'Levi za ciljem': 'Left after the Line', 'Spodnja lasnica': 'Lower Hairpin', 'Zahodna ravnina': 'West Straight', 'Zahodna lasnica': 'West Hairpin', 'Desni čez potok': 'Right over the Brook',
-    'Severna ravnina': 'North Straight', 'Esovka': 'The Esses', 'Zadnja lasnica': 'Last Hairpin',   // (Sosnová: its corners by plain descriptions, the brook by them)
-    'Trafalgarski trg': 'Trafalgar Square', 'Proti reki': 'Down to the River', 'Nabrežje Temze': 'Thames Embankment', 'Westminstrski most': 'Westminster Bridge',
-    'Urni stolp': 'Clock Tower', 'Parlamentarni trg': 'Parliament Square',   // (London: Whitehall stays as it is)
-    'Severna lasnica': 'North Hairpin', 'Levi pri depoju': 'Paddock Left', 'Desni na vzhodu': 'East Right', 'Dolga ravnina': 'Long Straight', 'Desni ob gozdu': 'Woods Right',   // (Pembrey: its corners by plain descriptions)
-    'Desni na makadamu': 'Gravel Right', 'Južna ravnina': 'South Straight', 'Ostri desni': 'Sharp Right', 'Levi na makadam': 'Left onto the Gravel', 'Makadamska ravnina': 'Gravel Straight',   // (Kildare: its corners by plain descriptions, the gravel among them)
-    'Na prelaz': 'To the pass',   // (Izoard: the results of an escape; its places are French names, the same in English; Serpentina N and the heights by the rules of Lang.place)
-    'Desni pregib': 'Right Kink', 'Levi za lasnico': 'Left after the Hairpin', 'Vzpon skozi gozd': 'Climb through the Woods', 'Desni v gozdu': 'Right in the Woods',
-    'Spust k jezeru': 'Down to the Lake', 'Levi ob jezeru': 'Lakeside Left', 'Klanec od jezera': 'Climb from the Lake', 'Zahodni ovinek': 'West Corner', 'Gozdna ravnina': 'Forest Straight',
-    'Severni ovinek': 'North Corner', 'Desni na klancu': 'Right on the Climb', 'Levi na vrhu': 'Left over the Top', 'Spust': 'The Drop', 'Desni pred ravnino': 'Right before the Straight',
-    'Levi na ravnino': 'Left onto the Straight',   // (Biķernieki: its corners by plain descriptions, the lake Linezers and the woods by them)
-    'Lasnica na koncu ravnine': 'Hairpin at the End of the Straight', 'Desni za boksi': 'Right behind the Pits', 'Nagnjeni levi': 'Banked Left', 'Greben sipine': 'Dune Crest',
-    'Hitra esa': 'Fast Esses', 'Desni v dolino': 'Right into the Valley', 'Desni ob ribniku': 'Pond Right', 'Levi okoli sipine': 'Left round the Dune',
-    'Desni pred zadnjim': 'Right before the Last', 'Nagnjeni zadnji ovinek': 'Banked Final Corner',   // (Zandvoort: its corners by plain descriptions, the dunes and the ponds by them)
-    'Spust v prvi levi': 'Drop into the First Left', 'Dolgi desni v dolini': 'Long Right in the Dip', 'Vzpon na hrib': 'Climb up the Hill', 'Desni na dnu': 'Right at the Bottom',
-    'Dolgi levi s štirimi temeni': 'Long Left with Four Apexes', 'Spust v dolino': 'Drop into the Valley', 'Levi po spustu': 'Left after the Drop', 'Desni na zadnjo ravnino': 'Right onto the Back Straight',
-    'Levi na koncu ravnine': 'Left at the End of the Straight', 'Desni v šikani': 'Chicane Right', 'Levi na ciljno ravnino': 'Left onto the Main Straight',   // (Tuzla: its corners by plain descriptions, the hills by them)
-    'Zapirajoči se desni': 'Tightening Right', 'Leva lasnica': 'Left Hairpin', 'Hitri desni v dolini': 'Fast Right in the Dip', 'Vzpon iz doline': 'Climb out of the Dip',
-    'Ostri desni na vrhu': 'Sharp Right at the Top', 'Spust proti lasnici': 'Drop to the Hairpin', 'Lasnica na dnu': 'Hairpin at the Bottom', 'Desni v klanec': 'Right up the Hill',
-    'Desni na vrhu hriba': 'Right on the Crest', 'Levi navzdol': 'Left Downhill',   // (Sepang: its corners by plain descriptions, the dips and the crests by them)
-    'Desni na koncu ravnine': 'Right at the End of the Straight', 'Desni pred esom': 'Right before the Esses', 'Desni pod hribom': 'Right under the Hill', 'Desni proti zahodu': 'Right to the West',
-    'Levi ob tribunah': 'Left by the Grandstands', 'Ravnina proti morju': 'Straight to the Sea', 'Desni ob morju': 'Right by the Sea', 'Desni pod gričem': 'Right under the Knoll',
-    'Levi na sever': 'Left to the North', 'Levi proti zahodu': 'Left to the West', 'Desni na zahodni strani': 'Right on the West Side', 'Zadnji levi': 'Last Left',   // (Lombok: its corners by plain descriptions, the sea, the hills and the compass)
-    'Hitri levi pregib': 'Fast Left Kink', 'Ravnina proti jugu': 'South Straight', 'Levi pred ribnikom': 'Left before the Pond',
-    'Ostri levi': 'Tight Left', 'Levi ob ribniku': 'Pond Left', 'Desni proti severu': 'Right Heading North', 'Desni ob mokrišču': 'Wetland Right', 'Levi na vzhodu': 'East Left',   // (Buriram: its corners by plain descriptions, the pond and the wetland by them)
-    'Levi proti severu': 'Left Heading North', 'Desni proti jugu': 'Right Heading South', 'Levi pregib': 'Left Kink',
-    'Tretji hitri desni': 'Third Fast Right', 'Levi pred zadnjim': 'Left before the Last',   // (Lusail: its corners by plain descriptions, the compass and their order; Hitri desni pregib and Zadnji desni with Sakhir)
-    'Ostri levi na jugu': 'Tight Left in the South', 'Levi na koncu zadnje ravnine': 'Left at the End of the Back Straight',   // (Khubayb ar Rim: its corners by plain descriptions; the rest shared with other tracks)
-    'Desna lasnica': 'Right Hairpin', 'Hitri desni pregib': 'Fast Right Kink', 'Desni na vrhu': 'Right at the Top', 'Desni v esih': 'Right in the Esses', 'Levi v dolino': 'Left into the Valley',
-    'Lasnica v dolini': 'Hairpin in the Valley', 'Dolgi levi pod klancem': 'Long Left below the Climb', 'Desni na vrhu klanca': 'Right at the Top of the Climb',
-    'Zadnji desni': 'Last Right',   // (Sakhir: its corners by plain descriptions, by the hills and the valley of the desert; Ostri levi and Desni na koncu ravnine as above)
-    'Desni na dolgo ravnino': 'Right onto the Long Straight', 'Levi v notranjosti': 'Infield Left', 'Desni pred ciljem': 'Right before the Finish',   // (Termas de Río Hondo: its corners by plain descriptions; its others as above)
-    'Skalna vrata': 'Rock Gate', 'Nad Sa Calobro': 'Above Sa Calobra', 'Mimo serpentin': 'Past the hairpins',   // (Sa Calobra: the HUD, the results of an escape; its other places are Catalan names, the same in English; Serpentina N and the heights by the rules of Lang.place)
-    'Nad Kotorskim zalivom': 'Above the Bay of Kotor', 'Na vrh serpentin': 'To the top of the hairpins',   // (Kotor: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Razgled na dolino Aragvija': 'Aragvi Valley View', 'Pred plazovno galerijo': 'Before the Avalanche Gallery', 'Do galerije': 'To the gallery',   // (Gudauri: the HUD, the results of an escape)
+    ...P('koror'),
+    ...P('balea'),
+    ...P('silkeborg'),
+    ...P('kagerod'),
+    ...P('sosnova'),
+    ...P('london'),
+    ...P('pembrey'),
+    ...P('kildare'),
+    ...P('izoard'),
+    ...P('bikernieki'),
+    ...P('zandvoort'),
+    ...P('tuzla'),
+    ...P('sepang'),
+    ...P('lombok'),
+    ...P('buriram'),
+    ...P('lusail'),
+    ...P('sakhir'),
+    ...P('riohondo'),
+    ...P('sacalobra'),
+    ...P('kotor'),
+    ...P('gudauri'),
     'Do El Palmita': 'To El Palmito',   // (Espinazo del Diablo: the results of an escape; Espinazo del Diablo, La Tolva and El Palmito stay as they are, Razgledišče, Lasnica and the heights by the rules of Lang.place)
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
-    'Kotanja': 'The Dip', 'Prelaz Kanaba': 'Kanaba Gap', 'Razgledišče na Virunge': 'Virunga Viewpoint', 'Gozd Echuya': 'Echuya Forest', 'Vas Kanaba': 'Kanaba Village',   // (Kanaba: the HUD; Serpentina N and the heights by the rules of Lang.place)
-    'Soteska Laloki': 'Laloki Gorge', 'Pobočje Sogeri': 'Sogeri Escarpment', 'Do planote': 'To the plateau', 'Do Red Lighta': 'To Red Light',   // (Sogeri: the HUD, the results of an escape; Irishtown: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Greben': 'Ridge', // (Canaries: the HUD; the heights by the rules of Lang.place)
-    'Planota pri letališču': 'Airfield Plateau', 'Sleme': 'Ridge', 'Nad zalivom Savusavu': 'Above Savusavu Bay', 'Do Savusavuja': 'To Savusavu',   // (Savusavu: the HUD, the results of an escape; the heights by the rules of Lang.place)
-    'Gozd nad Vaoalo': 'Forest above Vaoala', 'Do Tiapapate': 'To Tiapapata',   // (Vaoala: the HUD, the results of an escape; Letava, Vaoala and Tiapapata stay as they are, the heights by the rules of Lang.place)
+    ...P('kanaba'),
+    ...P('sipka'),
+    'Soteska Laloki': 'Laloki Gorge', 'Pobočje Sogeri': 'Sogeri Escarpment', 'Do planote': 'To the plateau',   // (Sogeri: the HUD, the results of an escape; Irishtown: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
+    'Do Red Lighta': 'To Red Light',   // (Irishtown: the results of an escape)
+    ...P('canaries'),
+    ...P('savusavu'),
+    ...P('vaoala'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
-    'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Mirante': 'Viewpoint', 'Cascata Rio do Rastro': 'Rio do Rastro Falls', 'Alto da Serra': 'Top of the Serra',   // (Serra do Rio do Rastro)
-    'Bunkerji': 'Bunkers', 'Qafa e Llogarasë': 'Llogara Pass', 'Spomenik': 'Monument', 'Znamenje': 'Wayside Shrine', 'Vzletišče': 'Paragliders\' Launch', 'Čez prelaz': 'Over the pass',   // (Llogara: the HUD, the results of an escape; Serpentina N, Razgledišče and the heights by the rules of Lang.place)
-    'Kapelica': 'Wayside Shrine', 'Do morja': 'Down to the sea',   // (Porto Moniz: the HUD, the results of an escape; Serpentina N, Razgledišče and the heights by the rules of Lang.place, the town as it is)
-    'Zaliv Praia do Bispo': 'Praia do Bispo Bay', 'Pod gričem': 'Under the Hill', 'Obroč pod gričem': 'Round the Hill', 'Trdnjava': 'Fortress', 'Ob zalivu': 'Along the Bay', 'Marginal': 'Marginal', 'Do konca zaliva': 'To the end of the bay',   // (Luanda: the HUD, the results of an escape)
-    'Mestno središče': 'Town Centre', 'Stari del mesta': 'Old Town', 'Obalna cesta': 'Shore Road', 'Kanal Likoni': 'Likoni Channel', 'Do obalne ceste': 'To the shore road',   // (Mombasa: the HUD, the results of an escape; 'Trdnjava' and 'Krožišče' are already in)
-    'Ob jezeru Rumira': 'Along Lake Rumira', 'Pod daljnovodom': 'Under the Power Line', 'Breg jezera': 'The Lake Shore', 'Vzpon': 'The Climb', 'Esa na slemenu': 'Esses on the Ridge', 'Razgled na Rumiro': 'Rumira View', 'Na sleme': 'To the ridge',
-    'Desni na slemenu': 'Right on the Ridge', 'Spust z grebena': 'Down off the Ridge', 'Spet pod daljnovodom': 'Under the Line Again', 'Levi na križišču': 'Left at the Junction', 'Spust k zalivu': 'Down to the Bay', 'Severni zaliv': 'The Northern Bay', 'Do zaliva': 'To the bay',   // (Gako: the HUD, the results of an escape; 'Ostri levi' as before)
-    'Planota Isalo': 'Isalo Plateau', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Do ravnine': 'To the plain',   // (Isalo: the HUD, the results of an escape)
-    'Khoiting Likotase': 'Khoiting Likotase', 'Spodnje serpentine': 'Lower Hairpins', 'Brod Matebenga': 'Matebeng Crossing', 'Zahodni serpentini': 'Western Hairpins', 'Lekhalo la Matebeng': 'Matebeng Saddle', 'Vzhodni serpentini': 'Eastern Hairpins',   // (Matebeng: the HUD, the results of an escape)
-    'Nad zalivom': 'Above the Bay', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore', 'Do vzhodnega brega': 'To the east shore',   // (Portobelo: the HUD, the results of an escape; 'Ob zalivu' and 'Trdnjava' above)
-    'Proti amfiteatru': 'To the Amphitheatre', 'Amfiteater': 'The Amphitheatre', 'Za areno': 'Behind the Arena', 'Skozi mesto': 'Through the Town', 'Severni izhod': 'North Way Out', 'Do severnega roba mesta': 'To the north edge of the town',   // (El Jem)
-    'Ob reki': 'By the River', 'Dolina': 'The Valley', 'Verižni most': 'Chain Bridge', 'Proti Paru': 'Towards Paro',   // (Isuna: the HUD, the results of an escape)
-    'Bukov gozd': 'Beech Forest', 'Lasnice': 'Hairpins', 'Stara bob steza': 'Old Bobsleigh Track', 'Mimo Draguljca': 'Past Draguljac',   // (Trebević: the HUD, the results of an escape; Dolovi, Vidikovac and Draguljac the same in English)
-    'Gozd': 'Forest', 'Proti Plaine Champagne': 'Towards Plaine Champagne', 'Do Plaine Champagne': 'To Plaine Champagne',   // (Chamarel: the HUD, the results of an escape; Case Noyale and Chamarel the same in English)
-    'Zahodna vrata': 'West Gate', 'Ob obzidju': 'Along the Walls', 'Severna vrata': 'North Gate', 'Zunanje mesto': 'Outer Town', 'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall', 'Obzidje': 'City Walls',   // (Hiva: the HUD)
-    'veslaški kanal': 'rowing basin', 'paviljoni': 'pavilions',   // (Montréal)
-    'Reka Chenab': 'Chenab River',   // (Killar; Killar and Hangrung Nala are the same in English)
+    'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
+    'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
+    ...P('rastro'),
+    ...P('llogara'),
+    ...P('portomoniz'),
+    ...P('luanda'),
+    ...P('mombasa'),
+    ...P('isalo'),
+    ...P('portobelo'),
+    'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Šola': 'The School', 'Ruševine': 'The Ruins',   // (Portobelo: the HUD, more places)
+    ...P('eljem'),
+    ...P('isuna'),
+    ...P('trebevic'),
+    ...P('chamarel'),
+    ...P('hiva'),
+    ...P('montreal'),
+    ...P('killar'),
+    ...P('giza'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
-    'Dva desna': 'Two Rights', 'Desni pred levimi': 'Right before the Lefts', 'Dolgi levi pri tribuni': 'Long Left by the Grandstand', 'Levi in desni': 'Left and Right', 'Ravnina ob lavi': 'Lava Straight', 'Dolgi lasnični': 'Long Hairpin', 'Levi lasnični': 'Left Hairpin', 'Zadnji lasnični': 'Last Hairpin', // (Quezaltepeque)
+    ...P('quezaltepeque'),
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
-    'Do prelaza Mã Pí Lèng': 'To the Mã Pí Lèng pass',   // (Mã Pí Lèng: the results of an escape; Spomenik, Serpentina N and the heights by the rules of Lang.place)
+    ...P('mapileng'),
     'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
-    'Vrh grebena': 'Top of the Ridge', 'Do Ribeire Grande': 'To Ribeira Grande',   // (Santo Antão: the HUD, the results of an escape; Delgadim and Ribeira Grande stay as they are, Serpentina N and the heights by the rules of Lang.place)
-    'Jez Medeu': 'Medeu Dam', 'Za jezom': 'Behind the Dam', 'Soteska Gorelnik': 'Gorelnik Gorge', 'Most čez Kiši Almati': 'Kishi Almaty Bridge', 'Soteska Kiši Almati': 'Kishi Almaty Gorge', 'Po soteski': 'Up the gorge',   // (Medeu: the HUD, the results of an escape; Serpentina N, Razgledišče and the heights by the rules of Lang.place)
-    'Prelaz Moldo-Ašuu': 'Moldo-Ashuu Pass', 'Oster zavoj': 'Sharp Bend',   // (Moldo-Ašuu: the HUD; Serpentina N, Razgledišče and the heights by the rules of Lang.place)
-    'Prva lasnica': 'First Hairpin', 'Stopnice na pobočju': 'Hillside Steps', 'Zavoj na makadam': 'Gravel Turn', 'Stari bor': 'Old Pine',   // (Harju: the places named after people get plain names)
-    'Prvi levi': 'Turn One', 'Drugi levi': 'Turn Two', 'Tretji levi': 'Turn Three', 'Četrti levi': 'Turn Four', 'Lomljena ravnina': 'Dogleg Straight',   // (Aguascalientes; Zadnja ravnina is in the dictionary already)
+    ...P('santoantao'),
+    ...P('medeu'),
+    ...P('harju'),
+    ...P('aguascalientes'),
     'Krožišče': 'Roundabout', 'Zbiljski gaj': 'Zbilje Grove', 'Zbiljsko jezero': 'Lake Zbilje', 'Most čez Savo': 'Sava Bridge', 'Smledniški hrib': 'Smlednik Hill', 'Stari grad': 'Old Castle',   // (Medvode: the HUD; the streets and the villages keep their names)
-    'Zapornica': 'The Gate', 'Stena kraterja': 'Crater Wall', 'Polica': 'The Ledge', 'Dno kraterja': 'Crater Floor',   // (Ngorongoro: the HUD; Windy Gap, Seneto and Magadi stay as they are, the heights by the rules of Lang.place)
-    'Do Elle': 'To Ella',   // (Ella: the results of an escape; Ella Rock and Pattiyakumbura stay as they are, Serpentina N and the heights by the rules of Lang.place)
-    'Ruševine nad sotesko': 'Ruins above the Gorge', 'Hudičev most': 'Devil\'s Bridge', 'Reka Vorotan': 'Vorotan River', 'Topli izvir': 'Warm Spring', 'Studenec': 'Fountain', 'Zadnja serpentina': 'Last Hairpin', 'Do Tateva': 'To Tatev',   // (Tatev: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
- 'Desni za ostrim levim': 'Right after the Tight Left', 'Trije levi': 'Three Lefts', 'Ravnina proti zahodu': 'West Straight', 'Zahodni ostri desni': 'West Hairpin', 'Desni za šikano': 'Right after the Chicane',   // (Batangas)
+    ...P('ngorongoro'),
+    ...P('ella'),
+    ...P('tatev'),
+    ...P('batangas'),
     /* ---- the run from the police (Vršič): the checkpoint, the hideout, the HUD, the rap sheet, the call signs on the radio; the screen to turn the phone ---- */
     'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).': 'Mission: get the car into the garage at the top of the pass (on the right of the road, just past the summit).',
     ' Povoženi pešci: {0}, kolesarji: {1}': ' People run over: {0}, cyclists: {1}', 'Misija opravljena!': 'Mission accomplished!', 'Aretiran na kontroli': 'Arrested at the checkpoint',
@@ -605,6 +608,7 @@
     'Sodoben superšportnik z V10 na sredini in ostrimi šesterokotnimi linijami.': 'A modern mid-engined V10 supercar with sharp hexagonal lines.',
     'Britanski GT iz 60-ih: dolg pokrov motorja, ovalna maska in žična platišča.': 'A British GT from the 60s: a long bonnet, an oval grille and wire wheels.',
     'Ameriški roadster iz 60-ih z velikim V8, stranskimi izpuhi in razširjenimi blatniki.': 'An American roadster from the 60s with a big V8, side exhausts and flared wheel arches.',
+    'Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa.': 'A racing barchetta from the 50s: a headrest fairing, a low aeroscreen and wire wheels.',
     'Dirkalnik za veliko nagrado iz 30-ih: ovalna maska, žična kolesa in čolnast rep.': 'A Grand Prix car from the 30s: an oval grille, wire wheels and a boat tail.',
     'Relijski dirkač za svetovno prvenstvo: široki blatniki, veliko krilo, zajemalka na strehi.': 'A world championship rally car: wide arches, a big wing, a scoop on the roof.',
     'Relijska pošast skupine B iz leta 1985: kratka medosna razdalja in ogromna krila.': 'A Group B rally monster from 1985: a short wheelbase and huge wings.',
@@ -616,6 +620,8 @@
     'Dirkalnik GT z dolgim pokrovom motorja, velikim krilom in difuzorjem.': 'A GT racer with a long bonnet, a big wing and a diffuser.',
     'Ameriški dirkalnik za ovale z velikimi številkami in mrežami na oknih.': 'An American oval racer with big numbers and window nets.',
     'Cigarast dirkalnik formule iz zgodnjih 60-ih: odprta kolesa in izpušne cevi.': 'A cigar-shaped formula car from the early 60s: open wheels and exhaust stacks.',
+    'Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje.': 'A modern formula car: a halo over the driver, big wings and floor.',
+    'Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik.': 'A modern formula car one class down: a halo, round side pods, a six-cylinder.',
     'Dirkalni kart: voznik na očeh, stranska oklepa in sprednji spojler.': 'A racing kart: the driver in plain view, side pods and a front spoiler.',
     'Odprt dirkalnik iz leta 1970 z velikim motorjem in visokim krilom na nosilcih.': 'An open sports racer from 1970 with a big engine and a high wing on struts.',
     'Dirkalni tovornjak: kabina nad motorjem, strešni deflektor in omejilnik pri 160 km/h.': 'A racing truck: the cab over the engine, a roof deflector and a limiter at 160 km/h.',
@@ -625,18 +631,27 @@
     'Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini.': 'A racing van from the 80s and 90s with a race engine in the middle.',
     'Raztegnjena limuzina z zastavicama na blatnikih in obilo kroma.': 'A stretched limousine with two flags on the front wings and plenty of chrome.',
     'Limuzina z V8 za drift: štiri vrata, široki blatniki, kratek rep in štirje izpuhi.': 'A V8 saloon made for drifting: four doors, wide arches, a ducktail and four pipes.',
+    'Dolg turni avto z V12 spredaj in zadnjim pogonom: miren v dolgih ovinkih, štirje izpuhi.': 'A long grand tourer with a front V12 and rear drive: calm in long bends, four pipes.',
     'Vroči hečbek s prednjim pogonom za drift: bela streha, visoko krilo, zlata platišča.': 'A front-drive hot hatch made for drifting: a white roof, a tall wing, gold rims.',
     'Širok kupe 4x4 za gimkano: veliko krilo, široki blatniki in zajemalka na strehi.': 'A wide 4x4 gymkhana coupe: a big wing, wide arches and a scoop on the roof.',
     'Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova.': 'An electric fastback with two motors, made for drifting: a glass roof, two light bars.',
+    'Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson.': 'An electric 4x4 pickup with two motors: a closed nose with a light bar, an open bed.',
     'Terenski poltovornjak na šestih gnanih kolesih: snorkel, svetlobni pas, dolg keson.': 'An off-road pickup on six driven wheels: a snorkel, a light bar, a long bed.',
     'Izvenserijski velik terenec 4x4 s trdo streho, vitlom in rezervnim kolesom zadaj.': 'A one-off big 4x4 with a hardtop, a winch and a spare wheel on the back.',
     'Pošastni tovornjak: lupina poltovornjaka na cevni šasiji in ogromna kolesa.': 'A monster truck: a pickup body on a tube chassis and huge wheels.',
+    'Dolg ročno grajen terenec 4x4 s petimi vrati, strešnim prtljažnikom in dihalko.': 'A long hand-built five-door 4x4 with a roof rack and a snorkel.',
+    'Pošastni tovornjak: zaprta škatlasta lupina terenca na cevni šasiji in ogromna kolesa.': 'A monster truck: a closed boxy 4x4 body on a tube chassis and huge wheels.',
+    'Pošastni tovornjak: zaprta lupina dostavnega kombija, kratek nos in visoka streha.': 'A monster truck: a closed delivery van body, a short nose and a tall roof.',
+    'Pošastni tovornjak: lupina dvovratnega kupeja s položno streho, dolg pokrov motorja.': 'A monster truck: a two-door coupe body with a sloping roof and a long bonnet.',
     'Lahek trivratni hatchback z velikimi mandljastimi žarometi, živahen v ovinkih.': 'A light three-door hatchback with big almond-shaped headlamps, lively in the corners.',
     'Kabriolet družine LEV: kovinska streha zložena v prtljažnik, dva sedeža in roll bar.': 'The LEV family\u2019s convertible: a metal roof folded into the boot, two seats and a roll bar.',
     'Sodoben hot hatch s pogonom 4x4: široki blatniki, črna streha in velik strešni spojler.': 'A modern hot hatch with four-wheel drive: wide arches, a black roof and a big roof spoiler.',
     'Sodoben tekmovalni drift kupe: široki blatniki, veliko krilo in velik zasuk koles.': 'A modern competition drift coupe: wide arches, a big wing and a big steering lock.',
     'Sodoben relijski hibrid: veliko krilo, odprtine na blatnikih, zračnik na strehi.': 'A modern hybrid rally car: a big wing, vented arches and a roof scoop.',
     'Dirkalnik GT3 z motorjem v sredini, zračnikom na strehi in velikim krilom s stranicama.': 'A mid-engined GT3 racer with a scoop on the roof and a big wing with tall endplates.',
+    'Oglat relijski hečbek s petimi vrati za makadam: kratek, okreten, turbo štirivaljnik.': 'A boxy five-door rally hatchback for gravel: short, nimble, a turbo four.',
+    'Kompaktna relijska limuzina za makadam: nizek bokser, zajemalka na pokrovu, visoko krilo.': 'A compact rally saloon for gravel: a low boxer, a bonnet scoop, a tall wing.',
+    'Relijska limuzina s konca 90-ih: dolge prestave, mirna v hitrih ovinkih na makadamu.': 'A late-90s rally saloon: long gears, calm through fast gravel corners.',
     /* ---- the menu (js/menu.js is in English only): its settings in the page ---- */
     'Uvod pred dirko (globus in helikopter)': 'Race intro (globe and helicopter)', 'Polni': 'Full', 'Kratki': 'Short', 'Glasba v uvodu': 'Music in the intro',
     /* ---- the garage (garaza.html, js/garage.js) ---- */
@@ -644,7 +659,7 @@
     'V polni igri': 'In the full game', 'POLNA IGRA': 'FULL GAME', 'Servis': 'Service', 'Popoln servis': 'Full service', 'Stanje {0} %': 'Condition {0} %',
     'Povleci po sliki levo ali desno, da zavrtiš kamero okoli avta. Tapni med animacijo, da jo pospešiš.': 'Drag the picture left or right to turn the camera round the car. Tap during an animation to speed it up.',
     '{0} je na voljo v polni igri.': '{0} comes with the full game.', '{0} še ni tvoj: kupiš ga z gumbom spodaj.': '{0} is not yours yet: buy it with the button below.',
-    '{0} od {1}': '{0} of {1}', 'V GARAŽI': 'IN GARAGE', 'NOV AVTO V GARAŽI': 'NEW CAR IN THE GARAGE', 'Najprej kupi avto.': 'Buy the car first.',
+    '{0} od {1}': '{0} of {1}', 'V GARAŽI': 'IN GARAGE', 'NOV AVTO V GARAŽI': 'NEW CAR IN THE GARAGE', 'Kolesa': 'Wheels', 'Izpuh': 'Exhaust', 'Stabilizator': 'Anti-roll bar', 'Čeljusti': 'Calipers', 'Najprej kupi avto.': 'Buy the car first.',
     'S = serijsko. Rumena pika: še ni kupljeno. Cena stopnje 1, 2, 3: {0}, {1}, {2}.': 'S = stock. Yellow dot: not bought yet. Levels 1, 2, 3 cost {0}, {1}, {2}.',
     'Barvanje {0}': 'Paint job {0}', 'Dirkalne črte': 'Racing stripes', 'Druga barva na pokrovu in bokih · {0}': 'A second colour on the bonnet and the sides · {0}', 'Da': 'Yes',
     'Premalo kovančkov: potrebuješ {0}, imaš {1}.': 'Not enough coins: you need {0}, you have {1}.', '{0} je izbran za naslednjo dirko.': '{0} is selected for the next race.',
@@ -653,18 +668,17 @@
     'Premalo denarja: potrebuješ {0}, imaš {1}.': 'Not enough money: you need {0}, you have {1}.', 'Imaš {0}.': 'You have {0}.', 'Razumem': 'Got it',
     'Deli na regalu': 'Parts on the rack', 'Tapni del na regalu: odpre se meni z možnostmi in cenami. Izbrani del vidiš prosojno na avtu.': 'Tap a part on the rack: a menu opens with the options and their prices. The one you pick shows see-through on the car.',
     'Predali': 'Drawers', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.': 'The cabinet\'s drawers hold lamps, grilles, decals, calipers and brakes. Tap a drawer and it slides out.',
-    'Avti na omarici': 'Cars on the cabinet', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto se pripelje na ploščo.': 'On the cabinet: your car, a car to rent and a car for sale. Tap a model and that car drives onto the turntable.',
+    'Avti na omarici': 'Cars on the cabinet', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto stoji na plošči.': 'On the cabinet: your car, a car to rent and a car for sale. Tap a model and that car stands on the turntable.',
     'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.': 'The red SERVICE button: wash, bodywork, engine and oil.', 'Tapni barvni krog: avto prebarvamo v stekleni komori.': 'Tap a colour circle: the car is painted in the glass chamber.',
-    'Drugi avti': 'Other cars', 'Spodnja gumba pripeljeta prejšnji ali naslednji avto.': 'The two buttons below bring in the car before or after this one.',
-    'Kupi': 'Buy', 'Najemi': 'Rent', 'NAJET ZA ENO DIRKO': 'RENTED FOR ONE RACE', '{0} je vrnjen, najemnina povrnjena.': '{0} returned, its rent refunded.', 'Najprej kupi ali najemi avto': 'Buy or rent the car first', 'Najet avto vozi tak, kot je.': 'A rented car is driven as it is.',
-    'tvoj': 'yours', 'NAMESTI': 'FIT',
+    'Drugi avti': 'Other cars', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.': 'The two buttons below show the car before or after this one.',
+    'Kupi': 'Buy', 'Najemi': 'Rent', 'Popravi': 'Repair', 'NAJET ZA ENO DIRKO': 'RENTED FOR ONE RACE', '{0} je vrnjen, najemnina povrnjena.': '{0} returned, its rent refunded.', 'Najprej kupi ali najemi avto': 'Buy or rent the car first', 'Najet avto vozi tak, kot je.': 'A rented car is driven as it is.', '{0} tega dela nima.': '{0} has no such part.',
+    'tvoj': 'yours', 'NAMESTI': 'FIT', '✓ imaš': '✓ owned', 'serijski del': 'stock part',
     'PRESKOČI ›': 'SKIP ›', 'PREJ': 'BEFORE', 'Garaža': 'Garage', 'POTEM': 'AFTER',
     // e1 and f1 (#1068): two cars side by side, the car for the track
-    'Primerjaj': 'Compare', 'Primerjava': 'Comparison', 'Garaža · dva avta': 'Garage · two cars', 'Pogon': 'Drive', 'Moč na tono': 'Power per tonne',
+    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Pogled od spodaj': 'View from below',
     'vsa štiri kolesa': 'all four wheels', 'spredaj': 'front', 'zadaj, motor spredaj': 'rear, engine in front', 'zadaj, motor v sredini': 'rear, mid engine',
-    'zadaj, motor zadaj': 'rear, rear engine', 'ZA TO PROGO': 'FOR THIS TRACK', 'Za to progo ({0}): {1}': 'For this track ({0}): {1}',
-    'pogon na vsa štiri kolesa': 'all-wheel drive', 'reli avto': 'a rally car', 'dober oprijem na makadamu': 'good grip on gravel',
-    'največ oprijema na makadamu od tvojih avtov': 'the most grip on gravel of your cars', '{0} kW na tono': '{0} kW per tonne', 'dober oprijem': 'good grip',
+    'zadaj, motor zadaj': 'rear, rear engine',
+
     'Preizkus luči': 'Lamp test', 'Motor zaturira': 'The engine revs', 'Sušenje': 'Drying', 'Dvig': 'Lift', 'Snemanje': 'Removal', 'Nove gume': 'New tyres', 'Nova platišča': 'New rims', 'Montaža': 'Fitting', 'Tapni': 'Tap', 'Priprava': 'Prep',
     'Menjava': 'Swap', 'Hauba gor': 'Bonnet up', 'Preizkus moči': 'Power test', 'Roki dol': 'Arms down', 'Izberi barvo': 'Pick a colour', 'Komora dol': 'Booth down', 'Barvanje': 'Painting', 'Kupljeno · roki se zbudita': 'Bought · both arms wake up',
     'Voziček pripelje nov del': 'A trolley brings the new part', 'Hauba je gor, podpira jo drog': 'The bonnet is up, a prop holds it', 'Roka {0} sname stari del': 'Arm {0} takes the old part off',
@@ -713,7 +727,7 @@
     'Roka {0} potisne nov žaromet v ležišče': 'Arm {0} pushes the new headlamp into its housing', 'Predal se odpre · roka 2 iztegne podaljšek in vzame nov žaromet': 'The drawer opens · arm 2 extends its reach and takes the new headlamp', 'Roka 2 poda nov žaromet roki 1 nad avtom': 'Arm 2 hands the new headlamp to arm 1 above the car', 'Roka 1 vstavi in privije nov žaromet, roka 2 ga drži': 'Arm 1 fits and screws the new headlamp in while arm 2 holds it', 'Enako še drugi žaromet': 'The other headlamp the same way', 'Roka 2 se spet iztegne in odloži stari žaromet v predal': 'Arm 2 extends again and puts the old headlamp in the drawer', 'Roka {0} privije obroč': 'Arm {0} screws the ring on', 'Obe luči zasvetita (preizkus luči)': 'Both lamps light up (lamp test)',
     'Pladenj se vrne v predal': 'The tray goes back into the drawer', 'Komora se spusti čez avto · roki počivata': 'The booth comes down over the car · both arms rest',
     'Barva teče po bokih navzdol, zgoraj je že nova barva': 'The paint runs down the sides, the top is already the new colour', 'Steber piha vroč zrak čez avto · barva se suši': 'The column blows hot air over the car · the paint dries',
-    'Profil je ponastavljen.': 'The profile is reset.', 'MOČ': 'POWER', 'KONČANO': 'DONE', 'GARAŽA · V ŽIVO': 'GARAGE · LIVE', 'ORODJA': 'TOOLS', 'DELI': 'PARTS', 'PLATIŠČA': 'RIMS', 'AERO PAKETI': 'AERO KITS',
+    'Profil je ponastavljen.': 'The profile is reset.', 'MOČ': 'POWER', 'KONČANO': 'DONE', 'GARAŽA · V ŽIVO': 'GARAGE · LIVE', 'PREDNJI POGON': 'FRONT-WHEEL DRIVE', 'ZADNJI POGON': 'REAR-WHEEL DRIVE', 'MOTOR NA SREDINI': 'MID ENGINE', 'MOTOR ZADAJ': 'REAR ENGINE', 'POGON NA VSA KOLESA': 'ALL-WHEEL DRIVE', 'MOTOR SPREDAJ': 'FRONT ENGINE', 'KOLESA S POGONOM': 'DRIVEN WHEELS', 'PROSTA KOLESA': 'FREE WHEELS', 'POGON': 'DRIVE', 'ORODJA': 'TOOLS', 'DELI': 'PARTS', 'PLATIŠČA': 'RIMS', 'AERO PAKETI': 'AERO KITS',
     'Rdeča': 'Red', 'Bela': 'White', 'Modra': 'Blue', 'Rumena': 'Yellow', 'Grafitna': 'Graphite', 'Zelena': 'Green', 'Oranžna': 'Orange', 'Vijolična': 'Purple', 'Barva črt': 'Stripe colour', 'Brez črt': 'No stripes', 'Številka': 'Number', 'Srebrna': 'Silver', 'Siva': 'Grey', 'Srednje modra': 'Mid blue', 'Bordo': 'Burgundy', 'Turkizna': 'Turquoise', 'Roza': 'Pink', 'Limeta': 'Lime', 'Bronasta': 'Bronze',
     'Kupe': 'Coupé', 'Limuzina': 'Saloon', 'Športni avto': 'Sports car', 'Prototip': 'Prototype', 'Terenec': 'Off-roader',
     'Pranje': 'Wash', 'Pena, voda, vosek': 'Foam, water, wax', 'Karoserija': 'Bodywork', 'Praske in udrtine': 'Scratches and dents', 'Motor in olje': 'Engine and oil', 'Olje, filtri, svečke': 'Oil, filters, spark plugs',
@@ -1139,15 +1153,46 @@
     /* ---- Neskončna vožnja v prometu (js/neskoncna.js, docs/neskoncna-voznja.md) ---- */
     'NESKONČNA VOŽNJA!': 'ENDLESS TRAFFIC!', 'TOČKE': 'POINTS', 'NIZ ×{0}': 'COMBO ×{0}', 'PROMET ×{0}': 'TRAFFIC ×{0}',
     'TESNO!': 'CLOSE!', 'ZELO TESNO!': 'VERY CLOSE!', 'NIZ PREKINJEN': 'COMBO BROKEN', 'TRK! KONEC VOŽNJE': 'CRASH! THE RUN IS OVER',
-    'DOTIK! KONEC VOŽNJE': 'CONTACT! THE RUN IS OVER', 'ČAS JE POTEKEL!': 'OUT OF TIME!', 'ČAS SE IZTEKA!': 'TIME IS RUNNING OUT!',
-    'Dotik vozila.': 'Touched a vehicle.', 'Dodan čas': 'Time added',
-    'Trk z vozilom.': 'Crashed into a vehicle.', 'Trk v ograjo.': 'Crashed into the barrier.', 'Avto se je prevrnil.': 'The car rolled over.',
-    'Avto je zgrmel v prepad.': 'The car went over the edge.', 'Avto je izgubil kolesi.': 'The car lost two wheels.',
+    'ČELNI TRK! KONEC VOŽNJE': 'HEAD-ON CRASH! THE RUN IS OVER', 'ČAS JE POTEKEL!': 'OUT OF TIME!', 'ČAS SE IZTEKA!': 'TIME IS RUNNING OUT!',
+    'Čelni trk.': 'A head-on crash.', 'Preveč trkov.': 'Too many crashes.', 'Dodan čas': 'Time added', 'Etape': 'Stages', 'Prehitevanja': 'Overtakes',
+    '+{0} s': '+{0} s', 'ETAPA {0}': 'STAGE {0}', 'TRK! ŠE 1 TRK': 'CRASH! 1 MORE LEFT', 'TRK! ŠE 2 TRKA': 'CRASH! 2 MORE LEFT', 'TRK! ŠE {0} TRKI': 'CRASH! {0} MORE LEFT', 'AVTO JE POŠKODOVAN': 'THE CAR IS DAMAGED',
+    'Avto se je prevrnil.': 'The car rolled over.',
+    'Avto je zgrmel v prepad.': 'The car went over the edge.', 'Avto je izgubil kolo.': 'The car lost a wheel.',
     'Nov rekord!': 'New record!', 'Konec vožnje': 'Run over', '{0} točk · {1} km · {2}.': '{0} points · {1} km · {2}.',
     'Neskončna vožnja': 'Endless traffic', 'Za hitrost': 'For speed', 'Za tesna prehitevanja': 'For close passes', 'Tesno / zelo tesno': 'Close / very close',
     'Najdaljši niz': 'Longest combo', 'Promet na koncu': 'Traffic at the end', 'Vozi znova': 'Drive again', 'Najboljših 10 · {0} · {1}': 'Top 10 · {0} · {1}',
+    // Svetovna lestvica (js/svet.js, game.js sv*: the results line, the World table of the Leaderboard, Settings)
+    'Svetovna lestvica': 'World leaderboard', 'Voznik #{0}': 'Driver #{0}', 'Svet: tvoji časi so lahko na svetovni lestvici (Nastavitve).': 'World: your times can be on the world leaderboard (Settings).',
+    'Svet: #{0} od {1} (čaka na preverjanje).': 'World: #{0} of {1} (waiting for the check).', 'Svet: čas je poslan (čaka na preverjanje).': 'World: time sent (waiting for the check).',
+    'Svet: vpiši vzdevek za svetovno lestvico v Nastavitvah, potem čas odide.': 'World: set your world leaderboard nickname in Settings, then the time is sent.',
+    'Svet: strežnik tega časa ni sprejel.': 'World: the server did not accept this time.', 'Svet: ni povezave; čas odide, ko bo.': 'World: no connection; the time is sent when there is one.',
+    'Svetovna lestvica trenutno ni na voljo; čas počaka in odide pozneje.': 'World leaderboard is not available right now; the time waits and is sent later.',
+    'Svet: pošiljam čas …': 'World: sending the time …', 'Svetovna lestvica trenutno ni na voljo.': 'World leaderboard is not available right now.',
+    'Tvoj vzdevek, časi in posnetki voženj gredo na naš strežnik v EU, na javno svetovno lestvico. Vpiši vzdevek, ne pravega imena. Izbris je v Nastavitvah. Pod 15 let vprašaj starše.': 'Your nickname, times and replays go to our server in the EU, onto a public world leaderboard. Use a nickname, not your real name. You can delete them in Settings. Under 15? Ask a parent first.',
+    'Vpiši vzdevek za svetovno lestvico v Nastavitvah.': 'Set your world leaderboard nickname in Settings.', 'Vzdevek je shranjen, a skrit, dokler ga ne pregledamo.': 'The nickname is saved but hidden until we check it.',
+    'Vzdevek na svetovni lestvici: {0}': 'World leaderboard nickname: {0}', 'Ta vzdevek ni dovoljen.': 'This nickname is not allowed.',
+    'Izbrišem tvoj vzdevek, čase in posnetke s svetovne lestvice? Tega ni mogoče razveljaviti.': 'Delete your nickname, times and replays from the world leaderboard? This cannot be undone.',
+    'Tvoji podatki so izbrisani s svetovne lestvice.': 'Your data is deleted from the world leaderboard.', 'Prijavim vzdevek {0} kot žaljiv ali neprimeren?': 'Report the nickname {0} as offensive or inappropriate?',
+    'Prijava je poslana. Hvala.': 'Report sent. Thank you.', 'Na svetovni lestvici so najboljši časi kronometrov in kvalifikacijskih krogov vseh igralcev. Brez pridružitve igra ničesar ne pošlje.': 'The world leaderboard has every player\'s best time trial times and qualifying laps. Unless you join, the game sends nothing.',
+    'Nalagam duha …': 'Loading the ghost…', 'Duha tega voznika ni mogoče naložiti.': 'This driver\'s ghost could not be loaded.',
+    'Duh voznika {0} ({1}): dirkaj proti njemu na letečem krogu.': 'Ghost of {0} ({1}): race it on a flying lap.', 'Duh voznika {0} ({1}): dirkaj proti njemu v kronometru.': 'Ghost of {0} ({1}): race it in the time trial.',
+    'Skrijem voznika {0} na svetovni lestvici na tej napravi?': 'Hide {0} on the world leaderboard on this device?', 'Pokaži skrite voznike ({0})': 'Show hidden drivers ({0})',
+    'Sodelujem': 'Taking part', 'Izstopi': 'Leave', 'Shrani': 'Save', 'Id igralca: {0}': 'Player id: {0}', 'vzdevek je skrit do pregleda': 'the nickname is hidden until checked',
+    'Časi, ki čakajo na pošiljanje: {0}': 'Times waiting to be sent: {0}', 'Pošiljanje časov ti je onemogočeno.': 'Sending times is blocked for you.',
+    'Izbriši moje podatke na svetovni lestvici': 'Delete my world leaderboard data', 'Pravilnik o zasebnosti': 'Privacy policy', 'Svet · {0}': 'World · {0}', 'Nalagam …': 'Loading …',
+    'Na tej lestvici še ni časov.': 'No times on this leaderboard yet.', 'Prijavi': 'Report', '{0} voznikov na lestvici.': '{0} drivers on the leaderboard.', 'Stanje ob {0}.': 'As of {0}.',
+    // Nastavitve → Najboljše vožnje (js/najboljse.js)
+    'Najboljše vožnje': 'Best runs', 'Deli 10 najboljših': 'Share top 10', 'Mokro': 'Wet',
+    'Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.': 'The game keeps the 10 best valid time trial runs of every track, weather and driving physics (in this browser). Share top 10 makes one file of a track\'s recordings, from which the rivals learn the players\' driving.',
+    'Še ni nobene veljavne vožnje na čas.': 'No valid time trial run yet.', 'Najboljše vožnje v tem brskalniku niso na voljo.': 'Best runs are not available in this browser.',
+    'Datoteka je v Prenosih: {0} ({1})': 'The file is in Downloads: {0} ({1})', 'Datoteke ni bilo mogoče narediti.': 'The file could not be made.',
     'Ta dogodek je še zaklenjen.': 'This event is still locked.', 'V dolino': 'To the valley',
+    // Kariera Atlas: TOVORNI DEPO in LETALIŠČE (js/kariera-mesta-ui.js, #1573; na zemljevidu kapsuli TRUCK DEPOT in AIRFIELD)
+    'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
+    'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
+    'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
   };
+  for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)
   const SAME = new Set(['MOCKUP', 'CR', 'LAVA', 'Veteran', 'Hatchback', 'Formula', 'Muscle car', 'REAL ROADS ATLAS', 'RACING GAME', 'TV', 'DRS', 'KM/H', 'Retro', 'Filter', 'Start', 'Slick', 'Drift', 'Slovenščina', 'English', 'RADIO', '2 m', '5 m', '7 m', '10 m', '15 m', '20 m', '\u22125 s', '+5 s']);
 

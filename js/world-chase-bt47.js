@@ -78,9 +78,15 @@
 
   /* ---- Quezaltepeque: docs/proge/quezaltepeque.md: »zelen hribovit svet s suhimi rumenimi lisami: trate, grmovje, gaji listavcev in
      palm«, »stara lava (temna, siva in rjava kamnita tla z nizkim grmovjem)«, mown grass, the fences >3 m off the road ---- */
-  const QZ = { grn: [0.34, 0.48, 0.19], lush: [0.3, 0.46, 0.17], dry: [0.74, 0.68, 0.38], bush: [0.28, 0.42, 0.16], bush2: [0.34, 0.44, 0.18],
+  const QZ0 = { grn: [0.34, 0.48, 0.19], lush: [0.3, 0.46, 0.17], dry: [0.74, 0.68, 0.38], bush: [0.28, 0.42, 0.16], bush2: [0.34, 0.44, 0.18],
     lava: [[0.3, 0.29, 0.28], [0.38, 0.32, 0.27], [0.26, 0.25, 0.24], [0.42, 0.36, 0.3]], ash: [0.4, 0.36, 0.31] };
+  /* the dry season (November to April, the game's winter: API.qzDry, js/world-quezaltepeque.js): the grass and the scrub in Sentinel-2's
+     tint of 12. 2. 2026 (grassland 0.371/0.324/0.296, shrubland 0.269/0.246/0.204), at each colour's own brightness */
+  const qzT = (c, T) => { const l = (v) => 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2], k = l(c) / l(T); return T.map(v => v * k); };
+  const QZ = QZ0, QZD = Object.assign({}, QZ, { grn: qzT(QZ.grn, [0.371, 0.324, 0.296]), lush: qzT(QZ.lush, [0.371, 0.324, 0.296]),
+    bush: qzT(QZ.bush, [0.269, 0.246, 0.204]), bush2: qzT(QZ.bush2, [0.269, 0.246, 0.204]) });
   wrap('quezaltepeque', 256, (scen, env) => {
+    const QZ = API.qzDry && API.qzDry() ? QZD : QZ0;
     const { nrGround: gH, nrLC, nrSlope, qzLava, NR: P, rock } = API, lava = qzLava || (() => 0), st = { rob: 0, grmi: 0, dalj: 0, kamni: 0 };
     const dry = (x, z) => P ? sstep(0.5, 0.75, P.n3(x * 0.35 + 90, z * 0.35 - 40)) : 0.3;
     const green = (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 2) && lava(x, z) < 0.3; };

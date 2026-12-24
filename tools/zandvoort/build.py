@@ -29,19 +29,21 @@ def near(x, z):   # metres from the centre line
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only. The real corners are named after people, a race series
 # and firms (and the circuit after a firm): none of that goes to the game (CLAUDE.md, Pravna varnost); the dune names of the place stay out too ----
 NAMES = [
-    ('Lasnica na koncu ravnine', 365, ['Hard on the brakes for the hairpin at the end of the straight!', 'Right round the hairpin, the dunes towering over it!', 'Into the hairpin, the whole field squeezing in!']),
+    ('Lasnica na koncu ravnine', 365, ['Hard on the brakes for the hairpin at the end of the straight!', 'Right round the hairpin, the dunes towering over it!', 'Into the hairpin, the whole field squeezing in!', 'The grandstand in the hairpin, packed on the dune above the gravel!']),
     ('Desni za boksi', 690, ['The quick right behind the pits!', 'Through the right behind the paddock!', 'Right-hander, behind the pits!']),
-    ('Nagnjeni levi', 830, ['The banked left, lean on the bowl!', 'Round the banked left, flat on the slope!', 'Use the banking through the left!']),
-    ('Greben sipine', 1120, ['Over the crest of the dune!', 'Up and over the dune ridge, light on the wheels!', 'Blind over the top of the dune!']),
+    ('Nagnjeni levi', 830, ['The banked left, lean on the bowl!', 'Round the banked left, flat on the slope!', 'Use the banking through the left!', 'Round the banked left, the crowd on the dune bank right above!']),
+    ('Greben sipine', 1120, ['Over the crest of the dune!', 'Up and over the dune ridge, light on the wheels!', 'Blind over the top of the dune!', 'Over the dune, marram grass and sea buckthorn on both sides!']),
     ('Hitra esa', 1340, ['Left and right through the fast esses!', 'Flat through the esses in the dunes!', 'Through the fast S on the ridge!']),
     ('Desni v dolino', 1730, ['The long fast right, down into the dune valley!', 'Downhill into the fast right!', 'Holding it through the right into the valley!']),
     ('Ostri desni', 2025, ['The sharp right at the far end!', 'Brake for the sharp right-hander!', 'Round the sharp right!']),
-    ('Desni ob ribniku', 2260, ['The tight right by the ponds!', 'Right, past the pond in the dunes!', 'Round the right by the water!']),
-    ('Levi okoli sipine', 2510, ['The long left round the dune!', 'Round the dune, a long left-hander!', 'Through the left round the sand hill!']),
+    ('Igrišče za golf', 2155, ['The golf course on the left, its greens in the dunes!', 'Past a tee of the golf course on the left!', 'Mown greens flash by on the left!']),
+    ('Desni ob ribniku', 2260, ['The tight right by the ponds!', 'Right, past the pond in the dunes!', 'Round the right by the water!', 'The reeds of the dune pond flash by on the right!']),
+    ('Levi okoli sipine', 2510, ['The long left round the dune!', 'Round the dune, a long left-hander!', 'Through the left round the sand hill!', 'Round the dune, bare sand blown out of the grass!']),
+    ('Stolp v sipinah', 2900, ['The tower on the dune to the right, thirty metres of steel!', 'Past the mast on the right, flat out!', 'Under the tall mast on the right, the chicane coming up!']),
     ('Šikana', 3140, ['Right and left through the chicane!', 'Hard on the brakes for the chicane!', 'Through the chicane at the end of the back straight!']),
     ('Desni pred zadnjim', 3515, ['The right before the last corner!', 'Through the right, the banking ahead!', 'Right-hander, set it up for the bowl!']),
-    ('Nagnjeni zadnji ovinek', 3760, ['The banked last corner, flat out on the slope!', 'Round the banked bowl onto the straight!', 'All the way round the banking!']),
-    ('Ciljna ravnina', 4150, ['Down the straight by the sea!', 'Flat out along the main straight, the pits on the right!', 'The main straight, the lap is nearly done!']),
+    ('Nagnjeni zadnji ovinek', 3760, ['The banked last corner, flat out on the slope!', 'Round the banked bowl onto the straight!', 'All the way round the banking!', 'Round the steep bowl, the orange flags waving on the bank!']),
+    ('Ciljna ravnina', 4150, ['Down the straight by the sea!', 'Flat out along the main straight, the pits on the right!', 'The main straight, the lap is nearly done!', 'Down the straight, the North Sea just beyond the first row of dunes!']),
 ]
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the hairpin, the right behind the pits, the banked left, the esses (2),
 # the right into the valley, the sharp right, the right by the ponds, the left round the dune, the chicane (2), the right before the last
@@ -71,9 +73,30 @@ PIT_ROW = [10, 175]
 PIT_BOX = [0, 186, 1]   # (the garages: World's RB_LOOK.zandvoort.pitBox)
 WALLS = [[-240, 255, 1, 2.5]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the main stand opposite the pits (OSM building=grandstand), the stands on the
-# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race)
-STANDS = [[-45, 40, -1, 10, 1, 4, 1, 'ZANDVOORT'], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
+# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race). The main stand on its
+# OSM outline (way 52473180: 45 m before the line to 32 m after it, its front 17.1 m from the centre line: the 9th number)
+STANDS = [[-45, 32, -1, 10, 1, 4, 1, 'ZANDVOORT', 17.1], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
 SECTORS = [1450, 2900]
+# tyre walls: [from, to, side], the look of the barrier only (on the barrier's own line; the collisions are the barrier's as before). OSM (read
+# 23 Dec 2026) has the tyres two ways: barrier=tyres (ways 1318852316 and 1318852317, outside the chicane, 3261-3315 m left) and the outlines of
+# the tyre-faced rails, barrier=guard_rail with material=tyres (19 ways), each projected on the centre line here and joined where they touch:
+#   left:  352-489 (1317829269, 1317829271, 1317829272, 1317829273), 714-795 (1317829276), 1646-1876 (1318443034, 1318443035),
+#          2049-2151 (1318502050), 2263-2370 (1318753752, 1318753754), 3210-3315 (1318852312 and the two above), 3499-3673 (1318983051, 1318983057)
+#   right: 782-927 (1318064311, 1318064312, 1318339544), 2500-2645 (1318796959), 3207-3241 (1318852315), 3595-3676 (1318983056)
+TYRES = [[352, 489, -1], [714, 795, -1], [1646, 1876, -1], [2049, 2151, -1], [2263, 2370, -1], [3210, 3315, -1], [3499, 3673, -1],
+         [782, 927, 1], [2500, 2645, 1], [3207, 3241, 1], [3595, 3676, 1]]
+# mown grass: [from, to, side], the wide verges that no source has as gravel (OSM has no gravel, sand or run-off outline there): grass to the
+# tyres (Core's def.mown, Track.surface) and mown in stripes to the eye (js/world-zandvoort.js, zvCards). Left at 3485-3645 m stays gravel (OSM)
+MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]]
+# the big buildings on their real outlines (zandvoort.json, bldOutline: [index in bld, [x, z, ...]]; js/world-zandvoort-stavbe.js draws them; the
+# pit building (0) and the main stand (1) are the builder's); the height by the same rule as the boxes: 7.5 m over 500 m2, 5.5 m over 100 m2 (OSM has none)
+def outlines():
+    out = []
+    for k, p in J['bldOutline']:
+        if k < 2: continue
+        a = np.array(p).reshape(-1, 2); q = np.roll(a, -1, 0); m2 = abs(float((a[:, 0] * q[:, 1] - q[:, 0] * a[:, 1]).sum())) / 2
+        out.append([7.5 if m2 > 500 else 5.5] + [float(v) if v % 1 else int(v) for v in p])
+    return out
 REAL_KM = 4.259
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -213,10 +236,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Zandvoort',
     grassNat: 0.5, lawn: [1.0, 1.0, 0.92],
     zivali: { a: ['fox', 'hare', 'roe', 'goose'], t: ['signPost', 'picnic'], open: true },
+    sea: { gulls: true, bed: 0.15 },   // the North Sea ~450 m west past the first dunes (OSM natural=coastline): the gulls, the sea breeze, the surf faint (js/sfx-okolje.js)
     id: 'zandvoort', name: 'Zandvoort, Nizozemska', theme: 'zandvoort', laps: 3, halfWidth: 5.5,
     desc: %(desc)s,
     en: { name: 'Zandvoort, Netherlands', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.0, inner: 4, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
+    // the commentator's own lines for the race round it (Comm; game.js ownLine 'intro' and 'go' of a circuit): the dunes of Kennemerland by
+    // the North Sea, the 4.3 km and two banked corners, the wind off the sea (docs/proge/zandvoort.md, Raziskava kraja)
+    comm: {
+      intro: ["Welcome to {track}, in the dunes by the North Sea! {laps} laps, {cars} cars, and you line up {grid} on the grid.", "Here we are at {track}: four point three kilometres up and down the sand hills, with two banked corners. {laps} laps, and you start {grid}.", "Good day from the coast at {track}! Grey sky, a fresh wind off the sea and sand on the kerbs. {cars} cars, {laps} laps, and you start from {grid}."],
+      go: ["Lights out, and away they go into the dunes!", "And they're off, down the straight to the hairpin!", "Green light! {cars} cars charging for the hairpin at the end of the straight!"],
+    },
     elev: ZV_H.map((h, i) => [i / ZV_H.length, h / 10]),
     bank: %(bank)s,   // the banked left after the hairpin and the banked last corner: 32 %% (18 degrees), as the real ones
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
@@ -227,6 +257,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.zandvoort.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres and guard_rail with material=tyres): the look of the barrier, on the same line
+    mown: %(mown)s,   // mown grass [from, to, side]: wide verges that are grass and not gravel (no source has gravel there): grass grip, mown stripes
+    stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
     zaslon: { d: -49, side: -1, off: 16.5 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs zandvoort)
@@ -238,7 +271,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), zvh=zvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '),
+           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), mown=json.dumps(MOWN), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zandvoort.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

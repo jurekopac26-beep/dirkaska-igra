@@ -16,8 +16,9 @@
      0.45 m through (assumed), a) drawn where it stands off the game's car park (the round plot covers OSM's corner of it), b) not drawn
      (World.isunaObcestje.wall).
    Where a way meets the car park it stops at its edge; its other ends and where it is not drawn further fade into the ground.
-   Not drawn: the footbridge w452848827 (bridge=yes, layer=1, about 10 m from the chain bridge js/world-isuna.js draws), the paths past
-   the finish (w1117014045, the secondary road w1117014046 and the parking w1117014041 are beyond the road's end).
+   The footbridge w452848827 (bridge=yes, about 10 m from the chain bridge js/world-isuna.js draws) is drawn by js/world-isuna-kraj.js.
+   The path w1117014045 by the parking w1117014041 at about 3640 m (since the road was extended to the river bridge, 9. 12. 2026, inside the
+   race; added 21. 12. 2026): its first 115 m from the parking, the part along the road; further it goes 40 to 80 m up the slope.
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
@@ -36,14 +37,17 @@
     [0, 1, -1410.5, 256.5],   // w452848829 past side road 1, into the car park
     [1, -1, -1410.5, 256.5, -1406.2, 263.1, -1398.5, 267.6, -1387.9, 270.7, -1377.9, 268.6],   // w452848826
     [1, -1, -1335.3, 256.6, -1332.1, 255.2, -1335.4, 243.3, -1339.9, 236.6, -1344.8, 221.0, -1355.8, 209.0, -1364.9, 201.3, -1384.9, 195.8, -1399.6, 183.9,
-      -1415.0, 171.7] ];   // w452848828
+      -1415.0, 171.7],   // w452848828
+    [1, -1, -3189.9, 289.4, -3194.1, 290.6, -3199.3, 288.7, -3204.9, 288.7, -3211.2, 290.4, -3218.6, 292.8, -3226.8, 296.6, -3232.3, 295.9, -3242.3, 294.3, -3244.9, 293.0,
+      -3248.0, 289.3, -3250.9, 288.7, -3254.9, 289.5, -3258.5, 288.5, -3268.6, 283.5, -3271.3, 282.7, -3279.1, 284.9, -3284.6, 282.9, -3287.9, 284.2, -3292.5, 285.4,
+      -3294.5, 288.9, -3294.3, 291.3, -3300.4, 295.4, -3301.0, 298.3, -3300.3, 301.4, -3300.7, 303.0, -3307.7, 307.3] ];   // w1117014045
   const WALL = [-1443.3, 246.5, -1422.6, 248.2, -1421.9, 248.3, -1407.4, 253.0, -1401.3, 261.3, -1395.8, 264.0];   // w1476784170
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
   const WK = [[2.4, 0.45, [0.8, 0.8, 0.81], 1, 400], [0.6, 0.3, [0.5, 0.45, 0.36], 0, 115]];
   const T0 = 56, FADE = 8, TILE = 400, FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28];
   // the wall: its cross-section (across -1..1, up 0..1), height, width; its stone at the foot and at the top
   const WP = [[-1, 0], [-0.82, 1], [0.82, 1], [1, 0]], WALL_H = 1.0, WALL_W = 0.45, WB = [0.4, 0.39, 0.36], WT = [0.6, 0.59, 0.55];
-  const CO = World.isunaObcestje = { wall: 'a', keepOut, extra, stats: null };
+  const CO = World.isunaObcestje = { wall: 'a', keepOut, extra, stats: null, kit: null };
   const wallOn = () => CO.wall !== 'b';
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -89,6 +93,7 @@
     let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++;
     const a = Q[k], b = Q[k + 1]; return y + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1);
   };
+  CO.kit = { hash, patch, resample, frame, sm, along, vergeY };   // (js/world-isuna-potok.js lays the stream with the same helpers)
 
   // ---- no trees (nor rocks) on what is drawn here: gore.build calls this before it plants them (after vrPrep) ----
   function keepOut(push) {

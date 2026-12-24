@@ -127,7 +127,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o];
     const atSf = K.atSf;
     const addM = (g, mat, cast, recv) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = recv !== false; m.castShadow = !!cast; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
-    const scen = new K.Chunks(192);   // vertex coloured scenery in 192 m chunks
+    const scen = new K.Chunks(96);   // vertex coloured scenery in 96 m chunks
     // tree / building exclusion (hashed circles) and where the junctions' mouths are
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
@@ -156,7 +156,16 @@
       const slope = (x, z) => Math.hypot(mtGround(x + 3, z) - mtGround(x - 3, z), mtGround(x, z + 3) - mtGround(x, z - 3)) / 6;
       const legs = ctx.legs || [], inLeg = (x, z) => { for (const g of legs) { const dx = x - g.cx, dz = z - g.cz, r = dx * g.ux + dz * g.uz, v = -dx * g.uz + dz * g.ux; if (r > g.r0 - 2 && r < g.rEnd + 4 && Math.abs(v) < g.hw + 3) return true; } return false; };
       const pitRoad = World.api && World.api.pitRoadAt;   // (nothing on the pit road's junctions: tests/browser/pitjoin.test.mjs)
-      const bad = (x, z) => gAt(MG.SD, x, z) < 4 || (ctx.roadMask && ctx.roadMask(x, z)) || inLeg(x, z) || (pitRoad && pitRoad(x, z, 1.5));
+      // nothing on the pit lane either, on the concrete strip behind the pit wall or on the apron in front of the paddock building (mtPits:
+      // the bands reach past the pit wall as past any barrier, so tufts, bushes and the lawn's stripes lay on the lane's asphalt): on the
+      // pits' side from the pit wall (on the way in and out, where the lane is still coming over, from 2.5 m before the lane's edge) out to
+      // 2.5 m past the paved ground (Core Track.pitAt; the junctions themselves: pitRoad above)
+      const PD = def.pit, PB = def.pitBld, pitB = PD ? { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 } : null, pSd = PD && PD[0] < 0 ? -1 : 1, pOut = PB ? PB[2] : 0;
+      if (PD) for (let d = PD[1]; d <= PD[2]; d += 4) for (const o of [0, pSd * (Math.max(pOut, Math.abs(PD[0]) + 3.5) + 3)]) { const p = atSf(sStart + d, o); pitB.x0 = Math.min(pitB.x0, p[0]); pitB.x1 = Math.max(pitB.x1, p[0]); pitB.z0 = Math.min(pitB.z0, p[1]); pitB.z1 = Math.max(pitB.z1, p[1]); }
+      const inPit = (x, z) => { if (!PD || x < pitB.x0 || x > pitB.x1 || z < pitB.z0 || z > pitB.z1) return false;
+        const q = ctx.near(x, z); if (q.i < 0) return false; const dl = q.lat * pSd, p = T.pitAt(q.i * ds); if (!p) return false;
+        return dl > (p.gap ? w + 0.1 : p.t > 0.999 ? p.wall : Math.max(p.wall, p.lin - 2.5)) && dl < Math.max(p.lout, pOut * p.t) + 2.5; };
+      const bad = (x, z) => gAt(MG.SD, x, z) < 4 || (ctx.roadMask && ctx.roadMask(x, z)) || inLeg(x, z) || (pitRoad && pitRoad(x, z, 1.5)) || inPit(x, z);
       World.ext.goreRob({ excluded, root, out }, 'montreal', { gH: mtGround, slope, lc: mtKind, near, bad });
     }, 'mtRob');
     K.crowdFinish(ctx.CR, root, out);
@@ -194,8 +203,25 @@
         I.push(a, c, b, b, c, d);
       }
       if (!I.length) continue;
+      // NIZKA: a 2nd index on the same vertices, every 2nd row and column (8 m), for the chunk when the camera is far from it (the switch at the end);
+      // with skirts 3 m deep along its edges, facing out, over the cracks where it meets a fine chunk (the camera on the fine one's side)
+      const lo = World.api && World.api.LOD && World.api.LOD.tier === 0, Ic = [], sv = new Map();
+      if (lo) {
+        const xs = [], zs = []; for (let i = 0; i < ni; i += 2) xs.push(i); xs.push(ni); for (let j = 0; j < nj; j += 2) zs.push(j); zs.push(nj);
+        const deep = (i0, j0, i1, j1) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (P[(j * W1 + i) * 3 + 1] >= WL - 0.6) return false; return true; };
+        for (let b = 0; b + 1 < zs.length; b++) for (let a = 0; a + 1 < xs.length; a++) { const i0 = xs[a], i1 = xs[a + 1], j0 = zs[b], j1 = zs[b + 1]; if (deep(i0, j0, i1, j1)) continue;
+          const A = j0 * W1 + i0, B = j0 * W1 + i1, Cc = j1 * W1 + i0, Dd = j1 * W1 + i1; Ic.push(A, Cc, B, B, Cc, Dd); }
+        const low = (u) => { let q = sv.get(u); if (q === undefined) { q = P.length / 3; sv.set(u, q); P.push(P[u * 3], P[u * 3 + 1] - 3, P[u * 3 + 2]); Cl.push(Cl[u * 3], Cl[u * 3 + 1], Cl[u * 3 + 2]); U.push(U[u * 2], U[u * 2 + 1]); } return q; };
+        const skirt = (e, out) => { for (let q = 0; q + 1 < e.length; q++) { const u = e[q], v = e[q + 1]; if (Math.max(P[u * 3 + 1], P[v * 3 + 1]) < WL - 0.6) continue; const u2 = low(u), v2 = low(v); if (out) Ic.push(u, v, u2, v, v2, u2); else Ic.push(u, u2, v, v, u2, v2); } };
+        skirt(xs, true); skirt(xs.map(i => nj * W1 + i), false); skirt(zs.map(j => j * W1), false); skirt(zs.map(j => j * W1 + ni), true);
+      }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cl, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
       g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
+      if (lo) {   // (the skirts shaded as the edge above them)
+        const nr = g.attributes.normal; for (const [u, q] of sv) nr.setXYZ(q, nr.getX(u), nr.getY(u), nr.getZ(u));
+        const f = g.index, c = new THREE.Uint16BufferAttribute(Ic, 1);
+        (C.groundLo || (C.groundLo = [])).push({ g, f, c, x0: G.x0 + ci * G.c, x1: G.x0 + (ci + ni) * G.c, z0: G.z0 + cj * G.c, z1: G.z0 + (cj + nj) * G.c });
+      }
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
@@ -209,7 +235,16 @@
         g.get(m[0], m[1]).quadUp([A.x, y(A), A.y], [B.x, y(B), B.y], [Cc.x, y(Cc), Cc.y], [Cc.x, y(Cc), Cc.y], [o[1], o[1], o[1], o[1]], [[A.x / o[2], -A.y / o[2]], [B.x / o[2], -B.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]]]); }
     }
     for (const k in ov) { const o = OV[k]; ov[k].addTo(grp, new THREE.MeshLambertMaterial({ map: o[0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false, true); }
+    // NIZKA: each chunk on its coarse index while its outline lies more than MT_GLOD m from the camera, on its fine one nearer (each frame)
+    // and each chunk of concrete walls (mtWalls, C.wallLo) on its coarse geometry while all its wall points lie that far
+    const GL = C.groundLo;
+    if (GL) { const prev = C.out.dyn.afterCam, D2 = MT_GLOD * MT_GLOD;
+      C.out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (!cam) return; const x = cam.position.x, z = cam.position.z;
+        for (const t of GL) { const dx = Math.max(t.x0 - x, 0, x - t.x1), dz = Math.max(t.z0 - z, 0, z - t.z1), want = dx * dx + dz * dz > D2 ? t.c : t.f; if (t.g.index !== want) t.g.setIndex(want); }
+        if (C.wallLo) for (const t of C.wallLo) { let far = true; for (const q of t.pts) if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < D2) { far = false; break; } const want = far ? t.c : t.f; if (t.m.geometry !== want) t.m.geometry = want; } };
+    }
   }
+  const MT_GLOD = 64;
 
   /* ---- the water: one plane at the water's level (the river, the seaway, the rowing basin, the lake, the canals: the ground keeps it out where
      it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the rip-rap) ---- */
@@ -282,6 +317,7 @@
       return tyreOn[side2(side)][i] ? 2 : 1;
     };
     C.wallKind = kindAt;
+    C.out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, the concrete only)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const conc = [0.9, 0.9, 0.88], concD = [0.62, 0.62, 0.6], W1 = [1, 1, 1];
@@ -308,7 +344,18 @@
           fence[side2(side)][i] = k;
         }
       }
-      addM(gr, rMat, true); addM(gt, tyMat, true);
+      const mr = addM(gr, rMat, true); addM(gt, tyMat, true);
+      if (mr && World.api && World.api.LOD && World.api.LOD.tier === 0) {   // NIZKA: far off, the concrete on every 4th sample (C.wallLo, the switch at the end of mtGroundMesh)
+        const gc = new K.RB(), e = Math.min(c0 + CH, N), pts = [];
+        for (const side of [-1, 1]) { let prev = -1, pk = -2;
+          for (let ii = c0; ii <= e; ii++) { const i = ii % N, k = kindAt(i, side);
+            if (!(ii & 3)) pts.push(Pt(i, side * (side > 0 ? T.br[i] : T.bl[i]), 0));
+            if (prev >= 0 && k !== pk) { if (pk === 1) gc.link(prev, wallRow(gc, i, side), 0, 5); prev = -1; }
+            if (k !== 1) { pk = k; continue; }
+            if ((ii & 3) && ii < e && prev >= 0 && kindAt((ii + 1) % N, side) === 1) continue;
+            const r = wallRow(gc, i, side); if (prev >= 0) gc.link(prev, r, 0, 5); prev = r; pk = k; } }
+        if (!gc.empty) (C.wallLo || (C.wallLo = [])).push({ m: mr, f: mr.geometry, c: gc.geometry(), pts });
+      }
     }
     // the game's own adverts on the concrete walls (tex.sponsors: 4 m boards), where the wall runs straight along the road
     { const sb = new K.Chunks(192, true);
@@ -368,9 +415,9 @@
       quad(gp, s0, s1, oi + 3.18, oi + 3.36, oj + 3.36, oj + 3.18, 0.033, wl);
       if (((q / 2) | 0) % 2 === 0) quad(gp, s0, s1, oi - 3.36, oi - 3.18, oj - 3.18, oj - 3.36, 0.033, wl);
       if (pi.t > 0.999 && pj.t > 0.999) { quad(gp, s0, s1, pi.wall + 0.45, oi - 3.5, oj - 3.5, pj.wall + 0.45, 0.022, [0.72, 0.72, 0.7]);   // (the strip behind the pit wall: concrete)
-        quad(gp, s0, s1, oi + 3.5, PB[2], PB[2], oj + 3.5, 0.022, apC); if (q % 20 === 0) quad(gp, s0, s1, oi + 3.5, oi + 3.7, oj + 3.7, oj + 3.5, 0.03, wl); }
+        quad(gp, s0, s1, oi + 3.5, PB[2], PB[2], oj + 3.5, 0.022, apC); if ((q - PD[1]) % 20 === 0) quad(gp, s0, s1, oi + 3.5, oi + 3.7, oj + 3.7, oj + 3.5, 0.03, wl); }
       else if (pi.t > 0.05) quad(gl, s0, s1, oi + 3.5, Math.max(oi + 3.6, PB[2] * pi.t), Math.max(oj + 3.6, PB[2] * pj.t), oj + 3.5, 0.02, one, true);   // (the way in and out: asphalt out to the building line)
-      if (q % 6 === 0) { const p = atSf(s0, sg * (oi + 2)); exclPush(p[0], p[1], 9.5); }   // (no trees in the lane, on its strip or apron)
+      if ((q - PD[1]) % 6 === 0) { const p = atSf(s0, sg * (oi + 2)); exclPush(p[0], p[1], 9.5); }   // (no trees in the lane, on its strip or apron; counted from PD[1], which is odd here: q % 6 was never 0)
     }
     K.pitJunction(gl, gp, null);   // the deceleration and acceleration lanes, the gores (in the lane's meshes; the ground flat)
     // the 80 km/h line across the lane at its two ends
@@ -555,11 +602,12 @@
     }
     road.addTo(root, aMat, false, true); path.addTo(root, new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), false, true); mark.addTo(root, C.lMat, false, true);
     // street lamps along the roads (static: away from the circuit's junctions)
-    for (const [x, z, a] of lampAt) { if (near(x, z).d < 2 || C.excluded(x, z)) continue; const g = scen.get(x, z);
+    const realLamp = (D.fur && D.fur.street_lamp) || [];   // (a lamp OpenStreetMap maps stands for the generated ones beside it)
+    for (const [x, z, a] of lampAt) { if (near(x, z).d < 2 || C.excluded(x, z) || realLamp.some(l => Math.hypot(l[0] - x, l[1] - z) < 19)) continue; const g = scen.get(x, z);
       cyl(g, x, -0.2, z, 0.09, 8.6, 5, [0.55, 0.56, 0.58], null, 0.06); box(g, x + Math.cos(a) * 1.0, 8.2, z + Math.sin(a) * 1.0, 2.0, 0.1, 0.1, a, [0.55, 0.56, 0.58]); box(g, x + Math.cos(a) * 2.0, 8.0, z + Math.sin(a) * 2.0, 0.7, 0.2, 0.3, a, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
     // the car parks: white bays and parked cars (the teams', the staff's on race day)
     const carG = mtCarGeo(), cars = new K.IChunks(carG, new THREE.MeshLambertMaterial({ vertexColors: true }), 192), R = rng(767);
-    const CARC = [[0.9, 0.9, 0.9], [0.12, 0.12, 0.13], [0.5, 0.52, 0.55], [0.7, 0.1, 0.1], [0.15, 0.25, 0.55], [0.78, 0.78, 0.8], [0.3, 0.32, 0.35], [0.95, 0.95, 0.95]];
+    const CARC = [[0.9, 0.9, 0.9], [0.62, 0.64, 0.68], [0.5, 0.52, 0.55], [0.74, 0.14, 0.13], [0.24, 0.4, 0.7], [0.78, 0.78, 0.8], [0.72, 0.68, 0.58], [0.95, 0.95, 0.95]];
     let nCars = 0;
     for (const [cl, ring] of D.lu) { if (cl !== 'parking') continue;
       let best = 0, ux = 1, uz = 0; for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; } }
@@ -584,7 +632,8 @@
   }
 
   /* ---- the buildings of the island and round it (OSM outlines and heights): walls in their kind's colours, a band of windows on every
-     floor, a flat roof with a darker rim; the big pavilions by the hairpin clad in aluminium fins (plain, no name); the geodesic dome on
+     floor, a flat roof with a darker rim; the casino (a former exhibition pavilion by the last straight, OSM outline, about 8 floors) clad in
+     tall aluminium fins (plain, no name); the geodesic dome on
      Île Sainte-Hélène; the rest of the town within 2 km as boxes (OSM) ---- */
   const BCOL = [[0.86, 0.8, 0.7], [0.74, 0.62, 0.52], [0.8, 0.8, 0.78], [0.9, 0.89, 0.85], [0.72, 0.72, 0.7], [0.66, 0.6, 0.55], [0.88, 0.88, 0.86]];
   const BDEF = [6, 12, 10, 5.5, 8, 14, 7.5];
@@ -596,7 +645,7 @@
       if (near(cx, cz).d < 1) continue;
       const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
       const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(cx), Math.round(cz))), y0 = Math.max(mtGround(cx, cz), -0.3) + (mh || 0) - 0.2, y1 = y0 + 0.2 + H;
-      const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 290, cz + 1390) < 260;
+      const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 195, cz + 405) < 30;   // (only the casino's main body)
       const g = scen.get(cx, cz), ins = [cx, (y0 + y1) / 2, cz], floors = H > 5 ? Math.max(1, Math.floor(H / 3.6)) : 0;
       // the walls (and the fins or the windows)
       for (let k = 0; k < ring.length; k++) {
@@ -656,6 +705,12 @@
     const { root, near } = C, G = MG, R = rng(1967), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const IC = [0, 1, 2].map(k => new K.IChunks(mtTreeGeo(k), mat, 256));
     const roadM = C.roadMask; let n = 0;
+    // the single trees OSM has, each on its own spot, before the scattered ones (which keep off them)
+    const Ro = rng(1976);
+    for (const [x, z] of C.D.trees || []) {
+      const q = near(x, z); if (q.d < 1.5 || C.excluded(x, z)) continue;
+      const h = 8 + Ro() * 6, tone = 0.85 + 0.3 * Ro(); IC[0].add(x, mtGround(x, z) - 0.1, z, Ro() * TAU, h, h, [tone, tone, tone * 0.95]); C.exclPush(x, z, 4); n++;
+    }
     for (let j = 1; j < G.nz - 1; j += 2) for (let i = 1; i < G.nx - 1; i += 2) {
       const k = j * G.nx + i, kd = G.kind[k]; if (G.wet[k] || kd === 4 || kd === 5 || kd === 7) continue;
       const p = kd === 1 ? 0.5 : kd === 0 ? 0.06 : kd === 6 ? 0.1 : 0.015; if (R() > p) continue;
@@ -739,16 +794,53 @@
     if (!gm.empty) { const m = new THREE.Mesh(gm.geometry(), lMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     // OSM's own street furniture round the circuit: inside the barriers knockable, outside it as scenery (hydrants, bollards, benches, signs)
     const F = C.D.fur || {}, KN = { fire_hydrant: 'hydrant', bollard: 'bollard', waste_basket: 'bin', street_lamp: 'lamp', traffic_signals: 'signal' };
-    for (const cl in F) for (const [x, z] of F[cl]) {
+    const steel = [0.5, 0.52, 0.55], wood = [0.5, 0.36, 0.22];
+    const inBld = (x, z) => (C.D.bld || []).some(b => K.inPoly(b[4], x, z));   // (OSM also maps what stands under a building's roof)
+    for (const cl in F) for (const [x, z, f] of F[cl]) {
       const q = near(x, z);
       if (q.d < -0.7 && Math.abs(q.lat) > w + 0.8 && KN[cl]) { prop(KN[cl], x, z, 0); continue; }
       if (q.d < 0.6) continue;
       const g = scen.get(x, z), y = mtGround(x, z);
       if (cl === 'fire_hydrant') { cyl(g, x, y, z, 0.16, 0.6, 6, [0.82, 0.1, 0.08], [0.93, 0.93, 0.9]); }
       else if (cl === 'bollard') cyl(g, x, y, z, 0.1, 0.95, 6, [0.25, 0.26, 0.28], [1, 0.8, 0.1]);
-      else if (cl === 'bench') { box(g, x, y + 0.4, z, 1.8, 0.08, 0.5, hash(x, z) * TAU, [0.5, 0.36, 0.22]); box(g, x, y, z, 1.6, 0.4, 0.06, hash(x, z) * TAU, [0.3, 0.3, 0.32]); }
+      else if (cl === 'bench') {   // (its back turned from the path: f is the way to the nearest one)
+        const a = f + Math.PI / 2, bx = Math.cos(f), bz = Math.sin(f);
+        box(g, x, y + 0.4, z, 1.8, 0.08, 0.5, a, wood); box(g, x, y, z, 1.6, 0.4, 0.06, a, [0.3, 0.3, 0.32], null, true); box(g, x - bx * 0.26, y + 0.55, z - bz * 0.26, 1.8, 0.34, 0.06, a, wood); }
+      else if (cl === 'picnic_table') { if (C.excluded(x, z)) continue; const nx = -Math.sin(f), nz = Math.cos(f);
+        box(g, x, y + 0.7, z, 1.8, 0.07, 0.75, f, wood, [0.6, 0.45, 0.29]); box(g, x, y, z, 1.2, 0.7, 0.1, f, [0.4, 0.29, 0.18], null, true);
+        for (const e of [-0.72, 0.72]) { box(g, x + nx * e, y + 0.42, z + nz * e, 1.8, 0.06, 0.28, f, wood, [0.6, 0.45, 0.29]); }
+        exclPush(x, z, 2.6); }
+      else if (cl === 'lift_gate') { box(g, x, y, z, 0.35, 1.05, 0.35, f, [0.9, 0.72, 0.15]); box(g, x - Math.sin(f) * 2.2, y + 0.9, z + Math.cos(f) * 2.2, 4.4, 0.1, 0.06, f + Math.PI / 2, [0.93, 0.93, 0.92]); }
+      else if (cl === 'gate') { const a = f + Math.PI / 2, cx = Math.cos(a), cz = Math.sin(a); for (const e of [-1.9, 1.9]) box(g, x + cx * e, y, z + cz * e, 0.12, 1.3, 0.12, a, steel, null, true);
+        for (const h of [0.35, 0.75, 1.15]) box(g, x, y + h, z, 3.7, 0.06, 0.05, a, steel); }
+      else if (cl === 'bus_stop') { box(g, x, y, z, 0.08, 2.6, 0.08, f, steel, null, true); box(g, x, y + 2.0, z, 0.05, 0.6, 0.45, f + Math.PI / 2, [0.2, 0.4, 0.75]); }
+      else if (cl === 'bicycle_parking') { const a = f + Math.PI / 2, cx = Math.cos(a), cz = Math.sin(a); for (let e = -1.6; e <= 1.7; e += 0.8) { const px = x + cx * e, pz = z + cz * e, dx = Math.cos(f) * 0.35, dz = Math.sin(f) * 0.35;
+        for (const k of [-1, 1]) box(g, px + dx * k, y, pz + dz * k, 0.05, 0.8, 0.05, f, steel, null, true); box(g, px, y + 0.8, pz, 0.75, 0.05, 0.05, f, steel); } }
       else if (cl === 'information' || cl === 'stop' || cl === 'give_way') { box(g, x, y, z, 0.07, 2.2, 0.07, 0, [0.4, 0.4, 0.42]); box(g, x, y + 1.6, z, 0.06, 0.6, 0.6, hash(x, z) * TAU, cl === 'stop' ? [0.85, 0.1, 0.1] : [0.2, 0.4, 0.75]); }
       else if (cl === 'drinking_water') cyl(g, x, y, z, 0.2, 0.95, 6, [0.3, 0.45, 0.35], [0.5, 0.52, 0.55]);
+      else if (cl === 'vending_machine') {   // (a plain drinks machine, its front to the circuit; no signs. OSM's toilets are all rooms inside the buildings: not drawn)
+        if (C.excluded(x, z) || inBld(x, z)) continue; const i = T.nearestIdx(x, z), a = Math.atan2(T.tz[i], T.tx[i]), sg = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? -1 : 1, nx = T.nx[i] * sg, nz = T.nz[i] * sg;
+        box(g, x, y, z, 0.95, 1.85, 0.8, a, [0.27, 0.43, 0.62], [0.7, 0.72, 0.74], true); box(g, x + nx * 0.41, y + 0.55, z + nz * 0.41, 0.78, 1.15, 0.04, a, [0.86, 0.88, 0.9], null, true); }
+      else if (cl === 'waste_basket') cyl(g, x, y, z, 0.26, 0.9, 8, [0.3, 0.42, 0.34], [0.22, 0.24, 0.24]);
+      else if (cl === 'street_lamp') { const i = T.nearestIdx(x, z), sg = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? -1 : 1, a = Math.atan2(T.nz[i] * sg, T.nx[i] * sg);   // (a path lamp, its arm to the circuit)
+        cyl(g, x, y, z, 0.09, 6.2, 6, steel, steel, 0.06); box(g, x + Math.cos(a) * 0.6, y + 6.1, z + Math.sin(a) * 0.6, 1.3, 0.1, 0.22, a, steel, [0.86, 0.86, 0.8]); }
+      else if (cl === 'bicycle_rental') {   // (a bicycle hire station: a rail along the path, eight docks and a pay post; no signs)
+        if (C.excluded(x, z) || inBld(x, z)) continue; const cx = Math.cos(f), cz = Math.sin(f);
+        box(g, x, y, z, 7.4, 0.08, 0.5, f, [0.52, 0.54, 0.56]);
+        for (let e = -3.15; e < 3.2; e += 0.9) box(g, x + cx * e, y + 0.08, z + cz * e, 0.14, 0.72, 0.3, f, [0.64, 0.66, 0.68], [0.25, 0.47, 0.7], true);
+        box(g, x - cx * 4.1, y, z - cz * 4.1, 0.35, 1.7, 0.25, f, [0.58, 0.6, 0.62], [0.25, 0.47, 0.7], true); exclPush(x, z, 4.2); }
+    }
+    // OSM's fences, railings, hedges and chains in the park (D.lines): posts and rails every 3 m; not where a side road's leg, a stand or a house is
+    for (const [kind, pts] of C.D.lines || []) for (let k = 0; k + 1 < pts.length; k++) {
+      const [ax, az] = pts[k], [bx, bz] = pts[k + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 3)), yaw = Math.atan2(bz - az, bx - ax), sl = l / m;
+      for (let e = 0; e < m; e++) {
+        const t = (e + 0.5) / m, x = ax + (bx - ax) * t, z = az + (bz - az) * t, q = near(x, z); if (q.d < 1 || q.d > 140 || C.excluded(x, z) || mtGround(x, z) < -0.3) continue;
+        const g = scen.get(x, z), y = mtGround(x, z), px = ax + (bx - ax) * e / m, pz = az + (bz - az) * e / m;
+        if (kind === 'hedge') { box(g, x, y - 0.1, z, sl + 0.1, 1.3 + 0.12 * hash(x, z), 0.8, yaw, [0.22, 0.36, 0.17], [0.29, 0.45, 0.21], true); continue; }
+        const h = kind === 'fence' ? 1.5 : kind === 'chain' ? 0.8 : 1.05, c = kind === 'fence' ? [0.56, 0.58, 0.58] : [0.62, 0.64, 0.66];
+        box(g, px, y, pz, 0.07, h, 0.07, yaw, c, null, true);
+        for (const r of kind === 'chain' ? [0.62] : kind === 'fence' ? [0.12, 0.8, 1.45] : [0.5, 1.0]) box(g, x, y + r, z, sl, 0.05, 0.04, yaw, c, null, true);
+      }
     }
   }
 
@@ -785,7 +877,7 @@
       for (const m of [bm, ba]) { m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op >= 0.99; } };
   }
 
-  /* ---- the Olympic rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
+  /* ---- the rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
      tower and its small stand; boathouses come from OSM ---- */
   function mtBasin(C) {
     const B = C.D.water.filter(w => w[0] === 'basin').map(w => w[1][0]).sort((a, b) => b.length - a.length)[0]; if (!B) return;

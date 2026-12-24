@@ -8,20 +8,20 @@ const Sfx = (function () {
   let noiseBuf = null;
   let eng = null, ai = [], squeal = null, rumble = null, wind = null, curbV = null, rainV = null, hiss = null, heli = null, echo = null;
   let gravel = null, spray = null, crowd = null, lastT = 0, pudPrev = false;
-  let stands = null, jet = null, tun = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
+  let stands = null, jet = null, tun = null, stEcho = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
   let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
-  function create() {
+  function create(hint) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { return false; } }
+    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { W.err = errName(e); return false; } }
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     duck = ctx.createGain(); duck.gain.value = 1;   // under the commentator (setDuck): after the compressor, which would otherwise win most of the cut back
     master.connect(comp); comp.connect(duck); duck.connect(ctx.destination);
-    bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master); // race sounds (muted when paused)
+    bus = ctx.createGain(); bus.gain.value = running ? 1 : 0; bus.connect(master); // race sounds (muted when paused)
     // noise buffer
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -36,7 +36,7 @@ const Sfx = (function () {
     hiss = noiseVoice('bandpass', 1400, 0.8);
     heli = heliVoice(); echo = echoFx();
     gravel = noiseVoice('bandpass', 2600, 0.7); spray = noiseVoice('highpass', 1500, 0.5); crowd = crowdVoice();
-    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
+    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); stEcho = standFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
     return true;
   }
   function shaperCurve(k) {
@@ -67,7 +67,7 @@ const Sfx = (function () {
   };
   const CAR_ENG = { p206: 'i4', pico: 'i4t', vortex: 'b4t', kaze: 'i6t', strega: 'v6', rally: 'al4', formula: 'v10', muscle: 'v8', truck: 'v8t', lm: 'v8r', ev: 'ev' };
   const engKind = (c) => c.police ? 'v8' : CAR_ENG[c.m.id] || (c.m.ev ? 'ev' : c.m.snd === 'v8' ? 'v8' : 'i4');
-  const waves = {};
+  let waves = {};
   function engWave(k) {   // the wave of one engine cycle (cached per type)
     if (waves[k]) return waves[k];
     const E = ENG[k], H = 48, re = new Float32Array(H + 1), im = new Float32Array(H + 1), R = Core.rng(k.length * 131 + E.cyl * 7);
@@ -220,6 +220,49 @@ const Sfx = (function () {
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.09 * vol, now + 0.02); g.gain.setValueAtTime(0.09 * vol, now + dur); g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.06);
     for (const f of [f0, f0 * 1.25]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(lp); o.start(now); o.stop(now + dur + 0.08); }
     lp.connect(g); if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan || 0, -1, 1); g.connect(pn); pn.connect(bus); } else g.connect(bus);
+  }
+  // the endless drive: a vehicle of the traffic going by (vol 0..1 by the room left and the speed between the two; x, z where it is; big: a
+  // bus or a lorry, lower; rel m/s the speed between them: a quicker one shorter and its fall steeper): the rush of its air, a band of noise
+  // swept down (its Doppler shift), and its engine's low drone falling with it, on its side of the camera
+  function passBy(vol, x, z, big, rel) {
+    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(vol) || vol <= 0.02) return;
+    const now = ctx.currentTime, v = clamp(vol, 0, 1), dur = clamp(0.95 - (rel || 0) / 80, 0.45, 0.95), up = dur * 0.4, f0 = big ? 1400 : 2300;
+    const cam = typeof Render !== 'undefined' ? Render.camera : null;
+    let pan = 0; if (cam) { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z; pan = clamp((dx * e[0] + dz * e[2]) / Math.max(Math.hypot(dx, dz), 4), -0.85, 0.85); }
+    const pn = mkPan(0); if (pn.pan) { pn.pan.setValueAtTime(pan, now); pn.pan.linearRampToValueAtTime(pan * 0.5, now + dur); } pn.connect(bus);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f0 * 0.32, now + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.22 * v, now + up); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp); bp.connect(g); g.connect(pn); src.start(now, Math.random() * 1.5); src.stop(now + dur + 0.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; const h = big ? 62 : 105;
+    o.frequency.setValueAtTime(h * 1.12, now); o.frequency.setValueAtTime(h * 1.12, now + up * 0.8); o.frequency.exponentialRampToValueAtTime(h * 0.86, now + up * 1.4);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = big ? 380 : 520; lp.Q.value = 0.7;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime((big ? 0.13 : 0.08) * v, now + up); g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(lp); lp.connect(g2); g2.connect(pn); o.start(now); o.stop(now + dur + 0.05);
+  }
+  // the endless drive: seconds on the clock (add s; k 'pass', 'near' or 'vnear'): a bell's chime rising, a note more the more seconds
+  // (one under 1 s, up to four at 4 s and more), pitched higher and richer for a close pass (near: a fifth above with an octave's shimmer;
+  // vnear: higher again, its overtones brighter and a sparkle of noise on top). None for no seconds.
+  function bonus(add, k) {
+    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(add) || add <= 0) return;
+    const now = ctx.currentTime, n = add >= 4 ? 4 : add >= 2.5 ? 3 : add >= 1 ? 2 : 1, semi = k === 'vnear' ? 7 : k === 'near' ? 4 : 0;
+    const base = 784 * Math.pow(2, semi / 12) * (1 + Math.min(add, 8) / 40), step = [1, 1.25, 1.5, 2], gap = 0.075, rich = k === 'vnear' ? 2 : k === 'near' ? 1 : 0;
+    const out = ctx.createGain(); out.gain.value = 0.16; out.connect(master);
+    for (let j = 0; j < n; j++) {
+      const t = now + j * gap, f = base * step[j], dur = j === n - 1 ? 0.55 : 0.22;
+      const parts = rich === 2 ? [[1, 1], [2, 0.35], [3.01, 0.18], [4.2, 0.08]] : rich === 1 ? [[1, 1], [2, 0.3], [3.01, 0.1]] : [[1, 1], [2.76, 0.12]];
+      for (const [m, a] of parts) {
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * m;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / Math.sqrt(m));
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+      }
+    }
+    if (rich === 2) {
+      const t = now + (n - 1) * gap, src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t, Math.random()); src.stop(t + 0.32);
+    }
   }
   // someone on foot (or on a bicycle) knocked down: a dull, soft thump
   function thud(v) {
@@ -662,6 +705,27 @@ const Sfx = (function () {
     return { send };
   }
 
+  // the engine thrown back off a circuit's grandstand (Aguascalientes: STAND_ECHO below): two short slaps, the stand's front (~11 m off the
+  // centre line: ~0.065 s there and back) and its suites above and behind (~0.13 s); the concrete sends back no deep rumble
+  function standFx() {
+    const send = ctx.createGain(); send.gain.value = 0;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    send.connect(hp); hp.connect(lp);
+    for (const [t, f, g] of [[0.065, 0.14, 0.7], [0.13, 0.1, 0.45]]) { const d = ctx.createDelay(0.3), fb = ctx.createGain(), o = ctx.createGain(); d.delayTime.value = t; fb.gain.value = f; o.gain.value = g; lp.connect(d); d.connect(fb); fb.connect(d); d.connect(o); o.connect(bus); }
+    eng.out.connect(send);
+    return { send };
+  }
+  // where a circuit's stands throw the engine back: [from, to (m after the start line, may run past the lap's end), level] (Aguascalientes:
+  // js/world-aguascalientes.js AG_STAND, the main grandstand outside the front stretch from the end of Turn 4 round past the line, and AG_BLE,
+  // the small open stand outside Turn 4, farther off and lower; elsewhere the open plateau sends nothing back)
+  const STAND_ECHO = { aguascalientes: [[1215, 1250, 0.45], [1275, 1574, 1]] };
+  function standLevel(T, s) {
+    const E = T && T.def && STAND_ECHO[T.def.id]; if (!E || !(s > -1e8)) return 0;
+    const L = T.len; let v = 0;
+    for (const [a, b, w] of E) for (const q of [s, s + L, s - L]) v = Math.max(v, w * Core.sstep(a - 15, a + 5, q) * (1 - Core.sstep(b - 5, b + 15, q)));
+    return v;
+  }
+
   /* ---- FLEET: the engine presets (Core.SND_KINDS; a registered vehicle's model.sndP = { kind, hz, turbo 0..1, loud }). A preset is one
      engine cycle (720 degrees of crank on a four-stroke, two turns of a two-stroke's, three turns of a rotary's shaft: every face of both
      rotors) drawn as exhaust pulses: each firing at its crank angle with its own strength (a bank's longer pipe, a manifold's uneven
@@ -905,7 +969,7 @@ const Sfx = (function () {
   let kitPl = null, plM = null;   // the player's voice with a preset (and its model while it plays)
   const kitAI = [null, null, null];   // the nearest rivals' (pinned to their cars while they stay among the three nearest)
   const kitW = [], aiSeen = [null, null, null];   // (update's list of the rivals with a preset among the three nearest; what each one plays: Sfx.levels)
-  const engTaps = () => [echo && echo.send, tun && tun.send, atmo && atmo.x && atmo.x.hp];   // (the player's engine feeds the Pikes echo, a tunnel's ring, the rock slap)
+  const engTaps = () => [echo && echo.send, tun && tun.send, atmo && atmo.x && atmo.x.hp, stEcho && stEcho.send];   // (the player's engine feeds the Pikes echo, a tunnel's ring, the rock slap, a grandstand's)
   function kitPlayer(P, M, revInput, dt) {
     set(eng.out.gain, 0, 0.02); set(eng.tg.gain, 0, 0.02);   // (the old voice silent)
     if (!kitPl) kitPl = kitVoice(ctx, bus, 1.0, false, engTaps());
@@ -1128,7 +1192,7 @@ const Sfx = (function () {
     return m ? dClang(R, m[1], +m[2]) : D_MAKE[name](R);
   }
   const dBuf = (name) => made('d:' + name, () => dMake(name));   // a one-shot's or a loop's buffer (made now if prep has not made it yet)
-  const dBurning = (c) => typeof Render !== 'undefined' && Render.burning ? Render.burning(c) : c.dmgMode > 0 && c.dmg >= 0.99;   // (on fire: the renderer decides, as for the commentator; without it a total wreck)
+  const dBurning = (c) => typeof Render !== 'undefined' && Render.burning ? Render.burning(c) : c.dmgMode > 0 && c.dmg >= 0.99 && !!(c.wreck && c.wreck.dnf && c.wreck.stop) && Math.abs(c.speed) < 0.5;   // (on fire: the renderer decides, as for the commentator; without it a total wreck out of the race and standing)
   function dSnap(c, t) {   // what a car is like now (its first frame, or after a repair: nothing to tell)
     const L = {}, W = c.wreck; let n = 0; if (c.lost) for (const k in c.lost) { L[k] = 1; n++; }
     return { rep: c.repairN || 0, fix: W ? W.fix : 0, wl: W ? W.wl : 0, n, L, win: [0, 1, 2, 3].map(k => (c.winOut && c.winOut[k] ? 1 : 0)), crunch: c.dmg >= 0.98, fire: dBurning(c) ? t : null, fired: false };
@@ -1268,7 +1332,7 @@ const Sfx = (function () {
      the browser). Nothing with the sound off ---- */
   const PREP_IDLE = 3, PREP_RACE = 1.5, PREP_FRAME = 2.5;
   let prepQ = null, waveQ = [], idleT = 0;
-  const prepRaces = new WeakSet();   // (the races already seen: raceKinds once each; not kept alive by it)
+  let prepRaces = new WeakSet();   // (the races already seen: raceKinds once each; not kept alive by it)
   const prepS = { slices: 0, ms: 0, max: 0 };   // (Sfx.levels: how it went)
   function prepInit() {
     prepQ = [['noise', () => kitNoiseGen(ctx)]];
@@ -1304,11 +1368,12 @@ const Sfx = (function () {
 
   function resume() {
     if (!ctx && !create()) return;
-    if (ctx.state !== 'running') { try { ctx.resume(); } catch (_) { } }
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); } }   // (refused: heal and watch try again)
     idleKick();
   }
   function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
   function setRunning(v) { // race sounds audible?
+    if (v && !running) { W.t = 0; W.bad = 0; W.tries = 0; }   // (watch: from the start again)
     running = !!v;
     if (bus) bus.gain.setTargetAtTime(running ? 1 : 0, ctx.currentTime, running ? 0.08 : 0.03);
     idleKick();
@@ -1324,9 +1389,85 @@ const Sfx = (function () {
   // a car falling as a body down a slope (Padec čez rob, Core fallBody): its own step does not run, so its revs, its throttle and what was
   // under its wheels are still those of the edge it went over: its engine idles meanwhile, and no tyre or wheel of it is heard on a road
   const falls = (c) => !!(c.fall && c.fall.b);
+  // Los Caracoles: the engine's echo by the place (docs/proge/caracoles.md, Zvok): from the terrain the world draws (World's groundH, the
+  // Copernicus DEM GLO-30), how steeply the slopes rise beside the road within 600 m on either side, every 25 m, once per built world: loud under the
+  // rock wall over the river at the start and on the ladder and the traverses below the mountain, faint on the open Llano La Calavera and at Portillo
+  let caE = null;
+  function caEcho(T, W, s) {
+    if (!W || typeof W.groundH !== 'function' || !T.px) return 0.16;
+    if (!caE || caE.W !== W || caE.T !== T) {
+      const G = W.groundH, D = 25, n = Math.max(2, Math.ceil(T.len / D)), a = new Float32Array(n);
+      for (let k = 0; k < n; k++) {
+        const i = T.idx(Math.min(T.len - 0.01, k * D)), y = T.hy[i]; let m = 0;
+        for (const sd of [-1, 1]) for (let o = 40; o <= 600; o += 20) { const h = G(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) - y; if (Number.isFinite(h) && h / o > m) m = h / o; }
+        a[k] = Core.sstep(0.15, 0.75, m);
+      }
+      const b = new Float32Array(n);   // (eased over ~100 m: no jumps between two samples)
+      for (let k = 0; k < n; k++) { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += a[j]; c++; } b[k] = t / c; }
+      caE = { W, T, b, D };
+    }
+    const f = Math.max(0, Math.min(caE.b.length - 1.001, s / caE.D)), k = Math.floor(f), u = f - k;
+    return 0.08 + 0.22 * (caE.b[k] + (caE.b[k + 1] - caE.b[k]) * u);
+  }
 
   // per-frame update
+  // a context left suspended or interrupted while the race runs (a phone: the screen locked and back, the system's audio taken by another
+  // app or the speech, a resume refused before the first tap): resumed again from the race's frames, at most once a second, while the
+  // page is shown (the page's earlier tap allows it); without it the race stayed silent until a tap, the garage having its own context
+  let reTry = 0;
+  function heal() {
+    if (!running || (typeof document !== 'undefined' && document.hidden)) return;
+    const t = performance.now(); if (t - reTry < 1000) return; reTry = t;
+    try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); }
+  }
+  // is the race really heard? (popravek 22. 12.: still no sound in any race on a phone, while the garage and the menu's music, each with a
+  // context of its own, played.) Once a second while the race runs, the sound is on and the page is shown: the context runs, its clock goes
+  // on (at least half as fast as the real one), the two gains on the way out stand where they belong, and something comes out of the last
+  // node (the player's engine is always heard). A gain that stands wrong is set again. A context dead for ~3 s (it refuses to resume, its
+  // clock stands, silence or not a number at its end) is not waited for any longer: closed, and a new one built with all the voices, with the
+  // larger buffer ('playback': a phone too slow for the small one gets its sound too). Each further try waits twice as long (3, 6, ... 96 s),
+  // a new race or the end of a pause starts from 3 s again
+  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '', err: '', rate: -1, top: 0, out: '' };
+  const errName = (e) => String((e && (e.name || e.message)) || e).replace(/\s+/g, '_').slice(0, 40);   // (the last refusal of the sound, for the report: health)
+  let ear = null, earB = null;
+  function regain(g, v) { if (g.gain.value > v * 0.5) return; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ctx.currentTime); W.why = 'gain'; }
+  function peakOut() {   // the loudest sample at the way out now (-1: this browser cannot say; NaN: broken)
+    try {
+      if (!ear || ear.context !== ctx) { ear = ctx.createAnalyser(); ear.fftSize = 2048; duck.connect(ear); return -1; }
+      if (!earB) earB = new Float32Array(2048);
+      ear.getFloatTimeDomainData(earB);
+      let m = 0; for (let i = 0; i < earB.length; i++) { const a = Math.abs(earB[i]); if (!(a <= m)) m = a; if (m !== m) break; }
+      return m;
+    } catch (_) { return -1; }
+  }
+  function watch() {
+    if (!running || !enabled || (typeof document !== 'undefined' && document.hidden)) { W.t = 0; return; }
+    const t = performance.now(), el = t - W.t; if (W.t && el < 1000) return;
+    const c = ctx.currentTime, dc = c - W.clock, first = !W.t || el > 5000; W.t = t; W.clock = c;
+    if (first) { W.bad = 0; return; }   // (after a pause or a long frame: measured from now on)
+    W.rate = dc / (el / 1000); W.out = [master, bus, duck].map(g => +g.gain.value.toFixed(2)).join('/');
+    let ok = ctx.state === 'running';
+    if (!ok) W.why = ctx.state;
+    else if (dc < el / 2000) { ok = false; W.why = 'clock'; }
+    else {
+      regain(master, volume); regain(bus, 1);
+      W.peak = peakOut(); if (W.peak > W.top) W.top = W.peak; if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
+    }
+    if (ok) { W.bad = 0; return; }
+    if (++W.bad >= 3 * 2 ** Math.min(5, W.tries)) { W.tries++; rebuild(); }
+  }
+  function rebuild() {   // a new context in place of a dead one: every voice and every time of the old one let go
+    const old = ctx; W.n++; W.t = 0; W.bad = 0;
+    pitFreeAll(); waves = {};
+    if (!create('playback')) { ctx = old; return; }
+    samba = atmo = kitPl = plM = null; kitAI.fill(null); dFireV.fill(null); dScrV.fill(null); dLive.length = 0;
+    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet();
+    try { const p = old.close(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+    resume();
+  }
   function update(race, player, view, revInput) {
+    if (ctx && race) watch();
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') heal();
     if (!ctx || ctx.state !== 'running' || !player) return;
     const tNow = ctx.currentTime, dt = clamp(tNow - lastT, 0, 0.1), tU = performance.now(); lastT = tNow;
     const M = player.m, fb = falls(player);
@@ -1417,9 +1558,12 @@ const Sfx = (function () {
     // Pikes Peak: the engine echoes among the rocks above the treeline; the TV helicopter (World's dyn.pk: Pikes Peak's, and Ouninpohja's
     // that follows the car the whole run) by its distance to the camera
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder)
+    const ech = race && race.track && race.track.def && race.track.def.echo;   // (a track's own stretches under rock walls, def.echo: [from, to (m after the start line), level])
+    let ev = 0; if (ech && player.q) { const dq = player.q.s - race.track.startS; for (const z of ech) ev = Math.max(ev, z[2] * Core.sstep(z[0] - 30, z[0], dq) * (1 - Core.sstep(z[1], z[1] + 30, dq))); }
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? caEcho(race.track, Wd, player.q ? player.q.s : 0) : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
+    set(stEcho.send.gain, 0.3 * standLevel(race && race.track, player.q ? player.q.s : -1e9), 0.12);   // (a grandstand's slap: STAND_ECHO)
     const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Styria circuit's: dyn.air)
     let hv = 0, hp = 0;
     if (pk && pk.heli && (pk.on || (pk.follow && pk.heli.visible))) {
@@ -1437,6 +1581,7 @@ const Sfx = (function () {
     sambaStep(race, player, W, cam);   // (Rio: the samba group by the main stand)
     if (race) pitStep(race, player, cam);   // (the player's pit stop: the guns, the jacks, the release, the hose, the limiter)
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.step(ctx, bus, race, player, cam, { crowd: cl, stands: stands.lev || 0, tunnel: tun.send.gain.value, pikes, en: enabled, run: running });   // (the sounds by the road: js/sfx-okolje.js)
+    if (typeof SfxFurka !== 'undefined') SfxFurka.step(ctx, bus, race, player, cam, enabled && running);   // (Furka: the altitude's own sound, js/sfx-furka.js)
     // the Styria circuit's jets before the start: a roar by the distance to the nearest one
     let jv = 0; const A = W && W.dyn && W.dyn.air;
     if (A && A.t0 >= 0) for (const m of A.jets) if (m.visible) { const q = m.position, lx = cam ? cam.position.x : player.x, ly = cam ? cam.position.y : 0, lz = cam ? cam.position.z : player.z; jv = Math.max(jv, clamp(1 - Math.hypot(q.x - lx, q.y - ly, q.z - lz) / 420, 0, 1) ** 2); }
@@ -1766,9 +1911,10 @@ const Sfx = (function () {
     if (!ctx) return;
     for (const v of [eng, ...ai]) { set(v.out.gain, 0, 0.02); set(v.tg.gain, 0, 0.02); v.car = null; }
     for (const v of [squeal, rumble, wind, curbV, rainV, hiss, heli, gravel, spray, crowd, stands, jet, sirenV, radioV]) set(v.out.gain, 0, 0.02);
-    set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02);
+    set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02); set(stEcho.send.gain, 0, 0.02);
     if (samba) { set(samba.out.gain, 0, 0.02); samba.next = 0; }
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.silence();
+    if (typeof SfxFurka !== 'undefined') SfxFurka.silence();
     if (atmo) atmoOff(0.02);
     for (const V of [kitPl, ...kitAI]) if (V) kitOff(V, 0.02);   // (the fleet's: the engines with a preset, the fires and the hubs)
     for (const v of [...dFireV, ...dScrV]) if (v) { set(v.g.gain, 0, 0.02); if (v.amg) set(v.amg.gain, 0, 0.02); v.car = null; }
@@ -1776,7 +1922,7 @@ const Sfx = (function () {
     if (duck) { duckOn = false; set(duck.gain, 1, 0.05); }
   }
 
-  const levels = () => ctx ? { duck: +duck.gain.value.toFixed(3), samba: samba ? +samba.lev.toFixed(3) : 0, stands: stands.lev, standsGain: stands.out.gain.value, tunnel: tun.send.gain.value, radio: radioV.out.gain.value, pk: atmo && atmo.x ? { ready: !atmo.gen && !atmo.x.gen, crunch: atmo.x.cr.map(c => +c.g.gain.value.toFixed(4)), slap: atmo.x.sG.gain.value, far: atmo.x.fG.gain.value, gust: atmo.x.wo.gain.value, wind: atmo.wo.gain.value, crowd: [atmo.cL.gain.value, atmo.cR.gain.value], cheer: atmo.p7.L.map(l => l.g.gain.value), cheerEv: [atmo.p7.nH, atmo.p7.nW] } : null,   // (tests: the crowd's and the tunnel's levels now,
+  const levels = () => ctx ? { duck: +duck.gain.value.toFixed(3), samba: samba ? +samba.lev.toFixed(3) : 0, stands: stands.lev, standsGain: stands.out.gain.value, tunnel: tun.send.gain.value, standEcho: stEcho.send.gain.value, radio: radioV.out.gain.value, pk: atmo && atmo.x ? { ready: !atmo.gen && !atmo.x.gen, crunch: atmo.x.cr.map(c => +c.g.gain.value.toFixed(4)), slap: atmo.x.sG.gain.value, far: atmo.x.fG.gain.value, gust: atmo.x.wo.gain.value, wind: atmo.wo.gain.value, crowd: [atmo.cL.gain.value, atmo.cR.gain.value], cheer: atmo.p7.L.map(l => l.g.gain.value), cheerEv: [atmo.p7.nH, atmo.p7.nW] } : null,   // (tests: the crowd's and the tunnel's levels now,
     engine: plM && kitPl && kitPl.tg ? { kind: 'kit', preset: kitPl.kind, wave: 'custom', f: kitPl.tg.ff, gain: kitPl.tg.gain, lope: kitPl.tg.lope, lp: kitPl.tg.lp, fs: kitPl.tg.fs.slice(), boost: kitPl.tg.boost || 0, shots: Object.assign({}, kitPl.n) }
       : eng ? { kind: eng.kind, preset: eng.kind, f: eng.o.frequency.value, gain: eng.out.gain.value, fs: [eng.o, eng.pm, eng.tw].map(o => o.frequency.value).concat(eng.lp.frequency.value, eng.nb.frequency.value) } : null,   // Pikes Peak's sounds, the player's engine note: preset its
     ai: aiSeen.map(a => a && { id: a[0], preset: a[1], dop: +a[2].toFixed(3), f: a[3] == null ? null : +a[3].toFixed(2) }), dest: Object.assign({ live: dLive.filter(t => t > ctx.currentTime).length, fire: dFireV.filter(v => v && v.car).length, scrape: dScrV.filter(v => v && v.car).length, last: dLast.slice() }, dN),   // engine type (ENG) / model.sndP.kind, a kit
@@ -1785,8 +1931,11 @@ const Sfx = (function () {
   // (tests: the engines as they sound now; a rival in a registered vehicle: its preset)
   const engines = () => ctx && eng ? { player: { kind: eng.kind, f: +eng.o.frequency.value.toFixed(1), boost: +eng.boost.toFixed(2), pops: eng.pops, bov: eng.bov || 0 }, shifts,
     ai: ai.map(v => ({ kind: v.car && v.car.m.sndP ? v.car.m.sndP.kind : v.kind, car: v.car ? v.car.name : null, dop: +v.dop.toFixed(3), gain: +v.out.gain.value.toFixed(4) })) } : null;
-  const api = { resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
-    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
+  // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
+  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
+    hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
+  const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
+    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;
 })();

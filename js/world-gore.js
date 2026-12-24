@@ -52,7 +52,8 @@
     r = lerp(r, G.forest[0] + m * 0.05, fo); g = lerp(g, G.forest[1] + m * 0.04, fo); b = lerp(b, G.forest[2], fo);
     r = lerp(r, G.shrub[0], sh * 0.8); g = lerp(g, G.shrub[1], sh * 0.8); b = lerp(b, G.shrub[2], sh * 0.8);
     r = lerp(r, G.built[0], bu * 0.7); g = lerp(g, G.built[1], bu * 0.7); b = lerp(b, G.built[2], bu * 0.7);
-    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
+    // (G.woodSteep: 0..1, how far a steep face under the land cover's forest keeps the forest's floor instead of bare rock)
+    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95 * (1 - fo * (G.woodSteep || 0))); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
     let sn = snowAt(x, z, A, ny);
     if (sn > 0) {   // the snow: a cool blue in the hollows and under the trees, groomed and brighter on the runs, trodden grey in the village
       const hol = sstep(0.58, 0.3, P.n7(x * 0.8, z * 0.8)) * 0.5 + fo * 0.35, k = 0.97 + (m - 0.5) * 0.04;
@@ -170,6 +171,23 @@
     } else if (kind === 'pine') {   // a pine: a tall bare trunk, a flat-topped crown
       cyl(g, 0, -0.02, 0, 0.03, 0.7, 5, [0.42, 0.3, 0.22], null, 0.02);
       for (const [x, y, z, r] of [[0, 0.82, 0, 0.26], [0.18, 0.76, 0.08, 0.18], [-0.16, 0.78, -0.1, 0.18]]) { ico(g, x, y, z, r, 0.4, vary([0.2, 0.32, 0.16], R, 0.14), R, 0.3); cap(x, y, z, r, 0.4); }
+    } else if (kind === 'rain') {   // a tree of the tropical rainforest's canopy: a tall pale bole on plank buttresses, the crown only at the top: a wide flat
+      // umbrella of several lumps (old dark leaves, a lump or two of the paler new flush), a branch with a lower lump, a liana hanging to the ground
+      const bole = [0.52, 0.47, 0.4], dk = [0.15, 0.31, 0.12], nw = [0.3, 0.43, 0.15];
+      cyl(g, 0, -0.02, 0, 0.026, 0.68, 5, bole, null, 0.02);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.6, o = [Math.cos(a) * 0.1, -0.02, Math.sin(a) * 0.1], t = [Math.cos(a) * 0.015, 0.17 + R() * 0.05, Math.sin(a) * 0.015], f = [0, -0.02, 0], nn = [-Math.sin(a), 0, Math.cos(a)], nb = [-nn[0], 0, -nn[2]];
+        g.triON(f, o, t, nn, nn, nn, [f[0] - nn[0], 0, f[2] - nn[2]], bole, vary(bole, R, 0.1), bole); g.triON(f, t, o, nb, nb, nb, [f[0] + nn[0], 0, f[2] + nn[2]], bole, bole, vary(bole, R, 0.1)); }
+      ico(g, 0, 0.84, 0, 0.27, 0.5, vary(dk, R, 0.12), R, 0.3);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.4 + R() * 0.5, d = 0.2 + R() * 0.05; ico(g, Math.cos(a) * d, 0.75 + R() * 0.05, Math.sin(a) * d, 0.2 + R() * 0.04, 0.5, vary(k === 1 ? nw : dk, R, 0.14), R, 0.32); }
+      ouRod(g, [0, 0.52, 0], [0.2, 0.6, -0.12], 0.012, bole, 3); ico(g, 0.22, 0.61, -0.13, 0.12, 0.55, vary(dk, R, 0.14), R, 0.3);
+      ouRod(g, [-0.3, 0.7, 0.14], [-0.27, 0, 0.17], 0.004, [0.3, 0.26, 0.2], 3);
+    } else if (kind === 'fern') {   // a tree fern: a thin dark fibrous trunk, a rosette of long fronds arching out and drooping at their tips (seen from above)
+      cyl(g, 0, -0.03, 0, 0.03, 0.72, 5, [0.25, 0.19, 0.14], null, 0.024);
+      const up = [0, 1, 0], c0 = [0.14, 0.3, 0.1];
+      for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = 0.4 + R() * 0.12, w = 0.085, c1 = vary([0.22, 0.44, 0.15], R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+        const r0 = [ca * 0.02, 0.7, sa * 0.02], m1 = [ca * L * 0.55 - sa * w, 0.82 + R() * 0.05, sa * L * 0.55 + ca * w], m2 = [ca * L * 0.55 + sa * w, m1[1], sa * L * 0.55 - ca * w], tp = [ca * L, 0.6 + R() * 0.08, sa * L], inn = [ca * L * 0.4, 0.3, sa * L * 0.4];
+        g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); }
+      ico(g, 0, 0.71, 0, 0.05, 0.7, [0.3, 0.36, 0.14], R, 0.2);
     } else {   // 'broad': a round leafy crown on a short trunk
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 5, [0.34, 0.28, 0.22], null, 0.024);
       for (const [x, y, z, r, sy] of [[0, 0.66, 0, 0.32, 0.72], [0.16, 0.54, 0.06, 0.22, 0.8], [-0.15, 0.56, -0.08, 0.22, 0.8]]) { ico(g, x, y, z, r, sy, vary([0.24, 0.38, 0.16], R, 0.16), R, 0.32); cap(x, y, z, r, sy); }
@@ -282,6 +300,7 @@
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind]), clear of the road and the side roads
     const blds = [];
     for (const b of def.bld || []) { const [x, z, L, W, ang, hgt, kind] = b; if (L < 2.5 || W < 2.5) continue;
+      if (S.bldOmit && S.bldOmit(x, z)) continue;   // (style.bldOmit: the ones the track draws itself, e.g. Krásna Hôrka's castle and chapel)
       const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
       for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz); if ((n.i >= 0 && n.dd < 1.5) || vrStubAt(px, pz, 0.8)) ok = false; }
       if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind }); }
@@ -290,6 +309,7 @@
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
       if (blds.some(b => Math.hypot(b.x - x, b.z - z) < Math.max(b.L, b.W) / 2 + r * 0.6)) continue;
       const pad = { x, z, r: Math.max(6, Math.min(r, 22)), b: 12, h: T.hy[i] - 0.25, i }; P.pads.push(pad); pulls.push(pad); }
+    if (typeof S.pads === 'function') for (const p of S.pads()) P.pads.push(p);   // (style.pads: level ground {x, z, r, b, h} under the track's own buildings, e.g. Krásna Hôrka's castle)
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (the trees and the buildings between the camera and the car fade out)
     const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
@@ -299,6 +319,7 @@
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const p of pulls) exclPush(p.x, p.z, p.r + 2);
     stubExcl(exclPush);
+    if (typeof S.keepOut === 'function') S.keepOut(exclPush);   // (the track's own things that S.extra draws later, kept clear of the trees: Koli, Cusco, Ghoufi, the obcestje files; the spoj of #1011 had lost it)
 
     /* ---- terrain tiles (four to a mesh), the lakes (ice in a snowy world) ---- */
     let nFar = 0, nTile = 0;
@@ -526,7 +547,9 @@
           if (vrNear(x, z).dd < 4 || vrStubAt(x, z, 2)) continue; const rx = 1.4 + RH() * 1.2, ry = 0.9 + RH() * 0.7, y = Math.max(vrGround(x, z), p.h);
           const rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; rock(naSR(x, z) ? off : scen.get(x, z), x, y + ry * 0.25, z, rx, ry, rx * (0.7 + RH() * 0.4), RH() * TAU, [0.9, 0.91, 0.95], RH, 0.3); API.ROCK_SMOOTH = rs; exclPush(x, z, rx + 1); } }
       const RC = rng(S.seed * 7 + 3 + p.i), hh = T.hd[p.i], c = Math.cos(hh), sn = Math.sin(hh), n = Math.min(10, Math.floor(p.r / 2.4));
-      for (let k = 0; k < n; k++) { if (RC() < 0.35) continue; const a = (k % 5 - 2) * 5, b = (k < 5 ? -1 : 1) * 3.2, px = p.x - sn * b + c * a, pz = p.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || excluded(px, pz, 1) && Math.hypot(px - p.x, pz - p.z) > p.r) continue; parked(carSR(px, pz, hh + PI / 2) ? off : scen.get(px, pz), px, vrGround(px, pz), pz, hh + PI / 2 + (RC() < 0.5 ? 0 : PI), RC); }
+      for (let k = 0; k < n; k++) { if (RC() < 0.35) continue; const a = (k % 5 - 2) * 5, b = (k < 5 ? -1 : 1) * 3.2, px = p.x - sn * b + c * a, pz = p.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || excluded(px, pz, 1) && Math.hypot(px - p.x, pz - p.z) > p.r) continue;
+        const q = S.pullCar ? S.pullCar(px, pz, hh + PI / 2) : [px, pz, hh + PI / 2];   // (style.pullCar: a car moved onto the track's own plot, e.g. Krásna Hôrka's P2)
+        parked(carSR(q[0], q[1], q[2]) ? off : scen.get(q[0], q[1]), q[0], vrGround(q[0], q[1]), q[1], q[2] + (RC() < 0.5 ? 0 : PI), RC); }
     }
 
     const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), tmp = [0, 0, 0, 0];
@@ -650,6 +673,8 @@
           if (SN && i % 16 === (side > 0 ? 0 : 8) && i > 4 && i < iE - 4 && !nearPad(i) && !mv && vrLCf(T.px[i], T.pz[i], 3) > 0.5) lampSpots.push([i, side]);   // (the village's street lamps)
         }
       }
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 0 : -1; };   // (Render: what stands on the barrier line at sample i: -1 nothing (snow banks, nets, open ground), 0 the steel rail as drawn above; the grit of a wall strike only off 1)
+      if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       out.propR = 150; out.propFloor = propFloorTable(null, (i, side) => vp[side > 0 ? 1 : 0][i]);
       const sA = sStart + 30, sB = sFin - 30;
       out.propStats = roadsideProps(out.props, { spots: postSpots, postEdge: [1.0, 1.4], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
@@ -746,7 +771,10 @@
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(S.seed * 7 + 6), SP = 5 / Math.sqrt(dens), TR = S.trees;
       // (S.trees.stags: the share of the trees within 120 m of the road that are the fires' silver stags; S.trees.young: young trees and shrubs out of
       // the snow within 50 m of it, on the open ground and at the woods' edges; both merged into the scenery's chunks)
+      // (S.trees.youngKinds: the kinds of those young ones, e.g. tree ferns, each [kind, lowest height, range]; S.trees.nearK: a tree stands at least
+      // near + nearK x its crown's width off the road's middle, so that no crown hangs over the road between the camera and the car; a young one in its place)
       const stagG = TR.stags ? treeGeo('stag', snowy && SN > 0) : null, youngG = TR.young ? treeGeo('young', snowy && SN > 0) : null;
+      const YK = youngG && TR.youngKinds ? TR.youngKinds.map(([k, h0, dh]) => [k === 'young' ? youngG : treeGeo(k, snowy && SN > 0), h0, dh]) : null, widOf = (k, hgt, r2) => hgt * (k === 'fir' ? 0.42 + r2 * 0.1 : k === 'gum' ? 0.9 + r2 * 0.3 : k === 'rain' ? 0.5 + r2 * 0.2 : 0.75 + r2 * 0.25);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -755,13 +783,14 @@
           const hd = vrDist(x, z); if (hd > S.tileR) continue;
           if (hd > 90 && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
           const c = vrLC(x, z), p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
-          const young = youngG && r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (c === 1 || c === 2 ? 2 : 1);
+          let young = youngG && r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (c === 1 || c === 2 ? 2 : 1);
           if (r1 > p && !young) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
-          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > 1.2) continue;
+          if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
+          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > (c === 1 && TR.steep || 1.2)) continue;   // (S.trees.steep: the steepest forest ground with trees)
           const tint = [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14];
-          if (young) { const h = 1.1 + r4 * 2.0; putGeo(scen.get(x, z), youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
-          const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = hgt * (TK[sp] === 'fir' ? 0.42 + r2 * 0.1 : TK[sp] === 'gum' ? 0.9 + r2 * 0.3 : 0.75 + r2 * 0.25);
+          if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
+          const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = widOf(TK[sp], hgt, r2);
           if (stagG && hd < 120 && rpHash(Math.round(x), Math.round(z)) < TR.stags) { putGeo(scen.get(x, z), stagG, x, vrGround(x, z) - 0.15, z, r1 * 70, hgt * 0.7, hgt * 0.95, [1, 1, 1]); nStag++; continue; }
           tk[sp].add(x, vrGround(x, z) - 0.15, z, r1 * 70, wid * far, hgt * far, tint);
           if (++nTrees >= maxT) break grid;
@@ -769,6 +798,7 @@
       }
     }
     for (const t of tk) t.addTo(root, true);
+    if (API.treeLod) API.treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: js/world-prelaz.js)
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
     if (S.rocks) {
@@ -789,6 +819,7 @@
       const RA = rng(S.seed * 7 + 11 + A.kind.length), geo = animalGeo(A.kind), fly = !AN[A.kind] || !AN[A.kind][3];
       if (fly) { const im = new THREE.InstancedMesh(geo, matV, A.n); im.castShadow = true; im.frustumCulled = false; root.add(im);
         const list = []; for (let k = 0; k < A.n; k++) { const i = T.idx(RA() * T.len); list.push({ cx: T.px[i] + (RA() - 0.5) * 60, cz: T.pz[i] + (RA() - 0.5) * 60, cy: T.hy[i] + 25 + RA() * 25, r: 20 + RA() * 25, v: 0.15 + RA() * 0.1, ph: RA() * TAU }); }
+        if (A.clear) for (const b of list) for (let q = 0; q < 48; q++) b.cy = Math.max(b.cy, vrGround(b.cx + Math.cos(q * TAU / 48) * b.r, b.cz + Math.sin(q * TAU / 48) * b.r) + A.clear);   // (clear: metres over the ground at least, a hill beside the road: Tapini)
         birds.push({ im, list, k: A.kind === 'condor' ? 1 : 0.45 }); nAnimal += A.n; continue; }
       const ic = new IChunks(geo, matV, 128); let n = 0, tries = 0;
       while (n < A.n && tries++ < A.n * 40) { const s = RA() * T.len, side = RA() < 0.5 ? -1 : 1, [x0, z0] = onSide(s, side, 2 + RA() * 18), herd = 1 + Math.floor(RA() * 4);

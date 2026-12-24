@@ -1,0 +1,19 @@
+- Zastava Združenih arabskih emiratov (`assets/flags/united-arab-emirates.svg`): narisana za igro po javni državni zastavi.
+- Zastava Poljske (`assets/flags/poland.svg`): narisana za igro po javni državni zastavi.
+- Zastava Bosne in Hercegovine (`assets/flags/bosnia-and-herzegovina.svg`): narisana za igro po javni državni zastavi.
+- Zastava Angole v meniju (`assets/flags/angola.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Madagaskarja v meniju (`assets/flags/madagascar.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Ruande v meniju (`assets/flags/rwanda.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Paname v meniju (`assets/flags/panama.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Tunizije v meniju (`assets/flags/tunisia.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Butana v meniju (`assets/flags/bhutan.svg`): poenostavljena po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Uzbekistana v meniju (`assets/flags/uzbekistan.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Armenije v meniju (`assets/flags/armenia.svg`): državni simbol, narisan po uradnem opisu (2006), brez avtorskih pravic.
+- Zastava Fidžija v meniju (`assets/flags/fiji.svg`): državni simbol, narisan po uradnem opisu (1970) s poenostavljenim ščitom, brez avtorskih pravic.
+- Zastava Vietnama v meniju (`assets/flags/vietnam.svg`): državni simbol, narisan po opisu v ustavi (2013, 13. člen), brez avtorskih pravic.
+- Zastava Samoe v meniju (`assets/flags/samoa.svg`): državni simbol, narisan po uradnem opisu (1949), brez avtorskih pravic.
+- Zastava Palaua v meniju (`assets/flags/palau.svg`): državni simbol, narisan po uradnem opisu (1981), brez avtorskih pravic.
+- Zastava Jamajke v meniju (`assets/flags/jamaica.svg`): državni simbol, narisan po uradnem opisu (1962), brez avtorskih pravic.
+- Zastava Mavricija v meniju (`assets/flags/mauritius.svg`): državni simbol, narisan po uradnem opisu (1968), brez avtorskih pravic.
+- Zastava Egipta v meniju (`assets/flags/egypt.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Bolgarije v meniju (`assets/flags/bulgaria.svg`): državni simbol, narisan po opisu v ustavi (1991, 166. člen), brez avtorskih pravic.

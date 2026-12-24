@@ -1,5 +1,5 @@
 /* =========================================================================
-   WORLD — the short roads outside Europe (docs/nove-proge-1-0.md, Del 4; themes 'mapileng', 'mujib' ...): one builder (buildKratke) for the five,
+   WORLD — the short roads outside Europe (docs/nove-proge-1-0.md, Del 4; themes 'mujib', 'sanssouci' ...): one builder (buildKratke) for the four (Mã Pí Lèng has its own: js/world-mapileng.js),
    each with its own look (KR[theme] below), registered as World.ext[theme]. What it uses of World comes from World.api: the helpers bound here
    once, the state that changes as API.<name>, the track being built and its theme (LOD, T) copied in at each build. Built on Vršič's corridor
    (vrPrep and Los Caracoles' terrain helpers caH / caGround read the same forms: def.dem, def.lc), as Santo Antão and Dadès; the walls between
@@ -25,38 +25,6 @@
      (words, boards: krAtlas, krAtlas2), its houses (house) and its own signs and spectators (signs, fans). Only geographic names on the boards;
      the landmarks by the road (def.marks: a memorial, a shrine, a museum, a café) generic, no names or signs of their own. */
   const KR = {
-    // Mã Pí Lèng (Vietnam): the grey limestone of the karst plateau showing through the grass in patches and outcrops everywhere, maize in
-    // the pockets of soil between the rocks with low walls of loose stones round the fields, shrubs and a few trees, the hazy karst peaks
-    // beyond; the narrow asphalt with a dashed white centre line, low concrete parapets on the drops (red and white blocks round the
-    // hairpins); the memorial to the road's builders (a white obelisk on a stepped plinth, a small shrine beside it), a little museum and a
-    // café by the road
-    mapileng: {
-      seed: 5311, dust: [0.56, 0.52, 0.45],
-      pal: { grass: [0.45, 0.52, 0.28], dry: [0.6, 0.58, 0.4], soil: [0.5, 0.42, 0.32], shrub: [0.3, 0.4, 0.2], tree: [0.22, 0.33, 0.17],
-        field: [0.47, 0.56, 0.25], field2: [0.64, 0.6, 0.38], wall: [0.62, 0.62, 0.6], built: [0.6, 0.58, 0.54], bare: [0.6, 0.6, 0.58],
-        rock: [0.64, 0.64, 0.62], rock2: [0.5, 0.51, 0.5], path: [0.56, 0.5, 0.4], verge: [0.5, 0.47, 0.41], karst: 0.75 },
-      far: (A, sl, q) => { const rk = Math.min(1, sstep(0.42, 0.85, sl) * 0.75), wood = sstep(1250, 1600, A) * 0.4;
-        let c = [0.41 + q * 0.05, 0.48 + q * 0.04, 0.3 + q * 0.03]; c = [lerp(c[0], 0.25, wood), lerp(c[1], 0.34, wood), lerp(c[2], 0.21, wood)];
-        return [lerp(c[0], 0.6 + q * 0.06, rk), lerp(c[1], 0.6 + q * 0.05, rk), lerp(c[2], 0.57 + q * 0.04, rk)]; },
-      lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5] },
-      para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7] },
-      rocks: { main: [[0.62, 0.62, 0.6], [0.68, 0.68, 0.65], [0.56, 0.57, 0.56], [0.72, 0.71, 0.68]], alt: [[0.47, 0.47, 0.46], [0.54, 0.52, 0.49]], karst: 1 },
-      kinds: ['broad', 'pine', 'shrub', 'tuft', 'maize'],
-      mix: { 0: [0.08, [0.07, 0.04, 0.3, 0.59, 0]], 1: [0.35, [0.55, 0.3, 0.15, 0, 0]], 2: [0.3, [0.1, 0.02, 0.7, 0.18, 0]], 3: [0.05, [0.6, 0, 0.4, 0, 0]],
-        4: [0.008, [0, 0, 1, 0, 0]], 5: [0, [0, 0, 1, 0, 0]], 6: [0.55, [0.01, 0, 0.03, 0.06, 0.9]] },
-      house: { cols: [[0.66, 0.56, 0.44], [0.72, 0.66, 0.56], [0.86, 0.85, 0.8]], roof: [0.34, 0.34, 0.36], flat: [0.56, 0.55, 0.52], gable: 0.85, tall: 0.15 },
-      words: { start: 'XUẤT PHÁT', finish: 'VỀ ĐÍCH', fin: 'MÃ PÍ LÈNG', title: 'MÃ PÍ LÈNG', sub: 'ĐỒNG VĂN · QL4C', cp: ['#1f4f8f', '#f7d116'], finBg: '#1d4f9a', ban: ['#c8261c', '#f7d116'] },
-      boards: [['ĐỒNG VĂN', '#1d4f9a'], ['MÈO VẠC', '#1d4f9a'], ['MÃ PÍ LÈNG', '#1d4f9a'], ['ĐIỂM NGẮM CẢNH', '#6b4a22'], ['ĐƯỜNG ĐÈO NGUY HIỂM', '#f2f0ea'], ['ĐI CHẬM', '#f2f0ea'], ['QL4C', '#1d4f9a'], ['LŨNG CÚ', '#1d4f9a']],
-      // the signs (krAtlas2's boards by number): Đồng Văn and Lũng Cú behind the start for the cars coming down, the road's number after the
-      // start, the dangerous pass road before the first hairpin, slow before the third, Mã Pí Lèng before the memorial, Mèo Vạc ahead past the
-      // finish, the viewpoint's board before it
-      signs: (c) => { c.signAt(c.sStart - 60, -1, 0); c.signAt(c.sStart - 110, -1, 7); c.signAt(c.sStart + 40, 1, 6);
-        if (c.cv[0]) c.signAt(c.sStart + c.cv[0][0] - 110, 1, 4); if (c.cv[2]) c.signAt(c.sStart + c.cv[2][0] - 70, 1, 5);
-        const q = c.names.find(n => n.n.startsWith('Spomenik')); if (q) c.signAt(c.sStart + q.d - 90, 1, 2);
-        c.signAt(c.sFin + 110, -c.sdP, 1); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3); },
-      // a group of spectators by the memorial (the top of the climb)
-      fans: (c) => { const q = c.names.find(n => n.n.startsWith('Spomenik')); if (q) c.run(c.sStart + q.d - 30, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.35, clump: 0.9, label: 'KR memorial' }); },
-    },
     // Tatev (Armenia): the Vorotan gorge's steep slopes of dry grass and oak and hornbeam scrub, the grey-brown basalt and andesite in faces
     // and crags over the scree (rocks.crag, rocks.scree), the river and the natural rock bridge on the gorge's floor; the asphalt with a dashed
     // white centre line, low concrete parapets on the drops (red and white blocks round the hairpins); the boards in Armenian and English
@@ -91,9 +59,138 @@
         const b = c.names.find(n => n.n.startsWith('Hudičev')); if (b) c.signAt(c.sStart + b.d - 120, 1, 2);
         const r = c.names.find(n => n.n.startsWith('Reka')); if (r) c.signAt(c.sStart + r.d - 80, 1, 3);
         const h = c.names.find(n => n.n.startsWith('Serpentina 1')); if (h) c.signAt(c.sStart + h.d - 90, 1, 5);
-        c.signAt(c.sFin + 110, -c.sdP, 0); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3); },
+        c.signAt(c.sFin + 110, -c.sdP, 0); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3);
+        // the hairpins' numbers (def.hairpins): the descent's three counted from the top, the climb's sixteen from the river (as the HUD's names)
+        let nd = 0, nu = 0; for (const [d, , turn, leg] of (T.def.hairpins || [])) c.numAt(c.sStart + d - 30, -turn, leg === 'dol' ? nd++ : nu++); },
+      hpNum: 16,
+      // the plants' shadows from their coarser copies on every tier (as NIZKA's): the gorge's dense forest and its shadows were ~1.0M vertices
+      // a frame on SREDNJA and VISOKA (the user's limit ~900k, tests/golden/perf.json); the plants themselves as they were
+      shLo: true,
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
+      // the gorge at the rock bridge (OSM: the Vorotan's line and the natural bridge's cave under the road, docs/proge/tatev.md): the river up to
+      // the cave's two mouths (its surface on the bed, never above the banks), the dark mouths in the travertine (cream and rust, the warm springs'
+      // deposits) and the springs' little terraces by the water
+      extras: (c) => {
+        const UP = [[-602, -84.6], [-606.2, -64.8], [-614.5, -51.6], [-618.8, -40.3], [-621.2, -35.1], [-624.8, -25.9], [-631.8, -18.8], [-634.2, -12.7], [-634.5, -0.7],
+          [-632, 5.8], [-632, 13.8], [-636.3, 31.6], [-638.4, 37.1]];
+        const DN = [[-678.6, 68.1], [-688.5, 73.4], [-690.8, 81.1], [-689.5, 91.5], [-686.4, 106.7], [-681, 122.6], [-680.7, 148.6], [-676.5, 163.2], [-670.7, 177.7],
+          [-663.3, 188.4], [-650.9, 199.1], [-644.2, 203.3], [-636.8, 212.5], [-632.9, 230.5], [-634.7, 248.9], [-634.7, 264.6], [-635.2, 275.2], [-637.3, 290.2],
+          [-654.1, 325.9], [-663.8, 358.7], [-663.7, 381.6]];
+        const gw = new GB(true), wc = [1, 1, 1], uv = (q) => [q[0] / 16, -q[2] / 16], HW = 4.5; let n = 0;
+        for (const L of [UP, DN]) for (let k = 0; k + 1 < L.length; k++) {   // (each corner on its own ground, a little over it, no higher than the bed's middle)
+          const a = L[k], b = L[k + 1], n0 = L[Math.max(0, k - 1)], n1 = L[Math.min(L.length - 1, k + 2)], ga = caGround(a[0], a[1]), gb = caGround(b[0], b[1]);
+          const ta = [b[0] - n0[0], b[1] - n0[1]], tb = [n1[0] - a[0], n1[1] - a[1]], la = Math.hypot(...ta) || 1, lb = Math.hypot(...tb) || 1;
+          const pa = [-ta[1] / la * HW, ta[0] / la * HW], pb = [-tb[1] / lb * HW, tb[0] / lb * HW];
+          const q = [[a[0] - pa[0], ga, a[1] - pa[1]], [a[0] + pa[0], ga, a[1] + pa[1]], [b[0] + pb[0], gb, b[1] + pb[1]], [b[0] - pb[0], gb, b[1] - pb[1]]];
+          for (const v of q) v[1] = Math.min(v[1] + 0.6, caGround(v[0], v[2]) + 0.3);
+          gw.quadUp(q[0], q[1], q[2], q[3], [wc, wc, wc, wc], q.map(uv));
+        }
+        const wm = new THREE.Mesh(gw.geometry(), API.waterMat(c.tex, { plain: true, color: 0x4a5a48, len: 0.6, amp: 0.5, refl: 0.35, land: 0.9, shal: 0, lap: 0.45, surf: 0.1 }));
+        wm.name = 'rapids'; wm.receiveShadow = true; wm.matrixAutoUpdate = false; c.root.add(wm);   // (the name: js/sfx-okolje.js hears a river, the Vorotan, not a brook)
+        c.out.dyn.water = c.tex.water; n++;
+        const tc = [[0.78, 0.69, 0.52], [0.74, 0.62, 0.44], [0.7, 0.55, 0.37], [0.8, 0.73, 0.58]], dark = [0.07, 0.065, 0.06];
+        // the two mouths: a dark half-round opening a little sunk into the bank, facing up and down the river, the travertine heaped round it
+        for (const [m, o] of [[UP[UP.length - 1], UP[UP.length - 2]], [DN[0], DN[1]]]) {
+          const l = Math.hypot(o[0] - m[0], o[1] - m[1]), ux = (o[0] - m[0]) / l, uz = (o[1] - m[1]) / l, px = -uz, pz = ux, g = c.scen.get(m[0], m[1]);
+          const y0 = caGround(m[0], m[1]) - 1.2, R = 3.6, S = 9, cx = m[0] - ux * 0.6, cz = m[1] - uz * 0.6, ctr = [cx, y0, cz];
+          for (let k = 0; k < S; k++) { const a0 = Math.PI * k / S, a1 = Math.PI * (k + 1) / S;
+            const A = [cx + px * R * Math.cos(a0), y0 + R * Math.sin(a0), cz + pz * R * Math.cos(a0)], B = [cx + px * R * Math.cos(a1), y0 + R * Math.sin(a1), cz + pz * R * Math.cos(a1)];
+            g.tri(ctr, A, B, dark); g.tri(ctr, B, A, dark); }
+          for (let k = 0; k <= 6; k++) { const a = Math.PI * k / 6, rr = R + 1.6 + c.R() * 0.8, x = cx + px * rr * Math.cos(a) - ux * 0.4, z = cz + pz * rr * Math.cos(a) - uz * 0.4;
+            rock(g, x, y0 + rr * Math.sin(a) * 0.85, z, 2.2 + c.R(), 1.8 + c.R() * 0.8, 1.9 + c.R(), c.R() * 6.3, tc[k % 4], c.R, 0.35); }
+          rock(g, cx - ux * 2.5, y0 + R + 2.2, cz - uz * 2.5, 6.5, 2.4, 3.5, Math.atan2(pz, px), tc[1], c.R, 0.3);   // (the bridge's mass over the mouth)
+          c.exclPush(m[0], m[1], 11); n++;
+        }
+        // the warm springs: their deposits in little rust and cream terraces, a film of water on each step (OSM's springs by the river)
+        for (const [x, z] of [[-671, 32], [-666, 325]]) { const g = c.scen.get(x, z), y = caGround(x, z) - 0.15;
+          for (let k = 0; k < 3; k++) { const r = 2.6 - k * 0.7, ox = (k - 1) * 0.6, oz = (1 - k) * 0.4;
+            cyl(g, x + ox, y + k * 0.32, z + oz, r, 0.36, 9, tc[2 - k], [0.62, 0.6, 0.5], r * 0.96); }
+          c.exclPush(x, z, 4); n++; }
+        // by the natural bridge and along the road, where OpenStreetMap has them: the gravelled car park (its outline; a few cars, no marked bays: the map tells of none),
+        // the railing over the gorge, the toilet cabin, the drinking fountain, the footpath's guidepost (blank: no words)
+        const free = (x, z) => vrNear(x, z).dd >= 0.6;
+        { const P = [[-677.4, 32.9], [-643.1, 47.2], [-644.5, 60.4], [-644.2, 67.9], [-647.8, 68.9], [-652.4, 65.8], [-670.3, 51.4], [-679.4, 48.6], [-687, 47.7], [-684.6, 43.5]], a = Math.atan2(14.3, 34.3), cs = Math.cos(a), sn = Math.sin(a);
+          const Q = P.map(([x, z]) => [x * cs + z * sn, -x * sn + z * cs]), u0 = Math.min(...Q.map(q => q[0])), u1 = Math.max(...Q.map(q => q[0])), nu = Math.ceil((u1 - u0) / 2.5), du = (u1 - u0) / nu, W = (u, v) => { const x = u * cs - v * sn, z = u * sn + v * cs; return [x, caGround(x, z) + 0.07, z]; };
+          const span = (u) => { let lo = 1e9, hi = -1e9; Q.forEach((p, k) => { const q = Q[(k + 1) % Q.length]; if ((p[0] - u) * (q[0] - u) > 0 || p[0] === q[0]) return; const v = p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]); lo = Math.min(lo, v); hi = Math.max(hi, v); }); return [lo, hi]; };   // (the outline across at u)
+          const flat = (q) => { const h = q.map(p => p[1]); return Math.max(...h) - Math.min(...h) < 0.9; };   // (the height model's steep bank at its edges stays bare)
+          const g = c.scen.get(-664, 50); let ex = [];
+          for (let k = 0; k < nu; k++) { const ua = u0 + k * du + (k ? 0 : 0.01), ub = u0 + (k + 1) * du - (k < nu - 1 ? 0 : 0.01), A = span(ua), B = span(ub), nv = Math.max(1, Math.ceil(Math.max(A[1] - A[0], B[1] - B[0]) / 2.5));
+            for (let m = 0; m < nv; m++) { const f0 = m / nv, f1 = (m + 1) / nv, q = [W(ua, lerp(A[0], A[1], f0)), W(ua, lerp(A[0], A[1], f1)), W(ub, lerp(B[0], B[1], f1)), W(ub, lerp(B[0], B[1], f0))], e = 0.96 + c.R() * 0.08;
+              if (q.some(p => !free(p[0], p[2])) || !flat(q)) continue; const cl = [0.5 * e, 0.485 * e, 0.45 * e]; g.quadUp(q[0], q[1], q[2], q[3], [cl, cl, cl, cl]); }
+            if (k % 2) { const um = (ua + ub) / 2, [l, h] = span(um), [x, , z] = W(um, (l + h) / 2); c.exclPush(x, z, (h - l) / 2 + 1.5); ex.push([um, l, h]); } }
+          for (const [k, col] of [[1, [0.9, 0.9, 0.88]], [3, [0.62, 0.6, 0.56]], [4, [0.24, 0.36, 0.5]]]) { const e = ex[Math.min(k, ex.length - 1)], [x, , z] = W(e[0], e[1] + 3.2); if (e[2] - e[1] > 6 && vrNear(x, z).dd > 4 && flat([W(e[0] - 1, e[1] + 1), W(e[0] + 1, e[1] + 1), W(e[0] - 1, e[1] + 5.4), W(e[0] + 1, e[1] + 5.4)])) parkOn(caCar, caGround, 4.4, g, x, caGround(x, z) + 0.05, z, a + Math.PI / 2, vary(col, c.R, 0.05)); }
+          n++; }
+        { const F = [[-646.5, 15.8], [-647.1, 8.4], [-647.1, -1], [-635.7, -19.6], [-632.4, -20.9], [-628.2, -25.5], [-626.7, -29.7]], st = [0.46, 0.47, 0.48]; let last = null;   // the railing: a post every ~2 m, two rails
+          for (let k = 0; k + 1 < F.length; k++) { const [ax, az] = F[k], dx = F[k + 1][0] - ax, dz = F[k + 1][1] - az, m = Math.max(1, Math.round(Math.hypot(dx, dz) / 2));
+            for (let q = k ? 1 : 0; q <= m; q++) { const x = ax + dx * q / m, z = az + dz * q / m, y = caGround(x, z), g = c.scen.get(x, z); box(g, x, y - 0.3, z, 0.07, 1.4, 0.07, 0, st);
+              if (last) for (const h of [0.55, 1.02]) { const [lx, ly, lz] = last, L = Math.hypot(x - lx, z - lz) || 1, ox = -(z - lz) / L * 0.03, oz = (x - lx) / L * 0.03;   // (a flat bar along the slope, both faces)
+                const A = [lx + ox, ly + h, lz + oz], B = [x + ox, y + h, z + oz], C = [x + ox, y + h + 0.07, z + oz], D = [lx + ox, ly + h + 0.07, lz + oz]; g.tri(A, B, C, st); g.tri(A, C, D, st); g.tri(C, B, A, st); g.tri(D, C, A, st); }
+              last = [x, y, z]; } }
+          n++; }
+        const by = (x, z, r) => { const v = vrNear(x, z), i = v.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1, b = Math.max(0, 2.6 + r - v.dd); x += T.nx[i] * sd * b; z += T.nz[i] * sd * b; c.exclPush(x, z, r + 0.8); c.CR.avoid(x, z, r + 0.3); n++; return [x, z, T.hd[i], sd, c.scen.get(x, z), i]; };   // (where the map has it, or out to 2.6 m beyond the barrier, clear of the verge's bank)
+        { const [x, z, hd, sd, g, i] = by(-663.8, 101.5, 1.5), y = caGround(x, z), wl = [0.72, 0.7, 0.64];   // the toilet cabin
+          box(g, x, y - 0.8, z, 2.5, 3.2, 2, hd, wl, wl); box(g, x, y + 2.4, z, 2.8, 0.14, 2.3, hd, [0.42, 0.42, 0.42]); box(g, x - T.nx[i] * sd * 1.01, y + 0.1, z - T.nz[i] * sd * 1.01, 0.85, 1.95, 0.05, hd, [0.34, 0.42, 0.36]); c.CR.block(x, z, 3, 2.6, hd); }
+        { const [x, z, hd, sd, g, i] = by(-1051.4, 317.4, 0.5), y = caGround(x, z), st = [0.58, 0.54, 0.48];   // the drinking fountain: a stone pillar, its spout and its basin on the road's side
+          box(g, x, y - 0.3, z, 0.55, 1.4, 0.45, hd, st, [0.66, 0.62, 0.55]); box(g, x - T.nx[i] * sd * 0.45, y - 0.3, z - T.nz[i] * sd * 0.45, 0.6, 0.65, 0.5, hd, st, [0.36, 0.42, 0.42]); box(g, x - T.nx[i] * sd * 0.3, y + 0.72, z - T.nz[i] * sd * 0.3, 0.05, 0.05, 0.2, hd, [0.6, 0.6, 0.6]); }
+        { const [x, z, hd, , g] = by(-645.1, 161.3, 0.3), y = caGround(x, z), wd = [0.42, 0.31, 0.2];   // the guidepost: a pole and two blank arrows
+          box(g, x, y - 0.3, z, 0.1, 2.6, 0.1, hd, wd); for (const [h, t] of [[1.95, 0.3], [1.68, 2.5]]) box(g, x + Math.cos(hd + t) * 0.36, y + h, z + Math.sin(hd + t) * 0.36, 0.75, 0.17, 0.04, hd + t, [0.8, 0.72, 0.5]); }
+        c.marks.bridge = [(UP[UP.length - 1][0] + DN[0][0]) / 2, (UP[UP.length - 1][1] + DN[0][1]) / 2];
+        return n;
+      },
+      // the far landmarks, in the far land's own mesh (irFar: drawn with it beyond the near land, in its haze): the monastery on its spur (OSM: the
+      // churches', the buildings' and the walls' outlines; the heights an estimate), the cable car over the gorge (OSM: its line, its two stations
+      // and four pylons; the pylons' height, 40 m, an estimate), two cabins on the long span
+      farX: (F) => {
+        const D = T.def.farDem, NX = D.nx, NZ = D.nz, P0 = F.P0, gb = new GB();
+        const gH = (x, z) => { const u = Math.min(NX - 1.001, Math.max(0, (x - D.x0) / D.cell)), v = Math.min(NZ - 1.001, Math.max(0, (z - D.z0) / D.cell)), i = Math.floor(u), j = Math.floor(v), fx = u - i, fz = v - j;
+          const h = (a, b) => P0[((j + b) * NX + i + a) * 3 + 1];   // (the far mesh's own triangles: a c b / b c d)
+          return fx + fz <= 1 ? h(0, 0) + (h(1, 0) - h(0, 0)) * fx + (h(0, 1) - h(0, 0)) * fz : h(1, 1) + (h(0, 1) - h(1, 1)) * (1 - fx) + (h(1, 0) - h(1, 1)) * (1 - fz); };
+        const lowOf = (pp) => Math.min(...pp.map(p => gH(p[0], p[1]))) - 2;
+        const prism = (pp, h, col, roof, y0) => { y0 = y0 == null ? lowOf(pp) : y0; const y1 = y0 + h + 2, ins = [pp.reduce((s, p) => s + p[0], 0) / pp.length, y0 + h / 2, pp.reduce((s, p) => s + p[1], 0) / pp.length];
+          for (let k = 0; k < pp.length; k++) { const a = pp[k], b = pp[(k + 1) % pp.length]; gb.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col, ins); }
+          const tri = THREE.ShapeUtils.triangulateShape(pp.map(p => new THREE.Vector2(p[0], p[1])), []);
+          for (const [a, b, d] of tri) gb.triUp([pp[a][0], y1, pp[a][1]], [pp[b][0], y1, pp[b][1]], [pp[d][0], y1, pp[d][1]], [roof, roof, roof]);
+          return y1; };
+        const stone = [0.6, 0.55, 0.49], stone2 = [0.55, 0.5, 0.45], roofC = [0.47, 0.44, 0.41];
+        const ch = [[-1284.4, 1831.3], [-1275, 1853.7], [-1286.9, 1858.6], [-1288.3, 1855.4], [-1289.5, 1852.3], [-1303.7, 1858.2], [-1305.3, 1854.4], [-1312.5, 1857.4],
+          [-1314.4, 1852.8], [-1316.1, 1848.7], [-1308.2, 1845.4], [-1309.7, 1841.9]];
+        const yc = prism(ch, 14, stone, roofC); cyl(gb, -1292, yc - 0.5, 1845, 4.2, 7, 8, stone, roofC); cone(gb, -1292, yc + 6.5, 1845, 4.6, 5.5, 8, roofC);
+        const sc = [[-1312.3, 1795.7], [-1308.7, 1800.3], [-1314.9, 1805.2], [-1318.6, 1800.6]], ys = prism(sc, 7, stone, roofC); cone(gb, -1313.6, ys, 1800.4, 3.2, 3.5, 8, roofC);
+        for (const pp of [[[-1331.9, 1806.3], [-1326.6, 1813.8], [-1344.4, 1825.4], [-1342.9, 1839.9], [-1340.6, 1862.2], [-1354.9, 1862.3], [-1356.6, 1841.6], [-1358.3, 1828.5], [-1356, 1823], [-1335, 1808.5]],
+          [[-1337.9, 1863.6], [-1338.3, 1868.8], [-1335.4, 1870.6], [-1324.3, 1872.8], [-1324, 1863.6]], [[-1324, 1863.6], [-1317, 1863.7], [-1312.7, 1873.4], [-1321.4, 1878.8], [-1324.3, 1872.8]]]) prism(pp, 6, stone2, roofC);
+        for (const L of [[[-1321.4, 1878.8], [-1292.5, 1894], [-1265.1, 1856.4]], [[-1292.9, 1812.7], [-1305.2, 1802.5], [-1310.9, 1795.2], [-1315.6, 1794.5], [-1331.9, 1806.3], [-1356, 1823], [-1358.3, 1828.5],
+          [-1356.6, 1841.6], [-1355.7, 1852], [-1354.9, 1862.3], [-1340.6, 1862.2]], [[-1340.6, 1862.2], [-1340.9, 1868.5], [-1335.4, 1870.6], [-1324.3, 1872.8], [-1321.4, 1878.8]]])
+          for (let k = 0; k + 1 < L.length; k++) { const a = L[k], b = L[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;   // (the walls: 8 m, 2 m thick)
+            prism([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], 8, stone2, stone); }
+        // the cable car: the line from the Halidzor station by its four pylons to the Tatev station (OSM), two track ropes 8 m apart with their sag
+        const ST = [[-1393.9, 1668.4], [-1379.6, 1656.3], [-1368.6, 1669.3], [-1382.9, 1681.4]], stC = [0.82, 0.81, 0.78], stR = [0.5, 0.5, 0.52], pyC = [0.78, 0.78, 0.76];
+        const LN = [[2781, -2361, 8], [2757, -2337, 40], [1987, -1576, 40], [757, -392, 40], [607, -244, 40], [-1378, 1665, 8]];
+        prism(ST, 9, stC, stR);
+        { const [x, z] = LN[0], a = Math.atan2(LN[0][1] - LN[1][1], LN[0][0] - LN[1][0]); box(gb, x, gH(x, z) - 2, z, 18, 11, 12, a, stC, stR); }
+        const top = LN.map(([x, z, h]) => gH(x, z) + h);
+        for (let k = 1; k <= 4; k++) { const [x, z] = LN[k], y = gH(x, z) - 2, a = Math.atan2(LN[k + 1][1] - LN[k - 1][1], LN[k + 1][0] - LN[k - 1][0]);
+          cyl(gb, x, y, z, 3.2, top[k] - y, 4, pyC, pyC, 1.1); box(gb, x, top[k] - 1.2, z, 2, 1.6, 12, a, pyC, pyC); }
+        const rope = [0.3, 0.3, 0.32], cab = [0.84, 0.84, 0.82], cabR = [0.56, 0.56, 0.58];
+        for (let k = 0; k + 1 < LN.length; k++) { const a = LN[k], b = LN[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, px = -uz, pz = ux;
+          const ns = Math.max(1, Math.ceil(len / 120)), sag = 0.035 * len, at = (t, o) => { const x = a[0] + (b[0] - a[0]) * t + px * o, z = a[1] + (b[1] - a[1]) * t + pz * o;
+            return [x, Math.max(top[k] + (top[k + 1] - top[k]) * t - sag * 4 * t * (1 - t), gH(x, z) + 25), z]; };
+          for (const o of [-4, 4]) for (let s = 0; s < ns; s++) { const A = at(s / ns, o), B = at((s + 1) / ns, o), r = 0.55;   // (a three-sided rope, thick enough to be seen from far)
+            for (let f = 0; f < 3; f++) { const a0 = f * TAU / 3, a1 = a0 + TAU / 3, off = (an) => [px * Math.cos(an) * r, Math.sin(an) * r, pz * Math.cos(an) * r];
+              const o0 = off(a0), o1 = off(a1), ins = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+              gb.quadO([A[0] + o0[0], A[1] + o0[1], A[2] + o0[2]], [B[0] + o0[0], B[1] + o0[1], B[2] + o0[2]], [B[0] + o1[0], B[1] + o1[1], B[2] + o1[2]], [A[0] + o1[0], A[1] + o1[1], A[2] + o1[2]], rope, ins); } }
+          if (k === 4) for (const [t, o] of [[0.36, -4], [0.62, 4]]) { const p = at(t, o), ang = Math.atan2(uz, ux);   // (the two cabins on the long span, passing each other)
+            cyl(gb, p[0], p[1] - 4, p[2], 0.25, 4, 4, rope); box(gb, p[0], p[1] - 7.2, p[2], 5.4, 3.2, 3.2, ang, cab, cabR); }
+        }
+        // into the far mesh: each triangle its own corners (flat-shaded), no haze of its own at first, no rim
+        const g = F.mesh.geometry, nv0 = F.P0.length / 3, add = gb.P.length / 3, P = new Float32Array((nv0 + add) * 3), C = new Float32Array((nv0 + add) * 3);
+        P.set(F.P0); P.set(gb.P, nv0 * 3); C.set(g.attributes.color.array); C.set(gb.C, nv0 * 3);
+        const I = Array.from(g.index.array); for (let v = 0; v < add; v++) I.push(nv0 + v);
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+        g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv0 + add).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
+        const rim = new Float32Array(nv0 + add); rim.set(F.rim); F.rim = rim; F.P0 = Float32Array.from(P);
+        return add;
+      },
     },
     // Wadi Mujib (Jordan): the canyon's bare slopes of pale limestone and marl in beds (pal.strata: bands of their colours by height; the
     // harder beds standing out of the scree as long low ledges along the contours: rocks.ledges), boulders, sparse grey-green shrubs and
@@ -598,6 +695,8 @@
       x.fillStyle = '#8a7a5a'; x.fillRect(x0 + 8, y0 + 108, W - 16, 12);
       x.strokeStyle = '#c8261c'; x.lineWidth = 4; x.beginPath(); x.moveTo(x0 + 30, y0 + 104); x.lineTo(x0 + 70, y0 + 80); x.lineTo(x0 + 110, y0 + 92); x.lineTo(x0 + 150, y0 + 64); x.lineTo(x0 + 186, y0 + 76); x.lineTo(x0 + 230, y0 + 52); x.stroke();
       x.fillStyle = '#f7d116'; x.beginPath(); x.arc(x0 + 186, y0 + 76, 6, 0, TAU); x.fill(); }
+    for (let k = 0; k < Math.min(28, LK.hpNum || 0); k++) { const x0 = (k % 8) * 128, y0 = Math.floor(k / 8) * 128;   // (LK.hpNum: the hairpins' numbers, cells 0-27, white with a red edge)
+      x.save(); x.translate(x0, y0); x.scale(1, 0.7); x.fillStyle = '#f2f0ea'; x.fillRect(0, 0, 128, 183); x.strokeStyle = '#c8261c'; x.lineWidth = 5; x.strokeRect(5, 5, 118, 173); txt(String(k + 1), 64, 94, 118, '#16181c', 112); x.restore(); }   // (drawn squashed to 0.7 high: the cell is shown on a 1.4 x 2 m board)
     LK.boards.forEach(([n, bg], k) => { const x0 = (k % 2) * 512, y0 = 512 + Math.floor(k / 2) * 128, warn = bg === '#f2f0ea', L = n.split('\n');
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = warn ? '#c8261c' : '#f2f2ee'; x.lineWidth = warn ? 12 : 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112);
       if (L.length > 1) { txt(L[0], x0 + 256, y0 + 46, 44, warn ? '#16181c' : '#f2f2ee', 460); txt(L[1], x0 + 256, y0 + 92, 36, warn ? '#16181c' : '#f2f2ee', 460); }   // (two lines: the local script over the Latin)
@@ -1000,7 +1099,7 @@
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
     /* ---- the houses (placed above): walls in the look's colours (LK.house), a tiled gable roof or a flat concrete one; by their kind (def.bld's
-       last: 0 a house, 1 a temple, a shrine or a church, 2 a shop, a school or a hall) the temples whitewashed, taller, under a steeper gable,
+       last: 0 a house, 1 a temple, a shrine or a church, 2 a shop, a school or a hall, 3 a ruin) the temples whitewashed, taller, under a steeper gable,
        the halls a little taller under a flat roof. The walls from under the lowest ground to the highest; the people kept out of them (one
        mesh) ---- */
     let nBld = 0;
@@ -1010,6 +1109,15 @@
         if (b.out) continue;
         let lo = 1e9, hi = -1e9; for (const [px, pz] of bPts(b)) { const h = caGround(px, pz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const { x, z, L, W, ang, h0, kind } = b, tmpl = kind === 1, hall = kind === 2;
+        if (kind === 3) {   // a ruin: the footprint's broken walls of grey stone, each piece on its own ground, no roof, a doorway, fallen stones (its own random numbers: the houses' unchanged)
+          const RU = rng(LK.seed + 70 + nBld), c = Math.cos(ang), s = Math.sin(ang), at = (u, v) => [x + c * u - s * v, z + s * u + c * v], th = 0.7, door = Math.floor(RU() * 2);
+          [[L, 0, -1], [L, 0, 1], [W, 1, -1], [W, 1, 1]].forEach(([len, ac, sd], k) => { const n = Math.max(2, Math.round(len / 2)), d = len / n; let h = 1 + RU() * 1.2;
+            for (let q = 0; q < n; q++) { h = clamp(h + (RU() - 0.5) * 1.3, 0.5, 2.5); if ((k === door && q === n >> 1) || RU() < 0.1) continue;
+              const t = (q + 0.5) * d - len / 2, o = sd * ((ac ? L : W) - th) / 2, [px, pz] = ac ? at(o, t) : at(t, o), hh = q === 0 || q === n - 1 ? Math.max(h, 1.6) : h, col = vary([0.5, 0.47, 0.42], RU, 0.12);
+              box(gh, px, caGround(px, pz) - 0.7, pz, d + 0.05, hh + 0.7, th, ang + (ac ? PI / 2 : 0), col, [col[0] * 1.12, col[1] * 1.12, col[2] * 1.08]); } });
+          for (let q = 0; q < 6; q++) { const [px, pz] = at((RU() - 0.5) * (L + 2), (RU() - 0.5) * (W + 2)), m = 0.35 + RU() * 0.4; rock(gh, px, caGround(px, pz) + m * 0.2, pz, m, m * 0.7, m, RU() * 6.3, vary([0.52, 0.49, 0.44], RU, 0.1), RU, 0.3); }
+          CR.block(x, z, L + 1, W + 1, ang); nBld++; continue;
+        }
         const col = tmpl ? vary([0.92, 0.9, 0.85], RB, 0.04) : vary(HS.cols[Math.floor(RB() * HS.cols.length)], RB, 0.05), H = h0 > 0 ? clamp(h0, 2.6, 12) : tmpl ? 5.6 : hall ? 4.2 : RB() < HS.tall ? 5.8 : 3.0;
         box(gh, x, lo - 1.2, z, L, hi - lo + H + 1.2, W, ang, col, col);
         if (tmpl || (!hall && RB() < HS.gable)) gable(gh, x, hi + H, z, L + 0.5, W + 0.5, tmpl ? Math.min(W * 0.6, 4) : Math.min(W * 0.42, 2.4), ang, vary(HS.roofs ? HS.roofs[Math.floor(RB() * HS.roofs.length)] : HS.roof, RB, 0.05), col);   // (the look's roofs: one of its colours each)
@@ -1137,7 +1245,7 @@
       addM(gm, lMat, true);
     }
     if (LK.extras) { const RX = rng(LK.seed + 60);   // (the look's own pieces: their own random numbers, the others' unchanged)
-      nX = LK.extras({ scen, R: RX, onSide, excluded, exclPush, CR, views, sStart, sFin, marks: out.marks, root, person: (x, z, ro, own, y) => crowdPut(CR, x, y == null ? caGround(x, z) : y, z, -Math.sin(ro), Math.cos(ro), { col: fans[Math.floor(RX() * fans.length)], staff: !!own }, 1) }); }   // (own: the place's own people, not spectators; y: on a floor)
+      nX = LK.extras({ scen, tex, out, R: RX, onSide, excluded, exclPush, CR, views, sStart, sFin, marks: out.marks, root, person: (x, z, ro, own, y) => crowdPut(CR, x, y == null ? caGround(x, z) : y, z, -Math.sin(ro), Math.cos(ro), { col: fans[Math.floor(RX() * fans.length)], staff: !!own }, 1) }); }   // (own: the place's own people, not spectators; y: on a floor)
 
     /* ---- the low parapets where the ground falls away and round the outside of the bends (LK.para: the face, the top, its blocks round the
        hairpins in the warning colour; the ends of each run shut), a concrete one on the bridges, a marker post every ~50 m where there is none
@@ -1195,7 +1303,10 @@
           box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
           bannerQ(cx, Math.max(cy, T.hy[ci]) + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
       });
-      if (LK.signs) LK.signs({ signAt, sStart, sFin, cv: def.curves || [], names: T.names, sdP: padF.sd, views, ds: T.ds });
+      const numAt = (s, side, k) => { const [bx, bz, bi] = onSide(s, side, 1.4); if (excluded(bx, bz)) return;   // a hairpin's number (LK.hpNum's cell k) on a short post
+      const by = caGround(bx, bz), v1 = 1 - Math.floor(k / 8) / 8, u0 = (k % 8) / 8; box(scen.get(bx, bz), bx, by - 0.2, bz, 0.08, 2.6, 0.08, T.hd[bi], [0.6, 0.61, 0.63]);
+      bannerQ(bx, by + 0.4, bz, -T.tx[bi], -T.tz[bi], 1.4, 2.0, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); exclPush(bx, bz, 2); };
+    if (LK.signs) LK.signs({ signAt, numAt, sStart, sFin, cv: def.curves || [], names: T.names, sdP: padF.sd, views, ds: T.ds });
     }
 
     /* ---- the buses' stops (def.stops [d, side, , shelter]: OpenStreetMap's, each on the side of the road of the buses it serves): the blue
@@ -1355,9 +1466,9 @@
         }
       }
       const kb = KN.indexOf('broad');
-      if (kb >= 0) for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees)
+      if (kb >= 0) for (const [x, z, row] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < (row ? 1 : 3)) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees; row: one of a tree row, let nearer the road)
     }
-    tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade)); });   // (NIZKA: only the trees cast shadows)
+    tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
 
     /* ---- the stones and the rock: stones strewn on the grass by the road, blocks at the foot of the cuts, crags where the slope rises steep
        beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks); the karst's limestone (LK.rocks.karst) ---- */
@@ -1461,14 +1572,15 @@
 
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change)
+    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }
+    if (FAR && LK.farX) FAR.nX = LK.farX(FAR);   // (a look's own far landmarks merged into the far mesh: Tatev's monastery and cable car)   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: krAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, karst: nKarst, far: !!FAR };   // (read by the tests)
-    if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
+    if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if (FAR && FAR.nX) out.stats.farX = FAR.nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
     if (LK.rocks.boulders) out.stats.granite = nGranite; if ((def.lanes || []).length) out.stats.lanes = nLane; if ((def.stops || []).length) out.stats.stops = nStops;
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
@@ -1477,8 +1589,6 @@
 
 
   // the roads of this builder: each its own theme (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
-  World.keep('VR', 'mapileng');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
-  World.ext.mapileng = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.mapileng);
   World.keep('VR', 'mujib');
   World.ext.mujib = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.mujib);
   World.keep('VR', 'sanssouci');

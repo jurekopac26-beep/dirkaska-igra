@@ -1,19 +1,129 @@
 /* =========================================================================
    WORLD — Tapini, Papua Nova Gvineja (theme 'tapini'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style;
-   the tanker's road 5: the brown earth road along the steep forested valley side, grass on the spurs; parrots. The ledge (S.ledge): a cliff below the brink of every drop (def.drops, no barrier), the rock cut back on the other
-   side; no guardrails, poles, posts or signs. Made by tools/nova-proga.mjs, the style by hand.
+   the tanker's road 5: the grey-brown earth road along the steep forested valley side, grass on the spurs; the hill rainforest above and below it, the Loloipa in the gorge (def.riverBeds); parrots. No drop at the road's edge (no def.drops): the ground falls into the gorge
+   from ~10-20 m off the road; no guardrails, poles, posts or signs. Made by tools/nova-proga.mjs, the style by hand.
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
+  const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrGround, vrLCf, vrNear } = API;
+  let T; API.sync.push(() => { ({ T } = API); });
+  const TAU = Math.PI * 2;
+  const EDGE = 2.7;           // no leaf of the roadside plants nearer to the centre line than this (the road's earth edge ends at 2.6 m)
+  const SLOPE = [472, 560];   // the half-overgrown slope left of the road, metres after the start (docs/proge/tapini.md, "Rob ceste in pobočje")
+
+  /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery in the builder's chunks: no
+     new material, no collision, nothing on the road or on its earth edge, which ends 2.6 m from the centre line (no leaf nearer than EDGE).
+     - the forest's edge: thick undergrowth and ferns right up to the road on both sides where the land cover has forest or scrub (thinner on the
+       grass), low by the road and taller further in; nothing over the road (the crowns stay where the builder's nearK keeps them);
+     - the slope at 472-560 m on the left: bare brown earth in patches between the grass (draped on the terrain's own triangles, 7 cm above
+       them) and young growth (shrubs, ferns, saplings).
+     Own random stream: the builder's is not drawn from. */
+  function rob(ctx) {
+    if (!T || !T.def || T.def.id !== 'tapini') return;
+    const st = World.ext.tapini.stats = { ferns: 0, shrubs: 0, saplings: 0, patchTris: 0, slopePlants: 0 }, R = rng(50577), { scen, excluded, CR } = ctx;
+    const s0 = T.startS, sMax = (T.N - 3) * T.ds, G = API.VR.G, VRC = API.VRC;
+    const hsh = (i, j) => rpHash(i + 7919, j - 10473), vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+      return lerp(lerp(hsh(i, j), hsh(i + 1, j), a), lerp(hsh(i, j + 1), hsh(i + 1, j + 1), a), b); };
+    const people = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) if (CR.sp.has(a + ',' + b)) return true; return false; };
+    const busy = (x, z, r) => excluded(x, z) || people(x, z, r) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.4;
+    const FERN = [0.22, 0.44, 0.15], SHRUB = [0.2, 0.37, 0.14], YOUNG = [0.3, 0.46, 0.17], STEM = [0.27, 0.21, 0.15], up = [0, 1, 0];
+    // a fern: a rosette of fronds arching out from the top of a stem h tall (0: a ground fern), each frond two triangles, length ~L
+    const fern = (g, x, y, z, h, L, col) => {
+      const n = L < 0.95 ? 5 : 6, a0 = R() * TAU, c0 = [col[0] * 0.6, col[1] * 0.66, col[2] * 0.6], yt = y + h;
+      if (g && h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+        const r0 = [x, yt + 0.02, z], m1 = [x + ca * l * 0.55 - sa * w, yt + l * (0.3 + R() * 0.12), z + sa * l * 0.55 + ca * w], m2 = [x + ca * l * 0.55 + sa * w, m1[1], z + sa * l * 0.55 - ca * w];
+        const tp = [x + ca * l, yt + l * 0.04, z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
+        if (g) { g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
+      if (g) st.ferns++;
+    };
+    // a shrub: one soft clump of leaves on the ground, r across and squat; a sapling: two clumps on a thin stem
+    const clump = (g, x, y, z, r, sy, col) => {   // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
+      const n = 5, a0 = R() * TAU, top = [x + (R() - 0.5) * r * 0.4, y + r * sy, z + (R() - 0.5) * r * 0.4], bot = [x, y - r * 0.5, z], cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
+      if (g) for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
+    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16)); if (g) st.shrubs++; };
+    const sapling = (g, x, y, z, h, col) => { cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
+      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); st.saplings++; };
+
+    /* ---- the slope's bare earth: which sub-triangles of the terrain's cells are brown ---- */
+    const cl = []; for (let s = s0 + SLOPE[0] - 16; s <= s0 + SLOPE[1] + 16; s += 2) { const q = crAt(clamp(s, 2, sMax)); cl.push([q.px, q.pz, q.nx, q.nz, s - s0, q.bl]); }
+    // (x, z) on the slope: 0 off it, to 1 well inside (left of the road, beyond the verge's strip, to ~65 m out, the ends and the far edge ragged)
+    const onSlope = (x, z) => { let b = null, bd = 1e9; for (const c of cl) { const d = (x - c[0]) ** 2 + (z - c[1]) ** 2; if (d < bd) { bd = d; b = c; } }
+      const lat = -((x - b[0]) * b[2] + (z - b[1]) * b[3]), e = 14 * (vn(x / 9 + 3.7, z / 9 - 8.1) - 0.5);
+      if (lat < b[5] + 2.0 || lat > 74) return 0;
+      return sstep(SLOPE[0] - 9, SLOPE[0] + 6, b[4] + e) * sstep(SLOPE[1] + 9, SLOPE[1] - 6, b[4] + e) * sstep(70, 52, lat + e) * sstep(b[5] + 2.0, b[5] + 3.2, lat); };
+    const bare = (x, z) => 0.58 * vn(x / 6.2, z / 6.2) + 0.3 * vn(x / 2.7 + 31, z / 2.7 - 17) + 0.12 * vn(x / 1.1, z / 1.1);   // (~0.5 on average)
+    const bareF = (x, z) => { const f = onSlope(x, z); return f > 0 ? bare(x, z) - (1 - f) * 0.5 - 0.53 : -1; }, isBare = (x, z) => bareF(x, z) > 0;   // (bare where positive: a little under half of the slope)
+    {
+      const EARTH = [0.47, 0.36, 0.26], n = 5, d = VRC / n, LIFT = 0.07;
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cl) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); z0 = Math.min(z0, c[1]); z1 = Math.max(z1, c[1]); }
+      const i0 = Math.max(1, Math.floor((x0 - 80 - G.x0) / VRC)), i1 = Math.min(G.nx - 3, Math.ceil((x1 + 80 - G.x0) / VRC)), j0 = Math.max(1, Math.floor((z0 - 80 - G.z0) / VRC)), j1 = Math.min(G.nz - 3, Math.ceil((z1 + 80 - G.z0) / VRC));
+      const vtx = (x, z) => { const h = vrGround(x, z), nx = -(vrGround(x + 2.5, z) - vrGround(x - 2.5, z)) / 5, nz = -(vrGround(x, z + 2.5) - vrGround(x, z - 2.5)) / 5, l = Math.hypot(nx, 1, nz);
+        const k = 0.8 + 0.3 * vn(x / 3.1 - 5, z / 3.1 + 2) + 0.12 * vn(x / 0.9, z / 0.9), t = 0.5 * vn(x / 5 + 11, z / 5);   // (lighter and darker earth; here and there greyer, drier)
+        return { p: [x, h + LIFT, z], n: [nx / l, 1 / l, nz / l], c: [EARTH[0] * k * (1 - 0.06 * t), EARTH[1] * k, EARTH[2] * k * (1 + 0.18 * t)], f: bareF(x, z) }; };
+      // the point on the edge A-B where the patch ends (still in the plane of the terrain's triangle)
+      const cut = (A, B) => { const t = A.f / (A.f - B.f), m = (k, q) => lerp(A[q][k], B[q][k], t); return { p: [m(0, 'p'), m(1, 'p'), m(2, 'p')], n: [m(0, 'n'), m(1, 'n'), m(2, 'n')], c: [m(0, 'c'), m(1, 'c'), m(2, 'c')], f: 0 }; };
+      const put = (A, B, C) => { const mx = (A.p[0] + B.p[0] + C.p[0]) / 3, mz = (A.p[2] + B.p[2] + C.p[2]) / 3; scen.get(mx, mz).triON(A.p, B.p, C.p, A.n, B.n, C.n, [mx, A.p[1] - 5, mz], A.c, B.c, C.c); st.patchTris++; };
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const cx = G.x0 + i * VRC, cz = G.z0 + j * VRC; if (onSlope(cx + VRC / 2, cz + VRC / 2) <= 0 && onSlope(cx, cz) <= 0 && onSlope(cx + VRC, cz + VRC) <= 0 && onSlope(cx + VRC, cz) <= 0 && onSlope(cx, cz + VRC) <= 0) continue;
+        if (excluded(cx + VRC / 2, cz + VRC / 2)) continue;
+        let V = null; const at = (a, b) => { V = V || []; const k = b * (n + 1) + a; return V[k] || (V[k] = vtx(cx + a * d, cz + b * d)); };
+        // each cell is two triangles of the terrain's mesh (the diagonal from (1,0) to (0,1), as tileGeo); the small triangles lie within them,
+        // and the patch's outline cuts them where the noise crosses zero (a smooth edge, not the grid's teeth)
+        for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) for (const [u0, v0, u1, v1, u2, v2] of [[a, b, a, b + 1, a + 1, b], [a + 1, b, a, b + 1, a + 1, b + 1]]) {
+          const P = [at(u0, v0), at(u1, v1), at(u2, v2)], k = (P[0].f > 0) + (P[1].f > 0) + (P[2].f > 0); if (!k) continue;
+          if (k === 3) { put(P[0], P[1], P[2]); continue; }
+          const o = k === 1 ? P.findIndex((v) => v.f > 0) : P.findIndex((v) => !(v.f > 0)), A = P[o], B = P[(o + 1) % 3], C = P[(o + 2) % 3], ab = cut(A, B), ac = cut(A, C);   // (A: the odd one out)
+          if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
+      }
+    }
+
+    /* ---- the plants along the road: a jittered grid in (s, offset) on both sides ---- */
+    const sA = s0 + SLOPE[0] - 9, sB = s0 + SLOPE[1] + 9;
+    for (let s = 3; s <= sMax; s += 1.5) for (const side of [-1, 1]) {
+      const rows = (Math.round(s / 1.5) % 2) ? [3.1, 4.1, 5.2, 6.4, 8, 10.6] : [3.1, 4.1, 5.2, 6.4];   // (the two outer rows half as dense along the road)
+      for (const o0 of rows) {
+        const q = crAt(clamp(s + (R() - 0.5) * 1.3, 2, sMax)), far = o0 > 7, o = o0 + R() * (far ? 2.6 : 1.1), x = q.px + q.nx * side * o, z = q.pz + q.nz * side * o, r1 = R(), r2 = R(), r3 = R();
+        if (side < 0 && s > sA && s < sB && onSlope(x, z) > 0.2) continue;   // (the slope has its own, below)
+        const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
+        if (r1 > (far ? 0.62 : 0.72) * cover || vrNear(x, z).d < o - 0.5 || busy(x, z, 0.6)) continue;   // (not where another stretch of the road is nearer: the inside of a bend)
+        // (the plant's size as before, then its place: out along the road's normal until its longest frond or widest leaf, 1.2 times the size, stays
+        //  behind the earth edge; where that cannot be had, on the inside of a tight bend or in front of something that stands there, no plant)
+        const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3)), need = EDGE + 1.2 * size;
+        let px = x, pz = z, d = vrNear(x, z).d;
+        for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
+        const g = d >= need && (px === x || !busy(px, pz, 0.6)) ? scen.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
+        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN);
+        else shrub(g, px, y, pz, size, SHRUB);
+      }
+    }
+
+    /* ---- the slope's young growth: on the grass between the bare patches, a few on the earth ---- */
+    { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cl) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); z0 = Math.min(z0, c[1]); z1 = Math.max(z1, c[1]); }
+      for (let z = z0 - 80; z <= z1 + 80; z += 3.2) for (let x = x0 - 80; x <= x1 + 80; x += 3.2) {
+        const px = x + R() * 3.2, pz = z + R() * 3.2, r1 = R(), r2 = R(), r3 = R(), f = onSlope(px, pz);
+        if (f <= 0.2 || busy(px, pz, 0.6)) continue;
+        if (r1 > (isBare(px, pz) ? 0.1 : 0.62)) continue;
+        const g = scen.get(px, pz), y = vrGround(px, pz) - 0.06; st.slopePlants++;
+        if (r2 < 0.4) shrub(g, px, y, pz, 0.45 + r3 * 0.6, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, 0.7 + r3 * 0.4, FERN); else sapling(g, px, y, pz, 1.6 + r3 * 1.8, YOUNG);
+      } }
+  }
+
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
-    seed: 505, snow: 'none', ledge: true,
-    ground: { grass: [0.42, 0.52, 0.24], forest: [0.16, 0.3, 0.12], shrub: [0.3, 0.42, 0.18], built: [0.52, 0.46, 0.38], rock: [0.46, 0.4, 0.34], dry: [0.56, 0.41, 0.28] },
-    road: { line: 'none', gravel: [0.58, 0.44, 0.32] }, dust: [0.66, 0.5, 0.36],
-    relief: { rut: [0.43, 0.3, 0.2], mud: [0.33, 0.23, 0.15], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.36, 0.25, 0.16], water: [0.32, 0.24, 0.16] },   // (the road's relief, js/world-gore.js: the orange clay, the deep ruts in it, the grey-brown logs of the corduroy, the mud between them)
-    trees: { kinds: ['broad'], forest: 0.4, open: 0.04, h: [7, 15] },
+    seed: 505, snow: 'none',
+    ground: { grass: [0.42, 0.52, 0.24], forest: [0.16, 0.3, 0.12], shrub: [0.3, 0.42, 0.18], built: [0.52, 0.46, 0.38], rock: [0.36, 0.38, 0.25], dry: [0.56, 0.41, 0.28] },   // (rock: the steep slopes over the road, too steep for the trees of the builder, are overgrown too: ferns and scrub, not bare grey rock)
+    road: { line: 'none', gravel: [0.55, 0.6, 0.66], shoulder: [0.49, 0.525, 0.56] }, dust: [0.62, 0.56, 0.48],   // (the Odločitve card "barva ceste" 2: grey-brown. The earth texture is a warm brown itself (js/tex.js, makadam), so the tint over it is cool: on the screen ~(0.31, 0.28, 0.24). The road's edge the same earth, a little darker, not the builder's grey of a sealed road's shoulder)
+    relief: { rut: [0.39, 0.34, 0.28], mud: [0.31, 0.27, 0.22], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.34, 0.3, 0.25], water: [0.32, 0.24, 0.16] },   // (the road's relief: the grey-brown earth, the deep ruts in it, the logs of the corduroy, the mud between them)
+    // the hill rainforest of the Owen Stanley Range's southern side (docs/proge/tapini.md): a closed evergreen canopy 10-26 m high (kept 3 m off the road's edge for the camera) where ESA
+    // WorldCover has tree cover, young trees and shrubs of the regrowth at the road's edges and on the old gardens of the spurs, few trees on the grass
+    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (the canopy's trees: tall pale boles
+    // on buttresses, the crowns only at the top and none over the road for the camera; tree ferns and the regrowth's shrubs along the road's cut and at the forest's edge)
     rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
     boards: { banner: 'TIME TRIAL' },
-    animals: [{ kind: 'parrot', n: 8 }],
+    fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
+    animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
+    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();

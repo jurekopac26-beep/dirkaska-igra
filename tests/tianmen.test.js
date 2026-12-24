@@ -140,5 +140,51 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// the engine's echo off the limestone walls (def.echo, js/sfx.js): only under rock in the public DEM (def.far), steeper than 0.6 within 48-240 m of the
+// road in at least 2 of 16 directions at every 50 m of each stretch; none on the open slope below 1000 m nor on the loop
+{
+  const F = def.far, b = Buffer.from(F.b64, 'base64'), fh = (x, z) => { const i = Math.round((x - F.x0) / F.cell), j = Math.round((z - F.z0) / F.cell); return i < 0 || j < 0 || i >= F.nx || j >= F.nz ? null : b[j * F.nx + i] * F.step + F.lo; };
+  const walls = (d) => { const i = T.idx(T.startS + d), x = T.px[i], z = T.pz[i], y = T.hy[i]; let w = 0;
+    for (let a = 0; a < 16; a++) { let up = -1e9; for (let r = 48; r <= 240; r += 48) { const h = fh(x + Math.cos(a / 16 * 2 * Math.PI) * r, z + Math.sin(a / 16 * 2 * Math.PI) * r); if (h != null) up = Math.max(up, (h - y) / r); } if (up > 0.6) w++; }
+    return w; };
+  const E = def.echo || [], bare = [];
+  for (const [d0, d1] of E) for (let d = Math.ceil(d0 / 50) * 50; d <= Math.min(d1, T.raceLen); d += 50) if (walls(d) < 2) bare.push(d);
+  const off = E.some(z => z[0] < 1000 || (z[1] > 2700 && z[0] < 3500)) || E.some(z => !(z[2] > 0 && z[2] <= 0.25));
+  check('echo: def.echo only under the rock walls of the DEM, none on the open slope below 1000 m nor on the loop', E.length >= 3 && !bare.length && !off, `${E.length} stretches${bare.length ? ', no walls at ' + bare.join(', ') + ' m' : ''}`);
+}
+
+// the course flyover before the time trial (def.fly, Render.pkFly): from the start to the finish in order, each place at its numbered bend (def.curves)
+// or the loop's bridge (def.loopBridge), only places named on the HUD (def.names); and the commentator's lines at 15 of those places (def.names[].say)
+{
+  const F = def.fly || [], mid = F.slice(1, -1), HUD = def.names.map(q => q.n.split(' · ')[0]);
+  const at = (p) => p[1] === 'Zanka' ? p[0] >= def.loopBridge[0] && p[0] <= def.loopBridge[1] : def.curves.some(c => 'Ovinek ' + c[3] === p[1] && Math.abs(c[0] - p[0]) < 5);
+  check('flyover: def.fly from START to CILJ in order, each place a numbered bend or the loop as on the HUD', F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ'
+    && mid.every((p, k) => p[0] > 0 && p[0] < T.raceLen && (!k || p[0] > mid[k - 1][0]) && HUD.includes(p[1]) && at(p)), F.map(p => p[1]).join(', '));
+  const said = def.names.filter(q => q.say && q.say.length && q.say.every(l => typeof l === 'string' && l.length > 10));
+  check('commentator: at least 15 named places with lines of their own (as Pikes Peak)', said.length >= 15, `${said.length} of ${def.names.length}`);
+}
+
+// the mountain above the finish as OpenStreetMap and the public heights have it (22. 12. 2026): the cave's floor 82 m over the square (1,300 and 1,218 m)
+// and at the steps' top; the cliff walkway below the cave, clear of the road; the bigger cabins on the short cable car only
+{
+  const st = def.steps, cv = def.cave, L = def.stena || [], O = def.cabOs || [], near = (x, z) => { let d = 1e9; for (let i = 0; i < T.px.length; i++) d = Math.min(d, Math.hypot(T.px[i] - x, T.pz[i] - z)); return d; };
+  check('cave: its floor at the steps\' top, 82 m over the square', Math.abs(st.y[1] - st.y[0] - 82) < 1 && Math.abs(cv.y - st.y[1]) < 1, `${(st.y[1] - st.y[0]).toFixed(1)} m`);
+  let len = 0, dmin = 1e9; for (let i = 0; i < L.length; i += 2) { dmin = Math.min(dmin, near(L[i], L[i + 1])); if (i) len += Math.hypot(L[i] - L[i - 2], L[i + 1] - L[i - 1]); }
+  check('cliff walkway: as long as on the map (~290 m), nowhere near the road', Math.abs(len - 289) < 8 && dmin > 60, `${len.toFixed(0)} m, ${dmin.toFixed(0)} m from the road`);
+  check('cable cars: people in a cabin for each of them', O.length === (def.cables || []).length && O.every(o => o >= 0 && o <= 40), O.join(', '));
+  const B = def.streams || [], by = B.map(b => { let d = 1e9; for (let i = 2; i < b.length; i += 2) for (let k = 0; k <= 10; k++) d = Math.min(d, near(b[i - 2] + (b[i] - b[i - 2]) * k / 10, b[i - 1] + (b[i + 1] - b[i - 1]) * k / 10)); return d; });
+  check('streams: the three of the map', B.length === 3 && B.every(b => b.length >= 6 && b.length % 2 === 0 && b.every(Number.isFinite)), by.map(d => d.toFixed(0) + ' m').join(', ') + ' from the road');
+  // how far beyond the barrier (0: between the barriers, as vrNear().dd in js/world-vrsic.js) and at what metre; the water is drawn from 1.6 m on
+  const past = (x, z) => { let q = 1e9, m = 0; for (let i = 0; i < T.px.length; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx) > 64 || Math.abs(dz) > 64) continue;
+    const lat = dx * T.nx[i] + dz * T.nz[i], d = Math.max(0, Math.hypot(lat, Math.max(0, Math.abs(dx * T.tx[i] + dz * T.tz[i]) - T.ds)) - (lat > 0 ? T.br[i] : T.bl[i])); if (d < q) { q = d; m = i * T.ds - T.startS; } } return [q, m]; };
+  const C = (def.obcestje || {}).culv || [], ends = C.flatMap(c => [[c[0], c[1]], [c[2], c[3]]]), at = [], open = [];
+  for (const b of B) { let was = null; for (let i = 2; i < b.length; i += 2) { const n = Math.ceil(Math.hypot(b[i] - b[i - 2], b[i + 1] - b[i - 1]) / 0.25); for (let k = 0; k < n; k++) {
+    const x = b[i - 2] + (b[i] - b[i - 2]) * k / n, z = b[i - 1] + (b[i + 1] - b[i - 1]) * k / n, [q, m] = past(x, z), under = q < 1.6;
+    if (was !== null && under !== was) { at.push(m); if (!ends.some(e => Math.hypot(e[0] - x, e[1] - z) < 3)) open.push(m.toFixed(0) + ' m'); } was = under; } } }
+  check('streams: under the road only through a culvert, one of its ends where the water goes in and where it comes out', at.length >= 4 && !open.length,
+    `${at.length} mouths at ${at.map(m => m.toFixed(0)).join(', ')} m${open.length ? ', no culvert at ' + open.join(', ') : ''}`);
+  check('culverts: the ends made for the third stream past the barriers', C.length === 4 && ends.slice(4).every(e => past(e[0], e[1])[0] >= 1), ends.slice(4).map(e => past(e[0], e[1])[0].toFixed(1) + ' m').join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

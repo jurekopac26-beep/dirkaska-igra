@@ -305,12 +305,13 @@
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ktATex = t);
   }
   function ktAtlas2() {   // the small signs (128 x 128 each, 8 a row): row 0 the Russian road signs on white: 0 a steep descent (22 %), 1 a dangerous bend
-    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20; row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
+    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20, 5 no vehicles (3.2, the race day); row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
     // kiosks' board (КАФЕ · ЧАЙ), 4 a white and blue Altai ribbon strip pattern (the ribbons on the larch)
     if (ktA2Tex) return ktA2Tex;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
     const tri = (x0, y0) => { x.fillStyle = '#c81e1e'; x.beginPath(); x.moveTo(x0 + 64, y0 + 8); x.lineTo(x0 + 122, y0 + 112); x.lineTo(x0 + 6, y0 + 112); x.closePath(); x.fill();
       x.fillStyle = '#fbfbf8'; x.beginPath(); x.moveTo(x0 + 64, y0 + 30); x.lineTo(x0 + 104, y0 + 101); x.lineTo(x0 + 24, y0 + 101); x.closePath(); x.fill(); x.fillStyle = '#111'; x.strokeStyle = '#111'; };
+    x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, 768, 128);   // (the boards white: without it the corners show black)
     // 0: steep descent: a black wedge falling to the right, the grade
     tri(0, 0); x.beginPath(); x.moveTo(36, 95); x.lineTo(92, 95); x.lineTo(36, 66); x.closePath(); x.fill(); x.font = '900 22px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('22%', 66, 58);
     // 1, 2: a dangerous bend (the arrow's tip to the left / right)
@@ -320,6 +321,8 @@
     { const x0 = 384; tri(x0, 0); x.lineWidth = 6; x.beginPath(); x.moveTo(x0 + 56, 98); x.lineTo(x0 + 56, 84); x.lineTo(x0 + 72, 72); x.lineTo(x0 + 56, 60); x.lineTo(x0 + 64, 52); x.stroke(); x.beginPath(); x.moveTo(x0 + 70, 40); x.lineTo(x0 + 56, 48); x.lineTo(x0 + 70, 56); x.closePath(); x.fill(); }
     // 4: the speed limit (a red ring, 20)
     { const x0 = 512; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); x.fillStyle = '#111'; x.font = '900 46px Arial, sans-serif'; x.fillText('20', x0 + 64, 66); }
+    // 5: no vehicles (sign 3.2: a red ring, the white disc empty; js/world-katu-dan.js)
+    { const x0 = 640; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); }
     // row 1: the camp's board and the kiosks' board (brown wood, cream letters), the ribbons
     for (const [x0, s1, s2] of [[0, 'КАТУ-ЯРЫК', 'турбаза'], [256, 'КАФЕ · ЧАЙ', 'сувениры']]) { x.fillStyle = '#5a3a20'; x.fillRect(x0, 128, 256, 128); x.strokeStyle = '#efe0c2'; x.lineWidth = 5; x.strokeRect(x0 + 6, 134, 244, 116);
       x.fillStyle = '#f3e8d0'; x.font = '900 40px Arial, sans-serif'; x.fillText(s1, x0 + 128, 172, 230); x.font = '700 26px Arial, sans-serif'; x.fillText(s2, x0 + 128, 220, 230); }
@@ -823,6 +826,7 @@
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
       const kp = katuProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -840,6 +844,9 @@
       (def.hairpins || []).forEach(([d, , turn]) => sign(sStart + d - 40, turn > 0 ? 2 : 1));
     }
 
+    // the race day (js/world-katu-dan.js): before the crowds, which keep clear of it
+    if (World.ext.katuDan) out.katuDan = World.ext.katuDan({ def, scen, CR, excl, crSoft, exclPush, onSide, bannerQ, ban2, sStart, gH: ktGround, near: (x, z) => ktNear(x, z).dd, riv: ktRiv, slope: ktSlope });
+
     /* ---- spectators: the start and the finish, the checkpoints, the outsides of the hairpins where there is room, the camps at the foot ---- */
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // buildings, plots
@@ -854,7 +861,7 @@
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the trees keep clear of the crowds
 
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
-       the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe. Right up to the ditch, thinner farther out ---- */
+       the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
     const tMatT = ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), WIND);   // (the crowns sway in the wind)
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(ktTreeGeo(k), tMatT, 96));
     let nTrees = 0;
@@ -879,6 +886,7 @@
           else if (c === 4) sp = r3 < 0.7 ? 5 : 4;
           else sp = r3 < 0.5 ? 4 : r3 < 0.85 ? 0 : 2;
           if (low > 0.5 && (sp === 0 || sp === 2) && r4 < 0.6) sp = r4 < 0.35 ? 3 : 2;   // (down by the river: poplars, willows and birches)
+          if (A > 1100 && c !== 1 && (sp === 0 || (c === 4 && r3 > 0.85))) sp = 1;   // (the steppe and the rock at the plateau edge: lone stone pines, not larches; Plantarium, Katu-Yaryk pass)
           const far = hd > 90 ? 1.15 : 1;
           let hgt, wid, col;
           if (sp === 0) { hgt = 15 + r4 * 13; wid = hgt * (0.42 + r2 * 0.12); col = r2 < 0.3 ? [0.92, 0.98, 0.9] : r2 < 0.8 ? [1, 1, 1] : [1.08, 1.06, 0.92]; }

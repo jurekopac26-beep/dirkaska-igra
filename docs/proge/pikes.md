@@ -7,5 +7,58 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 - **Kronometer** je prvi način proge: rekordi, duhovi, lestvice razredov, medalje, legenda in komentatorjevi stavki vzpona so isti kot prej (shranjeni pod istim ključem `pikes@cs`).
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 28: za ciljem na vrhu je le ~85 m ceste; `maxRivals`), en vzpon do vrha (izbira v *Circuit race* pod *Open roads*; asfalt ali makadam). Dirka se začne z letečim startom (kolona, glej »Leteči start«); pod štartno črto je le ~40 m ceste, zato se tvoj avto do črte pripelje počasneje. Brez letečega starta (spletna dirka) 22 avtov stoji v vrstah po štiri, 6,6 m narazen (`Race._gridWide`). Za ciljem je do konca ceste le ~100 m, zato so mesta, kamor po cilju zapelje vsak avto, bližje skupaj (od 38 m za črto, izmenično levo in desno, za vseh 22 avtov do konca ceste; pri 22 avtih v dveh vrstah na vsaki strani, zunanja ob asfaltu, zmagovalec na najbolj oddaljenem mestu, da nihče ne pelje mimo parkiranih avtov). Rekordi dirke so ločeni od kronometra (`pikes-race@cs`), komentator ima za dirko svoje stavke. Kvalifikacij ni (odprta cesta), v dirki s prijateljem Pikes Peaka ni.
 - **Vir poti in višin**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
+- **Rastje**: skupni gozd po višinskih pasovih (`js/world-pikes.js`); v najnižjem pasu, ~180–700 m za startom, posamični rumeni bori (ponderosa) na suhih južnih in zahodnih pobočjih, isti kot na makadamski različici (`js/world-pikesg.js`, odločitev 6. 12.; raziskava in viri v `docs/proge/pikesg.md`, »Kraj«).
+- **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
+- **Ime ovinka pod vrhom**: zadnji ovinek pred ciljem se imenuje »Ovinek pod vrhom« (angl. *Summit Bend*); prej ime iz tekmovanja. OSM (3. 12. 2026) ovinku imena ne daje; vse lasnice zadnjega kilometra ceste so 240–370 m od vrha *Pikes Peak* (OSM `node/358945053`), zato opisno ime po njem (Matejeva odločitev 3. 12., P118).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js pikes`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+- **Izletna cona** (izmerjeno 2. 12. 2026, ponovno `node tools/izletna-cona.js pikes`: 0 %, povprečno 6,7 m; merilo v `docs/proge-po-drzavah.md`, »Izletna cona«): pregrade do 3 m od roba asfalta ni nikjer, **0 %** dolžine dirke (6,1 km), na obeh straneh tudi 0 %; pravilo je izpolnjeno. V igri (meja, ob kateri se avto ustavi, `T.bl`/`T.br` manj polovica širine asfalta, cesta 14 m, na vsakih 5 m) je pas ob asfaltu najmanj 3,5 m, povprečno 6,3 m levo in 7,1 m desno. Na 84 % dolžine je na ožji strani 3,5–4 m, na 16 % je širši, do ~11,5 m; po kilometrih ima na obeh straneh nad 4 m 27 % prvega in 21 % drugega kilometra, najmanj lasnice „W“ in greben (3–5 km: 5–8 %). Ker sta pot in višine ročno narisani (ne iz OpenStreetMap), je meritev v igri glavna. Prava cesta (Pikes Peak Highway v OpenStreetMap, asfalt, 19,99 km od starta pri Crystal Creek Reservoir do vrha; širina ~7 m, ker OpenStreetMap nima podatka): nobena stavba, zid ali ograja ni do 3 m od roba; najbližja je stavba pri Glen Cove (~19 m), na vrhu stavbe ob parkirišču (~32 m in več). Jeklenih ograj in pečin OpenStreetMap ob tej cesti nima vrisanih, zato je to spodnja meja; jeklena ograja ob resnični gorski cesti po merilu proge ne izloči. Edini most na cesti je pod startom, predorov ni.
+
+## Popis po odsekih 200 m in ocene (23. 12. 2026)
+
+Popis levo in desno do 60 m po OSM, Copernicus DEM GLO-30, ESA WorldCover in karti višin krošenj: komentar 7974746780 na #1627. Dirka v igri meri 6117,6 m, v resnici 19.990 m (1 m igre ≈ 3,27 m ceste). **Preslikava**: predmeti po skupnih krajih (Halfway, Glen Cove, Devil's Playground, Boulder Park), popis, teren in gozd po deležu poti; zato je predmet v igri lahko do ~280 m drugje kot v popisu. Enotna preslikava še ni potrjena.
+
+Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih (neodvisnega pregleda še ni). »Cesta« so asfalt, črte in ustja, ne os in širina. Kjer sta dve številki, je prva pred popravki 23. 12. Stavbe stojijo samo pri Halfway, Glen Cove, Devil's Playground in na vrhu ter so štete med predmete.
+
+| m igre | cesta | predmeti | rastje in tla | teren | zakaj ne vsaj 4 |
+|---|---|---|---|---|---|
+| 0–200 | 4 | 2 → 3 | 4 | 2 | teren obrnjen na eni strani; Catamount Road in tri parkirišča desno ne gredo: prostor zaseda dirkaška oprema |
+| 200–400 | 4 | 3 | 4 | 3 | teren za 32 m previsok ali prenizek pri 60 m; zbiralnik in odcep Crystal Creek: odločitev 2 |
+| 400–600 | 4 | 2 → 3 | 4 | 2 | teren obrnjen na obeh straneh; dva odcepa levo, v OSM je tik ob cesti samo 334C |
+| 600–800 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 800–1000 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 1000–1200 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 1200–1400 | 4 | 4 | 4 | 3 | teren za 31/29 m previsok ali prenizek pri 60 m |
+| 1400–1600 | 4 | 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 1600–1800 | 4 | 3 → 4 | 3 | 3 | teren za 17 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj |
+| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica: v OSM je ni, neznano |
+| 2000–2200 | 4 | 4 | 4 | 4 | – |
+| 2200–2400 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 2400–2600 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 2600–2800 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj |
+| 2800–3000 | 4 | 3 | 2 | 3 | teren za 26 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj; veliko parkirišče Glen Cove je v OSM desno; desno je ograja in pade 4–14 m |
+| 3000–3200 | 4 | 3 → 4 | 2 | 4 | gozd se konča prezgodaj |
+| 3200–3400 | 4 | 3 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; melišča kot ploskve manjkajo |
+| 3400–3600 | 4 | 3 | 4 | 2 | teren obrnjen na eni strani; potok Cove Creek: v OSM ga ni, neznano |
+| 3600–3800 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 3800–4000 | 4 | 4 | 4 | 3 | teren za 32 m previsok ali prenizek pri 60 m |
+| 4000–4200 | 4 | 2 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4200–4400 | 4 | 2 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4400–4600 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na eni strani |
+| 4600–4800 | 4 | 3 → 4 | 4 | 4 | – |
+| 4800–5000 | 4 | 3 → 4 | 4 | 3 | teren za 19/16 m previsok ali prenizek pri 60 m |
+| 5000–5200 | 4 | 3 → 4 | 4 | 3 | teren za 22/28 m previsok ali prenizek pri 60 m; ribnika ni, teren je prestrm |
+| 5200–5400 | 4 | 3 → 4 | 4 | 3 | teren za 18 m previsok ali prenizek pri 60 m; parkirišča Boulder Park ni, ni ravnine |
+| 5400–5600 | 4 | 3 → 4 | 4 | 4 | – |
+| 5600–5800 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
+| 5800–6000 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
+| 6000–6118 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani; center za obiskovalce levo namesto desno, za ciljem |
+
+Česar v tej veji nismo popravljali:
+
+- **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
+- **Gozd od ~2600 do ~3300** je delo odprtega #1581.
+- **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; žičnica pri 1959 in potok pri 3564 v OSM nista zapisana, zato je njun izvor neznan.
+
+Popravki in slike: [pikes-osm.md](pikes-osm.md).

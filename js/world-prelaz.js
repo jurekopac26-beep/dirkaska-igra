@@ -32,31 +32,17 @@
       grass: [0.41, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.34, 0.48, 0.21], shrub: [0.17, 0.26, 0.14],
       rock: [0.58, 0.58, 0.56], rockWarm: [0.61, 0.58, 0.53], lichen: [0.4, 0.41, 0.38], scree: [0.62, 0.62, 0.6],
       sat: 0.5, satV: 1.35, snowLine: 2500, snowC: [1.0, 1.02, 1.06],
+      cragFar: 35, blockFar: 22,   // (the crags within 35 m of the road only, the blocks at the cuts' foot within 22 m: the slopes' rock where the camera behind the car sees it; under the ~900 thousand vertices, #1627)
       rockCols: [[0.58, 0.58, 0.57], [0.64, 0.63, 0.61], [0.5, 0.5, 0.5], [0.61, 0.59, 0.55], [0.54, 0.55, 0.53], [0.46, 0.47, 0.46]],   // (the granite and the gneiss: light grey, a little warm, lichened)
       centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 40,   // (the Swiss centre line: 4 m dashes, 8 m gaps; solid through the hairpins)
       chev: ['#f6f6f2', '#16181c'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.52, 0.5],
       fans: [[0.86, 0.1, 0.12], [0.96, 0.96, 0.96], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.88, 0.88, 0.86], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.26, 0.5], [0.66, 0.12, 0.1], [0.74, 0.72, 0.66]],
       roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
-      sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
+      shrubR: 120, plantR: [140, 45], plantLo: 1, sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
     },
-    // Bâlea (the Făgăraș Mountains, Romania): the glacial valley of the Bâlea under the cirque, green alpine pasture on the slopes with mats of
-    // dwarf pine and juniper, grey-brown crystalline schist in crags, slabs and scree under the walls, snow lying on into the summer in the shady
-    // gullies high up; the lake in the cirque with the huts and the stalls by it, the cable car up the valley, the tunnel's portal at the end
-    balea: {
-      seed: 4100, board: 'LACUL BÂLEA', sub: 'FĂGĂRAȘ', banner: ['TRANSFĂGĂRĂȘAN', '6 SERPENTINE · LACUL BÂLEA'],
-      grass: [0.4, 0.5, 0.24], grassDry: [0.55, 0.55, 0.32], grassLush: [0.33, 0.48, 0.2], shrub: [0.17, 0.27, 0.14],
-      rock: [0.5, 0.48, 0.45], rockWarm: [0.56, 0.5, 0.44], lichen: [0.34, 0.34, 0.3], scree: [0.62, 0.6, 0.56],
-      sat: 0.5, satV: 1.35, snowLine: 2120, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.47, 0.47, 0.46], [0.53, 0.52, 0.5], [0.41, 0.41, 0.41], [0.57, 0.56, 0.54], [0.46, 0.44, 0.42], [0.44, 0.45, 0.42]],   // (the schist: grey, a little brown, lichened)
-      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed 3 m / 6 m, solid through the hairpins)
-      // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
-      chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
-      fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-      cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
-      roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
-      sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
-    },
+    // Bâlea: its look is in js/world-balea.js, the track's own world (its dodelava)
+    // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     // Izoard (the Hautes-Alpes, France): the north side of the col above Le Laus: an open forest of larch with Swiss stone pine on a grassy floor,
     // the trees lower and sparser towards the treeline (~2250 m); above it dry alpine pasture with juniper and rhododendron, pale grey and ochre
     // limestone and dolomite in crags and in wide scree slopes under the col, hardly any snow left in summer; the refuge by the road, the stalls at
@@ -69,11 +55,13 @@
       sat: 0.5, satV: 1.35, snowLine: 2700, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.62, 0.6, 0.57], [0.68, 0.66, 0.61], [0.55, 0.54, 0.52], [0.7, 0.62, 0.5], [0.61, 0.57, 0.51], [0.66, 0.64, 0.6]],   // (the limestone and the dolomite: pale grey, a little ochre)
       centre: [0.95, 0.95, 0.92], dash: [3, 10], solidNear: 40,   // (the French centre line: 3 m dashes, 10 m gaps; solid through the hairpins)
+      noCentre: 4906, cycle: [[-160, 2392, 1, 1.5, 0.25, 3, 1.33], [2392, 3554, -1, 1.5, 0.25, 3, 1.33], [3554, 3572, 1, 1.5, 0.25, 3, 1.33]],   // (OpenStreetMap, D902, as mapped on 21. 12. 2026: lane_markings=no as far as the col, cycleway:right=lane up to the second bridge, but cycleway:left=lane between the two bridges, the user's choice; the lane's line T3 5u, IISR part 7; its width is not mapped)
       chev: ['#1f4f9e', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.55, 0.51],
       fans: [[0.12, 0.26, 0.62], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.85, 0.85, 0.83], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.24, 0.46], [0.62, 0.14, 0.12], [0.74, 0.72, 0.66]],
       roofs: [[0.3, 0.32, 0.34], [0.42, 0.26, 0.17], [0.24, 0.26, 0.28], [0.5, 0.48, 0.44]],   // (grey slate and metal, old larch shingles)
       sheep: 0, portal: 0, forest: 'larch', treeline: 2250, power: 1, shrubR: 120,
+      treeFar: 90, plantR: [110, 70], shrubShadow: 0, roadChunk: 120,   // (#1456: beyond 90 m one tree spot in four, the pasture's plants to 110 m, the low shrubs without a shadow, the road in chunks twice as long: the phone's load)
       far: { lo: [0.42, 0.47, 0.28], hi: [0.6, 0.58, 0.54], dw: [0.24, 0.31, 0.18], snow: 2950, tree: [2250, 2050], fc: [0.16, 0.25, 0.13], rk: [2400, 2750], dwb: [2150, 2300, 2650, 2450] },
     },
     // Sa Calobra (Mallorca, the Serra de Tramuntana): the karst of the north coast: pale grey limestone in walls, ribs and bare pavements (lc 7: the
@@ -102,7 +90,7 @@
     // pavements (lc 7) and in the walls of the gullies (lc 4), the dry karst scrub between them (lc 2: hornbeam, downy oak, juniper and
     // Christ's thorn, dark), patches of dry grass (lc 0) and the oak and hornbeam woods in the hollows (lc 1; def.forest 'med'); no snow; the
     // road held up the slope by dry-stone retaining walls and edged with low stone parapets (rail 'stone'); red and white chevrons in the
-    // hairpins, the centre line in 3 m dashes; no hairpin numbers (plates 0: the real road's own run from the bay up, not the game's); the
+    // hairpins, only edge lines on the asphalt, no centre line (OpenStreetMap: lane_markings=no; the edges are kept for readability); no hairpin numbers (plates 0: the real road's own run from the bay up, not the game's); the
     // bay below to the north and west (far.wet: the far land's water, deep green-blue), the mountains round it in the sea haze (far.hz)
     kotor: {
       seed: 4700, board: 'KOTORSKE SERPENTINE', sub: 'BOKA KOTORSKA', banner: ['KOTOR · NJEGUŠI · CETINJE', '13 SERPENTINA · BOKA KOTORSKA'],
@@ -111,10 +99,10 @@
       bank: [0.54, 0.42, 0.32], flowers: 0.35,   // (the banks by the road: the karst's red earth; few flowers in the dry summer)
       sat: 0.4, satV: 1.15, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.6, 0.59, 0.56], [0.67, 0.66, 0.62], [0.54, 0.53, 0.51], [0.66, 0.6, 0.5], [0.6, 0.57, 0.5], [0.64, 0.63, 0.6]],   // (the limestone: pale grey, a little ochre)
-      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 40,   // (the centre line: 3 m dashes, 6 m gaps; solid through the hairpins)
+      lines: 1, centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 40,   // (edge lines only, no centre line: OpenStreetMap lane_markings=no on the whole road; the edges stay so that the road reads well; the centre line's values are for lines: 2)
       chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'stone', plates: 0, shoulder: [0.6, 0.58, 0.54],
       fans: [[0.8, 0.12, 0.12], [0.95, 0.95, 0.95], [0.92, 0.74, 0.18], [0.12, 0.26, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-      cars: [[0.9, 0.9, 0.88], [0.2, 0.22, 0.25], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
+      cars: [[0.9, 0.9, 0.88], [0.5, 0.56, 0.62], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
       roofs: [[0.64, 0.36, 0.24], [0.58, 0.32, 0.21], [0.52, 0.5, 0.46], [0.68, 0.44, 0.3]],   // (the Boka's terracotta tiles, the stone)
       sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, view: 1,   // (bkCap: the walls between the legs at most 4 m, a steep bank of rock and scrub below; view: the viewpoints' wall, cars, people)
       far: { lo: [0.4, 0.44, 0.31], hi: [0.64, 0.63, 0.6], dw: [0.26, 0.32, 0.2], snow: 9000, tree: [900, 350], fc: [0.19, 0.27, 0.15], rk: [800, 1500], dwb: [0, 150, 1300, 1000], wet: [0.09, 0.27, 0.36], hz: [0.3, 0.4] },
@@ -138,19 +126,20 @@
     // Kanaba (the Kigezi highlands, Uganda): the Kisoro road over the Kanaba gap, the hills terraced to their tops: green fields of beans,
     // potatoes and sorghum in strips, the red soil between them, eucalyptus woods and bamboo in the gullies, little bare rock (weathered
     // volcanic ash and old schists, red-brown); no snow (the line far above the Virunga tops); tin roofs of the farms and the roadside
-    // houses; generic signs (no name of a lodge, a shop or a builder of the road), the white centre line of the country's roads
+    // houses; generic signs (no name of a lodge, a shop or a builder of the road), the yellow centre line of the country's roads
     kanaba: {
       seed: 5400, board: 'KANABA', sub: 'KIGEZI', banner: ['KIGEZI', 'KANABA GAP · 2343 M'],
       grass: [0.36, 0.48, 0.2], grassDry: [0.52, 0.5, 0.26], grassLush: [0.26, 0.42, 0.15], shrub: [0.16, 0.26, 0.1],
       rock: [0.42, 0.33, 0.27], rockWarm: [0.52, 0.34, 0.24], lichen: [0.4, 0.4, 0.3], scree: [0.56, 0.36, 0.26],
       sat: 0.6, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.42, 0.32, 0.26], [0.5, 0.36, 0.27], [0.36, 0.3, 0.27], [0.56, 0.38, 0.28], [0.44, 0.38, 0.33], [0.38, 0.33, 0.28]],   // (the weathered rock of the cuttings: red-brown, the laterite's)
-      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the tight bends)
+      centre: [0.95, 0.74, 0.14], dash: [3, 6], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE, the Ministry's Traffic Signs Manual 2004, M01–M03): dashed, solid through the tight bends)
       chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.36, 0.26],
       fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
+      bkEnd: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45,   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -169,22 +158,7 @@
       roofs: [[0.62, 0.63, 0.64], [0.55, 0.56, 0.58], [0.5, 0.3, 0.22], [0.36, 0.4, 0.42]],
       sheep: 0, portal: 0, far: { lo: [0.36, 0.44, 0.2], hi: [0.22, 0.34, 0.16], dw: [0.14, 0.26, 0.1], snow: 9000 },
     },
-    // Canaries (Saint Lucia, the west coast): the coast road over the ridges north of the village, the steep volcanic slopes under a dense tropical
-    // forest of broadleaves (L.trop) with banana plots and palms down to the sea, red-brown earth in the cuttings, grey-brown andesite in the crags;
-    // no snow, no sheep, no tunnel portal; the colourful houses with tin roofs, a steel rail on the drop; white lines as on the island's roads
-    canaries: {
-      seed: 5600, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
-      grass: [0.32, 0.5, 0.17], grassDry: [0.5, 0.52, 0.26], grassLush: [0.24, 0.47, 0.14], shrub: [0.13, 0.3, 0.1],
-      rock: [0.48, 0.44, 0.4], rockWarm: [0.58, 0.44, 0.34], lichen: [0.36, 0.36, 0.3], scree: [0.6, 0.48, 0.38],
-      sat: 0.58, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.5, 0.47, 0.44], [0.56, 0.52, 0.48], [0.42, 0.4, 0.38], [0.6, 0.48, 0.38], [0.46, 0.44, 0.41], [0.53, 0.5, 0.46]],   // (andesite, a little red with the weathered earth)
-      centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, as the island's markings (World.cesta CRTE): dashed 3 m / 9 m, solid through the hairpin)
-      chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', shoulder: [0.55, 0.47, 0.38],
-      fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
-      cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
-      roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
-      sheep: 0, portal: 0, far: { lo: [0.15, 0.3, 0.12], hi: [0.36, 0.42, 0.28], dw: [0.11, 0.24, 0.09], snow: 9000 },
-    },
+    // Canaries (Saint Lucia): its own file, js/world-canaries.js (PL_LOOK.canaries, its trees and houses)
     // Savusavu (the south coast of Vanua Levu, Fiji): the coast road over a low ridge of wet tropical forest, coconut palms and gardens by the
     // houses, red-brown volcanic soil in the cuttings, dark basalt in the few crags; no snow, no sheep, no tunnel; a steel rail where the slope falls
     savusavu: {
@@ -196,7 +170,7 @@
       centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid before the blind bends)
       chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.46, 0.38],
       fans: [[0.12, 0.3, 0.62], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.66, 0.82]],
-      cars: [[0.9, 0.9, 0.88], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.14, 0.26, 0.5], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],
+      cars: [[0.9, 0.9, 0.88], [0.4, 0.62, 0.7], [0.55, 0.57, 0.6], [0.2, 0.36, 0.62], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],   // (no black or very dark cars)
       roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.42, 0.3]],   // (corrugated iron: bare, red, blue, green)
       sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.3, 0.4, 0.24], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
@@ -209,8 +183,9 @@
       centre: [0.98, 0.8, 0.12], dash: [3, 9], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid before the blind bends)
       chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.54, 0.5],
       fans: [[0.12, 0.3, 0.62], [0.95, 0.95, 0.95], [0.98, 0.84, 0.12], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.66, 0.82]],
-      cars: [[0.9, 0.9, 0.88], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.14, 0.26, 0.5], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],
+      cars: [[0.9, 0.9, 0.88], [0.4, 0.62, 0.7], [0.55, 0.57, 0.6], [0.2, 0.36, 0.62], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],   // (no black or very dark cars)
       roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.42, 0.3]],   // (corrugated iron: bare, red, blue, green)
+      hip: 1,   // (the houses under hipped roofs: every house OpenStreetMap gives a roof:shape in Koror has a hipped one, 8 of 8)
       sheep: 0, portal: 0, far: { lo: [0.13, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
     // Irishtown (the Blue Mountains above Kingston, Jamaica): the B1 up the south slope, a dense wet montane forest of broadleaves (L.trop) in the
@@ -267,7 +242,15 @@
     far: { lo: [0.43, 0.47, 0.27], hi: [0.47, 0.45, 0.42], dw: [0.23, 0.3, 0.17], snow: 3350, tree: [1900, 1650], fc: [0.19, 0.27, 0.15], rk: [2700, 3100], dwb: [1900, 2100, 2500, 2300] },
   };
 
-  let L = PL_LOOK.balea;   // (the look of the build under way)
+  let L = PL_LOOK.furka;   // (the look of the build under way)
+  // the old snow in summer (docs/realizem.md, »Stanje«, »Stari sneg poleti«; the choice »Sneg 2« of 6. 12.): on the passes with a snow line of their look
+  // (snowLine under 9000: Furka, Bâlea, Izoard, Gudauri, Medeu) 2, the land cover's snow (lc 6: Sentinel-2's clear summer scene of
+  // tools/proga, its NDSI, the real places of the snow left that day) in the ground's colour and as flat patches over its cells where the
+  // terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road), and none of the snow line's own patches, which no source puts there
+  // (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none). The looks without a snow line (9000) build
+  // as before (0). The address's sneg= (read at each build) is for the pictures before and after: 0 the snow line's patches and the land
+  // cover's colour as before, 1 those and the patches over the cells, 2 as above
+  let SNEG = 0;
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
   function plPrep() {   // the satellite colours (def.col: RGB 5-6-5 in each row's span of the 32 m grid, as the terrain's residuals)
@@ -288,7 +271,7 @@
   function plSnow(x, z, A, ny, sz, sx) {   // how much of the old snow lies at (x, z): above the look's snow line on the shady north- and east-facing slopes (higher on
     // the sunny ones), in patches and in the hollows, off the steepest faces; and the snowfields of the land cover (lc 6)
     const P = API.VR, face = clamp(-sz * 2.2 - (sx || 0) * 0.8, -1, 1), line = L.snowLine + 160 - 200 * face + (P.c4(x, z) - 0.5) * 160;
-    const k = sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
+    const k = SNEG === 2 ? 0 : sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
     return Math.max(k, vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));
   }
   function plCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the pasture (fresh, lush and dry patches), the satellite's colour over it,
@@ -345,6 +328,18 @@
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
+  }
+  function plSettTex() {   // a stretch of sett paving on a 2 m tile (256 px, seamless): rows of small granite setts (~0.12 x 0.15 m) across the road, each row offset by half a stone,
+    // each stone its own grey with a worn, lighter crown and dark sandy joints (L.setts: the OSM surface=sett ways; the colour is not in the sources)
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(9161), rows = 16, per = 13, rh = S / rows;
+    x.fillStyle = '#4a463f'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < rows; k++) { const off = (k & 1) * 0.5, ww = S / per;
+      for (let q = -1; q < per + 1; q++) { const L0 = 104 + r() * 46, wm = (r() - 0.5) * 10, g = 1.2 + r() * 1.1, jx = (r() - 0.5) * 2, x0 = (q + off) * ww + g + jx, y0 = k * rh + g;
+        for (const ox of [0, -S, S]) { const xx = x0 + ox; if (xx > S || xx + ww < 0) continue;
+          x.fillStyle = `rgb(${Math.round(L0 + wm)},${Math.round(L0 + wm * 0.5)},${Math.round(L0 - 2)})`; x.fillRect(xx, y0, ww - 2 * g, rh - 2 * g);
+          x.fillStyle = 'rgba(255,255,255,0.1)'; x.fillRect(xx + 2, y0 + 2, ww - 2 * g - 4, (rh - 2 * g) * 0.45);   // (the worn crown)
+          x.fillStyle = 'rgba(0,0,0,0.16)'; x.fillRect(xx, y0 + (rh - 2 * g) * 0.78, ww - 2 * g, (rh - 2 * g) * 0.22); } } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   let plWT = null;
   function plWallTex() {   // the retaining walls' masonry on a 3.5 m tile (256 px, seamless): courses of rough schist blocks of the valley's greys and
@@ -498,7 +493,7 @@
   }
 
   function buildPrelaz(scene, tex, opts, look) {
-    L = look;
+    L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
@@ -555,10 +550,13 @@
        road] top, foot], o1: where the level shelf ends, hl: the lower leg's height, bank: the bank under a wall the look keeps low (L.bkCap, Kotor's:
        the real road's walls a few metres high, the slope between the legs steep rock and scrub), [[offset, height] top, toe] } or null ---- */
     const xPair = (i, j) => { for (const c of T.cross) if (Math.abs(i - c.up) * T.ds < 40 && Math.abs(j - c.lo) * T.ds < 40) return true; return false; };   // (where the road passes under itself: no bank, the bridge below)
+    // L.bankS [s0, s1] (m after the start line; Šipka's last hairpins): there the ground between two close legs has no stepped edge the 5 m grid sticks out of:
+    // the wall begins where the lower leg is 1.6 m down (not 4), elsewhere the earth bank of L.embank, no ditch; nothing changes outside it
+    const bankS = (i) => !!L.bankS && i * T.ds >= sStart + L.bankS[0] && i * T.ds <= sStart + L.bankS[1], ebAt = (i) => L.embank || (bankS(i) ? 0.9 : 0);
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
-        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - 4 && !xPair(i, n.i) ? n : null; };
+        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - (bankS(i) ? 1.6 : 4) && !xPair(i, n.i) ? n : null; };
         if (![1, 6, 12, 18].some(d => { const n = other(o0 + d); return n && n.dd < 3; })) continue;   // (a quick look first: most of the road has no leg below it)
         let oL = -1, hl = 0;
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
@@ -567,18 +565,29 @@
         if (L.bkCap && H + 0.6 > L.bkCap + 1.5) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
+      if (L.embank || L.bankS) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m && ebAt(i)) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
+      if (L.bkJoin) for (let i = 1, m = Math.round(L.bkJoin / T.ds); i < N; i++) { if (a[i] || !a[i - 1]) continue; let j = i; while (j < N && !a[j]) j++; if (j < N && j - i <= m) {   // (L.bkJoin, Kanaba's: two walls no more
+        // than so many metres apart are one, its foot and shelf even between them: else both ends run out into the short gap, sharp wedges of ground there)
+        const A = a[i - 1], B = a[j], d = (k) => (side > 0 ? T.br[k] : T.bl[k]) + 0.42; for (let k = i; k < j; k++) { const t = (k - i + 1) / (j - i + 1), mx = (u, v) => lerp(u, v, t), o0 = d(k);
+          a[k] = { p: [[o0, -0.08], [o0 + mx(A.p[1][0] - d(i - 1), B.p[1][0] - d(j)), mx(A.p[1][1], B.p[1][1])]], o1: o0 + mx(A.o1 - d(i - 1), B.o1 - d(j)), hl: mx(A.hl, B.hl) }; } } i = j; }
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];   // (hashed by the cells the shelf crosses, for the terrain's look-up)
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
       return a; });
+    if (L.bkEnd) for (const a of bk) for (let i = 0; i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; const m = Math.min(L.bkEnd, (j - i) * T.ds / 2);   // (L.bkEnd, Kanaba's: over the last
+      // so many metres of a wall the shelf under it rises back to the slope, so the wall runs out into the hillside and the terrain does not jump beside its end)
+      for (let k = i; k < j; k++) a[k].e = sstep(0, m, Math.min(k - i, j - 1 - k) * T.ds); i = j; }
+    if (L.bkJoin) bk.forEach((a, si) => { const q = (k, o) => [T.px[k] + T.nx[k] * (si ? o : -o), T.pz[k] + T.nz[k] * (si ? o : -o)];   // (and outside a bend the sections fan out: how far apart they are
+      // at the shelf's end, so that no point of the terrain between two of them stays up)
+      for (let i = 1; i < N - 1; i++) if (a[i]) { const o = a[i].o1, c = q(i, o); a[i].fan = Math.max(T.ds, ...[i - 1, i + 1].map(k => { const e = q(k, o); return Math.hypot(e[0] - c[0], e[1] - c[1]); })); } });
     // the terrain at a wall: at most the lower leg's shelf, from under the upper verge (6 m in from the wall: out of sight under it) to the lower barrier
     API.caBank = !BKH.size ? null : { T, f: (x, z, h) => {
-      const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); if (!Lq) return h;
+      const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); let lo = Infinity; if (!Lq) return h;
       for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
-        if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
-        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
-        if (b.hl - 0.35 < h) h = b.hl - 0.35; }
-      return h; } };
+        const al = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (al > (b.fan || T.ds) * 0.75) continue;
+        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (b.fan && al > lerp(T.ds, b.fan, clamp(o / b.o1, 0, 1)) * 0.75) continue; if (o < b.p[0][0] - (b.fan ? 10 : 6) || o > b.o1) continue;
+        if (b.hl - 0.35 < h) { if (b.e === undefined) h = b.hl - 0.35; else lo = Math.min(lo, lerp(h, b.hl - 0.35, b.e)); } }
+      return Math.min(h, lo); } };
 
     /* ---- terrain tiles; the lakes (def.lakes: OpenStreetMap's shores, the water a little below them) ---- */
     let nFar = 0;
@@ -668,6 +677,10 @@
         K.z[si] = [i0, i1]; }
       KN.push(K);
     }
+    /* L.mostovi (Bâlea): the road's own bridges over the streams (def.bridges [from, to], metres after the start line) as kn's decks: the verge paved
+       to the deck's edge, no retaining wall's face down to the gully under them (the world's own look draws the deck, its edge beams and abutments) */
+    if (L.mostovi) for (const [a, b] of def.bridges || []) for (let s = sStart + a; s <= sStart + b; s += T.ds / 2) { const i = T.idx(s); kn[0][i] = kn[1][i] = 1; }
+    let abut = null;   // (the bridges' abutments at the lower road's barriers, [left, right] per sample: railNeed's noRail, kept for out.barKind)
     const railNeed = () => {   // (where a rail or wall stands along each side, [left, right] per sample: the bends' outsides, the drops, the bridges; not near the ends, the pull-ins, the viewpoints)
       const need = [new Uint8Array(N), new Uint8Array(N)];
       if (L.hills) for (const side of [-1, 1]) {   // (L.hills, the user's word of 13. 11. 2026: a wall on both sides nearly everywhere, none only under a steep hill, where no car can drive up)
@@ -680,7 +693,9 @@
       if (!L.hills) for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+      if (L.mostovi) for (let i = 0; i < N; i++) if (kn[0][i]) need[0][i] = need[1][i] = 1;   // (L.mostovi: the rails along both sides of each bridge)
       const noRail = [new Uint8Array(N), new Uint8Array(N)];   // (the bridges: parapets along the upper road's barriers, low walls along the lower road's, none in the arch where its abutments stand)
+      abut = noRail;
       for (const K of KN) { const c = K.c;
         for (let i = 0; i < N; i++) { if (Math.abs(i - c.up) * T.ds < c.upZ || kn[0][i] || kn[1][i]) need[0][i] = need[1][i] = 1; if (Math.abs(i - c.lo) * T.ds < c.loZ + 24) need[0][i] = need[1][i] = 1; }
         for (let i = 0; i < N; i++) { const t = (i - Math.round(c.lo)) * T.ds; if (t > K.t0 - 0.6 && t < K.t1 + 0.6 && Math.abs(i - c.lo) * T.ds < 30) noRail[0][i] = noRail[1][i] = 1; } }
@@ -697,15 +712,45 @@
     const RN = L.hills ? railNeed() : null;   // (L.hills: known here already, the verge without its ditch where no rail stands, the hills' soft limits there)
     // the side roads (def.sideRoads, from OpenStreetMap; def.sideLook: only for the look, closed at the barrier, the cars never in one): their mouths
     // and surfaces in the road's chunks below, the verge at their surface across the mouths (stubVerge), the edge line broken there
-    const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none' });
-    const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
+    const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none', lap: L.mouthLap });
+    // L.embank (Bâlea; the bank's fall per metre): where the ground falls away under the barrier the road stands on an earth bank down to its toe, not on
+    // a stepped edge: the toe's distance from the barrier per section (0: none). Inside a bend it stays short of where the sections would cross, it ends
+    // before another leg and within 9 m (a drop over 2.6 m without that room keeps its wall), and it moves at most 0.5 m a section
+    const nasip = (side) => { const a = new Float32Array(N), si = side > 0 ? 1 : 0; for (let i = 0; i < N; i++) { const eb = ebAt(i); if (!eb || bk[si][i] || kn[si][i]) continue;
+        const o0 = (side > 0 ? T.br[i] : T.bl[i]) + 0.42, gAt = (o) => caGround(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o) - T.hy[i]; if (gAt(o0) >= -0.15) continue;
+        const i0 = Math.max(0, i - 3), i1 = Math.min(N - 1, i + 3), dx = T.px[i1] - T.px[i0], dz = T.pz[i1] - T.pz[i0], k = side * ((T.nx[i1] - T.nx[i0]) * dx + (T.nz[i1] - T.nz[i0]) * dz) / (dx * dx + dz * dz || 1);   // (the sections' width at an offset o: 1 + k * o)
+        const mx = Math.max(0.15, Math.min(9, k < 0 ? 0.8 / -k - o0 : 9)); let d = 0.4; for (; d < mx && gAt(o0 + d) < -0.08 - d * eb; d += 0.25) { const n = vrNear(T.px[i] + T.nx[i] * side * (o0 + d), T.pz[i] + T.nz[i] * side * (o0 + d)); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 24 && n.dd < 0.3) break; }
+        d = Math.min(d, mx); a[i] = gAt(o0 + 0.03) < -2.6 && gAt(o0 + d) < -0.08 - d * eb * 2 ? 0 : d; }
+      for (let i = 1; i < N; i++) if (a[i] && a[i - 1]) a[i] = Math.min(a[i], a[i - 1] + 0.5);
+      for (let i = N - 2; i >= 0; i--) if (a[i] && a[i + 1]) a[i] = Math.min(a[i], a[i + 1] + 0.5);
+      return a; };
+    const overMid = (gAt, o0, d) => { let h = -99; for (const t of [0.125, 0.25, 0.375]) h = Math.max(h, (gAt(o0 + d * t) + 0.05 + 0.08 * (1 - 2 * t)) / (2 * t)); return Math.min(h, -0.1); };   // (L.bankS: the bank's middle so high that its upper half clears the ground)
+    const vProf = (i, side, nsp) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i] || kn[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below, or a bridge: the wall's coping, then the bank or the face)
       { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms; }   // (a side road's mouth: no ditch, the verge at its surface)
+      if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03, bankS(i) ? overMid(gAt, o0, d) : -99)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (RN || bankS(i)) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
-    const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank || L.bankS ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
+    // L.embank: the verge and its bank lie on the ground. The strip and the terrain's 5 m triangles are two surfaces: where the ground is no lower than the ditch
+    // the strip has no ditch, and where a triangle still stands through the strip its points rise by as much (the look only: the terrain and the cars stay)
+    if (L.embank) [-1, 1].forEach((side, si) => { const q = vp[si];
+      const fix = (i) => bk[si][i] || kn[si][i] || q[i][2][1] < -2.6 || SB.mouthV[si][i], at = (i, o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
+      for (let i = 0; i < N; i++) if (!fix(i) && q[i][2][1] !== -0.08) { const [x, z] = at(i, q[i][2][0]), g = caGround(x, z) - T.hy[i]; if (g > -0.45) q[i][2][1] = g + 0.04; }
+      const top = q.map(p => p.map(([, y], k) => y + (k === 4 ? 0.2 : 0.7)));   // (never more than this)
+      const ok = (i) => i >= 0 && i < N - 1 && !(fix(i) && fix(i + 1)) && Math.abs(q[i][2][1] - q[i + 1][2][1]) < 2;   // (the step at a wall's end is no ground)
+      let todo = []; for (let i = 0; i < N - 1; i++) if (ok(i)) todo.push(i);
+      for (let r = 0; r < 6 && todo.length; r++) { const nx = new Set();
+        for (const i of todo) { const j = i + 1, fi = fix(i), fj = fix(j);
+          for (let k = 0; k < 4; k++) { const V = [[i, k], [i, k + 1], [j, k + 1], [j, k]], P4 = V.map(([n, c]) => at(n, q[n][c][0])), mv = V.map(([n, c]) => c > 0 && !(n === i ? fi : fj));
+            for (let u = 0.2; u < 1; u += 0.3) for (const v of [0, 0.33, 0.67]) { const W = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v];
+              let x = 0, z = 0, y = 0, ww = 0; for (let n = 0; n < 4; n++) { x += W[n] * P4[n][0]; z += W[n] * P4[n][1]; y += W[n] * (q[V[n][0]][V[n][1]][1] + T.hy[V[n][0]]); if (mv[n]) ww += W[n] * W[n]; }
+              const d = caGround(x, z) + 0.02 - y; if (d <= 0.005 || !ww) continue;
+              for (let n = 0; n < 4; n++) if (mv[n] && W[n]) { const [a, c] = V[n], p = q[a][c]; p[1] = Math.min(top[a][c], p[1] + d * W[n] / ww); }
+              nx.add(i - 1); nx.add(i); nx.add(j); } } }
+        todo = [...nx].filter(ok); } });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
     // of them. A pass is an open road: its edge line is broken at the mouths and the rail opens there. drzava (from the track's name): the country whose rules for the lines
@@ -716,9 +761,13 @@
     const edgeTone = (i) => { let sd = 1; for (const u of SR.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const o = sd * w, d = o - T.rl[i]; return (0.8 - 0.12 * Math.exp(-d * d / 5.5)) * (0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };   // (the asphalt's tone at its edge on the mouth's side: shade below)
     const drzava = ((c) => World.cesta && World.cesta.CRTE && World.cesta.CRTE[c] ? c : null)(String(def.name || '').split(',').pop().trim());   // (the country in the track's name, if World.cesta's CRTE knows its lines)
     const SR = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava: drzava || undefined, barva: drzava ? undefined : false }) : null;
-    const naSR = (x, z) => !!SR && excluded(x, z, 2), off = SR ? new GB() : null; let nStb = 0, nStop = 0;   // (what stands in a side road's circle is still drawn, into off, never shown: the random sequence behind it stays)
+    const naSR = (x, z) => (!!SR || !!L.scRoom) && excluded(x, z, 2), off = SR || L.scRoom || L.noCrag ? new GB() : null; let nStb = 0, nStop = 0;   // (what stands in a side road's circle is still drawn, into off, never shown: the random sequence behind it stays; L.scRoom: a look's own side roads, Llogara's; L.noCrag: where none of the crags' blocks may reach, Porto Moniz')
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SR.n; lMat.userData.crte = 1; }
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
+    const flat3 = (q) => q[1][1] > -0.3 && q[3][1] > -0.3 && q[3][0] > q[1][0] + 0.1 && Math.abs(q[2][1] - q[1][1] - (q[3][1] - q[1][1]) * (q[2][0] - q[1][0]) / (q[3][0] - q[1][0])) < 0.03;   // (L.bankS: a section whose point 2 lies on the line from 1 to 3)
+    const bankN = (i, si) => { const side = si ? 1 : -1, at = (m, k) => Pt(m, side * vp[si][m][k][0], vp[si][m][k][1]), i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2), p = at(i0, 2), q = at(i1, 2), t = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], d = [0, 0, 0];   // (L.bankS: the bank's light over five sections, so its facets do not show as triangles)
+      for (let m = i0; m <= i1; m++) { if (bk[si][m]) continue; const u = at(m, 2), v = at(m, 4); for (let c = 0; c < 3; c++) d[c] += v[c] - u[c]; }
+      const n = [t[1] * d[2] - t[2] * d[1], t[2] * d[0] - t[0] * d[2], t[0] * d[1] - t[1] * d[0]], l = Math.hypot(n[0], n[1], n[2]); if (l < 1e-6) return [0, 1, 0]; const f = (n[1] < 0 ? -1 : 1) / l; return n.map(v => v * f); };
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     let wallG = null, wallMat = null;   // (the walls' masonry: one mesh, finished after the stone parapets where there are any)
     const FB = KN.length ? { gr: new GB(true), gl: new GB(), gs: new GB(true), gv: new GB(true), gw: new GB(true) } : null;   // (the bridges' deck, verges, masonry and parapets: their own meshes, they fade)
@@ -731,8 +780,13 @@
         return [k * dm[0] * (1 + 0.05 * rut), k * dm[1] * (1 - 0.015 * rut), k * dm[2] * (1 - 0.08 * rut)]; };
       const shade = L.makadam ? shadeM : (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
       const wht = [0.95, 0.95, 0.92], gc = L.shoulder;
+      // L.deckTone (Bâlea): how much of the bridge's deck a sample's verge is: 1 on it, over 10 m to 0 past its ends (the colour only)
+      const deckT = L.deckTone ? new Float32Array(N) : null; if (deckT) { const m = Math.round(10 / T.ds);
+        for (let i = 0; i < N; i++) if (kn[0][i]) for (let j = Math.max(0, i - m); j <= Math.min(N - 1, i + m); j++) deckT[j] = Math.max(deckT[j], 1 - Math.abs(j - i) / (m + 1)); }
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+          if (deckT && k < 2 && !(k === 1 && bk[si][i])) { const m = deckT[i]; if (m > 0) {   // (L.deckTone: the bridge's verge is the verge beside it, a little greyer in patches, and that runs out past the bridge's ends)
+            const g = plCol(x, z, T.hy[i] + y, 1, 0, Math.max(0, o - bar), 0), n = P.n6(x * 1.7, z * 1.7), t = L.deckTone * sstep(0.12, 0.75, m * (0.55 + 0.9 * n)); return [lerp(g[0], 0.58, t), lerp(g[1], 0.56, t), lerp(g[2], 0.5, t)]; } }
           if (kn[si][i] && k === 0) { const q = 0.92 + 0.1 * rpHash(i >> 1, 45 + si); return [0.6 * q, 0.58 * q, 0.54 * q]; }   // (the bridge's paved verge)
           const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
           if (k === 4) return plGCol(x, z);
@@ -744,37 +798,85 @@
         const q = (k) => 0.92 + 0.12 * rpHash(k >> 2, 47 + si), top = [1.38 * q(i), 1.36 * q(i), 1.32 * q(i)], foot = [1.05 * q(i), 1.04 * q(i), 1.0 * q(i)], topj = [1.38 * q(j), 1.36 * q(j), 1.32 * q(j)], footj = [1.05 * q(j), 1.04 * q(j), 1.0 * q(j)];
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // L.noCentre: the stretches without the centre line, m after the start line: a number (up to there: Izoard) or [[s0, s1], ...] (Šipka's old
+      // road past the pass: OSM's service road, no lanes)
+      const noC = typeof L.noCentre === 'number' ? [[-Infinity, L.noCentre]] : L.noCentre || [];
+      // L.bkFine (Bâlea): the bank under a low wall in seven rows instead of three: its shape and its patches of rock and scrub come from a noise over the
+      // face (along it and down it, no steps from section to section), its light from the face's own slope across the sections, and the grit lies on it at its real
+      // length both ways. The top and the toe stay the bank's own points
+      const BR = 6, bkF = L.bkFine ? [-1, 1].map((side, si) => {
+        const E = new Array(N).fill(null), F = new Array(N).fill(null), sm = Math.round(6 / T.ds), rc = L.rockCols, sh = L.bkGrass || L.shrub;
+        const own = (k) => bk[si][k] && (bk[si][k].bank || [bk[si][k].p[1], bk[si][k].p[1]]);
+        for (let k = 0; k < N; k++) { if (bk[si][k]) { if (bk[si][k].bank || (k && bk[si][k - 1] && bk[si][k - 1].bank) || (k < N - 1 && bk[si][k + 1] && bk[si][k + 1].bank)) E[k] = own(k); continue; }
+          const ob = [k - 1, k + 1].map(q => bk[si][q]).find(q => q && q.bank); if (!ob) continue;   // (past the bank's end: the neighbour's shape from this barrier)
+          const d = (side > 0 ? T.br[k] : T.bl[k]) + 0.42 - ob.p[0][0]; E[k] = ob.bank.map(q => [q[0] + d, q[1]]); }
+        let u = 0;
+        for (let k = 0; k < N; k++) { const e = E[k]; if (!e) continue; const [t, f] = e; let so = 0, sy = 0, n = 0;
+          for (let q = Math.max(0, k - sm); q <= Math.min(N - 1, k + sm); q++) if (E[q]) { const w = sm + 1 - Math.abs(q - k); so += (E[q][1][0] - E[q][0][0]) * w; sy += (E[q][1][1] - E[q][0][1]) * w; n += w; }
+          so /= n; sy /= n; const R = []; let last = t[0];
+          for (let r = 0; r <= BR; r++) { const v = r / BR; let o = t[0], y = t[1];
+            if (r === BR) { o = f[0]; y = f[1]; }
+            else if (r) { const l = lerp(so, f[0] - t[0], v * v), h = lerp(sy, f[1] - t[1], v * v); y = t[1] + h * v;   // (a smooth line between the sections, at the toe the bank's own point)
+              o = t[0] + l * v + Math.sin(v * Math.PI) * (0.35 + 1.5 * (P.n6(k * T.ds, y * 1.6 + 200 * si) - 0.5)); o = Math.max(last, Math.min(o, lerp(last, f[0] - 0.05, 0.75))); }
+            last = o; R.push(Pt(k, side * o, y)); }
+          const M = R[BR >> 1], pr = k && F[k - 1] ? F[k - 1].R[BR >> 1] : null; if (pr) u += Math.hypot(M[0] - pr[0], M[1] - pr[1], M[2] - pr[2]);
+          let len = 0; const uv = [], col = [];
+          for (let r = 0; r <= BR; r++) { const p = R[r], v = r / BR; if (r) len += Math.hypot(p[0] - R[r - 1][0], p[1] - R[r - 1][1], p[2] - R[r - 1][2]);
+            uv.push([u / 4, len / 4]);
+            const a = P.n6(u * 0.8, len * 1.1 + 90 + 300 * si), b = P.n4(u, len * 1.5 + 40 + 300 * si), c = P.n6(u * 2.1 + 70, len * 2.3 + 300 * si), z = sstep(0.55, 0.8, 0.6 * a + 0.4 * b), m = lerp(0.25, 0.92, 1 - z), dk = lerp(0.96, 0.74, v) * (0.9 + 0.2 * c);
+            col.push([0, 1, 2].map(q => lerp(lerp(rc[0][q], rc[3][q], b), sh[q], m) * dk)); }
+          F[k] = { R, uv, col, N: null }; }
+        for (let k = 0; k < N; k++) if (F[k]) { const A = (k && F[k - 1] || F[k]).R, B = (k < N - 1 && F[k + 1] || F[k]).R, C = F[k].R, ox = T.nx[k] * side, oz = T.nz[k] * side;
+          F[k].N = C.map((_, r) => { const a = B[r], b = A[r], c = C[Math.min(BR, r + 1)], d = C[Math.max(0, r - 1)], ax = a[0] - b[0], ay = a[1] - b[1], az = a[2] - b[2], dx = c[0] - d[0], dy = c[1] - d[1], dz = c[2] - d[2];
+            let x = ay * dz - az * dy, y = az * dx - ax * dz, z = ax * dy - ay * dx, l = Math.hypot(x, y, z); if (l < 1e-6) return [ox * 0.8, 0.6, oz * 0.8]; if (x * ox + z * oz + 0.3 * y < 0) l = -l; return [x / l, y / l, z / l]; }); }   // (away from the road)
+        return F; }) : null;
+      const bankFine = (gv, si, i, j) => { const A = bkF[si][i], B = bkF[si][j];
+        for (let r = 0; r < BR; r++) for (const V of [[[A, r], [A, r + 1], [B, r + 1]], [[A, r], [B, r + 1], [B, r]]]) { const [a, b, c] = V.map(([f, q]) => f.R[q]);
+          const n = V[0][0].N[V[0][1]], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+          if ((uy * wz - uz * wy) * n[0] + (uz * wx - ux * wz) * n[1] + (ux * wy - uy * wx) * n[2] < 0) V.reverse();   // (wound to face away from the road, where it is near upright too)
+          const q = (n, w) => V[n][0][w][V[n][1]]; gv.tri(q(0, 'R'), q(1, 'R'), q(2, 'R'), q(0, 'col'), q(1, 'col'), q(2, 'col'), q(0, 'uv'), q(1, 'uv'), q(2, 'uv'));
+          const at = gv.N.length - 9; for (let n = 0; n < 3; n++) { const m = q(n, 'N'); for (let c = 0; c < 3; c++) gv.N[at + n * 3 + c] = m[c]; } } };
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
-      for (let c0 = 0; c0 < N - 1; c0 += 60) {
+      const lines = L.lines ?? 2;   // (L.lines: the painted lines: 2 edge and centre (default), 1 edge only, 0 none, a road without markings; the start, finish and checkpoint lines stay)
+      for (let c0 = 0, RC = L.roadChunk || 60; c0 < N - 1; c0 += RC) {   // (L.roadChunk: longer chunks, fewer draw calls)
         const gr0 = new GB(true), gl0 = new GB(), gs0 = new GB(true), gv0 = new GB(true);
-        if (SR) { const cE = Math.min(c0 + 60, N - 1);   // (with side roads: the white edge lines open at their mouths, then broken across them where the rules say so)
+        if (SR) { const cE = Math.min(c0 + RC, N - 1);   // (with side roads: the white edge lines open at their mouths, then broken across them where the rules say so)
           for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);
             for (const run of SR.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1], g = FB && fadeI[Math.floor(f0)] ? FB.gl : gl0;
               g.quadUp(PtF(f0, o0, 0.036), PtF(f0, o1, 0.036), PtF(f1, o1, 0.036), PtF(f1, o0, 0.036), [wht, wht, wht, wht]); } }
-          if (drzava) for (const [f0, f1, sd] of SR.prekinjena(c0, Math.min(c0 + 60, N))) { const o0 = sd > 0 ? w - 0.45 : -(w - 0.3), o1 = sd > 0 ? w - 0.3 : -(w - 0.45);
+          if (drzava) for (const [f0, f1, sd] of SR.prekinjena(c0, Math.min(c0 + RC, N))) { const o0 = sd > 0 ? w - 0.45 : -(w - 0.3), o1 = sd > 0 ? w - 0.3 : -(w - 0.45);
             gl0.quadUp(PtF(f0, o0, 0.036), PtF(f0, o1, 0.036), PtF(f1, o1, 0.036), PtF(f1, o0, 0.036), [wht, wht, wht, wht]); } }
-        for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
+        for (let i = c0; i < Math.min(c0 + RC, N - 1); i++) {
           const fb = FB && fadeI[i], gr = fb ? FB.gr : gr0, gl = fb ? FB.gl : gl0, gs = fb ? FB.gs : gs0, gv = fb ? FB.gv : gv0;
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
-          if (!SR && !L.makadam) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
-          if (!L.makadam) { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
-            if (solid(sm) || ph < L.dash[0]) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+          if (!SR && lines && !L.makadam) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
+          if (lines > 1 && !L.makadam) { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
+            if (!noC.some(([a, b]) => sm >= sStart + a && sm < sStart + b) && (solid(sm) || ph < L.dash[0])) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+          for (const [a, b, sd, off, wd, on, gap] of L.cycle || []) {   // (the cycle lane's broken line: [from, to (m after the start line), side, m from the edge line, its width, dash, gap])
+            const m0 = Math.max(i * T.ds, sStart + a), m1 = Math.min(j * T.ds, sStart + b), q = on + gap, oc = sd * (w - 0.45 - off), oa = oc - wd / 2, ob = oc + wd / 2;
+            for (let k = Math.floor(m0 / q); k * q < m1; k++) { const f0 = Math.max(m0, k * q) / T.ds, f1 = Math.min(m1, k * q + on) / T.ds;
+              if (f1 - f0 > 1e-3) gl.quadUp(PtF(f0, oa, 0.036), PtF(f0, ob, 0.036), PtF(f1, ob, 0.036), PtF(f1, oa, 0.036), [wht, wht, wht, wht]); } }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+            for (let k = 0; k < 4; k++) { if (k > 1 && bk[si][i] && bk[si][j] && bankS(i) && bankS(j)) break;   // (L.bankS: at a wall those two strips have no width)
+              const e1 = k === 1 && bankS(i) && bankS(j) && flat3(qi) && flat3(qj) ? 3 : k + 1;   // (L.bankS: the level verge's two middle strips as one)
+              const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[e1][0], qi[e1][1]), c = Pt(j, side * qj[e1][0], qj[e1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else gv.quadUp(a, b, c, d, [ci[k], ci[e1], cj[e1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
+              if (k < 2 && ebAt(i)) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
+              if (k > 1 && bankS(i)) { const ni = bankN(i, si), nj = bankN(j, si), q0 = gv.N.length - 18; for (let v = q0; v < q0 + 18; v += 3) { const x = gv.P[v], z = gv.P[v + 2], n = (x === a[0] && z === a[2]) || (x === b[0] && z === b[2]) ? ni : nj; for (let c = 0; c < 3; c++) gv.N[v + c] = n[c]; } } if (e1 === 3) k = Math.max(k, 2); }
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
-            if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
+            if (bkF && bkF[si][i] && bkF[si][j]) bankFine(gv, si, i, j);
+            else if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
               const bOf = (b, k, ob) => { if (b) return b.bank || [b.p[1], b.p[1]]; const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42, d = o - ob.p[0][0]; return [[ob.bank[0][0] + d, ob.bank[0][1]], [ob.bank[1][0] + d, ob.bank[1][1]]]; };
               // three rows down the bank (its top, a ledge of rock or a clump of scrub a little out from the straight line, its toe), in patches
               // of grey limestone and dark scrub along it (~6-12 m), darker towards the toe
-              const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * (rpHash(k >> 2, 65 + si) - 0.5);
-                return [t, [lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / 7, si * 9.1) - 0.5)) * 0.6, lerp(t[1], f[1], h)], f]; };
+              const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.bkGrass || L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * (rpHash(k >> 2, 65 + si) - 0.5);
+                return [t, [Math.min(lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / 7, si * 9.1) - 0.5)) * 0.6, L.embank ? f[0] - 0.05 : Infinity), lerp(t[1], f[1], h)], f]; };   // (L.embank: the ledge never out past the toe: the face below it would turn its back to the road, a hole)
               const bc = (k, r) => { const z = sstep(0.6, 0.76, P.n2(k * T.ds / 9, 3.3 + si * 5.7)), w = P.n2(k * T.ds / 5, 7.7 + si * 3.1), g = [0, 1, 2].map(c => lerp(rc[0][c], rc[3][c], w)), m = lerp(0.2, 0.92, 1 - z) * (r === 1 ? 1 : 0.85), dk = [0.94, 0.86, 0.7][r] * (0.92 + 0.12 * rpHash(k >> 1, 63 + si));
                 return [lerp(g[0], sh[0], m) * dk, lerp(g[1], sh[1], m) * dk, lerp(g[2], sh[2], m) * dk]; };
               const pa = P3(i, ba), pb = P3(j, bb), u0 = i * T.ds / 4, u1 = j * T.ds / 4;
@@ -782,9 +884,9 @@
                 gv.quadUp(a, b, c, d, [bc(i, r), bc(i, r + 1), bc(j, r + 1), bc(j, r)], [[u0, a[1] / 4], [u0, b[1] / 4], [u1, c[1] / 4], [u1, d[1] / 4]]); } }
           }
         }
-        SB.emit(c0, c0 + 60, gr0, gs0, gl0);   // (the side roads that meet the road in this chunk)
+        SB.emit(c0, c0 + RC, gr0, gs0, gl0);   // (the side roads that meet the road in this chunk)
         addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat);
-        if (SR) { const gb = new API.RB(true); SR.robovi(gb, c0, Math.min(c0 + 60, N), plGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and the verges' material)
+        if (SR) { const gb = new API.RB(true); SR.robovi(gb, c0, Math.min(c0 + RC, N), plGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and the verges' material)
       }
       if (SR) { const sM = aMat.clone(); for (const g of SR.asfalt(API.RB, plGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
       // the bridges (KN): the face walls under the upper road's verges (to the arch, with a ring of lighter dressed stones round it, and either side of it to
@@ -819,7 +921,7 @@
           const uv = (v) => [tOf(v[0], v[2]) / 3.5, v[1] / 3.5];
           FB.gw.quadO(a, b, c, d, null, [mx + sg * 3 * T.nx[Math.round(K.c.lo)], (ya + yb) / 2 + 1, mz + sg * 3 * T.nz[Math.round(K.c.lo)]], [uv(a), uv(b), uv(c), uv(d)], [shade(1, 0), shade(1, 0), shade(1, 0.5), shade(1, 0.5)]); }
       }
-      wallMat = wMat2; if (L.rail === 'stone') wallG = gW; else addM(gW, wMat2);
+      if (L.aoCell) out.aoCell = L.aoCell; wallMat = wMat2; if (L.rail === 'stone') wallG = gW; else addM(gW, wMat2);
       // chequered start and finish lines, a white line at each checkpoint
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -859,6 +961,12 @@
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
+    // a hipped roof over the box L x D turned by rot, its eaves at y: the ridge along L (L - D long; a pyramid on a square), the far slopes a shade darker
+    const hipRoof = (g, cx, y, cz, L, D, h, rot, col) => {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, y + ly, cz + lx * s + lz * c], r = Math.max(0, (L - D) / 2), dk = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86];
+      const a = P(-L / 2, 0, -D / 2), b = P(L / 2, 0, -D / 2), cc = P(L / 2, 0, D / 2), d = P(-L / 2, 0, D / 2), r0 = P(-r, h, 0), r1 = P(r, h, 0), inn = [cx, y + h * 0.3, cz];
+      g.quadO(a, b, r1, r0, col, inn); g.quadO(cc, d, r0, r1, dk, inn); g.triO(b, cc, r1, dk, inn); g.triO(d, a, r0, col, inn);
+    };
     /* ---- the buildings (OpenStreetMap's footprints, generic: no names or signs): the huts of stone and timber under steep metal roofs, the big houses
        (a hut's two storeys), the stalls and sheds (timber, a tarp or a low roof) ---- */
     let nBld = 0;
@@ -893,7 +1001,8 @@
           box(g, b.x, hi + H1 * 0.45 - 0.02, b.z, b.L, H1 * 0.55, b.W, b.ang, wd, null, true);
           for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03);   // (windows on the long sides)
             box(g, b.x + c * u - s * v, hi + H1 * 0.55, b.z + s * u + c * v, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); }
-          gable(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, wd);
+          if (L.hip && RB() < L.hip) hipRoof(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.32, b.ang, rf);   // (L.hip, Koror's: the share of houses under a hipped roof)
+          else gable(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, wd);
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
@@ -1051,6 +1160,8 @@
           if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }
         }
       }
+      { const kd = stone ? 1 : 0; out.barKind = (i, side) => { const si = side > 0 ? 1 : 0, nd = need[si]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? kd : abut[si][i] ? 1 : -1; }; }   // (Render: what stands on the barrier line at sample i: -1 nothing, 0 the steel rail, 1 masonry: the low stone wall of rail 'stone', a bridge's abutment under its arch; the grit of a wall strike only off 1)
+      if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       if (SR) { nStb = SR.predmeti((x, z) => scen.get(x, z)); out.stebricki = SR.stebricki; }   // (the posts across each mouth on the barrier's line; their paint only where the rules are known)
       if (SR && World.cesta.postaja) for (const [sd, side, dist, shel] of def.postaje || []) for (const k of [0, 2, -2, 4, -4, 6, -6]) {   // (the bus stops of the map, def.postaje: [s from the start, side, m from the centre line, shelter]; behind the barrier's line, off the walls, the bridges and the scenery's circles)
         const i = T.idx(sStart + sd + k * T.ds), si = side > 0 ? 1 : 0; if (bk[si][i] || kn[si][i]) continue;
@@ -1070,8 +1181,12 @@
       out.propStats = roadsideProps(out.props, { spots, postEdge: [1.2, 1.6], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
         floor: out.propFloor, skip: (i, side, x, z) => { const s = i * T.ds; return s < sStart + 30 || s > sFin - 30 || (x !== undefined && naSR(x, z)); } });
     }
+    // L.embank: a sign keeps clear of the bank that comes down from the leg above, nearer to the road (its place at 0.9 m can lie inside the bank)
+    const bankAt = (x, z) => { let y = -1e9; for (const m of BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)) || []) { const si = m >= N ? 1 : 0, i = m - si * N, b = bk[si][i].bank, dx = x - T.px[i], dz = z - T.pz[i]; if (!b || Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
+      const o = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1); if (o > b[0][0] - 1 && o < b[1][0] + 0.3) y = Math.max(y, T.hy[i] + lerp(b[0][1], b[1][1], clamp((o - b[0][0]) / (b[1][0] - b[0][0] || 1), 0, 1))); } return y; };
+    const prosto = (s, side, e) => { if (L.embank) for (; e > 0.1; e -= 0.2) { const [x, z] = onSide(s, side, e); if (bankAt(x, z) < caGround(x, z) + 0.1) break; } return Math.max(0.1, e); };
     (def.curves || []).forEach(([d, , turn], k) => {
-      const r = signPost(sStart + d - 90, 1, 0.9, turn > 0 ? 0 : 1, 0.95, 0.85, 2.3);
+      const r = signPost(sStart + d - 90, 1, prosto(sStart + d - 90, 1, 0.9), turn > 0 ? 0 : 1, 0.95, 0.85, 2.3);
       if (r && k < 24 && L.plates !== 0) { const [px, py, pz, ii] = r, c2 = cell(8 + k); bannerQ(px, py + 0.2, pz, -T.tx[ii], -T.tz[ii], 0.5, 0.5, c2[0], c2[1], c2[2], c2[3], ban2); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cc = cell(turn > 0 ? 2 : 3);
@@ -1119,7 +1234,7 @@
         for (let k = 0; k < n; k++) { const [x, z] = pts[k], y = vrFar(x, z), [dx, dz] = dir(k), dist = vrDist(x, z), hh = top[k][1] - y;
           if (end(k) && ch) { if (dist < 600) { const g = scen.get(x, z), a = Math.atan2(dz, dx);   // (a lift's station: the hut, the bull wheel's housing over the loop)
             box(g, x, y - 0.5, z, 6, 4.2, 5, a, [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); box(g, x, y + 3.7, z, 8.5, 1.3, 6.2, a, [0.84, 0.82, 0.78], [0.42, 0.44, 0.47]); exclPush(x, z, 7); } continue; }
-          if (end(k)) { if (dist < 600) { box(scen.get(x, z), x, y - 0.5, z, 14, hh + 0.5, 9, Math.atan2(dz, dx), [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); exclPush(x, z, 10); } continue; }
+          if (end(k)) { if (dist < 600) { if (!(L.ownSt && L.ownSt(x, z))) box(scen.get(x, z), x, y - 0.5, z, 14, hh + 0.5, 9, Math.atan2(dz, dx), [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); exclPush(x, z, 10); } continue; }   // (a pass's own station: L.ownSt, js/world-balea.js)
           if (dist > 900) continue;
           const g = scen.get(x, z), a = Math.atan2(dz, dx);   // a pylon: a tapering steel mast, the cross-arm with the two rope saddles
           if (ch) { cyl(g, x, y - 0.4, z, 0.34, hh + 0.4, 6, steel, steel, 0.24); box(g, x, y + hh - 0.3, z, 0.4, 0.4, 5.2, a, steel, null, true);   // (a lift's: the tube, the cross-arm, the sheaves)
@@ -1215,7 +1330,8 @@
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the trees and shrubs (instanced per 96 m chunk): spruce in the forest (lc 1), dwarf pine and juniper in mats (lc 2), a few dwarf pines on the
-       pasture; none on the rock, the scree, the snow or the cliffs ---- */
+       pasture; none on the rock, the scree, the snow or the cliffs. L.vegLC(x, z, c): a pass's own class for them alone (Gudauri's woods
+       and scrub from the map, js/world-gudauri-obcestje.js); the ground's stays ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const larch = L.forest === 'larch', med = L.forest === 'med';   // (the forest's tall trees first: the spruce, or the larch and then the stone pine in tk[3]; the Mediterranean's: the Aleppo pine, the macchia, the càrritx, the holm oak)
     const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => new IChunks(plTreeGeo(k), tMatT, 96));
@@ -1230,7 +1346,8 @@
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // (farther out every other spot)
-          const c = vrLC(x, z), p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
+          if (L.treeFar && hd > LOD.radius(L.treeFar) && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFar: beyond it one spot in four, its draws as ever)
+          const c0 = vrLC(x, z), c = L.vegLC ? L.vegLC(x, z, c0) : c0, p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
             : c === 1 ? 0.55 : c === 2 ? 0.62 : c === 0 ? 0.015 + 0.05 * sstep(0.62, 0.8, P.n5(x * 1.3 + 40, z * 1.3)) : 0;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.2) continue; if (holds && nn.i >= 0 && nn.dd < 7) hold(x, z, 0.35);
@@ -1268,20 +1385,22 @@
       // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them)
       const RB = rng(L.seed + 67), clump = new IChunks(plTreeGeo(9), tMatT, 96);
       for (const [si, side] of [[0, -1], [1, 1]]) for (let i = 0; i < N; i++) { const b = bk[si][i]; if (!b || !b.bank) continue;
-        const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.5) continue;
+        const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.6) continue;
         const [t, f] = b.bank, oak = r3 < 0.08 && f[1] < -6, u = oak ? 0.55 + 0.25 * r2 : 0.15 + 0.7 * r2, o = lerp(t[0], f[0], u) + 0.35, yy = T.hy[i] + lerp(t[1], f[1], u) - 0.3;
         const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
         if (oak) { const hgt = 3.8 + r4 * 3; tk[3].add(x, yy, z, r1 * 70, hgt * (0.75 + r2 * 0.2), hgt, [0.9 + r3 * 0.16, 0.92 + r4 * 0.14, 0.92 + r2 * 0.12]); }
         else clump.add(x, yy, z, r1 * 70, 3.6 + r2 * 2.8, 2.0 + r4 * 1.8, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
         nTrees++; }
       clump.addTo(root, true); }
-    for (const t of tk) t.addTo(root, true);
+    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2))));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
+    treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3].map(k => new IChunks(API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const plo = L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
+    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {
@@ -1292,8 +1411,8 @@
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
-          const hd = vrDist(x, z); if (hd > LOD.radius(220)) continue;
-          if (hd > LOD.radius(70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
+          const hd = vrDist(x, z); if (hd > LOD.radius(L.plantR ? L.plantR[0] : 220)) continue;   // (L.plantR: a pass's own reach for the small plants, Furka's)
+          if (hd > LOD.radius(L.plantR ? L.plantR[1] : 70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
           const c = vrLC(x, z);
           let kind = -1;
           if (c === 0) kind = r1 < 0.5 ? 0 : r1 < 0.58 ? 1 : r1 < 0.62 ? 2 : -1;
@@ -1330,17 +1449,17 @@
       const RV = rng(L.seed + 81), rc = L.rockCols;
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RV() > 0.32) continue;
-        const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
+        const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
         rock(naSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
-        const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
+        const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(naSR(qx, qz) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
+        for (let q = 0; q < n; q++) { const r0 = (2 + RV() * 4) * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : 0); if (vrNear(qx, qz).dd < r0 + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
+          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles
@@ -1350,6 +1469,21 @@
           if (nn.i >= 0 && nn.dd < 4) continue; const sn = plSnow(x, z, y + base, 1 / Math.sqrt(1 + sl * sl), 0, 0); if (sn < 0.6) continue;
           ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.4, z, 3 + RV() * 4, 0.16, L.snowC, RV, 0.1); nSnow++; }
       }
+      if (SNEG) {   // (sneg=1, 2) the land cover's snow cells (16 m): two to four flat patches over each cell the terrain's tiles reach, smaller and
+        // sunk on the uphill side where the gully is steep, none on a face steeper than the ground colour's snow (plSnow); their own numbers,
+        // so nothing else of the build moves
+        const RS = rng(L.seed + 61), LC = P.L, lc = P.lc;
+        for (let j = 0; j < LC.nz; j++) for (let i = 0; i < LC.nx; i++) {
+          if (lc[j * LC.nx + i] !== 6) continue;
+          const cx = LC.x0 + (i + 0.5) * LC.cell, cz = LC.z0 + (j + 0.5) * LC.cell, ti = Math.floor((cx - G.x0) / Lt), tj = Math.floor((cz - G.z0) / Lt);
+          if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz || !plTileOn(ti, tj)) continue;
+          const n = 2 + Math.floor(RS() * 3);
+          for (let q = 0; q < n; q++) { const x = cx + (RS() - 0.5) * LC.cell * 0.8, z = cz + (RS() - 0.5) * LC.cell * 0.8, y = caGround(x, z), sl = caSlope(x, z), nn = vrNear(x, z);
+            if ((nn.i >= 0 && nn.dd < 4) || 1 / Math.sqrt(1 + sl * sl) < 0.4) continue;
+            const r = (3 + RS() * 3) / (1 + sl);
+            ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.3 - r * sl * 0.6, z, r, 0.16, L.snowC, RS, 0.12); nSnow++; }
+        }
+      }
       API.ROCK_SMOOTH = false;
     }
 
@@ -1358,17 +1492,29 @@
     if (L.sheep) {
       const RF = rng(L.seed + 91), sh = new IChunks(plSheepGeo(), pMat, 96);
       for (const f of [0.18, 0.55, 0.82]) {
-        for (let tries = 0; tries < 30; tries++) { const s = sStart + f * (sFin - sStart) + (RF() - 0.5) * 200, side = RF() < 0.5 ? -1 : 1, [cx, cz] = onSide(s, side, 25 + RF() * 60);
+        for (let tries = 0; tries < 30; tries++) { const s = sStart + f * (sFin - sStart) + (RF() - 0.5) * 200, side = RF() < 0.5 ? -1 : 1, ex = 25 + RF() * 60, [cx, cz, ci] = onSide(s, side, ex);
           if (excluded(cx, cz, 1) || inLake(cx, cz) || vrLC(cx, cz) !== 0 || caSlope(cx, cz) > 0.5) continue;
           const n = 14 + Math.floor(RF() * 14); let placed = 0;
           for (let k = 0; k < n * 3 && placed < n; k++) { const x = cx + (RF() - 0.5) * 40, z = cz + (RF() - 0.5) * 40, nn = vrNear(x, z); if ((nn.i >= 0 && nn.dd < 4) || excluded(x, z, 1) || inLake(x, z) || caSlope(x, z) > 0.6) continue;
             const a0 = RF() * TAU, s0 = 0.9 + RF() * 0.25, s1 = 0.9 + RF() * 0.2; if (!naSR(x, z)) { sh.add(x, caGround(x, z), z, a0, s0, s1, [1, 1, 1]); nSheep++; } placed++; }
-          const pa = RF() * TAU; if (!naSR(cx + 6, cz - 4)) person(cx + 6, cz - 4, pa, [0.32, 0.26, 0.2]); exclPush(cx, cz, 24); break; }
+          const pa = RF() * TAU; if (!naSR(cx + 6, cz - 4)) person(cx + 6, cz - 4, pa, [0.32, 0.26, 0.2]); exclPush(cx, cz, 24);
+          (out.flocks || (out.flocks = [])).push([Math.round(s - sStart), side, Math.round((side > 0 ? T.br[ci] : T.bl[ci]) + ex), placed]);   // (for their sound, js/sfx-okolje.js FLOCKS: metres after the start, the side, the middle's metres off the road's centre, how many)
+          break; }
       }
       sh.addTo(root, true);
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    /* ---- sett paving over the asphalt (L.setts: [[s0, s1], ...] in m after the start line, the OSM ways tagged surface=sett; Šipka just past the pass): one mesh,
+       the stones' picture 2 m across and along, a little above the road and its lines (a sett stretch has no painted lines); the look only, the grip the road's ---- */
+    if (L.setts && L.setts.length) {
+      const gS = new GB(true), sMat2 = new THREE.MeshLambertMaterial({ map: plSettTex(), vertexColors: true }); out.ownTex.push(sMat2.map);
+      for (const [a0, a1] of L.setts) { const i0 = clamp(Math.round((sStart + a0) / T.ds), 0, N - 1), i1 = clamp(Math.round((sStart + a1) / T.ds), 0, N - 1);
+        for (let i = i0; i < i1; i++) { const j = i + 1, v0 = i * T.ds / 2, v1 = j * T.ds / 2, q = (k) => { const l = 0.95 + 0.08 * rpHash(k >> 1, 91); return [l, l, l]; };
+          for (const [o0, o1] of [[-w, 0], [0, w]]) gS.quadUp(Pt(i, o0, 0.045), Pt(i, o1, 0.045), Pt(j, o1, 0.045), Pt(j, o0, 0.045), [q(i), q(i), q(j), q(j)], [[(o0 + w) / 2, v0], [(o1 + w) / 2, v0], [(o1 + w) / 2, v1], [(o0 + w) / 2, v1]]); } }
+      addM(gS, sMat2, false); out.setts = L.setts.length;
+    }
+
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
@@ -1387,6 +1533,7 @@
 
     /* ---- the view beyond the corridor (def.farDem: the ridges of the cirque, the valley below; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(L.far.wet || L.far.hz ? Object.assign((A, sl, q) => plFarCol(A, sl, q), { wet: L.far.wet, hz: L.far.hz }) : plFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
+    if (FAR && L.farPost) L.farPost(FAR);   // (a road's own touch to the far view's colours: Vaoala's reef and mangroves)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     if (FAR && def.farDem.ice) plFarIce(FAR);   // (the glaciers on the horizon)
@@ -1402,7 +1549,70 @@
     return out;
   }
 
-  Object.assign(API, { PL_LOOK, buildPrelaz });   // (what World and the other worlds use of this one)
+  /* ---- the trees' LOD (O-3-14; #1451, #1452, #1456, #1459 and #1481 together), for buildPrelaz and World.gore's build: on NIZKA (the phones)
+     a chunk of trees none of whose trees is nearer the camera than d m is drawn with a lighter shape of the same tree, swapped in place every
+     frame (dyn.afterCam): the mesh, its instances and its NIZKA shadow copy as they were, so no new draw calls. The light shape is made from
+     the full one, whatever the tree: each lump (a connected piece: a crown's ico, a trunk, a rod) of more than 8 faces an octahedron in its
+     box, a little larger (the same outline seen from any side), its six corners with the colours of the lump's own extreme vertices. The new
+     buffers under World's own numbers (ownRnd: the seeded race as it was). The distance: 60 m, the user's choice of three (option C; A was
+     90 m, B 90 m and a second level past 180 m: docs/optimizacija-lod-dreves.md). Not on the frozen tracks (test: true, pending: true:
+     CLAUDE.md keeps them as they are); ?lodd=0 off (for the pictures before and after) ---- */
+  const TREE_LOD_D = 60;   // (m)
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
+  const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
+  const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
+  function treeLite(base) {   // the light shape of an IChunks base (indexed or not), the same attributes
+    const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
+    const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
+    const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
+    const at = new Map(); for (let k = 0; k < nV; k++) { const key = Math.round(P[k * 3] * 1e4) + ',' + Math.round(P[k * 3 + 1] * 1e4) + ',' + Math.round(P[k * 3 + 2] * 1e4); const o = at.get(key); if (o === undefined) at.set(key, k); else join(k, o); }
+    for (let t = 0; t < nI; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; join(a, b); join(a, c); }
+    const parts = new Map(); for (let t = 0; t < nI; t += 3) { const r = find(I ? I[t] : t); let p = parts.get(r); if (!p) parts.set(r, p = { tris: [], vs: new Set() }); for (let j = 0; j < 3; j++) { const v = I ? I[t + j] : t + j; p.tris.push(v); p.vs.add(v); } }
+    const box = (vs) => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const v of vs) for (let j = 0; j < 3; j++) { b[j] = Math.min(b[j], P[v * 3 + j]); b[j + 3] = Math.max(b[j + 3], P[v * 3 + j]); } return b; };
+    const names = Object.keys(base.attributes), A = {}; for (const n of names) A[n] = [];
+    const idx = [], put = (src, pos, nrm) => { for (const n of names) { const a = base.attributes[n], s = a.itemSize; for (let j = 0; j < s; j++) A[n].push(a.array[src * s + j]); }
+      const k = A.position.length / 3 - 1; if (pos) { A.position[k * 3] = pos[0]; A.position[k * 3 + 1] = pos[1]; A.position[k * 3 + 2] = pos[2]; }
+      if (nrm && A.normal) { A.normal[k * 3] = nrm[0]; A.normal[k * 3 + 1] = nrm[1]; A.normal[k * 3 + 2] = nrm[2]; } return k; };
+    for (const p of parts.values()) {
+      if (p.tris.length <= 24) { const map = new Map(); for (const v of p.tris) { if (!map.has(v)) map.set(v, put(v)); idx.push(map.get(v)); } continue; }   // (8 faces or fewer: as it was)
+      const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * OCT_K, (b[4] - b[1]) / 2 * OCT_K, (b[5] - b[2]) / 2 * OCT_K];
+      const k0 = A.position.length / 3;
+      for (const d of OCT_V) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
+        put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
+      for (const f of OCT_F) idx.push(k0 + f);
+    }
+    const g = new THREE.BufferGeometry();
+    for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
+    g.setIndex(idx); return g;
+  }
+  function treeLod(root, out, mat) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
+    out.treeLod = 0;
+    if (!root || LOD.tier !== 0 || frozen() || treeLodOff()) return;
+    const lite = new Map(), L = [];
+    for (const m of root.children) {
+      if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
+      const g = m.geometry, key = g.attributes.position;
+      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g)));
+      const lg = lite.get(key), lo = API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
+        lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
+      const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; cx += xz[k * 2]; cz += xz[k * 2 + 1]; }
+      cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
+      L.push({ m, full: g, lo, xz, cx, cz, rr });
+    }
+    out.treeLod = L.length;
+    if (!L.length) return;
+    const prev = out.dyn.afterCam;
+    const nearer = (c, d, px, pz) => { const dc = Math.hypot(c.cx - px, c.cz - pz); if (dc < d - c.rr) return true; if (dc >= d + c.rr) return false;   // (the whole chunk inside, or wholly beyond)
+      const P = c.xz, d2 = d * d; for (let k = 0; k < P.length; k += 2) { const dx = P[k] - px, dz = P[k + 1] - pz; if (dx * dx + dz * dz < d2) return true; } return false; };
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const px = cam.position.x, pz = cam.position.z;
+      for (const c of L) { const g = nearer(c, TREE_LOD_D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+  }
+
+  Object.assign(API, { PL_LOOK, buildPrelaz, treeLod });   // (what World and the other worlds use of this one)
   for (const th of Object.keys(PL_LOOK)) World.keep('caBank', th);   // (the walls' terrain kept between the passes' builds; World.build frees it for the other worlds: caBank.f's closure holds this build's whole world)
   for (const th of Object.keys(PL_LOOK)) World.ext[th] = (scene, tex, opts) => buildPrelaz(scene, tex, opts, PL_LOOK[th]);
 })();

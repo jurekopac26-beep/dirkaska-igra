@@ -36,6 +36,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: 4.806, runoffTarmac: true,
     elev: RH_H.map((h, i) => [i / RH_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine; the place's: docs/proge/riohondo.md)
+    comm: {"intro": ["Welcome to {track}, out on the plain of the Gran Chaco! {cars} cars, {run}, and you start {grid}.", "Good afternoon from {track}, by the great reservoir on the river Dulce. We have {run} ahead, and you line up {grid}.", "Here we are at {track}, the spa town on the dry plain of Santiago del Estero! {cars} cars, {run}, and you start {grid}."], "go": ["Lights out, and away they go towards Turn 1!", "And they're off, down the main straight to the grandstands!", "Green light! The pack charges into the long right!"], "introOne": ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.", "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.", "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."]},
     names: [
       ["Desni na koncu ravnine", -268.3, -96, ["Hard on the brakes for Turn 1!", "The long right at the end of the main straight!", "Into the first right, two apexes to hit!"]],
       ["Dolgi desni", -301.2, -204.2, ["Still turning, the second apex of Turn 2!", "The long right goes on and on!", "Round Turn 2, the grandstands on the outside!"]],
@@ -59,8 +61,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: [-60, 60],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
     walls: [[-200, 175, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[350, 465, -1, 16]],   // the barriers back behind a wide run-off by the grandstands on the outside of Turns 1-2
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the two on the outside of Turns 1-2
-    stands: [[358, 400, -1, 12, 0, 2, 0, "LAS TERMAS"], [406, 458, -1, 14, 1, 2, 0, "SANTIAGO"]],
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)]: the two on the outside of Turns 1-2
+    stands: [[354, 402, -1, 12, 0, 2, 0, "LAS TERMAS", 92], [406, 455, -1, 14, 1, 2, 0, "SANTIAGO", 65]],
     zaslon: { d: 28, side: 1, off: 18 },   // the big screen (js/world-zaslon.js) across from the pits on the right of the main straight, turned towards the cars coming down it (node tools/zaslon-mesto.mjs riohondo)
     drs: [[14, -60, 60, 1], [4, -100, 80, 5]],   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 14 to Turn 1, the long straight from Turn 4 to the hairpin
     sectors: [1300, 3250],   // the three sectors of the timing screens: the first corners to the long straight, the long straight and the east side, the infield and the main straight

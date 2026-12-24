@@ -38,6 +38,8 @@
     [13, -1090.7,-449.8,-1095.5,-468.4,-1093.4,-477.7,-1087.1,-479.5,-1085,-484.8], // s≈4509 L
     [20, -1098.5,-366.6,-1096.1,-386.1,-1108.1,-410.3,-1101.2,-419.6,-1100.3,-440], // s≈4509 D
   ];
+  // the knot (Nus de sa Corbata, docs/proge/sacalobra.md): the outline of the ground inside the loop, the OSM road's line ~8.5 m inwards
+  const KNOT = [-29.5,-59.2,-27.8,-64.8,-26.3,-69.7,-24.9,-75.8,-26.5,-82.3,-31.8,-86.2,-38.5,-85.9,-43.6,-81.7,-46.1,-75.8,-46.2,-69.9,-44.4,-64.7,-41.9,-59.6,-38.3,-53.7,-33.6,-55.4,-29.5,-59.2];
   // the terraces' retaining walls (OSM barrier=retaining_wall: the lower side on the right)
   const TERR = [
     [-1068.8,147.4,-1082.6,153],
@@ -240,6 +242,32 @@
     });
   }
 
+  // the knot's low limestone mound: closed all the way round (rings from the foot, buried in the elevation model's ground, up to a rounded
+  // top; no back, no gap), behind the walls; light grey rock below, lichen and a little garrigue on top
+  function knot(scen, st) {
+    const R = LOOK.rockCols, cx = -35.7, cz = -71, P = resample(KNOT, 0, 5.6), RING = [[1, 0], [0.78, 0.36], [0.54, 0.74], [0.3, 1]], g = scen.get(cx, cz);
+    if (Math.hypot(P[0].x - P[P.length - 1].x, P[0].z - P[P.length - 1].z) < 2.8) P.pop();   // (the outline ends where it starts)
+    const n = P.length, H = 3, topY = caGround(cx, cz) + H, inside = [cx, topY - H - 3, cz], c = (k, q) => {
+      const base = mix(R[Math.floor(hsh(q, 71) * R.length)], R[0], k > 2 ? 1 : 0.5);
+      const e = k > 2 ? 0 : clamp((P[q].x - cx) / 7 + (P[q].z - cz) / 22, 0, 1) * (1 - 0.2 * k);   // (the side away from the sun: warmer, lighter stone, so that it is no dark face)
+      return mul(mix(mix(mix(base, LOOK.rockWarm, e), LOOK.lichen, 0.12 * k), LOOK.shrub, k < 2 ? 0 : k > 2 ? 0.25 : 0.1 + 0.25 * hsh(q, 90 + k)), k > 2 ? 1 : 1.12 - 0.05 * k + 0.12 * hsh(q, 80 + k) + 0.8 * e);
+    };
+    const V = RING.map(([r, h], k) => P.map((p0, q) => {   // (every other ring turned by half a step: facets, not spokes)
+      const p1 = P[(q + 1) % n], w = k % 2 / 2, p = { x: p0.x + (p1.x - p0.x) * w, z: p0.z + (p1.z - p0.z) * w };
+      let f = r * (k ? 0.93 + 0.14 * hsh(q, 60 + k) : 1), x, z;
+      for (let it = 0; it < 12; it++, f *= 0.96) { x = cx + (p.x - cx) * f; z = cz + (p.z - cz) * (k ? 0.25 + 0.75 * f : f); const v = vrNear(x, z); if (v.i < 0 || v.dd >= 1.2) break; }
+      const y0 = caGround(x, z);
+      return [x, k ? y0 + (topY - y0) * (k < 3 ? h * (0.86 + 0.28 * hsh(q, 50 + k)) : 1) : y0 - 0.6, z];
+    }));
+    const C = RING.map((_, k) => P.map((_p, q) => c(k, q))), top = [cx, topY + 0.05, cz], cT = c(3, n);
+    for (let q = 0; q < n; q++) {
+      const j = (q + 1) % n;
+      for (let k = 0; k < 3; k++) { const o = [[k, q], [k, j], [k + 1, j], [k + 1, q]]; if (k % 2 === 0) o.push(o.shift()); g.quadO(...o.map(([a, b]) => V[a][b]), null, inside, null, o.map(([a, b]) => C[a][b])); }
+      g.triO(V[3][q], V[3][j], top, C[3][q], inside, C[3][j], cT);
+    }
+    st.knot = n;
+  }
+
   // the terraces: the dry-stone face (leaning back a tenth) from the lower ground up 1.2–2.2 m, the level strip behind it back till the slope
   // comes up to it (at most 9 m); the high side the way the elevation model has it (a line drawn the wrong way turned round)
   function terraces(scen, st) {
@@ -304,7 +332,7 @@
     const { scen, out, excluded } = ctx;
     EXC = excluded; ST = steepRuns(); iS0 = T.idx(T.startS + 40); iS1 = T.idx(T.finishS - 40);
     const st = { cliffs: 0, faceM: 0, moved: 0, dropped: 0, terraceM: 0, wallM: 0 };
-    cliffs(scen, st);
+    cliffs(scen, st); knot(scen, st);
     terraces(scen, st); walls(scen, st);   // (the user's choice b, 23. 11. 2026: the 72 terraces and the 9 walls with the cliffs)
     for (const k of ['faceM', 'terraceM', 'wallM']) st[k] = Math.round(st[k]);
     out.sacalobra = st;   // (what was built: Render.world.sacalobra in the page, for tools/shot.mjs and a check by hand)

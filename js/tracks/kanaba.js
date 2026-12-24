@@ -23,13 +23,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d2d0, sun: 0xfff2dc, sunI: 1.2, sky: 0x9fbfe0, gnd: 0x4f6a34, hemiI: 0.65, tint: [0.99, 1.02, 0.98], sat: 1.08, sunOff: [60, 95, -35], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Kanaba: a bright highland morning, the haze over the lakes and the volcanoes, green terraces on red soil
     say: 'the Kanaba gap',
+    zivali: { a: ['monkeyB', 'colobus', 'baboon'], t: ['hiveLog', 'logPile', 'stumps'] },   // (Echuya forest: blue monkeys, black-and-white colobus, a small troop of baboons; the log hives of its beekeeping, the firewood and the cut poles; docs/proge/kanaba.md »Živali«)
     id: 'kanaba', name: 'Kanaba, Uganda', theme: 'kanaba', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Cesta proti Kisoru čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande: od 2.313 m po grebenu, skozi kotanjo in na prelaz (2.343 m), kjer se odpre pogled na vulkane Virunga, nato po ovinkih zahodnega pobočja med terasastimi polji do 2.195 m. Vozi se po levi. Zelena polja na rdeči prsti, evkaliptusi in hiše s pločevinastimi strehami. Dirka s tekmeci, vožnja na čas, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Kanaba, Uganda', desc: 'The road to Kisoro over the Kanaba gap in the Kigezi highlands of south-western Uganda: from 2,313 m along the ridge, through a dip and up to the gap (2,343 m), where the Virunga volcanoes come into view, then down the bends of the western slope between the terraced fields to 2,195 m. Drive on the left. Green fields on red soil, eucalyptus trees and houses with tin roofs. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To Kisoro' },
     maxRivals: 85,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: KANABA_H.map((h, i) => [i / (KANABA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[155,163,175],wet:{cs:[187,196,211]},winter:{cs:[181,190,205],wet:{cs:[221,231,249]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the border: many minibuses and motorbikes (the boda-bodas), lorries, few private cars, cyclists with their loads
@@ -45,6 +46,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Vas Kanaba", "d": 2490.0, "say": ["Through Kanaba village, the kiosks right by the road!", "Past the little shops of Kanaba village, people on the roadside!"]},
       {"n": "Serpentina 1", "d": 4350.0, "say": ["The tightest bend of the road! Hard on the brakes!", "Round the hairpin, and down to the line!"]},
     ],
+    // the course flyover before a fresh time trial (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
+    // (the places of names[] that lie apart; the viewpoint at d 2424 is between the gap and the village, too close to both for a caption of its own)
+    fly: [[0, 'START'], [880, 'Kotanja'], [2340, 'Prelaz Kanaba'], [2490, 'Vas Kanaba'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres over the Kanaba gap, and you start {grid}.", "Here we are high in the Kigezi hills. A race over the gap and down the other side, and you line up {grid}.", "Welcome to Kanaba! {cars} cars on the closed road, and you start {grid}."],
@@ -63,7 +67,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // no names), a look only (js/world-prelaz.js: stubGeo): closed at the road's edge (sideClosed: the barrier straight across their mouths, no
     // car turns in) and never felt by a car (sideLook: Track.query keeps the road's own surface, only the world's builders see them, queryLook)
     sideRoads: [[2384.1,-1,100,0,1,60,0,3,1.2,"",[-1502,-843.4,29.3,-1503.1,-840,29.7,-1504.3,-837.3,30.2,-1503.3,-834.5,30.3,-1502.2,-831.7,30.3,-1501.2,-828.9,30.4,-1500.2,-826.1,30.6,-1499.1,-823.2,30.8,-1498.1,-820.4,31,-1497,-817.6,31.3,-1496,-814.8,31.6,-1494.9,-812,31.9,-1493.9,-809.2,32.2,-1492.8,-806.4,32.6,-1491.8,-803.6,33,-1491.4,-800.6,33.3,-1491.3,-797.6,33.5,-1491.1,-794.6,33.6,-1490.9,-791.6,33.7,-1490.8,-788.6,33.8,-1490.6,-785.6,33.9,-1490.4,-782.6,34.1,-1490.3,-779.6,34.2,-1490.1,-776.6,34.4,-1489.9,-773.6,34.5,-1489.8,-770.7,34.7,-1489.6,-767.7,34.9,-1489.4,-764.7,35.3,-1489.3,-761.7,35.8,-1489.1,-758.7,36.2,-1488.9,-755.7,36.7,-1489.6,-752.8,37.1,-1490.9,-750.1,37.6,-1492.1,-747.4,38]],[4700.3,1,108,0,1,60,0,3,1.2,"",[-2525.6,-960.7,-107.1,-2525,-958.4,-107.5,-2524.4,-955.5,-108,-2523.8,-952.5,-108.4,-2523.2,-949.6,-108.9,-2522.7,-946.7,-109.3,-2522.4,-943.7,-109.8,-2522.7,-940.7,-110.2,-2523,-937.7,-110.7,-2523.2,-934.7,-111.1,-2523.5,-931.7,-111.6,-2523.8,-928.8,-112,-2524.1,-925.8,-112.5,-2524.3,-922.8,-112.9,-2524.6,-919.8,-113.4,-2525.3,-916.9,-113.8,-2526.3,-914.1,-114.3,-2527.3,-911.2,-114.7,-2528.3,-908.4,-115.2,-2529.3,-905.6,-115.6,-2530.3,-902.7,-116.1,-2531.7,-900.1,-116.5,-2533.4,-897.7,-117,-2535.1,-895.2,-117.4,-2536.8,-892.7,-117.9,-2538.5,-890.2,-118.3,-2540.4,-887.9,-118.8,-2541.7,-885.3,-119.2,-2542.9,-882.5,-119.7,-2544.1,-879.7,-120.1,-2544.5,-876.8,-120.6,-2544.6,-873.8,-121,-2544.7,-870.8,-121.5,-2544.9,-867.8,-121.9]]],
-    sideClosed: true, sideLook: true,
+    sideClosed: true, sideLook: true, sideBank: 34,   // (sideBank: the bank from a side road's shoulder down to the land 34 m wider than elsewhere: the one by the finish stands ~30 m over it, js/world-vrsic.js vrStubH)
     // ---- podatki (tools/proga) ----
     alt: [2313,2195],
     realKm: 4.99,

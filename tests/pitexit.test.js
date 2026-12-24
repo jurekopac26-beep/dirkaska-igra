@@ -72,7 +72,8 @@ function run(tid, mi, press, clean) {
 }
 
 // 1. the 10 cars on the Red Bull Ring: the clean launch against the same quick press without it, and a late press
-const CARS = C.MODELS.map((m, i) => i).filter(i => !C.MODELS[i].retired && !C.MODELS[i].kit);
+// (VORTEX, PICO and STREGA among them: retired for the player, #1594, but the rivals still drive them; the retired model at index 5 not, as before)
+const CARS = C.MODELS.map((m, i) => i).filter(i => C.MODELS[i].id !== 'p206' && !C.MODELS[i].kit);
 const rows = CARS.map(mi => ({ id: C.MODELS[mi].id, mi, a: run('rbring', mi, 0.15, true), b: run('rbring', mi, 0.15, false), late: run('rbring', mi, 0.6, false) }));
 {
   const none = rows.filter(x => !(x.a.hb > 0 && x.b.hb > 0 && x.late.hb > 0));

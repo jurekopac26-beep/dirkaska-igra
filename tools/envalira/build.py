@@ -1,6 +1,7 @@
 # Envalira, Andora: the game's track file from the track data (tools/envalira/envalira.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/envalira/build.py   -> js/tracks/envalira.js (centre line, heights, names, terrain, land cover, buildings)
-#   Round the ring (def.sk road/park/pist/pow/can/side): tools/envalira/osm-okolica.json, the OSM API's map call of 24. 11. 2026 (ODbL).
+#   Round the ring (def.sk road/mark/park/pist/pow/can/fuel/side): tools/envalira/osm-okolica.json, the OSM API's map call of 24. 11. 2026, read again
+#   on 23. 12. 2026 (ODbL).
 # Edit the names and the text here, not in the generated file. The track: docs/proge/envalira.md; on ice (def.ice): docs/dez-sneg.md.
 import base64, json, math, os
 import numpy as np
@@ -29,20 +30,40 @@ NAMES = [
     ('Prva lasnica', 115, ['Into the first hairpin, gently on the ice!', 'The long right hairpin, feather the throttle!', 'Round the first hairpin, sliding wide!']),
     ('Levi lok', 210, ['The left-hand sweep, let it slide!', 'Through the left sweep on the ice!', 'Holding the slide through the left!']),
     ('S-zavoji', 330, ['Right, then left, through the esses!', 'Flicking it through the esses on the ice!', 'Into the esses, sideways!']),
+    # (OSM: amenity=parking 15 m off the ring, ploughed for the cars that come up to the pass)
+    ('Parkirišče', 405, ['Past the car park, the cars of the pass parked in the snow!', 'By the car park, the snow banks piled high!'], False),
     ('Druga lasnica', 455, ['The second hairpin, the long right!', 'All the way round the second hairpin!', 'Round the long right, between the snow banks!']),
+    # (OSM: piste:type=downhill 39-56 m off the ring, the pistes down from the pass to the village)
+    ('Smučišče', 505, ['The ski slopes right beside the track!', 'Skiers above us on the slopes!', 'Past the pistes, the skiers watching from the snow!'], False),
+    # (OSM and Copernicus DEM: the pass road CG-2, 28-33 m from the ring at s 490-635 and 1-9 m above it (5.5 m at s 560); below the ring only
+    # at s 100-300; its signs warn of cattle on the road)
+    ('Prelaška cesta', 560, ['The pass road just above us, the highest in the Pyrenees!', "Beside the road over the pass, two thousand four hundred metres!"], False),
     ('Ciljna ravnina', 650, ['Down the straight to the line!', 'Onto the straight, careful on the throttle!', 'The straight, the lap is nearly done!']),
 ]
 # the corners' apexes (World.rbring): the first hairpin, the left sweep, the esses (right, left), the kink left, the second hairpin
 TURNS = [115, 210, 305, 360, 425, 455]
 
-DESC = ("Krog na ledu pod prelazom Port d'Envalira v Andori, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. "
+DESC = ("Krog na ledu pod prelazom Port d'Envalira (2.408 m), najvišjim cestnim prelazom Pirenejev, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. "
         'Dve dolgi desni lasnici, levi lok in S-zavoji, nato kratka ravnina do cilja. Oprijem je le okoli petine suhega asfalta: '
-        'zavore, plin in volan z občutkom, avto drsi. Naokoli sneg in gore Pirenejev, ob progi nekaj stavb.')
-DESC_EN = ("An ice circuit under the Port d'Envalira pass in Andorra, 2,370 m above the sea: 730 m of frozen road between snow banks. "
+        'zavore, plin in volan z občutkom, avto drsi. Ob krogu parkirišče, smučišča in prelaška cesta; spodaj vas Pas de la Casa, '
+        "nad njim Pic d'Envalira (2.823 m).")
+DESC_EN = ("An ice circuit under the Port d'Envalira pass in Andorra (2,408 m), the highest road pass of the Pyrenees, 2,370 m above the sea: 730 m of frozen road between snow banks. "
            'Two long right hairpins, a left sweep and the esses, then a short straight to the line. The grip is only about a fifth of dry tarmac: '
-           'brake, throttle and steer with feeling, the car slides. Snow and the Pyrenees all round, a few buildings by the track.')
+           'brake, throttle and steer with feeling, the car slides. By the ring a car park, the ski pistes and the pass road; '
+           "down in the valley the village of Pas de la Casa, above it Pic d'Envalira (2,823 m).")
 
 SECTORS = [245, 490]
+
+# the commentator's welcome and start (def.comm; {track} {laps} {cars} {grid} as in js/comm.js): the pass (2,408 m, OSM), Pas de la Casa
+# 1.2 km below (2,080 m), Pic d'Envalira (2,823 m) 2.4 km south: places only
+COMM = {
+    'intro': ['Welcome to {track}, on the ice under the highest pass of the Pyrenees! {laps} laps, {cars} cars, and you start {grid}.',
+              'Good day from two thousand four hundred metres! {track}, {laps} laps on the ice, and you line up {grid}.',
+              'Here we are at {track}, the village of Pas de la Casa down below and the peaks all round. {cars} cars, and you start {grid}.'],
+    'go': ['Lights out! Gently on the ice!', "And they're off, sliding into the first hairpin!", 'Go! Careful with the throttle, it is all ice!'],
+    'introTT': ['Welcome to {track}! Just you, the clock and the ice under the pass.', 'Here we are at {track}, two thousand four hundred metres up. One lap on the ice against the clock.'],
+    'goTT': ['Green light! Easy on the throttle!', 'Go! The clock is running, the ice is waiting!'],
+}
 REAL_KM = 0.73
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -96,17 +117,20 @@ def scenery():
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
     # the buildings by the ring (OSM, within 60 m): [x, z, length, width, angle (deg), height]; OSM gives one height (4.5 m), the others by size
-    bld = []
-    for b in J['bld']:
+    # (an outline that is no box (J.bldOutline: the L-shaped building, OSM w330829778) also goes to sk.bldP: [its index in sk.bld, x, z, ...])
+    recs = []; OUT = {k: o for k, o in J.get('bldOutline', [])}
+    for k, b in enumerate(J['bld']):
         x, z, l, w, ang, hgt, kind, s, d = b
         hh = hgt if hgt > 0 else 7.0 if l * w > 300 else 4.5 if l * w > 100 else 3.2
-        bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+        recs.append(([round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh], OUT.get(k)))
     ok, more = okolica()   # (the fuel stations' roofs: on their columns (sk.can), not boxes)
-    bld = [v for k in range(0, len(bld), 6) for v in bld[k:k + 6] if all(math.hypot(bld[k] - c[0], bld[k + 1] - c[1]) > 3 for c in ok['can'])]
-    return D, LC, dict(bld=bld + more, **ok)
+    recs = [r for r in recs if all(math.hypot(r[0][0] - c[0], r[0][1] - c[1]) > 3 for c in ok['can'])]
+    bld = [v for r in recs for v in r[0]]; bldP = [[k] + [round(v, 1) for v in r[1]] for k, r in enumerate(recs) if r[1]]
+    for f in ok['fuel']: f[0] += len(recs)   # (its place in the whole of sk.bld)
+    return D, LC, dict(bld=bld + more, bldP=bldP, **ok)
 
-# ---- by the ring (sk.road, sk.park, sk.pist, sk.pow, sk.can, sk.side; more of sk.bld): OpenStreetMap through its API (tools/envalira/osm-okolica.json,
-#      24. 11. 2026), the same projection as the track data (lat0, lon0) ----
+# ---- by the ring (sk.road, sk.mark, sk.park, sk.pist, sk.pow, sk.can, sk.fuel, sk.side; more of sk.bld): OpenStreetMap through its API
+#      (tools/envalira/osm-okolica.json, 24. 11. and 23. 12. 2026), the same projection as the track data (lat0, lon0) ----
 OK = json.load(open(os.path.join(HERE, 'osm-okolica.json')))['elements']
 ON = {e['id']: e for e in OK if e['type'] == 'node'}; OW = {e['id']: e for e in OK if e['type'] == 'way'}
 CX, CZ = float(P[:, 0].mean()), float(P[:, 1].mean())   # (the ring's middle)
@@ -142,19 +166,26 @@ def obb(pts):   # the outline's smallest box: [x, z, length, width, angle (deg)]
 
 # the pass road (CG-2: 3 lanes, 2 below the pass; 3.5 m a lane), the service roads and the driveways (5 m, 3.5 m): [kind, width (dm), x, z, ...]
 ROADS = [(779308403, 0), (779306646, 0), (250003483, 0), (28833924, 0), (28833927, 0), (330829779, 1), (330829784, 1), (1102353379, 1), (669899510, 1),
-         (275123428, 2), (779304309, 2), (779304308, 2)]
+         (275123428, 2), (779304309, 2), (779304308, 2),
+         (25014777, 1)] + [(w, 2) for w in range(779303232, 779303243)]   # (the second read: the way and the driveways by the fuel station and the hotel)
 PARKS = [330829776, 381187215]   # the car parks (amenity=parking): ploughed
 PISTES = [143736262, 758397020, 758397024, 758404116, 758404117, 758404119, 758404120, 758404121, 779303231]   # the pistes (piste:type=downhill)
 POWER = [(1479410052, 0), (174888964, 1), (174888985, 1), (174888986, 1)]   # the 110 kV line (3 cables) and the lighter lines by the pass
 CANOPY = [240501145, 240501143]   # the fuel stations' roofs over the pumps (building=roof; layer 1 over the covered driveways)
 MORE_BLD = [240501142, 240501144, 240501146, 240501147]   # the buildings by the pass road past the 60 m of the track data
+HGT = {240501144: 10.0}   # (the hotel: OSM gives neither height nor levels; 3 floors, about 10 m, assumed)
+FUEL = {240501142: [779303233, 779303235]}   # the fuel station whose outline takes in its roof: the covered driveways under it (OSM covered=yes)
 SIDE = [330829780, 330829786, 330829783, 330829781, 330829782]   # the ring's other ways (its modular layouts): under snow, closed off
 
 def okolica():
-    road = []
+    # (sk.mark: the pass road's lanes where OSM gives cycleway=lane: [its index in sk.road, lanes forward (on the right of the points' order), lanes backward])
+    road, mark = [], []
     for w, kind in ROADS:
         t = OW[w]['tags']; wd = 35 * int(t.get('lanes', 2)) if kind == 0 else 50 if kind == 1 else 35
-        for r in clip(opts(w), 520): road.append([kind, wd] + flat(r))
+        for r in clip(opts(w), 520):
+            if kind == 0 and t.get('cycleway') == 'lane':
+                n = int(t.get('lanes', 2)); fw = int(t.get('lanes:forward', n // 2)); mark.append([len(road), fw, int(t.get('lanes:backward', n - fw))])
+            road.append([kind, wd] + flat(r))
     park = [flat(opts(w)[:-1]) for w in PARKS]
     DIF = {'novice': 0, 'easy': 1, 'intermediate': 2, 'advanced': 3, 'expert': 3}
     pist = []
@@ -166,20 +197,31 @@ def okolica():
         tw = [oxy(n) for n in OW[w]['nodes'] if ON[n].get('tags', {}).get('power') in ('tower', 'pole')] or opts(w)
         for r in clip(tw, 1000 if kind == 0 else 450): pw.append([kind] + flat(r))
     can = [obb(opts(w)) for w in CANOPY]
-    more = []
-    for w in MORE_BLD:
-        b = obb(opts(w)); more += b + [4.5]
+    # (sk.fuel: [index in sk.bld, the roof's box x, z, length, width, the kiosk's box x, z, length, width, angle (deg)]: the roof over the covered
+    # driveways and 2 m past the inner one, the kiosk in the rest of the outline; where the two meet is not in OSM)
+    more, fuel = [], []
+    for k, w in enumerate(MORE_BLD):
+        b = obb(opts(w)); more += b + [HGT.get(w, 4.5)]
+        if w in FUEL:
+            x, z, L, W, deg = b; c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+            q = np.array([p for d in FUEL[w] for p in opts(d)]) - [x, z]; u = q[:, 0] * c + q[:, 1] * s; v = -q[:, 0] * s + q[:, 1] * c
+            along = np.ptp(u) > np.ptp(v); o = v if along else u; half = (W if along else L) / 2; sd = 1 if o.mean() > 0 else -1
+            wc = min(2 * half - 3, half - float((sd * o).min()) + 2.0); oc = sd * (half - wc / 2); ok_ = -sd * wc / 2   # (the roof's width, its middle, the kiosk's)
+            pt = lambda t: (x + (0 if along else t) * c - (t if along else 0) * s, z + (0 if along else t) * s + (t if along else 0) * c)
+            cx, cz = pt(oc); kx, kz = pt(ok_)
+            fuel.append([k] + [round(float(t), 1) for t in ((cx, cz, L, wc, kx, kz, L, 2 * half - wc) if along else (cx, cz, wc, W, kx, kz, 2 * half - wc, W))] + [deg])
     side = []
     for w in SIDE:
         pts = [p for p in opts(w) if ring_d(*p) > 8.0]
         if len(pts) > 1: side.append(flat(pts))
-    return dict(road=road, park=park, pist=pist, pow=pw, can=can, side=side), more
+    return dict(road=road, mark=mark, park=park, pist=pist, pow=pw, can=can, fuel=fuel, side=side), more
 
 def build_track():
     hk = H[::2]; skh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
     names = []
-    for lab, s, lines in NAMES:
+    for lab, s, lines, *hud in NAMES:
+        if hud and not hud[0]: names.append('      { n: %s, d: %s, say: %s, hud: false },' % (json.dumps(lab, ensure_ascii=False), s, json.dumps(lines))); continue   # (said only: metres after the start line)
         x, z = at(s); names.append('      [%s, %s, %s, %s],' % (json.dumps(lab, ensure_ascii=False), f1(x), f1(z), json.dumps(lines)))
     turns = '[' + ','.join('[%s,%s]' % tuple(f1(v) for v in at(s)) for s in TURNS) + ']'
     D, LC, SK = scenery()
@@ -198,7 +240,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // a.s.l.): nearly level, 10 m between the lowest and the highest point.
   // Scenery data for the world builder (js/world-envalira.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above the
   // start line in 1.5 m steps), land cover (lc, 16 m cells: 0 open, 3 built-up and car parks: OSM, ESA WorldCover), and sk: the buildings by
-  // the ring ([x, z, length, width, angle (deg), height]: OSM outlines as boxes).
+  // the ring ([x, z, length, width, angle (deg), height]: OSM outlines as boxes; bldP: an outline that is no box), and round it the roads (road;
+  // mark: the pass road's lanes), car parks, pistes, power lines, the fuel stations' roofs (can; fuel: a station's roof and kiosk) and side ways.
   // The names: plain descriptions only (no names of people, firms, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -208,14 +251,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdfe8f2, sun: 0xfff6ea, sunI: 1.12, sky: 0x8fb6e6, gnd: 0xd8dde6, hemiI: 0.72, tint: [0.98, 1.0, 1.03], sat: 0.96, sunOff: [60, 58, 80], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.97]] },   // the Pyrenees in winter at 2,400 m: a deep blue sky, the low sun from the south, bright snow, clear air
     say: 'Envalira',
-    zivali: { a: ['fox'], t: [], open: true },
+    zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,
+    brakeBoards: false,   // (no braking boards: a 0.73 km ice circuit between snow banks, no straight long enough for a heavy braking zone, Track.brakeBoards)
     desc: %(desc)s,
     en: { name: 'Envalira, Andorra', desc: %(desc_en)s },
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit (0.72 km): with more its flying start's column would stand car on car
     start: [0, 0], edgeBar: 2.5, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: EV_H.map((h, i) => [i / EV_H.length, h / 10]),
-    // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine): the pass, the village below, the peaks round it
+    comm: %(comm)s,
+    // named places ([HUD label, x, z, the commentator's lines]): the corners; { n, d, say, hud: false }: said only, what is by the ring within 60 m (OSM)
     names: [
 %(names)s
     ],
@@ -229,7 +275,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 """ % dict(km='%.2f' % (LEN / 1000), skh=skh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), real=REAL_KM, names='\n'.join(names), turns=turns,
-           sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
+           sectors=json.dumps(SECTORS), comm=json.dumps(COMM), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'envalira.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6)

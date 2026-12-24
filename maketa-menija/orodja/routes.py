@@ -2,7 +2,7 @@
 # the route over the top map, the heights along it, the places, and frame by frame where the flyover video shows the start, the finish
 # and the places. A track without its map from above yet is left out; one without its flyover yet goes without it. (The intro before
 # the race, the helicopter's flight: heli.mjs, intro_data.py, intro_assets.py.)
-import json, math, os, re, shutil, subprocess, sys
+import hashlib, json, math, os, re, shutil, subprocess, sys
 from PIL import Image, ImageEnhance
 
 FLY = '--fly' in sys.argv   # (python3 routes.py <site> vrsic,spa --fly: only these tracks' flyovers again, flyover.mjs; their maps, places and heights kept from <site>/routes.js)
@@ -20,13 +20,18 @@ ROADS = ('vrsic', 'pikes')   # the open roads (the others' corners, by number, n
 # the game's own names of the places along a track, in English where they are Slovenian words (proper names stay)
 EN = {'Prvi ovinek': 'First Curve', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight',
       'Zadnji ovinek': 'Last Corner', 'Predor': 'Tunnel', 'tržnica': 'Market', 'mestni trg': 'Town Square', 'stari trg': 'Old Square',
-      'trg ob mostovih': 'Bridges Square', 'nabrežje': 'Riverside', 'Gozdni vrhovi': 'Forest crests', 'Ribnik': 'Pond', 'Vas': 'Village', 'Vrh za vasjo': 'Crest past the village'}
+      'trg ob mostovih': 'Bridges Square', 'nabrežje': 'Riverside', 'Gozdni vrhovi': 'Forest crests', 'Ribnik': 'Pond', 'Vas': 'Village', 'Vrh za vasjo': 'Crest past the village',
+      # (Cusco's places on its longer route: the game has no English of them)
+      'Evkaliptov gozd': 'Eucalyptus Wood', 'Vsek v pobočju': 'Hillside Cut', 'Arheološki park': 'Archaeological Park', 'Parkirišče ob cesti': 'Roadside Car Park',
+      'Gole skale': 'Bare Rocks', 'Gozdiček': 'Small Wood', 'Igrišča za odbojko': 'Volleyball Courts'}
 # the game's names of corners that are brands, people or a circuit's famous (some registered) corner names: plain English words in the
 # mockup instead, one name for a place everywhere (the game itself is not changed); its villages, mountains, streams and fields stay
-NEUTRAL = {'200R': 'Fast Right', 'Spoon': 'Double Left', '130R': 'Fast Left', 'La Source': 'First Hairpin', 'Eau Rouge': 'Steep Climb', 'Raidillon': 'Crest', 'Kemmel': 'Long Straight', 'Les Combes': 'Hilltop Chicane', 'Malmedy': 'Downhill Right', 'Bruxelles': 'Right Hairpin', 'Pouhon': 'Double Left', 'Fagnes': 'Forest Esses', 'Campus': 'Chicane', 'Blanchimont': 'Fast Left', 'Bus Stop': 'Last Chicane', 'Beau Rivage': 'Uphill Run', 'Tabac': 'Harbour Left', 'Piscine': 'Pool Chicane', 'Karussell': 'Banked Hairpin', 'Kleines Karussell': 'Small Banked Turn', 'Schwalbenschwanz': 'Fast Double Right', 'Fuchsröhre': 'Downhill Dip', 'Kesselchen': 'Valley Climb', 'Eiskurve': 'Cold Corner', 'Brünnchen': 'Spring Bend', 'Pflanzgarten': 'Big Jump', 'Sprunghügel': 'Small Jump', 'Wippermann': 'Twisty Section', 'Antoniusbuche': 'Long Straight End', 'Naarajärvi': 'Lake Naarajärvi', 'Jasna': 'Lake Jasna', 'Eriški most': 'Erika Bridge', 'Dunlop': 'Uphill Left', 'Degner': 'Double Right', 'Casio Triangle': 'Last Chicane', 'Lasnica Fairmont': 'Lasnica Grand', 'Fairmont Hairpin': 'Grand Hairpin', 'Anthony Noghès': 'Last Corner', 'La Rascasse': 'Harbour Corner', 'Mirabeau': 'Downhill Right', 'Massenet': 'Long Left', 'Paul Frère': 'Long Right', "Speaker's Corner": 'Short Left', 'Stefan-Bellof-S': 'Fast Esses', "Hansen's Corner": 'Reservoir Bend', 'Amazon': 'Fast Crest', 'Mutanen': 'Farm Bend', 'Brewster Road · 544 m': 'Top of the Climb · 544 m'}
+NEUTRAL = {'200R': 'Fast Right', 'Spoon': 'Double Left', '130R': 'Fast Left', 'La Source': 'First Hairpin', 'Eau Rouge': 'Steep Climb', 'Raidillon': 'Crest', 'Kemmel': 'Long Straight', 'Les Combes': 'Hilltop Chicane', 'Malmedy': 'Downhill Right', 'Bruxelles': 'Right Hairpin', 'Pouhon': 'Double Left', 'Fagnes': 'Forest Esses', 'Campus': 'Chicane', 'Blanchimont': 'Fast Left', 'Bus Stop': 'Last Chicane', 'Beau Rivage': 'Uphill Run', 'Tabac': 'Harbour Left', 'Piscine': 'Pool Chicane', 'Karussell': 'Banked Hairpin', 'Kleines Karussell': 'Small Banked Turn', 'Schwalbenschwanz': 'Fast Double Right', 'Fuchsröhre': 'Downhill Dip', 'Kesselchen': 'Valley Climb', 'Eiskurve': 'Cold Corner', 'Brünnchen': 'Spring Bend', 'Pflanzgarten': 'Big Jump', 'Sprunghügel': 'Small Jump', 'Wippermann': 'Twisty Section', 'Antoniusbuche': 'Long Straight End', 'Naarajärvi': 'Lake Naarajärvi', 'Jasna': 'Lake Jasna', 'Eriški most': 'Erika Bridge', 'Dunlop': 'Uphill Left', 'Casio Triangle': 'Last Chicane', 'Lasnica Fairmont': 'Lasnica Grand', 'Fairmont Hairpin': 'Grand Hairpin', 'La Rascasse': 'Harbour Corner', 'Mirabeau': 'Downhill Right', 'Massenet': 'Long Left', "Speaker's Corner": 'Short Left', "Hansen's Corner": 'Reservoir Bend', 'Amazon': 'Fast Crest', 'Brewster Road · 544 m': 'Top of the Climb · 544 m'}
+# (a game name that is a person's surname is kept only as sha256 of its lower-case form, never as text; it maps to a plain English word)
+NEUTRAL_HASH = {'d4bcc50a3a1d419185fca94e10e86e192c56844ceb8a10d80b7b4c02d650d49d': 'Farm Bend'}
 SUBST = [["Ruska kapelica", "Russian Chapel"], ["Ruski križ", "Russian Cross"]]
 def neutral(n):
-    n = NEUTRAL.get(n, n)
+    n = NEUTRAL.get(n, NEUTRAL_HASH.get(hashlib.sha256(n.lower().encode()).hexdigest(), n))
     for a, b in SUBST: n = n.replace(a, b)
     return re.sub(r'(\d)\.(\d{3}) m\b', r'\1,\2 m', n)   # (1.158 m, the Slovene way: 1,158 m)
 GAME_EN = {}   # (the game's own English of the other names: Lang.place in js/lang.js, filled once per run)
@@ -37,7 +42,7 @@ def game_en(names):
 def en(n):
     m = re.match(r'(Zavoj|Serpentina) (\d+)(.*)$', n)
     if m and n not in GAME_EN: return ('Turn ' if m.group(1) == 'Zavoj' else 'Hairpin ') + m.group(2) + m.group(3)
-    if n.startswith('Lasnica ') and not n.startswith('Lasnica · '): return n[8:] + ' Hairpin'   # (Lasnica · <place>: the game's own English)
+    if n.startswith('Lasnica ') and not n.startswith('Lasnica · ') and GAME_EN.get(n, n) == n: return n[8:] + ' Hairpin'   # (Lasnica · <place>: the game's own English; so too a name the game translates whole, Lasnica na dnu)
     return EN.get(n, GAME_EN.get(n, n))
 
 def grade(im):   # the rainy grade of the game (less saturated, a little cooler)
