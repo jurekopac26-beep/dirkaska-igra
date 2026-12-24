@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Envalira',
     zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,
+    roadWear: 0,   // (ice: no sealed cracks, patches of asphalt or black rubber on it, js/world.js roadWear)
     brakeBoards: false,   // (no braking boards: a 0.73 km ice circuit between snow banks, no straight long enough for a heavy braking zone, Track.brakeBoards)
     desc: "Krog na ledu pod prelazom Port d'Envalira (2.408 m), najvišjim cestnim prelazom Pirenejev, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. Dve dolgi desni lasnici, levi lok in S-zavoji, nato kratka ravnina do cilja. Oprijem je le okoli petine suhega asfalta: zavore, plin in volan z občutkom, avto drsi. Ob krogu parkirišče, smučišča in prelaška cesta; spodaj vas Pas de la Casa, nad njim Pic d'Envalira (2.823 m).",
     en: { name: 'Envalira, Andorra', desc: "An ice circuit under the Port d'Envalira pass in Andorra (2,408 m), the highest road pass of the Pyrenees, 2,370 m above the sea: 730 m of frozen road between snow banks. Two long right hairpins, a left sweep and the esses, then a short straight to the line. The grip is only about a fifth of dry tarmac: brake, throttle and steer with feeling, the car slides. By the ring a car park, the ski pistes and the pass road; down in the valley the village of Pas de la Casa, above it Pic d'Envalira (2,823 m)." },
