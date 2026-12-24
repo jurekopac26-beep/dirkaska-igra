@@ -29,7 +29,11 @@
     const bark = [0.52, 0.44, 0.34];
     if (kind === 0) {
       const lf = [0.3, 0.52, 0.2], lfD = [0.22, 0.42, 0.16], lean = 0.08;
-      cyl(g, 0, -0.02, 0, 0.025, 0.5, 5, bark, null, 0.021); cyl(g, lean * 0.5, 0.48, 0, 0.021, 0.48, 5, [0.58, 0.5, 0.38], null, 0.018);
+      const ring = (t) => { const x = lean * Math.pow(t, 1.6), y = lerp(-0.02, 0.955, t), r = lerp(0.026, 0.017, t); return [x, y, Array.from({ length: 5 }, (_, k) => [x + Math.cos(k / 5 * TAU) * r, y, Math.sin(k / 5 * TAU) * r])]; };
+      for (let j = 0; j < 4; j++) {   // (one trunk in a gentle curve: each piece begins on the ring the one below ends on)
+        const A = ring(j / 4), B = ring((j + 1) / 4), f = j / 3, c = [lerp(bark[0], 0.58, f), lerp(bark[1], 0.5, f), lerp(bark[2], 0.38, f)];
+        for (let k = 0; k < 5; k++) { const m = (k + 1) % 5; g.quadO(A[2][k], B[2][k], B[2][m], A[2][m], c, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 0]); }
+      }
       const n = 8, tx = lean, ty = 0.95;
       for (let k = 0; k < n; k++) {
         const a = k / n * TAU + R() * 0.3, Lf = 0.24 + R() * 0.06, w = 0.045, c = k % 2 ? lf : lfD;
@@ -135,7 +139,7 @@
     };
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 50 + Math.floor(crH(k, 3, 37) * 70), t = 0.9 + crH(k, 5, 37) * 0.15; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.84 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
-    /* ---- the verges between the asphalt, the barriers and the terrain (lifted onto the ground where it rises) ---- */
+    /* ---- the verges between the asphalt, the barriers and the terrain (lifted onto the ground where it rises; none on the bridge) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
@@ -155,10 +159,16 @@
     let nStb = 0;
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SR.n; }
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;
+      const gr = new RB(true), gl = new RB(), pd = [-1, -1]; let pr = -1, pl = -1, pc = 0;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+        for (const side of [-1, 1]) {   // (on the bridge the deck's asphalt goes on to the parapets: no verge there)
+          const si = side > 0 ? 1 : 0; if (!onBridge(i * ds)) { pd[si] = -1; continue; }
+          const bar = side > 0 ? T.br[i] : T.bl[i], od = [w, Math.max(w + 0.1, bar - 0.5), bar + 0.15], cd = od.map((o, k) => shade(i, side * o, w).map(v => v * [1, 0.95, 0.8][k]));
+          if (side < 0) { od.reverse(); cd.reverse(); }
+          const q = gr.row(od.map(o => Pt(i, side * o, 0.02)), cd, od.map(o => [(side * o + w) / tileL, v])); if (pd[si] >= 0) gr.link(pd[si], q, 0, 2); pd[si] = q;
+        }
         const wl = [0.9, 0.9, 0.86], cl = CL ? CL[i] : 0, e0 = SR ? 0 : 4, lp = SR ? [] : [Pt(i, -w + 0.22, 0.034), Pt(i, -w + 0.38, 0.034), Pt(i, w - 0.38, 0.034), Pt(i, w - 0.22, 0.034)];
         if (cl) lp.push(Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034));
         if (!lp.length) { pl = -1; pc = 0; continue; }
@@ -290,9 +300,26 @@
     const WALL = [[0.93, 0.8, 0.58], [0.95, 0.78, 0.74], [0.96, 0.92, 0.8], [0.78, 0.86, 0.9], [0.8, 0.88, 0.76], [0.97, 0.96, 0.93], [0.92, 0.74, 0.56]];
     const ROOF = [[0.6, 0.6, 0.58], [0.55, 0.38, 0.28], [0.5, 0.52, 0.5]];   // (corrugated iron: bare, rusted, painted)
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
+    const DOOR = [[0.42, 0.29, 0.2], [0.36, 0.4, 0.42], [0.3, 0.42, 0.36]];
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
+      // the windows one by one on all four walls, a door in the wall towards the road (nothing below the ground where the house stands in a slope)
+      const ca = Math.cos(ang), sa = Math.sin(ang), wn = WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], wt = wn.map(v => v * 0.7), dc = DOOR[Math.floor(crH(bx, bz, 16) * DOOR.length)], inn = [bx, y0 + hh / 2, bz], fl = Math.max(1, Math.round(hh / 3.1));
+      const nr = nrNear(bx, bz), rx = nr.i >= 0 ? T.px[nr.i] - bx : 0, rz = nr.i >= 0 ? T.pz[nr.i] - bz : 1, ra = ca * rx + sa * rz, rb = ca * rz - sa * rx;   // (the road's direction in the house's own axes)
+      const front = Math.abs(rb) * Lb >= Math.abs(ra) * Wb ? (rb >= 0 ? 0 : 1) : ra >= 0 ? 2 : 3;
+      for (let q = 0; q < 4; q++) {   // 0, 1 the long walls, 2, 3 the ends
+        const sg = q % 2 ? -1 : 1, len = q < 2 ? Lb : Wb, off = sg * ((q < 2 ? Wb : Lb) / 2 + 0.04), n = Math.max(1, Math.min(q < 2 ? 7 : 4, Math.round(len / 3.2))), kd = q === front ? n >> 1 : -1;
+        const P = (a, y) => (q < 2 ? [bx + ca * a - sa * off, y, bz + sa * a + ca * off] : [bx + ca * off - sa * a, y, bz + sa * off + ca * a]);
+        for (let k = 0; k < n; k++) {
+          const a = ((k + 0.5) / n - 0.5) * len * 0.94, m = P(a, 0), gy = nrGround(m[0], m[2]), hw = Math.min(0.6, len / n * 0.3);
+          for (let f = 0; f < fl; f++) {
+            const door = f === 0 && k === kd, b = door ? Math.max(y0, gy) : y0 + f * 3.1 + 1.2, t = door ? Math.min(b + 2.05, y0 + hh - 0.2) : b + 1.05, h2 = door ? 0.48 : hw;
+            if (t - b < 0.9 || (!door && b < gy + 0.4)) continue;
+            const u = door ? b - 0.6 : b;   // (the door's foot under the ground like the walls': no gap in a slope, no contact shade of its own)
+            g.quadO(P(a - h2, u), P(a + h2, u), P(a + h2, t), P(a - h2, t), door ? dc : wn, inn, null, door ? null : [wn, wn, wt, wt]);
+          }
+        }
+      }
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
       else gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
@@ -437,6 +464,7 @@
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
+          if (onBridge((i - 1) * ds) && onBridge(i * ds) && onBridge((i + 1) * ds)) { pv[0] = pv[1] = -1; continue; }   // (the verges end at the bridge's two ends)
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
@@ -448,7 +476,22 @@
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RC, N), API.nrGCol);
         addM(gv, gMat);
       }
-      if (SR) { const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } }   // (before the ground colours go)
+      if (SR) {
+        // the strips OpenStreetMap's data here cuts off in the grass: their last 9 m fade out into the ground (no square end)
+        class RBf extends RB {
+          constructor() { super(true, true); this.rows = []; this.prev = new Map(); }
+          row(p, c, u) { const r = super.row(p, c.map(v => [v[0], v[1], v[2], 1]), u); this.rows.push([r, p]); return r; }
+          link(a, b, k0, k1) { this.prev.set(b, a); super.link(a, b, k0, k1); }
+          fade() {
+            const at = new Map(this.rows), on = new Set(this.prev.values());
+            for (const [r] of this.rows) if (!on.has(r)) for (let q = r, d = 0; q !== undefined && d < 9;) {
+              const p = at.get(q); for (let k = 0; k < p.length; k++) this.C[(q + k) * 4 + 3] = sstep(0, 9, d);
+              const o = this.prev.get(q); if (o !== undefined) { const e = at.get(o); d += Math.hypot(p[2][0] - e[2][0], p[2][2] - e[2][2]); } q = o;
+            }
+            return this;
+          }
+        }
+        const sMat = aMat.clone(); sMat.transparent = true; for (const g of SR.asfalt(RBf, API.nrGCol)) { g.fade(); const m = addM(g, sMat); if (m) m.userData.stranska = 1; } }   // (before the ground colours go)
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
