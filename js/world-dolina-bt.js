@@ -50,6 +50,18 @@
     m.customProgramCacheKey = () => 'irFar';
     return [m, U];
   }
+  /* def.dolinaZadaj (Tianmen): the mesh never in front of what the near world shows. Its cells round the camera, some corners gathered under it,
+     cut across the view nearer than the slope and the road behind them and stood there as pale sheets (2025–2375 m). The depth of a part nearer
+     than the fog's end (or the mesh's own shell) is written as if there, the order of the parts kept: the near world covers it, and it still
+     covers the near world's pale outline past the fog's end */
+  function behind(m, mesh) {
+    const B = { value: new THREE.Vector3(1, 0, 0) }, comp = m.onBeforeCompile, draw = mesh.onBeforeRender;   // [the distance, m; the projection's two depth terms]
+    m.onBeforeCompile = (sh, r) => { comp(sh, r); sh.uniforms.uZad = B;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <project_vertex>', '#include <project_vertex>\nvMv = mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uZad;\nvarying vec3 vMv;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat rZ = length( vMv ); gl_FragDepth = rZ < uZad.x ? 0.5 + 0.5 * ( uZad.z * rZ / ( -vMv.z * ( uZad.x - 2.0 + 2.0 * rZ / uZad.x ) ) - uZad.y ) : gl_FragCoord.z;'); };
+    m.customProgramCacheKey = () => 'irFarZadaj';
+    mesh.onBeforeRender = (r, sc, cam) => { draw(r, sc); const P = cam.projectionMatrix.elements; B.value.set(Math.min(cam.far - 80, sc && sc.fog ? sc.fog.far : 1e9), P[10], P[14]); };
+  }
   const roadD = (T, x, z, st) => { let m = 1e18; for (let q = 0; q < T.N; q += st) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
 
   /* the valley's mesh. F: the track's far view (API.irFar's object) or null. With one, the grid reaches 1000 m past the road's box and
@@ -103,6 +115,7 @@
       for (let k = 0; k < N.length; k += 3) { const x = N[k] * (1 - f), y = N[k + 1] * (1 - f) + f, z = N[k + 2] * (1 - f), l = Math.hypot(x, y, z) || 1; N[k] = x / l; N[k + 1] = y / l; N[k + 2] = z / l; } }
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -49; mesh.matrixAutoUpdate = false; mesh.name = 'dolina'; mesh.visible = false;
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); };
+    if (def.dolinaZadaj) behind(m, mesh);
     out.root.add(mesh);
     const hz = (F && F.hz) || (land && land.hz) || [0.3, 0.5];
     return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz, bel: land && land.bel };
