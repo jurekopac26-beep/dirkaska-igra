@@ -22,7 +22,9 @@
     // (the car's own panels, tapped on the car: they open on their hinge, looks only)
     hauba: [['Hauba', 'Bonnet'], ''], vrata: [['Vrata', 'Doors'], ''], prtljaznik: [['Pokrov prtljažnika', 'Boot lid'], ''], ogledala: [['Ogledala', 'Mirrors'], ''],
     // (the windows: a tap on a door's window, A2 #382 15. 12.; looks only)
-    zatemnitev: [['Šipe', 'Windows'], ''] };
+    zatemnitev: [['Šipe', 'Windows'], ''],
+    // (the roof's two, tapped on the car's roof: the scoop on its front, the sunroof behind it; looks only. K154, 24. 12.)
+    streha: [['Strešno okno', 'Sunroof'], ''], stresna_zajemalka: [['Strešna zajemalka', 'Roof scoop'], ''] };
   // (an option's number: the first per cent of power, grip or braking in what it gives)
   const pct = (s) => { const m = /(?:moč|oprijem(?: v ovinku)?)\s*\+([0-9]+(?:,[0-9]+)?)\s*%|\+([0-9]+(?:,[0-9]+)?)\s*% zavorne/.exec(s || ''); return m ? +(m[1] || m[2]).replace(',', '.') : 0; };
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
