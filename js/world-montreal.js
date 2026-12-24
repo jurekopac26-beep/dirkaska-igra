@@ -950,13 +950,18 @@
       // the leg beyond the fence: asphalt, sidewalks with curbs, lamps
       for (let r = L.r0 - 0.3; r < L.rF + 0.6; r += 3) { const r1 = Math.min(L.rF + 0.6, r + 3), g = gr.get(...P(r, 0)), y = 0.024, A = Q(r, -L.hw, y), B = Q(r, L.hw, y), Cq = Q(r1, L.hw, y), Dq = Q(r1, -L.hw, y), uv = (p) => [p[0] / 8, -p[2] / 8], c = [0.8, 0.8, 0.82];   // the carriageway in the mouth
         g.quadUp(A, B, Cq, Dq, [c, c, c, c], [uv(A), uv(B), uv(Cq), uv(Dq)]); }
-      for (let r = L.rF + 0.6; r < L.rEnd; r += 4) { const r1 = Math.min(L.rEnd, r + 4), g = gr.get(...P(r, 0));
+      // (where the straight leg would run into the water it ends on the bank: OpenStreetMap has no road on over the water at any of them)
+      const low = (r) => Math.min(...[-1, 0, 1].map(k => mtGround(...P(r, k * (L.hw + 2.2)))));
+      let rE = L.rF + 0.6; while (rE < L.rEnd && low(rE) > WL + 0.3) rE += 0.5;
+      if (rE < L.rEnd) { while (rE > L.rF + 4 && low(rE) < -0.75) rE -= 0.5; } else rE = L.rEnd;
+      for (let r = L.rF + 0.6; r < rE; r += 4) { const r1 = Math.min(rE, r + 4), g = gr.get(...P(r, 0));
         mtDrape([P(r, -L.hw), P(r, L.hw), P(r1, L.hw), P(r1, -L.hw)], 0.07, WL + 0.05, F => mtFan(g, F, [0.86, 0.86, 0.88], 8));
-        for (const sg of [-1, 1]) { const ys = 0.06, a0 = Q(r, sg * L.hw, ys), a1 = Q(r, sg * (L.hw + 2.2), ys), b1 = Q(r1, sg * (L.hw + 2.2), ys), b0 = Q(r1, sg * L.hw, ys), gg = gs.get(a0[0], a0[2]);
-          gg.quadUp(a0, a1, b1, b0, [walk, walk, walk, walk], [[a0[0] / 1.5, -a0[2] / 1.5], [a1[0] / 1.5, -a1[2] / 1.5], [b1[0] / 1.5, -b1[2] / 1.5], [b0[0] / 1.5, -b0[2] / 1.5]]);
-          gg.quadO(Q(r, sg * L.hw, -0.08), Q(r1, sg * L.hw, -0.08), Q(r1, sg * L.hw, ys), Q(r, sg * L.hw, ys), curbC, Q(r, sg * (L.hw + 1), 0)); }
-        if (Math.floor(r / 20) !== Math.floor((r + 4) / 20) && r > L.rF + 6) { const [lx, lz] = P(r, L.hw + 1.4), gL = scen.get(lx, lz);
-          cyl(gL, lx, -0.2, lz, 0.09, 8.4, 5, [0.55, 0.56, 0.58], null, 0.06); box(gL, lx - L.vx * 1.0, 8.0, lz - L.vz * 1.0, 2.0, 0.1, 0.1, yV, [0.55, 0.56, 0.58]); box(gL, lx - L.vx * 1.9, 7.8, lz - L.vz * 1.9, 0.7, 0.2, 0.3, yV, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
+        for (const sg of [-1, 1]) { const gg = gs.get(...P(r, sg * L.hw)), v0 = sg * L.hw, v1 = sg * (L.hw + 2.2), a = Math.min(v0, v1), b = Math.max(v0, v1);
+          mtDrape([P(r, a), P(r, b), P(r1, b), P(r1, a)], 0.2, WL + 0.05, F => mtFan(gg, F, walk, 1.5));
+          for (let q = r; q < r1; q += 2) { const q1 = Math.min(r1, q + 2), y0 = mtGround(...P(q, v0)), y1 = mtGround(...P(q1, v0));
+            gg.quadO(Q(q, v0, y0 - 0.1), Q(q1, v0, y1 - 0.1), Q(q1, v0, y1 + 0.2), Q(q, v0, y0 + 0.2), curbC, Q(q, sg * (L.hw + 1), y0)); } }
+        if (Math.floor(r / 20) !== Math.floor((r + 4) / 20) && r > L.rF + 6) { const [lx, lz] = P(r, L.hw + 1.4), gL = scen.get(lx, lz), ly = mtGround(lx, lz);
+          cyl(gL, lx, ly - 0.2, lz, 0.09, 8.4, 5, [0.55, 0.56, 0.58], null, 0.06); box(gL, lx - L.vx * 1.0, ly + 8.0, lz - L.vz * 1.0, 2.0, 0.1, 0.1, yV, [0.55, 0.56, 0.58]); box(gL, lx - L.vx * 1.9, ly + 7.8, lz - L.vz * 1.9, 0.7, 0.2, 0.3, yV, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
       }
       // the road closed beyond the fence: a barricade striped orange and white
       { const r = L.rF + 2.5, g = scen.get(...P(r, 0)); for (const v of [-L.hw * 0.5, L.hw * 0.5]) { const [x, z] = P(r, v); box(g, x, 0, z, 0.08, 1.0, 0.08, yV, [0.4, 0.4, 0.42]); }
