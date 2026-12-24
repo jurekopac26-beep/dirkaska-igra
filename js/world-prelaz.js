@@ -1391,20 +1391,35 @@
         if (nd[i] && T._stubProj(S, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, sp) && sp.t > 0 && sp.t < S.L && Math.abs(sp.u) <= T.stubHw(S, sp.t, sp.u) + 1.2) nd[i] = 0; } }); }
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.5, 0.52, 0.54], stone = L.rail === 'stone' && wallG, wallG0 = wallG;
       const near = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
+      // (L.railWall [near, far], Kotor's: along a wall up to another leg that comes nearer than `near` m to the low stone wall, as long as it is within `far` m, the low one is not
+      // drawn: the high wall is the road's edge there. The look only: need, the barrier line and what the cars and the props meet stay)
+      const zaZid = L.railWall && stone ? [-1, 1].map((side, si) => { const a = new Uint8Array(N), bar = side > 0 ? T.br : T.bl, F = [];
+        for (const s2 of [0, 1]) for (let m = 0, pr = null; m < N; m++) { const b = bk[s2][m], v = vp[s2][m], q = b ? [b.p[0], b.p[1]] : !kn[s2][m] && isW(s2, m) ? [v[1], v[2]] : null; const c = q && [m, s2 ? 1 : -1, q]; if (c && pr) F.push([pr, c]); pr = c; }
+        for (let i = 0; i < N; i++) { if (!need[si][i]) continue; const h = T.hy[i] + 0.6, x0 = T.px[i], z0 = T.pz[i], dx = T.nx[i] * side, dz = T.nz[i] * side; let g = 1e9;
+          for (const f of F) { const m = f[0][0]; if (Math.abs(m - i) * T.ds < 20 || Math.abs(T.px[m] - x0) > 40 || Math.abs(T.pz[m] - z0) > 40) continue;
+            const P2 = f.map(([k, sd, q]) => { const yt = T.hy[k] + q[0][1], yf = T.hy[k] + q[1][1]; if (yt < T.hy[i] + 1.4 || yf > h) return null; const o = sd * lerp(q[0][0], q[1][0], (yt - h) / (yt - yf)); return [T.px[k] + T.nx[k] * o - x0, T.pz[k] + T.nz[k] * o - z0]; });
+            if (!P2[0] || !P2[1]) continue; const [A, B] = P2, ux = B[0] - A[0], uz = B[1] - A[1], d = dx * uz - dz * ux; if (Math.abs(d) < 1e-6) continue;
+            const t = (A[0] * uz - A[1] * ux) / d, u = (A[0] * dz - A[1] * dx) / d; if (u < -0.01 || u > 1.01 || t < 0) continue; g = Math.min(g, t - bar[i] - 0.12); }
+          if (g < L.railWall[1]) a[i] = g < L.railWall[0] ? 2 : 1; }
+        for (let i = 0; i < N;) { if (!a[i]) { i++; continue; } let j = i, n = 0; while (j < N && a[j]) if (a[j++] > 1) n = 1; if (!n) a.fill(0, i, j); i = j; }
+        // (a leftover of the low wall under 12 m between two such stretches, or between one and its own end, goes too)
+        for (let i = 0; i < N;) { if (a[i] || !need[si][i]) { i++; continue; } let j = i; while (j < N && need[si][j] && !a[j]) j++; if ((j - i) * T.ds < 12 && ((i > 0 && a[i - 1]) || (j < N && a[j]))) a.fill(3, i, j); i = j; }
+        return a; }) : null;
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         if (stone) {   // a low wall of the limestone's masonry (Sa Calobra's): the inner face, its top, the outer face down to the ground (to the wall or the bridge's face below, where one is)
           const si = side > 0 ? 1 : 0, ob = (k) => (kn[si][k] || bk[si][k] || isW(si, k)) ? -0.06 : -0.6, q = (k) => 0.9 + 0.14 * rpHash(k >> 1, 53 + si);
+          const zz = zaZid && zaZid[si], nz = (k) => nd[k] && !(zz && zz[k]);
           const cF = (k) => [1.12 * q(k), 1.1 * q(k), 1.04 * q(k)], cT = (k) => [1.44 * q(k), 1.4 * q(k), 1.32 * q(k)], cC = (k) => [1.6 * q(k), 1.56 * q(k), 1.47 * q(k)];
           for (let i = 0; i < N - 1; i++) {
-            if (!(nd[i] && nd[i + 1])) continue; const j = i + 1, s0 = i * T.ds / 3.5, s1 = j * T.ds / 3.5, inn = Q(i, 0.2, 0.06), wallG = FB && fadeI[i] ? FB.gw : wallG0;
+            if (!nz(i) || !nz(i + 1)) continue; const j = i + 1, s0 = i * T.ds / 3.5, s1 = j * T.ds / 3.5, inn = Q(i, 0.2, 0.06), wallG = FB && fadeI[i] ? FB.gw : wallG0;
             const a = Q(i, -0.4, -0.18), b = Q(j, -0.4, -0.18), c = Q(j, 0.8, -0.18), d = Q(i, 0.8, -0.18), a2 = Q(i, ob(i), 0.3), b2 = Q(j, ob(j), 0.3), c2 = Q(j, 0.8, 0.3), d2 = Q(i, 0.8, 0.3);
             wallG.quadO(a, b, c, d, null, inn, [[s0, a[1] / 3.5], [s1, b[1] / 3.5], [s1, c[1] / 3.5], [s0, d[1] / 3.5]], [cF(i), cF(j), cT(j), cT(i)]);
             wallG.quadO(a2, b2, c2, d2, null, inn, [[s0, a2[1] / 3.5], [s1, b2[1] / 3.5], [s1, c2[1] / 3.5], [s0, d2[1] / 3.5]], [cF(i), cF(j), cT(j), cT(i)]);
             wallG.quadO(d, c, c2, d2, null, inn, [[s0, 0], [s1, 0], [s1, 0.14], [s0, 0.14]], [cC(i), cC(j), cC(j), cC(i)]);
-            for (const [k, kk, e] of [[i, j, i === 0 || !nd[i - 1]], [j, i, j + 1 >= N || !nd[j + 1]]]) if (e) {   // (the ends of a stretch)
+            for (const [k, kk, e] of [[i, j, i === 0 || !nz(i - 1)], [j, i, j + 1 >= N || !nz(j + 1)]]) if (e) {   // (the ends of a stretch)
               const p = Q(k, -0.4, -0.18), p2 = Q(k, ob(k), 0.3), p3 = Q(k, 0.8, 0.3), p4 = Q(k, 0.8, -0.18);
               wallG.quadO(p, p2, p3, p4, null, Q(kk, 0.2, 0.06), [[0, p[1] / 3.5], [0.14, p2[1] / 3.5], [0.14, p3[1] / 3.5], [0, p4[1] / 3.5]], [cF(k), cF(k), cT(k), cT(k)]); }
           }
@@ -1451,7 +1466,8 @@
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cc = cell(turn > 0 ? 2 : 3);
       for (const o of [-14, 0, 14]) { let [cx, cz, ci] = onSide(sStart + d + o, out_, 0.7); if (excluded(cx, cz)) continue; hold(cx, cz, 0.1); CR.avoid(cx, cz, 0.6);
-        const ws = wallSign(ci, out_), dn = ws ? 0.6 : 0.2; if (ws) { cx = ws[0]; cz = ws[2]; }
+        // (L.chevIn, Kotor's: the board on the verge that many metres inside the barrier's line, before the low wall, not behind or below it; nothing meets it)
+        const vo = L.chevIn ? (out_ > 0 ? T.br : T.bl)[ci] - L.chevIn : 0, ws = L.chevIn ? [T.px[ci] + T.nx[ci] * out_ * vo, T.hy[ci] + vergeAt(ci, out_, vo), T.pz[ci] + T.nz[ci] * out_ * vo] : wallSign(ci, out_), dn = L.chevIn ? 0.25 : ws ? 0.6 : 0.2; if (ws) { cx = ws[0]; cz = ws[2]; }
         const cy = ws ? ws[1] : caGround(cx, cz), g = scen.get(cx, cz), fx = T.px[ci] - cx, fz = T.pz[ci] - cz, fl = Math.hypot(fx, fz) || 1, tx = -T.tx[ci] * 0.75 + fx / fl * 0.25, tz = -T.tz[ci] * 0.75 + fz / fl * 0.25, tl = Math.hypot(tx, tz);
         box(g, cx, cy - dn, cz, 0.08, 1.3 + dn, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
         bannerQ(cx, cy + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, cc[0], cc[1], cc[2], cc[3], ban2); }
