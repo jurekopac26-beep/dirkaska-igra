@@ -7311,6 +7311,21 @@ const Garage3D = (function () {
     for (const k in src.attributes) { const a = src.attributes[k], s = a.itemSize * 3, arr = new a.array.constructor(keep.length * s); keep.forEach((t, j) => arr.set(a.array.subarray(t * s, t * s + s), j * s)); geo.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
     return geo;
   }
+  // (K157, 24. 12.: A BROKEN PANE'S CRACKS GO WITH THEIR GLASS. render.js crackDecal lays them (v.crack[k]: a mesh of its own) on the pane's
+  // triangles where they stood; a door, a boot lid, an engine cover or a lowered window then moved the glass alone and the cracks stayed in
+  // the body's opening. After each such move every crack triangle is laid on its glass triangle as it stands now, 1.4 cm out along its
+  // normal as crackDecal has it, on the side it was laid at first (noted on the mesh, before the glass moves: lay false))
+  function crackFit(v, lay) {
+    const G = v && v.body && v.body.geometry, T = v && v.glassTris, K = v && v.crack; if (!G || !T || !K || G.index) return;
+    const p = G.attributes.position.array;
+    for (let k = 0; k < K.length; k++) { const m = K[k], tr = T[k]; if (!m || !tr) continue; const A = m.geometry.attributes.position, a = A.array; if (a.length !== tr.length * 9) continue;
+      const D = m.userData, fresh = D.__cs ? null : (D.__cs = new Int8Array(tr.length)); if (!fresh && !lay) continue;
+      for (let j = 0; j < tr.length; j++) { const o = tr[j] * 9, e = j * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+        let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+        if (fresh) fresh[j] = (a[e] - p[o]) * nx + (a[e + 1] - p[o + 1]) * ny + (a[e + 2] - p[o + 2]) * nz < 0 ? -1 : 1;
+        else { const s = 0.014 * D.__cs[j]; for (let q = 0; q < 9; q += 3) { a[e + q] = p[o + q] + nx * s; a[e + q + 1] = p[o + q + 1] + ny * s; a[e + q + 2] = p[o + q + 2] + nz * s; } } }
+      if (!fresh) { A.needsUpdate = true; m.geometry.computeBoundingSphere(); } }
+  }
   // THE BONNET up (the turbo's plan's plate): a car drawn from a kit with a bonnet of its own (its range 'hood') and an engine bay behind
   // it, on the hinge of the race's loose bonnet (render.js kitLoosen: across at its edge by the cabin, at its top there; its free edge up
   // along its face); the parts on it (their entry's on), the start number on it and the motor level's vents and scoop go with it, the bay
@@ -7326,7 +7341,7 @@ const Garage3D = (function () {
     // (the bonnet's own as the car was built: kept on its geometry (one the showroom keeps is shared by its cars), put back on each set)
     let C = U.__lid; if (!C) { C = U.__lid = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) }; }
     const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } };
-    back();
+    crackFit(v); back(); crackFit(v, true);
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9; const N = [0, 0, 0], no = R.o[1] - R.o[0];
     for (let i = R.o[0]; i < R.o[1]; i++) { const px = pa[i * 3], py = pa[i * 3 + 1], pz = pa[i * 3 + 2]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz; if (py < y0) y0 = py;
       N[0] += na[i * 3]; N[1] += na[i * 3 + 1]; N[2] += na[i * 3 + 2]; }
@@ -7372,6 +7387,7 @@ const Garage3D = (function () {
           else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } }
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
+    { const s0 = L.set; L.set = (th) => { crackFit(v); s0(th); crackFit(v, true); }; }   // (K157: a broken pane's cracks go with their glass)
     return L;
   }
   // A PANEL OPENED BY A TAP (the garage's menu of the hood, the doors, the boot lid, garage.js onTap): of a car drawn from a kit the range a
@@ -7423,7 +7439,7 @@ const Garage3D = (function () {
     const rs = [R.o]; if (R.i && R.i[1] > R.i[0]) rs.push(R.i); for (const n in U.ranges) if (PT[n] && PT[n].on === name && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o); if (Q.i) rs.push(Q.i); }
     const H = U.__hg || (U.__hg = {}); let C = H[name]; if (!C) C = H[name] = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) };
     const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } winIn(cv, name, pa); };   // (#1766: a door's window as it stands, lowered or up, turns with it)
-    back();
+    crackFit(v); back(); crackFit(v, true);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, cz = 0; const N = [0, 0, 0], no = R.o[1] - R.o[0];
     for (let i = R.o[0]; i < R.o[1]; i++) { const px = pa[i * 3], py = pa[i * 3 + 1], pz = pa[i * 3 + 2]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
       cz += pz / no; N[0] += na[i * 3]; N[1] += na[i * 3 + 1]; N[2] += na[i * 3 + 2]; }
@@ -7448,6 +7464,7 @@ const Garage3D = (function () {
         G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr);
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
+    { const s0 = L.set; L.set = (th) => { crackFit(v); s0(th); crackFit(v, true); }; }   // (K157: a broken pane's cracks go with their glass)
     return L;
   }
   // (the open ones (#1766, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them at once; a part
@@ -7880,9 +7897,9 @@ const Garage3D = (function () {
   // (a side's window at a (0 up, 1 down: 97 % of its height straight down, into the door))
   function winSet(cv, sd, a) {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
-    const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
+    crackFit(cv.v); const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
-    else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
+    else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2; crackFit(cv.v, true);   // (K157: a lowered broken window's cracks down with it)
   }
   // (the windows' tint as the car's parts have it (zatemnitev: lets through 1 - tint of the light): the glass darker; none: as built)
   function winTint(cv) {
