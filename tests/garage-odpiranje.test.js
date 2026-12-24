@@ -27,7 +27,8 @@ const ZADNJA = ['kozorog', 'merjasec', 'tur', 'mrozdirka', 'medved', 'vran', 'lo
 const DRSNA = ['superkombi', 'nosorogmt', 'pdruzinski'], BREZ_STEKLA = ['nosorogmt'];
 const area = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return 0.5 * Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); };
 const NAVIDEZNA = ['zlatica', 'mrmot'], PRAVA2 = ['predsednik', 'skobec'];   // (zadnja stranska vrata: cel kos lupine brez reza; svoj razpon modela)
-const IME = { doorL: 'leva', doorR: 'desna', door2L: 'zadnja leva', door2R: 'zadnja desna', trunk: 'prtljažna', tailgate: 'zadnja' };
+const IME = { doorL: 'leva', doorR: 'desna', door2L: 'zadnja leva', door2R: 'zadnja desna', trunk: 'prtljažna', tailgate: 'zadnja' }, DVOKRILNA = ['lastovka'],   // (dvokrilna vrata spredaj desno: sprednje in zadnje krilo sta doorR in door2R)
+  imeV = (id, v) => v.roleta ? 'roleta ' + v.ime.slice(2).replace(/^(\d)L$/, '$1 leva').replace(/^(\d)R$/, '$1 desna').replace(/^Z$/, 'zadnja') : DVOKRILNA.includes(id) ? ({ doorR: 'sprednje krilo desno', door2R: 'zadnje krilo desno' })[v.ime] : IME[v.ime];
 const rows = [], glOf = (p, c, U) => { let k = 0; const Lr = []; for (const nm in U.ranges) { const r = U.ranges[nm]; if (!/^(body|door|quarter|fender|trunk|tailgate|screen|roof|cab)/.test(nm)) continue; for (const q of [r.o, r.i]) if (q && q[1] > q[0]) Lr.push(q); }
   for (let t = 0; t < p.length / 9; t++) if (G.isGl(c, t * 9) && G.isGl(c, t * 9 + 3) && G.isGl(c, t * 9 + 6) && Lr.some(q => t * 3 >= q[0] && t * 3 < q[1])) k++; return k; };
 const stats = { vozil: 0, kit: 0, vrata: 0, zaprta: 0, spust: 0, odklop: 0, fiksne: 0 }, ZVRATI = [], SLABO = [];
@@ -42,7 +43,7 @@ for (const M of C.MODELS) {
     if (!P.vrata.some(v => v.ime === 'vsa' && v.razlog === G.RAZLOG.stara)) errs.push('stara karoserija brez razloga');
   } else {
     stats.kit++;
-    const W = G.sipeOf(p, c, U.ranges, M.id, K.tubs), F = W.fix, all = glOf(p, c, U); let got = F.W + F.R + F.RV + F.S + F.T + F.D; for (const k in W.s) got += W.s[k].v.length / 3;
+    const W = G.sipeOf(p, c, U.ranges, M.id, K.tubs), F = W.fix, all = glOf(p, c, U); let got = F.W + F.R + F.RV + F.S + F.T + F.D + F.P + F.V; for (const k in W.s) got += W.s[k].v.length / 3;
     // (steklo v pokrovu ali zadnjih vratih gre z vrati: nima svojega gumba, popis ga ima kot »z vrati«)
     if (F.RV) { ZVRATI.push(M.id); if (P.sipe.filter(s => s.id === 'R' && s.nacin === 'z vrati').length !== 1) SLABO.push(M.id + ': R ni »z vrati«'); } for (const k in W.s) if (/^(trunk|tailgate)$/.test(k)) SLABO.push(M.id + ':' + k);
     // (bočno steklo v razponih brez šip (ogledalo) ni šipa; ozka stekla z normalo naprej v lupini gredo med W ali R)
@@ -72,14 +73,17 @@ for (const M of C.MODELS) {
         if (!G.cutApply(X, q, nq, c, null, null)) errs.push(nm + ': izrez se ne vklopi'); if (!X.own.some(o => o === nm)) errs.push(nm + ': izrez brez kosov vrat');
         for (const t of X.src) if (q[t * 9 + 3] !== q[t * 9] || q[t * 9 + 7] !== q[t * 9 + 1]) { errs.push(nm + ': izvorni trikotnik ni skrit'); break; }
         X.mov[nm] = null; if (G.cutApply(X, q, nq, c, null, null) || !same()) errs.push(nm + ': po zapiranju lupina ni natanko enaka'); }
-      for (const k of X.gks) { const S = W.s[k]; if (!S) { errs.push(k + ': rezana šipa brez zapisa'); continue; } S.a = 1; G.cutApply(X, q, nq, c, null, W);
-        let lo = 0; for (let i = 0; i < X.T.length; i++) if (X.gk[i] === k) { const o = X.src[X.T[i]] * 9; let y = 0; for (let d = 0; d < 3; d++) y += X.W[i * 9 + d] * p[o + d * 3 + 1]; lo = Math.max(lo, y - X.pos[i * 9 + 1]); }
-        if (!(lo > 0.1)) errs.push(`${k}: rezani del šipe se spusti ${lo.toFixed(2)} m`); S.a = 0; if (G.cutApply(X, q, nq, c, null, W) || !same()) errs.push(k + ': po dvigu šipe lupina ni natanko enaka'); } }
+      for (const k of X.gks) { const S = W.s[k], D = S && S.pl, Y = [0, 0, 0]; if (!S) { errs.push(k + ': rezana šipa brez zapisa'); continue; } S.a = 1; G.cutApply(X, q, nq, c, null, W);
+        let lo = 0; for (let i = 0; i < X.T.length; i++) if (X.gk[i] === k) { const o = X.src[X.T[i]] * 9; for (let v = 0; v < 3; v++) for (let e = 1; e < 3; e++) { let y = 0; for (let d = 0; d < 3; d++) y += X.W[i * 9 + v * 3 + d] * p[o + d * 3 + e]; const m = X.pos[i * 9 + v * 3 + e] - y;
+            if (e === 1) lo = Math.max(lo, D === 'gor' ? m : -m); else if (D === 'odklop') lo = Math.max(lo, m * Math.sign(y)), Y[0] = Math.min(Y[0], m * Math.sign(y)); } }
+        if (Y[0] < -0.02) errs.push(k + ': odklop gre navznoter');
+        if (!(lo > 0.1)) errs.push(`${k}: rezani del šipe se premakne ${lo.toFixed(2)} m`); S.a = 0; if (G.cutApply(X, q, nq, c, null, W) || !same()) errs.push(k + ': po dvigu šipe lupina ni natanko enaka'); } }
     if (ZADNJA.includes(M.id)) for (const nm of ['door2L', 'door2R']) { const r = VA[nm], S = W.s[nm];
       if (!PRAVA2.includes(M.id) && !(r && r.ok && r.n + r.nk > 0)) errs.push(nm + ': se ne odpre');
       if (r && (r.cut || r.slide) && !r.real && r.sg !== G.sideOf(nm)) errs.push(nm + ': smer odpiranja');
       if (DRSNA.includes(M.id) !== !!(r && r.slide > 0.5)) errs.push(nm + ': drsna ' + (r && r.slide));
       if (BREZ_STEKLA.includes(M.id) ? S : !(S && !S.pop && S.v.length / 3 + (S.nc || 0) > 0)) errs.push(nm + ': šipa v vratih ' + (S ? 'ni spust' : 'manjka')); }
+    if (DVOKRILNA.includes(M.id) && !(VA.doorR && VA.door2R && VA.doorR.cut && VA.door2R.cut && VA.doorR.sg === -VA.door2R.sg && !VA.doorL)) errs.push('dvokrilna vrata: krili se odpreta narazen');
     if (!ZADNJA.includes(M.id) && (VA.door2L || U.ranges.door2L)) errs.push('zadnja vrata niso v seznamu ZADNJA');
     if (NAVIDEZNA.includes(M.id) && !(VA.door2L && VA.door2R)) errs.push('navidezna zadnja vrata se ne odprejo');
     if (PRAVA2.includes(M.id) && !(U.ranges.door2L && U.ranges.door2R && W.s.door2L && W.s.door2R)) errs.push('zadnja vrata ali njihove šipe manjkajo');
@@ -88,19 +92,25 @@ for (const M of C.MODELS) {
   if (shut.length) errs.push('zaprta zadnja vrata: ' + shut.map(v => v.ime).join(', '));
   if (geo && ZADNJA.includes(M.id) && open2.length !== 2) errs.push('popis: zadnja vrata ' + open2.length + ' od 2');
   check(`${M.id}: vrata ${P.vrata.filter(v => v.odpre).map(v => v.ime).join(' ') || '-'}; šipe ${P.sipe.map(s => s.id + (s.nacin ? ':' + s.nacin : ':zaprta')).join(' ') || '-'}`, !errs.length, errs.slice(0, 4).join('; '));
-  const od = P.vrata.filter(v => v.odpre).map(v => IME[v.ime] + (v.drsna ? ' (drsna)' : v.izrez ? ' (izrez)' : v.virt || /^door2/.test(v.ime) ? ' (novo)' : '')), za = P.vrata.filter(v => !v.odpre).map(v => (IME[v.ime] || v.ime) + ' [' + Object.keys(G.RAZLOG).find(k => G.RAZLOG[k] === v.razlog || 0) + ']');
+  const od = P.vrata.filter(v => v.odpre).map(v => imeV(M.id, v) + (v.drsna ? ' (drsna)' : v.izrez ? ' (izrez)' : v.virt || /^door2/.test(v.ime) ? ' (novo)' : '')), za = P.vrata.filter(v => !v.odpre).map(v => (IME[v.ime] || v.ime) + ' [' + Object.keys(G.RAZLOG).find(k => G.RAZLOG[k] === v.razlog || 0) + ']');
   const sp = (nacin) => P.sipe.filter(s => s.nacin === nacin).map(s => s.id).join(' ') || '–', fx = P.sipe.filter(s => !s.nacin).map(s => s.id + (s.id === 'bočne' ? ' (ni)' : '')).join(' ') || '–';
   rows.push(`| ${M.id}${(M.def && M.def.traffic) ? ' (promet)' : M.retired ? ' (upokojen)' : ''} | ${od.join(', ') || '–'} | ${[...new Set(za.map(z => z.replace(/^zadnja (leva|desna)/, 'zadnji stranski').replace('[undefined]', '[ne]')))].join(', ') || '–'} | ${sp('spust')} | ${sp('odklop')} | ${sp('z vrati')} | ${fx} |`);
 }
 check('vozila: vsa iz Core.MODELS, tudi 12 iz prometa', stats.vozil === C.MODELS.length && C.MODELS.filter(m => m.def && m.def.traffic).length === 12, JSON.stringify(stats));
 check('zadnje steklo gre z vrati pri vseh vozilih, tudi pri bočno obešenih zadnjih vratih (medved, vran, los4x4, pterenec)', !SLABO.length && ['medved', 'vran', 'los4x4', 'pterenec'].every(id => ZVRATI.includes(id)), JSON.stringify([SLABO, ZVRATI]));
 
+// (lastovka je v garaži pomanjšan model, Render.garageK: plošče se režejo v istem merilu; brez merila bi reze zgrešile vozilo)
+{ const M = C.MODELS.find(m => m.id === 'lastovka'), k = R.garageK(M), geo = R.kitTry(M.id, M.def.look).geo, p1 = geo.attributes.position.array, c = geo.attributes.color.array, U = geo.userData.ranges;
+  const ob = (P) => P.vrata.filter(v => v.odpre).map(v => v.ime + (v.izrez ? '+' : '')).sort().join() + '|' + P.sipe.map(s => s.id + ':' + s.nacin).sort().join();
+  const A = ob(G.popis(p1, c, U, M)), B = ob(G.popis(Float32Array.from(p1, x => x * k), c, U, M, null, k));
+  check(`lastovka v merilu garaže (${k.toFixed(2)}): ista vrata in šipe kot v naravni velikosti`, k < 0.6 && A === B && /door2R\+,doorR\+/.test(A), A + ' // ' + B); }
+
 const TAB = ['| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |', '|---|---|---|---|---|---|---|'].concat(rows).join('\n');
 if (process.argv.includes('--tabela')) console.log(TAB);
 { const PET = ['los4x4', 'mamut', 'mrozdirka', 'nosorogmt', 'slonmt'];
-  check('notranjost za garažo: natanko pet vozil (' + PET.join(', ') + ')', Object.keys(G.NOTR).sort().join() === PET.join(), Object.keys(G.NOTR).join());
+  check('notranjost za garažo: natanko pet vozil (' + PET.join(', ') + ') in omare gasilca', Object.keys(G.NOTR).sort().join() === PET.concat('gasilec').sort().join(), Object.keys(G.NOTR).join());
   check('notranjost za garažo: vozilo brez podatkov je nima (miska, kozorog)', G.notr('miska') === null && G.notr('kozorog') === null);
-  for (const id of PET) { const M = C.MODELS.find(m => m.id === id), K = M && R.kitTry(M.id, M.def.look), geo = K && K.geo, D = G.notr(id); if (!geo || !D) { check(`${id}: notranjost se zgradi`, false); continue; }
+  for (const id of PET.concat('gasilec')) { const M = C.MODELS.find(m => m.id === id), K = M && R.kitTry(M.id, M.def.look), geo = K && K.geo, D = G.notr(id); if (!geo || !D) { check(`${id}: notranjost se zgradi`, false); continue; }
     const p = geo.attributes.position.array, P = G.popis(p, geo.attributes.color.array, geo.userData.ranges, M), odp = P.vrata.filter(v => v.odpre && /^door/.test(v.ime)).map(v => v.ime).sort();
     let x0 = 1e9, x1 = -1e9, y1 = -1e9, zm = 0; for (let i = 0; i < p.length; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y1 = Math.max(y1, p[i + 1]); zm = Math.max(zm, Math.abs(p[i + 2])); }
     let fin = D.pos.length === D.n * 3 && D.nor.length === D.n * 3 && D.col.length === D.n * 3 && D.own.length === D.n && D.n === D.tri * 3, ins = true, cmin = 9, nl = true, deg = 0;
@@ -109,8 +119,9 @@ if (process.argv.includes('--tabela')) console.log(TAB);
       cmin = Math.min(cmin, Math.max(D.col[i * 3], D.col[i * 3 + 1], D.col[i * 3 + 2])); if (Math.abs(Math.hypot(D.nor[i * 3], D.nor[i * 3 + 1], D.nor[i * 3 + 2]) - 1) > 1e-3) nl = false; }
     for (let t = 0; t < D.tri; t++) { const q = (k) => [D.pos[t * 9 + k * 3], D.pos[t * 9 + k * 3 + 1], D.pos[t * 9 + k * 3 + 2]]; if (area(q(0), q(1), q(2)) < 1e-7) deg++; }
     const own = [...new Set(D.own.filter(Boolean))].sort();
-    check(`${id}: notranjost za garažo (${D.tri} trikotnikov): končne vrednosti, znotraj lupine, enotske normale, brez izrojenih`, fin && ins && nl && deg === 0 && D.tri > 300 && D.tri < 1200, JSON.stringify([fin, ins, nl, deg, D.tri]));
+    check(`${id}: notranjost za garažo (${D.tri} trikotnikov): končne vrednosti, znotraj lupine, enotske normale, brez izrojenih`, fin && ins && nl && deg === 0 && D.tri > 300 && D.tri < (id === 'gasilec' ? 2000 : 1200), JSON.stringify([fin, ins, nl, deg, D.tri]));
     check(`${id}: barve notranjosti niso črne (najtemnejša ${cmin.toFixed(2)})`, cmin >= 0.22, String(cmin));
+    if (id === 'gasilec') { const O = G.NOTR[id], ro = P.vrata.filter(v => v.roleta).map(v => v.ime); check('gasilec: šest rolet na bokih in ena zadaj, za vsako prostor s polico, police med dnom in stropom', ro.length === 7 && O.om.length * 2 + 1 === ro.length && ro.every(k => O.odp.test(k)) && O.pol.every(y => y > O.y[0] && y < O.y[1]) && !own.length, JSON.stringify([ro, O.y, O.pol, own])); continue; }
     check(`${id}: obloga pripada natanko vratom, ki se odprejo (${odp.join(', ')})`, own.join() === odp.join(), own.join() + ' / ' + odp.join());
     const N = G.NOTR[id]; check(`${id}: sedež, volan in armatura so med tlemi in streho, volan pred sedežem`, N.sed.every(s => s[1] > N.fl && s[1] + s[5] < y1 + 0.05) && N.vol[0] > N.sed[0][0] && N.vol[0] < N.arm[1] && N.vol[1] < y1 && N.arm[2] >= N.fl, JSON.stringify([N.fl, y1])); } }
 { const src = fs.readFileSync(path.join(ROOT, 'js/garage3d.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'garaza.html'), 'utf8');

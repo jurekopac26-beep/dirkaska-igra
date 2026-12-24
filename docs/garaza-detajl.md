@@ -94,7 +94,9 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 - **Ostane zaprto, kot v resnici**: vetrobransko steklo (`W`), vlepljeno zadnje steklo (`R` v stolpcu »Šipe zaprte«, `R2`), steklena streha, ozki trakovi (`T`) in bok vetrobrana pri odprtih avtih (`bok`).
 - **Škoda in deli**: razbita šipa se ne premika, odtrgana vrata se ne odprejo; zamenjana vrata, zatemnitev, barva in nalepke se premikajo z delom.
 - **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
-- Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa); avtobus kot vozilo ne obstaja.
+- Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa).
+- **Lastovka** (avtobus, 12 m): vstop spredaj desno ima dve stekleni krili (»sprednje krilo«, »zadnje krilo«); vsako se odpre s svojim dotikom, tečaj je na zunanjem robu odprtine, steklo gre s krilom. Stranske šipe se odklopijo na zgornjem robu, voznikova se spusti, vetrobransko in zadnje steklo sta vlepljeni. Vse je izrezano samo v garaži (`plosce` v `VOZ`), v merilu, v katerem garaža avtobus kaže (`Render.garageK`). Za voznikom je notranjost modela.
+- **Gasilec**: sedem rolet nadgradnje (tri na vsaki strani, ena zadaj) se ob dotiku dvigne vsaka posebej, z drugim dotikom se spusti; za njimi so police z opremo. Slike zaprto in odprto za obe vozili: `docs/slike/vrata-lastovka-gasilec-2412/`.
 
 | Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |
 |---|---|---|---|---|---|---|
@@ -155,6 +157,11 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 | cisterna | leva, desna | – | DL DR | – | – | W R |
 | zrcalni | leva, desna | – | DL DR | – | – | W |
 | kondor | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha T |
+| avtovoz | leva, desna | – | DL DR | – | – | W R |
+| vetrnica | leva, desna | – | DL DR | – | – | W R |
+| hrast | leva, desna | – | DL DR | – | – | W |
+| lastovka | sprednje krilo desno (izrez), zadnje krilo desno (izrez) | – | VL | S1L S2L S3L S4L S5L S6L S7L S1R S2R S3R S4R S5R S6R S7R | vratna krila | W R |
+| gasilec | leva, desna, roleta 1 leva, roleta 2 leva, roleta 3 leva, roleta 1 desna, roleta 2 desna, roleta 3 desna, roleta zadnja | – | DL DR | – | – | W |
 | zlatica | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | R | W |
 | mrmot | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | W R |
 | skobec | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | – | – | W R |
@@ -185,5 +192,6 @@ Pet vozil ima za vrati prazno lupino: **nosorogmt, slonmt, los4x4, mrozdirka, ma
 - **Kaj dobi vozilo**: tla s predpražniki, armatura z dvema urama in stikali (los4x4 celo armaturo, mrozdirka zaslon in sredinsko konzolo), volan na drogu, stranske opore sedežev (dirkalni sedež z oporo za čelado pri vozilih z voznikom na sredini, zadnja klop pri los4x4 in mrozdirka), obloga vsakih vrat (vložek, naslon za roko, žep, ročaj).
 - **Obloga vrat** pripada svojim vratom in se vrti ali drsi z njimi (ista preslikava kot vrata); ostalo miruje.
 - **Cena**: 494 do 838 trikotnikov in en klic risanja več, samo dokler so odprta katera vrata ali zadnja vrata (prtljažnik); mreža ne meče sence in ni klikljiva. Ko so vsa vrata zaprta, mreže ni in zaprto stanje je enako kot prej.
+- **Omare gasilca** (`GarOdp.NOTR.gasilec`): police, zvite cevi, zaboji, orodje in zadaj priključki črpalke; 1926 trikotnikov v isti eni dodatni mreži, samo dokler je odprta katera roleta.
 - **Oblika** je verjetna za vrsto vozila (pošastni tovornjak, terenec, dirkalnik), brez znamk in napisov; barve so temno sive, nobena ni črna.
 - Podatki so mere v koordinatah modela (tla, armatura, volan, sedeži, notranja stran vrat); če se model spremeni, se popravijo v `NOTR`. Preizkus: `tests/garage-odpiranje.test.js`, `tests/browser/garage-odpiranje.test.mjs` (točka 4). Slike prej in potem: `docs/slike/notranjost-pet-2412/`.
