@@ -89,7 +89,7 @@ try {
   const v1 = await view(pa);
   F.key = d1.key || '';
   T.check('1. no server address: nothing of the world leaderboard (no World tab in the Friends view, the Settings box hidden, no world table); the time trial on Pikes Peak has a world key',
-    !d1.on && /^pikes@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
+    !d1.on && /^pikes2@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
 
   // 2. the address set: the tabs, the World before joining
   F.rows = others();
