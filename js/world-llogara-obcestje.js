@@ -50,7 +50,7 @@
 
   // a track's samples from the asphalt's edge outwards, corners rounded (a mean over 3 m either way), until the band, another leg's verge or the end
   function trackLine(p, fx, fz) {
-    const raw = [], out = [];
+    const raw = [], out = [], sm = [];
     for (let k = 0; k + 3 < p.length; k += 2) { const m = Math.max(1, Math.round(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) / STEP));
       for (let j = 0; j < m; j++) raw.push([lerp(p[k], p[k + 2], j / m) + fx, lerp(p[k + 1], p[k + 3], j / m) + fz]); }
     raw.push([p[p.length - 2] + fx, p[p.length - 1] + fz]);
@@ -60,9 +60,15 @@
       x /= 2 * h + 1; z /= 2 * h + 1; const v = vrNear(x, z);
       if (v.i >= 0) { if (v.dd > VERGE + 1) past = true; else if (past) break; }
       let d = 1e9; for (let q = 0; q < T.N; q++) d = Math.min(d, Math.hypot(T.px[q] - x, T.pz[q] - z));
-      if (d > BAND) break; if (d >= T.w - 0.3) out.push([x, z]); }
+      if (d > BAND) break; if (d >= T.w - 0.3) out.push([x, z]); else if (!out.length) sm.push([x, z]); }
+    out.inn = out.length ? inner(sm, out[0]) : [];
     return out;
   }
+
+  // the side of the road a point lies on; the samples under the asphalt on the side the track leaves it, the last ones before its edge: the
+  // mouth is drawn from them (aside), so it ends along the asphalt and not square to the track, a cut-off end lying askew on the shoulder
+  const sideOf = (x, z) => { const i = vrNear(x, z).i; return i < 0 ? 0 : (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : -1; };
+  function inner(sm, first) { const s = sideOf(first[0], first[1]); let q = sm.length; while (q > 0 && sm.length - q < 12 && sideOf(sm[q - 1][0], sm[q - 1][1]) === s) q--; return sm.slice(q); }
 
   // the road's height beside it, between its samples (on the outside of a hairpin two of them stand metres apart)
   function roadY(x, z, i) {
@@ -84,21 +90,28 @@
   }
 
   // a point of a track's mouth that would lie on the asphalt is drawn aside to its edge: nothing of the track on the road, no gap beside it
-  function aside(x, z) {
+  function aside(x, z, sd) {   // (sd: the track's side, a corner past the axis is drawn to that edge too)
     const v = vrNear(x, z); if (v.i < 0) return [x, z];
-    const i = v.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], d = T.w + 0.03 - Math.abs(o), s = o > 0 ? 1 : -1;
+    const i = v.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = sd || (o > 0 ? 1 : -1), d = T.w + 0.03 - o * s;
     return d > 0 ? [x + T.nx[i] * s * d, z + T.nz[i] * s * d] : [x, z];
   }
 
-  // a track: a ribbon in the shoulder's gravel, seven points across, the edges sinking into the ground; with ruts the strip between the wheels grassed
-  function drawTrack(scen, pts, ruts, R, hw) {
-    const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.shoulder, ed = mix(gr, L.grass, 0.6), S = [], n = pts.length;
-    for (let k = 0; k < n; k++) { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, sh = 0.93 + R() * 0.12, ex = k > 5 ? 0.92 + R() * 0.16 : 1.7 - 0.14 * k;   // (the mouth widens to the asphalt)
-      S.push([-1.35, -1, -0.62, 0, 0.62, 1, 1.35].map((u, j) => { const o = u * hw * ex, [x, z] = aside(pts[k][0] + nx * o, pts[k][1] + nz * o), side = j === 0 || j === 6;
+  // a track: a ribbon in the shoulder's gravel, seven points across, the edges sinking into the ground; with ruts the strip between the wheels grassed.
+  // Its first rows (t.pts.inn) lie under the asphalt and are drawn aside to its edge. tla: the see-through mesh of the ground's patches, the gravel
+  // thinning out into the grass on both sides (null: none)
+  function drawTrack(scen, t, R, tla) {
+    const { ruts, hw } = t, inn = t.pts.inn || [], m = inn.length, pts = inn.concat(t.pts), sd = m ? sideOf(t.pts[0][0], t.pts[0][1]) : 0;
+    const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.shoulder, ed = mix(gr, L.grass, 0.6), S = [], E = [], n = pts.length;
+    for (let q = 0; q < n; q++) { const k = q - m, a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+      const sh = k < 0 ? 1 : 0.93 + R() * 0.12, ex = k > 5 ? 0.92 + R() * 0.16 : 1.7 - 0.14 * Math.max(0, k), sa = k < 12 ? sd : 0, at = u => aside(pts[q][0] + nx * u * hw * ex, pts[q][1] + nz * u * hw * ex, sa);
+      S.push([-1.35, -1, -0.62, 0, 0.62, 1, 1.35].map((u, j) => { const [x, z] = at(u), side = j === 0 || j === 6;
         const c = side ? ed : j === 3 && ruts && k > 5 ? mix(gr, L.grass, 0.45) : Math.abs(u) === 1 ? mix(gr, L.grass, 0.25) : gr;
-        return [[x, bed(x, z, side) + (side ? -0.12 : 0.1), z], c.map(q => q * sh)]; })); }
+        return [[x, bed(x, z, side) + (side ? -0.12 : 0.1), z], c.map(q => q * sh)]; }));
+      if (tla) E.push([-1, 1].map(u => { const p = S[q][u < 0 ? 1 : 5], [x, z] = at(u * 1.75), c = p[1]; return [[p[0][0], p[0][1] + 0.02, p[0][2]], [x, bed(x, z) + 0.06, z], [c[0], c[1], c[2], 0.85], [c[0], c[1], c[2], 0]]; })); }
+    const flat = (a, b, c, d) => Math.abs((c[0] - a[0]) * (d[2] - b[2]) - (c[2] - a[2]) * (d[0] - b[0])) < 0.01;   // (a piece whose corners all came to the asphalt's edge)
     for (let k = 0; k + 1 < n; k++) { const A = S[k], B = S[k + 1], g = scen.get((pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2);
-      for (let j = 0; j < 6; j++) g.quadUp(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0], [A[j][1], A[j + 1][1], B[j + 1][1], B[j][1]]); }
+      for (let j = 0; j < 6; j++) if (k >= m || !flat(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0])) g.quadUp(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0], [A[j][1], A[j + 1][1], B[j + 1][1], B[j][1]]);
+      if (tla) for (const u of [0, 1]) { const P = E[k][u], Q = E[k + 1][u]; if (!flat(P[0], P[1], Q[1], Q[0])) tla.quad(P[0], P[1], Q[1], Q[0], P[2], P[3], Q[3], Q[2]); } }
   }
 
   // a wind-bent black pine (unit height 1, 60-odd faces): the trunk leans to lee (+x), the crown in flat puffs on that side only
@@ -146,7 +159,16 @@
       tf.addTo(k.root, true);
     }
     flags = [];
-    const R = rng(L.seed + 1504); for (const t of tracks) drawTrack(k.scen, t.pts, t.ruts, R, t.hw);
+    // one see-through mesh for the bare ground's patches of the four layers chained after this one (js/world-chase-bt6.js, bt28, bt69) and the
+    // tracks' edges; `konec`, called after the last of them, puts it in the world
+    const BT = API.chaseBt, F = BT && BT.fadeSoil && k.root ? BT.fadeSoil(k.root, { one: 1.9 }) : null; k.tlaLlogara = F && { add: F.add, quad: F.quad, done() {}, konec: F.done };
+    // `ovira`: the same mesh for the two layers whose patches lay in the merged scenery before (bt6, bt69). World.life took those for something
+    // standing there, so their corners go on its list of cells taken (brezSkal, js/world-zivali.js occGrid): the animals stay where they were
+    if (F) { const u = k.root.userData, P = (u.brezSkal || (u.brezSkal = { P: [] })).P;
+      k.tlaLlogara.ovira = { quad: F.quad, done() {}, add(gH, x, z, rr, col, R, lift, sides) { const D = [], up = lift || 0.05, put = (a, b, h) => P.push(a, gH(a, b) + h, b);
+        F.add(gH, x, z, rr, col, () => { const v = R(); D.push(v); return v; }, lift, sides); put(x, z, up + 0.02);
+        for (let q = 0; q + 1 < D.length; q++) { const a = D[0] * Math.PI * 2 + q / (D.length - 1) * Math.PI * 2, r = rr * (0.65 + D[q + 1] * 0.6); put(x + Math.cos(a) * r, z + Math.sin(a) * r * 0.75, up); } } }; }
+    const R = rng(L.seed + 1504); for (const t of tracks) drawTrack(k.scen, t, R, k.tlaLlogara);
     if (sign) {   // the octagon: grey at the back, the white rim, the red face, the white bar
       const [x, z] = sign, y = caGround(x, z) - 0.25, g = k.scen.get(x, z), [fx, fz] = TRACK, ux = -fz, uz = fx, cy = y + 2.4, wh = [0.95, 0.95, 0.94];
       const oct = (s, r, d, col) => { for (let q = 0; q < 8; q++) { const p = a => [x + ux * Math.cos(a) * r + fx * s * d, cy + Math.sin(a) * r, z + uz * Math.cos(a) * r + fz * s * d];

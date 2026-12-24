@@ -34,14 +34,15 @@
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
      (o: a number over 1 is the meshes' size, m, else an object, C.fade itself, with cell; add's n: the corners, as soilK's of js/world-chase-bt45.js)
-     (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
+     (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made; o.one: the patches under that radius (else 1.1 m) fade from their middle, a third of the triangles.
+     An `o` with an add of its own is such a mesh already, shared by several layers (Llogara) */
   /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
      ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
-  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
+  const fadeSoil = (root, o) => { if (o && o.add) return o; const { ro, skip, cell, one } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
     add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
       if (O) col = mix3(O.tone(gx, gz), col, O.mix);
       const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
-      const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const small = rr < (one || 1.1), a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = O && len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = O && len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
@@ -102,7 +103,7 @@
 
   /* ---- the passes: the karst by the road. The slope's way (the contour) from the ground itself, so the ribs lie along the hillside ---- */
   const karst = (ctx, seed, C) => {
-    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
+    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root, C.fade.add ? C.fade : undefined) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
     // (C.ribFlat, Kotor's: a rib whose corners' ground differs by more than so many of its widths is not shown: on the edge of a steep fill its faces were drawn out into tall pale spikes)
@@ -148,8 +149,9 @@
      from the camera behind the car. So within ~28 m of the barriers ribs of the grey limestone come out of the ground along the
      hillside, the scree lies bare in low patches, and the dry grass stands in tufts going gold; in the forest only a few ribs. */
   if (API.PL_LOOK && API.PL_LOOK.llogara) chain(API.PL_LOOK.llogara, (ctx) => {
-    const L = API.PL_LOOK.llogara, P = API.VR;
-    ctx.out.rob = karst(ctx, 9521, { step: 3, reach: 22, rocky: 0.6, wood: 0.5, slab: 0.3, tufts: 3, scrub: 0.06, maxSl: 1.2, pale: 1.04, sides: 4, soft: true,
+    const L = API.PL_LOOK.llogara, P = API.VR, tla = ctx.tlaLlogara ? ctx.tlaLlogara.ovira : null;
+    // (the bare ground's patches of all four layers, this one, bt28's two and bt69's, in one see-through mesh with a soft rim, js/world-llogara-obcestje.js: with a hard rim they stood by the road as pale polygons)
+    ctx.out.rob = karst(ctx, 9521, { fade: tla, step: 3, reach: 22, rocky: 0.6, wood: 0.5, slab: 0.3, tufts: 3, scrub: 0.06, maxSl: 1.2, pale: 1.04, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.7, 0.69, 0.65], dry: [0.66, 0.6, 0.4], gold: [0.82, 0.72, 0.4], shrub: [0.19, 0.26, 0.14],
       share: (c, x, z) => (c === 1 ? 0.16 : 0.8) * (0.55 + 0.45 * sstep(0.3, 0.7, P.c2(x * 1.3 - 140, z * 1.3 + 60))) });
   });
