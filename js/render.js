@@ -2453,7 +2453,7 @@ const Render = (function () {
     if (OLD_WHEEL_IDS.indexOf(id) >= 0) {
       const W = OLD_WHEELS[M.id] && oldWheelSet(M, d, d, true), g = W && W(null); if (!g) return null;
       const mat = matWheel || new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x8c8c8c, shininess: 60 }), sc = M.len / 4.4;
-      for (const sd of [-1, 1]) for (const [k, x] of [['f', M.a * sc * 0.98 + 0.05], ['r', -M.b * sc * 0.98]]) { const w = kitWheelMesh(g[k], mat); w.position.set(x, M.rw, sd * (M.wid * 0.5 - 0.1)); if (sd < 0) w.scale.z = -1; grp.add(w); }
+      for (const sd of [-1, 1]) for (const [k, x] of [['f', M.a * sc * 0.98 + 0.05], ['r', -M.b * sc * 0.98]]) { const w = kitWheelMesh(g[k], mat); w.position.set(x, M.rw, sd * (M.wid * 0.5 - (OLD_WHEELS[M.id].wz || 0.1))); if (sd < 0) w.scale.z = -1; grp.add(w); }
       return grp;
     }
     const r = oldMountDeli(M, d, color, null, own); if (!r) return null;
@@ -2516,7 +2516,8 @@ const Render = (function () {
   // their own (v.wr). In a race only on a car with one of them fitted: another keeps its body and its wheels as they are. o.show (the
   // garage's car, the menu's): always all four meshes of their own, the stock ones too, so a stock wheel comes off for a fitted one.
   // The look only. Returns true if the wheels are now meshes of their own (the body's geometry then without its rear ones, a copy but o.own)
-  const OLD_WHEELS = { kaze: { rw: 0.31, wd: 0.24 } }, OLD_WHEEL_IDS = ['platisca', 'gume', 'zavore', 'matice', 'celjusti'];
+  // (rw, wd: the stock wheels' radius and width, wz: how far their middle lies in from the body's half width)
+  const OLD_WHEELS = { kaze: { rw: 0.31, wd: 0.24 }, rally: { rw: 0.31, wd: 0.26 }, muscle: { rw: 0.34, wd: 0.3, wz: 0.13 }, ev: { rw: 0.35, wd: 0.3, wz: 0.13 } }, OLD_WHEEL_IDS = ['platisca', 'gume', 'zavore', 'matice', 'celjusti'];
   function oldWheelSpec(M, deli) {   // (the wheel of an old body with these options, as a kit's K.wheels)
     const S = OLD_WHEELS[M.id], w = { style: 'std', w: S.wd, wR: S.wd };
     if (deli.platisca) Object.assign(w, DELI.wheel(deli.platisca)); if (deli.gume && DELI.tyreLook) Object.assign(w, DELI.tyreLook(deli.gume)); return w;
