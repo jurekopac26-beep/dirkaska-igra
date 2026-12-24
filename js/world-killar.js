@@ -1351,7 +1351,9 @@
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
     const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
       mat: Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) }) : null;
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    const rob = (i, lat) => { const P = vp[lat > 0 ? 1 : 0][i], o = Math.abs(lat); if (o <= w) return 0; let a = w, b = 0;   // (the verge as drawn, m over the road at i, lat from its middle; null past it: the ground itself)
+      for (const [c, d] of P) { if (o <= c) return lerp(b, d, (o - a) / Math.max(0.01, c - a)); a = c; b = d; } return null; };
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla, rob });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }

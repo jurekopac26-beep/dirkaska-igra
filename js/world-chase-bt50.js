@@ -59,6 +59,9 @@
       return null; };
     const gV = (x, z) => { const q = near(x, z), g = gH(x, z); if (q.i < 0) return g; const h = prof(q.i, Math.abs(q.lat), q.lat < 0 ? -1 : 1);
       return h == null ? g : Math.max(T.hy[q.i] + h, g + 0.06) - 0.02; };
+    // (where the plants, stones and patches stand: on the verge as it is drawn (o.rob: js/world-killar.js's own profile), not on the general one above, which stays
+    // level out to 3 m past the barrier: on a drop they hung up to 2.3 m over its face; gV still decides which of them there are)
+    const gP = !o.rob ? gV : (x, z) => { const q = near(x, z), g = gH(x, z); if (q.i < 0) return g; const h = o.rob(q.i, q.lat); return (h == null ? g : Math.max(T.hy[q.i] + h, g)) - 0.02; };
     const dim = (P) => ({ col: [P.col[0] * C.dim, P.col[1] * C.dim, P.col[2] * C.dim], r: P.r });   // (the flat patches face the sun: a shade under the plants' colours, so they lie in the ground)
     const own = (x, z, i, lo, hi) => { const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * T.ds > 12) return false; const a = Math.abs(q.lat); return a > lo && a < hi; };
     const wetCol = (P, B, x, z) => (B.wet && lc(x, z) === 6 ? { col: vary(B.wet, R, 0.015), r: P.r } : P);   // (by the streams the greener grass)
@@ -69,18 +72,18 @@
       if (e1 - e0 > 0.5) {   // the shoulder from the asphalt's edge to the barrier (or 3 m)
         const r0 = R(), r1 = R(), r2 = R(), r3 = R();
         if (r0 < V.share) { const o2 = e0 + r1 * (e1 - e0), [x, z] = at(o2, (R() - 0.5) * 2), P = dim(V.patch(R)), rr = Math.min(P.r, Math.max(0.35, (e1 - e0) * 0.6));
-          const y = gV(x, z); if (own(x, z, i, w + 0.3, bar) && !bad(x, z) && y > hy - 1.2 && y < hy + 1.2) { bare(soft, gV, x, z, rr, P.col, R, 0.04); st.rob++; } }
+          const y = gV(x, z); if (own(x, z, i, w + 0.3, bar) && !bad(x, z) && y > hy - 1.2 && y < hy + 1.2) { bare(soft, gP, x, z, rr, P.col, R, 0.04); st.rob++; } }
         if (r2 < V.foot) for (let k = 0, n = 1 + Math.floor(r3 * 3); k < n; k++) { const [x, z] = at(e1 - 0.1 - R() * 0.5, (R() - 0.5) * 2.6);
           if (!own(x, z, i, w + 0.5, bar) || bad(x, z)) continue; const y = gV(x, z); if (!(y > hy - 1.2)) continue;
-          const h = R(); tuft(soft.get(x, z), x, y, z, 0.22 + h * 0.16, 0.26 + h * 0.24, V.tuft(R), R, 5); st.robSopi++; }
+          const h = R(); tuft(soft.get(x, z), x, gP(x, z), z, 0.22 + h * 0.16, 0.26 + h * 0.24, V.tuft(R), R, 5); st.robSopi++; }
       }
       for (let k = 0; k < B.n; k++) {   // the slope past it, to ~12 m
         const r0 = R(), r1 = R(), r2 = R(), r3 = R(), o2 = Math.max(bar, w + V.reach) + 0.4 + Math.pow(r1, 1.3) * B.reach, [x, z] = at(o2, (r2 - 0.5) * 3);
         if (!own(x, z, i, Math.min(bar, w + V.reach), 1e9) || bad(x, z)) continue;
         const sl = slope(x, z), y = gV(x, z); if (sl > B.maxSl || !(y > hy - 1.5)) continue;
-        if (r0 < B.share) { const P = dim(wetCol(B.patch(R), B, x, z)); bare(soft, gV, x, z, P.r, P.col, R, 0.05); st.breg++; }
-        else if (sl < B.sl && r3 < B.bushShare) { const h = R(); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, B.bush(R), R); st.bregGrmi++; }
-        else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.2, 0.32 + h * 0.3, B.tuft(R), R, 5); st.bregSopi++; }
+        if (r0 < B.share) { const P = dim(wetCol(B.patch(R), B, x, z)); bare(soft, gP, x, z, P.r, P.col, R, 0.05); st.breg++; }
+        else if (sl < B.sl && r3 < B.bushShare) { const h = R(); cushion(soft.get(x, z), x, gP(x, z), z, 0.45 + h * 0.45, 0.3 + h * 0.3, B.bush(R), R); st.bregGrmi++; }
+        else { const h = R(); tuft(soft.get(x, z), x, gP(x, z), z, 0.26 + h * 0.2, 0.32 + h * 0.3, B.tuft(R), R, 5); st.bregSopi++; }
       }
     }
     for (let i = 0; i < N; i += Math.max(1, Math.round(F.step / T.ds))) for (const sd of [-1, 1]) {   // the sparse outer band to ~55 m

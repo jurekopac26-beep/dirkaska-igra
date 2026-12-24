@@ -20,10 +20,12 @@
 
   /* the land's colours where the track has no far view to take them from: (A: the height above the sea, sl: the slope, q: noise -0.5..0.5,
      x, z, def) -> [r, g, b]; hz: the haze's [floor, rise] with the distance; bel (only Killar): the haze's [most, from, to], m from the
-     far plane: the slope 170-440 m away keeps its own colour, else it stood white in front of the clearer land behind it */
+     far plane: the slope 170-440 m away keeps its own colour, else it stood white in front of the clearer land behind it; rob (only
+     Killar): the most haze at the edge of def.dem's box (else 1: all of it): the ridges there stand 0.7-0.9 km from the road, faded away
+     whole they were cut into blurred steps (2100-2600 m); its last 90 m fade whole on every track, else the edge is a cut in the sky */
   const LAND = {
     // Killar (Pangi, the Chenab's gorge): dry olive and straw slopes, grey-brown schist and scree on the steep faces, the silty river below
-    killar: { hz: [0.3, 0.5], bel: [0.4, -90, 40], col(A, sl, q, x, z, def) {
+    killar: { hz: [0.3, 0.5], bel: [0.4, -90, 40], rob: 0.5, col(A, sl, q, x, z, def) {
       let c = mix3([0.4, 0.39, 0.25], [0.5, 0.45, 0.3], clamp(0.5 + q * 1.6, 0, 1));
       c = mix3(c, [0.27, 0.33, 0.19], sstep(2260, 2120, A) * 0.6);   // (greener towards the river: the fields and trees of the valley's floor)
       c = mix3(c, [0.42 + q * 0.06, 0.362 + q * 0.05, 0.31], sstep(0.45, 0.85, sl));   // (the rocks by the road, as js/world-killar.js's unCol; the user's decision of 23. 12. 2026)
@@ -79,12 +81,12 @@
       const at = (x, z, f) => { const gx = clamp((x - FD.x0) / FD.cell, 0, FD.nx - 1.001), gz = clamp((z - FD.z0) / FD.cell, 0, FD.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * FD.nx + i;
         return (f(k) * (1 - u) + f(k + 1) * u) * (1 - v) + (f(k + FD.nx) * (1 - u) + f(k + FD.nx + 1) * u) * v; };
       fH = (x, z) => at(x, z, k => fp[k * 3 + 1]); fC = (x, z) => [0, 1, 2].map(c => at(x, z, k => fc[k * 3 + c])); }
-    const H = new Float32Array(n), dr = new Float32Array(n), P0 = new Float32Array(n * 3), C = new Float32Array(n * 3), rim = new Float32Array(n), I = [];
+    const H = new Float32Array(n), dr = new Float32Array(n), P0 = new Float32Array(n * 3), C = new Float32Array(n * 3), rim = new Float32Array(n), I = [], RB = LAND[def.id] && LAND[def.id].rob || 1;
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, x = x0 + i * cell, z = z0 + j * cell;
       const e = Math.min(x - D.x0, dx1 - x, z - D.z0, dz1 - z);   // (how far inside def.dem's box)
       let h = e > 0 || !fH ? out.groundH(clamp(x, D.x0, dx1), clamp(z, D.z0, dz1)) : 0;
       if (fH) h = lerp(fH(x, z), h, sstep(0, 120, e));
-      H[k] = h; dr[k] = roadD(T, x, z, st); rim[k] = fH ? 0 : sstep(260, 0, e); }
+      H[k] = h; dr[k] = roadD(T, x, z, st); rim[k] = fH ? 0 : Math.max(sstep(260, 0, e) * RB, sstep(90, 0, e)); }
     const land = LAND[def.id], rock = [0.45, 0.42, 0.38];
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, x = x0 + i * cell, z = z0 + j * cell, h = H[k], q = hash(i, j) - 0.5;
       const sl = Math.hypot(H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)], H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i]) / (2 * cell);
