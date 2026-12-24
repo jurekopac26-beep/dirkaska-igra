@@ -31,6 +31,12 @@ const GarageAnimDeli = (function () {
   const roofX = (K) => (K.wfx + K.wrx) / 2 - 0.12 * (K.wfx - K.wrx);   // (the roof's middle: a little behind the middle between the axles)
   const has = (el) => !!HARD[el], film = (el) => !!FILM[el], list = () => Object.keys(HARD).concat(Object.keys(FILM));
   const spot = (el, K, hh) => HARD[el] ? HARD[el].at(K, hh) : null;
+  // (K154, 24. 12.: a tap on the car's roof, js/garage3d.js carHit: q the place in the car's frame, ny how far up its face looks, mt the
+  // car's mounts (js/deli.js): the roof's front the scoop's, the rest the sunroof's; a car that draws only one of the two: that one on
+  // the whole roof; neither (or not the roof): null, the tap the paint's as before)
+  const roofEl = (K, q, ny, mt) => { if (!K || !mt || !(mt.streha || mt.stresna_zajemalka) || !(q.y > K.top - 0.2 * (K.top - K.bottom)) || !(ny > 0.6 || q.y > K.top - 0.02)) return null;
+    if (!mt.streha || !mt.stresna_zajemalka) return mt.streha ? 'streha' : 'stresna_zajemalka';
+    return q.x > roofX(K) + 0.15 ? 'stresna_zajemalka' : 'streha'; };
 
   // snapped on (the new car in the old one's place): a click, a few sparks from the seam, the car takes the weight
   function snap(X, el, P) {
@@ -91,5 +97,5 @@ const GarageAnimDeli = (function () {
     yield* X.par(X.home(1.0), X.dryerTo(0, 1.0));
   }
 
-  return { has, film, list, spot, snap, look, show, HARD, FILM };
+  return { has, film, list, spot, roofEl, snap, look, show, HARD, FILM };
 })();
