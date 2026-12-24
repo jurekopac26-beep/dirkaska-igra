@@ -39,13 +39,17 @@
     '  float sand = mix( 1.0, mix( 0.8, 1.16, k3H( floor( b ) ) ) * mix( 0.92, 1.08, jh.y ), mid ) * ledge * ( 1.0 - 0.32 * smoothstep( 0.93, 0.99, jx - J ) * step( 0.45, jh.x ) * near );',
     // the granite: massive, in blocks wider than they are tall (the sheet joints), of all shapes: cells of three kinds, the joint between two of a
     // kind only a hairline, so most blocks are two or three cells; the joints dark, the rock just under one in its shade, just over one lit
-    '  vec2 q = p * vec2( 0.18, 0.34 ), qi = floor( q ), qf = q - qi, c1 = vec2( 0.0 ), c2 = vec2( 0.0 ); float d1 = 8.0, d2 = 8.0, g1 = 0.0, g2 = 0.0;',
+    // (the cell grid is warped so that no joint runs straight and they do not meet like a honeycomb; in patches the joints fade out, the
+    // rock there massive, and its tone drifts a little from patch to patch)
+    '  vec2 pw = p + vec2( 1.5 * sin( p.y * 0.37 + 1.4 * sin( p.x * 0.13 ) ) + 0.3 * sin( p.y * 1.3 + p.x * 0.4 ), 0.8 * sin( p.x * 0.21 + 1.8 * sin( p.y * 0.19 ) ) + 0.2 * sin( p.x * 1.1 - p.y * 0.6 ) );',
+    '  float jf = 0.5 + 0.5 * sin( p.x * 0.085 + 2.1 * sin( p.y * 0.12 + 0.7 ) ) * sin( p.y * 0.16 + 1.6 * sin( p.x * 0.06 ) ), mo = 0.5 + 0.5 * sin( p.x * 0.31 + 2.3 * sin( p.y * 0.23 ) ) * sin( p.y * 0.41 + 1.9 * sin( p.x * 0.17 + 1.0 ) );',
+    '  vec2 q = pw * vec2( 0.22, 0.4 ), qi = floor( q ), qf = q - qi, c1 = vec2( 0.0 ), c2 = vec2( 0.0 ); float d1 = 8.0, d2 = 8.0, g1 = 0.0, g2 = 0.0;',
     '  for ( int j = -1; j <= 1; j++ ) for ( int i = -1; i <= 1; i++ ) {',
     '    vec2 o = vec2( float( i ), float( j ) ), h = k3H2( qi + o ), r = o + h - qf; float d = dot( r, r ), g = floor( fract( h.x * 13.7 + h.y * 7.3 ) * 3.0 );',
     '    if ( d < d1 ) { d2 = d1; c2 = c1; g2 = g1; d1 = d; c1 = r; g1 = g; } else if ( d < d2 ) { d2 = d; c2 = r; g2 = g; }',
     '  }',
-    '  float e = sqrt( d2 ) - sqrt( d1 ), jt = g1 == g2 ? 0.15 : 1.0, ny = normalize( c2 - c1 + 1e-4 ).y;',
-    '  float gran = mix( 1.0, ( 1.0 - jt * ( 0.34 * ( 1.0 - smoothstep( 0.0, 0.07, e ) ) + 0.14 * ny * ( 1.0 - smoothstep( 0.0, 0.45, e ) ) ) ) * mix( 0.88, 1.1, k3H( g1 + 3.0 ) ), near * 0.85 + 0.15 );',
+    '  float e = sqrt( d2 ) - sqrt( d1 ), jt = ( g1 == g2 ? 0.15 : 1.0 ) * mix( 0.2, 1.0, smoothstep( 0.35, 0.65, jf ) ), ny = normalize( c2 - c1 + 1e-4 ).y;',
+    '  float gran = mix( 1.0, ( 1.0 - jt * ( 0.34 * ( 1.0 - smoothstep( 0.0, 0.07, e ) ) + 0.14 * ny * ( 1.0 - smoothstep( 0.0, 0.45, e ) ) ) ) * mix( 0.9, 1.08, k3H( g1 + 3.0 ) ) * mix( 0.93, 1.05, mo ), near * 0.85 + 0.15 );',
     '  return mix( gran * 1.05, sand * 1.03, warm );',
     '}',
     // in the rain: water running down the face below its joints and ledges, darker: in about half the 2.4 m columns a streak 0.2-1 m wide,
