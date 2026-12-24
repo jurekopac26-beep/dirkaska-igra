@@ -53,6 +53,10 @@ export async function vozila(del) {
       // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does; at 14 m/s, 50 km/h: one knock
       // at full speed can tear a wheel off; the game paused and stepped, a frame drawn after each try: the knocks drawn as in play)
       const kn = await page.evaluate(async ([id, POS]) => { const g = window.__game, M = Core.MODELS.find(q => q.id === id), raf = () => new Promise(r => requestAnimationFrame(r));
+        // (no start number on it, as the garage draws none: a number of three places from 200 on lights no digit. Its bars on the doors, drawn in the
+        // race and drawn together to a point in the garage, were otherwise different points of the car under the same index: 4 cm apart on a
+        // dented, open door, though the car was the same)
+        M.num = 200;
         g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause();
         const R = g.race, P = R && R.player; if (!P || P.m.id !== id) return { err: 'not this car: ' + (P && P.m.id) + ', screen ' + g.screen };
         await raf(); const a0 = eval(POS)(Render.viewOf(P));
