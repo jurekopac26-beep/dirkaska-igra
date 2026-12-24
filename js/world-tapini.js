@@ -173,6 +173,40 @@
     const lod0 = out.treeLod || 0;
     API.ownRnd(() => { for (const t of by.values()) t.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + lod0; } });
   }
+  /* The bank over the road (the user's choice B of 24. 12. 2026, docs/proge/tapini.md): the shared terrain (js/world-vrsic.js vrH) keeps a flat shelf
+     to ~12 m from the centre line and then a nearly upright wall; here the ground on the uphill side rises evenly from FOOT m to the real terrain
+     TOP m out. Only the heights of the terrain's 5 m grid are raised, before anything reads them; the road, its heights and its barrier's line
+     (js/core.js, which reads no terrain) stay. No triangle of the grid may come up through the road: at every metre of it, from barrier to barrier,
+     the raised vertices of the triangle there are held down until it is CLEAR m under the road (or as it was, where it was already higher). */
+  let bregUp = null;   // per side (0 left, 1 right) and sample: 0 no bank there .. 1 the whole bank
+  function breg() {
+    const P = API.VR, G = P.G, VRC = API.VRC, FOOT = 5, TOP = 20, CLEAR = 0.1, N = T.N, st = World.ext.tapini.breg = { raised: 0, most: 0 };
+    // how much each side of the road is an uphill one: the real terrain 25 m out, its mean along ~20 m (no knoll on the valley's side)
+    const up = [-1, 1].map((sd) => { const a = new Float32Array(N), b = new Float32Array(N);
+      for (let i = 0; i < N; i++) a[i] = sstep(5, 12, API.vrDem(T.px[i] + T.nx[i] * sd * 25, T.pz[i] + T.nz[i] * sd * 25) - T.hy[i]);
+      for (let i = 0; i < N; i++) { let m = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(N - 1, i + 5); k++) { m += a[k]; c++; } b[i] = m / c; }
+      return b; });
+    bregUp = up;
+    const add = new Map();
+    for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
+      const x = G.x0 + i * VRC, z = G.z0 + j * VRC; if (vrDist(x, z) > 40) continue;
+      const n = vrNear(x, z); if (n.i < 0 || n.d <= FOOT || n.d > 30) continue;
+      const w = up[n.lat > 0 ? 1 : 0][n.i], d = n.d, y = n.hn - 0.3; if (w <= 0) continue;
+      const h = API.vrGH(i, j), a = (lerp(y, API.vrFar(x, z), clamp((d - FOOT) / (TOP - FOOT), 0, 1)) - h) * w;
+      if (a > 0.02) add.set(j * G.nx + i, a);
+    }
+    const at = (i, j) => add.get(j * G.nx + i) || 0;
+    for (let s = 0; s < (N - 1) * T.ds; s += 0.5) { const q = crAt(s), k = T.idx(s), y = T.hy[k] + T.grade[k] * (s - k * T.ds);
+      for (let o = -T.bl[k]; o <= T.br[k] + 0.01; o += 0.5) {
+        const gx = (q.px + q.nx * o - G.x0) / VRC, gz = (q.pz + q.nz * o - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+        const V = u + v <= 1 ? [[i, j, 1 - u - v], [i + 1, j, u], [i, j + 1, v]] : [[i + 1, j + 1, u + v - 1], [i, j + 1, 1 - u], [i + 1, j, 1 - v]];   // (the same two triangles of a cell as vrGround)
+        let sum = 0, old = 0; for (const [a, b, c] of V) { sum += c * at(a, b); old += c * API.vrGH(a, b); }
+        const room = Math.max(0, y - CLEAR - old); if (sum <= room) continue;
+        for (const [a, b] of V) { const e = at(a, b); if (e) add.set(b * G.nx + a, e * room / sum); }
+      } }
+    for (const [k, a] of add) if (a > 0.02) { G.h[k] += a; st.raised++; st.most = Math.max(st.most, a); }
+  }
+
   let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
 
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
@@ -187,6 +221,8 @@
     rocks: { cols: [[0.29, 0.3, 0.27], [0.27, 0.27, 0.24], [0.32, 0.32, 0.29], [0.25, 0.26, 0.24]], moss: [0.11, 0.19, 0.07] },   // (the Odločitve card "skale" 1: dark, wet, mossy boulders that do not stand out of the forest; the colours are an estimate)
     rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
     boards: { banner: 'TIME TRIAL' },
+    pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
+    vergeCut: (i, side) => bregUp[side > 0 ? 1 : 0][i] > 0.1,
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
     extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); strmina(c, c.S.trees, opts.density || 1); brezPolic(c.root); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above

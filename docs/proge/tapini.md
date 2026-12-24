@@ -88,8 +88,16 @@ Vsa proga prevožena s kamero `chase` na 50 m v obe smeri podnevi; pri 0, 350 in
 - **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 159, enako na osnovi, kjer je zaradi reference 157 test prav tako rdeč), 565 → 562 tisoč oglišč (največ 651 → 650 tisoč).
 - **Golden ni posodobljen** (`golden.test.js` za `tapini` ima 1 od 7 scenarijev rdeč že na osnovi); po združitvi sta potrebna `world` in `perf`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-faza-3-2412-pari.webp`.
 
-**Vprašanje za uporabnika: breg ob cesti.** Od ~30 m od osi se svet z modelom Copernicus GLO-30 ujema na 1–3 m. Bliže pusti skupni graditelj ob cesti ravno polico do ~12 m, nato skoraj navpičen breg: levo pri 0–60 m +2 m na 12 m od osi in +28 m na 20 m (model: +28 in +37 m), pri 480 m +4 in +45 m (model +46 in +60 m). Model cesto in vkop zgladi (celica 30 m), zato resnične oblike vkopa ne pove. Slika `tapini-breg-2412.webp` na isti veji.
-**A** ostane (priporočam: širši pogled kameri, nobene spremembe ob cesti) · **B** breg se začne ~5 m od osi in se enakomerno dviga (bližje modelu, temnejša cesta, kamera bliže bregu; rob trka enak, rabi zastavico v skupni kodi).
+## Strmejši breg ob cesti (24. 12. 2026, ista veja)
+
+Odločitev uporabnika 24. 12. 2026: **B**, breg se začne ~5 m od osi in se enakomerno dviga (prej ravna polica do ~12 m, nato skoraj navpičen breg). Model Copernicus GLO-30 cesto in vkop zgladi (celica 30 m), zato resnične oblike vkopa ne pove.
+
+- **Narejeno** (`breg()` v `js/world-tapini.js`): na strani navzgor se teren od 5 do 20 m od osi enakomerno dvigne do pravega terena; dolinska stran ostane. Dvignjenih je 559 vozlišč mreže. Višina nad cesto levo na 9, 12 in 16 m od osi: pri 0 m prej 0,2, 1,5 in 7,7 m, zdaj 4,1, 8,9 in 16,6 m; pri 490 m prej 1,4, 3,1 in 13,9 m, zdaj 7,5, 15,2 in 28,9 m. Na 25 m je razlika do 0,7 m.
+- **Skupna koda**: `vergeCut` v slogu `js/world-gore.js` ima samo Tapini; pod bregom gre zunanji del travnatega pasu pod teren (sicer je nazobčano gledal iz brega). Brez njega je pas kot prej.
+- **Vožnja in trk nespremenjena**: vseh 26 polj proge enakih; šest voženj po 10 s z zavijanjem v rob da enake lege in hitrosti na štiri decimalke; teren med robovoma trka ni višji kot prej. Kamera `chase` na 161 mestih: breg avta nikjer ne zakrije, odmik enak kot prej. Kontrola `isuna`: polja in svet enaki.
+- **Posledica**: na bregu pri 0–60 m je manj dreves, rastje je bliže cesti, senc na cesti na startu je manj.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156, prej 159, test je spet zelen), 556 tisoč oglišč (največ 622 tisoč).
+- **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-breg-b-2412.webp`.
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
