@@ -3,7 +3,8 @@
 // vse progr«: where a hill rises right behind the rail no rail is drawn and the cars run up its foot; elsewhere the rail stays on its line.
 // A hill (the ground above the road's height, d m past the barrier line): 0.6 m or more at 3 m, 1.5 m or more at 6 m, 3 m or more somewhere at 6
 // to 12 m, and never under 0.5 m at 9 to 18 m (not a mere bank); gaps to 8 m are filled, runs under 24 m left out; between two hills a gap under
-// 24 m with only the first of these missing (its foot lies 4 to 6 m past the line) is a hill too (joined: no scrap of rail). Not on the bridges, by the
+// 24 m where the same slope only starts farther out (3 m or more somewhere at 6 to 12 m, never under 0.5 m at 6 to 18 m) is a hill too (joined:
+// no scrap of rail alone between them, as the 14 m at 4678 m on the right). Not on the bridges, by the
 // start's walls, across the side roads' mouths nor where a hairpin's arms meet (hillProbe.skip); the soft limit short of the walls, houses,
 // lamps, stops, poles (hillProbe.holds) and of the middle to a hairpin's other arm (hillProbe.mid).
 //   node tools/livorno-hribi.mjs            write def.hills (after a change of the terrain, the road, its barrier lines or what stands by it)
@@ -31,13 +32,13 @@ export function probe(DL) {
   return { n: N, ds: T.ds, startS: T.startS, len: T.raceLen, g, nets };
 }
 
-// (the gaps under 24 m between two hills where the ground rises from 6 m on: level ground (chapman-hribi's lv) up to the foot)
+// (the gaps under 24 m between two hills whose slope goes on farther out, its foot up to 9 m past the line: level ground (chapman-hribi's lv) up to it)
 const GAP = 24;
 export function joined(raw) {
   const h = hills(raw), at = (v, d) => v[DL.indexOf(d)], lv = [new Array(raw.n).fill(0), new Array(raw.n).fill(0)]; let any = false;
   for (const si of [0, 1]) { const on = new Uint8Array(raw.n); for (const [sd, a, l] of h.stats) if ((sd > 0 ? 1 : 0) === si) for (let k = 0; k < l / raw.ds - 0.5; k++) on[Math.round((a + raw.startS) / raw.ds) + k] = 1;
     for (let i = 1, last = -1; i < raw.n; i++) { if (!on[i]) continue; const a = last + 1; if (last >= 0 && i > a && (i - a) * raw.ds < GAP) { let ok = true;
-      for (let k = a; k < i; k++) { const v = raw.g[si][k]; if (!v || at(v, 6) < 1.5 || Math.max(at(v, 6), at(v, 9), at(v, 12)) < 3 || Math.min(at(v, 9), at(v, 13), at(v, 18)) < 0.5) ok = false; }
+      for (let k = a; k < i; k++) { const v = raw.g[si][k]; if (!v || Math.max(at(v, 6), at(v, 9), at(v, 12)) < 3 || Math.min(at(v, 6), at(v, 9), at(v, 13), at(v, 18)) < 0.5) ok = false; }
       if (ok) { any = true; for (let k = a; k < i; k++) lv[si][k] = 1; } } last = i; } }
   return any ? hills({ ...raw, lv }) : h;
 }
