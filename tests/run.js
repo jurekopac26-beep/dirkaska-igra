@@ -45,7 +45,7 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 // on 27. 11. 2026, each part under 15 min: its share of the 1374 s by the parts' own times on a cloud session, 342, 312 and 344 s; 322 checks as before)
 if (!SUITES.browser.includes('browser/seoul-okolica.test.mjs')) SUITES.browser.push('browser/seoul-okolica.test.mjs');   // (Seoul's wall, shelters and pavements; until the suites come from the folders)
 const SECS = {
-  'browser/memory.test.mjs': 1750, 'browser/memory4.test.mjs': 1370, 'browser/memory5.test.mjs': 1370, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
+  'browser/memory.test.mjs': 1750, 'browser/memory4.test.mjs': 1370, 'browser/memory5.test.mjs': 1370, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/perf-2.test.mjs': 5, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
   'browser/smoke.test.mjs': 1348, 'browser/crash.test.mjs': 1343, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
   'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
@@ -107,11 +107,14 @@ let nProg = 0;   // (--kratek: how many tracks)
 // 65 vehicles, a part 346–574 s here on a busy machine)
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'deli-4.test.js': 500, 'deli-5.test.js': 500, 'deli-6.test.js': 500, 'police.test.js': 224, 'police-cv6.test.js': 224, 'police-cv6-2.test.js': 330, 'police-cv6-3.test.js': 155, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
 let memProg = 0;   // (the quick round's memory tests: how many tracks each part drives, below)
+let perfDva = false;   // (the phone budget in two halves, perf.test.mjs and perf-2.test.mjs, each a share of its own: PERF_DVA, below)
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
 // (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
 const AVTO_SECS = { 'deli.test.js': [20, 20], 'deli-2.test.js': [20, 20], 'deli-3.test.js': [20, 20], 'deli-4.test.js': [20, 20], 'deli-5.test.js': [20, 20], 'deli-6.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [110, 10], 'browser/garage-2.test.mjs': [70, 0], 'browser/garage-3.test.mjs': [65, 5], 'browser/garage-4.test.mjs': [85, 20], 'browser/garage-5.test.mjs': [65, 0] };
 let nAvtov = 0, vGarazi = {};   // (vGarazi: the garage's parts whose own sections use a changed car: they run whole, their whole time)
 const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] && !vGarazi[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
+  : f === 'browser/perf-2.test.mjs' ? (perfDva ? 65 + (perfProg ? Math.floor(perfProg / 2) * 46 : 1250) : 5)
+  : f === 'browser/perf.test.mjs' && perfDva ? 65 + (perfProg ? Math.ceil(perfProg / 2) * 46 : 1400)
   : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
   : memProg && /^browser\/memory[245]?\.test/.test(f) ? 474 + memProg * 74
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || NABOR.secs[f] || DEF_SECS);
@@ -137,7 +140,7 @@ const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BRO
 // voice runs by the clock (Rio do Rastro's 40 s drive cleared one caption of two); atlas-telefon too (14. 12. 2026, #1744: the map's frame
 // against the race's, 0.68 alone, 1.08 beside police, school and fleet in Hitri krog 7/8, rounds 0.97-1.54); menu-2 too (18. 12. 2026,
 // docs/nestabilni-testi.md 19: the Earth not at rest in 20 s or a click on the head's globe not done in 30 s, 3 times of 3 beside golden.test.js)
-const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
+const ALONE = new Set(['browser/perf.test.mjs', 'browser/perf-2.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
   'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs',
   'browser/telefon.test.mjs', 'browser/sovoznik.test.mjs', 'browser/atlas-telefon.test.mjs', 'browser/menu-2.test.mjs']);
 // two browser tests at once on a GitHub machine (4 processors; one test keeps ~half of them busy): the pair took ~1/1.7 of the time
@@ -152,7 +155,7 @@ function shareOf(list, k, n) {
   for (const f of list.map((f, i) => [f, i]).sort((a, b) => cost(b[0]) - cost(a[0]) || a[1] - b[1]).map(e => e[0])) {
     const ok = (i) => !(BROWSER_JOBS > 1 && solo[i] && solo.some(x => !x));
     let j = -1; for (let i = 0; i < n; i++) if (ok(i) && (j < 0 || load[i] < load[j])) j = i;
-    if (ALONE.has(f) && !load[j]) solo[j] = true;   // (the long ones, first in their share: memory, perf, memory2)
+    if (ALONE.has(f) && !load[j] && secs(f) >= 1500) solo[j] = true;   // (the long ones, first in their share: memory, memory2; not perf's halves, 24. 12. 2026: a share each for ~23 min left the others too long)
     to.set(f, j); load[j] += cost(f);
   }
   return { mine: list.filter(f => to.get(f) === k - 1), load };
@@ -452,6 +455,8 @@ if (opt.related) {
     process.env.PERF_TEZKE = '2'; process.env.PERF_ONLY = [...ids].join(','); perfProg = ids.size + 2;
     console.log(`browser/perf.test.mjs (the quick round): the 2 heaviest by perf.json and ${[...ids].join(', ')}; every track at night`);
   }
+  // (a bundle of ~70 tracks, #2309 on 24. 12. 2026: 2280 s, stopped at TEST_MEJA_MIN with ~8 tracks to go: over 20 tracks in two halves)
+  if (perfProg > 20 && !list.includes('browser/perf-2.test.mjs')) list.splice(list.indexOf('browser/perf.test.mjs') + 1, 0, 'browser/perf-2.test.mjs');
   // the memory tests there too (23. 12. 2026, #2262: a half of the tracks takes 56 min, TEST_MEJA_MIN stops every test at 38, so a change of
   // the test itself could never pass): each part on 8 of its tracks, spread over the list (MEM_PROG, memory.test.mjs), the same rounds and
   // the same limits; every track at night and in the full round. PROGE or MEM_PROG given: as given
@@ -470,6 +475,9 @@ if (opt.related) {
     if (ids.size) { process.env.OGRAJE_PROGE = [...ids].join(','); if (!opt.list) console.log(`browser/ograje.test.mjs: its sample and ${[...ids].join(', ')} (OGRAJE_PROGE, the changed files)`); }
   }
 }
+// the phone budget in two halves (tests/browser/perf-2.test.mjs) where it is long: every track, or over 20 of the quick round; with the tracks
+// named (PROGE, PERF_ONLY, PERF_TEZKE) perf.test.mjs measures them all and perf-2 has nothing to do
+if (list.includes('browser/perf.test.mjs') && list.includes('browser/perf-2.test.mjs') && (perfProg ? perfProg > 20 : !process.env.PROGE && !process.env.PERF_ONLY && !process.env.PERF_TEZKE)) { process.env.PERF_DVA = '1'; perfDva = true; }
 if (opt.shard != null) {
   const m = /^(\d+)\/(\d+)$/.exec(opt.shard), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
   if (!(n >= 1 && k >= 1 && k <= n)) { console.error('bad --shard: ' + opt.shard + ' (k/n, 1 <= k <= n)'); process.exit(2); }

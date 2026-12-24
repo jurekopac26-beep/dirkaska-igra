@@ -17,6 +17,8 @@
 //   node tests/browser/perf.test.mjs --update   write new reference values
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
+//   PERF_DVA=1 node tests/browser/perf.test.mjs, perf-2.test.mjs   every other track of those above, each part its half (tests/run.js sets
+//                                                   it when both run; the big fields, the new map and the crowd in the first)
 //   PERF_TEZKE=2 [PERF_ONLY=jezero,seoul] node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
 //                                                   average's; .github/workflows/meja-telefona.yml on every pull request with graphics)
 // A track over its limit is also told in Slovenian (proga, klici risanja, oglišča, meja): on the console, on GitHub as an error
@@ -287,6 +289,8 @@ async function crowd() {
   await ctx.close();
 }
 const update = process.argv.includes('--update');
+const DVA = process.env.PERF_DVA === '1' && !update, DRUGI = process.env.PERF_DEL === '2';
+if (DRUGI && !DVA) { console.log('OK: the phone budget is not split (PERF_DVA): every track is measured in perf.test.mjs'); process.exit(0); }
 let only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks, 'newmap' among them)
 const tezke = Math.max(0, Math.floor(+process.env.PERF_TEZKE || 0));   // (only the N heaviest real tracks: PERF_TEZKE, above)
 // the N real tracks (ids) with the most vertices per frame in perf.json: the busiest place's (maxKverts) first, then the average's
@@ -318,8 +322,7 @@ try {
     T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, tez.length === tezke, tez.join(', ') || 'none');
     only = [...new Set([...tez, ...(only || [])])];
   }
-  for (const id of ids) {
-    if (only && !only.includes(id)) continue;
+  for (const id of ids.filter(id => !only || only.includes(id)).filter((id, i) => !DVA || i % 2 === (DRUGI ? 1 : 0))) {
     await startTrack(page, id);
     const r = await page.evaluate(SAMPLE);
     out[id] = r;
@@ -345,10 +348,10 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
-  const polja = GNECA.filter(id => !only || only.includes('gneca') || only.includes('gneca-' + id));
+  const polja = GNECA.filter(id => !DRUGI && (!only || only.includes('gneca') || only.includes('gneca-' + id)));
   if (polja.length) await gneca(polja);
-  if (!only || only.includes('newmap')) await newMap();
-  if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
+  if (!DRUGI && (!only || only.includes('newmap'))) await newMap();
+  if (!DRUGI && ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();
 }
