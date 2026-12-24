@@ -1,4 +1,4 @@
-// @run 150 s
+// @run 300 s
 // @run with ^js/garage-shop\.js$|^js/garage\.js$|^js/garage-anim-deli\.js$|^js/garage3d\.js$|^js/deli/streha\.js$|^js/data/deli\.js$|^garaza\.html$
 // The roof's two parts in the garage's shop (K154, 24. 12. 2026): streha (the sunroof) and stresna_zajemalka (the roof scoop).
 // 1. The shop sells both, with the names and the prices of js/data/deli.js.
