@@ -3795,14 +3795,15 @@ const Core = (function () {
       const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
       const kB = fwd ? Math.min(1, Math.sqrt(Math.max(0.04, K.comb * K.comb - (fb / m / Math.max(0.1, mu0 * G * Math.min(latF, latB * balR))) ** 2))) : 1;   // (the side grip the brakes leave: the friction ellipse, as cs's aN)
       const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
+      const loC = sstep(2.5, 8, spd), c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil, tO = KC.tOutK * CP.out * CA.out * tv;   // (cs's: the slide's share by the speed, its soft ceiling, the time it goes out in)
       let kC = 1;   // (cs's soft ceiling of the slide, KC.ceil: past 0.7 of it the nose and with it the travel turn less than the steer asks for; the same share here)
-      if (fwd && grounded) { const loC = sstep(2.5, 8, spd), aU = Math.abs(tv * s * wCap * loC + (this.csBx || 0) + Math.sign(s) * sA * (CP.coast * (this.csCo || 0) + CP.thr * thr) * loC), c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil; if (aU > c7) kC = 1 - loC * (1 - (c7 + c3 * Math.tanh((aU - c7) / c3)) / aU); }
+      if (fwd && grounded) { const aU = Math.abs(tv * s * wCap * loC + (this.csBx || 0) + Math.sign(s) * sA * (CP.coast * (this.csCo || 0) + CP.thr * thr) * loC); if (aU > c7) kC = 1 - loC * (1 - (c7 + c3 * Math.tanh((aU - c7) / c3)) / aU); }
       const wD1 = clamp(s * wCap * kC, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
       // (the turn asked for builds and unwinds as cs's slide does, by cs's own times: in over tIn, out over ~0.8 tau_v, a quick flick to the other side; K.lag)
       let wF = this.nvW || 0;
       { const dR = this.nvWr = (this.nvWr || 0) + ((wD1 - (this.nvWd || 0)) / dt - (this.nvWr || 0)) * Math.min(1, dt / K.leadT); this.nvWd = wD1;
         const wT = wD1 * dR < 0 && this.isPlayer ? wD1 + clamp(KC.leadOut * dR, -0.8 * Math.abs(wD1), 0.8 * Math.abs(wD1)) : wD1;   // (a falling demand leads, as cs's does: KC.leadOut)
-        const er = wT - wF, bld = wT * wF >= 0 && Math.abs(wT) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wT * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
+        const er = wT - wF, bld = wT * wF >= 0 && Math.abs(wT) > Math.abs(wF), kR = clamp(-wT * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
         const tlL = this.tl ? K.tlLag : 1, lg = clamp(K.lagD / v, K.lagV, K.lag) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * (K.lagO + (K.lagOl - K.lagO) * (1 - sstep(11, 22, v)))), -rt, rt) * dt, w0 = wF;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
         wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wT : wF + dW; this.nvW = wF;
         if (wF * w0 > 0 && Math.abs(wF) < Math.abs(w0)) wF = clamp(wF + K.leadO * sstep(22, 44, v) * (wF - w0) / dt, Math.min(wD1, wF), Math.max(wD1, wF)); }   // (unwinding at speed: ahead by what the tyres take to follow, K.leadO)
@@ -3898,17 +3899,17 @@ const Core = (function () {
       let nA2 = nA, nLo = 0;
       if (SL) { const aM = Math.max(0, SL.attMax + 0.2 - ab), aT = !grounded ? nA : fwd ? clamp(SL.attT * wD, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for)
         nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag); this.nvAt = nA2; }
-      else if (grounded) { const loC = sstep(2.5, 8, spd), dir = s > 0.01 ? 1 : s < -0.01 ? -1 : 0, wA = s * wCap, dwA = (wA - this.csWd) / dt; this.csWd = wA;
+      else if (grounded) { const dir = s > 0.01 ? 1 : s < -0.01 ? -1 : 0, wA = s * wCap, dwA = (wA - this.csWd) / dt; this.csWd = wA;
         const bxT = CP.bx * CA.bx * (this.isPlayer ? 1 : KC.aiBx) * Math.min(1, bF / KC.bxFull) * sA * sstep(8, 16, spd) * dir;
         this.csBx += (bxT - this.csBx) * Math.min(1, dt / (Math.abs(bxT) > Math.abs(this.csBx) ? KC.bxOn : KC.bxOff));
         this.csCo += ((thr < 0.1 && bF < 0.05 ? 1 : 0) - this.csCo) * Math.min(1, dt / KC.coastT);
         const aSS = tv * wA * loC, lIn = wA * dwA > 0 ? tv * KC.lead * dwA * loC : 0, lOut = wA * dwA < 0 ? clamp(tv * KC.leadOut * dwA, -0.8 * Math.abs(aSS), 0.8 * Math.abs(aSS)) * loC : 0;
-        const hbT = fwd ? KC.hbX * hb * clamp(2 * s, -1, 1) : 0, hbB = hbT * this.nvHb >= 0 && Math.abs(hbT) >= Math.abs(this.nvHb), hbO = hbB ? 0 : (this.nvHb - hbT) * Math.min(1, dt / (KC.tOutK * CP.out * CA.out * tv));
+        const hbT = fwd ? KC.hbX * hb * clamp(2 * s, -1, 1) : 0, hbB = hbT * this.nvHb >= 0 && Math.abs(hbT) >= Math.abs(this.nvHb), hbO = hbB ? 0 : (this.nvHb - hbT) * Math.min(1, dt / tO);
         this.nvHb = hbB ? hbT : this.nvHb - hbO;   // (cs's handbrake share of the slide, KC.hbX; let go, it goes out over cs's tOut and the travel comes round to the nose, K.hbPath, as cs's path does: the nose does not swing back)
         const rotX = CP.pwr * CA.layer * (this.isPlayer ? 1 : KC.aiBx) * thr * Math.min(1, this.spin * 1.5) * sA * dir * (1 - sstep(22, 30, spd));   // (cs's power rotation: the driven wheels spinning in a turn swing the tail out)
-        const aU = fwd ? aSS + lOut + this.csBx + dir * sA * (CP.coast * this.csCo + CP.thr * thr) * loC + lIn + (1 - KC.kPath) * rotX + this.nvHb : 0, c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil;   // (and cs's handbrake share)
+        const aU = fwd ? aSS + lOut + this.csBx + dir * sA * (CP.coast * this.csCo + CP.thr * thr) * loC + lIn + (1 - KC.kPath) * rotX + this.nvHb : 0;   // (and cs's handbrake share)
         const aT = Math.abs(aU) < c7 ? aU : Math.sign(aU) * (c7 + c3 * Math.tanh((Math.abs(aU) - c7) / c3)), a0 = this.nvAt, er = aT - a0, bld = aT * a0 >= 0 && Math.abs(aT) > Math.abs(a0);
-        const rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT, tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-aT * Math.sign(a0) / 0.05, 0, 1), dA = clamp(bld ? er * cpT / KC.tIn : er / (tO + (KC.tRev - tO) * kR), -rt, rt) * dt;
+        const rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT, kR = clamp(-aT * Math.sign(a0) / 0.05, 0, 1), dA = clamp(bld ? er * cpT / KC.tIn : er / (tO + (KC.tRev - tO) * kR), -rt, rt) * dt;
         this.nvAt = Math.abs(dA) >= Math.abs(er) ? aT : a0 + dA;
         const nT = fwd ? (this.nvAt + (bSS - att * (1 - sstep(K.attD[0], K.attD[1], Math.abs(att)))) * sstep(K.vLo, K.vHi, spd)) * (1 - sstep(0.5, 1, ab)) : 0;
         const rA = (bF > 0.3 ? KC.rAccB : KC.rAcc) * dt, rT = this.w + (nT - this.nvAn) / dt + (this.nvAn - nA) / K.attC, r1 = this.nvAr + clamp((rT - this.nvAr) * Math.min(1, dt / KC.tR), -rA, rA);   // (the nose's yaw rate follows as cs's does: tR, rAcc; what that leaves behind closes gently, K.attC)
