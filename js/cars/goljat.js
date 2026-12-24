@@ -61,7 +61,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // pickup's open bed has no boot lid) and no mudflaps (lovilci_blata: the tyres stand out past the sides under the flares); the tow points on the
       // bumpers' faces
       // (the garage's tailgate panel on the bed's tailgate, between the lamps: face; the door mirrors on the doors' sills at the windows' front corners)
-      prtljaznik: { x: [-2.5, -2.46], w: 0.8, face: [-2.5, 1.2, 1.93], part: 'tailgate' },
+      prtljaznik: { x: [-2.5, -2.46], w: 0.8, face: [-2.5, 1.58, 1.78], part: 'tailgate' },   // (under the name, not over it)
       ogledala: { x: 0.86, y: 2.33, z: 1.225, w: 0.09, h: 0.16, d: 0.14, z0: 1.137, parts: ['doorL', 'doorR'] },
       zadnje_luci: { x: -2.482, zc: 0.94, yc: 1.98, w: 0.14, h: 0.3, s: 1.4, shape: [[-0.11, -0.21], [0.11, -0.21], [0.11, 0.21], [-0.11, 0.21]], hosts: ['tailL', 'tailR'], bar: { x: -2.5, y: 2.13, w: 0.82, part: 'tailgate' } },
       vlecne_kljuke: { f: [2.52, 1.43, 0.75], r: [-2.52, 1.43, 0.5] },
