@@ -404,8 +404,31 @@
   // few pixels there); 2. the pasture's tufts of grass past the same 60 m with three blades for nine, each three times as wide at its
   // foot (the same area of grass); 3. the roadside's tufts and cushions (js/world-chase-bt6.js softScen: 256 m chunks named 'rob', never
   // hidden) in the list Render hides by distance, as the pasture's tufts beside them are: a chunk gone only when all of it is past the
-  // detail's distance (its own sphere). FAR: the chunks of each, in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
-  const FAR = { stones: 0, tufts: 0, rob: 0 }, FAR_D = 60, TUFT_N = 3;
+  // detail's distance (its own sphere). A second review (driving, every step counted: over it between 190 and 240 m) added: 4. each such
+  // chunk as cells of 128 m, a cell of more than 4500 vertices as cells of 64 m (the same triangles; a cell is drawn, shadowed and hidden
+  // by its own sphere, where the whole chunk was drawn for one near corner); 5. the road's dark edges and the painted tyre marks (World's
+  // 'ao' and 'tyremarks', laid after the look, so listed at the first frame) hidden by distance as well; 6. the small stones hidden 45 m
+  // nearer than the list's distance (octahedra of a pixel or two there). FAR: the chunks of each, in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
+  const FAR = { stones: 0, tufts: 0, rob: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, ROB_C = 128, ROB_N = 4500, NEAR = 45;
+  const robCells = (m) => {   // (a 256 m chunk of the roadside's tufts as cells of 128 m, a cell of more than ROB_N vertices as cells of 64 m: the same triangles, each cell drawn, shadowed and hidden by its own sphere)
+    const g = m.geometry, P = g.attributes.position, A = P.array; if (g.index || P.count % 3 || !m.parent) return [m];
+    const part = (T, size) => { const cells = new Map();
+      for (const t of T) { const i = t * 3, k = Math.floor((A[i] + A[i + 3] + A[i + 6]) / 3 / size) + ',' + Math.floor((A[i + 2] + A[i + 5] + A[i + 8]) / 3 / size);
+        let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(t); }
+      return [...cells.values()]; };
+    const all = []; for (let t = 0; t < P.count; t += 3) all.push(t);
+    const cells = []; for (const T of part(all, ROB_C)) if (T.length * 3 > ROB_N) cells.push(...part(T, ROB_C / 2)); else cells.push(T);
+    if (cells.length < 2) return [m];
+    const out = [], par = m.parent; par.remove(m);
+    for (const T of cells) { const q = new THREE.BufferGeometry();
+      for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, B = new a.array.constructor(T.length * 3 * s);
+        for (let k = 0; k < T.length; k++) B.set(a.array.subarray(T[k] * s, (T[k] + 3) * s), k * 3 * s);
+        q.setAttribute(n, new THREE.BufferAttribute(B, s, a.normalized)); }
+      q.computeBoundingSphere();
+      const c = new THREE.Mesh(q, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.renderOrder = m.renderOrder; c.name = m.name; Object.assign(c.userData, m.userData);
+      c.matrixAutoUpdate = false; c.matrix.copy(m.matrix); par.add(c); out.push(c); }
+    g.dispose(); return out;
+  };
   const tuftFar = (g) => {   // (a blade: six vertices, its two sides; the foot's two points at y 0)
     const P = g.attributes.position, nB = P.count / 6; if (g.index || nB !== Math.round(nB) || nB < TUFT_N * 2) return null;
     const lo = new THREE.BufferGeometry(), st = Math.round(nB / TUFT_N);
@@ -418,10 +441,11 @@
       for (let k = b * 6; k < b * 6 + 6; k++) if (Q[k * 3 + 1] < 1e-6) { Q[k * 3] = mx + (Q[k * 3] - mx) * st; Q[k * 3 + 2] = mz + (Q[k * 3 + 2] - mz) * st; } }
     lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo;
   };
-  LOOK.farLod = ({ root, out, pMat, wMat, big }) => {
-    FAR.stones = FAR.tufts = FAR.rob = 0;
+  LOOK.farLod = ({ root, out, pMat, wMat, big, small }) => {
+    FAR.stones = FAR.tufts = FAR.rob = FAR.marks = FAR.near = 0;
     if (!LOD || LOD.tier !== 0) return;
     const on = !(typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || ''));
+    const sp = small && small.attributes.position, smalls = new Set(sp ? root.children.filter(m => m.isInstancedMesh && m.material === pMat && m.geometry.attributes.position === sp) : []);
     if (API.treeLod) { const trees = out.treeLod || 0, pos = big && big.attributes.position;   // (the boulders, up to a few metres, keep their shape: held out of the swap)
       const held = root.children.filter(m => m.isInstancedMesh && m.material === pMat && m.geometry.attributes.position === pos);
       for (const m of held) m.material = wMat; API.treeLod(root, out, pMat); for (const m of held) m.material = pMat;
@@ -443,11 +467,22 @@
         for (const c of L) { const Q = c.xz; let g = c.lo; for (let k = 0; k < Q.length; k += 2) { const dx = Q[k] - px, dz = Q[k + 1] - pz; if (dx * dx + dz * dz < d2) { g = c.full; break; } }
           if (c.m.geometry !== g) c.m.geometry = g; }
       }; }
-    if (API.cullAdd) root.traverse(m => {
-      if (!m.isMesh || m.name !== 'rob' || !m.userData.rob) return;
-      const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-      API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++;
-    });
+    if (!API.cullAdd) return;
+    const robs = []; root.traverse(m => { if (m.isMesh && m.name === 'rob' && m.userData.rob) robs.push(m); });
+    for (const m of robs) for (const c of on ? robCells(m) : [m]) {
+      const g = c.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      API.cullAdd(c, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++;
+    }
+    if (!on) return;
+    const prevCam = out.dyn.afterCam; let late = false;   // (the road's dark edges and the tyre marks are laid after the look: World's finish; at the first frame they are there)
+    out.dyn.afterCam = (cam, car) => {
+      if (prevCam) prevCam(cam, car);
+      if (late || !out.cull) return; late = true;
+      if (NEAR) for (const c of out.cull) if (smalls.has(c.m)) { c.r -= NEAR; FAR.near++; }
+      root.traverse(m => { if (!m.isMesh || (m.name !== 'ao' && m.name !== 'tyremarks')) return;
+        const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.marks++; });
+    };
   };
 
   const prev = LOOK.extra;
