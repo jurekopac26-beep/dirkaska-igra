@@ -56,3 +56,9 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Risanje* (telefon, `perf.test.mjs`): 142 klicev na sličico (največ 163), 375 tisoč oglišč (največ 436 tisoč); `tests/golden/perf.json`: 146 (166), 380 (428) tisoč; v mejah.
   - Slike pred in po (kamera za avtom): [1.200 m](../slike/ngorongoro-odgovori-2312/1200m-pred-po.webp), [1.500 m](../slike/ngorongoro-odgovori-2312/1500m-pred-po.webp), [1.700 m](../slike/ngorongoro-odgovori-2312/1700m-pred-po.webp), [1.800 m, zunaj odseka](../slike/ngorongoro-odgovori-2312/1800m-pred-po.webp).
   - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
+- **Zebre ob cilju in skale na pobočju** (24. 12. 2026, veja `popravek/ngorongoro-teren-b-2412`, po pregledu B630; samo videz):
+  - *Zebre*: parkirišče, hišici in cisterna za ciljem so generični (v OSM jih tam ni), zato ostanejo, čreda osmih zeber pa je s 3.060 na 3.102 m od starta: `ngLife` mesti parkirišča in hišic upošteva kot zasedeni (45 m). Najbližja žival je od teh predmetov 32,6 m (prej 1,3 m). Druge skupine živali so na istih mestih; trava ob robu se umakne novemu mestu črede.
+  - *Skale*: `seat` v `js/world-ngorongoro.js` skalo nagne v ravnino pobočja in jo pogrezne, kolikor bi spodnji rob še stal nad neravnimi tlemi. Izmerjeno na vseh 666 skalah: rob v zraku pri 468 → 2, največ 5,46 → 0,016 m; nobena ni pod tlemi, lege (x, z) so enake.
+  - *Cesta enaka*: vse tabele proge (vsi vzorci osi), teren ob cesti, ovire in sled samodejne vožnje (kronometer, dirka z 11 tekmeci, promet) so pred in po bitno enaki.
+  - Slike pred in po (kamera za avtom): [za ciljem](../slike/ngorongoro-skale-2412/cilj-pred-po.webp), [1.435 m](../slike/ngorongoro-skale-2412/skale-1435m-pred-po.webp), [1.000 m](../slike/ngorongoro-skale-2412/skale-1000m-pred-po.webp).
+  - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
