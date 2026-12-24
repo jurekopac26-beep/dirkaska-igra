@@ -37,7 +37,7 @@
     // the times as measured on Tatev's section (tests/m10.test.js): 8 m behind the herd 174 s (3 stars), 11-28 m behind 180-184 s (2 stars);
     // the limit leaves about two minutes more
     id: '10', title: 'Pobegla čreda', track: 'tatev', limit: 300, stars: [180, 235], K,
-    story: 'S kmetije nad sotesko Vorotan je pobegnilo devet krav. Razkropile so se po cesti med travniki in gozdom.',
+    story: 'S kmetije nad sotesko reke Vorotan je pobegnilo devet krav. Razkropile so se po cesti med travniki in gozdom.',
     goal: 'S poltovornjakom zaženi pobegle krave nazaj v ogrado.',
     hint: 'Prehitro jih razpršiš, prepočasi pobegnejo v gozd.',
     rows: [{ k: 'pen', label: 'V OGRADI', bar: true, col: '#3fbf6a' }, { k: 'lost', label: 'V GOZDU' }, { k: 'gate', label: 'DO OGRADE' }],
