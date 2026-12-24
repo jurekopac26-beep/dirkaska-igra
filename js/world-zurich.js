@@ -1029,10 +1029,11 @@
       // most, a real sliver of the roof leaves a gap at the eaves; a wider one only where the ring's sides still cross)
       const spike = (A, B, C, w) => { const ax = A[0] - B[0], az = A[1] - B[1], cx = C[0] - B[0], cz = C[1] - B[1]; const p = Math.hypot(ax, az), q = Math.hypot(cx, cz); return ax * cx + az * cz > 0 && Math.abs(ax * cz - az * cx) < (w ? 0.12 * Math.max(p, q) : Math.min(0.05 * Math.max(p, q), 0.2)); };
       const side = (A, B, C) => (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]), crosses = (A, B, C, D) => side(A, B, C) * side(A, B, D) < -1e-9 && side(C, D, A) * side(C, D, B) < -1e-9;
+      const thin = [];   // (the spikes cut off a face's own side: its thin triangles, or a slit stays open where the neighbour keeps the corner)
       const tidy = () => { const at = new Map(), id = V.map((p, i) => { const k = p[0] + ',' + p[1]; if (!at.has(k)) at.set(k, i); return at.get(k); });   // (one index a place; f.E: the rings with their spikes still on, as the neighbour has the same corners: the edges' own)
         const one = (r) => r.map(i => id[i]).filter((i, k) => { const A = V[i], B = V[r[(k + 1) % r.length]]; return A[0] !== B[0] || A[1] !== B[1]; });
-        for (const f of F) f.E = (f.E || f.R).map(one).filter(r => r.length > 1), f.R = f.R.map(r => { r = one(r);
-        for (let w = 0; w < 2 && (!w || r.some((i, j) => r.some((g, h) => h > j && crosses(V[i], V[r[(j + 1) % r.length]], V[g], V[r[(h + 1) % r.length]])))); w++) for (let k = 0; k < r.length && r.length > 2; k++) { const m = r.length, A = V[r[(k + m - 1) % m]], B = V[r[k]], C = V[r[(k + 1) % m]]; if (A[0] === B[0] && A[1] === B[1] || spike(A, B, C, w) && !r.some((i, j) => crosses(A, C, V[i], V[r[(j + 1) % m]]))) { r.splice(k, 1); k = -1; } }
+        for (const f of F) f.E = (f.E || f.R).map(one).filter(r => r.length > 1), f.R = f.R.map((r, h) => { r = one(r); const s0 = (areaP(r.map(i => V[i])) > 0) === (h === 0);
+        for (let w = 0; w < 2 && (!w || r.some((i, j) => r.some((g, h) => h > j && crosses(V[i], V[r[(j + 1) % r.length]], V[g], V[r[(h + 1) % r.length]])))); w++) for (let k = 0; k < r.length && r.length > 2; k++) { const m = r.length, A = V[r[(k + m - 1) % m]], B = V[r[k]], C = V[r[(k + 1) % m]]; if (A[0] === B[0] && A[1] === B[1] || spike(A, B, C, w) && !r.some((i, j) => crosses(A, C, V[i], V[r[(j + 1) % m]]))) { const t = side(A, B, C); if (Math.abs(t) > 0.01 && (t > 0) === s0) thin.push([f, [r[(k + m - 1) % m], r[k], r[(k + 1) % m]]]); r.splice(k, 1); k = -1; } }
         return r; }).filter((r, k) => r.length > 2 && Math.abs(areaP(r.map(i => V[i]))) > (k ? 0.15 : 0.02)); };   // (a hole smaller than a flue is closed)
       tidy();
       // (a steep plane's corner that no other face has, beside a flatter one's edge: onto that edge, else the steep part's own jagged line leaves
@@ -1059,6 +1060,7 @@
         const f = g.map(q => F[q[0]]).sort((p, q) => p.gr - q.gr)[0]; r.reverse();
         F.push({ gx: f.gx, gz: f.gz, gr: f.gr, c: f.c, h: f.h, a: -A, R: g.every(q => q[0] === g[0][0]) ? [] : [r], E: [r] }); }
       if (F.length > nF) edges();
+      for (const [f, r] of thin) { const a = Math.abs(areaP(r.map(i => V[i]))); if (a > 0.005) F.push({ gx: f.gx, gz: f.gz, gr: f.gr, c: f.c, h: f.h, a, R: [r], E: [] }); }
       // (planes that meet within 0.2 m at a corner get one height there: a slit left open between two of them showed the lit rooms below. A steep
       // one's height is off by its slope times the corners' rounding: a mansard's steep part takes the height of the flatter one over it)
       const at = V.map(() => []); for (const f of F) for (const i of new Set([].concat(...f.R, ...f.E))) at[i].push([f, f.h(i)]);
