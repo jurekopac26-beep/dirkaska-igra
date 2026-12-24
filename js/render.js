@@ -5937,8 +5937,8 @@ const Render = (function () {
      round the view ---------------- */
   const RING_N = 32, RING_D = 65;   // (the points of a brake disc's ring; how far from the camera it is drawn, m: carFx)
   const _ringM = new THREE.Matrix4(), _ringM2 = new THREE.Matrix4(), _ringB = new THREE.Box3();
-  function carFx(v, c, dt, live) {
-    const f = v.cfx || (v.cfx = { heat: 0, thr: 0, pop: 0, pt: 0, sh: false, sc: 0, pl: 0 }), M = c.m, R = Math.random;
+  function carFx(v, c, dt, live, rdt) {   // (rdt: the replay's own step, frame())
+    const f = v.cfx || (v.cfx = { heat: 0, vl: c.vl, dec: 0, brk: 0, thr: 0, pop: 0, pt: 0, sh: false, sc: 0, pl: 0 }), M = c.m, R = Math.random;
     if (!v.axW) { const sc = M.len / 4.4; v.axW = v.pk ? v.pk.w.value : v.wf.length && v.wr.length ? { x: v.wf[0].position.x, y: v.wr[0].position.x, z: v.wf[0].position.y } : { x: M.a * sc * 0.98 + 0.05, y: -M.b * sc * 0.98, z: M.rw }; }
     const W = v.axW, me = v.grp.matrixWorld.elements, spd = c.speed, gy = c.roadY != null ? c.roadY : c.y || 0;
     const fx = me[0], fz = me[2], lx = me[8], lz = me[10], X = me[12], Z = me[14];   // forward, right (local z) and the car's origin
@@ -5950,10 +5950,14 @@ const Render = (function () {
     if (dt > 0) f.heat = Math.min(1.25, f.heat * Math.exp(-dt / 2.6) + bk);
     { const g = Core.sstep(0.25, 0.95, f.heat);
       if (g > 0.01) for (const sd of [-1, 1]) { at(W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.0 + 0.4 * g, 1.0, 0.3 + 0.14 * g, 0.04, 0.45 * g * night); } }
-    // and on each front disc a thin, dim orange ring, its brake track (seen through the spokes): it shows only on hard braking and the harder the
-    // braking the brighter it is; a circle of small glows on the wheel's outer face, turned with the steering (the pool: no draw calls);
+    // and on each front disc a thin, dim orange ring, its brake track (seen through the spokes): it shows only while the car brakes hard (O-24-1) and the
+    // harder the braking the brighter it is; it follows how hard the car
+    // really slows with the brake on (7 to 11 m/s²: the same in a race and in a replay, which knows only braking or not), not the heat, smoothed (out in ~0.2 s after the release; no flicker); a circle of small glows on the wheel's outer face, turned with the steering (the pool: no draw calls);
     // none for a car out of the view, past RING_D m from the camera (65 m: drawn at the usual camera distance too) or on a side whose wheel is off (lost, or with the pit crew)
-    { const k = glows.mute ? 0 : Core.sstep(0.2, 1, f.heat), cp = camera.position;
+    const bt = rdt != null ? Math.min(rdt, 0.1) : dt;
+    if (bt > 0) { f.dec += (Core.clamp((f.vl - c.vl) / bt, 0, 15) - f.dec) * (1 - Math.exp(-bt / 0.08)); f.vl = c.vl;
+      const b = c.air || c.inBrk <= 0.08 ? 0 : Core.sstep(5, 11, c.vl) * Core.sstep(7, 11, f.dec); f.brk += (b - f.brk) * (1 - Math.exp(-bt / (b > f.brk ? 0.2 : 0.35))); }
+    { const k = glows.mute ? 0 : Core.sstep(0.55, 0.95, f.brk), cp = camera.position;
       if (k > 0.01 && (X - cp.x) ** 2 + (me[13] - cp.y) ** 2 + (Z - cp.z) ** 2 < RING_D * RING_D) {
         const r = 0.44 * W.z, d = c.delta || 0, cd = Math.cos(d), sn = Math.sin(d), a = 0.5 * k * Math.max(night, 0.85), sz = r * (0.32 + 0.04 * k);   // (a point is wider than the gap to the next one, 0.2 r: a line, not beads)
         if (v.ringOz == null) {   // (1 cm past the wheel's outer face, so the tyre never covers the ring on any car; the wheel's half width measured once)
@@ -8024,7 +8028,7 @@ const Render = (function () {
       if (v.pk) pkCarTick(v, c, dt, opt);
       if (v.scrS) { if (dt > 0 && !(opt && opt.noFx) && !v.rep) xtScrape(v, c, dt); const A = v.xtSc; v.scrS.value.x = A ? A.a[0] : 0; v.scrS.value.y = A ? A.a[1] : 0; }   // (before emitFx clears the contacts)
       if (v.hitU && dt > 0 && !(opt && opt.noFx) && !v.rep) hitTouch(v, c);   // (the light touches' scratches, before emitFx clears the contacts)
-      carFx(v, c, dt, !(opt && opt.noFx) && dt > 0 && !fb);   // (falling: its brakes' glow only, no flames, no sparks off a road)
+      carFx(v, c, dt, !(opt && opt.noFx) && dt > 0 && !fb, opt && opt.rdt);   // (falling: its brakes' glow only, no flames, no sparks off a road)
       if (v.marker) { v.marker.visible = !!markerOn; v.marker.position.y = 4 + Math.sin(time * 5) * 0.3; v.marker.rotation.y = time * 2; }
       // --- effects ---
       if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else emitFx(v, c, dt, x, z, h); }
