@@ -7423,16 +7423,32 @@ const Garage3D = (function () {
   const KZ = { id: 'kaze', x0: 0.98, x1: 2.18, w: 0.8, yb: 0.5, ye: 0.87, k: 0.79, mat: null,
     ring: [[0.98, -0.8, 0.84], [1.75, -0.8, 0.76], [2.18, -0.72, 0.62], [2.18, -0.274, 0.63], [2.18, 0.274, 0.63], [2.18, 0.72, 0.62], [1.75, 0.8, 0.76], [0.98, 0.8, 0.84], [0.98, 0.304, 0.87], [0.98, -0.304, 0.87]],
     m: { x0: 1.0, x1: 2.15, w: 0.7, rel: true, cells: 2, bulge: 0.7, knees: [1.75], top: [[0.98, 0.8, 0.84, 0.03], [1.75, 0.8, 0.76, 0.03], [2.18, 0.72, 0.62, 0.01]], ribs: [[0.98, 0.304], [1.75, 0.304], [2.18, 0.274]] } };
-  // (its bonnet's triangles in the body as built: their first vertices' offsets, their positions and normals kept on the geometry)
+  // (its bonnet's triangles in the body: their first vertices' offsets (T: found on the body as built, before the race's knocks:
+  // garageState's own record of it, the garage's dents' rest, else the body as it stands), and each body's own rest of them (KZG, by
+  // its geometry: a damaged car's body is a copy of the model's whose userData is the model's own object, so nothing of one car's is
+  // kept there; K125, 24. 12. 2026). P, N: the bonnet shut as it stands, its dents in it; W: what set() last wrote, turned)
+  const KZG = new WeakMap();
   function kzOf(cv) {
-    const b = cv && cv.M && cv.M.id === KZ.id && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || U.kit || G.index || !G.attributes.normal || !G.attributes.color) return null;
-    if (!U.__kz) { const pa = G.attributes.position.array, na = G.attributes.normal.array, T = [], e = 0.005;
-      for (let i = 0; i + 9 <= pa.length; i += 9) { let ok = na[i + 1] + na[i + 4] + na[i + 7] > 1.5;
-        for (let k = 0; ok && k < 9; k += 3) ok = pa[i + k] > KZ.x0 - e && pa[i + k] < KZ.x1 + e && Math.abs(pa[i + k + 2]) < KZ.w + e && pa[i + k + 1] > 0.6;
-        if (ok) T.push(i); }
-      U.__kz = { T, P: T.map(i => pa.slice(i, i + 9)), N: T.map(i => na.slice(i, i + 9)) }; }
-    return U.__kz.T.length === 12 ? U.__kz : null;   // (a body bent out of its rows: no bonnet, as before)
+    const v = cv && cv.M && cv.M.id === KZ.id && cv.v, b = v && v.body, G = b && b.geometry, U = G && G.userData; if (!U || U.kit || G.index || !G.attributes.normal || !G.attributes.color) return null;
+    let C = KZG.get(G);
+    if (!C) { const pa = G.attributes.position.array, na = G.attributes.normal.array, u = v.gsUndo && v.gsUndo.geos && v.gsUndo.geos.get(G), cp = (u && u.a.position) || U.gdP || pa, cn = (u && u.a.normal) || U.gdN || na;
+      let T = U.__kzT; if (!T) { T = []; const e = 0.005;
+        for (let i = 0; i + 9 <= cp.length; i += 9) { let ok = cn[i + 1] + cn[i + 4] + cn[i + 7] > 1.5;
+          for (let k = 0; ok && k < 9; k += 3) ok = cp[i + k] > KZ.x0 - e && cp[i + k] < KZ.x1 + e && Math.abs(cp[i + k + 2]) < KZ.w + e && cp[i + k + 1] > 0.6;
+          if (ok) T.push(i); }
+        if (cp !== pa || !v.ownGeo) U.__kzT = T; }   // (the offsets, the same on every copy: kept with the model only when read off a body as built)
+      C = { T, P: null, N: null, W: null }; KZG.set(G, C); }
+    return C.T.length === 12 ? C : null;   // (a body bent out of its rows: no bonnet, as before)
   }
+  // (the bonnet's rest: turned by set() and untouched since: back to what it was shut; else (shut, or the body laid anew meanwhile: the
+  // race's state, a repair) what stands is its rest, taken anew: the dents stay)
+  function kzRest(C, pa, na) {
+    let own = !!C.W && !!C.P; for (let t = 0; own && t < C.T.length; t++) for (let k = 0; own && k < 9; k++) own = pa[C.T[t] + k] === C.W[t][k];
+    if (own) C.T.forEach((i, t) => { pa.set(C.P[t], i); na.set(C.N[t], i); }); else { C.P = C.T.map(i => pa.slice(i, i + 9)); C.N = C.T.map(i => na.slice(i, i + 9)); }
+    C.W = null;
+  }
+  // (the race's own panel over it (render.js buildParts: a car without a kit with the race's state on it, garageState): null: none)
+  const kzBox = (cv) => (cv.v.parts && cv.v.parts.hood) || null;
   const kzHit = (cv, vi) => { const C = kzOf(cv); return !!C && C.T.includes(Math.floor(vi / 3) * 9); };
   const kzTop = (x, z) => { const R = KZ.m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = clamp((x - a[0]) / (b[0] - a[0]), 0, 1), v = (k) => a[k] + (b[k] - a[k]) * t;
     return v(2) + v(3) * clamp((v(1) - Math.abs(z)) / (v(1) * 0.62), 0, 1); };
@@ -7452,9 +7468,9 @@ const Garage3D = (function () {
     g.add(kzMesh(TP, TN, null, KZ.mat)); g.userData.lid = lid; g.matrixAutoUpdate = false; g.matrix.copy(b.matrix); g.matrixWorldNeedsUpdate = true; b.parent.add(g); return g;
   }
   function kzLid(cv) {
-    const C = kzOf(cv); if (!C) return null;
+    const C = kzOf(cv), bx = C && kzBox(cv); if (!C || (bx && !bx.visible)) return null;   // (the bonnet lost in the race: none to open)
     const v = cv.v, b = v.body, G = b.geometry, pa = G.attributes.position.array, na = G.attributes.normal.array, A = [KZ.x0, KZ.ye, 0], Ua = new V3(0, 0, 1), Av = new V3(A[0], A[1], A[2]);
-    const back = () => { C.T.forEach((i, t) => { pa.set(C.P[t], i); na.set(C.N[t], i); }); };
+    const back = () => kzRest(C, pa, na);
     back(); b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), hx = KZ.x0, fx = KZ.x1, zm = KZ.w * KZ.k, xc = hx + (fx - hx) * 0.55, zc = 0.12, xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm, yt = kzTop(xp, zp);
     const turnM = (t) => new THREE.Matrix4().makeTranslation(A[0], A[1], A[2]).multiply(new THREE.Matrix4().makeRotationAxis(Ua, t)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2]));
     const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
@@ -7468,8 +7484,11 @@ const Garage3D = (function () {
       set(th) { L.th = th; back(); const cs = Math.cos(th), sn = Math.sin(th);
         if (th > 0) for (const i0 of C.T) for (let i = i0; i < i0 + 9; i += 3) { const qx = pa[i] - A[0], qy = pa[i + 1] - A[1], nx = na[i], ny = na[i + 1];
           pa[i] = A[0] + qx * cs - qy * sn; pa[i + 1] = A[1] + qx * sn + qy * cs; na[i] = nx * cs - ny * sn; na[i + 1] = nx * sn + ny * cs; }
+        C.W = th > 0 ? C.T.map(i => pa.slice(i, i + 9)) : null;
         G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true;
         const T = turnM(th), Lb = Mb.clone().multiply(T).multiply(Mi);
+        // (the race's panel over the bonnet turns with it: one bonnet, not one up and one shut)
+        if (bx && bx.parent) { const dt = bx.parent; bx.updateMatrix(); if (th > 0) { dt.updateMatrix(); bx.matrixAutoUpdate = false; bx.matrix.premultiply(dt.matrix.clone().invert().multiply(Lb).multiply(dt.matrix)); } else bx.matrixAutoUpdate = true; bx.matrixWorldNeedsUpdate = true; }
         if (th > 0 && !X && b.parent) X = kzInside(cv, C); else if (!(th > 0) && X) { disposeTree(X); X = null; }
         if (X) { X.userData.lid.matrix.copy(T); X.userData.lid.matrixWorldNeedsUpdate = true; }
         const sk = cv.parts && cv.parts.hauba; if (sk) { sk.matrix.copy(Mb).multiply(T); sk.matrixWorldNeedsUpdate = true; }
