@@ -91,9 +91,16 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
+<<<<<<< HEAD
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
 | Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1595, #1596 | #1595: Ready, v testih. #1596: popravek dveh testov v kratkem pregledu (24. 12.). |
 | Podaljšave prog | biketraveler | `podaljsava/*` | #1677, #1681, #1682, #1683, #1684, #1914 | Ready 3, osnutkov 3 (22. 12.). |
+=======
+| Proge: nove (začete) in pregledi | partyslo | razne | #1095, #1330, #1365, #1504, #1544 | Ready 1, osnutkov 4 (22. 12.). |
+| Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1595, #1596 | #1595: `main` z jedrom trkov (#1932) vključen, steklo po odločitvi 14. 12., osnutek, na `main` za #1934 (23. 12.); #1596 osnutek. |
+| Podaljšave prog | biketraveler | `podaljsava/*` | #1677, #1678, #1681, #1682, #1683, #1684, #1914 | Ready 4, osnutkov 3 (22. 12.). |
+| Trki: vzdržljivost in videz uničenja | partyslo | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1790 | Ready (22. 12.). |
+>>>>>>> origin/main
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Realizem: popravki po progah | biketraveler | `realizem-popravek/*` | #1833, #1842 | Ready 2, osnutkov 0 (22. 12.). |
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #2111 | Osnutek (22. 12.). |

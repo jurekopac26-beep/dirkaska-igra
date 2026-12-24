@@ -1064,7 +1064,7 @@
   })();
   // the player's car in the yard: in 3D with the wind round it (js/menu-car.js), else (no WebGL for it) its picture (assets/cars/img), else
   // the game's own showroom drawn once per car and colour
-  const car3d = (car) => window.MenuCar && MenuCar.supported() && car.hex != null ? { id: car.id, color: car.hex, num: car.num, skoda: car.skoda } : null;
+  const car3d = (car) => window.MenuCar && MenuCar.supported() && car.hex != null ? { id: car.id, color: car.hex, num: car.num, deli: car.deli, stripe: car.stripe, skoda: car.skoda } : null;
   function carOn() {
     const y = screen === 'track' && $('#s-track .yard', app), c = y && car3d(G.car());
     if (!c) { if (window.MenuCar) MenuCar.detach(); return; }
@@ -1074,7 +1074,7 @@
   const carPics = {};
   function carPicOf(car) {
     if (HAS_CAR_IMG.includes(car.id)) return carImg(car, car.color);
-    const k = car.id + '-' + car.color;
+    const k = car.id + '-' + car.color + '-' + car.num + '-' + car.stripe + '-' + JSON.stringify(car.deli || 0) + '-' + JSON.stringify(car.skoda || 0);
     if (!(k in carPics)) { carPics[k] = ''; try { carPics[k] = G.carPic ? G.carPic(640, 360) || '' : ''; } catch (_) { /* (no showroom: the letter) */ } }
     return carPics[k];
   }
