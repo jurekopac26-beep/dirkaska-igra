@@ -20,6 +20,7 @@ const Garage3D = (function () {
   const hexRgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 
   let renderer = null, scene = null, camera = null, W = 2, H = 1, time = 0, ready = false;
+  const PROG_KEEP = 400;   // (the shader programs kept though no material uses them: see initG)
   let tt = null, ttTop = null, lift = 0, env = null, cubeRT = null;   // (lift: the car's height on the lift)
   // the confirmed look (user, 14. 12. 2026; the mockup's settings, now fixed, no URL parameters): the cabinet 0.5 m nearer, four drawer
   // columns, the disc 1.4 m toward the cabinet, the back shelves on a 4.1 m circle at 1.1, the shut drawers in two rows tilted 20.63 deg
@@ -2750,13 +2751,25 @@ const Garage3D = (function () {
   // blue and its picture from above made once per car (thumbCanvas, its more: one car built), then each tick the plate's rings, one
   // turn, a scan line climbing over it, the drive's dashes running to the driven wheels
   const BIG = { N: 24, P: 2.856, hx: 820, hy: 60, C: { cy: '#38bdf8', or: '#ff8a1f', red: '#ff3b3b', yel: '#ffd23f', wh: '#eef4ff' } };
-  function bigMake(cv) {
+  // (24. 12. 2026, the garage stuttering: the car's 25 views were all drawn in the one frame the hologram changed in (0.6 s after a
+  // part's preview, a long frame); now the car on the table changed has its views drawn one a frame (bigStep: the car built for them
+  // kept meanwhile, the old hologram on the screen until all are there), none while the finger turns the car; the first hologram and
+  // a frame not drawn (the tests' clock) make it at once as before)
+  const bigTurn = (i) => ({ w: 300, h: 155, yaw: i / BIG.N * TAU, bare: true });
+  const bigTop = (cv, o) => thumbCanvas(cv.spec, 700, 350, Object.assign({ top: true, bare: true }, o));   // (the top: 1400 x 700, the turns 600 x 310)
+  function bigTint(im) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(40,140,255,0.45)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(180,230,255,0.18)'; for (let y = 0; y < c.height; y += 6) g.fillRect(0, y, c.width, 1.5); return c; }
+  function bigStep(all) {
+    const J = big && big.job; if (!J) return;
+    if (!cur || !cur.spec || carKey(cur.spec) !== J.k) { J.q.free(); big.job = null; return; }   // (another car meanwhile: this one's views dropped)
+    if (!all && turningNow()) return;
+    while (J.q.more.length < BIG.N) { J.q.more.push(bigTint(J.q.shot(bigTurn(J.q.more.length)))); if (!all) return; }
+    J.q.free(); big.job = null; big.key = J.k; big.F = bigMake(J.cv, J.q);   // (all there: put together in a frame of its own)
+  }
+  function bigMake(cv, q) {
     const M = cv.M, drive = M.drive || 'FF', C = BIG.C, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     const tr = (s) => typeof Lang !== 'undefined' ? Lang.tr(s) : s, font = (px) => 'italic 900 ' + px + 'px Roboto, Arial, sans-serif';
-    const more = []; for (let i = 0; i < BIG.N; i++) more.push({ w: 300, h: 155, yaw: i / BIG.N * TAU, bare: true });
-    const q = thumbCanvas(cv.spec, 700, 350, { top: true, bare: true, more });   // (the top: 1400 x 700, the turns 600 x 310)
-    const fr = q.more.map(im => { const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(40,140,255,0.45)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(180,230,255,0.18)'; for (let y = 0; y < c.height; y += 6) g.fillRect(0, y, c.width, 1.5); return c; });
+    const fr = q.more;
     const TW = q.width, TH = q.height, d = q.getContext('2d').getImageData(0, 0, TW, TH).data; let x0 = TW, x1 = 0, y0 = TH, y1 = 0;
     for (let y = 0; y < TH; y += 2) for (let x = 0; x < TW; x += 2) if (d[(y * TW + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (x1 <= x0) { x0 = 0; x1 = TW; y0 = 0; y1 = TH; }
@@ -2789,10 +2802,12 @@ const Garage3D = (function () {
     g.restore(); g.fillStyle = C.cy; g.fillRect(0, h - 10, w, 10);
     return { S, fr, path, W, ox, oy, K };
   }
+  const turningNow = () => !!user.drag || Math.abs(user.vy) > 0.2;   // (the finger turning the car, or the car still turning on from it)
   function drawBig(t) {
     if (!big) return; const cv = cur;
-    if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want) { big.want = k; big.at = t; }
-      else if (t - big.at > 0.6 || !big.F) { big.key = k; big.F = bigMake(cv); } } }   // (made once the car on the table stays a moment)
+    if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want || turningNow()) { big.want = k; big.at = t; }   // (24. 12.: nor while the finger turns the car: a whole car built, a long frame in the turn)
+      else if (!big.F) { big.key = k; const q = bigTop(cv, { more: Array.from({ length: BIG.N }, (_, i) => bigTurn(i)) }); q.more = q.more.map(bigTint); big.F = bigMake(cv, q); }
+      else if (t - big.at > 0.6 && !big.job) { const q = bigTop(cv, { hold: true }); q.more = []; big.job = { k, cv, q }; } } }   // (made once the car on the table stays a moment)
     const g = big.g, F = big.F, C = BIG.C;
     if (!F) { g.fillStyle = '#081530'; g.fillRect(0, 0, 1440, 400); big.t.needsUpdate = true; return; }
     g.drawImage(F.S, 0, 0); g.save(); g.scale(0.5, 0.5); const hx = BIG.hx, hy = BIG.hy;
@@ -4632,7 +4647,7 @@ const Garage3D = (function () {
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
       if (!spec) { sp.visible = false; F.keys[i] = null; continue; }
       const k = carKey(spec) + '|' + (i === 0 ? 'lit' : ''); if (F.keys[i] === k) continue;
-      let c = F.cache.get(k); if (!c) { if (THB.at === THB.n) return; c = thumbCanvas(spec, 200, 100, { yaw: 0.62, lit: i === 0 }); }
+      let c = F.cache.get(k); if (!c) { if (THB.at === THB.n || turningNow()) return; c = thumbCanvas(spec, 200, 100, { yaw: 0.62, lit: i === 0 }); }
       F.cache.delete(k); F.cache.set(k, c); if (F.cache.size > 9) F.cache.delete(F.cache.keys().next().value);
       F.keys[i] = k; if (sp.material.map) sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true; sp.visible = !F.hide; } }
   // each frame: the YOUR CAR maquette shakes a little (a running engine) and puffs a wisp now and then; the lift's plate
@@ -5114,12 +5129,13 @@ const Garage3D = (function () {
     const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
-      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
+      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.mv = false; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) { user.vy = 0; return; }   // (a pinch: the camera stays where it is)
       if (e.pointerId !== id) return;
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - lastY); lastY = e.clientY;   // (a drag up or down is no tap either)
+      if (moved >= 8) user.mv = true;   // (the car truly turned, no tap: only now may the resolution go down, adrStep)
       user.yaw -= dx * k(); user.vy = -dx * k() * 60 * 0.5; tm = performance.now();
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
@@ -9401,6 +9417,10 @@ const Garage3D = (function () {
     OUTK = HDR ? 1.75 : 1.25; makeRoomLight();
     if (POST.on) Object.assign(GLOW, { sign: 0.06, ring: 0.73, lamp: 0.6, blur: 8 });
     renderer.info.autoReset = false;   // (frame() counts the passes itself: _dbg.stats; the page's test reads the main pass and the post pass)
+    // (24. 12. 2026, the garage stuttering at a tap: three deletes a shader program with the last material that uses it, so a car built
+    // anew (a part's preview, a tile's picture, the car back when the menu shuts) made and linked the same 8 to 46 programs again at
+    // every tap; here each program made is held once more, so it stays for the next car; up to PROG_KEEP of them, the rest as before)
+    { const P = renderer.info.programs; if (P) P.push = function (p) { if (this.length < PROG_KEEP) p.usedTimes++; return Array.prototype.push.call(this, p); }; }
     { const sm = renderer.shadowMap, r0 = sm.render;   // (the shadow map is drawn inside the main pass's render: its draws counted apart)
       sm.render = function (...a) { const ri = renderer.info.render, c = ri.calls, t = ri.triangles; r0.apply(this, a); STATS.shadow += ri.calls - c; shT += ri.triangles - t; }; }
     renderer.localClippingEnabled = true;
@@ -9437,8 +9457,32 @@ const Garage3D = (function () {
     bindInput(canvas);
     ready = true; if (PST.want) poster(PST.want);
   }
+  /* (24. 12. 2026) The picture's resolution while the finger turns the car: lowered a little, in small steps (STEP, not under MIN of
+     the page's own), ONLY on a device measured slow at the turn (the frames' mean gap over a window of N above LIM); the full one
+     back in the very frame the turn ends, so the picture at rest is the same as ever. A device that keeps up never gets here.
+     want: what the last turn needed (the next one starts a step above it, and so finds its way back up); off: at the floor and no
+     faster (a0: the gap at the full one): the pixels are not what is slow here, left alone for good. */
+  const ADR = { pr: 1, k: 1, want: 1, n: 0, sum: 0, a0: 0, off: false, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
+  function adrSet(k) {
+    ADR.k = k; ADR.n = -2; ADR.sum = 0;   // (the two frames after the change not counted: the buffers made anew)
+    const pr = ADR.pr * k; renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+    const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
+    REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
+    fxScale(); sizePost();
+  }
+  function adrStep(gap) {
+    if (!user.mv || !(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
+    if (!ADR.n && !ADR.sum && ADR.k === 1 && ADR.want + ADR.STEP < 1 - 1e-6) adrSet(Math.round((ADR.want + ADR.STEP) * 100) / 100);   // (a turn begun: from a step above the last one's)
+    if (++ADR.n <= 0) return;
+    ADR.sum += Math.min(gap, 0.1); if (ADR.n < ADR.N) return;
+    const avg = ADR.sum / ADR.n; ADR.n = 0; ADR.sum = 1e-9;
+    if (avg <= ADR.LIM) { ADR.want = ADR.k; return; }
+    if (ADR.k === 1 && !ADR.a0) ADR.a0 = avg;
+    if (ADR.k > ADR.MIN + 1e-6) { adrSet(Math.max(ADR.MIN, Math.round((ADR.k - ADR.STEP) * 100) / 100)); ADR.want = ADR.k; }
+    else if (ADR.a0 && avg > ADR.a0 * 0.95) { ADR.off = true; ADR.want = 1; adrSet(1); }
+  }
   function resize(w, h, pr) {
-    W = Math.max(2, w); H = Math.max(2, h);
+    W = Math.max(2, w); H = Math.max(2, h); ADR.pr = pr; ADR.k = 1; ADR.n = 0; ADR.sum = 0;
     { const v = W / H > AWIDE ? WIDE : FIRST; if (v !== HV) { const dy = rig.yaw - HV.yaw, at = !busy && Math.abs(Math.atan2(Math.sin(dy), Math.cos(dy))) < 1e-6 && ['pitch', 'dist', 'tx', 'ty', 'tz', 'fov'].every(k => Math.abs(rig[k] - HV[k]) < 1e-6); HV = v; if (at) Object.assign(rig, HV); } }   // (the home view of this screen; the camera there if it stood at the other's (its yaw by the angle: turned round whole times, as camTo leaves it, it is there too))
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
@@ -9530,6 +9574,7 @@ const Garage3D = (function () {
   }
   function frame(dt, noDraw) {
     if (!ready) return;
+    if (!noDraw) adrStep(dt);
     dt = Math.min(dt, 0.05); time += dt; THB.n++;
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
     for (let k = 0; k < ns; k++) runTasks(dts);
@@ -9544,6 +9589,7 @@ const Garage3D = (function () {
     if (signGlow) signGlow.material.userData.op = GLOW.sign * (0.94 + 0.08 * Math.sin(time * 2.3));
     if ((time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
     if ((time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
+    if (big && big.job) bigStep(noDraw);   // (after it: a frame not drawn leaves no car of the hologram's behind)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
@@ -9580,7 +9626,10 @@ const Garage3D = (function () {
       const uk = underKit(cv, O.under), ul = new THREE.DirectionalLight(0xffffff, 0.55); ul.position.set(0.5, -6, 0.8); cv.v.grp.add(uk); sc.add(ul);
       const q = carShot(cv, sc, W, H, O); cv.v.grp.remove(uk); sc.remove(ul); disposeTree(uk); return q; };
     const c = shot(w, h, o); if (o.more) c.more = o.more.map(m => shot(m.w, m.h, m));
-    GROUND.value = g0; freeCar(cv);
+    GROUND.value = g0;
+    if (o.hold) {   // (the car kept for more views in later frames: c.shot(o) one more, c.free() the car let go)
+      c.shot = (m) => { THB.at = THB.n; const g1 = GROUND.value; GROUND.value = 0; const q = shot(m.w, m.h, m); GROUND.value = g1; return q; }; c.free = () => freeCar(cv); return c; }
+    freeCar(cv);
     return c;
   }
   function carShot(cv, sc, w, h, o) {
@@ -9841,6 +9890,7 @@ const Garage3D = (function () {
     get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
+    get turning() { return turningNow(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
     get idle() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
@@ -9851,7 +9901,7 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { ownBottom, ownIn, und: UND, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { ownBottom, ownIn, und: UND, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, adr: ADR, get programs() { return renderer && renderer.info.programs ? renderer.info.programs.length : 0; }, get big() { return big ? { key: big.key, job: !!big.job } : null; }, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the lift: one column, where it stands, its piece's box; the arms (0 stowed .. 1 at the pads), the carriage's level, the table's
