@@ -20,11 +20,15 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  // (the guide seen already: it comes 400 ms after the first frame, on a busy machine after the line that closed it, and covered the canvas)
-  await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, guide: 1 })));
+  // (the guide seen already: it comes 400 ms after the first frame, unless the test holds the clock by then; on a busy machine it came first
+  // and covered the canvas. The save whole, as the game writes it: without mode the garage takes it as none and shows the guide again)
+  await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', guide: 1 })));
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.waitForFunction(() => !Garage3D.busy, null, { timeout: 120000 });
+  // (the loading cover lies over the canvas till 400 ms after the first frame, later than `ready`: on a busy machine the real press below
+  // landed on it, not on the car)
+  await page.waitForFunction(() => document.getElementById('g-load').classList.contains('done'), null, { timeout: 120000 });
   // n frames `gap` seconds apart, the finger down or not: every resolution seen on the way, and the canvas at the end
   const run = (n, gap, drag, mv = drag) => page.evaluate(([n, gap, drag, mv]) => { __garage.hold = true; const u = Garage3D._dbg.user, A = Garage3D._dbg.adr, ks = []; u.drag = drag; u.mv = mv; u.vy = 0;
     for (let i = 0; i < n; i++) { Garage3D.frame(gap); if (ks[ks.length - 1] !== A.k) ks.push(A.k); }
