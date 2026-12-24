@@ -282,7 +282,7 @@ Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograj
 
 **Vir**: lega jase, pešpoti in vrha je iz OSM. Barve, oblika snega, skal in dreves ter razporeditev gledalcev so ocena, ne meritev: odprtih fotografij ni bilo mogoče pregledati (strežnik jih ni dal).
 
-**Znano, ni popravljeno**: zaplate megle pri 4200 m. Potok pri 3564 m čaka odločitev uporabnika.
+**Znano, ni popravljeno**: zaplate megle pri 4200 m (odpravljeno v tretjem krogu). Potok pri 3564 m čaka odločitev uporabnika.
 
 **Meritve** (`tests/browser/perf.test.mjs`): največ 163 klicev risanja in 520 tisoč oglišč na sličico (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) ter `pikesg` (2700 m) so na slikah enaki stanju pred 1. krogom; `pikesg` pri 5900 m ima samo vrnjeno ograjo iz 1. kroga. Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
 
@@ -292,9 +292,9 @@ Slike (prej = 1. krog pri 5b883a01e, potem): suho [150 m](../slike/pikes-demo-2-
 
 Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, širina, višine, oprijem in rob trka so enaki. Cela proga je pregledana od zadaj na 100 m v suhem, izbrana mesta tudi v dežju in ponoči.
 
-- **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Od 2341 mest jih ostane 846; tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
-- **Makadamske stranske ceste in odstavališča** (300–360, 540, 1040–1060, 1520–1560, 1980–2040, 2940–2960, 3100–3120, 3980–4020 m; lega iz OSM) so vidne kot pesek z mehkim robom. Prej je čeznje segal vzorec trave.
-- **Ribnik** pri 240 m: mehka obala in voda v barvi neba; belih lis v suhem ni več.
+- **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Vseh ljudi ob progi je bilo 2341, zdaj jih je 846 (obe štetji v igri po isti metodi, z osebjem vred; ni primerljivo s 662 zgoraj). Tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
+- **Makadamske stranske ceste in odstavališča** (300–360, 540, 1040–1060, 1520–1560, 1980–2040, 2940–2960, 3100–3120, 3980–4020 m; lega iz OSM) imajo zrnat pesek in mehak rob. Prej so bile gladke ploskve z ostrim robom.
+- **Ribnik** pri 240 m: obala je zdaj v tleh namesto gladke ploskve z ostrim robom, bele lise na vodi so le še blagi odsevi.
 - **Oblak** med 4140 in 4440 m ne leži več čez cesto.
 - **Fotoaparati** ob cesti brez človeka so odstranjeni.
 
