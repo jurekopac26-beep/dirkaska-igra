@@ -1,6 +1,6 @@
 # Ograja pred hribom: popis (24. 12. 2026)
 
-Odločitev uporabnika 24. 12.: »Tam kjer je hrib ni treba da je ograja saj avto zapelje v hrib. Tako naredi za vse progr«. To je samo popis; igra ni spremenjena.
+Odločitev uporabnika 24. 12.: »Tam kjer je hrib ni treba da je ograja saj avto zapelje v hrib. Tako naredi za vse progr«. Istega dne potrjeno: z ograjo gre tudi nevidni zid (glej »Ali bi se spremenil trk«). To je samo popis; igra ni spremenjena.
 
 Izmerjenih je vseh 72 nezamrznjenih prog, oba robova, na ~2 m (`node tools/ograja-hrib.mjs <proge> --out <mapa>`, nato `--povzetek` ali `--tabela <mapa>`). Meri se narisana ograja in tla v igri, ne resnični teren.
 
@@ -34,7 +34,15 @@ Enako pravilo že velja na progi Chapman's Peak (`tools/chapman-hribi.mjs`).
 - **Če odstranimo samo risbo ograje: ne.** Mesto in čas trka ostaneta enaka, ker avto ustavi črta ograje v modelu proge, ne risba. Avto bi se torej ustavil ob nevidnem zidu na vznožju brega.
 - **Če naj avto res zapelje v hrib: da.** Za to je v igri že mehka meja `def.hills` (Chapman's Peak, Sa Calobra). Avto pelje do toliko dlje, kot kaže stolpec »trk dlje«, in se ustavlja postopno. Ocena, ne meritev: pri 8 m/s proti bregu in 3 m poti traja ustavljanje ~0,75 s.
 
-Predlog: ograja in `def.hills` gresta skupaj, v istem PR. Ker to spremeni trk, je pred `main` potreben »ok« uporabnika.
+**Odločeno (uporabnik, 24. 12.):** na vprašanje »Naj z ograjo odstranimo tudi nevidni zid, da avto res zapelje v breg, čeprav to spremeni trk?« je odgovoril »Da«.
+
+Izvedba (še ni začeta, igra ni spremenjena):
+
+- na 36 mestih iz tabele »Kandidati« gresta risba ograje in nevidni zid proč skupaj, v isti spremembi: ena proga = ena sprememba;
+- breg se zapiše v `def.hills` iz terena, po vzoru `tools/chapman-hribi.mjs` in `tools/sacalobra-hribi.mjs`; »trk dlje« je ocena, končno mejo da orodje;
+- to je delo na trkih, zato ga naredi seja za trke; najprej pogleda odprte veje svoje proge;
+- pred `main` slike zdaj in potem ter test trka po vzoru `tests/chapman.test.js`;
+- dvomljiva mesta v to odločitev niso zajeta.
 
 ## Slike
 
