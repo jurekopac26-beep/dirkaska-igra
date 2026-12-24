@@ -9,6 +9,10 @@
    lupina is no element (DELI.has: false): the menus never see it. */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
+  // (the coilovers' mounts, foot and top, front and rear; r: their thickness: the springs' and the dampers' one place, js/deli/skriti.js)
+  const TRUCK_D = { front: [[1.72, 0.56, 0.72], [1.9, 1.02, 0.72]], rear: [[-1.98, 1.22, 0.56], [-1.5, 1.66, 0.66]], r: 1.35 };
+  const LM_D = { front: [[1.8, 0.478, 0.17], [1.36, 0.548, 0.17]], rear: [[-1.45, 0.34, 0.4], [-1.95, 0.64, 0.4]], r: 0.8 }, LM_H = { x: [1.34, 1.83], w: 0.055, z: 0.17, y0: 0.54, y1: 0.462 };
+  const FORMULA_D = { front: [[1.9, 0.23, 0.6], [1.84, 0.56, 0.19]], rear: [[-1.6, 0.2, 0.52], [-1.5, 0.58, 0.16]], r: 0.9 };
   // SAMUM 4x4 (truckGeometry): the cab from x -0.8 to 0.9, the bonnet to 2.6, the open bed with its cage behind; the sides at |z| 1.01,
   // the flares to 1.12, the floor 0.62 up. Its roof carries the stock light bar (x 0.2 to 0.6), the right A-pillar the snorkel
   VEHICLE_DEFS.push({ id: 'truck', patch: true, mounts: {
@@ -43,9 +47,14 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     crte: { z: [0.2, 0.44], x: [[1.1, 2.5], [-0.72, 0.16]], dy: 0.5, up: 0.002 },
     nalepke: { side: [[-0.6, 0.6], [-2.4, -2.0]], y: [0.9, 1.2], hood: { x: [1.2, 2.0], z: [0.6, 0.9] }, roof: { x: [-0.6, 0.1] }, up: 0.002 },
     zamasek: { x: -1.0, y: 1.08, z: 1.012, r: 0.05 },
-    // (js/deli/skriti.js) under the bonnet and at the wheels: unseen on the whole car, the garage shows the part alone as it is fitted
-    filter_zraka: { x: 2.0, y: 0.92, z: 0.6 }, akumulator: { x: 2.2, y: 0.8, z: -0.5 }, turbo: { x: 1.7, y: 0.9, z: 0.5 }, cip: { x: 1.2, y: 1.0, z: 0.3 },
-    vzmeti: { in: 0.24, top: 1.0, seat: 0.5 }, amortizerji: { in: 0.24, top: 1.0 }, stabilizatorji: { in: 0.24, floor: 0.6 },
+    // (js/deli/skriti.js) under the bonnet: unseen on the whole car, the garage shows the part alone as it is fitted
+    filter_zraka: { x: 2.0, y: 0.92, z: 0.6 }, turbo: { x: 1.7, y: 0.9, z: 0.5 }, cip: { x: 1.2, y: 1.0, z: 0.3 },
+    // in sight, as on a trophy truck: the rear coilovers through the open bed's floor, leaning forward to the cage, the front ones over the
+    // axle in the arches; the anti-roll bar across the bed's tail, the battery strapped to the bed's floor beside the spare wheel
+    akumulator: { x: -1.08, y: 1.243, z: -0.6, out: 'body' },
+    vzmeti: { ends: TRUCK_D, out: 'body' }, amortizerji: { ends: TRUCK_D, out: 'body' },
+    stabilizatorji: { roll: [{ x: 2.3, y: 0.56, h: 0.7, to: [2.0, 0.56, 0.7] }, { x: -2.36, y: 1.3, h: 0.66, to: [-2.08, 1.25, 0.66], c: 0.4, ft: 1.243 }], r: 1.5, out: 'body' },
+    zavore: { s: 1.12 },
   } });
 
   // TAIFUN LM, a closed prototype: its wing with the DRS flap, splitter, diffuser, mirrors, the nose, the engine cover and the fenders'
@@ -63,8 +72,13 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     crte: { z: [0.1, 0.24], x: [[-0.43, 0.2], [1.32, 2.18]], w: 0.26, fit: true, dy: -0.3, sx: [-0.45, 0.22] },
     nalepke: { side: [[-0.4, 0.2]], y: [0.2, 0.48], hood: { x: [1.4, 2.1], z: [0.04, 0.24] }, roof: { x: [-0.4, 0.18] } },
     zamasek: { x: -0.52, y: 0.42, z: 0.982, r: 0.045 },
-    filter_zraka: { x: -0.9, y: 0.8, z: 0 }, akumulator: { x: 0.3, y: 0.2, z: -0.3 }, turbo: { x: -1.6, y: 0.5, z: 0.3 }, cip: { x: 0.4, y: 0.4, z: 0.3 },
-    vzmeti: { in: 0.4, top: 0.6, seat: 0.3 }, amortizerji: { in: 0.4, top: 0.6 }, stabilizatorji: { in: 0.4, floor: 0.12 },
+    filter_zraka: { x: -0.9, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.5, z: 0.3 }, cip: { x: 0.4, y: 0.4, z: 0.3 },
+    // in sight: the nose's service hatch ahead of the windscreen open over the front coilovers, the anti-roll bar and the battery; the rear
+    // coilovers in the gaps between the engine cover and the fenders
+    akumulator: { x: 1.45, y: 0.4, z: 0.0001, out: 'body', hatch: { x: [1.33, 1.57], w: 0.1, y0: 0.54, y1: 0.506 } },
+    vzmeti: { ends: LM_D, out: 'body', hatch: LM_H }, amortizerji: { ends: LM_D, out: 'body', hatch: LM_H },
+    stabilizatorji: { roll: [{ x: 1.93, y: 0.452, h: 0.24, to: [1.8, 0.475, 0.24], c: 0.12, ft: 0.43 }], out: 'body', hatch: { x: [1.86, 2.0], w: 0.26, y0: 0.455, y1: 0.427 } },
+    zavore: { s: 1.1 },
   } });
 
   // FORMULA ORKAN, an open-wheel single-seater: both wings, the nose, the engine cover, the halo, the mirrors on their stalks and the
@@ -78,7 +92,11 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.6, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },
-    filter_zraka: { x: -0.75, y: 0.8, z: 0 }, akumulator: { x: -0.9, y: 0.2, z: 0.2 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
-    vzmeti: { in: 0.2, top: 0.5, seat: 0.3 }, amortizerji: { in: 0.2, top: 0.5 }, stabilizatorji: { in: 0.2, floor: 0.12 },
+    filter_zraka: { x: -0.75, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
+    // in sight: the coilovers between the wishbones, the anti-roll bars over the nose and the gearbox, the battery on the floor behind the left sidepod
+    akumulator: { x: -1.36, y: 0.095, z: -0.4, out: 'body' },
+    vzmeti: { ends: FORMULA_D, out: 'body' }, amortizerji: { ends: FORMULA_D, out: 'body' },
+    stabilizatorji: { roll: [{ x: 1.62, y: 0.58, h: 0.24, to: [1.76, 0.5, 0.24], c: 0.07, ft: 0.545 }, { x: -1.93, y: 0.44, h: 0.32, to: [-1.74, 0.38, 0.32] }], r: 1.1, out: 'body' },
+    zavore: { s: 1.15 },
   } });
 })();

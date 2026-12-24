@@ -14,6 +14,7 @@
    stabilizatorji floor: the height of the floor under the bars, a number or [front, rear], K.rw - 0.06 if not given;
    stabilizatorji at: [[x, y, half], [x, y, half]] (front, rear) a kart's bars between the frame's tubes instead; filter_zraka to: [x, y, z] the intake's end,
    twin: [dz1, dz2] the twin cones' (7) places across, from z;
+   vzmeti, amortizerji ends, stabilizatorji roll, hatch: the old bodies' parts in sight (below, js/deli/stara.js);
    dim_gum w: the rear tyre's width, its inner wall the band's place (none: look.wheels.w; MRAVLJA's wider rear tyres)) */
 (function () {
   'use strict';
@@ -81,12 +82,14 @@
   // ================================================================ at the wheels: the springs, the dampers, the anti-roll bars, the tyres' smoke
   const wheels = (K, fn) => { for (const A of K.arches) for (const sd of [-1, 1]) fn(A.x, sd, A === K.arches[0]); };
   function vzmeti(K, n, m) {
+    if (m.ends) return vzmetEnds(K, n, m);
     const low = DELI.effect('vzmeti', n).lower || 0, k = 3, col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], ti = m.in || 0.13, top = (m.top || 0.66) - low;
     wheels(K, (x, sd, front) => { const z = sd * (K.hw - ti), y0 = m.seat == null ? K.rw + 0.04 : [].concat(m.seat)[front ? 0 : [].concat(m.seat).length - 1], h = (top - y0) / (k * 2 - 1);   // (seat: the coils' foot on a low arm)
       for (let i = 0; i < k; i++) cyl(K, [x, y0 + i * 2 * h, z], [x, y0 + (i * 2 + 1) * h, z], 0.06, col, { capA: null, capB: null });   // (its coils: bands with gaps)
       cyl(K, [x, y0 - 0.01, z], [x, top, z], 0.036, DK, { n: 4, capA: null, capB: null }); });   // (the strut inside)
   }
   function amortizerji(K, n, m) {
+    if (m.ends) return blazEnds(K, n, m);
     const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1], ti = (m.in || 0.13) + 0.005, top = m.top || 0.66;
     wheels(K, (x, sd) => { const z = sd * (K.hw - ti), y0 = K.rw + 0.02;
       cyl(K, [x, y0, z], [x, y0 + (top - y0) * 0.6, z], 0.032, col, { capA: null });
@@ -95,6 +98,7 @@
       if (n === 10 || n >= 15) cyl(K, [x + 0.038, y0 + 0.08, z - sd * 0.038], [x + 0.038, y0 + 0.2, z - sd * 0.038], 0.022, col, { n: 5, capA: null, capB: AL }); });   // (a reservoir, against the body)
   }
   function stabilizatorji(K, n, m) {
+    if (m.roll) return rollBars(K, n, m);
     const col = [BLK, BLK, RED, RED, BLU, BLU, YEL, YEL, RED, RED, BLU, BLU, GOLD, GOLD, AL, ORA][n - 1], r = 0.011 + Math.min(n, 12) * 0.0008, ti = (m.in || 0.13) + 0.06;
     const F = m.floor != null ? [].concat(m.floor) : [K.rw - 0.06];   // (the floor under it: the bar 3.5 cm above, in two clamps)
     const axle = (A, front) => { const fl = F[front ? 0 : F.length - 1], y = fl + 0.035, x = A.x + (front ? -0.12 : 0.12); K.bar([x, y, -(K.hw - ti)], [x, y, K.hw - ti], r, col, Object.assign({ n: K.hi ? 6 : 5 }, IN));
@@ -123,8 +127,40 @@
   DELI.dim = (n) => { const S = DIM[n] || DIM[1], a = S.a || 1.15, l = S.l || 1.15;
     return { c: S.c, at: (k, t) => { const c = S.rb ? S.c[Math.floor((t || 0) * 2.5) % S.c.length] : S.c[S.c.length > 1 && k % 2 ? 1 : 0]; return [c[0], c[1], c[2], a, l]; } }; };
 
+  // ================================================================ in sight on the old bodies without a kit (js/deli/stara.js: the truck, the prototype, the single-seater)
+  // ends: { front: [[x, y, z] foot, [x, y, z] top], rear: [...], r: 1 }: each corner's coilover between its two mounts (z: the right side's, the left one
+  // mirrored), the damper's body on the lower half, the spring round its upper half, so each shows with the other fitted
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const corners = (m, fn) => { for (const k of ['front', 'rear']) if (m.ends[k]) for (const sd of [-1, 1]) { const [a, b] = m.ends[k].map(p => [p[0], p[1], p[2] * sd]); fn(a, b, sd, m.ends.r || 1); } };
+  function vzmetEnds(K, n, m) {
+    const col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], k = 4 + n % 3, two = n >= 12;   // (two: a helper spring in silver over the main one)
+    corners(m, (a, b, sd, r) => { const t0 = 0.46, st = (0.94 - t0) / (k * 2 - 1);
+      cyl(K, a, b, 0.016 * r, DK, { n: 5, capA: null, capB: null });
+      cyl(K, lerp(a, b, t0 - 0.03), lerp(a, b, t0), 0.058 * r, AL);   // (its seat)
+      for (let i = 0; i < k; i++) cyl(K, lerp(a, b, t0 + i * 2 * st), lerp(a, b, t0 + (i * 2 + 1) * st), 0.052 * r, two && i === k - 1 ? AL : col); });
+  }
+  function blazEnds(K, n, m) {
+    const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1];
+    corners(m, (a, b, sd, r) => {
+      cyl(K, lerp(a, b, 0.02), lerp(a, b, 0.42), 0.036 * r, col, { capB: AL }); cyl(K, lerp(a, b, 0.42), b, 0.014 * r, CHR, { n: 5, capA: null });
+      if (n % 2 === 0) cyl(K, lerp(a, b, 0.3), lerp(a, b, 0.35), 0.041 * r, AL);   // (its adjusting ring)
+      cyl(K, lerp(a, b, 0.95), b, 0.03 * r, n >= 13 ? GOLD : AL);   // (its top mount)
+      if (n >= 6) { const o = (p) => [p[0] + 0.062 * r, p[1] + 0.012 * r, p[2]], q = n >= 11 ? 0.44 : 0.34; cyl(K, o(lerp(a, b, 0.06)), o(lerp(a, b, q)), 0.024 * r, n >= 13 ? AL : col, { capB: AL }); } });   // (its reservoir beside it)
+  }
+  // roll: [{ x, y, h, to: [x, y, z], c: z of the clamps, ft: their foot }, ...] (front, rear): the bar across at x, half h long, its arms to the links at to
+  function rollBars(K, n, m) {
+    const col = [BLK, BLK, RED, RED, BLU, BLU, YEL, YEL, RED, RED, BLU, BLU, GOLD, GOLD, AL, ORA][n - 1], k = m.r || 1, r = (0.014 + Math.min(n, 12) * 0.0009) * k;
+    m.roll.forEach((B, i) => { if (!B || (m.roll.length > 1 && (i === 0 ? !(n === 2 || n >= 5) : n === 2))) return;
+      cyl(K, [B.x, B.y, -B.h], [B.x, B.y, B.h], r, col);
+      for (const sd of [-1, 1]) { cyl(K, [B.x, B.y, sd * B.h], [B.to[0], B.to[1], sd * B.to[2]], r * 0.75, n >= 9 ? AL : col, { n: 5 });
+        if (n % 2 === 0) cyl(K, [B.x, B.y, sd * (B.h - 0.03 * k)], [B.x, B.y, sd * B.h], r * 1.5, AL);   // (adjustable: a collar at each end)
+        if (B.c) box(K, B.x, B.ft, sd * B.c, 0.05 * k, B.y - B.ft + r + 0.006, 0.035 * k, AL); } });
+  }
   // out: the mount's part of the outer shell (a car whose engine stands bare, no bay to hide it in: HROŠČ's flat four): the option drawn
   // in it, in sight on the whole car; none: in the inner block, as ever
-  const outer = (b) => (K, n, m, M) => { if (!m.out) return b(K, n, m, M); IN = {}; try { K.part(m.out, () => b(K, n, m, M)); } finally { IN = IN0; } };
+  const outer = (b) => (K, n, m, M) => { if (!m.out) return b(K, n, m, M); IN = {}; try { K.part(m.out, () => { if (m.hatch) hatch(K, m.hatch); b(K, n, m, M); }); } finally { IN = IN0; } };
+  // hatch: { x: [x0, x1], w: half width, z: its middle, y0, y1: the skin at x0, x1 }: the body's service hatch open under the part (dark, a thin bright edge)
+  const hatch = (K, H) => { const zc = H.z || 0, q = (e, up, col) => { const P = [[H.x[0] - e, H.y0 + up], [H.x[1] + e, H.y1 + up]]; for (const zs of H.z ? [-1, 1] : [1]) K.face([[P[0][0], P[0][1], zs * zc - H.w - e], [P[0][0], P[0][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc - H.w - e]], col); };
+    q(0.012, 0.004, AL); q(0, 0.006, [0.05, 0.05, 0.055]); };
   for (const [id, b] of [['filter_zraka', filter_zraka], ['cip', cip], ['turbo', turbo], ['akumulator', akumulator], ['vzmeti', vzmeti], ['amortizerji', amortizerji], ['stabilizatorji', stabilizatorji], ['dim_gum', dim_gum]]) DELI.add(id, outer(b));
 })();
