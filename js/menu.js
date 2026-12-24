@@ -1667,7 +1667,7 @@
   // a big vehicle's field fewer) and Close. A pick is the game's setting at once (rivals: the next race; -1, the track's own field, until the
   // first pick); the slider moves the number as it goes and keeps it when let go, the screen behind it (the row) follows
   const RIV_QUICK = [[0, 'Trial'], [1], [5], [12], [21], [50], [100]];
-  const rivOf = (d) => G.rivPick ? G.rivPick(d) : null;   // ({ max, car }: the most the track takes with this car, car: a big vehicle's field the limit; null: no choice here, the career)
+  const rivOf = (d) => G.rivPick ? G.rivPick(d) : null;   // ({ max, car }: the most the track takes with this car, car: a big vehicle's field the limit; null: no choice here)
   const rivSub = (n) => n === 0 ? 'Trial · you alone against the clock' : n === 1 ? '1 rival · 2 cars' : n + ' rivals · ' + (n + 1) + ' cars';
   function rivSheet() {
     const t = curTrack(), p = t && rivOf(t.def); if (!p) return '';
