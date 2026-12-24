@@ -20,8 +20,8 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  // (the guide seen already: it comes 400 ms after the first frame, on a busy machine after the line that closed it, and covered the canvas)
-  await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, guide: 1 })));
+  // (the guide seen already: it comes 400 ms after the first frame, on a busy machine after the line that closed it, and covered the canvas; kept only with the mode saved, as the garage saves it)
+  await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', guide: 1 })));
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.waitForFunction(() => !Garage3D.busy, null, { timeout: 120000 });

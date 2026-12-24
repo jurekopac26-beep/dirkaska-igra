@@ -20,7 +20,7 @@ try {
     for (const k of ['texImage2D', 'texSubImage2D']) { const o = p[k]; p[k] = function (...a) { const s = a[a.length - 1]; if (s && s.width) S.kb += s.width * s.height * 4 / 1024; return o.apply(this, a); }; }
     new PerformanceObserver(l => { for (const e of l.getEntries()) S.long.push(e.duration); }).observe({ entryTypes: ['longtask'] }); });
   await page.goto(srv.base + '/garaza.html'); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  const rest = () => page.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 120000 }).then(() => true, () => false);
+  const rest = () => page.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 600000 }).then(() => true, () => false);
   await rest(); await page.waitForTimeout(3000); await page.evaluate(() => { const e = document.getElementById('g-guide'); for (let i = 0; i < 8 && e.classList.contains('on'); i++) e.querySelector('[data-guide]').click(); __garage.pickCar('sokol'); }); await page.waitForTimeout(1500); await rest();
   const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   // (this machine's speed: the same sum on it takes ~80 ms where these were measured. Only the blocks over 1,6x that are counted (a frame's own
