@@ -974,6 +974,100 @@
       gpv.addTo(root, pMat, false, true);
     }
 
+    /* ---- the expressway's three viaducts over road 732 (19.50, 19.64 and 20.20 km) and the covered footbridge by the station at 0.19 km (the
+       user's decisions hakone-viadukti A and hakone-nadhod A, 24. 12. 2026). The lines are OpenStreetMap's (the bridges' ways and the expressway
+       either side of them, the footbridge's way); the heights, widths, grades, piers and looks are estimates (docs/proge/hakone.md). Scenery
+       alone, in the fading material (the deck over the car gives way to the camera): no colliders, the piers stand off the barrier line ---- */
+    {
+      const deckC = [0.8, 0.77, 0.7], parC = [0.56, 0.57, 0.59], girC = [0.44, 0.45, 0.48], pierC = [0.68, 0.67, 0.64];
+      const sOf = (i) => ((i * T.ds - T.startS) % T.len + T.len) % T.len;
+      const offRoad = (x, z, m) => { const q = vrNear(x, z); return !(q.i >= 0 && q.dd < m); };
+      const CLEAR = 5.5, DEP = 1.45, PAR = 0.9, STEP = 2;
+      // pts: the line [x, z]; hw: the deck's half width; s0, s1: the stretch of the road it crosses; kn: the crest along the line (m); gA, gB: the
+      // grades before and after it
+      const viaduct = (pts, hw, s0, s1, kn, gA, gB) => {
+        const R = []; let acc = 0, next = 0;
+        for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], b = pts[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; next <= acc + l + 1e-6; next += STEP) { const f = (next - acc) / l; R.push({ x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, L: next }); } acc += l; }
+        const n = R.length, gw = hw - 1.2, bw = 24, blend = (t) => t < -bw ? 0 : t > bw ? t : (t + bw) * (t + bw) / (4 * bw);
+        for (let j = 0; j < n; j++) { const a = R[Math.max(0, j - 1)], b = R[Math.min(n - 1, j + 1)], l = Math.hypot(b.x - a.x, b.z - a.z), p = R[j], t = p.L - kn; p.tx = (b.x - a.x) / l; p.tz = (b.z - a.z) / l; p.nx = -p.tz; p.nz = p.tx; p.y = gA * t + (gB - gA) * blend(t); }
+        let y0 = -1e9, r0 = -1, r1 = -1;
+        for (let j = 0; j < n; j++) { const p = R[j]; for (let o = -2; o <= 2; o++) { const q = vrNear(p.x + p.nx * o * hw / 2, p.z + p.nz * o * hw / 2); if (q.i < 0 || q.dd > 0.3) continue; const s = sOf(q.i); if (s < s0 || s > s1) continue; y0 = Math.max(y0, T.hy[q.i] + CLEAR + DEP - p.y); if (r0 < 0) r0 = j; r1 = j; } }
+        if (r0 < 0) return;
+        for (const p of R) p.y += y0;
+        // each end: into the slope where the ground comes up to the deck, else on an abutment
+        let e0 = 0, e1 = n - 1, bur0 = false, bur1 = false;
+        for (let j = r0 - 2; j >= 0; j--) if (vrGround(R[j].x, R[j].z) >= R[j].y - 0.45) { e0 = Math.max(0, j - 1); bur0 = true; break; }
+        for (let j = r1 + 2; j < n; j++) if (vrGround(R[j].x, R[j].z) >= R[j].y - 0.45) { e1 = Math.min(n - 1, j + 1); bur1 = true; break; }
+        const X = (p, o, dy) => [p.x + p.nx * o, p.y + dy, p.z + p.nz * o];
+        for (let j = e0; j < e1; j++) {
+          const a = R[j], b = R[j + 1], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2, g = scen.get(mx, mz);
+          g.quadUp(X(a, -hw, 0), X(a, hw, 0), X(b, hw, 0), X(b, -hw, 0), [deckC, deckC, deckC, deckC]);
+          for (const sg of [-1, 1]) {
+            const o1 = sg * hw, o2 = sg * (hw - 0.3), inP = [mx + (a.nx + b.nx) / 2 * sg * (hw - 0.15), my + 0.3, mz + (a.nz + b.nz) / 2 * sg * (hw - 0.15)];
+            g.quadO(X(a, o1, PAR), X(b, o1, PAR), X(b, o1, -0.35), X(a, o1, -0.35), parC, inP);
+            g.quadO(X(a, o2, PAR), X(b, o2, PAR), X(b, o2, 0), X(a, o2, 0), parC, inP);
+            g.quadO(X(a, o2, PAR), X(a, o1, PAR), X(b, o1, PAR), X(b, o2, PAR), parC, inP);
+            g.quadO(X(a, sg * gw, -0.35), X(b, sg * gw, -0.35), X(b, sg * gw, -DEP), X(a, sg * gw, -DEP), girC, [mx, my - 0.9, mz]);
+            g.quadO(X(a, o1, -0.35), X(a, sg * gw, -0.35), X(b, sg * gw, -0.35), X(b, o1, -0.35), girC, [mx, my - 0.1, mz]);
+          }
+          g.quadO(X(a, -gw, -DEP), X(a, gw, -DEP), X(b, gw, -DEP), X(b, -gw, -DEP), girC, [mx, my - 0.9, mz]);
+          if (j % 3 === 0) exclPush(a.x, a.z, hw + 2.5);
+        }
+        // a wall under the deck at sample j (wd wide at the most), where it stands clear of the barrier line and the ground is below the girder
+        const sup = [], wall = (j, th, wds, top) => {
+          const p = R[j], gy = Math.min(vrGround(p.x, p.z), vrGround(p.x + p.nx * 1.5, p.z + p.nz * 1.5), vrGround(p.x - p.nx * 1.5, p.z - p.nz * 1.5));
+          if (gy > p.y - DEP - 1.2) return false;
+          for (const wd of wds) {
+            let ok = true;
+            for (let u = -1; u <= 1 && ok; u++) for (let v = -2; v <= 2 && ok; v++) ok = offRoad(p.x + p.tx * u * th / 2 + p.nx * v * wd / 4, p.z + p.tz * u * th / 2 + p.nz * v * wd / 4, 1);
+            if (!ok) continue;
+            box(scen.get(p.x, p.z), p.x, gy - 1, p.z, th, p.y + top - gy + 1, wd, Math.atan2(p.tz, p.tx), pierC, null, true); exclPush(p.x, p.z, wd / 2 + 1.5); sup.push([p.x, p.z, th, wd, Math.atan2(p.tz, p.tx)]); return true;
+          }
+          return false;
+        };
+        const endCap = (j, dir) => { const p = R[j], g = scen.get(p.x, p.z), inn = [p.x - p.tx * dir, p.y - 0.5, p.z - p.tz * dir];
+          g.quadO(X(p, -hw, PAR), X(p, hw, PAR), X(p, hw, -0.35), X(p, -hw, -0.35), parC, inn); g.quadO(X(p, -gw, -0.35), X(p, gw, -0.35), X(p, gw, -DEP), X(p, -gw, -DEP), girC, inn); };
+        if (!bur0) { endCap(e0, -1); wall(e0, 1.6, [hw * 2, gw * 2, 3.2, 2.2], -0.35); }
+        if (!bur1) { endCap(e1, 1); wall(e1, 1.6, [hw * 2, gw * 2, 3.2, 2.2], -0.35); }
+        // the piers: the first each side as near the road as it stands clear of it, then one every 18 m or so
+        const piers = (from, dir, end) => { let last = -1; for (let j = from; dir > 0 ? j < end - 4 : j > end + 4; j += dir) { if (last >= 0 && Math.abs(j - last) * STEP < 18) continue; if (wall(j, 1.1, [gw * 2, 3.2, 2.2], -DEP)) last = j; } };
+        piers(r0 - 1, -1, e0); piers(r1 + 1, 1, e1);
+        (out.marks.viadukti = out.marks.viadukti || []).push({ s0, s1, len: (e1 - e0) * STEP, a: bur0, b: bur1, sup });
+      };
+      viaduct([[-4102.1, 2661.8], [-4112.5, 2631.1], [-4115.9, 2622.4], [-4121.3, 2611.5], [-4124.3, 2606.8], [-4127.1, 2603.2], [-4129.8, 2600.5], [-4132.4, 2598.4], [-4135, 2596.7], [-4137.7, 2595.3], [-4141, 2594.1], [-4145, 2593.1], [-4147, 2592.9]],
+        4.25, 19470, 19530, 0, 0.055, 0.055);
+      viaduct([[-4047.5, 2694.6], [-4034.4, 2713], [-4029, 2720.5], [-4020.5, 2733.4], [-4018, 2737.6], [-4015.4, 2742], [-4013.6, 2745.8], [-4012.3, 2749.3], [-4011.5, 2752.7], [-4010.9, 2756.4], [-4010.8, 2759.4], [-4010.8, 2762.2], [-4011.2, 2764.8], [-4011.8, 2767.3],
+        [-4012.8, 2770.1], [-4014, 2772.7], [-4015.4, 2775], [-4016.8, 2777.1], [-4018.5, 2779.2], [-4022.2, 2782.6], [-4024.5, 2784.2], [-4026.7, 2785.4], [-4029, 2786.5], [-4031.7, 2787.3], [-4034.9, 2788], [-4038.6, 2788.5], [-4042.8, 2788.4], [-4047.1, 2787.8],
+        [-4050.8, 2786.8], [-4054.1, 2785.4], [-4057.1, 2783.7], [-4059.6, 2781.9], [-4061.8, 2780], [-4063.9, 2777.7], [-4065.8, 2775.3], [-4067.6, 2772.5], [-4069.3, 2769.4], [-4070.9, 2765.8], [-4074.5, 2756.8]],
+        4.25, 19615, 19660, 0, 0.055, 0.055);
+      viaduct([[-3913.8, 2475.2], [-3924.8, 2430], [-3928.5, 2412.9], [-3933.7, 2387.5], [-3938.6, 2365.9], [-3939.9, 2359], [-3940.8, 2351.6], [-3941.4, 2344.2], [-3941.5, 2336.5], [-3941.3, 2327.6], [-3940.6, 2319.1], [-3939.6, 2311.3], [-3938.2, 2303], [-3936.4, 2295.3],
+        [-3933.8, 2287.3], [-3930.7, 2279], [-3926.7, 2269.4], [-3906, 2220.5]],
+        4.75, 20170, 20240, 82, 0.065, 0.02);
+
+      // the footbridge: a closed corridor on the line of OpenStreetMap's way across the road, from the house on the railway's side to the big building
+      // across the road (the game's road is wider than the real one and its buildings stand back off it: the corridor is that much longer)
+      {
+        const ax = -146.8, az = 109.7, bx = -136, bz = 120.2, l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, rot = Math.atan2(uz, ux);
+        const wallC = [0.86, 0.82, 0.72], glassC = [0.2, 0.25, 0.3], roofC = [0.3, 0.33, 0.38];
+        const at = (u, v) => [ax + ux * u - uz * (v || 0), az + uz * u + ux * (v || 0)];
+        const inB = (u, v) => { const p = at(u, v); return out.bldBoxes.some((bb) => { const dx = p[0] - bb[0], dz = p[1] - bb[1], c = Math.cos(bb[4]), s = Math.sin(bb[4]); return Math.abs(dx * c + dz * s) < bb[2] / 2 && Math.abs(dz * c - dx * s) < bb[3] / 2; }); };
+        // (each end runs on from OpenStreetMap's, which lies inside the game's barrier line, into the first building within 9 m: to a house's ridge where the
+        // whole width of the corridor meets its wall, just through the wall at a corner; where no building stands, to a stair tower 3.6 m on)
+        const end = (u, dir) => { for (let k = 0; k <= 90; k++) { const uu = u + dir * k * 0.1; if (inB(uu, 0)) return [uu + dir * (inB(uu + dir, -1.7) && inB(uu + dir, 1.7) ? 2.3 : 0.15), true]; } return [u + dir * 3.6, false]; };
+        const eA = end(0, -1), eB = end(l, 1), u0 = eA[0], u1 = eB[0], um = (u0 + u1) / 2, Lc = u1 - u0, cm = at(um), g = scen.get(cm[0], cm[1]);
+        let yR = -1e9; for (let u = 0; u <= l; u += 1) { const p = at(u), q = vrNear(p[0], p[1]); if (q.i >= 0 && q.dd < 0.3) yR = Math.max(yR, T.hy[q.i]); }
+        const y0 = yR + 5.5;
+        box(g, cm[0], y0, cm[1], Lc, 1.25, 3, rot, wallC);
+        box(g, cm[0], y0 + 1.25, cm[1], Lc, 1.05, 2.88, rot, glassC, null, true);
+        for (let u = u0 + 1.1; u < u1 - 0.5; u += 2.2) { const p = at(u); box(g, p[0], y0 + 1.25, p[1], 0.16, 1.05, 3, rot, wallC, null, true); }
+        box(g, cm[0], y0 + 2.3, cm[1], Lc, 0.35, 3, rot, wallC, null, true);
+        box(g, cm[0], y0 + 2.65, cm[1], Lc + 0.3, 0.22, 3.7, rot, roofC);
+        for (const [u, inside, dir] of [[u0, eA[1], -1], [u1, eB[1], 1]]) { if (inside) continue; const p = at(u + dir * 1.8), gy = vrGround(p[0], p[1]) - 0.6;
+          box(g, p[0], gy, p[1], 3.6, y0 + 3 - gy, 3.8, rot, wallC, null, true); box(g, p[0], y0 + 1.25, p[1], 3.66, 1.05, 2.4, rot, glassC, null, true); box(g, p[0], y0 + 3, p[1], 4.2, 0.24, 4.4, rot, roofC); exclPush(p[0], p[1], 4); }
+        out.marks.nadhod = { u0, u1, y0, a: eA[1], b: eB[1] };
+      }
+    }
+
     if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
 
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
