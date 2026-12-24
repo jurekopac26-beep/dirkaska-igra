@@ -36,6 +36,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const want = ['Most čez Pšiharv', 'Stena nad Panjem', 'Soteska Darvaz'], got = want.map(w => T.names.find(q => q.n.startsWith(w)));
   check('names: the HUD and the commentator know the bridge, the wall above the Panj and the gorge, in order up the road',
     got.every(q => q && q.say && q.say.length) && got.every((q, k) => !k || q.d > got[k - 1].d), T.names.map(q => q.n).join(' | '));
+  // the bridge over the Pšiharv stream (OpenStreetMap way 728306138: 38 m), at its name, the stream's line crossing the road under it
+  const [b0, b1] = (def.bridges || [[0, 0]])[0], ib = T.idx(T.startS + (b0 + b1) / 2), segs = (def.streams || []).flatMap(q => q.p.slice(0, -3).map((_, k) => k % 2 ? null : q.p.slice(k, k + 4)).filter(Boolean));
+  const off = Math.min(...segs.map(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((T.px[ib] - ax) * dx + (T.pz[ib] - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - T.px[ib], az + dz * t - T.pz[ib]); }));
+  check('bridge: one, 38 m, at its name, over the line of the Pšiharv stream', (def.bridges || []).length === 1 && b1 - b0 === 38 && Math.abs(got[0].d - (b0 + b1) / 2) < 60 && off < (b1 - b0) / 2,
+    `${b0}-${b1} m, name at ${got[0].d} m, the stream ${off.toFixed(1)} m from its middle`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (rock faces and scree most of
