@@ -71,6 +71,8 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [0.22, 0.98, 0.12, 0.5, 0.285, 1.07, 0.001, 'gf'], [0.8, 0.99, 0.12, 0.55, 0.25, 0.97, 0.001, 'b'], [1.28, 1.0, 0.36, 0.55, 0.25, 0.6, 0.001, 'b'],
       [1.3, 1.0, 0.4, 0.5, 0.308, 0.545, 0.001, 'b'], [1.8, 1.0, 0.3, 0.4, 0.266, 0.465, 0.001, 'b'], [2.2, 0.98, 0.12, 0.33, 0.22, 0.37, 0.001, 'b'], [2.52, 0.9, 0.16, 0.26, 0.14, 0.26, 0.001, 'b']] },
     // (the aero kit round the stock splitter and diffuser; the wing stands in for the stock one (Render's oldWingOff), on the engine cover)
+    aero: { xf: 2.56, xr: -2.45, w: 0.95, yf: 0.14, yr: 0.2, sill: [-0.95, 1.05], ws: 1.0, ys: 0.13, arch: [{ x: 1.55, r: 0.42, y: 0.36 }, { x: -1.45, r: 0.42, y: 0.36 }], canY: 0.2, partF: 'bumperF', partR: 'body', videz: true },
+    krilo: { x: -2.38, w: 0.9, s: 1.3, legs: true, top: [[-2.42, 0.6, 0.645, 0], [-1.05, 0.76, 0.87, 0]], part: 'bumperR', videz: true },
     zmigavci: { front: { x: 2.452, y: 0.21, z: 0.68, w: 0.2, h: 0.03, part: 'body' }, side: { x: 1.75, y: 0.6, z: 1.002, host: 'body' }, rear: { x: -2.425, y: 0.45, z: 0.8, part: 'body' } },
     auspuh: { x: -2.44, y: 0.42, z: -0.22, r: 0.04, len: 0.15, part: 'body' },
     vlecne_kljuke: { f: [2.525, 0.17, 0.1], r: [-2.445, 0.25, 0.2], partF: 'body', partR: 'body' },
