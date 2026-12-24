@@ -1027,7 +1027,9 @@ const World = (function () {
     const m = new THREE.Mesh(g, waterMat({ water: wm.map }, Object.assign({}, o, { band: true, color: wm.color.getHex(), vc: !!g.attributes.color })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m;
   }
+  let MCD = null;   // Monaco: the town after OpenStreetMap (js/data/monaco.js, js/world-monaco.js); null = the older sketch below
   function monacoH(x, z) {
+    if (MCD) { let h = World.monaco.H(x, z); if (MC_TER && Math.hypot(x - MC_TER.x, z - MC_TER.z) < MC_TER.r) h = Math.min(h, MC_TER.h); return h; }
     const r = MC_ROCK, inRock = x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
     if (!inRock && inPoly(MC_WATER, x, z)) return -0.6 - 5 * sstep(0, 14, polyDist(MC_WATER, x, z));   // harbour / sea floor
     const n = nearest(x, z), fb = MF ? mfSample(MF.hb, x, z) : 0;
@@ -1459,6 +1461,7 @@ const World = (function () {
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending));
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
+    MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
     if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
@@ -1545,7 +1548,7 @@ const World = (function () {
           const sh = shoreFO(x, z);
           if (sh < 7) { const t = sstep(7, 1.5, sh); r = lerp(r, 1.45, t); g = lerp(g, 1.2, t); b = lerp(b, 1.25, t); }   // pale stony bank along the lake
           if (sh < 0) { const t = sstep(0, -6, sh); r = lerp(r, 0.28, t); g = lerp(g, 0.45, t); b = lerp(b, 0.7, t); } }   // lake bed
-        if (THEME === 'monaco') { r *= 0.86; g *= 0.8; b *= 0.72; if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } }
+        if (THEME === 'monaco') { r *= 0.86; g *= 0.8; b *= 0.72; if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } else if (MCD) { const q = World.monaco.lc(x, z); if (q === 3) { r *= 1.25; g *= 1.15; b *= 0.9; } else if (q === 4) { r *= 0.9; g *= 0.88; b *= 0.86; } } }
         if (THEME === 'mountain') {
           const nb = macro(x, z);
           r = 0.34 + nb * 0.12; g = 0.44 + nb * 0.12; b = 0.24 + nb * 0.08;   // alpine green
@@ -1876,7 +1879,7 @@ const World = (function () {
           }
           // sponsor boards
           sponsorAcc += segL;
-          if ((t === 1 || (t === 2 && !CSX) || THEME === 'monaco') && sponsorAcc > 9 && type[j] === t) {
+          if ((t === 1 || (t === 2 && !CSX) || (THEME === 'monaco' && !MCD)) && sponsorAcc > 9 && type[j] === t) {
             sponsorAcc = 0;
             const k = Math.floor(R() * 8);
             const u0 = (k % 2) * 0.5, u1 = u0 + 0.5, vTop = 1 - Math.floor(k / 2) * 0.25, vBot = vTop - 0.25;
@@ -3299,6 +3302,8 @@ const World = (function () {
 
     /* ================= MONACO (real circuit layout; origin Sainte-Dévote, x east, z south) ================= */
     if (THEME === 'monaco') {
+      if (MCD) World.monaco.build({ root, out, tex, opts, scen, gH: groundH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM });   // the town after OpenStreetMap (js/world-monaco.js)
+      else {
       const gH = groundH, fac = new GB(true), facB = new GB(true), tun = new GB();
       const sF = (f) => ((T.startS + f * T.len) % T.len + T.len) % T.len;   // track distance at a lap fraction measured from the start line
       const cream = [0.95, 0.9, 0.78], white = [0.96, 0.95, 0.92], copper = [0.42, 0.66, 0.56], tile = [0.72, 0.36, 0.22], red = [0.81, 0.07, 0.15];
@@ -3608,11 +3613,12 @@ const World = (function () {
           crRun(a, b2, sd, Object.assign({ dens: dn, label: 'MC ' + a + (sd > 0 ? 'R' : 'L') }, M)); }
       { const tm = new THREE.Mesh(tun.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); tm.castShadow = true; tm.receiveShadow = true; root.add(tm);
         const tu = T.def.tunnel || [0.54, 0.69]; out.dyn.tunnel = { mat: tm.material, s0: tu[0] * T.len, s1: tu[1] * T.len }; }
+      }
       // the Mediterranean and Port Hercule
       { const x0 = B.minX - 500, x1 = B.maxX + 700, z0 = B.minZ - 300, z1 = B.maxZ + 700, gw = new THREE.PlaneGeometry(x1 - x0, z1 - z0); gw.rotateX(-Math.PI / 2); gw.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
         const uv = gw.attributes.uv, gp = gw.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, gp.getX(i) / 24, -gp.getZ(i) / 24);   // (uv in metres, as the shore band's)
         const WO = { len: 2.2, amp: 1.2, refl: 0.45, land: 0.2, shal: 0.3, lap: 0.9, surf: 0.35 }, sea = new THREE.Mesh(gw, waterMat(tex, Object.assign({ color: 0x3f8fc4 }, WO))); sea.receiveShadow = true; root.add(sea); out.dyn.water = tex.water;
-        addShore(root, shoreBand(...gmBox(x0, z0, x1, z1), 0.015, gmLine(0), 24), sea.material, WO); }   // (the quays, the harbour walls, the Rock)
+        if (!MCD) addShore(root, shoreBand(...gmBox(x0, z0, x1, z1), 0.015, gmLine(0), 24), sea.material, WO); }   // (the quays, the harbour walls, the Rock)
     }
 
     /* ---- finalize meshes ---- */
