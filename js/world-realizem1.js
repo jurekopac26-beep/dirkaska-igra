@@ -525,7 +525,8 @@
           const cA = VA.map((p, k) => cs(p, mL, k + 1)), cB = VB.map((p, k) => cs(p, mS, Math.min(k + 1, 7)));
           const tr = (p, q, r, cp, cq, cr, ins) => { if (!near0(p, q) && !near0(q, r) && !near0(p, r)) gs.triO(p, q, r, cp, ins, cq, cr, wuv(p), wuv(q), wuv(r)); };
           for (let a = 0, b = 0; a < 6 || b < VB.length - 1;) {   // (inside: under the long one's point, towards the road)
-            const ins = Pt(nL, side * (QA[a][0] - 2), QA[a][1] - 2);
+            // (the short one the higher, a level fill beside a slope running down past it: the face looks the other way, inside the fill)
+            const up = VB[b][1] - VA[a][1] > 0.5 && nS + nS - nL >= 0 && nS + nS - nL < N, ins = up ? Pt(nS + nS - nL, side * QB[b][0], QB[b][1] - 2) : Pt(nL, side * (QA[a][0] - 2), QA[a][1] - 2);
             if (b >= VB.length - 1 || (a < 6 && QA[a + 1][0] <= QB[b + 1][0])) { tr(VA[a], VA[a + 1], VB[b], cA[a], cA[a + 1], cB[b], ins); a++; }
             else { tr(VA[a], VB[b + 1], VB[b], cA[a], cB[b + 1], cB[b], ins); b++; }
           }
