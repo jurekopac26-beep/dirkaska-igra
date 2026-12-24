@@ -2,14 +2,14 @@
 // golden.test.js). Checked here:
 // - the choice: a Car / Race with phys 'nova' drives the new physics, anything else the classic one
 // - on the flat test plane (tests/lib/handling.js, BURJA R7 'rally' and KAZE RS 'kaze', the drift assist high unless noted): full lock at 60 and
-//   100 km/h corners at 1.9-2.4 g and does not spin; braking hard in a corner rotates the car a little, no spin; straight braking from
+//   100 km/h corners at 1.9-2.45 g and does not spin; braking hard in a corner rotates the car a little, no spin; straight braking from
 //   150 km/h does not rotate it; the same engine and brakes as cs (0-100 km/h and 100-0 km/h within 2 %); with the low assist the
 //   throttle in a corner turns the rear-wheel-drive car more than with the high one (the tail steps out)
 // - full lock on the buttons (the phone's steering) from 60, 110 and 160 km/h with the throttle holding the speed, the drift assist high,
 //   in a front-, a rear- and a four-wheel-drive car, the formula, the truck and the little rear-engined car: the car slides into the corner
-//   (peak 15-32 deg; the reference video: ~21 deg against the view in a quick corner, mostly the car's own slide), no spin; with the low
+//   (peak 10-32 deg since 24. 12., when the body took cs's own attitude law so that the nose turns as in cs: 15-32 before; the reference video: ~21 deg against the view in a quick corner, mostly the car's own slide), no spin; with the low
 //   assist at 110 km/h under 35 deg
-// - the body's slide in a steady corner (NVK.attT): 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s), in phase with it (at
+// - the body's slide in a steady corner (NVK.attT): 0.2-0.5 s x (cs's own, since 24. 12.; 0.2-0.4 before) the path rate (the video: ~0.3 deg per deg/s), in phase with it (at
 //   0.3 s into a turn-in at least half of the steady slide)
 // - the sliding style (Car.nvSl, Nastavitve → Slog nove fizike: Drseč): full lock at 60 km/h 35-60 deg, no spin; it leads the turn (at
 //   0.25 s into the turn-in more slide than the normal style)
@@ -18,7 +18,7 @@
 //   cs (0.95-1.15 x: their stages as quick as in cs)
 // - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
 // - the rivals' pace (NVK.aiSpr): their skills spread 0.6 as far as in cs, the fastest the same
-// - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: 10-45 deg) and does not spin it (the formula
+// - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: 4-45 deg; 10-45 before 24. 12.: the tail now steps out as far as cs's attitude law lets it) and does not spin it (the formula
 //   neither); braking hard in a corner does not spin a front-driven car or the little rear-engined one
 // - the kerbs: the wheels on one lift the car a little (up to 2-8 cm, the body rolled away from them) and it settles again past it; a cs
 //   car is never lifted
@@ -56,7 +56,7 @@ const f = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : String(v);
 // ---- the flat test plane ----
 for (const kmh of [60, 100]) {
   const s = HN.steady('rally', kmh, 1.0);
-  ok(`plane: full lock at ${kmh} km/h corners at 1.9-2.4 g`, s.ay >= 1.9 && s.ay <= 2.4, f(s.ay) + ' g, slide ' + f(s.slip, 1) + ' deg');
+  ok(`plane: full lock at ${kmh} km/h corners at 1.9-2.45 g`, s.ay >= 1.9 && s.ay <= 2.45, f(s.ay) + ' g, slide ' + f(s.slip, 1) + ' deg');
 }
 { // full lock held 2 s at 100 km/h (keys): no spin
   const c = HN.mkCar('rally', { v: 100, digital: true }); let mx = 0;
@@ -88,12 +88,12 @@ for (const id of ['rally', 'kaze']) {
   for (const id of ids) { for (const v of [60, 110, 160]) hi.push([id + '@' + v, lock(id, v, 2)]); lo.push([id, lock(id, 110, 0)]); }
   const wH = hi.reduce((a, b) => b[1] > a[1] ? b : a), wL = lo.reduce((a, b) => b[1] > a[1] ? b : a);
   const wN = hi.reduce((a, b) => b[1] < a[1] ? b : a);
-  ok('plane: full lock on the buttons, assist high: every car slides into the corner (peak 15-32 deg), low assist at 110 km/h < 35 deg', wN[1] >= 15 && wH[1] <= 32 && wL[1] < 35,
+  ok('plane: full lock on the buttons, assist high: every car slides into the corner (peak 10-32 deg), low assist at 110 km/h < 35 deg', wN[1] >= 10 && wH[1] <= 32 && wL[1] < 35,
     `high: ${f(wN[1], 1)} (${wN[0]}) to ${f(wH[1], 1)} deg (${wH[0]}), low: most ${f(wL[1], 1)} deg (${wL[0]})`);
   const ped = (id, what) => { const c = HN.mkCar(id, { v: what === 'thr' ? 70 : 100, assist: 0 }); for (let i = 0; i < 3 / DT; i++) HN.step(c, { st: 0.7, thr: 'hold' }); const b0 = Math.abs(c.beta); let mx = 0, sp = 0;
     for (let i = 0; i < 1.5 / DT; i++) { HN.step(c, { st: 0.7, thr: what === 'thr' ? 1 : 0, brk: what === 'brk' ? 1 : 0 }); mx = Math.max(mx, Math.abs(c.beta) - b0); sp = Math.max(sp, Math.abs(c.beta)); } return { d: mx * D, sp: sp > 1.2 }; };
   const mu = ped('muscle', 'thr'), fo = ped('formula', 'thr'), pb = ped('pico', 'brk'), mb = ped('miska', 'brk');
-  ok('plane, low assist: full throttle in a corner steps the V8\'s tail out (10-45 deg), no spin (nor the formula\'s)', mu.d >= 10 && mu.d <= 45 && !mu.sp && !fo.sp, `V8 +${f(mu.d, 1)} deg, formula +${f(fo.d, 1)} deg`);
+  ok('plane, low assist: full throttle in a corner steps the V8\'s tail out (4-45 deg), no spin (nor the formula\'s)', mu.d >= 4 && mu.d <= 45 && !mu.sp && !fo.sp, `V8 +${f(mu.d, 1)} deg, formula +${f(fo.d, 1)} deg`);
   ok('plane, low assist: braking hard in a corner spins neither the front-driven PICO nor the rear-engined MIŠKA', !pb.sp && !mb.sp, `PICO +${f(pb.d, 1)} deg, MIŠKA +${f(mb.d, 1)} deg`);
 }
 
@@ -101,7 +101,7 @@ for (const id of ['rally', 'kaze']) {
 {
   const taus = [['kaze', 80], ['rally', 110], ['formula', 140], ['truck', 70]].map(([id, v]) => { const r = HN.steady(id, v, 0.6); return [id, r.tau]; });
   const lo = taus.reduce((a, b) => b[1] < a[1] ? b : a), hi = taus.reduce((a, b) => b[1] > a[1] ? b : a);
-  ok('plane: the body slides in a steady corner by 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s)', lo[1] >= 0.2 && hi[1] <= 0.4, taus.map(([id, t]) => `${id} ${f(t)} s`).join(', '));
+  ok('plane: the body slides in a steady corner by 0.2-0.5 s x the path rate (the video: ~0.3 deg per deg/s)', lo[1] >= 0.2 && hi[1] <= 0.5, taus.map(([id, t]) => `${id} ${f(t)} s`).join(', '));
   const turn = (id, sl) => { const c = HN.mkCar(id, { v: 80, digital: true }); if (sl) c.nvSl = true; for (let i = 0; i < 0.3 / DT; i++) HN.step(c, { st: 0, thr: 'hold' });
     let b03 = 0, b025 = 0, mx = 0; for (let i = 0; i < 3 / DT; i++) { HN.step(c, { st: 0.6, thr: 'hold' }); const b = Math.abs(c.beta) * D; if (i === Math.round(0.3 / DT)) b03 = b; if (i === Math.round(0.25 / DT)) b025 = b; mx = Math.max(mx, b); }
     return { b03, b025, end: Math.abs(c.beta) * D, mx }; };

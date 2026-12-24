@@ -12,6 +12,9 @@
 // - full lock on the stick (analogue): the angle turned in the first second, the median within 10 % of cs's
 // - the wheel let go: the time until the path turns at under a tenth of the rate, the median within 10 % of cs's, each case 0.3-1.4 x
 //   (the car is straight again as soon as in cs, and not at once: before, the new physics stopped turning in a quarter of cs's time)
+// - the nose (the body's heading, c.h: what the camera behind the car follows), full lock on the buttons: its rate 0.3 s into the
+//   corner and the angle it has turned in 0.5 s and 1 s: the median within 5 % of cs's, 9 in 10 cases within 10 %, each 0.85-1.2 x
+//   (on main the nose was at 0.77, 0.71 and 0.87 x); let go, the nose is straight again in 0.75-1.1 x cs's time (main: 1.9 x)
 // - nothing NaN, the slide under 45 deg
 // The whole fleet (every model in MODELS, 80), in the dry at 80 km/h (or 0.7 of its top speed): full lock 2.5 s, let go 2 s, then the
 // brakes with full lock: nothing NaN, no spin (the slide under 50 deg), the steady path rate within 25 % of cs's and the first second's
@@ -24,7 +27,7 @@ const { seeded } = require('./lib/sim.js');
 const C = loadCore();
 const H = { cs: require('./lib/handling.js')(C, 'cs'), nova: require('./lib/handling.js')(C, 'nova') };
 const { DT } = H.nova, D = 180 / Math.PI, G = 9.81;
-const checks = [];
+const checks = [], NOSE_IN = 0.9, NOSE_LO = 0.85, NOSE_HI = 1.2, NB_LO = 0.75, NB_HI = 1.1;
 const ok = (name, cond, detail) => checks.push({ name, ok: !!cond, detail });
 const f = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : String(v);
 const N = (t) => Math.round(t / DT);
@@ -41,11 +44,11 @@ const COND = { 'the dry': { sf: 0 }, 'the rain': { sf: 0, wet: true }, 'the maka
 const setup = (h, cn) => { h.surf(COND[cn].sf); h.wear(COND[cn].wet ? (c) => { c.wet = WET.wet; c.wx = Object.assign({}, WET.wx); } : null); };
 
 function run(h, id, kmh, seq, digital) {   // seq: [{ t, st, thr, brk }]; the path rate, the speed, the slide and the angle turned, each step
-  const c = h.mkCar(id, { v: kmh, digital, assist: 2 }), R = { om: [], v: [], sl: [], ang: [], bad: false }; let ang = 0;
+  const c = h.mkCar(id, { v: kmh, digital, assist: 2 }), R = { om: [], v: [], sl: [], ang: [], hd: [], bad: false }; let ang = 0;
   for (const S of seq) for (let i = 0; i < N(S.t); i++) {
     h.step(c, S); ang += c._om * DT;
     if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w + c.h + (c.beta || 0))) R.bad = true;
-    R.om.push(c._om); R.v.push(c._v); R.sl.push(Math.abs(c.beta || 0) * D); R.ang.push(ang);
+    R.om.push(c._om); R.v.push(c._v); R.sl.push(Math.abs(c.beta || 0) * D); R.ang.push(ang); R.hd.push(c.h);
   }
   return R;
 }
@@ -57,6 +60,10 @@ function lock(h, id, kmh) {   // full lock on the buttons 2.5 s, then let go 2 s
   o.t90 = NaN; for (let i = I0; i < I1; i++) if (R.om[i] * sg >= 0.9 * o.om) { o.t90 = (i - I0) * DT; break; }
   o.tBack = NaN; for (let i = I1; i < n; i++) if (Math.abs(R.om[i]) <= 0.1 * o.om) { o.tBack = (i - I1) * DT; break; }
   o.sl = Math.max(...R.sl);
+  // the nose (the body's heading, what the camera follows): its rate 0.3 s in, the angle it has turned in 0.5 s and 1 s, straight again
+  { const j = I0 + N(0.3), wS = Math.abs(R.hd[I1 - 1] - R.hd[I1 - 31]) / (30 * DT); o.n3 = Math.abs(R.hd[j] - R.hd[j - 6]) / (6 * DT);
+    o.n05 = Math.abs(R.hd[I0 + N(0.5)] - R.hd[I0]); o.n10 = Math.abs(R.hd[I0 + N(1)] - R.hd[I0]);
+    o.nBack = NaN; for (let i = I1; i < n - 6; i++) if (Math.abs(R.hd[i + 6] - R.hd[i]) / (6 * DT) <= 0.1 * wS) { o.nBack = (i - I1) * DT; break; } }
   { let s = 0, k = 0; for (let i = I1 - 120; i < I1; i++) { s += (R.om[i] - om) ** 2; k++; } o.rip = Math.sqrt(s / k) / Math.abs(om); }   // the ripple of the path rate in the last second of the corner
   o.end = Math.abs(mean(R.om, n - 30, n)) / o.om;
   return o;
@@ -73,7 +80,7 @@ const CARS = ['pico', 'kaze', 'formula', 'truck', 'titan', 'cisterna'], SPEEDS =
 const topOf = (id) => { const c = H.cs.topOf(id, 40); return Math.hypot(c.vx, c.vz) * 3.6; };   // (40 s flat out)
 const top = {}; for (const id of CARS) top[id] = topOf(id);
 for (const cn of Object.keys(COND)) {
-  const Q = { om: [], R: [], ay: [], a05: [], a10: [], t90: [], tBack: [], aA: [] }, worst = { s: [1, ''], om: [1, ''], a05: [1, ''], a10: [1, ''], tBack: [1, ''] };
+  const Q = { om: [], R: [], ay: [], a05: [], a10: [], t90: [], tBack: [], aA: [], n3: [], n05: [], n10: [], nBack: [] }, worst = { s: [1, ''], om: [1, ''], a05: [1, ''], a10: [1, ''], tBack: [1, ''], n3: [1, ''], n05: [1, ''], n10: [1, ''], nBack: [1, ''] };
   const w = (k, x, tag) => { if (Math.abs(Math.log(x)) > Math.abs(Math.log(worst[k][0])) || !Number.isFinite(x)) worst[k] = [x, tag]; };
   let bad = 0, sl = 0, n = 0;
   for (const id of CARS) for (const kmh of SPEEDS) {
@@ -85,7 +92,7 @@ for (const cn of Object.keys(COND)) {
     if (a.L.bad || a.s3.bad || a.s6.bad || a.A.bad) bad++;
     sl = Math.max(sl, a.L.sl);
     w('s', a.s3.om / b.s3.om, tag + ' 0.3'); w('s', a.s6.om / b.s6.om, tag + ' 0.6');
-    for (const k of ['om', 'R', 'ay', 'a05', 'a10', 't90', 'tBack']) { if (k === 'tBack' && !(b.L.tBack > 0.05)) continue;   // (cs straight at once: nothing to compare)
+    for (const k of ['om', 'R', 'ay', 'a05', 'a10', 't90', 'tBack', 'n3', 'n05', 'n10', 'nBack']) { if ((k === 'tBack' || k === 'nBack') && !(b.L[k] > 0.05)) continue;   // (cs straight at once: nothing to compare)
       const x = a.L[k] / b.L[k]; Q[k].push(x); if (worst[k]) w(k, x, tag); }
     Q.aA.push(a.A.a10 / b.A.a10);
   }
@@ -104,6 +111,11 @@ for (const cn of Object.keys(COND)) {
   ok(`${cn}: full lock on the stick, the angle turned in 1 s: the median within 10 % of cs's`, Math.abs(m.aA - 1) <= 0.10, f(m.aA) + ' x');
   ok(`${cn}: the wheel let go, the time until the car is straight: the median within 10 % of cs's, every case 0.3-1.4 x`,
     Math.abs(m.tBack - 1) <= 0.10 && Q.tBack.every(x => x >= 0.3 && x <= 1.4), `${f(m.tBack)} x, the furthest ${W('tBack')}`);
+  const in10 = (k) => Q[k].filter(x => Math.abs(x - 1) <= 0.10).length / Q[k].length;
+  ok(`${cn}: the nose (the body's heading): its rate 0.3 s into the corner and the angle it has turned in 0.5 s and 1 s: the median within 5 % of cs's, 9 in 10 cases within 10 %, every case 0.85-1.2 x`,
+    ['n3', 'n05', 'n10'].every(k => Math.abs(m[k] - 1) <= 0.05 && in10(k) >= NOSE_IN && Q[k].every(x => x >= NOSE_LO && x <= NOSE_HI)),
+    ['n3', 'n05', 'n10'].map(k => `${k}: ${f(m[k])} x, ${f(100 * in10(k), 0)} % within 10 %, the furthest ${W(k)}`).join('; '));
+  ok(`${cn}: the wheel let go, the nose straight again: the median 0.75-1.1 x cs's time (never slower to straighten than 1.1 x: main was 1.9 x)`, m.nBack >= NB_LO && m.nBack <= NB_HI, `${f(m.nBack)} x, the furthest ${W('nBack')}`);
 }
 
 // ---- the whole fleet in the dry ----
