@@ -52,15 +52,25 @@ check('track: the lap 6.57 km (5-10 km of flowing city streets), within 2 % of t
 }
 
 // 3. the streets and the barriers of a street race: Whitehall 14 m, the Strand and the embankment 13.2 m, the narrower streets behind the
-// embankment 10.4 m, the tight turn's two carriageways 11.2 m (kept apart by the barriers between them); the barriers all round the lap
-// 1.5-8 m past the asphalt's edge (the junctions' mouths the widest)
+// embankment 10.4 m, the tight turn 11.2 m, 9.2 m where its two legs run ~12 m apart; the barriers all round the lap 1.0-8 m past the
+// asphalt's edge (1.0 m only between those two legs, the junctions' mouths the widest), and no barrier of one leg on the other's asphalt
 {
   const wAt = (s) => T.wa[T.idx(T.startS + s)], d = (n) => T.names.find(q => q.n === n).d;
   let near = 1e9, far = 0; for (let i = 0; i < T.N; i++) { const w = T.wa[i]; near = Math.min(near, T.bl[i] - w, T.br[i] - w); far = Math.max(far, T.bl[i] - w, T.br[i] - w); }
-  check('streets: Whitehall 14 m wide, the Strand and the embankment 13.2 m, the streets behind the embankment 10.4 m, the tight turn 11.2 m',
-    Math.abs(wAt(100) - 7) < 0.05 && Math.abs(wAt(6450) - 7) < 0.05 && Math.abs(wAt(1200) - 6.6) < 0.05 && Math.abs(wAt(2700) - 6.6) < 0.05 && Math.abs(wAt(d('Za nabrežjem') + 100) - 5.2) < 0.05 && Math.abs(wAt(d('Ostri obrat')) - 5.6) < 0.05,
-    [100, 1200, 2700, d('Za nabrežjem') + 100, d('Ostri obrat'), 6450].map(s => (2 * wAt(s)).toFixed(1)).join(' / ') + ' m');
-  check('barriers: all round the lap, 1.5-8 m past the edge of the asphalt (a street race: no run-off areas)', near >= 1.5 && far <= 8, `${near.toFixed(2)} .. ${far.toFixed(2)} m`);
+  check('streets: Whitehall 14 m wide, the Strand and the embankment 13.2 m, the streets behind the embankment 10.4 m, the tight turn 11.2 m, 9.2 m where its legs run side by side',
+    Math.abs(wAt(100) - 7) < 0.05 && Math.abs(wAt(6450) - 7) < 0.05 && Math.abs(wAt(1200) - 6.6) < 0.05 && Math.abs(wAt(2700) - 6.6) < 0.05 && Math.abs(wAt(d('Za nabrežjem') + 100) - 5.2) < 0.05 && Math.abs(wAt(4270) - 5.6) < 0.05 && Math.abs(wAt(4300) - 4.6) < 0.05 && Math.abs(wAt(4410) - 4.6) < 0.05,
+    [100, 1200, 2700, d('Za nabrežjem') + 100, 4270, 4300, 4410, 6450].map(s => (2 * wAt(s)).toFixed(1)).join(' / ') + ' m');
+  check('barriers: all round the lap, 1.0-8 m past the edge of the asphalt (a street race: no run-off areas)', near >= 0.99 && far <= 8, `${near.toFixed(2)} .. ${far.toFixed(2)} m`);
+  // each barrier point against the road's axis elsewhere on the lap (over 30 m along it, under 4 m of height)
+  let worst = 1e9, wS = 0;
+  for (let i = 0; i < T.N; i++) for (const sd of [1, -1]) {
+    const o = sd > 0 ? T.br[i] : T.bl[i], bx = T.px[i] + T.nx[i] * sd * o, bz = T.pz[i] + T.nz[i] * sd * o;
+    for (let j = 0; j < T.N; j++) {
+      const g = Math.abs(i - j); if (Math.min(g, T.N - g) * T.ds < 30 || Math.abs(T.hy[i] - T.hy[j]) > 4) continue;
+      const m = Math.hypot(T.px[j] - bx, T.pz[j] - bz) - T.wa[j]; if (m < worst) { worst = m; wS = i * T.ds; }
+    }
+  }
+  check('barriers: none of one stretch on the asphalt of another (the two legs of the tight turn)', worst > 0.5, `nearest ${worst.toFixed(2)} m from the other road's edge, at ${Math.round(wS)} m`);
 }
 
 // 4. the world's data (js/data/london.js: OpenStreetMap): the Thames, the bridge, the buildings, the landmarks under descriptive labels

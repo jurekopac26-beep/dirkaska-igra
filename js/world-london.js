@@ -174,7 +174,8 @@
     /* ---- the verges between the asphalt, the blocks and the pavements (paving, lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + 0.8, 0.0), lift(bar + 3.0, -0.12)];
+      let out = 3.0; for (let o = 0.3; o < 3.05; o += 0.1) { const q = side * (bar + o), nn = nrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q), di = Math.abs(nn.i - i); if (nn.i >= 0 && nn.dd < 0.1 && Math.min(di, T.N - di) > 10) { out = o; break; } }   // (the tight turn's legs: only out to the other leg's barrier)
+      return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + Math.min(0.8, out - 0.1), 0.0), lift(bar + out, -0.12)];
     };
 
     const scen = new Chunks(192);
@@ -244,6 +245,15 @@
       }
     }
 
+    // on the course, or up to 0.6 m past its barriers; the parts [from, to] (shares) of a wall a-b that are not
+    const onRoad = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 0.6; };
+    const offRoad = (ax, az, bx, bz, len) => {
+      const q = nrNear((ax + bx) / 2, (az + bz) / 2); if (q.i < 0 || q.dd > len / 2 + 0.6) return [[0, 1]];
+      const n = Math.max(2, Math.ceil(len / 0.4)), out = []; let f = -1;
+      for (let i = 0; i <= n; i++) { const on = onRoad(ax + (bx - ax) * i / n, az + (bz - az) * i / n); if (!on && f < 0) f = i; if (f >= 0 && (on || i === n)) { const e = on ? i - 1 : n; if (e > f) out.push([f / n, e / n]); f = -1; } }
+      return out;
+    };
+
     /* ---- the embankment: the granite river wall within ~90 m of the road, its parapet, the lamps on it; a paved strip behind it ---- */
     let nQuay = 0; const quayStrips = [];   // (the paving behind the river wall: built with the terrain tiles, in their colours)
     {
@@ -257,8 +267,9 @@
         g.quadO([ia[0], RIVER - 3.4, ia[1]], [ib[0], RIVER - 3.4, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
         const nA = nrNear(ax, az), nB = nrNear(bx, bz), wA = clamp(Math.min(9, nA.dd - 0.8), 0, 9), wB = clamp(Math.min(9, nB.dd - 0.8), 0, 9);
         if (wA > 0.5 || wB > 0.5) quayStrips.push([[ia[0], ya, ia[1]], [ia[0] + nx * wA, ya, ia[1] + nz * wA], [ib[0] + nx * wB, yb, ib[1] + nz * wB], [ib[0], yb, ib[1]]]);
-        box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 1.0 + Math.abs(ya - yb), 0.6, Math.atan2(bz - az, bx - ax), stD, cop);   // (the parapet)
-        accL += len; if (accL > 27 && nrDist(mx, mz) < 70 && !inBand(mx, mz, 2)) { accL = 0; lamp(scen.get(mx, mz), mx - nx * 0.2, Math.max(ya, yb) + 0.9, mz - nz * 0.2, 3.6); }
+        for (const [f0, f1] of offRoad(ax, az, bx, bz, len)) { const u = (f0 + f1) / 2, l = (f1 - f0) * len;   // (the parapet: open where the course runs onto a bridge)
+          box(g, ax + (bx - ax) * u - nx * 0.2, Math.min(ya, yb) - 0.05, az + (bz - az) * u - nz * 0.2, l + (l > len - 0.01 ? 0.1 : 0), 1.0 + Math.abs(ya - yb), 0.6, Math.atan2(bz - az, bx - ax), stD, cop); }
+        accL += len; if (accL > 27 && nrDist(mx, mz) < 70 && !inBand(mx, mz, 2) && !onRoad(mx, mz)) { accL = 0; lamp(scen.get(mx, mz), mx - nx * 0.2, Math.max(ya, yb) + 0.9, mz - nz * 0.2, 3.6); }
         nQuay++;
       }
       gq.addTo(root, matV, true, true);
@@ -520,10 +531,11 @@
       for (let q = 0; q + 1 < pts.length; q++) {
         const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || nrDist(mx, mz) > 40 || isWater(mx, mz)) continue;
-        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
-        if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
-        else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.2, 0.08, ang, [0.12, 0.12, 0.13], null, true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, 1.4, 0.45, ang, [0.72, 0.7, 0.65], [0.78, 0.76, 0.72], true);
+        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz), col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : null;
+        for (const [f0, f1] of offRoad(ax, az, bx, bz, len)) { const u = (f0 + f1) / 2, x = ax + (bx - ax) * u, z = az + (bz - az) * u, l = (f1 - f0) * len, e = l > len - 0.01 ? 1 : 0;   // (not over the course)
+          if (k === 2) box(g, x, y - 0.2, z, l + 0.3 * e, 1.4, 1.0, ang, col, [0.3, 0.42, 0.22], true);
+          else if (k === 3) box(g, x, y, z, l + 0.1 * e, 1.2, 0.08, ang, [0.12, 0.12, 0.13], null, true);
+          else box(g, x, y - 0.4, z, l + 0.2 * e, 1.4, 0.45, ang, [0.72, 0.7, 0.65], [0.78, 0.76, 0.72], true); }
       }
     }
 

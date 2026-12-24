@@ -21,13 +21,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xcfd6dd, sun: 0xfff0dc, sunI: 1.1, sky: 0xbdd0e4, gnd: 0x6a6964, hemiI: 0.66, tint: [1.0, 1.0, 1.01], sat: 1.0, sunOff: [-60, 74, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // London: a bright spring day with a little haze over the river, the sun from the south-west
     say: 'London',
     id: 'london', name: 'London, Anglija', theme: 'london', laps: 2, halfWidth: 7.0,
+    recId: 'london2',   // (the road made longer, 6.57 km: its records and ghost apart from the old 1.81 km road's)
     desc: "Mestna proga skozi središče Londona: start na Whitehallu, okrog Trafalgarskega trga in čez njegovo severno teraso, po Strandu do Aldwycha, strmo navzdol do Temze in ob nabrežju, skozi ulice za nabrežjem, mimo urnega stolpa čez Westminstrski most, ostri obrat in ob reki do Lambethskega mostu, nazaj čez reko po Millbanku in okrog Parlamentarnega trga na Whitehall. Ograje ulične dirke, 6,6 km.",
     en: { name: 'London, England', desc: "A city race through the centre of London: the start on Whitehall, round Trafalgar Square and across its north terrace, along the Strand to Aldwych, steeply down to the Thames and along the embankment, through the streets behind it, past the clock tower over Westminster Bridge, a tight turn and along the far bank to Lambeth Bridge, back over the river along Millbank and round Parliament Square onto Whitehall. Street-race barriers, 6.6 km." },
     start: [6.6, -0.2], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: 6.57,
     rivals: 11,
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the flying start's column keeps its cars ~0.8 s apart, which on the long fast straights is ~45 m a car, and it is 4/5 of a lap at most: with 34 rivals already two formula cars stand on each other
     elev: LN_H.map((h, i) => [i / LN_H.length, h / 10]),
-    widths: [[0.0, 7.0], [434.2, 7.0], [458.2, 6.6], [790.5, 6.6], [814.5, 6.6], [1935.9, 6.6], [1959.9, 5.2], [2236.1, 5.2], [2260.1, 6.6], [3000.2, 6.6], [3024.2, 5.2], [3336.9, 5.2], [3360.9, 6.6], [3746.5, 6.6], [3770.5, 7.0], [4199.5, 7.0], [4223.5, 5.6], [4448.4, 5.6], [4472.4, 6.0], [5194.6, 6.0], [5218.6, 6.2], [5868.8, 6.2], [5892.8, 6.6], [6313.5, 6.6], [6337.5, 7.0], [6570.5, 7.0]],
+    widths: [[0.0, 7.0], [434.2, 7.0], [458.2, 6.6], [790.5, 6.6], [814.5, 6.6], [1935.9, 6.6], [1959.9, 5.2], [2236.1, 5.2], [2260.1, 6.6], [3000.2, 6.6], [3024.2, 5.2], [3336.9, 5.2], [3360.9, 6.6], [3746.5, 6.6], [3770.5, 7.0], [4199.5, 7.0], [4223.5, 5.6], [4270, 5.6], [4282, 4.6], [4318, 4.6], [4330, 5.6], [4380, 5.6], [4392, 4.6], [4428, 4.6], [4440, 5.6], [4448.4, 5.6], [4472.4, 6.0], [5194.6, 6.0], [5218.6, 6.2], [5868.8, 6.2], [5892.8, 6.6], [6313.5, 6.6], [6337.5, 7.0], [6570.5, 7.0]],
+    walls: [[4274, 4322, 1, 1.0, 14], [4383, 4436, 1, 1.0, 14]],   // (the two legs of the tight turn, ~12 m apart: the barriers between them right by the road, back to back)
     // places and corners on the HUD ([label, x, z, the commentator's lines]; the descriptive labels have their English in js/lang.js)
     names: [
       ["Whitehall", 5.5, -20.2, ["Up Whitehall, flat out!", "Along Whitehall, the square ahead!"]],

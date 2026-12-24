@@ -126,12 +126,18 @@ WIDTHS = [  # [from, to, half width]
     (6153, 6606, 6.6),     # round Parliament Square
     (6606, 1e9, 7.0),      # Parliament Street, Whitehall to the line
 ]
+# the two legs of the tight turn run ~12 m apart for ~35 m (metres on the game line): there the road is 9.2 m wide and the barriers between the legs stand
+# 1 m past the asphalt (def.walls), back to back, so neither leg's barrier stands on the other one's road
+HP_HW = 5.6; PINCH_HW = 4.6
+PINCH = [(4282, 4318), (4392, 4428)]
+WALLS = [[4274, 4322, 1, 1.0, 14], [4383, 4436, 1, 1.0, 14]]
 def widths(Ln, sc):
     K = []
     for a, b, hw in WIDTHS:
         a = GMAP(a) if a > 0 else 0.0; b = GMAP(b) if b < L else Ln
         K.append([round(a + (12 if a > 0 else 0), 1), hw]); K.append([round(b - (12 if b < Ln else 0), 1), hw])
-    return K
+    for a, b in PINCH: K += [[a - 12, HP_HW], [b + 12, HP_HW], [a, PINCH_HW], [b, PINCH_HW]]
+    return sorted(K, key=lambda q: q[0])
 
 # ---- names on the HUD ([label, s on the tool's line, the commentator's lines]): streets, squares and plain descriptions only (no people;
 #      the embankment's name and the avenue's are after people, so plain descriptions there). English of the descriptive ones: js/lang.js ----
@@ -197,6 +203,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xcfd6dd, sun: 0xfff0dc, sunI: 1.1, sky: 0xbdd0e4, gnd: 0x6a6964, hemiI: 0.66, tint: [1.0, 1.0, 1.01], sat: 1.0, sunOff: [-60, 74, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // London: a bright spring day with a little haze over the river, the sun from the south-west
     say: 'London',
     id: 'london', name: 'London, Anglija', theme: 'london', laps: 2, halfWidth: 7.0,
+    recId: 'london2',   // (the road made longer, %(km)s km: its records and ghost apart from the old 1.81 km road's)
     desc: %(desc)s,
     en: { name: 'London, England', desc: %(desc_en)s },
     start: [%(sx)s, %(sz)s], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: %(km)s,
@@ -204,6 +211,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the flying start's column keeps its cars ~0.8 s apart, which on the long fast straights is ~45 m a car, and it is 4/5 of a lap at most: with 34 rivals already two formula cars stand on each other
     elev: LN_H.map((h, i) => [i / LN_H.length, h / 10]),
     widths: %(widths)s,
+    walls: %(walls)s,   // (the two legs of the tight turn, ~12 m apart: the barriers between them right by the road, back to back)
     // places and corners on the HUD ([label, x, z, the commentator's lines]; the descriptive labels have their English in js/lang.js)
     names: [
 %(names)s
@@ -211,7 +219,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), lh=lh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), widths=json.dumps(widths(Ln, sc)),
+''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), lh=lh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), widths=json.dumps(widths(Ln, sc)), walls=json.dumps(WALLS),
            names='\n'.join(names), pts=pts, sx=f1(round(P[0, 0], 1)), sz=f1(round(P[0, 1], 1)))
     path = os.path.join(ROOT, 'js', 'tracks', 'london.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the sea' % (hk.min(), hk.max()))
