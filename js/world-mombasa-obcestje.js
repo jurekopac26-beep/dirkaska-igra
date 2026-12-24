@@ -145,6 +145,7 @@
           P = R; [cx, cz] = mid(P);
         }
         if (inFort(cx, cz, 2)) return;
+        if (mt < 0) return onCell(cx, cz, C);   // (nothing laid, only the squares told)
         const t = rbAt(mt);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3 * C * C) { const a = cor(t, sx, sz), b = cor(t, sx + C, sz), c = cor(t, sx + C, sz + C), d = cor(t, sx, sz + C); t.rb.I.push(a, d, b, c, b, d); }
         else { const s = sx + sz + C; tris(t, clipHP(P, -1, -1, s) || [0, 0, 0, 0, 0, 0]); tris(t, clipHP(P, 1, 1, -s) || [0, 0, 0, 0, 0, 0]); }
@@ -164,7 +165,24 @@
     // the car parks and the ponds keep everything off for good; the lawns only the houses (their circles shrink to nothing in open())
     const held = new Set(), hold = (x, z, r) => { const e = { x, z, r, held: true };
       for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); held.add(k); } };
-    for (const Q of PARK) lay(Q, PARK_B ? 1 : 0, PARK_B ? murramAt : asphaltAt, 0.08, PARK_B ? 4 : 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.parkCells++; }, [[fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
+    // the asphalt's edge by the barriers (the car parks', the other carriageway's) follows the barrier's own line, straight from sample to sample as
+    // the fence is drawn (nrNear's distance steps with each sample where the barrier widens: the asphalt's edge came out notched there, the other
+    // carriageway's, right, 510-570 m, and a car park's, right, 1034-1100 m); the same 0.8 m beyond it
+    const T = A.T, fBar = (x, z) => {
+      const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd > 6) return (i < 0 ? 99 : n.dd) - 0.8;
+      const s = n.lat > 0 ? 1 : -1, B = s > 0 ? T.br : T.bl, N = T.N, at = (k) => { k = T.open ? Math.max(0, Math.min(N - 1, k)) : ((k % N) + N) % N; return [T.px[k] + T.nx[k] * s * B[k], T.pz[k] + T.nz[k] * s * B[k]]; };
+      let b = 1e9, sg = 1, p = at(i - 4);
+      for (let k = i - 3; k <= i + 4; k++) {
+        const q = at(k), dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))), ex = x - p[0] - t * dx, ez = z - p[1] - t * dz, d = Math.hypot(ex, ez);
+        if (d < b) { b = d; sg = (ex * T.nx[i] + ez * T.nz[i]) * s < 0 ? -1 : 1; }
+        p = q;
+      }
+      return sg * b - 0.8;
+    };
+    for (const Q of PARK) {
+      lay(Q, -1, null, 0, 1, (x, z, C) => { exclPush(x, z, 0.75 * C); st.parkCells++; }, [[fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);   // (closed to the plants up to the distance's edge, as before: else every plant after it moves)
+      lay(Q, PARK_B ? 1 : 0, PARK_B ? murramAt : asphaltAt, 0.08, PARK_B ? 4 : 3, () => {}, [[fBar, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
+    }
     const segO = (W, x, z) => { let b = 1e9; for (let k = 1; k + 3 < W.length; k += 2) { const ax = W[k], az = W[k + 1], vx = W[k + 2] - ax, vz = W[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))); b = Math.min(b, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return b; };
     const SRW = (stranske || []).map(c => [c[3] / 2 + 0.3].concat(c[6]));   // (the side roads' strips, def.stranske: no lawn on them)
     const fStr = (x, z) => { let b = 1e9; for (const W of SRW) b = Math.min(b, segO(W, x, z) - W[0]); return b; };
@@ -177,19 +195,6 @@
     const fWays = (Ws) => (x, z) => { let b = -1e9; for (const W of Ws) b = Math.max(b, W[0] - segO(W, x, z)); return b; };
     const fOut = (x, z) => { let b = 1e9; for (const Q of PARK) b = Math.min(b, segD(Q, x, z) * (inQ(Q, x, z) ? -1 : 1)); for (const Q of LAWN) b = Math.min(b, segD(Q.slice(1), x, z) * (inQ(Q.slice(1), x, z) ? -1 : 1)); return b; };
     const roadAt = (x, z) => asphaltAt(x, z).map(c => c * 0.9);
-    // the other carriageway's edge by the barriers follows the barrier's own line, straight from sample to sample as the fence is drawn (nrNear's distance
-    // steps with each sample where the barrier widens, right, 510-570 m: the asphalt's edge came out notched there); the same 0.8 m beyond it
-    const T = A.T, fBar = (x, z) => {
-      const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd > 6) return (i < 0 ? 99 : n.dd) - 0.8;
-      const s = n.lat > 0 ? 1 : -1, B = s > 0 ? T.br : T.bl, N = T.N, at = (k) => { k = T.open ? Math.max(0, Math.min(N - 1, k)) : ((k % N) + N) % N; return [T.px[k] + T.nx[k] * s * B[k], T.pz[k] + T.nz[k] * s * B[k]]; };
-      let b = 1e9, sg = 1, p = at(i - 4);
-      for (let k = i - 3; k <= i + 4; k++) {
-        const q = at(k), dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))), ex = x - p[0] - t * dx, ez = z - p[1] - t * dz, d = Math.hypot(ex, ez);
-        if (d < b) { b = d; sg = (ex * T.nx[i] + ez * T.nz[i]) * s < 0 ? -1 : 1; }
-        p = q;
-      }
-      return sg * b - 0.8;
-    };
     for (const Ws of ROAD.concat(RING, [OPP])) { if (!Ws.length) continue;
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (const W of Ws) for (let k = 1; k < W.length; k += 2) { x0 = Math.min(x0, W[k] - W[0]); x1 = Math.max(x1, W[k] + W[0]); z0 = Math.min(z0, W[k + 1] - W[0]); z1 = Math.max(z1, W[k + 1] + W[0]); }
@@ -245,8 +250,9 @@
       const m = new THREE.Mesh(rb.geometry(), matOf(mt)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = MAT[mt][1]; root.add(m); st.meshes++;
     }
     last = st;
-    const fRing = fWays([].concat(...RING, ROAD[2])), fOpp = fWays(OPP);   // (the pavements keep off the rings only, as before: the other carriageway is laid beyond the barriers, a pavement is not)
-    return { naCesti: (x, z) => fRing(x, z) > -1.5, naVoz: (x, z) => fOpp(x, z) > -1.5, naAsfaltu: (x, z, m) => fOpp(x, z) > -(m || 0), open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
+    const fRing = fWays([].concat(...RING, ROAD[2])), fOpp = fWays(OPP), fTla = fWays([].concat(...ROAD, ...RING, OPP));   // (fTla, polozeno: any asphalt laid here, the shoulder's outer edge goes under it: js/world-mombasa.js)
+    // (the pavements keep off the rings only, as before: the other carriageway is laid beyond the barriers, a pavement is not)
+    return { naCesti: (x, z) => fRing(x, z) > -1.5, naVoz: (x, z) => fOpp(x, z) > -1.5, naAsfaltu: (x, z, m) => fOpp(x, z) > -(m || 0), polozeno: (x, z) => fSea(x, z) > 0 && (fTla(x, z) > 0 || PARK.some(Q => inQ(Q, x, z))), open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
   };
 
   // the numbers into the world's stats (read by the tests)
