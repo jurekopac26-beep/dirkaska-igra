@@ -39,7 +39,9 @@ const LAYOUT = ([drive, taps]) => {
 
 for (const [w, h] of SIZES) {
   const tag = `${w}x${h}`;
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', {}, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
+  // (an open road, named: its flying start hands the car over at speed. The game's own first track is the shortest one, now a circuit:
+  // the race weekend's calendar first (menu-2 5a) and a standing start, on which the wheels spin at full throttle for seconds)
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'ghoufi' }, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i + 1, radiusX: 8, radiusY: 8, force: 1 })) });
   const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];

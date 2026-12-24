@@ -26,7 +26,7 @@ try {
     const words = text.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
     const sl = new Set(['je', 'za', 'se', 'pri', 'od', 'ki', 'ni', 'ga', 'tvoj', 'tvoja', 'tvoje', 'proga', 'progo', 'dirka', 'dirko', 'krog', 'kroga', 'krogi', 'krogov', 'mesto', 'nazaj', 'naprej', 'vklop', 'izklop', 'nastavitve',
       'prvenstvo', 'kariera', 'lestvica', 'avto', 'voznik', 'gume', 'dež', 'suho', 'zavora', 'plin', 'kamera', 'začni', 'izberi', 'ponovi', 'glavni', 'meni', 'naj', 'čas', 'rekord', 'točke', 'zmaga', 'cilj']);
-    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))];
+    return [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))];
   }, extra || null);
 
   // 1. the title
@@ -179,7 +179,7 @@ try {
       const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => { const t = a.split(/\s+/).filter(w => !names.has(w)).join(' '); return /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(t); });   // (a car's own name, MIŠKA, is no Slovenian word)
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
-        sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
+        sl: [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
     });
     await gctx.close();
     T.check('the garage in English: Career / Free, Choose a track, "Previous car", no Slovenian word or label on the page, no Slovenian through tr()', g9.lang === 'en' && /Career/.test(g9.modes) && /Free/.test(g9.modes) &&
