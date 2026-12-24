@@ -277,10 +277,12 @@
       const g = chunk(x, z); if (!g) return;
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);
+    // (a mapped tree gives way only to a side road and to a house's own footprint, not to the round clearings the scattered plants keep)
+    const inHouse = (x, z) => HOUSES.some(b => { const c = Math.cos(b.ang), w = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(c * dx + w * dz) < b.L / 2 + 0.8 && Math.abs(c * dz - w * dx) < b.W / 2 + 0.8; });
     st.park = 0; for (const p of PARKS) st.park += park(chunk, p);
     for (const r of ROWS) for (let j = 0; j + 3 < r.length; j += 2) {
       const ax = r[j], az = r[j + 1], bx = r[j + 2], bz = r[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 7));
-      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (excluded(x, z) || !clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
+      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (excluded(x, z, 2) || inHouse(x, z) || !clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
         breadfruit(g, x, caGround(x, z), z, rpHash(i, j + 5) * 0.6, r_); st.row++; }
     }
     st.house = nHouse; if (k.out) k.out.vaoala = st;

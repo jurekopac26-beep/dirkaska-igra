@@ -35,7 +35,7 @@ Ob cesti (`js/world-vaoala.js`, samo za Vaoalo, na vrhu skupne okolice prelazov)
   - **ustja stranskih cest** (`def.stranske`, `tools/cesta/izvoz.py`): deset cest in dovozov iz OpenStreetMap, 479 m levo ter 570, 687, 739, 822, 909, 1145, 1269, 1533 in 1808 m desno (prej ni bilo nobenega). Dovoz pri 739 m gre točno med dvema živima mejama s karte. Širine (5,5 in 3,5 m) so po razredu ceste, karta jih ne navaja; dovoz pri 822 m je na karti dolg le ~30 m in tam zbledi v travo. Talne oznake na ustjih: vrstica Samoa v `js/data/drzave.js`;
   - **dve parkirišči** (`amenity=parking`, poti 1458857455 in 1480468707), brez avtov; prodnata podlaga je predpostavka;
   - **lege po karti**: senčnici, stojnici, igrišče in vrste dreves premaknjeni za 1–3 m (stali so južno od karte; hiše so bile že točne);
-  - **risanje**: grmi krotona so zeleni z barvnimi listi (prej enobarvne krogle), streha senčnic nima več vzorca šahovnice, drevesa vrst ne rastejo več v hišah in na ustjih;
+  - **risanje**: grmi krotona so zeleni z barvnimi listi (prej enobarvne krogle), streha senčnic nima več vzorca šahovnice, drevesa vrst se umaknejo tlorisom hiš in ustjem;
   - **odprto vprašanje**: živa meja pri 742–776 m desno (pot 1502367700) stoji po karti 4–11 m od osi, torej pred varnostno ograjo, in nima trka: A pusti po karti (zdaj), B riši samo del za ograjo.
 - **Živali in stvari ob cesti** (`def.zivali`): črni in rožnati prašiči, kokoši, odprti *fale* in vodni zbiralniki ob hišah; oblaki so temnejši (`cloudTh` 0,22: sleme pogosto v nizkih oblakih).
 - **Zvoki okolja** (`js/sfx-okolje.js`): podnebje Upolu (13,9° J; murni ponoči, škržati podnevi), vasi Letava, Vaoala in hiše pod Lamoso (stavbe iz OpenStreetMap do 60 m od ceste), zvonova dveh cerkva ob cesti v Vaoali, ptice v gozdu.
