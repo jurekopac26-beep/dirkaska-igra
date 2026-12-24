@@ -130,3 +130,8 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Risanje** (telefon, prej in zdaj enako): povprečno 136 klicev na sliko (največ 209), 305 tisoč oglišč (največ 360 tisoč).
 - **Posnetki pred/po:** veja `slike/mombasa-faza-3-2412`. Novega vira ni.
 - **Golden:** ta pregled spremeni samo svet (`world` v `tests/golden/proge/mombasa.json`: mreži asfalta in bankine; `world.test.mjs` je bil pri progi rdeč že pred tem, od prejšnjih faz). Os in rob trka sta enaka, zato se vožnja in dirke ne spremenijo (golden dirk tu ni pognan). Osveži ga nočni golden.
+
+## Otoček v kanalu (24. 12. 2026, pregled P307)
+
+- Pri 3156 m levo je iz morja gledal otoček, ki ga v OpenStreetMap ni: dlje kot 25 m od obalne črte je o morju in kopnem odločal višinski model, njegov šum (0,6–1,3 m) pa je dal 46 celic kopnega na morski strani, 25–39 m od obale. Do 48 m od črte na njeni morski strani zdaj šteje kot morje vse pod 2 m (`seaD` v `js/world-mombasa.js`).
+- Samo videz: os, širina, višine, rob trka in tla do 24 m od osi so enaki kot prej. Preverja `tests/mombasa.test.js`. Novega vira ni.
