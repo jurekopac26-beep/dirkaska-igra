@@ -171,6 +171,9 @@
     if (!def.dem) { def.dem = ZD.dem; def.lc = ZD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), LAKE), props: [], farClip: true, ownTex: [], winMaps: [] };
+    // the night's street lamps (js/render.js floodlights): a warmer light, its pool on the road by the
+    // lamp's own post (off: 0.8 of the half width from the middle, not in mid-road), a little wider and softer
+    out.floodLook = { col: 0xffbf78, w: 3.7, k: 0.9, off: 0.8 };
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
@@ -1239,6 +1242,11 @@
         box(gs, x + dx * 14, y - 0.3, z + dz * 14, 0.7, 1.4, 2 * w + 0.7, ang, CONC, CONC);
         nPortal++;
       }
+      // the square left of the start and of the last 150 m (OSM: no area of its own; the ring is the footways around it: the pavement along
+      // the race's road, the path before the low block and the opera, the far edge under the trees), one stone floor of large grey slabs
+      const SQ = [[-28.5, -130.5], [-30.3, -119.5], [-27.6, -109.2], [-17.5, -86.3], [-4.6, -56.1], [6.7, -31.4], [8.4, -27.6], [21.5, 1.1], [36.7, -6.5], [40.6, -8.5], [49.9, -13.1], [65.9, -20.9], [82.3, -28.6],
+        [98.3, -36.1], [96.6, -40], [91, -73.8], [87.6, -78.2], [81.6, -87.8], [36.7, -139.2], [11, -159.7], [-0.6, -152.1], [-10.3, -146.1], [-25, -136.9]];
+      const inSq = (x, z) => inPoly(SQ, x, z) && inPoly(SQ, x + 2.5, z) && inPoly(SQ, x - 2.5, z) && inPoly(SQ, x, z + 2.5) && inPoly(SQ, x, z - 2.5);   // (well inside: the paths across it are the floor itself)
       // the footways, the pavements, the cycle tracks (asphalt, or their paving) and the steps (stone, their noses), under the streets
       for (const [kd, wd, sf, pf] of SD.foot || []) {
         const pts = flat2(pf); if (pts.length < 2) continue;
@@ -1247,7 +1255,7 @@
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len;
           for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz)) continue;
+            const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz) || (kd !== 2 && inSq(mx, mz))) continue;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
             if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY); const nd = dl > FS ? 1.05 : 0.35;
               for (let e = Math.ceil(ss + t / nd) * nd - ss; e < t1; e += nd) { const ex = ax + tx * e, ez = az + tz * e, n2 = lerpN(VN[k], VN[k + 1], e / len); band(gk.get(mx, mz), ex, ez, ex + tx * 0.07, ez + tz * 0.07, [n2[0], n2[1], n2[0], n2[1]], [W, -W], 0.045, [NOSE], 0, surfY); } }
@@ -1262,15 +1270,16 @@
         for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = a[0] * cx + a[1] * cz - v, fb = b[0] * cx + b[1] * cz - v; if (fa >= 0) Q.push(a);
           if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); Q.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
         P = Q; if (P.length < 3) return P; } return P; };
-      for (const [sf, pf] of SD.ped || []) {
-        const R = flat2(pf); if (R.length < 3) continue; const [gS, col0, us] = surfOf(sf), col = sf ? col0 : FCOL, C = 4; let drew = false;
+      const SQC = [0.69, 0.7, 0.68];   // (the square's quartzite: grey with a green cast)
+      for (const [sf, pf, sq] of (SD.ped || []).concat([[2, SQ.flat(), 1]])) {
+        const R = flat2(pf); if (R.length < 3) continue; const [gS, col0, us0] = surfOf(sf), col = sq ? SQC : sf ? col0 : FCOL, us = sq ? 1 / 42 : us0, C = sq ? 8 : 4, up = sq ? 0.055 : 0.04; let drew = false;
         const xs = R.map(p => p[0]), zs = R.map(p => p[1]);
         for (let i = Math.floor(Math.min(...xs) / C); i <= Math.floor(Math.max(...xs) / C); i++) for (let j = Math.floor(Math.min(...zs) / C); j <= Math.floor(Math.max(...zs) / C); j++) {
           const cx = (i + 0.5) * C, cz = (j + 0.5) * C; if (nrDist(cx, cz) > FD || isWater(cx, cz) || nrNear(cx, cz).dd < 3.5) continue;
           const Q = clipC(R, i * C, j * C, (i + 1) * C, (j + 1) * C); if (Q.length < 3) continue;
-          const P = Q.map(([x, z]) => [x, surfY(x, z, 0.04), z]), g = gS.get(cx, cz); for (let k = 1; k + 1 < P.length; k++) tUp(g, P[0], P[k], P[k + 1], col, col, col, us);
+          const P = Q.map(([x, z]) => [x, surfY(x, z, up), z]), g = gS.get(cx, cz); for (let k = 1; k + 1 < P.length; k++) tUp(g, P[0], P[k], P[k + 1], col, col, col, us);
           drew = true; }
-        if (drew) nPed++;
+        if (drew && !sq) nPed++;
       }
       ga.addTo(root, aMat, false, true); gk.addTo(root, lMat, false, true); sideGp = gp;   // (the paving: added with the quays' below, in the same cells)
     }
