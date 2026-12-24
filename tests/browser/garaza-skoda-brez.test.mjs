@@ -98,7 +98,7 @@ try {
         for (let o9 = 0; o9 + 8 < c.length; o9 += 9) if (gl(o9) && gl(o9 + 3) && gl(o9 + 6)) tri++; });
       out[id] = { tri, tris: (G.cur.v.glassTris || []).reduce((n, t) => n + t.length, 0), sipe: Core.panesOf(M).length }; }
     return out; });
-  T.check('K219: an empty list of panes where the built body has no triangle in the glass colours (the kart and the two open cars; the ORKAN\'s list empty too, its body\'s dark parts share the colour: the count shown; the control has glass and panes)', ['mravlja', 'srsen', 'hudournik'].every(id => stek[id].tri === 0 && stek[id].sipe === 0) && stek.formula.sipe === 0 && stek.kolibri.tri > 0 && stek.kolibri.sipe > 0, JSON.stringify(stek));
+  T.check('K219: an empty list of panes where the built body has no triangle in the glass colours (the kart and the two open cars; the ORKAN is not one of them: the glass of its mirrors, K209; the control has glass and panes)', ['mravlja', 'srsen', 'hudournik'].every(id => stek[id].tri === 0 && stek[id].sipe === 0) && stek.kolibri.tri > 0 && stek.kolibri.sipe > 0, JSON.stringify(stek));
   T.check('every kind of body: the damage shows, and the same model built whole after it is whole', Object.values(vsi).every(q => q.udrto > 50 && q.vid && q.potem === 0), JSON.stringify(vsi));
   // 5. painted: the paint mends the body and washes it, so the race's exact state goes too (its save and the car shown; the #1766 paint did it for the wreck only)
   await page.goto(srv.base + '/garaza.html?car=jelen');

@@ -25,7 +25,8 @@ const out = (c) => c.pane.out.reduce((s, v) => s + (v ? 1 : 0), 0);
 const wheelOff = (c) => ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'].some(w => c.lost[w]);
 const WRECK = 0.96, PM_WRECK = 0.75;
 // the vehicles with no glass at all (#2098 K219: an empty list, sipe: []; part 8) and all the others (GLASS: the rules of the panes are theirs)
-const BREZ = ['formula', 'hudournik', 'mravlja', 'srsen'], GLASS = ALL.filter(M => C.panesOf(M).length > 0);
+const BREZ = ['hudournik', 'mravlja', 'srsen']   // (the ORKAN is not one of them: its two mirrors' glass, K209)
+ , GLASS = ALL.filter(M => C.panesOf(M).length > 0);
 // a knock of k mean ones of that model at (u, w), fractions of its half length and half width (applyDamage multiplies by the model's dmgK)
 const knock = (K, c, k, u, w) => K.applyDamage(c, k / K.hitsOf(c.m) / (c.m.dmgK || 1), u * c.m.len / 2, w * c.m.wid / 2);
 // where the knocks land: around the body, the same for every model
@@ -309,7 +310,7 @@ function drive(K, tid, secs) {
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
 }
 
-// 8. K219 (#2098): the vehicles with no glass at all (the kart MRAVLJA, the open single-seaters SRŠEN 3, HUDOURNIK 26 and FORMULA ORKAN: no
+// 8. K219 (#2098): the vehicles with no glass at all (the kart MRAVLJA, the open single-seaters SRŠEN 3 and HUDOURNIK 26: no
 // glass triangle on their bodies) have an empty list: no pane, none counted, no group out for the garage's list of the damage (paneG;
 // js/game.js skodaOf: tests/browser/garaza-detajl.test.mjs) whatever the old groups (c.winOut) say; they are wrecked by the same knocks as
 // before. Every other vehicle: the same to the last bit, the panes too, as the copy this change started from (K219_BASE: SIPE_BASE if
@@ -353,7 +354,7 @@ function drive(K, tid, secs) {
     const defs = ALL.filter(M => BREZ.indexOf(M.id) < 0).filter(M => { const M2 = byId(B, M.id); return !M2 || JSON.stringify(M) !== JSON.stringify(M2) || JSON.stringify(C.panesOf(M)) !== JSON.stringify(B.panesOf(M2)) || JSON.stringify(C.partsOf(M)) !== JSON.stringify(B.partsOf(M2)); }).map(M => M.id);
     check(`K219: the other ${ALL.length - BREZ.length} vehicles: the model (every field), its panes and its parts the same as before`, !defs.length, few(defs));
     const defs4 = B4.filter(M => { const M2 = byId(B, M.id), a = Object.assign({}, M), b = Object.assign({}, M2); delete a.panes; delete b.panes; if (a.def) { a.def = Object.assign({}, a.def); delete a.def.sipe; } return JSON.stringify(a) !== JSON.stringify(b) || M2.panes !== undefined; }).map(M => M.id);
-    check('K219: the four without glass: the model the same as before but for the empty list (before: no list, the four old groups)', !defs4.length, few(defs4));
+    check('K219: the three without glass: the model the same as before but for the empty list (before: no list, the four old groups)', !defs4.length, few(defs4));
     const diff = [], hits = [], diff4 = [], hits4 = [], was = []; let tot = 0, tot4 = 0;
     for (const M of ALL) for (const seed of [3, 17, 29]) {
       const M2 = byId(B, M.id); if (!M2) { diff.push(M.id); break; } const bare = BREZ.indexOf(M.id) >= 0, a = rowF(C, M, seed, !bare), b = rowF(B, M2, seed, !bare);
@@ -362,11 +363,11 @@ function drive(K, tid, secs) {
     }
     check(`K219: the other ${ALL.length - BREZ.length} vehicles, three rows of knocks to the wreck each (${tot} knocks): the damage, the zones, the parts, each pane, the big knocks counted, the garage's groups and the kept wear the same as before to the last bit`, !diff.length, few(diff));
     check('K219: the others: the same count of knocks to the wreck', !hits.length, few(hits));
-    check(`K219: the four without glass (${tot4} knocks): the damage, the zones, the corners, the parts and the old groups the same as before to the last bit`, !diff4.length, few(diff4));
-    check('K219: the four without glass: wrecked by the same count of knocks as before', !hits4.length && tot4 > 0, few(hits4));
-    // before, the garage's groups of these four did show glass (what this change takes away)
+    check(`K219: the three without glass (${tot4} knocks): the damage, the zones, the corners, the parts and the old groups the same as before to the last bit`, !diff4.length, few(diff4));
+    check('K219: the three without glass: wrecked by the same count of knocks as before', !hits4.length && tot4 > 0, few(hits4));
+    // before, the garage's groups of these three did show glass (what this change takes away)
     for (const M of B4) { const c = car(B, byId(B, M.id)); for (let k = 0; k < 12; k++) knock(B, c, BIG, 1, 0); if (B.paneG(c).some(v => v)) was.push(M.id); }
-    check('K219: before, the garage\'s groups of the four did name glass (the fault this change removes)', was.length === B4.length, few(was));
+    check('K219: before, the garage\'s groups of the three did name glass (the fault this change removes)', was.length === B4.length, few(was));
     const tid = ['jezero', 'toskana'].find(id => C.TRACKS.some(d => d.id === id) && B.TRACKS.some(d => d.id === id));
     for (const set of ['crash', 'formula']) { if (!tid || !SETUPS[set]) continue;
       const run = (K) => { const orig = Math.random; try { Math.random = seeded(7); const race = makeRace(K, tid, (C2, tt) => SETUPS[set].opts(C2, tt, 'cs')); let s = ''; const m = Math.round(40 / DT);
