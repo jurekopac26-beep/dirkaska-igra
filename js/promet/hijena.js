@@ -101,7 +101,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         LD.band([[0.81, 0.07], [0.85, 0.07], [0.85, 0.74], [0.81, 0.74]], B, null, 0.009);
         LD.band([[0.5, 0.86], [1.12, 0.07], [1.12, 1], [0.45, 1]], P, null, 0.01);
         LD.band([[-2.07, 0.6], [0.47, 0.6], [0.47, 1], [-2.07, 1]], P, null, 0.01);   // (the high roof's panel over the windows)
-        for (const x of [-1.62, -1.0]) LD.band([[x - 0.035, 0.07], [x + 0.035, 0.07], [x + 0.035, 0.6], [x - 0.035, 0.6]], B, null, 0.009);   // (the pillars between the windows)
+        // (the passenger part: each window in its own black frame, the pillars between them in paint: they stay when the panes break)
+        for (const [v0, v1] of [[0, 0.05], [0.565, 0.6]]) LD.band([[-2.07, v0], [XQ, v0], [XQ, v1], [-2.07, v1]], B, null, 0.009);
+        for (const [xa, xb] of [[-2.07, -2.03], [-1.68, -1.56], [-1.06, -0.94], [-0.36, XQ]]) LD.band([[xa, 0.05], [xb, 0.05], [xb, 0.565], [xa, 0.565]], B, null, 0.009);
+        for (const [xa, xb] of [[-1.65, -1.59], [-1.03, -0.97], [-0.33, XQ]]) LD.band([[xa, 0], [xb, 0], [xb, 0.6], [xa, 0.6]], P, null, 0.01);
+        LD.band([[XQ - 0.036, 0], [XQ - 0.024, 0], [XQ - 0.024, 0.6], [XQ - 0.036, 0.6]], D, null, 0.011);   // (the sliding door's edge on its pillar)
         for (const x of [XQ - 0.03, XS]) LD.band([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.95], [x - 0.006, 0.95]], D, null, 0.007);
         LD.band([[XS - 0.006, 0.93], [XQ - 0.024, 0.93], [XQ - 0.024, 0.95], [XS - 0.006, 0.95]], D, null, 0.007);
         LD.band([[-2.06, 0.13], [XS, 0.13], [XS, 0.18], [-2.06, 0.18]], [0.2, 0.2, 0.21], null, 0.008);

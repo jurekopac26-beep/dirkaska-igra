@@ -104,7 +104,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
         LD.band([[XQ, VT], [2.2, VT], [2.2, VT + 0.025], [XQ, VT + 0.025]], B, null, 0.009);
         LD.band([[XQ, VT + 0.025], [2.2, VT + 0.025], [2.2, 1], [XQ, 1]], P, null, 0.01);
         LD.band([[XQ, 0], [-2.9, 0], [-2.9, 1], [XQ, 1]], P, null, 0.01);                       // (the rear corner pillar: paint)
-        for (const x of [-2.12, -1.28, -0.44, 0.36]) LD.band([[x - 0.045, 0], [x + 0.045, 0], [x + 0.045, VT], [x - 0.045, VT]], B, null, 0.009);   // (the pillars between the windows)
+        for (const x of [-2.12, -1.28, -0.44, 0.36]) { LD.band([[x - 0.065, 0], [x + 0.065, 0], [x + 0.065, VT], [x - 0.065, VT]], B, null, 0.009);   // (the pillars between the windows: each window in its own frame,
+          LD.band([[x - 0.035, 0.04], [x + 0.035, 0.04], [x + 0.035, VT], [x - 0.035, VT]], P, null, 0.01); }   // the pillar in paint: it stays when the panes break)
         LD.band([[XL0 - 0.06, 0], [XL0, 0], [XL0, VT], [XL0 - 0.06, VT]], B, [-1], 0.009);    // (the passenger door's frame)
         LD.band([[XL1, 0], [XR0 + 0.02, 0], [XR0 + 0.02, VT], [XL1, VT]], B, null, 0.009);    // (the pillar behind the driver's door; on the left the door's front frame)
         LD.band([[2.24, 0.9], [2.62, 0.06], [2.62, 1], [2.2, 1]], P, null, 0.01);               // (the A-pillar: paint, over the glass's edge)
