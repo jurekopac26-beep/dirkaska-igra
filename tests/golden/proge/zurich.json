@@ -153,22 +153,24 @@
  },
  "world": {
   "zurich": {
-   "meshes": 979,
-   "verts": 1971045,
+   "meshes": 987,
+   "verts": 1952016,
    "instances": 3325,
    "props": 0,
    "crowd": 7,
-   "world": "8d53c851",
+   "world": "af7ea908",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "df4b48ba",
+    "-:MeshLambertMaterial": "889b42f2",
     "-:MeshPhongMaterial": "5b663034",
     "crowd:MeshLambertMaterial": "28d67cc1",
     "ao:MeshBasicMaterial": "e605862",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
     "roadwear:MeshLambertMaterial": "ac1bc5ef",
-    "brakeBoards:MeshLambertMaterial": "313b5e9e"
+    "brakeBoards:MeshLambertMaterial": "313b5e9e",
+    "life:MeshLambertMaterial": "1d34d53e",
+    "life:MeshBasicMaterial": "25fb8e0a"
    }
   }
  }
