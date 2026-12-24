@@ -630,6 +630,7 @@
     const bankS = (i) => !!L.bankS && i * T.ds >= sStart + L.bankS[0] && i * T.ds <= sStart + L.bankS[1], ebAt = (i) => L.embank || (bankS(i) ? 0.9 : 0);
     const bkMore = (L.bkMore || []).map(([a, b, k]) => [T.idx(sStart + a), T.idx(sStart + b), k]), bkS = (i) => { for (const m of bkMore) if (i >= m[0] && i <= m[1]) return m[2]; return 1.2; };   // (L.bkMore, Kanaba's:
     // [from, to (m of the race, along the upper leg), the least slope between the legs that still gets a wall]: there the wall goes on over a gentler slope too, not a wall for a part and a bank for the rest)
+    const flatV = (i, side) => !!L.flatV && L.flatV.some(([a, b, sd]) => sd === side && i * T.ds >= sStart + a && i * T.ds <= sStart + b);   // (L.flatV: [[from, to, side], ...] in m after the start line: no ditch beside a car park, the verge at the road's level, Šipka's; the look only)
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
@@ -828,7 +829,7 @@
         const m = (o0 + t) / 2, g = gAt(t); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -L.bkCap], [m, Math.max((g - L.bkCap) / 2, gAt(m)) + 0.03], [t, g + 0.03]]; }
       if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03, bankS(i) ? overMid(gAt, o0, d) : -99)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (fw || (gAt(bar + 0.45) < -2.6 && !(wlNo && wlNo[side > 0 ? 1 : 0][i])) || (wlOn && wlOn[side > 0 ? 1 : 0][i])) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      if (RN || bankS(i)) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (RN || bankS(i) || flatV(i, side)) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], GLB ? [bar + 1.15, gAt(bar + 1.15) + 0.05] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (GLB: the ditch's far lip on the ground, not a ridge up to 2 m over it where the ground falls away behind the barrier)
     // L.vergeSoft: where a bend is tighter than its verge is wide the barrier's line loops over itself: the samples whose barrier point lies on the verge
     // of the road a little before or after (at about its height or under it). Their rail, wall and ditch would stand in the grass inside the bend: not drawn
@@ -1760,7 +1761,11 @@
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's; L.blend: on its steeper slope a crag as tall as the slope is steep, no slab hanging over it)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = (2 + RV() * 4) * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qs = L.blend && !L.cragK ? Math.min(1.2, caSlope(qx, qz)) : 0, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : r0 * 0.5 * qs); if (vrNear(qx, qz).dd < r0 + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
+        for (let q = 0; q < n; q++) { const rF = 2 + RV() * 4, r0 = rF * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qs = L.blend && !L.cragK ? Math.min(1.2, caSlope(qx, qz)) : 0, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : r0 * 0.5 * qs); if (vrNear(qx, qz).dd < (L.cragSeat ? rF : r0) + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
+          if (L.cragSeat) {   // (L.cragSeat, Šipka's: the same crags stand as at full size (the same draws: nothing else moves), and each sits down to the lowest ground under it, no gap on its lower side)
+            const ry = r0 * (0.4 + RV() * 0.3), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, col = vary(b0, RV, 0.06), rr = Math.max(r0 * 1.3, rz) * 0.95; let lo = 1e9;
+            for (let k = 0; k < 8; k++) lo = Math.min(lo, caGround(qx + Math.cos(k * PI / 4) * rr, qz + Math.sin(k * PI / 4) * rr));
+            rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, Math.min(qy + r0 * 0.15, lo + ry * 0.6 - 0.1), qz, r0 * 1.3, ry, rz, rot, col, RV, 0.22); continue; }
           const ry = r0 * Math.max(0.4 + RV() * 0.3, qs), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, [cy, ry1] = sit(qx, qy + r0 * 0.15, qz, r0 * 1.3, ry, rz, rot, 0.22, 2.2);
           rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
@@ -1818,7 +1823,7 @@
     }
 
     API.vergeTop = vergeTop;   // (for L.extra and the edge files chained after it only)
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat, T, vp, addM, settTex: plSettTex });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
     API.vergeTop = null;
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */

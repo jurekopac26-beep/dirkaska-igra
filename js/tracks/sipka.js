@@ -74,8 +74,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     },
     start: [0, 0],
     // the side roads (def.sideRoads below, from OpenStreetMap: the main road going on straight over the saddle where the old road turns off;
-    // the path at the second hairpin is 1 m wide, no road; no names), a look only (js/world-prelaz.js: stubGeo): closed at the road's edge (sideClosed: the barrier straight
-    // across their mouths, no car turns in) and never felt by a car (sideLook: Track.query keeps the road's own surface)
+    // the path at the second hairpin is 1 m wide, no road; no names), a look only (js/world-prelaz.js: stubGeo): closed to the cars (sideClosed: the road's own limit runs
+    // straight across their mouths, ~15.6 m from the centre line at the main road's; an unseen limit, nothing is drawn there; no car turns in) and never felt by a car (sideLook: Track.query keeps the road's own surface)
     sideClosed: true, sideLook: true,
     // ---- podatki (tools/proga) ----
     alt: [1063,1307.4],
