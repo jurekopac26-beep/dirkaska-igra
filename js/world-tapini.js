@@ -120,7 +120,51 @@
         const size = r2 < 0.4 ? 0.45 + r3 * 0.6 : r2 < 0.75 ? 0.7 + r3 * 0.4 : 1.6 + r3 * 1.8, kl = lay(px, pz, size * (r2 < 0.75 ? 1.2 : 0.35)), g = kl ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06; if (g) st.slopePlants++;
         if (r2 < 0.4) shrub(g, px, y, pz, size * kl, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, size, FERN, kl); else sapling(g, px, y, pz, size * kl, YOUNG);
       } }
-    const n0 = root.children.length;
+    const n0 = root.children.length;   // (from here on the undergrowth's own chunks: NIZKA hides the far ones, below)
+    /* ---- the wall left of the road at the start (0-60 m): the undergrowth 'lay' leaves out there and the young growth the builder does not plant over
+       a slope of 1.2, so the bank stood bare between the plants at its foot and the trees (docs/proge/tapini.md, "Goli levi breg"). The same plants,
+       colours and sizes as on the bank beside it, the density counted per square metre of the ground itself, not of the map: undergrowth to 22 m from the
+       centre line, young growth to 50 m. A plant here lies in the plane of the ground under it (its axis is the ground's normal), so no side of it hangs; the
+       tree ferns stand upright with the foot of the stem in the ground. Lit as the wall is (its normal turned half up), so they do not shine out of it; no
+       shadow: the wall itself casts none, and theirs fell on the road through it. One mesh for the whole wall (one draw call) and a random stream of its own ---- */
+    {
+      const zid = new API.Chunks(65), W = rng(50689), WALL = [-12, 60, 14], SL = 1.2, D0 = 0.44, D1 = 0.32, D2 = 0.32 / 25, STEP = 1;   // (D0: rob's four inner rows; D1: between those and its two outer ones, by eye, an open face of the forest's edge; D2: the builder's young growth, 2 x 0.16 to every 5 x 5 m)
+      st.wall = 0;
+      const frame = (x, z) => { const a = (vrGround(x + 0.6, z) - vrGround(x - 0.6, z)) / 1.2, b = (vrGround(x, z + 0.6) - vrGround(x, z - 0.6)) / 1.2, sl = Math.hypot(a, b) || 1e-6, l = Math.hypot(1, sl);
+        const n = [-a / l, 1 / l, -b / l], k = Math.hypot(n[0] * 0.6, n[1] * 0.6 + 0.45, n[2] * 0.6);
+        return { sl, lit: [n[0] * 0.6 / k, (n[1] * 0.6 + 0.45) / k, n[2] * 0.6 / k], n, t: [-b / sl, 0, a / sl], u: [a / sl / l, sl / l, b / sl / l] }; };   // (n: the normal, t: level along the wall, u: up the wall)
+      // the point p + t a + u b + n h, brought to the ground first (a crease of the terrain's grid may run under the plant)
+      const on = (F, p, a, b, h) => { const q = [0, 1, 2].map((k) => p[k] + F.t[k] * a + F.u[k] * b); for (let k = 0; k < 3; k++) { const e = (vrGround(q[0], q[2]) - q[1]) * F.n[1]; for (let i = 0; i < 3; i++) q[i] += F.n[i] * e; } return q.map((v, i) => v + F.n[i] * h); };
+      const wFern = (g, F, p, L) => { const n = L < 0.95 ? 5 : 6, a0 = W() * TAU, c0 = [FERN[0] * 0.6, FERN[1] * 0.66, FERN[2] * 0.6], inn = on(F, p, 0, 0, -0.8), r0 = on(F, p, 0, 0, 0.02);
+        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (W() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + W() * 0.4), w = l * 0.21, h = l * (0.3 + W() * 0.12), c1 = vary(FERN, W, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+          const m1 = on(F, p, ca * l * 0.55 - sa * w, sa * l * 0.55 + ca * w, h), m2 = on(F, p, ca * l * 0.55 + sa * w, sa * l * 0.55 - ca * w, h), tp = on(F, p, ca * l, sa * l, l * 0.04);
+          g.triON(r0, m1, m2, F.lit, F.lit, F.lit, inn, c0, c1, c1); g.triON(m1, m2, tp, F.lit, F.lit, F.lit, inn, c1, c1, c2); }
+        st.ferns++; };
+      const wShrub = (g, F, p, r, col0) => { const n = 5, a0 = W() * TAU, sy = 0.95 + W() * 0.35, col = vary(col0, W, 0.16), cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
+        const top = on(F, p, (W() - 0.5) * r * 0.4, (W() - 0.5) * r * 0.4, r * sy), bot = on(F, p, 0, 0, -r * 0.5), c = on(F, p, 0, 0, r * sy * 0.3);
+        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + W() * 0.4), ca = Math.cos(a), sa = Math.sin(a), q = on(F, p, ca * rr, sa * rr, r * sy * (0.25 + W() * 0.3)); ring.push(q); const d = [F.lit[0] + (q[0] - c[0]) / r, F.lit[1], F.lit[2] + (q[2] - c[2]) / r], l = Math.hypot(d[0], d[1], d[2]); rn.push(d.map((v) => v / l)); }
+        for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.triON(top, ring[k], ring[j], F.lit, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); }
+        st.shrubs++; };
+      // a tree fern h tall: the stem upright, the fronds arching out of its top in the open air
+      const wTree = (g, F, p, h) => { const L = h * 0.42, n = 7, a0 = W() * TAU, yt = p[1] + h, c0 = [FERN[0] * 0.6, FERN[1] * 0.66, FERN[2] * 0.6], inn = [p[0], yt - L, p[2]], r0 = [p[0], yt, p[2]]; cyl(g, p[0], p[1] - 0.25 - 0.09 * F.sl, p[2], 0.09, h + 0.25 + 0.09 * F.sl, 5, STEM, null, 0.06);
+        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (W() - 0.5) * 0.4, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.85 + W() * 0.3), w = l * 0.2, m = l * (0.22 + W() * 0.1), c1 = vary(FERN, W, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+          const m1 = [p[0] + ca * l * 0.55 - sa * w, yt + m, p[2] + sa * l * 0.55 + ca * w], m2 = [p[0] + ca * l * 0.55 + sa * w, yt + m, p[2] + sa * l * 0.55 - ca * w], tp = [p[0] + ca * l, yt - l * 0.12, p[2] + sa * l];
+          g.triON(r0, m1, m2, F.lit, F.lit, F.lit, inn, c0, c1, c1); g.triON(m1, m2, tp, F.lit, F.lit, F.lit, inn, c1, c1, c2); }
+        st.ferns++; };
+      for (let s = Math.max(3, s0 + WALL[0]); s <= s0 + WALL[1] + WALL[2]; s += STEP) for (let o = 3.6; o < 50; o += STEP) {
+        const q = crAt(clamp(s + (W() - 0.5) * STEP, 2, sMax)), oo = o + (W() - 0.5) * STEP, x = q.px - q.nx * oo, z = q.pz - q.nz * oo, r1 = W(), r2 = W(), r3 = W(), F = frame(x, z);
+        if (F.sl <= SL || F.sl > 5) continue;
+        const v = s - s0 - WALL[1], fade = v > 0 ? 1 - v / WALL[2] : 1, area = STEP * STEP * Math.hypot(1, F.sl), young = D2 * area * fade, low = (oo < 6.4 ? D0 : oo < 22 ? D1 * Math.min(1, (24 - oo) / 9) : 0) * area * fade;
+        const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1); if (r1 > (young + low) * cover) continue;
+        const nn = vrNear(x, z); if (nn.d < oo - 0.5 || busy(x, z, 0.6) || vrWater(x, z).e > -4) continue;
+        const isLow = r1 > young * cover, far = oo > 7, isFern = r2 < (isLow ? 0.74 : 0.5), h = 2.2 + r3 * 2.6;
+        const size = !isLow ? (isFern ? h * 0.42 : 0.45 + r3 * 0.45) : isFern ? (far ? 0.95 + r3 * 0.5 : 0.6 + r3 * 0.5) : far ? 0.4 + r3 * 0.4 : 0.35 + r3 * 0.3;
+        if (nn.d < EDGE + 1.2 * size || (isLow && lay(x, z, 1.2 * size))) continue;   // (where 'lay' lets a plant stand, the rows above have planted already)
+        const g = zid.get(0, 0), p = [x, vrGround(x, z), z]; st.wall++;
+        if (!isLow && isFern) wTree(g, F, p, h); else if (isFern) wFern(g, F, p, size); else wShrub(g, F, p, size, isLow ? SHRUB : YOUNG);
+      }
+      API.ownRnd(() => zid.addTo(root, out.matV, false, true));
+    }
     API.ownRnd(() => und.addTo(root, out.matV, API.LOD.tier > 0, true));   // (NIZKA: the undergrowth casts no shadow)
     if (API.LOD.tier === 0) {   // NIZKA: and no chunk of it is drawn past FAR from the camera (a fern there is under two pixels on the phone)
       const FAR = 100, far = root.children.slice(n0).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
