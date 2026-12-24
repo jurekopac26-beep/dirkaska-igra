@@ -364,9 +364,11 @@ var DELI = (function () {
   const has = (id) => !!BUILD[id] || id === 'platisca';
   function build(K, id, n, m, M) { const b = BUILD[id]; if (!b || !m) return false; b(K, n, m, M); return true; }
   // a car's fitted parts as a vehicle can show them: an object of the elements DELI knows, options 1..16 (M: only those it has a mount for)
+  // (a vehicle's mounts: its def's; a model drawn without a kit (no def): js/deli/stari.js, DELI.old)
+  const mountsOf = (M) => (M && M.def && M.def.mounts) || (M && !M.def && DELI && DELI.old && DELI.old[M.id] && DELI.old[M.id].mounts) || null;
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
-    const mounts = M && M.def && M.def.mounts;
+    const mounts = mountsOf(M);
     for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= 1 && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
     return out;
   }
@@ -393,5 +395,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: mountsOf };
 })();

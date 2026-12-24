@@ -5554,7 +5554,7 @@ const Garage3D = (function () {
   }
   function mesh(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; if (parent) parent.add(m); return m; }
   // (whether the car draws element id's part fitted (js/deli.js: its vehicle has a place for it))
-  const deliOn = (cv, id) => typeof DELI !== 'undefined' && !!cv.spec.deli && !!DELI.clean({ [id]: cv.spec.deli[id] }, cv.M)[id];
+  const deliOn = (cv, id) => typeof DELI !== 'undefined' && !!cv.spec.deli && !!DELI.clean({ [id]: cv.spec.deli[id] }, cv.M)[id] && !(DELI.old && !cv.M.kit && DELI.old[cv.M.id] && (DELI.old[cv.M.id].undrawn || []).includes(id));
   // the parts for a level of each upgrade (a group in the body: they move with it); held in cv.parts[kind]
   function partsFor(cv, kind, lv) {
     const K = cv.kit, M = cv.M, grp = new THREE.Group(), v = cv.v;
@@ -5688,7 +5688,26 @@ const Garage3D = (function () {
   }
   function dropParts(grp) { if (!grp) return; for (const o of grp.userData.extra || []) disposeTree(o); disposeTree(grp); }   // (the rings on the wheels of their own too)
   function buildParts(cv) { for (const k of ['motor', 'gume', 'zavore', 'aero']) { if (cv.parts[k]) dropParts(cv.parts[k]); cv.parts[k] = partsFor(cv, k, (cv.spec.upg || {})[k] || 0); }
-    if (cv.parts.hauba) { dropParts(cv.parts.hauba); delete cv.parts.hauba; } const kz = kzSkin(cv); if (kz) cv.parts.hauba = kz; }   // (K82: KAZE RS's garage bonnet)
+    if (cv.parts.hauba) { dropParts(cv.parts.hauba); delete cv.parts.hauba; } const kz = kzSkin(cv); if (kz) cv.parts.hauba = kz;   // (K82: KAZE RS's garage bonnet)
+    if (cv.parts.deli) { dropParts(cv.parts.deli); delete cv.parts.deli; } const kd = kzParts(cv); if (kd) cv.parts.deli = kd; }   // (K108: its other garage parts)
+  // (K108: the garage's parts on a car drawn without a kit (js/deli/stari.js: DELI.old): Render.oldDeli's group laid over the body as the
+  // bonnet's (kzSkin); the bonnet itself stays kzSkin's, the parts in the wheels are not drawn (DELI.old[id].undrawn: the old model's
+  // rear wheels are the body's own triangles). The body's own pieces a fitted part stands in place of (hide: the wing, the mirrors, the
+  // lamps, the grille) folded away in a copy of the body's geometry, this car's only (the race's and the other cars' stays whole))
+  const oldOf = (cv) => typeof DELI !== 'undefined' && DELI.old && cv.M && !cv.M.kit && DELI.old[cv.M.id] || null;
+  function kzParts(cv) {
+    const O = oldOf(cv), b = cv.v && cv.v.body; if (!O || !b || !cv.spec || !cv.spec.deli || !Render.oldDeli) return null;
+    const ca = b.geometry.attributes.color, C = kzOf(cv), i0 = C ? C.T[0] : 0, col = ca ? new THREE.Color(ca.array[i0], ca.array[i0 + 1], ca.array[i0 + 2]).getHex() : cv.spec.color;
+    const grp = Render.oldDeli(cv.M, cv.spec.deli, col, ['hauba'].concat(O.undrawn || [])); if (!grp) return null;
+    grp.traverse(o => { if (o.isMesh) { o.raycast = () => { }; o.castShadow = true; } });
+    const boxes = []; for (const id of grp.userData.ids) for (const q of (O.hide && O.hide[id]) || []) boxes.push(q);
+    if (boxes.length && !b.geometry.index) {
+      const G = b.geometry.clone(), pa = G.attributes.position.array, inB = (i) => boxes.some(q => pa[i] >= q[0] && pa[i] <= q[1] && pa[i + 1] >= q[2] && pa[i + 1] <= q[3] && Math.abs(pa[i + 2]) >= q[4] && Math.abs(pa[i + 2]) <= q[5]);
+      for (let i = 0; i + 8 < pa.length; i += 9) if (inB(i) && inB(i + 3) && inB(i + 6)) { pa[i + 3] = pa[i + 6] = pa[i]; pa[i + 4] = pa[i + 7] = pa[i + 1]; pa[i + 5] = pa[i + 8] = pa[i + 2]; }
+      G.userData = b.geometry.userData; b.geometry = G; const own = new THREE.Mesh(G); grp.userData.extra = [own]; }   // (freed with the group: dropParts)
+    grp.userData.lv = 1; grp.userData.kind = 'deli'; grp.userData.items = [];
+    grp.matrixAutoUpdate = false; b.updateMatrix(); grp.matrix.copy(b.matrix); cv.v.bodyG.add(grp); return grp;
+  }
   // a part group coming on (k 0 -> 1) or going off (1 -> 0): each item from its own way (dropped from above, slid in from a side ...)
   function partsK(grp, k, zone) {
     for (const it of grp.userData.items) {
