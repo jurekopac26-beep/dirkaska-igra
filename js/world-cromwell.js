@@ -644,15 +644,24 @@
     // clay; the karting track (sk.kart), asphalt with white edges and red and white kerbs in its bends
     let nKart = 0, nLink = 0, nDirt = 0;
     { const gr = new GB(true), gd = new GB(true), one = [0.92, 0.92, 0.9], dirt = [0.98, 0.76, 0.6];
-      const strip = (g, xs, k0, hw, col, y) => {   // a ribbon along the points xs[k0], xs[k0 + 1], ... (half width hw), cut where it meets the circuit
-        for (let k = k0; k + 3 < xs.length; k += 2) { const ax = xs[k], az = xs[k + 1], bx = xs[k + 2], bz = xs[k + 3], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 6));
+      // the links reach the circuit's edge (the barrier stands across them): over the verge at the road's height, and not beside the road where they run along it
+      const lkY = (x, z, y) => { const n = nrNear(x, z), h = cwGround(x, z) + y, i = n.i, d = n.d, dd = n.dd; if (i < 0 || dd > 5) return h; const lift = Math.max(h, T.hy[i] - 0.012); return dd > 3.2 ? lerp(lift, h, (dd - 3.2) / 1.8) : lift; };
+      const strip = (g, xs, k0, hw, col, y, lk) => {   // a ribbon along the points xs[k0], xs[k0 + 1], ... (half width hw), cut where it meets the circuit
+        for (let k = k0; k + 3 < xs.length; k += 2) { const ax = xs[k], az = xs[k + 1], bx = xs[k + 2], bz = xs[k + 3], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / (lk ? 1.5 : 6)));
           for (let m = 0; m < n; m++) { const x0 = ax + (bx - ax) * m / n, z0 = az + (bz - az) * m / n, x1 = ax + (bx - ax) * (m + 1) / n, z1 = az + (bz - az) * (m + 1) / n, nx = -(z1 - z0) / (l / n), nz = (x1 - x0) / (l / n);
-            if (nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0)) continue;
-            const P0 = [x0 - nx * hw, cwGround(x0 - nx * hw, z0 - nz * hw) + y, z0 - nz * hw], P1 = [x0 + nx * hw, cwGround(x0 + nx * hw, z0 + nz * hw) + y, z0 + nz * hw], P2 = [x1 + nx * hw, cwGround(x1 + nx * hw, z1 + nz * hw) + y, z1 + nz * hw], P3 = [x1 - nx * hw, cwGround(x1 - nx * hw, z1 - nz * hw) + y, z1 - nz * hw];
-            const uv = (p) => [p[0] / 8, -p[2] / 8]; g.quadUp(P0, P1, P2, P3, [col, col, col, col], [uv(P0), uv(P1), uv(P2), uv(P3)]);
-            if (m % 3 === 0) { exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 2.5); CR.block((x0 + x1) / 2, (z0 + z1) / 2, l / n + 1, hw * 2 + 2, Math.atan2(z1 - z0, x1 - x0)); } } } };
+            if (lk ? nrNear(x0, z0).d < w - 7 && nrNear(x1, z1).d < w - 7 : nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0)) continue;
+            const hY = lk ? (x, z) => lkY(x, z, y) : (x, z) => cwGround(x, z) + y, pt = (x, z) => [x, hY(x, z), z];
+            const nc = lk && nrNear(x0, z0).dd < 14 ? 6 : 1, uv = (p) => [p[0] / 8, -p[2] / 8];   // (finer across the verge, to lie on it)
+            for (let c = 0; c < nc; c++) { const u0 = -hw + 2 * hw * c / nc, u1 = -hw + 2 * hw * (c + 1) / nc;
+              const P0 = pt(x0 + nx * u0, z0 + nz * u0), P1 = pt(x0 + nx * u1, z0 + nz * u1), P2 = pt(x1 + nx * u1, z1 + nz * u1), P3 = pt(x1 + nx * u0, z1 + nz * u0);
+              if (nc > 1 && [P0, P1, P2, P3].every(p => nrNear(p[0], p[2]).d < w - 0.4)) continue;   // (under the road)
+              g.quadUp(P0, P1, P2, P3, [col, col, col, col], [uv(P0), uv(P1), uv(P2), uv(P3)]);
+              if (lk && m === n - 1 && k + 5 < xs.length) {   // (the wedge the next piece leaves open where the link turns)
+                const cx = xs[k + 4] - bx, cz = xs[k + 5] - bz, cl = Math.hypot(cx, cz) || 1, mx = -cz / cl, mz = cx / cl, sd = nx * cx + nz * cz > 0 ? -1 : 1;   // (on the outer side of the turn)
+                if (u0 * sd >= -1e-6 && u1 * sd >= -1e-6) { const J1 = pt(bx + mx * u1, bz + mz * u1), J0 = pt(bx + mx * u0, bz + mz * u0); g.quadUp(P3, P2, J1, J0, [col, col, col, col], [uv(P3), uv(P2), uv(J1), uv(J0)]); } } }
+            if (m % (lk ? 12 : 3) === 0) { exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 2.5); CR.block((x0 + x1) / 2, (z0 + z1) / 2, (lk ? 6 : l / n) + 1, hw * 2 + 2, Math.atan2(z1 - z0, x1 - x0)); } } } };
       for (const rr of sk.road || []) strip(gr, rr, 1, rr[0] / 2, one, 0.06);
-      for (const l of sk.lk || []) { strip(gr, l, 0, 4.6, one, 0.07); nLink++; }
+      for (const l of sk.lk || []) { strip(gr, l, 0, 4.6, one, 0.07, true); nLink++; }
       for (const l of sk.dt || []) { strip(gd, l, 0, 6, dirt, 0.05); nDirt++; }
       const gl = new GB(), gk = new GB(true);
       for (const kt of sk.kart || []) {
@@ -748,8 +757,11 @@
       for (const [d0, cell] of [[760, AT.cro], [1720, AT.otago], [3860, AT.nz]]) { const s = sAt(d0), side = roomSide(s); signPost(s, side, 1.8, cell, 3.6, 0.9, 1.3); }
       for (const [a, b] of [[760, 980], [1680, 1940], [3800, 3960]]) for (const side of [-1, 1]) for (let dd = a, k = 0; dd < b; dd += 15, k++) {   // the sponsors over the rails along the straights
         const s = sAt(dd), i = T.idx(s); if (kindAt(i, side) !== 0) continue;
-        const [x, z] = onSide(s, side, 0.35), y = T.hy[i] + 0.78;
-        board(x, y, z, T.nx[i] * side, T.nz[i] * side, 9.6, 0.82, AT.sp + ((k + (side > 0 ? 3 : 0) + Math.floor(a / 7)) % 8));
+        // (along the rail, which here swings away from the road; none where the rail bends under the board)
+        const [x, z] = onSide(s, side, 0.35), y = T.hy[i] + 0.78, [ax, az] = onSide(s - 4.8, side, 0.35), [bx, bz] = onSide(s + 4.8, side, 0.35), cl = Math.hypot(bx - ax, bz - az) || 1;
+        let fx = -(bz - az) / cl, fz = (bx - ax) / cl; if (fx * T.nx[i] * side + fz * T.nz[i] * side < 0) { fx = -fx; fz = -fz; }
+        if (Math.abs((x - ax) * fx + (z - az) * fz) > 0.3) continue;
+        board(x, y, z, fx, fz, 9.6, 0.82, AT.sp + ((k + (side > 0 ? 3 : 0) + Math.floor(a / 7)) % 8));
       }
     }
 
