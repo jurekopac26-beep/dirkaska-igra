@@ -45,7 +45,8 @@
   const glOf = (c, o) => !!c && GarOdp.isGl(c, o) && GarOdp.isGl(c, o + 3) && GarOdp.isGl(c, o + 6);
   // (steklo vrat stare karoserije: bočno steklo nad pasom v dolžini vrat; kliče winOf v js/garage3d.js namesto pravila 25..72 %)
   function glass(id, cx, cy) { const S = SPEC[id], D = S && S.door; return !!D && cx > D.r[0] - 0.01 && cx < (D.gx || D.r[1]) + 0.13 && cy > D.r[3] - 0.1; }
-  // (navidezna vrata in pokrov: U.__vd, U.__cut; o = { c, tubs, tri }: barve, kolesna korita, steklo vrat (trikotnik -> doorL|doorR))
+  // (navidezna vrata in pokrov: U.__vd, U.__cut; o = { c, tubs, tri }: barve, kolesna korita, steklo vrat (trikotnik -> doorL|doorR);
+  // o.brezPokrova: pokrov odpre garaža sama (KAZE RS, kzLid): ista pločevina ne sme biti še v izrezu)
   function build(id, U, p, o) {
     const S = SPEC[id]; if (!S || U.__vd || U.kit) return null; const c = o && o.c || null, tri = o && o.tri || new Map(), X = cutNew(p, o), vd = {}, used = new Set();
     let x0 = 1e9, x1 = -1e9, hw = 0, yt = 0; for (let i = 0; i < p.length; i += 3) { if (p[i] < x0) x0 = p[i]; if (p[i] > x1) x1 = p[i]; if (Math.abs(p[i + 2]) > hw) hw = Math.abs(p[i + 2]); if (p[i + 1] > yt) yt = p[i + 1]; }
@@ -55,7 +56,7 @@
         const R = region(X, name, G, (t) => { const q = t * 9; if (tri.has(t)) return false; for (let k = 0; k < 3; k++) if (p[q + k * 3 + 2] * s < D.zm - E_C) return false; return norOf(p, q)[2] * s > (D.nz || 0.12); }, tubs, used, (t) => tri.get(t) === name);
         if (!R.ok) continue; let zo = 0, y1 = yb; for (const v of R.pts) { if (v[0] > b - 0.12 && v[1] <= yb + E_C && v[2] * s > zo) zo = v[2] * s; if (v[1] > y1) y1 = v[1]; }
         R.hinge = [[b, ya, s * (zo || D.zm)], [b, yb, s * (zo || D.zm)]]; R.sg = s; R.y1 = y1; delete R.pts; vd[name] = R; } }
-    if (S.hood) { let ws = -1e9; if (c) for (let t = 0; t < p.length / 9; t++) { const q = t * 9; if (!glOf(c, q)) continue; const n = norOf(p, q); if (n[0] < 0.2 || n[1] < 0.2 || Math.abs(n[2]) > 0.45) continue;
+    if (S.hood && !(o && o.brezPokrova)) { let ws = -1e9; if (c) for (let t = 0; t < p.length / 9; t++) { const q = t * 9; if (!glOf(c, q)) continue; const n = norOf(p, q); if (n[0] < 0.2 || n[1] < 0.2 || Math.abs(n[2]) > 0.45) continue;
           const cy = (p[q + 1] + p[q + 4] + p[q + 7]) / 3; if (cy < 0.45 * yt || Math.max(p[q], p[q + 3], p[q + 6]) > x1 - 0.7) continue; for (let k = 0; k < 3; k++) if (p[q + k * 3] > ws) ws = p[q + k * 3]; }
       const a = ws + 0.05, b = x1 - 0.2, zh = hw - 0.17;
       if (ws > -1e8 && b - a > 0.35) { const G = [v => v[0] - a, v => b - v[0], v => v[2] + zh, v => zh - v[2]];

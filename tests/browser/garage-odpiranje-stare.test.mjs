@@ -16,7 +16,7 @@ import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje-stare');
 const IDS = ['kaze', 'rally', 'muscle', 'ev', 'truck', 'lm', 'formula'];
-const MANY = { lm: 32, ev: 40, truck: 64 };   // (draw calls with all of it open, over the shut car's; others 12)
+const MANY = { lm: 32, ev: 40, truck: 64, kaze: 64 };   // (draw calls with all of it open, over the shut car's; others 12; kaze: its own bonnet with the whole engine bay under it, kzLid)
 const srv = await serve();
 const browser = await launch();
 try {

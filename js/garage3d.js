@@ -7444,7 +7444,8 @@ const Garage3D = (function () {
     const C = kzOf(cv), bx0 = C && kzBox(cv); if (!C || (bx0 && !bx0.visible)) return null;   // (the bonnet lost in the race: none to open)
     const v = cv.v, b = v.body, G = b.geometry, pa = G.attributes.position.array, na = G.attributes.normal.array, A = [KZ.x0, KZ.ye, 0], Ua = new V3(0, 0, 1), Av = new V3(A[0], A[1], A[2]);
     const back = () => kzRest(C, pa, na);
-    back(); b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), hx = KZ.x0, fx = KZ.x1, zm = KZ.w * KZ.k, xc = hx + (fx - hx) * 0.55, zc = 0.12, xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm, yt = kzTop(xp, zp);
+    back(); if (stareOn(cv)) winOf(cv);   // (24. 12.: the doors cut out of the shell (GarStare.build) are found with the bonnet shut, before it is turned)
+    b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), hx = KZ.x0, fx = KZ.x1, zm = KZ.w * KZ.k, xc = hx + (fx - hx) * 0.55, zc = 0.12, xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm, yt = kzTop(xp, zp);
     const turnM = (t) => new THREE.Matrix4().makeTranslation(A[0], A[1], A[2]).multiply(new THREE.Matrix4().makeRotationAxis(Ua, t)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2]));
     const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
     let X = null;
@@ -8189,7 +8190,7 @@ const Garage3D = (function () {
         for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
     if (typeof GarOdp !== 'undefined') { const gap = cv.M && cv.M.def && cv.M.def.look && cv.M.def.look.wheels && cv.M.def.look.wheels.gap || 0.05, v = cv.v, tubs = () => [].concat(v.wf || [], v.wr || [], v.wm || []).filter(w => w.position.z < 0).map(w => ({ x: w.position.x, y: w.position.y, r: w.position.y + gap }));
       if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, tubs: tubs() });
-      else if (typeof GarStare !== 'undefined' && cv.M && !U.kit) GarStare.build(cv.M.id, U, p, { c, tubs: tubs(), tri: W.tri });   // (a body with no kit: its doors and bonnet cut out of the shell)
+      else if (typeof GarStare !== 'undefined' && cv.M && !U.kit) GarStare.build(cv.M.id, U, p, { c, tubs: tubs(), tri: W.tri, brezPokrova: !!kzOf(cv) });   // (a body with no kit: its doors and bonnet cut out of the shell)
       GarOdp.panes(W, p, c, R || null, cv.M && cv.M.id, U); }   // (24. 12.: the panes outside the doors, each its own (S.pop: it tilts out); the doors that are no range, U.__vd; found here, the body as built)
     W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
     return (U.__win = W);

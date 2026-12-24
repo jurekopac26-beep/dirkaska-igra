@@ -23,7 +23,10 @@ const POS = `(v) => Array.from(v.body.geometry.attributes.position.array)`;
 const premik = (a, b) => { const d = []; if (a.length !== b.length) return null; for (let i = 0; i < a.length; i++) { const x = b[i] - a[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); } return d; };
 const najvec = (d) => { let m = 0; for (let i = 1; i < d.length; i += 2) m = Math.max(m, Math.abs(d[i])); return m; };
 const razlika = (d1, d2) => { const m = new Map(); for (let i = 0; i < d1.length; i += 2) m.set(d1[i], d1[i + 1]); let mx = 0; for (let i = 0; i < d2.length; i += 2) { mx = Math.max(mx, Math.abs((m.get(d2[i]) || 0) - d2[i + 1])); m.delete(d2[i]); } for (const x of m.values()) mx = Math.max(mx, Math.abs(x)); return mx; };
-const enako = (A, B) => { const d = []; for (const k of ['luc', 'okna', 'kolesa', 'deli', 'roof', 'wvis']) if (JSON.stringify(A[k]) !== JSON.stringify(B[k])) d.push(k + ' ' + JSON.stringify(A[k]) + ' -> ' + JSON.stringify(B[k]));
+// (the wheels seen, the front ones and the rear ones: a body without a kit has its rear wheels in the shell in a race, no meshes of their own
+// (seen unless lost: kolesa), and in the garage meshes, to take them off)
+const vidna = (X) => X.wvis.slice(0, 2).concat((X.wvis.length > 2 ? X.wvis.slice(2) : X.kolesa.slice(2, 4).map(x => x ? 0 : 1)).sort());
+const enako = (A0, B0) => { const A = Object.assign({}, A0, { wvis: vidna(A0) }), B = Object.assign({}, B0, { wvis: vidna(B0) }), d = []; for (const k of ['luc', 'okna', 'kolesa', 'deli', 'roof', 'wvis']) if (JSON.stringify(A[k]) !== JSON.stringify(B[k])) d.push(k + ' ' + JSON.stringify(A[k]) + ' -> ' + JSON.stringify(B[k]));
   for (const k of ['scr', 'k', 'blato', 'char']) if (Math.abs(A[k] - B[k]) > 0.002) d.push(k + ' ' + A[k] + ' -> ' + B[k]); return d; };
 
 export async function vozila(del) {
