@@ -1,0 +1,362 @@
+[
+ {
+  "qid": "d15-snop",
+  "naslov": "Svetloba žarometov na cesti: v redu?",
+  "vprasanje": "Popravek je že v igri: snop žarometov je zdaj viden tudi na progah, kjer se prej na cesti ni poznal. Levo prej, desno zdaj.",
+  "opisSlike": "Limalimo ponoči na 2700 m: levo prej, desno zdaj",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Da, ostane",
+    "opis": "",
+    "slika": "q17-snop.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Šibkejši snop",
+    "opis": "",
+    "slika": "q17-snop.webp"
+   },
+   {
+    "k": "C",
+    "naslov": "Močnejši snop",
+    "opis": "",
+    "slika": "q17-snop.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-rdeci",
+  "naslov": "Rdeči sij zadnjih luči ima raven rob",
+  "vprasanje": "Za avtom se rdeči sij na cesti konča z ravno črto. Popravek bi ga proti koncu mehko zbledel. Samo videz.",
+  "opisSlike": "Ravna črta je vidna pod avtom na vseh štirih slikah",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Da, naj mehko zbledi",
+    "opis": "",
+    "slika": "q17-rdeci.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q17-rdeci.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-izpuh",
+  "naslov": "Kupljen izpuh: na isti strani kot serijski?",
+  "vprasanje": "Pri 9 vozilih je kupljen izpuh zdaj gledal ven na desni, serijski pa je na levi. Popravek ga prestavi na levo, kjer je bil serijski. Samo videz, vožnja ostane enaka.",
+  "opisSlike": "Štirje avti od zadaj: serijski, kupljen prej, kupljen zdaj",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Da, na levi",
+    "opis": "",
+    "slika": "q16-izpuh.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane na desni",
+    "opis": "",
+    "slika": "q16-izpuh.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-sipe",
+  "naslov": "Okna treh kombijev: nov videz je v redu?",
+  "vprasanje": "Med stekli so zdaj stebrički v barvi avta, vsako okno je v svojem okvirju in se razbije posebej. To mora biti potrjeno, preden okna, ki se razbijejo med vožnjo, pridejo v igro.",
+  "opisSlike": "Droplja, dugong, hijena: zgoraj cel avto, spodaj po šestih trkih",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Da, nov videz",
+    "opis": "",
+    "slika": "q15-sipe-potem.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ne, stebrički naj ostanejo temni",
+    "opis": "",
+    "slika": "q15-sipe-prej.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-encarnacion",
+  "naslov": "Encarnación: hiše stojijo v nasipu",
+  "vprasanje": "Zdaj nasip ob cesti seka hiše. A premakne hiše za nasip, cesta ostane enaka. B hiše pusti in zoži pas ob cesti.",
+  "opisSlike": "Zgoraj 4060 m, spodaj 255 m",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "A: premakni hiše",
+    "opis": "",
+    "slika": "q15-encarnacion.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "B: zoži pas ob cesti",
+    "opis": "",
+    "slika": "q15-encarnacion.webp"
+   },
+   {
+    "k": "C",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-encarnacion.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-hatubuilico",
+  "naslov": "Hatubuilico: potok čez cesto",
+  "vprasanje": "Zdaj je voda na cesti oster moder pravokotnik, potok pa se konča prej. Potem teče potok v enem kosu in ima mehke robove.",
+  "opisSlike": "Pri 3182 m, suho in dež",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Potok v enem kosu",
+    "opis": "",
+    "slika": "q15-hatubuilico.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-hatubuilico.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-matebeng",
+  "naslov": "Matebeng: nazobčan teren med cestama",
+  "vprasanje": "Kjer je spodnja cesta tik pod zgornjo, je teren nazobčan. Potem je tam skalna stena, teren ob cesti pa je izravnan.",
+  "opisSlike": "4000 m, 4175 m in 7075 m",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Skalna stena",
+    "opis": "",
+    "slika": "q15-matebeng.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-matebeng.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-moldoashuu",
+  "naslov": "Moldo-Ašuu: konci opornih zidov",
+  "vprasanje": "Zdaj je na koncu zidu temna luknja. Potem se zid izteče v pobočje. Spremeni se samo ta proga.",
+  "opisSlike": "Zgoraj 1500 m približano, spodaj 6860 m",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Zid se izteče v pobočje",
+    "opis": "",
+    "slika": "q15-moldoashuu.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-moldoashuu.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-gako",
+  "naslov": "Gako: stranske poti",
+  "vprasanje": "Zdaj so stranske poti gladki trakovi z ostrimi robovi. A jim da videz zemlje in mehke robove. B je samo bolj bleda.",
+  "opisSlike": "Pri 6470 m",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "A: videz zemlje, mehki robovi",
+    "opis": "",
+    "slika": "q15-gako.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "B: samo bolj blede",
+    "opis": "",
+    "slika": "q15-gako.webp"
+   },
+   {
+    "k": "C",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-gako.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d15-skale",
+  "naslov": "Skale ob cesti naj stojijo na tleh?",
+  "vprasanje": "Na strmih bregovih veliko skal visi v zraku. Popravek jih spusti do tal, zato so nekatere višje, največ s približno 4 na 10 m. Cesta in vožnja ostaneta enaki. Pripravljeno je za Medeu, Izoard, Porto Moniz in Bâleo; ista napaka je še na 11 progah.",
+  "opisSlike": "Levo Medeu, desno Izoard; zgoraj zdaj, spodaj potem",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Da, na vseh 15 progah",
+    "opis": "",
+    "slika": "q15-skale.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Da, samo na teh štirih",
+    "opis": "",
+    "slika": "q15-skale.webp"
+   },
+   {
+    "k": "C",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q15-skale.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-labod",
+  "naslov": "LABOD: zadnje okno v okvirju?",
+  "vprasanje": "Prej je steklo zadaj segalo čez vso širino, do robov. Zdaj je ožje okno v črnem okvirju, robovi pa so v barvi avta. MEDVEDJICA se enako spremeni, samo manj.",
+  "opisSlike": "A prej, B potem; spodaj bližnji izrez",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "B: okno v okvirju",
+    "opis": "",
+    "slika": "q14-labod.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "A: steklo do robov",
+    "opis": "",
+    "slika": "q14-labod.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-trebevic",
+  "naslov": "Trebević: katere smreke?",
+  "vprasanje": "Lažje smreke so gladke in malo svetlejše, telefon jih laže riše. Med vožnjo je razlika majhna.",
+  "opisSlike": "Pri 1106 m; spodaj povečan izrez",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "A: nazobčane, kot zdaj",
+    "opis": "",
+    "slika": "q14-trebevic.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "B: gladke, lažje",
+    "opis": "",
+    "slika": "q14-trebevic.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-kabina",
+  "naslov": "TITAN: hiter drugi klik na kabino",
+  "vprasanje": "Prvi klik dvigne kabino. Če hitro klikneš še enkrat na isto mesto, zadeneš polico zadaj in odpre se njen meni.",
+  "opisSlike": "A po prvem kliku, B po hitrem drugem kliku",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Hiter drugi klik naj ne naredi nič",
+    "opis": "",
+    "slika": "q14-kabina.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": "q14-kabina.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-luci",
+  "naslov": "SKAKAČ in ZRCALNI: zadnje luči malo odmaknjene?",
+  "vprasanje": "Dodatne luči iz garaže so odmaknjene od pločevine, da se vidijo cele. Tesno ob karoseriji pločevina prekrije del luči (SKAKAČ) ali pa spodaj gleda oranžen rob (ZRCALNI).",
+  "opisSlike": "Zgoraj SKAKAČ, spodaj ZRCALNI; sliki sta posvetljeni",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "A: odmaknjene in cele",
+    "opis": "",
+    "slika": "q14-luci.webp"
+   },
+   {
+    "k": "B",
+    "naslov": "B: tesno ob karoseriji",
+    "opis": "",
+    "slika": "q14-luci.webp"
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-cene-mali",
+  "naslov": "Cene: naj z avtom rastejo tudi majhni deli?",
+  "vprasanje": "Pri dražjih avtih so nadgradnje dražje (do trikrat). Akumulator, vzmeti, amortizerji in stabilizatorji imajo zdaj pri vseh avtih enako ceno.",
+  "opisSlike": "",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Naj rastejo tudi ti",
+    "opis": "",
+    "slika": null
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane ista cena",
+    "opis": "",
+    "slika": null
+   }
+  ],
+  "priporoceno": "A"
+ },
+ {
+  "qid": "d14-cene-ponovno",
+  "naslov": "Cene: odstranjen del, ki si ga že kupil",
+  "vprasanje": "Če kupljeno nadgradnjo odstraniš in jo daš nazaj, zdaj znova plačaš polno ceno.",
+  "opisSlike": "",
+  "moznosti": [
+   {
+    "k": "A",
+    "naslov": "Ponovna namestitev zastonj",
+    "opis": "",
+    "slika": null
+   },
+   {
+    "k": "B",
+    "naslov": "Ostane, kot je",
+    "opis": "",
+    "slika": null
+   }
+  ],
+  "priporoceno": "A"
+ }
+]
