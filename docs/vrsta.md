@@ -49,13 +49,18 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Orodje `spoji-main`: blok zamrznjenih prog v `README.md`, tabele v `.md` | jure.kopac26 | `popravek/orodji-spoj-pravni`, `popravek/spoji-main-union-2312` | #2249 | Osnutek (23. 12.); #2225 je na `main` s svežnjem #2256. |
 | Svoj tok za živali (meni in čakanje na stanje sta na `main`: #2243, #2244) | jure.kopac26 | `popravek/zivali-svoj-tok-2312` | — | Veja brez PR (23. 12.). |
 | `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312f` | #2270 | Osnutek (23. 12.). |
-| Vsi deli vozil v garaži: svežnja A in B (prednost, uporabnik 24. 12.) | jure.kopac26 | `zbirna/vsi-deli*-2412` | #2278, #2283 | Osnutka (24. 12.); vanju gredo samo veje z oceno DA. |
-| Garaža: vsa vrata in šipe se odprejo s klikom | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 | Ready (24. 12.). |
-| Garaža: brez zatikanja pri vrtenju kamere in klikanju | jure.kopac26 | `garaza/tekoca-2412` | brez PR | V delu (24. 12.). |
+| Vsi deli vozil v garaži: svežnja A in B (prednost, uporabnik 24. 12.) | jure.kopac26 | `zbirna/vsi-deli*-2412` | #2278, #2283 | Ready 1, osnutek 1 (24. 12.); vanju gredo samo veje z oceno DA. |
+| Garaža: brez zatikanja pri vrtenju kamere in klikanju | jure.kopac26 | `garaza/tekoca-2412` | #2286 | Osnutek (24. 12.). |
+| Garaža: zadnja vrata in okna nad njimi se odprejo | jure.kopac26 | `garaza/vrata-sipe-2-2412` | #2287 | Osnutek (24. 12.). |
+| Ograja pred hribom (popis `docs/ograja-hrib.md`) | jure.kopac26 | `popravek/ograja-hrib-jure-2412` | brez PR | V delu (24. 12.); caracoles prost za biketraveler. |
+| Preosvetljen avto igralca in temni tekmeci | jure.kopac26 | `grafika/avto-osvetlitev-2412` | brez PR | V delu (24. 12.). |
+| Trki: razbite šipe na avtobusu, tovornjaku in zabojniku | partyslo | `trki/vozila-udrtina`, `popravek/stranska-sipa-2412` | brez PR | Pregled DA, uporabnik potrdil (24. 12.); čaka golden in združitev. |
+| Spletna dirka: potrpljenje povezave ob začetku | partyslo | `popravek/spletna-potrpljenje-2412` | brez PR | V delu (24. 12.). |
+| Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | V delu (24. 12.). |
+| Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
 | Škoda po dirki v garaži in meni enak garaži | jure.kopac26 | `garaza/skoda-vsi-2412` | #2282 | Osnutek (24. 12.). |
 | Demo proge: Monaco, Pikes Peak, Zürich, Chapman (prednost, uporabnik 24. 12.) | jure.kopac26 | `proge/*-demo-2412`, `proge/monaco-posodobitev-2412` | brez PR | V delu (24. 12.); druga dva računa nanje ne potiskata. |
 | Makadam s 3D reliefom na vseh makadamskih cestah (uporabnik 24. 12.) | jure.kopac26 | `proge/makadam-relief*-2412` | brez PR | V delu (24. 12.). |
-| Test pitkit: trava in pesek (rdeč `main`) | partyslo | `popravek/pitkit-trava-2412` | #2284 | Ready (24. 12.); neodvisni pregled DA. |
 | Skupni boks: drugi avto čaka zadaj | partyslo | `dodelava/boks-zasedenost-2412` | brez PR | Pripravljeno, v pregledu (24. 12.). |
 | Skupine gledalcev na gorskih progah (osvežitev #785) | partyslo | `ljudje/skupine-dejavnosti-2412` | brez PR | V delu (24. 12.). |
 | Notranjosti pri odprtih vratih (K176–K178) | biketraveler | `grafika/notranjost-*-2412` | brez PR | V delu (24. 12.). |
@@ -68,11 +73,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zamenljivi deli na vozilih (K105–K116) in popravki po pregledih | biketraveler | `garaza/deli-*-2412` | brez PR | V delu (24. 12.). |
 | Pokanje šip po skupinah vozil (K103, K131–K138) | biketraveler | `trki/sipe-*-2412` | brez PR | V delu (24. 12.); svoj sveženj za deli. |
 | Garaža: pogled od spodaj, izbran predlog A (K147, K161) | biketraveler | `garaza/pogled-spodaj-2412` | brez PR | V delu (24. 12.). |
-| Garaža: menjava avta brez odhoda in prihoda, hitrejša menjava (K148, K181) | biketraveler | `garaza/menjava-brez-odhoda-2412`, `garaza/menjava-hitrejsa-2412` | #2281 | Ready (24. 12.); pregleda jo jure.kopac26. |
+| Garaža: hitrejša menjava avta (K181; K148 je na `main`) | biketraveler | `garaza/menjava-hitrejsa-2412` | brez PR | V pregledu (24. 12.). |
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-2412` | brez PR | V delu (24. 12.). |
 | Popravki #788: sveženj vej z oceno DA | jure.kopac26 | `zbirna/788-popravki-2412` | brez PR | V delu (24. 12.). |
-| Posodobitev prog za meni: monaco, rio, hafit, ouninpohja (uporabnik 24. 12.) | jure.kopac26 | `proge/<id>-posodobitev-2412` | brez PR | V delu (24. 12.); suzuka, dades, kudowa, sogeri čakajo prevzem. |
-| Meni: ohranjene zamrznjene proge na izbiro | jure.kopac26 | `popravek/meni-ohranjene-proge-2412` | #2272 | Ready (24. 12.). |
+| Posodobitev prog za meni: monaco, rio, hafit, ouninpohja (uporabnik 24. 12.) | jure.kopac26 | `proge/<id>-posodobitev-2412` | brez PR | V delu (24. 12.); suzuka, dades, kudowa, sogeri ostanejo zamrznjene (uporabnik 24. 12.). |
 | Nova fizika: zavijanje kot Klasična (po #2140) | jure.kopac26 | `fizika/nova-zavijanje-2412` | #2277 | Osnutek (24. 12.). |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; golden v svežnju po #2263. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
@@ -139,13 +143,13 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 37 | 13 | 24 |
-| jure.kopac26 | 22 | 7 | 15 |
-| partyslo | 98 | 8 | 90 |
+| biketraveler | 36 | 12 | 24 |
+| jure.kopac26 | 22 | 6 | 16 |
+| partyslo | 97 | 7 | 90 |
 | croatiadata | 4 | 1 | 3 |
 | — (brez oznake) | 60 | 1 | 59 |
 
-Skupaj 221 odprtih (30 Ready, 191 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 219 odprtih (27 Ready, 192 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
