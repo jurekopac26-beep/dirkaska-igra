@@ -307,4 +307,11 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 
 **Ostane**: ~0,7 km stene ob terenu, ki se dviga (iz 2. kroga); popravek bi premaknil rob trka, zato tu ni narejen.
 
+**Znano iz pregleda 2. kroga** (komentar 8034629979 na #2308), tu ni popravljeno:
+- Nalet v brežino (28,4 g v 0,1 s) igra ne pokaže kot trk: brez škode, zvoka in tresljaja. To določa skupna koda (`js/core.js`, `softStop`; `js/game.js`), ki je za eno progo ne spreminjamo.
+- `tests/lib/ograja-hrib.js` konča vožnjo, ko avto zapelje na drugo stran, zato naleta na nasprotno brežino ne vidi.
+- Desna tabla vrha je podnevi v senci: berljiva, a temnejša.
+
+**Meritev** (`browser/perf.test.mjs`, telefon): povprečno 128 klicev risanja in 397 tisoč oglišč, največ 161 in 518 tisoč (meja 300 in 900 tisoč).
+
 Slike (prej = 2. krog pri 72fe4f0fa, potem) so na veji `slike/pikes-demo-3-2412`.
