@@ -7,6 +7,7 @@
 // And where a track has drops (def.drops) but no such ground, the drawn ground falls away at least as fast as a car over the edge (Tapini had them by a level verge).
 // Chapman's Peak's hills behind the barrier line (def.hills) as its terrain gives them (tools/chapman-hribi.mjs); Sa Calobra's where no wall is
 // drawn (tools/sacalobra-hribi.mjs: every stretch without a rail or wall a hill, none at a wall); Livorno's (tools/livorno-hribi.mjs: no rail on a hill).
+// Los Caracoles' where a rail stood before a slope (tools/caracoles-hribi.mjs: there no rail is drawn).
 //   node tests/browser/world.test.mjs            check
 //   node tests/browser/world.test.mjs --update   write new reference values (only after an intended change!)
 //   WORLD_ONLY=medvode,spa node tests/browser/world.test.mjs [--update]   only these tracks (--update: the others' values kept)
@@ -17,6 +18,7 @@ import { DL as HILL_DL, probe as hillProbe, hills, line as hillsLine, fileLine a
 import { probe as saProbe, fileLine as saFile } from '../../tools/sacalobra-hribi.mjs';
 import { probe as livProbe, joined as livJoined, fileLine as livFile } from '../../tools/livorno-hribi.mjs';
 import { probe as siProbe, fileLine as siFile } from '../../tools/sipka-hribi.mjs';
+import { probe as caProbe, fileLine as caFile } from '../../tools/caracoles-hribi.mjs';
 import G from '../lib/golden.js';
 
 const update = process.argv.includes('--update');
@@ -33,6 +35,13 @@ try {
   for (const id of half) {
     if (only && !only.includes(id)) continue;
     await startTrack(page, id);
+    if (id === 'caracoles' && !update) { const h = hills(await page.evaluate(caProbe, HILL_DL)), have = caFile();   // (Los Caracoles: no rail before a hill, the user's decision of 24. 12. 2026, docs/ograja-hrib.md)
+      T.check('caracoles: def.hills as its terrain and rails give them (else node tools/caracoles-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
+      const r = await page.evaluate(() => { const T = window.__game.race.track, W = Render.world, P = W.hillProbe; let hill = 0, drawn = 0, noRail = 0, left = 0;   // (on a hill nothing on the barrier line, and only where a rail stood; rails left elsewhere)
+        for (const si of [0, 1]) for (let i = 0; i < T.N; i++) { const side = si ? 1 : -1, k = W.barKind(i, side); if (T.hill && T.hill.on[si][i]) { hill++; if (k !== -1) drawn++; if (!P.rail(i, side) || P.skip(i, side)) noRail++; } else if (k === 0) left++; }
+        return { hill, drawn, noRail, left }; });
+      T.check('caracoles: on a hill no rail drawn on the barrier line (the car drives up into the slope), a hill only where a rail stood; the rails elsewhere as they were', r.hill > 300 && r.drawn === 0 && r.noRail === 0 && r.left > 1000,
+        `${r.hill} samples on a hill, ${r.drawn} with a rail drawn, ${r.noRail} where none stood, ${r.left} samples of rail left`); }
     if (id === 'sacalobra' && !update) { const h = hills(await page.evaluate(saProbe, HILL_DL)), have = saFile();   // (Sa Calobra: a hill where no rail and no wall is drawn, the user's report of 13. 11. 2026)
       T.check('sacalobra: def.hills as its terrain and walls give them (else node tools/sacalobra-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
       const r = await page.evaluate(() => { const T = window.__game.race.track, P = Render.world.hillProbe, e = Math.ceil(8 / T.ds) + 2; let both = 0, none = 0;   // (a hill nowhere at a wall; no wall missing where no hill is but at the road's closed ends and under the knot's arch)
