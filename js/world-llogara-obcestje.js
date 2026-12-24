@@ -162,6 +162,12 @@
     // one see-through mesh for the bare ground's patches of the four layers chained after this one (js/world-chase-bt6.js, bt28, bt69) and the
     // tracks' edges; `konec`, called after the last of them, puts it in the world
     const BT = API.chaseBt, F = BT && BT.fadeSoil && k.root ? BT.fadeSoil(k.root, { one: 1.9 }) : null; k.tlaLlogara = F && { add: F.add, quad: F.quad, done() {}, konec: F.done };
+    // `ovira`: the same mesh for the two layers whose patches lay in the merged scenery before (bt6, bt69). World.life took those for something
+    // standing there, so their corners go on its list of cells taken (brezSkal, js/world-zivali.js occGrid): the animals stay where they were
+    if (F) { const u = k.root.userData, P = (u.brezSkal || (u.brezSkal = { P: [] })).P;
+      k.tlaLlogara.ovira = { quad: F.quad, done() {}, add(gH, x, z, rr, col, R, lift, sides) { const D = [], up = lift || 0.05, put = (a, b, h) => P.push(a, gH(a, b) + h, b);
+        F.add(gH, x, z, rr, col, () => { const v = R(); D.push(v); return v; }, lift, sides); put(x, z, up + 0.02);
+        for (let q = 0; q + 1 < D.length; q++) { const a = D[0] * Math.PI * 2 + q / (D.length - 1) * Math.PI * 2, r = rr * (0.65 + D[q + 1] * 0.6); put(x + Math.cos(a) * r, z + Math.sin(a) * r * 0.75, up); } } }; }
     const R = rng(L.seed + 1504); for (const t of tracks) drawTrack(k.scen, t, R, k.tlaLlogara);
     if (sign) {   // the octagon: grey at the back, the white rim, the red face, the white bar
       const [x, z] = sign, y = caGround(x, z) - 0.25, g = k.scen.get(x, z), [fx, fz] = TRACK, ux = -fz, uz = fx, cy = y + 2.4, wh = [0.95, 0.95, 0.94];

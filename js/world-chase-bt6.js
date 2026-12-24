@@ -149,7 +149,7 @@
      from the camera behind the car. So within ~28 m of the barriers ribs of the grey limestone come out of the ground along the
      hillside, the scree lies bare in low patches, and the dry grass stands in tufts going gold; in the forest only a few ribs. */
   if (API.PL_LOOK && API.PL_LOOK.llogara) chain(API.PL_LOOK.llogara, (ctx) => {
-    const L = API.PL_LOOK.llogara, P = API.VR, tla = ctx.tlaLlogara || null;
+    const L = API.PL_LOOK.llogara, P = API.VR, tla = ctx.tlaLlogara ? ctx.tlaLlogara.ovira : null;
     // (the bare ground's patches of all four layers, this one, bt28's two and bt69's, in one see-through mesh with a soft rim, js/world-llogara-obcestje.js: with a hard rim they stood by the road as pale polygons)
     ctx.out.rob = karst(ctx, 9521, { fade: tla, step: 3, reach: 22, rocky: 0.6, wood: 0.5, slab: 0.3, tufts: 3, scrub: 0.06, maxSl: 1.2, pale: 1.04, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.7, 0.69, 0.65], dry: [0.66, 0.6, 0.4], gold: [0.82, 0.72, 0.4], shrub: [0.19, 0.26, 0.14],

@@ -163,7 +163,7 @@
     let top = 0; for (let i = 1; i < T.hy.length; i++) if (T.hy[i] > T.hy[top]) top = i;
     LG.top = Math.max(0, top - Math.round(40 / T.ds));
     const bad = (x, z) => { if (ex(x, z)) return true; const c = lc ? lc(x, z) : 0; return c === 3 || c === 5; };
-    ctx.out.dalBt69 = far(ctx.scen, gT, bad, 69201, LGF, ctx.tlaLlogara);
+    ctx.out.dalBt69 = far(ctx.scen, gT, bad, 69201, LGF, ctx.tlaLlogara && ctx.tlaLlogara.ovira);
     if (ctx.tlaLlogara) ctx.tlaLlogara.konec();   // (the last of the four layers: their one mesh goes into the world here)
   });
 })();
