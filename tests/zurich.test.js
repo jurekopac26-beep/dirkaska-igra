@@ -74,7 +74,8 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const i of line.get((a + u) + ',' + (b + v)) || []) { const e = (x - W.px[i]) ** 2 + (z - W.pz[i]) ** 2; if (e < q) { q = e; j = i; } }
     return j; };
   // the houses tagged with a flat roof in OSM, by the cell of their centre (the world leaves out outlines under 20 m²)
-  const houses = ZD.bld.filter((b, k) => ZD.roof[k] === '4' && b[2] * b[3] >= 20).map(b => ({ x: b[0], z: b[1], lo: 1e9, up: [] }));
+  // (one with its measured roof, swissBUILDINGS3D: looked for where it stands, up to 6 m back from the road, and as measured, level or pitched)
+  const houses = []; ZD.bld.forEach((b, k) => { if (ZD.roof[k] !== '4' || b[2] * b[3] < 20) return; const m = out.roofAt.get(k) || null; houses.push({ n: k, x: b[0] + (m ? m[0] : 0), z: b[1] + (m ? m[1] : 0), rf: !!m, lo: 1e9, up: [] }); });
   for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
   // the yards: the points in the box of a house with its own outline (ZD.out) that stand 2.5 m or more off every house's outline; no roof belongs over them
   const outOf = new Map(ZD.out.map(([n, f]) => [n, Array.from({ length: f.length / 2 }, (_, k) => [f[2 * k], f[2 * k + 1]])])), yard = new Map(), yards = [], byCell = new Map();
@@ -116,7 +117,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
         for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) for (const h of flat.get(a + ',' + b) || []) {
           const s = (P, Q) => (Q[0] - P[0]) * (h.z - P[2]) - (Q[2] - P[2]) * (h.x - P[0]), u = s(A, B), v = s(B, D), w = s(D, A);
           if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0)) continue;
-          h.lo = Math.min(h.lo, A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.999) h.up.push(A[1]);
+          h.lo = Math.min(h.lo, A[1], B[1], D[1]); if (h.rf || Math.abs(ny) / l > 0.999) h.up.push(Math.min(A[1], B[1], D[1]));
         }
         continue;
       }
@@ -129,11 +130,13 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     }
   });
   const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
-  check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
+  check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9,
+    `${roofed} of ${houses.length}; none over ${houses.filter(h => !h.up.some(y => y > h.lo + 2.5)).map(h => h.n).join(', ') || '-'}`);
   // (the halls with their own outline whose roof the yard's points fall under count too: 10 on 24. 12. 2026, 108 houses while a pitched roof stood on the outline's box)
   const hung = new Set(yards.filter(h => h.hi > h.lo + 5).map(h => h.n));
   check('the world: a pitched roof stands over its house\'s own outline, not over the yard in the outline\'s box (at most 20 houses with a face 5 m over a yard\'s ground)',
-    yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit >= 350, `${hung.size} houses over ${yards.length} yard points, ${out.stats.roofsFit} roofs cut to the outline`);
+    yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit + out.stats.realRoofs >= 1300,
+    `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));

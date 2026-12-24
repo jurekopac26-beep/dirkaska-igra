@@ -347,19 +347,26 @@
     const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.62, 0.61, 0.58], GROOVE = [0.16, 0.16, 0.16], YEL = [0.92, 0.78, 0.16];
     const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.12, 0.12, 0.16, 0.16, 0.46];   // (from the edge in: the granite top, its face's shadow, the gutter of setts)
     const quad = (g, a0, a1, b0, b1, c) => { const r0 = g.row([a0, a1], [c, c]), r1 = g.row([b0, b1], [c, c]); g.link(r0, r1, 0, 1); };
+    // strips along the race, a row of points per sample: the samples between which everything lies in one line (1 cm sideways, 5 mm in height) make one
+    // piece, 40 m at most. add(null): a gap; key: the strip breaks where it changes
+    const strips = (g) => { let run = [], cols = null, key = 0;
+      const fits = (p) => { const a = run[0]; for (let e = 0; e < p.length; e++) { const A = a[e], B = p[e], dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], l2 = dx * dx + dz * dz; if (l2 > 1600) return false;
+        for (let k = 1; k < run.length; k++) { const M = run[k][e], mx = M[0] - A[0], mz = M[2] - A[2], u = (mx * dx + mz * dz) / l2; if (Math.abs(mx * dz - mz * dx) > 0.01 * Math.sqrt(l2) || Math.abs(M[1] - A[1] - dy * u) > 0.005) return false; } } return true; };
+      const flush = () => { if (run.length > 1) { const r0 = g.row(run[0], cols), r1 = g.row(run[run.length - 1], cols); for (let k = 0; k < cols.length; k += 2) g.link(r0, r1, k, k + 1); } };
+      const add = (p, c, k) => { if (!p) { flush(); run = []; return; } if (run.length && (k !== key || p.length !== run[0].length)) { flush(); run = []; } else if (run.length > 1 && !fits(p)) { flush(); run = [run[run.length - 1]]; } run.push(p); cols = c; key = k; };
+      return { add, flush: () => { flush(); run = []; } }; };
+    const KR = KC.slice().reverse();
     const roadG = [];   // (a chunk's asphalt: drawn with its asphalt pavements in one piece, added with the verges below)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pk = -1, pt = -1, ptk = 0; roadG.push(gr);
+      const gr = new RB(true), gl = new RB(), kerbS = [strips(gl), strips(gl)], railS = strips(gl); let pr = -1; roadG.push(gr);
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
         const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
-        const kp = [...KO.map(o => Pt(i, -w + o, 0.034)), ...KO.map(o => Pt(i, w - o, 0.034)).reverse()], kr = gl.row(kp, [...KC, ...KC.slice().reverse()]), ip = (ii - 1 + N) % N;
-        if (pk >= 0) for (const sd of [0, 1]) if (!kerbOff[sd][i] && !kerbOff[sd][ip]) for (let q = 0; q < 6; q += 2) gl.link(pk, kr, sd * 6 + q, sd * 6 + q + 1);
-        pk = kr;
+        for (const sd of [0, 1]) kerbS[sd].add(kerbOff[sd][i] ? null : sd ? KO.map(o => Pt(i, w - o, 0.034)).reverse() : KO.map(o => Pt(i, -w + o, 0.034)), sd ? KR : KC, 0);
         const tc = tracksAt(i);
         if (tc) { const rp = [], rcs = [];
           for (const c of tc) for (const [o, col] of [[-0.565, STEEL], [-0.495, STEEL], [-0.495, GROOVE], [-0.46, GROOVE], [0.46, GROOVE], [0.495, GROOVE], [0.495, STEEL], [0.565, STEEL]]) { rp.push(Pt(i, c + o, 0.046)); rcs.push(col); }
-          const t = gl.row(rp, rcs); if (pt >= 0 && ptk === tramI[i]) for (let k = 0; k < rp.length; k += 2) gl.link(pt, t, k, k + 1); pt = t; ptk = tramI[i]; } else pt = -1;
+          railS.add(rp, rcs, tramI[i]); } else railS.add(null);
         if (ii < Math.min(c0 + RC, N)) {   // the lane lines from this sample to the next (a line whose place changes there breaks off)
           const j = (ii + 1) % N, A = LS[i], B = LS[j], u = ii * ds;
           if (A.length === B.length) for (let q = 0; q < A.length; q++) { const [oa, ka] = A[q], [ob, kb] = B[q]; if (ka !== kb) continue;
@@ -370,6 +377,7 @@
           }
         }
       }
+      kerbS[0].flush(); kerbS[1].flush(); railS.flush();
       for (const s of CRS) { const i = T.idx(s); if (i < c0 || i >= c0 + RC) continue;   // the crossings: bars of 0.5 m, 0.5 m apart, across the road
         const w = T.wAt(i), D = lanesN(i) >= 4 ? 4 : 3, nb = Math.floor(2 * w - 0.5);
         for (let q = 0; q < nb; q++) { const o = -(nb - 0.5) / 2 + q; quad(gl, PtF(s - D / 2, o, 0.034), PtF(s - D / 2, o + 0.5, 0.034), PtF(s + D / 2, o, 0.034), PtF(s + D / 2, o + 0.5, 0.034), YEL); } }
@@ -1064,12 +1072,13 @@
     // (the main station, OSM's building=train_station by the Bahnhofquai: its sandstone, arcades, great half-round windows and dark sheet-metal hall
     // roof as on the photographs listed in README's credits)
     const HBF = ZD.bld.findIndex(b => Math.hypot(b[0] + 410, b[1] + 1413) < 8 && b[2] > 140);
+    out.roofAt = new Map();   // (the houses with their measured roof: how far each stands back from its place; tests/zurich.test.js)
     let nRf = 0, nRfB = 0; const GUT = [0.3, 0.29, 0.27];
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz) || isWater(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
       let pts = outOf.get(n) || [[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; }
+      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);
       const bb = behindB(pts), cut = bb.cut; pts = bb.pts;
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
@@ -1172,6 +1181,26 @@
     gfl.addTo(root, nightLit(fMat(ZF.gnd), 0.3, 3), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
     flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
+    // the flat strips laid piece by piece (the side streets' 4 m, the kerbs, the lane lines, the pedestrian areas' cells): pieces of one colour that
+    // run on in one line become one quad, where every corner left out lies within 1 cm of the long one's edge (8 mm in height): the same picture
+    // in fewer vertices. A quad: qUp's two triangles; joined over the edge the next begins with; `from`: a chunk's quads from there on
+    let nJoin = 0;
+    const joinQ = (ch, from) => { for (const [ck, g] of ch.map) { const P = g.P, w = g.A ? 4 : 3, n = P.length / 3, Q = [], at = new Map(), f0 = from ? from.get(ck) || 0 : 0;
+      const kp = (v) => Math.round(P[v * 3] * 200) + ',' + Math.round(P[v * 3 + 1] * 200) + ',' + Math.round(P[v * 3 + 2] * 200), eq = (a, b) => P[a * 3] === P[b * 3] && P[a * 3 + 1] === P[b * 3 + 1] && P[a * 3 + 2] === P[b * 3 + 2];
+      for (let v = f0; v + 5 < n; v += 3) { if (!eq(v, v + 3)) continue; let q = null; if (eq(v + 2, v + 4)) q = [v, v + 1, v + 2, v + 5]; else if (eq(v + 1, v + 5)) q = [v, v + 2, v + 1, v + 4]; if (!q) continue;   // (a b c d of qUp, whichever way its triangles were turned)
+        let ok = true; for (let e = 1; e < 6 && ok; e++) for (let c = 0; c < 3; c++) if (g.N[(v + e) * 3 + c] !== g.N[v * 3 + c] || g.C[(v + e) * w + c] !== g.C[v * w + c]) ok = false;
+        if (!ok) continue; q.v = v; Q.push(q); const k = kp(q[0]) + ';' + kp(q[1]); let l = at.get(k); if (!l) at.set(k, l = []); l.push(q); v += 3; }
+      const dead = new Uint8Array(n), has = new Set(); for (const q of Q) has.add(q);
+      const near = (a, m, b) => { const ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2], dx = P[b * 3] - ax, dy = P[b * 3 + 1] - ay, dz = P[b * 3 + 2] - az, l2 = dx * dx + dz * dz; if (l2 < 1e-6) return false;
+        const mx = P[m * 3] - ax, mz = P[m * 3 + 2] - az, t = (mx * dx + mz * dz) / l2; if (t <= 0 || t >= 1) return false; return Math.abs(mx * dz - mz * dx) < 0.01 * Math.sqrt(l2) && Math.abs(P[m * 3 + 1] - ay - dy * t) < 0.008; };
+      for (const q of Q) { if (dead[q.v]) continue; const mid = [[], []]; let end = q;
+        for (;;) { const nx = (at.get(kp(end[3]) + ';' + kp(end[2])) || []).find(o => o !== q && !dead[o.v] && g.C[o.v * w] === g.C[q.v * w] && g.C[o.v * w + 1] === g.C[q.v * w + 1] && g.C[o.v * w + 2] === g.C[q.v * w + 2] && g.N[o.v * 3 + 1] === g.N[q.v * 3 + 1] && g.N[o.v * 3] === g.N[q.v * 3]);
+          if (!nx || Math.hypot(P[nx[3] * 3] - P[q[0] * 3], P[nx[3] * 3 + 2] - P[q[0] * 3 + 2]) > 60) break;
+          const a = mid[0].concat(end[3]), b = mid[1].concat(end[2]); if (!a.every(m => near(q[0], m, nx[3])) || !b.every(m => near(q[1], m, nx[2]))) break;
+          mid[0] = a; mid[1] = b; end = nx; dead[nx.v] = 1; nJoin += 6; }
+        if (end !== q) { const v = q.v, put = (to, fr) => { for (let c = 0; c < 3; c++) P[to * 3 + c] = P[fr * 3 + c]; if (g.U) for (let c = 0; c < 2; c++) g.U[to * 2 + c] = g.U[fr * 2 + c]; };
+          put(q[2], end[2]); put(q[3], end[3]); put(q[2] === v + 2 ? v + 4 : v + 5, end[2]); } }
+      for (const [k, m] of [['P', 3], ['N', 3], ['C', w], ['U', 2]]) if (g[k]) { const A = g[k]; let o = 0; for (let v = 0; v < n; v += 3) { if (dead[v]) { v += 3; continue; } for (let e = v * m; e < (v + 3) * m; e++) A[o++] = A[e]; } A.length = o; } } };
     /* ---- the side streets: OSM's whole (tools/zurich/side.py, ZD.side: within 230 m of the line, each on to 250 m, so none ends in the open
        where the chase camera sees it; user 15. 12.), drawn as the race's road is: the race's asphalt (its material, its colour), OSM's setts and
        slabs in the ground's paving, the lane lines by OSM's lanes in the race's rules (white dashed 3 m / 6 m, solid between the directions of a
@@ -1180,7 +1209,7 @@
        and their overhead line, the bridges on their decks, the tunnels' mouths (the ramp's walls, the dark of the tunnel); the footways, the
        pavements, the cycle tracks and the steps (within 160 m) and the pedestrian areas in their surfaces; beyond 165 m (the fog, behind the
        houses) the surfaces alone ---- */
-    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false, sideAt = () => null, sideGp = null;
+    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false, sideAt = () => null, sideGp = null, sideGk = null;
     {
       const SD = ZD.side || { ways: [], foot: [], ped: [], portal: [], trams: [] };
       const ga = new Chunks(256, true), gp = new Chunks(256, true), gk = new Chunks(256);   // (the asphalt: aMat; setts, slabs: the ground's paving, gMat; the markings, kerbs, rails: lMat)
@@ -1290,7 +1319,10 @@
         return 1; };
       // the same strip cut at the race's asphalt edge (sample i, side sd): on the verge it meets the race's asphalt exactly, none of it over the race
       // (dk: cut at the bridge deck's asphalt too)
-      const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd, us, dk) => {
+      const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd, us, dk, ov) => {
+        if (ov) { const X = x1 - ov[0], Z = z1 - ov[1], w = i < 0 ? 0 : T.wAt(i) + 0.02;   // (whole, up to the next piece's edge, where nothing cuts it: joinQ joins these; a cut one runs ov on under the next)
+          const Q = [[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [X + N[2] * o1, Z + N[3] * o1], [X + N[2] * o0, Z + N[3] * o0]];
+          if (Q.every(([x, z]) => (i < 0 || ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd >= w) && (!dk || deckOut([x, z]) >= 0))) { qUp(g, Q.map(([x, z]) => [x, surfY(x, z, y), z]), c, us); return; } }
         const w = i < 0 ? 0 : T.wAt(i) + 0.02, f = ([x, z]) => i < 0 ? 1 : ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
         let R = clipBy([[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]], f);
         if (dk && R.length >= 3) R = clipBy(R, deckOut);
@@ -1324,8 +1356,8 @@
         for (let k = 0; k + 1 < r.pts.length; k++) {
           const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
-          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + 0.1), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]], dl = nrDist(mx, mz);
+          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.1)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            const na = lerpN(VN[k], VN[k + 1], t / len), te = Math.min(len, t + h), nb = lerpN(VN[k], VN[k + 1], te / len), NN = [na[0], na[1], nb[0], nb[1]], dl = nrDist(mx, mz), ov = [tx * (t1 - te), tz * (t1 - te)];
             if (dl > REACH || (isWater(mx, mz) && !r.deckY)) continue;
             const nn = nrNear(mx, mz), ni = nn.i, nlat = nn.lat, ndd = nn.dd, g = gS.get(mx, mz);   // (nrNear's answer is shared: kept before the next call)
             let dk = 0;   // (by a bridge of the race: 2 wholly on its deck's asphalt, 1 partly)
@@ -1336,7 +1368,7 @@
             if (!r.deckY && ((ni >= 0 && ndd < 3.5) || byV(r.W) || byV(-r.W))) {   // on the race's verge (its middle or an edge): the whole width laid over the paving in 1 m strips, each cut at the race's asphalt edge nearest to it
               if (ni >= 0 && Math.abs(nlat) + Math.hypot(r.W, h / 2) < T.wAt(ni) - 0.2) continue;   // (wholly on the race's asphalt)
               const m = Math.ceil(r.W * 2); for (let q = 0; q < m; q++) { const o0 = r.W - q * 2 * r.W / m, o1 = r.W - (q + 1) * 2 * r.W / m, oc = (o0 + o1) / 2, e = nrNear(mx + (NN[0] + NN[2]) / 2 * oc, mz + (NN[1] + NN[3]) / 2 * oc);
-                stripCut(g, x0, z0, x1, z1, NN, o0, o1, r.lift, col, e.i, e.lat >= 0 ? 1 : -1, us, dk); }
+                stripCut(g, x0, z0, x1, z1, NN, o0, o1, r.lift, col, e.i, e.lat >= 0 ? 1 : -1, us, dk, ov); }
             } else if (dk) { const R = clipBy([[x0 + NN[0] * r.W, z0 + NN[1] * r.W], [x0 - NN[0] * r.W, z0 - NN[1] * r.W], [x1 - NN[2] * r.W, z1 - NN[3] * r.W], [x1 + NN[2] * r.W, z1 + NN[3] * r.W]], deckOut);
               if (R.length >= 3) { const P = R.map(([x, z]) => [x, hf(x, z, r.lift), z]); for (let q = 1; q + 1 < P.length; q++) tUp(g, P[0], P[q], P[q + 1], col, col, col, us); }
             } else band(g, x0, z0, x1, z1, NN, [r.W, -r.W], r.lift, [col], us, hf);
@@ -1370,7 +1402,7 @@
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len;
-          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t) > 1 ? 4 : 1; const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t) > 1 ? 4 : 1; const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.05)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
             const dl = nrDist(mx, mz); if (dl > FD || !keep(mx, mz, tx, tz)) continue; const sa = streetAt(mx, mz, -1, 0.5), y = sa ? sa[0].lift + 0.024 : 0.075, RL = dl > FS ? RAILF : RAIL;
             band(gk.get(mx, mz), x0, z0, x1, z1, NN, RL.map(q => q[0]), y, RL.map(q => q[1]), 0, yOf(sa && sa[0])); nTramS++; }
@@ -1412,7 +1444,7 @@
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len;
-          for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+          for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz) || (kd !== 2 && inSq(mx, mz))) continue;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
             if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY); const nd = dl > FS ? 1.05 : 0.35;
@@ -1435,7 +1467,8 @@
         for (let i = Math.floor(Math.min(...xs) / C); i <= Math.floor(Math.max(...xs) / C); i++) for (let j = Math.floor(Math.min(...zs) / C); j <= Math.floor(Math.max(...zs) / C); j++) {
           const cx = (i + 0.5) * C, cz = (j + 0.5) * C; if (nrDist(cx, cz) > FD || isWater(cx, cz) || nrNear(cx, cz).dd < 3.5) continue;
           const Q = clipC(R, i * C, j * C, (i + 1) * C, (j + 1) * C); if (Q.length < 3) continue;
-          const P = Q.map(([x, z]) => [x, surfY(x, z, up), z]), g = gS.get(cx, cz); for (let k = 1; k + 1 < P.length; k++) tUp(g, P[0], P[k], P[k + 1], col, col, col, us);
+          const full = Q.length === 4 && Q.every(([x, z]) => (x === i * C || x === (i + 1) * C) && (z === j * C || z === (j + 1) * C));   // (a whole cell, its corners in one order: joinQ)
+          const P = (full ? [[i * C, j * C], [i * C, (j + 1) * C], [(i + 1) * C, (j + 1) * C], [(i + 1) * C, j * C]] : Q).map(([x, z]) => [x, surfY(x, z, up), z]), g = gS.get(cx, cz); for (let k = 1; k + 1 < P.length; k++) tUp(g, P[0], P[k], P[k + 1], col, col, col, us);
           drew = true; }
         if (drew && !sq) nPed++;
       }
@@ -1450,7 +1483,7 @@
           wall(a, b, c, d, NOSE); qUp(g, [d, c, P(k + 1, j + 1, y1), P(k + 1, j, y1)], STEP); }
         for (const j of [0, 3]) for (let k = 0; k < N; k++) { const y1 = gy + H * (k + 1), a = P(k, j, gy - 0.4), b = P(k + 1, j, gy - 0.4), c = P(k + 1, j, y1), d = P(k, j, y1); wall(a, b, c, d, STEP); }
         const L = [I[0], I[2], I[3], [57.1, -7.3], [59.4, -6.2], [62.4, -6.3], [64, -5.4], [72, 4], [60, 12]].map(([x, z]) => [x, gy + H * N, z]); for (let k = 1; k + 1 < L.length; k++) tUp(g, L[0], L[k], L[k + 1], STEP, STEP, STEP); }
-      ga.addTo(root, aMat, false, true); gk.addTo(root, lMat, false, true); sideGp = gp;   // (the paving: added with the quays' below, in the same cells)
+      joinQ(ga); joinQ(gk); ga.addTo(root, aMat, false, true); sideGk = gk; sideGp = gp;   // (the paving: added with the quays' below, in the same cells)
     }
 
     /* ---- the start: a gantry over the road with its five lights (no words); the crowd behind the fences, few ---- */
@@ -1840,10 +1873,13 @@
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       // (beyond ~3.6 km 400 m cells: a quarter of the vertices; on the seam the fine cells' middle points lie on the coarse cells' edges, so no gap)
       const c0 = [2 * Math.round((-F.x0 / F.cell - 18) / 2), 2 * Math.round((-F.z0 / F.cell - 18) / 2)], c1 = [c0[0] + 36, c0[1] + 36];
+      const E0 = c0.map(v => (v - 8) & ~3), E1 = c1.map(v => (v + 11) & ~3);   // (and beyond ~5.2 km 800 m cells, the seam closed the same way)
       const q0 = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 0.01 ? LAKE - 3 : hv - (inner(xx, zz) ? 14 : 0.3), zz]; };
       const q = (a, b) => { const v = q0(a, b), inA = a >= c0[0] && a <= c1[0], inB = b >= c0[1] && b <= c1[1];
         if ((a === c0[0] || a === c1[0]) && inB && b & 1) v[1] = (q0(a, b - 1)[1] + q0(a, b + 1)[1]) / 2;
         else if ((b === c0[1] || b === c1[1]) && inA && a & 1) v[1] = (q0(a - 1, b)[1] + q0(a + 1, b)[1]) / 2;
+        else if ((a === E0[0] || a === E1[0]) && b >= E0[1] && b <= E1[1] && b & 3) v[1] = (q0(a, b - 2)[1] + q0(a, b + 2)[1]) / 2;
+        else if ((b === E0[1] || b === E1[1]) && a >= E0[0] && a <= E1[0] && a & 3) v[1] = (q0(a - 2, b)[1] + q0(a + 2, b)[1]) / 2;
         return v; };
       const cell = (i, j, w) => {
         const x = F.x0 + (i + (w + 1) / 2) * F.cell, z = F.z0 + (j + (w + 1) / 2) * F.cell; if (inner(x, z)) return;
@@ -1851,7 +1887,7 @@
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
       };
       for (let j = 0; j + 1 < n; j += 2) for (let i = 0; i + 1 < n; i += 2) {
-        if (i >= c0[0] && i < c1[0] && j >= c0[1] && j < c1[1]) { cell(i, j, 1); cell(i + 1, j, 1); cell(i, j + 1, 1); cell(i + 1, j + 1, 1); } else cell(i, j, 2);
+        if (i < E0[0] || i >= E1[0] || j < E0[1] || j >= E1[1]) { if (!(i & 3) && !(j & 3)) cell(i, j, 4); } else if (i >= c0[0] && i < c1[0] && j >= c0[1] && j < c1[1]) { cell(i, j, 1); cell(i + 1, j, 1); cell(i, j + 1, 1); cell(i + 1, j + 1, 1); } else cell(i, j, 2);
       }
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
     }
@@ -1926,14 +1962,17 @@
       }
       const gp = sideGp;
       for (const q4 of quayStrips) gp.get(q4[0][0], q4[0][2]).quadUp(q4[0], q4[1], q4[2], q4[3], q4.map(p => API.nrGCol(p[0], p[2]).slice()), q4.map(p => [p[0] / 14, -p[2] / 14]));
-      gp.addTo(root, gMat, false, true);
+      joinQ(gp); gp.addTo(root, gMat, false, true);
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
+    scen.addTo(sceneryGroup, matV, true, true);
+    // (the furniture that casts no shadow joins the side streets' markings and kerbs, the same material and cells: one draw call a cell, not two)
+    for (const [k, g] of scenN.map) { const h = sideGk.map.get(k); if (!h) { sideGk.map.set(k, g); continue; } for (const a of ['P', 'N', 'C']) { const A = g[a], B = h[a]; for (let v = 0; v < A.length; v++) B.push(A[v]); } }
+    sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, movedBack: nRfB, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, flatCover: nFlatK, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, flatCover: nFlatK, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
