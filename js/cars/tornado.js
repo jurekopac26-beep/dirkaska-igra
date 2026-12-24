@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.12, pwr: 0.1, out: 1.15, turn: 1, w: 1, tv: 0.9 },   // (the FR layer: lift-off and power rotation; its own pwr, liftP, out, tv)
     stats: { power: 10, grip: 9, weight: 4, drift: 7 },
     price: 65000, pk: 'unl', field: ['tornado'],
+    // (its six panes (core.js PANE): the raked windscreen, the long flat rear glass, each door's window (behind its net) and the quarter glass behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.1, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.55, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0, lz: -0.85, k: 'DL' }, { id: 'DR', g: 3, lx: 0, lz: 0.85, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.4, lz: -0.85, k: 'QL' }, { id: 'QR', g: 3, lx: -0.4, lz: 0.85, k: 'QR' }],
     snd: { kind: 'v8', hz: 0.85, loud: 1.3 },
     expect: { t100: [2.97, 3.49], vmax: [247, 262], latG: [2.35, 2.45], d100: [21.6, 23.9] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail light', tailR: 'right tail light' },

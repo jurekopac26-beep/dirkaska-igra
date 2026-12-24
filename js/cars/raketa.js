@@ -15,6 +15,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.099, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
     stats: { power: 7, grip: 8, weight: 8, drift: 4 },
     price: 14000, pk: 'ta1', field: ['raketa'],
+    // (its six panes (core.js PANE): the windscreen, the tailgate's glass, each door's window and the long side window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.2, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.95, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.05, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: -0.05, lz: 0.9, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.55, lz: -0.9, k: 'QL' }, { id: 'QR', g: 3, lx: -0.55, lz: 0.9, k: 'QR' }],
     snd: { kind: 'i4', hz: 1.15, turbo: 0, loud: 1 },
     expect: { t100: [3.02, 3.55], vmax: [228, 243], latG: [2.3, 2.4], d100: [22.7, 25.1] },   // (the LEV S's)
     partNames: { headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',

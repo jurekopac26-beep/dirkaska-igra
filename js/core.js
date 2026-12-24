@@ -2436,11 +2436,14 @@ const Core = (function () {
     if (!c || !c.dmgMode) return null;
     const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r3(e.amt)]).filter(e => e[2] > 0);
     const lo = (c.lightOut || []).map(v => v ? 1 : 0), wo = (c.winOut || []).map(v => v ? 1 : 0), rf = r2(c.roofDmg || 0);
-    return d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 ? { d, lo, wo, lost, rf } : null;
+    const po = c.pane ? panesOf(c.m).filter((q, i) => c.pane.out[i] && !wo[q.g]).map(q => q.id) : [];   // (the panes out one by one, PANE: by their names; a whole group's are in wo)
+    if (!(d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 || po.length)) return null;
+    const w = { d, lo, wo, lost, rf }; if (po.length) w.po = po; return w;
   }
   function wreckWear(c, w) {
     const PT = partsOf(c.m);
     for (let k = 0; k < 4; k++) { if (w.lo && w.lo[k]) c.lightOut[k] = 1; if (w.wo && w.wo[k]) c.winOut[k] = 1; }
+    if (Array.isArray(w.po) && w.po.length) { const PL = panesOf(c.m), Q = c.pane && c.pane.out.length === PL.length ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }); PL.forEach((q, i) => { if (w.po.indexOf(q.id) >= 0) Q.out[i] = 1; }); }
     c.roofDmg = Math.max(c.roofDmg || 0, clamp(num(w.rf), 0, 1));
     for (const n of Array.isArray(w.lost) ? w.lost : []) if (keptOff(PT[n])) c.lost[n] = 1;   // (no c.detach: no piece on the road)
   }
@@ -3325,7 +3328,7 @@ const Core = (function () {
       this.dg = { k: 0.5 }; this.dg.k = 0;   // earth on its tyres after grass or sand (dirtGrip; first written as a fraction: a number field from the start)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;
-      this.winOut = [0, 0, 0, 0]; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
+      this.winOut = [0, 0, 0, 0]; this.pane = { out: panesOf(this.m).map(() => 0), n: 0 }; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
       this.inSteer = 0; this.inThr = 0; this.inBrk = 0; this.inHand = 0;
       this.steer = 0; this.delta = 0; this.drift = 0;
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -3955,7 +3958,7 @@ const Core = (function () {
     const d0 = c.dmg;
     c.dmg = Math.min(1, c.dmg + amt);
     const wz = c.wings ? c.wings.z : null, aw = amt * (wk || 1);
-    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
+    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); paneStep(c, d0 >= PANE.d0 ? amt : 0); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
     if (c.kt) ktHit(c, amt, lx, lz, d0);   // (the Kolibri's tyres)
     const M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
@@ -3973,6 +3976,7 @@ const Core = (function () {
     // windows shatter when their side of the car is badly hit (all of them in a total wreck); the roof sags as the car gets battered
     const WIN = [0.55, 0.55, 0.42, 0.42];
     for (let k = 0; k < 4; k++) if (!c.winOut[k] && (c.dz[k] >= WIN[k] || c.dmg >= 0.92)) c.winOut[k] = 1;
+    paneStep(c, amt, lx, lz);   // (its panes one by one, the looks only: PANE)
     c.roofDmg = Math.max(c.roofDmg, roofOf(c));
     // body parts come off once their area is damaged enough (a corner part also from its corner); a wheel (a part table with wheels,
     // kitParts) only in a heavy crash with damage on (dmgMode 2): its corner crushed (cd >= 0.7) and the car three quarters destroyed.
@@ -3988,6 +3992,41 @@ const Core = (function () {
     }
     if (c.wreck) { wheelRule(c, d0, amt); wreckCheck(c); }
   }
+  // THE PANES (šipe; the user's, #2098 K103: »ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem večjem trku še ena; vse šipe so
+  // razbite, preden je vozilo uničeno«). The looks only: c.pane.out (one flag a pane of panesOf(model)) and c.pane.n (the big knocks so far; an object
+  // of its own, so the tests' digests of a car's plain fields, tests/lib/sim.js stateLine, stay what they were)
+  // are written here and read by the renderer and the sounds alone; the damage, the zones, c.winOut (the four groups by their zone's
+  // damage, as ever: the garage's list, the saved wear) and everything the car drives by stay as they were, to the last bit.
+  // A vehicle names its panes in its def: sipe: [{ id, g, lx, lz, k? }, ...] (model.panes): id its own name; g the group it belongs to
+  // (0 windscreen, 1 rear, 2 left, 3 right: the zone whose damage breaks it the old way too); lx, lz where it is (fractions of the half
+  // length and the half width; lz < 0 the left); k the renderer's pane of it ('W', 'R', 'DL', 'DR', 'QL', 'QR', and 'EL', 'ER' a rear door's own glass; without one its group's).
+  // A vehicle without a list: the four groups, one pane each (PANES0).
+  // A big knock (one of PANE.big mean knocks of that model or more, hitsOf) breaks one whole pane more, the one nearest to the blow; by the
+  // damage alone (many small knocks, a hard landing, the wear a car starts with) they go one by one from PANE.d0 to PANE.d1 of it, all of
+  // them by then: before the traffic's wreck at 75 % (PM_WRECK), the windows' old 92 % and the wreck's 96 %. A wheel torn off (the end of the
+  // race, detachPart): the panes still whole go with that blow. The user's, 24. 12. 2026 (#2098, 8018473883): »šipe = vse razbite en udarec pred
+  // uničenjem (ne z istim udarcem)«: a blow that leaves the vehicle within one more like it of PANE.end (the damage a wheel can come off from,
+  // WRULE.d1; under the traffic's wreck, PM_WRECK) breaks all the panes still whole, so the blow that ends it finds none (only a first blow
+  // that wrecks a whole vehicle alone still takes them with it; a hard landing on a car half gone is such a blow, the wear a car starts with is not). A group broken the old way (c.winOut): all its panes
+  const PANE = { big: 3, d0: 0.5, d1: 0.72, end: 0.7 };
+  const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
+  const panesOf = (M) => (M && M.panes) || PANES0;
+  // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
+  const paneG = (c) => { const g = [0, 0, 0, 0].map((v, k) => c.winOut && c.winOut[k] ? 1 : 0); if (c.pane) panesOf(c.m).forEach((q, i) => { if (c.pane.out[i]) g[q.g] = 1; }); return g; };
+  function paneStep(c, amt, lx, lz) {
+    const PL = panesOf(c.m), n = PL.length, Q = c.pane && c.pane.out.length === n ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }), po = Q.out;
+    let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
+    let need = Math.ceil(n * clamp((c.dmg - PANE.d0) / (PANE.d1 - PANE.d0), 0, 1) - 1e-9);
+    if (lx != null && amt * hitsOf(c.m) >= PANE.big) { Q.n++; need = Math.max(need, out + 1); }
+    if (c.dmg + amt >= PANE.end) need = n;   // (one more blow like this one could be its last: none whole after this one)
+    if (need > n) need = n;
+    const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
+    while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx != null ? Math.hypot(PL[i].lx - u, PL[i].lz - w) : i; if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
+  }
+  const sipeBad = (v) => { if (!Array.isArray(v) || v.length < 1 || v.length > 24) return 'sipe: a list of 1-24 panes';
+    for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'].indexOf(q.k) < 0)
+      || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR EL ER }';
+    return ''; };
   // a spare wheel (a part's entry spare: 1; the user, 9. 11. 2026: »Rezervna kolesa ... naj se ob približno 50 % poškodovanem avtu začnejo
   // majati, kot da bodo kmalu odpadla, in nato pri 80 % odpadejo«): it comes off by the car's damage alone, whatever its zone or corner,
   // at SPARE.off of it (both of applyDamage's paths, the knocks' and the spread damage's; damage off, dmgMode 0: never), as the other
@@ -4092,6 +4131,7 @@ const Core = (function () {
     const df = P.df != null ? P.df : c.m.parts ? 0 : WING[name];
     if (c.aeroK0 != null && df) c.aeroK = Math.max(0, c.aeroK - c.m.aero * df);   // the formula: a wing gone, its downforce with it
     if (P.wh != null && c.wreck) { c.wreck.wl |= 1 << P.wh; c.wreck.nL++; c.wreck.lt = 0; }
+    if (P.wh != null && c.pane) c.pane.out.fill(1);   // (the panes, the looks only: none whole on a vehicle that drives no more, PANE)
     const PT = partsOf(c.m); for (const k in PT) if (PT[k].on === name && !c.lost[k]) detachPart(c, k, PT[k]);   // (the parts mounted on it go with it)
   }
   // the wreck (breakable vehicles, kitParts; from both of applyDamage's paths): from dmg 0.96 the car sheds what still hangs on, one part every 0.4 s
@@ -5762,6 +5802,13 @@ const Core = (function () {
     const { len, wid, mass } = TFK[p], ph = { len, wid, a, b, rw };
     PM_GEN[p] = { id: 'tf' + p, name, mass, len, wid, kI: 1.3, idle: 800, kit: true, parts: expandParts({ set: 'none', ht, y0: 0.3, extra: Object.assign(lamps, parts) }, ph) };
   }
+  // the panes of the traffic's bus and trucks as their shells have them (js/render.js, rdBusGeo, rdTruckGeo, rdBoxTruckGeo; Core.PANE's
+  // format, panesOf): the coach's windscreen, rear window, six windows a side, the driver's window on the left and the door's glass on the
+  // right (16); a semi's tractor and a box truck the windscreen and the two door windows (3: no glass in the cab's back, the box or the trailer)
+  { const pmSide = (g, sd) => [-0.78, -0.51, -0.24, 0.03, 0.31, 0.58].map((lx, i) => ({ id: (sd < 0 ? 'L' : 'D') + (i + 1), g, lx, lz: sd }));
+    const pmCab = (w, d) => [{ id: 'W', g: 0, lx: w, lz: 0 }, { id: 'VL', g: 2, lx: d, lz: -1 }, { id: 'VD', g: 3, lx: d, lz: 1 }];
+    PM_GEN[2].panes = [{ id: 'W', g: 0, lx: 0.98, lz: 0 }, { id: 'R', g: 1, lx: -0.98, lz: 0 }].concat(pmSide(2, -1), [{ id: 'VL', g: 2, lx: 0.83, lz: -1 }], pmSide(3, 1), [{ id: 'VD', g: 3, lx: 0.81, lz: 1 }]);
+    PM_GEN[5].panes = pmCab(0.96, 0.9); PM_GEN[6].panes = pmCab(1, 0.86); }
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
@@ -9793,7 +9840,7 @@ const Core = (function () {
       if (c.isPlayer) c.secEv = [k, st, col];
     }
     repairCar(c) {   // good as new: body, panels, lamps, glass; the renderer rebuilds the car when repairN changes (shown bit by bit over the stop before it: REPAIR)
-      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; DLOG.delete(c); c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0;
+      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; DLOG.delete(c); c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.pane = { out: panesOf(c.m).map(() => 0), n: 0 }; c.roofDmg = 0;
       if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
@@ -9811,7 +9858,7 @@ const Core = (function () {
       if (!need) return;
       const k = c.dmg > NEED_DMG ? NEED_DMG / c.dmg : 1, M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
       c.dmg *= k; c.roofDmg *= k; for (let i = 0; i < 4; i++) { c.dz[i] *= k; c.cd[i] *= k; }
-      c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.winOut = [0, 0, 0, 0]; c.lost = {}; c.detach = [];
+      c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.winOut = [0, 0, 0, 0]; c.pane = { out: panesOf(c.m).map(() => 0), n: 0 }; c.lost = {}; c.detach = [];
       if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (W) wreck0(W);
       c.dents = []; [[hl * 0.85, 0], [-hl * 0.85, 0], [0, -hw], [0, hw]].forEach(([lx, lz], i) => { if (c.dz[i] > 0.03) c.dents.push({ lx, lz, amt: Math.min(0.35, c.dz[i] / 1.7) }); }); DLOG.set(c, c.dents.map(d => ({ lx: d.lx, lz: d.lz, amt: d.amt })));   // (applyDamage's zone takes 1.7 x a knock)
@@ -10247,8 +10294,8 @@ const Core = (function () {
   const PHYS_OPT = { tracK: [0.2, 3], brakeK: [0.2, 3], spinK: [0.02, 3], aero: [0, 0.0005], loose: [0.2, 2], looseDrag: [0.1, 2], landV: [3, 40], landK: [0, 2], ev: null, sway: [0, 4],
     dmgK: [0.3, 2], knockK: [0.1, 1], roof0: [0, 0.9], vLim: [20, 400], aiGap: [2, 10], aiPass: [2, 8], aiEdge: [0.5, 4], aiLat: [1, 8], aiFol: [1, 6], circ: [3, 9] };
   const DEF_REQ = ['id', 'name', 'cat', 'drive', 'desc', 'phys', 'arc', 'csp', 'stats', 'price', 'pk', 'snd', 'parts'];
-  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic', 'paint'];
-  const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts'];
+  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic', 'paint', 'sipe'];
+  const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'sipe'];
   const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   // the checks of a def's fields ('' when fine); a patch def's fields get the same
@@ -10275,6 +10322,7 @@ const Core = (function () {
     retired: (v) => typeof v === 'boolean' ? '' : 'retired not true / false',
     look: (v) => v === null || isObj(v) ? '' : 'look: null or an object',
     tank: (v) => isNum(v, 0, 1000) ? '' : 'tank: the fuel it carries full, 0..1000 kg (fuelTank: by its category and mass when it has none)',
+    sipe: (v) => sipeBad(v),   // (its panes: PANE)
     mounts: (v) => isObj(v) && Object.keys(v).every(k => /^[a-z_]{2,24}$/.test(k) && isObj(v[k])) ? '' : 'mounts: { element id (js/data/deli.js): { where its parts go } }',
     trailer: (v) => tlDefBad(v),   // (a semi-trailer on its fifth wheel: the TITAN CISTERNA's tank, Car.tl)
   };
@@ -10320,6 +10368,7 @@ const Core = (function () {
     for (const k of ['fieldN', 'num', 'glb', 'credit', 'retired', 'tank']) if (d[k] != null) M[k] = d[k];
     if (d.fill) M.fill = d.fill.slice();
     if (d.trailer) M.trailer = d.trailer;   // (its semi-trailer: Car.tl)
+    if (d.sipe) M.panes = d.sipe.map(q => Object.assign({}, q));   // (its panes: PANE; without a list the four groups, no field)
     // the AI's room for a big vehicle (unless the def sets its own): the edge margin, the passing offset, the follow gap (centre to
     // centre), how far to its side a car counts as in its way and as one to follow (the hard-coded 3.2 / 2.1 for the others)
     if (P.aiEdge == null) M.aiEdge = Math.max(1.25, 0.43 * P.wid + 0.5);
@@ -10369,6 +10418,7 @@ const Core = (function () {
       if (d.parts !== undefined) M.parts = expandParts(d.parts, M);
       if (d.snd !== undefined) M.sndP = d.snd; if (d.price !== undefined) CAREER.car[M.id] = d.price;
       for (const k of ['glb', 'credit', 'retired', 'tank']) if (d[k] !== undefined) M[k] = d[k];
+      if (d.sipe !== undefined) M.panes = d.sipe.map(q => Object.assign({}, q));
     }
   }
   registerVehicles();
@@ -10456,7 +10506,7 @@ const Core = (function () {
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();
 

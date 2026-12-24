@@ -5515,7 +5515,8 @@ const Render = (function () {
     m.castShadow = !v.hull || hs; m.receiveShadow = false; m.visible = false; v.bodyG.add(m);   // (a kit car's shadow stays its hull's but for hs; the others' from this)
     v.far = { mesh: m, list, on: false, ok: true, dirty: false, sig: farSig(v), ver: v.kit ? v.kit.ver : 0, pv: v.kit ? v.kit.ver - v.kit.dk : 0, hs }; carGlow(v);
   }
-  function farSig(v) { let s = v.roofStep || 0; for (let k = 0; k < 4; k++) s += (v.winBroken && v.winBroken[k] ? 8 : 0) * (1 << k) + (v.lightBroken && v.lightBroken[k] ? 128 : 0) * (1 << k); return s; }
+  function farSig(v) { let s = v.roofStep || 0; if (v.paneB) for (let i = 0; i < v.paneB.length; i++) if (v.paneB[i]) s += 4096;   // (a pane more broken: its far picture drawn again)
+    for (let k = 0; k < 4; k++) s += (v.winBroken && v.winBroken[k] ? 8 : 0) * (1 << k) + (v.lightBroken && v.lightBroken[k] ? 128 : 0) * (1 << k); return s; }
   function farRebuild(v) {   // (the far mesh built again from the car as it is now: its parts back on the camera's layer first, farStep then shows the new one)
     const F = v.far; if (F.on) { for (const o of F.list) o.layers.set(0); if (F.hs) v.hull.castShadow = true; }
     F.mesh.parent && F.mesh.parent.remove(F.mesh); F.mesh.geometry.dispose(); v.far = null;
@@ -8039,7 +8040,7 @@ const Render = (function () {
       if (iGF >= 0) { const a = at(S[iGF][0]); for (const [name, sd] of [['mirrorL', -1], ['mirrorR', 1]]) add(name, new THREE.BoxGeometry(0.15, 0.1, 0.2), paint, S[iGF][0] * sx + 0.05, a[3] + 0.1, sd * (a[1] * sz + 0.1), 0); }
     }
     v.parts = parts; v.under = under;
-    v.glassTris = findGlass(v); v.winBroken = [0, 0, 0, 0]; v.roofStep = 0;
+    v.glassTris = findGlass(v); v.winBroken = [0, 0, 0, 0]; v.paneB = []; v.xpK = null; v.roofStep = 0;
     // head lamp lenses (they go dark when smashed); tail lamps get a dark cover when smashed
     v.lens = []; v.lightBroken = [0, 0, 0, 0];
     const lz = dB.lens || [0.11, 0.28];   // (the new bodies: their own lens, or a round one)
@@ -8120,8 +8121,16 @@ const Render = (function () {
       if (v.xOn || XC.glass) { const ox = k < 2 ? ch : -ch, oz = k < 2 ? sh : -sh; xShards(12, wx + ox * 0.35, y, wz + oz * 0.35, [ox, oz], c.vx, c.vz, k < 2 ? XSH_LENS : XSH_TAIL); }   // (Razbijanje · nov način: the lamp's pieces on the road, lit: a tail lamp's red)
     }
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); } else if (c.wreck) oldWheels(v, c, x, y, z, h);   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
-    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp) { v.winBroken[k] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; } else if (!XC.glass) { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
-    if (v.xp) { for (let k = 0; k < 4; k++) if (v.winBroken[k]) { const f = xpShare(c, k); for (const key of XP_KEYS[k]) xtGlass(v, c, key, f, x, y, z, h, null); } xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
+    // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
+    // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
+    // frosted glass: its group's with the first of its panes; Razbijanje · nov način: none here, the blow itself breaks its pane (xGlassHit, xTabHit)
+    { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
+      for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !((po && po[i]) || c.winOut[g])) continue; pb[i] = 1;
+        if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
+        else if (!XC.glass) { if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } }
+        } }   // (Razbijanje · nov način: its own pane a blow, xGlassHit and the damage table's xTabHit, by the dent; the core's pane is not a second one)
+    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
@@ -8689,6 +8698,7 @@ const Render = (function () {
     if (k >= 1) { v.roofStep = 0; if (v.xtR) v.xtR = undefined; }   // (the Kolibri's default roof field: afresh, xtRoof)
   }
   function repGlass(v, R) {
+    v.paneB = []; v.xpK = null;   // (its panes whole again: Core.PANE)
     const C = v.body.geometry.attributes.color, P = R.P && R.P.c;
     for (let k = 0; k < 4; k++) { const q = v.crack[k]; if (q) { v.bodyG.remove(q); q.geometry.dispose(); v.crack[k] = null; }   // (its material: the shared matCrack)
       if (!v.winBroken[k]) continue; v.winBroken[k] = 0;
@@ -9924,7 +9934,7 @@ const Render = (function () {
      drawn one pane a frame (a rival's: one over all of them), the player's car never waiting on a rival's */
   const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);   // (the cars being reworked: the table theirs first, the others later)
   const xTab = (c) => !!(XC.glass || XC.body) && !!c && !!c.m && XT_CARS.has(c.m.id) && !!c.m.kit;
-  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR'];
+  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight)
   const XT_ROWS = {
     FC: [{ g: { W: 0.5 } }, { g: { W: 0.7, DL: 0.5, DR: 0.5 }, hang: ['bumperF'], lamp: [0, 1], rg: 0.5 }, { g: { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }, hang: ['hood'], off: ['bumperF', 'headL', 'headR'], lamp: [0, 1], rg: 1 }],
     FL: [{ g: { W: 0.5 } }, { g: { W: 0.7, DL: 0.5 }, hang: ['bumperF'], lamp: [0], rg: 0.4 }, { g: { W: 1, DL: 0.75, DR: 0.5, QL: 0.5 }, hang: ['hood'], off: ['bumperF', 'headL'], lamp: [0], rg: 0.8 }],
@@ -9963,8 +9973,9 @@ const Render = (function () {
     if (v.xtP) return v.xtP;
     const geo = v.body.geometry, U = geo.userData, p = (v.xc && v.xc.rest) || geo.attributes.position.array, col = geo.attributes.color.array, T = {};
     const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
-    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
-    const S = xtSize(v), cw = S / 2, chh = S / 3, glass = new Set(v.glassTris.flat());
+    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER');
+    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
+    const S = xtSize(v), cw = S / 2, chh = S / (T.EL || T.ER ? 4 : 3), glass = new Set(v.glassTris.flat());
     XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return;
       let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;
       for (const t of P.tris) { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
@@ -12064,7 +12075,7 @@ const Render = (function () {
       const g = o.geometry; if (g && !geos.has(g) && g.attributes && g.attributes.position) { const a = {}; for (const n of ['position', 'color', 'normal']) if (g.attributes[n]) a[n] = g.attributes[n].array.slice(); geos.set(g, { a, dr: g.drawRange.count }); } });
     return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null,
       lights: (v.lights || []).map(L => L.clone()), dec: v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null,
-      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
+      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;

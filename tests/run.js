@@ -165,6 +165,7 @@ const RELATED = [
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^js\/(core|render)\.js$|^js\/promet\//, ['promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'browser/promet.test.mjs']],   // (the traffic's own vehicles and their knocks: the bumper, the lamps and the windscreen of every model off head-on, a wheel off when hit at it; #1627)
   [/^js\/core\.js$/, ['dnevnik-udrtin.test.js']],   // (the dents a race leaves for the garage: 60 knocks kept as at most 16 dents that add up to the damage; pregled #1932)
+  [/^js\/(core|render)\.js$|^js\/cars\//, ['sipe-vsa-vozila.test.js']],   // (the panes of every vehicle, Core.PANE: its own list in its file, one pane a big knock, all out before the wreck; the looks only)
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$|^tools\/trki\/brez-dotika\.mjs$/, ['brez-dotika.test.js']],   // (the drive with no touch, bit for bit as before in every physics: Trki C, #1627; tests/lib/brez-dotika.js)
   [/^js\/core\.js$|^js\/trki\/celo\.js$/, ['celo-zidu.test.js']],   // (Trki C3: head-on into the start of a wall, the pit wall's nose; Realistična only)
   [/^js\/trki\/|^js\/data\/ograje\.js$/, ['trki.test.js']],   // (Trki C's own files, read by the core: the knocks of Realistična)
