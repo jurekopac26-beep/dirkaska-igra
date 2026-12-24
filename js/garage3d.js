@@ -7447,10 +7447,10 @@ const Garage3D = (function () {
   // An old body's garage parts (K110; js/deli/stara.js: the mounts, render.js: Render.oldDeli builds them with the kit's builders): one mesh
   // over the body in the body's material (a second for tail lamps' lit faces), none on the stock car: it stays as it was. The bonnet of a
   // body with LOFT_HOOD is loftHoodFit's (not drawn twice). A tap goes through to the body under them
-  const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; if (d.hauba && loftDef(spec.M)) { d = Object.assign({}, d); delete d.hauba; } return d; };
+  const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; return d; };
   function oldDeliFit(v, spec, wreck) {
     const b = v.body, d = oldDeliOf(spec); if (!d || wreck || !b || !b.parent) return null;
-    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe); if (!r) return null;
+    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe, false, d.hauba && loftDef(spec.M) ? ['hauba'] : null); if (!r) return null;   // (the bonnet: LOFT_HOOD's, on the body's own top)
     const add = (g, mat) => { const o = new THREE.Mesh(g, mat); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.oldDeli = true; b.parent.add(o); return o; };
     const out = { body: r.geo ? add(r.geo, b.material) : null, tail: null, tris: r.tris };
     if (r.tail) { out.tail = add(r.tail, v.tail && v.tail.material ? v.tail.material : b.material); out.tail.name = 'deli:tail'; }

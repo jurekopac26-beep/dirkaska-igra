@@ -23,21 +23,25 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     auspuh: { x: -1.117, y: 0.66, z: -0.975, r: 0.055, len: 0.33, part: 'body' },
     vlecne_kljuke: { f: [2.645, 0.72, 0.42], r: [-2.605, 0.74, 0.5], partF: 'body', partR: 'body' },
     lovilci_blata: { x: [1.36, -2.3], z: [0.72, 1.08], y: [0.64, 0.22], part: 'body' },
-    krilo: { x: -2.42, w: 0.9, part: 'body', s: 1.3 },
+    // (the wing: on the rear edge of the cab's roof, within its width, ahead of the cage over the bed (K152: at the bed's tail the cage's
+    // legs went through it); front: the roof's parts end ahead of it (streha's and the scoop's back, the fin, the rod beside it))
+    krilo: { x: -0.8, w: 0.72, s: 0.85, front: -0.5, part: 'body' },
     zadnje_luci: { x: -2.61, zc: 0.86, yc: 1.035, w: 0.12, h: 0.26 },
     zarometi: { x: 2.645, y0: 0.93, lean: 0, zc: 0.66, yc: 0.93, s: 0.2, depth: 0.04 },
     zaluzije: { x0: -0.884, y0: 1.3, x1: -0.833, y1: 1.62, w: 0.55, part: 'body' },
     vrata: { x: [-0.6, 0.86], y: [0.68, 1.28], handle: [-0.42, 1.2, 1.014, 0.14, 0.025] },
     soncni_pas: { x: [0.36, 0.5] },
     // (js/deli/streha.js) the cab's roof behind the light bar: the sunroof, the scoop, the aerials
-    streha: { x0: -0.72, x1: 0.16, xf: 0.1, xr: -0.4, back: -0.74 },
-    stresna_zajemalka: { x: 0.14, z: 0, back: -0.74 },
-    antena: { x: -0.62, z: 0.7, fin: [-0.5, 0], front: [0.1, 0.62], whip: -0.3, part: 'body' },
+    streha: { x0: -0.72, x1: 0.16, xf: 0.1, xr: -0.4, back: -0.48 },
+    stresna_zajemalka: { x: 0.14, z: 0, back: -0.48 },
+    antena: { x: -0.52, z: 0.78, fin: [-0.48, 0], front: [0.1, 0.62], whip: 0.1, part: 'body' },
     // (js/deli/bok.js) the mirrors on the doors' front corners, the doors' skins
     ogledala: { x: 0.86, y: 1.36, z: 1.06, w: 0.16, h: 0.18, d: 0.16, z0: 1.0 },
     // (js/deli/barve.js) the stripes over the bonnet and the cab's roof, the decals, the sun strip, the fuel cap on the bed's left side
-    crte: { z: [0.2, 0.44], x: [[1.1, 2.5], [-0.72, 0.16]], dy: 0.5 },
-    nalepke: { side: [[-0.6, 0.6], [-2.4, -2.0]], y: [0.9, 1.2], hood: { x: [1.2, 2.0], z: [0.6, 0.9] }, roof: { x: [-0.6, 0.1] } },
+    // (up: the garage's bonnet lies 2 mm higher here than a kit's (LOFT_HOOD's lift, js/garage3d.js): with one fitted the bands and the
+    // decals that much higher too, clear of its skin as on a kit)
+    crte: { z: [0.2, 0.44], x: [[1.1, 2.5], [-0.72, 0.16]], dy: 0.5, up: 0.002 },
+    nalepke: { side: [[-0.6, 0.6], [-2.4, -2.0]], y: [0.9, 1.2], hood: { x: [1.2, 2.0], z: [0.6, 0.9] }, roof: { x: [-0.6, 0.1] }, up: 0.002 },
     zamasek: { x: -1.0, y: 1.08, z: 1.012, r: 0.05 },
     // (js/deli/skriti.js) under the bonnet and at the wheels: unseen on the whole car, the garage shows the part alone as it is fitted
     filter_zraka: { x: 2.0, y: 0.92, z: 0.6 }, akumulator: { x: 2.2, y: 0.8, z: -0.5 }, turbo: { x: 1.7, y: 0.9, z: 0.5 }, cip: { x: 1.2, y: 1.0, z: 0.3 },

@@ -8,9 +8,10 @@
                    the top's own half width along the car, less 1.2 cm (JASTREB's nose narrowing to its mouth, the tail to its end), slash:
                    the doors' diagonal slashes' (8) top, as steep (none: 0.84, clipped at the belt; PANTER's door glass a pane from the belt),
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
-                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings) }
+                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
+                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
-                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] } }
+                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] }, up: as the stripes' }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
                    mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
@@ -71,7 +72,7 @@
   // o (a car whose own paint or start number lies where they go; without it all as is): lift: the side's pieces that much further off the
   // paint (over the stock livery's layers, which are as high); num: [x0, x1, y0, y1] the start number on the side, the pieces cut round it
   function layer(K, o) {
-    const LD = K.mainDecal();
+    const LD = K.mainDecal(), UP = o && o.up && K.fitted && K.fitted.hauba ? o.up : 0;   // (up: with a garage bonnet fitted, the top's pieces that much higher: its skin lies that much higher than a kit's, SAMUM's)
     const tris = (poly) => poly.length === 3 ? [poly] : poly.length === 4 && area(poly) !== 0 && convex(poly) ? [poly] : earcut(poly);
     // (on the top: a piece cut where the crown's edge starts across, |z| 0.38 of the top's half width (render.js kitDecal topY: flat in the
     // middle, a straight fall outside it): its corners on the bends, never a chord under the crown)
@@ -87,8 +88,8 @@
     return {
       LD,
       side: (poly, col, lift, sides) => { for (const t of tris(poly)) for (const p of o && o.num ? round(t, o.num) : [t]) LD.side(p, col, sides, (lift || 0.009) + (o && o.lift || 0)); },
-      top: (poly, col, lift) => { for (const t of fine(tris(poly))) LD.top(t, col, lift || 0.008); },
-      topZ: (poly, col, lift) => { for (const t of fine(tris(poly))) { LD.top(t, col, lift || 0.008); LD.top(t.map(([u, v]) => [u, -v]).reverse(), col, lift || 0.008); } },   // (mirrored across)
+      top: (poly, col, lift) => { for (const t of fine(tris(poly))) LD.top(t, col, (lift || 0.008) + UP); },
+      topZ: (poly, col, lift) => { for (const t of fine(tris(poly))) { LD.top(t, col, (lift || 0.008) + UP); LD.top(t.map(([u, v]) => [u, -v]).reverse(), col, (lift || 0.008) + UP); } },   // (mirrored across)
     };
   }
   // a windscreen that is a pane of its own, not the loft's band (LEV KABRIO's): pane [top inner, top corner, base inner, base corner] of its
@@ -130,7 +131,7 @@
   function crte(K, n, m) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
-    const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
+    const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K, m.up ? { up: m.up } : undefined), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
     const W = m.w, cz = (z) => W == null ? z : Math.max(-W, Math.min(W, z));   // (w: the top's half width, the bands cut to it)
     // fit: a piece (x, z) cut to |z| <= the top's half width less 1.2 cm, in pieces between the loft's sections (the width straight between them)
     const half = (P, f) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a);

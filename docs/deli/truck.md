@@ -6,6 +6,8 @@ Skupni dogovor in elementi: [`docs/deli.md`](../deli.md), razdelek »Stare karos
 - **Brez nosilca, ker tega tak tovornjak nima ali stara karoserija tega ne zna:**
   - `aero`: puščavski dirkalni tovornjak z 0,62 m od tal nima spojlerjev, pragov in difuzorja; namesto tega `lovilci_blata`, `vlecne_kljuke` in serijska zaščitna plošča.
   - `prtljaznik`: zadaj je odprt keson s kletko in rezervnim kolesom, pokrova ni.
+  - `krilo` (K152): na zadnjem robu strehe kabine, v njeni širini, pred kletko nad kesonom (na repu kesona so noge kletke šle skozenj); strešni deli (`streha`, `stresna_zajemalka`, `antena`) se končajo pred njim.
+  - `crte`, `nalepke` (K152): z vgrajenim garažnim pokrovom so na pokrovu 2 mm višje (`up`), ker je ta tu 2 mm višje kot pri kompletih (`LOFT_HOOD.truck`, `lift`); brez pokrova kot prej.
   - `platisca`, `zavore`, `matice`, `celjusti`, `gume`: stara kolesa niso kitova kolesa (`DELI.wheel` jih ne riše); ostanejo serijska terenska kolesa.
   - `barva`, `zatemnitev`, `luc_pod_avtom`: delajo samo prek kitovega materiala (`DELI.dress`) in kitove svetlobe; preverjeno na sliki, na stari karoseriji se steklo ne zatemni. Barva avta se izbere kot prej.
   - `dim_gum`: vezan na kitova kolesa, nepreverjen, zato brez nosilca.
