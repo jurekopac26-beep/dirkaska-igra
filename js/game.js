@@ -38,13 +38,17 @@
   /* ---------------- NEUPORABNO: what does not go into version 1.0 (CLAUDE.md, »Pred izidom: NEUPORABNO«; the user's decisions of 9. 11. 2026) ----------------
      The menu's NEUPORABNO button (js/menu.js) keeps it: the test tracks (def.test) and the ones awaiting the user's choice (def.pending, one of
      them stays), the two cups made of test tracks alone, the missions and the new map. Elsewhere the game shows the real tracks only: a new
-     player's track, the championships, the leaderboard, the host's tracks online, the achievements */
-  function nuTrack(d) { return !!d && (!!d.test || !!d.pending); }
-  // the first real track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest:
-  // MENU.lens, tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
+     player's track, the championships, the leaderboard, the host's tracks online, the achievements. The frozen tracks that are kept count as real
+     ones there, the ones about to be deleted (Giza, Harju) as hidden: MENU.stanje, js/menu-data.js; the championships go by the flags alone (champHid) */
+  function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending); }
+  // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
+  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
+  // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
+  const FIRST = 'chapman';
   function firstTrackId() {
     const L = (window.MENU && MENU.lens) || {}, ds = Core.TRACKS.filter(d => !d.variantOf && !nuTrack(d));
     const inRace = ds.filter(d => (d.modes || [d.timeTrial ? 'tt' : 'race']).indexOf('race') >= 0), list = inRace.length ? inRace : ds;   // (modesOf below, without the novelties)
+    if (list.some(d => d.id === FIRST)) return FIRST;
     list.sort((a, b) => ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return (list[0] || Core.TRACKS[0]).id;
   }
@@ -131,7 +135,11 @@
   let menuOn = !!window.Menu && location.protocol !== 'file:' && !/[?&]menu=old\b/.test(location.search) && (() => { try { return localStorage.getItem('tdgp-menu') !== 'old'; } catch (_) { return true; } })();
   // once, on the menu (the players' one): a hidden track kept as the game's (most often Jezero, the built-in first choice until 9. 11. 2026) becomes
   // the first real track, so the title's scene and its Single race show a real one; a track chosen later behind NEUPORABNO stays the choice
-  try { if (menuOn && !localStorage.getItem('tdgp-nu1')) { if (nuTrack(Core.TRACKS.find(d => d.id === S.track))) { S.track = firstTrackId(); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } localStorage.setItem('tdgp-nu1', '1'); } } catch (_) { }
+  // (tdgp-nu1: done once). A track about to be deleted (Giza, Harju: MENU.izbris, js/menu-data.js) is replaced at every start, the key set or
+  // not: the online room and the leaderboard would open on it
+  try { if (menuOn) { const once = !localStorage.getItem('tdgp-nu1'), gone = ((window.MENU && MENU.izbris) || []).includes(S.track);
+    if (gone || once && nuTrack(Core.TRACKS.find(d => d.id === S.track))) { S.track = firstTrackId(); localStorage.setItem('tdgp-settings', JSON.stringify(S)); }
+    if (once) localStorage.setItem('tdgp-nu1', '1'); } } catch (_) { }
   if (!['off', 'auto', 'on'].includes(S.saver)) S.saver = 'off';
   S.amb = [0, 0.5, 1, 2].includes(+S.amb) ? +S.amb : 1;   // (Zvoki okolja, × their loudness: 0 Izklop, 0.5 Tiho, 1 Normalno (the default), 2 Glasno; js/sfx-okolje.js)
   if (!['low', 'med', 'high', 'auto'].includes(S.detail)) S.detail = 'auto';
@@ -183,6 +191,7 @@
   else {
     const ids = Core.MODELS.map(m => m.id), num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
     career.on = !!career.on; career.money = num(career.money); career.earned = num(career.earned); career.races = num(career.races); career.wins = num(career.wins);
+    Core.heirGarage(career); if (isObj(career.rent) && typeof career.rent.id === 'string') career.rent.id = heirId(career.rent.id);   // (what the garage kept of a retired model, one rented: its heir's)
     // the cars bought and their upgrades: a retired model's are the vehicle's that took its place (owned once; both bought: the better level of each part)
     const u = isObj(career.upg) ? career.upg : {}, cars = [], upg = {}, car0 = Core.CAREER.car0;
     for (const id of Array.isArray(career.cars) ? career.cars : []) {
@@ -378,7 +387,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the series as the game offers them (NEUPORABNO above): a cup of hidden tracks alone (Domači pokal, Kratke proge) only behind the menu's
   // NEUPORABNO button (nu), the others without the hidden tracks (Veliko prvenstvo: the real circuits); Core.CHAMPS stays whole (its tests).
   // champNu: the choice of a series shows the hidden cups (opened from NEUPORABNO: to-champ-nu; after one of them, its next choice too)
-  const champHid = (id) => nuTrack(Core.TRACKS.find(d => d.id === id));
+  const champHid = (id) => { const d = Core.TRACKS.find(d => d.id === id); return !!d && (!!d.test || !!d.pending); };   // (the flags, not nuTrack: the cups stay as they are)
   const CHAMPS = Core.CHAMPS.map(c => c.tracks.every(champHid) ? Object.assign({}, c, { nu: true }) : Object.assign({}, c, { tracks: c.tracks.filter(id => !champHid(id)) })).filter(c => c.tracks.length);
   let champNu = false;
   // the career's path of 1.0 (js/kariera.js, docs/kariera-1-0.md): its cups raced on this championship's engine, each a championship of its
@@ -411,6 +420,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS.length && new Set(all).size === all.length && all.every(k => CH_KEYS.includes(k)) && all.includes(Core.PLAYER_KEY); };
   try {
     const j = JSON.parse(localStorage.getItem('tdgp-champ') || 'null'), d = isObj(j) && champCup(j.id);
+    // (one kept with the drivers' names before the nicknames: the same drivers by their names now)
+    if (d && Array.isArray(j.rounds)) for (const r of j.rounds) if (isObj(r)) for (const k of ['order', 'dnf']) if (Array.isArray(r[k])) r[k] = r[k].map(Core.nameNow);
     if (d && j.v === 1 && [0, 1, 2].concat(d.pot ? [3] : []).includes(j.diff) && Array.isArray(j.rounds) && j.rounds.length <= d.tracks.length && j.rounds.every((r, i) => roundOk(r, d.tracks[i])))
       champ = { v: 1, id: d.id, diff: j.diff, car: typeof j.car === 'string' && Core.MODELS.some(m => m.id === j.car) ? heirId(j.car) : Core.MODELS[S.car].id,   // (one kept before the car was: the car chosen now; a retired one: its heir)
         n: Number.isInteger(j.n) && j.n >= 1 && j.n <= CH_AI ? j.n : 12,   // (one kept before the field size was: its 12 drivers to the end)
@@ -715,7 +726,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     up(); b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); }).catch(() => { }); } catch (_) { }
   // Razbijanje · nov način: the switches of its physics (Core), all off online
   const xPhys = (net) => net ? {} : { roll: +S.xRoll, bump: +S.xBump, ai: +S.xAi, handle: +S.xHandle, glass: +S.xGlass };   // (glass: the broken glass on the road slides, Race._glassStep)
-  const testOf = (net) => { if (net) return {}; const L = (k) => TEST_LV[k][+S[k]];   // (Preizkus: the rivals and the knocks; Trki med avti: the version, cv 1-6 as Core's KV_IDS (crV + 1), the rows of Preizkus over its numbers (Core leaves them out with Stara); never online, where both phones must drive the same: the default)
+  const testOf = (net) => { if (net) return NET_KV && mp && mp.race && mp.race.cv === 6 ? { cv: 6 } : {}; const L = (k) => TEST_LV[k][+S[k]];   // (Preizkus: the rivals and the knocks; Trki med avti: the version, cv 1-6 as Core's KV_IDS (crV + 1), the rows of Preizkus over its numbers (Core leaves them out with Stara); online nothing of this menu, where all phones must drive the same: the default, or the race's own Realistična, the host's choice sent to all, NET_KV)
     return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, tf: +S.crTf || null }; };
   function applySettings() {
     renderSettings();
@@ -1047,11 +1058,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     zavore: 'Močnejše zaviranje, krajša zavorna pot.',
     aero: 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.'
   };
-  // the career's price of an upgrade, from level `from` to `to` (the levels in between too): Core.careerUpgPrice by the car's class, its
-  // price / 50 000 between x1 and x2: the standard prices up to a 50 000 EUR car (the free first car, the LEV S, among them: no
-  // cheaper car's parts cost less than its), up to twice them for the dearest; each level rounded to 100 EUR
-  const upgK = (id) => clamp(priceOf(id) / 50000, 1, 2);
-  const upgPrice = (id, from, to) => { let s = 0; for (let l = from + 1; l <= to; l++) s += Math.round(Core.careerUpgPrice(l - 1, l) * upgK(id) / 100) * 100; return s; };
+  // the career's price of an upgrade, from level `from` to `to`: the garage's (B488, the user's choice 23. 12. 2026: the garage's prices
+  // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, the same for every car
+  const upgPrice = (part, from, to) => GarageShop.upgPrice(part, from, to);
   function upgEffect(id, lv) {
     if (!lv) return tr('serijsko');
     const U = {}; U[id] = lv; const m = Core.upgMods(U), pc = (x) => '+' + Math.round((x - 1) * 100) + '\u00a0%';
@@ -1067,7 +1076,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('upg-stats').innerHTML = statRows(M.stats, st) + '<span class="upg-km">' + tr('{0} KM', Math.round(st.kw * 1.36)) + (U.motor ? tr(' (serijsko {0} KM)', Math.round(M.kw * 1.36)) : '') + ' · ' + M.mass + ' kg</span>';
     $('upg-list').innerHTML = Core.UPG.map(u => '<div class="upg-row"><div class="upg-top"><span class="rlbl">' + tr(u.name) + '</span><span class="upg-eff">' + upgEffect(u.id, U[u.id]) + '</span></div>' +
       '<div class="seg upg-seg" data-upg="' + u.id + '">' + u.lv.map((n, i) => '<button data-lv="' + i + '" class="' + (i === U[u.id] ? 'sel' : inCareer() && i < U[u.id] ? 'have' : '') + '">' + tr(n) +
-        (inCareer() && i > U[u.id] ? '<span class="pr">' + eur(upgPrice(M.id, U[u.id], i)) + '</span>' : '') + '</button>').join('') + '</div>' +
+        (inCareer() && i > U[u.id] ? '<span class="pr">' + eur(upgPrice(u.id, U[u.id], i)) + '</span>' : '') + '</button>').join('') + '</div>' +
       '<p class="upg-desc">' + tr(UPG_TXT[u.id] || '') + '</p></div>').join('');
   }
 
@@ -1077,7 +1086,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (inCareer()) {
       if (lv < U[part]) { toast(tr('V karieri kupljenih delov ne moreš prodati.'), 2600); return; }
       if (lv === U[part]) return;
-      const pr = upgPrice(M.id, U[part], lv);
+      const pr = upgPrice(part, U[part], lv);
       if (career.money < pr) { toast(tr('Premalo denarja: {0} {1} stane {2}, imaš {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3200); return; }
       career.money -= pr; U[part] = lv; careerSave();
       toast(tr('Kupljeno: {0} – {1} za {2}. Ostane {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3000);
@@ -1224,6 +1233,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race && race.fl) race.fl.sc = race.fl.red = null;
     showScreen('results');
     Napake.konec();   // (Orodje za napake: the moments kept, to share or save)
+  }
+  // Esc: out of the replay, as Končaj, Nazaj v dirko and Preskoči (the user 23. 12. 2026); not while a mark is drawn or a window of Orodje
+  // za napake is open. The key ends here: back in the race's count it would be the pause too (js/input.js)
+  function replayKey(e) {
+    if (e.code !== 'Escape' || !replay || photo || screen !== 'none' || Napake.on || document.querySelector('.nk-dlg, .nk-big')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) replayEnd();
   }
   /* Posnetek do sem (the pause's button, the key I while racing; never online, where the race goes on): the race stands on the pause and
      its replay so far is watched. The replay poses the race's own cars (rpPose), so each car's own fields are kept first (where it is on
@@ -1844,7 +1859,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- career ---------------- */
   // the rivals' characters (Race opts.chars, Core.driverChar): in words
   const chrWords = (k) => { const d = Core.driverChar(k); return [d.agg >= 0.7 ? 'agresivna vožnja' : d.agg <= 0.35 ? 'previdna vožnja' : 'uravnotežena vožnja', d.err >= 0.55 ? 'popušča pod pritiskom' : d.err <= 0.2 ? 'mirna kri' : ''].filter(Boolean).map(w => tr(w)).join(', '); };
-  const commName = (c) => String(c.name).split(/\s+/).pop();   // (the commentator: the surname)
+  const commName = (c) => String(c.name).split(/\s+/).pop();   // (the commentator: the nickname, one word)
   function buildCareerScreen() {
     const on = inCareer(), C = Core.CAREER, rv = career && career.rival;
     $('career-rival').textContent = !career ? '' : rv ? tr('Stalni tekmec: {0} ({1}) · ti {2}, tekmec {3}.', Core.DRIVER_NAMES[rv.k], chrWords(rv.k), rv.me, rv.him) : tr('Stalni tekmec: izbran bo po prvi dirki v karieri.');
@@ -2027,7 +2042,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const list = $('track-list'), sd = Core.TRACKS.find(d => d.id === S.track);
     $('cmp-row').classList.toggle('off', !(sd && sd.pit && !isTT(sd)));   // (tyres: the circuits with pits)
     let sepDone = false, pendDone = false;
-    const rank = (d) => d.test ? 2 : d.pending ? 1 : 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
+    const kind = (d) => window.MENU && MENU.stanje ? MENU.stanje(d) : d.test ? 'test' : d.pending ? 'pending' : '', rank = (d) => ({ test: 2, pending: 1 })[kind(d)] || 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
     list.innerHTML = Core.TRACKS.filter(d => !d.variantOf).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = getTrack(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
       const climb = (d.realKm ? tr(' (pravih {0} km)', Lang.dec(d.realKm)) : '') + (d.alt && (d.alt[0] !== d.alt[1] || (d.altTop || 0) > d.alt[0]) ? (d.alt[1] < d.alt[0] && d.alt[0] - d.alt[1] >= (d.altTop || 0) - d.alt[0] ? tr(' · spust {0} m', numDot(d.alt[0] - d.alt[1])) : tr(' · vzpon {0} m', numDot((d.altTop || d.alt[1]) - d.alt[0]))) : '');
       const md = modeOf(d);
@@ -2038,8 +2053,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (wetRec(d) || winRec(d)) meta = meta.replace(tr(' · kronometer'), tr(' · kronometer') + condTxt(d));
       if (isTT(d) && medalOf(d, r.bestTime) >= 0) meta += ' ' + MEDAL_ICON[medalOf(d, r.bestTime)];
       const desc = '<div class="tmeta">' + meta + '</div>' + (pkIs(d) && isTT(d) ? pkTrackTag(r, d) : '') + '<div class="tdesc">' + (Lang.of(d, 'desc') || '').replace(/\b(\d{1,3}),?(\d{3}) m\b/g, (m, a, b) => numDot(+(a + b)) + '\u00a0m') + '</div>';   // 2862 m (or 2,862 m) -> 2.862 m (as on the HUD)
-      const sep = d0.test && !sepDone ? (sepDone = true, '<div class="track-sep">' + tr('Za izbris · samo za testiranje') + '</div>') :
-        d0.pending && !pendDone ? (pendDone = true, '<div class="track-sep">' + tr('Na odločanju · ostane ena') + '</div>') : '';   // (the made-up tracks kept for testing: after the real ones, under their own heading)
+      const sep = kind(d0) === 'test' && !sepDone ? (sepDone = true, '<div class="track-sep">' + tr('Za izbris · samo za testiranje') + '</div>') :
+        kind(d0) === 'pending' && !pendDone ? (pendDone = true, '<div class="track-sep">' + tr('Na odločanju · ostane ena') + '</div>') : '';   // (the made-up tracks kept for testing: after the real ones, under their own heading)
       const W = Core.ways(d), modeSeg = W.length > 1 ? '<div class="seg tc-mode" data-set="mode" role="group" aria-label="' + tr('Način vožnje') + '">' + W.map(k => '<button data-v="' + k + '" class="' + (md === k ? 'sel' : '') + '">' + tr(MODE_NAME[k]) + '</button>').join('') + '</div>' : '';
       if (pkRoads(d0).length) return sep + pkRoadCard(d0, d, sel, desc, modeSeg);   // (Pikes Peak: the road, asphalt or the historic gravel, and the way to drive it)
       if (W.length > 1) return sep + '<div class="track-card modes' + sel + '" data-track="' + d.id + '" role="button" tabindex="0"><canvas></canvas><div class="tc-head"><h3>' + Lang.of(d, 'name') + '</h3>' + modeSeg + '</div>' + desc + '</div>';
@@ -2915,7 +2930,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // three amber start lights on at once (#h-lights.cd3, the gantry's lamps amber too), one out every SC_STEP s, the green light after the
   // last; the camera far and high behind the car closing in on it ever slower until it is the chase view at the green light. Not online
   // (both phones keep the host's 1.3 s and the five lights), not in a time trial, qualifying or the school, nor in the run from the police;
-  // from a flying start (an open road, e.g. the default Ghoufi, or a big field on a circuit) without the lights, the field rolling (scFly). Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
+  // from a flying start (an open road, e.g. the default Chapman's Peak, or a big field on a circuit) without the lights, the field rolling (scFly). Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
   // they ask (window.__game.startCamForce(1))
   const SC_STEP = 1.0, SC_N = 3;
   let scV = 0, scForce = 0, scFly = 0;   // (scFly: from a flying start, an open road or a big field on a circuit: no lights, the race under way, the same 3 s)
@@ -5595,10 +5610,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the car pulls off, straight to the results with Odstop; a second tap within 4 s does it, so a stray tap on the move does not end the
   // race) or, in a time trial and in qualifying, the run or the lap again (Ponovi ...), which a lost wheel there offers too (KOLO JE
   // ODPADLO). The player may limp on instead. Online and in the run from the police: the words only. The pause has Odstopi too (a pad).
-  let wreckKey = '', retireT = 0, hudWl = 0, hudFix = 0, hudWheelTold = false;
+  let wreckKey = '', retireT = 0, hudWl = 0, hudFix = 0, hudWheelTold = false, wreckStood = false;
   const canRetire = () => { const P = race && race.player; return !!P && bg === 'race' && phase === 'racing' && !P.finished && !race.isOut(P) && dmgOn() && P.dmg >= 0.98 && !(mp && mp.race) && !race.timeTrial && !race.quali && !race.pol; };
   function wreckHUD(P) {
-    const run = race.timeTrial || race.quali, dead = dmgOn() && P.dmg >= 0.98, wheel = run && !!(P.wreck && P.wreck.nL);
+    // (»Samo videz«, damage 1: the car drives on as before, so the banner comes only once it stands (under 1 m/s, kept up to 3 m/s so it
+    // does not flicker), not at 98 % at speed, 19. 12. 2026; »Vklop«: at 98 % as before. Odstopi in the pause: at 98 % either way, canRetire)
+    const full = dmgOn() && P.dmg >= 0.98, v = Math.abs(P.speed) || 0; wreckStood = full && (v < 1 || (wreckStood && v < 3));
+    const run = race.timeTrial || race.quali, dead = full && (+(mp && mp.race ? mp.race.damage : S.damage) !== 1 || wreckStood), wheel = run && !!(P.wreck && P.wreck.nL);
     const show = phase === 'racing' && !P.finished && !race.isOut(P) && (dead || wheel), btn = show && !(mp && mp.race) && !race.pol;
     const key = show ? (dead ? 'd' : 'w') + (btn ? 'b' : '') + (run ? 'r' : '') : '';
     if (key === wreckKey) return; wreckKey = key; retireT = 0;
@@ -6155,7 +6173,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const k = (tw.n.get(c) || 0) - 1; if (k < 0 || k >= (tw.n.get(L) || 0)) return null;
     return tw.t.get(c)[k] - tw.t.get(L)[k];
   }
-  const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (M. Kovač -> KOV)
+  const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (Plazma -> PLA)
   function twHUD(dt) {
     if (!tw || !S.tower || (tw.at -= dt) > 0) return; tw.at = 0.25;
     const O = race.order && race.order.length === race.cars.length ? race.order : race.cars.slice().sort((a, b) => b.dist - a.dist), L = O[0], P = race.player, pi = O.indexOf(P);
@@ -6305,7 +6323,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // fire; the rivals near the player (within 60 m, or on the screen) losing a wheel, retiring (their car destroyed: Race.retire) or catching
   // fire; each kind at most once in 6 s. A repair (repairN) or the marshals' refit of the wheels (wreck.fix) starts the counts afresh
   const _scr = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
-  const fireOn = (c) => typeof Render !== 'undefined' && Render.burning ? Render.burning(c) : c.dmgMode > 0 && c.dmg >= 0.99;   // (the renderer decides: a hub dragging in sparks, a total wreck; without it a total wreck)
+  const fireOn = (c) => typeof Render !== 'undefined' && Render.burning ? Render.burning(c) : c.dmgMode > 0 && c.dmg >= 0.99 && !!(c.wreck && c.wreck.dnf && c.wreck.stop) && Math.abs(c.speed) < 0.5;   // (the renderer decides: only a car out of the race and standing, never one that drives; without it a total wreck that stands so)
   function nearMe(c, P) {
     if (Math.hypot(c.x - P.x, c.z - P.z) < 60) return true;
     const cam = Render.camera; if (!cam || !_scr) return false;
@@ -6441,7 +6459,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // room is full, or earlier when the one who waited first (the host) starts it, with everyone who is there. A big grid (over
   // NET_BIG cars) sends its states 10 times a second and the host passes them on in one message per friend (see netFrame).
   const NET_BIG = window.__netBig > 0 ? window.__netBig | 0 : 6;   // a grid of more cars than this is big (see netFrame; the tests: fewer)
-  const NET_V = 2;   // message format; together with the game's own version (the stamps of all its scripts, those loaded later too, on the published game; without stamps their addresses) both phones must match
+  // Trki med avti online (Trki C, c11; odločitev uporabnika 23. 12. 2026, kartica trki-c-splet: možnost 1). 1: gostiteljev način »Realistična« velja
+  // za vse telefone dirke (dva avta si delita udarec, js/trki/splet.js: sporočili 'hit' in 'hok'); 0: online vedno »Simulacija«, kot prej
+  const NET_KV = 1;
+  const NET_V = 3;   // message format; together with the game's own version (the stamps of all its scripts, those loaded later too, on the published game; without stamps their addresses) both phones must match
   // read once, while the page is still being parsed: a script added later (a region's traffic, a track's data) is a second tag of the same file, there
   // only on a phone that has driven that track, and with it two phones of the same game were »two versions« and never met. The page's own list of
   // those files (the x-lazy-script links, the <template> of the regions' traffic) is the same on every phone and counts: a change in one is a new version
@@ -6580,6 +6601,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'st':   // a car's state (a friend's own, or passed on by the host with its id)
         if (R && m.no === R.no) netState(host ? id : String(m.id || 'h'), m, host ? id : null);
         break;
+      case 'hit': case 'hok': {   // (Realistična: a knock's share for the other car's phone and its receipt, js/trki/splet.js; the host passes a friend's on to the friend it is for, checked, under the sender's id)
+        if (!R || m.no !== R.no || R.cv !== 6 || !Core.TRKI_SPLET || !race) break;
+        const who = host ? id : String(m.id || 'h'), to = String(m.to);
+        if (!host || to === 'h') { netHit(who, m); break; }
+        const k = Core.TRKI_SPLET.kopija(m), C = R.cars.get(to);
+        if (k && to !== who && R.grid.includes(who) && C && !C.off) Net.sendTo(to, Object.assign(k, { no: R.no, to, id: who }));
+        break; }
       case 'sts':   // (a friend, a big grid) the others' states, passed on by the host in one message
         if (!host && R && m.no === R.no && Array.isArray(m.a)) for (const a of m.a) { if (!Array.isArray(a)) continue; const x = stOpen(a); if (typeof x.id === 'string' && x.id !== mp.me) netState(x.id, x, null); }
         break;
@@ -6690,10 +6718,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (mp.quick) Net.lock();   // (a quick match: nobody new comes into a room whose race starts; its place is free for the next room)
     const no = ++mp.no, k = (no - 1) % ins.length, grid = ins.slice(k).concat(ins.slice(0, k));
     ZB.netSetup(grid);   // (Zabava: the elimination race's switch to every phone, the pursuit's patrol car for this grid (mp.beg), before the setup)
-    const s = mp.setup = { no, track: mp.track, laps: mp.laps, phys: physOf(), damage: +S.damage, faults: S.faults ? 1 : 0, slip: +S.slip === 2 ? 2 : S.slip ? 1 : 0, rain: 0, hold: +(0.5 + Math.random() * 0.9).toFixed(3), grid, roster: mp.players.filter(p => grid.includes(p.id)).map(p => Object.assign({ id: p.id, name: p.name, car: p.car, color: p.color, num: p.num }, p.look ? { look: p.look } : {})), ready: new Set() };
+    const s = mp.setup = { no, track: mp.track, laps: mp.laps, phys: physOf(), damage: +S.damage, faults: S.faults ? 1 : 0, slip: +S.slip === 2 ? 2 : S.slip ? 1 : 0, rain: 0, hold: +(0.5 + Math.random() * 0.9).toFixed(3), cv: NET_KV && Core.TRKI_SPLET && +S.crV === CR_REAL ? 6 : 0, grid, roster: mp.players.filter(p => grid.includes(p.id)).map(p => Object.assign({ id: p.id, name: p.name, car: p.car, color: p.color, num: p.num }, p.look ? { look: p.look } : {})), ready: new Set() };
     s.rain = S.weather === 'rain' ? 1 : (S.weather === 'random' || S.weather === 'change') && Math.random() < rainPOf(s.track) ? 1 : 0;   // (the host's weather for everyone)
     Object.assign(s, netBeg(s));   // (beg s prijatelji: the traffic and the patrol car)
-    for (const id of grid) if (id !== 'h') Net.sendTo(id, { t: 'setup', no, track: s.track, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, hold: s.hold, grid, roster: s.roster, tf: s.tf, seed: s.seed, pol: s.pol });
+    for (const id of grid) if (id !== 'h') Net.sendTo(id, { t: 'setup', no, track: s.track, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, hold: s.hold, cv: s.cv, grid, roster: s.roster, tf: s.tf, seed: s.seed, pol: s.pol });
     Net.hold(30000); buildRoom();
     ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); });
     setTimeout(() => {
@@ -6732,7 +6760,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a friend: the host starts. Load the track, then say ready (once the clocks are matched)
   function netPrepare(m) {
     const grid = Array.isArray(m.grid) ? m.grid.map(String).slice(0, Net.room) : [], rs = Array.isArray(m.roster) ? m.roster : [];
-    mp.setup = { no: m.no, track: m.track, laps: Core.clamp(m.laps | 0, 1, 5), phys: m.phys === 'nova' ? 'nova' : 'cs', damage: Core.clamp(m.damage | 0, 0, 2), faults: m.faults === 1 ? 1 : 0, slip: m.slip === 0 ? 0 : m.slip === 2 ? 2 : 1, rain: m.rain === 1 ? 1 : 0, hold: Core.clamp(+m.hold || 1, 0.5, 1.4),
+    mp.setup = { no: m.no, track: m.track, laps: Core.clamp(m.laps | 0, 1, 5), phys: m.phys === 'nova' ? 'nova' : 'cs', damage: Core.clamp(m.damage | 0, 0, 2), faults: m.faults === 1 ? 1 : 0, slip: m.slip === 0 ? 0 : m.slip === 2 ? 2 : 1, rain: m.rain === 1 ? 1 : 0, hold: Core.clamp(+m.hold || 1, 0.5, 1.4), cv: NET_KV && Core.TRKI_SPLET && m.cv === 6 ? 6 : 0,   // (cv: Trki med avti, 6 Realistična, sicer Simulacija)
       grid, roster: rs.filter(p => p && grid.includes(p.id)).map(p => Object.assign(peerOf(p), { id: String(p.id) })),
       tf: m.tf === 1 ? 1 : 0, seed: m.tf === 1 ? (m.seed >>> 0) || 7 : 0, pol: m.tf === 1 && grid.includes(String(m.pol)) ? String(m.pol) : '' };   // (beg s prijatelji: the traffic and the patrol car)
     mp.track = m.track; mp.laps = mp.setup.laps;
@@ -6747,7 +6775,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (mp.role === 'host') for (const p of mp.players) if (s.grid.includes(p.id)) p.in = false;   // (back in the room when they say so)
     const cars = new Map(); for (const id of s.grid) if (id !== mp.me) cars.set(id, { buf: [], fin: null, left: false, off: false });
     const big = s.grid.length > NET_BIG;   // (a big grid: 10 states a second, 200 ms in the past, the host passes them on in batches)
-    mp.race = { no: s.no, at, hold: s.hold, goAt: at + 1300 + 4000 + s.hold * 1000, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, grid: s.grid, tf: s.tf || 0, seed: s.seed || 0, pol: s.pol || '', roster: s.roster || mp.players.filter(p => s.grid.includes(p.id)), cars, sendT: -1e9, late: null, mine: null,
+    mp.race = { no: s.no, at, hold: s.hold, goAt: at + 1300 + 4000 + s.hold * 1000, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, cv: s.cv || 0, grid: s.grid, tf: s.tf || 0, seed: s.seed || 0, pol: s.pol || '', roster: s.roster || mp.players.filter(p => s.grid.includes(p.id)), cars, sendT: -1e9, late: null, mine: null,
       big, iv: big ? 100 : 50, lag: big ? 200 : 100, fwd: [], fwdT: -1e9, sent: new Map() };
     Net.fixClock(true);   // (the clock as it was at the start, until the race is over. The watchdog keeps its patience from the setup for a while: a phone that was frozen just before the start, e.g. switched away, still joins late)
     newRace();
@@ -6803,7 +6831,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (mp.role === 'host') { m.id = 'h'; if (R.big) R.fwd.push(m); else for (const id of R.grid) if (id !== 'h') Net.sendTo(id, m); } else Net.send(m);
     }
     if (R.big && mp.role === 'host') netBatch(now);
+    if (R.cv === 6 && Core.TRKI_SPLET) for (const h of Core.TRKI_SPLET.poslji(race, now)) netTo(h.to, h);   // (Realistična: the other car's share of each knock this phone decided, again until it says it has it)
     for (const c of race.remotes) { const C = R.cars.get(c.netOf.id); if (C && !C.off && C.buf.length) netPlace(c, C.buf, now, R.lag); }
+  }
+  // a message for one player of the race (a knock, its receipt): the host straight to it, a friend through the host (onNet 'hit')
+  function netTo(to, m) { m.no = mp.race.no; m.to = to; if (mp.role !== 'host') Net.send(m); else if (to !== 'h' && mp.race.grid.includes(to)) { m.id = 'h'; Net.sendTo(to, m); } }
+  // a knock's share from the phone that decided it (who), or its receipt of one of mine (js/trki/splet.js: checked and bounded there, a double or
+  // a late one answered but not taken; Race.step takes the share)
+  function netHit(who, m) {
+    const TS = Core.TRKI_SPLET, C = mp.race.cars.get(who), c = race && race.remotes.find(x => x.netOf.id === who);
+    if (!c || !C || C.off) return;
+    if (m.t === 'hok') { TS.potrjen(race, m, who); return; }
+    if (TS.sprejmi(race, m, Net.now(), race.player, c)) netTo(who, { t: 'hok', k: m.k, od: m.od, za: m.za });
   }
   function netPlace(c, B, now, lag) {
     const t = now - lag;   // the friend 100 ms in the past (a big grid: 200 ms): nearly always between two received states
@@ -6821,6 +6860,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (c.tl) Core.tlPose(c, b && b.tl != null && a.tl != null ? L('tl') : n.tl, track, b && b.tl2 != null && a.tl2 != null ? L('tl2') : n.tl2);   // (its semi-trailer at its angle, on the road; never simulated here: the AI and the traffic see its tractor)
     if (!b && t - a.k > lag + 150) { c.vx = c.vz = c.vy = c.w = c.vl = c.latR = c.spin = c.slipF = c.inThr = 0; c.lock = 0; c.rpm = c.m.idle; }   // (no word from it for a while: it stands, also for a bump)
     const z = B[B.length - 1]; c.dist = z.di; c.lap = z.lp;
+    if (Core.TRKI_SPLET) Core.TRKI_SPLET.zamik(c, (now - (b ? a.k + (b.k - a.k) * k : a.k + ex * 1000)) / 1000, !b && t - a.k > lag + 150 ? a : null, now - a.k);   // (how far in the past it stands: a knock with it reckons it on to now; stopped above for an old state: its last known speed, for the knock only)
   }
   // my finish on the shared clock, right after the step that crossed the line: the race is at the clock's time now less what
   // still waits in acc, and the line was crossed race.time - finishTime before that. The race's own order follows that clock too
@@ -7625,6 +7665,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     defs: () => Core.TRACKS,
     nuCups: () => CHAMPS.filter(c => c.nu).map(c => (c.en && c.en.name) || c.name),   // (the cups behind NEUPORABNO, by their English names: the menu's)
     track: (id) => getTrack(id),
+    firstTrack: firstTrackId,   // (a new player's track; the menu's instead of a hidden one)
     baseId: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d && d.variantOf ? d.variantOf : id; },   // (Pikes Peak on its gravel road is Pikes Peak)
     shown: (d) => pkRoadDef(d),
     noWinter,
@@ -7817,7 +7858,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) pd.addEventListener(t, (e) => { e.preventDefault(); photoPtr(e); }, o);
       pd.addEventListener('wheel', (e) => { e.preventDefault(); if (photo) { photo.dist = Core.clamp(photo.dist * Math.exp(e.deltaY * 0.0012), 2.5, 60); photoPose(); } }, o);
       pd.addEventListener('touchstart', (e) => e.preventDefault(), o); pd.addEventListener('touchmove', (e) => e.preventDefault(), o);
-      window.addEventListener('keydown', photoKey); }
+      window.addEventListener('keydown', replayKey); window.addEventListener('keydown', photoKey); }   // (replayKey first: Esc out of the photos goes back to their replay, not out of it too)
     $('btn-rescue').addEventListener('click', (e) => { e.preventDefault(); if (race && phase === 'racing') { race.rescue(race.player); pitFree(race.player, false); race.player.locked = false; $('btn-rescue').classList.add('off'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Input.buzzOff(); Sfx.suspend(); stSave(); } else { checkUpdate(); Sfx.resume(); } });   // (shown again: the sound back, the race's stays silent while paused)   // (the motor off also where pause does nothing: the results)
     window.addEventListener('pagehide', () => { if (mp) Net.close(true); });   // (closing the game: the friend hears it at once, not only when the connection times out)

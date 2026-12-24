@@ -1259,6 +1259,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .izb-t .tx > small { font: 600 12px/1 var(--f-ui); color: var(--lbl); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .izb-t em { align-self: flex-start; font: 800 italic 10px/1 var(--f-ui); letter-spacing: .5px; padding: 3px 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); color: #e9eef8; }
 .izb-t em.p { background: rgba(63, 208, 255, .2); color: #8fe3ff; }
+.izb-t em.tt { background: rgba(255, 201, 60, .18); color: var(--gold); }   /* (a time trial in the ordinary list) */
 .izb-t .bt { display: flex; align-items: center; gap: 6px; font: 800 italic 12.5px/1 var(--f-ui); color: var(--gold); font-variant-numeric: tabular-nums; }
 .izb-t .bt small { font: 700 11px/1 var(--f-ui); color: var(--lbl); }
 .izb-go { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .1); }
@@ -1491,7 +1492,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .dsh.d0 i.on { background: #ffd23f; } .dsh.d1 i.on { background: #ffad5c; } .dsh.d2 i.on { background: #ff7a1a; } .dsh.d3 i.on { background: #ff3b3b; }
 .dsh.m i { background: rgba(255, 255, 255, .26); } .dsh.m i.on { background: #45e07a; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-@media (max-width: 380px) { .trow .flag img, .trow .flag .nf { width: 50px; height: 34px; } .trow .flag { padding: 0 6px 0 2px; } .trow :is(.best, .rate, .dif, .md) b.tm, .trow :is(.dif, .md) b { font-size: 13.5px; } .trow :is(.best, .rate) small { font-size: 10.5px; } .dsh i { width: 7px; } }
+@media (max-width: 429px) { .trow :is(.best, .rate, .dif, .md) b.tm, .trow :is(.dif, .md) b { font-size: 13.5px; } }   /* (Medium between the cells' dividers, 65 % as big; the user, 23. 12. 2026: from 381 to 429 px it ran onto them) */
+@media (max-width: 380px) { .trow .flag img, .trow .flag .nf { width: 50px; height: 34px; } .trow .flag { padding: 0 6px 0 2px; } .trow :is(.best, .rate) small { font-size: 10.5px; } .dsh i { width: 7px; } }
 @media (orientation: landscape) {
   #s-track .trow .flag img, #s-track .trow .flag .nf { width: max(40px, calc(60 * var(--u))); height: max(27px, calc(40 * var(--u))); max-width: none; }
   #s-track .trow :is(.best, .rate, .dif, .md) b.tm, #s-track .trow :is(.dif, .md) b { font-size: max(10px, calc(14.5 * var(--u))); }

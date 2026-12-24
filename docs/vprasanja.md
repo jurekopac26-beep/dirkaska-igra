@@ -467,6 +467,17 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `dd-medeu`
+
+Medeu, dan dirke (`js/world-medeu-dan.js`, PR #1728, opis `docs/proge/medeu-dan-dirke.md`, slike `docs/slike/medeu-dan-dirke/`): zapora pod drsališčem s policijskim avtom, start s časomerilno hišico in šotori, limonino rumen rešilec, bale in gume v obeh serpentinah, redarji, trak na kolih; vse za ograjo, brez trkov in napisov, do 540 tisoč oglišč od 900. Kaj naj bo?
+
+1. **A (priporočeno):** vse našteto, gasilci na startu, vlečno vozilo in rešilec na cilju, 4 ljudje pri razgledišču.
+2. B: najmanj (zapora, trak, bale, redarji, 1 šotor, 1 rešilec), brez gledalcev.
+3. C: kot A, še ljudje na kroni jezu in za drugo serpentino, 3 parkirani avti.
+4. Ne, brez dneva dirke.
+
+**Odločeno 11. 12. 2026: C**, vklopljeno; slike `docs/slike/medeu-dan-dirke/C-{2120,2660}.webp`.
+
 ### `pikesg-dan-dirke`
 
 Kamera za avtom, Pikes Peak na makadamu (#1849, `docs/proge/pikesg.md`, »Dan dirke«): dan dirke iz let makadama ob cesti, preprostejši od asfaltnega (#1702): prenosna stranišča, enobarvni šotori, stožci, redarji in lesene pregrade. Brez novih klicev risanja, nič ne trči. Slike (ista štiri mesta): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`. Kaj naj bo?
@@ -666,6 +677,13 @@ Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1382–1434 m; OSM w8
 1. **Prod pri ovinku 4, vožnja:** zdaj je prod samo narisan, iztek se vozi kot asfalt. **A** ostane samo videz (priporočeno; fizika vožnje se ne spreminja); **B** prod se vozi kot prod (manj oprijema v tem kosu izteka; spremeni vožnjo in čase umetne pameti ob izletu).
 2. **Pesek desno pri 2410–2441 m** (OSM w1359423141, 18–44 m od osi, znotraj ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
 3. **Pesek levo pri 1292–1336 m** (OSM w1487574426, `natural=sand`, 21–32 m od osi, znotraj leve ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
+
+### `srednja-sencna-skatla` (23. 12. 2026, jure.kopac26, veja `popravek/srednja-obremenitev-2312`)
+Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 321 m; izreza katu in izoard 1877 m): `docs/slike/srednja-obremenitev/skatla-{a,b}.webp` in `skatla-{a,b}-izrez.webp`.
+- **A** ostane kot zdaj: stalen kvadrat 160 m (priporočeno).
+- **B** tesna škatla okoli vidnega dela, kot na nizki stopnji: sence segajo dlje v daljavo in so nekoliko ostrejše, daleč na pobočju so progaste. Spremeni se do 12 % slikovnih točk, oglišč je v povprečju samo še za okoli 2 % manj. V gibanju ni preverjeno.
+
+Krajša razdalja risanja rastlinja (320 → 240 m) prihrani do 6 %, a na medeu spremeni 176 točk slike; ni predlagana.
 
 ## Izoard: odločitve 23. 12. 2026
 Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo; kraka 17 m narazen namesto pravih 10,6 m, ker je cesta v igri široka 10 m; nove medalje in rekordi): veja `dodelava/izoard-serpentina-2312`. Vse štiri odločitve so izvedene.

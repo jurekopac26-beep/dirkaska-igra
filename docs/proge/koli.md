@@ -50,7 +50,7 @@ Izbire (stran Odločitve, 23. 12.): **gozd 2** (gostejši, po odsekih različno 
 | Prej (#1683) | 168 / 287 | 613 tisoč / 798 tisoč | 1,38 ms |
 | Potem | 157 / 278 | 610 tisoč / 797 tisoč | 1,39 ms |
 
-Meja je 300 klicev in 900 tisoč oglišč; rezerva ostane ~100 tisoč oglišč. **Golden `perf` potrebuje novo vrednost**: referenca za Koli je 788 tisoč oglišč (iz časa pred podaljšavo), zato test `perf` javi prekoračitev že na #1683 (798 tisoč) in tudi tu (797 tisoč); golden datoteke ta veja ne spreminja (požene Združevanje).
+Meja je 300 klicev in 900 tisoč oglišč; v #2263 (`daa59955`) je največ 837 tisoč oglišč in 248 klicev (`perf`; `tools/obremenitev.mjs`: 840 tisoč in 269), rezerva ~60 tisoč oglišč. **Golden `perf` potrebuje novo vrednost**: referenca za Koli je največ 708 tisoč oglišč in 272 klicev, meja testa zato 799 tisoč (× 1,1 + 20 tisoč) in 304, in test `perf` javi prekoračitev pri ogliščih; prej je bila referenca 698, meja 788 tisoč (#1683: 798 tisoč). Golden datoteke osveži Združevanje.
 
 | Kraj | Prej | Potem |
 |---|---|---|
@@ -102,7 +102,7 @@ Pri 3700 m je na sliki »potem« vidna oranžna mreža za gledalce iz dneva dirk
 - gostota in višina gozda graditelja **za** pasom ostaneta enotni za vso progo (`js/world-gore.js`, skupna koda): npr. 1000–1200 m desno je dreves preveč, 1200–1400 m so previsoka;
 - krajevne table (408, 465, 527, 1276 m) in znaki pri prehodih: znake in robnike dela #1537 (`grafika/obcestje-b2`), da se ne podvaja; prehod na starem izhodišču [912.7, 586.0] je v `js/world-obcestje-b.js` (pravilno [913.2, 2272.3], 3566 m);
 - drogovi in vod: glej »Druga faza« spodaj (drogovi narisani; transformatorji, vmesni drogovi in izpuščene stavbe so vprašanja);
-- nova vrednost goldna `perf` za Koli (zdaj največ 805 tisoč oglišč in 276 klicev; meja testa 788 tisoč, proračun 900 tisoč in 300): vpiše Združevanje.
+- nova vrednost goldna `perf` za Koli (v #2263 največ 837 tisoč oglišč in 248 klicev; meja testa 799 tisoč in 304, proračun 900 tisoč in 300): vpiše Združevanje. Vzrok rasti od 805 na 837 tisoč ni raziskan.
 
 ## Druga faza: bližje resničnosti (23. 12. 2026)
 
@@ -113,7 +113,7 @@ Proga prevožena v pogledu za avtom na 40 mestih (0–3900 m, vsakih 100 m) in p
 - **Žica** (`power=minor_line`) samo tam, kjer sta oba konca kartirana drogova blizu ceste: 210–322 m (ob levem robu), 1676–1678 m (**čez cesto, 8,0 m nad voziščem**, brez trka) in 2312–2315 m.
 - Sedem smrek pasu, ki so stale v vodu med 210 in 322 m (vrhovi do 8 m nad žico), se ne nariše; drugim smrekam pasu oblika ostane (naključno zaporedje se ne premakne).
 
-**Meritve**: `js/tracks/koli.js` nespremenjen (krivulja, rob trka in fizika enaki); test Koli 14/14; `perf` Koli največ 276 klicev in 805 tisoč oglišč (prej 276 in 805 tisoč). Pari zdaj/potem (`tools/shot.mjs --pred e5ddf97`): 170 m 2,43 % (drog, grmički ob njem), 285 m 1,57 % (žica, smreke pod njo), 1655 m 0,25 %, 1805 m 0,04 %, 2275 m 0,04 %, 3000 m 0 %.
+**Meritve** (ob drugi fazi): `js/tracks/koli.js` nespremenjen (krivulja, rob trka in fizika enaki; poznejša sprememba je pri tretji fazi); test Koli 14/14; `perf` Koli največ 276 klicev in 805 tisoč oglišč (prej 276 in 805 tisoč). Pari zdaj/potem (`tools/shot.mjs --pred e5ddf97`): 170 m 2,43 % (drog, grmički ob njem), 285 m 1,57 % (žica, smreke pod njo), 1655 m 0,25 %, 1805 m 0,04 %, 2275 m 0,04 %, 3000 m 0 %.
 
 **Poskušeno in opuščeno**: poseka pod žico z izključitvijo gozda (premakne podrast graditelja in grmičke pasu po vsej progi, 1,2–12 % razlike daleč od voda). Morebitna drevesa graditelja pod žico pri 1677 m zato ostanejo (na sliki `vod-1655m.jpg` žice ne zakrivajo).
 
@@ -134,7 +134,9 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 - **Zaobljen konec zameta**: ob ustju stranske ceste se zamet na 9 m dvigne in razširi od tal. Skupni `js/world-gore.js` ima za to stikalo `bankRound`, privzeto izklopljeno; vklopljeno samo v Koli.
 - Drevesa pod žico in na jasi se ne narišejo (78 dreves graditelja prek novega stikala `trees.omit`, 37 smrek in brez pasu); druga ostanejo na svojih mestih.
 
-**Meritve**: `js/tracks/koli.js` nespremenjen; zgoščenke roba levo in desno, osi in višin so pred in po enake (rob trka in vožnja enaka). `perf` Koli največ 276 klicev in 805 tisoč oglišč (enako kot prej). Test Koli 14/14, `npm run test:related` 31/31. Svet drugih šestih nezamrznjenih prog z istim graditeljem (Ujarrás, Cusco, Krásna Hôrka, Ghoufi, Isuna, Tapini) je enak referenci.
+**Meritve** (ob tretji fazi): `js/tracks/koli.js` nespremenjen; zgoščenke roba levo in desno, osi in višin so pred in po enake (rob trka in vožnja enaka). `perf` Koli največ 276 klicev in 805 tisoč oglišč (enako kot prej). Test Koli 14/14, `npm run test:related` 31/31. Svet drugih šestih nezamrznjenih prog z istim graditeljem (Ujarrás, Cusco, Krásna Hôrka, Ghoufi, Isuna, Tapini) je enak referenci.
+
+**Po tretji fazi, v #2263** (`ad725ae9`): v `js/tracks/koli.js` je ob stranski poti na 120 m prostor do ovire 2,5 m namesto 1,6 m (avto je pri zavijanju zadel vogal), zato je odprtina ustja desno drugačna v enem vzorcu; os, višina in rob levo in desno so na vseh 2114 vzorcih enaki. Na `daa59955`: test Koli 14/14, `tests/junctions.test.js` 104/104, `perf` največ 248 klicev in 837 tisoč oglišč (nad mejo testa 799 tisoč, pod proračunom 900 tisoč).
 
 **Sprememba tal za zbite predmete**: ob koncih zametov sledijo novi obliki (`propFloor`), do 0,09 m nižje pred pregrado in do 0,9 m nižje za njo. To velja za predmete, ki jih avto zbije, ne za kolesa avtov.
 

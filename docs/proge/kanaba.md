@@ -6,6 +6,7 @@ Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, 
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* do največ 85: za ciljem je ~190 m ceste, `maxRivals`), start na grebenu, en spust do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti. Kvalifikacij ni (odprta cesta).
 - **Kronometer**: sam proti uri, kontrolne točke z vmesnimi časi in višino, duh in medalje (zlata 2:35, srebrna 2:43, bronasta 2:55, v dežju 3:07 / 3:16 / 3:31; zlato je čas relijskega avta na avtopilotu).
+- **Rekordi** se od 23. 12. 2026 štejejo na novo (`recId: 'kanaba2'`), ker je cesta dobila višine po javnem modelu. Medalje držijo: avtopilot 153,7 s na suhem, 184,9 s v dežju, 179,5 s pozimi, 218,1 s v snegu.
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, na kateri so kombiji in avtobusi, tovornjaki, avtomobili in veliko motorjev (oboje smeri), ob cesti kolesarji.
 - **Policija**: beg pred policijo (generične patrulje z napisom POLICE, brez imena ali znaka katere koli službe); v rezultatih »Do Kisora v …«.
 - **Imena pod uro**: Kotanja, Prelaz Kanaba · 2.343 m, Razgledišče na Virunge in Serpentina 1 (najostrejši ovinek, ~174°, ~640 m pred ciljem); komentator ima svoje stavke ob startu, prelazu, serpentini in cilju. V angleščini *The Dip*, *Kanaba Gap*, *Virunga Viewpoint* (`js/lang.js`).
