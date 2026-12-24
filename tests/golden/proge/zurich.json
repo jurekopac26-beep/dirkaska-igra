@@ -168,7 +168,9 @@
     "ao:MeshBasicMaterial": "e605862",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
     "roadwear:MeshLambertMaterial": "ac1bc5ef",
-    "brakeBoards:MeshLambertMaterial": "313b5e9e"
+    "brakeBoards:MeshLambertMaterial": "313b5e9e",
+    "life:MeshLambertMaterial": "1d34d53e",
+    "life:MeshBasicMaterial": "25fb8e0a"
    }
   }
  }

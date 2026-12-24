@@ -16,6 +16,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Grafika: grbine v travi ob asfaltu in 3D kamenčki na makadamskem robu (samo videz) | biketraveler | `grafika/trava-grbine-2` | #2027 (nadomešča #1787) | popravki po pregledu 22. 12.: samo VISOKA (SREDNJA in NIZKA kot `main`), led in zamrznjene brez; ob ograji ravno, barva pasu kot tla, na pesku brez ravnega roba (23. 12.); golden se spremeni (samo Združevanje). |
 | Garaža: lebdeči deli (K167): zadnje luči 2 in 3, krilo 3 in 4, pokrov 14 | biketraveler | `garaza/deli-lebdeci-2412` | brez PR | končano 24. 12., slike na `slike/deli-lebdeci-2412`; nosilec krila za OSTRI (`lok: 0.6`) čaka na `garaza/deli-promet-2-b-2412` |
+| Nočni ostanki 24. 12.: `share` šteje proge kot igra, `deli` v šestih delih in hitreje | partyslo | `popravek/nocni-ostanki-2412` | brez PR | pripravljeno 24. 12.: samo testi; PR odpre jure.kopac26 |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
