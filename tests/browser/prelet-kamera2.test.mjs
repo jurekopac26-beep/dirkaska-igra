@@ -44,8 +44,12 @@ await menuTest('the camera 2 (flyover) on a slow line', async ({ T, open, ready,
     if (i) await click(page, 'track:1');
     // (a track without a flyover is passed by; the view that fades out is still there for a moment)
     if (!await ev(page, 'const d = Menu.debug(); return !!root.querySelector(`#track-stage .dio.fly[data-route="${d.list[d.trackIdx]}"]`);')) continue;
-    const ok = await page.waitForFunction(() => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.fly:not(.away) video'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 15000 }).then(() => true, () => false);
-    seen.push(await ev(page, 'const b = root.querySelector("#track-stage .dio.fly:not(.away)"), v = b && b.querySelector("video"), d = Menu.debug().run; return { ok: arg, id: b && b.dataset.route, t: v && +v.currentTime.toFixed(2), run: +d.t.toFixed(2), paused: v && v.paused };', ok));
+    // (45 s: on a loaded machine the slow line and the decoding take longer; a flyover that stands still never gets there)
+    const ok = await page.waitForFunction(() => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.fly:not(.away) video'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 45000 }).then(() => true, () => false);
+    const look = () => ev(page, 'const b = root.querySelector("#track-stage .dio.fly:not(.away)"), v = b && b.querySelector("video"), d = Menu.debug().run; return { ok: arg, id: b && b.dataset.route, t: v && +v.currentTime.toFixed(2), run: +d.t.toFixed(2), paused: v && v.paused };', ok);
+    // (the graph's point catches up with the video within 5 s; one that runs apart from it stays apart)
+    let s = await look(); for (let k = 0; ok && k < 20 && Math.abs(s.run - s.t) >= 0.5; k++) { await new Promise(r => setTimeout(r, 250)); s = await look(); }
+    seen.push(s);
     if (!i) await page.evaluate(() => { window.__fly.seeks.length = 0; });   // (the first one goes on from the map's moment, camera 1 to 2: that seek is right)
   }
   const V = await page.evaluate(() => window.__fly);

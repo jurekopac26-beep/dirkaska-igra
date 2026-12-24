@@ -133,7 +133,7 @@ window.MenuIzbor = (function () {
   const tracks = (n) => n + (n === 1 ? ' track' : ' tracks');
   // a track's row: its picture with the mark, the name (wf: its country's flag before it: the search's answers), the facts, the best, the tag
   function row(id, wf) {
-    const t = byId(id), p = prog(id), tag = t.test ? '<em>TEST</em>' : t.pending ? '<em class="p">PENDING</em>' : '';
+    const t = byId(id), p = prog(id), tag = t.test ? '<em>TEST</em>' : t.pending ? '<em class="p">PENDING</em>' : t.trial ? '<em class="tt">TIME TRIAL</em>' : '';
     const best = kindOf(p) !== 'new' && (p.txt || p.pos) ? '<span class="bt">' + esc(p.txt || '') + (p.pos ? '<small>' + ord(p.pos) + '</small>' : '') + '</span>' : '';
     return '<button class="izb-t' + (id === o.cur ? ' on' : '') + '" data-t="' + esc(id) + '"><span class="izb-im"><img src="' + esc(t.img) + '"' + (t.img2 ? ' data-alt="' + esc(t.img2) + '"' : '') + ' alt="" loading="lazy" decoding="async">' + mark(p) + '</span>' +
       '<span class="tx"><b>' + (wf && t.flag ? '<span class="izb-mf">' + flag(t.flag, t.country) + '</span>' : '') + esc(t.name) + '</b><small>' + facts(t) + '</small>' + best + tag + '</span><span class="izb-go">' + GO + '</span></button>';
@@ -229,7 +229,7 @@ window.MenuIzbor = (function () {
   }
   function cardView(id, ph) {
     const t = byId(id);
-    return head(t.name, (t.country || '') + (t.test ? (t.country ? ' · ' : '') + 'TEST' : t.pending ? ' · PENDING' : ''), backBtn('Back') + '<span class="izb-hf' + (t.test ? ' t' : '') + '">' + (t.test ? TEST : flag(t.flag, t.country)) + '</span>') + card(id, ph);
+    return head(t.name, (t.country || '') + (t.test ? (t.country ? ' · ' : '') + 'TEST' : t.pending ? ' · PENDING' : t.trial ? ' · Time trial' : ''), backBtn('Back') + '<span class="izb-hf' + (t.test ? ' t' : '') + '">' + (t.test ? TEST : flag(t.flag, t.country)) + '</span>') + card(id, ph);
   }
   const sheetEl = () => el && el.querySelector('.izb-sheet');
   function refresh() {   // (the answers change: the sheet keeps its height, it does not jump under the finger)

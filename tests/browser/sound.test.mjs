@@ -133,7 +133,7 @@ try {
     const R2 = await page.evaluate(() => new Promise(res => {
       const g = window.__game, P = g.race.player; g.pause();
       const c = g.race.cars.filter(c => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], d0 = Sfx.levels().dest;
-      c.dmgMode = 2; Core.wreckCar(c); g.resume();
+      c.dmgMode = 2; Core.wreckCar(c); g.race.retire(c); c.wreck.stop = true; c.vx = c.vz = 0; g.resume();   // (out and parked: only then on fire, render.js stood)
       let n = 0; const tick = () => { if (++n < 4) { requestAnimationFrame(tick); return; } g.pause(); res({ dist: Math.hypot(c.x - P.x, c.z - P.z), parts: Object.keys(c.lost).length, wl: c.wreck ? c.wreck.wl : -1, d0, d1: Sfx.levels().dest }); };
       requestAnimationFrame(tick);
     }));

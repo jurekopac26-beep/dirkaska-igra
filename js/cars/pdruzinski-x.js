@@ -40,14 +40,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the rubbing strips along the doors (dark plastic), the fuel flap on the right quarter (its shut line round it)
     DC.side([[XA + 0.06, 0.5], [XB - 0.06, 0.5], [XB - 0.06, 0.56], [XA + 0.06, 0.56]], CLAD, null, 0.009);
     DC.side([[XA + 0.06, 0.56], [XB - 0.06, 0.56], [XB - 0.06, 0.568], [XA + 0.06, 0.568]], K.shade(P, 0.6), null, 0.009);
-    const xF = r3(K.arches[1].x - 0.2);
-    DC.side([[xF - 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.13], [xF - 0.09, Bt - 0.13]], K.shade(P, 0.45), [1], 0.008);
-    DC.side([[xF - 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.14], [xF - 0.08, Bt - 0.14]], K.shade(P, 0.94), [1], 0.011);
+    const xF = r3(K.arches[1].x - 0.2), fit = K.deliOn || {};   // (fit: the garage's parts in their places: the fuel cap, the aerial)
+    if (!fit.zamasek) DC.side([[xF - 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.13], [xF - 0.09, Bt - 0.13]], K.shade(P, 0.45), [1], 0.008);
+    if (!fit.zamasek) DC.side([[xF - 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.14], [xF - 0.08, Bt - 0.14]], K.shade(P, 0.94), [1], 0.011);
     // the third brake lamp under the spoiler's trailing edge (lights up with the others), the aerial on the roof's end
     K.tailLamp(r3(xRoofR - 0.207), r3(H - 0.142), 0, 0.34, 0.03, { host: 'trunk' });
     const xA = r3(xRoofR + 0.32), yA = r3(K.topY(xA, 0) - 0.01);
-    K.face([[xA - 0.1, yA, 0], [xA + 0.06, yA, 0], [xA - 0.05, yA + 0.07, 0]], DK, { part: 'body' });
-    K.box(xA - 0.02, yA, 0, 0.16, 0.035, 0.05, 0, DK, DK, true);
+    if (!fit.antena) K.face([[xA - 0.1, yA, 0], [xA + 0.06, yA, 0], [xA - 0.05, yA + 0.07, 0]], DK, { part: 'body' });
+    if (!fit.antena) K.box(xA - 0.02, yA, 0, 0.16, 0.035, 0.05, 0, DK, DK, true);
     // ---- inside (the inner block) ----
     const IN = { inner: true, part: 'body' }, PL = [0.11, 0.11, 0.12], PL2 = [0.17, 0.17, 0.18], PL3 = [0.26, 0.26, 0.27], BLK = [0.04, 0.04, 0.045];
     const CLOTH = [0.3, 0.29, 0.27], inn = (x) => Object.assign({ n: 3 }, IN, x), fz = (sd) => sd < 0 ? '-z' : 'z', fin = (sd) => sd < 0 ? 'z' : '-z';

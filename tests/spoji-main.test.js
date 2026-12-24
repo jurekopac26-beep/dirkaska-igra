@@ -8,7 +8,8 @@
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
 // docs/zasluge after the merge, an older branch's README »Zasluge« line moved into docs/zasluge, and the frozen tracks' block of README
 // »Zasluge« kept (merged three-way) when README.md conflicts, and put back when one side has lost it and README.md does not conflict
-// (only a warning when that side also deleted tracks). A .md where both sides added sections, tables, rows, lists or code at the same
+// (only a warning when that side also deleted tracks), with the same warnings when README.md does conflict. A merge that did not happen
+// or a conflict without marks never ends with 0. A .md where both sides added sections, tables, rows, lists or code at the same
 // place keeps its separator rows, blank lines and order, and a table or section both added is there once.
 'use strict';
 const { spawnSync } = require('child_process');
@@ -395,6 +396,70 @@ try {
   assert.strictEqual(r.status, 1, r.stdout + r.stderr);
   assert.deepStrictEqual(conflicted(), left, r.stdout);   // (the same line taken out for different ones: a real conflict)
   for (const [n, , , , want] of MD) if (want !== null) assert.strictEqual(read(`docs/md/${n}.md`), want, n);
+  git('merge', '--abort');
+
+  // 4m. README.md itself in conflict and one side has lost the block: put back with a warning; the side also deleted tracks: only a
+  // warning, once, also when README.md stays in conflict
+  const rd = (name, from, row, lost, del) => {
+    git('checkout', '-q', '-b', name, from);
+    write('README.md', read('README.md').replace('| 1 |\n', row).replace(lost ? block(...kept) : '\0', ''));
+    if (del) fs.unlinkSync(path.join(dir, 'js/tracks/f1.js'));
+    commit(name, '--strip');
+  };
+  rd('rcela', 'p0', '| 1 |\n| 2 |\n', false, false); rd('rbrez', 'p0', '| 1 |\n| 3 |\n', true, false); rd('rbrisal', 'p0', '| 1 |\n| 3 |\n', true, true);
+  rd('rspor', 'p0', '| 1 (tu) |\n', false, false); rd('rsporb', 'p0', '| 1 (tam) |\n', true, true);
+  for (const [ours, other, left, back] of [['rcela', 'rbrez', 0, true], ['rbrez', 'rcela', 0, true], ['rcela', 'rbrisal', 0, false], ['rbrisal', 'rcela', 0, false],
+    ['rspor', 'rsporb', 1, false]]) {
+    git('checkout', '-q', '-B', 'poskus', ours);
+    r = tool(other);
+    assert.strictEqual(r.status, left, r.stdout + r.stderr);
+    assert.deepStrictEqual(conflicted(), left ? ['README.md'] : [], r.stdout);
+    assert.strictEqual(read('README.md').includes(FROZEN_BEGIN), back, ours + ' + ' + other);
+    assert.strictEqual(r.stdout.split('Pozor').length, 2, 'eno samo opozorilo: ' + r.stdout);
+    assert.match(r.stdout, back ? /blok zamrznjenih prog vrnjen v README\.md/ : /je brisala proge \(js\/tracks\/f1\.js\); blok ni vrnjen/);
+    if (left) git('merge', '--abort');
+  }
+
+  // 4n. what is not merged never ends with 0. A conflict git leaves without marks (»-merge«: the file has only our side): left (1)
+  git('checkout', '-q', '-b', 'n0', 'main');
+  write('.gitattributes', 'docs/x.md -merge\n'); commit('n0', '--strip');
+  git('checkout', '-q', '-b', 'n1', 'n0'); write('docs/x.md', 'tu\n'); commit('n1', '--strip');
+  git('checkout', '-q', '-b', 'n2', 'n0'); write('docs/x.md', 'tam\n'); commit('n2', '--strip');
+  r = tool('n1');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), ['docs/x.md']);
+  assert.match(r.stdout, /docs\/x\.md: spor brez oznak/);
+  git('merge', '--abort');
+  // README.md deleted on one side, changed only in »Zasluge« on the other: left (1), not an empty README.md
+  git('checkout', '-q', '-b', 'nr1', 'z0'); write('docs/zasluge/n.md', '- n\n'); zas(); commit('nr1', '--strip');
+  git('checkout', '-q', '-b', 'nr2', 'z0'); git('rm', '-q', 'README.md'); git('commit', '-q', '-m', 'nr2');
+  git('checkout', '-q', 'nr1');
+  r = tool('nr2');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), ['README.md']);
+  assert.match(read('README.md'), /besedilo/);
+  git('merge', '--abort');
+  // git set not to commit a merge (--no-commit, --squash): nothing is in the branch yet, an error (2)
+  for (const n of ['k1', 'k2']) { git('checkout', '-q', '-b', n, 'main'); write('docs/' + n + '.md', n + '\n'); commit(n, '--strip'); }
+  for (const [opt, msg] of [['--no-commit', /spoj je odprt/], ['--squash', /ni spojil ničesar/]]) {
+    git('checkout', '-q', '-B', 'nastavitev', 'k1');
+    git('config', 'branch.nastavitev.mergeOptions', opt);
+    r = tool('k2');
+    assert.strictEqual(r.status, 2, opt + ': ' + r.stdout + r.stderr);
+    assert.match(r.stderr, msg);
+    git('config', '--unset', 'branch.nastavitev.mergeOptions');
+    git('reset', '-q', '--hard');
+  }
+  // git ended by a signal while it commits the resolved merge (no exit status): an error (2)
+  git('checkout', '-q', '-B', 'poskus', 'rcela');
+  const hook = path.join(dir, '.git', 'hooks', 'commit-msg');
+  fs.mkdirSync(path.dirname(hook), { recursive: true });
+  fs.writeFileSync(hook, '#!/bin/sh\nkill -9 $PPID\n', { mode: 0o755 });
+  r = tool('rbrez');
+  assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stderr, /git commit/);
+  fs.unlinkSync(hook);
+  fs.rmSync(path.join(dir, '.git', 'index.lock'), { force: true });
   git('merge', '--abort');
 
   // 5. a fast-forward: main's commits stay as they are
