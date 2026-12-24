@@ -55,8 +55,8 @@ function run(name, r, secs, at) {
   look(); r.start(); look(); ints(all(r), name, 0);
   const K = Math.round(secs / DT);
   for (let k = 1; k <= K; k++) {
-    Math.random = seeded(4000 + k); if (P) C.aiControl(P, r, DT); r.step(DT);
-    if (at && at.k === k) at.f(r);
+    Math.random = seeded(4000 + k); if (P) C.aiControl(P, r, DT); if (at && at.drive) at.drive(r, k); r.step(DT);
+    if (at && at.k === k) at.f(r); if (at && at.each) at.each(r, k);
     ints(all(r), name, k);
     if (k % 120 === 0) look();
   }
@@ -132,6 +132,25 @@ run('the duel in traffic (Mount Baldy)', race('baldy', { numAI: 1, playerGrid: 2
 run('the run from the police (Mount Baldy)', race('baldy', { numAI: 0, playerGrid: 1, laps: 1, seed: 11, police: true }), 25);
 // 6. alone, as in a time trial
 run('a time trial (Pikes Peak)', race('pikes', { numAI: 0, playerGrid: 1, laps: 1, seed: 3, timeTrial: true }), 10);
+
+// 6b. a truck with its semi-trailer into the barrier in Realistična (cv 6; trki/c5-prikolica): a touch of the rig leaves its mark on the tractor
+// (tlK, Race._tlStep: the slide after a touch, Core krSl), a key the car has from its constructor like every other (before 23. 12. the race
+// added it at the first touch: one key more than a new car's, another class). The player's rig is steered into the barrier for 5 s; the
+// scene counts only if the mark was really set, and the engine is asked whether the rig still has the class of a new car.
+{
+  const RIG = C.MODELS.find(m => m.trailer && !m.trailer.next) || C.MODELS.find(m => m.trailer), nm = 'a truck with its semi-trailer into the barrier, Realistična (Spa, 3 rivals)';
+  let same = null, mark = 0, hit = 0, cls = null;
+  try { same = new Function('a', 'b', 'return %HaveSameMap(a, b)'); same({}, {}); } catch (e) { same = null; }
+  C.setTest({ cv: 6 });
+  try {
+    const r = race('spa', { playerModel: RIG, numAI: 3, playerGrid: 1, seed: 5 }), P = r.player;
+    run(nm, r, 16, { drive: (r, k) => { const t = k * DT; if (t >= 6 && t < 11) { P.inSteer = 1; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; } else P.digitalSteer = false; },
+      each: () => { if (P.tlK > 0) mark++; if (P.hitWall > 0 || (P.tl && P.tl.hitWall > 0)) hit++; } });
+    cls = same ? same(P, new C.Car(C.MODELS[0], { id: 0 })) : null;
+  } finally { C.setTest(null); }
+  check(`${nm}: the rig touches the barrier, carries the mark of the touch (tlK) and still has the class of a new car (the engine's own word)`, !!RIG && hit > 0 && mark > 0 && cls === true,
+    !RIG ? 'no model with a trailer' : `${RIG.id}: ${hit} steps with a knock, ${mark} with the mark` + (cls === true ? '' : cls === false ? '; another class than a new car\'s' : '; this node does not answer (%HaveSameMap): run the test with the node of the tests (22)'));
+}
 
 // 7. no `delete` of a car's key in the game's code (a deleted key drops the car's object to the engine's slow form; the checks above see it
 // only where the race gets there: a roll, a replay). By the names the cars go under; a hit that is no car: name it otherwise.
