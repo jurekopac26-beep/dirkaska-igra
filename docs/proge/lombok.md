@@ -93,7 +93,7 @@ Odgovori uporabnika na vprašanja druge faze (#1627): 1 → c (brez živali ob p
 - **Meritev** (`perf.test.mjs`, telefon, prej → zdaj): klicev risanja na sliko 204 → 203, največ 230 → 227; oglišč 463 → 473 tisoč, največ 574 → 580 tisoč.
 - **Golden:** potreben je `tests/golden/proge/lombok.json` (svet: živali, rastje, mreža cest); `perf.json` ostane v mejah. V tej fazi ni pognan in ne osvežen.
 
-Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Suho dno potokov (`LB_STR`) čaka na izbiro uporabnika.
+Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Struge potokov (`LB_STR`): potoček z zelenimi bregovi (izbira uporabnika 24. 12. 2026, spodaj).
 
 ### Tretja faza, dopolnitev (24. 12. 2026)
 
@@ -101,15 +101,17 @@ Vsa proga pregledana s kamero za avtom (slika na 50 m, v obe smeri; dež in noč
 
 **Popravljeno (samo risba, `js/world-lombok.js`):**
 - **Ostanki robnikov:** trije robniki, dolgi 2–4 m (1022 in 1550 m levo, 2701 m desno), so lomili zeleno črto. Robnikov pod 8 m ne rišemo (`kerbMin: 8`).
-- **Klini trave** med belo črto in asfaltom izletne cone na koncih robnikov (npr. 750 in 850 m) so zaprti (`roEnd: 2`).
+- **Klini trave** med belo črto in asfaltom izletne cone na koncih robnikov (npr. 750 in 850 m) so zaprti (zdaj z `roTaper`, spodaj).
 - **Temelj dolge stavbe za boksi** (221 × 14 m): tla so bila sredi stene do 0,87 m pod dnom stavbe. Dno se zdaj ravna po najnižjih tleh vzdolž sten (na ~4 m), enako velja za boksno stavbo. S proge se vrzel ni videla.
 
 **Preverjeno, brez napake:** stavbe na hribu (1,97–2,56 km) stojijo v tleh; na dirkalni cesti ni predmetov; stojnice in parkirana vozila pri ~800 m nimajo dreves v sebi.
 
 **Meritve:** odtisi `px, pz, nx, nz, bl, br, hy, k` (2145 točk) so pred spremembo in po njej enaki, dolžina 4290,92 m. Telefon (`perf.test.mjs`): povprečno 186 klicev risanja in 468 tisoč oglišč na sliko, največ 206 in 565 tisoč, enako kot pred spremembo. **Golden:** potreben je `tests/golden/proge/lombok.json`; ni pognan in ne osvežen.
 
-**Vprašanji (odloči uporabnik); slike:** veja `slike/lombok-faza-3-2412`, mapa `slike/lombok-faza-3-2412/`
-1. **Struge potokov** (`2-struge-a-b-c.webp`): a) suha, svetel pesek (zdaj); b) rjav potoček v blatu; c) potoček, zeleni bregovi in grmi. Koda ni spremenjena.
-2. **Konci izletnih con** (`3-konci-izletnih-con-a-b.webp`): a) odrezani naravnost (zdaj); b) klinasti kot na progi Buriram (`roTaper: [14, 10]`). Oprijem ostane enak, zato bi bilo pri b) na nekaj metrih narisane trave še vedno asfaltni oprijem.
+**Izbiri uporabnika (24. 12. 2026), narejeno;** slike: veja `slike/lombok-faza-3-2412`, mapa `slike/lombok-faza-3-2412/`
+1. **Struge potokov** (možnosti `2-struge-a-b-c.webp`, pred/po `4-struge-pred-po.webp`): c) potoček, zeleni bregovi in grmi (`LB_STR = 'c'`). Na dirkalni cesti ni grmov.
+2. **Konci izletnih con** (možnosti `3-konci-izletnih-con-a-b.webp`, pred/po `5-konci-izletnih-con-pred-po.webp`): b) klinasti kot na progi Buriram (`roTaper: [14, 10]`, nadomesti `roEnd`). Samo risba: oprijem ostane enak, zato na koncih con nekaj metrov narisane trave še drži kot asfalt.
+
+**Meritve po izbirah:** odtisi osi, širine, višin in roba trka enaki kot prej. Telefon: povprečno 187 klicev risanja in 465 tisoč oglišč na sliko, največ 206 in 571 tisoč. Golden: še vedno potreben `tests/golden/proge/lombok.json`.
 
 V skupni kodi (samo opis): ponoči ima snop žarometov na pobočju pri 2700 m oster zgornji rob.
