@@ -5728,6 +5728,13 @@ const Core = (function () {
     const { len, wid, mass } = TFK[p], ph = { len, wid, a, b, rw };
     PM_GEN[p] = { id: 'tf' + p, name, mass, len, wid, kI: 1.3, idle: 800, kit: true, parts: expandParts({ set: 'none', ht, y0: 0.3, extra: Object.assign(lamps, parts) }, ph) };
   }
+  // the panes of the traffic's bus and trucks as their shells have them (js/render.js, rdBusGeo, rdTruckGeo, rdBoxTruckGeo; Core.PANE's
+  // format, panesOf): the coach's windscreen, rear window, six windows a side, the driver's window on the left and the door's glass on the
+  // right (16); a semi's tractor and a box truck the windscreen and the two door windows (3: no glass in the cab's back, the box or the trailer)
+  { const pmSide = (g, sd) => [-0.78, -0.51, -0.24, 0.03, 0.31, 0.58].map((lx, i) => ({ id: (sd < 0 ? 'L' : 'D') + (i + 1), g, lx, lz: sd }));
+    const pmCab = (w, d) => [{ id: 'W', g: 0, lx: w, lz: 0 }, { id: 'VL', g: 2, lx: d, lz: -1 }, { id: 'VD', g: 3, lx: d, lz: 1 }];
+    PM_GEN[2].panes = [{ id: 'W', g: 0, lx: 0.98, lz: 0 }, { id: 'R', g: 1, lx: -0.98, lz: 0 }].concat(pmSide(2, -1), [{ id: 'VL', g: 2, lx: 0.83, lz: -1 }], pmSide(3, 1), [{ id: 'VD', g: 3, lx: 0.81, lz: 1 }]);
+    PM_GEN[5].panes = pmCab(0.96, 0.9); PM_GEN[6].panes = pmCab(1, 0.86); }
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
