@@ -85,9 +85,10 @@
   };
   const sePatch = (R, wood) => { const r = R();
     return wood ? (r < 0.4 ? SE.needle(R) : r < 0.72 ? SE.leaf(R) : SE.moss(R)) : (r < 0.6 ? SE.grass(R) : SE.earth(R)); };
-  const seRob = ({ scen, noTree, nearCross }) => {
+  const seRob = ({ scen, noTree, nearCross, tla }) => {
     const T = API.T, { nrGround, nrLC, nrNear } = API, st = { zaplate: 0, sopi: 0, breg: 0, bregSopi: 0, pas: 0 };
     if (!T || !T.br || !T.wAt || !nrGround || !nrLC || !nrNear || !scen) return st;
+    const krpa = tla ? tla.add : (...a) => soil(scen, ...a);   // (tla: the patches in the ground's own colour with a soft rim, js/world-seoul.js)
     const R = rng(37201), N = T.px.length, step = Math.max(1, Math.round(2.6 / T.ds)), farS = Math.max(1, Math.round(7 / T.ds));
     /* the builder's verge (vergeRow): the kerb to w + 0.5 at +0.05, then to the blocks' line - 0.2 and on to + 0.8 lifted onto the ground
        (+0.06) where it rises, to -0.12 at + 3 */
@@ -108,7 +109,7 @@
       const wood = c === 1;
       if (e1 - e0 > 0.7 && r0 < (wood ? 0.6 : 0.45)) {   // a patch on the strip
         const o = e0 + r1 * (e1 - e0), [x, z] = at(i, sd, o, (r2 - 0.5) * 2), rr = Math.min(0.7 + R() * 0.9, (e1 - e0) * 0.5 + 0.2, o - e0 + 0.35, e1 - o + 0.35);
-        if (rr > 0.3 && own(x, z, i, e0 - 0.1, e1 + 0.1)) { soil(scen, gV, x, z, rr, sePatch(R, wood), R, 0.04); st.zaplate++; }
+        if (rr > 0.3 && own(x, z, i, e0 - 0.1, e1 + 0.1)) { krpa(gV, x, z, rr, sePatch(R, wood), R, 0.04); st.zaplate++; }
       }
       if (r3 < (wood ? 0.4 : 0.25)) for (let q = 0, n = 1 + Math.floor(R() * 3); q < n; q++) {   // tufts at the blocks' foot
         const o = e1 - 0.1 - R() * 0.3, [x, z] = at(i, sd, o, (R() - 0.5) * 2.4);
@@ -118,7 +119,7 @@
         const q0 = R(), q1 = R(), q2 = R(), o = bar + 0.9 + Math.pow(q1, 1.3) * 9, [x, z] = at(i, sd, o, (q2 - 0.5) * 2.6);
         if (!own(x, z, i, bar + 0.6, 1e9) || noTree(x, z)) continue;
         const cc = nrLC(x, z); if (cc === 3 || slope(x, z) > 1.3 || Math.abs(nrGround(x, z) - T.hy[i]) > 5) continue;
-        if (q0 < 0.55) { soil(scen, nrGround, x, z, 0.8 + R() * 1.1, sePatch(R, cc === 1), R, 0.05); st.breg++; }
+        if (q0 < 0.55) { krpa(nrGround, x, z, 0.8 + R() * 1.1, sePatch(R, cc === 1), R, 0.05); st.breg++; }
         else { const h = R(); tuft(scen.get(x, z), x, nrGround(x, z), z, 0.24 + h * 0.2, 0.26 + h * 0.24, SE.tuft(R), R, 5); st.bregSopi++; }
       }
     }
@@ -126,7 +127,7 @@
       const r0 = R(), r1 = R(), r2 = R(); if (r0 > 0.6 || nearCross(i * T.ds, 12)) continue;
       const bar = sd > 0 ? T.br[i] : T.bl[i], o = bar + 9 + r1 * 36, [x, z] = at(i, sd, o, (r2 - 0.5) * 7), q = nrNear(x, z);
       if (q.i < 0 || Math.abs(q.i - i) * T.ds > o + 10 || q.dd < 8 || nrLC(x, z) !== 1 || noTree(x, z) || slope(x, z) > 1.1) continue;
-      const k = 1 + 0.4 * (o - bar - 9) / 36; soil(scen, nrGround, x, z, (1.3 + R() * 1.3) * k, sePatch(R, true), R, 0.06); st.pas++;
+      const k = 1 + 0.4 * (o - bar - 9) / 36; krpa(nrGround, x, z, (1.3 + R() * 1.3) * k, sePatch(R, true), R, 0.06); st.pas++;
     }
     return st;
   };

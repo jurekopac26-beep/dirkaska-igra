@@ -45,7 +45,7 @@
     under: pick([0.3, 0.44, 0.2], [0.36, 0.48, 0.22], 0.02),
     fern: pick([0.27, 0.4, 0.18], [0.32, 0.45, 0.2], 0.02),
   };
-  const seMore = ({ scen, noTree, nearCross }) => {
+  const seMore = ({ scen, noTree, nearCross, tla }) => {
     const T = API.T, { nrGround, nrLC, nrNear } = API, st = { nanos: 0, podrast: 0 };
     if (!T || !T.br || !T.wAt || !nrGround || !nrLC || !nrNear || !scen) return st;
     const N = T.px.length, R = rng(60201), y0 = (i) => T.hy[((i % N) + N) % N];
@@ -62,7 +62,7 @@
         const [cx, cz] = at(i, sd, b - 0.5, 0);
         if (!nearCross(s, 10) && !nearCross(i1 * T.ds, 10) && b - w > 1.7 && nrLC(cx, cz) === 1 && !noTree(cx, cz)) {
           const gH = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? T.hy[q.i] + 0.05 : nrGround(x, z); };
-          st.nanos += ribbon(scen, gH, i, i1, st1, sd, b - 0.25 - wid, b - 0.25, col, 0.035, (x, z) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(Math.abs(q.lat) - (b - 0.25 - wid / 2)) < 0.6; });
+          if (tla) st.nanos += tla.nanos(i, i1, st1, sd, b, wid, col); else st.nanos += ribbon(scen, gH, i, i1, st1, sd, b - 0.25 - wid, b - 0.25, col, 0.035, (x, z) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(Math.abs(q.lat) - (b - 0.25 - wid / 2)) < 0.6; });
         }
         i = i1 + gap;
       }
@@ -73,7 +73,7 @@
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(); if (r0 > 0.7 || nearCross(i * T.ds, 12)) continue;
       const bar = sd > 0 ? T.br[i] : T.bl[i], o = bar + 1.5 + Math.pow(r1, 1.6) * 58, [x, z] = at(i, sd, o, (r2 - 0.5) * 3), q = nrNear(x, z);
       if (q.i < 0 || Math.abs(q.i - i) * T.ds > o + 10 || q.dd < 1.2 || nrLC(x, z) !== 1 || noTree(x, z) || slope(x, z) > 1.1 || Math.abs(nrGround(x, z) - y0(i)) > 12) continue;
-      const k = 1 + 0.8 * (o - bar) / 58; soil(scen, nrGround, x, z, (0.7 + R() * 0.9) * k, (r3 < 0.6 ? SE.under : SE.fern)(R), R, 0.055); st.podrast++;
+      const k = 1 + 0.8 * (o - bar) / 58; (tla ? tla.add : (...a) => soil(scen, ...a))(nrGround, x, z, (0.7 + R() * 0.9) * k, (r3 < 0.6 ? SE.under : SE.fern)(R), R, 0.055); st.podrast++;
     }
     return st;
   };

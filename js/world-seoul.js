@@ -682,10 +682,28 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti(World.cesta.CRTE['Južna Koreja'] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki;
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    if (World.ext.seoulRob) World.ext.seoulRob({ scen, noTree, nearCross, out });   // (the forest floor by the road: js/world-realizem-bt.js)
+    /* ---- the roadside's patches and the litter at the blocks' foot (js/world-chase-bt37.js, bt60, bt82) in the ground's own colour: a colour of
+       theirs, brought to the ground's brightness at (x, z), goes only part of the way from it and thins out at the rim (BT.fadeSoil, as Isalo's).
+       With fixed bright colours and a hard rim they lay there as orange and pale green polygons and a brown board along the blocks ---- */
+    const BT = API.chaseBt, F = BT && BT.fadeSoil ? BT.fadeSoil(root) : null, TEXM = [0.79, 0.78, 0.76];   // (seGroundTex's mean: what the ground's vertex colours are multiplied by)
+    const svet = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const barva = (c, x, z) => {   // (the verge from the kerb's concrete to the blocks: the mix of its two colours there)
+      const q = nrNear(x, z), gc = API.nrGCol(x, z), w = q.i >= 0 ? T.wAt(q.i) + 0.5 : 0, o = Math.abs(q.lat), m = q.i >= 0 ? clamp((Math.max(w + 0.4, bar(q.i, q.lat < 0 ? -1 : 1) - 0.2) - o) / Math.max(0.4, bar(q.i, q.lat < 0 ? -1 : 1) - 0.2 - w), 0, 1) : 0;
+      const t = gc.map((v, k) => lerp(v, [0.74, 0.74, 0.72][k], m) * TEXM[k]), f = svet(t) / 0.44; return t.map((v, k) => lerp(v, c[k] * f, 0.5));
+    };
+    const tla = F && { add: (gH, x, z, r, c, R, lift) => F.add(gH, x, z, r, barva(c, x, z), R, lift),
+      nanos(i0, i1, st, side, b, wid, c) {   // the litter blown against the blocks, i0 → i1: full at their foot, out to nothing towards the road (an uneven edge) and at both ends
+        const top = (i, o) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o; return [x, Math.max(T.hy[i] + 0.05, nrGround(x, z) + 0.06) + 0.035, z]; }; let pr = null, n = 0;
+        for (let i = i0; ; i = Math.min(i1, i + st)) {
+          const b1 = Math.min(b, bar(i, side)), u = (i - i0) / (i1 - i0), a = 0.7 * Math.min(1, 4 * u, 4 * (1 - u)), p = top(i, b1 - 0.02), q = top(i, b1 - 0.25 - wid * (0.6 + 0.9 * crH(i, side, 316))), k = barva(c, p[0], p[2]), row = [p, q, [...k, a], [...k, 0]];
+          if (pr) { F.quad(pr[0], pr[1], q, p, pr[2], pr[3], row[3], row[2]); n++; } pr = row; if (i >= i1) break;
+        }
+        return n; } };
+    if (World.ext.seoulRob) World.ext.seoulRob({ scen, noTree, nearCross, out, tla });   // (the forest floor by the road: js/world-realizem-bt.js)
+    if (F) F.done();
+    G.col = G.cov = P.edge = null;   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
