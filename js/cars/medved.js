@@ -18,6 +18,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.07, thr: -0.015, liftP: 0, pwr: 0.03, out: 1.05, turn: 0.85, w: 0.95, tv: 1.15 },   // (the AWD layer: steady, straightens quickly; its own coast, turn, out, w, tv)
     stats: { power: 9, grip: 4, weight: 1, drift: 8 },
     price: 50000, pk: 'open', field: ['medved'],
+    sipe: [{ id: 'W', g: 0, lx: 0.39, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.9, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.62, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.62, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'v8', hz: 0.8, loud: 1.1 },
     expect: { t100: [3.18, 3.73], vmax: [184, 195], latG: [1.99, 2.09], d100: [25.8, 28.5] },
     partNames: { tailgate: 'tailgate', spare: 'spare wheel', roofRack: 'roof rack', bullBar: 'bull bar', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

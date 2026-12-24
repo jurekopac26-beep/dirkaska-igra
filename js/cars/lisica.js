@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.06, out: 1.3, turn: 1.08, w: 1 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, turn)
     stats: { power: 2, grip: 7, weight: 9, drift: 7 },
     price: 18000, pk: 'ta1', field: ['lisica'],
+    sipe: [{ id: 'W', g: 0, lx: 0.17, lz: 0, k: 'W' }],   // (šipe, core.js PANE, predloga P1: samo vetrobran; drugega stekla karoserija nima)
     snd: { kind: 'i4', hz: 1.15, loud: 0.9 },
     expect: { t100: [3.54, 4.16], vmax: [187, 199], latG: [2.19, 2.29], d100: [22.8, 25.2] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wiper' },

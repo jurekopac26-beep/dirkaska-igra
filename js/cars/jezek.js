@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.04, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight; its own thr)
     stats: { power: 4, grip: 7, weight: 6, drift: 4 },
     price: 22000, pk: 'ta1', field: ['jezek'],
+    sipe: [{ id: 'W', g: 0, lx: 0.34, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.5, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.11, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.11, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.41, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.41, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'ev', hz: 1, loud: 0.7 },
     expect: { t100: [3.14, 3.69], vmax: [194, 206], latG: [2.22, 2.32], d100: [22.9, 25.3] },
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
