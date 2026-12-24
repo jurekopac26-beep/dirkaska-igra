@@ -28,7 +28,7 @@ try {
   const A = await page.evaluate(([NEW, WAIT]) => { const EL = GarageShop.EL, miss = [], noWay = [], extra = [], cars = [];
     for (const M of Core.MODELS) { const mt = M.def && M.def.mounts; if (!mt) continue; cars.push(M.id);
       const links = {}; for (const h in EL) for (const e of __garage.relOf(h, M.id)) links[e] = (links[e] || 0) + (__garage.shows(h, M.id) ? 1 : 0);
-      for (const e in mt) if (mt[e] && e !== 'lupina' && !EL[e] && !WAIT.includes(e))   // (`lupina`: the old bodies' own outline for the ghost, js/deli/stara.js: no part, nothing to sell)
+      for (const e in mt) if (mt[e] && DELI.has(e) && !EL[e] && !WAIT.includes(e))   // (a mount DELI draws no part on is no part: the old bodies' `lupina`, js/deli/stara.js, their outline for the ghost)
         miss.push(M.id + ':' + e);
       for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e]) extra.push(M.id + ':' + e); } }
     const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 4 || E.c.some(q => q[1].length !== 4 || q[1].some(o => !(o[1] > 0) || !o[0])); });
