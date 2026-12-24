@@ -306,5 +306,29 @@ function drive(K, tid, secs) {
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
 }
 
+// 7. K215 (#2098): the vehicles WITHOUT GLASS (docs/sipe-tabela.md: »brez stekla«). The MRAVLJA is a racing kart: a kart has no windscreen and no
+// window (the front fairing, the nose bumper and the side pods are its bodywork), so its def names no pane and none of its materials is glass:
+// nothing of it can break. The core still counts the four old groups for it (the looks only: the renderer finds no glass to break). It is not held
+// to the panes' rule; what it is held to: it is a wreck after exactly as many knocks as with the panes switched off, not one sooner or later.
+{
+  const BARE = ['mravlja'], OFF = loadCore(); OFF.PANE.big = Infinity; OFF.PANE.d0 = 8; OFF.PANE.d1 = 9;
+  const fs = require('fs'), path = require('path'), src = (id) => fs.readFileSync(path.join(__dirname, '..', 'js', 'cars', id + '.js'), 'utf8');
+  const L = BARE.map(id => C.MODELS.find(M => M.id === id));
+  check(`K215: the ${BARE.length} vehicle without glass is in the game`, L.every(Boolean), few(BARE.filter((id, i) => !L[i])));
+  const listed = BARE.filter(id => /\bsipe\s*:/.test(src(id)) || (C.MODELS.find(M => M.id === id) || {}).panes);
+  check('K215: a vehicle without glass names no pane (no sipe in its def, no list on its model)', !listed.length, few(listed));
+  const glass = BARE.filter(id => /\b(glass|wins?|windscreen|windshield)\s*:/i.test(src(id)) || /mat\w*\s*:\s*['"]glass['"]/i.test(src(id)));
+  check('K215: its def has no glass, no window and no windscreen of any kind', !glass.length, few(glass));
+  const when = [];
+  for (const M of L.filter(Boolean)) for (const seed of [3, 17, 29]) for (const f of [0, 3.2, 10, 25]) {
+    // (f: every knock that big, of the model's mean ones; 0: the mixed row of section 3) the knocks to the wreck and to the first wheel off, the state then
+    const run = (K) => { const m = K.MODELS.find(o => o.id === M.id), c = car(K, m), r = seeded(seed); let k = 0, w = 0;
+      while (c.dmg < WRECK && k < 3000) { const a = r() * Math.PI * 2, g = 0.2 + r() * r() * 6; knock(K, c, f || g, Math.cos(a) * 0.95, Math.sin(a) * 0.95); k++; if (!w && wheelOff(c)) w = k; }
+      return k + ' ' + w + ' ' + state(c); };
+    if (run(C) !== run(OFF)) when.push(`${M.id} seed ${seed} knocks ${f || 'mixed'}`);
+  }
+  check('K215: it is a wreck and loses a wheel after exactly as many knocks as with the panes off (mixed, big, hard and very hard knocks), the same state then', !when.length, few(when));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
