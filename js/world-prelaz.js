@@ -270,7 +270,7 @@
     sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.3, 0.28, 0.27], [0.36, 0.32, 0.29], [0.26, 0.25, 0.25], [0.44, 0.34, 0.27], [0.39, 0.36, 0.33], [0.33, 0.3, 0.26]],   // (the basalt: near black, weathered red-brown, dusty)
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the hairpins)
-    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4,
+    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4, railSmooth: 4, pinWall: true,
     fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
     cars: [[0.9, 0.9, 0.88], [0.16, 0.3, 0.62], [0.82, 0.82, 0.8], [0.18, 0.18, 0.2], [0.55, 0.56, 0.58], [0.7, 0.62, 0.5]],
     roofs: [[0.62, 0.63, 0.64], [0.5, 0.32, 0.22], [0.56, 0.48, 0.3], [0.44, 0.45, 0.47]],
@@ -531,7 +531,7 @@
     L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
+    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62], wearPinch: L.wearPinch };
     vrPrep(); plPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     const holds = L.hills || def.hillAt ? [] : null, hold = (x, z, r) => { if (holds) holds.push([x, z, r]); };   // (L.hills: what stands near the road past its barrier line, [x, z, radius]: the soft limits there stop short of it, tools/sacalobra-hribi.mjs)
@@ -828,6 +828,7 @@
       if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03, bankS(i) ? overMid(gAt, o0, d) : -99)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN || bankS(i) || flatV(i, side) || (HW && HW[side > 0 ? 1 : 0][i])) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (L.vergeFlat) { const o1 = Math.max(e + sw + 0.6, bar - 0.7); return [[e + sw, -0.02], [o1, Math.max(-0.12, gAt(o1) + 0.12)], [bar + 0.45, gAt(bar + 0.45) + 0.14], [bar + 1.15, gAt(bar + 1.15) + 0.1], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; }   // (L.vergeFlat: no ditch: its bottom lay under the terrain and only its far edge showed, a dark broken line; the verge runs out on the ground itself)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank || L.bankS ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // L.embank: the verge and its bank lie on the ground. The strip and the terrain's 5 m triangles are two surfaces: where the ground is no lower than the ditch
@@ -885,7 +886,7 @@
             const g = plCol(x, z, T.hy[i] + y, 1, 0, Math.max(0, o - bar), 0), n = P.n6(x * 1.7, z * 1.7), t = L.deckTone * sstep(0.12, 0.75, m * (0.55 + 0.9 * n)); return [lerp(g[0], 0.58, t), lerp(g[1], 0.56, t), lerp(g[2], 0.5, t)]; } }
           if (kn[si][i] && k === 0) { const q = 0.92 + 0.1 * rpHash(i >> 1, 45 + si); return [0.6 * q, 0.58 * q, 0.54 * q]; }   // (the bridge's paved verge)
           const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
-          if (k === 4) return plGCol(x, z);
+          if (k === 4 || (L.vergeFlat && k === 3)) return plGCol(x, z);   // (L.vergeFlat: the ground's colour from 1.15 m past the barrier's line: where the terrain comes through, no edge of another colour)
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return plCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar), 0).slice(); })); } return a; });
       // the retaining walls (between the legs and wherever the ground drops away under the barrier): one mesh of masonry for the whole road, the
       // stones' picture on 3.5 m along the road and up the face, a little lighter at the coping and darker and damper at the foot
@@ -967,6 +968,10 @@
             for (let k = 0; k < 4; k++) { if (k > 1 && bk[si][i] && bk[si][j] && bankS(i) && bankS(j)) break;   // (L.bankS: at a wall those two strips have no width)
               const e1 = k === 1 && bankS(i) && bankS(j) && flat3(qi) && flat3(qj) ? 3 : k + 1;   // (L.bankS: the level verge's two middle strips as one)
               const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[e1][0], qi[e1][1]), c = Pt(j, side * qj[e1][0], qj[e1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              if (L.pinWall && k > 1 && (tip[si][i] === -1 || bi) && (tip[si][j] === -1 || bj) && !(bi && bj) && Math.min(qi[4][1], qj[4][1]) < -0.8) {   // (L.pinWall: where the ground falls away at a hairpin's pin, tip -1, the drop under the verge's edge in the wall's own masonry, not the grass hung down it; beside a wall's end the wall below covers it)
+                if (k === 2 && !bi && !bj) { const u = Pt(i, side * qi[2][0], 0), v = Pt(j, side * qj[2][0], 0), tx = T.px[j] - T.px[i], tz = T.pz[j] - T.pz[i];
+                  if ((v[0] - u[0]) * tx + (v[2] - u[2]) * tz > 0.15 * (tx * tx + tz * tz)) wallQ(i, j, qi[2], qi[4], qj[2], qj[4], side); }   // (not where the verge's edge crowds or turns back at the pin)
+                continue; }
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[e1], cj[e1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if (k < 2 && (ebAt(i) || (L.kraki && (tip[si][i] !== null || bi)))) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
@@ -1268,6 +1273,24 @@
               const p = Q(k, -0.4, -0.18), p2 = Q(k, ob(k), 0.3), p3 = Q(k, 0.8, 0.3), p4 = Q(k, 0.8, -0.18);
               wallG.quadO(p, p2, p3, p4, null, Q(kk, 0.2, 0.06), [[0, p[1] / 3.5], [0.14, p2[1] / 3.5], [0.14, p3[1] / 3.5], [0, p4[1] / 3.5]], [cF(k), cF(k), cT(k), cT(k)]); }
           }
+          continue;
+        }
+        if (L.railSmooth) {   // (L.railSmooth, m: the drawn rail alone, not the barrier's line: where the sections crowd on the inside of a bend the line steps in and out within a metre and the beam crumpled; the crowded samples left out, the rest evened over so many metres, no point moved more than 0.45 m, the posts 4 m apart along the beam)
+          const tesno = (i) => { const a = Q(i, 0), b = Q(i + 1, 0); return ((b[0] - a[0]) * (T.px[i + 1] - T.px[i]) + (b[2] - a[2]) * (T.pz[i + 1] - T.pz[i])) / ((T.px[i + 1] - T.px[i]) ** 2 + (T.pz[i + 1] - T.pz[i]) ** 2) < 0.15; };   // (crowded or turned back at a hairpin's pin: no rail ends in there, folded under the verge)
+          const pokrito = (i) => { const p = Q(i, 0); for (let j = Math.max(0, i - 12); j < Math.min(N - 1, i + 13); j++) { const x = p[0] - T.px[j], z = p[2] - T.pz[j], o = side * (x * T.nx[j] + z * T.nz[j]), tx = T.px[j + 1] - T.px[j], tz = T.pz[j + 1] - T.pz[j]; if (o > w && o < bar[j] && Math.abs(x * tx + z * tz) < T.ds * T.ds && T.hy[j] - T.hy[i] > 0.2) return true; } return false; };   // (or under the verge of the leg above)
+          for (let i0 = 0; i0 < N - 1;) { if (!(nd[i0] && nd[i0 + 1])) { i0++; continue; } let i1 = i0 + 1; while (i1 < N - 1 && nd[i1 + 1]) i1++;
+            const kon = i1; while (i0 < i1 && (tesno(i0) || pokrito(i0))) i0++; while (i1 > i0 && (tesno(i1 - 1) || pokrito(i1))) i1--; if (i1 - i0 < 2) { i0 = kon + 1; continue; }
+            const R = [], A = [0]; for (let i = i0; i <= i1; i++) { const p = Q(i, 0), q = R[R.length - 1]; if (q && Math.hypot(p[0] - q[0], p[2] - q[2]) < 1.2) { if (i < i1) continue; if (R.length > 1) R.pop(); } R.push(p); }
+            for (let k = 1; k < R.length; k++) A.push(A[k - 1] + Math.hypot(R[k][0] - R[k - 1][0], R[k][2] - R[k - 1][2]));
+            const n = R.length, U = R.map((p, k) => { const h = Math.min(L.railSmooth, A[k], A[n - 1] - A[k]); if (h < 0.5) return p; let s = 0; const m = [0, 0, 0];
+              for (let j = 0; j < n; j++) { const v = 1 - Math.abs(A[j] - A[k]) / h; if (v > 0) { s += v; for (let c = 0; c < 3; c++) m[c] += v * R[j][c]; } }
+              const d = [0, 1, 2].map(c => m[c] / s - p[c]), l = Math.hypot(d[0], d[2]), f = l > 0.45 ? 0.45 / l : 1; return [p[0] + d[0] * f, p[1] + d[1], p[2] + d[2] * f]; });
+            const V = U.map((p, k) => { const a = U[Math.max(0, k - 1)], b = U[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, im = (i0 + i1) >> 1, sg = side * Math.sign(T.nx[im] * (T.pz[im + 1] - T.pz[im]) - T.nz[im] * (T.px[im + 1] - T.px[im])); return [sg * (b[2] - a[2]) / l, -sg * (b[0] - a[0]) / l]; });   // (out, away from the road)
+            const W = (k, y, e) => [U[k][0] + V[k][0] * (e || 0), U[k][1] + y, U[k][2] + V[k][1] * (e || 0)]; let next = 0;
+            for (let k = 0; k < n; k++) { const g = scen.get(U[k][0], U[k][2]);
+              if (k < n - 1) { const a = W(k, 0.45), b = W(k + 1, 0.45), c = W(k + 1, 0.8), d = W(k, 0.8); g.quadO(a, b, c, d, steel, W(k, 0.6, 3)); g.quadO(a, b, c, d, steelB, W(k, 0.6, -3)); g.quadUp(d, c, W(k + 1, 0.79, 0.1), W(k, 0.79, 0.1), [steel, steel, steel, steel]); }
+              if (A[k] >= next - 0.6) { const p = W(k, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, Math.atan2(V[k][1], V[k][0]), postC, null, true); next = A[k] + 4; } }
+            i0 = kon + 1; }
           continue;
         }
         for (let i = 0; i < N - 1; i++) {

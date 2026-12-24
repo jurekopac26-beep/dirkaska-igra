@@ -13,6 +13,7 @@
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
   API.PL_LOOK.darvaz = {
+    vergeFlat: true,   // (no ditch at the verge's edge: js/world-prelaz.js, vProf)
     seed: 4700, board: 'DARVAZ', sub: 'PANJ', banner: ['DARVAZ', 'M41 · PANJ'],
     grass: [0.6, 0.55, 0.36], grassDry: [0.68, 0.6, 0.42], grassLush: [0.46, 0.5, 0.28], shrub: [0.3, 0.33, 0.2],
     rock: [0.46, 0.42, 0.38], rockWarm: [0.56, 0.47, 0.37], lichen: [0.42, 0.4, 0.35], scree: [0.64, 0.6, 0.53],

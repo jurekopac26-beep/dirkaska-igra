@@ -213,7 +213,7 @@
       rocks: { main: [[0.77, 0.69, 0.57], [0.71, 0.63, 0.51], [0.83, 0.76, 0.64], [0.67, 0.58, 0.47]], alt: [[0.63, 0.47, 0.37], [0.57, 0.45, 0.36]], karst: 0, ledges: 1, scree: 0.4, crag: 0.7 },
       // the steep slopes between the legs of the hairpins cut into the rock: a face in its beds from the upper verge down to a shelf at the lower
       // leg's height (as the passes' walls, from a gentler drop and battered more: bank)
-      bank: { ratio: 0.85, batter: 0.16, strata: true, polica: true, konec: true },   // (polica: the shelf at the wall's foot in the ground's own colour; konec: no scrap of parapet and no folded verge at the wall's end by the hairpin's tip)
+      bank: { ratio: 0.85, batter: 0.16, strata: true, polica: true, konec: true, rob: true },   // (rob: the verge above a wall in the ground's own colour up to the wall's edge, not the coping's pale stone run out over all its width; polica: the shelf at the wall's foot in the ground's own colour; konec: no scrap of parapet and no folded verge at the wall's end by the hairpin's tip)
       viewTla: true,   // (the lay-by's floor of gravel with a texture, its low wall without a shadow: the hill under it throws none, so it fell alone on the leg below)
       kinds: ['acacia', 'shrub', 'tuft'],
       tint: { shrub: [1.42, 1.08, 1.42], tuft: [1.2, 1.06, 1.22] },   // (the shrubs grey-green, the grass straw)
@@ -992,8 +992,8 @@
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
-          if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+          if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); if (!(BK.rob && k < 2)) return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
+          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 2 || (k === 1 && !BK.rob))) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4) return krGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return krCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
