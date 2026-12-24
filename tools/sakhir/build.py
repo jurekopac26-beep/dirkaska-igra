@@ -196,6 +196,14 @@ ALT = [
      28.5, 75, 25.5, 67.5, 22.5, 60.5, 18.5, 48, 12.5, 31, 10, 24.5, 7, 18, 0, 3.5],   # w1487133866 flat oval layout
 ]
 DRAG = (3, 4, 9, 10, 11, 12, 13)   # (ALT's drag strip: wider)
+# the same ways on past where the track data cut them off (tools/sakhir/ceste.py: OSM): each joined to the piece whose end it starts at
+CESTE = json.load(open(os.path.join(HERE, 'ceste.json')))
+def joined(q, ext):
+    q = list(q)
+    for e in ext:
+        if math.hypot(q[-2] - e[0], q[-1] - e[1]) < 0.2: q += e[2:]
+        elif math.hypot(q[0] - e[0], q[1] - e[1]) < 0.2: q = [v for k in range(len(e) - 2, 0, -2) for v in e[k:k + 2]] + q
+    return q
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -321,9 +329,9 @@ def scenery():
     svc = []
     for r in J['roads']:
         if r[3] == 2 or r[0] != 'service': continue
-        q = mv(r[-1]); svc += [len(q) // 2] + q
+        q = mv(joined(r[-1], CESTE['svc'])); svc += [len(q) // 2] + q
     alt = []
-    for k, r in enumerate(ALT): q = mv(r); alt += [len(q) // 2 * (-1 if k in DRAG else 1)] + q   # (negative: the drag strip, wider)
+    for k, r in enumerate(ALT): q = mv(joined(r, CESTE['alt'])); alt += [len(q) // 2 * (-1 if k in DRAG else 1)] + q   # (negative: the drag strip, wider)
     mast = [round(v * 2) / 2 for v in mv(MASTS)]; lamp = [round(v * 2) / 2 for v in mv(LAMPS)]
     tower = [round(TOWER[0] - OX, 1), round(TOWER[1] - OZ, 1), TOWER[2], TOWER[3]]
     # the trees by the circuit (OSM natural=tree, all within 80 m of the road, and the rows of natural=tree_row every 8 m): the date palms
@@ -431,7 +439,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barrier back behind the lawn before the main grandstand
-    zaslon: { d: -170, side: -1, off: 19.6 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs sakhir)
+    zaslon: { d: -173, side: -1, off: 24.6 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs sakhir; then 5 m back, clear of the service road there)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 15 to Turn 1, the climb from Turn 3 to Turn 4, the back straight from Turn 10 to Turn 11
     sectors: %(sectors)s,   // the three sectors of the timing screens: up to the top and through the esses, the valley and the back straight, the climb, the long straight and the main straight
     dem: %(dem)s,
