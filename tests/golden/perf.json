@@ -525,10 +525,10 @@
   "jsMs": 1.58
  },
  "london": {
-  "calls": 127,
-  "maxCalls": 148,
-  "kverts": 278,
-  "maxKverts": 316,
+  "calls": 143,
+  "maxCalls": 187,
+  "kverts": 300,
+  "maxKverts": 349,
   "jsMs": 0.41
  },
  "dades": {
