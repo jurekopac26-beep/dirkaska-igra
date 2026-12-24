@@ -93,6 +93,26 @@ Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-b379.webp` (2300, 300
 
 **Obremenitev (telefon, NIZKA):** povprečno 175 klicev risanja (največ 202), 358 tisoč oglišč (največ 438 tisoč).
 
+## Tretja faza (24. 12. 2026, K119)
+
+Samo videz; os, višina, širina ceste, ograje, trki, podlaga in fizika so enaki. Ves krog s kamero za avtom na ~50 m v obe smeri, suho, dež in noč; vsaka najdba primerjana z OSM in Copernicus DEM GLO-30.
+
+| Najdba | Vir | Popravljeno |
+|---|---|---|
+| Servisne ceste so se ob ograji in ob robu podatkov končale na travi ali v pesku (npr. 60–280, 4480, 5220 m) | OSM: iste poti `highway=service` tečejo naprej | dodanih 36 manjkajočih kosov (1791 m); ob ograji se cesta zoži, ne prekine |
+| Druge postavitve steze so bile odrezane | OSM: `highway=raceway` | dodanih 6 kosov (839 m) |
+| Palme, senčnik, dve koči redarjev (1280 in 4520 m), reševalno vozilo pri 4. ovinku in parcele navijačev so stali na servisnih cestah | OSM: tam je cesta | umaknjeni s ceste; parcel je 135 namesto 220 (izpuščene niso nadomeščene drugje) |
+| Pesek je gledal skozi cesto pri (775, −484) | napaka risanja | cesta sledi vrhu tal |
+| Velik zaslon pri 5221 m bi stal v podaljšani servisni cesti | OSM | 5 m bolj nazaj (`zaslon.off` 24,6) in 3 m naprej |
+
+**Preverjeno, brez sprememb (OSM jih ima enako):** predori in portali pri ~320, ~2400 in ~4580 D; slepi konci pri 200–250, 400, 4890 in 5150 D; klin uvoza v bokse pri 4980 D; konci drugih postavitev ob ogradi pri 815, 1450, 1600, 3250 in 3650 m.
+
+**Orodje:** `tools/sakhir/ceste.py` (OSM → `ceste.json`), nato `python3 -I tools/sakhir/build.py`. **Vir:** OpenStreetMap (ODbL 1.0), zasluge so že v `README.md`.
+
+**Obremenitev (računalnik, VISOKA, 844×390, najtežja mesta 0, 2100 in 2800–3000 m):** največ 209 klicev risanja in 908 tisoč oglišč; prej 207 in 901 tisoč.
+
+Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-k119.webp` (280, 1450, 2340, 4480, 5220 m), pokončno `sakhir-k119-pokoncno.webp` (280 in 5140 m). Odprto ostaja `sakhir-prod-oprijem`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
