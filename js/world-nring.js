@@ -642,10 +642,15 @@
       for (const { S } of KR) { const si = S.side > 0 ? 1 : 0; let pv = -1;
         const near = []; for (let j = 0; j < ga.P.length; j += 9) if (Math.hypot(ga.P[j] - T.px[S.i0], ga.P[j + 2] - T.pz[S.i0]) < 80) near.push(j);
         const nad = (x, z) => near.some(j => { const P = ga.P, e = (a, b) => (P[b] - P[a]) * (z - P[a + 2]) - (P[b + 2] - P[a + 2]) * (x - P[a]), u = e(j, j + 3), v = e(j + 3, j + 6), w = e(j + 6, j); return (u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0); });
-        const poln = (i) => { if (kerb[si][i] && kerb[si][i - 1] && kerb[si][i + 1]) return false; const b = Pt(i, S.side * (T.w + 0.35), 0); return kDist(KR[S.k], b[0], b[2]) + S.lim <= 0.1 || [0.35, 0.6].some(e => { const c = Pt(i, S.side * (T.w + e), 0); return nad(c[0], c[2]); }); };   // (also beside the corners' tips: no square of grass between them and the road)
-        for (let i = S.i0 - 80; i <= S.i0 + 80; i++) { const w = T.wAt(i), f = poln(i); if (!f && (kerb[si][i] || !(poln(i - 1) || poln(i + 1)))) { pv = -1; continue; } const o = f ? [w - 0.04, (w + T.w) / 2, T.w + 0.1] : [w - 0.04, w, w + 0.04];   // (its last metres run to a point)
-          if (S.side < 0) o.reverse();
-          const c = [0.72, 0.72, 0.735], r = gf.row(o.map((q, k) => Pt(i, S.side * q, 0.022 + 0.034 * (S.side > 0 ? k : 2 - k) / 2)), [c, c, c], o.map(q => [(q + T.w) / 8, i * ds / 8])); if (pv >= 0) gf.link(pv, r, 0, 2); pv = r; }
+        // the asphalt between the road's own edge (T.wAt) and the exit's, every half metre: along the whole mouth to the tips of its two corners (arcs tangent to the edge at T.w), then its edge
+        // runs on into the road's (4 m past the wide corner, 1.5 m past the sharp one): no tooth of grass between them
+        const Pf = (f, o, h) => { const i = Math.floor(f), a = Pt(i, S.side * o, h), b = Pt(i + 1, S.side * o, h); return a.map((q, k) => lerp(q, b[k], f - i)); }, kb = (f) => { const i = Math.round(f); return kerb[si][i] && kerb[si][i - 1] && kerb[si][i + 1]; };
+        const dn = 4, F0 = (S.i0 - 80) * dn, nf = 160 * dn; let a = -1, b = -1;
+        for (let k = 0; k <= nf; k++) { const f = (F0 + k) / dn; if (!kb(f) && [0.06, 0.2, 0.35].some(e => { const c = Pf(f, T.w + e, 0); return nad(c[0], c[2]); })) { if (a < 0) a = k; b = k; } }
+        const La = 1.5 * dn / ds, Lb = 4 * dn / ds;
+        for (let k = Math.floor(a - La); a >= 0 && k <= b + Lb; k++) { const f = (F0 + k) / dn, w = T.wAt(Math.round(f)), d = k < a ? (a - k) / La : k > b ? (k - b) / Lb : 0; if (kb(f) || (d && kerb[si][Math.round(f)])) { pv = -1; continue; }
+          const u = clamp(1 - d, 0, 1), e = d ? lerp(w, T.w + 0.06, k < a ? u : u * u * (3 - 2 * u)) : T.w + 0.1 + 0.15 * clamp(Math.min(k - a, b - k) / 8 - 0.5, 0, 1), o = [w - 0.04, (w + e) / 2, e]; if (S.side < 0) o.reverse();
+          const c = [0.72, 0.72, 0.735], r = gf.row(o.map((q, j) => Pf(f, q, 0.022 + 0.034 * (S.side > 0 ? j : 2 - j) / 2)), [c, c, c], o.map(q => [(q + T.w) / 8, f * ds / 8])); if (pv >= 0) gf.link(pv, r, 0, 2); pv = r; }
         for (const sg of [-1, 1]) { const n = sg > 0 ? 1 : 0; let pu = -1;   // under both edges past the corners: no slit between the strip and its corners' fans
           for (let t = Math.max(0, S.te - 6), e = Math.min(S.L, S.tv[n] + S.lt[n] + 2); t <= e; t += 0.5) { const p = T.stubPt(S.k, t, {}), h = T.stubHw(S, t, sg), R = [], c = [0.74, 0.74, 0.755];
             for (let k = 0; k <= 6; k++) { const u = sg * lerp(S.hw - 0.6, h - 0.02, k / 6); let x = p.x - p.tz * u, z = p.z + p.tx * u; const [f, o] = kLat(S, x, z), i = Math.round(f), g = T.w + 0.05 - o; if (g > 0) { x += T.nx[i] * S.side * g; z += T.nz[i] * S.side * g; }
