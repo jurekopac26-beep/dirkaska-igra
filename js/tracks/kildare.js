@@ -67,12 +67,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: [[19.3,58.4],[-18.8,104.6],[-102.4,40.5],[-306.9,54],[-291.8,0.8],[-224.7,-27.3],[-230.1,-50.5],[-110.2,-257.9]],   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: [],
-    walls: [[-206.3, -66.3, 1, 1.2, 48], [-78.2, 9.6, 1, 1.2, 20], [438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]],   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
+    walls: [[-200, -66.3, 1, 1.2, 42], [-78.2, 9.6, 1, 1.2, 20], [438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10], [-246, -204, 1, 14, 4]],   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back; last the room outside the way out of the north hairpin, 14 m past the edge up to the pit wall
     // the pits as OpenStreetMap maps them (13 boxes): the circuit's pit lane behind the pit wall, its centre 10 to 14 m right of the centre line (Core keeps
     // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
     // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
-    // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
-    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
+    // -206 m, right before the wall: from -225 m a car knocked wide in the hairpin on its way in met the barrier there in every other race of 26 cars.
+    // Its length (18 m) and place also put the drawn wall's end ramp clear of the lane (tests/browser/pitjoin.test.mjs)
+    pit: [11.7, -206, 34, -120, 18], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: [297.2, 651.4],   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)
