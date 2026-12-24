@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, inPoly, lerp, parkedCar, rng, vary, vrDist, vrNear } = API;
+  const { Chunks, GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, inPoly, lerp, parkedCar, rng, vary, vrDist, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -157,11 +157,14 @@
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS, y0 = T.hy[T.idx(T.startS)];
     const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0 };
     const lime = [0.88, 0.84, 0.76];
+    // what lies flat on the ground (the downhill lane, the median, the car parks, the side road): chunks and a material of their own, without the
+    // scenery's cut for the camera (it would open a dotted hole in the lane beside the car), wet in the rain as the road is
+    const flat = new Chunks(420), fMat = new THREE.MeshLambertMaterial({ vertexColors: true }); fMat.userData.wet = true;
     const lcAt = (x, z) => { const L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : LC0[j * L.nx + i]; };
     // the downhill carriageway (OpenStreetMap: way 260571371, highway=tertiary, lanes=1, oneway=yes, on the left of the uphill one all the way):
     // a flush paved median beside the yellow edge line (over the shoulder), one lane of asphalt, a yellow line by the median and a white one on
     // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
-    // or up onto higher ground there: the higher of the two lines it may take), in the scenery's chunks: no draw call of its own
+    // or up onto higher ground there: the higher of the two lines it may take)
     {
       const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.8, 0.76, 0.67], ASPH = [0.345, 0.345, 0.36], WHT = [0.93, 0.93, 0.9];
       const o1 = new Float32Array(N), yB = new Float32Array(N);
@@ -173,7 +176,7 @@
       const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W, LANE_O, ASPH, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
       for (let i = 0; i + 1 < N; i++) {
         if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) continue;   // (the lane inside the barrier: everywhere, by def.wide)
-        const g = scen.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
+        const g = flat.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
         for (const [a, b, tone, up] of STR) { const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
       }
     }
@@ -204,7 +207,7 @@
       }
     }
 
-    // the car parks: the asphalt laid on the level plots inside the map's outline (in the scenery's own chunks: no draw call of their own), the information boards, the bench, the fence and a few parked cars
+    // the car parks: the asphalt laid on the level plots inside the map's outline, the information boards, the bench, the fence and a few parked cars
     {
       const RP = rng(LOOK.seed + 83), ASPH = [0.37, 0.37, 0.385], steel = [0.6, 0.61, 0.62], Y = (x, z) => G(x, z) + 0.08, VG = API.VR.G, VC = API.VRC, UP = [0, 1, 0];
       const cut = (pts, f) => { const o = []; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length], fp = f(p), fq = f(q); if (fp >= 0) o.push(p);
@@ -213,7 +216,7 @@
         const V = [A, B, C].map(v => [VG.x0 + v[0] * VC, VG.z0 + v[1] * VC]), ar = (V[1][0] - V[0][0]) * (V[2][1] - V[0][1]) - (V[1][1] - V[0][1]) * (V[2][0] - V[0][0]);
         if (Math.abs(ar) < 0.02) return;
         const W = V.map(v => [v[0], Y(v[0], v[1]), v[1]]);
-        scen.get((V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3).triN(W[0], ar > 0 ? W[2] : W[1], ar > 0 ? W[1] : W[2], UP, UP, UP, tone); st[key]++;   // (one normal for the whole plot: an even grey, no facets)
+        flat.get((V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3).triN(W[0], ar > 0 ? W[2] : W[1], ar > 0 ? W[1] : W[2], UP, UP, UP, tone); st[key]++;   // (one normal for the whole plot: an even grey, no facets)
       };
       // a triangle of the outline cut by the terrain's own triangles (two per 5 m cell), so the asphalt lies flat on each and the ground never shows through
       const lay = (A, B, C, tone, key) => {
@@ -269,6 +272,7 @@
         for (let k = 1; k < N; k++) { lay(E[k - 1][0], E[k - 1][1], E[k][1], TONE, 'serviceTris'); lay(E[k - 1][0], E[k][1], E[k][0], TONE, 'serviceTris'); }
       }
     }
+    flat.addTo(root, fMat, false, true);
 
     // the masts and the water tank (OpenStreetMap's nodes): plain, pale, no letters
     {

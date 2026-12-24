@@ -70,7 +70,7 @@
     // lakes (def.lakes [s0, s1, side, gap, depth, level]): the shore polygon from gap to gap + depth off the centre line, the water surface at level
     const sS = T.startS;
     P.fields = (def.fields || []).map(([a, b, side, depth], k) => { const R = rng(700 + k); return { s0: sS + a, s1: sS + b, side, a: T.w + 2, depth, ph1: R() * TAU, ph2: R() * TAU }; });
-    P.lakes = (def.lakes || []).map(([a, b, side, gap, depth, level], k) => Object.assign(ouBand(sS + a, sS + b, side, gap, gap + depth, 30, 800 + k), { h: level, side, gap, depth }));
+    P.lakes = (def.lakes || []).map(([a, b, side, gap, depth, level], k) => Object.assign(ouBand(sS + a, sS + b, side, gap, gap + depth, Math.min(30, depth * 0.35), 800 + k), { h: level, side, gap, depth }));
     P.n1 = valueNoise2(501, 120); P.n2 = valueNoise2(502, 42); P.n3 = valueNoise2(503, 60); P.n4 = valueNoise2(504, 16); P.n5 = valueNoise2(505, 7); P.n6 = valueNoise2(506, 260);
     // islands (def.islands [lake, s, gap, radius], metres after the start line): a knoll of rock and pines out in a lake
     P.islands = (def.islands || []).map(([l, a, gap, r]) => { const L = P.lakes[l], i = T.idx(sS + a); return L ? { x: T.px[i] + T.nx[i] * L.side * gap, z: T.pz[i] + T.nz[i] * L.side * gap, r, L } : null; }).filter(Boolean);
@@ -134,7 +134,7 @@
     f += (P.n1(x, z) * 17 + P.n2(x, z) * 6 - 11.5) * sstep(8, 90, dd) * (1 - 0.85 * flat);   // hills and hollows (almost none on the fields)
     f += (P.n4(x, z) - 0.5) * 1.4 * (1 - flat);                                                // knolls and hummocks in the forest
     f += Math.max(0, P.n6(x, z) * 44 - 16) * sstep(110, 280, ouTG(P.td, x, z)) * (1 - 0.85 * flat);   // farther out the land rises into forested hills (the horizon of the side views)
-    if (L) { const e = OUN.we, shore = L.h + 1.1 - 0.4 * e; if (e > -40) f = Math.min(f, e > 0 ? Math.max(L.h - 4.5, shore) : lerp(shore, f, sstep(0, -40, e))); }   // the basin: the water line ~3 m inside the polygon
+    if (L) { const e = OUN.we, shore = L.h + 1.1 - 0.4 * e; if (e > 0) f = Math.min(f, Math.max(L.h - 4.5, shore)); else if (e > -40) { const to = f < L.h + 1.1 ? L.h + 1.1 : Math.min(f, shore); f = lerp(to, f, sstep(0, -40, e)); } }   // the basin: the water line ~3 m inside the polygon, its banks above the water all round (low ground beside it is filled)
     for (const I of P.islands) { const d = Math.hypot(x - I.x, z - I.z); if (d < I.r + 16) f = Math.max(f, I.L.h - 1.8 + 4.8 * sstep(I.r + 14, I.r * 0.35, d) + (P.n4(x * 2.3, z * 2.3) - 0.5) * 1.4); }   // an island: rock and moss out of the water
     return f;
   }
@@ -168,8 +168,9 @@
       r = lerp(r, fr, q); g = lerp(g, fg, q); b = lerp(b, fb, q); }
     if (dd < 5) { const t = sstep(5, 1, dd) * 0.6; r = lerp(r, 0.27 + m * 0.05, t); g = lerp(g, 0.36 + m * 0.05, t); b = lerp(b, 0.14, t); }   // mown verge grass
     const L = G.wl[k] >= 0 ? P.lakes[G.wl[k]] : null;
-    if (L) { const u = h - L.h; if (u < 1.2) { const t = sstep(1.2, 0.2, u); r = lerp(r, 0.55 + m * 0.06, t); g = lerp(g, 0.5 + m * 0.05, t); b = lerp(b, 0.4 + m * 0.04, t); }   // sand and stones at the water line
-      if (u < -0.6) { const t = sstep(-0.6, -3, u); r = lerp(r, 0.2, t); g = lerp(g, 0.22, t); b = lerp(b, 0.18, t); } }
+    const by = L ? sstep(-14, -6, G.we[k]) : 0;   // only at the lake: low ground farther off is no lake bed
+    if (by > 0) { const u = h - L.h; if (u < 1.2) { const t = sstep(1.2, 0.2, u) * by; r = lerp(r, 0.55 + m * 0.06, t); g = lerp(g, 0.5 + m * 0.05, t); b = lerp(b, 0.4 + m * 0.04, t); }   // sand and stones at the water line
+      if (u < -0.6) { const t = sstep(-0.6, -3, u) * by; r = lerp(r, 0.2, t); g = lerp(g, 0.22, t); b = lerp(b, 0.18, t); } }
     const st = sstep(0.82, 0.62, ny) * 0.9;
     r = lerp(r, 0.5 + m * 0.06, st); g = lerp(g, 0.49 + m * 0.05, st); b = lerp(b, 0.47 + m * 0.04, st);
     OUCOL[0] = r; OUCOL[1] = g; OUCOL[2] = b; return OUCOL;
@@ -455,10 +456,11 @@
       }
       const WO = { len: 1, amp: 0.8, refl: 0.25, land: 0.9, shal: 0.3, lap: 0.35, surf: 0 }, wMat = waterMat(tex, Object.assign({ vc: true }, WO));   // (less of the sky: the colours paint the lake's own mirror image)
       const deep = [0.19, 0.31, 0.44], sky = [0.37, 0.5, 0.63], wood = [0.09, 0.15, 0.13], shal = [0.31, 0.35, 0.29], bands = [];
-      for (const L of P.lakes) {   // the water: a 5 m grid at the lake's level wherever the ground lies below it (the terrain rises out of it at the shore), coloured as a still
+      P.lakes.forEach((L, li) => {   // the water: a 5 m grid at the lake's level wherever the ground inside its outline lies below it (the terrain rises out of it at the shore), coloured as a still
         // Finnish lake seen from the road: dark water, the pale sky mirrored across the middle, the forest on the far shore mirrored almost black, brown shallows
         const cs = 5, x0 = L.x0 - 10, z0 = L.z0 - 10, nx = Math.ceil((L.x1 - L.x0 + 20) / cs) + 1, nz = Math.ceil((L.z1 - L.z0 + 20) / cs) + 1, wet = new Uint8Array(nx * nz);
-        for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) wet[b * nx + a] = ouGround(x0 + a * cs, z0 + b * cs) < L.h + 0.4 ? 1 : 0;
+        for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) { const x = x0 + a * cs, z = z0 + b * cs, W = ouWater(x, z); wet[b * nx + a] = W.L === L && W.e > -6 && ouGround(x, z) < L.h + 0.4 ? 1 : 0; }
+        const shoreH = (i, j) => { const h = ouGH(i, j), k = j * G.nx + i; return G.wl[k] === li && G.we[k] > -6 ? h : Math.max(h, L.h + 1); };   // (no shore outside the outline)
         const colAt = (x, z) => { const e = ouWater(x, z).e, far = clamp((ouSeg(x, z).lat * L.side - L.gap) / L.depth, 0, 1), ks = 0.75 * sstep(0.06, 0.32, far) * sstep(0.9, 0.55, far);
           return [0, 1, 2].map(k => lerp(lerp(lerp(deep[k], sky[k], ks), wood[k], sstep(0.62, 0.93, far)), shal[k], sstep(10, 3, e))); };
         const cc = new Map(), wc = (a, b) => { const key = b * nx + a; let c = cc.get(key); if (c) return c; c = colAt(x0 + a * cs, z0 + b * cs); cc.set(key, c); return c; };
@@ -470,8 +472,8 @@
         }
         const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
         const i0 = Math.max(0, Math.floor((x0 - G.x0) / OUC)), j0 = Math.max(0, Math.floor((z0 - G.z0) / OUC)), i1 = Math.min(G.nx - 1, i0 + nx), j1 = Math.min(G.nz - 1, j0 + nz);   // the shore: where the terrain's own mesh meets the water
-        bands.push(shoreBand(x0, z0, x0 + (nx - 1) * cs, z0 + (nz - 1) * cs, L.h + 0.015, waterline(ouGH, G.x0, G.z0, OUC, i0, i1, j0, j1, L.h), 14, { col: colAt }));
-      }
+        bands.push(shoreBand(x0, z0, x0 + (nx - 1) * cs, z0 + (nz - 1) * cs, L.h + 0.015, waterline(shoreH, G.x0, G.z0, OUC, i0, i1, j0, j1, L.h), 14, { col: colAt }));
+      });
       if (P.lakes.length) { out.dyn.water = tex.water; addShore(root, mergeBands(bands), wMat, WO); }
     }
 
