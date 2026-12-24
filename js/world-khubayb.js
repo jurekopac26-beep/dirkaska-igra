@@ -99,8 +99,6 @@
     m.needsUpdate = true;
   }
 
-  // how far past the barrier on its side of the road a point is (negative: in the run-off; i: the road's nearest sample)
-  const khPast = (x, z, i) => { const T = API.T, lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); };
   // the lines of def.sk's [n, x, z, ...] lists, each a list of [x, z] resampled every `step` metres (closed: back to its first point)
   function khLines(arr, step) {
     const out = [];
@@ -112,31 +110,31 @@
     return out;
   }
   // a ribbon on the ground along a line (hw: its half-width), 8 cm over the terrain and drawn over it; kerbs (red and white, 1 m wide just
-  // outside both edges) where the line bends hard over 8 m; the pieces of it inside the game's barriers left out (the run-offs are the
-  // builder's); the trees and the people kept off it. rb: the asphalt or dirt, kb: the kerbs
-  function khRibbon(o, rb, kb, pts, hw, gap, col, kerbs, st) {
-    const { exclPush, CR } = o, n = pts.length;
-    let prev = -1, prevK = [-1, -1], along = 0;
+  // outside both edges) where the line bends hard over 8 m; beside the circuit it is cut along the barrier's own line, gap m past it
+  // (API.rbWayCut; the run-offs are the builder's); the trees and the people kept off it. rb: the asphalt or dirt, kb: the kerbs
+  function khRibbon(o, rb, kb, pts0, hw, gap, col, kerbs, st) {
+    const { exclPush, CR } = o, pts = kerbs ? pts0 : API.rbWayFine(pts0, gap + hw), n = pts.length;
+    let prev = -1, prevK = [-1, -1], along = 0, kept = -99;
     for (let q = 0; q < n; q++) {
       const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-      if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-      const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < gap + hw || khPast(x, z, nn.i) < hw + 0.5)) { prev = -1; prevK = [-1, -1]; continue; }
-      const nx = -dz / dl, nz = dx / dl, P = (off) => { const px = x + nx * off, pz = z + nz * off; return [px, nrGround(px, pz) + 0.08, pz]; };
-      const row = [P(-hw), P(hw)], r = rb.row(row, [col, col], [[0, along / 4], [hw / 2, along / 4]]);
+      const step = q ? Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]) : 0; along += step;
+      const nx = -dz / dl, nz = dx / dl, cut = API.rbWayCut(x, z, nx, nz, hw, gap); if (!cut) { prev = -1; prevK = [-1, -1]; continue; }
+      const P = (off) => { const px = x + nx * off, pz = z + nz * off; return [px, nrGround(px, pz) + 0.08, pz]; };
+      const r = rb.row(cut.map(P), [col, col], cut.map(u => [(u + hw) / 4, along / 4]));
       if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
       if (kerbs) {   // (the bend: the heading's turn between the points 4 m before and after)
         const A = pts[Math.max(0, q - 2)], B = pts[Math.min(n - 1, q + 2)];
         let turn = Math.atan2(B[1] - z, B[0] - x) - Math.atan2(z - A[1], x - A[0]);
         turn = Math.abs(((turn + Math.PI) % TAU + TAU) % TAU - Math.PI);
-        const hard = turn > 0.09 && q > 1 && q < n - 2, kc = Math.floor(along / 1.5) % 2 ? [0.86, 0.12, 0.12] : WHITE;
+        const hard = turn > 0.09 && q > 1 && q < n - 2 && cut[0] === -hw && cut[1] === hw, kc = Math.floor(along / 1.5) % 2 ? [0.86, 0.12, 0.12] : WHITE;
         for (const [k, s] of [[0, -1], [1, 1]]) {
           if (!hard) { prevK[k] = -1; continue; }
           const kr = kb.row([P(s * hw), P(s * (hw + 1))], [kc, kc], [[0, 0], [1, 0]]);
           if (prevK[k] >= 0) kb.link(prevK[k], kr, 0, 1); prevK[k] = kr;
         }
       }
-      if (q % 2 === 0) { exclPush(x, z, hw + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, hw + 0.5); }
-      st.ways += 3;
+      if (along - kept > 3.5) { kept = along; const nn = nrNear(x, z); exclPush(x, z, hw + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, hw + 0.5); }
+      st.ways += step;
     }
   }
   function khMesh(root, rb, mat, name) {
@@ -176,8 +174,10 @@
   function khExtra(o) {
     const { root, out, tex } = o, sk = API.T.def.sk || {}, st = { ways: 0, shades: 0, far: 0 };
     const asp = new RB(true), dirt = new RB(true), kerb = new RB(true), kerbNo = new RB(true);
-    for (const p of khLines(sk.svc || [], 4)) khRibbon(o, asp, kerbNo, p, 2.5, 4, [0.86, 0.85, 0.86], false, st);   // (OSM highway=service: 5 m)
-    for (const p of khLines(sk.alt || [], 4)) khRibbon(o, asp, kerbNo, p, 6, 1.5, [0.8, 0.79, 0.8], false, st);   // (the circuit's links and the pit lane's loop: 12 m)
+    const svc = khLines(sk.svc || [], 4), last = svc[svc.length - 1];   // (the last one ends some 10 m short of the barrier on the map: on to the barrier, no square end lying in the sand)
+    if (last && last.length > 1) { const [ax, az] = last[last.length - 2], [bx, bz] = last[last.length - 1], l = Math.hypot(bx - ax, bz - az) || 1; for (let d = 2; d <= 24; d += 2) { const x = bx + (bx - ax) / l * d, z = bz + (bz - az) / l * d, nn = nrNear(x, z); if (nn.i < 0 || nn.dd < -4) break; last.push([x, z]); } }
+    for (const p of svc) khRibbon(o, asp, kerbNo, p, 2.5, p === last ? 0.8 : 4, [0.86, 0.85, 0.86], false, st);   // (OSM highway=service: 5 m)
+    for (const p of khLines(sk.alt || [], 4)) khRibbon(o, asp, kerbNo, p, 6, 0.8, [0.8, 0.79, 0.8], false, st);   // (the circuit's links and the pit lane's loop: 12 m)
     khLines(sk.kart || [], 2).forEach((p, k) => khRibbon(o, asp, kerb, p, k ? 3 : 4, 2, [0.74, 0.74, 0.76], !k, st));   // (the karting track 8 m, its pit lane 6 m)
     if (sk.moto && sk.moto.length) khRibbon(o, dirt, kerbNo, khLines([sk.moto.length / 2, ...sk.moto], 3)[0], 3, 2, [0.74, 0.56, 0.42], false, st);   // (the motocross course: 6 m of brown dirt)
     const og = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
@@ -199,7 +199,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     khubayb: { ban: KH_BAN, at: KH_AT, nums: 12, numC: ['#006c35', '#fff', '#fff'], shirts: KH_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [2.1, 1.3, 2.35], gravel: false, noVid: true,
       pitBox: [115, 250, 1], mow: 0.001, vg: [2.36, 1.38, 2.45],   // (the pit garages on the right of the main straight; the verges inside the barriers the circuit's sand, no mowing stripes)
-      woods: KH_WOODS, extra: khExtra, ground: khGround, lane: true, fl: { sa: SA }, ck: 2,   // (ck: chunks twice as big: much of the open circuit in view at once)
+      woods: KH_WOODS, extra: khExtra, ground: khGround, lane: true, roTaper: [14, 10], roName: true, fl: { sa: SA }, ck: 2,   // (ck: chunks twice as big: much of the open circuit in view at once)
       flags: { stand: [{ sa: 1 }, { sa: 1 }], ga: { sa: 1 }, camp: { sa: 1 }, pole: 'sa', podium: 'sa' },
       vid: [], poles: [-150, 160, -1], runoff: ['KHUBAYB AR RIM', 'SAUDI ARABIA', 'RIYADH'], straight: [-100, 100, -1],
       farm: { wall: [0.9, 0.84, 0.74], roof: [0.66, 0.64, 0.62], end: [0.88, 0.82, 0.72], barn: [0.78, 0.68, 0.56], barnRoof: [0.62, 0.62, 0.62], barnEnd: [0.74, 0.65, 0.54] },

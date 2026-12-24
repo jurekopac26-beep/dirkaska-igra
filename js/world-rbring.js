@@ -526,6 +526,7 @@
        gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit; with def.runoffGrass
        (Sepang) the verge's mown grass stays there, its gravel is def.gravelStrips' alone ---- */
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
+    let roRT = null;   // (the tapered run-offs' shapes by side, for the painted names: LK.roName)
     if (!def.runoffGrass) {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
       // LK.roTaper (Buriram), only the drawing (Core's flags and the grip stay): [the run-off's ends widen over this many metres instead of being cut
@@ -557,6 +558,7 @@
       const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (!flag[i]) return 0; let d = RND; for (let k = 1; k < RND; k++) if (!flag[(i + k) % N] || !flag[(i - k + N) % N]) { d = k; break; } return d >= RND ? 1 : Math.sqrt(1 - (1 - d / RND) * (1 - d / RND)); };
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
+        if (RT) (roRT = roRT || {})[side] = RT;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
           if (RT) { roSeg(RT, i, j, side); continue; }
@@ -568,7 +570,9 @@
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (inI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (inJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }
-      rc.addTo(root, roMat, false, true); gb.addTo(root, lMat, false, true);
+      // (LK.roName, with roTaper: the band only 6 mm over the asphalt broke up into dashes far off; pulled forward in depth it stays one line)
+      const gMat = LK.roName && !LK.gravel ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }) : lMat;
+      rc.addTo(root, roMat, false, true); gb.addTo(root, gMat, false, true);
     }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */
@@ -1324,9 +1328,13 @@
       for (const c of T.corners) {   // painted names on the wide asphalt run-offs outside the corners, across them (read from the cars coming in)
         if (c.sev < 2) continue; const side = -c.dir, flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, i1c = c.i1 < c.i0 ? c.i1 + N : c.i1;
         let bi = -1, bw = 0; for (let k = c.i0; k <= i1c + 20; k++) { const i = k % N, wd = bar[i] - w - T.curbW; if (flag[i] && wd > bw) { bw = wd; bi = i; } }
+        // LK.roName (with roTaper): the name stands where the run-off has its full width under all of it, not on a tapering end (it was cut there), and lies on the asphalt's slope
+        const RT = LK.roName && roRT ? roRT[side] : null;
+        if (RT) { const nL = Math.ceil(5 / ds); bi = -1; bw = 0; for (let k = c.i0 - 40; k <= i1c + 40; k++) { let m = 1e9; for (let q = -1; q <= nL; q++) { const i = (k + q + 2 * N) % N; m = RT.f[i] < 1 ? 0 : Math.min(m, RT.out[i] - w - T.curbW); if (!m) break; } if (m > bw + 0.05) { bw = m; bi = (k + 2 * N) % N; } } }
         if (bi < 0 || bw < 13) continue;
-        const o0 = w + T.curbW + 2.2, o1 = Math.min(bar[bi] - 1.6, o0 + 15), s0 = bi * ds, s1 = s0 + (o1 - o0) / 4, [u0, v0, u1, v1] = AUV(cells[n++ % 3]);
-        const Q = (s, o) => { const [x, z] = atSf(s, side * o); return [x, hyS(s) + 0.036, z]; }, oL = side < 0 ? o1 : o0, oR = side < 0 ? o0 : o1;   // (the text's left on the driver's left)
+        const o0 = w + T.curbW + 2.2, o1 = Math.min(RT ? w + T.curbW + bw - 0.9 : bar[bi] - 1.6, o0 + 15), s0 = bi * ds, s1 = s0 + (o1 - o0) / 4, [u0, v0, u1, v1] = AUV(cells[n++ % 3]);
+        const up = (s, o) => { if (!RT) return 0; const i = T.idx(s), j = (i + 1) % N, at = (k) => (RT.hO[k] - 0.028) * clamp((o - RT.inn[k]) / (RT.out[k] - RT.inn[k]), 0, 1); return Math.max(at(i), at(j)); };
+        const Q = (s, o) => { const [x, z] = atSf(s, side * o); return [x, hyS(s) + 0.036 + up(s, o), z]; }, oL = side < 0 ? o1 : o0, oR = side < 0 ? o0 : o1;   // (the text's left on the driver's left)
         const mc = atSf(s0, side * (o0 + o1) / 2); gp.quadO(Q(s0, oL), Q(s0, oR), Q(s1, oR), Q(s1, oL), W1, [mc[0], hyS(s0) - 5, mc[1]], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
       }
       const mp = addM(gp, new THREE.MeshLambertMaterial({ map: atlas, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); if (mp) mp.castShadow = false; }
@@ -1640,7 +1648,31 @@
     return out;
   }
 
-  Object.assign(API, { RB_WIND, rbAirStep, rbCrowdTex, rbFlags, rbGravelTex, rbSmoke, rbSmokeTex, rbVerge });   // (what World and the other worlds use of this one)
+  // the ways beside a circuit (Arifjan's and Khubayb's other layouts, karting and service roads): rbWayFine, a way's points [x, z, ...] with
+  // steps of ~1 m where it comes near the barriers (within r + 5 m of them); rbWayCut, the part [lo, hi] of its cross-section at (x, z) along
+  // (nx, nz), at most hw to each side, that lies gap m past the barrier (null: none, or narrower than 0.4 m), so a way that meets the
+  // circuit ends along the barrier's own line, not with a square end in the sand
+  function rbWayFine(pts, r) {
+    const near = pts.map(p => { const nn = nrNear(p[0], p[1]); return nn.i >= 0 && nn.dd < r + 5; }), out = [];
+    pts.forEach((p, q) => {
+      out.push(p); const b = pts[q + 1]; if (!b || !(near[q] || near[q + 1])) return;
+      const n = Math.ceil(Math.hypot(b[0] - p[0], b[1] - p[1])); for (let t = 1; t < n; t++) out.push(p.map((v, k) => (k < 2 ? lerp(v, b[k], t / n) : v)));
+    });
+    return out;
+  }
+  function rbWayCut(x, z, nx, nz, hw, gap) {
+    const nn = nrNear(x, z); if (nn.i < 0 || nn.dd > hw + gap + 3) return [-hw, hw];
+    const past = (o) => { const px = x + nx * o, pz = z + nz * o, q = nrNear(px, pz); if (q.i < 0) return true; if (q.dd < gap) return false;
+      const lat = (px - T.px[q.i]) * T.nx[q.i] + (pz - T.pz[q.i]) * T.nz[q.i]; return Math.abs(lat) - (lat > 0 ? T.br[q.i] : T.bl[q.i]) >= Math.min(gap, 0.5); };
+    const edge = (a, b) => { for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (past(m)) a = m; else b = m; } return a; };   // (a past the barrier, b not)
+    const n = Math.max(4, Math.ceil(hw * 2)), at = (k) => -hw + 2 * hw * k / n; let best = null, k0 = -1;
+    for (let k = 0; k <= n + 1; k++) {
+      const on = k <= n && past(at(k)); if (on && k0 < 0) k0 = k;
+      if (!on && k0 >= 0) { const lo = k0 ? edge(at(k0), at(k0 - 1)) : -hw, hi = k > n ? hw : edge(at(k - 1), at(k)); if (!best || hi - lo > best[1] - best[0]) best = [lo, hi]; k0 = -1; }
+    }
+    return best && best[1] - best[0] > 0.4 ? best : null;
+  }
+  Object.assign(API, { rbWayFine, rbWayCut, RB_WIND, rbAirStep, rbCrowdTex, rbFlags, rbGravelTex, rbSmoke, rbSmokeTex, rbVerge });   // (what World and the other worlds use of this one)
   World.keep('NR', 'rbring');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.rbring = (scene, tex, opts) => buildRbring(scene, tex, opts);
 })();

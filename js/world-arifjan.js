@@ -156,19 +156,21 @@
     if (p.length >= 4) { const n = p.length, L = Math.hypot(p[n - 2] - p[n - 4], p[n - 1] - p[n - 3]) || 1; out.push([p[n - 2], p[n - 1], (p[n - 2] - p[n - 4]) / L, (p[n - 1] - p[n - 3]) / L]); }
     return out;
   }
-  // a ribbon of a way on the ground (its two edges 7 cm over the terrain), broken where it would run inside the circuit's barriers or
-  // within gap m past them; lines: [offset, width, colour, from, to] painted along it (m along the way)
-  function ajRibbon(rb, pts, HW, col, gap, exclPush, CR, st, lines, lg) {
-    let prev = -1, along = 0, lp = [];
+  // a ribbon of a way on the ground (its two edges 7 cm over the terrain); beside the circuit it is cut along the barrier's own line, gap m
+  // past it (API.rbWayCut); lines: [offset, width, colour, from, to] painted along it (m along the way), where it has its full width
+  function ajRibbon(rb, pts0, HW, col, gap, exclPush, CR, st, lines, lg) {
+    const pts = API.rbWayFine(pts0, gap + HW);
+    let prev = -1, along = 0, lp = [], kept = -99;
     for (let q = 0; q < pts.length; q++) {
       const [x, z, dx, dz] = pts[q]; if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-      const nn = nrNear(x, z), ni = nn.i, nd = nn.dd; if (ni >= 0 && nd < gap + HW) { prev = -1; lp = []; continue; }
-      const nx = -dz, nz = dx, row = [-HW, HW].map(o => [x + nx * o, nrGround(x + nx * o, z + nz * o) + 0.07, z + nz * o]);
-      const r = rb.row(row, [col, col], [[0, along / 4], [HW / 2, along / 4]]); if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
-      if (lines) lines.forEach(([o, w, lc, a, b], k) => { if (along < a || along > b) { lp[k] = -1; return; }
+      const nx = -dz, nz = dx, cut = API.rbWayCut(x, z, nx, nz, HW, gap); if (!cut) { prev = -1; lp = []; continue; }
+      const row = cut.map(o => [x + nx * o, nrGround(x + nx * o, z + nz * o) + 0.07, z + nz * o]);
+      const r = rb.row(row, [col, col], cut.map(o => [(o + HW) / 4, along / 4])); if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+      const full = cut[0] === -HW && cut[1] === HW;
+      if (lines) lines.forEach(([o, w, lc, a, b], k) => { if (!full || along < a || along > b) { lp[k] = -1; return; }
         const ln = [o - w / 2, o + w / 2].map(u => [x + nx * u, nrGround(x + nx * u, z + nz * u) + 0.1, z + nz * u]), j = lg.row(ln, [lc, lc]);
         if (lp[k] >= 0 && lp[k] != null) lg.link(lp[k], j, 0, 1); lp[k] = j; });
-      if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (ni >= 0 && nd < 80) CR.avoid(x, z, HW + 0.5); }
+      if (along - kept > 7) { kept = along; const nn = nrNear(x, z); exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 80) CR.avoid(x, z, HW + 0.5); }
       st.ways += pts[q + 1] ? Math.hypot(pts[q + 1][0] - x, pts[q + 1][1] - z) : 0;
     }
   }
@@ -192,7 +194,7 @@
   function ajExtra({ root, tex, scen, exclPush, CR, out }) {
     const T = API.T, sk = T.def.sk || {}, R = rng(6037), st = { ways: 0, drag: 0, buildings: 0, stand: 0, fence: 0, flags: 0, far: 0 };
     const ASP = [0.92, 0.92, 0.94], rb = new RB(true), eb = new RB(true), lg = new RB(), WH = [1.1, 1.1, 1.08];
-    for (const p of sk.alt || []) ajRibbon(rb, ajAlong(p, 4), 5, ASP, 1.5, exclPush, CR, st);   // the other layouts' asphalt, 10 m wide, up to the barriers
+    for (const p of sk.alt || []) ajRibbon(rb, ajAlong(p, 4), 5, ASP, 0.8, exclPush, CR, st);   // the other layouts' asphalt, 10 m wide, up to the barriers
     for (const p of sk.kart || []) ajRibbon(rb, ajAlong(p, 4), 4, ASP, 3, exclPush, CR, st);   // the kart track, 8 m
     for (const p of sk.svc || []) ajRibbon(rb, ajAlong(p, 4), 3, [0.98, 0.97, 0.96], 4, exclPush, CR, st);   // the service roads, 6 m
     for (const p of sk.dirt || []) ajRibbon(eb, ajAlong(p, 4), 4, [0.7, 0.58, 0.46], 4, exclPush, CR, st);   // the motocross track's packed earth, 8 m
@@ -269,7 +271,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     arifjan: { ban: AJ_BAN, at: AJ_AT, nums: 0, shirts: AJ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: SILT, gravel: false, noVid: true,
       pitBox: [-5, 255, 1], mow: 0.001, vg: [2.16, 1.42, 2.44], edge: [0.92, 0.94, 0.9],   // (the garages on the right of the pit straight; the verges inside the barriers gravel, no mowing stripes, darker by the asphalt)
-      woods: AJ_WOODS, extra: ajExtra, pad: ajPad, ground: ajShader, lotOk: () => false, fl: { kw: KW }, ck: 2,   // (no fans' lots: the land cover's class 3 is the basin here)
+      woods: AJ_WOODS, extra: ajExtra, pad: ajPad, ground: ajShader, lane: true, roTaper: [14, 10], roName: true, lotOk: () => false, fl: { kw: KW }, ck: 2,   // (no fans' lots: the land cover's class 3 is the basin here)
       flags: { stand: [{ kw: 0.85, tm: 0.15 }, { kw: 0.8, tm: 0.2 }], ga: { kw: 0.85, tm: 0.15 }, camp: { kw: 0.9, tm: 0.1 }, pole: 'kw', podium: 'kw' },
       vid: [], poles: [-140, 140, -1], runoff: ['ARIFJAN', 'KUWAIT', 'AHMADI'], straight: [-120, 110, -1],
       farm: { wall: [0.88, 0.82, 0.7], roof: [0.74, 0.73, 0.7], end: [0.86, 0.8, 0.68], barn: [0.8, 0.74, 0.62], barnRoof: [0.7, 0.7, 0.68], barnEnd: [0.78, 0.72, 0.6] },

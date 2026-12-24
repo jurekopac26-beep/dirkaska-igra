@@ -3,3 +3,4 @@
 - Raba tal Moldo-Ašuu (trava, grmovje, smreke, melišča): © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Barve tal Moldo-Ašuu (suha trava, skrilavec, melišča): Contains modified Copernicus Sentinel data (2025): Sentinel-2 L2A, posnetek 4. 9. 2025 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).
 - Smreke Moldo-Ašuu (višina krošenj): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Kirgizistana v meniju (`assets/flags/kyrgyzstan.svg`): poenostavljena, narisana za igro po javni državni zastavi (državni simbol, javna domena).

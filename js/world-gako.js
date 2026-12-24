@@ -131,16 +131,30 @@
        smoother, the loose gravel at the edges paler; no lines; the chequered lines at the start and at the finish ---- */
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.05, shininess: 4, specular: 0x16100c, vertexColors: true });
     sMat.color.setRGB(0.96, 0.72, 0.6); out.asphaltMat = sMat;   // (the makadam's warm beige turned to the red of the laterite)
+    // extra rows between two samples where the road turns hard (more than 0.1 rad from one to the next), on a smooth curve through the rows of
+    // four samples: the road's edges, the outer bank and the outer verge are then round, not a chain of straight pieces. ra(i): sample i's
+    // row { p, c, u }; side: the side it lies on (0: the road itself), only the outside of the bend is rounded. Only the drawing
+    const turnS = (i) => T.tx[i] * T.tz[i + 1] - T.tz[i] * T.tx[i + 1];
+    const midRows = (gr, r, i, side, ra, n) => {
+      const tn = i < N - 1 ? turnS(i) : 0, m = Math.min(6, Math.ceil(Math.asin(Math.min(1, Math.abs(tn))) / 0.1)); if (m < 2 || (side && side * tn > 0)) return r;
+      const R = [ra(Math.max(0, i - 1)), ra(i), ra(i + 1), ra(Math.min(N - 1, i + 2))];
+      for (let k = 1; k < m; k++) {
+        const t = k / m, mix = (a, b) => a.map((v, q) => lerp(v, b[q], t));
+        const p = R[1].p.map((v, q) => v.map((b, c) => { const a = R[0].p[q][c], d = R[2].p[q][c], e = R[3].p[q][c]; return c === 1 ? lerp(b, d, t) : 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); }));
+        const x = gr.row(p, R[1].c.map((c, q) => mix(c, R[2].c[q])), R[1].u && R[1].u.map((u, q) => mix(u, R[2].u[q]))); gr.link(r, x, 0, n); r = x;
+      }
+      return r;
+    };
     const RC = 128, tileG = 7, lat = [0.84, 0.72, 0.68];
     const colsG = (i) => { const w = T.wAt(i), rl = clamp(T.rl[i], -w + 1.9, w - 1.9); return [-w, -w + 0.45, rl - 1.6, rl - 1.15, rl - 0.65, rl - 0.2, rl + 0.2, rl + 0.65, rl + 1.15, rl + 1.6, w - 0.45, w]; };
     const shadeG = (i, o) => { const w = T.wAt(i), a = Math.abs(o - T.rl[i]), trk = sstep(0.42, 0.68, a) * sstep(1.4, 1.12, a), ao = Math.abs(o);
       let k = 1.0 - 0.16 * trk + 0.04 * sstep(0.45, 0.18, a); k += 0.07 * sstep(w - 1.2, w - 0.3, ao) * (1 - trk); k *= 0.93 + 0.12 * P.n2(T.px[i] * 0.7 + 50, T.pz[i] * 0.7);
       return [lat[0] * k, lat[1] * k, lat[2] * k]; };
+    const roadRow = (i) => { const w = T.wAt(i), offs = colsG(i), v = i * ds / tileG; return { p: offs.map(o => Pt(i, o, 0.02)), c: offs.map(o => shadeG(i, o)), u: offs.map(o => [(o + w) / tileG, v]) }; };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB(true); let pr = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-        const w = T.wAt(i), offs = colsG(i), v = i * ds / tileG;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shadeG(i, o)), offs.map(o => [(o + w) / tileG, v])); if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
+        const q = roadRow(i), n = q.p.length - 1, r = gr.row(q.p, q.c, q.u); if (pr >= 0) gr.link(midRows(gr, pr, i - 1, 0, roadRow, n), r, 0, n); pr = r;
       }
       addM(gr, sMat);
     }
@@ -174,14 +188,15 @@
     };
     const zankeOb = (odmiki) => [-1, 1].map(side => odmiki.map(f => zanke(side, (i) => f(i, side > 0 ? T.br[i] : T.bl[i]))));
     const bankO = [-0.4, 0.2, 1.4, 2.4], bankH = [-0.1, 0.62, 0.62, -0.3], bankZ = zankeOb(bankO.map(e => (i, b) => b + e));
-    const wallRow = (gr, i, side, k) => {
+    const wallPts = (i, side, k) => {
       const bar = side > 0 ? T.br[i] : T.bl[i], tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
       let p, c;
       if (k === 1) { const o = side * (bar + 0.1), o2 = side * (bar + 0.5); p = [Pt(i, o, -0.5), Pt(i, o, 1.07), Pt(i, o, 1.15), Pt(i, o2, 1.15)]; c = [whD, wh, wh, wh]; }
       else { p = bankO.map((e, n) => { const m = bankZ[side > 0 ? 1 : 0][n][i]; return m ? [m[0], m[1] + bankH[n], m[2]] : Pt(i, side * (bar + e), bankH[n]); }); c = [bank.map(v => v * tone), bankT.map(v => v * tone), bankT.map(v => v * tone), bank.map(v => v * tone * 0.9)]; }   // (grass on its top)
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+      return { p, c };
     };
+    const wallRow = (gr, i, side, k) => { const q = wallPts(i, side, k); return gr.row(q.p, q.c); };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) {
@@ -189,7 +204,7 @@
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const k = kindAt(i);
           if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, i, side, pk), 0, 3); prev = -1; }
-          const r = wallRow(gr, i, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
+          const r = wallRow(gr, i, side, k); if (prev >= 0) gr.link(midRows(gr, prev, i - 1, side, (j) => wallPts(j, side, k), 3), r, 0, 3); prev = r; pk = k;
         }
       }
       addM(gr, rMat, true);
@@ -426,15 +441,18 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.66, 0.44, 0.32], dirt = [0.72, 0.48, 0.35];
+      const vergeAt = (i, side) => {   // (left to right)
+        const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = vg.map((v, k) => lerp(v, dirt[k], wr)), p = vergePts(i, side, vergeRow(i, side));
+        const c = p.map((q, k) => { if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(q[0], q[2]); return k === 3 ? vg.map((v, m) => lerp(v, gc[m], 0.5)) : gc.slice(); });
+        if (side < 0) { p.reverse(); c.reverse(); }
+        return { p, c, u: p.map(q => [q[0] / 14, -q[2] / 14]) };
+      };
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vergePts(i, side, vr), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
-            const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
-            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
+            const si = side > 0 ? 1 : 0, q = vergeAt(i, side), rv = gv.row(q.p, q.c, q.u);
+            if (pv[si] >= 0) gv.link(midRows(gv, pv[si], i - 1, side, (j) => vergeAt(j, side), 4), rv, 0, 4); pv[si] = rv;
           }
         }
         addM(gv, gMat);

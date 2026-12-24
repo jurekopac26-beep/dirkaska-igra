@@ -58,6 +58,17 @@
     const dS = (s) => s - sStart, sAt = (d) => clamp(sStart + d, 0, L - 0.01), dFin = sFin - sStart;   // (an open road: no wrapping)
     nrPrep();
     const P = API.NR, G = P.G;
+    {   // where two legs of a hairpin lie close, no corner of the 8 m terrain grid whose triangles reach the lower leg's gravel stands above it
+      const C8 = 12, H = new Map(), key = (x, z) => Math.floor(x / C8) * 8192 + Math.floor(z / C8);
+      for (let i = 0; i < N; i++) { const k = key(T.px[i], T.pz[i]); let a = H.get(k); if (!a) H.set(k, a = []); a.push(i); }
+      P.pad = (x, z, h) => {
+        for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+          const q = H.get(key(x + a * C8, z + b * C8)); if (!q) continue;
+          for (const i of q) if (T.hy[i] - 0.3 < h) { const d = Math.hypot(x - T.px[i], z - T.pz[i]) - T.wAt(i); if (d < 11.5) h = Math.min(h, T.hy[i] - 0.3 + Math.max(0, d - 9) * 1.5); }
+        }
+        return h;
+      };
+    }
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -139,13 +150,20 @@
 
     /* ---- the water at the fords: a shallow sheet over the road (6 m along it), the stream on from OSM's line either side, pebbles at its
        banks; and OSM's other streams near the road as thin ribbons on the ground ---- */
-    const wMat = new THREE.MeshPhongMaterial({ color: 0x5d6c70, transparent: true, opacity: 0.62, shininess: 70, specular: 0x8a9498, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const wMat = new THREE.MeshPhongMaterial({ color: 0x5d6c70, vertexColors: true, transparent: true, opacity: 0.66, shininess: 70, specular: 0x8a9498, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const scen = new Chunks(256), BAS = [[0.36, 0.34, 0.32], [0.42, 0.39, 0.35], [0.3, 0.29, 0.28], [0.46, 0.42, 0.37]];
     {
-      const gw = new GB(), WC = [1, 1, 1];
+      const gw = new GB(false, true), WA = (a) => [1, 1, 1, a];   // (the alpha of each vertex: the water thins out to nothing at its banks, no straight edge across the gravel)
       for (const f of fordI) {
-        const i0 = Math.max(0, f - Math.round(3 / ds)), i1 = Math.min(iE, f + Math.round(3 / ds));
-        for (let i = i0; i < i1; i++) { const wa = T.wAt(i) + 1.2, wb = T.wAt(i + 1) + 1.2; gw.quadUp(Pt(i, -wa, 0.06), Pt(i, wa, 0.06), Pt(i + 1, wb, 0.06), Pt(i + 1, -wb, 0.06), [WC, WC, WC, WC]); }
+        const NA = 9, NC = 12, half = 4.2, at = (u, v) => {   // u along the road (-1..1), v across it (-1..1): the bank wavers, the sheet a little lower towards its rim
+          const s0 = f + u * half * (1 + 0.16 * Math.sin(v * 5.1 + f) + 0.1 * Math.sin(v * 11.3 + f * 0.7)) / ds, i = clamp(Math.floor(s0), 0, iE - 1), q = clamp(s0 - i, 0, 1), o = v * (T.wAt(i) + 0.9);
+          const p = Pt(i, o, 0.05), p1 = Pt(i + 1, o, 0.05); return [lerp(p[0], p1[0], q), lerp(p[1], p1[1], q), lerp(p[2], p1[2], q)];
+        };
+        const al = (u, v) => WA(sstep(1, 0.35, Math.abs(u)) * sstep(1, 0.8, Math.abs(v)));
+        for (let a = 0; a < NA; a++) for (let c = 0; c < NC; c++) {
+          const u0 = a / NA * 2 - 1, u1 = (a + 1) / NA * 2 - 1, v0 = c / NC * 2 - 1, v1 = (c + 1) / NC * 2 - 1;
+          gw.quadUp(at(u0, v0), at(u0, v1), at(u1, v1), at(u1, v0), [al(u0, v0), al(u0, v1), al(u1, v1), al(u1, v0)]);
+        }
         for (const side of [-1, 1]) for (let k = 0; k < 7; k++) {   // (the pebbles and the bigger stones where the stream leaves the road)
           const i = clamp(f + Math.round((R() - 0.5) * 6 / ds), 0, iE), o = side * (T.wAt(i) + 0.8 + R() * 2.5), p = Pt(i, o, 0), g = scen.get(p[0], p[2]);
           nrLump(g, p[0], nrGround(p[0], p[2]) - 0.12, p[2], 0.2 + R() * 0.35, 0.55, vary(BAS[k % 4], R, 0.05), R, 0.25);
@@ -158,7 +176,8 @@
           const x0 = ax + (bx - ax) * t / n, z0 = az + (bz - az) * t / n, x1 = ax + (bx - ax) * (t + 1) / n, z1 = az + (bz - az) * (t + 1) / n;
           const d0 = nrDist(x0, z0), d1 = nrDist(x1, z1); if (Math.min(d0, d1) < 7.5 || Math.min(d0, d1) > 140) continue;
           const y0 = nrGround(x0, z0) + 0.05, y1 = nrGround(x1, z1) + 0.05;
-          gw.quadUp([x0 - nx, y0, z0 - nz], [x0 + nx, y0, z0 + nz], [x1 + nx, y1, z1 + nz], [x1 - nx, y1, z1 - nz], [WC, WC, WC, WC]);
+          const a0 = WA(sstep(7.5, 10, d0)), a1 = WA(sstep(7.5, 10, d1)), e = WA(0);   // (deepest in the middle, nothing at the banks and where it comes to the road)
+          for (const m of [-1.25, 1.25]) gw.quadUp([x0, y0, z0], [x0 + nx * m, y0, z0 + nz * m], [x1 + nx * m, y1, z1 + nz * m], [x1, y1, z1], [a0, e, e, a1]);
         }
       }
       if (!gw.empty) { const m = new THREE.Mesh(gw.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; root.add(m); }
@@ -183,16 +202,29 @@
     const railMat = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 30, specular: 0x404448 });
     const bermMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const BERM = [0.44, 0.41, 0.37], BERMT = [0.5, 0.47, 0.42];
+    /* how far out from the road a cross-section may reach before it comes to another part of the road (the other leg of a hairpin, the leg
+       below): to the middle between the two. Everything drawn along the road stays inside, so no verge or rail hangs over the lower road. */
+    const lim = [new Float32Array(N), new Float32Array(N)], limH = [new Float32Array(N), new Float32Array(N)];   // (limH: the other leg's height there above this one's)
+    for (const side of [-1, 1]) {
+      const s = side > 0 ? 1 : 0, raw = new Float32Array(N), rh = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const end = barAt(i, side) + 4.5; let o = 2;
+        for (; o < end; o += 0.35) { const q = side * (o + 1), n = nrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q); if (n.i >= 0 && n.d < o - 0.2) { rh[i] = T.hy[n.i] - T.hy[i]; break; } }
+        raw[i] = Math.min(o, end);
+      }
+      for (let i = 0; i < N; i++) { let m = raw[i], h = rh[i]; for (let k = Math.max(0, i - 12); k <= Math.min(iE, i + 12); k++) { const v = raw[k] + Math.max(0, Math.abs(k - i) - 1) * ds * 0.4; if (v < m) { m = v; h = rh[k]; } } lim[s][i] = m; limH[s][i] = h; }   // (it opens again gradually)
+    }
+    const cap = (i, side, o) => Math.min(o, lim[side > 0 ? 1 : 0][i]);
     const bermRow = (gr, i, side) => {
-      const bar = barAt(i, side), hN = 0.3 + 0.4 * crH(i >> 2, side, 81), tone = 0.92 + crH(i >> 3, side, 82) * 0.14;
-      let p = [Pt(i, side * (bar - 0.45), -0.08), Pt(i, side * (bar + 0.05), hN), Pt(i, side * (bar + 0.7), hN * 0.85), Pt(i, side * (bar + 1.6), -0.3)];
+      const w = T.wAt(i), bar = barAt(i, side), at = (e) => side * cap(i, side, Math.max(w + 0.05, bar + e)), hN = (0.3 + 0.4 * crH(i >> 2, side, 81)) * clamp((cap(i, side, bar + 1.6) - w) / 1.2, 0, 1), tone = 0.92 + crH(i >> 3, side, 82) * 0.14;
+      let p = [Pt(i, at(-0.45), -0.08), Pt(i, at(0.05), hN), Pt(i, at(0.7), hN * 0.85), Pt(i, at(1.6), -0.3)];
       let c = [BERM.map(v => v * tone), BERMT.map(v => v * tone), BERMT.map(v => v * tone * 0.96), BERM.map(v => v * tone * 0.9)];
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
     };
     const RAILP = [[0, 0.46], [0.06, 0.53], [0.01, 0.61], [0.06, 0.69], [0, 0.76]];
     const railRow = (gr, i, side) => {
-      const bar = barAt(i, side); let p = RAILP.map(([o, h]) => Pt(i, side * (bar + 0.05 + o), h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
+      const bar = cap(i, side, barAt(i, side) + 0.3) - 0.3; let p = RAILP.map(([o, h]) => Pt(i, side * (bar + 0.05 + o), h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
     };
@@ -202,17 +234,19 @@
       for (const side of [-1, 1]) {
         let pb = -1, prl = -1;
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const rail = railAt(i, side);
-          if (rail) { const r = railRow(grl, i, side); if (prl >= 0) grl.link(prl, r, 0, 4); prl = r; } else prl = -1;
+          const rail = railAt(i, side), room = lim[side > 0 ? 1 : 0][i] > T.wAt(i) + 0.45;   // (no rail where the two legs' roads touch)
+          if (rail && room) { const r = railRow(grl, i, side); if (prl >= 0) grl.link(prl, r, 0, 4); prl = r; } else prl = -1;
           if (!rail || startArea(i)) { const r = bermRow(gb, i, side); if (pb >= 0) gb.link(pb, r, 0, 3); pb = r; } else pb = -1;
         }
       }
       addM(gb, bermMat, true); addM(grl, railMat, true);
     }
     for (const side of [-1, 1]) for (let d = -sStart + 2; d < L - sStart - 2; d += 4) {   // the guardrail's posts (every 4 m), the berm's bigger blocks
-      const i = T.idx(sAt(d)), bar = barAt(i, side);
+      const i = T.idx(sAt(d)), bar = cap(i, side, barAt(i, side) + (railAt(i, side) ? 0.3 : 1.6)) - (railAt(i, side) ? 0.3 : 1.6);
+      if (lim[side > 0 ? 1 : 0][i] < T.wAt(i) + 0.45) continue;
       if (railAt(i, side)) { const o = side * (bar + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; box(scen.get(x, z), x, T.hy[i] - 0.3, z, 0.1, 1.12, 0.16, T.hd[i], GALVD, GALV); nRail++; }
-      else if (crH(d, side, 83) < 0.14) { const o = side * (bar + 0.5 + crH(d, side, 84)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, r0 = 0.45 + crH(d, side, 85) * 0.5; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(BAS[Math.floor(crH(d, side, 86) * 4)], R, 0.05), R, 0.3); }
+      else if (crH(d, side, 83) < 0.14 && lim[side > 0 ? 1 : 0][i] > barAt(i, side) + 2) {   // (not on the narrow bank between two legs)
+        const o = side * (bar + 0.5 + crH(d, side, 84)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, r0 = 0.45 + crH(d, side, 85) * 0.5; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(BAS[Math.floor(crH(d, side, 86) * 4)], R, 0.05), R, 0.3); }
     }
     out.rail = nRail;
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible) a wall of basalt blocks
@@ -222,8 +256,8 @@
 
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
-      const w = T.wAt(i), bar = barAt(i, side), y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      return [[w, 0.0], [w + 0.7, -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)];
+      const w = T.wAt(i), bar = barAt(i, side), y = T.hy[i], lH = limH[side > 0 ? 1 : 0][i], lift = (e, h) => { const o = cap(i, side, e), q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - w) * 1.6 - 0.05)) : Math.max(h, g)]; };   // (the upper leg's ends in a face down to the lower road)
+      return [[w, 0.0], [cap(i, side, w + 0.7), -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)];
     };
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
@@ -293,13 +327,25 @@
        low slabs and boulders, and loose blocks where the slopes steepen ---- */
     {
       let nR = 0; const R2 = rng(7730);
+      // a stone of radius r at (x, z), moved straight out from the road until all of it stands beyond the barrier, half a metre clear (nrDist
+      // reads a 16 m grid, metres off beside the road: columns and boulders stood on it); null where there is no room (between two legs of a hairpin)
+      const offRoad = (x, z, r) => {
+        for (let k = 0; k < 6; k++) {
+          const n = nrNear(x, z), i = n.i; if (i < 0) return [x, z];
+          const side = n.lat < 0 ? -1 : 1, go = (side > 0 ? T.br[i] : T.bl[i]) + r + 0.5 - n.d;
+          if (go <= 0 && n.dd >= r + 0.45) return [x, z];
+          const m = Math.max(go, 0.3) + 0.02; x += T.nx[i] * side * m; z += T.nz[i] * side * m;
+        }
+        return null;
+      };
       for (const line of cliffLines) for (let k = 0; k + 1 < line.length; k++) {
         const [ax, az] = line[k], [bx, bz] = line[k + 1], sl = Math.hypot(bx - ax, bz - az);
         for (let t = 0; t < sl; t += 3.5) {
           const x = ax + (bx - ax) * t / sl, z = az + (bz - az) * t / sl, rd = nrDist(x, z); if (rd < 9 || rd > 200 || excluded(x, z)) continue;
           const y = nrGround(x, z), g = scen.get(x, z), h0 = 1.8 + crH(x, z, 61) * 3.2;
-          for (let q = 0; q < 3; q++) { const qx = x + (crH(x, z, 62 + q) - 0.5) * 2.4, qz = z + (crH(x, z, 65 + q) - 0.5) * 2.4, hq = h0 * (0.6 + crH(qx, qz, 68) * 0.5), c = vary(BAS[q % 3], R2, 0.04);
-            cyl(g, qx, y - 1.2, qz, 0.8 + crH(qx, qz, 69) * 0.5, hq, 6, c, [c[0] * 1.18, c[1] * 1.16, c[2] * 1.1]); }
+          for (let q = 0; q < 3; q++) { const qx = x + (crH(x, z, 62 + q) - 0.5) * 2.4, qz = z + (crH(x, z, 65 + q) - 0.5) * 2.4, hq = h0 * (0.6 + crH(qx, qz, 68) * 0.5), c = vary(BAS[q % 3], R2, 0.04), rq = 0.8 + crH(qx, qz, 69) * 0.5;
+            const o = offRoad(qx, qz, rq); if (!o) continue;
+            cyl(g, o[0], (o[0] === qx && o[1] === qz ? y : nrGround(o[0], o[1])) - 1.2, o[1], rq, hq, 6, c, [c[0] * 1.18, c[1] * 1.16, c[2] * 1.1]); }
           nR++;
         }
       }
@@ -308,8 +354,9 @@
         for (let z = b0; z < b1; z += 5) for (let x = a0; x < a1; x += 5) {
           const px = x + (crH(x, z, 71) - 0.5) * 4, pz = z + (crH(x, z, 72) - 0.5) * 4, rd = nrDist(px, pz);
           if (rd < 8 || rd > 60 || excluded(px, pz) || !inPoly(poly, px, pz) || crH(px, pz, 73) > 0.55) continue;
-          const r0 = 0.6 + crH(px, pz, 74) * 1.6; nrLump(scen.get(px, pz), px, nrGround(px, pz) - r0 * 0.45, pz, r0, 0.42, vary(BAS[Math.floor(crH(px, pz, 75) * 4)], R2, 0.05), R2, 0.3);
-          exclPush(px, pz, r0 + 0.5); nR++;
+          const r0 = 0.6 + crH(px, pz, 74) * 1.6, o = offRoad(px, pz, r0 * 1.3); if (!o) continue;
+          nrLump(scen.get(o[0], o[1]), o[0], nrGround(o[0], o[1]) - r0 * 0.45, o[1], r0, 0.42, vary(BAS[Math.floor(crH(px, pz, 75) * 4)], R2, 0.05), R2, 0.3);
+          exclPush(o[0], o[1], r0 + 0.5); nR++;
         }
       }
       const Lt = NRC * 32;
@@ -321,8 +368,9 @@
           if (rd < 9 || rd > 60 || excluded(x, z)) continue;
           const e = 3, sl = Math.hypot(nrDem(x + e, z) - nrDem(x - e, z), nrDem(x, z + e) - nrDem(x, z - e)) / (2 * e);
           if (crH(x, z, 43) > (sl > 0.6 ? 0.55 : sl > 0.35 ? 0.25 : 0.05)) continue;
-          const r0 = 0.5 + crH(x, z, 44) * (sl > 0.5 ? 1.8 : 0.9); nrLump(scen.get(x, z), x, nrGround(x, z) - r0 * 0.35, z, r0, 0.6, vary(BAS[Math.floor(crH(x, z, 45) * 4)], R2, 0.05), R2, 0.3);
-          exclPush(x, z, r0 + 0.6); nR++;
+          const r0 = 0.5 + crH(x, z, 44) * (sl > 0.5 ? 1.8 : 0.9), o = offRoad(x, z, r0 * 1.3); if (!o) continue;
+          nrLump(scen.get(o[0], o[1]), o[0], nrGround(o[0], o[1]) - r0 * 0.35, o[1], r0, 0.6, vary(BAS[Math.floor(crH(x, z, 45) * 4)], R2, 0.05), R2, 0.3);
+          exclPush(o[0], o[1], r0 + 0.6); nR++;
         }
       }
       out.rocks = nR;

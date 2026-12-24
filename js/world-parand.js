@@ -410,7 +410,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     parand: { ban: PA_BAN, at: PA_AT, nums: 17, numC: ['#239f40', '#fff', '#fff'], shirts: PA_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.5, 1.25, 2.0], gravel: false, noVid: true,
       pitBox: [0, 250, -1], mow: 0.001, vg: [1.95, 1.28, 2.1], edge: [0.94, 0.95, 0.97],   // (the pit building on the left of the main straight; no lawns to mow on the bare plateau (mow: not 0, which reads as the default): the verge bare loess, packed darker by the asphalt; no farms by it)
-      woods: PA_WOODS, extra: paExtra, ground: paGround, lane: true, fl: { ir: IR }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view, still within the vertex budget)
+      woods: PA_WOODS, extra: paExtra, ground: paGround, lane: true, roTaper: [14, 10], roName: true, fl: { ir: IR }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view, still within the vertex budget)
       flags: { stand: [{ ir: 0.85, tm: 0.15 }, { ir: 0.75, tm: 0.25 }], ga: { ir: 0.8, tm: 0.2 }, camp: { ir: 0.9, tm: 0.1 }, pole: 'ir', podium: 'ir' },
       vid: [], poles: [20, 240, -1], runoff: ['PARAND', 'IRAN', 'TEHRAN'], straight: [60, 200, -1],
       farm: { wall: [0.88, 0.84, 0.76], roof: [0.66, 0.66, 0.65], end: [0.84, 0.8, 0.72], barn: [0.7, 0.64, 0.54], barnRoof: [0.6, 0.6, 0.6], barnEnd: [0.66, 0.6, 0.5] },
