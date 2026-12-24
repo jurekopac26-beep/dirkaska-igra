@@ -79,12 +79,12 @@
       bank: [0.52, 0.42, 0.33], flowers: 0.3, roadK: 3, plantLo: 1, plantBig: 1,   // (the steep banks by the road: the red earth of the karst, terra rossa; few flowers in the dry summer)
       sat: 0.35, satV: 1.1, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.56, 0.55, 0.52], [0.62, 0.61, 0.57], [0.5, 0.49, 0.47], [0.63, 0.56, 0.46], [0.56, 0.52, 0.45], [0.6, 0.59, 0.56]],   // (the limestone: pale grey, a little ochre)
-      centre: [0.95, 0.95, 0.92], dash: [3.5, 9], solidNear: 40,   // (the Spanish centre line: 3.5 m dashes, 9 m gaps; solid through the hairpins)
+      centre: [0.95, 0.95, 0.92], dash: [3.5, 9], solidNear: 40, noCentre: [[61, 215]],   // (the Spanish centre line: 3.5 m dashes, 9 m gaps; solid through the hairpins; none round the knot's loop, past the bridge and back to it: OpenStreetMap way 453466724, lane_markings=no)
       plates: 0, shoulder: [0.6, 0.58, 0.53], hills: 1,
       fans: [[0.95, 0.95, 0.95], [0.12, 0.26, 0.62], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.9, 0.9, 0.88], [0.2, 0.22, 0.25], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
       roofs: [[0.62, 0.36, 0.24], [0.56, 0.32, 0.22], [0.52, 0.5, 0.46], [0.68, 0.44, 0.3]],   // (the island's terracotta tiles, the stone)
-      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7, bkClear: 0.3, bkEven: 1, bkSign: 1, cragSit: 1, bkEnd: 1, wlEnd: 0.5,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub; wlEnd: a wall runs on past its end, lower and lower, till the ground is only that far under the road)
+      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7, bkClear: 0.3, bkEven: 1, bkSign: 1, cragSit: 1, bkEnd: 1, wlEnd: 0.5, archSit: 1,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub; wlEnd: a wall runs on past its end, lower and lower, till the ground is only that far under the road)
       far: { lo: [0.44, 0.45, 0.36], hi: [0.64, 0.63, 0.6], dw: [0.3, 0.33, 0.23], snow: 9000, tree: [550, 200], fc: [0.21, 0.27, 0.17], rk: [350, 800], dwb: [0, 150, 900, 650], wet: [0.1, 0.3, 0.48], hz: [0.5, 0.35] },
     },
     // Kotor (Montenegro, the Bay of Kotor): the steep karst slope over the bay under Krstac: pale grey limestone in ribs, slabs and bare
@@ -1150,7 +1150,9 @@
     const cell = (k) => { const u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8; return [v1 - 1 / 8, v1, u0, u0 + 1 / 8]; };   // a small sign of the second atlas
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road: two posts at the barriers, a beam, a board both ways; returns [x, y, z, i]
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
-      box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol); hold(x - nx * L1, z - nz * L1, 0.3); hold(x + nx * L2, z + nz * L2, 0.3);
+      // (L.archSit, Sa Calobra's: past a hairpin's wall the ground at the outer post is that of the leg below, so the post goes down to it instead of ending in the air)
+      const post = (px, pz) => { const dn = L.archSit ? Math.max(0, y - 0.6 - (caGround(px, pz) - 0.4)) : 0; box(g, px, y - 0.6 - dn, pz, 0.6, 7.4 + dn, 0.6, hd, postCol); };
+      post(x - nx * L1, z - nz * L1); post(x + nx * L2, z + nz * L2); hold(x - nx * L1, z - nz * L1, 0.3); hold(x + nx * L2, z + nz * L2, 0.3);
       const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
       const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
@@ -1726,7 +1728,7 @@
         if (RV() > 0.32) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
-        const rot = RV() * TAU, [cy, ry] = sit(x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, 0.28, 1.4); rock(naSR(x, z) ? off : noRg(x, z) || scen.get(x, z), x, cy, z, sz * 1.25, ry, sz, rot, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
+        const rot = RV() * TAU, [cy, ry] = sit(x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, 0.28, 1.4); (L.crag && L.crag(sz * 1.25, x, z) || rock)(naSR(x, z) ? off : noRg(x, z) || scen.get(x, z), x, cy, z, sz * 1.25, ry, sz, rot, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       if (L.cragDraws) { RV = rng(L.seed + 81); for (let k = 0, n = L.cragDraws[LOD.tier]; k < n; k++) RV(); }   // (L.cragDraws: the crags' numbers start where they did when the blocks above drew that many: a pass's crags stay where they stood when its ground changed under a few blocks, Gudauri's; by the graphics tier, NIZKA first: the blocks' reach, and with it their draws, is the tier's)
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
@@ -1736,7 +1738,7 @@
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = (2 + RV() * 4) * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qs = L.blend && !L.cragK ? Math.min(1.2, caSlope(qx, qz)) : 0, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : r0 * 0.5 * qs); if (vrNear(qx, qz).dd < r0 + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
           const ry = r0 * Math.max(0.4 + RV() * 0.3, qs), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, [cy, ry1] = sit(qx, qy + r0 * 0.15, qz, r0 * 1.3, ry, rz, rot, 0.22, 2.2);
-          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
+          (L.crag && L.crag(r0 * 1.3, qx, qz) || rock)(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles
@@ -1793,6 +1795,7 @@
 
     API.vergeTop = vergeTop;   // (for L.extra and the edge files chained after it only)
     if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.farLod) L.farLod({ root, out, pMat, wMat, big: pk[2].base, small: pk[3].base });   // (Sa Calobra's, NIZKA: the pasture's small stones and tufts lighter far away, the roadside's tufts hidden as far as the pasture's are: js/world-sacalobra.js)
     API.vergeTop = null;
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
