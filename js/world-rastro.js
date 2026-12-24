@@ -505,15 +505,14 @@
     /* ---- the side roads' posts across each mouth on the barrier's line and their paint; the street lamps of the map (def.svetilke) behind the
        barrier's line, off the houses, the car park and the side roads (package Realizem E: for the look, nothing to hit) ---- */
     let nStb = 0, nLamp = 0;
-    // (the road's lamps: OSM lit=yes on the whole road but the bridge, the user's choices rastro-luci 1 and rastro-razmik-luci 1 of 23. 12. 2026. Not here:
-    // the night's street lamps are Render's, lit only in World's own list of settlements (OB in js/world.js, lampZones), which this road is not on)
+    const LP = [];   // ([x, z, yaw]: the map's lamps that stand; the night's street lamps along the road: out.cestneLuci below)
     if (SC) { nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki; }
-    if (World.cesta && World.cesta.svetilka) { const LP = [];
+    if (World.cesta && World.cesta.svetilka) {
       for (const [lx, lz] of def.svetilke || []) {
         const n = vrNear(lx, lz), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0) continue;
         let x = lx, z = lz; if (n.dd < 0.9) { const o = sg * ((sg > 0 ? T.br[i] : T.bl[i]) + 1.0); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; }   // (one that would stand inside the barrier's line goes behind it)
         if (onBr[i] || excluded(x, z) || LP.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 36)) continue;
-        LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, caGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); exclPush(x, z, 1.2).sc = 1; CR.avoid(x, z, 0.7); nLamp++;
+        LP.push([x, z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])]); World.cesta.svetilka(scen.get(x, z), x, caGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); exclPush(x, z, 1.2).sc = 1; CR.avoid(x, z, 0.7); nLamp++;
       } }
 
     // the map's gates on the farm ways beside the road (def.vrata: [x, z, the way the leaf runs (radians), width])
@@ -522,7 +521,7 @@
 
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
-    out.tableDrogovi = []; out.tableCurva = [];
+    out.tableDrogovi = []; out.tableCurva = []; out.tableXZ = []; const rocks = [];   // (rocks: [x, z, how near a lamp's post may not stand])
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
       if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8, steel = [0.6, 0.61, 0.63];
@@ -531,6 +530,7 @@
         box(g, px, foot, pz, 0.08, drog, 0.08, T.hd[ii], steel);
         if (naZidu) { const [ax, az] = onSide(sStart + d - 30, 1, 0.57); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ii] + h, az, 0.06, 0.06, 0.66, T.hd[ii], steel); }
         out.tableCurva.push({ n: k + 1, d: +(d - 30).toFixed(1), zid: naZidu, drog: +drog.toFixed(2), noga: +(foot - (naZidu ? T.hy[ii] : py)).toFixed(2), tabla: +(by - T.hy[ii]).toFixed(2) });
+        out.tableXZ.push([px, pz]);
         bannerQ(px, by, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
         exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
@@ -544,6 +544,7 @@
         box(g, cx, foot, cz, 0.08, by + 0.55 - foot, 0.08, T.hd[ci], steel);
         if (naZidu) { const [ax, az] = onSide(sStart + d + o, out_, 0.47); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ci] + h, az, 0.06, 0.06, 0.46, T.hd[ci], steel); }
         out.tableDrogovi.push({ d: d + o, side: out_, zid: naZidu, drog: +(by + 0.55 - foot).toFixed(2), noga: +(foot - (naZidu ? T.hy[ci] : cy)).toFixed(2), tabla: +(by - T.hy[ci]).toFixed(2) });   // (the tests: the post's length, its foot over the road or the ground)
+        out.tableXZ.push([cx, cz]);
         bannerQ(cx, by, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
     });
     { const nm = (n) => T.names.find(q => q.n.startsWith(n));
@@ -655,7 +656,7 @@
         const i = T.idx(s); if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
+        rocks.push([x, z, sz * 1.3 + 0.2]); rock(excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.35) continue;
@@ -664,7 +665,7 @@
         const y = caGround(x, z), g = excluded(x, z) ? off : scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC(y + base), RV, 0.08);
         const mv = (def.skalePremik || []).find((e) => e[0] === s && e[1] === side);   // (def.skalePremik: [s, side, dx, dz]: this crag moved, its numbers drawn as before, so nothing after it re-rolls)
         for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4; let qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9; if (vrNear(qx, qz).dd < r0 + 1) continue;
-          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz);
+          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz); rocks.push([qx, qz, r0 * 1.2 + 0.2]);
           rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
@@ -690,6 +691,39 @@
     }
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: caSlope, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
+    /* ---- the night's street lamps (OSM lit=yes on the whole road but the bridge; the user's choices rastro-luci 1 and rastro-razmik-luci 1 of 23. 12. 2026:
+       every ~35 m on the outside of the bends, none on the bridge). Drawn by Render at night only, as the other tracks' (js/render.js, floodlights: this
+       list in place of its poles every 30 m); no prop, nothing to hit. The post stands against the outer face of the roadside wall or a little behind
+       the W-beam, its foot in the verge; where the retaining wall drops away under it, it is bolted to the wall's face, the foot half a metre under the coping.
+       A place that is taken (a side road's mouth, a board, people, the race day's things) moves up to 12 m along the road; one of the map's own lamps
+       (def.svetilke) lights the road itself ---- */
+    {
+      const L = { glow: [], pool: [], mast: [], os: [] }, STEP = 35, H = 8, BR = 13;   // (os: [m past the start, side, how it stands: 1 on the retaining wall, 0 in the ground], for the tests)
+      const BZ = (def.bridges || []).map(([a, b]) => [sStart + a - 3 - BR, sStart + b + 3 + BR]);   // (no pool of light on the bridge either)
+      const bend = (s) => { let c = null, m = 1e9; for (const q of T.corners) { const a = q.i0 * T.ds, b = q.i1 * T.ds, d = s < a ? a - s : s > b ? s - b : 0; if (d < m) { m = d; c = q; } } return c && -c.dir < 0 ? -1 : 1; };   // (the outside of the bend at s, on a straight of the nearest)
+      const rez = SC ? SC.rez : null, signs = out.tableXZ;
+      const pool = (i, x, z) => { const k = Math.abs(Math.sin(T.hd[Math.min(N - 1, i + 3)] - T.hd[Math.max(0, i - 3)])) / (6 * T.ds); L.pool.push([i, x, z, k > 0.03 ? 17 : 26, w * 2.4, 1]); };   // (long along the road, in a tight bend round: its ends would lie off the road)
+      const behind = (x, z, i, si, o) => {   // (at least o m off its own barrier's line, which flares and narrows along the road, and off every other leg's)
+        for (let j = 0; j < N; j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (dx * dx + dz * dz > 1600) continue;
+          if (Math.abs(j - i) > 8) { const al = dx * T.tx[j] + dz * T.tz[j], la = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(al) <= T.ds && Math.abs(la) < (la > 0 ? T.br[j] : T.bl[j]) + 0.4) return false; continue; }
+          if (j + 1 >= N) continue; const sg = si ? 1 : -1, B = si ? T.br : T.bl, ax = T.px[j] + T.nx[j] * sg * B[j], az = T.pz[j] + T.nz[j] * sg * B[j], ex = T.px[j + 1] + T.nx[j + 1] * sg * B[j + 1] - ax, ez = T.pz[j + 1] + T.nz[j + 1] * sg * B[j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+          if (Math.hypot(x - ax - ex * t, z - az - ez * t) < o) return false; }
+        return true; };
+      const free = (s, side) => { const i = T.idx(s), si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], wall = !!zid[si][i], ret = !!vp[si][i].ret; if (onBr[i] || BZ.some(q => s > q[0] && s < q[1])) return null;
+        if (rez) for (let k = Math.max(0, i - 1); k <= Math.min(N - 1, i + 1); k++) if (rez[si][k] & 1) return null;
+        const d = bar + (ret ? 0.42 : wall ? 0.49 : 0.8), x = T.px[i] + T.nx[i] * side * d, z = T.pz[i] + T.nz[i] * side * d;
+        if (!behind(x, z, i, si, d - bar - 0.08) || excluded(x, z) || signs.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 1.44) || rocks.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < q[2] * q[2])) return null;
+        const foot = ret ? T.hy[i] - 0.5 : T.hy[i] + vergeF(si, i, 0, d) - 0.3; return { i, x, z, foot, ret, side, s }; };
+      for (let s = STEP / 2; s < T.len - 8; s += STEP) {
+        const own = LP.find(q => (q[0] - T.px[T.idx(s)]) ** 2 + (q[1] - T.pz[T.idx(s)]) ** 2 < 24 * 24); if (own) continue;
+        const sd = bend(s); let q = null; for (const ds of [0, 3, -3, 6, -6, 9, -9, 12, -12]) if ((q = free(s + ds, sd))) break; if (!q) continue;
+        const nx = -q.side * T.nx[q.i], nz = -q.side * T.nz[q.i], top = T.hy[q.i] + H;
+        L.mast.push([q.x, q.foot, q.z, top - q.foot, nx, nz]); L.glow.push([q.x + nx * 0.3, top - 0.3, q.z + nz * 0.3, 5]); L.os.push([+(q.s - sStart).toFixed(1), q.side, q.ret ? 1 : 0]);
+        pool(q.i, T.px[q.i] + T.nx[q.i] * q.side * w * 0.12, T.pz[q.i] + T.nz[q.i] * q.side * w * 0.12);
+      }
+      for (const [x, z, a] of LP) { const n = vrNear(x, z), ax = Math.cos(a), az = Math.sin(a); if (n.i < 0) continue; L.glow.push([x + ax * 1.6, caGround(x, z) + 7.65, z + az * 1.6, 4.5]); if (n.dd < 6) pool(n.i, x + ax * 3.2, z + az * 3.2); }
+      out.cestneLuci = L;
+    }
     out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
     return out;
   }
