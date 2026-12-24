@@ -33,10 +33,11 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/tracks/savusavu.js`, `World.cesta.stranske`, `tools/cesta/izvoz.py`, `docs/realizem/paket-e.md`; potek, razred in površina iz OpenStreetMap):
 
-- **Kateri**: 13 priključkov med startom in ciljem (6 na levi, 7 na desni), vsak trak do 64 m od roba asfalta po poteku s karte (enosmerni krak pri 2592 m se po 38 m konča na glavni ulici). Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
-- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, enosmerni krak trikotnika pri 2592 m 8,9 m, glavna ulica pri 2639 m 8,5 m. OpenStreetMap tu nima širin.
+- **Kateri**: 15 priključkov med startom in ciljem (8 na levi, 7 na desni), vsak trak do 64 m od roba asfalta po poteku s karte (enosmerni krak pri 2592 m se po 38 m konča na glavni ulici). Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
+- **Izjema tik po štartu** (odločitev uporabnika 24. 12. 2026, samo za to progo): izvoz na odprtih cestah v prvih 150 m po štartu ne dovoli križišč, tu pa sta dodani ulici na levi: makadamska pri ~47 m (pot 42164592; kmalu zavije nazaj ob štartno ravnino) in asfaltna pri ~130 m (pot 401685120). V `tools/cesta/izvoz.py` je zato za Savusavu meja 40 m.
+- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, makadamska terciarna cesta pri 47 m 9,6 m, enosmerni krak trikotnika pri 2592 m 8,9 m, glavna ulica pri 2639 m 8,5 m. OpenStreetMap tu nima širin.
 - **Ob ustju**: ograja in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla.
-- **Površina**: 4 ulice so asfaltne (190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 8 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
+- **Površina**: 5 ulic je asfaltnih (130, 190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 9 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni. Noben trak ne seka hiše (najbližja 0,3 m od roba traku; `tests/savusavu.test.js`).
 - **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (14 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
 - **Zmogljivost** (21. 12. 2026, telefon): 179 klicev risanja na sliko (največ 215) in 525 tisoč oglišč (največ 639 tisoč); prej po `tests/golden/perf.json` 184 (218) in 529 tisoč (640 tisoč).
@@ -132,10 +133,8 @@ Cela proga prevožena s kamero za avtom: naprej posnetek na 50 m, nazaj na devet
 - **Sence palm**: listi so bili iz enega sloja in iz istega vzroka brez sence. Zdaj imajo spodnjo stran (`under` v `js/world-savusavu.js`), krošnje mečejo senco.
 - **Slike pred/po:** [500 m](../slike/savusavu/faza3-senca-500m-pred-po.webp), [850 m](../slike/savusavu/faza3-senca-850m-pred-po.webp).
 - **Stavbe**: vseh 227 stavb iz OpenStreetMap do 60 m od ceste je v progi; mediana odmika središča 0,2 m, nobena nad 3 m, površina nobene ne odstopa za več kot 25 %.
-- **Priključki**: vseh 13 se ujema z OpenStreetMap. Štirih ulic ni: 47 m levo (pot 42164592) in 130 m levo (401685120) izpusti izvoz, ker prvih 150 m po štartu nima križišč; 653 m levo in 810 m desno sta izpuščeni namenoma (kot 22–23° ob črti ograje).
-- **Obremenitev** (`PERF_ONLY=savusavu`): povprečno 165 klicev in 564 tisoč oglišč na sliko, največ 192 in 641 tisoč.
+- **Priključki**: vseh 15 se ujema z OpenStreetMap. Dveh ulic ni: 653 m levo in 810 m desno sta izpuščeni namenoma (kot 22–23° ob črti ograje).
+- **Obremenitev** (`PERF_ONLY=savusavu`): povprečno 165 klicev in 566 tisoč oglišč na sliko, največ 192 in 647 tisoč.
 - **Ni preverjeno**: teren znova proti Copernicus DEM; fotografije z istih mest (Wikimedia Commons in Mapillary nedosegljiva).
 
-Vprašanje za uporabnika, `savusavu-prikljucka-start`: ulici pri 47 in 130 m levo, tik za štartom?
-- **A** (predlog): ostane brez njiju, kot privzeto velja za odprte ceste; štartna mreža in gledalci so nemoteni.
-- **B**: dodamo oba priključka s količki. Prej je treba preveriti prostor ob štartnem portalu in gledalcih.
+Odločeno 24. 12. 2026 (uporabnik, `savusavu-prikljucka-start`): **B**, obe ulici na levi tik po štartu, 47 in 130 m, sta dodani s količki. Samo videz, vožnja je enaka.

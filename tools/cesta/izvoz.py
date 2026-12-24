@@ -155,7 +155,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Koror (21. 12. 2026): the start's 150 m cut to 50 m (an open road: two streets of Babeldaob join at 62 m and 107 m, clear of the
          # portal) and the finish's 330 m to 200 m (four more at 3.5-3.7 km); 3369 m left leaves at a slant and World.cesta.stranske finds
          # no opening in the barrier for it
-         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)]), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
+         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)]),
+         # (Savusavu: the start's 150 m cut to 40 m, the user's decision, 24. 12. 2026: the two streets on the left at ~47 and ~130 m)
+         'savusavu': dict(start=(40, 330), predmeti=False, izpusti=[(653, -1), (810, 1)]),
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
