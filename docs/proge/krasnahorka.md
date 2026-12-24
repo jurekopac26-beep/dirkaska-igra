@@ -92,6 +92,16 @@ Vprašanja druge faze (priporočena je možnost a):
 
 **Širine odcepov** (odgovor 2 a): ostanejo 7 m.
 
+**Pregled celotne proge** (24. 12. 2026; kamera za avtom, posnetek na 50 m v obe smeri, izbrana mesta ponoči in v dežju; primerjava z OSM). V vozišču ni lukenj, nad tlemi ne lebdi noben predmet. Popravljeno, samo risanje v `js/world-krasnahorka.js`:
+
+- **Ustja servisnih cest** (pot 1187075389 pri [2680 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/ustje-2690m.png) in [2850 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/ustje-2870m.png)): asfalt se je končal pred robom ceste, vmes je bila trava; zdaj seže do asfalta dirkalne ceste oziroma odcepa. Enako pri poti 1537314273.
+- **Asfalt ob progi v dežju** ([2550 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/dez-2550m.png)): glavna cesta, parkirišče P2 in servisne ceste so ostali svetli kot suhi; zdaj potemnijo kot dirkalna cesta.
+- **Servisna cesta za odcepom pri 3150 m** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/odcep-3150m-konec.png)): pot 1537314273 je na delih visela do 3 m nad tlemi, ker je brežina dirkalne ceste veljala tudi 40 m stran; zdaj leži na narisanih tleh. Konec odcepa je z njo povezan po poti 4209126 (prej se je končal v travi); odcep sam je nespremenjen.
+
+Dokaz: os, širina, višine, rob trka, podrti predmeti (172) in poizvedbe po mreži so enaki kot prej (1836 točk). Poraba na telefonski stopnji: največ 131 klicev in 575 tisoč oglišč na merjenih mestih.
+
+**Vprašanje za uporabnika** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/stebricek-2680m.png)): v ustju servisne ceste pri 2680 m stoji smerni stebriček, ki se ob trku podre. a) ostane, ker bi premik spremenil trke; b) stebriček se prestavi ob ustje.
+
 Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
 
 **Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
