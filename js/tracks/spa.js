@@ -30,7 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: [[360, 860, 1, 1.5]],        // the support pit lane's wall on the way down to Eau Rouge, 1.5 m past the road edge (the lane and its garages behind it)
     // the tyre wall and its fence on the left, inside the last chicane's second bend (6640-6666 m after the start line): a straight line to the end of the white
     // rail by the road (the user's decision of 24. 12. 2026, answer B). The course is an estimate: OpenStreetMap has no wall there
-    barLine: [[6638, 6664, -1]],
+    barLine: [[6640, 6666, -1]],
     // run-offs as at a top-category circuit: asphalt where the barriers stand far out (Core: they drive as asphalt), gravel where OpenStreetMap has
     // it (natural=sand / surface=gravel areas, measured every 5 m), up to the barriers here (at Blanchimont, 5190-5640 m left and 5690-6340 m right, in
     // its full width: the user's choice of 23. 12. 2026); outside Raidillon the gravel of the 2022 rebuild (not
@@ -119,7 +119,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       // 24. 12. 2026) to the next road, or out of sight; every one at least 1.3 m clear of the barriers
       [0,289.2,1261.9,294.1,1256.7,296.3,1250.2,299.1,1240.3,301.9,1231.5,302.9,1225,302.7,1217.6,304.2,1208.6,306.9,1200.1,310.5,1194.7,314.5,1191.1,320.1,1187.7,323.9,1180,330.6,1168.1,343.5,1154.6,354.2,1145.5,365.6,1139.2,376,1134.1,387.3,1130.1,402.6,1126.3,407.7,1125.9,413.1,1125.4,423.2,1123.9,442.1,1123.8,455.2,1123.5,463.6,1123.8,470.9,1125.1,478.6,1128.4,484.9,1133.3,497.1,1142.3,504,1149.8,514.9,1170.3,522.1,1188.9,529.4,1212.6,531.7,1219.7,542.2,1244,545.5,1255.2,550.7,1273.4,555.5,1296,560,1324.8,562.6,1350,564.8,1366.4,567.2,1380.9,571.4,1404.5,574.5,1419.9,576.1,1433.5,570.5,1450.5,571.1,1473.8,569.6,1484.4,567.9,1490.1,564.3,1510.3,561.8,1522],[0,-240.9,1691.1,-234.5,1691.8,-228.2,1691.7,-222.3,1690.1,-215.9,1687.7,-209.7,1683,-205.2,1677.2,-200.3,1670.9,-191.8,1657],[0,-352.4,1476.2,-354.7,1484.1,-366.6,1519.4,-373.3,1549.5,-374.4,1560.3,-373.6,1572.7,-370.9,1581.2,-368.3,1588.4,-364.7,1595,-361.6,1600.5,-355.1,1606.8,-346.3,1614.9,-337.8,1622.4],[0,-297.5,1592.7,-292.8,1586.4,-281.7,1583,-270.2,1581.1,-190.3,1572.1,-156.5,1568.3,-142,1567.3],[0,890.4,1486.9,887.2,1508.9,886.4,1522,882.7,1547.2,883.2,1556.3],
       // (all the other service roads of OpenStreetMap (highway=service, ODbL; the user's decision 24. 12. 2026, answer B: every service road as mapped) inside
-      // the 64 m band behind the barriers, each at least 1.3 m clear of them; where the mapped line lies closer to the game's barrier (1.5 to 3.3 m), it is
+      // the 64 m band behind the barriers, each at least 1.18 m clear of them; where the mapped line lies closer to the game's barrier (1.5 to 3.3 m), it is
       // moved out to that clearance, by 1.8 m at most; a part already drawn above is not drawn twice. Width (4 m) and asphalt are estimates; the ways mapped
       // as gravel (74783509, 1512255027), the aisles of car parks and what lies under a building's footprint are not drawn. Ways: 1091939389, 1134053910,
       // 1134241415, 1134241424, 1188166184, 126837737, 126871630, 1512205231, 1512462814, 1512704799, 1541208274, 163299784, 174882364, 174892441, 174892442,
