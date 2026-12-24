@@ -651,14 +651,14 @@
     const inLake = (x, z) => lakes.some(p => { let c = false;
       for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
       return c; });
-    const HW = 1.1, STEP = 3, CLEAR = [0.3, 0.42, 0.42], FOAM = [0.6, 0.68, 0.7];
+    const HW = 1.1, STEP = 3, NEW = 1431, CLEAR = [0.3, 0.42, 0.42], FOAM = [0.6, 0.68, 0.7];
     const pos = [], col = [], uv = [], idx = [];
     for (const s of T.def.streams) {
       const q = s.p, pts = [];
       for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
       const y = pts.map(([x, z]) => caGround(x, z));
-      let prev = -1, last = -1, cut = false, run0 = 0, from = false;
+      let prev = -1, last = -1, cut = false, run0 = 0, first = 0, from = false;
       // (the nearest road at one of its bridges, m metres round it)
       const atBridge = (n, m) => { if (n.i < 0) return false; const r = n.i * T.ds - T.startS; return (T.def.bridges || []).some(([a, b]) => r > a - m && r < b + m); };
       const under = (x, z) => { const n = vrNear(x, z); return atBridge(n, 1) && (n.dd > 0 || T.hy[n.i] - caGround(x, z) > 1.6); };
@@ -666,10 +666,10 @@
       for (let i = 0; i < pts.length; i++) {
         const [x, z] = pts[i], d = vrDist(x, z), road = d < 7 || (d < 40 && vrNear(x, z).dd < 3.6);   // (the road, its verge and barrier: 1.9 m past the barrier line, the ribbon's half width beyond)
         if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4) && !under(x, z)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
-          if (road && from && prev >= 0 && idx.length - run0 < 18 && atBridge(vrNear(x, z), 12)) { idx.length = run0; prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
+          if (road && from && prev >= 0 && (last - first) * STEP < 9 && atBridge(vrNear(x, z), 12)) { idx.length = run0; prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
           if (road && prev >= 0 && last > 0) mouth(last, last - 1);   // (the run ends at the road: a culvert's inlet)
           cut = road; prev = -1; continue; }
-        if (prev < 0) { run0 = idx.length; from = cut; }
+        if (prev < 0) { run0 = idx.length; first = i; from = cut; }
         if (prev < 0 && cut && i + 1 < pts.length) mouth(i, i + 1);   // (it comes out from under the road: the outlet)
         cut = false; last = i;
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
@@ -677,7 +677,18 @@
         const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
         const v0 = pos.length / 3;
         for (const sd of [1, -1]) { const ex = x + nx * HW * sd, ez = z + nz * HW * sd; pos.push(ex, caGround(ex, ez) + 0.1, ez); col.push(...c); uv.push(ex / 14, -ez / 14); }
-        if (prev >= 0) { idx.push(prev, prev + 1, v0 + 1, prev, v0 + 1, v0); st.brook += STEP; if (f > 0.5) st.cascade += STEP; }
+        if (prev >= 0) {
+          // (by the road's first NEW metres four pieces between two points, with a middle vertex, each on its own ground: over a break of slope the terrain
+          // stood out of a straight 3 m piece and cut the water; its line, width and colour are the same. The brook further up stays: the user's decision of 23 December)
+          const n = vrNear(x, z);
+          if (n.i >= 0 && n.i * T.ds - T.startS < NEW) {
+            const mix = (A, w, t, o, j) => { const at = v => A[v * w + j] * (1 - o) + A[(v + 1) * w + j] * o; return at(prev) * (1 - t) + at(v0) * t; };
+            const u0 = pos.length / 3;
+            for (let k = 0; k <= 4; k++) for (const o of [0, 0.5, 1]) { const ex = mix(pos, 3, k / 4, o, 0), ez = mix(pos, 3, k / 4, o, 2);
+              pos.push(ex, caGround(ex, ez) + 0.1, ez); col.push(...[0, 1, 2].map(j => mix(col, 3, k / 4, o, j))); uv.push(ex / 14, -ez / 14); }
+            for (let k = 0; k < 4; k++) for (let o = 0; o < 2; o++) { const u = u0 + k * 3 + o; idx.push(u, u + 1, u + 4, u, u + 4, u + 3); }
+          } else idx.push(prev, prev + 1, v0 + 1, prev, v0 + 1, v0);
+          st.brook += STEP; if (f > 0.5) st.cascade += STEP; }
         prev = v0;
       }
     }
