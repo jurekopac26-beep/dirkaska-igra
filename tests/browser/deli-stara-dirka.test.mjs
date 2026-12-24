@@ -8,9 +8,37 @@
 //  4. a car without parts has no layer and the stock geometries
 //  6. (K273) a caved-in roof (roofDmg 0.3 to 1; both ways of the damage, Nastavitve xBody) takes what stands on it down with it: the SAMUM's
 //     wing never hangs over the roof nor sinks into it; a pit repair brings both home
+//  7. (K273b) Render.oldDeliRoof's grid finds the very triangles a walk through all of them does (OLD_ROOF below, the way it was before the
+//     grid): the layer's every position bit for bit the same, step by step; both times printed, for the eye alone (no limit: a busy machine)
 //  5. what the garage's menu offers these cars has a place on them, or is one of VEDNO below (a level or a tyre, no part of a shape)
 //   node tests/browser/deli-stara-dirka.test.mjs [truck|lm|formula]   (one car alone; none: all three)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+
+// oldDeliRoof before the grid (8e62b1c), word for word but for its last line (the normals): the reference of check 7, never brought up to date with
+// js/render.js for its speed; a change of the LOOK there changes it here too
+const OLD_ROOF = String.raw`(v, a0, clamp) => {
+    const O = v.oldDeli, a1 = v.body.geometry.attributes.position.array, og = O.mesh.geometry, A = og.attributes.position, b = A.array, T = [], tr = new Set(), P = [0, 0, 0];
+    let ym = Infinity; for (let o = 0; o + 8 < a0.length; o += 9) { let ch = false; for (let q = 0; q < 9 && !ch; q++) ch = a0[o + q] !== a1[o + q]; if (!ch) continue;
+      const d = (a0[o + 5] - a0[o + 8]) * (a0[o] - a0[o + 6]) + (a0[o + 6] - a0[o + 3]) * (a0[o + 2] - a0[o + 8]); if (Math.abs(d) < 1e-9) continue;   // (upright in plan: nothing lies on it)
+      T.push([o, d, Math.min(a0[o], a0[o + 3], a0[o + 6]), Math.max(a0[o], a0[o + 3], a0[o + 6]), Math.min(a0[o + 2], a0[o + 5], a0[o + 8]), Math.max(a0[o + 2], a0[o + 5], a0[o + 8])]); ym = Math.min(ym, a0[o + 1], a0[o + 4], a0[o + 7]); }
+    // the move of the shell under (x, y, z) into P, the highest triangle not over it (3 cm); returns the height over it, or -1: none
+    const under = (x, y, z) => { let h = -Infinity; for (const [o, d, x0, x1, z0, z1] of T) { if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+      const l1 = ((a0[o + 5] - a0[o + 8]) * (x - a0[o + 6]) + (a0[o + 6] - a0[o + 3]) * (z - a0[o + 8])) / d, l2 = ((a0[o + 8] - a0[o + 2]) * (x - a0[o + 6]) + (a0[o] - a0[o + 6]) * (z - a0[o + 8])) / d, l3 = 1 - l1 - l2; if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const t = l1 * a0[o + 1] + l2 * a0[o + 4] + l3 * a0[o + 7]; if (t > y + 0.03 || t <= h) continue; h = t; for (let q = 0; q < 3; q++) P[q] = l1 * (a1[o + q] - a0[o + q]) + l2 * (a1[o + 3 + q] - a0[o + 3 + q]) + l3 * (a1[o + 6 + q] - a0[o + 6 + q]); }
+      return h > -Infinity ? Math.max(0, y - h) : -1; };
+    if (T.length) for (const id in O.ids) { if (O.off[id]) continue; const on = [], out = [];   // (on: x, y, z, its move, its height over the roof, its index)
+      for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { const x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2]; if (y < ym - 0.03) continue; const h = under(x, y, z); if (h >= 0) on.push([x, y, z, P[0], P[1], P[2], h, i]); else out.push(i); }
+      if (!on.length) continue;
+      if (id === 'krilo') { let hl = Infinity, y0 = Infinity, y1 = -Infinity, n = 0, mz = 0, md = 0, szz = 0, szd = 0; for (const e of on) hl = Math.min(hl, e[6]); if (hl > 0.1) continue;
+        for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { y0 = Math.min(y0, b[i * 3 + 1]); y1 = Math.max(y1, b[i * 3 + 1]); }
+        if (y1 - y0 >= 0.1) { const F = on.filter(e => e[6] < hl + 0.03);   // (the feet; none on the roof: it stays)
+        for (const e of F) { n++; mz += e[2]; md += e[4]; } mz /= n; md /= n; for (const e of F) { szz += (e[2] - mz) ** 2; szd += (e[2] - mz) * (e[4] - md); } const k = szz > 1e-6 ? clamp(szd / szz, -0.1, 0.1) : 0;
+        for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { b[i * 3 + 1] += md + k * (b[i * 3 + 2] - mz); } A.needsUpdate = true; continue; }
+        for (let j = on.length - 1; j >= 0; j--) if (on[j][6] > 0.1) out.push(on.splice(j, 1)[0][7]); }   // (its edge past the roof's, over the rear window: with the roof)
+      for (const i of out) { let m = null, dm = 0.09; for (const e of on) { const d = (e[0] - b[i * 3]) ** 2 + (e[1] - b[i * 3 + 1]) ** 2 + (e[2] - b[i * 3 + 2]) ** 2; if (d < dm) { dm = d; m = e; } } if (m) on.push([0, 0, 0, m[3], m[4], m[5], -1, i]); }
+      for (const e of on) { const i = e[7]; for (let q = 0; q < 3; q++) b[i * 3 + q] += e[3 + q]; tr.add((i / 3) | 0); } }
+    
+  }`;
 
 const T = checker('deli-stara-dirka'), CARS = process.argv[2] ? [process.argv[2]] : ['truck', 'lm', 'formula'];
 const srv = await serve(), browser = await launch();
@@ -66,6 +94,18 @@ try {
       for (const body of [0, 1]) { const q = c.filter(e => e.body === body);
         T.check(`truck: the wing goes down with a caved-in roof (${body ? 'nov način' : 'the default way'}), 2.5 cm off it at most`, q.length === 5 && q.every(e => e.feet >= 12 && e.sunk > 0.03 && e.gap.every(x => Math.abs(x) <= 0.025)), JSON.stringify(q));
         T.check(`truck: a pit repair brings the wing and the roof home (${body ? 'nov način' : 'the default way'})`, q.filter(e => e.home < 1e-3).length === 2, JSON.stringify(q.map(e => e.home))); } }
+    if (id === 'truck') { const c = await page.evaluate(async (src) => {
+      const ref = (0, eval)(src), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), g = window.__game, P = g.race.player, wait = () => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))), pos = (o) => o.geometry.attributes.position.array, out = [];
+      const els = Object.keys(P.m.def.mounts).filter(e => DELI.has(e) && e !== 'platisca'); if (g.pause) g.pause();
+      for (const body of [0, 1]) for (const [n, all] of [[1, 1], [7, 1], [12, 1], [1, 0], [12, 0]]) { Render.setCrash({ body }); P.roofDmg = 0; P.deli = all ? Object.fromEntries(els.map(e => [e, n])) : { krilo: n }; Render.attachRace(g.race);
+        let v = Render.viewOf(P); const copy = () => ({ oldDeli: { ids: v.oldDeli.ids, off: {}, mesh: { geometry: v.oldDeli.mesh.geometry.clone() } }, body: v.body }), A = copy(), B = copy(), r0 = pos(A.oldDeli.mesh).slice(), e = { body, n, all, diff: 0, moved: 0, old: [], now: [] }; let a0 = pos(v.body).slice();
+        for (const rd of [0.3, 0.6, 1]) { P.roofDmg = rd; await wait(); v = Render.viewOf(P); A.body = B.body = v.body; let t = performance.now(); ref(A, a0, clamp); e.old.push(+(performance.now() - t).toFixed(1)); t = performance.now(); Render.oldDeliRoof(B, a0); e.now.push(+(performance.now() - t).toFixed(1));
+          const bits = (o) => { const p = pos(o.oldDeli.mesh); return new Uint32Array(p.buffer, p.byteOffset, p.length); }, x = bits(A), y = bits(B); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) e.diff++; a0 = pos(v.body).slice(); }
+        const q = pos(B.oldDeli.mesh); for (let i = 0; i < q.length; i++) if (q[i] !== r0[i]) e.moved++; A.oldDeli.mesh.geometry.dispose(); B.oldDeli.mesh.geometry.dispose(); out.push(e); }
+      Render.setCrash({ body: 0 }); P.roofDmg = 0; return out; }, OLD_ROOF);
+      for (const body of [0, 1]) { const q = c.filter(e => e.body === body), ms = (k) => Math.max(...q.flatMap(e => e[k]));
+        console.log(`  truck, ${body ? 'nov način' : 'the default way'}: a step of the layer with the roof at most ${ms('old')} ms before the grid, ${ms('now')} ms now`);
+        T.check(`truck: the parts on the roof move bit for bit as before the grid (${body ? 'nov način' : 'the default way'})`, q.length === 5 && q.every(e => e.diff === 0 && e.moved > 100), JSON.stringify(q)); } }
     const m = await page.evaluate(async (id) => {
       const g = window.__game, P = g.race.player, wait = () => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))), d = { platisca: 3 }; if (P.m.def.mounts.krilo) d.krilo = 12;
       P.deli = d; Render.attachRace(g.race); if (g.resume) g.resume(); let v = Render.viewOf(P); const st = (w) => { w.updateMatrix(); return Array.from(w.matrix.elements, x => +x.toFixed(4)).join(); };
