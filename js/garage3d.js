@@ -8101,8 +8101,26 @@ const Garage3D = (function () {
     for (const k of ['position', 'normal', 'color']) { const a = A[k], s = a.itemSize, arr = new Float32Array(keep.length * 3 * s); keep.forEach((t, j) => arr.set(a.array.subarray(t * s, (t + 3) * s), j * 3 * s)); g.setAttribute(k, new THREE.BufferAttribute(arr, s, a.normalized)); }
     return g.applyMatrix4(Mb);
   }
-  function sidePart(F, cv, sd, front, lim) {
-    const g = sideGeo(F, cv, sd, front); if (!g) return null;
+  const sidePart = (F, cv, sd, front, lim) => carryPart(sideGeo(F, cv, sd, front), lim);
+  // (the old loft bodies with places (OLD_MOUNTS, js/core.js) draw their stock lamps in the body and in one tail mesh, no ranges for them:
+  // the head lamps by the boxes they stand in (js/render.js rallyGeometry, muscleGeometry, evGeometry; [x0, x1, y0, y1, |z|0, |z|1], the
+  // body's metres), the tail lamps the tail mesh's side (STRELA EV's one bar across: its half, cut at the car's middle))
+  const OLD_LAMP = { rally: [1.914, 1.996, 0.499, 0.651, 0.339, 0.661], muscle: [2.383, 2.393, 0.58, 0.78, 0.33, 0.74], ev: [2.295, 2.335, 0.395, 0.465, 0.465, 0.775] };
+  const oldLamp = (cv) => cv.M && !cv.M.kit && cv.M.def.mounts ? OLD_LAMP[cv.M.id] || null : null;
+  function oldLampPart(cv, sd, m, B) {   // (m: the mesh they are in; B: the box, none: all of it)
+    const G = m && m.geometry, A = G && G.attributes; if (!A || !A.position || !A.normal || G.index) return null;
+    const P = A.position.array, keep = [], inB = (t) => { for (let j = t * 3; j < t * 3 + 9; j += 3) { const z = Math.abs(P[j + 2]); if (P[j] < B[0] || P[j] > B[1] || P[j + 1] < B[2] || P[j + 1] > B[3] || z < B[4] || z > B[5]) return false; } return true; };
+    for (let t = 0; t + 2 < P.length / 3; t += 3) if (Math.max(P[t * 3 + 2] * sd, P[t * 3 + 5] * sd, P[t * 3 + 8] * sd) > 1e-4 && (!B || inB(t))) keep.push(t);
+    if (!keep.length) return null;
+    const g = new THREE.BufferGeometry(), Mb = new THREE.Matrix4(); let q = m; for (; q && q !== cv.v.bodyG; q = q.parent) { q.updateMatrix(); Mb.premultiply(q.matrix); } if (!q) return null;
+    for (const k of ['position', 'normal', 'color']) { const arr = new Float32Array(keep.length * 9), a = A[k]; if (a) keep.forEach((t, j) => arr.set(a.array.subarray(t * 3, t * 3 + 9), j * 9));
+      if (k === 'position') for (let i = 2; i < arr.length; i += 3) if (arr[i] * sd < 0) arr[i] = 0;
+      if (k === 'color' && !B) for (let i = 0; i < arr.length; i += 3) arr.set([0.75, 0.08, 0.07], i);   // (the tail mesh is white under its red material)
+      g.setAttribute(k, new THREE.BufferAttribute(arr, 3)); }
+    return carryPart(g.applyMatrix4(Mb), 0.9);
+  }
+  function carryPart(g, lim) {
+    if (!g) return null;
     g.computeBoundingBox(); const c = g.boundingBox.getCenter(new V3()), sz = g.boundingBox.getSize(new V3()); if (sz.length() > lim || sz.length() < 0.02) { g.dispose(); return null; }
     g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
     const w = new THREE.Group(), m = new THREE.Mesh(g, lampMatQ || (lampMatQ = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 }))); m.castShadow = true; w.add(m);
@@ -8110,6 +8128,7 @@ const Garage3D = (function () {
   }
   function lampPart(cv, sd) {
     const FL = fitOf(cv, 'zarometi'); if (FL && FL.own) return sidePart(FL, cv, sd, false, 1.7);   // (an old body's option: its layer's)
+    const OL = oldLamp(cv); if (OL) return oldLampPart(cv, sd, cv.v.body, OL);
     const b = cv.v.body, G = b && b.geometry, A = G && G.attributes, R = G && G.userData.ranges && G.userData.ranges[sd > 0 ? 'headR' : 'headL'];
     if (!R || !R.o || R.o[1] - R.o[0] < 3 || G.index || !A.position || !A.normal || !A.color) return null;
     const g = new THREE.BufferGeometry(), [a, e] = R.o, Mb = new THREE.Matrix4(); let q = b;
@@ -8123,6 +8142,7 @@ const Garage3D = (function () {
   // (a tail lamp to carry: the car's own stock one on side sd (its tail mesh's side, Render's userData.tail; the body's frame, its middle
   // the frame's origin as lampPart's). null: a car with no tail lamps (noTailGlow) or none on that side)
   function tailPart(cv, sd) {
+    if (oldLamp(cv)) return oldLampPart(cv, sd, cv.v.tail, null);
     const t = cv.v.tail, G = t && t.geometry, A = G && G.attributes, R = G && G.userData.tail && G.userData.tail[sd > 0 ? 'R' : 'L'];
     if ((cv.v.kit && cv.v.kit.noTailGlow) || !R || R[1] - R[0] < 3 || G.index || !A.position || !A.normal) return null;
     const g = new THREE.BufferGeometry(), [a, e] = R, Mb = new THREE.Matrix4(); let q = t;
@@ -8859,7 +8879,8 @@ const Garage3D = (function () {
       const F_H = Tm(tP.clone().sub(tS).addScaledVector(UP, lift)).multiply(FN), s1H = { ...plan.pre.s, y: plan.pre.s.y + lift };
       const w1 = new V3(s1H.x, 0, s1H.z), tipH = at(F_H).addScaledVector(UP, np.hs.y + 0.005), h = new V3(tipH.x - w1.x, 0, tipH.z - w1.z);
       if (h.lengthSq() < 1e-4) h.set(-S.out.x, 0, -S.out.z); h.normalize();
-      const d2 = new V3(h.x * 0.85, -0.53, h.z * 0.85).normalize(), P2H = poseAt(1, 'reach', tipH, d2) || poseAt(1, 'reach', tipH, new V3(h.x * 0.5, -0.87, h.z * 0.5));
+      const d2 = new V3(h.x * 0.85, -0.53, h.z * 0.85).normalize(), P2H = poseAt(1, 'reach', tipH, d2) || poseAt(1, 'reach', tipH, new V3(h.x * 0.5, -0.87, h.z * 0.5))
+        || [[0.2, 0], [0.85, 0.5], [0.85, -0.5], [0.4, 0.8], [0.4, -0.8], [0, 1], [0, -1]].reduce((q, [f, t]) => q || poseAt(1, 'reach', tipH, new V3(h.x * f - h.z * t, -0.7, h.z * f + h.x * t).normalize()), null);   // (none from the front: from above or a side)
       yield* par(camTo(VC, 0.6), armExt(0, s1H, plan.pre.ext, 0.5), (function* () {
         if (P2H) { const b = inv(tipM(P2H.s, TL.reach + P2H.ext)).multiply(F_H); yield* par(armExt(1, P2H.s, P2H.ext, 0.75), holdTo(1, b, 0.7)); }
         else { const qa = new THREE.Quaternion().setFromRotationMatrix(np.o.matrix), qb = new THREE.Quaternion().setFromRotationMatrix(F_H); yield* hop(np.o, at(np.o.matrix), qa, at(F_H), qb, 0.75); } })());

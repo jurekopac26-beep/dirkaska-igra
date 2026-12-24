@@ -529,16 +529,17 @@ try {
       && uR.info.upg.aero === 3 && fR.cart && !fR.cart.on && fR.parked && /KONČANO/.test(fR.chip) && rR.t <= 21, JSON.stringify({ fR, pR, t: rR.t, upg: uR.info.upg }));
     // the other parts by the arms (sklop 8): the fuel cap off the regal (the far arm's reach, on at the car's far side, the old one back onto
     // the regal); the LED headlamps out of their drawer (the trolley to the cabinet: the drawer out, the part onto its deck; then to the
-    // car's near side, the near arm's gripper puts them on, the old ones onto the trolley, off with it); the yellow ones out of the same
-    // drawer: the LED ones back into it on the trolley's way out
+    // car's near side, the near arm's gripper puts them on, the old ones onto the trolley, off with it): on a car whose stock lamps the
+    // game can't draw alone, the lorry, checked at the end of this part; the muscle car's stock lamps are its own pieces now (no grey parts
+    // case for them, on purpose), so its lamps go on by both arms as on a kit car (LAMP, lampOk), no trolley
     const zc = await page.evaluate(() => __garage.price('zamasek', ...__garage.findOpt('zamasek', 'Anodised red'))), u7 = await ui();
     await tap('rgl:FUEL CAP'); await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); await run(); const f4 = await fitOf(), u8 = await ui();
     T.check('the fuel cap bought off the regal (' + zc + ' 🪙): the far arm\'s reach takes it there (the regal in the picture), on at the car\'s far side, the old one back onto the regal, KONČANO; the arms parked',
       f4.log === 'plan,grab,swap,put' && f4.plan.regal && f4.plan.arm === 1 && f4.plan.tool === 'reach' && f4.plan.side === -1 && f4.plan.el === 'zamasek' && f4.old === 'regal' && f4.put === 'regal' && f4.ret >= 1 && !f4.stay && f4.parked && /KONČANO/.test(f4.chip)
       && u7.S.money - u8.S.money === zc && JSON.stringify(u8.S.cars.muscle.parts.zamasek) === JSON.stringify(await page.evaluate(() => __garage.findOpt('zamasek', 'Anodised red'))), JSON.stringify({ f4, paid: u7.S.money - u8.S.money }));
     await page.evaluate(() => { __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi', sel: __garage.findOpt('zarometi', 'LED') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); await run(); const f5 = await fitOf(), u9 = await ui();
-    T.check('the LED headlamps out of their drawer: the trolley to the cabinet (the part onto its deck), to the car\'s near side, the near arm\'s gripper puts them on (at the lamps on the nose, not the windscreen\'s foot), the old ones (stock: a parts case) onto the trolley and off with it, KONČANO',
-      f5.log === 'plan,cart.in,cart.loaded,cart.parked,grab,swap,put,cart.out' && f5.plan.hit && f5.plan.out[0] > 0.9 && f5.plan.at[0] > 2 && f5.plan.drawer && !f5.plan.regal && f5.plan.arm === 0 && f5.plan.tool === 'gripper' && f5.plan.side === 1 && f5.plan.el === 'zarometi' && f5.old === 'case' && f5.put === 'cart' && f5.cart && !f5.cart.on && f5.cart.load === 0 && f5.parked && /KONČANO/.test(f5.chip)
+    T.check('the LED headlamps out of their drawer for the stock ones: by both arms, the stock lamp drawn out as the car\'s own piece (no parts case) and laid into the drawer, the LED one put exactly where it goes (at the lamps on the nose, not the windscreen\'s foot), KONČANO',
+      lampOk(f5) && f5.plan.exact && f5.lamp.kN === 0 && f5.lamp.kO === 1 && f5.plan.hit && f5.plan.out[0] > 0.9 && f5.plan.at[0] > 2 && f5.plan.drawer && !f5.plan.regal && f5.plan.side === 1 && f5.plan.el === 'zarometi' && f5.parked && /KONČANO/.test(f5.chip)
       && u8.S.money > u9.S.money && !!u9.S.cars.muscle.parts.zarometi, JSON.stringify({ f5, paid: u8.S.money - u9.S.money }));
     await page.evaluate(() => { __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi', sel: __garage.findOpt('zarometi', 'Yellow') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); await run(); const f6 = await fitOf();
     // (the LED ones on the car and the yellow ones are both the car's own pieces now, no parts cases: the kit cars' show by both arms
@@ -680,6 +681,27 @@ try {
       && (await ui()).info.car === 'muscle', JSON.stringify({ r0: { car: r0.info.car, money: r0.S.money }, rb, r1: { money: r1.S.money, rent: r1.S.rent, go: r1.go }, rc }));
     T.check('RENT A CAR again while another car is rented: Najemi shown, the first car given back (its rent paid back: the difference taken), this one rented, the toast says so',
       sw.shown && sw.back && sw.rent === cab.free[1] && /vrnjen/.test(sw.toast), JSON.stringify(sw));
+    // (the muscle car's stock headlamps back: its own pieces out of the drawer, no parts case, no lamp among its parts any more; then the
+    // trolley to a drawer and a stock part as a parts case (once the muscle car's), on the lorry: its lamps are not drawn as pieces)
+    const lamps = async (n, el = 'zarometi') => { await page.evaluate(([n, el]) => { __garage.openMenu({ el, key: 'drw:' + el, sel: Array.isArray(n) ? n : n ? __garage.findOpt(el, n) : null }); if (!n) document.querySelector('#g-menu [data-tile="0,-1"]').click();
+      document.querySelector('#g-menu [data-mact="' + (n ? 'buy' : 'stock') + '"]').click(); }, [n, el]); await run(); return fitOf(); };
+    const f7 = await lamps(null), u10 = await ui();
+    T.check('↺ SERIJSKO on the muscle car: its stock headlamps in the arm as its own pieces, put exactly where they go, no parts case; no lamp among its parts any more',
+      lampOk(f7) && f7.plan.exact && f7.lamp.kO === 1 && /serijsko/i.test(f7.chip) && !u10.S.cars.muscle.parts.zarometi, JSON.stringify(f7));
+    await page.evaluate(() => { const S = __garage.S; __garage.pickCar('truck'); S.cars.truck.own = true; S.money += 20000; }); await run(); const u11 = await ui(), f8 = await lamps('LED'), u12 = await ui();
+    T.check('the LED headlamps of the lorry out of their drawer: the trolley to the cabinet (the part onto its deck), to the car\'s near side, the near arm\'s gripper puts them on, the old ones (stock: a parts case) onto the trolley and off with it, KONČANO',
+      f8.log === 'plan,cart.in,cart.loaded,cart.parked,grab,swap,put,cart.out' && f8.plan.hit && f8.plan.exact && f8.plan.real && f8.plan.out[0] > 0.9 && f8.plan.at[0] > 2 && f8.plan.drawer && !f8.plan.regal && f8.plan.arm === 0 && f8.plan.tool === 'gripper' && f8.plan.side === 1 && f8.plan.el === 'zarometi' && f8.old === 'case' && f8.put === 'cart' && f8.cart && !f8.cart.on && f8.cart.load === 0 && f8.parked && /KONČANO/.test(f8.chip)
+      && u11.S.money > u12.S.money && !!u12.S.cars.truck.parts.zarometi, JSON.stringify({ f8, paid: u11.S.money - u12.S.money }));
+    // (the other two old bodies with places: BURJA R7's round lamps, STRELA EV's half of the light bar; the tail lamps the same)
+    const od = {};
+    for (const id of ['rally', 'ev']) {
+      await page.evaluate((id) => { const S = __garage.S; __garage.pickCar(id); window.odOwn = S.cars[id].own; S.cars[id].own = true; S.money += 20000; }, id); await run();
+      od[id] = [await lamps('LED'), await lamps(null), await lamps([0, 0], 'zadnje_luci'), await lamps(null, 'zadnje_luci')];
+      await page.evaluate((id) => { __garage.S.cars[id].own = window.odOwn; }, id);
+    }
+    T.check('BURJA R7 and STRELA EV: head and tail lamps, an option for the stock ones and the stock ones back: each time the car\'s own pieces in the arm, handed over and put exactly where they go, no parts case',
+      Object.values(od).every(q => q.every(f => lampOk(f) && f.plan.exact)), JSON.stringify(od));
+    await page.evaluate(() => { __garage.S.cars.truck.own = false; __garage.pickCar('muscle'); }); await run();
   }
 
   // 4b. the cabinet's drawers (sklop 6d): the cabinet whole on an upright screen (every drawer on it), the eight drawers each tapped at
