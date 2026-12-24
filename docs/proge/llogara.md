@@ -56,4 +56,5 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 - **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.llogara`, `js/world-llogara.js`): svetel pas v senci hiš pri 2611 m izgine.
 - Hiš s to streho: 83; +498 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- **Živali pri ~3280 m**: raster zasedenosti (`js/world-zivali.js`) upošteva tudi napušč, zato je tam izbira mest drugačna: namesto čebelnjaka skladovnica, lisica in dva osla (kakovost VISOKA; skupaj z njimi +3468 oglišč in 2 mreži v celi progi). Nobena žival ni v hiši, na parkirišču ali na cesti (`tests/browser/llogara.test.mjs`).
 - [Prej/zdaj, 2611 m](../slike/realizem/strehe-llogara-2611-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `llogara` je treba osvežiti (`golden.yml`).
