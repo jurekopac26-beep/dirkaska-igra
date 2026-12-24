@@ -39,6 +39,7 @@
     const bankY = API.nrBankY || (() => 0), N = T.px.length, w = T.w, cw = T.curbW || 1, ds = T.ds;
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pit = (i, sd) => !!pd && sd === PSD && !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25));
+    const lead = (q) => !!pd && !!T.pitLead && q.lat * PSD > 0 && Math.abs(q.lat) < w + 8.4 && T.pitLead(q.i * ds) >= 0;   // (the pit's slowing-down and acceleration lanes, 7 m of asphalt past the edge: nothing grows on them)
     const gap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, N - d); };
     // the verge as the builder draws it (js/world-rbring.js rbVerge, with a banked corner's tilt): [offset, height above the road]
     const prof = (i, sd) => { const bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
@@ -56,7 +57,7 @@
         out = !!T.trI && T.trO[h][i] > 0,   // (def.traps: the raked sand only inside the trap's own outline)
         e0 = Math.max(w + ((T.kerbLR ? T.kerbLR[h] : T.curb || [])[i] ? cw : 0.05), out ? T.trI[h][i] : 0) + 0.5, e1 = out ? T.trO[h][i] - 0.5 : bar - (trap ? 1.0 : 0.45);
       const du = dune(i, sd, bar), g = hV(i);
-      const own = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && gap(q.i, i) * ds < 12 && q.dd <= 0 && Math.abs(q.lat) > e0 - 0.3 && Math.abs(q.lat) < bar - 0.3 && q.lat * sd > 0 && !excluded(x, z); };
+      const own = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && gap(q.i, i) * ds < 12 && q.dd <= 0 && Math.abs(q.lat) > e0 - 0.3 && Math.abs(q.lat) < bar - 0.3 && q.lat * sd > 0 && !lead(q) && !excluded(x, z); };
       // the strip between the kerb and the rail: on a trap the raked sand, elsewhere the mown grass
       if (e1 - e0 > 0.9) for (let k = 0, n = (e1 - e0) > 7 && !trap ? 2 : 1; k < n; k++) {
         const r0 = R(), o = e0 + R() * (e1 - e0), [x, z] = at(i, sd, o, (R() - 0.5) * step);
@@ -81,7 +82,7 @@
       for (let k = 0; k < 1; k++) {
         if (R() < 0.35) continue;
         const r0 = R(), o = bar + 0.45 + Math.pow(R(), 1.2) * 4.0, [x, z] = at(i, sd, o, (R() - 0.5) * step);
-        const q = nrNear(x, z); if (q.i < 0 || gap(q.i, i) * ds > 14 || Math.abs(q.lat) < bar + 0.35 || q.lat * sd < 0 || excluded(x, z)) continue;
+        const q = nrNear(x, z); if (q.i < 0 || gap(q.i, i) * ds > 14 || Math.abs(q.lat) < bar + 0.35 || q.lat * sd < 0 || lead(q) || excluded(x, z)) continue;
         const c = nrLC(x, z); if (c === 1 || c === 3 || (nrSlope && nrSlope(x, z) > 0.9)) continue;   // (the woods and the built-up places keep their own ground)
         const y = o < bar + 3.2 ? g(x, z) : nrGround(x, z), gg = o < bar + 3.2 ? g : nrGround;
         if (c === 2) {
