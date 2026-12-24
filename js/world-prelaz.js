@@ -61,7 +61,7 @@
       cars: [[0.85, 0.85, 0.83], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.24, 0.46], [0.62, 0.14, 0.12], [0.74, 0.72, 0.66]],
       roofs: [[0.3, 0.32, 0.34], [0.42, 0.26, 0.17], [0.24, 0.26, 0.28], [0.5, 0.48, 0.44]],   // (grey slate and metal, old larch shingles)
       sheep: 0, portal: 0, forest: 'larch', treeline: 2250, power: 1, shrubR: 120,
-      bkCap: 4, bkTol: 0, wlMin: 3, bkGrass: [0.64, 0.64, 0.4], bkRockDeg: [55, 60], fansK: 0.45,   // (the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4140 and ~4710 m, elsewhere grassy embankments: under them a bank of rock and dry grass; wlMin: a drop over 2.6 m on fewer sections than this gets no wall of its own, a lone 2 m patch of masonry in the slope; bkRockDeg: a bank steeper than these degrees is bare rock, no grass holds on it, between them the one passes into the other: the user's choice of 23. 12. 2026)
+      bkCap: 4, bkTol: 0, wlMin: 3, bkGrass: [0.64, 0.64, 0.4], bkRockDeg: [55, 60], bkEnd: 1, fansK: 0.45, bldH: 1,   // (bldH: the walls' heights from BD TOPO, def.bld; bkEnd: where a bank meets a wall's end only the coping goes on, no pale blade of earth up its face; the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4140 and ~4710 m, elsewhere grassy embankments: under them a bank of rock and dry grass; wlMin: a drop over 2.6 m on fewer sections than this gets no wall of its own, a lone 2 m patch of masonry in the slope; bkRockDeg: a bank steeper than these degrees is bare rock, no grass holds on it, between them the one passes into the other: the user's choice of 23. 12. 2026)
       treeFar: 90, plantR: [110, 70], shrubShadow: 0, roadChunk: 120,   // (#1456: beyond 90 m one tree spot in four, the pasture's plants to 110 m, the low shrubs without a shadow, the road in chunks twice as long: the phone's load)
       far: { lo: [0.42, 0.47, 0.28], hi: [0.6, 0.58, 0.54], dw: [0.24, 0.31, 0.18], snow: 2950, tree: [2250, 2050], fc: [0.16, 0.25, 0.13], rk: [2400, 2750], dwb: [2150, 2300, 2650, 2450] },
     },
@@ -1216,7 +1216,8 @@
           HS.put({ x: b.x, z: b.z, L: b.L0, W: b.W0, ang: b.ang, y0: hi, hh: b.station ? Math.max(4, sy - hi - 0.15) : b.h > 0 ? b.h : big ? 6.2 : 3.6, fl: b.station ? 2 : big ? 2 : 1, type: 'house', shape: b.station ? 3 : undefined, id: blds.indexOf(b), out: rec });
           if (b.station) b.station.roof = (rec.y0 != null ? rec.y0 : hi + 0.15) + Math.max(4, sy - hi - 0.15);
         } else {
-          const H1 = b.kind === 2 ? 6.2 : 3.2, st = vary(stone[nBld % 3], RB, 0.08), wd = vary(wood[nBld % 3], RB, 0.1), rf = vary(L.roofs[Math.floor(RB() * L.roofs.length)], RB, 0.08);
+          const hD = L.bldH && b.h > 0, H1 = hD ? b.h : b.kind === 2 ? 6.2 : 3.2, nR = hD && H1 > 5.6 ? Math.floor(H1 / 4) : 0, st = vary(stone[nBld % 3], RB, 0.08), wd = vary(wood[nBld % 3], RB, 0.1), rf = vary(L.roofs[Math.floor(RB() * L.roofs.length)], RB, 0.08);
+          // (L.bldH, Izoard: the walls as tall as the data's height, a window row on each 4 m of a tall one: the big house has two storeys there)
           // the house on the ground, as in reality: on a slope it is cut into the hillside by up to half its wall's height (the windows stay clear
           // of the ground on the uphill side), so its floor is ~0.25 m over the footprint's lowest corner, on a steeper plot half a wall's height
           // under the highest one; what then is left on the downhill side is the wall itself, on down to the ground in the house's own colour,
@@ -1238,8 +1239,8 @@
           else { const S1 = lo + 0.25 + H1 * 0.45;   // (the masonry storey's top: as tall over the downhill ground as on a flat plot, never taller; on a steeper plot the timber wall is the taller one)
             box(g, b.x, lo - 0.4, b.z, b.L, S1 - lo + 0.4, b.W, b.ang, st, null, true); box(g, b.x, S1 - 0.04, b.z, b.L, F0 + H1 - S1, b.W, b.ang, wd, null, true); }
           for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03), wx = b.x + c * u - s * v, wz = b.z + s * u + c * v;   // (windows on the long sides)
-            if (F0 + H1 * 0.55 < caGround(wx, wz) + 0.3) continue;   // (none with its sill in the ground: where the hillside rises over the footprint's corners)
-            box(g, wx, F0 + H1 * 0.55, wz, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); }
+            for (let r = 0; r < (nR || 1); r++) { const wy = nR ? F0 + r * H1 / nR + 1 : F0 + H1 * 0.55; if (wy < caGround(wx, wz) + 0.3) continue;   // (none with its sill in the ground: where the hillside rises over the footprint's corners)
+              box(g, wx, wy, wz, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); } }
           plLower(g, b, F0, lo, { SH: 2.9, sill: 1.0, w: 1.0, h: 0.9, col: [0.14, 0.17, 0.2], us: (len, long) => long ? (len < 7 ? [0] : [-len * 0.28, 0, len * 0.28]) : len < 6.5 ? [0] : [-len * 0.24, len * 0.24] });   // (the storeys under the floor on the downhill side: their windows, under the upper ones on the long sides, one or two on an end)
           if (L.hip && RB() < L.hip) hipRoof(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.32, b.ang, rf);   // (L.hip, Koror's: the share of houses under a hipped roof)
           else gable(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, pl || wd);
