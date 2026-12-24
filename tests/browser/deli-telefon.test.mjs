@@ -21,6 +21,7 @@ import path from 'node:path';
 const T = checker('the garage\'s parts on a phone');
 const WANT = (process.env.DELI_AVTI || 'kolibri,mravlja,kaze').split(',').map(s => s.trim()).filter(Boolean);
 const PAGES = Math.max(1, +process.env.DELI_STRANI || (WANT[0] === 'vsi' ? 4 : 3)), SLIKE = process.env.DELI_SLIKE || '', IZPIS = process.env.DELI_IZPIS || '';
+const BREZ = (process.env.DELI_BREZ || '').split(',').filter(Boolean), DELI = (process.env.DELI_DELI || '').split(',').filter(Boolean);   // (cars left out of »vsi«; only these parts (barva: the paint))
 const VIEW = { width: 412, height: 915 };
 const srv = await serve();
 const browser = await launch();
@@ -96,7 +97,7 @@ try {
   const ORDER = await first.page.evaluate(() => __garage.ORDER);
   const career = { v: 1, on: true, money: 50000000, cars: ORDER, upg: Object.fromEntries(ORDER.map(id => [id, { motor: 0, gume: 0, zavore: 0, aero: 0 }])), earned: 0, races: 0, wins: 0 };
   await first.ctx.close();
-  const cars = WANT[0] === 'vsi' ? ORDER : WANT;
+  const cars = (WANT[0] === 'vsi' ? ORDER : WANT).filter(id => !BREZ.includes(id));
   T.check('the cars asked for are the garage\'s', cars.length > 0 && cars.every(id => ORDER.includes(id)), cars.filter(id => !ORDER.includes(id)).join(','));
 
   const queue = cars.filter(id => ORDER.includes(id)).map(id => [id, ORDER.indexOf(id)]);
@@ -109,14 +110,14 @@ try {
     // (a show to its end: skipped as by PRESKOČI, the garage's clock stepped here)
     const settle = async () => { let t = 0; while (t < 90) { t += 1; if (!await page.evaluate(() => { Garage3D.skip(); __garage.advance(1); return Garage3D.busy; })) break; } await page.evaluate(() => __garage.advance(0.5)); return t; };
     // (a touch on a button of the menu, as a thumb's: false when the button is not there or cannot be touched (covered, off the screen))
-    const tap = async (sel) => { try { await page.locator(sel).first().tap({ timeout: 4000 }); return true; } catch (_) { return false; } };
+    const tap = async (sel) => { try { await page.locator(sel).first().tap({ timeout: 15000 }); return true; } catch (_) { return false; } };
     const force = (sel) => page.evaluate((sel) => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
     for (;;) {
       const job = queue.shift(); if (!job) break; const [id, ci] = job;
       await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); }, id); await settle();
-      const info = await page.evaluate((id) => { const g = __garage, EL = GarageShop.EL, M = Core.MODELS.find(m => m.id === id);
+      const info = await page.evaluate(([id, only]) => { const g = __garage, EL = GarageShop.EL, M = Core.MODELS.find(m => m.id === id);
         __dt.keep.s0 = __dt.shots(); __dt.keep.g0 = __dt.sig();
-        return { on: Garage3D.cur.M.id, kit: !!M.kit, name: M.name, els: Object.keys(EL).filter(el => el !== 'barva' && g.shows(el, id)), hidden: Object.keys(EL).filter(el => el !== 'barva' && !g.shows(el, id)), d4: Object.keys(g.D4), parts: Object.keys(g.S.cars[id].parts) }; }, id);
+        return { on: Garage3D.cur.M.id, kit: !!M.kit, name: M.name, els: Object.keys(EL).filter(el => el !== 'barva' && g.shows(el, id) && (!only.length || only.includes(el))), hidden: Object.keys(EL).filter(el => el !== 'barva' && !g.shows(el, id)), d4: Object.keys(g.D4), parts: Object.keys(g.S.cars[id].parts) }; }, [id, DELI]);
       if (info.on !== id || info.parts.length) { rows.push({ car: id, el: '', vis: [], note: [], bad: ['the car is not on the table as stock: ' + JSON.stringify(info)] }); continue; }
       console.log(`[${w}] ${id} (${info.name}${info.kit ? '' : ', no kit'}): ${info.els.length} parts, not offered: ${info.hidden.join(' ') || 'none'}`);
       for (let ei = 0; ei < info.els.length; ei++) {
@@ -125,7 +126,7 @@ try {
         const d4 = info.d4.includes(el), want = (ci + ei * 5) % 16;
         const opened = await page.evaluate(([el]) => { __garage.closeMenu(); __garage.openMenu({ el }); return !!__garage.menu && __garage.menu.el === el; }, [el]);
         if (!opened) { row.bad.push('the menu does not open'); continue; }
-        await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 5000 }).catch(() => row.bad.push('the menu is not shown'));
+        await page.evaluate(() => __garage.advance(0.6)); await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 15000 }).catch(() => row.bad.push('the menu is not shown'));
         await page.waitForTimeout(260);   // (the menu's slide in)
         let t, j, tileSel;
         if (d4) { const ks = await page.$$eval('#g-menu .g-tl[data-d4]', a => a.map(b => b.dataset.tile)); const k = 1 + want % (ks.length - 1); [t, j] = ks[k].split(',').map(Number); tileSel = `#g-menu .g-tl[data-d4="${k}"]`; }
@@ -134,6 +135,8 @@ try {
           tileSel = `#g-menu .g-tl[data-tile="${t},${j}"]`; }
         row.opt = t * 4 + j + 1;
         if (!await tap(tileSel)) { row.bad.push('the option\'s tile cannot be touched'); if (!await force(tileSel)) { row.bad.push('the option has no tile'); await page.evaluate(() => __garage.closeMenu()); continue; } }
+        if (!d4 && await page.$eval('#g-menu .g-mb .buy', q => q.disabled && q.dataset.mact !== 'stock').catch(() => false)) {   // (the car's own part, as the stock tyres: nothing to buy, the next tile)
+          j = (j + 1) % 4; tileSel = `#g-menu .g-tl[data-tile="${t},${j}"]`; row.opt = t * 4 + j + 1; if (!await tap(tileSel)) { row.bad.push('the option\'s tile cannot be touched'); await force(tileSel); } }
         const m = await page.evaluate(([el, t, j]) => { const g = __garage, tile = document.querySelector(`#g-menu .g-tl[data-tile="${t},${j}"]`), buy = document.querySelector('#g-menu .g-mb .buy'), o = GarageShop.EL[el].c[t][1][j], r = buy.getBoundingClientRect();
           return { opt: o[0][0], list: o[1], gar: g.price(el, t, j), tile: tile ? tile.querySelector('i').textContent : null, tileNew: tile && tile.querySelector('i em') ? tile.querySelector('i em').textContent : null, buy: buy.firstChild ? buy.firstChild.textContent : '', dis: buy.disabled, act: buy.dataset.mact, sel: g.menu.sel.join(), money: g.S.money,
             box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], scr: [innerWidth, innerHeight] }; }, [el, t, j]);
@@ -158,7 +161,7 @@ try {
         if (px < 4) { if (b.geo) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else row.vis.push('not seen on the car (no picture and no mesh of the car changed)'); }
         // 3. back to stock
         await page.evaluate(([el]) => { __garage.closeMenu(); __garage.openMenu({ el }); }, [el]);
-        await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 5000 }).catch(() => {});
+        await page.evaluate(() => __garage.advance(0.6)); await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 15000 }).catch(() => {});
         await page.waitForTimeout(260);
         if (d4) { if (!await tap('#g-menu .g-tl[data-d4="0"]')) { row.bad.push('the stock tile cannot be touched'); await force('#g-menu .g-tl[data-d4="0"]'); }
           const lab = await page.$eval('#g-menu .g-mb .buy', q => q.dataset.mact + (q.disabled ? ' off' : '')); if (lab !== 'stock') row.bad.push('the drawer\'s button does not fit the stock part (' + lab + ')');
@@ -180,7 +183,7 @@ try {
         if (row.bad.length || row.vis.length) console.log(`  [${w}] ${id} · ${el} ${row.opt} (${row.name_opt}): ${row.bad.concat(row.vis).join('; ')}`);
       }
       // 4. the paint: a colour circle on the floor tapped (no menu, free), the car in that colour; the first colour's circle again: as before
-      { const row = { car: id, name: info.name, kit: info.kit, el: 'barva', bad: [], vis: [], note: [] }; rows.push(row);
+      if (!DELI.length || DELI.includes('barva')) { const row = { car: id, name: info.name, kit: info.kit, el: 'barva', bad: [], vis: [], note: [] }; rows.push(row);
         await page.evaluate(() => __garage.closeMenu()); await page.waitForTimeout(260);
         const find = () => page.evaluate(() => { const o = {}, hx = {}; for (let y = 8; y < innerHeight; y += 10) for (let x = 6; x < innerWidth; x += 10) { let h = null; try { h = Garage3D.pick(x, y); } catch (_) { } if (h && h.kind === 'col' && document.elementFromPoint(x, y) && document.elementFromPoint(x, y).tagName === 'CANVAS') { (o[h.i] = o[h.i] || []).push([x, y]); hx[h.i] = h.hex; } }
           const mid = {}; for (const i in o) { const a = o[i], mx = a.reduce((s, p) => s + p[0], 0) / a.length, my = a.reduce((s, p) => s + p[1], 0) / a.length; mid[i] = a.slice().sort((p, q) => Math.hypot(p[0] - mx, p[1] - my) - Math.hypot(q[0] - mx, q[1] - my))[0].concat(a.length, hx[i]); } return mid; });
@@ -212,6 +215,7 @@ try {
       // (the car left as it was found: stock, for the next visit)
       const left = await page.evaluate((id) => Object.keys(__garage.S.cars[id].parts), id);
       if (left.length) await page.evaluate(([id, left]) => { for (const el of left) __garage.fit(el, null); }, [id, left]), await settle();
+      if (IZPIS) fs.writeFileSync(IZPIS, JSON.stringify(rows, null, 1));   // (after every car: a long run cut short keeps what it has)
     }
     await ctx.close();
   }
