@@ -55,7 +55,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zarometi: { x: 6.032, y0: 0.9, lean: 0, zc: 0.88, yc: 0.9, s: 0.95, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
       maska: { x: 6.032, y0: 0.62, lean: 0, yc: 0.62, w: 1.36, h: 0.18, comb: 2, part: 'bumperF' },
-      zadnje_luci: { x: -5.988, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -5.992, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       barva: {}, luc_pod_avtom: {}, gume: {},
       // (K105, to the KOLIBRI's level where a coach really has the part: docs/deli/lastovka.md) the indicators under the head lamps, on
