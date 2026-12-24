@@ -735,10 +735,11 @@
   /* ---- the cog railway at the summit: the station beside the summit house, a train at the platform, the track down the east face ----
      (own random stream) */
   function pkCog(K) {
-    const R = rng(9202), { scen, excl, sFin } = K, ic = T.idx(sFin + 62), hd = T.hd[ic] + Math.PI, tx = Math.cos(hd), tz = Math.sin(hd), nx = -tz, nz = tx, o = T.br[ic] + 3.8;
+    const R = rng(9202), { scen, excl, sFin } = K, ic = T.idx(sFin + 62), osm = T.def.id === 'pikes' && K.osmV, hd = osm ? T.hd[T.idx(sFin)] + Math.atan2(0.972, -0.235) : T.hd[ic] + Math.PI, tx = Math.cos(hd), tz = Math.sin(hd), nx = -tz, nz = tx, o = T.br[ic] + 3.8;
     // station frame: on the outside of the last bend, straight along the road's heading there (in view ahead while the cars brake); u runs down the line
     // (from the buffer stop by the car park towards the south), v to its right (towards the road); the platform is on the far side
-    const at = (u, v) => [T.px[ic] + T.nx[ic] * o + tx * u + nx * v, T.pz[ic] + T.nz[ic] * o + tz * u + nz * v];
+    // the paved road: the station where OpenStreetMap has it, at the edge of the summit beyond the car park, and the line's own course from there (below)
+    const [ox, oz] = osm ? osm(158, -20.5) : [T.px[ic] + T.nx[ic] * o, T.pz[ic] + T.nz[ic] * o], at = (u, v) => [ox + tx * u + nx * v, oz + tz * u + nz * v];
     const uB = -17, uP0 = -16.5, uP1 = 17, kS = uP1 - uB + 3;   // buffer stop, platform ends, the last level sample of the line
     // the line (1 m steps): straight and level through the station, then steered down the east face past the summit sign, parallel to the road
     // below it and slowly drifting away (in view while the cars climb the last straight); it ends where it would meet the road or another landmark
@@ -750,11 +751,13 @@
       return false; };
     { let [x, z] = at(uB, 0), h = hd;
       // past 150 m it turns away from the road down the east face, as the real line does (OSM), and runs on until it is out of the chase view
+      const way = osm && [[148, 22], [140, 54], [134, 72], [129, 87], [123, 101], [111, 126], [95, 149], [52, 199], [-95, 373]].map(p => osm(p[0], p[1])); let wq = 0;   // (OpenStreetMap: the line behind the visitor center and down the east side)
       for (let d = 0; d <= 420; d++) { const ex = -Math.sin(h) * 1.8, ez = Math.cos(h) * 1.8;
         if (d > kS && [0, 1, -1].some(a => blocked(x + ex * a, z + ez * a))) break;
         X.push(x); Z.push(z); Hd.push(h); if (d > kS) { const q = pkNear(x, z); if (d > 150 && q.dd > 120) break;
           const j = T.idx(q.i * T.ds - 12), L = 27 + 0.12 * (Math.min(d, 150) - kS) + 0.9 * Math.max(0, d - 150), a = Math.atan2(T.pz[j] + T.nz[j] * L - z, T.px[j] + T.nx[j] * L - x);
-          h += clamp(Math.atan2(Math.sin(a - h), Math.cos(a - h)), -1 / 30, 1 / 30); }
+          if (way && wq < way.length - 1 && Math.hypot(way[wq][0] - x, way[wq][1] - z) < 8) wq++;
+          const b = way ? Math.atan2(way[wq][1] - z, way[wq][0] - x) : a; h += clamp(Math.atan2(Math.sin(b - h), Math.cos(b - h)), -1 / 30, 1 / 30); }
         x += Math.cos(h); z += Math.sin(h); } }
     // its height: level through the station, then the ground under the rails smoothed from above: dips are bridged, humps followed
     const n = X.length, gC = new Float32Array(n), gM = new Float32Array(n), Y = new Float32Array(n);
@@ -849,7 +852,7 @@
       (x, y) => { rect(x, y, 512, 128, '#121316'); for (let k = 0; k < 3; k++) poly(x + k * 26, y, [[18, 104], [40, 24], [54, 24], [32, 104]], '#e02a1f'); rect(x + 110, y + 104, 380, 8, '#e02a1f'); txt('COLORADO', x + 300, y + 62, 46, '#fff', 390, 1); },
       (x, y) => { rect(x, y, 512, 128, '#f2c230'); poly(x, y, [[12, 106], [62, 20], [112, 106]], '#13306b'); poly(x, y, [[47, 46], [62, 20], [77, 46], [62, 38]], '#fff'); txt('4301 m', x + 316, y + 68, 74, '#13306b', 370); },
       (x, y) => { rect(x, y, 512, 128, '#1b2f6e'); rect(x, y + 6, 512, 10, '#f2c230'); rect(x, y + 112, 512, 10, '#f2c230'); ring(x + 62, y + 64, 29, 20, '#0c0c0e'); ring(x + 62, y + 64, 12, 6, '#9aa0a8'); txt('ROCKY MOUNTAINS', x + 306, y + 66, 68, '#fff', 380); },
-      (x, y) => { rect(x, y, 512, 128, '#1f8f3a'); for (const dx of [0, 44]) { poly(x + dx, y, [[14, 104], [40, 58], [66, 104]], '#f5e23a'); poly(x + dx, y, [[20, 74], [40, 24], [60, 74]], '#f5e23a'); } txt('GLEN COVE', x + 312, y + 68, 68, '#fff', 370); },
+      (x, y) => { rect(x, y, 512, 128, '#1f8f3a'); for (const dx of [0, 44]) { poly(x + dx, y, [[14, 104], [40, 58], [66, 104]], '#f5e23a'); poly(x + dx, y, [[20, 74], [40, 24], [60, 74]], '#f5e23a'); } txt(T.def.id === 'pikes' ? 'SUMMIT' : 'GLEN COVE', x + 312, y + 68, 68, '#fff', 370); },
       (x, y) => { rect(x, y, 512, 128, '#4a2c1a'); rect(x + 26, y + 44, 58, 62, '#f0dcb4'); cx.strokeStyle = '#f0dcb4'; cx.lineWidth = 9; cx.beginPath(); cx.arc(x + 86, y + 74, 15, -1.4, 1.4); cx.stroke(); rect(x + 20, y + 106, 70, 8, '#f0dcb4'); txt('14,115 FT', x + 306, y + 68, 70, '#f0dcb4', 380); },
       (x, y) => { rect(x, y, 512, 128, '#f4f4f2'); rect(x, y, 512, 10, '#d8261e'); rect(x, y + 118, 512, 10, '#d8261e'); poly(x, y, [[8, 106], [56, 24], [82, 68], [94, 50], [122, 106]], '#d8261e'); poly(x, y, [[44, 46], [56, 24], [69, 46], [57, 56]], '#fff'); txt('PIKES PEAK', x + 316, y + 68, 68, '#111', 360); },
     ];
@@ -1134,6 +1137,7 @@
       const r = 2 + R() * 3.5, n = 7, a0 = R() * TAU, c = vary([0.9, 0.91, 0.96], R, 0.08), cr = vary([0.74, 0.72, 0.72], R, 0.08), ps = [];
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.6 + R() * 0.5) * (k % 2 ? 1 : 1.25), px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr; ps.push([px, pkGround(px, pz) + 0.08, pz]); }
       if (ps.some(p => pkNear(p[0], p[2]).dd < 1.5)) continue;
+      if (T.def.id === 'pikes') { const [cx, cz] = K.osmV(66, -36); if (Math.hypot(x - cx, z - cz) < 30) continue; }   // (not on the summit's car park)
       if (PK_REDKO) {   // (the same drift with a ragged edge and a flat top, in the ground's material)
         const m = 2 * n, on = (k, f, dy) => { const p = ps[(k >> 1) % n], u = ps[((k >> 1) + 1) % n], e = k & 1 ? 0.5 : 0, w = f * (k & 1 ? 0.75 + 0.4 * hsh(p[0], p[2]) : 0.8 + 0.2 * hsh(p[2], p[0])), px = x + (p[0] + (u[0] - p[0]) * e - x) * w, pz = z + (p[2] + (u[2] - p[2]) * e - z) * w; return [px, pkGround(px, pz) + dy, pz]; }, ga = K.flatAt(x, z)[0], top = [x, y + 0.16 + r * 0.05, z], cI = sh(c, 1.02), dn = [x, y - 50, z];
         for (let k = 0; k < m; k++) { const k1 = (k + 1) % m, a = on(k, 1, 0.05), b = on(k1, 1, 0.05), e = on(k1, 0.72, 0.13), d = on(k, 0.72, 0.13);
@@ -1382,12 +1386,12 @@
       for (let s = a0 + 5; s < a1; s += 23) { const side = R() < 0.5 ? 1 : -1, [x, z] = fr(s, side).at(0, 2.2 + R() * 2); if (free(x, z, 0.6) && pkSlope(x, z) < 0.8) flag(x, z, 4.6 + R() * 1.2); }   // single flags by the barriers
     }
 
-    /* the Summit Visitor Center (2021) on the summit house's pad left of the road: long and low, set into the slope, stone walls, a band of dark
+    /* the Summit Visitor Center (2021) on its pad (K.padH: left of the gravel road, right of the paved one as in OpenStreetMap): long and low, set into the slope, stone walls, a band of dark
        glass towards the road, a big glass front and a terrace facing the view, a flat green roof with a raised clerestory */
     {
-      const pd = K.padH, ih = pd.i, hd = T.hd[ih], tx = T.tx[ih], tz = T.tz[ih], nx = T.nx[ih], nz = T.nz[ih];   // +n: towards the road
-      const at = (a, b) => [pd.x + tx * a + nx * b, pd.z + tz * a + nz * b], Lb = 34, Db = 12, c0 = -2.5, y0 = pd.h + 0.15, H = 4.6;
-      const g = scen.get(pd.x, pd.z), B = (a, b, y, sa, sy, sb, col, top) => { const [x, z] = at(a, b); box(g, x, y, z, sa, sy, sb, hd, col, top, true); };
+      const pd = K.padH, { hd, tx, tz, nx, nz, k: SC } = pd;   // +n: towards the road; SC: its size (paved road: 51 x 18 m and the terrace, nearer the real one)
+      const at = (a, b) => [pd.x + (tx * a + nx * b) * SC, pd.z + (tz * a + nz * b) * SC], Lb = 34, Db = 12, c0 = -2.5, y0 = pd.h + 0.15, H = 4.6;
+      const g = scen.get(pd.x, pd.z), B = (a, b, y, sa, sy, sb, col, top) => { const [x, z] = at(a, b); box(g, x, y, z, sa * SC, sy, sb * SC, hd, col, top, true); };
       const stn = [0.5, 0.45, 0.41], stnL = [0.6, 0.55, 0.5], glass = [0.1, 0.13, 0.16], glassR = [0.2, 0.26, 0.3], mull = [0.3, 0.3, 0.31], roofG = [0.33, 0.42, 0.2];
       let lo = 1e9; for (let a = -Lb / 2; a <= Lb / 2; a += 4) for (let b = c0 - Db / 2 - 6; b <= c0 + Db / 2; b += 3) lo = Math.min(lo, gy(...at(a, b)));
       B(0, c0 - 3, lo - 0.5, Lb + 1, y0 - lo + 0.5, Db + 6.4, stn, [0.62, 0.6, 0.57]);   // the plinth under the building and its terrace, down to the slope
@@ -1417,8 +1421,8 @@
       // flat roof (the cameras look down), and a stone monument by the road just past the line, facing the arriving cars
       B(-8.3, c0 + Db / 2 + 0.07, y0 + 2.78, 15.5, 1.18, 0.14, [0.24, 0.18, 0.12]);
       { const [x, z] = at(-8.3, c0 + Db / 2 + 0.17); tq(x, y0 + 2.9, z, nx, nz, 15, 0.94, [0, 192, 1024, 256], 0); }
-      { const [x, z] = at(0.5, c0 + 5.95); tq(x, y0 + H + 0.58, z, nx, nz, 29, 1.81, [0, 192, 1024, 256], PI / 2); }   // (flat, its top away from the road)
-      { const [x, z] = at(0, c0); K.CR.block(x, z, Lb + 2, Db + 14, hd); }
+      { const [x, z] = at(0.5, c0 + 5.95); tq(x, y0 + H + 0.58, z, nx, nz, 29 * SC, 1.81 * SC, [0, 192, 1024, 256], PI / 2); }   // (flat, its top away from the road)
+      { const [x, z] = at(0, c0); K.CR.block(x, z, (Lb + 2) * SC, (Db + 14) * SC, hd); }
     }
     { const Fm = fr(K.sFin + 17, -1), [fx, fz] = Fm.dir(PI + 0.35), ux = fz, uz = -fx, W = 7.2, Hs = 1.8, tl = 0.75;
       const clear = (v) => { const [x, z] = Fm.at(0, v); for (let p = 0; p <= 4; p++) for (let q = 0; q <= 16; q++) { const a = -1.4 + p * 0.5, b = -4.1 + q * 0.5125; if (pkNear(x + fx * a + ux * b, z + fz * a + uz * b).dd < 1.5) return false; } return true; };   // (the plinth's whole footprint clear of the barrier line)
@@ -1977,11 +1981,11 @@
         put(s, sd, 1.6, 2.6, 1.4, 2.1); put(s + 5, -sd, 3.5, 9, 2.2, 3.3); if (k % 4 === 0) put(s + 3, sd, 11, 28, 3, 4.5); }   // bigger ones behind them (the upper part of the view), the biggest farther out
     }
 
-    /* ---- the timing & scoring tower just past the finish line, on the Summit Visitor Center's side between the finish crowd and the center: three storeys, the top one
+    /* ---- the timing & scoring tower just past the finish line, left of the road: three storeys, the top one
        the glazed control room with a balcony towards the road (officials watching the line), "TIMING & SCORING" on the fascia, the big results screen facing the
        arriving cars; the block turned a little towards the road ---- */
     {
-      const side = K.padH.lat < 0 ? -1 : 1, th = 0.5, L = 6.2, D = 4.4, bw = 1.3;
+      const side = -1, th = 0.5, L = 6.2, D = 4.4, bw = 1.3;
       let tw = null;
       for (const [sa, sb] of [[14, 26], [4, 13.5]]) for (let vc = 3.5; vc <= 9 && !tw; vc += 0.25) for (let s = sFin + sa; s <= sFin + sb && !tw; s += 0.5) {   // (the nearest the road that fits: in view of the chase camera; else just past the finish gantry, when the Visitor Center's monument stands in the first spot)
         const F = fr(s, side), [cx, cz] = F.at(0, vc), e1 = F.dir(PI + th), e2 = F.dir(1.5 * PI + th), P = (a, b) => [cx + e1[0] * a + e2[0] * b, cz + e1[1] * a + e2[1] * b], pts = [], pb = [];
@@ -3275,8 +3279,8 @@
       for (let q = 0; q < 7; q++) { const a = -21 + q * 7 + (R() - 0.5); let b = -22; while (b < -15.5 && !clear(...padAt(a, b), 0.8)) b += 0.5; const [x, z] = padAt(a, b); if (clear(x, z, 0.8)) pole(x, z, k++); } }
 
     // the chimney: a steel flue on the visitor center's roof (at its far end, away from the road); its smoke rises and drifts with the wind
-    const smk = (() => { const pd = K.padH, ih = pd.i, tx = T.tx[ih], tz = T.tz[ih], nx = T.nx[ih], nz = T.nz[ih], x = pd.x + tx * 12.5 + nx * -5.2, z = pd.z + tz * 12.5 + nz * -5.2, y0 = pd.h + 0.15 + 4.6 + 0.5, g = at(x, z);
-      box(g, x, y0, z, 1.2, 0.35, 1.2, T.hd[ih], [0.36, 0.36, 0.37], null, true); cyl(g, x, y0 + 0.3, z, 0.26, 2.5, 7, [0.66, 0.67, 0.7]); cyl(g, x, y0 + 2.8, z, 0.42, 0.18, 7, [0.3, 0.3, 0.32], [0.14, 0.14, 0.15]);
+    const smk = (() => { const pd = K.padH, { hd, tx, tz, nx, nz, k } = pd, x = pd.x + (tx * 12.5 + nx * -5.2) * k, z = pd.z + (tz * 12.5 + nz * -5.2) * k, y0 = pd.h + 0.15 + 4.6 + 0.5, g = at(x, z);
+      box(g, x, y0, z, 1.2, 0.35, 1.2, hd, [0.36, 0.36, 0.37], null, true); cyl(g, x, y0 + 0.3, z, 0.26, 2.5, 7, [0.66, 0.67, 0.7]); cyl(g, x, y0 + 2.8, z, 0.42, 0.18, 7, [0.3, 0.3, 0.32], [0.14, 0.14, 0.15]);
       return [x, y0 + 3.0, z]; })();
 
     // the scenery chunks with the new parts merged in (their shadows: pkOpsCast, by the same list)
@@ -4204,7 +4208,7 @@
     return { moc: W.MOC, tla: PKVG, drevesa: PKLT };
   }
   function* buildPikes(scene, tex, opts) {
-    const R = rng(7311), N = T.N, w = T.w, dens = opts.density || 1;
+    let R = rng(7311); const N = T.N, w = T.w, dens = opts.density || 1;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: pkGround, camFloor: pkGround, props: [], farClip: true, ownTex: [] };   // (farClip: nothing past the fog is drawn; it is all fog colour there anyway)
     pkPrep();
@@ -4213,7 +4217,15 @@
     // flat ground: the paddock below the start, the car park at the summit (behind the road's end), the summit house's plot
     P.pads.push({ x: T.px[0] - T.tx[0] * 18, z: T.pz[0] - T.tz[0] * 18, r: 30, h: T.hy[0] - 0.3 });
     const padE = { x: T.px[iE] + T.tx[iE] * 30, z: T.pz[iE] + T.tz[iE] * 30, r: 28, b: 36, h: T.hy[iE] - 0.3 }; P.pads.push(padE);
-    const padH = (() => { const i = T.idx(sFin + 44), lat = -(T.bl[i] + 4 + 7.5); return { i, lat, x: T.px[i] + T.nx[i] * lat, z: T.pz[i] + T.nz[i] * lat, r: 19, h: T.hy[i] - 0.3 }; })(); P.pads.push(padH);   // the summit house, left of the road after the line
+    // the summit house, left of the road after the line (hd, tx, tz, nx, nz: its own frame, +n towards the road; k: its size)
+    const padH = (() => { const i = T.idx(sFin + 44), lat = -(T.bl[i] + 4 + 7.5); return { i, k: 1, hd: T.hd[i], tx: T.tx[i], tz: T.tz[i], nx: T.nx[i], nz: T.nz[i], x: T.px[i] + T.nx[i] * lat, z: T.pz[i] + T.nz[i] * lat, r: 19, h: T.hy[i] - 0.3 }; })(); P.pads.push(padH);
+    // the asphalt road: the Summit Visitor Center where OpenStreetMap has it (way 449246543): right of the road, its front 24 m from the axis, its middle 82 m past the line (metres along the
+    // road's heading at the line and to its right; the footprint is ~76 x 49 m); the level ground on the left stays, the car park's loop (way 1449906435) runs there; and level ground under
+    // the cog railway's station at the edge of the summit (ways 1013894005 and the two tracks beside it)
+    const osmV = (() => { const i = T.idx(sFin); return (a, b) => [T.px[i] + T.tx[i] * a + T.nx[i] * b, T.pz[i] + T.tz[i] * a + T.nz[i] * b]; })();
+    if (T.def.id === 'pikes') { const i = T.idx(sFin), [x, z] = osmV(82, 32), [cx, cz] = osmV(158, -20.5), h = T.hy[T.idx(sFin + 50)] - 0.3;
+      Object.assign(padH, { i, k: 1.5, hd: T.hd[i] + Math.PI, tx: -T.tx[i], tz: -T.tz[i], nx: -T.nx[i], nz: -T.nz[i] }); P.pads[P.pads.length - 1] = { x: padH.x, z: padH.z, r: 19, h: padH.h };
+      Object.assign(padH, { x, z, r: 22, h }); P.pads.push(padH, { x: cx, z: cz, r: 15, b: 14, h: T.hy[iE] - 0.3 }); }
     const rastje = pkRastje(T.def);   // (Realizem G: after the flat pads, before any ground colour or height is asked)
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -4507,9 +4519,14 @@
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.2) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; rock(scen.get(bx, bz), bx, T.hy[iE] + 0.2, bz, 1.0, 0.8, 0.9, R() * TAU, vary([0.58, 0.5, 0.45], R, 0.1), R, 0.3); }
       // the summit's visitor centre stands on its own flat pad (built in pkLandmarks2); its visitors in front of it, towards the road
-      { const { x: hx, z: hz, i: ih } = padH, nx = T.nx[ih], nz = T.nz[ih];
-        excl.push({ x: hx, z: hz, r: 24 });
-        for (let k = 0; k < 14; k++) { const a = (R() - 0.5) * 30, b = -padH.lat - T.bl[ih] - 1.2 - R() * 2.6, px = hx + T.tx[ih] * a + nx * b, pz = hz + T.tz[ih] * a + nz * b; if (pkNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); } }
+      { const { x: hx, z: hz, tx, tz, nx, nz, k: K1 } = padH;
+        if (T.def.id === 'pikes') { const p0 = P.pads.find(p => p.r === 19); excl.push({ x: p0.x, z: p0.z, r: 24 }); }   // (the car park on the left)
+        excl.push({ x: hx, z: hz, r: 24 * K1 });
+        for (let k = 0; k < 14; k++) { const a = (R() - 0.5) * 30 * K1, b = 11.5 - 1.2 - R() * 2.6 + (K1 - 1) * 3.5, px = hx + tx * a + nx * b, pz = hz + tz * a + nz * b; if (pkNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); } }
+      if (T.def.id === 'pikes') {   // the car park left of the road (OpenStreetMap, way 1449906435): two rows of cars facing each other (no draws from R)
+        for (let k = 0; k < 18; k++) { const v = k % 9, up = k > 8, h1 = crH(k, 3, 51), h2 = crH(k, 5, 52); if (h1 < 0.2) continue;
+          const [px, pz] = osmV(34 + v * 3 + (h2 - 0.5) * 0.4, up ? -29.2 : -22.6), n = pkNear(px, pz); if (n.dd < 3) continue;
+          carPk(px, pz, T.hd[T.idx(sFin)] + (up ? 1 : -1) * Math.PI / 2 + (h1 - 0.6) * 0.1, vary(fans[Math.floor(h2 * fans.length)], () => h1, 0.2)); } }
       // summit sign by the road just past the line: a board on posts leaning back, facing the arriving cars (readable from the high cameras)
       const [sx, sz, si] = onSide(sFin + 24, 1, 5.4), sy = pkGround(sx, sz), gs = scen.get(sx, sz), tl = 0.95, W2 = 9, H2 = W2 / 8;
       for (const o of [-3.8, 3.8]) { const px = sx + T.nx[si] * o, pz = sz + T.nz[si] * o; box(gs, px, sy, pz, 0.28, 1.3, 0.28, T.hd[si], [0.36, 0.24, 0.14]); box(gs, px + T.tx[si] * H2 * Math.sin(tl), sy, pz + T.tz[si] * H2 * Math.sin(tl), 0.28, 1.25 + H2 * Math.cos(tl), 0.28, T.hd[si], [0.36, 0.24, 0.14]); }
@@ -4544,6 +4561,10 @@
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];   // a drop: 2.8 m within 9 m of the barrier, or a fall-off farther out (a flat shelf, then the slope down to the leg below)
         for (const d of [5, 9, 14, 19, 25, 31]) { const o = side * (bar + d);
           if (pkGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 9 ? 2.8 : 2.8 + (d - 9) * 0.33)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+      // the rails of the course as it was before its terrain followed the elevation model: the crash rail (js/data/ograje.js) stood there, so it stays, and it is drawn
+      // (samples from-to; Glen Cove's two car park mouths stay open, pkMouths; where the new terrain falls away besides, the rule above adds a rail)
+      for (const [sd, L] of [[0, [[2152, 2171]]], [1, [[72, 91], [217, 217], [414, 414], [544, 595], [654, 665], [814, 835], [856, 859], [1100, 1111], [1134, 1163], [1838, 1847], [1866, 1887], [2044, 2053], [2112, 2119], [2146, 2181], [2218, 2221],
+        [2268, 2273], [2390, 2416], [2466, 2481], [2526, 2574], [2966, 3021]]]]) for (const [a, b] of L) for (let i = a; i <= b; i++) need[sd][i] = 1;
       const iS0 = T.idx(sStart + 64), iS1 = T.idx(sFin - 44), steel = [0.78, 0.8, 0.82], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
       // round 5: weathering (old runs dull and rusty, rust streaks running down from the bolts), a few rails bent outward at the hairpins, reflectors on the
       // posts (out.pkGlow: one mesh with the lit windows, glowing at dusk and at night; built in pkFans5); hashes only, R is not drawn from
@@ -4599,7 +4620,7 @@
     yield;
 
     /* ---- the real course's landmarks and race-day details (each in its own function above, on its own random stream: R is not drawn from) ---- */
-    const K = { root, out, tex, dens, N, w, P, scen, noShadow, flatAt, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, mk,
+    const K = { root, out, tex, dens, N, w, P, scen, noShadow, flatAt, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, osmV, mk,
       mats: { tMat, aMat, sMat, matV },
       putPerson: (x, z, ro, col, staff) => crowdPut(CR, x, pkGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col, staff }, 1) };   // (staff: a marshal or a photographer, kept on the real tracks: World's fansOn)   // a spectator facing ro (no draws from R)
     pkLandmarks(K);
@@ -4651,7 +4672,7 @@
     {
       const bushC = [[0.13, 0.25, 0.11], [0.17, 0.28, 0.12], [0.21, 0.28, 0.11]], tuftC = [[0.5, 0.5, 0.26], [0.58, 0.54, 0.3], [0.44, 0.46, 0.22]], graniteC = [[0.54, 0.44, 0.39], [0.48, 0.42, 0.39], [0.58, 0.48, 0.43]], greyC = [0.44, 0.43, 0.41];
       // the rocks' shapes, lichen, scree and snow, the undergrowth: own streams (Q, U); R keeps its sequence (skip: the draws the old boulders made), so everything stands where it did
-      const Q = rng(9433), U = rng(9436), nat = out.pkNat = { kin: 0, jun: 0, log: 0, krum: 0, block: 0, scree: 0, lee: 0, skipU: 0, screeAt: [], dv: 0 },   // (counts, for the tests and the screenshot tools)
+      let Q = rng(9433); const U = rng(9436), nat = out.pkNat = { kin: 0, jun: 0, log: 0, krum: 0, block: 0, scree: 0, lee: 0, skipU: 0, screeAt: [], dv: 0 },   // (counts, for the tests and the screenshot tools)
         skip = (k) => { for (let q = 0; q < k; q++) R(); }, sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
       const lichO = valueNoise2(9434, 1.4), lichG = valueNoise2(9435, 2.2), orange = [0.8, 0.5, 0.17], sage = [0.58, 0.63, 0.44], blk = [0.2, 0.19, 0.18];
       const sc = (p, yb, yt, col, up) => {   // a rock vertex's colour: darker at the foot, lichen blotches (orange, pale sage green, a few black streaks) where the weather reaches
@@ -4759,6 +4780,7 @@
             if (pkNear(bx, bz).dd >= sz * 0.6 + 0.3) round(g, bx, y + sz * 0.1, bz, sz * 0.6, 0.7, c2); }
         }
       }
+      if (T.def.id === 'pikes') { R = rng(2376796038); Q = rng(2380260893); }   // (streams of their own from here on: the crags along the whole road do not move when something is built or taken away at the summit)
       // granite outcrops and crags where the slope is steep: weathered blocks, split blocks and stacked tors, a scree fan below
       for (let s = 10; s < T.len - 10; s += 16) for (const side of [-1, 1]) {
         if (R() < 0.5) continue;
