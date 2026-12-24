@@ -21,3 +21,15 @@ Brez imen resničnih oseb, polnega emaila in odstotkov porabe v repo. Ure ljublj
 - naključna izbira vozila, instanciran model na vrsto, poenostavljena različica za daleč;
 - ob trku zadeto vozilo dobi cel model z vizualno škodo kompleta.
 Delaj na ločeni veji promet-avti-osnova s svojim osnutkom PR v promet-avti. Gneča (#1192, #1214) je prva prednost: odziva v gneči ne poslabšaj, izmeri klice risanja in oglišča (perf). Če povezava zahteva spremembo trkov ali fizike, je ne delaj, ampak jo zapiši v PR za partyslo. Šele potem svoje vozilo. Ostalih 11 sej dela samo svoja vozila.
+
+## Šipe (#2098 K136)
+
+Odločitev uporabnika: ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem še ena; vse šipe so razbite, preden je vozilo uničeno. Skupna koda je v `js/core.js` (`PANE`, `paneStep`), vozilo ima svoj seznam `sipe` (tabela `SIPE` v `js/cars/promet.js`: sredina šipe vzdolž avta, izmerjena na zgrajeni karoseriji skupaj z datoteko `-x.js`).
+
+- Vsako od 12 vozil ima šest šip, po eno za vsako sliko šipe, ki jo izris pozna: `W` vetrobran, `R` zadnja šipa, `DL`/`DR` šipi sprednjih vrat, `QL`/`QR` zadnje stransko steklo.
+- Vrstni red: poči šipa, ki je najbližje udarcu (v nos vetrobran, nato sprednja vrata; v zadek zadnja šipa, nato zadnji stranski; v bok najprej ta stran).
+- Popis po resnici in kaj se zdaj razbije skupaj (izris ima samo šest slik šip, `xtPanes` v `js/render.js`):
+  - majhno fiksno steklo pred sprednjimi vrati (vsi razen MALI X in OSTRI; pri ENOPROSTORCU in TERENCU večje) se razbije s sliko `QL`/`QR`;
+  - zadnja vrata in tretje stransko okno (ENOPROSTOREC, KARAVAN, TERENEC, LIMUZINA) sta ena slika `QL`/`QR`;
+  - steklena streha vozila ELEKTRICNI: sprednji del se razbije z vetrobranom, zadnji z zadnjo šipo.
+- Fizika vožnje, škoda in meje trkov so nespremenjene (`tests/sipe-vsa-vozila.test.js`, razdelka 2b in 3). Slike: `docs/slike/sipe-k136/`.
