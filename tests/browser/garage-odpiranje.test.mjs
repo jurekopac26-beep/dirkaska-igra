@@ -46,17 +46,17 @@ try {
   }
 
   // 2. real taps on the Zlatica: a rear door (cut out of the shell), a pop-out rear side window
-  const tp = await page.evaluate(async () => { const g = __garage, M = Core.MODELS.find(m => m.id === 'zlatica'); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M }));
+  const tp = await page.evaluate(async () => { const g = __garage; g.S.cars.zlatica.own = true; g.pickCar('zlatica');   // (the garage's own car on the table: a part's menu previews the garage's car)
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
     const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
     const R = {}; await adv(1.5);
     const tap = async (f) => { g.closeMenu(); await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2); return { key: h.key, part: h.part }; };
     const rear = (h) => h.key === 'car:door' && /^door2/.test(h.part || ''), pop = (h) => h.key === 'car:win' && /^S[LR]$/.test(h.part || '');
-    R.d1 = await tap(rear); R.o1 = Garage3D.openAll; R.menu1 = g.menu ? g.menu.el : null;
+    R.car = Garage3D.cur.M.id; R.d1 = await tap(rear); R.o1 = Garage3D.openAll; R.menu1 = g.menu ? g.menu.el : null;
     g.closeMenu(); Garage3D.openPart(null); await adv(2); R.o2 = Garage3D.openAll;
     R.w1 = await tap(pop); R.s1 = Garage3D.winState; R.w2 = await tap(pop); R.s2 = Garage3D.winState;
     g.closeMenu(); await adv(1); return R; });
-  T.check('a tap on a rear door of the Zlatica: the door opens (the garage\'s own tap), shut again by openPart()', !!tp.d1 && tp.o1[tp.d1.part] === 1 && !Object.values(tp.o2).some(k => k > 0), JSON.stringify([tp.d1, tp.o1, tp.menu1, tp.o2]));
+  T.check('a tap on a rear door of the Zlatica: the door opens (the garage\'s own tap), shut again by openPart()', tp.car === 'zlatica' && !!tp.d1 && tp.o1[tp.d1.part] === 1 && !Object.values(tp.o2).some(k => k > 0), JSON.stringify([tp.d1, tp.o1, tp.menu1, tp.o2]));
   T.check('a tap on a rear side window: it pops out, a second tap shuts it', !!tp.w1 && tp.s1[tp.w1.part] === 1 && !!tp.w2 && tp.s2[tp.w1.part] === 0, JSON.stringify([tp.w1, tp.s1, tp.w2, tp.s2]));
 
   // 3. damage and parts
