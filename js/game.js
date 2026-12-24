@@ -1020,8 +1020,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     aero: 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.'
   };
   // the career's price of an upgrade, from level `from` to `to`: the garage's (B488, the user's choice 23. 12. 2026: the garage's prices
-  // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, the same for every car
-  const upgPrice = (part, from, to) => GarageShop.upgPrice(part, from, to);
+  // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, dearer on a dear car (B665)
+  const upgPrice = (part, from, to) => GarageShop.upgPrice(part, from, to, Core.MODELS[S.car].id);
   function upgEffect(id, lv) {
     if (!lv) return tr('serijsko');
     const U = {}; U[id] = lv; const m = Core.upgMods(U), pc = (x) => '+' + Math.round((x - 1) * 100) + '\u00a0%';

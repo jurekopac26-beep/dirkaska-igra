@@ -1,0 +1,57 @@
+// The upgrades' prices and parts (js/garage-shop.js, B665), without a browser: the price grows with the car's (x1 up to 50.000 coins, x3 the
+// dearest), never faster than the prizes won in it (Core.careerCarK); the levels dearer one by one; the parts a level bought in the game
+// fits are worth no more than was paid, whatever the car had (every pair of levels from every kind of set, bought in the garage or not),
+// and give exactly that level; the tyres always the level's cheapest; a car with a level's parts drives as with the old ones.
+//   node tests/cene-nadgradenj.test.js
+// @run with ^js/(garage-shop|core)\.js$|^js/data/deli\.js$
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+let n = 0, bad = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${!ok && detail ? ' — ' + detail : ''}`); };
+const src = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+for (const f of src.slice(0, src.indexOf('js/core.js') + 1)) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
+const G = vm.runInThisContext('GarageShop'), Core = vm.runInThisContext('Core'), K = ['motor', 'gume', 'zavore', 'aero'];
+const cars = Core.MODELS.filter(m => !m.retired).map(m => m.id).sort((a, b) => Core.CAREER.car[a] - Core.CAREER.car[b]);
+const lp = (id) => K.map(k => [1, 2, 3].map(l => G.levelPrice(k, l, id)));
+
+// 1. the prices
+check('the cars up to 50.000: the shop\'s prices (580/1.320/3.070, 400/850/1.300, 200/1.500/9.000, 250/600/1.100)', cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => JSON.stringify(lp(id)) === '[[580,1320,3070],[400,850,1300],[200,1500,9000],[250,600,1100]]'), JSON.stringify(lp('levs')));
+{ let ok = true, why = '';
+  cars.forEach((id, i) => { const f = G.carK(id), a = lp(id), b = i ? lp(cars[i - 1]) : null;
+    if (!(f >= 1 && f <= 3 && f <= Core.careerCarK(id) + 1e-9)) { ok = false; why = id + ' ' + f; }
+    a.forEach((L, k) => L.forEach((p, l) => { if (l && p <= L[l - 1]) { ok = false; why = id + ' ' + K[k] + ' ' + L; } if (b && p < b[k][l]) { ok = false; why = id + ' under ' + cars[i - 1] + ' ' + K[k] + l; } })); });
+  check('every car: x1 .. x3, no more than its prizes grow; each level dearer than the one below, no car cheaper than a cheaper car', ok, why); }
+check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPrice('motor', 3, 'skorpijon') === 9210, JSON.stringify(lp('skorpijon')));
+check('the looks cost the same on every car', Object.keys(G.EL).filter(el => !G.EL[el].k).every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => G.price(el, t, j, 'skorpijon') === o[1]))));
+
+// 2. the parts
+const lvOf = (k, parts) => { if (k === 'gume') return parts.gume ? parts.gume[0] : 0; let s = 0; for (const el in parts) s += G.EL[el].c[parts[el][0]][1][parts[el][1]][3]; return G.LV[k].filter(v => s >= v).length; };
+const val = (id, L) => L.reduce((s, [el, v]) => s + G.price(el, v[0], v[1], id), 0);
+let seed = 7; const rnd = (m) => { seed = (seed * 48271) % 2147483647; return seed % m; };
+{ let ok = true, why = '', runs = 0;
+  for (const id of ['mravlja', 'kaze', 'titan', 'skorpijon']) for (const k of K) { const els = Object.keys(G.EL).filter(el => G.EL[el].k === k);
+    for (let r = 0; r < 60; r++) {   // (a car whose parts were bought in the garage: some on it, some taken off; then up level by level in the game)
+      let on = {}; const own = []; const has = (el, t, j) => own.some(([e, v]) => e === el && v[0] === t && v[1] === j);
+      if (r) for (const el of els) for (let q = rnd(3); q > 0; q--) { const v = [rnd(G.EL[el].c.length), 0]; v[1] = rnd(G.EL[el].c[v[0]][1].length); if (k === 'gume' && !v[0]) continue; if (!has(el, v[0], v[1])) own.push([el, v]); if (rnd(2)) on[el] = v; }
+      let paid = val(id, own), from = lvOf(k, on);
+      while (from < 3) { const to = from + 1 + rnd(3 - from), q = G.levelSet(k, from, to, id, on, has); runs++;
+        paid += G.upgPrice(k, from, to, id);
+        for (const [el, v] of q.out) own.splice(own.findIndex(([e, w]) => e === el && w[0] === v[0] && w[1] === v[1]), 1);
+        for (const el in q.parts) if (!has(el, q.parts[el][0], q.parts[el][1])) own.push([el, q.parts[el]]);
+        if (lvOf(k, q.parts) !== to || val(id, own) > paid) { ok = false; why = JSON.stringify({ id, k, from, to, on, q, worth: val(id, own), paid }); }
+        on = q.parts; from = to; } } }
+  check(`a level bought in the game: its parts give exactly that level and all the car's parts are never worth more than was paid (${runs} purchases)`, ok && runs > 1000, why); }
+check('from stock the parts are worth exactly the price', cars.every(id => K.every(k => [1, 2, 3].every(l => { const q = G.levelSet(k, 0, l, id, {}, () => false); return !q.out.length && val(id, Object.entries(q.parts)) === G.levelPrice(k, l, id); }))));
+check('the tyres of a level as before on every car (1.: Premium, 2.: semi-slick, 3.: slick), also when the car has dearer ones', cars.every(id => [1, 2, 3].every(l => JSON.stringify(G.levelSet('gume', 0, l, id, {}, () => true).parts) === '{"gume":[' + l + ',0]}')));
+
+// 3. the driving: the same car with the old and the new parts of a level (Core.Car with the levels, as the race builds it)
+{ const OLD = { motor: [{ cip: 6 }, { cip: 6, turbo: 3 }, { cip: 6, turbo: 9 }], aero: [{ aero: 1 }, { aero: 7 }, { aero: 9 }], zavore: [{ zavore: 4 }, { zavore: 8 }, { zavore: 13 }], gume: [{ gume: 5 }, { gume: 9 }, { gume: 13 }] };
+  const pick = (c) => JSON.stringify([c.m.mass, c.m.kw, c.m.Tmax, c.m.cDrag, c.I, c.arc, c.brakeG, c.upgGrip || 1, c.dTy, c.dLower || 0, c.upgM || c.up || 0]);
+  let ok = true, why = '';
+  for (const id of ['levs', 'titan', 'skorpijon']) for (const k of K) for (const l of [1, 2, 3]) { const m = Core.MODELS.find(q => q.id === id), upg = Object.assign({ motor: 0, gume: 0, zavore: 0, aero: 0 }, { [k]: l }), neu = {}, q = G.levelSet(k, 0, l, id, {}, () => false).parts; for (const el in q) neu[el] = q[el][0] * 4 + q[el][1] + 1;
+    const a = pick(new Core.Car(m, { id: 0, upg, deli: OLD[k][l - 1] })), b = pick(new Core.Car(m, { id: 0, upg, deli: neu })); if (a !== b) { ok = false; why = id + ' ' + k + l + ' ' + a + ' ' + b; } }
+  check('a level drives the same with the parts fitted before B665 and with the new ones (mass, power, drag, grip, brakes)', ok, why); }
+
+console.log(bad ? `FAIL: ${bad} of ${n} checks` : `all ${n} checks OK`);
+process.exit(bad ? 1 : 0);
