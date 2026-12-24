@@ -504,7 +504,7 @@ Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `d
 
 **Odgovorjeno 23. 12. 2026: C, polno**; vklopljeno v veji `dodelava/ujarras-odgovori-2312` (na novi višini ceste največ 179 klicev in 510 tisoč oglišč, `tests/browser/perf.test.mjs`).
 
-Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
+Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli. **Odgovorjeno (`ujarras-vozilo`, zapisano 24. 12. 2026): B, z modro lučjo na strehi, brez oznak in napisov**; na veji `proge/ujarras-faza-3-2412`.
 
 ## Preklic
 

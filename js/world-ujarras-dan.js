@@ -20,7 +20,8 @@
    Options (docs/vprasanja.md, Odločitve; World.ext.ujarrasDan.moznost, or ?dan=A in the address):
    'A' what the sources name: the closures, the marshal posts, the rescue vehicles, the cones, the start and the finish;
    'B' (closest to the sources) A + the spectators' places in green tape and the forbidden outsides of the two big bends in red
-       and white, a few people at the lookout, canopies at the start and the finish, a plain light pick-up at four closures, drums;
+       and white, a few people at the lookout, canopies at the start and the finish, a plain light pick-up at four closures, drums; a blue light bar on
+       that pick-up's roof (the user's choice, 24. 12. 2026: ujarras-vozilo B; the sources do not give the police vehicles' look);
    'C' (default, the user's choice, 23. 12. 2026) B + what is usual at such a race but has no source for this road: steel crowd fences at the start and the finish (for the tape),
        tyres round the outside of the tight bends, umbrellas and fire extinguishers at the posts, a first aid canopy and a recovery pick-up
        at the lookout, two portable cabins at the start. */
@@ -37,7 +38,7 @@
     const M = want === 'A' || want === 'B' ? want : 'C', B = M !== 'A', C = M === 'C';
     const R = rng(22401), { scen, excluded, CR } = ctx, gy = API.vrGround, near = (x, z) => API.vrNear(x, z).dd, slope = API.vrSlope;
     const sStart = T.startS, sFin = T.finishS, sMax = (T.N - 3) * T.ds, PI = Math.PI;
-    const WHITE = [0.93, 0.93, 0.9], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7], POLE = [0.5, 0.5, 0.52], RED = [0.84, 0.1, 0.08];
+    const WHITE = [0.93, 0.93, 0.9], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7], POLE = [0.5, 0.5, 0.52], RED = [0.84, 0.1, 0.08], BLUE = [0.07, 0.26, 0.92];
     const STAKE = [0.52, 0.4, 0.26], GREEN = [0.16, 0.64, 0.3], TYRE = [0.17, 0.17, 0.18], HIO = [1, 0.5, 0.08];
     const CELESTE = [0.52, 0.74, 0.93], CRUZ = [0.86, 0.13, 0.11];   // the traffic police's light blue shirt; the ambulance crew's red
     const TENTS = [[0.9, 0.9, 0.88], [0.2, 0.42, 0.72], [0.2, 0.55, 0.36]];   // canopies: one colour each
@@ -47,7 +48,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z);
-    let nObj = 0, nStaff = 0, nFan = 0, nClosed = 0, nPost = 0;
+    let nObj = 0, nStaff = 0, nFan = 0, nClosed = 0, nPost = 0, nLight = 0;
 
     // a point 'ex' beyond the barrier line on 'side' at s (min: at least this far off the centre line)
     const pt = (s, side, ex, min) => { const q = crAt(clamp(s, 2, sMax)), o = side * Math.max((side > 0 ? q.br : q.bl) + ex, min || 0), x = q.px + q.nx * o, z = q.pz + q.nz * o;
@@ -131,6 +132,10 @@
     const cabin = (p, col) => { const g = G(p.x, p.z), y = lowY(p, 0.7) - 0.02;   // a portable cabin: one light colour, a white roof
       box(g, p.x, y, p.z, 1.15, 2.2, 1.15, p.rot, col, lite(col, 1.08), true); box(g, p.x, y + 2.2, p.z, 1.25, 0.1, 1.25, p.rot, WHITE, null, true); nObj++; };
     const car = (p, rot, col, kind) => { parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind); nObj++; };
+    // a blue light bar across the roof of a pick-up (parkedCar's kind 5: its roof is 1.58 m up, from 0.3 m behind its middle to 0.78 m
+    // before it) on a grey foot; no lettering
+    const blueLight = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02 + 1.58, x = p.x + Math.cos(rot) * 0.24, z = p.z + Math.sin(rot) * 0.24;
+      box(g, x, y, z, 0.2, 0.05, 1.0, rot, POLE, null, true); box(g, x, y + 0.05, z, 0.28, 0.14, 1.2, rot, BLUE, lite(BLUE, 1.25), true); nLight++; };
     const rescue = (p, rot) => {   // the ambulance: a white van, an orange band, a red and white light bar
       const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], RED, true); box(g, p.x, y + 0.78, p.z, 4.5, 0.2, 1.93, rot, HIO, null, true); nObj++;
@@ -166,7 +171,7 @@
       officer: for (const sd of [first, -first]) for (const dt of [2.2, 3.4, 4.6]) { const p = sp(S, tc + dt, sd * (edge(tc + dt, sd) + 0.55)); if (taken(p.x, p.z, 0.3)) continue;
         if (man(p.x, p.z, -p.tx, -p.tz, CELESTE, 0, true, true)) { claim(p, 0.35); break officer; } }
       if (B && S.k % 2 === 0) for (const sd of [-first, first]) { const p = sp(S, tc + 8.5, sd * (edge(tc + 8.5, sd) + 1.5));
-        if (near(p.x, p.z) < 2.4 || stub(p.x, p.z, 1.1) || taken(p.x, p.z, 2.3) || rough(p.x, p.z, 2) > 1.2) continue; claim(p, 2.3); car(p, p.rot + PI, CARS[0], 5); break; }
+        if (near(p.x, p.z) < 2.4 || stub(p.x, p.z, 1.1) || taken(p.x, p.z, 2.3) || rough(p.x, p.z, 2) > 1.2) continue; claim(p, 2.3); car(p, p.rot + PI, CARS[0], 5); blueLight(p, p.rot + PI); break; }
       if (put) nClosed++;
     }
 
@@ -224,7 +229,7 @@
       vehicles(Math.min(sMax, s1 + 12), B ? 3 : 2, -sd, 5.5, 0);
       for (const side of [-1, 1]) for (let k = 0; k < 3; k++) trafficCone(pt(Math.min(sMax, s1 + 8 + k * 2.4), side, 0.35));
     }
-    ctx.out.ujarrasDan = dan.last = { moznost: M, obj: nObj, staff: nStaff, fans: nFan, zapore: nClosed, postaje: nPost };   // (read by the tools)
+    ctx.out.ujarrasDan = dan.last = { moznost: M, obj: nObj, staff: nStaff, fans: nFan, zapore: nClosed, luci: nLight, postaje: nPost };   // (read by the tools)
   };
   dan.moznost = 'C';
   World.ext.ujarrasDan = dan;
