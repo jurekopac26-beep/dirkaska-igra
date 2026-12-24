@@ -6,7 +6,7 @@ LASTOVKA je imela do 24. 12. 2026 10 svojih mest (`krilo` na zadnjem robu strehe
 
 ## Na raven KOLIBRIJA (24. 12. 2026, K105)
 
-Mest: **10 → 29 od 38**; pregled `node tests/deli-pregled.test.js lastovka` 14/15 (zadnji luči ne visita več: mesto `zadnje_luci` je 20 mm za črno ploščo kot pri TITANU; ostanejo stare napake, ki jih je prej zakrival izpis prvih treh: `relijske_luci` 5–8 15 mm pred nosom in skriti deli `vzmeti`, `amortizerji`, `stabilizatorji`, `akumulator`, `turbo`, `filter_zraka`).
+Mest: **10 → 29 od 38**; pregled `node tests/deli-pregled.test.js lastovka` 15/15. Skriti deli imajo oporo: `vzmeti` in `amortizerji` stojijo na podstavkih na tleh nad osmi (`perch`), `stabilizatorji` v objemkah na tleh, `akumulator` na tleh, `turbo` ob boku motorja, `filter_zraka` na polici z nosilcem od motorja (`arm`); `relijske_luci` 5–8 so na nosu, njihove noge na odbijaču; zadnji luči imata mesto 20 mm za črno ploščo kot pri TITANU.
 
 Popravek po pregledu (24. 12. 2026): `nalepke` so dvignjene nad beli zamah (`lift: 0.0045`) in na strehi stojijo ob štartni številki; `crte` na strehi dobijo podlago v barvi laka (`base`), da so vidne na vseh lakih; plavuti `antena` stojijo levo ob številki (`side: true`).
 

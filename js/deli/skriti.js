@@ -7,9 +7,11 @@
    tyre smoke's colour (DELI.dim: render.js, the drift's smoke).
    mounts (look units): filter_zraka, akumulator, turbo, cip { x, y, z } where it sits (its foot's middle;
    akumulator back: true, x its foot's rear edge; turbo twin: [dz1, dz2] the twin snails' (13-16) places across, from z, ic: [x, y, z]
-   the bigger intercooler's (8, 10, 15) foot's middle, none: in front of the turbo); vzmeti, amortizerji,
+   the bigger intercooler's (8, 10, 15) foot's middle, none: in front of the turbo; filter_zraka arm: the engine's side (|z|)
+   beside a filter with no inner wing by it, its tray at y on an arm from there (none: on the wing), LASTOVKA's); vzmeti, amortizerji,
    stabilizatorji, dim_gum {} (at the wheels: K.arches, K.hw; in: how far inboard of the hub the strut stands, top: its top's height;
    vzmeti seat: the coils' foot, a number or [front, rear] (K.rw + 0.04 if not given; a high body over low arms, GOZDAR's: on the arm, on the axle);
+   vzmeti, amortizerji perch: the height of the floor under them, a perch from there up to the strut's foot (none: in the arch), LASTOVKA's;
    stabilizatorji floor: the height of the floor under the bars, a number or [front, rear], K.rw - 0.06 if not given;
    dim_gum w: the rear tyre's width, its inner wall the band's place (none: look.wheels.w; MRAVLJA's wider rear tyres)) */
 (function () {
@@ -26,6 +28,10 @@
     const { x, y } = m, P = [WHT, RED, GRN, BLU][n - 1];
     // a box w wide: its outer side where the stock drum's is (r 0.085: on the inner wing, not through it into the wheel well)
     const zb = (w) => Math.sign(m.z) * (Math.abs(m.z) + 0.08 - w / 2), z = m.z;
+    if (m.arm != null) {   // (arm: the engine's side: a tray under the filter on an arm from the engine, a cradle under a cone)
+      const x1 = n === 10 ? x + 0.21 : x + 0.14; box(K, (x - 0.17 + x1) / 2, y - 0.02, z, x1 - x + 0.17, 0.021, 0.3, AL); box(K, x, y - 0.02, (z + Math.sign(z) * (m.arm - 0.15)) / 2, 0.1, 0.04, Math.abs(z) - m.arm - 0.11, AL);
+      if (n === 13 || (n >= 5 && n <= 10)) box(K, n === 10 ? x + 0.2 : x - 0.03, y, z, 0.04, 0.045, n === 7 ? 0.24 : 0.12, AL);
+    }
     if (n <= 4) { box(K, x, y, zb(0.2), 0.24, 0.07, 0.2, DK); box(K, x, y + 0.07, zb(0.2), 0.2, 0.012, 0.16, P); return; }   // (a panel in the stock box)
     const cone = (cx, cz, col, s) => { cyl(K, [cx + 0.04 * s, y + 0.1, cz], [cx - 0.1 * s, y + 0.1, cz], 0.075 * s, col, { r2: 0.055 * s, capB: CHR }); cyl(K, [cx + 0.04 * s, y + 0.1, cz], [cx + 0.14, y + 0.1, cz], 0.04, AL); };
     const duct = (cz, col, r) => cyl(K, [x + 0.12, y + 0.1, cz], [x + 0.32, y + 0.12, z * 0.4], r || 0.035, col);   // (the intake: from the filter to the engine's top)
@@ -73,15 +79,17 @@
   }
   // ================================================================ at the wheels: the springs, the dampers, the anti-roll bars, the tyres' smoke
   const wheels = (K, fn) => { for (const A of K.arches) for (const sd of [-1, 1]) fn(A.x, sd, A === K.arches[0]); };
+  const perch = (K, x, y, z, m) => { if (m.perch != null) box(K, x, m.perch, z, 0.13, y - m.perch + 0.001, 0.13, AL); };   // (perch: the floor's height: the strut's seat on it)
   function vzmeti(K, n, m) {
     const low = DELI.effect('vzmeti', n).lower || 0, k = 3, col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], ti = m.in || 0.13, top = (m.top || 0.66) - low;
     wheels(K, (x, sd, front) => { const z = sd * (K.hw - ti), y0 = m.seat == null ? K.rw + 0.04 : [].concat(m.seat)[front ? 0 : [].concat(m.seat).length - 1], h = (top - y0) / (k * 2 - 1);   // (seat: the coils' foot on a low arm)
-      for (let i = 0; i < k; i++) cyl(K, [x, y0 + i * 2 * h, z], [x, y0 + (i * 2 + 1) * h, z], 0.06, col, { capA: null, capB: null });   // (its coils: bands with gaps)
-      cyl(K, [x, y0 - 0.01, z], [x, top, z], 0.036, DK, { n: 4, capA: null, capB: null }); });   // (the strut inside)
+      for (let i = 0; i < k; i++) cyl(K, [x, y0 + i * 2 * h, z], [x, y0 + (i * 2 + 1) * h, z], 0.06, col, { capA: m.perch == null ? null : col, capB: null });   // (its coils: bands with gaps; on a perch each closed onto the strut)
+      cyl(K, [x, y0 - 0.01, z], [x, top, z], 0.036, DK, { n: 4, capA: null, capB: null }); perch(K, x, y0, z, m); });   // (the strut inside)
   }
   function amortizerji(K, n, m) {
     const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1], ti = (m.in || 0.13) + 0.005, top = m.top || 0.66;
     wheels(K, (x, sd) => { const z = sd * (K.hw - ti), y0 = K.rw + 0.02;
+      perch(K, x, y0, z, m);
       cyl(K, [x, y0, z], [x, y0 + (top - y0) * 0.6, z], 0.032, col, { capA: null });
       cyl(K, [x, y0 + (top - y0) * 0.6, z], [x, top + 0.02, z], 0.012, CHR, { n: 4, capA: null, capB: null });
       if (n >= 6) box(K, x, top - 0.02, z, 0.06, 0.03, 0.06, n >= 13 ? GOLD : AL);   // (its top mount, adjustable)

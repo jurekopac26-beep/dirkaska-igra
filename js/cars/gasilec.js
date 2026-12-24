@@ -79,7 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (skriti deli) the four on the engine's top under the cab; the springs and the dampers at the frame's rails over the axles, the
       // bars on them
       filter_zraka: { x: 1.8, y: 1.13, z: -0.15 }, akumulator: { x: 1.55, y: 1.2, z: 0.15 }, turbo: { x: 2.3, y: 1.2, z: 0.15, twin: [-0.12, 0.02] }, cip: { x: 2.1, y: 1.2, z: -0.15 },
-      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.94 }, dim_gum: {},
+      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: [0.94, 0.78] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): two lofts, the cab (doors with their glass, the windscreen; its front face the
     // grille) and the low front module under it (the bumper with four lamps, the steps, the front wheel's arch); the equipment body, the

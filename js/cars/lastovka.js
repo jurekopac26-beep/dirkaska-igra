@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the sides ahead of the door's line and on the rear bumper; the extra lamps on the bumper and over it; the tow points on the
       // bumpers' faces; the flaps behind the front wheels and behind the tag axle; the exhaust's tip under the rear bumper on the left
       zmigavci: { front: { x: 6.032, y: 0.74, z: 0.88, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 5.5, y: 1.2, z: 1.262, host: 'body' }, rear: { x: -6.032, y: 0.62, z: 0.95, part: 'bumperR' } },
-      relijske_luci: { bumper: [6.03, 0.56, 0.4], nose: [6.03, 0.9], intake: [6.032, 0.62, 1.36, 0.18], roof: [5.2, 0.8], pod: [6.0, 1.1, 1.5, 0.9], foot: 1.08, part: 'bumperF' },
+      relijske_luci: { bumper: [6.03, 0.56, 0.4], nose: [6.012, 0.9], intake: [6.032, 0.62, 1.36, 0.18], roof: [5.2, 0.8], pod: [6.0, 1.1, 1.5, 0.9], foot: 0.72, part: 'bumperF' },
       vlecne_kljuke: { f: [6.03, 0.5, 0.95], r: [-6.03, 0.56, 0.5] },
       lovilci_blata: { x: [2.76, -5.19], z: [0.92, 1.24], y: [0.62, 0.24], parts: ['body', 'body', 'body', 'body'] },
       auspuh: { x: -6.06, y: 0.43, z: 0.8, r: 0.05, len: 0.25, part: 'body' },
@@ -74,9 +74,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { lift: 0.0045, side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-4.95, -4.25], z: [0.56, 1.0] }, roof: { x: [-4.08, -3.7] } },   // (lift: over the white sweep; hood: on the roof's free rear end, each side of the start number; roof: ahead of it),
       zamasek: { x: 2.45, y: 0.95, z: 1.272, r: 0.06 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },
-      // (hidden: round the engine at the rear; the springs and the dampers over the axles, the bars under the floor)
-      filter_zraka: { x: -5.5, y: 0.62, z: -0.75 }, akumulator: { x: -4.92, y: 0.62, z: -0.8 }, turbo: { x: -5.3, y: 0.62, z: 0.7, ic: [-5.24, 0.66, 0.7] }, cip: { x: -5.3, y: 1.21, z: 0.25 },
-      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.47 }, dim_gum: {},
+      // (hidden: round the engine at the rear, the battery on the floor, the air filter on an arm from the engine, the turbo against the engine's
+      // side; the springs and the dampers on perches on the floor over the axles, inboard of the twin tyres, the bars in clamps on the floor)
+      filter_zraka: { x: -5.5, y: 0.62, z: -0.75, arm: 0.441 }, akumulator: { x: -4.92, y: 0.432, z: -0.8 }, turbo: { x: -5.3, y: 0.62, z: 0.64, twin: [-0.06, 0.03], ic: [-5.24, 0.66, 0.66] }, cip: { x: -5.3, y: 1.21, z: 0.25 },
+      vzmeti: { in: 0.65, top: 0.92, seat: 0.6, perch: 0.43 }, amortizerji: { in: 0.65, top: 0.92, perch: 0.43 }, stabilizatorji: { in: 0.5, floor: 0.43 }, dim_gum: {},
     },
     look: {
       body: { len: 12.0, wid: 2.55, roofY: 3.52,
