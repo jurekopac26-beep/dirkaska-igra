@@ -1,0 +1,139 @@
+{
+  "id": "piggspeak",
+  "about": "Piggs Peak, Esvatini (id piggspeak): 6.6 km of the gravel MR20 between Bulembu and Piggs Peak (OSM w897209049, w7974922, w897209048, primary, surface compacted), from ~700 m east of Bulembu down through the eucalyptus and pine plantations and the Nkhomazana stream; point to point (the grid on its first ~150 m)",
+  "box": [
+    -25.975,
+    31.115,
+    -25.915,
+    31.195
+  ],
+  "closed": false,
+  "route": [
+    [
+      -25.946229,
+      31.136067,
+      null,
+      "start | MR20, 700 m from the Bulembu end of the gravel"
+    ],
+    [
+      -25.945145,
+      31.141356,
+      null,
+      "MR20, 1250 m from the Bulembu end of the gravel"
+    ],
+    [
+      -25.942446,
+      31.145366,
+      null,
+      "MR20, 1800 m"
+    ],
+    [
+      -25.940607,
+      31.150186,
+      null,
+      "MR20, 2350 m"
+    ],
+    [
+      -25.941707,
+      31.154526,
+      null,
+      "MR20, 2900 m"
+    ],
+    [
+      -25.945022,
+      31.157441,
+      null,
+      "MR20, 3450 m (the Nkhomazana stream)"
+    ],
+    [
+      -25.943624,
+      31.16063,
+      null,
+      "MR20, 4000 m"
+    ],
+    [
+      -25.939923,
+      31.163718,
+      null,
+      "MR20, 4550 m"
+    ],
+    [
+      -25.936369,
+      31.167018,
+      null,
+      "MR20, 5100 m"
+    ],
+    [
+      -25.932607,
+      31.169768,
+      null,
+      "MR20, 5650 m"
+    ],
+    [
+      -25.933364,
+      31.173049,
+      null,
+      "MR20, 6200 m"
+    ],
+    [
+      -25.937748,
+      31.174606,
+      null,
+      "MR20, 6750 m"
+    ],
+    [
+      -25.941112,
+      31.176092,
+      null,
+      "finish | MR20, 7300 m from the Bulembu end of the gravel"
+    ]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [
+    "Nkhomazana",
+    "Mkomazana",
+    "Tutusi"
+  ],
+  "marks": [
+    [
+      "most čez Nkhomazano",
+      "Nkhomazana bridge",
+      "bridge",
+      [
+        "w7974922"
+      ]
+    ],
+    [
+      "nasad evkaliptov",
+      "eucalyptus plantation",
+      "forest",
+      [
+        "w870756578",
+        "w870756577",
+        "w870756579",
+        "w870756575"
+      ]
+    ],
+    [
+      "opekarna",
+      "brickyard",
+      "industrial",
+      [
+        "w870812287"
+      ]
+    ],
+    [
+      "zaselek",
+      "hamlet",
+      "residential",
+      [
+        "w870812288"
+      ]
+    ]
+  ],
+  "places": [],
+  "dist": {
+    "grid": 150
+  }
+}

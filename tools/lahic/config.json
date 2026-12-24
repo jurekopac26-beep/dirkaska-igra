@@ -1,0 +1,20 @@
+{
+ "id": "lahic",
+ "about": "Lahıc, Azerbajdžan (id lahic): the Y31-07 Lahıc yolu up the Girdimançay gorge to the village of Lahıc (docs/proge/lahic.md)",
+ "box": [40.80, 48.295, 40.858, 48.392],
+ "closed": false,
+ "route": [
+  [40.81709, 48.31988, "Lahıc yolu", "start: the Y31-07 in the Girdimançay gorge, northeast-bound"],
+  [40.82699, 48.32775, "Lahıc yolu", ""],
+  [40.83692, 48.33398, "Lahıc yolu", ""],
+  [40.84102, 48.34553, "Lahıc yolu", ""],
+  [40.83955, 48.35581, "Lahıc yolu", ""],
+  [40.84043, 48.36923, "Lahıc yolu", ""],
+  [40.84285, 48.37628, "Lahıc yolu", "finish: the edge of Lahıc"]
+ ],
+ "prefer": ["Lahıc yolu"],
+ "geoRoads": ["Lahıc yolu", "Müdri yolu", "Əhən yolu", "Girdimançay Sallanan Körpü yolu", "Kənəə yolu", "Bağəli yolu", "Pirəqanım yolu"],
+ "geoWater": ["Girdimançay"],
+ "marks": [],
+ "places": [["Lahıc", "2801446850", null]]
+}

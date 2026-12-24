@@ -190,7 +190,8 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 function velikost(Q, st, i) {
   const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
   const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+  const led = Q.posamezne.filter(e => e.stopnja === st.n && (byId.get(e.tracks[0]) || {}).ice).length;   // (the ice tracks' races come besides the leftovers)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + led + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
 }
 
 /* ---- the real path ---- */
@@ -312,7 +313,7 @@ function velikost(Q, st, i) {
   const dir = (track, o, car) => K.poDirki(car || K.novo({ on: true }), Object.assign({ track, pos: 1, cat: 'mali', km: 3 }, o), P);
   const prva = (r) => r.nagrade.filter(x => x.id.startsWith('prva:')), ids = (r) => r.nagrade.map(x => x.id).sort();
   const own = (id) => (P.pokali.find(c => c.vrsta !== 'finale' && c.tracks.includes(id)) || P.posamezne.find(e => e.tracks.includes(id))).stopnja;   // (an ice track: its single race's)
-  const tt = cupIn(P, 's4-tt').tracks[0];
+  const tt = (cupIn(P, 's4-tt') || cupIn(P, 's4-tt-1')).tracks[0];
   const firsts = P.stopnje.map(st => cupIn(P, st.pokali[0]).tracks[0]).concat(['spa', cupIn(P, 's4-dolge').tracks[0], tt]);
   const badF = firsts.filter(id => { const r = prva(dir(id)); return r.length !== 1 || r[0].id !== 'prva:' + id || r[0].amount !== N.prva[own(id)] || r[0].name !== 'Prva zmaga na progi' || r[0].en !== 'First win on the track'; });
   check('the first win on a track of each stage (' + firsts.join(', ') + '): »Prva zmaga na progi«, by the stage of its cup', !badF.length, badF.join());

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600">
+  <title>Azerbaijan</title>
+  <!-- Ratio 1:2. Three equal horizontal bands, blue, red and green; in the middle of the red band a white crescent and a white eight-pointed star.
+       Colours: blue #00B5E2, red #EF3340, green #509E2F, white #FFFFFF. -->
+  <rect width="1200" height="600" fill="#509E2F"/>
+  <rect width="1200" height="400" fill="#EF3340"/>
+  <rect width="1200" height="200" fill="#00B5E2"/>
+  <circle cx="580" cy="300" r="90" fill="#FFFFFF"/>
+  <circle cx="602.5" cy="300" r="75" fill="#EF3340"/>
+  <polygon fill="#FFFFFF" points="640.0,255.0 647.5,281.9 671.8,268.2 658.1,292.5 685.0,300.0 658.1,307.5 671.8,331.8 647.5,318.1 640.0,345.0 632.5,318.1 608.2,331.8 621.9,307.5 595.0,300.0 621.9,292.5 608.2,268.2 632.5,281.9"/>
+</svg>

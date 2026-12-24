@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
+<title>Timor-Leste</title>
+<!-- Ratio 1:2. A red field; at the hoist a yellow triangle reaching half the length, on it a black triangle reaching a third of it,
+     on the black a white five-pointed star (its centre at about 0.112 of the length, its outer radius about 0.165 of the height), one point
+     turned 30 degrees below the line to the fly. Colours: red #CB000F, yellow #F8C00C, black #000000, white #FFFFFF. -->
+<rect width="900" height="450" fill="#CB000F"/>
+<path d="M0 0L450 225L0 450Z" fill="#F8C00C"/>
+<path d="M0 0L300 225L0 450Z" fill="#000000"/>
+<polygon points="164.9,262.3 112.2,250.9 85.2,297.5 79.7,243.9 27.0,232.6 76.3,210.8 70.8,157.2 106.8,197.3 156.1,175.5 129.0,222.1" fill="#FFFFFF"/>
+</svg>

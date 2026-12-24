@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" width="500" height="300">
+  <title>Scotland</title>
+  <!-- Flag of Scotland (the Saltire). Ratio 3:5. A white diagonal cross on blue, its arms a fifth of the flag's height wide.
+       Blue: Pantone 300 C (#005EB8). -->
+  <rect width="500" height="300" fill="#005EB8"/>
+  <path d="M0 0 L500 300 M500 0 L0 300" stroke="#FFFFFF" stroke-width="60"/>
+</svg>
