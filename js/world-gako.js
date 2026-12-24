@@ -161,11 +161,24 @@
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const bank = [0.6, 0.37, 0.26], bankT = [0.44, 0.46, 0.25], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    // (inside a bend tighter than its offset a line beside the road crosses itself, and the loop between would stand as a loose end of the bank or a
+    // fold of the verge: per sample of the loop the point where the line is cut, else null, as El Jem's. Only the drawing; T.bl / T.br stay)
+    const zanke = (side, odmik) => {
+      const Q = [], cut = new Array(N).fill(null), str = (a, b, c) => (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
+      for (let i = 0; i < N; i++) Q.push(Pt(i, side * odmik(i), 0));
+      for (let i = 0; i + 3 < N; i++) {
+        let h = -1; for (let j = i + 2; j < Math.min(N - 1, i + 40); j++) if (str(Q[i], Q[i + 1], Q[j]) * str(Q[i], Q[i + 1], Q[j + 1]) < 0 && str(Q[j], Q[j + 1], Q[i]) * str(Q[j], Q[j + 1], Q[i + 1]) < 0) h = j;
+        if (h > 0) { const m = [0, 1, 2].map(c => (Q[i][c] + Q[h + 1][c]) / 2); for (let k = i + 1; k <= h; k++) cut[k] = m; i = h; }
+      }
+      return cut;
+    };
+    const zankeOb = (odmiki) => [-1, 1].map(side => odmiki.map(f => zanke(side, (i) => f(i, side > 0 ? T.br[i] : T.bl[i]))));
+    const bankO = [-0.4, 0.2, 1.4, 2.4], bankH = [-0.1, 0.62, 0.62, -0.3], bankZ = zankeOb(bankO.map(e => (i, b) => b + e));
     const wallRow = (gr, i, side, k) => {
       const bar = side > 0 ? T.br[i] : T.bl[i], tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
       let p, c;
       if (k === 1) { const o = side * (bar + 0.1), o2 = side * (bar + 0.5); p = [Pt(i, o, -0.5), Pt(i, o, 1.07), Pt(i, o, 1.15), Pt(i, o2, 1.15)]; c = [whD, wh, wh, wh]; }
-      else { const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4); p = [Pt(i, o, -0.1), Pt(i, o1, 0.62), Pt(i, o2, 0.62), Pt(i, side * (bar + 2.4), -0.3)]; c = [bank.map(v => v * tone), bankT.map(v => v * tone), bankT.map(v => v * tone), bank.map(v => v * tone * 0.9)]; }   // (grass on its top)
+      else { p = bankO.map((e, n) => { const m = bankZ[side > 0 ? 1 : 0][n][i]; return m ? [m[0], m[1] + bankH[n], m[2]] : Pt(i, side * (bar + e), bankH[n]); }); c = [bank.map(v => v * tone), bankT.map(v => v * tone), bankT.map(v => v * tone), bank.map(v => v * tone * 0.9)]; }   // (grass on its top)
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -200,6 +213,9 @@
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.5), -0.08), lift(bar + 2.6, -0.2), lift(bar + 4.2, -0.4)];
     };
+
+    const robZ = zankeOb([(i, b) => Math.max(T.wAt(i) + 1.2, b - 0.5), (i, b) => b + 2.6, (i, b) => b + 4.2]);   // (the verge's three outer points)
+    const vergePts = (i, side, vr) => vr.map(([o, h], k) => { const m = k > 1 ? robZ[side > 0 ? 1 : 0][k - 2][i] : null; return m ? [m[0], Math.max(m[1] + [-0.08, -0.2, -0.4][k - 2], nrGround(m[0], m[2]) + 0.06), m[2]] : Pt(i, side * o, h); });
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
 
@@ -415,7 +431,7 @@
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vergePts(i, side, vr), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
