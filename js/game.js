@@ -1901,7 +1901,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const r2 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 100) / 100, dz = P.dz || [], PT = Core.partsOf(P.m), lost = [], kolesa = [false, false, false, false];
     const s = { dmg: r2(P.dmg), cona: { spredaj: r2(dz[0]), zadaj: r2(dz[1]), levo: r2(dz[2]), desno: r2(dz[3]), streha: r2(P.roofDmg) }, lost, kolesa, praske: 0 };
     for (const k in P.lost || {}) { const pt = PT[k]; if (pt && pt.wh != null) kolesa[pt.wh] = true; else lost.push(SK_DEL[k] || k); }
-    for (let k = 0; k < 4; k++) { if (P.winOut && P.winOut[k]) lost.push(SK_STEKLO[k]); if (P.lightOut && P.lightOut[k]) lost.push(SK_LUC[k]); }
+    const WG = Core.paneG ? Core.paneG(P) : P.winOut || [];   // (a group with a pane out: its glass is on the list, Core.PANE)
+    for (let k = 0; k < 4; k++) { if (WG[k]) lost.push(SK_STEKLO[k]); if (P.lightOut && P.lightOut[k]) lost.push(SK_LUC[k]); }
     s.praske = r2(0.6 * Math.max(dz[0] || 0, dz[1] || 0, dz[2] || 0, dz[3] || 0) + 0.6 * (P.dmg || 0));
     if (isObj(prej) && !((P.repairN || 0) > 0)) { const pc = isObj(prej.cona) ? prej.cona : {};
       s.dmg = Math.max(s.dmg, r2(prej.dmg)); s.praske = Math.max(s.praske, r2(prej.praske)); for (const k in s.cona) s.cona[k] = Math.max(s.cona[k], r2(pc[k]));
@@ -1921,7 +1922,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     let ud = (Array.isArray(st.udarci) ? st.udarci : []).filter(ok); if (pd) ud = (Array.isArray(pd.udarci) ? pd.udarci : []).filter(ok).concat(ud.filter(e => !e.old));
     while (ud.length > 96) { let j = 0; for (let k = 1; k < ud.length; k++) if (ud[k].amt < ud[j].amt) j = k; ud.splice(j, 1); }
     const lost = Object.keys(P.lost || {}).concat(pd && Array.isArray(pd.lost) ? pd.lost.filter(n => typeof n === 'string' && n.length < 40) : []);
-    const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(P.winOut),
+    const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(Core.paneG ? Core.paneG(P) : P.winOut),
       wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: r3(Math.max(P.roofDmg || 0, pd && pd.roof || 0)), dmg: r3(Math.max(P.dmg || 0, pd && pd.dmg || 0)), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
     if (pd) { d.luc = d.luc.map((x, k) => x || (pd.luc && pd.luc[k]) ? 1 : 0); d.okna = d.okna.map((x, k) => x || (pd.okna && pd.okna[k]) ? 1 : 0); }
     if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (Array.isArray(st.strgi)) d.strgi = st.strgi.map(r3); if (st.xOn) d.xOn = 1;
