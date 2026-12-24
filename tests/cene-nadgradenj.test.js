@@ -24,10 +24,11 @@ check('the cars up to 50.000: the shop\'s prices (580/1.320/3.070, 400/850/1.300
   check('every car: x1 .. x3, no more than its prizes grow; each level dearer than the one below, no car cheaper than a cheaper car', ok, why); }
 check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPrice('motor', 3, 'skorpijon') === 9210, JSON.stringify(lp('skorpijon')));
 // (B718: the looks grow with the car by the same carK as the upgrades' parts; the shop's own prices up to 50.000 coins)
-{ const looks = Object.keys(G.EL).filter(el => !G.EL[el].k), all = (f) => looks.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => f(el, t, j, o[1]))));
+{ const looks = Object.keys(G.EL).filter(el => !G.EL[el].k && !G.FLAT[el]), flat = Object.keys(G.EL).filter(el => G.FLAT[el]), all = (f) => looks.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => f(el, t, j, o[1]))));
   check('the looks (' + looks.length + ' elements) of the cars up to 50.000: the shop\'s own prices', looks.length > 20 && cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => all((el, t, j, p) => G.price(el, t, j, id) === p)));
   check('the looks of every car: the shop\'s price grown by the car\'s carK, rounded as the garage rounds (to 10 under 1.000, to 50 over it), never under it', cars.every(id => { const f = G.carK(id); return all((el, t, j, p) => { const q = G.price(el, t, j, id); return q === G.full(el, t, j, id) && q === G.forCar(p, id) && q === (f > 1 ? Math.max(p, G.round(p * f)) : p) && q >= p && q <= G.round(p * 3); }); }));
   check('the looks: no car cheaper than a cheaper car; the ŠKORPIJON H x3 (rims 900 → 2.700)', cars.every((id, i) => !i || all((el, t, j) => G.price(el, t, j, id) >= G.price(el, t, j, cars[i - 1]))) && all((el, t, j, p) => G.price(el, t, j, 'skorpijon') === G.round(p * 3)), 'skorpijon');
+  check('the four with a small effect and no level (battery, springs, dampers, anti-roll bars): the shop\'s price on every car, as before', flat.length === 4 && flat.every(el => !G.EL[el].k) && cars.every(id => flat.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => G.price(el, t, j, id) === o[1])))));
   check('the upgrades\' parts as before B718 (the same factor, the levels\' prices of the ŠKORPIJON H)', JSON.stringify(lp('skorpijon')) === '[[1740,3960,9210],[1200,2550,3850],[600,4500,27000],[750,1800,3300]]', JSON.stringify(lp('skorpijon'))); }
 
 // 2. the parts

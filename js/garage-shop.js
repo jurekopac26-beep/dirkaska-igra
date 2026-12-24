@@ -50,8 +50,10 @@
   const forCar = (p, id) => { const f = carK(id); return f > 1 ? Math.max(p, round(p * f)) : p; };
   // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Every part grows with
   // the car: the parts of the four upgrades (B665) and the looks (rims, lights, decals ...: B718, the user's choice 24. 12. 2026, »Deli samo
-  // za videz: dražji pri dražjih avtih«), by the same carK
-  const full = (el, t, j, id) => forCar(EL[el].c[t][1][j][1], id);
+  // za videz: dražji pri dražjih avtih«), by the same carK. FLAT: the four that are neither (no look on the car, no upgrade's level: the
+  // battery's kilograms, the suspension's grip) keep the shop's price on every car, as before
+  const FLAT = { akumulator: 1, vzmeti: 1, amortizerji: 1, stabilizatorji: 1 };
+  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
   // { element: [t, j] } }, or null (the tyres: the cheapest of that category; the rest: at most one option of each element that counts
@@ -93,5 +95,5 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, PROMO, LV, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
