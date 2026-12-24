@@ -459,6 +459,8 @@
     // nočna razsvetljava (Render: floodlights): sij na glavah teh svetilk namesto drogov igre; v predoru svetijo svetila na stenah
     out.floodMasts = tops; out.floodLook = { col: 0xffd9a6, glow: [1, 0.86, 0.62, 0.55], size: 5 };
 
+    out.fogDecals = true;   // sence ob vznožju, obraba in sledi gum za koncem megle (tam so povsem v njeni barvi) se ne rišejo: world.js finish
+
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
     const grp = new THREE.Group(); root.add(grp);
