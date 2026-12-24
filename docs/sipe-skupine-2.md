@@ -12,7 +12,7 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | koala | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
 | koati | 8 | P8 | W 0.25, R -0.94, DL 0.12, QL -0.56, EL -0.25 |
 | kojot | 6 | P6 | W 0.27, R -0.39, DL 0.14, QL -0.2 |
-| korsak | 6 | P6 | W 0.8, R 0.08, DL 0.49, QL 0.13 |
+| korsak | 4 | P4 | W 0.8, R 0.08, DL 0.49 |
 | krt | 6 | P6 | W 0.25, R -0.9, DL 0.1, QL -0.38 |
 | kudu | 6 | P6 | W 0.28, R -0.94, DL 0.15, QL -0.46 |
 | kukabura | 8 | P8 | W 0.29, R -1, DL 0.13, QL -0.8, EL -0.25 |
@@ -45,11 +45,11 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | mroz | 6 | P6 | W 0.45, R -0.98, DL 0.14, QL 0.37 |
 | muflon | 6 | P6 | W 0.29, R -0.94, DL 0.12, QL -0.44 |
 | mungo | 6 | P6 | W 0.28, R -0.92, DL 0.11, QL -0.45 |
-| muntzak | 8 | P8 | W 0.29, R -0.7, DL 0.13, QL -0.52, EL -0.26 |
+| muntzak | 6 | P6E | W 0.29, R -0.7, DL 0.13, EL -0.26 |
 | nandu | 8 | P8 | W 0.28, R -0.92, DL 0.08, QL -0.53, EL -0.39 |
 | nilgaj | 6 | P6E | W 0.24, R -0.63, DL 0.13, EL -0.21 |
-| njala | 8 | P8 | W 0.3, R -0.62, DL 0.08, QL -0.15, EL -0.33 |
-| nosan | 6 | P6 | W 0.79, R 0.19, DL 0.52, QL 0.23 |
+| njala | 6 | P6E | W 0.3, R -0.62, DL 0.08, EL -0.33 |
+| nosan | 4 | P4 | W 0.79, R 0.19, DL 0.52 |
 | nosorog | 6 | P6 | W 0.26, R -0.39, DL 0.14, QL -0.2 |
 | numbat | 6 | P6 | W 0.26, R -0.39, DL 0.14, QL -0.2 |
 | ocelot | 6 | P6 | W 0.23, R -0.94, DL 0.07, QL -0.45 |
@@ -60,7 +60,7 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | orka | 6 | P6 | W 0.23, R -0.95, DL 0.07, QL -0.45 |
 | orongo | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
 | papiga | 6 | P6 | W 0.3, R -0.96, DL 0.16, QL -0.41 |
-| pasavec | 6 | P6 | W 0.32, R -0.19, DL 0.1, QL -0.16 |
+| pasavec | 4 | P4 | W 0.32, R -0.19, DL 0.1 |
 
 ## Skupina 4 (53 vozil)
 
@@ -85,7 +85,7 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | skunk | 6 | P6 | W 0.23, R -0.6, DL 0.07, QL -0.29 |
 | slon | 6 | P6 | W 0.29, R -0.94, DL 0.15, QL -0.46 |
 | sobolj | 8 | P8 | W 0.23, R -0.96, DL 0.12, QL -0.64, EL -0.25 |
-| sova | 6 | P6 | W 0.45, R -0.98, DL 0.13, QL -0.1 |
+| sova | 4 | P4 | W 0.45, R -0.98, DL 0.13 |
 | sraka | 6 | P6 | W 0.23, R -0.95, DL 0.1, QL -0.4 |
 | srna | 6 | P6 | W 0.23, R -0.92, DL 0.1, QL -0.4 |
 | storklja | 8 | P8 | W 0.31, R -0.94, DL 0.12, QL -0.63, EL -0.35 |
@@ -94,13 +94,13 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | svizec | 8 | P8 | W 0.32, R -0.94, DL 0.13, QL -0.51, EL -0.37 |
 | tajpan | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
 | takin | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
-| tanuki | 6 | P6 | W 0.79, R 0.19, DL 0.52, QL 0.33 |
+| tanuki | 4 | P4 | W 0.79, R 0.19, DL 0.52 |
 | tapir | 6 | P6 | W 0.29, R -0.94, DL 0.12, QL -0.45 |
 | tekunica | 6 | P6 | W 0.3, R -0.96, DL 0.16, QL -0.41 |
 | tetrev | 6 | P6 | W 0.21, R -0.86, DL -0.02, QL -0.48 |
 | tinamu | 8 | P8 | W 0.25, R -0.94, DL 0.12, QL -0.62, EL -0.25 |
 | tjulenj | 6 | P6E | W 0.24, R -0.67, DL 0.13, EL -0.21 |
-| topi | 8 | P8 | W 0.29, R -0.62, DL 0.08, QL -0.15, EL -0.34 |
+| topi | 6 | P6E | W 0.29, R -0.62, DL 0.08, EL -0.34 |
 | tukan | 8 | P8 | W 0.27, R -0.94, DL 0.14, QL -0.62, EL -0.26 |
 | tupaja | 6 | P6E | W 0.28, R -0.59, DL 0.14, EL -0.19 |
 | valabi | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
@@ -108,7 +108,7 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | veverica | 6 | P6 | W 0.25, R -0.9, DL 0.1, QL -0.38 |
 | vihuhol | 8 | P8 | W 0.25, R -0.92, DL 0.12, QL -0.51, EL -0.22 |
 | vikunja | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
-| vilorog | 6 | P6 | W 0.26, R -0.16, DL 0.07, QL -0.15 |
+| vilorog | 4 | P4 | W 0.26, R -0.16, DL 0.07 |
 | volk | 6 | P6E | W 0.24, R -0.63, DL 0.13, EL -0.21 |
 | vombat | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
 | vrabec | 6 | P6 | W 0.36, R -0.95, DL 0.13, QL -0.34 |
@@ -120,4 +120,4 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | zuber | 6 | P6 | W 0.23, R -0.93, DL 0.1, QL -0.4 |
 | zvizgac | 6 | P6 | W 0.31, R -0.96, DL 0.05, QL -0.52 |
 
-Po predlogah: P4 3, P6 70, P6E 9, P8 24.
+Po predlogah: P4 9, P6 64, P6E 12, P8 21.
