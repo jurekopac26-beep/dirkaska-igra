@@ -528,8 +528,18 @@
         for (const u of [-3.65, 0, 3.65]) { const q = at(u, 0); box(g, q[0], y + 5.95, q[1], 0.25, 0.42, W - 0.8, hd, steel, null, true); }
         for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(g, q[0], y + 5.83, q[1], 1.6, 0.12, 0.5, hd, [1, 0.97, 0.86], null, true); }
         box(cg, cx, y + 6.38, cz, 14.5, 0.1, W - 0.5, hd, [0.74, 0.76, 0.77], [0.86, 0.87, 0.86], true);   // the roof sheet
-        const gm = new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: 0.2 }), m = new THREE.Mesh(cg.geometry(), gm);   // (alphaTest: faded under 0.2 the sheet is gone, not a pale pane over the car) m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
-        out.dyn.tunnel = { mat: gm, s0: s0 - 8, s1: s0 + 8, ranges: [[s0 - 8, s0 + 8]] }; }
+        const gm = new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: 0.2 }), m = new THREE.Mesh(cg.geometry(), gm);   // (alphaTest: faded under 0.2 the sheet is gone, not a pale pane over the car)
+        m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 3; root.add(m);   // (renderOrder: while it fades it is drawn after the night's light under it)
+        out.dyn.tunnel = { mat: gm, s0: s0 - 8, s1: s0 + 8, ranges: [[s0 - 8, s0 + 8]] };
+        /* the plaza at night (the only lit place of the real road: no street lamps along the drive): the lamps under the canopy and the booths' windows glow, their light lies on
+           the road under the canopy as a band that fades out 9 m each way. One additive mesh, shown only at night (chNight below) */
+        const ng = new GB(), warm = [1, 0.9, 0.7], I = (u) => { const k = sstep(9, 0, Math.abs(u)); return [0.34 * k * k, 0.29 * k * k, 0.2 * k * k]; };
+        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(ng, q[0], y + 5.8, q[1], 1.64, 0.14, 0.54, hd, warm, null, false); }
+        for (const [sd, L] of [[-1, L1], [1, L2]]) box(ng, x + T.nx[i] * sd * L, y + 1.0, z + T.nz[i] * sd * L, 3.29, 1.0, 2.09, hd, [0.42, 0.36, 0.22], null, true);
+        for (let u = -9; u < 9; u += 1.5) { const ia = T.idx(s0 + u), ib = T.idx(s0 + u + 1.5), ca = I(u), cb = I(u + 1.5), O = [-(T.bl[i] + 0.4), -(T.bl[i] - 1.4), T.br[i] - 1.4, T.br[i] + 0.4], Z0 = [0, 0, 0];   // (to the road's edges, fading over the last 1.8 m: the hill's foot stands over the road just beyond)
+          for (let k = 0; k < 3; k++) ng.quadUp(Pt(ia, O[k], 0.06), Pt(ia, O[k + 1], 0.06), Pt(ib, O[k + 1], 0.06), Pt(ib, O[k], 0.06), [k === 0 ? Z0 : ca, k === 2 ? Z0 : ca, k === 2 ? Z0 : cb, k === 0 ? Z0 : cb]); }
+        const nm = new THREE.Mesh(ng.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        nm.name = 'chTollNight'; nm.visible = false; nm.matrixAutoUpdate = false; nm.renderOrder = 1; root.add(nm); out.dyn.tollNight = nm; }
       const gl2 = new GB(); for (const o of [-40, -34, -28]) for (let k = 0; k < 2; k++) { const s = s0 + o + k * 0.6; gl2.quadUp(Pt(T.idx(s), -w + 0.5, 0.04), Pt(T.idx(s), w - 0.5, 0.04), Pt(T.idx(s + 0.3), w - 0.5, 0.04), Pt(T.idx(s + 0.3), -w + 0.5, 0.04), [W1, W1, W1, W1]); }
       addM(gl2, lMat); out.marks = { toll: [x, z] };
     }
@@ -914,6 +924,16 @@
     };
     if (World.ext && World.ext.goreRob) { const BT = API.chaseBt; if (BT) BT.bush = chBush;
       try { World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 }); } finally { if (BT) BT.bush = null; } }   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
+    /* ---- the night (the game's night is the same on every track: a dark sky and a weak moon overhead, js/render.js; this road has no street lamps, so it was all but black): a
+       low moon over the open ocean west of the bay, the track's own light. It lights the cuts and the mountain's faces, which look out to sea, and glints on the water (the sea's
+       Phong material); none by day (its strength follows the night: the fog's colour, the game's own measure of the hour), fainter under the rain's overcast (the cloud shadows'
+       strength, which the rain takes away). The plaza's lamps come on with it ---- */
+    { const moon = new THREE.DirectionalLight(0xa4b8ff, 0); moon.position.set(-117, 52, -57); moon.name = 'chMoon'; root.add(moon); out.dyn.moon = moon;   // (west by north-west, 22 degrees up: the road's sea side looks between west and north here, so all its cuts but the one at 1.2 km face it)
+      const prev = out.dyn.afterCam, fc = new THREE.Color();
+      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
+        const f = scene.fog && scene.fog.color; if (!f) return;
+        const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
+        moon.intensity = 0.62 * nk * (1 - 0.65 * rk); const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; tn.material.color.setScalar(nk); } }; }
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
