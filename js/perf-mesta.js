@@ -13,7 +13,7 @@
     MeshPhysicalMaterial: 'physical', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap', MeshNormalMaterial: 'normal',
     MeshDepthMaterial: 'depth', MeshDistanceMaterial: 'distanceRGBA' };
   const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least; m around each run's box; runs in a block
-  const LOW = new WeakMap(), OBJ = new WeakSet(), SEEN = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
+  const LOW = new WeakMap(), OBJ = new WeakSet(), GAP = new WeakMap(), SEEN = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
   let late = 0;   // (of the world shown: the least indices of a piece of the racing line's rubber, made after the world, to be marked when first drawn)
   const PM = { BY, mark, join, markOne: null, last: null, off: false, joined: true, n: { draws: 0, cut: 0, skip: 0 } };   // (off: no cutting; joined = false before a world is built: no joining; both for the tests' comparisons)
 
@@ -50,11 +50,13 @@
     return plain(m.geometry, min);
   }
   // mark the world's big meshes, and see that the renderer drawing this scene gets the cutting (installed at its first frame)
-  function mark(w, track, opts, scene, min) {
+  // (gap: a mesh of which at least so many indices in one stretch between two runs in view lie out of view is drawn in two pieces round
+  // the longest such stretch, in the same order: one call more; without it one window, as ever)
+  function mark(w, track, opts, scene, min, gap) {
     let meshes = 0, tris = 0; min = min > 0 ? min : MIN;
     w.root.traverse((m) => {
       if (!fit(m, min)) return;
-      OBJ.add(m); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
+      OBJ.add(m); if (gap > 0) GAP.set(m, gap); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
     });
     hook(scene);
     return { meshes, tris };
@@ -142,6 +144,13 @@
     const s = f * 3 * seg, e = l === S - 1 ? T : (l + 1) * 3 * seg;
     return [s, e - s];
   }
+  // the window cut in two round its longest stretch out of view, of at least gap indices: [[start, count], [start, count]], null: none so long
+  function pieces(b, P, w, gap) {
+    const { S, B, T, seg } = b, u = 3 * seg, f = w ? w[0] / u : 0, l = w ? Math.ceil((w[0] + w[1]) / u) - 1 : S - 1; let e = f, a = 0, z = 0;   // (e: the last run in view, a and z: the runs on either side of the longest stretch)
+    for (let r = f + 1; r <= l; r++) if (inview(B, r * 6, P)) { if (r - e > z - a) { a = e; z = r; } e = r; }
+    if ((z - a - 1) * u < gap) return null;
+    return [[f * u, (a + 1 - f) * u], [z * u, (l === S - 1 ? T : (l + 1) * u) - z * u]];
+  }
 
   // the renderer's own drawing of one object, wrapped: for a marked mesh the planes of the view (or of the shadow's camera) in the
   // mesh's own space give the window; the program is known only inside the drawing, so the window is set as it is chosen (useProgram)
@@ -159,6 +168,15 @@
       }
       return use.apply(this, arguments);
     };
+    // one window of a mesh drawn; false: its program does not place points as the stock one, it was drawn whole
+    const one = (self, args, geo, mat, w) => {
+      const prev = pend, q = pend = { geo, mat, s: w[0], c: w[1], set: false, done: false };
+      try { draw.apply(self, args); } finally {
+        pend = prev;
+        if (q.set) { geo.drawRange.start = 0; geo.drawRange.count = Infinity; if (w[1] === 0) PM.n.skip++; else PM.n.cut++; }
+      }
+      return q.set;
+    };
     R.renderBufferDirect = function (cam, sc, geo, mat, obj, group) {
       if (late > 0 && obj && !SEEN.has(obj)) { SEEN.add(obj); if (obj.parent && obj.parent.name === 'rubberline' && fit(obj, late)) OBJ.add(obj); }
       if (PM.off || !obj || !OBJ.has(obj) || group !== null || !obj.frustumCulled || !cam || !cam.projectionMatrix || !mat || !SH[mat.type] ||
@@ -166,18 +184,19 @@
       const b = boxes(geo); if (b === null) return draw.apply(this, arguments);
       M.multiplyMatrices(cam.projectionMatrix, obj.modelViewMatrix); F.setFromProjectionMatrix(M);
       for (let i = 0; i < 6; i++) { const pl = F.planes[i]; P[i * 4] = pl.normal.x; P[i * 4 + 1] = pl.normal.y; P[i * 4 + 2] = pl.normal.z; P[i * 4 + 3] = pl.constant; }
-      const w = win(b, P); PM.n.draws++;
+      const w = win(b, P), gap = GAP.get(obj), ps = gap && (w === null || w[1] > gap) ? pieces(b, P, w, gap) : null; PM.n.draws++;
+      if (ps !== null) { for (const a of ps) if (!one(this, arguments, geo, mat, a)) break; return; }   // (a program drawn whole: once)
       if (w === null) return draw.apply(this, arguments);
-      const prev = pend, q = pend = { geo, mat, s: w[0], c: w[1], set: false, done: false };
-      try { return draw.apply(this, arguments); } finally {
-        pend = prev;
-        if (q.set) { geo.drawRange.start = 0; geo.drawRange.count = Infinity; if (w[1] === 0) PM.n.skip++; else PM.n.cut++; }
-      }
+      one(this, arguments, geo, mat, w);
     };
   }
 
   // Over or near the limit, dry or in the rain (at least 720 thousand vertices or 270 draw calls; the measurements are in the pull request).
-  BY.sepang = BY.zandvoort = BY.sakhir = BY.lombok = mark;
+  BY.zandvoort = BY.sakhir = BY.lombok = mark;
+  // Sepang and Pembrey (22 cars): small meshes too, one wholly out of view is no draw call: the whole field ahead at the lap's busiest
+  // place, Pembrey 293 calls and 973k vertices to 275 and 533k, Sepang (with its other savings) 316 calls to 294; Sepang's big ones in two pieces
+  BY.pembrey = (w, track, opts, scene) => mark(w, track, opts, scene, 24);
+  BY.sepang = (w, track, opts, scene) => mark(w, track, opts, scene, 24, 5000);
   BY.buriram = BY.lusail = BY.quezaltepeque = BY.riohondo = BY.sosnova = BY.rbring = BY.silkeborg = BY.kagerod = mark;
   // Kotor (#1506): 45 stretches of road, each of four meshes (asphalt, lines, shoulders, verges), and in the serpentines some twenty
   // stretches are in view at once: about 76 of the 316 to 354 draw calls of the lap's busiest second. Neighbouring stretches of one

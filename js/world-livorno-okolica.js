@@ -660,12 +660,33 @@
       return [cx, cz];
     }
     const obris = (k) => OUT.get(k) || null;   // (OSM's outline of building k, where it is not a rectangle)
+    /* Houses that touch: a lean-to or an annex stays under the eaves of the bigger house it stands against, and two of one size differ by a step,
+       so no roof cuts through another's wall or lies in its plane. OSM has no heights, so it is an estimate like all the others.
+       eave(k): { y0, hh, area, rise, js: the touching houses }, or null for a house that is not drawn here */
+    const EAVE = new Map(), rect = (b, m, x, z) => { const c = Math.cos(b[4]), s = Math.sin(b[4]), dx = x - b[0], dz = z - b[1]; return Math.abs(dx * c + dz * s) < b[2] / 2 + m && Math.abs(dz * c - dx * s) < b[3] / 2 + m; };
+    const touch = (a, b) => { let d = 1e9; for (const an of [a[4], a[4] + Math.PI / 2, b[4], b[4] + Math.PI / 2]) { const x = Math.cos(an), z = Math.sin(an), h = (q) => Math.abs(Math.cos(q[4] - an)) * q[2] / 2 + Math.abs(Math.sin(q[4] - an)) * q[3] / 2; d = Math.min(d, h(a) + h(b) - Math.abs((a[0] - b[0]) * x + (a[1] - b[1]) * z)); } return d > -0.35; };
+    const size = (b, k0) => { const area = b[2] * b[3], hk = crH(b[0], b[1], 11), kind = k0 === 0 && area > 240 ? 9 : k0, flats = kind === 9 || kind === 5 || kind === 6, small = !flats && (area < 45 || kind === 4); return { area, flats, hh: b[5] || (flats ? (kind === 9 ? 3 + Math.floor(hk * 3) : 2 + Math.floor(hk * 2)) * 3.1 : small ? 3 + hk : 5.8 + hk * 1.6) }; };
+    function eave(k) {
+      if (EAVE.has(k)) return EAVE.get(k);
+      const b = LD.bld[k], k0 = b[6], P = OUT.get(k) || [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => { const c = Math.cos(b[4]), s = Math.sin(b[4]); return [b[0] + c * u * b[2] / 2 - s * v * b[3] / 2, b[1] + s * u * b[2] / 2 + c * v * b[3] / 2]; });
+      EAVE.set(k, null); if (k0 === 1 || k0 === 2 || k0 === 3 || k0 === 7 || k0 === 8 || b[2] < 2.2 || b[3] < 2.2) return null;
+      let y0 = 1e9, hi = -1e9; for (const [x, z] of P.concat([[b[0], b[1]]])) { const n = nrNear(x, z), y = nrGround(x, z); if (n.i >= 0 && n.dd < 1.2) return null; y0 = Math.min(y0, y); hi = Math.max(hi, y); }
+      const e = size(b, k0); e.y0 = y0 + Math.max(0, hi - y0 - 2.5); e.rise = e.flats ? 0.55 : Math.min(2.8, b[3] * 0.24 + 0.2); e.js = [];
+      if (nrNear(b[0], b[1]).dd < 85) for (let j = 0; j < LD.bld.length; j++) { const q = LD.bld[j]; if (j !== k && Math.abs(q[0] - b[0]) + Math.abs(q[1] - b[1]) < 70 && touch(b, q)) e.js.push(j); }
+      for (const j of e.js) {
+        const q = LD.bld[j], a = q[2] * q[3]; if (a < e.area || (a === e.area && j > k)) continue;   // (the bigger one first: it keeps its height)
+        const f = eave(j); if (!f) continue;
+        const top = f.y0 + f.hh, own = e.y0 + e.hh; if (own > top + 2) continue;   // (well up the slope: it stands over the other's roof)
+        if (e.area < 0.7 * a) e.hh = Math.min(e.hh, Math.max(2.3, top - e.rise - 0.1 - e.y0)); else if (Math.abs(own - top) < 0.35) e.hh = Math.max(2.3, top - 0.4 - e.y0);
+      }
+      EAVE.set(k, e); return e;
+    }
     // house k of LD.bld; false: not mine (churches, towers, castles, ruins, greenhouses stay as they are)
     function hisa(g, k, b, kind, y0, area) {
       if (kind === 1 || kind === 2 || kind === 3 || kind === 7 || kind === 8) return false;
       const [bx, bz, Lb, Wb, ang, Hb] = b, hk = crH(bx, bz, 11), h2 = crH(bx, bz, 15), flats = kind === 9 || kind === 5 || kind === 6, small = !flats && (area < 45 || kind === 4), ca = Math.cos(ang), sa = Math.sin(ang);
       const wc = mul(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], 0.975 + h2 * 0.05), rc = ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)];
-      const fl = kind === 9 ? 3 + Math.floor(hk * 3) : flats ? 2 + Math.floor(hk * 2) : small ? 1 : 2, hh = Hb || (flats ? fl * 3.1 : small ? 3 + hk : 5.8 + hk * 1.6), F = Hb ? Math.max(1, Math.round(hh / 3.1)) : fl;
+      const fl = kind === 9 ? 3 + Math.floor(hk * 3) : flats ? 2 + Math.floor(hk * 2) : small ? 1 : 2, h0 = Hb || (flats ? fl * 3.1 : small ? 3 + hk : 5.8 + hk * 1.6), ev = eave(k), hh = ev ? Math.min(h0, ev.hh) : h0, F = Hb || hh < h0 - 0.5 ? Math.max(1, Math.round(hh / 3.1)) : fl;
       let P = OUT.get(k); const own = !!P;
       if (!P) P = clean([[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([u, v]) => [bx + ca * u - sa * v, bz + sa * u + ca * v])); else st.obris++;
       const n = P.length, base = mul(wc, 0.8);
@@ -676,8 +697,17 @@
       }
       const S = { flats, small, shop: kind === 5, wall: wc, shut: SHUT[Math.floor(crH(bx, bz, 13) * SHUT.length)], doorC: DOOR[Math.floor(h2 * DOOR.length)], odd: hk > 0.5 ? 1 : 0, rail: h2 < 0.5 ? mul(wc, 0.95) : [0.46, 0.48, 0.47], done: false };
       if (!small || area > 20) for (let i = 0; i < n; i++) facade(g, P[i], P[(i + 1) % n], y0, hh, F, S);
-      if (!own && !flats && (small || h2 < 0.45)) gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.6, Wb * 0.24), ang, rc, wc);
-      else if (!own && !flats) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
+      if (!own && !flats && (small || h2 < 0.45)) {   // (the eaves 0.3 m out, but not on a side that stands against a higher house)
+        const over = (u, v) => { const x = bx + ca * u - sa * v, z = bz + sa * u + ca * v; return ev && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh && rect(LD.bld[j], 0.4, x, z); }) ? -0.02 : 0.3; };
+        const e0 = over(-Lb / 2, 0), e1 = over(Lb / 2, 0), f0 = over(0, -Wb / 2), f1 = over(0, Wb / 2), u = (e1 - e0) / 2, v = (f1 - f0) / 2;
+        const h = Math.min(1.5, Wb * 0.24), hs = f0 < 0 ? -1 : 1, tall = (f0 < 0) !== (f1 < 0) && Wb < 7 && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh + h && rect(LD.bld[j], 0.4, bx - sa * hs * Wb / 2, bz + ca * hs * Wb / 2); });
+        if (tall) {   // (a long side against a higher house: one slope down from its wall, as lean-tos have, not a valley between the two)
+          const Q = (a, b, y) => [bx + ca * a - sa * b, y, bz + sa * a + ca * b], ye = y0 + hh, w = hs * Wb / 2, l = Lb / 2, lo = -hs * (Wb / 2 + 0.3), c1 = mul(rc, 0.97), inn = [bx, ye - 1, bz], yl = ye - 0.3 * h / Wb;
+          g.quadUp(Q(-l - e0, w, ye + h + 0.04), Q(l + e1, w, ye + h + 0.04), Q(l + e1, lo, yl + 0.04), Q(-l - e0, lo, yl + 0.04), [rc, rc, c1, c1]);
+          for (const a of [-l, l]) g.quadO(Q(a, -w, ye), Q(a, w, ye), Q(a, w, ye + h), Q(a, w * 0.98, ye + h * 0.99), wc, inn);
+          g.quadO(Q(-l, w, ye), Q(l, w, ye), Q(l, w, ye + h), Q(-l, w, ye + h), wc, inn);
+        } else gable(g, bx + ca * u - sa * v, y0 + hh, bz + sa * u + ca * v, Lb + e0 + e1, Wb + f0 + f1, Math.min(2.6, Wb * 0.24), ang, rc, wc);
+      } else if (!own && !flats) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
         const L2 = Lb / 2 + 0.4, W2 = Wb / 2 + 0.4, r = Math.max(0.05, L2 - W2), h = Math.min(2.8, W2 * 0.42), ye = y0 + hh - 0.06, Q = (u, v, y) => [bx + ca * u - sa * v, y, bz + sa * u + ca * v];
         const a = Q(-L2, -W2, ye), c = Q(L2, -W2, ye), d = Q(L2, W2, ye), e = Q(-L2, W2, ye), r0 = Q(-r, 0, ye + h), r1 = Q(r, 0, ye + h), c1 = mul(rc, 0.95), c2 = mul(rc, 1.05), c3 = mul(rc, 0.9);
         g.quadUp(a, c, r1, r0, [c1, c1, c1, c1]); g.quadUp(d, e, r0, r1, [c2, c2, c2, c2]); g.triUp(c, d, r1, [c3, c3, c3]); g.triUp(e, a, r0, [c3, c3, c3]);
@@ -721,6 +751,14 @@
         st.potiM += strip(P, c === 0 && w > 2 ? [[-h, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [h, 0, edge]] : [[-h, 0, edge], [0, 0.01, col], [h, 0, edge]], ok, keep);
       }
       const bed = [0.7, 0.66, 0.58], wet = [0.46, 0.47, 0.42], water = [0.36, 0.45, 0.46], reed = [[0.5, 0.56, 0.28], [0.62, 0.6, 0.34], [0.42, 0.5, 0.26]], okS = free(2.4), R = rng(1927);
+      const izliv = (x, z, dx, dz) => {   // where a stream ends at the road: a low stone head wall across it with the dark mouth of the pipe (the road runs over it; its look is an estimate)
+        const y = yAt(x, z), g = scen.get(x, z), an = Math.atan2(dx, -dz), st0 = [0.6, 0.56, 0.48], c = (f, o) => [x + dx * o - dz * f, z + dz * o + dx * f];
+        for (const f of [-1.25, 1.25]) { const [X, Z] = c(f, 0.2); box(g, X, y + 0.05, Z, 1.5, 1.3, 0.4, an, st0); }
+        const [X, Z] = c(0, 0.2); box(g, X, y + 0.6, Z, 1.02, 0.2, 0.4, an, st0); box(g, X + dx * 0.12, y + 0.1, Z + dz * 0.12, 1.02, 0.9, 0.1, an, [0.07, 0.07, 0.07]); st.izlivi = (st.izlivi || 0) + 1;
+      };
+      for (const S of POTOKI) { const W = walk(pairs(S, 0), 2), cut = (p) => { const n = nrNear(p[0], p[1]); return n.i >= 0 && n.dd < 2.4; };
+        for (let k = 0; k < W.length; k++) for (const s of [-1, 1]) { const a = W[k]; let b = W[k + s]; if (!b && W[k - s] && nrNear(a[0], a[1]).dd < 8) b = [2 * a[0] - W[k - s][0], 2 * a[1] - W[k - s][1]]; else if (b && !cut(b)) b = null;   // (OSM's line ends a few metres short of the road, or at it)
+          if (b && okS(a[0], a[1])) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; izliv(a[0], a[1], (b[0] - a[0]) / l, (b[1] - a[1]) / l); } } }
       for (const S of POTOKI) st.potokiM += strip(walk(pairs(S, 0), 2), [[-1.7, 0.02, bed], [-0.6, 0, wet], [-0.4, 0, water], [0.4, 0, water], [0.6, 0, wet], [1.7, 0.02, bed]], okS, (x, z, dx, dz, k) => {
         exclPush(x, z, 2.2); CR.avoid(x, z, 2);
         for (const s of [-1, 1]) { const q = crH(x, z, 60 + s), f = s * (0.9 + q * 0.9), X = x - dz * f, Z = z + dx * f, y = yAt(X, Z), g = scen.get(X, Z);
