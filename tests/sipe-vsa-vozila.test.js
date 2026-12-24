@@ -138,5 +138,27 @@ function drive(K, tid, secs) {
   if (!BASE) console.log('     (SIPE_BASE not set: the copy from before the panes is not compared here)');
 }
 
+// 4. the vehicles one by one (#2098 K135: the panes each of them really has, counted on its body; the order by where the blow lands)
+{
+  // id: its panes in the order of its list; then the first pane out for a blow on the nose, the tail, the left, the right
+  const K135 = { levk: ['W', 'W W W W'], levs: ['W R DL DR QL QR', 'W R DL DR'], kamen: ['W DL DR', 'W W DL DR'], zrcalni: ['W DL DR', 'W W DL DR'],
+    superkombi: ['W R DL DR QL QR', 'W R DL DR'], pescenjak: ['W', 'W W W W'], mrozdirka: ['W R DL DR QL QR', 'W R QL QR'], sovadirka: ['W QL QR', 'W W QL QR'],
+    nosorogmt: ['W R DL DR', 'W R DL DR'], slonmt: ['W R DL DR', 'W R DL DR'], goljat: ['W R', 'W R R R'] };
+  const BIG = C.PANE.big + 0.2, list = [], ord = [], all = [], side = [];
+  for (const id in K135) {
+    const M = C.MODELS.find(m => m.id === id), ids = K135[id][0].split(' '), want = K135[id][1].split(' ');
+    if (!M || !M.panes || M.panes.map(q => q.id).join(' ') !== ids.join(' ') || M.panes.some(q => q.k !== q.id)) { list.push(id); continue; }
+    [[1, 0], [-1, 0], [0, -1], [0, 1]].forEach(([u, w], j) => { const c = car(C, M); knock(C, c, BIG, u, w); const got = M.panes.filter((q, i) => c.pane.out[i]).map(q => q.id).join(' '); if (got !== want[j]) ord.push(`${id} ${'nose tail left right'.split(' ')[j]}: ${got}`); });
+    // a row of blows on the left: its left panes before any on the right; then round the body till all are out, the vehicle still driving
+    { const c = car(C, M), nl = M.panes.filter(q => q.lz < 0).length; for (let k = 0; k < nl; k++) knock(C, c, BIG, 0.1, -1); if (M.panes.some((q, i) => (q.lz < 0) !== !!c.pane.out[i] && q.lz !== 0 && (q.lz < 0 || c.pane.out[i]))) side.push(id); }
+    { const c = car(C, M), S = spots(21, 40); let k = 0; while (out(c) < ids.length && k < 40) { knock(C, c, BIG, S[k][0], S[k][1]); k++; }
+      if (k !== ids.length || c.dmg >= PM_WRECK || wheelOff(c) || (c.wreck && c.wreck.out)) all.push(`${id}: ${out(c)}/${ids.length} after ${k}, ${(c.dmg * 100).toFixed(0)} %`); }
+  }
+  check(`K135, ${Object.keys(K135).length} vehicles: each names the panes its body has, each its own picture`, !list.length, few(list));
+  check('K135: a blow on the nose, the tail, the left, the right breaks the pane it should', !ord.length, few(ord));
+  check('K135: blows on the left break the left panes before any on the right', !side.length, few(side));
+  check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
