@@ -43,6 +43,7 @@
     roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
     deckTone: 0.45,   // (the bridges' verges in the verge's own colour, a little greyer, and that ends in patches: js/world-prelaz.js)
     bkFine: 1,   // (the steep banks between the legs in seven rows with a pattern that is not drawn out down them)
+    bkZlit: [0.88, 1],   // (those banks in the colour of the grass by the road, a trace of their own pattern left)
     embank: 0.8, bkCap: 2.5, bkGrass: [0.5, 0.53, 0.33], sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
   };
 
@@ -741,9 +742,9 @@
       const r = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[k] - v) * sg, db = (b[k] - v) * sg; if (da >= 0) r.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
     const sheet = (poly, aisle) => {
       const p = [];
-      for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));   // (the outline in short steps, slightly ragged; never on the asphalt)
+      for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));   // (the outline in short steps, slightly ragged; never on the asphalt, nor past the road's end in the tunnel's mouth, 12 m deep)
         for (let i = 0; i < m; i++) { let x = a[0] + (b[0] - a[0]) * i / m, z = a[1] + (b[1] - a[1]) * i / m; const j = (H(x * 3, z * 3) - 0.5) * 0.9; x += j; z -= j;
-          if (vrDist(x, z) < E + 6) { const n = vrNear(x, z), q = n.i; if (q >= 0 && q < T.N - 1 && Math.abs(n.lat) < E) { const d = (n.lat > 0 || (aisle && aisle.right) ? E : -E) - n.lat; x += T.nx[q] * d; z += T.nz[q] * d; } }
+          const n = vrNear(x, z), q = n.i; if (vrDist(x, z) < E + 6 || (q === T.N - 1 && n.d < E + 8)) { if (q >= 0 && Math.abs(n.lat) < E) { const d = (n.lat > 0 || (aisle && aisle.right) ? E : -E) - n.lat; x += T.nx[q] * d; z += T.nz[q] * d; } }
           p.push([x, z]); } }
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       rim = aisle && vergeAt ? [...p.flat(), ...p[0]] : null;

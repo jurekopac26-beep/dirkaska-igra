@@ -988,7 +988,9 @@
           for (let r = 0; r <= BR; r++) { const p = R[r], v = r / BR; if (r) len += Math.hypot(p[0] - R[r - 1][0], p[1] - R[r - 1][1], p[2] - R[r - 1][2]);
             uv.push([u / 4, len / 4]);
             const a = P.n6(u * 0.8, len * 1.1 + 90 + 300 * si), b = P.n4(u, len * 1.5 + 40 + 300 * si), c = P.n6(u * 2.1 + 70, len * 2.3 + 300 * si), z = sstep(0.55, 0.8, 0.6 * a + 0.4 * b), m = lerp(0.25, 0.92, 1 - z), dk = lerp(0.96, 0.74, v) * (0.9 + 0.2 * c);
-            col.push([0, 1, 2].map(q => lerp(lerp(rc[0][q], rc[3][q], b), sh[q], m) * dk)); }
+            const cb = [0, 1, 2].map(q => lerp(lerp(rc[0][q], rc[3][q], b), sh[q], m) * dk);
+            if (L.bkZlit) { const g = plCol(p[0], p[2], p[1], 1, 0, 0.8, 0), w = L.bkZlit[1] * (0.95 + 0.1 * c); for (let q = 0; q < 3; q++) cb[q] = lerp(cb[q], g[q] * w, L.bkZlit[0]); }   // (L.bkZlit [share, brightness] (Bâlea): the bank in the colour of the grass beside the road, the colour only)
+            col.push(cb); }
           F[k] = { R, uv, col, N: null }; }
         for (let k = 0; k < N; k++) if (F[k]) { const A = (k && F[k - 1] || F[k]).R, B = (k < N - 1 && F[k + 1] || F[k]).R, C = F[k].R, ox = T.nx[k] * side, oz = T.nz[k] * side;
           F[k].N = C.map((_, r) => { const a = B[r], b = A[r], c = C[Math.min(BR, r + 1)], d = C[Math.max(0, r - 1)], ax = a[0] - b[0], ay = a[1] - b[1], az = a[2] - b[2], dx = c[0] - d[0], dy = c[1] - d[1], dz = c[2] - d[2];
