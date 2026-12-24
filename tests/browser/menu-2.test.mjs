@@ -160,9 +160,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     let raced = true; await raceOn(page, 'jezero').catch(async () => { raced = false; console.log('  (the page:', JSON.stringify(await pageState(page)) + ')'); });
     const rc = await page.evaluate(() => ({ open: MenuIzbor.isOpen(), covers: Menu.covers(), hist: history.state && history.state.nazaj }));
     T.check('Race! on the card: the race on that track (Jezero) at once, the quick list gone with its steps in the history', raced && !rc.open && !rc.hist, JSON.stringify(rc));
-    // (Vršič, a test track frozen since 6. 11. 2026, has no model picture: its row shows its flyover's instead; the browser logs the miss)
+    // (Vršič has no model picture: its isle from above is shown instead, MENU.slika in js/menu-data.js)
     const errs = real(errors).filter(e => !/Failed to load resource: the server responded with a status of 404/.test(e)), n404 = real(errors).length - errs.length;
-    T.check('the quick list: no page errors (the only picture missing Vršič\'s, a frozen test track: its flyover shown)', !errs.length && miss.every(p => p === '/assets/tracks/vrsic.webp') && n404 <= miss.length, errs.concat(miss).join(' | '));
+    T.check('the quick list: no page errors, no picture missing', !errs.length && !miss.length && !n404, errs.concat(miss).join(' | '));
     await ctx.close();
   }
 
@@ -745,7 +745,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       s.seen = seen; return s;
     };
     // (the first real track of Circuit race's list, the shortest: from the game, not named here, so a new shorter track does not break it)
-    const first = await page.evaluate(() => { const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.modes || (d.timeTrial ? ['tt'] : ['race'])).includes('race'));
+    const first = await page.evaluate(() => { const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && ((d.modes || ['race']).includes('race') || d.timeTrial));   // (the time trials too, 24. 12. 2026)
       ds.sort((a, b) => (L[a.id] - L[b.id]) || (a.id < b.id ? -1 : 1)); return ds[0].id; });
     let g = await press(9);
     T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; the first real track of the list, the shortest: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));

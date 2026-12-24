@@ -13,7 +13,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = global;
 require(path.join(ROOT, 'js', 'menu-data.js'));
-const M = global.MENU, KEEP = ['monaco', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja'], GONE = ['giza', 'harju'];
+const M = global.MENU, KEEP = ['monaco', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja', 'vrsic'], GONE = ['giza', 'harju'];
 const by = (id) => C.TRACKS.find(d => d.id === id), flag = (d) => d.test ? 'test' : d.pending ? 'pending' : '';
 
 const gone0 = KEEP.filter(id => !by(id));
@@ -23,7 +23,7 @@ check('shown as real ones: neither TEST nor PENDING', KEEP.every(id => M.stanje(
 const gone = GONE.filter(by);   // (deleted by #1756: then no longer in the game)
 check(`Giza and Harju (${gone.length} still in the game) hidden behind NEUPORABNO`, M.izbris.every(id => GONE.includes(id)) && gone.every(id => M.stanje(by(id)) === 'test'));
 const other = C.TRACKS.filter(d => !KEEP.includes(d.id) && !GONE.includes(d.id)), off = other.filter(d => M.stanje(d) !== flag(d)).map(d => d.id);
-check(`every other track (${other.length}) by its own flags; Vršič, Jezero and Toskana stay hidden`, !off.length && ['vrsic', 'jezero', 'toskana'].every(id => !by(id) || M.stanje(by(id))), off.join(', '));
+check(`every other track (${other.length}) by its own flags; Jezero and Toskana stay hidden`, !off.length && ['jezero', 'toskana'].every(id => !by(id) || M.stanje(by(id))), off.join(', '));
 const game = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), menu = fs.readFileSync(path.join(ROOT, 'js', 'menu.js'), 'utf8');
 check('the game and the menu ask the one list', /MENU\.stanje\(/.test(game) && /\.stanje\(/.test(menu));
 check('the cups go by the flags themselves: the same series as before', /champHid = [^\n]*d\.test \|\| !!d\.pending/.test(game));

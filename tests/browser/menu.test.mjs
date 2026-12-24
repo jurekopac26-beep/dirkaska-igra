@@ -68,7 +68,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       return { kind: map ? 'map' : top && top.querySelector('img') ? 'model' : 'none', files: top ? [...top.querySelectorAll('img, image')].map(e => e.getAttribute('src') || e.getAttribute('href')) : [] };`;
     // a mode's tracks in the menu's order: the real ones; behind NEUPORABNO (nu) the hidden ones, those awaiting the user's choice first, then the test tracks
     const expList = ([gm, nu]) => {
-      const L = window.MENU.lens, st = window.MENU.stanje, ds = Core.TRACKS.filter(d => !d.variantOf && Core.ways(d).includes(gm) && !!st(d) === nu);   // (Core.ways: a circuit's time trial too, Kronometer na vseh progah)
+      const L = window.MENU.lens, st = window.MENU.stanje, ds = Core.TRACKS.filter(d => !d.variantOf && (Core.ways(d).includes(gm) || gm === 'race' && !nu && d.timeTrial) && !!st(d) === nu);   // (Core.ways: a circuit's time trial too, Kronometer na vseh progah; the time trials in the ordinary race list too: the user, 24. 12. 2026)
       const rk = (d) => ({ test: 2, pending: 1 })[st(d)] || 0;   // (the real ones, the ones awaiting the user's choice, the test tracks)
       ds.sort((a, b) => (rk(a) - rk(b)) || (L[a.id] - L[b.id]) || (a.id < b.id ? -1 : 1));
       return { ids: ds.map(d => d.id), roads: ds.filter(d => d.open && st(d) !== 'test' && !d.rally && !d.descent && !d.vehicle).length, lens: ds.every(d => L[d.id] > 0) };
@@ -111,7 +111,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const list = await page.evaluate(() => Menu.debug().list), groups = await ev(page, 'return !!root.querySelector(".groups");');
       T.check(`${mode}: one list of the game's real tracks (${exp.ids.length}) from the shortest to the longest, no hidden one (pending, test: NEUPORABNO); no groups`, exp.lens && !groups && JSON.stringify(list) === JSON.stringify(exp.ids), JSON.stringify({ list, exp: exp.ids }));
       roads[mode] = exp.roads;
-      if (mode === 'trial') T.check(`every open road in Circuit race as in Time trial (${roads.race} and ${roads.trial}: Pikes Peak too; the open roads that became test tracks on 4., 5., 6. and 9. 11. 2026 are left out: the USA's but Pikes Peak, Vršič, Mount Buller, Sani Pass, Great Alpine Road; Irohazaka awaits the choice; so are the tanker's roads, in Time trial only)`, roads.race === roads.trial && roads.race >= 7, JSON.stringify(roads));
+      if (mode === 'trial') T.check(`every open road in Circuit race as in Time trial (${roads.race} and ${roads.trial}: Pikes Peak too; the open roads that became test tracks on 4., 5., 6. and 9. 11. 2026 are left out: the USA's but Pikes Peak, Mount Buller, Sani Pass, Great Alpine Road; Irohazaka awaits the choice; so are the tanker's roads)`, roads.race === roads.trial && roads.race >= 7, JSON.stringify(roads));
       const w = await walk(mode, mode, exp);
       T.check(`${mode}: every track shows its picture (${w.seen} tracks, ${w.n} picture files, none missing); after the last the first again`, !w.bad.length && !w.gone.length && w.seen === exp.ids.length && w.again === w.first, JSON.stringify(w));
       await page.click('.thead [data-act="back"]');   // (back to the title: the head's arrow)
@@ -131,7 +131,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       T.check(`${mode} behind NEUPORABNO: the back arrow leads to the title, the hidden tracks hidden again`, t0.screen === 'title' && !t0.sub && !t0.nu, JSON.stringify(t0));
     }
     // every track's pictures in cameras 1 and 3: the map from above where the track has a route (routes.js), else its model; the corner's
-    // video in a loop, muted, where MENU.corners has it (every real track, and Vršič: a test track since 6. 11. 2026 without a model), else (a
+    // video in a loop, muted, where MENU.corners has it (every real track, and Vršič, which has no model), else (a
     // test track) its model
     const cx = await page.evaluate(() => ({ routes: Object.keys(window.ROUTES || {}), corners: window.MENU.corners || [], tests: Core.TRACKS.filter(d => d.test).map(d => d.id), tanker: Core.TRACKS.filter(d => d.vehicle).map(d => d.id) }));
     const cbad = Object.entries(cams).filter(([id, c]) => c.c1.kind !== (cx.routes.includes(id) ? 'map' : 'model') || c.c3.kind !== (cx.corners.includes(id) ? 'corner' : 'model') || (c.c3.kind === 'corner' && !(c.c3.loop && c.c3.files[0] === 'assets/maps/corner-' + id + '.webp' && c.c3.files[1] === 'assets/maps/corner-' + id + '.webm'))).map(([id, c]) => id + ':' + c.c1.kind + '/' + c.c3.kind);
@@ -410,6 +410,45 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('40 opponents on Montréal (more than the game\'s own 21): the row 40, 41 cars from a flying start, the player\'s over the line, then 15 s on: no rival standing 3 s on end',
       row === 'Opponents40' && fl.cars === 41 && fl.flying > 0 && fl.phase === 'racing' && !fl.flyOn && fl.worst < 3 && fl.dist > 0, JSON.stringify({ row, fl }));
     T.check('no page errors in a big field\'s flying start', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, MENU.izbris) is replaced at every start,
+  // the once-only key set already (an old player's; openGame sets it) or not
+  for (const id of ['giza', 'harju']) {
+    const { ctx, page, errors } = await open({ track: id, lastTrack: id });
+    await ready(page);
+    const s = await page.evaluate(() => ({ key: localStorage.getItem('tdgp-nu1'), track: __game.S.track, kept: JSON.parse(localStorage.getItem('tdgp-settings')).track, real: !window.MENU.stanje(Core.TRACKS.find(d => d.id === __game.S.track)) }));
+    T.check(`a stored ${id}, the key tdgp-nu1 set long ago: a real track in its place, in the game and in the storage`, s.key === '1' && s.real && s.kept === s.track && !real(errors).length, JSON.stringify({ s, errors: real(errors) }));
+    await ctx.close();
+  }
+  // the time trial's tracks (Ouninpohja, Katu-Yaryk, Tapini, Pikes Peak) in the ordinary list as any other, named Time trial, their race a
+  // time trial; Pikes Peak a Classic race too, one tap away
+  {
+    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
+    await ready(page); await click(page, 'single');
+    const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
+    T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify(TT));
+    // (the quick list, searched by the track's name: its row's tag and its card's head, then Select)
+    const pick = async (id, q) => {
+      await page.click('.trow .flag button'); await page.waitForFunction(() => MenuIzbor.isOpen(), null, { timeout: 15000 });
+      await page.fill('.izb-q input', q); await page.click(`.izb-t[data-t="${id}"] em.tt`, { trial: true });
+      const t = await ev(page, `return root.querySelector('.izb-t[data-t="${id}"] em.tt').textContent;`);
+      await page.click(`.izb-t[data-t="${id}"]`); await page.click(`.izb-sheet [data-sel="${id}"]`, { trial: true });
+      const h = await ev(page, 'return root.querySelector(".izb-head .t small").textContent;');
+      await page.click(`.izb-sheet [data-sel="${id}"]`);
+      await page.waitForFunction((id) => { const d = Menu.debug(); return d.screen === 'track' && d.list[d.trackIdx] === id && !MenuIzbor.isOpen() && !(MenuIzbor.nazaj && MenuIzbor.nazaj.busy()); }, id, { timeout: 15000 });
+      return t + '|' + h;
+    };
+    const row = () => ev(page, 'return { len: root.querySelector(".tlen").textContent, lenSeen: !root.querySelector(".tlen").hidden, mode: root.querySelector(".trow .md").textContent, s: __game.S.mode, hid: /TEST|PENDING/.test(root.querySelector("#track-stage").textContent) };');
+    const tp = await pick('pikes', 'pikes'), a = await row();
+    await ev(page, 'root.querySelector(".trow .md button").click();'); await page.waitForTimeout(300); const b = await row();
+    T.check('Pikes Peak: Time trial by default, Classic race one tap away', /Time ?trial/i.test(a.mode) && /6\.12 km$/.test(a.len) && a.lenSeen && !a.hid && /Classic ?race/i.test(b.mode), JSON.stringify({ a, b }));
+    const tt = await pick('tapini', 'tapini'), c = await row();
+    T.check('the quick list: the row tagged TIME TRIAL, the card\'s head says Time trial (Pikes Peak, Tapini)', [tp, tt].every(x => /^TIME TRIAL\|.+ · Time trial$/.test(x)), tp + ' ; ' + tt);
+    T.check('Tapini: Time trial, no TEST or PENDING', /Time ?trial/i.test(c.mode) && /0\.96 km$/.test(c.len) && c.lenSeen && !c.hid, JSON.stringify(c));
+    await click(page, 'race-single'); await raceOn(page, 'tapini');
+    const r = await page.evaluate(() => ({ tt: !!__game.race.timeTrial, cars: __game.race.cars.length }));
+    T.check('its Race!: a time trial, alone on the road', r.tt && r.cars === 1 && !real(errors).length, JSON.stringify({ r, errors: real(errors) }));
     await ctx.close();
   }
   {   // a tablet held upright: the menu a column, the game's demo seen at its sides and drawn, on the track step too
