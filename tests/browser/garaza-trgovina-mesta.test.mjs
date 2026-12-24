@@ -63,8 +63,8 @@ try {
   //    tilting bonnet) opens by a link out of the tyres' menu (its rows inside the phone's window); the list here on its own, not the page's
   const D = [], LINK = { formula: 'aero filter_zraka', lm: 'aero filter_zraka', truck: 'aero ogledala', muscle: 'aero filter_zraka ogledala streha stresna_zajemalka', kaze: 'aero filter_zraka ogledala streha stresna_zajemalka',
     ev: 'aero filter_zraka ogledala streha stresna_zajemalka', rally: 'aero filter_zraka ogledala streha stresna_zajemalka', srsen: 'aero filter_zraka ogledala', hudournik: 'aero ogledala', pescenjak: 'aero ogledala zatemnitev',
-    bizon: 'aero ogledala zatemnitev', goljat: 'ogledala zatemnitev', strelica: 'ogledala zatemnitev', blisk: 'ogledala zatemnitev', titan: 'filter_zraka ogledala', cisterna: 'filter_zraka',
-    slonmt: 'ogledala', nosorogmt: 'ogledala', mamut: 'ogledala', hrosc: 'ogledala', levk: 'zatemnitev', sovadirka: 'zatemnitev', gad: 'zatemnitev', lisica: 'zatemnitev', kamen: 'maska', zrcalni: 'maska' };
+    bizon: 'aero ogledala zatemnitev', goljat: 'ogledala zatemnitev', strelica: 'ogledala zatemnitev', blisk: 'ogledala zatemnitev', titan: 'filter_zraka ogledala', cisterna: 'filter_zraka ogledala',
+    slonmt: 'ogledala', nosorogmt: 'ogledala', mamut: 'ogledala', hrosc: 'ogledala', levk: 'zatemnitev', sovadirka: 'zatemnitev', gad: 'zatemnitev', lisica: 'zatemnitev', kamen: 'maska', zrcalni: 'maska', jelen: 'stresna_zajemalka', tiger: 'stresna_zajemalka' };
   for (const id in LINK) {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
     for (const e of LINK[id].split(' ')) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
@@ -73,7 +73,7 @@ try {
       if (n === 1) await b.click();
       D.push(await page.evaluate(([id, e, n, inside]) => ({ id, e, n, inside, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside])); } }
   const okD = (q) => q.n === 1 && q.inside && q.car === q.id && q.el === q.e;
-  T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 56 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
+  T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 59 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
 
   // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
