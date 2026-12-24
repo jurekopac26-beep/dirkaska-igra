@@ -6558,26 +6558,26 @@ const Render = (function () {
   function rdMaterial() {   // glossy paint for the traffic, the instance's colour where the vertices carry the code (see crewMaterial)
     const m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x3a3a3a });
     m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  { vec3 c0 = color.rgb; vColor.rgb = c0;\n    if (c0.g < 0.002 && abs(c0.r - c0.b) < 0.002 && c0.r > 0.004) vColor.rgb = instanceColor.rgb * c0.r;\n  }\n#endif')
-      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nvarying vec4 vRd;\n#include <common>')
+      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nvarying vec4 vRd;\nvarying vec3 vRe;\n#include <common>')
       .replace('#include <beginnormal_vertex>', RD_CRUSH_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed = rdOut ? vec3(0.0, 1.0, 0.0) : transformed + rdOff;')
       .replace('#include <project_vertex>', RD_CRUSH_Z);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec4 vRd;\n#include <common>').replace('#include <color_fragment>', '#include <color_fragment>\n' + RD_CRUSH_C)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec4 vRd;\nvarying vec3 vRe;\n#include <common>').replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n  if (vRd.y > 2.5) specularStrength = 0.0;').replace('#include <color_fragment>', '#include <color_fragment>\n' + RD_CRUSH_C)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + RD_CRUSH_F); };
     m.extensions = { derivatives: true }; m.defaultAttributeValues = { aPart: [0] };   // (WebGL 1's own; a mesh without marked parts: all paint)
-    m.customProgramCacheKey = () => 'road-paint-crush-5'; return m;
+    m.customProgramCacheKey = () => 'road-paint-crush-6'; return m;
   }
   // a vehicle of the traffic hit, on its shell (the instanced meshes; the Core's v.dz: front, rear, left, right): the struck end pushed in,
   // its low half most (the bumper's height), more on the side that was struck, the bonnet folded up, all of it crumpled and its facets lit
   // as such (RD_CRUSH_F); a struck side stove in round the blow. aCrush: how deep each (the mesh's units; updateRoad's put); aDim: its half
   // length, its half width, its lost parts (bit k - 1: RD_PART's k; over them, where a bus's or a truck's face is dented to the eye only, v.ud,
-  // RD_EYE x (1 + where across it, 0 left .. 30 right, + 31 x how deep, in cm): a hollow round there, the windscreen crazed, and that
-  // side's front window where it was struck off its middle), and packed (rdSkew) which side of its front and rear took more and where
-  // along it its side was struck. aPart: RD_PART's part, a pane (crazed where it bends: RD_GL; the windscreen RD_WS, the front windows of its left and right RD_WL, RD_WL + 1) or a wheel (never bent). A lost bumper or wheel is
+  // RD_EYE x (1 + where across it, 0 left .. 30 right, + 31 x how deep, in cm, odd: the glass out): a hollow round there, the windscreen
+  // crazed or (Realistična, RD_GONE) gone, and that side's front window where it was struck off its middle), and packed (rdSkew) which side of its front and rear took more and where
+  // along it its side was struck. aPart: RD_PART's part, a pane (crazed where it bends: RD_GL; the windscreen RD_WS, the front windows of its left and right RD_WL, RD_WL + 1; + where in the pane, rdHitShell) or a wheel (never bent). A lost bumper or wheel is
   // gone, a lost lamp, grille or bonnet a dark hole. All moved by the place of the point alone, so nothing tears; the lamps, the grille and
   // the panes, millimetres before the paint, drawn a little nearer than they are (RD_CRUSH_Z). x ahead, y up, z to the right. No call more:
   // thirty crushed cost what thirty whole do. The shadow: the whole one's
-  const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
-    'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z);',
+  const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdGone = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
+    'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z); vRe = vec3(0.0);',
     'if (aDim.z > 0.5 && aPart > 0.5 && aPart < 12.5 && mod(floor(aDim.z / floor(exp2(floor(aPart + 0.5) - 1.0) + 0.5)), 2.0) > 0.5) { if (rdTop) { vRd.y = 1.0; if (aPart < 6.5) rdOff.x -= 0.04 * sign(position.x); } else rdOut = true; }',
     'if ((aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 || aDim.z > 4095.5) && (aPart < 8.5 || aPart > 13.5)) {',
     '  float w = clamp(position.z / max(aDim.y, 0.001), -1.0, 1.0), h = 1.0 - 0.8 * smoothstep(0.6, 2.0, position.y), up = smoothstep(0.7, 1.0, position.y) * (1.0 - smoothstep(1.3, 1.7, position.y));',
@@ -6588,26 +6588,38 @@ const Render = (function () {
     '  float rdP = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
     '  if (aDim.z > 4095.5) { float z = floor(aDim.z / 4096.0) - 1.0, u = floor(z / 31.0) * 0.01, t = (z - 31.0 * floor(z / 31.0)) / 15.0 - 1.0, c = (w - t) / 0.6;',
     '    f.x = max(f.x, u * (1.0 - 0.8 * smoothstep(0.9, 2.2, position.y)) * exp(-c * c) * (1.0 - smoothstep(0.0, min(0.5 + 1.6 * u, 0.95 * aDim.x), d.x)));',
-    '    if (aPart > 20.5 && (aPart < 21.5 || (aPart < 22.5 ? t < -0.3 : t > 0.3))) rdP = max(rdP, min(1.0, 1.5 * u)); }',
+    '    if (aPart > 20.5 && (aPart < 21.5 || (aPart < 22.5 ? t < -0.3 : t > 0.3))) { rdP = max(rdP, min(1.0, 1.5 * u)); rdGone = mod(floor(z / 31.0), 2.0) > 0.5; } }',
     '  rdK = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
     '  rdOff += vec3(f.y - f.x, 0.4 * up * (f.x * sin(3.1416 * min(1.0, d.x / 0.9)) + f.y * sin(3.1416 * min(1.0, d.y / 0.9))), l - g);',
     '  rdOff += rdK * vec3(0.09 * sin(position.y * 9.0 + position.z * 5.3), 0.07 * sin(position.z * 7.0 + position.x * 4.1), 0.06 * sin(position.x * 8.0 + position.y * 6.1 + position.z * 3.7));',
     '  vRd.x = aPart > 19.5 ? rdP : rdK; if (aPart > 21.5) vRd.w = position.x;',
+    '  if (rdGone) { float n = floor(aPart), m = floor((aPart - n) * 2400.0 + 0.5); mat4 M = modelMatrix * instanceMatrix; vec3 e = position - (cameraPosition - M[3].xyz) * mat3(M);',
+    '    vRd = vec4(floor(m / 33.0) / 32.0, n < 21.5 ? 3.0 : 4.0, mod(m, 33.0) / 32.0, 0.0); vRe = n < 21.5 ? vec3(e.z, e.y, -e.x) : vec3(e.x, e.y, n < 22.5 ? e.z : -e.z); }',
     '}', '#include <beginnormal_vertex>'].join('\n');
   const RD_CRUSH_Z = ['#include <project_vertex>', 'if (rdTop && rdK > 0.0 && mvPosition.z < -1.0) { vec4 rq = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (aPart > 13.5 && aPart < 19.5 ? 0.3 : 0.35) * rdK, 1.0); gl_Position.z = rq.z / rq.w * gl_Position.w; }'].join('\n');
-  const RD_CRUSH_C = ['if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
+  // (a pane broken out, vRd.y 3 the windscreen, 4 a front side window; vRd.xz where in it, 0..1; vRe the look into it: along it, up, inwards): an
+  // opening: slivers left in its frame, behind it the dashboard and the wheel, the seats' backs, the cab's dark back, each at its own depth)
+  const RD_CRUSH_C = ['if (vRd.y > 2.5) {', '  bool fr = vRd.y < 3.5; vec2 S = fr ? vec2(2.2, 1.3) : vec2(1.0, 1.1), p = vRd.xz * S, m = min(p, S - p), r = vRe.xy / max(vRe.z, 0.05 * length(vRe));',
+    '  float s = (m.x < m.y ? p.y + 3.0 : p.x) * 5.5, i = floor(s), h = fract(sin(i * 12.99 + 1.3) * 43.76), f = s - i, e = 0.2 + 0.6 * fract(h * 7.3), j = f < e ? f / e : (1.0 - f) / (1.0 - e);',
+    '  if (min(m.x, m.y) < 0.012 + 0.15 * j * h * h) diffuseColor.rgb = mix(vec3(0.2, 0.25, 0.28), vec3(0.46, 0.54, 0.58), fract(h * 3.7) * 0.6 + 0.4 * j);',
+    '  else { vec2 a = p + r * 0.5, b = p + r * 1.1, c = p + r * 1.9; vec3 k = c.y > S.y + 0.15 ? vec3(0.1, 0.1, 0.105) : vec3(0.035, 0.036, 0.04);',
+    '    vec2 q = fr ? vec2(abs(b.x - 0.5 * S.x) - 0.55, b.y) : vec2(b.x - 0.35, b.y);',
+    '    if (abs(q.x) < 0.27 && q.y < 0.5 || abs(q.x) < 0.14 && q.y < 0.72) k = vec3(0.17, 0.18, 0.21) * (abs(q.x) < 0.2 ? 1.0 : 0.75);',
+    '    if (fr && a.y < 0.0) k = vec3(0.13, 0.13, 0.135); if (fr && abs(length(p + r * 0.42 - vec2(0.55, 0.05)) - 0.22) < 0.022) k = vec3(0.015);',
+    '    diffuseColor.rgb = k; }', '} else if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
     '  float c = min(abs(sin(p.x * 8.0 + 2.1 * sin(p.y * 3.1))), min(abs(sin(p.y * 9.0 + 1.7 * sin(p.x * 2.7 + 1.0))), abs(sin((p.x + p.y) * 6.0 + 1.3 * sin((p.x - p.y) * 4.0)))));',
     '  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.62, 0.67, 0.7), vec3(0.2, 0.23, 0.25), smoothstep(0.02, 0.16, c)), k * 0.9);',
     '} else if (vRd.y > 0.5) diffuseColor.rgb = vec3(0.03, 0.03, 0.033);', 'else diffuseColor.rgb *= 1.0 - 0.35 * vRd.x;'].join('\n');
   const RD_CRUSH_F = ['{ vec3 fx = vec3(dFdx(vViewPosition.x), dFdx(vViewPosition.y), dFdx(vViewPosition.z)), fy = vec3(dFdy(vViewPosition.x), dFdy(vViewPosition.y), dFdy(vViewPosition.z)), fn = cross(fx, fy); float fl = length(fn);',
-    '  if (vRd.x > 0.0 && fl > 0.0) normal = normalize(mix(normal, fn / fl, min(1.0, 3.0 * vRd.x))); }'].join('\n');
+    '  if (vRd.x > 0.0 && vRd.y < 2.5 && fl > 0.0) normal = normalize(mix(normal, fn / fl, min(1.0, 3.0 * vRd.x))); }'].join('\n');
   const rdSkew = (c) => {   // (aDim's last: a Car's corners FL, FR, RL, RR and its last blow on a side; each -1..1 in 31 steps, 0: neither)
     if (!c) return 15855; const q = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 15 + 15), k = c.cd, hl = c.m.len / 2, hw = c.m.wid / 2; let x = 0;
     for (const d of c.dents) if (Math.abs(d.lz) / hw > Math.abs(d.lx) / hl) x = d.lx / hl;
     return q((k[0] - k[1]) / Math.max(k[0], k[1], 0.01)) + 32 * q((k[2] - k[3]) / Math.max(k[2], k[3], 0.01)) + 1024 * q(x); };
   // (a bus or a truck struck in its face by a car: the Core's dent to the eye, v.ud, where its damage is too small to show; without a Car its
   // side from there)
-  const rdSeen = (v) => v.ud && v.ud[0] > 0 ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[1] * 15) + 32 * 15 + 1024 * 15, RD_EYE = 4096;
+  const rdSeen = (v) => v.ud && v.ud[0] > 0 ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[1] * 15) + 32 * 15 + 1024 * 15, RD_EYE = 4096, RD_GONE = 0.2;   // (RD_GONE: so deep (m), ~40 km/h, the glass falls out)
+  const rdGone = (U) => U[2] > 0 && U[0] >= RD_GONE;
   const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20, RD_WS = 21, RD_WL = 22;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
@@ -6617,10 +6629,13 @@ const Render = (function () {
     const lim = (a, b) => Math.min(2.6, (a[0] + b[0] > 0 ? 0.62 : 0.95) + 0.9 * Math.max(0, hl - Math.max(Math.abs(a[0]), Math.abs(b[0])) - 0.7));
     const put = (a, b, c, k) => { let m = null, w = 1;
       if (k < RD_PART.wheelFL || k > RD_WH) for (const t of [[a, b, c], [b, c, a], [c, a, b]]) { const r = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1], t[0][2] - t[1][2]) / lim(t[0], t[1]); if (r > w + 1e-6) { w = r; m = t; } }
-      if (!m) { for (const p of [a, b, c]) { G.P.push(p[0], p[1], p[2]); G.N.push(p[3], p[4], p[5]); G.C.push(p[6], p[7], p[8]); K.push(k); } return; }
+      if (!m) { for (const p of [a, b, c]) { G.P.push(p[0], p[1], p[2]); G.N.push(p[3], p[4], p[5]); G.C.push(p[6], p[7], p[8]); K.push(uv(k, p)); } return; }
       const h = m[0].map((v, i) => (v + m[1][i]) / 2); put(m[0], h, m[2], k); put(h, m[1], m[2], k); };
+    // (the panes that break out: each one's box, x0, x1, y0, y1, z0, z1, and on its points where in it they are, in 32nds: RD_CRUSH_C)
+    const W = {}; for (const [a, b, k] of A) if (k >= RD_WS) { const w = W[k] || (W[k] = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]); for (let i = a; i < b; i++) for (let j = 0; j < 3; j++) { w[j * 2] = Math.min(w[j * 2], P[i * 3 + j]); w[j * 2 + 1] = Math.max(w[j * 2 + 1], P[i * 3 + j]); } }
+    const uv = (k, p) => { const w = W[k]; if (!w) return k; const f = (j) => Math.round(clamp((p[j] - w[j * 2]) / (w[j * 2 + 1] - w[j * 2]), 0, 1) * 32); return k + (f(k === RD_WS ? 2 : 0) * 33 + f(1)) / 2400; };
     for (let i = 0, n = P.length / 3; i < n; i += 3) { const q = A.find(r => i >= r[0] && i < r[1]); put(V(i), V(i + 1), V(i + 2), q ? q[2] : 0); }
-    const o = G.geometry(); o.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 1)); return o;
+    const o = G.geometry(); o.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 1)); o.userData.panes = W; return o;
   }
   // (the traffic-only vehicles hit: of their full Cars the PM_VIEWS nearest the camera drawn whole as the race's cars (on the lowest
   // tier: PM_VIEWS_L; with twelve race cars and more one fewer), the others, and every other kind, crushed on their shells; within PM_VIEW_D (m),
@@ -7406,7 +7421,7 @@ const Render = (function () {
         const kx = D ? Math.min(C.x * hl, C.xm) / _rs.x : 0, kz = D ? Math.min(C.z * hw, C.zm) / _rs.z : 0;
         for (let k = 0; k < 4; k++) a[i * 4 + k] = D ? (k < 2 ? kx : kz) * Math.min(1, D[k] * big) : 0;
         let lost = 0; if (O) for (const k in O) if (RD_PART[k]) lost += 2 ** (RD_PART[k] - 1);
-        if (U) lost += RD_EYE * (1 + Math.round(U[1] * 15 + 15) + 31 * Math.min(127, Math.round((v.p > 4 ? Math.min(U[0], 0.9 - 0.65 * Math.abs(U[1])) : U[0]) / _rs.x * 100)));   // (a truck's wheel close behind its corner: no deeper there)
+        if (U) lost += RD_EYE * (1 + Math.round(U[1] * 15 + 15) + 31 * (2 * Math.min(63, Math.round((v.p > 4 ? Math.min(U[0], 0.9 - 0.65 * Math.abs(U[1])) : U[0]) / _rs.x * 50)) + (rdGone(U) ? 1 : 0)));   // (a truck's wheel close behind its corner: no deeper there)
         b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = c || !U ? rdSkew(c) : rdSkewU(U); if (D || U) ncr++; }
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
@@ -7419,6 +7434,7 @@ const Render = (function () {
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
+      if (v.ud && rdGone(v.ud)) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
       if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
       if (kt && Q.hit.has(v)) { nv++; continue; }   // (knocked: a full car of its type, rdHits)
@@ -7674,7 +7690,17 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0] }; for (let i = 0; i < m.count; i++) { const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, u = Math.floor(e / 31) / 100; if (e >= 0 && u > o.eye[0]) o.eye = [u, (e % 31) / 15 - 1]; for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
+  // the glass knocked out of a bus or a truck (rdGone), once a pane (v.ud[3]: bit 0 the windscreen, 1 and 2 the left and the right front window; put back with the vehicle, Core's _whole):
+  // the race cars' own spray and shards (xGlassFall), before the face and beside the cab
+  function rdGlassOut(T, v, m) {
+    const W = m && m.geometry.userData.panes, ch = Math.cos(v.h), sh = Math.sin(v.h), t = v.ud[1], s = v.st > 0 ? 0 : v.v || 0, vx = v.st > 0 ? v.vx || 0 : ch * s, vz = v.st > 0 ? v.vz || 0 : sh * s; if (!W) return;
+    for (const [k, b, on] of [[RD_WS, 1, true], [RD_WL, 2, t < -0.3], [RD_WL + 1, 4, t > 0.3]]) { const w = W[k]; if (!w || !on || v.ud[3] & b) continue; v.ud[3] |= b;
+      const sd = k === RD_WS ? 0 : k === RD_WL ? -1 : 1, x = sd ? (w[0] + w[1]) / 2 : v.len / 2, out = sd ? [-sh * sd, ch * sd] : [ch, sh];
+      for (const z of sd ? [sd * v.wid / 2] : [w[4] * 0.6, 0, w[5] * 0.6]) { const wx = v.x + ch * x - sh * z, wz = v.z + sh * x + ch * z;
+        const i = v.i, E = v.alt ? null : T.elevAt(v.s + (wx - v.x) * T.tx[i] + (wz - v.z) * T.tz[i]);   // (the road under the pane, metres on from the vehicle's middle, and its slope; on a lane of its own round, the vehicle's height)
+        xGlassFall(sd ? 30 : 15, wx, E ? E.y : v.y, wz, (w[2] + w[3]) / 2, out, vx, vz, rRnd, E && [E.grade * T.tx[i], E.grade * T.tz[i]]); } }
+  }
+  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0], gone: 0 }; for (let i = 0; i < m.count; i++) { const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, q = Math.floor(e / 31), u = (q - q % 2) / 100; if (e >= 0 && u > o.eye[0]) { o.eye = [u, (e % 31) / 15 - 1]; o.gone = q % 2; } for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
     return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count + road.VH.get(road.V.box).count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
@@ -9554,9 +9580,13 @@ const Render = (function () {
     geo.attributes.color.needsUpdate = true; if (gone) geo.attributes.position.needsUpdate = true;
     // the shards: a spray that flies (the particles), and the glass that lies on the road after (more where the pane fell out)
     const rnd = v.kit ? rRnd : Math.random, ch = Math.cos(h), sh = Math.sin(h), wx = x + Pn.cx * ch - Pn.cz * sh, wz = z + Pn.cx * sh + Pn.cz * ch;
-    for (let n = 0; n < (gone ? 30 : 18); n++) particles.emit(wx, y + Pn.cy, wz, c.vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, c.vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = Pn.side ? [-sh * Pn.side, ch * Pn.side] : [ch * Math.sign(Pn.cx || 1), sh * Math.sign(Pn.cx || 1)];   // (outwards from the pane's side)
-    xShards(gone ? 30 : 18, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
+    xGlassFall(gone ? 30 : 18, wx, y, wz, Pn.cy, out, c.vx, c.vz, rnd);
+  }
+  // n pieces of a pane at wx, wz, cy over the road (y): the spray and the shards on the road, out from it (a race car's, a bus's or a truck's: rdGlassOut)
+  function xGlassFall(n, wx, y, wz, cy, out, vx, vz, rnd, sl) {
+    for (let i = 0; i < n; i++) particles.emit(wx, y + cy, wz, vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+    xShards(n, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, vx, vz, null, sl);
   }
   // xBody: the first side blow knocks that side's mirror off: it lies on the road beside the car, there for the rest of the race (a render
   // piece of its own, cleared with the next race: xGroundReset; the core's part may come off later, its piece then has nothing to draw)
@@ -9604,7 +9634,7 @@ const Render = (function () {
   // XSH_N, enough to keep every piece of a race on the road (only past that the oldest go first); a new race clears it
   const XSH_N = 6000; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
   const XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
-  function xShards(n, wx, wy, wz, out, vx, vz, col) {
+  function xShards(n, wx, wy, wz, out, vx, vz, col, sl) {   // (sl: the road's slope there along x and z, the pieces lie on it)
     if (!scene) return;
     if (!xSh) ownRnd(() => xShardsMake());
     if (!xSh) return;
@@ -9613,6 +9643,7 @@ const Render = (function () {
     for (let i = 0; i < n; i++) {
       const a = rRnd() * Math.PI * 2, r = 0.15 + Math.pow(rRnd(), 0.7) * 1.4, fw = rRnd() * Math.min(1.5, sp * 0.06);   // (round the pane, out from it, some carried on with the car)
       _xv.set(wx + Math.cos(a) * r * 0.7 + out[0] * r * 0.6 + vx / sp * fw, wy + 0.012 + rRnd() * 0.006, wz + Math.sin(a) * r * 0.7 + out[1] * r * 0.6 + vz / sp * fw);
+      if (sl) _xv.y += (_xv.x - wx) * sl[0] + (_xv.z - wz) * sl[1];
       _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6));
       xSh.setMatrixAt(xSh.k, _xm.compose(_xv, _xq, _xs)); xSh.setColorAt(xSh.k, col || XSH_GLASS); xShSpot(xSh.k, _xv.x, _xv.y, _xv.z, k);
       xSh.k = (xSh.k + 1) % XSH_N; xSh.count = Math.min(XSH_N, xSh.count + 1);

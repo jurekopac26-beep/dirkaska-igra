@@ -6008,13 +6008,14 @@ const Core = (function () {
     }
     // a bus or a truck struck in its face (the user's choice: the low half of its front stove in, seen from the chase camera too, its
     // windscreen crazed, on the side struck the front side window too): the dent there to the eye (pmSeen), v.ud: how deep (m) and on which
-    // side (-1 left .. 1 right); the deepest knock stays. Only drawn (js/render.js, updateRoad):
+    // side (-1 left .. 1 right); in Realistična (KR) 1: a hard knock breaks
+    // that glass out (else crazed only), and which panes the renderer has let fall; the deepest knock stays. Only drawn (js/render.js, updateRoad):
     // nothing in the Core reads it. Its side and its tail: by the damage alone
     _dentSeen(v, imp, px, pz) {
       const u = pmSeen(imp); if (!(u > 0)) return;
       const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
       if (lx * v.wid < Math.abs(lz) * v.len) return;
-      const U = v.ud || (v.ud = [0, 0]); if (u > U[0]) { U[0] = u; U[1] = clamp(lz / (v.wid / 2), -1, 1); }
+      const U = v.ud || (v.ud = [0, 0, 0, 0]); if (u > U[0]) { U[0] = u; U[1] = clamp(lz / (v.wid / 2), -1, 1); U[2] = KR ? 1 : 0; }
     }
     _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;

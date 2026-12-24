@@ -1,6 +1,6 @@
-// Udrtina avtobusa in tovornjaka (odločitev uporabnika na strani Odločitve, 606: globlja, šipe počijo): a bus or a truck of the traffic struck by a car at about 50 km/h shows a
+// Udrtina avtobusa in tovornjaka (odločitev uporabnika na strani Odločitve, 606: globlja; 24. 12.: šipa se razbije, da je ni več, drobci na cesto): a bus or a truck of the traffic struck by a car at about 50 km/h shows a
 // dent in its face deep enough for the chase camera (the bumper and the low half of its front; its tail and sides by the damage alone; the
-// windscreen's cracks and the front side window's on the side struck: tests/browser/promet.test.mjs), though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
+// windscreen and the front side window on the side struck fall out in Realistična (v.ud[2]), crack in the others: tests/browser/promet.test.mjs), though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
 // knock, both cars' speeds, the damage and the pieces the same to the bit as without it.
 //   node tests/promet-udrtina.test.js
 // @run 15 s
@@ -47,6 +47,7 @@ for (const [p, name] of [[2, 'a bus'], [5, 'a semi'], [6, 'a box truck']]) for (
   check(`${tag}: on the side that was struck`, A.ud[1] > 0.2 && B.ud[1] < -0.2, `right ${f2(A.ud[1])}, left ${f2(B.ud[1])}`);
   const same = [['front', 50], ['rear', 50], ['front', 90]].filter(([w, k]) => knock(p, w, k * KMH, real, 0, 0.4).st !== knock(p, w, k * KMH, real, 1, 0.4).st);
   check(`${tag}: the knock, the speeds, the damage and 2 s after it the same as without it`, same.length === 0, same.join(' '));
+  check(`${tag}: the glass ${real ? 'falls out' : 'only cracks'}`, F.ud[2] === real && A.ud[2] === real && B.ud[2] === real, F.ud.join(' '));
   F.tf._whole(F.v); check(`${tag}: back on the road whole`, F.v.ud.every(x => x === 0));
 }
 { // struck on its side, at its middle and near its front: none
