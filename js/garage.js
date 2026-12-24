@@ -92,9 +92,9 @@
   const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el);
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
-  // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: the parts of the four
-  // upgrades dearer on a dear car, the tyres on the regal on offer, 20 % off)
-  const price = (el, t, j, id) => D4P[el + ':' + t + ',' + j] || GarageShop.price(el, t, j, id || S.car);
+  // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: every part dearer on a
+  // dear car (the upgrades' B665, the looks and the drawers' own B718: GarageShop.forCar), the tyres on the regal on offer, 20 % off)
+  const price = (el, t, j, id) => { const d = D4P[el + ':' + t + ',' + j]; return d ? GarageShop.forCar(d, id || S.car) : GarageShop.price(el, t, j, id || S.car); };
 
   /* ---------------- the state: money, the cars (bought or not), each car's parts, wear and colour ---------------- */
   // Two kinds of profile. The real one (mode 'game', the default: odlocitve denarnica-mockup 1) is the career's (tdgp-career, js/game.js):
@@ -119,7 +119,7 @@
   // (the veteran's test money (the user's wish 9. 11. 2026, to test with: any car can be bought): the dearest car, every part for it (all 16
   // options of each element the shop sells, js/data/deli.js) and its paint, up to the next 100.000 (2.100.000 with the cars and parts of
   // 9. 11. 2026); a veteran saved before it (no vm) gets it once when opened again, one saved since keeps what it has left)
-  const VET_V = 2;
+  const VET_V = 3;   // (3: B718, the looks dearer on the dearest car)
   function vetMoney() { const top = ORDER.reduce((a, id) => (PRICE[id] || 0) > (PRICE[a] || 0) ? id : a, ORDER[0]);
     let s = (PRICE[top] || 0) + paintPrice(top);
     for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j, top); }));
@@ -482,7 +482,7 @@
         const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v));
         const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j);
         return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](st ? 0 : t, st ? 0 : j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : L2(opt(el, t, j)[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(q[2])) + '</i></div></button>'; }).join('') + '</div>';
+          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(price(el, v[0], v[1]))) + '</i></div></button>'; }).join('') + '</div>';
       if (m.stk) { ok = !cur; can = !!cur; buy = ok ? tr('NAMEŠČENO ✓') : tr('NAMESTI'); }
       else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]);
         ok = fitSel; can = !fitSel; buy = fitSel ? tr('NAMEŠČENO ✓') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));

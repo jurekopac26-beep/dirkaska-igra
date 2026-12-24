@@ -7,7 +7,7 @@
    gives; the tyres none, their tab says it), 1 if it stands in the garage (the regal). An option's number in the list (docs/deli.md:
    1 .. 16) is its tab × 4 + its place + 1. Read by js/garage.js.
    The prices of the game's four upgrade levels too (B488, the user's choice 23. 12. 2026: the garage's prices everywhere; B665, 24. 12.:
-   the parts of the four upgrades dearer on a dear car, carK; a level bought in the game fits parts worth no more than was paid,
+   the parts of the four upgrades dearer on a dear car, carK; B718, 24. 12.: the looks too, by the same carK; a level bought in the game fits parts worth no more than was paid,
    levelSet): price, levelPrice, upgPrice below, read by js/garage.js and by the game's upgrade screen (js/game.js).
    ========================================================================= */
 (function () {
@@ -56,9 +56,14 @@
   // 50.000 coins, growing smoothly with the car's price to x3 (from 1.250.000). Half of what the prizes grow by (Core.careerCarK, x1 .. x5:
   // the root of the car's price), so an upgrade never takes more races to earn in a dearer car than in a cheap one (docs/kariera-1-0.md)
   const carK = (id) => id && typeof Core !== 'undefined' && Core.careerCarK ? 1 + (Core.careerCarK(id) - 1) / 2 : 1;
-  // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Only the parts that
-  // count toward an upgrade (k) grow with the car; the looks (rims, lights, decals ...) cost the same for every car
-  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1], f = EL[el].k ? carK(id) : 1; return f > 1 ? Math.max(p, round(p * f)) : p; };
+  // a part's price p for the car id: p itself up to 50.000 coins, else grown by carK and rounded, never under p
+  const forCar = (p, id) => { const f = carK(id); return f > 1 ? Math.max(p, round(p * f)) : p; };
+  // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Every part grows with
+  // the car: the parts of the four upgrades (B665) and the looks (rims, lights, decals ...: B718, the user's choice 24. 12. 2026, »Deli samo
+  // za videz: dražji pri dražjih avtih«), by the same carK. FLAT: the four that are neither (no look on the car, no upgrade's level: the
+  // battery's kilograms, the suspension's grip) keep the shop's price on every car, as before
+  const FLAT = { akumulator: 1, vzmeti: 1, amortizerji: 1, stabilizatorji: 1 };
+  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
   // { element: [t, j] } }, or null (the tyres: the cheapest of that category; the rest: at most one option of each element that counts
@@ -100,5 +105,5 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, round, carK, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
