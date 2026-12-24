@@ -51,13 +51,15 @@ const predNosom = (odmik) => (T) => { const J = T.pitJ(), sN = T.startS + J.ga, 
   return { x: T.px[i] + T.nx[i] * off, z: T.pz[i] + T.nz[i] * off, h: T.hd[i] }; };
 // najstrmejši odsek črte ograje (side 1 desna, -1 leva), ki se cesti bliža v smeri vožnje (dir 1 naprej, -1 nazaj); avto 40 m prej, bok 0,3 m od
 // ograje, naravnost. V obratni smeri je začetek odseka njegov vzorec i + 1.
-function najstrmejsi(T, side, dir = 1) { const B = side > 0 ? T.br : T.bl; let bi = -1, bk = 0; for (let i = 0; i < T.N - 1; i++) { const k = dir * (B[i + 1] - B[i]) / T.ds; if (k < bk) { bk = k; bi = i; } } return { i: bi, k: bk }; }
+// (samo odseki s prostim dovozom: na 20 vzorcih pred njim ograja ni bližje kot na njem, sicer bi avto stal za ograjo; Bathurst, ograje po OSM od 23. 12. 2026)
+const prost = (T, B, v, dir) => { for (let n = 1; n <= 20; n++) if (B[(v - dir * n + T.N) % T.N] < B[v] - 0.3) return false; return true; };
+function najstrmejsi(T, side, dir = 1) { const B = side > 0 ? T.br : T.bl; let bi = -1, bk = 0; for (let i = 0; i < T.N - 1; i++) { const k = dir * (B[i + 1] - B[i]) / T.ds; if (k < bk && prost(T, B, i + (dir < 0 ? 1 : 0), dir)) { bk = k; bi = i; } } return { i: bi, k: bk }; }
 // (zam: začetek zamaknjen za toliko m naprej v smeri vožnje; z njim prvi dotik pade v različne dele koraka)
 const naProgi = (T, c, is, side, rob, dir, zam = 0) => { const i = (is % T.N + T.N) % T.N, d0 = side * (rob - c.m.wid / 2), h = T.hd[i] + (dir < 0 ? Math.PI : 0); return { x: T.px[i] + T.nx[i] * d0 + Math.cos(h) * zam, z: T.pz[i] + T.nz[i] * d0 + Math.sin(h) * zam, h }; };
 const predStrmino = (side, dir = 1, zam = 0) => (T, c) => { const B = side > 0 ? T.br : T.bl, v = najstrmejsi(T, side, dir).i + (dir < 0 ? 1 : 0); return naProgi(T, c, v - dir * 20, side, B[v] - 0.3, dir, zam); };
 // končna točka poševnega zidu: vzorec, kjer se strmi del (nad K.s0) v smeri vožnje konča; bok avta gre cez m čez črto za njo, torej zadene zadnji košček
 function konec(T, side, dir) { const B = side > 0 ? T.br : T.bl; let e = najstrmejsi(T, side, dir).i; while (dir * (B[e + 1] - B[e]) / T.ds < -CELO.K.s0) e += dir; return dir > 0 ? e : e + 1; }
-const predKoncem = (side, dir, cez) => (T, c) => { const B = side > 0 ? T.br : T.bl, e = konec(T, side, dir); return naProgi(T, c, e - dir * 20, side, B[e] + cez, dir); };
+const predKoncem = (side, dir, cez, pred = 20) => (T, c) => { const B = side > 0 ? T.br : T.bl, e = konec(T, side, dir); return naProgi(T, c, e - dir * pred, side, B[e] + cez, dir); };
 // avto postavljen na vzorec is, bok cez m čez črto ograje pri vzorcu v (že v ograji)
 const vOgraji = (side, dir, is, v, cez) => (T, c) => naProgi(T, c, is, side, (side > 0 ? T.br : T.bl)[v] + cez, dir);
 const f = (r) => `udarec ${r.hit.toFixed(1)} m/s, skok ${(r.skok * 100).toFixed(0)} cm, škoda ${(r.dmg * 100).toFixed(1)} %, na koncu ${r.kmh.toFixed(0)} km/h`;
@@ -118,7 +120,7 @@ for (const [tid, side, kmh] of [['montreal', -1, 60], ['montreal', -1, 120], ['s
   check('strmina: normala, ki ni prečna (stranska cesta, hrib), vrne 0', strm(trk(k), 0, q(9.3, 9), 0, 0, 0.3, -0.6, -0.8, out) === 0);
 }
 // C) dodatek po pregledu #2169: desna stran, vožnja v obratni smeri, končna točka zidu
-for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1, 60], ['sosnova', 1, -1, 120], ['montreal', -1, -1, 120], ['montreal', -1, -1, 60]]) {
+for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1, 80], ['sosnova', 1, -1, 120], ['montreal', -1, -1, 120], ['montreal', -1, -1, 60]]) {
   const ime = `${tid}, ${side > 0 ? 'desna' : 'leva'} ograja, vožnja ${dir > 0 ? 'naprej' : 'v obratni smeri'}, ${kmh} km/h`;
   const T = new C.Track(C.TRACKS.find(d => d.id === tid)), n = najstrmejsi(T, side, dir);
   check(`${ime}: odsek je strm (nad K.s1)`, n.i >= 0 && -n.k > CELO.K.s1, `vzorec ${n.i}, naklon ${n.k.toFixed(2)}`);
@@ -127,9 +129,9 @@ for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1,
   check(`${ime}: brez modula šibkejši udarec in zdrs vstran s skokom`, s.skok > 0.04 && s.hit < 0.7 * r.hit && s.kmh > 30, f(s));
   check(`${ime}: Simulacija enaka kot brez modula`, tek(C, o1).odtis === tek(BREZ.Core, o1).odtis);
 }
-for (const kmh of [60, 120]) {   // končna točka: bok avta zadene zadnjih 5 cm poševnega dela, tik pred vzorcem, kjer se zid poravna
+for (const kmh of [60, 120]) {   // (60 km/h: začetek 28 m pred njo, ker pesek ob ograji počasen avto z 40 m ustavi pred zidom) končna točka: bok avta zadene zadnjih 5 cm poševnega dela, tik pred vzorcem, kjer se zid poravna
   const ime = `sosnova, desna ograja v obratni smeri, končna točka poševnega dela, ${kmh} km/h`;
-  const o = { tid: 'sosnova', cv: 6, kmh, kje: predKoncem(1, -1, 0.05) }, r = tek(C, o), s = tek(BREZ.Core, o), o1 = Object.assign({}, o, { cv: 1 });
+  const o = { tid: 'sosnova', cv: 6, kmh, kje: predKoncem(1, -1, 0.05, kmh < 100 ? 14 : 20) }, r = tek(C, o), s = tek(BREZ.Core, o), o1 = Object.assign({}, o, { cv: 1 });
   check(`${ime}: Realistična, udarec, skok manjši kot brez modula`, r.hit > 0.4 * kmh / 3.6 && r.dmg > 0.01 && r.skok < 0.06 && r.skok < s.skok, f(r));
   check(`${ime}: brez modula zdrs vstran brez škode`, s.skok > 0.08 && s.hit < 3 && s.dmg === 0, f(s));
   check(`${ime}: Simulacija enaka kot brez modula`, tek(C, o1).odtis === tek(BREZ.Core, o1).odtis);
@@ -229,8 +231,12 @@ for (const [dir, kmh] of [[1, 200], [1, 250], [-1, 200], [-1, 250]]) {
   const je = sv((KV.v0 + KV.v1) / 2), tx = out[0], g = out[2];
   check('strmina: med K.v0 in K.v1 je normala med prečno in pravo, odriv še vedno natanko do črte', je === 1 && tx < -0.05 && tx > k / l + 0.05 && Math.abs((q.d + g * out[1]) - (9 + k * g * out[0])) < 1e-12, `vzdolžni del ${tx.toFixed(3)} (prava ${(k / l).toFixed(3)})`);
   check('strmina: nad K.v1 prava normala (udarec)', sv(KV.v1) === 1 && Math.abs(out[0] - k / l) < 1e-12 && sv(30) === 1 && Math.abs(out[0] - k / l) < 1e-12);
+  // Bathurst z ograjami, kakršne so bile ob meritvi tega testa (do 23. 12. 2026; strmina 0,90 na asfaltu). Na novih po OSM je najstrmejši začetek 1,17
+  // in v pesku: tam se avto s plinom naprej komaj premika (pod 3 km/h), z modulom in brez njega enako, zato mesto ne loči odriva
+  const OGR = { sand: null, noGravel: undefined, prehodi: null, walls: [[330, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3820, -1, 1.5], [1700, 3820, 1, 1.5], [3880, 5050, -1, 4], [3880, 5050, 1, 4]],
+    wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]] };
   const izvlek = (K, cv) => { Math.random = SIM.seeded(20261223); K.setTest({ cv });
-    const T = new K.Track(K.TRACKS.find(d => d.id === 'bathurst')), race = new K.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: K.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2 });
+    const T = new K.Track(Object.assign({}, K.TRACKS.find(d => d.id === 'bathurst'), OGR)), race = new K.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: K.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2 });
     race.start();
     const c = race.player, v = najstrmejsi(T, 1, -1).i + 1, P = naProgi(T, c, v + 3, 1, T.br[v + 3] - 2, -1);   // (desna ograja, obratna smer; 3 vzorce pred začetkom najstrmejšega odseka, bok 2 m od ograje)
     c.place(P.x, P.z, P.h); c.locked = false; c.steer = 0; c.inSteer = c.inThr = c.inBrk = c.inHand = 0; c.digitalSteer = true; c.vx = c.vz = 0; c.gear = 1; T.query(c.x, c.z, -1, c.q);
