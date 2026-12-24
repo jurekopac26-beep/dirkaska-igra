@@ -113,7 +113,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },
     turbo: { x: -1.6, y: 0.35, z: 0 },
     // in sight: the air filter in the airbox behind the driver's head, its lid off; the computer in the right sidepod's open hatch
-    filter_zraka: { x: -0.78, y: 0.89, z: 0.0001, to: [-0.62, 0.92, 0], far: -0.06, out: 'body' },
+    filter_zraka: { x: -0.78, y: 0.89, z: 0.0001, to: [-0.62, 0.92, 0], far: -0.06, out: 'body', garaza: true },
     cip: { x: 0.08, y: 0.505, z: 0.45, out: 'body', hatch: { x: [-0.02, 0.3], w: 0.075, z: 0.45, one: true, y0: 0.511, y1: 0.527 } },
     // in sight: the coilovers between the wishbones, the anti-roll bars over the nose and the gearbox, the battery in the nose's open hatch ahead of the driver's feet
     akumulator: { x: 1.42, y: 0.475, z: 0.0001, out: 'body', hatch: { x: [1.31, 1.53], w: 0.09, y0: 0.572, y1: 0.562 } },
