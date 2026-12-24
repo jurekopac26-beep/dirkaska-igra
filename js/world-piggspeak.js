@@ -473,6 +473,8 @@
         for (let k = 0; k < n; k++) { const m = (k + 1) % n; g.triO(c, I[k], I[m], SKY, below); g.triO(I[k], O[k], O[m], MID, below, RIM, RIM); g.triO(I[k], O[m], I[m], MID, below, RIM, MID); }
       }
       const m = new THREE.Mesh(g.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; m.visible = false; m.name = 'puddles'; root.add(m);
+      // (the water mirrors the sky: at night, when the fog's colour, the sky's, goes dark, the puddles go dark with it; by day, dawn and dusk as built)
+      m.onBeforeRender = (r, sc) => { const f = sc && sc.fog && sc.fog.color; m.material.color.setScalar(f ? clamp((0.3 * f.r + 0.59 * f.g + 0.11 * f.b) / 0.55, 0.25, 1) : 1); };
       out.dyn.wet = { puddles: m, road: sMat, ground: gMat, base: { sh: sMat.shininess, sp: sMat.specular.getHex() } };
     }
 
