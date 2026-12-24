@@ -186,6 +186,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.face([[-0.66, 0.757, 0.98], [1.5, 0.757, 0.98], [1.5, 0.757, -0.98], [-0.66, 0.757, -0.98]], CARP, IN);
           for (const sd of [-1, 1]) K.face([[0.66, 0.762, sd * 0.45 + 0.24], [1.3, 0.762, sd * 0.45 + 0.24], [1.3, 0.762, sd * 0.45 - 0.24], [0.66, 0.762, sd * 0.45 - 0.24]], PL2, IN);
           sides(0.42, 0.755, 0, 1.96, 0.12, 0.34, CARP, CARP, 'rlt', IN);
+          face([[1.5, 0.757, -0.98], [1.5, 0.757, 0.98], [1.5, 1.06, 0.98], [1.5, 1.06, -0.98]], CARP, [-1, 0, 0], IN);   // the toe board up to the dashboard's lower edge (the doors open: no gap at the feet)
           // the dashboard: one skin across, its face upright over the knees, its top under the cowl's; the binnacle over the two big
           // dials on the driver's side (their rims, the scales' ticks, the needles), the centre stack (the vents, the radio with its lit
           // display and knobs, the heater's three knobs, the row of switches for the locks), the round vents at the ends, the glovebox's
@@ -217,7 +218,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= 9; i++) { const a = i / 9 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
-            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.05, 0), at(a, R - rr, 0), 0.013, PL2, inn());
+            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.05, 0), at(a, R - rr, 0), 0.013, PL2, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.025), 0.055, PL, inn({ n: 6, capB: null }));
             K.cyl(at(0, 0, 0.025), at(0, 0, 0.35), 0.032, PL, inn({ n: 5, capA: null, capB: null }));
             K.bar(at(0, 0, 0.1), at(0, 0.21, 0.07), 0.009, PL3, inn({ n: 3 })); }
