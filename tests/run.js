@@ -202,6 +202,7 @@ const RELATED = [
   [/^js\/(comm|sfx)\.js$|^js\/data\/sovoznik-en\.js$/, ['browser/sovoznik.test.mjs']],   // (the calls said in the recorded voice, not by the browser's)
   [/^js\/input\.js$/, ['browser/ctrl.test.mjs', 'browser/pad.test.mjs']],
   [/^js\/game\.js$|^js\/tracks\/(harju|silkeborg|kagerod|koli)\.js$|^tests\/browser\/lib\.mjs$/, ['browser/sever.test.mjs']],   // (winter by default on the tracks of the north, the player's pick kept per track)
+  [/^js\/render\.js$/, ['browser/rastro-senca.test.mjs']],   // (the moon's shadow does not cut the headlights: the Lambert shader part at its top)
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
