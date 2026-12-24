@@ -158,7 +158,14 @@ function watchOpening(page, errors) {
 
 // start a race on a track through the menus (like a player would); resolves once the race runs on that track. mode: a way to drive
 // it, tapped on the card's switch (a track with def.modes: 'race', 'tt', 'traffic', 'police'), else the one the settings have
-export function startTrack(page, id, mode) {
+// not started: the error says what the game was doing (the track of the race, the screen, the loading, the page's errors since the click)
+export async function startTrack(page, id, mode) {
+  const er = [], on = (e) => er.push(String(e && e.message || e).slice(0, 200)); page.on('pageerror', on);
+  try { return await startTrackIn(page, id, mode); }
+  catch (e) { throw new Error(e.message.split('\n')[0] + (er.length ? ' | page errors: ' + er.slice(0, 3).join(' ; ') : ' | no page errors'), { cause: e }); }
+  finally { page.off('pageerror', on); }
+}
+function startTrackIn(page, id, mode) {
   return page.evaluate(async ([id, mode]) => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
@@ -167,7 +174,10 @@ export function startTrack(page, id, mode) {
     if (mode) { const b = document.querySelector(`[data-track="${id}"] [data-set="mode"] [data-v="${mode}"]`); if (!b) throw new Error('no way ' + mode + ' on ' + id); b.click(); await wait(150); }
     g.onAction('start');
     for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === id); k++) await wait(100);
-    if (!(g.race && g.race.track.def.id === id)) throw new Error('race did not start on ' + id);
+    if (!(g.race && g.race.track.def.id === id)) {
+      const ld = document.getElementById('loading'), msg = document.getElementById('ld-msg'); let set = null; try { set = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').track; } catch (_) { }
+      throw new Error('race did not start on ' + id + ' ' + JSON.stringify({ race: g.race && g.race.track.def.id, screen: g.screen, phase: g.phase, chosen: set, loading: !!ld && !ld.classList.contains('off'), msg: msg && msg.textContent, lost: !!(window.Render && Render.renderer && Render.renderer.getContext && Render.renderer.getContext().isContextLost()) }));
+    }
     await wait(300);
     return true;
   }, [id, mode]);
