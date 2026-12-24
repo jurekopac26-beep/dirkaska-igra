@@ -32,8 +32,9 @@
   // element of the game's list of parts (the ones the garage does not sell yet too, and what is added to it later) and every vehicle.
   // A row: the element ('*': any of them), the words in an option's Slovenian name and what it gives (none: every option of the element):
   // the wings and the spoilers, the aero kits (the front spoiler, the sills, the diffuser, the bumpers), the roof scoops, a bonnet with
-  // vents or a scoop, a grille with slats; of any element an option with a spoiler, a diffuser, a deflector, sills, a bumper or less drag
-  const ZRAK = [['krilo'], ['aero'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/],
+  // vents or a scoop, a grille with slats, an air filter with a scoop (the user, 24. 12.; the other filters none); of any
+  // element an option with a spoiler, a diffuser, a deflector, sills, a bumper or less drag
+  const ZRAK = [['krilo'], ['aero'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/], ['filter_zraka', /zajemalk/],
     ['*', /spojler|difuzor|deflektor|manj upora|\b(prag|pragi|pragovi)\b|odbijač(?![a-zčšž])/]];
   const AIR = {}; for (const e of DATA.elementi) AIR[e.id] = e.kategorije.map(k => k.moznosti.map(m => { const s = ((m.ime || '') + ' · ' + (m.kaj_nudi || '')).toLowerCase();
     return ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));

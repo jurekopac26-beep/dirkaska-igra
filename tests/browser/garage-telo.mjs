@@ -469,8 +469,8 @@ try {
     // (the parts in the air, js/garage-shop.js ZRAK: one list for every element of the game's list of parts)
     const zr = await page.evaluate(() => { const Z = GarageShop.zrak, n = (el) => { let k = 0; for (let t = 0; t < 4; t++) for (let j = 0; j < 4; j++) if (Z(el, t, j)) k++; return k; }, o = {};
       for (const el of ['krilo', 'aero', 'stresna_zajemalka', 'hauba', 'prtljaznik', 'ogledala', 'platisca', 'maska', 'gume', 'zavore', 'filter_zraka', 'lovilci_blata', 'vlecne_kljuke', 'vzmeti', 'barva']) o[el] = n(el); return o; });
-    T.check('the parts in the air by one list: every wing, aero kit and roof scoop, a bonnet with vents or a scoop, a lid with a spoiler, the aero mirrors and rim; no tyre, brake, filter, mud flap or tow hook',
-      zr.krilo === 16 && zr.aero === 16 && zr.stresna_zajemalka === 16 && zr.hauba === 9 && zr.prtljaznik === 5 && zr.ogledala === 3 && zr.platisca === 1 && zr.maska === 1 && !zr.gume && !zr.zavore && !zr.filter_zraka && !zr.lovilci_blata && !zr.vlecne_kljuke && !zr.vzmeti && !zr.barva, JSON.stringify(zr));
+    T.check('the parts in the air by one list: every wing, aero kit and roof scoop, a bonnet with vents or a scoop, a lid with a spoiler, the aero mirrors and rim; the air filter with a scoop; no tyre, brake, mud flap or tow hook',
+      zr.krilo === 16 && zr.aero === 16 && zr.stresna_zajemalka === 16 && zr.hauba === 9 && zr.prtljaznik === 5 && zr.ogledala === 3 && zr.platisca === 1 && zr.maska === 1 && !zr.gume && !zr.zavore && zr.filter_zraka === 1 && !zr.lovilci_blata && !zr.vlecne_kljuke && !zr.vzmeti && !zr.barva, JSON.stringify(zr));
     const wn2 = await wn(); T.check('the wind tunnel once with a wing bought, none with SERIJSKO, its smoke gone after', wn1 - wn0 === 1 && wn2 === wn1 && await page.evaluate(() => { let n = 0; Garage3D.cur.v.bodyG.traverse(o => { if (o.geometry && o.geometry.attributes.pha) n++; }); return n === 0; }), JSON.stringify({ wn0, wn1, wn2 }));
     // (N13, 15. 12.: a tap on the car's body opens no paint menu; the paint has none, its own call opens nothing either; N24, 16. 12.: the paint show is back, by a colour circle)
     const mb = await page.evaluate(async () => { const fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); __garage.closeMenu(); const b = Garage3D.box('car'), c0 = __garage.S.cars[__garage.S.car].color; __garage.onTap(b.x + b.w / 2, b.y + b.h * 0.35); await fr(); const m = __garage.menu && __garage.menu.el; __garage.closeMenu(); __garage.openMenu({ el: 'barva', color: 5, key: 'col5', sel: [0, 0] }); await fr(); const m2 = __garage.menu && __garage.menu.el; __garage.closeMenu(); return { m, m2, cols: document.querySelectorAll('#g-menu [data-col], #g-menu [data-sc], #g-menu [data-num]').length, tag: !!document.getElementById('g-tag'), same: __garage.S.cars[__garage.S.car].color === c0, paint: typeof Garage3D.paint, doPaint: typeof __garage.doPaint }; });
@@ -674,6 +674,28 @@ try {
     await viewport(412, 915, 300);
     T.check('a low screen (360 x 560): the inner drawers still on it (the inner ends of the outer ones show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
       D2.whole && !bad2.length && (D2.tap[0].port ? D2.tap.every(q => q.drop <= 0) : D2.tap.some(q => q.drop > 0)) && D2.back, JSON.stringify(D2));
+  }
+
+  // 4c. the air filter with a scoop is a part in the air (the user, 24. 12.): bought, the wind tunnel plays once at the end of its show; a
+  // plain filter, one fitted again and SERIJSKO: none. Then the same purchase on every vehicle that draws a filter (the shows not
+  // played: only what the page asks of them)
+  if (DEL === 2 && VSE) {
+    const kupi = async (ime) => { const n0 = await page.evaluate(() => Garage3D._dbg.WIND.n);
+      await page.evaluate((ime) => { __garage.S.money = 1e6; __garage.openMenu({ el: 'filter_zraka', key: null, sel: ime && __garage.findOpt('filter_zraka', ime) }); document.querySelector('#g-menu [data-mact="' + (ime ? 'buy' : 'stock') + '"]').click(); }, ime);
+      await run(); return page.evaluate((n0) => ({ wind: Garage3D._dbg.WIND.n - n0, part: (__garage.S.cars[__garage.S.car].parts.filter_zraka || []).join() }), n0); };
+    const z1 = await kupi('Carbon with scoop'), s1 = await kupi(null), z2 = await kupi('Carbon with scoop'), n1 = await kupi('Racing carbon'), s2 = await kupi(null);
+    T.check('the air filter with a scoop bought: the wind tunnel once; taken off, fitted again, a plain filter bought or taken off: none',
+      z1.wind === 1 && z1.part === '3,2' && s1.wind === 0 && !s1.part && z2.wind === 0 && z2.part === '3,2' && n1.wind === 0 && n1.part === '3,3' && s2.wind === 0 && !s2.part, JSON.stringify({ z1, s1, z2, n1, s2 }));
+    const vsa = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, car0 = S.car, cars0 = JSON.parse(JSON.stringify(S.cars)), fp = G.fitPart, bad = []; let wind = null, n = 0; const brez = [];
+      const klik = (sel, act) => { wind = null; g.openMenu({ el: 'filter_zraka', key: null, sel }); const b = document.querySelector('#g-menu [data-mact="' + act + '"]'); if (b) b.click(); g.closeMenu(); return wind; };
+      G.fitPart = (el, sp, o) => { wind = !!o.wind; };
+      try { for (const id of g.ORDER) { if (!g.shows('filter_zraka', id)) { brez.push(id); continue; } n++;
+        S.car = id; S.money = 1e6; const c = S.cars[id]; c.own = true; delete c.parts.filter_zraka; delete c.have.filter_zraka;
+        const r = []; for (let t = 0; t < 4; t++) for (let j = 0; j < 4; j++) r.push(klik([t, j], 'buy')); r.push(klik([3, 2], 'buy'), klik(null, 'stock'));   // (each of the 16 bought, the scoop's again, SERIJSKO)
+        if (r.some((w, i) => w !== (i === 14))) bad.push(id + ':' + r.map(w => w == null ? '-' : +w).join('')); } }
+      finally { G.fitPart = fp; for (const id in cars0) S.cars[id] = cars0[id]; S.car = car0; g.render(); }
+      return { n, vseh: g.ORDER.length, brez, bad: bad.slice(0, 5), nBad: bad.length }; });
+    T.check('every vehicle that draws an air filter (' + vsa.n + ' of ' + vsa.vseh + '): of its 16 only the one with a scoop asks for the wind tunnel, not fitted again nor taken off', vsa.n > 0 && vsa.n + vsa.brez.length === vsa.vseh && !vsa.nBad, JSON.stringify(vsa));
   }
 
   // 5. the service by the SERVICE button (the rally car: dirty, scratched, its engine worn): its prices by the wear and the car's worth,
