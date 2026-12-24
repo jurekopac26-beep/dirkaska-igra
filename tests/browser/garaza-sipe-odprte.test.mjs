@@ -42,7 +42,9 @@ try {
     cmp(S) { const v = __garage.G.cur.v, p = v.body.geometry.attributes.position.array; let gap = 0, glass = 0, crack = 0, n = 0, bad = 0;
       (v.crack || []).forEach((q, k) => { if (!q) return; const a = q.geometry.attributes.position.array, tr = v.glassTris[k], c0 = S.c[k]; if (a.length !== tr.length * 9 || !c0 || c0.length !== a.length) { bad++; return; }
         for (let j = 0; j < tr.length; j++) { const o = tr[j] * 9, e = j * 9; let dg = 0, dc = 0; n++;
-          for (let q3 = 0; q3 < 9; q3 += 3) { gap = Math.max(gap, Math.abs(Math.hypot(a[e + q3] - p[o + q3], a[e + q3 + 1] - p[o + q3 + 1], a[e + q3 + 2] - p[o + q3 + 2]) - 0.014));
+          // (a triangle with no area has no normal: its cracks are laid on the glass itself, render.js crackDecal)
+          const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2], off = Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) > 0 ? 0.014 : 0;
+          for (let q3 = 0; q3 < 9; q3 += 3) { gap = Math.max(gap, Math.abs(Math.hypot(a[e + q3] - p[o + q3], a[e + q3 + 1] - p[o + q3 + 1], a[e + q3 + 2] - p[o + q3 + 2]) - off));
             dg = Math.max(dg, Math.hypot(p[o + q3] - S.p[o + q3], p[o + q3 + 1] - S.p[o + q3 + 1], p[o + q3 + 2] - S.p[o + q3 + 2])); dc = Math.max(dc, Math.hypot(a[e + q3] - c0[e + q3], a[e + q3 + 1] - c0[e + q3 + 1], a[e + q3 + 2] - c0[e + q3 + 2])); }
           if (dg > 0.01) glass++; if (dc > 0.01) crack++; } });
       return { gap: +gap.toFixed(4), glass, crack, n, bad }; },
