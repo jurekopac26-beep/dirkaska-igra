@@ -152,6 +152,35 @@ def one(a):
     try: return encode(b, M, g0)
     except AssertionError: return '', 0, 0
 
+def apart(jobs, Ps, B):
+    """no ground under two houses at once (their walls would stand in each other's rooms, their roofs flicker): what two of them claim goes to the one
+    whose OSM outline holds it (both: the smaller one's), else to the larger; of one house's own parts to the larger"""
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+    W = {id(b): u for b, u in B}; own = lambda q: W[id(q[0])] if q[1] is None else W[id(q[0])].intersection(q[1]).buffer(0)
+    for b, parts, _ in jobs:
+        parts.sort(key=lambda q: -own(q).area); u = None
+        for k, q in enumerate(parts):
+            w = own(q)
+            if u is not None and w.intersection(u).area > 0.3: parts[k] = (q[0], w.difference(u).buffer(0))
+            u = w if u is None else unary_union([u, w])
+    ks = [i for i, j in enumerate(jobs) if j[1]]; U = [unary_union([own(q) for q in jobs[i][1]]) for i in ks]; tr = STRtree(U); n = 0; cut = {}
+    for a, i in enumerate(ks):
+        for c in tr.query(U[a]):
+            c = int(c); j = ks[c]
+            if j <= i: continue
+            X = U[a].intersection(U[c])
+            if X.area < 0.3: continue
+            n += 1; pi, pj = X.intersection(Ps[i]), X.intersection(Ps[j]); big, sml = ((a, c) if U[a].area >= U[c].area else (c, a)); rest = X.difference(unary_union([pi, pj])); both = pi.intersection(pj)
+            cut.setdefault(c, []).append(pi.difference(pj)); cut.setdefault(a, []).append(pj.difference(pi)); cut.setdefault(sml, []).append(rest); cut.setdefault(big, []).append(both)
+    for a, xs in cut.items():
+        x = unary_union([x.buffer(0.01) for x in xs]).buffer(0); ps = jobs[ks[a]][1]
+        for k, q in enumerate(ps):
+            w = own(q)
+            if w.intersection(x).area > 0.2: ps[k] = (q[0], w.difference(x).buffer(-0.05).buffer(0.05, join_style=2).buffer(0))
+        ps[:] = [q for q in ps if q[1] is None or not q[1].is_empty]
+    print(n, 'pairs of houses set apart')
+
 def strehe(files):
     import multiprocessing
     from shapely.geometry import Polygon
@@ -162,7 +191,7 @@ def strehe(files):
         for l in open(f):
             b = json.loads(l); t = [q[0] for q in faces_of(b)]
             if t: B.append((b, unary_union([q.buffer(0.02) for q in t])))
-    tr = STRtree([b[1] for b in B]); jobs = []; n = [0, 0]
+    tr = STRtree([b[1] for b in B]); jobs = []; Ps = []; n = [0, 0]
     for i, b in enumerate(J['bld']):
         if i in O: f = O[i]; P = Polygon([(f[k], f[k + 1]) for k in range(0, len(f), 2)])
         else:
@@ -173,7 +202,8 @@ def strehe(files):
             a = B[j][1].intersection(P).area
             if a < 0.05 * P.area or a < 4 and P.area > 40: continue
             cov += a / P.area; own = a / B[j][1].area > 0.75; n[own] += 1; parts.append((B[j][0], None if own else P))   # (a model's building over several of OSM's: each its own share)
-        jobs.append((b, parts if cov > 0.6 and abs(b[8]) - min(b[2], b[3]) / 2 < FAR else [], abs(b[8]) - min(b[2], b[3]) / 2))
+        jobs.append((b, parts if cov > 0.6 and abs(b[8]) - min(b[2], b[3]) / 2 < FAR else [], abs(b[8]) - min(b[2], b[3]) / 2)); Ps.append(P)
+    apart(jobs, Ps, B)
     with multiprocessing.Pool(4) as pool: R = pool.map(one, jobs, 16)
     json.dump([r[0] for r in R], open(os.path.join(HERE, 'zurich-stavbe.json'), 'w'), separators=(',', ':'))
     print(len(R), 'buildings,', sum(1 for r in R if r[0]), 'with a roof;', sum(r[1] for r in R), 'vertices,', sum(r[2] for r in R), 'faces,', sum(len(r[0]) for r in R) // 1024, 'KB; shares cut/whole', n)

@@ -994,7 +994,8 @@
           for (let j = 0; j < o.length; j++) { const a = o[j], b = o[(j + 1) % o.length], key = a < b ? a * 8192 + b : b * 8192 + a, e = E.get(key); if (e) e.push([q, a, b]); else E.set(key, [[q, a, b]]); } });
         aA += f.a; if (f.gr < 0.08) aF += f.a; else if (f.gr > 1.1) aS += f.a; });
       const out = [], inn = []; for (const e of E.values()) if (e.length === 1) out.push(e[0]); else inn.push(e);
-      return { V, F, out, inn, flat: aF > aA * 0.6, man: aS > aA * 0.15, area: aA };
+      const flat = aF > aA * 0.6; for (const f of F) f.fl = f.gr < 0.08 && (flat || f.a > 12);   // (a corner's small level piece on a tiled roof has no parapet)
+      return { V, F, out, inn, flat, man: aS > aA * 0.15, area: aA };
     }
     // the race's street is wider than the true one: a house that stands in front of the barrier moves back along the road's normal, whole, instead
     // of being cut (6 m at most; null: it cannot, the old cut then)
@@ -1020,9 +1021,9 @@
         const a = V[es[0][1]], b = V[es[es.length - 1][2]], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.15) return;
         const tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, I = [(a[0] + b[0]) / 2 - tz, 0, (a[1] + b[1]) / 2 + tx], P = (t, y) => [a[0] + tx * t, y0 + y, a[1] + tz * t];
         const prof = [], tAt = (i) => (V[i][0] - a[0]) * tx + (V[i][1] - a[1]) * tz; let lo = 1e9, hi = -1e9;
-        for (const [q, i, j] of es) { const f = M.F[q], ha = Math.max(1.5, f.h(i)), hb = Math.max(1.5, f.h(j)), fl = f.gr < 0.08 ? 0.45 : 0; prof.push([tAt(i) / len, ha + fl], [tAt(j) / len, hb + fl]); lo = Math.min(lo, ha + fl, hb + fl); hi = Math.max(hi, ha + fl, hb + fl); }
+        for (const [q, i, j] of es) { const f = M.F[q], ha = Math.max(1.5, f.h(i)), hb = Math.max(1.5, f.h(j)), fl = f.fl ? 0.45 : 0; prof.push([tAt(i) / len, ha + fl], [tAt(j) / len, hb + fl]); lo = Math.min(lo, ha + fl, hb + fl); hi = Math.max(hi, ha + fl, hb + fl); }
         const flat = hi - lo < 0.35; if (flat) lo = (lo + hi) / 2;
-        const bays = Math.max(1, Math.round(len / bay)), pl = len < 1.3; let g0 = 0; I[1] = y0 + lo / 2;
+        const bays = Math.max(1, Math.round(len / bay)), pl = len < 2; let g0 = 0; I[1] = y0 + lo / 2;
         if (gf >= 0 && lo > G0 + 1 && !pl) { const row = gf === 4 || ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (gf === 4 ? 4.6 : row === 1 ? 3.8 : bay))); g0 = G0; if (row === 1) nArc++;
           gfl.get(a[0], a[1]).quadO(P(0, -0.5), P(len, -0.5), P(len, G0), P(0, G0), gf === 0 ? col.map(v => Math.min(1, v * 0.97)) : col, I, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
         if (gf === 4 && g0 && lo - g0 > 3.6 && len > 7) {   // (the main station: its great windows over the arcade, a cornice, plain ashlar above)
@@ -1045,24 +1046,25 @@
       return H;
     }
     function rfRoof(M, y0, col, bay, fg, rg, fr, rc, tk, cov, cop, near) {
-      const V = M.V, tu = RUV[tk], cw = col.map(v => v * 0.92); let n3 = 0;
+      const V = M.V, tu = RUV[tk], cw = col.map(v => v * 0.92), rs = rc.map(v => v * 0.62);   // (a low step between two planes: the roof's own colour, no white bar across it)
+      let n3 = 0;
       M.F.forEach((f, q) => {
-        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R), ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.gr < 0.08, ex = fl ? 1 : f.gz / -f.gr, ez = fl ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
+        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R), ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.fl, fz = f.gr < 0.08, ex = fz ? 1 : f.gz / -f.gr, ez = fz ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
         let lo = 1e9, hi = -1e9; for (const i of ids) { const h = f.h(i); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-        const sd = 0.96 + 0.08 * crH(V[ids[0]][0], V[ids[0]][1], 60), at = (i) => [V[i][0], y0 + f.h(i), V[i][1]], uv = fl ? (i) => [V[i][0] / 8, V[i][1] / 8] : (i) => tu(V[i][0] * ex + V[i][1] * ez, (V[i][0] * f.gx + V[i][1] * f.gz) / f.gr * sl);
+        const sd = 0.96 + 0.08 * crH(V[ids[0]][0], V[ids[0]][1], 60), at = (i) => [V[i][0], y0 + f.h(i), V[i][1]], uv = fl ? (i) => [V[i][0] / 8, V[i][1] / 8] : fz ? (i) => tu(V[i][0], V[i][1]) : (i) => tu(V[i][0] * ex + V[i][1] * ez, (V[i][0] * f.gx + V[i][1] * f.gz) / f.gr * sl);
         const c = fl ? () => cov : (i) => { const k = sd * (0.88 + 0.16 * (f.h(i) - lo) / Math.max(0.5, hi - lo)); return [rc[0] * k, rc[1] * k, rc[2] * k]; }, g = fl ? fr : rg;
         for (const [a, b, d] of ix) { const A = at(ids[a]), B = at(ids[b]), D = at(ids[d]); g.triUp(A, B, D, [c(ids[a]), c(ids[b]), c(ids[d])], [uv(ids[a]), uv(ids[b]), uv(ids[d])]); n3++; }
       });
-      for (const [q, a, b] of M.out) { const f = M.F[q]; if (f.gr >= 0.08) continue;   // (a flat roof's edge: a parapet's coping)
+      for (const [q, a, b] of M.out) { const f = M.F[q]; if (!f.fl) continue;   // (a flat roof's edge: a parapet's coping)
         const A = V[a], B = V[b], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 0.5) continue; const nx = -(B[1] - A[1]) / l * 0.45, nz = (B[0] - A[0]) / l * 0.45, ha = y0 + f.h(a), hb = y0 + f.h(b);
         rg.quadUp([A[0], ha + 0.45, A[1]], [B[0], hb + 0.45, B[1]], [B[0] + nx, hb + 0.03, B[1] + nz], [A[0] + nx, ha + 0.03, A[1] + nz], [cop, cop, cop, cop]); }
       for (const e of M.inn) { const f = M.F[e[0][0]], g = M.F[e[1][0]], [, a, b] = e[0], da = f.h(a) - g.h(a), db = f.h(b) - g.h(b); if (Math.max(Math.abs(da), Math.abs(db)) < 0.2) continue;
         const A = V[a], B = V[b], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 0.1) continue; const m = (da + db) / 2, s = m > 0 ? 1 : -1, hi = m > 0 ? f : g, lw = m > 0 ? g : f;   // (f lies on the left of a -> b)
         const I = [(A[0] + B[0]) / 2 - (B[1] - A[1]) / l * s, y0 + (hi.h(a) + lw.h(a)) / 2, (A[1] + B[1]) / 2 + (B[0] - A[0]) / l * s], mn = Math.min(da * s, db * s), P = (i, h) => [V[i][0], y0 + h, V[i][1]];
-        const w = mn > 0.9 && l > 0.9, u = w ? Math.max(1, Math.round(l / (mn < 2.2 ? 2.4 : bay))) : 0, v = w ? Math.max(1, Math.round((da + db) * s / 2 / 3.2)) : 1;
-        if (da * s <= 0.02) fg.triO(P(a, hi.h(a)), P(b, lw.h(b)), P(b, hi.h(b)), cw, I, cw, cw, [0, 0], [0, 0], [0, 1]);
-        else if (db * s <= 0.02) fg.triO(P(b, hi.h(b)), P(a, lw.h(a)), P(a, hi.h(a)), cw, I, cw, cw, [0, 0], [0, 0], [0, 1]);
-        else fg.quadO(P(a, lw.h(a)), P(b, lw.h(b)), P(b, hi.h(b)), P(a, hi.h(a)), w ? col : cw, I, [[0, 0], [u, 0], [u, v], [0, v]]); }
+        const cs = Math.max(Math.abs(da), Math.abs(db)) < 0.75 ? rs : cw, w = mn > 0.9 && l > 0.9, u = w ? Math.max(1, Math.round(l / (mn < 2.2 ? 2.4 : bay))) : 0, v = w ? Math.max(1, Math.round((da + db) * s / 2 / 3.2)) : 1;
+        if (da * s <= 0.02) fg.triO(P(a, hi.h(a)), P(b, lw.h(b)), P(b, hi.h(b)), cs, I, cs, cs, [0, 0], [0, 0], [0, 1]);
+        else if (db * s <= 0.02) fg.triO(P(b, hi.h(b)), P(a, lw.h(a)), P(a, hi.h(a)), cs, I, cs, cs, [0, 0], [0, 0], [0, 1]);
+        else fg.quadO(P(a, lw.h(a)), P(b, lw.h(b)), P(b, hi.h(b)), P(a, hi.h(a)), w ? col : cs, I, [[0, 0], [u, 0], [u, v], [0, v]]); }
       if (!near) return n3;
       // (near the road: the gutter along the eaves, a dark strip 0.3 m out of the wall that also draws the eaves' line; the chimneys by the ridge)
       for (const [q, a, b] of M.out) { const f = M.F[q]; if (f.gr < 0.08 || Math.abs(f.h(a) - f.h(b)) > 0.3) continue;
