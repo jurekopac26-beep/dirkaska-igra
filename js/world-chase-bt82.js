@@ -141,7 +141,7 @@
   const pikesg = (ctx, o) => {
     const T = API.T, out = ctx.out;
     if (!out || !out.matV || !ctx.root || !o || !o.gH || !o.near || !T || !T.br || !T.def || T.def.id !== 'pikesg') return null;
-    const gT = o.gH, near = o.near, lc = o.lc, ex = ctx.excluded || (() => false), N = T.px.length, ds = T.ds;
+    const gT = o.gH, near = o.near, lc = o.lc, ex = ctx.excluded || (() => false), brez = o.brez || (() => false), N = T.px.length, ds = T.ds;
     const slope = o.slope || ((x, z) => { const d = 1.0, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); });
     const skip = (c) => c === 3 || c === 4 || c === 5, st = { rob: 0, kamni: 0 };
     const rY = (x, z) => { const q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, oo = Math.abs(q.lat); return oo < w ? T.hy[q.i] + 0.02 : Math.max(gT(x, z), T.hy[q.i] - 0.02); };
@@ -163,7 +163,7 @@
       const r0 = R(), r1 = R(), r2 = R(); if (r0 > 0.7) continue;
       const bar = sd > 0 ? T.br[i] : T.bl[i], oo = bar + 1.5 + Math.pow(r1, 1.25) * 58.5, a = (r2 - 0.5) * 4;
       const x = T.px[i] + T.nx[i] * sd * oo + T.tx[i] * a, z = T.pz[i] + T.nz[i] * sd * oo + T.tz[i] * a;
-      const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * ds > oo + 10 || Math.abs(q.lat) < bar + 0.35 || q.lat * sd < 0 || ex(x, z)) continue;
+      const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * ds > oo + 10 || Math.abs(q.lat) < bar + 0.35 || q.lat * sd < 0 || ex(x, z) || brez(x, z)) continue;
       const y = gT(x, z); if (!(y > T.hy[i] - 18)) continue;
       const sl = slope(x, z); if (sl > 1.4) continue;
       const c = lc ? lc(x, z) : 0; if (skip(c)) continue;

@@ -4684,7 +4684,11 @@
     yield;
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear });   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear,
+      brez: T.def.id === 'pikesg' ? Object.assign((x, z, r) => {   // (pikesg: no flat patch of soil on a snow field or on the footpath, r: the patch's reach; kam: where such a patch goes instead, undrawn, so the random numbers stay)
+        const tu = (x, z) => { const h = pkGround(x, z); if (h > 322 && pkCol(x, z, h, 1, 9)[2] > 0.64) return true;
+          for (const P of out.pkPot || []) for (const p of P) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < 6) return true; return false; };
+        return tu(x, z) || (r > 0 && (tu(x + r, z) || tu(x - r, z) || tu(x, z + r) || tu(x, z - r))); }, { kam: { get: () => ({ triO() {} }) } }) : null });   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)
     return out;
   }

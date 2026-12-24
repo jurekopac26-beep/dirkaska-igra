@@ -12,7 +12,7 @@
        the road, up to ~2950 m (the montane forest's top: USDA Forest Service; js/world-pikes.js keeps its shared forest of Douglas fir,
        Engelmann spruce, limber pine, aspen and bristlecone, the same for both roads). Tall straight trunks of orange-brown plated bark,
        bare below, and an open crown of yellow-green needle clumps on top.
-   Nothing on the snow (5), the bare steep granite (4), built ground or where another leg's road is nearer. All of it in one soft scene
+   Nothing on the snow (5; the gravel fans neither on a snow field nor on the footpath, o.brez), the bare steep granite (4), built ground or where another leg's road is nearer. All of it in one soft scene
    (256 m chunks, no shadow: one draw call per chunk in view). Pikes Peak on asphalt ('pikes') keeps its road, surface and look, and gets
    from here only the ponderosa pines of the lowest belt (Matej's decision, 6. 12.), so the golden world changes for 'pikes' too; the driving stays.
    ========================================================================= */
@@ -47,6 +47,7 @@
     const mine = (x, z, i, sd, bar) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < 14 + Math.abs(q.lat) && Math.abs(q.lat) > bar + 0.3 && q.lat * sd > 0 && !bad(x, z); };
     const pos = (i, sd, off, a) => [T.px[i] + T.nx[i] * sd * off + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * off + T.tz[i] * a];
     const step = Math.max(1, Math.round(5 / T.ds));
+    const naProsto = (x, z, r) => o.brez && o.brez(x, z, r) ? o.brez.kam : soft;   // (a snow field or the footpath: no gravel of a fan drawn there, js/world-pikes.js)
     // the dusty plants and the gravel fans are the gravel road's; the paved 'pikes' takes only the ponderosa pines below (Matej, Odločitve 6. 12.)
     if (T.def.id === 'pikesg') for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -76,7 +77,7 @@
         for (let q = 0; q < 6; q++) {
           const t = q / 5, w = 0.8 + t * 3.2, off = bar + 1.2 + t * L, [x, z] = pos(i, sd, off, (R() - 0.5) * w);
           if (!mine(x, z, i, sd, bar)) break;
-          soil(soft, gH, x, z, 0.7 + t * 1.6, mix3(vary(mix3(C.grus[0], C.grus[1], R()), R, 0.015), C.dust, 0.25), R, 0.05);
+          soil(naProsto(x, z, 0.7 + t * 1.6), gH, x, z, 0.7 + t * 1.6, mix3(vary(mix3(C.grus[0], C.grus[1], R()), R, 0.015), C.dust, 0.25), R, 0.05);
         }
         st.vrsaji++;
       }
