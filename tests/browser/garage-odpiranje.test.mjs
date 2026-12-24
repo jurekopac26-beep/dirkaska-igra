@@ -10,6 +10,7 @@
 //     a cut rear door (the Kozorog): the tap opens it alone, the front door stays shut; a tap on its window lowers it, another raises it
 //  2c. the Vran (a side-hung rear door, nothing across its glass): its rear glass lifts alone on its top edge, with the door shut or open, and comes back exactly
 //  2d. a real tap on the boot door of five cars the shop sells no other boot door for: it opens (no word), a second tap shuts it
+//      (2d2: a real tap on the Vran's rear glass lifts it alone, a second tap brings it down)
 //  2e. the rear doors of the Zlatica and the Mrmot open with every aero kit that has sills (the sills cross the doors' edge)
 //  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
 //  4. the five vehicles whose shell is empty behind the doors (two monster trucks, a fire engine, an off-roader, a race car): an
@@ -135,6 +136,16 @@ try {
       R.t2 = await tap(); R.o2 = Garage3D.openAll; g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; }, id);
     T.check(id + ': a tap on the boot door opens it (no word that the car has no such part), a second tap shuts it', bt.car === id && !!bt.t1 && bt.o1[bt.t1] === 1 && !bt.word && bt.t2 === bt.t1 && !(bt.o2[bt.t1] > 0), JSON.stringify(bt));
   }
+
+  // 2d2. a real tap on the Vran's rear glass (seen from behind): the glass lifts alone, the door stays shut; a second tap brings it down
+  const vg = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
+    const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
+    const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+    const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5);
+    const tap = async () => { g.closeMenu(); await adv(0.75); const p = find(h => h.key === 'car:win' && h.part === 'tailgate'); if (!p) return null; g.onTap(...p); await adv(2.0); return p; };
+    R.car = Garage3D.cur.M.id; R.p1 = await tap(); R.s1 = Garage3D.winState.tailgate; R.o1 = Garage3D.openAll.tailgate || 0;
+    R.p2 = await tap(); R.s2 = Garage3D.winState.tailgate; R.o2 = Garage3D.openAll.tailgate || 0; g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; });
+  T.check('the Vran: a tap on the rear glass lifts it alone (the door stays shut), a second tap on the lifted glass brings it down', vg.car === 'vran' && !!vg.p1 && vg.s1 === 1 && vg.o1 === 0 && !!vg.p2 && vg.s2 === 0 && vg.o2 === 0, JSON.stringify(vg));
 
   // 2e. the rear doors of the Zlatica and the Mrmot (no range of their own) with each aero kit that has sills (review of #2279, A): the
   // sills' triangles cross the doors' edge, the doors are cut out and open all the same; shut again, the body as it was
