@@ -134,15 +134,17 @@
         if (!inB(x, z, 6) || dg(x, z) > 200 || overTun(x, z, 38)) return null;
         const o = [-w / 2, 0, w / 2].map((u) => { let y = -1e9; for (const f of [-1.5, 0, 1.5]) y = Math.max(y, gmAt(x - tz * u + tx * f, z + tx * u + tz * f).y); return [x - tz * u, y + lift, z + tx * u]; });
         if (o[1][1] < 0.6) return null;
+        o.far = st && dg(x, z) > 100; if (o.far) { o[0][1] = Math.max(o[0][1], o[1][1]); o[2][1] = Math.max(o[2][1], o[1][1]); }   // (daleč: en kvadrat čez širino, brez črt; robova ne pod sredino)
         if (st) { if (Math.abs(o[0][1] - o[2][1]) > Math.max(1.2, w * 0.3)) return null; for (const q of o) if (clr(q[0], q[2]) < 2.9) return null; }   // (pločnik za ograjo je širok 2,6 m)
         else if (clr(x, z) < w / 2 + 1.3) return null;
         return o; });
       const vs = st ? 8 : 3.2, u0 = st ? 0 : 0.7, u1 = st ? (w >= 6 ? 0.375 : 0.3) : 0.8, u2 = st ? 0 : 0.9; let runL = [], runR = [];
-      const flush = () => { if (runL.length > 1) rEdge.push({ id, run: runL }, { id, run: runR }); runL = []; runR = []; };
+      const flush = () => { if (runL.length > 1) rEdge.push({ id, run: runL, sd: -1 }, { id, run: runR, sd: 1 }); runL = []; runR = []; };
       const edge = (q, c) => { const l = Math.hypot(q[0] - c[0], q[2] - c[2]) || 1; return [q[0] + (q[0] - c[0]) / l * 0.14, q[2] + (q[2] - c[2]) / l * 0.14]; };
       for (let k = 0; k + 1 < S.length; k++) { const a = S[k], b = S[k + 1]; if (!a || !b || (st && Math.abs(b[1][1] - a[1][1]) > (L[k + 1] - L[k]) * 0.45 + 0.05)) { flush(); continue; }
         const g = strC.get(a[1][0], a[1][2]), va = L[k] / vs, vb = L[k + 1] / vs;
-        g.quadUp(a[0], b[0], b[1], a[1], [col, col, col, col], [[u0, va], [u0, vb], [u1, vb], [u1, va]]); g.quadUp(a[1], b[1], b[2], a[2], [col, col, col, col], [[u1, va], [u1, vb], [u2, vb], [u2, va]]);
+        if (a.far && b.far) g.quadUp(a[0], b[0], b[2], a[2], [col, col, col, col], [[0.12, va], [0.12, vb], [0.26, vb], [0.26, va]]);
+        else { g.quadUp(a[0], b[0], b[1], a[1], [col, col, col, col], [[u0, va], [u0, vb], [u1, vb], [u1, va]]); g.quadUp(a[1], b[1], b[2], a[2], [col, col, col, col], [[u1, va], [u1, vb], [u2, vb], [u2, va]]); }
         if (!st) continue;
         if (!runL.length) { runL.push(edge(a[0], a[1])); runR.push(edge(a[2], a[1])); } runL.push(edge(b[0], b[1])); runR.push(edge(b[2], b[1]));
         if (k > 0 && k + 2 < S.length) { const key = Math.floor(a[1][0] / RG) * 4096 + Math.floor(a[1][2] / RG); let c = rGrid.get(key); if (!c) rGrid.set(key, c = []); c.push([a[1][0], a[1][2], w / 2 + 1, id]); } }
@@ -174,13 +176,14 @@
       const drape = (pts, lift, col, us, ch, ok) => { for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) drapeTri(pts[f[0]], pts[f[1]], pts[f[2]], lift, col, us, ch, ok); };
       // robnik: nizek kamnit trak po lomljenki (vzorčen na ~3 m, po tleh)
       const KC = [0.8, 0.79, 0.76], KS = [0.6, 0.59, 0.57];
-      const kerb = (line, w, h, ok) => { let prev = null;
+      const kerb = (line, w, h, ok, sd) => { let prev = null;   // sd: 0 obe stranici, -1 samo leva, 1 samo desna, 2 samo tista stran od osi proge (druga je skrita ob dvignjeni površini)
         for (let e = 0; e + 1 < line.length; e++) { const a = line[e], b = line[e + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const m = Math.max(1, Math.ceil(L / 3)), nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2;
           for (let s = 0; s <= m; s++) { const x = lerp(a[0], b[0], s / m), z = lerp(a[1], b[1], s / m), y = inB(x, z, 1) ? Math.max(gmAt(x - nx, z - nz).y, gmAt(x + nx, z + nz).y) : -9;
             const cur = y < 0.6 || !ok(x, z) ? null : { l: [x - nx, y + h, z - nz], r: [x + nx, y + h, z + nz], y };
             if (s && prev && cur) { const g = far.get(x, z), mid = [(prev.l[0] + cur.r[0]) / 2, y, (prev.l[2] + cur.r[2]) / 2];
               g.quadUp(prev.l, cur.l, cur.r, prev.r, [KC, KC, KC, KC]);
-              g.quadO([prev.l[0], prev.y - 0.2, prev.l[2]], [cur.l[0], cur.y - 0.2, cur.l[2]], cur.l, prev.l, KS, mid); g.quadO([prev.r[0], prev.y - 0.2, prev.r[2]], [cur.r[0], cur.y - 0.2, cur.r[2]], cur.r, prev.r, KS, mid); }
+              const one = sd === 2 ? (dg(cur.l[0], cur.l[2]) > dg(cur.r[0], cur.r[2]) ? -1 : 1) : sd || 0;
+              if (one <= 0) g.quadO([prev.l[0], prev.y - 0.2, prev.l[2]], [cur.l[0], cur.y - 0.2, cur.l[2]], cur.l, prev.l, KS, mid); if (one >= 0) g.quadO([prev.r[0], prev.y - 0.2, prev.r[2]], [cur.r[0], cur.y - 0.2, cur.r[2]], cur.r, prev.r, KS, mid); }
             prev = cur; } } };
       const PV = (D.paved || []).map((pv) => { const pts = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < pv[1].length; k += 2) { const x = pv[1][k] / 10, z = pv[1][k + 1] / 10; pts.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return { k: pv[0], pts, x0, x1, z0, z1 }; });
       const inPav = (x, z) => { for (const p of PV) if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inPoly(p.pts, x, z)) return p.k; return 0; };
@@ -189,17 +192,19 @@
         if (p.k === 2) drape(p.pts, 0.05, vary([1.0, 0.98, 0.93], R, 0.04), [1 / 14, 0], pav, free);
         else drape(p.pts, 0.06, p.k === 1 ? vary([0.33, 0.33, 0.35], R, 0.06) : [0.3, 0.5, 0.42], null, far, free);
         kerb(p.pts.concat([p.pts[0]]), 0.3, 0.12, (x, z) => clr(x, z) > 2.9 && free(x, z) && !inBld(x, z, 0) && dg(x, z) < 220); }
-      // robniki ulic (do 110 m od osi proge): prekinjeni na križiščih (kjer rob seže v drugo ulico) in pod stavbami
+      // robniki ulic (do 90 m od osi proge; samo zunanja stranica): prekinjeni na križiščih (kjer rob seže v drugo ulico) in pod stavbami
       const inRoad = (x, z, id) => { const i = Math.floor(x / RG), j = Math.floor(z / RG); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) { const c = rGrid.get(a * 4096 + b); if (c) for (const q of c) if (q[3] !== id && Math.hypot(q[0] - x, q[1] - z) < q[2]) return true; } return false; };
-      for (const e of rEdge) kerb(e.run, 0.24, 0.2, (x, z) => dg(x, z) < 110 && clr(x, z) > 3.1 && free(x, z) && !inRoad(x, z, e.id) && !inBld(x, z, 0));
+      for (const e of rEdge) kerb(e.run, 0.24, 0.2, (x, z) => dg(x, z) < 90 && clr(x, z) > 3.1 && free(x, z) && !inRoad(x, z, e.id) && !inBld(x, z, 0), e.sd);
       // pločnik tik za ograjo na obeh straneh (OSM: sidewalk/footway=sidewalk ob ulicah proge), svetle drobne plošče, robnik na zunanjem robu; ne v predoru
       const SW = 2.6, sc = [0.93, 0.92, 0.9], st = Math.max(1, Math.round(3 / T.ds));
       for (const sd of [-1, 1]) { let prev = null; const edge = [];
-        for (let i = 0; i <= T.N; i += st) { const k = i % T.N, s = k * T.ds, bar = sd > 0 ? T.br[k] : T.bl[k], o0 = sd * (bar + 0.2), o1 = sd * (bar + SW);
+        const BR = sd > 0 ? T.br : T.bl;
+        for (let i = 0, nxt = 0; i <= T.N; i += st) { if (i < nxt) continue; const k = i % T.N, s = k * T.ds, bar = BR[k], o0 = sd * (bar + 0.2), o1 = sd * (bar + SW);
+          { const k1 = (i + st) % T.N, k2 = (i + 2 * st) % T.N; nxt = i + 2 * st <= T.N && T.nx[k] * T.nx[k2] + T.nz[k] * T.nz[k2] > 0.9988 && Math.abs((BR[k] + BR[k2]) / 2 - BR[k1]) < 0.08 && !(k2 * T.ds > P.ts0 - 16 && s < P.ts1 + 16) ? i + 2 * st : i + st; }   // (raven del: korak 6 m)
           const cur = s > P.ts0 - 10 && s < P.ts1 + 10 ? null : [[T.px[k] + T.nx[k] * o0, T.pz[k] + T.nz[k] * o0], [T.px[k] + T.nx[k] * o1, T.pz[k] + T.nz[k] * o1]];
           if (prev && cur) { drapeTri(prev[0], cur[0], cur[1], 0.11, sc, [1 / 5, 0], pav); drapeTri(prev[0], cur[1], prev[1], 0.11, sc, [1 / 5, 0], pav); }
           if (cur) edge.push(cur[1]); else if (edge.length) { edge.push(null); } prev = cur; }
-        let run = []; const flush = () => { if (run.length > 1) kerb(run, 0.26, 0.2, (x, z) => inPav(x, z) !== 2 && !inBld(x, z, 0.3) && clr(x, z) > SW - 0.6); run = []; };
+        let run = []; const flush = () => { if (run.length > 1) kerb(run, 0.26, 0.2, (x, z) => inPav(x, z) !== 2 && !inBld(x, z, 0.3) && clr(x, z) > SW - 0.6, 2); run = []; };
         for (const q of edge) { if (q) run.push(q); else flush(); } flush(); }
     }
 
