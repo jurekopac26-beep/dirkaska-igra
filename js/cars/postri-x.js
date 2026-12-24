@@ -73,7 +73,10 @@
       K.rect(T - 0.012, 0.76, sd * 0.56, 0.24, 0.008, [0.35, 0.05, 0.04], { dir: '-x', host }); }
     // the roof's antenna (a short fin over the hatch), the doors' locks
     // its own wing on the tail (the row: wing 0, deliOwn krilo): the garage's wing in its place, in the hatch's part
-    K.part('trunk', () => { on.krilo = K.deli('krilo', () => { for (const sd of [-1, 1]) K.endplate([[T + 0.12, 0.86 + 0.03], [T + 0.3, 0.86 + 0.03], [T + 0.2, 0.86 + 0.15], [T + 0.08, 0.86 + 0.15]], sd * (w - 0.18), 0.02, BL);
+    // (the lid spoilers, krilo 1 and 2, stand where a lid's own ducktail does (prtljaznik 2, 6, 8, 10, 14, 16: the lid is 5 cm long, its front edge
+    // the tail's): the ducktail takes its place, as a wing takes the roof's blade)
+    if (K.fitted && (K.fitted.krilo === 1 || K.fitted.krilo === 2) && [2, 6, 8, 10, 14, 16].indexOf(K.fitted.prtljaznik) >= 0) on.krilo = K.fitted.krilo;
+    else K.part('trunk', () => { on.krilo = K.deli('krilo', () => { for (const sd of [-1, 1]) K.endplate([[T + 0.12, 0.86 + 0.03], [T + 0.3, 0.86 + 0.03], [T + 0.2, 0.86 + 0.15], [T + 0.08, 0.86 + 0.15]], sd * (w - 0.18), 0.02, BL);
       K.wingPlank(T + 0.24, 0.86 + 0.15, T + 0.03, 0.86 + 0.17, 0.03, -(w - 0.12), w - 0.12, BL); }); });
     if (!on.antena) { const xa = -1.3, y0 = K.topY(xa, 0);
       K.endplate([[xa - 0.12, y0 - 0.005], [xa + 0.1, y0 - 0.005], [xa - 0.04, y0 + 0.06], [xa - 0.1, y0 + 0.055]], 0, 0.035, K.shade(P, 0.9), { part: 'body' }); }
