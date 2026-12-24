@@ -68,10 +68,16 @@
           glass(0, 0, W, H, CHR, 0.0005); lit(0, 0, W - 0.012, H - 0.012);
           for (const v of [-0.07, 0, 0.07]) det(0, v, W - 0.014, 0.007, [0.3, 0.03, 0.03]); break;
         case 2:   // dimljene: smoked glass over all of it, the red lamp and the indicator dim behind it
-          glass(0, 0, W, H, SMK); lit(0, -0.03, W - 0.04, H * 0.55); det(0, 0.105, W - 0.04, 0.04, AMBD); break;
+          // (a room lower than KOLIBRI's 30 cm: the indicator and the lamp inside it, not over the body above the glass)
+          glass(0, 0, W, H, SMK); lit(0, Math.max(-0.03, H * 0.275 + 0.004 - H / 2), W - 0.04, H * 0.55); det(0, Math.min(0.105, H / 2 - 0.024), W - 0.04, 0.04, AMBD); break;
         case 3:   // prozorne: clear glass, chrome bowls, two round red lamps, the indicator's bulb
-          glass(0, 0, W, H, CLR); for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
-          disc(0, 0.115, 0.022, AMB, DP); break;
+          glass(0, 0, W, H, CLR);
+          if (W > H && H < 0.274) {   // (a low wide room: the lamps side by side, the indicator at the outer end, all inside the glass)
+            const q = Math.min(1, (H / 2 - 0.006) / 0.052, (W - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, u0 = -0.138 * q;
+            for (const u of [u0 + r, u0 + 3 * r + g]) { disc(u, 0, r, CHR, SP - 0.001); litR(u, 0, 0.08 * q); }
+            disc(u0 + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+          for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
+          disc(0, Math.min(0.115, H / 2 - 0.025), 0.022, AMB, DP); break;   // (the indicator inside a room lower than KOLIBRI's)
         case 4:   // okrogle: four round lamps (two a side) in a black panel, chrome rings
           glass(0, 0, W, H, HOUS); for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
