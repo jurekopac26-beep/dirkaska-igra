@@ -100,7 +100,7 @@
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
 
   function lay(o) {
-    const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
+    const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box, T } = A, cyl = A.cyl;
     const st = { ways: 0, wayM: 0, parkCells: 0, golfCells: 0, tower: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
@@ -109,21 +109,48 @@
     const TILE = 240, tiles = new Map();
     const rbAt = (mt, x, z) => { const key = mt + ',' + Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(key); if (!t) tiles.set(key, t = { mt, rb: new RB(true) }); return t.rb; };
 
+    // the car parks are laid in 4 m cells (PC, their triangles straight between the corners), the ways in 2.5 m rows: over a car park a way
+    // lies on the car park's own triangles (parkY), or it sank under them here and there and showed in pieces
+    const PC = 4, PQ = PARK.map((Q) => { const P = Q.slice(1), b = [1e9, 1e9, -1e9, -1e9]; for (let k = 0; k < P.length; k += 2) { b[0] = Math.min(b[0], P[k]); b[1] = Math.min(b[1], P[k + 1]); b[2] = Math.max(b[2], P[k]); b[3] = Math.max(b[3], P[k + 1]); } return { P, b }; });
+    const inPark = (x, z) => PQ.some(({ P, b }) => {
+      if (x < b[0] - PC || z < b[1] - PC || x > b[2] + PC || z > b[3] + PC) return false;
+      let c = false; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) if ((P[k + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[k]) * (z - P[k + 1]) / (P[j + 1] - P[k + 1]) + P[k]) c = !c;
+      return c; });
+    const CY = new Map(), cy = (i, j) => { const key = i * 100003 + j; let v = CY.get(key); if (v === undefined) CY.set(key, v = nrGround(i * PC, j * PC) + 0.08); return v; };
+    const parkY = (x, z) => { const u = x / PC, v = z / PC, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, a = cy(i, j), c = cy(i + 1, j + 1);
+      return fu > fv ? a + (cy(i + 1, j) - a) * fu + (c - cy(i + 1, j)) * fv : a + (cy(i, j + 1) - a) * fv + (c - cy(i, j + 1)) * fu; };
+    // the ponds' cells (js/world-zandvoort.js: API.zvPond, OSM natural=water on 5 m cells): a path OSM leads through one ends at its shore
+    const wet = (x, z) => { const P = A.zvPond && A.zvPond(); return !!P && P.f(x, z) > 0.15; };
+
     // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; cut where they run inside the barriers;
     // a stretch goes into the tile of the row it ends at (the row before it copied there when the tile changes)
     for (const W of WAYS) {
-      const [hw, mt, col] = WK[W[0]], U = mt ? 4 : 3, pts = [];
+      const [hw, mt, col] = WK[W[0]], U = mt ? 4 : 3, up = mt ? 0.1 : 0.13, pts = [], lift = [];   // (up: the asphalt over the sand where two ways cross)
       for (let q = 1; q + 3 < W.length; q += 2) {
         const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2.5));
         for (let t = q > 1 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
       }
+      const nrm = (k) => { const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1; return [-dz / dl, dx / dl]; };
+      for (let k = 0; k + 2 < pts.length; k += 2) {   // (over a car park: how far its triangles rise over the way's between these two rows)
+        if (!inPark(pts[k], pts[k + 1]) && !inPark(pts[k + 2], pts[k + 3])) continue;
+        const a = nrm(k), b = nrm(k + 2); let m = 0;
+        for (const f of [-hw, 0, hw]) {
+          const ax = pts[k] + a[0] * f, az = pts[k + 1] + a[1] * f, bx = pts[k + 2] + b[0] * f, bz = pts[k + 3] + b[1] * f;
+          const at = (q, n) => f ? nrGround(pts[q] + n[0] * f, pts[q + 1] + n[1] * f) : (nrGround(pts[q] + n[0] * hw, pts[q + 1] + n[1] * hw) + nrGround(pts[q] - n[0] * hw, pts[q + 1] - n[1] * hw)) / 2;
+          const ya = at(k, a) + up, yb = at(k + 2, b) + up;
+          for (const t of [0, 0.25, 0.5, 0.75, 1]) m = Math.max(m, parkY(ax + (bx - ax) * t, az + (bz - az) * t) + 0.04 - ya - (yb - ya) * t);
+        }
+        if (m > 0) { lift[k] = Math.max(lift[k] || 0, m); lift[k + 2] = Math.max(lift[k + 2] || 0, m); }
+      }
+      const W1 = []; for (let k = 0; k < pts.length; k += 2) W1.push(wet(pts[k], pts[k + 1]) ? 1 : 0);
+      for (let a = 0; a < W1.length;) { let b = a; while (b < W1.length && W1[b] === W1[a]) b++; if (!W1[a] && b - a < 6 && b - a < W1.length) W1.fill(1, a, b); a = b; }   // (no piece under 15 m left at the water)
       let prev = null, pi = -1, prb = null, along = 0, pAl = 0;
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
         if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
         if (!past(x, z, hw + 1.2)) { prev = null; continue; }
-        const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
-        const nx = -dz / dl, nz = dx / dl, row = [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]);
+        if (W1[k / 2]) { prev = null; exclPush(x, z, hw + 1); if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4); continue; }
+        const [nx, nz] = nrm(k), row = [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + up + (lift[k] || 0), z + nz * f]);
         const cols = [col, col], uvs = [[-hw / U, along / U], [hw / U, along / U]], rb = rbAt(mt, x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
@@ -150,6 +177,24 @@
       }
       return P;
     };
+    // a cell by the barriers cut along the line 1.5 m past them (whole cells left out made a saw's edge) and 0.6 m past the pit lane's outer
+    // edge (the field right of the pit entry lay over half the lane, ~4070-4130 m)
+    const sd = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
+    const free = (x, z) => {
+      const n = nrNear(x, z), i = n.i; if (i < 0) return 1; if (n.dd < 1.5) return 0; if (!T.def.pit) return 1;
+      const s = i * T.ds, u = T.pitLead(s), p = u < 0 ? T.pitAt(s) : null, hi = u >= 0 ? T.w + 0.1 + 7 * u : p ? p.lout : 0;
+      if (!hi) return 1; const o = ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd; return o > 0 && o < hi + 0.6 ? 0 : 1; };
+    const edge = (P) => {
+      const n = P.length / 2, F = []; let q = 0; for (let k = 0; k < n; k++) q += F[k] = free(P[2 * k], P[2 * k + 1]);
+      if (q === n) return P; if (!q) return null;
+      const R = [];
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n, ax = P[2 * k], az = P[2 * k + 1], bx = P[2 * j], bz = P[2 * j + 1];
+        if (F[k]) R.push(ax, az);
+        if (F[k] !== F[j]) { let t0 = 0, t1 = 1; for (let it = 0; it < 7; it++) { const t = (t0 + t1) / 2; if (free(ax + (bx - ax) * t, az + (bz - az) * t) === F[k]) t0 = t; else t1 = t; } R.push(ax + (bx - ax) * t0, az + (bz - az) * t0); }
+      }
+      return R.length < 6 ? null : R;
+    };
     const drape = (mt, Q, C, colAt, lift, U, onCell) => {
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
@@ -157,9 +202,9 @@
       const vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + lift, z]], [colAt(x, z)], [[x / U, z / U]]);
       const cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
+        let P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
         let cx = 0, cz = 0; for (let k = 0; k < P.length; k += 2) { cx += P[k]; cz += P[k + 1]; } cx /= P.length / 2; cz /= P.length / 2;
-        if (!past(cx, cz, 1.5)) continue;
+        const own = past(cx, cz, 1.5); P = edge(P); if (!P) { if (own) onCell(cx, cz); continue; }
         const rb = rbAt(mt, cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
         else {
@@ -171,12 +216,12 @@
             if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
           }
         }
-        onCell(cx, cz);
+        if (own) onCell(cx, cz);
       }
     };
     for (const Q of PARK) {
       const asp = Q[0] === 0 || PARK_B;
-      drape(asp ? 0 : 1, Q.slice(1), 4, asp ? asphaltAt : fieldAt, 0.08, asp ? 3 : 4, (x, z) => { exclPush(x, z, 3); st.parkCells++; });
+      drape(asp ? 0 : 1, Q.slice(1), PC, asp ? asphaltAt : fieldAt, 0.08, asp ? 3 : 4, (x, z) => { exclPush(x, z, 3); st.parkCells++; });
     }
     for (const Q of GOLF) drape(2, Q.slice(1), 2, () => GOLF_C[Q[0]], 0.06, 2, (x, z) => { exclPush(x, z, 1.6); st.golfCells++; });
 

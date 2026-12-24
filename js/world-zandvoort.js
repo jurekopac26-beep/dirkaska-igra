@@ -354,7 +354,7 @@
       flags: { stand: [{ nl: 0.45, or: 0.45, tm: 0.1 }, { nl: 0.5, or: 0.3, tm: 0.1, rb: 0.1 }], ga: { nl: 0.4, or: 0.5, tm: 0.1 }, camp: { nl: 0.5, or: 0.5 }, pole: 'nl', podium: 'nl' },   // (FL.nl, FL.or: the builder's own)
       vid: [], poles: [-100, 100, -1], runoff: ['ZANDVOORT', 'NOORD-HOLLAND', 'NEDERLAND'], straight: [-150, 120, -1],
       farm: { wall: [0.56, 0.28, 0.2], roof: [0.2, 0.2, 0.22], end: [0.54, 0.27, 0.19], barn: [0.3, 0.3, 0.3], barnRoof: [0.62, 0.3, 0.16], barnEnd: [0.29, 0.29, 0.29] },   // a brick house under dark tiles, a dark barn under orange pantiles
-      tvSkip: [1, 3, 4, 6, 7, 8, 10, 11], recov: [0, 9], photo: [0, 2, 5, 12], jets: [[0.8, 0.1, 0.15], [0.97, 0.97, 0.97], [0.1, 0.25, 0.6]],   // (TV towers at the hairpin, the banked left, the right into the valley, the chicane, the last corner)
+      tvSkip: [1, 3, 4, 6, 7, 8, 10, 11], recov: [0, 9], tvAt: { 9: [30, 20] }, photo: [0, 2, 5, 12], jets: [[0.8, 0.1, 0.15], [0.97, 0.97, 0.97], [0.1, 0.25, 0.6]],   // (tvAt: the hairpin's recovery truck 20 m past its middle; at 70 m the barrier bends round and the medical car stood across it) (TV towers at the hairpin, the banked left, the right into the valley, the chicane, the last corner)
       colMod: (P) => {   // the dunes at the end of the summer: marram grass grey-green and straw, the scrub darker, sand blown out of them; the circuit's lawns
         const sand = SAND = zvSand(API.T.def); POND = zvPond(API.T.def);
         const PO = POND;
@@ -383,10 +383,10 @@
       } },
   });
   World.keep('NR', 'zandvoort');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.zandvoort = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
-    const out = World.ext.rbring(scene, tex, opts);
+  API.zvPond = () => POND;   // (the ponds of the build under way: js/world-zandvoort-obcestje.js ends its paths at their shores)
+  World.ext.zandvoort = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js)
     // the three jets before the start fly 48 m up, over the chase camera's frame: their shadows ran over the pit entry (~4100 m) with nothing to be seen above them
     if (out && out.air) for (const m of out.air.jets) m.castShadow = false;
     return out;
-  };
+  });
 })();
