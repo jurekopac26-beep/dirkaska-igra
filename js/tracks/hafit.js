@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xe2d6c2, sun: 0xfff1d8, sunI: 1.25, sky: 0xa9c4da, gnd: 0xb39878, hemiI: 0.6, tint: [1.0, 0.98, 0.95], sat: 1.04, sunOff: [70, 104, -36], split: [[0.96, 0.99, 1.06], [1.06, 1.0, 0.93]] },   // Džebel Hafit: a bright, dusty day over the desert, the haze paling the far ridges and the plain, the sun high from the south
     say: 'Jebel Hafeet',
     zivali: { a: ['goatW', 'camel'], t: ['waterTank', 'signPost'], open: true },   // (the wild goats on the ledges, a camel or two by the foot of the ridge)
+    parkedLight: true,   // (the parked cars beside the road: the lighter paints, no black roofs; js/world.js, PC_STARO)
     id: 'hafit', pending: true, name: 'Džebel Hafit, Združeni arabski emirati', theme: 'hafit', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Musandam's
     desc: 'Džebel Hafit, osamljen apnenčast greben na meji z Omanom južno od Al Aina: 4,8 km najbolj ovinkastega dela gorske ceste na njegov severni konec. Od vznožja grebena na 380 m skozi prvi niz lasnic na golem pobočju nad prodnato ravnino, po zaseku v apnenčasti steni in skozi zadnje ovinke do 770 m. Cesta ima dva vozna pasova navzgor in ločen pas navzdol; od prepada jo ves čas loči jeklena ograja.',

@@ -15,7 +15,7 @@ Gorska cesta na severni konec Džebel Hafita, osamljenega apnenčastega grebena 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.hafit` in lastnimi deli v `js/world-hafit.js`):
 
 - **Pozna jesen v puščavskem gorovju**: bled krem, bež in siv apnenec, rjava melišča in prod pod grebenom, nekaj suhega grmičevja, brez gozda (raba tal iz ESA WorldCover in Sentinel-2: melišča in golo tla 94 %, skala 3 %, grmičevje 1 %, pozidano 1 %).
-- **Ob cesti**: nekaj akacij nizko na produ, hiše z ravnimi strehami (obrisi stavb iz OpenStreetMap, generične, brez napisov), dve asfaltni parkirišči z razglediščem po OpenStreetMap (spodnje ~780–920 m desno, zgornje za ciljem ~4.920–5.035 m desno), razgledišče z nizkim kamnitim zidcem in senčnico (~3.750 m). Cestnih svetilk igra **ne riše** (koda jih ima, a jih nikoli ni postavila; v OpenStreetMap ob tej cesti niso vrisane, glej vprašanje 1 spodaj).
+- **Ob cesti**: nekaj akacij nizko na produ, hiše z ravnimi strehami (obrisi stavb iz OpenStreetMap, generične, brez napisov), dve asfaltni parkirišči z razglediščem po OpenStreetMap (spodnje ~780–920 m desno, zgornje za ciljem ~4.920–5.035 m desno), razgledišče z nizkim kamnitim zidcem in senčnico (~3.750 m). Za ograjo trije jambori, skalni pragi ob črtah pečin, odcep servisne ceste (~3.605 m levo) in vodni rezervoar po OpenStreetMap. Cestnih svetilk igra **ne riše** (v OpenStreetMap ob tej cesti niso vrisane; odločitev 24. 12. 2026).
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM): greben in puščavska ravnina z meglico.
 - **Cesta**: oznake ZAE (rumena robna črta ob ločilnem pasu na levi, bela na desni, bela prekinjena črta med pasovoma, v ovinkih neprekinjena), črno-rumene smerne table, jeklene ograje; nobenih imen podjetij ali znakov služb.
 - **Dirka**: štart z lučmi, portali kontrolnih točk z višino, cilj s tablo JEBEL HAFEET · UAE; malo gledalcev (`fewFans`), redarji in snemalci; divje koze na policah, kakšna kamela ob vznožju.
@@ -37,16 +37,28 @@ Ocene (ne meritve): višina obeh ploskev sledi višini ceste ob njiju (OpenStree
 
 Poraba (nizka kakovost): test `perf` 108 klicev na sličico (največ 130) in 470 tisoč oglišč (največ 655 tisoč); ob parkiriščih 69–88 klicev in 261–387 tisoč oglišč.
 
-Vprašanja za uporabnika (nič od tega ni spremenjeno):
+Odločitve o vprašanjih (24. 12. 2026, nadrejena seja po veljavnih pravilih: samo po virih, vožnja enaka):
 
-1. **Svetilke**: A brez (kot zdaj; ni dokaza) ali B svetilke vsakih ~42 m ob levi ograji (ocena; 88 drogov, ponoči ne svetijo).
-2. **Razgledišče pri 3.750 m** (ime pod uro »Razgledišče · 671 m«) nima podlage v OpenStreetMap; resnični razgledišči sta pri ~896 m in ~5.005 m. A pustiti, B odstraniti zidec in senčnico ter ime prestaviti.
-3. **Vozišče navzdol** ~6 m levo: A pustiti gramoz, B narisati pas navzdol z ločilnim pasom (širina in os dirkalne ceste ostaneta).
-4. **Vhoda na parkirišči**: ograja ceste je zdaj neprekinjena; odprtina bi spremenila vožnjo. A pustiti, B odprtina.
-5. **Stolpi** (`man_made=tower`) pri ~265 m, ~600 m in ~4.855 m, 12–26 m desno od osi: višina in oblika neznani. A ne risati, B preprost jambor.
-6. **Skalni useki** (`natural=cliff`) so v igri gladka pobočja; stranska servisna cesta levo pri ~3.605 m ni narisana; rezervoar (`storage_tank`) pri (538; 2169) ni narisan (velikost neznana).
-7. **Črne strehe** parkiranih avtov graditelja na zgornjem parkirišču: skupna koda jih na zamrznjenih progah (`test`/`pending`) pusti; iz datoteke proge se tega ne da spremeniti.
+1. **Svetilke**: A, brez svetilk (ni vira).
+2. **Razgledišče pri 3.750 m** (ime pod uro »Razgledišče · 671 m«) nima podlage v OpenStreetMap; resnični razgledišči sta pri ~896 m in ~5.005 m. A pustiti, B odstraniti zidec in senčnico ter ime prestaviti. **Odprto: odloči uporabnik** (kartica s slikami; nespremenjeno).
+3. **Vozišče navzdol** ~6 m levo: A pustiti gramoz, B narisati pas navzdol z ločilnim pasom (širina in os dirkalne ceste ostaneta). **Odprto: odloči uporabnik** (nespremenjeno).
+4. **Vhoda na parkirišči**: A, ograja ceste ostane neprekinjena.
+5. **Stolpi**: B, narisani (spodaj).
+6. **Skalni useki, servisna cesta, rezervoar**: B, narisani (spodaj).
+7. **Črne strehe** parkiranih avtov: zastavica samo za to progo (spodaj).
 
-Nepreverjeno: višine ceste proti višinskemu modelu (orodje `tools/proga/proga.py` potrebuje knjižnico, ki je v tej seji ni bilo), potok in vodne površine, resnične lege svetilk, nadstreška od blizu.
+## Druga posodobitev 24. 12. 2026: stolpi, skalni pragi, servisna cesta, rezervoar
+
+Vir: OpenStreetMap (isti izvleček). Vse je samo videz za ograjo ceste: nič se ne da zadeti, tla in ograja se ne spremenijo; os, širina, višine ceste in fizika so nespremenjene (medalje in čas avtopilota enaki). Slike: [pred](../slike/hafit/hafit-okolica-pred.webp), [po](../slike/hafit/hafit-okolica-po.webp), [dež in noč](../slike/hafit/hafit-okolica-dez-noc.webp).
+
+- **Stolpi** (`man_made=tower`, točke 2095840857, 2095840856, 2095895669) pri ~265 m, ~600 m in ~4.855 m desno. Oznak o vrsti in višini ni: preprost siv jambor ~24 m na betonskem podstavku (ocena). Stolp pri ~600 m je v OpenStreetMap 13,3 m od osi, kar je znotraj ograje širše ceste igre: stoji 4,7 m dlje od ceste.
+- **Skalni pragi** (`natural=cliff`, 17 črt): ob vsaki črti do 220 m od ceste vrsta apnenčastih blokov, 43 odsekov, 1.179 blokov. Višin v OpenStreetMap ni: višina bloka sledi padcu tal igre čez črto, ~0,4–5,5 m (ocena). Blizu ograje, parkirišč, hiš, stolpov in servisne ceste jih ni.
+- **Servisna cesta** (`highway=service`, `surface=asphalt`, pot 199588778): odcep levo pri ~3.605 m, siv asfaltni trak, položen na obstoječa tla, začne se za ograjo (ograja ni prekinjena). Širine v OpenStreetMap ni: 4 m (ocena).
+- **Rezervoar** (`man_made=storage_tank`, `content=water`, točka 12463870599) pri (538; 2169), ~144 m levo od osi pri ~4.990 m: bled betonski valj, polmer 5 m, ~5 m nad tlemi (ocena); s ceste ga na posnetkih ni videti.
+- **Parkirani avti**: `parkedLight: true` v `js/tracks/hafit.js`; skupna koda (`js/world.js`, `PC_STARO`) na tej zamrznjeni progi uporabi svetlejše barve in ne riše črnih streh. Druge proge nespremenjene.
+
+Poraba: test `perf` (nizka kakovost) 110 klicev na sličico (največ 132) in 475 tisoč oglišč (največ 652 tisoč); prej 108 in 470. Na 15 mestih ob novih predmetih na nizki kakovosti 75–116 klicev in 307–544 tisoč oglišč.
+
+Nepreverjeno: višine ceste proti višinskemu modelu (orodje `tools/proga/proga.py` potrebuje knjižnico, ki je v tej seji ni bilo), potok in vodne površine, resnične lege svetilk, nadstreška in rezervoar od blizu, resnična oblika in višina stolpov ter pečin.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
