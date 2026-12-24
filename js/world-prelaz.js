@@ -981,6 +981,9 @@
           gable(g, b.x, hi + 2.2, b.z, b.L + 0.5, b.W + 0.6, 0.5, b.ang, vary(tarps[Math.floor(RB() * tarps.length)], RB, 0.08), vary(wood[0], RB, 0.1));
         } else {
           const H1 = b.kind === 2 ? 6.2 : 3.2, st = vary(stone[nBld % 3], RB, 0.08), wd = vary(wood[nBld % 3], RB, 0.1), rf = vary(L.roofs[Math.floor(RB() * L.roofs.length)], RB, 0.08);
+          if (L.etaze && hi - lo > 1.4) { hi = lo + (hi - lo) * 0.6;   // (L.etaze, Kali Gandaki's: a house on a slope dug into it, its plinth a lower storey with windows and a door, not a blank wall)
+            for (let y = hi - 2.1; y > lo - 0.3; y -= 2.7) for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03), dr = !q && y - 2.7 <= lo - 0.3;
+              box(g, b.x + c * u - s * v, dr ? y - 0.7 : y, b.z + s * u + c * v, 1.0, dr ? 1.7 : 0.9, 0.06, b.ang, dr ? [0.3, 0.2, 0.13] : [0.14, 0.17, 0.2]); } }
           box(g, b.x, lo - 0.4, b.z, b.L, hi - lo + 0.4 + H1 * 0.45, b.W, b.ang, st, null, true);
           box(g, b.x, hi + H1 * 0.45 - 0.02, b.z, b.L, H1 * 0.55, b.W, b.ang, wd, null, true);
           for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03);   // (windows on the long sides)
@@ -1465,8 +1468,13 @@
         const sl = slRV(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz), dd = vrNear(qx, qz).dd; if (dd < r0 + 1) continue;
-          const go = naSR(qx, qz) || moved(qx, qz, r0) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) || (L.skaleV && inLake(qx, qz)) ? off : g, ry = r0 * (0.4 + RV() * 0.3), yc = qy + r0 * 0.15, kr = L.skaleV ? Math.min(1 / Math.hypot(1, caSlope(qx, qz)), kRail(r0 * 1.3, dd)) : 1;   // (L.skaleV: none in the river; as long along the slope as elsewhere on the flat)
-          rock(seat(go, qx, qz, yc - 0.4 * ry, yc + 0.22 * ry), qx, yc, qz, r0 * 1.3 * kr, ry, r0 * (0.8 + RV() * 0.4) * kr, RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
+          const go = naSR(qx, qz) || moved(qx, qz, r0) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) || (L.skaleV && inLake(qx, qz)) ? off : g, ry = r0 * (0.4 + RV() * 0.3), kr = L.skaleV ? Math.min(1 / Math.hypot(1, caSlope(qx, qz)), kRail(r0 * 1.3, dd)) : 1;   // (L.skaleV: none in the river; as long along the slope as elsewhere on the flat)
+          const rz = r0 * (0.8 + RV() * 0.4) * kr, rot = RV() * TAU; let yc = qy + r0 * 0.15;
+          if (L.skaleDol) {   // (L.skaleDol, Kali Gandaki's: the block's foot on the lowest ground under it, not on that at its middle: on a steep slope its lower side hung in the air)
+            const c = Math.cos(rot), sn = Math.sin(rot); let low = qy;
+            for (let k = 0; k < 16; k++) for (const f of [0.5, 0.95]) { const lx = Math.cos(k * TAU / 16) * r0 * 1.3 * kr * f, lz = Math.sin(k * TAU / 16) * rz * f; low = Math.min(low, caGround(qx + lx * c - lz * sn, qz + lx * sn + lz * c)); }
+            yc = Math.min(yc, low + ry * 0.4 - 0.2); }
+          rock(seat(go, qx, qz, yc - 0.4 * ry, yc + 0.22 * ry), qx, yc, qz, r0 * 1.3 * kr, ry, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles

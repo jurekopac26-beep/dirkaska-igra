@@ -473,6 +473,7 @@
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
+    if (LK.kerbSkip) for (const [a, b, sd] of LK.kerbSkip) for (let d = a; d <= b; d += ds) kerb[sd > 0 ? 1 : 0][T.idx(sAt(d))] = 0;   // (a lone piece the rule leaves at a bend's end: not drawn)
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
     // a road of tarmac and gravel (def.surf: Kildare's rallycross): its gravel (Core's sf 5) drawn as gravel (js/world.js's makadam: the
     // driven line darker and browner, the loose stones paler, a berm at the edges), no lines on it, no kerbs (Core) and no marks (below)
@@ -537,7 +538,7 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = RND ? rnd(flag, i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
+          const fi = RND ? rnd(flag, i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : flag[j] ? 1 : 0, kr = kerb[side > 0 ? 1 : 0], cut = LK.brezZarez && !kr[i] !== !kr[j], inI = w + (kr[i] && !cut ? T.curbW : 0.05), inJ = w + (kr[j] && !cut ? T.curbW : 0.05);   // (LK.brezZarez: the run-off up to the edge right from the kerb's end, no wedge of grass)
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
@@ -779,7 +780,7 @@
     // points 1.3 and 2.6 m on, in eight directions, keeps the tarmac over the crest, and is nothing on an even slope. The verge by the lap
     // is taken 8 cm higher (its mesh came 2 cm through the tarmac by the mouth's first row).
     const scTla = (x, z) => { const g = nrGround(x, z); let m = 0; for (let k = 0; k < 8; k++) { const dx = Math.cos(k * Math.PI / 4) * 1.3, dz = Math.sin(k * Math.PI / 4) * 1.3; m = Math.max(m, 2 * nrGround(x + dx, z + dz) - nrGround(x + 2 * dx, z + 2 * dz) - g); } return g + Math.min(0.12, m / 2); };
-    const SCP = !SC ? [] : THEME !== 'rbring' ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: scTla, rob: (i, side, d) => vergeAt(i, side, d) + 0.08, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
+    const SCP = !SC ? [] : THEME !== 'rbring' && !LK.potRobnik ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: scTla, rob: (i, side, d) => vergeAt(i, side, d) + 0.08, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
     if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);
@@ -1589,7 +1590,7 @@
     }
 
     const vUstju = (i, side) => { if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
-    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
+    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (LK.brezGum && LK.brezGum.some(q => side === q[2] && (d + L) % L > q[0] && (d + L) % L < q[1])) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
     const danSt = THEME === 'rbring' && !PER && World.ext.rbringDan ? World.ext.rbringDan({ def, ds, scen, CR, onSide, nrGround, nrNear, nrSlope, excluded, exclPush, posts: mPosts, PSD, PD }) : null;   // (Styria only: the race day, js/world-rbring-dan.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);

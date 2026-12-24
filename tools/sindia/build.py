@@ -76,7 +76,7 @@ DESC_EN = ('A circuit in the savanna at Sindia south-east of Dakar: 4.7 km, 21 c
 # is longer, 130 m, for the 13 garages every 10 m: RB_LOOK.sindia.pitBox); the pit wall 2.5 m past the road's edge (in OSM 3-4 m) ----
 PIT = [-14, -260, 180, 5]
 PIT_ROW = [-55, 65]
-WALLS = [[-260, 180, -1, 2.5]]
+WALLS = [[-260, 180, -1, 2.5], [4258, 4280, -1, 3.6, 24]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: a covered one facing the pits, an open one round the hairpin (not in OSM:
 # the spectators' places by the main straight and the hairpin); named after the village and the region
 STANDS = [[-100, 70, 1, 7, 1, 5, 0, 'SINDIA'], [4205, 4290, 1, 5, 0, 2, 0, 'THIÈS']]

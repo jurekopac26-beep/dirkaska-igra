@@ -249,17 +249,24 @@
     {
       const rc = new Chunks(256, true), gb = new Chunks(256), grn = [0.2, 0.52, 0.3];
       const roC = (p) => { const k = 1.02 + (P.n4(p[0], p[2]) - 0.5) * 0.06; return [k, k, k * 1.02]; };
+      const uvp = (p) => [p[0] / 8, -p[2] / 8], put = (g, a, b, c, d, col) => { if (col) g.get(a[0], a[2]).quadUp(a, b, c, d, [col, col, col, col]); else g.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
+      const NE = Math.ceil(12 / ds), NK = Math.round(8 / ds);
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)];
+        // the band's inner edge: 0.9 m outside the edge line, easing out round the kerbs (over 16 m, no step where one starts or ends)
+        const kd = new Float32Array(N), ks = new Float32Array(N), full = w + T.curbW + 2.2;
+        for (let i = 0; i < N; i++) for (let k = -NK; k <= NK; k++) if (K[(i + k + N) % N]) { kd[i] = 1; break; }
+        for (let i = 0; i < N; i++) { let q = 0; for (let k = -NK; k <= NK; k++) q += kd[(i + k + N) % N]; ks[i] = q / (2 * NK + 1); }
+        // its outer edge: up to the barrier, the ends rounded; laid on the verge where the ground there rises over the road
+        const outer = (i) => { let e = NE; for (let k = 0; k < NE; k++) if (!flag[(i + k) % N] || !flag[(i - k + N) % N]) { e = k; break; }
+          const f = Math.min(1, (e * ds) / 12), o = bar[i] - 0.7; return lerp(Math.min(full, o), o, Math.sqrt(Math.max(0, 1 - (1 - f) * (1 - f)))); };
+        const vr = [...Array(N).keys()].map((i) => hlVerge(i, side)[2]), step = (i, k) => Math.abs(vr[(i + k + N) % N][1] - vr[i][1]);
+        const vy = (i, o) => { const r = vr[i], t = clamp((o - w - 1.2) / (r[0] - w - 1.2), 0, 1); return Math.max(0.028, lerp(-0.04, r[1], t) + 0.03 + 0.7 * t * Math.max(step(i, -1), step(i, 1))); };
         for (let i = 0; i < N; i++) {
-          const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] ? T.curbW : 0.05), inJ = w + (K[j] ? T.curbW : 0.05);
-          const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
-          if (outI < inI + 0.05 && outJ < inJ + 0.05) continue;
-          const uvp = (p) => [p[0] / 8, -p[2] / 8], a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028);
-          rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]);
-          if (fi && fj) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
-            gb.get(a[0], a[2]).quadUp(Pt(i, side * (inI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (inJ + 0.9), 0.034), [grn, grn, grn, grn]); }
+          const j = (i + 1) % N; if (!flag[i] || !flag[j]) continue;
+          const up = Math.max(vr[i][1], vr[j][1]) > -0.06, in0 = w + (K[i] && K[j] ? T.curbW : 0.05), ro = [i, j].map((ii) => { const b = w + 0.95 + T.curbW * ks[ii], out = Math.max(outer(ii), b + 1.4); return [in0, b, b + 1.3, ...(up ? [0.25, 0.5, 0.75].map((k) => lerp(b + 1.3, out, k)) : []), out].map((o) => Pt(ii, side * o, vy(ii, o))); });
+          // side by side, not one over the other: nothing to show through on the bends
+          for (let k = 0; k + 1 < ro[0].length; k++) put(k === 1 ? gb : rc, ro[0][k], ro[0][k + 1], ro[1][k + 1], ro[1][k], k === 1 ? grn : null);
         }
       }
       rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true); gb.addTo(root, lMat, false, true);
@@ -680,10 +687,12 @@
       for (const e of CR.circ) exclPush(e.x, e.z, e.r); }
     // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand
     const fenceC = new Chunks(256, true);
+    const sunk = (i, side) => { const q = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.9); return nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) > T.hy[i] + 0.8; };   // the wall under the bank of the road beside it: no fence standing alone over it
     for (const side of [-1, 1]) {
       const fcs = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (!fcs[i] || !fcs[j] || kindAt(i, side) < 0 || kindAt(j, side) < 0 || (side > 0 && PP && T.pitAt(i * ds))) { acc += ds; continue; }
+        if (sunk(i, side) || sunk(j, side)) { acc += ds; continue; }
         const e = fcs[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y, T.pz[ii] + T.nz[ii] * o]; };
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         const q0 = Q(i, 0.9); fenceC.get(q0[0], q0[2]).quadO(q0, Q(j, 0.9), Q(j, 3.8), Q(i, 3.8), W1, ins, [[u0, 0], [u1, 0], [u1, 1.15], [u0, 1.15]]);

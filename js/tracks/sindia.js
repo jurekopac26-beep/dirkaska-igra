@@ -50,7 +50,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [-14, -260, 180, 10],   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: [-55, 65],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sindia.pitBox)
     zaslon: { d: -104, side: 1, off: 16 },   // the big screen (js/world-zaslon.js) by the grandstand on the right, turned towards the cars coming (node tools/zaslon-mesto.mjs sindia)
-    walls: [[-260, 180, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
+    walls: [[-260, 180, -1, 2.5], [4258, 4280, -1, 3.6, 24]],   // the pit wall 2.5 m past the road's edge along the lane
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the covered one facing the pits, round the hairpin
     stands: [[-100,70,1,7,1,5,0,"SINDIA"], [4205,4290,1,5,0,2,0,"THIÈS"]],
     sectors: [1480, 3000],   // the three sectors of the timing screens: to the long right, the climb and the triple bend, the last part and the straight

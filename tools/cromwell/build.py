@@ -130,7 +130,7 @@ DESC_EN = ('A circuit on the river terrace south of Cromwell in Central Otago: 4
 # 2.5 m past the road's edge ----
 PIT = [-14, -170, 90, 0]
 PIT_ROW = [-65, 55]
-WALLS = [[-170, 90, -1, 2.5]]
+WALLS = [[-170, 90, -1, 2.5], [1984, 2002, 1, 5, 20]]
 # the grandstand [from, to, side, rows, roof, sections, orange, name]: covered, on the right across the straight from the pits (between it
 # and the esses), named after the place (the builder's own: js/world-cromwell.js)
 STANDS = [[-70, 10, 1, 10, 1, 3, 0, 'CROMWELL']]
