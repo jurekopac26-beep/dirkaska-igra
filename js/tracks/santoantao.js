@@ -45,7 +45,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     // one joined wall on the inside of the tight bends (the user's choice of 23. 12. 2026: it was short pieces that crossed or did not meet): metres after
     // the start line, the side, metres past the asphalt's edge, the ease in and out; the barrier the cars meet and the parapet drawn on it (js/world-santoantao.js)
-    walls: [[1206, 1262, 1, 3.2, 26], [1852, 1896, -1, 3.5, 20], [2066, 2108, 1, 6, 20], [3018, 3046, -1, 6, 20], [3590, 3748, 1, 5, 24], [4450, 4500, 1, 5, 24], [4510, 4632, -1, 3.5, 24]],
+    walls: [[1206, 1262, 1, 3.2, 26], [1852, 1896, -1, 3.5, 20], [2066, 2108, 1, 6, 20], [3018, 3046, -1, 6, 20], [3590, 3748, 1, 5, 24], [3632, 3678, -1, 2, 36], [3656, 3660, -1, 2.5, 8], [4450, 4500, 1, 5, 24], [4510, 4632, -1, 3.5, 24]],
     recId: 'santoantao2',   // (the road's heights nearer the ground model and the joined walls: its records and ghost apart from the old road's)
     elev: SANTOANTAO_H.map((h, i) => [i / (SANTOANTAO_H.length - 1), h / 10]),
     // the whole road paved in basalt setts (metres after the start line, the run-up and the slots past the finish too): their grip and their sound
