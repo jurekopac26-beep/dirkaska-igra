@@ -114,7 +114,7 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
   - `portobelo-napis` (`vprasanje-napis.webp`): napis na ustjih je zdaj splošni STOP (odločitev 24. 11., #1025). Posredni viri navajajo, da je v Panami ALTO; besedila pravilnika (Decreto Ejecutivo 640 iz 2006) nisem mogel odpreti. **A** STOP ostane; **B** ALTO (vrstica Paname v `js/data/drzave.js` in črka L v skupnem `js/world-cesta.js`).
 - **Vožnja nespremenjena:** `js/tracks/portobelo.js` nedotaknjen; `T.px`, `T.pz`, `T.hy`, `T.hd`, `T.bl`, `T.br` in normali prej in potem enaki (16 624 vrednosti).
 - **Risanje** (telefon 844×390): prej in potem 119 klicev (največ 134), 326 tisoč oglišč (največ 407 tisoč). Meji 300 in 900 tisoč. `perf.test.mjs` pade že brez te spremembe: 407 tisoč nad dovoljenimi 387 tisoč iz stare reference.
-- **Testi:** `portobelo`, `stamp`, `testne-proge`, `razdelitev`, `viri` in `zasluge` zeleni. Brskalniški povezani testi (`gfx`, `world`) tečejo v CI, tu niso bili pognani.
+- **Testi:** `portobelo`, `stamp`, `testne-proge`, `razdelitev`, `viri`, `zasluge` in `fleet` (406 preverjanj) zeleni. Brskalniški povezani testi (`gfx`, `world`) tečejo v CI, tu niso bili pognani.
 - **Golden** ni osvežen (naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
 
