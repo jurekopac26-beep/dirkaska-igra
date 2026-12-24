@@ -10,4 +10,5 @@ Kategorija: Promet. Skupni dogovor: [`docs/deli.md`](../deli.md); mesta daje sku
 - `relijske_luci`: luči na odbijaču 1 cm globlje, noge na nosu; `aero` z `archIn` 0.
 - **Kar ni mogoče**: Nič: bencinski crossover ima vse naštete dele; zaščita spodaj ostane pri vseh možnostih `aero`.
 
+- **Antena 2 in zajemalka 11** (24. 12. 2026, K194): s `stresna_zajemalka` stoji kratka palica spredaj desno 4 cm bolj desno (`antena.scoopF` 0,48 m namesto 0,44), ob zajemalki, pred odkapno letvijo; križanje 7 mm → 0. Dobesednih 30 cm desno bi bilo že na boku strehe (streha je ravna do 0,56 m). Antena sama je kot prej.
 - **Serijsko vozilo** je trikotnik za trikotnikom enako kot prej (`tools/deli-odtis.js --check`); fizika vožnje, imena in vrednosti so nespremenjeni. Šipe so ločena naloga.

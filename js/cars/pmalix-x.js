@@ -20,7 +20,7 @@
   // the garage's parts (docs/deli/pmalix.md): the wing in the car's own spoiler, the aerial in its own part, the cap on its fuel flap
   if (def.mounts) { const m = def.mounts;
     m.krilo = { x: xRoofR, w: 0.495, part: 'spoiler' };
-    m.antena = Object.assign({}, m.antena, { x: -1.4, z: 0.3, fin: [xRoofR + 0.2, 0], front: [-0.3, 0.44], part: 'aerial' });   // (clear of a wing on the roof's edge)
+    m.antena = Object.assign({}, m.antena, { x: -1.4, z: 0.3, fin: [xRoofR + 0.2, 0], front: [-0.3, 0.44], scoopF: 0.48, part: 'aerial' });   // (clear of a wing on the roof's edge)
     const r3 = (v) => Math.round(v * 1000) / 1000; m.relijske_luci.bumper[0] = r3(m.relijske_luci.bumper[0] - 0.01); m.relijske_luci.nose[0] = r3(m.relijske_luci.nose[0] - 0.016);
     m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0;
     m.zamasek = { x: -1.52, y: 0.9, z: 0.869, r: 0.045 }; }
