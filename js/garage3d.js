@@ -4846,7 +4846,7 @@ const Garage3D = (function () {
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
       const lh = liftRay(x, y), ch = hit && hit.distance < bd - 0.3;   // (N18, user 15. 12. 2026: a tap anywhere on the lift (its column, its arms), not on its plate only)
       if (lh != null && lh < bd - 0.05 && !(best && best.bay != null) && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' };   // (a shelf's part is never taken by the lift before it, user 18. 12. 2026)
-      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
+      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? (!ENGC.on && engAt(cv, hit.point)) || spotAt(cv, x, y) || hoodNear(cv, x, y) || engAt(cv, hit.point) || r0 : r0; }
       if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
@@ -5092,6 +5092,7 @@ const Garage3D = (function () {
     camera.lookAt(rig.tx, ty, rig.tz);
     if (UND.e > 0 && UND.cv) undCam(oy);   // (N18: under the car on the lift)
     if (CAMB.bay) bayCamStep(dt, oy);   // (N20: over the open bay)
+    if (ENGC.on || ENGC.cv) engStep(dt);   // (B666: by the kart's engine)
   }
   // (where the camera stands for a rig (a view()), as placeCamera puts it, the camera itself not moved: the shows plan their robots for it)
   function camAt(v, out) { const th = Math.tan(v.fov * Math.PI / 360), fit = Math.max(1, 3.5 / (th * Math.max(W / H, AREF)) / HOME.dist), p = clamp(v.pitch, -0.12, 1.2), d = v.dist * fit * CAM.kw;
@@ -8058,6 +8059,7 @@ const Garage3D = (function () {
   }
   const CAMB = { on: false, tok: 0 };
   function bayCam(on) {
+    if (!on && ENGC.on) return engOut();   // (B666: from the kart's engine)
     if (!on) { BAYC.on = false; if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
     const cv = cur, HQ = opnHood(); if (CAMB.on || busy || !cv || !HQ || !HQ.L.bay) return false;
     CAMB.tok++; CAMB.on = true; CAMB.bay = cv; BAYC.on = true; autoSpin = false; viewTok++; return true;
@@ -8119,6 +8121,32 @@ const Garage3D = (function () {
     const dist = Math.max(2.2, w * (asp < 1 ? 1.8 : 1.5));   // (measured on the page: the wing some 0.6 of an upright picture's width)
     const tok = ++CAMB.tok; CAMB.on = true; BAYC.on = false; autoSpin = false; viewTok++;
     spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.16, C.z], yaw: Math.atan2(d.x, d.z), pitch: own ? 0.5 : 0.2, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+  }
+  // (B666, the user 24. 12. 2026, »MRAVLJA: kamera se samo približa motorju«: a car with no bonnet and its engine in the open (its own
+  // word here, no other car's): the engine tapped, nothing on the car moves; the camera comes near from the engine's side, a little from
+  // behind and above, the engine at the middle; the model's inner block (the engine in detail) drawn meanwhile, as from below; home again
+  // by bayCam(false) (the menu shut, anything else tapped, another car), the inner block away once the camera is back)
+  // (box: the engine in the body's frame, x0 y0 z0 x1 y1 z1; at: what the camera looks at; dir: where it stands from there; w: how wide the sight)
+  const ENG_CAM = { mravlja: { box: [-0.4, 0.04, 0.22, 0.02, 0.47, 0.56], at: [-0.19, 0.25, 0.37], dir: [-0.12, 0, 1], pitch: 0.62, w: 0.66 } };
+  const ENGC = { on: false, cv: null, tok: 0, t: 0 };
+  function engAt(cv, p) { const E = cv && cv.M && ENG_CAM[cv.M.id]; if (!E || !cv.v.body) return null; const q = cv.v.body.worldToLocal(_pk.copy(p)), b = E.box;
+    return q.x >= b[0] && q.x <= b[3] && q.y >= b[1] && q.y <= b[4] && q.z >= b[2] && q.z <= b[5] ? { key: 'car:eng', kind: 'car' } : null; }
+  function engCam(on) {
+    if (!on) return ENGC.on ? engOut() : false;
+    const cv = cur, E = cv && cv.M && ENG_CAM[cv.M.id]; if (!E || busy || CAMB.on || UND.on || SPV.on || lift > 0.01) return false;
+    cv.root.updateMatrixWorld(true); const b = cv.v.body, C = b.localToWorld(new V3(E.at[0], E.at[1], E.at[2])), d = new V3(E.dir[0], E.dir[1], E.dir[2]).transformDirection(b.matrixWorld); d.y = 0; d.normalize();
+    const fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = camera.aspect || 1, dist = E.w * (asp < 1 ? 1.9 : 1.5);   // (measured on the page: the engine some 0.4 of an upright picture's width)
+    const tok = ++CAMB.tok; CAMB.on = true; BAYC.on = false; autoSpin = false; viewTok++; ENGC.on = true; ENGC.tok = tok;
+    spawn(camTo(view({ at: [C.x, C.y + dist * tv * 0.14, C.z], yaw: Math.atan2(d.x, d.z), pitch: E.pitch, dist, fov }), 0.9, null, () => tok !== CAMB.tok || busy)); return true;
+  }
+  // (home again; another car called meanwhile: its show leaves the camera alone, so this goes on through it; a show already playing has the camera: none then)
+  function engOut() { ENGC.on = false; CAMB.on = false; BAYC.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || autoSpin || UND.on || SPV.on)); return true; }
+  function engStep(dt) {
+    if (ENGC.on && (!CAMB.on || CAMB.tok !== ENGC.tok || !cur || !cur.M || !ENG_CAM[cur.M.id])) ENGC.on = false;
+    const und = UND.on || UND.e > 0 || SPV.on || SPV.k > 0;   // (from below the inner block is that view's to draw and to put away)
+    if (ENGC.on) { if (ENGC.cv && ENGC.cv !== cur && !und) innerDrawn(ENGC.cv, false); ENGC.cv = cur; ENGC.t = 0.85; if (!und) innerDrawn(cur, true); return; }
+    if ((ENGC.t -= dt) > 0 && ENGC.cv === cur) return;
+    if (!und) innerDrawn(ENGC.cv, false); ENGC.cv = null;
   }
   function openStep(dt) {
     if (!OPN.cv) return; if (OPN.cv !== cur) { openShut(); return; }
@@ -10045,7 +10073,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, engCam, get engOn() { return ENGC.on; }, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
