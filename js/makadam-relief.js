@@ -235,6 +235,8 @@ var MakadamRelief = (function () {
       for (let i = 0; i < n; i++) { const l = loc(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (l && onRoad(yv(l, P[i * 3 + 1]))) on++; }
       if (!on) return;
       const col0 = g.attributes.color, road = on >= 0.3 * n && !!col0 && !col0.isInterleavedBufferAttribute;
+      // (a mesh that multiplies what lies under it, a damp film or a shade: moved and split with the road, its shade is the road's own under it)
+      const mul = !!m.material && m.material.blending === THREE.MultiplyBlending;
       if (road && n < 400000 && Object.keys(g.attributes).every(k => !g.attributes[k].isInterleavedBufferAttribute)) {
         const locY = (x, y, z) => { const l = loc(x, y, z); return l ? yv(l, y) : null; };
         const dyAt = (x, y, z) => { const l = loc(x, y, z); if (!l) return 0; at(l.s, l.d, o2); return o2.dy; };
@@ -247,10 +249,10 @@ var MakadamRelief = (function () {
         const y = P[i * 3 + 1], l = loc(P[i * 3], y, P[i * 3 + 2]); if (!l || !onRoad(yv(l, y))) continue;
         at(l.s, l.d, o2); if (!o2.dy && !o2.sl) continue;
         P[i * 3 + 1] = y + o2.dy; moved++;
-        const up = NA && NA[i * 3 + 1] > 0.9; if (!up && !(cf && road)) continue;
+        const up = NA && NA[i * 3 + 1] > 0.9, tone = cf && road && !mul; if (!up && !tone) continue;
         at(l.s - ds, l.d, oa); at(l.s + ds, l.d, ob); const rs = (ob.dy - oa.dy) / (2 * ds), rd = o2.sl;
         if (up) { const ax = -GN * (rs * l.tx + rd * l.mx), az = -GN * (rs * l.tz + rd * l.mz), q = 1 / Math.sqrt(1 + ax * ax + az * az); NA[i * 3] = ax * q; NA[i * 3 + 1] = q; NA[i * 3 + 2] = az * q; turned++; }
-        if (cf && road) {
+        if (tone) {
           const k = l.i, lit = (su[0] * T.nx[k] + su[2] * T.nz[k]) / sh, sg = lit < 0 ? Math.min(-0.5, lit) : Math.max(0.5, lit);
           const rk = clamp(1 - 7 * G * rs - 4.5 * G * rd * sg + 0.7 * GH * o2.dy, 0.52, 1.4);
           cf[i * cs] *= rk; cf[i * cs + 1] *= rk; cf[i * cs + 2] *= rk; st.shaded++; }
