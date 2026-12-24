@@ -42,7 +42,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
     - table s puščico v serpentinah stojijo na bankini pred zidcem, 0,45 m od pregradne črte proti cesti (`chevIn`); opozorilne trikotnike rešuje #2236.
   - Slike pred in po: veja `slike/kotor-faza-3-2412`.
 - **Napake iz pregleda P307 (24. 12. 2026)**, samo risba (`js/world-realizem15-kotor.js`); os, širina, višine, rob trka in tla za predmete so enaki kot prej:
-  - 4120 m levo: na zelo strmem nasipu (celica mreže pade do 22 m) barva in svetloba prehajata zvezno, brez ravnega temnega roba (`brows`); teren nima več temnega pasu ob vznožju lastnih strmih celic (`noAO`).
+  - 4120 m levo: na zelo strmem nasipu (celica mreže pade do 22 m) barva in svetloba prehajata zvezno, brez ravnega temnega roba (`brows`, samo na tem mestu, levo med 4085 in 4155 m: 81 oglišč; ob zidovih drugod je prej naredil svetel pas, pregled B822); teren nima več temnega pasu ob vznožju lastnih strmih celic (`noAO`).
   - 4810 m desno: stene struge pri prepustu so iz svetlega apnenca, prej je bila senčna stena videti kot črna luknja (`GY.pale`, `GY.face`); enako pri 3716 in 3984 m.
   - 1146 m levo: klin je apnenčasto rebro (`js/world-chase-bt6.js`, `ribFlat`) na strmem bregu; ostane, ker skale čakajo na odločitev `d15-skale`.
 - **Znani približki druge faze**: cesta je v OpenStreetMap široka 3 m (`width=3`), v igri 9 m med robovoma (del fizike, se ne spreminja); parkirišče ob serpentini 6 ima `capacity=4`, skupna okolica postavi do tri avte; neuradna pešpot pri 550 m (22 m, `informal=yes`) leži na terasi razgledišča znotraj pregrade in ni narisana.

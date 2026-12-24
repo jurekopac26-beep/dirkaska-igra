@@ -161,21 +161,30 @@
 
   /* ---- the brow of a very steep fill (4120 m, left): where the 5 m grid drops many metres from one vertex to the next, the face is one cell seen
      edge-on and the ground's colour and light jumped along its line. Only the picture: around such a drop each vertex's colour, light and rock
-     share run over into its neighbours'; no height moves (caGround, the barrier line and the walls stay as they are). ---- */
-  const BROW = { d0: 9, d1: 15, reach: 2, runs: 4, road: 25 };   // (the drop per cell in metres from which it counts, and in full; how many cells around it; passes; only this near the road, metres)
+     share run over into its neighbours'; no height moves (caGround, the barrier line and the walls stay as they are). Only at that place, on the
+     road's left (m0..m1, over `fade` metres to nothing at the ends): at the retaining walls' feet elsewhere (2170 m, 4120 m right, 4810 m left)
+     the walls' own drop made a narrow light strip on the level ground (the review B822). ---- */
+  const BROW = { m0: 4085, m1: 4155, fade: 15, out: 45, d0: 9, d1: 15, reach: 2, runs: 4, road: 25 };   // (the drop per cell in metres from which it counts, and in full; how many cells around it; passes; only this near the road, metres)
   function brows(ground) {
     const VG = API.VR.G, C = API.VRC, VT = API.VRT, n = VT + 1, V = new Map(); if (!ground || !ground.children || !VG) return 0;
     const id = (i, j) => j * 100000 + i;
-    for (const m of ground.children) if (m.isMesh) m.userData.noAO = true;   // (no wall's contact shade at the foot of the terrain's own steep cells: a dark strip with cut ends, js/world.js aoWorld)
+    for (const m of ground.children) if (m.isMesh) m.userData.noAO = true;   // (all the ground, needed with the brow too: aoWorld of js/world.js takes the terrain's
+      // own steep cells for walls and lays a dark strip with cut ends at their feet, e.g. at 4111-4114 m. The tag also keeps the tiles out of the phone's joining, js/telefon-spoj.js: they are
+      // drawn and culled one by one, fewer vertices for about the same draw calls. Not to be taken off without measuring both)
     for (const m of ground.children) { const A = m.geometry && m.geometry.attributes, p = A && A.position; if (!p || p.count !== n * n || !A.steep || !A.color || !A.normal) continue;
       const i0 = Math.round((p.array[0] - VG.x0) / C), j0 = Math.round((p.array[2] - VG.z0) / C); if (Math.abs(p.array[3] - p.array[0] - C) > 0.01) continue;   // (the full tiles only)
       for (let q = 0; q < n * n; q++) { const i = i0 + q % n, j = j0 + Math.floor(q / n), k = id(i, j); let v = V.get(k);
         if (!v) V.set(k, v = { i, j, y: p.array[q * 3 + 1], w: 0, at: [], a: [A.color.array[q * 3], A.color.array[q * 3 + 1], A.color.array[q * 3 + 2], A.normal.array[q * 3], A.normal.array[q * 3 + 1], A.normal.array[q * 3 + 2], A.steep.array[q]] });
         v.at.push([A, q]); } }
+    // (how much of it at that vertex: 1 on the place's length left of the road, 0 on the right, past the ends and further out; against that stretch of
+    // the road alone, as the face's foot lies nearer to the leg below)
+    const S = []; for (let m = BROW.m0; m <= BROW.m1; m += 2) { const i = T.idx(T.startS + m); S.push([m, T.px[i], T.pz[i], T.nx[i], T.nz[i]]); }
+    const at = o => { const x = VG.x0 + o.i * C, z = VG.z0 + o.j * C; let bd = 1e9, q = null; for (const p of S) { const d = Math.hypot(x - p[1], z - p[2]); if (d < bd) { bd = d; q = p; } }
+      const l = -((x - q[1]) * q[3] + (z - q[2]) * q[4]); return l <= 0 ? 0 : sat(Math.min(q[0] - BROW.m0, BROW.m1 - q[0]) / BROW.fade) * sat((BROW.out - l) / 5); };
     const E = BROW.reach, hit = new Set();
     for (const v of V.values()) { let d = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = V.get(id(v.i + a, v.j + b)); if (o) d = Math.max(d, Math.abs(o.y - v.y)); }
       const w = sat((d - BROW.d0) / (BROW.d1 - BROW.d0)); if (!w || !(VG.dd[v.j * VG.nx + v.i] < BROW.road)) continue;
-      for (let a = -E; a <= E; a++) for (let b = -E; b <= E; b++) { const o = V.get(id(v.i + a, v.j + b)); if (o) { o.w = Math.max(o.w, w * sat(1.25 - Math.hypot(a, b) / (E + 1))); if (o.w > 0) hit.add(o); } } }
+      for (let a = -E; a <= E; a++) for (let b = -E; b <= E; b++) { const o = V.get(id(v.i + a, v.j + b)); if (o) { if (o.on == null) o.on = at(o); o.w = Math.max(o.w, w * o.on * sat(1.25 - Math.hypot(a, b) / (E + 1))); if (o.w > 0) hit.add(o); } } }
     for (let r = 0; r < BROW.runs; r++) { const next = [];
       for (const v of hit) { const s = [0, 0, 0, 0, 0, 0, 0]; let t = 0;
         for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const o = V.get(id(v.i + a, v.j + b)); if (!o) continue; const k = (a ? 1 : 2) * (b ? 1 : 2); t += k; for (let q = 0; q < 7; q++) s[q] += o.a[q] * k; }

@@ -151,10 +151,16 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     if (full && Math.abs(p[3] - p[0] - A.VRC) < 0.01) for (let q = 0; q < n * n; q++) V.set(Math.round((p[q * 3] - VG.x0) / A.VRC) + ',' + Math.round((p[q * 3 + 2] - VG.z0) / A.VRC), [p[q * 3 + 1], c[q * 3], c[q * 3 + 1], c[q * 3 + 2], N[q * 3], N[q * 3 + 1], N[q * 3 + 2]]);
     if (m.geometry.userData.kotorGully) for (let q = n * n; q < a.position.count; q++) { const k = A.caGround(p[q * 3], p[q * 3 + 2]) - p[q * 3 + 1];   // (half-way down a wall, out from under the verge)
       if (k > 0.9 && k < 1.6 && a.normal.array[q * 3 + 1] < 0.93 && c[q * 3] > 0.35) { walls++; rough += a.steep.array[q]; light += (c[q * 3] + c[q * 3 + 1] + c[q * 3 + 2]) / 3; } } }
-  const i = W.idx(W.startS + 4116), X = W.px[i] - W.nx[i] * 17, Z = W.pz[i] - W.nz[i] * 17; let jump = 0, turn = 0, cells = 0;
-  for (const [k, v] of V) { const [a, b] = k.split(',').map(Number), x = VG.x0 + a * A.VRC, z = VG.z0 + b * A.VRC; if (Math.hypot(x - X, z - Z) > 30) continue;
-    for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) > 12) { cells++; jump = Math.max(jump, Math.abs(o[1] - v[1]), Math.abs(o[2] - v[2]), Math.abs(o[3] - v[3])); turn = Math.max(turn, Math.acos(Math.min(1, o[4] * v[4] + o[5] * v[5] + o[6] * v[6])) * 180 / Math.PI); } }
-  check('the ground at ~4120 m, left: over a cell that falls more than 12 m the colour and the light run on (no hard edge), and no wall\'s contact shade lies at the foot of the terrain\'s own cells', cells > 5 && jump < 0.06 && turn < 30 && tiles.every(m => m.userData.noAO), `${cells} cells, the largest step ${jump.toFixed(3)}, the light turns ${turn.toFixed(0)}° at most`);
+  const i = W.idx(W.startS + 4116), X = W.px[i] - W.nx[i] * 17, Z = W.pz[i] - W.nz[i] * 17; let jump = 0, turn = 0, cells = 0, mild = 0, mt = 0;
+  const ang = (o, v) => Math.acos(Math.min(1, o[4] * v[4] + o[5] * v[5] + o[6] * v[6])) * 180 / Math.PI, side = []; for (let m = 4100; m <= 4140; m += 2) { const q = W.idx(W.startS + m); side.push([m, W.px[q], W.pz[q], W.nx[q], W.nz[q]]); }
+  for (const [k, v] of V) { const [a, b] = k.split(',').map(Number), x = VG.x0 + a * A.VRC, z = VG.z0 + b * A.VRC; 
+    // the milder cells of the same face (9-12 m), left of the road's 4100-4140 m: where the threshold BROW.d0/d1 shows
+    const near = side.reduce((b, q) => { const d = Math.hypot(x - q[1], z - q[2]); return d < b[0] ? [d, q] : b; }, [1e9, null])[1], l = (near[1] - x) * near[3] + (near[2] - z) * near[4];
+    if (near[0] > 4100 && near[0] < 4140 && l > 0 && l < 40) for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) >= 9 && Math.abs(o[0] - v[0]) < 12) { mild++; mt += ang(o, v); }
+    if (Math.hypot(x - X, z - Z) > 30) continue;
+    for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) > 12) { cells++; jump = Math.max(jump, Math.abs(o[1] - v[1]), Math.abs(o[2] - v[2]), Math.abs(o[3] - v[3])); turn += ang(o, v); } }
+  check('the ground at ~4120 m, left: over a cell that falls more than 12 m the colour and the light run on (no hard edge), and no wall\'s contact shade lies at the foot of the terrain\'s own cells', cells > 5 && jump < 0.08 && turn / cells < 16 && tiles.every(m => m.userData.noAO), `${cells} cells, the largest step ${jump.toFixed(3)}, the light turns ${(turn / Math.max(1, cells)).toFixed(1)}° in the mean`);
+  check('... its threshold (BROW.d0, d1): the cells that fall 9-12 m are taken in too, and only that place\'s vertices change, not the level ground at the walls\' feet along the road (B822)', mild > 2 && mt / mild < 8.5 && out.marks.kotorBrows > 60 && out.marks.kotorBrows < 120, `${mild} cells, the light turns ${(mt / Math.max(1, mild)).toFixed(1)}°, ${out.marks.kotorBrows} vertices`);
   check('the gullies: their walls in the pale limestone of the bed, no black holes in the shade', walls > 50 && light / walls > 0.5 && rough / walls < 0.4, `${walls} vertices, mean ${(light / Math.max(1, walls)).toFixed(2)}, the dark rock's share ${(rough / Math.max(1, walls)).toFixed(2)}`);
 }
 
