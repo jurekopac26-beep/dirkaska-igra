@@ -1,0 +1,54 @@
+// Portobelo: the fort's outer walls (OSM city_wall, ways 945302751 and 945302752, right of the road at 1580-1650 m of the race) and the steps to the
+// view point (way 113896860), in the world built in Node (tests/lib/svet.js). Each wall is one unbroken line from its first point on the map to
+// its last, drawn whole, none of it in front of the barrier; no spectator, tree or bush is kept in it (the exclusions). The steps' line is drawn
+// from the asphalt's edge on, without a gap at the barrier.
+//   node tests/portobelo-obzidje.test.js
+'use strict';
+const { loadCore } = require('./lib/core.js');
+const { buildWorld } = require('./lib/svet.js');
+
+const { T, scene, out, ctx } = buildWorld(loadCore(), 'portobelo', null, true), A = ctx.World.api;
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+// the up-facing triangles near the two places, in the world's metres: [three corners]
+const up = [], near = (x, z) => (x > 1375 && x < 1420 && z > -652 && z < -640) || (x > 1440 && x < 1516 && z > -712 && z < -685);
+scene.traverse((o) => {
+  if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return;
+  const p = o.geometry.attributes.position, ix = o.geometry.index, e = o.matrixWorld.elements, c = o.geometry.attributes.color, q = ix ? ix.count : p.count;
+  const at = (k) => { const v = ix ? ix.getX(k) : k, x = p.getX(v), y = p.getY(v), z = p.getZ(v); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], c ? c.getX(v) - c.getZ(v) : 1]; };
+  for (let k = 0; k + 2 < q; k += 3) { const a = at(k); if (!near(a[0], a[2])) continue; const b = at(k + 1), d = at(k + 2);
+    if ((b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) > 1e-6) up.push([a, b, d]); }
+});
+// the heights of what lies over (x, z), only of stone and concrete (a little more red than blue: the steel rail has less, the grass far more)
+const over = (x, z) => up.filter(([a, b, c]) => { const s = (p, q) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0]), u = s(a, b), v = s(b, c), w = s(c, a); return a[3] > 0.005 && a[3] < 0.09 && ((u >= -1e-6 && v >= -1e-6 && w >= -1e-6) || (u <= 1e-6 && v <= 1e-6 && w <= 1e-6)); })
+  .map(([a, b, c]) => { const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), l = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, m = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D; return l * a[1] + m * b[1] + (1 - l - m) * c[1]; });
+
+// 1. the walls: walked along OSM's line every 0.5 m, moved out to 1.05 m behind the barrier where the map's wall lies nearer the road
+const MAP = [[[1447.5, -691.2], [1447.1, -695], [1464.3, -698], [1465.7, -694.2]], [[1483.8, -698.7], [1483.5, -702.4], [1500.3, -705.2], [1503, -694.2], [1510.2, -694.5]]];
+for (const [w, L] of MAP.entries()) {
+  let gap = 0, all = 0, front = 0, far = 0;
+  for (let k = 0; k + 1 < L.length; k++) for (let t = 0.25; t < 1; t += 0.05) {
+    const x0 = L[k][0] + (L[k + 1][0] - L[k][0]) * t, z0 = L[k][1] + (L[k + 1][1] - L[k][1]) * t, g = (x, z) => over(x, z).some((y) => y > A.nrGround(x, z) + 0.8);
+    all++; let hit = false;
+    for (let r = 0; r <= 3.2 && !hit; r += 0.2) for (let a = 0; a < 16 && !hit; a++) { const x = x0 + Math.cos(a * Math.PI / 8) * r, z = z0 + Math.sin(a * Math.PI / 8) * r; if (g(x, z)) { hit = true; far = Math.max(far, r); if (A.nrNear(x, z).dd < 0.5) front++; } }
+    if (!hit) gap++;
+  }
+  check(`wall ${w + 1}: drawn along the whole of the map's line (within 3.2 m of it), nothing of it in front of the barrier`, gap === 0 && front === 0, `${gap} of ${all} points without a wall, ${front} in front of the barrier, at most ${far.toFixed(1)} m off`);
+}
+const cw = out.cityWalls || [];
+check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behind the barrier', cw.length === 2 && cw.every((P) => P.every(([x, z], k) => A.nrNear(x, z).dd > 0.99 && (!k || Math.hypot(x - P[k - 1][0], z - P[k - 1][1]) < 2.6))),
+  cw.map((P) => `${P.length} points, ${Math.min(...P.map(([x, z]) => A.nrNear(x, z).dd)).toFixed(2)} m`).join('; '));
+
+// 2. the steps: from the asphalt's edge (half the road's width from the axis) along the first 30 m of the line
+{
+  const a = [1382.2, -645.2], b = [1419.2, -646.8], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let from = 0, gap = 0, all = 0;
+  for (let t = 0.1; t < 30; t += 0.25) {
+    const x = a[0] + (b[0] - a[0]) * t / L, z = a[1] + (b[1] - a[1]) * t / L; let d = 1e9, i = 0;
+    for (let k = 0; k < T.N; k++) { const e = Math.hypot(x - T.px[k], z - T.pz[k]); if (e < d) { d = e; i = k; } }
+    const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; if (lat < T.wAt(i) + 1) continue;
+    if (!all) from = t; all++; if (!over(x, z).some((y) => y > (A.nrNear(x, z).dd > 0 ? A.nrGround(x, z) : T.hy[i] - 0.6))) gap++;
+  }
+  check('the steps: concrete from the asphalt\'s edge on, no gap at the barrier', all > 60 && gap === 0, `${gap} of ${all} points without it, from ${from.toFixed(1)} m along the line`);
+}
+console.log(`${n - bad}/${n} OK`); process.exit(bad ? 1 : 0);

@@ -178,6 +178,7 @@
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
+    out.robY = (i, side, d) => T.hy[i] + vergeAt(i, side, d);   // (the verge's height d m from the axis: js/world-realizem15-portobelo.js, the steps' path)
     /* ---- the side roads (look only, from OSM: def.stranske): their strips, shoulders and posts; the walls and the edge lines open at their mouths ---- */
     const WL = [0.9, 0.9, 0.86], bar = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
@@ -438,6 +439,20 @@
         cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [FL[Math.floor(crH(d, side, 5) * FL.length)]], 1.2, 0.8);   // (waving: js/world-zastave.js)
       }
     }
+    // the fort's outer walls (OSM city_wall: LD.walls' kind 0 by the lawn), each one unbroken line as on the map: points at most 2 m apart; where
+    // the game's barrier stands farther out than the map's wall (its long side by the road, at most ~2.6 m), the wall stands 1.05 m behind the
+    // barrier, as near its place as it can. Kept open for the spectators, the tents, the trees and the bushes (after the houses: none moves).
+    const cityWall = (k, fl) => k === 0 && gladeD((fl[0] + fl[2]) / 2, (fl[1] + fl[3]) / 2) < 12;
+    const cityWalls = LD.walls.filter(([k, fl]) => cityWall(k, fl)).map(([, fl]) => {
+      const pts = [];
+      for (let q = 0; q + 3 < fl.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(fl[q + 2] - fl[q], fl[q + 3] - fl[q + 1]) / 2));
+        for (let u = q ? 1 : 0; u <= n; u++) pts.push([lerp(fl[q], fl[q + 2], u / n), lerp(fl[q + 1], fl[q + 3], u / n)]); }
+      for (const p of pts) for (let t = 0; t < 4; t++) { const nn = nrNear(p[0], p[1]), i = nn.i, m = 1.05 - nn.dd; if (i < 0 || m < 0.01) break;
+        const si = (p[0] - T.px[i]) * T.nx[i] + (p[1] - T.pz[i]) * T.nz[i] > 0 ? 1 : -1; p[0] += T.nx[i] * si * m; p[1] += T.nz[i] * si * m; }
+      for (const [x, z] of pts) exclPush(x, z, 1.5);
+      return pts;
+    });
+
     let nFans = 0;
     {   // few spectators (fewFans): at the start, by the fort, at the finish
       const runs = [[-100, 120, 2, 0.4], [dFin - 90, dFin + 20, 2, 0.35]];
@@ -514,7 +529,8 @@
     }
     for (const t of TK) t.addTo(root, true);
 
-    /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a painted wall along each line ---- */
+    /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a painted wall along each line; the fort's outer walls
+       (cityWalls) in coral stone as the fort, not paint: one ribbon each, 0.6 m thick, 1.1 m over the ground, its corners mitred ---- */
     for (const [k, fl] of LD.walls) {
       if (k > 2) continue;
       for (let q = 0; q + 3 < fl.length; q += 2) {
@@ -523,10 +539,21 @@
         let sr = false; { const ns = Math.max(1, Math.ceil(len / 2)); for (let u = 0; u <= ns && !sr; u++) sr = inSR(ax + (bx - ax) * u / ns, az + (bz - az) * u / ns, -1.8); }
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = sr ? off : scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.6, 1.1, ang, vary([0.28, 0.4, 0.2], R, 0.08), [0.32, 0.44, 0.22], true);
-        else if (k === 0 && gladeD(mx, mz) < 12) box(g, mx, y - 0.4, mz, len + 0.2, 1.5, 0.6, ang, vary([0.62, 0.6, 0.55], R, 0.04), [0.56, 0.55, 0.5], true);   // (the fort's outer walls, OSM city_wall: coral stone as the fort, not paint)
+        else if (cityWall(k, fl)) vary([0.62, 0.6, 0.55], R, 0.04);   // (drawn below; its draw stays, so the rocks after it keep theirs)
         else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 1.8 : 1.5, 0.35, ang, vary([0.94, 0.92, 0.88], R, 0.04), [0.9, 0.88, 0.84], true);
       }
     }
+    for (const P of cityWalls) {
+      const n = P.length, sd = [0.62, 0.6, 0.55], tp = [0.56, 0.55, 0.5], dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const rows = P.map((p, k) => { const d0 = dir(P[Math.max(0, k - 1)], P[Math.max(1, k)]), d1 = dir(P[Math.min(n - 2, k)], P[Math.min(n - 1, k + 1)]);
+        let mx = -d0[1] - d1[1], mz = d0[0] + d1[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+        const h = 0.3 / Math.max(0.5, -mx * d1[1] + mz * d1[0]), y = nrGround(p[0], p[1]), at = (o, dy) => [p[0] + mx * o, y + dy, p[1] + mz * o];
+        return [at(-h, -0.4), at(-h, 1.1), at(h, 1.1), at(h, -0.4), [p[0], y + 0.3, p[1]]]; });
+      for (let k = 0; k + 1 < n; k++) { const a = rows[k], b = rows[k + 1], g = scen.get(a[4][0], a[4][2]), inn = [(a[4][0] + b[4][0]) / 2, (a[4][1] + b[4][1]) / 2, (a[4][2] + b[4][2]) / 2];
+        g.quadO(a[0], a[1], b[1], b[0], sd, inn); g.quadO(a[3], a[2], b[2], b[3], sd, inn); g.quadO(a[1], a[2], b[2], b[1], tp, inn);
+        if (k === 0) g.quadO(a[0], a[1], a[2], a[3], sd, inn); if (k === n - 2) g.quadO(b[0], b[1], b[2], b[3], sd, inn); }
+    }
+    out.cityWalls = cityWalls;
 
     /* ---- the rocks along the shore within 60 m of the road (dark grey stone and old coral where the land meets the sea) ---- */
     {

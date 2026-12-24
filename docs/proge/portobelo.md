@@ -29,7 +29,7 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Stavbe ob cesti:** 203 obrisi OSM do 60 m; nizke pisane hiše z valovito pločevino, v središču zidane kolonialne stavbe.
 - **Zanimivosti do 60 m (OSM, odmik od ceste, L = zaliv, D = pobočje, metri dirke):**
   - trdnjava Santiago de la Gloria (w670927188, leto 1630), D, 42–56 m, ~1630 m (že modelirana);
-  - spodnja baterija (`city_wall`, w945302751 in w945302752), D, ~1580–1650 m dirke, 7–18 m od osi (že kot zid; popravljeno 23. 12.: prej zapisano »L, ~1450–1510 m«, to so bile koordinate x, ne metri dirke);
+  - spodnja baterija (`city_wall`, w945302751 in w945302752), D, ~1580–1650 m dirke, 7–18 m od osi (že kot zid; popravljeno 23. 12.: prej zapisano »L, ~1450–1510 m«, to so bile koordinate x, ne metri dirke; od 24. 12. vsak zid v enem kosu po celi črti OSM, prej ločeni kosi);
   - pomol (w670927178), L, 50 m, ~1550 m; razgledišče, D, 59 m, ~1630 m;
   - kraljeva carinarnica (w670927177, dve nadstropji, tloris 58 × 36 m; zgrajena 1630–34 kot hiša za kraljevo zlato), L, 41–55 m, ~1910 m;
   - osrednji trg in park, 22–24 m, ~1920 m;
@@ -46,9 +46,9 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 ## Dodelava 21. 12. (manjkajoče iz OSM)
 
 - **Hiše ostanejo, kot so bile** (odločitev uporabnika 21. 12.: možnost C, samo dodano iz OSM; nov videz z ločenimi okni, hodniki in pločevino ni sprejet).
-- **Dodano iz OSM** (`js/world-realizem15-portobelo.js`): peščeno parkirišče na zalivski strani prvega ovinka (w668843829, `surface=dirt` po dovozni cesti w668843826), betonske stopnice do trdnjave (w113896860), avtobusno postajališče (n5373764526: samo drog s prazno tablo, ker so nadstrešek, klop in koš označeni z »no«), mreža na igrišču za odbojko (w668708899).
+- **Dodano iz OSM** (`js/world-realizem15-portobelo.js`): peščeno parkirišče na zalivski strani prvega ovinka (w668843829, `surface=dirt` po dovozni cesti w668843826), betonske stopnice do trdnjave (w113896860; od 24. 12. povezane z robom asfalta: ravna betonska pot čez bankino, za ograjo stopnice), avtobusno postajališče (n5373764526: samo drog s prazno tablo, ker so nadstrešek, klop in koš označeni z »no«), mreža na igrišču za odbojko (w668708899).
 - **Ne rišemo:** kamniti most in tlakovana pot (w1258861071, w670927182), klopi in informacijska tabla v parku so znotraj ograje proge; tlakovani most w670927184 je za hišo ob robu obale; telovadnica na prostem nima vrisanih naprav.
-- **Približki:** širina stopnic 1,6 m, velikost in barva table, višina mreže. OSM vodi prvi potok čez parkirišče, zato je tam odprta struga.
+- **Približki:** zidova `city_wall` sta tam, kjer ju črta OSM pelje čez ograjo igre, premaknjena do ~2,6 m ven (1,05 m za ograjo), višina 1,1 m; prvi metri stopnic so ravna pot, ker rob trka ostane enak; širina stopnic 1,6 m, velikost in barva table, višina mreže. OSM vodi prvi potok čez parkirišče, zato je tam odprta struga.
 - Črta proge, ograje, robniki in fizika so nespremenjeni (`gravelAt`, `curbAt` prav tako).
 
 ## Dodelava 23. 12. (odgovori uporabnika)

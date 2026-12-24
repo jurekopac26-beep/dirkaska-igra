@@ -8,7 +8,9 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-function buildWorld(C, id, opts) {
+// poVrsti: the world files in the order of index.html, so the track's additions that wrap its own builder (js/world-realizem15-*.js) are in it too;
+// without it the track's own file comes last and they are not.
+function buildWorld(C, id, opts, poVrsti) {
   const THREE = require(path.join(ROOT, 'js/vendor/three.r128.min.js'));
   const g2d = () => new Proxy({}, {
     get: (t, k) => k in t ? t[k]
@@ -29,8 +31,8 @@ function buildWorld(C, id, opts) {
   run('js/world.js', '\n;globalThis.World = World;');
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
-  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
-  run(`js/world-${id}.js`);
+  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (poVrsti || m[1] !== `js/world-${id}.js`) run(m[1]);
+  if (!poVrsti) run(`js/world-${id}.js`);
   const T = new C.Track(C.TRACKS.find(t => t.id === id)), scene = new THREE.Scene();
   const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
   const out = ctx.World.build(scene, T, tex, opts || { density: 1, tier: 2 });
