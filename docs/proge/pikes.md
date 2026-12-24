@@ -210,3 +210,9 @@ Kamera za avtom, levo prej (b2b4d7b06), desno potem:
 Meritev (telefon, `perf.test.mjs`): 128 klicev risanja (največ 165) in 374 tisoč oglišč (največ 473 tisoč), prej 134 (170) in 389 (486).
 
 Ni preverjeno: fotografije z licenco (Wikimedia Commons je zavrnil poizvedbe, HTTP 429), zato barve in oblika skal, snega in zametov niso primerjane s sliko kraja; igranje na pravem telefonu. Golden za `pikes` je treba obnoviti prek `golden.yml`.
+
+#### Pripombe pregleda: oblak, jutranji sneg, slika v meniju (24. 12. 2026)
+Samo videz in samo `pikes`; `pikesg`, `chapman` in `vrsic` so na slikah enaki osnovi 13a5634c4 (0 % spremenjenih pikslov). Na slikah je levo stanje 973f7d467, desno potem.
+- **Oblak čez cesto (4010–4520 m)** je bil ponoči in v dežju enako bel kot podnevi. Zdaj dobi svetlobo trenutka (ista barva kot snežinke), v dežju je še 22 % temnejši. Podnevi je praktično nespremenjen. Slike: `docs/slike/pikes-demo-2412/oblak-4200m-dez-prej-potem.webp`, `oblak-4200m-noc-prej-potem.webp`.
+- **Sneg pri 4950 m zjutraj** je bil povsem bel; zdaj ima teksturo in sence. Slika: `sneg-4950m-jutro-prej-potem.webp`.
+- **Slika v meniju**: temna lisa z ostrim robom je bila ta oblak, ki ga maketa nariše kot temno ploskev. V maketi je izpuščen (`hide` v `maketa-menija/orodja/proge.json`), sliki `pikes.webp` in `pikes-rain.webp` sta izrisani znova. Slika: `meni-prej-potem.webp`.
