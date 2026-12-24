@@ -128,3 +128,18 @@ Odločitev uporabnika 24. 12. 2026 (stran Odločitve, #2098): peščene izletne 
 | ![2440 m, prej](../slike/realizem/bikernieki-pesek-2440m-pred.webp) | ![2440 m, potem](../slike/realizem/bikernieki-pesek-2440m-po.webp) |
 | ![1390 m, prej](../slike/realizem/bikernieki-pesek-1390m-pred.webp) | ![1390 m, potem](../slike/realizem/bikernieki-pesek-1390m-po.webp) |
 | ![1000 m, prej](../slike/realizem/bikernieki-pesek-1000m-pred.webp) | ![1000 m, potem](../slike/realizem/bikernieki-pesek-1000m-po.webp) |
+
+### Prod v izletnih conah (B713, 24. 12. 2026)
+
+Odločitev uporabnika (stran Odločitve, kartica »prod«, #2098): cone, ki so po OSM prodnate, so narisane kot prod.
+
+- **Vir:** vseh sedem con je v OpenStreetMap `natural=shingle`, `shingle=man_made` (nasut prod; © avtorji OpenStreetMap, ODbL); cone z oznako peska ni, zato so kot prod narisane vse.
+- **Videz:** drobno sivo kamenje (ista tekstura `rbGravelTex` kot prod na Sakhirju in v Spaju), svetlejše in temnejše lise, temnejši rob zemlje ob travi na obeh straneh, pari kolesnic, ki s strani proge poševno vodijo v cono in zbledijo. Zastavica `sandProd` v `js/world-bikernieki.js`; skupni `js/world-rbring.js` brez zastavice riše kot prej.
+- **Prah:** oblak izpod koles na produ je siv (`world.dust`, obstoječa pot v `js/render.js`); leteči kamenčki so obstoječi. Ista barva velja tudi za prah ob trku v ograjo na tej progi.
+- **Nespremenjeno:** obrisi con (`def.sand`), višine, oprijem, upor in vse druge vrednosti vožnje; pas brez obrisa OSM ostane trava; 1,5 m trave med asfaltom in cono na 1.386–1.468 m desno ostane. Naključna zaporedja niso tronjena (mesta kolesnic iz številke vzorca).
+
+| Prej | Potem |
+|---|---|
+| ![430 m, prej](../slike/bikernieki-prod/bikernieki-prod-430m-pred.webp) | ![430 m, potem](../slike/bikernieki-prod/bikernieki-prod-430m-po.webp) |
+| ![1400 m, prej](../slike/bikernieki-prod/bikernieki-prod-1400m-pred.webp) | ![1400 m, potem](../slike/bikernieki-prod/bikernieki-prod-1400m-po.webp) |
+| ![2460 m, prej](../slike/bikernieki-prod/bikernieki-prod-2460m-pred.webp) | ![2460 m, potem](../slike/bikernieki-prod/bikernieki-prod-2460m-po.webp) |

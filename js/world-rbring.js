@@ -685,12 +685,36 @@
       // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
       const sV = LK.sandVerge, sC = sV ? [0.84, 0.8, 0.7] : [0.76, 0.72, 0.76], sY = (k, side, o) => { if (!sV) return 0.042; const V = rbVerge(k, side), a = o > V[1][0] ? 1 : 0, b = a + 1; return V[a][1] + (V[b][1] - V[a][1]) * clamp((o - V[a][0]) / (V[b][0] - V[a][0]), 0, 1) + 0.028; };
       const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [sC[0] * k, sC[1] * k, sC[2] * k]; };
-      for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
+      // (LK.sandProd, Biķernieki: the traps are gravel in OpenStreetMap (natural=shingle), so they are drawn as gravel: the grey pebbles of
+      // rbGravelTex as Sakhir's and Spa's beds, in lighter and darker patches, a darker lip of earth along the grass on both edges, and
+      // tyre ruts running in from the track's side. For the look only: the figures, the heights and the driving are those of the sand)
+      const sP = sV && LK.sandProd, pC = [1.0, 0.99, 0.96], pLip = [0.6, 0.61, 0.5], uvp = (p) => [p[0] / 2.5, -p[2] / 2.5], hsh = (a) => { const v = Math.sin(a * 12.9898) * 43758.5453; return v - Math.floor(v); };
+      const pTone = (p) => 1 + 0.08 * Math.sin(p[0] * 0.23 + 2 * Math.sin(p[2] * 0.19)) + 0.06 * Math.sin(p[2] * 0.61 + p[0] * 0.14) + 0.04 * Math.sin(p[0] * 1.7 - p[2] * 1.3), pCol = (p, f = 1) => { const k = pTone(p) * f; return [pC[0] * k, pC[1] * k, pC[2] * k]; };
+      const pPt = (q, side, o, dy = 0) => Pt(q, side * o, sY(q, side, o) + dy);
+      const prodQuad = (side, i, j, [a0, a1, b0, b1]) => {   // (across: the lip, strips of ~3 m, the lip)
+        const m = Math.max(1, Math.ceil(Math.max(a1 - a0, b1 - b0) / 3)), cuts = (lo, hi) => { const l = Math.min(0.5, (hi - lo) * 0.25), E = [lo]; for (let k = 0; k <= m; k++) E.push(lo + l + (hi - lo - 2 * l) * k / m); E.push(hi); return E; };
+        const A = cuts(a0, a1).map(o => pPt(i, side, o)), B = cuts(b0, b1).map(o => pPt(j, side, o)), e = A.length - 1, c = (P, k) => (k === 0 || k === e ? pLip : pCol(P[k])), g = sg.get(A[0][0], A[0][2]);
+        for (let k = 0; k < e; k++) g.quadUp(A[k], A[k + 1], B[k + 1], B[k], [c(A, k), c(A, k + 1), c(B, k + 1), c(B, k)], [uvp(A[k]), uvp(A[k + 1]), uvp(B[k + 1]), uvp(B[k])]);
+      };
+      const prodRuts = (side, W) => {   // (a pair of ruts every ~20 m of a trap: in from the track's side at a slant, fading out; their places from the row's number, no random numbers drawn)
+        const wd = (q) => (W[q] ? W[q][1] - W[q][0] : 0);
+        for (let i = 0, free = 0; i < N; i++) {
+          if (i < free || wd(i) < 7 || hsh(i * 3.7 + side) > ds / 20) continue;
+          const sl = (0.22 + 0.3 * hsh(i * 1.3 + 5)) * ds, path = []; for (let t = 0; t * ds < 34; t++) { const q = (i + t) % N, o = W[q] ? W[q][0] + 0.7 + sl * t : 0; if (!W[q] || o + 2.2 > W[q][1] - 0.7) break; path.push([q, o]); }
+          if (path.length < 4) continue; free = i + Math.ceil(9 / ds);
+          const n = path.length - 1, dk = (t) => 0.62 + 0.38 * Math.pow(t / n, 1.6);
+          for (const tr of [0, 1.55]) for (let t = 0; t < n; t++) { const [q0, o0] = path[t], [q1, o1] = path[t + 1], row = (q, o) => [-0.24, 0, 0.24].map(d => pPt(q, side, o + tr + d, 0.014)), R0 = row(q0, o0), R1 = row(q1, o1), g = sg.get(R0[0][0], R0[0][2]);
+            for (let k = 0; k < 2; k++) g.quadUp(R0[k], R0[k + 1], R1[k + 1], R1[k], [pCol(R0[k], k ? dk(t) : 1), pCol(R0[k + 1], k ? 1 : dk(t)), pCol(R1[k + 1], k ? 1 : dk(t + 1)), pCol(R1[k], k ? dk(t + 1) : 1)], [uvp(R0[k]), uvp(R0[k + 1]), uvp(R1[k + 1]), uvp(R1[k])]); }
+        }
+      };
+      for (const side of [-1, 1]) { const W = sP ? new Array(N).fill(null) : null, G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
         if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
+        if (sP) { W[i] = [Math.min(i0, i1), i1, Math.min(j0, j1), j1]; prodQuad(side, i, j, W[i]); continue; }
         const n = LK.roCuts ? Math.max(2, Math.ceil(Math.max(i1 - i0, j1 - j0) / LK.roCuts)) : 2;
         for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, pt = (q, o) => Pt(q, side * o, sY(q, side, o)), P = [pt(i, at(i0, i1, k / n)), pt(i, at(i0, i1, (k + 1) / n)), pt(j, at(j0, j1, (k + 1) / n)), pt(j, at(j0, j1, k / n))];
-          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
-      sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
+          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } }
+        if (sP) prodRuts(side, W); }
+      sg.addTo(root, new THREE.MeshLambertMaterial({ map: sP ? ownTex(rbGravelTex()) : tex.sand, vertexColors: true }), false, true);
     }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */

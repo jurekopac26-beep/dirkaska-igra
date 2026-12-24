@@ -11,6 +11,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: peščene cone po OSM s slabšim oprijemom (B679), nad `popravek/bikernieki-peoplesteps-2412` | biketraveler | `proge/bikernieki-pesek-oprijem-2412` | brez PR | končano 24. 12.; golden čaka osvežitev po združitvi |
+| Biķernieki, Latvija: prod v izletnih conah, samo videz (B713), nad `proge/bikernieki-pesek-oprijem-2412` | biketraveler | `proge/bikernieki-prod-2412` | brez PR | končano 24. 12.; golden čaka osvežitev po združitvi |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
