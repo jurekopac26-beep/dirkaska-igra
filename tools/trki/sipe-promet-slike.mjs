@@ -11,7 +11,7 @@ try {
   for (const id of ids) { try {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, weather: 'dry', carDet: 'high' }, { width: 960, height: 540 }, { seed: 7 });
     await page.evaluate(async ({ files, id }) => { for (const f of files) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'js/promet/' + f; sc.async = false; sc.onload = sc.onerror = ok; document.head.appendChild(sc); }); Core.prometAdd(); if (Render.prometBodies) Render.prometBodies();
-      const M = Core.PROMET.find(m => m.id === id); if (Core.MODELS.indexOf(M) < 0) Core.MODELS.push(M); const g = window.__game; g.S.car = Core.MODELS.indexOf(M); g.S.camera = 'chase'; }, { files, id });
+      const M = Core.PROMET.find(m => m.id === id) || Core.MODELS.find(m => m.id === id); if (Core.MODELS.indexOf(M) < 0) Core.MODELS.push(M); const g = window.__game; g.S.car = Core.MODELS.indexOf(M); g.S.camera = 'chase'; }, { files, id });
     await startTrack(page, 'jezero');
     const res = await page.evaluate(async () => {
       const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), R = g.race, P = R.player, M = P.m, hl = M.len / 2, hw = M.wid / 2, W = 1920;
