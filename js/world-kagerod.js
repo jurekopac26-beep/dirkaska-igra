@@ -242,7 +242,7 @@
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
       farms: 0, farm: { wall: [0.94, 0.93, 0.88], roof: [0.55, 0.22, 0.15], end: [0.93, 0.92, 0.87], barn: [0.62, 0.3, 0.22], barnRoof: [0.52, 0.22, 0.15], barnEnd: [0.6, 0.29, 0.21] },   // a Skåne farm: the white limewashed house and a red-brick barn, both under red tiles (docs/proge/kagerod-raziskava.md)
-      tvSkip: [1, 3, 4, 6, 8, 9, 10], recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
+      tvSkip: [1, 3, 4, 6, 8, 9, 10], tvAt: { 7: [42, 70] }, recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
       colMod: (P) => (x, z, c) => {   // Skåne in summer: the meadows lush, in lighter and darker patches, buttercups and cow parsley; the farmland's crops
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
         c[0] *= k * 0.98; c[1] *= k * 1.01; c[2] *= k * 0.95;
@@ -297,11 +297,11 @@
       const a = a0 + (k + (R() - 0.5) * 0.5) / nl * TAU, y0 = h0 + (S.top - h0) * (k / nl) * 0.8, rr = S.reach * (0.75 + R() * 0.35), y1 = 0.74 + R() * 0.2;
       const p = [Math.cos(a) * S.r * 0.4, y0, Math.sin(a) * S.r * 0.4], q = [Math.cos(a) * rr, y1, Math.sin(a) * rr];
       limb(p, q, S.r * 0.42, S.limb);
-      if (!far) for (const sd of [-1, 1]) { const t = 0.4 + R() * 0.25, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], a2 = a + sd * (0.5 + R() * 0.4), r2 = rr * (0.7 + R() * 0.25);
-        limb(m, [Math.cos(a2) * r2, y1 + (R() - 0.3) * 0.12, Math.sin(a2) * r2], S.r * 0.2, S.twig); }
+      for (const sd of far ? [k % 2 ? 1 : -1] : [-1, 1]) { const t = 0.4 + R() * 0.25, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], a2 = a + sd * (0.5 + R() * 0.4), r2 = rr * (0.7 + R() * 0.25);
+        limb(m, [Math.cos(a2) * r2, y1 + (R() - 0.3) * 0.12, Math.sin(a2) * r2], S.r * (far ? 0.26 : 0.2), S.twig); }
     }
-    // far out the limbs are too thin to see: the crown's fine twigs as one light, flat haze (as a bare wood looks from afar: grey-mauve)
-    if (far) API.aPuff(b, 0, 0.8, 0, S.reach * 0.85, 0.45, S.twig, R, 0.25, 0.85, 1.1, -0.3);
+    // far out (from 70 m) the crown's middle is filled by a few steep limbs, so it reads as an open, rounded bare crown (no closed puff: it looked like a flat umbrella)
+    if (far) for (let k = 0; k < 4; k++) { const a = a0 + (k + 0.5) / 4 * TAU, rr = S.reach * (0.3 + R() * 0.25); limb([0, S.top * 0.8, 0], [Math.cos(a) * rr, 0.93 + R() * 0.07, Math.sin(a) * rr], S.r * 0.3, S.twig); }
     const g = b.geometry(); g.attributes.color.noSeason = true; KG_BAREG.set(key, g); return g;
   }
   const KG_BARE_KIND = {   // r: the trunk's radius at its foot; top: its height (the limbs to 0.74-0.94); fork: the lowest limb; reach: the limbs'
@@ -501,7 +501,7 @@
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
       kgBeds(out);
-      if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); }
+      if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
       kgFoot(out);
     }
     return out;
