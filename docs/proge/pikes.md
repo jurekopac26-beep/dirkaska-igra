@@ -298,9 +298,13 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 - **Ribnik** pri 240 m: obala je zdaj v tleh namesto gladke ploskve z ostrim robom, bele lise na vodi so le še blagi odsevi.
 - **Oblak** med 4140 in 4440 m ne leži več čez cesto.
 - **Fotoaparati** ob cesti brez človeka so odstranjeni.
+- **Tabla vrha** (2. krog, `becab9b15`) je preverjena v suhem, dežju in ponoči: napis je berljiv, sprememb ni.
+- **Stranska cesta pri 350 m**: kamen na posnetku stoji 1,2 m zunaj roba makadama, zato ostane.
 
 **Čaka odločitev uporabnika**: potok pri 3564 m (A ostane, B suho melišče; predlog B); viseče skale ob cesti (kartica, zato nedotaknjene).
 
 **Vir**: lega cest, odstavališč in ribnika © OpenStreetMap contributors (ODbL 1.0), zasluge so v `README.md`. Barve so ocena.
+
+**Ostane**: ~0,7 km stene ob terenu, ki se dviga (iz 2. kroga); popravek bi premaknil rob trka, zato tu ni narejen.
 
 Slike (prej = 2. krog pri 72fe4f0fa, potem) so na veji `slike/pikes-demo-3-2412`.
