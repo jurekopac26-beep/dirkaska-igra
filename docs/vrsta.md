@@ -60,7 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki: vzdržljivost in videz uničenja | partyslo | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1790 | Ready (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Garaža: deli in pogledi | biketraveler | `garaza/*` | #1854, #1857, #1868, #1880, #1881, #1883, #1884 | Ready 7, osnutkov 0 (22. 12.). |
-| Garaža: mesta delov do 38 (K114, 14 vozil) | biketraveler | `garaza/deli-32-a-2412` | brez (veja iz `zbirna/havbe-2312`) | 24. 12.: 11 vozil na 38, miška in lev 37, mamut 36, los 37 (razlogi v `docs/deli/`). |
+| Garaža: mesta delov do 38 (K114, 14 vozil) | biketraveler | `garaza/deli-32-a-2412` | brez (veja iz `zbirna/havbe-2312`) | 24. 12.: 10 vozil na 38, miška, lev in los 37, mamut in predsednik 36 (razlogi v `docs/deli/`). |
 | Zamenljivi deli v garaži za 12 avtov (B1–B12: KUNA, OSA, VRAN, TUR, RIS, VIDRA, MERJASEC, ŠAKAL, OREL, GAMS, ZRCALNI, MRAVLJA) | biketraveler | `deli/mesta-<id>` | #2106 | Zbirni osnutek; na `main` po #2085 (#1766 je na `main`). |
 | Realizem: popravki po progah | biketraveler | `realizem-popravek/*` | #1833, #1842 | Ready 2, osnutkov 0 (22. 12.). |
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #2111, #2112 | Ready 0, osnutkov 2 (22. 12.). |
