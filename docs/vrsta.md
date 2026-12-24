@@ -17,7 +17,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | partyslo | razne | #1077, #1081, #1191, #1314, #1917 | Ready 1, osnutkov 4 (22. 12.). |
 | Igra: avti, promet, načini in meni | croatiadata | razne | #1067 | Ready (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
 | Zbirni PR | biketraveler | `zbirna/*` | #758, #1584, #1622, #1815 | Ready 0, osnutkov 4 (22. 12.). |
-| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2263, #2267, #2271, #2274, #2275 | Ready 2, osnutkov 7 (22. 12.). |
+| Zbirni PR | jure.kopac26 | `zbirna/*` | #1130, #1311, #2071, #2235, #2263, #2267, #2271, #2274, #2275, #2280 | Ready 3, osnutkov 7 (22. 12.). |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1356, #1369, #1585, #1701 | Ready 0, osnutkov 5 (22. 12.). |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
 | Realizem | biketraveler | `realizem/*` | #1490, #1581, #1816 | Ready 1, osnutkov 2 (22. 12.). |
@@ -32,7 +32,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Pravila, dokumenti, testi in CI | ni oznake | razne | #1628 | Ready (22. 12.). |
 | Optimizacija, telefon in gneča | partyslo | razne | #1319, #1422, #1433, #1435, #1877 | Ready 0, osnutkov 5 (22. 12.). |
 | Dodelave prog (dan dirke, »resnica«) | biketraveler | `dodelava/*` | #1611, #1817 | Ready 1, osnutkov 1 (22. 12.). |
-| Dodelave prog (dan dirke, »resnica«) | jure.kopac26 | `dodelava/*` | #1708, #1803, #1818, #1863, #1989 | Ready 3, osnutkov 2 (22. 12.). |
+| Dodelave prog (dan dirke, »resnica«) | jure.kopac26 | `dodelava/*` | #1708, #1803, #1818, #1863 | Ready 2, osnutkov 2 (22. 12.). |
 | Dodelave prog (dan dirke, »resnica«) | partyslo | `dodelava/*` | #1250, #1254, #1610, #1663 | Ready 1, osnutkov 3 (22. 12.). |
 | Posodobitev vseh 67 nezamrznjenih prog po resničnosti (uporabnik 22. 12.; ena proga = en PR) | partyslo | `dodelava/*-resnica`, `resnicnost/*` | #2089, #2093 | Osnutki 22. 12.; čakajo golden. Popisi na #1627. |
 | Popravki `main` in vožnje | biketraveler | `popravek*/…` | #1394 | Ready (23. 12.). |
@@ -49,11 +49,14 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Orodje `spoji-main`: blok zamrznjenih prog v `README.md`, tabele v `.md` | jure.kopac26 | `popravek/orodji-spoj-pravni`, `popravek/spoji-main-union-2312` | #2249 | Osnutek (23. 12.); #2225 je na `main` s svežnjem #2256. |
 | Svoj tok za živali (meni in čakanje na stanje sta na `main`: #2243, #2244) | jure.kopac26 | `popravek/zivali-svoj-tok-2312` | — | Veja brez PR (23. 12.). |
 | `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312f` | #2270 | Osnutek (23. 12.). |
-| Vsi deli vozil v garaži: sveženj A (prednost, uporabnik 24. 12.) | jure.kopac26 | `zbirna/vsi-deli-2412` | brez PR | V delu (24. 12.); vanj gredo samo veje z oceno DA. |
+| Vsi deli vozil v garaži: sveženj A (prednost, uporabnik 24. 12.) | jure.kopac26 | `zbirna/vsi-deli-2412` | #2278 | Osnutek (24. 12.); vanj gredo samo veje z oceno DA. |
+| Garaža: vsa vrata in šipe se odprejo s klikom | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 | Osnutek (24. 12.). |
+| Garaža: brez zatikanja pri vrtenju kamere in klikanju | jure.kopac26 | `garaza/tekoca-2412` | brez PR | V delu (24. 12.). |
+| Škoda po dirki v garaži in meni enak garaži | jure.kopac26 | `garaza/skoda-vsi-2412` | brez PR | V delu (24. 12.). |
 | Zamenljivi deli na vozilih (K105–K116) in popravki po pregledih | biketraveler | `garaza/deli-*-2412` | brez PR | V delu (24. 12.). |
 | Pokanje šip po skupinah vozil (K103, K131–K138) | biketraveler | `trki/sipe-*-2412` | brez PR | V delu (24. 12.); svoj sveženj za deli. |
-| Garaža: podvozje prosojno, predlog C (K147) | biketraveler | `garaza/podvozje-prosojno-c-2412` | brez PR | V delu (24. 12.). |
-| Garaža: menjava avta brez odhoda in prihoda (K148) | biketraveler | `garaza/menjava-brez-odhoda-2412` | brez PR | V delu (24. 12.). |
+| Garaža: pogled od spodaj, izbran predlog A (K147, K161) | biketraveler | `garaza/pogled-spodaj-2412` | brez PR | V delu (24. 12.). |
+| Garaža: menjava avta brez odhoda in prihoda (K148) | biketraveler | `garaza/menjava-brez-odhoda-2412` | #2281 | Osnutek (24. 12.); pregleda jo jure.kopac26. |
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-2412` | brez PR | V delu (24. 12.). |
 | Popravki #788: sveženj vej z oceno DA | jure.kopac26 | `zbirna/788-popravki-2412` | brez PR | V delu (24. 12.). |
 | Posodobitev prog za meni: monaco, rio, hafit, ouninpohja (uporabnik 24. 12.) | jure.kopac26 | `proge/<id>-posodobitev-2412` | brez PR | V delu (24. 12.); suzuka, dades, kudowa, sogeri čakajo prevzem. |
@@ -61,17 +64,14 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Meni: ohranjene zamrznjene proge na izbiro | jure.kopac26 | `popravek/meni-ohranjene-proge-2412` | #2272 | Osnutek (24. 12.). |
 | Nova fizika: zavijanje kot Klasična (po #2140) | jure.kopac26 | `fizika/nova-zavijanje-2412` | #2277 | Osnutek (24. 12.). |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; golden v svežnju po #2263. |
-| Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
 | Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1595, #1596 | Ready 0, osnutkov 2 (22. 12.). |
 | Podaljšave prog | biketraveler | `podaljsava/*` | #1677, #1681, #1682, #1683, #1684, #1914 | Ready 3, osnutkov 3 (22. 12.). |
-| Trki: vzdržljivost in videz uničenja | partyslo | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1790 | Ready (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Realizem: popravki po progah | biketraveler | `realizem-popravek/*` | #1833, #1842 | Ready 2, osnutkov 0 (22. 12.). |
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #2111 | Osnutek (22. 12.). |
-| Trki: poškodbe vozil v prometu | partyslo | `trki/promet-*` | #1931, #1933, #1935 | Ready 0, osnutkov 3 (22. 12.). |
 | Trki C: izboljšave trkov (#1627): ogrodje, podatki o snovi, prikolica, beg, drsenje ob ograji | partyslo | `trki/c0-*`, `c1-*`, `c4-*`, `c5-*`, `c6-*` | #2148, #2151, #2153, #2157, #2171, #2268 | Osnutki (23. 12.); sveženj #2268 zbere vse Trki C. |
 | Trki C2: odziv ograje po snovi (jeklo, beton, gume) | partyslo | `trki/c2-snov-odziv` | #2166 | Osnutek (23. 12.) na #2153; čaka pregled in c1. |
 | Trki C3: čelni trk v začetek zidu | partyslo | `trki/c3-celo-zidu` | #2169, #2252 | Osnutka (23. 12.); čaka #2153. |
@@ -129,12 +129,12 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
 | biketraveler | 36 | 12 | 24 |
-| jure.kopac26 | 22 | 7 | 15 |
-| partyslo | 101 | 8 | 93 |
+| jure.kopac26 | 21 | 7 | 14 |
+| partyslo | 97 | 7 | 90 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 59 | 1 | 58 |
+| — (brez oznake) | 62 | 1 | 61 |
 
-Skupaj 222 odprtih (29 Ready, 193 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 220 odprtih (28 Ready, 192 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
