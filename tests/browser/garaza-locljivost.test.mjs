@@ -6,6 +6,8 @@
 //  3. The turn over: the full resolution in that same frame, the canvas as large as before.
 //  4. The next turn starts a step above the last one's; fast now, the turn after it a step higher again (the way back up).
 //  5. At the floor and no faster than at the full one: lowering does not help here, left at the full one for good.
+//  6. The canvas made anew (the turn over, another screen size) right after another car is tapped: that frame is drawn, never an empty
+//     picture while the car is being built (frame() leaves out the unchanged ones then).
 //   node tests/browser/garaza-locljivost.test.mjs
 // @run 120 s
 // @run with ^js\/garage3d\.js$
@@ -18,9 +20,10 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  // (the guide seen already: it comes 400 ms after the first frame, on a busy machine after the line that closed it, and covered the canvas)
+  await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, guide: 1 })));
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  await page.evaluate(() => { const el = document.getElementById('g-guide'); for (let i = 0; i < 8 && el && el.classList.contains('on'); i++) el.querySelector('[data-guide]').click(); });
   await page.waitForFunction(() => !Garage3D.busy, null, { timeout: 120000 });
   // n frames `gap` seconds apart, the finger down or not: every resolution seen on the way, and the canvas at the end
   const run = (n, gap, drag, mv = drag) => page.evaluate(([n, gap, drag, mv]) => { __garage.hold = true; const u = Garage3D._dbg.user, A = Garage3D._dbg.adr, ks = []; u.drag = drag; u.mv = mv; u.vy = 0;
@@ -46,6 +49,17 @@ try {
   const next = await run(16, 0.016, true), k1 = next.k; await run(1, 0.016, false);
   const then = await run(16, 0.016, true); await run(1, 0.016, false);
   T.check('the next turn from a step above the last, and up again while it keeps up', Math.abs(k1 - (slow.k + 0.05)) < 1e-6 && Math.abs(then.k - Math.min(1, k1 + 0.05)) < 1e-6, JSON.stringify({ last: slow.k, k1, k2: then.k }));
+  // (the canvas read in the very task of the frame; another car tapped just before: still being built, the unchanged frames left out)
+  const full = (how) => page.evaluate(async (how) => { const u = Garage3D._dbg.user, gl = document.getElementById('g-gl'), k = Garage3D._dbg.adr.k;
+    __garage.hold = false; document.getElementById('g-next').click(); for (let i = 0; i < 20; i++) await null; u.drag = u.mv = how === 'turn'; Garage3D.frame(0.001);   // (the tap taken up; not held: the car built in steps, as on the page)
+    u.drag = false; u.mv = false; u.vy = 0; if (how === 'size') Garage3D.resize(gl.clientWidth, gl.clientHeight, Garage3D._dbg.adr.pr);
+    Garage3D.frame(0.001); const ago = Math.round(Garage3D.tapAgo);
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(gl, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 12) n++;
+    return { how, k, k1: Garage3D._dbg.adr.k, busy: !!Garage3D.busy, ago, lit: n / 1024 }; }, how);
+  const calm = async () => { await page.evaluate(() => { __garage.hold = false; }); await page.waitForFunction(() => !Garage3D.busy && !Garage3D.swapping, null, { timeout: 120000 }); await run(1, 0.016, false); };
+  await run(60, 0.04, true); const e1 = await full('turn'); await calm(); const e2 = await full('size'); await calm();
+  T.check('another car tapped, then the turn over: that frame drawn, not an empty canvas', e1.k < 1 && e1.k1 === 1 && e1.busy && e1.lit > 0.5, JSON.stringify(e1));
+  T.check('another car tapped, then another screen size: drawn as well', e2.busy && e2.lit > 0.5, JSON.stringify(e2));
   const vain = await run(160, 0.04, true);
   T.check('at the floor and no faster: left at the full one for good', vain.ks.includes(0.75) && vain.off && vain.k === 1 && vain.w === w0, JSON.stringify(vain));
   const after = await run(30, 0.04, true);

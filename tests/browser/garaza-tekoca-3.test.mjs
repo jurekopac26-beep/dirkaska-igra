@@ -1,0 +1,45 @@
+// The garage's cars leafed through with « / » and the camera turned at the same time, as on the player's phone (24. 12. 2026: »garaža se vedno
+// zatika, ko spremenim avto in vrtim kamero«). The processor 4x slower, the drawing itself left out (here a program draws, not a card).
+//  1. No new big pictures for the graphics card while the finger turns (screens and boards painted anew, the reflection): they wait for the turn's end.
+//  2. The page never stands still for long: no blocks longer than a frame's own work (over 1,6x this machine's own speed, ~130 ms).
+//  3. Each tap changes the car, the car really turns, and after the last one everything is painted and at rest.
+//   node tests/browser/garaza-tekoca-3.test.mjs
+// @run 120 s
+// @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
+import { serve, launch, checker } from './lib.mjs';
+
+const T = checker('garaza-tekoca-3');
+const srv = await serve();
+const browser = await launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => { localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'sokol', lang: 'sl', sound: true, guide: 1, flag: '' }));
+    const p = WebGL2RenderingContext.prototype, S = window.__s = { kb: 0, long: [] };
+    for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) p[k] = function () {};
+    p.readPixels = function (x, y, w, h, f, t, d) { if (d && d.fill) d.fill(200); }; p.getBufferSubData = function (t, o, d) { d.fill(200); };
+    for (const k of ['texImage2D', 'texSubImage2D']) { const o = p[k]; p[k] = function (...a) { const s = a[a.length - 1]; if (s && s.width) S.kb += s.width * s.height * 4 / 1024; return o.apply(this, a); }; }
+    new PerformanceObserver(l => { for (const e of l.getEntries()) S.long.push(e.duration); }).observe({ entryTypes: ['longtask'] }); });
+  await page.goto(srv.base + '/garaza.html'); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+  const rest = () => page.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 120000 }).then(() => true, () => false);
+  await rest(); await page.waitForTimeout(3000); await page.evaluate(() => { const e = document.getElementById('g-guide'); for (let i = 0; i < 8 && e.classList.contains('on'); i++) e.querySelector('[data-guide]').click(); __garage.pickCar('sokol'); }); await page.waitForTimeout(1500); await rest();
+  const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  // (this machine's speed: the same sum on it takes ~80 ms where these were measured. Only the blocks over 1,6x that are counted (a frame's own
+  // work is 50-100 ms here, on a busy machine a little more): ratio 0, before the work was done in steps 42-70)
+  const speed = await page.evaluate(() => { const L = []; for (let j = 0; j < 5; j++) { const t0 = performance.now(); let a = 1; for (let i = 0; i < 1.5e7; i++) a = Math.imul(a ^ i, 16777619); L.push(performance.now() - t0 + (a === 0.5)); } return L.sort((x, y) => x - y)[2]; });
+  await page.waitForTimeout(300); const R = [];
+  for (let r = 0; r < 8; r++) {
+    const b = await page.locator(r % 4 === 3 ? '#g-prev' : '#g-next').boundingBox(), a = await page.evaluate(() => { __s.kb = 0; __s.long.length = 0; return { id: Garage3D.cur.M.id, yaw: Garage3D._dbg.user.yaw }; });
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout([0, 60, 200, 0, 120][r % 5]);
+    await page.mouse.move(200, 420); await page.mouse.down(); let yaw = 0; for (let i = 0; i < 45; i++) { await page.mouse.move(200 + Math.sin(i / 6) * 130, 420); await page.waitForTimeout(16); if (i === 9) yaw = await page.evaluate(() => Garage3D._dbg.user.yaw); }
+    const m = await page.evaluate(() => ({ kb: Math.round(__s.kb), id: Garage3D.cur.M.id })); await page.mouse.up(); await page.waitForTimeout(250);
+    const e = await page.evaluate(() => ({ id: Garage3D.cur.M.id, long: __s.long.map(Math.round) })), big = e.long.filter(x => x > 1.6 * speed); R.push({ from: a.id, to: e.id, turned: Math.abs(yaw - a.yaw) > 0.05, kb: m.kb, max: Math.max(0, ...e.long), sum: e.long.reduce((x, y) => x + y, 0), big: big.reduce((x, y) => x + y, 0) });
+  }
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); const L = JSON.stringify(R.map(r => [r.to, r.kb, r.max, r.sum, r.big])), sum = R.reduce((a, r) => a + r.big, 0);
+  T.check('« / » and a turn at once: each tap changes the car, the finger turns it', R.every(r => r.to !== r.from && r.turned), JSON.stringify(R.map(r => [r.from, r.to, r.turned])));
+  T.check('no big pictures sent to the graphics card while the finger turns a new car (under 12 MB a change)', R.every(r => r.kb < 12 * 1024), L);
+  T.check('the page does not stand still: its long blocks together, by this machine\'s speed', sum / speed < 15, 'sum ' + sum + ' ms, speed ' + Math.round(speed) + ' ms, ratio ' + (sum / speed).toFixed(1) + ' ' + L);
+  const done = await rest(), st = await page.evaluate(() => ({ car: Garage3D.cur.M.id, screens: GarageVidez.mon.st.carId }));
+  T.check('at rest after it: everything painted, the screens show the last car', done && st.car === st.screens, JSON.stringify(st));
+  T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
+} finally { await browser.close(); srv.close(); }
+T.done();

@@ -416,11 +416,11 @@
     else { go.textContent = tr('Kupi · {0}', eur(PRICE[S.car] || 0)); go.className += ' buy'; go.dataset.act = 'buy'; }
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
-    // (a button's picture missing: drawn now, no show playing (the tap's moment, the page opened); else first in the queue, drawn the
-    // next frame even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
+    // (a button's picture missing: drawn even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
     const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
-    // (a missing button picture: drawn now, unless a show runs and the button still shows one, then first in the queue, the next frame)
-    for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || G.swapping || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
+    // (a missing button picture: first in the queue, drawn in steps from the next frame on (24. 12.: no car built whole at a tap); at
+    // once only behind the loading sign and in the tests' own clock)
+    for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || (!hold && $('g-load').classList.contains('done')) || G.swapping || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
     for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const k = S.cars[id], t = thumbOf(id, k.color), th = el.querySelector('.th'), was = th.firstElementChild;
       if (!t) th.innerHTML = ''; else if (!was || was.getAttribute('src') !== t) th.innerHTML = '<img alt="" src="' + t + '">';   // (the same picture: not set again)
       el.querySelector('.nm').textContent = model(id).name;
@@ -443,8 +443,9 @@
   // and another profile (the same car the same: not drawn again)
   const tsig = (id) => { const k = S.cars[id], u = levels(k.parts); return stripeOf(k) + '|' + u.motor + u.gume + u.zavore + u.aero; };
   const thumbOf = (id, col) => { const t = thumbs[id]; return t && t.sig === tsig(id) ? t[col] : null; };
-  function drawThumb(id, col) { const k = S.cars[id], sg = tsig(id); let t = thumbs[id]; if (!t || t.sig !== sg) t = thumbs[id] = { sig: sg };
-    t[col] = G.thumb({ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5 }); }
+  const keepThumb = (id, col, sg, u) => { let t = thumbs[id]; if (!t || t.sig !== sg) t = thumbs[id] = { sig: sg }; t[col] = u; };
+  const thumbArg = (id, col) => { const k = S.cars[id]; return [{ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5 }]; };
+  function drawThumb(id, col) { keepThumb(id, col, tsig(id), G.thumb(...thumbArg(id, col))); }
   // (first: the buttons' pictures, at the queue's head (drawn over a show too, q[2]); the others after them, when no show plays)
   function queueThumbs(ids, first) {
     for (const id of first ? [...ids].reverse() : ids) { const col = S.cars[id].color; if (thumbOf(id, col)) continue;
@@ -467,19 +468,28 @@
     + '<circle cx="21" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/><circle cx="43" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/></svg>');
   function partPic(el, t, j) { if (!model(S.car).kit) return WIP; const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
     if (!pthQ.some(q => q[0] === k)) pthQ.push([k, S.car, el, t, j, C().color]); return null; }
+  // (24. 12. 2026: drawn in steps between the frames, G.work, up to three at a time: while one waits for the graphics card or its PNG
+  // the next is built; the tiles in sight first; each stays in the queue (q[6]: begun) till it is there)
+  let ptN = 0; const thOn = [];
   function partStep() {
-    if (!pthQ.length || !G.ready || !G.partThumb) return;
-    const [k, id, el, t, j, col] = pthQ.shift(); let u = null; try { u = G.partThumb(model(id), el, t * 4 + j + 1, COLORS[col][0]); } catch (e) { console.error(e); }
-    pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
-    const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
+    if (ptN > 2 || !pthQ.length || !G.ready || !G.partThumb) return;
+    const q = (menu && pthQ.find(q => !q[6] && q[2] === menu.el && q[1] === S.car && (menu.tab === q[3] || D4[q[2]]))) || pthQ.find(q => !q[6]); if (!q) return;
+    const [k, id, el, t, j, col] = q; q[6] = true; ptN++;
+    G.work(G.partThumbG(model(id), el, t * 4 + j + 1, COLORS[col][0]), 1, (u) => {
+      ptN--; pthQ.splice(pthQ.indexOf(q), 1); pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
+      const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
+    });
   }
-  function thumbStep() {
+  function thumbStep(now) {   // (now: at once, the hidden garage's drawing ahead)
     // (P864: quick taps: none drawn while the cars change but the buttons' own, and those only once the taps stop)
-    if (!thumbQ.length || G.thumbed || ((G.busy || G.swapping) && !thumbQ[0][2]) || (G.swapping && G.tapAgo < 400)) return;
+    if (!thumbQ.length || (now && G.thumbed) || ((G.busy || G.swapping) && !thumbQ[0][2]) || (G.swapping && G.tapAgo < 400)) return;
+    if (thOn.length > (thumbQ[0][2] ? 1 + thOn.filter(o => !o.first).length : 0)) return;   // (the two buttons' own together, the others one at a time)
     while (near && thumbQ.length && !near.has(thumbQ[0][0])) thumbQ.shift(); if (!thumbQ.length) return;
-    const [id, col] = thumbQ.shift(); if (thumbOf(id, col)) return;
-    try { drawThumb(id, col); } catch (e) { console.error(e); return; }
-    head();
+    const [id, col, first] = thumbQ.shift(); if (thumbOf(id, col)) return;
+    if (now) { try { drawThumb(id, col); } catch (e) { console.error(e); return; } head(); return; }
+    const sg = tsig(id), was = thOn.find(o => o.id === id && o.col === col && o.sg === sg); if (was) { if (first && was.w) { was.first = 1; was.w.rank = 1; } return; }   // (begun already: now it is a button's own)
+    const o = { id, col, sg, first, w: null }; thOn.push(o);
+    o.w = G.work(G.thumbG(...thumbArg(id, col)), first ? 1 : 2.5, (u) => { thOn.splice(thOn.indexOf(o), 1); if (!u) return; keepThumb(id, col, sg, u); head(); });
   }
 
   /* ---------------- the menu of a tapped part: four tabs (its categories: the name and the prices), four tiles (the options: the chosen
@@ -508,6 +518,17 @@
   // in hauba se zapre.«: hoodView: the bonnet up and the camera over the bay with no menu; a part or the bonnet tapped: its menu)
   let hoodView = false;
   function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) G.bayCam(false); }   // (#1766, 19. 12.: the camera back, the bonnet stays up till tapped)
+  // (24. 12. 2026: a menu's first laying out takes several times the next ones' time (its styles, its fonts, each word's shape): done
+  // ahead once the garage stands still, one part's words a step (G.work, resting while the finger turns the car), in a stand-in not seen
+  // and not read out)
+  function* menuPrep() {
+    const M = $('g-menu'), d = document.createElement('div'); d.className = 'g-menu bot'; d.setAttribute('aria-hidden', 'true'); d.style.visibility = 'hidden';
+    const lay = (h) => { d.innerHTML = h; M.parentNode.insertBefore(d, M); void d.offsetHeight; d.remove(); };
+    yield 1; if (menu) return; lay('<div class="g-mb"><button class="back">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy ok">' + esc(tr('NAMEŠČENO ✓')) + '</button><button class="buy">' + esc(tr('KUPI IN NAMESTI · {0}', eur(0))) + '</button></div>');
+    for (const el of new Set([...PV_EL, ...Object.keys(EL)])) { const E = EL[el]; if (!E || !E.c || D4[el] || !shows(el)) continue;
+      yield 1; if (menu) return; lay('<div class="g-mt">' + E.c.map((q, i) => '<button><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div><div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mx g-rel"><button>' + esc(L2(E.n)) + ' ›</button></div>');
+      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' + eur(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
+  }
   function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
@@ -562,7 +583,7 @@
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     pvOn(el, m.sel, !!D4[el] && m.stk);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
-    const E = EL[el]; if (E && E.k) { const P = Object.assign({}, c.parts, { [el]: m.sel }), L0 = levels(c.parts), L1 = levels(P); if (L1[E.k] !== L0[E.k]) G.ghost(E.k, L1[E.k]); else G.ghostOff(); } else G.ghostOff();
+    ghostOn(el, m.sel);
     // the menu at the bottom when at the top it would cover what was tapped; a drawer: the menu stays at the top, the picture lowered
     // till the drawer is under it (when it fits on the screen; measured as the picture stands without it). The car tapped (a wheel, a rim,
     // a lamp ...): what was tapped is the car, kept in sight whatever tile is chosen, no drawer lowering the picture (a rim not on a
@@ -585,13 +606,15 @@
   const LONG_FIT = { on: true };   // (predaja 18. 12.: animacije montaže spet kot na main, z rokami; kratka (fitQuick, D 15. 12.) samo še s __garage.longFit = false)
   const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume', 'streha', 'stresna_zajemalka'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
   let pvK = null;
+  const ghostOn = (el, v) => { const E = EL[el], c = C(); if (E && E.k) { const P = Object.assign({}, c.parts, { [el]: v }), L0 = levels(c.parts), L1 = levels(P); if (L1[E.k] !== L0[E.k]) G.ghost(E.k, L1[E.k]); else G.ghostOff(); } else G.ghostOff(); };
   function pvOn(el, v, stk) {
     const c = C(); if (!PV_EL.includes(el) || !v) { pvOff(); return; }
     const P = Object.assign({}, c.parts); if (stk || isStock(el, v)) delete P[el]; else P[el] = v;
     const k = S.car + ':' + JSON.stringify(toDeli(P)); if (k === pvK) return;
     if (JSON.stringify(toDeli(P)) === JSON.stringify(toDeli(c.parts))) { pvOff(); return; }
     const sp = spec(S.car); sp.upg = levels(P); sp.deli = toDeli(P);
-    if (G.partsPreview(sp, el)) { pvK = k; if (menu && menu.panel && menu.part) G.openPart(menu.part); }
+    // (the car with it is built in steps, 24. 12. 2026: the panel opened and the level's ghost once it stands there)
+    if (G.partsPreview(sp, el, () => { if (!menu) return; if (menu.panel && menu.part) G.openPart(menu.part); if (menu.el === el && menu.sel) ghostOn(el, menu.sel); })) pvK = k;
   }
   function pvOff() { if (pvK == null) return; pvK = null; G.partsPreview(null); }
   function tile(t, j) { if (!menu) return; if (D4[menu.el]) menu.stk = j < 0; if (j >= 0) menu.sel = [t, j]; drawMenu(); }
@@ -624,7 +647,10 @@
   // the ones lit by a tap too, and the tail lamps' glow of that test. The car whose lamps went back to stock, null: none waiting)
   let lampsOut = null;
   function lampsStock() { const id = lampsOut, cv = G.cur; lampsOut = null; if (!id || id !== S.car || !cv || !cv.M || cv.M.id !== id || C().parts.zarometi) return;
-    (cv.head || []).forEach((s, i) => { if (G.lampT && G.lampT(i)) G.lamp(i, false); s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); });
+    // (K231, 24. 12.: lamps lit by a tap: that tap forgotten, not kept as »put out by a tap«, which would keep the next lamps bought dark
+    // through their own test. Garage3D forgets a car's taps when the lamps of another id are set: here for that one call a car of no id)
+    if (G.lampT && [0, 1].some(i => G.lampT(i))) { const M0 = cv.M; cv.M = Object.assign({}, M0, { id: null }); try { G.lamp(0, false); } finally { cv.M = M0; } }
+    (cv.head || []).forEach((s) => { s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); });
     for (const s of cv.tailG || []) { s.material.opacity = 0; s.visible = false; } }   // (the tail lamps' faint glow of the lamps' test too)
   // PREJ/POTEM (the plates' common end): when the show is over, a button shows the car as it was before the part or the paint and
   // again as it is now (at once, the same view); gone with the next show, a menu or another car (the car as it is now back first)
@@ -1004,7 +1030,8 @@
     save();
   }
 
-  let last = 0, hold = false, skip = 0;   // (hold: the tests step the clock themselves, advance)
+  let last = 0, hold = false, skip = 0, odd = false;   // (hold: the tests step the clock themselves, advance)
+  let mpOn = false;   // (the menu laid out ahead: menuPrep)
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
   /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
@@ -1089,8 +1116,11 @@
     if (!run) { looping = false; return; }
     const dt = last ? (t - last) / 1000 : 0.016; last = t;
     // idle (nothing moving but the dust in the light): about 30 frames a second, for the battery
-    if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
+    // (24. 12.: still, with pictures or the screens' work waiting: every other frame's time is theirs, a slow phone would spend it all on the dust;
+    // while a picture on the screen is waited for, up to 0.2 s)
+    if (!hold && G.calm && ((skip += dt) < 1 / 31 || (!G.idle && ((odd = !odd) || (skip < 0.2 && G.urgent))))) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
+    if (!mpOn && !hold && G.ready && G.calm) { mpOn = true; G.work(menuPrep(), 1); }
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
     // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait
@@ -1102,7 +1132,7 @@
   // tap does not draw them; not when shown (the loop does it), not in a race (parent.__garageMay): Matej 5. 12. 2026)
   function warm(n) {
     if (run || hold || n <= 0) return; try { if (parent.__garageMay && !parent.__garageMay()) return; } catch (_) { }
-    G.frame(0.016); if (!G.thumbed) { if (!thumbQ.length) return; thumbStep(); }
+    G.frame(0.016); if (!G.thumbed) { if (!thumbQ.length) return; thumbStep(true); }
     const go = () => warm(n - 1); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200);
   }
   let built = false;   // (the scene: in the game's frame on a weak phone or in a race only on the tap or back on the menus, boot)
