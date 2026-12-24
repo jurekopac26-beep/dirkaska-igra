@@ -576,10 +576,11 @@
   let lastFit = null, lastCost = 0;
   // (K223, 24. 12.: ↺ SERIJSKO of the head lamps: the fitting's show ends with the lamps' test, both lit, which suits the lamps bought;
   // the stock ones are out when it is over, as on the car before any were bought (the garage's standing car: the lamps out, N6),
-  // the ones lit by a tap too. The car whose lamps went back to stock, null: none waiting)
+  // the ones lit by a tap too, and the tail lamps' glow of that test. The car whose lamps went back to stock, null: none waiting)
   let lampsOut = null;
   function lampsStock() { const id = lampsOut, cv = G.cur; lampsOut = null; if (!id || id !== S.car || !cv || !cv.M || cv.M.id !== id || C().parts.zarometi) return;
-    (cv.head || []).forEach((s, i) => { if (G.lampT && G.lampT(i)) G.lamp(i, false); s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); }); }
+    (cv.head || []).forEach((s, i) => { if (G.lampT && G.lampT(i)) G.lamp(i, false); s.material.opacity = 0; s.visible = false; s.scale.setScalar(0.9); });
+    for (const s of cv.tailG || []) { s.material.opacity = 0; s.visible = false; } }   // (the tail lamps' faint glow of the lamps' test too)
   // PREJ/POTEM (the plates' common end): when the show is over, a button shows the car as it was before the part or the paint and
   // again as it is now (at once, the same view); gone with the next show, a menu or another car (the car as it is now back first)
   let pp = null;

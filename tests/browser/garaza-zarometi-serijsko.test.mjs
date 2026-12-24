@@ -32,7 +32,7 @@ try {
   const settle = async () => { for (let t = 0; t < 90; t++) if (!await page.evaluate(() => { Garage3D.skip(); __garage.advance(1); return Garage3D.busy; })) break; await page.evaluate(() => __garage.advance(0.5)); };
   const st = () => page.evaluate(() => { const c = Garage3D.cur, id = c.M.id, k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), r = k && k.garage && k.garage.cars && k.garage.cars[id];
     return { id, deli: (c.spec.deli || {}).zarometi || 0, part: __garage.S.cars[id].parts.zarometi || null, race: (r && r.deli && r.deli.zarometi) || 0, money: __garage.S.money, busy: Garage3D.busy,
-      lit: c.head.map(s => s.visible && s.material.opacity > 0.01), col: c.head.map(s => s.material.color.getHexString()), wide: c.head.map(s => +s.scale.x.toFixed(2)), tap: [Garage3D.lampT(0), Garage3D.lampT(1)] }; });
+      lit: c.head.map(s => s.visible && s.material.opacity > 0.01), col: c.head.map(s => s.material.color.getHexString()), wide: c.head.map(s => +s.scale.x.toFixed(2)), tail: c.tailG.map(s => s.visible && s.material.opacity > 0.01), tap: [Garage3D.lampT(0), Garage3D.lampT(1)] }; });
   const none = (a) => a.length === 2 && !a[0] && !a[1], both = (a) => a.length === 2 && a[0] && a[1];
   for (const id of CARS) {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); }, id); await settle();
@@ -51,7 +51,7 @@ try {
     await page.evaluate(() => document.querySelector('#g-menu .g-mb .buy').click()); await settle();
     const s2 = await st();
     T.check(`${id}: back to stock: no part on the car, none kept for the race, no coins moved`, !s2.busy && !s2.deli && !s2.part && !s2.race && s2.money === s1.money, JSON.stringify(s2));
-    T.check(`${id}: back to stock: the lamps are out, their colour and width the stock ones`, none(s2.lit) && none(s2.tap) && s2.col.join() === s0.col.join() && s2.wide.join() === s0.wide.join(), JSON.stringify(s2));
+    T.check(`${id}: back to stock: the lamps are out (the tail lamps' glow too), their colour and width the stock ones`, none(s2.lit) && none(s2.tail) && none(s2.tap) && s2.col.join() === s0.col.join() && s2.wide.join() === s0.wide.join(), JSON.stringify(s2));
     await page.evaluate(() => __garage.advance(8));
     const s3 = await st();
     T.check(`${id}: still out 8 s later`, none(s3.lit) && !s3.deli, JSON.stringify(s3));
