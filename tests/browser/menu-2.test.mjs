@@ -745,7 +745,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       s.seen = seen; return s;
     };
     // (a new player's track, not the list's first: js/game.js firstTrackId)
-    const first = 'ghoufi';
+    const first = 'chapman';
     let g = await press(9);
     T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; a new player's track: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));
     g = await press(5);
