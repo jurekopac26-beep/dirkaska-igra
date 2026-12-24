@@ -119,6 +119,32 @@
     }
   }
 
+  /* How deep a tree's foot goes (24. 12. 2026): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
+     bole (up to 1.8 m), and on a slope those on its lower side hung in the air, by over 0.3 m at 1600 of 4000 trees. The foot goes down to the lowest
+     ground under its rim, so no root ends over the ground; on the flat 0.15 m, as the builder's. */
+  const foot = (x, z, kind, wid) => {
+    const r = wid * (kind === 'rain' ? 0.1 : 0.035), h = vrGround(x, z); let lo = h;
+    for (let k = 0; k < 8; k++) lo = Math.min(lo, vrGround(x + Math.cos(k * TAU / 8) * r, z + Math.sin(k * TAU / 8) * r));
+    return h - lo + 0.15;
+  };
+
+  /* The contact shading (World's aoWorld) takes every upright face for a wall and lays a dark strip at its foot. Here the cut's own steep ground and
+     its bare earth are such faces, and from the car the strips stood out of the bank as dark ledges with a sharp edge (at 0-50 and ~500 m, left).
+     The strips on ground steeper than 0.9 are left out: nothing built stands there. (On Katu and Bâlea the same: js/world-realizem4.js) */
+  function brezPolic(root) {
+    if (!T || !T.def || T.def.id !== 'tapini') return;
+    const st = World.ext.tapini.stats, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let on = false; st.aoSteep = 0;
+    root.add = function (...objs) {
+      for (const o of objs) if (o && o.isMesh && o.name === 'ao' && o.geometry && o.geometry.index) {
+        if (!on) { on = true; queueMicrotask(() => { if (own) root.add = add0; else delete root.add; }); }   // (aoWorld adds all its cells at once)
+        const P = o.geometry.attributes.position.array, I = o.geometry.index.array, keep = [];
+        for (let i = 0; i + 5 < I.length; i += 6) { const n = I[i] * 3; if (vrSlope((P[n] + P[n + 3]) / 2, (P[n + 2] + P[n + 5]) / 2) > 0.9) st.aoSteep++; else for (let k = 0; k < 6; k++) keep.push(I[i + k]); }   // (a strip: 6 indices, the first its foot's corner n, then n + 1)
+        if (keep.length < I.length) { o.geometry.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1)); if (!keep.length) o.visible = false; }
+      }
+      return add0.apply(this, objs);
+    };
+  }
+
   /* The forest on the steep slopes (the second phase, 23. 12. 2026). The builder plants no tree where the ground is steeper than 1.2 (50 degrees),
      so the steep stretches where ESA WorldCover has tree cover stood as bare green banks: left of the road at 400-470 m above all, where the canopy
      height map has a closed forest ~21 m high (docs/proge/tapini.md). The same trees here (the style's kinds, heights, density, the tints, the
@@ -142,7 +168,7 @@
       const k = Math.floor(r3 * tk.length), hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = hgt * (TR.kinds[k] === 'rain' ? 0.5 + r2 * 0.2 : 0.75 + r2 * 0.25), nn = vrNear(x, z);
       if (nn.i >= 0 && nn.dd < TR.near + TR.nearK * wid) continue;
       if (excluded(x, z) || vrWater(x, z).e > -4 || onSlopeT(x, z)) continue;
-      tk[k].add(x, vrGround(x, z) - 0.15 - 0.02 * hgt - Math.min(2.2, 0.5 * (sl - STEEP)), z, -r1 * 70, wid, hgt, [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14]); st.steepTrees++;   // (-: the turn the merged copy had)
+      tk[k].add(x, vrGround(x, z) - Math.max(foot(x, z, TR.kinds[k], wid), 0.15 + 0.02 * hgt + Math.min(2.2, 0.5 * (sl - STEEP))), z, -r1 * 70, wid, hgt, [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14]); st.steepTrees++;   // (-: the turn the merged copy had)
     }
     const lod0 = out.treeLod || 0;
     API.ownRnd(() => { for (const t of by.values()) t.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + lod0; } });
@@ -156,13 +182,13 @@
     relief: { rut: [0.39, 0.34, 0.28], mud: [0.31, 0.27, 0.22], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.34, 0.3, 0.25], water: [0.32, 0.24, 0.16] },   // (the road's relief: the grey-brown earth, the deep ruts in it, the logs of the corduroy, the mud between them)
     // the hill rainforest of the Owen Stanley Range's southern side (docs/proge/tapini.md): a closed evergreen canopy 10-26 m high (kept 3 m off the road's edge for the camera) where ESA
     // WorldCover has tree cover, young trees and shrubs of the regrowth at the road's edges and on the old gardens of the spurs, few trees on the grass
-    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (the canopy's trees: tall pale boles
+    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, foot, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (the canopy's trees: tall pale boles
     // on buttresses, the crowns only at the top and none over the road for the camera; tree ferns and the regrowth's shrubs along the road's cut and at the forest's edge)
     rocks: { cols: [[0.29, 0.3, 0.27], [0.27, 0.27, 0.24], [0.32, 0.32, 0.29], [0.25, 0.26, 0.24]], moss: [0.11, 0.19, 0.07] },   // (the Odločitve card "skale" 1: dark, wet, mossy boulders that do not stand out of the forest; the colours are an estimate)
     rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
     boards: { banner: 'TIME TRIAL' },
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); strmina(c, c.S.trees, opts.density || 1); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); strmina(c, c.S.trees, opts.density || 1); brezPolic(c.root); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();

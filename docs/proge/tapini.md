@@ -77,6 +77,20 @@ Proga prevožena s kamero `chase` pri 20, 100, 200, …, 900 in 950 m ter primer
 - **Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`): 139 klicev (največ 155), 513 tisoč oglišč (največ 598 tisoč).
 - **Golden ni pognan**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3`, `docs/kanali/slike/partyslo/tapini-faza-3-pari.webp`.
 
+## Pregled od blizu: temne police in viseča drevesa (24. 12. 2026, veja `proge/tapini-faza-3-2412`)
+
+Vsa proga prevožena s kamero `chase` na 50 m v obe smeri podnevi; pri 0, 350 in 500 m še v dežju in ponoči. V cesti ni predmetov, v konzoli ni napak.
+
+- **Temne police na bregu** (levo pri 0–50 m in ~500 m): stične sence (`aoWorld`) so strm teren in rjave krpe jemale za zidove in ob njih risale temen pas z ostrim robom. Pasovi na naklonu nad 0,9 so izpuščeni (`brezPolic()`): 153 → 123, na strmini 30 → 0.
+- **Viseča drevesa**: visoka drevesa z oporniki so na nižji strani pobočja visela nad tlemi (1621 od 4006 za več kot 0,3 m, največ 5,0 m; druga 8 od 2035). Noga gre zdaj do najnižjih tal pod robom korenin (`foot`), viseče ni nobeno.
+- **Skupna koda**: `trees.foot` v slogu `js/world-gore.js` ima samo Tapini; brez njega je globina kot prej (0,15 m).
+- **Dokaz** (pred in po v brskalniku): vseh 26 polj proge (os, višine, širina, rob trka) enakih, število mrež in oglišč enako. Kontrola `isuna`: polja in svet enaki.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 159, enako na osnovi, kjer je zaradi reference 157 test prav tako rdeč), 565 → 562 tisoč oglišč (največ 651 → 650 tisoč).
+- **Golden ni posodobljen** (`golden.test.js` za `tapini` ima 1 od 7 scenarijev rdeč že na osnovi); po združitvi sta potrebna `world` in `perf`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-faza-3-2412-pari.webp`.
+
+**Vprašanje za uporabnika: breg ob cesti.** Od ~30 m od osi se svet z modelom Copernicus GLO-30 ujema na 1–3 m. Bliže pusti skupni graditelj ob cesti ravno polico do ~12 m, nato skoraj navpičen breg: levo pri 0–60 m +2 m na 12 m od osi in +28 m na 20 m (model: +28 in +37 m), pri 480 m +4 in +45 m (model +46 in +60 m). Model cesto in vkop zgladi (celica 30 m), zato resnične oblike vkopa ne pove. Slika `tapini-breg-2412.webp` na isti veji.
+**A** ostane (priporočam: širši pogled kameri, nobene spremembe ob cesti) · **B** breg se začne ~5 m od osi in se enakomerno dviga (bližje modelu, temnejša cesta, kamera bliže bregu; rob trka enak, rabi zastavico v skupni kodi).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
