@@ -10,7 +10,7 @@
 'use strict';
 const { loadCore } = require('../../tests/lib/core.js');
 const crypto = require('crypto');
-const { DT, trackIds, PHYSICS, NEW_CARS, seeded, raceState } = require('../../tests/lib/sim.js');
+const { DT, trackIds, PHYSICS, carOf, seeded, raceState } = require('../../tests/lib/sim.js');
 
 const G = require('../../tests/lib/golden.js');
 const update = false;
@@ -53,7 +53,7 @@ const model = (id) => C.MODELS.find(m => m.id === id);
 for (const tid of (process.env.TR ? process.env.TR.split(',') : C.TRACKS.filter(d => !d.test).map(d => d.id))) for (const phys of ['nova']) for (const v of ['', 'rain', 'formula', 'lm', 'car']) {
   const rain = v === 'rain' ? 1 : 0, key = `${tid}/${phys}` + (v ? '/' + v : '');
   if (only.length && !only.every(o => key.split('/').includes(o))) { if (ref[key]) out[key] = ref[key]; continue; }
-  const r = race(tid, phys, rain, v === 'formula' || v === 'lm' ? model(v) : v === 'car' ? model(NEW_CARS[C.TRACKS.findIndex(d => d.id === tid) % NEW_CARS.length]) : null); out[key] = r;
+  const r = race(tid, phys, rain, v === 'formula' || v === 'lm' ? model(v) : v === 'car' ? model(carOf(tid)) : null); out[key] = r;
   const g = ref[key.replace('/nova', '/cs')], why = [], dry = rain && (out[`${tid}/${phys}`] || ref[`${tid}/${phys}`]);
   if (r.nan) why.push('NaN in car state');
   if (r.finished !== r.cars) why.push(`only ${r.finished}/${r.cars} finished`);
