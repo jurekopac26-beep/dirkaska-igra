@@ -269,7 +269,7 @@
     sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.3, 0.28, 0.27], [0.36, 0.32, 0.29], [0.26, 0.25, 0.25], [0.44, 0.34, 0.27], [0.39, 0.36, 0.33], [0.33, 0.3, 0.26]],   // (the basalt: near black, weathered red-brown, dusty)
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the hairpins)
-    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4, railSmooth: 4,
+    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4, railSmooth: 4, pinWall: true,
     fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
     cars: [[0.9, 0.9, 0.88], [0.16, 0.3, 0.62], [0.82, 0.82, 0.8], [0.18, 0.18, 0.2], [0.55, 0.56, 0.58], [0.7, 0.62, 0.5]],
     roofs: [[0.62, 0.63, 0.64], [0.5, 0.32, 0.22], [0.56, 0.48, 0.3], [0.44, 0.45, 0.47]],
@@ -862,7 +862,10 @@
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             const bi = bk[si][i], bj = bk[si][j];
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
+              if (L.pinWall && k > 1 && (tip[si][i] === -1 || bi) && (tip[si][j] === -1 || bj) && !(bi && bj) && Math.min(qi[4][1], qj[4][1]) < -0.8) {   // (L.pinWall: where the ground falls away at a hairpin's pin, tip -1, the drop under the verge's edge in the wall's own masonry, not the grass hung down it; beside a wall's end the wall below covers it)
+                if (k === 2 && !bi && !bj) { const u = Pt(i, side * qi[2][0], 0), v = Pt(j, side * qj[2][0], 0), tx = T.px[j] - T.px[i], tz = T.pz[j] - T.pz[i];
+                  if ((v[0] - u[0]) * tx + (v[2] - u[2]) * tz > 0.15 * (tx * tx + tz * tz)) wallQ(i, j, qi[2], qi[4], qj[2], qj[4], side); } }   // (not where the verge's edge crowds or turns back at the pin)
+              else if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if ((L.embank || (L.kraki && (tip[si][i] !== null || bi))) && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
