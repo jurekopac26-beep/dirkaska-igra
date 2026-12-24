@@ -250,11 +250,22 @@ const Core = (function () {
       } }
       // gravel strips (def.gravelStrips = [[from, to, side, width], ...], metres after the start line, side -1 left / 1 right; closed
       // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Styria circuit laid at the exits of Turns 9 and
-      // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt)
-      this.gstrip = null;
+      // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt). An optional fifth value: the
+      // metres from the kerb's outer edge to where the gravel begins (Spa, Sepang: from the map; the ground between is the track's usual one)
+      this.gstrip = this.gstrip0 = null;   // (gstrip: the gravel's outer edge, gstrip0: its inner one, both from the kerb's outer edge)
       if (def.gravelStrips && !open) {
         const g = this.gstrip = [new Float32Array(N), new Float32Array(N)];
-        for (const [a, b, side, wd] of def.gravelStrips) for (let d = a; d <= b; d += ds / 2) g[side > 0 ? 1 : 0][this.idx(this.startS + d)] = wd;
+        const g0 = def.gravelStrips.some(S => S[4] > 0) ? this.gstrip0 = [new Float32Array(N), new Float32Array(N)] : null;
+        for (const [a, b, side, wd, off] of def.gravelStrips) for (let d = a; d <= b; d += ds / 2) { const i = this.idx(this.startS + d), si = side > 0 ? 1 : 0; g[si][i] = wd + (off || 0); if (g0) g0[si][i] = off || 0; }
+      }
+      // mown grass (def.mown = [[from, to, side], ...], metres after the start line, side -1 left / 1 right): a wide verge that is grass and not
+      // a gravel trap, although the barrier stands far enough for one (see surface: grass grip there, for now only in the 'nova' physics; the
+      // 'cs' physics drives them as gravel, as before). The gravel flags themselves stay as
+      // they are (gravL, gravR: the world builders read them for the look), so a track without the field is the same to the bit
+      this.gmown = null;
+      if (def.mown) {
+        const m = this.gmown = [new Uint8Array(N), new Uint8Array(N)];
+        for (const [a, b, side] of def.mown) for (let d = a; d <= b; d += ds / 2) m[side > 0 ? 1 : 0][this.idx(this.startS + d)] = 1;
       }
       // DRS zones (def.drs = [[turn, detection, activation, next turn], ...], metres relative to the turns of def.turns, or to a corner of
       // def.names by its label; closed circuits): { det, act, end } in metres after the start line, the zone closing 60 m before the next turn
@@ -1861,11 +1872,11 @@ const Core = (function () {
     }
 
     // surface at a query result: 0 asphalt, 1 curb, 2 grass, 3 gravel (def.runoffTarmac: the wide run-off areas are asphalt, 4 as paving;
-    // def.gravelStrips: gravel just past the kerb), 5 makadam; 6 a puddle on it (in the rain, inRain: def.rain's puddles); 7 cobbles
+    // def.runoffGrass: grass, 2; def.gravelStrips: gravel past the kerb), 5 makadam; 6 a puddle on it (in the rain, inRain: def.rain's puddles); 7 cobbles
     // (def.setts), 8 cobbles in the rain; 9 a roundabout's island of dense tall grass (def.rings isl 'tall': grass, slower; Car.ws and so the rest of the
     // game, the sound, the marks, the dirt, the commentary, the network, see it as grass, 2); a road of several kinds (_buildSections): the width, the road's
     // surface and the verge's at the query's sample. A side road (q.k >= 0, past the road's own asphalt): asphalt, or makadam on a forest road, the gravel of the verge past its edge
-    surface(q) {
+    surface(q, nova) {   // (nova: asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass, see below)
       if (this._tall) for (const R of this._tall) { const dx = q.x - R.x, dz = q.z - R.z; if (dx * dx + dz * dz < R.ie * R.ie) return 9; }
       const wa = this.wa, d = q.d, ad = Math.abs(d), w = wa ? lerp(wa[q.a], wa[this.open ? Math.min(this.N - 1, q.a + 1) : (q.a + 1) % this.N], q.t) : this.w;
       if (this.free && ad > w + 0.3) return 5;   // (NEW VERSION · TEST 1: off the road the new map's packed gravel and sand, driven as makadam, not a run-off's gravel trap; its paved ways: track.surf2, Car.stepCS)
@@ -1886,10 +1897,10 @@ const Core = (function () {
       }
       const i = q.a;
       if ((this.curbS ? this.curbS[d > 0 ? 1 : 0][i] : this.curb[i]) && ad <= w + this.curbW) return 1;   // (curbS: def.curbAt, only on its side)
-      if (this.gstrip) { const g = this.gstrip[d > 0 ? 1 : 0][i]; if (g > 0 && ad <= w + this.curbW + g) return 3; }
-      const grav = d > 0 ? this.gravR[i] : this.gravL[i];
+      if (this.gstrip) { const si = d > 0 ? 1 : 0, g = this.gstrip[si][i]; if (g > 0 && ad <= w + this.curbW + g && !(this.gstrip0 && ad < w + this.curbW + this.gstrip0[si][i])) return 3; }
+      const grav = (d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
-      return grav ? (this.def.runoffTarmac ? 4 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
+      return grav ? (this.def.runoffTarmac ? 4 : this.def.runoffGrass ? 2 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
     }
   }
 
@@ -2003,6 +2014,29 @@ const Core = (function () {
     for (let n = 0; M && M.retired && M.heir && n < 8; n++) { const H = MODELS.find(m => m.id === M.heir); if (!H || H === M) break; M = H; }
     return M;
   }
+  // a career's garage (garage.cars[id]: a car's paint, parts, stripes, number, wear and damage, js/garage.js) with a retired model's data on
+  // its heir (B385), the career changed in place: the heir's own stay; none, or the heir not owned (c.cars) and the old car owned: the old
+  // car's; the parts bought (have, 1 .. 16 of an element) are all of theirs, the fitted ones too. No retired car in it: nothing changed
+  // The heir's entry blank (no part, number or stripes of its own: what a race alone makes, js/game.js careerAfter; B432): the old car's
+  // fitted parts and number on it; its paint and wear stay, as they may be the player's own (chosen in the menu, driven)
+  function heirGarage(c) {
+    const isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), gc = isO(c) && isO(c.garage) && isO(c.garage.cars) ? c.garage.cars : null; if (!gc) return c;
+    const own = (id) => id === CAREER.car0 || (Array.isArray(c.cars) && c.cars.includes(id)), from = {};
+    for (const id of Object.keys(gc)) { const M = MODELS.find(m => m.id === id), h = M ? heirOf(M).id : id; if (h === id) continue;
+      if (isO(gc[id])) (from[h] || (from[h] = [])).push(id); else delete gc[id]; }
+    for (const h in from) {
+      const L = (isO(gc[h]) ? [h] : []).concat(from[h]), top = L.find(own) || L[0], k = gc[top], have = Object.create(null);   // (no prototype: a broken save's 'constructor' or '__proto__' is a key like any other)
+      const add = (el, n) => { if (!Number.isInteger(n) || n < 1 || n > 16) return; const a = have[el] || (have[el] = []); if (!a.includes(n)) a.push(n); };
+      for (const id of L) { const q = gc[id]; if (isO(q.have)) for (const el in q.have) if (Array.isArray(q.have[el])) for (const n of q.have[el]) add(el, n); if (isO(q.deli)) for (const el in q.deli) add(el, q.deli[el]); }
+      if (top === h && !Object.keys(isO(k.deli) ? k.deli : {}).length && !Object.values(isO(k.have) ? k.have : {}).some(a => Array.isArray(a) && a.length) && !k.num && k.stripe !== false && !(k.sc >= 0)) {
+        const D = from[h].filter(id => isO(gc[id].deli) && Object.keys(gc[id].deli).length || gc[id].num), q = gc[D.find(own) || D[0]];
+        if (q) { if (isO(q.deli)) k.deli = q.deli; if (q.num) k.num = q.num; }
+      }
+      for (const id of from[h]) delete gc[id];
+      k.have = have; gc[h] = k;
+    }
+    return c;
+  }
   // the engine sound presets a vehicle may name (def.snd.kind; Sfx implements every one): straight 2-6, flat 4 / 6, rotary, V8 (cross-plane),
   // v8fp flat-plane, v8hi 1960s high-revving, v8s supercharged methanol (blower whine), V10, V12, i8s 1930s supercharged straight-8, diesel,
   // kart2t two-stroke kart, hybrid (V8 + motor whine), ev (motors only)
@@ -2080,6 +2114,18 @@ const Core = (function () {
   // the four tyres' wear (front left, front right, rear left, rear right) as their shares of the set's: ty.w4 scaled to average ty.wear
   // exactly (the same four for a set that has not been driven yet, or one whose wear was set as a whole); out: an array to fill
   function tyreWear4(ty, out) { const W = ty.w4, m = W ? (W[0] + W[1] + W[2] + W[3]) / 4 : 0, k = m > 1e-9 ? ty.wear / m : 0; for (let i = 0; i < 4; i++) out[i] = k ? W[i] * k : ty.wear; return out; }
+  // Earth on the tyres, in the Nova physics only (the user's, 23. 12. 2026; cs stays as it was: there it is always 0). Car.dg.k, 0..1 (an
+  // object, as Car.wx: the golden references digest only the plain fields). The wheels on grass or sand
+  // take it on over DIRT.on metres (all four; fewer wheels: longer), the road wears it off evenly over DIRT.off metres. Until then the tyres on
+  // hard ground lose up to DIRT.k of their grip: corners, drive and brakes, every wheel alike, so no axle lets go before the other. 100-0 km/h
+  // right after the grass: 25.2 m for 23.9 m (tests/umazane-gume.test.js). In the pits none is taken on. Nothing of it: the factor is exactly 1.
+  // A semi-trailer's own wheels have none of it (tlStep). loose, hard: how many wheels are on grass or sand, and on hard ground; ds: metres driven
+  const DIRT = { k: 0.063, on: 10, off: 150 };
+  const dirtGrip = (c, loose, hard, ds) => {
+    const D = c.dg;
+    if (loose && !c.inPit) D.k = Math.min(1, D.k + ds * loose / (4 * DIRT.on)); else if (D.k > 0) D.k = Math.max(0, D.k - ds / DIRT.off);
+    return D.k > 0 ? 1 - DIRT.k * D.k * hard / 4 : 1;
+  };
   // the grip cliff of the four (Race._weather: c.wet): each tyre past TYRE_CLIFF[0] loses its quarter of the cliff's grip (a set worn evenly:
   // exactly tyreCliff of its wear, as before)
   const _tc4 = [0, 0, 0, 0];
@@ -3015,7 +3061,7 @@ const Core = (function () {
     if (fresh) { const v = c.vx * Math.cos(T.h) + c.vz * Math.sin(T.h); T.vx = Math.cos(T.h) * v; T.vz = Math.sin(T.h) * v; T.w = c.w; T.yA = T.y = T.py = c.y || 0; T.vyA = 0; }
     const m = T.m.mass, I = T.I, ct = Math.cos(T.h), st = Math.sin(T.h), rAx = T.xa * ct, rAz = T.xa * st, ax = T.x + rAx, az = T.z + rAz;
     // ---- the road under its axles: the grip, its height ----
-    const q = trk.query(ax, az, T.qa.i >= 0 ? T.qa.i : c.q.i, T.qa), sf0 = trk.surface(q), sf = sf0 === 5 && trk.surf2 ? trk.surf2(ax, az, T.yA) : sf0, S = CSSURF[sf] || CSSURF[0];
+    const q = trk.query(ax, az, T.qa.i >= 0 ? T.qa.i : c.q.i, T.qa), sf0 = trk.surface(q, c.phys === 'nova'), sf = sf0 === 5 && trk.surf2 ? trk.surf2(ax, az, T.yA) : sf0, S = CSSURF[sf] || CSSURF[0];
     let yR = 0, gr = 0, cv = 0; if (trk.hasElev) { const e = trk.elevAt(q.s, _elv); yR = e.y; gr = e.grade; cv = e.curv; if (q.k >= 0 && q.fb > 0) { yR = q.y; gr = q.g; cv = 0; } }
     if (trk.ground2) yR += trk.ground2(ax, az, T.yA);
     if (fresh) T.yA = yR;   // (not launched off the road by a jump to it)
@@ -3079,7 +3125,7 @@ const Core = (function () {
     const D = T.D, fresh = T.q.i < 0;
     if (fresh) { const v = P.vx * Math.cos(T.h) + P.vz * Math.sin(T.h); T.vx = Math.cos(T.h) * v; T.vz = Math.sin(T.h) * v; T.w = P.w; T.yA = T.y = T.py = P.yA || 0; T.vyA = 0; }
     const m = T.m.mass, I = T.I, ct = Math.cos(T.h), st = Math.sin(T.h), rAx = T.xa * ct, rAz = T.xa * st, ax = T.x + rAx, az = T.z + rAz;
-    const q = trk.query(ax, az, T.qa.i >= 0 ? T.qa.i : P.qa.i >= 0 ? P.qa.i : c.q.i, T.qa), sf0 = trk.surface(q), sf = sf0 === 5 && trk.surf2 ? trk.surf2(ax, az, T.yA) : sf0, S = CSSURF[sf] || CSSURF[0];
+    const q = trk.query(ax, az, T.qa.i >= 0 ? T.qa.i : P.qa.i >= 0 ? P.qa.i : c.q.i, T.qa), sf0 = trk.surface(q, c.phys === 'nova'), sf = sf0 === 5 && trk.surf2 ? trk.surf2(ax, az, T.yA) : sf0, S = CSSURF[sf] || CSSURF[0];
     let yR = 0, gr = 0, cv = 0; if (trk.hasElev) { const e = trk.elevAt(q.s, _elv); yR = e.y; gr = e.grade; cv = e.curv; if (q.k >= 0 && q.fb > 0) { yR = q.y; gr = q.g; cv = 0; } }
     if (trk.ground2) yR += trk.ground2(ax, az, T.yA);
     if (fresh) T.yA = yR;
@@ -3231,6 +3277,7 @@ const Core = (function () {
       this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dents = []; this.dmgMode = 2;
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
+      this.dg = { k: 0.5 }; this.dg.k = 0;   // earth on its tyres after grass or sand (dirtGrip; first written as a fraction: a number field from the start)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;
       this.winOut = [0, 0, 0, 0]; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
@@ -3288,6 +3335,7 @@ const Core = (function () {
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
+      this.dg.k = 0;
       for (const q of this.wq) q.i = -1;
       if (this.tl) tlPlace(this);   // (its semi-trailer straight behind it, standing with it)
     }
@@ -3584,13 +3632,13 @@ const Core = (function () {
       // ---- per-wheel surfaces (as cs): each axle's drive and side grip, the drag on each side; a wheel kicked up off a kerb grips less ----
       const Z = this.nvZ || (this.nvZ = [0, 0, 0, 0, 0, 0, 0, 0]);   // (the kerbs' lift of each wheel, m, and its rate, m/s: below)
       const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
-      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0;
+      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0;
       const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
       const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
       for (let k = 0; k < 4; k++) {
         const wx = this.x + wpos[k][0] * cb - wpos[k][1] * sb, wz = this.z + wpos[k][0] * sb + wpos[k][1] * cb;   // (the wheels where the body has them)
         const q = trk.query(wx, wz, this.wq[k].i >= 0 ? this.wq[k].i : this.q.i, this.wq[k]);
-        const sf0 = trk.surface(q), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf;   // (as cs: the tall grass is grass to the rest of the game)
+        const sf0 = trk.surface(q, true), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf; if (sf === 2 || sf === 3 || sf === 9) dgL++; else if (!LOOSE[sf]) dgH++;   // (as cs: the tall grass is grass to the rest of the game)
         const snw = trk.snowK && (sf === 5 || sf === 6), sk = snw ? trk.snowK / this.wx.r : 1; skG += sk * 0.25; skB += (snw ? trk.snowK / this.wx.rb : 1) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
         const S = CSSURF[sf], lk = (M.loose && off ? M.loose : 1) * (wl ? LOSTW.tr : fl ? FLAT.tr : 1 - (1 - PUNC_TR) * pf) * sk * (kg ? kg[k] : 1) * (this.dTy ? deliTyre(this.dTy, sf, trk, this.wet, this.wx) : 1), tr = S.tr * lk;
         const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * (1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35));   // (slicks on loose ground: K.slick of cs's side grip lost)
@@ -3604,10 +3652,11 @@ const Core = (function () {
         if (k & 1) dragP += dk; else dragN += dk;
       }
       this.onCurb = curb;
+      const gd = grounded ? dirtGrip(this, dgL, dgH, spd * dt) : 1;   // (earth on the tyres after grass or sand)
       const wg = this.wet * (this.glassK || 1), muSurf = (muF + muR) * 0.5 * wg;
-      const wB = this.wx.b * skB, muBrk = muSurf / (this.wx.k * skG);   // (the brakes, as cs: the road's own grip softened, times the weather's share of the brakes)
-      const muDrv = M.drive === 'FF' ? muF * wg : M.drive === 'AWD' ? muSurf : muR * wg;
-      latF *= wg; latB *= wg;
+      const wB = this.wx.b * skB * gd, muBrk = muSurf / (this.wx.k * skG);   // (the brakes, as cs: the road's own grip softened, times the weather's share of the brakes)
+      const muDrv = (M.drive === 'FF' ? muF * wg : M.drive === 'AWD' ? muSurf : muR * wg) * gd;
+      latF *= wg * gd; latB *= wg * gd;
       const fwd = vl > 0.5;
       const beta = spd > 1.5 && fwd ? Math.atan2(vt, vl) : 0;   // (in the tyres' frame; the body's is beta - nA)
       const ab = Math.abs(beta);
@@ -4212,7 +4261,7 @@ const Core = (function () {
     aRoll: [5, 5, 7, 14, 5, 6, 6, 5, 5],
   };
   const _dFar = new WeakSet(), _dPen = new WeakMap();   // K3, stepDebris only: the pieces left out past a limit (no jump back), and how far out each was left a step ago
-  function stepDebris(d, T, dt) {
+  function stepDebris(d, T, dt, nova) {   // (nova: the race drives the nova physics: the ground under a part is the one its cars have, Track.surface)
     if (d.by) for (let i = d.by.length - 1; i >= 0; i--) if ((d.byT[i] -= dt) <= 0) { d.by.splice(i, 1); d.byT.splice(i, 1); }   // (the car it has just left may touch it again: debrisHit)
     if (d.rest) return;
     const W = d.wh || 0, re = W ? d.r : DEB.edge * d.r;           // (a piece made by hand, a test's: no wh, a panel)
@@ -4240,7 +4289,7 @@ const Core = (function () {
       const f = 1 / (1 + (W ? DEB.kW : clamp(DEB.kA * d.r * d.r / d.m, DEB.kLo, DEB.kHi)) * sp * dt); d.vx *= f; d.vz *= f; sp *= f;
     }
     if (d.ground) {                                               // the road: end over end, scraping, rolling
-      const s0 = T.surface(d.q), sf = s0 < DEB.sM.length ? s0 : 0, tum = !W && sp > DEB.vT;   // (a surface the tables do not know: as asphalt)
+      const s0 = T.surface(d.q, nova), sf = s0 < DEB.sM.length ? s0 : 0, tum = !W && sp > DEB.vT;   // (a surface the tables do not know: as asphalt)
       if (W && !d.roll) d.roll = 1;
       const a = (d.roll === 1 ? DEB.aRoll[sf] : (tum ? DEB.muT : W ? DEB.muR : DEB.muS) * DEB.sM[sf] * JUMP_G + DEB.sK[sf] * sp * sp) * dt;
       if (sp <= a) { d.vx = d.vz = 0; sp = 0; } else { const f = 1 - a / sp; d.vx *= f; d.vz *= f; sp -= a; }
@@ -4275,7 +4324,7 @@ const Core = (function () {
     } else if (d.y <= gy) {
       d.y = gy;
       if (d.vy <= 0) {                                            // a landing: the bounce, and what the blow takes along the road
-        const s0 = T.surface(d.q), sf = s0 < DEB.sM.length ? s0 : 0, vn = -d.vy, sE = DEB.sE[sf]; let up = vn > DEB.vB ? vn * (W ? DEB.wE : DEB.e) * sE : 0;
+        const s0 = T.surface(d.q, nova), sf = s0 < DEB.sM.length ? s0 : 0, vn = -d.vy, sE = DEB.sE[sf]; let up = vn > DEB.vB ? vn * (W ? DEB.wE : DEB.e) * sE : 0;
         if (W && sp > DEB.vRoll) up = Math.max(up, Math.min(DEB.wHop * sp, DEB.wHopMax, vn) * sE);   // a wheel too fast to roll: off the road again
         const f = 1 - Math.min(DEB.muT * DEB.sM[sf] * (vn + up), (1 - DEB.keep * sE) * sp) / (sp || 1);
         d.vx *= f; d.vz *= f;
@@ -5413,6 +5462,7 @@ const Core = (function () {
     if (c.upgGrip) vT *= Math.pow(c.upgGrip * (1 + c.aeroK * vT * vT), 0.25);   // upgraded tyres / aero: carry more speed through the corners (half the grip gain: safe for every car)
     if (race.wst && race.wst.tyres && c.ty) vT *= Math.sqrt(clamp(c.wet / race.wst.profW, 0.5, 1.4));   // its own tyres (and their wear) against the grip the profile assumes
     if (c.aeroK0 != null && c.aeroK < c.aeroK0) vT *= Math.sqrt((1 + c.aeroK * vT * vT) / (1 + c.aeroK0 * vT * vT));   // the formula with a wing knocked off: less grip at speed
+    if (c.dg.k > 0) vT *= Math.sqrt(1 - DIRT.k * c.dg.k);   // earth on its tyres after grass or sand (dirtGrip): as much slower as they hold less (Nova only: in cs it stays 0)
     if (c.wreck && c.wreck.nL) vT *= Math.sqrt(1 - 0.175 * c.wreck.nL);   // a kit vehicle on a hub or two (LOSTW): each wheel gone costs ~17.5 % of its grip
     // if displaced from line, be a little more careful
     if (offErr > 2.5) vT *= 0.94;
@@ -8141,9 +8191,10 @@ const Core = (function () {
       if (track.sectors) this.secBest = [Infinity, Infinity, Infinity];   // (the best time in each sector of the race so far)
       this._prof();
       // the open road (Vršič): its traffic and its people (opts.traffic: the duel with one rival; opts.police: the run from the police;
-      // opts.netTf: online, beg s prijatelji, the same traffic on every phone from the host's opts.seed, no duel and no time penalties)
+      // opts.netTf: online, beg s prijatelji, the same traffic on every phone from the host's opts.seed, no duel and no time penalties;
+      // opts.tfDens: the traffic's density of its own, e.g. Ti loviš (js/zabava/lov.js) as thin as in the run from the police)
       const netTf = !!(opts.netTf && RMS.length);
-      if (track.open && (opts.traffic || opts.police || netTf) && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, opts.police || netTf ? 0.85 : 1); this.tf.net = netTf; }   // (net: the friends' cars count for the traffic, see Traffic.step)
+      if (track.open && (opts.traffic || opts.police || netTf) && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, opts.tfDens || (opts.police || netTf ? 0.85 : 1)); this.tf.net = netTf; }   // (net: the friends' cars count for the traffic, see Traffic.step)
       if (opts.endless && !this.tf && EN.tracks.indexOf(track.def.id) >= 0 && this.player && !opts.noPlayer && !this.timeTrial) { this.tf = new Traffic(this, 1); this.en = new Endless(this); }   // (the endless drive: race.en, its window of traffic in race.tf)
       if (track.open && opts.police && !opts.noPlayer && !this.timeTrial) this.pol = new Police(this);   // (the run from the police: race.pol)
     }
@@ -8803,7 +8854,7 @@ const Core = (function () {
       for (const c of cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name); c.detach.length = 0; }
       if (this.pol) for (const c of this.pol.cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name, this.pol.RD); c.detach.length = 0; }   // (the run from the police: a battered patrol car's panels on the road too, thrown with the police's own random numbers: the race's draws stay as they were)
       for (const c of cars) if (!c.net && !Number.isFinite(c.x + c.z + c.vx + c.vz + c.h + c.w + (c.y || 0))) { c.x = c.z = c.vx = c.vz = c.w = c.h = 0; c.y = 0; c.vy = 0; c.air = 0; c.q.s = c.goodS || 0; c.q.i = -1; this.rescue(c); }
-      if (this.debris.length) { for (const d of this.debris) stepDebris(d, T, dt);
+      if (this.debris.length) { const nova = this.opts.phys === 'nova'; for (const d of this.debris) stepDebris(d, T, dt, nova);
         if (TX.deb === 0) { for (let i = this.debris.length - 1; i >= 0; i--) if (this.debris[i].rest) { this.debris[i].dead = true; this.debris.splice(i, 1); } }   // (Odpadli deli: Izklop: no car touches a piece, one lying still is off the road)
         else for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (c.net || (ST && !ST[ci])) continue; const cr = c.circles[c.circles.length - 1] + c.rad, cy = c.y || 0;   // (the reach test of debrisHit first, here: most pieces are far from most cars)
         for (const d of this.debris) { if (lv && !(Math.abs(d.y - cy) < 4)) continue; const dx = d.x - c.x, dz = d.z - c.z, R = cr + d.r * 0.7 + 0.1;
@@ -9559,6 +9610,7 @@ const Core = (function () {
       if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
+      c.dg.k = 0;
       c.repairN = (c.repairN || 0) + 1;
     }
     // a stop's repairs as the player asked for them (c.pitPlan.fix, game.js) when not all: 'need' (Nujno) the parts lost, the wings, the lamps,
@@ -9910,8 +9962,8 @@ const Core = (function () {
       en: { name: 'Home Cup', desc: 'Three short tracks to begin with: a lake, a town and gravel.' } },
     { id: 'superstars', name: 'Kratke proge', desc: 'Kratke proge z boksi in Monako.', tracks: ['gozd', 'toskana', 'grom', 'monaco'],
       en: { name: 'Short tracks', desc: 'Short tracks with pits, and Monaco.' } },
-    { id: 'legende', name: 'Legende', desc: 'Pet slavnih prog v pravem merilu: Bathurst, Spa, Štajerska, Suzuka in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
-      en: { name: 'Legends', desc: 'Five famous tracks at full scale: Bathurst, Spa, Styria, Suzuka and Nürburg.' } },
+    { id: 'legende', name: 'Legende', desc: 'Štiri slavne proge v pravem merilu: Bathurst, Spa, Štajerska in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
+      en: { name: 'Legends', desc: 'Four famous tracks at full scale: Bathurst, Spa, Styria and Nürburg.' } },
     { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),
       en: { name: 'Grand Championship', desc: 'All the circuits of the game, one after another.' } },
   ];
@@ -9935,8 +9987,8 @@ const Core = (function () {
      (0.7x easy, 1.4x hard); the fastest lap of the race 1250 more, pole in qualifying 2500; the championship: 50 000 for the title,
      25 000 / 15 000 for second / third (x the difficulty); a time trial: a medal (gold 12 500, silver 7500, bronze 3750) or a personal
      best (5000), else 1250 for getting there. Every prize grows with the value of the car it is won in (careerCarK: x the root of its
-     price / 50 000, 1x to 5x). Prices: the cars below, an upgrade level 4000, 7000 or 12 000 (the level after the one bought; the stock
-     parts are free)
+     price / 50 000, 1x to 5x). Prices: the cars below; an upgrade level the garage's (js/garage-shop.js, GarageShop.upgPrice;
+     the stock parts are free)
      --------------------------------------------------------------------- */
   const CAREER = {
     start: 10000, car0: 'levs',
@@ -9945,7 +9997,6 @@ const Core = (function () {
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,
       mravlja: 7500, kozorog: 140000, strelica: 350000, tornado: 400000, bizon: 500000, tiger: 550000, titan: 500000, kamen: 800000, cisterna: 850000, zrcalni: 1000000, jezek: 35000, predsednik: 150000,
       goljat: 300000, superkombi: 450000 },
-    upg: [0, 4000, 7000, 12000],
     place: [15000, 11250, 8750, 7000, 5750, 4750, 4000, 3250, 2750, 2250, 1750, 1250, 750],
     diff: [0.7, 1, 1.4, 1.8], champ: [50000, 25000, 15000], medal: { gold: 12500, silver: 7500, bronze: 3750 }, pb: 5000, finishTT: 1250, fastest: 1250, pole: 2500,
   };
@@ -9958,8 +10009,6 @@ const Core = (function () {
     const k = clamp(dist / 8000, 0.6, 2.5) * (CAREER.diff[diff] || 1) * (car ? careerCarK(car) : 1), P = CAREER.place, i = n > P.length ? pos - 1 : Math.round((pos - 1) * (P.length - 1) / Math.max(1, n - 1));   // (a field of more than 13: by the place itself, the 13th and later the last)
     return Math.round(P[clamp(i, 0, P.length - 1)] * k / 50) * 50;
   }
-  // the price of an upgrade from level `from` to level `to` (the levels in between too)
-  const careerUpgPrice = (from, to) => { let p = 0; for (let l = from + 1; l <= to; l++) p += CAREER.upg[l] || 0; return p; };
 
   // the stat bars (1..10) a vehicle's physics give (every registered vehicle's own bars are these +-1: tests/fleet.test.js). Moč: the
   // engine, a little its power-to-weight; Oprijem: the tyres (amax), the wings' grip at ~120 km/h on top; Lahkost: the mass; Drift: the
@@ -10214,8 +10263,8 @@ const Core = (function () {
   }
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();
 

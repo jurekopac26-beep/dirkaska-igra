@@ -28,7 +28,7 @@
   // OpenStreetMap (ODbL 1.0), game metres; ways as their nodes, nodes as [x, z]
   const D = {
     gudauri: {
-      km: [[-208.6,-158.6],[-342.9,-813.6],[-503.5,-1331.8],[-233.4,-1464.3],[-887.6,-2172.8]],
+      km: [],   // (the kilometre stones: js/world-gudauri-obcestje.js, a blank white post each)
       bins: [[-171.1,-37.5],[-275.7,-312.4],[-340.2,-456],[-454.2,-628.1]],
       fence: [[-176.3,59.8],[-179.8,15.8],[-134.4,13.6],[-129.3,59.6],[-162.2,67.1],[-176.3,59.8]]
     },

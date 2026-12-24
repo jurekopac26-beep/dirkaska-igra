@@ -92,6 +92,7 @@
       <div id="h-split"></div>
       <div id="h-pol" aria-label="Policija"><span id="h-heat"></span><div id="h-bust"><i id="h-bustbar"></i></div><div id="h-hide"><i id="h-hidebar"></i></div><span id="h-hidel"></span><span id="h-flat"></span><div id="h-chk"></div></div>
       <div id="h-gap"></div>
+      <div id="h-lovm" aria-hidden="true"><i></i></div>
     </div>
     <div id="h-map"><canvas id="minimap"></canvas></div>
     <div id="h-prof" aria-hidden="true"><canvas id="h-prof-c"></canvas></div>
@@ -663,6 +664,7 @@
 <script src="js/lang/livorno.js"></script>
 <script src="js/lang/llogara.js"></script>
 <script src="js/lang/lombok.js"></script>
+<script src="js/lang/london.js"></script>
 <script src="js/lang/luanda.js"></script>
 <script src="js/lang/lusail.js"></script>
 <script src="js/lang/mapileng.js"></script>
@@ -689,6 +691,7 @@
 <script src="js/lang/seoul.js"></script>
 <script src="js/lang/sepang.js"></script>
 <script src="js/lang/silkeborg.js"></script>
+<script src="js/lang/sipka.js"></script>
 <script src="js/lang/sosnova.js"></script>
 <script src="js/lang/spa.js"></script>
 <script src="js/lang/tapini.js"></script>
@@ -699,6 +702,7 @@
 <script src="js/lang/ujarras.js"></script>
 <script src="js/lang/vaoala.js"></script>
 <script src="js/lang/zandvoort.js"></script>
+<script src="js/lang/zurich.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/tracks/marrakesh.js"></script>
 <script src="js/tracks/troisrivieres.js"></script>
@@ -777,6 +781,7 @@
 <script src="js/tracks/piggspeak.js"></script>
 <script src="js/tracks/dalbeattie.js"></script>
 <script src="js/tracks/hatubuilico.js"></script>
+<script src="js/tracks/sipka.js"></script>
 <link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
 <link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
 <link rel="x-lazy-script" data-lazy="nvbase" href="js/nvbase.js">
@@ -794,6 +799,7 @@
 <link rel="x-lazy-script" data-lazy="nvfair" href="js/nvfair.js">
 <link rel="x-lazy-script" data-lazy="sovoznik-en" href="js/data/sovoznik-en.js">
 <script src="js/data/deli.js"></script>
+<script src="js/garage-shop.js"></script>
 <script src="js/deli.js"></script>
 <script src="js/deli/spredaj.js"></script>
 <script src="js/deli/zadaj.js"></script>
@@ -1082,6 +1088,7 @@
 <script src="js/world-ljudje2.js"></script>
 <script src="js/world-ljudje3.js"></script>
 <script src="js/world-pikes.js"></script>
+<script src="js/world-pikes-dan.js"></script>
 <script src="js/world-ouni.js"></script>
 <script src="js/world-vrsic.js"></script>
 <script src="js/world-caracoles.js"></script>
@@ -1104,10 +1111,13 @@
 <script src="js/world-silkeborg-dan.js"></script>
 <script src="js/world-envalira.js"></script>
 <script src="js/world-envalira-dan.js"></script>
+<script src="js/world-envalira-okolica.js"></script>
+<script src="js/world-envalira-obcestje.js"></script>
 <script src="js/world-kagerod.js"></script>
 <script src="js/world-kagerod-obcestje.js"></script>
 <script src="js/world-kagerod-dan.js"></script>
 <script src="js/world-sosnova.js"></script>
+<script src="js/world-sosnova-dan.js"></script>
 <script src="js/world-sosnova-obcestje.js"></script>
 <script src="js/world-sosnova-stavbe.js"></script>
 <script src="js/world-pembrey.js"></script>
@@ -1119,9 +1129,12 @@
 <script src="js/world-realizem15-bikernieki.js"></script>
 <script src="js/world-bikernieki-obcestje.js"></script>
 <script src="js/world-bikernieki-poti.js"></script>
+<script src="js/world-bikernieki-ograje.js"></script>
+<script src="js/world-bikernieki-stavbe.js"></script>
 <script src="js/world-bikernieki-dan.js"></script>
 <script src="js/world-zandvoort.js"></script>
 <script src="js/world-zandvoort-obcestje.js"></script>
+<script src="js/world-zandvoort-stavbe.js"></script>
 <script src="js/world-zandvoort-dan.js"></script>
 <script src="js/world-tuzla.js"></script>
 <script src="js/world-realizem15-tuzla.js"></script>
@@ -1201,13 +1214,16 @@
 <script src="js/world-realizem15-koror.js"></script>
 <script src="js/world-realizem15-kanaba.js"></script>
 <script src="js/world-gudauri-obcestje.js"></script>
+<script src="js/world-gudauri-stavbe.js"></script>
 <script src="js/world-gudauri.js"></script>
 <script src="js/world-koror.js"></script>
 <script src="js/world-koror-dan.js"></script>
 <script src="js/world-koror-most.js"></script>
 <script src="js/world-medeu.js"></script>
 <script src="js/world-sacalobra.js"></script>
+<script src="js/world-sacalobra-dan.js"></script>
 <script src="js/world-medeu-obcestje.js"></script>
+<script src="js/world-medeu-dan.js"></script>
 <script src="js/world-canaries.js"></script>
 <script src="js/world-canaries-dan.js"></script>
 <script src="js/world-medeu-resnica.js"></script>
@@ -1309,6 +1325,7 @@
 <script src="js/world-krasnahorka.js"></script>
 <script src="js/world-krasnahorka-dan.js"></script>
 <script src="js/world-ujarras.js"></script>
+<script src="js/world-ujarras-dan.js"></script>
 <script src="js/world-realizem7.js"></script>
 <script src="js/world-ujarras-obcestje.js"></script>
 <script src="js/world-ujarras-zeleznica.js"></script>
@@ -1388,6 +1405,7 @@
 <script src="js/world-chase-bt85.js"></script>
 <script src="js/world-chase-bt117.js"></script>
 <script src="js/world-pikesg.js"></script>
+<script src="js/world-pikes-osm.js"></script>
 <script src="js/world-ghoufi.js"></script>
 <script src="js/world-cusco.js"></script>
 <script src="js/world-cusco-obcestje.js"></script>
@@ -1408,6 +1426,7 @@
 <script src="js/data/hatubuilico.js"></script>
 <script src="js/world-hatubuilico.js"></script>
 <script src="js/world-kotor.js"></script>
+<script src="js/world-sipka.js"></script>
 <script src="js/render.js"></script>
 <script src="js/perf-mesta.js"></script>
 <script src="js/render-vecer.js"></script>

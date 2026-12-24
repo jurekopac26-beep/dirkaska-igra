@@ -38,7 +38,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       r0.mark === 'pr gold:1' && r0.best === '02:20.210' && r0.flag === 'Flag of Belgium. Choose a track by country|dialog' && r0.sign === 'izbor', JSON.stringify(r0));
     await page.click('.trow .flag button'); await IZ(1);
     const g = await view();
-    const exp = await page.evaluate(() => { const L = Menu.debug().list.map(id => Core.TRACKS.find(d => d.id === id)); return { real: L.filter(d => !d.test).length, test: L.filter(d => d.test).length }; });
+    const exp = await page.evaluate(() => { const L = Menu.debug().list.map(id => Core.TRACKS.find(d => d.id === id)); const T = (d) => window.MENU.stanje(d) === 'test'; return { real: L.filter(d => !T(d)).length, test: L.filter(T).length }; });
     const sub = /^(\d+) countries · (\d+) tracks$/.exec(g.sub || ''), countryTiles = g.tiles.filter(t => t[0] !== 'TEST'), tile = (c) => g.tiles.find(t => t[0] === c) || [];
     T.check('the quick list opened (a dialog; the pad\'s part of the screen; one step in the history): "Choose a country", its countries and the mode\'s real tracks counted',
       g.title === 'Choose a country' && g.dlg === 'dialog/true' && g.pad && g.depth === 1 && g.hist === 1 && !!sub && +sub[1] === countryTiles.length && +sub[2] === exp.real && countryTiles.reduce((a, t) => a + t[1], 0) === exp.real, JSON.stringify({ g: { title: g.title, sub: g.sub, dlg: g.dlg, pad: g.pad, depth: g.depth, hist: g.hist }, exp }));
@@ -89,7 +89,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // circuits, no test track), two on (either), Rally, Ice (no ice track in the game yet: it says so); all off: the countries again
     const cats = await ev(page, 'return [...root.querySelectorAll(".izb-chips button")].map(e => e.dataset.f + ":" + e.textContent.trim() + ":" + (e.querySelector("svg") ? "icon" : "-"));');
     const want = (types) => page.evaluate((types) => Menu.debug().list.filter(id => {
-      const d = Core.TRACKS.find(x => x.id === id), gr = d.ice ? 'ice' : d.test ? 'test' : (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (as js/menu.js gr: a descent against the clock alone, Katu-Jaryk, is a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro, an open road)
+      const d = Core.TRACKS.find(x => x.id === id), gr = d.ice ? 'ice' : window.MENU.stanje(d) === 'test' ? 'test' : (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (as js/menu.js gr: a descent against the clock alone, Katu-Jaryk, is a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro, an open road)
       return !types.length || types.includes(gr);
     }), types);
     const tap = async (...ks) => { for (const k of ks) await page.click(`.izb-chips [data-f="${k}"]`); return view(); };
@@ -146,7 +146,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('.thead [data-act="back"]');
     await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
     const tl = await view(), nx = await ev(page, 'const s = root.querySelector(".izb-sheet"); return { nu: !!s && s.classList.contains("nu"), label: s && s.getAttribute("aria-label"), top: [...root.querySelectorAll(".izb-nu [data-act]")].map(e => e.dataset.act), cts: [...root.querySelectorAll(".izb .izb-ct")].map(e => e.firstChild.textContent), cups: (root.querySelector(".nu-bar.cup small") || {}).textContent || "" };');
-    const ne = await page.evaluate(() => { const ds = Menu.debug().tracks.map(id => Core.TRACKS.find(d => d.id === id)); return { p: ds.filter(d => d.pending && !d.test).map(d => d.id), t: ds.filter(d => d.test).map(d => d.id) }; });
+    const ne = await page.evaluate(() => { const ds = Menu.debug().tracks.map(id => Core.TRACKS.find(d => d.id === id)); const of = (k) => ds.filter(d => window.MENU.stanje(d) === k).map(d => d.id); return { p: of('pending'), t: of('test') }; });
     T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS, CUPS (Home Cup · Short tracks) on top; then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
       tl.title === 'NEUPORABNO' && tl.sub === [ne.p.length ? ne.p.length + ' pending' : '', ne.t.length + ' test', 'not in version 1.0'].filter(Boolean).join(' · ') && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 &&
       JSON.stringify(nx.top) === '["newver","modes","game:to-missions","game:to-champ-nu"]' && nx.cups === 'Home Cup · Short tracks' && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
@@ -160,9 +160,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     let raced = true; await raceOn(page, 'jezero').catch(async () => { raced = false; console.log('  (the page:', JSON.stringify(await pageState(page)) + ')'); });
     const rc = await page.evaluate(() => ({ open: MenuIzbor.isOpen(), covers: Menu.covers(), hist: history.state && history.state.nazaj }));
     T.check('Race! on the card: the race on that track (Jezero) at once, the quick list gone with its steps in the history', raced && !rc.open && !rc.hist, JSON.stringify(rc));
-    // (Vršič, a test track frozen since 6. 11. 2026, has no model picture: its row shows its flyover's instead; the browser logs the miss)
+    // (Vršič has no model picture: its isle from above is shown instead, MENU.slika in js/menu-data.js)
     const errs = real(errors).filter(e => !/Failed to load resource: the server responded with a status of 404/.test(e)), n404 = real(errors).length - errs.length;
-    T.check('the quick list: no page errors (the only picture missing Vršič\'s, a frozen test track: its flyover shown)', !errs.length && miss.every(p => p === '/assets/tracks/vrsic.webp') && n404 <= miss.length, errs.concat(miss).join(' | '));
+    T.check('the quick list: no page errors, no picture missing', !errs.length && !miss.length && !n404, errs.concat(miss).join(' | '));
     await ctx.close();
   }
 
@@ -186,7 +186,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('.thead .globe'); await zem(page, 1);
     await page.waitForTimeout(800);   // (grown over the screen: the screen under it rests)
     const e1 = await earth(), spa = await place('spa');
-    const nReal = await page.evaluate(() => Menu.debug().list.filter(id => !Core.TRACKS.find(d => d.id === id).test).length);
+    const nReal = await page.evaluate(() => Menu.debug().list.filter(id => window.MENU.stanje(Core.TRACKS.find(d => d.id === id)) !== 'test').length);
     T.check(`the Earth opened (a dialog; the pad's part of the screen; one step in the history): WORLD, the mode's ${nReal} real tracks in their countries, turned to the track shown (Spa) from afar; the whole Earth's picture (4096 × 2048); all of it in daylight (the moon off); the screen under it resting (not drawn, the car still)`,
       e1.dlg === 'dialog/true' && e1.R.night === false && e1.R.nt === 0 && e1.moon === 'false' && e1.pad && e1.depth === 1 && e1.hist === 1 && e1.title === `WORLD|${nReal} tracks · ${e1.R.countries.length} countries` && e1.R.pins === nReal && ['Belgium', 'Germany', 'Japan'].every(c => e1.R.countries.includes(c)) &&
       Math.abs(e1.R.lat - spa[0]) < 0.3 && Math.abs(wrap(e1.R.lon - spa[1])) < 0.3 && Math.abs(e1.R.d - 3.7) < 0.01 && e1.R.tex === 'assets/geo/earth.webp' && e1.R.size.join() === '4096,2048' && !e1.R.weak && e1.rested && e1.car === false,
@@ -435,9 +435,31 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const dry = await look();
     T.check('Dry: the warm sun (the picture bright; no sun rays over it: the user, 12. 11. 2026), nothing on the buttons, nothing in the air, the model or map dry',
       dry.ink.st === 0 && dry.ink.ui === 0 && dry.ink.air === 0 && dry.wet === 0 && /^brightness\(1\.06/.test(dry.f), JSON.stringify(dry));
-    await click(page, 'weather:rain');
-    const tap = await ev(page, 'return MenuVreme.info();');
-    T.check('a weather tapped: it fades in (not there at once), a ring on its icon', tap.look === 'rain' && !tap.settled && tap.taps === 1 && tap.moving, JSON.stringify(tap));
+    // (a weather's tap watched by the page itself, asked for before it: at the click, once the menu has had it, and in every frame of the
+    // next `early` ms; read by a second call to the page, on a loaded runner the whole fade could be over before the first look. end: then
+    // also the first moment the menu draws after `end` ms, not before; the click or that drawing not come in 60 s: seen as missing)
+    const tapWeather = async (act, early, end) => (await Promise.all([page.evaluate(([early, end]) => new Promise((res) => {
+      const out = { early: [], end: null }; let t0 = 0, t1 = 0, at = -1;
+      const stop = () => { clearTimeout(none); window.removeEventListener('click', before, true); window.removeEventListener('click', after); res(out); };
+      const none = setTimeout(stop, 60000);
+      const look = (t) => { const i = MenuVreme.info(); out.early.push({ t: Math.round(t - t0), look: i.look, settled: i.settled, moving: i.moving, taps: i.taps, snow: i.ws.snow }); };
+      const step = (t) => {
+        if (t - t0 <= early) look(t); else if (!end) return stop();
+        if (end && t - t1 >= end) {
+          // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s,
+          // the snow last drawn not yet at 0 (jobs 157335540559, 158237710500). So the first frame drawn after 3 s: the snow gone in it, and
+          // at most one more until nothing moves; a fade longer than 3 s is still seen)
+          const i = MenuVreme.info(), rest = i.settled && !i.moving; if (at < 0) at = i.frames;
+          if (!out.end && (i.frames > at || rest)) out.end = { t: Math.round(t - t1), snow: i.ws.snow };
+          if (out.end && (rest || i.frames >= at + 2)) { Object.assign(out.end, { settled: i.settled, moving: i.moving }); return stop(); }
+        }
+        requestAnimationFrame(step);
+      };
+      const before = () => { t0 = performance.now(); }, after = () => { t1 = performance.now(); look(t1); requestAnimationFrame(step); };
+      window.addEventListener('click', before, { capture: true, once: true }); window.addEventListener('click', after, { once: true });
+    }), [early, end]), click(page, act)]))[0];
+    const tap = (await tapWeather('weather:rain', 400, 0)).early;
+    T.check('a weather tapped: it fades in (not there at once), a ring on its icon', tap.length > 0 && tap.every(i => i.look === 'rain' && !i.settled && i.taps === 1 && i.moving), JSON.stringify(tap));
     const rain = await look();
     T.check('Rain: the picture darker and wet, the rain over the whole screen, drops on the lens, the buttons and the sign, the floor wet (the car\'s reflection, ripples), the car darker',
       rain.i.look === 'rain' && rain.wet === 1 && rain.ink.air > 0.002 && rain.ink.st > 0.002 && rain.ink.ui > 0.002 && rain.ink.face > 0.01 && rain.ink.fl > 0.05 && rain.ink.rm > 0.05 && /^brightness\(0\.74/.test(rain.f) && /^brightness\(0\.84/.test(rain.car) && rain.i.car && rain.i.car.src === '3d|', JSON.stringify(rain));
@@ -454,17 +476,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Snow: the picture in the snow (its snowy copy made, in a worker, and shown), the blizzard, snow on the buttons, the sign\'s top, the car (and frost) and the floor',
       ready2 && snow.i.look === 'snow' && snow.i.enc === 'worker' && snow.wet === 0 && snow.snw && snow.snw[0] === 1 && snow.snw[1] === 'blob:' && snow.ink.air > 0.01 && snow.ink.ui > 0.002 && snow.ink.sc > 0.01 && snow.ink.car > 0.005 && snow.ink.fl > 0.2 && snow.i.car && snow.i.car.runs > 0, JSON.stringify({ ready2, snow }));
     // back to Dry: the light in ~1 s, the snow gone in ~2.5 s, then nothing moves
-    await click(page, 'weather:dry');
-    const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
-    await page.waitForTimeout(3000);
-    // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s, the
-    // snow at 0 but not settled (job 157335540559). So up to two of the menu's frames more; a fade longer than 3 s is still seen)
-    // (the snow itself must be gone at 3 s, before those frames: snow3)
-    const snow3 = await ev(page, 'return MenuVreme.info().ws.snow;');
-    await page.evaluate(() => { window.__f3 = MenuVreme.info().frames; });
-    await page.waitForFunction(() => { const i = MenuVreme.info(); return (i.settled && !i.moving) || i.frames >= window.__f3 + 2; }, null, { timeout: 10000 }).catch(() => {});
-    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: Math.max(i.ws.snow, ' + snow3 + '), air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
-    T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
+    const td = await tapWeather('weather:dry', 1000, 3000), t0 = td.early;
+    const t1 = Object.assign({ settled: false, moving: true, snow: -1 }, td.end, await ev(page, INK + 'return { air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };'));
+    T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', t0.length > 0 && t0.every(i => !i.settled && i.snow > 0.5) && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
     await click(page, 'weather:rain'); await page.evaluate(() => MenuVreme.settle());
     await page.click('.thead .globe'); await zem(page, 1);
@@ -512,19 +526,19 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
-  // 5. a time trial on a new track (Harju: the model of its land, no map or flight yet), and the short intro with its video and Skip
+  // 5. a time trial on a rally stage (Tapini), and the short intro with its video and Skip
   {
     const { ctx, page, errors } = await open();
     await ready(page);
     await modes(page); await click(page, 'mode:trial');
     const n0 = await page.evaluate(() => Menu.debug().list.length);
-    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Harju') break; await click(page, 'track:1'); }
-    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Harju's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
-    T.check('Time trial: Harju, its Gold time first in the row (no opponents)', info.name === 'Harju' && info.gold && !info.opp, JSON.stringify(info));
+    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Tapini') break; await click(page, 'track:1'); }
+    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Tapini's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
+    T.check('Time trial: Tapini, its Gold time first in the row (no opponents)', info.name === 'Tapini' && info.gold && !info.opp, JSON.stringify(info));
     await click(page, 'race-single');
-    await raceOn(page, 'harju').catch(() => null);
+    await raceOn(page, 'tapini').catch(() => null);
     const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, tt: __game.race && !!__game.race.timeTrial }));
-    T.check('Race! in Time trial: Harju as a time trial', r.id === 'harju' && r.tt, JSON.stringify(r));
+    T.check('Race! in Time trial: Tapini as a time trial', r.id === 'tapini' && r.tt, JSON.stringify(r));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     T.check('no page errors in the time trial', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
@@ -731,7 +745,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       s.seen = seen; return s;
     };
     // (the first real track of Circuit race's list, the shortest: from the game, not named here, so a new shorter track does not break it)
-    const first = await page.evaluate(() => { const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && !d.test && !d.pending && (d.modes || (d.timeTrial ? ['tt'] : ['race'])).includes('race'));
+    const first = await page.evaluate(() => { const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && ((d.modes || ['race']).includes('race') || d.timeTrial));   // (the time trials too, 24. 12. 2026)
       ds.sort((a, b) => (L[a.id] - L[b.id]) || (a.id < b.id ? -1 : 1)); return ds[0].id; });
     let g = await press(9);
     T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; the first real track of the list, the shortest: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));

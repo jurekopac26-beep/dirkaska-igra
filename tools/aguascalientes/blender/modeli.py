@@ -219,7 +219,7 @@ def tower_b(name, reach, post):
     r = 2.7; tri = [(r * math.cos(a), r * math.sin(a)) for a in (math.radians(-90), math.radians(30), math.radians(150))]
     prism(pt, tri, 19.0, 23.6, 8); screens(pt, tri, 19.0, 23.6, 0.22)
     prism(pt, [(x * 1.06, y * 1.06) for x, y in tri], 23.6, 23.9, 5, 11)
-    # the gantry: four chords, verticals and diagonals every 2.2 m, a dark board along its track face
+    # the gantry: four chords, verticals and diagonals every 2.2 m; open steel, no board on it (the user's choice, 23 December: a thin grey bridge)
     zb, zt, hw = 12.0, 14.2, 0.65; n = max(2, int(round(reach / 2.2))); dy = reach / n
     for xs in (-hw, hw):
         for zz in (zb, zt): pt.beam((xs, -0.8, zz), (xs, -reach, zz), 0.1, 10)
@@ -230,8 +230,6 @@ def tower_b(name, reach, post):
     for k in range(n + 1):
         y = -0.8 - (reach - 0.8) * k / n
         pt.beam((-hw, y, zt), (hw, y, zt), 0.05, 10); pt.beam((-hw, y, zb), (hw, y, zb), 0.05, 10)
-    pt.box(-hw - 0.08, -hw - 0.02, -reach + 0.5, -2.0, zb + 0.35, zt - 0.35, 8, skip=('+x',))   # (the board: plain, no text)
-    pt.box(hw + 0.02, hw + 0.08, -reach + 0.5, -2.0, zb + 0.35, zt - 0.35, 8, skip=('-x',))
     pt.box(-0.25, 0.25, -post - 0.25, -post + 0.25, -1.0, zb - 0.1, 10, skip=('-z',))   # the post under it
     return pt.done()
 

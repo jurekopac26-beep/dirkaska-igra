@@ -83,8 +83,8 @@ const named = Object.fromEntries(def.names.map(([nm, x, z]) => [nm, near(x, z)])
   check('HUD: the chicanes at Adenauer Forst and Hohenrain; the named fast bends (Hatzenbach, Schwedenkreuz, the fast esses)',
     sign('Adenauer Forst', 'chicane') && sign('Hohenrain', 'chicane') && sign('Hatzenbach', 'bend') && sign('Schwedenkreuz', 'bend') && sign('Hitri S-zavoji', 'bend'));
   const br = [...def.brO, ...def.brU].map(([x, z]) => near(x, z));
-  check('bridges: the track over 5 roads (one at Breidscheid), 2 bridges over it (one at Antoniusbuche), each on the road',
-    def.brO.length === 5 && def.brU.length === 2 && br.every(q => q.off < 3) && Math.abs(near(...def.brO[1]).d - named['Breidscheid'].d) < 100 && Math.abs(near(...def.brU[1]).d - named['Antoniusbuche'].d) < 100,
+  check('bridges: the track over 6 roads (one at Breidscheid), 2 bridges over it (one at Antoniusbuche), each on the road',
+    def.brO.length === 6 && def.brU.length === 2 && br.every(q => q.off < 3) && Math.abs(near(...def.brO[1]).d - named['Breidscheid'].d) < 100 && Math.abs(near(...def.brU[1]).d - named['Antoniusbuche'].d) < 100,
     br.map(q => `${q.d.toFixed(0)} m`).join(', '));
 }
 

@@ -63,13 +63,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [1.962, 0.6, 0.12], r: [-1.962, 0.36, 0.3], tube: [1.82, null], partF: 'body', partR: 'body' },
       // (js/deli/streha.js) the louvres over the small rear window; on the roof between the cage's tubes (behind the front hoop, ahead of
       // the cross tube: back), a sunroof and a scoop no wider than the room between them (wr); the aerials beside them on the right: the
-      // rod, the stub behind the rally lamps' bar, the whip; the fins on the roof's middle ahead of the cross tube
+      // rod, the stub behind the rally lamps' bar, the whip; the fins beside the start number ahead of the cross tube
       zaluzije: { x0: -1.17, y0: 1.12, x1: -0.91, y1: 1.305, w: 0.16, part: 'body' },
       streha: { x0: -0.74, x1: 0.45, xf: 0.4, xr: -0.45, back: -0.74, wr: 0.28, part: 'body' },
       stresna_zajemalka: { x: 0.4, z: 0, back: -0.74, wr: 0.25, part: 'body' },
-      antena: { x: -0.3, z: 0.29, fin: [-0.7, 0], front: [0.18, 0.29], whip: 0.1, part: 'body' },
-      // (js/deli/bok.js) no mirrors (none stock); the doors inside their shut lines (the glass from the B-pillar to the A-pillar; the light
+      antena: { x: -0.3, z: 0.29, fin: [-0.7, -0.27], side: true, front: [0.18, 0.29], whip: 0.1, part: 'body' },
+      // (js/deli/bok.js) the mirrors at the windscreen's foot, on the doors' front top corners: the place and the size of the paint-coloured
+      // ones js/avti-realizem.js adds to this car (K.mirror(0.72, 1.03, +-0.71), 0.11 x 0.085 x 0.15; the look itself draws none); no parts
+      // of their own: each in its door, it goes with it; the arm in to the cowl, z0); the doors inside their shut lines (the glass from the B-pillar to the A-pillar; the light
       // glass 2 mm further out: the window band falls to the windscreen, its skin's triangles bulge past the band's line on the left)
+      ogledala: { x: 0.72, y: 1.03, z: 0.71, w: 0.11, h: 0.085, d: 0.15, z0: 0.585, parts: ['doorL', 'doorR'] },
       vrata: { x: [-0.28, 0.8], y: [0.47, 0.96], handle: [-0.21, 0.88, 0.707, 0.14, 0.026], win: [[-0.28, 0.03], [0.54, 0.03], [0.54, 0.95], [-0.28, 0.95]],
         frame: [-0.36, -0.28, 0.93, 1.0], netIn: 0.003, rub: 0.72, crease: [0.7, 0.82], lexOut: 0.002, rubSide: true },
       zavore: { s: 0.95 },
@@ -196,7 +199,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) K.bar([-1.9, 0.77, sd * 0.48], [-1.93, 0.36, sd * 0.48], 0.026, CG, { n: 5 });
           K.bar([-1.93, 0.36, -0.64], [-1.93, 0.36, 0.64], 0.032, CG, { n: 6 });               // the rear bumper
           K.bar([1.93, 0.6, -0.64], [1.93, 0.6, 0.64], 0.032, CG, { n: 6 });                   // the front bumper
-          K.plate([[1.94, 0.5, -0.42], [1.94, 0.5, 0.42], [1.66, 0.36, 0.42], [1.66, 0.36, -0.42]], 0.012, AL);   // the skid plate under the nose
+          K.plate([[1.94, 0.5, -0.42], [1.94, 0.5, 0.42], [1.66, 0.36, 0.42], [1.66, 0.36, -0.42]], 0.012, AL);   // the skid plate under the nose, its two brackets up to the bumper
+          for (const sd of [-1, 1]) K.bar([1.93, 0.585, sd * 0.3], [1.935, 0.5, sd * 0.3], 0.014, CG, { n: 3 });
         }, { noCrush: true, noDent: true });
         // ---- the light bar on the front hoop: four round lamps in a black housing ----
         K.part('lightbar', () => {
@@ -259,7 +263,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.03, 0.04), at(a, R - rr, 0.004), 0.01, AL, inn());
             K.cyl(at(0, 0, 0.02), at(0, 0, 0.06), 0.042, VN, inn({ n: 8, capA: VN2 }));
-            K.cyl(at(0, 0, 0.06), at(0, 0, 0.385), 0.022, VN, inn({ n: 6 }));
+            K.cyl(at(0, 0, 0.06), at(0, 0, 0.385), 0.022, VN, inn({ n: 6, capA: null, capB: null }));   // (its ends in the hub and in the dashboard)
             K.bar(at(0, 0, 0.11), at(Math.PI, 0.13, 0.1), 0.006, BLK, inn({ n: 3 })); }
           // the seats: low-back buckets on their frames, black vinyl round a cloth middle, a small headrest each (no higher than the old
           // seats' backs); the harness's shoulder straps down the back, the lap belt across
@@ -276,9 +280,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(x0 - 0.107, 0.633, z, 0.05, 0.012, 0.05, 0, CR, CR, true, IN); }
           // on the tunnel: the long gear lever in its rubber boot, the handbrake between the seats; the extinguisher by the passenger's feet
           K.cyl([0.2, 0.535, 0], [0.188, 0.6, 0], 0.04, BLK, inn({ n: 5, r2: 0.014 }));
-          K.bar([0.188, 0.6, 0], [0.1, 0.86, 0], 0.007, CR, inn()); K.box(0.1, 0.845, 0, 0.042, 0.042, 0.042, 0, BLK, VN2, false, IN);
+          K.bar([0.188, 0.6, 0], [0.1, 0.86, 0], 0.007, CR, inn()); K.box(0.1, 0.845, 0, 0.042, 0.042, 0.042, 0, BLK, VN2, true, IN);
           K.bar([-0.22, 0.54, 0], [-0.03, 0.625, 0], 0.01, VN2, inn()); K.bar([-0.03, 0.625, 0], [0.05, 0.66, 0], 0.015, BLK, inn({ n: 5 }));
-          K.cyl([0.3, 0.535, 0.135], [0.52, 0.535, 0.135], 0.045, [0.72, 0.08, 0.06], inn({ n: 6 })); K.cyl([0.52, 0.535, 0.135], [0.565, 0.535, 0.135], 0.018, BLK, inn());
+          K.cyl([0.3, 0.535, 0.135], [0.52, 0.535, 0.135], 0.045, [0.72, 0.08, 0.06], inn({ n: 6 })); K.cyl([0.52, 0.535, 0.135], [0.565, 0.535, 0.135], 0.018, BLK, inn({ capA: null }));
           // the pedals, hinged at the floor: the clutch and the brake on their arms, the long accelerator by the tunnel
           for (const dz of [-0.11, -0.01]) { K.bar([0.78, 0.478, DZ + dz], [0.715, 0.645, DZ + dz], 0.008, VN2, inn({ n: 3 }));
             face([[0.722, 0.625, DZ + dz - 0.032], [0.722, 0.625, DZ + dz + 0.032], [0.7, 0.685, DZ + dz + 0.032], [0.7, 0.685, DZ + dz - 0.032]], [0.22, 0.22, 0.23], [-0.9, 0.3, 0], IN); }
@@ -293,7 +297,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([-0.04, 0.87, zi(0.018)], [-0.14, 0.87, zi(0.018)], 0.008, CR, { n: 3, inner: true, host }); }
         }
         K.cage([[[-0.45, 0.48, -0.56], [-0.45, 1.22, -0.44]], [[-0.45, 0.48, 0.56], [-0.45, 1.22, 0.44]], [[-0.45, 1.22, -0.44], [-0.45, 1.22, 0.44]], [[-0.45, 1.22, 0], [-1.0, 0.7, 0]]], 0.022, CG, { part: 'body' });
-        K.box(1.02, 0.56, 0, 0.3, 0.26, 0.84, 0, [0.3, 0.3, 0.32], null, false, { inner: true, part: 'body' });
+        K.box(1.02, 0.56, 0, 0.3, 0.26, 0.84, 0, [0.3, 0.3, 0.32], null, true, { inner: true, part: 'body' });
         K.face([[0.9, 0.5, 0.55], [0.9, 0.5, -0.55], [0.9, 0.87, -0.55], [0.9, 0.94, -0.2], [0.9, 0.94, 0.2], [0.9, 0.87, 0.55]], K.lining, { inner: true, part: 'body' });   // (the front trunk's back wall)
         K.tyre(1.48, 0.66, 0, { axis: 'y', r: 0.3, w: 0.18, inner: true, part: 'body' });
         // ---- underneath (the garage's view from below; in the inner block, drawn with the cabin and the engine, never crushed with the
@@ -310,24 +314,27 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           dn(-1.18, 0.506, 0.44, -0.57, 0.446, 0.625, PAN); dn(-0.57, 0.446, 0.625, 0.8, 0.446, 0.625, PAN);
           dn(0.8, 0.446, 0.625, 0.98, 0.506, 0.515, PAN); dn(0.98, 0.506, 0.515, 1.82, 0.576, 0.43, PAN);
           if (!K.hi) {
-            K.bar([1.5, 0.42, -0.48], [1.5, 0.42, 0.48], 0.045, FRM, { n: 3 });      // the front axle's beam
-            K.bar([K.rx, 0.39, -0.57], [K.rx, 0.39, 0.57], 0.04, ST, { n: 3 });      // the half-shafts through the final drive
+            // the front axle's beam ahead of the hubs, its trailing arms back to them (their ends on the steering axis at the wheels' inner faces: at full lock inside the rims, clear of the tyres)
+            K.bar([1.5, 0.42, -0.44], [1.5, 0.42, 0.44], 0.045, FRM, { n: 3 });
+            for (const sd of [-1, 1]) K.bar([1.5, 0.42, sd * 0.355], [K.fx, 0.39, sd * 0.61], 0.028, FRM, { n: 3, r2: 0.012 });
+            K.bar([K.rx, 0.39, -0.588], [K.rx, 0.39, 0.588], 0.04, ST, { n: 3 });    // the half-shafts through the final drive, to the wheels
             return;
           }
           // the backbone
           K.box(0.105, 0.433, 0, 1.35, 0.013, 0.15, 0, FRM);
           // the front: the frame head, the axle's tubes, the trailing arms, the steering
           K.box(1.26, 0.41, 0, 0.48, 0.075, 0.16, 0, FRM);
-          for (const y of [0.37, 0.48]) K.bar([1.5, y, -0.5], [1.5, y, 0.5], 0.026, ST, { n: 3 });
+          for (const y of [0.37, 0.48]) K.bar([1.5, y, -0.445], [1.5, y, 0.445], 0.026, ST, { n: 3 });
           for (const sd of [-1, 1]) {
-            K.bar([1.5, 0.37, sd * 0.5], [1.34, 0.35, sd * 0.56], 0.022, FRM, { n: 3 }); K.bar([1.5, 0.48, sd * 0.5], [1.34, 0.42, sd * 0.56], 0.022, FRM, { n: 3 });
-            K.bar([1.42, 0.395, -0.16], [1.26, 0.39, sd * 0.56], 0.011, ST, { n: 3 });   // (the tie rods)
+            K.bar([1.5, 0.37, sd * 0.355], [K.fx, 0.35, sd * 0.61], 0.022, FRM, { n: 3, r2: 0.012 }); K.bar([1.5, 0.48, sd * 0.355], [K.fx, 0.42, sd * 0.61], 0.022, FRM, { n: 3, r2: 0.012 });
+            K.bar([K.fx, 0.335, sd * 0.597], [K.fx, 0.435, sd * 0.597], 0.013, ST, { n: 3 });   // (the upright: the arms and the tie rod end on it, at the wheel's inner face)
+            K.bar([1.42, 0.395, -0.16], [1.35, 0.39, sd * 0.597], 0.011, ST, { n: 3 });   // (the tie rods)
           }
           K.box(1.44, 0.45, -0.2, 0.07, 0.07, 0.09, 0, CAST); K.bar([1.44, 0.45, -0.2], [1.42, 0.395, -0.16], 0.012, ST, { n: 3 });
           // the rear: the torsion tube, the spring plates and the diagonal arms to the hubs, the frame's fork
           K.bar([-0.74, 0.46, -0.53], [-0.74, 0.46, 0.53], 0.03, FRM, { n: 3 });
           for (const sd of [-1, 1]) {
-            K.bar([-0.74, 0.46, sd * 0.545], [K.rx, 0.38, sd * 0.555], 0.03, FRM, { n: 3 });
+            K.bar([-0.74, 0.46, sd * 0.545], [K.rx, 0.38, sd * 0.575], 0.03, FRM, { n: 3 });
             K.bar([-0.76, 0.45, sd * 0.2], [-1.04, 0.37, sd * 0.54], 0.022, FRM, { n: 3 });
             K.bar([-0.74, 0.43, sd * 0.1], [-1.02, 0.385, sd * 0.16], 0.028, FRM, { n: 3 });
           }
@@ -335,7 +342,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([-1.21, 0.4, 0], [-1.0, 0.4, 0], 0.09, CAST, { n: 6, capA: null });
           K.cyl([-1.0, 0.375, 0], [-0.78, 0.365, 0], 0.055, CAST, { n: 6, r2: 0.042, capA: null });
           K.bar([K.rx, 0.4, -0.12], [K.rx, 0.4, 0.12], 0.05, ST, { n: 3 });
-          for (const sd of [-1, 1]) K.bar([K.rx, 0.4, sd * 0.12], [K.rx, 0.38, sd * 0.57], 0.02, ST, { n: 3 });
+          for (const sd of [-1, 1]) K.bar([K.rx, 0.4, sd * 0.12], [K.rx, 0.38, sd * 0.588], 0.02, ST, { n: 3 });
           // the engine from below: the sump's plate, the push rod tubes
           K.box(-1.46, 0.317, 0, 0.44, 0.006, 0.26, 0, ST);
           for (const sd of [-1, 1]) for (const x of [-1.34, -1.5]) K.bar([x, 0.337, sd * 0.15], [x, 0.345, sd * 0.4], 0.013, AL, { n: 3 });
@@ -376,7 +383,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         // (the garage's parts that have no stock piece: in their mounts' parts)
         K.part('body', () => { for (const id of ['zaluzije', 'streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (the garage's on the roof and the rear window: none stock)
-        for (const id of ['zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
+        for (const id of ['ogledala', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
       },
     },
   });

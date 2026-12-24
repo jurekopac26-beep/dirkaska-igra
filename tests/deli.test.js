@@ -105,18 +105,25 @@ const X = loadRender(), R = X.Render;
 const I0 = R.kitInfo('kolibri');
 check('stock KOLIBRI: built ok, within its budgets (outer 1400; its cabin\'s inner block 1400; Visoki 2400 / 1750)', I0.status === 'ok' && I0.deli === '' && I0.tris.outer <= 1400 && I0.tris.inner <= I0.budget.inner && I0.budget.inner === 1400 &&
   I0.hi.status === 'ok' && I0.hi.tris.outer <= 2400 && I0.hi.tris.inner <= I0.hi.budget.inner && I0.hi.budget.inner === 1750, `${I0.tris.outer}/${I0.tris.inner}, Visoki ${I0.hi.tris.outer}/${I0.hi.tris.inner}`);
+// HUDOURNIK 26, this car only: its shell up to 1575 (the others' 1400) for the open cockpit and the engine cover that comes off, po odločitvi uporabnika 23. 12.
+const IH = R.kitInfo('hudournik');
+check('HUDOURNIK 26: the shell within its own 1575 (po odločitvi uporabnika 23. 12.), Normalni and Visoki; the engine cover a part of its own', IH.budget.outer === 1575 && [IH, IH.hi].every(q => q.status === 'ok' && q.tris.outer <= 1575 && q.tris.inner <= q.budget.inner) &&
+  !!IH.ranges.cover && IH.ranges.cover.o[1] > IH.ranges.cover.o[0], `${IH.tris.outer}/${IH.tris.inner}, Visoki ${IH.hi.tris.outer}/${IH.hi.tris.inner}`);
 // every vehicle with mounts (KOLIBRI; the trial's PANTER, JASTREB, TITAN): each element it has a mount for, all 16 options  (AVTI: only the changed cars)
 const [KOS, KOSOV] = (process.env.DELI_KOS || '1/3').split('/').map(Number);
 const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)).filter((m, i) => i % KOSOV === KOS - 1), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];   // (js/deli/skriti.js: drawn in the inner block, under the bonnet and in the arches)
+// a car whose shell has its stock suspension part drawn and leaves it out for the garage's (K.fitted): only there may the shell be smaller, never larger
+const SWAPS = { skobec: ['vzmeti', 'amortizerji', 'stabilizatorji'] };
 for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   for (const id of Object.keys(mo).filter(id => D.has(id))) for (let k = 1; k <= 16; k++) {   // (every element drawn that it has a mount for: sklop 2's too)
-    const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k;
+    const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k, swap = (SWAPS[M.id] || []).includes(id), shell = (n, n0) => swap ? n <= n0 : n === n0;
     if (I.status !== 'ok' || I.deli !== id + k || (I.hi && I.hi.status !== 'ok')) { fails.push(tag + ' ' + I.status + ' ' + I.deli); continue; }
     rows.push([tag, I.tris.outer - S0.tris.outer]);
-    const room = HIDDEN.includes(id)   // (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged; as tests/deli-barve.test.js)
-      ? I.tris.outer !== S0.tris.outer || I.tris.inner > S0.tris.inner + 300 || (I.hi && S0.hi && (I.hi.tris.outer !== S0.hi.tris.outer || I.hi.tris.inner > S0.hi.tris.inner + 300))
-      : I.tris.outer > S0.tris.outer + 300 || I.tris.inner !== S0.tris.inner || (I.hi && (I.hi.tris.outer > I.hi.budget.outer || I.hi.tris.inner > I.hi.budget.inner));
+    const room = HIDDEN.includes(id)   // (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged, or smaller by a stock part left out, SWAPS; as tests/deli-barve.test.js)
+      ? !shell(I.tris.outer, S0.tris.outer) || I.tris.inner > S0.tris.inner + 300 || (I.hi && S0.hi && (!shell(I.hi.tris.outer, S0.hi.tris.outer) || I.hi.tris.inner > S0.hi.tris.inner + 300))
+      : I.tris.outer > S0.tris.outer + 300 || (id === 'auspuh' ? I.tris.inner > S0.tris.inner : I.tris.inner !== S0.tris.inner) || (I.hi &&   // (an exhaust's own pipes under the floor, in the inner block's underside: never over the stock ones)
+         (I.hi.tris.outer > I.hi.budget.outer || I.hi.tris.inner > I.hi.budget.inner));
     if (room) over.push(`${tag} ${I.tris.outer}/${I.tris.inner}` + (I.hi ? ` Visoki ${I.hi.tris.outer}/${I.hi.tris.inner}` : ''));
     if (I.wheels.hi.some((t, j) => t + I.wheels.still[j] > 600) || (I.hi && I.hi.wheels.some(t => t > 850))) wheelsBad.push(`${tag} ${I.wheels.hi.join('/')}` + (I.hi ? ' ' + I.hi.wheels.join('/') : ''));
     const rg = I.ranges, len = (q) => q.o[1] - q.o[0] + q.i[1] - q.i[0];
@@ -129,7 +136,7 @@ for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   } }
 check('every option builds on every vehicle with its mount (its own body: no fallback to the stock one), Normalni and Visoki', !fails.length && rows.length === MOUNTED.reduce((a, M) => a + Object.keys(M.def.mounts).filter(id => D.has(id)).length * 16, 0),
   fails.slice(0, 4).join(', ') || rows.length + ' options on ' + MOUNTED.map(m => m.id).join(' '));
-check('each within the room for one car with parts (outer <= stock + 300 triangles, the cabin unchanged; a hidden part only in the inner block, <= + 300; Visoki within its budget)', !over.length,
+check('each within the room for one car with parts (outer <= stock + 300 triangles, the cabin unchanged; a hidden part only in the inner block, <= + 300, the shell smaller only where its stock part is left out; Visoki within its budget)', !over.length,
   over.slice(0, 4).join(', ') || 'most: ' + rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map(r => r[0] + ' +' + r[1]).join(', '));
 check('the rims within the parts\' wheel budget (the player\'s <= 600 triangles, Visoki <= 850)', !wheelsBad.length, wheelsBad.slice(0, 4).join(', ') || 'all');
 check('the parts in the mounts\' part ids (the wing: mounts.krilo.part, KOLIBRI\'s spoiler; the lamps: the hosts with their lenses lampFL / lampFR; the mirrors in mirrorL / mirrorR with their glass mglassL / mglassR; the doors\' in doorL / doorR; the brakes on the wheels, their calipers still; the nuts on the wheels)', !rangeBad.length, rangeBad.slice(0, 4).join(', ') || 'all');
