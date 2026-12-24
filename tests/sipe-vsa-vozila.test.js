@@ -33,7 +33,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check(`the core has ${C.MODELS.length} cars and ${(C.PROMET || []).length} vehicles of the traffic, none skipped`, C.MODELS.length >= 60 && !(C.DEFS_SKIPPED || []).length, JSON.stringify(C.DEFS_SKIPPED || []).slice(0, 200));
   const none = ALL.filter(M => !(C.panesOf(M).length >= 1)).map(M => M.id);
   check(`all ${ALL.length} vehicles have a pane or more`, !none.length, few(none));
-  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR'];
+  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'];   // (EL, ER: a rear door's own glass, the Predsednik's)
   const wrong = ALL.filter(M => { const L = C.panesOf(M); return L.length > 24 || L.some(q => typeof q.id !== 'string' || [0, 1, 2, 3].indexOf(q.g) < 0 || !(Math.abs(q.lx) <= 1) || !(Math.abs(q.lz) <= 1.2) || (q.k != null && KEYS.indexOf(q.k) < 0)) || new Set(L.map(q => q.id)).size !== L.length; }).map(M => M.id);
   check('every list: 1-24 panes, each its own id, a group 0..3 and a place on the body', !wrong.length, few(wrong));
   const own = ALL.filter(M => M.panes).map(M => M.id), KO = C.MODELS.find(M => M.id === 'kolibri');
@@ -47,25 +47,25 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
 // 1b. the cars of #2098 K133 (their glass counted on their own bodies: six panes, or four where the body has no window behind the doors),
 // each pane a picture of its own (k), the left the mirror of the right; the order by where the blow lands
 {
-  const K133 = { panter: 6, perun: 4, skorpijon: 6, modras: 6, gozdar: 4, gams: 6, jelen: 6, zmaj: 6, vran: 6, miska: 6, lev: 6, los4x4: 6, mamut: 6, predsednik: 6 };
+  const K133 = { panter: 6, perun: 4, skorpijon: 6, modras: 6, gozdar: 4, gams: 6, jelen: 6, zmaj: 6, vran: 6, miska: 6, lev: 6, los4x4: 6, mamut: 6, predsednik: 8 };   // (the Predsednik's eight, the user's, 24. 12. 2026: its fixed middle windows and its rear doors' glass panes of their own)
   const list = [], mirror = [], dir = [], side = [], rowN = [];
   for (const id in K133) {
     const M = C.MODELS.find(m => m.id === id), PL = M && M.panes, N = K133[id];
-    if (!PL || PL.length !== N || PL.map(q => q.id).join(' ') !== (N === 6 ? 'W R DL DR QL QR' : 'W R DL DR') || PL.some(q => q.k !== q.id) || PL.some(q => q.g !== ({ W: 0, R: 1 })[q.id] && q.g !== (q.id[1] === 'L' ? 2 : 3))) { list.push(id); continue; }
+    if (!PL || PL.length !== N || PL.map(q => q.id).join(' ') !== (N === 8 ? 'W R DL DR QL QR EL ER' : N === 6 ? 'W R DL DR QL QR' : 'W R DL DR') || PL.some(q => q.k !== q.id) || PL.some(q => q.g !== ({ W: 0, R: 1 })[q.id] && q.g !== (q.id[1] === 'L' ? 2 : 3))) { list.push(id); continue; }
     const by = (k) => PL.find(q => q.id === k);
-    if (by('W').lz !== 0 || by('R').lz !== 0 || !(by('W').lx > by('R').lx) || ['D', 'Q'].some(a => by(a + 'L') && (by(a + 'L').lx !== by(a + 'R').lx || by(a + 'L').lz !== -1 || by(a + 'R').lz !== 1)) || (by('QL') && !(by('QL').lx < by('DL').lx) && id !== 'skorpijon')) mirror.push(id);
+    if (by('W').lz !== 0 || by('R').lz !== 0 || !(by('W').lx > by('R').lx) || ['D', 'Q', 'E'].some(a => by(a + 'L') && (by(a + 'L').lx !== by(a + 'R').lx || by(a + 'L').lz !== -1 || by(a + 'R').lz !== 1)) || (by('QL') && !(by('QL').lx < by('DL').lx) && id !== 'skorpijon')) mirror.push(id);
     // (one big knock on a whole car: the pane that goes)
     const one = (u, w) => { const c = car(C, M); knock(C, c, C.PANE.big + 0.2, u, w); return PL[c.pane.out.indexOf(1)].id; };
-    const got = [one(1, 0), one(-1, 0), one(by('DL').lx, -1), one(by('DR').lx, 1)].concat(N === 6 ? [one(by('QL').lx, -1), one(by('QR').lx, 1)] : []).join(' ');
+    const got = [one(1, 0), one(-1, 0), one(by('DL').lx, -1), one(by('DR').lx, 1)].concat(N >= 6 ? [one(by('QL').lx, -1), one(by('QR').lx, 1)] : [], N === 8 ? [one(by('EL').lx, -1), one(by('ER').lx, 1)] : []).join(' ');
     if (got !== PL.map(q => q.id).join(' ')) dir.push(id + ': ' + got);
     // (knock after knock on the left flank: the left panes first, the right ones last; on the nose: the windscreen first, every pane out with the
     // N-th knock, the car not a wreck, its wheels on)
     const c = car(C, M), seq = []; for (let k = 0; k < N; k++) { const o0 = c.pane.out.slice(); knock(C, c, C.PANE.big + 0.2, 0, -1); seq.push(PL[c.pane.out.findIndex((v, i) => v && !o0[i])].id); }
-    const nL = N === 6 ? 2 : 1; if (seq.slice(0, nL).some(k => k[1] !== 'L') || seq.slice(N - nL).some(k => k[1] !== 'R') || new Set(seq).size !== N) side.push(id + ': ' + seq.join(' '));
+    const nL = N === 8 ? 3 : N === 6 ? 2 : 1; if (seq.slice(0, nL).some(k => k[1] !== 'L') || seq.slice(N - nL).some(k => k[1] !== 'R') || new Set(seq).size !== N) side.push(id + ': ' + seq.join(' '));
     const d = car(C, M); let first = ''; for (let k = 0; k < N; k++) { knock(C, d, C.PANE.big + 0.2, 1, 0); if (!k) first = PL[d.pane.out.indexOf(1)].id; if (out(d) !== k + 1) first = 'count'; }
     if (first !== 'W' || out(d) !== N || d.dmg >= PM_WRECK || wheelOff(d)) rowN.push(`${id} ${first} ${out(d)}/${N} at ${(d.dmg * 100).toFixed(0)} %`);
   }
-  check(`K133, ${Object.keys(K133).length} cars: each names its panes (six, or four with no window behind the doors), each pane its own picture and group`, !list.length, few(list));
+  check(`K133, ${Object.keys(K133).length} cars: each names its panes (six, four with no window behind the doors, the Predsednik's eight), each pane its own picture and group`, !list.length, few(list));
   check('K133: the windscreen ahead of the rear window, the left panes the mirror of the right', !mirror.length, few(mirror));
   check('K133: a blow on the nose the windscreen, on the tail the rear window, at a side pane that pane', !dir.length, few(dir));
   check('K133: knocks on the left flank break the left panes first and the right ones last, each pane once', !side.length, few(side));
@@ -125,6 +125,16 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check('a wheel torn off (the end of the race): every pane out with it', !wh.length, few(wh));
   const wear = ALL.filter(M => { const c = car(C, M); C.applyDamage(c, 0.5 / (M.dmgK || 1)); return c.dmg > 0.5 + 1e-9 ? false : out(c) > c.winOut.filter(v => v).length * 6 || c.pane.n > 0 || (out(c) > 0 && !c.winOut.some(v => v)); }).map(M => M.id);
   check('the wear spread over the body (no blow), up to a half: no pane by it, no big knock counted', !wear.length, few(wear));
+  // the user's, 24. 12. 2026 (#2098, 8018473883): »šipe = vse razbite en udarec pred uničenjem (ne z istim udarcem)«: equal blows, hard (10
+  // mean knocks) and very hard (25, about a quarter of the vehicle at once), all on the nose or round the body, until the vehicle is ended (a
+  // wheel off or the traffic's wreck, 75 %): before the blow that ends it no pane is whole (PANE.end)
+  const same = [];
+  for (const M of ALL) for (const k of [10, 25]) for (const aim of ['nose', 'round']) {
+    const c = car(C, M), N = C.panesOf(M).length, S = spots(11, 60); let o0 = 0, i = 0;
+    for (; i < 60 && !(wheelOff(c) || c.dmg >= PM_WRECK); i++) { o0 = out(c); if (aim === 'nose') knock(C, c, k, 1, 0); else knock(C, c, k, S[i][0], S[i][1]); }
+    if (i > 1 && o0 < N) same.push(`${M.id} ${k} ${aim}: ${o0}/${N} before blow ${i}`);
+  }
+  check('equal hard and very hard blows to the end: every pane is out a blow before the one that ends the vehicle', !same.length, few(same));
   // the wear kept for the garage and the next start (wreckOf, wreckWear) carries the panes by their names; the garage's groups (paneG)
   const KO = C.MODELS.find(M => M.id === 'kolibri') || C.MODELS[0], a = car(C, KO); knock(C, a, C.PANE.big + 0.2, 0.05, -1);
   const w = C.wreckOf(a), b = car(C, KO); if (w) C.wreckWear(b, JSON.parse(JSON.stringify(w)));

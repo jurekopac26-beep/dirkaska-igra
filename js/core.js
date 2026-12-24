@@ -3916,7 +3916,7 @@ const Core = (function () {
     const d0 = c.dmg;
     c.dmg = Math.min(1, c.dmg + amt);
     const wz = c.wings ? c.wings.z : null, aw = amt * (wk || 1);
-    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); paneStep(c, 0); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
+    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); paneStep(c, d0 >= PANE.d0 ? amt : 0); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
     if (c.kt) ktHit(c, amt, lx, lz, d0);   // (the Kolibri's tyres)
     const M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
@@ -3957,13 +3957,16 @@ const Core = (function () {
   // damage, as ever: the garage's list, the saved wear) and everything the car drives by stay as they were, to the last bit.
   // A vehicle names its panes in its def: sipe: [{ id, g, lx, lz, k? }, ...] (model.panes): id its own name; g the group it belongs to
   // (0 windscreen, 1 rear, 2 left, 3 right: the zone whose damage breaks it the old way too); lx, lz where it is (fractions of the half
-  // length and the half width; lz < 0 the left); k the renderer's pane of it ('W', 'R', 'DL', 'DR', 'QL', 'QR'; without one its group's).
+  // length and the half width; lz < 0 the left); k the renderer's pane of it ('W', 'R', 'DL', 'DR', 'QL', 'QR', and 'EL', 'ER' a rear door's own glass; without one its group's).
   // A vehicle without a list: the four groups, one pane each (PANES0).
   // A big knock (one of PANE.big mean knocks of that model or more, hitsOf) breaks one whole pane more, the one nearest to the blow; by the
   // damage alone (many small knocks, a hard landing, the wear a car starts with) they go one by one from PANE.d0 to PANE.d1 of it, all of
   // them by then: before the traffic's wreck at 75 % (PM_WRECK), the windows' old 92 % and the wreck's 96 %. A wheel torn off (the end of the
-  // race, detachPart): the panes still whole go with that blow. A group broken the old way (c.winOut): all its panes
-  const PANE = { big: 3, d0: 0.5, d1: 0.72 };
+  // race, detachPart): the panes still whole go with that blow. The user's, 24. 12. 2026 (#2098, 8018473883): »šipe = vse razbite en udarec pred
+  // uničenjem (ne z istim udarcem)«: a blow that leaves the vehicle within one more like it of PANE.end (the damage a wheel can come off from,
+  // WRULE.d1; under the traffic's wreck, PM_WRECK) breaks all the panes still whole, so the blow that ends it finds none (only a first blow
+  // that wrecks a whole vehicle alone still takes them with it; a hard landing on a car half gone is such a blow, the wear a car starts with is not). A group broken the old way (c.winOut): all its panes
+  const PANE = { big: 3, d0: 0.5, d1: 0.72, end: 0.7 };
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
   const panesOf = (M) => (M && M.panes) || PANES0;
   // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
@@ -3973,13 +3976,14 @@ const Core = (function () {
     let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
     let need = Math.ceil(n * clamp((c.dmg - PANE.d0) / (PANE.d1 - PANE.d0), 0, 1) - 1e-9);
     if (lx != null && amt * hitsOf(c.m) >= PANE.big) { Q.n++; need = Math.max(need, out + 1); }
+    if (c.dmg + amt >= PANE.end) need = n;   // (one more blow like this one could be its last: none whole after this one)
     if (need > n) need = n;
     const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
     while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx != null ? Math.hypot(PL[i].lx - u, PL[i].lz - w) : i; if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
   }
   const sipeBad = (v) => { if (!Array.isArray(v) || v.length < 1 || v.length > 24) return 'sipe: a list of 1-24 panes';
-    for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR'].indexOf(q.k) < 0)
-      || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR }';
+    for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER'].indexOf(q.k) < 0)
+      || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR EL ER }';
     return ''; };
   // a spare wheel (a part's entry spare: 1; the user, 9. 11. 2026: »Rezervna kolesa ... naj se ob približno 50 % poškodovanem avtu začnejo
   // majati, kot da bodo kmalu odpadla, in nato pri 80 % odpadejo«): it comes off by the car's damage alone, whatever its zone or corner,
