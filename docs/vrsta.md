@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 (osnutek) | pripravljeno za pregled 24. 12.: na svežem `main` (po #2275 in #1753); samo garaža, modeli in dirka nespremenjeni. |
+| Garaža: zadnja stranska in drsna vrata, izrezana iz lupine samo v garaži (drugi del) | jure.kopac26 | `garaza/vrata-sipe-2-2412` | še ni PR | v delu 24. 12.: nad #2279; vsako vozilo z zadnjimi vrati jih odpre posebej, šipa v njih se spusti. |
 | Biķernieki, Latvija: ograje parka, zidovi, drevoredi in drobne stvari po OSM (do ~62 m) | jure.kopac26 | `dodelava/bikernieki-resnica` | #1832 (osnutek) | v delu 21. 12.: samo nove datoteke; trasa, obcestje in golden so v #1267, #1534 in #1548 |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
@@ -55,8 +56,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ponoči: svetlobni krogi tribun in snop žarometov | partyslo | `popravek/svetlobni-krogi`, `popravek/snop-zarometov` | #2245, #2248 | Osnutka (23. 12.). |
 | `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312e` | #2257 | Osnutek (23. 12.). |
 | Sled in oprijem po vrnitvi s trave ali peska (odločitev uporabnika 23. 12.) | jure.kopac26 | `fizika/sled-oprijem-2312` | #2140 | Osnutek brez oznake (23. 12.); čaka pregled in golden. |
-| Škoda iz dirke na avtu po cilju in v garaži do popravila, vsa vozila (prednostna naloga uporabnika 24. 12.) | jure.kopac26 | `garaza/skoda-vsi-2412` | #2282 | Osnutek (24. 12.): škoda in umazanija se hranita in kažeta tudi za nekupljen avto, ob KONEC IGRE vedno; zaslon avtov, streha KOLIBRI in test za vsa vozila. |
-| Avto v meniju enak kot v garaži: barva, številka, deli, črte, škoda in umazanija (naročilo uporabnika 24. 12.) | jure.kopac26 | `garaza/meni-kot-garaza-2412` | #2288 | Osnutek (24. 12.), zložen na #2282: dvorišče novega menija, slika avta in zaslon avtov rišejo avto iz garaže, takoj po vrnitvi iz garaže. Isto velja za poskusne profile garaže in na dirki (barva, deli, udrtine; vožnja enaka). |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1095, #1330, #1365, #1504, #1544 | Ready 1, osnutkov 4 (22. 12.). |
@@ -70,7 +69,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki C: izboljšave trkov (#1627): ogrodje, podatki o snovi, prikolica, beg, drsenje ob ograji | partyslo | `trki/c0-*`, `c1-*`, `c4-*`, `c5-*`, `c6-*` | #2148, #2151, #2153, #2157, #2171 | Osnutki (23. 12.), veriga nad #2148. |
 | Trki C2: odziv ograje po snovi (jeklo, beton, gume) | partyslo | `trki/c2-snov-odziv` | #2166 | Osnutek (23. 12.) na #2153; čaka pregled in c1. |
 | Trki C3: čelni trk v začetek zidu | partyslo | `trki/c3-celo-zidu` | #2169, #2252 | Osnutka (23. 12.); čaka #2153. |
-| Trki C7: Realistična v boksih (`KR_PIT`) | partyslo | `trki/c7-boksi` | #2162 | Osnutek (23. 12.); čaka #2151 in odgovor na kartico `trki-c-boksi-2312`. |
+| Trki C7: Realistična v boksih (`KR_PIT`) | partyslo | `trki/c7-boksi` | #2162 | Osnutek (23. 12.); kartica 72 odgovorjena (prosojni avti ostanejo), čaka #2151 in ponovni pregled. |
 | Trki C10: jedro za delitev udarca po spletu | partyslo | `trki/c10-splet-jedro` | #2155 | Osnutek (23. 12.), v igri še izklopljeno; čaka #2148 in c11. |
 | Trki C11: sporočilo o trku med telefonoma po spletu | partyslo | `trki/c11-splet-sporocilo` | #2167 | Osnutek (23. 12.) na #2155; čaka c10 in kartico `trki-c-splet-2312`. |
 | Trki C8: v Novi se zadeti avto v Realistični bolj zasuka | partyslo | `trki/c8-nova-zasuk` | #2208 | Osnutek (23. 12.) na #2157. |
