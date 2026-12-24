@@ -36,7 +36,7 @@ Cesta iz vasi Killar v dolini Pangi (Himačal Pradeš, Indija) ob reki Chenab pr
 Okolica (svoj graditelj `js/world-killar.js`, kopija graditelja Uncompahgra s svojo podobo, `UNK`):
 
 - **Himalaja**: jasno visokogorsko popoldne, sonce z jugozahoda nad Chenabom. Teren je iz pravega višinskega modela (12 m celice), raba tal iz ESA WorldCover: suha olivna in slamnata pobočja, sivo rjav skrilavec in gnajs (brez rdečkastih žil Uncompahgra), melišča. Ob prepadu je polica vrezana globlje v pobočje, pečina pod njo je višja.
-- **Gozd**: cedre deodar in borovci (temni, stožčasti), v vlažnejših kotih orehi in topoli (temnejše zeleni od trepetlik); grmičevje, šopi trave, kamenje ob cesti.
+- **Gozd** (odločitev `killar-drevesa` B, 24. 12. 2026): široke sivozelene cedre deodar, bori z golim deblom, orehi s široko okroglo krošnjo in ozki visoki topoli; oblike so po skici, delež vrst (četrtina iglavcev borov, dve petini listavcev topolov) je ocena. Drevesa stojijo na istih mestih in jih je enako veliko. Slika (levo prej, desno zdaj; 3000, 1200 m): `docs/slike/killar/drevesa-pred-po.webp`; grmičevje, šopi trave, kamenje ob cesti.
 - **Vas Killar in kmetije**: hiše po tlorisih iz OpenStreetMap, kamnite ali pobeljene, s temnim lesenim pasom med nadstropji in nizko streho iz barvane pločevine (rdeče, zelene, modre ali sive).
 - **Reka in potoki**: Chenab spodaj v dolini, Hangrung Nala pod mostom in Sansari Nala (OpenStreetMap), s tekočo vodo.
 - **Živali**: trope modrih ovac (bharal) po skalnih pobočjih in vaške koze; na jasah ob cesti kozorogi, ovce in himalajski črni medved (`js/world-zivali.js`).
@@ -57,7 +57,7 @@ Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste,
 - **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
 - **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
-- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
+- **Čaka odločitev ali vir**: kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
 
 ### Druga faza: bolj podobno resnici (23. 12. 2026)
 

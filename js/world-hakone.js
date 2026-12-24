@@ -1044,10 +1044,10 @@
         [-3933.8, 2287.3], [-3930.7, 2279], [-3926.7, 2269.4], [-3906, 2220.5]],
         4.75, 20170, 20240, 82, 0.065, 0.02);
 
-      // the footbridge: a closed corridor on the line of OpenStreetMap's way across the road, from the house on the railway's side to the big building
-      // across the road (the game's road is wider than the real one and its buildings stand back off it: the corridor is that much longer)
-      {
-        const ax = -146.8, az = 109.7, bx = -136, bz = 120.2, l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, rot = Math.atan2(uz, ux);
+      // the two footbridges: closed corridors on the lines of OpenStreetMap's ways across the road, the first from the house on the railway's side to the big
+      // building across the road, the second (the user's choice of 24. 12. 2026) 100 m before it, by the station's long building (the game's road is wider than the real one and its buildings stand back off it: the corridor is that much longer)
+      const footbridge = (ax, az, bx, bz) => {
+        const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, rot = Math.atan2(uz, ux);
         const wallC = [0.86, 0.82, 0.72], glassC = [0.2, 0.25, 0.3], roofC = [0.3, 0.33, 0.38];
         const at = (u, v) => [ax + ux * u - uz * (v || 0), az + uz * u + ux * (v || 0)];
         const inB = (u, v) => { const p = at(u, v); return out.bldBoxes.some((bb) => { const dx = p[0] - bb[0], dz = p[1] - bb[1], c = Math.cos(bb[4]), s = Math.sin(bb[4]); return Math.abs(dx * c + dz * s) < bb[2] / 2 && Math.abs(dz * c - dx * s) < bb[3] / 2; }); };
@@ -1064,8 +1064,10 @@
         box(g, cm[0], y0 + 2.65, cm[1], Lc + 0.3, 0.22, 3.7, rot, roofC);
         for (const [u, inside, dir] of [[u0, eA[1], -1], [u1, eB[1], 1]]) { if (inside) continue; const p = at(u + dir * 1.8), gy = vrGround(p[0], p[1]) - 0.6;
           box(g, p[0], gy, p[1], 3.6, y0 + 3 - gy, 3.8, rot, wallC, null, true); box(g, p[0], y0 + 1.25, p[1], 3.66, 1.05, 2.4, rot, glassC, null, true); box(g, p[0], y0 + 3, p[1], 4.2, 0.24, 4.4, rot, roofC); exclPush(p[0], p[1], 4); }
-        out.marks.nadhod = { u0, u1, y0, a: eA[1], b: eB[1] };
-      }
+        return { u0, u1, y0, a: eA[1], b: eB[1] };
+      };
+      out.marks.nadhod = footbridge(-146.8, 109.7, -136, 120.2);   // (way 558920262)
+      out.marks.nadhod2 = footbridge(-85.5, 40.2, -69.9, 47.7);   // (way 558920253)
     }
 
     if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
