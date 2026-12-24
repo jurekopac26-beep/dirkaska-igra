@@ -518,12 +518,15 @@
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, way: [] };
     lbWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'lombok service roads', st, (rb) => lbParkSlabs(o, rb, st));
     lbWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'lombok dirt tracks', st);
+    // (the lowest ground under a building's walls, every ~4 m: a long wall over a dip between its corners stood in the air)
+    const lowest = (x, z, L, W, c, s) => { let m = 1e9; for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (let n = Math.ceil(A / 4), q = 0; q <= n; q++) for (const sd of [-0.5, 0.5]) { const u = (q / n - 0.5) * A, a = e ? sd * B : u, b = e ? u : sd * B; m = Math.min(m, nrGround(x + a * c - b * s, z + a * s + b * c)); } return m; };
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9, yh = -1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const g = nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2); y = Math.min(y, g); yh = Math.max(yh, g); }
       const g = scen.get(x, z), H = Math.max(h, yh - y + 3), top = y + H, wall = WALL[Math.floor(R() * 2)], roof = ROOF[Math.floor(R() * 2)];
-      box(g, x, y - 0.4, z, L, H + 0.4, W, rot, wall, roof, true);
+      const y0 = lowest(x, z, L, W, c, s) - 0.4;
+      box(g, x, y0, z, L, top - y0, W, rot, wall, roof, true);
       box(g, x, top, z, L + 1.2, 0.25, W + 1.2, rot, [0.8, 0.8, 0.78], roof);   // (the roof's slab, its eaves 0.6 m out)
       for (let f = 0; f < Math.max(1, Math.round(h / 3.3)); f++) for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (const sd of [-1, 1]) {   // (plain windows by the storey: the fronts are not in the sources)
         const nw = Math.floor((A - 1.2) / 3.6), wy = top - 1.9 - f * 3.2;
@@ -542,7 +545,8 @@
       const [x, z, L, W, deg, q] = pb.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       const top = T.elevAt((((T.startS + q) % T.len) + T.len) % T.len).y + 8.25;
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, top - y + 0.4, W, rot, PW, PR, true);
+      const y0 = lowest(x, z, L, W, c, s) - 0.4;
+      box(scen.get(x, z), x, y0, z, L, top - y0, W, rot, PW, PR, true);
       const nk = Math.max(1, Math.round(L / W));   // (circles along a long block: none reach the garages or the pit lane)
       for (let j = 0; j < nk; j++) { const f = ((j + 0.5) / nk - 0.5) * L, ex = x + c * f, ez = z + s * f, r = Math.hypot(L / nk, W) / 2; exclPush(ex, ez, r + 1); CR.avoid(ex, ez, r); }
       st.buildings++;
@@ -563,6 +567,7 @@
     lombok: { ban: LB_BAN, at: LB_AT, nums: 17, numC: ['#ce1126', '#fff', '#fff'], shirts: LB_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.02, 0.86], gravel: false, noVid: true,
       pitBox: [-217, 120, -1], mow: 0.25,   // (the pit building on the left of the main straight, its garages along OSM's building (-216.7 .. 120.9 m), its paddock half: LK.extra; fainter mowing stripes; no farms by the circuit)
       woods: LB_WOODS, extra: lbExtra, ground: lbGround, lane: true, fl: { id: ID }, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      kerbMin: 8, roEnd: 2,   // (no scrap of a kerb shorter than 8 m, the picture only; no wedge of grass between the edge line and the run-off's asphalt where a kerb ends: 2 m is one sample, the run-offs' own ends stay as Core has them)
       pad: lbPad, padTrees: (x, z) => !!lbPad0 && lbPad0(x, z, 0) === 0,   // (the streams' swales cut into the plain; trees on their banks, not on the pit complex's pad)
       flags: { stand: [{ id: 0.8, rb: 0.2 }, { id: 0.7, tm: 0.15, rb: 0.15 }], ga: { id: 0.8, tm: 0.2 }, camp: { id: 0.85, tm: 0.15 }, pole: 'id', podium: 'id' },
       vid: [], poles: [-240, 130, 1], runoff: ['LOMBOK', 'KUTA', 'INDONESIA'], straight: [-300, 140, 1],
