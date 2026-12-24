@@ -28,6 +28,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [15.5, -245, 195, -95, 100],   // pit lane right of the pit straight: [centre offset to the right, from, to, the player's box, a long way in] (metres from the start line)
     pitRow: [-140, 140],                // the first and the last box (the crews in the first 13, as many garages as boxes)
     walls: [[360, 860, 1, 1.5]],        // the support pit lane's wall on the way down to Eau Rouge, 1.5 m past the road edge (the lane and its garages behind it)
+    // the tyre wall and its fence on the left, inside the last chicane's second bend (6640-6666 m after the start line): a straight line to the end of the white
+    // rail by the road (the user's decision of 24. 12. 2026, answer B). The course is an estimate: OpenStreetMap has no wall there
+    barLine: [[6638, 6664, -1]],
     // run-offs as at a top-category circuit: asphalt where the barriers stand far out (Core: they drive as asphalt), gravel where OpenStreetMap has
     // it (natural=sand / surface=gravel areas, measured every 5 m), up to the barriers here (at Blanchimont, 5190-5640 m left and 5690-6340 m right, in
     // its full width: the user's choice of 23. 12. 2026); outside Raidillon the gravel of the 2022 rebuild (not
