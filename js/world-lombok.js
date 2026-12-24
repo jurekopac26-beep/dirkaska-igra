@@ -133,7 +133,7 @@
   //      none within 1.5 m past them, under the grandstands and their concourses, end paths and gates, or by the service roads and dirt
   //      tracks, which cross them on low embankments; ending at the culverts' mouths), their beds (LB_STR), concrete headwalls at the
   //      culverts' mouths, low parapets where the roads cross them on bridges (def.sk.brg: OSM's bridge=yes) ----
-  const LB_STR = 'a';   // (awaiting the choice, docs/slike/lombok/po-*: a a dry bed of sand and pebbles at the end of the dry season, damp edges; b a trickle of brown water on a muddy bed; c the trickle, greener banks, bushes)
+  const LB_STR = 'c';   // (the user's choice, 24 Dec 2026; a a dry bed of sand and pebbles at the end of the dry season, damp edges; b a trickle of brown water on a muddy bed; c the trickle, greener banks, bushes)
   const LB_R = 12, LB_R1 = 3.5, LB_DEEP = 1, LB_C = 16, LB_NONE = [];
   const lbKey = (ci, cj) => (ci + 2048) * 4096 + (cj + 2048);
   const lbHash = () => { const m = new Map(); return {
@@ -567,7 +567,7 @@
     lombok: { ban: LB_BAN, at: LB_AT, nums: 17, numC: ['#ce1126', '#fff', '#fff'], shirts: LB_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.02, 0.86], gravel: false, noVid: true,
       pitBox: [-217, 120, -1], mow: 0.25,   // (the pit building on the left of the main straight, its garages along OSM's building (-216.7 .. 120.9 m), its paddock half: LK.extra; fainter mowing stripes; no farms by the circuit)
       woods: LB_WOODS, extra: lbExtra, ground: lbGround, lane: true, fl: { id: ID }, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view)
-      kerbMin: 8, roEnd: 2,   // (no scrap of a kerb shorter than 8 m, the picture only; no wedge of grass between the edge line and the run-off's asphalt where a kerb ends: 2 m is one sample, the run-offs' own ends stay as Core has them)
+      kerbMin: 8, roTaper: [14, 10],   // (no scrap of a kerb shorter than 8 m; roTaper, the user's choice, 24 Dec 2026: the asphalt run-offs' ends widen over 14 m, the green band goes round a kerb over 10 m, as on Buriram, no wedge of grass where a kerb ends; the picture only: the grip stays Core's, so a few metres of the drawn grass at the ends hold like asphalt)
       pad: lbPad, padTrees: (x, z) => !!lbPad0 && lbPad0(x, z, 0) === 0,   // (the streams' swales cut into the plain; trees on their banks, not on the pit complex's pad)
       flags: { stand: [{ id: 0.8, rb: 0.2 }, { id: 0.7, tm: 0.15, rb: 0.15 }], ga: { id: 0.8, tm: 0.2 }, camp: { id: 0.85, tm: 0.15 }, pole: 'id', podium: 'id' },
       vid: [], poles: [-240, 130, 1], runoff: ['LOMBOK', 'KUTA', 'INDONESIA'], straight: [-300, 140, 1],
