@@ -6,6 +6,8 @@
 //  2. the stock detail such a part stands in for is not drawn (the SAMUM's rear wheels in the body, the stock wing, its flap and pylon)
 //  3. the wheels turn, the front ones steer, a wheel off is hidden and its piece has the same rims; a lost wing is hidden, a refit brings both back
 //  4. a car without parts has no layer and the stock geometries
+//  6. (K273) a caved-in roof (roofDmg 0.3 to 1; both ways of the damage, Nastavitve xBody) takes what stands on it down with it: the SAMUM's
+//     wing never hangs over the roof nor sinks into it; a pit repair brings both home
 //  5. what the garage's menu offers these cars has a place on them, or is one of VEDNO below (a level or a tyre, no part of a shape)
 //   node tests/browser/deli-stara-dirka.test.mjs [truck|lm|formula]   (one car alone; none: all three)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -31,8 +33,10 @@ try {
           if (e === 'platisca') { const W = v.wf.concat(v.wr), at = (w) => w.geometry.attributes.position.count;
             if (W.length !== 4 || W.some(w => !w.visible || w.geometry === w0 || at(w) < 300)) out.bad.push(e + k); seen.add(at(W[0]) + ':' + W[0].geometry.attributes.position.array.slice(0, 3000).reduce((a, b, i) => a + b * (i % 97), 0).toFixed(3));
             if (v.body.geometry.userData.wr) out.bad.push('stock rear wheels in the body' + k);
+            if (id === 'truck' && v.body.geometry.attributes.position.count !== n0 - body0.userData.wr.reduce((s, w) => s + w.b - w.a, 0)) out.bad.push('double rear wheels' + k);   // (their triangles gone, not the mark alone)
           } else if (e === 'krilo' && v.fp) { const w = v.fp.parts.bumperR; w.geometry.computeBoundingBox(); const b = w.geometry.boundingBox;
             if (!w.visible || w.geometry === wing0 || w.name !== 'deli:krilo' + k || tris(w) < 12 || b.max.x - b.min.x < 0.1 || b.max.z - b.min.z < 0.6) out.bad.push(e + k);
+            if (L.ids.krilo) out.bad.push('double wing' + k);   // (the wing's own mesh draws it: never the layer too)
             if (v.fp.flap.children.length) out.bad.push('stock flap' + k); if (id === 'formula' && v.body.geometry.attributes.position.count !== n0 - 36) out.bad.push('stock pylon' + k);
           } else { const want = Render.deliMesh(M, e, k, P.color); if (!want) continue; want.traverse(o => o.geometry && o.geometry.dispose());
             let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [a, b] of L.ids[e] || []) for (let i = a; i < b; i++) { x0 = Math.min(x0, pa[i * 3]); x1 = Math.max(x1, pa[i * 3]); y0 = Math.min(y0, pa[i * 3 + 1]); y1 = Math.max(y1, pa[i * 3 + 1]); z0 = Math.min(z0, pa[i * 3 + 2]); z1 = Math.max(z1, pa[i * 3 + 2]); }
@@ -44,6 +48,24 @@ try {
     T.check(`${id}: without parts no layer, the stock body and wheels`, r.id === id && r.stock, JSON.stringify(r).slice(0, 300));
     T.check(`${id}: every offered part drawn in the race, the stock one it replaces not (${r.els} parts, ${r.opts} options)`, r.opts === r.els * 16 && !r.bad.length, r.bad.slice(0, 14).join(' ') || r.list);
     T.check(`${id}: the 16 rims are different`, r.looks >= 14, String(r.looks));
+    if (id === 'truck') { const c = await page.evaluate(async () => {
+      const g = window.__game, P = g.race.player, wait = () => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))), pos = (o) => o.geometry.attributes.position.array, out = [];
+      // the body's height under (x, z), the highest triangle up to 8 cm over y
+      const top = (a, x, y, z) => { let h = -9; for (let o = 0; o < a.length; o += 9) { const d = (a[o + 5] - a[o + 8]) * (a[o] - a[o + 6]) + (a[o + 6] - a[o + 3]) * (a[o + 2] - a[o + 8]); if (Math.abs(d) < 1e-9) continue;
+        const l1 = ((a[o + 5] - a[o + 8]) * (x - a[o + 6]) + (a[o + 6] - a[o + 3]) * (z - a[o + 8])) / d, l2 = ((a[o + 8] - a[o + 2]) * (x - a[o + 6]) + (a[o] - a[o + 6]) * (z - a[o + 8])) / d, l3 = 1 - l1 - l2; if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+        const t = l1 * a[o + 1] + l2 * a[o + 4] + l3 * a[o + 7]; if (t <= y + 0.08 && t > h) h = t; } return h; };
+      if (g.pause) g.pause();
+      for (const body of [0, 1]) for (const n of [1, 4, 7, 12, 16]) { Render.setCrash({ body }); P.roofDmg = 0; P.deli = { krilo: n }; Render.attachRace(g.race); let v = Render.viewOf(P); const r0 = pos(v.oldDeli.mesh).slice(), b0 = pos(v.body).slice(), feet = [];
+        for (const [a, b] of v.oldDeli.ids.krilo) for (let i = a; i < b; i++) { const h = r0[i * 3 + 1] - top(b0, r0[i * 3], r0[i * 3 + 1], r0[i * 3 + 2]); if (h > -0.02 && h < 0.03) feet.push([i, h]); }
+        const e = { body, n, feet: feet.length, gap: [], sunk: 0 };
+        for (const rd of [0.3, 0.6, 1]) { P.roofDmg = rd; await wait(); v = Render.viewOf(P); const r = pos(v.oldDeli.mesh), b = pos(v.body), d = feet.map(([i, h]) => r[i * 3 + 1] - top(b, r[i * 3], r[i * 3 + 1], r[i * 3 + 2]) - h); e.gap.push(+Math.min(...d).toFixed(3), +Math.max(...d).toFixed(3)); e.sunk = +(feet.reduce((s, [i]) => s + r0[i * 3 + 1] - r[i * 3 + 1], 0) / feet.length).toFixed(3); }
+        if (n === 1 || n === 12) { P.dmg = 0.5; P.pitState = 'repair'; P.pitDur = 4; P.pitT = 0.04; await wait(); P.pitT = 0.75 * P.pitDur; await wait(); const w = Render.viewOf(P), far = (a, b) => a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);   // (the bodywork's share over, REPAIR.body, the car not yet built afresh)
+          e.home = w === v && w.rep ? +Math.max(far(pos(w.oldDeli.mesh), r0), far(pos(w.body), b0)).toFixed(4) : 'no repair'; P.pitState = null; P.pitT = 0; P.dmg = 0; await wait(); }
+        out.push(e); }
+      Render.setCrash({ body: 0 }); P.roofDmg = 0; return out; });
+      for (const body of [0, 1]) { const q = c.filter(e => e.body === body);
+        T.check(`truck: the wing goes down with a caved-in roof (${body ? 'nov način' : 'the default way'}), 2.5 cm off it at most`, q.length === 5 && q.every(e => e.feet >= 12 && e.sunk > 0.03 && e.gap.every(x => Math.abs(x) <= 0.025)), JSON.stringify(q));
+        T.check(`truck: a pit repair brings the wing and the roof home (${body ? 'nov način' : 'the default way'})`, q.filter(e => e.home < 1e-3).length === 2, JSON.stringify(q.map(e => e.home))); } }
     const m = await page.evaluate(async (id) => {
       const g = window.__game, P = g.race.player, wait = () => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))), d = { platisca: 3 }; if (P.m.def.mounts.krilo) d.krilo = 12;
       P.deli = d; Render.attachRace(g.race); if (g.resume) g.resume(); let v = Render.viewOf(P); const st = (w) => { w.updateMatrix(); return Array.from(w.matrix.elements, x => +x.toFixed(4)).join(); };

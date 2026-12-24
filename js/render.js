@@ -2602,6 +2602,34 @@ const Render = (function () {
       for (const [i0, i1] of O.ids[id]) for (let k = i0; k < i1; k++) for (let q = 0; q < 3; q++) a[k * 3 + q] = on ? O.rest[k * 3 + q] : O.rest[i0 * 3 + q]; }
     A.needsUpdate = true;
   }
+  // a race's layer with its caved-in roof (crumpleRoof, xRoofApply; a0: the body's positions before that step): every vertex over a triangle
+  // of the shell that moved goes with the point under it, keeping its height over it; one past the roof's edge with its option's nearest
+  // that has the roof under it (within 30 cm). The wing goes down whole, as a kit's (noCrush), rolled with the roof under its feet
+  // (a low lip, under 10 cm, lies on it and bends with it).
+  // Kept where there is no roof under it (a boot's wing, the doors, the bonnet); the repair brings it home (oldDeliHome)
+  function oldDeliRoof(v, a0) {
+    const O = v.oldDeli, a1 = v.body.geometry.attributes.position.array, og = O.mesh.geometry, A = og.attributes.position, b = A.array, T = [], tr = new Set(), P = [0, 0, 0];
+    let ym = Infinity; for (let o = 0; o + 8 < a0.length; o += 9) { let ch = false; for (let q = 0; q < 9 && !ch; q++) ch = a0[o + q] !== a1[o + q]; if (!ch) continue;
+      const d = (a0[o + 5] - a0[o + 8]) * (a0[o] - a0[o + 6]) + (a0[o + 6] - a0[o + 3]) * (a0[o + 2] - a0[o + 8]); if (Math.abs(d) < 1e-9) continue;   // (upright in plan: nothing lies on it)
+      T.push([o, d, Math.min(a0[o], a0[o + 3], a0[o + 6]), Math.max(a0[o], a0[o + 3], a0[o + 6]), Math.min(a0[o + 2], a0[o + 5], a0[o + 8]), Math.max(a0[o + 2], a0[o + 5], a0[o + 8])]); ym = Math.min(ym, a0[o + 1], a0[o + 4], a0[o + 7]); }
+    // the move of the shell under (x, y, z) into P, the highest triangle not over it (3 cm); returns the height over it, or -1: none
+    const under = (x, y, z) => { let h = -Infinity; for (const [o, d, x0, x1, z0, z1] of T) { if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+      const l1 = ((a0[o + 5] - a0[o + 8]) * (x - a0[o + 6]) + (a0[o + 6] - a0[o + 3]) * (z - a0[o + 8])) / d, l2 = ((a0[o + 8] - a0[o + 2]) * (x - a0[o + 6]) + (a0[o] - a0[o + 6]) * (z - a0[o + 8])) / d, l3 = 1 - l1 - l2; if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const t = l1 * a0[o + 1] + l2 * a0[o + 4] + l3 * a0[o + 7]; if (t > y + 0.03 || t <= h) continue; h = t; for (let q = 0; q < 3; q++) P[q] = l1 * (a1[o + q] - a0[o + q]) + l2 * (a1[o + 3 + q] - a0[o + 3 + q]) + l3 * (a1[o + 6 + q] - a0[o + 6 + q]); }
+      return h > -Infinity ? Math.max(0, y - h) : -1; };
+    if (T.length) for (const id in O.ids) { if (O.off[id]) continue; const on = [], out = [];   // (on: x, y, z, its move, its height over the roof, its index)
+      for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { const x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2]; if (y < ym - 0.03) continue; const h = under(x, y, z); if (h >= 0) on.push([x, y, z, P[0], P[1], P[2], h, i]); else out.push(i); }
+      if (!on.length) continue;
+      if (id === 'krilo') { let hl = Infinity, y0 = Infinity, y1 = -Infinity, n = 0, mz = 0, md = 0, szz = 0, szd = 0; for (const e of on) hl = Math.min(hl, e[6]); if (hl > 0.1) continue;
+        for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { y0 = Math.min(y0, b[i * 3 + 1]); y1 = Math.max(y1, b[i * 3 + 1]); }
+        if (y1 - y0 >= 0.1) { const F = on.filter(e => e[6] < hl + 0.03);   // (the feet; none on the roof: it stays)
+        for (const e of F) { n++; mz += e[2]; md += e[4]; } mz /= n; md /= n; for (const e of F) { szz += (e[2] - mz) ** 2; szd += (e[2] - mz) * (e[4] - md); } const k = szz > 1e-6 ? clamp(szd / szz, -0.1, 0.1) : 0;
+        for (const [i0, i1] of O.ids[id]) for (let i = i0; i < i1; i++) { b[i * 3 + 1] += md + k * (b[i * 3 + 2] - mz); } A.needsUpdate = true; continue; }
+        for (let j = on.length - 1; j >= 0; j--) if (on[j][6] > 0.1) out.push(on.splice(j, 1)[0][7]); }   // (its edge past the roof's, over the rear window: with the roof)
+      for (const i of out) { let m = null, dm = 0.09; for (const e of on) { const d = (e[0] - b[i * 3]) ** 2 + (e[1] - b[i * 3 + 1]) ** 2 + (e[2] - b[i * 3 + 2]) ** 2; if (d < dm) { dm = d; m = e; } } if (m) on.push([0, 0, 0, m[3], m[4], m[5], -1, i]); }
+      for (const e of on) { const i = e[7]; for (let q = 0; q < 3; q++) b[i * 3 + q] += e[3 + q]; tr.add((i / 3) | 0); } }
+    if (tr.size) { A.needsUpdate = true; refacet(og, tr); }
+  }
   function oldDeliHome(v, R, k) {
     const O = v.oldDeli; if (!O || !O.rest) return; const A = O.mesh.geometry.attributes.position, a = A.array, MO = v.car.m.def.mounts;
     R.oD = R.oD || a.slice(); const skip = new Uint8Array(a.length / 3);
@@ -2889,13 +2917,15 @@ const Render = (function () {
   // (crushOf: fading out over 15 cm in x, 10 cm in z; none: nothing: a kart, the formula), over 58 % of the body's height. A kit body (KIT
   // API v1): never its noCrush ranges (they sit on the roof under them and go down with it, whole: a deflector, a light bar), the lining
   // under the roof following its twin in the shell (3 cm under it, as built: no headliner left hanging over a crushed roof); the cabin and
-  // the floor stay put. (One of the 11: its spoiler, wing and cage behind the roof stay as they are)
+  // the floor stay put. (One of the 11: its spoiler, wing and cage behind the roof stay as they are; the garage's parts laid on it go down
+  // with the roof: oldDeliRoof)
   function crumpleRoof(v, amt) {
     const geo = v.body.geometry, pos = geo.attributes.position, a = pos.array, ca = geo.attributes.color ? geo.attributes.color.array : null, U = geo.userData, kit = !!U.kit;
     if (!geo.boundingBox) geo.computeBoundingBox();
     const bb = geo.boundingBox, H = bb.max.y - bb.min.y, y0 = bb.min.y + H * 0.58, hz = Math.max(-bb.min.z, bb.max.z), tris = new Set();
     const n = kit ? U.outerN : pos.count;   // (a kit body: the outer shell; its lining follows below)
     const C = crushOf(v); if (!C) return;
+    const a0 = v.oldDeli && v.oldDeli.rest ? a.slice() : null;
     const nc = kit ? kitMask(U, 'noCrush') : null, D = kit ? new Float32Array(n * 3) : null, moved = kit ? new Uint8Array(n) : null, dv = kit && v.kit ? v.kit.deadV : null;   // (dv: the parts this car has lost, collapsed: never moved again)
     for (let k = 0; k < n; k++) {
       const x = a[k * 3], y = a[k * 3 + 1], z = a[k * 3 + 2];
@@ -2923,6 +2953,7 @@ const Render = (function () {
     }
     pos.needsUpdate = true; if (ca) geo.attributes.color.needsUpdate = true;
     refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
+    if (a0) oldDeliRoof(v, a0);
   }
   // glass panes of this car's body, grouped: 0 windscreen, 1 rear window, 2 left, 3 right (found by the glass colours)
   function findGlass(v) {
@@ -9460,7 +9491,7 @@ const Render = (function () {
   }
   // the field onto the body: each point's move now less what it last put on (its own take-back, apart from the clusters')
   function xRoofApply(v, xc) {
-    const rf = xc.rf, G = rf.G, geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set();
+    const rf = xc.rf, G = rf.G, geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set(), a0 = v.oldDeli && v.oldDeli.rest ? a.slice() : null;
     const dead = (i) => (dv && dv[i]) || (nd && nd[i]);   // (as xApply: torn, lost, a gone pane never moved again)
     for (let e = 0; e < G.nS; e++) {   // the shell: down by L Φ W (Φ rises with the field: dΦ/dP >= 0.6), pulled in at the rails by half of it (of lp Φ W: smooth; the Kolibri's by XT_PULL of it, G.pk)
       const P = xRoofP(rf, G.ss[e], G.st[e]), ph = clamp(P * (0.85 + 0.3 * G.g1[e]) + 0.25 * P * P * (G.kc[e] - 0.5), 0, 1), d = G.L[e] * (G.jg ? clamp(ph * (0.55 + 0.9 * G.jg[e]), 0, 1) : ph) * G.W[e]; rf.d[e] = d;   // (the Kolibri's down crumpled, G.jg: never past its limit; drawn in smooth)
@@ -9487,7 +9518,7 @@ const Render = (function () {
       const da = A - rf.ra[r], db = Bt - rf.rb[r]; if (Math.abs(da) + Math.abs(db) < 1e-7) continue;
       for (const [s0, s1] of Q.ranges) for (let i = s0; i < s1; i++) if (!dead(i)) a[i * 3 + 1] -= da + db * R[i * 3];   // (rigid: no refacet)
       rf.ra[r] = A; rf.rb[r] = Bt; }
-    xRoofDec(v, rf);
+    xRoofDec(v, rf); if (a0) oldDeliRoof(v, a0);
     xTouched(v, xc, geo, tris); rf.due = 0;
   }
   // the height of triangle t (positions a) over (x, z) in plan; null: not over it
