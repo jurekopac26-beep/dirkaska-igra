@@ -9667,10 +9667,11 @@ const Garage3D = (function () {
      back in the very frame the turn ends, so the picture at rest is the same as ever. A device that keeps up never gets here.
      want: what the last turn needed (the next one starts a step above it, and so finds its way back up); off: at the floor and no
      faster (a0: the gap at the full one): the pixels are not what is slow here, left alone for good. */
-  const ADR = { pr: 1, k: 1, want: 1, n: 0, sum: 0, a0: 0, off: false, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
+  // (blank: the canvas made anew and so empty until the next frame is drawn: that one is never left out, frame())
+  const ADR = { blank: false, pr: 1, k: 1, want: 1, n: 0, sum: 0, a0: 0, off: false, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
   function adrSet(k) {
     ADR.k = k; ADR.n = -2; ADR.sum = 0;   // (the two frames after the change not counted: the buffers made anew)
-    const pr = ADR.pr * k; renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+    const pr = ADR.pr * k; renderer.setPixelRatio(pr); renderer.setSize(W, H, false); ADR.blank = true;
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
     REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
     fxScale(); sizePost();
@@ -9689,7 +9690,7 @@ const Garage3D = (function () {
   function resize(w, h, pr) {
     W = Math.max(2, w); H = Math.max(2, h); ADR.pr = pr; ADR.k = 1; ADR.n = 0; ADR.sum = 0;
     { const v = W / H > AWIDE ? WIDE : FIRST; if (v !== HV) { const dy = rig.yaw - HV.yaw, at = !busy && Math.abs(Math.atan2(Math.sin(dy), Math.cos(dy))) < 1e-6 && ['pitch', 'dist', 'tx', 'ty', 'tz', 'fov'].every(k => Math.abs(rig[k] - HV[k]) < 1e-6); HV = v; if (at) Object.assign(rig, HV); } }   // (the home view of this screen; the camera there if it stood at the other's (its yaw by the angle: turned round whole times, as camTo leaves it, it is there too))
-    renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+    renderer.setPixelRatio(pr); renderer.setSize(W, H, false); ADR.blank = true;
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
     REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
     if (SPV.on && !busy && cur) Object.assign(rig, underView(cur, lift));   // (from below: aimed again for this screen)
@@ -9800,7 +9801,8 @@ const Garage3D = (function () {
     WK.still = false; if (WK.jobs.length && !WK.on) { WK.on = true; setTimeout(workStep, 0); }   // (the steps of what is being built: in a task of their own after this frame)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
-    if (noDraw || (WK.swap && !WK.swap.done && !tc && performance.now() - swapT < 250)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car)
+    if (noDraw || (WK.swap && !WK.swap.done && !tc && !ADR.blank && performance.now() - swapT < 250)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car)
+    ADR.blank = false;
     const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
     // the mirror first, with the last frame's shadow map; then the main pass draws the shadow map when it is due (with the main camera's
