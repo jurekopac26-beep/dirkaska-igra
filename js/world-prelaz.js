@@ -1355,6 +1355,7 @@
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 1.6) continue;
           if (excluded(x, z) || inLake(x, z)) continue;
           const ny = 1 / Math.sqrt(1 + sl * sl); if (plSnow(x, z, y0 + base, ny, 0, 0) > 0.35) continue;
+          if (kind < 2 && L.brezTrave && L.brezTrave(x, z)) continue;   // (Darvaz: no tuft in the brook)
           if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.45 + r3 * 0.5, 0.25 + r4 * 0.3, [0.92 + r2 * 0.16, 0.95 + r3 * 0.1, 0.9 + r4 * 0.16]);
           else if (kind === 1) pk[1].add(x, y0 - 0.06, z, r2 * TAU, 0.4 + r3 * 0.6, 0.25 + r4 * 0.25, flowerC[Math.floor(r4 * flowerC.length)]);
           else { const q = rc[Math.floor(r2 * rc.length)], k = (0.85 + r3 * 0.3) / 0.62, dp = L.skaleV && kind === 2 ? 1.35 * sl * (0.6 + r3 * 1.8) : 0;   // (L.skaleV: a block on a slope reaches as much deeper, its top where it was)
@@ -1382,19 +1383,22 @@
          ground, the top by three quarters. The same corners, the same random numbers: no vertices or draw calls of its own */
       const seat = !L.skaleV ? (g) => g : (g, x, z, yb, yt) => { const y0 = caGround(x, z), mv = (p) => { const t = clamp((p[1] - yb) / (yt - yb), 0, 1); return [p[0], p[1] - 0.35 * (1 - t) + (1 - 0.25 * t) * (caGround(p[0], p[2]) - y0), p[2]]; };
         return { quadO: (a, b, c, d, col, inn) => g.quadO(mv(a), mv(b), mv(c), mv(d), col, mv(inn)), triO: (a, b, c, col) => { a = mv(a); b = mv(b); c = mv(c); g.triO(a, b, c, col, [a[0], Math.min(a[1], b[1], c[1]) - 50, a[2]]); } }; };
+      // (P.nagib0, Darvaz: the slope before the pass's own shaping of the ground: what decides where a rock stands, so the random sequence and the rocks'
+      // places stay. L.skaleV: a rock at most as wide as the room to the rail, dd the way to the barrier line; 1.15: the corners' jitter)
+      const slRV = P.nagib0 || caSlope, kRail = (r, dd) => L.skaleV ? Math.min(1, (dd - 0.5) / (r * 1.15)) : 1;
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RV() > 0.32) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
-        const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
-        rock(seat(naSR(x, z) ? off : scen.get(x, z), x, z, y - sz * 0.1, y + sz * 0.58), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
+        const y = caGround(x, z), sl = slRV(x, z), c = vrLC(x, z), kb = kRail(sz * 1.25, vrNear(x, z).dd); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
+        rock(seat(naSR(x, z) ? off : scen.get(x, z), x, z, y - sz * 0.1, y + sz * 0.58), x, y + sz * 0.3, z, sz * 1.25 * kb, sz, sz * kb, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)
-        const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
+        const sl = slRV(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          const go = naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) || (L.skaleV && inLake(qx, qz)) ? off : g, ry = r0 * (0.4 + RV() * 0.3), yc = qy + r0 * 0.15, kr = L.skaleV ? 1 / Math.hypot(1, caSlope(qx, qz)) : 1;   // (L.skaleV: none in the river; as long along the slope as elsewhere on the flat)
+        for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz), dd = vrNear(qx, qz).dd; if (dd < r0 + 1) continue;
+          const go = naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) || (L.skaleV && inLake(qx, qz)) ? off : g, ry = r0 * (0.4 + RV() * 0.3), yc = qy + r0 * 0.15, kr = L.skaleV ? Math.min(1 / Math.hypot(1, caSlope(qx, qz)), kRail(r0 * 1.3, dd)) : 1;   // (L.skaleV: none in the river; as long along the slope as elsewhere on the flat)
           rock(seat(go, qx, qz, yc - 0.4 * ry, yc + 0.22 * ry), qx, yc, qz, r0 * 1.3 * kr, ry, r0 * (0.8 + RV() * 0.4) * kr, RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;

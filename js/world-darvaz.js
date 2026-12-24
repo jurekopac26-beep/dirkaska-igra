@@ -9,7 +9,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { box, caGround, vrDist } = API;
+  const { box, caGround, caSlope, vrDist } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
   API.PL_LOOK.darvaz = {
@@ -64,9 +64,16 @@
     // under the water the slope goes on down as steep as above it, not flat to the bed at once: the water's edge crosses even triangles, no small teeth
     for (const k of at) { const u = G.h[k] - M.h; if (u < 0) G.h[k] = M.h + u * (1 - 0.55 * Math.max(u, -5)); }
   }
+  // no shrub reaching over the stream and no tuft in it (no random draws of their own: every other one stays)
+  const vPotoku = (x, z, r) => !!BED && BED.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.6 + r);
+  LOOK.tree = (x, z, c, sp, hgt, wid, col) => (vPotoku(x, z, wid * 0.5) ? null : [sp, hgt, wid, col]);
+  LOOK.brezTrave = (x, z) => vPotoku(x, z, 0);
   LOOK.pre = ({ P }) => {
+    const G = P.G, h0 = G.h.slice();   // P.nagib0: the slope of the ground as it was before the bed and the bank (a grid of its own, filled as it is read), for the places of the rocks (js/world-prelaz.js)
+    P.nagib0 = (x, z) => { const h = G.h, f = P.hfix, g = P.gul; G.h = h0; P.hfix = was; P.gul = gul0; try { return caSlope(x, z); } finally { G.h = h; P.hfix = f; P.gul = g; } };
+    const was = P.hfix, br = new Set((T.def.bridges || []).map(([a, b]) => T.idx(T.startS + (a + b) / 2))), gul0 = P.gul.filter(g => !br.has(g.i));
     BED = null; P.gul = P.gul.filter(g => { const b = bedOf(g); if (b) BED = b; return !b; });
-    const was = P.hfix; P.hfix = was ? (x, z, h, dd) => ground(x, z, was(x, z, h, dd), dd) : ground;
+    P.hfix = was ? (x, z, h, dd) => ground(x, z, was(x, z, h, dd), dd) : ground;
     P.G.h.fill(NaN);   // (the grid is filled lazily: what the shared builder has read of it already is read again)
     smoothBank(P);
   };
