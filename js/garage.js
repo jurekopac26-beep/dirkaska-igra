@@ -617,7 +617,7 @@
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
-  function popravi() { const c = C(); if (!skodaJe(c)) return; if (svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) GO().skoda(THREE, G.cur, c.skoda || null); } }
+  function popravi() { const c = C(); if (!skodaJe(c)) return; if (svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (w || G.cabUp) { hoodOff(); G.reshow(spec(S.car)); } else if (GO() && G.cur) GO().skoda(THREE, G.cur, c.skoda || null); } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
     const c = C(); if (!c.own) return;
@@ -630,6 +630,7 @@
     if (c.skoda && list.some(s => s.id === 'clean')) pustiSkodo(c, GO() ? GO().oprano(c.skoda) : null);   // (washed: the race's dirt is gone, its damage stays)
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
+    if (G.cabTilts) { hoodOff(); G.openPart('hood', false); }   // (B742: a cab over its engine down before the service)
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
   // a colour circle: the car painted in the glass chamber (the paint's show, G.paint), free, no menu (N24, 16. 12. 2026)

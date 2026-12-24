@@ -9204,9 +9204,12 @@ const Garage3D = (function () {
   }
   // (a car gone from the table (a swap, a car shown): the service's hold on it let go (its plans, its points))
   const svcForget = () => { if (SV.cv && SV.cv !== cur) { SV.cv = null; SV.P = {}; } };
+  // (B742: the service lays the damage and the dirt anew on the body as built: a cab still up comes down first, else it would jump)
+  function* tiltShut(cv) { const Q = cv && tiltUp(cv); if (!Q) return; Q.to = 0; while (tiltUp(cv) && tiltUp(cv).k > 0) yield; }
   function service(items, cond) {
     return play(function* () {
       const cv = cur; items = ['clean', 'body', 'engine'].filter(k => (items || []).includes(k)); if (!cv || !items.length) return;
+      yield* tiltShut(cv);
       yield* svcBegin(cv, items);
       try { yield* par(svcClock(), svcMain(cv, items, cond || { clean: 1, body: 1, engine: 1 }), svcNear(cv, items), svcFar(cv, items)); }
       finally { svcStop(); }

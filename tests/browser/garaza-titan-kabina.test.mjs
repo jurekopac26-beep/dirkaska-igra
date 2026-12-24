@@ -57,14 +57,14 @@ try {
     await page.evaluate(() => { const G = __garage.G; for (let i = 0; i < 5; i++) { G.openPart('hood'); G.bayCam(true); G.openPart('hood', false); G.bayCam(false); } G.openPart('hood'); G.openPart('hood', false); });
     await down(); s = await same();
     T.check('after quick taps the cab is back exactly', s.n === 0 && s.dr === s.outer, JSON.stringify(s));
-    // (the tap's own way: js/garage.js onTap opens it, the menu's exit (closeMenu → hoodOff) brings it back)
-    const hit = await page.evaluate(() => { const G = __garage.G, c = G.renderer.domElement.getBoundingClientRect();
-      for (let y = 0.2; y < 0.8; y += 0.02) for (let x = 0.1; x < 0.9; x += 0.04) { const h = G.pick(c.left + c.width * x, c.top + c.height * y); if (h && h.key === 'car:hood' && h.part === 'hood') return [c.left + c.width * x, c.top + c.height * y]; } return null; });
+    // (the tap's own way: js/garage.js onTap opens it, the menu's exit (closeMenu → hoodOff) brings it back. The camera home first (on a
+    // busy machine it was still on its way when the cab stood shut) and the tap in the same step as the search: found from a moving
+    // camera, the point was the lift's by the time of the tap (B742))
+    const hit = await page.evaluate(() => { const G = __garage.G; __garage.advance(2); const c = G.renderer.domElement.getBoundingClientRect();
+      for (let y = 0.2; y < 0.8; y += 0.02) for (let x = 0.1; x < 0.9; x += 0.04) { const h = G.pick(c.left + c.width * x, c.top + c.height * y); if (h && h.key === 'car:hood' && h.part === 'hood') { const at = [c.left + c.width * x, c.top + c.height * y]; __garage.onTap(...at); return { at, open: G.isOpen('hood') }; } } return null; });
     T.check('a tap on the cab finds the engine\'s part', !!hit, JSON.stringify(hit));
     if (hit) {
-      await page.evaluate(([x, y]) => __garage.onTap(x, y), hit);
-      const o = await page.evaluate(() => __garage.G.isOpen('hood'));
-      T.check('the tap tips the cab', o === true);
+      T.check('the tap tips the cab', hit.open === true, JSON.stringify(hit));
       await page.waitForFunction(() => __garage.G.cabUp > 0.2, null, { timeout: 60000 });
       await page.evaluate(() => __garage.closeMenu());
       await down(); s = await same();
@@ -138,6 +138,23 @@ try {
       T.check('5. ' + U + ': the cab comes back exactly', r.back === 0 && r.dr && r.down === 0, JSON.stringify([r.back, r.dr, r.down]));
     }
     await parts(id);
+  }
+  { // 6. (B742) A damaged truck: the cab tips and comes back over its dents; washed and mended (»Popravi«) with the cab up, the cab comes down first
+    // and the body is as built.
+    const r = await page.evaluate(async () => { const G = __garage.G, c = __garage.S.cars.titan, o = {}, A = () => G.cur.v.body.geometry.attributes.position.array.slice();
+      const df = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; }, run = async (f, max) => { for (let i = 0; i < max && !f(); i++) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); } return !!f(); };
+      __garage.pickCar('titan'); await run(() => G.cur.M.id === 'titan' && !G.busy, 60); G.reshow(Object.assign({}, G.cur.spec, { deli: {}, again: true })); await run(() => !G.busy && !Object.keys(G.cur.spec.deli || {}).length, 20); __garage.advance(1); const p0 = A();
+      const dirka = { k: 0.7, blato: 0.5, scr: 0.6, udarci: [{ lx: 2.4, lz: -0.6, amt: 0.35 }, { lx: 2, lz: 1, amt: 0.25 }], lost: [], luc: [1, 0, 0, 0], okna: [1, 0, 0, 0], wl: 0, roof: 0.2, dmg: 0.6, dz: [0.4, 0.4, 0.4, 0.4], cd: [0.4, 0.4, 0.4, 0.4] };
+      c.skoda = { dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka }; c.cond = { clean: 0.2, body: 0.4, engine: 0.5 };
+      G.reshow(Object.assign({}, G.cur.spec, { skoda: c.skoda, cond: Object.assign({}, c.cond) })); await run(() => G.cur.spec.skoda && !G.busy, 20); __garage.advance(1); const pd = A(); o.dents = df(p0, pd);
+      G.openPart('hood'); __garage.advance(3); o.up = G.cabUp; G.openPart('hood', false); __garage.advance(3); o.back = df(pd, A());
+      const job = async (f) => { G.openPart('hood'); G.bayCam(true); __garage.advance(3); const u = G.cabUp; f(); await run(() => G.busy, 4); const end = await run(() => !G.busy, 200); __garage.advance(1); return [u, end, G.cabUp, G.isOpen('hood')]; };
+      o.wash = await job(() => __garage.doService(['clean'])); o.dirt = c.cond.clean; o.still = df(p0, A()) > 1000;
+      o.mend = await job(() => __garage.onAct('popravi')); o.whole = df(p0, A()); o.left = c.skoda && !GarazaOsnova.prazen(c.skoda); return o; });
+    const shut = (j) => j[0] === 1 && j[1] === true && j[2] === 0 && j[3] === false;
+    T.check('6. a dented cab tips and comes back exactly', r.dents > 1000 && r.up === 1 && r.back === 0, JSON.stringify(r));
+    T.check('6. washed with the cab up: down first, the dents stay', shut(r.wash) && r.dirt === 1 && r.still, JSON.stringify(r.wash));
+    T.check('6. »Popravi« with the cab up: down first, the body as built', shut(r.mend) && r.whole === 0 && !r.left, JSON.stringify([r.mend, r.whole, r.left]));
   }
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close && srv.close(); }
