@@ -4660,7 +4660,7 @@
         let n = 0; for (let g = 0; g < 900 && n < PK_VRH; g++) { const h = (k) => crH(g, k, 2412), sd = h(1) < 0.5 ? -1 : 1, s0 = sFin - 92 + h(2) * 108, v0 = 2.2 + Math.pow(h(3), 1.7) * 9, m = h(4) < 0.2 ? 1 : h(4) < 0.55 ? 2 : h(4) < 0.85 ? 3 : 4;
           for (let k = 0; k < m && n < PK_VRH; k++) { const q = crAt(s0 + (k - (m - 1) / 2) * 0.85 + (h(10 + k) - 0.5) * 0.4); if (!q) continue; const o = (sd > 0 ? q.br : q.bl) + v0 + (h(20 + k) - 0.5) * 0.9, x = q.px + q.nx * sd * o, z = q.pz + q.nz * sd * o;
             if (pkNear(x, z).dd < 1.5 || hard(x, z) || pkSlope(x, z) > 0.55) continue; const lk = 0.15 + 0.5 * h(5);   // (looking down the road, where the cars come from)
-            if (crowdPut0(CR, x, pkGround(x, z), z, -sd * q.nx - q.tx * lk, -sd * q.nz - q.tz * lk, { sit: v0 < 4 ? 0.2 : 0, flag: 0.06, staff: true }, k)) n++; } }
+            if (crowdPut0(CR, x, pkGround(x, z), z, -sd * q.nx - q.tx * lk, -sd * q.nz - q.tz * lk, { sit: v0 < 4 ? 0.2 : 0, flag: 0.06, staff: true }, k)) { n++; CR.circ.push({ x, z, r: 0.7 }); } } }
         out.pkVrh = n;
       }
     }
@@ -4770,6 +4770,7 @@
         }
         if ((above && R() < 0.34) || (boulderPark && R() < 0.5) || (!above && R() < 0.05)) {   // granite boulders (rounded, split blocks, slabs), big ones in Boulder Park
           const o = 2 + Math.pow(R(), 1.6) * (boulderPark ? 40 : 70), [x, z] = onSide(s, side, o), sz = (boulderPark ? 0.9 + R() * 1.9 : 0.5 + R() * 1.3) * (o > 20 ? 1.3 : 1); if (pkNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;
+          if (PK_REDKO && s > sFin - 130 && CR.circ.some((e) => Math.hypot(x - e.x, z - e.z) < e.r + sz * 1.6)) continue;   // (at the summit a whole boulder keeps clear of the spectators, not only its middle)
           const y = pkGround(x, z), col = vary(above ? graniteC[Math.floor(R() * 3)] : greyC, R, 0.12), g = o > 40 ? noShadow(x, z) : scen.get(x, z);   // (a boulder's short shadow does not reach the road's surroundings from 40 m out)
           const sy = 0.62 + R() * 0.3, kd = Q(); skip(12);
           if (kd < 0.5 || sz < 1.1 || pkNear(x, z).dd < sz * 1.4 + 1.5) round(g, x, y + sz * 0.25, z, sz, sy, col);
