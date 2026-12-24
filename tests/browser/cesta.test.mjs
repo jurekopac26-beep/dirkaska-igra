@@ -660,28 +660,6 @@ try {
   }
   T.check('no errors on the tracks of group 569e', errors.length === 0, errors.slice(0, 3).join(' | '));
 
-  const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-  await startTrack(low.page, 'spa');
-  const spaL = await look(low.page), spaLC = await content(low.page);
-  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await startTrack(low.page, 'tianmen');
-  const tiaL = await look(low.page), tiaLC = await content(low.page);
-  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && same(spaLC, spaC) && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && same(tiaLC, tiaC) && low.errors.length === 0,
-    JSON.stringify([spaL.cesta, tiaL.cesta, spaLC, spaC, tiaLC, tiaC]) + ' ' + low.errors.slice(0, 3).join(' | '));
-  // ... and that comparison does see one mesh of the road or of the paint gone, or moved by 5 cm (each put back after)
-  const seen = [];
-  for (const kind of ['asfalt', 'barva']) for (const how of ['gone', 'moved']) {
-    const swap = (on) => low.page.evaluate(([kind, how, on]) => {
-      if (on) { const L = []; Render.world.root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData.cesta === kind) L.push(o); }); const m = L[L.length >> 1]; window.__one = { m, p: m.parent, at: m.parent.children.indexOf(m) }; }
-      const { m, p, at } = window.__one;
-      if (how === 'moved') m.matrix.elements[12] += on ? 0.05 : -0.05; else if (on) p.children.splice(at, 1); else p.children.splice(at, 0, m);
-    }, [kind, how, on]);
-    await swap(true); const c = await content(low.page); await swap(false);
-    seen.push([kind, how, !same(c, tiaC), same(await content(low.page), tiaC)]);
-  }
-  T.check('NIZKA: the comparison fails with one mesh of the road or of the paint gone or moved by 5 cm', seen.length === 4 && seen.every(e => e[2] && e[3]), JSON.stringify(seen));
-
   // group 762a (package E, docs/realizem/paket-e.md): the side roads of OpenStreetMap on Canaries and Kanaba (the pass builder,
   // js/world-prelaz.js) and Koli (the mountain builder, js/world-gore.js; its winter: each strip packed snow on the ground's material, the
   // snowbank open across each mouth); a strip through each mouth, a row of posts across it, the track's model untouched, nothing of the
@@ -807,6 +785,31 @@ try {
       (!rob || (sx.whole + sx.bare === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
   T.check('no errors on the tracks of group 762b', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  // the phone's tier on a page of its own, last, with the first page left: the game drawing there in the background took the runner's two
+  // cores (23. 12. 2026: these two tracks took 4 min of a green run on GitHub; docs/nestabilni-testi.md 22)
+  await page.close();
+  const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+  await startTrack(low.page, 'spa');
+  const spaL = await look(low.page), spaLC = await content(low.page);
+  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await startTrack(low.page, 'tianmen');
+  const tiaL = await look(low.page), tiaLC = await content(low.page);
+  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && same(spaLC, spaC) && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && same(tiaLC, tiaC) && low.errors.length === 0,
+    JSON.stringify([spaL.cesta, tiaL.cesta, spaLC, spaC, tiaLC, tiaC]) + ' ' + low.errors.slice(0, 3).join(' | '));
+  // ... and that comparison does see one mesh of the road or of the paint gone, or moved by 5 cm (each put back after)
+  const seen = [];
+  for (const kind of ['asfalt', 'barva']) for (const how of ['gone', 'moved']) {
+    const swap = (on) => low.page.evaluate(([kind, how, on]) => {
+      if (on) { const L = []; Render.world.root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData.cesta === kind) L.push(o); }); const m = L[L.length >> 1]; window.__one = { m, p: m.parent, at: m.parent.children.indexOf(m) }; }
+      const { m, p, at } = window.__one;
+      if (how === 'moved') m.matrix.elements[12] += on ? 0.05 : -0.05; else if (on) p.children.splice(at, 1); else p.children.splice(at, 0, m);
+    }, [kind, how, on]);
+    await swap(true); const c = await content(low.page); await swap(false);
+    seen.push([kind, how, !same(c, tiaC), same(await content(low.page), tiaC)]);
+  }
+  T.check('NIZKA: the comparison fails with one mesh of the road or of the paint gone or moved by 5 cm', seen.length === 4 && seen.every(e => e[2] && e[3]), JSON.stringify(seen));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));
 } finally {
