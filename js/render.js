@@ -4836,35 +4836,71 @@ const Render = (function () {
       streaks.add(l.x, l.gy, l.z, l.c[0], l.c[1], l.c[2], (wk ? 0.36 * wk : 0.1) * k, wk ? 1.6 : 0.9, wk ? 10 : 5, l.x * 0.13); }
     for (const d of pitL.doors) { const dx = d.x - cx, dz = d.z - cz; if (dx * dx + dz * dz < 140 * 140) streaks.add(d.x, d.y, d.z, d.c[0], d.c[1], d.c[2], (wk ? 0.22 * wk : 0.06) * k, d.w, wk ? 9 : 6, d.z * 0.11); }
   }
-  // dusk and night: the headlights' beam on the road ahead of a car (additive): the two lamps' cones, narrow and the brightest at the lamps,
-  // each widening and fading with the distance (a soft edge all round), merging into one warm, faint fan further out
+  // dusk and night: the headlights' beam on the ground ahead of a car (additive): the two lamps' cones, narrow and the brightest at the lamps,
+  // each widening and fading with the distance, merging into one warm, faint fan further out. The fan is BEAM_W m wide and its light runs out
+  // by itself well inside that (no cut at the road's edge: the cones' tails spill over the verge and the grass, as a lamp's light does)
+  const BEAM_W = 16, BEAM_L = 22;
   function beamTexture() {
-    const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+    const W = 128, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = ((i + 0.5) / W - 0.5) * 9, y = (j + 0.5) / H * 22, dy = y - 0.3, o = (j * W + i) * 4;   // (metres: x across, y ahead from the plane's near edge, the lamps 0.3 m in)
+      const x = ((i + 0.5) / W - 0.5) * BEAM_W, y = (j + 0.5) / H * BEAM_L, dy = y - 0.3, o = (j * W + i) * 4;   // (metres: x across, y ahead from the fan's near edge, the lamps 0.3 m in)
       let a = 0;
       if (dy > 0) {
-        const sx = 0.26 + 0.17 * dy, along = (1 - Math.exp(-dy / 0.3)) * Math.min(1, (22 - y) / 7) * 0.51 / (0.51 + 0.35 * dy);   // (each cone as much dimmer as it is wider: the brightest at the lamps)
+        const sx = 0.26 + 0.17 * dy, along = (1 - Math.exp(-dy / 0.3)) * Math.min(1, (BEAM_L - y) / 7) * 0.51 / (0.51 + 0.35 * dy);   // (each cone as much dimmer as it is wider: the brightest at the lamps)
         for (const xl of [-0.62, 0.62]) a += Math.exp(-((x - xl) ** 2) / (2 * sx * sx)) * along;
         a += 0.22 * Math.exp(-(x * x) / (2 * (0.8 + 0.3 * dy) ** 2)) * along;   // (the spill round the cones)
-        a = (1 - Math.exp(-2.4 * a)) * Math.min(1, (4.5 - Math.abs(x)) / 1.2);
+        a = (1 - Math.exp(-2.4 * a)) * sstep(BEAM_W / 2, BEAM_W / 2 - 3.5, Math.abs(x));   // (the tails fade to nothing over the fan's last 3.5 m a side: no edge to see)
       }
       d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(255 * clamp(a, 0, 1));
     }
     g.putImageData(img, 0, 0); return new THREE.CanvasTexture(c);
   }
+  // the fan's own vertex stage: drawn up to 3% nearer the eye along its sight line (the same place on the screen, only its depth; nothing under
+  // the car's nose, or the fan would draw over the bonnet, and all of it from 4 m ahead of the nose): what stands a few
+  // centimetres proud of the ground the fan lies on (a kerb, a verge's lip, the grass) is lit, not a dark notch in the light
+  function beamShader(sh) { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.xyz *= 1.0 - 0.03 * clamp((position.x - 3.0) * 0.25, 0.0, 1.0); gl_Position = projectionMatrix * mvPosition;'); }
   function beams(v) {
     const LB = v.lightBroken, nOk = v.lampsOut ? 0 : LB ? (LB[0] ? 0 : 1) + (LB[1] ? 0 : 1) : 2;   // (the head lamps still working: a smashed one (lightOut), one gone with its part or burnt out throws no light)
     const on = todK > 0.2 && !(v.kit && v.kit.noHeadGlow) && nOk > 0;   // (a kit vehicle without head lamps (a kart): no beam either)
+    v.beamOn = on;
     if (!on) { if (v.beam) v.beam.visible = false; return; }
     if (!v.beam) {
       if (!beamTex) beamTex = beamTexture();
-      const M = v.car.m, g = new THREE.PlaneGeometry(9, 22); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
-      v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      // a grid, not one flat sheet: beamFit lays its points on the ground each frame (the player's 1 m by 2 m cells, a rival's twice as coarse)
+      const M = v.car.m, pl = !!v.car.isPlayer, g = new THREE.PlaneGeometry(BEAM_W, BEAM_L, pl ? 16 : 8, pl ? 11 : 6); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + BEAM_L / 2 - 0.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
+      const mat = new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      mat.onBeforeCompile = beamShader; mat.customProgramCacheKey = () => 'beam';
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(M.len * 0.5 + BEAM_L / 2 - 0.5, 0.08, 0), Math.hypot(BEAM_L, 9) / 2); g.attributes.position.setUsage(THREE.DynamicDrawUsage);   // (the sphere for the view's culling, fixed (the points move each frame): the one the flat 9 m sheet had, which holds all of the fan that has any light, so a fan is drawn exactly when it was before)
+      v.beam = new THREE.Mesh(g, mat); v.beam.odd = beamN++ & 1;
       v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
     v.beam.position.z = nOk === 2 ? 0 : (LB[0] ? 1 : -1) * v.car.m.wid * 0.22;   // (one lamp left: half the light, on its side)
+  }
+  // the fan on the ground: each of its points at the height of the road, the verge or the side road under it (as the props' floor, Core's
+  // propStep, and the banked bends the cars stand on), 8 cm over it. A flat sheet in the car's own plane sank under a road that climbs ahead
+  // or leans, and under a verge higher than the road: the depth test then cut the light off in a straight line (the road's edge, a crest)
+  const _bmq = {}, _bmk = { dy: 0, sl: 0 }; let beamN = 0;
+  function beamFit(v) {
+    const b = v.beam; if (!b || !v.beamOn) return;
+    const e = v.grp.matrixWorld.elements, uy = e[5];
+    if (!(uy > 0.5)) { b.visible = false; return; }   // (on its side or its roof: its lamps light no road)
+    b.visible = true;
+    const T = curRace && curRace.track; if (!T || !T.query) return;
+    const F = curRace.propFloor, P = b.geometry.attributes.position, A = P.array, n = P.count, cols = (b.geometry.parameters.widthSegments | 0) + 1, oz = b.position.z;
+    if (!T.hasElev && !F && !T.bank && !T.stubs && !T.def.ringH) { if (b.fit) { for (let k = 0; k < n; k++) A[k * 3 + 1] = 0.08; P.needsUpdate = true; b.fit = false; } return; }   // (a flat world: the sheet as it was made)
+    const c = v.car; if (!c.isPlayer && b.fit && (b.odd ^= 1)) return;   // (a rival's every other frame, half of them each frame: the ground under its fan a frame old is within centimetres)
+    let hr = c.q && c.q.i >= 0 && c.q.i < T.N ? c.q.i : -1, h = hr;   // (each point's search starts at its neighbour's: the row's first at the row before's, that at the car's)
+    for (let k = 0; k < n; k++) {
+      const lx = A[k * 3], lz = A[k * 3 + 2] + oz, x = e[0] * lx + e[8] * lz + e[12], z = e[2] * lx + e[10] * lz + e[14];
+      if (k % cols === 0) h = hr;
+      const q = T.query(x, z, h, _bmq); h = q.i; if (k % cols === 0) hr = h;
+      let y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q) : 0);
+      if (T.def.ringH) y = T.ringY(x, z, y);
+      if (T.bank) y += T.bankAt(q.s, q.d, _bmk).dy;
+      A[k * 3 + 1] = (y + 0.08 - (e[1] * lx + e[9] * lz + e[13])) / uy;
+    }
+    P.needsUpdate = true; b.fit = true;
   }
   // winter: snowflakes instead of the rain's streaks (a box of flakes around the view centre, drifting down)
   class Snow {
@@ -7892,7 +7928,7 @@ const Render = (function () {
       const Q = v.gq;   // (carGlows: this frame's lamps, also for carCull's car back in view; the one object kept: a field of cars makes no litter each frame)
       if (Q) { Q.braking = braking; Q.rainL = rainL; Q.wk = wk; Q.sk = sk; Q.x = x; Q.y = y; Q.z = z; Q.nt = nt; Q.rl = rl; Q.gy = gy; } else v.gq = { braking, rainL, wk, sk, x, y, z, nt, rl, gy };
       if (fb) v.gq.wk = v.gq.sk = 0;   // (falling: no road under it to mirror its lamps and its paint, no glint off a roof that tumbles)
-      if (vis) carGlows(v);
+      if (vis) { carGlows(v); beamFit(v); }
       if (v.tlG) tlDraw(v, c, u, dt, braking, vis);   // (its semi-trailer on the kingpin, as the tractor is drawn)
       const e = v.grp.matrixWorld.elements;   // (the car's forward, up and right)
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
@@ -11609,7 +11645,7 @@ const Render = (function () {
         out = _ccD.dot(_ccV.subVectors(_ccS.center, p)) - _ccS.radius > far || !_ccF.intersectsSphere(_ccS); }   // (past the fog by its depth in the view, as the fog itself counts it: a car at the side of the screen as far as one ahead)
       if (out === !!v.cull) continue;
       v.cull = out; if (out) { scene.remove(v.grp); if (v.tlG) scene.remove(v.tlG); continue; }
-      scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); carGlows(v); if (v.tlG) { scene.add(v.tlG); v.tlG.updateMatrixWorld(true); } back = true; }   // (back in: where updateCars put it this frame, its lamps lit)
+      scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); carGlows(v); beamFit(v); if (v.tlG) { scene.add(v.tlG); v.tlG.updateMatrixWorld(true); } back = true; }   // (back in: where updateCars put it this frame, its lamps lit)
     if (back) { glows.end(); streaks.end(); }
   }
   // The rivals' shadow blobs (matBlob / matBlobS, shared; a plane each, only its size the car's): one instanced mesh per material in the main
