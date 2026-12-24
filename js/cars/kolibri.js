@@ -335,7 +335,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
-            K.cyl(at(0, 0, 0.02), [0.47, 0.81, DZ], 0.028, PL, inn({ n: 6, capA: null, capB: null })); /* (no caps: its ends on the hub and in the dashboard) */ }
+            K.cyl(at(0, 0, 0.02), [0.47, 0.81, DZ], 0.028, PL, inn({ n: 5, capA: null, capB: null })); /* (no caps: its ends on the hub and in the dashboard) */ }
           // the front seats: buckets, red cloth with black bolsters, a headrest each; the belts across
           for (const sd of [-1, 1]) { const z = sd * 0.31, x0 = -0.22;
             K.box(x0, 0.32, z, 0.46, 0.13, 0.4, 0, SEAT2, SEAT, true, IN);

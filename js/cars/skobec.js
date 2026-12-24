@@ -309,7 +309,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
             K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
-            K.cyl(at(0, 0, 0.02), [0.57, 0.84, DZ], 0.028, PL, inn({ n: 6, capA: null, capB: null })); }   // (the column's ends: in the hub, in the dash)
+            K.cyl(at(0, 0, 0.02), [0.57, 0.84, DZ], 0.028, PL, inn({ n: 5, capA: null, capB: null })); }   // (the column's ends: in the hub, in the dash)
           for (const sd of [-1, 1]) { const z = sd * 0.36, x0 = -0.25;
             K.box(x0, 0.37, z, 0.46, 0.13, 0.42, 0, SEAT2, SEAT, true, IN);
             for (const s2 of [-1, 1]) { const xa = x0 - 0.23, xb = x0 + 0.22, A = [0.50, z + s2 * 0.15], T = [0.555, z + s2 * 0.2], B = [0.50, z + s2 * 0.21], p = (x, q) => [x, q[0], q[1]];   // (the cushion's side bolsters: a wedge on each edge)
