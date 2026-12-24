@@ -403,12 +403,15 @@
 
     /* the viewpoint: a plain terrace on the rim and its low parapet on the canyon's side; no benches, no furniture (no source for any: 24. 12. 2026) */
     {
-      const [, ry, bi] = roadAt(VX, VZ), { box } = A, g = scen.get(VX, VZ), y = Math.max(gH(VX, VZ), ry - 1.2) + 0.05;
+      const [, ry, bi] = roadAt(VX, VZ), { box } = A, g = scen.get(VX, VZ);
       // the canyon's side: away from the road's sample
-      const ax = VX - T.px[bi], az = VZ - T.pz[bi], al = Math.hypot(ax, az) || 1, ox = ax / al, oz = az / al, rot = Math.atan2(oz, ox) + Math.PI / 2;
+      const ax = VX - T.px[bi], az = VZ - T.pz[bi], al = Math.hypot(ax, az) || 1, ox = ax / al, oz = az / al, rot = Math.atan2(oz, ox) + Math.PI / 2, c = Math.cos(rot), s = Math.sin(rot);
+      // (the terrace's frame: u along the road, v towards it, so the canyon is at -v; the floor 5 cm over the highest ground under it)
+      let y = ry - 1.2; for (let u = -5.5; u <= 5.5; u += 0.5) for (let v = -3.25; v <= 3.25; v += 0.5) y = Math.max(y, gH(VX + u * c - v * s, VZ + u * s + v * c));
+      y += 0.05;
       box(g, VX, y - 3, VZ, 11, 3, 6.5, rot, STONE2, PAVE, true);
-      for (const [u, v, L, rr] of [[0, 3.05, 11, 0], [-5.3, 0, 6.1, Math.PI / 2], [5.3, 0, 6.1, Math.PI / 2]]) {
-        const c = Math.cos(rot), s = Math.sin(rot); box(g, VX + u * c - v * s, y, VZ + u * s + v * c, L, 0.85, 0.5, rot + rr, STONE, STONE3, true); }
+      for (const [u, v, L, rr] of [[0, -3.05, 11, 0], [-5.3, 0, 6.1, Math.PI / 2], [5.3, 0, 6.1, Math.PI / 2]]) {
+        box(g, VX + u * c - v * s, y, VZ + u * s + v * c, L, 0.85, 0.5, rot + rr, STONE, STONE3, true); }
       exclPush(VX, VZ, 10);
     }
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
