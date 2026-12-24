@@ -60,6 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Rastro: nočne cestne luči | partyslo | `zmogljivost/rastro-noc-2412`, `zbirna/majhni-8-2412` | brez PR | Pregled DA; v zbirni (24. 12.). |
 | Rastro: bela lisa na cesti ponoči v dežju (K242, K252) | biketraveler | `popravek/rastro-lisa*-2412` | brez PR | K242 ima DA (gre v `zbirna/majhni-8-2412`), K252 v pregledu (24. 12.). |
 | Nočni snop žarometov sledi višini ceste (K254) | biketraveler | `grafika/snop-cesta-2412` | brez PR | V delu (24. 12.); samo veja in slike. |
+| Tekmeci tudi v karieri, privzeta dolžina dirke Kratka (prednost, uporabnik 24. 12.) | jure.kopac26 | `popravek/tekmeci-dolzina-2412` | #2310 | Osnutek (24. 12.). |
 | Zasluge: manjkajoči viri prog (`docs/zasluge/`) | partyslo | `docs/zasluge-partyslo-2412` | brez PR | Čaka prevzem v zbirno (24. 12.). |
 | Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | Pregled DA (24. 12.). |
 | Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
@@ -81,8 +82,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Posodobitev prog za meni: monaco, rio, hafit, ouninpohja (uporabnik 24. 12.) | jure.kopac26 | `proge/<id>-posodobitev-2412`, `zbirna/menijske-proge-b-2412` | brez PR | V delu (24. 12.); čaka #2309. suzuka, dades, kudowa, sogeri ostanejo zamrznjene (uporabnik 24. 12.). |
 | Nova fizika: zavijanje kot Klasična (po #2140) | jure.kopac26 | `fizika/nova-zavijanje-2412` | #2277 | Osnutek (24. 12.); pregled DA, odtisi čakajo na uporabnika. |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; golden v svežnju po #2309. |
-| Garaža: vrata, pokrov in šipe pri starih karoserijah | jure.kopac26 | `garaza/vrata-stare-2412` | #2304 | Ready (24. 12.); pregled DA. |
-| Garaža: sij žarometov po tapu in SERIJSKO (K231) | biketraveler | `garaza/zarometi-serijsko-b-2412` | #2305 | Ready (24. 12.); pregled DA. |
 | Garaža brez zatikanja, 2. korak | jure.kopac26 | `garaza/tekoca-3-2412` | brez PR | Pregled NE, v popravku (24. 12.). |
 | Vsi deli za BURJA R7, VIHAR V8 in STRELA EV | jure.kopac26 | `zbirna/garaza-d-2412` | brez PR | Popravljeno po NE, v ponovnem pregledu pri partyslo (24. 12.). |
 | Garaža: vrata pri LASTOVKI in GASILCU (B760) | jure.kopac26 | `garaza/vrata-lastovka-gasilec-2412` | brez PR | Pregled DA; na `main` šele za #685 (24. 12.). |
@@ -147,13 +146,13 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 37 | 13 | 24 |
-| jure.kopac26 | 21 | 7 | 14 |
+| biketraveler | 36 | 12 | 24 |
+| jure.kopac26 | 20 | 6 | 14 |
 | partyslo | 84 | 7 | 77 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 59 | 1 | 58 |
+| — (brez oznake) | 60 | 1 | 59 |
 
-Skupaj 205 odprtih (29 Ready, 176 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 204 odprtih (27 Ready, 177 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
