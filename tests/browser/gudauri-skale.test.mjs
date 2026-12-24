@@ -17,7 +17,8 @@ const REF = JSON.parse(fs.readFileSync(new URL('../lib/gudauri-skale.json', impo
 // the builder's own loops, told to note what they draw: the count of the numbers when the crags begin, the crags. A changed line stops the test
 const swap = (src, a, b) => { if (src.split(a).length !== 2) throw new Error(`js/world-prelaz.js: not once in the file, the test needs the new line: ${a}`); return src.replace(a, () => b); };
 function noted(src) {
-  const old = 'const RV = rng(L.seed + 81), rc = L.rockCols;', row = src.includes(old) ? old : 'let RV = rng(L.seed + 81); const rc = L.rockCols;', skip = 'if (vrNear(qx, qz).dd < r0 + 1) continue;';
+  const old = 'const RV = rng(L.seed + 81), rc = L.rockCols;', row = src.includes(old) ? old : 'let RV = rng(L.seed + 81); const rc = L.rockCols;', skip0 = 'if (vrNear(qx, qz).dd < r0 + 1) continue;',
+    skip = src.includes(skip0) ? skip0 : 'if (vrNear(qx, qz).dd < (L.cragSeat ? rF : r0) + 1) continue;';   // (the second with L.cragSeat, Šipka's, #2296: Gudauri has none, r0 as before)
   src = swap(src, row, 'const SK = window.__skale = { n: 0, c: [], tier: LOD.tier, cd: (L.cragDraws || [])[LOD.tier] }; let RV = (r => () => { SK.n++; return r(); })(rng(L.seed + 81)); const rc = L.rockCols;');
   src = swap(src, 'for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags', 'if (!L.cragDraws) SK.b = SK.n; for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags');
   if (src.includes('if (L.cragDraws) {')) src = swap(src, 'if (L.cragDraws) {', 'if (L.cragDraws) { SK.b = SK.n;');
