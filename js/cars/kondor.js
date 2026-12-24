@@ -140,7 +140,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (its corners turned so that it faces out)
             const n = (u[1] * v[2] - u[2] * v[1]) * out[0] + (u[2] * v[0] - u[0] * v[2]) * out[1] + (u[0] * v[1] - u[1] * v[0]) * out[2]; K.face(n < 0 ? pts.slice().reverse() : pts, col, o); };
           // the carpet over the floor, the high tunnel between the seats with its leather lid
-          face([[-0.98, 0.325, 0.82], [0.78, 0.325, 0.82], [0.78, 0.325, -0.82], [-0.98, 0.325, -0.82]], CARP, UP, IN);
+          face([[-0.98, 0.325, 0.82], [0.89, 0.325, 0.82], [0.89, 0.325, -0.82], [-0.98, 0.325, -0.82]], CARP, UP, IN);
+          // the toe board up to the cowl and the kick panels beside the feet (the doors open: no engine bay behind the dashboard's top,
+          // no front wheel past its ends)
+          face([[0.89, 0.325, -0.82], [0.89, 0.325, 0.82], [0.89, 0.83, 0.82], [0.89, 0.83, -0.82]], CARP, BK, IN);
+          for (const sd of [-1, 1]) face([[0.75, 0.325, sd * 0.82], [0.89, 0.325, sd * 0.82], [0.89, 0.83, sd * 0.82], [0.75, 0.755, sd * 0.82]], PL, [0, 0, -sd], IN);
           K.box(-0.12, 0.32, 0, 1.2, 0.2, 0.26, 0, CARP, PL2, true, IN);
           face([[-0.7, 0.521, -0.11], [-0.3, 0.521, -0.11], [-0.3, 0.521, 0.11], [-0.7, 0.521, 0.11]], TAN, UP, IN);
           // the dashboard: one skin across, its face falling to the knees, a tan band along it; the binnacle over the two big dials on the

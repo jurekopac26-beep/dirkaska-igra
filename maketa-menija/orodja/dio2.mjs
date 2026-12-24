@@ -34,6 +34,8 @@ for (const [id, name, opt] of JOBS) {
   const lazy = await page.evaluate(async (id) => { if (typeof NaloziPodatke === 'undefined') return 'no loader';
     try { await NaloziPodatke.nalozi(id); return NaloziPodatke.nalozeno(id) ? 'ok' : 'not loaded'; } catch (e) { return 'error ' + e.message; } }, id);
   if (lazy !== 'ok' && lazy !== 'no loader') console.log('data', id, lazy);
+  // (pre: a script of the game's copy loaded before the world is built, for what only the picture draws; Zürich's far houses)
+  if (opt.pre) await page.addScriptTag({ url: opt.pre });
   await page.addScriptTag({ url: '/__proto/dio_page2.js' });
   const t0 = Date.now();
   const r = await page.evaluate(([id, opt]) => { try { return window.DIO.shot3(id, opt); } catch (e) { return { err: e.message + ' ' + (e.stack || '').split('\n')[1] }; } }, [id, opt]);
