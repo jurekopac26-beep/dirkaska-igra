@@ -660,7 +660,7 @@ window.MENU = {
    "start": "Bâlea Valley",
    "finish": "Bâlea Lake",
    "alt": [
-    1768,
+    1709,
     2034
    ]
   },

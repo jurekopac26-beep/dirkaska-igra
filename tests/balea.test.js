@@ -39,8 +39,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 9, the Bâlea valley, the lake at the finish)',
     T.names.filter(q => /^Serpentina [1-9] · \d\.\d{3} m$/.test(q.n)).length === 9 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
-  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth: the two flattest
-  // before the start since 15. 11. 2026); nowhere steeper than ~11.5 %
+  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth); nowhere steeper than ~11.5 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45);
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = T.grade[i]; gmax = Math.max(gmax, g); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
