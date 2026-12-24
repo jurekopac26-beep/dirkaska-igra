@@ -1212,23 +1212,26 @@ for (const tid of ['spa', 'bathurst']) {
     ok('Realistična, the start: 13 cars from the grid (Rastro, Vaoala, Kotor) up to the first touch: no rival takes a car still pulling away for a standing one, the whole state of every car the same to the bit as a Core without AIF', okAll, rows.join('; ')); }
   // the whole field behind it: 10 s into the race a car is stood across the road 400 m before the leader and held (tools/trki/pocez.js skoda). With
   // AIF the rivals do not drive into it one after another: under half the damage. They get past it slower than those that knocked it out of the way:
-  // on Hiva all of them by 100 s. On Tianmen (the wall on both sides) a rival can stay at the held car: as many as without AIF at most. This is
-  // milder on Tianmen than the check of aiHazard before it (every one past by 55 s, but the damage only no more than without): with AIF a rival
-  // stops 4-8 m short, then has no speed left to steer round, and rescue puts it back on the same spot. main's own core does it as well (seed 72,
-  // 100 s: 10 of 12 past there, 11 here; without AIF 9 and 10). Once that is mended (a decision of its own): every one past on Tianmen too
+  // on Hiva all of them by 100 s. On Tianmen (the wall on both sides) a rival can stay at the held car: with AIF it stops 4-8 m short, then has no
+  // speed left to steer round, and rescue puts it back on the same spot. How many stay there is chance in a single race (11 past with, 12 without at
+  // seed 72; over seeds 72-107 fewer with it in 19 races of 36, on the core before M3 in 18), so there the sums of 12 races (seeds 72-83) are compared:
+  // the damage under half, and past it at most 12 fewer, one a race (measured 131 with, 129 without; in the six sums of 12 races, seeds 72-107 on both
+  // cores, 2 more to 11 fewer). A rule broken on purpose falls: no braking for the car: 0.55 of the damage; waiting behind it: 2 past.
+  // Once that is mended (a decision of its own): every one past on Tianmen too
   if (B) { const rows = []; let okAll = true;
-    for (const [tid, sd, all] of [['hiva', 72, true], ['tianmen', 72, false]]) {
-      const go = (K) => { const r = mk(K, tid, sd, { seed: sd - 68 }), P = r.player, riv = r.cars.filter(c => c !== P); let at0 = null, pd = 0, d0 = null;
+    for (const [tid, seeds, all] of [['hiva', [72], true], ['tianmen', [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83], false]]) {
+      const go = (K, sd) => { const r = mk(K, tid, sd, { seed: sd - 68 }), P = r.player, riv = r.cars.filter(c => c !== P); let at0 = null, pd = 0, d0 = null;
         for (let k = 1; k <= 100 / DT; k++) { Math.random = seeded(1000 + k);
           if (!at0 && r.time > 10) { const lead = riv.reduce((a, c) => c.dist > a.dist ? c : a); pd = lead.dist + 400; at0 = stand(r.track, P, lead.q.s + 400, Math.PI / 2); d0 = riv.map(c => c.dmg || 0); }
           if (at0) { if (!(P.dmg > 0.3)) hold(P, at0); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; P.dist = pd; r.step(DT); P.dist = pd; }
           else { K.aiControl(P, r, DT); r.step(DT); } }
         const left = riv.filter(c => !(c.dist > pd + 10));
         return { dmg: riv.reduce((s, c, i) => s + ((c.dmg || 0) - d0[i]) * 100, 0), n: riv.length, past: riv.length - left.length, left: left.map(c => `${f(pd - c.dist, 0)} m, ${f(c.speed, 1)} m/s`).join(', ') }; };
-      const [a, b] = both(REAL, () => [go(B), go(C)]);
-      if (!(b.dmg < 0.5 * a.dmg && (all ? b.past === b.n : b.past >= a.past))) okAll = false;
-      rows.push(`${tid}: the rivals' damage ${f(a.dmg, 0)} % without, ${f(b.dmg, 0)} % with AIF; past it ${a.past} / ${b.past} of ${b.n}${b.left ? ' (' + b.left + ')' : ''}`); }
-    ok('Realistična, a car held across the road before a full field, 100 s (Hiva, Tianmen): the rivals take under half the damage they take without AIF; on Hiva every one gets past it, on Tianmen no fewer than without AIF', okAll, rows.join('; ')); }
+      const sum = (K) => seeds.map(sd => go(K, sd)).reduce((s, q) => ({ dmg: s.dmg + q.dmg, n: s.n + q.n, past: s.past + q.past, left: [s.left, q.left].filter(Boolean).join(', ') }));
+      const [a, b] = both(REAL, () => [sum(B), sum(C)]);
+      if (!(b.dmg < 0.5 * a.dmg && (all ? b.past === b.n : b.past >= a.past - seeds.length))) okAll = false;
+      rows.push(`${tid}${seeds.length > 1 ? ` (${seeds.length} races)` : ''}: the rivals' damage ${f(a.dmg, 0)} % without, ${f(b.dmg, 0)} % with AIF; past it ${a.past} / ${b.past} of ${b.n}${b.left ? ' (' + b.left + ')' : ''}`); }
+    ok('Realistična, a car held across the road before a full field, 100 s (Hiva, Tianmen): the rivals take under half the damage they take without AIF; on Hiva every one gets past it, on Tianmen over 12 races at most one a race fewer than without AIF', okAll, rows.join('; ')); }
 }
 
 let bad = 0;

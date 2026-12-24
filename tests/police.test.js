@@ -366,7 +366,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 if (CV === 1) {
   const WAS = { 'cv 1, 3504 m': '5ad959e470a46fda', 'cv 1, 3928 m': '5e0aca93e4b12acb', 'cv 5, 3504 m': '5ad959e470a46fda', 'cv 5, 3928 m': '5e0aca93e4b12acb' };
   const run = (cv, at) => {
-    C.setTest({ cv });
+    const xr = { ...C.XR }; C.setTest({ cv }); C.setCrash({ ...xr, net: 1 });   // (net 1: M3's shared blow into a wall off (in every version, the user's decision of 17. 11. 2026), here only Trki C's driving is compared)
     try {
       Math.random = seeded(3);
       const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
@@ -384,7 +384,7 @@ if (CV === 1) {
         inMax = Math.max(inMax, pol.cars.filter(c => c.q.k === K && c.pol.mode === 'chase').length);
       }
       return { odtis: h.digest('hex').slice(0, 16), inMax, blk, busted: pol.busted };
-    } finally { Math.random = orig; C.setTest(null); }
+    } finally { Math.random = orig; C.setTest(null); C.setCrash(xr); }
   };
   const got = {}; for (const key of Object.keys(WAS)) { const m = /^cv (\d), (\d+) m$/.exec(key); got[key] = run(+m[1], +m[2]); }
   if (process.env.POLICE_ODTIS) console.log(JSON.stringify(Object.fromEntries(Object.keys(got).map(k => [k, got[k].odtis]))));
