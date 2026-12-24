@@ -980,12 +980,12 @@
       const inFront = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 0.6; };   // (on the race's side of its barrier, or in it)
       const DSV = T.len / T.N * 0.6 + 0.05;   // (half a sample's step along the race: the verge's row a point lies on)
       const surfY = (x, z, y) => { const gy = nrGround(x, z) + y, nn = nrNear(x, z); if (nn.i < 0) return gy;
-        const i = nn.i, o = Math.abs(nn.lat), bar = nn.lat > 0 ? T.br[i] : T.bl[i], hn = nn.hn; if (o > bar + 3.0) return gy;
+        const i = nn.i, o = Math.abs(nn.lat), bar = nn.lat > 0 ? T.br[i] : T.bl[i], hn = nn.hn; if (o > bar + 4.4) return gy;   // (the paving ends at 3.0: a street's 1 m pieces across its edge stay above it to their far corners)
         if (o < T.wAt(i)) return hn - 0.25;   // (a corner over the race's asphalt: tucked under it)
         let vy = Math.max(hn + (o <= bar + 0.8 ? 0 : -0.12 * (o - bar - 0.8) / 2.2), nrGround(x, z) + 0.06);   // (the verge's height, as vergeRow)
         // (inside a tight bend the verge's rows fold over each other: the street on the highest row that covers it)
         for (let d = -40; d <= 40; d++) { const j = ((i + d) % T.N + T.N) % T.N, dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > DSV) continue;
-          const oj = dx * T.nx[j] + dz * T.nz[j], ao = Math.abs(oj), bj = oj > 0 ? T.br[j] : T.bl[j]; if (ao < T.wAt(j) || ao > bj + 3.0) continue;
+          const oj = dx * T.nx[j] + dz * T.nz[j], ao = Math.abs(oj), bj = oj > 0 ? T.br[j] : T.bl[j]; if (ao < T.wAt(j) || ao > bj + 4.4) continue;
           vy = Math.max(vy, T.hy[j] + (ao <= bj + 0.8 ? 0 : -0.12 * (ao - bj - 0.8) / 2.2)); }
         return Math.max(gy, vy + 0.03 + y - 0.05); };
       const yOf = (r) => (r && r.deckY ? (x, z, y) => (isWater(x, z) || r.deckY(x, z) > nrGround(x, z) + 0.3 ? r.deckY(x, z) + 0.02 + y - 0.05 : surfY(x, z, y)) : surfY);
@@ -1011,7 +1011,7 @@
       // the same strip cut at the race's asphalt edge (sample i, side sd): on the verge it meets the race's asphalt exactly, none of it over the race
       // (dk: cut at the bridge deck's asphalt too)
       const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd, us, dk) => {
-        const w = T.wAt(i) + 0.02, f = ([x, z]) => ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
+        const w = i < 0 ? 0 : T.wAt(i) + 0.02, f = ([x, z]) => i < 0 ? 1 : ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
         let R = clipBy([[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]], f);
         if (dk && R.length >= 3) R = clipBy(R, deckOut);
         if (R.length < 3) return; const P = R.map(([x, z]) => [x, surfY(x, z, y), z]);
@@ -1052,9 +1052,11 @@
             if (BR.length && !r.deckY && nearDk(mx, mz)) { const C = [[x0 + NN[0] * r.W, z0 + NN[1] * r.W], [x0 - NN[0] * r.W, z0 - NN[1] * r.W], [x1 - NN[2] * r.W, z1 - NN[3] * r.W], [x1 + NN[2] * r.W, z1 + NN[3] * r.W]].map(deckOut);
               dk = C.every(v => v < 0) ? 2 : C.some(v => v < 0) ? 1 : 0; }
             if (dk === 2) continue;
-            if (ni >= 0 && ndd < 3.5 && !r.deckY) {   // on the race's verge: the whole width laid over the paving in 1 m strips, cut at the race's asphalt edge
-              if (Math.abs(nlat) + Math.hypot(r.W, h / 2) < T.wAt(ni) - 0.2) continue;   // (wholly on the race's asphalt)
-              const m = Math.ceil(r.W * 2), sd = nlat >= 0 ? 1 : -1; for (let q = 0; q < m; q++) stripCut(g, x0, z0, x1, z1, NN, r.W - q * 2 * r.W / m, r.W - (q + 1) * 2 * r.W / m, r.lift, col, ni, sd, us, dk);
+            const byV = (o) => { const e = nrNear(mx + px * o, mz + pz * o); return e.i >= 0 && e.dd < 3.5; };
+            if (!r.deckY && ((ni >= 0 && ndd < 3.5) || byV(r.W) || byV(-r.W))) {   // on the race's verge (its middle or an edge): the whole width laid over the paving in 1 m strips, each cut at the race's asphalt edge nearest to it
+              if (ni >= 0 && Math.abs(nlat) + Math.hypot(r.W, h / 2) < T.wAt(ni) - 0.2) continue;   // (wholly on the race's asphalt)
+              const m = Math.ceil(r.W * 2); for (let q = 0; q < m; q++) { const o0 = r.W - q * 2 * r.W / m, o1 = r.W - (q + 1) * 2 * r.W / m, oc = (o0 + o1) / 2, e = nrNear(mx + (NN[0] + NN[2]) / 2 * oc, mz + (NN[1] + NN[3]) / 2 * oc);
+                stripCut(g, x0, z0, x1, z1, NN, o0, o1, r.lift, col, e.i, e.lat >= 0 ? 1 : -1, us, dk); }
             } else if (dk) { const R = clipBy([[x0 + NN[0] * r.W, z0 + NN[1] * r.W], [x0 - NN[0] * r.W, z0 - NN[1] * r.W], [x1 - NN[2] * r.W, z1 - NN[3] * r.W], [x1 + NN[2] * r.W, z1 + NN[3] * r.W]], deckOut);
               if (R.length >= 3) { const P = R.map(([x, z]) => [x, hf(x, z, r.lift), z]); for (let q = 1; q + 1 < P.length; q++) tUp(g, P[0], P[q], P[q + 1], col, col, col, us); }
             } else band(g, x0, z0, x1, z1, NN, [r.W, -r.W], r.lift, [col], us, hf);
