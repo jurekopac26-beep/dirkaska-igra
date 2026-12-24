@@ -2918,7 +2918,35 @@ const Core = (function () {
   // from the road's middle, the road's own frame would tilt it. A rockfall net catches a car this way (the limit is short of it). The pull back
   // down is the slope's (hillGround). No knock, no damage, no puncture, no wall's scrape (hitWall): only the slope's own along it (HILL_MU)
   function hillSoft(c, trk, q, si, wx, wz, dt, far) {   // (far: as softStop; a corner in a side road's mouth out of it past the barrier line, HILL_OUT: one come out of the side road farther up the hill than this limit, the side road's own, the nearer one)
-    return softStop(c, hillLine(trk, q, si, _hlA), wx, wz, dt, far || Infinity);
+    const L = hillLine(trk, q, si, _hlA);
+    if (!trk.def.hillBack) return softStop(c, L, wx, wz, dt, far || Infinity);
+    const hl = c.hl || (c.hl = { on: 0, lat: 0, lon: 0 }); hl.bn = 1;
+    if (hl.bs > 0) return hillBack(c, L, wx, wz, Math.min(HILL_BACK.v, HILL_BACK.a * hl.bs));
+    if (!softStop(c, L, wx, wz, dt, far || Infinity)) return false;
+    if (Math.hypot(c.vx, c.vz) < HILL_BACK.slow) hl.bk = 1;
+    return true;
+  }
+  // the slide back down a hill (def.hillBack: Los Caracoles, the user's decision of 24. 12. 2026): a car held slow against the soft limit (the
+  // throttle against the slope: it stood there until put back) or slow on the slope below it (the throttle and the slope's pull even) slides back
+  // down towards the road. HILL_BACK: slow: a car with a corner in the hill and slower than slow m/s is held; t: held so long (s) it lets go; v, a: its corners in the hill then
+  // go down the slope at up to v m/s, gained at a m/s^2 (no jolt), whatever the throttle, until none is past the barrier line (at most max s).
+  // hillBackT once a step (wallCollide, before the corners): hl.bk a corner held and hl.bn one in the hill in the step before, hl.bt the time
+  // held, hl.bs the time sliding (0: not). Only the walls' side (the soft limit); the car's own step as it was
+  const HILL_BACK = { slow: 1.2, t: 0.4, v: 2.5, a: 4, max: 3 };
+  function hillBackT(c, dt) {
+    const hl = c.hl;
+    if (hl.bs > 0) { hl.bs = hl.bn && hl.bs < HILL_BACK.max ? hl.bs + dt : 0; hl.bt = 0; }
+    else { hl.bt = hl.bk ? (hl.bt || 0) + dt : Math.max(0, (hl.bt || 0) - dt); if (hl.bt > HILL_BACK.t) { hl.bs = dt; hl.bt = 0; } }
+    hl.bk = hl.bn = 0;
+  }
+  function hillBack(c, L, wx, wz, u) {   // (a corner in the hill of a car sliding back: put back onto the limit when past it, its speed out of the hill at least u)
+    const nx = L[2], nz = L[3], rem = softRoom(c, L, wx, wz);
+    if (rem < 0) { c.x += nx * rem; c.z += nz * rem; }
+    const dv = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz + u;
+    if (dv <= 0) return true;
+    const M = c.m.mass, wy = CSK.wallYaw * HILL_YAW, rn = wx * nz - wz * nx, J = dv / (1 / M + rn * rn / c.I * wy);
+    c.vx -= J * nx / M; c.vz -= J * nz / M; c.w -= rn * J / c.I * wy;
+    return true;
   }
   // the soft limit's line round a corner, in L: a point on it, then the way into the hill square to it. The road's (Track.hill): between its
   // samples round q.a; a side road's (S.hill): along its samples (q.kj, the segment the corner is on), into the hill along u on that side
@@ -4881,6 +4909,7 @@ const Core = (function () {
     // the order counts; a car on the left half of the road takes its four in the mirror image's order, right before left (k ^ 1: 1, 0, 3, 2), and
     // the left barrier gives the mirror image of the right one. On the middle line by the way it turns; one corner in it alone: as before)
     const mir = c.corners.length === 4 && krOn(c) && c.q && (c.q.d || -c.w) < 0 ? 1 : 0;
+    if (trk.hill && trk.def.hillBack && c.hl) hillBackT(c, dt || 1 / 120);   // (Los Caracoles: a car held against a hill's soft limit slides back down, hillBack)
     for (let n = 0, nK = c.corners.length; n < nK; n++) { const k = n ^ mir;   // (a car's four corners; a semi-trailer's points all along its sides, Car.tl)
       const rx = c.corners[k][0], rz = c.corners[k][1];
       const wx = rx * ch - rz * sh, wz = rx * sh + rz * ch; // world offset
