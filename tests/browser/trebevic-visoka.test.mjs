@@ -44,11 +44,11 @@ try {
       }
       // the switches at work: the trees' shadow copies (their material casting from one side alone), the trees' chunks in more than one shape
       let hull = 0, copies = 0; for (const [sm] of W.shadowLo || []) { copies++; if (sm.material.shadowSide === THREE.FrontSide && sm.material.side === THREE.FrontSide) hull++; }
-      return { s, treeLod: W.treeLod | 0, copies, hull, tier: LOD.tier };
+      return { s, treeLod: W.treeLod | 0, copies, hull };
     }, PLACES);
     const name = detail === 'high' ? 'VISOKA' : 'SREDNJA';
     for (const [m, c, v] of r.s) T.check(`${name}, ${m} m: at most ${MAX_V / 1e3} thousand vertices and ${MAX_C} draw calls`, v <= MAX_V && c <= MAX_C, `${Math.round(v / 1e3)}k, ${c} calls`);
-    T.check(`${name}: the trees' chunks swap to the lighter shapes (treeLod), their shadows come from the hulls`, r.treeLod > 50 && r.hull > 50, `treeLod ${r.treeLod}, copies ${r.copies}, hulls ${r.hull}, tier ${r.tier}`);
+    T.check(`${name}: the trees' chunks swap to the lighter shapes (treeLod), their shadows come from the hulls`, r.treeLod > 50 && r.hull > 50, `treeLod ${r.treeLod}, copies ${r.copies}, hulls ${r.hull}`);
     T.check(`${name}: no errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
