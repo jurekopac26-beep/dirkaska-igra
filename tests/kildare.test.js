@@ -109,6 +109,17 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 0 && sd.length === 5 && sd[2] > 35 && sd[3] > 10 && st.lat < -15 && st.d >= 45 && st.d < 80 && b7.length % 7 === 0
       && gar.length === 1 && gar[0].lat > 15 && gar[0].d > 900 && tow.length === 1 && tow[0].lat > 15 && (tow[0].d > T.len - 40 || tow[0].d < 20),
     `${b7.length / 7} buildings, the grandstand at ${Math.round(st.d)} m (${Math.round(st.lat)} m), the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
+  // the boxes past the end of the OSM garages (LK.pitGaps in js/world-kildare.js, with LK.pitOwn in js/world-rbring.js): a box whose middle has no
+  // building behind it gets no team band (it would hang in the air) and its line ends at the apron's edge; every other box keeps both
+  { const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+    const m = /pitGaps: (\[\[[^;]*?\]\]),/.exec(rd('world-kildare.js')), G = m ? JSON.parse(m[1]) : [], rb = rd('world-rbring.js');
+    let g4 = -1; for (let j = 0; j < b7.length; j += 7) if (b7[j + 6] === 4) g4 = j;
+    const rot = b7[g4 + 4] * Math.PI / 180, ends = [-1, 1].map(e => { const d = near(b7[g4] + Math.cos(rot) * e * b7[g4 + 2] / 2, b7[g4 + 1] + Math.sin(rot) * e * b7[g4 + 2] / 2).d; return d > T.len / 2 ? d - T.len : d; }).sort((a, b) => a - b);
+    const noGar = (q) => G.some(([a, b]) => q > a && q < b), mids = []; for (let q = def.pitRow[0]; q <= def.pitRow[1]; q += 10) mids.push(q + 5);
+    const wrong = mids.filter(q => noGar(q) !== !(q > ends[0] && q < ends[1]));
+    check('pits: the boxes with no OSM garage behind their middle (LK.pitGaps) and only those are without a team band, their lines end at the apron\'s edge (LK.pitOwn)',
+      g4 >= 0 && G.length === 1 && wrong.length === 0 && mids.filter(noGar).length === 5 && Math.abs(G[0][0] - ends[1]) < 3 && /if \(LK\.pitOwn && out\.pitBoxes\[out\.pitBoxes\.length - 1\]\.gap\) out\.pitBoxes\[out\.pitBoxes\.length - 1\]\.noBand = true/.test(rb) && /LK\.pitOwn && noGar\(q\) \? Math\.min\(base \+ 9, bw\(s0\) \+ F\)/.test(rb),
+      `garages ${ends.map(e => e.toFixed(1)).join(' .. ')} m, pitGaps ${JSON.stringify(G)}, ${mids.filter(noGar).length} boxes without a garage${wrong.length ? ', wrong: ' + wrong.join() : ''}`); }
   const [x0, z0, x1, z1] = sk.foot[0]; let fb = { off: 1e9 }; for (let t = 0; t <= 1; t += 0.01) { const q = near(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (q.off < fb.off) fb = q; }
   let grav = null; for (const [sf, p] of sk.race) if (sf === 5) for (let k = 0; k < p.length; k += 2) { const q = near(p[k], p[k + 1]); if (!grav || q.off < grav.off) grav = q; }
   let pole = 1e9; for (const [, p] of sk.power) for (let k = 0; k < p.length; k += 3) pole = Math.min(pole, near(p[k], p[k + 1]).off);
