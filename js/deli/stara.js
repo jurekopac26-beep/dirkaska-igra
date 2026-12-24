@@ -4,15 +4,14 @@
    body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
 
    Who draws: the garage alone (js/garage3d.js, oldDeliFit): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
-   body (mounts.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
+   body (def.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
    the old body as one mesh. The stock car and the race are as before.
-   lupina is no element (DELI.has: false): the menus never see it. */
+   lupina stands beside mounts, not among them: it is no place of a part (each place in mounts has its own animation, tests/browser/garaza-trgovina-mesta). */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
   // SAMUM 4x4 (truckGeometry): the cab from x -0.8 to 0.9, the bonnet to 2.6, the open bed with its cage behind; the sides at |z| 1.01,
   // the flares to 1.12, the floor 0.62 up. Its roof carries the stock light bar (x 0.2 to 0.6), the right A-pillar the snorkel
-  VEHICLE_DEFS.push({ id: 'truck', patch: true, mounts: {
-    lupina: {},
+  VEHICLE_DEFS.push({ id: 'truck', patch: true, lupina: {}, mounts: {
     // (js/deli/spredaj.js) the bonnet's top as the garage's own (garage3d.js LOFT_HOOD.truck: it draws it), the grille between the lamps,
     // the indicators on the nose's corners, the fenders and the tail, the extra lamps on the nose and the bumper
     hauba: { x0: 1.07, x1: 2.5, w: 0.7, top: [[1.02, 0.95, 1.30, 0.03], [2.06, 0.95, 1.20, 0.03], [2.60, 0.89, 1.08, 0.02]], knees: [2.06], rel: true, slen: 0.4 },
@@ -50,10 +49,11 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 
   // TAIFUN LM, a closed prototype: its wing with the DRS flap, splitter, diffuser, mirrors, the nose, the engine cover and the fenders'
   // louvres are its own parts already. The ghost loft: the canopy (its roof and the windscreen's upper pane) over the pontoons' sides.
-  VEHICLE_DEFS.push({ id: 'lm', patch: true, mounts: {
+  VEHICLE_DEFS.push({ id: 'lm', patch: true,
     lupina: { secs: [[-2.42, 0.94, 0.18, 0.6, 0.11, 0.645, 0.001, 'b'], [-1.05, 1.0, 0.36, 0.76, 0.19, 0.87, 0.001, 'b'], [-0.45, 0.98, 0.12, 0.54, 0.27, 1.05, 0.001, 'r'],
       [0.22, 0.98, 0.12, 0.5, 0.285, 1.07, 0.001, 'gf'], [0.8, 0.99, 0.12, 0.55, 0.25, 0.97, 0.001, 'b'], [1.28, 1.0, 0.36, 0.55, 0.25, 0.6, 0.001, 'b'],
       [1.3, 1.0, 0.4, 0.5, 0.308, 0.545, 0.001, 'b'], [1.8, 1.0, 0.3, 0.4, 0.266, 0.465, 0.001, 'b'], [2.2, 0.98, 0.12, 0.33, 0.22, 0.37, 0.001, 'b'], [2.52, 0.9, 0.16, 0.26, 0.14, 0.26, 0.001, 'b']] },
+    mounts: {
     zmigavci: { front: { x: 2.452, y: 0.21, z: 0.68, w: 0.2, h: 0.03, part: 'body' }, side: { x: 1.75, y: 0.6, z: 1.002, host: 'body' }, rear: { x: -2.425, y: 0.45, z: 0.8, part: 'body' } },
     auspuh: { x: -2.44, y: 0.42, z: -0.22, r: 0.04, len: 0.15, part: 'body' },
     vlecne_kljuke: { f: [2.525, 0.17, 0.1], r: [-2.445, 0.25, 0.2], partF: 'body', partR: 'body' },
@@ -69,12 +69,13 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 
   // FORMULA ORKAN, an open-wheel single-seater: both wings, the nose, the engine cover, the halo, the mirrors on their stalks and the
   // floor with its diffuser are its own. The ghost loft: the tub's flat top ahead of the cockpit over the sidepods' sides.
-  VEHICLE_DEFS.push({ id: 'formula', patch: true, mounts: {
+  VEHICLE_DEFS.push({ id: 'formula', patch: true,
     lupina: { secs: [[-2.44, 0.05, 0.28, 0.34, 0.02, 0.4, 0.001, 'b'], [-2.05, 0.14, 0.2, 0.4, 0.04, 0.52, 0.001, 'b'], [-1.32, 0.44, 0.16, 0.17, 0.05, 0.78, 0.001, 'b'],
       [-0.75, 0.62, 0.16, 0.33, 0.07, 0.91, 0.001, 'b'], [-0.62, 0.64, 0.16, 0.35, 0.07, 0.93, 0.001, 'b'], [-0.44, 0.68, 0.16, 0.39, 0.216, 0.66, 0.001, 'r'],
       [-0.2, 0.71, 0.16, 0.42, 0.216, 0.63, 0.001, 'r'], [0.4, 0.71, 0.16, 0.45, 0.216, 0.63, 0.001, 'gf'], [0.42, 0.705, 0.16, 0.45, 0.216, 0.63, 0.001, 'b'],
       [0.62, 0.64, 0.16, 0.42, 0.19, 0.615, 0.001, 'b'], [0.8, 0.29, 0.1, 0.38, 0.172, 0.6, 0.001, 'b'], [1.2, 0.25, 0.15, 0.38, 0.157, 0.575, 0.001, 'b'],
       [1.72, 0.21, 0.2, 0.37, 0.085, 0.55, 0.001, 'b'], [2.1, 0.14, 0.205, 0.31, 0.055, 0.43, 0.001, 'b'], [2.4, 0.1, 0.19, 0.27, 0.037, 0.36, 0.001, 'b'], [2.62, 0.06, 0.18, 0.235, 0.022, 0.29, 0.001, 'b']] },
+    mounts: {
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.6, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },

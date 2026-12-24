@@ -29,7 +29,7 @@ const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarome
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 for (const id of Object.keys(STARA)) {
   const M = C.MODELS.find(m => m.id === id), mo = (M && M.def && M.def.mounts) || {}, els = Object.keys(mo).filter(k => D.has(k));
-  check(`${id}: without a kit, ${STARA[id]} elements with a mount, the outline (lupina) no element`, !!M && !M.kit && !!mo.lupina && !D.has('lupina') && els.length === STARA[id], `${els.length}`);
+  check(`${id}: without a kit, ${STARA[id]} elements with a mount, the outline (def.lupina) no element and not among the mounts`, !!M && !M.kit && !!M.def.lupina && !('lupina' in mo) && !D.has('lupina') && els.length === STARA[id], `${els.length}`);
   const nob = els.filter(e => !D.element(e)), nokey = [], fails = [], over = [], inner = []; let top = ['', 0];
   for (const el of els) for (let k = 1; k <= 16; k++) {
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }

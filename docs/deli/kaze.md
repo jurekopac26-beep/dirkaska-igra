@@ -10,7 +10,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 - Deli so sloj nad staro karoserijo, v garaži in v dirki: z izgubljenim delom karoserije gredo z avta, po popravilu se vrnejo.
 - **Plošče v dirki** (`OLD_PLATE`, `oldPlates` v `js/render.js`): dirka čez staro karoserijo položi svoje plošče (hauba, prtljažnik, odbijača, krili), garaža ne. Plošča se zloži, ko je na njenem mestu del iz garaže, zato so tudi zmigavci, vlečne kljuke, maska, relijske luči in karbonska hauba v dirki vidni kot v garaži. Izgubljena hauba, odbijač ali krilo vzame s seboj dele na sebi, popravilo jih vrne. Brez dodatkov ostanejo vse plošče kot prej. Znana meja: na cesti obleži serijska plošča v barvi avta, tudi če je bila hauba karbonska.
 - `barva` (sijaj laka), `zatemnitev` in `vzmeti` (znižanje, samo v dirki) delujejo na stari karoseriji in na delih.
-- Mehanik ima v roki pravi del, ne sivega kvadrata (`oldMountMesh`; od zdaj tudi pri BURJI R7, VIHARJU V8 in STRELI EV).
+- Mehanik ima v roki pravi del, ne sivega kvadrata (`oldMountMesh`, skupno z BURJO R7, VIHARJEM V8 in STRELO EV): tudi kolesa (`oldWheelSet`), hauba in serijske luči (`OLD_LAMP`, `js/garage3d.js`).
 - Imena, cene in vrednosti fizike so nespremenjene.
 
 **Slika avta v meniju:** meni (`js/menu-car.js`) v tej osnovi delov ne riše pri nobenem avtu. Ko bo združen PR #2288 (meni kot garaža), je treba v `js/menu-car.js` takoj za `Render.garageCar(…, spec.deli)` in pred `garageQuiet` dodati `if (spec.deli && Render.oldMountFit) Render.oldMountFit(v, M, spec.deli, spec.color);` (KAZE RS, BURJA R7, VIHAR V8, STRELA EV); kolesa KAZE RS pridejo že iz `garageCar`.
