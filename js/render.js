@@ -4423,7 +4423,7 @@ const Render = (function () {
      road packed with snow) and makes the rain fall as snow; dusk a low orange sun; night a dark sky, floodlights along the track (pools of
      light on the road, lamps on poles) and the cars' headlights on the road ahead. The world's colours are changed from the ones it was
      built with (kept, so every change starts from them) ---------------- */
-  let atmos = { season: 'summer', tod: 'day' }, snowTex = null, lampTex = null, beamTex = null, flood = null, snow = null;
+  let atmos = { season: 'summer', tod: 'day' }, snowTex = null, lampTex = null, beamTex = null, beamTexF = null, flood = null, snow = null;
   const snowy = () => atmos.season === 'winter' && !(world && world.noSnow);   // (winter's snow: on the ground, falling, off the wheels; a world by a mild sea, world.noSnow: rain)
   function setAtmos(a, force) {   // (force: also when the setting is the same, e.g. after an endurance race moved the time of day)
     const n = { season: ['autumn', 'winter'].includes(a && a.season) ? a.season : 'summer', tod: ['dusk', 'night', 'dawn'].includes(a && a.tod) ? a.tod : 'day' };
@@ -4600,6 +4600,36 @@ const Render = (function () {
   // World's roadside): the street lamps only in its settlements, the road between them dark (the headlights, the delineators' reflectors and the
   // signs: rsGlints, rsGlow); a street lamp of the world's own there (Medvode's) lights the road under it, the poles every 30 m fill the rest
   const _flQ = new THREE.Quaternion(), _flC = new THREE.Color();
+  // the pools on a track with relief: each laid on the road and its verge (banked bends, dips and crests), not one flat plane, which a banked
+  // road cuts through along a hard curved edge (Zandvoort's Hugenholtz, the Nordschleife's Karussell). All of them one mesh, one draw call,
+  // built once with the lamps; a pool gets only as many cells as its ground needs: 1 x 1 where it is even, up to LG x LG (its corners, where
+  // the texture is empty, left out). LUP over the ground: clear of the kerbs (drawn up to 0.085 m over the road) and of LTOL. L: [x, z, the sample under it, metres along the road, across, strength]
+  const LG = 12, LCELL = [1, 2, 3, 4, 6, 12], LTOL = 0.04, LUP = 0.15, _ldQ = {}, _ldE = {}, _ldK = {};
+  function laidY(T, F, x, z, i) {   // (the surface under (x, z), as the cars and the props have it: Core's own sum, the banking counted once)
+    const q = T.query(x, z, i, _ldQ), y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s, _ldE).y : 0) + (F ? F(q) : T.bank ? T.bankAt(q.s, q.d, _ldK).dy : 0);
+    return T.def.ringH ? T.ringY(x, z, y) : y;
+  }
+  function laidPools(T, F, L) {
+    const pos = [], uv = [], col = [], idx = [], G1 = LG + 1, H = new Float32Array(G1 * G1), id = new Int32Array(G1 * G1);
+    const out = (a, b) => (a / LG - 0.5) ** 2 + (b / LG - 0.5) ** 2 > 0.2025;   // (a grid point past 0.9 of the pool's radius: next to no light there)
+    for (const [cx, cz, i, al, ac, st] of L) {
+      const tx = T.tx[i], tz = T.tz[i], X = (a, b) => cx + tx * (a / LG - 0.5) * al - tz * (b / LG - 0.5) * ac, Z = (a, b) => cz + tz * (a / LG - 0.5) * al + tx * (b / LG - 0.5) * ac;
+      for (let a = 0; a < G1; a++) for (let b = 0; b < G1; b++) H[a * G1 + b] = laidY(T, F, X(a, b), Z(a, b), i);
+      let g = LG;
+      for (const n of LCELL) { const c = LG / n; let ok = true;   // (the coarsest grid whose triangles stay within LTOL of the ground)
+        for (let a = 0; a < G1 && ok; a++) for (let b = 0; b < G1; b++) { if (out(a, b)) continue;
+          const a0 = Math.min(n - 1, Math.floor(a / c)) * c, b0 = Math.min(n - 1, Math.floor(b / c)) * c, u = (a - a0) / c, v = (b - b0) / c, h0 = H[a0 * G1 + b0], h1 = H[(a0 + c) * G1 + b0], h2 = H[a0 * G1 + b0 + c], h3 = H[(a0 + c) * G1 + b0 + c];
+          if (Math.abs((u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v)) - H[a * G1 + b]) > LTOL) { ok = false; break; } }
+        if (ok) { g = n; break; } }
+      const c = LG / g; id.fill(-1);
+      const V = (a, b) => { const k = a * G1 + b; if (id[k] < 0) { id[k] = pos.length / 3; pos.push(X(a, b), H[k] + LUP, Z(a, b)); uv.push(b / LG, a / LG); col.push(st, st, st); } return id[k]; };
+      for (let a = 0; a < LG; a += c) for (let b = 0; b < LG; b += c) {
+        const da = Math.max(0, a / LG - 0.5, 0.5 - (a + c) / LG), db = Math.max(0, b / LG - 0.5, 0.5 - (b + c) / LG); if (da * da + db * db >= 0.25) continue;
+        const v0 = V(a, b), v1 = V(a + c, b), v2 = V(a, b + c), v3 = V(a + c, b + c); idx.push(v0, v2, v1, v1, v2, v3); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+    return g;
+  }
   function floodlights() {
     if (flood) { for (const o of [flood.pools, flood.poles, flood.heads, flood.halo]) { scene.remove(o); o.geometry.dispose(); } flood = null; }
     rsGlowAll();
@@ -4611,13 +4641,15 @@ const Render = (function () {
     for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (Z && (!inZ(s) || own.some(p => Math.hypot(p.x - T.px[T.idx(s)], p.z - T.pz[T.idx(s)]) < 18))) continue; if (SL.pool.length && byStand(T.idx(s))) continue; spots.push(k); }
     const FM = world.floodMasts || null, FL = world.floodLook || {}, np = FM ? 0 : spots.length;   // (a circuit's own masts, OSM: the lamps on them, none of the game's poles)
     const n = spots.length + own.length + SL.pool.length, nh = n - SL.pool.length + SL.glow.length + (FM ? FM.length : 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), rn = new THREE.Vector3();
-    const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: lampTex, color: FL.col || 0xffd9a6, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, n));
+    const laid = (T.hasElev || T.bank) && !frozenT() ? [] : null;   // (the pools laid on the road: laidPools; a flat track's and a frozen one's: flat planes, as before)
+    const pm = new THREE.MeshBasicMaterial({ map: lampTex, color: FL.col || 0xffd9a6, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: !!laid });
+    let pools = laid ? null : new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, Math.max(1, n));
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, 9, 5).translate(0, 4.5, 0), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }), Math.max(1, np + SL.mast.length));
     const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0xfff1cf }), Math.max(1, np + SL.mast.length));
     const hp = new Float32Array(nh * 3), hc = new Float32Array(nh * 4), hs = new Float32Array(nh), fp = new Float32Array(n * 3);
     const pool = (k, i, x, z) => {   // the pool of light on the road at (x, z) (sample i), its place for the wet road's reflections
       const y = T.hasElev && T.hy ? T.hy[i] : 0, gr = T.hasElev && T.grade ? T.grade[i] : 0; rn.set(-gr * T.tx[i], 1, -gr * T.tz[i]).normalize();   // (the pool in the road's plane: on a climb a level one would cut into the road ahead and float above it behind)
-      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(T.w * (FL.w || 3.2), 1, T.w * (FL.w || 3.2)); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity();
+      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(T.w * (FL.w || 3.2), 1, T.w * (FL.w || 3.2)); m4.compose(p, q, sc); if (laid) laid[k] = [x, z, i, sc.x, sc.z, 1]; else pools.setMatrixAt(k, m4); q.identity();
       fp[k * 3] = p.x; fp[k * 3 + 1] = p.y - 0.03; fp[k * 3 + 2] = p.z; return y; };
     spots.forEach((kk, k) => {
       const s = kk * 30 + 10, i = T.idx(s), sd = kk % 2 ? 1 : -1, e = sd > 0 ? (T.br ? T.br[i] : T.w) : (T.bl ? T.bl[i] : T.w), d = sd * (Math.max(T.w, Math.min(e, T.w + 6)) + 1.2);
@@ -4635,8 +4667,8 @@ const Render = (function () {
     });
     const k0 = spots.length + own.length;
     // the stands' lamps (js/render-vecer.js): their pools on the road in front of the stand, the glows (along a roof's edge, on an open stand's masts), the masts
-    SL.pool.forEach((P, j) => { const k = k0 + j, i = P[0]; pool(k, i, P[1], P[2]); q.setFromUnitVectors(up, rn).multiply(_flQ.setFromAxisAngle(up, Math.atan2(T.tx[i], T.tz[i]))); sc.set(P[4], 1, P[3]); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity(); });   // (stretched along the road: a band of light)
-    if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : SL.pool[k - k0][5]));
+    SL.pool.forEach((P, j) => { const k = k0 + j, i = P[0]; pool(k, i, P[1], P[2]); if (laid) { laid[k] = [P[1], P[2], i, P[3], P[4], P[5]]; return; } q.setFromUnitVectors(up, rn).multiply(_flQ.setFromAxisAngle(up, Math.atan2(T.tx[i], T.tz[i]))); sc.set(P[4], 1, P[3]); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity(); });   // (stretched along the road: a band of light)
+    if (laid) pools = new THREE.Mesh(laidPools(T, world.propFloor, laid), pm); else if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : SL.pool[k - k0][5]));
     SL.glow.forEach((g, j) => { const k = k0 + j; hp[k * 3] = g[0]; hp[k * 3 + 1] = g[1]; hp[k * 3 + 2] = g[2]; hc[k * 4] = 1; hc[k * 4 + 1] = 0.9; hc[k * 4 + 2] = 0.74; hc[k * 4 + 3] = 0.42; hs[k] = g[3]; });
     SL.mast.forEach((M, j) => { const k = np + j; p.set(M[0], M[1], M[2]); q.setFromAxisAngle(up, -Math.atan2(M[5], M[4])); sc.set(1, M[3] / 9, 1); m4.compose(p, q, sc); poles.setMatrixAt(k, m4);
       p.y += M[3]; sc.set(1, 1, 1); m4.compose(p, q, sc); heads.setMatrixAt(k, m4); });
@@ -4766,16 +4798,19 @@ const Render = (function () {
   }
   // dusk and night: the headlights' beam on the road ahead of a car (additive): the two lamps' cones, narrow and the brightest at the lamps,
   // each widening and fading with the distance (a soft edge all round), merging into one warm, faint fan further out
-  function beamTexture() {
-    const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  // (old: a frozen track's, 9 m across with its sides cut off within 1.2 m. The others': BEAM_W across, the sides fading out over 3.4 m, as wide
+  // where the light is half of its middle's as before)
+  const BEAM_W = 12;
+  function beamTexture(old) {
+    const W = old ? 64 : 96, H = 128, wd = old ? 9 : BEAM_W, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = ((i + 0.5) / W - 0.5) * 9, y = (j + 0.5) / H * 22, dy = y - 0.3, o = (j * W + i) * 4;   // (metres: x across, y ahead from the plane's near edge, the lamps 0.3 m in)
+      const x = ((i + 0.5) / W - 0.5) * wd, y = (j + 0.5) / H * 22, dy = y - 0.3, o = (j * W + i) * 4;   // (metres: x across, y ahead from the plane's near edge, the lamps 0.3 m in)
       let a = 0;
       if (dy > 0) {
         const sx = 0.26 + 0.17 * dy, along = (1 - Math.exp(-dy / 0.3)) * Math.min(1, (22 - y) / 7) * 0.51 / (0.51 + 0.35 * dy);   // (each cone as much dimmer as it is wider: the brightest at the lamps)
         for (const xl of [-0.62, 0.62]) a += Math.exp(-((x - xl) ** 2) / (2 * sx * sx)) * along;
         a += 0.22 * Math.exp(-(x * x) / (2 * (0.8 + 0.3 * dy) ** 2)) * along;   // (the spill round the cones)
-        a = (1 - Math.exp(-2.4 * a)) * Math.min(1, (4.5 - Math.abs(x)) / 1.2);
+        a = (1 - Math.exp(-2.4 * a)) * (old ? Math.min(1, (4.5 - Math.abs(x)) / 1.2) : 1 - sstep(BEAM_W / 2 - 3.4, BEAM_W / 2, Math.abs(x)));
       }
       d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(255 * clamp(a, 0, 1));
     }
@@ -4788,24 +4823,24 @@ const Render = (function () {
     const flat = frozenT();
     if (v.beam && v.beam.userData.flat !== flat) { v.grp.remove(v.beam); v.beam.geometry.dispose(); v.beam.material.dispose(); v.beam = null; }   // (the same car on the other kind of track)
     if (!v.beam) {
-      if (!beamTex) beamTex = beamTexture();
-      const M = v.car.m, g = flat ? new THREE.PlaneGeometry(9, 22) : new THREE.PlaneGeometry(9, 22, 4, 8); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead; nine rows along it, five vertices across each: beamFit; a frozen track: the one stiff plane it had)
+      if (flat ? !beamTexF : !beamTex) { if (flat) beamTexF = beamTexture(true); else beamTex = beamTexture(false); }
+      const M = v.car.m, g = flat ? new THREE.PlaneGeometry(9, 22) : new THREE.PlaneGeometry(BEAM_W, 22, v.car.isPlayer ? 8 : 6, v.car.isPlayer ? 11 : 8); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead; the player's twelve rows along it of nine vertices, a rival's nine of seven: beamFit; a frozen track: the one stiff plane it had)
       if (!flat) { g.computeBoundingSphere(); g.boundingSphere.radius += 8; }   // (its rows move up and down with the road, beamFit: the view's culling still finds it)
-      v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: flat ? beamTexF : beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       v.beam.userData.flat = flat; v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
     v.beam.position.z = nOk === 2 ? 0 : (LB[0] ? 1 : -1) * v.car.m.wid * 0.22;   // (one lamp left: half the light, on its side)
   }
-  // the beam lies on the road: each of its nine rows (2.75 m apart) at the road's height under it, not in the car's own plane: where the slope
+  // the beam lies on the road: each of its rows (2 to 2.75 m apart) at the road's height under it, not in the car's own plane: where the slope
   // changes within the 22 m a stiff plane dived under the road (cut off with a sharp straight edge) or floated over a crest. The road's height
   // under a row: the centre line's profile at the line's nearest point to the row's middle (found from sample to sample out from the car's own,
   // so on the car's own level of a bridge and at the bend's height where the beam runs straight off a hairpin); the row leans across as the
   // road does between 1.5 m either side of its middle (in a tight bend the road rises faster on its inside). A road with its own relief across
-  // (Track.bank: a banked bend, Killar's ruts): each of the row's five vertices at the surface's height under it (Track.bankAt), less the lean
+  // (Track.bank: a banked bend, Killar's ruts): each of the row's vertices at the surface's height under it (Track.bankAt), less the lean
   // the car itself has from the surface under it (c.bankSl, as updateCars' bankT). On a level road or an even slope: the plane it was. In the air: on the road under the car. Off the road's own surface (a side road, a roundabout's zone, a hillside, a fall):
   // the car's plane, as before. (y: the car's own height)
-  const _bfE = {}, _bfK = {}, _bfI = [0, 0, 0, 0, 0];
+  const _bfE = {}, _bfK = {}, _bfI = [0, 0, 0, 0, 0, 0, 0, 0, 0], BEAM_SL = 0.4;   // (BEAM_SL: the most the beam leans across, m per m out from its middle)
   function beamS(T, x, z, i) {   // (the s of the centre line's nearest point to (x, z), sought from sample i; _bfE.i: the sample found)
     const px = T.px, pz = T.pz, N = T.N, open = T.open; let d = (x - px[i]) * (x - px[i]) + (z - pz[i]) * (z - pz[i]);
     for (let g = 0; g < 16; g++) {
@@ -4820,21 +4855,21 @@ const Render = (function () {
   function beamFit(v, c, h, y) {
     if (v.beam.userData.flat !== frozenT()) beams(v);
     if (v.beam.userData.flat) return;
-    const T = curTrack, B = v.beam, P = B.geometry.attributes.position, A = P.array, q = c.q, n = A.length / 15;
+    const T = curTrack, B = v.beam, P = B.geometry.attributes.position, A = P.array, q = c.q, nu = B.geometry.parameters.widthSegments + 1, um = nu >> 1, n = A.length / 3 / nu;
     const fit = T && T.hasElev && q && !(q.k >= 0 && q.fb > 0) && !T.def.ringH && !(c.hl && c.hl.on) && !(c.fall && c.fall.b) && !v.fb;
     let ch = false;
     if (fit) {
       const g = v.grp, rz = g.rotation.z, sp = Math.sin(rz), cp = Math.cos(rz), k = 1 / Math.max(0.5, cp * Math.cos(g.rotation.x)), fx = Math.cos(h), fz = Math.sin(h), bank = !!T.bank;
       const s0 = T.def.barrier ? T.hs(q) : q.s, y0 = T.elevAt(s0, _bfE).y + (bank ? T.bankAt(q.s, q.d, _bfK).dy : 0), ds = s0 - q.s, up = c.air ? Math.max(0, g.position.y - c.roadY) : g.position.y - y;   // (up: the car over the road, in a jump; on a jack, a kerb, a bit of debris)
       const bx = c.bnx != null ? c.bnx : q.nx, bz = c.bnz != null ? c.bnz : q.nz, sl = bank && c.bankSl && !c.air ? c.bankSl * (bz * fx - bx * fz) : 0, i0 = T.idx(q.s);   // (sl: the car's own lean with the surface, m up per m to its +z side)
-      for (let u = 0; u < 5; u++) _bfI[u] = i0;
+      for (let u = 0; u < nu; u++) _bfI[u] = i0;
       for (let j = 0; j < n; j++) {
-        const o = j * 15, lx = A[o], cx = g.position.x + lx * cp * fx, cz = g.position.z + lx * cp * fz, yc = beamY(T, cx, cz, _bfI[2], ds), m = 0.08 + (yc - y0 - up - lx * sp) * k; _bfI[2] = _bfE.i;
+        const o = j * nu * 3, lx = A[o], cx = g.position.x + lx * cp * fx, cz = g.position.z + lx * cp * fz, yc = beamY(T, cx, cz, _bfI[um], ds), m = 0.08 + (yc - y0 - up - lx * sp) * k; _bfI[um] = _bfE.i;
         let t = 0;
-        if (!bank) { const ya = beamY(T, cx - 1.5 * fz, cz + 1.5 * fx, _bfI[0], ds); _bfI[0] = _bfE.i; const yb = beamY(T, cx + 1.5 * fz, cz - 1.5 * fx, _bfI[4], ds); _bfI[4] = _bfE.i; t = Math.max(-0.6, Math.min(0.6, (ya - yb) * 1.5)) / 4.5; }   // (per metre across; the ends 4.5 m out at most 0.6 m off the middle)
-        for (let u = 0; u < 5; u++) {
+        if (!bank) { const ya = beamY(T, cx - 1.5 * fz, cz + 1.5 * fx, _bfI[0], ds); _bfI[0] = _bfE.i; const yb = beamY(T, cx + 1.5 * fz, cz - 1.5 * fx, _bfI[nu - 1], ds); _bfI[nu - 1] = _bfE.i; t = Math.max(-BEAM_SL, Math.min(BEAM_SL, (ya - yb) / 3)); }   // (per metre across)
+        for (let u = 0; u < nu; u++) {
           const a = o + u * 3 + 1, lz = A[a + 1]; let ly = m;
-          if (u !== 2) { if (bank) { const yu = beamY(T, cx - lz * fz, cz + lz * fx, _bfI[u], ds); _bfI[u] = _bfE.i; ly += Math.max(-0.6, Math.min(0.6, yu - yc - sl * lz)) * k; } else ly += t * lz * k; }
+          if (u !== um) { if (bank) { const yu = beamY(T, cx - lz * fz, cz + lz * fx, _bfI[u], ds); _bfI[u] = _bfE.i; const lim = BEAM_SL * Math.abs(lz); ly += Math.max(-lim, Math.min(lim, yu - yc - sl * lz)) * k; } else ly += t * lz * k; }
           if (Math.abs(ly - A[a]) > 0.002) { A[a] = ly; ch = true; }
         }
       }
