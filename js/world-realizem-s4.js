@@ -97,7 +97,7 @@
     }
   };
 
-  for (const id of Object.keys(BUILD)) {
+  for (const id of ['chapman', 'livorno']) {   // (named, so that tools/svet-odvisnosti.mjs sees these worlds are wrapped here and loads them first)
     const base = World.ext[id]; if (typeof base !== 'function') continue;
     World.ext[id] = function (scene, tex, opts, api) {
       return A.extThen(base.call(this, scene, tex, opts, api), (out) => {   // (a world built over several frames (Livorno, a generator): what follows waits for it)

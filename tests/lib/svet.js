@@ -29,7 +29,7 @@ function buildWorld(C, id, opts) {
   run('js/world.js', '\n;globalThis.World = World;');
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
-  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
+  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<(?:script src|link rel="x-lazy-script"[^>]*? href)="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
   run(`js/world-${id}.js`);
   const T = new C.Track(C.TRACKS.find(t => t.id === id)), scene = new THREE.Scene();
   const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });

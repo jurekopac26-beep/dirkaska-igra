@@ -882,7 +882,14 @@ const World = (function () {
   const MC_ROCK = { x0: -124.2, x1: 447.7, z0: 501.3, z1: 703.9, h: 55 };
   let MC_TER = null;   // terrace under the Fairmont hairpin's retaining wall (set per build)
   function inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
-  function polyDist(poly, x, z) { let d = 1e9; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const ax = poly[j][0], az = poly[j][1], vx = poly[i][0] - ax, vz = poly[i][1] - az, l2 = vx * vx + vz * vz || 1; const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; }
+  // polyDist: the same sums as ever, segment by segment; a segment whose box lies (with a margin) farther than the nearest so far is skipped,
+  // since it cannot lower the minimum (PD_SEG caches each polygon's segment boxes; built once per polygon array and length)
+  const PD_SEG = new WeakMap();
+  function polyDist(poly, x, z) { const n = poly.length; let S = PD_SEG.get(poly); if (!S || S.n !== n) { const b = new Float64Array(n * 4); for (let i = 0, j = n - 1; i < n; j = i++) { const ax = poly[j][0], az = poly[j][1], bx = poly[i][0], bz = poly[i][1]; b[i * 4] = Math.min(ax, bx); b[i * 4 + 1] = Math.max(ax, bx); b[i * 4 + 2] = Math.min(az, bz); b[i * 4 + 3] = Math.max(az, bz); } PD_SEG.set(poly, S = { n, b }); }
+    const B = S.b; let d = 1e9, lim = 1e30;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const ex = Math.max(0, B[i * 4] - x, x - B[i * 4 + 1]), ez = Math.max(0, B[i * 4 + 2] - z, z - B[i * 4 + 3]); if (ex * ex + ez * ez > lim) continue;
+      const ax = poly[j][0], az = poly[j][1], vx = poly[i][0] - ax, vz = poly[i][1] - az, l2 = vx * vx + vz * vz || 1; const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1); const nd = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); if (nd !== d) { d = nd; lim = d * d * 1.0001 + 1e-6; } }
+    return d; }
 
   /* ---------------- water (every lake, sea, river and pond; Pikes Peak's mountain lake and creek have shaders of their own): the sky mirrored in it
      (more of it where the view grazes the water: a Fresnel term; the race's sky, WSKY, which the renderer sets every frame), trains of wavelets
@@ -1451,6 +1458,22 @@ const World = (function () {
       valueNoise2, waterMat, shoreBand, waterline, mergeBands, addShore, crowdCtx, crowdRun, crowdPut, crowdFinish, crowdUV, swayMat, treeMark, treesTo, nrLump, pitOpen, pitKerbs, pitJunction };
   }
 
+  /* ---- the worlds loaded only when needed (I17, docs/hitro-nalaganje.md, step 5): a real track's builder and its data are lazy links of
+     js/leno.js, <link rel="x-lazy-script" data-lazy="svet-<name>" data-svet="<themes>" href="…"> in index.html (name: world-<name>.js,
+     data/<name>.js as podatki-<name>; data-svet: the themes that need it; tools/svet-odvisnosti.mjs writes them and checks that each
+     needs only what loads at start or before it). World.need(theme): a Promise, done once they have run (Leno.loadSeq, the page's order) ---- */
+  const lazyKeys = (theme) => typeof Leno === 'undefined' || typeof document === 'undefined' || !document.querySelectorAll ? [] :
+    [...document.querySelectorAll('link[rel="x-lazy-script"][data-lazy][data-svet]')].filter(l => l.getAttribute('data-svet').split(' ').includes(theme)).map(l => l.getAttribute('data-lazy'));
+  const lazyTags = (theme) => lazyKeys(theme).filter(k => !Leno.has(k));
+  // vsi leni svetovi (testi, ki gradijo poljubne proge: tests/browser/lib.mjs openGame; v igri ga ne kliče nič)
+  function needAll() { return typeof Leno === 'undefined' ? Promise.resolve() : Leno.loadSeq(Leno.keys('svet-')); }
+  const missing = (theme) => !!theme && lazyTags(theme).length > 0;   // (a theme whose world files are not all loaded yet)
+  function need(theme) {
+    if (!theme) return Promise.resolve();   // (not EXT[theme]: a pass has the passes' shared builder, js/world-prelaz.js, before its own lazy one)
+    const ks = lazyKeys(theme);
+    return ks.length ? Leno.loadSeq(ks) : Promise.resolve();
+  }
+
   /* ---------------- BUILD ---------------- */
   function* buildG(scene, track, tex, opts) {   // (a generator: it pauses (yield) between its heavy pieces, so a build can run over several frames, World.begin/step; build() runs it whole)
     LOD = makeLOD(opts.tier); THIN.n = 0;   // the graphics detail tier for this build (every builder below consults the shared LOD)
@@ -1461,6 +1484,7 @@ const World = (function () {
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
+    if (lazyTags(THEME).length) throw new Error('World.build: the world of \'' + THEME + '\' is not loaded (World.need first)');   // (a real track's builder loads only when needed, World.need: never the default world or the passes' shared one in its place)
     if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);
@@ -5006,7 +5030,7 @@ const World = (function () {
   // tree-exclusion circles (exclTest).
   function crowdCtx(o) {
     const U = { uTime: { value: 0 }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) }, uHype: { value: 0 } };
-    const C = Object.assign({ U, ppl: new CrowdChunks(U, o && o.chunk), strip: new Chunks(384), runs: 0, n: 0, busy: false, sp: new Map(), eh: new Map(), circ: [], blocks: [], avoidL: [], shirts: CR_SHIRTS, maxSlope: 0.6, log: [] }, o);
+    const C = Object.assign({ U, ppl: new CrowdChunks(U, o && o.chunk), strip: new Chunks(384), runs: 0, n: 0, busy: false, sp: new Map(), spN: new Map(), eh: new Map(), circ: [], blocks: [], avoidL: [], shirts: CR_SHIRTS, maxSlope: 0.6, log: [] }, o);
     CROWDS.push(C);
     if (C.grid && !C.gH) { const G = C.grid; C.gH = (x, z) => {   // height of the ground mesh surface (the same two triangles per cell)
       const gx = clamp((x - G.x0) / G.cell, 0, G.nx - 1.001), gz = clamp((z - G.z0) / G.cell, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, A = G.arr, Y = (a, b) => A[((j + b) * G.nx + i + a) * 3 + 1];
@@ -5019,8 +5043,13 @@ const World = (function () {
   }
   function crFree(C, x, z) {   // nobody closer than 0.55 m, no small obstacle
     const cx = Math.floor(x / 0.8), cz = Math.floor(z / 0.8);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = C.sp.get((cx + a) + ',' + (cz + b)); if (L) for (let q = 0; q < L.length; q += 2) if ((x - L[q]) ** 2 + (z - L[q + 1]) ** 2 < 0.3) return false; }
-    for (const [ax, az, r] of C.avoidL) if ((x - ax) ** 2 + (z - az) ** 2 < r * r) return false;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = C.spN.get((cx + a) * 131072 + cz + b); if (L) for (let q = 0; q < L.length; q += 2) if ((x - L[q]) ** 2 + (z - L[q + 1]) ** 2 < 0.3) return false; }   // (spN: the same lists as sp under a number key, faster to look up)
+    const AL = C.avoidL; if (AL.length < 24) { for (const [ax, az, r] of AL) if ((x - ax) ** 2 + (z - az) ** 2 < r * r) return false; return true; }
+    // many: the same circles in 8 m cells (each in every cell its square touches; built anew whenever the list has grown)
+    let G = C.avoidG; if (!G || G.n !== AL.length || G.a !== AL) { G = C.avoidG = { n: AL.length, a: AL, m: new Map(), big: [] }; for (const e of AL) { const [ax, az, r] = e; if (!(r > 0 && r <= 64)) { G.big.push(e); continue; }   // (a huge or odd one: checked always)
+      for (let i = Math.floor((ax - r) / 8) - 1; i <= Math.floor((ax + r) / 8) + 1; i++) for (let j = Math.floor((az - r) / 8) - 1; j <= Math.floor((az + r) / 8) + 1; j++) { const k = i * 131072 + j; let L = G.m.get(k); if (!L) G.m.set(k, L = []); L.push(e); } } }
+    for (const [ax, az, r] of G.big) if ((x - ax) ** 2 + (z - az) ** 2 < r * r) return false;
+    const L = G.m.get(Math.floor(x / 8) * 131072 + Math.floor(z / 8)); if (L) for (const [ax, az, r] of L) if ((x - ax) ** 2 + (z - az) ** 2 < r * r) return false;
     return true;
   }
   // one spectator at (x, y, z) facing (fx, fz); o: sit (share sitting in the front row), flag (share with a flag), shirts; row 0 = front
@@ -5034,7 +5063,7 @@ const World = (function () {
     CRP = 1; CRS = !!(o && o.staff);
     C.ppl.put(x, y, z, Math.atan2(fx, fz) + (h(8) - 0.5) * 0.5, sxz, sy, [sc[0] * k, sc[1] * k, sc[2] * k], pose + h(9) * 0.998, variant);
     CRP = 0;
-    const key = Math.floor(x / 0.8) + ',' + Math.floor(z / 0.8); let L = C.sp.get(key); if (!L) C.sp.set(key, L = []); L.push(x, z);
+    const kx = Math.floor(x / 0.8), kz = Math.floor(z / 0.8), key = kx + ',' + kz; let L = C.sp.get(key); if (!L) { C.sp.set(key, L = []); C.spN.set(kx * 131072 + kz, L); } L.push(x, z);
     C.n++; return true;
   }
   // one spectator of an existing crowd loop at track distance s, 'extra' beyond the barrier on 'side': interpolated between the samples (the old
@@ -5147,7 +5176,7 @@ const World = (function () {
       // the few groups' own made under ownRnd
       const c0 = CULLM.length, tmp = ownRnd(() => new THREE.Group()); C.ppl.addTo(tmp); C.strip.addTo(tmp, sm, false, false); CULLM.length = c0;
       const F = C.ppl.fans, gone = (x, z) => !!F && F.has(x + ',' + z) && crH(Math.floor(x / 30), Math.floor(z / 30), 77) >= crKeep();
-      if (F) { C.ppl.cull(gone); for (const [k, L] of [...C.sp]) { const L2 = []; for (let q = 0; q < L.length; q += 2) if (!gone(L[q], L[q + 1])) L2.push(L[q], L[q + 1]); if (L2.length) C.sp.set(k, L2); else C.sp.delete(k); } }
+      if (F) { C.ppl.cull(gone); for (const [k, L] of [...C.sp]) { const L2 = []; for (let q = 0; q < L.length; q += 2) if (!gone(L[q], L[q + 1])) L2.push(L[q], L[q + 1]); const kk = k.split(','), nk = +kk[0] * 131072 + +kk[1]; if (L2.length) { C.sp.set(k, L2); C.spN.set(nk, L2); } else { C.sp.delete(k); C.spN.delete(nk); } } }
       return ownRnd(() => C.ppl.addTo(grp));
     }
     const n = C.ppl.addTo(grp);
@@ -5402,6 +5431,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, need, needAll, missing, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 

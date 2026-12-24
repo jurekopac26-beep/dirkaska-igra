@@ -10,7 +10,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
 const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
-const tracks = [...html.matchAll(/<script src="js\/tracks\/([\w-]+)\.js"><\/script>/g)].map(m => m[1]);
+const tracks = [...html.matchAll(/<(?:script src|link rel="x-lazy-script" data-lazy="proga-[\w-]+" href)="js\/tracks\/([\w-]+)\.js">/g)].map(m => m[1]).filter(t => t !== 'glave');   // (lazy tracks too, without their heads' file)
 const iB = html.indexOf('js/render-biom.js'), iR = html.indexOf('<script src="js/render.js"'), iT = html.lastIndexOf('js/tracks/');
 check('index.html loads js/render-biom.js after the track files and before js/render.js', iB > iT && iB < iR);
 
