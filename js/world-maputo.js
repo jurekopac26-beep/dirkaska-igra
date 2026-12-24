@@ -80,9 +80,10 @@
   };
 
   // ---- the ways round the circuit (OSM's lines as ribbons on the ground, three points across every 4 m, 8 cm over the terrain and drawn
-  //      over it; not inside the barriers nor within 4 m past them, the trees and the people off them) ----
+  //      over it; not inside the barriers nor within 4 m past them, the trees and the people off them). lay: the ways that cross or share a line lie in
+  //      layers, the paved ones over the sandy, or the two flicker through each other ----
   const mpLines = (S, hd) => { const o = []; for (let k = 0; k < S.length;) { const h = hd ? S[k] : 0, n = S[k + hd], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + hd + q * 2], S[k + 2 + hd + q * 2]]); k += 1 + hd + n * 2; o.push({ h, p }); } return o; };
-  function mpWays({ root, exclPush, CR }, lines, hw, col, map, name, st) {
+  function mpWays({ root, exclPush, CR }, lines, hw, col, map, name, st, lay) {
     const rb = new RB(true);
     for (const { h, p } of lines) {
       const HW = typeof hw === 'function' ? hw(h) : hw, n = p.length; if (n < 2) continue;
@@ -93,7 +94,7 @@
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08 + lay * 0.02, pz]; });
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
         if (q % 2 === 0) { exclPush(x, z, HW + 1.2); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
@@ -101,7 +102,7 @@
       }
     }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 - lay, polygonOffsetUnits: -4 - lay * 4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
   }
 
@@ -192,12 +193,12 @@
   function mpExtra(o) {
     const { scen, exclPush, CR, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9157), st = { road: 0, buildings: 0, houses: 0, courts: 0, sea: 0, far: 0 };
     const ASPH = [0.9, 0.9, 0.92], SAND = [1.02, 0.92, 0.78];
-    mpWays(o, mpLines(sk.mar || [], 1), (k) => (k === 0 ? 3.6 : k === 1 ? 3.5 : 2.5), ASPH, tex.asphalt, 'maputo coast road', st);
-    mpWays(o, mpLines(sk.kart || [], 0), 4, [0.86, 0.86, 0.88], tex.asphalt, 'maputo kart track', st);
-    mpWays(o, mpLines(sk.svc || [], 0), 2.5, ASPH, tex.asphalt, 'maputo service roads', st);
+    mpWays(o, mpLines(sk.mar || [], 1), (k) => (k === 0 ? 3.6 : k === 1 ? 3.5 : 2.5), ASPH, tex.asphalt, 'maputo coast road', st, 4);
+    mpWays(o, mpLines(sk.kart || [], 0), 4, [0.86, 0.86, 0.88], tex.asphalt, 'maputo kart track', st, 3);
+    mpWays(o, mpLines(sk.svc || [], 0), 2.5, ASPH, tex.asphalt, 'maputo service roads', st, 1);
     const STR = mpLines(sk.st || [], 1);
-    mpWays(o, STR.filter(w => w.h), 2.5, [0.82, 0.82, 0.84], tex.asphalt, 'maputo paved streets', st);
-    mpWays(o, STR.filter(w => !w.h), 1.9, SAND, tex.sand, 'maputo sandy streets', st);
+    mpWays(o, STR.filter(w => w.h), 2.5, [0.82, 0.82, 0.84], tex.asphalt, 'maputo paved streets', st, 2);
+    mpWays(o, STR.filter(w => !w.h), 1.9, SAND, tex.sand, 'maputo sandy streets', st, 0);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.86, 0.86, 0.84]], ROOF = [[0.58, 0.6, 0.62], [0.68, 0.7, 0.72]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);

@@ -296,7 +296,7 @@
       for (let zz = -905; zz < -595; zz += 9) for (let xx = 1535; xx < 1810; xx += 7) {
         const x = xx + (crH(xx, zz, 91) - 0.5) * 2, z = zz;
         if (!inBrick(x, z) || excluded(x, z)) continue;
-        const rd = nrDist(x, z); if (rd < 12 || rd > 60) continue;
+        const rd = nrDist(x, z); if (rd < 12 || rd > 60 || !clearOf(x, z, 4.5)) continue;   // (behind the bank, where the road is wide too)
         const g = scen.get(x, z), y = nrGround(x, z);
         if (!kiln && rd > 22 && rd < 45 && crH(x, z, 92) < 0.4) {
           const a = crH(x, z, 93) * Math.PI;

@@ -166,7 +166,6 @@
     /* ---- the verge on each side, one profile out from the road's edge: the red shoulder, the shallow ditch, the low bank the grader leaves
        (Core's barrier line: its inner face the raw red cut, grass on its top), then down or up onto the ground; flat where a side road or a
        track goes off ---- */
-    const vMat = new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true });
     const RED = [0.74, 0.4, 0.27], REDc = [0.66, 0.33, 0.22], DIT = [0.5, 0.5, 0.26], TOPg = [0.5, 0.56, 0.28];
     const gAt = (i, o) => nrGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i];
     const vergeRow = (i, side) => {
@@ -186,7 +185,7 @@
           const rv = gv.row(ord.p, ord.c, ord.p.map(p => [p[0] / 14, -p[2] / 14]));
           if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = rv;
         }
-        addM(gv, vMat);
+        addM(gv, gMat);   // (the ground's own material: the rain darkens both, Render's dyn.wet)
       }
     }
     const scen = new Chunks(128);
