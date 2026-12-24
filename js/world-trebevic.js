@@ -31,8 +31,12 @@
     roofs: [[0.62, 0.26, 0.18], [0.56, 0.3, 0.22], [0.48, 0.24, 0.2], [0.54, 0.56, 0.58], [0.4, 0.3, 0.26]],   // (red and brown tiles, some sheet metal)
     // (VISOKA's load, K174: ~1.6 M vertices a frame, 1.9 M at the busiest place, against ~0.9 M: the trees' shadows from the coarser copy
     // above NIZKA (treeShadowLo), the forest 70 m and more from the road one spot in four on VISOKA (treeFarHi), the lighter tree past 90 m
-    // from the camera on VISOKA (treeLodHi), the low mats of dwarf pine and juniper without shadows on VISOKA (shrubShadowHi); NIZKA as it was)
-    treeShadowLo: 1, treeFarHi: 70, treeLodHi: 90, shrubShadowHi: 0,
+    // from the camera on VISOKA (treeLodHi), the low mats of dwarf pine and juniper without shadows on VISOKA (shrubShadowHi); NIZKA as it was.
+    // K187, after the review B671 (the whole lap, 116 places 40 m apart, 1600x900: every place under 900 thousand): treeShadowLo 2: the
+    // shadow from a hull over the crown that casts from its far faces alone, its waist 0.65 of the crown's (the crowns no darker than under
+    // their own shadows); treeLodFar: past 170 m from the camera the far shape (one spindle of 8 faces); treeLodMed: the light tree and
+    // the far shape on SREDNJA too. tests/browser/trebevic-visoka.test.mjs and tests/lod-dreves.test.js fail when one is taken out)
+    treeShadowLo: 2, treeFarHi: 70, treeLodHi: 90, treeLodFar: 170, treeLodMed: 90, shrubShadowHi: 0,
     sheep: 0, portal: 0, far: { lo: [0.16, 0.3, 0.14], hi: [0.4, 0.46, 0.34], dw: [0.12, 0.24, 0.1], snow: 9000 },
   };
 

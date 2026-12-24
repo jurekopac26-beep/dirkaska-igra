@@ -63,8 +63,14 @@ const World = (function () {
   const shloMat = () => SHLO_MAT || (SHLO_MAT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));   // (a copy's shadow from both its sides: a merged shape may have lost its back)
   let SHLO_OWN = null;   // (the same for a tree's copies of their own, treeShadow: made under World's own numbers, so the shared one is named where it was)
   const shloMatOwn = () => SHLO_OWN || (SHLO_OWN = ownRnd(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
-  function shadowLo(base) {
-    if (SHLO_GEO.has(base)) return SHLO_GEO.get(base);
+  let SHLO_HULL = null;   // (a look's own, loAll 2 above NIZKA, Trebević's: the hull over a crown casts from its faces away from the sun alone, so the crown inside it stays
+  // as light as it was under its own shadow; from both sides the hull's near faces would shade the crown's whole sunny side)
+  const shloMatHull = () => SHLO_HULL || (SHLO_HULL = ownRnd(() => { const m = new THREE.MeshBasicMaterial({ side: THREE.FrontSide }); m.shadowSide = THREE.FrontSide; return m; }));
+  const SHLO_HULL_K = 0.65, SHLO_HULL_GEO = new WeakMap();   // (and its waist 0.65 of the crown's widest, not NIZKA's 1.2: the forest's crowns on VISOKA no darker than under their own shadows, measured on the pictures)
+  function shadowLo(base, kw) {   // (kw: a tree's hull with its waist kw of the crown's, a copy of its own beside NIZKA's: loAll 2)
+    if (kw && !(base.userData.treeH > 0)) kw = 0;
+    const KEEP = kw ? SHLO_HULL_GEO : SHLO_GEO;
+    if (KEEP.has(base)) return KEEP.get(base);
     const P = base.attributes.position, I = base.index, n = I ? I.count : P.count;
     let out = null;
     if (n >= 120) {
@@ -87,14 +93,14 @@ const World = (function () {
         out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(idx);
       }
     }
-    if (base.userData.treeH > 0 && n > 24) out = treeShadow(base, out);   // (a tree's: a few faces over its crown, in its coarse copy's place; a smaller one casts its own)
-    SHLO_GEO.set(base, out); return out;
+    if (base.userData.treeH > 0 && n > 24) out = treeShadow(base, out, kw);   // (a tree's: a few faces over its crown, in its coarse copy's place; a smaller one casts its own)
+    KEEP.set(base, out); return out;
   }
   // a tree's shadow (NIZKA; Drevesa A, docs/drevesa-a.md): instead of its coarse copy an octahedron over its green crown, from the crown's
   // foot to its top with its waist where the crown is widest (a spruce's near its foot: almost a cone; a beech's in its middle; a hedge's
   // long and thin), 8 faces; the trunk's thin shadow is left out. In the coarse copy (lo) where there is one, so a seeded race draws the
   // names it drew; else a copy of its own, its chunks' copies too made under World's own random numbers (userData.own; NIZKA alone)
-  function treeShadow(base, lo) {
+  function treeShadow(base, lo, kw) {
     const P = base.attributes.position, C = base.attributes.color, NB = 5, G = [];
     for (let i = 0; i < P.count; i++) if (C.getY(i) > C.getX(i) * 1.08 && C.getY(i) > C.getZ(i) * 1.08) G.push(i);
     if (!G.length) for (let i = 0; i < P.count; i++) G.push(i);
@@ -103,7 +109,7 @@ const World = (function () {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, h = (y1 - y0) || 1, ax = new Float32Array(NB), az = new Float32Array(NB);
     for (const i of G) { const b = Math.min(NB - 1, Math.floor((P.getY(i) - y0) / h * NB)); ax[b] = Math.max(ax[b], Math.abs(P.getX(i) - cx)); az[b] = Math.max(az[b], Math.abs(P.getZ(i) - cz)); }
     let w = 0; for (let b = 1; b < NB; b++) if (ax[b] + az[b] > ax[w] + az[w]) w = b;
-    const rx = ax[w] * 1.2, rz = az[w] * 1.2, yw = y0 + (w + 0.5) / NB * h;   // (1.2: the diamond's waist as wide as the round crown's shadow)
+    const rx = ax[w] * (kw || 1.2), rz = az[w] * (kw || 1.2), yw = y0 + (w + 0.5) / NB * h;   // (1.2: the diamond's waist as wide as the round crown's shadow)
     const out = lo || ownRnd(() => new THREE.BufferGeometry()), idx = []; if (!lo) out.userData.own = true;
     out.setAttribute('position', new THREE.Float32BufferAttribute([cx, y1, cz, cx, y0, cz, cx + rx, yw, cz, cx, yw, cz + rz, cx - rx, yw, cz, cx, yw, cz - rz], 3));
     for (let k = 0; k < 4; k++) idx.push(2 + k, 2 + (k + 1) % 4, 0, 2 + (k + 1) % 4, 2 + k, 1);
@@ -4750,7 +4756,7 @@ const World = (function () {
       for (let k = 0; k < pa.length; k += 3) { rh = Math.max(rh, Math.hypot(pa[k], pa[k + 2])); by0 = Math.min(by0, pa[k + 1]); by1 = Math.max(by1, pa[k + 1]); }
       const ext = [rh + 0.16 * Math.max(by0 * by0, by1 * by1), by0, by1];
       const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
-      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
+      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base, loAll === 2 ? SHLO_HULL_K : 0)) : shadowLo(this.base)) : null;
       const own = !!(lo && (lo.userData.own || force));   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
@@ -4769,7 +4775,7 @@ const World = (function () {
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt;   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
-          const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
+          const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, force && loAll === 2 ? shloMatHull() : shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
           sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
         }
       }

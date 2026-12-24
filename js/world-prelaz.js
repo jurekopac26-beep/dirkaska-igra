@@ -1385,8 +1385,8 @@
         else clump.add(x, yy, z, r1 * 70, 3.6 + r2 * 2.8, 2.0 + r4 * 1.8, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
         nTrees++; }
       clump.addTo(root, true); }
-    tk.forEach((t, k) => t.addTo(root, !((L.shrubShadow === 0 || L.shrubShadowHi === 0 && LOD.tier >= 2) && (k === 1 || k === 2)), !!L.treeShadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
-    treeLod(root, out, tMatT, L.treeLodHi);   // (the trees' LOD past 60 m on NIZKA: below; L.treeLodHi: on VISOKA too, past its own distance, Trebević's)
+    tk.forEach((t, k) => t.addTo(root, !((L.shrubShadow === 0 || L.shrubShadowHi === 0 && LOD.tier >= 2) && (k === 1 || k === 2)), L.treeShadowLo === 2 ? 2 : !!L.treeShadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
+    treeLod(root, out, tMatT, L.treeLodHi, L.treeLodFar, L.treeLodMed);   // (the trees' LOD past 60 m on NIZKA: below; L.treeLodHi: on VISOKA too, past its own distance, Trebević's)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
@@ -1554,7 +1554,7 @@
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
   const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
   const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
-  function treeLite(base) {   // the light shape of an IChunks base (indexed or not), the same attributes
+  function treeLite(base, far) {   // the light shape of an IChunks base (indexed or not), the same attributes; far: the far shape (treeLod's second level)
     const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
     const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
     const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
@@ -1566,7 +1566,15 @@
     const idx = [], put = (src, pos, nrm) => { for (const n of names) { const a = base.attributes[n], s = a.itemSize; for (let j = 0; j < s; j++) A[n].push(a.array[src * s + j]); }
       const k = A.position.length / 3 - 1; if (pos) { A.position[k * 3] = pos[0]; A.position[k * 3 + 1] = pos[1]; A.position[k * 3 + 2] = pos[2]; }
       if (nrm && A.normal) { A.normal[k * 3] = nrm[0]; A.normal[k * 3 + 1] = nrm[1]; A.normal[k * 3 + 2] = nrm[2]; } return k; };
-    for (const p of parts.values()) {
+    if (far) {   // (the far shape: the whole plant one spindle of 8 faces, from its foot to its top, its waist at the height of its widest lump and as wide as the plant)
+      const all = new Set(); let wide = null, ww = -1;
+      for (const p of parts.values()) { for (const v of p.vs) all.add(v); if (p.tris.length <= 24) continue; const b = box(p.vs), w = b[3] - b[0] + b[5] - b[2]; if (w > ww) { ww = w; wide = b; } }
+      const b = box(all), c = [(b[0] + b[3]) / 2, wide ? (wide[1] + wide[4]) / 2 : (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], hx = (b[3] - b[0]) / 2 * OCT_K, hz = (b[5] - b[2]) / 2 * OCT_K;
+      const at = [[c[0] + hx, c[1], c[2]], [c[0] - hx, c[1], c[2]], [c[0], b[4], c[2]], [c[0], b[1], c[2]], [c[0], c[1], c[2] + hz], [c[0], c[1], c[2] - hz]];
+      OCT_V.forEach((d, q) => { let best = -1, bv = -Infinity; for (const v of all) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } } put(best, at[q], d); });
+      for (const f of OCT_F) idx.push(f);
+    }
+    else for (const p of parts.values()) {
       if (p.tris.length <= 24) { const map = new Map(); for (const v of p.tris) { if (!map.has(v)) map.set(v, put(v)); idx.push(map.get(v)); } continue; }   // (8 faces or fewer: as it was)
       const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * OCT_K, (b[4] - b[1]) / 2 * OCT_K, (b[5] - b[2]) / 2 * OCT_K];
       const k0 = A.position.length / 3;
@@ -1578,21 +1586,24 @@
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
     g.setIndex(idx); return g;
   }
-  function treeLod(root, out, mat, dHi) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material); dHi: a look's own distance on VISOKA (m), where there is none without it
+  function treeLod(root, out, mat, dHi, dFar, dMed) {   // (dFar: a look's second level above NIZKA, the far shape past it, m; dMed: its distance on SREDNJA) after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material); dHi: a look's own distance on VISOKA (m), where there is none without it
     out.treeLod = 0;
-    const dLod = LOD.tier === 0 ? TREE_LOD_D : LOD.tier >= 2 && dHi > 0 ? dHi : 0;
+    const dLod = LOD.tier === 0 ? TREE_LOD_D : LOD.tier >= 2 && dHi > 0 ? dHi : LOD.tier === 1 && dMed > 0 ? dMed : 0;
+    const dF = LOD.tier > 0 && dFar > dLod ? dFar : 0;
     if (!root || !dLod || frozen() || treeLodOff()) return;
-    const lite = new Map(), L = [];
+    const lite = new Map(), farG = new Map(), L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
       const g = m.geometry, key = g.attributes.position;
       if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g)));
-      const lg = lite.get(key), lo = API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
+      const own = (lg) => API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
         lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
+      const lo = own(lite.get(key)); let fr = null;
+      if (dF) { if (!farG.has(key)) farG.set(key, API.ownRnd(() => treeLite(g, true))); fr = own(farG.get(key)); }
       const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
       for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; cx += xz[k * 2]; cz += xz[k * 2 + 1]; }
       cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
-      L.push({ m, full: g, lo, xz, cx, cz, rr });
+      L.push({ m, full: g, lo, fr, xz, cx, cz, rr });
     }
     out.treeLod = L.length;
     if (!L.length) return;
@@ -1602,7 +1613,7 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       const px = cam.position.x, pz = cam.position.z;
-      for (const c of L) { const g = nearer(c, dLod, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+      for (const c of L) { const g = nearer(c, dLod, px, pz) ? c.full : c.fr && !nearer(c, dF, px, pz) ? c.fr : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
     };
   }
 
