@@ -2218,6 +2218,20 @@ const Render = (function () {
   // a car's own copy of its model's body in its colours (the paint and the stripe vertices; drawRange: the outer block, as an intact car)
   // (num: the car's start number, lit on its K.number panels: two digits, or one in the middle; 0 / none: blank panels)
   const KIT_SEG = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];   // the seven segments (bit 0 a .. bit 6 g) of 0..9
+  // (24. 12.: of a body only the triangles of these ranges, as a body of its own for kitRecolour (the garage's tiles of parts: a few of the
+  // many thousand painted, the picture the same); null: ranges that overlap or hold a start number, the whole body then)
+  function kitOnly(geo, keep) {
+    const U = geo.userData, nv = geo.attributes.position.count, at = new Int32Array(nv).fill(-1); let N = 0;
+    for (const [a, b] of keep) for (let i = a; i < b; i++) { if (at[i] >= 0) return null; at[i] = N++; }
+    if (U.nums) for (const P of U.nums) for (const S of P.slots) for (const q of S) if (q) for (let i = q[0]; i < q[1]; i++) if (at[i] >= 0) return null;
+    const pick = (L) => { const i = [], k = []; for (let j = 0; j < L.i.length; j++) { const t = at[L.i[j]]; if (t >= 0) { i.push(t); k.push(L.k[j]); } } return { i, k }; };
+    const all = kitAO(geo), ao = new Float32Array(N), out = new THREE.BufferGeometry(); let n = 0; for (const [a, b] of keep) { ao.set(all.subarray(a, b), n); n += b - a; }
+    for (const nm of ['position', 'normal', 'color']) { const A = geo.attributes[nm], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
+      for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
+      out.setAttribute(nm, new THREE.BufferAttribute(arr, s)); }
+    out.userData = { only: true, paint: pick(U.paint), strp: pick(U.strp), ao, nums: null };
+    return out;
+  }
   function kitRecolour(geo, color, stripe, num) {
     const c = colArr(color), s = typeof stripe === 'number' ? colArr(stripe) : stripe ? stripeFor(color) : c, U = geo.userData, a = geo.attributes.color.array, ao = kitAO(geo);
     for (const [L, b] of [[U.paint, c], [U.strp, s]]) { const T = new Map();   // (each shade k of the colour once: k * colour, kept off the glass colours)
@@ -2370,13 +2384,15 @@ const Render = (function () {
       kitMidWheels(M, E, W.r, mat, grp, false);
       return grp;
     }
-    const g = kitRecolour(E.geo.clone(), color == null ? 0xc0392b : color, true, 0), D = g.userData.deli || {}, keep = (D[id] || []).concat(own ? [] : D[id + '+'] || []);
+    const D = E.geo.userData.deli || {}, keep = (D[id] || []).concat(own ? [] : D[id + '+'] || []);
+    const g = kitRecolour(kitOnly(E.geo, keep) || E.geo.clone(), color == null ? 0xc0392b : color, true, 0), got = g.userData.only;
     let N = 0; for (const [a, b] of keep) N += b - a;
-    const out = new THREE.BufferGeometry();
-    for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
+    if (got) g.userData = {};
+    const out = got ? g : new THREE.BufferGeometry();
+    if (!got) for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
       for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
       out.setAttribute(at, new THREE.BufferAttribute(arr, s)); }
-    g.dispose(); if (!N) { out.dispose(); return null; }
+    if (!got) g.dispose(); if (!N) { out.dispose(); return null; }
     out.computeBoundingSphere(); out.computeBoundingBox();
     grp.add(new THREE.Mesh(out, matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 })));
     if ((E.tail.userData.dl || []).some(k => k === id || (!own && k === id + '+'))) grp.add(new THREE.Mesh(E.tail.clone(), matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 })));   // (tail lamps: their lit part, the tail mesh)

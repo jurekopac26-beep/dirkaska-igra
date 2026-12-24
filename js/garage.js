@@ -1048,8 +1048,9 @@
     if (!run) { looping = false; return; }
     const dt = last ? (t - last) / 1000 : 0.016; last = t;
     // idle (nothing moving but the dust in the light): about 30 frames a second, for the battery
-    // (24. 12.: still, with pictures or the screens' work waiting: every other frame's time is theirs, a slow phone would spend it all on the dust)
-    if (!hold && G.calm && ((skip += dt) < 1 / 31 || (!G.idle && (odd = !odd)))) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); requestAnimationFrame(loop); return; }
+    // (24. 12.: still, with pictures or the screens' work waiting: every other frame's time is theirs, a slow phone would spend it all on the dust;
+    // while a picture on the screen is waited for, up to 0.2 s)
+    if (!hold && G.calm && ((skip += dt) < 1 / 31 || (!G.idle && ((odd = !odd) || (skip < 0.2 && G.urgent))))) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
