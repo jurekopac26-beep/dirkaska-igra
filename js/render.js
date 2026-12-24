@@ -6,6 +6,18 @@ const Render = (function () {
   const { clamp, lerp, wrapPi, sstep } = Core;
   const GB = World.GB;
 
+  // The shadow of the sun (at night the moon's) takes only the sun's own light. three.js r128's Lambert shader adds all the lights up per vertex and
+  // darkens the whole sum by the one shadow mask, so a tree's moon shadow cut the car's own far light (farL, the only spot light, without a shadow)
+  // out of the road ahead. A spot light goes into the sum the mask leaves alone (vIndirect...) instead. Only programs with a spot light in them
+  // change (the text is in #if NUM_SPOT_LIGHTS): by day, on circuits and on the frozen tracks the shader stays the same. Here, before any program
+  // is compiled (r128 does not count a chunk's text in a program's key: js/render-senca.js)
+  {
+    const C = THREE.ShaderChunk, src = C.lights_lambert_vertex, a = src.indexOf('#if NUM_SPOT_LIGHTS > 0'), b = src.indexOf('#if NUM_DIR_LIGHTS > 0');
+    const spot = a >= 0 && b > a ? src.slice(a, b) : '';
+    if (spot.split('vLightFront +=').length === 2 && spot.split('vLightBack +=').length === 2) C.lights_lambert_vertex = src.slice(0, a) + spot.replace('vLightFront +=', 'vIndirectFront +=').replace('vLightBack +=', 'vIndirectBack +=') + src.slice(b);
+    else console.warn('render: three.js Lambert chunk not as expected, the shadows cut the headlights');
+  }
+
   /* ---------------- car body definitions (x fwd, y up, z right) ---------------- */
   // [x, halfW, yBottom, yBelt, topHalfW, yTop, crown, kindToNext]
   const BODIES = {
