@@ -65,5 +65,23 @@ function run(r, sec) {
   check('the race as quick as without the characters (the winner within 2 %)', Math.abs(w(R[0].r) / w(r0) - 1) < 0.02, `${f2(w(R[0].r))} s vs ${f2(w(r0))} s`);
 }
 
+// 3. super težka in a field of drift coupés (ŠAKAL D, Core DIFF_SUP.av): no slower than on težka and no more off the road, on a circuit (Spa, 1 lap)
+{
+  const T = track('spa'), M = C.MODELS.find(m => m.id === 'sakal'), S = [51, 52, 53, 54], res = {};
+  for (const d of [2, 3]) {
+    const o = res[d] = { win: 0, off: 0, fin: 0 };
+    for (const s of S) {
+      const r = mk(T, { rs: 100 + s, seed: s, numAI: 9, playerGrid: 10, laps: 1, playerModel: M, difficulty: d, damage: 2, chars: true }), A = r.cars.filter(c => !c.isPlayer), out = new Map();
+      for (let t = 0; t < 260 && !A.every(c => c.finished); t += DT) {
+        C.aiControl(r.player, r, DT); r.step(DT);
+        for (const c of A) if (!c.finished && Math.abs(c.q.d) > T.wAt(c.q.i) + 0.2) { const k = (out.get(c) || 0) + DT; out.set(c, k); if (k < 10) o.off += DT; }   // (a car's first 10 s off the road: one stuck there counts no more)
+      }
+      const F = A.filter(c => c.finished).map(c => c.finishTime); o.win += Math.min(...F) / S.length; o.fin += F.length;
+    }
+  }
+  const h = res[2], u = res[3], tx = (o) => `${f2(o.win)} s, off the road ${f2(o.off)} s, ${o.fin} in`;
+  check('super težka, a field of drift coupés: the winner quicker than on težka, no more off the road, as many to the line', u.win < h.win && u.off <= h.off + 20 && u.fin >= h.fin - 1, `težka ${tx(h)}; super težka ${tx(u)}`);
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

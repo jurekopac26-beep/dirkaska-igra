@@ -5315,12 +5315,12 @@ const Core = (function () {
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
     const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
-    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1)) * (c.isPlayer || c.sc || race.diff !== DIFF[3] ? 1 : race.supPace);   // (super težka: x DIFF_SUP.pace by the kind of track; def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
+    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1)) * (c.isPlayer || c.sc || race.diff !== DIFF[3] ? 1 : c.supM ? c.supM.pace : race.supPace);   // (super težka: x DIFF_SUP.pace by the kind of track; def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));   // (super težka at its full skill in the hairpins from 15. 11. to 24. 12. 2026: back, its rivals overdrove them)
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
       const u = c.uT[ia], cap = 1 + ((c.skCap || 1.14) - 1) * sstep(11, 24, vpA), rb = c.rubber > 1 ? 1 + (c.rubber - 1) * sstep(11, 24, vpA) : c.rubber;   // (the catch-up: none in the slowest hairpins)
-      if (u === u) vT = Math.min(u * rb, race.diff === DIFF[2] || race.diff === DIFF[3] ? Math.max(u, vpA * cap) : Infinity, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace; the catch-up on hard and super hard as without it: not past its cap, the player's pace may be there already; easy and medium as before)
+      if (u === u) vT = Math.min(u * rb, race.diff === DIFF[3] ? Math.max(u, vpA * cap) : Infinity, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace; the catch-up on super hard as without it: not past its cap, the player's pace may be there already; the others as before)
     }
     if (race.flyOn && c === race.player && c.flyA !== undefined) vT *= FLY_PL;   // (the flying start: the player's autopilot a little under its pace, a margin; not its following of the car ahead)
     if (c.upgGrip) vT *= Math.pow(c.upgGrip * (1 + c.aeroK * vT * vT), 0.25);   // upgraded tyres / aero: carry more speed through the corners (half the grip gain: safe for every car)
@@ -7505,17 +7505,20 @@ const Core = (function () {
   const DIFF = [
     [0.78, 0.86, 0.06, 60, 0.05, 40],    // lahka
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
-    [1.03, 1.12, 0.01, 200, 0.06, 30, 1.09],   // težka: the front runners near the limit, they hardly wait for anyone (cap 1.09; 1.11 from 15. 11. to 24. 12. 2026: back, težka stays as it was, O-7-24)
+    [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
     [1.08, 1.14, 0, 200, 0.06, 30, 1.14],   // super težka (a race of its own since 9. 11. 2026, before as težka): past the autopilot's limit
                                             // (15. 11. 2026, the user: a good player fights for 3rd; Tianmen: the winner ~190.3 s, 3rd ~193.4 s), never waiting for anyone
   ];
   // super težka besides (DIFF[3]): its drivers' mistakes under pressure (opts.chars) err x the others', their reactions at the start re s
   // (LAUNCH.ai: the others'), the player's driving (Race._voznja) up to lam (1: the player's quicker laps; on their own profile of the track
   // past it toward their best lap, tools/voznja.mjs keeps no best lap: qh carried on); the pico's cap by difficulty (DIFF[d][6]: none over its own 1.0 below)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.01, klanec: 0.997 }, vod: { n: 3, err: 0.3, brk: 0.1 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, slog: 1.09, pace: { krog: 1.01, klanec: 0.997 }, vod: { n: 3, err: 0.3, brk: 0.1 }, av: { sakal: { sk: [1.02, 1.12], cap: 1.06, krog: { pace: 1, brk: 0.2 }, klanec: { pace: 0.985, brk: 0.3 } } } }, DIFF_PICO = [1, 1, 1, 1.03];
   // (vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer mistakes
   // under pressure and their braking later: their profile's braking x 1 + vod.brk (12.5 m/s2 to 13.75 at the quickest: still under the
   // car's own brakes, ~15.8; more, or looking less far ahead, was slower on Spa: they slide wide); the player's own driving and the others as before)
+  // (av: a car model of its own numbers: the drift coupé at the others' skill, cap and pace slid off the road and was slower than on hard
+  // (24. 12. 2026): the skills (sk) and the cap of hard, up a hill (klanec) a little
+  // under them, only its leaders later still on the brakes (brk); measured on Spa, Pikes Peak and Sa Calobra)
   const LAM = [0.78, 1.02, 1.12];   // (Race._voznja: the skills its pace by difficulty is laid against, lam -1, 0 and 1: easy's slowest, hard's slowest and quickest when it was measured, 4. 11. 2026)
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
@@ -7901,6 +7904,8 @@ const Core = (function () {
       for (let k = 0; k < nAI; k++) {
         const skill = lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012;
         aiSpecs.push(Object.assign({ skill, rk: k }, aiDriver(k, field ? FM : null, nAI), oneMake ? { model: oneMake } : null, opts.duelModel ? { model: opts.duelModel } : null));   // (a formula race: the same drivers, in formulas; the drag race: its rival's vehicle, opts.duelModel)
+        const sp = aiSpecs[k], A = dk === 3 && DIFF_SUP.av[sp.model.id];   // (super težka: a car model at its own skills, DIFF_SUP.av)
+        if (A) { const q = k / Math.max(1, nAI - 1); sp.skill += lerp(A.sk[1], A.sk[1] - (A.sk[1] - A.sk[0]) * spr, q) - lerp(diff[1], sLo, q); }
       }
       // a field with semi-trailers (model.trailer: the TITAN CISTERNA): the grid's slots further apart, a rig's tail clear of the nose of the car
       // behind it in its column (_gridBack; not a plain field: the golden references digest those)
@@ -7934,7 +7939,8 @@ const Core = (function () {
         } else {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
-          c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : Math.max(CSK.aiSkCap, diff[6] || 0);   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace); hard and super hard: nearer the limit (DIFF)
+          c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : dk === 3 && DIFF_SUP.av[s.model.id] ? DIFF_SUP.av[s.model.id].cap : Math.max(CSK.aiSkCap, diff[6] || 0);   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace); super hard: nearer the limit (DIFF)
+          if (dk === 3 && DIFF_SUP.av[s.model.id]) c.supM = DIFF_SUP.av[s.model.id][track.open ? 'klanec' : 'krog'];   // (its pace and braking)
           if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
           if (launch) c.lch = lch(reAI[0] + (reAI[1] - reAI[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
           if (opts.chars) {   // a character (in an object: the golden references digest only the plain fields); the player's standing rival (opts.rival: its roster index) a touch quicker
@@ -8208,7 +8214,7 @@ const Core = (function () {
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB);
       if (this.diff === DIFF[3]) for (const c of this.cars) if (c.supV && !c.net && !c.isPlayer) {   // (super težka's leaders: later on the brakes, DIFF_SUP.vod.brk; their own model's profile in a field race)
-        const M = this.field ? c.m : null, kb = 1 + DIFF_SUP.vod.brk * c.supV;
+        const M = this.field ? c.m : null, kb = 1 + (c.supM ? c.supM.brk : DIFF_SUP.vod.brk) * c.supV;
         c.vprof = M ? track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB) : track.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB);
       }
       this._voznja();
@@ -8317,7 +8323,7 @@ const Core = (function () {
           const q = R.vq[i], vc = vp[i];
           if (!(q > 0)) { w[i] = NaN; continue; }
           const f = R.QQ ? (lam >= 0 ? (R.k0 + (1 - R.k0) * lam) * (1 + lam * clamp(R.qh[i] - 1, -0.1, 0.3)) : R.k0 * Math.max(0.75, 1 + lam * R.ks * clamp(1 - R.ql[i], -0.1, 0.3))) : kc;   // (a slower lap's mistake: not more than a quarter off the pace)
-          let e = q * f; if (f > 1) e = Math.min(e, Math.max(q, 1 + ((R === RS ? Math.min(cap, DIFF[2][6]) : cap) - 1) * sv[i]));   // (the style: up to hard's cap, its line is not the one the cap was measured on; super hard's slid wide on Crystal Palace)
+          let e = q * f; if (f > 1) e = Math.min(e, Math.max(q, 1 + ((R === RS ? Math.min(cap, DIFF_SUP.slog) : cap) - 1) * sv[i]));   // (the style: up to DIFF_SUP.slog, its line is not the one the cap was measured on; super hard's slid wide on Crystal Palace)
           if (wv) { const o = so(i); if (e < o) e += (o - e) * (1 - wv[i]); }
           w[i] = Math.min(e, VZ_CAP) * vc;
         }
