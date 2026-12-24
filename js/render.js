@@ -2002,6 +2002,7 @@ const Render = (function () {
     // own (K.part('body', fn, { inner, bay }): the engine under a rear cover; U.ownBay: the garage opens the 'cover' as others' bonnet)
     const SM = kx.mainS, gi = SM ? SM.findIndex(q => q.k === 'gf') : -1; let xBay = null;
     if (gi >= 0) { let j = gi; while (j < SM.length && SM[j].k === 'gf') j++; if (j < SM.length) xBay = SM[j].x * kx.sx; }
+    if (kx.ownBay) xBay = null;   // (a bay marked behind the cabin on a car with a windscreen (STRELICA 61, PEŠČENJAK): the marked block is the bay, not the front's)
     const bodyIn = [], innerOrder = order.slice();
     if (xBay != null) {
       for (const t of kx.order) { if (!t.inner || t.part !== 'body') continue;
