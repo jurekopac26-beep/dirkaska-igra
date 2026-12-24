@@ -1426,7 +1426,12 @@
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
+          const ry = r0 * (0.4 + RV() * 0.3), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU; let cy = qy + r0 * 0.15;
+          if (L.skaleDol) {   // (L.skaleDol, Kali Gandaki's: the block's foot on the lowest ground under it, not on that at its middle: on a steep slope its lower side hung in the air)
+            const c = Math.cos(rot), sn = Math.sin(rot); let low = qy;
+            for (let k = 0; k < 16; k++) for (const f of [0.5, 0.95]) { const lx = Math.cos(k * TAU / 16) * r0 * 1.3 * f, lz = Math.sin(k * TAU / 16) * rz * f; low = Math.min(low, caGround(qx + lx * c - lz * sn, qz + lx * sn + lz * c)); }
+            cy = Math.min(cy, low + ry * 0.4 - 0.2); }
+          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, cy, qz, r0 * 1.3, ry, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles

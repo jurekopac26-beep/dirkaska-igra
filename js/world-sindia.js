@@ -120,7 +120,7 @@
     sindia: { ban: SN_BAN, at: SN_AT, nums: 0, shirts: SN_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 0.94, 0.8], gravel: true, noVid: true,
       pitBox: [-62, 72, -1], vg: [1.02, 0.97, 0.86], edge: [1.06, 1.0, 0.88], mow: 0.3,   // (the pit building on the left of the straight; the verges dry, faint stripes)
       ground: (m, ownTex) => { m.map = ownTex(snGroundTex(m.map && m.map.anisotropy)); },   // (the savanna's grass and soil in place of the meadow grass picture: the terrain and the verges)
-      woods: SN_WOODS, extra: snExtra, lane: true, fl: { sn: SN }, ck: 2, kerbSkip: [[400, 470, 1]],   // (lane: the pit lane's asphalt past the pit building too; ck: chunks twice as big: fewer draws)
+      woods: SN_WOODS, extra: snExtra, lane: true, fl: { sn: SN }, ck: 2, kerbSkip: [[400, 414, 1]],   // (lane: the pit lane's asphalt past the pit building too; ck: chunks twice as big: fewer draws)
       flags: { stand: [{ sn: 0.75, tm: 0.25 }, { sn: 0.6, tm: 0.25, or: 0.15 }], ga: { sn: 0.65, tm: 0.25, or: 0.1 }, camp: { sn: 0.7, tm: 0.3 }, pole: 'sn', podium: 'sn' },
       vid: [], poles: [-90, 60, 1], runoff: ['SINDIA', 'SÉNÉGAL', 'THIÈS'], straight: [-230, 160, 1],
       farm: { wall: [0.86, 0.8, 0.7], roof: [0.62, 0.62, 0.6], end: [0.84, 0.78, 0.68], barn: [0.74, 0.6, 0.44], barnRoof: [0.6, 0.6, 0.58], barnEnd: [0.72, 0.58, 0.42] },

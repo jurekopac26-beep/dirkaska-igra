@@ -15,6 +15,7 @@
   L.kraki = 24;     // (a retaining wall runs on to the hairpin's tip and slopes down over 24 m at its other end: no bare upright end)
   L.fansK = 0.4;    // (fewer spectators: the user's word on the roads of #788)
   L.etaze = 1;      // (the houses on a slope stand lower in it, with a storey under the floor, not on a blank plinth)
+  L.skaleDol = 1;   // (the big blocks on the slopes stand on the lowest ground under them, none hangs over a steep slope)
 
   /* ---- the stream (game metres, downstream): the last ~200 m over the waterfall, the fall (at the node), the bridge, the river's bank ---- */
   const POTOK = [[-1384.4, -1331.4], [-1371.2, -1317.5], [-1349.7, -1312.7], [-1327.7, -1301.3], [-1314, -1292.5], [-1303.4, -1300.6], [-1289, -1310.6], [-1279.9, -1321.4],
