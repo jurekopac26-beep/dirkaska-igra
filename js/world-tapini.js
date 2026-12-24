@@ -29,24 +29,33 @@
     const people = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) if (CR.sp.has(a + ',' + b)) return true; return false; };
     const busy = (x, z, r) => excluded(x, z) || people(x, z, r) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.4;
     const FERN = [0.22, 0.44, 0.15], SHRUB = [0.2, 0.37, 0.14], YOUNG = [0.3, 0.46, 0.17], STEM = [0.27, 0.21, 0.15], up = [0, 1, 0];
+    // The plants lie on the ground they grow from (24. 12. 2026): every leaf goes up or down with the ground under it. 'lay' says how large a plant (r: its
+    // reach) may be at (x, z): so large that the ground under its lower edge is at most DROP below its foot, to half its size; 0: too steep, no plant.
+    const DROP = 0.85, lay = (x, z, r) => { const h = vrGround(x, z);
+      for (const k of [1, 0.8, 0.65, 0.5]) { let lo = h; for (let a = 0; a < 16; a++) { const c = Math.cos(a * TAU / 16) * r * k, e = Math.sin(a * TAU / 16) * r * k; lo = Math.min(lo, vrGround(x + c, z + e), vrGround(x + c / 2, z + e / 2)); } if (h - lo <= DROP) return k; }
+      return 0; };
+    // the ground at (x + dx, z + dz) over that at (x, z), the rise held to 35 degrees (the leaves do not climb a wall)
+    const dy = (x, z, dx, dz) => Math.min(vrGround(x + dx, z + dz) - vrGround(x, z), 0.7 * Math.hypot(dx, dz));
     // a fern: a rosette of fronds arching out from the top of a stem h tall (0: a ground fern), each frond two triangles, length ~L
-    const fern = (g, x, y, z, h, L, col) => {
+    const fern = (g, x, y, z, h, L, col, k0) => {   // (k0: how much smaller, from 'lay')
       const n = L < 0.95 ? 5 : 6, a0 = R() * TAU, c0 = [col[0] * 0.6, col[1] * 0.66, col[2] * 0.6], yt = y + h;
       if (g && h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * k0 * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
         const r0 = [x, yt + 0.02, z], m1 = [x + ca * l * 0.55 - sa * w, yt + l * (0.3 + R() * 0.12), z + sa * l * 0.55 + ca * w], m2 = [x + ca * l * 0.55 + sa * w, m1[1], z + sa * l * 0.55 - ca * w];
-        const tp = [x + ca * l, yt + l * 0.04, z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
-        if (g) { g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
+        for (const m of [m1, m2]) m[1] += dy(x, z, m[0] - x, m[2] - z);
+        const tp = [x + ca * l, yt + l * 0.04 + dy(x, z, ca * l, sa * l), z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
+        if (g) { inn[1] = Math.min(inn[1], tp[1] - 0.6); g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
       if (g) st.ferns++;
     };
     // a shrub: one soft clump of leaves on the ground, r across and squat; a sapling: two clumps on a thin stem
-    const clump = (g, x, y, z, r, sy, col) => {   // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
+    const clump = (g, x, y, z, r, sy, col, low) => {   // (low: on the ground, the ring lies on it)
+        // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
       const n = 5, a0 = R() * TAU, top = [x + (R() - 0.5) * r * 0.4, y + r * sy, z + (R() - 0.5) * r * 0.4], bot = [x, y - r * 0.5, z], cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); if (low) ring[k][1] += dy(x, z, ring[k][0] - x, ring[k][2] - z); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
       if (g) for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
-    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16)); if (g) st.shrubs++; };
-    const sapling = (g, x, y, z, h, col) => { cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
-      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); st.saplings++; };
+    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16), true); if (g) st.shrubs++; };
+    const sapling = (g, x, y, z, h, col) => { if (g) cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
+      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); if (g) st.saplings++; };
 
     /* ---- the slope's bare earth: which sub-triangles of the terrain's cells are brown ---- */
     const cl = []; for (let s = s0 + SLOPE[0] - 16; s <= s0 + SLOPE[1] + 16; s += 2) { const q = crAt(clamp(s, 2, sMax)); cl.push([q.px, q.pz, q.nx, q.nz, s - s0, q.bl]); }
@@ -96,9 +105,9 @@
         const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3)), need = EDGE + 1.2 * size;
         let px = x, pz = z, d = vrNear(x, z).d;
         for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
-        const g = d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
-        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN);
-        else shrub(g, px, y, pz, size, SHRUB);
+        const kl = lay(px, pz, 1.2 * size), g = kl && d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
+        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN, kl);
+        else shrub(g, px, y, pz, size * kl, SHRUB);
       }
     }
 
@@ -108,8 +117,8 @@
         const px = x + R() * 3.2, pz = z + R() * 3.2, r1 = R(), r2 = R(), r3 = R(), f = onSlope(px, pz);
         if (f <= 0.2 || busy(px, pz, 0.6)) continue;
         if (r1 > (isBare(px, pz) ? 0.1 : 0.62)) continue;
-        const g = und.get(px, pz), y = vrGround(px, pz) - 0.06; st.slopePlants++;
-        if (r2 < 0.4) shrub(g, px, y, pz, 0.45 + r3 * 0.6, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, 0.7 + r3 * 0.4, FERN); else sapling(g, px, y, pz, 1.6 + r3 * 1.8, YOUNG);
+        const size = r2 < 0.4 ? 0.45 + r3 * 0.6 : r2 < 0.75 ? 0.7 + r3 * 0.4 : 1.6 + r3 * 1.8, kl = lay(px, pz, size * (r2 < 0.75 ? 1.2 : 0.35)), g = kl ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06; if (g) st.slopePlants++;
+        if (r2 < 0.4) shrub(g, px, y, pz, size * kl, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, size, FERN, kl); else sapling(g, px, y, pz, size * kl, YOUNG);
       } }
     const n0 = root.children.length;
     API.ownRnd(() => und.addTo(root, out.matV, API.LOD.tier > 0, true));   // (NIZKA: the undergrowth casts no shadow)

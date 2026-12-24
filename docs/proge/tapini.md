@@ -99,10 +99,29 @@ Odločitev uporabnika 24. 12. 2026: **B**, breg se začne ~5 m od osi in se enak
 - **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156, prej 159, test je spet zelen), 556 tisoč oglišč (največ 622 tisoč).
 - **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-breg-b-2412.webp`.
 
+### Rastje na strmem bregu, zavetje in redar (24. 12. 2026, po neodvisnem pregledu)
+
+- **Viseče rastje**: grmi in praprot so stali vodoravno na višini svojega središča, zato so na strmem bregu na nižji strani viseli. Zdaj listi sledijo tlom, na strmini je rastlina manjša (do polovice), kjer tla tudi pod najmanjšo padejo za več kot 0,85 m, je ni (`lay()`, `dy()` v `js/world-tapini.js`). Koliko je stojišče rastline nad najnižjimi tlemi pod njenim dosegom (pred strmejšim bregom → s strmejšim bregom → zdaj):
+
+  | Stran | nad 1 m | največ |
+  |---|---|---|
+  | levo do 12 m od osi | 9 → 242 → **0** od 1841 | 2,47 → 6,57 → **0,79 m** |
+  | levo, vse | 194 → 490 → **0** od 2119 | 8,66 → 6,57 → **0,88 m** |
+  | desno do 12 m od osi | 22 → 8 → **0** od 1946 | 3,45 → 1,68 → **0,77 m** |
+  | desno, vse | 58 → 55 → **0** od 2039 | 3,76 → 3,16 → **0,78 m** |
+
+  Praprot na steblu in sadike imajo krošnjo više, steblo pa stoji v tleh. Mlado rastje graditelja (`js/world-gore.js`) ni spremenjeno: stojišče v krogu 0,6 m največ 0,97 m nad tlemi. Posledica: najbolj strmi deli brega na levi (0–60 in 350–500 m) so skoraj brez grmov.
+- **Gledalci**: levo na startu jih je 6 namesto 108, ker graditelj na naklon nad 0,55 ne postavlja ljudi, breg pa je zdaj bolj strm. Ostane tako.
+- **Startno zavetje**: levo zanj ni več ravnih tal, zato stoji desno 66 m za startom, streha 1,6 m za črto ograje. Vsak steber sega 0,15 m pod svoja tla. Zavetji sta spet dve (drugo levo pred ciljem).
+- **Redar** s 434 m je na 426 m, 1,0 m za črto ograje: s ceste je z 15–35 m viden cel, s 50 m 16 od 17 točk višine (prej 2 do 6 od 17).
+- **Dokaz**: vseh 26 polj proge (os, višine, širina, rob trka) enakih.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156), 554 tisoč oglišč (največ 619 tisoč).
+- **Golden ni posodobljen**. Slike: veja `slike/tapini-faza-3-2412`, `docs/kanali/slike/partyslo/tapini-rastje-2412.webp`.
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
 
-V igri (možnost A, privzeta): rdeče-bel trak na kolih na startu, cilju in v vsakem drugem ovinku; debla in skale na začetku ceste; dve zavetji iz kolov s slamnato streho; svetel pikap za ciljem; 17 ljudi (večinoma redarji). Vse za črto ograje, brez trkov, v obstoječih kosih (obremenitev 136 → 138 klicev, 605,7 → 613,6 tisoč oglišč). Možnosti B in C: kartica `tapini-dan-dirke` v `docs/vprasanja.md`.
+V igri (možnost A, privzeta): rdeče-bel trak na kolih na startu, cilju in v vsakem drugem ovinku; debla in skale na začetku ceste; dve zavetji iz kolov s slamnato streho (od 24. 12. startno na desni strani); svetel pikap za ciljem; 17 ljudi (večinoma redarji). Vse za črto ograje, brez trkov, v obstoječih kosih (obremenitev 136 → 138 klicev, 605,7 → 613,6 tisoč oglišč). Možnosti B in C: kartica `tapini-dan-dirke` v `docs/vprasanja.md`.
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js tapini`): pregrada do 3 m od roba asfalta na 100 % dolžine (levo 100 %, desno 100 %, obe 100 %; povprečno 1,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
 - **Zvoki okolja** (`js/sfx-okolje.js`, dodelava 9. 12. 2026): prava lega (8,42° J, najnižja točka 515 m, cilj; proge ni v `GEO`, zato je prej veljalo privzetih 45° S) da tropsko podnebje: podnevi škržati, ponoči murni. Lastni ptici kraja pred splošnimi: rajska ptica raggiana (narodna ptica Papue Nove Gvineje, nižinski in spodnji gorski gozd; vrsta glasnih hripavih klicev »vau vau vau«, vsak glasnejši in višji) in golob vompu v krošnjah (na Novi Gvineji nizek grlen dvozvok »huvá-hu«). Vse sintetizirano, brez posnetkov; viri opisov: PNG Birds (pngbirds.myspecies.info), xeno-canto (posnetki iz Varirate, provinca Central, 486 in 850 m), samo opisi.

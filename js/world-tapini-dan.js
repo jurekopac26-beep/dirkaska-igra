@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { box, clamp, crAt, crowdPut, cyl, gable, parkedCar, rng, rock, vrGround, vrNear } = API;
+  const API = World.api, { box, clamp, crAt, crowdPut, cyl, gable, lerp, parkedCar, rng, rock, vrGround, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const MOZNOST = 'A';
 
@@ -58,8 +58,8 @@
       const c = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) box(g, p.x + c * e * (len / 2 + 0.005), lowY(p, len / 2) - t * 0.2, p.z + s * e * (len / 2 + 0.005), 0.01, t * 0.9, t * 0.9, r, CUT, null, true); };
     const boulder = (p) => { const sz = 0.5 + R() * 0.5; rock(scen.get(p.x, p.z), p.x, lowY(p, sz) + sz * 0.2, p.z, sz * 1.2, sz, sz, R() * PI * 2, lite(ROCK, 0.9 + R() * 0.2), R, 0.25); };
     // a 3 m x 3 m shelter on four timber poles: palm thatch on a low gable (A) or a blue tarp pulled flat (B)
-    const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.6) - 0.05;
-      for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) cyl(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE);
+    const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);   // (each pole from under its own ground)
+      for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) { const x = p.x + u * c - v * s, z = p.z + u * s + v * c, y = Math.min(p.y, gy(x, z)) - 0.15; cyl(g, x, y, z, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE); }
       if (tarp) { box(g, p.x, p.y + 2.2, p.z, 3.3, 0.04, 3.3, p.rot, TARP, lite(TARP, 1.1), false); return; }
       gable(g, p.x, p.y + 2.15, p.z, 3.6, 3.6, 0.9, p.rot, THATCH, lite(THATCH, 0.85)); };
     const chair = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); };
@@ -71,14 +71,19 @@
     tape(sStart - 30, sStart + 40, -1, 1.9); tape(sStart - 15, sStart + 40, 1, 0.9);
     if (full) {   // the logs and boulders behind the line, by the road's end, where the spectators do not stand; the shelters just past the spectators
       for (let s = 2.5, k = 0; s < 14; s += 3, k++) { const p = pt(s, k % 2 ? 1 : -1, 1.4 + R() * 1.2); if (!free(p, 1.2, 1.0, 1.3)) continue; claim(p, 1.2); k % 3 === 2 ? boulder(p) : log(p, 3.5 + R() * 2); st.logs++; }
-      const sh = spot(sStart + 62, sStart + 92, -1, [3.4, 4.5, 6], 2.2, 2.6, 1.4); if (sh) { claim(sh, 2.2, true); shelter(sh);
+      const sh = spot(sStart + 62, sStart + 92, -1, [3.4, 4.5, 6], 2.2, 2.6, 1.4) || spot(sStart + 62, sStart + 92, 1, [3.4, 4.5, 6], 2.2, 2.6, 1.4);   // (on the left the cut is too steep for it since 24. 12. 2026: on the right, the valley's side)
+      if (sh) { claim(sh, 2.2, true); shelter(sh);
         if (tarp) for (const u of [-0.8, 0, 0.8]) chair({ ...sh, x: sh.x + sh.tx * u, z: sh.z + sh.tz * u, y: gy(sh.x + sh.tx * u, sh.z + sh.tz * u) }); }
     }
     for (const [s, ex] of [[sStart + 3, 1.3], [sStart - 8, 1.3]]) marshal(pt(s, -1, ex));
 
-    /* ---- the corners: a short run of tape on the bank side (left) and one marshal ---- */
+    /* ---- the corners: a short run of tape on the bank side (left) and one marshal, where the bank does not hide them from the road ---- */
+    // (seen from 15 to 50 m before them, the eye 1.2 m over the road: the line to 0.4 m over their feet clears the ground)
+    const seen = (p, s) => [15, 25, 35, 50].every((D) => { const e = crAt(clamp(s - D, 2, sMax)), ey = gy(e.px, e.pz) + 1.2;
+      for (let t = 0.03; t < 0.98; t += 0.02) if (gy(lerp(e.px, p.x, t), lerp(e.pz, p.z, t)) > lerp(ey, p.y + 0.4, t)) return false; return true; });
     for (const [s0, s1] of (T.corners || []).map((c) => [c.s0, c.i1 * T.ds]).filter((c) => c[1] < sFin - 70 && c[0] > sStart + 50 && c[1] - c[0] < 70).filter((c, k) => k % 2 === 0)) {
-      tape(s0, s1, -1, 1.4); marshal(pt((s0 + s1) / 2, -1, 2.4));
+      tape(s0, s1, -1, 1.4);
+      const m = (s0 + s1) / 2, at = [[m, 2.4], [m, 1], [s0 + (s1 - s0) / 4, 1]].find(([s, ex]) => seen(pt(s, -1, ex), s)) || [m, 2.4]; marshal(pt(at[0], -1, at[1]));
     }
 
     /* ---- the finish: tape both sides, a shelter, a ute where it is flat, three marshals and a few people on the bank ---- */
