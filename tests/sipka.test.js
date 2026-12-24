@@ -272,6 +272,28 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
       for (const S of B) { const dx = c.x - S[0], dz = c.z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); near = Math.min(near, Math.hypot(Math.max(0, Math.abs(dx * cl + dz * sl) - S[3] / 2), Math.max(0, Math.abs(-dx * sl + dz * cl) - S[4] / 2))); } } } }
     check('wall: the field of 39 drives past it, no car\'s middle within 2 m of the stone', past === 39 && near > 2, `${past} past, the nearest ${near.toFixed(2)} m, the farthest right ${lat.toFixed(2)} m from the middle`);
   }
+  {   // (the semi-trailers, Race._tlStep: tlSolid. A rig backed at the wall's long side from the ground a car gets to: its tank, a road train's second one too, is held as the tractor is)
+    const tin = (c) => { let k = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), hl = c.m.len / 2, hw = c.m.wid / 2;   // (as inside, the points along its length closer: a tank is 12 m)
+      for (let a = -1; a <= 1; a += 0.125) for (let b = -1; b <= 1; b += 0.5) { const x = c.x + a * hl * ch - b * hw * sh, z = c.z + a * hl * sh + b * hw * ch;
+        for (const S of B) { const dx = x - S[0], dz = z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); if (Math.abs(dx * cl + dz * sl) < S[3] / 2 - 0.12 && Math.abs(-dx * sl + dz * cl) < S[4] / 2 - 0.12) k++; } } return k; };
+    const free = (c) => { const q = T.query(c.x, c.z, iW, {}); return Math.abs(q.d) <= (q.d > 0 ? q.br : q.bl) - 1.5; };
+    let backed = 0, tInto = 0, tThrough = 0, tWild = 0, tHits = 0;
+    for (const m of C.MODELS.filter(m => m.trailer)) for (const tg of [[932.6, 2351.8], [930.9, 2354.9], [934, 2349.3], [929, 2358]]) for (const side of [1, -1]) for (const da of [-20, 0, 20]) for (const v of [3, 8, 15]) {
+      const h = S2[2] + side * Math.PI / 2 + da * Math.PI / 180;   // (its nose away from the wall, square to it or 20 degrees off)
+      const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: m })), P = r.player; r.start(); for (let k = 0; k < 600; k++) r.step(DT);
+      const R = P.tl, R2 = R.next, E = R2 || R; let dist = 30; P.place(tg[0] + Math.cos(h) * dist, tg[1] + Math.sin(h) * dist, h);
+      dist -= Math.hypot(E.x - Math.cos(E.h) * E.m.len / 2 - tg[0], E.z - Math.sin(E.h) * E.m.len / 2 - tg[1]) - 3; P.place(tg[0] + Math.cos(h) * dist, tg[1] + Math.sin(h) * dist, h);   // (its tail 3 m from the stone)
+      if (!free(P) || !free(E) || inside(P) || tin(R) || (R2 && tin(R2))) continue;
+      P.y = P.py = T.hy[T.query(P.x, P.z, iW, {}).i]; for (const o of R2 ? [P, R, R2] : [P, R]) { o.vx = -Math.cos(h) * v; o.vz = -Math.sin(h) * v; }
+      backed++; let w0 = uw(E)[1], hit = 0, thr = 0;
+      for (let k = 0; k < 300; k++) { r.step(DT); if (tin(R) || (R2 && tin(R2))) tInto++; hit = Math.max(hit, P.hitWall || 0);
+        if (!isFinite(P.x + P.z + P.vx + P.vz + P.h + P.w + R.x + R.z + R.h + R.w) || Math.hypot(P.vx, P.vz) > v + 3) tWild++;
+        const [u, w] = uw(E); if (Math.abs(u) < S2[3] / 2 - 1 && Math.abs(w) < 8 && Math.abs(w0) > 0.5 && Math.abs(w) > 0.5 && w * w0 < 0) thr = 1; if (Math.abs(w) > 0.5) w0 = w; }
+      tThrough += thr; if (hit > 1) tHits++;
+    }
+    check('wall: a rig backed at it (the tanker and the road train; four places along it, from both sides, square and 20 degrees off; 3, 8 and 15 m/s): no tank ever in the stone or through it, never thrown faster',
+      backed >= 30 && tHits >= 25 && !tInto && !tThrough && !tWild, `${backed} backed at it, ${tHits} hit it, ${tInto} steps in the stone, ${tThrough} through, ${tWild} wild`);
+  }
   const U = new C.Track(Object.assign({}, def, { solids: undefined })), same = (k) => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i]);
   check('wall: the axis, the heights, the racing line and the barriers of both sides the same with and without it; no other track has def.solids',
     ['px', 'pz', 'hd', 'hy', 'rl', 'bl', 'br'].every(same) && T.w === U.w && U.solids === null && C.TRACKS.every(d => d.id === 'sipka' || !d.solids));

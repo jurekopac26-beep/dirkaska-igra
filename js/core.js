@@ -5305,6 +5305,15 @@ const Core = (function () {
   function solidCollide(c, trk) {
     for (const S of trk.solids) { const dx = c.x - S[0], dz = c.z - S[1], r = S[5] + c.m.len; if (dx * dx + dz * dz < r * r) boxCollide(c, S[0], S[1], S[2], S[3], S[4]); }
   }
+  // a semi-trailer against them (Race._tlStep, only on a track with def.solids): as a car; how far the box put it back along its own length is the
+  // kingpin's way too (tlJoin turns the trailer about the kingpin and puts it back on it, so a push straight along it would be lost and the
+  // trailer left in the stone): the car it hangs on (and the tractor before a road train's first tank) is moved by as much. Across: tlJoin's turn
+  function tlSolid(R, trk, c, c0) {
+    const x0 = R.x, z0 = R.z; solidCollide(R, trk);
+    const dx = R.x - x0, dz = R.z - z0; if (!dx && !dz) return;
+    const ch = Math.cos(R.h), sh = Math.sin(R.h), a = dx * ch + dz * sh, ax = a * ch, az = a * sh;
+    c.x += ax; c.z += az; if (c0) { c0.x += ax; c0.z += az; }
+  }
 
   /* ---------------------------------------------------------------------
      AI
@@ -9883,11 +9892,13 @@ const Core = (function () {
         const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
         wallCollide(R, T, true, this, dt); if (R.rl) R.rl = null;
         if (R.fall) { R.torn = 1; R.vy = Math.max(0, R.vy || 0); if (c.dmgMode) applyDamage(c, 0.04, -c.m.len * 0.4, 0); if (R.next && !R.next.fall) { R.next.fall = { t: 0 }; R.next.vy = R.vy; } continue; }   // (over the edge: torn off the kingpin, a jerk at the tractor's tail; the second tank with it)
+        if (T.solids) tlSolid(R, T, c, null);   // (def.solids: the trailer against a wall inside the barriers, as the cars)
         tlJoin(c, R, dt);
         const R2 = R.next; if (!R2 || R2.fall) continue;   // (the second tank: back on the dolly where the first one is now, its walls, on the dolly again)
         tlSnap(R, R2);
         wallCollide(R2, T, true, this, dt); if (R2.rl) R2.rl = null;
         if (R2.fall) { R2.torn = 1; R2.vy = Math.max(0, R2.vy || 0); continue; }
+        if (T.solids) tlSolid(R2, T, R, c);
         tlJoin(R, R2, dt);
       }
       for (let k = 0; k < A.length; k++) { const c = cars[A[k]], R = c.tl; if (R.fall && !c.fall && R.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } else if (R.next && R.next.fall && !R.fall && !c.fall && R.next.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } }
