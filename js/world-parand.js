@@ -62,7 +62,7 @@
   const PA_WOODS = {
     // (species 0 a pine, 1 a tamarisk, 2 a camelthorn, 4 a saltbush; 3 left out: the shared builder keeps it for Rio's trees in bloom, its own
     // chunks; its chunk here stays empty, so it costs no draw)
-    n: 5, geo: (k) => paTreeGeo([0, 1, 2, 2, 3][k % 5], k >= 5), cr: [0.34, 0.4, 0.45, 0.45, 0.4], p: [0.012, 0.05, 0.006, 0.01],
+    n: 5, geo: (k) => paTreeGeo([0, 1, 2, 2, 3][k % 5], k >= 5), cr: [0.34, 0.4, 0.45, 0.45, 0.4], p: [0.012, 0.05, 0.006, 0.01], low: [2, 4],   // (low: the bushes under a metre cast no shadow of their own)
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R(); let sp;
       if (cl === 2) sp = r < 0.35 ? 0 : r < 0.6 ? 1 : 2;
@@ -160,9 +160,9 @@
   const asphaltMat = (tex) => new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 
   // the circuit's service roads (def.sk.svc) 5 m wide, the main road to the west (def.sk.pr) 8 m with its white edge lines, on the asphalt
-  // picture; the dirt tracks (def.sk.con) 4 m, the loess pressed paler and greyer, no picture: one draw each
-  function paRoads(o, st) {
-    const { root, tex } = o, sk = API.T.def.sk || {}, ra = new RB(true), rd = new RB(true);
+  // picture; the dirt tracks (def.sk.con) 4 m, the loess pressed paler and greyer, no picture: the roads go into the motorway's draw (ra), the tracks are one of their own
+  function paRoads(o, st, ra) {
+    const { root, tex } = o, sk = API.T.def.sk || {}, rd = new RB(true);
     const A = [0.86, 0.85, 0.84], LN = [1.9, 1.9, 1.85];
     for (const l of svcLines(sk.svc || [])) for (const r of paRuns(l, 0)) { paRibbon(ra, r, [[-2.5, 0.08], [2.5, 0.08]], [A, A], 6.5, o, 4); st.road += r.s[r.s.length - 1]; }
     for (const l of sk.pr || []) for (const r of paRuns(l, 1)) {
@@ -171,7 +171,6 @@
     }
     const D = [0.94, 0.9, 0.84], DE = [0.9, 0.86, 0.8];
     for (const l of sk.con || []) for (const r of paRuns(l, 0)) { paRibbon(rd, r, [[-2.2, 0.04], [-1.2, 0.06], [1.2, 0.06], [2.2, 0.04]], [DE, D, D, DE], 5, o, 3); st.road += r.s[r.s.length - 1]; }
-    if (!ra.empty) paMesh(root, ra.geometry(), asphaltMat(tex), 'parand roads', true);
     if (!rd.empty) {
       const avg = (tex.grass && tex.grass.avgCol) || [0.35, 0.49, 0.22], m = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(0.74, 0.68, 0.57), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       paMesh(root, rd.geometry(), m, 'parand dirt tracks', true); void avg;
@@ -203,8 +202,8 @@
   //      3.65 m, 2.5 m on the right, white edge lines and dashed lane lines; the concrete barrier along the median; the ramps (one lane) as
   //      plain asphalt. Its traffic: light-coloured cars in all the lanes, lorries in the right one, moving (paTraffic) ----
   const MW_L = 3.65, MW_SL = 1.0, MW_SR = 2.5;
-  function paMotorway(o, st) {
-    const { root, tex } = o, sk = API.T.def.sk || {}, rb = new RB(true), rj = new RB(false), runs = [];
+  function paMotorway(o, st, rb, rj) {   // (rb: the asphalt, with the roads; rj: the barrier, with the railway)
+    const { root, tex } = o, sk = API.T.def.sk || {}, runs = [];
     const A = [0.94, 0.93, 0.9], SH = [0.84, 0.83, 0.81], LN = [1.9, 1.9, 1.85], BC = [0.8, 0.79, 0.76], BT = [0.88, 0.87, 0.84];
     for (const l of sk.mw || []) {
       const lanes = l[0];
@@ -228,8 +227,7 @@
         st.road += r.s[r.s.length - 1];
       }
     }
-    if (!rb.empty) paMesh(root, rb.geometry(), asphaltMat(tex), 'parand motorway', true);
-    if (!rj.empty) { const m = paMesh(root, rj.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 'parand median barrier', true); m.castShadow = false; }   // (no shadow: it is past the shadow map's reach from the circuit)
+    if (!rb.empty) paMesh(root, rb.geometry(), asphaltMat(tex), 'parand roads and motorway', true);
     return runs;
   }
 
@@ -239,7 +237,7 @@
     const g = new GB(); const W = [1, 1, 1], GL = [0.3, 0.34, 0.38], TY = [0.12, 0.12, 0.13];
     box(g, 0, 0.32, 0, 4.4, 0.62, 1.78, 0, W, W, true);
     box(g, -0.25, 0.94, 0, 2.3, 0.58, 1.6, 0, GL, W, true);
-    for (const [a, b] of [[1.35, 0.82], [1.35, -0.82], [-1.35, 0.82], [-1.35, -0.82]]) cyl(g, a, 0.0, b, 0.32, 0.22, 6, TY, TY);
+    for (const a of [1.35, -1.35]) box(g, a, 0, 0, 0.62, 0.34, 1.7, 0, TY, TY, false);   // (an axle's wheels as one dark block: never nearer than 126 m)
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function paTruckGeo() {
@@ -248,7 +246,7 @@
     box(g, 6.95, 2.2, 0, 0.12, 0.8, 2.1, 0, GL, GL, true);   // its windscreen
     box(g, 0.4, 0.75, 0, 0.6, 0.3, 1.2, 0, CH, CH, true);   // the coupling
     box(g, -1.6, 1.25, 0, 12.4, 2.9, 2.5, 0, BX, BX, false);   // the box trailer
-    for (const a of [5.6, 4.4, -5.0, -6.2, -7.0]) for (const b of [1.0, -1.0]) cyl(g, a, 0.0, b, 0.52, 0.3, 6, TY, TY);
+    for (const a of [5.6, 4.4, -5.0, -6.2, -7.0]) box(g, a, 0, 0, 1.0, 0.62, 2.4, 0, TY, TY, false);
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   const CAR_C = [[0.95, 0.95, 0.94], [0.95, 0.95, 0.94], [0.93, 0.93, 0.92], [0.78, 0.79, 0.8], [0.7, 0.71, 0.73], [0.86, 0.82, 0.72], [0.66, 0.74, 0.84], [0.86, 0.3, 0.26], [0.92, 0.92, 0.9], [0.62, 0.63, 0.66]];
@@ -284,15 +282,15 @@
   // ---- the railway to the north (def.sk.rail): a ballast bank 4.4 m wide at its foot, two rails on it; on the longest run on the terrain a
   //      diesel train (a pale locomotive, a string of grey tank and hopper wagons) crosses now and then, at 22 m/s, one way, then the
   //      line is empty for a while ----
-  function paRail(o, st) {
-    const { root } = o, sk = API.T.def.sk || {}, rb = new RB(false), runs = [];
+  function paRail(o, st, rb) {
+    const { root } = o, sk = API.T.def.sk || {}, runs = [];
     const B = [0.56, 0.53, 0.5], BT = [0.5, 0.48, 0.46], RL = [0.62, 0.6, 0.58];
     for (const l of sk.rail || []) for (const r of paRuns(l, 0)) {
       paRibbon(rb, r, [[-2.2, 0.0], [-1.5, 0.42], [-0.8, 0.45], [-0.8, 0.6], [-0.7, 0.6], [-0.7, 0.45], [0.7, 0.45], [0.7, 0.6], [0.8, 0.6], [0.8, 0.45], [1.5, 0.42], [2.2, 0.0]],
         [B, BT, BT, RL, RL, BT, BT, RL, RL, BT, BT, B], 4, o, 3.5);
       runs.push({ r, len: r.s[r.s.length - 1] }); st.rail += r.s[r.s.length - 1];
     }
-    if (!rb.empty) paMesh(root, rb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 'parand railway', true);
+    if (!rb.empty) paMesh(root, rb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 'parand railway and median barrier', true);   // (one draw, no shadow: both are past the shadow map's reach from the circuit)
     const run = runs.sort((a, b) => b.len - a.len)[0]; if (!run || run.len < 200) return null;
     // the locomotive (20 m) and the wagons (14 m), their length along x, their middle at x 0
     const gl = new GB(), gw = new GB(), PL = [0.9, 0.9, 0.86], BL = [0.36, 0.5, 0.66], GLs = [0.3, 0.34, 0.38], TY = [0.2, 0.2, 0.21];
@@ -305,7 +303,7 @@
     for (const a of [-5, -4, 4, 5]) for (const b of [1, -1]) cyl(gw, a, 0.5, b * 0.75, 0.45, 0.1, 6, TY, TY);
     const geoL = gl.geometry(), geoW = gw.geometry(); geoL.computeBoundingSphere(); geoW.computeBoundingSphere();
     const NW = 14, ml = new THREE.InstancedMesh(geoL, new THREE.MeshLambertMaterial({ vertexColors: true }), 1), mw = new THREE.InstancedMesh(geoW, new THREE.MeshLambertMaterial({ vertexColors: true }), NW);
-    for (const m of [ml, mw]) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.name = m === ml ? 'parand locomotive' : 'parand wagons'; root.add(m); }
+    for (const m of [ml, mw]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.name = m === ml ? 'parand locomotive' : 'parand wagons'; root.add(m); }   // (no shadow: the line is 174 m off, past the shadow map's reach)
     const LEN = 20 + NW * 14.4, V0 = 22, PER = 150, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(0, 0, 0);
     const put = (m, k, s, half) => {
       const on = s - half > 4 && s + half < run.len - 4, [x, z, yaw] = atRun(run.r, clamp(s, 0, run.len));
@@ -393,10 +391,11 @@
   // pines, the horizon; before the crowds and the builder's plants, which keep clear of them. The moving things on out.dyn.ext
   function paExtra(o) {
     const { root, out } = o, st = { road: 0, park: 0, buildings: 0, trees: 0, rail: 0, pylons: 0, cars: 0, lorries: 0, train: 0, far: 0 };
-    paRoads(o, st);
+    const ra = new RB(true), rj = new RB(false);
+    paRoads(o, st, ra);
     paParks(o, st);
     paBuildings(o, st);
-    const runs = paMotorway(o, st), traffic = paTraffic(runs, root, st), train = paRail(o, st);
+    const runs = paMotorway(o, st, ra, rj), traffic = paTraffic(runs, root, st), train = paRail(o, st, rj);
     paPower(o, st);
     paRow(o, st);
     if (traffic || train) {
@@ -410,7 +409,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     parand: { ban: PA_BAN, at: PA_AT, nums: 17, numC: ['#239f40', '#fff', '#fff'], shirts: PA_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.5, 1.25, 2.0], gravel: false, noVid: true,
       pitBox: [0, 250, -1], mow: 0.001, vg: [1.95, 1.28, 2.1], edge: [0.94, 0.95, 0.97],   // (the pit building on the left of the main straight; no lawns to mow on the bare plateau (mow: not 0, which reads as the default): the verge bare loess, packed darker by the asphalt; no farms by it)
-      woods: PA_WOODS, extra: paExtra, ground: paGround, lane: true, roTaper: [14, 10], roName: true, fl: { ir: IR }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view, still within the vertex budget)
+      woods: PA_WOODS, extra: paExtra, ground: paGround, lane: true, roTaper: [14, 10], roName: true, fl: { ir: IR }, ck: 1.5, postSh: false, lineCh: 2,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view, still within the vertex budget; the rail's posts cast no shadow of their own, the edge lines of two chunks in one draw)
       flags: { stand: [{ ir: 0.85, tm: 0.15 }, { ir: 0.75, tm: 0.25 }], ga: { ir: 0.8, tm: 0.2 }, camp: { ir: 0.9, tm: 0.1 }, pole: 'ir', podium: 'ir' },
       vid: [], poles: [20, 240, -1], runoff: ['PARAND', 'IRAN', 'TEHRAN'], straight: [60, 200, -1],
       farm: { wall: [0.88, 0.84, 0.76], roof: [0.66, 0.66, 0.65], end: [0.84, 0.8, 0.72], barn: [0.7, 0.64, 0.54], barnRoof: [0.6, 0.6, 0.6], barnEnd: [0.66, 0.6, 0.5] },

@@ -215,16 +215,52 @@
       for (let i = 0; i < N; i++) { let m = raw[i], h = rh[i]; for (let k = Math.max(0, i - 12); k <= Math.min(iE, i + 12); k++) { const v = raw[k] + Math.max(0, Math.abs(k - i) - 1) * ds * 0.4; if (v < m) { m = v; h = rh[k]; } } lim[s][i] = m; limH[s][i] = h; }   // (it opens again gradually)
     }
     const cap = (i, side, o) => Math.min(o, lim[side > 0 ? 1 : 0][i]);
+    /* a line along the road at offs(i, side) from its middle (per side: { x, z, at }). Inside a bend tighter than that offset the points run
+       backwards and the line crosses itself: that loop is drawn together into its crossing (at: the row its height is taken from there), so
+       the berm, the rail and the verge turn a clean corner instead of folding over themselves. Not
+       round the hairpins (hairp: over 1.7 rad within 40 m), where the two legs' banks meet and have their own shape (lim). */
+    const HW = Math.round(20 / ds), hairp = new Uint8Array(N); for (let i = HW; i + HW < N; i++) { let h = 0; for (let k = i - HW; k < i + HW; k++) h += Math.asin(clamp(T.tx[k] * T.tz[k + 1] - T.tz[k] * T.tx[k + 1], -1, 1)); if (Math.abs(h) > 1.7) hairp[i] = 1; }
+    const anyHair = (a, b) => { for (let k = a; k <= b; k++) if (hairp[k]) return true; return false; };
+    const FOLD = Math.ceil(56 / ds), along = (offs) => [-1, 1].map((side) => {
+      const x = new Float64Array(N), z = new Float64Array(N), at = new Int32Array(N);
+      for (let i = 0; i < N; i++) { const o = side * offs(i, side); x[i] = T.px[i] + T.nx[i] * o; z[i] = T.pz[i] + T.nz[i] * o; at[i] = i; }
+      for (let a = 0; a + 3 < N; a++) {
+        const ax = x[a + 1] - x[a], az = z[a + 1] - z[a];
+        for (let b = Math.min(N - 2, a + FOLD); b > a + 1; b--) {
+          const bx = x[b + 1] - x[b], bz = z[b + 1] - z[b], q = ax * bz - az * bx; if (Math.abs(q) < 1e-9) continue;
+          const cx = x[b] - x[a], cz = z[b] - z[a], t = (cx * bz - cz * bx) / q, u = (cx * az - cz * ax) / q; if (t < 0 || t > 1 || u < 0 || u > 1 || anyHair(a, b + 1)) continue;
+          const X = x[a] + ax * t, Z = z[a] + az * t, m = (a + b + 1) >> 1;
+          for (let k = a + 1; k <= b; k++) { x[k] = X; z[k] = Z; at[k] = m; }
+          a = b - 1; break;
+        }
+      }
+      for (let p = 1; p + 1 < N; p++) {   // where it only runs back a little and on again (an S without a crossing), it goes straight across
+        const back = (i) => (x[i + 1] - x[i]) * T.tx[i] + (z[i + 1] - z[i]) * T.tz[i] < -1e-6; if (!back(p)) continue;
+        let l = p, r = p + 1; while (r + 1 < N && back(r)) r++;
+        for (let k = 0; k < 12; k++) {
+          const dx = x[r] - x[l], dz = z[r] - z[l], d = Math.hypot(dx, dz), bend = (i) => { const ex = x[i + 1] - x[i], ez = z[i + 1] - z[i]; return ex * dx + ez * dz < 0.7 * d * Math.hypot(ex, ez); };
+          const bl = l > 0 && (d < 0.5 || bend(l - 1)), br = r + 1 < N && (d < 0.5 || bend(r)); if (!bl && !br) break;
+          if (bl) l--; if (br) r++;
+        }
+        if (anyHair(l, r)) { p = r - 1; continue; }
+        const x0 = x[l], z0 = z[l], dx = x[r] - x0, dz = z[r] - z0;
+        for (let k = l + 1; k < r; k++) { const t = (k - l) / (r - l); x[k] = x0 + dx * t; z[k] = z0 + dz * t; at[k] = k; }
+        p = r - 1;
+      }
+      return { x, z, at };
+    }), on = (ln, i, side, h) => { const l = ln[side > 0 ? 1 : 0], j = l.at[i]; return [l.x[i], T.hy[j] + h(j), l.z[i]]; };   // (a point of such a line, h(j) over the road)
+    const bermLn = [-0.45, 0.05, 0.7, 1.6].map((e) => along((i, side) => cap(i, side, Math.max(T.wAt(i) + 0.05, barAt(i, side) + e))));
     const bermRow = (gr, i, side) => {
-      const w = T.wAt(i), bar = barAt(i, side), at = (e) => side * cap(i, side, Math.max(w + 0.05, bar + e)), hN = (0.3 + 0.4 * crH(i >> 2, side, 81)) * clamp((cap(i, side, bar + 1.6) - w) / 1.2, 0, 1), tone = 0.92 + crH(i >> 3, side, 82) * 0.14;
-      let p = [Pt(i, at(-0.45), -0.08), Pt(i, at(0.05), hN), Pt(i, at(0.7), hN * 0.85), Pt(i, at(1.6), -0.3)];
+      const tone = 0.92 + crH(i >> 3, side, 82) * 0.14, hN = (j) => (0.3 + 0.4 * crH(j >> 2, side, 81)) * clamp((cap(j, side, barAt(j, side) + 1.6) - T.wAt(j)) / 1.2, 0, 1);
+      let p = [() => -0.08, hN, (j) => hN(j) * 0.85, () => -0.3].map((h, k) => on(bermLn[k], i, side, h));
       let c = [BERM.map(v => v * tone), BERMT.map(v => v * tone), BERMT.map(v => v * tone * 0.96), BERM.map(v => v * tone * 0.9)];
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
     };
     const RAILP = [[0, 0.46], [0.06, 0.53], [0.01, 0.61], [0.06, 0.69], [0, 0.76]];
+    const railO = (i, side) => cap(i, side, barAt(i, side) + 0.3) - 0.3, railLn = RAILP.map(([o]) => along((i, side) => railO(i, side) + 0.05 + o)), blockLn = along((i, side) => cap(i, side, barAt(i, side) + 1.6) - 1.6);
     const railRow = (gr, i, side) => {
-      const bar = cap(i, side, barAt(i, side) + 0.3) - 0.3; let p = RAILP.map(([o, h]) => Pt(i, side * (bar + 0.05 + o), h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
+      let p = RAILP.map(([, h], k) => on(railLn[k], i, side, () => h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
     };
@@ -236,7 +272,8 @@
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const rail = railAt(i, side), room = lim[side > 0 ? 1 : 0][i] > T.wAt(i) + 0.45;   // (no rail where the two legs' roads touch)
           if (rail && room) { const r = railRow(grl, i, side); if (prl >= 0) grl.link(prl, r, 0, 4); prl = r; } else prl = -1;
-          if (!rail || startArea(i)) { const r = bermRow(gb, i, side); if (pb >= 0) gb.link(pb, r, 0, 3); pb = r; } else pb = -1;
+          if (!rail || startArea(i) || lim[side > 0 ? 1 : 0][i] > barAt(i, side) + 1.6 && (!railAt(Math.max(0, i - 1), side) || !railAt(Math.min(N - 1, i + 1), side))) {   // (its end runs into the rail's, where there is room)
+            const r = bermRow(gb, i, side); if (pb >= 0) gb.link(pb, r, 0, 3); pb = r; } else pb = -1;
         }
       }
       addM(gb, bermMat, true); addM(grl, railMat, true);
@@ -244,9 +281,10 @@
     for (const side of [-1, 1]) for (let d = -sStart + 2; d < L - sStart - 2; d += 4) {   // the guardrail's posts (every 4 m), the berm's bigger blocks
       const i = T.idx(sAt(d)), bar = cap(i, side, barAt(i, side) + (railAt(i, side) ? 0.3 : 1.6)) - (railAt(i, side) ? 0.3 : 1.6);
       if (lim[side > 0 ? 1 : 0][i] < T.wAt(i) + 0.45) continue;
-      if (railAt(i, side)) { const o = side * (bar + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; box(scen.get(x, z), x, T.hy[i] - 0.3, z, 0.1, 1.12, 0.16, T.hd[i], GALVD, GALV); nRail++; }
+      const fl = (railAt(i, side) ? railLn[0] : blockLn)[side > 0 ? 1 : 0], cr = fl.at[i] !== i;   // (in a drawn-together corner)
+      if (railAt(i, side)) { if (cr) continue; const o = side * (bar + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; box(scen.get(x, z), x, T.hy[i] - 0.3, z, 0.1, 1.12, 0.16, T.hd[i], GALVD, GALV); nRail++; }
       else if (crH(d, side, 83) < 0.14 && lim[side > 0 ? 1 : 0][i] > barAt(i, side) + 2) {   // (not on the narrow bank between two legs)
-        const o = side * (bar + 0.5 + crH(d, side, 84)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, r0 = 0.45 + crH(d, side, 85) * 0.5; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(BAS[Math.floor(crH(d, side, 86) * 4)], R, 0.05), R, 0.3); }
+        const o = side * ((cr ? 0 : bar) + 0.5 + crH(d, side, 84)), x = (cr ? fl.x[i] : T.px[i]) + T.nx[i] * o, z = (cr ? fl.z[i] : T.pz[i]) + T.nz[i] * o, r0 = 0.45 + crH(d, side, 85) * 0.5; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(BAS[Math.floor(crH(d, side, 86) * 4)], R, 0.05), R, 0.3); }
     }
     out.rail = nRail;
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible) a wall of basalt blocks
@@ -255,10 +293,13 @@
     }
 
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
-    const vergeRow = (i, side) => {
-      const w = T.wAt(i), bar = barAt(i, side), y = T.hy[i], lH = limH[side > 0 ? 1 : 0][i], lift = (e, h) => { const o = cap(i, side, e), q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - w) * 1.6 - 0.05)) : Math.max(h, g)]; };   // (the upper leg's ends in a face down to the lower road)
-      return [[w, 0.0], [cap(i, side, w + 0.7), -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)];
-    };
+    const vergeO = [(i) => T.wAt(i), (i, side) => cap(i, side, T.wAt(i) + 0.7), ...[0, 1, 2].map((k) => (i, side) => cap(i, side, vergeE(k, i, side)))], vergeLn = vergeO.map(along);
+    function vergeE(k, i, side) { const w = T.wAt(i), bar = barAt(i, side); return k === 0 ? Math.max(w + 1.1, bar - 0.5) : bar + (k === 1 ? 2.6 : 4.2); }
+    const vergeRow = (i, side) => vergeLn.map((ln, k) => {   // (the row's points)
+      if (k < 2) return on(ln, i, side, () => (k ? -0.05 : 0));
+      const l = ln[side > 0 ? 1 : 0], j = l.at[i], e = vergeE(k - 2, j, side), o = cap(j, side, e), lH = limH[side > 0 ? 1 : 0][j], g = nrGround(l.x[i], l.z[i]) + 0.06 - T.hy[j];
+      return [l.x[i], T.hy[j] + (o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - T.wAt(j)) * 1.6 - 0.05)) : Math.max([-0.1, -0.25, -0.45][k - 2], g)), l.z[i]];   // (the upper leg's ends in a face down to the lower road)
+    });
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
     let nStone = 0;
@@ -468,7 +509,7 @@
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const wr = sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])) * 0.7 + fordW(i) * 0.3, vw = [lerp(vg[0], grit[0], wr), lerp(vg[1], grit[1], wr), lerp(vg[2], grit[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; const gc = API.nrGCol(p[0], p[2]), t = k === 1 ? 0.35 : k === 2 ? 0.75 : 1; return [lerp(vg[0], gc[0], t), lerp(vg[1], gc[1], t), lerp(vg[2], gc[2], t)]; });
+            const si = side > 0 ? 1 : 0, pts = vergeRow(i, side), cols = pts.map((p, k) => { if (k === 0) return vw; const gc = API.nrGCol(p[0], p[2]), t = k === 1 ? 0.35 : k === 2 ? 0.75 : 1; return [lerp(vg[0], gc[0], t), lerp(vg[1], gc[1], t), lerp(vg[2], gc[2], t)]; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 12, -p[2] / 12]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;

@@ -1553,7 +1553,7 @@
         nrShade(x, z, wid * CR0[sp], 1); nTrees++;
       }
     }
-    for (const t of tk) t.addTo(root, true);
+    tk.forEach((t, k) => t.addTo(root, !(WD && WD.low && WD.low.includes(k))));   // (WD.low: a world's knee-high bushes, only the dark patch on the ground under them: a draw less in the shadow pass for each kind and chunk)
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
 
