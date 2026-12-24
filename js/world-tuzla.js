@@ -268,15 +268,15 @@
       const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
       const rows = [];
       let along = 0, lp = -1;
-      const inner = W[1] === -279.1 && W[2] === 30.9, cut = inner ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m; at 3.83-3.88 km OSM's line crosses the game's wider run-off: there its asphalt runs up to the barrier's foot, the user's choice)
+      const inner = W[1] === -279.1 && W[2] === 30.9, cut = inner ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m; only at 3.80-3.90 km on the left, where OSM's line crosses the game's wider run-off, its asphalt runs up to the barrier's foot (`foot`), the user's choice)
       const out = W[1] === -250 && W[2] === 76.4;   // (OSM's w691670621, the road round the outside: past the main grandstand, 5040 m - 148 m on the right, its centre line 4-6 m past the barrier: 1.5 m there too, the user's choice)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut;
+        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut, foot = inner && nn.lat < 0 && sn > 3800 && sn < 3900;
         const nx = -dz / dl, nz = dx / dl; let a0 = -HW, a1 = HW;
-        if (nn.i >= 0 && nn.dd < lim + HW) { if (inner) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!inner || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
-        const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (inner ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        if (nn.i >= 0 && nn.dd < lim + HW) { if (foot) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!foot || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
+        const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (foot ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         rows.push({ row, along });
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
           if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
