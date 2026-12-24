@@ -656,12 +656,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the rivals chosen in the menu (Opponents, S.rivals: 0 alone, up to RIV_MAX), at most what the track's start and its finish take
   // (def.maxRivals: Pikes Peak's summit, the parking past the line of a few roads; tests/rivals-n.test.js); -1: the track's own field, as
   // before the choice and at a TRUCK DEPOT race (its stars are by the place in its own field). In the career too since 24. 12. 2026 (the
-  // user's decision): a field smaller than the track's own pays its share of the prize (rivPay)
+  // user's decision): a field smaller than the track's own pays its share of the prize (rivShare)
   const rivMax = (d) => Math.min(RIV_MAX, d && d.maxRivals || RIV_MAX);
   const rivSet = (d) => S.rivals >= 0 && !(inCareer() && kDepo) ? Math.min(S.rivals, rivMax(d)) : -1;
-  // the career's prize with n cars at the finish: whole with the track's own field or more, for a smaller one chosen in the menu its share of
-  // the rivals (5 of 21: 5/21), nothing for a race alone; a championship's field is its own (1)
-  const rivPay = (d, n) => { if (race.champ || rivSet(d) < 0) return 1; const M = Core.MODELS[S.car], own = Core.fieldSize(M.oneMake ? null : M, d.raceRivals || d.rivals || NUM_AI); return clamp((n - 1) / Math.max(1, own), 0, 1); };
+  // the share of a career prize for a field of n rivals picked in the menu (race.rivK; 1 for any other race): the track's own field or more the
+  // whole, a smaller one its part (5 of 21: 5/21), none for a race alone; under half of it the win is none for the career's path (first wins, goals)
+  const rivShare = (d, n) => { const M = Core.MODELS[S.car]; return clamp(n / Math.max(1, Core.fieldSize(M.oneMake ? null : M, d.raceRivals || d.rivals || NUM_AI)), 0, 1); };
   function shadowsOn() { return !!S.shadows && !autoNoShadows; }
   // adaptive graphics detail (LOD): the tier the world is built at. 0 = NIZKA (the phone budget, up to ~300 draw calls and ~900k vertices),
   // 1 = SREDNJA, 2 = VISOKA (today's full detail, a no-op). 'Samodejno' picks a tier from the device (autoTier, set at start-up and nudged by
@@ -2970,6 +2970,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     ZB.made(race, zctx);
     if (track.def.mist) race.opts.mist = !race.rain && !W.wx && !quali && (S.tod === 'dawn' || ((S.weather === 'random' || S.weather === 'change') && grand() < track.def.mist));   // Big Sur: the marine layer (Render: dyn.bsMist), every morning and on some dry runs
     $('pit-row').classList.toggle('off', !(race.player && race.player.ty && race.player.ty.c));   // (the slicks for a stop: a race with tyres)
+    race.rivK = pick >= 0 ? rivShare(track.def, pick) : 1;   // (the career's prize for a field picked in the menu)
     race.champ = cr >= 0 ? { round: cr, n: cd.tracks.length, done: false } : null;
     race.quali = quali || lapRun; race.storm = !on && !school && !!W.storm;   // (the driving school: always dry; a challenge's lap: as qualifying's, from the line)
     race.chal = ch ? Object.assign({}, ch, { mine: null }) : null;   // (mine: the player's run, for the reply)
@@ -3765,7 +3766,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (best > 0 && (!R0.bestLap || best < R0.bestLap)) { R0.bestLap = best; newRec = true; }   // (a lap driven before retiring is a lap)
     const tot = res[myIdx].time;
     secSave();
-    if (!out && (up || S.length === 'normal') && (!R0.bestRace || tot < R0.bestRace)) R0.bestRace = tot;   // (the race time on a circuit: of the usual length only, up an open road the length changes nothing; the place at any length; a retirement: no race time, no place)
+    if (!out && (up || S.length === 'normal' || race.zbMode === 'elim') && (!R0.bestRace || tot < R0.bestRace)) R0.bestRace = tot;   // (the race time on a circuit: of the usual length only, up an open road and in an elimination race the length changes nothing; the place at any length; a retirement: no race time, no place)
     const alone = res.length < 2;   // (a race without rivals, the menu's Opponents 0: its time and laps count, no place: no best place, no win)
     if (!out && !alone && (!R0.bestPos || pos < R0.bestPos)) R0.bestPos = pos;
     saveRecords();
@@ -3781,11 +3782,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (inCareer()) {   // the career: prize money (the place, the distance, the difficulty), the fastest lap of the race (a race up the road: no laps); a retirement: nothing
       const diff = race.champ ? champ.diff : raceDiff();
       career.races++; if (pos === 1 && !out && !alone) career.wins++; careerAfter();
-      const prize = out || alone ? 0 : Math.round(Core.careerPrize(pos, res.length, up ? track.raceLen : track.len * race.laps, diff) * rivPay(track.def, res.length) / 50) * 50;
+      const prize = out || alone ? 0 : Math.round(Core.careerPrize(pos, res.length, up ? track.raceLen : track.len * race.laps, diff) * race.rivK / 50) * 50;
       if (out || alone) { careerSave(); $('res-sub').textContent += tr(' Brez nagrade.'); }
-      else $('res-sub').textContent += careerPay(prize + (fl ? Core.CAREER.fastest : 0), 'Nagrada' + (fl ? ' (z najhitrejšim krogom)' : ''));
+      else $('res-sub').textContent += careerPay(prize + (fl ? Math.round(Core.CAREER.fastest * race.rivK / 50) * 50 : 0), 'Nagrada' + (fl ? ' (z najhitrejšim krogom)' : ''));
       $('res-sub').textContent += ZB.resPay({ pos, n: res.length, out: out || alone, prize, fl, grid: P.grid, res });   // (Zabava: the team's goal, its share of the prize)
-      $('res-sub').textContent += careerPath({ track: track.def.id, pos: out || alone ? 0 : pos, km: clamp(P.dist, 0, up ? track.raceLen : track.len * race.laps) / 1000 });   // (the path: the first win on a track, the class goals)
+      $('res-sub').textContent += careerPath({ track: track.def.id, pos: out || alone || race.rivK < 0.5 ? 0 : pos, km: clamp(P.dist, 0, up ? track.raceLen : track.len * race.laps) / 1000 });   // (the path: the first win on a track, the class goals)
       if (depoNow() && KMD)   // a TRUCK DEPOT race: its stars and money (KarieraMesta.poDepoju; a retirement: nothing) on the results screen (not the valley's: no event of its)
         $('res-sub').textContent += careerGift(window.KarieraMesta.poDepoju(career, kDepo.id, out ? 0 : pos, KMD, KP));
       const ri = res.findIndex(r => r.car.chr && r.car.chr.rival);
