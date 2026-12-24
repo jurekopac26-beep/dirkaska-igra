@@ -6,9 +6,9 @@ LASTOVKA je imela do 24. 12. 2026 10 svojih mest (`krilo` na zadnjem robu strehe
 
 ## Na raven KOLIBRIJA (24. 12. 2026, K105)
 
-Mest: **10 → 29 od 38**; pregled `node tests/deli-pregled.test.js lastovka` 15/15 (mesto `zadnje_luci` je 20 mm za črno ploščo kot pri TITANU, steklo ne visi več).
+Mest: **10 → 29 od 38**; pregled `node tests/deli-pregled.test.js lastovka` 14/15 (zadnji luči ne visita več: mesto `zadnje_luci` je 20 mm za črno ploščo kot pri TITANU; ostanejo stare napake, ki jih je prej zakrival izpis prvih treh: `relijske_luci` 5–8 15 mm pred nosom in skriti deli `vzmeti`, `amortizerji`, `stabilizatorji`, `akumulator`, `turbo`, `filter_zraka`).
 
-Popravek po pregledu (24. 12. 2026): `nalepke` so dvignjene nad beli zamah (`lift: 0.006`) in na strehi stojijo ob štartni številki; `crte` na strehi dobijo podlago v barvi laka (`base`), da so vidne na vseh lakih; plavuti `antena` stojijo levo ob številki (`side: true`).
+Popravek po pregledu (24. 12. 2026): `nalepke` so dvignjene nad beli zamah (`lift: 0.0045`) in na strehi stojijo ob štartni številki; `crte` na strehi dobijo podlago v barvi laka (`base`), da so vidne na vseh lakih; plavuti `antena` stojijo levo ob številki (`side: true`).
 
 Dodano (19): `zmigavci`, `relijske_luci`, `vlecne_kljuke`, `lovilci_blata`, `auspuh` (pod zadnjim odbijačem), `streha` in `antena` (na zadku strehe, za prtljažnikom), `crte`, `nalepke`, `zamasek` (desni bok), `celjusti`, v motornem prostoru zadaj `filter_zraka`, `akumulator`, `turbo`, `cip`, pod avtobusom `vzmeti`, `amortizerji`, `stabilizatorji`, `dim_gum`.
 
