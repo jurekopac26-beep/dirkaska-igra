@@ -5,8 +5,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // its northern end, the twistiest stretch of it: from the foot of the ridge at ~380 m, through the first string of hairpins on the bare slope
   // above the gravel plain, along the cut in the limestone face and up through the last bends to ~770 m, the line just beyond. The road is two
   // carriageways: the race runs on the uphill one, two lanes wide (the lane line between them dashed, the left edge line yellow by the
-  // country's rules: js/world-hafit.js), the downhill one, a single lane, beside it on the left behind the median. The steel barrier holds the
-  // car all the way (the user, 13. 11. 2026: falling over the edge only on Killar, so no def.drops here). One card, four ways to drive it
+  // country's rules: js/world-hafit.js), the downhill one, a single lane, beside it on the left behind the median (OpenStreetMap: lanes=1,
+  // oneway=yes, ~6 m left of the uphill one's middle; drawn since 24. 12. 2026, the user's word: def.wide, def.verge below). The steel barrier
+  // holds the car all the way (the user, 13. 11. 2026: falling over the edge only on Killar, so no def.drops here). One card, four ways to drive it
   // (def.modes): a race against the rivals over the closed road, a time trial, a duel with one rival on the open road (def.traffic) and a run
   // from the police (generic patrol cars: def.police). Only geographic names: no names of the hotel at the top, the park at the foot, the shops.
   // The data between the lines »podatki (tools/proga)« and »konec podatkov« and HAFIT_H are written by tools/proga/proga.py (python3
@@ -25,12 +26,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xe2d6c2, sun: 0xfff1d8, sunI: 1.25, sky: 0xa9c4da, gnd: 0xb39878, hemiI: 0.6, tint: [1.0, 0.98, 0.95], sat: 1.04, sunOff: [70, 104, -36], split: [[0.96, 0.99, 1.06], [1.06, 1.0, 0.93]] },   // Džebel Hafit: a bright, dusty day over the desert, the haze paling the far ridges and the plain, the sun high from the south
     say: 'Jebel Hafeet',
     zivali: { a: ['goatW', 'camel'], t: ['waterTank', 'signPost'], open: true },   // (the wild goats on the ledges, a camel or two by the foot of the ridge)
+    recId: 'hafit2',   // (the left barrier 2.4 m further out, beyond the downhill lane drawn since 24. 12. 2026: its records and ghost apart from 'hafit')
     parkedLight: true,   // (the parked cars beside the road: the lighter paints, no black roofs; js/world.js, PC_STARO)
     id: 'hafit', pending: true, name: 'Džebel Hafit, Združeni arabski emirati', theme: 'hafit', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Musandam's
     desc: 'Džebel Hafit, osamljen apnenčast greben na meji z Omanom južno od Al Aina: 4,8 km najbolj ovinkastega dela gorske ceste na njegov severni konec. Od vznožja grebena na 380 m skozi prvi niz lasnic na golem pobočju nad prodnato ravnino, po zaseku v apnenčasti steni in skozi zadnje ovinke do 770 m. Cesta ima dva vozna pasova navzgor in ločen pas navzdol; od prepada jo ves čas loči jeklena ograja.',
     en: { name: 'Jebel Hafeet, United Arab Emirates', desc: 'Jebel Hafeet, a lone limestone ridge on the border with Oman, south of Al Ain: 4.8 km of the twistiest part of the mountain road up its northern end. From the foot of the ridge at 380 m through the first string of hairpins on the bare slope above the gravel plain, along the cut in the limestone face and through the last bends to 770 m. Two lanes uphill and a separate lane down; a steel barrier keeps you from the drop all the way.' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
+    // the downhill carriageway on the left (OpenStreetMap: one lane, one-way down), drawn by js/world-hafit.js behind a flush median: the left
+    // barrier 2.4 m further out all along (eased over the first and the last 6 m of the road), the ground on the left asphalt, as drawn
+    wide: [[-151, 5028, -1, 2.4, 6]],
+    verge: [[-200, 5100, 'asphalt', 0]],
+    roadWear: 0.4,   // (def.verge halves the gaps between the road's patches and cracks, world.js: 0.4 for an open road's 0.8 leaves about as many as before)
     elev: HAFIT_H.map((h, i) => [i / (HAFIT_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [140, 147, 158], wet: { cs: [170, 179, 192] } },
@@ -41,11 +48,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#2b5f3a', text: '#f4f6f2' }, escTo: 'Na vrh',   // (and the results of an escape: 'Na vrh v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
+      {"n": "Razgledišče · 450 m", "d": 895.0, "say": ["Past the viewpoint, the whole plain behind you!", "By the viewpoint, and still climbing!"]},
       {"n": "Prva lasnica · 480 m", "d": 1188.0, "say": ["Into the first hairpin, the climb starts in earnest!", "The first hairpin, tight and steep!"]},
       {"n": "Serpentine · 509 m", "d": 1870.0, "say": ["Through the switchbacks, left and right and up again!", "The switchbacks now, keep it tidy!"]},
       {"n": "Apnenčasta stena · 555 m", "d": 2476.0, "say": ["Along the limestone wall, bare rock on one side!", "Past the limestone wall, the desert opening up below!"]},
       {"n": "Nad puščavo · 605 m", "d": 3100.0, "say": ["High above the desert now, the plain far below!", "Above the desert, two more hairpins ahead!"]},
-      {"n": "Razgledišče · 671 m", "d": 3750.0, "say": ["Past the viewpoint, the whole plain behind you!", "By the viewpoint, and still climbing!"]},
       {"n": "Vrh vzpona · 758 m", "d": 4676.0, "say": ["The last hairpin at the top of the climb, the line is close!", "The top of the climb, nearly there!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)

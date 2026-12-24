@@ -8,14 +8,14 @@ Gorska cesta na severni konec Džebel Hafita, osamljenega apnenčastega grebena 
 - **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica, duh in medalje (zlata 2:20, srebrna 2:27, bronasta 2:38, v dežju 2:50 / 2:59 / 3:12; zlato je čas relijskega avta na avtopilotu).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti (avtomobili, kombiji, avtobusi, kak tovornjak, motoristi, ob cesti kolesarji).
 - **Policija**: beg pred policijo do vrha; patrulje imajo samo generičen napis POLICE.
-- **Imena pod uro**: Prva lasnica · 480 m, Serpentine · 509 m, Apnenčasta stena · 555 m, Nad puščavo · 605 m, Razgledišče · 671 m, Vrh vzpona · 758 m (samo zemljepisna in opisna imena; brez imen hotela na vrhu, parka ob vznožju in trgovin).
-- **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena, najtesnejši ovinki odprti na polmer ~9 m), cesta v igri široka 10 m: vozni pas navzgor z dvema pasovoma (dirka teče po njem); pas navzdol za sredinskim ločilnim pasom v igri ni narisan. Višine iz Copernicus DEM GLO-30, očiščene: ves čas navzgor, največ 12 %.
-- **Brez padca**: ob vsej cesti jeklena varnostna ograja (kjer je ni videti, nevidna stena); padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026). Ograja je do ~3 m od roba na več kot polovici dolžine; progo je uporabnik izbral kot izjemo pravila izletne cone (14. 11. 2026).
+- **Imena pod uro**: Razgledišče · 450 m, Prva lasnica · 480 m, Serpentine · 509 m, Apnenčasta stena · 555 m, Nad puščavo · 605 m, Vrh vzpona · 758 m (samo zemljepisna in opisna imena; brez imen hotela na vrhu, parka ob vznožju in trgovin).
+- **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena, najtesnejši ovinki odprti na polmer ~9 m), cesta v igri široka 10 m: vozišče navzgor z dvema pasovoma (dirka teče po njem); levo za ločilnim pasom je narisano vozišče navzdol z enim pasom (kot v OpenStreetMap, glej tretjo posodobitev spodaj). Višine iz Copernicus DEM GLO-30, očiščene: ves čas navzgor, največ 12 %.
+- **Brez padca**: ob vsej cesti jeklena varnostna ograja (kjer je ni videti, nevidna stena); padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026). Desna ograja je do ~3 m od roba na več kot polovici dolžine, leva stoji za pasom navzdol (5,8 m ali več od roba dirkalne ceste); progo je uporabnik izbral kot izjemo pravila izletne cone (14. 11. 2026).
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.hafit` in lastnimi deli v `js/world-hafit.js`):
 
 - **Pozna jesen v puščavskem gorovju**: bled krem, bež in siv apnenec, rjava melišča in prod pod grebenom, nekaj suhega grmičevja, brez gozda (raba tal iz ESA WorldCover in Sentinel-2: melišča in golo tla 94 %, skala 3 %, grmičevje 1 %, pozidano 1 %).
-- **Ob cesti**: nekaj akacij nizko na produ, hiše z ravnimi strehami (obrisi stavb iz OpenStreetMap, generične, brez napisov), dve asfaltni parkirišči z razglediščem po OpenStreetMap (spodnje ~780–920 m desno, zgornje za ciljem ~4.920–5.035 m desno), razgledišče z nizkim kamnitim zidcem in senčnico (~3.750 m). Za ograjo trije jambori, skalni pragi ob črtah pečin, odcep servisne ceste (~3.605 m levo) in vodni rezervoar po OpenStreetMap. Cestnih svetilk igra **ne riše** (v OpenStreetMap ob tej cesti niso vrisane; odločitev 24. 12. 2026).
+- **Ob cesti**: nekaj akacij nizko na produ, hiše z ravnimi strehami (obrisi stavb iz OpenStreetMap, generične, brez napisov), dve asfaltni parkirišči z razglediščem po OpenStreetMap (spodnje ~780–920 m desno, zgornje za ciljem ~4.920–5.035 m desno). Za ograjo trije jambori, skalni pragi ob črtah pečin, odcep servisne ceste (~3.605 m levo) in vodni rezervoar po OpenStreetMap. Cestnih svetilk igra **ne riše** (v OpenStreetMap ob tej cesti niso vrisane; odločitev 24. 12. 2026).
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM): greben in puščavska ravnina z meglico.
 - **Cesta**: oznake ZAE (rumena robna črta ob ločilnem pasu na levi, bela na desni, bela prekinjena črta med pasovoma, v ovinkih neprekinjena), črno-rumene smerne table, jeklene ograje; nobenih imen podjetij ali znakov služb.
 - **Dirka**: štart z lučmi, portali kontrolnih točk z višino, cilj s tablo JEBEL HAFEET · UAE; malo gledalcev (`fewFans`), redarji in snemalci; divje koze na policah, kakšna kamela ob vznožju.
@@ -27,7 +27,7 @@ Vir: OpenStreetMap (© sodelavci OpenStreetMap, ODbL 1.0), izvleček okolice ces
 
 Izmerjeno:
 
-- **Os**: vozišče navzgor v OpenStreetMap se z osjo igre ujema na ≤ 0,3 m. Vozišče navzdol (en pas) teče ~6 m levo od osi; v igri je tam gramoz (vprašanje 3).
+- **Os**: vozišče navzgor v OpenStreetMap se z osjo igre ujema na ≤ 0,3 m. Vozišče navzdol (en pas) teče ~6 m levo od osi; v igri je bil tam gramoz (vprašanje 3; od tretje posodobitve spodaj je narisano).
 - **Stavbe**: 9 obrisov v `bld` se z OpenStreetMap ujema na ≤ 1,2 m. Hišo ob spodnjem parkirišču (53,7; 489,0) je graditelj izpustil, ker njen vogal sega v ograjo širše ceste igre: zdaj stoji 5 m dlje od ceste (približek). Dva obrisa pri (527; 2130) in (511; 2142) sta v OpenStreetMap `building=roof`: narisana sta kot odprta nadstreška, ~110 m levo od ceste (na posnetkih s ceste ju ni videti). Zadnji obris (-674; -176) je predaleč in ni narisan.
 - **Spodnje parkirišče** (desno, ~780–920 m): obris ploskve `amenity=parking`, razgledišče, informacijska tabla (brez napisa). **Zgornje parkirišče** (desno za ciljem, ~4.920–5.035 m): poenostavljen obris, ograja ob robu (`barrier=fence`), klop, tabla. Parkirani avti v svetlih barvah (11).
 - **Svetilke**: v OpenStreetMap je 5 točk `highway=street_lamp`, vse 250–630 m od proge ob drugi cesti; oznake `lit` na cesti ni. Svetilk ob vzponu zato nisem vklopil.
@@ -40,8 +40,8 @@ Poraba (nizka kakovost): test `perf` 108 klicev na sličico (največ 130) in 470
 Odločitve o vprašanjih (24. 12. 2026, nadrejena seja po veljavnih pravilih: samo po virih, vožnja enaka):
 
 1. **Svetilke**: A, brez svetilk (ni vira).
-2. **Razgledišče pri 3.750 m** (ime pod uro »Razgledišče · 671 m«) nima podlage v OpenStreetMap; resnični razgledišči sta pri ~896 m in ~5.005 m. A pustiti, B odstraniti zidec in senčnico ter ime prestaviti. **Odprto: odloči uporabnik** (kartica s slikami; nespremenjeno).
-3. **Vozišče navzdol** ~6 m levo: A pustiti gramoz, B narisati pas navzdol z ločilnim pasom (širina in os dirkalne ceste ostaneta). **Odprto: odloči uporabnik** (nespremenjeno).
+2. **Razgledišče pri 3.750 m** (ime pod uro »Razgledišče · 671 m«) nima podlage v OpenStreetMap; resnični razgledišči sta pri ~896 m in ~5.005 m. A pustiti, B odstraniti zidec in senčnico ter ime prestaviti. **Odgovor uporabnika 24. 12.: B** (izvedeno, tretja posodobitev spodaj).
+3. **Vozišče navzdol** ~6 m levo: A pustiti gramoz, B narisati pas navzdol z ločilnim pasom (širina in os dirkalne ceste ostaneta). **Odgovor uporabnika 24. 12.: B**, »Pas navzdol naj bo tudi 2 pasovni ce je tak v resnici« (izvedeno, tretja posodobitev spodaj).
 4. **Vhoda na parkirišči**: A, ograja ceste ostane neprekinjena.
 5. **Stolpi**: B, narisani (spodaj).
 6. **Skalni useki, servisna cesta, rezervoar**: B, narisani (spodaj).
@@ -60,5 +60,17 @@ Vir: OpenStreetMap (isti izvleček). Vse je samo videz za ograjo ceste: nič se 
 Poraba: test `perf` (nizka kakovost) 110 klicev na sličico (največ 132) in 475 tisoč oglišč (največ 652 tisoč); prej 108 in 470. Na 15 mestih ob novih predmetih na nizki kakovosti 75–116 klicev in 307–544 tisoč oglišč.
 
 Nepreverjeno: višine ceste proti višinskemu modelu (orodje `tools/proga/proga.py` potrebuje knjižnico, ki je v tej seji ni bilo), potok in vodne površine, resnične lege svetilk, nadstreška in rezervoar od blizu, resnična oblika in višina stolpov ter pečin.
+
+## Tretja posodobitev 24. 12. 2026: razgledišče in pas navzdol
+
+Odločitvi uporabnika 24. 12. (stran Odločitve, kartici 467 in 468, obakrat B). Spremenjeni `js/tracks/hafit.js`, `js/world-hafit.js` in `tests/hafit.test.js`. Slike: razgledišče [pred](../slike/hafit/hafit-razgledisce-pred.webp), [po](../slike/hafit/hafit-razgledisce-po.webp); pas navzdol [pred](../slike/hafit/hafit-pas-navzdol-pred.webp), [po](../slike/hafit/hafit-pas-navzdol-po.webp).
+
+- **Razgledišče**: zidec in senčnica pri ~3.750 m sta odstranjena (brez podlage v OpenStreetMap). Ime pod uro je zdaj »Razgledišče · 450 m« pri 895 m, ob točki `tourism=viewpoint` na spodnjem parkirišču (28,9 m desno od osi); drugo resnično razgledišče (~5.003 m) je za ciljem.
+- **Pas navzdol, število pasov**: vozišče navzdol je v OpenStreetMap pot 260571371: `highway=tertiary`, **`lanes=1`, `oneway=yes`**, `maxspeed=40`, `surface=asphalt`, v nasprotni smeri dirke, ~6,0 m levo od osi igre (90 % dolžine med 5,1 in 7,7 m), od ~160 m pred štartom do za ciljem. Vozišče navzgor ima `lanes=2`, `oneway=yes`. Pas navzdol je v resnici **enopasoven**, zato je tako tudi narisan.
+- **Narisano**: ob levem robu dirkalne ceste ločilni pas (~1,25 m, krem, rumeni črti) in asfaltni pas navzdol (~3,6 m, bela zunanja črta), ob vsej dolžini. Širine, vrsta ločilnega pasu in barve črt so **ocena** (OpenStreetMap nima `width` ne oznak ločilnega pasu). Prometa po pasu navzdol ni.
+- **Ograja in rob vožnje**: leva ograja je 2,4 m dlje (10,8–19,0 m od osi, prej 8,4–16,6 m), da pas stoji pred njo; desna stran, os, širina in višine dirkalne ceste so enake. Poenostavitev: ves levi rob do ograje vozi kot asfalt, tudi ločilni pas in ozek gramozni pas ob ograji.
+- **Lestvica**: nov `recId: 'hafit2'` (stari časi ostanejo pod `hafit`). **Medalje enake** (avtopilot suho 138,7 s, dež 168,6 s, kot prej). `CRASH_AT` nespremenjen: vse štiri postavitve trka še vedno trčijo (škoda 0,58–0,96).
+- **Preverjeno**: vseh 80 avtov, suho in dež, kronometer na avtopilotu: vsi pridejo na cilj; ena pomoč pri istih petih vožnjah kot prej, dotika ograje ni več (prej štiri vožnje). `tests/hafit.test.js` 16 od 16. Lasnici pri ~4.020 m in ~4.675 m pregledani na sliki. Zlati posnetki proge (`tests/golden/proge/hafit.json`) se spremenijo v vseh sedmih prizorih; osveži jih Združevanje.
+- **Poraba** (nizka kakovost, test `perf`): 118 klicev na sličico (največ 144) in 512 tisoč oglišč (največ 724 tisoč); prej, po drugi posodobitvi, 110 (132) in 475 (652) tisoč.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

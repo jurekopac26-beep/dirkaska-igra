@@ -2,8 +2,9 @@
    WORLD — Jebel Hafeet, United Arab Emirates (docs/proge/hafit.md): the climb up the bare limestone ridge above the desert plain, built by the
    shared world of the mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.hafit) and its own landmarks (L.pre,
    L.extra): the tall street lamps along the whole climb on the median's side, the flat-roofed houses (OpenStreetMap's footprints, in place of
-   the shared builder's huts), a few acacias low down on the gravel, the viewpoint high on the climb. The road: the uphill carriageway of the
-   divided road, two lanes; the Emirates' markings (the left edge by the median yellow, the right edge white, the lane line white and dashed).
+   the shared builder's huts), a few acacias low down on the gravel. The road: the uphill carriageway of the divided road, two lanes; the
+   Emirates' markings (the left edge by the median yellow, the right edge white, the lane line white and dashed); beside it on the left, behind
+   a flush paved median, the downhill carriageway, one lane as OpenStreetMap has it (lanes=1, oneway=yes), drawn inside the left barrier.
    The steel guardrails are the shared builder's; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no
    names, letters or signs. The two car parks beside the road (OpenStreetMap's amenity=parking: low on the climb and beyond the finish) are
    asphalt plots at the road's height, with the map's fence, bench and information boards (PARKS); the map's three towers, the water tank, the
@@ -13,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, inPoly, parkedCar, rng, vary, vrDist, vrNear } = API;
+  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, inPoly, lerp, parkedCar, rng, vary, vrDist, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -35,9 +36,11 @@
     far: { lo: [0.7, 0.6, 0.46], hi: [0.7, 0.64, 0.55], dw: [0.66, 0.58, 0.44], snow: 9000, tree: [9500, 9400], fc: [0.56, 0.5, 0.38], dwb: [9000, 9100, 9800, 9700], rk: [120, 600] },
   };
 
-  const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it)
-  const VIEW_S = 3750, LAMP_GAP = 42;   // (metres from the start line: the viewpoint; the street lamps' spacing)
+  const LAMP_GAP = 42;   // (metres: the street lamps' spacing)
+  // the downhill carriageway, metres left of the road's edge: the median's and the lane's far edges (the map has no widths: estimates; def.wide
+  // of js/tracks/hafit.js keeps the left barrier beyond it)
+  const MED_W = 1.25, LANE_O = 4.85;
 
   /* ---- OpenStreetMap's car parks beside the road, in the game's metres (x east, z south of the start line): o the outline of amenity=parking
      (way 199588095 low on the climb, right of the road at ~780 to 920 m; way 199594497 beyond the finish, its outline without the small loop
@@ -101,15 +104,12 @@
   }
 
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
-     shared builder's huts taken over (the flat-roofed houses: L.extra), the viewpoint's level plot on the side the ground falls away ---- */
+     shared builder's huts taken over (the flat-roofed houses: L.extra). No viewpoint of the game's own (till 24. 12. 2026 a parapet and a shade
+     stood at 3750 m, where the map has none: OpenStreetMap's tourism=viewpoint is by the lower car park, ~895 m, and beyond the finish) ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
-    marks.length = 0; HOUSES = blds.splice(0, blds.length);
+    HOUSES = blds.splice(0, blds.length);
     const lc = P.lc; LC0 = Uint8Array.from(lc);
     for (let k = 0; k < lc.length; k++) { if (lc[k] === 1) lc[k] = 2; else if (lc[k] === 6) lc[k] = 4; }
-    const D = P.D, dem = (x, z) => { const i = clamp(Math.round((x - D.x0) / D.cell), 0, D.nx - 1), j = clamp(Math.round((z - D.z0) / D.cell), 0, D.nz - 1); return P.dem[j * D.nx + i]; };
-    const low = [-1, 1].map(sd => { const [x, z] = atS(VIEW_S, sd, 30); return dem(x, z); }), sd = low[0] < low[1] ? -1 : 1;
-    const [x, z, hd, , i] = atS(VIEW_S, sd, 4.5);
-    P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, sd, i]);
     // the car parks: level plots on a grid inside the map's outline, each at the height of the road across from it (the plot climbs with the road)
     for (const K of PARKS) {
       const xs = K.o.map(v => v[0]), zs = K.o.map(v => v[1]);
@@ -155,20 +155,27 @@
   /* ---- the landmarks, the houses, the lamps and the plants, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS, y0 = T.hy[T.idx(T.startS)];
-    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, views: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0 };
-    const lime = [0.88, 0.84, 0.76], stoneP = [0.7, 0.63, 0.52];
+    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0 };
+    const lime = [0.88, 0.84, 0.76];
     const lcAt = (x, z) => { const L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : LC0[j * L.nx + i]; };
-    for (const [what, x, z, hd, sd, i] of marks) {
-      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
-      if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low limestone parapet on its outer edge, a shade of two posts and a flat roof
-        const yy = T.hy[i] - 0.25;
-        for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4;
-          box(g, px, Math.min(yy, G(px, pz)) - 0.6, pz, 1.7, yy - Math.min(yy, G(px, pz)) + 1.4, 0.45, hd, lime, stoneP); }
-        for (const u of [-1.8, 1.8]) box(g, x + c * u + nx * 1.5, yy, z + s * u + nz * 1.5, 0.14, 2.5, 0.14, hd, [0.5, 0.5, 0.52]);
-        box(g, x + nx * 1.5, yy + 2.5, z + nz * 1.5, 4.4, 0.12, 2.6, hd, [0.86, 0.84, 0.78], [0.72, 0.7, 0.66]);
-        st.views++;
+    // the downhill carriageway (OpenStreetMap: way 260571371, highway=tertiary, lanes=1, oneway=yes, on the left of the uphill one all the way):
+    // a flush paved median beside the yellow edge line (over the shoulder), one lane of asphalt, a yellow line by the median and a white one on
+    // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
+    // or up onto higher ground there: the higher of the two lines it may take), in the scenery's chunks: no draw call of its own
+    {
+      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.8, 0.76, 0.67], ASPH = [0.345, 0.345, 0.36], WHT = [0.93, 0.93, 0.9];
+      const o1 = new Float32Array(N), yB = new Float32Array(N);
+      for (let i = 0; i < N; i++) { o1[i] = Math.max(w + sw + 0.6, T.bl[i] - 0.7); yB[i] = Math.max(-0.12, G(T.px[i] - T.nx[i] * o1[i], T.pz[i] - T.nz[i] * o1[i]) - T.hy[i] + 0.05); if (yB[i] > 0.3) st.laneUp++; }
+      const hAt = (i, o) => o <= w + sw ? lerp(0.012, -0.02, clamp((o - w) / sw, 0, 1)) : Math.max(lerp(-0.02, -0.04, (o - w - sw) / (T.bl[i] + 0.3 - w - sw)), lerp(-0.02, yB[i], Math.min(1, (o - w - sw) / (o1[i] - w - sw))));
+      const pt = (i, o, up) => [T.px[i] - T.nx[i] * o, T.hy[i] + hAt(i, o) + up, T.pz[i] - T.nz[i] * o];
+      const tri = (g, A, B, C, tone) => { const ar = (B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]); g.triN(A, ar > 0 ? C : B, ar > 0 ? B : C, UP, UP, UP, tone); st.laneTris++; };
+      // [from, to (metres left of the road's edge), tone, metres over the verge]; the median in two strips (the shoulder's fall, then the verge's)
+      const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W, LANE_O, ASPH, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
+      for (let i = 0; i + 1 < N; i++) {
+        if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) continue;   // (the lane inside the barrier: everywhere, by def.wide)
+        const g = scen.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
+        for (const [a, b, tone, up] of STR) { const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
       }
-      out.marks[what] = (out.marks[what] || 0) + 1;
     }
 
     // the houses: OpenStreetMap's footprints, flat-roofed blocks of rendered concrete in sand and white on a plinth down the slope, a parapet
@@ -286,7 +293,7 @@
       const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
       const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
         && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
-        && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5)) && !marks.some(v => Math.hypot(v[1] - x, v[2] - z) < 12);
+        && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5));
       for (const W of CLIFFS) {
         const S = [];
         for (let k = 1; k < W.length; k++) { const [ax, az] = W[k - 1], [bx, bz] = W[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / CLIFF_STEP)); for (let q = k > 1 ? 1 : 0; q <= m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
