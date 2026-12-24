@@ -598,3 +598,13 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-38 Savusavu, dve ulici** (24. 12. 2026, izbira B): dodamo dve ulici; izjema od pravila o križiščih v 150 m.
 - **O-23-39 Sa Calobra, skale** (24. 12. 2026, izbira B): razbrazdane skale.
 - **O-23-40 Medeu, gozd** (24. 12. 2026, izbira B): mešan gozd do 120 m.
+- **O-23-41 Ujarrás, breg** (24. 12. 2026, `ujarras-breg` = B): položnejši breg.
+- **O-23-42 Ujarrás, grobnice** (24. 12. 2026, `ujarras-grobnice` = A): ostanejo.
+- **O-23-43 Hakone, viadukti** (24. 12. 2026, `hakone-viadukti` = A): narišemo jih.
+- **O-23-44 Hakone, nadhod** (24. 12. 2026, `hakone-nadhod` = A): narišemo ga.
+- **O-23-45 Chapman's Peak, cestninska postaja** (24. 12. 2026, `chapman-cestninska` = A): ostane.
+- **O-23-46 Santo Antão, zid pri 3640 m** (24. 12. 2026, `santoantao-zid-3640` = B): gladek lok.
+- **O-23-47 Quezaltepeque, steza** (24. 12. 2026, `quezaltepeque-steza` = B): stezo narišemo, ni vozna.
+- **O-23-48 Aguascalientes, tlak** (24. 12. 2026, `aguascalientes-tlak` = B): postopno zoženje.
+- **O-23-49 Aguascalientes, črta** (24. 12. 2026, `aguascalientes-crta` = B): gladka krivulja.
+- **O-23-50 Grbine na travi** (24. 12. 2026, `trava-grbine` = B; PR #2027): nizke grbine.
