@@ -187,3 +187,9 @@ Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvet
 - **Vzrok**: bloki in gmote jemljejo števila iz enega naključnega niza (`js/world-prelaz.js:1356`, `RV`), blok, ki ga strmina tal izloči ali sprejme, pa porabi drugo število števil. Ko so se tla pri ~4300 m spremenila, se je niz zamaknil: za vse bloke od tam naprej in za vse gmote, ker se te rišejo za bloki. Trava in kamni imajo svoja niza s stalno porabo, zato se pri njih pozna samo sprememba tal.
 - **Na cesti ni nič**: najbližja skala je 15,6 m od osi (prej 11,5 m), nobena bližje kot 8 m; cesta je široka 9 m.
 - Posledica za golden: slike Kanabe se spremenijo po vsej progi, ne samo na mestih 2, 3 in 4.
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.kanaba`, `js/world-prelaz.js`): svetel pas v senci hiš pri 2531 in 2615 m izgine.
+- Hiš s to streho: 143; +858 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 2615 m](../slike/realizem/strehe-kanaba-2615-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `kanaba` je treba osvežiti (`golden.yml`).

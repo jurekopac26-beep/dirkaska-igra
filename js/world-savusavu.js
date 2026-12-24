@@ -62,6 +62,13 @@
     const l = [m[0] + px * wid, m[1], m[2] + pz * wid], r = [m[0] - px * wid, m[1], m[2] - pz * wid], b = [x, y, z];
     leafTri(g, b, l, m, cb, cb); leafTri(g, b, m, r, cb, cb); leafTri(g, l, t, m, cb, ct); leafTri(g, m, t, r, cb, ct);
   }
+  // a frond's underside, 0.15 m under it (the same kite in two triangles): the shadow map draws a surface's back faces alone, so a frond of one
+  // sheet facing up casts no shade; with it the palm's crown does
+  function under(g, x, y, z, a, len, wid, rise, fall, col) {
+    const c = Math.cos(a), s = Math.sin(a), px = -s * wid, pz = c * wid, mx = x + c * len * 0.5, mz = z + s * len * 0.5, y0 = y - 0.15;
+    const l = [mx + px, y0 + rise, mz + pz], r = [mx - px, y0 + rise, mz - pz], inn = [mx, y + 9, mz];
+    g.triO([x, y0, z], l, r, col, inn); g.triO(l, [x + c * len, y0 - fall, z + s * len], r, col, inn);
+  }
   // a coconut palm: a grey trunk in four segments, leaning away (angle a) and curving back up, a crown of ten long drooping fronds (the
   // lowest one or two dry), the bunch of nuts under it
   function palm(g, x, y, z, h, a, lean, q, r_) {
@@ -80,7 +87,9 @@
     const px = ring[4][0], pz = ring[4][2], top = ring[4][1];
     for (let k = 0; k < 10; k++) {
       const dry = k >= 8 && q > 0.35, an = (k + q) / 10 * 6.283 + 0.3 * rpHash(k, q * 113), len = 4 + 1.2 * rpHash(k, q * 59);
-      frond(g, px, top, pz, an, len, 0.5, 0.5, dry ? 2.6 : 1.5 + 0.5 * rpHash(k, q * 71), dry ? PALMDRY : PALM, dry ? PALMDRY : PALM2);
+      const fall = dry ? 2.6 : 1.5 + 0.5 * rpHash(k, q * 71);
+      frond(g, px, top, pz, an, len, 0.5, 0.5, fall, dry ? PALMDRY : PALM, dry ? PALMDRY : PALM2);
+      under(g, px, top, pz, an, len, 0.5, 0.5, fall, sh(dry ? PALMDRY : PALM, 0.7));
     }
     ico(g, px + 0.3, top - 0.4, pz, 0.34, 0.9, NUT, r_, 0.1);
   }

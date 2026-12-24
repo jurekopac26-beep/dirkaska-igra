@@ -19,7 +19,7 @@
      face in ribs and screes with the maquis's dark clumps and the dry grass going gold between them, the sea a kilometre below; Albania's road
      markings (white, the centre line dashed 4 m / 8 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.llogara = {
-    seed: 4820, bkSmooth: 1, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
+    seed: 4820, eaves: 1, bkSmooth: 1, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
     grass: [0.44, 0.46, 0.27], grassDry: [0.56, 0.52, 0.37], grassLush: [0.34, 0.45, 0.22], shrub: [0.18, 0.25, 0.13],
     rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.56], lichen: [0.46, 0.46, 0.41], scree: [0.57, 0.56, 0.53],
     sat: 0.45, satV: 1.0, snowLine: 9000, snowC: [1.0, 1.02, 1.06],

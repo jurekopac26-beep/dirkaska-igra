@@ -65,3 +65,9 @@ Izvedeni sta dve odločitvi uporabnika, nič drugega. Besedila kartic v repozito
 Ostane: v samem vrhu lasnic (zadnji ~2 m) so ozki trikotniki bankine vidni kot tanke temne črte, enako kot prej (tudi pri 560 m).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.chamarel`, `js/world-chamarel.js`): svetla črta ob vznožju zidu hiše v senci pri 4428 m, 40 m od ceste, izgine; ob cesti je takih hiš malo.
+- Hiš s to streho: 29; +174 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 4428 m](../slike/realizem/strehe-chamarel-4428-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `chamarel` je treba osvežiti (`golden.yml`).
