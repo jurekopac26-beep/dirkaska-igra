@@ -255,6 +255,8 @@ try {
       const walk = async (b) => { for (let k = 0; k < 10; k++) { document.getElementById(b).click(); const t0 = performance.now(); g.advance(1 / 60); await tick(); out.ms.push(Math.round(performance.now() - t0)); } g.advance(0.5); await tick(); };
       const fast = () => { for (let k = 0; k < 10; k++) document.getElementById('g-next').click(); };
       fast(); await tick(); g.advance(1 / 60); await tick(); out.ten = snap();
+      // (first every car's picture drawn: the shapes shared by the pictures are made then, not by the queue's turn between two counts)
+      for (const id of O) { G.thumb({ M: Core.MODELS.find(m => m.id === id), color: '#c02020' }, 40, 18, { back: 0.5 }); await tick(); }
       for (let k = 0; k < 3; k++) { await walk('g-next'); await walk('g-prev'); out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); }
       g.pickCar(car0); await tick(); g.advance(1); await tick(); out.back = G.cur.M.id === car0; return out; });
     const ok = (s) => s.car === s.want && s.n === 1 && s.at[0] === 0 && s.at[1] === 0 && !s.busy && s.vis, [, a, b] = R.mem;

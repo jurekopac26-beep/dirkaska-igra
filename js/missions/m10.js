@@ -1,6 +1,8 @@
-/* Special mission 10 · Pobegla čreda · Harju, Finska (js/missions.js; the kit: js/missions/kit.js, MisKit.skin, herd, rails, tags). Nine
-   cows have got out of the farm onto the path through the park on the ridge (from K.C0 m past the start line); the farmer's pickup
-   (MisKit.skin over the off-roader's physics, its own limiter) starts behind them (K.S0) and drives them along the path to their pen beside
+/* Special mission 10 · Pobegla čreda · Tatev, Armenija (js/missions.js; the kit: js/missions/kit.js, MisKit.skin, herd, rails, tags). Nine
+   cows have got out of the farm onto the road between the meadows and the woods (from K.C0 m past the pickup's start); the farmer's pickup
+   (MisKit.skin over the off-roader's physics, its own limiter) starts behind them (K.END m before the finish, on the straight climb between two
+   hairpins above the gorge, 5500 m from the track's start; all of K's metres along the road from there, so the
+   road's length before it doesn't matter) and drives them along the road, »the path« below, to their pen beside
    it (K.PEN m: a fence of rails on the path's right with a gate at the path's edge). The cows in the path's frame (s along, d across):
    they walk on away from the pickup when it follows them (within K.PUSH m: along the path, back toward its middle), shy from it close
    (K.FLEE m), keep together and apart; left alone (the pickup over K.PUSH m away) they wander off toward the trees on either side; a cow
@@ -12,9 +14,11 @@
   if (typeof Missions === 'undefined') return;
   const KIT = typeof MisKit !== 'undefined' ? MisKit : require('./kit.js');
   const tr = (s, ...a) => (typeof Lang !== 'undefined' ? Lang.tr(s, ...a) : s);
-  const K = { N: 9, S0: 1868, C0: 1900, C1: 1948, PEN: 2140, PL: 12, PD: 13, GATE: 5, VMAX: 60, FLEE: 13, PUSH: 40, SCAT: 18, VFAST: 7,
+  const K = { N: 9, END: 1656, C0: 32, C1: 80, PEN: 272, PL: 12, PD: 13, GATE: 5, VMAX: 60, FLEE: 13, PUSH: 40, SCAT: 18, VFAST: 7,
     WOOD: 5, LURE: 22, HAY: 1.6, WALK: 1.2, RUN: 3.5, BOLT: 4.5, DRIFT: 0.28, LOSE: 2 };
   const GRN = 0x2a5a3a, BLK = 0x1b1d21, GLS = 0x1d2733;
+  // where the pickup starts (m along the track): K's metres from here
+  const from = (T) => T.finishS - K.END;
   // a seeded random (the same herd every run)
   const rnd = (seed) => { let x = seed >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
 
@@ -30,26 +34,29 @@
   }
 
   Missions.add({
-    id: '10', title: 'Pobegla čreda', track: 'harju', limit: 300, stars: [180, 235], K,
-    story: 'S kmetije je pobegnilo devet krav. Razkropile so se po poti skozi park.',
+    // the times as measured on Tatev's section (tests/m10.test.js): 8 m behind the herd 174 s (3 stars), 11-28 m behind 180-184 s (2 stars);
+    // the limit leaves about two minutes more
+    id: '10', title: 'Pobegla čreda', track: 'tatev', limit: 300, stars: [180, 235], K,
+    story: 'S kmetije nad sotesko reke Vorotan je pobegnilo devet krav. Razkropile so se po cesti med travniki in gozdom.',
     goal: 'S poltovornjakom zaženi pobegle krave nazaj v ogrado.',
     hint: 'Prehitro jih razpršiš, prepočasi pobegnejo v gozd.',
     rows: [{ k: 'pen', label: 'V OGRADI', bar: true, col: '#3fbf6a' }, { k: 'lost', label: 'V GOZDU' }, { k: 'gate', label: 'DO OGRADE' }],
-    // alone on the closed path, dry, by day; the pickup on the off-roader's physics, slow, no damage
+    // alone on the closed road, dry, by day; the pickup on the off-roader's physics, slow, no damage
     opts: () => ({ tt: true, laps: 1, playerModel: KIT.truckModel('medved', { vLim: K.VMAX, len: 5.0 }), playerColor: GRN, damage: 0 }),
+    from,
     made(race) {
       const T = race.track, c = race.player; if (!c) return;
-      const s = T.startS + K.S0, i = T.idx(s);
+      const s = from(T), i = T.idx(s);
       c.place(T.px[i], T.pz[i], T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; c.roadY = c.y; }
       c.dist = s - T.startS; c.q = T.query(T.px[i], T.pz[i], i, {}); c.sPrev = c.q.s;
       while (c.cp < T.cpS.length && c.dist >= T.cpDist[c.cp]) { c.splits.push(0); c.cp++; }
     },
     begin(r) {
       const T = r.race.track, R = rnd(10);
-      r.gs = T.startS + K.PEN;
+      const s0 = from(T); r.gs = s0 + K.PEN;
       const wall = (s, sd) => { const i = T.idx(s); return sd > 0 ? T.br[i] : T.bl[i]; };
       r.wall = wall; r.pin = 0; r.lost = 0;
-      r.cows = []; for (let k = 0; k < K.N; k++) { const s = T.startS + K.C0 + (K.C1 - K.C0) * (k + R() * 0.8) / K.N, sd = R() < 0.5 ? -1 : 1; r.cows.push({ s, d: sd * R() * (wall(s, sd) + 1.5), vs: 0, vd: 0, st: 'free', ry: R() * 6.28, ph: R() * 6, scT: 0, sc: 0 }); }
+      r.cows = []; for (let k = 0; k < K.N; k++) { const s = s0 + K.C0 + (K.C1 - K.C0) * (k + R() * 0.8) / K.N, sd = R() < 0.5 ? -1 : 1; r.cows.push({ s, d: sd * R() * (wall(s, sd) + 1.5), vs: 0, vd: 0, st: 'free', ry: R() * 6.28, ph: R() * 6, scT: 0, sc: 0 }); }
       r.pen = { s0: r.gs - K.PL, s1: r.gs + K.PL };
       if (typeof Render !== 'undefined' && Render.setAtmos) Render.setAtmos({ season: 'summer', tod: 'day' }, true);
       if (typeof THREE !== 'undefined' && typeof document !== 'undefined') {
@@ -124,7 +131,7 @@
     show(r) {
       r.set('pen', tr('{0} / {1}', r.pin || 0, K.N), (r.pin || 0) / K.N);
       r.set('lost', String(r.lost || 0) + ' / ' + (K.LOSE + 1));
-      const me = r.me, d = me ? Math.max(0, r.gs - me.s) : K.PEN - K.S0;
+      const me = r.me, d = me ? Math.max(0, r.gs - me.s) : K.PEN;
       r.set('gate', Math.round(d) + ' m');
     },
   });
