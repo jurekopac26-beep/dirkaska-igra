@@ -3796,7 +3796,7 @@ const Render = (function () {
   const SH_PC = (() => { try { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })();
   function applySettings(s) {
     settings = Object.assign(settings, s);
-    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
+    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3], showArgs[4]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
     const dpr = window.devicePixelRatio || 1;
     basePR = settings.quality === 'retro' ? 0.5 : settings.quality === 'normal' ? 1 : Math.min(dpr, 2);
     renderer.domElement.style.imageRendering = settings.quality === 'retro' ? 'pixelated' : 'auto';
@@ -8110,7 +8110,7 @@ const Render = (function () {
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
-    else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
+    else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { if (!rk) udRed(v, c, UD_STREHA); v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
     if (v.roofStep !== r0 || v.crackDirty) { for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].length && (v.roofStep !== r0 || v.crackDirty[k])) ownRnd(() => crackDecal(v, k)); v.crackDirty = null; }   // (a broken pane's glass moved since its crack decal was laid (the roof sank, a dent): laid again on it, never hanging in the air)
     const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * (rk ? 0.05 : 0.25) >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
@@ -8168,7 +8168,7 @@ const Render = (function () {
     for (const name in U.ranges) {
       if (name === 'body' || K.dead[name]) continue;
       const P = PT[name]; if (!P) continue;
-      if (!K.ajar[name] && P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th) kitLoosen(v, c, name);   // (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
+      if (!K.ajar[name] && P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th) { udRed(v, c, name); kitLoosen(v, c, name); }   // (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
       if (c.lost[name] && !kept(name)) { kitDetach(v, c, name, x, y, z, h, nOff); nOff = -Math.abs(nOff); }   // (negative: the frame's flash is out)
     }
     if (K.sagV !== K.ver && v.wheelOff.some(Boolean)) kitSag(v);   // (a wheel off and the body changed: a part loose or gone, a dent (applyDent before this))
@@ -10318,7 +10318,7 @@ const Render = (function () {
     }
     for (let k = 0; k < 2; k++) { if (!hit[k]) continue;
       if (time - S.t[k] > XT_SCR.gapT) { S.a[k] = Math.min(1, S.a[k] + XT_SCR.ev); S.n[k]++;   // (a new graze: scratched, and dented in a little there)
-        if (c.dmgMode && (c.isPlayer || tierNow > 0)) { const f = Math.pow(XT_SCR.dk, S.dn[k]++), d = { lx: clamp(at[k], -0.6 * hl, 0.6 * hl), lz: (k ? 1 : -1) * hw, amt: XT_SCR.dent * f, sc: f }; if (v.xOn) xDent(v, d); else applyDent(v, d); } }
+        if (c.dmgMode && (c.isPlayer || tierNow > 0)) { const f = Math.pow(XT_SCR.dk, S.dn[k]++), d = { lx: clamp(at[k], -0.6 * hl, 0.6 * hl), lz: (k ? 1 : -1) * hw, amt: XT_SCR.dent * f, sc: f }; udLog(v, d); if (v.xOn) xDent(v, d); else applyDent(v, d); } }
       S.a[k] = Math.min(1, S.a[k] + dt * hit[k] * XT_SCR.m); S.t[k] = time; }
   }
   // a blow on the Kolibri's flank (the core's dent, a side zone, xtZone) scuffs that side as a graze does, unless xtScrape counted that
@@ -11858,9 +11858,9 @@ const Render = (function () {
     }
     showFloor = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); showScene.add(showFloor);
   }
-  function setShowCar(model, color, num, deli) {   // (deli: the garage's parts fitted, car.deli)
+  function setShowCar(model, color, num, deli, skoda) {   // (deli: the garage's parts fitted, car.deli; skoda: the race's damage kept on it till it is repaired, career.skoda[id].dirka: as the garage draws it, garageState)
     if (!showScene) initShowroom();
-    showArgs = [model, color, num, deli];
+    showArgs = [model, color, num, deli, skoda];
     const prev = showCar;
     const fake = { m: model, color, num, stripe: true, isPlayer: false, deli };
     showCar = makeCarMesh(fake, { noMarker: true, show: true });
@@ -11876,6 +11876,11 @@ const Render = (function () {
     showFr.k = k; showFr.dy = hr / 2 - 0.7 * k; showCar.h = h;
     const ring = Math.max(4.2, L / 2 + 0.9) / 4.2; showFloor.scale.set(ring, 1, ring);
     if (prev) { showScene.remove(prev.grp); disposeCarMesh(prev); }   // (after the new car exists: its shaders are reused, not compiled again)
+    if (skoda && typeof skoda === 'object' && particles) {   // (framed as the whole car; its bits and shards muted, as garageWreck)
+      particles.mute = sparkP.mute = glows.mute = true;
+      try { garageState(showCar, skoda, { m: model, color, num, stripe: true }); } finally { particles.mute = sparkP.mute = glows.mute = false; }
+    }
+    setShowCar.car = showCar;   // (for the tests: the turntable's car as drawn)
   }
   // (maketa-delov/index.html) the showroom's picture moved and zoomed for a page of its own: { cx, cy, x, y, s }: the point (cx, cy) of the
   // garage's framing (CSS pixels, Render.showRect) drawn at (x, y), s times as big (the camera's view offset); null: the garage's own framing
@@ -12011,28 +12016,38 @@ const Render = (function () {
   // knocks in their order the race's way (applyDent; a roof's knock on the Kolibri), the lamps, the glass, the parts and the roof through
   // updateParts with the core's state saved (s.lost, s.luc, s.okna, s.wl, s.roof), the dirt and the scratches as they were; garageState(v, null)
   // undoes it (the body's arrays, what it hid, swapped or added), for the garage's repair and wash
+  // A dent goes by where the metal is, and a loose part hangs where the dents before it left its hinge: so the order counts too. udRed: when, among
+  // the knocks (i: how many before it), each part came loose and the roof sank a step (UD_STREHA), and which end of each side was more battered
+  // by then (kitLoosen's hiR; bits 1, 2); garageState does each at its place. Without it (an older save): all after the last knock, as before
+  const UD_STREHA = '#streha';
+  function udRed(v, c, name) {
+    if (!v.car || !v.car.isPlayer || v.gsUndo) return; const cd = c.cd || c.dz || [0, 0, 0, 0];
+    (v.udR || (v.udR = [])).push([(v.udLog || []).length, name, (cd[1] >= cd[0] ? 1 : 0) | (cd[3] >= cd[2] ? 2 : 0)]);
+  }
   const UD_MAX = 96, r3 = (x) => Math.round(x * 1000) / 1000, rA = (x) => Math.max(0.001, r3(x));   // (rA, a knock's force: the lightest touch dents 3.5 cm too (applyDent), never rounded to none)
   function udLog(v, d) {
-    if (!v.car || !v.car.isPlayer || !Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0)) return;
-    const L = v.udLog || (v.udLog = []), e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc && d.sc !== 1) e.sc = r3(d.sc);
+    if (!v.car || !v.car.isPlayer || !Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0) || d.sc < 0.02) return;   // (d.sc: a graze's dent, xtScrape; the last ones of many: nothing to see)
+    const L = v.udLog || (v.udLog = []), e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc);
     if (L.length < UD_MAX) { L.push(e); return; }
-    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); }
+    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); for (const q of v.udR || []) if (q[0] > j) q[0]--; }
   }
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null;
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.map(r3) : null,   // (scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
-      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), xOn: !!v.xOn,
+      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), red: (v.udR || []).map(q => q.slice()), xOn: !!v.xOn,
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
   // (the knocks of the last steps before the finish, not drawn yet: the core's c.dents wait for the next frame; read, not taken)
   function udCaka(v, c) { const L = []; if (!c.isPlayer || v.rep) return L;
-    for (const d of c.dents || []) if (Number.isFinite(d.lx) && Number.isFinite(d.lz) && d.amt > 0) { const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc && d.sc !== 1) e.sc = r3(d.sc); L.push(e); }
+    for (const d of c.dents || []) if (Number.isFinite(d.lx) && Number.isFinite(d.lz) && d.amt > 0) { const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc); L.push(e); }
     return L.slice(0, Math.max(0, UD_MAX - (v.udLog || []).length)); }
   function garageUndoRec(v) {   // (what garageState changes, kept once to undo it)
     const geos = new Map(), vis = [], mats = [], kids = new Set();
     v.grp.traverse(o => { kids.add(o); vis.push([o, o.visible]); if (o.isMesh) mats.push([o, o.material]);
       const g = o.geometry; if (g && !geos.has(g) && g.attributes && g.attributes.position) { const a = {}; for (const n of ['position', 'color', 'normal']) if (g.attributes[n]) a[n] = g.attributes[n].array.slice(); geos.set(g, { a, dr: g.drawRange.count }); } });
-    return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null, f: { lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
+    return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null,
+      lights: (v.lights || []).map(L => L.clone()), dec: v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null,
+      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc } };
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
@@ -12041,7 +12056,12 @@ const Render = (function () {
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
     U.geos.forEach((r, g) => { for (const n in r.a) { g.attributes[n].array.set(r.a[n]); g.attributes[n].needsUpdate = true; } g.setDrawRange(0, r.dr); g.computeBoundingSphere(); });
+    if (v.xtR) v.xtR = undefined;   // (the Kolibri's default roof field: afresh, as a repair's, xtRoof: else the next state's roof stayed as built)
     if (U.kit) v.kit.deadV.set(U.kit); Object.assign(v, U.f); if (!v.kit && !v.wOld) v.sagQ = v.sagP = null; if (v.kit) { v.kit.ver++; if (v.kit.dead) for (const k in v.kit.dead) delete v.kit.dead[k]; }
+    // (what a loose or lost part took with it: its lamp's glow, the start number on it; nothing hangs, no tail lamp is out, no spare swung: else
+    // the next state laid on this car, as when its detailed model loads (js/garaza-detajl/osnova.js), left them as they were)
+    U.lights.forEach((L, i) => v.lights[i].copy(L)); if (U.dec) { v.dec.position.copy(U.dec[0]); v.dec.quaternion.copy(U.dec[1]); }
+    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.sagV = undefined; if (v.kit.wob) v.kit.wob = {}; }
   }
   function garageState(v, s, o) {   // (o: the garage's car { m, color, num, stripe }: a garage mesh has no race car, nor the race's loose parts yet)
     if (!v || !v.body) return false; garageUndo(v); if (!s) return true;
@@ -12056,7 +12076,14 @@ const Render = (function () {
       lost, lightOut: (s.luc || [0, 0, 0, 0]).slice(), lamp1: s.lamp1 | 0, winOut: (s.okna || [0, 0, 0, 0]).slice(), wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
     const car0 = v.car; v.car = c;
     try {
-      for (const d of s.udarci || []) { if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz)) continue; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); }
+      const red = Array.isArray(s.red) ? s.red : [], cd = c.cd, rn = v.kit ? v.body.geometry.userData.ranges || {} : {}; let ri = 0;
+      if (Array.isArray(s.red) && M.aero) { c.aeroK0 = M.aero; c.wings = { z: [0, 0, 0, 0] }; }   // (a part that carries downforce goes by its own zones, Core.partDz, not kept: loose as the order says, not by the car's)
+      const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
+        if (n === UD_STREHA) { if (!XT_MIN.has(M.id) && c.roofDmg >= (v.roofStep + 1) * 0.25 - 1e-9 && v.roofStep < 4) { v.roofStep++; crumpleRoof(v, 0.25); } }
+        else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n); c.cd = cd; } } };
+      (s.udarci || []).forEach((d, i) => { doRed(i); if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
+      doRed(Infinity);
+      if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR);   // (the Kolibri's default body: its knocks into the roof drawn, as the race's frame does after them)
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
       ownRnd(() => updateParts(v, c, 0, 0, 0, 0));
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
@@ -12084,6 +12111,7 @@ const Render = (function () {
       updateParts(v, c, 0, 0, 0, 0); }
     finally { particles.mute = sparkP.mute = glows.mute = false; if (c0) v.car = c0; else delete v.car; }
   }
+  function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
   function garageCar(model, color, num, stripe, deli) { return makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true }); }   // (deli: the garage's parts fitted, car.deli)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
@@ -12128,6 +12156,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageCar, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, dirtOf, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
