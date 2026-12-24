@@ -1,7 +1,7 @@
 /* Track definition 'ouninpohja'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Ouninpohja (Rally Finland, Jämsä): the most famous special stage of the rally, run from Hämepohja in the south to Hassintie in the north
+  // Ouninpohja (Jämsä, Finland): the most famous special stage of the rally, run from Hämepohja in the south to Hassintie in the north
   // (the direction since 1995). A POINT-TO-POINT gravel time trial, no opponents. The real stage is ~33 km with more than 75 jumps; this is a
   // scaled version (~9.7 km, 28 jumps) that keeps its places in their order: the first corner at Hämepohja, the long right-hander by Lake
   // Naarajärvi and its big crest, the road through the Ouni farmyard, the Yellow House jump (Keltainen talo: the record there is 57 m, from
@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // rain, a choice on the track menu (records apart): the wet gravel grips less and the puddles (seed: where they lie) drag at the wheels
     rain: { seed: 31, puddles: 46 },
     // the famous jump (game.js: each run's length there against the record, the player's own longest kept with the records)
-    jumpRec: { bump: 5, name: 'Rumena hiša', say: 'the Yellow House', m: 57, by: 'Aarne Kivelä', beat: 'Nov rekord skoka!', en: { name: 'Yellow House', beat: 'New jump record!' } },
+    jumpRec: { bump: 5, name: 'Rumena hiša', say: 'the Yellow House', m: 57, beat: 'Nov rekord skoka!', en: { name: 'Yellow House', beat: 'New jump record!' } },
     // medal times (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [235, 246, 265], wet: { cs: [258, 271, 291] } },
     // heights: [x, z, h] keyframes (m above the start line), snapped to samples, interpolated along s (not periodic); rolling lake-district hills

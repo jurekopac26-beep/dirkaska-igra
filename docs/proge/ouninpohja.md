@@ -7,7 +7,7 @@ Najslavnejša hitrostna preizkušnja na Finskem (Jämsä): vožnja proti uri po 
 - prvi ovinek pri Hämepohji,
 - dolg desni ovinek ob jezeru Naarajärvi (jezero je levo, na zunanji strani ovinka) in velik vrh za njim,
 - cesta čez dvorišče kmetije Ouni in ovinki med polji,
-- skok pri Rumeni hiši (Keltainen talo): hiša stoji levo ob cesti, vrh je ~90 m za njo, avto pristane rahlo navkreber med hišami. Rekord skoka tam je 57 m (leta 2003); v igri ga ima izmišljeni voznik Aarne Kivelä. To je najdaljši skok v igri (~50–58 m pri polnem plinu), navijači ob cesti imajo table pri 40, 50 in 57 m,
+- skok pri Rumeni hiši (Keltainen talo): hiša stoji levo ob cesti, vrh je ~90 m za njo, avto pristane rahlo navkreber med hišami. Rekord skoka tam je 57 m (leta 2003); v igri je zapisan brez imena voznika. To je najdaljši skok v igri (~50–58 m pri polnem plinu), navijači ob cesti imajo table pri 40, 50 in 57 m,
 - »stopnice« (trije skoki navzdol) do križišča Mutanen, kjer se zavije ostro levo (njiva je levo, desno gozd),
 - hitra in široka Okskulmantie,
 - dodan odsek, ki ga na pravi preizkušnji ni (a je v istem slogu): vrhovi v smrekovem gozdu, ribnik s savno, vas s trgovino (KAUPPA), dvorano (SEURANTALO), šolo (KOULU), avtobusno postajo, gledalci ob ulici in ostrim levim v križišču, nato vrh za vasjo. Imena teh krajev pove samo komentator, pod uro se ne izpišejo,
@@ -60,7 +60,7 @@ Odprta vprašanja (ni popravljeno, odloči uporabnik):
 2. **Dodan odsek z ribnikom in vasjo** (4416–6589 m; `vprasanje-ribnik-5700m.webp`, `vprasanje-vas-6250m.webp`, `-6450m`): na pravi poti je tam raztreseno naselje s ~6 hišami, jezeri sta levo, trgovine, dvorane, šole in postaje v pasu 80 m ni. A: pusti kot izmišljen odsek (tako piše zgoraj); B: skrči na nekaj hiš, ribnik levo.
 3. **Polja pri Ouni in ob Rumeni hiši** (`vprasanje-polja-ouni-1600m.webp`) so večja kot v virih (480 m in 330 m na obeh straneh; vira si delno nasprotujeta), na startu so polja na obeh straneh, v virih je njiva desno (`vprasanje-start-0m.webp`). A: pusti; B: zmanjšaj po WorldCover.
 4. **Daljnovodi** ob Kakaristu in Hassintieju v OSM niso; resnični 110 kV vod prečka Liisanmutko (igra zna samo vode vzporedno s cesto). Ograj ob poljih in hiše desno pri Mutanenu z viri ni mogoče potrditi. A: pusti; B: odstrani nedokazane vode.
-5. **Rekord skoka**: v podatkih proge je izmišljeno ime voznika (`jumpRec.by`), komentar v kodi omenja ime prireditve. A: pusti izmišljeno ime; B: brez imena (»rekord 57 m«).
+5. **Rekord skoka** (urejeno 24. 12. po pravilu brez imen oseb in prireditev): ime voznika je odstranjeno iz podatkov proge, izpis je »rekord 57 m«, komentator rekord pove brez imena; ime prireditve je odstranjeno iz komentarja v datoteki proge.
 6. **Višine**: v resnici je cesta ob Naarajärviju 20–28 m nad startom (start 136 m, jezero 156–164 m, potok 121 m, Mutanen 125 m, Kakaristo 103 m, začetek Liisanmutke 182 m, Hassintie 120 m). Višin igre s temi nismo primerjali po točkah in jih ne spreminjamo; če naj se, je to sprememba vožnje.
 7. **Noč**: dokler je proga testna (`test: true`), se obcestna oprema ne zgradi, zato igra ponoči postavi svetilke na 30 m (`vprasanje-noc-svetilke-300m.webp`) in krajevnih tabel OUNI in KAKARISTO ni. Brez oznake svetilk ni (`vprasanje-noc-brez-svetilk-300m.webp`, začasen poskus), kar se sklada z viri. Polja `test` ta posodobitev ne spreminja.
 
