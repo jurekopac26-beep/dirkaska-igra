@@ -59,6 +59,18 @@
     const P = (p, su, sv) => [p[0] + ux * su + vx * sv, p[1] + vy * sv, p[2] + uz * su + vz * sv], inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     for (const [s1, t1, s2, t2] of [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]]) g.quadO(P(a, s1, t1), P(a, s2, t2), P(b, s2, t2), P(b, s1, t1), col, inn);
   }
+  // the plant room on a big flat roof: half the footprint's box, whole inside the footprint (an L or a U has its box's centre over the yard or the road):
+  // the nearest place to the centre where it fits, else a smaller one, else none
+  function roofBox(pts, o) {
+    const c = Math.cos(o.ang), s = Math.sin(o.ang), P = pts.map(([x, z]) => [(x - o.x) * c + (z - o.z) * s, (z - o.z) * c - (x - o.x) * s]);
+    const fits = (u, v, l, w) => { const n = 8;   // every point round its edge inside the footprint, no corner of the footprint inside it
+      for (let k = 0; k <= n; k++) { const a = (k / n * 2 - 1); if (!inPoly(P, u + a * l, v - w) || !inPoly(P, u + a * l, v + w) || !inPoly(P, u - l, v + a * w) || !inPoly(P, u + l, v + a * w)) return false; }
+      return !P.some(([a, b]) => Math.abs(a - u) < l && Math.abs(b - v) < w); };
+    for (const f of [0.5, 0.35, 0.25]) { const l = o.L * f / 2, w = o.W * f / 2; let best = null, bd = 1e9; if (Math.min(l, w) < 1) break;
+      for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { const u = a / 6 * (o.L / 2 - l), v = b / 6 * (o.W / 2 - w), d = u * u + v * v; if (d < bd && fits(u, v, l, w)) { bd = d; best = [u, v]; } }
+      if (best) return { x: o.x + best[0] * c - best[1] * s, z: o.z + best[0] * s + best[1] * c, L: l * 2, W: w * 2 }; }
+    return null;
+  }
   function flatRoof(g, pts, y, col) {   // a flat roof over any footprint (triangulated)
     let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []); } catch (e) { return; }
     for (const [a, b, c] of tris) g.triUp([pts[a][0], y, pts[a][1]], [pts[b][0], y, pts[b][1]], [pts[c][0], y, pts[c][1]], [col, col, col]);
@@ -68,7 +80,9 @@
     const R = rng(5100), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LN_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), RIVER), props: [], farClip: true, ownTex: [] };
+    // (what stands on the parapets of the lap's bridges, as the braking boards do, stands on their deck, not on the river's bed under it)
+    const overDeck = (x, z) => { const h = nrGround(x, z); if (h > 0) return h; const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 1.2 ? Math.max(h, T.hy[nn.i] - 0.3) : h; };
+    const out = { root, dyn: {}, groundH: overDeck, camFloor: (x, z) => Math.max(nrGround(x, z), RIVER), props: [], farClip: true, ownTex: [] };
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
@@ -174,7 +188,8 @@
     /* ---- the verges between the asphalt, the blocks and the pavements (paving, lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + 0.8, 0.0), lift(bar + 3.0, -0.12)];
+      let out = 3.0; for (let o = 0.3; o < 3.05; o += 0.1) { const q = side * (bar + o), nn = nrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q), di = Math.abs(nn.i - i); if (nn.i >= 0 && nn.dd < 0.1 && Math.min(di, T.N - di) > 10) { out = o; break; } }   // (the tight turn's legs: only out to the other leg's barrier)
+      return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + Math.min(0.8, out - 0.1), 0.0), lift(bar + out, -0.12)];
     };
 
     const scen = new Chunks(192);
@@ -224,7 +239,7 @@
         const u0 = -o.L / 2, u1 = o.L / 2;
         bands.push([...at(u0, vc, 0).filter((_, k) => k !== 1), ux, uz, o.L, Math.abs(fo - vc) + 4]);
         for (let u = u0; u < u1; u += 6) {
-          const um = u + 3, [x, , z] = at(um, vc, 0), nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2) continue; const g = scen.get(x, z);
+          const um = u + 3, [x, , z] = at(um, vc, 0), g = scen.get(x, z);   // (the deck spans the embankment road too: 11 m up, clear of the race)
           box(g, x, YD, z, 6.05, 1.6, hw * 2, ang, GIR, [0.34, 0.32, 0.3], false);
           for (const sd of [-1, 1]) { const vv = vc + sd * (hw - 0.3), a = at(u, vv, YD + 1.6), b = at(u + 6, vv, YD + 1.6), aT = at(u, vv, YD + 6), bT = at(u + 6, vv, YD + 6);
             beam(g, aT, bT, 0.5, GIR); beam(g, a, aT, 0.35, GIR); beam(g, a, bT, 0.3, GIR); }
@@ -232,7 +247,7 @@
         }
         const footbridge = (vf) => {   // a deck 4.5 m wide at ~10 m, a rail each side; the pylons on its outer side every 46 m, a fan of cables
           const so = Math.sign(vf - vc) || 1, YF = 10.0;
-          for (let u = u0; u < u1; u += 6) { const [x, , z] = at(u + 3, vf, 0), nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2) continue; const g = scen.get(x, z);
+          for (let u = u0; u < u1; u += 6) { const [x, , z] = at(u + 3, vf, 0), g = scen.get(x, z);
             box(g, x, YF - 0.7, z, 6.05, 0.7, 4.6, ang, [0.66, 0.67, 0.68], [0.6, 0.6, 0.6], false);
             for (const sd of [-1, 1]) { const [px, , pz] = at(u + 3, vf + sd * 2.2, 0); box(g, px, YF, pz, 6.05, 1.1, 0.1, ang, [0.78, 0.8, 0.8], null, true); } }
           for (let u = u0 + 26; u < u1 - 20; u += 46) { const [x, , z] = at(u, vf, 0); if (!isWater(x, z)) continue; const g = scen.get(x, z), base = at(u, vf + so * 3.2, YF - 0.6), topP = at(u, vf + so * 9, YF + 24);
@@ -243,6 +258,15 @@
         nBridge += 3;
       }
     }
+
+    // on the course, or up to 0.6 m past its barriers; the parts [from, to] (shares) of a wall a-b that are not
+    const onRoad = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 0.6; };
+    const offRoad = (ax, az, bx, bz, len) => {
+      const q = nrNear((ax + bx) / 2, (az + bz) / 2); if (q.i < 0 || q.dd > len / 2 + 0.6) return [[0, 1]];
+      const n = Math.max(2, Math.ceil(len / 0.4)), out = []; let f = -1;
+      for (let i = 0; i <= n; i++) { const on = onRoad(ax + (bx - ax) * i / n, az + (bz - az) * i / n); if (!on && f < 0) f = i; if (f >= 0 && (on || i === n)) { const e = on ? i - 1 : n; if (e > f) out.push([f / n, e / n]); f = -1; } }
+      return out;
+    };
 
     /* ---- the embankment: the granite river wall within ~90 m of the road, its parapet, the lamps on it; a paved strip behind it ---- */
     let nQuay = 0; const quayStrips = [];   // (the paving behind the river wall: built with the terrain tiles, in their colours)
@@ -257,8 +281,9 @@
         g.quadO([ia[0], RIVER - 3.4, ia[1]], [ib[0], RIVER - 3.4, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
         const nA = nrNear(ax, az), nB = nrNear(bx, bz), wA = clamp(Math.min(9, nA.dd - 0.8), 0, 9), wB = clamp(Math.min(9, nB.dd - 0.8), 0, 9);
         if (wA > 0.5 || wB > 0.5) quayStrips.push([[ia[0], ya, ia[1]], [ia[0] + nx * wA, ya, ia[1] + nz * wA], [ib[0] + nx * wB, yb, ib[1] + nz * wB], [ib[0], yb, ib[1]]]);
-        box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 1.0 + Math.abs(ya - yb), 0.6, Math.atan2(bz - az, bx - ax), stD, cop);   // (the parapet)
-        accL += len; if (accL > 27 && nrDist(mx, mz) < 70 && !inBand(mx, mz, 2)) { accL = 0; lamp(scen.get(mx, mz), mx - nx * 0.2, Math.max(ya, yb) + 0.9, mz - nz * 0.2, 3.6); }
+        for (const [f0, f1] of offRoad(ax, az, bx, bz, len)) { const u = (f0 + f1) / 2, l = (f1 - f0) * len;   // (the parapet: open where the course runs onto a bridge)
+          box(g, ax + (bx - ax) * u - nx * 0.2, Math.min(ya, yb) - 0.05, az + (bz - az) * u - nz * 0.2, l + (l > len - 0.01 ? 0.1 : 0), 1.0 + Math.abs(ya - yb), 0.6, Math.atan2(bz - az, bx - ax), stD, cop); }
+        accL += len; if (accL > 27 && nrDist(mx, mz) < 70 && !inBand(mx, mz, 2) && !onRoad(mx, mz)) { accL = 0; lamp(scen.get(mx, mz), mx - nx * 0.2, Math.max(ya, yb) + 0.9, mz - nz * 0.2, 3.6); }
         nQuay++;
       }
       gq.addTo(root, matV, true, true);
@@ -293,6 +318,16 @@
       box(g, cx, y + H, cz, D, 2.0, W, ang, col); gable(g, cx, y + H + 2.0, cz, D, W + 0.3, Math.min(4.2, W * 0.18), ang, col, col);
       box(g, cx, y - 0.4, cz, D + 0.6, 0.9, W + 0.6, ang, STONED);
     };
+    // an outline cut `gap` behind the barrier where it stands before it (the race is wider than the street there), along the road at the worst point
+    const behind = (pts, gap) => {
+      for (let it = 0; it < 6; it++) { let wi = -1, ws = 1, wd = -0.02;
+        for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length], q = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+          for (let j = 0; j < q; j++) { const nn = nrNear(a[0] + (b[0] - a[0]) * j / q, a[1] + (b[1] - a[1]) * j / q); if (nn.i < 0) continue; const sd = nn.lat > 0 ? 1 : -1, d = nn.d - (sd > 0 ? T.br[nn.i] : T.bl[nn.i]) - gap; if (d < wd) { wd = d; wi = nn.i; ws = sd; } } }
+        if (wi < 0) break;
+        const keep = (ws > 0 ? T.br[wi] : T.bl[wi]) + gap; pts = cutLine(pts, (p) => ((p[0] - T.px[wi]) * T.nx[wi] + (p[1] - T.pz[wi]) * T.nz[wi]) * ws - keep); }
+      return pts;
+    };
+    const cutLine = (pts, f) => { const o2 = []; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length], fa = f(a), fb = f(b); if (fa >= 0) o2.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); o2.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return o2; };
     const corners4 = (o, s, f) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => [o.x + (o.c * u - o.s * v) * s / 2 * f, o.z + (o.s * u + o.c * v) * s / 2 * f]);
     const clockFaces = (g, x, y, z, ang, hs, r, dirs) => { for (const [u, v] of dirs) { const c = Math.cos(ang), s = Math.sin(ang), nx = c * u - s * v, nz = s * u + c * v, fx = x + nx * hs, fz = z + nz * hs;
       disc(g, fx, y, fz, nx, nz, r * 1.1, [0.22, 0.2, 0.18], 18); disc(g, fx + nx * 0.05, y, fz + nz * 0.05, nx, nz, r, [0.95, 0.93, 0.84], 18);
@@ -322,13 +357,13 @@
         cyl(g, o.x, y + H - 1, o.z, 6.5, 35, 8, HONEY, HONEY); cone(g, o.x, y + H + 34, o.z, 6.7, 33, 8, SLATE, GILT, 0);
       } else if (lab === 'Opatija') {   // the abbey: high stone walls, the long lead roof and the transept's, the low tower over the crossing, two west towers
         const H = 28, wE = (o.x + o.c * o.L / 2 < o.x - o.c * o.L / 2) ? 1 : -1, ct = [o.x - o.c * o.L * 0.06 * wE, o.z - o.s * o.L * 0.06 * wE];
-        wallsOf(fac, m.pts, y, H, [0.8, 0.78, 0.72], 5.5, false); flatRoof(rf, m.pts, y + H - 0.5, LEAD);
+        const mp = behind(m.pts, 0.9); wallsOf(fac, mp, y, H, [0.8, 0.78, 0.72], 5.5, false); flatRoof(rf, mp, y + H - 0.5, LEAD);
         gable(g, o.x, y + H - 0.5, o.z, o.L * 0.8, 26, 11, o.ang, LEAD, [0.8, 0.78, 0.72]); gable(g, ct[0], y + H - 0.5, ct[1], Math.min(o.W * 0.95, 64), 22, 10, o.ang + Math.PI / 2, LEAD, [0.8, 0.78, 0.72]);
         box(g, ct[0], y + H, ct[1], 15, 15, 15, o.ang, [0.78, 0.76, 0.7]);
         for (const sd of [-1, 1]) { const x = o.x + o.c * o.L * 0.43 * wE - o.s * sd * 10, z = o.z + o.s * o.L * 0.43 * wE + o.c * sd * 10;
           box(g, x, y, z, 10, 62, 10, o.ang, [0.8, 0.78, 0.72]); for (const [px, pz] of corners4({ x, z, c: o.c, s: o.s }, 10, 0.9)) cone(g, px, y + 62, pz, 0.9, 7, 4, [0.8, 0.78, 0.72], GILT, o.ang); }
       } else if (lab === 'Cerkev ob opatiji') {   // the small church by the abbey: a nave under a slate roof, a square tower at the west end
-        const H = 13, wE = (o.x + o.c * o.L / 2 < o.x - o.c * o.L / 2) ? 1 : -1; wallsOf(fac, m.pts, y, H, [0.82, 0.78, 0.7], 4.5, false); flatRoof(rf, m.pts, y + H - 0.4, SLATE);
+        const H = 13, wE = (o.x + o.c * o.L / 2 < o.x - o.c * o.L / 2) ? 1 : -1; const mp = behind(m.pts, 0.9); wallsOf(fac, mp, y, H, [0.82, 0.78, 0.7], 4.5, false); flatRoof(rf, mp, y + H - 0.4, SLATE);
         gable(g, o.x, y + H - 0.4, o.z, o.L * 0.92, o.W * 0.75, 6, o.ang, SLATE, [0.82, 0.78, 0.7]);
         const x = o.x + o.c * (o.L / 2 - 4) * wE, z = o.z + o.s * (o.L / 2 - 4) * wE; box(g, x, y, z, 7.5, 26, 7.5, o.ang, [0.8, 0.76, 0.68]);
         for (const [px, pz] of corners4({ x, z, c: o.c, s: o.s }, 7.5, 0.9)) cone(g, px, y + 26, pz, 0.6, 3.5, 4, [0.8, 0.76, 0.68], null, o.ang);
@@ -341,7 +376,11 @@
         CR.block(o.x, o.z, 24, 24, o.ang);
       } else if (m.kind === 'museum') {   // the gallery: a long stone front to the square, a portico of eight columns, a small dome behind it
         const H = 18, f = colO ? faceTo(m.pts, colO.x, colO.z) : { x: o.x, z: o.z, nx: 0, nz: 1 };
-        wallsOf(fac, m.pts, y, H, STONE, 5, false); flatRoof(rf, m.pts, y + H, LEAD); portico(g, f, y, 8, 26, 12, STONE);
+        // the outline has its portico in it: the wall goes back so far that the columns before it stand behind the barrier
+        const free = () => [-13.3, 0, 13.3].every(u => nrNear(f.x + f.nx * 4.6 - f.nz * u, f.z + f.nz * 4.6 + f.nx * u).dd > 0.6);
+        for (let k = 0; k < 60 && !free(); k++) { f.x -= f.nx * 0.2; f.z -= f.nz * 0.2; }
+        const mp = cutLine(m.pts, (p) => (f.x - p[0]) * f.nx + (f.z - p[1]) * f.nz);
+        wallsOf(fac, mp, y, H, STONE, 5, false); flatRoof(rf, mp, y + H, LEAD); portico(g, f, y, 8, 26, 12, STONE);
         const dx = f.x - f.nx * 14, dz = f.z - f.nz * 14; cyl(g, dx, y + H, dz, 6, 5, 12, STONE, STONE); ico(g, dx, y + H + 5, dz, 6.4, 0.9, LEAD, R, 0); cone(g, dx, y + H + 10.5, dz, 1.2, 3.5, 6, LEAD, GILT, 0);
       } else if (lab === 'Cerkev ob trgu') {   // the church on the square: a portico of six columns to the square, the steeple over it
         const H = 17, f = colO ? faceTo(m.pts, colO.x, colO.z) : { x: o.x, z: o.z, nx: -1, nz: 0 };
@@ -370,6 +409,26 @@
         for (let k = 0; k < 32; k++) { const t = k / 32 * TAU, x = o.x + ux * (Rw + 2.2) * Math.cos(t), z = o.z + uz * (Rw + 2.2) * Math.cos(t); box(g, x, hub[1] + (Rw + 2.2) * Math.sin(t) - 1.4, z, 3.2, 2.8, 7, o.ang, [0.82, 0.86, 0.9], WHITE); }
         cyl(g, hub[0] - ax * 4, hub[1] - 2, hub[2] - az * 4, 2.4, 4, 8, WHITE, WHITE);
         for (const sd of [-1, 1]) beam(g, [hub[0] + ax * land * 3, hub[1], hub[2] + az * land * 3], [o.x + ax * land * 52 + ux * sd * 22, yb, o.z + az * land * 52 + uz * sd * 22], 2.2, WHITE);
+      } else if (m.kind === 'church') {   // a church on its island in the street: a pale stone nave under a lead roof, the steeple at the west end in three stages
+        const H = 15, wE = (o.x + o.c * o.L / 2 < o.x - o.c * o.L / 2) ? 1 : -1; wallsOf(fac, m.pts, y, H, STONE, 4.2, false); flatRoof(rf, m.pts, y + H - 0.4, LEAD);
+        gable(g, o.x, y + H - 0.4, o.z, o.L * 0.9, o.W * 0.8, 4.5, o.ang, LEAD, STONE);
+        const x = o.x + o.c * (o.L / 2 - 4) * wE, z = o.z + o.s * (o.L / 2 - 4) * wE, w = Math.min(7, o.W * 0.6);
+        box(g, x, y, z, w, H + 9, w, o.ang, STONE); box(g, x, y + H + 9, z, w * 0.8, 7, w * 0.8, o.ang, STONE); cyl(g, x, y + H + 16, z, w * 0.32, 5, 8, STONE, STONE); cone(g, x, y + H + 21, z, w * 0.36, 6, 8, LEAD, GILT, 0);
+      } else if (m.kind === 'palace') {   // the palace with a courtyard: long fronts of pale stone, a lead roof, a low dome over the middle of the river front
+        const H = 20; wallsOf(fac, m.pts, y, H, [0.86, 0.84, 0.77], 4.6, false); flatRoof(rf, m.pts, y + H - 0.6, LEAD);
+        for (const [u, v, l, w] of [[1, 0, o.W, 0.6], [-1, 0, o.W, 0.6], [0, 1, o.L, 0.6], [0, -1, o.L, 0.6]]) {
+          const x = o.x + (o.c * u * o.L - o.s * v * o.W) / 2, z = o.z + (o.s * u * o.L + o.c * v * o.W) / 2; box(g, x, y + H - 0.6, z, u ? w : l, 1.2, u ? l : w, o.ang, [0.84, 0.82, 0.75]); }
+        cyl(g, o.x, y + H - 0.6, o.z, 5, 4, 10, STONE, STONE); ico(g, o.x, y + H + 3.4, o.z, 5.3, 0.7, LEAD, R, 0);
+      } else if (m.kind === 'obelisk') {   // the obelisk on the embankment: a granite plinth on steps, a tapering pink-grey shaft, the small pyramid at its top
+        const a = o.ang; box(g, o.x, y, o.z, 7, 0.9, 7, a, [0.66, 0.65, 0.62]); box(g, o.x, y + 0.9, o.z, 4.6, 4.2, 4.6, a, [0.56, 0.55, 0.53]);
+        cyl(g, o.x, y + 5.1, o.z, 1.75, 19.5, 4, [0.68, 0.6, 0.56], [0.68, 0.6, 0.56], 1.2); cone(g, o.x, y + 24.6, o.z, 1.2, 1.6, 4, [0.68, 0.6, 0.56], null, 0);
+        CR.block(o.x, o.z, 7, 7, a);
+      } else if (m.kind === 'brick') {   // the old brick palace by the river: red brick walls with pale stone bands, steep slate roofs, a squat gate tower with corner turrets
+        const H = 14, BR = [0.6, 0.32, 0.25]; wallsOf(fac, m.pts, y, H, BR, 3.8, false); flatRoof(rf, m.pts, y + H - 0.4, SLATE);
+        gable(g, o.x, y + H - 0.4, o.z, o.L * 0.9, Math.min(o.W * 0.7, 14), 6, o.ang, SLATE, BR);
+        const [rx, rz] = roadOf(m), f = faceTo(m.pts, rx, rz), a = Math.atan2(f.nz, f.nx); box(g, f.x - f.nx * 4, y, f.z - f.nz * 4, 10, H + 6, 12, a, BR);
+        box(g, f.x - f.nx * 4, y + H - 2, f.z - f.nz * 4, 10.2, 0.8, 12.2, a, STONE);
+        for (const [px, pz] of corners4({ x: f.x - f.nx * 4, z: f.z - f.nz * 4, c: Math.cos(a), s: Math.sin(a) }, 11, 0.95)) { cyl(g, px, y, pz, 1.6, H + 8, 8, BR, BR); cone(g, px, y + H + 8, pz, 1.7, 2.4, 8, SLATE, null, 0); }
       } else {   // the halls across the river and the rest: a big stone block, red tiles on its roof
         const H = 24; wallsOf(fac, m.pts, y, H, STONE, 4.4, true); flatRoof(rf, m.pts, y + H, [0.56, 0.32, 0.26]);
       }
@@ -401,13 +460,15 @@
       }
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
+      if (cutB) { const ob = obb(pts); if (Math.min(ob.L, ob.W) < 5) return;   // a sliver left between two legs of the race (the hairpin by the bridge): no house
+        for (const [cx, cz] of pts) { const nn = nrNear(cx, cz); if (nn.i >= 0 && nn.dd < 0.5) return; } }
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 40;
       const H = Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 5 ? 24 + hk * 8 : kind === 6 ? 22 + hk * 6 : kind === 1 ? 16 : 18 + hk * 8;
       const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && (kind === 5 || kind === 6 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.0 : 3.6, shop);
       const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz);
-      if (area > 500 || !small && crH(bx, bz, 15) < 0.6) { flatRoof(rg, pts, y0 + H - 0.8, [0.46, 0.46, 0.47]); if (area > 900) box(rg, o.x, y0 + H - 0.8, o.z, o.L * 0.5, 2.6, o.W * 0.5, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
+      if (area > 500 || !small && crH(bx, bz, 15) < 0.6) { flatRoof(rg, pts, y0 + H - 0.8, [0.46, 0.46, 0.47]); if (area > 900) { const b = roofBox(pts, o); if (b) box(rg, b.x, y0 + H - 0.8, b.z, b.L, 2.6, b.W, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); } }
       else gable(rg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, Math.min(5, o.W * 0.3), o.ang, vary(SLATE, R, 0.05), col);
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
@@ -498,10 +559,11 @@
       for (let q = 0; q + 1 < pts.length; q++) {
         const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || nrDist(mx, mz) > 40 || isWater(mx, mz)) continue;
-        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
-        if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
-        else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.2, 0.08, ang, [0.12, 0.12, 0.13], null, true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, 1.4, 0.45, ang, [0.72, 0.7, 0.65], [0.78, 0.76, 0.72], true);
+        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz), col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : null;
+        for (const [f0, f1] of offRoad(ax, az, bx, bz, len)) { const u = (f0 + f1) / 2, x = ax + (bx - ax) * u, z = az + (bz - az) * u, l = (f1 - f0) * len, e = l > len - 0.01 ? 1 : 0;   // (not over the course)
+          if (k === 2) box(g, x, y - 0.2, z, l + 0.3 * e, 1.4, 1.0, ang, col, [0.3, 0.42, 0.22], true);
+          else if (k === 3) box(g, x, y, z, l + 0.1 * e, 1.2, 0.08, ang, [0.12, 0.12, 0.13], null, true);
+          else box(g, x, y - 0.4, z, l + 0.2 * e, 1.4, 0.45, ang, [0.72, 0.7, 0.65], [0.78, 0.76, 0.72], true); }
       }
     }
 
@@ -574,6 +636,13 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
+    // the night's street lamps (js/render.js floodlights: a pole every 30 m by the road): none where its foot would stand on the road's other leg
+    // (the tight turn's two legs, ~12 m apart); the zones between those places keep theirs
+    { const Z = [], L = T.len; let a = -1;
+      for (let k = 0, n = Math.floor(L / 30); k < n; k++) { const s = k * 30 + 10, i = T.idx(s), sd = k % 2 ? 1 : -1, d = sd * (Math.max(T.w, Math.min(sd > 0 ? T.br[i] : T.bl[i], T.w + 6)) + 1.2);
+        const q = nrNear(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d), di = Math.abs(q.i - i);
+        if (q.i >= 0 && q.dd < 0.6 && Math.min(di, T.N - di) > 10) { Z.push([a, s - T.startS - 5]); a = s - T.startS + 5; } }
+      Z.push([a, L + 1]); out.lampZones = Z; }
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, bridges: nBridge, quays: nQuay, lamps: nLamp, boats: nBoat, fans: nFans };   // (read by the tests)
     return out;
   }
