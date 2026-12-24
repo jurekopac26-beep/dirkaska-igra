@@ -888,7 +888,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       $('btn-upg').classList.toggle('off', !bought(M.id)); }
     $('car-colors').innerHTML = PLAYER_COLORS.map((c, i) => '<button data-col="' + i + '" class="' + (i === colOf(M.id) ? 'sel' : '') + '" style="background:' + hexCss(c) + '" aria-label="' + tr('Barva {0}', i + 1) + '"></button>').join('');
     buildCarNav(M);
-    Render.setShowCar(M, PLAYER_COLORS[colOf(M.id)], carNum());
+    Render.setShowCar(M, PLAYER_COLORS[colOf(M.id)], carNum(), undefined, skodaKaze(M.id));
     refreshSegs(); carTapLay();
   }
   // the car on the turntable: a tap opens the garage with it (garageOpen). Its button over the car's place on the screen for a whole turn
@@ -1884,14 +1884,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerAfter() {
     const P = race && race.player; if (!inCareer() || !P || (mp && mp.race)) return;
     const id = P.m.id;
-    if (rentId() === id) { delete career.rent; careerSave(); return; }
-    if (!career.cars.includes(id) || race.chal || school) return;
+    if (rentId() === id) { skodaVid(P, id); delete career.rent; careerSave(); return; }
+    if (race.chal || school) return;
+    if (!career.cars.includes(id)) { skodaVid(P, id); return; }
+    if (race.skKar) return; race.skKar = true;   // (once a race: KONEC IGRE keeps it already, its Rezultati not again)
     if (!isObj(career.garage)) career.garage = { car: id, cars: {} }; if (!isObj(career.garage.cars)) career.garage.cars = {};
     const g = career.garage.cars[id] = garOf(id) || { deli: {}, color: colOf(id), stripe: true, cond: {}, have: {} };
     g.cond = condAfter(P, g.cond, true);
     const w = Core.wreckOf ? Core.wreckOf(P) : null; if (w) g.wreck = w; else delete g.wreck;   // (point 16 A: the dents, glass, lamps, parts off kept till the service)
     careerSkoda(P, id);
-    careerSave();
+    careerSave(); skodaVid(P, id, career.skoda && career.skoda[id] || null);
   }
   // the garage's cond after a race (c0: before it): the body 1 less the damage at the finish (repaired in the pits: as the crew left it) less
   // a chip, the dirt the renderer's and some dust; eng: the engine's wear too (the career's: outside it the engine wears nothing, careerCond)
@@ -1920,21 +1922,32 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     s.lost = lost.filter((n, i) => lost.indexOf(n) === i).sort();
     const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
     const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
-    if (nic && !(d && d.k >= 0.005)) return null; if (d) s.dirka = d; return s;
+    if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.scr >= 0.005))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
   }
   // the car exactly as the race finished it (st: Render.stanjeOf, the race's view), for the garage to build it the same (Render.garageState):
   // its knocks (udarci: the view's own, in order; the career's old ones of the race before taken from that race's, pd), the core's parts,
   // lamps, panes, wheels off and roof, the dirt (k: the renderer's dirtU, blato: its mud's share) and the scratches as they were
   function dirkaOf(P, st, pd) {
-    const r3 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 1000) / 1000, b4 = (a) => [0, 1, 2, 3].map(k => a && a[k] ? 1 : 0), m4 = (a, b) => [0, 1, 2, 3].map(k => r3(Math.max(a && a[k] || 0, b && b[k] || 0)));
+    const r3 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 1000) / 1000, b4 = (a) => [0, 1, 2, 3].map(k => a && a[k] ? 1 : 0), m4 = (a, b) => [0, 1, 2, 3].map(k => tocno(a && a[k], b && b[k]));
+    // (how battered: not rounded. The garage decides by it again which parts hang open (kitParts, 0.6 of a part's threshold): a zone just under
+    // it, rounded up to it, hung a part open there that was shut in the race)
+    const tocno = (a, b) => clamp(Math.max(Number.isFinite(a) ? a : 0, Number.isFinite(b) ? b : 0), 0, 1);
     const ok = (e) => isObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && e.amt > 0;
-    let ud = (Array.isArray(st.udarci) ? st.udarci : []).filter(ok); if (pd) ud = (Array.isArray(pd.udarci) ? pd.udarci : []).filter(ok).concat(ud.filter(e => !e.old));
-    while (ud.length > 96) { let j = 0; for (let k = 1; k < ud.length; k++) if (ud[k].amt < ud[j].amt) j = k; ud.splice(j, 1); }
+    // (red: when among them each part came loose or the roof sank a step: [how many knocks before it, its name, bits], Render's udRed; the race
+    // before's first, its parts hung already: of the new only what is not there yet)
+    const okR = (q) => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && typeof q[1] === 'string' && q[1].length < 40;
+    const redOf = (s, L0, L, ds) => (Array.isArray(s.red) ? s.red : []).filter(okR).map(q => [ds + L0.slice(0, q[0]).filter(e => L.includes(e)).length, q[1], q[2] & 3]);
+    const u0 = Array.isArray(st.udarci) ? st.udarci : []; let ud = u0.filter(ok), red;
+    if (pd) {
+      const p0 = Array.isArray(pd.udarci) ? pd.udarci : [], p1 = p0.filter(ok), n1 = ud.filter(e => !e.old), r0 = redOf(pd, p0, p1, 0), ime = new Set(r0.map(q => q[1])); let sn = r0.filter(q => q[1] === '#streha').length;
+      red = r0.concat(redOf(st, u0, n1, p1.length).filter(q => q[1] === '#streha' ? --sn < 0 : !ime.has(q[1]))); ud = p1.concat(n1);
+    } else red = redOf(st, u0, ud, 0);
+    while (ud.length > 96) { let j = 0; for (let k = 1; k < ud.length; k++) if (ud[k].amt < ud[j].amt) j = k; ud.splice(j, 1); for (const q of red) if (q[0] > j) q[0]--; }
     const lost = Object.keys(P.lost || {}).concat(pd && Array.isArray(pd.lost) ? pd.lost.filter(n => typeof n === 'string' && n.length < 40) : []);
     const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(P.winOut),
-      wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: r3(Math.max(P.roofDmg || 0, pd && pd.roof || 0)), dmg: r3(Math.max(P.dmg || 0, pd && pd.dmg || 0)), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
+      wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: tocno(P.roofDmg, pd && pd.roof), dmg: tocno(P.dmg, pd && pd.dmg), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
     if (pd) { d.luc = d.luc.map((x, k) => x || (pd.luc && pd.luc[k]) ? 1 : 0); d.okna = d.okna.map((x, k) => x || (pd.okna && pd.okna[k]) ? 1 : 0); }
-    if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (Array.isArray(st.strgi)) d.strgi = st.strgi.map(r3); if (st.xOn) d.xOn = 1;
+    if (red.length || Array.isArray(st.red)) d.red = red.slice(0, 120); if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (Array.isArray(st.strgi)) d.strgi = st.strgi.map(r3); if (st.xOn) d.xOn = 1;
     const ch = (a) => Array.isArray(a) && a.length === 4 && a.every(Number.isFinite) && a[3] > 0 ? a.map(x => Math.round(clamp(x, -20, 20) * 1000) / 1000) : null, c1 = ch(st.char), c0 = pd ? ch(pd.char) : null;
     if (c1 || c0) d.char = c1 && c0 ? (c0[3] > c1[3] ? c0 : c1) : c1 || c0;   // (the soot of a wreck or a fire; unrepaired: the worse of the two races)
     return d;
@@ -1950,15 +1963,31 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice)
   function skodaBrez() {
     const P = race && race.player; if (inCareer() || !P || race.skBrez || (mp && mp.race) || race.chal || school) return;
-    const id = P.m.id; if (career ? !career.cars.includes(id) : id !== Core.CAREER.car0) return;
+    const id = P.m.id; if (career ? !career.cars.includes(id) : id !== Core.CAREER.car0) { skodaVid(P, id); return; }
     race.skBrez = true; if (!career) { career = careerNew(); career.on = false; }
     // (its cond too: the garage's Pranje and SERVIS are offered by it, js/garage.js srvPrice; the paint, parts and number as they were)
     const G0 = isObj(career.garage) ? career.garage : (career.garage = { car: id, cars: {} }); if (!isObj(G0.cars)) G0.cars = {};
     const g = isObj(G0.cars[id]) ? G0.cars[id] : (G0.cars[id] = { deli: {}, color: S.color, stripe: true, cond: {}, have: {} });
     g.cond = condAfter(P, g.cond, false);
     if ((P.repairN || 0) > 0) delete g.wreck;   // (repaired in this race's pits: the career's older dents are gone too)
-    careerSkoda(P, id); careerSave();
+    careerSkoda(P, id); careerSave(); skodaVid(P, id, career.skoda && career.skoda[id] || null);
   }
+  // the look alone (tdgp-skoda: { id: the same record }): every car the player ended a race in, bought or not, rented too (the user, 24. 12.
+  // 2026: »v meniju je avto še vedno brez poškodb«): the garage of any profile and the car screen show it till Popravi or Pranje, free for a
+  // car not bought. Nothing of the career, the coins or the next race's driving by it; a car of the career: a copy of its own record (s),
+  // any other reckoned here on top of what it had; once a race; not online, a challenge or the school
+  const SKV = 'tdgp-skoda', skodaVidi = () => { try { const v = JSON.parse(localStorage.getItem(SKV) || 'null'); return isObj(v) ? v : {}; } catch (_) { return {}; } };
+  function skodaVid(P, id, s) {
+    if (!P || race.skVid || (mp && mp.race) || race.chal || school) return; race.skVid = true;
+    const V = skodaVidi(); if (s === undefined) s = skodaOf(P, V[id], typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
+    if (s) V[id] = s; else delete V[id]; Shramba.keep(SKV, JSON.stringify(V));
+  }
+  // KONEC IGRE (a wheel off: the race is over) keeps the damage as the results do, whatever is chosen there (Ponovi igro, Na naslov,
+  // Rezultati: once a race); the career's rented car is given back at the results as ever, here its look alone
+  function skodaKonec() { const P = race && race.player; if (!P) return; if (!inCareer()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(); }
+  // the car screen's turntable shows it too (Render.setShowCar): the car as its last race left it, till it is repaired or washed (as the
+  // garage: js/garage.js skodaJe); a car of the career its own record, any other the look's
+  const skodaKaze = (id) => { const s = career && isObj(career.skoda) && Array.isArray(career.cars) && career.cars.includes(id) ? career.skoda[id] : skodaVidi()[id]; return isObj(s) && isObj(s.dirka) ? s.dirka : null; };
   function carBuy() {
     const M = Core.MODELS[S.car], pr = Core.CAREER.car[M.id] || 0;
     if (!inCareer() || bought(M.id) || M.retired) return;   // (a retired model is never for sale; a rented one is)
@@ -5586,6 +5615,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     paused = false; Input.reset(); clearTimeout(toast._t); $('toast').classList.remove('show');   // (the wheel's warning is answered)
     const n = race.player.wreck ? race.player.wreck.nL : 1;
     $('over-sub').textContent = tr(n >= 4 ? 'Odpadla so vsa štiri kolesa: avto ne more naprej.' : n === 3 ? 'Odpadla so tri kolesa: avto ne more naprej.' : n === 2 ? 'Odpadli sta dve kolesi: avto ne more naprej.' : 'Odpadlo je kolo: avto ne more naprej.');
+    skodaKonec();
     showScreen('over');
   }
   // time trial: CP counter, altitude, clock from the green light, personal best, split popups with the difference to the PB splits
@@ -6391,6 +6421,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // room is full, or earlier when the one who waited first (the host) starts it, with everyone who is there. A big grid (over
   // NET_BIG cars) sends its states 10 times a second and the host passes them on in one message per friend (see netFrame).
   const NET_BIG = window.__netBig > 0 ? window.__netBig | 0 : 6;   // a grid of more cars than this is big (see netFrame; the tests: fewer)
+  const NET_PREP = 45000;   // ms: the host waits so long for every phone to have the track; the watchdog's patience meanwhile is the same (a phone that builds it is silent)
   // Trki med avti online (Trki C, c11; odločitev uporabnika 23. 12. 2026, kartica trki-c-splet: možnost 1). 1: gostiteljev način »Realistična« velja
   // za vse telefone dirke (dva avta si delita udarec, js/trki/splet.js: sporočili 'hit' in 'hok'); 0: online vedno »Simulacija«, kot prej
   const NET_KV = 1;
@@ -6654,13 +6685,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     s.rain = S.weather === 'rain' ? 1 : (S.weather === 'random' || S.weather === 'change') && Math.random() < rainPOf(s.track) ? 1 : 0;   // (the host's weather for everyone)
     Object.assign(s, netBeg(s));   // (beg s prijatelji: the traffic and the patrol car)
     for (const id of grid) if (id !== 'h') Net.sendTo(id, { t: 'setup', no, track: s.track, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, hold: s.hold, cv: s.cv, grid, roster: s.roster, tf: s.tf, seed: s.seed, pol: s.pol });
-    Net.hold(30000); buildRoom();
+    Net.hold(NET_PREP); buildRoom();
     ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); });
     setTimeout(() => {
       if (!mp || mp.setup !== s || mp.race) return;
       if (mp.quick && s.ready.has('h') && s.ready.size >= 2) { netSkip(s.grid.filter(id => !s.ready.has(id)), true); return; }   // (a quick match: the race starts with those who are ready)
       netCancel(); toast(tr(s.grid.length > 2 ? 'Nekateri prijatelji se ne odzivajo. Poskusi znova.' : 'Prijatelj se ne odziva. Poskusi znova.'), 3600);
-    }, 45000);
+    }, NET_PREP);
   }
   // host, a quick match: the room is full (all in it): the race starts by itself in a moment (the last one in sees the room first)
   function netFull() {
@@ -6696,7 +6727,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       grid, roster: rs.filter(p => p && grid.includes(p.id)).map(p => Object.assign(peerOf(p), { id: String(p.id) })),
       tf: m.tf === 1 ? 1 : 0, seed: m.tf === 1 ? (m.seed >>> 0) || 7 : 0, pol: m.tf === 1 && grid.includes(String(m.pol)) ? String(m.pol) : '' };   // (beg s prijatelji: the traffic and the patrol car)
     mp.track = m.track; mp.laps = mp.setup.laps;
-    Net.hold(30000); buildRoom();
+    Net.hold(NET_PREP); buildRoom();
     ensureTrack(m.track, () => {
       let n = 0; const ready = () => { if (!mp || !mp.setup || mp.setup.no !== m.no) return; if (Net.synced) Net.send({ t: 'ready', no: m.no }); else if (++n < 450) setTimeout(ready, 100); };   // (without the host's clock the start would be wrong: rather none, the host gives up after 45 s)
       ready();
@@ -6709,7 +6740,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const big = s.grid.length > NET_BIG;   // (a big grid: 10 states a second, 200 ms in the past, the host passes them on in batches)
     mp.race = { no: s.no, at, hold: s.hold, goAt: at + 1300 + 4000 + s.hold * 1000, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, cv: s.cv || 0, grid: s.grid, tf: s.tf || 0, seed: s.seed || 0, pol: s.pol || '', roster: s.roster || mp.players.filter(p => s.grid.includes(p.id)), cars, sendT: -1e9, late: null, mine: null,
       big, iv: big ? 100 : 50, lag: big ? 200 : 100, fwd: [], fwdT: -1e9, sent: new Map() };
-    Net.fixClock(true);   // (the clock as it was at the start, until the race is over. The watchdog keeps its patience from the setup for a while: a phone that was frozen just before the start, e.g. switched away, still joins late)
+    Net.fixClock(true);   // (the clock as it was at the start, until the race is over)
+    Net.hold(30000);   // (the watchdog's patience anew: the one from the setup can be used up by a slow phone's track, and now it builds its race, silent again; also one frozen just before the start, e.g. switched away, still joins late)
     newRace();
   }
   // the start numbers of an online race: each player's own, the later ones in the room's order moved on when taken
@@ -7577,7 +7609,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const done = ['bestLap', 'bestRace', 'bestPos', 'bestTime', 'bestScore'].some(k => posNum(r[k])), pos = !tt && posNum(r.bestPos) ? Math.round(r.bestPos) : 0;
       return { what, txt: v !== '—' && !/^P\d/.test(v) ? v : '', done, pos, medal: !done ? 0 : tt ? medalOf(d, r.bestTime) + 1 : pos <= 3 ? pos : 0 };
     },
-    car: () => { const M = Core.MODELS[S.car]; return { id: M.id, name: M.name, color: colNow(), hex: PLAYER_COLORS[colNow()], num: carNum() }; },   // (hex, num: the menu's car in 3D, js/menu-car.js)
+    car: () => { const M = Core.MODELS[S.car]; return { id: M.id, name: M.name, color: colNow(), hex: PLAYER_COLORS[colNow()], num: carNum(), skoda: skodaKaze(M.id) }; },   // (hex, num: the menu's car in 3D, js/menu-car.js)
     carHere: () => owned(Core.MODELS[S.car].id),
     rivals: (d) => rivN(d),   // (the opponents of a race on the track: the menu's row)
     modesOf: (d) => modesOf(d),   // (the ways a track is driven, the novelties' modes too: Zabava)
