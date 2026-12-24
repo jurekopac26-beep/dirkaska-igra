@@ -2,7 +2,7 @@
 // player crashed in a race is the same damaged car at the finish and then in the garage, until it is repaired.
 //  1. the game, the career with every vehicle the player's own, Jezero alone (short: two laps): each vehicle of this part in a real race with a
 //     real crash (the barrier, in the second half of the last lap), to the results (a race ended by the wreck: through its Rezultati): the car
-//     damaged, its state kept (tdgp-career skoda[id], with the race's knocks)
+//     damaged, its state kept (tdgp-career skoda[id], with the race's knocks); the race stands still from the moment it is kept
 //  2. the car screen's turntable (the first and the last of them): the car with the race's damage on it, not the whole one
 //  3. the garage (a page loaded anew), each vehicle: Popravi offered, the lamps, the glass, the wheels, the parts, the roof, the scratches, the
 //     dirt and the soot as at the finish; then Popravi: the car whole, its state gone, the others' kept; the body: what the damage moved in
@@ -53,19 +53,29 @@ export async function vozila(del) {
       // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does; at 14 m/s, 50 km/h: one knock
       // at full speed can tear a wheel off; the game paused and stepped, a frame drawn after each try: the knocks drawn as in play)
       const kn = await page.evaluate(async ([id, POS]) => { const g = window.__game, M = Core.MODELS.find(q => q.id === id), raf = () => new Promise(r => requestAnimationFrame(r));
+        // (no start number on it, as the garage draws none: a number of three places from 200 on lights no digit. Its bars on the doors, drawn in the
+        // race and drawn together to a point in the garage, were otherwise different points of the car under the same index: 4 cm apart on a
+        // dented, open door, though the car was the same)
+        M.num = 200;
         g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause();
         const R = g.race, P = R && R.player; if (!P || P.m.id !== id) return { err: 'not this car: ' + (P && P.m.id) + ', screen ' + g.screen };
         await raf(); const a0 = eval(POS)(Render.viewOf(P));
-        for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= R.laps && P.q.s > R.track.len * 0.5); k++) { g.sim(1, true); if (P.stuckT > 3 || P.wrongT > 3) R.rescue(P); }
+        // (the car compared is the one of the moment its state is kept: from then on the race takes no more steps. In play it goes on behind the
+        // results, the autopilot at the wheel, and now and then (2 races of 40 with VIDRA) the car took another knock there, or a part of it
+        // came off: on the race's car, rightly not in what was kept. The knocks not drawn yet when it was kept are drawn in the next frame)
+        const zapis = () => { const s = (g.career.skoda || {})[id]; return !!(s && s.dirka); }, korak = R.step, live = () => g.phase !== 'done' && g.screen !== 'over';
+        if (zapis()) return { err: 'its damage kept before the race' };
+        R.step = function (dt) { if (!zapis()) korak.call(this, dt); };
+        for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= R.laps && P.q.s > R.track.len * 0.5); k++) { g.sim(1, true); if (live() && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); }
         await raf();
-        const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0, live = () => g.phase !== 'done' && g.screen !== 'over';
+        const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0;
         // (from the ninth try on faster and for longer: the CISTERNA, long and heavy, mostly does not reach the barrier in 1.5 s, and its eight
         // tries left it at 0.03-0.08 of damage, on either side of the 0.05 asked below)
         for (let n = 0; n < 16 && !hit() && live(); n++) { const dalj = n >= 8; g.sim(n ? 3 : 1, true); const f = Math.min(1, (dalj ? 22 : 14) / Math.max(1, P.speed)); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7;
           for (let t = 0; t < (dalj ? 3 : 1.5) && !hit() && live(); t += 0.05) g.sim(0.05, false);
           await raf(); if (live() && (hit() || P.stuckT > 1 || P.wrongT > 1)) R.rescue(P); }
         if (live()) g.sim(1, true); await raf();
-        for (let k = 0; k < 300 && live(); k++) { g.sim(1, true); if (!P.finished && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); if (k % 20 === 19) await raf(); }
+        for (let k = 0; k < 300 && live(); k++) { g.sim(1, true); if (live() && !P.finished && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); if (k % 20 === 19) await raf(); }
         return { a0, dmg: +P.dmg.toFixed(3), lost: Object.keys(P.lost || {}).length, n: Render.stanjeOf(P).udarci.length, phase: g.phase, screen: g.screen }; }, [id, POS]);
       ura(id + ' raced'); if (kn.err) { T.check(id + ': the race with it', false, kn.err); continue; }
       await page.waitForFunction(() => window.__game.screen === 'results' || window.__game.screen === 'over', null, { timeout: 60000 }).catch(() => {});
