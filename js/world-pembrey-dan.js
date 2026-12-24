@@ -51,6 +51,7 @@
     const claim = (x, z, r) => { mine.push([x, z, r]); exclPush(x, z, r + 0.6); CR.avoid(x, z, r); };
     const ok = (x, z, r, dd) => past(x, z) >= dd && !taken(x, z, r) && !(excluded && excluded(x, z));
     const lowY = (x, z, r) => Math.min(gy(x, z), gy(x + r, z), gy(x - r, z), gy(x, z + r), gy(x, z - r));
+    const onLink = (x, z, m) => !!LK.link && LK.link(x, z, m);   // (on the tarmac of the circuit's other loops, or within m of it: nobody stands, parks or fences there)
     const L = T.len;
     // a point ex beyond the barrier line on side at s (the track frame: crAt), with the outward unit vector
     const pt = (s, side, ex) => { const q = crAt(((s % L) + L) % L), off = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * off, z = q.pz + q.nz * off;
@@ -59,7 +60,7 @@
     const outside = (s0) => { let a = 0; for (let d = -20; d <= 40; d += 4) { const q = crAt(((s0 + d) % L + L) % L); a += q.br - q.bl; } return a > 0 ? 1 : -1; };
 
     /* ---- the pieces ---- */
-    const man = (x, z, fx, fz, col, pose) => { if (past(x, z) < 0.4) return false; return crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose }, 1); };
+    const man = (x, z, fx, fz, col, pose) => { if (past(x, z) < 0.4 || onLink(x, z, 0.4)) return false; return crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose }, 1); };
     const extinguisher = (x, z) => { const g = G(x, z), y = gy(x, z) - 0.02; cyl(g, x, y, z, 0.1, 0.62, 6, RED, lite(RED, 1.1)); box(g, x, y + 0.62, z, 0.05, 0.1, 0.05, 0, DARK, null, true); };
     const flagBoard = (p) => {   // the post's board on two legs: the flags hung on it, yellow, white, red and green, blue (no lettering)
       const g = G(p.x, p.z), y = p.y - 0.05, c = Math.cos(p.rot), s = Math.sin(p.rot);
@@ -68,7 +69,7 @@
       [YEL, [0.95, 0.95, 0.95], [0.18, 0.6, 0.32], [0.16, 0.36, 0.84]].forEach((col, k) => box(g, p.x + c * (-0.48 + k * 0.32), y + 0.8, p.z + s * (-0.48 + k * 0.32), 0.24, 0.5, 0.08, p.rot, col, null, true));
     };
     const post = (s, side, ex, n) => {   // a marshals' post: two or three in orange, facing the road, one with the yellow flag; the board, two extinguishers
-      let p = null; for (const e of [ex, ex + 1.5, ex + 3, ex - 0.8]) { const q = pt(s, side, e); if (ok(q.x, q.z, 1.2, 0.6)) { p = q; break; } }
+      let p = null; for (const e of [ex, ex + 1.5, ex + 3, ex - 0.8]) { const q = pt(s, side, e); if (ok(q.x, q.z, 1.2, 0.6) && !onLink(q.x, q.z, 1)) { p = q; break; } }
       if (!p) return false;
       flagBoard(p); claim(p.x, p.z, 1);
       for (let k = 0; k < n; k++) { const d = (k - (n - 1) / 2) * 1.3 + 1.6, x = p.x + p.tx * d + p.ox * (0.6 + R() * 0.5), z = p.z + p.tz * d + p.oz * (0.6 + R() * 0.5);
@@ -109,8 +110,9 @@
       st.fences++;
     };
     const meshFence = (sa, sb, side, ex) => {   // orange plastic mesh on thin posts, 1.2 m (the spectators' line)
+      const free = (p) => !(past(p.x, p.z) < 0.4 || taken(p.x, p.z, 0.3) || (excluded && excluded(p.x, p.z)) || onLink(p.x, p.z, 0.3));
       let a = null;
-      for (let s = sa; s <= sb + 0.01; s += 2.6) { const p = pt(s, side, ex); if (past(p.x, p.z) < 0.4 || taken(p.x, p.z, 0.3) || (excluded && excluded(p.x, p.z))) { a = null; continue; }
+      for (let s = sa; s <= sb + 0.01; s += 2.6) { const p = pt(s, side, ex); if (!free(p) || (!a && !(s + 2.6 <= sb + 0.01 && free(pt(s + 2.6, side, ex))))) { a = null; continue; }   // (nor a post by itself)
         const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.35, 0.05, p.rot, POLE, null, true);
         if (a) { const n = [a.x - p.ox * 4, a.y + 0.6, a.z - p.oz * 4]; g.quadO([a.x, a.y + 0.08, a.z], [p.x, p.y + 0.08, p.z], [p.x, p.y + 1.2, p.z], [a.x, a.y + 1.2, a.z], ORANGE, n);
           g.quadO([a.x, a.y + 0.08, a.z], [p.x, p.y + 0.08, p.z], [p.x, p.y + 1.2, p.z], [a.x, a.y + 1.2, a.z], lite(ORANGE, 0.85), [a.x + p.ox * 4, a.y + 0.6, a.z + p.oz * 4]); st.mesh++; }
@@ -139,10 +141,10 @@
     {
       const pit = T.def.pit, PSD = pit && pit[0] < 0 ? -1 : 1, se = pit ? pit[2] + 30 : 180;
       for (const [d, col, band] of [[0, RED, WHITE], [7, WHITE, [0.95, 0.75, 0.1]]]) {
-        for (const ex of [6, 9, 12, 15, 18, 21, 24]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3) && !(LK.link && LK.link(p.x, p.z, 2.4)) && !(LK.sand && LK.sand(p.x, p.z, 2.8))) {   // (nor on the sand between the links)
+        for (const ex of [6, 9, 12, 15, 18, 21, 24]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3) && !onLink(p.x, p.z, 2.4) && !(LK.sand && LK.sand(p.x, p.z, 2.8))) {   // (nor on the sand between the links)
           rescue(p.x, p.z, p.rot, col, band); break; } }
       }
-      const s5 = 1372, sd = outside(s5); for (let s = s5 - 30; s > s5 - 90; s -= 6) { const p = pt(s, sd, 8); if (ok(p.x, p.z, 2.6, 4)) { rescue(p.x, p.z, p.rot + PI, RED, WHITE); break; } }
+      const s5 = 1372, sd = outside(s5); for (let s = s5 - 30; s > s5 - 90; s -= 6) { const p = pt(s, sd, 8); if (ok(p.x, p.z, 2.6, 4) && !onLink(p.x, p.z, 2.4)) { rescue(p.x, p.z, p.rot + PI, RED, WHITE); break; } }
     }
     if (LV < 2) return st;
 
@@ -182,8 +184,8 @@
     for (const s0 of [507, 1372]) {
       const side = -outside(s0); meshFence(s0 - 20, s0 + 30, side, 3);
       for (let s = s0 - 16; s < s0 + 26; s += 1.6) { if (R() < 0.45) continue; const p = pt(s + (R() - 0.5) * 0.5, side, 4.2 + R() * 1.4); if (man(p.x, p.z, -p.ox, -p.oz, pick(LK.shirts), R() < 0.15 ? 3 : 0)) st.fans++; }
-      for (let k = 0, s = s0 - 14; k < 5; k++, s += 7) { const p = pt(s, side, 13); if (!ok(p.x, p.z, 2.4, 10)) continue; parkedCar(G(p.x, p.z), p.x, lowY(p.x, p.z, 1.2) + 0.02, p.z, p.rot + PI / 2, pick(CARS)); claim(p.x, p.z, 2.4); st.cars++; }
-      const p = pt(s0 + 34, side, 9); if (ok(p.x, p.z, 2.2, 6)) { canopy(p.x, p.z, p.rot, pick(TENTS), 3, 3); claim(p.x, p.z, 2.2); }
+      for (let k = 0, s = s0 - 14; k < 5; k++, s += 7) { const p = pt(s, side, 13); if (!ok(p.x, p.z, 2.4, 10)) continue; if (onLink(p.x, p.z, 2.4)) { R(); continue; } parkedCar(G(p.x, p.z), p.x, lowY(p.x, p.z, 1.2) + 0.02, p.z, p.rot + PI / 2, pick(CARS)); claim(p.x, p.z, 2.4); st.cars++; }
+      const p = pt(s0 + 34, side, 9); if (ok(p.x, p.z, 2.2, 6)) if (onLink(p.x, p.z, 2.2)) R(); else { canopy(p.x, p.z, p.rot, pick(TENTS), 3, 3); claim(p.x, p.z, 2.2); }
     }
     { const P = poly(CARPARK); let n = 0;   // the car park: the visitors' cars in rows
       for (let x = 176; x < 250 && n < 26; x += 5) for (let z = 12; z < 90 && n < 26; z += 6.5) { if (!inPoly(P, x, z) || polyDist(P, x, z) < 3 || R() < 0.4 || !ok(x, z, 2.2, 6)) continue;
