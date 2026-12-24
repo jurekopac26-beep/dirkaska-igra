@@ -18,7 +18,7 @@
   // the right quarter); its own pieces below step aside for a fitted part (K.deliOn)
   if (def.mounts) { const m = def.mounts;
     m.antena = Object.assign({}, m.antena, { x: T + 1.3, z: 0, fin: [T + 0.96, 0] });
-    m.zamasek = { x: xB - 0.885, y: S.B - 0.145, z: w + 0.002, r: 0.045 }; m.antena.z = 0.3;
+    m.zamasek = { x: xB - 0.885, y: S.B - 0.145, z: w + 0.002, r: 0.045 }; m.antena.z = 0.3; m.zarometi.s = 0.62;   // (the lamps' details within its low lamps)
     const r3 = (v) => Math.round(v * 1000) / 1000; m.relijske_luci.nose[0] = r3(N - 0.012);   // (the four lamps' feet on the flat nose)
     m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; }
   def.look.build = function (K) {

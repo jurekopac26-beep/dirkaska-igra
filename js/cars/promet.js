@@ -385,6 +385,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // filter's drum on the left, the fin aerial at the roof's rear (ahead of the spoiler over the tailgate)
   const dKaravan = (m, v) => { const { xRoofR } = v;
     m.akumulator = { x: 1.45, y: 0.41, z: 0.52 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
+    m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)
     m.relijske_luci.nose[0] = r3(v.N - 0.012); m.relijske_luci.pod[0] = r3(m.relijske_luci.pod[0] - 0.01);   // (the four lamps' feet on the flat nose)
     m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; };
