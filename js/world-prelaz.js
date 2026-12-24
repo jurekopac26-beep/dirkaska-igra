@@ -1339,6 +1339,7 @@
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // (farther out every other spot)
           if (L.treeFar && hd > LOD.radius(L.treeFar) && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFar: beyond it one spot in four, its draws as ever)
+          if (L.treeFarHi && LOD.tier >= 2 && hd > L.treeFarHi && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFarHi: the same on VISOKA alone, Trebević's dense forest: the lower tiers as they were)
           const c0 = vrLC(x, z), c = L.vegLC ? L.vegLC(x, z, c0) : c0, p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
             : c === 1 ? 0.55 : c === 2 ? 0.62 : c === 0 ? 0.015 + 0.05 * sstep(0.62, 0.8, P.n5(x * 1.3 + 40, z * 1.3)) : 0;
           if (r1 > p) continue;
@@ -1385,7 +1386,7 @@
         nTrees++; }
       clump.addTo(root, true); }
     tk.forEach((t, k) => t.addTo(root, !((L.shrubShadow === 0 || L.shrubShadowHi === 0 && LOD.tier >= 2) && (k === 1 || k === 2)), !!L.treeShadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
-    treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
+    treeLod(root, out, tMatT, L.treeLodHi);   // (the trees' LOD past 60 m on NIZKA: below; L.treeLodHi: on VISOKA too, past its own distance, Trebević's)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
@@ -1577,9 +1578,10 @@
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
     g.setIndex(idx); return g;
   }
-  function treeLod(root, out, mat) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
+  function treeLod(root, out, mat, dHi) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material); dHi: a look's own distance on VISOKA (m), where there is none without it
     out.treeLod = 0;
-    if (!root || LOD.tier !== 0 || frozen() || treeLodOff()) return;
+    const dLod = LOD.tier === 0 ? TREE_LOD_D : LOD.tier >= 2 && dHi > 0 ? dHi : 0;
+    if (!root || !dLod || frozen() || treeLodOff()) return;
     const lite = new Map(), L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
@@ -1600,7 +1602,7 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       const px = cam.position.x, pz = cam.position.z;
-      for (const c of L) { const g = nearer(c, TREE_LOD_D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+      for (const c of L) { const g = nearer(c, dLod, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
     };
   }
 
