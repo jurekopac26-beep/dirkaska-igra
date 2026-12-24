@@ -8,7 +8,8 @@
                    the top's own half width along the car, less 1.2 cm (JASTREB's nose narrowing to its mouth, the tail to its end), slash:
                    the doors' diagonal slashes' (8) top, as steep (none: 0.84, clipped at the belt; PANTER's door glass a pane from the belt),
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
-                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings) }
+                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
+                   base: a panel in the paint under the top's stripes, that half width (a roof that is white on every paint: LASTOVKA's) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
                    flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] } }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
@@ -143,9 +144,10 @@
         if (Q.every((p) => Math.abs(p[1]) <= h(p[0]) + 1e-9)) { if (r0 == null) r0 = x0; continue; }
         flush(x0); push(half(half(Q, (p) => h(p[0]) - p[1]), (p) => h(p[0]) + p[1])); }
       flush(KN[KN.length - 1]); return out; };
-    const band = (z0, z1, col, o) => { o = o || {}; if (W != null) { z0 = cz(z0); z1 = cz(z1); if (z1 - z0 < 0.004) return; } for (const [xa, xb] of runs) { if (o.x && (xb < o.x[0] || xa > o.x[1])) continue; const a = Math.max(xa, o.x ? o.x[0] : -9), b = Math.min(xb, o.x ? o.x[1] : 9);
+    let based = !m.base; const base = () => { if (based) return; based = true; for (const [xa, xb] of runs) ly.top(rect(xa, -m.base, xb, m.base), K.paint, 0.005); };   // (base: once, under the first piece on the top)
+    const band = (z0, z1, col, o) => { o = o || {}; if (W != null) { z0 = cz(z0); z1 = cz(z1); if (z1 - z0 < 0.004) return; } for (const [xa, xb] of runs) { if (o.x && (xb < o.x[0] || xa > o.x[1])) continue; base(); const a = Math.max(xa, o.x ? o.x[0] : -9), b = Math.min(xb, o.x ? o.x[1] : 9);
       for (const P of fit(rect(a, z0, b, z1))) { if (o.one) ly.top(P, col, 0.007); else ly.topZ(P, col, 0.007); } } };
-    const taper = (zc, w0, w1, col) => { for (const [xa, xb] of runs) { const w = (x) => w1 + (w0 - w1) * (x - X0) / ((X1 - X0) || 1);   // (wide at the nose, narrow at the tail)
+    const taper = (zc, w0, w1, col) => { base(); for (const [xa, xb] of runs) { const w = (x) => w1 + (w0 - w1) * (x - X0) / ((X1 - X0) || 1);   // (wide at the nose, narrow at the tail)
       if (W != null && cz(zc + w(xa) / 2) - cz(zc - w(xa) / 2) < 0.004 && cz(zc + w(xb) / 2) - cz(zc - w(xb) / 2) < 0.004) continue;
       for (const P of fit([[xa, cz(zc - w(xa) / 2)], [xb, cz(zc - w(xb) / 2)], [xb, cz(zc + w(xb) / 2)], [xa, cz(zc + w(xa) / 2)]])) ly.topZ(P, col, 0.007); } };
     const SX = m.sx || [-1.48, 1.45], DY = m.dy || 0, side = (y0, y1, col, x0, x1) => ly.side(rect(x0 == null ? SX[0] : x0, y0 + DY, x1 == null ? SX[1] : x1, y1 + DY), col, 0.006);   // (sx: the bands along the sides only that far; dy: on a tall side)

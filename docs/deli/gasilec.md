@@ -6,7 +6,7 @@ GASILEC (14. 11. 2026) je imel do 24. 12. 2026 28 svojih mest po TITANOVIH (kabi
 
 ## Na raven KOLIBRIJA (24. 12. 2026, K105)
 
-Mest: **28 → 29 od 38** (dodana `antena`: radijska antena na strehi kabine ob lestvi, za svetlobnim mostom); pregled `node tests/deli-pregled.test.js gasilec` 14/15 (ostane stara napaka: serijski zadnji luči 1 in 2 visita 21 mm).
+Mest: **28 → 29 od 38** (dodana `antena`: radijska antena na strehi kabine ob lestvi, za svetlobnim mostom); pregled `node tests/deli-pregled.test.js gasilec` 15/15 (mesto `zadnje_luci` je 20 mm za črno ploščo kot pri TITANU, steklo ne visi več).
 
 Česa na gasilskem vozilu v resnici ni in kaj ima namesto tega:
 

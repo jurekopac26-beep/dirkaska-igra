@@ -63,7 +63,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); no exhaust of
       // the garage's and no boot; the tow points in place of the towing eye and under the rear step; the flaps behind the front wheels and
       // behind the rear ones
-      zadnje_luci: { x: X1 - 0.008, zc: 0.98, yc: 0.92, w: 0.14, h: 0.3, s: 0.9, shape: TAIL, hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: X1 + 0.014, zc: 0.98, yc: 0.92, w: 0.14, h: 0.3, s: 0.9, shape: TAIL, hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [3.15, 0.54, 0], r: [-3.07, 0.6, 0.3], tube: [3.15, null] },
       lovilci_blata: { x: [1.24, -2.78], z: [0.84, 1.2], y: [0.79, 0.3], parts: ['body', 'body', 'body', 'body'] },
       // (bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (no glass of the garage's: the

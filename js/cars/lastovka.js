@@ -55,7 +55,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zarometi: { x: 6.032, y0: 0.9, lean: 0, zc: 0.88, yc: 0.9, s: 0.95, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
       maska: { x: 6.032, y0: 0.62, lean: 0, yc: 0.62, w: 1.36, h: 0.18, comb: 2, part: 'bumperF' },
-      zadnje_luci: { x: -6.012, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -5.988, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       barva: {}, luc_pod_avtom: {}, gume: {},
       // (K105, to the KOLIBRI's level where a coach really has the part: docs/deli/lastovka.md) the indicators under the head lamps, on
@@ -68,10 +68,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -6.06, y: 0.43, z: 0.8, r: 0.05, len: 0.25, part: 'body' },
       // the roof's free rear end between the rack and the wing: a roof hatch (streha), the aerials; a stub between the rack and the air conditioning
       streha: { x0: -5.3, x1: -3.65, xf: -3.8, xr: -4.6, back: -5.3, part: 'body' },
-      antena: { x: -4.3, z: 0.7, fin: [-4.6, 0], front: [2.8, 0.6], whip: -4.0, part: 'body' },
+      antena: { x: -4.3, z: 0.7, fin: [-4.6, -0.78], side: true, front: [2.8, 0.6], whip: -4.0, part: 'body' },   // (the fins beside the start number, on the left)
       // the stripes and the decals on the long flat sides and on the roof's free rear end; the fuel cap on the right side behind the front wheel; the calipers
-      crte: { z: [0.3, 0.5], x: [[-5.8, -3.6]], dy: 0.25, sx: [-5.8, 4.2] },
-      nalepke: { side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-5.3, -4.55], z: [0.3, 0.7] }, roof: { x: [-4.45, -3.7] } },   // (hood: on the roof's free rear end, the main loft),
+      crte: { z: [0.3, 0.5], x: [[-5.8, -3.6]], dy: 0.25, sx: [-5.8, 4.2], base: 0.58 },   // (base: the roof is white on every paint, the stripes on a panel in the paint)
+      nalepke: { lift: 0.006, side: [[-2.3, -1.0], [0.7, 2.0], [-5.6, -5.2]], y: [1.0, 1.35], hood: { x: [-5.2, -3.9], z: [0.56, 1.0] }, roof: { x: [-4.08, -3.7] } },   // (lift: over the white sweep; hood: on the roof's free rear end, each side of the start number; roof: ahead of it),
       zamasek: { x: 2.45, y: 0.95, z: 1.272, r: 0.06 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },
       // (hidden: round the engine at the rear; the springs and the dampers over the axles, the bars under the floor)
