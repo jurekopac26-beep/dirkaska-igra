@@ -77,6 +77,7 @@
   // packed snow, the ring's other ways under snow (closed by its banks), the pistes' marker poles, the 110 kV line and the lighter lines on
   // their lattice towers, the fuel stations' roofs over their pumps, the ring's floodlights (lit=yes), race control and the pits in its
   // buildings, a small stand with few people, the marshals' posts, a snowcat. All into the scenery's chunks (no draws of their own).
+  const TOPS = [];   // (the floodlights' lamps, for the glow at night: js/render.js floodlights, world.floodMasts)
   function evExtra({ scen, exclPush, excluded, CR }) {
     const T = API.T, sk = T.def.sk || {}, R = rng(7231), st = { buildings: 0, road: 0, park: 0, side: 0, piste: 0, tower: 0, wire: 0, canopy: 0, flood: 0, stand: 0, people: 0, post: 0, cat: 0 };
     const dm = T.def.dem || { x0: -1e4, z0: -1e4, nx: 1e3, nz: 1e3, cell: 20 }, inDem = (x, z) => x > dm.x0 + 8 && z > dm.z0 + 8 && x < dm.x0 + dm.nx * dm.cell - 8 && z < dm.z0 + dm.nz * dm.cell - 8;
@@ -92,18 +93,21 @@
     // beside it, plain: no signs, no firm's colours. One wall colour a building, drawn as before.
     const b6 = sk.bld || [], WALL = [[0.88, 0.86, 0.82], [0.62, 0.58, 0.52], [0.72, 0.66, 0.58], [0.8, 0.8, 0.8]], ROOF = [0.94, 0.95, 0.98], BL = [];
     const OL = new Map((sk.bldP || []).map((o) => [o[0], pairs(o, 1)])), FU = new Map((sk.fuel || []).map((f) => [f[0], f]));
+    // (roofed: a building's height, or as much more as the hill behind it needs: its roof 0.6 m over the highest snow within its outline)
+    const roofed = (poly, y, h) => { let t = -1e9, x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; poly.forEach(([ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5) || 1; x0 = Math.min(x0, ax); z0 = Math.min(z0, az); x1 = Math.max(x1, ax); z1 = Math.max(z1, az); for (let k = 0; k < n; k++) t = Math.max(t, gy(lerp(ax, bx, k / n), lerp(az, bz, k / n))); });
+      for (let x = x0; x < x1; x += 1.5) for (let z = z0; z < z1; z += 1.5) if (API.inPoly(poly, x, z)) t = Math.max(t, gy(x, z)); return Math.max(h, t + 0.6 - y); };
     const rect = (x, z, L, W, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]); };
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, wc = WALL[Math.floor(R() * WALL.length)], ol = OL.get(k / 6), fu = FU.get(k / 6), d = ringD(x, z);
+      const [x, z, L, W, deg, h0] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, wc = WALL[Math.floor(R() * WALL.length)], ol = OL.get(k / 6), fu = FU.get(k / 6), d = ringD(x, z);
       if (fu) { const [, rx, rz, rL, rW, kx, kz, kL, kW, fd] = fu, fr = fd * Math.PI / 180, c = Math.cos(fr), s = Math.sin(fr), g = scen.get(rx, rz), y = Math.min(foot(rx, rz, rL, rW, fr), foot(kx, kz, kL, kW, fr));
         box(scen.get(kx, kz), kx, y - 0.6, kz, kL, 3.8, kW, fr, wc, ROOF, true);
         box(g, rx, y + 4.2, rz, rL, 0.6, rW, fr, C.white, ROOF, false); box(g, rx, y - 0.2, rz, rL * 0.5, 0.38, 0.9, fr, C.conc, C.conc, true);
         for (const u of [-0.34, 0.34]) cyl(g, rx + u * rL * c, y - 0.3, rz + u * rL * s, 0.24, 4.6, 6, C.conc, C.conc);
         for (const u of [-0.11, 0.11]) { const px = rx + u * rL * c, pz = rz + u * rL * s; box(g, px, y + 0.15, pz, 0.6, 1.75, 0.45, fr, C.white, C.white, true); box(g, px, y + 1.2, pz, 0.62, 0.38, 0.47, fr, C.glass, C.glass, true); }
         BL.push({ x: kx, z: kz, L: kL, W: kW, rot: fr, y, h: 3.2, d, poly: rect(kx, kz, kL, kW, fr), face: [rx, rz] }); st.fuel = (st.fuel || 0) + 1;
-      } else if (ol) { const y = Math.min(...ol.map(([px, pz]) => gy(px, pz)));
+      } else if (ol) { const y = Math.min(...ol.map(([px, pz]) => gy(px, pz))), h = roofed(ol, y, h0);
         prism(scen.get(x, z), ol, y - 0.6, y + h, wc, ROOF); BL.push({ x, z, L, W, rot, y, h, d, poly: ol });
-      } else { const y = foot(x, z, L, W, rot);
+      } else { const y = foot(x, z, L, W, rot), h = roofed(rect(x, z, L, W, rot), y, h0);
         box(scen.get(x, z), x, y - 0.6, z, L, h + 0.6, W, rot, wc, ROOF, true); BL.push({ x, z, L, W, rot, y, h, d, poly: rect(x, z, L, W, rot) }); }
       keep(x, z, Math.hypot(L, W) / 2 + 2); st.buildings++;
     }
@@ -111,42 +115,57 @@
     // a ribbon along a line (w wide, lift over the ground; its cells within the ring's banks left out), with a bank of ploughed snow along each
     // edge (bank: its height) and lines (lines: the edges' and the middle's dashes; mk [lanes forward, lanes backward], OSM lanes and
     // cycleway=lane: a cycle lane's line 1.3 m in from each edge, a full line between the directions where one of them has two lanes, dashes
-    // between the lanes of one direction; the widths are not in OSM). The lines lie on the road's own two triangles (0.03 m over them), not on
+    // between the lanes of one direction; the widths are not in OSM). The lines lie on the road's own triangles (0.03 m over them), not on
     // the ground under them. soft (m): a way under snow, cut to steps and strips this wide, 0.9 m skirts down into the snow at its edges, so
     // its light band is not broken by the ground. Where a bank passes the opening of a car park's bank (sk.berm) it is left out over the
     // opening's width and rises to its height over the next 1.2 m; a road's only on the car park's side.
     // heap: the two banks along a line as one heap of snow, flat on top (no trough between them).
+    // A way's cells are 2.5 m long and cut to strips of 2 m or so across, so the ground (a 3D mesh of its own) never comes through between
+    // their corners. A bank runs out to the snow over its last 2.4 m at a way's open end and stops where its crest would stand on another
+    // way (self: the way's own number in sk.road).
+    const WAYS = (sk.road || []).map((r) => [r[1] / 20, r[0] < 2 ? pairs(r, 2) : []]);
+    const offWay = (x, z, self) => { let m = 1e9; WAYS.forEach(([hw, P], i) => { if (i !== self) for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], dx = P[k + 1][0] - ax, dz = P[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - hw); } }); return m; };   // (m from the edge of the nearest other way)
     const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
-    function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap) {
-      const Q = [], BK = [], stp = soft || 5, hw = w / 2;   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
-      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / stp)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
+    function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap, self) {
+      const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns = Math.max(1, Math.round(w / (soft || 2.1)));   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
+      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L5 = Math.hypot(bx - ax, bz - az), n = soft ? Math.max(1, Math.ceil(L5 / stp)) : 2 * Math.max(1, Math.ceil(L5 / 5)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
         const o = bank ? OPEN.find((q) => { const [u, v, L] = along(q, ax, az, bx, bz); return u > 0 && u < L && Math.abs(v) < 6; }) : null, [u, v, L] = o ? along(o, ax, az, bx, bz) : [0, 0, 1];
         if (o) { for (const e of [-o[2] - 1.2, -o[2], o[2], o[2] + 1.2]) if (u + e > 0 && u + e < L) ts.push((u + e) / L); ts.sort((a, b) => a - b); }
         for (const t of ts) { if (o) BK[Q.length] = [w < 1 ? 0 : Math.sign(v), Math.max(0, Math.min(1, (Math.abs(t * L - u) - o[2]) / 1.2))]; Q.push([lerp(ax, bx, t), lerp(az, bz, t)]); } }
       Q.push(pts[pts.length - 1]); let n = 0;
       const xz = (j, o) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [Q[j][0] - (b[1] - a[1]) / L * o, Q[j][1] + (b[0] - a[0]) / L * o]; };
       const at = (j, o, l) => { const [x, z] = xz(j, o); return [x, gy(x, z) + l, z]; };
+      const fold = (j, o) => { const [x, z] = xz(j, o); for (let k = Math.max(0, j - 8); k < Math.min(Q.length - 1, j + 8); k++) { const [ax, az] = Q[k], dx = Q[k + 1][0] - ax, dz = Q[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < Math.abs(o) - 0.12) return true; } return false; };
+      const bt = (j, o, l) => { for (let d = 0; d < 6; d++) for (const k of d ? [j - d, j + d] : [j]) if (k >= 0 && k < Q.length && !fold(k, o)) return at(k, o, l); return at(j, o, l); };   // (a bank's point; inside a sharp bend, where the offsets cross over, the nearest one that does not)
+      const CU = [0], last = Q.length - 1, open = (p) => self != null && offWay(p[0], p[1], self) > 0; for (let j = 0; j < last; j++) CU.push(CU[j] + Math.hypot(Q[j + 1][0] - Q[j][0], Q[j + 1][1] - Q[j][1]));
+      const e0 = bank && open(Q[0]), e1 = bank && open(Q[last]), HK = new Map();
+      const hk = (i, sd) => { const key = 2 * i + (sd > 0 ? 1 : 0); if (HK.has(key)) return HK.get(key);   // (the bank's height at a point, by side)
+        const b = BK[i], [x, z] = xz(i, heap ? 0 : sd * (hw + 1.0)); let f = b && (!b[0] || b[0] === sd) ? b[1] : 1;
+        if (e0) f = Math.min(f, CU[i] / 2.4); if (e1) f = Math.min(f, (CU[last] - CU[i]) / 2.4);
+        f = Math.min(f, Math.max(0, heap ? (offWay(x, z, self) - 1.2) / 1.2 : (offWay(x, z, self) - 0.4) / 0.6)); HK.set(key, f * bank); return f * bank; };
       for (let j = 0; j + 1 < Q.length; j++) {
         const cx = (Q[j][0] + Q[j + 1][0]) / 2, cz = (Q[j][1] + Q[j + 1][1]) / 2;
         if (!inDem(cx, cz) || ringD(cx, cz) < 7.6 + w / 2) continue;
         const L0 = at(j, -hw, lift), L1 = at(j + 1, -hw, lift), R1 = at(j + 1, hw, lift), R0 = at(j, hw, lift); n++;
-        if (soft) { const ns = Math.max(1, Math.round(w / soft)); let A = L0, B = L1;
-          for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns, D = k < ns ? at(j, o, lift) : R0, E = k < ns ? at(j + 1, o, lift) : R1; up(A, B, E, D, col); A = D; B = E; }
-          up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
-        } else up(L0, L1, R1, R0, col);   // (quadUp: the triangles L0 L1 R1 and L0 R1 R0)
+        const S0 = [L0], S1 = [L1];   // (the strips' corners across the cell)
+        for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns; S0.push(k < ns ? at(j, o, lift) : R0); S1.push(k < ns ? at(j + 1, o, lift) : R1); up(S0[k - 1], S1[k - 1], S1[k], S0[k], col); }   // (quadUp: the triangles A B E and A E D)
+        if (soft) { up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
+        }
         if (bank) for (const sd of [-1, 1]) {   // (the bank: up from the edge to its top 1 m out, down to the snow 2.4 m out)
-          const hk = (i) => { const b = BK[i]; return b && (!b[0] || b[0] === sd) ? b[1] * bank : bank; }, h0 = hk(j), h1 = hk(j + 1); if (h0 + h1 < 0.01) continue;   // (the opening)
-          const t = sd * (hw + 1.0), f = sd * (hw + 2.4), A = heap ? at(j, 0, h0) : sd > 0 ? R0 : L0, B = heap ? at(j + 1, 0, h1) : sd > 0 ? R1 : L1, Ct = at(j, t, h0), Dt = at(j + 1, t, h1), Ef = at(j, f, 0), Ff = at(j + 1, f, 0);
+          const h0 = hk(j, sd), h1 = hk(j + 1, sd); if (h0 + h1 < 0.01) continue;   // (an opening, another way)
+          const t = sd * (hw + 1.0), f = sd * (hw + 2.4), A = heap ? at(j, 0, h0) : bt(j, sd * hw, lift), B = heap ? at(j + 1, 0, h1) : bt(j + 1, sd * hw, lift), Ct = bt(j, t, h0), Dt = bt(j + 1, t, h1), Ef = bt(j, f, 0), Ff = bt(j + 1, f, 0);
           if (sd > 0) { up(A, B, Dt, Ct, C.bank); up(Ct, Dt, Ff, Ef, C.bank); } else { up(Ct, Dt, B, A, C.bank); up(Ef, Ff, Dt, Ct, C.bank); }
         }
         if (lines) {
-          const dx = R1[0] - L0[0], dz = R1[2] - L0[2], sL = dx * (L1[2] - L0[2]) - dz * (L1[0] - L0[0]);
-          const P = (t, o) => { const a = xz(j, o), b = xz(j + 1, o), x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); return [x, ((dx * (z - L0[2]) - dz * (x - L0[0])) * sL >= 0 ? triY(L0, L1, R1, x, z) : triY(L0, R1, R0, x, z)) + 0.03, z]; };
-          const ln = (o, t1) => { const f = (o + hw) / w, cut = f > 0.05 && f < t1 - 0.05 ? [0, f, t1] : [0, t1];   // (cut where it crosses the quad's diagonal)
+          const kOf = (o) => Math.max(0, Math.min(ns - 1, Math.floor((o + hw) / w * ns)));
+          const P = (t, o) => { const a = xz(j, o), b = xz(j + 1, o), x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t), k = kOf(o), A = S0[k], B = S1[k], E = S1[k + 1], D = S0[k + 1], dx = E[0] - A[0], dz = E[2] - A[2];
+            return [x, ((dx * (z - A[2]) - dz * (x - A[0])) * (dx * (B[2] - A[2]) - dz * (B[0] - A[0])) >= 0 ? triY(A, B, E, x, z) : triY(A, E, D, x, z)) + 0.03, z]; };
+          const ln = (o, t1) => { const f = (o + hw) / w * ns - kOf(o), cut = f > 0.05 && f < t1 - 0.05 ? [0, f, t1] : [0, t1];   // (cut where it crosses the strip's diagonal)
             for (let k = 0; k + 1 < cut.length; k++) up(P(cut[k], o - 0.08), P(cut[k + 1], o - 0.08), P(cut[k + 1], o + 0.08), P(cut[k], o + 0.08), C.line); };
+          const dash = (o) => { if (j % 4 < 2) ln(o, j % 4 ? 0.2 : 1); };   // (3 m of each 10 m)
           if (mk) { const cl = hw - 1.3, nl = mk[0] + mk[1], lw = 2 * cl / nl; for (const o of [0.2 - hw, hw - 0.2, -cl, cl]) ln(o, 1);
-            for (let k = 1; k < nl; k++) { if (k === mk[0] && nl > 2) ln(cl - k * lw, 1); else if (j % 2 === 0) ln(cl - k * lw, 0.6); }
-          } else { ln(0.35 - hw, 1); ln(hw - 0.35, 1); if (lines > 1 && j % 2 === 0) ln(0, 1); }
+            for (let k = 1; k < nl; k++) { if (k === mk[0] && nl > 2) ln(cl - k * lw, 1); else dash(cl - k * lw); }
+          } else { ln(0.35 - hw, 1); ln(hw - 0.35, 1); if (lines > 1 && j % 4 < 2) ln(0, 1); }
         }
       }
       return n;
@@ -154,15 +173,15 @@
     const MK = new Map((sk.mark || []).map((m) => [m[0], [m[1], m[2]]]));
     (sk.road || []).forEach((r, i) => {   // the pass road (kind 0: asphalt, ploughed, its lines) and the service roads, the driveways (packed snow)
       const kind = r[0], w = r[1] / 10, P = pairs(r, 2);
-      st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i)) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0);
+      st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i), 0, false, i) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0, false, i);
     });
     for (const sd of sk.side || []) st.side += ribbon(pairs(sd), 10, C.side, 0.22, 0, 0, null, 2.5);   // the ring's other ways: under snow, its banks across them
     const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10]));
-    for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 4 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
+    for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 2 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
       const poly = pairs(pk); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-      for (let x = x0; x < x1; x += 4) for (let z = z0; z < z1; z += 4) {
-        if (!API.inPoly(poly, x + 2, z + 2) || !free(x + 2, z + 2)) continue;
-        up([x, gy(x, z) + 0.05, z], [x, gy(x, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z) + 0.05, z], C.packed); st.park++;
+      for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
+        if (!API.inPoly(poly, x + 1, z + 1) || !free(x + 1, z + 1)) continue;
+        up([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], C.packed); st.park++;
       }
       st.park += ribbon(poly.concat([poly[0]]), 0.01, C.packed, 0.04, BERM.get(i) || 0.9, 0, null, 0, BERM.has(i));
     }
@@ -220,7 +239,7 @@
 
     // the ring's floodlights (OSM lit=yes): a mast of 13 m on the ring's outside every 60 m, 11 m from its middle, its lamps turned to the ice
     const ds = T.ds || 1, out = (i) => { const sx = T.px[i] + T.nx[i] * 3, sz = T.pz[i] + T.nz[i] * 3; return Math.hypot(sx - mx, sz - mz) > Math.hypot(T.px[i] - mx, T.pz[i] - mz) ? 1 : -1; };
-    const step = Math.max(1, Math.round(60 / ds)), spots = [];
+    const step = Math.max(1, Math.round(60 / ds)), spots = []; TOPS.length = 0;
     for (let i = Math.round(12 / ds); i < N; i += step) {
       const sd = out(i), x = T.px[i] + T.nx[i] * sd * 11, z = T.pz[i] + T.nz[i] * sd * 11;
       if (excluded(x, z) || ringD(x, z) < 10) continue;
@@ -228,7 +247,7 @@
       cyl(g, x, y, z, 0.2, 13.6, 6, C.steel, C.steel, 0.11);
       box(g, x + hx * 0.5, y + 13.2, z + hz * 0.5, 0.5, 0.9, 2.2, Math.atan2(hz, hx), C.steel, C.steel, false);
       box(g, x + hx * 0.78, y + 13.25, z + hz * 0.78, 0.08, 0.7, 2.0, Math.atan2(hz, hx), C.lamp, C.lamp, false);
-      keep(x, z, 1.6); spots.push(i); st.flood++;
+      TOPS.push([x + hx * 0.84, y + 13.6, z + hz * 0.84]); keep(x, z, 1.6); spots.push(i); st.flood++;
     }
 
     // race control and timing in the building nearest the start line (a glazed room on its roof, a mast), the pits in the next one (doors
@@ -300,7 +319,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     envalira: { ban: EV_BAN, at: EV_AT, nums: 0, shirts: EV_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.0, 1.0, 1.02], gravel: true, noVid: true, noAds: true,
-      vg: [0.98, 0.99, 1.0], edge: [1.0, 1.0, 1.02], mow: 1e-3, ck: 2,   // (mow: no mowing stripes on the snow; ck: the short circuit much in view: bigger chunks, fewer draws)
+      vg: [0.98, 0.99, 1.0], edge: [1.0, 1.0, 1.02], mow: 1e-3, mowB: 0, noWear: true, ck: 2,   // (mow, mowB: no mowing stripes on the snow, nor the lawns' bands: 5 cm over the ground they came through the pass road; ck: the short circuit much in view: bigger chunks, fewer draws)
       woods: { n: 1, geo: (k) => API.hjTreeGeo(1, k > 0), cr: [0.26, 0.33, 0.3], p: [0, 0, 0, 0], pick: () => [1, 6, 3] },   // (above the tree line: none)
       extra: evExtra, fl: { ad: AD },
       flags: { stand: [{ ad: 1 }], ga: { ad: 1 }, camp: { ad: 1 }, pole: 'ad', podium: 'ad' },
@@ -316,6 +335,7 @@
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
   World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
+      if (TOPS.length) out.floodMasts = TOPS.slice();   // (at night these masts glow, no others are added; the pools of light on the ice stay)
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
     }
