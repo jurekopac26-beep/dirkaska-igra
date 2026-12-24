@@ -4,6 +4,8 @@
 //  2. Another car picked and the finger turning it at once: the wall's screens show its numbers, not the old car's till the turn stops.
 //  3. A slow phone (the processor 4x slower, a picture of the stage 200 ms): another car stands on the table after at most two pictures,
 //     not a small share of its building after each.
+//  4. The sound made after the first touch only: before it the browser refuses it and warns about it, a warning for every voice. Then in
+//     steps, so the touch does not wait for all of it.
 //   node tests/browser/garaza-tekoca-2.test.mjs
 // @run 200 s
 // @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
@@ -41,6 +43,17 @@ try {
         return { id, ms, n, ok: G.cur !== from }; }, id)); await rest(page); }
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); const m = L.map(a => a.n).sort((a, b) => a - b)[2];
     T.check('another car on a slow phone: on the table after at most two pictures of the stage (the median of five cars)', L.every(a => a.ok) && m <= 2, JSON.stringify(L)); }
+  // the sound: none before the first touch, both contexts running after it, never made in one piece
+  { await page.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 } }), warn = []; c2.on('console', m => { if (/AudioContext/.test(m.text())) warn.push(m.text()); });
+    await c2.addInitScript(() => { const A = window.AudioContext, L = window.__ac = [], F = window.__fr = []; window.AudioContext = class extends A { constructor(o) { super(o); L.push(this); this.fr0 = F.length; } };
+      const D = A.prototype.__proto__, M = window.__mk = [], o = D.createGain; D.createGain = function () { if (!M.includes(F.length)) M.push(F.length); return o.call(this); };   // (in which frames voices were made)
+      const f = () => { F.push(0); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    const p2 = await c2.newPage(); p2.on('pageerror', e => errors.push(e.message)); await p2.goto(srv.base + '/garaza.html'); await p2.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 }); await rest(p2);
+    const before = await p2.evaluate(() => __ac.length), w0 = warn.length, cdp = await c2.newCDPSession(p2); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p2.mouse.click(206, 420);
+    const run = await p2.waitForFunction(() => __ac.length === 2 && __ac.every(c => c.state === 'running') && Garage3D.idle, null, { timeout: 60000 }).then(() => true, () => false);
+    const r = await p2.evaluate(() => ({ n: __ac.length, states: __ac.map(c => c.state), frames: __mk.length })); await c2.close();
+    T.check('the sound: nothing made before the first touch, no warning', before === 0 && w0 === 0, before + ' contexts, ' + w0 + ' warnings');
+    T.check('the sound: after the first touch both contexts run, made over several frames', run && r.n === 2 && r.frames >= 3, JSON.stringify(r)); }
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();

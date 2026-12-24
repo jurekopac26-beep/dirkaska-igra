@@ -5260,17 +5260,38 @@ const Garage3D = (function () {
   }
   function engStart(M) { eng.on = true; eng.M = M; eng.rev = 0; eng.locked = true; eng.speed = 0; eng.thr = 0; if (typeof Sfx !== 'undefined') Sfx.setRunning(true); }
   function engStop() { if (!eng.on) return; eng.on = false; if (typeof Sfx !== 'undefined') { Sfx.silence(); } }
-  const SND = { on: false, ctx: null, out: null, noise: null, loops: {} };
-  function sndInit() { sndMake(); if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume(); }
-  function* sndPrep() { yield 1; sndMake(); yield 1; if (typeof Sfx !== 'undefined') Sfx.prepare(); }   // (both contexts made while the car stands, silent: the first touch only starts them)
-  function sndMake() {
-    if (SND.ctx) return;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { SND.ctx = new AC(); } catch (_) { return; }
-    SND.out = SND.ctx.createGain(); SND.out.gain.value = SND.vol == null ? 0.7 : SND.vol; SND.out.connect(SND.ctx.destination);
-    const b = SND.ctx.createBuffer(1, SND.ctx.sampleRate * 2, SND.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; SND.noise = b;
+  const SND = { on: false, ctx: null, out: null, noise: null, loops: {}, raw: null, vol: 0.7, job: null, ready: false };
+  // the sound is made after the first touch only (before it the browser refuses it, with a warning each time), in steps between the drawn
+  // frames (work), so the touch does not wait for it; the noise is ready beforehand. sndWake: a touch the browser counts (on a phone its
+  // end, not its start) makes it, and starts it again where it still stands (Safari: only inside a touch)
+  function* sndPrep() { const d = new Float32Array(96000); for (let i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; if (i % 16000 === 15999) yield; } SND.raw = d; }
+  function* sndMake() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !SND.ctx) {
+      try { SND.ctx = new AC(); } catch (_) { SND.ctx = null; }
+      if (SND.ctx) {
+        yield; SND.out = SND.ctx.createGain(); SND.out.gain.value = SND.vol; SND.out.connect(SND.ctx.destination);
+        const b = SND.ctx.createBuffer(1, SND.ctx.sampleRate * 2, SND.ctx.sampleRate), d = b.getChannelData(0), raw = SND.raw; for (let i = 0; i < d.length; i++) d[i] = raw ? raw[i % raw.length] : Math.random() * 2 - 1; SND.noise = b;
+      }
+    }
+    yield; if (typeof Sfx !== 'undefined') yield* Sfx.prepare(SND.raw);
   }
-  const sOk = () => SND.ctx && SND.ctx.state === 'running';
+  function sndStart() {
+    const ua = navigator.userActivation;
+    if (SND.job || (ua && !ua.hasBeenActive && !held())) return;
+    SND.job = work(sndMake(), 1, () => { SND.ready = true; sndGo(); });
+  }
+  function sndGo() {   // as asked last (sound)
+    if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume();
+    if (SND.out) SND.out.gain.value = SND.vol;
+    if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(SND.vol > 0); }
+  }
+  function sndWake() {
+    if (!SND.ready) sndStart();
+    else if (SND.ctx && SND.ctx.state !== 'running') sndGo();
+    else for (const e of ['pointerup', 'click']) document.removeEventListener(e, sndWake, true);
+  }
+  const sOk = () => SND.noise && SND.ctx.state === 'running';
   function sNoise(type, f, q, dur, vol, f1) {   // a burst of filtered noise (a hiss, a whoosh, a clunk's rattle)
     if (!sOk()) return; const c = SND.ctx, now = c.currentTime, s = c.createBufferSource(); s.buffer = SND.noise;
     const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, now); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, now + dur); fl.Q.value = q;
@@ -10026,7 +10047,10 @@ const Garage3D = (function () {
     get idle() { return !WK.jobs.length && this.calm; },   // (nothing moving but the dust: the page draws less often)
     get urgent() { return WK.jobs.some(j => j.rank < 2 && j.at < THB.n); },   // (a picture the screen waits for is being built, no step of it waiting for a frame)
     get calm() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (the same, work in steps may be waiting)
-    sound(on) { sndInit(); SND.on = true; if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
+    sound(on) {
+      if (!SND.on) for (const e of ['pointerup', 'click']) document.addEventListener(e, sndWake, true);
+      SND.on = true; SND.vol = on ? 0.7 : 0; if (SND.ready) sndGo(); else sndStart();
+    },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
     lamp(i, v) { if (!cur || !cur.head || !cur.head[i]) return false; if (LT.id !== cur.M.id) { LT.id = cur.M.id; LT.v = []; } LT.v[i] = !!v;
