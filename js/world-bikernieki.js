@@ -220,10 +220,14 @@
       M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
     });
   }
-  World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
-    const out = World.ext.rbring(scene, tex, opts), people = World.people;
-    // (the stands' meshes come only at the end of this same build, World.people: once after it, for this world, then it is as it was)
-    if (people && out && out.root) World.people = function (o) { World.people = people; const r = people.call(this, o); if (o === out) calmRoofs(out.root); return r; };
-    return out;
-  };
+  World.ext.bikernieki = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // (the stands' meshes come only at the end of the build, World.peopleSteps: the build calls it itself, in slices, and World.people runs it too)
+  if (World.peopleSteps) {
+    const base = World.peopleSteps;
+    World.peopleSteps = function* (o) {
+      const r = yield* base.call(this, o), T = World.api && World.api.T;
+      if (o && o.root && T && T.def && T.def.id === 'bikernieki') calmRoofs(o.root);
+      return r;
+    };
+  }
 })();

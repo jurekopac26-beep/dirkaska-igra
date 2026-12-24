@@ -85,6 +85,8 @@ Ograja igre stoji ponekod dlje od ceste kot v resnici, zato del objektov iz OSM 
 - **Popravljeno: migotanje reber na strehah tribun** (`js/world-bikernieki.js`, `calmRoofs`). Rebra v sliki pločevine (vsakih 0,5 m, široka 5–10 cm) so bila od daleč ožja od pike in so med vožnjo drobno migotala. Zdaj preidejo v srednji ton pločevine; pri kameri za avtom izginejo tudi na bližnjih strehah, ostala bi samo čisto od blizu. Povprečno nihanje svetlosti pike med tremi zaporednimi slikami (0–255, kamera za avtom, korak 0,5 m): 3400 m 5,25 → 0,43, 3470 m 2,34 → 0,27, 3498 m 1,82 → 0,24.
 - **Popravljeno: zeleni zobci ob ograji (~3000 m levo)** (`js/world-bikernieki-obcestje.js`, `offVerge`). Asfalt parkirišča je iz celic 4 × 4 m; ob poševni ograji so bile izpuščene cele celice, zato je bil rob stopničast, ploskev pa se je sekala s skoraj enako visokim travnim robom (`js/world-rbring.js`, `rbVerge`, do 3,2 m za ograjo). Zdaj je asfalt odrezan po črti 3,3 m za ograjo: med njima je enakomeren pas trave. Drevesa, košnja, os, širina ceste in trki so nespremenjeni.
 
+**Popravek 24. 12. 2026:** umirjanje streh se po prehodu na gradnjo po rezinah ni več izvajalo (ovit je bil `World.people`, gradnja kliče `World.peopleSteps`). Zdaj je ovit `World.peopleSteps`; varuje ga `tests/browser/bikernieki-strehe.test.mjs`. Nihanje svetlosti strehe med tremi zaporednimi slikami pred → po: 3400 m 3,99 → 1,66, 3470 m 2,11 → 1,00, 3498 m 2,85 → 0,54. Slika: `docs/slike/bikernieki/strehe-tribun-3470m-pred-po.webp`.
+
 ## Tretja faza: streha v izletni coni (kartica 328, 23. 12. 2026)
 
 Uporabnik je izbral možnost 3: streho narišemo v vsakem primeru, tudi pred ograjo, stebri dobijo trk.
