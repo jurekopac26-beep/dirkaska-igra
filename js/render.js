@@ -3358,7 +3358,7 @@ const Render = (function () {
   }
 
   /* ---------------- module state ---------------- */
-  let envTex = null, renderer, scene, camera, sun, hemi, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null;
+  let envTex = null, renderer, scene, camera, sun, hemi, farL, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null;
   const EXT = {};   // (other files' parts of the renderer: EXT.vecer, the evening races' lights, js/render-vecer.js)
   const DUST0 = { rate: 1, life: 1, size: 1, s0: 1, rise: 1, alpha: 1, drag: 1, col: [0.84, 0.69, 0.48] };
   const SNOW_DUST = [0.93, 0.95, 0.99];   // (winter: the powder snow off a gravel road)   // the dust cloud off gravel and dirt (a track's def.dust overrides it)
@@ -3390,11 +3390,12 @@ const Render = (function () {
     renderer.shadowMap.type = THREE.PCFShadowMap;   // (SOFT_SHADOW: the spread of its samples)
     // what is drawn only into the shadow map (a kit car's hull on the lowest tier, the player's wheels' stand-ins: kitShadows): shown while it is drawn
     // (three.js draws it after it has picked what the camera draws, so the camera never draws them), hidden again after
-    { const sm = renderer.shadowMap, r0 = sm.render, show = (on) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
+    { const sm = renderer.shadowMap, r0 = sm.render, show = (on, cam) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
-      sm.render = function (...a) { show(true); try { return r0.apply(this, a); } finally { show(false); } }; }
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
+        castCut(on, cam); };   // (SREDNJA: the plants whose shadow can be seen)
+      sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
     hemi = new THREE.HemisphereLight(0xd8ebff, 0x5d6b35, 0.66); scene.add(hemi);
@@ -3404,6 +3405,7 @@ const Render = (function () {
     const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80; sc.near = 10; sc.far = 320;
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = SOFT_SHADOW.high;
     scene.add(sun); scene.add(sun.target);
+    farL = new THREE.SpotLight(0xffe9c6, 0, 95, 0.42, 0.9, 1); farL.visible = false; scene.add(farL); scene.add(farL.target);   // (farBeam)
     tex = Tex.all(renderer.capabilities.getMaxAnisotropy());
     matCar = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 });
     envTex = makeEnv(); matCar.envMap = envTex; matCar.combine = THREE.MixOperation; matCar.reflectivity = 0.2;   // glossy paint: sky + bright horizon band
@@ -3477,7 +3479,7 @@ const Render = (function () {
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
     applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1;   // (the weather again on the new world's road)
-    curTrack = track; seasonWorld(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
+    curTrack = track; seasonWorld(); farShow(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
     if (dryLn) { scene.remove(dryLn); dryLn.geometry.dispose(); dryLn.material.dispose(); dryLn = null; }
     if (pud) { scene.remove(pud); pud.geometry.dispose(); pud.material.dispose(); pud = null; } splash.clear();
     birds.reset(!!(track.def && (track.def.sea || track.def.theme === 'monaco')));   // (gulls by the sea)
@@ -4432,7 +4434,20 @@ const Render = (function () {
     applyTheme(themeId); todLights(atmos.tod !== was);
   }
   // the lights of the time of day: the floodlights (from late dusk; a real track's from sunset: lampK), the pits' (from dusk), the windows, the headlight beams and the cars' glow (by todK); build: the floodlights and the pits' again
-  function todLights(build) { if (build || (lampK() > 0) !== !!flood) floodlights(); floodLook(); rsGlowAll();
+  // dusk and night on an open road, where no street lamps light it: the far light of the followed car's own head lamps, ~10-60 m ahead (beams, the glow
+  // on the ground right before the car, ends at 22 m). One light without a shadow, from a little above and behind the car, so that the road is lit
+  // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
+  // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit)
+  const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending);
+  function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
+  function farBeam(car) {
+    if (!farL.visible) return;
+    const v = views.find(w => w.car === car), LB = v && v.lightBroken, n = !v || v.lampsOut || (v.kit && v.kit.noHeadGlow) ? 0 : LB ? (LB[0] ? 0 : 1) + (LB[1] ? 0 : 1) : 2;
+    farL.intensity = 3 * sstep(0.2, 1, todK) * (n === 2 ? 1 : n ? 0.55 : 0); if (!n) return;
+    const g = v.grp.position; _pv.set(1, 0, 0).applyQuaternion(v.grp.quaternion);
+    farL.position.copy(g).addScaledVector(_pv, -4); farL.position.y += 7; farL.target.position.copy(g).addScaledVector(_pv, 34);
+  }
+  function todLights(build) { farShow(); if (build || (lampK() > 0) !== !!flood) floodlights(); floodLook(); rsGlowAll();
     if (build || (todK > 0.2) !== !!pitL) pitLights(); if (pitL) pitL.mesh.material.opacity = pitK(); litWindows(); for (const v of views) { beams(v); carGlow(v); } pieceGlow(); }
   function carGlow(v) { const e = 0.16 * sstep(0.5, 1, todK), m = v.body && v.body.material; if (m && m.emissive) m.emissive.setScalar(e); if (v.far) farMat.emissive.setScalar(e); if (v.tlB) v.tlB.material.emissive.setScalar(e); }   // (at night the cars stay in sight under the floodlights; the far rivals too)
   // the pieces off a car (pieceMat: their own copies of its body's material, the glow of the moment they came off): the night's glow as the
@@ -4766,14 +4781,61 @@ const Render = (function () {
     const LB = v.lightBroken, nOk = v.lampsOut ? 0 : LB ? (LB[0] ? 0 : 1) + (LB[1] ? 0 : 1) : 2;   // (the head lamps still working: a smashed one (lightOut), one gone with its part or burnt out throws no light)
     const on = todK > 0.2 && !(v.kit && v.kit.noHeadGlow) && nOk > 0;   // (a kit vehicle without head lamps (a kart): no beam either)
     if (!on) { if (v.beam) v.beam.visible = false; return; }
+    const flat = frozenT();
+    if (v.beam && v.beam.userData.flat !== flat) { v.grp.remove(v.beam); v.beam.geometry.dispose(); v.beam.material.dispose(); v.beam = null; }   // (the same car on the other kind of track)
     if (!v.beam) {
       if (!beamTex) beamTex = beamTexture();
-      const M = v.car.m, g = new THREE.PlaneGeometry(9, 22); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
+      const M = v.car.m, g = flat ? new THREE.PlaneGeometry(9, 22) : new THREE.PlaneGeometry(9, 22, 4, 8); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead; nine rows along it, five vertices across each: beamFit; a frozen track: the one stiff plane it had)
+      if (!flat) { g.computeBoundingSphere(); g.boundingSphere.radius += 8; }   // (its rows move up and down with the road, beamFit: the view's culling still finds it)
       v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      v.beam.renderOrder = 1; v.grp.add(v.beam);
+      v.beam.userData.flat = flat; v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
     v.beam.position.z = nOk === 2 ? 0 : (LB[0] ? 1 : -1) * v.car.m.wid * 0.22;   // (one lamp left: half the light, on its side)
+  }
+  // the beam lies on the road: each of its nine rows (2.75 m apart) at the road's height under it, not in the car's own plane: where the slope
+  // changes within the 22 m a stiff plane dived under the road (cut off with a sharp straight edge) or floated over a crest. The road's height
+  // under a row: the centre line's profile at the line's nearest point to the row's middle (found from sample to sample out from the car's own,
+  // so on the car's own level of a bridge and at the bend's height where the beam runs straight off a hairpin); the row leans across as the
+  // road does between 1.5 m either side of its middle (in a tight bend the road rises faster on its inside). A road with its own relief across
+  // (Track.bank: a banked bend, Killar's ruts): each of the row's five vertices at the surface's height under it (Track.bankAt), less the lean
+  // the car itself has from the surface under it (c.bankSl, as updateCars' bankT). On a level road or an even slope: the plane it was. In the air: on the road under the car. Off the road's own surface (a side road, a roundabout's zone, a hillside, a fall):
+  // the car's plane, as before. (y: the car's own height)
+  const _bfE = {}, _bfK = {}, _bfI = [0, 0, 0, 0, 0];
+  function beamS(T, x, z, i) {   // (the s of the centre line's nearest point to (x, z), sought from sample i; _bfE.i: the sample found)
+    const px = T.px, pz = T.pz, N = T.N, open = T.open; let d = (x - px[i]) * (x - px[i]) + (z - pz[i]) * (z - pz[i]);
+    for (let g = 0; g < 16; g++) {
+      const a = open ? Math.min(N - 1, i + 1) : (i + 1) % N, da = (x - px[a]) * (x - px[a]) + (z - pz[a]) * (z - pz[a]); if (da < d) { i = a; d = da; continue; }
+      const b = open ? Math.max(0, i - 1) : (i + N - 1) % N, db = (x - px[b]) * (x - px[b]) + (z - pz[b]) * (z - pz[b]); if (db < d) { i = b; d = db; continue; }
+      break;
+    }
+    _bfE.i = i; _bfE.d = (x - px[i]) * T.nx[i] + (z - pz[i]) * T.nz[i]; const al = (x - px[i]) * T.tx[i] + (z - pz[i]) * T.tz[i];
+    return i * T.ds + Math.max(-T.ds, Math.min(T.ds, al));
+  }
+  function beamY(T, x, z, i, ds) { const s = beamS(T, x, z, i); let y = T.elevAt(s + ds, _bfE).y; if (T.bank) y += T.bankAt(s, _bfE.d, _bfK).dy; return y; }
+  function beamFit(v, c, h, y) {
+    if (v.beam.userData.flat !== frozenT()) beams(v);
+    if (v.beam.userData.flat) return;
+    const T = curTrack, B = v.beam, P = B.geometry.attributes.position, A = P.array, q = c.q, n = A.length / 15;
+    const fit = T && T.hasElev && q && !(q.k >= 0 && q.fb > 0) && !T.def.ringH && !(c.hl && c.hl.on) && !(c.fall && c.fall.b) && !v.fb;
+    let ch = false;
+    if (fit) {
+      const g = v.grp, rz = g.rotation.z, sp = Math.sin(rz), cp = Math.cos(rz), k = 1 / Math.max(0.5, cp * Math.cos(g.rotation.x)), fx = Math.cos(h), fz = Math.sin(h), bank = !!T.bank;
+      const s0 = T.def.barrier ? T.hs(q) : q.s, y0 = T.elevAt(s0, _bfE).y + (bank ? T.bankAt(q.s, q.d, _bfK).dy : 0), ds = s0 - q.s, up = c.air ? Math.max(0, g.position.y - c.roadY) : g.position.y - y;   // (up: the car over the road, in a jump; on a jack, a kerb, a bit of debris)
+      const bx = c.bnx != null ? c.bnx : q.nx, bz = c.bnz != null ? c.bnz : q.nz, sl = bank && c.bankSl && !c.air ? c.bankSl * (bz * fx - bx * fz) : 0, i0 = T.idx(q.s);   // (sl: the car's own lean with the surface, m up per m to its +z side)
+      for (let u = 0; u < 5; u++) _bfI[u] = i0;
+      for (let j = 0; j < n; j++) {
+        const o = j * 15, lx = A[o], cx = g.position.x + lx * cp * fx, cz = g.position.z + lx * cp * fz, yc = beamY(T, cx, cz, _bfI[2], ds), m = 0.08 + (yc - y0 - up - lx * sp) * k; _bfI[2] = _bfE.i;
+        let t = 0;
+        if (!bank) { const ya = beamY(T, cx - 1.5 * fz, cz + 1.5 * fx, _bfI[0], ds); _bfI[0] = _bfE.i; const yb = beamY(T, cx + 1.5 * fz, cz - 1.5 * fx, _bfI[4], ds); _bfI[4] = _bfE.i; t = Math.max(-0.6, Math.min(0.6, (ya - yb) * 1.5)) / 4.5; }   // (per metre across; the ends 4.5 m out at most 0.6 m off the middle)
+        for (let u = 0; u < 5; u++) {
+          const a = o + u * 3 + 1, lz = A[a + 1]; let ly = m;
+          if (u !== 2) { if (bank) { const yu = beamY(T, cx - lz * fz, cz + lz * fx, _bfI[u], ds); _bfI[u] = _bfE.i; ly += Math.max(-0.6, Math.min(0.6, yu - yc - sl * lz)) * k; } else ly += t * lz * k; }
+          if (Math.abs(ly - A[a]) > 0.002) { A[a] = ly; ch = true; }
+        }
+      }
+    } else for (let a = 1; a < A.length; a += 3) if (A[a] !== 0.08) { A[a] = 0.08; ch = true; }
+    if (ch) P.needsUpdate = true;
   }
   // winter: snowflakes instead of the rain's streaks (a box of flakes around the view centre, drifting down)
   class Snow {
@@ -4925,8 +4987,9 @@ const Render = (function () {
     if (detailDist === Infinity || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const cast1 = castOn();   // (SREDNJA: the casting ones too, castCut)
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
+      if (m.visible && m.userData.vb && (!m.castShadow || cast1) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
@@ -4936,6 +4999,32 @@ const Render = (function () {
     let B = m.userData.vbw; if (!B) { m.updateWorldMatrix(true, false); B = m.userData.vbw = m.userData.vb.map(b => b.clone().applyMatrix4(m.matrixWorld)); }
     for (let k = 0; k < B.length; k++) if (fr.intersectsBox(B[k])) return true;
     return false;
+  }
+  // SREDNJA: a plant chunk that casts goes out of the view like the others (above), and in the shadow pass only those are drawn whose shadow
+  // can be seen: one of its boxes (a chunk without them: its sphere) in the sun's shadow box, and not wholly outside a side of the view the
+  // light does not lead it into (the sun's ray from it goes away from that side: its shadow is outside too). The same picture to the bit,
+  // up to 40 % fewer vertices (tests/browser/senca.test.mjs; setDebug({ allCast: true }): as before, drawn whole). NIZKA has its shadow
+  // copies (show), VISOKA is as it was
+  const CAST_M = 1, _cL = new THREE.Vector3(), _cFr = new THREE.Frustum(), _cSp = new THREE.Sphere(), castFl = [];   // (CAST_M: spare metres past the side of the view, the soft edge of a shadow)
+  let castN = 0; const castPl = [];
+  const castOn = () => tierNow === 1 && !dbg.allCast;
+  function boxPast(b, pl) { const n = pl.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + pl.constant < -CAST_M; }
+  function castSeen(m, fr) {
+    if (m.userData.vb) {
+      if (!boxesIn(m, fr)) return false;
+      next: for (const b of m.userData.vbw) { if (!fr.intersectsBox(b)) continue; for (let k = 0; k < castN; k++) if (boxPast(b, castPl[k])) continue next; return true; }
+      return false;
+    }
+    const s = m.geometry.boundingSphere; if (!m.frustumCulled || !s) return true;
+    _cSp.copy(s).applyMatrix4(m.matrixWorld); for (let k = 0; k < castN; k++) if (castPl[k].distanceToPoint(_cSp.center) < -_cSp.radius - CAST_M) return false;
+    return true;
+  }
+  function castCut(on, cam) {   // (round the shadow map's pass, show: what it turned is turned back after it)
+    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; return; }
+    if (cam !== camera || !castOn() || !world || !world.cull) return;
+    sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum(); _cL.subVectors(sun.target.position, sun.position); castN = 0;
+    _cFr.setFromProjectionMatrix(_vPm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const p of _cFr.planes) if (p.normal.dot(_cL) <= 0) castPl[castN++] = p;
+    for (const c of world.cull) { const m = c.m; if (!m.castShadow) continue; const v = (m.visible || !!m.userData.ov) && castSeen(m, fr); if (v !== m.visible) { m.visible = v; castFl.push(m); } }
   }
   function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
@@ -7795,6 +7884,7 @@ const Render = (function () {
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
+      if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }
       else { v.lazy = false; v.bodyG.rotation.set(v.roll, 0, v.pitch); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
@@ -11554,7 +11644,7 @@ const Render = (function () {
     { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
       skyStep(on); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
-    asStep();
+    asStep(); farBeam(target);
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -11881,7 +11971,7 @@ const Render = (function () {
     if (fov) { showCam.fov = f; showCam.updateProjectionMatrix(); }
   }
   function info() { return renderer ? renderer.info : null; }
-  const dbg = { noSmoke: false, allCars: false };
+  const dbg = { noSmoke: false, allCars: false, allCast: false };
   function setDebug(o) { Object.assign(dbg, o); }
   function fxStats() { let n = 0, sp = 0; for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) n++; for (let i = 0; i < sparkP.max; i++) if (sparkP.life[i] > 0) sp++; // fill: how much of the screen the live puffs cover, in screens (1 = every pixel once; the see-through sprites over each other are what a
     // phone's graphics chip pays for in a big field: tests/browser/perf.test.mjs, gneča)
