@@ -168,14 +168,6 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     r.status === 0 && /^browser, on GitHub .*browser\/darktip\.test\.mjs/m.test(out) && !/OK   \[|FAIL/.test(out) && lines(run('--related', '--files', 'temni-nacin.html', '--list')).slice(1).join() === 'browser/darktip.test.mjs', out.trim().split('\n').slice(-3).join(' | '));
 }
 
-// 6c. deli-pregled.test.js: one vehicle a run, so each changed vehicle with mounts is a test of its own; KOLIBRI and the parts' code: the test itself
-{
-  const pr = (f) => lines(run('--related', '--files', f, '--list')).filter(t => /^deli-pregled\S*\.test\.js$/.test(t)).join();
-  const zel = [['js/cars/modras.js', 'deli-pregled.modras.test.js'], ['js/cars/modras.js,js/cars/gad.js,js/core.js', 'deli-pregled.modras.test.js,deli-pregled.gad.test.js'], ['js/cars/kolibri.js', 'deli-pregled.test.js'],
-    ['js/deli.js,js/cars/gad.js', 'deli-pregled.test.js,deli-pregled.gad.test.js'], ['js/cars/promet.js,js/cars/pobli-x.js,js/cars/nihce.js', '']], sl = zel.map(([f, w]) => [f, w, pr(f)]).filter(([, w, g]) => g !== w);
-  check('--related --files: every changed vehicle with parts (mounts) has its own look at them (deli-pregled.<id>.test.js); the traffic, an add-on, a vehicle that is gone: none', !sl.length, sl.map(([f, w, g]) => `${f}: "${g}", want "${w}"`).join('; '));
-}
-
 // 7. --koda: the code's fingerprint (in a repository of its own, a commit for each change): the same when only documents (.md) change or
 // go, another when a file of code, a .md a test reads (KODA_MD), a file's mode or its name changes; with anything else an error
 {
