@@ -137,7 +137,7 @@
       { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), im = g2.createImageData(128, 128), Rt = rng(5131);
         for (let k = 0; k < 16384; k++) { const i = k & 127, j = k >> 7, v = 205 + (Rt() - 0.5) * 30 + Math.sin(i * TAU / 128 + 1) * Math.sin(j * TAU / 128 + 2) * 4; im.data[k * 4] = v; im.data[k * 4 + 1] = v; im.data[k * 4 + 2] = v; im.data[k * 4 + 3] = 255; }
         g2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
-        if (out.ground) { out.ground.material.map = t; out.ground.material.needsUpdate = true; } }
+        if (out.ground) { out.ground.material.map = t; out.ground.material.userData.wet = true; out.ground.material.needsUpdate = true; } }
       const clip = (poly, ax, az, bx, bz) => { const o = [], ex = bx - ax, ez = bz - az;   // ostane del levo od a→b
         for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], dp = ex * (p[1] - az) - ez * (p[0] - ax), dq = ex * (q[1] - az) - ez * (q[0] - ax);
           if (dp >= 0) o.push(p); if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) { const t = dp / (dp - dq); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
@@ -205,6 +205,7 @@
           prev = cur; } } }
 
     /* ---- pomoli in valobrani, bazeni ---- */
+    const tops = [];   // (svetila za nočni sij: svetilke ob ograji in po OSM, pomoli, jahte)
     const slab = (flat, yTop, yBot, colT, colS) => { const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push([flat[k] / 10, flat[k + 1] / 10]); if (pts.length < 3) return;
       let cx = 0, cz = 0; for (const q of pts) { cx += q[0]; cz += q[1]; } cx /= pts.length; cz /= pts.length; if (dg(cx, cz) > 700) return; const g = far.get(cx, cz), y = typeof yTop === 'function' ? yTop(cx, cz) : yTop;
       for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) g.triUp([pts[f[0]][0], y, pts[f[0]][1]], [pts[f[1]][0], y, pts[f[1]][1]], [pts[f[2]][0], y, pts[f[2]][1]], [colT, colT, colT]);
@@ -223,11 +224,26 @@
         if (L > 7.5) box(g, x - cr * L * 0.12, hh, z - sr * L * 0.12, L * 0.42, 0.9 + L * 0.03, W * 0.72, rot, [0.98, 0.98, 0.98], [0.93, 0.93, 0.95], true);
         else if (Rb() < 0.5) box(g, x, hh, z, 0.12, L * 0.9, 0.12, rot, [0.85, 0.85, 0.86], null, true); } }
 
+    /* ---- noč v pristanišču: svetilke po robu pomolov in valobranov (razpored ni iz OSM: vsakih ~30 m), luči na večjih jahtah; ponoči sij
+       (out.floodMasts); barva morja po vremenu in uri (out.dyn.ext: jasno modro, v dežju sivo, v mraku in ponoči temnejše) ---- */
+    { let nP = 0, nB = 0;
+      for (const pr of D.piers) { const pts = []; for (let k = 0; k < pr[1].length; k += 2) pts.push([pr[1][k] / 10, pr[1][k + 1] / 10]); if (pts.length < 3) continue; const y = pr[0] === 1 ? 2.6 : 1.3; let acc = 15;
+        for (let e = 0; e < pts.length; e++) { const a = pts[e], b2 = pts[(e + 1) % pts.length], l = Math.hypot(b2[0] - a[0], b2[1] - a[1]); if (l < 0.01) continue; const ux = (b2[0] - a[0]) / l, uz = (b2[1] - a[1]) / l;
+          for (acc += l; acc >= 30; acc -= 30) { const f = l - (acc - 30), mx = a[0] + ux * f, mz = a[1] + uz * f, sI = inPoly(pts, mx - uz * 0.8, mz + ux * 0.8) ? 1 : -1, x = mx - uz * 0.8 * sI, z = mz + ux * 0.8 * sI;
+            if (!inPoly(pts, x, z) || !inPoly(pts, mx - uz * 1.6 * sI, mz + ux * 1.6 * sI) || dg(x, z) > 520 || clr(x, z) < 2.5 || inBld(x, z, 1)) continue;
+            const g = far.get(x, z); cyl(g, x, y, z, 0.08, 3.6, 5, [0.2, 0.22, 0.22]); box(g, x, y + 3.6, z, 0.36, 0.42, 0.36, 0, [0.95, 0.92, 0.75], [0.22, 0.24, 0.22]); tops.push([x, y + 3.9, z]); nP++; } } }
+      for (let k = 0, q = 0; k + 3 < D.boats.length; k += 4) { const x = D.boats[k] / 10, z = D.boats[k + 1] / 10, L = D.boats[k + 2] / 10; if (L <= 11 || dg(x, z) > 420 || !inSea(x, z) || q++ % 2) continue; tops.push([x, 2.6 + L * 0.06, z]); nB++; }
+      out.mcNight = { piers: nP, boats: nB };
+      const prev = out.dyn.ext, SEA = { day: 0x3f8fc4, rain: 0x7f8c8c, dusk: 0x4578a3, night: 0x355a7c }; let was = '';
+      out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race);
+        const m = out.dyn.mcSea, Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos, tod = A && A.tod, k = tod === 'night' ? 'night' : Rn && Rn.raining ? 'rain' : tod === 'dusk' || tod === 'dawn' ? 'dusk' : 'day';
+        if (m && k !== was) { was = k; m.color.setHex(SEA[k]); } }; }
+
     /* ---- drevje: kartirana drevesa in nasadi v parkih po OSM; palme, listavci, bori ---- */
     const palm = (g, x, y, z, h) => { cyl(g, x, y, z, 0.28, h, 5, [0.52, 0.4, 0.26], null, 0.2); const top = [x, y + h, z];
       for (let q = 0; q < 7; q++) { const a = q / 7 * TAU + R() * 0.5, L = 2.5 + R() * 0.9, c = Math.cos(a), s = Math.sin(a), tip = [x + c * L, y + h - 0.7 - R() * 0.6, z + s * L], l = [x + c * L * 0.5 - s * 0.55, y + h + 0.45, z + s * L * 0.5 + c * 0.55], r = [x + c * L * 0.5 + s * 0.55, y + h + 0.45, z + s * L * 0.5 - c * 0.55], col = q % 2 ? [0.25, 0.5, 0.2] : [0.33, 0.6, 0.24];
         g.tri(top, l, tip, col); g.tri(top, tip, l, col); g.tri(top, tip, r, col); g.tri(top, r, tip, col); } };
-    const tops = [], lamp = (x, z) => { const g = scen.get(x, z), y = gy(x, z); cyl(g, x, y, z, 0.12, 5.2, 6, [0.16, 0.2, 0.18]); box(g, x, y + 5.2, z, 0.5, 0.7, 0.5, 0, [0.95, 0.92, 0.75], [0.2, 0.22, 0.2]); excl.push({ x, z, r: 1.5 }); tops.push([x, y + 5.6, z]); };
+    const lamp = (x, z) => { const g = scen.get(x, z), y = gy(x, z); cyl(g, x, y, z, 0.12, 5.2, 6, [0.16, 0.2, 0.18]); box(g, x, y + 5.2, z, 0.5, 0.7, 0.5, 0, [0.95, 0.92, 0.75], [0.2, 0.22, 0.2]); excl.push({ x, z, r: 1.5 }); tops.push([x, y + 5.6, z]); };
     for (let k = 0; k + 2 < D.trees.length; k += 3) { const x = D.trees[k] / 10, z = D.trees[k + 1] / 10, kind = D.trees[k + 2], dd = dg(x, z); if (dd > 430 || clr(x, z) < 1.6 || overTun(x, z, 38) || excluded(x, z) || inBld(x, z, 0)) continue;
       const y = gy(x, z); if (y < 0.7) continue; const near = dd < 75 && inB(x, z, 0);
       if (near) { const g = scen.get(x, z);
