@@ -9051,8 +9051,7 @@ const Garage3D = (function () {
     if (FADE.rt.width !== rt.width || FADE.rt.height !== rt.height) FADE.rt.setSize(rt.width, rt.height);
     fsPass(FADE.cp, FADE.rt); FADE.k = 1;
   }
-  function fadePass(dt) {
-    FADE.k -= dt / FADE.T; if (!(FADE.k > 0)) { FADE.k = 0; return; }
+  function fadePass() {
     FADE.mx.uniforms.uK.value = FADE.k; const ac = renderer.autoClear; renderer.autoClear = false; fsPass(FADE.mx, POST.rt); renderer.autoClear = ac;
   }
   function postPass() {
@@ -9133,7 +9132,7 @@ const Garage3D = (function () {
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
     REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
     if (SPV.on && !busy && cur) Object.assign(rig, underView(cur, lift));   // (from below: aimed again for this screen)
-    fxScale(); sizePost(); shadowDirty = 2;
+    fxScale(); sizePost(); shadowDirty = 2; FADE.k = 0;   // (the old picture is of the other size: no fade over a turned screen)
   }
   /* ---------------- the plain view from below (»Pogled od spodaj«) of the vehicles the schematic one (N18, SPV, undOk) does not know:
      the car up on the lift, the camera down on the floor under it, looking up at its bottom; the same button (or back) takes it down
@@ -9211,7 +9210,7 @@ const Garage3D = (function () {
     undDrop();   // (seen from under it on the lift: back home at once)
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
-    if (cur && sw) fadeHold();
+    if (cur && sw) fadeHold(); else FADE.k = 0;   // (shown anew, not swapped: no fade left from before)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
     cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
@@ -9236,6 +9235,7 @@ const Garage3D = (function () {
     if ((time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
+    if (FADE.k > 0) FADE.k = Math.max(0, FADE.k - dt / FADE.T);   // (the swap's fade by the clock, drawn or not: no old car left on a frame drawn later)
     if (noDraw) return;
     const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
@@ -9246,7 +9246,7 @@ const Garage3D = (function () {
     if (N27M.length) { camera.updateMatrixWorld(); N27F.setFromProjectionMatrix(N27X.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const v = n27seen(); for (const m of N27M) m.visible = v; }
     renderer.setRenderTarget(post ? POST.rt : null); renderer.render(scene, camera);
     STATS.main = ri.calls - STATS.shadow; STATS.tris = ri.triangles - shT;
-    if (post && FADE.k > 0) fadePass(dt);
+    if (post && FADE.k > 0) fadePass();
     if (post && DIM.on) dimMask();
     if (post) postPass();
     STATS.post = ri.calls - STATS.main - STATS.shadow;
