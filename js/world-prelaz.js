@@ -1836,8 +1836,8 @@
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
   const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
   const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
-  // the trees' shadow above NIZKA (L.treeShLo: Llogara): every lump of the crown that is no taller than wide as a flat hexagon at its middle, 4
-  // faces, as broad as the lump's outline (a taller one: a double pyramid on it); the trunk and the small parts as they are. (One octahedron over
+  // the trees' shadow above NIZKA (L.treeShLo: Llogara): every round lump of the crown (its height up to 0.7 of its width) as a flat hexagon at its
+  // middle, 4 faces, as broad as the lump's outline (a taller one, as a spruce's cones: a double pyramid on it, or their shadow falls apart into separate hexagons); the trunk and the small parts as they are. (One octahedron over
   // the whole crown, NIZKA's, throws a square on the road; the hexagons cost no more and throw the crown's round outline.)
   const HEX_V = [], HEX_D = [0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 5, 4], HEX_F = [], HEX_G = new WeakMap();
   for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, n = (k + 1) % 6; HEX_V.push([Math.cos(a), 0, Math.sin(a)]); HEX_F.push(6, n, k, 7, k, n); }
@@ -1861,7 +1861,7 @@
       const k0 = A.position.length / 3;
       for (const d of SV) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
         put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
-      const F = FLAT && h[1] <= 1.4 * Math.max(h[0], h[2]) ? FLAT : SF;
+      const F = FLAT && h[1] <= 0.7 * Math.max(h[0], h[2]) ? FLAT : SF;
       for (let q = 0; q < F.length; q += 3) if (!top || (F[q] !== 3 && F[q + 1] !== 3 && F[q + 2] !== 3)) idx.push(k0 + F[q], k0 + F[q + 1], k0 + F[q + 2]);
     }
     const g = new THREE.BufferGeometry();
