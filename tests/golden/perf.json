@@ -35,11 +35,11 @@
   "jsMs": 1.29
  },
  "rbring": {
-  "calls": 225,
-  "maxCalls": 281,
-  "kverts": 382,
-  "maxKverts": 447,
-  "jsMs": 1.08
+  "calls": 231,
+  "maxCalls": 299,
+  "kverts": 399,
+  "maxKverts": 454,
+  "jsMs": 1.74
  },
  "caracoles": {
   "calls": 182,
@@ -525,11 +525,11 @@
   "jsMs": 1.35
  },
  "london": {
-  "calls": 169,
-  "maxCalls": 205,
-  "kverts": 321,
-  "maxKverts": 359,
-  "jsMs": 0.65
+  "calls": 143,
+  "maxCalls": 187,
+  "kverts": 300,
+  "maxKverts": 349,
+  "jsMs": 0.41
  },
  "dades": {
   "calls": 141,
@@ -616,10 +616,17 @@
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
  },
  "sipka": {
-  "calls": 171,
-  "maxCalls": 185,
-  "kverts": 407,
+  "calls": 173,
+  "maxCalls": 186,
+  "kverts": 414,
   "maxKverts": 504,
-  "jsMs": 1.59
+  "jsMs": 1.24
+ },
+ "zurich": {
+  "calls": 167,
+  "maxCalls": 210,
+  "kverts": 526,
+  "maxKverts": 670,
+  "jsMs": 0.48
  }
 }

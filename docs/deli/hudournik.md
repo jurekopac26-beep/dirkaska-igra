@@ -12,3 +12,18 @@ HUDOURNIK 26 (22. 12. 2026, jure.kopac26, veja `deli/hudournik`, po #1302): notr
 - Pod pokrovom motorja: hranilnik energije, zračni kanal, blok V6 s pokrovi tuljav, izpušni kolektorji, zbiralnik, turbopolnilnik z izpušno cevjo, menjalnik; na Visoki še cevi goriva. V obeh stranskih ohišjih: položen hladilnik z rebri in rezervoarjema, ekspanzijska posoda, cevi, dve bočni zaščitni cevi, krmilna škatla, oranžen kabel. Sprednja pregrada: posodici, glavna valja, vzvoda, rumen blažilnik, stabilizator (Visoki: zavorni cevi).
 - Podvozje (`sub: 'dno'`): drsni bloki, tunela, rebra, obrabni letvi, vstopne pregrade, letve difuzorja in zaprt vrh difuzorja.
 - Kje se vidi: brez stranskega ohišja hladilnik in cevi, brez nosu sprednja pregrada, od spodaj podvozje. Kokpit je viden vedno, motor pod odprtim ali odpadlim pokrovom `cover` (tudi `Render.carShot`, `cut: ['cover']`). Pogled od spodaj v garaži (#1966): avto rabi `OPEN_UND` ali `look.ownBottom`.
+
+## K106: mesta do ravni KOLIBRIJA (24. 12. 2026, biketraveler)
+
+HUDOURNIK 26 (24 → 24; KOLIBRI 38). Novih mest ni: vsa, ki jih enosedežni dirkalnik z odprtimi kolesi lahko ima, so že vgrajena. Kolibrijevih mest, ki jih na tem vozilu v resnici ne more biti, ne dodajamo; namesto vsakega je zapisano mesto tega vozila, ki ga garaža ponuja namesto njega. Imena in vrednosti fizike so enaki.
+
+| Kolibrijevo mesto | Zakaj ga tu ne more biti | Mesto tega vozila namesto njega |
+|---|---|---|
+| `zarometi`, `zmigavci`, `relijske_luci` | dirkalnik brez cestne opreme nima žarometov ne smernikov | `zadnje_luci` (dežna luč) |
+| `maska` | nos nima hladilne maske, zrak gre v stranski ohišji | `aero` (krilca na prednjem krilu) |
+| `auspuh` | izpušna cev se konča v repu pokrova motorja in je od zunaj ni videti | `turbo` in `hauba` (pogled na motor z izpuhom) |
+| `zamasek` | gorivo se toči skozi priključek pod pokrovom motorja, na boku ni pokrovčka | `hauba` |
+| `prtljaznik` | za motorjem ni prtljažnika, tam sta menjalnik in difuzor | `hauba` (snemljiv pokrov motorja) |
+| `lovilci_blata` | odprta kolesa brez blatnikov, zavesic ni kam pritrditi | `aero` (robovi dna in difuzorja) |
+| `streha`, `stresna_zajemalka`, `zaluzije`, `soncni_pas`, `zatemnitev` | odprt kokpit: ni strehe, zadnjega stekla ne šip | `hauba` (zračnik nad glavo voznika je del pokrova), `antena`, `ogledala` |
+| `vrata` | školjka nima vrat, voznik vstopa od zgoraj | `nalepke` in `crte` na bokih |
