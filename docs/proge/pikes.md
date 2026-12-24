@@ -52,14 +52,14 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 | 5400–5600 | 4 | 3 → 4 | 4 | 4 | – |
 | 5600–5800 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 5800–6000 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
-| 6000–6118 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani; center za obiskovalce levo namesto desno, za ciljem |
+| 6000–6118 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani; center za obiskovalce je od 24. 12. desno kot v OSM |
 
 Česar v tej veji nismo popravljali:
 
 - **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
 - **Gozd od ~2600 do ~3300** je delo odprtega #1581.
 - **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
-- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
 
 Popravki in slike: [pikes-osm.md](pikes-osm.md).
 
@@ -84,7 +84,7 @@ Slike s kamero za avtom, prej in potem:
 
 ## Demo posodobitev (24. 12. 2026, veja `proge/pikes-demo-2412`)
 
-Proga je ena od štirih za brezplačno različico, zato je bila vsa prevožena še enkrat s kamero za avtom: posnetek na 50 m (123 mest) podnevi, na 100 m v dežju, ponoči in na telefonu, pogled nazaj na 150 m in prelet proge (18 sličic). Cesta, črte, bankine, ograje, zidovi, zbiralnik, heliport, vrh in dan dirke so brez lukenj, lebdenja in predmetov na cesti. Fizika, os, višina, širina in rob trka so nespremenjeni.
+Proga je ena od štirih za brezplačno različico, zato je bila vsa prevožena še enkrat s kamero za avtom: posnetek na 50 m (123 mest) podnevi, na 100 m v dežju, ponoči in na telefonu, pogled nazaj na 150 m in prelet proge (18 sličic). Cesta, črte, bankine, ograje, zidovi, zbiralnik, heliport, vrh in dan dirke so brez lukenj, lebdenja in predmetov na cesti. Fizika vožnje, os, višina in širina ceste ter lega roba trka so nespremenjeni; snov ograje na robu je na nekaj mestih druga, glej »Ograje in teren«.
 
 Popravljeno (`js/world-pikes.js`):
 
@@ -120,7 +120,7 @@ Odločitev (tabla #2098, 24. 12.): teren ob cesti po javnem višinskem modelu, c
 Kar resničnemu kraju še manjka in v tej veji ni spremenjeno:
 
 - **Desno parkirišče pri Glen Cove** (kartica 318): izvedeno na asfaltu, glej »Cela proga proti virom«.
-- **Center za obiskovalce na vrhu** ostane levo: na desni strani za ciljem stoji postaja zobate železnice, pod centrom je poravnana ploščad terena, na isto mesto so vezani časomerilni stolp, parkirišče, obiskovalci in stara hiša na makadamu. Premik je preureditev celega vrha, ne popravek videza.
+- **Center za obiskovalce na vrhu**: na asfaltu prestavljen na desno, glej »Vrh po OSM«; na makadamu ostane levo.
 - **Melišča**: izvedena na asfaltu kot tla iz lomljene skale, glej »Cela proga proti virom«.
 - **Gozdna meja po meritvah** je v odprtem #1581, ki ga v osnovi te veje ni.
 - **Golden**: zaradi barve zametov in napisov je potreben `pikes` in `pikesg` (svet je skupen); samo `golden.yml`.
@@ -169,7 +169,7 @@ Od najbolj do najmanj vidne razlike:
 | 3 | Sneg na soncu ožgan v čisto belo (4300–6100 m) | opazovanje v igri; obseg snega konec junija je **ocena** | sneg na soncu ima spet obliko in sence; dež in noč ohranita prejšnjo belino |
 | 4 | Zameti ob cesti kot betonski nosilci, gladke zaplate za skalami | **ocena**, vira za obliko ni | nižji in svetlejši zameti, nazobčan rob zaplat |
 | 5 | Glen Cove brez desnega parkirišča | OSM, asfaltno parkirišče 2799–2849 m, 9 m od ceste | zgrajeno 2828–2872 m, dva uvoza, črte, parkirani avti |
-| 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | **ni spremenjeno**: na mesto so vezani postaja železnice, ploščad, stolp in parkirišče |
+| 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | prestavljen na asfaltu skupaj s postajo, progo železnice in parkiriščem, glej »Vrh po OSM« |
 | 7 | Rjav oglat stožec pri 3500 m desno | v virih ga ni | odstranjen |
 | 8 | Potok s prepustom in tablo pri 3564 m | v OSM ga ni (Glen Cove Creek teče levo med 1692 in 2381 m) | vprašanje, sliki A in B |
 | 9 | Obledela tabla in jasa žičnice pri 1959 m | v OSM ju ni | vprašanje, sliki A in B |
@@ -216,3 +216,30 @@ Samo videz in samo `pikes`; `pikesg`, `chapman` in `vrsic` so na slikah enaki os
 - **Oblak čez cesto (4010–4520 m)** je bil ponoči in v dežju enako bel kot podnevi. Zdaj dobi svetlobo trenutka (ista barva kot snežinke), v dežju je še 22 % temnejši. Podnevi je praktično nespremenjen. Slike: `docs/slike/pikes-demo-2412/oblak-4200m-dez-prej-potem.webp`, `oblak-4200m-noc-prej-potem.webp`.
 - **Sneg pri 4950 m zjutraj** je bil povsem bel; zdaj ima teksturo in sence. Slika: `sneg-4950m-jutro-prej-potem.webp`.
 - **Slika v meniju**: temna lisa z ostrim robom je bila ta oblak, ki ga maketa nariše kot temno ploskev. V maketi je izpuščen (`hide` v `maketa-menija/orodja/proge.json`), sliki `pikes.webp` in `pikes-rain.webp` sta izrisani znova. Slika: `meni-prej-potem.webp`.
+
+### Ograje in teren (24. 12. 2026)
+
+Teren po višinskem modelu je ob cesti ponekod višji kot prej. Pravilo, ki riše ograjo nad prepadom, je zato ponekod ograjo opustilo, črta trka pa je ostala. Ograje so spet narisane povsod, kjer so bile, na asfaltu in na makadamu (418 vzorcev po 2 m na 21 mestih, večinoma desno). Izjema sta uvoza na novo parkirišče Glen Cove.
+
+`js/data/ograje.js` pove, iz česa je rob na posameznem mestu, in se ustvari iz narisane scene (`tools/trki/barkind.mjs`). Razlike do stanja pred tem terenom; mere so metri po osi od začetka podatkov proge (vzorec na 2 m):
+
+| Kaj | Kje | Zakaj |
+|---|---|---|
+| nič → jeklena ograja, 210 vzorcev, obe cesti | levo 478–508, 1024–1042, 1205–1235, 3794–3905, 5894–6065; desno 3529–3564, 3959–3973 | po višinskem modelu je tam ob cesti prepad, zato pravilo ograjo doda; ista ograja je tudi narisana |
+| jeklena ograja → nič, 8 vzorcev, samo asfalt | desno 2881–2887, 2913–2919 | uvoza na parkirišče Glen Cove (OSM) |
+
+Slika (prej, potem): [ograja desno pri 5900 m](../slike/pikes-demo-2412/ograja-5900m-prej-potem.webp).
+
+Lega roba trka je povsod ista. Spremeni se samo snov, ki jo ob trku upoštevata odziv in zvok.
+
+### Vrh po OSM (24. 12. 2026)
+
+Samo asfalt (`pikes`); makadam ima vrh v prejšnji postavitvi. Mere so metri od ciljne črte naprej in levo ali desno od smeri ceste na cilju.
+
+- **Center za obiskovalce** (pot 449246543) stoji desno, sredina 82 m za ciljem, pročelje 24 m od osi. Model meri okoli 51 × 18 m s teraso, v OSM je obris okoli 76 × 49 m: večji bi segal čez rob ploščadi.
+- **Postaja zobate železnice in tira** (pot 1013894005): na robu vrha 158 m za ciljem, 20 m levo. Proga gre po tirih iz OSM za centrom in po vzhodnem pobočju navzdol.
+- **Parkirišče** (pot 1449906435) je levo, 34–58 m za ciljem, dve vrsti avtov. V OSM je zanka večja (8–132 m).
+- **Časomerilni stolp** je levo; vira za njegovo lego ni.
+- **Napis nad cesto pri 6060 m** je bil »GLEN COVE«, zdaj je »SUMMIT«. Glen Cove je pri okoli 2850 m.
+
+Slike (prej, potem): [6112 m](../slike/pikes-demo-2412/vrh-osm-6112m-prej-potem.webp), [v slabem vremenu](../slike/pikes-demo-2412/vrh-osm-6112m-dez-prej-potem.webp), [ponoči](../slike/pikes-demo-2412/vrh-osm-6112m-noc-prej-potem.webp), [vrh od zgoraj](../slike/pikes-demo-2412/vrh-osm-zrak-prej-potem.webp).
