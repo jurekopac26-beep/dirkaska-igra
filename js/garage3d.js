@@ -8367,6 +8367,62 @@ const Garage3D = (function () {
     can: (car) => !!(car && car.root && car.root.getObjectByName('deli:luc_pod_avtom')) };   // (a car that draws the glow (DELI.dress); else the trolley as before)
   // (D, mašina B, 15. 12.: ob »Kupi« vedno kratko, ≈ 2 s: obroč (play), dih, avto z novim delom, iskre, KONČANO)
   function* fitQuick(el, spec) { tapMarkOff(); SFX.wrench(); yield* wait(0.8); show(spec); if (cur) sparkle(cur, 8); SFX.ping(1760); yield* wait(1.1); hud('done', { kind: el }); }
+  // DVE ROKI (B677, 24. 12., user: »Da, dokončaj«): a part off the regal carried by both arms. Roka 2 (RB[1]) takes and carries it as
+  // before (its plan, its times: unchanged); roka 1 (RB[0], its reach) comes round the ring (the bridge free, as the wing's) and holds the
+  // part by its side from the moment it is out of its bay to its place on the car, then the old one back to the regal: its claw on the
+  // part's box (never in it), its wrist ARM.gap from the other's, clear of the car, the regal and the lift's post; where no such hold is
+  // (a spot deep by the body, the bay itself) it lets go and waits above. Too small for two claws (DUO.MIN: its half width or height):
+  // one arm as before. D.stop: off home; a show cut short: armsRest() (the bridge and both arms at once, what they hold gone).
+  const DUO = { MIN: 0.06, PH: [0.6, 0.8, 0.4, 1, 0.2], on: true };
+  function duoHand(hs, grab, to1) {
+    const cv = cur, A = RB[0], P = RB[1], L0 = ARM.FA + TL.reach, yHi = ARM.Y0 - 0.05, C = { G: bodyGrid(cv), cx: cv.root.position.x, ly: lift }, LB = LIFT.piece.box, H3 = [hs.x, hs.y, hs.z];
+    const D = { held: false, stop: false, off: false, n: 0, miss: 0, lock: 0, g: null, real: false, up: false }, F = new THREE.Matrix4(), c = new V3(), a3 = [new V3(), new V3(), new V3()], u = new V3();
+    let prev = null, track = false;
+    // (a hold: the part's frame F, the other arm's state ps; sg its side, ph its tilt up: roka 1's state and its tubes, or null)
+    const solve = (ps, sg, ph) => {
+      u.set(-Math.sin(ps.yaw) * sg * Math.cos(ph), Math.sin(ph), -Math.cos(ps.yaw) * sg * Math.cos(ph)); c.setFromMatrixPosition(F); F.extractBasis(a3[0], a3[1], a3[2]);
+      let m = 0; for (let j = 0; j < 3; j++) m = Math.max(m, Math.abs(u.dot(a3[j])) / (H3[j] * (a3[j].length() || 1))); const t = 1 / m + 0.004, [z0, z1] = armZ(0);
+      for (let e = 0; e <= 1.2; e += 0.02) { const l = t + L0 + e, s = { x: c.x + u.x * l, z: c.z + u.z * l, y: c.y + u.y * l + 0.07, yaw: Math.atan2(-u.z, u.x), pitch: Math.acos(clamp(u.y, -1, 1)), ext: e };
+        if (s.y > yHi) return null; if (s.x < ARM.x0 || s.x > ARM.x1 || s.z < z0 || s.z > z1 || Math.hypot(s.x - ps.x, s.z - ps.z) < ARM.gap + 0.02) continue;
+        const wy = s.y - 0.07; if (bxd(LB, s.x, wy < LB.max.y ? LB.max.y - 1e-3 : wy, s.z) < 0.15) return null;
+        for (let n = 0; n <= 5; n++) { const q = (L0 + e) * n / 6, x = s.x - u.x * q, y = wy - u.y * q, z = s.z - u.z * q; if (carPen(C, x, y, z, 0.06) > 0 || bxd(LB, x, y, z) < 0.1) return null;
+          for (const ob of FX.obst) if (bxd(ob.b, x, y, z) < 0.03) return null; }
+        return s; }
+      return null; };
+    // (a hold for the other arm at ps: the side it has (or the nearer) first, the tilt nearest the one it has; the other side only where this one has none)
+    const pick = (ps) => { const sd = prev ? prev[0] : side || ((A.s.x - ps.x) * -Math.sin(ps.yaw) + (A.s.z - ps.z) * -Math.cos(ps.yaw) >= 0 ? 1 : -1), p0 = prev ? prev[1] : DUO.PH[0];
+      const PH = DUO.PH.slice().sort((a, b) => Math.abs(a - p0) - Math.abs(b - p0));
+      for (const sg of [sd, -sd]) for (const ph of PH) { const s = solve(ps, sg, ph); if (s) { prev = [sg, ph]; return s; } }
+      prev = null; return null; };
+    // (where the part will hang as the other arm has it out of its bay and up, its tool down (armCarry): roka 1 is there before it, on the
+    // side that holds along more of the way to the car (the lift's post, the car's roof in the other's))
+    let pre, side = 0; const first = () => { if (pre !== undefined) return pre; const q = grab.pre.s, e = to1 || q, y = Math.min(ARM.Y0 - 0.05, Math.max(q.y, 0.07 + L0 + 1)), at = (k) => ({ x: lerp(q.x, e.x, k), z: lerp(q.z, e.z, k), yaw: angTo(q.yaw, e.yaw, k), pitch: 0, y });
+      let n = 0; for (let j = 0; j <= 6; j++) { const ps = at(j / 6); F.copy(tipM(ps, TL.reach)).multiply(grab.off); for (const sg of [1, -1]) if (DUO.PH.some(ph => solve(ps, sg, ph))) n += sg * (j ? 1 : 3); }
+      side = n > 0 ? 1 : n < 0 ? -1 : 0; prev = null; const ps = at(0); F.copy(tipM(ps, TL.reach)).multiply(grab.off); const g = pick(ps); return (pre = g ? { g, p: prev } : null); };
+    const to = (n, v, r) => { const d = v - A.s[n]; A.s[n] += Math.abs(d) <= r ? d : Math.sign(d) * r; return Math.abs(d) <= r; };
+    const step = (dt) => { const H = P.held, p0 = prev; let g = null, real = false; C.ly = lift;
+      if (H) { F.copy(tipM(P.s, tipLen(P))).multiply(holdOff(H)); g = pick(P.s); D.n++; real = !!g; if (!g) D.miss++; }
+      if (!g && !D.lock && grab.pre && first()) { g = pre.g; prev = pre.p; }
+      const vx = 14 * dt, vy = 9 * dt, va = 16 * dt; A.rest = false; A.dirty = true; D.g = g;
+      if (!g) { if (track || D.held) D.up = true; track = D.held = false; if (D.up) { to('y', yHi, vy); to('pitch', 0, va); A.ext = Math.max(0, A.ext - 6 * dt); armGap(0, A.s); } return; }
+      const dx = g.x - A.s.x, dz = g.z - A.s.z, far = Math.hypot(dx, dz), ya = Math.abs(angTo(0, g.yaw - A.s.yaw, 1));
+      if (track && (p0 && prev && p0[0] !== prev[0] || real !== D.real && (far > 0.15 || ya > 0.2))) track = false;   // (the other side, or the part not where it was to be: not there in a step)
+      D.real = real; D.up = false;
+      if (track) { const m = 30 * dt, r = Math.min(1, m / (far || 1)); A.s.x += dx * r; A.s.z += dz * r; A.s.yaw = angTo(A.s.yaw, g.yaw, Math.min(1, m / (ya || 1))); to('y', g.y, m); to('pitch', g.pitch, m);   // (its hold: as one with the part)
+        const de = g.ext - A.ext; A.ext += Math.abs(de) <= m ? de : Math.sign(de) * m; D.held = real; if (real) D.lock++; return; }
+      D.held = false;
+      if (far > 0.6) {   // (on its way: up (its tubes in, its tool down), across, then down to its hold)
+        if (A.s.y < yHi - 0.02 || A.s.pitch > 0.05 || A.ext > 0.01) { to('y', Math.max(A.s.y, yHi), vy); to('pitch', 0, va); A.ext = Math.max(0, A.ext - 6 * dt); }
+        else { const r = Math.min(1, vx / far); A.s.x += dx * r; A.s.z += dz * r; A.s.yaw = angTo(A.s.yaw, g.yaw, Math.min(1, va / (ya || 1))); }
+        clampArm(0, A.s); armGap(0, A.s); return; }
+      const r = Math.min(1, vx / (far || 1)); A.s.x += dx * r; A.s.z += dz * r; A.s.yaw = angTo(A.s.yaw, g.yaw, Math.min(1, va / (ya || 1)));
+      const ok = [to('y', g.y, vy), to('pitch', g.pitch, va)], de = g.ext - A.ext, ve = 6 * dt; A.ext += Math.abs(de) <= ve ? de : Math.sign(de) * ve;
+      track = r >= 1 && ya <= va && ok[0] && ok[1] && Math.abs(de) <= ve; };
+    D.run = function* () { yield* armTool(0, 'reach', 4); BRG.free = true; let dt = 0;
+      while (!D.stop) { if (cur !== cv || A.tool !== 'reach') { D.held = false; D.off = true; return; } step(dt); dt = yield; }   // (another car, the arms sent home (armsRest): no more of it)
+      D.held = false; if (cur === cv && A.tool === 'reach') yield* armRest(0, 1.6); D.off = true; };
+    return D;
+  }
   function* fitPart(el, spec, o) {
     const cv = cur; if (!cv) return; if (!o.np) { FIT.n++; FIT.log.length = 0; }   // (o.np: the aero kit's wing after its lip, the same show on)
     yield* wheelsIn();   // (the wheels back in first, as in fitWheels)
@@ -8634,6 +8690,8 @@ const Garage3D = (function () {
     const hopT = toss ? 0.3 + toss.d * 0.12 : 0, fly = function* (ob, M0, M1) { const a = new V3(), b = new V3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sa = new V3(), p = new V3(), q = new THREE.Quaternion(); M0.decompose(a, qa, sa); M1.decompose(b, qb, _hs);
       yield* tween(hopT, (k) => { p.lerpVectors(a, b, k); p.y += Math.sin(Math.PI * k) * (0.18 + toss.d * 0.16); ob.matrix.compose(p, q.copy(qa).slerp(qb, k), sa); ob.matrixWorldNeedsUpdate = true; }, EZ.io); };
     const toPart = function* () { yield* armTool(i, tool, LG ? 4 : 1); yield* armCarry(i, grab.pre.s, grab.pre.ext, LG ? 1.0 : 1.3); };
+    // (DVE ROKI: the regal's part by both arms where roka 1 has no work of its own (the bonnet, the wrench, a wing's caps) and the part is not too small)
+    const duo = DUO.on && regal && i === 1 && !tb && !exS && !wing && !toss && Math.min(hs.x, hs.y) >= DUO.MIN ? duoHand(hs, grab, plan && plan.pre && plan.pre.s) : null; FIT.duo = duo; if (duo) spawn(duo.run());
     if (wing && wing.caps.length) { wing.off = false; spawn((function* () { yield* armTool(wing.h, wing.tool); yield* armCarry(wing.h, wing.pose.s, wing.pose.ext, 1.3); wing.at = true; })()); }   // (the other arm beside the deck meanwhile, its hand open for the caps)
     // THE EXHAUST BY THE PLATE with both arms (an_auspuh, panels 4-13): the car up as the arms wake (roka 1 the wrench, roka 2 the reach)
     // and the bridge brings roka 1 to the clamp under the rear bumper, roka 2 over the regal; roka 1 loosens the clamp, takes the reach
@@ -8957,12 +9015,14 @@ const Garage3D = (function () {
     else put = framePlan(i, tool, RB[i].held.a, deckAt(op, park[0], park[1]), [[[0, -1, 0], -Math.PI / 2], [[0, -1, 0], Math.PI / 2]], new V3(0, 1, 0), 0.35);
     if (put) {
       yield* par(armCarry(i, put.pre.s, put.pre.ext, 1.4), holdTo(i, put.off, 1.3), wing ? camTo(VH, 1.0) : exS ? null : camTo(V1, 1.4));
+      if (duo) duo.stop = true;   // (roka 1 lets go as the old part goes into its bay, off home)
       yield* armExt(i, put.s, put.ext, regal ? 0.5 : 0.4); SFX.clunk(0.3);
       const ob = letGo(i); fitLog('put', { where: regal ? 'regal' : 'cart' });
       if (regal) RGL.ret.push(ob); else deckPut(op);
       yield* armExt(i, put.pre.s, 0, 0.4);
     } else if (op) { fitLog('put', { where: 'none' }); disposeTree(letGo(i)); yield* armExt(i, plan.pre.s, 0, 0.3); }
     // home, the arm parked, the trolley off with the old part (one of a drawer's back into it on the way, the new one from there or not)
+    if (duo) duo.stop = true;
     const cartOut = cart ? cartOff(put ? op : null) : null;
     // (a level changed: its upgrade's show now, as one: the camera round the car. The wing: the look from behind (the camera there already
     // when the old one went back meanwhile), glints on it, KONČANO; its level's parts are on since the snap)
@@ -8992,7 +9052,7 @@ const Garage3D = (function () {
     if (el === 'zarometi') spawn((function* () { for (const k of [0, 1, 0, 1]) { lamps(cur, k, 0.35); yield* wait(0.2); } })());   // (a car whose lamps are no parts of their own: its new lights tried as the camera goes home)
     if (gP) yield* GAD.look(GX, el, gP, armRest(i, 0.8));   // (js/garage-anim-deli.js: the look at the part where it sits, the arm away)
     sparkle(cur, 6); SFX.ping(1760); done();
-    yield* par(o.up ? upShow(o.up[0], o.up[1]) : home(1.4), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null);   // (a level changed: its upgrade's show now, as one: the camera round the car)
+    yield* par(o.up ? upShow(o.up[0], o.up[1]) : home(1.4), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null, duo ? waitFor(() => duo.off, 6) : null); if (duo) bridgeRest();   // (a level changed: its upgrade's show now, as one: the camera round the car)
   }
   const hasZone = (grp, z) => !!grp && grp.userData.items.some(it => !z || it.zone === z);
   function zoneBox(grp, zone) { const b = new THREE.Box3(); for (const it of grp.userData.items) if (!zone || it.zone === zone) b.expandByObject(it.o); return b; }
