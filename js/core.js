@@ -1264,6 +1264,9 @@ const Core = (function () {
           for (let d = a - e; d <= b + e; d += ds) { const i = open ? clamp(i0 + Math.round(d / ds), 0, N - 1) : ((i0 + Math.round(d / ds)) % N + N) % N, f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); arr[i] = lerp(arr[i], (wa ? wa[i] : w) + off, f); } }
       }
       this.bl = BL; this.br = BR;
+      // def.solids = [[x, z, heading, length, width], ...] (Šipka's stone wall across the verge, js/world-sipka.js WALLS): fixed boxes in the game's metres that stand
+      // inside the barriers, where a car can get to them; solid for the cars (solidCollide: boxCollide). No track without def.solids is touched
+      this.solids = this.def.solids ? this.def.solids.map(b => [b[0], b[1], b[2], b[3], b[4], Math.hypot(b[3], b[4]) / 2]) : null;
       // the roundabouts (def.rings: c, r the ring's centre-line radius, hw its road's half width; zr: the zone round it where the route's barrier
       // does not hold, ri: the island's solid radius): inside the zone a car goes where it likes, both ways round the island, which is the only
       // thing in the way (wallCollide); the wrong-way count is off within wz of its centre (the cars' wrong-way test)
@@ -5181,6 +5184,11 @@ const Core = (function () {
     return -vn;
   }
 
+  // a car against the track's fixed boxes (Track.solids, def.solids): each one near enough, as boxCollide
+  function solidCollide(c, trk) {
+    for (const S of trk.solids) { const dx = c.x - S[0], dz = c.z - S[1], r = S[5] + c.m.len; if (dx * dx + dz * dz < r * r) boxCollide(c, S[0], S[1], S[2], S[3], S[4]); }
+  }
+
   /* ---------------------------------------------------------------------
      AI
      --------------------------------------------------------------------- */
@@ -7105,7 +7113,7 @@ const Core = (function () {
             if (!(p.cool > 0) && (imp > 6 || now - p.pushT > this.D.pit)) p.cool = this.D.cool + this.R() * this.D.coolR; }
           else if (p.block && imp > 4) this.st.eur += POL_EUR.block; } }
         for (let j = i + 1; j < pc.length; j++) crashCollide(pc[i], pc[j]);
-        wallCollide(pc[i], T);
+        wallCollide(pc[i], T); if (T.solids) solidCollide(pc[i], T);
       }
       if (G) for (const W of G.walls) { const P = this.race.player; if (P && Math.abs(P.q.s - G.s) < 30) boxCollide(P, W[0], W[1], W[2], W[3], W[4]); for (const c of pc) if (Math.abs(c.q.s - G.s) < 30) boxCollide(c, W[0], W[1], W[2], W[3], W[4]); }
     }
@@ -8848,6 +8856,7 @@ const Core = (function () {
         else if (c.isPlayer || c.pitWant || c.inPit || c.pitG) { const was = !!c.inPit; this.pitStep(c, dt, true); if (!!c.inPit !== was) this._pitLane(c); }   // (107: the time in the pit lane)
       }
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt); }
+      if (T.solids) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) solidCollide(c, T); }   // (def.solids: a wall inside the barriers)
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
       this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
       if (T.def.pit && !T.free) for (const c of cars) if (c.isPlayer || c.pitWant || c.inPit) this.pitStep(c, dt, false);  // speed limiter, stopping at the box, repair

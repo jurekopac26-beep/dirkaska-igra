@@ -238,5 +238,44 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   }
 }
 
+// the stone wall across the verge at 4606 m on the right (OpenStreetMap way 228197120; the user, 24. 12. 2026: »Zgradi, z oviro«): drawn whole by
+// js/world-sipka.js (WALLS, the picture: docs/slike/sipka-zid-9m/), its last 13.7 m inside the barrier's line, where a car gets to them, so solid in
+// the core (def.solids, Track.solids, solidCollide): the boxes on the way's own points, none on the road or right by the asphalt; a car thrown at
+// it (two cars, five places, twelve headings, three speeds) never gets into the stone or through it; the field of 39 passes it clear; the road, its
+// line, its width, the heights and the barriers as without it
+{
+  const WAY = [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]], B = T.solids || [], iW = T.idx(T.startS + 4606);
+  const ends = B.map(S => [[S[0] - Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] - Math.sin(S[2]) * (S[3] - 0.45) / 2], [S[0] + Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] + Math.sin(S[2]) * (S[3] - 0.45) / 2]]);
+  const off = Math.max(...ends.map((e, k) => Math.max(Math.hypot(e[0][0] - WAY[k][0], e[0][1] - WAY[k][1]), Math.hypot(e[1][0] - WAY[k + 1][0], e[1][1] - WAY[k + 1][1]))));
+  let lo = 1e9, hi = 0; for (let k = 0; k + 1 < WAY.length; k++) for (let e = 0; e <= 20; e++) { const x = WAY[k][0] + (WAY[k + 1][0] - WAY[k][0]) * e / 20, z = WAY[k][1] + (WAY[k + 1][1] - WAY[k][1]) * e / 20, d = T.query(x, z, iW, {}).d; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+  check('wall: four boxes on the way\'s own points (within 0.05 m), 0.45 m thick; on the right from 1.6 m off the asphalt out past the barrier\'s line, nothing on the road',
+    B.length === 4 && off < 0.05 && B.every(S => S[4] === 0.45) && lo - 0.225 >= T.w + 1.6 && hi > T.br[iW] + 5, `ends off ${off.toFixed(3)} m, ${lo.toFixed(2)} to ${hi.toFixed(2)} m from the middle, the barrier at ${T.br[iW].toFixed(2)} m`);
+  const inside = (c) => { let k = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), hl = c.m.len / 2, hw = c.m.wid / 2;
+    for (let a = -1; a <= 1; a += 0.25) for (let b = -1; b <= 1; b += 0.5) { const x = c.x + a * hl * ch - b * hw * sh, z = c.z + a * hl * sh + b * hw * ch;
+      for (const S of B) { const dx = x - S[0], dz = z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); if (Math.abs(dx * cl + dz * sl) < S[3] / 2 - 0.12 && Math.abs(-dx * sl + dz * cl) < S[4] / 2 - 0.12) k++; } } return k; };
+  const S2 = B[2], uw = (c) => [(c.x - S2[0]) * Math.cos(S2[2]) + (c.z - S2[1]) * Math.sin(S2[2]), -(c.x - S2[0]) * Math.sin(S2[2]) + (c.z - S2[1]) * Math.cos(S2[2])];
+  let thrown = 0, into = 0, through = 0, wild = 0, hits = 0;
+  for (const m of [C.MODELS[4], C.MODELS.find(m => m.id === 'truck')]) for (const tg of [[935.06, 2347.42], [932.6, 2351.8], [930.9, 2354.9], [938.06, 2349.42], [936.56, 2348.42]]) for (let ang = -150; ang <= 180; ang += 30) for (const v of [10, 25, 45]) {
+    const h = ang * Math.PI / 180, x = tg[0] - Math.cos(h) * 9, z = tg[1] - Math.sin(h) * 9, q = T.query(x, z, iW, {}); if (Math.abs(q.d) > (q.d > 0 ? q.br : q.bl) - 1.5) continue;   // (from the ground a car gets to)
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: m })), P = r.player; r.start(); for (let k = 0; k < 600; k++) r.step(DT);
+    P.place(x, z, h); P.y = P.py = T.hy[q.i]; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; if (inside(P)) continue;
+    thrown++; let w0 = uw(P)[1], hit = 0;
+    for (let k = 0; k < 300; k++) { r.step(DT); if (inside(P)) into++; if (!isFinite(P.x + P.z + P.vx + P.vz + P.h + P.w) || Math.hypot(P.vx, P.vz) > v + 3) wild++; hit = Math.max(hit, P.hitWall || 0);
+      const [u, w] = uw(P); if (Math.abs(u) < S2[3] / 2 - 1 && Math.abs(w) < 6) { if (Math.abs(w0) > 0.5 && Math.abs(w) > 0.5 && w * w0 < 0) through++; w0 = w; } else w0 = w; }
+    if (hit > 1) hits++;
+  }
+  check('wall: a car thrown at it (the rally car and the truck; its end by the road, its corner, its middle, where it meets the barrier; every 30 degrees; 10, 25 and 45 m/s) is never in the stone, never through it, never thrown faster',
+    thrown > 150 && hits > 60 && !into && !through && !wild, `${thrown} throws, ${hits} hit it, ${into} steps in the stone, ${through} through, ${wild} wild`);
+  {
+    const r = new C.Race(T, opts({ numAI: 39, playerGrid: 40, seed: 3 })), s0 = T.startS + 4580, s1 = T.startS + 4630; r.start(); let near = 1e9, past = 0, lat = -1e9;
+    for (let k = 0; k < 120 * 320 && past < 39; k++) { r.step(DT); past = 0; for (const c of r.cars) { if (c.isPlayer) continue; if (c.q.s >= s1 || c.finished) past++; if (c.q.s > s0 && c.q.s < s1) { lat = Math.max(lat, c.q.d);
+      for (const S of B) { const dx = c.x - S[0], dz = c.z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); near = Math.min(near, Math.hypot(Math.max(0, Math.abs(dx * cl + dz * sl) - S[3] / 2), Math.max(0, Math.abs(-dx * sl + dz * cl) - S[4] / 2))); } } } }
+    check('wall: the field of 39 drives past it, no car\'s middle within 2 m of the stone', past === 39 && near > 2, `${past} past, the nearest ${near.toFixed(2)} m, the farthest right ${lat.toFixed(2)} m from the middle`);
+  }
+  const U = new C.Track(Object.assign({}, def, { solids: undefined })), same = (k) => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i]);
+  check('wall: the axis, the heights, the racing line and the barriers of both sides the same with and without it; no other track has def.solids',
+    ['px', 'pz', 'hd', 'hy', 'rl', 'bl', 'br'].every(same) && T.w === U.w && U.solids === null && C.TRACKS.every(d => d.id === 'sipka' || !d.solids));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

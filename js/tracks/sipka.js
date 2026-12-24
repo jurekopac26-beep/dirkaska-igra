@@ -33,6 +33,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the barrier on the right drawn in past the spring (its trough 1.6 m from the asphalt, js/world-sipka.js), 1.45 m from the edge, so that
     // no car, a long one along the road either, reaches into the stone; the road, its line and its width as they are (tests/sipka.test.js)
     walls: [[2162, 2173, 1, 1.45, 5]],
+    // the stone wall across the verge at 4606 m on the right (OpenStreetMap way 228197120, drawn by js/world-sipka.js WALLS; the user, 24. 12. 2026: »Zgradi, z oviro«):
+    // from 1.6 m off the asphalt out past the barrier, inside the barrier's line where a car gets to it, so solid for the cars: one box a stretch of the way
+    // ([x, z, heading, length, width], the game's metres; core.js Track.solids). The road, its line, its width and the barriers as they are (tests/sipka.test.js)
+    solids: [[921.67, 2363.77, -1.2849, 3.54, 0.45], [924.02, 2363.01, 0.3582, 4.53, 0.45], [930.49, 2355.57, -1.0602, 19.13, 0.45], [936.56, 2348.42, 0.588, 4.06, 0.45]],
     // (hillAt: the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«. The one such place here (docs/ograja-hrib.md): 4446 to 4488 m
     // after the start on the left, the bank up to the upper leg of the hairpin (the ground behind the barrier line 0.3 to 2.7 m up at 3 m, 2.2 to 6.1 m at 6 m; DEM). No rail and
     // no ditch there (js/world-prelaz.js), the car runs up into the bank: def.hills, written by tools/sipka-hribi.mjs from the terrain inside these stretches only)
