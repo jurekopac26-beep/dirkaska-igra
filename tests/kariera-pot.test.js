@@ -177,7 +177,7 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
   const at = (km, o) => Object.assign({ id: 'x', realKm: km }, o);
   check('the stage bounds: circuits ≤ ' + K.MEJE.krog.join(' / ≤ ') + ' km, roads ≤ ' + K.MEJE.cesta.join(' / ≤ ') + ' km, from ' + K.DOLGA + ' km stage 4; a time trial and a Legend stage 4 at any length',
     [[2.6, 1], [2.61, 2], [4.7, 2], [4.71, 3], [7.99, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km)) === s)
-    && [[2.85, 1], [2.86, 2], [3.7, 2], [3.71, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km, { open: true })) === s)
+    && [[3, 1], [3.01, 2], [3.7, 2], [3.71, 3], [8, 4]].every(([km, s]) => K.stopnjaProge(at(km, { open: true })) === s)
     && K.stopnjaProge(at(1, { timeTrial: true, open: true })) === 4 && K.stopnjaProge(at(1, { id: 'spa' })) === 4);
   check('the kind (a time trial before a road, a road before a circuit); test, pending tracks and nothing are not real',
     K.vrsta({ timeTrial: true, open: true }) === 'tt' && K.vrsta({ open: true }) === 'cesta' && K.vrsta({}) === 'krog' && !K.prava(null) && !K.prava({ test: true }) && !K.prava({ pending: true }) && K.prava({}));

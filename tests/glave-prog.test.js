@@ -48,5 +48,12 @@ check('index.html loads glave.js before the track scripts', g >= 0 && (first < 0
 const notLazy = heads.filter(h => !new RegExp('<link rel="x-lazy-script" data-lazy="proga-' + h.id + '" href="js/tracks/').test(html) || new RegExp('<script\\b[^>]*src="js/tracks/' + h.id + '\\.js').test(html)).map(h => h.id);
 check('each head\'s full file is only a lazy link (data-lazy="proga-<id>")', !notLazy.length, notLazy.join(','));
 
+// ... and the other way: a lazy track link without a head would leave its track out of TRACKS (Furka, pending, had one), so the lazy links are
+// exactly the heads and every other track (test, pending, frozen) has a plain script
+const links = [...html.matchAll(/<link\b[^>]*\brel="x-lazy-script"[^>]*\bhref="js\/tracks\/([^"?#]+)\.js/g)].map(m => m[1]), scripts = [...html.matchAll(/<script\b[^>]*\bsrc="js\/tracks\/([^"?#]+)\.js/g)].map(m => m[1]);
+const noHead = links.filter(id => !heads.some(h => h.id === id)), noScript = defs.filter(d => !G.lazyOf(d, fz) && !scripts.includes(d.id)).map(d => d.id);
+check('no lazy track link without a head', !noHead.length, noHead.join(','));
+check('every track without a head has its plain <script>', !noScript.length, noScript.join(','));
+
 console.log(bad ? `FAIL ${bad}` : 'glave-prog OK');
 process.exit(bad ? 1 : 0);
