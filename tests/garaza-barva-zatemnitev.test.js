@@ -71,7 +71,7 @@ check('NOSOROG MT, SKAKAČ, TIGER and ŠKORPIJON H have glass the tint finds (th
 // (STRELA EV, an old body with mounts: the tint dressed first (v.dl) must not take the underglow and the smoke's place in oldMountFit (K240))
 { const M = C.MODELS.find(m => m.id === 'ev'), g0 = D.glow; let calls = 0; D.glow = () => { calls++; return { mesh: null, step: () => {} }; };
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
-  const v = { body: { geometry: geo, add: () => {}, position: {}, material: null }, dl: { low: 0, step: () => {}, smoke: null } }, fit = () => { try { R.oldMountFit(v, M, { zatemnitev: 7, luc_pod_avtom: 3, dim_gum: 2 }, 0xc0392b, { own: true, smoke: true }); } catch (e) { return String(e); } return ''; };
+  const grp = new THREE.Group(), b = new THREE.Mesh(geo, new THREE.MeshPhongMaterial()); grp.add(b); const v = { grp, body: b, dl: { low: 0, step: () => {}, smoke: null } }, fit = () => { try { R.oldMountFit(v, M, { zatemnitev: 7, luc_pod_avtom: 3, dim_gum: 2 }, 0xc0392b, { own: true, smoke: true }); } catch (e) { return String(e); } return ''; };
   const e1 = fit(), dl = v.dl; fit(); D.glow = g0;
   check('STRELA EV: with a tint the underglow and the smoke stay, and a second fit adds no second underglow', !!dl && dl.glow === true && !!dl.smoke && v.dl === dl && calls === 1, `${calls} glows ${e1}`); }
 
