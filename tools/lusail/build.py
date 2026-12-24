@@ -211,7 +211,9 @@ def scenery():
     # the low flat roofs on posts over the six footprints OSM draws as sculptures (nadstresnice.json; their height assumed): nad: [height, n, x0, z0, ...]
     nad = []
     for o in json.load(open(os.path.join(HERE, 'nadstresnice.json')))['nad']: nad += [o[1], (len(o) - 2) // 2] + o[2:]
-    return D, LC, dict(bld=bld, bldo=bldo, nad=nad, pitb=pitb, svc=svc, svk=svk, tr=tr)
+    # the buildings 60-140 m from the centre line, past lusail.json's 60 m (stavbe-dlje.json, OSM 2026-12-23), as bld and bldo
+    DL = json.load(open(os.path.join(HERE, 'stavbe-dlje.json'))); bldf = [v for o in DL['bldf'] for v in o]; bldof = [v for o in DL['bldof'] for v in o]
+    return D, LC, dict(bld=bld, bldo=bldo, bldf=bldf, bldof=bldof, nad=nad, pitb=pitb, svc=svc, svk=svk, tr=tr)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the flat coastal desert, the new town of
 # Lusail and its towers by the sea to the east, Doha's to the south) ----
@@ -269,7 +271,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-lusail.js on js/world-rbring.js): terrain (dem: the same model, the buildings' holes in it
   // filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the desert's gravel plain, 1 the lawns and the
   // gardens, 2 the sand, 3 the paved car parks and the town: ESA WorldCover and OSM, tools/lusail/zelenje.py), and sk: the buildings by the
-  // circuit (bld: [x, z, length, width, angle (deg), height]: OSM; bldo: those of no rectangle by their outline, [height, n, x, z, ...]), the
+  // circuit (bld: [x, z, length, width, angle (deg), height]: OSM; bldo: those of no rectangle by their outline, [height, n, x, z, ...]; bldf,
+  // bldof: the same further out, 60-140 m from the centre line: tools/lusail/stavbe-dlje.json), the
   // low flat roofs on posts over the six footprints OSM draws as sculptures (nad: [height (assumed), n, x, z, ...]), the
   // paddock building behind the garages (pitb: a box), the service roads round the circuit (svc: [points, x, z, ...], svk: their class, 0
   // service, 1 unclassified: OSM), the palms and the other lone trees (tr: [x, z, ...]: OSM); the horizon (far: the
