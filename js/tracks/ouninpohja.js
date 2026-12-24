@@ -24,6 +24,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     recId: 'ouninpohja3',   // (the 9.7 km stage on the heights of the public elevation model, 24. 12. 2026: its records and ghost apart from the earlier profiles')
     start: [0,-70], finish: [-2032.2,-5893.3], cps: [[408.7,-1202.3],[1106.7,-2575.9],[171.5,-4896.5],[-1862.4,-5333.7]],
     roadSurface: 'makadam', runoff: 0.55, inner: 3.2, side: 3.6, gradeForce: true,
+    // the relief across the gravel, as Killar's (js/makadam-relief.js; the user's wish of 24. 12. 2026): ruts, hollows, ridges and a gentle tilt into
+    // the bends, under the wheels and drawn; gentler than Killar's (K 0.6: a graded, hard-packed forest road), level at the start, the finish and the checkpoints
+    cross: (t) => typeof MakadamRelief !== 'undefined' ? MakadamRelief.cross({ K: 0.6, seed: 4801, soft: [[8850, 9020, 0]] })(t) : null,
     // the dust off the dry August gravel (Render): more of it, a thick cloud from the start that rises, hangs on over twice as long and drifts, grey-beige like the road
     dust: { rate: 1.4, life: 2.2, size: 1.4, s0: 2.4, rise: 1.6, alpha: 1.05, drag: 0.6, col: [0.8, 0.73, 0.62] },
     // rain, a choice on the track menu (records apart): the wet gravel grips less and the puddles (seed: where they lie) drag at the wheels
@@ -31,7 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the famous jump (game.js: each run's length there against the record, the player's own longest kept with the records)
     jumpRec: { bump: 5, name: 'Rumena hiša', say: 'the Yellow House', m: 57, beat: 'Nov rekord skoka!', en: { name: 'Yellow House', beat: 'New jump record!' } },
     // medal times (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [233, 244, 263], wet: { cs: [286, 300, 323] } },
+    medals: { cs: [234, 245, 264], wet: { cs: [287, 301, 324] } },
     // heights: [x, z, h] keyframes (m above the start line), snapped to samples, interpolated along s (not periodic): the real road's profile
     // (Copernicus DEM GLO-30 along the OpenStreetMap road, start 136 m above the sea), mapped by the named places and drawn at the stage's
     // scale (the heights x 0.25, the length 9.7 of 32.1 km; smoothed over 100 m: the climb to Liisanmutka, 79 m in 6.1 km there and in 370 m
