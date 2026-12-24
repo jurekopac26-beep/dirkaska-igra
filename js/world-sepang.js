@@ -216,7 +216,7 @@
       for (const [ax, az, bx, bz, r2] of way) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < r2) return true; }
       for (let k = 0; k + 5 < B.length; k += 6) { const dx = x - B[k], dz = z - B[k + 1], a = B[k + 4] * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); if (Math.abs(dx * c + dz * n) < B[k + 2] / 2 + 0.3 && Math.abs(dz * c - dx * n) < B[k + 3] / 2 + 0.3) return true; }
       const nn = nrNear(x, z); if (nn.i < 0) return false; const d0 = (((nn.i * T.ds - T.startS) % T.len) + T.len) % T.len;
-      for (const [a, b, sd, rows, , , , , front] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (front ? front + 25 : rows > 10 ? 45 : 25)) return true;
+      for (const [a, b, sd, rows, , , , , front] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (front ? (Array.isArray(front) ? Math.max(...front) : front) + 25 : rows > 10 ? 45 : 25)) return true;
       return false;
     };
     lines(O.fence, p => {
@@ -355,7 +355,7 @@
       }
       return false;
     };
-    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40))), exs = sd[8] && sd[7] !== 'BANTING' ? [0, 12, 24, 36].map(e => sd[8] + e) : [26, 32, 40, 50];   // (a stand set back from the barrier: behind its rear edge)
+    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40))), exs = sd[8] && !SP_KOT[sd[7]] ? [0, 12, 24, 36].map(e => sd[8] + e) : [26, 32, 40, 50];   // (a stand set back from the barrier: behind its rear edge)
       for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, exs); }
 
     /* ---- the banks: small groups of fans on the grass (two to six, a few sitting), their umbrellas up, a run of crowd fences between them
@@ -582,13 +582,17 @@
     return st;
   }
 
+  // the stands moved back to their banks (rbLook's standKot below): the random placement round the lap goes on as if they stood where they were, 2.6 m behind the barrier
+  // (their keep-out circles in js/world-rbring.js; here their old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js). BANTING: phase 3;
+  // DENGKIL and SALAK TINGGI: the user, 24. 12. 2026 (OSM's hillstands begin 61-66 m and 84-89 m from the centre line there)
+  const SP_KOT = { BANTING: [[0, 31, 1000, 28], [0, 31, 1000, 28], [0, 30, 1000, 27], [0, 13, 16, 14, 1000, 4, 1008, 19], [0, 30, 1000, 27], [0, 30, 1000, 27], [0, 30, 1000, 27], [0, 27, 1000, 27], [0, 27, 1000, 27], [0, 9, 12, 14, 1000, 2, 1005, 16], [0, 26, 1000, 26], [0, 26, 1000, 26], [0, 25, 1000, 25], [0, 25, 1000, 25]],
+    DENGKIL: [[0, 21, 1000, 21, 2000, 22, 3000, 26], [0, 21, 1000, 22, 2000, 22, 3000, 26], [0, 21, 1000, 22, 2000, 22, 3000, 26], [0, 21, 1000, 22, 2000, 22, 3000, 26], [0, 22, 1004, 18, 2000, 8, 2011, 11, 3000, 6, 3009, 17], [0, 22, 1000, 22, 2000, 22, 3000, 26], [0, 22, 1000, 22, 2000, 22, 3000, 27], [0, 22, 1000, 22, 2000, 21, 3000, 22], [0, 22, 1000, 22, 2000, 21, 3000, 22], [0, 22, 1000, 22, 2000, 21, 3000, 22], [0, 17, 21, 1, 1000, 22, 2005, 16, 3000, 10, 3014, 8], [0, 22, 1000, 22, 2000, 21, 3000, 22], [0, 22, 1000, 22, 2000, 21, 3000, 23], [0, 22, 1000, 22, 2000, 21, 3000, 23]],
+    'SALAK TINGGI': [[0, 27, 1000, 30, 2000, 30], [0, 27, 1000, 30, 2000, 30], [0, 27, 1000, 30, 2000, 30], [0, 7, 10, 17, 1000, 31, 2000, 5, 2008, 22], [0, 27, 1000, 31, 2000, 30], [0, 27, 1000, 31, 2000, 30], [0, 28, 1000, 31, 2000, 31], [0, 22, 1000, 19, 2000, 20, 3000, 26], [0, 22, 1000, 19, 2000, 20, 3000, 26], [0, 22, 1000, 19, 2000, 20, 3000, 26], [0, 22, 1000, 19, 2000, 20, 3000, 26], [0, 8, 13, 10, 1000, 19, 2000, 20, 3000, 27], [0, 23, 1000, 19, 2000, 20, 3000, 27], [0, 23, 1000, 19, 2000, 20, 3000, 27]] };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
-      // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
-      // (its keep-out circles in js/world-rbring.js; here its old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js)
-      standKot: { BANTING: [[0, 31, 1000, 28], [0, 31, 1000, 28], [0, 30, 1000, 27], [0, 13, 16, 14, 1000, 4, 1008, 19], [0, 30, 1000, 27], [0, 30, 1000, 27], [0, 30, 1000, 27], [0, 27, 1000, 27], [0, 27, 1000, 27], [0, 9, 12, 14, 1000, 2, 1005, 16], [0, 26, 1000, 26], [0, 26, 1000, 26], [0, 25, 1000, 25], [0, 25, 1000, 25]] },
+      standKot: SP_KOT,
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },

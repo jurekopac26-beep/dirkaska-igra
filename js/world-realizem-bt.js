@@ -239,12 +239,14 @@
      loose bands of low clumps, the lawn's own greens; the mown strips, the run-offs and the service roads stay as they are. */
   const rbLush = (id, seed, cols) => chainRb(id, (L, ctx, st) => {
     const P = API.NR, { nrGround, nrLC } = API, { scen } = ctx; if (!T || !P || !nrGround) return; let n = 0;
+    const hide = ctx.naTribuni, none = hide && API.Chunks ? new API.Chunks(256) : null;   // (Sepang's moved stand, js/world-rbring.js naTribuni: a clump on its new footprint is drawn into a container that is never added, so every random draw stays)
     const H = id === 'buriram' && World.buriramHooks, D = H && typeof H.grass === 'function' ? H.grass() : null, cs = D ? cols.map(c => D.tint(c)) : cols;   // (Buriram's dry season, js/world-realizem9.js: the tall grass yellowed too; else js/world-buriram.js's calmer grass)
     rbWalk(ctx, seed, 3.5, 7, 25, (gx, gz, R, clear) => {
       if (nrLC(gx, gz) !== 0) return;
       const k = sstep(0.5, 0.72, P.n1(gx * 0.9 + 310, gz * 0.9 - 150)); if (!(k > 0.1) || R() > 0.25 + 0.7 * k) return;
       for (let q = 0, cnt = 5 + Math.floor(R() * 6); q < cnt; q++) { const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, h = R(), a = R();
         if (nrLC(x, z) !== 0 || !clear(x, z, 5)) { R(); continue; }
+        if (none && hide(x, z, 1)) { tuft(none.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cs[Math.floor(a * cs.length)], R, 0.03), R); continue; }
         tuft(scen.get(x, z), x, nrGround(x, z), z, 0.42 + h * 0.4, 0.15 + h * 0.17, vary(cs[Math.floor(a * cs.length)], R, 0.03), R); n++; }
     });
     st.sopi = n;
