@@ -166,7 +166,7 @@
   // in it, in sight on the whole car; none: in the inner block, as ever
   const outer = (b) => (K, n, m, M) => { if (!m.out) return b(K, n, m, M); IN = {}; try { K.part(m.out, () => { if (m.hatch) hatch(K, m.hatch); b(K, n, m, M); }); } finally { IN = IN0; } };
   // hatch: { x: [x0, x1], w: half width, z: its middle (both sides; one: that side alone), y0, y1: the skin at x0, x1 }: the body's service hatch open under the part (dark, a thin bright edge)
-  const hatch = (K, H) => { const zc = H.z || 0, q = (e, up, col) => { const P = [[H.x[0] - e, H.y0 + up], [H.x[1] + e, H.y1 + up]]; for (const zs of H.z && !H.one ? [-1, 1] : [1]) K.face([[P[0][0], P[0][1], zs * zc - H.w - e], [P[0][0], P[0][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc - H.w - e]], col); };
+  const hatch = (K, H) => { const zc = H.z || 0, k = (H.y1 - H.y0) / (H.x[1] - H.x[0]), q = (e, up, col) => { const P = [[H.x[0] - e, H.y0 - k * e + up], [H.x[1] + e, H.y1 + k * e + up]]; for (const zs of H.z && !H.one ? [-1, 1] : [1]) K.face([[P[0][0], P[0][1], zs * zc - H.w - e], [P[0][0], P[0][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc - H.w - e]], col); };
     q(0.012, 0.004, AL); q(0, 0.006, [0.05, 0.05, 0.055]); };
   for (const [id, b] of [['filter_zraka', filter_zraka], ['cip', cip], ['turbo', turbo], ['akumulator', akumulator], ['vzmeti', vzmeti], ['amortizerji', amortizerji], ['stabilizatorji', stabilizatorji], ['dim_gum', dim_gum]]) DELI.add(id, outer(b));
 })();

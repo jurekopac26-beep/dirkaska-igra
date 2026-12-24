@@ -2605,7 +2605,7 @@ const Render = (function () {
   const OLD_HIDE = {
     rally: { krilo: [[-2.0, -1.3, 1.3, 1.75, 0, 1.05]], ogledala: [[0.5, 0.9, 0.78, 1.0, 0.9, 1.15]], stresna_zajemalka: [[-0.95, -0.3, 1.385, 1.6, 0, 0.3]], antena: [[-0.05, 0.15, 1.385, 2.2, 0.2, 0.4]],
       lovilci_blata: [[0.6, 0.645, 0.16, 0.44, 0.7, 0.93], [-1.56, -1.52, 0.16, 0.44, 0.7, 0.93]], auspuh: [[-2.05, -1.94, 0.355, 0.445, 0.29, 0.43]] },   // (the stock flaps behind all four wheels, the two stock tail pipes)
-    muscle: { auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the four stock tail pipes)
+    muscle: { hauba: [[0.95, 1.62, 0.9, 1.12, 0, 0.23]], auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the stock scoop, in a race; the four stock tail pipes)
     ev: { zarometi: [[2.295, 2.335, 0.425, 0.493, 0.465, 0.775]] },   // (the stock dark lamp clusters under the light bar)
     kaze: { krilo: [[-2.09, -1.7, 0.77, 1.16, 0, 0.82]], ogledala: [[0.66, 0.84, 0.74, 0.9, 0.88, 1.04]], zarometi: [[2.08, 2.22, 0.47, 0.65, 0.31, 0.68]], maska: [[2.1, 2.22, 0.35, 0.52, 0, 0.3]] },   // (the stock wing on its two posts, the mirrors, the lamp boxes, the grille)
   };
@@ -2694,7 +2694,7 @@ const Render = (function () {
       if (gw || sm) v.dl = { low: 0, step: gw ? gw.step : null, smoke: sm ? (k, t) => sm.at(k, t) : null };
     }
     if (typeof DELI !== 'undefined') { if (OLD_WHEELS[M.id] && !o.own) { G0 = b.geometry = Object.assign(G0.clone(), { userData: Object.assign({}, G0.userData) }); } oldFinish(v, M, deli, color); }   // (the garage's body geometry may be the shared one: a copy to write on)
-    const r = oldMountDeli(M, deli, color, o.skip || null); if (!r) return null;
+    const MH = M.def.mounts, r = oldMountDeli(M, deli, color, o.smoke ? Object.keys(MH).filter(id => MH[id].hatch) : o.skip || null); if (!r) return null;   // (in a race the service hatches are shut: oldRoadOff's rule)
     const H = OLD_HIDE[M.id] || {}, boxes = []; for (const id in r.ids) if (H[id]) boxes.push(...H[id]);
     if (boxes.length) { let G = G0; if (!o.own) { G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G; } const pa = G.attributes.position.array;
       for (let i = 0; i < pa.length / 3; i += 3) { const inB = (B) => { for (let j = i; j < i + 3; j++) { const x = pa[j * 3], y = pa[j * 3 + 1], z = Math.abs(pa[j * 3 + 2]); if (x < B[0] || x > B[1] || y < B[2] || y > B[3] || z < B[4] || z > B[5]) return false; } return true; };
@@ -2721,6 +2721,7 @@ const Render = (function () {
     const m = new THREE.Mesh(r.geo, b.material); m.position.copy(b.position); m.quaternion.copy(b.quaternion); m.scale.copy(b.scale); m.castShadow = false; m.raycast = () => { }; m.userData.loft = true; b.parent.add(m);
     v.oldDeli = { mesh: m, ids: r.ids, folded: false, rest: r.geo.attributes.position.array.slice(), off: {} }; return m;
   }
+  const OLD_PANEL = { hood: ['hauba', 'crte', 'nalepke'], trunk: ['crte'] };   // (the race's stock panels of buildParts and the options that lie under them)
   const oldDeliAt = (MO, id, name) => { const i = id.indexOf('@'), e = i < 0 ? id : id.slice(0, i), h = i < 0 ? MO[e] && MO[e].part : id.slice(i + 1); return !!MO[e] && (h === name || (e === 'ogledala' && (name === 'mirrorL' || name === 'mirrorR'))); };   // (does the range id sit on the body's part name)
   // a race's layer with its car's bodywork: a part of the body lost (its panel off: updateParts) takes the options it hosts (def.mounts'
   // part) with it, a pit repair that puts the part back gives them back (repPart); a dent's field moves the layer's vertices as the
@@ -5784,6 +5785,7 @@ const Render = (function () {
     v.car = c; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = c.repairN || 0; v.wheelFix = c.wreck ? c.wreck.fix : 0;
     v.grp.rotation.order = 'YXZ';   // yaw first, then pitch about the car's own lateral axis (slopes/jumps)
     buildParts(v);
+    if (c.deli && !v.kit && !v.fp && v.parts) for (const n in OLD_PANEL) if (v.parts[n] && OLD_PANEL[n].some(id => c.deli[id] && (v.oldDeli && (v.oldDeli.ids[id] || v.oldDeli.ids[id + '@' + n]) || (id === 'hauba' && oldHood(c.m, c.deli))))) { v.parts[n].scale.setScalar(1e-3); v.detDirty = true; }   // (B799: the stock panel lies over the body's own top: out of the way of the garage's bonnet, stripes and stickers on it)
     if (v.oldDeli && Object.keys(v.oldDeli.ids).some(id => id.split('@')[0] === 'ogledala') && v.parts) for (const n of ['mirrorL', 'mirrorR']) if (v.parts[n]) v.parts[n].scale.setScalar(1e-3);   // (the garage's mirrors stand in for the race's stock housings, as in the garage, where the body has none)
     if (atmos.tod !== 'day') beams(v);
     carGlow(v);

@@ -7252,7 +7252,7 @@ const Garage3D = (function () {
   function oldMountFit(v, spec, wreck) {
     const M = spec.M, b = v.body, G0 = b && b.geometry;
     if (wreck || !M || M.kit || !M.def || !M.def.mounts || M.def.mounts.lupina || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldMountFit) return null;   // (lupina: oldDeliFit's bodies)
-    return Render.oldMountFit(v, M, spec.deli, spec.color, { skip: loftDef(M) || M.id === KZ.id ? ['hauba'] : null });   // (KAZE RS: its bonnet is kzSkin's)
+    return Render.oldMountFit(v, M, spec.deli, spec.color, { skip: loftDef(M) || HAUBA_OLD[M.body] || M.id === KZ.id ? ['hauba'] : null });   // (KAZE RS: its bonnet is kzSkin's)
   }
   // (the loft's bonnet on its hinge: across at the windscreen's foot, the nose up; as bonnet()'s for the bay, the prop and the camera)
   function loftBonnet(cv) {

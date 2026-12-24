@@ -10318,8 +10318,8 @@ const Core = (function () {
   // ---- OLD_MOUNTS begin: the garage's places (def.mounts, js/deli.js) of the four old loft bodies, which have no def of their own: BURJA R7 (rally), VIHAR V8
   // (muscle), STRELA EV (ev), KAZE RS (kaze). In the units of their sections (js/render.js BODIES.<body>), from the body's own landmarks (the nose, the
   // cowl, the roof, the tail, the axles where the old wheels stand), to the measure of KOLIBRI's. What a car cannot have is left out,
-  // with its reason in docs/deli/<id>.md: rally and muscle no bonnet yet (their own, awaits the user's answer; KAZE has one), ev no exhaust, no air filter and
-  // no turbo (an electric: no intake, no exhaust gas). Drawn in the garage (js/garage3d.js oldMountFit, Render.oldMountDeli)
+  // with its reason in docs/deli/<id>.md: rally no bonnet here (its own: Render.oldHood), muscle's the race's alone (the garage draws its own, HAUBA_OLD), ev no turbo
+  // (an electric: no exhaust gas; its air filter is the cabin's, B799). Drawn in the garage (js/garage3d.js oldMountFit, Render.oldMountDeli) and in the race
   const OLD_MOUNTS = {
     rally: {
       krilo: {x: -1.45, w: 0.75, part: 'trunk'}, zarometi: {x: 1.9, y0: 0.5, lean: 0, zc: 0.5, yc: 0.5, s: 1}, platisca: {},
@@ -10340,7 +10340,7 @@ const Core = (function () {
     muscle: {
       krilo: {x: -2.24, w: 0.859, part: 'trunk'}, zarometi: {x: 2.36, y0: 0.68, lean: 0, zc: 0.64, yc: 0.68, s: 1}, platisca: {},
       aero: {xf: 2.36, xr: -2.36, w: 0.88, yf: 0.35, yr: 0.36, sill: [-0.998, 1.017], ws: 0.93, ys: 0.29, lipF: [2.3, 0.31, 0.13, 0.05, 1.584], lipR: [-2.3, 0.32, 0.13, 0.045, 1.505], exh: [-0.42, 0.03]},
-      maska: {x: 2.36, y0: 0.68, lean: 0, yc: 0.68, w: 0.768, h: 0.14},
+      hauba: {x0: 0.7, x1: 2.3, w: 0.72, rel: true, knees: [1.6], videz: true}, maska: {x: 2.36, y0: 0.68, lean: 0, yc: 0.68, w: 0.768, h: 0.14},
       zmigavci: {front: {x: 2.363, y: 0.49, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.877, y: 0.74, z: 0.927, host: 'body'}, rear: {x: -2.364, y: 0.5, z: 0.645, part: 'bumperR'}},
       relijske_luci: {bumper: [2.36, 0.43, 0.36], nose: [2.34, 0.76], intake: [2.363, 0.41, 0.92, 0.1], roof: [-0.18, 0.646], pod: [2.35, 0.68, 0.79, 0.66], part: 'bumperF'},
       zadnje_luci: {x: -2.376, zc: 0.41, yc: 0.705, w: 0.3, h: 0.12}, auspuh: {x: -2.39, y: 0.33, z: 0.473, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-2.33, -2.325], glass: -1.98, w: 0.798, part: 'trunk'},
@@ -10366,7 +10366,7 @@ const Core = (function () {
       vrata: {x: [-0.1, 1.061], y: [0.35, 0.7], handle: [0.01, 0.63, 0.969, 0.13, 0.026], win: [[-0.07, 0.07], [1.031, 0.07], [0.36, 0.9], [-0.07, 0.9]], frame: [-0.1, -0.07, 0.9, 0.975]}, zavore: {s: 1.15}, matice: {k: 5, r: 0.259},
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
       nalepke: {side: [[-0.08, 1.041], [1.921, 2.06], [-2.11, -1.83]], y: [0.5, 0.68], hood: {x: [1.18, 1.73], z: [0.3, 0.748]}, roof: {x: [-0.15, 0.28]}}, soncni_pas: {x: [0.34, 0.5], in: 0.074}, zamasek: {x: -0.8, y: 0.6, z: 0.987, r: 0.045},
-      celjusti: {r: [0.097, 0.181], a: [70, 125]}, akumulator: {x: 1.25, y: 0.28, z: 0.46}, cip: {x: 1.2, y: 0.52, z: 0.15}, vzmeti: {in: 0.13, top: 0.69}, amortizerji: {in: 0.13, top: 0.69}, stabilizatorji: {in: 0.13, floor: 0.28},
+      celjusti: {r: [0.097, 0.181], a: [70, 125]}, filter_zraka: {x: 1.94, y: 0.62, z: -0.31, to: [2.14, 0.575, -0.31], far: 0.02, out: 'body', hatch: {x: [1.8, 2.18], w: 0.2, z: -0.31, one: true, y0: 0.732, y1: 0.612}, videz: true}, akumulator: {x: 1.25, y: 0.28, z: 0.46}, cip: {x: 1.2, y: 0.52, z: 0.15}, vzmeti: {in: 0.13, top: 0.69}, amortizerji: {in: 0.13, top: 0.69}, stabilizatorji: {in: 0.13, floor: 0.28},
       dim_gum: {},
     },
     kaze: {
