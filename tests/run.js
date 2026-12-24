@@ -277,7 +277,7 @@ const PREGLED = 'deli-pregled.test.js', PREGLED_ID = /^deli-pregled\.([a-z0-9]+)
 NODE_SECS[PREGLED] = 163;
 function pregledi(files) {
   const ids = files.map(f => (/^js\/cars\/([a-z0-9]+)\.js$/.exec(f) || [])[1]).filter(id => id && id !== 'kolibri');
-  return [...new Set(ids)].filter(id => { try { return /\bmounts\s*[:=]/.test(require('fs').readFileSync(path.join(__dirname, '..', 'js', 'cars', id + '.js'), 'utf8')); } catch (e) { return false; } })
+  return [...new Set(ids)].filter(id => { try { const s = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'cars', id + '.js'), 'utf8'); return /\bmounts\s*[:=]/.test(s) && new RegExp("\\bid:\\s*'" + id + "'").test(s); } catch (e) { return false; } })   // (the file's own vehicle: js/cars/promet.js holds the traffic's rows, no vehicle »promet«)
     .map(id => { const t = `deli-pregled.${id}.test.js`; NODE_SECS[t] = NODE_SECS[PREGLED]; return t; });
 }
 const stem = (f) => path.basename(f).replace(/\.test\.m?js$/, '').replace(/\.[^.]+$/, '').toLowerCase();

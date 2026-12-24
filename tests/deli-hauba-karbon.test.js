@@ -16,9 +16,11 @@ const LO = 0.17, HI = 0.30, OPTS = [9, 10, 11, 12, 16];
 
 const low = [], none = [], mean = [];
 for (const M of CARS) for (const k of OPTS) {
-  const T = R.kitTry(M.id, null, { hauba: k }, false); if (!T || T.status !== 'ok') { none.push(M.id + ' ' + k + ' ' + (T ? T.status : 'none')); continue; }
-  const g = T.geo, P = g.attributes.position.array, K = g.attributes.color.array; let all = 0, grey = 0, sum = 0;
-  for (const [a, b] of (g.userData.deli || {}).hauba || []) for (let v = a; v < b; v += 3) { const o = v * 3;
+  // (an old body has no kit: Render.oldDeli lays the fitted parts over it, the bonnet alone here, so all of that geometry is the part)
+  const O = M.kit ? null : R.oldDeli(M, { hauba: k }, 0xc0392b, true, true), T = M.kit ? R.kitTry(M.id, null, { hauba: k }, false) : null;
+  if (M.kit ? !T || T.status !== 'ok' : !O || !O.geo) { none.push(M.id + ' ' + k + ' ' + (T ? T.status : 'none')); continue; }
+  const g = M.kit ? T.geo : O.geo, P = g.attributes.position.array, K = g.attributes.color.array; let all = 0, grey = 0, sum = 0;
+  for (const [a, b] of M.kit ? (g.userData.deli || {}).hauba || [] : [[0, P.length / 3]]) for (let v = a; v < b; v += 3) { const o = v * 3;
     const ux = P[o + 3] - P[o], uy = P[o + 4] - P[o + 1], uz = P[o + 5] - P[o + 2], vx = P[o + 6] - P[o], vy = P[o + 7] - P[o + 1], vz = P[o + 8] - P[o + 2];
     const ar = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2, l = (Math.max(K[o], K[o + 1], K[o + 2]) + Math.min(K[o], K[o + 1], K[o + 2])) / 2;
     all += ar; if (l >= LO && l <= HI) { grey += ar; sum += ar * l; } }
