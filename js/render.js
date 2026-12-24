@@ -4695,7 +4695,7 @@ const Render = (function () {
   function floodLook() {
     if (!flood) return;
     const L = lit() ? EXT.vecer.look(todK, curTrack.def, tierNow) : { k: lampK(), bare: false, glow: 1, refl: 1 }, C = flood.halo.geometry.attributes.pcolor;
-    flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.poles.visible = flood.heads.visible = flood.halo.visible = !L.bare; flood.refl = L.bare ? 0 : L.refl;   // (refl: the wet road's reflections of the lamps, updateCars)
+    flood.op = flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.poles.visible = flood.heads.visible = flood.halo.visible = !L.bare; flood.refl = L.bare ? 0 : L.refl;   // (refl: the wet road's reflections of the lamps, updateCars)
     if (flood.hk !== L.glow) { flood.hk = L.glow; for (let j = 0; j < flood.ha.length; j++) C.array[j * 4 + 3] = flood.ha[j] * L.glow; C.needsUpdate = true; }   // (the glows: a real track's a little fainter in the evening)
   }
   // the open roads' signs at dusk and at night: their faces shine in the headlights (World's roadside: the static mesh, Render's knockable ones)
@@ -7981,8 +7981,10 @@ const Render = (function () {
     }
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
     glows.end();
+    const FW = flood && world && world.floodLook && world.floodLook.wet;   // (a world's own look of its lamps on a wet road: [the pools', their reflections' share of their strength]; dry and without it as ever)
+    if (FW) flood.pools.material.opacity = flood.op * (1 - (1 - FW[0]) * wk);
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
-      const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl;
+      const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl * (FW ? FW[1] : 1);
       for (let k = 0; k < F.length; k += 3) { const dx = F[k] - cx, dz = F[k + 2] - cz; if (dx * dx + dz * dz < 160 * 160) streaks.add(F[k], F[k + 1], F[k + 2], 1.0, 0.8, 0.52, a, 1.8, 12, k * 0.13); }
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)

@@ -1,20 +1,25 @@
 // Rastro da Serra on a rainy night: the road ahead of the car never washes out to a near-white spot (24. 12. 2026: the street lamps' pools
-// and the headlights' beam add up, and the wet night's bloom on top of them). The road 4-30 m ahead, from behind the car, around 500 m and
-// 1500 m past the start: its brightest place and how much of it is brighter than LIGHT (0..255); the pools' strength kept down in the world.
+// and the headlights' beam add up, the lamp's reflection in the wet road and the wet night's bloom on top of them). The road 4-30 m ahead,
+// from behind the car: its brightest place and how much of it is brighter than LIGHT (0..255); the pools' strength kept down in the world.
+// PLACES: where a pool's middle lies in the brightest part of the beam, about 12 m ahead of the car (480 m the worst of all).
 //   node tests/browser/rastro-lisa.test.mjs
+//   VSE=1 node tests/browser/rastro-lisa.test.mjs   every 60 m of the road (about 2 min; not where a gantry's board hangs in front of it)
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const T = checker('rastro: no white spot on the road'), PLACES = [500, 560, 1470, 1500], LIGHT = 200, MAX = 215;
+const T = checker('rastro: no white spot on the road'), PLACES = [60, 306, 480, 500, 560, 1080, 1320, 1470, 1500, 2580], LIGHT = 200, MAX = 215;
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 0, camera: 'chase', weather: 'dry', tod: 'night', season: 'summer' }, { width: 640, height: 360 }, { seed: 11 });
   await page.goto(srv.base + '/index.html?proga=rastro&t=0.5&vreme=dez');
   await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 180000 });
-  const st = await page.evaluate(() => { window.__game.pause(); Render.resize(); return { tod: Render.atmos.tod, rain: window.__game.race.rain, k: (Render.world.floodLook || {}).k, beam: !!Render.viewOf(window.__game.race.player).beam }; });
+  const st = await page.evaluate(() => { window.__game.pause(); Render.resize(); return { tod: Render.atmos.tod, rain: window.__game.race.rain, k: (Render.world.floodLook || {}).k, wet: (Render.world.floodLook || {}).wet, beam: !!Render.viewOf(window.__game.race.player).beam }; });
   T.check('a rainy night, the headlights on', st.tod === 'night' && st.rain > 0 && st.beam, JSON.stringify(st));
   T.check('the lamps\' pools of light at 0.55 of the usual strength at most', st.k > 0 && st.k <= 0.55, 'k ' + st.k);
-  for (const m of PLACES) {
+  T.check('on the wet road the pools and the lamps\' reflections weaker still', !!st.wet && st.wet[0] <= 0.65 && st.wet[1] <= 0.35, 'wet ' + st.wet);
+  const all = process.env.VSE ? await page.evaluate(() => { const T = window.__game.race.track, L = T.finishS - T.startS, G = (T.def.cps || []).map(q => T.nearestIdx(q[0], q[1]) * T.ds - T.startS).concat(L), out = [];
+    for (let m = 60; m < L; m += 60) if (!G.some(g => g - m > 0 && g - m < 60)) out.push(m); return out; }) : PLACES;
+  for (const m of all) {
     const r = await page.evaluate(([m, LIGHT]) => {
       const R = window.__game.race, T = R.track, P = R.player, s = T.startS + m, i = T.idx(s), off = T.rl ? T.rl[i] : 0;
       P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s;
