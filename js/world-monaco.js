@@ -81,7 +81,7 @@
     if (API.rsFar && D.far) out.dyn.far = API.rsFar(root, D.far, 'summer', 6, (h, dd) => { const c = h < 140 ? [0.7, 0.67, 0.6] : h < 620 ? [0.42, 0.48, 0.34] : [0.62, 0.6, 0.55], f = (1 - Math.exp(-dd / 30000)) * 0.85; return c.map((v, k) => lerp(v, [0.74, 0.8, 0.88][k], f)); });
 
     /* ---- zelenice: prekrivna mreža čez trikotnike tal, ki so v celoti trata ali gozd ---- */
-    if (GM) { const W = GM.nx + 1, p = GM.pos, V = (k) => [p[k * 3], p[k * 3 + 1] + 0.07, p[k * 3 + 2]], q = new Uint8Array(W * (GM.nz + 1));
+    if (GM) { const W = GM.nx + 1, p = GM.pos, V = (k) => [p[k * 3], p[k * 3 + 1] + 0.09, p[k * 3 + 2]], q = new Uint8Array(W * (GM.nz + 1));
       for (let k = 0; k < q.length; k++) { const x = p[k * 3], z = p[k * 3 + 2], c = lcAt(x, z); q[k] = (c === 1 || c === 2) && p[k * 3 + 1] > 0.5 && clr(x, z) > 1.2 ? c : 0; }
       const C = (k) => { const m = 0.9 + ((k * 7919) % 13) / 13 * 0.2; return q[k] === 2 ? [0.62 * m, 0.78 * m, 0.56 * m] : [0.95 * m, 1.02 * m, 0.82 * m]; }, U = (k) => [p[k * 3] / 6, -p[k * 3 + 2] / 6];
       const tri = (a, b, c) => { if (q[a] && q[b] && q[c]) grs.get(p[a * 3], p[a * 3 + 2]).triUp(V(a), V(b), V(c), [C(a), C(b), C(c)], [U(a), U(b), U(c)]); };
@@ -129,6 +129,56 @@
       for (let k = 0; k + 1 < S.length; k++) { const a = S[k], b = S[k + 1]; if (!a || !b) continue; const g = far.get(a[1][0], a[1][2]); g.quadUp(a[0], b[0], b[1], a[1], [col, col, col, col]); g.quadUp(a[1], b[1], b[2], a[2], [col, col, col, col]); } };
     for (const r of D.roads) ribbon(r[1], Math.max(3.2, r[0] / 10), vary([0.34, 0.34, 0.36], R, 0.08), 0.13);
     for (const r of D.steps) ribbon(r[1], Math.max(2, r[0] / 10), vary([0.74, 0.71, 0.65], R, 0.06), 0.16);
+
+    /* ---- tla ob cesti: površine po OSM (peš površine in trgi v kamnitem tlaku, parkirišča in dvorišča v asfaltu, igrišča), položene na trikotnike mreže tal; robnik po obodu; pločnik za ograjo ---- */
+    const pav = new Chunks(440, true);
+    if (GM) { const W = GM.nx + 1, gp = GM.pos, gc = GM.cell, Y = (k) => gp[k * 3 + 1];
+      // osnovna tla (ulice, dvorišča): droben siv beton brez fug namesto tlaka povsod
+      { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), im = g2.createImageData(128, 128), Rt = rng(5131);
+        for (let k = 0; k < 16384; k++) { const i = k & 127, j = k >> 7, v = 205 + (Rt() - 0.5) * 30 + Math.sin(i * TAU / 128 + 1) * Math.sin(j * TAU / 128 + 2) * 4; im.data[k * 4] = v; im.data[k * 4 + 1] = v; im.data[k * 4 + 2] = v; im.data[k * 4 + 3] = 255; }
+        g2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
+        if (out.ground) { out.ground.material.map = t; out.ground.material.needsUpdate = true; } }
+      const clip = (poly, ax, az, bx, bz) => { const o = [], ex = bx - ax, ez = bz - az;   // ostane del levo od a→b
+        for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], dp = ex * (p[1] - az) - ez * (p[0] - ax), dq = ex * (q[1] - az) - ez * (q[0] - ax);
+          if (dp >= 0) o.push(p); if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) { const t = dp / (dp - dq); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
+      // trikotnik (a, b, c) v tlorisu položi na mrežo tal: obrezan na polovice celic, višina iz ravnine trikotnika tal + dvig
+      const drapeTri = (a, b, c, lift, col, us, ch, ok) => { if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) { const t = b; b = c; c = t; }
+        const i0 = clamp(Math.floor((Math.min(a[0], b[0], c[0]) - GM.x0) / gc), 0, GM.nx - 1), i1 = clamp(Math.floor((Math.max(a[0], b[0], c[0]) - GM.x0) / gc), 0, GM.nx - 1), j0 = clamp(Math.floor((Math.min(a[1], b[1], c[1]) - GM.z0) / gc), 0, GM.nz - 1), j1 = clamp(Math.floor((Math.max(a[1], b[1], c[1]) - GM.z0) / gc), 0, GM.nz - 1);
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x0 = GM.x0 + i * gc, z0 = GM.z0 + j * gc, A = j * W + i, yA = Y(A), yB = Y(A + 1), yC = Y(A + W), yD = Y(A + W + 1);
+          for (let h = 0; h < 2; h++) { let q = h ? [[x0 + gc, z0], [x0 + gc, z0 + gc], [x0, z0 + gc]] : [[x0, z0], [x0 + gc, z0], [x0, z0 + gc]];
+            q = clip(q, a[0], a[1], b[0], b[1]); if (q.length < 3) continue; q = clip(q, b[0], b[1], c[0], c[1]); if (q.length < 3) continue; q = clip(q, c[0], c[1], a[0], a[1]); if (q.length < 3) continue;
+            let cx = 0, cz = 0, lo = 1e9; const v = q.map(([x, z]) => { const u = (x - x0) / gc, w = (z - z0) / gc, y = h ? yB * (1 - w) + yC * (1 - u) + yD * (u + w - 1) : yA * (1 - u - w) + yB * u + yC * w; cx += x; cz += z; lo = Math.min(lo, y); return [x, y + lift, z]; });
+            cx /= q.length; cz /= q.length; if (lo < 0.5 || (ok && !ok(cx, cz))) continue;
+            const g = ch.get(cx, cz), uv = us ? v.map((p) => [(p[0] * us[0] + p[2] * us[1]), (p[2] * us[0] - p[0] * us[1])]) : null;
+            for (let k = 1; k + 1 < v.length; k++) g.triUp(v[0], v[k], v[k + 1], [col, col, col], uv ? [uv[0], uv[k], uv[k + 1]] : undefined); } } };
+      const drape = (pts, lift, col, us, ch, ok) => { for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) drapeTri(pts[f[0]], pts[f[1]], pts[f[2]], lift, col, us, ch, ok); };
+      // robnik: nizek kamnit trak po lomljenki (vzorčen na ~3 m, po tleh)
+      const KC = [0.8, 0.79, 0.76], KS = [0.6, 0.59, 0.57];
+      const kerb = (line, w, h, ok) => { let prev = null;
+        for (let e = 0; e + 1 < line.length; e++) { const a = line[e], b = line[e + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const m = Math.max(1, Math.ceil(L / 3)), nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2;
+          for (let s = 0; s <= m; s++) { const x = lerp(a[0], b[0], s / m), z = lerp(a[1], b[1], s / m), y = inB(x, z, 1) ? Math.max(gmAt(x - nx, z - nz).y, gmAt(x + nx, z + nz).y) : -9;
+            const cur = y < 0.6 || !ok(x, z) ? null : { l: [x - nx, y + h, z - nz], r: [x + nx, y + h, z + nz], y };
+            if (s && prev && cur) { const g = far.get(x, z), mid = [(prev.l[0] + cur.r[0]) / 2, y, (prev.l[2] + cur.r[2]) / 2];
+              g.quadUp(prev.l, cur.l, cur.r, prev.r, [KC, KC, KC, KC]);
+              g.quadO([prev.l[0], prev.y - 0.2, prev.l[2]], [cur.l[0], cur.y - 0.2, cur.l[2]], cur.l, prev.l, KS, mid); g.quadO([prev.r[0], prev.y - 0.2, prev.r[2]], [cur.r[0], cur.y - 0.2, cur.r[2]], cur.r, prev.r, KS, mid); }
+            prev = cur; } } };
+      const PV = (D.paved || []).map((pv) => { const pts = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < pv[1].length; k += 2) { const x = pv[1][k] / 10, z = pv[1][k + 1] / 10; pts.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return { k: pv[0], pts, x0, x1, z0, z1 }; });
+      const inPav = (x, z) => { for (const p of PV) if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inPoly(p.pts, x, z)) return p.k; return 0; };
+      const free = (x, z) => !overTun(x, z, 38);
+      for (const p of PV) { if (p.pts.length < 3) continue;
+        if (p.k === 2) drape(p.pts, 0.05, vary([1.0, 0.98, 0.93], R, 0.04), [1 / 14, 0], pav, free);
+        else drape(p.pts, 0.06, p.k === 1 ? vary([0.33, 0.33, 0.35], R, 0.06) : [0.3, 0.5, 0.42], null, far, free);
+        kerb(p.pts.concat([p.pts[0]]), 0.3, 0.12, (x, z) => clr(x, z) > 2.9 && free(x, z) && !inBld(x, z, 0) && dg(x, z) < 220); }
+      // pločnik tik za ograjo na obeh straneh (OSM: sidewalk/footway=sidewalk ob ulicah proge), svetle drobne plošče, robnik na zunanjem robu; ne v predoru
+      const SW = 2.6, sc = [0.93, 0.92, 0.9], st = Math.max(1, Math.round(3 / T.ds));
+      for (const sd of [-1, 1]) { let prev = null; const edge = [];
+        for (let i = 0; i <= T.N; i += st) { const k = i % T.N, s = k * T.ds, bar = sd > 0 ? T.br[k] : T.bl[k], o0 = sd * (bar + 0.2), o1 = sd * (bar + SW);
+          const cur = s > P.ts0 - 10 && s < P.ts1 + 10 ? null : [[T.px[k] + T.nx[k] * o0, T.pz[k] + T.nz[k] * o0], [T.px[k] + T.nx[k] * o1, T.pz[k] + T.nz[k] * o1]];
+          if (prev && cur) { drapeTri(prev[0], cur[0], cur[1], 0.11, sc, [1 / 5, 0], pav); drapeTri(prev[0], cur[1], prev[1], 0.11, sc, [1 / 5, 0], pav); }
+          if (cur) edge.push(cur[1]); else if (edge.length) { edge.push(null); } prev = cur; }
+        let run = []; const flush = () => { if (run.length > 1) kerb(run, 0.26, 0.2, (x, z) => inPav(x, z) !== 2 && !inBld(x, z, 0.3) && clr(x, z) > SW - 0.6); run = []; };
+        for (const q of edge) { if (q) run.push(q); else flush(); } flush(); }
+    }
 
     /* ---- zidovi, oporni zidovi, žive meje, ograje, obzidje ---- */
     const WK = { 0: [1.6, 0.4, [0.84, 0.8, 0.72]], 1: [2.4, 0.5, [0.8, 0.75, 0.66]], 2: [1.5, 0.9, [0.22, 0.42, 0.2]], 3: [1.2, 0.12, [0.3, 0.32, 0.32]], 4: [7, 1.6, [0.78, 0.72, 0.62]] };
@@ -275,6 +325,7 @@
     const grp = new THREE.Group(); root.add(grp);
     facN.addTo(grp, mF, true, true); facF.addTo(grp, mF, false, false); far.addTo(grp, mV, false, true);
     grs.addTo(grp, new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), false, true);
+    pav.addTo(grp, new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), false, true);
     if (!facB.empty) { const m = new THREE.Mesh(facB.geometry(), new THREE.MeshLambertMaterial({ map: tex.facadeBal || tex.facade, vertexColors: true })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
 

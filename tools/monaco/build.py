@@ -211,6 +211,22 @@ def polys(sel, maxd, simp=0.8, cut=None):
 GK = lambda t: 2 if t.get('natural') in ('wood', 'scrub') or t.get('landuse') == 'forest' else 1 if t.get('leisure') in ('park', 'garden') or t.get('landuse') in ('grass', 'village_green', 'flowerbed', 'recreation_ground') or t.get('natural') == 'grassland' else 3 if t.get('natural') in ('beach', 'sand') else 4 if t.get('natural') in ('bare_rock', 'scree') else None
 greens = polys(GK, 650, 1.0, COR)
 pools = [(v, q) for v, q, t in polys(lambda t: 1 if t.get('leisure') == 'swimming_pool' and not under(t) else None, 330, 0.5, COR4) if not in_house(q.centroid.coords[0]) and q.area > 20]
+# the ground's surfaces beside the road: 1 asphalt (car parks, service yards), 2 stone paving (pedestrian areas, squares), 3 sports grounds and playgrounds
+def PK(t):
+    if under(t) or t.get('building') or t.get('parking') in ('underground', 'multi-storey', 'rooftop'): return None
+    if t.get('amenity') == 'parking' or (t.get('highway') in ('service', 'residential', 'unclassified', 'tertiary') and t.get('area') == 'yes'): return 1
+    if t.get('highway') in ('pedestrian', 'footway') or t.get('place') == 'square': return 2
+    if t.get('leisure') in ('pitch', 'playground'): return 3
+    return None
+paved = []
+for v, q, t in polys(PK, 230, 0.5, COR):
+    q = q.difference(seaP)
+    for g in (q.geoms if isinstance(q, MultiPolygon) else [q]):
+        if isinstance(g, Polygon) and g.area > 25: paved.append((v, Polygon(g.exterior)))
+paved.sort(key=lambda a: (a[0] != 2, -a[1].area))      # drawn in this order: paving first, then asphalt and sports grounds over it
+if os.environ.get('MC_LIST'):
+    for v, q in paved:
+        c = np.array(q.centroid.coords[0]); iq, dq, _ = GL.sd(c); print('paved', v, round(q.area), 'm', int(iq[0]) * TR['ds'], 'lat', round(float(dq[0])), 'pts', len(q.exterior.coords))
 # the piers: areas as they are, lines by their width; only what stands in the game's sea
 piers = []
 for k, wv in WAYS.items():
@@ -343,6 +359,7 @@ D['roads'] = [[q1(w), flat(P)] for w, P in roads]
 D['steps'] = [[q1(w), flat(P)] for w, P in steps]
 D['walls'] = [[v, flat(P)] for v, P in walls]
 D['pools'] = [flat(ring_of(q)) for v, q in pools]
+D['paved'] = [[v, flat(ring_of(q))] for v, q in paved]
 D['piers'] = [[k, flat(ring_of(p))] for k, p in piers]
 D['boats'] = [v for b in boats for v in (q1(b[0]), q1(b[1]), q1(b[2]), int(round(math.degrees(b[3]))))]
 D['trees'] = [v for t in trees for v in (q1(t[0]), q1(t[1]), t[2])]
@@ -355,7 +372,7 @@ HEAD = """/* Monte Carlo (theme 'monaco'): the town round the road for js/world-
    OpenStreetMap (ODbL) bent onto the game's road, Copernicus DEM GLO-30 for the ground. Lengths in decimetres, x east, z south.
    dem: the ground (bytes * step m above the sea, 14 m cells); lc: land cover (7 m cells, run-length: 0 town, 1 lawns and gardens, 2 woods,
    3 beach, 4 rock); sea: the sea's outline; bld [x0, z0, height, kind (0 house, 1 church, 2 tower, 3 roof; +8 over the tunnel), outline from
-   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; piers
+   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; paved [1 asphalt yard or parking, 2 stone paving, 3 pitch or playground, ring]; piers
    [1 breakwater, outline]; boats x, z, length, heading (degrees); trees x, z, kind (0 broadleaf, 1 palm, 2 pine); lamps x, z; furn x, z, kind (0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue); cross: zebra crossings, whole metres along the lap from the start line; ring: the
    horizon (the tangent of the highest ground's angle by direction, from x, z). */
 """

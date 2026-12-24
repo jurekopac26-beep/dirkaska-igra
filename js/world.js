@@ -1548,7 +1548,7 @@ const World = (function () {
           const sh = shoreFO(x, z);
           if (sh < 7) { const t = sstep(7, 1.5, sh); r = lerp(r, 1.45, t); g = lerp(g, 1.2, t); b = lerp(b, 1.25, t); }   // pale stony bank along the lake
           if (sh < 0) { const t = sstep(0, -6, sh); r = lerp(r, 0.28, t); g = lerp(g, 0.45, t); b = lerp(b, 0.7, t); } }   // lake bed
-        if (THEME === 'monaco') { r *= 0.86; g *= 0.8; b *= 0.72; if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } else if (MCD) { const q = World.monaco.lc(x, z); if (q === 3) { r *= 1.25; g *= 1.15; b *= 0.9; } else if (q === 4) { r *= 0.9; g *= 0.88; b *= 0.86; } } }
+        if (THEME === 'monaco') { if (MCD) { r *= 0.6; g *= 0.6; b *= 0.61; } else { r *= 0.86; g *= 0.8; b *= 0.72; } if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } else if (MCD) { const q = World.monaco.lc(x, z); if (q === 3) { r *= 1.25; g *= 1.15; b *= 0.9; } else if (q === 4) { r *= 0.9; g *= 0.88; b *= 0.86; } } }
         if (THEME === 'mountain') {
           const nb = macro(x, z);
           r = 0.34 + nb * 0.12; g = 0.44 + nb * 0.12; b = 0.24 + nb * 0.08;   // alpine green
