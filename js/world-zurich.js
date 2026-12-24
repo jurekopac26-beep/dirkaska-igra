@@ -287,6 +287,14 @@
       const v = ii.map((i, k) => { let m = 0; for (let q = Math.max(0, k - 5); q <= Math.min(ii.length - 1, k + 5); q++) m = Math.max(m, D[ii[q]]); return m; });
       ii.forEach((i, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 2); q <= Math.min(ii.length - 1, k + 2); q++) { s += v[q]; c++; } D[i] = s / c; });
     }
+    // the race's lamps by the road at night (js/render.js floodlights, every 30 m by turns left and right): where a house stands in the usual place,
+    // nearer the barrier or on the other side of the road
+    const lampPole = (k, i) => { const s0 = k % 2 ? 1 : -1; let d0 = 0;
+      for (const s of [s0, -s0]) { const e = Math.max(T.w, Math.min(s > 0 ? T.br[i] : T.bl[i], T.w + 6)); if (s === s0) { d0 = s * (e + 1.2); if (onBridgeS(i * ds)) break; }
+        for (const a of [1.2, 0.8, 0.45]) { const d = s * (e + a), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d; if (!inBld(x, z) && !inBld(x + 0.6, z) && !inBld(x - 0.6, z) && !inBld(x, z + 0.6) && !inBld(x, z - 0.6)) {
+          let w = 0; for (const o of [0.8, 1.4, 2, 2.6]) if (inBld(x + T.nx[i] * s * o, z + T.nz[i] * s * o)) { w = o; break; } return [s, d, w ? 1.6 + w * 1.2 : 5.5]; } } }   // (by a wall a smaller glow: a full one would end on it in a hard line)
+      return [s0, d0]; };
+    out.floodLook.pole = lampPole;
     const inDeck = (n) => underBridge(n) && n.lat > -(deckL[n.i] + 1.0) && n.lat < deckR[n.i] + 1.0;   // (under the widened deck, its edges and a metre)
     P.pad = (x, z, h) => { if (isWater(x, z)) h = Math.min(h, LAKE - 1.8 - Math.min(edgeD(x, z), 40) * 0.04); return h; };
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
@@ -1834,7 +1842,7 @@
         const r = Math.min(6.5, Math.max(0, edgeD(x, z) - 0.4)); if (r < 2) continue;
         const gx = (nrGround(x + 2, z) - nrGround(x - 2, z)) / 4, gz = (nrGround(x, z + 2) - nrGround(x, z - 2)) / 4; if (Math.hypot(gx, gz) > 0.35) continue;
         put(x, g + 0.1, z, 0, r * 2, 0.42, 0, gx, gz, 0); }
-      for (let k = 0, n = Math.floor(L / 30); k < n; k++) { const i = T.idx(k * 30 + 10), sd = k % 2 ? 1 : -1, d = sd * (Math.max(T.w, Math.min(sd > 0 ? T.br[i] : T.bl[i], T.w + 6)) + 1.2), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;   // (as Render's floodlights place them)
+      for (let k = 0, n = Math.floor(L / 30); k < n; k++) { const i = T.idx(k * 30 + 10), d = lampPole(k, i)[1], x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;   // (as Render's floodlights place them)
         if (byWater(x, z, 30)) put(x, T.hy[i] + 8.7, z, 2, 1.2, 1, hs(k), 0, 0, 0); }
       let run = 0, nWin = 0;
       for (const [ax, az, bx, bz] of ED) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz); if (l < 0.01) continue; run += l; if (run < 9) continue; run = 0; if (nrDist(ax, az) > 200) continue;
