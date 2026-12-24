@@ -99,12 +99,29 @@ Meritev risanja, kamera za avtom, 123 mest na 50 m, suho: prej največ 154 klice
 | 5200 m, zameti | ![prej](../slike/pikes-demo-2412/zameti-5200m-pred.webp) | ![potem](../slike/pikes-demo-2412/zameti-5200m-po.webp) |
 | 5500 m, zameti | ![prej](../slike/pikes-demo-2412/zameti-5500m-pred.webp) | ![potem](../slike/pikes-demo-2412/zameti-5500m-po.webp) |
 
+### Teren ob cesti po javnem višinskem modelu
+
+Odločitev (tabla #2098, 24. 12.): teren ob cesti po javnem višinskem modelu, cesta in vožnja ostaneta enaki. Velja za asfalt in makadam (`js/world-pikes.js` je skupen).
+
+- **Vir**: os ceste iz OSM (© OpenStreetMap contributors, ODbL), višine Copernicus DEM GLO-30. `tools/pikes/teren.py` vzame zadnjih 19.990 m ceste pod vrhom, na 205 postajah prebere višino tal 20, 40, 70, 110, 180 in 300 m levo in desno od osi ter zapiše razliko do ceste (tabela `PKDEM`). Vzdolž proge se prenese po deležu poti, kot višinski profil; prečne razdalje so v resničnih metrih.
+- **V igri**: `pkPrep` iz tabele naredi mrežo `P.ts` (koliko so tla ob cesti nad ali pod trendom ceste), `pkFar` jo prišteje trendu `P.th`. Stari ročni člen (vzhodno pobočje pada, zahodno raste) je odstranjen. Znotraj pregrad in na prvem metru za njimi `pkFar` ne sodeluje, zato so os, višina, širina, bankine in trki nespremenjeni.
+- **Meritev** (`tools/pikes/teren-igra.mjs`, srednja višina tal 30 in 60 m od osi na vsakih 200 m, primerjava z modelom): napačno obrnjenih strani (v resnici pobočje navzgor, v igri navzdol ali obratno) prej 22 od 62, potem 6 od 62; srednja razlika pri 60 m prej 19,6 m, potem 8,1 m. Na 50 m: prej 99 od 246, potem 35 od 246. Makadam: enako, 6 od 62 in 8,1 m.
+- **Kar ostane**: vseh 6 preostalih obrnjenih strani (2600 L, 3200 D, 3400 L, 5200 D, 5600 L in D) leži ob sosednjem kraku lastne ceste igre. Lasnice so v igri drugje kot v resnici (dirka je 3,27-krat krajša), zato tam višino tal določa cesta igre in resničnega prereza ni mogoče upoštevati brez spremembe osi.
+- **Posledice**: potok Cove Creek (3568 m) teče po novi vpadnici; šotori, vozila in zastavice ob progi so prerazporejeni, ker je njihova postavitev odvisna od tal. Klici risanja in oglišča (telefon, `tests/browser/perf.test.mjs`): asfalt povprečno 134 / največ 170 klicev in 384 / 483 tisoč oglišč (prej 133 / 168 in 372 / 462), makadam 131 / 144 in 457 / 524 tisoč (prej 130 / 141 in 437 / 515); meja 300 klicev in 900 tisoč oglišč. Golden slike in `perf.json` za obe progi se spremenijo; posodobi jih Združevanje.
+
+| Mesto | Prej | Potem |
+|---|---|---|
+| 600 m, gozd | ![prej](../slike/pikes-demo-2412/teren-pikes-600m-pred.webp) | ![potem](../slike/pikes-demo-2412/teren-pikes-600m-po.webp) |
+| 3590 m, Cove Creek | ![prej](../slike/pikes-demo-2412/teren-pikes-3590m-pred.webp) | ![potem](../slike/pikes-demo-2412/teren-pikes-3590m-po.webp) |
+| 3900 m, nad gozdno mejo | ![prej](../slike/pikes-demo-2412/teren-pikes-3900m-pred.webp) | ![potem](../slike/pikes-demo-2412/teren-pikes-3900m-po.webp) |
+| 5900 m, pod vrhom | ![prej](../slike/pikes-demo-2412/teren-pikes-5900m-pred.webp) | ![potem](../slike/pikes-demo-2412/teren-pikes-5900m-po.webp) |
+| makadam, 1700 m | ![prej](../slike/pikes-demo-2412/teren-pikesg-1700m-pred.webp) | ![potem](../slike/pikes-demo-2412/teren-pikesg-1700m-po.webp) |
+
 Kar resničnemu kraju še manjka in v tej veji ni spremenjeno:
 
-- **Teren ob cesti** (d12-pikes-teren): odločitve ni v `docs/vprasanja.md` ne v `docs/odlocitve.md`, zato ni izveden. Slik A/B ni mogoče narediti brez izvedbe: stranski nagibi so v igri narejeni ročno, izmerjenih prerezov iz javnega višinskega modela v repozitoriju ni.
-- **Desno parkirišče pri Glen Cove** (kartica 318): odločeno pogojno »ko je teren urejen«, zato čaka na teren.
+- **Desno parkirišče pri Glen Cove** (kartica 318): odločeno pogojno »ko je teren urejen«; teren je zdaj urejen (spodaj), parkirišče je naslednji korak.
 - **Center za obiskovalce na vrhu** ostane levo: na desni strani za ciljem stoji postaja zobate železnice, pod centrom je poravnana ploščad terena, na isto mesto so vezani časomerilni stolp, parkirišče, obiskovalci in stara hiša na makadamu. Premik je preureditev celega vrha, ne popravek videza.
-- **Melišča** (OSM `natural=scree`: desno pri približno 2946, 3112 in 3400 m, levo pri 3625 m): poskus z obstoječimi pahljačami grušča je od 20 mest postavil 2; drugod so ograje in tabori gledalcev ali pa je teren raven. Ni v kodi; pride s terenom.
+- **Melišča** (OSM `natural=scree`: desno pri približno 2946, 3112 in 3400 m, levo pri 3625 m): poskus z obstoječimi pahljačami grušča je od 20 mest postavil 2; drugod so ograje in tabori gledalcev ali pa je teren raven. Ni v kodi; naslednji korak po terenu.
 - **Gozdna meja po meritvah** je v odprtem #1581, ki ga v osnovi te veje ni.
 - **Golden**: zaradi barve zametov in napisov je potreben `pikes` in `pikesg` (svet je skupen); samo `golden.yml`.
 
