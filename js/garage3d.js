@@ -5420,8 +5420,11 @@ const Garage3D = (function () {
     if (!spec.brezDetajla && typeof GarazaOsnova !== 'undefined') GarazaOsnova.dodaj(THREE, cv, { plast: NOREFL });
     return cv;
   }
+  // (K181, uporabnik 24. 12. »novi avto se pokaže prepočasi«: a car let go took its shader programs with it (used by no one else), and
+  // the next car linked the same ones again, at every tap and every picture: kept for good now, each program once)
+  function keepProgs() { const P = renderer.info.programs; if (P && P.length < 200) for (const p of P) if (!p.kept) { p.kept = true; p.usedTimes++; } }
   function freeCar(cv) {
-    if (!cv) return; flamesOf(cv);
+    if (!cv) return; keepProgs(); flamesOf(cv);
     if (typeof GarazaOsnova !== 'undefined') GarazaOsnova.odstrani(cv);
     if (cv.root.parent) cv.root.parent.remove(cv.root);
     for (const s of cv.head.concat(cv.tailG)) s.material.dispose();
@@ -5487,7 +5490,10 @@ const Garage3D = (function () {
     if (v.blob) { v.blob.position.y = 0.012 - hy; v.blob.material.opacity = 0.9 * (1 - 0.65 * k); v.blob.scale.set(1 + 0.2 * k, 1, 1 + 0.3 * k); }   // (its shadow stays on the floor, softer and fainter the higher it is)
     if (pl) { pl.position.y = 0.016 - hy; pl.material.color.copy(pl.userData.c0).multiplyScalar(1 - 0.55 * k); pl.scale.set(1 + 0.2 * k, 1 + 0.3 * k, 1); }   // (the electric car's light under it: on the floor too, wider and fainter)
     const gp = cv.parts.gume; if (gp) for (const it of gp.userData.items) { const w = it.o.userData.wheel; if (w && !w.own) it.o.rotation.z = -cv.spin * w.sd; }   // (the rear wheels are in the body: their lettering turns)
+    // (K181: a swap's car grows into its place in POP s, there from the first frame; its shadow with it)
+    if (cv.pop < 1) { cv.pop = Math.min(1, cv.pop + dt / POP); cv.root.scale.setScalar(1 - 0.14 * Math.pow(1 - cv.pop, 3)); shadowDirty = 2; }
   }
+  const POP = 0.16;
 
   /* ---------------- the parts of the upgrades on a car ---------------- */
   // the kit's places on this car: measured on its own body (so every car gets them where they fit)
@@ -9193,7 +9199,7 @@ const Garage3D = (function () {
     if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
-    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur);
+    cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur); if (sw) { cur.pop = 0; cur.root.scale.setScalar(0.86); }
     renderer.compile(scene, camera);   // (the shaders of what is hidden for now too: the lamps' glows, the sparks; no stutter when they show)
     planAhead(cur);
   }
@@ -9510,7 +9516,7 @@ const Garage3D = (function () {
     get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
-    get idle() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !busy && !(cur && cur.pop < 1) && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
