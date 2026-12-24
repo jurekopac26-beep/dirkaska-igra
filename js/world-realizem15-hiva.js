@@ -1,7 +1,7 @@
 // WORLD — realizem 15: Hiva, Uzbekistan (docs/realizem.md, »Postopek za vse proge«)
 // What OpenStreetMap maps within 60 m of the road and the track's own world (js/world-hiva.js) does not draw yet.
-// Hooked by four calls in the track's own builder (js/world-hiva.js; this file loads right after it and is called while the world is built):
-// World.api.hvPad (the ground under the pond), hvFree (no trees on the water, the parking and the small things), hvHouse (the building by
+// Hooked by a few calls in the track's own builder (js/world-hiva.js; this file loads right after it and is called while the world is built):
+// World.api.hvSurf (the road's surface along the lap), hvPad (the ground under the pond), hvBush (the bushes of the scrub), hvFree (no trees on the water, the parking and the small things), hvHouse (the building by
 // the pond) and hvDraw (all the rest).
 // Drawn: the pond (way 699881027: level water, the ground under it and round it shaped to that level), the building on its western shore
 // by its own outline instead of the world's box over the water (way 785693077), the ground of the park (785714852) with the dry fountain
@@ -9,24 +9,28 @@
 // 380415583), of the three grass areas (785714839, 785714840, 1038066627) and of the paved square (380277865), the walls (380415570,
 // 1039133969, 1039133970, 1039133976, 1039133980, 1039133981, 1092293978) and the fences (1039133971, 1039133972, 1039133982) as far as
 // 60 m from the road, the five shelters (nodes 11945330687, 11945330721, 11945330737, 11945330761, 11945330762) and the three benches
-// (nodes 14173575859, 14173618375, 14173639892).
+// (nodes 14173575859, 14173618375, 14173639892). Since 21. 12. also: the road paved over the square before the western gate
+// (380277865) and unpaved where OSM says so (790667343), the footways, the scrub at the foot of the city wall, the overhead line of the
+// trolleybus with its branch at the bus terminal, the three bus stops, the playground and the memorial (their ids: at the data below).
 // Not drawn again (the Hiva world has them): the houses, the city walls with their towers and gates, the minarets, the retaining wall
 // (380415568), the piece of the wall 1039133981 by the road, the trees and the bushes, the crossings; the side roads are Realizem E (#793).
-// Not drawn at all, said in the pull request: the venues (the legal rule), the footways and the steps, the reservoir (1075109641, 58.6 m
-// away behind a building), the cemeteries, the playground, the memorials, the bus stops, the gate leaves, the block and the bumps on the road.
+// Not drawn at all, said in the pull request: the venues (the legal rule), the steps, the reservoir (1075109641, 58.6 m
+// away behind a building), the cemeteries, the gate leaves, the block (n7391725369) and the bumps on the road (the physics stays as it is).
 // Assumed and said so in the pull request: the level of the water and its colour, the greener ground of the park, the gardens and the
 // grass, the tones of the asphalt and of the paving, the height of the walls (as the world's mud-brick wall), the form of the fences, of
-// the shelters and of the benches.
+// the shelters and of the benches, the width of the footways, how dense the scrub is, the poles of the overhead line (OSM maps the line, not
+// its poles: every 34 m, on both sides, behind the barriers), its height, the looks of the playground and of the memorial (a figure without a face).
 // Drawn into the scenery chunks (scen.get): one new draw call (the water), else only vertices.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const A = World.api, { GB, NRC, box, clamp, inPoly, nrDist, nrGH, nrGround, nrNear, polyDist, rng, valueNoise2, vary, waterMat } = A;
+  const A = World.api, { GB, NRC, box, crH, cyl, clamp, inPoly, nrDist, nrGH, nrGround, nrNear, polyDist, rng, valueNoise2, vary, waterMat } = A;
   let T; A.sync.push(() => { ({ T } = A); });
   const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i], f[i + 1]]); return o; };
 
-  /* ---- the outlines and the points of OSM (metres from the start line, x east, z south; the closed ones without the last point again) ---- */
+  /* ---- the outlines and the points of OSM (metres from the start line, x east, z south, in the frame of tools/hiva: the ellipsoid's metres per degree
+     of tools/hiva/obzidje.py, less the start line's point; the closed ones without the last point again) ---- */
   const POND = pts([320.3, -565.7, 341.8, -568, 358.4, -569.6, 362.7, -570.1, 364.8, -569.5, 365.6, -567.8, 366.6, -562.2, 368.5, -546.8, 369.8, -537.6, 370.5, -529.7, 370.4, -526.5, 369.2, -524.9, 366.8, -524.5, 361.4, -524, 338.8, -522.2, 319.5, -520.8, 313.9, -520.3, 312.5, -520.6, 311.6, -521.9, 311.1, -525.1, 311.2, -527, 311.9, -528.4, 313.2, -528.9, 317.3, -529.5, 320.7, -530.2, 323.6, -532.8, 325.6, -536, 326, -540.4, 325.3, -544.6, 322.9, -547.7, 319.8, -550.5, 315.3, -552.2, 312.3, -553.4, 310.9, -555.1, 310, -558.1, 309.8, -562.2, 310.2, -563.9, 311.8, -564.8, 314.2, -565.2]);
   const HOUSE = pts([307.7, -565.5, 339.2, -569.4, 338.3, -577.1, 306.6, -574, 307.3, -567.2, 304.1, -566.5, 301.9, -583.3, 260.8, -568.6, 258.2, -532.2, 308.2, -530.4, 313.7, -530.1, 320.2, -531.6, 322.9, -536.5, 323.3, -541.1, 322.2, -546.3, 317.8, -549.6, 312.4, -550.2, 308.9, -550.6]);
   const FOUNTAIN = pts([197.1, -516.7, 197.2, -514, 195.3, -511.6, 198.1, -509.4, 198, -506.9, 200.3, -506.8, 201.9, -505, 204, -506.9, 207.1, -506.9, 207.1, -510, 209.4, -511.6, 207.1, -513.3, 207.2, -516.4, 204.1, -516.5, 202.6, -518.9, 201, -516.8]);
@@ -61,6 +65,70 @@
   const SHELTERS = [[202, 278.6], [125.4, 253.1], [53.6, 229.1], [-37, 181.6], [-7.2, 85.8]];
   const BENCHES = [[73.8, -70], [83.8, -93.9], [86, -106.2]];
   const WIN = [[0.3, 0.28, 0.26], [0.36, 0.32, 0.28], [0.28, 0.36, 0.4]];   // (the windows of the world's houses)
+  // the surface along the road (metres from the first station of the track, T.ds, where the ends of the ways lie beside it): 1 paving stones, 2 unpaved (way 790667343); elsewhere asphalt
+  const SURF = [[68, 218, 1], [392, 541, 2]];
+  A.hvSurf = (s) => { for (const [a, b, k] of SURF) if (s >= a && s < b) return k; return 0; };
+  // the footways and the paths as far as 60 m from the road, as lines: 0 surface=paving_stones, 1 no surface tag, 2 surface=ground
+  const WAYS = [[
+    [150.8, -490.3, 190.1, -489.1, 201.6, -488.8, 210.3, -491, 219.3, -496.4, 224.4, -500.1, 228, -502.7, 232, -505.1, 239.7, -508.3, 266.6, -506.3, 300.1, -503.8, 326.1, -501.8, 375, -507.2, 417, -511.8, 423.1, -512.5, 426.6, -512.8, 432.1, -510.7],   // way 1039501183
+    [369.8, -552.3, 370.2, -548.7, 373.4, -520.4, 375, -507.2],   // way 785714842
+    [406, -543.3, 417, -511.8],   // way 785714845
+    [411.7, -545.5, 423.1, -512.5],   // way 785714846
+    [588.3, -106.5, 583, -116.4, 565.5, -131.8, 553.5, -157.2],   // way 1427946396
+  ], [
+    [90.6, -273, 84.3, -264.8, 69.6, -236.6, 56, -216.8, 4.8, -240],   // way 790667339
+    [145.3, -471.5, 178.1, -469.5, 183.8, -466.4, 152.9, -406, 139.3, -377.7, 120.1, -337.8, 105.8, -308.1, 101.7, -298, 93.7, -278.2, 90.6, -273],   // way 790667339
+    [459.4, -552.9, 451.3, -529.3, 443.5, -505.1, 579.5, -424.8],   // way 785886124
+    [764, -342.2, 801, -307.8, 804.3, -283.6, 807, -253.9],   // way 1092293988
+    [837, -164.1, 873.2, -122.4, 881.4, -106.7, 883.2, -101.1, 881.5, -90.9],   // way 1092293995
+    [423.1, -512.5, 425.5, -496.1, 428, -485.7, 444.7, -478.5, 460.2, -457.2, 485.4, -437.3, 552.9, -402.9, 586.3, -390.4, 613.5, -382.8, 627.8, -386.2],   // way 1187396110
+    [51, -164.9, 37.1, -170.9, 17.3, -177.9, -2.5, -185],   // way 785632419
+    [17.3, -177.9, 5.8, -148.4],   // way 785632420
+    [-2.5, -185, 4.7, -201.8],   // way 785632422
+    [17.3, -177.9, 23.8, -195.4],   // way 785632423
+    [43.3, -187.9, 37.1, -170.9, 25.7, -139.8],   // way 785632424
+    [446.9, -558.9, 432.1, -510.7],   // way 785632409
+    [416.1, -555.8, 446.9, -558.9],   // way 785714844
+    [116.9, -387.7, 139.3, -377.7],   // way 1426824512
+    [76.3, -307.6, 101.7, -298],   // way 1426824513
+    [93.7, -347.4, 120.1, -337.8],   // way 1426824514
+    [36.8, -248.9, 44.5, -267],   // way 1426824515
+    [56, -216.8, 55.1, -207.5, 59.2, -184.6, 67.9, -154.4],   // way 1426824516
+    [69.6, -236.6, 36.8, -248.9, 20.3, -256],   // way 1426824517
+    [619.5, -55.2, 623.9, -63.7, 627.7, -74],   // way 1427946394
+    [588.1, 36.8, 583.5, 48.7, 577.8, 64.3],   // way 1427946395
+    [583.5, 48.7, 532, 30.7],   // way 1427946397
+    [740, 29.4, 742.7, 22, 772.9, -23.1],   // way 1427946398
+    [791.2, 25.4, 820.8, 38.8],   // way 1427946399
+    [830.4, 16, 812.3, 19.1, 796.1, 14.4, 791.2, 25.4, 783.3, 38.5],   // way 1427946400
+    [582.8, -35.5, 590.1, -60, 571.3, -68.7],   // way 1427946404
+    [814.5, 46.7, 820.8, 38.8, 830.4, 16, 831.8, 7.5, 824.2, -4.5],   // way 1427946405
+    [580.6, -92.8, 627.7, -74, 649.5, -65.2, 672.1, -17.3, 678.9, -4.6, 726, 10.3, 729.5, 18.7, 742.7, 22, 783.3, 38.5, 810, 49],   // way 1092293980
+    [576.2, -81.4, 623.9, -63.7, 638, -57.7, 661.9, -12.2, 678.9, -4.6, 677.6, -0.1],   // way 1092293981
+    [577.3, -16.3, 563.5, 30.4, 588.1, 36.8, 593, 37.6],   // way 1092293979
+    [583.5, 48.7, 591.7, 50.2],   // way 1038066992
+    [414.3, -548.4, 415.8, -551.9, 416.1, -555.8],   // way 1038066658
+    [392.6, -555.7, 392.8, -554.1, 393, -551.9, 394.5, -548.3, 397.2, -545.5, 400.6, -543.7, 404.4, -543, 406, -543.3, 408.3, -543.7, 411.7, -545.5, 412.4, -546.3, 414.3, -548.4],   // way 1038066658
+    [226.9, -552.9, 224.4, -500.1],   // way 1513115380
+    [75, -19, 81.9, -42.2],   // way 1039534978
+    [96.5, -122.7, 70.7, -56.7],   // way 1431435965
+  ], [
+    [627.8, -386.2, 641.5, -382.6, 669.2, -376, 685.6, -369.1],   // way 1092293997
+    [685.6, -369.1, 711.6, -356.3, 730.8, -346.8, 767.1, -307.4, 782.4, -279.5, 784.8, -267.2],   // way 1092293989
+    [784.8, -267.2, 786.9, -262.1, 804.8, -219.9, 822.6, -190.8, 837, -164.1],   // way 1092293996
+    [523.8, 102.5, 523, 98, 531.1, 72.3, 515.7, 64.5, 523.4, 39.9],   // way 1494642100
+  ]];
+  const WAY_COL = [[0.76, 0.73, 0.68], [0.68, 0.65, 0.6], [0.7, 0.61, 0.47]], WAY_W = [2.2, 2, 1.4];
+  // the scrub at the foot of the city wall (natural=scrub: 1038066655, 1038066656, 1038066657, 1038066659)
+  const SCRUB = [
+    [30.6, -58.6, -35.8, 148.5, -31.4, 150.1, -29, 146.6, -17, 150.4, -23.3, 171.5, -36.9, 166.9, -40.1, 167.7, -47.2, 192.1, -38.5, 197.5, -15.1, 208.1, 278.9, 308.8, 282, 298.4, -7, 207.4, -11, 204.5, -13.1, 200.3, 0.9, 104.8, 23.9, -1.5, 37, -55.9],
+    [464.1, -473.7, 462.8, -470.5, 609.3, -386.9, 614.4, -386.3, 613.4, -389, 512.3, -446.7],
+    [348, -483.2, 354.2, -480.3, 361, -479.8, 399.1, -482.6, 403.9, -486.1],
+    [92.6, -231.3, 96.4, -229.4, 204.3, -459.8, 203.3, -462.8, 201, -462.8]].map(pts);
+  // the overhead line of the trolleybus (trolley_wire=yes): over the road (ways 184642783, 184642770) and the branch (185255185)
+  const WIRE = [541, 1090], BRANCH = [431.8, -497.2, 436.7, -508.4, 462.1, -584];
+  const STOPS = [[379.5, -491.2], [402.6, -481.7], [657.4, -373.9]];   // (nodes 9560512776, 1286108982, 5351294025: no shelter)
+  const PLAY = [-30.5, 160.4], MEMORIAL = [221.2, -531.7];   // (nodes 11945330690, 9569246471)
   const LIFT = 0.04;   // (the patches over the ground: under the verges, +0.06, and under the side roads of Realizem E, +0.07)
 
   /* ---- polygons: triangles, clipping, the pieces lying in one triangle of the terrain mesh each ---- */
@@ -139,7 +207,25 @@
     fill(POND, 3.6, 1.5); fill(PARKING, 3.2, 0); o.push([202, -511.6, 7.5]);
     for (const [x, z] of SHELTERS) o.push([x, z, 2.5]);
     for (const [x, z] of BENCHES) o.push([x, z, 2.5]);
+    for (const K of WAYS) for (const f of K) for (let q = 0; q + 3 < f.length; q += 2) {   // (the footways)
+      const dx = f[q + 2] - f[q], dz = f[q + 3] - f[q + 1], n = Math.ceil(Math.hypot(dx, dz) / 3);
+      for (let k = 0; k < n; k++) o.push([f[q] + dx * k / n, f[q + 1] + dz * k / n, 1.8]);
+    }
+    for (const [x, z] of STOPS) o.push([x, z, 2]);
+    o.push([PLAY[0], PLAY[1], 6], [MEMORIAL[0], MEMORIAL[1], 3.5]);
     return o;
+  };
+
+  /* ---- the scrub of OSM: the world's own bushes, thick, in the outlines at the foot of the city wall ---- */
+  A.hvBush = (plant, excluded) => {
+    for (const p of SCRUB) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      for (let zz = z0; zz < z1; zz += 2.6) for (let xx = x0; xx < x1; xx += 2.6) {
+        const x = xx + (crH(xx, zz, 61) - 0.5) * 2.2, z = zz + (crH(xx, zz, 62) - 0.5) * 2.2; if (crH(xx, zz, 63) > 0.55 || !inPoly(p, x, z)) continue;
+        const n = nrNear(x, z); if (n.i < 0 || n.dd < 1.2 || nrDist(x, z) > 60 || excluded(x, z)) continue;
+        const h = 0.8 + crH(xx, zz, 64) * 1.1, v = 0.86 + crH(xx, zz, 65) * 0.24; plant(3, x, z, h, h * 1.25, [v * 1.04, v, v * 0.9]);
+      }
+    }
   };
 
   /* ---- the building by the pond (way 785693077) by its outline; the height, the colours and the windows as the world's house box ---- */
@@ -172,9 +258,9 @@
       return clamp((C[k] * (1 - u) + C[k + 1] * u) * (1 - v) + (C[k + G.nx] * (1 - u) + C[k + G.nx + 1] * u) * v, 0, 1);
     };
     const tone = (c, amt) => (x, z) => { const k = (1 + (n1(x, z) - 0.5) * amt + (n2(x, z) - 0.5) * amt) * (1 - 0.25 * cov(x, z)); return [c[0] * k, c[1] * k, c[2] * k]; };
-    const put = (poly, colf) => {   // a small polygon in one triangle of the terrain, laid on it
+    const put = (poly, colf, lift) => {   // a small polygon in one triangle of the terrain, laid on it
       if (poly.length < 3) return;
-      const v = poly.map(p => [p[0], nrGround(p[0], p[1]) + LIFT, p[1]]), c = poly.map(p => colf(p[0], p[1])), g = scen.get(poly[0][0], poly[0][1]);
+      const v = poly.map(p => [p[0], nrGround(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = scen.get(poly[0][0], poly[0][1]);
       for (let i = 1; i + 1 < v.length; i++) {
         if (Math.abs((v[i][0] - v[0][0]) * (v[i + 1][2] - v[0][2]) - (v[i + 1][0] - v[0][0]) * (v[i][2] - v[0][2])) < 2e-3) continue;
         g.triUp(v[0], v[i], v[i + 1], [c[0], c[i], c[i + 1]]);
@@ -246,6 +332,82 @@
       box(g, x, y + 0.4, z, 1.8, 0.06, 0.45, ang, wood, null, true);
       box(g, x - back * s, y + 0.46, z + back * c, 1.8, 0.4, 0.05, ang, wood, null, true);
       for (const lx of [-0.8, 0.8]) box(g, x + lx * c, y - 0.1, z + lx * s, 0.06, 0.5, 0.4, ang, [0.4, 0.4, 0.42], null, true);
+    }
+
+    for (const p of SCRUB) patch(p, null, [0.56, 0.53, 0.35], 0.16);   // (the ground of the scrub)
+
+    // the footways: strips on the ground, a hair over the patches of the park and the gardens
+    WAYS.forEach((K, kind) => {
+      const colf = tone(WAY_COL[kind], 0.07), hw = WAY_W[kind] / 2;
+      for (const f of K) {
+        const p = pts(f), n = p.length, e = p.map((q, i) => {   // (the mitred offsets)
+          const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
+          const U = lu ? [u[0] / lu, u[1] / lu] : [v[0] / lv, v[1] / lv], V = lv ? [v[0] / lv, v[1] / lv] : U; let mx = -(U[1] + V[1]), mz = U[0] + V[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+          const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return [[q[0] + mx * m, q[1] + mz * m], [q[0] - mx * m, q[1] - mz * m]];
+        });
+        for (let i = 0; i + 1 < n; i++) for (const tr of [[e[i][0], e[i][1], e[i + 1][1]], [e[i][0], e[i + 1][1], e[i + 1][0]]])
+          pieces(G, tr, (q) => { if (!inHouse(q[0][0], q[0][1]) && !A.hvClash(q[0][0], q[0][1], 0.2)) put(cutOff(q), colf, 0.052); });
+      }
+    });
+
+    // the overhead line: steel poles behind the barriers on both sides, a span wire between them, a pair of wires for each direction
+    const ST = [0.5, 0.52, 0.53], WI = [0.2, 0.2, 0.21], HW = 5.7, HP = 6.6, SP = 34;
+    const wire = (a, b, d) => {   // (a thin wire between two points)
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * d, nz = dx / l * d, g = scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      const E = (p, k, h) => [p[0] + nx * k, p[1] + h * d, p[2] + nz * k];
+      for (const [k0, h0, k1, h1] of [[-1, -1, 1, -1], [1, -1, 0, 1], [0, 1, -1, -1]]) g.quadO(E(a, k0, h0), E(b, k0, h0), E(b, k1, h1), E(a, k1, h1), WI, inn);
+    };
+    const pole = (x, z) => { const y = nrGround(x, z); cyl(scen.get(x, z), x, y - 0.3, z, 0.13, HP + 0.3, 6, ST, null, 0.09); return [x, y + HP - 0.25, z]; };
+    const free = (x, z) => !inHouse(x, z) && !A.hvClash(x, z, 0.9);
+    const N = T.N, ds = T.ds, spans = [];
+    for (let s = WIRE[0]; s <= WIRE[1]; s += SP) {   // (a pole that would stand in a side road, the wall or a house moves along the road)
+      let i = -1; for (const d of [0, 4, -4, 8, -8, 12, -12]) {
+        const k = Math.round((s + d) / ds) % N; if (free(T.px[k] + T.nx[k] * (T.br[k] + 1), T.pz[k] + T.nz[k] * (T.br[k] + 1)) && free(T.px[k] - T.nx[k] * (T.bl[k] + 1), T.pz[k] - T.nz[k] * (T.bl[k] + 1))) { i = k; break; }
+      }
+      if (i >= 0) spans.push(i);
+    }
+    out.hvSpans = spans.length;   // (tests/browser/znamenitost-asfalt.test.mjs)
+    let pv = null;
+    for (const i of spans) {
+      const P = (o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o], a = pole(...P(T.br[i] + 1)), b = pole(...P(-T.bl[i] - 1)), y = T.hy[i] + HW, q = T.wAt(i) * 0.5, row = [-q - 0.3, -q + 0.3, q - 0.3, q + 0.3].map(o => { const p = P(o); return [p[0], y, p[1]]; });
+      wire(a, [row[3][0], y + 0.12, row[3][2]], 0.012); wire([row[3][0], y + 0.12, row[3][2]], [row[0][0], y + 0.12, row[0][2]], 0.012); wire([row[0][0], y + 0.12, row[0][2]], b, 0.012);
+      if (pv) row.forEach((p, k) => {   // (along the road, over its bends)
+        const n = Math.max(1, Math.round((i - pv.i) * ds / 9)); let c = pv.row[k];
+        for (let m = 1; m <= n; m++) { const j = Math.round(pv.i + (i - pv.i) * m / n), t = m / n, o = [-1, -1, 1, 1][k] * T.wAt(j) * 0.5 + [-0.3, 0.3, -0.3, 0.3][k], e = m === n ? p : [T.px[j] + T.nx[j] * o, T.hy[j] + HW - 0.5 * t * (1 - t), T.pz[j] + T.nz[j] * o]; wire(c, e, 0.018); c = e; }
+      });
+      pv = { i, row };
+    }
+    {   // the branch at the bus terminal: one pair of wires on brackets
+      const f = BRANCH, l = Math.hypot(f[4] - f[2], f[5] - f[3]), ux = (f[4] - f[2]) / l, uz = (f[5] - f[3]) / l; let c = null;
+      for (let d = -8; d <= 62; d += 35) {
+        const x = f[2] + ux * d, z = f[3] + uz * d; if (d > 0 && nrDist(x, z) > 62) break;
+        const y = nrGround(x, z) + HW, e = [-0.3, 0.3].map(o => [x - uz * o, y, z + ux * o]);
+        if (d > 0) { const px = x - uz * 5.5, pz = z + ux * 5.5; if (free(px, pz)) { const t = pole(px, pz); wire(t, [x, y + 0.12, z], 0.03); } }
+        if (c) e.forEach((p, k) => wire(c[k], p, 0.018)); c = e;
+      }
+    }
+
+    for (const [x0, z0] of STOPS) {   // the bus stops: a pole with a blank plate, behind the barrier
+      const n = nrNear(x0, z0), i = n.i; if (i < 0 || !World.cesta) continue;
+      const sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1, o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.4), x = n.dd < 1.4 ? T.px[i] + T.nx[i] * o : x0, z = n.dd < 1.4 ? T.pz[i] + T.nz[i] * o : z0;
+      if (!inHouse(x, z)) World.cesta.postaja(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sd * T.nz[i], -sd * T.nx[i]), false);
+    }
+    {   // the playground: a swing's frame and a slide
+      const [x, z] = PLAY, g = scen.get(x, z), y = nrGround(x, z), red = [0.7, 0.3, 0.24], blu = [0.3, 0.46, 0.62];
+      if (off(x, z) > 0 && !inHouse(x, z)) {
+        for (const a of [-1.6, 1.6]) for (const b of [-0.8, 0.8]) box(g, x + a, y - 0.2, z + b, 0.09, 2.6, 0.09, 0, red, null, true);
+        box(g, x, y + 2.35, z, 3.4, 0.09, 0.09, 0, red); for (const a of [-1.6, 1.6]) box(g, x + a, y + 2.3, z, 0.09, 0.09, 1.7, 0, red);
+        for (const a of [-0.7, 0.7]) { box(g, x + a, y + 0.5, z, 0.5, 0.05, 0.25, 0, blu); for (const e of [-0.2, 0.2]) box(g, x + a + e, y + 0.5, z, 0.03, 1.9, 0.03, 0, ST, null, true); }
+        for (const b of [3, 3.6]) box(g, x - 1, y - 0.2, z + b, 0.09, 1.9, 0.09, 0, blu, null, true);
+        for (let k = 0; k < 5; k++) box(g, x - 0.8 + k * 0.5, y + 1.4 - k * 0.3, z + 3.3, 0.55, 0.12, 0.6, 0, [0.8, 0.68, 0.3]);
+      }
+    }
+    {   // the memorial: a stone figure without a face on a stepped base
+      const [x, z] = MEMORIAL, g = scen.get(x, z), y = nrGround(x, z), st = [0.66, 0.63, 0.58];
+      if (off(x, z) > 0 && !inHouse(x, z)) {
+        box(g, x, y - 0.3, z, 4.4, 0.55, 4.4, 0, [0.7, 0.67, 0.62]); box(g, x, y + 0.2, z, 2, 1.1, 2, 0, st);
+        cyl(g, x, y + 1.3, z, 0.55, 1.5, 7, st, st, 0.34); cyl(g, x, y + 2.8, z, 0.2, 0.36, 6, st, st, 0.15);
+      }
     }
   };
 })();

@@ -147,20 +147,35 @@
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naStranski = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };
     if (SC) { for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }
+    // the surface by OpenStreetMap (API.hvSurf, js/world-realizem15-hiva.js): 0 asphalt, 1 paving stones, 2 unpaved; no lines along the last two.
+    // For the look only: the grip and the shape of the road stay as they were
+    const surf = (i) => (API.hvSurf ? API.hvSurf(wrapI(i) * ds) : 0), pMat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), sMat = [aMat, pMat, gMat], sTile = [tileL, 5, 14];
+    if (CL) for (let i = 0; i < N; i++) if (surf(i)) CL[i] = 0;
+    out.wearBare = (s) => [-2, 0, 2].some(d => surf(Math.round((s + d) / ds)) !== 0);   // (no asphalt patches and sealed cracks there: js/world.js, roadWear)
+    const shadeS = (k, i, o, w) => {
+      if (!k) return shade(i, o, w);
+      const q = Pt(i, o, 0), e = Math.abs(o) / w;
+      if (k === 1) { const v = 0.8 + crH(Math.floor(i / 6), Math.round(o), 41) * 0.05 + (P.n4(q[0], q[2]) - 0.5) * 0.1 - 0.06 * sstep(0.8, 1, e); return [v, v * 0.98, v * 0.95]; }
+      const v = 0.8 + (P.n3(q[0], q[2]) - 0.5) * 0.16 - 0.1 * Math.exp(-((e - 0.45) * (e - 0.45)) / 0.02); return [v * 0.98, v * 0.88, v * 0.74];   // (two wheel tracks trodden into the earth)
+    };
+    API.hvClash = (x, z, m) => naStranski(x, z, m) || nearLandmark(x, z, m);   // (for hvDraw: the side roads, the city wall, the gates)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;
+      const grs = [null, null, null], gl = new RB(); let pr = -1, pl = -1, pc = 0, ps = -1;
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
-        const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+        const i = ii % N, w = T.wAt(i), k = ii === c0 + RC || ii === N ? ps : surf(i), offs = k === 2 ? [-w, -w * 0.72, -w * 0.45, -w * 0.18, w * 0.18, w * 0.45, w * 0.72, w] : [-w, -w / 2, 0, w / 2, w];
+        const row = (s, of) => { const gr = grs[s] || (grs[s] = new RB(true)); return gr.row(of.map(o => Pt(i, o, 0.02)), of.map(o => shadeS(s, i, o, w)), of.map(o => [(o + w) / sTile[s], ii * ds / sTile[s]])); };
+        if (ps >= 0) { const n = ps === 2 ? 7 : 4, of = ps === k ? offs : ps === 2 ? [-w, -w * 0.72, -w * 0.45, -w * 0.18, w * 0.18, w * 0.45, w * 0.72, w] : [-w, -w / 2, 0, w / 2, w], r = row(ps, of); grs[ps].link(pr, r, 0, n); pr = r; }
+        if (ps !== k) pr = row(k, offs);   // (where the surface changes the row is laid twice)
+        ps = k;
         const cl = CL ? CL[i] : 0;
         if (cl) { const l = gl.row([Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)], [wx, wx]); if (pl >= 0 && pc) gl.link(pl, l, 0, 1); pl = l; } pc = cl;   // (the centre line, on the rows it runs over)
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N))) {   // (the edge lines, open at the side roads' mouths)
-        let p = -1;
-        for (const f of run) { const w = wF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [wx, wx]); if (p >= 0) gl.link(p, l, 0, 1); p = l; }
+        let p = -1, pf = 0;
+        for (const f of run) { const w = wF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [wx, wx]); if (p >= 0 && !surf(Math.floor((f + pf) / 2))) gl.link(p, l, 0, 1); p = l; pf = f; }
       }
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
-      addM(gr, aMat); addM(gl, lMat);
+      grs.forEach((gr, k) => { if (gr) addM(gr, sMat[k]); }); addM(gl, lMat);
     }
     {   // the chequered line: the start and the finish of each lap
       const gq = new GB(true), HYp = (p) => T.hy[p[3]];
@@ -370,6 +385,7 @@
         }
       }
     }
+    if (API.hvBush) API.hvBush(plant, (x, z) => excluded(x, z));   // (realizem 15: the scrub of OSM at the foot of the city wall)
     for (const t of TK) t.addTo(root, true);
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line ---- */

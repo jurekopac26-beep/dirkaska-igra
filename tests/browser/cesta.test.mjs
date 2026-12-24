@@ -733,25 +733,27 @@ try {
         if (top < -1e8) none++; else off = Math.max(off, Math.abs(y0 - top));
       }
       // (the edge line's middle rob m inside the asphalt's edge: the material of the highest surface there, under the rail's height)
-      let whole = 0, broken = 0, paint = false;
+      let whole = 0, broken = 0, bare = 0, paint = false;
       if (rob) {
         const tp = (s, sd) => { const i = T.idx(s), o = sd * (T.wAt(i) - rob), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; rc.set(from.set(x, T.hy[i] + 1.5, z), dn); rc.far = 4;
           const h = rc.intersectObjects(meshes, false)[0]; return h ? h.object.material : null; };
         const side = [], mid = []; for (const [a, b, sd] of M) { side.push(tp(a - 12, sd), tp(b + 12, sd)); mid.push(tp((a + b) / 2, sd)); }
         const tally = new Map(); for (const m of side) if (m) tally.set(m, (tally.get(m) || 0) + 1);
         const line = ([...tally.entries()].sort((p, q) => q[1] - p[1])[0] || [null])[0];   // (the paint's material: the commonest highest surface beside the mouths)
-        M.forEach((u, k) => { if (side[2 * k] === line || side[2 * k + 1] === line) whole++; if (mid[k] && mid[k] !== line) broken++; });
+        // (Hiva's road is paving stones or earth on two stretches, World.api.hvSurf: no line is painted there, so by a mouth on them there must be none)
+        const S = id === 'hiva' && World.api.hvSurf, un = (s) => !!S && S(T.idx(s) * T.ds) !== 0;
+        M.forEach((u, k) => { const a = side[2 * k] === line, b = side[2 * k + 1] === line; if (un(u[0] - 12) && un(u[1] + 12)) { if (!a && !b) bare++; } else if (a || b) whole++; if (mid[k] && mid[k] !== line) broken++; });
         paint = !!(line && line.isMeshLambertMaterial && !line.map && line !== W.asphaltMat);
       }
       return { n: W.stranske, osm: (T.def.stranske || []).length, stats: W.stats.stranske, mouths: M.length, wMin: +Math.min(...wid).toFixed(1), wMax: +Math.max(...wid).toFixed(1), strips, stripV: V.length / 2,
         worldV: verts, far, worst: +worst.toFixed(2), posts: W.stats.stebricki, np, rows: rows.size, lone, gMin: +gMin.toFixed(2), gMax: +gMax.toFixed(2), road: +road.toFixed(1), none, off: +off.toFixed(3),
-        whole, broken, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
+        whole, broken, bare, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
     }, [id, rob]);
     if (!sx.osm) { noRoads(name, sx, sx.posts); continue; }
-    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it' : ''}; the track's model as a track built alone has it`,
+    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it (none where the road is not asphalt)' : ''}; the track's model as a track built alone has it`,
       sx.osm >= least && sx.n === sx.osm && sx.stats === sx.n && sx.mouths === sx.n && sx.wMin >= 3 && sx.wMax <= 40 && sx.strips >= 1 && sx.stripV > sx.n * 20 && sx.stripV <= sx.worldV * 0.05 && sx.far === 0 &&
       sx.posts === sx.np && sx.posts >= sx.n * 2 && sx.posts <= sx.n * 27 && sx.rows === sx.n && sx.lone === 0 && sx.gMin >= 1 && sx.gMax <= 2.2 && sx.none === 0 && sx.off <= 0.03 && sx.road >= 1 &&
-      (!rob || (sx.whole === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
+      (!rob || (sx.whole + sx.bare === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
   T.check('no errors on the tracks of group 762b', errors.length === 0, errors.slice(0, 3).join(' | '));
 

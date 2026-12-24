@@ -83,7 +83,8 @@ try {
     const b = await barriers(page, id);
     const why = b.err || (b.bad.length ? `${b.bad.length} samples behind it: ${b.bad.slice(0, 6).join('; ')}` : '');
     if (BAR.includes(id)) T.check(`${id}: the barriers in front of the landmark`, !b.err && b.bad.length === 0, why);
-    else if (why) console.log(`--  ${id}: the barriers not yet in front of the landmark (not checked: its own pull request) — ${why}`);
+    if (id === 'hiva') { const n = await page.evaluate(() => Render.world.hvSpans); T.check('hiva: the overhead line of the trolleybus is drawn (s 541-1090)', n >= 14, `${n} spans`); }
+    if (!BAR.includes(id) && why) console.log(`--  ${id}: the barriers not yet in front of the landmark (not checked: its own pull request) — ${why}`);
   }
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   // the fallback: the models' files never come (as on a slow or broken connection)
