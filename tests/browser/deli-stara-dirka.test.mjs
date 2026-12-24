@@ -1,3 +1,4 @@
+// @run 120 s
 // @run with ^js/deli/|^js/data/deli\.js$|^js/deli\.js$|^js/render\.js$|^js/garage\.js$
 // The garage's parts on SAMUM 4x4, TAIFUN LM and FORMULA ORKAN in the race (B834): whatever has a place on them (DELI.mounts: what the
 // garage offers and draws) is drawn on the race's car too, in every one of its 16 options:
