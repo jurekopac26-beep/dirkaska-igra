@@ -538,21 +538,29 @@
       const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = [0.75, 0.695, 0.6]; let c = gc;
       if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(0.9, gc[0], t), lerp(0.82, gc[1], t), lerp(0.68, gc[2], t)]; }
       return [c[0] * TX[0], c[1] * TX[1], c[2] * TX[2]]; };
+    // a patch that would touch an area of OSM drawn over the ground (API.hvTla: the paved square, the park, the gardens, the grass, the scrub) is
+    // left out whole: it lay 0.02-0.04 m higher and showed through as a hole. r: how far its corners can reach (soil: 0.65-1.25 of its size,
+    // three quarters of it along z), told once from its first triangle (its middle a is one array for all of them)
+    let nLuknje = 0; const krpe = new WeakMap(), vPloskvi = (a, b) => {
+      let v = krpe.get(a); if (v === undefined) { krpe.set(a, v = !!API.hvTla && API.hvTla(a[0], a[2], Math.hypot(b[0] - a[0], (b[2] - a[2]) / 0.75) * 1.25 / 0.65)); if (v) nLuknje++; }
+      return v; };
     const mehki = new Set(), mehka = (g) => {
       if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
         if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        if (vPloskvi(a, b)) return this;
         const t = tlaBarva(a[0], a[2]); return triO.call(this, a, b, c, [lerp(t[0], col[0], 0.45), lerp(t[1], col[1], 0.45), lerp(t[2], col[2], 0.45)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
       return g; };
     let rob = null;
     if (World.ext && World.ext.hivaRob) {
-      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
-      try { rob = World.ext.hivaRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
+      const Ch = API.Chunks, nikjer = new Ch(256), trdo = (x, z) => !!API.hvTrdo && API.hvTrdo(x, z);   // (nikjer: never shown; no dry grass on the paved square, the parking and the dry fountain)
+      API.Chunks = class extends Ch { get(x, z) { return trdo(x, z) ? nikjer.get(x, z) : mehka(super.get(x, z)); } };
+      try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
     G.col = G.cov = P.edge = null;   // (build only)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
   }
 
