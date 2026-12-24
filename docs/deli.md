@@ -218,6 +218,10 @@ Uporabnik (9. 11. 2026, prek Mateja): »Rezervna kolesa, ki so na nekaterih vozi
 - **Kdo ga ima** (9. 11. 2026): KAMEN in PEŠČENJAK dve za kabino (`spareL`, `spareR`), MEDVED eno na vratih prtljažnika (`spare`), TITAN CISTERNA štiri gume na polici prikolice (`tlSpare1` do `tlSpare4`). Nov avto z rezervnim kolesom na vidnem mestu ga označi enako (avti iz #460, #396 in #480 po združitvi #548).
 - **Testi:** `tests/rezervna-kolesa.test.js` (jedro: pragova, vse poti poškodb, nastavitve, tekmec, MEDVEDOVA vrata, kosi s prikolice) in `tests/browser/rezervna-kolesa.test.mjs` (majanje, kosi na cesti, prikolica). Vozila v testu so najmanjši seznam: novo vozilo z rezervnim kolesom ga ne podre.
 
+## Stare karoserije (K110, 24. 12. 2026)
+
+FORMULA ORKAN, TAIFUN LM in SAMUM 4x4 nimajo kita (oblike so v `js/render.js`: `formulaGeometry`, `lmGeometry`, `truckGeometry`) in nimajo datoteke v `js/cars/`. Nosilce dobijo kot popravek modela v `js/deli/stara.js` (naloži se za `js/deli/skriti.js`, pred avti). Dele riše **samo garaža**: `Render.oldDeli(M, deli, barva)` požene iste graditelje (`js/deli/*.js`) na »duhu« karoserije (`mounts.lupina`: obris za višine in nalepke, ni element) in vrne samo trikotnike delov, garaža (`oldDeliFit` v `js/garage3d.js`) jih položi čez staro karoserijo kot eno mrežo (zadnje luči še eno). Serijski avto in dirka sta nespremenjena; učinki delov so enaki kot pri vseh avtih (`Core.applyDeli` nosilcev ne bere). Meni kaže samo elemente z nosilcem (`shows` v `js/garage.js`). Česar tako vozilo v resnici nima (kolesni deli starih koles, barva in zatemnitev prek kitovega materiala, drugo krilo na dirkalniku …), nima nosilca; razlogi in števila trikotnikov: [`deli/formula.md`](deli/formula.md) (10 od 38), [`deli/lm.md`](deli/lm.md) (16), [`deli/truck.md`](deli/truck.md) (27). Test: `tests/deli-stara.test.js`.
+
 ## Spremembe dogovora
 
 - 9. 11. 2026 (odločitev uporabnika): rezervno kolo na vidnem mestu je del z `spare: 1` (na prikolici še `tl: 1`, v videzu prikolice `B.spare`); od 50 % poškodb se maja, pri 80 % odpade (razdelek »Rezervno kolo«).

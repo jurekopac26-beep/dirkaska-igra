@@ -4643,7 +4643,7 @@ const Garage3D = (function () {
   const THB = { at: -1, n: 0 };   // (the frame a car's picture was last drawn in; the frames drawn)
   // (the parts the car shows: js/deli.js, those its vehicle has a place for)
   const stripeK = (spec) => spec.stripe == null || spec.stripe === true ? true : spec.stripe;   // (the stripes: auto, off, or their own colour, hex)
-  const deliKey = (spec) => (typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + loftKey(spec) : '') + haubaOldKey(spec);
+  const deliKey = (spec) => (typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + loftKey(spec) + (Render.oldHood && Render.oldHood(spec.M, spec.deli) ? 'oh' + Render.oldHood(spec.M, spec.deli) : '') : '') + haubaOldKey(spec);   // (oh: BURJA R7's bonnet, an older body's: render.js, oldHood)
   const carKey = (spec) => { const u = spec.upg || {}, cd = spec.cond || {}; return (spec.wreck ? 'w' + JSON.stringify(spec.wreck).length + (spec.wreck.d || []).length + '|' : '') + spec.M.id + '|' + spec.color + '|' + stripeK(spec) + '|' + (u.motor | 0) + (u.gume | 0) + (u.zavore | 0) + (u.aero | 0) + '|' + deliKey(spec) + '|' + ['clean', 'body', 'engine'].map(k => Math.round((cd[k] == null ? 1 : cd[k]) * 10)).join(','); };
   function frontCars(specs) { const F = FRONT;
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
@@ -4852,6 +4852,7 @@ const Garage3D = (function () {
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
+      if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
         const wd = winBox(cv, _rc.ray, hit.distance) || (hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
@@ -5402,6 +5403,7 @@ const Garage3D = (function () {
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
+    oldDeliFit(v, spec, izWreck);   // (FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: the shop's other parts on the old body, K110)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck };
@@ -7442,6 +7444,18 @@ const Garage3D = (function () {
   }
   // (in makeCar, before the car's materials are made its own: the option's mesh; a car that opens: its own copy of the body, the lid's
   // inside and the bay's tub)
+  // An old body's garage parts (K110; js/deli/stara.js: the mounts, render.js: Render.oldDeli builds them with the kit's builders): one mesh
+  // over the body in the body's material (a second for tail lamps' lit faces), none on the stock car: it stays as it was. The bonnet of a
+  // body with LOFT_HOOD is loftHoodFit's (not drawn twice). A tap goes through to the body under them
+  const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; return d; };
+  function oldDeliFit(v, spec, wreck) {
+    const b = v.body, d = oldDeliOf(spec); if (!d || wreck || !b || !b.parent) return null;
+    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe, false, d.hauba && loftDef(spec.M) ? ['hauba'] : null); if (!r) return null;   // (the bonnet: LOFT_HOOD's, on the body's own top)
+    const add = (g, mat) => { const o = new THREE.Mesh(g, mat); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.oldDeli = true; b.parent.add(o); return o; };
+    const out = { body: r.geo ? add(r.geo, b.material) : null, tail: null, tris: r.tris };
+    if (r.tail) { out.tail = add(r.tail, v.tail && v.tail.material ? v.tail.material : b.material); out.tail.name = 'deli:tail'; }
+    v.oldDeli = out; return out;
+  }
   function loftHoodFit(v, spec, wreck) {
     const D = loftDef(spec.M), b = v.body, G0 = b && b.geometry; if (!D || wreck || !G0 || G0.index || !G0.attributes.normal || !G0.attributes.color || typeof DELI === 'undefined' || !DELI.build) return null;
     const n = spec.deli ? Math.round(+spec.deli.hauba || 0) : 0, fit = n >= 1 && n <= 16; if (!fit && !D.open) return null;
@@ -7631,6 +7645,27 @@ const Garage3D = (function () {
   // (a door or a boot lid on its hinge, as render.js kitLoosen puts it: a lid across at its edge by the car's middle, at its top there, up
   // along its face; a door upright at its front edge on its outer face, outward; the parts on it, the start number on it go with it, the
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
+  // FORMULA ORKAN (K84, 23. 12.): no bonnet to change (its nose is a crash structure, its engine cover one piece of the body behind the
+  // driver: as the real ones), but its engine is looked at as the others': a tap on the engine cover (a mesh of its own, render.js
+  // fPartMeshes' trunk) raises it on its front edge by the airbox, the power unit under it (render.js fEngineGeo, the race's own) shown
+  // while it is up, the bay's camera over it (bayCam). No parts stand in this bay (bayBuild: none for L.bare). The same interface as bonnet()
+  const fCover = (cv) => { const v = cv && cv.v, f = v && cv.M && cv.M.body === 'formula' && v.fp && !v.fp.lm ? v.fp.parts : null; return f && f.trunk && f.trunk.parent ? f.trunk : null; };
+  function fLid(cv) {
+    const m = fCover(cv); if (!m || !Render.fEngineGeo) return null;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const bb = m.geometry.boundingBox, P0 = m.userData.__p0 || (m.userData.__p0 = m.position.clone()), hx = P0.x + bb.max.x, fx = P0.x + bb.min.x, ye = P0.y + bb.max.y, zm = bb.max.z, yb = P0.y + 0.14, Mb = new THREE.Matrix4();
+    const A = new V3(hx, P0.y + bb.min.y + 0.3 * (bb.max.y - bb.min.y), 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
+    eng.position.set(P0.x, P0.y - 0.012, P0.z); eng.visible = false; eng.castShadow = true; m.parent.add(eng);
+    const L = { th: 0, sd: 1, bare: true, hx, fx, z: zm, yb, ye, rm: hx - fx, G: cv.v.body.geometry, Mb, pr: null,
+      loc: (x, y, z) => new V3(x, y, z),
+      bay: (W) => new V3(hx + (fx - hx) * 0.55, yb, 0).applyMatrix4(W),
+      edge: (zq) => new V3(fx, ye, zq),
+      lid: (P, th) => new V3(P[0], P[1], P[2]).sub(A).applyAxisAngle(_fZ, -(th == null ? L.th : th)).add(A),
+      set(th) { L.th = th; m.position.copy(P0).sub(A).applyAxisAngle(_fZ, -th).add(A); m.rotation.z = -th; eng.visible = th > 0.02; shadowDirty = 2; },
+      close() { L.set(0); if (eng.parent) eng.parent.remove(eng); eng.geometry.dispose(); mat.dispose(); } };
+    return L;
+  }
+  const _fZ = new V3(0, 0, 1);
   // ---- THE ENGINE SEEN on an old body (no kit, no bonnet's range): its own lid each (LID_OLD: the object bonnet() gives, old: true, no
   // bay's parts and tags), opened by a tap as a kit's bonnet (lidOldAt: the tap's part), the camera over it (bayCam)
   const LID_OLD = {};
@@ -7669,7 +7704,7 @@ const Garage3D = (function () {
   };
   LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv) || loftBonnet(cv) || lidOld(cv);
+    if (name === 'hood') return bonnet(cv) || fLid(cv) || lidOld(cv) || loftBonnet(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && U.ranges[name];
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7890,7 +7925,7 @@ const Garage3D = (function () {
     g.matrix.multiply(T(xc, L.yb, 0)).multiply(new THREE.Matrix4().makeScale(s, s, s)).multiply(T(-xc, -L.yb, 0));
     return Object.assign({}, L, { hx: xc + (L.hx - xc) / s, fx: xc + (L.fx - xc) / s, z: L.z / s, ye: L.yb + (L.ye - L.yb) / s }); }
   function bayBuild(cv, L) {
-    bayDrop(); const b = cv.v.body; if (!L || !L.loc || !b.parent) return;
+    bayDrop(); const b = cv.v.body; if (!L || !L.loc || L.bare || !b.parent) return;   // (bare: FORMULA ORKAN's, its power unit alone, fLid)
     const g = new THREE.Group(), kind = bayKind(cv); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
     L = bayFit(cv, L, g); const ends = bayEnds(cv, L);
     for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = ends[0] + (ends[1] - ends[0]) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
