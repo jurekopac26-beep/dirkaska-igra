@@ -145,13 +145,13 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const { DELI, mojDel } = require('./lib/fleet-deli.js'), C = require('./lib/core.js').loadCore(), M = (C.Core || C).MODELS.filter(m => !m.retired).map(m => m.id);
   const v = Array.from({ length: DELI }, (e, i) => mojDel(M, i + 1)), del = v.flat(), krat = M.filter(id => del.filter(q => q === id).length !== 1);
   check(`the browser fleet test in ${DELI} parts: every vehicle (${M.length}) in exactly one`, M.length > 50 && !krat.length && del.length === M.length, krat.length ? 'not in one part: ' + krat.join(', ') : v.map(l => l.length).join(' + '));
-  const res = [['fleet', DELI, 'fleet'], ['garage', 5, 'browser']].map(([ime, n, nabor]) => {
+  const res = [['fleet', DELI, 'fleet'], ['garage', 5, 'browser'], ['crash', 2, 'browser']].map(([ime, n, nabor]) => {
     const seznam = lines(run(nabor, '--list')).filter(f => new RegExp(`^browser/${ime}(-\\d+)?\\.test\\.mjs$`).test(f)), want = Array.from({ length: n }, (e, i) => `browser/${ime}${i ? '-' + (i + 1) : ''}.test.mjs`);
     const klic = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f)) || !new RegExp(`^await ${ime}\\(${i + 1}\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')));
     const enkrat = [...fs.readFileSync(path.join(__dirname, 'browser', ime + '-telo.mjs'), 'utf8').matchAll(/\bDEL [!=]== (\d+)/g)].map(m => +m[1]);
     return { ime, ok: seznam.sort().join() === want.slice().sort().join() && !klic.length && enkrat.length > 0 && enkrat.every(d => d >= 1 && d <= n), s: `${ime}: ${seznam.length} parts, ${enkrat.length} blocks of one part${klic.length ? ', not its part: ' + klic.join(', ') : ''}` };
   });
-  check('the browser fleet and garage tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
+  check('the browser fleet, garage and crash tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
 
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed
