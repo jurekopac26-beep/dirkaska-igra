@@ -177,7 +177,7 @@
     const palm = (g, x, y, z, h) => { cyl(g, x, y, z, 0.28, h, 5, [0.52, 0.4, 0.26], null, 0.2); const top = [x, y + h, z];
       for (let q = 0; q < 7; q++) { const a = q / 7 * TAU + R() * 0.5, L = 2.5 + R() * 0.9, c = Math.cos(a), s = Math.sin(a), tip = [x + c * L, y + h - 0.7 - R() * 0.6, z + s * L], l = [x + c * L * 0.5 - s * 0.55, y + h + 0.45, z + s * L * 0.5 + c * 0.55], r = [x + c * L * 0.5 + s * 0.55, y + h + 0.45, z + s * L * 0.5 - c * 0.55], col = q % 2 ? [0.25, 0.5, 0.2] : [0.33, 0.6, 0.24];
         g.tri(top, l, tip, col); g.tri(top, tip, l, col); g.tri(top, tip, r, col); g.tri(top, r, tip, col); } };
-    const lamp = (x, z) => { const g = scen.get(x, z), y = gy(x, z); cyl(g, x, y, z, 0.12, 5.2, 6, [0.16, 0.2, 0.18]); box(g, x, y + 5.2, z, 0.5, 0.7, 0.5, 0, [0.95, 0.92, 0.75], [0.2, 0.22, 0.2]); excl.push({ x, z, r: 1.5 }); };
+    const tops = [], lamp = (x, z) => { const g = scen.get(x, z), y = gy(x, z); cyl(g, x, y, z, 0.12, 5.2, 6, [0.16, 0.2, 0.18]); box(g, x, y + 5.2, z, 0.5, 0.7, 0.5, 0, [0.95, 0.92, 0.75], [0.2, 0.22, 0.2]); excl.push({ x, z, r: 1.5 }); tops.push([x, y + 5.6, z]); };
     for (let k = 0; k + 2 < D.trees.length; k += 3) { const x = D.trees[k] / 10, z = D.trees[k + 1] / 10, kind = D.trees[k + 2], dd = dg(x, z); if (dd > 430 || clr(x, z) < 1.6 || overTun(x, z, 38) || excluded(x, z) || inBld(x, z, 0)) continue;
       const y = gy(x, z); if (y < 0.7) continue; const near = dd < 75 && inB(x, z, 0);
       if (near) { const g = scen.get(x, z);
@@ -200,12 +200,16 @@
       else if (kind === 3) cyl(g, x, y, z, 0.07, 8, 5, [0.86, 0.86, 0.88]);
       else if (kind === 4) { cyl(g, x, y, z, 2.2, 0.5, 10, [0.78, 0.75, 0.68], [0.35, 0.62, 0.78]); cyl(g, x, y, z, 0.35, 1.3, 6, [0.78, 0.75, 0.68]); excl.push({ x, z, r: 2.6 }); }
       else { box(g, x, y + 0.6, z, 0.9, 1.2, 0.9, rot, [0.74, 0.72, 0.68]); cyl(g, x, y + 1.2, z, 0.28, 1.6, 5, [0.36, 0.42, 0.38], null, 0.16); } }
-    // palme in svetilke tik za ograjo po vsem krogu (kot prej; razpored ni iz OSM), ne v stavbah in ne v predoru
-    for (const side of [-1, 1]) for (let s0 = 0, k = 0; s0 < T.len; s0 += 17 + R() * 6, k++) {
-      if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
-      const i = T.idx(s0), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 2.2 + R() * 1.5), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-      if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) continue;
-      if (k % 2 === 0) { palm(scen.get(x, z), x, gy(x, z), z, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } else lamp(x, z); }
+    // svetilke tik za ograjo po vsem krogu na 30 m izmenično levo in desno (nad lisami nočne razsvetljave; razpored ni iz OSM), vmes palme; ne v stavbah in ne v predoru
+    { const nearLamp = (x, z) => tops.some((q) => Math.hypot(q[0] - x, q[2] - z) < 11);
+      for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (s > P.ts0 - 12 && s < P.ts1 + 12) continue;
+        const i = T.idx(s), sd = k % 2 ? 1 : -1, o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.9), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+        if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7) || nearLamp(x, z)) continue; lamp(x, z); }
+      for (const side of [-1, 1]) for (let s0 = side > 0 ? 25 : 40, k = 0; s0 < T.len; s0 += 30 + (R() < 0.3 ? 30 : 0), k++) {
+        if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
+        const i = T.idx(s0), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 2.4 + R() * 1.3), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+        if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) continue;
+        palm(scen.get(x, z), x, gy(x, z), z, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
 
     /* ---- otok lasnice in oporni zid ob cesti vanjo (kot prej) ---- */
     if (MC_ISLAND) { const { cx, cz, rI } = MC_ISLAND, g = scen.get(cx, cz), y = gH(cx, cz), yr = HYi(MC_ISLAND.i);
@@ -223,26 +227,48 @@
     /* ---- dan dirke ob progi (js/world-monaco-dan.js): zapore stranskih ulic, redarji, nadstreški; za ograjo, brez trkov ---- */
     if (World.monaco.dan) out.monacoDan = World.monaco.dan({ scen, CR: ctx.CR, D, excl, excluded, inBld, gy, clr, nearest, ts0: P.ts0, ts1: P.ts1, island: MC_ISLAND });
 
-    /* ---- predor: stene, strop, luči (kot prej) in pobočje čez cev s portaloma; vse zbledi, ko je avto v predoru ---- */
+    /* ---- predor: polne stene z vencem in lučmi (ne zbledijo); strop, pobočje čez cev, portala in stavbe nad cevjo zbledijo, ko je avto v predoru
+            (Render: dyn.tunnel); neviden pokrov pod pobočjem meče senco, da cesta v cevi ni osončena ---- */
     { const s0 = P.ts0, s1 = P.ts1, Lw = (k, o, yy) => [T.px[k] + T.nx[k] * o, yy, T.pz[k] + T.nz[k] * o], gc = [0.6, 0.62, 0.52], sc = [0.8, 0.76, 0.68];
+      const wal = new GB(), lit = new GB(), glo = new GB(), shd = new GB(), dn = (q) => [q[0], q[1] - 0.5, q[2]];
       const prof = (k) => { const y = HYi(k), oL = -(T.bl[k] + 1.6), oR = T.br[k] + 1.6, a = Lw(k, oL - 34, 0), b = Lw(k, oR + 34, 0); a[1] = gH(a[0], a[2]) + 0.1; b[1] = gH(b[0], b[2]) + 0.1;
         const mid = (o) => { const t = (o - (oL - 34)) / (oR + 34 - (oL - 34)), q = Lw(k, o, 0); q[1] = Math.max(y + 7.2, lerp(a[1], b[1], t)); return q; };
         return { y, oL, oR, top: [a, mid(oL - 17), mid(oL), mid(oR), mid(oR + 17), b] }; };
       let pv = null;
       for (let s = s0; s < s1 + 0.01; s += 2) { const i = T.idx(s), j = T.idx(s + 2), y = HYi(i), yj = HYi(j), last = s + 2 > s1;
         const cu = prof(i);
-        if (!last) { const oL = -(T.bl[i] + 0.6), oR = T.br[i] + 0.6, oLj = -(T.bl[j] + 0.6), oRj = T.br[j] + 0.6;
-          tun.quadO(Lw(i, oL, y), Lw(j, oLj, yj), Lw(j, oLj, yj + 6.4), Lw(i, oL, y + 6.4), [0.72, 0.72, 0.7], Lw(i, oL - 3, y + 3));
-          tun.quadO(Lw(i, oR, y), Lw(j, oRj, yj), Lw(j, oRj, yj + 6.4), Lw(i, oR, y + 6.4), [0.72, 0.72, 0.7], Lw(i, oR + 3, y + 3));
-          tun.quadO(Lw(i, oL - 1, y + 6.4), Lw(j, oLj - 1, yj + 6.4), Lw(j, oRj + 1, yj + 6.4), Lw(i, oR + 1, y + 6.4), [0.55, 0.55, 0.53], Lw(i, 0, y + 3));
-          if (((s - s0) / 2 | 0) % 6 === 0) box(tun, T.px[i], y + 6.1, T.pz[i], 1.4, 0.25, 3.2, T.hd[i], [1, 0.9, 0.6], [1, 0.9, 0.6]); }
-        if (pv) for (let q = 0; q < 5; q++) tun.quadO(pv.top[q], cu.top[q], cu.top[q + 1], pv.top[q + 1], q === 2 ? [0.5, 0.5, 0.48] : gc, [T.px[i], y - 30, T.pz[i]]);
+        if (!last) { const oL = -(T.bl[i] + 0.6), oR = T.br[i] + 0.6, oLj = -(T.bl[j] + 0.6), oRj = T.br[j] + 0.6, nj = prof(j);
+          for (const [o, oj, sg, q] of [[oL, oLj, -1, 2], [oR, oRj, 1, 3]]) { const ins = Lw(i, o + sg * 3, y + 3), cp = [0.5, 0.5, 0.49];
+            wal.quadO(Lw(i, o, y), Lw(j, oj, yj), Lw(j, oj, yj + 1.1), Lw(i, o, y + 1.1), [0.44, 0.45, 0.46], ins);                 // temen spodnji pas
+            wal.quadO(Lw(i, o, y + 1.1), Lw(j, oj, yj + 1.1), Lw(j, oj, yj + 6.4), Lw(i, o, y + 6.4), [0.76, 0.76, 0.73], ins);     // svetla obloga
+            wal.quadUp(Lw(i, o, y + 6.4), Lw(j, oj, yj + 6.4), Lw(j, oj + sg, yj + 6.4), Lw(i, o + sg, y + 6.4), [cp, cp, cp, cp]);   // prerez stene (viden, ko pokrov zbledi)
+            shd.quadO(Lw(i, o, y + 6.4), Lw(j, oj, yj + 6.4), dn(nj.top[q]), dn(cu.top[q]), gc, ins); }
+          tun.quadO(Lw(i, oL, y + 6.4), Lw(j, oLj, yj + 6.4), Lw(j, oRj, yj + 6.4), Lw(i, oR, y + 6.4), [0.55, 0.55, 0.53], Lw(i, 0, y + 9)); }   // strop gleda navzdol
+        if (pv) for (let q = 0; q < 5; q++) { tun.quadO(pv.top[q], cu.top[q], cu.top[q + 1], pv.top[q + 1], q === 2 ? [0.5, 0.5, 0.48] : gc, [T.px[i], y - 30, T.pz[i]]);
+          shd.quadO(dn(pv.top[q]), dn(cu.top[q]), dn(cu.top[q + 1]), dn(pv.top[q + 1]), gc, [T.px[i], y - 30, T.pz[i]]); }
         if (!pv || last) { const dir = pv ? 1 : -1, ins = Lw(i, 0, y + 3); ins[0] -= Math.cos(T.hd[i]) * dir * 6; ins[2] -= Math.sin(T.hd[i]) * dir * 6;   // portal: čelna stena med pobočjem in odprtino
           for (let q = 0; q < 5; q++) { const a = cu.top[q], b = cu.top[q + 1], ya = q === 2 ? y + 6.4 : Math.min(a[1], gH(a[0], a[2]) - 0.5), yb = q === 2 ? y + 6.4 : Math.min(b[1], gH(b[0], b[2]) - 0.5);
             tun.quadO(a, b, [b[0], q === 1 ? Math.min(yb, y - 0.5) : yb, b[2]], [a[0], q === 3 ? Math.min(ya, y - 0.5) : ya, a[2]], sc, ins); } }
         pv = cu; }
-      const tm = new THREE.Mesh(tun.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); tm.castShadow = true; tm.receiveShadow = true; root.add(tm);
+      // luči: svetilna telesa na obeh stenah na 15 m (vsaka druga nad liso nočne razsvetljave, Render: floodlights na 30 m), sij po steni pod njimi
+      for (let s = Math.ceil((s0 - 6) / 15) * 15 + 10; s < s1 - 4; s += 15) { const L = [-3, -1, 1, 3].map((u) => T.idx(s + u)), W = [-7, -4, -1, 1, 4, 7].map((u) => T.idx(s + u)), wk = [0, 0.55, 1, 1, 0.55, 0];
+        for (const sg of [-1, 1]) { const O = (k, e) => sg * ((sg < 0 ? T.bl[k] : T.br[k]) + 0.6 - e), ins = Lw(L[1], O(L[1], -3), HYi(L[1]) + 3), lc = [1, 0.93, 0.72];
+          for (let q = 0; q < 3; q++) { const a = L[q], b = L[q + 1];
+            lit.quadO(Lw(a, O(a, 0.14), HYi(a) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.6), Lw(a, O(a, 0.14), HYi(a) + 5.6), lc, ins);
+            lit.quadO(Lw(a, O(a, 0.14), HYi(a) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.25), Lw(b, O(b, 0), HYi(b) + 5.25), Lw(a, O(a, 0), HYi(a) + 5.25), lc, Lw(a, O(a, 0.07), HYi(a) + 6)); }
+          for (let q = 0; q < 5; q++) { const a = W[q], b = W[q + 1], ca = [0.5 * wk[q], 0.42 * wk[q], 0.24 * wk[q]], cb = [0.5 * wk[q + 1], 0.42 * wk[q + 1], 0.24 * wk[q + 1]], z0 = [0, 0, 0];
+            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(a, O(a, 0.05), HYi(a) + 5.2), z0, ins, null, [z0, z0, cb, ca]);
+            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 6.4), Lw(a, O(a, 0.05), HYi(a) + 6.4), z0, ins, null, [ca, cb, z0, z0]); }
+ } }
+      const add = (g, mat, cast, recv) => { const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
+      const tm = add(tun, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true);
+      add(wal, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true);
+      add(lit, new THREE.MeshBasicMaterial({ vertexColors: true }), false, false);
+      add(glo, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, false);
+      add(shd, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), true, false);
       out.dyn.tunnel = { mat: tm.material, s0, s1 }; }
+    // nočna razsvetljava (Render: floodlights): sij na glavah teh svetilk namesto drogov igre; v predoru svetijo svetila na stenah
+    out.floodMasts = tops; out.floodLook = { col: 0xffd9a6, glow: [1, 0.86, 0.62, 0.55], size: 5 };
 
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
