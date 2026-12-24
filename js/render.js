@@ -162,7 +162,7 @@ const Render = (function () {
         const top = e >= 3 && e <= 5, upSide = e === 2 || e === 6;
         if (kind === 'gf' && (top || upSide)) c = GLASS;
         else if (kind === 'r' && upSide) c = GLASS;
-        else if (kind === 'gr') c = top ? (e === 4 ? K : [0.13, 0.13, 0.15]) : upSide ? GLASS : W;
+        else if (kind === 'gr') c = top ? (e === 4 ? K : [0.13, 0.13, 0.15]) : upSide ? GLASS : W;   // (the engine's cover, no window: the BURJA R7 has no rear pane, Core's panes of it)
         if (e === 0 || e === 8) c = c.map(v => v * 0.85);
         g.quadO(A[e], Bv[e], Bv[e + 1], A[e + 1], c, inside);
       }
@@ -682,7 +682,7 @@ const Render = (function () {
       (k, e) => e === 9 ? K : P, K2, K2);
     fLoft(g, [fSec(1.28, 0.5, 0.42, 0.56, 0.44, 0.6, 0.36, 0.7), fSec(0.8, 0.52, 0.47, 0.76, 0.48, 0.97, 0.36, 0.7), fSec(0.22, 0.52, 0.48, 0.86, 0.49, 1.07, 0.38, 0.75),
       fSec(-0.45, 0.52, 0.48, 0.84, 0.47, 1.05, 0.36, 0.75), fSec(-1.05, 0.52, 0.42, 0.72, 0.38, 0.87, 0.28, 0.7)],
-    (k, e) => (k <= 1 && e >= 3 && e <= 5) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);
+    (k, e) => (k <= 1 && e >= 3 && e <= 5) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);   // (no rear window: the canopy's back is the engine's cover, the TAIFUN LM has three panes, Core's panes of it)
     // ---- the pontoons: black underneath and inside, the humps' tops in the second colour; an intake at the front of each sidepod ----
     for (const sd of [-1, 1]) {
       fLoft(g, LM_POD.map(([x, zi, zo, yb, yt]) => lmPod(x, zi, zo, yb, yt, sd)), (k, e) => e <= 1 || e === 7 ? K : e === 4 && (k === 2 || k === 3 || k === 9 || k === 10) ? S : P, P, K);
@@ -2686,10 +2686,16 @@ const Render = (function () {
     refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
   }
   // glass panes of this car's body, grouped: 0 windscreen, 1 rear window, 2 left, 3 right (found by the glass colours)
+  // GLASS_BLUE: the bodies whose glass must be bluish too (the BURJA R7's and the TAIFUN LM's, #2098 K210): their black trim in the shade
+  // (0.055, 0.055, 0.063: the tail's panel, the mud flaps, the floor, the canopy's sill) is within the rally glass's 0.02 and broke as glass,
+  // the tail's panel as the rear window; the glass itself is bluer by 0.04 and more. Neither has a rear window (an engine's cover
+  // behind the cabin: the R7's black louvres, the LM's bodywork): group 1 of theirs is empty, their panes W, L, D (Core, model.panes)
+  const GLASS_BLUE = { rally: 1, lm: 1 };
   function findGlass(v) {
     const geo = v.body.geometry, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, groups = [[], [], [], []];
     if (!c || (v.fp && !v.fp.lm)) return groups;   // (the ORKAN: its body has no glass, only bare carbon near the glass's colour; its panes are the two mirrors', fMirStep)
-    const isGlass = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
+    const blue = v.car && v.car.m && GLASS_BLUE[v.car.m.body] ? 0.025 : -1;
+    const isGlass = (i) => c[i + 2] - c[i] > blue && ((Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02));
     for (let t = 0; t < p.length / 9; t++) {
       const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue; if (c[o + 2] - c[o] < 0.025 && v.car && v.car.m && GLASS_TRIM[v.car.m.body]) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
