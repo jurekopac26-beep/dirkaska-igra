@@ -739,14 +739,14 @@
       for (const [sa, sb, side, , , , , , front] of T.def.stands || []) for (let s = sa - 4; s <= sb + 4; s++) { const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], f = front || bar + 2.6;
         for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
     return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
-  /* the paddock on the left of the main straight (the pit building of `pitBox` and the service road past it, to Turn 1): its lawns are watered
-     as those by the track (colMod), 0-1. By the distance from the barrier alone the shared ground's hay and field tones (from 5 m) and the
-     straw (from 6 m) came into it, so the narrow strip between the building's end and the service road (~24 m from the centre line, 110 m past
-     the start) stood yellow beside the green lawn. From the straight's own line (a: along it from the start, o: to its left), e: colMod's
-     uneven edge, m */
+  /* the narrow strip between the end of the pit building (`pitBox`) and the service road, ~24 m to the left of the main straight, 110-130 m past
+     the start: watered lawn as by the track (colMod), 0-1. By the distance from the barrier alone the shared ground's hay and field tones (from
+     5 m) and the straw (from 6 m) came into it, so it stood yellow beside the green lawn. Only this strip: the rest of the paddock is no lawn (OSM:
+     the building w295742112, the car park w1592828639; ESA WorldCover: built-up). From the straight's own line (a: along it from the start, o: to
+     its left), e: colMod's uneven edge, m */
   const tzBoksi = (x, z, e) => { const T = API.T; if (!T || !T.tx) return 0;
-    const i = T.idx(T.startS), dx = x - T.px[i], dz = z - T.pz[i], a = dx * T.tx[i] + dz * T.tz[i] + e, o = -(dx * T.nx[i] + dz * T.nz[i]) + e;
-    return a < -320 || a > 260 || o < 0 || o > 100 ? 0 : sstep(-320, -280, a) * sstep(260, 200, a) * sstep(100, 60, o); };
+    const i = T.idx(T.startS), dx = x - T.px[i], dz = z - T.pz[i], a = dx * T.tx[i] + dz * T.tz[i] + e, o = -(dx * T.nx[i] + dz * T.nz[i]) + e * 0.5;
+    return a < 70 || a > 155 || o < 0 || o > 48 ? 0 : sstep(70, 90, a) * sstep(155, 132, a) * sstep(48, 34, o); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
@@ -758,7 +758,7 @@
       tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], tvAt: { 0: [30, 102] }, photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners; tvAt: Turn 1's recovery truck 32 m further on: at the shared 70 m the bend put the medical car behind it into the fence)
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
-        const bx = tzBoksi(x, z, (n - 0.5) * 14); if (bx > 0) { c[0] = lerp(c[0], Math.min(c[0], c[1] * 0.94), bx); c[2] = lerp(c[2], Math.min(c[2], c[1] * 0.92), bx); }   // (the paddock's lawn: no hay meadow, no field of the shared ground in it; the verge's own green, js/world.js nrCol)
+        const bx = tzBoksi(x, z, (n - 0.5) * 14); if (bx > 0) { c[0] = lerp(c[0], Math.min(c[0], c[1] * 0.94), bx); c[2] = lerp(c[2], Math.min(c[2], c[1] * 0.92), bx); }   // (the strip by the pit building: no hay meadow, no field of the shared ground in it; the verge's own green, js/world.js nrCol)
         const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14) * (1 - bx), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
