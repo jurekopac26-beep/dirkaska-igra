@@ -278,7 +278,8 @@
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [0.72 * q, 0.71 * q, 0.67 * q] : [0.5 * q, 0.5 * q, 0.46 * q]; }   // (the retaining wall's coping, its weathered, damp foot)
           if (k === 4) return rrGCol(x, z);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); }));
+          const p1 = vp[si][i][1], x1 = T.px[i] + T.nx[i] * side * p1[0], z1 = T.pz[i] + T.nz[i] * side * p1[0]; a[i].push(!onBr[i] && vp[si][i][2][1] < -2.6 ? rrCol(x1, z1, T.hy[i] + p1[1], 1, 0).slice() : a[i][1]); } return a; });   // ([5]: the verge at the coping: earth and grass up to the wall, only the wall's face is concrete)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), grc = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N - 1);
@@ -295,7 +296,7 @@
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else gv.quadUp(a, b, c, d, [ci[k], ci[k ? k + 1 : 5], cj[k ? k + 1 : 5], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
         addM(gr, aMat); addM(grc, cMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
@@ -445,9 +446,18 @@
         const wz = wl[side > 0 ? 1 : 0]; for (let i = 0; i <= iWall; i++) if (!onBr[i] && !(open && open[i] & 1)) { wz[i] = 1; nd[i] = 0; }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         for (let i = 0; i < N - 1; i++) if (wz[i] && !wz[i + 1] && !onBr[i + 1]) for (let k = i + 1; k <= i + 3 && k < N; k++) if (nd[k]) { for (let m = i + 1; m < k; m++) if (!(open && open[m] & 1)) nd[m] = 1; break; }   // (the W-beam begins at the wall's end: no gap of a sample or two between them)
+        // inside a hairpin the barrier's line (further out than the bend's own radius) folds back on itself: the wall is drawn to where its two
+        // legs meet and the loop past it is left out, for the look only (cut: the piece's drawn share, null = left out; [side, m, m] in out.zidZanke for the tests)
+        const cut = new Map(); {
+          const lx = (i) => T.px[i] + T.nx[i] * side * (bar[i] + 0.07), lz = (i) => T.pz[i] + T.nz[i] * side * (bar[i] + 0.07), has = (i) => (wz[i] && wz[i + 1]) || (nd[i] && nd[i + 1]);
+          const meet = (i, j) => { const ax = lx(i + 1) - lx(i), az = lz(i + 1) - lz(i), bx = lx(j + 1) - lx(j), bz = lz(j + 1) - lz(j), q = ax * bz - az * bx, cx = lx(j) - lx(i), cz = lz(j) - lz(i); if (Math.abs(q) < 1e-9) return null;
+            const t = (cx * bz - cz * bx) / q, u = (cx * az - cz * ax) / q; return t >= 0 && t < 1 && u >= 0 && u < 1 ? [t, u] : null; };
+          for (let i = 0; i < N - 3; i++) if (has(i)) for (let j = Math.min(N - 2, i + 20); j > i + 1; j--) { const m = has(j) && Math.abs(T.hy[i] - T.hy[j]) < 1.2 ? meet(i, j) : null; if (!m) continue;
+            cut.set(i, [0, m[0]]); for (let k = i + 1; k < j; k++) cut.set(k, null); cut.set(j, [m[1], 1]); (out.zidZanke = out.zidZanke || []).push([side, (i + m[0]) * T.ds - sStart, (j + m[1]) * T.ds - sStart]); i = j; break; }
+        }
         // the wall's foot: 0.12 m under the lowest verge beneath its two faces, measured along each piece as it is drawn (never above the old 0.35 m below the road)
         const si = side > 0 ? 1 : 0, zf = zidF[si].fill(-0.35), zo = zidO[si];
-        const str = (k) => k >= 0 && k + 2 < N && wz[k] && wz[k + 1] && wz[k + 2] && Math.abs(Math.sin(T.hd[k + 2] - T.hd[k])) < 0.05;   // (two samples a piece where the road runs straight)
+        const str = (k) => k >= 0 && k + 2 < N && wz[k] && wz[k + 1] && wz[k + 2] && !cut.has(k) && !cut.has(k + 1) && Math.abs(Math.sin(T.hd[k + 2] - T.hd[k])) < 0.05;   // (two samples a piece where the road runs straight)
         for (let i = 0; i < N; i++) zo[i] = vp[si][i].ret ? 0.16 : 0.25;
         for (let i = 0; i < N - 1; i++) { if (!(wz[i] && wz[i + 1]) || (i % 2 && str(i - 1))) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1, n = (j - i) * 8; let m = -0.23;
           for (let q = 0; q <= n; q++) { const u = q / n, f = i + u * (j - i), k = Math.min(j - 1, Math.floor(f)), t = f - k, b = lerp(bar[i], bar[j], u); m = Math.min(m, vergeF(si, k, t, b + 0.07), vergeF(si, k, t, b + 0.12 + lerp(zo[i], zo[j], u))); }
@@ -455,7 +465,13 @@
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]), both = (a) => a[i] && a[i + 1];
-          if (both(onBr)) {   // the bridge: a concrete parapet
+          if (cut.has(i)) {   // (a piece cut where the legs meet: the wall or the W-beam to that point, the wall with its end face)
+            const c = cut.get(i); if (!c) continue; const [u0, u1] = c, j = i + 1, P = (u, yi, yj, ei, ej) => { const p = Q(i, yi, ei), r = Q(j, yj, ej); return [lerp(p[0], r[0], u), lerp(p[1], r[1], u), lerp(p[2], r[2], u)]; };
+            if (both(wz)) { const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), B = (u, o) => P(u, zf[i], zf[j], o ? zo[i] : -0.05, o ? zo[j] : -0.05), H = (u, o) => P(u, 1, 1, o ? zo[i] : -0.05, o ? zo[j] : -0.05), inn = P((u0 + u1) / 2, 0.4, 0.4, 0.1, 0.1), e = u1 < 1 ? u1 : u0;
+              g.quadO(B(u0), B(u1), H(u1), H(u0), [0.7 * q, 0.69 * q, 0.66 * q], inn); g.quadO(B(u0, 1), B(u1, 1), H(u1, 1), H(u0, 1), [0.6 * q, 0.59 * q, 0.56 * q], inn); g.quadO(H(u0), H(u1), H(u1, 1), H(u0, 1), [0.78 * q, 0.77 * q, 0.73 * q], inn);
+              g.quadO(B(e), B(e, 1), H(e, 1), H(e), [0.66 * q, 0.65 * q, 0.62 * q], inn);
+            } else { const a = P(u0, 0.45, 0.45), b = P(u1, 0.45, 0.45), k = P(u1, 0.8, 0.8), d = P(u0, 0.8, 0.8); g.quadO(a, b, k, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, k, d, steelB, Q(i, 0.6, -3)); }
+          } else if (both(onBr)) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
           } else if (wz[i] && wz[i + 1]) {   // the roadside wall: 1 m high, 0.3 m thick, its foot in the verge (two samples a piece where the road runs straight)
@@ -506,12 +522,16 @@
 
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
-    out.tableDrogovi = [];
+    out.tableDrogovi = []; out.tableCurva = [];
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
-      if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
-        box(g, px, py - 0.2, pz, 0.08, 2.1, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
-        bannerQ(px, py + 1.2, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
+      if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8, steel = [0.6, 0.61, 0.63];
+        // (where the wall holds the road up, the ground lies 4 to 18 m below: the board at the road's edge, held by the wall like the chevrons below: the user's choice rastro-table-curva 1, 23. 12. 2026; for the look only)
+        const naZidu = !!zid[1][ii] && py < T.hy[ii] - 1, by = naZidu ? T.hy[ii] + 1.15 : py + 1.2, foot = naZidu ? T.hy[ii] + 0.3 : py - 0.2, drog = naZidu ? by + 0.7 - foot : 2.1;
+        box(g, px, foot, pz, 0.08, drog, 0.08, T.hd[ii], steel);
+        if (naZidu) { const [ax, az] = onSide(sStart + d - 30, 1, 0.57); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ii] + h, az, 0.06, 0.06, 0.66, T.hd[ii], steel); }
+        out.tableCurva.push({ n: k + 1, d: +(d - 30).toFixed(1), zid: naZidu, drog: +drog.toFixed(2), noga: +(foot - (naZidu ? T.hy[ii] : py)).toFixed(2), tabla: +(by - T.hy[ii]).toFixed(2) });
+        bannerQ(px, by, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
         exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cell = turn > 0 ? 30 : 31, u0 = (cell % 8) / 8, v1 = 1 - Math.floor(cell / 8) / 8;
