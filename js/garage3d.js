@@ -91,7 +91,7 @@ const Garage3D = (function () {
     j.stop = () => { if (!j.done) { off(); g.return(); } };   // (let go: what it made so far is freed by its own finally)
     if (held()) j.run(); else WK.jobs.push(j); return j;
   }
-  // a task's share: the most urgent job's steps, 14 ms for the pictures, 22 ms for a tap; the next share after the next frame, with
+  // a task's share: the most urgent job's steps, 22 ms, 14 ms for the pictures during a show; the next share after the next frame, with
   // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late
   function workStep() {
     WK.on = false; const t0 = performance.now(), tc = touching();
