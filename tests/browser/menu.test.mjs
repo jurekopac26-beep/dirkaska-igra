@@ -421,13 +421,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check(`a stored ${id}, the key tdgp-nu1 set long ago: a real track in its place, in the game and in the storage`, s.key === '1' && s.real && s.kept === s.track && !real(errors).length, JSON.stringify({ s, errors: real(errors) }));
     await ctx.close();
   }
-  // the time trial's tracks (Ouninpohja, Katu-Yaryk, Tapini, Pikes Peak) in the ordinary list as any other, named Time trial, their race a
+  // the time trial's tracks (Ouninpohja, Katu-Yaryk, Tapini, Pikes Peak, Dalbeattie, Encarnación) in the ordinary list as any other, named Time trial, their race a
   // time trial; Pikes Peak a Classic race too, one tap away
   {
     const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
     await ready(page); await click(page, 'single');
     const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !d.variantOf && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
-    T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('pikesg') && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify({ TT, inl }));
+    T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 6 && TT.every(id => inl.includes(id)) && !inl.includes('pikesg') && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify({ TT, inl }));
     // (the quick list, searched by the track's name: its row's tag and its card's head, then Select)
     const pick = async (id, q) => {
       await page.click('.trow .flag button'); await page.waitForFunction(() => MenuIzbor.isOpen(), null, { timeout: 15000 });
