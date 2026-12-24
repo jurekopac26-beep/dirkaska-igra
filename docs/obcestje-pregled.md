@@ -7,7 +7,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 **Že imajo obcestje (30; 4. 12. jih je bilo 33):** batangas, bikernieki, cusco, furka, gudauri, isuna, izoard, kagerod, kildare, killar, lusail, medeu, mombasa, pembrey, portomoniz, riohondo, sosnova, ujarras, zandvoort (svoja datoteka); ella, hakone, harju, livorno, montreal, nring, rbring, santoantao, seoul, spa, tianmen (v svetu proge).
 
 **Spremembe `main` od 4. 12.:**
-- Zbirna Realizem 2–15 (#862) je odstranila svoje datoteke `world-eljem-obcestje.js`, `world-koror-obcestje.js`, `world-luanda-obcestje.js` in `world-savusavu-obcestje.js` (stranske ulice in dovozi, zdaj paket E: `def.stranske`, `World.cesta.stranske`). Po definiciji zgoraj te štiri proge zdaj štejejo med proge brez obcestja (robniki, znaki, prehodi, smerniki); njihove stranske ceste se še rišejo.
+- Zbirna Realizem 2–15 (#862) je odstranila svoje datoteke `world-eljem-obcestje.js`, `world-koror-obcestje.js`, `world-luanda-obcestje.js` in `world-savusavu-obcestje.js` (stranske ulice in dovozi, zdaj paket E: `def.stranske`, `World.cesta.stranske`). Po definiciji zgoraj te štiri proge zdaj štejejo med proge brez obcestja (robniki, znaki, prehodi, smerniki); njihove stranske ceste se še rišejo (popravek 21. 12.: na Savusavuju se niso, ker je izvoz paketa E njegove vrstice izpustil; dodane so z vejo `dodelava/savusavu-resnica`).
 - Hakone ima od #862 17 označenih prehodov iz OSM (`js/world-realizem15-hakone.js`, Realizem 15), zato je med progami z obcestjem; robnikov in znakov (26 P, 6 Z, 37 R po OSM) še nima. #1537 riše 17 prehodov na cestah 1 in 732 še enkrat: pred združitvijo preveriti podvajanje.
 
 ## Proge brez obcestja (39)
@@ -21,7 +21,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | chapman | A (»nič«) | **da** (okvir) | ob M6 3 P, 5 Z, 1 R (preveriti, ali na odseku proge) | E |
 | caracoles | A (»nič«) | **da** (okvir) | 1 znak ob Ruti 60 | E |
 | portobelo | C | **da** | pločnik (`sidewalk=left`) na w624771832 ob progi | F |
-| kanaba | B3 | **da** | samo tabla kraja (`city_limit`), modul je ne riše | F |
+| kanaba | B3 | **da** | tabla kraja (`city_limit`) narisana 23. 12. (d ≈ 2486, napis KANABA) | – |
 | pikes | C | ni preverljivo | pomanjšana trasa, ne leži na cesti v OSM | F |
 | pikesg | C | ni preverljivo | kot pikes | F |
 | hiva | B | da | 6 P, 2 Z, 6 R; v B | — (B) |
@@ -34,12 +34,13 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | savusavu | D (»nič«) | ne | OSM brez prehodov in znakov; od #862 brez svoje datoteke | — |
 | ngorongoro | **ne** | ne | makadam skozi kraterski rob | — |
 | aguascalientes, buriram, envalira (A); lombok, quezaltepeque (C); sakhir, sepang, silkeborg, tuzla (D) | A / C / D | ne | dirkališča: robniki že iz proge | — |
-| balea, canaries, chamarel (A); mapileng, rastro (C); sacalobra, tapini, tatev, trebevic, vaoala (D); ghoufi, katu (Z); isalo (B) | A–D, Z | ne | v OSM ni P, Z ali R ob progi | — |
+| balea, canaries (A); mapileng, rastro (C); sacalobra, tapini, tatev, trebevic, vaoala (D); ghoufi, katu (Z); isalo (B) | A–D, Z | ne | v OSM ni P, Z ali R ob progi | — |
+| chamarel | A | delno | dve parkirišči P (~3030 in ~4414 m), razgledišče | parkirišči in odcepi narisani 21. 12. (`realizem-popravek/chamarel`) |
 
 ## Predlog skupin po 4
 
 - **E (podatki v OSM, PR pravi »nič« ali proge ni v PR):** bathurst, llogara, chapman, caracoles. Ugotovitve A (#1531: »OSM nima prehodov ali znakov«) se za bathurst, chapman in caracoles ne ujemajo s tem pregledom; llogara ni v nobenem PR.
-- **F (najprej odločitev, nato koda):** portobelo (pločnik iz OSM, C ga ne riše), kanaba (tabla kraja: risati ali ne), pikes in pikesg (pomanjšana trasa brez prileganja na OSM: obcestje ostane, kot je, ali se doda po gradniku prelaza).
+- **F (najprej odločitev, nato koda):** portobelo (pločnik iz OSM, C ga ne riše), pikes in pikesg (pomanjšana trasa brez prileganja na OSM: obcestje ostane, kot je, ali se doda po gradniku prelaza).
 - Ostale proge brez podatkov v OSM ostanejo brez obcestja, dokler ni drugega vira.
 - Odprto zaradi #862: ali eljem, koror, luanda in savusavu štejejo za proge z obcestjem prek paketa E (stranske ceste); ta pregled jih po definiciji šteje med proge brez.
 

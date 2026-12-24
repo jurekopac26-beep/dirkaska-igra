@@ -11,7 +11,8 @@
                   hang: the floor's height over tips hung well under it (GOZDAR's: each tip on a rubber hanger up to it, a flat strap seen from behind; none: the tips against the body);
                   drumX, pipeX: the silencer's x (x + 0.27) and the pipes' front ends' x (0.6: forward under the floor; an engine behind the
                   rear axle, SKAKAČ's: the silencer behind it, the pipes from its heads); mid: the centre exits' (12, 15) middle, |z| off the
-                  car's middle on the left (the number plate there: PEŠČENJAK's; none: in the middle, the valance's cut-out round them)
+                  car's middle on the left (the number plate there: PEŠČENJAK's; none: in the middle, the valance's cut-out round them);
+                  round: { x: [x0, x1], z }  the centre exits' pipes (12, 15) round the differential and the tank's foot: at |z| z from x0 to x1 (JELEN's; none: straight forward from the tips)
      prtljaznik:  { x: [x0, x1], glass, w, part }   the lid: the main loft's top from x0 (its rear edge) to x1 (its front edge; a hatch: the
                   tailgate's panel under its window), glass: where the window above it ends (a hatch's: its frame, the lexan; none: a boot lid),
                   w its half width; part: the lid's; face: [x, y0, y1], the lid on the tail's upright panel instead of the loft's top (its x, from
@@ -24,7 +25,7 @@
        its small nose): with them fitted, none in front; behindLip: true, the front point at the nose's foot where the kit's lip goes
        (aero with a lip or a splitter in front, DELI.frontLip; PEŠČENJAK's, a strap or a hook down through it): with one fitted, none in front; tube: [xf, xr], the tow points on tube bumpers clear of the body (GOZDAR's): the
        racing arrows on the body's faces behind them at those x (null: no face behind it, no arrow), the triangular plate no taller than the tube; partF, partR: the
-       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body)
+       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body); arrowTop: [xa, xb], the front arrow lying on the nose's top (HUDOURNIK's nose: lower than the arrow's plate)
      lovilci_blata: { x: [front, rear], z: [in, out], y: [top, foot], part, parts }   the flaps behind the wheels (x), across (|z|), up;
                   parts [front left, front right, rear left, rear right]: each flap in its own (a car's stock flaps' parts), else all in part */
 (function () {
@@ -66,10 +67,16 @@
           glass(0, 0, W, H, CHR, 0.0005); lit(0, 0, W - 0.012, H - 0.012);
           for (const v of [-0.07, 0, 0.07]) det(0, v, W - 0.014, 0.007, [0.3, 0.03, 0.03]); break;
         case 2:   // dimljene: smoked glass over all of it, the red lamp and the indicator dim behind it
-          glass(0, 0, W, H, SMK); lit(0, -0.03, W - 0.04, H * 0.55); det(0, 0.105, W - 0.04, 0.04, AMBD); break;
+          // (a room lower than KOLIBRI's 30 cm: the indicator and the lamp inside it, not over the body above the glass)
+          glass(0, 0, W, H, SMK); lit(0, Math.max(-0.03, H * 0.275 + 0.004 - H / 2), W - 0.04, H * 0.55); det(0, Math.min(0.105, H / 2 - 0.024), W - 0.04, 0.04, AMBD); break;
         case 3:   // prozorne: clear glass, chrome bowls, two round red lamps, the indicator's bulb
-          glass(0, 0, W, H, CLR); for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
-          disc(0, 0.115, 0.022, AMB, DP); break;
+          glass(0, 0, W, H, CLR);
+          if (W > H && H < 0.274) {   // (a low wide room: the lamps side by side, the indicator at the outer end, all inside the glass)
+            const q = Math.min(1, (H / 2 - 0.006) / 0.052, (W - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, u0 = -0.138 * q;
+            for (const u of [u0 + r, u0 + 3 * r + g]) { disc(u, 0, r, CHR, SP - 0.001); litR(u, 0, 0.08 * q); }
+            disc(u0 + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+          for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
+          disc(0, Math.min(0.115, H / 2 - 0.025), 0.022, AMB, DP); break;   // (the indicator inside a room lower than KOLIBRI's)
         case 4:   // okrogle: four round lamps (two a side) in a black panel, chrome rings
           glass(0, 0, W, H, HOUS); for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
@@ -135,6 +142,9 @@
       const DY = m.drum != null ? m.drum : Y - 0.065, PY = m.pipe != null ? m.pipe : Y - 0.07, DX = m.drumX != null ? m.drumX : X + 0.27, PX = m.pipeX != null ? m.pipeX : 0.6;
       const drum = (col, z0, z1) => K.cyl([DX, DY, -Z * (z0 == null ? 1.15 : z0)], [DX, DY, Z * (z1 == null ? 0.3 : z1)], 0.055, col, { n: q });   // (DY: its middle, up against the floor)
       const pipe = (z, col, x1) => K.cyl([X + L - 0.01, Y, z], [x1 || PX, PY, z * 0.4], 0.024, col, { n: 5 });   // (PY: its front end's height, up under the floor)
+      // (round: a centre exit's pipe from its drum's end out to |z| round.z, along beside the differential and the tank's foot (x[0] .. x[1]), then forward to the side pipes' front end; sd: its side)
+      const past = (sd, col) => { const O = m.round, at = (x) => Y + (PY - Y) * (X + L - x) / (X + L - PX), P = [[DX, DY, sd * Z * 0.42], [O.x[0], at(O.x[0]), sd * O.z], [O.x[1], at(O.x[1]), sd * O.z], [PX, PY, sd * Z * 0.4]];
+        for (let i = 0; i < 3; i++) K.bar(P[i], P[i + 1], 0.024, col, { n: 5 }); };
       const valve = (z) => K.box(X + L * 0.6, Y + 0.025, z, 0.06, 0.045, 0.05, 0, BLK);
       const cut = (w) => K.rect(m.x + 0.03, Y, 0, w, 0.09, HOLE, { dir: '-x' });   // (a centre exit: the valance's cut-out round it)
       const L_ = -Z, R_ = Z, VZ = m.valve ? 1 : 0.8, C = m.mid ? -m.mid : 0;   // (VZ: the flap valves' place across, a share of z: beside the tips, or on them; C: the centre exits' middle, mid)
@@ -150,10 +160,10 @@
         case 9: drum(DK); pipe(L_, STEEL); tip(L_, 0.05, CHR, { inner: DK, rim: CHR }); break;           // kolektor in lonec
         case 10: drum(DK, 1.15, 1.15); pipe(L_, STEEL); pipe(R_, STEEL); tip(L_, 0.042, CHR, { inner: DK, rim: CHR }); tip(R_, 0.042, CHR, { inner: DK, rim: CHR }); break;   // cel sistem
         case 11: drum(DK, 1.15, 1.15); pipe(L_, STEEL); pipe(R_, STEEL); oval(L_, 0.058, 0.034, CHR); oval(R_, 0.058, 0.034, CHR); valve(L_ * VZ); valve(R_ * VZ); break;   // z loputo
-        case 12: drum(DK, 0.5 - C / Z, 0.5 + C / Z); pipe(C - 0.09, STEEL); pipe(C + 0.09, STEEL); if (!C) cut(DELI.centreCut(12) * 2); tip(C - 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); tip(C + 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); break;   // dirkalni, sredinski
+        case 12: drum(DK, 0.5 - C / Z, 0.5 + C / Z); if (m.round) { past(-1, STEEL); past(1, STEEL); } else { pipe(C - 0.09, STEEL); pipe(C + 0.09, STEEL); } if (!C) cut(DELI.centreCut(12) * 2); tip(C - 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); tip(C + 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); break;   // dirkalni, sredinski
         case 13: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); tip(L_, 0.045, TIB, { inner: TIP, rim: TIG }); tip(R_, 0.045, TIB, { inner: TIP, rim: TIG }); break;   // titanov cel sistem
         case 14: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_ * 0.86, L_ * 1.14, R_ * 0.86, R_ * 1.14]) tip(z, 0.032, TIB, { rim: TIG, inner: TIP }); valve(L_ * (m.valve ? 0.86 : 0.6)); valve(R_ * (m.valve ? 0.86 : 0.6)); break;   // titanov z loputo
-        case 15: drum(TI, 0.5 - C / Z, 0.5 + C / Z); pipe(C, TI); if (!C) cut(DELI.centreCut(15) * 2); tip(C, 0.068, TIB, { inner: TIG, rim: TIP, out: 0.025 }); break;   // titanov, dirkalni
+        case 15: drum(TI, 0.5 - C / Z, 0.5 + C / Z); if (m.round) past(-1, TI); else pipe(C, TI); if (!C) cut(DELI.centreCut(15) * 2); tip(C, 0.068, TIB, { inner: TIG, rim: TIP, out: 0.025 }); break;   // titanov, dirkalni
         case 16: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_, R_]) { tip(z, 0.054, CF, { inner: TIB, rim: CF2, len: 0.16 }); K.exhaust(X + 0.16, Y, z, 0.04, 0.08, { col: TI, n: q }); } break;   // titanov s karbonskimi konci
       }
     });
@@ -259,7 +269,12 @@
       for (const sd of [-1, 1]) faceOut(K, Array.from({ length: q }, (_, i) => { const a = i / q * Math.PI * 2; return [x + d * (l - 0.012) + Math.cos(a) * 0.01, y + Math.sin(a) * 0.01, z + sd * 0.0065]; }), HOLE, [0, 0, sd]); };
     // the racing rules' arrow: a yellow triangle on the face over the tow point, pointing down; a white sticker behind it (sticker)
     const lampsF = m.underLamps && K.fitted && DELI.noseLamps && DELI.noseLamps(K.fitted.relijske_luci);   // (underLamps: none in front with them)
-    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return; const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
+    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return;
+      // (arrowTop [xa, xb]: a nose lower than the arrow over its tow point: the front arrow lying on the nose's top, from xa pointing forward to xb, either side of its ridge)
+      if (d > 0 && m.arrowTop) { const [xa, xb] = m.arrowTop, Y = (x, zz, l) => [x, K.topY(x, zz) + l, zz];
+        for (const sd of [-1, 1]) { if (sticker) faceOut(K, [Y(xa - 0.012, 0, 0.003), Y(xb + 0.012, 0, 0.003), Y(xb + 0.012, sd * 0.04, 0.003), Y(xa - 0.012, sd * 0.04, 0.003)], WHT, [0, 1, 0]);
+          faceOut(K, [Y(xb, 0, 0.005), Y(xa, 0, 0.005), Y(xa, sd * 0.03, 0.005)], YEL, [0, 1, 0]); } return; }
+      const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
       faceOut(K, [[x + d * 0.003, y + 0.05, z], [x + d * 0.003, y + 0.1, z - 0.035], [x + d * 0.003, y + 0.1, z + 0.035]], YEL, [d, 0, 0]); };
     const ORA = [0.95, 0.4, 0.06], BLU = [0.12, 0.3, 0.85], ANO = [0.85, 0.12, 0.1];
     switch (n) {

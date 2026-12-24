@@ -1,0 +1,1 @@
+- Proga Ujarrás, železniški prehod in pokopališče (opuščena proga, prehod, obris pokopališča; 21. 12. 2026): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (glavni API OpenStreetMap). Iz njih izpeljani podatki v `js/world-ujarras-zeleznica.js` so na voljo pod ODbL 1.0.

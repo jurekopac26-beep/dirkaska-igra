@@ -211,16 +211,26 @@
     // canvas. Classic: the same car as a blue outline picture)
     const PIC = 540, CW = 1600, UW = 600, CARS = new Map(), LV = { yaw: 0.6, high: 0.45, dist: 0.85, fit: 0.74 };
     const carKeyOf = (c) => Garage3D.carKey(c.spec) + '|' + drvOf();
-    function carPics() {
+    // (24. 12. 2026, the garage stuttering: called from watch() (step) the two pictures are drawn in two frames, the car built for them
+    // kept between (PEND); the screens change once both are there, as before)
+    let PEND = null;
+    function carPics(step) {
       const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
-      const key = carKeyOf(c); let e = CARS.get(key); if (e) return e;
-      if (Garage3D.thumbed || Garage3D.swapping) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change)
+      const key = carKeyOf(c);
+      if (PEND && PEND.key !== key) { PEND.side.free(); PEND = null; }   // (another car: the one kept let go at once, also while the cars change)
+      let e = CARS.get(key); if (e) return e;
+      if (Garage3D.thumbed || Garage3D.swapping || Garage3D.turning) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change; 24. 12.: nor while the finger turns the car)
       // (P848, 16. 12.: by the plan. Left: from before its nose and above (yaw, high), near (dist: the nose bigger), as big as the picture
       // takes. Right: its underbody from straight below, the nose up, what drives it green (under: the car's drive))
-      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true, more: [{ w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.95, bare: true, pts: true }] });
+      const SIDE = { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true }, UNDER = { w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.95, bare: true, pts: true };
+      if (step && window.__garage && __garage.hold) step = false;   // (the tests' clock stands: no next frame, both at once, no car kept)
+      let side, late = false;
+      if (PEND) { side = PEND.side; PEND = null; side.more = [side.shot(UNDER)]; side.free(); late = !!step; }   // (late: the screens painted a frame on)
+      else if (step) { PEND = { key, side: Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, Object.assign({ hold: true }, SIDE)) }; return null; }
+      else side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, Object.assign({ more: [UNDER] }, SIDE));
       e = { key: Garage3D.carKey(c.spec), side, top: side.more[0] }; side.more = null; CARS.set(key, e);
       while (CARS.size > 3) CARS.delete(CARS.keys().next().value);
-      return e;
+      return late ? null : e;
     }
     // the car's outline from above along the picture: for each column the first row with the car in it (-1: none)
     function ridge(c) {
@@ -349,7 +359,9 @@
     function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
     // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another)
     function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null, key = c && c.spec && Garage3D.carKey ? Garage3D.carKey(c.spec) : null;
-      if (st.screens.length && (drvOf() !== st.drv || id !== st.carId || (key !== st.carKey && !Garage3D.thumbed && !Garage3D.swapping))) apply(); requestAnimationFrame(watch); }
+      if (st.screens.length && (drvOf() !== st.drv || id !== st.carId)) apply();
+      else if (st.screens.length && key !== st.carKey && (!c.M || carPics(true)) && !Garage3D.thumbed && !Garage3D.swapping && !Garage3D.turning) apply();   // (carPics first: it lets another car's go)
+      requestAnimationFrame(watch); }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
     // a tap at (x, y) css px on the canvas: on a monitor (its screen, bezel, housing, neck or base)?
     function hit(x, y) {
@@ -1071,7 +1083,9 @@
     if (S.signs) { S.signs.visible = true; S.signs.updateMatrixWorld(true); S.signs.geometry.setDrawRange(48, 6); moveLabel(S.signs); }
     GV.svc.build({ ang: 0.3 });
     GV.wash.build({ v: 2, dsc: 1.66, labelS: 1.2, fx: 2.7777, fz: 3.6218, ext: 'a', label: '' });
-    requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
+    // (after garage.js's start, window.__garage set at its end: the picture as it is placed; built in steps, startSoon, that is frames later)
+    const placed = () => { if (!window.__garage) { requestAnimationFrame(placed); return; } GV.fade = fade(); Garage3D.redraw(); };
+    requestAnimationFrame(placed);
     Garage3D.redraw();
     const urls = SCREENS();
     Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().then(() => im); }))
@@ -1089,7 +1103,8 @@
     if (__mon.hit(x, y)) return { key: 'zaslon', kind: 'zaslon' };   // (only asked here: the tap itself switches the screens, garage.js onTap; a question that repainted both screens made every scan of the picture slow)
     return h;
   };
-  const init0 = Garage3D.init;
-  Garage3D.init = function () { const r = init0.apply(this, arguments); if (Garage3D.ready) build(); return r; };
+  const initG0 = Garage3D.initG;   // (in steps, js/garage.js startSoon: the look its own step, on the graphics card (yield 1); init: all at once)
+  Garage3D.initG = function* (canvas) { yield* initG0(canvas); yield 1; if (Garage3D.ready) build(); };
+  Garage3D.init = function (canvas) { for (const _ of Garage3D.initG(canvas)); };
   window.GarageVidez = GV;
 })();

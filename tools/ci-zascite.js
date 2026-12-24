@@ -3,6 +3,7 @@
 //   1. tests/golden/**: vsaka vrednost, ki jo pull request spremeni (glava proti skupnemu predniku z main in proti main), mora biti taka, kot jo je
 //      nazadnje zapisal commit golden.yml (avtor github-actions[bot], zadeva »golden: osvežitev (Actions)«) ali kot je na main. Ročno spremenjena
 //      vrednost pade, tudi v spojitvenem commitu; ročna sprememba, ki jo je poznejša osvežitev prepisala, ne. Podrobno pri zlate() spodaj.
+//      Edina izjema: IZJEMA spodaj (en zapis dovoljenja uporabnika za zamrznjeno progo troisrivieres).
 //   2. naslov in opis pull requesta (PR_NASLOV, PR_OPIS v okolju) nimata imena modela (Opus, Sonnet, Haiku, Fable). Sporočila commitov veje so samo
 //      opozorilo: na main ne pridejo, če jih Združevanje ne pošlje v squash (docs/krog-testov.md, »Sporočilo squasha«).
 // Avtorja commita se da ponarediti (git commit --author): preverba ustavi pomote in bližnjice, ne namerne prevare. Enako je bilo pred 22. 12.
@@ -17,6 +18,17 @@ const MAPA = 'tests/golden/';
 const VRSTE = ['sim', 'races', 'world'];                                        // (tests/lib/golden.js)
 const TESTNE = `${MAPA}testne-proge.json`;                                     // (tests/testne-proge.test.js)
 const STARE = VRSTE.map((v) => `${MAPA}${v}.json`);                             // (oblika pred #1848: ena datoteka na vrsto za vse proge)
+// Edina izjema (uporabnik 23. 12. 2026, stran Odločitve, ci-izjema-1932-2312: »Dodaj izjemo CI«): v testne-proge.json sme priti brez golden.yml natanko
+// ta zapis dovoljenja in natanko ta odtis te datoteke. Vsak drug odtis, zapis ali proga pade kot prej.
+const IZJEMA = {
+  datoteka: 'tests/troisrivieres.test.js',
+  odtis: '152da1a24d4491a7',
+  dovoljenje: {
+    datum: '2026-12-22',
+    proga: 'troisrivieres',
+    razlog: 'uporabnik 22. 12. 2026 na strani Odločitve računa partyslo: »Dovolim popravek samo teh dveh testov: Medvode druga izbrana dirka, Trois-Rivières rešitev obtičalega avta na progo, kot jo naredi igra. Progi in meje v testih ostanejo enake.« (trki-zamrznjena-testa-1932-2212) in »Popravek testa Trois-Rivières gre v #1932.« (trki-zapis-dovoljenja-1932-2212); spremenjen je samo tests/troisrivieres.test.js, proga, igra in meje ostanejo enake',
+  },
+};
 
 const zagon = (args, input, env) => spawnSync('git', args, { encoding: 'utf8', maxBuffer: 512 << 20, input, env: { ...process.env, ...env } });
 const git = (args, input) => {
@@ -106,7 +118,8 @@ function bralnik() {
 //   a) enak kot pri skupnem predniku z main (pull request ga ne spremeni) ali kot na main;
 //   b) pristen: enak zadnji vrednosti, ki jo je na poti do glave zapisal (spremenil) commit golden.yml ali je prišla z main. Navadni commiti pristne
 //      vrednosti ne spremenijo; spojitveni commit jo vzame od starša, čigar vrednost je obdržal, sicer od vseh;
-//   c) izbrisan skupaj s progo: js/tracks/<id>.js je pri skupnem predniku, v glavi pa ne.
+//   c) izbrisan skupaj s progo: js/tracks/<id>.js je pri skupnem predniku, v glavi pa ne;
+//   d) IZJEMA: seznam dovoljenj je tak kot na main ali pri skupnem predniku, dodan je samo njen zapis; njen odtis velja samo skupaj z zapisom.
 function zlate(main, glava) {
   const napake = [], opozorila = [], B = bralnik();
   const predniki = vrstice(zagon(['merge-base', '--all', main, glava]).stdout || '');
@@ -133,6 +146,11 @@ function zlate(main, glava) {
   let ostanejo = [...sumljivi].filter((k) => !(predniki.length && predniki.every((p) => v(p, k) === v(glava, k))));
   B.prinesi([...new Set(ostanejo.flatMap(poti))].filter(razclenjena).map((p) => (B.drevo(main).get(p) || {}).oid).filter(Boolean));
   ostanejo = ostanejo.filter((k) => v(main, k) !== v(glava, k));
+  const DOVOLJENJA = [TESTNE, 'dovoljenja'].join(LOC), ODTIS = [TESTNE, 'datoteke', IZJEMA.datoteka].join(LOC);
+  const seznam = (sha) => { const x = v(sha, DOVOLJENJA), o = x && x.startsWith('[') ? JSON.parse(x) : null; return o && o.map(zapis); };
+  const vGlavi = seznam(glava) || [], mesto = vGlavi.indexOf(zapis(IZJEMA.dovoljenje));
+  const samoTaZapis = () => { const brez = zapis(vGlavi.filter((x, i) => i !== mesto)); return [main, ...osnove].some((s) => zapis(seznam(s)) === brez); };
+  if (mesto >= 0) ostanejo = ostanejo.filter((k) => !(k === DOVOLJENJA ? samoTaZapis() : k === ODTIS && v(glava, k) === zapis(IZJEMA.odtis)));
   if (!ostanejo.length) return { napake, opozorila };
 
   // pot do glave: commiti pull requesta (niso na main), starši pred otroki
@@ -190,7 +208,7 @@ function preveri(main, glava, pr = {}) {
   return { napake: [...a.napake, ...b.napake], opozorila: [...a.opozorila, ...b.opozorila] };
 }
 
-module.exports = { preveri };
+module.exports = { preveri, IZJEMA };
 
 if (require.main === module) {
   const [main, glava] = process.argv.slice(2);

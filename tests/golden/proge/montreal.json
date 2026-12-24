@@ -1,21 +1,21 @@
 {
  "sim": {
   "montreal/race/cs": {
-   "digest": "9b011f55dca6dadb7321b99e",
-   "lead": 2230.1,
+   "digest": "14bc21dff3d21ee0e750f732",
+   "lead": 2235.3,
    "car0": [
-    -463.31,
-    -747.27
+    -460.42,
+    -756.24
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "montreal/demo/cs": {
-   "digest": "44c8e5dbe8d5b59d37127a35",
+   "digest": "57e9f308cb7ba895038f88d9",
    "lead": 2333.2,
    "car0": [
     -379.4,
@@ -29,7 +29,7 @@
    }
   },
   "montreal/upg/cs": {
-   "digest": "afd3d12697b078e7e520e360",
+   "digest": "ebfab51f0b200a4589116a0a",
    "lead": 2327.7,
    "car0": [
     -381.07,
@@ -43,58 +43,58 @@
    }
   },
   "montreal/crash/cs": {
-   "digest": "ffc95943e85d89adb97fa1e3",
-   "lead": 6589.7,
+   "digest": "f3f987d5ef71157ed8d2ffdb",
+   "lead": 6589.8,
    "car0": [
-    -349.92,
-    143.47
+    -251.95,
+    251.42
    ],
    "cover": {
-    "dmg": 0.47,
+    "dmg": 0.56,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "montreal/formula/cs": {
-   "digest": "bd3bc27e7ac7abf6ec95538e",
-   "lead": 8466.6,
+   "digest": "4f90cf57b146800c93fb6dc4",
+   "lead": 8484.1,
    "car0": [
-    -444.68,
-    -764.37
+    -322.17,
+    -1211.62
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 6,
-    "rescues": 1,
+    "dmg": 0.75,
+    "loose": 2,
+    "rescues": 0,
     "repairs": 1
    }
   },
   "montreal/lm/cs": {
-   "digest": "316acc53ca3634dee1897694",
+   "digest": "4e180274226c34900b25fe78",
    "lead": 8441.9,
    "car0": [
-    -338.9,
-    -998.11
+    -339.57,
+    -994.64
    ],
    "cover": {
-    "dmg": 0.9,
-    "loose": 5,
+    "dmg": 0.92,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
   },
   "montreal/car/cs": {
-   "digest": "d634e220f082432eb1962ddf",
+   "digest": "d8336cfa0e23c50931c1d13e",
    "lead": 7047.7,
    "car0": [
-    -350.86,
-    142.26
+    -380.87,
+    -53.88
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 7,
-    "rescues": 1,
+    "dmg": 0.61,
+    "loose": 5,
+    "rescues": 0,
     "repairs": 1
    }
   }
@@ -103,62 +103,62 @@
   "montreal/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 205.7,
+   "winner": 206.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8c0ed0cbddef38003e5d85f7"
+   "digest": "9c2a5398272e3aa85ef93a56"
   },
   "montreal/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 240.91,
+   "winner": 241.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5d3cb7b648cd51aa5d980f3a"
+   "digest": "32f8bf397ccff59482e7f3b9"
   },
   "montreal/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 178.69,
+   "winner": 179,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ee6ecf76d1770df125dc9aef"
+   "digest": "77803738e73c42a5066e750c"
   },
   "montreal/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.85,
+   "winner": 181.08,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "53f9a1de3df0f29dd79cf5c6"
+   "digest": "d130a29ae27dddc96540bf5d"
   },
   "montreal/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 211.02,
+   "winner": 212.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "74b439b764a139619f987e7f"
+   "digest": "d9fddd83aa146802e42351c9"
   }
  },
  "world": {
   "montreal": {
-   "meshes": 1684,
-   "verts": 1967926,
-   "instances": 10337,
+   "meshes": 1682,
+   "verts": 1958736,
+   "instances": 10252,
    "props": 86,
-   "crowd": 325,
-   "world": "87f41ca0",
+   "crowd": 235,
+   "world": "4598e8d6",
    "propsHash": "ce3182cd",
    "floor": null,
    "groups": {
@@ -166,19 +166,19 @@
     "mtWater:MeshPhongMaterial": "be26a81f",
     "mtRoad:MeshLambertMaterial": "ebc068fb",
     "mtWalls:MeshLambertMaterial": "78412bb2",
-    "mtPits:MeshLambertMaterial": "6e35d3d4",
+    "mtPits:MeshLambertMaterial": "76b55591",
     "mtPits:MeshBasicMaterial": "bf541e5b",
     "mtStands:MeshLambertMaterial": "7ce2b679",
     "mtBuildings:MeshLambertMaterial": "e53d669a",
-    "mtRoads:MeshLambertMaterial": "9079a79d",
+    "mtRoads:MeshLambertMaterial": "39bb310a",
     "mtJunctions:MeshLambertMaterial": "254f6e4",
-    "mtTrees:MeshLambertMaterial": "f836aa67",
+    "mtTrees:MeshLambertMaterial": "94389e97",
     "mtBridges:MeshLambertMaterial": "9ae6c6c0",
     "mtBasin:MeshLambertMaterial": "73a5961e",
     "mtFar:MeshLambertMaterial": "aac2c796",
-    "mtScen:MeshLambertMaterial": "17996895",
-    "rob:MeshLambertMaterial": "103a405c",
-    "crowd:MeshLambertMaterial": "8a556a6c",
+    "mtScen:MeshLambertMaterial": "f707e63b",
+    "rob:MeshLambertMaterial": "9a9d2d6b",
+    "crowd:MeshLambertMaterial": "38780897",
     "flags:MeshLambertMaterial": "bc3bfaf",
     "ao:MeshBasicMaterial": "a22024e6",
     "tyremarks:MeshBasicMaterial": "ee0d166",
