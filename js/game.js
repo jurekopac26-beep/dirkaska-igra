@@ -211,9 +211,9 @@
     maketa = null; if (typeof Denar !== 'undefined' && Denar.set) return;
     let a = null; try { a = JSON.parse(localStorage.getItem('apex-garage') || 'null'); } catch (_) { return; }
     if (!isObj(a) || a.v !== 2 || !a.g || !['free', 'full', 'vet'].includes(a.mode) || !isObj(a.cars)) return;
-    const own = Object.keys(a.cars).filter(id => isObj(a.cars[id]) && a.cars[id].own), owns = new Set(own.map(heirId).concat(Core.CAREER.car0));
+    const own = Object.keys(a.cars).filter(id => isObj(a.cars[id]) && a.cars[id].own);
     Core.heirGarage({ cars: own, garage: { cars: a.cars } });
-    maketa = {}; for (const id of owns) if (isObj(a.cars[id])) maketa[id] = a.cars[id];
+    maketa = {}; for (const M of Core.MODELS) if (heirId(M.id) === M.id && isObj(a.cars[M.id])) maketa[M.id] = a.cars[M.id];   // (every car as the profile shows it, one it has not bought too: painted there, painted everywhere)
   }
   maketaLoad();
   // (the car screen's colour on such a car: into its garage as well, the rest of the save as it is)
@@ -1985,11 +1985,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // outside the career (off, or none yet: a new one kept off) the player's own car (the garage's: the career's cars, the first one at least)
   // brings its damage and dirt home too, for the garage to show till Popravi, the wash or the service (Matej 5. 12. 2026, garaza-dirka-0512);
-  // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice). A test profile's car
-  // (makCar): the look's record alone, reckoned on its own; the career off keeps its own damage as it was, neither changed nor copied out
+  // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice). A test profile
+  // chosen (maketa), whether it has the car or not: the look's record alone, reckoned on its own; the career off keeps its own damage as it was, neither changed nor copied out
   function skodaBrez() {
     const P = race && race.player; if (inCareer() || !P || race.skBrez || (mp && mp.race) || race.chal || school) return;
-    const id = P.m.id; if (makCar(id) || (career ? !career.cars.includes(id) : id !== Core.CAREER.car0)) { skodaVid(P, id); return; }
+    const id = P.m.id; if (maketa || (career ? !career.cars.includes(id) : id !== Core.CAREER.car0)) { skodaVid(P, id); return; }
     race.skBrez = true; if (!career) { career = careerNew(); career.on = false; }
     // (its cond too: the garage's Pranje and SERVIS are offered by it, js/garage.js srvPrice; the paint, parts and number as they were)
     const G0 = isObj(career.garage) ? career.garage : (career.garage = { car: id, cars: {} }); if (!isObj(G0.cars)) G0.cars = {};
@@ -2013,8 +2013,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function skodaKonec() { const P = race && race.player; if (!P) return; if (!inCareer()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(); }
   // the car screen's turntable shows it too (Render.setShowCar): the car as its last race left it, till it is repaired or washed (as the
   // garage: js/garage.js skodaJe); a car of the career its own record (with a test profile chosen too while the career is on: the race is
-  // driven with that damage, js/garage.js karIn), any other and a test profile's with the career off the look's
-  const skodaKaze = (id) => { const kar = career && Array.isArray(career.cars) && career.cars.includes(id) && (career.on || !makCar(id)), s = Shramba.skodaCista(kar ? isObj(career.skoda) && career.skoda[id] : skodaVidi()[id]); return s && s.dirka || null; };
+  // driven with that damage, js/garage.js karIn), any other, and with a test profile and the career off every car, the look's
+  const skodaKaze = (id) => { const kar = career && Array.isArray(career.cars) && career.cars.includes(id) && (career.on || !maketa), s = Shramba.skodaCista(kar ? isObj(career.skoda) && career.skoda[id] : skodaVidi()[id]); return s && s.dirka || null; };
   // outside the career the car starts a race of its own as the menu shows it: the dents and the dirt of its last race still on it (the user,
   // 24. 12. 2026: »barva, deli in poškodbe iz garaže veljajo povsod«). Drawn alone (P.dents old: no sound, no debris, not kept twice, dirkaOf;
   // P.dirt0): the car's damage, parts and driving are a new car's; in the career careerCond brings the wear itself
@@ -7779,7 +7779,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (tc) { Sfx.click(); S.track = tc.dataset.track; save(); buildTrackScreen(); refreshSegs(); return; }
       const cb = e.target.closest('[data-col]');
       if (cb) { Sfx.click(); const id = Core.MODELS[S.car].id; if (inCareer() && vidCar(id) && bought(id)) { toast(tr('Avto prebarvaš v garaži.'), 2600); return; } S.color = +cb.dataset.col;
-        const g = !inCareer() && garCar(id); if (g) { g.color = S.color; careerSave(); } if (!inCareer() && makCar(id)) maketaBarva(id, S.color);   // (no career: the garage's car takes the colour too, one paint in the garage and in the race)
+        const g = !inCareer() && garCar(id); if (g) { g.color = S.color; careerSave(); } if (rentId() !== id && makCar(id)) maketaBarva(id, S.color);   // (no career, or a car not bought in it: the garage's car takes the colour too, one paint in the garage and in the race)
         save(); buildCarScreen(); return; }   // (the career's car in the garage: its paint is bought there)
       const cc = e.target.closest('#car-cats [data-cat]');   // the car screen: a category (its car), a car of the strip
       if (cc) { Sfx.resume(); Sfx.click(); pickCar(catFirst(cc.dataset.cat)); return; }
