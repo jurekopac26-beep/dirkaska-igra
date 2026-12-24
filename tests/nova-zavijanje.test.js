@@ -16,6 +16,11 @@
 //   corner and the angle it has turned in 0.5 s and 1 s: the median within 5 % of cs's, 9 in 10 cases within 10 %, each 0.85-1.2 x
 //   (on main the nose was at 0.77, 0.71 and 0.87 x); let go, the nose is straight again in 0.75-1.1 x cs's time (main: 1.9 x)
 // - nothing NaN, the slide under 45 deg
+// - the handbrake (six cars, 50, 80 and 120 km/h, full lock and the handbrake 1 s, then let go): the nose's angle after 0.5 s and the
+//   largest slide, the median within 5 % of cs's; where the nose ends, the median within 10 %; let go, the nose does not swing back
+//   (before: the nose 0.72-0.87 x, the slide 0.6 x, 13-19 deg back)
+// - the grass, full lock from 80 km/h: the path rate and the speed left after 4 s, the median within 15 % and 10 % of cs's (before:
+//   0.65 x and 1.5 x: the car kept its speed in the slide and ran wide). The formula is the furthest (0.73 x, 1.31 x)
 // The whole fleet (every model in MODELS, 80), in the dry at 80 km/h (or 0.7 of its top speed): full lock 2.5 s, let go 2 s, then the
 // brakes with full lock: nothing NaN, no spin (the slide under 50 deg), the steady path rate within 25 % of cs's and the first second's
 // angle 0.85-1.3 x, the path rate steady in the held corner (no twitching: its ripple under 6 % of the rate), straight again after it
@@ -138,6 +143,40 @@ for (const cn of Object.keys(COND)) {
   ok('the fleet: the angle turned in the first second: the median within 7 % of cs\'s, every model 0.85-1.3 x', Math.abs(med(a10) - 1) <= 0.07 && a10.every(x => x >= 0.85 && x <= 1.3), `${f(med(a10))} x, the furthest ${f(wA[0])} x (${wA[1]})`);
   ok('the fleet: no twitching in the held corner (the ripple of the path rate under 6 % of it)', rip[0] < 0.06, `up to ${f(rip[0] * 100, 1)} % (${rip[1]})`);
   ok('the fleet: straight again 2 s after the wheel is let go (the path rate under 10 % of the corner\'s)', end[0] < 0.10, `up to ${f(end[0] * 100, 1)} % (${end[1]})`);
+}
+
+// ---- the handbrake and the grass: full lock with the handbrake 1 s from 50, 80 and 120 km/h in the dry, then let go; full lock 4 s on the grass ----
+{
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HC = ['pico', 'rally', 'kaze', 'muscle', 'formula', 'truck'];
+  function hand(h, id, kmh) {   // 0.3 s straight, 1 s full lock and the handbrake, 2 s let go: the nose's angle after 0.5 s, the largest slide, how far the nose swings back, where it ends
+    h.surf(0); h.wear(null); const c = h.mkCar(id, { v: kmh, digital: true, assist: 2 }); let h0 = c.h, a5 = 0, sl = 0, pk = 0, end = 0;
+    const step = (st, hb, thr) => { c.inSteer = st; c.inBrk = 0; c.inHand = hb; c.inThr = thr; const r = Math.abs(st) < Math.abs(c.steer) ? 10 : 6; c.steer += Math.max(-r * DT, Math.min(r * DT, st - c.steer)); c.step(DT, h.plane); };
+    for (let i = 0; i * DT < 3.3; i++) { const t = i * DT;
+      if (t < 0.3) { step(0, 0, 0.3); h0 = c.h; continue; }
+      if (t < 1.3) { step(1, 1, 0); if (Math.abs(t - 0.8) < DT / 2) a5 = wrap(c.h - h0); sl = Math.max(sl, Math.abs(c.beta || 0)); pk = end = wrap(c.h - h0); }
+      else { step(0, 0, 0.3); end = wrap(c.h - h0); if (Math.abs(end) > Math.abs(pk)) pk = end; } }
+    return { a5: Math.abs(a5) * D, sl: sl * D, back: (Math.abs(pk) - Math.abs(end)) * D, end: Math.abs(end) * D, bad: !Number.isFinite(c.x + c.z + c.h) };
+  }
+  function grass(h, id, kmh) {   // full lock on the grass 4 s, the throttle holding the speed as far as it can: the path rate and the speed at the end
+    h.surf(2); h.wear(null); const c = h.mkCar(id, { v: kmh, digital: true, assist: 2 }), om = [];
+    for (let i = 0; i * DT < 4; i++) { h.step(c, { st: 1, thr: 'hold' }); om.push(c._om); }
+    h.surf(0); return { om: Math.abs(mean(om, om.length - N(1.5), om.length)), v: c._v, bad: !Number.isFinite(c.x + c.z + c.h) };
+  }
+  const a5 = [], sl = [], en = [], bk = [], gO = [], gV = []; let nan = 0, wB = [0, ''], wO = [1, ''], wV = [1, ''];
+  for (const id of HC) {
+    for (const kmh of [50, 80, 120]) { const a = hand(H.nova, id, kmh), b = hand(H.cs, id, kmh); if (a.bad) nan++;
+      a5.push(a.a5 / b.a5); sl.push(a.sl / b.sl); en.push(a.end / b.end); bk.push(a.back - b.back); if (a.back - b.back > wB[0]) wB = [a.back - b.back, `${id} ${kmh}`]; }
+    const a = grass(H.nova, id, 80), b = grass(H.cs, id, 80); if (a.bad) nan++;
+    const x = a.om / b.om, y = a.v / b.v; gO.push(x); gV.push(y);
+    if (Math.abs(x - 1) > Math.abs(wO[0] - 1)) wO = [x, id]; if (Math.abs(y - 1) > Math.abs(wV[0] - 1)) wV = [y, id];
+  }
+  const rng = (a) => `${f(Math.min(...a))}-${f(Math.max(...a))} x`;
+  ok('the handbrake: nothing NaN; the nose\'s angle after 0.5 s: the median within 5 % of cs\'s, each case 0.9-1.15 x', !nan && Math.abs(med(a5) - 1) <= 0.05 && a5.every(x => x >= 0.9 && x <= 1.15), `${f(med(a5))} x, ${rng(a5)}`);
+  ok('the handbrake: the largest slide: the median within 5 % of cs\'s, each case 0.9-1.25 x', Math.abs(med(sl) - 1) <= 0.05 && sl.every(x => x >= 0.9 && x <= 1.25), `${f(med(sl))} x, ${rng(sl)}`);
+  ok('the handbrake: where the nose ends 2 s after it is let go: the median within 10 % of cs\'s, each case 0.85-1.15 x', Math.abs(med(en) - 1) <= 0.1 && en.every(x => x >= 0.85 && x <= 1.15), `${f(med(en))} x, ${rng(en)}`);
+  ok('the handbrake let go: the nose does not swing back (the median at most 5 deg more than cs\'s, each case at most 15 deg more)', med(bk) <= 5 && wB[0] <= 15, `the median ${f(med(bk), 1)} deg, the most ${f(wB[0], 1)} deg (${wB[1]})`);
+  ok('the grass, full lock from 80 km/h: the path rate after 4 s: the median within 15 % of cs\'s, each car 0.65-1.15 x', Math.abs(med(gO) - 1) <= 0.15 && gO.every(x => x >= 0.65 && x <= 1.15), `${f(med(gO))} x, the furthest ${f(wO[0])} x (${wO[1]})`);
+  ok('the grass, full lock from 80 km/h: the speed left after 4 s: the median within 10 % of cs\'s, each car 0.8-1.4 x', Math.abs(med(gV) - 1) <= 0.1 && gV.every(x => x >= 0.8 && x <= 1.4), `${f(med(gV))} x, the furthest ${f(wV[0])} x (${wV[1]})`);
 }
 
 let bad = 0;
