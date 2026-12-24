@@ -153,7 +153,7 @@ const Render = (function () {
     const secs = def.secs.map(q => ({ x: q[0] * sx, w: q[1] * sz, yb: q[2], ybelt: q[3], wt: q[4] * sz, yt: q[5], cr: q[6], k: q[7] }));
     const ring = (q) => [[q.x, q.yb, q.w * 0.93], [q.x, q.yb + 0.14, q.w], [q.x, q.ybelt, q.w], [q.x, q.yt, q.wt], [q.x, q.yt + q.cr, q.wt * 0.38], [q.x, q.yt + q.cr, -q.wt * 0.38], [q.x, q.yt, -q.wt], [q.x, q.ybelt, -q.w], [q.x, q.yb + 0.14, -q.w], [q.x, q.yb, -q.w * 0.93]];
     const g = new GB();
-    // ---- body shell: white paint, whole glass panes (no small facets -> no sparkle), black louvred engine cover ----
+    // ---- body shell: white paint, whole glass panes (no small facets -> no sparkle), the hatch's rear window one of them ----
     for (let k = 0; k < secs.length - 1; k++) {
       const A = ring(secs[k]), Bv = ring(secs[k + 1]), kind = secs[k].k;
       const inside = [(secs[k].x + secs[k + 1].x) / 2, (secs[k].yb + Math.min(secs[k].yt, secs[k + 1].yt)) * 0.5, 0];
@@ -162,7 +162,7 @@ const Render = (function () {
         const top = e >= 3 && e <= 5, upSide = e === 2 || e === 6;
         if (kind === 'gf' && (top || upSide)) c = GLASS;
         else if (kind === 'r' && upSide) c = GLASS;
-        else if (kind === 'gr') c = top ? (e === 4 ? K : [0.13, 0.13, 0.15]) : upSide ? GLASS : W;
+        else if (kind === 'gr') c = top || upSide ? GLASS : W;   // (the hatch's rear window, a pane of its own: Core.PANE's R; till 24. 12. 2026 a black panel, and the tail's black trim broke in its stead, findGlass)
         if (e === 0 || e === 8) c = c.map(v => v * 0.85);
         g.quadO(A[e], Bv[e], Bv[e + 1], A[e + 1], c, inside);
       }
@@ -682,7 +682,7 @@ const Render = (function () {
       (k, e) => e === 9 ? K : P, K2, K2);
     fLoft(g, [fSec(1.28, 0.5, 0.42, 0.56, 0.44, 0.6, 0.36, 0.7), fSec(0.8, 0.52, 0.47, 0.76, 0.48, 0.97, 0.36, 0.7), fSec(0.22, 0.52, 0.48, 0.86, 0.49, 1.07, 0.38, 0.75),
       fSec(-0.45, 0.52, 0.48, 0.84, 0.47, 1.05, 0.36, 0.75), fSec(-1.05, 0.52, 0.42, 0.72, 0.38, 0.87, 0.28, 0.7)],
-    (k, e) => (k <= 1 && e >= 3 && e <= 5) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);
+    (k, e) => (k <= 1 && e >= 3 && e <= 5) || (k === 3 && e === 4) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);   // (k 3: the canopy's rear window over the engine bay, a pane of its own, Core.PANE's R)
     // ---- the pontoons: black underneath and inside, the humps' tops in the second colour; an intake at the front of each sidepod ----
     for (const sd of [-1, 1]) {
       fLoft(g, LM_POD.map(([x, zi, zo, yb, yt]) => lmPod(x, zi, zo, yb, yt, sd)), (k, e) => e <= 1 || e === 7 ? K : e === 4 && (k === 2 || k === 3 || k === 9 || k === 10) ? S : P, P, K);
@@ -2686,10 +2686,15 @@ const Render = (function () {
     refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
   }
   // glass panes of this car's body, grouped: 0 windscreen, 1 rear window, 2 left, 3 right (found by the glass colours)
+  // GLASS_BLUE: the bodies whose glass must be bluish too (the BURJA R7's and the TAIFUN LM's, #2098 K210): their black trim in the shade
+  // (0.055, 0.055, 0.063: the tail's panel, the mud flaps, the floor, the canopy's sill) is within the rally glass's 0.02 and broke as glass,
+  // the tail's panel as the rear window; the glass itself is bluer by 0.04 and more
+  const GLASS_BLUE = { rally: 1, lm: 1 };
   function findGlass(v) {
     const geo = v.body.geometry, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, groups = [[], [], [], []];
     if (!c) return groups;
-    const isGlass = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
+    const blue = v.car && v.car.m && GLASS_BLUE[v.car.m.body] ? 0.025 : -1;
+    const isGlass = (i) => c[i + 2] - c[i] > blue && ((Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02));
     for (let t = 0; t < p.length / 9; t++) {
       const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
