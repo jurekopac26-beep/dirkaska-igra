@@ -121,14 +121,16 @@
         if (r2 < 0.4) shrub(g, px, y, pz, size * kl, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, size, FERN, kl); else sapling(g, px, y, pz, size * kl, YOUNG);
       } }
     const n0 = root.children.length;   // (from here on the undergrowth's own chunks: NIZKA hides the far ones, below)
-    /* ---- the wall left of the road at the start (0-60 m): the undergrowth 'lay' leaves out there and the young growth the builder does not plant over
-       a slope of 1.2, so the bank stood bare between the plants at its foot and the trees (docs/proge/tapini.md, "Goli levi breg"). The same plants,
+    /* ---- the steep banks under the forest (left -12-460 m, right 80-460 m): the undergrowth 'lay' leaves out there and the young growth the builder does not plant over
+       a slope of 1.2, so the banks stood bare between the plants at its foot and the trees (docs/proge/tapini.md, "Goli levi breg"). The same plants,
        colours and sizes as on the bank beside it, the density counted per square metre of the ground itself, not of the map: undergrowth to 22 m from the
        centre line, young growth to 50 m. A plant here lies in the plane of the ground under it (its axis is the ground's normal), so no side of it hangs; the
        tree ferns stand upright with the foot of the stem in the ground. Lit as the wall is (its normal turned half up), so they do not shine out of it; no
-       shadow: the wall itself casts none, and theirs fell on the road through it. One mesh for the whole wall (one draw call) and a random stream of its own ---- */
+       shadow: the wall itself casts none, and theirs fell on the road through it. Past 60 m nothing new within KEEP of the centre line. The half-overgrown
+       slope (SLOPE) keeps its own plants. Chunks of their own; on NIZKA, where the undergrowth casts no shadow either, in its chunks (no more draw calls).
+       A random stream of its own ---- */
     {
-      const zid = new API.Chunks(65), W = rng(50689), WALL = [-12, 60, 14], SL = 1.2, D0 = 0.44, D1 = 0.32, D2 = 0.32 / 25, STEP = 1;   // (D0: rob's four inner rows; D1: between those and its two outer ones, by eye, an open face of the forest's edge; D2: the builder's young growth, 2 x 0.16 to every 5 x 5 m)
+      const zid = API.LOD.tier > 0 ? new API.Chunks(65) : und, W = rng(50689), WALL = [[-1, -12, 460], [1, 80, 460]], END = 14, KEEP = 6.4, SL = 1.2, D0 = 0.44, D1 = 0.32, D2 = 0.32 / 25, STEP = 1;   // (D0: rob's four inner rows; D1: between those and its two outer ones, by eye, an open face of the forest's edge; D2: the builder's young growth, 2 x 0.16 to every 5 x 5 m)
       st.wall = 0;
       const frame = (x, z) => { const a = (vrGround(x + 0.6, z) - vrGround(x - 0.6, z)) / 1.2, b = (vrGround(x, z + 0.6) - vrGround(x, z - 0.6)) / 1.2, sl = Math.hypot(a, b) || 1e-6, l = Math.hypot(1, sl);
         const n = [-a / l, 1 / l, -b / l], k = Math.hypot(n[0] * 0.6, n[1] * 0.6 + 0.45, n[2] * 0.6);
@@ -151,19 +153,19 @@
           const m1 = [p[0] + ca * l * 0.55 - sa * w, yt + m, p[2] + sa * l * 0.55 + ca * w], m2 = [p[0] + ca * l * 0.55 + sa * w, yt + m, p[2] + sa * l * 0.55 - ca * w], tp = [p[0] + ca * l, yt - l * 0.12, p[2] + sa * l];
           g.triON(r0, m1, m2, F.lit, F.lit, F.lit, inn, c0, c1, c1); g.triON(m1, m2, tp, F.lit, F.lit, F.lit, inn, c1, c1, c2); }
         st.ferns++; };
-      for (let s = Math.max(3, s0 + WALL[0]); s <= s0 + WALL[1] + WALL[2]; s += STEP) for (let o = 3.6; o < 50; o += STEP) {
-        const q = crAt(clamp(s + (W() - 0.5) * STEP, 2, sMax)), oo = o + (W() - 0.5) * STEP, x = q.px - q.nx * oo, z = q.pz - q.nz * oo, r1 = W(), r2 = W(), r3 = W(), F = frame(x, z);
-        if (F.sl <= SL || F.sl > 5) continue;
-        const v = s - s0 - WALL[1], fade = v > 0 ? 1 - v / WALL[2] : 1, area = STEP * STEP * Math.hypot(1, F.sl), young = D2 * area * fade, low = (oo < 6.4 ? D0 : oo < 22 ? D1 * Math.min(1, (24 - oo) / 9) : 0) * area * fade;
+      for (const [side, from, to] of WALL) for (let s = Math.max(3, s0 + from); s <= s0 + to + END; s += STEP) for (let o = 3.6; o < 50; o += STEP) {
+        const q = crAt(clamp(s + (W() - 0.5) * STEP, 2, sMax)), oo = o + (W() - 0.5) * STEP, x = q.px + q.nx * side * oo, z = q.pz + q.nz * side * oo, r1 = W(), r2 = W(), r3 = W(), F = frame(x, z);
+        if (F.sl <= SL || F.sl > 5 || onSlope(x, z) > 0.2) continue;
+        const v = s - s0 - to, fade = v > 0 ? 1 - v / END : 1, foot0 = side < 0 ? clamp(1 - (s - s0 - 60) / END, 0, 1) : 0, area = STEP * STEP * Math.hypot(1, F.sl), young = D2 * area * fade, low = (oo < KEEP ? D0 * foot0 : oo < 22 ? D1 * Math.min(1, (24 - oo) / 9) : 0) * area * fade;
         const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1); if (r1 > (young + low) * cover) continue;
         const nn = vrNear(x, z); if (nn.d < oo - 0.5 || busy(x, z, 0.6) || vrWater(x, z).e > -4) continue;
         const isLow = r1 > young * cover, far = oo > 7, isFern = r2 < (isLow ? 0.74 : 0.5), h = 2.2 + r3 * 2.6;
         const size = !isLow ? (isFern ? h * 0.42 : 0.45 + r3 * 0.45) : isFern ? (far ? 0.95 + r3 * 0.5 : 0.6 + r3 * 0.5) : far ? 0.4 + r3 * 0.4 : 0.35 + r3 * 0.3;
-        if (nn.d < EDGE + 1.2 * size || (isLow && lay(x, z, 1.2 * size))) continue;   // (where 'lay' lets a plant stand, the rows above have planted already)
-        const g = zid.get(0, 0), p = [x, vrGround(x, z), z]; st.wall++;
+        if (nn.d < lerp(KEEP, EDGE, foot0) + 1.2 * size || (isLow && lay(x, z, 1.2 * size))) continue;   // (where 'lay' lets a plant stand, the rows above have planted already)
+        const g = zid.get(x, z), p = [x, vrGround(x, z), z]; st.wall++;
         if (!isLow && isFern) wTree(g, F, p, h); else if (isFern) wFern(g, F, p, size); else wShrub(g, F, p, size, isLow ? SHRUB : YOUNG);
       }
-      API.ownRnd(() => zid.addTo(root, out.matV, false, true));
+      if (zid !== und) API.ownRnd(() => zid.addTo(root, out.matV, false, true));
     }
     API.ownRnd(() => und.addTo(root, out.matV, API.LOD.tier > 0, true));   // (NIZKA: the undergrowth casts no shadow)
     if (API.LOD.tier === 0) {   // NIZKA: and no chunk of it is drawn past FAR from the camera (a fern there is under two pixels on the phone)

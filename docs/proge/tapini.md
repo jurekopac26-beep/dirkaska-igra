@@ -110,7 +110,7 @@ Odločitev uporabnika 24. 12. 2026: **B**, breg se začne ~5 m od osi in se enak
   | desno do 12 m od osi | 22 → 8 → **0** od 1946 | 3,45 → 1,68 → **0,77 m** |
   | desno, vse | 58 → 55 → **0** od 2039 | 3,76 → 3,16 → **0,78 m** |
 
-  Praprot na steblu in sadike imajo krošnjo više, steblo pa stoji v tleh. Mlado rastje graditelja (`js/world-gore.js`) ni spremenjeno: stojišče v krogu 0,6 m največ 0,97 m nad tlemi. Posledica: na najbolj strmih delih brega na levi (0–60 in 350–500 m) je podrasti manj (do 12 m od osi je ostalo 83 od 109 in 169 od 222 rastlin), višje na steni je ni; 0–60 m glej »Goli levi breg«.
+  Praprot na steblu in sadike imajo krošnjo više, steblo pa stoji v tleh. Mlado rastje graditelja (`js/world-gore.js`) ni spremenjeno: stojišče v krogu 0,6 m največ 0,97 m nad tlemi. Posledica: na najbolj strmih delih brega na levi (0–60 in 350–500 m) je podrasti manj (do 12 m od osi je ostalo 83 od 109 in 169 od 222 rastlin), višje na steni je ni; dopolnjeno, glej »Goli levi breg«.
 - **Gledalci**: levo na startu jih je 6 namesto 108, ker graditelj na naklon nad 0,55 ne postavlja ljudi, breg pa je zdaj bolj strm. Ostane tako.
 - **Startno zavetje**: levo zanj ni več ravnih tal, zato stoji desno 66 m za startom, streha 1,6 m za črto ograje. Vsak steber sega 0,15 m pod svoja tla. Zavetji sta spet dve (drugo levo pred ciljem).
 - **Redar** s 434 m je na 426 m, 1,0 m za črto ograje: s ceste je z 15–35 m viden cel, s 50 m 16 od 17 točk višine (prej 2 do 6 od 17).
@@ -122,11 +122,14 @@ Odločitev uporabnika 24. 12. 2026: **B**, breg se začne ~5 m od osi in se enak
 
 - **Vir**: ESA WorldCover ima levo pri 0–60 m povsod gozd (razred 1), karta višine krošenj tam sklenjen gozd (glej »Druga faza«). Posnetka samega brega ni, zato so vrste in barve iste kot na sosednjem bregu, novih ni.
 - **Vzrok**: drevesa so, manjkala pa sta podrast in mlado rastje. Tla so pri 6–18 m od osi povsod strmejša od 1,2; graditelj tam mladega rastja ne sadi, `lay()` pa podrast izpusti, ker bi visela.
-- **Narejeno** (`rob()` v `js/world-tapini.js`): praprot, grmi in drevesaste praproti levo od 12 m pred startom do 60 m, nato do 74 m vse redkeje. Rastline ležijo v ravnini tal, zato ne visijo; drevesasta praprot stoji navpično s steblom v tleh. Gostota je na m² površine strmine; med 6,4 in 22 m od osi je določena na oko. Senc ne mečejo.
+- **Narejeno** (`rob()` v `js/world-tapini.js`): praprot, grmi in drevesaste praproti levo od 12 m pred startom do 60 m; naprej glej »Nadaljevanje«. Rastline ležijo v ravnini tal, zato ne visijo; drevesasta praprot stoji navpično s steblom v tleh. Gostota je na m² površine strmine; med 6,4 in 22 m od osi je določena na oko. Senc ne mečejo.
 - **Dokaz** (pred in po v brskalniku): os, višine, smer in `recId` enaki, nobena obstoječa mreža ni spremenjena, nova je ena (10 tisoč trikotnikov), najbližje osi ceste 4,18 m.
-- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 157, enako referenci), 564 tisoč oglišč (največ 649 tisoč).
-- **Ni narejeno**: enako strma tla brez podrasti so še levo pri 60–340 in 350–500 m ter ponekod desno; niso bila del naloge.
-- **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: `docs/kanali/slike/partyslo/tapini-goli-breg-pred-po.webp`.
+- **Nadaljevanje (60–460 m)**: isto rastje v isti gostoti še levo pri 60–460 m in desno pri 80–460 m, na tleh, strmejših od 1,2. Vir: WorldCover ima levo pri 60–440 m povsod gozd, pri 440–460 m v 137 od 144 točk; desno večinoma gozd, na odprtih zaplatah rastja ni. Podatka o zemeljskem vseku ali plazu tu nismo našli.
+- **Pas ob cesti**: od 74 m naprej novo rastje ne sega bližje kot 6,4 m od osi (izmerjeno najmanj 6,47 m); pri 0–60 m ostane kot prej, 60–74 m je prehod. Zato je ob vznožju ponekod ozek gol pas (npr. pri 430 m).
+- **Dokaz nadaljevanja** (proti 9475ba4c): os, višine, smer, start, cilj in `recId` enaki; obstoječe mreže enake, le mreža rastja z 0–60 m je zdaj razdeljena na kose po 65 m. Rastje na 194 mestih (0–480 m, obe smeri) avta kameri ne zakrije.
+- **Obremenitev** (`PERF_ONLY=tapini`): 138 klicev (največ 156), 589 tisoč oglišč (največ 667 tisoč). Na NIZKI je rastje v kosih podrasti, zato klicev ne doda.
+- **Ni narejeno**: 460–560 m levo je po WorldCover večinoma odprto in ostane napol zaraščeno (pri 460 m je meja vidna); desno pri 660–965 m je strmega 11–35 %, večinoma skrito pod robom ceste.
+- **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: `docs/kanali/slike/partyslo/tapini-goli-breg-pred-po.webp` in `tapini-strmine-pred-po.webp`.
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
