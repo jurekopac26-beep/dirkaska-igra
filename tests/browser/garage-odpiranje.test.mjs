@@ -1,7 +1,8 @@
 // The garage: every door and every window opened by a tap (js/garage-odpiranje.js, 24. 12. 2026; docs/garaza-detajl.md, »Vrata in šipe«).
-// Twelve vehicles of different kinds (a small car, a five-door hatch whose rear doors are whole pieces of the shell, a saloon with rear
-// doors of its own, a car with quarter lights, an off-roader, two lorries, a van, and four whose rear doors are cut out of the shell in
-// the garage only: a saloon, a van with sliding doors, an off-roader with front and rear doors in one range, a car from the traffic):
+// Eleven vehicles of different kinds (a small car, a five-door hatch whose rear doors are whole pieces of the shell, a saloon with rear
+// doors of its own, a car with quarter lights, an off-roader, two lorries, a van, and three whose rear doors are cut out of the shell in
+// the garage only: a saloon, a van with sliding doors, an off-roader with front and rear doors in one range; the garage does not show the
+// cars from the traffic, the Node test covers them):
 //  1. every door of the list opens and every window goes down or pops out; a door that stays shut has its reason; the draw calls stay
 //     the same, opened or shut (a cut door open: one more mesh, two calls with its shadow; shut: the mesh gone); all shut again, every
 //     vertex of the body is exactly where it was
@@ -11,12 +12,12 @@
 //  Zero page errors.
 //   node tests/browser/garage-odpiranje.test.mjs
 // @run 420 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|pmestni)\.js$|^garaza\.html$
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje');
-const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog', 'superkombi', 'medved', 'pmestni'];
-const CUT = ['kozorog', 'superkombi', 'medved', 'pmestni'];
+const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog', 'superkombi', 'medved'];
+const CUT = ['kozorog', 'superkombi', 'medved'];
 const srv = await serve();
 const browser = await launch();
 try {
