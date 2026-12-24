@@ -553,7 +553,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - pesek ob uvozu v bokse Bathurst po OSM;
   - višine Bâlea (bližje modelu), Izoard in Mombasa (kotanja);
   - lažja prikolica cisterne na Fairy Meadows (12 t) in Svalvogarju (16 t) (#1917, čaka #783).
-- **O-23-8 Rjava zemlja Batangas in košena trava Zandvoort.** Oprijem je odločen za ti coni; ali velja tudi v »Klasični«, še čaka na potrditev uporabnika.
+- **O-23-8 Rjava zemlja Batangas in košena trava Zandvoort.** Oprijem je odločen za ti coni. Po potrditvi uporabnika velja samo v »Nova«; »Klasična« ostane nespremenjena (O-23-20).
 - **O-23-9 Proge in videz:**
   - Izoard: zidovi do 4 m.
   - Chapman: greben ob cesti odprt za pogled na morje.
@@ -574,3 +574,27 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Trak pri progi: Medium ostane med črtami z manjšimi črkami (13,5 px na zaslonih do 429 px širine), enako »65 %« in ime dirke. Širši zasloni in namizje enako. Slika: `docs/slike/meni-2312/odgovori-trak.webp`.
   - Dvojni naslov »Controls« ostane.
 - **Garaža, višina vrat** (veja `popravek/garaza-vrata-390-2312`): zavesa vrat je dvignjena s 3,47 na 3,90 m, da gre visoko krilo pod njo. Običajni pogled v garažo je skoraj enak, vožnja je enaka. Sliki: `docs/slike/garaza-visina-vrat/prej-potem-vrata.webp` in `prej-potem-obicajno.webp`.
+
+## Odločitve 23. in 24. 12. 2026, tretji sklop (po odločitvi uporabnika)
+
+- **O-23-20 Cone slabšega oprijema** (23. 12. 2026, `oprijem-klasicna` = A): delujejo samo v »Nova« fiziki; »Klasična« ostane nespremenjena.
+- **O-23-21 Ujarrás, vozilo ob zapori** (24. 12. 2026, `ujarras-vozilo` = B): bel poltovornjak z modro lučjo, brez oznak.
+- **O-23-22 Spa, velika zaslona** (24. 12. 2026, `spa-zasloni` = A): oba velika zaslona ostaneta. Za njun položaj ni vira.
+- **O-23-23 Ella, hiše z nizkimi stebri** (24. 12. 2026, `ella-nizki-stebri` = B): zidan podstavek do 5 m.
+- **O-23-24 Sakhir, kamele** (24. 12. 2026, `sakhir-kamele`): ostane 32 kamel, samo v pesku.
+- **O-23-25 Šipe in deli** (24. 12. 2026): vsa vozila, tudi tovornjaki, cisterne in prometna vozila, dobijo zamenljive dele na ravni KOLIBRIJA. Ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem nova; vse so razbite, preden je avto uničen.
+- **O-23-26 24-urni zagon** (24. 12. 2026): zagon vseh treh računov je podaljšan do 25. 12. ob 0.30.
+- **O-23-27 Llogara, hiša pri 472 m** (23. 12. 2026, `llogara-hisa-472-2312` = 1; vir: tabla #2098): podstavek dobi videz kamnitega zidu.
+- **O-23-28 Llogara, podstavek pri 440 m** (23. 12. 2026, `llogara-podstavek-440` = C; vir: tabla #2098): spodnji del hiše dobi nadstropja po 3 m z okni.
+- **O-23-29 Udrtina in šipe pri čelnem trku** (23. 12. 2026, kartica 606 = možnost 2 in počene šipe; vir: tabla #2098): udrtina na čelu je globlja, ob trku poči šipa; nadomešča omejitev, da steklo ostane celo.
+- **O-23-30 Proge v meniju** (24. 12. 2026 ob približno 0.55). Prošnja uporabnika, dobesedno: »Sedaj vidim da monaco se vedno ni na izbiro v menu. Giza pa je se vedno na voljo. Katere proge se morajo priti v menu in katere so za izbris. Ali lahko to naredia prioritetno?« Izvedba (tabla #2098): v običajni meni gredo ohranjene proge (monaco, london, suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja, zurich); giza in harju gresta iz njega in sta do izbrisa samo še za gumbom NEUPORABNO; izbris prog (#1756) gre na `main` takoj za #2263. Vršič, Jezero in Toskana ostanejo, kot so; Vršič čaka na odgovor uporabnika.
+- **O-23-31 Podaljšani London gre na `main`** (24. 12. 2026 ob približno 1.05, dobesedno: »Ta podalsan london naj gre na main«). London, različica C2 (6,57 km, 2 kroga, #1753), je odmrznjen; to razveljavi »ne« z 21. 12. Odstopanja so s tem sprejeta: obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m. Izvedba: London in Zürich prideta v meni z novima različicama (#1753, #1989), ne s starima.
+- **O-23-32 »Nova« fizika zavija kot »Klasična«** (24. 12. 2026): zavijanje v »Nova« naj bo tako kot v »Klasična«; »Klasična« ostane nespremenjena. Dopolnjuje O-23-4.
+- **O-23-33 Izoard, parkirišča** (24. 12. 2026, izbira B): ostanejo, kot so zdaj.
+- **O-23-34 Canaries, stebri** (24. 12. 2026, izbira A): ostanejo, kot so zdaj.
+- **O-23-35 Koror, stranske ceste** (24. 12. 2026, izbira B): podaljšamo jih.
+- **O-23-36 Buriram, cesta pri 1606 m** (24. 12. 2026, izbira A): sega do ograje, tam so vrata.
+- **O-23-37 Bâlea, rob brežine** (24. 12. 2026, izbira B): rob zabrišemo.
+- **O-23-38 Savusavu, dve ulici** (24. 12. 2026, izbira B): dodamo dve ulici; izjema od pravila o križiščih v 150 m.
+- **O-23-39 Sa Calobra, skale** (24. 12. 2026, izbira B): razbrazdane skale.
+- **O-23-40 Medeu, gozd** (24. 12. 2026, izbira B): mešan gozd do 120 m.
