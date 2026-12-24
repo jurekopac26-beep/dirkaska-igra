@@ -1,5 +1,5 @@
 // Harju, Finska: the Jyväskylä city special stage on the Harju ridge at its real scale (point-to-point, one run, 2.47 km from flag to flag;
-// docs/proge/harju.md). The track's identity (a time-trial rally stage, not a test track nor one waiting for a choice, the road 4 m half-width);
+// docs/proge/harju.md). The track's identity (a time-trial rally stage, a test track (frozen 22. 12. 2026, the user's decision), not one waiting for a choice, the road 4 m half-width);
 // the named places in their order from the start (the 12 that every version of the track keeps, 16 or more in all), each on the road with two or
 // more commentator's lines; the flyover and the turn numbers, where the track has them (#1606); the three bale chicanes; the surfaces (the gravel
 // stretches and the paving stones before the finish); the heights (about 43 m between the foot of the ridge and the water tower); the medals
@@ -17,10 +17,10 @@ const dS = (s) => s - T.startS;   // metres after the start line
 const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.ds), off: Math.hypot(T.px[i] - x, T.pz[i] - z) }; };
 
 // 1. the track: its name (a place and its country), an open point-to-point stage of one run, 2.47 km from flag to flag (within 2 %), the
-// rally and the time trial flags, not a test track nor one waiting for a choice, the road 4 m wide
-check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally time trial, 2.47 km from flag to flag within 2 %, the road 4 m wide, not a test track',
+// rally and the time trial flags, a test track (frozen 22. 12. 2026, the user's decision), not one waiting for a choice, the road 4 m wide
+check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally time trial, 2.47 km from flag to flag within 2 %, the road 4 m wide, a test track (frozen)',
   def.name === 'Harju, Finska' && def.en && def.en.name === 'Harju, Finland' && T.open && def.open === true && def.laps === 1 && def.rally === true && def.timeTrial === true
-  && Math.abs(T.raceLen / 2470 - 1) < 0.02 && T.w === 4 && !def.test && !def.pending,
+  && Math.abs(T.raceLen / 2470 - 1) < 0.02 && T.w === 4 && def.test === true && !def.pending,
   `${T.raceLen.toFixed(1)} m (${((T.raceLen / 2470 - 1) * 100).toFixed(2)} %)`);
 
 // 2. the named places: 16 or more, in their order from the start line, each on the road and in the race length, two or more commentator's

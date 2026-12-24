@@ -7,6 +7,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | osnutek 22. 12.; misija 10 tu na Ujarrásu, nadomesti jo Tatev (naslednja vrstica) |
+| Misija 10 »Pobegla čreda« na progi Tatev, Armenija (uporabnik 24. 12., B668) | biketraveler | `popravek/misija-10-tatev-2412` (nad `zamrznitev/harju-2`) | brez | pripravljeno 24. 12.: slike v `docs/slike/misija-10-tatev/` |
 | Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 (osnutek) | pripravljeno za pregled 24. 12.: na svežem `main` (po #2275 in #1753); samo garaža, modeli in dirka nespremenjeni. |
 | Biķernieki, Latvija: ograje parka, zidovi, drevoredi in drobne stvari po OSM (do ~62 m) | jure.kopac26 | `dodelava/bikernieki-resnica` | #1832 (osnutek) | v delu 21. 12.: samo nove datoteke; trasa, obcestje in golden so v #1267, #1534 in #1548 |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
