@@ -842,6 +842,25 @@ try {
       !R.osa.length && R.brez.slice().sort().join() === 'auspuh,gume' && R.gumeNazaj && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
   }
 
+  // 8a3. (K195, the user's choice 24. 12. 2026) the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit are offered and
+  // their menus open, with mounts or without; for the check each gets a kit's mounts without the three (as when the parts of the old
+  // bodies come): the three still there, another element without its mount (the exhaust) hidden; the OSA without the three: hidden there
+  if (DEL === 4 && VSE) {
+    const R = await page.evaluate(async () => {
+      const g = __garage, car0 = g.S.car, TRI = ['gume', 'zavore', 'aero'], out = {}, nic = () => new Promise(r => setTimeout(r, 0));
+      const brez = (id, f) => { const M = Core.MODELS.find(m => m.id === id), kit = M.kit, def = M.def, q = Object.assign({}, def && def.mounts, { lupina: true, matice: {} });
+        for (const el of [...TRI, 'auspuh']) delete q[el]; M.kit = kit || {}; M.def = Object.assign({}, def, { mounts: q }); try { return f(); } finally { M.kit = kit; M.def = def; } };
+      for (const id of ['formula', 'lm', 'truck']) {
+        g.pickCar(id); await nic(); g.closeMenu();
+        out[id] = { tri: TRI.filter(el => g.shows(el, id)).join(), brez: brez(id, () => TRI.filter(el => g.shows(el, id)).join()), auspuh: brez(id, () => g.shows('auspuh', id)),
+          meni: TRI.filter(el => { g.openMenu({ el, key: null, car: true }); const r = !!g.menu; g.closeMenu(); return r; }).join() };
+      }
+      out.osa = brez('osa', () => TRI.filter(el => g.shows(el, 'osa')).join());
+      g.pickCar(car0); await nic(); return out; });
+    T.check('the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit offered and their menus open, without their mounts too (the exhaust without its: hidden); the OSA without the three: hidden',
+      ['formula', 'lm', 'truck'].every(id => R[id].tri === 'gume,zavore,aero' && R[id].brez === R[id].tri && R[id].meni === R[id].tri && !R[id].auspuh) && R.osa === '', JSON.stringify(R));
+  }
+
   // 8b-3. N28, N29 (16. 12.): under the car on the lift (the Kolibri): the wheels with the parts' thick glowing outline (two meshes for
   // the four, in the wheels' colour); a part tapped there (the exhaust, the light under the car: shown on the car at once, the car built
   // anew): its menu open, the camera still under the car. (22. 12. 2026: no vehicle is in the schematic view any more, the Kolibri
