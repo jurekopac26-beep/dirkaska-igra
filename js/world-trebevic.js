@@ -33,6 +33,10 @@
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.62, 0.64, 0.66], [0.2, 0.36, 0.62], [0.66, 0.14, 0.12], [0.78, 0.74, 0.64], [0.36, 0.56, 0.74]],   // (no black or very dark cars)
     roofs: [[0.62, 0.26, 0.18], [0.56, 0.3, 0.22], [0.48, 0.24, 0.2], [0.54, 0.56, 0.58], [0.4, 0.3, 0.26]],   // (red and brown tiles, some sheet metal)
+    // (VISOKA's load, K174: ~1.6 M vertices a frame, 1.9 M at the busiest place, against ~0.9 M: the trees' shadows from the coarser copy
+    // above NIZKA (treeShadowLo), the forest 70 m and more from the road one spot in four on VISOKA (treeFarHi), the lighter tree past 90 m
+    // from the camera on VISOKA (treeLodHi, treeLodMin), the low mats of dwarf pine and juniper without shadows on VISOKA (shrubShadowHi); NIZKA as it was)
+    treeShadowLo: 1, treeFarHi: 70, treeLodHi: 90, treeLodMin: 2, shrubShadowHi: 0,
     sheep: 0, portal: 0, far: { lo: [0.16, 0.3, 0.14], hi: [0.4, 0.46, 0.34], dw: [0.12, 0.24, 0.1], snow: 9000 },
   };
 

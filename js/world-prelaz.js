@@ -1626,6 +1626,7 @@
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // (farther out every other spot)
           if (L.treeFar && hd > LOD.radius(L.treeFar) && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFar: beyond it one spot in four, its draws as ever)
+          if (L.treeFarHi && LOD.tier >= 2 && hd > L.treeFarHi && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFarHi: the same on VISOKA alone, Trebević's dense forest: the lower tiers as they were)
           const c0 = vrLC(x, z), c = L.vegLC ? L.vegLC(x, z, c0) : c0, p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
             : c === 1 ? 0.55 : c === 2 ? 0.62 : c === 0 ? 0.015 + 0.05 * sstep(0.62, 0.8, P.n5(x * 1.3 + 40, z * 1.3)) : 0;
           if (r1 > p) continue;
@@ -1680,7 +1681,7 @@
         nTrees++; }
       clump.addTo(root, true); }
     const lt = World.rastje ? World.rastje.listje(def, tk) : null;   // (Realizem G: the measured hue on the spruce's and the mats' green vertices)
-    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), L.treeShLo && treeShade)); if (L.treeLodHi) out.treeLodHi = L.treeLodHi;   // (L.shrubShadow 0: the dwarf pine and the juniper cast none; L.treeShLo, Llogara's: their shadows from the coarser copies above NIZKA too; L.treeLodHi: treeLod below)
+    tk.forEach((t, k) => t.addTo(root, !((L.shrubShadow === 0 || L.shrubShadowHi === 0 && LOD.tier >= 2) && (k === 1 || k === 2)), L.treeShLo ? treeShade : !!L.treeShadowLo)); if (L.treeLodHi && LOD.tier >= (L.treeLodMin || 1)) out.treeLodHi = L.treeLodHi;   // (L.shrubShadow 0: the dwarf pine and the juniper cast none, L.shrubShadowHi 0: none on VISOKA; L.treeShadowLo, Trebević's: the shadows from NIZKA's coarser copies on every tier; L.treeLodMin 2: L.treeLodHi on VISOKA alone; L.treeShLo, Llogara's: their shadows from the coarser copies above NIZKA too; L.treeLodHi: treeLod below)
     treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
@@ -1901,7 +1902,7 @@
   }
   function treeLod(root, out, mat, top) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
     out.treeLod = 0;
-    const D = LOD.tier === 0 ? TREE_LOD_D : out.treeLodHi || 0;   // (L.treeLodHi, Llogara's: the light shape above NIZKA too, from so many metres on; a pass without it: NIZKA alone)
+    const D = LOD.tier === 0 ? TREE_LOD_D : out.treeLodHi || 0;   // (L.treeLodHi, Llogara's and Trebević's: the light shape above NIZKA too, from so many metres on; a pass without it: NIZKA alone)
     if (!root || !D || frozen() || treeLodOff()) return;
     const lite = new Map(), L = [];
     for (const m of root.children) {
