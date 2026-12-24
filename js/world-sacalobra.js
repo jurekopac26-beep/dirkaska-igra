@@ -409,7 +409,7 @@
   // by its own sphere, where the whole chunk was drawn for one near corner); 5. the road's dark edges and the painted tyre marks (World's
   // 'ao' and 'tyremarks', laid after the look, so listed at the first frame) hidden by distance as well; 6. the small stones hidden 45 m
   // nearer than the list's distance (octahedra of a pixel or two there). FAR: the chunks of each, in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
-  const FAR = { stones: 0, tufts: 0, rob: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, ROB_C = 128, ROB_N = 4500, NEAR = 45;
+  const FAR = { stones: 0, tufts: 0, rob: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, QQ = (k, d) => +(typeof location !== 'undefined' && (new RegExp('[?&]' + k + '=(\\d+)').exec(location.search || '') || [])[1] || d), ROB_C = QQ('robc', 128), ROB_N = QQ('robn', 4500), ROB_L = QQ('robl', 0), NEAR = QQ('near', 45);
   const robCells = (m) => {   // (a 256 m chunk of the roadside's tufts as cells of 128 m, a cell of more than ROB_N vertices as cells of 64 m: the same triangles, each cell drawn, shadowed and hidden by its own sphere)
     const g = m.geometry, P = g.attributes.position, A = P.array; if (g.index || P.count % 3 || !m.parent) return [m];
     const part = (T, size) => { const cells = new Map();
@@ -417,7 +417,8 @@
         let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(t); }
       return [...cells.values()]; };
     const all = []; for (let t = 0; t < P.count; t += 3) all.push(t);
-    const cells = []; for (const T of part(all, ROB_C)) if (T.length * 3 > ROB_N) cells.push(...part(T, ROB_C / 2)); else cells.push(T);
+    const join = (C) => { const big = C.filter(T => T.length * 3 >= ROB_L), rest = [].concat(...C.filter(T => T.length * 3 < ROB_L)); if (rest.length) big.push(rest); return big; };   // (the light cells of one parent as one mesh: a call each is more than their vertices)
+    const cells = []; for (const T of join(part(all, ROB_C))) if (T.length * 3 > ROB_N) cells.push(...join(part(T, ROB_C / 2))); else cells.push(T);
     if (cells.length < 2) return [m];
     const out = [], par = m.parent; par.remove(m);
     for (const T of cells) { const q = new THREE.BufferGeometry();
