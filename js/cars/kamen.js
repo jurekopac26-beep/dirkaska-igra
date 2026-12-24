@@ -45,7 +45,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -0.34, w: 0.95, part: 'body', s: 1.5, front: -0.15 },
       zarometi: { x: 2.952, y0: 1.36, lean: 0, zc: 0.96, yc: 1.36, s: 0.75, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
-      // (sklop 2 · spredaj) no kit (a truck's steel bumper) and no bonnet's top (the tilting front is lofts of its own); the grille in the
+      // (the bonnet's top on the tilting front: a loft of its own, its top's rows in the mount; the two stock stripes with the stock one)
+      hauba: { x0: 1.26, x1: 2.84, w: 0.62, rel: true, bulge: 1.1, part: 'hood', top: [[1.22, 0.74, 2.06, 0.03], [2.86, 0.74, 2.03, 0.03], [3.03, 0.66, 1.91, 0.01]] },
+      // (sklop 2 · spredaj) no kit (a truck's steel bumper); the bonnet's top on the tilting front (hauba.top: its own loft's); the grille in the
       // bonnet's mouth (in place of its slats, behind the guard), the indicators in place of the stock ones under the lamps and in the
       // tail's clusters, behind the doors; the rally lamps on the bumper, over the grille, in its mouth, on the roof's bar (in place of the
       // four stock spots), a pod on the guard
@@ -155,7 +157,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const BN = K.loft(K.secs([[1.22, 0.8, 1.45, 1.97, 0.74, 2.06, 0.03, 'b', 0.05], [2.86, 0.8, 1.4, 1.95, 0.74, 2.03, 0.03, 'b', 0.05],
             [3.03, 0.75, 1.2, 1.85, 0.66, 1.91, 0.01, 'b', 0.05]]),
             (k, e) => e === 0 || e === 8 ? null : P, { lining: false, floor: false, arches: false });   // (its bottom tuck inside the wings: none)
-          for (const sd of [-1, 1]) BN.decal.top([[1.26, sd * 0.1], [2.98, sd * 0.1], [2.98, sd * 0.24], [1.26, sd * 0.24]], S, 0.008);   // the two bonnet stripes
+          K.deli('hauba', () => { for (const sd of [-1, 1]) BN.decal.top([[1.26, sd * 0.1], [2.98, sd * 0.1], [2.98, sd * 0.24], [1.26, sd * 0.24]], S, 0.008); });   // the two bonnet stripes (the garage's bonnet top in their place: mounts.hauba)
           K.deli('maska', () => K.grille(3.033, 1.55, 0, 1.24, 0.6, { slats: 6, slatCol: [0.3, 0.31, 0.33], frame: D, frameH: 0.03 }));   // (the garage's grille in its place: mounts.maska)
           for (const sd of [-1, 1]) { K.rect(2.6, 1.82, sd * 0.806, 0.46, 0.15, B, { dir: side(sd) }); for (const y of [1.79, 1.85]) K.rect(2.6, y, sd * 0.809, 0.44, 0.012, [0.3, 0.31, 0.33], { dir: side(sd) }); }   // the louvres in the bonnet's sides
           for (const sd of [-1, 1]) {
@@ -297,7 +299,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(n[0] * d[0] + n[1] * d[1] + n[2] * d[2] < 0 ? pts.slice().reverse() : pts, col); }, BK = [-1, 0, 0];
           // the floor: a rubber mat, a chequer plate under the driver's and the navigator's feet, the gearbox's tunnel up the middle
-          K.rect(0.43, 1.318, 0, 1.56, 2.1, MAT, { dir: 'y' });
+          K.rect(0.43, 1.318, 0, 1.56, 2.2, MAT, { dir: 'y' });
           for (const z of [-0.6, 0.6]) K.rect(0.98, 1.322, z, 0.36, 0.56, ALU, { dir: 'y' });
           K.box(0.72, 1.3, 0, 0.86, 0.16, 0.4, 0, PL, PL2, true);
           // the seats: a base under each; the cushion's and the back's bolsters, the head rest, a cloth insert in the stripe colour, a

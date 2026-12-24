@@ -1,7 +1,7 @@
 {
  "sim": {
   "hafit/race/cs": {
-   "digest": "2c7f2a624ddd64c341587f80",
+   "digest": "0cb0c9033f69b139f947227e",
    "lead": 1894.7,
    "car0": [
     -57.69,
@@ -15,7 +15,7 @@
    }
   },
   "hafit/demo/cs": {
-   "digest": "5f9239ab347d4546fe85fdeb",
+   "digest": "9d5a9e82b18d333eaa489ffa",
    "lead": 2064.8,
    "car0": [
     -42.51,
@@ -29,7 +29,7 @@
    }
   },
   "hafit/upg/cs": {
-   "digest": "a57a4aa8c2ad04c9e4652953",
+   "digest": "8201c32c45a3d375a2e70dc9",
    "lead": 2046.5,
    "car0": [
     -79.61,
@@ -43,7 +43,7 @@
    }
   },
   "hafit/crash/cs": {
-   "digest": "7ae6d73ba7cfbb3417f1dbb2",
+   "digest": "96c191d4eb53714cb444082d",
    "lead": 1872.5,
    "car0": [
     -140.16,
@@ -57,7 +57,7 @@
    }
   },
   "hafit/formula/cs": {
-   "digest": "82b8a301c56e713d70f9fc61",
+   "digest": "48a1dfaf72d0812f60818c29",
    "lead": 2098.8,
    "car0": [
     -110.51,
@@ -71,7 +71,7 @@
    }
   },
   "hafit/lm/cs": {
-   "digest": "d66c8543a8dd22d849110d88",
+   "digest": "6ac518c949556f002fb9b3ae",
    "lead": 2068.2,
    "car0": [
     -110.98,
@@ -85,7 +85,7 @@
    }
   },
   "hafit/car/cs": {
-   "digest": "4b3a842a996f9a29ad8f950f",
+   "digest": "39ee934bfc29506ac711382a",
    "lead": 1870.5,
    "car0": [
     -159.53,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e000cfba6c2655bce4157edd"
+   "digest": "b7267a4d41766ca8ec77af02"
   },
   "hafit/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "adc24550c0febce37e692f51"
+   "digest": "d5b9941757b1d3920773801d"
   },
   "hafit/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3371cbc91edc80b37d209515"
+   "digest": "a36032b10fef53130a2f1aeb"
   },
   "hafit/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f3f4e7de161ec92c8e086b7d"
+   "digest": "15c3934b5e5c0f4ac48ad8fd"
   },
   "hafit/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "7d076999f1321e25649e1e8f"
+   "digest": "31780b56821b867d51bc184d"
   }
  },
  "world": {

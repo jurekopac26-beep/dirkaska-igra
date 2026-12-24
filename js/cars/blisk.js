@@ -51,6 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.09, 0.19], x: [[0.42, 1.5]], w: 0.3 },
       nalepke: { side: [[-0.72, 0.06], [0.45, 1.45], [-1.52, -0.8]], y: [0.38, 0.6], hood: { x: [0.6, 1.3], z: [0.09, 0.19] } },
       celjusti: { r: [0.1, 0.187], a: [70, 125] },
+      zamasek: { x: -1.37, y: 0.803, z: 0, r: 0.05, top: true, part: 'tail' },   // (the filler on the tail's deck: the garage's cap on its neck, face up, leaving with the tail; 9 cm behind the stock one, clear of a lip on the deck)
       // (sklop 3 · skriti deli, js/deli/skriti.js) the straight eight's bay: the battery on the left frame rail by the bulkhead (the stock one's place), the turbo
       // high on the right beside the block's front (the twin's second over the blower on the left; the bigger intercooler in front of
       // the block, against the radiator), the control box on the block's top by the bulkhead; the struts at the wheels against the
@@ -240,7 +241,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([-1.25, 0.38, 0.405], [-1.25, 0.41, 0.29], 0.01, DK, { n: 4 });
         });
         // ---- the tail: the fuel filler cap on its deck; the garage's wing over it (mounts.krilo; none stock) ----
-        K.cyl([-1.28, 0.8, 0], [-1.28, 0.835, 0], 0.05, CH, { n: 6, capA: null, part: 'tail' });
+        K.part('tail', () => { if (K.fitted && K.fitted.zamasek) K.cyl([-1.37, 0.755, 0], [-1.37, 0.8045, 0], 0.04, CH, { n: 6, capA: null, capB: null });   // (the filler's neck up through the sloping deck under the garage's cap)
+          K.deli('zamasek', () => K.cyl([-1.28, 0.8, 0], [-1.28, 0.835, 0], 0.05, CH, { n: 6, capA: null })); });   // (the garage's cap in its place: mounts.zamasek)
         K.part('tail', () => K.deli('krilo', () => {}));
         for (const id of ['crte', 'celjusti', 'ogledala', 'vlecne_kljuke']) K.deli(id, () => {});   // (the garage's stripes, calipers, mirrors and tow points: none stock)
         // ---- the underside (the garage's view from below, the car on the lift; user's decision 22. 12.: in the INNER block, the outer

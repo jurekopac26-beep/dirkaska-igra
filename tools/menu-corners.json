@@ -357,8 +357,8 @@
   ]
  },
  "london": {
-  "s": 1388,
-  "o": "Desni pri Westminstrskem mostu, Urni stolp",
+  "s": 3770,
+  "o": "Levi na Westminstrski most, Urni stolp",
   "cam": [
    222,
    42,
@@ -1079,6 +1079,19 @@
    63.1,
    -381.9,
    51.7
+  ]
+ },
+ "zurich": {
+  "s": 4840,
+  "o": "Walchebrücke čez Limmat",
+  "cam": [
+   -175.2,
+   44,
+   -1411.9,
+   -242.3,
+   3.5,
+   -1479,
+   41.2
   ]
  }
 }
