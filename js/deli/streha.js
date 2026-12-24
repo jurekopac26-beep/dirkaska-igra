@@ -8,7 +8,7 @@
      stresna_zajemalka  m: { x (the mouth, at the roof's front), z, part (the roof's: 'body'), back (the roof's rear end: the scoops no longer than
                         to it, nor than to a fin fitted on the roof's rear; JASTREB's short roof, its fastback's glass behind), wr (as the sunroof's:
                         the scoops no wider than the flat roof, a pair drawn in onto it) }: a scoop on the roof, its mouth forward (the stock: none)
-     antena             m: { x, z (the rod's foot: the stock aerial's), fin: [x, z] (a shark fin's rear end), front: [x, z] (a stub at
+     antena             m: { x, z (the rod's foot: the stock aerial's), fin: [x, z] (a shark fin's rear end), finW: x (the rear ones' x with a wing fitted, ahead of its blade: VRAN's), front: [x, z] (a stub at
                         the roof's front), whip: x (the racing whip's foot mid-roof, -0.6: its 0.6 m raked back over the roof, ahead of a wing), y (the roof's
                         height they stand on instead of the main loft's top: an open car's roof panel over its cage, PEŠČENJAK's),
                         side: true (the fins, 3 and 5-16, stand beside the start number, fin's z the lane's middle: with the wing 16 they
@@ -170,7 +170,7 @@
     const puck = (x, z, r, h, col) => { const y = TY(x, z), q = DELI.seg(K, 12);
       K.cyl([x, y - 0.003, z], [x, y + h * 0.6, z], r, col, { n: q, r2: r * 0.92, capA: null, capB: null });
       K.cyl([x, y + h * 0.6, z], [x, y + h, z], r * 0.92, col, { n: q, r2: r * 0.55, capA: null, capB: col }); };
-    const wg = K.fitted.krilo, FX = m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
+    const wg = K.fitted.krilo, FX = wg && m.finW != null ? m.finW : m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; finW: the rear ones' x with a wing fitted, ahead of its blade where it stands over them, VRAN's on the hardtop's rear edge; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)
       case 2: rod(F[0], F[1], 0.11, 20, 0.006, 0.005, BLK, K.chrome, K.chrome); break;                       // (short, at the roof's front right, a chrome tip)

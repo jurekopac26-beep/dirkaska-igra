@@ -75,9 +75,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.003, 0.24, -0.5], r: [-2.003, 0.4, -0.3] },
       lovilci_blata: { x: [0.83, -1.645], z: [0.66, 0.87], y: [0.33, 0.07], sill: [-0.76, 0.8, 0.245, 0.82], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
 
-      // (js/deli/streha.js) no sunroof (the roof scoop, the cage, the start number on the roof); the garage's scoop in the stock one's place
+      // (js/deli/streha.js) the sunroof behind the scoop (over the rear seats' place, the start number under it); the garage's scoop in the stock one's place
       // and part, the aerial's rod where the Visoki one stands, a fin beside the number (clear of every wing), a stub behind the windscreen
       // (clear of the widest scoop); no louvres (the rear glass is short and narrow, and every garage wing stands on it)
+      streha: { x0: -1.38, x1: -0.32, xf: -0.36, xr: -0.9, back: -1.38 },
       stresna_zajemalka: { x: 0.1, z: 0, part: 'scoop' },
       antena: { x: -1.1, z: 0.32, fin: [-1.15, -0.28], side: true, front: [0.1, 0.46] },
 
@@ -298,6 +299,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }), { noCrush: true });
         // (stock: none; the garage's tailgate over its panel: mounts.prtljaznik)
         K.part('trunk', () => K.deli('prtljaznik', () => {}));
+        K.part('body', () => K.deli('streha', () => {}));   // (stock: none; the garage's sunroof behind the scoop: mounts.streha)
         // ---- the mudflaps (a face each way): behind the front wheels (the fenders'), behind the rear ones (their own parts) ----
         const flap = (x, y, z, w, h) => { K.rect(x + 0.006, y, z, w, h, S, { dir: 'x' }); K.rect(x - 0.006, y, z, w, h, S, { dir: '-x' }); };
         K.deli('lovilci_blata', () => { for (const sd of [-1, 1]) {   // (the garage's in their places and parts: mounts.lovilci_blata)
