@@ -5,6 +5,8 @@
 // levo, 1 desno; leva stran zrcalo desne). Predloge po karoseriji (docs/sipe-skupine.md): P8, P6, P6E, P4, P1 (komplet), S4 (stara
 // karoserija brez kompleta: štiri skupine stekla), P0 (brez stekla: brez seznama).
 //   node tools/trki/sipe-seznam.mjs --meri            izmeri vsa vozila -> test-results/sipe-meritve.json
+//   node tools/trki/sipe-seznam.mjs --tabela          (po --meri) v docs/sipe-tabela.md na novo zapiše razdelek »Vsa vozila«: seznam vsakega vozila,
+//                                                     kot velja v igri (Core.panesOf), in največji odmik lx od izmerjenega stekla
 //   node tools/trki/sipe-seznam.mjs --skupine         (po --meri) zapiše docs/sipe-skupine.md: vozila brez seznama v štirih skupinah
 //   node tools/trki/sipe-seznam.mjs --pisi 1,2        (po --meri) vozilom skupin 1 in 2 iz docs/sipe-skupine.md zapiše `sipe` v datoteko
 //                                                     vozila (js/cars/<id>.js, js/promet/<id>.js; enajst vgrajenih: izpis za js/core.js SIPE11)
@@ -52,15 +54,16 @@ if (has('--meri')) {
         const v = Render.garageCar(M, 0xc0392b), geo = v.body.geometry, U = geo.userData || {}, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, T = {};
         // (as findGlass and xtPanes of js/render.js)
         const isGlass = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
+        const R2 = Core.panesOf(M).some(q => q.k === 'RL' || q.k === 'RR'), blue = { rally: 1, lm: 1 }[M.body];
         const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
         if (c) for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue; if (!v.kit && c[o + 2] - c[o] < 0.025) continue;   // (stara karoserija: skoraj siva temna obroba ni steklo, GLASS_TRIM)
           const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
           const nx = ay * bz - az * by, nz = ax * by - ay * bx, cx = (p[o] + p[o + 3] + p[o + 6]) / 3, l = Math.hypot(nx, az * bx - ax * bz, nz) || 1, ux = nx / l, uz = nz / l, ar = l / 2;
           const k = Math.abs(uz) > 0.45 ? (uz < 0 ? 2 : 3) : (Math.abs(ux) > 0.3 ? (ux > 0 ? 0 : 1) : (cx > 0 ? 0 : 1));
-          const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R');
+          const key = k === 0 ? 'W' : k === 1 ? (R2 ? (p[o + 2] + p[o + 5] + p[o + 8] < 0 ? 'RL' : 'RR') : 'R') : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R');
           const P = T[key] || (T[key] = { n: 0, a: 0, x: 0 }); P.n++; P.a += ar; P.x += cx * ar; }
         for (const k in T) { T[k].x = +(T[k].x / T[k].a).toFixed(3); T[k].a = +T[k].a.toFixed(3); }
-        out.push({ id: M.id, name: M.name, promet: Core.MODELS.indexOf(M) < 0, core: !M.def, body: M.body, kit: !!v.kit, len: M.len, T, own: !!M.panes });
+        out.push({ id: M.id, name: M.name, promet: Core.MODELS.indexOf(M) < 0, core: !M.def, body: M.body, kit: !!v.kit, len: M.len, T, own: !!M.panes, panes: Core.panesOf(M) });
         try { Render.garageFree(v); } catch (e) { }
       }
       return out;
@@ -81,6 +84,15 @@ if (has('--skupine')) {
     s += '\n'; }
   s += 'Po predlogah: ' + Object.keys(cnt).sort().map(k => `${k} ${cnt[k]}`).join(', ') + '.\n';
   fs.writeFileSync(DOC, s); console.log('zapisano ' + path.relative(REPO, DOC), JSON.stringify(cnt));
+}
+if (has('--tabela')) {
+  const F = path.join(REPO, 'docs', 'sipe-tabela.md'), H = '## Vsa vozila (merjeno)', old = fs.existsSync(F) ? fs.readFileSync(F, 'utf8').split(H)[0].trimEnd() : '# Šipe po vozilih', M = meritve();
+  // the measured glass of a pane: its own key's; an old body's by its group (W, R, the left Q, the right Q); a mirror's or a glass roof's: not measured here
+  const of = (q, p) => q.id === 'formula' || p.k === 'S' ? null : q.T[p.k || (q.kit ? '' : ['W', 'R', 'QL', 'QR'][p.g])];
+  let s = old + '\n\n' + H + `\n\nVozil: ${M.length}, šip: ${M.reduce((a, q) => a + q.panes.length, 0)}. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odmik: največja razlika med lx in težiščem stekla (prazno: do 0,04; »–«: ta šipa v meritvi nima svojega stekla). Orodje: \`node tools/trki/sipe-seznam.mjs --meri\`, nato \`--tabela\`.\n\n| Vozilo | Ime | Šip | Šipe in mesta | Odmik |\n|---|---|---|---|---|\n`;
+  for (const q of M) { let w = null; const no = []; for (const p of q.panes) { const m = of(q, p); if (!m) { no.push(p.id); continue; } const d = Math.abs(m.x / (q.len / 2) - p.lx); if (d > 0.04 && (!w || d > w.d)) w = { d, id: p.id }; }
+    s += `| ${q.id} | ${q.name} | ${q.panes.length} | ${q.panes.length ? q.panes.map(p => p.id + ' ' + p.lx).join(', ') : 'brez stekla'} | ${[w ? w.id + ' ' + w.d.toFixed(2) : '', no.length ? no.join(' ') + ' –' : ''].filter(Boolean).join('; ')} |\n`; }
+  fs.writeFileSync(F, s); console.log('zapisano ' + path.relative(REPO, F));
 }
 if (has('--pisi')) {
   const want = val('--pisi').split(',').map(Number), M = new Map(meritve().map(q => [q.id, q])), doc = fs.readFileSync(DOC, 'utf8').split(/^## Skupina /m).slice(1);

@@ -2,6 +2,8 @@
 
 Vozila, ki so na izhodišču `osvezi/sipe-2412` uporabljala privzeti seznam štirih skupin (`js/core.js` PANES0): 212 (28 avtov, 184 prometnih). Vrstni red: `Core.MODELS`, nato `Core.PROMET`. Skupini 1 in 2: K212; skupini 3 in 4: K213.
 
+Veljavni seznami vseh vozil: `docs/sipe-tabela.md`, »Vsa vozila«; tu je razdelitev K212/K213, enajst starih avtov po kodi (24. 12. 2026).
+
 Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe-seznam.mjs`):
 
 | Predloga | Šipe |
@@ -12,23 +14,24 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | P4 | W R DL DR |
 | P1 | W |
 | S4 | W R L D (stara karoserija brez kompleta: skupina stekla = ena šipa) |
-| P0 | brez stekla: ostane privzeti seznam |
+| S3 | W L D (BURJA R7, TAIFUN LM: zadnjega stekla ni) |
+| P0 | brez stekla: prazen seznam `sipe: []` (K219, `docs/sipe-skupno.md`) |
 
 ## Skupina 1 (53 vozil, K212)
 
 | Vozilo | Datoteka | Predloga | lx šip |
 |---|---|---|---|
-| kaze | `js/core.js` | S4 | W 0.33, R -0.31, L -0.01 |
+| kaze | `js/core.js` | S4 | W 0.3, R -0.31, L -0.01 |
 | vortex | `js/core.js` | P6 | W 0.25, R -0.62, DL 0.1, QL -0.27 |
 | pico | `js/core.js` | P6 | W 0.3, R -0.79, DL -0.02, QL -0.44 |
 | strega | `js/core.js` | P6 | W 0.3, R -0.76, DL 0.14, QL -0.31 |
-| rally | `js/core.js` | S4 | W 0.31, R -0.89, L -0.32 |
+| rally | `js/core.js` | S3 | W 0.28, L -0.3 |
 | p206 | `js/core.js` | P6 | W 0.31, R -0.81, DL -0.02, QL -0.45 |
-| formula | `js/core.js` | S4 | W 0.26, R -0.33, L 0.1 |
-| lm | `js/core.js` | S4 | W 0.35, R -0.21, L 0.11 |
-| muscle | `js/core.js` | S4 | W 0.2, R -0.44, L -0.17 |
-| ev | `js/core.js` | S4 | W 0.26, R -0.27, L -0.12 |
-| truck | `js/core.js` | S4 | W 0.24, R -0.07, L 0.01 |
+| formula | `js/core.js` | ogledali | ML 0.13 |
+| lm | `js/core.js` | S3 | W 0.3, L 0.07 |
+| muscle | `js/core.js` | S4 | W 0.11, R -0.63, L -0.13 |
+| ev | `js/core.js` | S4 | W 0.26, R -0.27, L -0.08 |
+| truck | `js/core.js` | S4 | W 0.26, R -0.33, L 0 |
 | jezek | `js/cars/jezek.js` | P6 | W 0.34, R -0.5, DL 0.11, QL -0.41 |
 | lisica | `js/cars/lisica.js` | P1 | W 0.17 |
 | medved | `js/cars/medved.js` | P6 | W 0.39, R -0.9, DL 0.02, QL -0.62 |

@@ -7,7 +7,8 @@
 //   3. THE LOOKS ONLY: the same knocks and the same race with the panes switched off give the same damage, zones, corners, lost parts,
 //      old window groups, the same count of knocks to the wreck and the same race, to the last bit. SIPE_BASE=<another copy of the game,
 //      one from before the panes> compares with that copy's core too (the proof before / after):
-//        git worktree add /tmp/prej origin/zbirna/trki-c-2312 && SIPE_BASE=/tmp/prej node tests/sipe-vsa-vozila.test.js
+//        git worktree add /tmp/prej 1e72718 && SIPE_BASE=/tmp/prej node tests/sipe-vsa-vozila.test.js
+//   7. K209: the ORKAN's two mirrors; 9. K225b: the traffic's bus, semi and box truck on the road (Traffic._dent)
 //   8. K219: the vehicles with no glass at all (an empty list): no pane, no glass on the garage's list; all the others as before, to the last bit
 //   node tests/sipe-vsa-vozila.test.js
 // @run 90 s
