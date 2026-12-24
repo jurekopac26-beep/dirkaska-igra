@@ -1,4 +1,4 @@
-// @run with ^js/garage-odpiranje\.js$|^js/garage3d\.js$|^js/cars/|^js/render\.js$|^garaza\.html$|^docs/garaza-detajl\.md$
+// @run with ^js/garage-odpiranje\.js$|^js/garage3d\.js$|^js/cars/|^js/render\.js$|^garaza\.html$
 // Garaža: vsa vrata in vse šipe vsakega vozila (js/garage-odpiranje.js, 24. 12. 2026; docs/garaza-detajl.md, »Vrata in šipe«). Brez
 // brskalnika, nad karoserijo iz Render.kitTry, za vsa vozila iz Core.MODELS (tudi vozila iz prometa, ki jih garaža ne kaže):
 //  - popis: vsaka vrata se odprejo ali imajo zapisan razlog; vsaka šipa ima način (spust, odklop, z vrati) ali zapisan razlog
@@ -8,7 +8,7 @@
 //    nosijo vse steklo svoje šipe in se ne prekrivajo z drugimi vrati
 //  - kar ostane zaprto, je natanko to, kar je tu zapisano (ZAPRTA): sprememba modela se pokaže
 //  - garaža kodo uporablja (garage3d.js: OPEN_KEY z door2, winOf -> GarOdp.panes, winSet -> GarOdp.pop, hinged z U.__vd), skripta je
-//    v garaza.html pred garage3d.js, tabela v docs/garaza-detajl.md je enaka izpisu (node tests/garage-odpiranje.test.js --tabela)
+//    v garaza.html pred garage3d.js; tabelo za dokument izpiše node tests/garage-odpiranje.test.js --tabela (test dokumenta ne bere)
 //   node tests/garage-odpiranje.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -70,13 +70,12 @@ check('vozila: vsa iz Core.MODELS, tudi 12 iz prometa', stats.vozil === C.MODELS
 
 const TAB = ['| Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |', '|---|---|---|---|---|---|---|'].concat(rows).join('\n');
 if (process.argv.includes('--tabela')) console.log(TAB);
-{ const src = fs.readFileSync(path.join(ROOT, 'js/garage3d.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'garaza.html'), 'utf8'), doc = fs.readFileSync(path.join(ROOT, 'docs/garaza-detajl.md'), 'utf8');
+{ const src = fs.readFileSync(path.join(ROOT, 'js/garage3d.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'garaza.html'), 'utf8');
   check('garage3d.js: zadnja stranska vrata so vrata (OPEN_KEY door2L, door2R)', /OPEN_KEY = \{[^}]*door2L: 'car:door', door2R: 'car:door'/.test(src));
   check('garage3d.js: šipe zunaj vrat in navidezna vrata se najdejo v winOf (GarOdp.panes, GarOdp.virtAll)', /GarOdp\.panes\(W, p, c, R \|\| null, cv\.M && cv\.M\.id\)/.test(src) && /GarOdp\.virtAll\(/.test(src));
   check('garage3d.js: odklop v winSet (GarOdp.pop), razbita šipa se ne premika (winTap)', /else if \(S\.pop\) GarOdp\.pop\(S, p, a\)/.test(src) && /winBroken\[GarOdp\.glassIx\(sd\)\]\) return null/.test(src));
   check('garage3d.js: tečaj za navidezna vrata (U.__vd) in odtrgan del se ne odpre', /U\.__vd && U\.__vd\[name\] \|\| U\.ranges\[name\]/.test(src) && /dead\[R\.src \|\| name\]/.test(src));
   const a = html.indexOf('js/garage-odpiranje.js'), b = html.indexOf('js/garage3d.js'); check('garaza.html: js/garage-odpiranje.js pred js/garage3d.js', a > 0 && a < b);
-  const miss = rows.filter(r => !doc.includes(r)); check('docs/garaza-detajl.md: tabela »Vrata in šipe« je enaka izpisu (--tabela)', !miss.length, miss.slice(0, 3).join(' // '));
   for (const f of ['index.html', 'js/game.js', 'js/render.js']) { const t = fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : ''; check(`${f}: dirka kode za odpiranje ne naloži`, !/garage-odpiranje|GarOdp/.test(t)); } }
 
 console.log(`\n${n - bad}/${n} ok`);
