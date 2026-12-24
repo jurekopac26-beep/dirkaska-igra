@@ -154,15 +154,15 @@
  "world": {
   "zurich": {
    "meshes": 993,
-   "verts": 1984440,
+   "verts": 1975389,
    "instances": 3325,
    "props": 0,
    "crowd": 7,
-   "world": "49a5b233",
+   "world": "ec9aa533",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "bbe4104d",
+    "-:MeshLambertMaterial": "81ebdfe8",
     "-:MeshPhongMaterial": "5b663034",
     "crowd:MeshLambertMaterial": "28d67cc1",
     "ao:MeshBasicMaterial": "e605862",
