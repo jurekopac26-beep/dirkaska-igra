@@ -4018,7 +4018,7 @@ const Core = (function () {
   // A vehicle names its panes in its def: sipe: [{ id, g, lx, lz, k? }, ...] (model.panes): id its own name; g the group it belongs to
   // (0 windscreen, 1 rear, 2 left, 3 right: the zone whose damage breaks it the old way too); lx, lz where it is (fractions of the half
   // length and the half width; lz < 0 the left); k the renderer's pane of it ('W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER' a rear door's own glass and
-  // 'S' a glass roof, streha; without one its group's); h (a glass roof's) how far above the blows it lies (the same measure as lz: it is the
+  // 'S' a glass roof, streha, 'RL', 'RR' the two windows of twin rear doors; without one its group's); h (a glass roof's) how far above the blows it lies (the same measure as lz: it is the
   // nearest pane to no blow from the front, the tail or a side, so it goes after the windows there).
   // A vehicle without a list: the four groups, one pane each (PANES0).
   // A vehicle with no glass at all (a kart, an open single-seater: no glass triangle on its body) says so with an empty list, sipe: []
@@ -4048,8 +4048,8 @@ const Core = (function () {
     while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : PL[i].h ? Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h) : Math.hypot(PL[i].lx - u, PL[i].lz - w); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
   }
   const sipeBad = (v) => { if (!Array.isArray(v) || v.length > 24) return 'sipe: a list of 0-24 panes (an empty one: no glass at all)';
-    for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'].indexOf(q.k) < 0)
-      || (q.h != null && !isNum(q.h, 0, 2)) || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k', 'h'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR EL ER S, h? 0..2 }';
+    for (const q of v) if (!isObj(q) || typeof q.id !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,7}$/.test(q.id) || [0, 1, 2, 3].indexOf(q.g) < 0 || !isNum(q.lx, -1, 1) || !isNum(q.lz, -1.2, 1.2) || (q.k != null && ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S', 'RL', 'RR'].indexOf(q.k) < 0)
+      || (q.h != null && !isNum(q.h, 0, 2)) || Object.keys(q).some(k => ['id', 'g', 'lx', 'lz', 'k', 'h'].indexOf(k) < 0) || v.filter(o => isObj(o) && o.id === q.id).length !== 1) return 'sipe: { id (1-8 letters / digits, its own), g 0..3, lx -1..1, lz -1.2..1.2, k? W R DL DR QL QR EL ER S RL RR, h? 0..2 }';
     return ''; };
   // a spare wheel (a part's entry spare: 1; the user, 9. 11. 2026: »Rezervna kolesa ... naj se ob približno 50 % poškodovanem avtu začnejo
   // majati, kot da bodo kmalu odpadla, in nato pri 80 % odpadejo«): it comes off by the car's damage alone, whatever its zone or corner,

@@ -37,7 +37,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check(`the core has ${C.MODELS.length} cars and ${(C.PROMET || []).length} vehicles of the traffic, none skipped`, C.MODELS.length >= 60 && !(C.DEFS_SKIPPED || []).length, JSON.stringify(C.DEFS_SKIPPED || []).slice(0, 200));
   const none = ALL.filter(M => !(C.panesOf(M).length >= 1)).map(M => M.id).sort();
   check(`all ${ALL.length} vehicles have a pane or more, but the ${BREZ.length} with no glass at all (${BREZ.join(', ')})`, none.join() === BREZ.join(), few(none));
-  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'];   // (EL, ER: a rear door's own glass, the Predsednik's; S: a glass roof, the ELEKTRICNI's)
+  const KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S', 'RL', 'RR'];   // (EL, ER: a rear door's own glass, the Predsednik's; S: a glass roof, the ELEKTRICNI's; RL, RR: twin rear doors' two windows, the NOSOROG MT's)
   const wrong = ALL.filter(M => { const L = C.panesOf(M); return L.length > 24 || L.some(q => typeof q.id !== 'string' || [0, 1, 2, 3].indexOf(q.g) < 0 || !(Math.abs(q.lx) <= 1) || !(Math.abs(q.lz) <= 1.2) || (q.k != null && KEYS.indexOf(q.k) < 0)) || new Set(L.map(q => q.id)).size !== L.length; }).map(M => M.id);
   check('every list: at most 24 panes, each its own id, a group 0..3 and a place on the body', !wrong.length, few(wrong));
   const own = ALL.filter(M => M.panes).map(M => M.id), KO = C.MODELS.find(M => M.id === 'kolibri');
@@ -327,14 +327,14 @@ function drive(K, tid, secs) {
   // id: its panes in the order of its list; then the first pane out for a blow on the nose, the tail, the left, the right
   const K135 = { levk: ['W', 'W W W W'], levs: ['W R DL DR QL QR', 'W R DL DR'], kamen: ['W DL DR', 'W W DL DR'], zrcalni: ['W DL DR', 'W W DL DR'],
     superkombi: ['W R DL DR QL QR', 'W R DL DR'], pescenjak: ['W', 'W W W W'], mrozdirka: ['W R DL DR QL QR', 'W R QL QR'], sovadirka: ['W QL QR', 'W W QL QR'],
-    nosorogmt: ['W R DL DR', 'W R DL DR'], slonmt: ['W R DL DR', 'W R DL DR'], goljat: ['W R', 'W R R R'] };
+    nosorogmt: ['W RL RR DL DR', 'W RL DL DR'], slonmt: ['W R DL DR', 'W R DL DR'], goljat: ['W R', 'W R R R'] };
   const BIG = C.PANE.big + 0.2, list = [], ord = [], all = [], side = [];
   for (const id in K135) {
     const M = C.MODELS.find(m => m.id === id), ids = K135[id][0].split(' '), want = K135[id][1].split(' ');
     if (!M || !M.panes || M.panes.map(q => q.id).join(' ') !== ids.join(' ') || M.panes.some(q => q.k !== q.id)) { list.push(id); continue; }
     [[1, 0], [-1, 0], [0, -1], [0, 1]].forEach(([u, w], j) => { const c = car(C, M); knock(C, c, BIG, u, w); const got = M.panes.filter((q, i) => c.pane.out[i]).map(q => q.id).join(' '); if (got !== want[j]) ord.push(`${id} ${'nose tail left right'.split(' ')[j]}: ${got}`); });
     // a row of blows on the left: its left panes before any on the right; then round the body till all are out, the vehicle still driving
-    { const c = car(C, M), nl = M.panes.filter(q => q.lz < 0).length; for (let k = 0; k < nl; k++) knock(C, c, BIG, 0.1, -1); if (M.panes.some((q, i) => (q.lz < 0) !== !!c.pane.out[i] && q.lz !== 0 && (q.lz < 0 || c.pane.out[i]))) side.push(id); }
+    { const sd = (q) => q.g >= 2 && q.lz !== 0, c = car(C, M), nl = M.panes.filter(q => sd(q) && q.lz < 0).length; for (let k = 0; k < nl; k++) knock(C, c, BIG, 0.1, -1); if (M.panes.some((q, i) => sd(q) && (q.lz < 0) !== !!c.pane.out[i] && (q.lz < 0 || c.pane.out[i]))) side.push(id); }   // (the side windows: the twin rear doors' two are the tail's, left and right of its middle)
     { const c = car(C, M), S = spots(21, 40); let k = 0; while (out(c) < ids.length && k < 40) { knock(C, c, BIG, S[k][0], S[k][1]); k++; }
       if (k !== ids.length || c.dmg >= PM_WRECK || wheelOff(c) || (c.wreck && c.wreck.out)) all.push(`${id}: ${out(c)}/${ids.length} after ${k}, ${(c.dmg * 100).toFixed(0)} %`); }
   }
@@ -342,6 +342,13 @@ function drive(K, tid, secs) {
   check('K135: a blow on the nose, the tail, the left, the right breaks the pane it should', !ord.length, few(ord));
   check('K135: blows on the left break the left panes before any on the right', !side.length, few(side));
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
+  // the NOSOROG MT's twin rear doors (#2098 K227): a window each, RL and RR (one pane R before); a blow at the tail breaks the one on its
+  // side alone, the next one there the other, the windscreen and the door windows whole; no other vehicle names such a pair
+  { const M = C.MODELS.find(m => m.id === 'nosorogmt'), seq = (w) => { const c = car(C, M), o = []; for (let k = 0; k < 2; k++) { knock(C, c, BIG, -1, w); o.push(M.panes.filter((q, i) => c.pane.out[i]).map(q => q.id).join('+')); } return o.join(' '); };
+    const got = M ? [seq(-0.25), seq(0.25), seq(-1), seq(1)].join(' | ') : 'no model';
+    check('the NOSOROG MT: a blow at the tail breaks the rear door window of its side alone, the next one the other', got === 'RL RL+RR | RR RL+RR | RL RL+RR | RR RL+RR', got);
+    const pair = C.MODELS.concat(C.PROMET || []).filter(m => m.id !== 'nosorogmt' && C.panesOf(m).some(q => q.k === 'RL' || q.k === 'RR')).map(m => m.id);
+    check('no other vehicle names twin rear windows', !pair.length, few(pair)); }
 }
 
 // 7. K209 (#2098): the FORMULA ORKAN. An open cockpit under a halo: no windscreen, no window; its only glass the two mirrors', each a

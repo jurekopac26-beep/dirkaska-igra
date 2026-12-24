@@ -1010,7 +1010,8 @@ const Render = (function () {
                                a wheel arch: e 0 / 8 are then the arch's ledge) }. o: { glass(k, e, kind, at): a glass panel (no lining), lining:
                                false, floor: false, arches: false | [{ x, r?, y? }] (default: every axle, wheels.mid's too: the lower edge follows the arch, a
                                ledge at its rim, a dark tub over the tyre), tubs: false, tubCol, caps: false | { front, rear: false | { col,
-                               colLow, cut (y), low (part), high (part) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
+                               colLow, cut (y), low (part), high (part), win: [[z0, z1, y0, y1] ...] (openings over the cut, left to
+                               right, of one height: windows whose glass the author lays over them) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
                                up] (degrees: the side glass (glass panels e 2 / 6) shaded as if curved: its normals turned down at its foot,
                                up at its top: it mirrors the ground below, the sky above; no triangle more), glassBendTop: { kind: [down,
                                up] } (the same for a glass panel of the top, e 3..5, of a segment of that kind: a windscreen ('gf') or a rear
@@ -1491,10 +1492,24 @@ const Render = (function () {
       };
       const fan = (pts, c, inn, rev) => { if (pts.length < 3) return; const m = [0, 0, 0]; for (const p of pts) for (let i = 0; i < 3; i++) m[i] += p[i] / pts.length;
         for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; if (rev) g.triO(m, p, q, c, [2 * m[0] - inn[0], m[1], m[2]]); else g.triO(m, p, q, c, inn); } };
+      // (C.win: the cap's part above the cut with openings in it (the twin windows of a van's rear doors): the paint and its lining round them, the
+      // openings' edges between the two; the windows' own glass is the author's, over them, so a broken one shows the cabin)
+      const capWin = (pts, pin, ccol, win, x, dir) => {
+        const clip = (L, ax, v, sg) => { const out = []; L.forEach((p, i) => { const q = L[(i + 1) % L.length], a = (p[ax] - v) * sg, b = (q[ax] - v) * sg; if (a >= -1e-9) out.push(p);
+          if ((a > 1e-9 && b < -1e-9) || (a < -1e-9 && b > 1e-9)) { const t = a / (a - b), r = p.map((c, k) => c + (q[k] - c) * t); r[ax] = v; out.push(r); } }); return out; };
+        const pieces = (L) => { if (!win.length) return [L]; const [, , y0, y1] = win[0], M = clip(clip(L, 1, y0, 1), 1, y1, -1), R = [clip(L, 1, y0, -1), clip(L, 1, y1, 1)]; let z = null;
+          for (const w of win) { R.push(clip(z == null ? M : clip(M, 2, z, 1), 2, w[0], -1)); z = w[1]; } R.push(clip(M, 2, z, 1)); return R; };
+        const poly = (L, col, inn) => { for (let i = 1; i + 1 < L.length; i++) g.triO(L[0], L[i], L[i + 1], col, inn); };
+        const xi = x - dir * d, inn = [x - dir * 0.4, s.yb + 0.3, 0];
+        for (const L of pieces(pts)) poly(L, ccol, inn);
+        if (lining) kx.scope('pr', Object.assign({}, kx.pr, { inner: !ev }), () => { const O = pieces(pts); pieces(pin).forEach((L, k) => { if (L.length === O[k].length) L.forEach((p, i) => twin(p, O[k][i])); poly(L, KIT_LINE, [xi + dir * 0.4, s.yb + 0.3, 0]); }); });
+        for (const [z0, z1, y0, y1] of win) { const m = [x, (y0 + y1) / 2, (z0 + z1) / 2], c = [[y0, z0], [y0, z1], [y1, z1], [y1, z0]];
+          c.forEach((p, i) => { const q = c[(i + 1) % 4], e = [x, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; g.quadO([x, ...p], [x, ...q], [xi, ...q], [xi, ...p], KIT_LINE, e.map((v, k) => 2 * v - m[k])); }); }
+      };
       for (const below of [true, false]) {
         const part = below ? low : high, ccol = below && C && C.colLow ? C.colLow : cc, pts = half(rg, below), pin = half(ri.map(p => [p[0] - dir * d, p[1], p[2]]), below);
         if (lining && pts.length >= 3 && pin.length === pts.length) { pin.forEach((p, i) => twin(p, pts[i])); twin(mean(pin), mean(pts)); }
-        const go = () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
+        const go = C && C.win ? () => capWin(pts, pin, ccol, below ? [] : C.win, s.x, dir) : () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
         if (explicit) go(); else kx.scope('pr', { part, sub: '' }, go);
       }
     };
@@ -8180,7 +8195,7 @@ const Render = (function () {
         if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
         else if (!XC.glass) { if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } }
         } }   // (Razbijanje · nov način: its own pane a blow, xGlassHit and the damage table's xTabHit, by the dent; the core's pane is not a second one)
-    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R', 'S'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp || !XC.glass) { } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R', 'S', 'RL', 'RR'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
     if (v.fp) fMirStep(v, c, x, y, z, h);   // (the ORKAN: its two mirrors' glass, K209)
     if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
@@ -9986,7 +10001,7 @@ const Render = (function () {
      drawn one pane a frame (a rival's: one over all of them), the player's car never waiting on a rival's */
   const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);   // (the cars being reworked: the table theirs first, the others later)
   const xTab = (c) => !!(XC.glass || XC.body) && !!c && !!c.m && XT_CARS.has(c.m.id) && !!c.m.kit;
-  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight; S: a glass roof, the ELEKTRICNI's)
+  const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S', 'RL', 'RR'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight; S: a glass roof, the ELEKTRICNI's; RL, RR: the two windows of twin rear doors, the NOSOROG MT's, #2098 K227)
   // a glass roof's triangles (a vehicle whose list of panes names one, k 'S'): of the windscreen's and the rear window's groups (findGlass
   // deals a roof's glass between the two), the joined pieces that face up (the mean normal of the piece: a sliver of a raked windscreen
   // may face up too, its piece does not)
@@ -10038,10 +10053,10 @@ const Render = (function () {
     if (v.xtP) return v.xtP;
     const geo = v.body.geometry, U = geo.userData, p = (v.xc && v.xc.rest) || geo.attributes.position.array, col = geo.attributes.color.array, T = {};
     const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
-    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER'), RF = Core.panesOf(v.car.m).some(q => q.k === 'S') ? xtRoofGlass(v.glassTris, p) : null;
-    v.glassTris.forEach((G, k) => { for (const t of G) { const key = RF && RF.has(t) ? 'S' : k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
-    const S = xtSize(v), cw = S / 2, E4 = T.EL || T.ER ? 1 : 0, chh = S / (3 + E4 + (T.S ? 1 : 0)), glass = new Set(v.glassTris.flat());   // (the picture: two panes a row; a row more for the rear doors' glass, one more for a glass roof)
-    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return; if (key === 'S' && !E4) slot = 6;
+    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER'), RF = Core.panesOf(v.car.m).some(q => q.k === 'S') ? xtRoofGlass(v.glassTris, p) : null, R2 = Core.panesOf(v.car.m).some(q => q.k === 'RL' || q.k === 'RR');   // (R2: twin rear doors, a window each: the rear glass left of the middle and right of it)
+    v.glassTris.forEach((G, k) => { for (const t of G) { const key = RF && RF.has(t) ? 'S' : k === 0 ? 'W' : k === 1 ? (R2 ? (p[t * 9 + 2] + p[t * 9 + 5] + p[t * 9 + 8] < 0 ? 'RL' : 'RR') : 'R') : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
+    const S = xtSize(v), cw = S / 2, E4 = T.EL || T.ER ? 1 : 0, s2 = !T.RR ? -1 : !T.QL ? 4 : !T.QR ? 5 : 6 + 2 * E4 + (T.S ? 2 : 0), chh = S / (3 + E4 + (T.S ? 1 : 0) + (s2 >= 6 ? 1 : 0)), glass = new Set(v.glassTris.flat());   // (the picture: two panes a row; a row more for the rear doors' glass, one more for a glass roof; twin rear doors' windows: the left one in the rear window's place, the right one in a free place of the rear side glass (a panel van's) or a row more)
+    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return; if (key === 'S' && !E4) slot = 6; if (key === 'RL') slot = 1; if (key === 'RR') slot = s2;
       let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;
       for (const t of P.tris) { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
         nx += ay * bz - az * by; ny += az * bx - ax * bz; nz += ax * by - ay * bx; for (let q = 0; q < 3; q++) { cx += p[o + q * 3]; cy += p[o + q * 3 + 1]; cz += p[o + q * 3 + 2]; } }
@@ -10061,7 +10076,7 @@ const Render = (function () {
         if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true; } return false; };
       // its frame panels (the windscreen's, the rear window's): paint under it, in its box and 9 cm round it
       let fc = [0, 0, 0], nf = 0, under = 0, paneA = 0;
-      const Rg = (key === 'W' || key === 'R') && U.ranges ? Object.values(U.ranges).find(R => P.tris[0] * 3 >= R.o[0] && P.tris[0] * 3 < R.o[1]) : null;   // (its own part's: the body's, a boot lid's, a tailgate's)
+      const Rg = (key === 'W' || key === 'R' || key === 'RL' || key === 'RR') && U.ranges ? Object.values(U.ranges).find(R => P.tris[0] * 3 >= R.o[0] && P.tris[0] * 3 < R.o[1]) : null;   // (its own part's: the body's, a boot lid's, a tailgate's)
       const areaUV = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
       for (let j = 0; j < tu.length; j += 6) paneA += areaUV([tu[j], tu[j + 1]], [tu[j + 2], tu[j + 3]], [tu[j + 4], tu[j + 5]]);
       if (Rg) for (let t = Rg.o[0] / 3; t < Rg.o[1] / 3; t++) { if (glass.has(t)) continue; let ok = true;   // (a pane over its frame: paint a few mm under it, under 40 % of it at least (not a dashboard's edge))
@@ -10104,7 +10119,7 @@ const Render = (function () {
     if (key === 'ML' || key === 'MR') return xtMirGlass(v, c, key[1], f, x, y, z, h); const P = xtPanes(v)[key]; if (!P || P.st >= f) return;
     if (d && !P.ci) { const w = P.pl(d.lx, P.cy, d.lz); P.ci = [clamp(w[0], P.u0 + 0.2 * (P.u1 - P.u0), P.u1 - 0.2 * (P.u1 - P.u0)), clamp(w[1], P.v0 + 0.2 * (P.v1 - P.v0), P.v1 - 0.2 * (P.v1 - P.v0))]; }
     const df = f - P.st; P.st = f; P.dirty = 1; v.xtB = (v.xtB || 0) + 1;   // (xtB: the panes' stages gone so far, xtMin's count)
-    const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 ? (key[1] === 'L' ? -1 : 1) : 0;
+    const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 && key[0] !== 'R' ? (key[1] === 'L' ? -1 : 1) : 0;
     for (let n = 0, m = Math.round(6 + 20 * df); n < m; n++) particles.emit(wx, y + P.cy, wz, c.vx * 0.5 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.5 + (rRnd() - 0.5) * 5, 0.8 + rRnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = side ? [-sh * side, ch * side] : [ch * Math.sign(P.cx || 1), sh * Math.sign(P.cx || 1)];   // (outwards from the pane's side)
     xShards(Math.round(6 + 30 * df), wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
