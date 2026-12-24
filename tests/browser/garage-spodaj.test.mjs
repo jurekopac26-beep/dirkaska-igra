@@ -178,6 +178,24 @@ try {
         && k.sel1 === nx && k.car1 === k.car && !k.menu1 && k.on1.length === 1 && k.on1[0] === nx && col(k.c1, nx) && k.menu2 === nx && k.under2 && !k.list2 && !k.out.under && !k.out.parts && !k.out.list; }
     T.check('K161, from below (a petrol car, the KOLIBRI, an electric one, a lorry): the camera straight up, the scheme\'s parts named down the side, the chosen one orange, the others blue; a name tapped: the colours only, no menu, the same car (not built anew); the line of the chosen one opens its menu; out of the view: all gone',
       Object.values(K).every(k => k.ok), JSON.stringify(K).slice(0, 1800)); }
+  // K184 (the review of K161): a narrow hull between open wheels (the STRELICA 61, no exhaust to replace). On the way up the scheme (it
+  // has no depth) is not drawn over the body and no part is named; up there: the strips of the light under the hull, not out at the
+  // wheels' width, the car's nose under the view's button and the line »Izbrano«; an option previewed in a part's menu builds the car
+  // anew: the exhaust it has not stays away; on the way down the scheme fades with the camera.
+  { await pick('strelica'); const k = {}, snap = () => page.evaluate(() => { const G = Garage3D, U = G._dbg.und, ex = U.g && U.g.children.filter(m => (m.userData.undEl || m.userData.hullEl) === 'auspuh');
+      return { under: G.under, g: !!U.g, vis: !!(U.g && U.g.visible), f: +U.f.toFixed(3), parts: G.underParts().length, list: document.querySelectorAll('.g-ulb').length, ex: ex ? ex.length : 0, exVis: !!ex && ex.some(m => m.visible), car: G.cur.root.id }; });
+    const step = (t) => page.evaluate(async (t) => { for (let i = 0; i < t * 10 - 0.5; i++) { __garage.advance(0.1); await new Promise(r => setTimeout(r, 0)); } }, t);
+    await page.click('#g-pod'); await step(1.2); k.up = await snap(); await run(); await page.evaluate(() => { __garage.advance(0.2); }); k.in = await snap();
+    k.geo = await page.evaluate(() => { const G = Garage3D, U = G._dbg.und, cv = G.cur, K = cv.kit, m = U.g.children.find(m => m.userData.undEl === 'luc_pod_avtom'); m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+      const q = G.renderer.domElement.getBoundingClientRect(), y = (x) => { const v = cv.v.grp.localToWorld(new THREE.Vector3(x, K.bottom, 0)).project(G.camera); return q.top + (1 - v.y) / 2 * q.height; }, pod = document.getElementById('g-pod').getBoundingClientRect(), chip = document.querySelector('.g-uls').getBoundingClientRect();
+      return { z: +Math.max(-b.min.z, b.max.z).toFixed(3), x: [+b.min.x.toFixed(2), +b.max.x.toFixed(2)], hw: +K.hw.toFixed(3), len: [+K.rear.toFixed(2), +K.front.toFixed(2)], nose: Math.round(Math.min(y(K.front), y(K.rear))), pod: Math.round(pod.bottom), chip: Math.round(chip.bottom) }; });
+    await page.evaluate(() => { Garage3D.underPick('celjusti'); __garage.advance(0.1); }); await page.click('.g-uls'); await run();
+    k.menu = await page.evaluate(() => __garage.menu ? __garage.menu.el : null); await page.evaluate(() => { const c = [...document.querySelectorAll('#g-menu .g-tl')].filter(b => !b.classList.contains('sel')); c[c.length - 1].click(); }); await run(); k.pre = await snap();
+    await page.keyboard.press('Escape'); await run(); await page.evaluate(() => { __garage.advance(0.2); }); k.shut = await snap();
+    await page.click('#g-pod'); await step(1.2); k.down = await snap(); await run(); k.out = await snap();
+    T.check('K184, the STRELICA 61 from below: on the way up no scheme over the body and no names; up there the light\'s strips under the narrow hull, the nose under the view\'s button; a part\'s option previewed (the car built anew): the exhaust it has not stays away; on the way down the scheme fades, then gone',
+      k.up.under && k.up.g && !k.up.vis && !k.up.parts && !k.up.list && k.in.vis && k.in.f === 1 && k.in.list >= 4 && k.in.ex > 0 && !k.in.exVis && k.geo.z < k.geo.hw - 0.2 && k.geo.x[0] > k.geo.len[0] && k.geo.x[1] < k.geo.len[1] && k.geo.nose >= k.geo.pod && k.geo.nose >= k.geo.chip
+        && k.menu === 'celjusti' && k.pre.car !== k.in.car && k.pre.under && k.pre.vis && k.pre.ex > 0 && !k.pre.exVis && k.shut.list === k.in.list && !k.shut.exVis && k.down.f < 0.5 && !k.down.list && !k.out.under && !k.out.g && !k.out.list, JSON.stringify(k)); }
   T.check('no page errors (the garage)', !errors.length, errors.slice(0, 5).join(' | '));
 
   // 5. from the game (index.html): the garage over its car screen on the TITAN; the phone's Back from the view from below only leaves

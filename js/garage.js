@@ -950,6 +950,8 @@
   const UL_N = { auspuh: 'Izpuh', celjusti: 'Čeljusti' }, ulName = (el) => UL_N[el] ? tr(UL_N[el]) : L2(EL[el].n);
   const underEls = () => G.under && G.underParts ? G.underParts().filter((el) => EL[el] && shows(el)) : [];
   function underList() {
+    // (K184: the car seen from below stands under the view's own button and the line »Izbrano«, not under them: the front axle was half behind them)
+    if (G.under && G.underFree) { const st = $('g-stage').getBoundingClientRect(); G.underFree(Math.round($('g-pod').getBoundingClientRect().bottom - st.top + 4)); }
     const els = menu ? [] : underEls();
     if (!els.length) { if (ulBox && ulSig) { ulBox.innerHTML = ''; ulSig = ''; } return; }
     if (!els.includes(G.underSel)) G.underPick(els[0]);
