@@ -43,6 +43,8 @@ try {
       r.k4 ? `${r.k4.aoGround} taken off, ${r.quads} kept in ${r.meshes} cells` : 'no kamera4');
     T.check(`${id}: the contact shade is dark at the wall's foot and clear at the strip's far side`, r.foot === 255 && r.far === 0, `foot ${r.foot}, far ${r.far}`);
     if (id !== 'caracoles') continue;
+    const o = await page.evaluate(() => { const s = Render.world.caracoles || Render.world.stats || {}; return { escapes: s.escapes, culverts: s.culverts, stops: s.stops, areaTris: s.areaTris }; });
+    T.check('caracoles: the escape areas, the culverts and the stop sign are drawn', o.escapes === 16 && o.culverts === 18 && o.stops === 1 && o.areaTris > 2000 && o.areaTris < 20000, JSON.stringify(o));
     const w = await page.evaluate(async () => {
       const g = window.__game, W = Render.world, D = W.dyn.wet, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), mats = new Set();
       W.ground.traverse(o => { if (o.isMesh) mats.add(o.material); });

@@ -24,7 +24,7 @@ const Najboljse = (function () {
   const obdrzi = (l, cas) => { const s = l.slice().sort(red); return s.length < MAX || cas < s[MAX - 1].cas; };   // (a run of this time among the list's best)
   const defOf = (id) => (typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.find((d) => d.id === id) : null);
   // a run kept still counts: its track in the game, a real one (not a test track, not one being decided), and the same road (def.recId)
-  const velja = (o) => { const d = defOf(o.proga); return !!d && !d.test && !d.pending && (d.recId || d.id) === o.rid; };
+  const velja = (o) => { const d = defOf(o.proga); return !!d && !d.test && !d.pending && !d.hidden && (d.recId || d.id) === o.rid; };
 
   // the weather of a run (tools/voznja.mjs condOf): 'suho' or 'mokro' (+ '·zima' on a winter's road); null while the road gets wet or dries
   function vremeOf(H, t0, t1) {
@@ -146,7 +146,7 @@ const Najboljse = (function () {
     const el = box(); if (!el || !G) return;
     let l;
     try { l = await vse(); } catch (_) { el.innerHTML = '<div class="set-note">' + esc(tr('Najboljše vožnje v tem brskalniku niso na voljo.')) + '</div>'; return; }
-    const ids = (typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.map((d) => d.id) : []).filter((id) => izbor(l, id).length);
+    const ids = (typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.filter((d) => !d.hidden).map((d) => d.id) : []).filter((id) => izbor(l, id).length);
     if (!ids.length) { el.innerHTML = '<div class="set-note">' + esc(tr('Še ni nobene veljavne vožnje na čas.')) + '</div>'; return; }
     let h = '';
     for (const id of ids) {

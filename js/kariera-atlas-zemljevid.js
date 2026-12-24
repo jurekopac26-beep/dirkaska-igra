@@ -35,7 +35,7 @@
     { id: 'street', name: 'STREET RACE', w: 'kat', i: 'city', c: '#e07a1c' }, { id: 'rally', name: 'RALLY', w: 'kat', i: 'wheel', c: '#b88a2a' },
     { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
     { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
-    { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: '★ 0/12' },
+    { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: 'Drive and lessons' },
     { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
     { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
@@ -88,9 +88,12 @@
     return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
+  // SCHOOL's own ways in, first in its list: the drive through the school (js/sola.js) and the four lessons; data-vhod: the game's action (o.act)
+  const VHODI = { school: [['sola-go', 'Drive through the school', 'Parking lot · circuit · town', 'START'], ['to-school', 'Driving lessons', 'Four lessons with medals', 'OPEN']] };
+  const vhodHtml = (c) => (VHODI[c.id] || []).map((v, i) => '<li><div><b>' + v[1] + '</b><small>' + v[2] + '</small></div><button type="button" class="go' + (i ? '' : ' gold') + '" data-vhod="' + v[0] + '">' + v[3] + '</button></li>').join('');
   function listHtml(c) {
     const ev = evsOf(c);
-    const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
+    const rows = vhodHtml(c) + ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
       (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
     return '<div class="atl-list" role="dialog" aria-label="' + esc(c.name) + '"><header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small>' +
       '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>' + (rows ? '<ol>' + rows + '</ol>' : '<p>' + (c.w === 'st' ? 'Opens at ' + prag(stages()[c.n - 1] || {}) + ' ★' : 'In development') + '</p>') + '</div>';
@@ -232,6 +235,7 @@
     let b;
     if (q('[data-close]')) return close(false);
     if ((b = q('[data-go]'))) return go(b.dataset.go);
+    if ((b = q('[data-vhod]'))) { if (o && typeof o.act === 'function') o.act(b.dataset.vhod); return; }   // (the menu closes the map, then the game's action)
     if (q('[data-x]')) return shut();
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;

@@ -1,13 +1,13 @@
 // The tracks' completion (js/izdelava.js, the user, 14. 12. 2026): the one source of the per cent the track screen's row shows where the
 // player's rating stood. Every id is a track of the game (js/tracks/<id>.js), each once, its number one of the scale's; none on a frozen
-// track (test: true or pending: true: going to be deleted). Two tracks still being finished on their branches may stand there before main has them.
+// track (test: true or pending: true: going to be deleted). A track still being finished on its branch may stand there before main has it.
 //   node tests/izdelava.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
 const I = require('../js/izdelava.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const SOON = ['stavrovouni', 'elcastano'];   // (started tracks being finished, the rules of 13. 12.: on main once their PR is in)
+const SOON = ['elcastano'];   // (a started track being finished, the rules of 13. 12.: on main once its PR is in)
 const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'izdelava.js'), 'utf8');
 const blk = (name) => src.slice(src.indexOf('const ' + name + ' = {'), src.indexOf('};', src.indexOf('const ' + name + ' = {')));
 const ids = [...blk('BY').matchAll(/^\s*\d+: '([^']*)'/gm)].flatMap(m => m[1].split(/\s+/)).filter(Boolean);

@@ -129,5 +129,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// 9. the roadside from OpenStreetMap (scenery only: js/world-caracoles.js): 16 gravel escape areas on the outside of the bends, touching the road's
+// edge or the verge; the service road to the building by the lake off the road past the finish; the culverts' ends behind the barriers; the stop sign's side road
+{
+  const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < T.px.length; i++) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < b) { b = d; k = i; } } const lat = (x - T.px[k]) * T.nx[k] + (z - T.pz[k]) * T.nz[k]; return { d: b, past: b - (lat > 0 ? T.br[k] : T.bl[k]), i: k }; };
+  const E = def.escape || [], by = E.map(p => { const q = p.map(([x, z]) => near(x, z)); return [Math.min(...q.map(v => v.d)), Math.max(...q.map(v => v.d))]; });
+  check('escape areas: 16, each from the road out past the barrier line, none far from the road', E.length === 16 && E.every(p => p.length >= 3) && by.every(([a, b]) => a < T.w + 4 && b > 12 && b < 80), by.map(([a, b]) => `${a.toFixed(0)}-${b.toFixed(0)}`).join(' '));
+  const A = def.access.p, a0 = near(...A[0]), cu = (def.culverts || []).map(([x, z]) => near(x, z).past), S = def.stop, side = (def.sideRoads || [])[S[2]];
+  check('the service road to the building by the lake leaves the road past the finish', a0.d < 2 && a0.i * T.ds < T.len && near(...A[A.length - 1]).d > 50, `${a0.d.toFixed(1)} m off the line at ${Math.round(a0.i * T.ds)} m`);
+  check('the culverts: 18 ends, all behind the barriers', cu.length === 18 && cu.every(v => v > 1.2), cu.map(v => v.toFixed(1)).join(' '));
+  check('the stop sign: at one of the side roads', !!side && near(S[0], S[1]).d < 40);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

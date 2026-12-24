@@ -15,9 +15,12 @@ Najslavnejši odsek čilske ceste Ruta 60 (iz Los Andesa čez prelaz Los Liberta
 Okolica:
 
 - **Andsko poletje**: jasno popoldne, močno sonce s severozahoda (južna polobla), modrikasta izmaglica. Gola pobočja iz sivega, rjastega in okrastega melišča in skal, ponekod svetla od vulkanskega pepela, plasti kamnine na strmih stenah, po pobočjih vršaji svežega melišča in temnejši žlebovi, ob cesti povsod drobno kamenje, šopi rumene trave (coirón), ki se zibljejo v vetru, nizko grmičevje, višje gor olivno zelene blazine (llareta), balvani in skalne čeri. Raba tal je iz satelitske karte ESA WorldCover. Stari sneg leži na senčnih južnih pobočjih od ~2.700 m, na prisojnih šele nad ~3.350 m; pozimi (letni čas Zima) je vse pod snegom kot v smučarski sezoni v Portillu.
-- **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (ena sedežnica pelje čez cesto; stebri petih žičnic stojijo, kjer jih ima OpenStreetMap, `def.liftPyl`, nobeden na asfaltu; nad cesto gredo sedeži višje od portalov).
+- **Zasilne cone**: 16 peščenih izletnih pasov na zunanji strani ovinkov, z obrisi iz OpenStreetMap (`def.escape`). So samo videz: vozi se kot prej, zaščitna ograja teče čez pas (za njo pesek seže še do ~40 m). Na njih ni rastlin, kamenja in gledalcev.
+- **Propusti**: 18 betonskih čel cevi, po katerih gredo potoki in Río Juncalillo pod cesto (`def.culverts`). **Znak PARE** (čilski stop) stoji ob izvozu z Rute E-781 pri ~700 m.
+- **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (ena sedežnica pelje čez cesto; stebri petih žičnic stojijo, kjer jih ima OpenStreetMap, `def.liftPyl`, nobeden na asfaltu; nad cesto gredo sedeži višje od portalov). Od ceste za ciljem pelje levo do rumene stavbe makadamski dovoz (`def.access`, samo videz). Stavba pri cilju je iz dveh delov, spredaj prirezana, ker obris v OpenStreetMap sega bližje cesti kot ograja v igri.
 - **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi. Pri ~9,8 km gre proga čez cesto po jeklenem mostu (tretja faza, spodaj). Med ~10,1 in 10,4 km je po OpenStreetMap na trasi pešpot: ozek pas brez tirov. Brežina nasipa ima barvo in zrnatost okoliškega melišča.
 - **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), od 9,9 km do konca svetel beton s stiki plošč in tremi pasovi (dva navzgor, eden navzdol; `def.concrete`, samo s črtami, širina je ista), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
+
 - **Dirka**: start z lučmi pod portalom LARGADA, modri portali kontrolnih točk z višino, cilj META v Portillu s tablo PORTILLO in modrima tablama proti meji, transparent SUBIDA LOS CARACOLES, čilske zastave ob štartni vrsti, gledalci ob startu, cilju, kontrolnih točkah, vsakem tretjem ovinku in pri razgledišču. Na zaprti cesti čakajo tovornjaki: ob startu v odstavnem pasu, v Portillu na parkirišču in na koncu ceste pred zaporo proti meji.
 - **Kondorji**: trije andski kondorji krožijo na vzgornikih nad cesto, blizu avta.
 
@@ -36,7 +39,7 @@ Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): sta
 
 Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten po kraju (`js/sfx.js`, `caEcho`): iz terena (Copernicus DEM) je izračunano, kako strmo se pobočja dvigajo ob cesti do 600 m daleč. Odmev je najmočnejši pod steno nad reko ob štartu, na lestvici in na prečnicah pod goro, na odprtem Llano La Calavera in pri Portillu skoraj potihne.
 
-Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
+Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice, stranske ceste, zasilne cone, propusti, dovoz in znak iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
 ## Realizem G: rastje in teren po meritvah
 

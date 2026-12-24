@@ -9,9 +9,10 @@
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
 //      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
 //      moves the camera; no new pictures while nothing moves
+//   6. SCHOOL: the drive through the school from its window and back to it (Nazaj), the lessons from there too, their Nazaj back to the window
 // (the data, the roads and the build without a browser: tests/kariera-atlas.test.js)
 // Run: node tests/browser/kariera-atlas.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, simulate, checker } from './lib.mjs';
 
 const T = checker('kariera-atlas');
 const srv = await serve();
@@ -129,6 +130,61 @@ try {
   T.check('the window\'s ✕: the window and the close view closed, the map still open', !win.shut.win && !win.shut.near && !win.shut.cls && win.shut.open, JSON.stringify(win.shut));
   T.check('Back: the window and the close view closed, the map still open; Back again: the map closed', !win.back1.win && !win.back1.near && !win.back1.cls && win.back1.open && win.back2 === false, JSON.stringify({ back1: win.back1, back2: win.back2 }));
   await page.evaluate(() => MenuAtlas.close(true));
+
+  // 6. SCHOOL (23. 12.): the drive through the school starts from its window (the map closed first) and its Nazaj comes back to the window;
+  //    the lessons from the same window; begun on the Šola vožnje screen the drive still goes back to that screen
+  await page.setViewportSize({ width: 844, height: 390 });
+  const menuTap = (a) => page.waitForFunction((a) => { const b = document.getElementById('menu-host').shadowRoot.querySelector('[data-act="' + a + '"]'); if (b) b.click(); return !!b; }, a, { timeout: 30000 });
+  const school = () => page.evaluate(() => { const el = window.MenuAtlas && MenuAtlas.root(), l = el && el.querySelector('.atl-list'), g = window.__game;
+    return { open: !!(window.MenuAtlas && MenuAtlas.isOpen()), screen: g.screen, race: g.race ? g.race.track.def.id : null, izid: !!document.getElementById('sola-izid'), head: l ? l.querySelector('header').textContent : '', dev: !!l && /In development/.test(l.textContent), near: el ? MenuAtlas._R().near : 0,
+      rows: l ? [...l.querySelectorAll('li')].map(r => { const b = r.querySelector('button'), x = b.getBoundingClientRect(); return { t: r.querySelector('b').textContent, b: b.textContent, gold: b.classList.contains('gold'), on: x.width > 0 && x.top >= 0 && x.left >= 0 && x.bottom <= innerHeight && x.right <= innerWidth, cut: r.querySelector('b').scrollWidth > r.querySelector('b').clientWidth }; }) : [] }; });
+  const nearOn = () => page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas._R().near > 0 && MenuAtlas.root().querySelector('.atl-list'), null, { timeout: 60000 });
+  const driving = () => page.waitForFunction(() => !document.getElementById('sola-izid') && window.__game.race && window.__game.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(window.__game.phase), null, { timeout: 120000 });
+  const finish = async () => { await page.evaluate(() => { window.__end = true; }); await simulate(page, 1); await page.waitForSelector('#sola-izid', { timeout: 30000 }); await page.evaluate(() => { window.__end = false; }); };
+  await page.evaluate(() => { window.__end = false; Sola.add({ id: 'test-end', over: () => window.__end === true }); });
+  await menuTap('career'); await menuTap('kpot');
+  await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas._R().frames >= 1, null, { timeout: 60000 });
+  await page.evaluate(() => MenuAtlas.root().querySelector('.atl-cap[data-cap="school"]').click());
+  await nearOn();
+  const s1 = await school();
+  T.check('SCHOOL tapped (844 × 390): the drive through the school first with a gold START, then the lessons; no »In development«, no stars without data; the close view behind',
+    s1.rows.length === 2 && s1.rows[0].t === 'Drive through the school' && s1.rows[0].b === 'START' && s1.rows[0].gold && s1.rows[1].b === 'OPEN' && s1.rows.every(r => r.on && !r.cut) && !s1.dev && !/★/.test(s1.head) && s1.near > 0, JSON.stringify(s1));
+  await page.click('.atl-list [data-vhod="sola-go"]');
+  const s2 = await school();
+  await driving();
+  T.check('START: the map closed, the drive through the school started', !s2.open && (await school()).race === 'sola', JSON.stringify(s2));
+  await finish();
+  await page.click('#sola-izid [data-act="sola-go"]'); await driving(); await finish();   // (Ponovi: the way back kept)
+  await page.click('#sola-izid [data-act="to-school"]');
+  await nearOn(); await page.waitForFunction(() => !Core.TRACKS.some(d => d.id === 'sola'), null, { timeout: 120000 });
+  const s3 = await school();
+  T.check('Ponovi, then Nazaj: SCHOOL\'s window on the map again, the hidden track out', s3.open && s3.screen === 'title' && !s3.race && !s3.izid && s3.rows.length === 2 && s3.near > 0, JSON.stringify(s3));
+  await page.click('.atl-list [data-vhod="to-school"]');
+  await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
+  const s4 = await school();
+  await page.click('#school-list [data-act="sola-go"]'); await driving(); await finish();
+  await page.click('#sola-izid [data-act="to-school"]');
+  await page.waitForFunction(() => window.__game.screen === 'school' && !window.__game.race, null, { timeout: 60000 });
+  const s5 = await school();
+  T.check('OPEN: the Šola vožnje screen, the map closed; the drive begun there goes back there', !s4.open && !s5.open && s5.screen === 'school' && !s5.izid, JSON.stringify({ s4, s5 }));
+  // Nazaj on that screen: SCHOOL's window again (after the drive above and after a lesson too); opened any other way: the title, as before
+  const nazaj = async () => { await page.click('#s-school .btns [data-act="to-title"]'); await nearOn(); return school(); };
+  const inWin = (s) => s.open && s.screen === 'title' && !s.race && s.rows.length === 2 && s.near > 0;
+  const s6 = await nazaj();
+  await page.click('.atl-list [data-vhod="to-school"]');
+  await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
+  await page.click('#school-list [data-lesson="start"]');
+  await page.waitForFunction(() => window.__game.race && window.__game.screen === 'none', null, { timeout: 120000 });
+  await page.evaluate(() => window.__game.onAction('to-school'));
+  await page.waitForFunction(() => window.__game.screen === 'school' && !window.__game.race, null, { timeout: 60000 });
+  const s7 = await nazaj();
+  T.check('Nazaj from the lessons opened with OPEN: SCHOOL\'s window on the map again, after a drive and after a lesson', inWin(s6) && inWin(s7), JSON.stringify({ s6, s7 }));
+  await page.evaluate(() => { MenuAtlas.close(true); window.__game.onAction('to-title'); window.__game.onAction('to-school'); });
+  await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
+  await page.click('#s-school .btns [data-act="to-title"]');
+  await page.waitForFunction(() => window.__game.screen === 'title', null, { timeout: 30000 });
+  const s8 = await school();
+  T.check('the lessons opened another way: Nazaj to the title, no map', !s8.open && s8.screen === 'title', JSON.stringify(s8));
 
   T.check('no error in the console', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {

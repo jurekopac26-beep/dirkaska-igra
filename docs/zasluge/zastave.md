@@ -16,3 +16,4 @@
 - Zastava Mavricija v meniju (`assets/flags/mauritius.svg`): državni simbol, narisan po uradnem opisu (1968), brez avtorskih pravic.
 - Zastava Egipta v meniju (`assets/flags/egypt.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Zastava Bolgarije v meniju (`assets/flags/bulgaria.svg`): državni simbol, narisan po opisu v ustavi (1991, 166. člen), brez avtorskih pravic.
+- Zastava Cipra (`assets/flags/cyprus.svg`): narisana za igro po javni državni zastavi (obris otoka iz Natural Earth, javna last).
