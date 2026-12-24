@@ -143,5 +143,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// ---- the drawn ground (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the very steep fill at ~4120 m and the gully's walls at ~4806 m ----
+{
+  const { T: W, out, ctx } = require('./lib/svet.js').buildWorld(C, 'kotor'), A = ctx.World.api, VG = A.VR.G, n = A.VRT + 1, V = new Map(), tiles = out.ground.children.filter(m => m.isMesh);
+  let walls = 0, light = 0, rough = 0;
+  for (const m of tiles) { const a = m.geometry.attributes, p = a.position.array, c = a.color.array, N = a.normal.array, full = a.position.count === n * n || m.geometry.userData.kotorGully;
+    if (full && Math.abs(p[3] - p[0] - A.VRC) < 0.01) for (let q = 0; q < n * n; q++) V.set(Math.round((p[q * 3] - VG.x0) / A.VRC) + ',' + Math.round((p[q * 3 + 2] - VG.z0) / A.VRC), [p[q * 3 + 1], c[q * 3], c[q * 3 + 1], c[q * 3 + 2], N[q * 3], N[q * 3 + 1], N[q * 3 + 2]]);
+    if (m.geometry.userData.kotorGully) for (let q = n * n; q < a.position.count; q++) { const k = A.caGround(p[q * 3], p[q * 3 + 2]) - p[q * 3 + 1];   // (half-way down a wall, out from under the verge)
+      if (k > 0.9 && k < 1.6 && a.normal.array[q * 3 + 1] < 0.93 && c[q * 3] > 0.35) { walls++; rough += a.steep.array[q]; light += (c[q * 3] + c[q * 3 + 1] + c[q * 3 + 2]) / 3; } } }
+  const i = W.idx(W.startS + 4116), X = W.px[i] - W.nx[i] * 17, Z = W.pz[i] - W.nz[i] * 17; let jump = 0, turn = 0, cells = 0;
+  for (const [k, v] of V) { const [a, b] = k.split(',').map(Number), x = VG.x0 + a * A.VRC, z = VG.z0 + b * A.VRC; if (Math.hypot(x - X, z - Z) > 30) continue;
+    for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) > 12) { cells++; jump = Math.max(jump, Math.abs(o[1] - v[1]), Math.abs(o[2] - v[2]), Math.abs(o[3] - v[3])); turn = Math.max(turn, Math.acos(Math.min(1, o[4] * v[4] + o[5] * v[5] + o[6] * v[6])) * 180 / Math.PI); } }
+  check('the ground at ~4120 m, left: over a cell that falls more than 12 m the colour and the light run on (no hard edge), and no wall\'s contact shade lies at the foot of the terrain\'s own cells', cells > 5 && jump < 0.06 && turn < 30 && tiles.every(m => m.userData.noAO), `${cells} cells, the largest step ${jump.toFixed(3)}, the light turns ${turn.toFixed(0)}° at most`);
+  check('the gullies: their walls in the pale limestone of the bed, no black holes in the shade', walls > 50 && light / walls > 0.5 && rough / walls < 0.4, `${walls} vertices, mean ${(light / Math.max(1, walls)).toFixed(2)}, the dark rock's share ${(rough / Math.max(1, walls)).toFixed(2)}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

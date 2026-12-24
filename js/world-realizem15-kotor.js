@@ -116,7 +116,7 @@
   // bar: how far the opening reaches in under the road's verge (which hides the ground there); wall: the headwall, this far beyond the
   // barrier's offset (T.br): just inside the outer edge of the verge behind the parapet (the world of the passes ends it at 1.9 m);
   // hw: the headwall's half-length; spring / rise: the arch's springing over the floor and its rise; lj: how far the gully's lip wanders
-  const GY = { depth: 2.3, fall: 0.08, fw: 1.5, lw: 2.2, lj: 0.3, bar: 1.5, wall: 1.84, hw: 2.5, spring: 0.9, rise: 0.6 };
+  const GY = { depth: 2.3, fall: 0.08, fw: 1.5, lw: 2.2, lj: 0.3, pale: 1.05, face: 0.55, bar: 1.5, wall: 1.84, hw: 2.5, spring: 0.9, rise: 0.6 };
   // the three crossings (metres after the start) whose bed leaves the road's right side; up: the bed comes down to the road there (the opening
   // takes it in): the gully gets shallower up the slope, to nothing `run` metres from the headwall
   const AT = [{ m0: 4770, m1: 4840 }, { m0: 3690, m1: 3750 }, { m0: 3955, m1: 4015, up: true, run: 12 }];
@@ -157,6 +157,33 @@
       return G;
     }
     return null;
+  }
+
+  /* ---- the brow of a very steep fill (4120 m, left): where the 5 m grid drops many metres from one vertex to the next, the face is one cell seen
+     edge-on and the ground's colour and light jumped along its line. Only the picture: around such a drop each vertex's colour, light and rock
+     share run over into its neighbours'; no height moves (caGround, the barrier line and the walls stay as they are). ---- */
+  const BROW = { d0: 9, d1: 15, reach: 2, runs: 4, road: 25 };   // (the drop per cell in metres from which it counts, and in full; how many cells around it; passes; only this near the road, metres)
+  function brows(ground) {
+    const VG = API.VR.G, C = API.VRC, VT = API.VRT, n = VT + 1, V = new Map(); if (!ground || !ground.children || !VG) return 0;
+    const id = (i, j) => j * 100000 + i;
+    for (const m of ground.children) if (m.isMesh) m.userData.noAO = true;   // (no wall's contact shade at the foot of the terrain's own steep cells: a dark strip with cut ends, js/world.js aoWorld)
+    for (const m of ground.children) { const A = m.geometry && m.geometry.attributes, p = A && A.position; if (!p || p.count !== n * n || !A.steep || !A.color || !A.normal) continue;
+      const i0 = Math.round((p.array[0] - VG.x0) / C), j0 = Math.round((p.array[2] - VG.z0) / C); if (Math.abs(p.array[3] - p.array[0] - C) > 0.01) continue;   // (the full tiles only)
+      for (let q = 0; q < n * n; q++) { const i = i0 + q % n, j = j0 + Math.floor(q / n), k = id(i, j); let v = V.get(k);
+        if (!v) V.set(k, v = { i, j, y: p.array[q * 3 + 1], w: 0, at: [], a: [A.color.array[q * 3], A.color.array[q * 3 + 1], A.color.array[q * 3 + 2], A.normal.array[q * 3], A.normal.array[q * 3 + 1], A.normal.array[q * 3 + 2], A.steep.array[q]] });
+        v.at.push([A, q]); } }
+    const E = BROW.reach, hit = new Set();
+    for (const v of V.values()) { let d = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = V.get(id(v.i + a, v.j + b)); if (o) d = Math.max(d, Math.abs(o.y - v.y)); }
+      const w = sat((d - BROW.d0) / (BROW.d1 - BROW.d0)); if (!w || !(VG.dd[v.j * VG.nx + v.i] < BROW.road)) continue;
+      for (let a = -E; a <= E; a++) for (let b = -E; b <= E; b++) { const o = V.get(id(v.i + a, v.j + b)); if (o) { o.w = Math.max(o.w, w * sat(1.25 - Math.hypot(a, b) / (E + 1))); if (o.w > 0) hit.add(o); } } }
+    for (let r = 0; r < BROW.runs; r++) { const next = [];
+      for (const v of hit) { const s = [0, 0, 0, 0, 0, 0, 0]; let t = 0;
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const o = V.get(id(v.i + a, v.j + b)); if (!o) continue; const k = (a ? 1 : 2) * (b ? 1 : 2); t += k; for (let q = 0; q < 7; q++) s[q] += o.a[q] * k; }
+        next.push([v, v.a.map((x, q) => lerp(x, s[q] / t, v.w))]); }
+      for (const [v, a] of next) v.a = a; }
+    for (const v of hit) { const l = Math.hypot(v.a[3], v.a[4], v.a[5]) || 1;
+      for (const [A, q] of v.at) { for (let c = 0; c < 3; c++) { A.color.array[q * 3 + c] = v.a[c]; A.normal.array[q * 3 + c] = v.a[3 + c] / l; } A.steep.array[q] = v.a[6]; } }
+    return hit.size;
   }
 
   // the terrain's picture: the 5 m cells around the gully are taken out of their tiles and a finer patch is laid in their place (0.5 m
@@ -200,7 +227,7 @@
     const lip = (x, sg) => GY.lw + GY.lj * Math.sin(G.s(x) * 1.9 + sg * 1.3) * sat(G.D(x) / 0.5), fw = GY.fw, hash = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
     const band = (b, x) => b === 1 ? [[-lip(x, -1), 0], [-lerp(fw, lip(x, -1), 0.4), 0.56 + 0.12 * Math.sin(x * 2.3)], [-fw, 1]] : b === 2 ? [[-fw, 1], [-fw / 2, 1], [0, 1], [fw / 2, 1], [fw, 1]] :
       [[fw, 1], [lerp(fw, lip(x, 1), 0.4), 0.56 + 0.12 * Math.sin(x * 2.9 + 2)], [lip(x, 1), 0]], kind = 'gwfwg';
-    const wallC = [L.rock[0] * 0.92, L.rock[1] * 0.92, L.rock[2] * 0.92], floorC = [L.bank[0] * 0.8, L.bank[1] * 0.8, L.bank[2] * 0.8];
+    const wallC = L.scree.map(v => v * GY.pale), floorC = [L.bank[0], L.bank[1], L.bank[2]];   // (the walls: the bed's own pale limestone, so that the shaded one is no black hole)
     const P = [], N = [], Cc = [], U = [], S = [], I = [];
     let nv = 0;
     for (let b = 0; b < 5; b++) {
@@ -211,9 +238,9 @@
           const z = b === 0 ? lerp(Z0, zc - lip(x, -1) / kx, r / nA) : b === 4 ? lerp(zc + lip(x, 1) / kx, Z1, r / nE) : zc + bd[r][0] / kx, pr = bd ? bd[r][1] : 0, g = gAt(x, z);
           let n = g.n, c = g.c, st = g.s;
           if (kind[b] === 'w') { const sg = b === 1 ? 1 : -1, wn = [G.ex * sg * D, GY.lw - GY.fw, G.ez * sg * D];   // (a wall: its own face's normal, the rock's colour)
-            const wl = Math.hypot(wn[0], wn[1], wn[2]) || 1; n = [lerp(g.n[0], wn[0] / wl, f), lerp(g.n[1], wn[1] / wl, f), lerp(g.n[2], wn[2] / wl, f)];
+            const wl = Math.hypot(wn[0], wn[1], wn[2]) || 1, ff = f * GY.face; n = [lerp(g.n[0], wn[0] / wl, ff), lerp(g.n[1], wn[1] / wl, ff), lerp(g.n[2], wn[2] / wl, ff)];
             const wf = r === (b === 1 ? 0 : 2) ? (hid ? 0 : f * 0.35) : f, tn = 0.86 + 0.2 * hash(xi, b * 7 + r);   // (the lip itself: still mostly the ground's colour)
-            c = [lerp(g.c[0], wallC[0] * tn, wf), lerp(g.c[1], wallC[1] * tn, wf), lerp(g.c[2], wallC[2] * tn, wf)]; st = lerp(g.s, 1, f); }
+            c = [lerp(g.c[0], wallC[0] * tn, wf), lerp(g.c[1], wallC[1] * tn, wf), lerp(g.c[2], wallC[2] * tn, wf)]; st = lerp(g.s, 0.35, f); }
           else if (kind[b] === 'f') { c = [lerp(g.c[0], floorC[0], f), lerp(g.c[1], floorC[1], f), lerp(g.c[2], floorC[2], f)]; st = g.s * (1 - f); }
           const nl = Math.hypot(n[0], n[1], n[2]) || 1, dark = hid ? lerp(1, 0.3, sat((back ? 1 : D) * pr / 0.08)) : 1;   // (under the verge: dark, but for the lip, which lies in the ground's own face)
           P.push(x, caGround(x, z) - (back ? 0.5 * Math.min(1, pr * 4) : D * pr), z); N.push(n[0] / nl, n[1] / nl, n[2] / nl); Cc.push(c[0] * dark, c[1] * dark, c[2] * dark); U.push(x / 10, -z / 10); S.push(st); nv++;   // (back: the riser behind the opening's end, kept under the verge)
@@ -313,6 +340,7 @@
   L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
+    const nb = brows(k.out && k.out.ground); if (k.out && k.out.marks) k.out.marks.kotorBrows = nb;
     const U = ruinAt(); if (U) { ruinDraw(k.scen, U, rng(L.seed + 1503), k.CR); if (k.out && k.out.marks) k.out.marks.kotorRuin = [U.x, U.z, U.d]; }
     if (!cur) return;
     const Gs = [];
