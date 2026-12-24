@@ -1874,6 +1874,8 @@ Za vse velja:
 
 ## Poškodbe K: odpadlo kolo za vse avte (13. 11. 2026)
 
+**Ni na `main`** (preverjeno 23. 12. 2026): razdelek opisuje vejo `trki/realizem`. Na `main` 11 starejših modelov brez kolesnih delov (`kitParts`, `js/core.js:3836`) nima `wreck` (`js/core.js:3302`), pravilo koles pa dobi le avto z `wreck` (`js/core.js:8109`): guma jim ne zagori, kolo ne odpade in ni KONEC IGRE. Pri drugih avtih goreča guma tudi pri Samo videz vzame oprijem (`ktGrip`, `js/core.js:3954`), odpadlo krilo pa podtlak (`detachPart`, `js/core.js:4017`). Za `main` velja `docs/igra.md`.
+
 - **Pravilo koles** (Odpadlo kolo: Konec dirke) dobi igralčev avto vsakega modela; prej ga je dobil samo avto z deli, ki odpadejo (`wreck`), 11 starejših modelov (KAZE, VORTEX, PICO …) ni imelo ne ognja gume ne KONEC IGRE. Brez `wreck` ga priklop v `Race` ustvari (`wreck0`).
 - Starejši model ima kolo samo v izrisu: `ruleDrop` mu izbere samo sprednje kolo (`partOf`, brez novega `rand()`); izris skrije mrežo kolesa, na njeno mesto da golo pesto (`oldWheelOff`, `oldHubGeo` v `js/render.js`, en klic več), kolo odleti kot kos na cesto, pesto iskri.
 - **Samo videz**: goreča guma ne vzame oprijema (`ktGrip`, samo opozorilo s plamenom), odpadlo krilo ne vzame podtlaka (`detachPart`); oboje samo pri Vklop. Opis vrstice Odpadlo kolo (Nastavitve, `js/lang.js`) in `docs/igra.md` to povesta.
