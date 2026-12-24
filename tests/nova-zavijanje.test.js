@@ -1,0 +1,135 @@
+// The new physics ('nova', Car.stepNova) turns as the classic one ('cs', Car.stepCS) does: the same input, the same turn (the user's:
+// »naj nova fizika zavija kot klasicna«). The classic physics is the reference and is not touched (golden.test.js); the bounds here are
+// what was agreed: the middle of the field within 5 %, a single car and case within the wider bound named in its line.
+// On the flat test plane (tests/lib/handling.js), the drift assist high (the game's own), the throttle holding the speed, six cars (the
+// small PICO, the sports KAZE, the formula, the off-road truck, the lorry TITAN and the lorry with the trailer, CISTERNA) at 40, 80, 120
+// and 160 km/h (as far as each goes) in the dry, in the rain (the grip a rainy race gives its cars) and on the makadam:
+// - a small and a half turn of the wheel (analogue 0.3 and 0.6, the stick or the tilt): the steady path rate, each case, within 10 % of
+//   cs's in the dry and the rain, 20 % on the makadam
+// - full lock on the buttons, held 2.5 s: the steady path rate, the radius and the side acceleration, the field's median within 5 %
+//   of cs's, each case's rate within 25 % (the makadam 30 %); the angle turned in the first 0.5 s and 1 s (the turn-in), the median
+//   within 7 %, each case 0.85-1.45 and 0.9-1.25 x; the time to 90 % of the rate, the median within 10 %
+// - full lock on the stick (analogue): the angle turned in the first second, the median within 10 % of cs's
+// - the wheel let go: the time until the path turns at under a tenth of the rate, the median within 10 % of cs's, each case 0.3-1.4 x
+//   (the car is straight again as soon as in cs, and not at once: before, the new physics stopped turning in a quarter of cs's time)
+// - nothing NaN, the slide under 45 deg
+// The whole fleet (every model in MODELS, 80), in the dry at 80 km/h (or 0.7 of its top speed): full lock 2.5 s, let go 2 s, then the
+// brakes with full lock: nothing NaN, no spin (the slide under 50 deg), the steady path rate within 25 % of cs's and the first second's
+// angle 0.85-1.3 x, the path rate steady in the held corner (no twitching: its ripple under 6 % of the rate), straight again after it
+//   node tests/nova-zavijanje.test.js
+'use strict';
+const { loadCore } = require('./lib/core.js');
+const { seeded } = require('./lib/sim.js');
+
+const C = loadCore();
+const H = { cs: require('./lib/handling.js')(C, 'cs'), nova: require('./lib/handling.js')(C, 'nova') };
+const { DT } = H.nova, D = 180 / Math.PI, G = 9.81;
+const checks = [];
+const ok = (name, cond, detail) => checks.push({ name, ok: !!cond, detail });
+const f = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : String(v);
+const N = (t) => Math.round(t / DT);
+const mean = (a, i0, i1) => { let s = 0, n = 0; for (let i = Math.max(0, i0); i < Math.min(a.length, i1); i++) { s += a[i]; n++; } return n ? s / n : NaN; };
+const med = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? (b[(b.length - 1) >> 1] + b[b.length >> 1]) / 2 : NaN; };
+
+// the rain: the grip a rainy race gives its cars
+let WET;
+{ const orig = Math.random; Math.random = seeded(21);
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'spa'));
+  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 11, damage: 0 }); r.start(); r._wet(1);
+  WET = { wet: r.player.wet, wx: Object.assign({}, r.player.wx) }; Math.random = orig; }
+const COND = { 'the dry': { sf: 0 }, 'the rain': { sf: 0, wet: true }, 'the makadam': { sf: 5 } };
+const setup = (h, cn) => { h.surf(COND[cn].sf); h.wear(COND[cn].wet ? (c) => { c.wet = WET.wet; c.wx = Object.assign({}, WET.wx); } : null); };
+
+function run(h, id, kmh, seq, digital) {   // seq: [{ t, st, thr, brk }]; the path rate, the speed, the slide and the angle turned, each step
+  const c = h.mkCar(id, { v: kmh, digital, assist: 2 }), R = { om: [], v: [], sl: [], ang: [], bad: false }; let ang = 0;
+  for (const S of seq) for (let i = 0; i < N(S.t); i++) {
+    h.step(c, S); ang += c._om * DT;
+    if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w + c.h + (c.beta || 0))) R.bad = true;
+    R.om.push(c._om); R.v.push(c._v); R.sl.push(Math.abs(c.beta || 0) * D); R.ang.push(ang);
+  }
+  return R;
+}
+const HOLD = { t: 0.3, st: 0, thr: 'hold' }, I0 = N(0.3), I1 = N(2.8);
+function lock(h, id, kmh) {   // full lock on the buttons 2.5 s, then let go 2 s
+  const R = run(h, id, kmh, [HOLD, { t: 2.5, st: 1, thr: 'hold' }, { t: 2, st: 0, thr: 'hold' }], true), n = R.om.length;
+  const om = mean(R.om, I1 - 60, I1), v = mean(R.v, I1 - 60, I1), sg = Math.sign(om) || 1, o = { bad: R.bad, om: Math.abs(om), v, R: v / Math.abs(om), ay: Math.abs(om) * v / G };
+  o.a05 = Math.abs(R.ang[I0 + N(0.5)] - R.ang[I0]); o.a10 = Math.abs(R.ang[I0 + N(1)] - R.ang[I0]);
+  o.t90 = NaN; for (let i = I0; i < I1; i++) if (R.om[i] * sg >= 0.9 * o.om) { o.t90 = (i - I0) * DT; break; }
+  o.tBack = NaN; for (let i = I1; i < n; i++) if (Math.abs(R.om[i]) <= 0.1 * o.om) { o.tBack = (i - I1) * DT; break; }
+  o.sl = Math.max(...R.sl);
+  { let s = 0, k = 0; for (let i = I1 - 120; i < I1; i++) { s += (R.om[i] - om) ** 2; k++; } o.rip = Math.sqrt(s / k) / Math.abs(om); }   // the ripple of the path rate in the last second of the corner
+  o.end = Math.abs(mean(R.om, n - 30, n)) / o.om;
+  return o;
+}
+function part(h, id, kmh, st) {   // the wheel part of the way (analogue), 4 s: the steady path rate
+  const R = run(h, id, kmh, [{ t: 4, st, thr: 'hold' }], false), n = R.om.length; return { bad: R.bad, om: Math.abs(mean(R.om, n - 60, n)) };
+}
+function stick(h, id, kmh) {   // full lock on the stick: the angle turned in the first second
+  const R = run(h, id, kmh, [HOLD, { t: 1.2, st: 1, thr: 'hold' }], false); return { bad: R.bad, a10: Math.abs(R.ang[I0 + N(1)] - R.ang[I0]) };
+}
+
+// ---- six cars x the speeds x the dry, the rain, the makadam ----
+const CARS = ['pico', 'kaze', 'formula', 'truck', 'titan', 'cisterna'], SPEEDS = [40, 80, 120, 160];
+const topOf = (id) => { const c = H.cs.topOf(id, 40); return Math.hypot(c.vx, c.vz) * 3.6; };   // (40 s flat out)
+const top = {}; for (const id of CARS) top[id] = topOf(id);
+for (const cn of Object.keys(COND)) {
+  const Q = { om: [], R: [], ay: [], a05: [], a10: [], t90: [], tBack: [], aA: [] }, worst = { s: [1, ''], om: [1, ''], a05: [1, ''], a10: [1, ''], tBack: [1, ''] };
+  const w = (k, x, tag) => { if (Math.abs(Math.log(x)) > Math.abs(Math.log(worst[k][0])) || !Number.isFinite(x)) worst[k] = [x, tag]; };
+  let bad = 0, sl = 0, n = 0;
+  for (const id of CARS) for (const kmh of SPEEDS) {
+    if (kmh > 0.92 * top[id]) continue;
+    n++; const tag = `${id} ${kmh}`, r = {};
+    for (const p of ['cs', 'nova']) { const h = H[p]; setup(h, cn);
+      try { r[p] = { L: lock(h, id, kmh), s3: part(h, id, kmh, 0.3), s6: part(h, id, kmh, 0.6), A: stick(h, id, kmh) }; } finally { h.surf(0); h.wear(); } }
+    const a = r.nova, b = r.cs;
+    if (a.L.bad || a.s3.bad || a.s6.bad || a.A.bad) bad++;
+    sl = Math.max(sl, a.L.sl);
+    w('s', a.s3.om / b.s3.om, tag + ' 0.3'); w('s', a.s6.om / b.s6.om, tag + ' 0.6');
+    for (const k of ['om', 'R', 'ay', 'a05', 'a10', 't90', 'tBack']) { if (k === 'tBack' && !(b.L.tBack > 0.05)) continue;   // (cs straight at once: nothing to compare)
+      const x = a.L[k] / b.L[k]; Q[k].push(x); if (worst[k]) w(k, x, tag); }
+    Q.aA.push(a.A.a10 / b.A.a10);
+  }
+  const m = {}; for (const k in Q) m[k] = med(Q[k]);
+  const lim = cn === 'the makadam' ? { s: 0.20, om: 0.30 } : { s: 0.10, om: 0.25 };
+  const W = (k) => `${f(worst[k][0])} x (${worst[k][1]})`;
+  ok(`${cn}: nothing NaN, the slide under 45 deg (${n} cases)`, n >= 15 && !bad && sl < 45, `${bad} NaN, the slide up to ${f(sl, 1)} deg`);
+  ok(`${cn}: a small and a half turn of the wheel, the steady path rate within ${lim.s * 100} % of cs's in every case`, Math.abs(worst.s[0] - 1) <= lim.s, 'the furthest ' + W('s'));
+  ok(`${cn}: full lock, the steady path rate, radius and side acceleration: the median within 5 % of cs's`,
+    Math.abs(m.om - 1) <= 0.05 && Math.abs(m.R - 1) <= 0.05 && Math.abs(m.ay - 1) <= 0.05, `rate ${f(m.om)} x, radius ${f(m.R)} x, side acceleration ${f(m.ay)} x`);
+  ok(`${cn}: full lock, the steady path rate within ${lim.om * 100} % of cs's in every case`, Math.abs(worst.om[0] - 1) <= lim.om, 'the furthest ' + W('om'));
+  ok(`${cn}: the turn-in, the angle turned in 0.5 s and 1 s: the median within 7 % of cs's, every case 0.85-1.45 and 0.9-1.25 x`,
+    Math.abs(m.a05 - 1) <= 0.07 && Math.abs(m.a10 - 1) <= 0.07 && Q.a05.every(x => x >= 0.85 && x <= 1.45) && Q.a10.every(x => x >= 0.9 && x <= 1.25),
+    `0.5 s: ${f(m.a05)} x (the furthest ${W('a05')}), 1 s: ${f(m.a10)} x (the furthest ${W('a10')})`);
+  ok(`${cn}: the time to 90 % of the path rate: the median within 10 % of cs's`, Math.abs(m.t90 - 1) <= 0.10, f(m.t90) + ' x');
+  ok(`${cn}: full lock on the stick, the angle turned in 1 s: the median within 10 % of cs's`, Math.abs(m.aA - 1) <= 0.10, f(m.aA) + ' x');
+  ok(`${cn}: the wheel let go, the time until the car is straight: the median within 10 % of cs's, every case 0.3-1.4 x`,
+    Math.abs(m.tBack - 1) <= 0.10 && Q.tBack.every(x => x >= 0.3 && x <= 1.4), `${f(m.tBack)} x, the furthest ${W('tBack')}`);
+}
+
+// ---- the whole fleet in the dry ----
+{
+  let bad = 0, spin = [0, ''], rip = [0, ''], end = [0, ''], n = 0; const om = [], a10 = [], wOm = [1, ''], wA = [1, ''];
+  for (const M of C.MODELS) {
+    const kmh = Math.min(80, 0.7 * topOf(M.id)); n++;
+    const a = lock(H.nova, M.id, kmh), b = lock(H.cs, M.id, kmh);
+    const B = run(H.nova, M.id, kmh, [HOLD, { t: 1.5, st: 1, thr: 0, brk: 1 }], true), slB = Math.max(...B.sl);
+    if (a.bad || B.bad) bad++;
+    const s = Math.max(a.sl, slB); if (s > spin[0]) spin = [s, M.id];
+    if (a.rip > rip[0]) rip = [a.rip, M.id];
+    if (a.end > end[0]) end = [a.end, M.id];
+    const x = a.om / b.om, y = a.a10 / b.a10; om.push(x); a10.push(y);
+    if (Math.abs(x - 1) > Math.abs(wOm[0] - 1)) { wOm[0] = x; wOm[1] = M.id; }
+    if (Math.abs(y - 1) > Math.abs(wA[0] - 1)) { wA[0] = y; wA[1] = M.id; }
+  }
+  ok(`the fleet (${n} models): nothing NaN, no spin (the slide under 50 deg, in the corner and on the brakes)`, n >= 80 && !bad && spin[0] < 50, `${bad} NaN, the slide up to ${f(spin[0], 1)} deg (${spin[1]})`);
+  ok('the fleet: full lock, the steady path rate: the median within 5 % of cs\'s, every model within 25 %', Math.abs(med(om) - 1) <= 0.05 && Math.abs(wOm[0] - 1) <= 0.25, `${f(med(om))} x, the furthest ${f(wOm[0])} x (${wOm[1]})`);
+  ok('the fleet: the angle turned in the first second: the median within 7 % of cs\'s, every model 0.85-1.3 x', Math.abs(med(a10) - 1) <= 0.07 && a10.every(x => x >= 0.85 && x <= 1.3), `${f(med(a10))} x, the furthest ${f(wA[0])} x (${wA[1]})`);
+  ok('the fleet: no twitching in the held corner (the ripple of the path rate under 6 % of it)', rip[0] < 0.06, `up to ${f(rip[0] * 100, 1)} % (${rip[1]})`);
+  ok('the fleet: straight again 2 s after the wheel is let go (the path rate under 10 % of the corner\'s)', end[0] < 0.10, `up to ${f(end[0] * 100, 1)} % (${end[1]})`);
+}
+
+let bad = 0;
+console.log('== nova fizika zavija kot klasična');
+for (const c of checks) { if (!c.ok) bad++; console.log(`${c.ok ? 'OK  ' : 'FAIL'} ${c.name}${c.detail ? ' — ' + c.detail : ''}`); }
+console.log(bad ? `FAIL: ${bad} of ${checks.length} checks` : `OK: all ${checks.length} checks`);
+process.exitCode = bad ? 1 : 0;

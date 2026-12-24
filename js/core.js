@@ -2534,7 +2534,7 @@ const Core = (function () {
                        // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys); not on the handbrake,
                        // in the air or spun past ~30 deg; below the highest assist it lets go as the drive passes yawPw of the rear's grip (NA.yp)
     brkS: 1.0,         // on the brakes with the steer on, this share of the front's extra brake share (brkF, NA.bb) is given back: the nose keeps its side grip
-    attT: 0.3, attV: 0.3, attLead: 0.6, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
+    tlI: 1.5, tlMax: 0.6, tlLag: 1.7, attT: 0.3, attV: 0.3, attLead: 0.6, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
                        // own slide, in phase with the turn): the body turned into the corner by attT x the path rate (s; <= attMax rad), lagging it by
                        // attLag s, on top of the tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the
                        // steer and the assists stay as tuned); attLead: this share of it by the turn asked for, ahead of the path (the slide comes in
@@ -3728,12 +3728,17 @@ const Core = (function () {
       let wF = this.nvW || 0;
       { const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;
         const er = wD1 - wF, bld = wD1 * wF >= 0 && Math.abs(wD1) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wD1 * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
-        const lg = K.lag + (K.lagV - K.lag) * sstep(8, 33, v), dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * K.lagO), -rt, rt) * dt;
+        const tlL = this.tl ? K.tlLag : 1, lg = (K.lag + (K.lagV - K.lag) * sstep(8, 33, v)) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * K.lagO), -rt, rt) * dt;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
         wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wD1 : wF + dW; this.nvW = wF; }
       const wD = wF, aD = Math.abs(wD) * v, sg = Math.sign(wD);
       const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G * kB), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR * kB), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
       let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA) * sstep(0.85, 1, aD / Math.max(0.1, aLs * kB)))) + (1 - lo) * Math.atan(L * wD / v);
+      if (this.tl) {   // (a semi-trailer on the kingpin holds the tractor's turn back: what is missing of the turn asked for is steered in, K.tlI)
+        const mx = K.tlMax * Math.abs(wD);
+        this.nvTi = fwd && spd > K.vHi && grounded && !this.tl.fall ? clamp((this.nvTi || 0) + (wD - this.wPath) * K.tlI * dt, -mx, mx) : 0;
+        dl += lo * L * this.nvTi / v;
+      }
       if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
       const vlA = Math.max(vl, 1);
       if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
