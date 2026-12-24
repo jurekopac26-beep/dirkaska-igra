@@ -255,7 +255,7 @@
   const base = LK.extra;
   LK.extra = function (o) {
     const st = base ? base.call(this, o) : null; let mine = null;
-    if (A.THEME === 'rbring') { try { mine = lay(o); } catch (e) { console.error('rbring-obcestje:', e); } }
+    if (A.THEME === 'rbring') { try { mine = lay(o); mine.lots = moveLots(o); lifeOff(o.out); } catch (e) { console.error('rbring-obcestje:', e); } }
     if (mine) { const r = st || {}; r.obcestje = mine; return r; }
     return st;
   };
@@ -267,6 +267,7 @@
   LK.build = function (o) {
     if (base0) base0.call(this, o);
     if (A.THEME !== 'rbring') return;
+    lotT = o.T; lotDist = roadsNear(LOT); refused = []; nLot = 0;
     const { def, T, exclPush, nrNear } = o, { out0, stand, pits } = places(def, T, nrNear), free = (x, z) => out0(x, z) >= 12 && !stand(x, z, 8) && !pits(x, z), E = 3.2;
     for (const W of GRAVEL) {
       const Q = W.slice(1); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
@@ -275,6 +276,51 @@
     }
     for (const W of WAYS) { const P = along(W, 2.5); for (let k = 0; k < P.length; k += 2) if (free(P[k], P[k + 1])) exclPush(P[k], P[k + 1], WK[W[0]][0]); }
   };
+
+  // The camps (campLot: tents, motorhomes, the fans' area, 16 m cells) stand 2.5 m clear of every road of this file (the user's choice, card
+  // »rbring-sotori-2312«, option 2, 2026-12-23). A cell too close is refused (LK.lotOk) and moved: laid again, after everything else of
+  // this file, on the nearest free place up to 24 m away; with none it is left out. The other camps stay in their cells: the builder takes no new ones
+  // for those refused (MAXL: its own limit, nCars). The food stalls behind the spectators are no camps: they stay
+  const LOT = 7.8, CLEAR = 2.5, MAXL = 220; let lotT = null, lotDist = null, refused = [], nLot = 0;   // (LOT: half a cell with all that stands on it)
+  const roadsNear = (half) => {   // how far a square (half a side; 0: a point) at (x, z), aligned with the main straight, is from the nearest road's edge; from 24 m on: 24
+    const H = new Map(), hd = lotT.hd[lotT.idx(lotT.startS)], c = Math.cos(hd), s = Math.sin(hd);
+    for (const W of WAYS.concat(CESTE)) { const P = along(W, 1), hw = WK[W[0]][0];
+      for (let k = 0; k < P.length; k += 2) { const key = Math.floor(P[k] / 24) + ',' + Math.floor(P[k + 1] / 24); let L = H.get(key); if (!L) H.set(key, L = []); L.push(P[k], P[k + 1], hw); } }
+    return (x, z) => { const i = Math.floor(x / 24), j = Math.floor(z / 24); let m = 24;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = H.get((i + a) + ',' + (j + b)) || [];
+        for (let k = 0; k < L.length; k += 3) { const dx = L[k] - x, dz = L[k + 1] - z; m = Math.min(m, Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - half), Math.max(0, Math.abs(dz * c - dx * s) - half)) - L[k + 2]); } }
+      return m; };
+  };
+  const lotOk0 = LK.lotOk;
+  LK.lotOk = (x, z) => {
+    if (lotOk0 && !lotOk0(x, z)) return false;
+    if (A.THEME !== 'rbring' || !lotDist) return true;
+    if (nLot + refused.length >= MAXL) return false;
+    if (lotDist(x, z) >= CLEAR) { nLot++; return true; }
+    refused.push([x, z]); return false;
+  };
+  // the things in the woods (js/world-zivali.js: deer feeders, hunting stands) keep off the same roads with all their room: flat on the
+  // ground, its cells do not show them (a feeder stood on the service road at 3731 m)
+  function lifeOff(out) {
+    const near = roadsNear(0), was = out.lifeAvoid;
+    out.lifeAvoid = (x, z, r) => !!(was && was(x, z, r)) || near(x, z) < r;
+  }
+  function moveLots(o) {
+    const { scen, excluded, exclPush, out } = o, { campLot, crH, nrDist, nrGround, nrSlope } = A, lots = out.lots || (out.lots = []), a0 = lotT.hd[lotT.idx(lotT.startS)], r = { refused: refused.length, moved: 0 };
+    for (const [x0, z0] of refused) {
+      let to = null;
+      for (let d = 2; d <= 24 && !to; d += 1) for (let q = 0; q < 16 && !to; q++) { const x = x0 + Math.cos(q * Math.PI / 8) * d, z = z0 + Math.sin(q * Math.PI / 8) * d, rd = nrDist(x, z);
+        if (lotDist(x, z) < CLEAR || excluded(x, z) || nrSlope(x, z) > 0.08 || rd < 45 || rd > 420 || [[-5, -5], [5, -5], [5, 5], [-5, 5]].some(([a, b]) => excluded(x + a, z + b)) || lots.some(l => Math.hypot(l[0] - x, l[1] - z) < 16)) continue;
+        to = [x, z]; }
+      if (!to) continue;
+      const [x, z] = to, rot = a0 + ((Math.floor(x0 / 64) + Math.floor(z0 / 64)) & 1 ? Math.PI / 2 : 0), hb = crH(Math.floor(x0 / 48), Math.floor(z0 / 48), 83), kind = hb < 0.4 ? 'kamp' : hb < 0.75 ? 'avtodomi' : 'navijaci';   // (its kind and its heading: the builder's for its cell)
+      campLot(scen.get(x, z), nrGround, x, z, rot, kind, 0); lots.push([x, z, rot, kind]); exclPush(x, z, 11); r.moved++;
+    }
+    return r;
+  }
+
+  // the lines of the ways, whole (x, z, half width, every 2.5 m), also where a way is not drawn (by the pits): js/world-rbring-kraj.js takes the trees on them out
+  LK.poti = () => { const C = []; for (const W of WAYS) { const P = along(W, 2.5), hw = WK[W[0]][0]; for (let k = 0; k < P.length; k += 2) C.push(P[k], P[k + 1], hw); } return C; };
 
   function seeded(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const inside = (Q, x, z) => { let c = false; for (let k = 0, j = Q.length - 2; k < Q.length; j = k, k += 2) if ((Q[k + 1] > z) !== (Q[j + 1] > z) && x < (Q[j] - Q[k]) * (z - Q[k + 1]) / (Q[j + 1] - Q[k + 1]) + Q[k]) c = !c; return c; };
@@ -465,7 +511,7 @@
       }
     }
     // the public roads on to the end of the terrain. Nothing gives way to them: no exclPush, no CR.avoid (an exclusion reshuffles every tree
-    // after it), so the service roads, camps and stalls stay where they are; the trees on them are taken out last (js/world-rbring-kraj.js
+    // after it), so the service roads and stalls stay where they are; only the camps keep clear of them (LK.lotOk, moveLots); the trees on them are taken out last (js/world-rbring-kraj.js
     // reads LK.ceste: x, z, half width). On the ground as it is drawn: the outer ring's tiles have 32 m cells, not nrGround's 8 m
     const { NR, NRC, NRT, nrTileOn, nrGH } = A, L = NRC * NRT, tileOn = new Map(), ceste = LK.ceste = [];
     const tla = (x, z) => { const G = NR.G, ti = Math.floor((x - G.x0) / L), tj = Math.floor((z - G.z0) / L); if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz) return null;
