@@ -1,7 +1,7 @@
 // @run with ^js/deli/|^js/data/deli\.js$|^js/render\.js$|^js/core\.js$|^docs/deli/(formula|lm|truck)\.md$
 /* The garage's parts on the three old bodies (K110; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md): FORMULA ORKAN, TAIFUN LM,
- * SAMUM 4x4 have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body, in the
- * garage alone.
+ * SAMUM 4x4 have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body (the race:
+ * tests/browser/deli-stara-dirka.test.mjs). The rims (platisca) are four wheels of their own (Render.deliMesh).
  *   1. each has its mounts (the outline lupina and the elements its record lists: the counts below), and stays without a kit
  *   2. every mounted element has a builder; DELI.key of each of its 16 options is not empty
  *   3. every visible element's 16 options build (geometry of their own, finite); a hidden one's (under the skin) draw no outer triangle
@@ -17,14 +17,14 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 10, lm: 17, truck: 28 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 12, lm: 19, truck: 29 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 const VEC = { 'truck nalepke': 344 };
 // (never on an old body: the wheels' parts are the kit wheels', the paint the kit's material, the glow the kit's; the glass's tint (LOOK) on the bodies with a glass, by its colour, no shape: K224, K240)
-const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'], LOOK = ['zatemnitev'];
-const SVOJE = { formula: ['zatemnitev', 'krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
-  lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
+const NIKOLI = ['zavore', 'matice', 'celjusti', 'gume', 'barva', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'], LOOK = ['zatemnitev'];
+const SVOJE = { formula: ['zatemnitev', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
+  lm: ['aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
 
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 for (const id of Object.keys(STARA)) {
@@ -33,6 +33,7 @@ for (const id of Object.keys(STARA)) {
   const nob = els.filter(e => !D.element(e)), nokey = [], fails = [], over = [], inner = []; let top = ['', 0];
   for (const el of els) for (let k = 1; k <= 16; k++) {
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }
+    if (el === 'platisca') { const W = R.deliMesh(M, el, k); if (!W || W.children.length !== 4 || W.children.some(w => !w.geometry.attributes.position.count) || R.oldDeli(M, { [el]: k }, 0xc0392b, true, true)) fails.push(el + k); continue; }
     const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true), hid = HIDDEN.includes(el) || LOOK.includes(el);
     if (hid) { if (r && r.geo) inner.push(el + k); if (r && r.geo) r.geo.dispose(); continue; }
     if (!r || !r.geo) { fails.push(el + k); continue; }

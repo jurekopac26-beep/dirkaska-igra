@@ -2404,15 +2404,15 @@ const Render = (function () {
   }
   // ---- an old body's garage parts (K110: FORMULA ORKAN, TAIFUN LM, SAMUM 4x4; no kit, js/deli/stara.js gives each its mounts) ----
   // The parts are the kit's own builders (DELI.build) run on a ghost: a look whose main loft (the old body's outline: BODIES' sections, or def.lupina.secs, metres) is built and thrown away, so K.topY, K.mainDecal and the arches answer as on a kit car;
-  // only what K.deli drew is kept (geo.userData.deli). The garage alone draws them (js/garage3d.js, makeCar: one mesh over the body, a
-  // second for tail lamps); the race draws the old body as ever. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
+  // only what K.deli drew is kept (geo.userData.deli). The garage draws them (js/garage3d.js, makeCar: one mesh over the body, a second for
+  // tail lamps), the race too (oldLupinaFit); the rims (oldRims) and what a part stands in for (oldFold, oldWingOn) are makeCarMesh's. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
   // the caller draws itself (the garage's bonnet on the body's own top): fitted for the others (K.fitted), not drawn here)
   const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map();
   const oldDeliSecs = (M) => { const L = M.def.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
   const oldDeliHas = (M) => !!(M && !M.kit && M.def && M.def.mounts && M.def.lupina && oldDeliSecs(M));
   function oldDeliEntry(M, deli, lo, own) {
     if (!oldDeliHas(M) || typeof DELI === 'undefined') return null;
-    const cl = DELI.clean(deli, M), dk = DELI.key(cl, M); if (!dk || !Object.keys(cl).some(id => !own || own.indexOf(id) < 0)) return null;
+    const cl = DELI.clean(deli, M); delete cl.platisca; const dk = DELI.key(cl, M); if (!dk || !Object.keys(cl).some(id => !own || own.indexOf(id) < 0)) return null;
     const key = M.id + '|' + dk + (lo ? '|n' : '') + (own && own.length ? '|-' + own.join('.') : ''); let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
     const L = M.def.lupina, secs = oldDeliSecs(M);
     const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, wz: L.wz != null ? L.wz : 0.1, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
@@ -2450,11 +2450,69 @@ const Render = (function () {
     return { geo, tail, tris: Object.assign({}, E.tris), tailTris: E.tailN };
   }
   function oldDeliMesh(M, id, n, color, own) {
+    if (id === 'platisca') { const W = oldRims(M, { platisca: n }, true, null); if (!W) return null;   // (the rims: the four wheels with them, on their hubs)
+      const q = new THREE.Group(), mat = matWheel || new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x8c8c8c, shininess: 60 }), H = oldHubs(M); q.name = 'deli:' + id + n;
+      for (const sd of [-1, 1]) for (const [g, h] of [[W.f, H.f], [W.r, H.r]]) { const w = new THREE.Mesh(g, mat); w.position.set(h.x, h.y, sd * h.z); w.scale.z = sd; q.add(w); }
+      return q; }
     const E = oldDeliEntry(M, { [id]: n }); if (!E) return null;
     const keep = (E.deli[id] || []).concat(own ? [] : E.deli[id + '+'] || []), out = oldDeliCut(E, keep, color), grp = new THREE.Group(); grp.name = 'deli:' + id + n;
     if (out) grp.add(new THREE.Mesh(out, matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 })));
     if (E.tailN) grp.add(new THREE.Mesh(E.tail.clone(), matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 })));
     return grp.children.length ? grp : null;
+  }
+  // (their rims (platisca): the kit's wheel (kitWheelGeo) with the part's face, on the old car's own hubs, as big and as wide as its stock
+  // wheels, the prototype's and the formula's on slicks, the SAMUM's on its knobbly tyres. { f, r }: shared, never freed (sharedCarRes);
+  // null: no rims fitted. The outer face to +z: the left wheels' meshes are mirrored, as a kit car's)
+  const oldRimCache = new Map();
+  const oldHubs = (M) => { if (M.body === 'formula' || M.body === 'lm') { const H = M.body === 'lm' ? LM_HUB : F_HUB; return { f: { x: M.a, y: H.fr, z: H.fz, r: H.fr, w: H.fw }, r: { x: -M.b, y: H.rr, z: H.rz, r: H.rr, w: H.rw } }; }
+    const wr = (carGeometry(M.body, M, 0xc0392b, true, null).userData.wr || [])[0], z = M.wid * 0.5 - (BODIES[M.body].wz != null ? BODIES[M.body].wz : 0.1), f = { x: M.a * (M.len / 4.4) * 0.98 + 0.05, y: M.rw, z, r: M.rw, w: 0.36 };
+    return { f, r: wr ? Object.assign({}, f, { x: wr.x, y: wr.y, z: Math.abs(wr.z) }) : Object.assign({}, f, { x: -M.b }) }; };
+  function oldRims(M, deli, hi, band) {
+    if (!deli || !deli.platisca || typeof DELI === 'undefined' || !oldDeliHas(M)) return null;
+    const n = DELI.clean(deli, M).platisca; if (!n) return null;
+    const key = M.id + '|' + n + (hi ? '|hi' : '|lo') + (band != null ? '|' + band : ''); let g = oldRimCache.get(key); if (g) return g;
+    const W = Object.assign(M.body === 'truck' ? { style: 'knob', knob: true } : { style: 'slick' }, DELI.wheel(n)), H = oldHubs(M), one = (h, rear) => kitWheelGeo(W, h.r, h.w, hi, false, rear, band);
+    g = { f: one(H.f, false), r: one(H.r, true) }; oldRimCache.set(key, g); return g;
+  }
+  // (the stock detail such a part stands in for, left out of the body: the SAMUM's rear wheels drawn in it (with rims all four are meshes of
+  // their own), the formula's pylon under its stock rear wing. A geometry of its own per body and set, kept in geoCache: shared, never freed)
+  function oldFold(M, deli, G) {
+    if (!deli || typeof DELI === 'undefined' || !oldDeliHas(M) || G.index) return G;
+    const cl = DELI.clean(deli, M), U = G.userData, wr = cl.platisca && U.wr || null, py = cl.krilo && M.body === 'formula'; if (!wr && !py) return G;
+    const key = G.uuid + (wr ? '|wr' : '') + (py ? '|py' : ''); if (geoCache.has(key)) return geoCache.get(key);
+    const P = G.attributes.position, n = P.count, off = new Uint8Array(n);
+    if (wr) for (const e of wr) off.fill(1, e.a, e.b);
+    if (py) for (let i = 0; i < n; i += 3) { let ok = true; for (let j = i; j < i + 3 && ok; j++) ok = P.getX(j) > -2.38 && P.getX(j) < -2.22 && P.getY(j) > 0.435 && P.getY(j) < 0.9 && Math.abs(P.getZ(j)) < 0.016; if (ok) off.fill(1, i, i + 3); }
+    const at = new Int32Array(n + 1); for (let i = 0; i < n; i++) at[i + 1] = at[i] + 1 - off[i];
+    const out = new THREE.BufferGeometry(), move = (e) => Array.isArray(e) ? [at[e[0]], at[e[1]]] : Object.assign({}, e, { a: at[e.a], b: at[e.b] });
+    for (const name in G.attributes) { const A = G.attributes[name], s = A.itemSize, a = new A.array.constructor(at[n] * s); for (let i = 0; i < n; i++) if (!off[i]) for (let q = 0; q < s; q++) a[at[i] * s + q] = A.array[i * s + q]; out.setAttribute(name, new THREE.BufferAttribute(a, s, A.normalized)); }
+    out.userData = Object.assign({}, U); if (wr) delete out.userData.wr; else if (U.wr) out.userData.wr = U.wr.map(move); if (U.ex) out.userData.ex = U.ex.map(move);
+    out.computeBoundingSphere(); out.computeBoundingBox(); geoCache.set(key, out); return out;
+  }
+  // (the prototype's and the formula's rear wing: a part of the car's own (fp.parts.bumperR). With the garage's wing fitted that mesh is it,
+  // so it comes off, flies and is put back as the stock one; the DRS flap goes with the stock wing. bare: nothing drawn there: the
+  // garage's car, whose parts' mesh (Render.oldDeli) carries the wing)
+  function oldWingOn(fp, car, M, lo, bare) {
+    if (!fp || !car.deli || !car.deli.krilo || !oldDeliHas(M) || typeof DELI === 'undefined') return; const n = DELI.clean(car.deli, M).krilo, w = fp.parts.bumperR; if (!n || !w) return;
+    const E = oldDeliEntry(M, { krilo: n }, lo), g = E && oldDeliCut(E, [].concat(E.deli.krilo || [], E.deli['krilo+'] || []).map(([a, b]) => [Math.min(a, E.outerN), Math.min(b, E.outerN)]).filter(([a, b]) => b > a), car.color, car.stripe); if (!g) return;
+    const g0 = w.geometry; if (bare) { for (const k in g.attributes) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(0), 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0); g.boundingBox = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); }
+    else { g.translate(-w.position.x, -w.position.y, -w.position.z); g.computeBoundingSphere(); g.computeBoundingBox(); }
+    if (g0.parameters) g.parameters = g0.parameters; w.geometry = g; g0.dispose(); w.name = 'deli:krilo' + n;
+    if (fp.flap) for (const o of fp.flap.children.slice()) { fp.flap.remove(o); if (o.geometry) o.geometry.dispose(); }
+  }
+  // (a race's: what the garage's oldDeliFit lays on, one layer over the body (v.oldDeli, as oldMountFit's: it dents, loses and gets back its
+  // parts with the panels), the option's lit tail lamps joined to the stock ones', so they light up under braking)
+  function oldLupinaFit(v, M, deli, color, o) {
+    const b = v.body, lo = !(carHi && o.player), wing = v.fp && v.fp.parts.bumperR && /^deli:/.test(v.fp.parts.bumperR.name), E = oldDeliEntry(M, deli, lo); if (!E) return null;
+    const ids = {}, keep = []; let N = 0;
+    for (const k in E.deli) { const id = k.replace('+', ''); if (wing && id === 'krilo') continue;
+      for (const [a, b1] of E.deli[k]) { const a1 = Math.min(a, E.outerN), b2 = Math.min(b1, E.outerN); if (b2 > a1) { (ids[id] || (ids[id] = [])).push([N, N + b2 - a1]); keep.push([a1, b2]); N += b2 - a1; } } }
+    if (E.tailN && v.tail) { const A = v.tail.geometry, T = E.tail, g = new THREE.BufferGeometry(), a = A.index ? A.toNonIndexed() : A, t = T.index ? T.toNonIndexed() : T;
+      for (const at of ['position', 'normal', 'color']) { const p = a.attributes[at], q = t.attributes[at]; if (!p || !q || p.itemSize !== q.itemSize) continue; const r = new Float32Array(p.array.length + q.array.length); r.set(p.array); r.set(q.array, p.array.length); g.setAttribute(at, new THREE.BufferAttribute(r, p.itemSize)); }
+      if (a !== A) a.dispose(); if (t !== T) t.dispose(); v.tail.geometry = g; }
+    const geo = oldDeliCut(E, keep, color, o.stripe); if (!geo) return null;
+    const m = new THREE.Mesh(geo, b.material); m.position.copy(b.position); m.quaternion.copy(b.quaternion); m.scale.copy(b.scale); m.castShadow = false; m.raycast = () => { }; m.userData.loft = true; b.parent.add(m);
+    v.oldDeli = { mesh: m, ids, folded: false, rest: geo.attributes.position.array.slice(), off: {} }; return m;
   }
   // ---- the old loft bodies (BURJA R7, VIHAR V8, STRELA EV: rallyGeometry, muscleGeometry, evGeometry) with places for the garage's parts
   // (their def.mounts, js/core.js OLD_MOUNTS; docs/deli/rally.md, muscle.md, ev.md): the options are the kit's (DELI.build), built on a
@@ -2517,12 +2575,13 @@ const Render = (function () {
   const OLD_TAIL = { rally: ['zadnje_luci'], muscle: ['zadnje_luci'], ev: ['zadnje_luci'] };
   function oldMountFit(v, M, deli, color, o) {
     const b = v && v.body, G0 = b && b.geometry; o = o || {};
-    if (!M || M.kit || !M.def || !M.def.mounts || M.def.lupina || !deli || !G0 || G0.index) return null;
+    if (!M || M.kit || !M.def || !M.def.mounts || !deli || !G0 || G0.index) return null;
     if (typeof DELI !== 'undefined' && !(v.dl && (v.dl.glow || v.dl.smoke))) {   // (a dress of the glass's tint alone (DELI.dress without a kit) carries neither: the glow and the smoke take its place)
       const gw = deli.luc_pod_avtom && M.def.mounts.luc_pod_avtom && DELI.glow ? DELI.glow({ n: deli.luc_pod_avtom, M, grp: v.grp, wf: v.wf, wr: v.wr, wm: v.wm }) : null;
       const sm = o.smoke && deli.dim_gum && M.def.mounts.dim_gum && DELI.dim ? DELI.dim(deli.dim_gum) : null;   // (a race's alone: the garage burns no tyres)
       if (gw || sm) v.dl = { low: 0, glow: !!gw, step: gw ? gw.step : null, smoke: sm ? (k, t) => sm.at(k, t) : null };
     }
+    if (M.def.lupina) return o.own ? oldLupinaFit(v, M, deli, color, o) : null;   // (FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: a race's; the garage lays theirs itself)
     const r = oldMountDeli(M, deli, color, o.skip || null); if (!r) return null;
     const H = OLD_HIDE[M.id] || {}, boxes = []; for (const id in r.ids) if (H[id]) boxes.push(...H[id]);
     if (boxes.length) { let G = G0; if (!o.own) { G = G0.clone(); G.userData = Object.assign({}, G0.userData); b.geometry = G; } const pa = G.attributes.position.array;
@@ -2973,7 +3032,8 @@ const Render = (function () {
     const KE = M.kit ? kitEntry(M, carHi && (!!car.isPlayer || !!(opts && opts.show)), car.deli) : null;   // a registered vehicle: its kit body (Visoki: the player's and the showroom's in their small details) (a copy of its own, in this car's colours; the showroom's from its two kept ones)
     const xd = opts && opts.xd || 0;   // (Razbijanje · nov način: the body dense, xDense)
     const band = opts && opts.show ? null : tyreBand(car);   // (the compound's band on the tyres: the wheels' variants with it, the stock rear wheels' body)
-    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), xd) : carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), bodyMat);
+    const stock = () => oldFold(M, car.deli, carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)));
+    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(stock(), xd) : stock(), bodyMat);
     body.castShadow = true; body.receiveShadow = false; bodyG.add(body);
     const tail = new THREE.Mesh(KE ? KE.tail : tailGeo(M.body, M), matTailOff); bodyG.add(tail);
     const def = BODIES[M.body];
@@ -2995,18 +3055,21 @@ const Render = (function () {
     }
     const wf = [], wr = [], wm = [];
     const fx = M.a * (M.len / 4.4) * 0.98 + 0.05;
+    const hiW = !!car.isPlayer || !!(opts && opts.show), rims = (col) => KE ? null : oldRims(M, car.deli, hiW, col), mir = (f, r) => { f.scale.z = r.scale.z = -1; };   // (the garage's rims on an old body)
     let fp = null, bandGeo;   // (bandGeo(col): the separate wheels' geometry, front and rear, with that band: the new set the crew pushes home, crewTyres)
     if (M.body === 'formula') {
-      fp = fPartMeshes(car, bodyG); bandGeo = (col) => ({ f: fWheelGeo(F_HUB.fr, F_HUB.fw, col != null ? col : F_SOFT), r: fWheelGeo(F_HUB.rr, F_HUB.rw, col != null ? col : F_SOFT) });
+      fp = fPartMeshes(car, bodyG); oldWingOn(fp, car, M, !(carHi && hiW), !!(opts && opts.bareWing)); bandGeo = (col) => rims(col != null ? col : F_SOFT) || { f: fWheelGeo(F_HUB.fr, F_HUB.fw, col != null ? col : F_SOFT), r: fWheelGeo(F_HUB.rr, F_HUB.rw, col != null ? col : F_SOFT) };
+      const W0 = bandGeo(tyreCol(car)), own = W0 === rims(tyreCol(car));
       for (const sd of [-1, 1]) {   // open wheels: all four separate (they steer and spin; the pit crew changes them)
-        const f = new THREE.Mesh(fWheelGeo(F_HUB.fr, F_HUB.fw, tyreCol(car)), matWheel), r = new THREE.Mesh(fWheelGeo(F_HUB.rr, F_HUB.rw, tyreCol(car)), matWheel);
+        const f = new THREE.Mesh(W0.f, matWheel), r = new THREE.Mesh(W0.r, matWheel); if (own && sd < 0) mir(f, r);
         f.position.set(M.a, F_HUB.fr, sd * F_HUB.fz); r.position.set(-M.b, F_HUB.rr, sd * F_HUB.rz); f.castShadow = r.castShadow = !!car.isPlayer;   // (a field of 13: the rivals' wheels cast none)
         grp.add(f, r); wf.push(f); wr.push(r);
       }
     } else if (M.body === 'lm') {
-      fp = lmPartMeshes(car, bodyG); bandGeo = (col) => ({ f: lmWheelGeo(LM_HUB.fr, LM_HUB.fw, col != null ? col : F_SOFT), r: lmWheelGeo(LM_HUB.rr, LM_HUB.rw, col != null ? col : F_SOFT) });
+      fp = lmPartMeshes(car, bodyG); oldWingOn(fp, car, M, !(carHi && hiW), !!(opts && opts.bareWing)); bandGeo = (col) => rims(col != null ? col : F_SOFT) || { f: lmWheelGeo(LM_HUB.fr, LM_HUB.fw, col != null ? col : F_SOFT), r: lmWheelGeo(LM_HUB.rr, LM_HUB.rw, col != null ? col : F_SOFT) };
+      const W0 = bandGeo(tyreCol(car)), own = W0 === rims(tyreCol(car));
       for (const sd of [-1, 1]) {   // all four wheels separate, as the formula's (under the pontoons' humps)
-        const f = new THREE.Mesh(lmWheelGeo(LM_HUB.fr, LM_HUB.fw, tyreCol(car)), matWheel), r = new THREE.Mesh(lmWheelGeo(LM_HUB.rr, LM_HUB.rw, tyreCol(car)), matWheel);
+        const f = new THREE.Mesh(W0.f, matWheel), r = new THREE.Mesh(W0.r, matWheel); if (own && sd < 0) mir(f, r);
         f.position.set(M.a, LM_HUB.fr, sd * LM_HUB.fz); r.position.set(-M.b, LM_HUB.rr, sd * LM_HUB.rz); f.castShadow = r.castShadow = !!car.isPlayer;
         grp.add(f, r); wf.push(f); wr.push(r);
       }
@@ -3019,8 +3082,11 @@ const Render = (function () {
         f.castShadow = r.castShadow = !!car.isPlayer; grp.add(f, r); wf.push(f); wr.push(r);
       }
       wm.push(...kitMidWheels(M, KE, W.r, matWheel, grp, !!car.isPlayer));   // (wheels.mid: the middle axle's two, the rear ones' twins)
-    } else { bandGeo = (col) => { const w = NEW_BODY[M.body] ? newWheelGeo(M, col) : getWheelGeo(M.body === 'rally', col); return { f: w, r: w }; };   // (the rear wheels are in the body)
-      for (const sd of [-1, 1]) { const w = new THREE.Mesh(bandGeo(band).f, matWheel); w.position.set(fx, M.rw, sd * (M.wid * 0.5 - (def.wz != null ? def.wz : 0.1))); grp.add(w); wf.push(w); } }
+    } else { bandGeo = (col) => { const q = rims(col); if (q) return q; const w = NEW_BODY[M.body] ? newWheelGeo(M, col) : getWheelGeo(M.body === 'rally', col); return { f: w, r: w }; };   // (the rear wheels are in the body)
+      const W0 = rims(band), H0 = W0 && oldHubs(M);
+      if (W0) for (const sd of [-1, 1]) { const f = new THREE.Mesh(W0.f, matWheel), r = new THREE.Mesh(W0.r, matWheel); f.position.set(H0.f.x, H0.f.y, sd * H0.f.z); r.position.set(H0.r.x, H0.r.y, sd * H0.r.z); if (sd < 0) mir(f, r);
+        f.castShadow = r.castShadow = !!car.isPlayer; grp.add(f, r); wf.push(f); wr.push(r); }   // (its own rims: all four separate, the body's rear ones left out, oldFold)
+      else for (const sd of [-1, 1]) { const w = new THREE.Mesh(bandGeo(band).f, matWheel); w.position.set(fx, M.rw, sd * (M.wid * 0.5 - (def.wz != null ? def.wz : 0.1))); grp.add(w); wf.push(w); } }
     let blob = null;
     if (!opts || !opts.noBlob) {
       blob = new THREE.Mesh(new THREE.PlaneGeometry(M.len * 1.25, M.wid * 1.45), matBlob);
@@ -5270,7 +5336,7 @@ const Render = (function () {
   function sharedCarRes() {
     const g = new Set([wheelGeo, wheelGeoW, ...geoCache.values(), ...tailGeoCache.values(), ...fWheelCache.values(), ...newWheelCache.values(), ...lmWheelCache.values(), ...bandWheelCache.values()]);
     for (const E of [...kitCache.values(), ...kitCacheHi.values()]) { g.add(E.geo); g.add(E.tail); if (E.hub) g.add(E.hub); if (E.hull) g.add(E.hull); }   // (the kit: each model's colour-neutral body and tail, its bare hub, its wheels, the showroom's two kept bodies)
-    for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); }
+    for (const w of [...kitWheelCache.values(), ...oldRimCache.values()]) { g.add(w.f); g.add(w.r); }
     for (const q of kitShowLRU) g.add(q.geo);
     const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matScOn, matScOff, matCrack, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
     for (const R of tlLooks.values()) if (R) { g.add(R.geo); g.add(R.lgeo); g.add(R.lo); g.add(R.sh); g.add(R.blob); m.add(R.mat); if (R.cut) for (const q of R.cut) if (q) { g.add(q.no); if (q.sp) g.add(q.sp); } }   // (a semi-trailer's look: the model's, a preview's trailer in its tractor's group, tlShow)
@@ -5585,7 +5651,7 @@ const Render = (function () {
     else if (v.xOn && xd && v.body.geometry.userData.xBase) ownRnd(() => { const m = new THREE.Mesh(v.body.geometry.userData.xBase, matHull); m.castShadow = true; m.visible = false; v.body.castShadow = false; v.bodyG.add(m); v.shadowOnly = [m]; });   // (one of the 11, dense: its shadow from the body as built)   // (the lowest tier: the shadow from the hull and a rival's wheels; named without Math.random)
     if (v.kit) v.tail.geometry = v.tail.geometry.clone();   // (the kit's body is already this car's own copy; its tail lamps too: their L / R ranges go out one by one)
     else { v.src = v.body.geometry; v.body.geometry = v.body.geometry.clone();
-      if (c.deli && ownRnd(() => oldMountFit(v, c.m, c.deli, c.color, { own: true, smoke: true })) && v.oldDeli.folded) { v.src = v.body.geometry.clone(); v.srcOwn = true; } }   // (the garage's parts on an old loft body, as in the garage: Render.oldMountFit; its stock detail folded away: the as-new body this car's own too)
+      if (c.deli && ownRnd(() => oldMountFit(v, c.m, c.deli, c.color, { own: true, smoke: true, stripe: c.stripeCol != null ? c.stripeCol : c.stripe, player: !!c.isPlayer })) && v.oldDeli.folded) { v.src = v.body.geometry.clone(); v.srcOwn = true; } }   // (the garage's parts on an old loft body, as in the garage: Render.oldMountFit; its stock detail folded away: the as-new body this car's own too)
       // (v.src: the shared body as new (geoCache: never freed), what a pit repair goes back to)
     v.ownGeo = true; v.smokeAcc = 0; v.fresh = true;   // own copy: dents stay on this car (fresh: its first frame to come)
     v.lights0 = v.lights.map(L => L.clone()); v.dec0 = v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null;   // (as built: what a kit part hanging loose turns with it, a pit repair puts back)
@@ -8062,8 +8128,8 @@ const Render = (function () {
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls
-        const col = tyreCol(c), lm = !v.noHead, [W, H] = lm ? [lmWheelGeo, LM_HUB] : [fWheelGeo, F_HUB]; v.tyreK = tk;   // (the formula's wheels, the prototype's)
-        for (const w of v.wf) w.geometry = W(H.fr, H.fw, col); for (const w of v.wr) w.geometry = W(H.rr, H.rw, col); } }
+        const W = v.bandGeo(tyreCol(c)); v.tyreK = tk;   // (the formula's wheels, the prototype's; the garage's rims: with them)
+        for (const w of v.wf) w.geometry = W.f; for (const w of v.wr) w.geometry = W.r; } }
       const braking = (c.inBrk > 0.08 && c.vl > 0.5 && c.gear !== -1) || c.gear === -1 || c.inHand > 0.5;
       const rainL = v.noHead && (wet > 0 || (braking && time % 0.25 < 0.125));   // the formula's rain light: on in the rain, blinking while it brakes (harvesting)
       if (v.dl && v.dl.step) v.dl.step(dt, c, now, todK, braking);   // (the garage's parts: the underglow's light)
@@ -12246,7 +12312,7 @@ const Render = (function () {
       updateParts(v, c, 0, 0, 0, 0); }
     finally { particles.mute = sparkP.mute = glows.mute = false; if (c0) v.car = c0; else delete v.car; }
   }
-  function garageCar(model, color, num, stripe, deli) { return makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true }); }   // (deli: the garage's parts fitted, car.deli)
+  function garageCar(model, color, num, stripe, deli) { return makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, bareWing: true }); }   // (deli: the garage's parts fitted, car.deli)
   // the paint's sun glint and the tint of the sky in it (as cgSet): the garage's key lamp (direction, colour, strength) and the room's tint
   function garageLight(dir, col, k, env) { CGU.sun.value.set(dir.x, dir.y, dir.z).normalize(); CGU.sunC.value.setHex(col).multiplyScalar(k); CGU.env.value.setHex(env == null ? 0xffffff : env); }
 

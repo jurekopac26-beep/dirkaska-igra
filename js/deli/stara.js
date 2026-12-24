@@ -3,9 +3,11 @@
    model (core.js, registerVehicles): where a part of docs/deli.md goes on it, in metres (x forward, y up, z right; measured from the
    body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
 
-   Who draws: the garage alone (js/garage3d.js, oldDeliFit): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
-   body (def.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
-   the old body as one mesh. The stock car and the race are as before.
+   Who draws: the garage (js/garage3d.js, oldDeliFit) and the race (render.js, oldLupinaFit): Render.oldDeli's builder runs the kit's
+   parts (js/deli/*.js) on a ghost of the body (def.lupina: the body's outline for K.topY and the decals; BODIES' sections when it
+   gives none) and lays what they drew over the old body as one mesh. The rims (platisca) are wheels of their own on the stock hubs,
+   the wing (krilo) of the prototype and the formula takes the place of the stock one (render.js, oldRims, oldWingOn). A car without
+   parts is as before.
    lupina stands beside mounts, not among them: it is no place of a part (each place in mounts has its own animation, tests/browser/garaza-trgovina-mesta). */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
@@ -25,6 +27,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     lovilci_blata: { x: [1.36, -2.3], z: [0.72, 1.08], y: [0.64, 0.22], part: 'body' },
     // (the wing: on the rear edge of the cab's roof, within its width, ahead of the cage over the bed (K152: at the bed's tail the cage's
     // legs went through it); front: the roof's parts end ahead of it (streha's and the scoop's back, the fin, the rod beside it))
+    platisca: {},   // (the wheels' look: the kit's rims on this car's hubs, render.js oldRims)
     krilo: { x: -0.8, w: 0.72, s: 0.85, front: -0.5, part: 'body' },
     zadnje_luci: { x: -2.61, zc: 0.86, yc: 1.035, w: 0.12, h: 0.26 },
     zarometi: { x: 2.645, y0: 0.93, lean: 0, zc: 0.66, yc: 0.93, s: 0.2, depth: 0.04 },
@@ -56,6 +59,9 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [1.3, 1.0, 0.4, 0.5, 0.308, 0.545, 0.001, 'b'], [1.8, 1.0, 0.3, 0.4, 0.266, 0.465, 0.001, 'b'], [2.2, 0.98, 0.12, 0.33, 0.22, 0.37, 0.001, 'b'], [2.52, 0.9, 0.16, 0.26, 0.14, 0.26, 0.001, 'b']] },
     mounts: {
     zatemnitev: {},   // (as the truck's)
+    platisca: {},
+    // (the wing in the stock one's place (part: comes off with it): on the pontoons' tops, either side of the engine cover)
+    krilo: { x: -2.3, w: 0.8, s: 1.1, front: -1.9, top: [[-2.42, 0.7], [-1.85, 0.88]], part: 'bumperR' },
     zmigavci: { front: { x: 2.452, y: 0.21, z: 0.68, w: 0.2, h: 0.03, part: 'body' }, side: { x: 1.75, y: 0.6, z: 1.002, host: 'body' }, rear: { x: -2.425, y: 0.45, z: 0.8, part: 'body' } },
     auspuh: { x: -2.44, y: 0.42, z: -0.22, r: 0.04, len: 0.15, part: 'body' },
     vlecne_kljuke: { f: [2.525, 0.17, 0.1], r: [-2.445, 0.25, 0.2], partF: 'body', partR: 'body' },
@@ -78,6 +84,9 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [0.62, 0.64, 0.16, 0.42, 0.19, 0.615, 0.001, 'b'], [0.8, 0.29, 0.1, 0.38, 0.172, 0.6, 0.001, 'b'], [1.2, 0.25, 0.15, 0.38, 0.157, 0.575, 0.001, 'b'],
       [1.72, 0.21, 0.2, 0.37, 0.085, 0.55, 0.001, 'b'], [2.1, 0.14, 0.205, 0.31, 0.055, 0.43, 0.001, 'b'], [2.4, 0.1, 0.19, 0.27, 0.037, 0.36, 0.001, 'b'], [2.62, 0.06, 0.18, 0.235, 0.022, 0.29, 0.001, 'b']] },
     mounts: {
+    platisca: {},
+    // (the wing in the stock one's place (part: comes off with it): on the beam wing over the crash structure, between the tyres)
+    krilo: { x: -2.34, w: 0.46, s: 1, front: -2.2, top: [[-2.41, 0.475], [-2.21, 0.475]], part: 'bumperR' },
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.6, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },
