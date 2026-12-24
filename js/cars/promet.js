@@ -504,7 +504,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (under its own spoiler's lip; with the garage's wing there is no lip to carry it: then on the top edge of the tailgate's glass, where
         // an estate without a roof spoiler has it, under the wing and seen with it)
         if (!(K.fitted && K.fitted.krilo)) K.tailLamp(xRoofR - 0.205, 1.35, 0, 0.32, 0.022, { host: 'trunk' });
-        else K.tailLamp(xRoofR + 0.004, 1.335, 0, 0.32, 0.022, { host: 'trunk' });
+        else K.tailLamp(xRoofR + 0.004, 1.335, 0, 0.32, 0.022, { host: 'trunk', glass: true });   // (on the glass: out when it breaks; both go with the tailgate)
         // the spoiler over the tailgate's glass (the row's own: the garage's wing, krilo, in its place and in the tailgate's part)
         K.part('trunk', () => { c.fit.krilo = K.deli('krilo', () => K.wingPlank(xRoofR + 0.06, c.H - 0.08, xRoofR - 0.2, c.H - 0.13, 0.03, -(c.wt - 0.04), c.wt - 0.04, P)); });
         // Visoki: the outside's small things (no new parts, regions or lamps: only faces on the ones there)

@@ -1054,7 +1054,8 @@ const Render = (function () {
                                that much per metre up (a lamp lying on a sloping nose)
        K.tailLamp(x, y, z, w, h, o)    a tail lamp (lights up when braking): the tail mesh's left / right range; o { round (a disc of
                                diameter w), pts (a convex outline [[dz, dy] ...] round (z, y): a prism), d (depth), dir (-1), host (the part it sits on: its side goes and turns with it; default
-                               the part of the shell's surface nearest it) }. Its surround: draw it in the body (K.rect, K.box)
+                               the part of the shell's surface nearest it); at z 0 with a host: a third brake
+                               light, the range C of its own, going and turning with that part), glass (such a light on the rear window: out when the pane breaks) }. Its surround: draw it in the body (K.rect, K.box)
        K.grille(x, y, z, w, h, o)      a grille facing o.dir (1 forward, -1 back), centred there: o { col (K.black), slats (3), slatCol, slatH,
                                frame (a colour: a line over and under it), frameH, box (a solid panel instead of a flat one), host }
        K.mirror(x, y, z, o)            a door mirror (z > 0 the right one): its housing (o.col, default the paint) at (x, y, z), the glass
@@ -1274,7 +1275,7 @@ const Render = (function () {
   // ---- one vehicle's build: the context (K is its face) ----
   function kitCtx(M, look, body, fb) {
     const sx = M.len / body.len, sz = M.wid / body.wid, PT = Core.partsOf(M);
-    const kx = { M, look, body, fb, sx, sz, PT, B: new Map(), order: [], ex: null, pr: null, inner: 0, hinges: {}, heads: [], tails: { L: new GB(), R: new GB() }, tailAt: [], tailHost: {}, engineAt: null, nums: [], twins: new Map(), tubs: [], openings: [],
+    const kx = { M, look, body, fb, sx, sz, PT, B: new Map(), order: [], ex: null, pr: null, inner: 0, hinges: {}, heads: [], tails: { L: new GB(), R: new GB(), C: new GB() }, tailAt: [], tailHost: {}, engineAt: null, nums: [], twins: new Map(), tubs: [], openings: [],
       S: body.secs.map(kitRow).map(q => Object.assign(q, { x: q.x * sx, w: q.w * sz, wt: q.wt * sz })), wheels: kitWheelSpec(M, look), regions: null, lofts: 0 };
     kx.g = new KitGB(kx);
     kx.partOk = (n) => { if (n === 'body') return; if (typeof n !== 'string' || !(n in PT) || PT[n].wh != null || PT[n].tl) kitFail('part "' + n + '" is not in this vehicle\'s part table (body, ' + Object.keys(PT).filter(k => PT[k].wh == null && !PT[k].tl).join(', ') + ')'); };
@@ -1878,7 +1879,7 @@ const Render = (function () {
       kx.heads.push([x * sx, y, z * sz]);
     };
     K.tailLamp = (x, y, z, w, h, o) => {   // a tail lamp (lights up when braking): into the tail mesh, its left or right range; o.round: a disc (radius w / 2)
-      o = o || {}; const side = z < 0 ? 'L' : 'R', T = kx.tails[side], dir = o.dir || -1, sc = (p) => [p[0] * sx, p[1], p[2] * sz], tg = { quadO: (a, b, c, d, cl, i) => T.quadO(sc(a), sc(b), sc(c), sc(d), cl, sc(i)), triO: (a, b, c, cl, i) => T.triO(sc(a), sc(b), sc(c), cl, sc(i)) };
+      o = o || {}; const side = o.host && z === 0 ? 'C' : z < 0 ? 'L' : 'R', T = kx.tails[side], dir = o.dir || -1, sc = (p) => [p[0] * sx, p[1], p[2] * sz], tg = { quadO: (a, b, c, d, cl, i) => T.quadO(sc(a), sc(b), sc(c), sc(d), cl, sc(i)), triO: (a, b, c, cl, i) => T.triO(sc(a), sc(b), sc(c), cl, sc(i)) };
       if (o.pts) { const P = o.pts, n = P.length, d = o.d || 0.03, cy = y + P.reduce((a, q) => a + q[1], 0) / n, cz = z + P.reduce((a, q) => a + q[0], 0) / n, inn = [x + dir * 0.008, cy, cz];   // (o.pts: a convex outline [[dz, dy] ...] round (z, y), a prism d deep)
         const F = P.map(([dz, dy]) => [x + dir * (0.008 + d / 2), y + dy, z + dz]), B = P.map(([dz, dy]) => [x + dir * (0.008 - d / 2), y + dy, z + dz]);
         for (let i = 1; i < n - 1; i++) tg.triO(F[0], F[i], F[i + 1], [1, 1, 1], inn);
@@ -1886,7 +1887,11 @@ const Render = (function () {
       else if (o.round) discX(tg, x + dir * 0.006, y, z, w / 2, o.n || 10, [1, 1, 1], dir); else World.box(tg, x + dir * 0.008, y - h / 2, z, o.d || 0.03, h, w, 0, [1, 1, 1]);
       kx.tailAt.push([x * sx, y, z * sz]); if (kx.dl) (kx.tailDl || (kx.tailDl = {}))[kx.dl] = 1;   // (drawn by a garage part (K.deli): Render.deliMesh shows the tail mesh with it)
       if (o.host) { kx.partOk(o.host); if (!kx.tailHost[side]) kx.tailHost[side] = o.host; }   // (the part it sits on: its side of the tail mesh goes with it, turns with it)
+      // (a lamp in the car's middle on a part of its own (a third brake light on a tailgate, o.host at z 0): the tail mesh's range C, which goes
+      // and turns with that part, not with the right lamp's; o.glass: it sits on the rear window: out when that pane breaks)
+      if (side === 'C' && o.glass) kx.tailGlass = 1;
     };
+    K.third = () => kx.tails.C.P.length > 0;   // (the car has a third brake light of its own, drawn so far)
     K.grille = (x, y, z, w, h, o) => {   // a grille facing forward (o.dir -1: back) at (x, y, z) (its centre), w wide, h tall: dark, with slats; o.frame: a frame colour
       o = o || {}; const dir = o.dir || 1, col = o.col || K.black, sl = o.slatCol || [0.16, 0.16, 0.17], n = o.slats == null ? 3 : o.slats;
       const F = (xx, yy, ww, hh, c) => kitFace(g, [[xx, yy - hh / 2, z + dir * ww / 2], [xx, yy - hh / 2, z - dir * ww / 2], [xx, yy + hh / 2, z - dir * ww / 2], [xx, yy + hh / 2, z + dir * ww / 2]], c);   // (flat, facing dir)
@@ -2058,8 +2063,8 @@ const Render = (function () {
       for (let i = outerN; i < total; i++) { const o = kx.twins.get(kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); if (o) { const j = idx.get(kM(o[0], o[1], o[2])); if (j != null) twin[i - outerN] = j; } } }
     geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, ownBay: !!kx.ownBay };
     // the tail lamps: their own mesh (lit when braking), the left ones then the right ones
-    const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
-    const tail = tg.geometry(), nL = tl.L.P.length / 3; tail.userData = { tail: { L: [0, nL], R: [nL, tg.P.length / 3] }, host: Object.assign({}, kx.tailHost), dl: Object.keys(kx.tailDl || {}) };
+    const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R', 'C']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
+    const tail = tg.geometry(), nL = tl.L.P.length / 3, nR = nL + tl.R.P.length / 3; tail.userData = { tail: { L: [0, nL], R: [nL, nR], C: [nR, tg.P.length / 3] }, host: Object.assign({}, kx.tailHost), glass: kx.tailGlass ? 1 : 0, dl: Object.keys(kx.tailDl || {}) };
     return { geo, tail, tris };
   }
 
@@ -2859,7 +2864,7 @@ const Render = (function () {
     if (noHead) { lights[0].set(2.62, 0.26, -0.05); lights[1].set(2.62, 0.26, 0.05); lights[2].set(-2.49, 0.34, -0.02); lights[3].set(-2.49, 0.34, 0.02); }
     // (the kit: its ranges (immutable, shared), this car's own state: dead (parts off), deadV (their vertices: dents and the roof's crush
     // skip them), loose (the debris copies waiting for their pieces, also v.loose), ajar (parts hanging loose), tailOut (tail lamps out))
-    const kit = KE ? { E: KE, R: body.geometry.userData, noHeadGlow: !!KE.body.noHeadGlow, noTailGlow: !!KE.body.noTailGlow, dead: {}, deadV: null, loose: {}, ajar: {}, tailOut: { L: 0, R: 0 }, nLost: 0, full: false, ck: false, ver: 0, dk: 0, lodV: 0 } : null;   // (ver: bumped whenever the body's shape changes: fireSpot, kitLod)
+    const kit = KE ? { E: KE, R: body.geometry.userData, noHeadGlow: !!KE.body.noHeadGlow, noTailGlow: !!KE.body.noTailGlow, dead: {}, deadV: null, loose: {}, ajar: {}, tailOut: { L: 0, R: 0, C: 0 }, nLost: 0, full: false, ck: false, ver: 0, dk: 0, lodV: 0 } : null;   // (ver: bumped whenever the body's shape changes: fireSpot, kitLod)
     // the garage's parts that are no shape of the body's (js/deli/barve.js, skriti.js: DELI.dress): the paint's finish and the glass's tint
     // (this car's material), the stripes' and decals' sheen, the underglow (a mesh of its own), the calipers, the body lowered on its
     // springs, the tyre smoke's colour; null: none fitted. dl.step(dt, car, t, night, braking) each frame, dl.low the body's drop (m)
@@ -7945,6 +7950,7 @@ const Render = (function () {
     }
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
     for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp) { v.winBroken[k] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; } else if (!XC.glass) { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    if (v.kit && v.winBroken[1] && v.tail.geometry.userData.glass) kitTailOut(v, 'C');   // (a third brake light on the rear window: out with the pane)
     if (v.xp) { for (let k = 0; k < 4; k++) if (v.winBroken[k]) { const f = xpShare(c, k); for (const key of XP_KEYS[k]) xtGlass(v, c, key, f, x, y, z, h, null); } xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
@@ -8123,8 +8129,8 @@ const Render = (function () {
     if (v.dec && K.E.body.decalPart === name) { const p = v.dec.position, q = [p.x, p.y, p.z]; turn(q, 0, A); p.set(q[0], q[1], q[2]); v.dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(u[0], u[1], u[2]), th)); }
     // the lamps on it turn with it: a tail lamp's side of the tail mesh (its host: kitTailHost), the glow points of the lamps it carries
     const TH = kitTailHost(K.E), tg = v.tail.geometry, TR = tg.userData.tail || {}, LU = geo.userData.lamps || {}, glow = (k) => { const L = v.lights[k], q = [L.x, L.y, L.z]; turn(q, 0, A); L.set(q[0], q[1], q[2]); };
-    for (const [s, k] of [['L', 2], ['R', 3]]) if (TH[s] === name && TR[s] && TR[s][1] > TR[s][0]) { const ta = tg.attributes.position.array, tn = tg.attributes.normal.array;
-      for (let i = TR[s][0]; i < TR[s][1]; i++) { turn(ta, i * 3, A); turn(tn, i * 3, O); } tg.attributes.position.needsUpdate = true; tg.attributes.normal.needsUpdate = true; glow(k); }
+    for (const [s, k] of [['L', 2], ['R', 3], ['C', -1]]) if (TH[s] === name && TR[s] && TR[s][1] > TR[s][0]) { const ta = tg.attributes.position.array, tn = tg.attributes.normal.array;
+      for (let i = TR[s][0]; i < TR[s][1]; i++) { turn(ta, i * 3, A); turn(tn, i * 3, O); } tg.attributes.position.needsUpdate = true; tg.attributes.normal.needsUpdate = true; if (k >= 0) glow(k); }
     for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).some(e => e[2] === name)) glow(k);
     kitPanes(v, R, true);
   }
@@ -8156,6 +8162,7 @@ const Render = (function () {
     for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).some(e => e[2] === name) && !v.lightBroken[k]) { v.lightBroken[k] = 1; beam = true; }
     if (beam && v.beam) beams(v);
     const TH = kitTailHost(K.E); for (const [s, k] of [['L', 2], ['R', 3]]) if (TH[s] === name) { kitTailOut(v, s); v.lightBroken[k] = 1; }
+    if (TH.C === name) kitTailOut(v, 'C');   // (the third brake light on it)
   }
   // a part's glass: gone with it (its triangles leave the panes) or turned loose (moved): a broken pane's crack decal laid again on what is left
   function kitPanes(v, R, moved) {
@@ -8176,7 +8183,7 @@ const Render = (function () {
   function kitTailHost(E) {
     if (E.tailHost) return E.tailHost;
     const H = E.tailHost = { L: 'body', R: 'body' }, T = E.tail.userData.tail || {}, X = E.tail.userData.host || {}, tp = E.tail.attributes.position.array, U = E.geo.userData, pa = E.geo.attributes.position.array;
-    for (const s of ['L', 'R']) { const r = T[s]; if (!r || r[1] <= r[0]) continue;
+    for (const s of ['L', 'R', 'C']) { const r = T[s]; if (!r || r[1] <= r[0]) continue;
       if (X[s]) { H[s] = X[s]; continue; }
       const m = [0, 0, 0], nr = r[1] - r[0]; for (let i = r[0]; i < r[1]; i++) for (let q = 0; q < 3; q++) m[q] += tp[i * 3 + q] / nr;
       let best = 1e9, bt = -1; for (let o = 0; o < U.outerN * 3; o += 9) { const d = kitTriD2(m, pa, o); if (d < best) { best = d; bt = o / 3; } }
@@ -8403,7 +8410,7 @@ const Render = (function () {
     R.D = { p: A.position.array.slice(), n: A.normal.array.slice(), c: A.color ? A.color.array.slice() : null }; R.idx = R.P ? repDiff(R.D, R.P, A.position.count) : null;
     if (xc && xc.rf && R.P && R.D.c && R.P.c) repShell(v, xc, R);
     if (K) { const t = v.tail.geometry, e = K.E.tail.attributes, TR = t.userData.tail || {}, out = new Uint8Array(t.attributes.position.count);   // (the tail lamps on a part hanging loose: turned back with it; one out: lit again with the lamps)
-      for (const s of ['L', 'R']) if (K.tailOut[s] && TR[s]) out.fill(1, TR[s][0], TR[s][1]);
+      for (const s of ['L', 'R', 'C']) if (K.tailOut[s] && TR[s]) out.fill(1, TR[s][0], TR[s][1]);
       const D = { p: t.attributes.position.array.slice(), n: t.attributes.normal.array.slice(), c: null }, P = { p: e.position.array, n: e.normal.array, c: null };
       R.T = { D, P, idx: repDiff(D, P, out.length).filter(i => !out[i]) }; }
     return R;
@@ -8491,7 +8498,7 @@ const Render = (function () {
   function kitLampsBack(v) {   // a kit car's lamps lit again, all but those on a part still off (repPart brings them back with it)
     const K = v.kit, LU = v.body.geometry.userData.lamps || {}, TH = kitTailHost(K.E), t = v.tail.geometry, TR = t.userData.tail || {}, e = K.E.tail.attributes, on = (h) => !K.dead[h];
     for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).every(q => on(q[2]))) v.lightBroken[k] = 0;
-    for (const [s, k] of [['L', 2], ['R', 3]]) { if (!on(TH[s])) continue; v.lightBroken[k] = 0;
+    for (const [s, k] of [['L', 2], ['R', 3], ['C', -1]]) { if (!TH[s] || !on(TH[s])) continue; if (k >= 0) v.lightBroken[k] = 0;
       const r = TR[s]; if (K.tailOut[s] && r && r[1] > r[0]) for (const key of ['position', 'normal']) { t.attributes[key].array.set(e[key].array.subarray(r[0] * 3, r[1] * 3), r[0] * 3); t.attributes[key].needsUpdate = true; }
       K.tailOut[s] = 0; }
     ownRnd(() => beams(v));
@@ -10360,7 +10367,7 @@ const Render = (function () {
   function lampsBurnt(v) {
     v.lampsOut = true; for (const hb of v.hubs || []) if (hb) hb.material = vMat(v, matLensBroken);
     if (!v.lightBroken) return;
-    if (v.kit) { for (let k = 0; k < 4; k++) if (!v.lightBroken[k]) { v.lightBroken[k] = 1; if (k < 2) kitLampOut(v, k); else kitTailOut(v, k === 2 ? 'L' : 'R'); } }
+    if (v.kit) { for (let k = 0; k < 4; k++) if (!v.lightBroken[k]) { v.lightBroken[k] = 1; if (k < 2) kitLampOut(v, k); else kitTailOut(v, k === 2 ? 'L' : 'R'); } kitTailOut(v, 'C'); }
     else { for (const m of v.lens || []) if (m) m.material = vMat(v, matLensBroken); v.tailDead = true; v.detDirty = true; }
     if (v.beam) beams(v);
   }
