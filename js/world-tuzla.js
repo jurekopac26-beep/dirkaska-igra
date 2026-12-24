@@ -254,6 +254,12 @@
     const h = (o, low) => Math.max(low, nrGround(T.px[i] + T.nx[i] * sd * (bar + o), T.pz[i] + T.nz[i] * sd * (bar + o)) + 0.06 - T.hy[i]), a = h(0.8, -0.16);
     return T.hy[i] + (e < 0.8 ? Math.max(a, h(-0.4, -0.1)) : lerp(a, h(3.2, -99), (e - 0.8) / 2.4));
   }
+  // the widest part [from, to] (m across, -hw..hw) of a road's row at (x, z), its right (nx, nz), that lies 0.3 m or more past the barrier
+  function tzPast(x, z, nx, nz, hw) {
+    let a0 = 0, a1 = 0, b0 = 0, on = false;
+    for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; }
+    return [a0, a1];
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
     const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
@@ -262,13 +268,15 @@
       const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
       const rows = [];
       let along = 0, lp = -1;
-      const cut = W[1] === -279.1 && W[2] === 30.9 ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m)
+      const inner = W[1] === -279.1 && W[2] === 30.9, cut = inner ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m; at 3.83-3.88 km OSM's line crosses the game's wider run-off: there its asphalt runs up to the barrier's foot, the user's choice)
       const out = W[1] === -250 && W[2] === 76.4;   // (OSM's w691670621, the road round the outside: past the main grandstand, 5040 m - 148 m on the right, its centre line 4-6 m past the barrier: 1.5 m there too, the user's choice)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut; if (nn.i >= 0 && nn.dd < lim + HW) { rows.push(null); lp = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGroundY(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut;
+        const nx = -dz / dl, nz = dx / dl; let a0 = -HW, a1 = HW;
+        if (nn.i >= 0 && nn.dd < lim + HW) { if (inner) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!inner || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
+        const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (inner ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         rows.push({ row, along });
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
           if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
@@ -305,7 +313,7 @@
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nx = -dz / dl, nz = dx / dl, up = 0.1 + (cl ? 0.04 * q / (n - 1) : 0);
         // (the link meets the track at a slant: a row by the barrier keeps the part of its width past it, so the asphalt runs up to the barrier's foot, not cut square short of it)
-        let a0 = -hw, a1 = hw; if (!cl) { let b0 = 0, on = false; a0 = 0; a1 = 0; for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; } }
+        const [a0, a1] = cl ? [-hw, hw] : tzPast(x, z, nx, nz, hw);
         const wd = a1 - a0, U = O.map((o, k) => a0 + wd * k / 4);
         const row = U.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, Math.max(nrGround(px, pz), tzVergeY(px, pz)) + up, pz]; });
         if (cl ? row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; }) : wd < 0.75) { prev = lp = -1; continue; }
