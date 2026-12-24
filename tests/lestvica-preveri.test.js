@@ -90,7 +90,7 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
     ['preizkus cv 2', { tx: { cv: 2 } }, { izid: 'ok' }],
     ['trki roll 1', { xr: { roll: 1 } }, { izid: 'ok' }],
     ['cisterna, preizkus cv 2', { model: 'cisterna', tx: { cv: 2 }, max: 600 }, Z('preizkus')],
-    ['rally s krilom', { deli: { krilo: 16 }, max: 600 }, Z('deli')],
+    ['ev z izpuhom', { model: 'ev', deli: { auspuh: 16 }, max: 600 }, Z('deli')],   // (an electric has no place for an exhaust: js/core.js OLD_MOUNTS)
   ]) { const X = posnemi(o); je(ime, pc(X.R, paket(X)), exp); }
   check('jedro čisto po pravih vožnjah', cisto() === S0);
 
