@@ -675,6 +675,7 @@
     const h = G.pick(x, y); G.sound(S.sound);
     if (h && h.kind === 'pod') { closeMenu(); return; }   // (seen from below, no part by the finger: nothing but an open menu shut; the view stays)
     if (!h) { closeMenu(); return; }
+    if (G.under && h.key === 'car:el' && G.underSel !== h.el && underEls().includes(h.el)) { closeMenu(); G.underPick(h.el); return; }   // (K161: seen from below a part's first tap chooses it (its colour only), the next one opens its menu)
     if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
     if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.below(!G.under); return; }   // (the lift: the car up, seen from below; again: down. Under the car with a menu open: the tap closes the menu first)
     if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
@@ -959,6 +960,29 @@
   // (the free part of the screen for the camera over the bay: under the top buttons, over the cars' buttons or an open menu's top)
   function bayRoom() { if (!G.bayFree) return; let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
   const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
+  /* K161 (the user 24. 12. 2026, »A«): seen from below the scheme's parts are named down the screen's right edge, the chosen one orange,
+     the others blue, as on the car. A name tapped chooses the part: a colour changes, nothing is built. The chosen one tapped again, or
+     the line »Izbrano« at the left, opens its menu. Away while a menu is open. */
+  let ulBox = null, ulSig = '';
+  const UL_N = { auspuh: 'Izpuh', celjusti: 'Čeljusti' }, ulName = (el) => UL_N[el] ? tr(UL_N[el]) : L2(EL[el].n);
+  const underEls = () => G.under && G.underParts ? G.underParts().filter((el) => EL[el] && shows(el)) : [];
+  function underList() {
+    // (K184: the car seen from below stands under the view's own button and the line »Izbrano«, not under them: the front axle was half behind them)
+    if (G.under && G.underFree) { const st = $('g-stage').getBoundingClientRect(); G.underFree(Math.round($('g-pod').getBoundingClientRect().bottom - st.top + 4)); }
+    const els = menu ? [] : underEls();
+    if (!els.length) { if (ulBox && ulSig) { ulBox.innerHTML = ''; ulSig = ''; } return; }
+    if (!els.includes(G.underSel)) G.underPick(els[0]);
+    if (!ulBox) { ulBox = document.createElement('div'); ulBox.className = 'g-ul'; $('g-menu').parentNode.insertBefore(ulBox, $('g-menu'));
+      for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) ulBox.addEventListener(ev, (e) => { if (e.target.closest('[data-ul]')) e.stopPropagation(); });
+      ulBox.addEventListener('click', (e) => { const b = e.target.closest('[data-ul]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const el = b.dataset.ul; G.sound(S.sound);
+        if (el !== G.underSel) G.underPick(el); else if (EL[el]) openMenu({ el, key: null, car: true }); }); }
+    const pod = $('g-pod').getBoundingClientRect(), c = ulBox.parentNode.getBoundingClientRect(), top = Math.round(pod.bottom - c.top + 8), sel = G.underSel;
+    const room = Math.max(120, (UFREE.bot > top + 60 ? UFREE.bot : c.height - 150) - top - 6), sig = els.join() + '|' + sel + Lang.cur + top + ':' + room;
+    if (sig === ulSig) return; ulSig = sig;
+    G.underShow(els);   // (only the parts this vehicle can have replaced are drawn in the scheme)
+    ulBox.innerHTML = '<button type="button" class="g-uls" data-ul="' + sel + '" style="top:' + Math.round(pod.top - c.top + 6) + 'px">' + esc(tr('Izbrano: {0} · tapni za zamenjavo', ulName(sel))) + '</button>' +
+      '<div class="g-ull" style="top:' + top + 'px;max-height:' + Math.round(room) + 'px">' + els.map((el) => '<button type="button" class="g-ulb' + (el === sel ? ' on' : '') + '" data-ul="' + el + '" aria-pressed="' + (el === sel) + '">' + esc(ulName(el)) + '</button>').join('') + '</div>';
+  }
   function underTags() {
     // (the user, 15. 12. late: under the car no tags and no lines, as under the bonnet; the parts themselves are tapped. UND_TAGS keeps the tags' code for a later say)
     const ms = (UND_TAGS && G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume && shows('platisca') && shows('gume') : EL[q.el] && shows(q.el));
@@ -1036,7 +1060,7 @@
     if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
-    if (BAY_TAGS) bayTags(); underTags(); bayRoom();
+    if (BAY_TAGS) bayTags(); underTags(); underList(); bayRoom();
     if (thumbQ.length) thumbStep();
     if (pthQ.length) partStep();
     requestAnimationFrame(loop);

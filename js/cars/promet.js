@@ -409,7 +409,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
     m.nalepke.side = [[r3(v.xB + 0.186), r3(v.x0 - 0.1)]];   // (the door's decals a little forward: the flames along the side, 9, within the room for one car's parts)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)
-    m.relijske_luci.nose[0] = r3(v.N - 0.012); m.relijske_luci.pod[0] = r3(m.relijske_luci.pod[0] - 0.01);   // (the four lamps' feet on the flat nose)
+    m.relijske_luci.nose[0] = r3(v.N - 0.012);   // (the four lamps on the flat nose; their feet: every row's pod)
     m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; };
   const C = [
     ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { deli: dMestni, paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, hi: 1, segHi: 32, snd: 'i3', kw: 51, mass: 950 }],
