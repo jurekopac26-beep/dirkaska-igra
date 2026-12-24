@@ -1258,6 +1258,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .izb-t .tx > small { font: 600 12px/1 var(--f-ui); color: var(--lbl); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .izb-t em { align-self: flex-start; font: 800 italic 10px/1 var(--f-ui); letter-spacing: .5px; padding: 3px 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); color: #e9eef8; }
 .izb-t em.p { background: rgba(63, 208, 255, .2); color: #8fe3ff; }
+.izb-t em.tt { background: rgba(255, 201, 60, .18); color: var(--gold); }   /* (a time trial in the ordinary list) */
 .izb-t .bt { display: flex; align-items: center; gap: 6px; font: 800 italic 12.5px/1 var(--f-ui); color: var(--gold); font-variant-numeric: tabular-nums; }
 .izb-t .bt small { font: 700 11px/1 var(--f-ui); color: var(--lbl); }
 .izb-go { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .1); }

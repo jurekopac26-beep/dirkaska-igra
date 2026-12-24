@@ -6,7 +6,7 @@ Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`
 
 | Lastnost | Kam | Identifikatorji |
 |---|---|---|
-| Različica trkov 6 »Realistična« | V M1 | `KV_IDS[6] = 'real'`, vrstica `real` v `KV`, `KR`, `krOn(c)` (ne velja za `c.ck`, `c.tl`, `c.inPit`); `KV_DEF` ostane `'sim'` |
+| Različica trkov 6 »Realistična« | V M1 | `KV_IDS[6] = 'real'`, vrstica `real` v `KV`, `KR`, `krOn(c)` (ne velja za `c.ck`; za `c.tl` in `c.inPit` velja prek stikal `KR_TL` in `KR_PIT`); `KV_DEF` ostane `'sim'` |
 | Avto ob avto | V M1 | `kCollide` (varovalo energije), `kTake(…, kMin)`, `kTakeR`, `kGripR`, `kTurnR`, `kSlideR`, `_kg` |
 | Ograje in zidovi (odboj togega telesa) | V M1 | `wallR`, `wallRoom`, `wallCollide` (`touch`, vrstni red vogalov `mir`) |
 | Predmeti ob cesti po masi (stožec, guma, bala) | V M1 | `propPush`, `propFeel`, `propCarHit`, `breakProp` (`_bks`) |
