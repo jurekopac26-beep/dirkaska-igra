@@ -10143,6 +10143,63 @@ const Core = (function () {
     }
   }
   registerVehicles();
+  // ---- OLD_MOUNTS begin: the garage's places (def.mounts, js/deli.js) of the three old loft bodies, which have no def of their own: BURJA R7 (rally), VIHAR V8
+  // (muscle), STRELA EV (ev). In the units of their sections (js/render.js BODIES.<body>), from the body's own landmarks (the nose, the
+  // cowl, the roof, the tail, the axles where the old wheels stand), to the measure of KOLIBRI's. What a car cannot have is left out,
+  // with its reason in docs/deli/<id>.md: rally and muscle no bonnet yet (their own, awaits the user's answer), ev no exhaust, no air filter and
+  // no turbo (an electric: no intake, no exhaust gas). Drawn in the garage (js/garage3d.js oldDeliFit, Render.oldDeli)
+  const OLD_MOUNTS = {
+    rally: {
+      krilo: {x: -1.45, w: 0.75, part: 'trunk'}, zarometi: {x: 1.9, y0: 0.5, lean: 0, zc: 0.5, yc: 0.5, s: 1}, platisca: {},
+      aero: {xf: 1.9, xr: -1.9, w: 0.86, yf: 0.32, yr: 0.36, sill: [-0.688, 0.651], ws: 0.89, ys: 0.3, lipF: [1.84, 0.28, 0.13, 0.05, 1.548], lipR: [-1.84, 0.32, 0.13, 0.045, 1.47], exh: [-0.42, 0.03]},
+      maska: {x: 1.9, y0: 0.5, lean: 0, yc: 0.5, w: 0.6, h: 0.14},
+      zmigavci: {front: {x: 1.903, y: 0.46, z: 0.645, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.451, y: 0.692, z: 0.92, host: 'body'}, rear: {x: -1.904, y: 0.5, z: 0.63, part: 'bumperR'}},
+      relijske_luci: {bumper: [1.9, 0.4, 0.36], nose: [1.88, 0.66], intake: [1.903, 0.38, 0.92, 0.1], roof: [0.29, 0.712], pod: [1.89, 0.58, 0.79, 0.66], part: 'bumperF'}, zadnje_luci: {x: -1.88, zc: 0.6, yc: 0.62, w: 0.3, h: 0.12},
+      auspuh: {x: -1.93, y: 0.33, z: 0.462, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-1.87, -1.865], glass: -1.84, w: 0.741, part: 'trunk'}, vlecne_kljuke: {f: [1.903, 0.38, 0.516], r: [-1.903, 0.44, 0.504]},
+      lovilci_blata: {x: [0.661, -1.418], z: [0.716, 0.916], y: [0.32, 0.075], sill: [-0.698, 0.641, 0.31, 0.89], part: 'body'}, streha: {x0: -1.33, x1: 0.33, xf: 0.29, xr: -1.1}, stresna_zajemalka: {x: 0.25, z: 0},
+      antena: {x: -1.2, z: 0.45, fin: [-1.3, 0], front: [0.21, 0.525]}, zaluzije: {x0: -1.84, y0: 1, x1: -1.45, y1: 1.35, w: 0.69},
+      ogledala: {x: 0.64, y: 0.864, z: 0.968, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[0.76, 0], [0.52, 0], [0.58, 0.25], [0.72, 0.12]]},
+      vrata: {x: [-0.628, 0.611], y: [0.4, 0.81], handle: [-0.518, 0.74, 0.9, 0.13, 0.026], win: [[-0.598, 0.07], [0.581, 0.07], [0.37, 0.9], [-0.598, 0.9]], frame: [-0.628, -0.598, 0.9, 0.975]}, zavore: {s: 1.148},
+      matice: {k: 5, r: 0.23}, barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
+      nalepke: {side: [[-0.608, 0.591], [1.391, 1.65], [-1.7, -1.428]], y: [0.55, 0.79], hood: {x: [0.8, 1.5], z: [0.3, 0.68]}, roof: {x: [-1.3, 0.29]}}, soncni_pas: {x: [0.35, 0.428]},
+      zamasek: {x: -1.038, y: 0.72, z: 0.906, r: 0.045}, celjusti: {r: [0.086, 0.161], a: [70, 125]}, filter_zraka: {x: 1.05, y: 0.58, z: -0.43}, akumulator: {x: 1, y: 0.44, z: 0.46}, turbo: {x: 1.45, y: 0.44, z: 0.2},
+      cip: {x: 0.82, y: 0.68, z: 0.15}, vzmeti: {in: 0.13, top: 0.7}, amortizerji: {in: 0.13, top: 0.7}, stabilizatorji: {in: 0.13, floor: 0.33}, dim_gum: {},
+    },
+    muscle: {
+      krilo: {x: -2.24, w: 0.859, part: 'trunk'}, zarometi: {x: 2.36, y0: 0.68, lean: 0, zc: 0.64, yc: 0.68, s: 1}, platisca: {},
+      aero: {xf: 2.36, xr: -2.36, w: 0.88, yf: 0.35, yr: 0.36, sill: [-0.998, 1.017], ws: 0.93, ys: 0.29, lipF: [2.3, 0.31, 0.13, 0.05, 1.584], lipR: [-2.3, 0.32, 0.13, 0.045, 1.505], exh: [-0.42, 0.03]},
+      maska: {x: 2.36, y0: 0.68, lean: 0, yc: 0.68, w: 0.768, h: 0.14},
+      zmigavci: {front: {x: 2.363, y: 0.49, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.877, y: 0.74, z: 0.927, host: 'body'}, rear: {x: -2.364, y: 0.5, z: 0.645, part: 'bumperR'}},
+      relijske_luci: {bumper: [2.36, 0.43, 0.36], nose: [2.34, 0.76], intake: [2.363, 0.41, 0.92, 0.1], roof: [-0.18, 0.646], pod: [2.35, 0.68, 0.79, 0.66], part: 'bumperF'},
+      zadnje_luci: {x: -2.34, zc: 0.41, yc: 0.705, w: 0.3, h: 0.12}, auspuh: {x: -2.39, y: 0.33, z: 0.473, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-2.33, -2.325], glass: -1.98, w: 0.798, part: 'trunk'},
+      vlecne_kljuke: {f: [2.363, 0.41, 0.528], r: [-2.363, 0.44, 0.516]}, lovilci_blata: {x: [1.027, -1.788], z: [0.74, 0.94], y: [0.31, 0.075], sill: [-1.008, 1.007, 0.3, 0.93], part: 'body'},
+      streha: {x0: -0.9, x1: -0.14, xf: -0.18, xr: -0.67}, stresna_zajemalka: {x: -0.22, z: 0}, antena: {x: -0.77, z: 0.42, fin: [-0.87, 0], front: [-0.26, 0.476]}, zaluzije: {x0: -1.98, y0: 0.92, x1: -1.02, y1: 1.22, w: 0.644},
+      ogledala: {x: 0.54, y: 0.91, z: 1, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[0.66, 0], [0.42, 0], [0.48, 0.25], [0.62, 0.12]]},
+      vrata: {x: [-0.82, 0.6], y: [0.39, 0.84], handle: [-0.71, 0.77, 0.934, 0.13, 0.026], win: [[-0.79, 0.07], [0.57, 0.07], [-0.1, 0.9], [-0.79, 0.9]], frame: [-0.82, -0.79, 0.9, 0.975]}, zavore: {s: 1.15}, matice: {k: 5, r: 0.252},
+      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
+      nalepke: {side: [[-0.8, 0.58], [1.817, 2.11], [-2.16, -1.798]], y: [0.54, 0.82], hood: {x: [0.7, 2.07], z: [0.3, 0.714]}, roof: {x: [-0.87, -0.18]}}, soncni_pas: {x: [-0.12, 0.035]},
+      zamasek: {x: -1.378, y: 0.746, z: 0.932, r: 0.045}, celjusti: {r: [0.094, 0.176], a: [70, 125]}, filter_zraka: {x: 1.15, y: 0.6, z: -0.43}, akumulator: {x: 1.1, y: 0.46, z: 0.46}, turbo: {x: 1.55, y: 0.46, z: 0.2},
+      cip: {x: 0.72, y: 0.7, z: 0.15}, vzmeti: {in: 0.13, top: 0.73}, amortizerji: {in: 0.13, top: 0.73}, stabilizatorji: {in: 0.13, floor: 0.32}, dim_gum: {},
+    },
+    ev: {
+      krilo: {x: -2.19, w: 0.929, part: 'trunk'}, zarometi: {x: 2.31, y0: 0.465, lean: 0, zc: 0.62, yc: 0.465, s: 1}, platisca: {},
+      aero: {xf: 2.31, xr: -2.31, w: 0.88, yf: 0.28, yr: 0.3, sill: [-1.01, 1.101], ws: 0.965, ys: 0.25, lipF: [2.25, 0.24, 0.13, 0.05, 1.584], lipR: [-2.25, 0.26, 0.13, 0.045, 1.575], exh: [-0.42, 0.03]},
+      hauba: {x0: 1.15, x1: 1.76, w: 0.792}, maska: {x: 2.31, y0: 0.465, lean: 0, yc: 0.465, w: 0.744, h: 0.14},
+      zmigavci: {front: {x: 2.313, y: 0.42, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.981, y: 0.586, z: 0.936, host: 'body'}, rear: {x: -2.314, y: 0.44, z: 0.675, part: 'bumperR'}},
+      relijske_luci: {bumper: [2.31, 0.36, 0.36], nose: [2.29, 0.5], intake: [2.313, 0.34, 0.92, 0.1], roof: [0.28, 0.551], pod: [2.3, 0.42, 0.79, 0.66], part: 'bumperF'}, zadnje_luci: {x: -2.29, zc: 0.7, yc: 0.712, w: 0.3, h: 0.12},
+      prtljaznik: {x: [-2.28, -2.275], glass: -1.28, w: 0.608, part: 'trunk'}, vlecne_kljuke: {f: [2.313, 0.34, 0.528], r: [-2.313, 0.38, 0.54]},
+      lovilci_blata: {x: [1.111, -1.82], z: [0.77, 0.97], y: [0.276, 0.075], sill: [-1.02, 1.091, 0.26, 0.965], part: 'body'}, streha: {x0: -0.18, x1: 0.32, xf: 0.28, xr: 0.05}, stresna_zajemalka: {x: 0.24, z: 0},
+      antena: {x: -0.05, z: 0.348, fin: [-0.15, 0], front: [0.2, 0.406]}, zaluzije: {x0: -1.28, y0: 0.97, x1: -0.3, y1: 1.13, w: 0.534},
+      ogledala: {x: 1.02, y: 0.77, z: 1.039, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[1.14, 0], [0.9, 0], [0.96, 0.25], [1.1, 0.12]]},
+      vrata: {x: [-0.1, 1.061], y: [0.35, 0.7], handle: [0.01, 0.63, 0.969, 0.13, 0.026], win: [[-0.07, 0.07], [1.031, 0.07], [0.36, 0.9], [-0.07, 0.9]], frame: [-0.1, -0.07, 0.9, 0.975]}, zavore: {s: 1.15}, matice: {k: 5, r: 0.259},
+      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
+      nalepke: {side: [[-0.08, 1.041], [1.921, 2.06], [-2.11, -1.83]], y: [0.5, 0.68], hood: {x: [1.18, 1.73], z: [0.3, 0.748]}, roof: {x: [-0.15, 0.28]}}, soncni_pas: {x: [0.34, 0.5]}, zamasek: {x: -1.4, y: 0.627, z: 1.002, r: 0.045},
+      celjusti: {r: [0.097, 0.181], a: [70, 125]}, akumulator: {x: 1.25, y: 0.28, z: 0.46}, cip: {x: 1.2, y: 0.52, z: 0.15}, vzmeti: {in: 0.13, top: 0.74}, amortizerji: {in: 0.13, top: 0.74}, stabilizatorji: {in: 0.13, floor: 0.28},
+      dim_gum: {},
+    },
+  };
+  for (const id in OLD_MOUNTS) { const M = MODELS.find(m => m.id === id); if (M && !M.kit && !(M.def && M.def.mounts)) M.def = Object.assign({ id: M.id, name: M.name }, M.def, { mounts: OLD_MOUNTS[id] }); }
+  // ---- OLD_MOUNTS end
   /* ---------------------------------------------------------------------
      TRAFFIC-ONLY VEHICLES (docs/promet-juzna-amerika.md): js/promet/<id>.js, loaded before this file as the cars. Each pushes one def onto
      PROMET_DEFS: a vehicle def as a car's (the same checks, defBad: its physics, part table, look) with traffic: 'ja' (the set: 'ja' the

@@ -2,7 +2,7 @@
 /* Zapisi delov avtov: every car's record of its garage parts is in its own file, docs/deli/<id>.md (docs/deli.md keeps only the shared
  * contract). Catches a record lost in a merge and a record without its car:
  *   1. every car of Z_ZAPISOM has docs/deli/<id>.md
- *   2. every docs/deli/<id>.md has its js/cars/<id>.js, and its heading begins with that car's name (its first word)
+ *   2. every docs/deli/<id>.md has its js/cars/<id>.js (an old loft body: its line in js/core.js), and its heading begins with that car's name (its first word)
  * A new car needs no line here (branches of single cars do not meet in this test): its file is checked by rule 2 as soon as it is there;
  * a new car without a file is only named in the output, since cars come before their records (docs/deli.md: »Nov avto = nova datoteka«).
  * node tests/deli-zapisi.test.js
@@ -24,6 +24,9 @@ for (const f of fs.readdirSync(CARS).filter(f => f.endsWith('.js'))) {
   const m = /\bid: '([\w-]+)', name: (?:'([^']+)'|"([^"]+)"), cat: '/.exec(fs.readFileSync(path.join(CARS, f), 'utf8'));
   if (m && m[1] === f.slice(0, -3)) ime.set(m[1], m[2] || m[3]);
 }
+// the old loft bodies have no file in js/cars (tests/fleet.test.js): their line is in js/core.js, their places in its OLD_MOUNTS
+const STARI = ['rally', 'p206', 'muscle', 'ev'], jedro = fs.readFileSync(path.join(__dirname, '..', 'js', 'core.js'), 'utf8');
+for (const id of STARI) { const m = new RegExp("MODELS\\.push\\(\\{ id: '" + id + "', name: '([^']+)'").exec(jedro); if (m && !ime.has(id)) ime.set(id, m[1]); }
 const datoteke = fs.readdirSync(DELI).filter(f => f.endsWith('.md')), zapisi = datoteke.map(f => f.slice(0, -3));
 
 const napake = [];
@@ -34,7 +37,7 @@ for (const f of datoteke) {
   const glava = fs.readFileSync(path.join(DELI, f), 'utf8').split('\n')[0].trim(), prav = `# ${ime.get(id).split(' ')[0]}`;
   if (!/^[ :]/.test(glava.slice(prav.length)) || !glava.startsWith(prav)) napake.push(`docs/deli/${id}.md begins with "${glava}", not "${prav} …"`);
 }
-const novi = [...ime.keys()].filter(id => !Z_ZAPISOM.includes(id) && !BREZ_ZAPISA.includes(id) && !zapisi.includes(id));
+const novi = [...ime.keys()].filter(id => !STARI.includes(id) && !Z_ZAPISOM.includes(id) && !BREZ_ZAPISA.includes(id) && !zapisi.includes(id));
 assert(ime.size >= Z_ZAPISOM.length, `only ${ime.size} cars found in js/cars`);
 if (napake.length) { console.error('FAILED:\n  ' + napake.join('\n  ')); process.exit(1); }
 console.log(`OK: ${zapisi.length} records in docs/deli, each with its car; ${ime.size} cars, without a record: ${[...ime.keys()].filter(id => !zapisi.includes(id)).join(', ') || 'none'}`);
