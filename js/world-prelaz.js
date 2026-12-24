@@ -269,7 +269,7 @@
     sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.3, 0.28, 0.27], [0.36, 0.32, 0.29], [0.26, 0.25, 0.25], [0.44, 0.34, 0.27], [0.39, 0.36, 0.33], [0.33, 0.3, 0.26]],   // (the basalt: near black, weathered red-brown, dusty)
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the hairpins)
-    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4,
+    chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36], kraki: 24, fansK: 0.4, railSmooth: 4,
     fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
     cars: [[0.9, 0.9, 0.88], [0.16, 0.3, 0.62], [0.82, 0.82, 0.8], [0.18, 0.18, 0.2], [0.55, 0.56, 0.58], [0.7, 0.62, 0.5]],
     roofs: [[0.62, 0.63, 0.64], [0.5, 0.32, 0.22], [0.56, 0.48, 0.3], [0.44, 0.45, 0.47]],
@@ -1150,6 +1150,24 @@
               const p = Q(k, -0.4, -0.18), p2 = Q(k, ob(k), 0.3), p3 = Q(k, 0.8, 0.3), p4 = Q(k, 0.8, -0.18);
               wallG.quadO(p, p2, p3, p4, null, Q(kk, 0.2, 0.06), [[0, p[1] / 3.5], [0.14, p2[1] / 3.5], [0.14, p3[1] / 3.5], [0, p4[1] / 3.5]], [cF(k), cF(k), cT(k), cT(k)]); }
           }
+          continue;
+        }
+        if (L.railSmooth) {   // (L.railSmooth, m: the drawn rail alone, not the barrier's line: where the sections crowd on the inside of a bend the line steps in and out within a metre and the beam crumpled; the crowded samples left out, the rest evened over so many metres, no point moved more than 0.45 m, the posts 4 m apart along the beam)
+          const tesno = (i) => { const a = Q(i, 0), b = Q(i + 1, 0); return ((b[0] - a[0]) * (T.px[i + 1] - T.px[i]) + (b[2] - a[2]) * (T.pz[i + 1] - T.pz[i])) / ((T.px[i + 1] - T.px[i]) ** 2 + (T.pz[i + 1] - T.pz[i]) ** 2) < 0.15; };   // (crowded or turned back at a hairpin's pin: no rail ends in there, folded under the verge)
+          const pokrito = (i) => { const p = Q(i, 0); for (let j = Math.max(0, i - 12); j < Math.min(N - 1, i + 13); j++) { const x = p[0] - T.px[j], z = p[2] - T.pz[j], o = side * (x * T.nx[j] + z * T.nz[j]), tx = T.px[j + 1] - T.px[j], tz = T.pz[j + 1] - T.pz[j]; if (o > w && o < bar[j] && Math.abs(x * tx + z * tz) < T.ds * T.ds && T.hy[j] - T.hy[i] > 0.2) return true; } return false; };   // (or under the verge of the leg above)
+          for (let i0 = 0; i0 < N - 1;) { if (!(nd[i0] && nd[i0 + 1])) { i0++; continue; } let i1 = i0 + 1; while (i1 < N - 1 && nd[i1 + 1]) i1++;
+            const kon = i1; while (i0 < i1 && (tesno(i0) || pokrito(i0))) i0++; while (i1 > i0 && (tesno(i1 - 1) || pokrito(i1))) i1--; if (i1 - i0 < 2) { i0 = kon + 1; continue; }
+            const R = [], A = [0]; for (let i = i0; i <= i1; i++) { const p = Q(i, 0), q = R[R.length - 1]; if (q && Math.hypot(p[0] - q[0], p[2] - q[2]) < 1.2) { if (i < i1) continue; if (R.length > 1) R.pop(); } R.push(p); }
+            for (let k = 1; k < R.length; k++) A.push(A[k - 1] + Math.hypot(R[k][0] - R[k - 1][0], R[k][2] - R[k - 1][2]));
+            const n = R.length, U = R.map((p, k) => { const h = Math.min(L.railSmooth, A[k], A[n - 1] - A[k]); if (h < 0.5) return p; let s = 0; const m = [0, 0, 0];
+              for (let j = 0; j < n; j++) { const v = 1 - Math.abs(A[j] - A[k]) / h; if (v > 0) { s += v; for (let c = 0; c < 3; c++) m[c] += v * R[j][c]; } }
+              const d = [0, 1, 2].map(c => m[c] / s - p[c]), l = Math.hypot(d[0], d[2]), f = l > 0.45 ? 0.45 / l : 1; return [p[0] + d[0] * f, p[1] + d[1], p[2] + d[2] * f]; });
+            const V = U.map((p, k) => { const a = U[Math.max(0, k - 1)], b = U[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, im = (i0 + i1) >> 1, sg = side * Math.sign(T.nx[im] * (T.pz[im + 1] - T.pz[im]) - T.nz[im] * (T.px[im + 1] - T.px[im])); return [sg * (b[2] - a[2]) / l, -sg * (b[0] - a[0]) / l]; });   // (out, away from the road)
+            const W = (k, y, e) => [U[k][0] + V[k][0] * (e || 0), U[k][1] + y, U[k][2] + V[k][1] * (e || 0)]; let next = 0;
+            for (let k = 0; k < n; k++) { const g = scen.get(U[k][0], U[k][2]);
+              if (k < n - 1) { const a = W(k, 0.45), b = W(k + 1, 0.45), c = W(k + 1, 0.8), d = W(k, 0.8); g.quadO(a, b, c, d, steel, W(k, 0.6, 3)); g.quadO(a, b, c, d, steelB, W(k, 0.6, -3)); g.quadUp(d, c, W(k + 1, 0.79, 0.1), W(k, 0.79, 0.1), [steel, steel, steel, steel]); }
+              if (A[k] >= next - 0.6) { const p = W(k, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, Math.atan2(V[k][1], V[k][0]), postC, null, true); next = A[k] + 4; } }
+            i0 = kon + 1; }
           continue;
         }
         for (let i = 0; i < N - 1; i++) {
