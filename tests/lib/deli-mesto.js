@@ -3,7 +3,7 @@
 //   the vehicle itself: the stock outer body's box and surface, its stock parts (headR, tailR, doorR, hood, ...), its axles;
 //   the def's mount (mounts.<element>): the drawing at the place the def gives.
 //   and between the two, since a wrong mount moves the drawing and the mount alike: the mount against the stock piece it stands for (parts:
-//   mirrorR; rep: what leaves the stock body when the element is fitted, the stock exhaust, filler cap, air filter, flaps) and the axles.
+//   mirrorR; rep: what leaves the stock body when the element is fitted, the stock exhaust, filler cap, air filter, turbo, battery, grille, flaps) and the axles.
 //   vozilo(o)                 o: { id, a, b, mid, rw, hw, shell, parts: { name: vertices }, rep: { element: vertices }, tail, mounts } -> what the rules need
 //   mesto(V, el, k, P, tail)  the faults (texts, [] when well placed) of option k of the element el, its vertices P (tail: the lit rear lamps')
 //   kolo(h, el, g, still)     the same for a part on the wheel (its own axes: the hub 0, 0; h: { rr, zd } of DELI.build's helper)
@@ -103,8 +103,18 @@ const CENTRE = [12, 15], LEFT = [1, 2, 5, 6, 7, 8, 9];   // (auspuh: the options
 const KJE = { blisk: 0.1, lisica: 0.55 };
 const POKROV = 'the mount from the stock filler cap', STRAN = 'on the side of the stock exhaust (1: yes)';
 const ROOF = [9, 11, 12], COOLER = [8, 10, 15];        // (relijske_luci: the options on the roof; turbo: those with a bigger intercooler)
-// filter_zraka: the def puts it elsewhere in the engine's bay than the stock one: along the axes named, no comparison with that
-const DRUGJE = { jelen: 'x', ris: 'x', sakal: 'x', slonmt: 'yz', bizon: 'z', kamen: 'z' };
+// filter_zraka, akumulator, turbo: how far outside the stock one's box the mount may be (x, y, z, metres, either way) ...
+const OB_SERIJSKEM = { filter_zraka: [0.065, 0.15, 0.065], akumulator: [0.05, 0.1, 0.1], turbo: [0.05, 0.08, 0.1] };
+// ... and where the def puts it elsewhere in the engine's bay: by how much (< 0: behind, below, to the left of the stock one), 4 cm either way,
+// so that neither a further shift nor one back over the stock one passes
+const DRUGJE = {
+  filter_zraka: { jelen: { x: -0.41 }, ris: { x: -0.571 }, sakal: { x: -0.146 }, slonmt: { y: -0.228, z: 0.549 }, bizon: { z: -0.306 }, kamen: { z: -0.719 } },
+  akumulator: { kamen: { z: 0.665 }, zrcalni: { z: -0.315 }, kozorog: { x: 0.13 }, pmestni: { x: -0.13 }, orel: { x: -1.65 }, merjasec: { y: -0.167 } },   // (OREL's stock one in the nose, the garage's by the engine)
+  turbo: { sakal: { x: -0.16 }, levs: { z: 0.11 }, srsen: { x: 0.956, y: -0.216, z: 0.36 } },
+};
+const obSerijskem = (V, el, m, r) => { const s = V.rep[el]; if (!s) return; const d = (DRUGJE[el] || {})[V.id] || {};
+  ['x', 'y', 'z'].forEach((c, j) => { const v = m[c] - Math.min(Math.max(m[c], s.b[j]), s.b[j + 3]), t = OB_SERIJSKEM[el][j];
+    if (d[c] == null) r(`the mount ${c} outside the stock ${el}`, v, -t, t); else r(`the mount ${c} outside the stock ${el}, elsewhere on purpose`, v, d[c] - 0.04, d[c] + 0.04); }); };
 // (the share of the lit lamps' corners within 10 cm of a triangle of the housing (of its box): the two are separate meshes, one alone can stray)
 const beside = (P, T) => { let n = 0; const B = []; for (let o = 0; o < P.length; o += 9) B.push(box(P.slice(o, o + 9)));
   for (let o = 0; o < T.length; o += 3) if (B.some(b => Math.hypot(out(T[o], b[0], b[3]), out(T[o + 1], b[1], b[4]), out(T[o + 2], b[2], b[5])) < 0.1)) n++; return n * 3 / T.length; };
@@ -131,7 +141,8 @@ const PRAVILA = {
   aero: (V, m, b, R, r, P, T, k) => { if (![2, 4].includes(+k)) r('from the front end', V.bb[3] - b[3], -0.16, 0.2); if (![1, 2, 3, 5, 6, 13].includes(+k)) r('from the rear end', b[0] - V.bb[0], -0.06, 0.5);   // (2: sills; 1 and 3: no rear lip, 4: a rear one only)
     if (+k === 1 || +k === 4) { let f = 0; for (let o = 0; o < P.length; o += 3) if (P[o] > 0) f++; r('its share in front', f * 3 / P.length, +k === 1 ? 0.7 : 0, +k === 1 ? 1 : 0.25); }
     r('from an end or a sill', Math.min(V.bb[3] - b[3], b[0] - V.bb[0], m.sill ? Math.abs(b[3] - m.sill[1]) : Infinity, m.sill ? Math.abs(b[0] - m.sill[0]) : Infinity, Math.abs(b[3] - m.xf), Math.abs(b[0] - m.xr)), -0.16, 0.17); r('its foot from the mount\'s heights', Math.min(...[m.yf, m.yr, m.ys].filter(v => v != null).map(v => Math.abs(b[1] - v))), 0, 0.12); },
-  maska: (V, m, b, R, r) => { r('from the front end', V.bb[3] - b[3], -0.04, 0.2); r('the mount x', mid(b, 0) - m.x, -0.04, 0.04); r('the mount y', mid(b, 1) - m.yc, -0.03, 0.03); },
+  maska: (V, m, b, R, r) => { r('from the front end', V.bb[3] - b[3], -0.04, 0.2); r('the mount x', mid(b, 0) - m.x, -0.04, 0.04); r('the mount y', mid(b, 1) - m.yc, -0.03, 0.03);
+    const s = V.rep.maska; if (s) { r('the mount x from the stock grille', m.x - mid(s.b, 0), -0.03, 0.03); r('the mount y from the stock grille', m.yc - mid(s.b, 1), -0.07, 0.07); } },
   zmigavci: (V, m, b, R, r) => r('from the front end', V.bb[3] - b[3], -0.04, 0.25),
   relijske_luci: (V, m, b, R, r, P, T, k) => { const y = mid(b, 1);
     if (m.roof && ROOF.includes(+k)) { r('its front from the mount', b[3] - m.roof[0], -0.05, 0.1); r('its foot from the top', b[1] - V.bb[4], -0.5, 0.05); return; }
@@ -168,14 +179,14 @@ const PRAVILA = {
     if (m.x && ![7, 8, 13, 16].includes(+k)) { const xs = m.x.flat(); r('ahead of the mount', b[3] - Math.max(...xs), -Infinity, 0.05); r('behind the mount', Math.min(...xs) - b[0], -Infinity, 0.05); } },   // (7, 8, 13, 16: along the sides)
   zamasek: (V, m, b, R, r) => { near(r, 'the mount', b, [m.x, m.y, m.z, m.x, m.y, m.z], 0.03, 0.03, 0.04);
     const s = V.rep.zamasek; if (s) r(POKROV, Math.hypot(m.x - mid(s.b, 0), m.y - mid(s.b, 1), m.z - mid(s.b, 2)), 0, KJE[V.id] || 0.04); },
-  akumulator: underHood(-0.03, 0.13, 0.02, 0.13, -0.07, 0.07), filter_zraka: (V, m, b, R, r, P) => { underHood(-0.03, 0.31, 0.01, 0.14, -0.24, 0.17)(V, m, b, R, r, P); const s = V.rep.filter_zraka; if (!s) return;
-    ['x', 'y', 'z'].forEach((c, j) => { if (!(DRUGJE[V.id] || '').includes(c)) r('the mount ' + c + ' outside the stock filter', out(m[c], s.b[j], s.b[j + 3]), 0, [0.065, 0.15, 0.065][j]); }); },
+  akumulator: (V, m, b, R, r, P) => { underHood(-0.03, 0.13, 0.02, 0.13, -0.07, 0.07)(V, m, b, R, r, P); obSerijskem(V, 'akumulator', m, r); },
+  filter_zraka: (V, m, b, R, r, P) => { underHood(-0.03, 0.31, 0.01, 0.14, -0.24, 0.17)(V, m, b, R, r, P); obSerijskem(V, 'filter_zraka', m, r); },
   // the box round what the def gives: the snails (two from 13 on: twin), their pipe's end (to), the bigger intercooler (ic)
   turbo: (V, m, b, R, r, P, T, k) => { const { x, y, z } = m, w = m.twin || [-0.1, 0.12], Q = [m.to || [x - 0.15, y + 0.22, z - 0.2]]; if (COOLER.includes(+k)) { const c = m.ic || [x + 0.06, y - 0.05, z]; Q.push([c[0], c[1], c[2] - 0.21], [c[0], c[1] + 0.16, c[2] + 0.21]); }
     for (const d of +k >= 13 ? w : [0]) Q.push([x - 0.07, y, z + d - 0.05], [x + 0.07, y + 0.16, z + d + 0.05]);
     // (out: a bare engine's, in the outer shell: under the skin or at it)
     r(m.out ? 'share under the skin or at it' : 'share under the skin', m.out ? share(V, P, true) : under(V, P, 0), 0.85, 1);
-    ['x', 'y', 'z'].forEach((c, j) => { r('its lower end from the mount\'s, ' + c, b[j] - Math.min(...Q.map(q => q[j])), -0.06, 0.06); r('its upper end from the mount\'s, ' + c, b[j + 3] - Math.max(...Q.map(q => q[j])), -0.06, 0.06); }); },
+    ['x', 'y', 'z'].forEach((c, j) => { r('its lower end from the mount\'s, ' + c, b[j] - Math.min(...Q.map(q => q[j])), -0.06, 0.06); r('its upper end from the mount\'s, ' + c, b[j + 3] - Math.max(...Q.map(q => q[j])), -0.06, 0.06); }); obSerijskem(V, 'turbo', m, r); },
   cip: underHood(-0.05, 0.11, -0.03, 0.07, -0.07, 0.02),
   celjusti: atWheels(-0.15, 0.04, 1.15, 1.5, 0.92, 1.42), vzmeti: atWheels(-0.05, 0.05, 0.85, 1.9, 0.03, 0.9), amortizerji: atWheels(-0.05, 0.1, 1.15, 1.9, 0.03, 0.9),
   stabilizatorji: (V, m, b, R, r, P) => { const fl = [].concat(m.floor == null ? [] : m.floor), at = m.at && m.at.map(q => q[0]), ax = [V.a, -V.b];

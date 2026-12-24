@@ -54,9 +54,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         rear: { x: -2.173, y: 0.68, z: 0.6, part: 'body' } },
       relijske_luci: { bumper: [2.173, 0.32, 0.62], nose: [2.15, 0.66], intake: [2.173, 0.32, 0.74, 0.2], roof: [-0.1, 0.6], pod: [2.12, 0.66, 0.7, 0.6], foot: 0.3, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in the place of the stock ones in their black surrounds; the exhaust in place of the stock tip
-      // (left); the tow points in place of the red straps; the flaps behind the wheels (no boot lid's kit: the wing's stands on it)
+      // (right; z here the other way round, js/deli/zadaj.js); the tow points in place of the red straps; the flaps behind the wheels (no boot lid's kit: the wing's stands on it)
       zadnje_luci: { x: -2.152, zc: 0.6, yc: 0.86, w: 0.14, h: 0.3, s: 0.6, shape: [[-0.2, -0.04], [-0.2, 0.04], [0.2, 0.04], [0.2, -0.04]], hosts: ['tailL', 'tailR'] },
-      auspuh: { x: -2.2, y: 0.2, z: 0.62, r: 0.05, len: 0.2, part: 'body', drum: 0.15, pipe: 0.16 },
+      auspuh: { x: -2.2, y: 0.2, z: -0.62, r: 0.05, len: 0.2, part: 'body', drum: 0.15, pipe: 0.16 },
       vlecne_kljuke: { f: [2.174, 0.47, 0.3], r: [-2.175, 0.47, -0.38] },
       lovilci_blata: { x: [0.88, -1.78], z: [0.9, 0.975], y: [0.4, 0.1], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       // (sklop 2 · streha) no sunroof or roof scoop (the roof carries the number and the fin); the aerials beside the fin in place of the

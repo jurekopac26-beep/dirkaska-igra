@@ -8,7 +8,7 @@
 //  - the parts on a wheel (zavore, matice), in the wheel's own axes: round the hub, inside the rim, at the face's plane
 //  - the check itself: on seven different vehicles the parts moved by 1.5 m and 0.4 m and put on the wrong side must be seen
 //  - the def's mount against the vehicle, as a wrong mount moves the drawing with it: the stock exhaust's end and side, filler cap, air
-//    filter and front flaps (what leaves the stock body when the element is fitted), the stock mirror, the body's ends for the tow hooks
+//    filter, turbo, battery, grille and front flaps (what leaves the stock body when the element is fitted), the stock mirror, the body's ends for the tow hooks
 // Not seen: a part under about 10 cm off, a symmetric part mirrored or a pair swapped whole (the same picture).
 // Nor a wrong mount where the vehicle has nothing to hold it against:
 //  - auspuh: the side, where the stock one has a tip on each side or in the middle (SUPERKOMBI); its place, where the stock one ends at the
@@ -17,7 +17,10 @@
 //  - krilo: along the roof or the deck, as long as it stands on it, where there is no stock wing (KAMEN's on its cab: 0.2 m back, 0.4 m
 //    forward); with one: anywhere along the stock one
 //  - vlecne_kljuke: a hook on the other side of the middle (either is a right place); under 0.2 m back at the front, 0.4 m at the rear
-//  - filter_zraka: along the axes in DRUGJE (tests/lib/deli-mesto.js), where the def has it elsewhere than the stock one
+//  - turbo, akumulator, filter_zraka, maska: a vehicle with no stock one drawn (the turbo: two in three); with one: a shift inside the stock
+//    one's box, or up to the limits past it (OB_SERIJSKEM, DRUGJE in tests/lib/deli-mesto.js; up to 0.07 m for the grille)
+//  - cip, zaluzije, zmigavci, soncni_pas: no comparison with the stock ones (few vehicles have them): GAMS's chip 0.23 m ahead, TIGER's
+//    louvres 0.2 m ahead, SOKOL's indicators 0.195 m ahead, GAMS's sun strip 0.3 m back all pass
 //  - lovilci_blata: the front ones' x under 0.06 m, or under about 0.2 m where there are no stock ones in front
 // ZNANE: known faults of the game, each printed (ZNANO) and still checked: one that is gone, or a new one, fails.
 // Four processes at once (a kitTry is ~25 ms: 16 a vehicle, all elements with one option's number at once; SAM: once more without the others).
@@ -29,17 +32,13 @@ const { fork } = require('child_process');
 const { loadCore } = require('./lib/core.js');
 const { loadRender } = require('./lib/deli-geo.js');
 const { samoAvti } = require('./lib/avti.js');
-const { vozilo, mesto, kolo, STRAN, PRAVILA, ENOSTRANSKI } = require('./lib/deli-mesto.js');
+const { vozilo, mesto, kolo, PRAVILA, ENOSTRANSKI } = require('./lib/deli-mesto.js');
 
 const KOLO = ['zavore', 'matice'];
 // elements with no triangles of their own on the body: nothing to place
 const BREZ = { platisca: 'the wheel itself', gume: 'the wheel itself', barva: 'the paint', zatemnitev: 'the windows\' tint', luc_pod_avtom: 'a light, no body' };
 // known faults of the game: 'vehicle element option': [the one rule that sees it, why]; what any other rule says of that part still fails.
-// The exhaust's options with one tip: js/deli/zadaj.js (auspuh) draws it across from the mount's z (the stock pipe on the left; z < 0: on the
-// right), these defs give the stock pipe's own z, so the garage's one tip comes out on the other side than the stock one.
 const ZNANE = {};
-const PROMET = ['pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'pokrogli', 'plimuzina'];
-for (const id of ['kozorog', ...PROMET]) for (const k of [1, 2, 5, 6, 7, 8, 9]) ZNANE[`${id} auspuh ${k}`] = [STRAN, `the sign of mounts.auspuh.z in js/cars/${id === 'kozorog' ? 'kozorog' : 'promet'}.js`];
 const SAM = ['vlecne_kljuke', 'streha'];   // (fitted without the others: those leave the front hook out, or no room for the window)
 const VZOREC = ['kolibri', 'gad', 'bizon', 'tur', 'mamut', 'srsen', 'hrosc'];   // (the check itself: a small car, a coupe, an open racer, three axles, a monster truck, open wheels, a van)
 
@@ -50,7 +49,7 @@ const side = (P) => { const Q = Float32Array.from(P); for (let o = 0; o < Q.leng
 const PREMIKI = { '1.5 m': [[0, 1.5], [0, -1.5], [1, 1.5], [2, 1.5]], '0.4 m': [[0, 0.4], [0, -0.4], [1, 0.4], [1, -0.4], [2, 0.4], [2, -0.4]] };
 
 // the stock pieces the garage's replace: the triangles that leave the stock body P when the element is fitted and draws nothing itself
-const ZAMENJA = ['auspuh', 'zamasek', 'filter_zraka', 'lovilci_blata'];
+const ZAMENJA = ['auspuh', 'zamasek', 'filter_zraka', 'lovilci_blata', 'turbo', 'akumulator', 'maska'];
 function stock(R, D, M, P) {
   const name = (Q, o) => { let t = ''; for (let v = o; v < o + 9; v++) t += Math.round(Q[v] * 1e4) + ','; return t; }, rep = {}, build = D.build; let all = null;
   for (const id of ZAMENJA) { if (!M.def.mounts[id] || !D.has(id, 1)) continue;

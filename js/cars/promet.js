@@ -275,7 +275,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         relijske_luci: { bumper: [r3(N - 0.008), r3(ybE + 0.08), 0.36], nose: [r3(N - 0.012), hlY], intake: [N + 0.003, r3(yI), r3(w * 1.1), 0.1], roof: [r3(xScr - 0.06), r3(wt - 0.1)],
           pod: [r3(N - 0.012), r3(hlY - 0.1), r3(hlY + 0.12), r3(2 * (w - 0.33))], part: 'bumperF' },
         zadnje_luci: { x: r3(T + 0.016), zc: tlZ, yc: tlY, w: 0.34, h: s.tlH, hosts: ['tailL', 'tailR'], bar: { x: T - 0.006, y: tlY, w: r3(tlZ - 0.19), part: 'trunk' } },
-        ...(s.snd !== 'ev' ? { auspuh: { x: T - 0.01, y: r3(ybE - 0.02), z: r3(-(w - 0.35)), r: 0.03, len: 0.12, part: 'bumperR', drum: r3(yF - 0.055), pipe: r3(yF - 0.055) } } : {}),
+        ...(s.snd !== 'ev' ? { auspuh: { x: T - 0.01, y: r3(ybE - 0.02), z: r3(w - 0.35), r: 0.03, len: 0.12, part: 'bumperR', drum: r3(yF - 0.055), pipe: r3(yF - 0.055) } } : {}),
         prtljaznik: { x: [r3(T + 0.01), g0x], ...(sedan ? {} : { glass: xRoofR }), w: r3(w - 0.22), part: 'trunk' },
         vlecne_kljuke: { f: [N + 0.004, r3(ybE + 0.08), r3(w - 0.25)], r: [T - 0.004, r3(ybE + 0.13), r3(w - 0.45)] },
         lovilci_blata: { x: [r3(a - s.rw - 0.08), r3(Math.max(-b - s.rw - 0.08, T + 0.04))], z: [r3(w - 0.2), w], y: [r3(s.rw + 0.02), r3(Math.max(0.075, s.clr - 0.12))], sill: [r3(sx0 + 0.04), r3(sx1 - 0.04), r3(ybM + 0.01), r3(w - 0.015)], part: 'body' },
