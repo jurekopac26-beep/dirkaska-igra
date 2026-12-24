@@ -80,7 +80,9 @@
     const R = rng(5100), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LN_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), RIVER), props: [], farClip: true, ownTex: [] };
+    // (what stands on the parapets of the lap's bridges, as the braking boards do, stands on their deck, not on the river's bed under it)
+    const overDeck = (x, z) => { const h = nrGround(x, z); if (h > 0) return h; const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 1.2 ? Math.max(h, T.hy[nn.i] - 0.3) : h; };
+    const out = { root, dyn: {}, groundH: overDeck, camFloor: (x, z) => Math.max(nrGround(x, z), RIVER), props: [], farClip: true, ownTex: [] };
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
