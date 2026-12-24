@@ -401,15 +401,28 @@
       const low = (i) => i >= 0 && i < N && (SB.mouthV[si][i] || (srMk && srMk[si][i]));
       for (let i = 0; i < N; i++) if (low(i)) for (let k = -r; k <= r; k++) { const j = i + k; if (j < 0 || j >= N || low(j)) continue; const u = Math.min(1, Math.abs(k) * T.ds / (S.bankRound + T.ds)); f[j] = Math.min(f[j], Math.sin(u * Math.PI / 2)); }   // (a quarter of a sine: level at the top)
       return f; }) : null;
-    const bankH = (i, side) => { const h = bankH0(i, side); return bankEnd ? h * bankEnd[side > 0 ? 1 : 0][i] : h; };
+    // (with it too: inside a tight bend, S.bankInner [[from, to, side]] in metres, where the bank's back would fold over itself, the bank narrower and lower, bankIn 0.15-1; and beside the trodden
+    // stretches the full bank sinks to their height over the same length, trodF 0-1, no step from one sample to the next)
+    const nearF = (src) => { const f = new Float32Array(N), r = Math.ceil(S.bankRound / T.ds); for (let i = 0; i < N; i++) if (src(i)) for (let k = -r; k <= r; k++) if (i + k >= 0 && i + k < N) f[i + k] = Math.max(f[i + k], sstep(r + 1, 0, Math.abs(k))); return f; };
+    const trodF = bankEnd ? trod.map(t => nearF(i => t[i])) : null;
+    const bankIn = bankEnd ? [-1, 1].map(side => { const B = side > 0 ? T.br : T.bl, q = new Float32Array(N).fill(1);
+      const step = (i, d) => { const o = side * (B[i] + d), p = side * (B[i + 1] + d); return (T.px[i + 1] + T.nx[i + 1] * p - T.px[i] - T.nx[i] * o) * T.tx[i] + (T.pz[i + 1] + T.nz[i + 1] * p - T.pz[i] - T.nz[i] * o) * T.tz[i]; };   // (how far along the road the line d behind the barrier goes from sample i to the next)
+      for (const [sa, sb, sd] of S.bankInner || []) if (sd === side) for (let i = T.idx(sStart + sa); i < Math.min(N - 1, T.idx(sStart + sb)); i++) { let k = 1; while (k > 0.15 && step(i, 0.3 + 3.3 * k) < 0.2 * T.ds) k -= 0.05; q[i] = Math.min(q[i], Math.max(0.15, k)); q[i + 1] = Math.min(q[i + 1], q[i]); }
+      const f = new Float32Array(N).fill(1), r = Math.ceil(S.bankRound / T.ds);
+      for (let i = 0; i < N; i++) if (q[i] < 1) for (let k = -r; k <= r; k++) if (i + k >= 0 && i + k < N) f[i + k] = Math.min(f[i + k], lerp(1, q[i], sstep(r + 1, 0, Math.abs(k))));
+      return f; }) : null;
+    const bankH = (i, side) => { const h = bankH0(i, side), si = side > 0 ? 1 : 0; return bankEnd ? h * bankEnd[si][i] * bankIn[si][i] : h; };
     const bankH0 = (i, side) => { if (!(S.snowbanks && SN)) return 0; const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 1), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-      return trod[side > 0 ? 1 : 0][i] ? 0.25 : 0.72 + 0.85 * P.n2(x, z) + 0.3 * (P.n4(x, z) - 0.5); };
+      const full = () => 0.72 + 0.85 * P.n2(x, z) + 0.3 * (P.n4(x, z) - 0.5);
+      if (trodF) return lerp(full(), 0.25, trodF[side > 0 ? 1 : 0][i]);
+      return trod[side > 0 ? 1 : 0][i] ? 0.25 : full(); };
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = T.wAt ? T.wAt(i) : w;
       const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return pad(ms);
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (srMk && srMk[side > 0 ? 1 : 0][i]) return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.05), lift(bar + 0.45, -0.08), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]]);   // (a side road's mouth: the verge low, no bank, no ditch)
       const bk = bankH(i, side), f = bar + 0.3;
-      const be = bankEnd ? bankEnd[side > 0 ? 1 : 0][i] : 1;
+      const be = bankEnd ? bankEnd[side > 0 ? 1 : 0][i] : 1, bi = bankIn ? bankIn[side > 0 ? 1 : 0][i] : 1;
+      if (bk > 0 && bi < 1) { const g = f + (1.6 + 1.7 * be) * bi; return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45 * bi, bk), lift(f + (0.8 + 0.5 * be) * bi, bk * 0.94), lift(f + (1.2 + 1.1 * be) * bi, bk * 0.45), [g, gAt(g) + 0.03]]; }   // (inside a tight bend)
       if (bk > 0 && be < 1) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 0.8 + 0.5 * be, bk * 0.94), lift(f + 1.2 + 1.1 * be, bk * 0.45), [f + 1.6 + 1.7 * be, gAt(f + 1.6 + 1.7 * be) + 0.03]];   // (the rounded end: its back comes in towards the road)
       if (bk > 0) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 1.3, bk * 0.94), lift(f + 2.3, bk * 0.45), [f + 3.3, gAt(f + 3.3) + 0.03]];
       // (S.vergeCut(i, side), off by default: where the ground rises right from the road's edge, the ditch's far side stays under it instead of coming out of the slope in pieces)
@@ -458,7 +471,8 @@
           }
           if (!gv2 && SN) for (const side of [-1, 1]) {   // the snow and slush the ploughs leave on the asphalt along its edges (a ragged strip, wider here and there, none in the mouths)
             const si = side > 0 ? 1 : 0; if (SB.mouthV[si][i] || SB.mouthV[si][j] || (srMk && (srMk[si][i] || srMk[si][j]))) continue;
-            const wd = (q, wq) => { const o = side * wq, x = T.px[q] + T.nx[q] * o, z = T.pz[q] + T.nz[q] * o; return Math.max(0, 0.95 * (P.n4(x, z) - 0.3) + 0.25 * (P.n6(x, z) - 0.5)) + 0.04 * rpHash(q, side + 30); };
+            const wd = (q, wq) => { const be = bankEnd ? bankEnd[si][q] : 1; return be < 1 ? wd0(q, wq) * be * be : wd0(q, wq); };   // (beside a mouth the strip thins out to nothing, no square end on the asphalt: S.bankRound)
+            const wd0 = (q, wq) => { const o = side * wq, x = T.px[q] + T.nx[q] * o, z = T.pz[q] + T.nz[q] * o; return Math.max(0, 0.95 * (P.n4(x, z) - 0.3) + 0.25 * (P.n6(x, z) - 0.5)) + 0.04 * rpHash(q, side + 30); };
             const di = wd(i, wi), dj = wd(j, wj); if (di < 0.05 && dj < 0.05) continue;
             const inC = [0.7, 0.71, 0.74], outC = [0.9, 0.91, 0.95];
             gl.quadUp(Pt(i, side * (wi - di), 0.031), Pt(i, side * wi, 0.031), Pt(j, side * wj, 0.031), Pt(j, side * (wj - dj), 0.031), [inC, outC, outC, inC]);

@@ -266,19 +266,23 @@
 
   // concrete stairs under snow: a step each ~0.5 m along the OSM line (the map's count of steps), the steps' tops on the ground and never
   // going down, the treads snow; a steel handrail on posts each side
-  function stairs(scen, A, st) {
+  // (what the ploughed road and its snow bank cover, up to 3.7 m behind the barrier, is not drawn: no step, no post, no rail on the road; the rail stops at the gap)
+  function stairs(scen, A, st, roadOff) {
     const [a, b, nSteps] = st, gH = A.vrGround, L = Math.hypot(b[0] - a[0], b[1] - a[1]), h = Math.atan2(b[1] - a[1], b[0] - a[0]);
     const up = gH(b[0], b[1]) >= gH(a[0], a[1]), [p0, p1] = up ? [a, b] : [b, a], hh = up ? h : h + Math.PI, nx = -Math.sin(hh), nz = Math.cos(hh);
-    const n = Math.max(2, Math.min(nSteps, Math.round(L / 0.45))), step = L / n, rail = [[], []];
-    let y = gH(p0[0], p0[1]);
+    const n = Math.max(2, Math.min(nSteps, Math.round(L / 0.45))), step = L / n, runs = [], free = (x, z) => roadOff(x, z) >= 3.7;
+    let y = gH(p0[0], p0[1]), rail = null, drawn = 0;
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n, x = p0[0] + (p1[0] - p0[0]) * t, z = p0[1] + (p1[1] - p0[1]) * t, gy = gH(x, z);
-      y = Math.max(y, gy + 0.05); const g = scen.get(x, z);
+      y = Math.max(y, gy + 0.05); if (!free(x, z)) { rail = null; continue; }
+      const g = scen.get(x, z); drawn++;
       A.box(g, x, Math.min(gy, y) - 0.4, z, step + 0.02, y - Math.min(gy, y) + 0.4, 1.6, hh, CONC2, SNOWC, true);
-      if (k % 6 === 0 || k === n - 1) for (const sd of [0, 1]) { const o = sd ? 0.75 : -0.75; rail[sd].push([x + nx * o, y + 0.95, z + nz * o]); A.ouRod(g, [x + nx * o, y, z + nz * o], [x + nx * o, y + 0.95, z + nz * o], 0.025, STEEL, 3); }
+      const last = k === n - 1 || !free(x + (p1[0] - p0[0]) / n, z + (p1[1] - p0[1]) / n), first = !rail;
+      if (first) runs.push(rail = [[], []]);
+      if (k % 6 === 0 || first || last) for (const sd of [0, 1]) { const o = sd ? 0.75 : -0.75; rail[sd].push([x + nx * o, y + 0.95, z + nz * o]); A.ouRod(g, [x + nx * o, y, z + nz * o], [x + nx * o, y + 0.95, z + nz * o], 0.025, STEEL, 3); }
     }
-    for (const r of rail) for (let k = 0; k + 1 < r.length; k++) A.ouRod(scen.get(r[k][0], r[k][2]), r[k], r[k + 1], 0.025, STEEL, 3);
-    return n;
+    for (const run of runs) for (const r of run) for (let k = 0; k + 1 < r.length; k++) A.ouRod(scen.get(r[k][0], r[k][2]), r[k], r[k + 1], 0.025, STEEL, 3);
+    return drawn;
   }
 
   // the zebra: stripes 0.5 m wide, 0.5 m apart across the road, each 3 m along it (on the asphalt, 0.036 m up as at Bangsaen)
@@ -459,7 +463,7 @@
   // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a narrow green core just showing between them, a white cap
   function tykky(g, x, y, z, h, R, A) {
     const la = R() * A.TAU, lean = R() * 0.05, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
-    A.ico(g, x + lx * h * 0.3 + (R() - 0.5) * h * 0.08, y + h * 0.36, z + lz * h * 0.3 + (R() - 0.5) * h * 0.08, h * 0.11, 2.9, R() < 0.5 ? NEEDLE : NEEDLE2, R, 0.3);
+    A.ico(g, x + lx * h * 0.3 + (R() - 0.5) * h * 0.03, y + h * 0.36, z + lz * h * 0.3 + (R() - 0.5) * h * 0.03, h * 0.07, 3.4, R() < 0.5 ? NEEDLE : NEEDLE2, R, 0.3);
     for (let k = 0; k < 4; k++) {
       const f = 0.18 + k * 0.2, r = h * (0.2 - k * 0.035), w = 0.95 + R() * 0.05, col = k === 1 && R() < 0.4 ? RIME : SNOWC;
       A.ico(g, x + lx * h * f, y + h * f, z + lz * h * f, r, 1.25, [col[0] * w, col[1] * w, col[2] * w], R, 0.35);
@@ -658,7 +662,7 @@
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A),
-      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st, roadOff), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
@@ -719,7 +723,7 @@
     trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [9, 19], omit: (x, z) => { const o = !!(PLAN && PLAN.wireOff(x, z)); if (o) PLAN.omitted = (PLAN.omitted || 0) + 1; return o; } },
     bld: { walls: [[0.55, 0.16, 0.12], [0.8, 0.62, 0.3], [0.88, 0.87, 0.83], [0.5, 0.42, 0.34], [0.7, 0.7, 0.68], [0.6, 0.2, 0.15]],
       roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
-    skiers: 50, nets: true, snowbanks: true, bankRound: 9,
+    skiers: 50, nets: true, snowbanks: true, bankRound: 9, bankInner: [[3664, 3700, 1]],
     animals: [],
     keepOut: (push) => { PLAN = plan(push); },
     extra,
