@@ -62,7 +62,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: deli in pogledi | biketraveler | `garaza/*` | #1854, #1857, #1868, #1880, #1881, #1883, #1884 | Ready 7, osnutkov 0 (22. 12.). |
 | Garaža: OSTRI in KUPE X, krilo z žaluzijami in zajemalka z anteno, oba dela vidna (K182, odločitev B) | biketraveler | `garaza/ostri-kupex-oba-2412` | brez PR | v delu 24. 12.; nad `garaza/deli-promet-2-b-2412` (K149), slike na `slike/ostri-kupex-oba-2412`. |
 | Garaža: MALI X antena 2 ob zajemalki 11, KUPE X lok 3/4 s pokrovom s spojlerjem, oba dela vidna (K194) | biketraveler | `garaza/ostri-kupex-oba-2-2412` | brez PR | v delu 24. 12.; nad `garaza/ostri-kupex-oba-2412` (K182), slike na `slike/ostri-kupex-oba-2-2412`. |
-| Garaža: KUPE X krila 5, 6, 9–16 s pokrovom s spojlerjem, noge za spojlerjem, list višje (K205) | biketraveler | `garaza/kupex-krila-spojler-2412` | brez PR | v delu 24. 12.; nad `garaza/ostri-kupex-oba-2-2412` (K194), slike na `slike/kupex-krila-spojler-2412`. |
+| Garaža: KUPE X krila 5, 6, 9–16 s pokrovom s spojlerjem, noge za spojlerjem, list višje (K205) | biketraveler | `garaza/kupex-krila-spojler-2412` | brez PR | končano 24. 12.; nad `garaza/ostri-kupex-oba-2-2412` (K194), slike na `slike/kupex-krila-spojler-2412`. |
 | Zamenljivi deli v garaži za 12 avtov (B1–B12: KUNA, OSA, VRAN, TUR, RIS, VIDRA, MERJASEC, ŠAKAL, OREL, GAMS, ZRCALNI, MRAVLJA) | biketraveler | `deli/mesta-<id>` | #2106 | Zbirni osnutek; na `main` po #2085 (#1766 je na `main`). |
 | Realizem: popravki po progah | biketraveler | `realizem-popravek/*` | #1833, #1842 | Ready 2, osnutkov 0 (22. 12.). |
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #2111, #2112 | Ready 0, osnutkov 2 (22. 12.). |
