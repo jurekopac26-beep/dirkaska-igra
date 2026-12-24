@@ -577,6 +577,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Dvojni naslov »Controls« ostane.
 - **Garaža, višina vrat** (veja `popravek/garaza-vrata-390-2312`): zavesa vrat je dvignjena s 3,47 na 3,90 m, da gre visoko krilo pod njo. Običajni pogled v garažo je skoraj enak, vožnja je enaka. Sliki: `docs/slike/garaza-visina-vrat/prej-potem-vrata.webp` in `prej-potem-obicajno.webp`.
 - **O-23-14 Table, ki jih avto podre.** Na 21 nezamrznjenih dirkališčih stojijo table znotraj ograje, ob cesti, da jih voznik lahko zbije (uporabnik, 23. 12. 2026: »Te table naj bodo znotraj ograje ob cesti da jih voznik lahko zbije«). Vir navedka: `docs/igra.md` (»Znotraj ograje«), commit 5be2376e5; seznam prog: `BB.loose` v `js/core.js`. Zamrznjene proge ostanejo, kot so.
+- **Ella, nizki deli hiš na stebrih** (uporabnik, 23. 12. 2026 zvečer, stran Odločitve, `ella-nizki-stebri`: **B**): pri desetih hišah na strmini dobijo deli do 5 m zidan podstavek, višji ostanejo na stebrih (veja `popravek/sosnova-ella-videz-2312`). Videz je ocena, vira ni. Slika: `docs/slike/dodelava/ella-nizki-stebri-pred-po.webp`.
 - **O-23-15 Zadnji odgovori za nočni golden** (uporabnik, 23. 12. 2026 zvečer, stran Odločitve).
   - Portobelo: daljša proga (3,88 km, zlata 1:30, novi rekordi `portobelo2`); ostanejo ograja bliže, hiše iz OSM in dan dirke C.
   - Ghoufi: dan dirke C (polno).
