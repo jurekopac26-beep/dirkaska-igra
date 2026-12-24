@@ -21,7 +21,7 @@ Vse slike so izza avta, suho, podnevi, 1280×720; pri vsakem mestu isti kader. K
 - **A:** pustimo raven moder pravokotnik čez cesto.
 - **B:** potok teče v enem kosu do broda, voda na cesti ima mehke robove.
 - **Priporočilo: B.** Zdaj je voda videti kot nalepka, potok pa se konča pred cesto. Desno se potok ob robu ceste izgubi in se pokaže šele za ovinkom, ker tam po OSM teče tik ob cesti.
-- **Sprememba:** `js/world-hatubuilico.js:172–187`: voda broda z valovitim robom, prosojnost na robu 0; `:242`: potok kot zvezen trak, širok 2,5 m, ne več prekinjen pri 7,5 m od osi, nasip se tam prekine. Samo videz, brez vpliva na vožnjo.
+- **Sprememba:** `js/world-hatubuilico.js:172–175`: voda broda z valovitim robom, prosojnost na robu 0; `:181–187`: potok kot zvezen trak, širok okoli 2,5 m (zdaj 1,6), ne več prekinjen 7,5 m od ceste; `:242`: nasip se ob brodu prekine. Samo videz, brez vpliva na vožnjo.
 - **Klici:** 106/465 → B 106/492; dež 106/456 → B 106/483.
 
 | zdaj | A | B |
