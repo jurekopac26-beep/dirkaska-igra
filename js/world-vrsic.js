@@ -986,6 +986,16 @@
     /* ---- the building at the top of the run from the police, just past the pass (vrHideout; only in that mode) ---- */
     out.dyn.vrHide = vrHideout({ root, matV, sMat, exclPush, CR });
 
+    /* ---- by OSM (24. 12.): the wayside cross (»Ruski križ«, historic=wayside_cross: a plain wooden cross, its look an estimate; on the flat verge
+       9 m before the real place, which the game's wider road has under the bank) and the boundary stone on the pass (historic=boundary_stone).
+       Both behind the barrier line: nothing to drive into. ---- */
+    {
+      { const [x, z, i] = onSide(sStart + 5904, 1, 0.9), y = vrGround(x, z), g = scen.get(x, z), wood = [0.3, 0.2, 0.12];
+        box(g, x, y, z, 0.18, 3.2, 0.18, T.hd[i], wood, null, true); box(g, x, y + 2.25, z, 1.5, 0.18, 0.18, T.hd[i], wood, null, true); exclPush(x, z, 2); }
+      { const [x, z, i] = onSide(sStart + 12298, 1, 0.7), y = vrGround(x, z);
+        box(scen.get(x, z), x, y, z, 0.3, 0.75, 0.3, T.hd[i], [0.74, 0.73, 0.7], [0.82, 0.81, 0.78], true); exclPush(x, z, 1); }
+    }
+
     /* ---- guardrails where the ground falls away and round the outside of the bends (not in the village), stone parapets round the cobbled hairpins
        and on the bridges; a marker post every ~50 m where there is neither (knockable where it fits: vrsicProps) ---- */
     let nRail = 0;
