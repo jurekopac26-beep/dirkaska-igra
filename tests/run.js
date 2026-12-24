@@ -102,7 +102,7 @@ let nProg = 0;   // (--kratek: how many tracks)
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 // (deli in three parts: the whole took 1198 s there on 22. 12. 2026, a part here 304–374 s of 1026 s together)
-const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'police.test.js': 224, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
+const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'police.test.js': 224, 'police-cv6.test.js': 224, 'police-cv6-2.test.js': 330, 'police-cv6-3.test.js': 155, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
 let memProg = 0;   // (the quick round's memory tests: how many tracks each part drives, below)
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
 // (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
@@ -162,10 +162,18 @@ const RELATED = [
   [/^js\/(game|nalozi-podatke)\.js$/, ['browser/nalaganje-vmes.test.mjs']],   // (another track chosen while one is loading: only the last choice counts)
   [/^js\/data\/|^index\.html$|^maketa-menija\/orodja\/dio2\.mjs$/, ['browser/nalozi-podatke.test.mjs']],   // (the tracks' scenery data loaded only when the track is chosen: js/nalozi-podatke.js, docs/nalaganje-telefon.md)
   [/^js\/world-(prelaz|gore)\.js$/, ['lod-dreves.test.js']],   // (the trees' LOD past 60 m on NIZKA: docs/optimizacija-lod-dreves.md)
+  [/^js\/(core|render)\.js$/, ['boks-praske.test.js']],   // (the side scrapes on the pit road, xtScrape: only a real touch of its walls)
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^js\/(core|render)\.js$|^js\/promet\//, ['promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'browser/promet.test.mjs']],   // (the traffic's own vehicles and their knocks: the bumper, the lamps and the windscreen of every model off head-on, a wheel off when hit at it; #1627)
   [/^js\/core\.js$/, ['dnevnik-udrtin.test.js']],   // (the dents a race leaves for the garage: 60 knocks kept as at most 16 dents that add up to the damage; pregled #1932)
-  [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
+  [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$|^tools\/trki\/brez-dotika\.mjs$/, ['brez-dotika.test.js']],   // (the drive with no touch, bit for bit as before in every physics: Trki C, #1627; tests/lib/brez-dotika.js)
+  [/^js\/core\.js$|^js\/trki\/celo\.js$/, ['celo-zidu.test.js']],   // (Trki C3: head-on into the start of a wall, the pit wall's nose; Realistična only)
+  [/^js\/trki\/|^js\/data\/ograje\.js$/, ['trki.test.js']],   // (Trki C's own files, read by the core: the knocks of Realistična)
+  [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['ograje.test.js']],   // (the barriers' material as data, Trki C1, #1627: js/data/ograje.js in the core's Track; a track's own length changed = its entry measured again)
+  [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['snovi.test.js']],   // (the barrier's answer by its material, Trki C2, #1627: steel, concrete and tyres in Realistična, every other physics and the lean as before; numbers: node tools/trki/snovi.js)
+  [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['drsenje.test.js']],   // (sliding along a barrier: friction by its material and by the pressure on it in Realistična, every other collision mode and no-contact driving as before; numbers: node tools/trki/drsenje.js)
+  [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/world-[^/]+\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['browser/ograje.test.mjs']],   // (the file = the track's world, world.barKind: node tools/trki/barkind.mjs --zapisi <id>; js/core.js: _buildEdges fills Track.ogl / ogr, pregled #2153)
+  [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
@@ -202,6 +210,8 @@ const RELATED = [
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
   [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
+  [/^js\/trki\/splet\.js$/, ['net-core.test.js', 'splet-sporocilo.test.js', 'browser/online-trk.test.mjs']],
+  [/^js\/game\.js$/, ['splet-sporocilo.test.js', 'browser/online.test.mjs', 'browser/online-trk.test.mjs']],   // (the knock's message between two phones: js/game.js netFrame, onNet 'hit' and 'hok', netPlace, read by the test as text; the race's version in the setup)
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],
   [/^js\/sfx\.js$/, ['browser/sound.test.mjs', 'browser/zvok-dirka.test.mjs', 'browser/zvok-telefon.test.mjs', 'browser/zvok-izklopljen.test.mjs', 'browser/okolje.test.mjs']],
   [/^js\/world-riohondo\.js$/, ['browser/zivali.test.mjs']],   // (its animals off the pits' asphalt and the service roads: o.lifeAvoid)
@@ -257,6 +267,7 @@ const RELATED = [
   [/^tests\/lib\/(krog|sim)\.js$/, ['krog.test.js']],   // (the sorting of a change for GitHub's tests, PROGE)
   [/^js\/missions(\.js$|\/)|^css\/missions\.css$/, ['missions.test.js', 'browser/missions.test.mjs']],   // (the special missions: the system and each mission's texts)
   [/^js\/missions\/kit\.js$/, ['m01.test.js', 'browser/m01.test.mjs', 'm49.test.js', 'browser/m49.test.mjs', 'm47.test.js', 'browser/m47.test.mjs', 'm46.test.js', 'browser/m46.test.mjs', 'm19.test.js', 'browser/m19.test.mjs', 'm35.test.js', 'browser/m35.test.mjs', 'm37.test.js', 'browser/m37.test.mjs', 'm48.test.js', 'browser/m48.test.mjs', 'm30.test.js', 'browser/m30.test.mjs', 'm33.test.js', 'browser/m33.test.mjs', 'm53.test.js', 'browser/m53.test.mjs', 'm07.test.js', 'browser/m07.test.mjs', 'm09.test.js', 'browser/m09.test.mjs', 'm43.test.js', 'browser/m43.test.mjs', 'm51.test.js', 'browser/m51.test.mjs', 'm52.test.js', 'browser/m52.test.mjs', 'm54.test.js', 'browser/m54.test.mjs', 'm06.test.js', 'browser/m06.test.mjs', 'm39.test.js', 'browser/m39.test.mjs', 'm50.test.js', 'browser/m50.test.mjs', 'm34.test.js', 'browser/m34.test.mjs', 'm55.test.js', 'browser/m55.test.mjs', 'm10.test.js', 'browser/m10.test.mjs', 'm02.test.js', 'browser/m02.test.mjs', 'm04.test.js', 'browser/m04.test.mjs', 'm08.test.js', 'browser/m08.test.mjs', 'm17.test.js', 'browser/m17.test.mjs', 'm26.test.js', 'browser/m26.test.mjs', 'm11.test.js', 'browser/m11.test.mjs', 'm23.test.js', 'browser/m23.test.mjs', 'm29.test.js', 'browser/m29.test.mjs', 'm40.test.js', 'browser/m40.test.mjs', 'm45.test.js', 'browser/m45.test.mjs']],   // (the missions' shared kit: the fire engine, the fire, the water, the aim; group 3's water, the boat, the skins; group 5's keys, towTrailer, tow, brakes, escort; group 6's ride, herd, trailer, hospital; group 7's road both ways)
+  [/^tests\/lib\/police\.js$/, ['police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the whole runs from the police, one seed at a time)
   [/^tests\/lib\/drive\.js$|^tests\/browser\/misdrive\.mjs$/, ['m39.test.js', 'browser/m39.test.mjs', 'm50.test.js', 'browser/m50.test.mjs', 'm34.test.js', 'browser/m34.test.mjs', 'm55.test.js', 'browser/m55.test.mjs', 'm10.test.js', 'browser/m10.test.mjs', 'm02.test.js', 'browser/m02.test.mjs']],   // (the missions' drivers for the tests)
   [/^js\/zabava(\.js$|\/)|^css\/zabava\.css$/, ['zabava.test.js', 'browser/zabava.test.mjs', 'lang.test.js']],   // (Zabava: the novelties, docs/zabava.md)
   [/^js\/shramba\.js$/, ['browser/share.test.mjs', 'browser/profil.test.mjs']],   // (the saved game kept safe: the profile file and its import go through it)
@@ -440,6 +451,16 @@ if (opt.related) {
   if (opt.files && +process.env.TEST_MEJA_MIN > 0 && list.some(f => /^browser\/memory[245]?\.test/.test(f)) && !process.env.PROGE && !process.env.MEM_PROG) {
     process.env.MEM_PROG = '8'; memProg = 8;
     console.log('browser/memory.test.mjs, memory2, memory4, memory5 (the quick round): 8 tracks each; every track at night');
+  }
+  // the barriers' material, file = world (browser/ograje.test.mjs): besides its standing sample also every track of the changed files, so a
+  // stale entry of a track in a mixed change (code and a track's world) is seen (pregled #2153). PROGE or OGRAJE_PROGE given: as given
+  if (list.includes('browser/ograje.test.mjs') && !process.env.PROGE && !process.env.OGRAJE_PROGE) {
+    const ids = new Set();
+    for (const f of files) {
+      const m = /^js\/(?:tracks\/([a-z0-9]+)\.js|world-([a-z0-9]+)(?:-[a-z0-9-]+)?\.js)$/.exec(f), id = m && (m[1] || m[2]);
+      if (id && require('fs').existsSync(path.join(__dirname, '..', 'js', 'tracks', id + '.js'))) ids.add(id);
+    }
+    if (ids.size) { process.env.OGRAJE_PROGE = [...ids].join(','); if (!opt.list) console.log(`browser/ograje.test.mjs: its sample and ${[...ids].join(', ')} (OGRAJE_PROGE, the changed files)`); }
   }
 }
 if (opt.shard != null) {
