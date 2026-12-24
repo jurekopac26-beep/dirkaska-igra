@@ -5430,7 +5430,7 @@ const World = (function () {
     x.fillStyle = '#f2f2ee'; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#d8262a' : '#f2f2ee'; x.beginPath(); x.moveTo(250 - k * 31, 140 + k * 18.5); x.lineTo(250 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - k * 31, 140 + k * 18.5); x.fill(); }
     x.fillStyle = '#1c5fd6'; x.fillRect(262, 196, 84, 34); x.fillStyle = '#f2f2ee'; x.fillRect(262, 206, 84, 8); x.fillStyle = '#111'; x.fillRect(266, 226, 16, 10); x.fillRect(326, 226, 16, 10);   // the leader
     x.fillStyle = 'rgba(10,12,18,.82)'; x.fillRect(12, 12, 150, 132);
-    const rows = [['1', '7', '#e8e8ee'], ['2', '3', '#1c5fd6'], ['3', '11', '#f2c230'], ['4', '5', '#2fa84f']];   // (the place, the car's colour and its number, as on the start's screen: no names)
+    const rows = [['1', 'AVTO 12', '#e8e8ee'], ['2', 'AVTO 27', '#1c5fd6'], ['3', 'AVTO 8', '#f2c230'], ['4', 'AVTO 35', '#2fa84f']];
     x.font = 'bold 22px Arial, sans-serif'; x.textBaseline = 'middle';
     rows.forEach(([p, nm, col], k) => { const yy = 32 + k * 30; x.fillStyle = '#fff'; x.fillText(p, 22, yy); x.fillStyle = col; x.fillRect(42, yy - 10, 5, 20); x.fillStyle = '#fff'; x.fillText(nm, 54, yy); });
     x.fillStyle = '#d8262a'; x.fillRect(420, 14, 80, 32); x.fillStyle = '#fff'; x.font = 'bold 22px Arial, sans-serif'; x.fillText('LIVE', 432, 31);
