@@ -1,7 +1,7 @@
 """Monte Carlo: js/data/monaco.js, the town round the game's road, from OpenStreetMap and the Copernicus DEM GLO-30 (docs/proge/monaco.md).
   python3 tools/monaco/fetch_osm.py <raw>/osm; python3 tools/monaco/osm_merge.py <raw>/osm <raw>/monaco-osm.json
   node tools/monaco/proga.js . <raw>/track.json; python3 tools/monaco/os_osm.py <raw>/monaco-osm.json <raw>/track.json <raw>/os-osm.json
-  python3 tools/monaco/build.py <raw> js/data/monaco.js [check.png]        (<raw>/dem/glo30.tif: the DEM tile N43 E007)
+  python3 tools/monaco/build.py <raw> js/data/monaco.js [check.png]        (<raw>/dem/glo30.tif: the DEM tile N43 E007; <raw>/worldcover.tif: tools/monaco/fetch_wc.py)
 The game's road follows the circuit's mapped line (os_igra.py), smoothed: at most 3.5 m beside it. The town is shifted by that small
 difference (warp.py), so near the road every point keeps its real side of the road and its real distance from it. Houses are moved whole. Nothing may stand in the road: what would is moved off it or left out."""
 import base64, json, math, os, sys, zlib
@@ -107,6 +107,15 @@ BOXG = sbox(X0 - 400, Z0 - 400, X1 + 400, Z1 + 400)
 seaP = Polygon(to_game(dens(np.vstack([C, C[-1] + v, C[0] + v, C[:1]]), 10))).buffer(0).intersection(BOXG).difference(COR12)
 if isinstance(seaP, MultiPolygon): seaP = max(seaP.geoms, key=lambda g: g.area)
 seaP = seaP.simplify(1.2); SEA_HOLES = len(seaP.interiors); seaP = Polygon(seaP.exterior)
+# past the two ends of the mapped coastline (its data stops there) the sea is where the DEM is at the sea's level, not a straight line out from the ends
+CG = to_game(dens(C, 10)); _, ce = cKDTree(CG).query(np.stack([MX.ravel(), MZ.ravel()], 1)); past = ((ce < 3) | (ce > len(CG) - 4)).reshape(MX.shape)
+DS0 = griddata(GP, dem(RP, DSM), (MX, MZ), method='linear', fill_value=0); wet = past & (DS0 < 0.6); h2 = CELL / 2
+cells = lambda m: unary_union([sbox(gx[i] - h2, gz[j] - h2, gx[i] + h2, gz[j] + h2) for j, i in zip(*np.nonzero(m))]) if m.any() else Polygon()
+seaF = seaP.difference(cells(past & ~wet)).union(cells(wet)).buffer(12).buffer(-20).buffer(8)
+if isinstance(seaF, MultiPolygon): seaF = max(seaF.geoms, key=lambda g: g.area)
+zone = cells(past).buffer(30); seaF = seaF.intersection(zone).union(seaP.difference(zone)).buffer(0.5).buffer(-0.5)      # (the mapped coast itself stays as it is)
+if isinstance(seaF, MultiPolygon): seaF = max(seaF.geoms, key=lambda g: g.area)
+seaF = Polygon(seaF.exterior).simplify(1.2); print('sea past the coastline ends: cells', int(past.sum()), 'wet', int(wet.sum()), 'area km2', round(seaF.area / 1e6, 2))
 print('corridor m2', round(COR.area), round(CORO.area)); print('sea', len(seaP.exterior.coords), 'pts, holes', SEA_HOLES, 'area km2', round(seaP.area / 1e6, 2), 'chain', len(chain), 'of', sum(len(v['n']) for v in cw.values()))
 
 # ---- houses: moved whole (the middle by the map, turned by the map's local turn); off the road, or left out ----
@@ -224,6 +233,7 @@ def PK(t):
     if t.get('amenity') == 'parking' or (t.get('highway') in ('service', 'residential', 'unclassified', 'tertiary') and t.get('area') == 'yes'): return 1
     if t.get('highway') in ('pedestrian', 'footway') or t.get('place') == 'square': return 1 if t.get('surface') == 'asphalt' else 2      # (the esplanade by the harbour is asphalt)
     if t.get('leisure') in ('pitch', 'playground'): return 3
+    if t.get('landuse') == 'construction': return 4
     return None
 paved = []
 TUNP = LineString(G[int(TUN[0]) - 4:int(TUN[1]) + 4]).buffer(44, cap_style=2)      # the hill over the tunnel has its own surface
@@ -239,19 +249,50 @@ for wv in WAYS.values():
     P = to_game(dens(xy(wv['n']), 6))
     if gdist(P).min() < 90: walk.append(LineString(P).buffer((float(t['width']) if str(t.get('width', '')).replace('.', '').isdigit() else 2.0) / 2, cap_style=2, join_style=2))
 walk = unary_union(walk).intersection(AX.buffer(90)).difference(COR).difference(seaP.buffer(13)).difference(unary_union([LineString(P).buffer(max(3.2, w) / 2 + 0.2) for w, P in roads] + [k[0].buffer(0.05) for k in kept] + [q for v, q in paved] + [TUNP]))
-nw = 0
+nw = 0; lone = []; STR_ = unary_union([LineString(P).buffer(max(3.2, w) / 2) for w, P in roads] + [COR] + [q for v, q in paved]).buffer(2.5)      # (a short piece away from every drawn street and paving would lie alone in the ground)
 for g in walk.geoms:
     g = g.buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.25)
     for q in (g.geoms if isinstance(g, MultiPolygon) else [g]):
+        if 8 < q.area < 60 and q.exterior.intersection(STR_).length < 0.5 * q.exterior.length: lone.append(round(q.area)); continue
         if q.area > 8: paved.append((2, Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area > 4]))); nw += q.area
-print('sidewalks m2', round(nw))
+print('sidewalks m2', round(nw), 'alone, left out', lone)
+# ---- the bays of the mapped car parks: white lines, laid out by the outline (OSM has the outline, not the lines): kerbside strips under 3.2 m along (5.5 m bays), to 7 m across (2.5 m),
+# wider ones in rows 5 m deep along the long sides; motorcycle parks 1 m; as many bays as the tag capacity says, where it is given and fits ----
+bays = []
+def bay(t, q):
+    moto = t.get('amenity') == 'motorcycle_parking' or t.get('parking') == 'motorcycle'; R4 = np.array(q.minimum_rotated_rectangle.exterior.coords)[:4]
+    if np.hypot(*(R4[1] - R4[0])) < np.hypot(*(R4[2] - R4[1])): R4 = np.roll(R4, -1, 0)
+    o = R4[0]; u = R4[1] - R4[0]; v = R4[3] - R4[0]; Lr = np.hypot(*u); Wr = np.hypot(*v); u, v = u / Lr, v / Wr; fill = q.area / (Lr * Wr); segs = []; q2 = q.buffer(0.15)
+    def add(a, b):
+        g = LineString([a, b]).intersection(q2)
+        for e in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if e.geom_type == 'LineString' and e.length > 1.0: segs.append(np.array(e.coords)[[0, -1]])
+    if fill < 0.6:      # a strip bent along the road: the lines stand across the road's line
+        i, d, _ = GL.sd(np.array(q.exterior.coords)); ref = i[0]; i = ref + (i - ref + n / 2) % n - n / 2; a, b = i.min(), i.max(); Ls = (b - a) * GL.ds; wd = q.area / Ls; st = 5.5 if wd < 3.2 else 2.5
+        for k in range(int(Ls / st) + 1): add(GL.at([a + k * st / GL.ds], [d.min() - 1])[0], GL.at([a + k * st / GL.ds], [d.max() + 1])[0])
+        return segs
+    st = 1.0 if moto else 5.5 if Wr < 3.2 else 2.5; k = max(1, int(round(Lr / st)))
+    try:
+        cp = int(t.get('capacity', 0)); k = cp if cp and 0.7 * k < cp < 1.3 * k else k
+    except ValueError: pass
+    rows = [(0, Wr)] if Wr < 7 else [(0, 5.0)] if Wr < 13 else [(0, 5.0), (Wr - 5.0, Wr)]
+    for w0, w1 in rows:
+        for j in range(k + 1): add(o + u * Lr * min(max(j / k, 0.002), 0.998) + v * w0, o + u * Lr * min(max(j / k, 0.002), 0.998) + v * w1)
+    return segs
+def PB(t):
+    if under(t) or t.get('building') or t.get('parking') in ('underground', 'multi-storey', 'rooftop'): return None
+    return 1 if t.get('amenity') in ('parking', 'motorcycle_parking') else None
+for v, q, t in polys(PB, 110, 0.5, None):
+    if q.area < 12 or q.area > 2000 or q.distance(AX) > 90: continue
+    c = np.array(q.centroid.coords[0]); sg = [s_ for s_ in bay(t, q) if not TUNP.intersects(LineString(s_)) and not in_house(s_.mean(0))]; bays += sg
+    iq, dq, _ = GL.sd(c); print('bays', t.get('amenity'), t.get('parking'), t.get('capacity'), round(q.area), 'm2 at', round(float(iq[0]) * TR['ds']), 'lat', round(float(dq[0])), 'lines', len(sg))
 # basins of fountains and small ponds: water at the ground's level (the square before the casino)
 basins = [q for v, q, t in polys(lambda t: 1 if (t.get('amenity') == 'fountain' or t.get('natural') == 'water') and not under(t) else None, 160, 0.3, COR4) if 8 < q.area < 900 and not in_house(q.centroid.coords[0])]
 # the paddock side: the outline mapped for the pit building (put up for some weeks a year) and the lines of the pit lane and its exit
 pit_h = [Polygon(to_game(xy(wv['n']))) for wv in WAYS.values() if wv['t'].get('line') == 'yes' and 'pit lane' in wv['t'].get('name', '').lower() and wv['n'][0] == wv['n'][-1]]
 pit_l = [LineString(to_game(dens(xy(wv['n']), 6))).simplify(0.1) for wv in WAYS.values() if wv['t'].get('highway') == 'raceway' and 'stands' in wv['t'].get('name', '')]
 print('basins', [round(b.area) for b in basins], 'pit', [round(p.area) for p in pit_h], [round(l.length) for l in pit_l], 'pit to road', [round(p.distance(COR), 1) for p in pit_h])
-paved.sort(key=lambda a: (a[0] != 2, -a[1].area))      # drawn in this order: paving first, then asphalt and sports grounds over it
+paved.sort(key=lambda a: (a[0] != 4, a[0] != 2, -a[1].area))      # drawn in this order: bare ground of building sites, paving, then asphalt and sports grounds over it
 if os.environ.get('MC_LIST'):
     for v, q in paved:
         c = np.array(q.centroid.coords[0]); iq, dq, _ = GL.sd(c); print('paved', v, round(q.area), 'm', int(iq[0]) * TR['ds'], 'lat', round(float(dq[0])), 'pts', len(q.exterior.coords))
@@ -350,6 +391,28 @@ print('trees', len(trees), 'mapped', mapped, 'lamps', len(lamps))
 LC_ = 7; lw, lh = int((X1 - X0) / LC_) + 1, int((Z1 - Z0) / LC_) + 1; im = Image.new('L', (lw, lh), 0); dr = ImageDraw.Draw(im)
 for v, q, t in sorted(greens, key=lambda g: -g[1].area): dr.polygon([((x - X0) / LC_, (z - Z0) / LC_) for x, z in q.exterior.coords], fill=int(v))
 LCA = np.array(im, np.uint8)
+# where the map says nothing (no green, paving, street, house, sea): ESA WorldCover 2021 v200 (10 m, CC BY 4.0): trees and shrubs 2, grass 1
+WCD = rasterio.open(os.path.join(raw, 'worldcover.tif')); WCA = WCD.read(1)
+lx, lz = np.meshgrid(X0 + (np.arange(lw) + 0.5) * LC_, Z0 + (np.arange(lh) + 0.5) * LC_); LP = np.stack([lx.ravel(), lz.ravel()], 1)
+wr, wc_ = rasterio.transform.rowcol(WCD.transform, *latlon(LP)[::-1]); wr, wc_ = np.asarray(wr, int), np.asarray(wc_, int); okw = (wr >= 0) & (wc_ >= 0) & (wr < WCA.shape[0]) & (wc_ < WCA.shape[1])
+cov = np.zeros(len(LP), int); cov[okw] = WCA[wr[okw], wc_[okw]]; veg = np.where((cov == 10) | (cov == 20), 2, np.where(cov == 30, 1, 0))
+TOWN = STRtree([k[0] for k in kept] + [q for v, q in paved] + [LineString(P).buffer(max(3.2, w) / 2 + 1) for w, P in roads] + [seaP.buffer(4)])
+take = np.nonzero((veg > 0) & (LCA.ravel() == 0) & (gdist(LP) < 650))[0]; take = take[[len(TOWN.query(Point(LP[k]), predicate='intersects')) == 0 for k in take]]
+LCA.ravel()[take] = veg[take]; print('land cover from WorldCover: cells', len(take), 'trees and shrubs', int((veg[take] == 2).sum()))
+if os.environ.get('MC_LIST'):
+    q, dq, _ = GL.sd(LP[take]); near = np.abs(dq) < 60
+    for a in range(0, n, 25):
+        for sd in (-1, 1):
+            m = near & (np.abs(q - a - 12) < 12.5) & (np.sign(dq) == sd)
+            if m.any(): print('green', int(a * TR['ds']), 'R' if sd > 0 else 'L', int(m.sum()), end=' | ')
+    print()
+
+# trees where WorldCover has tree cover within 120 m of the road: one to about 100 m2
+r2 = np.random.RandomState(2021); nt = len(trees); PAV = unary_union([q for v, q in paved] + [LineString(P).buffer(max(3.2, w) / 2 + 0.8) for w, P in roads])
+for k in take[(cov[take] == 10) & (gdist(LP[take]) < 120)]:
+    p = LP[k] + r2.uniform(-3, 3, 2)
+    if r2.rand() < 0.5 and tree_ok(p) and not PAV.contains(Point(p)): trees.append((p[0], p[1], 2 if r2.rand() < 0.35 else 0))
+print('trees by WorldCover', len(trees) - nt)
 
 # ---- the horizon: the highest ground seen from the town's middle, by direction (beyond 900 m, to 14 km) ----
 ctr = G.mean(0); NA = 96; ring = []
@@ -381,7 +444,7 @@ while i < len(fl):
     while j < len(fl) and fl[j] == fl[i] and j - i < 9999: j += 1
     rle += [int(fl[i]), j - i]; i = j
 D['lc'] = dict(x0=round(X0, 1), z0=round(Z0, 1), nx=lw, nz=lh, cell=LC_, rle=rle)
-D['sea'] = flat(ring_of(seaP))
+D['sea'] = flat(ring_of(seaF))
 D['bld'] = []
 for g, h, kind, over in sorted(kept, key=lambda k: (round(k[0].bounds[0]), round(k[0].bounds[1]))):
     P = ring_of(g); x0, z0 = q1(P[:, 0].min()), q1(P[:, 1].min()); D['bld'].append([x0, z0, q1(h), kind + (8 if over else 0), flat(P, x0, z0)])
@@ -390,6 +453,7 @@ D['steps'] = [[q1(w), flat(P)] for w, P in steps]
 D['walls'] = [[v, flat(P)] for v, P in walls]
 D['pools'] = [flat(ring_of(q)) for v, q in pools]
 D['paved'] = [[v, flat(ring_of(q))] + [flat(np.array(h.coords)[:-1]) for h in q.interiors] for v, q in paved]
+D['bays'] = [q1(c) for s_ in bays for p in s_ for c in p]
 D['basins'] = [flat(ring_of(q)) for q in basins]
 D['pit'] = dict(h=[flat(ring_of(p)) for p in pit_h], l=[flat(l.coords) for l in pit_l])
 D['piers'] = [[k, flat(ring_of(p))] for k, p in piers]
@@ -401,10 +465,11 @@ D['cross'] = [int(round(c)) for c in cross]
 D['far'] = dict(na=NA, r=FR[:-1], lo=0, step=fstp, base=0, b64=base64.b64encode(np.clip(np.round(FH / fstp), 0, 255).astype(np.uint8).tobytes()).decode())
 D['ring'] = dict(x=round(float(ctr[0]), 1), z=round(float(ctr[1]), 1), na=NA, t=[round(r, 4) for r in ring])
 HEAD = """/* Monte Carlo (theme 'monaco'): the town round the road for js/world-monaco.js. GENERATED by tools/monaco/build.py (docs/proge/monaco.md):
-   OpenStreetMap (ODbL) shifted by at most a few metres to the game's smoothed road, Copernicus DEM GLO-30 for the ground. Lengths in decimetres, x east, z south.
+   OpenStreetMap (ODbL) shifted by at most a few metres to the game's smoothed road, Copernicus DEM GLO-30 for the ground,
+   ESA WorldCover 2021 (CC BY 4.0) for the trees, shrubs and grass that OpenStreetMap does not have. Lengths in decimetres, x east, z south.
    dem: the ground (bytes * step m above the sea, 14 m cells); lc: land cover (7 m cells, run-length: 0 town, 1 lawns and gardens, 2 woods,
    3 beach, 4 rock); sea: the sea's outline; bld [x0, z0, height, kind (0 house, 1 church, 2 tower, 3 roof, 4 diving tower; +8 over the tunnel), outline from
-   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; paved [1 asphalt yard or parking, 2 stone paving, 3 pitch or playground, ring, holes...]; piers
+   x0, z0]; roads [width, line]; steps [width, line]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 town wall, 5 cliff, line]; pools; paved [1 asphalt yard or parking, 2 stone paving, 3 pitch or playground, 4 bare ground of a building site, ring, holes...]; bays: the lines of parking bays [x, z, x, z]; piers
    [1 breakwater, outline]; boats x, z, length, heading (degrees); trees x, z, kind (0 broadleaf, 1 palm, 2 pine); lamps x, z; furn x, z, kind (0 bollard, 1 bench, 2 bus shelter, 3 flagpole, 4 fountain, 5 statue, 6 litter bin, 7 planter); basins: water of fountains and ponds; pit: h the outline mapped for the pit building, l the pit lane's lines; cross: zebra crossings, whole metres along the lap from the start line; ring: the
    horizon (the tangent of the highest ground's angle by direction, from x, z). */
 """
@@ -413,7 +478,7 @@ print('bytes', os.path.getsize(out), {k: (len(v) if isinstance(v, list) else len
 if png:
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     f, ax = plt.subplots(figsize=(22, 14)); ax.imshow(DEMG, extent=(X0, X1, Z1, Z0), cmap='terrain', alpha=0.35, vmin=-40, vmax=250)
-    ax.fill(*np.array(seaP.exterior.coords).T, color='#8fc4e8', alpha=0.8)
+    ax.fill(*np.array(seaF.exterior.coords).T, color='#8fc4e8', alpha=0.8)
     for v, q, t in greens: ax.fill(*np.array(q.exterior.coords).T, color='#7fbf6a' if v == 1 else '#3f8f3f' if v == 2 else '#e8d8a0', alpha=0.7)
     for k, p in piers: ax.fill(*np.array(p.exterior.coords).T, color='#888')
     for g, h, kind, over in kept: ax.fill(*np.array(g.exterior.coords).T, color='#c0392b' if over else plt.cm.copper_r(min(1, h / 60)), lw=0.2, ec='k')

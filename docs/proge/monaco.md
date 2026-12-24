@@ -6,25 +6,26 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 
 - **Os in višine**: os je relacija dirkališča iz OpenStreetMap (148194), višine so iz javnega modela IGN RGE ALTI (mediana treh točk čez cesto na vsakih 5 m, v predoru ravna črta med ustjema, nato glajenje). Vrednosti izračuna `tools/monaco/os_igra.py`. Cesta teče od 1,1 do 43,0 m nad morjem, najstrmejši klanec je +10,2 %, spust −8,8 %. Zaradi nove osi so nove še medalje, `recId`, `monaco2`, lega predora, znakov, tabel pred zaviranjem in imen krajev.
 - **Kaj se ni spremenilo**: širina ceste, število krogov in fizika vožnje.
-- **Mesto ob progi** (`js/world-monaco.js`, podatki `js/data/monaco.js`, orodje `tools/monaco/`): po podatkih OpenStreetMap so postavljeni obala in pristanišče z vodo, 32 pomolov in 699 čolnov na privezih, 1045 stavb po pravih obrisih (višina iz števila nadstropij ali oznake višine pri 402 stavbah, pri 643 ocenjena iz vrste in velikosti), 456 ulic, 105 stopnic, 48 zidov, 20 bazenov, parki in 1189 dreves (278 kartiranih posamezno, druga posejana v kartirane parke in vrtove), 20 kartiranih svetilk. Relief pobočij nad mestom in obzorje sta iz Copernicus DEM GLO-30.
+- **Mesto ob progi** (`js/world-monaco.js`, podatki `js/data/monaco.js`, orodje `tools/monaco/`): po podatkih OpenStreetMap so postavljeni obala in pristanišče z vodo, 32 pomolov in 699 čolnov na privezih, 1045 stavb po pravih obrisih (višina iz števila nadstropij ali oznake višine pri 402 stavbah, pri 643 ocenjena iz vrste in velikosti), 456 ulic, 105 stopnic, 48 zidov, 20 bazenov, parki in 1265 dreves (278 kartiranih posamezno, 76 iz satelitske pokrovnosti tal ESA WorldCover na mestih, kjer jih OpenStreetMap nima, druga posejana v kartirane parke in vrtove), 20 kartiranih svetilk. Relief pobočij nad mestom in obzorje sta iz Copernicus DEM GLO-30.
 - **Upogib na os igre**: preslikava `tools/monaco/warp.py` ostaja v orodju, a je po novi osi skoraj ničelna, ker sta os igre in os iz OpenStreetMap isti; razdalje stran od proge so prave. Stavbe, ki bi segle v pas ceste (11), v drugo stavbo (14) ali v vodo (1), so izpuščene, 23 jih je malo odmaknjenih.
 - **Predor**: pobočje nad cevjo teče po javnem višinskem modelu, z barvo po rabi tal; stene imajo svetilna telesa in sij. Ko je avto v predoru, strop in pobočje povsem zbledita (kamera za avtom).
-- **Tla ob cesti**: asfalt sega do pločnika ob ograji, pločnik ima robnik. Pločniki, trgi, asfaltne ploščadi, zelenice in vodnjaki so po obrisih iz OpenStreetMap (72 ploskev).
-- **Boksi**: stavba in pas boksov sta po obrisu iz OpenStreetMap; višina (7,4 m), odprtine in širina pasu (5 m) so ocena.
+- **Tla ob cesti**: asfalt sega do pločnika ob ograji, pločnik ima robnik. Pločniki, trgi, asfaltne ploščadi, zelenice in vodnjaki so po obrisih iz OpenStreetMap (67 ploskev; dve sta gradbišči z golo zemljo).
+- **Boksi**: stavba in pas boksov sta po obrisu iz OpenStreetMap; **višina je približna** (7,4 m), ocena so tudi odprtine in širina pasu (5 m). V resnici stavba stoji samo ob dirki; ostane, ker je dan dirke A privzet (odločeno 24. 12. 2026).
 - **Noč in dež**: okna stavb in svetilke ponoči svetijo; v dežju veljajo skupne nastavitve igre.
 - **Imena krajev** (samo zemljepisna ali opisna): Sainte Dévote, Avenue d'Ostende, Dolgi levi, Place du Casino, Avenue des Spélugues, Velika lasnica, Portier, Predor, Nouvelle Chicane, Quai des États-Unis, Piscine, Ovinek ob pristanišču, Zadnji ovinek. Imena hotelov, lokalov in oseb so iz proge odstranjena.
 - **Sponzorske table** starega sveta se v novem ne rišejo.
 - **Prehodi za pešce in nadstreški**: 22 prehodov je na mestih iz OpenStreetMap; stavbe z oznako `building=roof` so narisane kot nadstreški na stebrih (višina 4,5 m je ocena).
 - **Dan dirke** (`js/world-monaco-dan.js`, `?monacodan=A|B|C|0`, privzeto A): ulice, ki se po OpenStreetMap stikajo s progo, so zaprte. **A**: 32 zapor, 133 pregrad, 64 stožcev, 4 nadstreški, 2 kombija, 32 redarjev, brez gledalcev. **B**: A in še 6 nadstreškov, 7 tribun in 75 gledalcev. **C**: samo 32 zapor in 15 redarjev. **0**: nič. Da se za dirko postavijo tribune, boksi in ograje, je po članku »Circuit de Monaco« (Wikipedia); leg tribun in števila redarjev vir ne navaja, zato so lege ocena (vprašanje 5).
-- **Meni**: slika proge (suho, dež), prelet in zemljevid od zgoraj so posneti iz novega sveta (`maketa-menija/orodja`: `dio2.mjs`, `flyover.mjs`, `routes.py`, `wide_map.py`). Okolica na zemljevidu je naslikana po rabi tal in višinah kot pri drugih progah; mesto iz igre je nanjo položeno v pasu 420 m ob progi. Slika, prelet, zemljevid, obris, število ovinkov in višine v meniju kažejo **pravo os**; višina štarta 3,7 m je iz RGE ALTI (odmik višin 0). Različici sta suha in deževna, nočne orodja ne delajo. Posnetek iz helikopterja (`heli-monaco.*`) še kaže **staro os** (vprašanje 7).
+- **Meni**: slika proge (suho, dež), prelet in zemljevid od zgoraj so posneti iz novega sveta (`maketa-menija/orodja`: `dio2.mjs`, `flyover.mjs`, `routes.py`, `wide_map.py`). Okolica na zemljevidu je naslikana po rabi tal in višinah kot pri drugih progah; mesto iz igre je nanjo položeno v pasu 420 m ob progi. Slika, prelet, zemljevid, obris, število ovinkov in višine v meniju kažejo **pravo os**; višina štarta 3,7 m je iz RGE ALTI (odmik višin 0). Različici sta suha in deževna, nočne orodja ne delajo. Posnetek iz helikopterja (`heli-monaco.*`) je posnet znova po pravi osi (`heli.mjs`, suho, podnevi).
 
 ## Meritve (24. 12. 2026)
 
 - **Os igre proti OpenStreetMap** (`tools/monaco/os_osm.py`): mediana odmika 0,2 m, 90. percentil 0,3 m, največ 3,5 m (prej 26, 149 in 239 m).
 - **Vožnja** (simulacija, 2 kroga, 13 avtov): 36 dirk na novi osi (suho in mokro, tri semena, šest avtov igralca) in po zadnjem glajenju višin še 4; v vseh je vseh 13 avtov v cilju, brez reševanj. Serijski relijski avto na samodejni vožnji potrebuje 191,5 s suho in 225,8 s mokro; zlata medalja je ta čas z enim odstotkom rezerve (193 in 228 s).
-- **Zmogljivost** (visoka kakovost, kamera za avtom, končna koda): brez tekmecev največ 175 klicev risanja in 749 tisoč oglišč (33 mest na krogu suho; dež in noč na 14 mestih), s **polno dirko** (13 avtov pred kamero, 12 mest, suho in dež) največ 271 klicev in 805 tisoč oglišč. Meji sta 300 in 900 tisoč.
+- **Zmogljivost** (visoka kakovost, kamera za avtom, končna koda): brez tekmecev največ 184 klicev risanja in 812 tisoč oglišč suho (18 mest), 189 in 824 tisoč v dežju, 191 in 809 tisoč ponoči (po 8 mest). S **polno dirko** (13 avtov pred kamero, 12 mest): suho 282 in 886 tisoč, dež 286 in 894 tisoč, dež ponoči **304** in 888 tisoč. Meji sta 300 in 900 tisoč: klici jo v dežju ponoči presežejo za 4 na enem mestu (1180 m), drugod je največ 289. Na istem mestu jih je bilo 304 že pred zadnjimi popravki; takrat to ni bilo izmerjeno.
 - **Pregled risanja**: cel krog po ~100 m v suhem, 14 mest v dežju in ponoči, 10 mest v nasprotni smeri. Cesta je sklenjena, stavb na njej ni.
-- **Odprto: tempo dveh avtov** (`tests/fleet.test.js`, del 9): PANTER 6 je na novi osi v krogu 2,52 % hitrejši od KAZE RS (na stari 2,05 %), meja testa je 2,5 %; SOKOL R −0,57 %. Test je zato rdeč. Avta in meje ta veja ne spreminja; odločitev je odprta.
+- **Tempo dveh avtov** (`tests/fleet.test.js`, del 9): PANTER 6 je na novi osi v krogu 2,52 % hitrejši od KAZE RS (na stari 2,05 %), SOKOL R 0,57 %. Splošna meja testa ostane 2,5 %; samo za Monako je 2,55 % (odločeno 24. 12. 2026), razlog in izmerjena vrednost sta zapisana v testu. Avta nista spremenjena.
+- **Sila klanca** (`gradeForce`) ostane izklopljena. Izmerjeno samo lokalno, drugi leteči krog, brez nje / z njo: KOLIBRI suho 116,48 / 116,93 s, mokro 125,62 / 125,86 s; KAZE RS suho 97,93 / 97,95 s, mokro 115,91 / 115,81 s. Slika istega klanca: `docs/slike/monaco/klanec-sila-ab.webp`.
 
 ![Stara os proge (do 24. 12. 2026) in os po OpenStreetMap](../slike/monaco/os-igra-osm.webp)
 
@@ -40,7 +41,7 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 
 ![Palme in svetilke ob ograji, noč: A, B](../slike/monaco/ab-pomol-noc.webp)
 
-5. **Dan dirke.** **A** (zdaj): zapore, pregrade, redarji, brez gledalcev. **B**: še tribune s 75 gledalci na ocenjenih legah. **C**: samo zapore in 15 redarjev. **Brez**.
+5. **Dan dirke.** Odločeno 24. 12. 2026: **A**. **A**: zapore, pregrade, redarji, brez gledalcev. **B**: še tribune s 75 gledalci na ocenjenih legah. **C**: samo zapore in 15 redarjev. **Brez**.
 
 ![Dan dirke: A, B, C](../slike/monaco/dan-dirke-abc.webp)
 
@@ -66,11 +67,14 @@ Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 ![Dež](../slike/monaco/smeri-dez.webp)
 ![Noč](../slike/monaco/smeri-noc.webp)
 
-7. **Posnetek iz helikopterja** (`assets/maps/heli-monaco.*`) še kaže stari svet. **A**: posname se znova iz novega sveta. **B**: ostane.
+7. **Posnetek iz helikopterja** (`assets/maps/heli-monaco.*`). Narejeno 24. 12. 2026: posnet znova po pravi osi in iz novega sveta. 12 sličic:
+
+![Helikopter po pravi osi](../slike/monaco/meni-helikopter.webp)
+
 8. **Prelet pred startom** (tema 2.0) za Monako ni narejen. **A**: počaka na 2.0. **B**: naredi se zdaj.
 9. **Stara vrstica o Monaku v zamrznjenem delu `README.md`** opisuje stari svet. **A**: ostane do odmrznitve. **B**: prepiše se zdaj.
 
-10. **Stavba boksov.** V resnici stoji samo nekaj tednov na leto. **A** (zdaj): stoji. **B**: je ni (vidi se prazna ploščad).
+10. **Stavba boksov.** V resnici stoji samo nekaj tednov na leto. Odločeno 24. 12. 2026: ostane; njena višina je približna.
 
 ## Razlike proti resničnemu kraju
 
@@ -88,19 +92,29 @@ Cela proga je pregledana po ~100 m iz kamere za avtom, od najbolj vidne razlike.
 8. Teren skozi cesto (1220–1270 m) in podvojen robnik otoka v lasnici → odpravljeno.
 9. Ulice, ki so se končale v praznem → odstranjene.
 
-**Še odprto:**
+10. Gradbišči ob ~370 in ~3290 m (`landuse=construction`, 523 in 364 m²) kot siva ploščad → gola zemlja in gramoz.
+11. Gola pobočja, kjer OpenStreetMap nima rabe tal → zelenje in 76 dreves, kjer jih kaže ESA WorldCover 2021 (10 m).
+12. Oporni zidovi in strmine z velikimi enakimi ploščami (1950, 2150 m) → droben zložen kamen.
+13. Kartirana parkirišča brez črt (1900–2100, 2500–2700 m levo) → 223 črt parkirnih mest; obris je kartiran, razdelitev na mesta je po običajni meri.
+14. Nazobčan rob tlaka in temni trikotniki ob obali → rob obale po višinskem modelu, tlak nad mrežo tal. Ob vhodu v predor (~1530 m) ostane nekaj majhnih temnih trikotnikov.
+15. Osamljeni kosi pločnika brez povezave (650 m levo in še 6) → izpuščeni.
+
+![Pred in po: 330, 650, 1530, 1900 m](../slike/monaco/podrobnosti-suho.webp)
+
+Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 1900 in 1180 m:
+
+![Dež in noč](../slike/monaco/podrobnosti-dez-noc.webp)
+
+**Še odprto** (in zakaj):
 
 1. Velike prazne ploščadi: 0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno. V podatkih za opremo ni vira (vprašanje 3).
 2. Rdeče-beli robniki so ob skoraj vseh ovinkih; v resnici naj bi bili krajši. Točnih leg v podatkih ni.
 3. Pročelja so ravna, brez balkonov in arkad; različica B je pod stikalom `?mcb=1` in čaka na odločitev.
-4. Gola siva pobočja: 2250 m desno (`landuse=construction`), 250 in 350 m desno.
-5. Oporni zidovi z velikimi enakimi ploščami (1950, 2150 m desno).
-6. Palme in svetilke ob ograji niso kartirane (vprašanje 4).
-7. Parkirana vozila ob cesti: kartirana parkirna mesta 1900–2100 m levo (11 % površine ob progi) in 2500–2700 m levo (3 %) niso narisana.
-8. Ograja je povsod enaka mreža, čolni so preprosti in enakih vrst.
-9. Nazobčan rob tlaka ob obali (1550 m levo) in kratek nenavaden kos pločnika (650 m levo).
-10. Višine 643 od 1045 stavb in oblike streh so ocena.
-11. Križišča, robniki in črte na stranskih ulicah niso izrisani posebej.
+4. Goli pobočji na 250 in 2250 m desno: tudi ESA WorldCover tam ne kaže rastja, drugega vira ni.
+5. Palme in svetilke ob ograji niso kartirane (vprašanje 4).
+6. Ograja je povsod enaka mreža, čolni so preprosti in enakih vrst; vira za vrste ni.
+7. Višine 643 od 1045 stavb in oblike streh so ocena; podatka o višini ni.
+8. Križišča, robniki in črte na stranskih ulicah niso izrisani posebej; vira za črte ni.
 
 ## Približki in nepreverjeno
 
@@ -109,8 +123,9 @@ Cela proga je pregledana po ~100 m iz kamere za avtom, od najbolj vidne razlike.
 - Pločniki so široki 2 m, ker širine v podatkih ni; umaknjeni so 13 m od morja in ob predoru.
 - Ulice so dvignjeni trakovi na terenu; križišča in konci niso izrisani posebej.
 - Stari svet ostane v `js/world.js` kot rezerva, kadar podatki `js/data/monaco.js` niso naloženi (testi brez brskalnika).
-- Meni s progo ni bil odprt v brskalniku (proga je `test: true`). Kapljice dežja se vidijo tudi v predoru, ker pokrov tam zbledi.
-- Varovalka `tests/testne-proge.test.js` je rdeča (spremenjene datoteke zamrznjene proge); ni obidena.
+- Razdelitev parkirišč na mesta je po običajni meri, ne kartirana. Drevesa iz ESA WorldCover stojijo na celicah 10 m, ne na izmerjenih legah.
+- Kapljice dežja se vidijo tudi v predoru, ker pokrov tam zbledi.
+- Referenca varovalke zamrznjenih prog (`tests/golden/testne-proge.json`) je osvežena samo za Monako, z orodjem in zapisanim razlogom (posodobitev je uporabnik izrecno odobril 24. 12. 2026).
 
 ## Posnetki na novi osi (prej / potem)
 
@@ -136,5 +151,5 @@ Cela proga je pregledana po ~100 m iz kamere za avtom, od najbolj vidne razlike.
 - Višine ceste: IGN, RGE ALTI, Licence Ouverte / Etalab 2.0.
 - Relief: Copernicus DEM GLO-30.
 - Dan dirke (samo dejstva): Wikipedia, »Circuit de Monaco«, CC BY-SA 4.0.
-- Okolica na menijskem zemljevidu: ESA WorldCover 2021 (CC BY 4.0), Terrain Tiles (javna domena).
+- Rastje, kjer ga OpenStreetMap nima, in okolica na menijskem zemljevidu: ESA WorldCover 2021 (CC BY 4.0), Terrain Tiles (javna domena).
 - Zapis z licencami: `README.md`, »Zasluge« (`docs/zasluge/monaco.md`).
