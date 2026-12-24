@@ -14,3 +14,9 @@ Kratke opombe k skupni kodi šip (`js/core.js`, `PANE`, `panesOf`, `paneStep`, `
 Garaža (`js/garaza-detajl/osnova.js`): za vozilo s praznim seznamom šip se razpoke stekla ne rišejo, ne po škodi cone ne po starem zapisu »steklo-…« v shranjeni škodi.
 
 Zvok (`js/sfx.js`, datoteko spreminja samo jure.kopac26; tukaj ni spremenjena): predlog ene vrstice, da zvoka razbitega stekla pri vozilih s praznim seznamom ni: `const wo = Core.panesOf && !Core.panesOf(c.m).length ? null : c.winOut;` namesto `const wo = c.winOut;`.
+
+## Test in spoji (K232, 24. 12. 2026)
+
+- `tests/sipe-vsa-vozila.test.js`, 8. del, primerja z osnovo samo, če je nastavljen `SIPE_BASE`. Osnova je isto drevo brez K219: za to vejo `193896888`, po spoju z drugimi vejami šip isti spoj brez te veje.
+- `sipe/srsen-hudournik-2412` (K211): njeni preverbi »no list of panes of their own (the four groups …)« in »the rule on the state nothing draws: one a big knock, all four out …« veljata za vozilo brez seznama. Tukaj je razdelek 5b usklajen s praznim seznamom, druge tri preverbe K211 so prenesene nespremenjene.
+- Ob spoju s to vejo v `js/cars/srsen.js`, `js/cars/hudournik.js` in v testu (5b) obdrži stran z `sipe: []`; njen `docs/sipe-tabela.md` gre zraven, besedilo »brez seznama« v njem popravi v »prazen seznam«.

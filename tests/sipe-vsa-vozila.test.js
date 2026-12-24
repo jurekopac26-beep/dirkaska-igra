@@ -288,6 +288,31 @@ function drive(K, tid, secs) {
   console.log('     (from the nose: ' + rows.join('; ') + ')');
 }
 
+// 5b. K211 (#2098): the SRŠEN 3 and the HUDOURNIK 26, the two Formula cars. Neither has glass in truth (an open cockpit under a halo, no
+// windscreen, no aero screen, no side or rear window), so neither gets a pane added: an empty list (K219, part 8), and their bodies as the
+// game builds them (the outer shell and the inner block, Normalni and Visoki) have not one triangle in a glass colour. (K232: from
+// sipe/srsen-hudournik-2412, where these cars had no list and the core's four old groups; its two checks of that are the empty list's here)
+{
+  const BARE = ['srsen', 'hudournik'], BIG = C.PANE.big + 0.2, byId = (id) => C.MODELS.find(M => M.id === id);
+  check('K211: the two Formula cars have no glass, so an empty list and no pane', BARE.every(id => byId(id) && Array.isArray(byId(id).panes) && !byId(id).panes.length && !C.panesOf(byId(id)).length), few(BARE.filter(id => !byId(id) || C.panesOf(byId(id)).length)));
+  const noGlassParts = BARE.filter(id => { const M = byId(id), m = (M && M.def && M.def.mounts) || null; return !m || !m.barva || !!m.zatemnitev; });
+  check('K211: no place for the garage\'s glass on them (the mounts name no window tint, zatemnitev)', !noGlassParts.length, few(noGlassParts));
+  let R = null; try { R = require('./lib/deli-geo.js').loadRender(C).Render; } catch (e) { R = null; }
+  const glassOf = (id, hi) => { const T = R.kitTry(id, null, {}, hi); if (!T || T.status !== 'ok') return -1; const c = T.geo.attributes.color.array; let g = 0;
+    const is = (o) => (Math.abs(c[o] - 0.1) < 0.02 && Math.abs(c[o + 1] - 0.13) < 0.02 && Math.abs(c[o + 2] - 0.19) < 0.02) || (Math.abs(c[o] - 0.04) < 0.02 && Math.abs(c[o + 1] - 0.05) < 0.02 && Math.abs(c[o + 2] - 0.08) < 0.02);   // (the renderer's glass colours, findGlass)
+    for (let o = 0; o < c.length; o += 9) if (is(o) && is(o + 3) && is(o + 6)) g++; return g; };
+  const cnt = R ? BARE.map(id => [id, glassOf(id, 0), glassOf(id, 1)]) : [];
+  check('K211: their bodies as built have no glass triangle (the renderer\'s glass colours; Normalni and Visoki)', !!R && cnt.every(q => q[1] === 0 && q[2] === 0), cnt.map(q => q.join(' ')).join('; '));
+  const ctl = R ? glassOf('kolibri', 0) : 0;
+  check('K211: the same count finds the Kolibri\'s glass (the check sees glass where there is some)', ctl > 0, ctl + ' triangles');
+  const rule = [];
+  for (const id of BARE) { const M = byId(id); if (!M) continue;
+    for (const [nm, u, w] of [['nose', 1, 0], ['tail', -1, 0], ['left', 0, -1], ['right', 0, 1]]) { const c = car(C, M); let p = 0;
+      for (let k = 0; k < 4; k++) { knock(C, c, BIG, u, w); if (c.pane.out.length || c.pane.n || C.paneG(c).some(v => v)) p++; }
+      if (p || !(c.dmg > 0) || c.dmg >= C.PANE.end || wheelOff(c) || (c.wreck && c.wreck.out)) rule.push(`${id} ${nm}: ${p} with a pane, at ${(c.dmg * 100).toFixed(0)} %`); } }
+  check('K211: four big knocks from each side: no pane and none counted, the damage below 70 %, no wheel off, the car driving', !rule.length, few(rule));
+}
+
 // 6. the vehicles one by one (#2098 K135: the panes each of them really has, counted on its body; the order by where the blow lands)
 {
   // id: its panes in the order of its list; then the first pane out for a blow on the nose, the tail, the left, the right
@@ -313,10 +338,11 @@ function drive(K, tid, secs) {
 // 8. K219 (#2098): the vehicles with no glass at all (the kart MRAVLJA, the open single-seaters SRŠEN 3 and HUDOURNIK 26: no
 // glass triangle on their bodies) have an empty list: no pane, none counted, no group out for the garage's list of the damage (paneG;
 // js/game.js skodaOf: tests/browser/garaza-detajl.test.mjs) whatever the old groups (c.winOut) say; they are wrecked by the same knocks as
-// before. Every other vehicle: the same to the last bit, the panes too, as the copy this change started from (K219_BASE: SIPE_BASE if
-// given, else that commit taken out of git into a temporary folder; a clone without that commit: not compared, said so)
+// before. Every other vehicle: the same to the last bit, the panes too, as the copy this change started from, compared only with SIPE_BASE
+// set (K232: no commit written here, else the test fails on every merge with a branch that changes another vehicle's panes on purpose).
+// The base must be the tree without this change alone: for this branch 193896888; after a merge the same merge without this branch:
+//   git worktree add /tmp/prej 193896888 && SIPE_BASE=/tmp/prej node tests/sipe-vsa-vozila.test.js
 {
-  const K219_BASE = '193896888c48b9a94769b7ed8fb164986c88fcd8';
   const byId = (K, id) => K.MODELS.concat(K.PROMET || []).find(M => M.id === id), B4 = BREZ.map(id => byId(C, id)).filter(Boolean), BIG = C.PANE.big + 0.2;
   check(`K219: the ${BREZ.length} vehicles with no glass are in the game, each with an empty list`, B4.length === BREZ.length && B4.every(M => Array.isArray(M.panes) && !M.panes.length && !C.panesOf(M).length), BREZ.filter(id => !byId(C, id) || C.panesOf(byId(C, id)).length).join(' '));
   const cnt = [], grp = [], kept = [], end = [];
@@ -336,13 +362,9 @@ function drive(K, tid, secs) {
   check('K219: a car object with its old groups alone (the garage\'s): no glass on a vehicle without any, the groups as they are on one with glass', C.paneG({ m: byId(C, 'mravlja'), winOut: [1, 1, 1, 1] }).join('') === '0000' && C.paneG({ m: byId(C, 'kolibri'), winOut: [1, 0, 0, 1] }).join('') === '1001');
 
   // the copy before
-  const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
-  let dir = process.env.SIPE_BASE || '', why = '', tmp = '';
-  if (!dir) { try { cp.execFileSync('git', ['cat-file', '-e', K219_BASE + '^{commit}'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
-      tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sipe-k219-')); cp.execSync(`git archive ${K219_BASE} index.html js | tar -x -C "${tmp}"`, { cwd: path.join(__dirname, '..'), stdio: 'ignore' }); dir = tmp;
-    } catch (e) { why = 'the commit ' + K219_BASE.slice(0, 9) + ' is not in this clone'; } }
-  if (!dir) console.log(`     (K219: the copy before is not compared here: ${why}; SIPE_BASE=<its folder> compares it)`);
-  else try {
+  const dir = process.env.SIPE_BASE || '';
+  if (!dir) console.log('     (SIPE_BASE not set: K219, the copy before is not compared here)');
+  else {
     const B = loadCore(dir), BALL = B.MODELS.concat(B.PROMET || []);
     // everything of section 3's state and the panes: each pane, the big knocks counted, the garage's groups, the kept wear
     const full = (K, c) => state(c) + JSON.stringify([c.pane.out, c.pane.n, K.paneG(c), K.wreckOf(c)]);
@@ -375,7 +397,7 @@ function drive(K, tid, secs) {
       const a = run(C), b = run(B);
       check(`K219: 40 s of a race with a crash on ${tid} (${set}, the player's ${a.who}): the driving and the damage the same as before to the last bit`, a.s === b.s && a.s.length > 1000 && a.dmg > 0.01, `damage up to ${(a.dmg * 100).toFixed(0)} %`);
     }
-  } finally { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); }
+  }
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);
