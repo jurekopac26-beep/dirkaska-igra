@@ -8,11 +8,11 @@
 //     vertex of the body is exactly where it was
 //  2. real taps: a tap on a rear door opens it and a tap on a pop-out window opens it (the garage's own onTap), another tap shuts it;
 //     a cut rear door (the Kozorog): the tap opens it alone, the front door stays shut; a tap on its window lowers it, another raises it
-//  2c. the Vran (a side-hung rear door, nothing across its glass): its rear glass lifts alone on its top edge, with the door shut or open, and comes back exactly
+//  2c. the Vran (a side-hung rear door as high as the car, its glass set in it): a real tap on the rear glass opens the door with its
+//      glass, a second one shuts it, every vertex and normal exactly back; a rear door torn off does not open
 //  2d. a real tap on the boot door of five cars the shop sells no other boot door for: it opens (no word), a second tap shuts it
-//      (2d2: a real tap on the Vran's rear glass lifts it alone, a second tap brings it down)
 //  2e. the rear doors of the Zlatica and the Mrmot open with every aero kit that has sills (the sills cross the doors' edge)
-//  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
+//  3. damage and parts: a broken window does not move, a torn-off door does not open, nor its window go down; a tint stays on the moved glass
 //  4. the five vehicles whose shell is empty behind the doors (two monster trucks, a fire engine, an off-roader, a race car): an
 //     interior for the garage only, one mesh more while a door is open (one draw call), its door trim turns with the door, gone when
 //     all is shut; a vehicle with an interior of its own gets none
@@ -49,7 +49,7 @@ try {
       { const S = U.__notr, m = S && S.mesh, D = S && S.D; out.notr = !m ? null : { tri: m.geometry.attributes.position.count / 3, par: m.parent === cv.v.body, mat: m.material === cv.v.body.material, sh: m.castShadow, mov: Object.keys(S.mov).filter(k => /^door/.test(k)).sort().join(','), bk: Object.keys(S.mov).filter(k => !/^door/.test(k)).join(','), own: [...new Set(D.own.filter(Boolean))].sort().join(','),
         trn: (() => { const a = m.geometry.attributes.position.array; let k = 0, s = 0; for (let i = 0; i < D.n; i++) { const d = Math.hypot(a[i * 3] - D.pos[i * 3], a[i * 3 + 1] - D.pos[i * 3 + 1], a[i * 3 + 2] - D.pos[i * 3 + 2]); if (D.own[i]) { if (d > 0.02) k++; } else if (d > 0) s++; } return [k, D.own.filter(Boolean).length, s]; })() }; }
       let mv = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) mv++; out.mv = mv;
-      out.sipe = P.sipe.filter(s => s.nacin === 'spust' || s.nacin === 'odklop' || s.nacin === 'dvig').length; out.keys = keys.length;
+      out.sipe = P.sipe.filter(s => s.nacin === 'spust' || s.nacin === 'odklop').length; out.keys = keys.length;
       Garage3D.openPart(null); for (const k of keys) if (Garage3D.winState[k] > 0) Garage3D.win(k); __garage.advance(3);
       let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; out.diff = diff; out.ws2 = Garage3D.winState; out.open2 = Garage3D.openAll; out.calls2 = Garage3D.renderer.info.render.calls;
       out.cut = !!U.__cut; out.left = cv.v.body.children.filter(m => m.isMesh && m.geometry && m.geometry.attributes.aIn && m.material === cv.v.body.material).length; out.vd = Object.keys(U.__vd || {});
@@ -80,9 +80,10 @@ try {
 
   // 3. damage and parts
   const dm = await page.evaluate(() => { const g = __garage, cv = Garage3D.cur, v = cv.v, G = v.body.geometry, p = G.attributes.position.array, c = G.attributes.color.array, R = {};
+    R.src = Garage3D.winState && ((G.userData.__vd || {}).door2L || {}).src;
     const p0 = Float32Array.from(p); v.winBroken = v.winBroken || [0, 0, 0, 0]; const b0 = v.winBroken[2]; v.winBroken[2] = 1;
     R.brokenL = [Garage3D.win('doorL'), Garage3D.win('door2L'), Garage3D.win('SL')]; R.okR = Garage3D.win('SR'); g.advance(1.5); v.winBroken[2] = b0; R.sr = Garage3D.winState.SR; Garage3D.win('SR'); g.advance(1.5);
-    const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.doorL; dead.doorL = 1; R.deadL = Garage3D.openPart('doorL'); R.liveR = Garage3D.openPart('doorR'); dead.doorL = d0; g.advance(2); Garage3D.openPart(null); g.advance(2.5);
+    const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.doorL; dead.doorL = 1; R.deadL = Garage3D.openPart('doorL'); R.deadW = Garage3D.win('doorL'); R.liveR = Garage3D.openPart('doorR'); dead.doorL = d0; const s0 = dead[R.src]; dead[R.src] = 1; R.dead2 = [Garage3D.openPart('door2L'), Garage3D.win('door2L')]; dead[R.src] = s0; g.advance(2); Garage3D.openPart(null); g.advance(2.5);
     let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; R.diff = diff;
     // (the tint: the glass darkened; a window moved and back, the colours of the glass as they were with the tint on)
     let nm = 0; for (let n = 1; n <= 16 && !nm; n++) { const f = DELI.effect('zatemnitev', n); if (f && f.tint > 0.3) nm = n; }
@@ -91,7 +92,8 @@ try {
       let cd = 0; for (let i = 0; i < cc.length; i++) if (cc[i] !== c1[i]) cd++; R.tint = { nm, cd, up, on: Garage3D.winState.tint }; }
     return R; });
   T.check('a broken window does not move (the left side broken: its three windows stay, the right one opens)', dm.brokenL.every(x => x == null) && dm.okR === 1 && dm.sr === 1, JSON.stringify(dm));
-  T.check('a torn-off door does not open, the other does; all shut, every vertex where it was', dm.deadL === false && dm.liveR === true && dm.diff === 0, JSON.stringify([dm.deadL, dm.liveR, dm.diff]));
+  T.check('a torn-off door does not open, the other does; all shut, every vertex where it was', dm.deadL === false && dm.deadW == null && dm.liveR === true && dm.diff === 0, JSON.stringify([dm.deadL, dm.deadW, dm.liveR, dm.diff]));
+  T.check('the part that carries a rear door torn off (the Zlatica): neither the door opens nor its window goes down', !!dm.src && dm.dead2[0] === false && dm.dead2[1] == null, JSON.stringify([dm.src, dm.dead2]));
   T.check('the tinted glass: its windows open, the tint stays on the glass moved and put back', !!dm.tint && dm.tint.on > 0.2 && dm.tint.up[0] === 1 && dm.tint.up[1] === 1 && dm.tint.cd === 0, JSON.stringify(dm.tint || null));
 
   // 2b. real taps on the Kozorog: a rear door cut out of the shell opens alone; its window goes down and up
@@ -109,20 +111,30 @@ try {
   T.check('a tap on a rear door of the Kozorog: it opens alone, the front doors stay shut; a tap on a front door opens that one too', !!kz.d1 && kz.o1[kz.d1.part] === 1 && !(kz.o1.doorL > 0) && !(kz.o1.doorR > 0) && !!kz.f1 && kz.o2[kz.f1.part] === 1 && kz.o2[kz.d1.part] === 1, JSON.stringify([kz.d1, kz.o1, kz.f1, kz.o2]));
   T.check('the Kozorog shut again: every vertex of the body exactly where it was', kz.diff === 0 && !Object.values(kz.o3).some(k => k > 0), JSON.stringify([kz.diff, kz.o3]));
 
-  // 2c. the Vran (a side-hung rear door, nothing across its glass): the glass over it lifts alone on its top edge, with the door shut or open
-  const md = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
+  // 2c. the Vran (a side-hung rear door as high as the car, its glass set in it): a real tap on the rear glass, seen from behind, opens the
+  // door with its glass, a second one shuts it; the door torn off does not open. Its front and rear side doors are one range (doorL): torn
+  // off, neither window goes down
+  const vg = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
-    const R = {}; await adv(1.5); const v = Garage3D.cur.v, G = v.body.geometry, p = G.attributes.position.array, n = G.attributes.normal.array, p0 = Float32Array.from(p), n0 = Float32Array.from(n);
-    const calls = () => { Garage3D.renderer.info.reset && Garage3D.renderer.info.reset(); g.advance(0.02); return Garage3D.renderer.info.render.calls; }, moved = () => { let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++; return d; };
-    R.car = Garage3D.cur.M.id; R.c0 = calls(); for (let k = 0; k < 12; k++) { await adv(0.5); const c = calls(); if (c === R.c0) break; R.c0 = c; }   // (the car just put on the table: the scene at rest first)
-    v.winBroken = v.winBroken || [0, 0, 0, 0]; const b0 = v.winBroken[1]; v.winBroken[1] = 1; R.broken = Garage3D.win('tailgate'); v.winBroken[1] = b0;
-    const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.win('tailgate'); dead.tailgate = d0;
-    R.up = Garage3D.win('tailgate'); await adv(1.5); R.s1 = Garage3D.winState.tailgate; R.m1 = moved(); R.c1 = calls();
-    R.door = Garage3D.openPart('tailgate'); await adv(2.5); R.o1 = Garage3D.openAll.tailgate; R.s2 = Garage3D.winState.tailgate; R.m2 = moved();
-    R.dn = Garage3D.win('tailgate'); await adv(1.5); R.s3 = Garage3D.winState.tailgate; R.o3 = Garage3D.openAll.tailgate;
-    Garage3D.openPart(null); await adv(2.5); R.c2 = calls(); let dp = 0, dn = 0; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) dp++; if (n[i] !== n0[i]) dn++; } R.dp = dp; R.dn2 = dn; return R; });
-  T.check('the Vran: the rear glass lifts alone (the door shut), no draw call more; a broken glass and the glass of a door torn off stay', md.car === 'vran' && md.broken == null && md.dead == null && md.up === 1 && md.s1 === 1 && md.m1 > 0 && md.c1 === md.c0, JSON.stringify(md));
-  T.check('the Vran: the door opens with its glass lifted, the glass comes down in the open door; all shut, every vertex and normal as they were', md.door === true && md.o1 === 1 && md.s2 === 1 && md.m2 > md.m1 && md.dn === 0 && md.s3 === 0 && md.o3 === 1 && md.dp === 0 && md.dn2 === 0, JSON.stringify(md));
+    const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5);
+    const v = Garage3D.cur.v, b = v.body, G = b.geometry, p = G.attributes.position.array, n = G.attributes.normal.array, c = G.attributes.color.array, U = G.userData, p0 = Float32Array.from(p), n0 = Float32Array.from(n);
+    const calls = () => { Garage3D.renderer.info.reset && Garage3D.renderer.info.reset(); g.advance(0.02); return Garage3D.renderer.info.render.calls; };
+    R.car = Garage3D.cur.M.id; R.c0 = calls(); for (let k = 0; k < 12; k++) { await adv(0.5); const k1 = calls(); if (k1 === R.c0) break; R.c0 = k1; }   // (the car just put on the table: the scene at rest first)
+    R.ws = Object.keys(Garage3D.winState); R.R = GarOdp.popis(p0, c, U.ranges, Garage3D.cur.M).sipe.filter(s => s.id === 'R').map(s => s.nacin);
+    const r = U.ranges.tailgate, gl = []; for (let i = r.o[0]; i < r.o[1]; i += 3) if (GarOdp.isGl(c, i * 3) && GarOdp.isGl(c, i * 3 + 3) && GarOdp.isGl(c, i * 3 + 6)) gl.push(i); R.gl = gl.length;
+    // (a point of the screen on the glass: the middle of one of its triangles, where the garage's own pick finds the rear door)
+    const glass = () => { const cam = Garage3D.camera, V = cam.position.constructor, el = Garage3D.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false); cam.updateMatrixWorld();
+      for (const i of gl) { const q = new V(0, 0, 0); for (let k = 0; k < 9; k++) q.setComponent(k % 3, q.getComponent(k % 3) + p[i * 3 + k] / 3); q.applyMatrix4(b.matrixWorld).project(cam);
+        const x = el.left + (q.x + 1) / 2 * el.width, y = el.top + (1 - q.y) / 2 * el.height; if (x < 6 || x > 406 || y < 100 || y > 640) continue; const h = Garage3D.pick(x, y); if (h && h.key === 'car:trunk' && h.part === 'tailgate') return [x, y]; } return null; };
+    const tap = async () => { g.closeMenu(); await adv(0.75); const q = glass(); if (!q) return null; g.onTap(...q); await adv(2.5); return q; };
+    const st = () => { let m = 0, d = 0, e = 0; for (const i of gl) for (let k = 0; k < 9; k += 3) if (Math.hypot(p[i * 3 + k] - p0[i * 3 + k], p[i * 3 + k + 1] - p0[i * 3 + k + 1], p[i * 3 + k + 2] - p0[i * 3 + k + 2]) > 0.02) m++; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) d++; if (n[i] !== n0[i]) e++; } return { glass: m, p: d, n: e, open: Garage3D.openAll.tailgate || 0, calls: calls() }; };
+    const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.openPart('tailgate'); dead.tailgate = d0;
+    const l0 = dead.doorL; dead.doorL = 1; R.deadW = [Garage3D.win('doorL'), Garage3D.win('door2L')]; dead.doorL = l0; R.src = (U.__vd.door2L || {}).src; await adv(0.5); R.a = st();
+    R.t1 = await tap(); R.b = st(); R.t2 = await tap(); R.c = st(); g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; });
+  T.check('the Vran: its rear glass goes with the door (no window of its own); a rear door torn off does not open', vg.car === 'vran' && vg.gl > 0 && !vg.ws.includes('tailgate') && vg.R.join() === 'z vrati' && vg.dead === false, JSON.stringify(vg));
+  T.check('the Vran: a tap on the rear glass opens the door and the glass turns with it, no draw call more', !!vg.t1 && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: a second tap on the glass shuts the door, every vertex and normal as they were', !!vg.t2 && vg.c.open === 0 && vg.c.p === 0 && vg.c.n === 0 && vg.c.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: the front and the rear side door in one range, torn off: neither window goes down', vg.src === 'doorL' && vg.deadW.every(x => x == null) && vg.a.p === 0, JSON.stringify([vg.src, vg.deadW, vg.a]));
 
   // 2d. real taps on the boot door of the cars the shop sells no other boot door for (review of #2279, B): the door opens on its hinge,
   // no word »tega dela nima«; a second tap shuts it
@@ -136,16 +148,6 @@ try {
       R.t2 = await tap(); R.o2 = Garage3D.openAll; g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; }, id);
     T.check(id + ': a tap on the boot door opens it (no word that the car has no such part), a second tap shuts it', bt.car === id && !!bt.t1 && bt.o1[bt.t1] === 1 && !bt.word && bt.t2 === bt.t1 && !(bt.o2[bt.t1] > 0), JSON.stringify(bt));
   }
-
-  // 2d2. a real tap on the Vran's rear glass (seen from behind): the glass lifts alone, the door stays shut; a second tap brings it down
-  const vg = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
-    const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
-    const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
-    const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5);
-    const tap = async () => { g.closeMenu(); await adv(0.75); const p = find(h => h.key === 'car:win' && h.part === 'tailgate'); if (!p) return null; g.onTap(...p); await adv(2.0); return p; };
-    R.car = Garage3D.cur.M.id; R.p1 = await tap(); R.s1 = Garage3D.winState.tailgate; R.o1 = Garage3D.openAll.tailgate || 0;
-    R.p2 = await tap(); R.s2 = Garage3D.winState.tailgate; R.o2 = Garage3D.openAll.tailgate || 0; g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; });
-  T.check('the Vran: a tap on the rear glass lifts it alone (the door stays shut), a second tap on the lifted glass brings it down', vg.car === 'vran' && !!vg.p1 && vg.s1 === 1 && vg.o1 === 0 && !!vg.p2 && vg.s2 === 0 && vg.o2 === 0, JSON.stringify(vg));
 
   // 2e. the rear doors of the Zlatica and the Mrmot (no range of their own) with each aero kit that has sills (review of #2279, A): the
   // sills' triangles cross the doors' edge, the doors are cut out and open all the same; shut again, the body as it was

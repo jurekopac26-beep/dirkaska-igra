@@ -15,12 +15,11 @@
   // (steklo po barvi oglišča, kot render.js findGlass in garage3d.js isGl)
   const isGl = (c, i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
   const GLASS_IN = /^(body|door|quarter|fender|trunk|tailgate|screen|roof|cab)/;   // (razponi, ki nosijo šipe; ogledala, luči in brisalci ne)
-  const LID = /^(trunk|tailgate)$/, POP = 10 * Math.PI / 180, LIFT = 72 * Math.PI / 180;
+  const LID = /^(trunk|tailgate)$/, POP = 10 * Math.PI / 180;
   const RAZLOG = {
     W: 'vetrobransko steklo je vlepljeno, v resnici se ne odpre',
     R: 'zadnje steklo je vlepljeno v karoserijo, v resnici se ne odpre',
     RV: 'zadnje steklo se odpre skupaj s prtljažnimi vrati',
-    dvig: 'terenec z bočno obešenimi zadnjimi vrati in prostim steklom nad njimi: steklo se dvigne posebej (tečaj zgoraj)',
     S: 'steklena streha je fiksna',
     T: 'ozek stekleni trak ob vetrobranskem stebričku je del okvirja, v resnici se ne odpre',
     D: 'odprto vozilo brez stranskih šip: steklo ob strani je bok vetrobrana, fiksno',
@@ -37,14 +36,12 @@
                           vratih; vrata se odprejo kot navidezna (virt): kjer rob seka trikotnike lupine, se ti v garaži razrežejo (izrez, cut*)
        drsna: true        ta vrata so v resnici drsna: 11 cm ven in nazaj vzdolž vozila
        siv: x             sprednja in zadnja vrata sta en razpon door*: šiv med njimi; vsaka se odprejo posebej (virt)
-       dvig: true         terenec z bočno obešenimi zadnjimi vrati (pokončen tečaj): steklo nad njimi se dvigne posebej (ključ = ime vrat,
-                          tečaj na zgornjem robu stekla); pri vseh drugih gre zadnje steklo z vrati
        ne: { kaj: razlog } kar vozilo ima, a se ne odpre */
   const VOZ = {
     kozorog: { zadnja: [-0.885, -0.25] }, mrmot: { zadnja: [-0.82, -0.2] }, zlatica: { zadnja: [-0.97, -0.22] }, merjasec: { zadnja: [-1.185, -0.16] },
     superkombi: { zadnja: [-0.99, -0.06], drsna: true }, mrozdirka: { zadnja: [-0.74, 0.0] }, tur: { zadnja: [-0.68, 0.08] },
     nosorogmt: { zadnja: [-1.0, 0.2], drsna: true },
-    los4x4: { siv: -0.16 }, medved: { siv: 0.01 }, vran: { siv: -0.12, dvig: true },   // (medved, los4x4: lestev čez zadnje steklo, zato gre steklo z vrati)
+    los4x4: { siv: -0.16 }, medved: { siv: 0.01 }, vran: { siv: -0.12 },
     kamen: { ne: { 'vrata zaboja': 'vrata zaboja so na modelu samo narisana' } },
     // (vozila iz prometa: v garaži jih ni, popis in test jih pokrijeta)
     pmestni: { zadnja: [-1.153, -0.333] }, pobli: { zadnja: [-1.211, -0.311] }, pkompaktnix: { zadnja: [-1.174, -0.274] }, pdruzinski: { zadnja: [-1.061, -0.161], drsna: true },
@@ -70,7 +67,7 @@
      robu) ali, v območju zadnjih vrat (VOZ.zadnja, VOZ.siv), s spustom; W.fix: šipe, ki ostanejo zaprte, s številom trikotnikov.
      p, c: položaji in barve neindeksirane mreže; R: razponi kita (null: stara karoserija); id: vozilo */
   function panes(W, p, c, R, id, U) {
-    const L = rangeList(R), V = VOZ[id] || {}, vd = U && U.__vd || {}, X = U && U.__cut || null, fix = { W: 0, R: 0, RV: 0, S: 0, T: 0, D: 0 }, side = { '-1': [], '1': [] }, rear = { '-1': [], '1': [] }, lid = {};
+    const L = rangeList(R), V = VOZ[id] || {}, vd = U && U.__vd || {}, X = U && U.__cut || null, fix = { W: 0, R: 0, RV: 0, S: 0, T: 0, D: 0 }, side = { '-1': [], '1': [] }, rear = { '-1': [], '1': [] };
     let xa = 1e9, xb = -1e9, da = 1e9, db = -1e9; for (let i = 0; i < p.length; i += 3) { if (p[i] < xa) xa = p[i]; if (p[i] > xb) xb = p[i]; }
     for (const r of L) if (/^door[LR]$/.test(r[2])) for (let i = r[0]; i < r[1]; i++) { const x = p[i * 3]; if (x < da) da = x; if (x > db) db = x; }
     if (!(db > da)) { da = xa + 0.25 * (xb - xa); db = xa + 0.72 * (xb - xa); }
@@ -84,7 +81,7 @@
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(ay * bz - az * by, ny, nz) || 1;
       const cx = (p[o] + p[o + 3] + p[o + 6]) / 3, cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
-      if (LID.test(rn)) { if (V.dvig) (lid[rn] || (lid[rn] = [])).push(t); else fix.RV++; continue; }
+      if (LID.test(rn)) { fix.RV++; continue; }   // (zadnje steklo gre z vrati, tudi pri bočno obešenih: na modelih je vdelano vanje)
       if (Math.abs(ny / l) > 0.93 && cx > da && cx < db) { fix.S++; continue; }
       if (Math.abs(nz / l) < 0.45 || /^door/.test(rn)) { if (cx > mid) fix.W++; else fix.R++; continue; }
       const s = cz < 0 ? -1 : 1;
@@ -98,14 +95,6 @@
         if (g2.x0 >= (D ? D.box[1] : db) - 0.02) { if (g2.x1 - g2.x0 < 0.12 || W.s['T' + ch]) { fix.T += g2.t.length; continue; } key = 'T' + ch; }
         else { nS++; key = 'S' + ch + (nS > 1 ? nS : ''); }
         mk(W, key, g2.t, p, s); } }
-    /* (zadnje steklo, ki se dvigne posebej: ključ = ime vrat, da se z odprtimi vrati zasuče z njimi (garage3d.js winIn); S.lift = [x, y]
-       zgornjega roba (tečaj). Z njim gre, kar je pritrjeno nanj: trikotniki vrat ali drobnih delov (brisalec, lamele), ki so v celoti v
-       okviru stekla in tik pred njim; ti niso v W.tri (klik nanje odpre vrata)) */
-    for (const rn in lid) { const S = mk(W, rn, lid[rn], p), B = S.box; let hx = 0, n = 0; for (let j = 0; j < S.v.length; j++) if (S.y[j] > B[3] - 0.01) { hx += S.x[j]; n++; }
-      S.lift = [hx / n, B[3]]; S.ng = S.v.length;
-      for (let t = 0; t < p.length / 9; t++) { if (W.tri.has(t)) continue; const o = t * 9, r = rangeAt(L, t * 3); if (!r || (r !== rn && GLASS_IN.test(r))) continue; let ok = true;
-        for (let q = 0; q < 9 && ok; q += 3) ok = p[o + q] >= B[0] - 0.09 && p[o + q] <= B[1] + 0.03 && p[o + q + 1] >= B[2] - 0.03 && p[o + q + 1] <= B[3] + 0.03 && p[o + q + 2] >= B[4] - 0.03 && p[o + q + 2] <= B[5] + 0.03;
-        if (ok) for (let q = 0; q < 3; q++) { const i = t * 3 + q; S.v.push(i); S.x.push(p[i * 3]); S.y.push(p[i * 3 + 1]); S.z.push(p[i * 3 + 2]); } } }
     W.fix = fix; return W;
   }
   // (kosi šipe iz izreza: v okvir šipe; S.cut: šipo ob spustu riše tudi prekrivna mreža, S.nc: število kosov)
@@ -115,12 +104,6 @@
   // (odklopljena šipa pri a (0 zaprta .. 1 odprta): okrog pokončnega tečaja na sprednjem robu, zadnji rob ~6 cm navzven)
   function pop(S, p, a) { const th = a * (S.th || POP), cs = Math.cos(th), sn = Math.sin(th), hx = S.box[1];
     for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3, dx = S.x[j] - hx; p[i] = hx + dx * cs; p[i + 2] = S.z[j] - S.pop * dx * sn; } }
-  // (dvignjeno zadnje steklo pri a (0 zaprto .. 1 odprto): okrog vodoravnega tečaja na zgornjem robu, spodnji rob ven in gor; n: normale
-  //  mreže (kot zgrajene ob prvem klicu, S.n0), zasukane s steklom)
-  function lift(S, p, a, n) { const th = a * LIFT * (S.lift[0] < 0 ? 1 : -1), cs = Math.cos(th), sn = Math.sin(th), hx = S.lift[0], hy = S.lift[1];
-    if (n && !S.n0) { S.n0 = new Float32Array(S.v.length * 2); for (let j = 0; j < S.v.length; j++) { S.n0[j * 2] = n[S.v[j] * 3]; S.n0[j * 2 + 1] = n[S.v[j] * 3 + 1]; } }
-    for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3, dx = S.x[j] - hx, dy = S.y[j] - hy; p[i] = hx + dx * cs + dy * sn; p[i + 1] = hy - dx * sn + dy * cs;
-      if (n) { const nx = S.n0[j * 2], ny = S.n0[j * 2 + 1]; n[i] = nx * cs + ny * sn; n[i + 1] = ny * cs - nx * sn; } } }
   /* IZREZ (samo garaža): vrata, ki jih rob seka čez trikotnike lupine. Izvorni trikotniki ostanejo v mreži avta (zaprto: nič se ne
      spremeni); ko je kaj od tega odprto, se sesedejo v točko, njihove kose (vrata posebej, ostanek posebej) pa riše prekrivna mreža
      (garage3d.js odpMesh). Oglišče kosa = [x, y, z, w0, w1, w2] (uteži oglišč izvornega trikotnika). */
@@ -228,7 +211,7 @@
       for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]); for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
     const U = { ranges: R }; if (R) virtAll(id, U, p, { c, tubs }); panes(W, p, c, R, id, U); W.vd = U.__vd || {}; W.cut = U.__cut || null; return W;
   }
-  /* Popis vozila: { vrata: [{ ime, odpre, virt?, razlog? }], sipe: [{ id, kljuc?, nacin: 'spust' | 'odklop' | 'dvig' | 'z vrati' | null, razlog?, n }] }.
+  /* Popis vozila: { vrata: [{ ime, odpre, virt?, razlog? }], sipe: [{ id, kljuc?, nacin: 'spust' | 'odklop' | 'z vrati' | null, razlog?, n }] }.
      p, c, R kot zgoraj (p null: stara karoserija brez mreže v testu); M: model (id) */
   function popis(p, c, R, M, tubs) {
     const id = M && M.id, V = VOZ[id] || {}, out = { vrata: [], sipe: [] }, has = (n) => !!R && !!R[n] && R[n].o && R[n].o[1] > R[n].o[0], W = p ? sipeOf(p, c, R, id, tubs) : null, vd = W ? W.vd : {};
@@ -240,10 +223,10 @@
     for (const k in V.ne || {}) out.vrata.push({ ime: k, odpre: false, razlog: V.ne[k] });
     if (R && !out.vrata.some(q => /^door/.test(q.ime))) out.vrata.push({ ime: 'stranska', odpre: false, razlog: RAZLOG.odprt });
     if (p) { const F = W.fix;
-      for (const k in W.s) out.sipe.push({ id: sipaId(k), kljuc: k, nacin: W.s[k].lift ? 'dvig' : W.s[k].pop ? 'odklop' : 'spust', razlog: W.s[k].lift ? RAZLOG.dvig : undefined, n: (W.s[k].ng || W.s[k].v.length) / 3 + (W.s[k].nc || 0) });
+      for (const k in W.s) out.sipe.push({ id: sipaId(k), kljuc: k, nacin: W.s[k].pop ? 'odklop' : 'spust', n: W.s[k].v.length / 3 + (W.s[k].nc || 0) });
       if (F.W) out.sipe.push({ id: 'W', nacin: null, razlog: RAZLOG.W, n: F.W });
       if (F.RV) out.sipe.push({ id: 'R', nacin: 'z vrati', razlog: RAZLOG.RV, n: F.RV });
-      if (F.R) out.sipe.push({ id: F.RV || LID.test(Object.keys(W.s).find(k => W.s[k].lift) || '') ? 'R2' : 'R', nacin: null, razlog: RAZLOG.R, n: F.R });
+      if (F.R) out.sipe.push({ id: F.RV ? 'R2' : 'R', nacin: null, razlog: RAZLOG.R, n: F.R });
       if (F.S) out.sipe.push({ id: 'streha', nacin: null, razlog: RAZLOG.S, n: F.S });
       if (F.T) out.sipe.push({ id: 'T', nacin: null, razlog: RAZLOG.T, n: F.T });
       if (F.D) out.sipe.push({ id: 'bok', nacin: null, razlog: RAZLOG.D, n: F.D });
@@ -339,7 +322,7 @@
       box(x1 - 0.2, x1 - 0.09, ya + 0.13, ya + 0.16, zd, z(0.022), NB.kov, own, far); }
     const n = P.length / 3; return { n, tri: n / 3, pos: new Float32Array(P), nor: new Float32Array(N), col: new Float32Array(C), own: O };
   }
-  const api = { VOZ, RAZLOG, POP, LIFT, isGl, panes, pop, lift, virt, virtAll, virtAt, split, cutApply, cutAt, sipeOf, popis, sideOf, glassIx, sipaId, NOTR, notr };
+  const api = { VOZ, RAZLOG, POP, isGl, panes, pop, virt, virtAll, virtAt, split, cutApply, cutAt, sipeOf, popis, sideOf, glassIx, sipaId, NOTR, notr };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GarOdp = api;
 })(typeof window !== 'undefined' ? window : globalThis);

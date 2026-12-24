@@ -7853,7 +7853,6 @@ const Garage3D = (function () {
     for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
   // (a door's window lowered as WST has it, written into the door's positions (as built, before it turns): the door and its glass one)
   function winIn(cv, sd, pa) { const W = cv && cv.v && cv.v.body && cv.v.body.geometry.attributes.color ? winOf(cv) : null, S = W && W.s[sd]; if (!S) return;
-    if (S.lift) return GarOdp.lift(S, pa, S.a, cv.v.body.geometry.attributes.normal.array);   // (24. 12.: the glass over a side-hung rear door, lifted on its own, turns with the door)
     const h = 0.97 * (S.box[3] - S.box[2]); for (let j = 0; j < S.v.length; j++) pa[S.v[j] * 3 + 1] = S.y[j] - S.a * h; }
   /* ---------------- A2 ŠIPA (#382, 15. 12.): a tap on a door's window lowers it (up) or raises it (down), the windows' menu (zatemnitev)
      opens; its choice tints the glass at once (the preview: a new car, its windows as they were) ----------------
@@ -7891,7 +7890,6 @@ const Garage3D = (function () {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
     const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
-    else if (S.lift) { GarOdp.lift(S, p, a, G.attributes.normal.array); G.attributes.normal.needsUpdate = true; }   // (24. 12.: the rear glass of a side-hung door lifts on its top edge)
     else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; if (S.cut && !Q) odpMesh(cv); G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
@@ -7944,7 +7942,7 @@ const Garage3D = (function () {
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
   function winTap(sd) {
     const W = winOf(cur); if (!W || !W.s[sd]) return null;   // (#1766: an open door stays open, its window goes down in it)
-    if (typeof GarOdp !== 'undefined' && cur.v.winBroken && cur.v.winBroken[GarOdp.glassIx(sd)] || cur.v.kit && cur.v.kit.dead && cur.v.kit.dead[sd]) return null;   // (24. 12.: a broken pane does not move, nor the pane of a door torn off)
+    if (typeof GarOdp !== 'undefined' && cur.v.winBroken && cur.v.winBroken[GarOdp.glassIx(sd)] || cur.v.kit && cur.v.kit.dead && (cur.v.kit.dead[sd] || cur.v.kit.dead[((cur.v.body.geometry.userData.__vd || {})[sd] || {}).src])) return null;   // (24. 12.: a broken pane does not move, nor the pane of a door torn off)
     if (WST.id !== cur.M.id) Object.assign(WST, { id: cur.M.id, k: {}, to: {} });
     WST.to[sd] = (WST.to[sd] != null ? WST.to[sd] : WST.k[sd] || 0) > 0.5 ? 0 : 1; if (WST.k[sd] == null) WST.k[sd] = 0; return WST.to[sd];
   }
