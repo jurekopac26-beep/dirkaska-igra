@@ -44,7 +44,7 @@ Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/
 - **Ob ustju**: ograja in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla.
 - **Površina**: ulica je v tonu asfalta glavne ceste, dovozi so svetel makadam (nobena od poti v OpenStreetMap nima oznake `surface`: predpostavka).
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni.
-- **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (11 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
+- **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (11 poti iz OSM, prej v ločeni datoteki obcestja) ni več. Izjema od 24. 12. 2026: tri podaljšane ceste (spodaj, »Odločeno 24. 12.«).
 - **Zmogljivost**: na telefonu 148 klicev risanja na sliko (največ 170) in 365 tisoč oglišč (največ 571 tisoč) (`tests/golden/perf.json`); z ulicami v celi dolžini 149 klicev in 370 tisoč oglišč (največ 581 tisoč). Svet ima 1793 mrež kot prej in 26 tisoč oglišč manj (903 tisoč).
 - **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 6 kosov) na Main Street in mostu ima samo `lit=yes`, `lanes=2` in `surface=asphalt`: nobenih prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov ali pločnikov (`sidewalk`); vira za smernike in puščice ni. Obcestje ostane, kot je.
 
@@ -94,9 +94,9 @@ Odločeno 23. 12. 2026 (uporabnik; `js/world-realizem15-koror.js`, vožnja enaka
 1. **Ulične svetilke 822–3961 m**: OSM ima `lit=yes`, razmika, strani in oblike ne. **Izbrano A:** 79 svetilk levo, vsakih 40 m (`LAMP`), 1 m za ograjo, splošna oblika igre. Kjer bi svetilka stala v ustju ceste ali v stavbi, je premaknjena za največ 16 m. Razmik, stran in oblika so predpostavka.
 2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. **Izbrano B:** nizek kamnit rob na obeh straneh, na črti, kjer breg preide v vodo (`EDGE`), 0,3–0,45 m nad gladino; kjer se kopno nadaljuje, ga ni. Kamen in višina sta predpostavka. Popravljeno 24. 12.: rob sledi narisanim tlom (mreža 6 m), ne računski obali; levo 822–880 m je bil do 1,8 m pred kopnim (sredina 0,7 m), zdaj 0,1 m (en kamen 0,9 m). Levo se nadaljuje čez konec nasipa do ~1230 m, kjer voda ob bregu izgine (prej 12 m brez roba). Odstranjena je osamljena krpa blata ob stavbi pri 1250 m levo: rob otočka se ne riše več čez kopno igre.
 
-Odprto vprašanje (24. 12. 2026):
+Odločeno 24. 12. 2026 (uporabnik; samo videz, vožnja enaka):
 
-- **Konci treh stranskih cest**: ulica do hiš na rtu (108 m desno, OSM 181309695) in poti v parku pod mostom (783 m levo, 799 m desno; OSM 655297251, 181309698) se po ~64 m končajo na travi, nadaljujejo se šele na nizkem kopnem ob hišah in v parku; vmes manjka po OSM 48–72 m. **A** (zdaj, po odločitvi 24. 11.): kratki priključki. **B**: podaljšane za 34–62 m po OSM, do roba klanca (širina po razredu, ob hiši ožja). Slika: `docs/kanali/slike/jure.kopac26/koror-stranske-ceste-a-b.webp`.
+- **Konci treh stranskih cest**: prej so se po ~64 m končali na travi. **Izbrano B:** podaljšani so po poteku OpenStreetMap (`podaljsaj` v `tools/cesta/izvoz.py`). Ulica 108 m desno (OSM 181309695) je dolga 97 m (+33 m) in se konča 1 m pred hišo na rtu. Poti v parku 783 m levo (OSM 655297251; 104 m, +40 m) in 799 m desno (OSM 181309698; 126 m, +62 m) segata do roba klanca nad parkom pod mostom, kjer se igrin teren spusti na nizko kopno. Klanec med njima in potmi v parku ostane trava. Slika: `docs/kanali/slike/jure.kopac26/koror-stranske-ceste-a-b.webp`.
 
 ## Dan dirke
 
