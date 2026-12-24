@@ -16,6 +16,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.14, out: 1.4, turn: 1.02, w: 0.97, tv: 1.1 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 8, grip: 4, weight: 8, drift: 10 },
     price: 55000, pk: 'ppo', field: ['gad'],
+    // (its one pane (core.js PANE): the windscreen in its frame; a roadster, no side glass (the doors' tops at the belt) and no rear window; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.05, lz: 0, k: 'W' }],
     snd: { kind: 'v8', hz: 0.9, loud: 1.2 },
     expect: { t100: [3.5, 4.11], vmax: [224, 238], latG: [2.02, 2.12], d100: [24.8, 27.4] },
     partNames: { pipeL: 'left side pipe', pipeR: 'right side pipe', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps',

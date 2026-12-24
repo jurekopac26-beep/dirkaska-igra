@@ -17,6 +17,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     price: 320000, pk: 'ppo', field: ['kondor'],
     paint: 0xc8281e,   // (ruby red: the user's choice 4. 12. 2026, option 1)
     expect: { t100: [3.15, 3.6], vmax: [265, 283], latG: [2.38, 2.48], d100: [23.0, 24.9] },   // (measured 3.38 / 274 / 2.43 / 24.0)
+    // (its six panes (core.js PANE): the windscreen, the fastback's long rear glass, each door's window and the quarter light behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.6, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0, lz: -0.8, k: 'DL' }, { id: 'DR', g: 3, lx: 0, lz: 0.8, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.25, lz: -0.8, k: 'QL' }, { id: 'QR', g: 3, lx: -0.25, lz: 0.8, k: 'QR' }],
     snd: { kind: 'v12', hz: 1.0, loud: 1.15 },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'car', ht: 1.3, y0: 0.2,

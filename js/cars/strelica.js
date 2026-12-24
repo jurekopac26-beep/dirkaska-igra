@@ -13,6 +13,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.07, out: 1.05, turn: 1.15, w: 1.02, tv: 0.85 },   // (the MR layer: quick turn-in, lift rotation; its own liftP, pwr, out, turn, tv)
     stats: { power: 4, grip: 5, weight: 10, drift: 8 },
     price: 70000, pk: 'ta1', field: ['strelica'],
+    // (its three panes (core.js PANE): the wrap-around screen's middle piece and its two side pieces; no other glass on the car; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.25, lz: 0, k: 'W' }, { id: 'SL', g: 2, lx: 0.2, lz: -0.25, k: 'QL' }, { id: 'SR', g: 3, lx: 0.2, lz: 0.25, k: 'QR' }],
     snd: { kind: 'v8hi', hz: 1.4, loud: 1.2 },
     expect: { t100: [3.03, 3.55], vmax: [217, 230], latG: [2.07, 2.17], d100: [21.4, 23.7] },
     partNames: { nose: 'nose cone', cover: 'engine cover' },

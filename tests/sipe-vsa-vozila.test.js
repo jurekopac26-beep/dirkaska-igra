@@ -138,5 +138,42 @@ function drive(K, tid, secs) {
   if (!BASE) console.log('     (SIPE_BASE not set: the copy from before the panes is not compared here)');
 }
 
+// 4. K132 (#2098): the sports group, each vehicle's panes as its body has them (the renderer's glass, counted in the game: the windscreen,
+// the rear glass, a side's door window and the one behind it; the GAD a roadster with its windscreen alone, the BLISK's and the
+// STRELICA's aero screens in three pieces; the SRŠEN and the HUDOURNIK have no glass and no list), and the order they go in by the blow's side
+{
+  const K132 = { kolibri: 'W R DL DR QL QR', gad: 'W', jastreb: 'W R DL DR QL QR', kondor: 'W R DL DR QL QR', orel: 'W R DL DR QL QR', sokol: 'W R DL DR QL QR', skobec: 'W R DL DR D2L D2R',
+    raketa: 'W R DL DR QL QR', tornado: 'W R DL DR QL QR', osa: 'W R DL DR QL QR', blisk: 'W SL SR', strelica: 'W SL SR' }, BARE = ['srsen', 'hudournik'];
+  const BIG = C.PANE.big + 0.2, byId = (id) => C.MODELS.find(M => M.id === id), ids = Object.keys(K132);
+  // a row of big knocks at one place: the panes in the order they break (one a knock), the damage after the last
+  const order = (M, u, w) => { const c = car(C, M), PL = C.panesOf(M), L = []; let one = true;
+    while (out(c) < PL.length && L.length < 30) { const b = c.pane.out.slice(); knock(C, c, BIG, u, w); const now = PL.filter((q, i) => c.pane.out[i] && !b[i]).map(q => q.id); if (now.length !== 1) one = false; L.push(...now); if (!now.length) break; }
+    return { L, one, dmg: c.dmg, wheel: wheelOff(c), n: c.pane.n }; };
+  const miss = ids.concat(BARE).filter(id => !byId(id));
+  check(`K132: the group's ${ids.length + BARE.length} vehicles are in the game`, !miss.length, few(miss));
+  const lists = ids.filter(id => byId(id) && (byId(id).panes || []).map(q => q.id).join(' ') !== K132[id]);
+  check('K132: each names its panes as its body has them (six of a closed car, the roadster\'s windscreen, an aero screen\'s three pieces)', !lists.length, few(lists));
+  check('K132: the two cars without glass have no list', BARE.every(id => byId(id) && !byId(id).panes), few(BARE.filter(id => byId(id) && byId(id).panes)));
+  const skew = ids.filter(id => { const PL = (byId(id) || {}).panes || []; return PL.some(q => q.g === 2 && !PL.some(o => o.g === 3 && o.lx === q.lx && o.lz === -q.lz && o.id === q.id.replace(/L$/, 'R'))) || PL.some(q => q.g < 2 && q.lz !== 0)
+    || PL.filter(q => q.g === 2).length !== PL.filter(q => q.g === 3).length || PL.filter(q => q.g === 0).length !== 1; }).map(String);
+  check('K132: one windscreen on the middle line, a side\'s panes mirrored on the other', !skew.length, few(skew));
+  const front = [], rear = [], side = [], all = [], rows = [];
+  for (const id of ids) { const M = byId(id); if (!M || !M.panes) continue; const PL = M.panes, N = PL.length, g = (pid) => PL.find(q => q.id === pid).g;
+    const F = order(M, 1, 0), B = order(M, -1, 0), Lf = order(M, 0, -1), Rt = order(M, 0, 1);
+    if (F.L[0] !== 'W') front.push(id + ' ' + F.L[0]);
+    if (PL.some(q => q.g === 1) ? B.L[0] !== 'R' : false) rear.push(id + ' ' + B.L[0]);
+    const nS = PL.filter(q => q.g === 2).length;   // (a blow at a side: that side's panes first, the far side's last)
+    if (Lf.L.slice(0, nS).some(p => g(p) !== 2) || Rt.L.slice(0, nS).some(p => g(p) !== 3) || (nS && (Lf.L.slice(-nS).some(p => g(p) !== 3) || Rt.L.slice(-nS).some(p => g(p) !== 2)))
+      || Lf.L.map(p => g(p) < 2 ? p : g(p) === 2 ? p.replace(/L$/, 'R') : p.replace(/R$/, 'L')).join(' ') !== Rt.L.join(' ')) side.push(`${id} ${Lf.L.join('>')} / ${Rt.L.join('>')}`);
+    for (const [nm, Q] of [['front', F], ['rear', B], ['left', Lf], ['right', Rt]]) if (!Q.one || Q.L.length !== N || Q.n !== N || Q.wheel || Q.dmg >= PM_WRECK) all.push(`${id} ${nm}: ${Q.L.length}/${N} after ${Q.n} knocks at ${(Q.dmg * 100).toFixed(0)} %`);
+    rows.push(`${id} ${N}: ${F.L.join('>')} (${(F.dmg * 100).toFixed(0)} %)`);
+  }
+  check('K132: a blow at the nose breaks the windscreen first', !front.length, few(front));
+  check('K132: a blow at the tail breaks the rear glass first (where the car has one)', !rear.length, few(rear));
+  check('K132: a blow at a side breaks that side\'s panes first and the far side\'s last, the two sides alike', !side.length, few(side));
+  check('K132: as many big knocks as the car has panes, from any side: one pane a knock, all of them out, no wheel off, the car far from a wreck', !all.length, few(all));
+  console.log('     (from the nose: ' + rows.join('; ') + ')');
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
