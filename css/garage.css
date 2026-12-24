@@ -220,7 +220,7 @@ svg { display: block; }
 .g-mb .buy[disabled] { background: linear-gradient(180deg, #8d96a6, #6d7686); border-color: #aeb6c4; box-shadow: 0 4px 0 #4a5160; cursor: default; }
 .g-mb .buy.ok[disabled] { background: linear-gradient(180deg, #38b56a, #23894a); border-color: #7fe0a4; box-shadow: 0 4px 0 #15562e; }
 .g-mb button:active:not([disabled]) { transform: translateY(2px); }
-.g-mx { display: flex; justify-content: flex-end; margin-top: 8px; }
+.g-mx { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .g-mx button { padding: 6px 12px; border-radius: 999px; font: 800 12px/1 var(--f); letter-spacing: .04em; color: #142033; background: #dfe5ee; border: 1.5px solid #b9c3d3; }
 /* the decals' drawer: the stripes' colour and the car's number under its tiles (N14) */
 .g-cx { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }

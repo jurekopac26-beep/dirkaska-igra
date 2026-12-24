@@ -2003,6 +2003,7 @@ const Render = (function () {
     // own (K.part('body', fn, { inner, bay }): the engine under a rear cover; U.ownBay: the garage opens the 'cover' as others' bonnet)
     const SM = kx.mainS, gi = SM ? SM.findIndex(q => q.k === 'gf') : -1; let xBay = null;
     if (gi >= 0) { let j = gi; while (j < SM.length && SM[j].k === 'gf') j++; if (j < SM.length) xBay = SM[j].x * kx.sx; }
+    if (kx.ownBay) xBay = null;   // (a bay marked behind the cabin on a car with a windscreen (STRELICA 61, PEŠČENJAK): the marked block is the bay, not the front's)
     const bodyIn = [], innerOrder = order.slice();
     if (xBay != null) {
       for (const t of kx.order) { if (!t.inner || t.part !== 'body') continue;
@@ -10440,7 +10441,7 @@ const Render = (function () {
   function hitTouch(v, c) {
     const S = v.hmT || (v.hmT = { tw: -1e9, tc: -1e9, cx: null, cz: null }), fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
-    if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;
+    if (c.air || ((c.inPit || c.pitG) && !Core.krPit(c)) || c.net || !c.dmgMode) return;   // (the pit road: none, but for Realistična there, Core krPit)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), touch = (X, Z) => { const dx = X - c.x, dz = Z - c.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch; if (!onFlank(v, lx, lz)) hitMark(v, lx, lz, HM.touch); };   // (its flank's: xtScrape)
     if (c.fxWall > 0 && c.fxWall <= 2.5 && c.wallX != null && time - S.tw > HM.gapT) { S.tw = time; touch(c.wallX, c.wallZ); }
     if (c.fxCar > 0 && c.fxCar <= 3.5 && c.contactX != null && fresh && time - S.tc > HM.gapT) { S.tc = time; touch(c.contactX, c.contactZ); }
@@ -10452,9 +10453,12 @@ const Render = (function () {
   function xtScrape(v, c, dt) {
     const S = xtScS(v), M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
-    if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none)
+    if (c.air || ((c.inPit || c.pitG) && !Core.krPit(c)) || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none, but for Realistična there, Core krPit)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), q = c.q, T = curRace && curRace.track, hit = [0, 0], at = [0, 0], rc = [XT_SCR.r, XT_SCR.r];
-    if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
+    if (c.inPit || c.pitG) {   // (the pit road, Realistična: the circuit's barrier is not its walls, so only the core's own touch of them, on the flank it was on; a corner along the wall: the corner is hitMark's, the flank's stretch starts where that ends)
+      if (q && c.fxWall > 0 && c.wallX != null && c.speed > 1) { const dx = c.wallX - c.x, dz = c.wallZ - c.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch, own = atFlank(M, lx, lz), k = lz < 0 ? 0 : 1, e = 0.75 * hl - XT_SCR.r;
+        if (own || Math.abs(ch * q.nz - sh * q.nx) > Math.abs(ch * q.nx + sh * q.nz)) { hit[k] = Math.max(Math.abs(c.vx * q.nz - c.vz * q.nx), 1e-3); at[k] = own ? lx : clamp(lx, -e, e); } }
+    } else if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
       const fn = ch * q.nx + sh * q.nz, ln = -sh * q.nx + ch * q.nz, e = hl * Math.abs(fn) + hw * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       // its flank on the rail: the speed along it. Where: the core's contact, if that is on the flank (its side: a post's may be the other one); else the rail along its doors and more

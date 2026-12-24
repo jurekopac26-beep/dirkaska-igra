@@ -525,11 +525,11 @@
   "jsMs": 1.35
  },
  "london": {
-  "calls": 169,
-  "maxCalls": 205,
-  "kverts": 321,
-  "maxKverts": 359,
-  "jsMs": 0.65
+  "calls": 143,
+  "maxCalls": 187,
+  "kverts": 300,
+  "maxKverts": 349,
+  "jsMs": 0.41
  },
  "dades": {
   "calls": 141,
@@ -621,5 +621,12 @@
   "kverts": 407,
   "maxKverts": 504,
   "jsMs": 1.59
+ },
+ "zurich": {
+  "calls": 168,
+  "maxCalls": 210,
+  "kverts": 524,
+  "maxKverts": 674,
+  "jsMs": 0.65
  }
 }
