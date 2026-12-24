@@ -59,6 +59,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Sakhir, Bahrajn](docs/proge/sakhir.md)
 - [Lusail, Katar](docs/proge/lusail.md)
 - [Termas de Río Hondo, Argentina](docs/proge/riohondo.md)
+- [Zürich, Švica](docs/proge/zurich.md)
 - [Killar, Indija](docs/proge/killar.md)
 - [Hakone, Japonska](docs/proge/hakone.md)
 - [Luanda, Angola](docs/proge/luanda.md)
@@ -83,7 +84,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Vaoala, Samoa](docs/proge/vaoala.md)
 - [Šipka, Bolgarija](docs/proge/sipka.md)
 
-Na odločanju (`pending: true`): iz Anglije ostane ena med Crystal Palace in Londonom (odločitev uporabnika 8. 11. 2026: London pride v igro z novimi progami, nato uporabnik izbere, druga dobi `test: true`); iz Japonske ostane prava proga Hakone (Suzuka in Irohazaka sta po odločitvi 9. 11. 2026 testni); iz Maroka sta Marrakesh in Dadès od 8. 11. 2026 ob 22.03 na odločanju (država z dvema ali več progami brez izbire ima vse na odločanju, iz take države novih prog ne delamo; Crystal Palace in London sta na odločanju skupaj); Finska ni na odločanju (Ouninpohja je testna, nova proga je Koli). Do izbire so Crystal Palace, Irohazaka in Marrakesh (zgoraj) v igri in testih, a zamrznjene kot testne (odločitev uporabnika 8. 11. 2026: nobena seja jih ne posodablja); meni jih pokaže za pravimi in pred testnimi, na tabli z oznako PENDING (stari seznam pod naslovom »Na odločanju · ostane ena«).
+Na odločanju (`pending: true`): iz Anglije je na odločanju Crystal Palace (London je po odločitvah uporabnika 14. in 24. 12. 2026 odmrznjen in podaljšan na 6,57 km); iz Japonske ostane prava proga Hakone (Suzuka in Irohazaka sta po odločitvi 9. 11. 2026 testni); iz Maroka sta Marrakesh in Dadès od 8. 11. 2026 ob 22.03 na odločanju (država z dvema ali več progami brez izbire ima vse na odločanju, iz take države novih prog ne delamo); Finska ni na odločanju (Ouninpohja je testna, nova proga je Koli). Do izbire so Crystal Palace, Irohazaka in Marrakesh (zgoraj) v igri in testih, a zamrznjene kot testne (odločitev uporabnika 8. 11. 2026: nobena seja jih ne posodablja); meni jih pokaže za pravimi in pred testnimi, na tabli z oznako PENDING (stari seznam pod naslovom »Na odločanju · ostane ena«).
 
 Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurstom in Great Alpine Road, ki sta bila od 6. 11. 2026 na odločanju); Great Alpine Road je od 9. 11. 2026 testna, prav tako od 6. 11. 2026 Longford, Mount Hotham, Newcastle in Townsville (spodaj).
 - [Krásna Hôrka, Slovaška](docs/proge/krasnahorka.md)
@@ -123,7 +124,6 @@ Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 - [Mount Hotham, Avstralija](docs/proge/hotham.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Newcastle, Avstralija](docs/proge/newcastle.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Townsville, Avstralija](docs/proge/townsville.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
-- [Zürich, Švica](docs/proge/zurich.md) (mestna proga po pravih ulicah; od 7. 11. 2026 testna, se ne posodablja več)
 - [Mount Buller, Avstralija](docs/proge/mountbuller.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
 - [Toronto, Kanada](docs/proge/toronto.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
 - [Trois-Rivières, Kanada](docs/proge/troisrivieres.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
@@ -686,6 +686,10 @@ Razdelek sestavi `node tools/zasluge.mjs` iz [`docs/zasluge/`](docs/zasluge/) (e
 - Gozd in višine pod krošnjami na progi Zandvoort: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Okolica ob progi Zandvoort (poti in ceste v sipinah, parkirišča, komunikacijski stolp, travnati deli igrišča za golf ob progi): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap, 22. 11. 2026). Iz njih izpeljani podatki v `js/world-zandvoort-obcestje.js` so na voljo pod ODbL 1.0.
 - Opis kraja Zandvoorta in komentator (`docs/proge/zandvoort.md`, »Raziskava kraja«): dejstva iz Wikipedie (»Zuid-Kennemerland National Park«, »Climate of the Netherlands«, licenca [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) in opisov projektov LIFE11 NAT/NL/000776 in LIFE09 NAT/NL/000418 (© Evropska unija, ponovna uporaba z navedbo vira).
+- Proga Zürich (os ceste, stavbe, stranske ulice, križišča, tramvajski tiri, drevesa ob ulicah, obala; `js/world-zurich.js`, `js/data/zurich.js`): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Višine in teren Züricha: Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Züricha: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa Züricha (višina krošenj): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Barve prometnih vozil Zahodne Evrope (`docs/promet-zev.md`, vira V6 in V7): Kraftfahrt-Bundesamt (KBA), Neuzulassungen 2025, pregled barv (prek VDA/autohaus.de); The Society of Motor Manufacturers and Traders (SMMT), pregled barv novih registracij 2025. Pogoji rabe: oba vira sta javni statistiki; v igro ni prevzeto nobeno besedilo, tabela ali slika, uporabljeni so samo posamezni deleži barv (dejstva), ki so v dokumentu podani z navedbo vira. Pravic do virov nimamo; navedba je zaradi poštenega sklicevanja, ne zaradi licence.
 - Vrste prometnih vozil Podsaharske Afrike (`docs/promet-afr.md`): Kenya National Bureau of Statistics (KNBS), Economic Survey 2025 (nove registracije vozil 2024); Statistics Mauritius, »Road Transport and Road Traffic Accident Statistics«, januar–junij 2024. Pogoji rabe: javne uradne statistike; v igro ni prevzeto nobeno besedilo, tabela ali slika, uporabljeni so samo posamezni deleži in števila vozil (dejstva), ki so v dokumentu podani z navedbo vira. Pravic do virov nimamo; navedba je zaradi poštenega sklicevanja, ne zaradi licence.
 - Vrste prometnih vozil Bližnjega vzhoda in Severne Afrike (`docs/promet-bv.md`): Türkiye İstatistik Kurumu (TÜİK), motorna vozila 2024 (vozni park po vrstah). Pogoji rabe: javne uradne statistike; v igro ni prevzeto nobeno besedilo, tabela ali slika, uporabljeni so samo posamezni deleži in števila vozil (dejstva), ki so v dokumentu podani z navedbo vira. Pravic do virov nimamo; navedba je zaradi poštenega sklicevanja, ne zaradi licence.
