@@ -133,9 +133,10 @@ try {
     const st = () => { let m = 0, d = 0, e = 0; for (const i of gl) for (let k = 0; k < 9; k += 3) if (Math.hypot(p[i * 3 + k] - p0[i * 3 + k], p[i * 3 + k + 1] - p0[i * 3 + k + 1], p[i * 3 + k + 2] - p0[i * 3 + k + 2]) > 0.02) m++; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) d++; if (n[i] !== n0[i]) e++; } return { glass: m, p: d, n: e, open: Garage3D.openAll.tailgate || 0, calls: calls() }; };
     const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.openPart('tailgate'); dead.tailgate = d0;
     const l0 = dead.doorL; dead.doorL = 1; R.deadW = [Garage3D.win('doorL'), Garage3D.win('door2L')]; dead.doorL = l0; R.src = (U.__vd.door2L || {}).src; await adv(0.5); R.a = st();
-    R.t1 = await tap(); R.b = st(); R.t2 = await tap(); R.c = st(); g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; });
+    R.t1 = await tap(); R.menu = g.menu ? g.menu.el : null; g.closeMenu(); await adv(2.5); R.b = st();   // (the tap opens the menu of the boot lid's part too, mounts.prtljaznik, 24. 12.: its veil draws the picture's rest once more, so the calls without it)
+    R.t2 = await tap(); R.c = st(); g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; });
   T.check('the Vran: its rear glass goes with the door (no window of its own); a rear door torn off does not open', vg.car === 'vran' && vg.gl > 0 && !vg.ws.includes('tailgate') && vg.R.join() === 'z vrati' && vg.dead === false, JSON.stringify(vg));
-  T.check('the Vran: a tap on the rear glass opens the door and the glass turns with it, no draw call more', !!vg.t1 && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: a tap on the rear glass opens the door and the glass turns with it, no draw call more', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
   T.check('the Vran: a second tap on the glass shuts the door, every vertex and normal as they were', !!vg.t2 && vg.c.open === 0 && vg.c.p === 0 && vg.c.n === 0 && vg.c.calls === vg.c0, JSON.stringify(vg));
   T.check('the Vran: the front and the rear side door in one range, torn off: neither window goes down', vg.src === 'doorL' && vg.deadW.every(x => x == null) && vg.a.p === 0, JSON.stringify([vg.src, vg.deadW, vg.a]));
 

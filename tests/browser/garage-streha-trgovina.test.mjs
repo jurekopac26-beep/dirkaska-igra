@@ -4,7 +4,7 @@
 // 1. The shop sells both, with the names and the prices of js/data/deli.js.
 // 2. On three cars that carry them (Kolibri, Merjasec, Ris): a tap on the roof opens the part's menu (the roof's front the scoop's, the
 //    rest the sunroof's); bought (the money down by its price), on the car; SERIJSKO takes it off (the car as before); fitted again free.
-// 3. On a car whose roof carries neither (Jelen, Zmaj, Vidra): the roof opens nothing, the shop does not offer them.
+// 3. On a car whose roof carries neither (Medved, Strelica, Vidra; Jelen and Zmaj have both places now): the roof opens nothing, the shop does not offer them.
 //   node tests/browser/garage-streha-trgovina.test.mjs
 import { serve, launch, checker } from './lib.mjs';
 
@@ -58,7 +58,7 @@ try {
       await page.evaluate(([id, el]) => { const g = __garage; delete g.S.cars[id].parts[el]; g.render(); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { deli: {} })); g.advance(2); }, [id, el]);   // (the next part on the bare car)
     }
   }
-  for (const id of ['jelen', 'zmaj', 'vidra']) {
+  for (const id of ['medved', 'strelica', 'vidra']) {
     await car(id);
     const r = await page.evaluate((id) => ({ car: Garage3D.cur.M.id, shows: ['streha', 'stresna_zajemalka'].map(el => __garage.shows(el, id)) }), id), R = await roof();
     T.check(`${id}: its roof carries neither: nothing to tap, not offered`, r.car === id && !r.shows[0] && !r.shows[1] && !Object.keys(R).length, JSON.stringify({ r, R }));
