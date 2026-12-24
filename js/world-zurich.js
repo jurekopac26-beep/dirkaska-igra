@@ -226,10 +226,12 @@
     }
     const isWater = (x, z) => { const i = Math.floor((x - MX0) / MC), j = Math.floor((z - MZ0) / MC); return i >= 0 && j >= 0 && i < MNX && j < MNZ ? mask[j * MNX + i] === 1 : nrDem(x, z) < LAKE - 0.5; };
     const ED = [], CH = 32, chash = new Map();   // the shore edges (an edge with water on both sides is no shore: where the river meets the lake)
-    for (const pts of RINGS) for (let k = 0; k < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[(k + 1) % pts.length], len = Math.hypot(bx - ax, bz - az); if (len < 0.05 || len > 80) continue;
+    for (const pts of RINGS) for (let k = 0; k < pts.length; k++) { const [ex, ez] = pts[k], [fx, fz] = pts[(k + 1) % pts.length], el = Math.hypot(fx - ex, fz - ez), ne = el > 80 ? Math.ceil(el / 24) : 1; if (el < 0.05 || el > 400) continue;
+      for (let q = 0; q < ne; q++) {   // (a long straight quay in pieces; over 400 m only the lines that close the rings far out)
+      const ax = ex + (fx - ex) * q / ne, az = ez + (fz - ez) * q / ne, bx = ex + (fx - ex) * (q + 1) / ne, bz = ez + (fz - ez) * (q + 1) / ne, len = el / ne;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2, nx = -(bz - az) / len, nz = (bx - ax) / len;
       const w1 = isWater(mx + nx * 3, mz + nz * 3), w2 = isWater(mx - nx * 3, mz - nz * 3); if (w1 === w2) continue;
-      ED.push([ax, az, bx, bz, w1 ? -1 : 1]); }   // (the last: the land's side along the normal, +1 = +n)
+      ED.push([ax, az, bx, bz, w1 ? -1 : 1]); } }   // (the last: the land's side along the normal, +1 = +n)
     ED.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
     const edgeD = (x, z) => {
@@ -437,9 +439,9 @@
       // (at a joint of two edges the paving and the wall's foot turn along the mean of their normals: no wedge of water between the strips of a curved quay)
       const jN = new Map(), jK = (x, z) => Math.round(x * 10) + ',' + Math.round(z * 10);
       for (const [ex, ez, fx, fz, ls] of ED) { const l = Math.hypot(fx - ex, fz - ez); if (l < 1e-6) continue; const nx = -(fz - ez) / l * ls, nz = (fx - ex) / l * ls;
-        for (const k of [jK(ex, ez), jK(fx, fz)]) { const v = jN.get(k); if (v) { v[0] += nx; v[1] += nz; } else jN.set(k, [nx, nz]); } }
-      const jn = (x, z, nx, nz) => { const v = jN.get(jK(x, z)), l = v ? Math.hypot(v[0], v[1]) : 0; if (l < 0.3) return [nx, nz];
-        const ux = v[0] / l, uz = v[1] / l, c = Math.max(0.6, ux * nx + uz * nz); return [ux / c, uz / c]; };
+        for (const k of [jK(ex, ez), jK(fx, fz)]) { const v = jN.get(k); if (v) { v[0] += nx; v[1] += nz; v[2]++; } else jN.set(k, [nx, nz, 1]); } }
+      const jn = (x, z, nx, nz) => { const v = jN.get(jK(x, z)), l = v ? Math.hypot(v[0], v[1]) : 0; if (l < 0.3) return [nx, nz, nx, nz, true];
+        const ux = v[0] / l, uz = v[1] / l, c = Math.max(0.6, ux * nx + uz * nz); return [ux / c, uz / c, ux, uz, v[2] < 2]; };   // (.., the mean itself; an open end)
       for (const [ex, ez, fx, fz, ls] of ED) {
         if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 110 + Math.hypot(fx - ex, fz - ez) / 2) continue;
         const np = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2) ? Math.max(1, Math.ceil(Math.hypot(fx - ex, fz - ez) / 4)) : 1;
@@ -450,10 +452,11 @@
         const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * ls, nz = (bx - ax) / len * ls;   // (n toward the land)
         // under a bridge's deck the wall runs on as its abutment, up to the deck's underside (no parapet; its paving under the deck, out to its end)
         quayE.push([ax, az, nx, nz, bx, bz]);
-        const under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
-        const yl = (x, z) => Math.min(cap, Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04);
-        const ya = yl(ax, az), yb = yl(bx, bz), g = gq.get(mx, mz);
-        const [nax, naz] = q === 0 ? jn(ax, az, nx, nz) : [nx, nz], [nbx, nbz] = q === np - 1 ? jn(bx, bz, nx, nz) : [nx, nz];
+        const ndd = nm.i >= 0 ? nm.dd : 99, under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
+        const yl = (x, z, ux, uz) => Math.min(cap, Math.max(1.0, nrGround(x + ux * 9, z + uz * 9)) + 0.04);
+        // (the heights at a joint by the joint's own normal: the same for both its edges, the top of a curved quay without steps)
+        const [nax, naz, uax, uaz, oa] = q === 0 ? jn(ax, az, nx, nz) : [nx, nz, nx, nz, false], [nbx, nbz, ubx, ubz, ob] = q === np - 1 ? jn(bx, bz, nx, nz) : [nx, nz, nx, nz, false];
+        const ya = yl(ax, az, uax, uaz), yb = yl(bx, bz, ubx, ubz), g = gq.get(mx, mz);
         const ia = [ax - nax * 0.4, az - naz * 0.4], ib = [bx - nbx * 0.4, bz - nbz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
         g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
         // (the strip stops short of the road, unless it lies well under it: by a bridge's end the road climbs to its deck, and the strip runs on
@@ -462,8 +465,12 @@
         const wA = wOf(ax, az, nax, naz, ya), wB = wOf(bx, bz, nbx, nbz, yb);
         if (wA > 0.5 || wB > 0.5) { const q4 = [[ia[0], ya, ia[1]], [ia[0] + nax * wA, ya, ia[1] + naz * wA], [ib[0] + nbx * wB, yb, ib[1] + nbz * wB], [ib[0], yb, ib[1]]];   // (in the ground's own paving and colour)
           quayStrips.push(q4); }
-        if (under) { nQuay++; continue; }
-        box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 0.75 + Math.abs(ya - yb), 0.5, Math.atan2(bz - az, bx - ax), stD, cop);   // (a low parapet)
+        if (under || ndd < 0.6) { nQuay++; continue; }   // (nor where the road's own wall stands on the quay)
+        { // a low parapet, mitred at the joints, its top along the quay's slope
+          const PA = (o, h) => [ax + nax * o, ya + h, az + naz * o], PB = (o, h) => [bx + nbx * o, yb + h, bz + nbz * o], inn = [mx - nx * 0.2, (ya + yb) / 2 + 0.3, mz - nz * 0.2];
+          g.quadO(PA(-0.45, -0.05), PB(-0.45, -0.05), PB(-0.45, 0.7), PA(-0.45, 0.7), stD, inn); g.quadO(PA(0.05, -0.05), PB(0.05, -0.05), PB(0.05, 0.7), PA(0.05, 0.7), stD, inn);
+          g.quadUp(PA(-0.45, 0.7), PB(-0.45, 0.7), PB(0.05, 0.7), PA(0.05, 0.7), [cop, cop, cop, cop]);
+          if (oa || np > 1 && q === 0) g.quadO(PA(-0.45, -0.05), PA(0.05, -0.05), PA(0.05, 0.7), PA(-0.45, 0.7), stD, inn); if (ob || np > 1 && q === np - 1) g.quadO(PB(-0.45, -0.05), PB(0.05, -0.05), PB(0.05, 0.7), PB(-0.45, 0.7), stD, inn); }
         nQuay++;
         }
       }
@@ -1349,7 +1356,7 @@
           while (nl + nr > Math.max(1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
           const m = nl + nr; for (let q = 1; q < m; q++) ls.push([a + (b - a) * q / m, q === nl ? (n >= 4 ? 1 : 0) : 0]); }
         return ls; };
-      const LDS = [[9, 3], null, [3, 1.5]];
+      const LDS = [[9, 3], null, [3, 1.5]];   // (the lines, the bars and the rails 5-6 cm over the asphalt: its pieces' corners stand elsewhere than theirs, and 2 cm let it show through in patches; from the chase camera's height it lies flat)
       st.forEach((r, n) => {
         if (r.skip) return;
         const [gS, col, us] = surfOf(r.sf), VN = r.VN = vnorm(r.pts), hf = yOf(r);
@@ -1389,10 +1396,10 @@
         for (const [o, kd] of LO) { const dsh = LDS[kd] || [4, 4];
           for (let x = 0; x < tot; x += dsh[0]) { const e1 = Math.min(x + dsh[1], tot), m = at((x + e1) / 2, o), mx = m[0], mz = m[1];
             if (e1 - x < 0.5 || nrDist(mx, mz) > FD || (isWater(mx, mz) && !r.deckY) || nrNear(mx, mz).dd < 3.5 || (nearDk(mx, mz) && deckOut([mx, mz]) < 0.3) || onOther(mx, mz, n) || nearTram(mx, mz, 1.6) || r.cr.some(c => Math.abs(c - (x + e1) / 2) < 3.5 + dsh[1] / 2)) continue;
-            quadS(x, e1, o - 0.06, o + 0.06, r.lift + 0.02, kd === 2 ? YEL : WHITE); nLineS++; } }
+            quadS(x, e1, o - 0.06, o + 0.06, r.lift + 0.05, kd === 2 ? YEL : WHITE); nLineS++; } }
         for (const c of r.cr) { const p = at(c, 0); if (nrDist(p[0], p[1]) > FD || nrNear(p[0], p[1]).dd < 4 || (nearDk(p[0], p[1]) && deckOut(p) < 0.3)) continue;   // the crossings: the race's bars of 0.5 m, 0.5 m apart, across the street
           const D = r.ln >= 4 ? 4 : 3, nbar = Math.floor(2 * r.W - 0.5);
-          for (let q = 0; q < nbar; q++) { const o = -(nbar - 0.5) / 2 + q; quadS(c - D / 2, c + D / 2, o, o + 0.5, r.lift + 0.02, YEL); }
+          for (let q = 0; q < nbar; q++) { const o = -(nbar - 0.5) / 2 + q; quadS(c - D / 2, c + D / 2, o, o + 0.5, r.lift + 0.06, YEL); }
           nCrossS++; }
       });
       // the trams' tracks in the side streets: the race's grooved rails (two per track, metre gauge, each its steel head and its groove)
@@ -1404,7 +1411,7 @@
           const tx = (bx - ax) / len, tz = (bz - az) / len;
           for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t) > 1 ? 4 : 1; const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.05)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
-            const dl = nrDist(mx, mz); if (dl > FD || !keep(mx, mz, tx, tz)) continue; const sa = streetAt(mx, mz, -1, 0.5), y = sa ? sa[0].lift + 0.024 : 0.075, RL = dl > FS ? RAILF : RAIL;
+            const dl = nrDist(mx, mz); if (dl > FD || !keep(mx, mz, tx, tz)) continue; const sa = streetAt(mx, mz, -1, 0.5), y = sa ? sa[0].lift + 0.055 : 0.1, RL = dl > FS ? RAILF : RAIL;
             band(gk.get(mx, mz), x0, z0, x1, z1, NN, RL.map(q => q[0]), y, RL.map(q => q[1]), 0, yOf(sa && sa[0])); nTramS++; }
         }
         // the overhead line: a span every ~34 m (on poles at the street's edges, or 3.6 m off a track of its own), the contact wire over the track
@@ -1860,7 +1867,10 @@
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, LAKE + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, LAKE), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WB);
+        if (!band || !band.attributes.shore.array.some(v => v <= -1.99) || !band.attributes.shore.array.some(v => v >= 9.99)) continue;
+        // (the picture at the open water's own scale and place: no line of another picture where the band ends)
+        const bp = band.attributes.position, bu = band.attributes.uv; for (let k = 0; k < bu.count; k++) bu.setXY(k, bp.getX(k) / 40000 + 0.5, 0.5 - (bp.getZ(k) - 6000) / 40000);
+        addShore(root, band, sea.material, WB);
       }
       if (LOD.tier > 0) nightMesh();
     }
