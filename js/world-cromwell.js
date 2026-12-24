@@ -22,7 +22,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, NRN, NRT, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, crowdUV,
-    cyl, gable, ico, lerp, nrAUV, nrDist, nrEdge, nrGCol, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
+    cyl, gable, ico, lerp, nrAUV, nrDist, nrEdge, nrGCol, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPN, nrPodCono, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, parkedCar, pitExcl, pitKerbs, pitLaneScenery, pitOpen, pixAvg, propFloorTable, rng, roadsideProps, sstep, vary
   } = API;
   let T;   // (World's, for the build under way)
@@ -913,6 +913,7 @@
     let nTiles = 0, nPatch = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const nazaj = nrPodCono({ lane: true, skip: (i) => onDeck(i) || trench(i) });   // (no ground through the run-offs and the pit lane)
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vA = [LAWN[0] * 1.02, LAWN[1] * 1.02, LAWN[2] * 1.02], vB = [LAWN[0] * 0.97, LAWN[1] * 0.97, LAWN[2] * 0.97];
       for (let c0 = 0; c0 < N; c0 += CH) {
@@ -945,6 +946,7 @@
         }
         const pm = addM(gp, pMat); if (pm) pm.renderOrder = 1;
       }
+      nazaj();
       G.col = G.cov = P.edge = null;   // (build only)
     }
 

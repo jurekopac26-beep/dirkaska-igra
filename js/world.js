@@ -4668,6 +4668,21 @@ const World = (function () {
     const G = NR.G, L = NRC * NRT, x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = nrDist(x, z);
     return d < 190 + L * 0.71 ? 1 : d < 330 + L * 0.71 ? 2 : 0;
   }
+  // where the barrier closes in fast the 8 m grid lifts the ground (and the verge with it) over the flat run-off in front of it: lets the
+  // grid's corners under such spots down below the run-off (lane: under the pit lane too) and returns the function that puts every height back:
+  // only what is built between the two sees them; groundH, the props' floor and the scenery keep theirs. skip(i): samples left alone
+  function nrPodCono(opt) {
+    const G = NR.G, N = T.N, w = T.w, old = new Map(), low = new Map(), skip = opt && opt.skip, lane = opt && opt.lane, ds = T.len / N;
+    const look = (i, o, top, to) => { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i]; if (nrGround(x, z) - y <= top) return;
+      const a = clamp(Math.floor((x - G.x0) / NRC), 0, G.nx - 2), b = clamp(Math.floor((z - G.z0) / NRC), 0, G.nz - 2);
+      for (const k of [b * G.nx + a, b * G.nx + a + 1, (b + 1) * G.nx + a, (b + 1) * G.nx + a + 1]) if (G.h[k] > y + to) low.set(k, Math.min(low.has(k) ? low.get(k) : 1e9, y + to)); };
+    for (let i = 0; i < N; i++) { if (skip && skip(i)) continue;
+      for (const side of [-1, 1]) { const f = side > 0 ? T.gravR : T.gravL, e = (side > 0 ? T.br[i] : T.bl[i]) - 0.4; if (!f || !(f[i] || f[(i + 1) % N] || f[(i + N - 1) % N])) continue;
+        for (let o = w + 1; o < e; o += 1.5) look(i, side * o, -0.03, -0.3); look(i, side * e, -0.03, -0.3); }
+      const p = lane && T.pitAt(i * ds); if (p) for (let q = -4; q <= 4; q += 2) look(i, (p.sd < 0 ? -1 : 1) * (p.o + q), -0.01, -0.08); }
+    for (const [k, h] of low) { old.set(k, G.h[k]); G.h[k] = h; }
+    return () => { for (const [k, h] of old) G.h[k] = h; };
+  }
   function nrTileGeo(ti, tj, st) {   // one 256 m terrain tile (every st-th grid vertex): indexed, normals from the shared grid (no seams between tiles)
     const G = NR.G, m = NRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), i0 = ti * NRT, j0 = tj * NRT;
     let k = 0;
@@ -5247,7 +5262,7 @@ const World = (function () {
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
-    nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
+    nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPodCono, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
