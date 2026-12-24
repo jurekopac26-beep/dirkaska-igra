@@ -85,7 +85,9 @@
         lim[si][i] = a; limJ[si][i] = near(i, side * b)[1];
       }
     }
-    const limAt = (i, side) => lim[side > 0 ? 1 : 0][i];
+    // both arms meet on that line at their mean height: armY = how far that is above the road's own, tilt = the share of it at the offset o (the last 1.5 m)
+    const limAt = (i, side) => lim[side > 0 ? 1 : 0][i], armY = (i, side) => { const j = limJ[side > 0 ? 1 : 0][i]; return j < 0 ? 0 : (T.hy[j] - T.hy[i]) / 2; };
+    const tilt = (i, o) => { const side = o < 0 ? -1 : 1, l = limAt(i, side); return l >= 99 ? 0 : armY(i, side) * sstep(l - 1.5, l, Math.abs(o)); };
     /* the terrain's 8 m cells are coarser than the step between the arms: its points next to the lower arm stay below that arm's road, so that no cell
        pokes up through it (only on the side of the other arm; elsewhere the ground is as it was) */
     const low = []; for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const j = limJ[side > 0 ? 1 : 0][i]; if (j >= 0 && T.hy[i] < T.hy[j] - 0.05) low.push([i, side, 5 * sstep(barAt(i, side) + 1.2, barAt(i, side) + 4.2, limAt(i, side))]); }
@@ -148,7 +150,7 @@
         const w = T.wAt(i), offs = [], v = i * ds / tileL, wl = Math.min(w, limAt(i, -1)), wr = Math.min(w, limAt(i, 1));
         for (let k = 0; k < NO; k++) offs.push(-wl + (wl + wr) * k / (NO - 1));
         const po = offs.map((o, k) => (onBridge(i) ? o : k === 0 ? -Math.min(edgeW(i, -1, w), limAt(i, -1)) : k === NO - 1 ? Math.min(edgeW(i, 1, w), limAt(i, 1)) : o));
-        const r = gr.row(po.map(o => Pt(i, o, 0.02)), offs.map(o => shadeR(i, o, w)), po.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, NO - 1); pr = r;
+        const r = gr.row(po.map(o => Pt(i, o, 0.02 + tilt(i, o))), offs.map(o => shadeR(i, o, w)), po.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, NO - 1); pr = r;
       }
       addM(gr, rMat);
     }
@@ -256,30 +258,14 @@
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = barAt(i, side), y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      const v = [[w, 0.0], [w + 0.7, -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)], l = limAt(i, side);
-      const k = v.findIndex(([o]) => o > l); if (k < 0) return v;
-      const e = l <= w ? [l, 0] : lift(l, v[k][1] < 0 ? v[k][1] : -0.1); return v.map((q, n) => (n < k ? q : e));   // (cut on the line between the two arms)
+      const l = limAt(i, side);
+      if (l >= 99) return [[w, 0.0], [w + 0.7, -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)];
+      // between the two arms: level past the bank or the rail, then an even earth slope down (or up) to the line where both meet at their mean height
+      const m = armY(i, side); if (l <= w + 0.2) return [0, 0, 0, 0, 0].map(() => [l, m]);
+      const bv = barV(i, side), a = clamp(bv ? bv + 0.3 : w, w + 0.1, l - 0.1), far = bar + 4.2, e = lift(l, -0.45)[1];
+      const h = lerp(l > w + 1 ? Math.max(m, lift(l, -99)[1]) : m, e, sstep(far - 2.4, far, l)), ya = lift(a, -0.1)[1];
+      return [[w, tilt(i, side * w)], [Math.min(w + 0.7, a), -0.05 + tilt(i, side * Math.min(w + 0.7, a))], [a, ya], [(a + l) / 2, lift((a + l) / 2, (ya + h) / 2)[1]], [l, h]];
     };
-
-    /* ---- the dry stone retaining wall between the two arms of a hairpin: from the edge of the upper arm down to the lower one, on the line half way
-       between them, from where they begin to differ in height. No source shows a wall here (an estimate); plain coloured faces without a stone
-       texture, so up close it reads as a smooth grey surface ---- */
-    {
-      const gs = new RB(), wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x3a3631 }); let nw = 0;   // (a little light of its own: the shaded face is not black)
-      for (const side of [-1, 1]) {
-        const J = limJ[side > 0 ? 1 : 0], has = (i) => i < N && J[i] >= 0 && T.hy[i] >= T.hy[J[i]] + 0.06; let pr = -1, e = 0;
-        for (let i = 0; i < N; i++) {
-          if (!has(i)) { pr = -1; continue; }
-          if (i >= e) { e = i; while (has(e)) e++; if ((e - i) * ds < 12) { i = e; pr = -1; continue; } }   // (no odd short pieces)
-          const l = limAt(i, side), j = J[i], far = barAt(i, side) + 4.2;
-          const edge = vergeRow(i, side)[4][1], bot = Math.min(T.hy[j] - T.hy[i], edge) - 0.5, top = lerp(edge, bot, sstep(far - 2.4, far, l)), tone = 0.86 + crH(i, side, 101) * 0.2, c = LIME[Math.floor(crH(i, side, 102) * 4)].map(v => v * tone);
-          let p = [Pt(i, side * l, bot), Pt(i, side * l, (top + bot) / 2), Pt(i, side * l, top + 0.02)], cc = [c, c.map(v => v * (1.02 + crH(i, side, 103) * 0.14)), c.map(v => v * 1.16)];
-          if (side < 0) { p = p.reverse(); cc = cc.reverse(); }
-          const q = gs.row(p, cc); if (pr >= 0) gs.link(pr, q, 0, 2); pr = q; nw++;
-        }
-      }
-      addM(gs, wallMat); out.armWall = nw;
-    }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
     let nStone = 0;
@@ -291,21 +277,61 @@
       const WALLS = [[0.92, 0.91, 0.87], [0.9, 0.88, 0.8], [0.82, 0.86, 0.9], [0.92, 0.84, 0.78], [0.86, 0.9, 0.82], [0.94, 0.92, 0.86]];
       const ZINC = [[0.66, 0.68, 0.7], [0.6, 0.62, 0.64], [0.62, 0.46, 0.36], [0.72, 0.74, 0.76]], DOOR = [[0.5, 0.36, 0.26], [0.36, 0.48, 0.62], [0.55, 0.3, 0.26]];
       const THATCH = [0.64, 0.56, 0.4], WATTLE = [0.6, 0.48, 0.36];
-      for (const [x, z, l, w, ang] of LD.bld) {
-        const y = Math.min(nrGround(x, z), nrGround(x + l * 0.4, z), nrGround(x - l * 0.4, z), nrGround(x, z + w * 0.4), nrGround(x, z - w * 0.4)), g = scen.get(x, z), h = crH(x, z, 51);
-        const ca = Math.cos(ang), sa = Math.sin(ang), e = (u, v, hh) => [x + ca * u - sa * v, y + hh, z + sa * u + ca * v];
-        if (l * w < 22 && h < 0.45) {   // a round hut
-          const rr = Math.sqrt(l * w) * 0.5;
-          cyl(g, x, y - 0.4, z, rr, 1.9, 9, WATTLE, WATTLE);
-          cone(g, x, y + 1.35, z, rr + 0.6, 2.6 + rr * 0.6, 9, vary(THATCH, R, 0.05), [0.5, 0.42, 0.3], h * TAU);
+      /* the drawn road with its barriers is wider than the real lane, so OSM's houses at its edge would stand on it: such a house is moved straight away
+         from the road until its eaves are 1.9 m past the barrier; where another house already stands there it is left out */
+      const isHut = (x, z, l, w) => l * w < 22 && crH(x, z, 51) < 0.45, SR = Math.round(1.6 / ds) * ds + ds / 2;
+      const foot = (b) => { const [, , l, w, ang] = b, c = Math.cos(ang), s = Math.sin(ang), hu = l / 2 + 0.25, hv = w / 2 + 0.3, p = [];
+        if (isHut(b[0], b[1], l, w)) { const r = Math.sqrt(l * w) * 0.5 + 0.6; for (let k = 0; k < 16; k++) p.push([Math.cos(k / 16 * TAU) * r, Math.sin(k / 16 * TAU) * r]); return p; }
+        for (const [u0, v0, u1, v1] of [[-hu, -hv, hu, -hv], [hu, -hv, hu, hv], [hu, hv, -hu, hv], [-hu, hv, -hu, -hv]]) { const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0) / 1.5); for (let k = 0; k < n; k++) { const u = u0 + (u1 - u0) * k / n, v = v0 + (v1 - v0) * k / n; p.push([c * u - s * v, s * u + c * v]); } }
+        return p; };
+      const onRoad = (x, z, f, R0) => {   // how deep the footprint f around (x, z) is inside the road's corridor, and the way out
+        let q = 0, qx = 0, qz = 0;
+        for (let i = 0; i < N; i++) {
+          const ax = x - T.px[i], az = z - T.pz[i]; if (ax * ax + az * az > R0 * R0) continue;
+          const sd = ax * T.nx[i] + az * T.nz[i] < 0 ? -1 : 1, rc = Math.min(barAt(i, sd) + 1.9, limAt(i, sd));
+          for (const [u, v] of f) { const dx = ax + u, dz = az + v; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > SR) continue; const d = rc - (dx * T.nx[i] + dz * T.nz[i]) * sd; if (d > q) { q = d; qx = T.nx[i] * sd; qz = T.nz[i] * sd; } }
+        }
+        return [q, qx, qz];
+      };
+      const placed = [], hits = (a, b) => {   // two rectangles [x, z, half length, half width, angle] with 0.6 m between them (separating axes)
+        const dx = b[0] - a[0], dz = b[1] - a[1]; if (dx * dx + dz * dz > (Math.hypot(a[2], a[3]) + Math.hypot(b[2], b[3]) + 0.6) ** 2) return false;
+        for (const t of [a[4], a[4] + Math.PI / 2, b[4], b[4] + Math.PI / 2]) { const c = Math.cos(t), s = Math.sin(t), ex = (q) => q[2] * Math.abs(Math.cos(q[4] - t)) + q[3] * Math.abs(Math.sin(q[4] - t)); if (Math.abs(dx * c + dz * s) > ex(a) + ex(b) + 0.6) return false; }
+        return true;
+      };
+      const rect = (b, x, z) => { if (isHut(b[0], b[1], b[2], b[3])) { const r = Math.sqrt(b[2] * b[3]) * 0.5 + 0.6; return [x, z, r, r, b[4]]; } return [x, z, b[2] / 2 + 0.25, b[3] / 2 + 0.3, b[4]]; };
+      const [chx, chz, chl, chw, cha] = LD.church, chB = [chx, chz, chl / 2 + 3, chw / 2 + 0.5, cha], graves = LD.marks.filter(m => m[1] === 'cemetery' && m[4] && m[4].length).map(m => (Array.isArray(m[4][0]) ? m[4] : flat2(m[4])));
+      const free = (r) => !hits(r, chB) && !placed.some(o => hits(r, o)) && !graves.some(g => inPoly(g, r[0], r[1]));
+      const homes = LD.bld.map(b => ({ b, f: foot(b), R0: Math.hypot(b[2], b[3]) / 2 + 22, x: b[0], z: b[1], ok: true }));
+      for (const h of homes) { h.q = onRoad(h.x, h.z, h.f, h.R0)[0]; if (h.q <= 0) placed.push(rect(h.b, h.x, h.z)); }
+      const clear = (h, x, z) => { for (let k = 0; k < 14; k++) { const [q, qx, qz] = onRoad(x, z, h.f, h.R0); if (q <= 0) return Math.hypot(x - h.b[0], z - h.b[1]) <= 18 ? [x, z] : null; x += qx * (q + 0.05); z += qz * (q + 0.05); } return null; };
+      let moved = 0, left = 0;
+      for (const h of homes.filter(o => o.q > 0).sort((a, b) => a.q - b.q)) {
+        const [, nx, nz] = onRoad(h.x, h.z, h.f, h.R0); let to = null;
+        for (const [a, t] of [[0, 0], [0, 3], [0, -3], [2, 0], [2, 4], [2, -4], [0, 6], [0, -6], [4, 0], [4, 5], [4, -5], [7, 0]]) { const c = clear(h, h.x + nx * a - nz * t, h.z + nz * a + nx * t); if (c && free(rect(h.b, c[0], c[1]))) { to = c; break; } }
+        if (to) { h.x = to[0]; h.z = to[1]; placed.push(rect(h.b, h.x, h.z)); moved++; } else { h.ok = false; left++; }
+      }
+      out.houses = { all: homes.length, moved, left, at: homes.filter(h => h.ok).map(h => rect(h.b, h.x, h.z)) };   // (read by the tests)
+      const FOOT = [0.62, 0.6, 0.56];
+      for (const { b: [x0, z0, l, w, ang], x, z, ok } of homes) {   // (the looks hashed from OSM's own place, so a moved house stays the same house)
+        const h = crH(x0, z0, 51), ca = Math.cos(ang), sa = Math.sin(ang), at = (u, v) => nrGround(x + ca * u - sa * v, z + sa * u + ca * v), g = scen.get(x, z);
+        if (isHut(x0, z0, l, w)) {   // a round hut
+          const rr = Math.sqrt(l * w) * 0.5, gs = [at(0, 0), at(rr, 0), at(-rr, 0), at(0, rr), at(0, -rr)], lo = Math.min(...gs), y = Math.max(lo, Math.max(...gs) - 0.8), tc = vary(THATCH, R, 0.05); if (!ok) continue;
+          cyl(g, x, lo - 0.4, z, rr, 1.9 + y - lo, 9, WATTLE, WATTLE);
+          cone(g, x, y + 1.35, z, rr + 0.6, 2.6 + rr * 0.6, 9, tc, [0.5, 0.42, 0.3], h * TAU);
           exclPush(x, z, rr + 1.2); nStone++; continue;
         }
-        const wallH = l * w > 160 ? 3.4 : 2.7, wc = WALLS[Math.floor(crH(x, z, 52) * WALLS.length)], rc = ZINC[Math.floor(crH(x, z, 53) * ZINC.length)];
-        box(g, x, y - 0.4, z, l, wallH + 0.4, w, ang, wc, wc);
+        if (!ok) continue;
+        /* the floor: on level ground at its lowest point; on a slope dug in by 1.2 m at most, its low side on a base of stone, the door on the side
+           where the ground meets the floor better */
+        const hu = l / 2, hv = w / 2, gs = [at(0, 0), at(hu, 0), at(-hu, 0), at(0, hv), at(0, -hv), at(hu, hv), at(hu, -hv), at(-hu, hv), at(-hu, -hv)], lo = Math.min(...gs), hi = Math.max(...gs), y = Math.max(lo, hi - 1.2);
+        const ds1 = Math.abs(gs[3] - y) <= Math.abs(gs[4] - y) + 0.3 ? 1 : -1, e = (u, v) => [x + ca * u - sa * v, z + sa * u + ca * v];
+        const wallH = l * w > 160 ? 3.4 : 2.7, wc = WALLS[Math.floor(crH(x0, z0, 52) * WALLS.length)], rc = ZINC[Math.floor(crH(x0, z0, 53) * ZINC.length)];
+        if (y - lo > 0.3) { box(g, x, lo - 0.4, z, l + 0.2, y - lo + 0.4, w + 0.2, ang, FOOT, FOOT); box(g, x, y, z, l, wallH, w, ang, wc, wc, true); }
+        else box(g, x, lo - 0.4, z, l, wallH + 0.4 + y - lo, w, ang, wc, wc);
         const rise = Math.min(1.6, 0.18 * Math.min(l, w) + 0.3);
         gable(g, x, y + wallH, z, l + 0.5, w + 0.6, rise, ang, rc, wc);
-        const dp = e(l * (crH(x, z, 54) - 0.5) * 0.4, w / 2 + 0.03, 0); box(g, dp[0], y, dp[2], 0.9, 2.0, 0.06, ang, DOOR[Math.floor(crH(x, z, 55) * DOOR.length)]);
-        if (l > 4) { const wp = e(l * 0.3, w / 2 + 0.03, 0); box(g, wp[0], y + 1.0, wp[2], 0.9, 0.8, 0.06, ang, [0.3, 0.34, 0.38]); }
+        const dp = e(l * (crH(x0, z0, 54) - 0.5) * 0.4, ds1 * (w / 2 + 0.03)); box(g, dp[0], y, dp[1], 0.9, 2.0, 0.06, ang, DOOR[Math.floor(crH(x0, z0, 55) * DOOR.length)]);
+        if (l > 4) { const wp = e(l * 0.3, ds1 * (w / 2 + 0.03)); box(g, wp[0], y + 1.0, wp[1], 0.9, 0.8, 0.06, ang, [0.3, 0.34, 0.38]); }
         exclPush(x, z, Math.hypot(l, w) / 2 + 1); nStone++;
       }
     }

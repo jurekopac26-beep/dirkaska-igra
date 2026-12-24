@@ -11,7 +11,7 @@ Strma ozka gorska cesta iz zemlje in kamenja pod Ramelau, najvišjo goro Timorja
 - **Imena pod uro**: Greben nad vasjo, Serpentine nad dolino, Brod, Hatubuilico, Vzpon proti Ramelau, Pod Ramelau. Samo zemljepisna in opisna imena, brez imen gostišč in drugih ustanov.
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (ceste in kolovozi v vrstnem redu vožnje), zglajena. Po meritvah 81 ovinkov in 7 lasnic, najdaljša ravnina 150 m. Cesta je ozka (v igri ~9 m za dirko, v lasnicah širša). Višine iz Copernicus DEM GLO-30, očiščene, naklon največ 12 %.
 - **Lasnici, kjer sta kraka tik drug ob drugem** (popravek 23. 12. 2026; dolžina dirke, širine in višine so enake, vožnja se spremeni samo v ostrem zavoju):
-  - ~1,44 km od začetka črte (~1,31 km od štarta): ostri zavoj je tudi v OpenStreetMap (stik poti 660012584 in 1206300752). Kraka sta razmaknjena (odločitev uporabnika 23. 12. 2026, `hatubuilico-serpentina`, možnost 2). Vozišče, bankina in nasip se zdaj končajo na polovici med krakoma, višinsko razliko drži suhozid iz apnenca (ocena brez vira: zidu ni v OpenStreetMap, dodan je, ker sta kraka na različnih višinah), teren ob spodnjem kraku ostane pod cesto.
+  - ~1,44 km od začetka črte (~1,31 km od štarta): ostri zavoj je tudi v OpenStreetMap (stik poti 660012584 in 1206300752). Kraka sta razmaknjena (odločitev uporabnika 23. 12. 2026, `hatubuilico-serpentina`, možnost 2). Vozišče, bankina in nasip se zdaj končajo na polovici med krakoma, višinsko razliko premosti zemeljska brežina med krakoma (prejšnji oporni zid je bil ocena brez vira, v OpenStreetMap ga ni, in je v vrhu ovinka segal na cesto, zato je odstranjen), teren ob spodnjem kraku ostane pod cesto.
   - ~7,4 km, za ciljem: črta gre po pravi cesti (pot 43699619) okoli lasnice, ne več po bližnjici pešpoti, zato se cesta ne prekriva več.
   - Kje in za koliko se vožnja spremeni: črta je premaknjena samo 1296–1362 m po štartu, največ 4,4 m od črte v OpenStreetMap (na 1342 m); najmanjši polmer je 9,2 m (prej 5,9 m), med robovoma krakov je najmanj 5,0 m (prej sta se prekrivala za 2,9 m). Točke so v `HAIRPIN` v `tools/hatubuilico/build.py`.
   - Čas relijskega avta na avtopilotu: 279,6 s (prej 285,0 s), v dežju 344,9 s (prej 351,5 s). Vsa razlika nastane v tem zavoju: prej je avto tam obtičal in ga je igra enkrat postavila nazaj na cesto, zdaj zavoj zvozi. Medalje so zato popravljene.
@@ -27,7 +27,7 @@ Okolica: lastna gradnja `js/world-hatubuilico.js` (`World.ext.hatubuilico`) s sk
   - daleč za progo greben Ramelau iz višinskega modela.
 - **Znamenitosti sredi proge** (do 60 m od ceste, potrdil uporabnik):
   - prehod čez potok (v igri »Brod«, angleško »Stream Crossing«) in kratek betonski most z nizkima zidcema;
-  - vas Hatubuilico: majhne bele in pastelne hiše s pločevinastimi strehami, med njimi okrogle koče s slamnato streho (stavbe iz OSM);
+  - vas Hatubuilico: majhne bele in pastelne hiše s pločevinastimi strehami, med njimi okrogle koče s slamnato streho (stavbe iz OSM; vozišče z ograjo je v igri širše od prave ceste, zato je 71 od 255 hiš ob cesti odmaknjenih za ograjo, 22 pa izpuščenih, ker zanje ni prostora);
   - bela cerkev (obris iz OSM);
   - pokopališče s poslikanimi grobovi.
 - **Živali**: vodni bivoli, konji, koze, prašiči in kokoši ob vasi.
