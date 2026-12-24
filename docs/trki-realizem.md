@@ -2607,9 +2607,9 @@ Ista statistika na treh jedrih (`tests/lib/core.js` z `GAME_ROOT`): `main` 7642d
 - **`browser/memory`, prilagojen scenarij (trditev nespremenjena):** do 16 naletov (prej 4), pravilo o kolesu izklopljeno samo za to dirko (»Odpadlo kolo: Dirka teče naprej«). Z merilom 1/3,5 obraz avta (`MASK`, `MASK_DMG` 0,7; enako na `main`) drži do 70 % škode, torej do 8. ali 9. naleta (meritvi: 0,08, 0,18, 0,20, 0,20, 0,25, 0,42, 0,66, **0,72** → 3 deli; 0,09, 0,16, 0,19, 0,19, 0,23, 0,39, 0,62, 0,68, **0,91** → 4 deli). S pravilom o kolesu (`WRULE`: nalet od 70 % ali škoda nad 80 % = kolo odpade, konec dirke) bi test uspel samo, če nalet pristane med 70 in 80 %; test meri spomin ob popravilu z deli na progi, ne pravila o kolesu.
 - `browser/redflag` je na veji lokalno zelen.
 
-## Trki C (23. 12. 2026): novi trki na `zbirna/trki-c-2312` (PR #2268)
+## Trki C (23. 12. 2026): novi trki (PR #2268)
 
-Koda tega razdelka je na veji `zbirna/trki-c-2312` (opisano stanje `da9de5c`); na `main` pride z združitvijo PR #2268. Moduli so v `js/trki/`, naloženi pred `js/core.js`. **Brez dotika** ostane vožnja ista: `tests/brez-dotika.test.js` primerja sha256 stanj vseh avtov po vsakem koraku z zapisanimi v `tests/brez-dotika.odtisi.json` (Jezero in Toskana; obe fiziki, suho in dež, Simulacija in Realistična, boksi, vlačilec, dirka z 12 tekmeci do prvega dotika). Širše prizore primerja `tools/trki/brez-dotika.mjs --proti <ref>`.
+Koda tega razdelka je na `main` (PR #2268, združen kot `cc142f96`). Moduli so v `js/trki/`, naloženi pred `js/core.js`. **Brez dotika** ostane vožnja ista: `tests/brez-dotika.test.js` primerja sha256 stanj vseh avtov po vsakem koraku z zapisanimi v `tests/brez-dotika.odtisi.json` (Jezero in Toskana; obe fiziki, suho in dež, Simulacija in Realistična, boksi, vlačilec, dirka z 12 tekmeci do prvega dotika). Širše prizore primerja `tools/trki/brez-dotika.mjs --proti <ref>`.
 
 Vse spodaj velja samo z **Realistična** (`krOn`); »Stara« in Simulacija ostaneta. Stikala so v `js/core.js`: `KR_CK` (pregon), `KR_TL` (prikolica), `KR_PIT` (boksi), vsa tri `true`; `KR_PITB = false`. Splet ima `NET_KV = 1` v `js/game.js`. Števila z oznako OCENA v kodi so izbrana, ne izmerjena.
 
@@ -2632,7 +2632,7 @@ Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski ces
 Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
 
 - **Nos zidu boksov**: dokler je središče avta še pred nosom, je dotik čelni udarec (prej je avto do 1 m odrinilo vstran brez udarca). Na progah z boksi, za igralca in avte, ki so v boksih ali vanje namenjeni.
-- **Strm začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,35 (v celoti pri 1; OCENA) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej.
+- **Strm začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,35 (v celoti pri 0,7; OCENA) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej.
 - Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova).
 
 ### Drsenje ob ograji (`js/trki/drsenje.js`)
