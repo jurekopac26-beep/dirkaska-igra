@@ -789,7 +789,10 @@
       }
       out.barKind = (i, side) => (need[side > 0 ? 1 : 0][i] ? 1 : -1);   // (Render: what stands on the barrier line at sample i: 1 the low concrete parapet (a bridge's too), -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-      const kp = eProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
+      // the knockable posts are part of the driving, so they don't follow the parapets when the terrain changes (24. 12.: the grid moved by half a cell): one stays at sample 1125 right, the one at 1875 left is only a picture
+      if (!mkPosts.some(([i, side]) => i === 1125 && side > 0)) mkPosts.push([1125, 1]);
+      mkPosts.sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+      const kp = eProps(out, mkPosts.filter(([i, side]) => i !== 1875 || side > 0), (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), y0 = Math.min(p[1], caGround(p[0], p[2]) + 0.1) - 0.2;   // (down to the ground: at a dip by the road it hung above it)
         box(g, p[0], y0, p[2], 0.13, p[1] + 1.0 - y0, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.11], null, true);
