@@ -20,11 +20,15 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  // (the guide seen already: it comes 400 ms after the first frame, on a busy machine after the line that closed it, and covered the canvas; kept only with the mode saved, as the garage saves it)
+  // (the guide seen already: it comes 400 ms after the first frame, unless the test holds the clock by then; on a busy machine it came first
+  // and covered the canvas. The save whole, as the game writes it: without mode the garage takes it as none and shows the guide again)
   await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', guide: 1 })));
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.waitForFunction(() => !Garage3D.busy, null, { timeout: 120000 });
+  // (the loading cover lies over the canvas till 400 ms after the first frame, later than `ready`: on a busy machine the real press below
+  // landed on it, not on the car)
+  await page.waitForFunction(() => document.getElementById('g-load').classList.contains('done'), null, { timeout: 120000 });
   // n frames `gap` seconds apart, the finger down or not: every resolution seen on the way, and the canvas at the end
   const run = (n, gap, drag, mv = drag) => page.evaluate(([n, gap, drag, mv]) => { __garage.hold = true; const u = Garage3D._dbg.user, A = Garage3D._dbg.adr, ks = []; u.drag = drag; u.mv = mv; u.vy = 0;
     for (let i = 0; i < n; i++) { Garage3D.frame(gap); if (ks[ks.length - 1] !== A.k) ks.push(A.k); }
@@ -42,8 +46,6 @@ try {
   T.check('a finger down that turns nothing (a tap), on a slow one: the resolution untouched', tap.ks.length === 1 && tap.k === 1 && tap.w === w0, JSON.stringify(tap));
   await run(1, 0.016, false);
   const box = await page.locator('#g-gl').boundingBox(), mx = box.x + box.width / 2, my = box.y + box.height / 2, mv = () => page.evaluate(() => { const u = Garage3D._dbg.user; return [!!u.drag, !!u.mv]; });
-  // (the loading screen lies over the canvas 0.4 s after the first frame, longer on a busy machine: the press only once it lets it through)
-  await page.waitForFunction(([x, y]) => (document.elementFromPoint(x, y) || {}).id === 'g-gl', [mx, my], { timeout: 60000 });
   await page.mouse.move(mx, my); await page.mouse.down(); const d0 = await mv();
   await page.mouse.move(mx + 3, my); const d1 = await mv(); await page.mouse.move(mx + 40, my, { steps: 4 }); const d2 = await mv(); await page.mouse.up();
   T.check('a real press: a turn only once the finger moved (3 px none, 40 px yes)', String([d0, d1, d2]) === 'true,false,true,false,true,true', JSON.stringify([d0, d1, d2]));
