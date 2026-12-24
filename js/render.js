@@ -1055,8 +1055,9 @@ const Render = (function () {
                                that much per metre up (a lamp lying on a sloping nose)
        K.tailLamp(x, y, z, w, h, o)    a tail lamp (lights up when braking): the tail mesh's left / right range; o { round (a disc of
                                diameter w), pts (a convex outline [[dz, dy] ...] round (z, y): a prism), d (depth), dir (-1), host (the part it sits on: its side goes and turns with it; default
-                               the part of the shell's surface nearest it); at z 0 with a host: a third brake
-                               light, the range C of its own, going and turning with that part), glass (such a light on the rear window: out when the pane breaks) }. Its surround: draw it in the body (K.rect, K.box)
+                               the part of the shell's surface nearest it), third (a third brake light: the range C of its
+                               own, going and turning with its host, not with a side's lamps; said so, never guessed from z or host: a side's lamp may be
+                               drawn round z 0 by o.pts), glass (a third light on the rear window: out when the pane breaks) }. Its surround: draw it in the body (K.rect, K.box)
        K.grille(x, y, z, w, h, o)      a grille facing o.dir (1 forward, -1 back), centred there: o { col (K.black), slats (3), slatCol, slatH,
                                frame (a colour: a line over and under it), frameH, box (a solid panel instead of a flat one), host }
        K.mirror(x, y, z, o)            a door mirror (z > 0 the right one): its housing (o.col, default the paint) at (x, y, z), the glass
@@ -1880,7 +1881,7 @@ const Render = (function () {
       kx.heads.push([x * sx, y, z * sz]);
     };
     K.tailLamp = (x, y, z, w, h, o) => {   // a tail lamp (lights up when braking): into the tail mesh, its left or right range; o.round: a disc (radius w / 2)
-      o = o || {}; const side = o.host && z === 0 ? 'C' : z < 0 ? 'L' : 'R', T = kx.tails[side], dir = o.dir || -1, sc = (p) => [p[0] * sx, p[1], p[2] * sz], tg = { quadO: (a, b, c, d, cl, i) => T.quadO(sc(a), sc(b), sc(c), sc(d), cl, sc(i)), triO: (a, b, c, cl, i) => T.triO(sc(a), sc(b), sc(c), cl, sc(i)) };
+      o = o || {}; const side = o.third ? 'C' : z < 0 ? 'L' : 'R', T = kx.tails[side], dir = o.dir || -1, sc = (p) => [p[0] * sx, p[1], p[2] * sz], tg = { quadO: (a, b, c, d, cl, i) => T.quadO(sc(a), sc(b), sc(c), sc(d), cl, sc(i)), triO: (a, b, c, cl, i) => T.triO(sc(a), sc(b), sc(c), cl, sc(i)) };
       if (o.pts) { const P = o.pts, n = P.length, d = o.d || 0.03, cy = y + P.reduce((a, q) => a + q[1], 0) / n, cz = z + P.reduce((a, q) => a + q[0], 0) / n, inn = [x + dir * 0.008, cy, cz];   // (o.pts: a convex outline [[dz, dy] ...] round (z, y), a prism d deep)
         const F = P.map(([dz, dy]) => [x + dir * (0.008 + d / 2), y + dy, z + dz]), B = P.map(([dz, dy]) => [x + dir * (0.008 - d / 2), y + dy, z + dz]);
         for (let i = 1; i < n - 1; i++) tg.triO(F[0], F[i], F[i + 1], [1, 1, 1], inn);
@@ -1888,11 +1889,11 @@ const Render = (function () {
       else if (o.round) discX(tg, x + dir * 0.006, y, z, w / 2, o.n || 10, [1, 1, 1], dir); else World.box(tg, x + dir * 0.008, y - h / 2, z, o.d || 0.03, h, w, 0, [1, 1, 1]);
       kx.tailAt.push([x * sx, y, z * sz]); if (kx.dl) (kx.tailDl || (kx.tailDl = {}))[kx.dl] = 1;   // (drawn by a garage part (K.deli): Render.deliMesh shows the tail mesh with it)
       if (o.host) { kx.partOk(o.host); if (!kx.tailHost[side]) kx.tailHost[side] = o.host; }   // (the part it sits on: its side of the tail mesh goes with it, turns with it)
-      // (a lamp in the car's middle on a part of its own (a third brake light on a tailgate, o.host at z 0): the tail mesh's range C, which goes
-      // and turns with that part, not with the right lamp's; o.glass: it sits on the rear window: out when that pane breaks)
+      // (o.third: a third brake light: the tail mesh's range C, which goes and turns with its own part, not with the right lamp's;
+      // o.glass: it sits on the rear window: out when that pane breaks)
       if (side === 'C' && o.glass) kx.tailGlass = 1;
     };
-    K.third = () => kx.tails.C.P.length > 0;   // (the car has a third brake light of its own, drawn so far)
+    K.third = () => kx.tails.C.P.length > 0 || !!(kx.look && kx.look.third);   // (the car has a third brake light of its own: drawn so far, or its look says so (look.third: one drawn after the garage's parts))
     K.grille = (x, y, z, w, h, o) => {   // a grille facing forward (o.dir -1: back) at (x, y, z) (its centre), w wide, h tall: dark, with slats; o.frame: a frame colour
       o = o || {}; const dir = o.dir || 1, col = o.col || K.black, sl = o.slatCol || [0.16, 0.16, 0.17], n = o.slats == null ? 3 : o.slats;
       const F = (xx, yy, ww, hh, c) => kitFace(g, [[xx, yy - hh / 2, z + dir * ww / 2], [xx, yy - hh / 2, z - dir * ww / 2], [xx, yy + hh / 2, z - dir * ww / 2], [xx, yy + hh / 2, z + dir * ww / 2]], c);   // (flat, facing dir)

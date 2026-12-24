@@ -44,7 +44,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     if (!fit.zamasek) DC.side([[xF - 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.27], [xF + 0.09, Bt - 0.13], [xF - 0.09, Bt - 0.13]], K.shade(P, 0.45), [1], 0.008);
     if (!fit.zamasek) DC.side([[xF - 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.26], [xF + 0.08, Bt - 0.14], [xF - 0.08, Bt - 0.14]], K.shade(P, 0.94), [1], 0.011);
     // the third brake lamp under the spoiler's trailing edge (lights up with the others), the aerial on the roof's end
-    K.tailLamp(r3(xRoofR - 0.207), r3(H - 0.142), 0, 0.34, 0.03, { host: 'trunk' });
+    K.tailLamp(r3(xRoofR - 0.207), r3(H - 0.142), 0, 0.34, 0.03, { host: 'trunk', third: true });
     const xA = r3(xRoofR + 0.32), yA = r3(K.topY(xA, 0) - 0.01);
     if (!fit.antena) K.face([[xA - 0.1, yA, 0], [xA + 0.06, yA, 0], [xA - 0.05, yA + 0.07, 0]], DK, { part: 'body' });
     if (!fit.antena) K.box(xA - 0.02, yA, 0, 0.16, 0.035, 0.05, 0, DK, DK, true);
