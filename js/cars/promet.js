@@ -273,7 +273,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         zmigavci: { front: { x: N + 0.004, y: r3(ybE + 0.1), z: r3(w - 0.3), w: 0.12, h: 0.035, part: 'bumperF' }, side: { x: r3(a - 0.32), y: r3(2 * s.rw + 0.06), z: r3(w + 0.004), host: 'body' },
           rear: { x: T - 0.004, y: r3(ybE + 0.14), z: r3(w - 0.3), part: 'bumperR' }, mirror: { x: r3(xM + 0.05), y: r3(yM - 0.028), z: r3(w + 0.06), w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
         relijske_luci: { bumper: [r3(N - 0.008), r3(ybE + 0.08), 0.36], nose: [r3(N - 0.012), hlY], intake: [N + 0.003, r3(yI), r3(w * 1.1), 0.1], roof: [r3(xScr - 0.06), r3(wt - 0.1)],
-          pod: [N, r3(hlY - 0.1), r3(hlY + 0.12), r3(2 * (w - 0.33))], part: 'bumperF' },
+          pod: [r3(N - 0.012), r3(hlY - 0.1), r3(hlY + 0.12), r3(2 * (w - 0.33))], part: 'bumperF' },
         zadnje_luci: { x: r3(T + 0.016), zc: tlZ, yc: tlY, w: 0.34, h: s.tlH, hosts: ['tailL', 'tailR'], bar: { x: T - 0.006, y: tlY, w: r3(tlZ - 0.19), part: 'trunk' } },
         ...(s.snd !== 'ev' ? { auspuh: { x: T - 0.01, y: r3(ybE - 0.02), z: r3(-(w - 0.35)), r: 0.03, len: 0.12, part: 'bumperR', drum: r3(yF - 0.055), pipe: r3(yF - 0.055) } } : {}),
         prtljaznik: { x: [r3(T + 0.01), g0x], ...(sedan ? {} : { glass: xRoofR }), w: r3(w - 0.22), part: 'trunk' },
@@ -327,6 +327,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dMestni = (m, v) => { const { N, w, ybE } = v;
     m.aero.lipF = [N - 0.04, r3(ybE - 0.07), 0.1, 0.05, r3(2 * (w - 0.24))]; m.zmigavci.front.z = r3(w - 0.17);  m.antena.fin = [-1.5, 0];
     m.zamasek = { x: -1.52, y: 0.84, z: r3(w + 0.002), r: 0.05 }; };
+  // OBLI's own body (js/cars/pobli-x.js: the roof's end further forward, the raked tailgate, the rounded nose): the mounts for it
+  const dObli = (m, v) => { const { T, w, r3 } = v, xR = -1.47;
+    m.krilo.x = xR; m.prtljaznik.x = [r3(T + 0.01), r3(T + 0.05)]; m.prtljaznik.glass = xR;
+    Object.assign(m.zaluzije, { x0: r3(T + 0.111), y0: 1.02, x1: xR }); m.streha.x0 = -1.35; m.antena.x = -1.17; m.antena.fin = [-1.27, 0];
+    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
   const xMestni = (K, v) => {
     const { N, T, H, w, wt, x0, xB, xCowl, xRoofR, hd, ybE, rw, P, CLAD, LINE, hlY, hlZ, hlW, tlY, tlZ } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
     const XA = K.arches[1].x + K.arches[1].half;
@@ -398,9 +403,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   };
   const C = [
     ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { deli: dMestni, paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, hi: 1, segHi: 32, snd: 'i3', kw: 51, mass: 950 }],
-    ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
-    ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { deli: 1, ph: { door: 0.12 }, paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x7b8087, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
-    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { deli: 1, crX1: 0.3, paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', hlH: 0.12, hlIn: 0.4, fog: 1, spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
+    ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { deli: dObli, paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
+    ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { deli: (m, v) => { m.zadnje_luci.yc = v.r3(v.tlY - 0.025); m.turbo.y = v.r3(m.turbo.y - 0.035); m.zamasek = { x: -1.62, y: 0.9, z: v.r3(v.w + 0.002), r: 0.05 }; }, ph: { door: 0.12 }, paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x7b8087, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
+    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { deli: (m, v) => { m.zadnje_luci.yc = v.r3(v.tlY - 0.025); m.zamasek = { x: v.r3(-v.b - 0.2), y: v.r3(v.s.B - 0.2), z: v.r3(v.w + 0.002), r: 0.05 }; m.antena.fin = [v.r3(v.xRoofR + 0.38), 0]; m.turbo.x = v.r3(m.turbo.x - 0.12); m.turbo.z = v.r3(m.turbo.z + 0.03); m.nalepke.side[0][0] = v.r3(m.nalepke.side[0][0] + 0.1); }, crX1: 0.3, paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', hlH: 0.12, hlIn: 0.4, fog: 1, spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
     ['pkompaktni', 'KARAVAN', 'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.', { paint: 0x7d5fa6, L: 4.65, W: 1.8, H: 1.48, wb: 2.7, B: 0.97, cowl: 1.1, ws: 0.82, rc: 0.06, rr: 0.12, quarter: 1, rails: 0xc8ccd0, grille: 'slot', hlH: 0.07, tlBar: 1, spoiler: 1, intake: 'wide', spokes: 10, snd: 'diesel', kw: 96, mass: 1450,
       ownCabin: 1, hi: 1,   // (Visoki: the cabin's small things, the bay's, the outside's (see if (K.hi)); Normalni within a car's 1400 / 800)
       // (its own detail, s.x: the cabin (the dashboard with its dials, the wheel, the seats, the door cards, the bench, the load floor

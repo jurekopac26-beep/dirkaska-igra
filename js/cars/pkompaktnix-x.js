@@ -40,7 +40,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect((x0 + xB) / 2, 0.445, sd * (w + 0.01), (x0 - xB) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
       K.rect((xB + xRD) / 2, 0.445, sd * (w + 0.01), (xB - xRD) - 0.1, 0.022, SIL, { dir: dz, host: 'body' }); }
     // the fin aerial at the roof's rear
-    const xa = xRoofR + 0.2; K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
+    const fit = K.deliOn || {};   // (the garage's parts in their places: the fitted aerial, the fitted fuel cap)
+    const xa = xRoofR + 0.2; if (!fit.antena) K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
     // inside (the inner block of the body): the crash beam and the radiator behind the nose, the wheel, the binnacle, the console
     K.part('body', () => {
       K.box(N - 0.14, 0.4, 0, 0.08, 0.11, 1.5, 0, MET);
@@ -83,7 +84,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) K.rect(T - 0.007, yP + 0.075, sd * 0.12, 0.05, 0.012, WHITE, { dir: '-x', part: 'trunk' });
     K.part('bumperR', () => { for (const z of [-0.62, -0.22, 0.22, 0.62]) K.rect(T - 0.012, 0.5, z, 0.03, 0.03, K.shade(SIL, 0.8), { dir: '-x' }); });
     // the fuel flap's shut lines on the right quarter, over the rear arch
-    { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'body' };
+    if (!fit.zamasek) { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'body' };
       K.rect(xf, yf + b, z, 2 * a, 0.006, TRIM, o); K.rect(xf, yf - b, z, 2 * a, 0.006, TRIM, o);
       K.rect(xf - a, yf, z, 0.006, 2 * b, TRIM, o); K.rect(xf + a, yf, z, 0.006, 2 * b, TRIM, o); }
     // the roof rails' end caps
