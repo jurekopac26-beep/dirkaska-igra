@@ -36,6 +36,13 @@
 
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it)
   const BAY_S = [380, 1160];   // (metres from the start line: the boats of the bay)
+  // the land side of the road: from the start to the finish OpenStreetMap's coastline (way 202667817) runs on the right of the road only, so the
+  // ground on its left (within reach m; with m, from m metres right of its axis) is dry, however low the 32 m model has it beside the shore
+  const landSide = (x, z, reach, m = 0) => {
+    let bd = reach * reach, bi = -1; const i0 = T.idx(T.startS), i1 = T.idx(T.finishS);
+    for (let i = i0; i <= i1; i += 2) { const dx = x - T.px[i], dz = z - T.pz[i], d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
+    return bi >= 0 && (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi] < m;
+  };
 
   /* ---- before the terrain: the sea floor dug down under the water, the forest and the snow of the land cover (there is none: noise in the
      data) left to the shrubs and the rock, the shared builder's huts taken over (the flat-roofed houses: L.extra) ---- */
@@ -43,8 +50,9 @@
     HOUSES = blds.splice(0, blds.length);
     const seaY = -P.D.base;
     // (the model's sea at 0 m: the floor ~8 m under the water; only the low ground joined to the open sea at the grid's edge: a dry wadi's bed at
-    // a metre behind the beach stays land, lifted just above the water)
+    // a metre behind the beach stays land, lifted just above the water; and none on the road's land side)
     { const D = P.D, nx = D.nx, nz = D.nz, dem = P.dem, low = (k) => dem[k] < seaY + 1.2, seen = new Uint8Array(nx * nz), q = [];
+      for (let k = 0; k < dem.length; k++) if (low(k) && landSide(D.x0 + (k % nx) * D.cell, D.z0 + Math.floor(k / nx) * D.cell, 160)) dem[k] = seaY + 1.3;
       for (let i = 0; i < nx; i++) for (const j of [0, nz - 1]) { const k = j * nx + i; if (low(k) && !seen[k]) { seen[k] = 1; q.push(k); } }
       for (let j = 0; j < nz; j++) for (const i of [0, nx - 1]) { const k = j * nx + i; if (low(k) && !seen[k]) { seen[k] = 1; q.push(k); } }
       while (q.length) { const k = q.pop(), i = k % nx, j = (k - i) / nx;
@@ -64,26 +72,32 @@
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.5, 1.1);
     return b.geometry();
   }
-  function boatGeo(dhow) {   // a boat along +x, unit length: the fishing skiff (a white fibreglass hull, low, an outboard at the stern) or the wooden boat
-    // at anchor (a brown hull with a raised bow, a cabin aft)
-    const g = new GB(), hull = dhow ? [0.52, 0.36, 0.22] : [0.93, 0.93, 0.9], band = dhow ? [0.86, 0.82, 0.72] : [0.16, 0.36, 0.6], inside = dhow ? [0.42, 0.3, 0.2] : [0.3, 0.4, 0.48];
-    const W = dhow ? 0.15 : 0.17, H = dhow ? 0.12 : 0.15, bow = dhow ? 0.2 : 0.1;
-    const P = (x, y, z) => [x, y, z];
-    // (the sides: from the stern at -0.5 to the bow at +0.5, pointed at the bow, the sheer rising to it)
+  function boat(g, P, dhow) {   // a boat along +x, unit length, P: its own frame's points in g's: the fishing skiff (a white fibreglass hull, low, open, with
+    // its thwarts and an outboard at the stern) or the wooden boat at anchor (a brown hull with a raised bow, a cabin aft)
+    const hull = dhow ? [0.52, 0.36, 0.22] : [0.93, 0.93, 0.9], band = dhow ? [0.86, 0.82, 0.72] : [0.16, 0.36, 0.6], inside = dhow ? [0.42, 0.3, 0.2] : [0.6, 0.66, 0.7];
+    const W = dhow ? 0.15 : 0.17, H = dhow ? 0.12 : 0.15, bow = dhow ? 0.2 : 0.1, fl = 0.04;
+    // (the sides: from the stern at -0.5 to the bow at +0.5, pointed at the bow, the sheer rising to it; quadO's last point lies behind the face:
+    // on the keel for the outer faces, outside the boat for the inner ones, under the floor for the floor)
     const st = [[-0.5, W * 0.85], [-0.2, W], [0.15, W * 0.95], [0.38, W * 0.6], [0.5, 0]];
     for (let k = 0; k + 1 < st.length; k++) {
-      const [x0, w0] = st[k], [x1, w1] = st[k + 1], t0 = H + bow * sstep(0.1, 0.5, x0), t1 = H + bow * sstep(0.1, 0.5, x1);
+      const [x0, w0] = st[k], [x1, w1] = st[k + 1], xm = (x0 + x1) / 2, t0 = H + bow * sstep(0.1, 0.5, x0), t1 = H + bow * sstep(0.1, 0.5, x1), b0 = t0 - 0.035, b1 = t1 - 0.035, core = P(xm - 0.1, H / 2, 0);
       for (const s of [-1, 1]) {
-        g.quadO(P(x0, 0, s * w0 * 0.7), P(x1, 0, s * w1 * 0.7), P(x1, t1, s * w1), P(x0, t0, s * w0), hull, [(x0 + x1) / 2, H / 2, s]);
-        g.quadO(P(x0, t0 - 0.02, s * w0), P(x1, t1 - 0.02, s * w1), P(x1, t1, s * w1), P(x0, t0, s * w0), band, [(x0 + x1) / 2, H, s * 2]);
+        g.quadO(P(x0, 0, s * w0 * 0.7), P(x1, 0, s * w1 * 0.7), P(x1, b1, s * w1), P(x0, b0, s * w0), hull, core);
+        g.quadO(P(x0, b0, s * w0), P(x1, b1, s * w1), P(x1, t1, s * w1), P(x0, t0, s * w0), band, core);
+        g.quadO(P(x0, fl, s * w0 * 0.76), P(x1, fl, s * w1 * 0.76), P(x1, t1, s * w1 * 0.98), P(x0, t0, s * w0 * 0.98), inside, P(xm + 0.1, H / 2, s));
       }
-      g.quadO(P(x0, 0.03, -w0 * 0.8), P(x1, 0.03, -w1 * 0.8), P(x1, 0.03, w1 * 0.8), P(x0, 0.03, w0 * 0.8), inside, [(x0 + x1) / 2, 1, 0]);
+      g.quadO(P(x0, fl, -w0 * 0.76), P(x1, fl, -w1 * 0.76), P(x1, fl, w1 * 0.76), P(x0, fl, w0 * 0.76), inside, P(xm, -1, 0));
     }
-    g.quadO(P(-0.5, 0, -W * 0.6), P(-0.5, 0, W * 0.6), P(-0.5, H, W * 0.85), P(-0.5, H, -W * 0.85), hull, [-1, H / 2, 0]);   // (the transom)
-    if (dhow) { box(g, -0.24, 0.04, 0, 0.26, 0.16, 0.2, 0, [0.84, 0.8, 0.7], [0.5, 0.36, 0.22]); box(g, -0.3, 0.2, 0, 0.2, 0.02, 0.24, 0, [0.6, 0.48, 0.32]); }
-    else box(g, -0.53, -0.04, 0, 0.05, 0.14, 0.05, 0, [0.14, 0.14, 0.16]);   // (the outboard)
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const t = W * 0.85, wood = [0.62, 0.5, 0.36];
+    g.quadO(P(-0.5, 0, -t * 0.7), P(-0.5, 0, t * 0.7), P(-0.5, H, t), P(-0.5, H, -t), hull, P(0, H / 2, 0));   // (the transom, from outside and from inside)
+    g.quadO(P(-0.49, fl, -t * 0.7), P(-0.49, fl, t * 0.7), P(-0.49, H, t), P(-0.49, H, -t), inside, P(-1, H / 2, 0));
+    if (dhow) { box(g, -0.24, 0.04, 0, 0.26, 0.16, 0.2, 0, [0.84, 0.8, 0.7], [0.5, 0.36, 0.22]); box(g, -0.3, 0.2, 0, 0.2, 0.02, 0.24, 0, [0.6, 0.48, 0.32]); return; }
+    for (const [x, w] of [[-0.26, 0.93], [0.02, 0.93], [0.26, 0.74]]) g.quadO(P(x - 0.03, H * 0.72, -W * w), P(x + 0.03, H * 0.72, -W * w), P(x + 0.03, H * 0.72, W * w), P(x - 0.03, H * 0.72, W * w), wood, P(x, -1, 0));   // (the thwarts)
+    const om = P(-0.53, H * 0.8, 0), dk = [0.14, 0.14, 0.16], q = (a, b, y) => P(-0.53 + a * 0.035, y, b * 0.028);   // (the outboard on the transom, tilted up clear of the ground)
+    for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quadO(q(a, b, H * 0.45), q(c, d, H * 0.45), q(c, d, H * 1.5), q(a, b, H * 1.5), dk, om);
+    g.quadO(q(-1, -1, H * 1.5), q(1, -1, H * 1.5), q(1, 1, H * 1.5), q(-1, 1, H * 1.5), dk, om);
   }
+  function dhowGeo() { const g = new GB(); boat(g, (x, y, z) => [x, y, z], true); const geo = g.geometry(); geo.computeBoundingSphere(); return geo; }
 
   /* ---- the houses, the acacias, the boats and the sea, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
@@ -137,16 +151,25 @@
     // the boats of the bay: the fishing skiffs pulled up on the shingle at the water line and a few wooden boats at anchor offshore, on the sea's
     // side of the road along the shore (the first wet ground out from the barrier)
     {
-      const tk = new IChunks(boatGeo(false), matV, 160), td = new IChunks(boatGeo(true), matV, 160), RS = rng(LOOK.seed + 91);
+      const td = new IChunks(dhowGeo(), matV, 160), RS = rng(LOOK.seed + 91);
       for (let s = BAY_S[0]; s < BAY_S[1]; s += 26 + RS() * 30) {
         const i = T.idx(T.startS + s), bar = T.br[i];
         let wo = -1; for (let o = bar + 4; o < bar + 90; o += 2) { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; if (G(x, z) < seaY + 0.1) { wo = o; break; } }
+        for (let k = 0; k < 7 && wo >= 0; k++) { const o = wo - 0.25; if (G(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) >= seaY + 0.1) break; wo = o; }   // (the water line to 0.25 m)
         if (wo < 0) continue;
         const r = RS();
         if (r < 0.62) {   // (a skiff on the beach, its bow up the shingle, now and then two side by side)
           for (let q = 0; q < (RS() < 0.35 ? 2 : 1); q++) {
-            const o = wo - 2.5, x = T.px[i] + T.nx[i] * o + T.nz[i] * q * 2.2, z = T.pz[i] + T.nz[i] * o - T.nx[i] * q * 2.2, y = Math.max(G(x, z), seaY + 0.1);
-            const L = 5.5 + RS() * 1.5; tk.add(x, y - 0.02, z, Math.atan2(T.nz[i], -T.nx[i]) + (RS() - 0.5) * 0.4, L, L, [1, 1, 1]);   // (rotation.y a: +x to (cos a, -sin a), the bow up the beach)
+            // (the whole of it above the water line, its stern just clear of it, lying on the beach: along the slope and across it as the ground is)
+            // (a narrow beach: it lies along the shore instead)
+            const L = 5.5 + RS() * 1.5, turn = (RS() - 0.5) * 0.4, along = wo - 0.7 - L < bar + 1, half = along ? 1.6 : L / 2, o = wo - 0.7 - half, q1 = q * (along ? 7.6 : 2.8);
+            const x = T.px[i] + T.nx[i] * o + T.nz[i] * q1, z = T.pz[i] + T.nz[i] * o - T.nx[i] * q1, a = Math.atan2(T.nz[i], -T.nx[i]) + (along ? Math.PI / 2 : 0) + turn * (along ? 0.4 : 1);
+            if (o - half < bar + 0.5) continue;
+            const c = Math.cos(a), sn = Math.sin(a), at = (u, v) => G(x + c * u + sn * v, z - sn * u + c * v), y0 = at(-L / 2, 0), y1 = at(L / 2, 0), v0 = at(0, -0.8), v1 = at(0, 0.8);   // (+x to (c, -sn), the bow up the beach)
+            const up = (y1 - y0) / L, ro = (v1 - v0) / 1.6, y = Math.max((y0 + y1) / 2, at(0, 0), at(-L / 4, 0) + up * L / 4, at(L / 4, 0) - up * L / 4) - 0.05;
+            if (Math.min(y0, v0, v1) < seaY + 0.02) continue;
+            const ln = Math.hypot(1, up), lr = Math.hypot(1, ro);
+            boat(scen.get(x, z), (u, h, v) => { const U = u * L / ln - h * L * up / ln, V = v * L / lr - h * L * ro / lr, Y = h * L / (ln * lr); return [x + c * U + sn * V, y + up * u * L / ln + ro * v * L / lr + Y, z - sn * U + c * V]; }, false);
             st.skiffs++;
           }
         } else {   // (a wooden boat at anchor, 15-50 m out, heading into the light breeze off the sea)
@@ -155,7 +178,7 @@
           const L = 12 + RS() * 6; td.add(x, seaY - 0.35, z, RS() * TAU, L, L, [0.9 + RS() * 0.2, 0.95, 0.95]); st.dhows++;
         }
       }
-      tk.addTo(root, true); td.addTo(root, true);
+      td.addTo(root, true);
     }
 
     // the sea: one sheet of water at the sea's level (0 m) wherever the ground is under it, out to ~1.1 km from the road (8 m cells along the
@@ -183,10 +206,10 @@
         let n = 0; for (const [a, b] of [[0, 0], [72, 0], [0, 72], [72, 72], [36, 36]]) if (wet(x0 + a, z0 + b)) n++;
         if (n === 5 && d > 560) { quad(x0, z0, 72); continue; }
         for (let zb = z0; zb < z0 + 72; zb += 24) for (let xb = x0; xb < x0 + 72; xb += 24) {
-          let m = 0; for (const [a, b] of [[0, 0], [24, 0], [0, 24], [24, 24], [12, 12]]) if (wet(xb + a, zb + b)) m++;
+          let m = 0, land = false; for (const [a, b] of [[0, 0], [24, 0], [0, 24], [24, 24], [12, 12]]) { if (wet(xb + a, zb + b)) m++; if (landSide(xb + a, zb + b, 160)) land = true; }   // (one that reaches across the road goes in the small cells)
           if (!m) continue;
-          if (m === 5 || vrDist(xb + 12, zb + 12) > 450) { quad(xb, zb, 24); continue; }
-          for (let zc = zb; zc < zb + 24; zc += 8) for (let xc = xb; xc < xb + 24; xc += 8) if ((wet(xc, zc) || wet(xc + 8, zc) || wet(xc, zc + 8) || wet(xc + 8, zc + 8) || wet(xc + 4, zc + 4)) && open8(xc, zc)) quad(xc, zc, 8);
+          if ((m === 5 && !land) || vrDist(xb + 12, zb + 12) > 450) { quad(xb, zb, 24); continue; }
+          for (let zc = zb; zc < zb + 24; zc += 8) for (let xc = xb; xc < xb + 24; xc += 8) if ((m === 5 || ((wet(xc, zc) || wet(xc + 8, zc) || wet(xc, zc + 8) || wet(xc + 8, zc + 8) || wet(xc + 4, zc + 4)) && open8(xc, zc))) && !landSide(xc + 4, zc + 4, 160, 3)) quad(xc, zc, 8);
         }
       }
       sea.addTo(root, wMat, false, true); out.sea = seaY;
