@@ -621,5 +621,12 @@
   "kverts": 407,
   "maxKverts": 504,
   "jsMs": 1.59
+ },
+ "zurich": {
+  "calls": 168,
+  "maxCalls": 210,
+  "kverts": 526,
+  "maxKverts": 677,
+  "jsMs": 0.47
  }
 }

@@ -40,9 +40,11 @@ const LANG = /^js\/lang\.js$/;     // (its lines: many 'sl': 'en' pairs each; me
 
 const git = (argv) => {
   const r = spawnSync('git', argv, { encoding: 'utf8', maxBuffer: 256 << 20 });
-  return { code: r.status, out: (r.stdout || '').replace(/\s+$/, ''), err: (r.stderr || '').trim() };
+  // (no status: git did not run or a signal ended it; that is a failure too, not a 0)
+  return { code: r.status === null ? 255 : r.status, out: (r.stdout || '').replace(/\s+$/, ''), err: (r.stderr || '').trim() };
 };
 const die = (msg) => { console.error('spoji-main: ' + msg); process.exit(2); };
+const add = (files) => { const r = git(['add', '--', ...files]); if (r.code) die('git add: ' + (r.err || r.out)); };
 
 const top = git(['rev-parse', '--show-toplevel']);
 if (top.code) die('to ni git repozitorij');
@@ -69,14 +71,14 @@ const PAGES_HERE = () => PAGES.filter(f => fs.existsSync(path.join(ROOT, f)));
 const stamp = () => {
   if (!STAMP_JS) die('ni tools/stamp.js');
   const r = runStamp('--strip');
-  if (r.status) die('node tools/stamp.js --strip: ' + ((r.stdout || '') + (r.stderr || '')).trim());
+  if (r.status !== 0) die('node tools/stamp.js --strip: ' + ((r.stdout || '') + (r.stderr || '')).trim());
   return PAGES_HERE().filter(f => git(['diff', '--quiet', '--', f]).code === 1);
 };
 const stamped = (files) => (!files.length ? '' : '; žigi odstranjeni iz ' + files.join(', '));
 // the links after the merge: only a problem is printed, e.g. a link to a file the other side deleted
 const checkLinks = () => {
   const r = runStamp('--check');
-  if (r.status) console.log('Pozor, node tools/stamp.js --check:\n' + ((r.stdout || '') + (r.stderr || '')).trim());
+  if (r.status !== 0) console.log('Pozor, node tools/stamp.js --check:\n' + ((r.stdout || '') + (r.stderr || '')).trim());
 };
 
 // README »Zasluge«, made again from docs/zasluge/*.md (tools/zasluge.mjs of the merged tree, or of this tool's repository)
@@ -120,7 +122,16 @@ function zasMigrate() {
 // The frozen tracks' block of README »Zasluge« is in no other file, so when one side has lost it (an older tool dropped it) and README.md
 // merges without a conflict, git takes the loss: the other side's block is put back, before »Zasluge« is made again and also while other
 // conflicts (e.g. in a .js file) keep the merge open. A side that also deleted tracks since the common ancestor may have taken the block
-// out on purpose: then only a warning. A conflicted README.md: readmeMerge() below. Returns the files it changed
+// out on purpose: then only a warning (frozenOnPurpose(); also for a conflicted README.md, readmeMerge() below). Returns the files it changed
+let frozenTold = false;   // (one warning is enough)
+const FROZEN_BACK = 'Pozor: ena stran je izgubila blok zamrznjenih prog; blok zamrznjenih prog vrnjen v README.md.';
+const frozenOnPurpose = (lost) => {
+  const base = git(['merge-base', before, theirs]).out;
+  const gone = base ? git(['diff', '--name-only', '--no-renames', '--diff-filter=D', base, lost, '--', 'js/tracks/*.js']).out.split('\n').filter(Boolean) : [];
+  if (gone.length && !frozenTold) console.log(`Pozor: stran brez bloka zamrznjenih prog je brisala proge (${gone.join(', ')}); blok ni vrnjen v README.md, preveri ga ročno.`);
+  if (gone.length) frozenTold = true;
+  return gone.length > 0;
+};
 const keepFrozen = () => {
   const file = path.join(ROOT, 'README.md');
   if (!ZAS || !ZAS.frozen || !fs.existsSync(file)) return [];
@@ -128,14 +139,10 @@ const keepFrozen = () => {
   if (ZAS.frozen(text)) return [];
   const ours = ZAS.frozen(show(before, 'README.md') || ''), other = ZAS.frozen(show(theirs, 'README.md') || ''), block = ours || other;
   if (!block) return [];
-  const lost = !ours ? before : !other ? theirs : null, base = lost && git(['merge-base', before, theirs]).out;
-  const gone = base ? git(['diff', '--name-only', '--no-renames', '--diff-filter=D', base, lost, '--', 'js/tracks/*.js']).out.split('\n').filter(Boolean) : [];
-  if (gone.length) {
-    console.log(`Pozor: stran brez bloka zamrznjenih prog je brisala proge (${gone.join(', ')}); blok ni vrnjen v README.md, preveri ga ročno.`);
-    return [];
-  }
+  const lost = !ours ? before : !other ? theirs : null;
+  if (lost && frozenOnPurpose(lost)) return [];
   fs.writeFileSync(file, text.replace(/\n*$/, '\n') + block);
-  console.log('Pozor: ena stran je izgubila blok zamrznjenih prog; blok zamrznjenih prog vrnjen v README.md.');
+  console.log(FROZEN_BACK);
   return ['README.md'];
 };
 // after the merge: the old side's credits moved, README »Zasluge« made again; returns the files it changed
@@ -151,12 +158,14 @@ if (merge.code !== 0 && unmerged0.length === 0) die(`git merge ${ref}: ${merge.e
 
 if (unmerged0.length === 0) {
   const after = git(['rev-parse', 'HEAD']).out;
+  if (git(['rev-parse', '-q', '--verify', 'MERGE_HEAD']).code === 0) die(`git merge ${ref} ni naredil commita (nastavitev --no-commit?): spoj je odprt, končaj ga ali prekliči (git merge --abort)`);
+  if (after === before && git(['merge-base', '--is-ancestor', theirs, before]).code) die(`git merge ${ref} ni spojil ničesar (nastavitev --squash?): preveri git status`);
   if (after === before) { console.log(`Ni česa spojiti: ${ref} je že v veji.`); process.exit(0); }
   // our own merge commit takes the changes below; after a fast-forward (commits that are already on the other branch) a new commit
   const isMerge = after !== theirs;
   const restamped = stamp(), back = isMerge ? keepFrozen() : [], zas = zasluge();
   if (restamped.length || back.length || zas.length) {
-    git(['add', '--', ...restamped, ...back, ...zas]);
+    add([...restamped, ...back, ...zas]);
     const c = isMerge ? git(['commit', '-q', '--amend', '--no-edit']) : git(['commit', '-q', '-m', 'Brez žigov po spoju ' + ref]);
     if (c.code) die('git commit: ' + c.err);
   }
@@ -499,7 +508,7 @@ if (unmerged0.some(f => PAGES.includes(f))) {
 // README.md with docs/zasluge: the three sides without »Zasluge« merged again (git merge-file), then as any text; »Zasluge« is made
 // again after the merge (zasluge()), so a conflict there is none. The frozen tracks' block of »Zasluge« is only in README.md (not in
 // docs/zasluge), so it is merged the same way by itself and put back; a side without the block (a branch from before it, or one that
-// lost it) takes the other side's: a credit never goes away silently
+// lost it) takes the other side's with a warning, unless it also deleted tracks (frozenOnPurpose()): a credit never goes away silently
 function mergeText(o, b, t) {
   const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'spoji-'));
   const f = (n, s) => { const p = path.join(tmp, n); fs.writeFileSync(p, s); return p; };
@@ -512,8 +521,11 @@ function readmeMerge() {
   const above = (s) => { const i = zasCut(s); return i < 0 ? s : s.slice(0, i); };
   const pre = mergeText(above(o), above(b), above(t));
   const [fb, fo, ft] = [b, o, t].map(s => (ZAS.frozen ? ZAS.frozen(s) : ''));
-  const block = fo && ft ? mergeText(fo, fb, ft) : fo || ft;
+  let block = fo && ft ? mergeText(fo, fb, ft) : fo || ft;
   if (pre === null || block === null) return null;
+  if (fb && block && !(fo && ft)) {
+    if (frozenOnPurpose(fo ? theirs : before)) block = ''; else console.log(FROZEN_BACK);
+  }
   const r = resolveFile('README.md', pre), z = resolveFile('README.md', block);
   const head = r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n' + (block ? '\n' : '');
   const k = head.split('\n').length - 1;
@@ -521,24 +533,25 @@ function readmeMerge() {
 }
 const order = (list) => list.filter(f => f !== 'README.md').concat(list.filter(f => f === 'README.md'));   // README after docs/zasluge
 for (const file of order(conflicts())) {
-  if (file === 'README.md' && zasOn() && fs.existsSync(path.join(ROOT, file))) {
-    const r = readmeMerge();
-    if (r !== null) {
-      fs.writeFileSync(path.join(ROOT, file), r.text);
-      if (r.left.length) leftovers.push({ file, lines: r.left });
-      else if (leftovers.some(l => l.file.startsWith('docs/zasluge/'))) leftovers.push({ file, why: 'po rešitvi docs/zasluge poženi node tools/zasluge.mjs' });
-      else { git(['add', '--', file]); resolved.push(file); }
-      continue;
-    }
-  }
   const stages = new Set(git(['ls-files', '-u', '--', file]).out.split('\n').map(l => l.split(/\s+/)[2]));
   const full = path.join(ROOT, file);
   if (!(stages.has('1') && stages.has('2') && stages.has('3')) || !fs.existsSync(full)) {
     leftovers.push({ file, why: 'brez skupne osnove ali izbrisana na eni strani' });
     continue;
   }
+  if (file === 'README.md' && zasOn()) {
+    const r = readmeMerge();
+    if (r !== null) {
+      fs.writeFileSync(path.join(ROOT, file), r.text);
+      if (r.left.length) leftovers.push({ file, lines: r.left });
+      else if (leftovers.some(l => l.file.startsWith('docs/zasluge/'))) leftovers.push({ file, why: 'po rešitvi docs/zasluge poženi node tools/zasluge.mjs' });
+      else { add([file]); resolved.push(file); }
+      continue;
+    }
+  }
   const text = fs.readFileSync(full, 'utf8');
   if (text.includes('\0')) { leftovers.push({ file, why: 'binarna datoteka' }); continue; }
+  if (!/^<{7}/m.test(text)) { leftovers.push({ file, why: 'spor brez oznak (v datoteki je samo naša stran)' }); continue; }
   const r = resolveFile(file, text);
   if (r.left.length === 0 && /\.(m?js)$/.test(file)) {
     fs.writeFileSync(full, r.text);
@@ -550,12 +563,12 @@ for (const file of order(conflicts())) {
   }
   if (r.text !== text) fs.writeFileSync(full, r.text);
   if (r.left.length) leftovers.push({ file, lines: r.left });
-  else { git(['add', '--', file]); resolved.push(file); }
+  else { add([file]); resolved.push(file); }
 }
 
 if (leftovers.length === 0) {
   const restamped = stamp(), back = keepFrozen(), zas = zasluge();
-  if (restamped.length || back.length || zas.length) git(['add', '--', ...restamped, ...back, ...zas]);
+  if (restamped.length || back.length || zas.length) add([...restamped, ...back, ...zas]);
   const c = git(['commit', '-q', '--no-edit']);
   if (c.code) die('git commit: ' + (c.err || c.out));
   console.log(`Spojeno (${ref}); samodejno rešeni spori: ${resolved.join(', ')}` + stamped(restamped) + made(zas) + '.');
@@ -565,11 +578,11 @@ if (leftovers.length === 0) {
 
 // the merge stays open: the resolved pages lose their stamps already (taking them off is always right)
 const stripped = stamp().filter(f => !leftovers.some(l => l.file === f));
-if (stripped.length) git(['add', '--', ...stripped]);
+if (stripped.length) add([...stripped]);
 // the frozen tracks' block now, not only after the last conflict is resolved
-if (!leftovers.some(l => l.file === 'README.md') && keepFrozen().length) git(['add', '--', 'README.md']);
+if (!leftovers.some(l => l.file === 'README.md') && keepFrozen().length) add(['README.md']);
 // »Zasluge« too, when docs/zasluge and README.md are resolved
-if (!leftovers.some(l => l.file === 'README.md' || l.file.startsWith('docs/zasluge/'))) { const z = zasluge(); if (z.length) git(['add', '--', ...z]); }
+if (!leftovers.some(l => l.file === 'README.md' || l.file.startsWith('docs/zasluge/'))) { const z = zasluge(); if (z.length) add([...z]); }
 console.log(`Spoj ${ref} je odprt.` + (resolved.length ? ` Samodejno rešeno: ${resolved.join(', ')}.` : '') + (stripped.length ? ` Žigi odstranjeni iz ${stripped.join(', ')}.` : ''));
 console.log('Ostalo za ročno rešitev:');
 const plural = (k, one, two, few, many) => (k % 100 === 1 ? one : k % 100 === 2 ? two : k % 100 === 3 || k % 100 === 4 ? few : many);
