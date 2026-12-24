@@ -35,7 +35,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // (a roof's fins), the aero kit (a lip or a diffuser under a bumper 5 cm off the ground would be in it), the tow hooks (the nose ends
     // in a 2 cm edge), the fuel cap (the tank's is on its top, between the driver's legs), the parts under a bonnet (nothing to hide them:
     // the engine, the airbox and the battery in full view) and the springs and dampers (the frame is the suspension). The bars: a kart's
-    // torsion bars, one across the front by the tray, one across the rear by the cross tube (none stock)
+    // torsion bars, one across the front under the nose between the bumper's lower bars (ahead of the pedals and the track rods), one across the rear between the rails' ends behind the axle (clear of the chain's guard, the disc and the pump; none stock)
     mounts: {
       // (zadaj) the wing on the rear bumper's top, as a superkart's, small; the exhaust's tips by the stock chamber's
       // end, the rear silencer across behind the seat (a centre exit's right of the middle: its silencer on the chamber's end)
@@ -44,7 +44,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       platisca: {},
       zavore: { s: 1 }, matice: { k: 3, r: 0.2 },
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.035, 0.07], a: [70, 125] }, dim_gum: { w: 0.2 },
-      stabilizatorji: { in: 0.2, floor: [0.05, 0.06] },
+      stabilizatorji: { in: 0.2, floor: [0.05, 0.06], at: [[0.77, 0.078, 0.155, 0.052], [-0.65, 0.068, 0.282]] },
     },
     // the look: no loft (a kart is tubes and plastic): every piece drawn in an explicit part (KIT API v1, render.js): the frame, the floor
     // tray, the seat, the steering, the engine with its exhaust and the driver in 'body' (its underbody for the garage's view from below in the inner block); the front fairing with its front panel ('nose'), the
