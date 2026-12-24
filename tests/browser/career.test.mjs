@@ -53,8 +53,8 @@ try {
   const c3 = await cr(), t3 = await txt('toast');
   await page.evaluate(() => document.querySelector('[data-upg="motor"] button[data-lv="0"]').click()); await page.waitForTimeout(150);
   const c3b = await cr(), t3b = await txt('toast');
-  T.check('upgrades: the price of each level ("Stopnja 1 4.000 🪙", "Dirkalni 23.000 🪙": the levels in between too), bought (4.000 coins taken, the level on), not sold back, no "Serijsko"',
-    /^Stopnja 14\.000/.test(u0.motor[1]) && /^Dirkalni23\.000/.test(u0.motor[3]) && u0.reset && c3.money === 6000 && c3.upg.levs.motor === 1 && /Kupljeno: Motor/.test(t3) && c3b.upg.levs.motor === 1 && c3b.money === 6000 && /ne moreš prodati/.test(t3b),
+  T.check('upgrades: the garage\'s price of each level ("Stopnja 1 580 🪙", "Dirkalni 3.070 🪙": B488), bought (580 coins taken, the level on), not sold back, no "Serijsko"',
+    /^Stopnja 1580\s/.test(u0.motor[1]) && /^Dirkalni3\.070\s/.test(u0.motor[3]) && u0.reset && c3.money === 9420 && c3.upg.levs.motor === 1 && /Kupljeno: Motor/.test(t3) && c3b.upg.levs.motor === 1 && c3b.money === 9420 && /ne moreš prodati/.test(t3b),
     JSON.stringify({ u0, c3, t3, t3b }));
   await act('upg-done');
 
@@ -65,7 +65,7 @@ try {
   const res = await page.evaluate(() => ({ sub: document.getElementById('res-sub').textContent, pos: parseInt(document.getElementById('res-pos').textContent, 10) }));
   const c4 = await cr();
   const prize = await page.evaluate((a) => Core.careerPrize(a.pos, a.n, a.len * a.laps, a.diff), { pos: res.pos, n: info.n, len: info.len, laps: info.laps, diff: info.diff });
-  const got = c4.money - 6000, fl = /najhitrejšim krogom/.test(res.sub);
+  const got = c4.money - 9420, fl = /najhitrejšim krogom/.test(res.sub);
   T.check('the race pays: the prize for the place (+1.250 coins for the fastest lap; the LEV S, under 50.000: x1) on the results screen, in the money; the upgrade raced',
     got === prize + (fl ? 1250 : 0) && got > 0 && new RegExp('Nagrada.*\\+' + String(got).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' 🪙 \\(imaš ').test(res.sub) && c4.races === 1 && info.upg.motor === 1,
     JSON.stringify({ res, prize, got, c4 }));

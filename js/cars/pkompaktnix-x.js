@@ -15,7 +15,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const [x0, xB] = Bd.door, xRD = -1.174, hlY = Bd.lamps[0][1], hlZ = Bd.lamps[0][2], hlW = 0.28, clr = 0.24;
   // (Normalni within a car's 1400 / 800; Visoki (look.hi, the player's and the showroom's: 2400 / 1200) adds the small details below)
   look.hi = true;
-  const hd = 0.99, wt = w - 0.33, xScr = xCowl - 0.78, tlY = Bd.lamps[1][1], tlZ = Bd.lamps[1][2], yP = 0.665;
+  const hd = 0.99, wt = w - 0.33, xScr = xCowl - 0.78, tlY = Bd.lamps[1][1], tlZ = Bd.lamps[1][2], yP = 0.665, yF = clr + 0.095;   // (yF: just under the floor's top)
   look.build = function (K) {
     base.call(this, K);
     const SIL = K.rgb(0xb9bec4), MET = K.rgb(0x8a8f95), DK = [0.09, 0.09, 0.1], RAD = K.rgb(0x34373b), WHITE = K.rgb(0xe8eef2);
@@ -40,7 +40,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect((x0 + xB) / 2, 0.445, sd * (w + 0.01), (x0 - xB) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
       K.rect((xB + xRD) / 2, 0.445, sd * (w + 0.01), (xB - xRD) - 0.1, 0.022, SIL, { dir: dz, host: 'body' }); }
     // the fin aerial at the roof's rear
-    const xa = xRoofR + 0.2; K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
+    const fit = K.deliOn || {};   // (the garage's parts in their places: the fitted aerial, the fitted fuel cap)
+    const xa = xRoofR + 0.2; if (!fit.antena) K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
     // inside (the inner block of the body): the crash beam and the radiator behind the nose, the wheel, the binnacle, the console
     K.part('body', () => {
       K.box(N - 0.14, 0.4, 0, 0.08, 0.11, 1.5, 0, MET);
@@ -51,7 +52,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.bar(at(Math.PI / 2), at(-Math.PI / 2), 0.012, DK, { n: 4 });
       K.bar(c, [c[0] + 0.24, c[1] - 0.12, c[2]], 0.025, DK, { n: 5 });
       K.box(xCowl - 0.3, 0.88, -0.37, 0.16, 0.07, 0.42, 0, DK);
-      K.box(0.25, clr + 0.3, 0, 0.75, 0.2, 0.22, 0, DK);
+      K.box(0.25, yF, 0, 0.75, clr + 0.5 - yF, 0.22, 0, DK, null, true);   // (from the floor up)
+      // the seats' bases: from the floor to the cushions (the shared generator's seats)
+      for (const sd of [-1, 1]) K.box(xB + 0.32, yF, sd * 0.37, 0.4, clr + 0.19 - yF, 0.4, 0, DK, null, true);
+      K.box(xB - 0.5, yF, 0, 0.42, clr + 0.16 - yF, 1.15, 0, DK, null, true);
       K.bar([0.42, clr + 0.5, 0], [0.38, clr + 0.66, 0], 0.012, K.chrome, { n: 4 });
     }, { inner: true });
     if (!K.hi) return;
@@ -80,7 +84,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) K.rect(T - 0.007, yP + 0.075, sd * 0.12, 0.05, 0.012, WHITE, { dir: '-x', part: 'trunk' });
     K.part('bumperR', () => { for (const z of [-0.62, -0.22, 0.22, 0.62]) K.rect(T - 0.012, 0.5, z, 0.03, 0.03, K.shade(SIL, 0.8), { dir: '-x' }); });
     // the fuel flap's shut lines on the right quarter, over the rear arch
-    { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'body' };
+    if (!fit.zamasek) { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'body' };
       K.rect(xf, yf + b, z, 2 * a, 0.006, TRIM, o); K.rect(xf, yf - b, z, 2 * a, 0.006, TRIM, o);
       K.rect(xf - a, yf, z, 0.006, 2 * b, TRIM, o); K.rect(xf + a, yf, z, 0.006, 2 * b, TRIM, o); }
     // the roof rails' end caps
@@ -94,9 +98,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.box(xc - 0.05, 0.62, z - sd * 0.035, len * 0.5, 0.04, 0.06, 0, TRIM, TRIM, true, oo);
         K.rect(xc + len * 0.3, 0.46, z - sd * 0.003, 0.12, 0.1, TRIM, Object.assign({ dir }, oo)); } }
     K.part('body', () => {
-      for (const dz of [-0.1, 0, 0.1]) K.box(0.56, clr + 0.1, -0.37 + dz, 0.03, 0.08, 0.05, 0, GREY);
+      // the pedals: hung on their arms from under the dash, before the driver's feet (the accelerator slimmer)
+      for (const [dz, bz] of [[-0.11, 0.06], [0, 0.07], [0.11, 0.045]]) { const zp = -0.37 + dz;
+        K.box(0.74, clr + 0.18, zp, 0.025, 0.08, bz, 0, GREY); K.bar([0.755, clr + 0.24, zp], [0.8, clr + 0.44, zp], 0.01, TRIM, { n: 3 }); }
       for (const z of [-0.62, -0.16, 0.16, 0.62]) K.rect(xCowl - 0.402, 0.84, z, 0.12, 0.05, TRIM, { dir: '-x' });
-      K.rect(xCowl - 0.402, 0.76, 0.02, 0.24, 0.13, K.rgb(0x2a3240), { dir: '-x' });
+      K.rect(xCowl - 0.402, 0.805, 0, 0.19, 0.11, K.rgb(0x2a3240), { dir: '-x' });
     }, { inner: true });
   };
 })();

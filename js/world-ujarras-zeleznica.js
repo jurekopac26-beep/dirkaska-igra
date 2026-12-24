@@ -1,5 +1,5 @@
 /* ===================================================================================================================================
-   WORLD — Ujarrás, Costa Rica: the old railway's level crossing, the cemetery beside it and Calle El Rincón (21. 12. 2026), laid over
+   WORLD — Ujarrás, Costa Rica: the old railway's level crossing, the cemetery beside it (21. 12. 2026), laid over
    the gore world js/world-ujarras.js builds
    -----------------------------------------------------------------------------------------------------------------------------------
    How: as js/world-ujarras-obcestje.js: World.ext.ujarras is wrapped, World.gore.build gets this file's keepOut and extra after the
@@ -8,10 +8,10 @@
      w221608660 (disused:railway=rail, gauge=1067): rusty rails on a bed the grass has taken, 1,8 km into the race across the road at
        n2036650296 (railway=level_crossing), where the rails lie flush in the asphalt; a St Andrew's cross without words each way;
      w572403515 (landuse=cemetery): its outline as a low white wall with a gate, plain white graves in rows, no names;
-     w326466776 (highway=residential, no width nor lanes tagged): 6 m of asphalt off the road, its first 110 m, then fading.
+   Calle El Rincón (w326466776) beside it is drawn in js/world-ujarras-obcestje.js, 245 m of it (23. 12. 2026: here no more, not twice).
    The wall, the graves' rows and the cross are not in OSM (only the outline and the crossing are): drawn plain, see docs/vprasanja.md,
    ujarras-prehod-7-12. Its answers: World.ujarrasPrehod.moznost, or ?prehod=1|2|3 in the address: 1 the crossing and the cemetery (drawn
-   now), 2 the crossing alone, 3 neither (the street stays).
+   now), 2 the crossing alone, 3 neither.
    The coordinates hang on the viewpoint (def.vistas[0]), so a new start line moves them along with the rest.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 21. 12. 2026
    =================================================================================================================================== */
@@ -26,7 +26,6 @@
     -1349.6, -953.8];
   const CROSS = [-1364.4, -772.2];
   const CEM = [-1412.9, -849.9, -1401.2, -824.7, -1384.1, -828.8, -1375.3, -797.2, -1400.0, -762.2, -1447.1, -722.4, -1468.2, -757.5, -1478.8, -787.9, -1491.2, -821.2];
-  const RINCON = [-1348.8, -765.3, -1431.9, -704.8, -1440.0, -699.7];
   const GAUGE = 1.067, FADE = 14;
   const q0 = typeof location !== 'undefined' && /[?&]prehod=([123])\b/.exec(location.search || '');
   const CO = World.ujarrasPrehod = { moznost: q0 ? +q0[1] : 1, keepOut, extra, stats: null };
@@ -74,7 +73,6 @@
 
   // ---- no trees, rocks nor pennants on what is drawn here: gore.build calls this before it plants them ----
   function keepOut(push) {
-    for (const p of line(at(RINCON), 3)) push(p.x, p.z, 4.2);
     if (CO.moznost === 3) return;
     for (const p of line(at(RAIL), 2.5)) push(p.x, p.z, 2.6);
     if (CO.moznost !== 1) return;
@@ -83,13 +81,12 @@
   }
 
   // ---- the meshes ----
-  function extra(ctx, tex) {
-    const st = CO.stats = { moznost: CO.moznost, wayM: 0, railM: 0, sleepers: 0, graves: 0, far: 0, wallM: 0, signs: 0, meshes: 0 };
+  function extra(ctx) {
+    const st = CO.stats = { moznost: CO.moznost, railM: 0, sleepers: 0, graves: 0, far: 0, wallM: 0, signs: 0, meshes: 0 };
     if (!ctx || !ctx.scen || !ctx.root) return;
     const CR = ctx.CR && typeof ctx.CR.avoid === 'function' ? ctx.CR : null, avoid = (x, z, r) => { if (CR && vrNear(x, z).i >= 0) CR.avoid(x, z, r); };
     const add = (g, o, order) => { if (g.empty) return; const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, o)));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'ujarras-zeleznica'; if (order) m.renderOrder = order; ctx.root.add(m); st.meshes++; };
-    street(st, avoid, add, tex);
     if (CO.moznost === 3) return;
     railway(ctx, st, avoid, add);
     if (CO.moznost === 1) cemetery(ctx, st, add);
@@ -105,7 +102,7 @@
     for (const p of P) {
       const hard = onRoad(p.x, p.z), row = [];
       if (hard) { last = null; continue; }
-      const nr = vrNear(p.x, p.z), a = sm(p.e0 === undefined ? p.e / FADE : p.e0 / FADE);
+      const nr = vrNear(p.x, p.z), a = sm(p.e / FADE);
       for (let q = 0; q < OF.length; q++) {
         let x = p.x - p.tz * OF[q], z = p.z + p.tx * OF[q];
         if (nr.i >= 0 && nr.dd < 9) {   // by the road each vertex slides along the band to the asphalt's edge: no notch, nothing on the asphalt
@@ -118,14 +115,6 @@
       if (last) for (let q = 0; q + 1 < OF.length; q++) g.quadUp(last[q][0], row[q][0], row[q + 1][0], last[q + 1][0], [last[q][1], row[q][1], row[q + 1][1], last[q + 1][1]], [last[q][2], row[q][2], row[q + 1][2], last[q + 1][2]]);
       if (last && onRow) onRow(p); last = row;
     }
-  }
-
-  // ---- Calle El Rincón: 6 m of asphalt, off the road's edge ----
-  function street(st, avoid, add, tex) {
-    const L = at(RINCON), nr = vrNear(L[0], L[1]), T = API.T, P = line(nr.i >= 0 ? [T.px[nr.i], T.pz[nr.i]].concat(L) : L, 1.25), g = new GB(true, true);
-    for (const p of P) { p.e0 = P[P.length - 1].s - p.s; p.d = 1.25; }   // (its road end does not fade)
-    band(g, P, [-3.45, -3, 0, 3, 3.45], [0, 1, 1, 1, 0], [8, 8, 4], (x, z) => mul([0.8, 0.8, 0.81], 0.95 + 0.08 * patch(x + 500, z, 9)), (p) => { st.wayM += 1.25; avoid(p.x, p.z, 3.6); });
-    add(g, { map: (tex && tex.asphalt) || null, transparent: true, depthWrite: false }, 1);
   }
 
   // ---- the railway: the bed the grass has taken, sleepers here and there, two rusty rails; flush in the asphalt at the crossing ----
@@ -230,7 +219,7 @@
       gore.build = build;
       const S2 = Object.assign({}, S, {
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
-        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, tx); return r; },
+        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
       });
       return build.call(this, sc, tx, op, S2);
     };

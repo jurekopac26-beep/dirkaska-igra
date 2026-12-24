@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the boot lid's rear edge, in the boot lid (it opens and goes with
     // it); the head lamps in the place of the round lamps in the humps' ends (every option in their outline, ROUND), in the lamps' parts
-    // (the dark socket with them); the rims. 35 of the 38 (docs/deli.md, Klasika): no sunroof, roof scoop or louvres (an open car without
+    // (the dark socket with them); the rims. 35 of the 38 (docs/deli/gad.md): no sunroof, roof scoop or louvres (an open car without
     // a rear window)
     mounts: {
       krilo: { x: -1.83, w: 0.6, part: 'trunk' },
