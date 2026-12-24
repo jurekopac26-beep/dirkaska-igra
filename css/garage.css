@@ -306,6 +306,14 @@ svg { display: block; }
 .g-bt { position: absolute; display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 2px; border: 1.5px solid; border-radius: 13px; background: rgba(8, 11, 18, .82); font: 700 11px/1 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 6px currentColor; }
 .g-und .g-bt { pointer-events: auto; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
 .g-und .g-ut2 { padding: 0 9px; height: 24px; }
+/* K161: seen from below, the parts' names down the right edge (the chosen one orange, the others blue), the chosen one's line at the left */
+.g-ul { position: absolute; inset: 0; z-index: 3; pointer-events: none; font: 600 13px/1.15 system-ui, sans-serif; }
+.g-ul button { pointer-events: auto; cursor: pointer; margin: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+.g-ull { position: absolute; right: 8px; display: flex; flex-flow: column wrap-reverse; gap: 6px; align-content: flex-start; }
+.g-ulb { padding: 8px 11px; border-radius: 12px; text-align: left; color: #dcecff; background: rgba(16, 22, 34, .86); border: 2px solid #3d9bff; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.g-ulb.on { color: #1a1206; background: #ff8a1e; border-color: #ffd9b0; }
+.g-uls { position: absolute; left: 12px; max-width: calc(100% - 78px); padding: 6px 10px; border-radius: 10px; text-align: left; color: #ffb46a; background: rgba(16, 22, 34, .86); border: 1px solid #ff8a1e; }
+@media (orientation: landscape) and (max-height: 520px) { .g-ulb { padding: 5px 9px; font-size: 12px; } .g-ull { gap: 4px; } }
 .g-bt b { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #0a0d14; font-size: 11px; text-shadow: none; }
 
 /* ---- N23 (15. 12., uporabnik: »menu spodaj naj bo od levega do desnega roba«): the menu at the foot (bot; lying: side) from the screen's
