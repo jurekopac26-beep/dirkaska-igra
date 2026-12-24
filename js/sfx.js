@@ -1371,6 +1371,16 @@ const Sfx = (function () {
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); } }   // (refused: heal and watch try again)
     idleKick();
   }
+  // the garage (js/garage3d.js), so that no touch waits for the sound: prepare() makes the context and its voices before the first touch
+  // (silent until resume); warm(M), a step a frame, the model's two waves before its engine is heard: true when they are there
+  function prepare() { return !!ctx || create(); }
+  function warm(M) {
+    const k = M && M.sndP && M.sndP.kind; if (!ctx || !k || !KITS[k] || KITS[k].ev) return true;
+    for (const off of [false, true]) { const key = wkey(k, off); if ((kitWaves.get(ctx) || {})[key]) continue;
+      if ('spec:' + key in done) kitWave(ctx, k, off); else slice('spec:' + key, specJob(k, off), performance.now() + 4);
+      return false; }
+    return true;
+  }
   function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
   function setRunning(v) { // race sounds audible?
     if (v && !running) { W.t = 0; W.bad = 0; W.tries = 0; }   // (watch: from the start again)
@@ -1934,7 +1944,7 @@ const Sfx = (function () {
   // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
   const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
     hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
-  const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
+  const api = { health, resume, prepare, warm, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
     crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;

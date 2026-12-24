@@ -5235,15 +5235,17 @@ const Garage3D = (function () {
   const eng = { on: false, M: null, rpm: 0, rev: 0, revT: 0, locked: true, speed: 0, thr: 0, smoky: 0 };
   function engFrame(dt) {
     if (typeof Sfx === 'undefined') return;
-    if (!eng.on) return;
+    if (!eng.on || !SND.on || !Sfx.warm(eng.M)) return;   // (no sound yet; the engine's waves made a step a frame)
     const M = eng.M, p = { m: M, rpm: eng.rpm, locked: eng.locked, inThr: eng.thr, shiftT: 0, speed: eng.speed, latR: 0, spin: 0, lock: false, inHand: 0, ws: [0, 0, 0, 0], onCurb: false, air: false, x: 0, z: 0, vx: 0, vz: 0, roadY: 0, q: null };
     try { Sfx.update(null, p, null, eng.rev); } catch (e) { /* (a sound is never worth an error) */ }
   }
   function engStart(M) { eng.on = true; eng.M = M; eng.rev = 0; eng.locked = true; eng.speed = 0; eng.thr = 0; if (typeof Sfx !== 'undefined') Sfx.setRunning(true); }
   function engStop() { if (!eng.on) return; eng.on = false; if (typeof Sfx !== 'undefined') { Sfx.silence(); } }
-  const SND = { ctx: null, out: null, noise: null, loops: {} };
-  function sndInit() {
-    if (SND.ctx) { if (SND.ctx.state !== 'running') SND.ctx.resume(); return; }
+  const SND = { on: false, ctx: null, out: null, noise: null, loops: {} };
+  function sndInit() { sndMake(); if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume(); }
+  function* sndPrep() { yield 1; sndMake(); yield 1; if (typeof Sfx !== 'undefined') Sfx.prepare(); }   // (both contexts made while the car stands, silent: the first touch only starts them)
+  function sndMake() {
+    if (SND.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { SND.ctx = new AC(); } catch (_) { return; }
     SND.out = SND.ctx.createGain(); SND.out.gain.value = SND.vol == null ? 0.7 : SND.vol; SND.out.connect(SND.ctx.destination);
@@ -5278,7 +5280,7 @@ const Garage3D = (function () {
     servo: (d) => { if (!sOk() || d < 0.2) return; const c = SND.ctx, now = c.currentTime, o = c.createOscillator(), at = Math.min(0.15, 0.3 * d), rl = Math.min(0.2, 0.4 * d); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, now); o.frequency.linearRampToValueAtTime(95, now + d * 0.3); o.frequency.linearRampToValueAtTime(65, now + d);   // (a short move's whine as smooth as a long one's: its rise and fall scaled to it; under 0.2 s none, it would click)
       const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 380; const g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.05, now + at); g.gain.setValueAtTime(0.05, now + d - rl); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
       o.connect(fl); fl.connect(g); g.connect(SND.out); o.start(now); o.stop(now + d + 0.05); },
-    wrench: () => { if (typeof Sfx !== 'undefined') Sfx.wrench(); },
+    wrench: () => { if (SND.on && typeof Sfx !== 'undefined') Sfx.wrench(); },
   };
 
   /* ---------------- a car in the garage ---------------- */
@@ -9510,7 +9512,7 @@ const Garage3D = (function () {
     puffs = new Puffs(1400, false); sparks = new Puffs(900, true); scene.add(puffs.pts, sparks.pts); buildSvc(); buildFlames();
     Render.garageLight(new V3(1, 0.35, 0.1).normalize(), 0xffe2bc, 0.3, 0xffffff);   // (the glint on the paint and the glass, its fresnel rim: from the sunny right door, warm, low; overhead the rear glass seen from behind went white)
     bindInput(canvas);
-    ready = true; if (PST.want) poster(PST.want);
+    ready = true; work(sndPrep(), 1); if (PST.want) poster(PST.want);
   }
   /* (24. 12. 2026) The picture's resolution while the finger turns the car: lowered a little, in small steps (STEP, not under MIN of
      the page's own), ONLY on a device measured slow at the turn (the frames' mean gap over a window of N above LIM); the full one
@@ -9952,7 +9954,7 @@ const Garage3D = (function () {
     get ready() { return ready; },
     get turning() { return touching(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
     get idle() { return !WK.jobs.length && !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
-    sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
+    sound(on) { sndInit(); SND.on = true; if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
     lamp(i, v) { if (!cur || !cur.head || !cur.head[i]) return false; if (LT.id !== cur.M.id) { LT.id = cur.M.id; LT.v = []; } LT.v[i] = !!v;
