@@ -7406,7 +7406,7 @@ const Garage3D = (function () {
     muscle: { auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the four stock tail pipes)
     ev: { zarometi: [[2.295, 2.335, 0.425, 0.493, 0.465, 0.775]] },   // (the stock dark lamp clusters under the light bar)
   };
-  const OLD_TAIL = { rally: ['zadnje_luci'] };   // (the stock tail lamps are a mesh of their own, v.tail: while an option stands in for them it shows the option's lit parts, Render.oldDeli's tail)
+  const OLD_TAIL = { rally: ['zadnje_luci'], muscle: ['zadnje_luci'], ev: ['zadnje_luci'] };   // (the stock tail lamps are a mesh of their own, v.tail: while an option stands in for them it shows the option's lit parts, Render.oldDeli's tail)
   function oldDeliFit(v, spec, wreck) {
     const M = spec.M, b = v.body, G0 = b && b.geometry;
     if (wreck || !M || M.kit || !M.def || !M.def.mounts || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldDeli) return null;
