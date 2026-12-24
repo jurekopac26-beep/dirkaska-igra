@@ -17,7 +17,7 @@ require(path.join(ROOT, 'js', 'geo.js')); require(path.join(ROOT, 'js', 'menu-da
 const GEO = global.GEO, GB = global.MENU.globe || { places: {}, outlines: {} };
 // a track's country as the menu reads it: the end of its English name ("Vršič, Slovenia"), else where geo.js puts it
 const countryOf = (d) => { const full = (d.en && d.en.name) || d.name, k = full.lastIndexOf(', '); return k > 0 ? full.slice(k + 2) : GEO.tracks[d.id] ? GEO.tracks[d.id].names.country : ''; };
-const defs = C.TRACKS.filter(d => !d.variantOf), real = defs.filter(d => !d.test);
+const defs = C.TRACKS.filter(d => !d.variantOf), KEPT = global.MENU.ohranjene, real = defs.filter(d => !d.test || KEPT.includes(d.id));   // (the kept tracks: shown as real ones, js/menu-data.js)
 
 // the flags: a file for every real track's country, and the menu knows it (FLAG_FILES)
 const menu = fs.readFileSync(path.join(ROOT, 'js', 'menu.js'), 'utf8'), m = /const FLAG_FILES = \[([^\]]*)\]/.exec(menu), FILES = m ? m[1].match(/'[^']+'/g).map(s => s.slice(1, -1)) : [];
