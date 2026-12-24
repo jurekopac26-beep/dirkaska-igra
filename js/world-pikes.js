@@ -2333,7 +2333,7 @@
     am.uT.value = t % 1000;
     const hz = am.hz, y = car ? car.roadY || 0 : 0, fr = (v) => v - Math.floor(v);
     if (car) {   // what is in the air here: motes in the forest, dust on the bare heights (no falling leaves: taken out at the player's wish)
-      const Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos, nt = A && A.tod === 'night' ? 0.12 : A && A.tod === 'dusk' ? 0.7 : 1;   // (demo 24. 12.: the motes, the dust and the smoke lit bright at night)
+      const Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos, nt = !PK_REDKO ? 1 : A && A.tod === 'night' ? 0.12 : A && A.tod === 'dusk' ? 0.7 : 1;   // (demo 24. 12.: the motes, the dust and the smoke lit bright at night)
       const mote = 0.35 * sstep(200, 175, y);
       am.pU.uF.value.set(nt, mote, sstep(195, 235, y) * (1 - 0.4 * sstep(330, 400, y))); am.pU.uC.value.set(car.x, y, car.z);
     }
