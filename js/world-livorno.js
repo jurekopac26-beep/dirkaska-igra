@@ -664,9 +664,10 @@
         'Vzhodna lasnica': [80, 3, 0.5], 'Lasnici nad Romitom': [320, 2, 0.45], 'Romito': [60, 2, 0.4], 'Calafuria': [90, 2, 0.4], 'Grad Antignano': [110, 3, 0.55] };
       for (const q of T.names) { const a = at[q.n]; if (a) runs.push([q.d - 40, q.d + a[0], a[1], a[2]]); }
       const okSide = (s, side) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 2.5), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return seaD(x, z) < -3; };
+      const fanFirst = (i, side) => { let m = -1; const si = side > 0 ? 1 : 0; for (let k = -3; k <= 3; k++) { const j = (i + k + N) % N; if (onHill(j, side)) m = Math.max(m, T.hill.lim[si][j]); } return m < 0 ? 1.0 : m + 1.4; };   // (on a hill no rail holds a car: the front row past the soft limit, 1.4 m up from it)
       for (const [a, b, rows, dens] of runs) for (const side of [-1, 1]) {
         for (let s0 = a; s0 < b; s0 += 30) { const s1 = Math.min(b, s0 + 30); if (!okSide(sAt((s0 + s1) / 2), side)) continue;
-          nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
+          nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: fanFirst, excluded }); }
       }
     }
     yield;
