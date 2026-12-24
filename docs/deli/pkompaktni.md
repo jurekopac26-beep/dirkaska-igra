@@ -3,7 +3,9 @@
 Kategorija: Promet. Skupni dogovor: [`docs/deli.md`](../deli.md); mesta daje skupni graditelj prometnih vozil (`mk()` v `js/cars/promet.js`, zastavica `deli`), vozilo popravi samo svoja.
 
 - **KARAVAN na ravni KOLIBRIJA** (24. 12. 2026, K112): mest 0 → 38; pokrov motorja, pogled v motor, podvozje, notranjost: vseh 38 elementov.
-- `krilo`: karavan nima pokrova prtljažnika, zato krilo stoji na robu strehe nad steklom prtljažnih vrat, v delu `trunk` (svoj strešni spojler se umakne; vrstica `deliOwn: ['krilo']`).
+- `krilo`: karavan nima pokrova prtljažnika, zato krilo stoji na robu strehe nad steklom prtljažnih vrat, v delu `trunk` (svoj strešni spojler se umakne; vrstica `deliOwn: ['krilo']`); s svojim spojlerjem se umakne tudi tretja zavorna luč pod njegovo ustnico (kot na KUPEJU X).
+- `zarometi` / `zadnje_luci`: svoja notranjost luči (leče, smernik, dnevna luč, vzvratna luč, prečki) se umakne vgrajenim; temno ohišje ostane.
+- `nalepke`: polje na vratih 8,6 cm bolj spredaj, da plameni (9) ostanejo v zalogi enega vozila.
 - `akumulator` (desno v motornem prostoru) in `filter_zraka` (boben levo) na mestih svojih kosov; svoja kosa se umakneta.
 - `antena`: plavut 20 cm pred robom strehe (prosto ob krilu), palica 30 cm iz sredine; svoja plavut se umakne.
 - `zamasek`: na zadnjem desnem boku; svoja narisana loputa se umakne. `zmigavci` / `ogledala`: svoji smerniki na ogledalih se umaknejo.

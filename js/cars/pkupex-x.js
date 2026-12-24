@@ -92,10 +92,10 @@
           K.rect(xh, S.B - 0.1, sd * (w + 0.005), 0.19, 0.05, K.shade(K.paint, 0.5), { dir: dz, host: hs === 'quarter' ? 'body' : hs + side });
           K.rect(xh + 0.06, S.B - 0.1, sd * (w + 0.0095), 0.012, 0.012, K.chrome, { dir: dz, host: hs === 'quarter' ? 'body' : hs + side }); }
         const hp = sd < 0 ? 'headL' : 'headR';
-        K.rect(N + 0.0118, hlY - 0.022, sd * hlZ, 0.3, 0.006, K.chrome, { host: hp });
-        K.rect(N + 0.0118, hlY + 0.019, sd * (hlZ + 0.12), 0.05, 0.012, ORG, { host: hp });
+        if (!on.zarometi) { K.rect(N + 0.0118, hlY - 0.022, sd * hlZ, 0.3, 0.006, K.chrome, { host: hp });   // (the garage's lamps bring their own insides)
+        K.rect(N + 0.0118, hlY + 0.019, sd * (hlZ + 0.12), 0.05, 0.012, ORG, { host: hp }); }
         const tp = sd < 0 ? 'tailL' : 'tailR';
-        for (const dy of [-0.035, 0.0, 0.035]) K.rect(T - 0.012, tlY + dy, sd * (tl[2] + 0.06), 0.14, 0.006, K.rgb(0xe23a2e), { dir: '-x', host: tp }); }
+        if (!on.zadnje_luci) for (const dy of [-0.035, 0.0, 0.035]) K.rect(T - 0.012, tlY + dy, sd * (tl[2] + 0.06), 0.14, 0.006, K.rgb(0xe23a2e), { dir: '-x', host: tp }); }
     }
     // inside (the inner block): the steering wheel and its column, the console with its lever, the dash's screen, the door cards, the
     // rear headrests

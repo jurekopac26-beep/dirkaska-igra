@@ -386,6 +386,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dKaravan = (m, v) => { const { xRoofR } = v;
     m.akumulator = { x: 1.45, y: 0.41, z: 0.52 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
     m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
+    m.nalepke.side = [[r3(v.xB + 0.186), r3(v.x0 - 0.1)]];   // (the door's decals a little forward: the flames along the side, 9, within the room for one car's parts)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)
     m.relijske_luci.nose[0] = r3(v.N - 0.012); m.relijske_luci.pod[0] = r3(m.relijske_luci.pod[0] - 0.01);   // (the four lamps' feet on the flat nose)
     m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; };
@@ -492,14 +493,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the lamps' insides (with their parts: they go with them): a projector's chrome ring, the indicator's amber, the day light's
         // strip under the lens; the reversing light in each tail lamp; the third brake light under the spoiler's lip
         for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', zi = sd * (hlZ - hlW / 2 + 0.06);
+          if (!c.fit.zarometi) {   // (the garage's lamps bring their own insides)
           K.discX(N + 0.012, hlY, zi, 0.026, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, zi, 0.017, 8, [0.97, 0.97, 0.95], 1, { host: hp });
           K.rect(N + 0.011, hlY, sd * (hlZ + hlW / 2 - 0.035), 0.05, hlH - 0.014, K.rgb(0xff9a1e), { dir: 'x', host: hp });
-          K.rect(N + 0.009, hlY - hlH / 2 - 0.009, sd * hlZ, hlW, 0.008, K.lampHead, { dir: 'x', host: hp });
-          K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp });
+          K.rect(N + 0.009, hlY - hlH / 2 - 0.009, sd * hlZ, hlW, 0.008, K.lampHead, { dir: 'x', host: hp }); }
+          if (!c.fit.zadnje_luci) K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp });
           // the lamps' sockets, dark (on the body: seen once a lamp is knocked out)
           K.rect(N + 0.0015, hlY, sd * hlZ, hlW + 0.03, hlH + 0.02, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(T - 0.002, tlY, sd * tlZ, 0.36, 0.14, [0.05, 0.05, 0.055], { dir: '-x', part: 'body' }); }
-        K.tailLamp(xRoofR - 0.205, 1.35, 0, 0.32, 0.022, { host: 'trunk' });
+        if (!(K.fitted && K.fitted.krilo)) K.tailLamp(xRoofR - 0.205, 1.35, 0, 0.32, 0.022, { host: 'trunk' });   // (under its own spoiler's lip: with the garage's wing there is no lip to carry it)
         // the spoiler over the tailgate's glass (the row's own: the garage's wing, krilo, in its place and in the tailgate's part)
         K.part('trunk', () => { c.fit.krilo = K.deli('krilo', () => K.wingPlank(xRoofR + 0.06, c.H - 0.08, xRoofR - 0.2, c.H - 0.13, 0.03, -(c.wt - 0.04), c.wt - 0.04, P)); });
         // Visoki: the outside's small things (no new parts, regions or lamps: only faces on the ones there)
@@ -524,9 +526,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(xCowl + 0.1, hd + 0.005, sd * 0.28, 0.03, 0.018, 0.02, 0, TR, TR, true, { host: 'hood' });
             // the head lamp's high beam's reflector; the tail lamp's amber indicator and its bars
             const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
-            K.discX(N + 0.012, hlY, sd * hlZ + sd * 0.01, 0.024, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, sd * hlZ + sd * 0.01, 0.014, 6, [0.88, 0.9, 0.94], 1, { host: hp });
-            K.rect(T - 0.011, tlY + 0.01, sd * (tlZ + 0.1), 0.08, 0.05, AMB, { dir: '-x', host: tp });
-            for (const y of [tlY - 0.035, tlY + 0.04]) K.rect(T - 0.0105, y, sd * (tlZ - 0.02), 0.2, 0.006, K.rgb(0x6e1410), { dir: '-x', host: tp });
+            if (!c.fit.zarometi) { K.discX(N + 0.012, hlY, sd * hlZ + sd * 0.01, 0.024, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, sd * hlZ + sd * 0.01, 0.014, 6, [0.88, 0.9, 0.94], 1, { host: hp }); }
+            if (!c.fit.zadnje_luci) { K.rect(T - 0.011, tlY + 0.01, sd * (tlZ + 0.1), 0.08, 0.05, AMB, { dir: '-x', host: tp });
+            for (const y of [tlY - 0.035, tlY + 0.04]) K.rect(T - 0.0105, y, sd * (tlZ - 0.02), 0.2, 0.006, K.rgb(0x6e1410), { dir: '-x', host: tp }); }
             // the tailgate's gaps beside the lamps (on the body round it)
             K.rect(T - 0.003, 0.62, sd * (tlZ - 0.19), 0.008, 0.42, LINE, { dir: '-x', part: 'body' });
           }

@@ -128,8 +128,8 @@
     // the B-pillar's posts (the roof stands on them once the shell is stripped)
     for (const sd of [-1, 1]) K.bar([xB - 0.05, Bl, sd * (w - 0.05)], [xB - 0.12, H - 0.06, sd * 0.53], 0.035, ST, { n: 4, inner: true, part: 'body' });
     // the bay: the battery, the air filter's drum, the strut tops, the coolant's tank
-    K.box(0.98, clr + 0.25, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);
-    K.cyl([1.0, clr + 0.33, -0.45], [1.0, clr + 0.48, -0.45], 0.085, [0.1, 0.1, 0.11], inn({ n: 6, capA: null, capB: PL3 }));
+    if (!on.akumulator) K.box(0.98, clr + 0.25, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);   // (the garage's battery and filter in their places)
+    if (!on.filter_zraka) K.cyl([1.0, clr + 0.33, -0.45], [1.0, clr + 0.48, -0.45], 0.085, [0.1, 0.1, 0.11], inn({ n: 6, capA: null, capB: PL3 }));
     K.box(1.72, clr + 0.45, 0.5, 0.1, 0.1, 0.1, 0, [0.9, 0.86, 0.7], [0.15, 0.15, 0.16], true, IN);
     // behind the front bumper: the support panel (the body's steel, darker), the radiator with its fins, the crash bar, the cross member
     K.rect(N - 0.22, 0.44, 0, 1.2, 0.34, K.shade(P, 0.62), inn({ dir: 'x' }));
