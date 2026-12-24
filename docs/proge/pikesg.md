@@ -88,6 +88,24 @@ Teren ob cesti ni ocenjen: na več odsekih je levo in desno obrnjen, odločitev 
 2. Na kateri strani se s ceste vidi zbiralnik? Po OSM je levo, najmanj 441 m stran, v igri pa je ob cesti desno (skupno s `pikes`).
 3. Rumeni bori med 180 in 700 m: vrste drevja v virih ni; ostanejo, dokler ni vira.
 
+## Tretja faza (24. 12. 2026)
+
+Veja `proge/pikesg-faza-3-2412`, slike `slike/pikesg-faza-3-2412`, mapa `pikesg-faza-3/`. Os, višine, širina, oprijem in rob trka so isti; `pikes` je po mreži in podatkih proge enak kot prej.
+
+**Popravljeno: ploščate krpe na snegu in čez pešpot (~4000–4850 m).** Ob cesti so na snežišču ležale rjave, sive in olivne krpe ravne barve, ki so ponekod prekrile tudi pešpot. Prihajale so iz petih slojev: grušč, plazovi in talne krpe obeh prejšnjih krogov, vejevje in listje (`js/world-chase-bt11.js`) ter makadamske pahljače. Na snegu in ob pešpoti se zdaj ne narišejo, pot je neprekinjena; drobno rastje in kamni ostanejo. Pri vseh petih slojih se upošteva tudi polmer krpe, zato ne sega čez rob snega ali na pot. Izmerjeno po ogliščih se je svet spremenil med ~4000 in 4850 m in pri nekaj krpah ob poti v prvih 200 m. Stikalo je `brez` v `goreRob` (`js/world-pikes.js`), nastavljeno samo za `pikesg`. Pogled 4400 in 4500, naprej in nazaj, dan, dež in noč.
+
+**Obremenitev** (`tools/obremenitev.mjs`, 6 točk): do 144 klicev risanja in 499 tisoč oglišč (prej 154 in 511 tisoč). Celoten svet: 815 mrež (prej 814). Golden sveta za `pikesg` je treba osvežiti (spremenjeni sta samo skupini `rob:MeshLambertMaterial`, krpe, in `-:MeshPhongMaterial`, bele črte).
+
+**Najdbe na vozišču, niso v kodi.** Površino ceste ureja naloga za relief makadama (`proge/makadam-relief-2412`), zato so tukaj samo opisane:
+
+1. 0–4650 m: ob obeh robovih je raven oranžno rjav pas z vzorcem, podobnim tlakovcem; na makadamu bi bil nizek greben nasutega grušča.
+2. 4650 m do vrha: sledi staljene vode so skoraj črne proge in sivi ovali; vlažen makadam bi bil samo malo temnejši od suhega.
+3. Sivi ploščati drobci na robu vozišča (0,15–0,95 m znotraj roba, `js/world-chase-bt82.js`) in posamezni kupčki nasutja (`js/world-chase-bt52.js`) so videti kot nalepke.
+
+**Ostanki, skupni s `pikes`** (ne spreminjano): reševalno vozilo pri 1850 m in rdeče vozilo pri 3050 m stojita na škatlastem podstavku; meglica pri 3050 m; veliki ravni trikotniki in raven rob snega pri 5200 m, oster rob snega pri 4500 m levo; ravne krpe dlje od ceste. Teren čaka #2102 in #1828.
+
+**Bela črta (odločitev uporabnika 24. 12.: B, brez črte, portal ostane).** Barvane črte čez makadam na merilnih točkah (1110, 2360, 3730 in 5090 m) ni več; portali, startna in ciljna črta ter `pikes` so enaki. Slika `5100-brez-crte.jpg`.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.

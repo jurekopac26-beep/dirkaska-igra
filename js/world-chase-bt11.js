@@ -90,7 +90,7 @@
   };
 
   /* o (optional, for the later groups' tracks on Vršič's corridor with a ground of their own): o.gH, o.slope (the ground and its slope;
-     default vrGround, vrSlope), o.bad(x, z) (more places to leave free, e.g. a stream's banks). LOOK is open (goreRob.LOOK) for them. */
+     default vrGround, vrSlope), o.bad(x, z) (more places to leave free, e.g. a stream's banks), o.brez(x, z, r) (no flat patch of soil there: 'pikesg'). LOOK is open (goreRob.LOOK) for them. */
   World.ext.goreRob = (ctx, id, o) => {
     o = o || {};
     const L = LOOK[id], vrLC = o.lc || API.vrLC, vrNear = o.near || API.vrNear, vrWater = o.lc ? o.water : API.vrWater, gH = o.gH || API.vrGround, vrSlope = o.slope || API.vrSlope, st = {};
@@ -104,7 +104,7 @@
     const band = (B, seed, step, reach, o0, spread, inner, outer, ox, sc) => walk(env, L.seed + seed, step, reach, o0, (x, z) => {
       const w = B.wood || B === L.far ? wood(x, z) : 0; return B.ok(vrLC(x, z), sl(x, z), x, z, w) * grp(x, z, ox, -ox * 1.7, sc); }, (gx, gz, k, R, free) => {
       const w = B.wood ? wood(gx, gz) : 0;
-      if (B.litter && R() < B.litter && free(gx, gz, 2.5) && (!B.litW || w > 0.3 || vrLC(gx, gz) === 1)) { bare(soft, gH, gx, gz, B.lr[0] + R() * (B.lr[1] - B.lr[0]), vary(L.col[B.lit], R, 0.02), R, 0.05); st[B.ln]++; }
+      if (B.litter && R() < B.litter && free(gx, gz, 2.5) && (!B.litW || w > 0.3 || vrLC(gx, gz) === 1)) { const lr = B.lr[0] + R() * (B.lr[1] - B.lr[0]); bare(o.brez && o.brez(gx, gz, lr) ? o.brez.kam : soft, gH, gx, gz, lr, vary(L.col[B.lit], R, 0.02), R, 0.05); st[B.ln]++; }
       for (let q = 0, n = B.n[0] + Math.floor(R() * (B.n[1] - B.n[0] + 1)); q < n; q++) {
         const x = gx + (R() - 0.5) * spread, z = gz + (R() - 0.5) * spread, h = R();
         if (!free(x, z, inner) || (outer && free(x, z, outer)) || bad(x, z)) continue;

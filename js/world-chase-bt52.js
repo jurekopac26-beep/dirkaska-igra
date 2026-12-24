@@ -115,7 +115,8 @@
     const gT = o.gH, near = o.near, lc = o.lc, ex = ctx.excluded || (() => false), root = ctx.root, matV = ctx.out.matV;
     const skipLC = (c) => c === 3 || c === 4 || c === 5;
     const wood = (c) => c === 1 || c === 2;
-    const st = { nasip: 0, prah: 0 };
+    const st = { nasip: 0, prah: 0 }, brez = o.brez || (() => false), bad = (x, z) => ex(x, z) || brez(x, z);   // (brez: a snow field or the footpath there; no patch of soil lies on them, naj: nor reaches them)
+    const naj = (soft, x, z, r) => brez(x, z, r) ? brez.kam : soft;
     // the grader's windrow along both edges (a low ridge of loose gravel), the grass beside it under the road's pink dust
     verge(root, matV, gT, near, ex, 52201, 1.6, 0.05, (soft, R, i, sd, e0, e1, own) => {
       const c = lc ? lc(...at(i, sd, e0 + 2, 0)) : 0; if (c === 3 || c === 5) return;
@@ -128,17 +129,17 @@
         if (own(x, z)) { const h = R(); tuft(soft.get(x, z), x, lip(x, z), z, 0.2 + h * 0.14, 0.22 + h * 0.2, T_(R, PG.dust[0], PG.tuft[1]), R, 5); st.prah++; } }
     });
     // to ~10 m past the barrier line: the granite grit and the road's dust, the dusty olive grass, the needle litter under the trees; tufts
-    const breg = outer(root, matV, gT, near, lc, ex, 52202, { step: 4.0, n: 2, share: 0.75, from: 0.4, to: 10, pw: 1.3, drop: 3, maxSl: 1.3, skipLC,
+    const breg = outer(root, matV, gT, near, lc, bad, 52202, { step: 4.0, n: 2, share: 0.75, from: 0.4, to: 10, pw: 1.3, drop: 3, maxSl: 1.3, skipLC,
       put: (soft, g, x, y, z, oo, R, c) => { const u = R();
         if (u < 0.68) { const Pp = wood(c) && R() < 0.55 ? P(R, PG.needle[0], PG.needle[1], 0.9, 1.1)
             : oo < 4 && R() < 0.6 ? P(R, PG.dust[0], PG.dust[1], 0.8, 0.9) : R() < 0.5 ? P(R, PG.grit[0], PG.grit[1], 0.8, 1.1) : P(R, PG.olive[0], PG.olive[1], 0.9, 1.1);
-          soil(soft, g, x, z, Pp.r, Pp.col, R, 0.05); return 'breg'; }
+          soil(naj(soft, x, z, Pp.r), g, x, z, Pp.r, Pp.col, R, 0.05); return 'breg'; }
         const h = R(); tuft(soft.get(x, z), x, y, z, 0.22 + h * 0.18, 0.26 + h * 0.24, T_(R, oo < 4 ? PG.dust[1] : PG.tuft[0], PG.tuft[1]), R, 5); return 'bregSopi'; } }, {});
     // out to ~55 m: wide low patches of the gravel, the tundra's green-brown and the litter
-    const pas = outer(root, matV, gT, near, lc, ex, 52203, { step: 7, n: 1, share: 0.45, from: 10, to: 55, drop: 12, maxSl: 1.1, skipLC,
+    const pas = outer(root, matV, gT, near, lc, bad, 52203, { step: 7, n: 1, share: 0.45, from: 10, to: 55, drop: 12, maxSl: 1.1, skipLC,
       put: (soft, g, x, y, z, oo, R, c) => { const u = R(), k = 1 + 0.5 * clamp((oo - 10) / 45, 0, 1);
         const Pp = wood(c) ? P(R, PG.needle[0], PG.needle[1], 1.6 * k, 1.4 * k) : u < 0.5 ? P(R, PG.grit[0], PG.grit[1], 1.6 * k, 1.6 * k) : P(R, PG.tundra[0], PG.tundra[1], 1.6 * k, 1.6 * k);
-        soil(soft, g, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
+        soil(naj(soft, x, z, Pp.r), g, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
     ctx.out.robBt52 = st; ctx.out.bregBt52 = breg; ctx.out.pasBt52 = pas;
   };
 

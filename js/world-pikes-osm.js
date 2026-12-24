@@ -115,6 +115,7 @@
         if (!q || Math.hypot(x - q[0], z - q[1]) > 8) runs.push(run = []);
         run.push([x, z]); }
       for (let P of runs) { if (P.length < 5) continue;
+        (K.out.pkPot = K.out.pkPot || []).push(P);   // (where the footpaths run: read by js/world-pikes.js, goreRob on pikesg)
         for (let k = 0; k < 6; k++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map(j => (P[i - 1][j] + 2 * p[j] + P[i + 1][j]) / 4) : p);   // (rounded: no kinks)
         let a = null; P.forEach((p, i) => { const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, w = i && i < P.length - 1 ? w2 : 0.15, nx = -(r[1] - q[1]) / L * w, nz = (r[0] - q[0]) / L * w;
           const e = (s) => { const X = p[0] + nx * s, Z = p[1] + nz * s; return [X, gy(X, Z) + 0.06, Z]; }, mx = gcol(p[0], p[1]), m = (mx[0] + mx[1] + mx[2]) / 3 > 0.6 ? 0.7 : 0.3, k = 0.95 + R() * 0.1;   // (snow lies on it too)
