@@ -202,7 +202,7 @@
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a, i = ((a % N) + N) % N; if (t < 1e-4) return Pt(i, o, y); const p = Pt(i, o, y), q = Pt((i + 1) % N, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const vergeAt = (i, side, d) => { const pr = spaVerge(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => shade(i, SC && (SC.rez[1][i] & 2) ? w : -w)[0], drzava: 'Belgija' }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => shade(i, SC && (SC.rez[1][i] & 2) ? w : -w)[0], drzava: 'Belgija', ustjeAsfalt: def.ustjeAsfalt }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const usta = (i, side) => !!SC && (SC.rez[side2(side)][i] & 1) !== 0;   // (the sample lies in an access road's opening in the barrier)
     const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (on an access road or within m of its edge + 1.8 m)
@@ -442,7 +442,20 @@
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
     // (the ground round the houses: the map's car parks and unpaved ways and, where the map has nothing at a house, a modest yard, driveway and
     // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
-    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: nrGround, yard: def.yard, fold: true }) : null;
+    // the ground as drawn: the verge where it lies over the terrain (up to 3.2 m behind the barrier); the paving on it: OK below, yardH at the end
+    const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
+      const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
+      const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
+      const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
+      return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
+    const top = (x, z, i0) => { const g = cover(x, z, i0), i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
+      return o > -0.7 && o < 0.9 ? Math.max(g, T.hy[i] - 0.13) : g; };   // (and the verge's flat part at the barrier)
+    // (raised only by what it bulges over 1 m)
+    const hug = (x, z, i) => { const g = top(x, z, i); let up = 0;
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) / 2, cz = Math.sin(a) / 2; up = Math.max(up, g - (top(x + cx, z + cz, i) + top(x - cx, z - cz, i)) / 2); }
+      return g + Math.min(up, 0.2); };
+    const tlak = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 5 ? hug(x, z, n.i) : nrGround(x, z); };
+    const OK = World.stavbe && World.stavbe.okolica ? World.stavbe.okolica({ Chunks, T, near: nrNear, gH: tlak, o: [G.x0, G.z0], yard: def.yard, fold: true }) : null;
     for (const [bx, bz, Lb, Wb, ang, H, k] of def.bld || []) {
       bi++;
       if (k === 3 && pitZone(bx, bz)) continue;   // (the pit building on the pit straight is the pit lane's garages, below)
@@ -536,11 +549,14 @@
       const gs = new GB(true), gsl = new GB(), one = [1, 1, 1], wl = [0.94, 0.94, 0.9];
       for (const side of [-1, 1]) { const E = edge[side2(side)], bar = side > 0 ? T.br : T.bl;
         const at = (k, o) => { const q = side * o, x = T.px[k] + T.nx[k] * q, z = T.pz[k] + T.nz[k] * q; return [x, nrGround(x, z) + 0.1, z]; };   // (above the verge)
+        // (the line in the middle of the lane, its offset evened out over 20 m each way: straight past the steps between the buildings' fronts)
+        const mid = (i) => (bar[i] + 0.3 + E[i] - 0.4) / 2, KL = Math.round(20 / ds);
+        const crta = (i) => { let a = 0, n = 0; for (const q of [-1, 1]) for (let m = q < 0 ? 0 : 1; m <= KL; m++) { const k = (i + q * m + N) % N; if (!E[k]) break; a += mid(k); n++; } return clamp(a / n, bar[i] + 1, E[i] - 1); };
         for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (!E[i] || !E[j]) continue;
           const A = [bar[i] + 0.3, (bar[i] + 0.3 + E[i] - 0.4) / 2, E[i] - 0.4], B = [bar[j] + 0.3, (bar[j] + 0.3 + E[j] - 0.4) / 2, E[j] - 0.4];   // (from the wall's back)
           const a = A.map(o => at(i, o)), b = B.map(o => at(j, o)), uv = (p) => [p[0] / 8, -p[2] / 8];
           for (let c = 0; c < 2; c++) gs.quadUp(a[c], a[c + 1], b[c + 1], b[c], [one, one, one, one], [uv(a[c]), uv(a[c + 1]), uv(b[c + 1]), uv(b[c])]);
-          const l0 = at(i, A[1] - 0.08), l1 = at(i, A[1] + 0.08), l2 = at(j, B[1] + 0.08), l3 = at(j, B[1] - 0.08); for (const p of [l0, l1, l2, l3]) p[1] += 0.012;
+          const la = crta(i), lb = crta(j), l0 = at(i, la - 0.08), l1 = at(i, la + 0.08), l2 = at(j, lb + 0.08), l3 = at(j, lb - 0.08); for (const p of [l0, l1, l2, l3]) p[1] += 0.012;
           gsl.quadUp(l0, l1, l2, l3, [wl, wl, wl, wl]);
           if (i % 5 === 0) { const [x, , z] = a[1]; exclPush(x, z, (E[i] - bar[i]) / 2 + 3); } } }   // (no trees, no crowd on the lane)
       addM(gs, aMat); addM(gsl, lMat);
@@ -555,6 +571,10 @@
           for (let c = 0; c < 2; c++) gc.quadUp(A[c], A[c + 1], B[c + 1], B[c], [cc, cc, cc, cc], [uv(A[c]), uv(A[c + 1]), uv(B[c + 1]), uv(B[c])]); } }
       addM(gc, aMat);
     }
+
+    // (within m of a service road's middle line: def.yard)
+    const naVrsti = (V, x, z, m) => V.some(r => { if (r[0]) return false; for (let k = 1; k + 3 < r.length; k += 2) { const ax = r[k], az = r[k + 1], dx = r[k + 2] - ax, dz = r[k + 3] - az, f = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(ax + dx * f - x, az + dz * f - z) < m) return true; } return false; });
+    const naServisni = (x, z, m) => naVrsti(def.yard || [], x, z, m);
 
     /* ---- the mouths of the underpasses (def.portals: OpenStreetMap's tunnels under the circuit). The ground's cells are too coarse for the
        ramps down to them, so nothing is cut: where the ground lies below the road the opening shows in its concrete front, elsewhere only the
@@ -571,9 +591,12 @@
           box(g, px, yg - 0.6, pz, 2.85, 0.6 + (open ? Math.max(0.5, (op + 0.4) * (1 - q * 0.3)) : 0.8 - q * 0.2), 0.3, Math.atan2(uz, ux), cw, ct);
         }
         if (open) {   // the earth over the tunnel, from the front's top back to where the ground is as high (else the front stood bare on the bank)
-          let p0 = null; const ht = y + op, c = W / 2 + 0.5;
+          let p0 = null, qc = 0; const c = W / 2 + 0.5;
+          // (where a service road of def.yard crosses over the tunnel, the earth comes down to the ground by its edge: the road lies on the ground, not under the earth)
+          for (let q = 3; q <= 24 && !qc; q++) for (const e of [-c, 0, c]) if (naServisni(x - ux * q + vx * e, z - uz * q + vz * e, 2.6)) qc = q;
+          const gc = qc ? Math.min(...[-c, 0, c].map(e => nrGround(x - ux * qc + vx * e, z - uz * qc + vz * e))) - 0.06 : 0;
           for (let q = 0; q <= 24; q += 3) {
-            const bx = x - ux * (q + 0.25), bz = z - uz * (q + 0.25), row = []; if (q && nrNear(bx, bz).dd < 3) break;
+            const bx = x - ux * (q + 0.25), bz = z - uz * (q + 0.25), row = [], ht = qc ? lerp(y + op, gc, Math.min(1, q / qc)) : y + op; if (q && nrNear(bx, bz).dd < 3) break;
             let hi = 0;
             for (const s of [-1, 1]) { const at = (e) => nrGround(bx + vx * s * e, bz + vz * s * e); let e = c, d = ht - at(c); if (d > 0) { for (let m = 0; m < 6; m++) e = c + 1.3 * Math.max(0, ht - at(e)); } hi = Math.max(hi, d);
               const A = [bx + vx * s * c, d > 0 ? ht : at(c) - 0.05, bz + vz * s * c], B = [bx + vx * s * e, at(e) - 0.05, bz + vz * s * e]; if (s < 0) row.push(B, A); else row.push(A, B); }
@@ -599,7 +622,7 @@
     }
 
     /* ---- the Eau Rouge brook (def.brook: its course, rust-brown with iron): water on the valley floor between muddy banks, through culverts under
-       the road (concrete headwalls where it goes in and out); only near the track, where the ground is built ---- */
+       the road and the service roads beside it (concrete headwalls where it goes in and out); only near the track, where the ground is built ---- */
     let inBrook = () => false;   // (x, z, r): within r of the water (the fans' tents and cars keep out of it)
     if (def.brook) {
       const pts = [];   // the course resampled every 3 m
@@ -607,8 +630,11 @@
         for (let m = 0; m < n; m++) pts.push([ax + (bx - ax) * m / n, az + (bz - az) * m / n]); }
       pts.push(def.brook[def.brook.length - 1]);
       const wg = new Chunks(256, true), bg = new Chunks(256), HW = 1.1, BW = 1.9, mud = [0.36, 0.3, 0.24], mud2 = [0.44, 0.4, 0.3], rust = [0.55, 0.32, 0.18], deep = [0.33, 0.19, 0.12];
-      const under = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 2.5; }, far = (x, z) => nrDist(x, z) > 240;
+      const under = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && (n.dd < 2.5 || (n.dd < 40 && naServisni(x, z, 3))); }, far = (x, z) => nrDist(x, z) > 240;
       const cul = []; for (let k = 0; k < pts.length - 1; k++) if (under(pts[k][0], pts[k][1]) !== under(pts[k + 1][0], pts[k + 1][1])) cul.push(pts[k]);   // (the culverts' mouths: white water by them)
+      // (across the water at a point of the course: halfway between its two legs, so that the bank and the water have no gap at a bend)
+      const prec = (k, nx, nz) => { const a = pts[k - 1], b = pts[k], c = pts[k + 1]; if (!a || !c) return [nx, nz];
+        const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, mx = -(b[1] - a[1]) / l1 - (c[1] - b[1]) / l2, mz = (b[0] - a[0]) / l1 + (c[0] - b[0]) / l2, q = Math.max(0.6, mx * nx + mz * nz); return [mx / q, mz / q]; };
       let dist = 0;
       for (let k = 0; k < pts.length - 1; k++) {
         const [ax, az] = pts[k], [bx, bz] = pts[k + 1], ua = under(ax, az), ub = under(bx, bz), d0 = dist; dist += Math.hypot(bx - ax, bz - az);
@@ -617,8 +643,8 @@
           const [cx, cz] = ua ? [bx, bz] : [ax, az], hd = Math.atan2(bz - az, bx - ax), y = nrGround(cx, cz);
           box(scen.get(cx, cz), cx, y - 0.6, cz, 0.5, 1.5, 4.2, hd, [0.62, 0.62, 0.6], [0.7, 0.7, 0.68]); exclPush(cx, cz, 3); }
         if (ua || ub) continue;
-        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
-        const Pb = (x, z, o, dy) => { const X = x + nx * o, Z = z + nz * o; return [X, nrGround(X, Z) + dy, Z]; };
+        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, M0 = prec(k, nx, nz), M1 = prec(k + 1, nx, nz);
+        const Pb = (x, z, o, dy) => { const M = x === ax && z === az ? M0 : M1, X = x + M[0] * o, Z = z + M[1] * o; return [X, nrGround(X, Z) + dy, Z]; };
         const g = wg.get(ax, az), w0 = Pb(ax, az, -HW, 0.07), m0 = Pb(ax, az, 0, 0.07), w1 = Pb(ax, az, HW, 0.07), w2 = Pb(bx, bz, HW, 0.07), m1 = Pb(bx, bz, 0, 0.07), w3 = Pb(bx, bz, -HW, 0.07);
         const st = Math.max(clamp((nrGround(ax, az) - nrGround(bx, bz)) / l / 0.1, 0, 1), cul.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 49) ? 0.8 : 0), S2 = 2 * Math.round(st * 10), d1 = d0 + l;   // (steep, or by a culvert: white water)
         g.quadUp(w0, m0, m1, w3, [rust, deep, deep, rust], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, rust, rust, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);   // (the iron-red shallows at the sides, darker in the middle)
@@ -884,7 +910,7 @@
         for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
-      if (World.ext.spaRob) out.rob = World.ext.spaRob({ excluded, inBrook, root, matV });   // the roadside ground from the camera behind the car: js/world-chase-bt9.js
+      if (World.ext.spaRob) out.rob = World.ext.spaRob({ excluded: (x, z) => excluded(x, z) || naCesti(x, z, 0.5) || !!(OK && OK.on(x, z, 1)), inBrook, root, matV });   // the roadside ground from the camera behind the car: js/world-chase-bt9.js
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
@@ -900,24 +926,21 @@
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;
     out.okolica = OK;   // (js/world-potke.js: where the footpaths are drawn)
+    out.lifeAvoid = (x, z, r) => naServisni(x, z, r + 2);   // (js/world-zivali.js: nothing of the woods' life, a trough or a woodpile, on a service road)
     // the ground given to what js/world.js and js/world-ljudje.js lay on it after this builder, along the service roads and footways (def.yard) and round
     // the grandstands: the ground as drawn, the verge where it lies over the terrain. Their paving is laid on it in pieces of 1 m (yardH: yardWorld in
     // js/world.js, slab in js/world-ljudje.js): no grass through it and no edge over the ground. The terrain itself, the camera's floor and the ground
     // everywhere else stay as they are
     { const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
       const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, T.nearestIdx(a, b)); } };
-      const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
-        const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
-        const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
-        const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
-        return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
-      const top = (x, z, i0) => { const g = cover(x, z, i0), i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
-        return o > -0.7 && o < 0.9 ? Math.max(g, T.hy[i] - 0.13) : g; };   // (and the verge's flat part at the barrier)
-      // (raised only by what it bulges over 1 m)
-      const hug = (x, z, i) => { const g = top(x, z, i); let up = 0;
-        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) / 2, cz = Math.sin(a) / 2; up = Math.max(up, g - (top(x + cx, z + cz, i) + top(x - cx, z - cz, i)) / 2); }
-        return g + Math.min(up, 0.2); };
-      out.yardH = (x, z) => hug(x, z, T.nearestIdx(x, z));
+      const hg = (x, z) => hug(x, z, T.nearestIdx(x, z)), GL = (def.yardGladko || []).map(k => def.yard[k]);
+      // (a service road laid over the uneven earth above an underpass, def.yardGladko: the ground's bumps evened out, the heights at every metre raised to
+      // their neighbours' highest and averaged; never under the ground as drawn)
+      const memo = (M, f) => (i, j) => { const k = i * 65536 + j; let v = M.get(k); if (v === undefined) M.set(k, v = f(i, j)); return v; };
+      const okol = (f, i, j, g) => { const l = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) l.push(f(i + a, j + b)); return g(l); };
+      const h1 = memo(new Map(), hg), hM = memo(new Map(), (i, j) => okol(h1, i, j, l => Math.max(...l))), hA = memo(new Map(), (i, j) => okol(hM, i, j, l => l.reduce((p, q) => p + q) / 9));
+      out.yardH = (x, z) => { const g = hg(x, z); if (!GL.length || !naVrsti(GL, x, z, 2.2)) return g;
+        const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j; return Math.max(g, lerp(lerp(hA(i, j), hA(i + 1, j), u), lerp(hA(i, j + 1), hA(i + 1, j + 1), u), v)); };
       for (const row of def.yard || []) if (row[0] < 2) for (let k = 1; k + 3 < row.length; k += 2) { const ax = row[k], az = row[k + 1], ex = row[k + 2] - ax, ez = row[k + 3] - az, n = Math.max(1, Math.ceil(Math.hypot(ex, ez) / 2)); for (let m = 0; m <= n; m++) mark(ax + ex * m / n, az + ez * m / n, 3); }
       for (const [bx, bz, Lb, Wb, ang, , k] of def.bld || []) { if (k !== 2) continue;
         const ca = Math.cos(ang), sa = Math.sin(ang);
